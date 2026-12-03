@@ -75,7 +75,7 @@ test('Mohammad 23 Nov (option 2), kept by option B (2 Dec): the key beside the p
   const fs = await import('node:fs');
   for (const vp of Object.values(SCREENS)) { const d = dockKey({ vp, size: { w: 100, h: 20 } }); if (d.at === 'beside-pill') assert.equal(d.minH, pillBox(vp).y1 - pillBox(vp).y0); }
   const css = fs.readFileSync('src/scene/labels/labels.css', 'utf8');
-  assert.match(css, /\.lb-key \{[^}]*border-radius: var\(--r-sheet, 16px\);[^}]*min-height: var\(--lb-key-minh, 0\);/);
+  assert.match(css, /\.lb-key \{[^}]*border-radius: var\(--r-card, 16px\);[^}]*min-height: var\(--lb-key-minh, 0\);/);
   const dk = fs.readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(dk, /padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ var\(--key-rise, 0px\)\)/, 'the words card keeps room for a tall key, decided before it shows (keyRise)');
 });

@@ -9,7 +9,7 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
 
 ## What is built
 - A second view pill: `.nb-views.nb-stain` with its own face (`.vp-face`) and a `.seg` (`#stainSeg`), 8 px above the view pill (`TopBar.tsx` StainPill, `Dock.tsx`). It shares the view pill's code, not a copy of its styles:
-  the glass blur (`glass.css` lists `.nb-views > .vp-face`), the sliding choice (`seg-glide.copied.ts` finds every `.seg`), the dock look (`app-10-thumb-dock.css` and `tap-cells.css` name both ids), and every rule that
+  the glass blur (its face says `data-glass`, which `glass.css` reads), the sliding choice (`seg-glide.copied.ts` finds every `.seg`), the dock look (`app-10-thumb-dock.css` and `tap-cells.css` name both ids), and every rule that
   steps `.nb-views` aside for a sheet, a case bar or a talk. `shell.css` holds only the stain's own: where it stands, the drop and the arrival.
 - Four choices in Show > Stain's order and words (`UI.menus.stain`): Gross, H&E, Trichrome, Reticulin. The same pick as the Show menu (`setStainPick`), so the two always agree.
 - Each word has a drop of stain before it (`figure-switch.ts` DROPS, drawn by `StainTile`): a wash from the stain's light colour to its deep one, one highlight, a hairline edge. H&E pink to purple, Trichrome red to blue,

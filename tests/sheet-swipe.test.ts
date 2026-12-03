@@ -55,7 +55,7 @@ test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset 6 px, rounde
   const css = read('src/ui/shell/shell.css');
   const rule = /\.sh-root\[data-bottom="true"\]\[data-mode="free"\] \.sh-sheet \{([^}]*)\}/.exec(css)![1]!;
   assert.match(rule, /left: calc\(var\(--safe-l, 0px\) \+ 6px\) !important; right: calc\(var\(--safe-r, 0px\) \+ 6px\) !important/);
-  assert.match(rule, /border-radius: var\(--r-sheet\)/);
+  assert.match(rule, /border-radius: var\(--r-card\)/);
   // (its X is the one panel head's CloseX, .card-close, whose 44 px target is the thumb layout's one rule for every small control: tests/panel-head.test.ts)
   assert.match(read('src/ui/surface/Panel.tsx'), /export function ShellPanel[\s\S]*?<PanelHead /);
   assert.match(read('src/ui/styles/app-10-thumb-dock.css'), /html\.thumb-ui :is\([^)]*\.card-close[^)]*\)::after \{ content: ''; position: absolute;/);

@@ -32,7 +32,7 @@ test('five kinds, one height per device, one radius, one type: a kind sets colou
   assert.ok(!css.includes('--ui-b-h') && !/--hit\s*:/.test(css), 'the button sets no height token of its own');
   const base = r.get('.ui-b')!;
   assert.equal(base.get('height'), 'var(--hit)');
-  assert.equal(base.get('border-radius'), 'var(--r-card)', 'the card\'s radius');
+  assert.equal(base.get('border-radius'), 'var(--r-inner)', 'the card\'s radius');
   assert.match(base.get('font') ?? '', /^600 var\(--t-body\)/, 'Inter 600 at the body size');
   for (const k of BUTTON_KINDS) {
     const own = r.get(`.ui-b-${k}`);

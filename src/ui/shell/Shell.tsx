@@ -203,7 +203,7 @@ export function Shell() {
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
             <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><ZoomGroup /></div>
             <Credit />
-            <Dock thumb={thumb} />
+            <Dock thumb={thumb} caseOn={caseOn} />
             {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
           </main>
           {/* the Tests dock is a child of .app, as in 2D: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}

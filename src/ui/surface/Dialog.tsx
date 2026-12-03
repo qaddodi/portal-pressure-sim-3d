@@ -82,7 +82,7 @@ export function Dialog({ id, size, open, label, role = 'dialog', onCancel, initi
   useSheetSwipe(box, () => cancel.current('pull'), () => size === 'l' && surfaceModeNow() === 'sheet');
   return (
     <div ref={layer} className="sf-layer" data-surface={id} data-size={size} data-mode={mode} data-open={open} inert={!open}>
-      <div ref={box} className={`sf-dialog${className ? ` ${className}` : ''}`} role={role} aria-modal="true" aria-label={label} tabIndex={-1} style={style}>
+      <div ref={box} data-glass className={`sf-dialog${className ? ` ${className}` : ''}`} role={role} aria-modal="true" aria-label={label} tabIndex={-1} style={style}>
         {size === 'l' && <GrabBar />}
         {children}
       </div>

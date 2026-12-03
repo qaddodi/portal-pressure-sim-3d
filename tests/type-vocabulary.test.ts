@@ -59,6 +59,9 @@ test('the symbols the Google latin subsets leave out are served in Inter and Fra
   const ranges = (family: string) => faces.filter((b) => b.includes(`font-family: '${family}'`)).flatMap((b) => [...(b.match(/unicode-range:\s*([^;]*);/)?.[1] ?? '').matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)].map((r) => [parseInt(r[1]!, 16), parseInt(r[2] ?? r[1]!, 16)] as const));
   const covered = (family: string, cp: number) => ranges(family).some(([a, b]) => cp >= a && cp <= b);
   for (const ch of '≥≤→←≈▲▼✓≠√∞') for (const fam of ['Inter', 'Fraunces']) assert.ok(covered(fam, ch.codePointAt(0)!), `${ch} is in a ${fam} face's unicode-range`);
+  // Greek (review 3 Dec): Fraunces has none, so the delta of a title fell to Georgia; Inter's Greek serves the display face
+  for (const ch of 'ΔΩαβδθμπστφω') for (const fam of ['Inter', 'Fraunces']) assert.ok(covered(fam, ch.codePointAt(0)!), `${ch} is in a ${fam} face's unicode-range`);
+  assert.ok(faces.some((b) => b.includes("font-family: 'Fraunces'") && b.includes('url(inter-greek.woff2)')), 'the display face\'s Greek is Inter\'s');
   for (const f of ['inter-symbols.woff2', 'fraunces-latin.woff2', 'fraunces-latin-ext.woff2']) assert.ok(statSync(`public/fonts/${f}`).size > 1000, `${f} exists`);
   assert.match(readFileSync('src/boot/fonts.ts', 'utf8'), /≥.*→/, 'the first card waits for the symbols');
 });

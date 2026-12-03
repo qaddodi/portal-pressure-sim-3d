@@ -15,7 +15,7 @@ const tsx = readFileSync(join(root, 'src/ui/shell/Dock.tsx'), 'utf8') + readFile
 const NUMBERS: [string, RegExp, RegExp][] = [
   ['the timeline row is 60 px high', /\.stage-bar\.bottom \{ grid-area: tl; height: 60px; padding: 0 8px 0 12px;/, /\.vdock \.stage-bar\.bottom \{ grid-area: tl; height: 60px; background: transparent; padding: 0 8px 0 12px;/],
   ['the readouts are clamp(440px, 38vw, 580px) wide from 1100 px', /clamp\(440px, 38vw, 580px\)/, /clamp\(440px, 38vw, 580px\)/],
-  ['the split is 40 px high with 3 px inside it and 2 px between speed and play', /\.tl-split \{ display: flex; align-items: stretch; height: 40px; padding: 3px; gap: 2px;/, /\.tl-split \{ --split-r: var\(--r-card\); --inset: 3px; height: 40px; padding: var\(--inset\); gap: 2px;/],
+  ['the split is 40 px high with 3 px inside it and 2 px between speed and play', /\.tl-split \{ display: flex; align-items: stretch; height: 40px; padding: 3px; gap: 2px;/, /\.tl-split \{ --split-r: var\(--r-inner\); --inset: 3px; height: 40px; padding: var\(--inset\); gap: 2px;/],
   ['speed is 44 px wide', /width: 44px; min-width: 44px/, /width: 44px; min-width: 44px; padding: 0 1px 0 0; font-size: 12px/],
   ['play is 46 px wide', /\.ib\.play \{ width: 46px;/, /\.timeline \.tl-split \.ib\.play, \.vdock \.tl-split \.ib\.play \{ width: 46px;/],
   ['jump, History and Compare are 36 px quiet icon buttons', /width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/, /\.vdock :is\(\.tl-ff, \.tl-hist, \.tl-pin\) \{ position: relative; flex: none; width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/],

@@ -463,7 +463,7 @@
 .pz-zbtn :is(svg, .ic) { width: calc(15px / var(--pz-z, 1)); height: calc(15px / var(--pz-z, 1)); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .pz-zbtn .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .pz-zbtn :is(svg, .ic):last-child { display: none; }
 @media (hover: hover) { .pz-zbtn:hover { color: var(--text); background: var(--hairline); } }
-.pz-zbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pz-zbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* One of the six ladders zoomed to the middle (Sites 10, Where-resistance 14; presenter.js cellOpen, the same controller as the card's; Mohammad,
    29 Oct: "allowed to click individual ladder cards and have them zoom in similar to how we do it in the slides"). The cell glides and grows by a
    transform, so its words and chart only get larger. Two veils, the app's own scrim, dim what is behind it: the page's (.pz-pscrim, under the

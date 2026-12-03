@@ -158,7 +158,7 @@ export function TopBar() {
   return (
     <header ref={barRef} className="topbar float-ui stage-blocker" id="topbar" data-hidden={mode === 'deck' || undefined} aria-label="Top bar">
       <div className="float-pill tb-id">
-        <span className="tb-face" aria-hidden="true" />
+        <span className="tb-face" data-glass aria-hidden="true" />
         <button type="button" className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
           <i className="brand-mark" aria-hidden="true" />
           <span className="scenario-v" id="scenarioName"><span className="sn-l">{patient}</span><span className="sn-s">{short}</span><span className="sn-c">{COMPACT[short] ?? short}</span></span>
@@ -171,11 +171,11 @@ export function TopBar() {
       <div className="stage-bar top" id="stageTop">
         <div className="sb-left" />
         <div className="sb-right has-face">
-          <span className="tb-face" aria-hidden="true" />
+          <span className="tb-face" data-glass aria-hidden="true" />
           {zone('figure').map((c) => <TopControl key={c.id} c={c} />)}
         </div>
       </div>
-      <div className="top-right float-pill stage-blocker">
+      <div className="top-right float-pill stage-blocker" data-glass>
         {zone('actions').map((c) => (
           <Fragment key={c.id}>
             {/* (the recorder's stop and its rule stand before the gear, where the actions end) */}
@@ -229,7 +229,7 @@ export function StainPill() {
   const fade = fadeAttrs(stainPillOn(landed, h));
   return (
     <div className="nb-views nb-stain" id="nbStain">
-      <span className="vp-face" aria-hidden="true" {...fade} />
+      <span className="vp-face" data-glass aria-hidden="true" {...fade} />
       <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fade}>
         {UI.menus.stain.map((r) => {
           const id = STAIN_ID[r.label]!;

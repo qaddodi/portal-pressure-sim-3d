@@ -74,8 +74,8 @@ export function cardWidth(vw: number, vh: number, layout: Layout, ts = 1): numbe
   if (isSideways(vw, vh)) return sideColW(vw);
   return Math.min(clamp(Math.min(0.38 * vw, 23.5 * bodyB(vw, vh, ts)), 340, 640), 0.42 * vw);
 }
-/** The corner radius of a floating card (--pz-r); a stacked card has 18. */
-export const radius = (vw: number, vh: number, layout: Layout) => (layout === 'stack' || layout === 'tab' ? 18 : clamp(2.2 * pzh(vw, vh), 16, 28));
+/** The corner of every card, on every device: tokens.css `--r-card`, held equal by tests/card-corner.test.ts. Was 2D's clamp(16, 2.2 vh, 28) floating and 18 stacked (review 3 Dec, 8). */
+export const CARD_R = 16;
 /** The gap between the words' card and the data card under it: 0.6 of the margin (presenter-ladders.js). */
 export const pairGap = (vw: number, vh: number, layout: Layout, ts = 1) => Math.round(0.6 * margin(vw, vh, layout, ts));
 

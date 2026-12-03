@@ -23,7 +23,7 @@ export function CompareBanner() {
   const seg: [CompareView, string, string][] = [['A', nA, thenTitle(when)], ['B', nB, CMP.live], ['D', CMP.change, changeTitle(when)]];
   return (
     <>
-      <div className="cmp-banner" data-on={on} inert={!on}>
+      <div className="cmp-banner" data-glass data-on={on} inert={!on}>
         <span className="cmp-label">{comparing(when)}</span>
         <div className="cmp-seg" role="group" aria-label={comparingAria(when)}>
           {seg.map(([v, name, title]) => <button key={v} type="button" aria-pressed={view === v} title={title} onClick={() => pick(v)}><b>{name}</b></button>)}

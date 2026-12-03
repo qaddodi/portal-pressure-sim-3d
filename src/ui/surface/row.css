@@ -2,7 +2,7 @@
 /* The one list row (surface/Row.tsx). The Show menu's approved row (docs/approved/show-menu.md: icon, name, line, switch, 44 px) made the row of every menu and list.
    This sheet and surface/choice.css are the only stylesheets that paint a chosen state (tests/chosen-paint.test.ts). */
 .rw { width: 100%; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; min-height: 44px; padding: 8px 10px; border: 0;
-  border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) / 1.25 var(--ui); color: var(--text); cursor: pointer;
+  border-radius: var(--r-inner); background: transparent; text-align: left; font: 500 var(--t-body) / 1.25 var(--ui); color: var(--text); cursor: pointer;
 }
 .rw.rw-has-lead { grid-template-columns: 24px 1fr auto; }
 /* Hover is the house's eased tint (styles/app-01-chrome.css: a ::before painted once, its opacity faded on the compositor), never a background repaint. */

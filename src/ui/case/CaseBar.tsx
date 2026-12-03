@@ -134,7 +134,7 @@ export function CaseBar({ cv, thumb, exploring, on }: { cv: CaseView | null; thu
   const strip = cv && <CaseStrip cv={cv} at={s.at} day={dragDay ?? s.day} h={thumb ? CASE_STRIP_H.bare : CASE_STRIP_H.names} names={!thumb} onDrag={setDragDay} onBuilt={onBuilt} />;
   const rows = thumb ? { height: CASE_BAR_THUMB_H, paddingTop: CASE_BAR_ROWS.PAD_T, paddingBottom: CASE_BAR_ROWS.PAD_B, rowGap: CASE_BAR_ROWS.GAP } : undefined;
   return (
-    <div className="case-bar stage-blocker" data-on={on && built} data-rows={thumb || undefined} style={rows} role="group" aria-label="The case" inert={!on}>
+    <div className="case-bar stage-blocker" data-glass data-on={on && built} data-rows={thumb || undefined} style={rows} role="group" aria-label="The case" inert={!on}>
       {thumb ? <><div className="cb-row" style={{ height: CASE_BAR_ROWS.ROW }}>{ctl}{when}{leave}</div>{strip}</> : <>{ctl}{when}{strip}{leave}</>}
     </div>
   );

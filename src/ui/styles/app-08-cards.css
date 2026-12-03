@@ -4,7 +4,7 @@
    its unit, and only an abnormal status is spelled out in color. */
 @media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(400px, 34vw, 500px); } }
 .tl-hist {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-card);
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-inner);
   background: var(--surface); color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap;
 }
 @media (hover: hover) { .tl-hist:hover { border-color: var(--border-strong); background: var(--surface-2); } }
@@ -22,7 +22,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: none !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline .tl-time { display: inline; font-size: var(--fs-12); color: var(--text-2); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .timeline .tl-restart { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-hist { padding: 0 8px; height: 38px; border-radius: var(--r-card); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-hist { padding: 0 8px; height: 38px; border-radius: var(--r-inner); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-pin { height: 38px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .metric .k { font-size: var(--fs-12); }
 .vdock .tl-time { font-size: var(--fs-14); color: var(--text); min-width: 0; }
@@ -96,7 +96,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .chg-sub:first-child { padding-top: 0; }
 .chg.about { color: var(--text-2); }
 .chg .chg-go { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 32px; cursor: pointer; color: inherit; border-radius: 6px; }
-.chg .chg-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chg .chg-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .chg .chg-go .chg-ch { flex: none; width: var(--ic-s); height: var(--ic-s); margin: 0 1px 0 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--text-3); }
 @media (hover: hover) { .chg .chg-go:hover, .chg .chg-go:hover .chg-ch { color: var(--text); } }
 .chg-sub + .chg { border-top: 0; }
@@ -164,11 +164,11 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 @media (hover: hover) { .tl-split .tl-speed:hover { background: var(--accent-soft); color: var(--accent-ink); } }
 
 /* Concentric corners: inside a 16px pill with 3px padding, inner highlights are 13px. */
-.topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: calc(var(--r-sheet) - 3px); }
+.topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: calc(var(--r-card) - 3px); }
 
 /* Change messages: a light, translucent pill above the play bar; click, swipe or x to dismiss. */
 .toast-wrap { transform: translateX(-50%); }
-.toast { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; background: var(--glass); color: var(--text); border-radius: var(--r-sheet); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); font-size: var(--fs-12); line-height: 1.4; max-width: min(440px, 92vw); pointer-events: auto; cursor: pointer; touch-action: pan-x; }
+.toast { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; background: var(--glass); color: var(--text); border-radius: var(--r-card); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); font-size: var(--fs-12); line-height: 1.4; max-width: min(440px, 92vw); pointer-events: auto; cursor: pointer; touch-action: pan-x; }
 .toast.bad { background: var(--glass); color: var(--text); }
 /* An error's mark: the warning triangle in the danger ink, one text-height tall,so it scales with the words */
 /* Words wrap into even lines, never one word left alone on the last. */
@@ -178,9 +178,9 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .zoom-pill { --inset: 3px; }
 .float-pill, .toolbar { --inset: 4px; }
 .top-right.float-pill, .tb-id.float-pill { --inset: 3px; }
-.zoom-pill > *, .float-pill > .ib, .float-pill > .tb-act, .float-pill > .menu-btn, .float-pill > .pal-btn, .toolbar > .ib { border-radius: max(var(--r-control), calc(var(--r-sheet) - var(--inset, 4px))); }
-.topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: max(var(--r-control), calc(var(--r-sheet) - var(--inset, 4px))); }
-.zoom-pill .ib, .zoom-pill .stage-fit, .zoom-pill .stage-rotate { border-radius: calc(var(--r-sheet) - 3px); }
+.zoom-pill > *, .float-pill > .ib, .float-pill > .tb-act, .float-pill > .menu-btn, .float-pill > .pal-btn, .toolbar > .ib { border-radius: max(var(--r-control), calc(var(--r-card) - var(--inset, 4px))); }
+.topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: max(var(--r-control), calc(var(--r-card) - var(--inset, 4px))); }
+.zoom-pill .ib, .zoom-pill .stage-fit, .zoom-pill .stage-rotate { border-radius: calc(var(--r-card) - 3px); }
 /* (A finger's 40 px on Fit, turn and zoom: the buttons stay 36 px as drawn, an invisible ring takes the tap 2 px further out on each side; the pill looks the same.) */
 @media (pointer: coarse) {
   .zoom-pill .ib::after, .zoom-pill .stage-fit::after, .zoom-pill .stage-rotate::after { content: ''; position: absolute; inset: -2px; }
@@ -191,7 +191,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 
 /* Play/speed split: the play button is an inset rounded rectangle, concentric with its container
    (container radius - padding - border), not a fill clipped to the edge. */
-.tl-split { --split-r: var(--r-card); --inset: 3px; height: 40px; padding: var(--inset); gap: 2px; border-radius: var(--split-r); overflow: visible; box-sizing: border-box; }
+.tl-split { --split-r: var(--r-inner); --inset: 3px; height: 40px; padding: var(--inset); gap: 2px; border-radius: var(--split-r); overflow: visible; box-sizing: border-box; }
 .timeline .tl-split .ib.play, .vdock .tl-split .ib.play { height: 100%; border-radius: calc(var(--split-r) - var(--inset) - 1px); }
 @media (pointer: coarse) { .tl-split .ib.play { position: relative; } .tl-split .ib.play::after { content: ''; position: absolute; inset: -3px -1px; } }   /* (the play button is 34 px high inside the split's 3 px padding: its tap area is the split's 40) */
 .tl-left .tl-split .tl-speed, .vdock .tl-left .tl-split .tl-speed { border-radius: calc(var(--split-r) - var(--inset) - 1px); }
@@ -317,7 +317,7 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
 .ps-btn { height: 26px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
 @media (hover: hover) { .ps-btn:hover { color: var(--text); } }
 .ps-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
-.ps-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ps-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* The switch's chosen button is the one gliding piece (seg-glide.js), drawn as the button was: surface, a hairline, a soft drop. */
 .pressure-switch.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .pressure-switch.seg-glide .ps-btn[aria-pressed="true"] { background: transparent; box-shadow: none; } }
@@ -347,7 +347,7 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
 @container treatpane (min-width: 760px) { .treat-pane > .order-grid:not(.three) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* A plain bordered card */
-.sp { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 12px; animation: fade-rise var(--d-surface) var(--ease) both; }
+.sp { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-inner); background: var(--surface); display: flex; flex-direction: column; gap: 12px; animation: fade-rise var(--d-surface) var(--ease) both; }
 
 /* ── The final assessment (exam.js) ── */
 @media print {
@@ -797,7 +797,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
    shape's height and gives some back if the card is short; the picture fits inside, centred, never stretched. */
 .instrument-workspace :is(.dop-box, .hvpg-box, .fibroscan-box) { --ar: 1.6; --cv-w: min(100cqw, 100cqh * var(--ar)); --cv-h: min(100cqh, 100cqw / var(--ar)); --cv-l: calc((100cqw - var(--cv-w)) / 2); --cv-t: calc((100cqh - var(--cv-h)) / 2); container-type: size; aspect-ratio: var(--ar); height: auto !important; flex: 0 1 auto !important; min-height: 0 !important; max-height: 100%; background: none; }
 .instrument-workspace .fibroscan-box { --ar: 1.25; }   /* the Tests panel's FibroScan map: a fifth shorter than square (the reading and tick spacing are unchanged) */
-.instrument-workspace :is(.dop-box, .hvpg-box, .fibroscan-box) > canvas { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-card); }
+.instrument-workspace :is(.dop-box, .hvpg-box, .fibroscan-box) > canvas { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); }
 /* (One place for both canvases of a monitor: the words' canvas and the GPU's picture canvas beside it (trace-gl.js place, given the shared
    buffer's whole size inline, larger than the box, cut by clip-path with a translate that assume its corner is the words' canvas's corner) take
    their corner from the same --cv-l / --cv-t, and a layout that fills the box or pins the picture to a corner sets those on the box, never a

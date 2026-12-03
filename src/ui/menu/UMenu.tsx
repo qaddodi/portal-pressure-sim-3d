@@ -528,7 +528,7 @@ function Beside({ hover, on, panel, make, onEnter, onLeave }: { hover: { k: stri
   useEffect(() => () => { const g = geo.current; g.move?.stop(); g.size?.(); }, []);
   useEffect(() => { row.classList.add('pv-on'); return () => row.classList.remove('pv-on'); }, [row]);
   return (
-    <div ref={ref} className={`um-pv${live ? ' on' : ''}`} role="region" aria-label="Preview" onPointerEnter={onEnter} onPointerLeave={onLeave}>
+    <div ref={ref} data-glass={live || undefined} className={`um-pv${live ? ' on' : ''}`} role="region" aria-label="Preview" onPointerEnter={onEnter} onPointerLeave={onLeave}>
       <div className="um-pv-cut"><div className="um-pv-cutin">
         {st.olds.map((o) => <div key={o.id} className="um-pv-old" aria-hidden="true">{o.node}</div>)}
         <div key={st.k} className={`um-pv-cur${st.fresh ? ' um-pv-first' : ''}`}>{st.node}</div>

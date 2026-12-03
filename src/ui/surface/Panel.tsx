@@ -39,7 +39,8 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel({ id, op
   }, [fwd]);
   const { attrs, vars } = usePanelShell(id, open, own, plate);
   return (
-    <section ref={setRef} id={domId} {...rest} className={`sf-panel${className ? ` ${className}` : ''}`} {...attrs} data-open={open} inert={!open} style={{ ...style, ...vars } as CSSProperties}>
+    <section ref={setRef} id={domId} {...rest} data-glass={plate ? undefined : true} className={`sf-panel${className ? ` ${className}` : ''}`}
+      {...attrs} data-open={open} inert={!open} style={{ ...style, ...vars } as CSSProperties}>
       {children}
     </section>
   );

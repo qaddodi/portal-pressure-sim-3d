@@ -40,8 +40,8 @@
 .modal.compact > header { padding-bottom: 4px; }
 .modal.compact > .body { padding-top: 8px; }
 
-.seg { display: inline-flex; background: var(--surface-3); border-radius: calc(var(--r-sheet) - 6px); padding: 2px; gap: 2px; }
-.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: calc(var(--r-sheet) - 8px); cursor: pointer; color: var(--text-2); font-weight: 500; font-size: var(--fs-14); white-space: nowrap; transition: none; }
+.seg { display: inline-flex; background: var(--surface-3); border-radius: calc(var(--r-card) - 6px); padding: 2px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: calc(var(--r-card) - 8px); cursor: pointer; color: var(--text-2); font-weight: 500; font-size: var(--fs-14); white-space: nowrap; transition: none; }
 @media (hover: hover) { .seg button:hover { color: var(--text); } }
 .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
 .seg.full { display: flex; } .seg.full button { flex: 1; }
@@ -52,7 +52,7 @@
    a still view is the same pixels. Reduce Motion: no travel, the piece fades out and in (--go). High contrast keeps Highlight. */
 .seg-glide { position: relative; isolation: isolate; }
 .seg-glide::before { content: ''; position: absolute; z-index: -1; left: var(--gx); top: var(--gy); width: var(--gw); height: var(--gh); box-sizing: border-box; opacity: var(--go, 1); pointer-events: none;
-  background: var(--surface); box-shadow: var(--shadow-1); border-radius: calc(var(--r-sheet) - 8px);
+  background: var(--surface); box-shadow: var(--shadow-1); border-radius: calc(var(--r-card) - 8px);
   transition: translate var(--d-small) var(--ease-move), scale var(--d-small) var(--ease-move); }
 .seg-glide.glide-follow::before { transition-duration: var(--d-flip); }
 .seg-glide.glide-still::before { transition: none; }
@@ -82,7 +82,7 @@
 /* the sink: a chip, a card, a row-sized button (small ones go in further) */
 /* the tint under a press, for what is not already on */   /* (a pressed tint is the hover layer, faded in: nothing snaps) */
 /* tabs and the segmented options: the label goes to full ink under the press (the glide pill follows the pick) */
-.glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-card); }
+.glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-inner); }
 .select { height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); padding: 0 28px 0 12px; font-size: var(--fs-14); appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385878F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; max-width: 100%; cursor: pointer; }
@@ -235,7 +235,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
    the pointer, the keys, focus and the value a screen reader reads. */
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .drug {
-  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 12px; border-radius: var(--r-card); border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 12px; border-radius: var(--r-inner); border: 1px solid var(--border); background: var(--surface); cursor: pointer;
   transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 @media (hover: hover) { .drug:hover { border-color: var(--border-strong); } }
@@ -260,7 +260,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .progress i.cur { background: color-mix(in srgb, var(--accent) 55%, var(--surface-3)); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .card {
-  border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; cursor: pointer; background: var(--surface); text-align: left;
+  border: 1px solid var(--border); border-radius: var(--r-inner); padding: 16px; cursor: pointer; background: var(--surface); text-align: left;
   display: flex; flex-direction: column; gap: 4px; transition: transform var(--d-flip) var(--ease), scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 @media (hover: hover) { .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-2); transform: translateY(-1px); } }
@@ -269,7 +269,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .card .meta { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; display: flex; gap: 8px; align-items: center; }
 .card .meta .done { color: var(--ok-ink); display: inline-flex; align-items: center; gap: 4px; }
 .card .meta :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: currentColor; stroke-width: 2.4; fill: none; } .card .meta .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: currentColor; }
-.vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: var(--r-card); overflow: hidden; }
+.vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: var(--r-inner); overflow: hidden; }
 .vitals > div { background: var(--surface); padding: 8px 12px; }
 .vitals .lbl { color: var(--text-3); font-size: var(--fs-12); font-weight: 600; letter-spacing: .04em; }
 .vitals b { font-size: var(--fs-16); font-weight: 600; display: block; font-variant-numeric: tabular-nums; }
@@ -291,7 +291,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 @media (prefers-reduced-motion: reduce) { .tooltip, .tooltip.show { transform: none; } }
 .tooltip kbd { font: 500 var(--fs-12) var(--font-mono); opacity: .72; margin-left: 8px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 32%, transparent); }
 .menu {
-  position: fixed; left: 0; top: 0; /* (placed by translate: util.js popover) */ z-index: var(--z-popover); min-width: 180px; max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r)); padding: 8px; border-radius: var(--r-sheet); background: var(--surface); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline);
+  position: fixed; left: 0; top: 0; /* (placed by translate: util.js popover) */ z-index: var(--z-popover); min-width: 180px; max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r)); padding: 8px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline);
   display: flex; flex-direction: column; gap: 1px; animation: scale-settle var(--d-flip) var(--ease);
 }
 /* (13 Nov 2026, menu recs C11) One rule for everything that floats: it arrives in --d-small and leaves in --d-flip, as the cards, the palette and the
@@ -300,7 +300,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu:not(.as-sheet), .why-pop:not(.as-sheet), .umenu:not(.sheet) { --edge-o: 0; --edge-x: 0px; --edge-y: var(--pop-y, -4px); }
 .menu:not(.as-sheet) { animation: slide-from-edge var(--d-small) var(--ease); }
 .menu-title { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); padding: 8px 12px 4px; }
-.menu-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: calc(var(--r-sheet) - 8px); border: 0; background: transparent; cursor: pointer; font-size: var(--fs-14); text-align: left; color: var(--text); transition: none; }
+.menu-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: calc(var(--r-card) - 8px); border: 0; background: transparent; cursor: pointer; font-size: var(--fs-14); text-align: left; color: var(--text); transition: none; }
 @media (hover: hover) { .menu-item { --hv-bg: var(--surface-2); } .menu-item:hover::before { opacity: 1 } }
 .menu-item:focus-visible, .rw:focus-visible { outline-offset: -2px; }   /* (the ring sits inside its row, as the main menu's do, not over the rows beside it) */
 .menu-item[aria-checked="true"] { font-weight: 600; }
@@ -325,7 +325,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .layers-pop { width: min(360px, calc(100vw - 16px)); }
 .layers-pop .menu-title { display: flex; align-items: baseline; justify-content: space-between; }
 .layers-pop .menu-title .kb { font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); }
-.lens { display: grid; grid-template-columns: 1fr; gap: 2px; text-align: left; padding: 8px 8px; border-radius: calc(var(--r-sheet) - 8px); border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text); font: inherit; }
+.lens { display: grid; grid-template-columns: 1fr; gap: 2px; text-align: left; padding: 8px 8px; border-radius: calc(var(--r-card) - 8px); border: 1px solid var(--border); background: transparent; cursor: pointer; color: var(--text); font: inherit; }
 @media (hover: hover) { .lens { --hv-bg: var(--surface-2); } .lens:hover::before { opacity: 1 } }
 /* A phone lists the lenses in one column, one compact row each: the color bar, the name, and the
    description on one line under it. */
@@ -346,7 +346,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu.se::before { top: calc(-1 * var(--fade-pt, 8px)); margin-top: 0; margin-bottom: -13px; background: linear-gradient(to top, transparent, var(--surface)); opacity: var(--sedge-t); }
 .menu.se::after { bottom: calc(-1 * var(--fade-pb, 8px)); margin-top: -13px; margin-bottom: 0; height: 12px; background: linear-gradient(to bottom, transparent, var(--surface)); opacity: var(--sedge-b); }
 .menu.as-sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto !important; min-width: 0; max-width: none; max-height: calc(100dvh - var(--top-safe, 64px) - 12px);   /* (18 Nov 2026: a phone's sheet is as tall as its words up to the room under the top bar, scrolling only past that; it stood at 75 % of the screen however much room was left above it) */ overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y;
-  padding: 10px 8px calc(10px + var(--safe-b)); border-radius: var(--r-sheet) var(--r-sheet) 0 0; --edge-y: 100%; animation: none; }
+  padding: 10px 8px calc(10px + var(--safe-b)); border-radius: var(--r-card) var(--r-card) 0 0; --edge-y: 100%; animation: none; }
 .menu.as-sheet.leaving { animation: none; }   /* (a menu sheet's entrance and exit are written in the page's frames, sheet-ride.js, so its glass and its words move as one; the plain menu's fade-out is not its) */
 /* (15 Nov 2026) A sheet with a field in it, the on-screen keyboard up (sheet-keyboard.js): it rests on the keyboard and is held to the room above it, so the
    field and the rows around it can be reached. Over the thumb dock the sheet's own rule sets bottom and max-height, so these match its weight. */
@@ -369,11 +369,11 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-page .sheet-head .sheet-t { flex: 1 1 auto; min-width: 0; text-align: center; }
 .menu-page .sheet-head .ib { width: 44px; height: 44px; flex: none; }
 
-.why-pop { position: fixed; left: 0; top: 0; /* (placed by translate: why.js) */ z-index: var(--z-popover); width: min(440px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); max-height: calc(100dvh - 16px); overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline); padding: 16px 16px 16px; display: none; }
+.why-pop { position: fixed; left: 0; top: 0; /* (placed by translate: why.js) */ z-index: var(--z-popover); width: min(440px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); max-height: calc(100dvh - 16px); overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline); padding: 16px 16px 16px; display: none; }
 .why-pop.show { display: block; animation: slide-from-edge var(--d-small) var(--ease); }   /* (menu recs C11: arrives in --d-small with the menus' 4 px rise) */
 .why-pop.leaving { display: block; pointer-events: none; animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
 /* (Why? on an upright phone or iPad: a short bottom sheet like every menu there, why.js; the scrim takes the tap. A swipe away is already sliding, so it plays no exit of its own.) */
-.why-pop.as-sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: calc(100dvh - var(--top-safe, 64px) - 12px); touch-action: pan-y; padding: 12px 14px calc(14px + var(--safe-b)); border-radius: var(--r-sheet) var(--r-sheet) 0 0; --edge-y: 100%; animation: none; }   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js) */
+.why-pop.as-sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: calc(100dvh - var(--top-safe, 64px) - 12px); touch-action: pan-y; padding: 12px 14px calc(14px + var(--safe-b)); border-radius: var(--r-card) var(--r-card) 0 0; --edge-y: 100%; animation: none; }   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js) */
 .why-pop.as-sheet.leaving { animation: none; }
 .why-pop.as-sheet.leaving[data-swiped] { animation: none; }
 .why-pop.as-sheet.pulling { animation: none; }
@@ -406,7 +406,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--d-surface); animation-timing-function: var(--ease); }
 /* Where the crossfade cannot run, a new look dips the page to the ground and back (main.js dipTheme): out over a small step, in over a surface step. */
 /* (The veil over the figure is the dialog's own outer shadow, as the search palette's is: its frost is drawn in the figure's canvas, UNDER this layer, so a full-page background veil on .modal-back dimmed the glass with the scene. A shadow is never painted under its own box.) */
-.modal { --modal-veil: 0 0 0 100vmax var(--scrim); background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--modal-veil); width: min(720px, 100%); max-height: min(88dvh, 900px, calc(100dvh - var(--modal-kb, 0px) - var(--modal-top, 0px) - 32px - var(--safe-top) - var(--safe-b))); overflow: auto; overscroll-behavior: contain; animation: scale-settle var(--d-small) var(--ease); }   /* (the hairline ring: a dialog keeps its edge on the dark theme's near-black as the menus do) */
+.modal { --modal-veil: 0 0 0 100vmax var(--scrim); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--modal-veil); width: min(720px, 100%); max-height: min(88dvh, 900px, calc(100dvh - var(--modal-kb, 0px) - var(--modal-top, 0px) - 32px - var(--safe-top) - var(--safe-b))); overflow: auto; overscroll-behavior: contain; animation: scale-settle var(--d-small) var(--ease); }   /* (the hairline ring: a dialog keeps its edge on the dark theme's near-black as the menus do) */
 .modal > header { padding: 20px 24px 16px; display: flex; align-items: flex-start; gap: 12px; position: sticky; top: 0; background: var(--surface); z-index: var(--z-figure); transition: none; }
 /* Once the page has scrolled under the title, a hairline and a faint shade mark its edge (util.js openModal); at the top there is none. */
 .modal > header.scrolled { box-shadow: 0 1px 0 var(--hairline), 0 8px 12px -10px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 2)); }
@@ -428,8 +428,8 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .modal a:not(.btn):visited { color: var(--accent-ink); }
 .modal ul { padding-left: 20px; color: var(--text-2); line-height: 1.6; }
 /* The Guide's three notes: they say something and do nothing, so they have no border, no pointer and no lift on hover (they were drawn as buttons). */
-.entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-sheet); background: var(--surface-2); text-align: left; }
-.entry .eic { width: 34px; height: 34px; border-radius: var(--r-card); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-card); background: var(--surface-2); text-align: left; }
+.entry .eic { width: 34px; height: 34px; border-radius: var(--r-inner); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .entry .eic .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .entry .t { font-weight: 600; font-size: var(--fs-14); }
 .entry .d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
@@ -438,7 +438,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .keys div { break-inside: avoid; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size: var(--fs-14); color: var(--text-2); }
 .keys kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 8px; white-space: nowrap; }
 .toast-wrap { position: fixed; left: calc(50% - 180px); bottom: 28px; transform: translateX(-50%); z-index: var(--z-toast); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-.toast { background: var(--text); color: var(--stage-bg); padding: 8px 16px; border-radius: var(--r-card); box-shadow: var(--shadow-3); font-size: var(--fs-14); line-height: 1.45; max-width: min(520px, 92vw); --rise-y: -6px; animation: fade-rise var(--d-small) var(--ease); pointer-events: none; }
+.toast { background: var(--text); color: var(--stage-bg); padding: 8px 16px; border-radius: var(--r-inner); box-shadow: var(--shadow-3); font-size: var(--fs-14); line-height: 1.45; max-width: min(520px, 92vw); --rise-y: -6px; animation: fade-rise var(--d-small) var(--ease); pointer-events: none; }
 .toast.bad { background: var(--danger); color: var(--on-status); }
 .toast.leaving { animation: fade-rise-out var(--d-flip) var(--ease-in) forwards; }
 }

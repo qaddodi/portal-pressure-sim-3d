@@ -79,7 +79,7 @@ export function Toast() {
   }, [t, view.text, label, cardH]);
   const m = /^(.+?[.!?:])\s+(.+)$/.exec(view.text);   // the first sentence carries the weight, the rest is said quieter (B1)
   return (
-    <div ref={el} className="sh-toast" role="status" aria-live="polite" data-on={!!t} data-tone={view.tone} data-action={label ? '' : undefined} data-swap={swap ? '' : undefined}
+    <div ref={el} className="sh-toast" data-glass role="status" aria-live="polite" data-on={!!t} data-tone={view.tone} data-action={label ? '' : undefined} data-swap={swap ? '' : undefined}
       onPointerEnter={() => useShell.getState().holdToast(true)} onPointerLeave={() => useShell.getState().holdToast(false)}
       onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={(e) => { const d = down.current; down.current = null; if (d && (e.clientY - d.y > 18 || Math.abs(e.clientX - d.x) > 40)) useShell.getState().dismissToast(); }}

@@ -83,7 +83,7 @@ html.fr :is(.lens-btn, .ps-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-
   min-width: 0; pointer-events: none;
 }
 .topbar > * { pointer-events: auto; }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex: none; margin-left: -8px; padding: 4px 8px 4px 8px; border: 1px solid transparent; border-radius: var(--r-card); transition: none; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex: none; margin-left: -8px; padding: 4px 8px 4px 8px; border: 1px solid transparent; border-radius: var(--r-inner); transition: none; }
 @media (hover: hover) { .brand { --hv-bg: var(--surface-2); --hv-bd: var(--border); --hv-bw: 1px; } .brand:hover::before { opacity: 1 } }
 .brand:active { --hv-bg: var(--surface-3); } .brand:active::before { opacity: 1 }
 .brand-mark { width: 32px; height: 32px; flex: none; }
@@ -174,7 +174,7 @@ html.fr :is(.lens-btn, .ps-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-
 .stage-view.panning #stage { cursor: grabbing; }
 
 .chip-btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-card);
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner);
   background: var(--surface); color: var(--text); font-size: var(--fs-14); font-weight: 500; cursor: pointer; white-space: nowrap;
   transition: scale var(--d-flip) var(--ease);
 }
@@ -190,7 +190,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .chip-btn[aria-pressed="true"] :is(svg, .ic) { color: currentColor; }
 
 /* Legend: a horizontal scale that sits in the figure header, never on the anatomy */
-.lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-card); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
+.lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-inner); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .lens-btn { --hv-bg: var(--surface); --hv-bd: var(--border); --hv-bw: 1px; } .lens-btn:hover::before { opacity: 1 } }
 .lens-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .lens-btn .chev { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--text-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .lens-btn .chev.ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: var(--text-3); }
@@ -284,14 +284,14 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 
 /* Transport (bottom-left of the figure) */
 .transport { display: flex; align-items: center; gap: 8px; justify-self: start; min-width: 0; }
-.transport .play { width: 36px; height: 36px; border-radius: var(--r-card); background: var(--text); color: var(--stage-bg); flex: none; }
+.transport .play { width: 36px; height: 36px; border-radius: var(--r-inner); background: var(--text); color: var(--stage-bg); flex: none; }
 @media (hover: hover) { .transport .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 .transport .play :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
 /* (Both icons share one cell while the old fades out under the new: RF7.) */
 .ib.play > :is(svg, .ic) { grid-area: 1 / 1; }
 
 /* Tools: Select plus three named groups; a group opens a tray listing its tools by name */
-.toolbar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-sheet); background: var(--surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--hairline); justify-self: center; }
+.toolbar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--hairline); justify-self: center; }
 .tb-sep { width: 1px; height: 22px; background: var(--hairline); margin: 0 2px; }
 
 .zoom { display: flex; gap: 2px; justify-self: end; }
@@ -300,7 +300,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 /* Contextual cards floating over the figure (they are label-layout obstacles) */
 .tool-card {
   position: absolute; left: 12px; bottom: calc(var(--vdock-top, 0px) + 12px);   /* (above the transport bar and the vitals dock, not under them: the shunt help ran over the play buttons, V10) */ z-index: var(--z-hud); width: min(300px, calc(100% - 24px)); padding: 12px 12px 12px 16px;
-  background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline);
+  background: var(--surface); border-radius: var(--r-inner); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline);
   font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; animation: fade-rise var(--d-small) var(--ease);
 }
 .tool-card.leaving { pointer-events: none; animation: fade-rise-out var(--d-flip) var(--ease-in) forwards; }
@@ -328,7 +328,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 @keyframes scale-settle-out { to { opacity: 0; } }
 @keyframes crossfade { from { opacity: 0; } }
 @keyframes crossfade-out { to { opacity: 0; } }
-.glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-card); }
+.glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-inner); }
 .stage-clock { display: none; }
 
 /* The credit: a faint line in the figure's lower-left, shifted in from the corner. It draws over the figure in every view
@@ -454,7 +454,7 @@ div.vital { cursor: default; }
 .chart-box { position: relative; flex: 1; min-width: 0; min-height: 120px; }
 .chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-box[hidden] { display: none; }
-.chart-box.dark { background: var(--scope-bg); border-radius: var(--r-card); }
+.chart-box.dark { background: var(--scope-bg); border-radius: var(--r-inner); }
 .chart-side { width: 256px; flex: none; display: flex; flex-direction: column; gap: 12px; font-size: var(--fs-14); overflow-y: auto; padding-right: 2px; }
 .chart-side > * { flex-shrink: 0; }
 .legend-inline { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--fs-12); color: var(--text-2); }

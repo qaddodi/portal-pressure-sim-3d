@@ -87,7 +87,7 @@ test('the 3D-only CSS uses the four corner tokens, the --t-* type roles and the 
       for (const d of declarations(l, /border-radius/)) {
         for (const px of d.value.matchAll(/(?<![\w.-])(\d*\.?\d+)px/g)) {
           const n = Number(px[1]);
-          assert.ok(n === 999 || n <= 3, `${at}: border-radius ${px[0]}: use --r-control (6), --r-card (10), --r-sheet (16) or 999px (a hairline nub is 3 px or less)`);
+          assert.ok(n === 999 || n <= 3, `${at}: border-radius ${px[0]}: use --r-control (6), --r-inner (10), --r-card (16) or 999px (a hairline nub is 3 px or less)`);
         }
       }
       for (const d of declarations(l, /font|font-size/)) assert.doesNotMatch(d.value, /(?<![\w.-])\d*\.?\d+px/, `${at}: a pixel font size: use --t-cap, --t-lab, --t-body, --t-val or --t-big`);

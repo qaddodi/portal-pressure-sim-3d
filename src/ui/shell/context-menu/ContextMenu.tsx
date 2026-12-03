@@ -215,7 +215,7 @@ export function ContextMenu() {
   return createPortal(
     <>
       {sheet && <div className={`fcm-scrim${leaving ? ' out' : ''}`} onPointerDown={close} />}
-      <div ref={ref} className={`fcm${leaving ? ' leaving' : ''}`} role="menu" aria-label={name} data-mode={sheet ? 'sheet' : 'float'} data-device={k.at.touch ? 'touch' : 'mouse'}
+      <div ref={ref} data-glass className={`fcm${leaving ? ' leaving' : ''}`} role="menu" aria-label={name} data-mode={sheet ? 'sheet' : 'float'} data-device={k.at.touch ? 'touch' : 'mouse'}
         data-open={open} inert={!open} onContextMenu={(e) => { e.preventDefault(); }} key={n}>
         {sheet && <i className="fcm-grab" aria-hidden="true" />}
         <div className="fcm-head">

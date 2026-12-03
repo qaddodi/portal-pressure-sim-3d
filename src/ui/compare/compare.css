@@ -21,7 +21,7 @@
 /* (Stop comparing is a secondary Button, surface/Button.tsx, in words: the X only closes a surface) */
 .cmp-stop { flex: none; }
 .cmp-states { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.cmp-card { border: 1px solid var(--edge); border-radius: var(--r-sheet); padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
+.cmp-card { border: 1px solid var(--edge); border-radius: var(--r-card); padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
 .cmp-card .ck { display: flex; align-items: center; gap: 8px; font: 600 var(--t-cap) / 1.2 var(--ui); color: var(--text-3); }
 .cmp-card .ck i { width: 18px; height: 18px; border-radius: var(--r-control); display: grid; place-items: center; font-style: normal; background: var(--text); color: var(--surface); }
 .cmp-card.a .ck i { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text-2); }

@@ -4,30 +4,18 @@
    surface at 66 % (--glass-tint, app-03-layouts.css, from --pz-frost). 2D draws that in the figure's GPU canvas and marks the glass [data-gl]; the 3D app has no such canvas
    layer, and every lifted 2D rule says "glass without [data-gl] is the solid surface" (app-11-deck-visuals.css), so lifted pills, menus and cards showed solid or merely
    translucent. Here the browser blurs what is behind the glass, on the compositor, with the one pair of numbers below; this file is the only place that does.
-   Why here: the lifted 2D sheets pin their glass to the solid surface with rules of very high specificity; this file is in the `humanized` layer, which comes after every component's, so its one list
+   Why here: the lifted 2D sheets pin their glass to the solid surface with rules of very high specificity; this file is in the `humanized` layer, which comes after every component's, so its one rule
    overrides them all by layer, with no `!important`, and nothing else sets glass (a rule that must beat it, the toast's own `[data-gl]` fill, is `!important` in its component layer and wins, since for important rules the earlier layer wins).
    Off (html[data-noglass], Settings > Blur effect): the same tint, no blur (block at the foot of this file). Reduced transparency, or a browser with no backdrop blur: the lifted sheets' own solid look.
    Backdrop blur only sees the page behind it up to the nearest ancestor that is itself glass (a backdrop root), so glass is never nested: a glass whose box holds another glass or
-   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as 2D's .tb-face does. tests/glass.test.ts holds the list and these rules.
-   Why :where( and not :is(: :is() weighs its most specific argument, and `.topbar #viewSeg` holds an id, so every glass in the list weighed (1,2,1) and no class-only override (the callout cards' fill) could win within the layer; :where weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins (plan 21, 22 Nov). */
+   a popover carries its frost on a face (a child painted behind its words: .vd-face, .dk-bar::before), as 2D's .tb-face does.
+   WHO IS GLASS (Fable review of 3 Dec, 7): the surface says so, not a list here. Panel, Menu, Dialog and CardFrame (the shells), and each bar, plate, card and note a component draws, set `data-glass` on the box that is frosted;
+   there is one rule per state below (blur, reduced transparency, blur off, both) and each reads the attribute, so a new surface is frosted in all four by wearing it. tests/glass.test.ts holds the sites and these rules.
+   Why :where( and not :is(: a glass weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins, even a class-only one (the callout cards' fill; plan 21, 22 Nov: the old list held `.topbar #viewSeg` and :is() weighed its id, (1,2,1)). */
 :root { --glass-blur: 22px; --glass-sat: 1.15; }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:not([data-noglass]) :where(
-    /* the figure's chrome (2D main.js CHROME): the patient and figure pills' faces, the actions pill, the zoom pill, the dock's face, the view pill's face */
-    .topbar .tb-face:not([data-ghost]), .topbar .float-pill:not(.has-face):not(.tb-id), .topbar #viewSeg, .zoom-pill, .vdock > .vd-face, .nb-views > .vp-face,
-    /* menus, sheets, dialogs and popovers (the shell's, and 2D's own names for the same) */
-    .sh-sheet, .sh-dialog, .dk-jump, .menu, .fcm, .umenu, .why-pop, .um-pv.on, .modal, .pal, .tooltip, .toast, .sh-toast, .sh-glnote,
-    /* cards: Treat (its sheet plate, 2D .sheet-plate: the card itself is clear so its height glide can scale the paper, card-glide.js), the action cards, the Tests card, the Compare banner, the teaching, data, case and check cards, the figure key */
-    .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
-    /* playing a case (ui/case): its bar, its stop and travel cards, the notes passing, the "your own course" line; on a phone the tab row under the bar wears the glass while the
-       dock's face (the one glass of the dock) steps aside for the bar (owner, 26 Nov: "the blur is messed up", the case's panels were solid and the tab row showed the figure unblurred) */
-    .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
-    /* the wait cue ("Preparing the lobule...") and the presenter's jump list */
-    .sh-waitcue, .pz-jump,
-    /* a card back's Vessel list (cards/back/VesselMenu.tsx) */
-    .wg-vmenu
-  ) {
+  html:not([data-noglass]) :where([data-glass]) {
     background: var(--glass-tint);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -63,41 +51,16 @@
   html:not([data-noglass]) .app.thumb:not(.case-on) .vdock:not(.mini) .thumb-bar { background: none; }   /* (a case's bar keeps the glass fill below: the list names it) */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini) .thumb-bar::before { background: none; box-shadow: inset 0 1px 0 var(--hairline); }
   @media (prefers-reduced-transparency: reduce) {
-    html:not([data-noglass]) :where(
-      .topbar .tb-face:not([data-ghost]), .topbar .float-pill:not(.has-face):not(.tb-id), .topbar #viewSeg, .zoom-pill, .vdock > .vd-face, .nb-views > .vp-face,
-      .sh-sheet, .sh-dialog, .dk-jump, .menu, .fcm, .umenu, .why-pop, .um-pv.on, .modal, .pal, .tooltip, .toast, .sh-toast, .sh-glnote,
-      .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
-      .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar, .sh-waitcue, .pz-jump,
-      .wg-vmenu
-    ), html:not([data-noglass]) .dk-bar::before {
+    html:not([data-noglass]) :where([data-glass]), html:not([data-noglass]) .dk-bar::before {
       background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
     }
   }
 }
 /* Blur effect off (html[data-noglass]) means no blur, not an opaque card: the same 66 percent tint stays, drawn over the figure with nothing blurred (owner, 1 Dec 2026: with blur off the one-line instrument card was an
-   empty black box and the readings in it sat on black slabs). The lifted sheets' solid fill (app-10-thumb-dock.css) still wears every other piece; reduced transparency keeps the solid surface. Same list as above. */
-html[data-noglass] :where(
-    .topbar .tb-face:not([data-ghost]), .topbar .float-pill:not(.has-face):not(.tb-id), .topbar #viewSeg, .zoom-pill, .vdock > .vd-face, .nb-views > .vp-face,
-    .sh-sheet, .sh-dialog, .dk-jump, .menu, .fcm, .umenu, .why-pop, .um-pv.on, .modal, .pal, .tooltip, .toast, .sh-toast, .sh-glnote,
-    .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
-    .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
-    .sh-waitcue, .pz-jump,
-    .wg-vmenu
-) { background: var(--glass-tint); }
+   empty black box and the readings in it sat on black slabs). The lifted sheets' solid fill (app-10-thumb-dock.css) still wears every other piece; reduced transparency keeps the solid surface. Same rule as above. */
+html[data-noglass] :where([data-glass]) { background: var(--glass-tint); }
 @media (prefers-reduced-transparency: reduce) {
-  html[data-noglass] :where(
-    .topbar .tb-face:not([data-ghost]), .topbar .float-pill:not(.has-face):not(.tb-id), .topbar #viewSeg, .zoom-pill, .vdock > .vd-face, .nb-views > .vp-face,
-    .sh-sheet, .sh-dialog, .dk-jump, .menu, .fcm, .umenu, .why-pop, .um-pv.on, .modal, .pal, .tooltip, .toast, .sh-toast, .sh-glnote,
-    .tr-card > .sheet-plate, .ac-card > .ac-plate, .t-card, .cmp-banner, .dk-card, .dk-strip, .pz-shade, .pz-data:not(.pz-sheet), .pz-case, .pz-scales, .pz-fk,
-    .case-bar, .cs-card, .cs-pass, .cs-own, .app.thumb.case-on .vdock:not(.mini) > .thumb-bar,
-    .sh-waitcue, .pz-jump,
-    /* a card back's Vessel list (cards/back/VesselMenu.tsx) */
-    .wg-vmenu
-  ) { background: var(--surface); }
-}
-/* No backdrop blur in the browser: a card back's Vessel list wears the solid surface, as the lifted sheets' own solid look does for every other panel (Fable rec 22) */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:not([data-noglass]) :where(.wg-vmenu) { background: var(--surface); }
+  html[data-noglass] :where([data-glass]) { background: var(--surface); }
 }
 /* where there is no backdrop blur the vdock keeps the lifted sheet's own fill, and its face is empty */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .vdock > .vd-face { display: none; } }

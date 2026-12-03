@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { checkFrozen } from './frozen.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion } from './lint-rules.mjs';
+import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -54,6 +54,7 @@ const shapePath = join(root, 'scripts/lint-css-shape.json');
 const shapeAllow = existsSync(shapePath) ? JSON.parse(readFileSync(shapePath, 'utf8')) : {};
 const shapeCounts = cssShape(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));
 const shape = judgeCssShape(shapeCounts, shapeAllow);
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.endsWith('ui/styles/tokens.css'))) for (const h of focusRingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`focus-ring: ${f}: \`${h}\` (a ring is \`var(--focus)\`, the one token)`);
 
 // The stylesheet ratchets (rules raw-space, type-ladder, instrument-prefix; scripts/css-ratchets.mjs): per-stylesheet counts that may only go down, in frozen files. `--update` lowers them (a missing file is written first).
 const ratchetIn = ratchetCounts(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));
@@ -90,7 +91,7 @@ if (process.argv.includes('--update')) {
   console.log('lint: allowances written to scripts/lint-allow.json', next);
   process.exit(problems.length ? 1 : 0);
 }
-for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-card, --r-sheet or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
+for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
 for (const r of ratchets) for (const o of r.over) problems.push(`${RATCHET_RULE[r.k]}: ${o.path}${o.kind ? ` ${o.kind}` : ''} has ${o.count}, allowance ${o.allowed} (${RATCHET_HINT[r.k]}; the allowance is frozen)`);
 for (const o of rm.over) problems.push(`reduced-motion-jump: ${o.path} has ${o.count} transition(s) set to none or 0s inside a reduced-motion block, allowance ${o.allowed} (a fade is not motion: keep its time and remove only transform, translate, scale or rotate; a11y/motion.ts)`);
 for (const o of long.over) {

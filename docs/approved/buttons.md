@@ -26,7 +26,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 | icon | a square of the button's height | close, previous and next, undo and redo, where words do not fit | named by its label |
 | danger | the warning colour as a fill | a step that cannot be undone | never beside a primary |
 
-- **One height:** `--hit`, 36 px with a mouse, 44 px on touch, visible (no invisible ring). **One radius:** the card's (`--r-card`). **One type:** Inter 600 at the body size.
+- **One height:** `--hit`, 36 px with a mouse, 44 px on touch, visible (no invisible ring). **One radius:** the card's (`--r-inner`). **One type:** Inter 600 at the body size.
 - **Moves:** colour and a small press scale on the shared tokens; nothing pops.
 - **A choice is not a button:** words told by weight, or the one raised control of two to four parts, `Seg` (the Tests tab strip's track and lifted part). The
   compare chips of a slide stay chips and are never an action.

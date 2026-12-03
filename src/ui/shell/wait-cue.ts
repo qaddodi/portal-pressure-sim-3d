@@ -19,7 +19,7 @@ export function waitCue(what: string, o: CueOptions = {}): Cue {
   const timer = clock.after(() => {
     if (ended) return;
     const c = document.createElement('div');
-    c.className = o.host ? 'sh-waitcue in-host' : 'sh-waitcue'; c.setAttribute('role', 'status');
+    c.className = o.host ? 'sh-waitcue in-host' : 'sh-waitcue'; c.setAttribute('data-glass', ''); c.setAttribute('role', 'status');
     const spin = document.createElement('i'); spin.setAttribute('aria-hidden', 'true');
     const w = document.createElement('span'); w.textContent = cueWords(what, share);
     words = w; c.append(spin, w);

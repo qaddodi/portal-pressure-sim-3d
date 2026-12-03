@@ -310,7 +310,7 @@
 .ir-top { position: relative; display: flex; align-items: center; gap: 4px 10px; min-height: 36px; flex: none; }
 .ir-chips { display: flex; gap: 2px; font-size: var(--fs-16); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
 .ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--fs-16) var(--font-ui); }
-.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ir-status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-12) var(--font-ui); color: var(--text-2); white-space: nowrap; }
 .ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
 .ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
@@ -353,7 +353,7 @@
    under it (stent-editor.js roll: transforms only); a patch the tile's width squares the tray's corner under it and glides to the next tile. */
 .stent-editor { position: relative; min-width: 0; max-width: 100%; container-type: inline-size; animation: crossfade var(--d-small) var(--ease); }
 .se-zone { position: relative; min-width: 0; container-type: inline-size; }
-.stent-editor .se-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+.stent-editor .se-summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 12px; }
 /* (A narrow card, the shelf's 240 px: the tiles' padding and the number a size down, and the small line may take two lines, so nothing is ever cut.) */
 /* The tray: in the card's flow under the tiles (never over the stent or its chart), shown while a tile is open; it clips its paper as it unrolls. */   /* (what a closing tile showed, fading where it stood while the next tile's fade in: stent-editor.js leave) */   /* (centred as the foot centres its line, and no display of its own: its choice keeps the width it had) */   /* (the app's 32 px thumb fits inside it, clear of the caption above) */   /* (two choices, equal widths: the thumb slides by a transform, never a width) */   /* (28 px to see, 44 px to tap, F33) */
 /* The folded line (F39): the Tests view's editor is on screen, so a vessel card shows the stent's narrowings where its rows were, a button into that view. */
@@ -384,7 +384,7 @@
 .hvpg-kv dt { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--text-3); white-space: nowrap; }
 .hvpg-kv dd { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; transition: none; }
 .hvpg-kv dt::after { content: '\00a0· mmHg'; font-weight: 500; letter-spacing: 0; }
-.hvpg-box { border-radius: var(--r-card); background: var(--mon-bg); }
+.hvpg-box { border-radius: var(--r-inner); background: var(--mon-bg); }
 .hvpg-kv dd[data-sev="ok"] { color: var(--ok-ink); }
 .hvpg-kv dd[data-sev="caution"] { color: var(--caution-ink); }
 .hvpg-kv dd[data-sev="danger"] { color: var(--danger-ink); }
@@ -498,7 +498,7 @@
 .dop-seg { all: unset; box-sizing: border-box; touch-action: manipulation; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
 .dop-seg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .dop-seg:focus-visible { outline: none; }
-.dop-seg:focus-visible::after { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+.dop-seg:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .dop-tint { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border-radius: var(--r-pill); border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 500 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; }
 .dop-tint i { width: 14px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--dop-chip-toward) 50%, var(--dop-chip-away) 50%); opacity: .35; transition: opacity var(--d-flip) var(--ease); }
 .dop-tint[aria-pressed="true"] { color: var(--text); background: var(--surface-2); border-color: transparent; }
@@ -509,7 +509,7 @@
 .dop-sweep-label { flex: 0 0 24px; text-align: left; }
 .dop-btns { display: flex; gap: 4px; flex: none; }
 .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; flex: 1 1 0; min-height: 0; }
-.instrument-workspace .instrument-view.dop .dop-box { height: auto; min-height: 200px; border-radius: var(--r-card); overflow: hidden; }
+.instrument-workspace .instrument-view.dop .dop-box { height: auto; min-height: 200px; border-radius: var(--r-inner); overflow: hidden; }
 .dop-report > * { transition: opacity var(--d-small) var(--ease); }
 .dop-report { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dop-dir { font-size: var(--fs-20); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }

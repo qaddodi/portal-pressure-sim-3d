@@ -438,9 +438,19 @@ export function judgeLongLines(counts, allow) {
 }
 
 /** Rules `raw-radius` and `raw-shadow` (ratchets, scripts/lint-css-shape.json; W4 of the UI production audit, 2 Dec): corners and shadows are tokens. A `border-radius` (any corner) whose value states a
- *  length in px with no token in it (`var(--r-card)`, `calc(var(--r-sheet) - 8px)` are fine; `7px` and `0 0 6px 6px` are raw), and a `box-shadow` that is more than tokens and `none`
+ *  length in px with no token in it (`var(--r-inner)`, `calc(var(--r-card) - 8px)` are fine; `7px` and `0 0 6px 6px` are raw), and a `box-shadow` that is more than tokens and `none`
  *  (`var(--shadow-2)`, `var(--shadow-raised)`, `none`; a ring or a drop typed out is raw), are counted per stylesheet. A file may not gain one and a new file may have none; `node scripts/lint.mjs --update` only lowers.
- *  The prompt for a hit: use `--r-control`, `--r-card`, `--r-sheet`, `--r-pill`, or a `--shadow-*` token (tokens.css), or add the token. */
+ *  The prompt for a hit: use `--r-control`, `--r-inner`, `--r-card`, `--r-pill`, or a `--shadow-*` token (tokens.css), or add the token. */
+/** One focus ring (review 3 Dec): an `outline` that draws a ring is `var(--focus)`, never --accent or a colour of its own (two tokens differed in Soft). none, 0, Highlight (forced colours) and a colour-less outline-style/offset are fine. Returns the offending declarations. */
+export function focusRingHits(text) {
+  const out = [];
+  for (const m of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|[;{\s])outline(-color)?\s*:\s*([^;}]+)/g)) {
+    const v = m[2].trim();
+    if (/^(none|0|inherit|initial|unset|revert)\b/.test(v) || /^Highlight$/.test(v) || /^(\d+px )?(solid )?Highlight$/.test(v) || /^\d+(px)? solid Highlight$/.test(v)) continue;
+    if (!/var\(--focus\)/.test(v) || /--accent|#[0-9a-f]{3}|rgb|hsl/i.test(v)) out.push(`outline${m[1] ?? ''}: ${v}`);
+  }
+  return out;
+}
 export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
 export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
 /** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */

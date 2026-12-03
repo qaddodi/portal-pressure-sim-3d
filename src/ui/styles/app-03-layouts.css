@@ -2,7 +2,7 @@
 /* ── Explore start card, compare panel ─ */
 
 .cmp-states { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.cmp-card { border: 1px solid var(--border); border-radius: var(--r-card); padding: 12px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
+.cmp-card { border: 1px solid var(--border); border-radius: var(--r-inner); padding: 12px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; background: var(--surface); }
 .cmp-card .ck { display: flex; align-items: center; gap: 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-3); }
 .cmp-card .ck i { width: 18px; height: 18px; border-radius: var(--r-control); display: grid; place-items: center; font-style: normal; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0; background: var(--text); color: var(--stage-bg); }
 .cmp-card.a .ck i { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text-2); }
@@ -139,7 +139,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .action-card {
   position: absolute; z-index: var(--z-hud); box-sizing: border-box; overflow: hidden;
   left: calc(var(--safe-l) + 14px); top: calc(var(--top-safe, 56px) + 8px); width: 276px; height: auto; max-height: 500px;
-  background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
+  background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
   color: var(--text); font-size: 13px; line-height: 1.35;
 }
 /* (16 Nov 2026: the shelf's card is as tall as what it holds. It was one fixed height for each kind, 320, 352 or 500 px, with the controls pinned to its foot, so a card with one reading
@@ -305,7 +305,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .stage-bar.bottom { display: block; height: 58px; padding: 0 12px; }
 .timeline { height: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tl-left { display: flex; align-items: center; gap: 4px; flex: none; }
-.timeline .play { width: 36px; height: 36px; border-radius: var(--r-card); background: var(--text); color: var(--stage-bg); flex: none; }
+.timeline .play { width: 36px; height: 36px; border-radius: var(--r-inner); background: var(--text); color: var(--stage-bg); flex: none; }
 @media (hover: hover) { .timeline .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 /* Dark: the play key was a full-cream block, the brightest surface on the dark screen; a step down keeps it the one solid key without glare (dark sweep, 1 Nov). */
 :root[data-theme="dark"] :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); }
@@ -318,7 +318,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* "Now": a small passive dot on the progress line (it is not a scrubber; the markers are the way back). */   /* (a jump's day count drawn on the GPU over them, timeline.js) */
 .tl-time { flex: none; min-width: 64px; font-size: var(--fs-12); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
 .tl-jumps { display: flex; align-items: center; gap: 2px; flex: none; }
-.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-card); background: transparent; color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; }
+.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-inner); background: transparent; color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .tl-pin { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .tl-pin:hover::before { opacity: 1 } }
 .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
 /* On a phone the sheet is the scroller and the full width: the list fills it. */
@@ -343,7 +343,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 
 /* ── Shell (Phase D): top bar, Home, palette, chart, instruments ─── */
 .brand { cursor: pointer; }
-.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface-2); color: var(--text-3); font: 500 var(--fs-14) var(--font-ui); cursor: pointer; min-width: 0; }
+.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner); background: var(--surface-2); color: var(--text-3); font: 500 var(--fs-14) var(--font-ui); cursor: pointer; min-width: 0; }
 @media (hover: hover) { .pal-btn { --hv-bd: var(--border-strong); --hv-bw: 1px; } .pal-btn:hover::before { opacity: 1 } .pal-btn:hover { color: var(--text-2); } }
 .pal-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; } .pal-btn .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .pal-btn kbd, .pal kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 4px; background: var(--surface); }
@@ -394,7 +394,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .fs-hint { display: block; padding: 4px 12px 8px; font-size: var(--fs-12); line-height: 1.4; color: var(--text-3); }   /* (the iPhone's full-screen hint: a <small> inside 14 px text came out at 11.7 px, flush with the menu's edge) */
 .menu-credit .mc-link { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink); font-weight: 600; text-decoration: none; }
 .menu-credit :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; } .menu-credit .ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: currentColor; }
-.menu-credit { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: calc(var(--r-sheet) - 8px); font-size: var(--fs-12); color: var(--text-2); text-decoration: none; }
+.menu-credit { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: calc(var(--r-card) - 8px); font-size: var(--fs-12); color: var(--text-2); text-decoration: none; }
 .menu-credit b { font-weight: 600; color: var(--text); }
 .menu-credit:focus-visible { background: var(--surface-2); }
 @media (hover: hover) { .menu-credit { --hv-bg: var(--surface-2); } .menu-credit:hover::before { opacity: 1 } }
@@ -407,14 +407,14 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .pal-back.leaving .pal { animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
 /* (The veil over the figure is the palette's own outer shadow, not a background of .pal-back: the palette's frost is drawn in the figure's canvas, which lies UNDER this layer, so a full-page veil dimmed the palette's glass with the scene
    (Mohammad, 7 Nov 2026: "when I hit / the menu is dim"). A shadow is never painted under its own box, so the glass is lit and the veil is on everything around it, following the box's rounded corners, size and fade with no script.) */
-.pal { --pal-veil: 0 0 0 100vmax var(--scrim); width: min(620px, 100%); background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--pal-veil); overflow: hidden; animation: scale-settle var(--d-small) var(--ease); }
+.pal { --pal-veil: 0 0 0 100vmax var(--scrim); width: min(620px, 100%); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--pal-veil); overflow: hidden; animation: scale-settle var(--d-small) var(--ease); }
 .pal-top { display: flex; align-items: center; gap: 12px; padding: calc(12px - (var(--hit) - 21px) / 2) 16px;   /* (the field is --hit tall, so the head keeps its 45 px) */ border-bottom: 1px solid var(--hairline); }
 .pal-ic { width: var(--ic-m); height: var(--ic-m); stroke: var(--text-3); fill: none; stroke-width: 1.7; }
 .pal-input { flex: 1; }   /* (the field fills the palette's head; its look is surface/parts.tsx Field) */
 .pal-list { max-height: min(56svh, 440px, var(--pal-room, 100svh)); overflow: auto; padding: 8px; }   /* (--pal-room: the room above the on-screen keyboard, set by palette.js while it is up) */
-.pal-item { display: grid; grid-template-columns: 72px 1fr; gap: 2px 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--r-card); background: transparent; text-align: left; cursor: pointer; color: var(--text); }
+.pal-item { display: grid; grid-template-columns: 72px 1fr; gap: 2px 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--r-inner); background: transparent; text-align: left; cursor: pointer; color: var(--text); }
 .pal-list.glides { position: relative; }   /* (one highlight under the rows glides to the active one; palette.js) */
-.pal-glide { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; border-radius: var(--r-card); background: var(--accent-soft); pointer-events: none; transform-origin: 0 0; transition: translate var(--d-flip) var(--ease-move), scale var(--d-flip) var(--ease-move), opacity var(--d-flip) var(--ease-move); }
+.pal-glide { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; border-radius: var(--r-inner); background: var(--accent-soft); pointer-events: none; transform-origin: 0 0; transition: translate var(--d-flip) var(--ease-move), scale var(--d-flip) var(--ease-move), opacity var(--d-flip) var(--ease-move); }
 .pal-glide.still { transition: none; }
 .pal-list.glides .pal-item { position: relative; }
 .pal-list.glides .pal-item.on { background: transparent; }
@@ -447,11 +447,11 @@ html.thumb-ui .pal-list { height: max(120px, min(46svh, calc(var(--pal-vh, 100sv
 /* Patient chart */
 
 .chart-body { padding-top: 0; }
-.finding { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 8px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-radius: var(--r-card); background: transparent; text-align: left; color: var(--text); font: inherit; }
+.finding { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 12px; align-items: start; width: 100%; padding: 8px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-radius: var(--r-inner); background: transparent; text-align: left; color: var(--text); font: inherit; }
 button.finding { cursor: pointer; }
 @media (hover: hover) { button.finding { --hv-bg: var(--surface-2); } button.finding:hover::before { opacity: 1 } }
 .finding + .finding { border-top: 1px solid var(--hairline); border-radius: 0; }
-@media (hover: hover) { .finding + .finding:hover { border-radius: var(--r-card); } }
+@media (hover: hover) { .finding + .finding:hover { border-radius: var(--r-inner); } }
 .finding[data-sev="caution"] { --sev: var(--caution); } .finding[data-sev="danger"] { --sev: var(--danger); } .finding[data-sev="critical"] { --sev: var(--critical); }
 .fd-empty { margin: 0; font-size: var(--fs-14); color: var(--text-3); line-height: 1.45; }
 .fd-empty[hidden] { display: none; }
@@ -487,7 +487,7 @@ button.finding { cursor: pointer; }
   .treat-pane > .order-grid.three .order-btn { align-items: center; padding: 6px 10px; }
   .treat-pane > .order-grid.three .ob-t { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 }
-.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: var(--r-card); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
+.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: var(--r-inner); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .order-btn:not(:disabled) { --hv-bg: var(--surface-2); --hv-bd: var(--accent-line); --hv-bw: 1px; } .order-btn:hover:not(:disabled)::before { opacity: 1 } }
 .order-btn:active:not(:disabled) { scale: .98; }
 .order-btn[aria-pressed="true"], .order-btn[data-on], .order-btn[data-given] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }

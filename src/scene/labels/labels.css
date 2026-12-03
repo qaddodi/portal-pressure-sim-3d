@@ -132,7 +132,7 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
    iPad's pill and above a sideways phone's (data-form, keyFormOf: the screen decides, never what fits). It never gives up its unit or its name. ── */
 .lb-key-wrap { display: block; }
 .lb-key { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--lb-key-gap, .55em); box-sizing: border-box; padding: var(--lb-key-pad, .22em 14px .26em);
-  border-radius: var(--r-sheet, 16px); white-space: nowrap; min-height: var(--lb-key-minh, 0);
+  border-radius: var(--r-card, 16px); white-space: nowrap; min-height: var(--lb-key-minh, 0);
   background: none; border: 1px solid transparent; box-shadow: none;
   font: var(--lb-key-weight, 400) var(--lb-key-fs, 12px) / var(--lb-key-line, 1.25) var(--font-ui, Inter, system-ui, sans-serif); color: var(--text-2); }
 /* One glide, no gap (Mohammad, 3 Dec: the pill "never spills", "its contents perfectly inside", "no empty lens legend with a big empty area"): every key fades on its own element's opacity
