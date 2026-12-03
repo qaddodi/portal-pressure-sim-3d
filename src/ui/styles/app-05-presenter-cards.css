@@ -359,9 +359,6 @@
 /* (On a slide an instrument's small words follow the card's type scale, as the tiles' do, and are 12 px or more: an instrument is
    not zoomed by the card, so they are drawn at the size they read on the screen; its sizes in px were the Explore pane's.) */
 .pz-tool { --fs-12: max(var(--s-cap), 12px); --fs-14: max(calc(var(--s-cap) * 1.12), 12.5px); }
-.pz-tool .dop-ticks { height: 1.3em; font-size: var(--fs-12); line-height: 1.3; }
-.pz-tool .dop .dop-report .dop-stats dt, .pz-tool .dop .dop-report .dop-stats dd small { font-size: var(--fs-12); }
-.pz-tool .dop .dop-report .dop-stats dd { font-size: max(16px, var(--fs-14)); }
 
 /* Fixed shape whatever the numbers: one row per reading, the value and unit never wrapped or clipped. The name takes what room is left
    and wraps onto a second line when it must (a long one, such as Transmural ΔP, on a narrow card), so nothing spills past the tile. */
@@ -391,28 +388,17 @@
 .pz:not(.stack) .pz-tool[data-kind="scope"] :is(.endo-num, .endo-chip-v, .endo-grade, .endo-grade span, .endo-grade b) { white-space: nowrap; }
 .pz:not(.stack) .pz-tool[data-kind="scope"] .endo-num small { font-size: inherit; }
 .pz:not(.stack) .pz-tool[data-kind="scope"] .endo-more { display: none; }
-.pz-tool .dop-main { flex: none; gap: 12px; }
-.pz-tool .dop-report { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 16px; align-items: start; }
-.pz-tool .dop-report > :not(.dop-stats) { grid-column: 1; }
-.pz-tool .dop-stats { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0 0 0 16px; border-top: 0; border-left: 1px solid var(--hairline); }
-.pz-tool .dop-note { grid-column: 1 / -1 !important; margin: 6px 0 0; font-size: var(--fs-14); color: var(--text-2); }
-.pz-tool .dop-vel b { font-size: var(--s-big); }
 .pz-tool .pz-inst { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: visible; }
 .pz-tool .pz-inst > *, .pz-tool .chart-box { flex: none; }
 /* A slide drives its 2D tool, so the tool's own controls are hidden in its box. A card's settings back is the card's, never the tool's: the rule never reaches it
    (external card review #1, 1 Dec 2026; :where adds no weight, so every rule that showed a control before still does). */
 .pz-tool select:not(:where(.wg-back *)),
-.pz-tool .dop-btns:not(:where(.wg-back *)),
 .pz-tool :is(.hvpg-bar > .ui-b, .hvpg-procs .ui-b, .chart-side > .ui-b, .tests-owner .ui-b):not(:where(.wg-back *)),
 .pz-tool .ctl-sub:not(:where(.wg-back *)),
 .pz-tool .ab-ctl:not(:where(.wg-back *)) { display: none; }
-.pz-tool .dop-head:empty, .pz-tool .dop-head:not(:has(> :not(select):not(.dop-btns))) { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */
-.pz-tool[data-kind="doppler"] .dop-box { width: 100%; height: calc(clamp(150px, calc(24 * var(--pzh)), 300px) * var(--pz-dk, 1)); border-radius: 12px; overflow: hidden; }
-.pz-tool[data-kind="doppler"] .dop-box > canvas { width: 100%; height: 100%; border-radius: inherit; }
 /* (On a slide the monitor sits in a frosted-glass card: its box is kept on a layer of its own, so a frame of the trace repaints the
    box alone and not the card, its words and its glass round it. Nothing moves; the same pixels.) */
-.pz-data .pz-tool[data-kind="doppler"] .dop-box { will-change: transform; contain: paint; }
 .pz-tool[data-kind="fibroscan"] .fibroscan-box { width: 100%; height: clamp(250px, calc(42 * var(--pzh)), 480px); }   /* (the shear-wave map needs height to read) */   /* (the strip, then three numbers) */
 .pz-tool[data-kind="hvpg"] .pz-mon { margin-top: 0; }
 .pz-tool[data-kind="reading"] .pz-mon { margin-top: 0; }   /* (a measuring procedure's monitor: the same monitor, monitor.js) */
@@ -423,7 +409,7 @@
 .pz-tool[data-kind="scope"] .chart-side { width: 100%; max-width: none; }
 .pz-tool[data-kind="beats"] .pt-box { width: 100%; height: clamp(180px, calc(26 * var(--pzh)), 300px); }   /* (compact, Mohammad 29 Oct: the pressures' scale squeezed, beat-card.js) */
 .pz-tool[data-kind="beats"] .pt-head { display: none !important; }   /* (a slide's card writes its HVPG and heart rate on the chart, beat-card.js: a header would repeat them) */
-.pz-tool .dop-report, .pz-tool[data-kind="scope"] .endo-read { transition: opacity var(--d-small) var(--ease); }
+.pz-tool[data-kind="scope"] .endo-read { transition: opacity var(--d-small) var(--ease); }
 /* The talk so far: pressures at each slide, HVPG in its own lane. */
 .pz-talk { display: grid; }
 .pz-mon { flex: none; margin-top: 14px; }
@@ -456,7 +442,6 @@
    the size it had with them tucked, never fitted smaller to make room for them (Mohammad, 19 Oct: "Need to maintain same card size
    whether open or semi open"). The words' room still caps it, presenter.js layout.) */
 .pz.stack .pz-data > * { flex-shrink: 0; }   /* (parts keep their height, so a card too full reads as overflow and is fitted, not squeezed until a reading is cut) */
-.pz.stack .pz-tool[data-kind="doppler"] .dop-box { height: 140px; }
 .pz.stack .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 140px; }   /* (8 Nov 2026: the card ends at the numbers: 214 = the strip at its full 110 px and the numbers at 46, with their margins; vitals-monitor.js layout) */   /* (the monitor draws from 120 x 90 px: a tucked card squeezed its box to 70 px and it drew nothing, the blank Vital signs card) */
 .pz.stack .pz-tool[data-kind="beats"] .pt-box { height: 172px; }   /* (tall enough for the pressures and the HVPG lane, trace-lanes.js; the EKG strip needs a taller card) */
 /* Phone: the scope sits beside its grade and size, and the Doppler drops its sentence, so a tile still fits under the instrument. */
@@ -471,20 +456,8 @@
 .pz.stack .pz-tool[data-kind="scope"] .endo-num, .pz.stack .pz-tool[data-kind="scope"] .endo-chip-v, .pz.stack .pz-tool[data-kind="scope"] .endo-grade, .pz.stack .pz-tool[data-kind="scope"] .endo-grade span, .pz.stack .pz-tool[data-kind="scope"] .endo-grade b { font-size: var(--s-val); }
 .pz.stack .pz-tool[data-kind="scope"] .endo-chip-v[data-long] { font-size: var(--s-lab); }
 .pz.stack .pz-tool[data-kind="scope"] .endo-num small { font-size: var(--s-cap); }
-.pz.stack .pz-tool .dop-note { display: none; }
 /* Phone: the Doppler's report in three short rows: the direction; the mean with its pattern and the normal-range gauge beside it;
    the four stats in one row. */
-.pz.stack .pz-tool .dop-main { gap: 8px; }
-.pz.stack .pz-tool .dop-report { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; }
-.pz.stack .pz-tool .dop-report > .dop-dir { grid-column: 1 / -1; font-size: var(--s-body); }
-.pz.stack .pz-tool .dop-velrow { grid-column: 1; grid-row: 2; margin: 0; gap: 2px 8px; }
-.pz.stack .pz-tool .dop-vel b { font-size: var(--s-val); }
-.pz.stack .pz-tool .dop-pattern { margin: 0; font-size: var(--s-lab); }
-.pz.stack .pz-tool .dop-range { grid-column: 2; grid-row: 2; margin: 0 6px; }
-.pz.stack .pz-tool .dop-ticks { margin-top: 3px; }
-.pz.stack .pz-tool .dop-stats { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 10px; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--hairline); }
-.pz.stack .pz-tool .dop-stats dt { font-size: var(--s-cap); }
-.pz.stack .pz-tool .dop-stats dd { font-size: var(--s-body); white-space: nowrap; }
 .pz.stack .pz-table td.note { min-width: 6.5em; }
 /* The count opens the slide list; a running time-lapse shows that Next skips it. */
 .pz-bar button.pzb-n { border: 0; background: none; border-radius: var(--r-control); min-height: max(40px, var(--hit)); padding: 0 10px; font-weight: 500; cursor: pointer; transition: none; }

@@ -17,13 +17,14 @@ test('only a Doppler card drops its title; the readings row stays; its title is 
 });
 
 test('the monitor takes the freed height in every layout: laptop, tablet and phone upright, and a phone on its side', () => {
-  const rules = css.split('\n').filter((l) => /\[data-kind="doppler"\] \.dop-box/.test(l) && /--dh-freed/.test(l));
-  assert.equal(rules.length, 2);
-  assert.ok(rules.some((l) => /:not\(\.low\)/.test(l) && /--pz-chart-px\) \* var\(--pz-fit, 1\) \+ var\(--dh-freed, 0px\)/.test(l)), 'the table height, still fitted, plus the row');
-  assert.ok(rules.some((l) => /\.pz\.low\.low\.low/.test(l) && /120px \+ var\(--dh-freed/.test(l)), 'a phone on its side: its 120 px plus the row');
-  // the shared rule of the other instruments' boxes no longer lists the Doppler (they keep their own height)
+  // (one rule, in the Doppler's own sheet (review R4): a slide's card is one face on every screen; the old `.pz.low` 120 px box was for a class 3D never sets)
+  const own = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = own.split('\n').filter((l) => /\.dop-box/.test(l) && /--dh-freed/.test(l));
+  assert.equal(rules.length, 1);
+  assert.match(rules[0]!, /^\.dop-slide \.dop-box\.chart-box \{[^}]*height: calc\(var\(--pz-chart-px\) \* var\(--pz-fit, 1\) \+ var\(--dh-freed, 0px\)\)/, 'the table height, still fitted, plus the row');
+  // the shared rule of the other instruments' boxes does not list the Doppler (they keep their own height), and no shared sheet sizes its box
   const shared = css.split('\n').filter((l) => /fibroscan-box/.test(l) && /deck-ui/.test(l));
-  assert.ok(shared.length && shared.every((l) => !/doppler/.test(l)));
+  assert.ok(shared.length && shared.every((l) => !/doppler|dop-box/.test(l)));
 });
 
 test('the card keeps its size: the row is measured with and without its title and the monitor is given the difference, once before paint', () => {

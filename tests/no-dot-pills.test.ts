@@ -49,11 +49,15 @@ test('no pill, chip, badge or dot the app makes is painted as one, except the re
   assert.deepEqual(bad.map((h) => `${h.cls} (${h.file}: ${h.decl})`), [], 'a pill-painted class: show the state as plain words in its colour (docs/HUMANIZED-DESIGN.md section 0), then strip it in humanized.css');
 });
 
-test('humanized.css strips the paint of every retired class', () => {
-  const css = readFileSync('src/ui/humanized.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+// (an instrument that owns its look strips its own retired class in its one sheet: review R4, docs/approved/instruments-own-look.md)
+const STRIPPED_IN: Record<string, string> = { 'dop-tint': 'src/ui/tests/doppler/doppler-card.css' };
+test('humanized.css (or the instrument\'s own sheet) strips the paint of every retired class', () => {
+  const read = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const humanized = read('src/ui/humanized.css');
   for (const c of RETIRED) {
+    const css = STRIPPED_IN[c] ? read(STRIPPED_IN[c]) : humanized;
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => new RegExp(`\\.${c}\\b`).test(m[1]!));
-    assert.ok(rules.length, `${c} has no rule in humanized.css`);
+    assert.ok(rules.length, `${c} has no rule in ${STRIPPED_IN[c] ?? 'humanized.css'}`);
     assert.ok(rules.some((m) => /background:\s*none/.test(m[2]!) || /border-radius:\s*(0|var\(--r-card\))/.test(m[2]!)), `${c} is not stripped of its fill or rounding`);
   }
 });

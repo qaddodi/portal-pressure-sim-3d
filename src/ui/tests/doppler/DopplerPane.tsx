@@ -3,7 +3,6 @@
 // the portal vein's congestion index, a stent's three gates). The vessel menu, the display (Spectrum, Color, Variance), Invert and the sweep window are the 2D controls.
 // The words and judgements are the 2D app's (copied: copied/doppler-*.copied.js); the spectrum is drawn on the GPU by the shared chart drawer (model.ts says how).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import './copied/doppler-2d.copied.css';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
 import { EDGES } from '../../../engine/hales/portal/topology.js';
@@ -23,6 +22,7 @@ import { spectrumUnder } from './spectrum-gl.ts';
 import type { BankSpec } from './shape-bank.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { VesselMenu } from '../../cards/back/VesselMenu.tsx';
+import { Seg } from '../../surface/Seg.tsx';
 import { useSlidePin } from '../slide/pin.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { fadeAttrs } from '../../fade.tsx';
@@ -173,7 +173,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
         </i>
         <i className="dop-mark" style={{ translate: `${g.pm}cqw 0` }} />
       </div>
-      <div className="dop-ticks">
+      <div className="dop-ticks tnum">
         <span className="dop-g-zero" data-u="" style={{ translate: `${g.pz}cqw 0` }}>0</span>
         <span className="dop-g-lo" data-u={g.open ? 'cm/s' : ''} style={{ translate: `${g.p0}cqw 0` }}>{g.n0}</span>
         <span className="dop-g-hi" data-u="cm/s" {...fadeAttrs(!g.open)} style={{ translate: `${g.p1}cqw 0` }}>{g.open ? '' : g.n1}</span>
@@ -181,7 +181,7 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
     </div>
   );
   return (
-    <div className="dop instrument-view" data-pane="doppler" data-kind={kind}>
+    <div className={`dop instrument-view ${p.slide ? 'dop-slide' : 'dop-tests'}`} data-pane="doppler" data-kind={kind}>
       {p.tune ? (
         // a slide card's face names its vessel and nothing else: the display, the flow direction and the window are on its back (rec 13, docs/approved/card-edit.md)
         <div className="dop-head wg-dop-head"><span className="dop-vname">{EDGES[EI[probe]!].label}</span></div>
@@ -190,9 +190,9 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
           {/* the vessel is its full name and a chevron with no box, and its list is the card backs' (cards/back/VesselMenu.tsx: grouped, the chosen one told by weight): one menu on every screen, never the browser's native one (tests/vessel-menu-everywhere.test.ts) */}
           <VesselMenu className="dop-vessel" side="start" value={probe} onPick={setDopplerProbe} />
           <div className="dop-btns">
-            <div className="dop-modes" role="group" aria-label="Doppler display">
-              {modes.map((x) => <button key={x.id} type="button" className="dop-mode-opt" data-mode={x.id} aria-pressed={mode === x.id} title={`Doppler display: ${x.label}`} onClick={() => { m.mode = x.id; setMode(x.id); tuned(); }}>{x.short}</button>)}
-            </div>
+            {/* the display is the one raised control (surface/Seg.tsx; review R6), at today's width (doppler-card.css) */}
+            <Seg className="dop-modes" label="Doppler display" value={mode} options={modes.map((x) => ({ value: x.id, label: x.short, title: `Doppler display: ${x.label}` }))}
+              onChange={(v) => { m.mode = v; setMode(v); tuned(); }} />
             <button type="button" className="dop-tint dop-inv" aria-pressed={invert} title="Invert the display: show flow away from the probe above the baseline; swaps the toward/away colors" onClick={() => { m.invert = !m.invert; setInvert(m.invert); tuned(); }}><i aria-hidden="true">⇅</i><span className="dop-lbl">Invert</span></button>
             <button type="button" className="dop-tint dop-sweep" title={`Sweep window: ${WINDOWS[sweepIndex]} seconds. Tap to cycle.`} aria-label={`Doppler sweep duration: ${WINDOWS[sweepIndex]} seconds. Activate to cycle.`} onClick={() => { m.cycleSweep(); setSweepIndex(m.sweepIndex); tuned(); }}><I n="timer" /><span className="dop-sweep-label">{WINDOWS[sweepIndex]} s</span></button>
           </div>
@@ -213,22 +213,24 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
         <div className="dop-report" ref={reportRef}>
           <b className="dop-dir" data-sev={rep?.sev || undefined}>{rep ? rep.dir : '—'}</b>
           <div className="dop-velrow">
-            <span className="dop-vel" {...fadeAttrs(!rep?.none)} data-out={String(!!g?.out)}><b>{rep && !rep.acquiring ? rep.vel : '—'}</b><small>cm/s<span className="dop-mean" /></small></span>
+            <span className="dop-vel tnum" {...fadeAttrs(!rep?.none)} data-out={String(!!g?.out)}>
+              <b>{rep && !rep.acquiring ? rep.vel : '—'}</b><small className="dop-unit">cm/s<span className="dop-mean" /></small>
+            </span>
             <div className="dop-pattern">{rep?.pattern || ''}</div>
           </div>
           <dl className="dop-stats">
             {(rep?.tiles ?? []).map((t) => (
               <div key={t.k} className={[t.k === 'Speed' ? 'dop-speed' : '', t.here ? 'on' : ''].filter(Boolean).join(' ') || undefined} {...fadeAttrs(t.show)} data-out={t.k === 'Speed' || t.k === 'RI' || t.seg ? String(!!t.out) : undefined} title={t.title}>
-                <dt aria-label={t.k === 'CI' ? 'Congestion index' : t.k === 'RI' ? 'Resistive index' : undefined}>
+                <dt className="dop-k" aria-label={t.k === 'CI' ? 'Congestion index' : t.k === 'RI' ? 'Resistive index' : undefined}>
                   {t.seg && !p.slide
                     ? <button type="button" className="dop-seg" aria-pressed={!!t.here} title={`Sample the stent at its ${t.label.toLowerCase()} end`} aria-label={`${t.label}, ${t.v} centimeters per second${t.here ? ', sampling here' : ''}. Activate to sample here.`} onClick={() => setGate(t.seg as Gate)}>{t.label}</button>
                     : t.label}
                 </dt>
-                <dd>{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}</dd>
+                <dd className="dop-v tnum">{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}</dd>
                 {t.k === 'Speed' && p.slide && gaugeEl}
               </div>
             ))}
-            {!p.slide && <div className="dop-usual" title={usualG.current?.title} {...fadeAttrs(!!g)}><dt>Usual speed</dt><dd>{usualWords}</dd></div>}
+            {!p.slide && <div className="dop-usual" title={usualG.current?.title} {...fadeAttrs(!!g)}><dt>Usual speed</dt><dd className="tnum">{usualWords}</dd></div>}
           </dl>
           <p className="dop-note">{rep?.note || ''}</p>
         </div>

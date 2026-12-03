@@ -22,7 +22,7 @@ test('the raised part of a control takes --shadow-raised: its shadow is typed on
   const typed = rules.filter((r) => r.file !== 'ui/styles/tokens.css').flatMap((r) => r.decls.filter((d) => d.prop === 'box-shadow' && d.value.includes('--night-rgb) / .12')).map(() => `${r.file}: ${r.sel}`));
   assert.deepEqual(typed, [], 'a raised part says var(--shadow-raised), not its own copy of the pair');
   const using = new Set(rules.filter((r) => r.decls.some((d) => d.prop === 'box-shadow' && d.value === 'var(--shadow-raised)')).map((r) => r.file));
-  for (const f of ['ui/surface/button.css', 'ui/cards/back/flip.css', 'ui/styles/app-07-floating.css', 'ui/styles/app-08-cards.css', 'ui/styles/tests-card.css']) assert.ok(using.has(f), `${f} takes the token`);
+  for (const f of ['ui/surface/button.css', 'ui/cards/back/flip.css', 'ui/styles/app-07-floating.css', 'ui/styles/app-08-cards.css']) assert.ok(using.has(f), `${f} takes the token`);   // (tests-card.css's raised display left with the Doppler's own sheet: it is the Seg now, button.css)
 });
 
 test('the controls the audit named first clear their floor on every screen: the presenter pill, the case bar, the Mac top bar\'s tools', () => {

@@ -41,7 +41,7 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
     ['src/ui/tests/endo/EndoPane.tsx', [/<Seg className="inst-seg" label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /<Button kind="primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className=\{`ab \$\{host\.view\}`\} data-pane="abdomen" data-belly="84"/, /className="ab-vol-l"><div className="ab-trend"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /className="ab-dial-box svg-gl-box"/, /className="ab-iap-fill" data-sev=\{v\.iapSev\} style=\{\{ translate: slideTxt\(v\.iapFill\) \}\}/, /<I n="tube" \/>/, /<I n="pill" \/>/, /ab-dp-alb\$\{warn \? ' ab-warn' : ''\}/]],
     ['src/ui/tests/profile/ProfilePane.tsx', [/className=\{host\.view\} data-pane="profile"/]],
-    ['src/ui/tests/doppler/DopplerPane.tsx', [/className="dop instrument-view" data-pane="doppler"/, /className="chart-box dark dop-box"/]],
+    ['src/ui/tests/doppler/DopplerPane.tsx', [/className=\{`dop instrument-view \$\{p\.slide \? 'dop-slide' : 'dop-tests'\}`\} data-pane="doppler"/, /className="chart-box dark dop-box"/]],
     ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="tr-body"/]],
   ];
   for (const [file, res] of views) { const src = read(file); for (const re of res) assert.match(src, re, `${file}: ${re}`); }
@@ -69,7 +69,8 @@ test('no pane carries a class or a stylesheet of ours for its layout: the invent
 test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritten to `.cv`, copied by script', () => {
   const css = read('src/ui/tests/copied/cv-2d.copied.css');
   assert.match(css, /\.chart-box \.cv \{ position: absolute; inset: 0; width: 100%; height: 100%; \}/);
-  assert.match(css, /\.instrument-workspace :is\(\.dop-box, \.hvpg-box, \.fibroscan-box\) > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
+  // (the Doppler places its own: doppler-card.css `.dop-box > .cv`, review R4)
+  assert.match(css, /\.instrument-workspace :is\(\.hvpg-box, \.fibroscan-box\) > \.cv \{ inset: auto; left: var\(--cv-l\); top: var\(--cv-t\); margin: 0; width: var\(--cv-w\); height: var\(--cv-h\);/);
   assert.doesNotMatch(css.split('\n').slice(2).join('\n'), /\bcanvas\b|\.pz\b|\.pz-/);   // (line 1 is the @layer, line 2 the header)
   // each instrument's box holds a .cv, and the chart is drawn at the height the stylesheet gave it (the handed height only until the box has one)
   for (const f of ['ir/Monitor.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']) assert.match(read(`src/ui/tests/${f}`), /<Cv at=\{cv\.ref\}>/, `${f} draws into a .cv`);

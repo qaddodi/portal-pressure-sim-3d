@@ -16,6 +16,7 @@ Rejected (same sheets, never rebuild): round 1 (A Quiet, B The reading first, C 
 
 Tests: `tests/doppler-card-q.test.ts` (the pane renders with the usual-speed row and no gauge on the Tests card, a slide keeps its gauge; our stylesheet decides every property it sets on a laptop, a phone and a tablet at the side; three fixed rows).
 Code: `src/ui/tests/doppler/doppler-card.css`, `DopplerPane.tsx` (`dop-usual`), `model.ts` (`usualSpeed`).
+Since 3 Dec (review R4 and R6, `docs/approved/instruments-own-look.md`): `doppler-card.css` is the instrument's whole look, both faces (`dop-tests`, `dop-slide`), and no other sheet names its classes. The display is the one `Seg` at its own height (`--hit`), still at today's width; ⇅ and the sweep window are full taps with no fill. The spacing that sat off the 4 px scale snapped to it (listed there).
 
 ## A slide's Doppler card has no title (28 Nov 2026)
 
@@ -23,4 +24,4 @@ Mohammad, 28 Nov: "Doppler instrument card in slides doesn't need a title tbh ju
 - The heading ("Doppler, main portal vein" and the dataTitle of a slide) is no longer drawn. It stays in the page for a screen reader and leaves the flow (`.pz-dh.dt-off`; a card with no readings in the row drops the row whole, `.off`, as the Gut to Heart card did).
 - A card whose header row holds readings (28 of the 41 Doppler slides) keeps the readings, now centred.
 - The monitor is as much taller as the row was deeper with its title (`--dh-freed`, written by `TilesHead` before the first paint, on every layout, a phone on its side too). The card's own size never changes.
-- Code: `src/ui/cards/TilesCard.tsx` (TilesHead), `src/ui/css3d-over-2d.css`. Test: `tests/doppler-no-title.test.ts`.
+- Code: `src/ui/cards/TilesCard.tsx` (TilesHead), `src/ui/tests/doppler/doppler-card.css` (`.dop-slide .dop-box`; the title rule `.pz-dh.dt-off` stays in `src/ui/css3d-over-2d.css`). Test: `tests/doppler-no-title.test.ts`.

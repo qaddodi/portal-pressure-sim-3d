@@ -695,7 +695,7 @@
  "src/ui/tests/dock/resize.ts": 2,
  "src/ui/tests/dock/status.ts": 1,
  "src/ui/tests/dock/swap.ts": 2,
- "src/ui/tests/doppler/DopplerPane.tsx": 14,
+ "src/ui/tests/doppler/DopplerPane.tsx": 13,
  "src/ui/tests/doppler/model.ts": 33,
  "src/ui/tests/doppler/spectrum-gl.ts": 5,
  "src/ui/tests/endo/EndoPane.tsx": 5,

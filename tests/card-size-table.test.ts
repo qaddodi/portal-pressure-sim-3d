@@ -26,7 +26,8 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');
   // (the vitals card has no .vitals-box: nothing sets that class, and its dead rule left with the dead-code sweep, 3 Dec 2026)
-  for (const box of ['dop-box', 'fibroscan-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
+  for (const box of ['fibroscan-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
+  // (the Doppler sizes its own monitor from the same table, in its one sheet (review R4): tests/doppler-no-title.test.ts reads that rule)
   assert.match(plan, /--pz-chart-h: var\(--pz-chart-px\)/, 'the stacked talk, shift and flow-time pictures');
   // (the plane's .pze-plot.pze-incard rules left with the dead-code sweep, 3 Dec 2026: no element carries those classes; the plane's plot is sized in charts/plane/model.ts)
   // (the card layer's variables are layout/slide-scale.ts's, the one place DeckUi and the widget cards read them)
