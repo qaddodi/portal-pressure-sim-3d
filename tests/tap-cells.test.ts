@@ -38,7 +38,7 @@ function phoneCells(cell: number) {
 
 test('the phone talk pill (stack): five even cells of 40 px, none over another, Back and Exit 44 wide, every cell 44 tall, 202 px with the border (option B)', () => {
   assert.ok(deck.includes('[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }'));
-  assert.ok(deck.includes('.dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px);'));
+  assert.ok(deck.includes('.dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox));'));
   for (const cell of [36, 38, 40]) {
     const { out, ox, pillW } = phoneCells(cell);
     assert.equal(ox, (44 - cell) / 2);
@@ -69,7 +69,7 @@ test('the cells are real in the CSS: the button boxes take no touch, each ::afte
   const T = '\\.deck-ui:is\\(\\[data-layout="phone"\\], \\[data-layout="tablet-tall"\\]\\) \\.dk-bar\\.phone';
   assert.match(deck, new RegExp(`${T} > :is\\(\\.ib, button\\.pzb-n\\),\\s*${T} \\.dk-settings > \\.ib \\{ pointer-events: none; \\}`));
   assert.match(deck, new RegExp(`> :is\\(\\.ib, button\\.pzb-n\\)::after,\\s*${T} \\.dk-settings > \\.ib::after \\{[^}]*top: 0; bottom: 0; left: var\\(--tap-ox\\); right: var\\(--tap-ox\\); pointer-events: auto;`));
-  assert.match(deck, new RegExp(`${T} > button\\.pzb-n::after \\{ left: 0; right: 0; \\}`));
+  assert.ok(deck.includes('[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }'));
   assert.match(deck, new RegExp(`${T} > \\.ib:first-child::after \\{ left: calc\\(-1 \\* var\\(--tap-ox\\)\\); \\}`));
   assert.match(deck, new RegExp(`${T} > \\.ib:last-child::after \\{ right: calc\\(-1 \\* var\\(--tap-ox\\)\\); \\}`));
   assert.match(deck, /\.dk-bar\.phone > button\.pzb-n \{[^}]*min-height: 44px; margin-block: 0/, 'the count is 44 tall');

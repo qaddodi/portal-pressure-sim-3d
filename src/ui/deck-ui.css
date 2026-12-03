@@ -141,13 +141,13 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
    centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
-.deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+.deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 /* Five even cells (Mohammad, 3 Dec, option B of the slide pill study, docs/approved/slide-pill.md): Back, the count, Next, the gear and Exit take a fifth of the pill each, so their icon centres are evenly spaced
    and the count stands in the middle. A phone's cells are 40 px (the pill 202 px, key-dock.ts phonePillW: each 44 px box reaches 2 px over its neighbours, its tap cell is its 40 px slot, the ends'
    reach out past the pill for the rest of their 44 px); a wide screen's and an upright iPad's pill is drawn at the planner's width (plan.ts PILL_W, 272) and its cells are 54 px, so the glass is
    filled to its right end and Exit stands at the pill's edge whatever the type size. The count's text is centred in its cell and may stand a pixel or two into the air beside it (30 / 30 is 42 px). */
 .deck-ui .dk-bar.pzb-pill > :is(.ib, button.pzb-n, .dk-settings), .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > :is(.ib, button.pzb-n, .dk-settings) { flex: 1 1 0; width: auto; min-width: 0; margin-inline: 0; }
-.deck-ui .dk-bar.pzb-pill .dk-settings > .ib, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone .dk-settings > .ib { width: 100%; margin-inline: 0; }
+.deck-ui .dk-bar.pzb-pill .dk-settings > .ib, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone .dk-settings > .ib { width: 100%; height: 44px; min-width: var(--hit); min-height: var(--hit); margin-inline: 0; }
 .deck-ui .dk-bar.pzb-pill, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 0px; }
 /* ── the pill's tap cells (root fix, 20 Nov, review item P2): a button's 44 px box reaches over its neighbours, so the boxes overlapped (12 px between two buttons here, 6 px on an
    upright iPad) and whichever came later in the page took the shared strip: Back lost 6 px to the count, Next and the gear were 32 px wide. The boxes stay as they are (they paint
@@ -158,7 +158,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > :is(.ib, button.pzb-n)::after,
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
+.deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
 
@@ -397,12 +397,11 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n),
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n)::after,
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n::after { left: 0; right: 0; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
 /* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the instrument's numbers 28); nothing below 12 px */

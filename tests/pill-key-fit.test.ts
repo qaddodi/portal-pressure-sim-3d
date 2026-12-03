@@ -28,7 +28,7 @@ test("the pill's width is one number: five even cells, the CSS says what key-doc
   for (const l of ['phone', 'phone-side']) {
     assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone \\.ib \\{ width: 44px; height: 44px;`));
     assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone \\{ --tap-ox: calc\\(\\(44px - var\\(--cell, 40px\\)\\) / 2\\); \\}`));
-    assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone > button\\.pzb-n \\{ min-width: var\\(--cell, 40px\\); width: var\\(--cell, 40px\\);`));
+    assert.ok(deck.includes(`[data-layout="${l}"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox));`));
   }
   assert.equal(PHONE_CELL, 40);
   // (PresenterBar draws the pill at pillWidth, which is the dock's own pill box: the same number; five cells and the border)
