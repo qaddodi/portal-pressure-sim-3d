@@ -39,7 +39,7 @@ test('every slide the 2D rule picks gets the ring, in every deck; no other does'
       if (viewAt(stops, pos).words === 'case') return;   // (a case card that could not be left: nothing measured yet)
       assert.equal(w.want, rule, `${id}/${s.id}: the ring follows the 2D rule`);
       assert.equal(w.grows, rule && !!scopeGrows(c), `${id}/${s.id}: grows`);
-      assert.equal(w.auto, rule && (c as { procedure?: unknown }).procedure === 'evl', `${id}/${s.id}: the lens opens by itself on the EVL slides and nowhere else`);
+      assert.equal(w.auto, rule, `${id}/${s.id}: the lens opens by itself on every slide that has the ring, and on no other`);
       if (rule) { picked++; per[id] = (per[id] ?? 0) + 1; }
     });
   }
