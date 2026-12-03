@@ -3,13 +3,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { headClass } from '../src/ui/cards/head-class.ts';
 
 const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
 const tsx = readFileSync(new URL('../src/ui/cards/TilesCard.tsx', import.meta.url), 'utf8');
 
 test('only a Doppler card drops its title; the readings row stays; its title is kept for a screen reader', () => {
   assert.match(tsx, /kind === 'doppler'/);
-  assert.match(tsx, /'pz-dh dt-off' : 'pz-dh off dt-off'/, 'readings keep the row, no readings drop it whole');
+  assert.equal(headClass('doppler', 1), 'pz-dh dt-off', 'readings keep the row');
+  assert.equal(headClass('doppler', 0), 'pz-dh off dt-off', 'no readings drop it whole');
   assert.match(tsx, /<span>\{titleUnits\(title\)/, 'the heading stays in the page');
   assert.match(css, /\.pz-dh\.dt-off\.dt-off > span:first-child \{ position: absolute; visibility: hidden/);
 });
