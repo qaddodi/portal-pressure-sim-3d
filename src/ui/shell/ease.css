@@ -6,5 +6,5 @@
     border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive),
     opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive);
 }
-@media (prefers-reduced-motion: reduce) { :where(.sh-row, .sh-seg-row button, .sh-tabs button, .sh-hit-row, .ac-seg button, .ac-x, .ac-back, .ac-btn, .look-tile, .look-tile *, .lens, .um-row, .menu button, .umenu button, .ac-name-btn .ac-chev, .sh-info) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :where(.sh-row, .sh-seg-row button, .sh-tabs button, .sh-hit-row, .ac-seg button, .ac-x, .ac-back, .ac-btn, .look-tile, .look-tile *, .lens, .um-row, .menu button, .umenu button, .ac-name-btn .ac-chev, .sh-info) { transition-property: background-color, color, border-color, box-shadow, opacity; } }
 }

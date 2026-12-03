@@ -54,7 +54,6 @@
 .pzc-kl { margin: 0; display: inline-flex; align-items: center; gap: .5em; }
 .pzc-kl b { font-weight: 600; color: var(--text); }
 .pzc-sw { display: block; flex: none; width: 22px; height: 14px; border-radius: var(--r-control); background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text) 42%, var(--surface-3, var(--edge))) 0 2px, var(--surface-3, var(--edge)) 0 4.95px); }
-@media (prefers-reduced-motion: reduce) { .pzc-m > i { transition: none; } }
 
 /* the earlier reading, faint beside a live instrument (2D ghost): a label and its number, in the card's quiet ink */
 .pz-ghost { margin: 0 0 .4em; display: flex; gap: .5em; align-items: baseline; font: 500 max(var(--t-cap), var(--fs-data, var(--t-lab)))/1.2 var(--ui, system-ui); color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -79,5 +78,4 @@
 .lk { pointer-events: auto; -webkit-touch-callout: none; }
 .lk > span:last-child { transition: color var(--d-small) var(--ease); }
 .lk.lk-on:not(.lk-q) > span:last-child { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .lk > span:last-child { transition: none; } }
 }

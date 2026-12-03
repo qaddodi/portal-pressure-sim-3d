@@ -176,9 +176,9 @@ function SceneBridge() {
     frameEnd(gl.info);
     lateProgramCheck(gl.info.programs, cel.view, clock.now() - drawAt, drawAt);   // (a program built after the splash lifted is named here: boot/late-programs.ts)
     lookCapture.run(gl.domElement);   // (the look board reads the canvas in this task, when it asked)
-    // the canvas comes in once, with its first drawn frame (until then the page's own ground shows, never the context's black); a reduced-motion viewer gets it at once
+    // the canvas comes in once, with its first drawn frame (until then the page's own ground shows, never the context's black); a reduced-motion viewer gets the same fade (a fade is not motion)
     const el = gl.domElement;
-    if (el.style.opacity !== '1') { el.style.transition = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : `opacity ${D_SMALL}ms ${EASE_ARRIVE}`; el.style.opacity = '1'; }
+    if (el.style.opacity !== '1') { el.style.transition = `opacity ${D_SMALL}ms ${EASE_ARRIVE}`; el.style.opacity = '1'; }
     if (cel.rig.placed && probe.current) {
       const st = useSettings.getState();
       if (st.liteBy !== null) probe.current = null;   // (someone has decided: the device's check is over)
@@ -369,7 +369,7 @@ function SceneBridge() {
       // (the controller keeps numeric handles, as its tests do; the clock's own handles are opaque, so they are kept here by number)
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },
       clearTimer: (id) => { clock.cancel(gestureTimers.get(id)); gestureTimers.delete(id); },
-      reduceMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+      reduceMotion: () => reduced(),
       // (in a talk the camera is the slide's: the figure is not turned, panned or zoomed by hand.
       //  Nor while a dive waits for its parts: the view is already the lobule's, with its limits, on a body still standing)
       locked: () => talkOn() || cel.diveHeld,

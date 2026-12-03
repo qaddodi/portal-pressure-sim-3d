@@ -16,7 +16,7 @@
 .fcm-track[data-sub] { transform: translateX(-100%); }
 .fcm-pane { flex: 0 0 100%; min-width: 0; transition: opacity var(--d-small) var(--ease); }
 .fcm-pane[inert] { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .fcm-track { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fcm-track { transition: transform 0s; } }
 .fcm-head, .fcm-grab { flex: none; }
 /* (no fill after the entrance, as the other menus' slide-from-edge: an opacity animation held in effect keeps the glass on its own opacity layer, and its blur must see the figure) */
 @keyframes fcm-in { from { opacity: 0; } }

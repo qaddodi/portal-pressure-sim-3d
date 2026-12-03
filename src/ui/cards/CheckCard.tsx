@@ -8,6 +8,7 @@ import { pageOf } from './pages.ts';
 import { GLIDE_MS } from './rail.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { tellCardResized, flipOffsets, ANSWER_IN_AT, ANSWER_OUT_BY } from './content-resized.ts';
+import { reduced } from '../a11y/motion.ts';
 
 /** The closing quick check, as the 2D app's: numbered questions; a tap opens the answer under its question, a second tap shuts it. One answer is open at a time.
  *  The card is sized ONCE, for its questions and its tallest answer (owner: a card never grows after it appears): a hidden copy of the questions with every answer stacked in one place (`.pzc-ghost`) stands in the list's own grid,
@@ -47,7 +48,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
     if (!from || !root || !li) return;
     // the card first: it measures and takes its new height and place here, before the frame is painted (so the answer is never outside it, and the rows' final places are already read true below)
     tellCardResized(root);
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setLeaving(new Set()); return; }
+    if (reduced()) { setLeaving(new Set()); return; }
     // the answer that has just opened is in its place at once, but the card is still growing down to it: its words wait for the card's edge to reach them, then come in
     const a = fresh == null ? null : root.querySelector<HTMLElement>(`#pzc-a${fresh}`);
     if (a && typeof a.animate === 'function') {

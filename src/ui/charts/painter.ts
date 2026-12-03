@@ -11,6 +11,7 @@ import { TextLayer } from './text-layer.ts';
 import { legible } from './legible.ts';
 import { paletteOf } from './palette.ts';
 import type { LookId } from '../../looks/looks.ts';
+import { reduced } from '../a11y/motion.ts';
 
 /** Whether a frame is blended in from the one shown: asked to, motion not reduced, something shown, the new frame is not one laid out on time (scene.ts `scrolls`), and it is laid out in the
  *  SAME box. A frame for a box of another size is set at once (owner, 1 Dec: the profile chart flickered as a Tests card opened full size): the box's own size change is eased by the card
@@ -67,7 +68,7 @@ export class ChartPainter {
     next = this.legible(next);
     // (the height the chart wants, written where the card reads it with the box's real height: card-want.ts)
     if (next.want != null && next.want > next.h + 0.5) this.box.dataset.wantGap = String(Math.round(next.want - next.h)); else delete this.box.dataset.wantGap;
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     this.box.style.height = `${Math.round(next.h)}px`;
     this.gl.size(next.w, next.h);
     if (glides(this.shown, next, glide, reduce)) {

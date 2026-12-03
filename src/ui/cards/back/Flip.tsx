@@ -13,6 +13,7 @@ import { useSegGlide } from './glide.ts';
 import { D_SURFACE, EASE_ARRIVE, EASE_IN } from '../../motion.ts';
 import { BACKS, DEFAULT_TUNE, type BackId, type Tunes } from './tunes.ts';
 import type { DopMode } from '../../tests/doppler/model.ts';
+import { reduced } from '../../a11y/motion.ts';
 import './flip.css';
 import './controls.css';
 
@@ -36,7 +37,7 @@ export function useFlip(id: BackId, target: () => HTMLElement | null) {
     busy.current = true;
     const el = target(), swap = () => { setFace((f) => (f === 'front' ? 'back' : 'front')); };
     if (!el || typeof el.animate !== 'function') { swap(); busy.current = false; return; }
-    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, ms = Math.round(D_SURFACE * 0.62);
+    const calm = reduced(), ms = Math.round(D_SURFACE * 0.62);
     const away = calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ rotate: 'y 0deg', opacity: 1 }, { rotate: 'y 90deg', opacity: 0.4 }];
     const out = el.animate(away, { duration: ms, easing: EASE_IN, fill: 'forwards' });
     // (a turn that is cancelled from outside never finishes: the clock lets the button go after the turn's own time and a margin)

@@ -24,8 +24,8 @@ import { stentControls } from './stent-controls.copied.ts';
 import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './stent-rows.copied.ts';
 import { VESSEL_KEYS } from './vessel-keys.copied.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
+import { reduced } from '../../a11y/motion.ts';
 
-const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A row's own small drawing of what it sets (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle. Stroke only, in the row's colour. */
 const GLYPH: Record<string, string> = {

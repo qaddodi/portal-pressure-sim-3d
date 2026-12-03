@@ -24,10 +24,11 @@ import { GastricMotion } from './gastric-motion.ts';
 import { gastricUnder } from './gastric-under.ts';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
 import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
+import { reduced } from '../../a11y/motion.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = reduced;
 const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
 
 /** The glue goes in: the model closes the fundal varix (occluded.C2, the same change the EUS coils-and-glue play makes: proc-anim.js ENDO.eusglue.apply). */

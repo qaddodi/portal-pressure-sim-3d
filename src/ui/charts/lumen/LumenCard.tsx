@@ -4,6 +4,7 @@ import { Chart, type ChartCtx } from '../Chart.tsx';
 import type { ChartPainter } from '../painter.ts';
 import { createFollow, lumenAria, pctI, type LumenParams } from './model.ts';
 import { lumenFrame, lumenViewOf } from './frame.ts';
+import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 /** A vessel in cross-section on a slide's data card (tool { kind: 'lumen', vessel }). It follows the model's params: a stream of small steps (a time-lapse, a slider)
@@ -20,7 +21,7 @@ export function LumenCard({ params, vessel = 'PV_TRUNK', stented = null, site = 
 
   useEffect(() => {
     const f = fol.current, t = view.target;
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     if (!shown.current || reduce) { f.snap(t.stenosis, t.thrombus); if (ctx.current) painter.current?.show(frameNow(), false); shown.current = true; return; }
     if (!f.goal(t.stenosis, t.thrombus, clock.now())) { if (ctx.current) painter.current?.show(frameNow(), true); return; }
     const hold = clock.hold('chart:lumen', DOM);

@@ -383,7 +383,7 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 :where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }
 :where(:root[data-layout="phone-side"]) .umenu.sheet .um-grab { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .um-inline { transition-property: opacity; } .menu-btn .chev { transition: none; }
+  .um-inline { transition-property: opacity; } .menu-btn .chev { transition: rotate 0s; }
 }
 /* While the phone's menu sheet is up there is no figure left for the corner credit. */
 .app.menu-sheet-open .stage-credit { opacity: 0; }
@@ -468,7 +468,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
    (dock.js glideFit: the card scaled from its anchored edge, its contents scaled back), and back. */
 .instrument-workspace.float-ui.fit { height: var(--fit-h); transition: opacity var(--d-surface, .42s) var(--ease), translate var(--d-small) var(--ease); }
 .instrument-workspace.float-ui.fit.dragging, .instrument-workspace.float-ui.fit.resizing { transition: none; }
-@media (prefers-reduced-motion: reduce) { .instrument-workspace.float-ui.fit { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .instrument-workspace.float-ui.fit { transition: opacity var(--d-surface, .42s) var(--ease), translate 0s; } }
 .instrument-workspace.resizing { transition: none; user-select: none; -webkit-user-select: none; }
 /* The Tests card's resize guide: while the divider is dragged this line follows the pointer by a transform (no layout), and the card
    takes its size on release (dock.js). */

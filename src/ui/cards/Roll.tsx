@@ -1,5 +1,6 @@
 import { useRef, useState, useLayoutEffect } from 'react';
 import { easeWidth } from '../charts/fit.ts';
+import { reduced } from '../a11y/motion.ts';
 
 /** A number that rolls when its text changes (the old one goes up and out, the new one comes up from below; 400 ms; transform and opacity only).
  *  The first text appears without a roll. The box keeps the width of `reserve` (a reading's widest form), so the line never jitters; without one it takes the new text's width and
@@ -12,7 +13,7 @@ export function Roll({ text, className, still = false, reserve, alts, after, fit
   const sized = !reserve && !alts;
   useLayoutEffect(() => {
     if (!sized || !box.current) return;
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     wide.current = easeWidth(box.current, wide.current, reduce);
   }, [sized, text]);
   useLayoutEffect(() => {

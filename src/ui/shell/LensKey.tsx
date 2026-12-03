@@ -10,6 +10,7 @@ import { useCompare } from '../compare/store.ts';
 import { I } from './icons.tsx';
 
 import { clock } from '../../clock/frame.ts';
+import { reduced } from '../a11y/motion.ts';
 
 /** The key that was showing, kept on for one fade while the new one fades in on the same spot (grid, one cell): a lens or look change is a cross-fade, never a swap. */
 const KEY_FADE_MS = 240;
@@ -20,7 +21,7 @@ function useLeaving(key: string, node: ReactNode): ReactNode {
     const was = prev.current;
     prev.current = { key, node };
     if (was.key === key) return;
-    if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reduced()) return;
     setOut(was);
     const t = clock.after(() => setOut(null), KEY_FADE_MS + 40);
     return () => clock.cancel(t);

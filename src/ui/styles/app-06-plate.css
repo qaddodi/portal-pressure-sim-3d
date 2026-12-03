@@ -466,7 +466,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison { gap: 14px; padding: 7px 14px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison .comparison-label { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-divider span { transition: none; }
+  .workspace-divider span { transition: scale 0s; }
 }
 
 /* ── The beat card's header (a slide's HVPG, its word and its band) ── */

@@ -59,6 +59,13 @@ export const RULES = {
     visit: (n) => (n.type === 'CallExpression' && (callName(n) === 'getBoundingClientRect' || callName(n) === 'getComputedStyle'))
       || (n.type === 'MemberExpression' && !n.computed && /^offset(Width|Height|Left|Top)$/.test(n.property.name)),
   },
+  /** Reduce Motion is read in one place (3 Dec review MOT-02): the media query only in src/ui/a11y/motion.ts (`reduced()`, `reducedOn(win)`, `reducedMql()`). A second read drifts (28 files had their own,
+   *  each with its own idea of what to skip). The query string, as a literal or a template, outside src/ui/a11y/ is the hit. */
+  'reduced-motion-read': {
+    applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y'),
+    visit: (n) => (n.type === 'Literal' && typeof n.value === 'string' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value))
+      || (n.type === 'TemplateElement' && /^\s*\(\s*prefers-reduced-motion/i.test(n.value?.cooked ?? '')),
+  },
   /** No new `as never` / `as unknown as`: a cast that hides a type error hides the next one too. */
   'unsafe-cast': {
     applies: (p) => !vendored(p),
@@ -470,4 +477,58 @@ export function lowerCssShape(counts, allow) {
     if (Object.keys(e).length) out[p] = e;
   }
   return out;
+}
+
+/** Rule reduced-motion-jump (CSS, 3 Dec review MOT-02): under Reduce Motion a fade is not motion, so it keeps its time (a11y/motion.ts). Inside a `prefers-reduced-motion: reduce` block a transition may not be
+ *  `none` or last 0s unless it names only what travels (transform, translate, scale, rotate): `transition: none`, `transition-property: none`, `transition-duration: 0s` (with a `transition-property` that
+ *  is not travel-only), or a comma part of `transition` with a 0s time and a property that is not travel-only. A delay of 0s is not a jump. Returns [{ line, text }]. */
+const TRAVEL = new Set(['transform', 'translate', 'scale', 'rotate']);
+const travelOnly = (props) => props.length > 0 && props.every((p) => TRAVEL.has(p));
+const zeroTime = (t) => /^(?:0|0?\.0+|0+(?:\.0+)?)(?:m?s)?$/.test(t);
+const EASES = /^(ease|linear|ease-in|ease-out|ease-in-out|step-start|step-end|allow-discrete|normal)$/i;
+const topLevel = (v) => { const out = []; let d = 0, cur = ''; for (const c of v) { if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += c; } if (cur.trim()) out.push(cur.trim()); return out; };
+export function reducedMotionJumps(text) {
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const hits = [];
+  const re = /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{/g;
+  let m;
+  while ((m = re.exec(css))) {
+    let i = re.lastIndex, d = 1;
+    while (d && i < css.length) { if (css[i] === '{') d++; else if (css[i] === '}') d--; i++; }
+    const body = css.slice(re.lastIndex, i - 1), base = re.lastIndex;
+    // each `selector { declarations }` (keyframes are skipped: their steps hold no transition)
+    for (const r of body.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+      if (/@(-webkit-)?keyframes/.test(r[1])) continue;
+      const decls = [...r[2].matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map((x) => ({ prop: x[1].toLowerCase(), value: x[2].replace(/!important\s*$/i, '').trim(), at: x.index }));
+      const propDecl = decls.find((x) => x.prop === 'transition-property');
+      const props = propDecl ? topLevel(propDecl.value).map((s) => s.toLowerCase()) : [];
+      const lineOf = (x) => css.slice(0, base + r.index + r[1].length + 1 + x.at).split('\n').length;
+      for (const x of decls) {
+        let bad = false;
+        if (x.prop === 'transition') {
+          if (/^none$/i.test(x.value)) bad = true;
+          else for (const part of topLevel(x.value)) {
+            const toks = part.split(/\s+(?![^(]*\))/);
+            const name = toks.find((t) => /^[a-z-]+$/i.test(t) && !EASES.test(t));
+            if (toks.some(zeroTime) && !(name && TRAVEL.has(name.toLowerCase()))) bad = true;
+          }
+        } else if (x.prop === 'transition-property') bad = /^none$/i.test(x.value);
+        else if (x.prop === 'transition-duration') bad = topLevel(x.value).some(zeroTime) && !travelOnly(props);
+        if (bad) hits.push({ line: lineOf(x), text: `${x.prop}: ${x.value}` });
+      }
+    }
+  }
+  return hits;
+}
+/** per-stylesheet counts of reduced-motion-jump hits (a file with none is absent), judged like the shape ratchet: scripts/lint-reduced-motion.json, only down */
+export function reducedMotionCounts(files) {
+  const out = {};
+  for (const { path, text } of files) { if (vendored(path)) continue; const n = reducedMotionJumps(text).length; if (n) out[path] = n; }
+  return out;
+}
+export function judgeReducedMotion(counts, allow) {
+  const over = [], under = [];
+  for (const [p, n] of Object.entries(counts)) if (n > (allow[p] ?? 0)) over.push({ path: p, count: n, allowed: allow[p] ?? 0 });
+  for (const [p, a] of Object.entries(allow)) if ((counts[p] ?? 0) < a) under.push({ path: p, count: counts[p] ?? 0, allowed: a });
+  return { over, under };
 }

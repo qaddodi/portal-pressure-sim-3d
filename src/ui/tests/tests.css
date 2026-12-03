@@ -51,7 +51,6 @@
 /* Peek, the sheet's third stop (owner, 20 Nov): only the head row, tabs and handle stay; the instrument itself fades out and in with the sheet's glide, and is not reachable while hidden */
 .t-card .dock-body { transition: opacity var(--d-small) var(--ease-arrive); }
 .t-card[data-peek] .dock-body { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .t-card .dock-body { transition: none; } }
 
 /* a card opening cold stays hidden until its pane is built and drawn (dock/swap.ts cold), then fades in on its usual curve: no shell over an empty plot */
 #app .t-pos[data-open="true"][data-cold="true"] > .t-card.instrument-workspace.float-ui { opacity: 0; }

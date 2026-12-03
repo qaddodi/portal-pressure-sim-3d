@@ -34,7 +34,6 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 @keyframes um-inline-out { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
 .um-inline.on { animation: um-inline-in var(--d-small) var(--ease-arrive) both; }
 .um-inline.on.out { animation: um-inline-out var(--d-small) var(--ease-arrive) forwards; }
-@media (prefers-reduced-motion: reduce) { :root { --sheet-rise: 0px; } }
 
 /* The first words in the preview card do not fade in a second time under the card's own fade in (menu.js placePreview: `next.style.animation = 'none'`). */
 .um-pv-first > .um-pv-in { animation: none; }

@@ -19,6 +19,7 @@ import { whatIf, settledFor } from './what-if.ts';
 import { hvpgSev } from '../../engine/hales/portal/pressure-cuts.js';
 import { PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
+import { reduced } from '../a11y/motion.ts';
 import './trials.css';
 
 type FoldKey = 'also' | 'no' | 'unknown';
@@ -77,7 +78,7 @@ function Fold({ open, className, children }: { open: boolean; className?: string
     const full = { opacity: 1, height: `${el.offsetHeight}px`, ...Object.fromEntries(PROPS.map((k) => [k, c[k]])) };
     const shut = { opacity: 0, height: '0px', ...Object.fromEntries(PROPS.map((k) => [k, '0px'])) };
     const from = now || (hide ? full : shut), to = hide ? shut : full;
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reduced();
     if (!still) el.style.overflow = 'hidden';
     const a = el.animate(still ? [{ opacity: from.opacity }, { opacity: to.opacity }] : [from, to], hide ? { duration: D_FLIP, easing: EASE_IN, fill: 'forwards' } : { duration: D_SMALL, easing: EASE_ARRIVE });
     const me = { hide, a };

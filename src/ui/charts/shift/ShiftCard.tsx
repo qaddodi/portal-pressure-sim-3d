@@ -5,6 +5,7 @@ import type { ChartPainter } from '../painter.ts';
 import { headStep, HEAD_DT0 } from '../plot/follow.ts';
 import { shiftFrame, type ShiftSpec } from './frame.ts';
 import { lapseStage, rowVals, type Readings, type Stage, type Trail } from './model.ts';
+import { reduced } from '../../a11y/motion.ts';
 import '../charts.css';
 
 export interface ShiftCardProps {
@@ -43,7 +44,7 @@ export function ShiftCard({ stages, vals, trails, at, lit, whatIf, live, waitDay
 
   useEffect(() => {
     if (!on) return;
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduced();
     const draw = () => { if (ctx.current) painter.current?.show(shiftFrame(spec(shown.current), ctx.current).frame, false); };
     if (reduce || Math.abs(goal - shown.current) < 0.002) { shown.current = goal; draw(); return; }
     const hold = clock.hold('chart:shift', DOM);

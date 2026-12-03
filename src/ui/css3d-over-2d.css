@@ -60,7 +60,7 @@
 .tv .tf-card[data-row="true"] { height: calc(41px + 12.264cqi); }
 .tv .tf-card > .tf-in { transform: translateY(-14px); transition: transform var(--d-surface) var(--ease); }
 .tv .tf-card[data-row="true"] > .tf-in { transform: none; }
-@media (prefers-reduced-motion: reduce) { .tv .tf-card, .tv .tf-card > .tf-in { transition: none; } }   /* (the bracket row: 14 px of the figure's top, eased in and out with the narrowing it labels) */   /* (the figure's own height from its width, 41 px + 13 mm of vein at 8 + 2 × 1.3 cm across, so the card has its full height from its first paint and the camera's room is measured once: figLayout) */
+@media (prefers-reduced-motion: reduce) { .tv .tf-card > .tf-in { transition: transform 0s; } }   /* (the bracket row: 14 px of the figure's top, eased in and out with the narrowing it labels) */   /* (the figure's own height from its width, 41 px + 13 mm of vein at 8 + 2 × 1.3 cm across, so the card has its full height from its first paint and the camera's room is measured once: figLayout) */
 .stent-editor .se-row { position: relative; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; min-height: 64px; padding: 9px 10px 9px 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; font: inherit; isolation: isolate; -webkit-tap-highlight-color: transparent; }
 
 /* The vessel card's actions: one row of equal columns, each icon attached to its word and centred in its column (Remove, Doppler, IR), whatever their number. */

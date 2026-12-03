@@ -27,6 +27,7 @@ import { setShownFp } from '../../scene/labels/settled.ts';
 import { HV_BLOCKED_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { reduced } from '../../ui/a11y/motion.ts';
 /** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: 2D's MORPH_ONE_MS). */
 export const MORPH_MS = 1200;
 
@@ -112,7 +113,7 @@ export function linkStates(deck: Deck): () => void {
         // a time-lapse: the days play on the live figure from the slide before's state (the camera pushing slowly to where they end), then it eases to this slide's computed end;
         // Next runs what is left of the days out (ui/deck/lapse-next.ts)
         // (the figure eases to where the days start at the press, with the camera; the days themselves begin once the slide has landed)
-        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, start = lapseFrom, push = cam ? pushFor(cam) : null;
+        const reduce = reduced(), start = lapseFrom, push = cam ? pushFor(cam) : null;
         readyLapse(key, cs);
         try { engine().send({ type: 'morph', snap: start, ms: MORPH_MS }); } catch { /* the engine is not up yet */ }
         waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };

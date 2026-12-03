@@ -1396,4 +1396,9 @@
 :root { --tr-smv-term: color-mix(in srgb, var(--origin-smv) 61%, var(--text)); --tr-imv-term: color-mix(in srgb, var(--origin-imv) 76%, var(--text)); }
 :root[data-theme="dark"], :root:not([data-theme="light"]):not([data-theme="soft"]) { --tr-smv-term: var(--origin-smv); --tr-imv-term: var(--origin-imv); }
 :root[data-theme="soft"] { --tr-wedge-term: color-mix(in srgb, var(--tr-wedge) 80%, var(--text)); }
+/* Reduce Motion keeps every time and removes only the travel (a11y/motion.ts: a fade is not motion, never 0): the move distances go to 0 and no duration, opacity or colour is touched.
+   (A distance a later layer sets on its own element, .deck-ui, .toast and the sheet rise, is zeroed in a11y/reduced.css.) */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { --rise: 0px; --drop: 0px; --throw: 0px; --rise-x: 0px; --rise-y: 0px; --sheet-rise: 0px; --panel-in: 0px; }
+}
 }

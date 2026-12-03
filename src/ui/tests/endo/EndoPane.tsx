@@ -31,10 +31,11 @@ import { endoRows } from '../readings-rows.ts';
 import { cornerWords, readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
 import { scopeFit } from '../../layout/card-size.ts';
+import { reduced } from '../../a11y/motion.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = reduced;
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
 interface ScopeViewProps {
