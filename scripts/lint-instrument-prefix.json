@@ -1,17 +1,10 @@
 {
- "src/ui/action/action.css": {
-  "ir": 1
- },
- "src/ui/action/stent/stent-editor.css": {
-  "ir": 1
- },
  "src/ui/cards/back/controls.css": {
   "doppler": 1
  },
  "src/ui/css3d-over-2d.css": {
   "doppler": 5,
   "abdomen": 9,
-  "ir": 3,
   "fibro": 1
  },
  "src/ui/deck-ui.css": {
@@ -35,46 +28,38 @@
   "doppler": 36,
   "endo": 76,
   "abdomen": 14,
-  "ir": 6,
   "fibro": 4
  },
  "src/ui/styles/app-06-plate.css": {
   "doppler": 57,
   "abdomen": 2,
-  "ir": 97
+  "ir": 21
  },
  "src/ui/styles/app-08-cards.css": {
   "doppler": 25,
   "endo": 96,
   "abdomen": 198,
-  "ir": 6,
   "fibro": 7
  },
  "src/ui/styles/app-09-tests.css": {
   "doppler": 111,
   "endo": 47,
   "abdomen": 70,
-  "ir": 1,
-  "readouts": 18,
   "fibro": 2
  },
  "src/ui/styles/app-10-thumb-dock.css": {
   "doppler": 71,
   "endo": 33,
-  "abdomen": 6,
-  "ir": 6,
-  "readouts": 7
+  "abdomen": 6
  },
  "src/ui/styles/app-11-deck-visuals.css": {
   "doppler": 10,
   "endo": 2,
-  "ir": 1,
   "fibro": 1
  },
  "src/ui/styles/ease-states.css": {
   "endo": 3,
-  "abdomen": 2,
-  "ir": 4
+  "abdomen": 2
  },
  "src/ui/styles/scope-card.css": {
   "endo": 40,
@@ -83,12 +68,10 @@
  "src/ui/styles/tests-card.css": {
   "doppler": 40,
   "endo": 3,
-  "abdomen": 7,
-  "readouts": 42
+  "abdomen": 7
  },
  "src/ui/tests/copied/cv-2d.copied.css": {
   "doppler": 2,
-  "ir": 2,
   "fibro": 2
  }
 }

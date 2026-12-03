@@ -1,0 +1,55 @@
+@layer components {
+/* Tests > Readouts: the one sheet for the instrument (docs/approved/instruments-own-look.md, R4). Every rule for `.rp-*` is here and nowhere else (tests/instrument-own-sheet.test.ts; lint rule
+   instrument-prefix). The pane sizes itself from its own box: the root is a container and its three steps of type (reading, label, caption) follow the root's width, never the host. A host sets the
+   box only. The layout is the one instrument layout's (docs/approved/instrument-layout.md, Readouts): no head, no screen; each group's caption, then its readings as one column of ruled figures with
+   the rating word in its colour; the one action at the foot. A list that scrolls in the card (pane-need.ts NEEDS). Selectors are one or two levels deep. */
+
+/* ── the root and its three steps ── */
+.rp-pane { container: rp-pane / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.rp-pane > * { --rp-read: 16px; --rp-label: 14px; --rp-cap: 12px; flex: none; min-width: 0; }
+@container rp-pane (max-width: 300px) { .rp-pane > * { --rp-read: 14px; --rp-label: 12px; } }
+
+/* ── a group: its caption, then its rows ── */
+.rp-group { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.rp-cap { margin: 0; font: 600 var(--rp-cap) / 1.3 var(--font-ui); color: var(--text-2); }
+.rp-rows { display: flex; flex-direction: column; min-width: 0; }
+
+/* ── 3 figures: a ruled row, the name at the left, the number, its unit and its rating word at the right (Doppler's mock Q), one column ── */
+.rp-row { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--hit); margin: 0; padding: 0;
+  border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: none; color: var(--text); text-align: left; font: inherit; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--d-small) var(--ease-arrive); }
+button.rp-row { cursor: pointer; }
+@media (hover: hover) { button.rp-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent); } }
+button.rp-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rp-k { min-width: 0; font: 500 var(--rp-label) / 1.25 var(--font-ui); color: var(--text-3); overflow-wrap: normal; word-break: normal; hyphens: none; }
+.rp-v { flex: none; display: inline-flex; align-items: baseline; white-space: nowrap; font: 600 var(--rp-read) / 1.25 var(--font-ui); color: var(--text); }
+.rp-map { display: inline-flex; align-items: baseline; }
+.rp-n[data-stale] { opacity: .5; }   /* (a number being worked out again: the last stays, dimmed) */
+.rp-row[data-hidden] .rp-v { color: var(--text-3); }   /* (an HVPG not yet measured: its "?" is quiet) */
+.rp-u { margin-left: var(--sp-1); font: 500 var(--rp-cap) / 1 var(--font-ui); color: var(--text-3); }
+.rp-v:has(> .rp-n:empty) > .rp-u { visibility: hidden; }
+.rp-w { margin-left: var(--sp-2); font: 600 var(--rp-cap) / 1 var(--font-ui); color: var(--text-3); }
+.rp-w:empty { margin-left: 0; }
+.rp-w[data-unmeas] { font-weight: 500; }
+.rp-row[data-sev="ok"] .rp-w { color: var(--ok-ink); }
+.rp-row[data-sev="caution"] .rp-w { color: var(--caution-ink); }
+.rp-row[data-sev="danger"] .rp-w { color: var(--danger-ink); }
+.rp-row[data-sev="critical"] .rp-w { color: var(--critical-ink); }
+/* (while a moment is pinned: the change from then in place of the word; up, down and same trade colours as the change lines do) */
+.rp-cmp { margin-left: var(--sp-2); font: 600 var(--rp-cap) / 1 var(--font-ui); color: var(--text-3); }
+.rp-cmp[data-dir="up"] { color: var(--danger-ink); }
+.rp-cmp[data-dir="down"] { color: var(--accent-ink); }
+.rp-cmp[data-dir="same"] { font-weight: 500; }
+/* (a reading that crosses into a worse band flashes once: a tinted layer of its own under the words, fading by its opacity; two names so a second flash restarts with no reflow) */
+.rp-row[data-sev="ok"] { --rp-sev: var(--ok); }
+.rp-row[data-sev="caution"] { --rp-sev: var(--caution); }
+.rp-row[data-sev="danger"] { --rp-sev: var(--danger); }
+.rp-row[data-sev="critical"] { --rp-sev: var(--critical); }
+.rp-row[data-flash]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--rp-sev, var(--border-strong)) 22%, transparent); opacity: 0; pointer-events: none; }
+.rp-row[data-flash="flash"]::after { animation: roFlash 1.4s var(--ease) /*own pace*/; }
+.rp-row[data-flash="flash2"]::after { animation: roFlash2 1.4s var(--ease) /*own pace*/; }
+
+/* ── 6 action: at the foot (the action row: at the right on a wide card, the full width in a column 400 px or narrower) ── */
+.rp-foot { margin-top: var(--sp-1); }
+/* (its figures are tabular, so a changing digit moves nothing: `data-tnum` on the element, numbers.css's one attribute rule) */
+}

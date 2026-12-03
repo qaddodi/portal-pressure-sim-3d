@@ -87,8 +87,8 @@
   "box-shadow": 4
  },
  "src/ui/styles/app-06-plate.css": {
-  "border-radius": 9,
-  "box-shadow": 3
+  "border-radius": 6,
+  "box-shadow": 2
  },
  "src/ui/styles/app-07-floating.css": {
   "border-radius": 7,

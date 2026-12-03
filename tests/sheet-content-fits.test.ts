@@ -85,12 +85,19 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
     if (n.kind === 'scrolls') { assert.ok(n.why.length > 10, `${id} says why it scrolls`); assert.equal(paneNeed(id, { w: 390, h: 844, organ: 'liver', note: true }), 0); continue; }
     const least = paneNeed(id, { w: 390, h: 844, organ: 'liver', note: false });
     assert.ok(least > AROUND.pad + CHART_MIN - 1, `${id}: a picture at its floor and its padding at the least (${least})`);
-    assert.ok(least + HEAD_H <= 450, `${id}: ${least + HEAD_H} px with its head is more than a 390x844 phone\'s Half can give`);
+    // (Half grows to hold a pane, up to FULL_CLEAR under Full: a 390x844 phone's cap is 542 px)
+    const tall = testsPlace({ w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, 'phone-portrait', { sheetSize: 0 }), cap = tall.stops![1] - FULL_CLEAR;
+    assert.ok(least + HEAD_H <= cap, `${id}: ${least + HEAD_H} px with its head is more than a 390x844 phone\'s Half can grow to (${cap})`);
   }
 });
 
-// (the one place the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll.)
-const SCROLLS: Record<string, string[]> = { 'stop 375x667': ['abdomen'], 'travel 375x667': ['abdomen'] };
+// (the places the least cannot be given in the sheet: a 375x667 phone, whose Full is 450 px (402 with a case's bar up), and the older 390 and 393 px phones while a case plays (Full 518 and 514); Half may
+//  not stand within 24 px of Full. Those panes keep their least and scroll. IR, in the one instrument layout (docs/approved/instrument-layout.md), needs 507 px with its head; the iPhone 18 Pro and
+//  Pro Max, the phones it is built for, hold it in every phase.)
+const SCROLLS: Record<string, string[]> = {
+  'off 375x667': ['hvpg'], 'left 375x667': ['hvpg'], 'stop 375x667': ['hvpg', 'abdomen'], 'travel 375x667': ['hvpg', 'abdomen'],
+  'stop 390x844': ['hvpg'], 'travel 390x844': ['hvpg'], 'stop 393x852': ['hvpg'], 'travel 393x852': ['hvpg'],
+};
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {
   for (const phase of PHASES) {
@@ -108,8 +115,8 @@ test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls
         assert.ok(fits ? scrollMin === 0 : scrollMin > 0, `${tag}: ${fits ? 'fits, so no scroll' : `needs ${need} in ${place.rect.h}: it must keep its least and scroll`}`);
         if (!fits) { scrolls.push(pane); assert.equal(scrollMin, need - HEAD_H - AROUND.pad, `${tag}: it keeps its body less the card's padding`); }
       }
-      const known = SCROLLS[`${phase} ${vp.w}x${vp.h}`] ?? [];
-      assert.deepEqual(scrolls, phase === 'off' || phase === 'left' ? [] : known, `${phase} ${vp.w}x${vp.h}: the panes that scroll`);
+      const known = vp.safe.top === 0 ? [] : SCROLLS[`${phase} ${vp.w}x${vp.h}`] ?? [];
+      assert.deepEqual(scrolls, known, `${phase} ${vp.w}x${vp.h}: the panes that scroll`);
     }
   }
   inPhase('off');

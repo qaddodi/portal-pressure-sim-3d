@@ -1,6 +1,8 @@
-// Tests > IR (2D hvpg-proc.js, ir-ppg.js, ir-tips.js): the interventional-radiology instrument. Measure: the HVPG catheter's measurement on the one pressure monitor (the 2D monitor.js, copied, drawn
-// into a chart frame), the free, wedged and HVPG readings, the four steps, a caption; the Watch row of treatments played on the anatomy (TIPS, BRTO…) and the PPG by IR, whose monitor takes
-// the HVPG tracing's place while it plays and for six seconds after. TIPS: the stent's own test ("Test TIPS in IR" on a stent card opens it): TipsView.tsx (the stent to scale with its chart, the numbers, the editor, Tube vs patient, Compare). The measurements run on `run.ts`; the moment's words are `side.ts`.
+// Tests > IR (2D hvpg-proc.js, ir-ppg.js, ir-tips.js): the interventional-radiology instrument, in the six parts of the one instrument layout (docs/approved/instrument-layout.md): the head
+// (Measure | TIPS), and on Measure the screen (the one pressure monitor, whose place the PPG by IR's monitor takes while it plays and for six seconds after), the figures (FHVP, WHVP | HVPG,
+// Usual HVPG; measure-view.ts), the settings row (Watch on the figure: the treatments played on the anatomy and the PPG by IR, as text buttons), the line (the step as one quiet sentence) and the
+// action (Measure HVPG, Measure again: the ink primary). TIPS: the stent's own test ("Test TIPS in IR" on a stent card opens it): TipsView.tsx. The measurements run on `run.ts`; the moment's
+// words are `side.ts`. Its look is ir.css alone.
 import { useEffect } from 'react';
 import './ir.css';
 import { latest, shownParams, useEngine } from '../../../engine/index.ts';
@@ -17,31 +19,37 @@ import { HandOver } from './HandOver.tsx';
 import { hvpgSource, ppgSource } from './sources.ts';
 import { R, useRun, phase, values, busy, startHvpg, playProc, startPpg, closePpg, resetAll, watchButtons, procSay, ppgCaptionSegs, ppgShown, hvpgRunning } from './run.ts';
 import { sideOf } from './side.ts';
-import { measureLabel, hvBlocked, STEPS } from './hvpg.ts';
+import { measureLabel, hvBlocked } from './hvpg.ts';
 import { useIr, stentsNow } from './store.ts';
 import { NO_STENT_WHY } from './copied/tips-parts.copied.js';
 import { TipsView } from './TipsView.tsx';
-import { hvpgNote, useMeasured } from '../hidden.ts';
 import { withStopReads } from '../../case/stop-read.ts';
 import { usePaneHost } from '../Cv.tsx';
 import { OwnerNote, useBlocker } from '../OwnerNote.tsx';
-import { useTalkOn } from '../../../state/deck.ts';
 import { fadeAttrs } from '../../fade.tsx';
-import { PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
-import { Button } from '../../surface/Button.tsx';
+import { PSG } from '../../../engine/hv-flag.ts';
+import { irFigures, irLine, type Fig } from './measure-view.ts';
+import { Button, ActionRow } from '../../surface/Button.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 
-/** The one gradient a stented patient reads (the HVPG is hidden beside a stent: hv-flag.ts PSG, F-17), with its target. */
-const psgRow = (psg: number | null) => (
-  <div key="psg" title={PSG.why}>
-    <dt>{PSG.short}</dt>
-    <dd data-sev={psg == null ? undefined : psgAtTarget(psg) ? 'ok' : 'caution'}>{psg == null ? '—' : `${psg.toFixed(1)} · ${(psgAtTarget(psg) ? PSG.ok : PSG.over).toLowerCase()}`}</dd>
-  </div>
-);
 const touch = (e: React.PointerEvent, go: () => void, disabled: boolean) => { if (e.pointerType !== 'mouse' && !disabled) go(); };
-const KV: [keyof ReturnType<typeof values>, string][] = [['fhvp', 'FHVP'], ['whvp', 'WHVP'], ['hvpg', 'HVPG']];
 
-function Measure({ h }: { h: number }) {
+/** One column of ruled figures (docs/approved/instrument-layout.md, part 3). */
+const Figs = ({ rows }: { rows: Fig[] }) => (
+  <dl className="ir-col">
+    {rows.map((r) => (
+      <div key={r.k} className="ir-fig" data-k={r.k} title={r.title}>
+        <dt className="ir-k">{r.name}</dt>
+        <dd className={r.quiet ? 'ir-v ir-q' : 'ir-v'} data-nm={r.nm ? '1' : undefined} data-tnum="">
+          <b className="ir-n">{r.v}</b>{r.u ? <small className="ir-u">{r.u}</small> : null}{r.word ? <em className="ir-w" data-sev={r.sev}>{r.word}</em> : null}
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
+/** The Measure view, in the six parts' order (the head is the pane's): the screen (the one monitor, the PPG by IR's while it plays), the figures, the Watch row, the line, the action. */
+function Measure({ h, noteAside }: { h: number; noteAside: boolean }) {
   useRun((s) => s.n);
   // the readings follow the model while idle: a re-render only when a printed tenth changes
   useEngine((s) => {
@@ -50,47 +58,41 @@ function Measure({ h }: { h: number }) {
     return `${Math.round(((m?.fhvp as number) ?? 0) * 10)}|${Math.round(((m?.whvp as number) ?? 0) * 10)}|${m?.pv ? 1 : 0}`;
   });
   useParamsTick((s) => s.tick);
-  const mode = useTalkOn() ? 'deck' : 'free', measured = useMeasured((s) => s.hvpgMeasured);
   const ph = phase(), running = hvpgRunning(), other = useBlocker('ir'), isBusy = busy() || !!other;
   const side = sideOf({ ph, t: R.t, started: R.t0 != null, blocked: R.blocked, blockedNow: hvBlocked(shownParams()), v: values(), hasFrame: !!latest.frame });
   // (a stent is in: no HVPG is read or written, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
   const stented = useEngine((s) => s.stented), pvNow = useEngine((s) => s.pv), ivcNow = useEngine((s) => s.ivc);
   const psg = stented && pvNow != null && ivcNow != null ? Math.round((pvNow - ivcNow) * 10) / 10 : null;
   const ppg = ppgShown(), watch = watchButtons();
-  const caption = procSay() || '', ppgSegs = caption ? [] : ppgCaptionSegs();
-  const sideCaption = stented && (ph === 'idle' || ph === 'result') ? PSG.why : side.caption;
+  const say = procSay() || '', ppgSegs = say ? [] : ppgCaptionSegs();
+  const line = stented && (ph === 'idle' || ph === 'result') ? PSG.why : irLine(side, ph, say);
+  const [left = [], right = []] = irFigures(side, !!stented, psg);
   return (
     <>
-      <div className="hvpg-bar">
-        <Button kind="primary" icon="catheter" disabled={isBusy} onClick={startHvpg} onPointerUp={(e) => touch(e, startHvpg, isBusy)}>{measureLabel(running, !!R.result)}</Button>
-        <dl className="hvpg-kv">
-          {stented ? psgRow(psg) : KV.map(([k, name]) => (
-            <div key={k}><dt>{name}</dt><dd data-sev={side.sev[k] || undefined} data-nm={side.nm[k] ? '1' : undefined}>{side.texts[k]}</dd></div>
-          ))}
-        </dl>
+      <div className="ir-screen">
+        <HandOver over={ppg}
+          base={(at) => <Monitor boxRef={at} src={hvpgSource} h={h} deps={[ph, R.result, R.blocked, side.open]} />}
+          top={(at) => <Monitor boxRef={at} src={ppgSource} h={h} deps={[R.ppg.take]} onClick={closePpg} />} />
       </div>
-      <HandOver over={ppg}
-        base={(at) => <Monitor boxRef={at} src={hvpgSource} h={h} deps={[ph, R.result, R.blocked, side.open]} />}
-        top={(at) => <div className="hvpg-ir" data-state={R.ppg.take}><div className="pz-mon pz-reading"><Monitor boxRef={at} src={ppgSource} h={h} deps={[R.ppg.take]} onClick={closePpg} /></div></div>} />
-      <div className="chart-side">
-        {!ppg && (
-          <ol className="hvpg-steps">
-            {STEPS.map((s, i) => <li key={String(s[0])} data-step={s[0]} data-state={side.steps[i] || undefined} title={String(s[2])}><span>{s[3]}</span></li>)}
-          </ol>
-        )}
-        <OwnerNote me="ir" />
-        <p className="ctl-sub hvpg-caption eq-line" aria-live="polite">{ppgSegs.length ? <Toned segs={ppgSegs} /> : caption || sideCaption}</p>
-        <div className="hvpg-procs" role="group" aria-label="Play a procedure on the anatomy">
-          <span className="hvpg-procs-k">Watch</span>
-          {watch.map((b) => (
-            <Button key={b.kind} kind="secondary" icon="play" className={`hvpg-proc-btn${b.off ? ' off' : ''}`} {...fadeAttrs(!b.hidden)} disabled={isBusy} aria-pressed={b.on}
-              aria-label={`Play ${b.name} on the anatomy`} onClick={() => playProc(b.kind)} onPointerUp={(e) => touch(e, () => playProc(b.kind), isBusy)}>{b.name}</Button>
-          ))}
-          <Button kind="secondary" icon="play" className="hvpg-proc-btn" disabled={isBusy} aria-label="Play the PPG by interventional radiology on the anatomy"
-            title="PPG by interventional radiology: the IVC pressure through the neck, then the portal vein pressure through the skin and the liver." onClick={startPpg} onPointerUp={(e) => touch(e, startPpg, isBusy)}>PPG by IR</Button>
+      <div className="ir-figs" data-worded={[...left, ...right].some((r) => r.word) ? '' : undefined}><Figs rows={left} /><Figs rows={right} /></div>
+      <div className="ir-sets">
+        <div className="ir-row" role="group" aria-label="Play a procedure on the anatomy">
+          <span className="ir-rn">Watch on the figure</span>
+          <span className="ir-tb">
+            {watch.map((b) => (
+              <Button key={b.kind} kind="text" className={b.off ? 'ir-watch ir-off' : 'ir-watch'} {...fadeAttrs(!b.hidden)} disabled={isBusy} aria-pressed={b.on}
+                aria-label={`Play ${b.name} on the anatomy`} onClick={() => playProc(b.kind)} onPointerUp={(e) => touch(e, () => playProc(b.kind), isBusy)}>{b.name}</Button>
+            ))}
+            <Button kind="text" className="ir-watch" disabled={isBusy} aria-label="Play the PPG by interventional radiology on the anatomy"
+              title="PPG by interventional radiology: the IVC pressure through the neck, then the portal vein pressure through the skin and the liver." onClick={startPpg} onPointerUp={(e) => touch(e, startPpg, isBusy)}>PPG by IR</Button>
+          </span>
         </div>
-        <p className="ctl-sub hvpg-note">{hvpgNote(mode === 'deck', measured)}</p>
       </div>
+      <OwnerNote me="ir" />
+      <p className="ir-line eq-line" aria-live="polite" {...fadeAttrs(!noteAside, 'y')}><span className="fade-in">{ppgSegs.length ? <Toned segs={ppgSegs} /> : line}</span></p>
+      <ActionRow className="ir-foot">
+        <Button kind="primary" disabled={isBusy} onClick={startHvpg} onPointerUp={(e) => touch(e, startHvpg, isBusy)}>{measureLabel(running, !!R.result)}</Button>
+      </ActionRow>
     </>
   );
 }
@@ -119,17 +121,18 @@ export function IrPane(p: PaneProps) {
   // a stent taken away with the TIPS view open sends it back to Measure
   useEffect(() => { if (!has && view === 'tips') setView('measure'); }, [has, view, setView]);
 
-  // 2D's own markup (hvpg-proc.js, ir-tips.js; dock.js puts the switch, the pane's head row, before the view): the 2D stylesheet lays it out, and shows one view by data-view
+  // the host's box (the dock's .instrument-view), and in it the instrument's root: its head (the views as the one raised control), then the view; its look is ir.css alone, sized from the root's own
+  // width (docs/approved/instruments-own-look.md, docs/approved/instrument-layout.md)
   return (
-    <>
-      <div className="ir-switch" data-stent={has ? '1' : '0'}>
-        <Seg label="IR view" value={view} className="inst-seg"
-          options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]! }]}
-          onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
+    <div className={host.view} data-pane="hvpg">
+      <div className="ir-pane" data-view={view}>
+        <div className="ir-head" data-stent={has ? '1' : '0'}>
+          <Seg label="IR view" value={view} className="ir-views"
+            options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]! }]}
+            onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
+        </div>
+        {view === 'tips' ? <TipsView h={h} /> : <Measure h={h} noteAside={!!p.noteAside} />}
       </div>
-      <div className={host.view} data-pane="hvpg" data-view={view}>
-        {view === 'tips' ? <TipsView h={h} /> : <Measure h={h} />}
-      </div>
-    </>
+    </div>
   );
 }

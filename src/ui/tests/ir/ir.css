@@ -1,13 +1,122 @@
 @layer components {
-/* The IR pane is 2D's own markup (hvpg-proc.js, ir-tips.js, ir-curves.js, ir-compare.js), laid out and dressed by the 2D stylesheet (src/ui/styles: .instrument-view[data-pane="hvpg"], .ir-switch,
-   .hvpg-bar, .hvpg-kv, .hvpg-steps, .hvpg-procs, .ir-tips, .ir-top, .ir-keys, .ir-curves, .ir-chart, .cmp-table…). Nothing here lays anything out. What is ours is one fade: a sub-view that comes in
-   fades up where the other was (2D ir-tips.js setSub does it with the Web Animations API; opacity only, and Reduce Motion takes it off as 2D's fadeIn does). */
+/* Tests > IR: the one sheet for the instrument (docs/approved/instruments-own-look.md, R4). Every rule for `.ir-*` and `.hvpg-*` is here and nowhere else (tests/instrument-own-sheet.test.ts;
+   lint rule instrument-prefix). The pane sizes itself from its own box: the root is a container and its three steps of type (reading, label, caption) follow the root's width, never the host
+   (Tests floating, Tests beside the figure, the phone's sheet, a slide's card). A host sets the box only: width, height, padding. The parts stand in the approved order
+   (docs/approved/instrument-layout.md): head, screen, figures, settings, line, action. Selectors are one or two levels deep. */
+
+/* ── the root and its three steps ── */
+.ir-pane { container: ir-pane / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: 1 1 auto; min-width: 0; min-height: 0; }
+.ir-pane > * { --ir-read: 16px; --ir-label: 14px; --ir-cap: 12px; flex: none; min-width: 0; }
+@container ir-pane (max-width: 300px) { .ir-pane > * { --ir-read: 14px; --ir-label: 12px; } }
+
+/* ── 1 head: the views as the one raised control (Measure | TIPS), left-aligned ── */
+.ir-head { display: flex; align-items: center; gap: var(--sp-3); min-height: calc(var(--hit) + 6px); }
+.ir-views { flex: none; }
+.ir-views > button { flex: none; transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.ir-head[data-stent="0"] > .ir-views { --ir-tips-dim: .42; }
+.ir-views > button:nth-child(2) { opacity: var(--ir-tips-dim, 1); }   /* (no stent: dimmed, never hidden, so nothing pops in when one is placed; a tap says why) */
+
+/* ── the monitor's box (Monitor.tsx), wherever it is drawn: the Tests card, a slide's card, Endoscopy's EUS-PPG ── */
+.hvpg-box { border-radius: var(--r-inner); background: var(--mon-bg); }
+/* (in the Tests card the box keeps the tracing's shape (--mon-ar, 1.6 by default) and gives height back if the card is short; the tracing fits inside, centred, never stretched) */
+.hvpg-box[data-fit] { --ar: var(--mon-ar, 1.6); --cv-w: min(100cqw, 100cqh * var(--ar)); --cv-h: min(100cqh, 100cqw / var(--ar)); --cv-l: calc((100cqw - var(--cv-w)) / 2); --cv-t: calc((100cqh - var(--cv-h)) / 2);
+  container-type: size; aspect-ratio: var(--ar); height: auto; flex: 0 1 auto; min-height: 0; max-height: 100%; background: none; }
+.hvpg-box[data-fit] > :is(.cv, canvas) { inset: auto; left: var(--cv-l); top: var(--cv-t); margin: 0; width: var(--cv-w); height: var(--cv-h); border-radius: var(--r-inner); background: var(--mon-bg); }
+
+/* ── 2 screen: the monitor, dark, the card's full width; its own number stays in its own top line ── */
+.ir-screen { position: relative; flex: 0 1 auto; aspect-ratio: 9 / 4; min-height: 120px; border-radius: var(--r-inner); background: var(--mon-bg); overflow: hidden; }
+/* (the box fills the screen and the tracing fills the box: the monitor draws to any shape, so a short sheet's screen gives height back to the rows, never width; after the box's own rules above) */
+.ir-screen > .hvpg-box { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; --cv-w: 100cqw; --cv-h: 100cqh; --cv-l: 0px; --cv-t: 0px; }
+
+/* ── 3 figures: ruled rows, name left and number right, two columns (Doppler's mock Q); a column where a row carries a rating word on a narrow card ── */
+.ir-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
+@container ir-pane (max-width: 420px) { .ir-figs[data-worded] { grid-template-columns: minmax(0, 1fr); } }
+.ir-col { margin: 0; }
+.ir-fig { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); min-height: 24px; padding: var(--sp-1) 0; border-top: 1px solid var(--hairline); }
+.ir-k { font: 500 var(--ir-label) / 1.25 var(--font-ui); color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.ir-v { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--ir-read) / 1.2 var(--font-ui); color: var(--text); }
+.ir-u { margin-left: var(--sp-1); font: 500 var(--ir-cap) / 1 var(--font-ui); color: var(--text-3); }
+.ir-w { margin-left: var(--sp-2); font: 600 var(--ir-cap) / 1 var(--font-ui); font-style: normal; }
+.ir-w[data-sev="ok"] { color: var(--ok-ink); }
+.ir-w[data-sev="caution"] { color: var(--caution-ink); }
+.ir-w[data-sev="danger"] { color: var(--danger-ink); }
+.ir-q { font: 500 var(--ir-label) / 1.25 var(--font-ui); color: var(--text-3); }
+/* (a vein that cannot be catheterized, Budd–Chiari: the reading says "Not measurable" in the small grey word, never a dash) */
+.ir-v[data-nm="1"] { font: 600 var(--ir-cap) / 1.25 var(--font-ui); color: var(--text-3); }
+
+/* ── 4 settings: a ruled row, the name at the left and its text buttons at the right ── */
+.ir-sets { display: flex; flex-direction: column; }
+.ir-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: calc(var(--hit) + var(--sp-2)); border-top: 1px solid var(--hairline); }
+.ir-rn { min-width: 0; font: 500 var(--ir-label) / 1.25 var(--font-ui); color: var(--text); }
+.ir-tb { display: flex; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.ir-off:not(:disabled) { opacity: .55; }   /* (a treatment this patient cannot have: dimmed, a tap says why) */
+.ir-watch { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.ir-watch[aria-pressed="true"]:disabled { opacity: 1; cursor: default; color: var(--text); }
+
+/* ── 5 line: one quiet sentence; it steps aside where the sheet has no room (pane-need.ts resolveNeed), by the one fade ── */
+.ir-line { margin: 0; font: 400 var(--ir-cap) / 1.45 var(--font-ui); color: var(--text-3); }
+
+/* ── 6 action: the one primary, at the foot of the card ── */
+.ir-foot { margin-top: auto; }
+
+/* ── the TIPS view (TipsView.tsx; 17 Nov 2026, the approved mock tips-cards-elegant.html): a title row, one line of numbers, the stent and its chart. It fills the card as it stands. ── */
+.ir-pane[data-view="tips"] { gap: 0; }
+.ir-pane > .ir-tips { flex: 1 1 0; min-height: 0; }
+.ir-tips { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }   /* (scrolls only as a last resort) */
+.ir-tips[data-swap] { overflow-y: hidden; }
+.ir-top { position: relative; display: flex; align-items: center; gap: var(--sp-1) calc(var(--sp-2) + var(--sp-1) / 2); min-height: 36px; flex: none; }
+.ir-chips { display: flex; gap: calc(var(--sp-1) / 2); font-size: var(--ir-read); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
+.ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--ir-read) var(--font-ui); }
+.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ir-status { display: inline-flex; align-items: center; gap: calc(var(--sp-1) * 1.5); font: 500 var(--ir-cap) var(--font-ui); color: var(--text-2); white-space: nowrap; }
+.ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
+.ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
+.ir-tips:not([data-sub="inside"]) .ir-lens { opacity: 0; pointer-events: none; }   /* (it colours the stent: no stent drawn, no switch; faded, never popped) */
+.ir-more { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: var(--r-control); background: none; color: var(--text-2); cursor: pointer; }
+.ir-more[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ir-menu { position: absolute; top: 40px; right: 0; z-index: 6; display: grid; min-width: 200px; padding: 4px; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-menu); border: 1px solid var(--hairline);
+  opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: 100% 0; pointer-events: none; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
+.ir-menu[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.ir-mi { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px; border: 0; border-radius: var(--r-control); background: none; color: var(--text); cursor: pointer; text-align: left; font: 500 var(--ir-label) var(--font-ui); }
+@media (hover: hover) { .ir-mi:hover { background: color-mix(in srgb, var(--text) 7%, transparent); } }
+.ir-mi-ic { width: 16px; height: 16px; color: var(--accent-ink); opacity: 0; }
+.ir-mi[aria-checked="true"] .ir-mi-ic { opacity: 1; }
+/* (the menu's states ease: fill, ink, edge and ring, ease-states.css's rule for them, moved here) */
+.ir-mi, .ir-mi-ic, .ir-more { transition: background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
+/* The one line of numbers never wraps, at any value or width (play-test 17 Nov 2026). Each number has a width of its own (so a changing digit moves nothing) and the type scales with the line's
+   width (cqi), up to its usual size. The vessel card (action/stent/StentPanel.tsx, `.tv-keys`) draws the same line a size down and a little tighter. */
+:where(.ir-keys) { --ir-cap: 12px; display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: clamp(calc(var(--sp-1) * 1.5), 3cqi, var(--sp-4)); row-gap: 0; flex: none; container-type: inline-size; min-width: 0; }
+.ir-kv { white-space: nowrap; min-width: 0; font: 500 min(var(--ir-cap), 3.2cqi) var(--font-ui); color: var(--text-3); }
+.ir-kv em { font-style: normal; color: var(--text-2); }
+.ir-kv b { display: inline-block; margin: 0 var(--ir-kv-gap, 3px); font-size: var(--ir-kv-b, 1.33em); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+.ir-kv[data-k="ppg"] b { min-width: 4.2ch; }   /* (18.3, up to 100.0) */
+.ir-kv[data-k="dp"] b { min-width: 3.4ch; }
+.ir-kv[data-k="flow"] b { min-width: 3.2ch; }   /* (1.0 to 9.9) */
+.ir-kv[data-k="peak"] b { min-width: 3.4ch; }   /* (580, up to 1241) */
+.ir-kv u { text-decoration: none; }
+.tv-keys > .ir-kv { flex: none; font-size: var(--ir-cap); --ir-kv-b: 1.17em; --ir-kv-gap: 2px; }   /* (the vessel card's three readings: 12 px, on one line in a 240 px card) */
+:where(.tv) .ir-keys { margin-bottom: calc(var(--sp-1) / 2); }
+.ir-zone { flex: none; }
+.ir-zone .sr-rows { border-bottom: 1px solid var(--hairline); }   /* (the Tests view has no actions under the editor's rows: the last one is closed here) */
+.ir-inside { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.ir-compare, .ir-curves { display: flex; flex-direction: column; gap: 8px; }
+.ir-curves { flex: 1 1 0; min-height: 0; }
+/* The curves (CurvesView.tsx): the deck's own chart, given a height here; the note about a stent with no narrowing fades, never pops. */
+.ir-chart { flex: 1 1 0; min-height: 150px; display: grid; transition: opacity var(--d-surface) var(--ease); }
+.ir-chart .pz-curve { height: 100%; min-height: 0; --pz-fit: 1; }
+.ir-sweep { align-self: flex-start; flex-wrap: wrap; }
+.ir-work { margin: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.ir-curves[data-state="working"] .ir-work { opacity: 1; }
+.ir-curves[data-state="working"] .ir-chart { opacity: .25; }   /* (the lines are worked out for 10 s or more: the chart rests faded, says so beneath, and fades up when they are drawn) */
+.ir-warn { margin: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.ir-curves[data-flat="1"] .ir-warn { opacity: 1; }
+.ir-note { margin: 0; }
+/* What is ours in the swap of sub-views: the one coming in fades up where the other was; the one going out leaves the flow where it stood (top is written) and fades to nothing, so the card keeps its
+   size. Opacity only, so Reduce Motion keeps the cross-fade, never a snap. */
 .ir-fade { animation: ir-fade var(--d-small) var(--ease-arrive) both; }
 @keyframes ir-fade { from { opacity: 0; } to { opacity: 1; } }
-/* The sub-view going out (TipsView): out of the flow where it stood (top is written), fading to nothing while the new one fades up, so the swap is a cross-fade and the card keeps its size. */
-.ir-tips { position: relative; }
-.ir-tips[data-swap] { overflow-y: hidden; }
 .ir-out { position: absolute; left: 0; right: 0; pointer-events: none; animation: ir-fade-out var(--d-small) var(--ease) both; }
 @keyframes ir-fade-out { from { opacity: 1; } to { opacity: 0; } }
-/* (Reduce Motion keeps the cross-fade: opacity only, never a snap.) */
+
+/* (its figures are tabular, so a changing digit moves nothing: `data-tnum` on the element, numbers.css's one attribute rule) */
 }

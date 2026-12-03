@@ -45,20 +45,25 @@ const ROW = {
   legend: 18, strip: 16 + 28 + 15 + 2,
   /** Doppler: the mode row (34), and the report under the spectrum: direction and pattern, the speed row, three rows of numbers (24 each) */
   mode: 34, report: 88,
-  /** HVPG: the Measure bar, its button 40 px high and a 2 px frame */
-  bar: 44,
   /** Scope: the caption under the picture, the four readings, the Band / EUS buttons row */
   caption: 20, reads: 40, buttons: 44,
   /** Ascites: what stands round the belly at its floor (the dial's 96 px belly): the tiles, the drain's rows, the serum albumin and
    *  diuretics rows, and the gaps, measured on the capture at its 140 px belly less 44 */
   belly: 96, abdomenRows: 223,
 } as const;
+/** IR, in the one instrument layout (docs/approved/instrument-layout.md; tests/ir/ir.css): the head (the Seg, --hit + 6), the figures (four ruled rows of 29 px in one
+ *  column on a phone, where the HVPG carries its rating word; two rows of two columns on a wider card), the Watch row (--hit + 8 and its hairline), the line (up to four
+ *  lines of 12/1.45: the wedge step's sentence on a phone), the action (--hit), and the 12 px between the parts. On a phone --hit is 44. The screen is the part that
+ *  gives way, down to 120 px (the monitor's grid, trace and words still read; under the common 130 so the pane fits an iPhone 18 Pro's Half while a case plays). */
+const IR = { head: 44 + 6, screen: 120, fig: 29, row: 44 + 8 + 1, line: 4 * 17.5, foot: 44, gap: 12 } as const;
+const irFigs = (w: number) => (w < 460 ? 4 : 2) * IR.fig;
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
   profile: { kind: 'fixed', body: () => AROUND.pad + CHART_MIN + ROW.gap + ROW.legend + ROW.gap + ROW.strip },
-  hvpg: { kind: 'fixed', body: () => AROUND.pad + ROW.switch + ROW.bar + ROW.gap + CHART_MIN },
+  // the head, the screen at its floor, the figures, the Watch row and the action, and the line where there is room for it
+  hvpg: { kind: 'fixed', body: (i) => AROUND.pad + IR.head + IR.screen + irFigs(i.w) + IR.row + IR.foot + 4 * IR.gap + (i.note ? IR.gap + IR.line : 0) },
   doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.switch + CHART_MIN + ROW.gap + ROW.caption + ROW.gap + ROW.reads + ROW.gap + ROW.buttons },
   abdomen: { kind: 'fixed', body: () => AROUND.pad + ROW.belly + ROW.abdomenRows },

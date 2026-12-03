@@ -54,7 +54,6 @@
 .cath-label.site.split .sp-lt { color: var(--tr-pv-ink); -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }   /* (a halo like its neighbours': pink over an orange vessel read as nothing; Mohammad, 22 Nov) */ .cath-label.site.split .sp-st { display: none; }
 .tv { display: flex; flex-direction: column; gap: 6px; min-width: 0; container-type: inline-size; }
 .tv-keys { padding: 0 2px; column-gap: 0; justify-content: space-between; overflow: visible; }   /* (the slack goes between the three readings, so the last unit is never cut at the card's edge) */
-.tv-keys .ir-kv b { margin: 0 2px; }   /* (the vessel card's three readings: 12 px, the standing floor, on one line in a 240 px card: 243 px of content with the line's own 7 px gap, 237 with this) */
 .ac-panel:has(> .tv) + .ac-as { transition: opacity var(--d-small) var(--ease); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: stretch; gap: 0 4px; align-content: center; min-height: 48px; border-top: 1px solid var(--hairline); }
 .tv .tf-card { margin: 0; overflow: hidden; height: calc(27px + 12.264cqi); transition: height var(--d-surface) var(--ease); }
 .tv .tf-card[data-row="true"] { height: calc(41px + 12.264cqi); }
@@ -71,7 +70,6 @@
 
 /* The readings in the card's header line (name · PPG · flow · peak velocity · state): the line takes what the name and the state leave, its three readings spread across it. */
 .ac-nr > .tv-keys { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; justify-content: space-between; }
-.ac-nr > .tv-keys .ir-kv b { margin: 0 2px; }
 
 /* A phone held sideways (390 px or less tall) has no room for the figure under the readings in the header: the sheet keeps the tiles and the actions, and the stent's picture is Tests > IR's. */
 @media (max-height: 430px) { .tv .tf-card { display: none; } }
@@ -127,7 +125,7 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    2D sized a stacked card's pictures by the card's WIDTH (60cqi: an upright iPad's Doppler a third of the screen) and a floating one's by pzh multiples that differed per instrument (FibroScan 42, vitals 26, HVPG 24).
    Here every picture reads the one table; `--pz-fit` (the card's zoom to its room) still scales it. A phone on its side (.low) keeps its own short boxes, and the Doppler report no longer adds `--dop-free` on top. */
 .app.presenting .pz.stack.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: var(--pz-chart-px); }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] .fibroscan-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon .hvpg-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] .fibroscan-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon > .chart-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="doppler"] .dop-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1) + var(--dh-freed, 0px)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }   /* (the title's row, given to the monitor) */
 .pz.low.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="doppler"] .dop-box { height: calc(120px + var(--dh-freed, 0px)); }   /* (a phone on its side keeps its own short box, and takes the row too) */
 /* (the plane in a data card: the table height too, held to the card's room as before; the 2D rules sized it by the card's width on a stacked screen and 30 pzh on a floating one) */

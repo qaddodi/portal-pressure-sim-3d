@@ -79,10 +79,10 @@ test('the tile is the 2D tile (tile-el.js): its unit and the unit\'s small extra
   assert.match(bp.bp!.pre, /^\d+\/\d+$/); assert.match(bp.bp!.mean, /^\d+$/);
 });
 
-test('the pane writes the 2D tile markup, so the lifted sheet (tests-card.css) styles it: .metric with .k .v .val .unit .tr .rb .rb-fill .rb-tick .s .status .cmp', () => {
+test('the pane writes ruled rows in its own classes (the one instrument layout: a caption, then one column of figures with the rating word), styled by readouts.css alone', () => {
   const src = readFileSync(new URL('../src/ui/tests/ReadoutsPane.tsx', import.meta.url), 'utf8');
-  for (const c of ['metric', 'rp-vital', 'hidden-val', 'k-l', 'k-s', 'v-bp', 'v-map', 'rb-fill', 'rb-tick', 'status', 'cmp', 'unmeas', 'rp-group', 'rp-cap', 'rp-tiles']) assert.ok(src.includes(c), `.${c}`);
-  assert.ok(!/rp-tile\b|rp-bar|rp-fill/.test(src), 'none of the old own classes');
+  for (const c of ['rp-pane', 'rp-group', 'rp-cap', 'rp-rows', 'rp-row', 'rp-k', 'rp-v', 'rp-n', 'rp-u', 'rp-w', 'rp-cmp', 'rp-map', 'data-unmeas', 'data-hidden', 'data-flash', 'rp-foot', "import './readouts/readouts.css'"]) assert.ok(src.includes(c), c);
+  assert.ok(!/className="metric|rp-tiles|rb-fill|rp-tile\b|rp-bar|rp-fill/.test(src), 'none of the old tile classes: no tiles, no bars');
   assert.ok(readFileSync(new URL('../src/ui/tests/readouts/live.ts', import.meta.url), 'utf8').includes("'flash2'"), 'the flash that alternates its two names');
 });
 
@@ -179,7 +179,8 @@ test('the odometer plans a column for each digit that changes, climbing when the
 // ── Work backward from readings: the flow itself is src/ui/readings (tests/from-readings.test.ts); this pane only holds its door ──
 test('the Readouts pane holds the From-readings door and opens the shared flow', () => {
   const pane = readFileSync(new URL('../src/ui/tests/ReadoutsPane.tsx', import.meta.url), 'utf8');
-  for (const w of ['Have a patient’s numbers?', 'Work backward from readings', 'rp-fr', '<Button kind="secondary" icon="rewind"', "../readings/FromReadings.tsx"]) assert.ok(pane.includes(w), w);
+  // (the one action, secondary, at the foot in the action row: docs/approved/instrument-layout.md, Readouts)
+  for (const w of ['Work backward from readings', '<ActionRow className="rp-foot">', '<Button kind="secondary" icon="rewind"', "../readings/FromReadings.tsx"]) assert.ok(pane.includes(w), w);
 });
 
 

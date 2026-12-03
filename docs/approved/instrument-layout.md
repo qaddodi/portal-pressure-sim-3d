@@ -3,7 +3,7 @@
 Approved by Mohammad, 3 Dec 2026: option 1, "Build the whole layout" (UI coherence review of 3 Dec, recommendation 6).
 Reference pictures: `instrument-layout-mac.jpg` and `instrument-layout-iphone-402.jpg` beside this sheet; full sheets, the Pro Max sheet and the builder in
 `/mnt/project-files/reviews/2026-12-03-instrument-anatomy/` (README.md, one-layout-{mac,iphone-402,iphone-440}.png, tools/build.mjs).
-Build order: after recommendation 4 (each instrument owns one stylesheet), so the layout lands once per instrument. Not built yet.
+Build order: after recommendation 4 (each instrument owns one stylesheet), so the layout lands once per instrument. IR and Readouts built 3 Dec 2026 (below); the others are in their own threads.
 
 ## Traits (keep every one)
 
@@ -36,6 +36,13 @@ Every pane fits its card with no scrolling on a Mac (760 px), an iPhone 18 Pro (
 - IR's four-step list becomes the line; its filled blue Start and outlined Watch buttons become the ink primary and text buttons.
 - EUS-PPG leaves its own row for a text button beside Band.
 - `.pressure-switch` / `.ps-btn` in these panes become `Seg` (review recommendation 1).
+
+## Built (3 Dec 2026)
+
+- **IR** (`src/ui/tests/ir/IrPane.tsx`, `measure-view.ts`, `ir.css`): head Measure | TIPS (the shared `Seg`); the monitor as the screen, the card's full width at the tracing's shape (9:4), giving height back to the rows down to 120 px on a short sheet; FHVP, WHVP | HVPG (its rating word in its colour), Usual HVPG (quiet), one column on a card 420 px or narrower; the settings row "Watch on the figure" with TIPS, BRTO (BATO with gastric varices) and PPG by IR as text buttons; the step as the line ("Step 3 of 4 · …"; the idle words, a treatment's step or the PPG by IR's formula otherwise), aside where the sheet has no room; Measure HVPG / Measure again the ink primary at the foot. A stented patient reads PSG and its target in the figures. The four-step list, the filled Start and the outlined Watch buttons are gone.
+- **Readouts** (`src/ui/tests/ReadoutsPane.tsx`, `readouts/readouts.css`): each group's caption, then its readings as one column of ruled rows (name; number, unit and rating word in its colour, or the change from a pinned moment); Work backward from readings (secondary) in the action row at the foot. The tiles, bars, trend arrows and the "Have a patient's numbers?" caption are gone. Still a declared scrolling list.
+- **Held by the rules around the sheet:** a Readouts row is a button (tap for Why?), so it is the tap size (`--hit`: 36 px with a mouse, 44 on touch), not the mock's 24 px. Type is the instrument's three steps (reading 16, label 14, caption 12; 14 and 12 under 300 px), so the settings row's name is 14 (mock 15) and IR's line 12 (mock 13). The settings row is `--hit` + 8.
+- **Fit (`pane-need.ts` NEEDS hvpg):** the iPhone 18 Pro (581) and Pro Max (663) hold IR at Half and Full in every phase of a case; the line steps aside on the Pro and stays on the Pro Max, as mocked. A 375 x 667 phone, and the older 390 and 393 px phones while a case's bar is up, cannot hold it: there it keeps its least and scrolls in the card (`tests/sheet-content-fits.test.ts` SCROLLS). Tests: `tests/instrument-own-sheet.test.ts`.
 
 ## Rejected
 

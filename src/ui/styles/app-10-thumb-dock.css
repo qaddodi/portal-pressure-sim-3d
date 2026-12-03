@@ -234,16 +234,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
   :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
   :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
 }
-
-/* HVPG: the monitor the card's full width, the readings over it with Measure HVPG at their right (15 Oct, always in view); the steps and words under
-   the monitor only at Full. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .hvpg-bar { order: 0; flex: none; flex-wrap: nowrap; gap: 10px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-kv { order: 0; flex: 1 1 auto; min-width: 0; gap: 12px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .hvpg-box,
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-ir .hvpg-box { --cv-w: 100cqw; --cv-h: 100cqh; order: 1; width: auto; max-width: none; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 130px !important; max-height: none; margin-inline: -10px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-bar > .ui-b { order: 1; margin-left: auto; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .chart-side { order: 3; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-workspace.sheet-half [data-pane="hvpg"] > .chart-side { display: none; }
 /* Doppler: the reading, the flow's direction and the waveform's name in the monitor's top strip, as on a slide's data card
    (doppler.js reads --dop-ov); the gauge and the tiles under the monitor. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-view.dop .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; row-gap: 0; }
@@ -359,13 +349,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-grade b:empty + span { font-size: min(var(--fs-20), 21cqi); }
 .instrument-workspace .ab-tile dt { color: var(--text-2); }
 
-/* Readouts: three tiles to a row (each group is three, so the groups line up), with the short names (MAP, RA pressure)
-   where a third of the card is narrow; two to a row on a phone. */
-.rp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@container (max-width: 519px) { .rp-tiles .metric .k .k-l { display: none; } .rp-tiles .metric .k .k-s { display: inline; } }
-@container (max-width: 399px) { .rp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rp-tiles .metric .k .k-l { display: inline; } .rp-tiles .metric .k .k-s { display: none; } }
-/* Two columns and an odd group (three pressures, three flows, the fifth vital): the last tile takes the whole row instead of leaving a hole beside it. */
-@container (max-width: 399px) { .rp-tiles .metric:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* Ascites: serum albumin's stepper is the drain's (− value +), a little wider for its unit. */
 .ab-dp-vol.ab-sa { width: 132px; flex: none; }
