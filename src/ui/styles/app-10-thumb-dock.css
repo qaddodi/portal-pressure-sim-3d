@@ -7,13 +7,13 @@
 .thumb-bar { display: none; }
 .app.thumb .thumb-bar { grid-area: nb; display: flex; align-items: stretch; gap: 2px; padding: 3px 6px 4px; border-top: 1px solid var(--hairline); }
 .app.thumb .vdock:not(.mini) { grid-template-areas: "st st" "tl ro" "nb nb"; }
-.nb-tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: calc(var(--r-sheet) - 6px); background: none; color: var(--text-2); font: 600 var(--fs-12)/1 var(--font-ui); cursor: pointer; transition: scale var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
+.nb-tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: calc(var(--r-card) - 6px); background: none; color: var(--text-2); font: 600 var(--fs-12)/1 var(--font-ui); cursor: pointer; transition: scale var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
 .nb-tab > :is(svg, .ic) { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .nb-tab > .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .nb-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
 @media (hover: hover) { .nb-tab:hover { color: var(--text); } }
 .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--text); background: var(--surface-2); }
 .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > svg { stroke: var(--accent); } .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > .ic { background-color: var(--accent); }
-.nb-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nb-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* What moved to the tab row leaves the top bar and the play bar. */
 .app.thumb :is(.top-right, #btnBlood, #btnLobuleLayers, .tl-hist, #zoomIn, #zoomOut) { display: none !important; }
 .app.thumb .topbar .tb-id { flex: 0 1 auto; min-width: 0; }
@@ -44,19 +44,19 @@
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) {
   left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px) !important; bottom: var(--nb-occ, calc(var(--vdock-h) + 14px)) !important;
-  border-radius: var(--r-sheet) !important; padding-bottom: 0; max-height: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
+  border-radius: var(--r-card) !important; padding-bottom: 0; max-height: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
 }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace .dock-pane { padding-bottom: 16px; }
 /* No grabber on the top edge (15 Oct, Mohammad: it covered the titles and the Tests tabs): a drag from anywhere on the
    card moves it, up to Full and down to Half or closed. The button stays for the keyboard (Half/Full), seen only on focus,
    and never takes a touch, so the head under it gets the tap or the drag. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel-grab, .sheet-grab) { pointer-events: none; }
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-sheet); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-card); }
 /* (16 Nov 2026) The Layers sheet and the Colored-by sheet change the figure, so they stop at under half the screen: the camera frames the figure in the strip above
    them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
 /* (Layers stops under half the screen on purpose: its rows change the figure, which stays in view in the strip above it as each is toggled; tests/layers-sheet*.test.js. A tester asked for it to take the room on 18 Nov 2026; the figure strip is the rule.) */
 html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet.layers-pop { max-height: min(48dvh, calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-sheet); }
+html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-card); }
 /* Fit and the circuit's turn upright live in the Layers tab's menu (15 Oct, option 2), so nothing floats over the figure
    above the dock, the sinusoid view included, which keeps the dock (2 Nov): its view pill goes back out to the lobule. */
 .app.thumb .zoom-pill { display: none !important; }
@@ -82,7 +82,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
 /* (Only a menu that opens from the dock, class from-dock (util.js popover), rises and sinks this way: the Colored-by menu
    from the top bar of an upright iPad had slid up from under its spot, its card cut away but its shadow showing, 17 Oct.) */
 .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui) { translate: var(--occ-x, 0px) var(--sink, 0px); }   /* (--occ-x: the glide aside for the card to its right, app-07-floating.css) */
-.app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% - var(--sink, 0px) + 8px + var(--r-sheet)), calc(100% - var(--r-sheet) * .134) calc(100% - var(--sink, 0px) + 8px + var(--r-sheet) * .5), calc(100% - var(--r-sheet) * .5) calc(100% - var(--sink, 0px) + 8px + var(--r-sheet) * .134), calc(100% - var(--r-sheet)) calc(100% - var(--sink, 0px) + 8px), var(--r-sheet) calc(100% - var(--sink, 0px) + 8px), calc(var(--r-sheet) * .5) calc(100% - var(--sink, 0px) + 8px + var(--r-sheet) * .134), calc(var(--r-sheet) * .134) calc(100% - var(--sink, 0px) + 8px + var(--r-sheet) * .5), 0 calc(100% - var(--sink, 0px) + 8px + var(--r-sheet)), 0 calc(100% + 40px), -40px calc(100% + 40px)); }
+.app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% - var(--sink, 0px) + 8px + var(--r-card)), calc(100% - var(--r-card) * .134) calc(100% - var(--sink, 0px) + 8px + var(--r-card) * .5), calc(100% - var(--r-card) * .5) calc(100% - var(--sink, 0px) + 8px + var(--r-card) * .134), calc(100% - var(--r-card)) calc(100% - var(--sink, 0px) + 8px), var(--r-card) calc(100% - var(--sink, 0px) + 8px), calc(var(--r-card) * .5) calc(100% - var(--sink, 0px) + 8px + var(--r-card) * .134), calc(var(--r-card) * .134) calc(100% - var(--sink, 0px) + 8px + var(--r-card) * .5), 0 calc(100% - var(--sink, 0px) + 8px + var(--r-card)), 0 calc(100% + 40px), -40px calc(100% + 40px)); }
 /* (A menu is drawn above the whole app, the tab row included, and sits on the tab row's top edge like the cards: its cut runs
    across its whole shadow on that line, so it casts nothing on the tab row beside it either; a phone's sheet too.) */
 /* The Settings menu ends above the bottom bar: its shadow is cut at the bar's top (util.js clipBar writes only --bar-clip). */
@@ -117,11 +117,11 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    shows in their place; the tab row has its own opaque face and stays on top throughout. */
 .app.thumb .vdock:not(.mini) { z-index: calc(var(--z-panel) + 20); background: transparent; box-shadow: none; }
 .app.thumb .vdock:not(.mini)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--glass); box-shadow: var(--shadow-pill); pointer-events: none; transition: opacity var(--d-small) var(--ease) .1s; }
-.app.thumb .vdock:not(.mini) .thumb-bar { position: relative; isolation: isolate; border-top: 0; padding-top: 4px; border-radius: var(--r-sheet); background: linear-gradient(var(--glass), var(--glass)), var(--stage-bg); box-shadow: inset 0 0 0 1px var(--hairline); }
+.app.thumb .vdock:not(.mini) .thumb-bar { position: relative; isolation: isolate; border-top: 0; padding-top: 4px; border-radius: var(--r-card); background: linear-gradient(var(--glass), var(--glass)), var(--stage-bg); box-shadow: inset 0 0 0 1px var(--hairline); }
 /* (The tab row's two looks, closed (square top, a top hairline, sitting on the play bar) and open (round all over, lifted by a shadow,
    with a card on it), are layers crossfaded by their opacity alone: the row itself is the open shape, always opaque; ::before puts
    back the closed square top (its corners and hairlines), ::after carries the open shadow. No radius, shadow or border is eased.) */
-.app.thumb .vdock:not(.mini) .thumb-bar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: var(--r-sheet); background: linear-gradient(var(--glass), var(--glass)), var(--stage-bg); box-shadow: inset 0 1px 0 var(--hairline), inset 1px 0 0 var(--hairline), inset -1px 0 0 var(--hairline); pointer-events: none; transition: opacity var(--d-small) var(--ease) .1s; }
+.app.thumb .vdock:not(.mini) .thumb-bar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: var(--r-card); background: linear-gradient(var(--glass), var(--glass)), var(--stage-bg); box-shadow: inset 0 1px 0 var(--hairline), inset 1px 0 0 var(--hairline), inset -1px 0 0 var(--hairline); pointer-events: none; transition: opacity var(--d-small) var(--ease) .1s; }
 /* (13 Nov 2026, Mohammad: "Not everything is one glass / How about timeline menu?") Once the GPU draws the dock's glass ([data-gl]) the dock is that one
    glass and nothing more: the 92 % layer under the play bar and the tab row's own opaque face are taken off (a menu or card never passes under the
    dock: the sheet layer and the cards are cut on its top line, sheet-layer.js), and the tab row keeps one hairline over it. Without the GPU, as before. */
@@ -157,7 +157,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    puts it away (card.js) behind the dock, cut at the dock's top edge as the other sheets are. It stays out of the way while Details is up. */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked {
   bottom: calc(var(--nb-occ, calc(var(--vdock-h) + 14px)) + 50px);
-  clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% + 0px + var(--r-sheet)), calc(100% - var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), calc(100% - var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(100% - var(--r-sheet)) calc(100% + 0px), var(--r-sheet) calc(100% + 0px), calc(var(--r-sheet) * .5) calc(100% + 0px + var(--r-sheet) * .134), calc(var(--r-sheet) * .134) calc(100% + 0px + var(--r-sheet) * .5), 0 calc(100% + 0px + var(--r-sheet)), 0 calc(100% + 40px), -40px calc(100% + 40px));   /* (18 Nov 2026, the tester at 390 px: a card pulled down slid under the view-switch pill with its Stenosis row and slider track showing behind and beside it. The cut is the card's own foot, where its glass is cut too (main.js sheetGlass cut), not the dock's top edge 50 px lower: words, paper and glass go behind the foot together.) */
+  clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% + 0px + var(--r-card)), calc(100% - var(--r-card) * .134) calc(100% + 0px + var(--r-card) * .5), calc(100% - var(--r-card) * .5) calc(100% + 0px + var(--r-card) * .134), calc(100% - var(--r-card)) calc(100% + 0px), var(--r-card) calc(100% + 0px), calc(var(--r-card) * .5) calc(100% + 0px + var(--r-card) * .134), calc(var(--r-card) * .134) calc(100% + 0px + var(--r-card) * .5), 0 calc(100% + 0px + var(--r-card)), 0 calc(100% + 40px), -40px calc(100% + 40px));   /* (18 Nov 2026, the tester at 390 px: a card pulled down slid under the view-switch pill with its Stenosis row and slider track showing behind and beside it. The cut is the card's own foot, where its glass is cut too (main.js sheetGlass cut), not the dock's top edge 50 px lower: words, paper and glass go behind the foot together.) */
 }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { --ac-max: calc(100% - var(--nb-occ, calc(var(--vdock-h) + 14px)) - 50px - var(--top-safe, 56px) - 56px); }   /* (the room between the case pill and the view switch) */
 
@@ -205,13 +205,13 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 .pz-fk.grad, .pz-fk.grad.col { flex-direction: column; align-items: center; gap: .2em; padding: .28em 14px .34em; font-size: max(12px, calc(var(--s-cap) * .78)); }   /* (the 12 px floor: a key's words had read 11 px, and 10 here) */
 /* A wider screen's colour key (Mac, iPad, a phone held sideways) sits right on top of the nav pill at the lower right: right-aligned with it,
    a small gap above it, the pill's own glass and corners (Mohammad, 15 Oct). Its own width; it moves with the pill. */
-.pz:not(.stack) .pz-fk { left: auto; top: auto; right: var(--pz-cm); bottom: calc(max(var(--pz-cm), calc(var(--safe-b) + 8px)) + 44px + 8px); translate: none; border-radius: var(--r-sheet); }   /* (its glass, edge and shadow: the base rule's, the nav pill's own) */
+.pz:not(.stack) .pz-fk { left: auto; top: auto; right: var(--pz-cm); bottom: calc(max(var(--pz-cm), calc(var(--safe-b) + 8px)) + 44px + 8px); translate: none; border-radius: var(--r-card); }   /* (its glass, edge and shadow: the base rule's, the nav pill's own) */
 /* A phone's colour key sits at the words' bottom-left corner, on the nav pill's row (figure-key.js fades it in once the cards have landed). */
 .pz.stack .pz-fk { left: 21px; top: auto; bottom: calc(26px + var(--pz-sb)); translate: none; z-index: 1; }
 /* On the nav pill's row the key is the pill's twin: the same 38 px height, bottom and centre line, its corners, its words centred,
    one line or two (Mohammad, 17 Oct: a two-line key stood taller and higher than the pill). A key with more than fits that height
    takes its own row above (presenter.js fitKey). */
-.pz.pz.stack .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-sheet); }
+.pz.pz.stack .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-card); }
 .pz.stack.tab .pz-fk { left: calc(15% + 13px); }
 /* (An upright tablet's pill stands 29 px up, 13 px inside the card's foot, so its key, the pill's twin, stands level with it: at the phone's 21 px it
    sat 8 px below the pill and 5 px from the card's edge, against it (iPad portrait, Varices 4, 1 Nov). Kept on its own row above the pill, it rises with it.) */

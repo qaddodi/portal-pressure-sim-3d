@@ -191,7 +191,7 @@ test('the thumb bar is the sum of its rows, its strip has the room its drawing n
   const bottom = /bottom:\s*calc\(([^;]*)\);/.exec(thumb)?.[1] ?? '';
   assert.deepEqual(bottom.split('+').map((t) => t.trim().replace(/,.*$/, '').replace(/^var\(/, '')).sort(),
     ['--m-phone-inset', '--m-phone-tab-h', '--m-phone-tabs-pad-bottom', '--m-phone-tabs-pad-top', '--safe-b'], 'the bar rests on the tab row\'s top line, no gap');
-  assert.match(thumb, /border-radius:\s*var\(--r-sheet\) var\(--r-sheet\) 0 0/, 'round only at the dock\'s top');
+  assert.match(thumb, /border-radius:\s*var\(--r-card\) var\(--r-card\) 0 0/, 'round only at the dock\'s top');
   assert.match(thumb, /border-bottom:\s*0/);
   assert.match(css, /\.app\.thumb\.case-on \.vdock:not\(\.mini\) > \.thumb-bar \{[^}]*border-top-left-radius:\s*0/, 'the tab row is square at the top under the bar');
   const pad = parseCss('case.css', css).find((r) => r.sel === '.case-layer[data-thumb] .case-bar' && r.layouts);

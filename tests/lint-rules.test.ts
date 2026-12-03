@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape } from '../scripts/lint-rules.mjs';
+import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -145,7 +145,7 @@ test('long-line: the repo has no more long lines than scripts/lint-long-lines.js
 });
 
 test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, tokens are not, and a stylesheet may not gain one', () => {
-  const ok = '.a { border-radius: var(--r-card); box-shadow: var(--shadow-2), var(--shadow-raised); } .b { box-shadow: none; border-radius: 50%; } .c { border-radius: calc(var(--r-sheet) - 8px); } .d { border-radius: 0; box-shadow: none !important; }';
+  const ok = '.a { border-radius: var(--r-inner); box-shadow: var(--shadow-2), var(--shadow-raised); } .b { box-shadow: none; border-radius: 50%; } .c { border-radius: calc(var(--r-card) - 8px); } .d { border-radius: 0; box-shadow: none !important; }';
   assert.deepEqual(cssShapeOf(ok), {}, 'tokens, none, a percentage, zero and a calc on a token are all fine');
   assert.deepEqual(cssShapeOf('.a { border-radius: 7px; } .b { border-top-left-radius: 3px; border-radius: 0 0 6px 6px; } .c { transition: box-shadow .2s; }'), { 'border-radius': 3 }, 'any corner in px; a transition on box-shadow is not a shadow');
   assert.deepEqual(cssShapeOf('.a { box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); } .b { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); } /* box-shadow: 0 0 4px red; */'), { 'box-shadow': 2 }, 'a ring or a drop typed out, alone or beside a token; a comment is not counted');
@@ -182,4 +182,10 @@ test('every stylesheet in the repo is well-formed (the build stops at the first 
   walk('src');
   assert.ok(css.length > 20, 'the walk found the stylesheets');
   for (const f of css) assert.deepEqual(cssProblems(readFileSync(f, 'utf8')), [], f);
+});
+
+test('focus-ring: an outline that draws a ring is var(--focus), never --accent or a colour of its own', () => {
+  assert.deepEqual(focusRingHits('.a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .b { outline: none; } .c { outline: 0; } @media (forced-colors: active) { .d { outline: 2px solid Highlight; } } /* outline: 2px solid red; */'), []);
+  assert.equal(focusRingHits('.a { outline: 2px solid var(--accent); }').length, 1);
+  assert.equal(focusRingHits('.a { outline: 2px solid #3155D1; } .b { outline-color: var(--accent, currentColor); }').length, 2);
 });

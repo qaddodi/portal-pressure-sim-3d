@@ -10,7 +10,7 @@ import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, 
 import { useUi } from '../ui-store.ts';
 import { closedPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
-import { layoutOf, radius, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, CARD_R, isSideways } from '../layout/rules2d.ts';
 import { centredKind, centredBox, panelVisual, footRadius } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
@@ -110,7 +110,7 @@ const ORIGIN: Record<Anchor, string> = { foot: '50% 100%', mid: '50% 50%', top: 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false }: Props) {
   const vp = useUi((s) => s.vp);
-  const r = Math.round(radius(vp.w, vp.h, layoutOf(vp.w, vp.h)));
+  const r = CARD_R;
   // the words card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
   const bottomR = !data && layoutOf(vp.w, vp.h) === 'stack' && !centredKind(entry.id) ? footRadius(vp) : null;
   const round = (n: number, b: number | null = bottomR) => `${n}px ${n}px ${b ?? n}px ${b ?? n}px`;

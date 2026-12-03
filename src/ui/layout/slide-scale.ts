@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { chartH } from './card-size.ts';
 import { typeFor, type Viewport } from './device.ts';
-import { layoutOf, cardPad, radius, cardWidth } from './rules2d.ts';
+import { layoutOf, cardPad, CARD_R, cardWidth } from './rules2d.ts';
 
 /** The card layer's root classes: `pz` its card layer, `stack` a phone or an upright iPad, `tab` the iPad, `short` a wide screen under 860 px, `pz-card pz-wide` every screen with floating cards. */
 export function slideClasses(w: number, h: number): string {
@@ -17,7 +17,7 @@ export function slideVars(w: number, h: number): CSSProperties {
     '--fs-deck': `${t.deckTitle}px`, '--lh-deck': t.deckTitleLead, '--fs-title': `${t.slideTitle}px`, '--fs-title-trim': `${t.slideTitleTrim}px`, '--lh-title': t.slideTitleLead,
     '--fs-body': `${t.body}px`, '--lh-body': t.bodyLead, '--fs-data': `${t.data}px`, '--fs-kicker': `${t.kicker}px`, '--fs-big': `${t.bigNumber}px`,
     '--pz-tk-trim': t.slideTitle ? t.slideTitleTrim / t.slideTitle : 1, '--pz-chart-px': `${chartH(w, h)}px`,
-    '--pad-x': `${pad.x}px`, '--pad-y': `${pad.y}px`, '--r': `${Math.round(radius(w, h, layout))}px`,
+    '--pad-x': `${pad.x}px`, '--pad-y': `${pad.y}px`, '--r': `${CARD_R}px`,
   } as CSSProperties;
 }
 

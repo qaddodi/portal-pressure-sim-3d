@@ -26,7 +26,7 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
 .treat-card.tr-card[data-bottom="true"] {
   --tr-full: calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px);
   left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); bottom: var(--nb-occ, calc(var(--vdock-h) + 14px));
-  width: auto; top: auto; border-radius: var(--r-sheet); padding-bottom: 0; max-height: var(--tr-full); transform: translateY(var(--sheet-rise, 24px));
+  width: auto; top: auto; border-radius: var(--r-card); padding-bottom: 0; max-height: var(--tr-full); transform: translateY(var(--sheet-rise, 24px));
 }
 .treat-card.tr-card[data-bottom="true"][data-open="true"] { transform: none; }
 .treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"] { left: 15%; right: 15%; --tr-full: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
@@ -44,7 +44,7 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
 .treat-card.tr-card.has-plate[data-bottom="true"] > .sheet-plate { bottom: calc(0px - var(--sheet-tail, 0px)); }
 /* a phone held sideways is not the thumb layout: a panel of the shell in the right column, as on a wide screen (surface/panel.css places it); 2D's sheet across the foot
    gives way, its top-only corners and its notch padding with it */
-:root .treat-card.tr-card.sf-panel[data-surface="float"] { border-radius: var(--r-sheet); padding: 0; }
+:root .treat-card.tr-card.sf-panel[data-surface="float"] { border-radius: var(--r-card); padding: 0; }
 .treat-card.tr-card .tc-head { touch-action: none; }
 .treat-card.tr-card[data-bottom="true"] .tc-head { cursor: grab; }
 

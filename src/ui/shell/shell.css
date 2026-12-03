@@ -23,7 +23,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .sh-root:not([data-bottom="true"]):has(.treat-card[data-open="true"]) .zoom-pill { opacity: 0; pointer-events: none; }
 .sh-root [hidden] { display: none !important; }
 :where(.sh-root button) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sh-root :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sh-root :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sh-ic { width: 20px; height: 20px; flex: none; }
 .sh-hit { pointer-events: auto; }
 
@@ -41,18 +41,18 @@
 .sh-title { margin: 6px 10px 4px; font: 600 var(--t-cap) / 1 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .sh-sep { height: 1px; margin: 6px 8px; background: var(--edge); }
 .sh-seg-row { display: flex; gap: 4px; padding: 4px 6px 8px; }
-.sh-seg-row button { flex: 1; min-height: 44px; border-radius: var(--r-card); border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); color: var(--text-2); }
+.sh-seg-row button { flex: 1; min-height: 44px; border-radius: var(--r-inner); border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); color: var(--text-2); }
 .sh-seg-row button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); border-color: transparent; }
 
 /* ── the shell's plain panels (History, Compare, Why: surface/Panel.tsx ShellPanel) and the timeline chart: a panel on a laptop, a sheet from the foot on a phone ── */
 /* a card's frame never scrolls, not even by script: clip, never hidden (a hidden box is a scroll container, so a list's scrollIntoView moved the whole card and cut the Chart's title off on iPhone, 2 Dec) */
-.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: clip; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-sheet);
+.sh-sheet { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: clip; pointer-events: auto; border: 1px solid var(--edge); background: var(--surface); border-radius: var(--r-card);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.2));
   opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small), translate var(--d-small) var(--ease-arrive);
   /* (a right-hand panel stands left of every panel opened before it in the column, --pl-step from surface/panel-place.ts columnSteps, and glides there and back) */
   translate: calc(-1 * var(--pl-step, 0px)) 0; }
 .sh-sheet[data-open="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.sh-root[data-bottom="true"][data-mode="free"] .sh-sheet { left: calc(var(--safe-l, 0px) + 6px) !important; right: calc(var(--safe-r, 0px) + 6px) !important; margin-left: 0 !important; width: auto !important; top: auto !important; bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset) + var(--m-phone-timeline-h) + var(--m-phone-tabs-pad-top) + var(--m-phone-tab-h) + var(--m-phone-tabs-pad-bottom) + var(--m-phone-inset)); border-radius: var(--r-sheet); max-height: 78%; transform: translateY(var(--sheet-rise, 24px)); }   /* (a phone's sheet is inset 6 px and rounded all round, like every sheet in 2D's thumb layout: app-10-thumb-dock.css) */
+.sh-root[data-bottom="true"][data-mode="free"] .sh-sheet { left: calc(var(--safe-l, 0px) + 6px) !important; right: calc(var(--safe-r, 0px) + 6px) !important; margin-left: 0 !important; width: auto !important; top: auto !important; bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset) + var(--m-phone-timeline-h) + var(--m-phone-tabs-pad-top) + var(--m-phone-tab-h) + var(--m-phone-tabs-pad-bottom) + var(--m-phone-inset)); border-radius: var(--r-card); max-height: 78%; transform: translateY(var(--sheet-rise, 24px)); }   /* (a phone's sheet is inset 6 px and rounded all round, like every sheet in 2D's thumb layout: app-10-thumb-dock.css) */
 .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet[data-open="true"] { transform: none; }
 /* a panel's phone sheet (History, Compare, Why) at Peek, Half or Full (surface/sheet-stops.ts, approved decision 4): as tall as its words up to the stop; the stops arrive as --sf-* (use-sheet.ts useFrameSheet) */
 .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet[data-sheet] { max-height: var(--sf-half);
@@ -63,10 +63,10 @@
 .sh-root[data-bottom="true"][data-mode="free"][data-device="phone-landscape"] .sh-sheet { max-height: 86%; }
 .sh-sheet-body { padding: 4px 8px 12px; overflow: hidden auto; overscroll-behavior: contain; }
 .sh-tabs { display: flex; gap: 4px; padding: 4px 14px 8px; }
-.sh-tabs button { flex: 1; height: 44px; border-radius: var(--r-card); border: 1px solid var(--edge); background: transparent; display: inline-flex; gap: 8px; align-items: center; justify-content: center; font: 600 var(--t-body) / 1 var(--ui); color: var(--text-2); }
+.sh-tabs button { flex: 1; height: 44px; border-radius: var(--r-inner); border: 1px solid var(--edge); background: transparent; display: inline-flex; gap: 8px; align-items: center; justify-content: center; font: 600 var(--t-body) / 1 var(--ui); color: var(--text-2); }
 .sh-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--text); border-color: transparent; }
 .sh-fig { display: flex; align-items: center; gap: 4px; padding: 4px 6px 8px; }
-.sh-fig button { height: 44px; border-radius: var(--r-card); border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
+.sh-fig button { height: 44px; border-radius: var(--r-inner); border: 1px solid var(--edge); background: transparent; font: 600 var(--t-body) / 1 var(--ui); }
 .sh-fig button:first-child, .sh-fig button:last-child { width: 44px; }
 .sh-fig button[disabled] { opacity: 0.4; }
 
@@ -75,7 +75,7 @@
 .sh-find input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; font: 500 var(--t-val) / 1 var(--ui); color: var(--text); }
 .sh-find input::placeholder { color: var(--text-3); }
 .sh-list { padding: 0 8px 8px; overflow: hidden auto; overscroll-behavior: contain; }
-.sh-hit-row { width: 100%; display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: baseline; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) / 1.3 var(--ui); color: var(--text); }
+.sh-hit-row { width: 100%; display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: baseline; min-height: 44px; padding: 8px 10px; border: 0; border-radius: var(--r-inner); background: transparent; text-align: left; font: 500 var(--t-body) / 1.3 var(--ui); color: var(--text); }
 .sh-hit-row[aria-selected="true"] { background: var(--accent-soft); }
 .sh-hit-row .sh-g { font: 600 var(--t-cap) / 1.3 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .sh-hit-row .sh-h { grid-column: 2; color: var(--text-2); font-size: var(--t-lab); }
@@ -91,7 +91,7 @@
 /* the note (owner, 22 Nov: rounded corners, words centred, the same glass as every panel; no dot): a glass box right above the dock and the view pill (--bot-occ), the words centred, the action as words
    in the accent, and a hairline along its foot is the note's clock (it shortens as the read time runs out; Toast.tsx). Swipe, a click or Esc lets it go. */
 .sh-toast { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + var(--bot-occ, 0px) + var(--sheet-gap)); transform: translate(-50%, 10px); width: min(440px, calc(100vw - 24px));
-  box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: var(--glass-shadow); overflow: hidden; background: var(--glass-tint); color: var(--text); font: 600 var(--t-body) / 1.3 var(--ui); text-align: center; text-wrap: pretty;
+  box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: var(--glass-shadow); overflow: hidden; background: var(--glass-tint); color: var(--text); font: 600 var(--t-body) / 1.3 var(--ui); text-align: center; text-wrap: pretty;
   touch-action: none; cursor: default; display: flex; align-items: center; justify-content: center; gap: 14px;
   translate: 0 calc(-1 * (var(--card-occ, 0px) + var(--stain-lift, 0px)));   /* (the stain pill's slot too, Lobule and Sinusoid; a docked action card is up over the dock: the note stands above it, gliding there as the card comes and goes; the card's height is --card-occ, Shell.tsx) */
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), translate var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); z-index: 6; }
@@ -102,11 +102,11 @@
 .sh-toast-more { font-weight: 400; color: var(--text-2); }
 .sh-toast[data-swap] > span { opacity: 0; }   /* a second note's words: the old fade out, then the new fade in (Toast.tsx) */
 .sh-toast[data-tone="bad"] b { color: var(--danger); }   /* red only when it failed and you must act */
-.sh-toast-time { position: absolute; left: var(--r-sheet); right: var(--r-sheet); bottom: 0; height: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); transform-origin: left center; pointer-events: none; }
+.sh-toast-time { position: absolute; left: var(--r-card); right: var(--r-card); bottom: 0; height: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); transform-origin: left center; pointer-events: none; }
 .sh-toast-act { flex: none; font: inherit; font-weight: 600; color: var(--accent); min-height: 34px; margin: -8px 0; padding: 0 2px 0 12px; border: 0; background: transparent; cursor: pointer; white-space: nowrap; }
 
 /* a Reset dialog (where it stands and how it comes and goes are the dialog shell's: surface/dialog.css) */
-.sh-dialog { padding: 22px; border-radius: var(--r-sheet); border: 1px solid var(--edge); background: var(--surface);
+.sh-dialog { padding: 22px; border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--surface);
   box-shadow: 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.4)); }
 .sh-dialog h2 { margin: 0 0 8px; font: 600 var(--t-val) / 1.2 var(--display); } .sh-dialog p { margin: 0 0 18px; color: var(--text-2); font: 400 var(--t-body) / 1.45 var(--ui); }
 /* (a dialog's buttons are the one Button in its action row, surface/Button.tsx: Cancel then the primary or danger, at the right) */
@@ -114,27 +114,27 @@
 /* the library's dialogs (a name, a link, the import box) */
 .sh-dialog--deck { overflow: hidden; }
 .sh-field { display: grid; gap: 6px; margin: 0 0 18px; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); }
-.sh-imp { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--bg); color: var(--text); font: 400 var(--t-body) / 1.35 var(--ui); }
+.sh-imp { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--r-inner); border: 1px solid var(--edge); background: var(--bg); color: var(--text); font: 400 var(--t-body) / 1.35 var(--ui); }
 .sh-field-in { margin: 0 0 18px; }
 .sh-imp { display: block; margin: 12px 0 14px; resize: none; font: 400 var(--t-lab) / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sh-err { margin: 0 0 12px; color: var(--danger); font: 600 var(--t-body) / 1.35 var(--ui); }
 .sh-imp-pick { justify-content: flex-start; }
 
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */
-.sh-pv { grid-column: 1 / -1; margin: 0 10px 8px; padding: 12px 14px; border-radius: var(--r-sheet); background: color-mix(in srgb, var(--text) 5%, transparent); display: grid; gap: 8px; }
+.sh-pv { grid-column: 1 / -1; margin: 0 10px 8px; padding: 12px 14px; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 5%, transparent); display: grid; gap: 8px; }
 .sh-pv h3 { margin: 0; font: 600 var(--t-val) / 1.25 var(--display); }
 .sh-pv p { margin: 0; font: 400 var(--t-body) / 1.4 var(--ui); color: var(--text-2); }
 .sh-pv ul { margin: 0; padding-left: 1.2em; font: 400 var(--t-body) / 1.4 var(--ui); color: var(--text-2); }
 .sh-gl { display: flex; align-items: center; justify-content: space-between; }
 
 /* ── the slide list (G) and the black screen (B . W) ── */
-.dk-jump { position: absolute; left: 50%; bottom: var(--sheet-foot, 0px); transform: translate(-50%, 0); width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: 0 12px 40px rgb(0 0 0 / 0.22); overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
+.dk-jump { position: absolute; left: 50%; bottom: var(--sheet-foot, 0px); transform: translate(-50%, 0); width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 12px 40px rgb(0 0 0 / 0.22); overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .dk-jump[data-open="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
 .dk-jump:not([data-open="true"]) { transform: translate(-50%, 8px); }
 .dk-jump-list { overflow-y: auto; padding: 0 8px 10px; }
 .dk-jump-list h3 { margin: 10px 10px 4px; font: 600 var(--t-cap) var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .dk-jump-list ol { list-style: none; margin: 0; padding: 0; }
-.dk-jump-list button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 32px 1fr; align-items: center; column-gap: 8px; padding: 6px 10px; border: 0; border-radius: var(--r-card); background: transparent; text-align: left; font: 500 var(--t-body) var(--ui); color: var(--text); }
+.dk-jump-list button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 32px 1fr; align-items: center; column-gap: 8px; padding: 6px 10px; border: 0; border-radius: var(--r-inner); background: transparent; text-align: left; font: 500 var(--t-body) var(--ui); color: var(--text); }
 .dk-jump-list button:hover, .dk-jump-list button:focus-visible { background: color-mix(in srgb, var(--text) 7%, transparent); }
 .dk-jump-list button[aria-current="true"] { background: var(--accent-soft); font-weight: 600; }
 .dk-jump-list .n { color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -153,7 +153,7 @@
 .sh-hit-row b { font-weight: 600; color: var(--accent); }
 .sh-guide { padding: 0 12px 8px; } .sh-guide p { margin: 8px 0; font: 400 var(--t-body) / 1.5 var(--ui); color: var(--text-2); } .sh-guide ul { margin: 6px 0; padding-left: 20px; color: var(--text-2); font: 400 var(--t-body) / 1.5 var(--ui); }
 .sh-guide li { margin: 6px 0; } .sh-guide .sh-disclaimer { color: var(--text-3); font-size: var(--t-lab); }
-.sh-entries { display: grid; gap: 8px; margin: 10px 0 4px; } .sh-entries div { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-sheet); }
+.sh-entries { display: grid; gap: 8px; margin: 10px 0 4px; } .sh-entries div { padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r-card); }
 .sh-entries b { display: block; font: 600 var(--t-body) / 1.3 var(--ui); color: var(--text); } .sh-entries span { font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); }
 .sh-keygroup { margin: 12px 0 0; font: 600 var(--t-lab) / 1 var(--ui); color: var(--text-2); padding: 0 10px; }
 
@@ -164,7 +164,7 @@
 /* diagnostics: bottom-left, never over the controls it measures */
 .sh-diag { position: absolute; left: calc(var(--safe-l, 0px) + var(--m-fps-inset)); bottom: calc(var(--safe-b, 0px) + var(--m-fps-inset) + var(--sh-h) + var(--sheet-gap)); display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 6; }
 /* the breakdown is a panel of its own: it stands no taller than 38% of the screen, scrolls inside, and its Copy button stays at the top while the text moves under it */
-.sh-diag-box { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 6px; border-radius: var(--r-card); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; max-width: min(520px, 92vw); max-height: 38vh; overflow: hidden;
+.sh-diag-box { display: flex; flex-direction: column; margin: 0; padding: 4px 8px 6px; border-radius: var(--r-inner); background: rgb(0 0 0 / 0.72); color: #fff; font: var(--t-cap) / 1.35 ui-monospace, Menlo, monospace; max-width: min(520px, 92vw); max-height: 38vh; overflow: hidden;
   opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .sh-diag-text { margin: 4px 0 0; white-space: pre-wrap; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }
 .sh-diag-copy { flex: none; align-self: flex-start; }
@@ -189,16 +189,16 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 .sh-lazyfail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px; color: var(--text-2); font: var(--t-body) / 1.4 var(--ui); }
 .sh-lazyfail button { min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--edge); background: var(--surface); color: var(--text); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* The one wait cue (wait-cue.ts, splash plan A7): 2D's spinner and words in a quiet pill over the figure, which stays faintly visible under it. */
-.sh-waitcue { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text-2); font: 500 var(--t-body) / 1.2 var(--ui); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
+.sh-waitcue { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text-2); font: 500 var(--t-body) / 1.2 var(--ui); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-waitcue.in-host { position: absolute; }
 .sh-waitcue.on { opacity: 1; }
 /* (own pace: the spinner's turn, 2D's 1.1 s) */
 .sh-waitcue i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 12%, transparent); border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; }
 /* A lazy part's place while its code comes (LazyBoundary): a quiet frame at the pane's height, so the pane does not open empty and then pop; the part itself fades in when it lands (the fade is run by LazyBoundary's Arrive). */
-.sh-lazyhold { position: relative; border-radius: var(--r-card); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
+.sh-lazyhold { position: relative; border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); animation: sh-fade-in var(--d-small) var(--ease-arrive) both; }
 .sh-lazymark { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation: none; } .sh-lazyhold { animation: none; } }
-.sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-sheet); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
+.sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-glnote button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* (above the figure's note, so the two never overlap) */
 .sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }

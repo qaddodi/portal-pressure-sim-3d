@@ -149,7 +149,7 @@ const NOT_GLASS: readonly [RegExp, string][] = [
   [/^\.tool-card$/, "2D's tool card: no 3D component renders it"],
 ];
 /** the classes of every box that says data-glass: the sites above, the shells' boxes (Panel's .sh-sheet, Dialog's .sh-dialog, .modal and .pal, Menu's three skins) and the one card frame's faces */
-const GLASS_CLASSES = new Set([...SITES.map(([c]) => c), ...DEAD, 'sh-sheet', 'sh-dialog', 'modal', 'pal', 'menu', 'umenu', 'pz-jump', 'sf-dialog', 'sf-panel', 'sf-menu', 'pz-shade', 'pz-data', 'pz-case', 'tr-card']);
+const GLASS_CLASSES = new Set([...SITES.map(([c]) => c), ...DEAD, 'sh-sheet', 'sh-dialog', 'modal', 'pal', 'menu', 'umenu', 'pz-jump', 'sf-dialog', 'sf-panel', 'sf-menu', 'pz-shade', 'pz-data', 'pz-case', 'pz-panel', 'tr-card']);
 test('every panel floated over the figure wears the one glass, or says why not', () => {
   const files = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? files(p) : p.endsWith('.css') && !p.endsWith('glass.css') ? [p] : []; });
   const strays: string[] = [];
@@ -157,7 +157,7 @@ test('every panel floated over the figure wears the one glass, or says why not',
     const t = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const b = m[2]!;
-      if (!/position:\s*(absolute|fixed)/.test(b) || !/background(-color)?:\s*var\(--(surface|glass|glass-tint)\)/.test(b) || !/border-radius:\s*var\(--r-(sheet|card)\)/.test(b)) continue;
+      if (!/position:\s*(absolute|fixed)/.test(b) || !/background(-color)?:\s*var\(--(surface|glass|glass-tint)\)/.test(b) || !/border-radius:\s*var\(--r-(card|inner)\)/.test(b)) continue;
       for (const sel of m[1]!.split(',').map((x) => x.trim().replace(/\s+/g, ' '))) {
         const last = sel.split(/\s*[\s>+~]\s*/).pop()!;
         const glassed = [...last.matchAll(/\.([\w-]+)/g)].some((c) => GLASS_CLASSES.has(c[1]!));

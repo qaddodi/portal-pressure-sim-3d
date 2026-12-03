@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { checkFrozen } from './frozen.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape } from './lint-rules.mjs';
+import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, focusRingHits } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -53,6 +53,7 @@ const shapePath = join(root, 'scripts/lint-css-shape.json');
 const shapeAllow = existsSync(shapePath) ? JSON.parse(readFileSync(shapePath, 'utf8')) : {};
 const shapeCounts = cssShape(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));
 const shape = judgeCssShape(shapeCounts, shapeAllow);
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.endsWith('ui/styles/tokens.css'))) for (const h of focusRingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`focus-ring: ${f}: \`${h}\` (a ring is \`var(--focus)\`, the one token)`);
 
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const writeLong = (o) => writeFileSync(longPath, `${JSON.stringify(Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
@@ -73,7 +74,7 @@ if (process.argv.includes('--update')) {
   console.log('lint: allowances written to scripts/lint-allow.json', next);
   process.exit(problems.length ? 1 : 0);
 }
-for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-card, --r-sheet or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
+for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
 for (const o of long.over) {
   problems.push(`long-line: ${o.path} has ${o.count} line(s) over ${LONG_LINE} characters, allowance ${o.allowed} (put a comment on its own line above the code, or split the line)`);
   const lines = readFileSync(join(root, o.path), 'utf8').split('\n');

@@ -9,7 +9,7 @@
    --glass, which is 94-95 % opaque, so a backdrop blur behind them is invisible and costs a re-blur of the
    animated figure every frame. Only the translucent frosted surfaces (presenter pane and cards, callouts, label
    pills) keep their blur. */
-.float-pill { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-sheet); background: var(--glass); box-shadow: var(--shadow-pill); min-width: 0; }
+.float-pill { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-pill); min-width: 0; }
 .tb-id { flex: 0 1 auto; gap: 2px; }
 .tb-id .brand { margin-left: 0; padding: 2px 6px 2px 2px; }
 .top-right.float-pill { margin-left: auto; gap: 2px; flex: none; }
@@ -20,10 +20,10 @@
 .topbar .stage-bar.top { flex: 1 1 0; height: auto; min-height: 46px; padding: 0; gap: 8px; background: transparent; pointer-events: none; z-index: auto; }
 .topbar .stage-bar.top > * { pointer-events: auto; }
 .topbar #viewSeg, .topbar .sb-right > .chip-btn, .topbar .lens-btn { box-shadow: var(--shadow-pill); background: var(--glass); }
-.topbar #viewSeg { padding: 3px; border-radius: var(--r-sheet); }
+.topbar #viewSeg { padding: 3px; border-radius: var(--r-card); }
 .topbar #viewSeg button { padding: 6px 12px; }
-.topbar .sb-right > .chip-btn { border-color: transparent; height: 40px; border-radius: var(--r-sheet); }
-.topbar .lens-btn { height: 46px; border-radius: var(--r-sheet); border-color: transparent; padding: 0 10px; }
+.topbar .sb-right > .chip-btn { border-color: transparent; height: 40px; border-radius: var(--r-card); }
+.topbar .lens-btn { height: 46px; border-radius: var(--r-card); border-color: transparent; padding: 0 10px; }
 @media (hover: hover) { .topbar .lens-btn { --hv-bg: var(--surface); } .topbar .lens-btn:hover::before { opacity: 1 } }
 /* Narrower screens: the figure's controls take a row of their own under the pills. */
 @media (max-width: 1599px) {
@@ -35,7 +35,7 @@
   .top-right .pal-btn { width: 38px; padding: 0; justify-content: center; }
 }
 
-.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-card); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--fs-14) var(--font-ui); position: relative; white-space: nowrap; }
+.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--fs-14) var(--font-ui); position: relative; white-space: nowrap; }
 @media (hover: hover) { .tb-act { --hv-bg: var(--surface-2); } .tb-act:hover::before { opacity: 1 } .tb-act:hover { color: var(--text); } }
 .tb-act :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .tb-act .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
@@ -47,7 +47,7 @@
   position: absolute; z-index: var(--z-hud); left: 50%; transform: translateX(-50%);
   bottom: calc(var(--safe-b) + var(--gap)); width: min(calc(100% - 2 * var(--gap)), 1280px);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tl ro"; align-items: center;
-  background: var(--glass); border-radius: var(--r-sheet); box-shadow: var(--shadow-pill);
+  background: var(--glass); border-radius: var(--r-card); box-shadow: var(--shadow-pill);
 }
 .vdock .stage-bar.bottom { grid-area: tl; height: 60px; background: transparent; padding: 0 8px 0 12px; display: flex; min-width: 0; z-index: auto; }
 .vdock .timeline { flex: 1; }
@@ -87,7 +87,7 @@
    vessel's Details). On a phone it is a bottom sheet. */
 .panel {
   position: absolute; top: calc(var(--top-safe) + 4px + var(--cmp-occ, 0px)); right: calc(var(--safe-r) + var(--gap)); bottom: calc(var(--vdock-h) + var(--gap) + 8px);
-  width: min(380px, calc(100vw - 2 * var(--gap))); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
+  width: min(380px, calc(100vw - 2 * var(--gap))); border-radius: var(--r-card); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
   transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform var(--d-small) var(--ease), visibility var(--d-small), opacity var(--d-small) var(--ease);
 }
 
@@ -99,7 +99,7 @@
   width: var(--card-treat); max-height: calc(100% - var(--top-safe) - 4px - var(--cmp-occ, 0px) - var(--vdock-edge, var(--vdock-h)) - var(--gap));
   /* (18 Nov 2026, the tester, Mac 1440 x 900, Procedures with a TIPS placed and Changes open: the card stopped at 698 px, 78 px above the dock, with 699 px of words in a 594 px body, so it scrolled and cut the TIPS row and its Undo. The room is what lies between the top bar and the dock's own top edge (--vdock-edge, main.js), less one gap, as the card stands at the right of the screen and the view switch in the middle of it.) */
   /* (A narrower window: the view switch reaches under the card, which keeps clear of it as before: the rule just below.) */
-  display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
+  display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
   animation: scale-settle var(--d-flip) var(--ease);
 }
 @media (max-width: 1100px) { .treat-card { max-height: calc(100% - var(--top-safe) - var(--cmp-occ, 0px) - var(--vdock-h) - 2 * var(--gap) - 12px); } }
@@ -118,9 +118,9 @@
 .instrument-workspace.float-ui {
   position: absolute; z-index: calc(var(--z-hud) + 1); left: calc(var(--safe-l) + var(--gap)); right: calc(var(--safe-r) + var(--gap));
   bottom: calc(var(--vdock-h) + var(--gap) + 8px); width: auto; max-width: none;
-  border: 0; border-radius: var(--r-sheet); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
+  border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline);
 }
-.instrument-workspace .workspace-divider { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+.instrument-workspace .workspace-divider { border-radius: var(--r-card) var(--r-card) 0 0; }
 .app.instrument-focus .instrument-workspace.float-ui { top: calc(var(--top-safe) + 4px + var(--cmp-occ, 0px)); height: auto; }
 .app.instrument-focus .stage-view { display: block; visibility: hidden; }
 .app.instrument-focus .vdock .readouts { display: none; }
@@ -146,14 +146,14 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar #viewSeg button { padding: 6px 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { height: 40px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right > .chip-btn { height: 40px; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-sheet); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .readouts { padding-bottom: 0; border-top: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-fit { right: 8px; } :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-rotate { right: 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card {
   top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; max-height: none;
-  height: var(--sheet-size, 55%); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
+  height: var(--sheet-size, 55%); border-radius: var(--r-card) var(--r-card) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
   transform: translateY(105%); transition: transform var(--d-small) var(--ease), visibility var(--d-small); z-index: calc(var(--z-panel) + 2);   /* (its height is never eased: the sheet moves by its content's offset, main.js sheetBehaviour, sheet-move.js) */
 }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card { transform: none; }
@@ -164,7 +164,7 @@
 /* The instruments are a bottom sheet like the chart and Treat: they rise from the bottom edge,
    the handle (or the head) drags them between three heights, and a drag down closes them. */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) {
-  left: 0; right: 0; bottom: 0; top: auto; height: var(--sheet-size, 56%); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  left: 0; right: 0; bottom: 0; top: auto; height: var(--sheet-size, 56%); border-radius: var(--r-card) var(--r-card) 0 0;
   padding-bottom: var(--safe-b); z-index: calc(var(--z-panel) + 2);
 }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side).entering { --edge-y: 100%; animation: slide-from-edge var(--d-small) var(--ease); }
@@ -188,7 +188,7 @@
 .app { --pill-h: 46px; --ctl-h: 40px; }
 
 /* The main menu: the first thing in the top bar, named after the current mode. */
-.menu-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 8px 0 4px; border: 0; border-radius: var(--r-card); background: transparent; color: var(--text); cursor: pointer; font: inherit; flex: none; }
+.menu-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 8px 0 4px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text); cursor: pointer; font: inherit; flex: none; }
 .menu-btn[aria-expanded="true"] { background: var(--surface-2); }
 @media (hover: hover) { .menu-btn { --hv-bg: var(--surface-2); } .menu-btn:hover::before { opacity: 1 } }
 .menu-btn .brand-mark { width: 30px; height: 30px; }
@@ -201,7 +201,7 @@
    button from 768 px; a bottom sheet on a phone. */
 .umenu {
   position: fixed; left: 0; top: 0; /* (placed by translate: menu.js place) */ z-index: var(--z-popover); display: flex; flex-direction: column; width: min(460px, calc(100vw - 24px));
-  height: min(640px, calc(100dvh - 76px), calc(100dvh - var(--fs-b, 0px) - var(--fs-t, 56px) - 8px)); background: var(--surface); border-radius: var(--r-card);   /* (the last term: the free stage's foot (free-stage.js), so the menu ends above the bottom bar and the view switch: it ran over the view switch at 1024 x 768) */ box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline);
+  height: min(640px, calc(100dvh - 76px), calc(100dvh - var(--fs-b, 0px) - var(--fs-t, 56px) - 8px)); background: var(--surface); border-radius: var(--r-inner);   /* (the last term: the free stage's foot (free-stage.js), so the menu ends above the bottom bar and the view switch: it ran over the view switch at 1024 x 768) */ box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline);
   overflow: hidden; animation: slide-from-edge var(--d-small) var(--ease); transform-origin: top left;   /* (menu recs C11: the menus' arrival) */
 }
 .umenu.still { animation: none; }
@@ -292,7 +292,7 @@
 .um-foot { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--hairline); }
 .um-esc { margin-left: auto; padding-right: 8px; font-size: var(--fs-12); color: var(--text-3); }
 /* The preview beside the panel (mouse) and under a row (touch). */
-.um-pv { position: fixed; left: 0; top: 0; z-index: var(--z-popover); width: 360px; max-width: calc(100vw - 16px); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline); overflow: hidden; opacity: 0; transition: opacity var(--d-flip) var(--ease), translate var(--d-flip) var(--ease); }
+.um-pv { position: fixed; left: 0; top: 0; z-index: var(--z-popover); width: 360px; max-width: calc(100vw - 16px); background: var(--surface); border-radius: var(--r-inner); box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline); overflow: hidden; opacity: 0; transition: opacity var(--d-flip) var(--ease), translate var(--d-flip) var(--ease); }
 .um-pv.on { opacity: 1; translate: none; }
 /* (The preview's change of size and place runs on transforms, menu.js pvResize: no height or top transition.) */
 .um-pv.pv-resizing { background: transparent; box-shadow: none; overflow: visible; isolation: isolate; }
@@ -327,7 +327,7 @@
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */
 .um-inline.on { grid-template-rows: 1fr; opacity: 1; }
 .um-inline > div { overflow: hidden; min-height: 0; }
-.um-inline .um-pv-in { margin: 4px 0 8px; border-radius: var(--r-card); background: var(--surface-2); padding-top: 0; overflow: hidden; animation: none; }
+.um-inline .um-pv-in { margin: 4px 0 8px; border-radius: var(--r-inner); background: var(--surface-2); padding-top: 0; overflow: hidden; animation: none; }
 .um-inline .um-pv-in .um-pv-meta { padding-top: 12px; }
 @media (pointer: coarse) {
   .um-row { min-height: 44px; }
@@ -352,7 +352,7 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
    under this layer, so a veil here darkened the sheet's own glass too and Layers and Settings no longer matched the Treat and Tests cards. */
 .um-scrim { position: fixed; inset: 0; z-index: var(--z-popover); background: none; animation: crossfade var(--d-small) var(--ease); }
 .um-scrim.out { animation: crossfade-out var(--d-small) var(--ease-in) forwards; }
-.umenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--menu-kb, 0px); width: auto; height: var(--menu-h, 88dvh); max-height: none; border-radius: var(--r-sheet) var(--r-sheet) 0 0; --edge-y: 100%; animation: none; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r); }   /* (the sheet's glass runs edge to edge, its rows keep clear of the notch or island when the phone is held sideways) */
+.umenu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: var(--menu-kb, 0px); width: auto; height: var(--menu-h, 88dvh); max-height: none; border-radius: var(--r-card) var(--r-card) 0 0; --edge-y: 100%; animation: none; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r); }   /* (the sheet's glass runs edge to edge, its rows keep clear of the notch or island when the phone is held sideways) */
 .umenu.sheet.still { animation: none; }
 .umenu.sheet.pulling { animation: none; }   /* (a finger has the sheet: its entrance gives way, util.js swipeSheet) */
 .umenu.sheet.out { animation: none; }   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js, so its glass and its words move as one) */
@@ -360,7 +360,7 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 /* (4 Nov, Mohammad: "when I slide the menu down it still goes on top of everything".) Over the thumb dock the main menu rests on the dock's top,
    8 px clear, inset and round like every other sheet there (--thumb-occ), and stops under the top bar; the keyboard, when up, lifts it higher.
    It used to rest on the screen's foot, over the play bar, the timeline and the tabs, and slid down over them with no cut. */
-html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-sheet); padding-bottom: 6px; }
+html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-card); padding-bottom: 6px; }
 /* (The sheet is also held to the box it stands in: .sheet-layer, the same fixed frame the dock stands in. 100dvh is the screen's own height, which on iOS Safari can differ from that frame while the toolbar moves, so the foot rests on the dock and the top stays under the top bar by the frame's own height, never by a second unit.) */
 html.thumb-ui .umenu.sheet { max-height: calc(100% - max(var(--menu-kb, 0px), var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px)); }
 .umenu.sheet .um-grab { display: block; flex: none; height: 16px; position: relative; touch-action: none; }
@@ -406,9 +406,9 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .topbar .stage-bar.top { justify-content: space-between; }
 .topbar #viewSeg { align-items: center; padding: 4px; }
 .topbar #viewSeg button { height: 36px; }
-.topbar .sb-right { gap: 0; padding: 0 3px; border-radius: var(--r-sheet); background: var(--glass); box-shadow: var(--shadow-pill); height: var(--pill-h); }
+.topbar .sb-right { gap: 0; padding: 0 3px; border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-pill); height: var(--pill-h); }
 .topbar .sb-right > .chip-btn, .topbar .sb-right .lens-btn { box-shadow: none; background: transparent; height: var(--ctl-h); }
-.topbar .sb-right > .chip-btn { border-right: 1px solid var(--hairline); border-radius: var(--r-card) 0 0 var(--r-card); }
+.topbar .sb-right > .chip-btn { border-right: 1px solid var(--hairline); border-radius: var(--r-inner) 0 0 var(--r-inner); }
 html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar .sb-right .lens-btn[aria-expanded="true"] { background: var(--surface-2); }   /* (the open chip's tint beats the bar's transparent chips) */
 .top-right.float-pill { padding: 3px; }
 /* One row when it fits (main.js measures it), else the view and the legend take a second row. */
@@ -433,7 +433,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (max-width: 1099px) { .vdock { grid-template-areas: "st" "ro" "tl"; } }
 
 /* Zoom: one small pill on the right, clear of the dock and of any card on the right. */
-.zoom-pill { position: absolute; z-index: var(--z-hud); display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: var(--r-sheet); background: var(--glass); box-shadow: var(--shadow-pill);
+.zoom-pill { position: absolute; z-index: var(--z-hud); display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-pill);
   right: calc(var(--safe-r) + var(--gap)); bottom: calc(var(--bot-occ, 120px) + 8px); transform: translateX(calc(-1 * var(--fs-zoom-r, 0px))); transition: opacity var(--d-surface, .42s) var(--ease), translate var(--d-small) var(--ease), transform var(--d-small) var(--ease); translate: 0 calc(-1 * var(--sheet-h, 0px)); }   /* (transform: it glides aside with a side card, as the figure does, instead of jumping by the card's width; --fs-zoom-r is the room only the cards that reach the pill's own rows take (free-stage.js): Treat, which ends 160 px above it, no longer moves it; a transform, not right, so the glide runs off the main thread and lays nothing out: round 2 review, RF2) */
 .zoom-pill .ib, .zoom-pill .stage-fit, .zoom-pill .stage-rotate { position: relative; translate: none; width: 36px; height: 36px; min-width: 0; min-height: 0; box-shadow: none; background: transparent; right: auto; bottom: auto; }
 @media (hover: hover) { .zoom-pill .ib { --hv-bg: var(--surface-3); } .zoom-pill .ib:hover::before { opacity: 1 } }
@@ -488,7 +488,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-width: 0; font: 600 var(--fs-16)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }
 .instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
 .instrument-workspace .dock-head .ib { width: 32px; height: 32px; }
-.instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-card); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-12); }
+.instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--fs-12); }
 .instrument-workspace .dock-body { border-top: 1px solid var(--hairline); }
 .instrument-workspace .dock-body.stack { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .instrument-workspace .dock-body.stack .dock-pane + .dock-pane { border-left: 0; border-top: 1px solid var(--hairline); }

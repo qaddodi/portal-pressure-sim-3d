@@ -21,7 +21,7 @@
 .pz-prail-go svg { width: 56%; height: 56%; fill: currentColor; }
 .pz-prail-go:active:not(:disabled) { scale: .94; }
 .pz-prail-go:disabled { opacity: .4; cursor: default; }
-.pz-prail-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pz-prail-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* the track: its width is the gaps between the dots; the dots sit at k / n of it, the fill scales from the left, the ring's box spans the track and translates by the ring's share of it */
 .pz-prail-track { position: relative; flex: 0 0 auto; width: calc(var(--n) * var(--pr-gap)); height: 18px; margin-inline: 9px; }
 .pz-prail-line, .pz-prail-fill { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--border-strong); }

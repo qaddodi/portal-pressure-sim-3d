@@ -54,7 +54,7 @@ test('humanized.css strips the paint of every retired class', () => {
   for (const c of RETIRED) {
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => new RegExp(`\\.${c}\\b`).test(m[1]!));
     assert.ok(rules.length, `${c} has no rule in humanized.css`);
-    assert.ok(rules.some((m) => /background:\s*none/.test(m[2]!) || /border-radius:\s*(0|var\(--r-sheet\))/.test(m[2]!)), `${c} is not stripped of its fill or rounding`);
+    assert.ok(rules.some((m) => /background:\s*none/.test(m[2]!) || /border-radius:\s*(0|var\(--r-card\))/.test(m[2]!)), `${c} is not stripped of its fill or rounding`);
   }
 });
 

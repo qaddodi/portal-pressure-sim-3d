@@ -14,7 +14,7 @@ export const EDITOR_CHIPS = EDITOR_ROWS;
 const CAPTION = { narrow: 'Lumen', waistD: 'Lumen', waist: 'Length', site: 'At', ends: 'Ends' };
 /** Controls whose value is a share narrowed (0 open): the slider shows the lumen left, in mm. */
 const LUMEN = new Set(['narrow', 'waistD']);
-const R = 12;   // (the tray's corner radius, px: the card's controls' --r-card)
+const R = 12;   // (the tray's corner radius, px: the card's controls' --r-inner)
 
 /** A value as the editor shows it: the millimetres first, then the rest (a percentage) ("40% · 6.0 mm" → ["6.0 mm", "40%"]). */
 export function splitValue(t) {

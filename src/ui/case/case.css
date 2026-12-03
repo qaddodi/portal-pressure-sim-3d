@@ -25,13 +25,13 @@
 .case-bar {
   position: absolute; z-index: var(--z-hud); left: calc(var(--safe-l, 0px) + var(--gap, 12px)); right: calc(var(--safe-r, 0px) + var(--gap, 12px)); bottom: calc(var(--safe-b, 0px) + var(--gap, 12px));
   height: 92px; display: flex; align-items: center; gap: 18px; padding: 0 14px; box-sizing: border-box;
-  background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-sheet); box-shadow: var(--shadow-pill); color: var(--text);
+  background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: var(--shadow-pill); color: var(--text);
   opacity: 0; visibility: hidden; transform: translateY(10px); pointer-events: auto;
   transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small);
 }
 .case-bar[data-on="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 /* (the group is the thumb row's 48 px on every screen: the 44 px touch buttons take 2 px of its 3 px padding, so the bar stands as tall as it did and no sheet loses room) */
-.cb-ctl { flex: none; display: flex; align-items: center; gap: 2px; padding: calc((48px - 2px - max(40px, var(--hit))) / 2); border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--surface); }
+.cb-ctl { flex: none; display: flex; align-items: center; gap: 2px; padding: calc((48px - 2px - max(40px, var(--hit))) / 2); border-radius: var(--r-inner); border: 1px solid var(--edge); background: var(--surface); }
 .cb-ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border: 0; border-radius: 8px; display: grid; place-items: center; background: transparent; color: var(--text); padding: 0; transition: background-color var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
 .cb-ib .sh-ic, .cb-ib .ic { width: 18px; height: 18px; }
 .cb-ib.cb-play { width: 50px; background: var(--text); color: var(--surface); }
@@ -46,7 +46,7 @@
 /* (what is played: the rail in ink, grown from the rail's own start to the playhead by scaleX on the one clock (case/played.ts); its box is the span's, so it cannot reach left of the rail and over the buttons) */
 .cb-fill { position: absolute; top: 7px; height: 4px; left: 0; width: 100%; border-radius: 2px; background: var(--text); opacity: 0.78; transform-origin: 0 50%; transform: scaleX(0); }
 .cb-head { position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--text); }
-.cb-drag { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; border-radius: var(--r-card); outline-offset: 2px; }
+.cb-drag { position: absolute; inset: 0; cursor: ew-resize; touch-action: none; border-radius: var(--r-inner); outline-offset: 2px; }
 /* (Leave the case is a quiet text Button, surface/Button.tsx, in words: the X only closes a surface; the bar only places it) */
 .cb-leave { flex: none; }
 /* (the thumb dock, a phone and an upright iPad (owner, 26 Nov: "still not 100% the bottom portion"): the bar stands flush on the tab row, at its width, the two one dock: one glass,
@@ -55,7 +55,7 @@
 .case-layer[data-thumb] .case-bar {
   left: calc(var(--safe-l, 0px) + var(--m-phone-inset, 6px)); right: calc(var(--safe-r, 0px) + var(--m-phone-inset, 6px)); gap: 14px;
   bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset, 6px) + var(--m-phone-tabs-pad-top, 3px) + var(--m-phone-tab-h, 48px) + var(--m-phone-tabs-pad-bottom, 4px));
-  border-bottom: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; clip-path: inset(-40px -40px 0 -40px);
+  border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; clip-path: inset(-40px -40px 0 -40px);
 }
 :where(:root[data-layout="tablet-tall"]) .case-layer[data-thumb] .case-bar { left: 15%; right: 15%; }
 /* (the tab row under it: square at the top, its own shadow cut at its top line, so the two read as one card) */
@@ -75,7 +75,7 @@
 .cs-card {
   position: absolute; z-index: var(--z-hud); left: calc(var(--safe-l, 0px) + var(--gap, 12px)); top: calc(var(--top-safe, 56px) + 8px); width: 400px; box-sizing: border-box;
   max-height: calc(100% - var(--top-safe, 56px) - 8px - var(--bot-occ, 120px) - var(--gap, 12px)); overflow: hidden;
-  padding: 16px 18px 14px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-sheet); color: var(--text);
+  padding: 16px 18px 14px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-card); color: var(--text);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 24px 56px -16px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 2.2));
   opacity: 0; visibility: hidden; transform: translateX(-14px); pointer-events: auto;
   transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small);
@@ -118,7 +118,7 @@
 .cs-passing[data-on="true"] { visibility: visible; transition-delay: 0s; }
 /* (the notes fade themselves, never their wrapper: a glass inside a fading wrapper is drawn unblurred until the fade ends, glass.css) */
 .cs-passing:not([data-on="true"]) .cs-pass { opacity: 0; }
-.cs-pass { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; padding: 7px 12px; border-radius: var(--r-card); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--edge);
+.cs-pass { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; padding: 7px 12px; border-radius: var(--r-inner); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--edge);
   font: 500 var(--t-lab) / 1.3 var(--ui); color: var(--text-2); box-shadow: 0 4px 14px -8px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.2));
   transition: opacity var(--d-surface) var(--ease-arrive), transform var(--d-surface) var(--ease-arrive); animation: cs-pass-in var(--d-surface) var(--ease-arrive); }
 .cs-pass b { margin-right: 6px; font-weight: 600; color: var(--text); }
@@ -137,7 +137,7 @@
 /* (the newest note on the way, on an iPhone: two lines kept for it, so a long one wraps and the card does not grow and shrink as the notes pass) */
 .cs-note1 { line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* (the iPhone's stop sheet: pulled down, the part under Continue is clipped off and the sheet stands that much lower, both on one ease, so its foot never moves) */
-.cs-card.cs-phone { padding: 6px 16px 12px; overflow: visible; clip-path: inset(0 0 var(--cs-hide, 0px) 0 round var(--r-sheet)); transform: translateY(calc(var(--cs-hide, 0px) + 16px));
+.cs-card.cs-phone { padding: 6px 16px 12px; overflow: visible; clip-path: inset(0 0 var(--cs-hide, 0px) 0 round var(--r-card)); transform: translateY(calc(var(--cs-hide, 0px) + 16px));
   transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), clip-path var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 /* (it waits for the card before it to go, in its opacity only: a pull up or down moves it at once) */
 .cs-card.cs-phone[data-on="true"] { transform: translateY(var(--cs-hide, 0px)); transition-duration: var(--d-surface); transition-delay: var(--d-small), 0s, 0s, var(--d-small); }

@@ -5,8 +5,8 @@
 export const M = {
   /** app-07-floating.css:191 `.app { --pill-h: 46px; --ctl-h: 40px }` (42 and 36 under 1100 px, :530). */
   pillH: 46, ctlH: 40,
-  /** tokens.css:55 `--r-sheet: 16px`, `--r-card: 10px`, `--r-control: 6px`. */
-  rSheet: 16, rCard: 10, rControl: 6,
+  /** tokens.css:55 `--r-card: 16px`, `--r-inner: 10px`, `--r-control: 6px`. */
+  rCard: 16, rInner: 10, rControl: 6,
   /** app-01-chrome.css:73 `.topbar { padding: safe-top + 10px … 12px; gap: 8px }`, 8 px on a phone or an upright tablet (app-03-layouts.css:57), 6 px on a phone held sideways (:107). What the figure and the cards keep clear is the
    *  bar's own height, which 2D main.js measures into `--top-safe` (the `64px` in app-01-chrome.css:61 is only its fallback, never what is on screen): room.ts `topBarH`. */
   topPad: 10, topPadPhone: 8, topPadSideways: 6, sidePad: 12, gap: 8,
