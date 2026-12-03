@@ -3,13 +3,14 @@
 //
 // The strip follows the lens the figure wears, which the slide's own compare buttons set (Inside the lobule 2: Oxygen | Pressure); `view` is what it shows under any other lens.
 // Dual blood supply 3 (Origin | Oxygen) keeps the oxygen view under Origin: the slide is about the two bloods meeting in zone 1, and its notes say the portal blood still brings half
-// the oxygen; a pressure strip there would be a third subject on a slide with two buttons. The two "Blood crosses the lobule" slides have no buttons and show the pressure view.
+// the oxygen; a pressure strip there would be a third subject on a slide with two buttons. Inside the lobule 2 rests on oxygen too, as its title and lens do (review 3 Dec, D2.2).
+// The two "Blood crosses the lobule" slides have no buttons and show the pressure view.
 import type { CopiedDeck, CopiedSlide } from '../hp/types.ts';
 
 /** The card's tool on each slide that carries it. */
 export const LOBULE_SLIDES: Readonly<Record<string, { kind: 'lobule'; title: string; view: 'oxygen' | 'pressure' }>> = {
   'lobule/lobule': { kind: 'lobule', title: 'Across the lobule', view: 'pressure' },
-  'lobule/zones': { kind: 'lobule', title: 'Across the lobule', view: 'pressure' },
+  'lobule/zones': { kind: 'lobule', title: 'Across the lobule', view: 'oxygen' },
   'two-inflows/meet': { kind: 'lobule', title: 'Across the lobule', view: 'oxygen' },
   'circulation/lobule': { kind: 'lobule', title: 'Across the lobule', view: 'pressure' },
 };

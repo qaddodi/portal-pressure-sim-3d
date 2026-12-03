@@ -103,7 +103,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "In SOS the HVPG can be measured",
    "line": "The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove it alone.",
-   "notes": "The resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP). The chart's line is the CSPH cut-off (Baveno VIII Table 3), and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be obtained in the same procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
+   "notes": "The resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP). The chart's line is the CSPH cut-off (Baveno VIII 2.5, 7.16), and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be obtained in the same procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
    "ask": [
     "Why can the WHVP be measured here but not when the hepatic veins are thrombosed?",
     "Here the veins are patent, so the catheter can wedge, and the resistance lies between the WHVP and the FHVP."
@@ -437,7 +437,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "post",
    "title": "Congestion raises liver stiffness while the HVPG stays normal",
    "line": "In cirrhosis the HVPG rises with liver stiffness. Congestion raises stiffness without raising the HVPG: with the IVC web, LSM is {lsm} and the HVPG {hvpg}.",
-   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes {fact:hvpg.passes-10-mmhg} at about 20 kPa, and an LSM {fact:lsm.rulein} rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG {fact:hvpg.lt-2-mmhg}, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about {fact:fhvp.above-6-mmhg}, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (Baveno VIII Table 3; AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
+   "notes": "The line is the model's cirrhosis from none to severe, each point settled for a year: liver stiffness (LSM) on the x axis, the HVPG against it. The CSPH point lies on the line: the HVPG passes {fact:hvpg.passes-10-mmhg} at about 20 kPa, and an LSM {fact:lsm.rulein} rules in CSPH in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30 (Baveno VIII 1.16; other cases follow the stiffness pathway). Heart failure, constrictive pericarditis and the IVC web lie far below the line. Congestion raises the FHVP and WHVP together, which holds the HVPG {fact:hvpg.lt-2-mmhg}, and it can take LSM beyond 15 and even 25 kPa without fibrosis. In the model LSM rises about 2 kPa for each mmHg of FHVP above about {fact:fhvp.above-6-mmhg}, whatever the cause; that slope is the model's own estimate, not a published figure. In a congested liver, LSM overestimates portal hypertension: check the JVP and an echocardiogram before diagnosing cirrhosis. Baveno VIII gives no figure for how much congestion raises LSM. (AASLD 2024 Table 1 lists congestive hepatopathy and Budd–Chiari syndrome as posthepatic.) One model patient per point; real patients vary far more.",
    "ask": [
     "LSM is 30 kPa and the HVPG 1 mmHg. What do you check before diagnosing cirrhosis?",
     "The JVP and right atrial pressure, and an echocardiogram: congestion raises liver stiffness without raising the HVPG."
@@ -450,6 +450,7 @@ const DECK_DATA: CopiedDeck = {
     "pv",
     "whvp",
     "fhvp",
+    "ivc",
     "ra",
     "hvpg",
     "ppg"

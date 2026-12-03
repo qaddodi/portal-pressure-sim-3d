@@ -57,9 +57,9 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "plt"
    ],
-   "kicker": "Chronic portal vein thrombosis (PVT)",
+   "kicker": "Chronic PVT",
    "site": "pre",
-   "title": "Chronic PVT explains the child’s variceal bleed",
+   "title": "Chronic portal vein thrombosis (PVT) explains his bleed",
    "cite": "Baveno VIII 1.24, 9.29",
    "vignette": "A 6-year-old boy presents with hematemesis. He had an umbilical venous catheter as a newborn, his liver tests are normal, and he has splenomegaly. His platelet count is 77,000/µL.",
    "caveat": "The model is adult-sized: a child’s veins and spleen are smaller, so read its numbers as the pattern, not as pediatric values.",

@@ -81,4 +81,7 @@ test('the overlay lays the card on its four slides only where they have no card,
   const z = (await loadSource('lobule')).slides.find((x) => x.id === 'zones')!;
   assert.deepEqual((z.compare as { lens: string }[]).map((o) => o.lens), ['oxygen', 'pressure']);
   assert.equal(LOBULE_SLIDES['two-inflows/meet']!.view, 'oxygen');
+  // the zones slide opens on oxygen, the lens and title it wears (review 3 Dec, D2.2)
+  assert.equal(LOBULE_SLIDES['lobule/zones']!.view, 'oxygen');
+  assert.equal(z.lens, 'oxygen');
 });

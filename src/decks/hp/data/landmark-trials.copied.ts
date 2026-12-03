@@ -39,7 +39,7 @@ const DECK_DATA: CopiedDeck = {
   "Test a patient against a trial's rules; say which the model cannot check",
   "Say when Baveno VIII accepts an HVPG fall as a surrogate; match trials to statements"
  ],
- "summary": "The trials behind beta-blockers, restrictive transfusion, early TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
+ "summary": "The trials behind beta-blockers, restrictive transfusion, preemptive TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
  "checks": [
   [
    "Which trial supports a beta-blocker in compensated cirrhosis with CSPH, and what did it prevent?",
@@ -47,7 +47,7 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "Why did a beta-blocker help in PREDESCI but not in the 2005 timolol trial?",
-   "PREDESCI enrolled patients with CSPH (HVPG {fact:csph.hvpg}); the timolol trial enrolled patients from an HVPG of 6 mmHg, before varices. Below CSPH there was nothing to prevent and more adverse events (Baveno VIII 3.16)."
+   "PREDESCI enrolled patients with CSPH (HVPG {fact:csph.hvpg}); the timolol trial enrolled patients without varices from an HVPG of 6 mmHg and found no benefit overall, with more adverse events. Varices formed mainly where the HVPG was {fact:hvpg.ge-10-mmhg}, which is why treatment starts at CSPH (Baveno VIII 3.16)."
   ],
   [
    "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. Which lever moved, and what did the trial find?",
@@ -212,13 +212,13 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 54-year-old woman has compensated cirrhosis from hepatitis C. Screening endoscopy showed no varices.",
    "kicker": "Compensated, with CSPH",
    "site": "sin",
-   "title": "HVPG {fact:hvpg.lt-10-mmhg}: beta-blockers prevented no varices or bleeding",
+   "title": "Without varices, timolol prevented neither varices nor bleeding",
    "cite": "Baveno VIII 3.16",
-   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In this range timolol did not prevent varices or bleeding, and serious adverse events were more common.",
+   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In patients without varices, timolol did not prevent varices or bleeding, and serious adverse events were more common.",
    "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG {fact:hvpg.ge-6-mmhg} and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was {fact:hvpg.lt-10-mmhg}. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
    "ask": [
     "What did the 2005 timolol trial find in patients without varices?",
-    "No fewer varices or variceal bleeds than placebo, and more serious adverse events; it is the basis of not treating below CSPH."
+    "No fewer varices or variceal bleeds than placebo overall, and more serious adverse events. Varices formed mainly where the baseline HVPG was {fact:hvpg.ge-10-mmhg}: the basis of not treating below CSPH."
    ]
   },
   {
@@ -306,6 +306,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Liberal transfusion raised portal pressure and lowered survival",
    "cite": "Baveno VIII 5.4",
    "line": "Two more units raise his portal vein pressure from {pv@bleed} to {pv}. In the trial, the HVPG rose in the first 5 days only in the liberal arm.",
+   "caveat": "He is Child–Pugh C, the subgroup in which the trial found no survival difference; he stays here to show the mechanism, the rise in portal pressure.",
    "notes": "Each unit expands the intravascular volume while intrahepatic resistance stays the same, so the portal pressure rises; colored by the change since one unit, the whole portal tree warms. Survival at 6 weeks was higher with the restrictive strategy (95% against 91%), and further bleeding was less common. In cirrhosis the benefit was in Child–Pugh A and B; in Child–Pugh C there was no difference (hazard ratio 1.04). Baveno VIII 5.4: transfuse restrictively, to a hemoglobin of {fact:hb.transfuse.target}, individualized to the patient.",
    "ask": [
     "Why does a liberal transfusion raise the portal pressure?",
@@ -367,9 +368,9 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Variceal bleeding",
    "site": "sin",
-   "title": "Three ways into an early TIPS, and one of them is a pressure",
-   "line": "Child–Pugh C qualifies him for an early TIPS. His HVPG of {hvpg} would not: that criterion needs {>=20 mmHg} at the bleed.",
-   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the time of the bleed. The first two come from the 2010 early TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
+   "title": "Three ways into a preemptive TIPS, and one of them is a pressure",
+   "line": "Child–Pugh C qualifies him for a preemptive TIPS. His HVPG of {hvpg} would not: that criterion needs {>=20 mmHg} at the bleed.",
+   "notes": "Baveno VIII 5.31: a preemptive covered TIPS within {fact:tips.window.max}, ideally within 24, for Child–Pugh C 10–13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg} at the time of the bleed. The first two come from the 2010 preemptive TIPS trial, the third from an earlier trial in which the HVPG alone selected the patients. The model reads only the HVPG; Child–Pugh is his history.",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
     "Child–Pugh C 10–13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG {fact:tips.preemptive.hvpg} at the bleed."
@@ -416,19 +417,19 @@ const DECK_DATA: CopiedDeck = {
      "slide": "who-tips"
     },
     {
-     "label": "Early TIPS",
+     "label": "Preemptive TIPS",
      "own": true
     }
    ],
    "kicker": "Variceal bleeding",
    "site": "sin",
-   "title": "After a high-risk bleed, an early TIPS improved one-year survival",
+   "title": "After a high-risk bleed, a preemptive TIPS improved one-year survival",
    "cite": "Baveno VIII 5.31",
-   "line": "The stent drops his PPG from {ppg@who-tips} to {ppg}, under the {12 mmHg} reference after a TIPS for bleeding. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
-   "notes": "The early TIPS trial (García-Pagán, N Engl J Med 2010) randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
+   "line": "The stent drops his gradient from a PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} target after a TIPS for bleeding. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
+   "notes": "The 2010 trial, published as the early TIPS trial (García-Pagán, N Engl J Med 2010), randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
-    "What did the 2010 early TIPS trial find?",
-    "In high-risk patients after a controlled variceal bleed, an early covered TIPS improved 1-year survival over drugs and EVL."
+    "What did the 2010 preemptive TIPS trial find?",
+    "In high-risk patients after a controlled variceal bleed, a preemptive covered TIPS improved 1-year survival over drugs and EVL."
    ]
   },
   {
@@ -459,11 +460,11 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A larger trial in Child–Pugh B and C found the same",
    "cite": "Baveno VIII 5.31",
-   "line": "This trial took a wider group than today's criteria, any Child–Pugh B or C. Transplant-free survival was again better with an early covered TIPS.",
-   "notes": "The second early TIPS trial (Lv, Lancet Gastroenterol Hepatol 2019) randomized 132 patients with Child–Pugh B or C cirrhosis and acute variceal bleeding, two to an early covered TIPS for each to standard care, after vasoactive drugs and endoscopic therapy. The hazard ratio for transplant-free survival was 0.50. Today's criteria are those of Baveno VIII 5.31. The figure is the same stent: the model's mechanism does not change with the trial.",
+   "line": "This trial took a wider group than today's criteria, any Child–Pugh B or C. Transplant-free survival was again better with a preemptive covered TIPS.",
+   "notes": "The second preemptive TIPS trial (Lv, Lancet Gastroenterol Hepatol 2019) randomized 132 patients with Child–Pugh B or C cirrhosis and acute variceal bleeding, two to a preemptive covered TIPS for each to standard care, after vasoactive drugs and endoscopic therapy. The hazard ratio for transplant-free survival was 0.50. Today's criteria are those of Baveno VIII 5.31. The figure is the same stent: the model's mechanism does not change with the trial.",
    "ask": [
-    "What did the 2019 early TIPS trial add to the 2010 one?",
-    "It enrolled any Child–Pugh B or C patient and again found better transplant-free survival with an early covered TIPS."
+    "What did the 2019 preemptive TIPS trial add to the 2010 one?",
+    "It enrolled any Child–Pugh B or C patient and again found better transplant-free survival with a preemptive covered TIPS."
    ]
   },
   {
@@ -494,11 +495,11 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where the HVPG criterion came from",
    "cite": "Baveno VIII 5.31",
-   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within {fact:interval.within-24-hours} of admission. An early TIPS lowered treatment failure.",
+   "line": "In this earlier trial the HVPG alone picked who was randomized: {>=20 mmHg} within {fact:interval.within-24-hours} of admission. A preemptive TIPS lowered treatment failure.",
    "notes": "Monescillo (Hepatology 2004) measured the HVPG in 116 patients with acute variceal bleeding treated with sclerotherapy. 52 of them qualified and were randomized, 26 to a TIPS within {fact:tips.within-24-hours}. Failure rates were 50% in the control arm and 12% in the TIPS arm. The stents were uncovered and the control was sclerotherapy, so the trial is the origin of the HVPG criterion in Baveno VIII 5.31 rather than a model of today's care. This man's HVPG, read before his stent, was under the line.",
    "ask": [
-    "Which trial gave Baveno VIII its HVPG criterion for an early TIPS?",
-    "Monescillo 2004: an HVPG ≥20 mmHg within {fact:tips.within-24-hours} of admission selected the patients, and an early TIPS lowered treatment failure."
+    "Which trial gave Baveno VIII its HVPG criterion for a preemptive TIPS?",
+    "Monescillo 2004: an HVPG ≥20 mmHg within {fact:tips.within-24-hours} of admission selected the patients, and a preemptive TIPS lowered treatment failure."
    ]
   },
   {
@@ -646,7 +647,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "In recurrent ascites, a covered TIPS improved survival",
    "cite": "Baveno VIII 6.3",
-   "line": "The stent lowers her PPG from {ppg@covered} to {ppg}, and the ascites stops reforming: {asc} now.",
+   "line": "The stent lowers her gradient from a PPG of {ppg@covered} to a PSG of {ppg}, and the ascites stops reforming: {asc} now.",
    "notes": "With the portal pressure down, the sinusoids no longer filter more than the lymphatics carry. The model does not simulate survival, so the result is the trial's: 1-year transplant-free survival 93% after a covered TIPS against 52% with repeated LVP and albumin. A small, selected group with recurrent ascites, not all refractory ascites. Baveno VIII 6.3: patients with recurrent or refractory ascites should be considered for TIPS.",
    "ask": [
     "Why does ascites reaccumulate after paracentesis but not after a TIPS?",
@@ -715,7 +716,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Summary",
    "title": "Hazard and odds ratios from the trials",
-   "line": "Each row is one trial's ratio and 95% CI; <1 favors the treatment. The 2010 early TIPS and covered TIPS trials gave none, so they are not here.",
+   "line": "Each row is one trial's ratio and 95% CI; <1 favors the treatment. The 2010 preemptive TIPS and covered TIPS trials gave none, so they are not here.",
    "pill": false,
    "notes": "The mark is the ratio, the line its confidence interval, and the upright line a ratio of 1, no difference between the arms. The rows are hazard ratios and an odds ratio, each as its abstract reported it. They measure different things, so the chart never pools them into one number. Their 1-year survival results, 86% against 61% and 93% against 52%, are two of the largest differences in this talk. The timolol and HVPG-guided trials reported no ratio either.",
    "ask": [
@@ -774,14 +775,14 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "who-tips",
-     "kicker": "Early TIPS",
+     "kicker": "Preemptive TIPS",
      "title": "Drugs and EVL",
      "ref": true
     },
     {
      "id": "earlytips",
-     "kicker": "Early TIPS",
-     "title": "Early covered TIPS",
+     "kicker": "Preemptive TIPS",
+     "title": "Preemptive covered TIPS",
      "vs": "who-tips"
     },
     {

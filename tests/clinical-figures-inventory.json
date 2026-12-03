@@ -202,7 +202,6 @@
    "teaching | falls from | 18 to 13 mmHg",
    "teaching | fell by | 28%",
    "teaching | 5 and | 10 mmHg",
-   "teaching | 6 and | 12 mmHg",
    "case | HVPG is | 3 mmHg",
    "case | the EUS-PPG | 15 mmHg",
    "teaching | atrial pressure | 19 mmHg",
@@ -225,19 +224,11 @@
    "teaching | does a | 1 L"
   ],
   "src/decks/hp/data/kidney.copied.ts": [
-   "case | MAP is | 70 mmHg",
-   "case | IAP is | 15 mmHg",
-   "case | IAP to | 5 mmHg",
-   "case | stays at | 70 mmHg",
-   "teaching | rises from | 55 to 65 mmHg",
-   "teaching | by the | 10 mmHg",
    "teaching | albumin of | 2.3 g/dL",
    "teaching | is about | 5 mmHg",
-   "model | MAP is | 80 mmHg",
-   "model | IAP is | 15 mmHg",
-   "teaching | the APP | 65 mmHg",
-   "teaching | increased to | 5 L",
-   "case | MAP still | 65 mmHg"
+   "teaching | MAP is | 80 mmHg",
+   "teaching | IAP is | 15 mmHg",
+   "teaching | the APP | 65 mmHg"
   ],
   "src/decks/hp/data/landmark-trials.copied.ts": [
    "trial | HVPG of | 6 mmHg",
@@ -250,7 +241,7 @@
    "trial | restrictive strategy | 95%",
    "trial | 95% against | 91%",
    "case | criterion needs | 20 mmHg",
-   "trial | under the | 12 mmHg",
+   "case | under the | 12 mmHg",
    "trial | survival was | 86%",
    "trial | 86% against | 61%",
    "trial | was randomized | 20 mmHg",
@@ -334,10 +325,8 @@
    "teaching | why Within | 7 days",
    "teaching | the first | 6 weeks",
    "teaching | banded to | 10 months",
-   "teaching | of about | 24%",
    "teaching | banded to | 10 months",
    "teaching | the same | 10 months",
-   "teaching | rises to | 17.6 mmHg",
    "teaching | title EVL | 10 months",
    "teaching | title Both | 10 months"
   ],
@@ -662,7 +651,6 @@
    "teaching | 30% to | 50%",
    "teaching | peaks around | 32 weeks",
    "case | more than | 30%",
-   "teaching | is about | 5 mmHg",
    "trial | was randomized | ≥20 mmHg",
    "trial | survival was | 93%",
    "trial | Rifaximin started | 14 days",

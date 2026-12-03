@@ -15,8 +15,6 @@
  "masld/surgery | 12 mmHg": "guideline",
  "ncph/relation | 10 kPa": "curve",
  "ncph/relation | 5 mmHg": "curve",
- "next-bleed/relation | 17.6 mmHg": "curve",
- "next-bleed/relation | 5.0 mm": "curve",
  "outflow/relation | 2 kPa": "curve",
  "outflow/relation | 20 kPa": "curve",
  "outflow/relation | 25 kPa": "curve",

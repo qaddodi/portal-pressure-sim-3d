@@ -152,7 +152,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Site of resistance",
    "site": "presin",
-   "title": "EUS-PPG measures portal pressure directly",
+   "title": "EUS-PPG measures the portal pressure gradient directly",
    "line": "An EUS-guided needle passed through the stomach measures the portal and hepatic vein pressures. Here the EUS-PPG is {eus}, while the HVPG was {hvpg}.",
    "notes": "Press Next to step through it: the echoendoscope in, the portal vein, the hepatic vein, and the gradient. A linear echoendoscope in the proximal stomach images the left lobe; the needle enters the left portal vein first, then the left hepatic vein, and the EUS-PPG is their difference, from one needle in one session. Because the EUS-PPG measures the portal vein directly, it detects the presinusoidal resistance the HVPG misses. The value of EUS-guided portal pressure gradient measurement in PSVD or noncirrhotic portal fibrosis (NCPF) is still a research question for Baveno VIII (RA8.18, RA8.24), so it is not a standard test; it is done in expert centers under sedation. The model does not change: the measurement reads the vessels as they are.",
    "ask": [
@@ -243,10 +243,10 @@ const DECK_DATA: CopiedDeck = {
     "HIV, didanosine",
     "Thrombophilia"
    ],
-   "notes": "Porto-sinusoidal vascular disorder replaces older names such as idiopathic noncirrhotic portal hypertension and hepatoportal sclerosis. It is associated with immune disorders and immunodeficiency, to thiopurines, oxaliplatin and didanosine, to HIV and to thrombophilia. The biopsy shows no cirrhosis, and besides obliterative portal venopathy it can show nodular regenerative hyperplasia or incomplete septal fibrosis. Hepatosplenic schistosomiasis excludes the diagnosis (Baveno VIII Table S2). As in schistosomiasis, the HVPG and LSM underestimate the severity of portal hypertension. Portal vein thrombosis (PVT) can coexist (8.40), so Doppler ultrasound is advised every {fact:doppler.every-6-months} once there are signs of portal hypertension (8.50).",
+   "notes": "Porto-sinusoidal vascular disorder replaces older names such as idiopathic noncirrhotic portal hypertension and hepatoportal sclerosis. It is associated with immune disorders and immunodeficiency, with thiopurines, oxaliplatin and didanosine, with HIV and with thrombophilia. The biopsy shows no cirrhosis, and besides obliterative portal venopathy it can show nodular regenerative hyperplasia or incomplete septal fibrosis. Hepatosplenic schistosomiasis excludes the diagnosis (Baveno VIII Table S2). As in schistosomiasis, the HVPG and LSM underestimate the severity of portal hypertension. Portal vein thrombosis (PVT) can coexist (8.40), so Doppler ultrasound is advised every {fact:doppler.every-6-months} once there are signs of portal hypertension (8.50).",
    "ask": [
     "How is porto-sinusoidal vascular disorder diagnosed?",
-    "An adequate liver biopsy without cirrhosis, plus a specific sign of portal hypertension (varices, collaterals), or a specific lesion (obliterative portal venopathy, nodular regenerative hyperplasia, incomplete septal cirrhosis), or one nonspecific sign with one nonspecific lesion."
+    "An adequate liver biopsy that excludes cirrhosis, then the Baveno VIII score: a specific sign of portal hypertension (varices, collaterals) scores 3, a major lesion (obliterative portal venopathy, nodular regenerative hyperplasia) 5, and a total of 5 or more is definite."
    ]
   },
   {
@@ -265,7 +265,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "On trichrome, PSVD has no cirrhosis",
    "line": "The collagen stays in the portal tracts, with no septa ringing nodules. That absence is part of the diagnosis, and it is why the LSM is only {lsm}.",
-   "notes": "Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal cirrhosis). The portal venules are narrowed or absent (obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The model draws only the portal tract collagen. A biopsy core of ≥20 mm, or a shorter one that is conclusive, counts as adequate.",
+   "notes": "Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal fibrosis). The portal venules are narrowed or absent (obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The model draws only the portal tract collagen. A biopsy counts as adequate at 15 mm or more with a fragment of 10 mm or more, or when an expert pathologist finds it adequate (8.41).",
    "ask": [
     "Why must the biopsy be adequate to diagnose PSVD?",
     "The diagnosis requires the absence of cirrhosis, and a short or fragmented core can miss it."
@@ -297,7 +297,7 @@ const DECK_DATA: CopiedDeck = {
    "notes": "Baveno VIII 8.48 covers noncirrhotic portal fibrosis (NCPF) as well, and 8.46 sets the screening at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely (8.47); a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices (8.46). At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices on the lower row are the slide's own assumptions, not the model's; the lower row gives only the follow-up after an EGD that showed no varices or small varices.",
    "ask": [
     "A patient with PSVD has a spleen stiffness of 35 kPa and a bilirubin of 1.3 mg/dL. Does he need screening EGD?",
-    "Yes. Baveno VIII’s stiffness rules for sparing endoscopy are for compensated cirrhosis; in PSVD, screen with EGD at diagnosis."
+    "Yes. His spleen stiffness is {fact:ssm.spare}, but his bilirubin is not {fact:bilirubin.lt-1-mgdl}, so the PSVD rule that spares the endoscopy (Baveno VIII 8.47) does not hold: screen with EGD."
    ]
   },
   {
@@ -323,12 +323,12 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "PSVD is diagnosed by specific signs or histology, not by a score",
-   "line": "A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension. Baveno VIII's VALDIG criteria require PSVD to have a specific sign (varices, a portal hypertensive bleed, portosystemic collaterals or this stiffness) or consistent histology, with cirrhosis excluded. Non-specific signs support the diagnosis only alongside histology.",
+   "title": "Baveno VIII scores PSVD from the signs and the biopsy",
+   "line": "A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension and scores 3. With a minor lesion on the biopsy (2) the total is 5: definite PSVD. A specific sign with normal histology scores 3, possible PSVD. Cirrhosis must first be excluded on an adequate biopsy.",
    "notes": "This is the diagnostic score of Baveno VIII (Fig. 4, 8.42 to 8.44). It applies only when cirrhosis has been ruled out on an adequate liver biopsy (a specimen of 15 mm or more with a fragment of 10 mm or more, or one an expert pathologist finds adequate, 8.41) and no exclusion criterion is present. Clinical signs of portal hypertension score 3 if specific (medium or large esophageal varices, gastric varices, spontaneous portosystemic collaterals, or a spleen stiffness like this one), 2 if nonspecific (clinical ascites, small esophageal varices, platelets <150,000/µL, splenomegaly) and 0 if there is none. Histology scores 5 for a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts), 2 for a minor lesion (an abnormal distribution of the vascular structures, stenosis in 25% to 49% of the tracts, or regenerative changes without clear nodules) and 0 if normal; all three minor criteria together count as a major one (8.43). A condition known to be associated with PSVD adds 1, and a concomitant cause of cirrhosis subtracts 1. A total of 5 or more is a definite PSVD or NCPF; 3 or 4 is possible, which calls for further tests such as a repeat biopsy or elastography, referral to an expert center in vascular liver disease and follow-up for new signs. On the slide the model gives the spleen stiffness; the biopsy and the associated conditions are the case's own facts.",
    "ask": [
-    "A patient with no cirrhosis has portosystemic collaterals on imaging and platelets of 120,000/µL. Is PSVD established?",
-    "Yes. A specific sign of portal hypertension with cirrhosis excluded is enough. Platelets alone are a non-specific sign and would need histology."
+    "A patient with no cirrhosis on an adequate biopsy has portosystemic collaterals on imaging and normal histology. Is PSVD established?",
+    "Not yet. A specific sign scores 3 and normal histology 0: possible PSVD. Refer him to an expert vascular liver center and follow him for new signs; a lesion on a repeat biopsy would make it definite."
    ]
   },
   {

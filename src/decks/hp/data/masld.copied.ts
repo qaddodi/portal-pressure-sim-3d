@@ -167,7 +167,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "An HVPG {fact:csph.hvpg} still carries the risk",
    "cite": "Baveno VIII 2.5",
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}, which carries a significantly higher risk of decompensation. A lower HVPG carries a lower risk, but not none.",
-   "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} does not exclude CSPH: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
+   "notes": "Baveno VIII 2.5 states both risks. Because the HVPG can underestimate the gradient in MASLD, a value just {fact:gradient.lt-10-mmhg} still carries some risk of decompensation: in milder cirrhosis the PPG can remain high. On the plane, a dot above the dashed line is a PPG higher than the HVPG, and a dot to the right of the HVPG 10 line is CSPH whatever the PPG.",
    "ask": [
     "In MASLD cirrhosis with obesity the HVPG is 8 mmHg. Does that exclude an elevated portal pressure gradient?",
     "No. The HVPG can underestimate the gradient, and the risk at an HVPG {fact:hvpg.lt-10-mmhg} is lower but still present."
@@ -185,15 +185,14 @@ const DECK_DATA: CopiedDeck = {
     "ssm"
    ],
    "key": [
-    "plt",
-    "ssm"
+    "plt"
    ],
    "kicker": "Liver stiffness and weight",
    "site": "sin",
    "title": "At a BMI ≥30, a BMI model decides, not the {fact:stiffness.cutoff-25-kpa} rule",
    "cite": "Baveno VIII 1.14, 1.16",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelets {plt}. The {fact:stiffness.cutoff-25-kpa} rule needs a BMI <30; a model that includes the BMI estimates the probability: {fact:share.ge-75-pct} means CSPH.",
-   "notes": "The rule-in also covers viral and alcohol-associated disease. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
+   "notes": "The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral, alcohol-associated and non-obese MASLD cirrhosis. The models Baveno VIII names for MASLD with obesity are ANTICIPATE-NASH, built on LSM, platelet count and BMI, and NICER. The model has no BMI, so it shows the LSM and platelets and leaves the probability to the calculator. An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone, where a model or spleen stiffness measurement (SSM) decides: an SSM {fact:ssm.rulein} rules CSPH in (1.16). Hers is below that cut-off, so the SSM tile does not decide her case.",
    "ask": [
     "A man with MASH, a BMI of 36 and an LSM of 27 kPa. Is CSPH ruled in?",
     "Not by the {fact:stiffness.cutoff-25-kpa} rule, which is for a BMI <30. ANTICIPATE-NASH decides: {fact:anticipate.ge-75-pct} means CSPH."
@@ -378,9 +377,9 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Drugs and alcohol",
    "site": "sin",
    "title": "With alcohol use, advise abstinence, not cutting down",
-   "cite": "Baveno VIII 2.1, 2.2, Table 3",
+   "cite": "Baveno VIII 2.1, 2.2",
    "line": "In another patient with CSPH, alcohol use adds to the liver injury of MASLD. In alcohol-associated disease Baveno VIII favors complete abstinence over reduction, and encourages it in all cirrhosis.",
-   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. The encouragement for all cirrhosis is a consensus statement that still stands from earlier Baveno meetings (Table 3), so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
+   "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. The encouragement for all cirrhosis is a consensus statement that still stands from earlier Baveno meetings that Baveno VIII leaves standing, so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
    "ask": [
     "A man with MASH cirrhosis drinks four beers a night. Is cutting down enough?",
     "No. Complete abstinence is favored over reduction, and encouraged in all cirrhosis."

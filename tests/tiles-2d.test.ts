@@ -47,6 +47,9 @@ const ADDED_TILES: Record<string, string[]> = {
   'landmark-trials/who-tips': ['hvpg'],
   'kidney/pressure': ['map', 'iap'],
 };
+// (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the 2D card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
+// and the review's key rule (a key names a number the slide shows) took the spleen stiffness off masld/bmi's key; tests/hp-talk-words.test.ts and tests/instrument-words.test.ts pin them)
+const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging']);
 const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus']);
 
 /** Equal, but for the positions on a bar (percent of its width): the fixture keeps the 2D numbers to six digits, so a position may differ in the fourth decimal. */
@@ -83,7 +86,7 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     const row = row0;
     const i = d.slides.findIndex((s) => s.id === row.id);
     assert.ok(i >= 0, `${where}/${row.id}: not a slide of the copied deck`);
-    if (raw.some((s) => s.id === row.id && showsLadder(s)) || INSTRUMENT_CARDS[`${d.id}/${row.id}`]) continue;
+    if (raw.some((s) => s.id === row.id && showsLadder(s)) || INSTRUMENT_CARDS[`${d.id}/${row.id}`] || OWN_TILES.has(`${d.id}/${row.id.replace(/-\d+$/, '')}`)) continue;
     // (a reading the slide's instrument prints as a number of its own is not also in the card's header or tiles: 3 Dec 2026, tests/data-card-no-repeats.test.ts; every other reading is the 2D one)
     const gone = shownBy(d.slides[i]) as string[];
     const exp = { ...row, keys: row.keys.filter((k: string) => !gone.includes(k)), head: row.head.filter((k: string) => !gone.includes(k)), tiles: row.tiles.filter((t) => !gone.includes(t.k as string)) };

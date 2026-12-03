@@ -305,7 +305,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Sinusoidal obstruction syndrome (SOS) blocks small central veins",
    "vignette": "Three weeks after busulfan conditioning for a hematopoietic stem cell transplant, a 45-year-old woman has tender hepatomegaly, 4 kg of weight gain and a bilirubin of 3.1 mg/dL.",
    "line": "Sloughed endothelial cells occlude the sinusoids and small central veins, between the wedged and free positions. The HVPG rises to {hvpg} and the portal vein pressure to {pv}.",
-   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An elevated HVPG at transjugular biopsy supports the diagnosis; neither Baveno VIII nor AASLD 2024 gives a cut-off for sinusoidal obstruction. The sinusoidal wall remains fenestrated, so the ascites is protein-rich. Defibrotide is the treatment for severe disease.",
+   "notes": "Toxic injury to the sinusoidal endothelium, from myeloablative conditioning, oxaliplatin or pyrrolizidine alkaloids in herbal teas, causes the cells to round up and slough; red cells join them in the occlusion, and the small central veins then become fibrotic. An HVPG {fact:hvpg.ge-10-mmhg} at transjugular biopsy supports the diagnosis (EASL 2016); Baveno VIII gives no cut-off of its own for sinusoidal obstruction. The sinusoidal wall remains fenestrated, so the ascites is protein-rich. Defibrotide is the treatment for severe disease.",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome, but not in Budd–Chiari syndrome?",
     "The resistance lies upstream of the hepatic veins, between the wedged and free positions; in Budd–Chiari the resistance is downstream of both."
@@ -492,7 +492,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The wedge reads portal pressure only for sinusoidal or later block",
    "line": "On the dashed line the wedged pressure equals the portal pressure. Below it, the resistance is prehepatic or presinusoidal, and the wedged pressure misses it.",
-   "notes": "Each disease is a point: portal vein pressure on the x-axis, wedged pressure on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. (AASLD 2024 Table 1 and p. 1181; Baveno VIII Table 3, the right atrial pressure measured to rule out a posthepatic component. That result is the model's own, from the site of the resistance.)",
+   "notes": "Each disease is a point: portal vein pressure on the x-axis, wedged pressure on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. (AASLD 2024 Table 1 and p. 1181; an earlier Baveno statement that Baveno VIII leaves standing: the right atrial pressure measured to rule out a posthepatic component. That result is the model's own, from the site of the resistance.)",
    "ask": [
     "A patient has varices, a portal vein pressure of 20 mmHg and a wedged pressure of 8 mmHg. Where is the resistance?",
     "Upstream of the sinusoids: in the portal vein or the portal venules, as in portal vein thrombosis or schistosomiasis."
@@ -523,7 +523,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "cirr",
-     "title": "Cirrhosis",
+     "title": "Decompensated cirrhosis",
      "note": "Sinusoids, the space of Disse"
     },
     {
@@ -540,7 +540,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Site of resistance in each disease",
    "line": "The wedged pressure reflects the sinusoids, so the HVPG rises only when the resistance is in them or in the central veins.",
-   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. Of these diseases, that means cirrhosis and sinusoidal obstruction. The ascitic total protein follows the sinusoidal wall: low when it is capillarized (cirrhosis), high when it remains fenestrated (sinusoidal obstruction syndrome, congestive hepatopathy). Presinusoidal disease rarely causes ascites, because the sinusoids are at normal pressure.",
+   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when it is capillarized (cirrhosis), high when it remains fenestrated (sinusoidal obstruction syndrome, congestive hepatopathy). Presinusoidal disease rarely causes ascites, because the sinusoids are at normal pressure.",
    "ask": [
     "Three weeks after a stem cell transplant: ascites with a high total protein and an elevated HVPG. Where does the resistance lie?",
     "At the central veins: sinusoidal obstruction syndrome. Without that history, think first of cirrhosis, whose ascitic protein can rise after diuresis."

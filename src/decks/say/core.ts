@@ -17,7 +17,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     relation: 'Each point is a liver with more fibrosis. Watch the HVPG cross 5, then 10 mmHg; the ring is our patient, just past the CSPH line.',
   },
   hvpg: {
-    route: 'He has CSPH by LSM and platelets, and we are measuring it directly. Right internal jugular, through the right atrium and IVC, into a hepatic vein.',
+    route: 'His liver stiffness and platelets make CSPH likely, not proven, so we measure it directly. Right internal jugular, through the right atrium and IVC, into a hepatic vein.',
     free: 'First the free pressure, tip 2 to 4 cm into the hepatic vein. It should sit within about 2 mmHg of the IVC; more than that, check the catheter position.',
     wedge: 'Inflate the balloon and flow stops, so the column reads the sinusoids upstream. Wait for a stable tracing, at least a minute, and take it three times.',
     'wedge-sinusoid': 'In cirrhosis the sinusoids no longer talk to each other, so the wedged pressure on the card sits right on the sinusoidal pressure.',
@@ -201,7 +201,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     recomp: 'The Baveno VIII criteria: the cause removed or suppressed, no ascites off diuretics, no HE off lactulose and rifaximin, no bleeding, all for more than 6 months.',
     'path-recomp': 'Two of three are met. He has been off diuretics for only two months; at six he is recompensated.',
     traps: 'Ascites controlled by diuretics, HE prevented by lactulose or bleeding prevented by a TIPS is not recompensation.',
-    'path-stopcarv': 'He is recompensating, but CSPH has not resolved: HVPG and liver stiffness still in the CSPH range. Carvedilol is indicated.',
+    'path-stopcarv': 'He is recompensating, but CSPH has not resolved: the HVPG is still in the CSPH range. Carvedilol is indicated.',
     who: 'Milder disease and earlier treatment of the cause make recompensation more likely. Follow-up every {fact:followup.every-6-months} and HCC surveillance continue.',
     course: 'Two years on one chart: the HVPG rose with the injury and fell once the cause was gone.',
     relation: 'Ascites took him up the curve and abstinence brought him back to where he began, still {fact:pressure.ge-10-mmhg}.',

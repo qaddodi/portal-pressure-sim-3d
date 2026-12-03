@@ -9,14 +9,14 @@ const DECK_DATA: CopiedDeck = {
  "title": "The kidney in cirrhosis",
  "minutes": 10,
  "objectives": [
-  "Define the abdominal perfusion pressure (MAP − IAP), and how tense ascites and LVP change it",
-  "State when carvedilol is reduced, stopped and restarted: SBP <90, MAP {fact:carvedilol.hold.map} or HRS-AKI",
-  "Name the drugs for HRS-AKI, and the renal assessment before a TIPS"
+  "State when carvedilol is reduced, stopped and restarted: systolic BP {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI",
+  "Name the drugs for HRS-AKI, and the renal assessment before a TIPS",
+  "Explain why the abdominal perfusion pressure is a pressure, not kidney function"
  ],
  "checks": [
   [
-   "A patient's MAP is 70 mmHg and the IAP is 15 mmHg. Large-volume paracentesis lowers the IAP to 5 mmHg, and the MAP stays at 70 mmHg. What happens to the APP?",
-   "It rises from 55 to 65 mmHg, by the 10 mmHg fall in IAP. The MAP did not change, so the paracentesis alone raised the APP."
+   "Why is the blood pressure low in decompensated cirrhosis although the cardiac output is high?",
+   "Arterial vasodilation lowers the systemic vascular resistance by more than the output rises. The kidneys sense the arteries as underfilled and retain sodium; late renal vasoconstriction is the hepatorenal syndrome."
   ],
   [
    "When is carvedilol dose-reduced or stopped, and when is it restarted?",
@@ -27,11 +27,11 @@ const DECK_DATA: CopiedDeck = {
    "Terlipressin with albumin, preferably as a continuous IV infusion starting at 2 to 3 mg/24 h. Norepinephrine if terlipressin is unavailable, contraindicated or not tolerated (Baveno VIII 6.18 to 6.20)."
   ],
   [
-   "Why can the APP not stand in for a renal assessment before a TIPS for ascites?",
-   "The APP is only a pressure, with no normal range and no filtration behind it. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
+   "Why can no pressure on the card stand in for a renal assessment before a TIPS for ascites?",
+   "The MAP and the APP are pressures, with no filtration behind them. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
   ]
  ],
- "summary": "Why the abdominal perfusion pressure is not a measure of kidney function, what moves it, and the Baveno VIII steps for HRS-AKI and before a TIPS.",
+ "summary": "How the blood pressure guides kidney care in cirrhosis: when carvedilol is held, how HRS-AKI is treated, and the Baveno VIII steps before a TIPS.",
  "topic": "more",
  "short": "The kidney in cirrhosis",
  "head": "Kidney",
@@ -49,11 +49,11 @@ const DECK_DATA: CopiedDeck = {
     ]
    },
    "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on spironolactone and furosemide, large esophageal varices and a serum albumin of 2.3 g/dL.",
-   "kicker": "Abdominal perfusion pressure",
+   "kicker": "Blood pressure",
    "site": "sin",
    "title": "Arterial vasodilation keeps the MAP low in decompensation",
    "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, yet his blood pressure is only {map}, with the MAP in parentheses.",
-   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, introduction and Figure 2). Every APP in this talk starts from this MAP. The model has the arterial vasodilation and the low MAP, and no kidneys.",
+   "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, introduction and Figure 2). Every decision in this talk reads this blood pressure: Baveno VIII 4.6 reduces or stops a nonselective beta-blocker at a systolic {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map}, or with HRS-AKI. The model has the arterial vasodilation and the low MAP, and no kidneys.",
    "ask": [
     "Why is the MAP low in decompensated cirrhosis although the cardiac output is high?",
     "Arterial vasodilation lowers the systemic vascular resistance by more than the cardiac output rises."
@@ -80,11 +80,11 @@ const DECK_DATA: CopiedDeck = {
     "Abdominal perfusion pressure: mean arterial pressure minus intra-abdominal pressure"
    ],
    "caveat": "The APP is a pressure, not kidney function: the model has no GFR, creatinine or urine output, and no guideline gives the APP a normal range.",
-   "kicker": "Abdominal perfusion pressure",
+   "kicker": "A pressure, not a function",
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering.",
+   "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering. Tense ascites lowers the APP by raising the IAP, and paracentesis raises it again; this is the one slide that shows it, because the decisions that follow read the blood pressure and the creatinine, not the APP.",
    "ask": [
     "The MAP is 80 mmHg and the IAP is 15 mmHg. What is the APP?",
     "65 mmHg: the MAP minus the IAP."
@@ -112,30 +112,30 @@ const DECK_DATA: CopiedDeck = {
     "kind": "flowtime",
     "clock": "days",
     "lines": [
-     "rpp",
+     "map",
      "iap"
     ],
     "keepTiles": true,
-    "title": "APP and IAP over four months"
+    "title": "MAP and IAP over four months"
    },
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp",
+    "map",
     "iap"
    ],
    "key": [
-    "rpp"
+    "iap"
    ],
    "delta": "pressure",
-   "kicker": "Abdominal perfusion pressure",
+   "kicker": "Tense ascites",
    "site": "sin",
-   "title": "Tense ascites raises the IAP and lowers the APP",
-   "line": "He stops his diuretics. Four months later, {asc} of ascites has accumulated. The IAP rises from {iap@pressure} to {iap}, so the APP falls from {rpp@pressure} to {rpp}.",
-   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so most of the fall in APP comes from the rise in IAP. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has the pressure only: it does not estimate GFR, show urine output or diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
+   "title": "Tense ascites raises the IAP; the blood pressure barely moves",
+   "line": "He stops his diuretics. Four months later, {asc} of ascites has accumulated. The IAP rises from {iap@pressure} to {iap}, while his blood pressure is {map}.",
+   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise in IAP. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has the pressure only: it does not estimate GFR, show urine output or diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
    "ask": [
-    "The MAP is unchanged and the ascites has increased to 5 L. What happened to the APP, and why?",
-    "It fell, because the IAP rose and the APP is the MAP minus the IAP."
+    "His ascites is tense and his creatinine has risen. What comes first?",
+    "Stop the diuretics and nephrotoxic drugs, expand the volume with albumin, and look for infection; if the creatinine does not respond, it is HRS-AKI. A large-volume paracentesis with albumin relieves the tense abdomen."
    ]
   },
   {
@@ -152,25 +152,24 @@ const DECK_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "asc",
-    "rpp",
+    "map",
     "iap"
    ],
    "key": [
-    "rpp"
+    "iap"
    ],
    "delta": "tense",
-   "kicker": "Abdominal perfusion pressure",
+   "kicker": "Large-volume paracentesis",
    "site": "sin",
-   "title": "Large-volume paracentesis raises the APP",
-   "cite": "Baveno VIII Table 3",
-   "line": "Large-volume paracentesis (LVP) drains the ascites to {asc}, so the IAP falls to {iap} and the APP rises to {rpp}. Albumin is given with the LVP.",
-   "notes": "The IAP is back at its resting level. The albumin indication is Baveno VIII Table 3, a statement of earlier Baveno reports that remains valid; without albumin, LVP can lower the effective arterial blood volume further and cause AKI, which the model does not show. In the model the albumin raises the serum albumin, and the APP follows the IAP. The MAP changes little with the paracentesis.",
+   "title": "Large-volume paracentesis with albumin lowers the IAP",
+   "line": "Large-volume paracentesis (LVP) drains the ascites to {asc}, so the IAP falls to {iap}. Albumin is given with it, and his blood pressure holds at {map}.",
+   "notes": "The IAP is back at its resting level. The albumin indication is AASLD 2021 and EASL 2018; without albumin, LVP can lower the effective arterial blood volume further and cause AKI, which the model does not show. In the model the albumin raises the serum albumin, and the APP rises as the IAP falls. The MAP changes little with the paracentesis.",
    "ask": [
     "Why is albumin given with large-volume paracentesis?",
-    "It maintains the effective arterial blood volume, so arterial underfilling does not worsen and AKI is prevented. Baveno VIII Table 3 keeps short-term albumin for large-volume paracentesis."
+    "It maintains the effective arterial blood volume, so arterial underfilling does not worsen and AKI is prevented."
    ],
    "procedure": "paracentesis",
-   "lineAhead": "Large-volume paracentesis (LVP) will drain the ascites, so the IAP will fall and the APP will rise. Albumin is given with the LVP."
+   "lineAhead": "Large-volume paracentesis (LVP) will drain the ascites, so the IAP will fall. Albumin is given with it."
   },
   {
    "id": "carv",
@@ -182,11 +181,10 @@ const DECK_DATA: CopiedDeck = {
    "cam": "fit",
    "data": "tiles",
    "tiles": [
-    "map",
-    "rpp"
+    "map"
    ],
    "key": [
-    "rpp"
+    "map"
    ],
    "delta": "tap",
    "compare": [
@@ -211,13 +209,13 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Carvedilol",
    "site": "sin",
-   "title": "Carvedilol lowers the MAP, and the APP with it",
+   "title": "Carvedilol lowers the blood pressure, which sets when it is held",
    "cite": "Baveno VIII 4.4, 4.6",
-   "line": "Through α1 blockade, carvedilol lowers the arterial as well as the portal pressure. His blood pressure falls to {map} and the APP to {rpp}, with the MAP still {>=65 mmHg}.",
+   "line": "Through α1 blockade, carvedilol lowers the arterial as well as the portal pressure: his blood pressure falls to {map}. Reduce or stop it if the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or with HRS-AKI.",
    "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a systolic pressure {fact:carvedilol.hold.sbp} may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the {talk:carvedilol} talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
    "ask": [
-    "What does carvedilol do to the MAP, and why does that matter for the beta-blocker rule?",
-    "It lowers the MAP through α1 blockade. A MAP {fact:carvedilol.hold.map} is one reason to dose-reduce or stop it (Baveno VIII 4.6), and the APP falls with the MAP."
+    "What does carvedilol do to the blood pressure, and why does that matter for the beta-blocker rule?",
+    "It lowers the MAP through α1 blockade. A systolic {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} is a reason to dose-reduce or stop it (Baveno VIII 4.6), as is HRS-AKI."
    ]
   },
   {
@@ -245,11 +243,10 @@ const DECK_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "map",
-    "rpp"
+    "map"
    ],
    "key": [
-    "rpp"
+    "map"
    ],
    "delta": "carv",
    "compare": [
@@ -285,11 +282,10 @@ const DECK_DATA: CopiedDeck = {
    "cam": "fit",
    "data": "tiles",
    "tiles": [
-    "map",
-    "rpp"
+    "map"
    ],
    "key": [
-    "rpp"
+    "map"
    ],
    "tool": {
     "kind": "criteria",
@@ -307,7 +303,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before a TIPS",
    "site": "sin",
    "title": "Assess renal function before a TIPS for ascites",
-   "line": "Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR. The APP cannot do this.",
+   "line": "Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR. No pressure on the card can do this.",
    "notes": "Baveno VIII 6.9 asks for this for risk stratification (LoE 2, strong). Renal function is assessed first because baseline renal dysfunction predicts a worse course after a TIPS. The shunt itself raises venous return and cardiac output, and natriuresis usually improves over weeks, but how a given patient's kidneys and heart respond cannot be predicted from the pressures.",
    "ask": [
     "What renal assessment is needed before a TIPS for refractory ascites?",
@@ -319,8 +315,7 @@ const DECK_DATA: CopiedDeck = {
    "visual": "table",
    "cols": [
     "map",
-    "iap",
-    "rpp"
+    "iap"
    ],
    "asc": false,
    "vs": "first",
@@ -357,12 +352,12 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "What changes the abdominal perfusion pressure",
-   "line": "The MAP and the IAP set the APP (MAP − IAP). Each row is compared with the state named under it: large-volume paracentesis and terlipressin raise the APP; carvedilol lowers it.",
-   "notes": "Arterial vasodilation keeps the MAP low, and tense ascites raises the IAP. Terlipressin with albumin raises the MAP. Carvedilol is dose-reduced with a MAP {fact:carvedilol.hold.map} or HRS-AKI and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. The tile is a pressure and does not measure renal function.",
+   "title": "What moves the MAP and the IAP, and when carvedilol is held",
+   "line": "Tense ascites raises the IAP and paracentesis lowers it. Carvedilol lowers the MAP and terlipressin with albumin raises it. Each row's arrows compare it with the earlier row it names.",
+   "notes": "Arterial vasodilation keeps the MAP low, and tense ascites raises the IAP. Terlipressin with albumin raises the MAP. Carvedilol is dose-reduced or stopped with a systolic {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map} or HRS-AKI, and restarted once these have resolved. Norepinephrine is the alternative to terlipressin, and chronic kidney disease is staged by eGFR before a TIPS. No pressure in the table measures renal function.",
    "ask": [
-    "Which two pressures set the APP, and which treatment in this talk acts on each?",
-    "The MAP and the IAP. Terlipressin raises the MAP; large-volume paracentesis lowers the IAP."
+    "Which treatment in this talk acts on the MAP, and which on the IAP?",
+    "Carvedilol lowers the MAP and terlipressin with albumin raises it; large-volume paracentesis lowers the IAP."
    ]
   }
  ]

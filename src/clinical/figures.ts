@@ -1276,15 +1276,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
-  "ppg.ge-12-mmhg": {
-    text: "≥12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “oids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the risk of variceal bleeding. The measurem”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    note: 'Owner ruling Q11, 3 Dec 2026: 12 mmHg is the post-TIPS target (<12, Baveno VII 1.23; psg.target), never a bleeding cut-off. Delete this fact when no talk reads it.',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥12 mmHg(?![\\w/])"],
-  },
   "ppg.ge-6-mmhg": {
     text: "≥6 mmHg", value: 6, unit: "mmHg",
     means: "Read in the talks as: “he PPG does not depend on the sinusoids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the ris”.",
@@ -1292,14 +1283,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
-  },
-  "ppg.gt-5-mmhg": {
-    text: ">5 mmHg", value: 5, unit: "mmHg",
-    means: "Read in the talks as: “nshepatic or transjugular), or by an endoscopic ultrasound-guided needle. A PPG >5 mmHg is portal hypertension, as for the HVPG, and afte”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>5 mmHg(?![\\w/])"],
   },
   "ppg.le-5-mmhg": {
     text: "≤5 mmHg", value: 5, unit: "mmHg",

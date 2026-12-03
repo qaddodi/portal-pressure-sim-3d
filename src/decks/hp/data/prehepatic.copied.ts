@@ -96,7 +96,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Acute occlusive portal vein thrombosis (PVT) stops flow",
    "vignette": "A 39-year-old woman with homozygous factor V Leiden who takes an OCP has had 4 days of constant periumbilical pain. Her liver tests and platelet count are normal.",
-   "caseQ": "Will her HVPG be elevated?",
+   "caseQ": "Besides the thrombus, what must her CT look for?",
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",
    "notes": "Source: Baveno VIII 9.2, 9.6 to 9.8. Acute portal vein thrombosis presents with abdominal pain, sometimes fever, or is found incidentally on imaging. Doppler ultrasound is the first-line test, and multiphase CT also assesses local factors (9.2). Look for a cause: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery or cirrhosis (9.4, 9.5). With superior mesenteric extension, look for clinical and radiological signs of intestinal ischemia (9.7). Without cirrhosis, recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started, so therapeutic anticoagulation is started at once (9.6) and continued for at least {fact:anticoagulation.atleast-6-months} (9.8).",
    "ask": [
@@ -327,10 +327,10 @@ const DECK_DATA: CopiedDeck = {
     "ppg"
    ],
    "delta": "clot",
-   "kicker": "Months later",
+   "kicker": "Another patient",
    "site": "pre",
    "title": "Without recanalization, a cavernoma develops",
-   "line": "A cavernoma, a network of porto-portal collaterals, forms around the occluded vein and carries the flow the trunk cannot. Varices develop: look for them with endoscopy and treat them as in cirrhosis, with a nonselective beta-blocker or band ligation.",
+   "line": "In another patient, never anticoagulated, a cavernoma, a network of porto-portal collaterals, forms around the occluded vein and carries the flow the trunk cannot. Varices develop: look for them with endoscopy and treat them as in cirrhosis, with a nonselective beta-blocker or band ligation.",
    "notes": "Cavernous transformation develops within weeks to months. The cavernoma does not carry enough flow to decompress the portal system, so splenomegaly and thrombocytopenia follow along with the varices. Long-term anticoagulation is advised when a thrombophilia persists. Large pericholedochal collaterals can compress the bile duct (portal cholangiopathy). In children, PVT often follows umbilical vein catheterization or sepsis in infancy.",
    "ask": [
     "A child presents with variceal bleeding and normal liver tests. What is the likely cause?",
@@ -483,8 +483,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before anticoagulation",
    "site": "sin",
    "title": "Carvedilol, then anticoagulation without delay",
-   "line": "Carvedilol lowers portal pressure to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child-Pugh A and with caution in B, not in C.",
-   "notes": "Source: Baveno VIII 8.10. In vascular liver disease, recanalization follows early anticoagulation (9.6). In cirrhosis with clinically significant portal hypertension (CSPH), Baveno VIII recommends an NSBB, preferably carvedilol, regardless of varices, and a patient on one needs no screening EGD. EVL, for a patient who cannot take an NSBB, takes several sessions and leaves post-banding ulcers that can bleed on anticoagulation.",
+   "line": "Carvedilol lowers portal pressure from {pv@gradients} to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child–Pugh A and with caution in B, not in C.",
+   "notes": "Source: Baveno VIII 3.15 and 3.18 for the NSBB, 8.10 for not delaying anticoagulation for band ligation. In vascular liver disease, recanalization follows early anticoagulation (9.6). In cirrhosis with clinically significant portal hypertension (CSPH), Baveno VIII recommends an NSBB, preferably carvedilol, regardless of varices, and a patient on one needs no screening EGD. EVL, for a patient who cannot take an NSBB, takes several sessions and leaves post-banding ulcers that can bleed on anticoagulation.",
    "ask": [
     "Which variceal prophylaxis suits a patient about to start anticoagulation?",
     "Carvedilol, if tolerated: it treats the portal hypertension, and post-banding ulcers can bleed on anticoagulation."
@@ -509,7 +509,7 @@ const DECK_DATA: CopiedDeck = {
     "title": "Untreated PVT",
     "short": "Untreated PVT",
     "ticks": false,
-    "lead": "In cirrhosis, a recent thrombus under half the lumen with no anticoagulant.",
+    "lead": "If his thrombus filled under half the lumen and he took no anticoagulant.",
     "rule": "Baveno VIII 9.22, 9.26, 9.27",
     "rows": [
      "**Repeat imaging** within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}",
@@ -671,7 +671,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "PVT raises the PPG, not the HVPG",
    "line": "Once thrombus fills more than half the lumen, the PPG climbs steeply, to {ppg} at complete occlusion. The HVPG stays normal throughout, and is {hvpg} at occlusion.",
-   "notes": "Each point is a normal liver with thrombus filling more of the portal vein lumen, the PPG and the HVPG on the same scale. A smaller thrombus barely changes the gradient; a larger one accounts for most of the pressure drop, and complete occlusion raises the PPG about sixfold. The WHVP reflects sinusoidal pressure, downstream of the thrombus. Baveno VIII considers anticoagulation for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein (9.19). The model has no collaterals yet at this point, as in recent PVT. (Baveno VIII 9.19; AASLD 2024 Table 1 puts portal vein thrombosis at the prehepatic level.)",
+   "notes": "Each point is a normal liver with thrombus filling more of the portal vein lumen, the PPG and the HVPG on the same scale. A smaller thrombus barely changes the gradient; a larger one accounts for most of the pressure drop, and complete occlusion raises the PPG about sevenfold. The WHVP reflects sinusoidal pressure, downstream of the thrombus. Baveno VIII considers anticoagulation for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein (9.19). The model has no collaterals yet at this point, as in recent PVT. (Baveno VIII 9.19; AASLD 2024 Table 1 puts portal vein thrombosis at the prehepatic level.)",
    "ask": [
     "A patient with PVT has an HVPG of 3 mmHg. Does that rule out portal hypertension?",
     "No. The thrombus is prehepatic, so the WHVP does not reflect the portal pressure upstream of it."
@@ -739,7 +739,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "pvt-anticoag",
-     "kicker": "Cirrhosis",
+     "kicker": "Carvedilol + anticoagulation",
      "title": "At 6 months",
      "note": [
       "Portal vein recanalized"

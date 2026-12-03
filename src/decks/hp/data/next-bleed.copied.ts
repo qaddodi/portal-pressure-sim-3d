@@ -68,7 +68,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The bleeding has stopped, the portal hypertension has not",
    "line": "One band stopped the bleeding, but the varices are still {varix} and the HVPG {hvpg}. Without secondary prophylaxis, up to 60% rebleed within a year, and the risk is highest in the first 6 weeks.",
-   "notes": "Secondary prophylaxis starts before discharge, within {fact:interval.within-7-days} of admission. The acute treatment did not lower the portal pressure: octreotide is stopped once the bleeding is controlled, and the band treats one varix, not the pressure behind it. He is Child–Pugh B 8 and was not actively bleeding at endoscopy; the criteria are Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding. Patients who had a preemptive TIPS need no further prophylaxis; everyone else needs a plan before discharge. (AASLD 2024, prevention of rebleeding.)",
+   "notes": "Secondary prophylaxis starts before discharge, within {fact:interval.within-7-days} of admission. The acute treatment did not lower the portal pressure: octreotide runs for {fact:bleed.vasoactive.days} and then stops, and the band treats one varix, not the pressure behind it. He is Child–Pugh B 8 and was not actively bleeding at endoscopy; the criteria are Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding. Patients who had a preemptive TIPS need no further prophylaxis; everyone else needs a plan before discharge. (AASLD 2024, prevention of rebleeding.)",
    "ask": [
     "How soon after a variceal bleed should secondary prophylaxis be started, and why?",
     "Within 7 days of admission, because the rebleeding risk is highest in the first 6 weeks."
@@ -95,11 +95,11 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "After the bleed",
    "site": "sin",
    "title": "A fundal bleed would take another path",
-   "line": "A fundal (GOV2 or IGV1) bleed would have two phases: cyanoacrylate for hemostasis, then TIPS or balloon-occluded retrograde transvenous obliteration (BRTO) for secondary prophylaxis.",
+   "line": "A fundal (GOV2 or IGV1) bleed would have two phases: cyanoacrylate for hemostasis, then TIPS for secondary prophylaxis, or balloon-occluded retrograde transvenous obliteration (BRTO) when a TIPS is contraindicated.",
    "notes": "His varices are esophageal, so he undergoes EVL and then takes carvedilol. Such a bleed is high risk, and its phases start in parallel (Baveno VIII Fig. 3, 5.39 to 5.41). In experienced centers the acute phase can be EUS-guided coils with cyanoacrylate. The preemptive TIPS criteria belong to esophageal and GOV1 bleeding, which he did not meet at Child–Pugh B 8 without active bleeding. When neither TIPS nor BRTO is suitable, other endoscopic or surgical options follow after a team discussion. The {talk:gastric-varices} talk follows this path.",
    "ask": [
     "Why does a fundal bleed lead to TIPS or BRTO, when a controlled esophageal bleed in a Child–Pugh B 8 patient without active bleeding does not lead to a preemptive TIPS?",
-    "A fundal (GOV2 or IGV1) bleed is high risk, so secondary prophylaxis is a TIPS or BRTO. For an esophageal bleed the preemptive TIPS needs Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding, or an HVPG {fact:tips.preemptive.hvpg}."
+    "A fundal (GOV2 or IGV1) bleed is high risk, so secondary prophylaxis is a TIPS, or BRTO when a TIPS is contraindicated (Baveno VIII 5.41). For an esophageal bleed the preemptive TIPS needs Child–Pugh C 10 to 13, or B 8 to 9 with active bleeding, or an HVPG {fact:tips.preemptive.hvpg}."
    ]
   },
   {
@@ -206,7 +206,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "Bands slough and the varices recur",
-   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG barely moves, from {hvpg@after} to {hvpg}. Hence endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}.",
+   "line": "Without surveillance for ten months, the varices regrow to {varix} while the HVPG stays high, at {hvpg}. Hence endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every {fact:eradication.every-6-to-12-months}.",
    "notes": "EVL is a local treatment. As long as the portal pressure stays high, portal flow keeps reopening the left gastric (coronary) vein and the esophageal collaterals, and new varices form where the old ones were. Surveillance endoscopy finds them and bands them again. This is why EVL alone is not enough after a bleed. Post-banding ulcers form where the bands slough, and they can bleed. Baveno VIII calls this rare but serious (5.47). Management is individualized: a vasoactive drug, endoscopic hemostasis, a temporary stent or balloon tamponade, and a rescue TIPS when needed. The risk is highest with a MELD score >18 or after emergency banding. There is not enough evidence to give a PPI routinely to prevent these ulcers (5.48). Ulcers are one reason the sessions are spaced {fact:interval.range-1-to-4-weeks} apart. The model loses one banding session's effect about every {fact:banding.every-50-days}, a simplification of how varices return. (AASLD 2024 statement 20.)",
    "ask": [
     "Why do varices recur after eradication by EVL?",
@@ -246,12 +246,12 @@ const DECK_DATA: CopiedDeck = {
     "hvpg"
    ],
    "delta": "after",
-   "cite": "Baveno VIII 4.8, Table 3",
+   "cite": "Baveno VIII 4.8",
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "Carvedilol lowers the pressure behind the varices",
    "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed (secondary prophylaxis) a response is a fall of {fact:nsbb.response.secondary} or an HVPG {fact:nsbb.response.hvpg|pill}; the fall of {fact:nsbb.response.primary} is the primary-prophylaxis rule.",
-   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, with a fall of about 24%; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or AKI develops. (Baveno VIII 4.8, Table 3.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
+   "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, as the fall on the response tile shows; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the systolic blood pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. (Baveno VIII 4.6, 4.8; the response rule is Baveno VI.) The response tile is the third tile on this slide because the fall is the point of it. A beta-blocker does not shrink the varices within days, so the varix is not shown here; in the model it follows the pressure over weeks.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",
     "A fall of {fact:nsbb.response.secondary} from baseline, or to {fact:nsbb.response.hvpg}. The fall of {fact:nsbb.response.primary} is the rule for primary prophylaxis."
@@ -474,7 +474,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "EVL moves the varix down, carvedilol moves him left",
    "line": "EVL shrinks the varix from {varix@after} to {varix@bands} without lowering the HVPG, and ten months later it is back at {varix@slough}. Carvedilol moves him left, to {hvpg@nsbb}.",
-   "notes": "The line is the model's cirrhosis from mild to severe, each point settled for a year, with the varix (left) and its wall stress as a fraction of the rupture stress (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits, in two walks. In the EVL walk, three sessions put the varix below the line, while the HVPG rises to 17.6 mmHg, because obliterating the collateral removes a decompressing route for portal flow. Ten months later the bands have sloughed and the varix is back on the line. With EVL as well his HVPG is {hvpg@both} and the varix {varix@both}; ten months later (the ring) the varix has regrown only to 5.0 mm, because the portal pressure is lower. EVL treats the varix and carvedilol treats the portal pressure. One model patient per point; real patients vary far more. (Baveno VIII 4.8; AASLD 2024 p. 1193.)",
+   "notes": "The line is the model's cirrhosis from mild to severe, each point settled for a year, with the varix (left) and its wall stress as a fraction of the rupture stress (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits, in two walks. In the EVL walk, three sessions put the varix below the line, while the HVPG rises to {hvpg@bands}, because obliterating the collateral removes a decompressing route for portal flow. Ten months later the bands have sloughed and the varix is back on the line. With EVL as well his HVPG is {hvpg@both} and the varix {varix@both}; ten months later (the ring) the varix has regrown only to {varix@held}, because the portal pressure is lower. EVL treats the varix and carvedilol treats the portal pressure. One model patient per point; real patients vary far more. (Baveno VIII 4.8; AASLD 2024 p. 1193.)",
    "ask": [
     "After EVL the varix is smaller and the HVPG has not fallen. Why does the varix recur?",
     "The portal pressure that caused it persists, so portal flow reopens the same collaterals as the bands slough."
@@ -527,7 +527,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "EVL treats the varix, carvedilol treats the portal pressure",
    "line": "EVL obliterates the varices but leaves the portal pressure unchanged, so the varices recur. Carvedilol lowers the pressure and slows recurrence. Rebleeding despite both calls for a TIPS.",
-   "notes": "After a first esophageal variceal bleed: carvedilol (or propranolol) with EVL {fact:bleed.evl.interval} until the varices are eradicated, then surveillance endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the PPG to {fact:ppg.lt-12-mmhg} and carvedilol can be stopped, since AASLD 2024 does not require a beta-blocker after it (stated for gastric varices); portal perfusion of the liver then falls sharply, so HE is the main risk, and rifaximin is considered beforehand. (Baveno VIII 4.13, 6.16; AASLD 2024 statement 39.) The {talk:tips-complete} talk follows the TIPS itself. Fundal varices (GOV2, IGV1) follow another path: cyanoacrylate, BRTO or a TIPS (the {talk:gastric-varices} talk).",
+   "notes": "After a first esophageal variceal bleed: carvedilol (or propranolol) with EVL {fact:bleed.evl.interval} until the varices are eradicated, then surveillance endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the portosystemic gradient (PSG) to {fact:ppg.lt-12-mmhg} and carvedilol can be stopped, since AASLD 2024 does not require a beta-blocker after it (stated for gastric varices); portal perfusion of the liver then falls sharply, so HE is the main risk, and rifaximin is considered beforehand. (Baveno VIII 4.13, 6.16; AASLD 2024 statement 39.) The {talk:tips-complete} talk follows the TIPS itself. Fundal varices (GOV2, IGV1) follow another path: cyanoacrylate, BRTO or a TIPS (the {talk:gastric-varices} talk).",
    "ask": [
     "Which two treatments are first-line after a first variceal bleed?",
     "Carvedilol or propranolol with EVL, repeated {fact:bleed.evl.interval} until the varices are eradicated."
