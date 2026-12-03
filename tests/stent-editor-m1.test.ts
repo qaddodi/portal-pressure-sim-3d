@@ -25,7 +25,7 @@ test('the rows keep the app\'s own type (owner\'s T3, 1 Dec): the name the 12 px
   assert.match(bodyOf(editorCss, '.stent-editor .sr-n'), /font: 600 var\(--fs-12\)[^;]*;[^}]*letter-spacing: var\(--caps-ls\); text-transform: uppercase/);
   assert.match(bodyOf(editorCss, '.stent-editor .sr-v b'), /font: 600 var\(--fs-20\)/);
   assert.match(bodyOf(editorCss, '.stent-editor .sr-ts'), /font: 500 var\(--fs-12\)/);
-  assert.match(bodyOf(editorCss, '.sr-panel .sr-done'), /font: 600 var\(--fs-14\)/);
+  assert.ok(!/sr-done|>Done</.test(panel), 'no Done beside the card\'s X (3 Dec review 06 B-19): a tap on the row folds it');
 });
 
 test('the open row takes the accent on its drawing and name (eased); the editor stands under all three columns, with no fill', () => {

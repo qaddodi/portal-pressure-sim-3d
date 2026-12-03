@@ -11,7 +11,7 @@
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 0.8)), 0 12px 32px -10px rgb(var(--shadow-rgb, 0 0 0) / calc(var(--sa, 0.2) * 1.6)); }
 .ac-card[data-bottom] > .ac-plate { transform-origin: 50% 100%; }
 .ac-card > * { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
-.ac-card > .ac-x { transition: opacity var(--d-small) var(--ease-arrive), background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }
+.ac-card > .ac-x.ac-x { transition: opacity var(--d-small) var(--ease-arrive), background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }
 .ac-card[data-glide] { overflow: visible; }   /* (while the height glides the plate stands outside the card's new box) */
 .ac-card[data-open="true"] { visibility: visible; transform: none; transition-delay: 0s; }
 .ac-card[data-open="true"] > * { opacity: 1; }
@@ -33,9 +33,8 @@
 .ac-grab { display: none; justify-content: center; padding: 6px 0 0; touch-action: none; }
 .ac-grab i { width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 .ac-card[data-bottom] .ac-grab { display: flex; }
-.ac-x { position: absolute; top: 8px; right: 6px; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-3); }
-.ac-x:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
-.ac-x .sh-ic { width: 18px; height: 18px; }
+/* The X is the one close (surface/parts.tsx CloseX: --hit, 36 with a mouse, 44 on touch, no ring; 3 Dec review 06 B-04). Its glyph stays where the 32 px X put it (centre 24 px down, 22 px in), so the name's room is unchanged. */
+.ac-card > .ac-x.ac-x { position: absolute; top: calc(24px - var(--hit) / 2); right: calc(22px - var(--hit) / 2); color: var(--text-3); }
 
 /* the face: the name, the bar or the reading, the readings, the controls, the actions (what the card reads at the top, what it does at the foot) */
 .ac-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 14px; animation: ac-in var(--d-small) var(--ease-arrive) backwards; }
@@ -101,15 +100,15 @@
 /* A two-way (or three-way) choice is told by weight, not by a pill (layout M1, owner 22 Nov 2026; docs/HUMANIZED-DESIGN.md): plain words, the chosen one heavier and darker, the others quiet. The heavy word's width is kept
    by both (data-t), so choosing moves nothing. The same look serves the stent editor's choice (stent/stent-editor.css) and the stent chart's switch (charts/stent/stent.css). */
 .ac-seg { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.ac-card .ac-seg.ac-seg button { position: relative; display: inline-flex; flex-direction: column; align-items: center; flex: none; min-width: 0; min-height: 28px; padding: 0; border: 0; background: none; color: var(--text-3); font-size: var(--t-cap); font-weight: 500; line-height: 28px; white-space: nowrap; }
+.ac-card .ac-seg.ac-seg button { position: relative; display: inline-flex; flex-direction: column; align-items: center; flex: none; min-width: 0; min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--text-3); font-size: var(--t-cap); font-weight: 500; line-height: var(--hit); white-space: nowrap; }
 .ac-card .ac-seg.ac-seg button::before { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
-.ac-card .ac-seg.ac-seg button::after { content: ''; position: absolute; inset: -8px -4px; }   /* (28 px to see, 44 px to tap) */
+/* (each word's box is --hit tall, 44 on touch, as wide as its heavy word: the ring that made 28 px reach 44 is gone, 3 Dec review 06 F2) */
 .ac-card .ac-seg.ac-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 /* the actions: the app's icon and one word, in the accent; taking a device out (Remove) in red at the right */
 .ac-as { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-width: 0; margin-top: 6px; }
 .ac-cs + .ac-as { margin-top: 6px; }
 .ac-body > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
-.ac-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 var(--t-lab) / 1.2 var(--ui); white-space: nowrap; transition: scale var(--d-flip) var(--ease-arrive); }
+.ac-btn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 var(--t-lab) / 1.2 var(--ui); white-space: nowrap; transition: scale var(--d-flip) var(--ease-arrive); }
 .ac-btn:active { scale: 0.96; }
 .ac-btn .ac-ic { width: 18px; height: 18px; color: currentColor; }
 .ac-btn.danger { color: var(--danger); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
@@ -125,11 +124,10 @@
 /* the Details face (2D: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }
 .ac-name-btn .ac-chev { width: 16px; height: 16px; color: var(--text-3); flex: none; }
-.ac-name-btn:hover .ac-chev { color: var(--text); }
+@media (hover: hover) { .ac-name-btn:hover .ac-chev { color: var(--text); } }
 .ac-dhead { display: flex; align-items: flex-start; gap: 6px; min-width: 0; padding-right: 30px; }
-.ac-back { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin: -4px 0 0 -8px; padding: 0; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-2); }
-.ac-back:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
-.ac-back .sh-ic { width: 18px; height: 18px; }
+/* Back is the icon Button (--hit, no ring; 3 Dec review 06 B-04). Its glyph stays where the 32 px Back put it and the title keeps its place: the box grows about the same centre. */
+.ac-back.ac-back { margin: calc(12px - var(--hit) / 2) calc(16px - var(--hit) / 2) 0 calc(8px - var(--hit) / 2); }
 .ac-dtitle { display: flex; flex-direction: column; min-width: 0; }
 .ac-dtitle h2 { margin: 0; }
 .ac-kicker { font-size: var(--t-cap); color: var(--text-3); font-weight: 500; }
@@ -152,6 +150,5 @@
 .ad-scroll::-webkit-scrollbar { display: none; }
 .ad-scroll > :first-child { margin-top: 0; }
 
-.ac-x::after { content: ''; position: absolute; inset: -6px; }   /* (the close button is 32 px: a thumb gets 44) */
 .ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, Switch in surface/Row.tsx, at the row's end) */
 }

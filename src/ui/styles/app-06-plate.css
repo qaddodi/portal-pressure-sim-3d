@@ -323,8 +323,8 @@
 .pt-box canvas { touch-action: pan-y; cursor: crosshair; }
 /* (Pills and small buttons: a finger's tap area reaches 4 px past their top and bottom and 2 px past their sides, over no neighbour: they are 28 to 36 px high.) */
 @media (pointer: coarse) {
-  .ac-btn, .ac-toggle { position: relative; }
-  .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
+  .ac-toggle { position: relative; }
+  .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after; .ac-btn is --hit tall itself, no ring: 3 Dec review 06 F2) */
 }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pt-num { font-size: var(--fs-28); }
 

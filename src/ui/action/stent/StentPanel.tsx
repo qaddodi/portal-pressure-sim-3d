@@ -184,9 +184,9 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
         {/* Keyed by the control alone: a key that moved with the diameter remounted the Diameter slider on every step and the browser dropped the drag. */}
         {/* The lumen sliders follow the diameter by their props. (lint: slider-key-by-value) */}
         <div className="sr-pb">{cells.filter((c) => c.type !== 'seg').map((c) => <SliderCtl key={c.id} v={c} d={d} p={p} />)}</div>
+        {/* (no Done: the card's X is the one close and is never beside a Done; a tap on the row, or Esc, folds it: 3 Dec review 06 B-19) */}
         <div className="sr-foot">
           <div className="sr-fl">{pick ? <SegCtl v={pick} p={p} /> : dia ? <span className="sr-hint">{`${dia.min} to ${dia.max} mm`}</span> : null}</div>
-          <button type="button" className="sr-done" aria-label={`Done with ${r.name}`} onClick={() => choose(r.id)}>Done</button>
         </div>
       </div>
     );

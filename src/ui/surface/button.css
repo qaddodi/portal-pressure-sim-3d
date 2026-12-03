@@ -11,6 +11,8 @@
     border-color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 .ui-b .ui-b-ic { flex: none; width: 16px; height: 16px; }
 .ui-b:not(:disabled):active { scale: .97; }
+/* (the press scale is a move: under Reduce Motion it is not drawn at all, rather than snapping, as .ib's; 3 Dec review 06 B-26) */
+@media (prefers-reduced-motion: reduce) { .ui-b:not(:disabled):active { scale: none; } }
 .ui-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ui-b:disabled { opacity: .45; cursor: default; }
 .ui-b-wide { flex: 1 1 0; }
@@ -26,11 +28,13 @@
 .ui-b-text.ui-b-quiet { color: var(--text-2); }
 @media (hover: hover) { .ui-b.ui-b-text:not(:disabled):hover { background: var(--accent-soft); } }
 .ui-b-text:not(:disabled):active { background: var(--accent-soft); }
-.ui-b-text:disabled { color: var(--text-3); opacity: 1; font-weight: 500; }
+.ui-b-text:disabled { color: var(--text-3); opacity: 1; }   /* (it keeps 600: a lighter weight narrowed the word and moved its row, 3 Dec review 06 B-17) */
 .ui-b.ui-b-text[aria-pressed="true"]:disabled { color: var(--text); }   /* (a text button that is on while the others wait, as IR's Watch row while a procedure plays, keeps its ink: the one that is running reads) */
 /* icon: square, the second text colour */
 .ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
 .ui-b-icon .ui-b-ic { width: 18px; height: 18px; }
+/* the one close (surface/parts.tsx CloseX) keeps the 20 px glyph every X had on its .ib; only its box grew to --hit (3 Dec review 06 F1) */
+.sf-x .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }
 @media (hover: hover) { .ui-b.ui-b-icon:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } }
 .ui-b-icon:not(:disabled):active { background: color-mix(in srgb, var(--text) 10%, transparent); }
 /* danger: a step that cannot be undone */

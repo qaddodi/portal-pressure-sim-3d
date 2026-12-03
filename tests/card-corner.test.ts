@@ -55,3 +55,23 @@ test('the slide scale hands the plate the same corner (--r), never a clamp', () 
   assert.ok(/'--r': `\$\{CARD_R\}px`/.test(readFileSync('src/ui/layout/slide-scale.ts', 'utf8')));
   assert.ok(/const r = CARD_R;/.test(readFileSync('src/ui/cards/CardFrame.tsx', 'utf8')));
 });
+
+test('a block inside a slide card wears --r-inner: no clamp, never a raw corner between 10 px and a bar\'s round end (3 Dec review 09 H6b)', () => {
+  // (the tiles, cells, tables, the objectives box and the quick check's answers were 12 to 22 px clamps, rounder than the 16 px card they sit in; a bar's or a dot's round end, 99 px and over, is not a corner)
+  const IN_CARD = /\.pz[-.\s]|\.pz$|\.pzo-|\.pzt|\.pzc|\.dk-/;
+  // (the compare chips' wrap .pz-ab is the approved chip row; the lip's lower corners are the card's own edge, --r-card's 16)
+  const KEEP = /\.pz-ab$|\.pz-lip::before$/;
+  const bad: string[] = [];
+  let seen = 0;
+  for (const f of walk('src/ui', /\.css$/)) for (const m of strip(readFileSync(f, 'utf8')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1]!.trim().replace(/\s+/g, ' ');
+    if (!IN_CARD.test(sel) || KEEP.test(sel)) continue;
+    for (const d of m[2]!.matchAll(/(?:^|;)\s*border-radius\s*:\s*([^;]+)/g)) {
+      seen++;
+      const v = d[1]!.trim(), px = [...v.matchAll(/(\d+(?:\.\d+)?)px/g)].map((x) => Number(x[1]));
+      if (/clamp\(/.test(v) || px.some((n) => n > 10 && n < 99)) bad.push(`${f}: ${sel.slice(-60)} { border-radius: ${v} }`);
+    }
+  }
+  assert.ok(seen > 20, `the walk found only ${seen} corners inside slide cards`);
+  assert.deepEqual(bad, []);
+});

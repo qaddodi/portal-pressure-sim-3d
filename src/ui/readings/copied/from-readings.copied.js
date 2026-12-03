@@ -247,7 +247,8 @@ export function createFromReadings(ctx) {
         h('dt', {}, 'Cannot explain'), h('dd', {}, f.gaps.length ? f.gaps.map((g) => gapLine(g)).join(' ') : 'Nothing: every reading you entered is within the usual error.'),
         predictLine(f, res).length ? [h('dt', {}, 'Would predict'), h('dd', {}, predictLine(f, res).join(', ') + '. You did not enter these.')] : null),
       disclosure('Limits of the model', () => h('div', { class: 'fr-lim' }, [fam.limits, OUTSIDE[f.id], fam.ev].filter(Boolean).map((t) => h('p', {}, t)))),
-      h('div', { class: 'fr-acts' }, h('button', { type: 'button', class: f.status === 'possible' ? 'ui-b ui-b-secondary' : 'ui-b ui-b-primary', onclick: () => openYours(f) }, 'Open as patient')));
+      // (secondary on every card: several cards can be open at once, and a surface has one primary or none; 3 Dec review 06 B-20)
+      h('div', { class: 'fr-acts' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => openYours(f) }, 'Open as patient')));
     const box = h('div', { class: 'fr-cb' + (open ? ' on' : '') }, detail);
     const art = h('article', { class: 'fr-card', 'data-s': f.status, 'data-f': f.id, 'data-tie': f.tieGroup || null }, head, box);
     head.addEventListener('click', () => {

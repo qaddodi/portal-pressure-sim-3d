@@ -159,7 +159,7 @@
    under them, the biggest drop shaded. The grid letters at the roles' own size times 1.15, as a phone's data card does, not
    the panel's 1.7: at 1.7 the card zoomed itself to half (the title 13.6 px, the subtitles 10.2 px, the readings 27). */
 :is(.pz.stack, .pz.low) .pz-grid { --pk: 1.15; --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk)); --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk)); gap: 6px; }
-:is(.pz.stack, .pz.low) .pz-cell { display: block; padding: 7px 12px 4px; border-radius: 12px; line-height: 1.25; --ch-cap: var(--s-cap); --ch-lab: var(--s-lab); }
+:is(.pz.stack, .pz.low) .pz-cell { display: block; padding: 7px 12px 4px; border-radius: var(--r-inner); line-height: 1.25; --ch-cap: var(--s-cap); --ch-lab: var(--s-lab); }
 :is(.pz.stack, .pz.low) .pz-cell .pz-cell-k .pz-kick { font-size: var(--s-cap); letter-spacing: var(--caps-ls); }
 :is(.pz.stack, .pz.low) .pz-cell-t { font: 600 var(--s-lab)/1.25 var(--font-display); color: var(--text-2); }
 /* (A phone's row ends in the case's HVPG and PPG as two pills, tinted as the chart's brackets and pills rate them (Mohammad, 23 Oct: "for the phone
@@ -254,7 +254,7 @@
 .pz.stack .pz-check { --pzc-fs: var(--s-lab); font-size: var(--pzc-fs); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */
 .pz-check li { position: relative; grid-column: 1; counter-increment: pzc; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-check li:first-child { border-top: 0; }
-.pzc-q { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 0 .8em; padding: .6em .2em; border-radius: 12px; transition: none; }
+.pzc-q { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 0 .8em; padding: .6em .2em; border-radius: var(--r-inner); transition: none; }
 .pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -407,11 +407,12 @@
 .pz-jump { position: absolute; left: 50%; bottom: max(88px, calc(max(var(--pz-cm, 0px), calc(var(--safe-b) + 8px)) + 52px)); translate: -50% 0; width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-3); pointer-events: auto; overflow: hidden; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 .pz-jump.pz-leave { opacity: 0; transform: translateY(8px); }
 .pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--t-lab) var(--font-ui); color: var(--text-2); }
+.pzj-h .sf-x { margin-block: calc(var(--sp-1) / -4); }   /* (the one close is --hit, 36 with a mouse, where its .ib was 34: the head keeps its 52 px) */
 .pzj-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
 .pzj-list h3 { margin: 12px 10px 4px; font: 600 var(--t-cap)/1.3 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .pzj-list .n { min-width: 2ch; text-align: right; font: 500 var(--t-name)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 @media (pointer: coarse) {
-  .pzj-h .ib { width: 44px; height: 44px; margin-block: -2px; }   /* (the header keeps its height) */
+  .pzj-h .sf-x { margin-block: -2px; }   /* (the header keeps its height) */
 }
 .pz.stack .pz-jump { left: 8px; right: 8px; width: auto; translate: none; bottom: calc(72px + var(--pz-sb)); max-height: min(calc(100% - 96px - max(0px, var(--pz-sb) - 20px)), calc(100% - 80px - var(--pz-sb) - var(--safe-t))); }   /* (the height gives back what --pz-sb lifts the bottom by above 20 px: in Safari on a home-indicator iPhone a long list's top and its close button were 30 px off the screen; and its top stays 8 px under the status bar or island where the page runs beneath it) */
 /* The words, the data card and the full-width panel never scroll, on any screen: what does not fit is made to fit
@@ -461,14 +462,14 @@
 .pz-outline ol li { counter-increment: pzo; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); align-items: baseline; padding: .5em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-outline ol li:first-child { border-top: 0; padding-top: .1em; }
 .pz-outline ol li::before { content: counter(pzo, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
-.pzo-obj { padding: clamp(14px, calc(2.2 * var(--pzh)), 26px) clamp(16px, calc(2.2 * var(--pzh)), 28px); border-radius: clamp(14px, calc(1.8 * var(--pzh)), 22px); background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
+.pzo-obj { padding: clamp(14px, calc(2.2 * var(--pzh)), 26px) clamp(16px, calc(2.2 * var(--pzh)), 28px); border-radius: var(--r-inner); background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
 .pzo-obj h2.pz-sub::after { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .pz-outline ul { gap: .75em; }
 .pz-outline ul li { position: relative; padding-left: 1.7em; }
 .pz-outline ul li::before { content: ""; position: absolute; left: .3em; top: .28em; width: .32em; height: .6em; border: solid var(--accent); border-width: 0 .14em .14em 0; transform: rotate(45deg); }
 .pz.stack .pz-outline { --pzo-fs: calc(var(--s-body) * .85); gap: 14px; }   /* (a phone: the outline's words a little smaller) */
 .pz.stack .pz-panel[data-visual="outline"] .pz-dtitle { font-size: calc(var(--s-big) * .85); }
-.pz.stack .pzo-obj { padding: 12px 14px; border-radius: 14px; }
+.pz.stack .pzo-obj { padding: 12px 14px; border-radius: var(--r-inner); }
 /* A phone on its side (844 x 390): the outline slide's panel is 316 px tall, its lettering never under 12 px and never zoomed to fit (a fit that zoomed it had taken the Outline to 8.7 px, the deck sweep, 19 Nov 2026), so its
    room is made by layout: the deck's title one line at the big size, the outline and the objectives side by side, the lists a little closer. */
 :where(:root[data-layout="phone-side"]) .pz-outline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px 22px; }
@@ -476,7 +477,7 @@
 :where(:root[data-layout="phone-side"]) .pz-panel[data-visual="outline"] .pz-dtitle { font-size: var(--s-big); max-width: none; text-wrap: balance; }
 :where(:root[data-layout="phone-side"]) .pz-outline h2.pz-sub { margin-bottom: .4em; }
 :where(:root[data-layout="phone-side"]) .pz-outline ol li { padding: .3em 0; }
-:where(:root[data-layout="phone-side"]) .pzo-obj { padding: 8px 14px 6px; border-radius: 14px; }
+:where(:root[data-layout="phone-side"]) .pzo-obj { padding: 8px 14px 6px; border-radius: var(--r-inner); }
 :where(:root[data-layout="phone-side"]) .pz-outline ul { gap: .3em; }
 :where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
 .app.pz-hi .pzt-r { align-self: center; padding: .22em .7em; border-radius: var(--r-pill); background: var(--text-2); color: var(--surface); transition: none; }

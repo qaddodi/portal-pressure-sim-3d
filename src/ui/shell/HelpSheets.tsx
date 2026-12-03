@@ -51,7 +51,7 @@ export function HelpRows() {
           }} />,
           // the tutorial PDF sits right under the Guide (docs/tutorial.md; owner 1 Dec: linked beside the beta guides, which stay)
           // Touch sits right under the keys: what a finger does, as the keys' page says what a keyboard does
-          ...(p.label === 'Keyboard shortcuts' ? [<MenuItem key="Touch" icon="info" label="Touch" onClick={() => openGuide('touch')} />] : []),
+          ...(p.label === 'Keyboard shortcuts' ? [<MenuItem key="Touch" icon={HELP_ICON.Touch} label="Touch" onClick={() => openGuide('touch')} />] : []),
           ...(p.label === 'Guide' ? [<MenuItem key="Tutorial" icon="learn" label="Tutorial" onClick={() => { useShell.getState().close(); openTutorial(); }} />] : []),
         ])}
       </MenuGroup>

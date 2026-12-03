@@ -5,7 +5,7 @@
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
 import { PANEL_FITS, stopsFor, stopVars } from '../surface/sheet-stops.ts';
-import { SheetGrab } from '../surface/parts.tsx';
+import { CloseX, SheetGrab } from '../surface/parts.tsx';
 import { SwitchNum } from '../patients/SwitchNum.tsx';
 import { useActionRoom, cardMaxHeight } from './action-room.ts';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
@@ -243,7 +243,7 @@ export function ActionCard() {
       <SheetGrab label="Resize the card" onGrab={sheet.grab} bar={false} />
       {shown && (face === 'details' && card && sel ? <DetailsFace key={`d-${shown.key}`} sel={sel} onBack={() => setFace('card')} />
         : <Face key={shown.key} card={shown} bottom={bottom} onKeys={onKeys} onDetails={card && hasDetails ? () => setFace('details') : null} />)}
-      <button type="button" className="ac-x" aria-label="Close" title="Close (Esc)" onClick={() => void close()}><Icon n="close" /></button>
+      <CloseX className="ac-x" onClose={() => void close()} />
     </section>
   );
 }
