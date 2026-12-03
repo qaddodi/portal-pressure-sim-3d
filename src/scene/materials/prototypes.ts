@@ -14,11 +14,13 @@ import { HALO_FLAGS } from '../highlight.ts';
 import { STRAND_LINES_FLAGS, STRAND_LINES_FS, STRAND_LINES_VS } from '../lobule/strands.ts';
 import { ORGAN_MASK_FLAGS, ORGAN_MASK_VARIANTS, organMaskFs, organMaskVs } from '../organs/glow-mask.ts';
 
-/** One triangle with the attributes any of these shaders declares (a program's compile reads none of them). */
-const triangle = (extra: readonly [string, number][] = []): BufferGeometry => {
+/** One triangle with the attributes any of these shaders declares (a program's compile reads none of them).
+ *  Whether it has a NORMAL is part of the program's key (three's vertexNormals), so a stand-in carries a normal only when the real geometry does
+ *  (`normal: false` for the Circuit's resistor ribbons and the Lobule's strand lines: a stand-in with one compiled a program the real one never used, 3 Dec). */
+const triangle = (extra: readonly [string, number][] = [], o: { normal?: boolean } = {}): BufferGeometry => {
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
-  g.setAttribute('normal', new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  if (o.normal !== false) g.setAttribute('normal', new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
   g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
   for (const [name, size] of extra) g.setAttribute(name, new Float32BufferAttribute(new Array<number>(3 * size).fill(0), size));
   return g;
@@ -35,7 +37,8 @@ export function programPrototypes(shared: CelShared): Group {
     root.add(o);
   };
   // the Circuit's resistor ribbons (made when the Circuit first opens)
-  add('circuit resistors', triangle(), new ShaderMaterial({ name: 'circuit resistors', vertexShader: RES_VS, fragmentShader: RES_FS, ...RESISTOR_FLAGS, uniforms: {} }));
+  add('circuit resistors', triangle([['aA', 3], ['aB', 3], ['aS', 2]], { normal: false }),
+    new ShaderMaterial({ name: 'circuit resistors', vertexShader: RES_VS, fragmentShader: RES_FS, ...RESISTOR_FLAGS, uniforms: {} }));
   // an organ's glow mask (made when an organ is first lit: organs/glow-mask.ts)
   // (one per variant: a part with an open end carries esoA, the placed stomach cutA; glow-mask.ts organMaskVs)
   for (const [esoA, cutA] of ORGAN_MASK_VARIANTS) {
@@ -47,7 +50,7 @@ export function programPrototypes(shared: CelShared): Group {
   add('bleed jet ink', triangle([['tang', 3], ['ik', 1]]), new ShaderMaterial({ name: 'bleed jet ink', vertexShader: JET_INK_VS, fragmentShader: JET_INK_FS, ...JET_INK_FLAGS, uniforms: {} }));
   // the Lobule's strand lines (made when the first plate brings their centre lines, after the splash: strand-lines.ts;
   // their shaders live in strands.ts, which the boot loads anyway, so that module stays lazy)
-  add('lobule strand lines', triangle([['aN', 2], ['aS', 3], ['aC', 3]]),
+  add('lobule strand lines', triangle([['aN', 2], ['aS', 3], ['aC', 3]], { normal: false }),
     new ShaderMaterial({ name: 'lobule strand lines', vertexShader: STRAND_LINES_VS, fragmentShader: STRAND_LINES_FS, ...STRAND_LINES_FLAGS, uniforms: {} }));
   return root;
 }

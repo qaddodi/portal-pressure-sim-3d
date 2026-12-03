@@ -14,7 +14,7 @@ import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, flaggedStations, freeSet, keep
 import { NO_EXTRAS, WIDEST, reservedDelta, readingLensOf, type Extras } from './readings.ts';
 import { LabelFader, easeMove, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
-import { type Form, type Item, type Placement, type SolveInput, STAY, boxOf, solve } from './solver.ts';
+import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
 import { vesselLines } from './vessel-lines.ts';
 import { STATIONS, figureCourses, type Station } from './stations.ts';
@@ -24,7 +24,7 @@ import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
 import { dockKey, type Dock } from './key-dock.ts';
 import { setKeyRoom } from './probe-boxes.ts';
-import { RoomFade } from './ride.ts';
+import { RoomFade, SolveJob } from './ride.ts';
 import { STENT_IDS, STENT_STATIONS, COMPACT_W as STENT_COMPACT, geoFrac, geoLines, geoSets, geoSize, encodeGeo, pointName, type StentView, type StentId } from './stent-labels.ts';
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
 import type { Rect, Viewport } from '../../ui/layout/device.ts';
@@ -36,6 +36,12 @@ import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, type CathFr
 
 export interface LabelDeps {
   now(): number;
+  /**
+   * How long one frame may spend on placing the names (ms): a placement larger than that is carried over the next frames,
+   * the names already standing keep their places meanwhile. Absent: placed in the frame that asked, whole (a node test).
+   * The page gives ride.ts SOLVE_BUDGET_MS: on an iPhone one placement held a frame for 98 to 115 ms in the Lobule dive (3 Dec ?perf, "most in tags").
+   */
+  solveBudgetMs?: number;
   /** A scene point on the canvas now, CSS px. */
   project(p: Vector3, out: { x: number; y: number }): { x: number; y: number };
   cameraMoving(): boolean;
@@ -572,9 +578,10 @@ export class LabelController {
       for (const [id, m] of next) this.metas.set(id, m);
       // the catheter's cards stand first (cath.ts: the 2D app's own placing, clear of the cards and the key); the stations keep clear of them
       this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
-      this.solveNow(metas, view, [...blockers, ...this.show.boxes], still ? STAY : Infinity);
-      if (keyBox) this.wants.set('key', { p: { id: 'key', form: 0, dx: keyBox.x0, dy: keyBox.y0, w: keyBox.x1 - keyBox.x0, h: keyBox.y1 - keyBox.y0, leader: false, au: 0.5 }, dim: false });
+      // (a placement is a job: it runs on in the next frames when it does not fit this frame's share (deps.solveBudgetMs); a newer one replaces one still running)
+      this.solveJob = new SolveJob(this.solveSteps(metas, view, [...blockers, ...this.show.boxes], still ? STAY : Infinity, keyBox));
     }
+    if (this.solveJob && this.solveJob.run(d.solveBudgetMs ?? Infinity) !== null) this.solveJob = null;
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
 
     // 3. fades (the catheter's cards have their own: the 2D app's timings)
@@ -652,7 +659,7 @@ export class LabelController {
     }
     this.room.prune(this.fader.frame);
     for (const id of this.ringK.keys()) if (!this.fader.frame.has(id)) this.ringK.delete(id);
-    return busy || hold || this.dirty || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
+    return busy || hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
   }
 
   /** What a label says beside its name, drawn: the words it had when it was placed (its box is that wide), the number and the badge's text from now. A form that has let the unit, badge and alert go says none of them. */
@@ -697,7 +704,13 @@ export class LabelController {
     return m.station.node ? fmtPressure(d.pressure(m.station.node), null, false) : '';
   }
 
-  private solveNow(metas: Meta[], view: Box, blockers: Box[], stay: number): void {
+  /** The placement in progress (tick), or null. */
+  private solveJob: SolveJob<true> | null = null;
+  /** Whether a placement is still being worked out over frames (the layer keeps asking for frames meanwhile). */
+  get solving(): boolean { return this.solveJob !== null; }
+  /** The names' placement, in steps a frame's share can end at (the solver's own, solver.ts solveSteps):
+   *  the wants are replaced only when it is done, so the names standing keep their places meanwhile. */
+  private *solveSteps(metas: Meta[], view: Box, blockers: Box[], stay: number, keyBox: Box | null): Generator<void, true, void> {
     const d = this.deps;
     const items: Item[] = [];
     const lines: [number, number, number, number][] = [];
@@ -736,8 +749,9 @@ export class LabelController {
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;
     for (const it of items) { const st = this.fader.frame.get(it.id); if (st && st.alpha > 0 && st.ref.form >= 0) it.was = { form: st.ref.form, dx: st.ref.dx, dy: st.ref.dy, au: st.ref.au }; }
     const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, ...(why ? { why } : {}) };
+    yield;
+    let res: Solved = yield* solveSteps(input);
     this.solvedFrom = input;
-    let res = solve(input);
     // one unit rule for the figure (unit-rule.ts): its reading labels all say the unit or none does. Where a label of the key's unit stands bare the key says it; where the key says none, the labels
     // are tried again all with the unit (when nothing is lost for it), and only then all bare.
     {
@@ -745,11 +759,11 @@ export class LabelController {
       let at: readonly Item[] = items;
       // (where the key says no unit, a figure with any bare reading label is tried again with the unit on every one of them, when nothing is lost for it)
       if (keyUnit(this.state.key) == null && unitCounts(at, res.placed).bare > 0) {
-        const withUnit: SolveInput = { ...input, items: unitItems(items, full) }, tried = solve(withUnit);
+        const withUnit: SolveInput = { ...input, items: unitItems(items, full) }, tried: Solved = yield* solveSteps(withUnit);
         if (tried.placed.length >= res.placed.length && unitCounts(withUnit.items, tried.placed).bare === 0) { this.solvedFrom = withUnit; res = tried; at = withUnit.items; }
       }
       // (else all bare: where the key says the unit that is the rule, and where it says none it is the last resort)
-      if (mixedUnits(at, res.placed)) { const again: SolveInput = { ...input, items: bareItems(items, full) }; this.solvedFrom = again; res = solve(again); }
+      if (mixedUnits(at, res.placed)) { const again: SolveInput = { ...input, items: bareItems(items, full) }; res = yield* solveSteps(again); this.solvedFrom = again; }
     }
     if (why) for (const p of res.placed) if (p.leader) console.info('[anatomy-labels]', p.id, 'form', p.form, 'dx,dy', Math.round(p.dx), Math.round(p.dy), 'near spots lost to', JSON.stringify(why.get(p.id) ?? {}));
     this.dropped = res.dropped; this.hiddenIds = res.hidden;
@@ -766,6 +780,8 @@ export class LabelController {
       wants.set(p.id, { p, dim, key: m ? `${p.form}|${m.vkey}|${m.rev ? 1 : 0}` : '', look: m ? lookKey(snap!.tone, snap!.tinted, snap!.gate) : '', snap });
     }
     this.wants = wants;
+    if (keyBox) this.wants.set('key', { p: { id: 'key', form: 0, dx: keyBox.x0, dy: keyBox.y0, w: keyBox.x1 - keyBox.x0, h: keyBox.y1 - keyBox.y0, leader: false, au: 0.5 }, dim: false });
+    return true;
   }
 
   /** The room the catheter's cards use: the figure's free room (between the cards the screen carries), inside the view (the 2D app's `lim` and `top`: the

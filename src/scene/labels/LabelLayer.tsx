@@ -1,6 +1,7 @@
 // The label layer: the figure's station pills, their leaders, the catheter's reading cards and the colour key, drawn as DOM over the canvas
 // and moved by the clock. React builds the skeleton once; the clock's `tags` phase writes transform and opacity straight on the elements
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
+import { SOLVE_BUDGET_MS } from './ride.ts';
 import { makeMeasure } from './measure.ts';
 import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -141,6 +142,8 @@ export function LabelLayer() {
     const measure = makeMeasure();
     const deps: LabelDeps = {
       now: () => clock.now(),
+      // (a placement runs a few ms a frame, as the Lobule's and the Circuit's captions do: whole, it held an iPhone frame for 98 to 115 ms in the Lobule dive, 3 Dec)
+      solveBudgetMs: SOLVE_BUDGET_MS,
       project: (p, out) => sceneApi.project(p, out),
       cameraMoving: () => sceneApi.cameraMoving,
       free: () => rectToBox(ui.getState().boxes.free),

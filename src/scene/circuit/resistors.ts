@@ -98,7 +98,7 @@ export function resRank(key: ResKey): number {
 }
 
 /** The ribbons of polylines as geometry: four vertices to a segment, in the group's local scene units. */
-function ribbons(polys: readonly (readonly number[])[], z: number): BufferGeometry {
+export function ribbons(polys: readonly (readonly number[])[], z: number): BufferGeometry {
   let segs = 0;
   for (const p of polys) segs += Math.max(0, p.length / 2 - 1);
   const aA = new Float32Array(segs * 12), aB = new Float32Array(segs * 12), aS = new Float32Array(segs * 8), ix = new Uint32Array(segs * 6);

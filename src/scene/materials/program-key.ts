@@ -20,6 +20,8 @@ export function programKey(object: Object3D, material: Material): string {
     // (three keys a program on whether its geometry HAS a position attribute (hasPositionAttribute):
     // a mesh whose geometry is still empty at the boot's compile built a program its drawn geometry never uses)
     g?.getAttribute?.('position') ? '' : 'nopos',
+    // (and on whether it has a normal (vertexNormals): a stand-in triangle with normals for a geometry without them compiled a program nothing drew with, 3 Dec)
+    g?.getAttribute?.('normal') ? 'vnorm' : '',
     m.vertexColors ? 'vcol' : '', m.vertexColors && colour && colour.itemSize === 4 ? 'valpha' : '',
     m.side === 2 ? 'double' : '', m.side === 1 ? 'back' : '',
     (m as { flatShading?: boolean }).flatShading ? 'flat' : '', m.premultipliedAlpha ? 'premul' : '', opaque ? 'opaque' : '', m.alphaToCoverage ? 'a2c' : '', m.toneMapped ? 'tone' : '', m.dithering ? 'dither' : '',

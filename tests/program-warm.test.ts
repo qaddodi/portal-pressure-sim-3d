@@ -66,7 +66,10 @@ test('the stand-ins are on the scene graph (hidden), each one wears its material
   // the resistor layer's own material has the stand-in's program
   const real = (new ResistorLayer() as unknown as { material(): ShaderMaterial }).material();
   const stand = protos.getObjectByName('prototype/circuit resistors') as Mesh;
-  assert.equal(programKey(stand, stand.material as ShaderMaterial), programKey(stand, real));
+  // (against a REAL ribbon geometry: whether it has normals is in the key, and the stand-in's triangle had them while the ribbons do not, 3 Dec)
+  const { ribbons } = await import('../src/scene/circuit/resistors.ts');
+  const { Mesh: MeshOf } = await import('three');
+  assert.equal(programKey(stand, stand.material as ShaderMaterial), programKey(new MeshOf(ribbons([[0, 0, 1, 1]], 0), real), real));
   // the clot is the vein's own pixels: its uniforms are on the vein's program already, so a clot that comes adds nothing to compile
   const vein = sc.vesselObject('PV_TRUNK')!;
   assert.ok(vein.toon.uniforms.clotA && vein.toon.uniforms.clotP, 'the vein\'s program carries the clot uniforms');
