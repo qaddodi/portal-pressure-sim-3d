@@ -18,7 +18,7 @@
 .pz-prail-box { transition: opacity var(--d-small) var(--ease); }
 .pz-prail-box[data-why] { opacity: .5; }
 .pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: var(--r-inner); background: var(--text); color: var(--surface); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
-.pz-prail-go svg { width: 18px; height: 18px; fill: currentColor; }
+.pz-prail-go svg { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .pz-prail-go:active:not(:disabled) { scale: .94; }
 @media (prefers-reduced-motion: reduce) { .pz-prail-go:active:not(:disabled) { scale: none; } }   /* (a press scale is a move: not drawn under Reduce Motion, 3 Dec review 06 B-26) */
 .pz-prail-go:disabled { opacity: .4; cursor: default; }

@@ -42,7 +42,7 @@ function Panel({ d, onBack }: { d: Details; onBack(): void }) {
   return (
     <div className="ac-body ac-details" data-key={d.key}>
       <div className="ac-dhead">
-        <Button kind="icon" icon="arrow-left" className="ac-back" aria-label={WORDS.back} title={WORDS.back} onClick={onBack} />
+        <Button kind="icon" icon="chev-left" className="ac-back" aria-label={WORDS.back} title={WORDS.back} onClick={onBack} />
         <div className="ac-dtitle"><span className="ac-kicker">{d.kicker}</span><h2 className="ac-name" title={d.title}>{d.title}</h2></div>
       </div>
       <div className="ad-scroll">

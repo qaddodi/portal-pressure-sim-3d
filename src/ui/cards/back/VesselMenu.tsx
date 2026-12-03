@@ -7,6 +7,7 @@ import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
+import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import './flip.css';   // (the button and the list are drawn here; Tests > Doppler opens before any card back, so without this its chevron had no size)
 import { CHECK } from '../../surface/Row.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
@@ -62,7 +63,7 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   return (
     <>
       <button ref={btn} type="button" className={className ? `wg-vbtn ${className}` : 'wg-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel" onClick={toggle}>
-        <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS['chev-down']} /></svg>
       </button>
       {p.shown ? createPortal(
         <div ref={pop} data-popup data-glass className={`wg-vmenu${p.leaving ? ' leaving' : ''}`}

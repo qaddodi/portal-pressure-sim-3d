@@ -22,7 +22,7 @@ import { usePanelSheet } from '../surface/use-sheet.ts';
 import { stopsFor, type Detent } from '../surface/sheet-stops.ts';
 import { readPlace } from '../layout-snap.ts';
 
-const LOOK_ICON: Record<string, string> = { circuit: 'circuit-map', lobule: 'lobule-hex', sinusoid: 'lobule-hex', anatomic: 'body-fig', endoscopy: 'scope-ring' };
+const LOOK_ICON: Record<string, string> = { circuit: 'circuit-map', lobule: 'lobule-hex', sinusoid: 'sinusoid', anatomic: 'body-fig', endoscopy: 'endoscope' };
 
 /** The shot the figure takes at a stop, as shot.ts takes it: a view the figure cannot draw yet stands on the whole body. */
 export function shotNow(stop: Stop, ready: Readonly<Record<string, boolean>>): Stop['shot'] {
@@ -73,7 +73,7 @@ function ShotLine({ s, moved, back }: { s: StopShown; moved: boolean; back(): vo
   const ready = useShell((x) => x.ready);
   return (
     <p className="cs-shot">
-      <Icon n="camera" />
+      <Icon n="view" />
       <span>{moved ? CASE.moved : shotWords(shotNow(s.stop, ready))}</span>
       {moved && <Button kind="text" className="cs-link" onClick={back}>{CASE.back}</Button>}
     </p>
@@ -116,7 +116,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
             <h2 className="cs-title">{s.stop.title}</h2>
-            <Go s={s} short>{moved && <Button kind="text" icon="camera" onClick={back}>{CASE.back}</Button>}</Go>
+            <Go s={s} short>{moved && <Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button>}</Go>
           </>}
         </section>
       )}
@@ -173,7 +173,7 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
         <div className="cs-words">{m && m.type !== 'quiet' && m.type !== 'trimmed' ? <MomentWords m={m} v={cv.v} say={s.stop.say} /> : null}</div>
         <Go s={s} short />
         {n > 0 ? <button type="button" className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
-          <Icon n={up ? 'chev-down' : 'camera'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
+          <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
           : <ShotLine s={s} moved={moved} back={back} />}
       </>}
       <div ref={more} className="cs-more" data-up={up || undefined}>

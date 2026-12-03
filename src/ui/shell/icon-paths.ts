@@ -8,8 +8,10 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   clot: 'M3 7h18M3 17h18M8.5 12c0-1.8 1.4-2.8 3-2.6 1-.9 3.2-.6 3.8.9 1.2.6 1 2.9-.5 3.3-1 1.1-3.3 1-4 .1-1.4 0-2.3-.7-2.3-1.7z',
   // Fibrosis slider
   fibrosis: 'M3 6c6 0 9 6 18 6M3 12h18M3 18c6 0 9-6 18-6',
-  // TIPS, DIPS, surgical shunts, Add shunt
+  // TIPS, DIPS, Stent open, a stent's Diameter
   stent: 'M3.5 8h17M3.5 16h17M4.5 8l2.6 8 2.6-8 2.6 8 2.6-8 2.6 8 2.6-8',
+  // Surgical shunts, Add shunt: a short bridge joining two veins
+  shunt: 'M3 5.5h18M3 18.5h18M8 5.5l4.5 13M12 5.5l4.5 13',
   // Band ligation
   band: 'M3 9h18M3 15h18M12 5.5c1.1 0 2 2.9 2 6.5s-.9 6.5-2 6.5-2-2.9-2-6.5.9-6.5 2-6.5z',
   // BRTO, plug, splenic embolisation
@@ -20,18 +22,18 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   catheter: 'M7 3v6a4 4 0 0 0 4 4h3.5a3.5 3.5 0 0 1 3.5 3.5V17M18 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   // Doppler tab and card
   doppler: 'M8.5 3h7l-1.5 5h-4zM7.5 11.5a6 6 0 0 0 9 0M5 14.5a9.5 9.5 0 0 0 14 0M2.8 17.6a13 13 0 0 0 18.4 0',
-  // Endoscopy tab and endoscope
-  endoscope: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM16.5 8h.01',
+  // Endoscopy: the Tests tab, the action card verb and the stop's endoscopy view (the scope: a bending tube, its tip and lens)
+  endoscope: 'M4 18.5c0-6.5 3.5-9.5 9-9.5h2.5M15.5 5.5h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3zM18 9h.01',
   // Paracentesis, glue injection
   needle: 'M16 5l3 3-9 9-3-3zM17.5 6.5l2-2M18 3l3 3M8.5 15.5L4 20M13 8l1.5 1.5M11 10l1.5 1.5',
-  // Play, Present, Resume
+  // Play, Present, Resume, a step rail's Play and the menu's talk rows
   play: 'M8 5.5v13l11-6.5z',
   // Play (time-lapse)
   playlapse: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z',
   // Pause
   pause: 'M8.5 5.5v13M15.5 5.5v13',
-  // Jump ahead
-  ffwd: 'M4 7l7.5 5L4 17zM12.5 7L20 12l-7.5 5z',
+  // Jump ahead (opens the jump sheet): From readings' clock with its arrow turning forward
+  jump: 'M20.5 12a8.5 8.5 0 1 1-2.5-6M21 3.5V8h-4.5M12 8v4l3 2',
   // Undo
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   // Redo
@@ -46,8 +48,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
   // Tests
   gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M6.5 9.5l1 1M12 6.5V8M17.5 9.5l-1 1',
-  // Treat, diuretics
-  pill: 'M8.5 15.5l7-7a3.5 3.5 0 0 1 5 5l-7 7a3.5 3.5 0 0 1-5-5zM12 12l4 4',
+  // Treat, diuretics (ink centred on 12, 12)
+  pill: 'M6 13l7-7a3.5 3.5 0 0 1 5 5l-7 7a3.5 3.5 0 0 1-5-5zM9.5 9.5l4 4',
   // Settings
   gear: 'M18.31 10.05L20.8 10.12L20.8 13.88L18.31 13.95L17.84 15.08L19.55 16.9L16.9 19.55L15.08 17.84L13.95 18.31L13.88 20.8L10.12 20.8L10.05 18.31L8.92 17.84L7.1 19.55'
     + 'L4.45 16.9L6.16 15.08L5.69 13.95L3.2 13.88L3.2 10.12L5.69 10.05L6.16 8.92L4.45 7.1L7.1 4.45L8.92 6.16L10.05 5.69'
@@ -60,8 +62,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   chart: 'M4 4v16h16M8 15l3.5-4 3 2.5L19 8',
   // Compare
   compare: 'M3.5 5.5h17v13h-17zM12 5.5v13M8.5 10l-2 2 2 2M15.5 10l2 2-2 2',
-  // Zoom into the sinusoid
-  explore: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8M7.5 10.5h6M10.5 7.5v6',
+  // The sinusoid (view and verb): two cell plates with the channel and its red cells between
+  sinusoid: 'M3 4h18v4.5H3zM9 4v4.5M15 4v4.5M3 15.5h18V20H3zM9 15.5V20M15 15.5V20M7 12h.01M12 12h.01M17 12h.01',
   // Present tab, presenter view
   projector: 'M3.5 4.5h17v11h-17zM9 20h6M12 15.5V20',
   // Patients tab
@@ -98,29 +100,31 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   minus: 'M5 12h14',
   // Turn the circuit upright
   rotate: 'M4 11h9v9H4zM8 6.5c4.5-2 10 .5 11 6M16.5 10.5l2.5 2.5 2-3',
-  // Fit the figure
-  fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9.5 9.5h5v5h-5z',
-  // Full screen, enlarge a card
+  // Fit the figure (sized between two bars)
+  fit: 'M4 4v16M20 4v16M8 12h8M10.5 9.5L8 12l2.5 2.5M13.5 9.5L16 12l-2.5 2.5',
+  // Full screen (the browser's)
   fullscreen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  // Enlarge a card
+  enlarge: 'M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6',
   // Shrink a card
-  shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  shrink: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
   // Close a surface, End talk
   close: 'M6 6l12 12M18 6L6 18',
   // Chosen, done
   check: 'M5 12.5l4.5 4.5L19 7.5',
-  // Open a list
+  // Open a list, Pull down for less
   'chev-down': 'M6 9l6 6 6-6',
   // Next, go in
   'chev-right': 'M9 6l6 6-6 6',
-  // Previous
+  // Pull up: look closer here
+  'chev-up': 'M6 15l6-6 6 6',
+  // Previous, and every back: a menu or Treat page, a card's back face, Back to this view, Back to the case
   'chev-left': 'M15 6l-6 6 6 6',
-  // Back to the card
-  'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
   // Menu
   menu: 'M4 7h16M4 12h16M4 17h16',
   // More views
   more: 'M6 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM18 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z',
-  // Cirrhosis, liver, FibroScan pane
+  // Cirrhosis, liver
   liver: 'M3 8.5c3-3 11-3.5 16.5-2.5 1.5.3 1.8 1.8.6 2.8-2.6 2.2-6.5 5.5-10.5 7.6-2.7 1.4-5 .6-6.1-1.6C2.4 12.8 2 10 3 8.5z',
   // A vein (recruited, present, left gastric, short gastric, splenic)
   vessel: 'M12 21v-7.5M12 13.5C12 9 8.5 7 6 3.5M12 13.5c0-3.5 3-6 6-8.5',
@@ -136,9 +140,9 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z',
   // FibroScan (tab and verb)
   fibroscan: 'M9.5 3h5v8a2.5 2.5 0 0 1-5 0zM12 13.5V16M4 20h16M8 17.5c2.7-1.3 5.3-1.3 8 0',
-  // Show frame rate, frame breakdown
+  // Show frame rate
   frames: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4',
-  // A stop's other looks (fallback)
+  // A stop's shot line, a stop's other looks (fallback)
   view: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   // Blur effect
   glass: 'M4 4h16v16H4zM8 15l7-7M11 17l6-6',
@@ -188,14 +192,20 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   'skip-back': 'M6 5v14M19 5.5v13L9 12z',
   // Case bar: next stop
   'skip-next': 'M18 5v14M5 5.5v13L15 12z',
-  // Look closer: a view
-  'scope-ring': 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   // Look closer: the circuit
   'circuit-map': 'M5 7h14M5 17h14M5 7v10M19 7v10',
   // Look closer: the anatomy
   'body-fig': 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 9h8l-1 6h-2l-1 6-1-6H9z',
-  // Stop recording
-  stop: 'M7 7h10v10H7z',
+  // Stop recording (the menu row and the mark beside the gear)
+  stop: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5h5v5h-5z',
+  // Record window
+  record: 'M3.5 7h11v10h-11zM14.5 10.5l6-3.5v10l-6-3.5z',
+  // Show frame breakdown: stacked bars, one per part of the frame
+  breakdown: 'M5.5 13H9v7H5.5zM5.5 9H9v4H5.5zM10.5 7H14v13h-3.5zM10.5 4H14v3h-3.5zM15.5 11H19v9h-3.5zM15.5 8H19v3h-3.5z',
+  // Stent card rows (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle
+  'stent-dia': 'M3 5.5H21M3 18.5H21M12 8.5V15.5M9.5 10.5L12 8L14.5 10.5M9.5 13.5L12 16L14.5 13.5',
+  'stent-end': 'M3 5.5H15C17 5.5 18 8 21 8M3 18.5H15C17 18.5 18 16 21 16',
+  'stent-waist': 'M3 5.5H7.5C10 5.5 10 9.5 12 9.5C14 9.5 14 5.5 16.5 5.5H21M3 18.5H7.5C10 18.5 10 14.5 12 14.5C14 14.5 14 18.5 16.5 18.5H21',
   // Remove, take down
   remove: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
 };

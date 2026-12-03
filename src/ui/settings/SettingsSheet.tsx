@@ -33,7 +33,7 @@ import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../r
 import { useTalkOn } from '../../state/deck.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 
-const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'frames', 'Reset everything…': 'reset' };
+const ICON: Record<string, string> = { 'Send feedback': 'mail', Help: 'help', 'Enter full screen': 'fullscreen', 'Blur effect': 'glass', 'Sharp while moving': 'motion', 'Keyboard shortcuts': 'keyboard', 'Advanced physiology': 'sliders', 'Show frame rate': 'frames', 'Show frame breakdown': 'breakdown', 'Reset everything…': 'reset' };
 const SWITCH: Record<string, 'blur' | 'sharpMoving' | 'keys' | 'showFps' | 'showBreakdown'> = { 'Blur effect': 'blur', 'Sharp while moving': 'sharpMoving', 'Keyboard shortcuts': 'keys', 'Show frame rate': 'showFps', 'Show frame breakdown': 'showBreakdown' };
 
 function Switch({ row }: { row: Row }) {
@@ -131,7 +131,7 @@ function RecordRow({ touch }: { touch: boolean }) {
   const label = recordRow(phase, RECORD), kb = touch || phase !== 'idle' ? null : '⌥⇧R';
   return (
     <MenuItem
-      icon={on ? 'stop' : 'projector'} label={label} kb={kb} title={on ? RECORD.stopHint : RECORD.hint}
+      icon={on ? 'stop' : 'record'} label={label} kb={kb} title={on ? RECORD.stopHint : RECORD.hint}
       className={on ? 'rec-on' : undefined} onClick={() => { void toggleRecording(); }}
     />
   );

@@ -7,6 +7,7 @@ import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf, pillExtra } from '../layout/plan.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
 import { Icon } from '../shell/icons.tsx';
+import { ICON_PATHS } from '../shell/icon-paths.ts';
 import { barControls } from '../shell/features.ts';
 import { layoutNow } from '../layout/layout-class.ts';
 import { opener } from '../surface/kinds.ts';
@@ -16,10 +17,9 @@ import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
-// the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
-const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
+// the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CHEVRON[icon]} /></svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[icon]} /></svg>
 );
 
 /** The 2D app's pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.

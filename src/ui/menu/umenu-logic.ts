@@ -28,7 +28,7 @@ export function filterRows<T extends Findable>(rows: T[], query: string): Set<T>
 export function emptyNote(tab: 'present' | 'patients', here: number, there: number, query: string): { show: boolean; text: string; other: string } {
   const other = tab === 'present' ? 'patients' : 'present';
   const word = other === 'patients' ? (there === 1 ? 'patient matches' : 'patients match') : (there === 1 ? 'presentation matches' : 'presentations match');
-  return { show: !!wordsOf(query).length && here === 0, text: tab === 'present' ? 'No presentation matches.' : 'No patient matches.', other: there ? `${there} ${word} ›` : '' };
+  return { show: !!wordsOf(query).length && here === 0, text: tab === 'present' ? 'No presentation matches.' : 'No patient matches.', other: there ? `${there} ${word}` : '' };
 }
 
 /** menu.js stepping with the arrow keys over the visible rows: the next index, or -1 for "back to the search field". */
@@ -76,5 +76,5 @@ export function emptyNoteOf(tab: MenuTabId, counts: Record<MenuTabId, number>, q
   let best: MenuTabId | null = null;
   for (const t of MENU_TABS) if (t !== tab && counts[t] > 0 && (best == null || counts[t] > counts[best])) best = t;
   const n = best ? counts[best] : 0;
-  return { show: !!wordsOf(query).length && counts[tab] === 0, text: NONE_HERE[tab], other: best ? `${n} ${MATCH_WORD[best][n === 1 ? 0 : 1]} ›` : '', otherTab: best };
+  return { show: !!wordsOf(query).length && counts[tab] === 0, text: NONE_HERE[tab], other: best ? `${n} ${MATCH_WORD[best][n === 1 ? 0 : 1]}` : '', otherTab: best };
 }

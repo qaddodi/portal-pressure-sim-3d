@@ -123,10 +123,10 @@ test('the search finds a history by its name, its path, its state and its story,
   assert.deepEqual([...filterRows(rows, 'budd')].map((r) => r.key), ['hist-bcs']);
   assert.deepEqual([...filterRows(rows, 'paracentesis')].map((r) => r.key), ['hist-ascites'], 'a path word finds it');
   assert.ok([...filterRows(rows, 'tips')].length >= 3);
-  assert.equal(emptyNoteOf('histories', { present: 0, patients: 2, histories: 0 }, 'x').other, '2 patients match ›');
+  assert.equal(emptyNoteOf('histories', { present: 0, patients: 2, histories: 0 }, 'x').other, '2 patients match');
   assert.equal(emptyNoteOf('histories', { present: 0, patients: 2, histories: 0 }, 'x').otherTab, 'patients');
-  assert.equal(emptyNoteOf('present', { present: 0, patients: 1, histories: 3 }, 'x').other, '3 histories match ›', 'the list with the most');
-  assert.equal(emptyNoteOf('present', { present: 0, patients: 0, histories: 1 }, 'x').other, '1 history matches ›');
+  assert.equal(emptyNoteOf('present', { present: 0, patients: 1, histories: 3 }, 'x').other, '3 histories match', 'the list with the most');
+  assert.equal(emptyNoteOf('present', { present: 0, patients: 0, histories: 1 }, 'x').other, '1 history matches');
   assert.equal(emptyNoteOf('histories', { present: 0, patients: 0, histories: 0 }, 'x').text, 'No history matches.');
   assert.equal(emptyNoteOf('histories', { present: 0, patients: 0, histories: 0 }, '').show, false);
   assert.equal(emptyNoteOf('present', { present: 0, patients: 2, histories: 0 }, 'x').text, emptyNote('present', 0, 2, 'x').text, 'the same words as the two-list note');

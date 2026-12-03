@@ -133,7 +133,7 @@ export function procedures(): Proc[] {
       env.say(on ? T.dipsHave : T.dipsDone);
     } },
     // The surgical shunts, each its own order. A tap makes the shunt and shows its vessel, whose card takes it down.
-    ...SURGICAL.map((s): Proc => ({ id: s.id, icon: 'stent', label: s.proc ? P[s.proc as keyof typeof P].label : s.label, long: s.proc ? P[s.proc as keyof typeof P].long : s.label, sub: s.sub, placed: s.on, run: (env) => { placeShunt(env, s.id); } })),
+    ...SURGICAL.map((s): Proc => ({ id: s.id, icon: 'shunt', label: s.proc ? P[s.proc as keyof typeof P].label : s.label, long: s.proc ? P[s.proc as keyof typeof P].long : s.label, sub: s.sub, placed: s.on, run: (env) => { placeShunt(env, s.id); } })),
     { id: 'brto', icon: 'occlude', ...proc('brto'), sub: SUB.brto, placed: (p) => closedBy(p, 'brto'), run: (env) => { closeShunt(env, 'brto'); } },
     // (owner, 2 Dec 2026: the other two ways to close the gastrorenal shunt are orders of their own; the model closes the same vessel, C5, and the patient records which way: `occludedBy`)
     ...(['parto', 'carto'] as const).map((how): Proc => ({

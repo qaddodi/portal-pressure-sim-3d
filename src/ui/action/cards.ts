@@ -134,7 +134,7 @@ function edgeCard(e: Edge): Card {
     get: (p) => p.thrombus[id] || 0, set: (p, v) => { if (v <= 0.004) delete p.thrombus[id]; else p.thrombus[id] = +v.toFixed(2); }, hist: `${e.label}: thrombus`,
     info: 'Occlusive thrombus. With anticoagulation it recanalizes slowly on the disease clock.' };
   // (Shown on a portal vessel or a systemic vein that can start a shunt.)
-  const shunt: Verb = { type: 'button', id: 'shunt', label: 'Add shunt', short: 'Shunt', icon: 'stent', run: (a) => a.feature('shunt', 'Add shunt') };
+  const shunt: Verb = { type: 'button', id: 'shunt', label: 'Add shunt', short: 'Shunt', icon: 'shunt', run: (a) => a.feature('shunt', 'Add shunt') };
   let kicker: string, span: SpanDef | null = spanOfEdge(e);
   const portalSide = touches(SHUNT_PORTAL as string[], e);
   // (The TIPS and the DIPS read their own line under the stent's picture: no flow, velocity and diameter tiles above it.)
@@ -321,7 +321,7 @@ function lobuleCards(): Map<string, Card> {
   for (const part of ['sin', 'an']) {
     const first = part === 'an' ? W.AN_A : W.SIN_A;
     add(part, part === 'an' ? 'Sinusoidal anastomosis' : 'Sinusoid', { value: lpressure(`l:${part}`, (m) => m.P2), verbs: [about((m, o) => { o.push(first); if (m.fibSin > 0.1) o.push(W.SIN_FIB); if (m.congU > 0.1) o.push(W.SIN_CONG); }),
-      { type: 'button', id: 'sinusoid', label: 'Open the sinusoid', short: 'Sinusoid', icon: 'explore', opens: 'sinusoid', run: (a) => a.feature('view:sinusoid', 'Open the sinusoid') },
+      { type: 'button', id: 'sinusoid', label: 'Open the sinusoid', short: 'Sinusoid', icon: 'sinusoid', opens: 'sinusoid', run: (a) => a.feature('view:sinusoid', 'Open the sinusoid') },
       FIB.sin, CIRRHOSIS, stat('Into the central vein', (m) => fixed(m.P3, 'mmHg')), stat('Sinusoidal flow', (m) => pct(m.flow))] });
   }
   add('cv', 'Central vein', { value: lpressure('l:cv', (m) => m.P3), status: (env) => (L(env).congU > 0.1 ? ST.CONGESTED : null),

@@ -268,7 +268,7 @@
 @media (hover: hover) { .um-row { --hv-bg: var(--surface-2); } .um-row:hover::before { opacity: 1 } }
 .um-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .um-t { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: break-word; }   /* (a long title wraps to a second line, whole, never cut with "…": sweep, 16 Oct; the row grows to hold it) */
-.um-play { width: var(--ic-s); height: var(--ic-s); margin: 0 -2px; flex: none; color: var(--text-3); fill: currentColor; stroke: none; transition: none; }
+.um-play { width: var(--ic-s); height: var(--ic-s); margin: 0 -2px; flex: none; color: var(--text-3); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; transition: none; }
 .um-row.pv-on .um-play { color: var(--accent); }
 @media (hover: hover) { .um-row:hover .um-play { color: var(--accent); } }
 /* (From readings' rewind is an open stroke glyph: the play rows' fill drew it as a broken wedge, 3 Dec review 06 B-06) */

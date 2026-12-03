@@ -26,17 +26,15 @@ import { EDITOR_ROWS, CAPTION, LUMEN, lumLo, mm1, rowValue, tileWords } from './
 import { VESSEL_KEYS } from './vessel-keys.copied.ts';
 import { SliderRow } from '../../controls/SliderRow.tsx';
 import { reduced } from '../../a11y/motion.ts';
+import { Icon } from '../../shell/icons.tsx';
 
 
 /** A row's own small drawing of what it sets (owner's T3, 1 Dec 2026): a tube with its width measured, a tube narrowing at its end, a tube pinched in the middle. Stroke only, in the row's colour. */
-const GLYPH: Record<string, string> = {
-  dia: 'M3 5.5H21M3 18.5H21M12 8.5V15.5M9.5 10.5L12 8L14.5 10.5M9.5 13.5L12 16L14.5 13.5',
-  end: 'M3 5.5H15C17 5.5 18 8 21 8M3 18.5H15C17 18.5 18 16 21 16',
-  waist: 'M3 5.5H7.5C10 5.5 10 9.5 12 9.5C14 9.5 14 5.5 16.5 5.5H21M3 18.5H7.5C10 18.5 10 14.5 12 14.5C14 14.5 14 18.5 16.5 18.5H21',
-};
+// (the drawings live in the family, shell/icon-paths.ts `stent-dia` / `stent-end` / `stent-waist`, at its 1.8 stroke: icon fixes sheet, 3 Dec 2026, card 16)
+const GLYPH: Record<string, string> = { dia: 'stent-dia', end: 'stent-end', waist: 'stent-waist' };
 function RowGlyph({ id }: { id: string }) {
-  const d = GLYPH[id];
-  return d ? <svg className="sr-g" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg> : null;
+  const n = GLYPH[id];
+  return n ? <Icon n={n} className="sr-g" /> : null;
 }
 
 

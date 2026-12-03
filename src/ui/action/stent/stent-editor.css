@@ -13,7 +13,7 @@
 .stent-editor .sr-row:active { opacity: .6; transition-duration: 0s; }
 .stent-editor .sr-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 6px; }
 .stent-editor .sr-n { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 var(--fs-12)/16px var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); white-space: nowrap; transition: color var(--d-small) var(--ease); }
-.stent-editor .sr-g { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.stent-editor .sr-g { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .stent-editor .sr-row[aria-expanded="true"] .sr-n { color: var(--accent-ink); }
 /* (a narrow card: the drawing stands over the name, so no name is clipped) */
 @container (max-width: 440px) { .stent-editor .sr-n { flex-direction: column; gap: 2px; } }

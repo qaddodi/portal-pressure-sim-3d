@@ -36,7 +36,7 @@
 .dop-inv > i { font-style: normal; font-size: 1.25em; line-height: 1; }
 .dop-inv > .dop-lbl { display: none; }
 .dop-btns > .dop-sweep { justify-content: flex-start; width: 68px; height: var(--hit); flex: 0 0 68px; }
-.dop-sweep > .ic { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.dop-sweep > .ic { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .dop-sweep > .dop-sweep-label { flex: 0 0 24px; text-align: left; }
 /* a narrow instrument (a phone's sheet, a phone on its side): the head draws closer */
 @container dop (max-width: 420px) {

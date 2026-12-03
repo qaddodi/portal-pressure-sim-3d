@@ -47,7 +47,7 @@ export function CaseOwnLine({ away }: { away: boolean }) {
   return (
     <div className="cs-own" data-glass data-open={open} role="group" aria-label="Your own course" inert={!open}>
       <span className="cs-own-w"><b>Your own course</b> from Day {Math.round(kept.current ?? 0)}</span>
-      <Button kind="secondary" icon="undo" className="cs-own-back" onClick={back}>Back to the case</Button>
+      <Button kind="secondary" icon="chev-left" className="cs-own-back" onClick={back}>Back to the case</Button>
     </div>
   );
 }

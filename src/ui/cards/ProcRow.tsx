@@ -5,6 +5,7 @@
 // (ui/deck/procs-link.ts); the button is the same press for a hand on the card. What the row says is ui/cards/proc-rail.ts (tests/proc-rail.test.ts).
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { observeThenFit } from '../layout/fit-later.ts';
+import { Icon } from '../shell/icons.tsx';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
@@ -12,10 +13,8 @@ import { useProc, NO_PROC } from '../deck/procs-state.ts';
 import { playProcedure } from '../deck/procs-link.ts';
 import { fitRailName, railOf } from './proc-rail.ts';
 
-const ICON = {
-  play: <path d="M8 5.5v13l10.5-6.5z" />,
-  replay: <path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v2.6L8 6.3 12 3z" />,
-};
+// The button draws the family's own stroke glyphs (icon fixes sheet, 3 Dec 2026, card 1): Play's outline, and Restart for Replay as the play bar does.
+const ICON = { play: 'play', replay: 'restart' } as const;
 
 export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   const i = deck.slides.findIndex((x) => x.id === slide.id), cs = i < 0 ? null : copiedOf(deck.id)?.slides[i];
@@ -45,7 +44,7 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
     <div className="pz-prail-box" role="group" aria-label={`${st.name}, step by step: Next plays each step`} {...(r.why ? { 'data-why': r.why, title: r.why } : {})}>
     <div className="pz-prail">
       <button type="button" className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">{ICON[r.icon]}</svg>
+        <Icon n={ICON[r.icon]} />
       </button>
       <span className="pz-prail-track" data-scrub="" style={track} role="list" aria-hidden={n < 2 ? true : undefined}>
         <i className="pz-prail-line" />

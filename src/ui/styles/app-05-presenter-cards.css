@@ -195,7 +195,7 @@
 .pz.stack .pz-bar.idle { opacity: 1; pointer-events: auto; transform: none; }
 /* (The phone's pill looks small, 38 px tall with the count and the two buttons close together (Mohammad, 15 Oct), but every button keeps its 44 px tap box: a negative margin pulls the box's spare 3 to 4 px over the pill's own edge.) */
 .pz.stack .pz-bar .ib { width: 44px; min-width: 0; height: 44px; margin: -4px -3px; }
-.pz.stack .pz-bar .ib :is(svg, .ic) { width: 18px; height: 18px; }
+.pz.stack .pz-bar .ib :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 .pz.stack .pz-bar button.pzb-n { min-width: 5em; min-height: 44px; margin-block: -4px; padding: 0 4px; font-size: calc(var(--s-body) * .9); font-variant-numeric: tabular-nums; }   /* (room for "10 / 13": the pill keeps one width on every slide) *//* An upright tablet uses the phone's compact table (one line per row, no sideways scroll), drawn larger. */
 :where(:root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
 :where(:root[data-layout="tablet-tall"]) .pz-table tr { grid-template-columns: minmax(10rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); }

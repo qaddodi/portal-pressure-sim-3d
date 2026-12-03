@@ -58,7 +58,7 @@ export function FlipButton({ face, onFlip }: { face: 'front' | 'back'; onFlip():
     <button
       type="button" className="wg-flip" title="Card settings" aria-label={face === 'front' ? 'Card settings' : 'Back to the card'}
       onClick={onFlip} onPointerDown={(e) => e.stopPropagation()}
-    ><Icon n={face === 'front' ? 'sliders' : 'arrow-left'} /></button>
+    ><Icon n={face === 'front' ? 'sliders' : 'chev-left'} /></button>
   );
 }
 

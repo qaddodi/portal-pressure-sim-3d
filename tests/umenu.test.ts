@@ -20,9 +20,9 @@ test('fold and the search match as the 2D menu does', () => {
 });
 
 test('the "nothing here" note counts the other tab, as 2D words it', () => {
-  assert.deepEqual(emptyNote('present', 0, 2, 'x'), { show: true, text: 'No presentation matches.', other: '2 patients match ›' });
-  assert.equal(emptyNote('patients', 0, 1, 'x').other, '1 presentation matches ›');
-  assert.equal(emptyNote('present', 0, 1, 'x').other, '1 patient matches ›');
+  assert.deepEqual(emptyNote('present', 0, 2, 'x'), { show: true, text: 'No presentation matches.', other: '2 patients match' });
+  assert.equal(emptyNote('patients', 0, 1, 'x').other, '1 presentation matches');
+  assert.equal(emptyNote('present', 0, 1, 'x').other, '1 patient matches');
   assert.equal(emptyNote('present', 3, 1, 'x').show, false);
   assert.equal(emptyNote('present', 0, 0, '').show, false, 'an empty field never says nothing matches');
 });

@@ -32,7 +32,7 @@
 .ui-b.ui-b-text[aria-pressed="true"]:disabled { color: var(--text); }   /* (a text button that is on while the others wait, as IR's Watch row while a procedure plays, keeps its ink: the one that is running reads) */
 /* icon: square, the second text colour */
 .ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
-.ui-b-icon .ui-b-ic { width: 18px; height: 18px; }
+.ui-b-icon .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }   /* (20 px on the icon ladder 16/20/24: icon fixes sheet, 3 Dec 2026) */
 /* the one close (surface/parts.tsx CloseX) keeps the 20 px glyph every X had on its .ib; only its box grew to --hit (3 Dec review 06 F1) */
 .sf-x .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }
 @media (hover: hover) { .ui-b.ui-b-icon:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); } }

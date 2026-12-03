@@ -343,7 +343,7 @@
 .pz.pz-wide .pz-data.pz-zoomable > .pz-dh > .pz-zbtn { display: grid; place-items: center; position: absolute; right: calc((8px - var(--hit) / 2) / var(--pz-z, 1)); top: 50%; translate: 0 -50%; width: calc(var(--hit) / var(--pz-z, 1)); height: calc(var(--hit) / var(--pz-z, 1)); margin: 0; padding: 0; border: 0; border-radius: calc(8px / var(--pz-z, 1)); background: none; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
 /* (Enlarge is --hit, 36 with a mouse and 44 on touch, about the glyph's same centre, and its box shows on press: it was 24 px with an invisible ring, 3 Dec review 06 F2) */
 .pz-zbtn:not(:disabled):active { color: var(--text); background: var(--hairline); }
-.pz-zbtn :is(svg, .ic) { width: calc(15px / var(--pz-z, 1)); height: calc(15px / var(--pz-z, 1)); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.pz-zbtn :is(svg, .ic) { width: calc(var(--ic-s) / var(--pz-z, 1)); height: calc(var(--ic-s) / var(--pz-z, 1)); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .pz-zbtn :is(svg, .ic):last-child { display: none; }
 @media (hover: hover) { .pz-zbtn:hover { color: var(--text); background: var(--hairline); } }
 .pz-zbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

@@ -98,7 +98,7 @@ export function createFromReadings(ctx) {
   /** A closed line that opens its content under it (the limits of the model, how readings are compared). */
   function disclosure(label, make) {
     const box = h('div', { class: 'fr-cb' }, h('div', {}, make()));
-    const btn = h('button', { type: 'button', class: 'fr-dh', 'aria-expanded': 'false' }, h('span', {}, label), h('span', { class: 'fr-chev', 'aria-hidden': 'true' }));
+    const btn = h('button', { type: 'button', class: 'fr-dh', 'aria-expanded': 'false' }, h('span', {}, label), svgIcon('chev-right', 'fr-chev'));
     const item = h('div', { class: 'fr-disc' }, btn, box);
     btn.addEventListener('click', () => { const on = !box.classList.contains('on'); btn.setAttribute('aria-expanded', String(on)); fold(item, box, on); });
     return item;
@@ -147,7 +147,7 @@ export function createFromReadings(ctx) {
     const kids = [
       dots, still.el, h('p', { class: 'fr-q' }, st.q), h('p', { class: 'fr-small' }, st.sub),
       // (Nothing entered yet, first step: a way in for a learner who has no patient to type: a textbook case, or one to guess. Review T1, T2.)
-      state.step === 0 && !state.edit && !Object.keys(state.raw).length ? h('button', { type: 'button', class: 'fr-try', onclick: () => { state.view = 'cases'; show(); } }, h('span', {}, h('b', {}, 'No patient to enter?'), h('i', {}, 'Try a textbook case, or guess one')), h('span', { class: 'fr-chev', 'aria-hidden': 'true' })) : null,
+      state.step === 0 && !state.edit && !Object.keys(state.raw).length ? h('button', { type: 'button', class: 'fr-try', onclick: () => { state.view = 'cases'; show(); } }, h('span', {}, h('b', {}, 'No patient to enter?'), h('i', {}, 'Try a textbook case, or guess one')), svgIcon('chev-right', 'fr-chev')) : null,
       h('div', { class: 'fr-rows' }, st.keys.map((k) => (READINGS[k].kind === 'grade' ? gradeRow(k) : numRow(k)))),
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       // (the foot stays on screen while the rows scroll, so Next is never below the fold or under the keyboard: review U6)
@@ -233,7 +233,7 @@ export function createFromReadings(ctx) {
       h('span', { class: 'fr-ct' }, h('b', {}, fam.label), ok ? h('span', { class: 'fr-rate' }, ratingShort(f)) : null),
       h('span', { class: 'fr-st' }, (ok ? STATUS_WORD[f.status] : 'Closest fit') + (n > 1 ? ` · ${n === 2 ? 'two' : 'three'} lesions` : '')),
       ok ? h('span', { class: 'fr-bar', 'aria-hidden': 'true' }, bar) : null,
-      fitChips(f, res), h('span', { class: 'fr-why1' }, lead), h('span', { class: 'fr-chev', 'aria-hidden': 'true' }));
+      fitChips(f, res), h('span', { class: 'fr-why1' }, lead), svgIcon('chev-right', 'fr-chev'));
     const bands = bandsOf(f.best.pred, fam);
     const detail = h('div', { class: 'fr-cd' },
       why.length > 1 ? h('ul', { class: 'fr-why' }, why.slice(1).map((t) => h('li', {}, t))) : null,
@@ -273,7 +273,7 @@ export function createFromReadings(ctx) {
     else if (known && why[k]) note = `Not used: ${why[k]}`;
     else if (derived) note = `${DERIVED[k].note}, not typed`;
     const row = h('button', { type: 'button', class: 'fr-rv', 'data-k': k, 'data-s': known ? (bad || why[k] ? 'off' : 'on') : 'derived', 'aria-label': `${r.label}: ${known ? typed(k) : 'made from two pressures'}. Change` },
-      h('span', { class: 'fr-rl' }, h('b', {}, r.label), note ? h('i', {}, note) : null), val, h('span', { class: 'fr-chev', 'aria-hidden': 'true' }));
+      h('span', { class: 'fr-rl' }, h('b', {}, r.label), note ? h('i', {}, note) : null), val, svgIcon('chev-right', 'fr-chev'));
     row.addEventListener('click', () => editReading(k, 'review'));
     return h('li', {}, row);
   }
@@ -345,7 +345,7 @@ export function createFromReadings(ctx) {
       h('p', { class: 'fr-small' }, 'Each is a textbook set of readings. The search puts the right scenario among its leaders; the model has no patient behind it.'),
       h('button', { type: 'button', class: 'ui-b ui-b-primary fr-guessgo', onclick: () => startCase(TRY_CASES[Math.floor(Math.random() * TRY_CASES.length)], true) }, 'Guess one first'),
       h('div', { class: 'fr-rg' }, h('ul', {}, TRY_CASES.map((c) => h('li', {}, h('button', { type: 'button', class: 'fr-rv', 'data-case': c.id, onclick: () => startCase(c, false) },
-        h('span', { class: 'fr-rl' }, h('b', {}, c.label), h('i', {}, `${Object.keys(c.readings).length} readings`)), h('span', {}), h('span', { class: 'fr-chev', 'aria-hidden': 'true' })))))),
+        h('span', { class: 'fr-rl' }, h('b', {}, c.label), h('i', {}, `${Object.keys(c.readings).length} readings`)), h('span', {}), svgIcon('chev-right', 'fr-chev')))))),
       h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'steps'; show(); } }, 'Back'))));
   }
   function startCase(c, guess) {

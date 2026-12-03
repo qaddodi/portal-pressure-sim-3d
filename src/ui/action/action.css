@@ -110,7 +110,7 @@
 .ac-body > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
 .ac-btn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 var(--t-lab) / 1.2 var(--ui); white-space: nowrap; transition: scale var(--d-flip) var(--ease-arrive); }
 .ac-btn:active { scale: 0.96; }
-.ac-btn .ac-ic { width: 18px; height: 18px; color: currentColor; }
+.ac-btn .ac-ic { width: var(--ic-m); height: var(--ic-m); color: currentColor; }
 .ac-btn.danger { color: var(--danger); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
 /* The card's actions (Remove, Doppler, Shunt, IR…) are one row of equal columns on every card, side or sheet, each icon attached to its word and centred in its column. A column is never narrower than its icon and word
    (min-width: max-content), so when they do not fit one row the last wrap to the next line instead of printing over each other (the Mac's TIPS card, 22 Nov 2026). The row outranks the 2D stent rule's fixed grid

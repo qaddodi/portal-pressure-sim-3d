@@ -5,7 +5,7 @@
   border-radius: 8px; color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move);
 }
 @media (hover: hover) { .wg-flip:hover { color: var(--text); } }
-.wg-flip :is(svg, .sh-ic, .ic) { width: 18px; height: 18px; }   /* (the app's own icon set: Settings sliders on the face, the left arrow on the back; not a refresh arrow, external review #11) */
+.wg-flip :is(svg, .sh-ic, .ic) { width: var(--ic-m); height: var(--ic-m); }   /* (the app's own icon set: Settings sliders on the face, the back chevron on the back; not a refresh arrow, external review #11) */
 
 .wg-back { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
 .wg-row { flex: 1 1 0; max-height: 64px; min-height: var(--hit, 36px); display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--hairline); }

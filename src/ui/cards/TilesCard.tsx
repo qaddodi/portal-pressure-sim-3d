@@ -133,7 +133,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
         ))}
       </span>
       {onZoom && <button type="button" className="pz-zbtn" aria-label={zoomed ? 'Shrink this card' : 'Enlarge this card'} aria-expanded={zoomed}
-        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="fullscreen" /><I n="shrink" /></button>}
+        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="enlarge" /><I n="shrink" /></button>}
     </div>
   );
 }
