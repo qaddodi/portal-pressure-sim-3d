@@ -10,8 +10,8 @@ import { buildInfo } from '../packet/sources.ts';
 import { pace, combine, sequenceOn } from './progress.ts';
 
 import { clock, type TimerId } from '../../../clock/frame.ts';
-export const DEFAULT_SIZES = ['iphone', 'ipad-portrait', 'ipad', 'mac'];
-export const ALL_SIZES = ['iphone', 'iphone-landscape', 'ipad-portrait', 'ipad', 'mac-short', 'mac'];
+export const DEFAULT_SIZES = ['iphone', 'iphone-max', 'ipad-portrait', 'ipad', 'mac'];
+export const ALL_SIZES = ['iphone', 'iphone-max', 'iphone-landscape', 'iphone-max-landscape', 'ipad-portrait', 'ipad', 'mac-short', 'mac'];
 /** A frame that says nothing for this long is taken to have died (a tab kill, a crash, a page that never booted). */
 /** The speeds the banner offers, each with what it is good for (the report says what a speed leaves out). */
 export const SPEEDS: { n: number; label: string; hint: string }[] = [

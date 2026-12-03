@@ -7,8 +7,11 @@ import { DEVICES, GALLERY_DEVICES, deviceOf } from '../src/ui/debug/devices.ts';
 import { debugPage } from '../src/ui/debug/flags.ts';
 
 test('the frame offers the 2D app\'s gallery devices, each turnable one way back', () => {
-  assert.deepEqual(Object.keys(FRAME_DEVICES), ['mac', 'mac-short', 'ipad', 'ipad-portrait', 'iphone', 'iphone-landscape']);
-  assert.equal(FRAME_DEVICES.iphone!.w, 390); assert.equal(FRAME_DEVICES.iphone!.h, 844);
+  assert.deepEqual(Object.keys(FRAME_DEVICES), ['mac', 'mac-short', 'ipad', 'ipad-portrait', 'iphone', 'iphone-landscape', 'iphone-max', 'iphone-max-landscape']);
+  // the phones are the iPhone 18 Pro (402 x 874) and Pro Max (440 x 956); never a smaller one (his ruling, 2 Dec)
+  assert.equal(FRAME_DEVICES.iphone!.w, 402); assert.equal(FRAME_DEVICES.iphone!.h, 874);
+  assert.equal(FRAME_DEVICES['iphone-max']!.w, 440); assert.equal(FRAME_DEVICES['iphone-max']!.h, 956);
+  for (const d of DEVICES) if (d.phone) assert.ok(d.w >= 402 || d.h >= 402, `${d.id} is no smaller than a Pro`);
   assert.equal(FRAME_DEVICES.ipad!.w, 1180); assert.equal(FRAME_DEVICES['ipad-portrait']!.h, 1180);
   for (const d of GALLERY_DEVICES) if (d.turn) assert.equal(deviceOf(d.turn)!.turn, d.id, `${d.id} turns to ${d.turn} and back`);
   assert.ok(DEVICES.find((d) => d.id === 'mac-xl' && !d.gallery), 'the full-screen Mac is a size only some tools want');

@@ -51,7 +51,7 @@ export async function runHere(depth: 'quick' | 'full', ui: { status(s: string): 
   const taps = startTaps(window, speed);
   const total = planTotal(depth);
   const w = innerWidth, h = innerHeight;
-  const dev = ['iphone', 'iphone-landscape', 'ipad', 'ipad-portrait', 'mac', 'mac-short'].map((id) => deviceOf(id)!).find((d) => d.w === w && d.h === h);
+  const dev = ['iphone', 'iphone-max', 'iphone-landscape', 'iphone-max-landscape', 'ipad', 'ipad-portrait', 'mac', 'mac-short'].map((id) => deviceOf(id)!).find((d) => d.w === w && d.h === h);
   const size = { id: dev?.id ?? `${w}x${h}`, w, h, dpr: devicePixelRatio };
   try {
     const data = await runAudit(plan(depth, (s) => notes.push(s), (c) => coverage.push(c), (p) => sequenceProofs.push(p)), {
