@@ -7,7 +7,6 @@
 import './boot/started.ts';
 import { appStylesReady } from './boot/styles.ts';
 import { isPreview } from './ui/debug/gate.ts';
-import { isFrameRequest } from './ui/debug/frame/request.ts';
 import { flagOn, flagValue, debugPage, auditPage } from './ui/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
@@ -38,14 +37,6 @@ async function plain(): Promise<boolean> {
     const { run } = await import('./ui/deck/presenter-window.ts');
     await styles;
     run();
-    return true;
-  }
-  // ?debug=frame (the preview copy and a local run only): the device frame, an outer page that holds the app in one iframe at a phone's or iPad's size. It starts no app.
-  if (DEBUG && isPreview() && isFrameRequest(location.search)) {
-    const { bootFrame } = await import('./ui/debug/frame/frame.ts');
-    await styles;
-    plainPage();
-    bootFrame();
     return true;
   }
   // ?audit on a Mac (the preview copy and a local run only): the self-test's outer page, which holds the app in sized frames one after the other. It starts no app itself.

@@ -38,7 +38,6 @@ export const FLAGS: readonly Flag[] = Object.freeze([
   { id: 'noglass', group: 'Pages', gate: 'local' },
   { id: 'zoom2d', group: 'Pages', gate: 'local' },
   { id: 'look', group: 'Pages', gate: 'local' },
-  { id: 'twod', group: 'Pages', gate: 'local' },
   { id: 'capture', group: 'Open', gate: 'local' },
   { id: 'liver', group: 'Open', gate: 'local' },
   { id: 'only', group: 'Pages', gate: 'local' },
@@ -52,7 +51,7 @@ export const FLAGS: readonly Flag[] = Object.freeze([
 ]);
 
 /** `?debug` is the one name for the debug page; its value says which form. `?gallery` and `?check` are the old spellings and hear the new one. */
-const DEBUG_FORMS: Record<string, Record<string, string>> = { gallery: { '': '', gallery: '', frame: 'frame' }, check: { check: '', full: 'full' } };
+const DEBUG_FORMS: Record<string, Record<string, string>> = { gallery: { '': '', gallery: '' }, check: { check: '', full: 'full' } };
 
 type Loc = { search: string; pathname: string; hostname: string };
 type At = string | Loc | undefined;
@@ -86,14 +85,13 @@ export const flagNumber = (id: string, at?: At): number | null => { const v = fl
 /** Whether the address asks for the inspector panel: `?inspect`, or `?joins=debug` (the diagnostics it replaced). */
 export const inspectRequested = (at?: At): boolean => flagOn('inspect', at) || flagValue('joins', at) === 'debug';
 
-/** Which debug page the address asks for: 'gallery' (?debug, ?gallery), 'check' (?debug=check, ?check), 'full' (?debug=full, ?check=full), 'frame', or null. */
-export function debugPage(at?: At): 'gallery' | 'check' | 'full' | 'frame' | null {
+/** Which debug page the address asks for: 'gallery' (?debug, ?gallery), 'check' (?debug=check, ?check), 'full' (?debug=full, ?check=full), or null. */
+export function debugPage(at?: At): 'gallery' | 'check' | 'full' | null {
   const p = parts(at);
   if (p.loc && !isPreview(p.loc)) return null;
   const d = item('debug', p.search), g = item('gallery', p.search), c = item('check', p.search);
   if (d === 'check' || (d === null && c === '')) return 'check';
   if (d === 'full' || c === 'full') return 'full';
-  if (d === 'frame' || g === 'frame') return 'frame';
   if (d !== null || g !== null) return 'gallery';
   return null;
 }

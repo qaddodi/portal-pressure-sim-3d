@@ -13,7 +13,7 @@ test('main.tsx decides once, at build time, whether this build has debug tools',
 
 test('every debug tool main.tsx opens is behind DEBUG', () => {
   const lines = main.split('\n');
-  const tools = ['./ui/debug/frame/frame', './ui/debug/audit/outer', './debug/look-board', './debug/look-app', './ui/debug/inspect/panel'];
+  const tools = ['./ui/debug/audit/outer', './debug/look-board', './debug/look-app', './ui/debug/inspect/panel'];
   for (const t of tools) {
     const at = lines.map((l, i) => [l, i] as const).filter(([l]) => l.includes(`import('${t}`));
     assert.ok(at.length, `main.tsx no longer opens ${t}: update this test`);

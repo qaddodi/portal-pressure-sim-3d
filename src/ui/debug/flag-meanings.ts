@@ -68,14 +68,14 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   noglass:
     "The self-test: noglass=1 turns the frosted-glass blur off for the run (html[data-noglass]), so a second run shows what the glass costs the talk-open "
     + "frame rate.",
+  charts: "The charts gallery (src/ui/charts/gallery).",
   zoom2d:
     "Card zoom, drawn flat (zoom2d=1): while a card is zoomed its carrier holds a flat translate (no translate3d), the cards wear a solid fill with no blur behind them, "
     + "and nothing is pinned to its own layer, so Safari draws the scaled card as a plain 2D layer. "
     + "The glide and the layout are the ordinary zoom's. Off by default; a way to compare sharpness in Safari (css3d-over-2d.css).",
   look:
-    "The Mac look board (bare ?look; ?look&twod adds the 2D app beside each row): walks about 40 fixed states (patient, view, look, device) in one frame, "
+    "The Mac look board (bare ?look): walks about 40 fixed states (patient, view, look, device) in one frame, "
     + "reads the figure canvas in the frame that draws it, shows it beside the saved baseline and the difference (src/debug/look-board.ts, look/README.md).",
-  twod: "The look board: a button per row opens the 2D app's preview of the same patient in the row.",
   capture:
     "One look-board state (the look board's own frame opens it): ?capture&look=dark&preset=cirr-decomp&view=circuit&chevrons=0&orbit=25 applies it in "
     + "memory (nothing saved) and window.__look hands out the canvas (src/debug/look-app.ts).",
@@ -85,7 +85,6 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   only: "The Phone check or the Sweep: just these journeys or specimens (comma list).",
   steps: "The Phone check: steps=0 leaves out the per-step rows.",
   fresh: "The Phone check: fresh=1 forgets a walk the browser was part way through.",
-  charts: "The charts gallery (src/ui/charts/gallery).",
   script: "Open this deck (with ?slide=N).",
   slide: "Open this slide of ?script.",
   preset: "Open this patient preset.",

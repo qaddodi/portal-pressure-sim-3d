@@ -1,4 +1,4 @@
-// `npm run look:serve` (WP11): Vite on this computer plus a tiny save endpoint for the look board. Open http://localhost:5173/?look in the browser (add &twod for the 2D app beside each row).
+// `npm run look:serve` (WP11): Vite on this computer plus a tiny save endpoint for the look board. Open http://localhost:5173/?look in the browser.
 //   GET  /__look/info          { commit, dirs }          the short commit the pictures go under, the folders already in look/
 //   POST /__look/save?file=<state>.png   body: the PNG    writes look/<commit>/<state>.png
 //   POST /__look/promote       copies look/<commit>/ over look/baseline/ (the board's "Make this run the baseline")
@@ -45,5 +45,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const server = await createServer({ root, plugins: [plugin], server: { host: true, port: 5173, fs: { allow: [root] } } });
   await server.listen();
   server.printUrls();
-  console.log(`\nOpen  http://localhost:5173/?look   (add &twod for the 2D app beside each row)\nPictures go to look/${commitDir()}/ ; afterwards: npm run look:diff`);
+  console.log(`\nOpen  http://localhost:5173/?look  \nPictures go to look/${commitDir()}/ ; afterwards: npm run look:diff`);
 }

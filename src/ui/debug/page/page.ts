@@ -55,7 +55,7 @@ const CSS = `
 .gl[data-shoot] .gl-tag { display: block; }
 `;
 
-export async function mountPage(kind: 'gallery' | 'check' | 'full' | 'frame'): Promise<void> {
+export async function mountPage(kind: 'gallery' | 'check' | 'full'): Promise<void> {
   if (document.getElementById('gl-root')) return;
   await loadAllDecks();   // (every talk, not just the one the registry holds at boot: the catalog and the checks list the decks)
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
@@ -146,8 +146,6 @@ export async function mountPage(kind: 'gallery' | 'check' | 'full' | 'frame'): P
       const { report } = await runCheck(js, { settle, problems, errors: caughtCount, memoryMB, info: { device: `${innerWidth}x${innerHeight}`, look: document.documentElement.dataset.look ?? '', build: String(import.meta.env.VITE_BUILD ?? 'dev') } }, { full, steps: flagValue('steps') !== '0', from: was?.done ?? 0, shouldStop: () => stop, onStep: (d, n, r) => { walkMark({ full, done: d, label: `${r.journey} > ${r.label}` }); status.textContent = `${full ? 'Full' : 'Phone'} check ${d} of ${n}: ${r.journey} > ${r.label}`; } });
       walkMark(null);   // (it ended on its own: nothing to resume)
       if (was) report.notes.push(`RESUMED: the browser ended this tab part way; the walk went on after step ${was.done} (${was.label}). Steps 1 to ${was.done} were walked by the page before it.`);
-      // the ledger rides in the report's notes, so a Full check read later still says what the estimate stood at each tab kill
-      try { const { killLedgerLines } = await import('../kill/mount.ts'); report.notes.push(...killLedgerLines()); } catch { /* no storage: no ledger */ }
       showRun(report);
     });
   };

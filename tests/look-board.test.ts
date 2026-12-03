@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { LOOK_STATES, stateId, stateFile, stateProblems, stateAddress, parseState, visitOrder, twoDAddress, LOOK_VIEWS } from '../src/debug/look-states.ts';
+import { LOOK_STATES, stateId, stateFile, stateProblems, stateAddress, parseState, visitOrder, LOOK_VIEWS } from '../src/debug/look-states.ts';
 import { diffPixels, verdict, moved } from '../src/debug/look-diff.ts';
 import { lookCapture } from '../src/debug/look-hook.ts';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -38,7 +38,6 @@ test('an address and its state agree; the figure stands still (chevrons off)', (
   }
   assert.equal(parseState('?preset=healthy'), null, 'no capture, no state');
   assert.equal(parseState('?capture&view=bogus&look=nope')!.view, undefined);
-  assert.match(twoDAddress(LOOK_STATES[0]!), /portal-pressure-simulator\/preview\/\?preset=healthy$/);
 });
 
 test('the board visits one device at a time', () => {
@@ -96,7 +95,7 @@ test('the pages are wired and listed: Stage reads after the render, main opens t
   const entry = readFileSync(new URL('../src/entry.ts', import.meta.url), 'utf8'), main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
   assert.match(entry, /isPreview\(\) && flagValue\('look'\) === ''[^\n]*\n[^\n]*look-board/);
   assert.match(main, /isPreview\(\) && flagOn\('capture'\)/);
-  for (const id of ['look', 'twod', 'capture']) assert.ok(FLAGS.some((f) => f.id === id && f.gate === 'local'), id);
+  for (const id of ['look', 'capture']) assert.ok(FLAGS.some((f) => f.id === id && f.gate === 'local'), id);
   assert.equal(flagOn('capture', '?capture&look=dark'), true);
   assert.equal(flagOn('capture', { search: '?capture', pathname: '/', hostname: 'qaddodi.github.io' }), false, 'the live site never opens it');
 });
