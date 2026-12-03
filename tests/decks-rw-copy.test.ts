@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { RW_IDS, DECKS, inventory } from './decks-rw-helpers.ts';
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
-import { RETIRED_TALKS, goneFrom2D } from '../src/decks/retired.ts';
+import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
 
 /** The slides the 3D talks hold that the 2D deck does not: the ones the 2D inventory has no row for (a review of the owner's put them in). */
 const added = (id: string): string[] => DECKS[id]!.slides.map((s) => s.id).filter((x) => !inventory.rows.some((r) => r.id === `slide:${id}/${x}`));

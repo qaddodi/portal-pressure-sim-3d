@@ -1,7 +1,7 @@
 // Batch B13a: decks A to G. The copy is the 2D app's (words, steps, camera names), every slide has a camera and a dependency list, no field of a 2D slide is
 // dropped, and every {number} in the words is the engine's, printed as the 2D app prints it.
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
-import { RETIRED_TALKS, goneFrom2D } from '../src/decks/retired.ts';
+import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { varixFloorWord } from '../src/ui/cuts.ts';
 import { test } from 'node:test';

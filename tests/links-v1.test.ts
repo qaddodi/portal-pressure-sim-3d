@@ -8,7 +8,7 @@ import { knownTalk, talkId } from '../src/ui/deck/deck-of.ts';
 import { parseDeepLink } from '../src/ui/shell/deep-link.ts';
 import { readShare } from '../src/ui/shell/share.ts';
 import { UI } from '../src/ui/strings.generated.ts';
-import { REMOVED_SLIDES } from '../src/decks/retired.ts';
+import { REMOVED_SLIDES } from './retired-2d.ts';
 /** Slides Mohammad took out of a talk on purpose (2 Dec 2026): a link past the new end opens the talk's last slide (the stepper clamps), which he chose. */
 const removed = (id: string): number => Object.keys(REMOVED_SLIDES).filter((k) => k.startsWith(`${id}/`)).length;
 

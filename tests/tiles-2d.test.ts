@@ -66,7 +66,7 @@ function same(a: unknown, b: unknown, at: string): void {
 
 // A slide whose numbers this app's engine has moved on from the 2D app's (tests/engine-departures.ts: the recorded departures, npm run gen:departures) keeps the 2D tiles' shape (which tiles, which readings
 // in the header, instrument card or not, each tile's name and unit), and its values are the tile code's own on the recorded numbers of that slide. Every other slide is the 2D tile to the digit.
-const departed = (id: string, sid: string): Record<string, number> | null => {   // (joined by slide id: a talk can hold slides the 2D deck had elsewhere, src/decks/retired.ts)
+const departed = (id: string, sid: string): Record<string, number> | null => {   // (joined by slide id: a talk can hold slides the 2D deck had elsewhere, tests/retired-2d.ts)
   const rec = hpNumbers()[id]?.find((r) => r.id === sid)?.fp, two = nums.decks[id]?.find((r) => r.id === sid)?.fp;
   return rec && two && Object.entries(two).some(([k, v]) => Math.abs((rec[k] ?? NaN) - (v as number)) > 1e-9 + 2e-5 * Math.abs(v as number)) ? rec : null;
 };

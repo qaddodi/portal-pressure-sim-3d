@@ -2,7 +2,7 @@
 // every camera region, every named shot and every slide camera of every talk frames its subject where the placement puts it:
 // the subject's placed bounds lie inside the shot's half extents round its target, the target is at the subject's depth, and the shot is not empty space (most of it shows anatomy).
 // The organ names stand inside (or beside) their placed organs. Node only: the bounds are the placement's own data (art/anatomy-placement, placement.generated.ts).
-import { goneFrom2D } from '../src/decks/retired.ts';
+import { goneFrom2D } from './retired-2d.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -139,7 +139,7 @@ test('every slide camera of every talk frames its named subject where the placem
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (spec as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
   }
-  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: src/decks/retired.ts)
+  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-2d.ts)
 });
 
 test('a slide plan still carries its box, in the 2D figure\'s units, round the placed subject', () => {

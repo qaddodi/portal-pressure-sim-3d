@@ -3,12 +3,13 @@
 //   knownTalk(id)   is there such a talk (asked at once: a link, the menu, the search);
 //   loadDeck(id)    the talk itself, read now if it has not been (asked by whatever opens, prints or lists it).
 // `deckOf` answers only for a talk already read. Asking it whether a talk exists was the bug that sent a cold ?script=<id> link to "not here yet" for every talk but the first.
-import { RETIRED_TALKS } from '../../decks/retired.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { builtinDeck, isBuiltin, loadBuiltin, deckIsReady, deckReady } from '../../decks/registry.ts';
 import { readMine } from './script-library.ts';
 import { userDeck } from './user-deck.ts';
 
+/** Talks Mohammad's talks review of 2 Dec 2026 folded into another (merges 9 and 10, docs/approved/talks-menu.md): the old id opens the successor. The tests that hold a talk to the 2D inventory read this too (tests/retired-2d.ts). */
+export const RETIRED_TALKS: Readonly<Record<string, string>> = { shunts: 'tips-complete', gradients: 'hvpg' };
 /** Old links and bookmarks: a talk merged into another, or renamed, still opens by its old id, at its first slide (decks.js DECK_ALIAS). */
 export const DECK_ALIAS: Readonly<Record<string, string>> = { 'where-block': 'sites', bleed: 'treatment', 'refractory-bleed': 'variceal-bleed', 'blood-volume': 'hyperdynamic', 'beta-blockers': 'treatment', 'read-doppler': 'doppler', 'pvt-cirrhosis': 'prehepatic', 'right-heart': 'outflow', 'tips-journey': 'tips-complete', ...RETIRED_TALKS, 'first-visit': 'stiffness', 'one-year': 'ten-years', tap: 'ascites', spleen: 'stiffness', 'transplant-doppler': 'doppler' };
 export const isAlias = (id: string) => Object.hasOwn(DECK_ALIAS, id);

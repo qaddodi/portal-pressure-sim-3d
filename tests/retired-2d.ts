@@ -1,7 +1,7 @@
-// What Mohammad's talks review of 2 Dec 2026 took out (merges 9, 10, 14, 15; docs/approved/talks-menu.md), in ONE place: the old links (ui/deck/deck-of.ts DECK_ALIAS) and the tests that
-// hold a talk to the 2D app's inventory read these, so a slide the review removed on purpose is never reported missing.
-/** A talk folded into another: its id opens the successor. */
-export const RETIRED_TALKS: Readonly<Record<string, string>> = { shunts: 'tips-complete', gradients: 'hvpg' };
+// What Mohammad's talks review of 2 Dec 2026 took out (merges 9, 10, 14, 15; docs/approved/talks-menu.md), for the tests that hold a talk to the 2D app's inventory,
+// so a slide the review removed on purpose is never reported missing. The retired talks themselves are the app's old-link aliases (src/ui/deck/deck-of.ts RETIRED_TALKS).
+import { RETIRED_TALKS } from '../src/ui/deck/deck-of.ts';
+export { RETIRED_TALKS };
 /** Slides taken out of a talk that stays ("deck/slide"): each is taught in the talk named. */
 export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
   'kidney/path-carv': 'carvedilol', 'kidney/hold': 'carvedilol', 'kidney/confirm': 'albumin',

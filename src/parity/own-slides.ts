@@ -9,7 +9,7 @@ export const OWN_3D_SLIDES: readonly string[] = [
   // (the trichrome teaching slides: Mohammad, 30 Nov 2026, "integrate the trichrome in some slides ... with some teaching points")
   // (PARTO and CARTO, the gastrorenal shunt's other two closures: Mohammad, 2 Dec 2026, "Yes should get everything")
   'gastric-varices/parto', 'gastric-varices/carto',
-  // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; src/decks/retired.ts)
+  // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
   'hvpg/where', 'hvpg/how-ppg',
   'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
 ];

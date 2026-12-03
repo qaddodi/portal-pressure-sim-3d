@@ -16,7 +16,7 @@ import { tokensOf } from '../src/decks/hp/numbers.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { playOrder } from '../scripts/play-order.mjs';
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
-import { RENAMED_FROM_2D, goneFrom2D } from '../src/decks/retired.ts';
+import { RENAMED_FROM_2D, goneFrom2D } from './retired-2d.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 interface Inv { decks: { id: string; title: string; slides: { id: string }[]; checks: number; objectives: number }[]; rows: { id: string }[] }
