@@ -132,7 +132,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "The two gradients",
    "site": "sin",
-   "title": "Part of her PPG comes from resistance the WHVP does not capture",
+   "title": "Part of her PPG is resistance the WHVP does not capture",
    "cite": "Baveno VIII 2.5",
    "line": "At the same HVPG her PPG is higher. Presinusoidal resistance lies upstream of the sinusoids, so her HVPG of {hvpg} omits part of her PPG of {ppg}.",
    "notes": "Each line is a liver with more or less fibrosis, the HVPG across and the PPG up. In the lower line there is no presinusoidal fibrosis, so the PPG rises with the HVPG. The upper line is her liver: Baveno VIII (2.5) says that in MASLD-related cACLD the HVPG may underestimate the true portal pressure gradient, and the model represents that as presinusoidal fibrosis in the portal venules and periportal tissue. On the chart the missing share is the vertical gap between the lines. The ring is her. That placement is the model's reading of the statement, not a proven mechanism, and the size of the gap is the model's own, not a published figure.",

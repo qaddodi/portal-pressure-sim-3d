@@ -487,7 +487,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "delta": "restart",
    "kicker": "After a TIPS",
    "site": "sin",
-   "title": "After a TIPS that brings the PPG to {fact:ppg.lt-12-mmhg}, a beta-blocker is not required",
+   "title": "After TIPS brings PPG {fact:ppg.lt-12-mmhg}, a beta-blocker is not required",
    "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her PPG falls to {ppg}, which meets {fact:ppg.lt-12-mmhg|pill}: a beta-blocker is then no longer required.",
    "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding; the model applies it to her esophageal bleed. Baveno VIII has no separate statement on carvedilol after a TIPS. Carvedilol is off in the model here. The PPG is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
    "ask": [

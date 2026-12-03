@@ -357,7 +357,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "The cardiac output rises and the arterial pressure falls as the HVPG rises",
+   "title": "Cardiac output rises and arterial pressure falls as the HVPG rises",
    "line": "As the HVPG rises, the cardiac output rises and the arterial pressure falls. At {hvpg}, in decompensated cirrhosis, the cardiac output is {co} at a blood pressure of {map}.",
    "notes": "Each point is the model's cirrhosis from mild to severe, settled for a year. Across the range the output goes from about 4.7 to 6.8 L/min, the MAP from about 90 to 82 mmHg and the heart rate from about 65 to 94/min. The systemic vascular resistance falls by more than the output gains. AASLD 2024 describes this hyperdynamic state as systemic vasodilation with a higher cardiac output and sodium and water retention, once portal hypertension is clinically significant; the numbers on the chart are the model's, not the guideline's. The ring is decompensated cirrhosis. (AASLD 2024 Fig. 2.) One model patient per point; real patients vary far more.",
    "ask": [

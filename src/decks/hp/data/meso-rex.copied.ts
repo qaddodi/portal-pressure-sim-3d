@@ -369,7 +369,7 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "When meso-Rex is not feasible",
-   "title": "Without a patent intrahepatic portal system, a distal splenorenal shunt (DSRS) is an option",
+   "title": "Without a patent intrahepatic portal system, consider a DSRS",
    "cite": "Baveno VIII 9.34, 9.35",
    "line": "Without a patent intrahepatic portal system, a distal splenorenal shunt (DSRS) decompresses the varices, yet the PPG falls only to {ppg}, from {ppg@child}; {shunt} of portal flow bypasses the liver.",
    "notes": "When a meso-Rex bypass is not feasible, Baveno VIII advises portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt (9.34). A distal splenorenal shunt (DSRS) can be considered for recurrent variceal hemorrhage when there is no hepatopulmonary syndrome, portopulmonary hypertension or encephalopathy (9.35). In the model the shunt drains through the splenic vein, and the buttons compare it with the bypass in the same child.",

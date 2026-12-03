@@ -346,7 +346,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Together",
    "site": "cardiac",
-   "title": "With both lesions, the HVPG falls to {fact:hvpg.lt-10-mmhg} and the PPG stays near its baseline",
+   "title": "With both lesions, HVPG falls to {fact:hvpg.lt-10-mmhg} and PPG stays near baseline",
    "line": "The clot raises the PPG and congestion lowers it, so it is {ppg}, close to {ppg@base} before either. The HVPG is {hvpg}, with a portal vein pressure of {pv}.",
    "notes": "Put both lesions back and press the buttons. Of the four states, this one has the highest portal vein pressure and the most ascites. Neither gradient flags the problem. What does is the absolute pressures: the portal vein, the FHVP and the right atrium. The two lesions act at opposite ends of the liver, so they add on the pressures and partly cancel on the gradients.",
    "ask": [
@@ -378,7 +378,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Together",
    "site": "cardiac",
-   "title": "When the gradients do not fit, image the portal vein and measure right-sided pressures",
+   "title": "If gradients do not fit: image the portal vein, measure right pressures",
    "line": "Image the portal vein, measure the FHVP and the IVC and right atrial pressures beside the gradients, and look for a cause when the right atrium is high.",
    "causesHead": "What to get",
    "causes": [
@@ -430,7 +430,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "The two lesions move the gradients in different ways, and hide the cirrhosis together",
+   "title": "Two lesions move the gradients differently and together hide cirrhosis",
    "line": "The clot raises the PPG and lowers the HVPG. Congestion lowers both. Together, the gradients mislead and the absolute pressures do not.",
    "notes": "Four states of the same man, each against the first row. The clot is upstream of the liver and congestion is downstream, and the portal vein pressure and the ascites climb with each. A gradient measures the difference across the liver; it does not say how high the whole circuit sits.",
    "ask": [

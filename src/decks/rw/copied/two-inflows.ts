@@ -157,7 +157,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    },
    "kicker": "The arterial buffer",
    "site": "pre",
-   "title": "The arterial buffer maintains perfusion; anticoagulation treats the thrombus",
+   "title": "Arterial buffer maintains perfusion; anticoagulation treats the clot",
    "line": "The arterial buffer maintains hepatic perfusion but does not treat the thrombus. His myeloproliferative neoplasm is a permanent major risk factor, so the grid calls for long-term, therapeutic-dose anticoagulation.",
    "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation started at once (9.6) and given for at least {fact:anticoagulation.atleast-6-months} (9.8). Whether to go on depends on the risk factors (9.10, Fig. 5). Two questions place the patient: was the thrombosis provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and thrombophilia are the examples of major permanent factors the guideline gives (9.5). This man has no reversible factor, so he falls in the red cell of the grid (9.10a, strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (9.10b, weak); stopping can be considered after a reversible factor resolves and with no permanent one (9.10c, weak).",
    "ask": [

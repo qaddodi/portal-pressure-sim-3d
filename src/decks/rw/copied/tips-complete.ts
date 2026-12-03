@@ -148,7 +148,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS is considered at four points: a high-risk bleed, a rebleed, an uncontrolled bleed and returning ascites",
+   "title": "TIPS is weighed at four points in the course of the disease",
    "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent or refractory ascites.",
    "notes": "The words rescue and salvage follow AASLD 2024, which defines a rescue TIPS by a rebleed despite vasoactive therapy and band ligation. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, 4.13 and 5.36 to 5.37 the rescue and the salvage, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
    "ask": [
@@ -286,7 +286,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "Rescue TIPS is considered after a rebleed, and salvage TIPS after a bleed that cannot be controlled",
+   "title": "Rescue TIPS follows a rebleed, salvage TIPS an uncontrolled bleed",
    "line": "On carvedilol and three bands her PPG is {ppg}; a rebleed despite both is an indication to consider TIPS. Uncontrolled bleeding is bridged by a covered esophageal stent, preferred over balloon tamponade, then salvage TIPS.",
    "notes": "Baveno VIII 4.13 is a strong recommendation, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35). Baveno VIII 5.36 and 5.37: salvage TIPS for refractory bleeding, regardless of age, Child–Pugh class or MELD score, case by case; the esophageal stent of 5.35 is a dedicated covered self-expanding metal stent, and it bridges to TIPS or transplant. AASLD 2024 notes that these stents are not FDA approved in the United States and recommends a covered esophageal stent where available or balloon tamponade as the bridge (statement 34), so in most US centers the bridge is balloon tamponade. The bridge itself is in the Acute variceal bleeding talk. AASLD 2024 recommends TIPS especially when the rebleed comes within the first 6 weeks, and as the first treatment to prevent rebleeding only in patients who have another indication.",
    "ask": [
@@ -373,7 +373,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "The stent reduces the ascites, but most portal blood now bypasses the sinusoids",
+   "title": "The stent reduces the ascites, but portal blood bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
    "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
@@ -409,7 +409,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS also treats refractory hydrothorax, Budd–Chiari syndrome, selected portal vein thrombosis and fundal bleeding",
+   "title": "TIPS also treats hydrothorax, Budd–Chiari and PVT",
    "line": "Baveno VIII considers TIPS for refractory hydrothorax, Budd–Chiari syndrome when recanalization fails, main portal vein thrombosis that does not improve on anticoagulation, and a fundal bleed.",
    "notes": "Baveno VIII 6.7: hepatic hydrothorax refractory to standard medical treatment (the model draws no chest). 8.34: in Budd–Chiari syndrome, when medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step; the Budd–Chiari talk shows the DIPS used when no hepatic vein can be reached. 9.26: in cirrhosis with main portal vein thrombosis that does not improve on anticoagulation and who have complications of portal hypertension or are potential transplant candidates; 9.27: TIPS may be first-line in main portal vein thrombosis with complications and a contraindication to anticoagulation (weak). 5.41: TIPS with or without variceal embolization as soon as possible after a GOV2 or IGV1 bleed; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). 5.44 adds severe or refractory bleeding from portal hypertensive gastropathy, where TIPS is the most effective rescue therapy.",
    "ask": [
@@ -523,7 +523,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Before the stent",
    "site": "sin",
-   "title": "How much sinusoidal flow a stent leaves depends on how fibrotic the liver is",
+   "title": "The sinusoidal flow a stent leaves depends on fibrosis",
    "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
    "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ.",
    "ask": [
@@ -585,7 +585,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Will a TIPS clear it?",
    "kicker": "Before the stent",
    "site": "cardiac",
-   "title": "Markedly elevated right atrial pressure supports a cardiac contribution to the ascites",
+   "title": "High right atrial pressure supports a cardiac contribution to the ascites",
    "line": "His right atrial pressure is {ra} and cardiac output {co}, with distended jugular veins and a thickened pericardium. Congestion is adding to the ascites, and a TIPS would raise venous return to a heart that is already full.",
    "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
    "ask": [
@@ -632,7 +632,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Does that rule out a TIPS?",
    "kicker": "Before the stent",
    "site": "sin",
-   "title": "A past episode of overt encephalopathy calls for an individualized decision, not a refusal",
+   "title": "Past overt encephalopathy: decide case by case, do not refuse",
    "cite": "Baveno VIII 6.14 to 6.16",
    "line": "Baveno VIII asks for the decision to be individualized: her encephalopathy history and medicines are reviewed, and rifaximin is considered before the stent. The model's encephalopathy index with the stent is {he}.",
    "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",
@@ -1015,7 +1015,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Do you narrow the stent?",
    "kicker": "After the stent",
    "site": "sin",
-   "title": "Treat the precipitant and give lactulose together; reduce the stent only if HE recurs or persists",
+   "title": "Treat the precipitant and lactulose together; reduce only if HE persists",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of portal blood that bypasses the liver stands in for the risk.",
    "ask": [
@@ -1123,7 +1123,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "After the stent",
    "site": "sin",
-   "title": "When encephalopathy persists, a reduction narrows the stent in the middle and gives some portal blood back to the liver",
+   "title": "Reducing the stent returns some portal blood to the liver",
    "line": "A 6 mm waist inside the 10 mm stent lifts sinusoidal flow to {liver} of normal, and the PPG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [
@@ -1188,7 +1188,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "vignette": "A 31-year-old woman with Budd–Chiari syndrome has worsening symptoms despite anticoagulation. Imaging shows no hepatic vein that can be recanalized.",
    "kicker": "Other shunts",
    "site": "post",
-   "title": "When no hepatic vein can be used, a DIPS from the IVC decompresses the liver",
+   "title": "No usable hepatic vein: a DIPS from the IVC decompresses the liver",
    "line": "A TIPS needs a hepatic vein, and none can be used. A DIPS runs from the IVC through the liver to the portal vein, lowering the pressure to {pv}.",
    "notes": "Source: Baveno VIII 8.34. When medical management alone is insufficient and recanalization is not an option or has failed, TIPS is the recommended next step. When all three hepatic veins are occluded, the DIPS tract crosses the caudate lobe; DIPS stands for direct intrahepatic portosystemic shunt. AASLD 2020: a TIPS or DIPS with PTFE-covered stents is the treatment of choice when medical therapy or angioplasty fail or are not feasible, and in more than 40% of patients a direct puncture from the IVC to the right portal vein is needed. EASL 2025: placement belongs in experienced referral centers, and dysfunction is managed by angioplasty or additional stenting with close follow-up. None of the five guidelines gives a DIPS recommendation outside hepatic vein outflow obstruction. The buttons compare the TIPS and the DIPS in the same patient.",
    "ask": [
@@ -1243,7 +1243,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Other shunts",
    "site": "sin",
-   "title": "For a bleeding gastric varix, TIPS or BRTO depends on the liver and the shunt",
+   "title": "Bleeding gastric varix: TIPS or BRTO depends on liver and shunt",
    "line": "Cyanoacrylate stops the bleed. A TIPS lowers the PPG to {ppg} and the varix to {gv}; balloon-occluded retrograde transvenous obliteration (BRTO) shrinks the varix but raises the PPG. The shunt, liver function, encephalopathy and ascites decide.",
    "notes": "Sources: Baveno VIII 5.41; AASLD 2024. A TIPS, with or without embolization of the varix, as soon as possible after a bleed from a GOV2 or IGV1 varix is the preferred definitive treatment in Baveno VIII; transvenous obliteration is kept for patients in whom a TIPS is not suitable. AASLD 2024: a TIPS may be preferred with preserved liver function (MELD-sodium under 20) and large esophageal varices, significant ascites or portal vein thrombosis, without encephalopathy; BRTO may be preferred with encephalopathy, a MELD-sodium above 20 or a Freiburg index of post-TIPS survival above 0.92. Occluding the gastrorenal shunt raises the portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. The Gastric varices talk plays both procedures. The buttons compare the two in the same patient.",
    "ask": [
@@ -1284,7 +1284,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "A stent trades PPG for sinusoidal flow, and every later decision moves one against the other",
+   "title": "A stent trades PPG for sinusoidal flow; later choices weigh both",
    "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced one gives flow back and the PPG rises.",
    "notes": "Four states of decompensated cirrhosis, each from its slide. In the table an 8 mm stent takes the PPG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [

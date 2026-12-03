@@ -367,7 +367,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "delta": "terli",
    "kicker": "HRS-AKI",
    "site": "sin",
-   "title": "Albumin expands the circulating volume as terlipressin constricts the arteries",
+   "title": "Albumin expands volume while terlipressin constricts the arteries",
    "line": "One albumin infusion raises his serum albumin to {salb} and his cardiac output from {co@terli} to {co}. His blood pressure is {map}.",
    "notes": "Source: Baveno VIII 6.18, Table 3. Albumin expands the circulating volume while terlipressin constricts the arteries, which is why they are given together. In the model every infusion is worth about 0.25 g/dL, and it adds blood volume. The model cannot show the renal response. The dose is from AASLD 2021, not Baveno VIII or AASLD 2024: {fact:drug.dose-1-gkg} on day 1, then a daily dose for the duration of therapy. Watch for pulmonary edema from the albumin.",
    "ask": [

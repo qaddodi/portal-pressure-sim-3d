@@ -136,7 +136,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "The preemptive TIPS also weighs kidney function and the heart; age alone does not exclude it",
+   "title": "Preemptive TIPS weighs kidney and heart function; age alone is no bar",
    "line": "She qualifies on Child–Pugh, kidney and heart. Age alone does not exclude a TIPS, but the trials enrolled patients <75, so for now she has carvedilol and banding. Her PPG is {ppg}.",
    "notes": "Figure 3 of Baveno VIII adds three conditions to the preemptive TIPS of statement 5.31: age under 75, creatinine under {fact:creatinine.under-3-mgdl} and no heart failure. AASLD 2024 notes that the trials of early TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The age limit belongs to the preemptive TIPS and does not follow her into the next decision.",
    "ask": [
@@ -198,7 +198,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "A rebleed despite carvedilol and banding is an indication for a rescue TIPS",
+   "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
    "line": "On carvedilol with three bands her PPG is {ppg}; bleeding risk is high at {>=12 mmHg}. The bleed returned, and Baveno VIII 4.13 sets no age limit.",
    "notes": "Baveno VIII 4.13 is a strong recommendation, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours and a rescue TIPS only after prophylaxis has failed, which is why the same woman is turned down for the first and offered the second.",
    "ask": [
@@ -285,7 +285,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ],
    "kicker": "Ascites",
    "site": "sin",
-   "title": "The stent reduces the ascites, but most portal blood now bypasses the sinusoids",
+   "title": "The stent reduces the ascites, but portal blood bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
    "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
@@ -355,7 +355,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ],
    "kicker": "The liver",
    "site": "sin",
-   "title": "How much sinusoidal flow a stent leaves depends on how fibrotic the liver is",
+   "title": "The sinusoidal flow a stent leaves depends on fibrosis",
    "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
    "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide).",
    "ask": [
@@ -541,7 +541,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Does that rule out a TIPS?",
    "kicker": "The brain and age",
    "site": "sin",
-   "title": "A past episode of overt encephalopathy is a reason to prepare, not to refuse",
+   "title": "Past overt encephalopathy is a reason to prepare, not to refuse",
    "cite": "Baveno VIII 6.14 to 6.16",
    "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's encephalopathy index with the stent is {he}.",
    "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication and that the decision is individualized. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",

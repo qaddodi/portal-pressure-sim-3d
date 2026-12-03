@@ -94,7 +94,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Acute thrombosis",
    "site": "pre",
-   "title": "Acute occlusive portal vein thrombosis (PVT) abolishes portal flow on Doppler",
+   "title": "Occlusive portal vein thrombosis (PVT) abolishes portal flow",
    "vignette": "A 39-year-old woman with homozygous factor V Leiden who takes an OCP has had 4 days of constant periumbilical pain. Her liver tests and platelet count are normal.",
    "caseQ": "Will her HVPG be elevated?",
    "line": "Portal pressure rises steeply upstream of the thrombus; contrast CT confirms the thrombus and shows any extension into the superior mesenteric vein, which risks mesenteric ischemia.",
@@ -521,7 +521,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Before anticoagulation",
    "site": "pre",
-   "title": "A recent thrombus over half the lumen is anticoagulated; a smaller one is monitored",
+   "title": "Recent thrombus over half the lumen: anticoagulate; smaller: monitor",
    "line": "This thrombus fills more than half the trunk, so anticoagulate at once. Only a smaller thrombus is left untreated: repeat imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and start anticoagulation if it progresses; main portal vein thrombosis that does not improve may need TIPS.",
    "notes": "Baveno VIII 9.22: that surveillance of an untreated PVT in cirrhosis applies especially to patients listed for transplant, and anticoagulation on progression is a weak recommendation. 9.26: TIPS can be considered there in patients with complications of portal hypertension and in transplant candidates. 9.27: with a contraindication to anticoagulation, TIPS may be considered first for those complications (weak). 9.28: after TIPS, routine anticoagulation is not recommended. If an anticoagulant is chosen, 9.25 names no preferred DOAC, and 9.23 says to weigh age, frailty, renal function, decompensation and platelets <50,000/µL case by case. If variceal bleeding occurs with PVT, manage it as in patients without PVT; TIPS with portal vein recanalization is for selected patients with ascites, documented progression or transplant candidacy (5.45).",
    "ask": [

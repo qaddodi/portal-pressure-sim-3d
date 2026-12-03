@@ -560,7 +560,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Right heart failure (Rt HF)",
    "site": "cardiac",
-   "title": "Varices are rare in heart failure because there is no portal pressure gradient",
+   "title": "Varices are rare in heart failure: no portal pressure gradient",
    "vignette": "A 73-year-old man with severe TR has ascites, leg edema and an elevated JVP. Screening EGD shows no varices.",
    "line": "Collaterals need a portal pressure gradient, and in heart failure portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are rare.",
    "notes": "Constrictive pericarditis removes the gradient in the same way. In Budd–Chiari syndrome the resistance lies between the liver and the heart: portal pressure is high, while the systemic veins that receive collateral flow (the azygos, the right atrium) stay at normal pressure, so a gradient forms and varices develop.",

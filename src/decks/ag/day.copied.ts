@@ -152,7 +152,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "After eating",
    "site": "sin",
-   "title": "In the model, a 1 L saline bolus raises every venous pressure but not the HVPG",
+   "title": "In the model, 1 L of saline raises venous pressure, not the HVPG",
    "line": "Fasting, he receives 1 L of IV saline. The portal vein and IVC pressures rise to {pv} and {ivc}, and the HVPG barely moves, from {hvpg@fasting} to {hvpg}.",
    "notes": "The saline expands the whole venous compartment. The wedged and free hepatic venous pressures (WHVP, FHVP) rise with the portal vein pressure, and the HVPG is their difference. This is why the HVPG is reliable after IV fluid, and why an isolated portal vein pressure is not. The infusion runs over 10 to 15 minutes of model time. Neither guideline gives a figure for it; the numbers are the model's.",
    "ask": [

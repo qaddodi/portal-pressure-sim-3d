@@ -164,7 +164,7 @@ const TIPPING_DATA: CopiedDeck = {
    "delta": "stable",
    "kicker": "Second hit",
    "site": "sin",
-   "title": "A second liver injury can precipitate decompensation in compensated cirrhosis",
+   "title": "A second liver injury can precipitate decompensation",
    "line": "Any one of these injuries can precipitate decompensation or ACLF in a man with compensated cirrhosis.",
    "notes": "Baveno VIII 3.7. The same man as the slide before, two weeks after the flare. The card lists the second injuries the guideline names: alcohol-associated hepatitis, acute viral hepatitis or an HBV flare, autoimmune hepatitis and drug-induced liver injury.",
    "ask": [
@@ -199,7 +199,7 @@ const TIPPING_DATA: CopiedDeck = {
    "delta": "stable",
    "kicker": "Infection",
    "site": "sin",
-   "title": "Bacterial infection causes vasodilation and raises the portal pressure",
+   "title": "Infection causes vasodilation and raises portal pressure",
    "cite": "Baveno VIII 3.10",
    "line": "In the same man, before the flare, a bacterial infection causes vasodilation. His heart rate rises to {hr}, his blood pressure falls to {map} and the HVPG rises to {hvpg}.",
    "notes": "Baveno VIII 3.10: a bacterial infection in compensated cirrhosis with CSPH can precipitate decompensation or ACLF, and so worsen the natural history. Infection dilates the splanchnic and systemic arteries. Splanchnic inflow into the portal vein increases, and the faster heart rate maintains the blood pressure. The model has no infection and no inflammation: it shows only the vasodilation, as a lower arterial tone, and the model's reflexes keep the MAP {fact:map.gt-65-mmhg}. A real infection can take the MAP lower and cause AKI, which the model does not show.",
@@ -239,7 +239,7 @@ const TIPPING_DATA: CopiedDeck = {
    },
    "kicker": "Infection",
    "site": "sin",
-   "title": "Infection can precipitate decompensation with CSPH; without CSPH its effect is unclear",
+   "title": "Infection and decompensation: clear with CSPH, unclear without",
    "line": "Baveno VIII ties infection to decompensation in patients with CSPH. In compensated cirrhosis without CSPH, its effect on the course is unclear.",
    "notes": "With CSPH the statement is Baveno VIII 3.10, which names ACLF as well as decompensation; without CSPH it is 3.11 (LoE 5). This man has CSPH, so 3.10 applies to him. The model keeps the vasodilated state of the last slide.",
    "ask": [
@@ -330,7 +330,7 @@ const TIPPING_DATA: CopiedDeck = {
    },
    "kicker": "Oral health",
    "site": "sin",
-   "title": "Periodontal disease is associated with decompensation, and dental care may help",
+   "title": "Periodontal disease is linked to decompensation",
    "line": "Periodontal disease is associated with a higher risk of decompensation in compensated cirrhosis. Regular dental and periodontal care may lower the risk, but the recommendation is weak.",
    "notes": "The association is Baveno VIII 3.12 (LoE 4, new); the advice on dental care is 3.23 (LoE 3, weak recommendation, 81% agreement). The panel lists whether preventing infections, including oral and dental health, changes the rate of decompensation as a question for research. The model has no oral cavity, so the values are unchanged.",
    "ask": [
@@ -381,7 +381,7 @@ const TIPPING_DATA: CopiedDeck = {
    },
    "kicker": "After the first",
    "site": "sin",
-   "title": "After the first decompensation, long-term antibiotics are not given to prevent the next",
+   "title": "After decompensation, long-term antibiotics do not prevent the next",
    "line": "Five months later, {asc} of ascites has formed, with a protein of {tp}. The next slide gives the Baveno VIII advice, and the question his protein raises.",
    "notes": "Baveno VIII 4.12: after the first decompensating event, long-term primary antibiotic prophylaxis is not recommended to prevent further decompensation (LoE 2, strong recommendation, new). It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months. The question his ascitic protein raises, primary SBP prophylaxis, is separate from 4.12, covered by AASLD 2021 and taken up on the next slide.",
    "ask": [
