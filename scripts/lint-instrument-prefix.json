@@ -35,7 +35,7 @@
   "doppler": 36,
   "endo": 76,
   "abdomen": 14,
-  "ir": 4,
+  "ir": 6,
   "fibro": 4
  },
  "src/ui/styles/app-06-plate.css": {
@@ -74,7 +74,7 @@
  "src/ui/styles/ease-states.css": {
   "endo": 3,
   "abdomen": 2,
-  "ir": 3
+  "ir": 4
  },
  "src/ui/styles/from-readings.css": {
   "readouts": 2
