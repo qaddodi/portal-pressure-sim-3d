@@ -74,7 +74,8 @@ test('a slide title\'s width is the card\'s text width: no stylesheet gives it a
   assert.ok(rules.length > 0);
   for (const m of rules) {
     assert.doesNotMatch(m[2]!, /max-width|min-width|(?:^|[;\s])width\s*:/, `${m[1]!.trim()} sets a width`);
-    assert.doesNotMatch(m[2]!, /text-wrap:\s*balance/, `${m[1]!.trim()} balances the title (its lines would not fill the card)`);
+    assert.doesNotMatch(m[2]!, /text-wrap:\s*(balance|pretty|stable)/, `${m[1]!.trim()} re-breaks the title (balance or pretty evens the rag and narrows its lines; only wrap fills the card)`);
+    if (m[1]!.trim() === '.pz-h') assert.match(m[2]!, /text-wrap:\s*wrap/, 'the base title rule sets text-wrap: wrap');
   }
 });
 
@@ -87,4 +88,24 @@ test('nothing holds a title narrower in script: the title planner and its max-wi
     const code = read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
     if (/\.pz-h\b|pz-h['"]|TITLE_SELECTOR/.test(code)) assert.doesNotMatch(code, /style\.(maxWidth|width)\s*=|setProperty\('(max-)?width'/, `${f} sets a width on a title`);
   }
+});
+
+/** The widest line of a greedy wrap at `avail` px. */
+function widest(text: string, measure: (s: string) => number, avail: number): number {
+  let best = 0, line = '';
+  for (const r of runs(text)) {
+    const next = line + (r.sp && line ? ' ' : '') + r.s;
+    if (line && measure(next) > avail) { best = Math.max(best, measure(line)); line = r.s; } else line = next;
+  }
+  return Math.max(best, measure(line));
+}
+test('the 3 Dec capture\'s title (Gastric varices ... but harder), drawn at the 48 px it had there, sets in no more lines than greedy wrapping needs (4) with its widest line at 80 %+ of the card width (a pretty-evened wrap stood at 76 %)', () => {
+  const vp: Viewport = { w: 1654, h: 1033, safe: { top: 0, right: 0, bottom: 0, left: 0 } };   // (the capture's Mac window)
+  const t = typeFor(vp.w, vp.h), pad = cardPad(vp.w, vp.h);
+  const inner = widthOf(vp, false, 0) - 2 * pad.x - 2;
+  const tbl = WIDTHS.opsz[String(t.slideTitle < 30 ? 24 : t.slideTitle < 43 ? 36 : 50)]!;
+  const measure = (s: string): number => { let w = 0; for (const c of s) w += ((tbl[c] ?? 0.5) * DISPLAY_SIZE_ADJUST + TITLE_LS) * 48; return w; };
+  const demo = 'Gastric varices bleed less often than esophageal ones, but harder';
+  assert.ok(linesAt(demo, measure, inner) <= 4);
+  assert.ok(widest(demo, measure, inner) / inner >= 0.8, 'the widest line fills the card');
 });
