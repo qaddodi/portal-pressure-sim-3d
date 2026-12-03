@@ -28,6 +28,8 @@ test('instrument-prefix: an instrument class in a sheet outside its folder is co
   assert.deepEqual(instrumentPrefixOf(css, 'src/ui/tests/doppler/doppler-card.css'), { endo: 1, abdomen: 1, ir: 2, readouts: 1, fibro: 1 }, "the owner's own folder is not counted");
   assert.equal((instrumentPrefixOf(css, 'src/ui/tests/ir/copied/x.css') as Record<string, number>).ir, undefined, 'a copied sheet inside the folder belongs to it');
   assert.deepEqual(Object.keys(INSTRUMENTS), ['doppler', 'endo', 'abdomen', 'ir', 'readouts', 'fibro', 'trials']);
+  // a compound counts wherever the class stands in it, and the bare root class counts too; a longer class that only starts with the prefix's letters does not
+  assert.deepEqual(instrumentPrefixOf('.instrument-view.dop { top: 0; } .x.dop-y, .pz-tool .ab { top: 0; } .dopple, .abc, .ir2 { top: 0; }', 'src/ui/styles/app-06-plate.css'), { doppler: 2, abdomen: 1 });
 });
 
 test('the ratchets only go down: a sheet may not gain a hit, a new sheet may have none, fewer is a prompt to lower, lowering never raises', () => {

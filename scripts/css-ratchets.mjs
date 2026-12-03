@@ -66,7 +66,8 @@ export function instrumentPrefixOf(text, path) {
   const out = {};
   for (const [name, { prefixes, folder }] of Object.entries(INSTRUMENTS)) {
     if (path.startsWith(folder)) continue;
-    const n = [...css.matchAll(new RegExp(`(?<![\\w-])\\.(?:${prefixes.join('|')})-[a-z]`, 'g'))].length;
+    // (a class anywhere in a compound counts, `.instrument-view.dop` and `.x.dop-y` as much as `.dop-y`, and so does the bare root, `.dop`: the Doppler's move found two such rules this missed)
+    const n = [...css.matchAll(new RegExp(`\\.(?:${prefixes.join('|')})(?:-[a-z][\\w-]*)?(?![\\w-])`, 'g'))].length;
     if (n) out[name] = n;
   }
   return out;
