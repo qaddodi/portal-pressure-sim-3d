@@ -26,13 +26,15 @@
 .fcm-scrim.out { animation: crossfade-out var(--d-small) var(--ease-in) forwards; }
 
 .fcm-head { padding: 12px 14px 10px; }
-.fcm-name { font: 600 var(--t-name)/1.25 var(--font-display); color: var(--text); padding-bottom: 2px; }
+/* Type-ladder exception (docs/approved/context-menu.md: "Display face 17 px for the name"): R5 had made it --t-name (15 px on a phone). */
+.fcm-name { font: 600 17px/1.25 var(--font-display); color: var(--text); padding-bottom: 2px; }
 /* a card's own menu names the card in the UI face, as the card does (owner, 1 Dec 2026 5:52 PM: no serif on cards, "just use the unified font"; card-one-face.test.ts) */
 .fcm-sub { font: 500 var(--t-cap)/1.3 var(--font-num); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .fcm-sub b { font-weight: 500; color: var(--text); }
 .fcm-title { font: 600 var(--t-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); padding: 7px 14px 3px; border-top: 1px solid var(--hairline); }
 .fcm-row { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; height: 36px; padding: 0 14px; border-top: 1px solid var(--hairline);
-  font: 400 var(--t-lab) var(--font-ui); color: var(--text); cursor: pointer; transition: background var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
+  /* Type-ladder exception (docs/approved/context-menu.md: "Rows 36 px (mouse) on hairlines, 14 px"): R5 had made it --t-lab (12 px on a phone). */
+  font: 400 14px var(--font-ui); color: var(--text); cursor: pointer; transition: background var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
 .fcm-title + .fcm-row { border-top: 0; }
 .fcm-row small { font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); }
 .fcm-chev { color: var(--text-3); font-size: var(--t-lab); }
@@ -50,7 +52,8 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
   max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-card); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
 .fcm[data-mode="sheet"].leaving { opacity: 1; animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
 .fcm[data-mode="sheet"] .fcm-head { padding: 6px 14px 10px; }
-.fcm[data-mode="sheet"] .fcm-name { font-size: var(--t-val); }
+/* Type-ladder exception (docs/approved/context-menu.md: the touch sheet's "name 20 px"): R5 had made it --t-val (16 px on a phone). */
+.fcm[data-mode="sheet"] .fcm-name { font-size: 20px; }
 .fcm[data-mode="sheet"] .fcm-sub { font-size: var(--t-lab); }
 .fcm[data-mode="sheet"] .fcm-title { font-size: var(--t-cap); }
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: var(--t-name); }

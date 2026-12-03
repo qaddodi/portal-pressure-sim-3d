@@ -34,6 +34,9 @@
   "px-size": 2,
   "weight": 1
  },
+ "src/ui/shell/context-menu/context-menu.css": {
+  "px-size": 3
+ },
  "src/ui/styles/app-01-chrome.css": {
   "px-size": 1,
   "fs-token": 1
@@ -53,9 +56,10 @@
   "s-token": 57
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "px-size": 4,
+  "px-size": 6,
   "s-token": 47,
-  "tracking": 1
+  "tracking": 1,
+  "fs-token": 1
  },
  "src/ui/styles/app-06-plate.css": {
   "px-size": 9,
@@ -78,7 +82,8 @@
   "tracking": 10
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "s-token": 1
+  "s-token": 1,
+  "fs-token": 1
  },
  "src/ui/styles/app-11-deck-visuals.css": {
   "fs-token": 2,

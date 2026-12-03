@@ -1,6 +1,7 @@
 @layer components {
 /* FibroScan's own look (docs/approved/instruments-own-look.md, R4; the layout is docs/approved/instrument-layout.md, R6): the one sheet that names .fibroscan-*.
-   Its parts, in order: the head (Liver | Spleen, the surface's Seg), the screen (the elastogram, its kPa in its own top line, drawn by the chart) and the approved stiffness bar; no line.
+   Its parts, in order: the head (Liver | Spleen, the surface's Seg), the screen (the elastogram, its kPa in its own top line, drawn by the chart), the approved stiffness bar and the line
+   (the bar's note, Mohammad's pick of 3 Dec 2026).
    A host sets the box only, by [data-box="fibroscan"] (its width, height and shape); it never reaches inside. */
 
 /* the root sizes its three steps from its own width, whatever the host: reading, label, caption */
@@ -18,4 +19,8 @@
 
 /* the stiffness bar, the screen's width, straight under it (the view's gap) */
 .fibroscan-bar { flex: none; width: 100%; min-width: 0; }
+
+/* the line: one quiet sentence under the bar, 13 px in the third ink (docs/approved/instrument-layout.md, part 5; pane-need.ts FIBRO_LINE counts it at this size);
+   it steps aside where the sheet has no room (pane-need.ts resolveNeed), by the one fade */
+.fibroscan-line { --fibroscan-line: 13px; flex: none; margin: 0; font: 400 var(--fibroscan-line) / 1.45 var(--font-ui); color: var(--text-3); }
 }

@@ -27,8 +27,7 @@ test('the tap mark is a chevron with no fill and no pill, and it turns when the 
 test('a phone\'s check card is compact: title 21, line 13.5, questions 16 (answers 14)', () => {
   const sel = '.pz.stack .pz-panel[data-visual="check"]';
   assert.equal(decl(rule(`${sel} .pz-h`), 'font-size'), '21px');
-  // (the line is the ladder's label step since R5, 3 Dec 2026: 13.5 px became --t-lab, logged in docs/approved/type.md's conversion log)
-  assert.equal(decl(rule(`${sel} .pz-line`), 'font-size'), 'var(--t-lab)');
+  assert.equal(decl(rule(`${sel} .pz-line`), 'font-size'), '13.5px');
   assert.equal(decl(rule(`${sel} .pz-check`), '--pzc-fs'), '16px');
   assert.equal(decl(rule(`${sel} .pz-check`), 'font-size'), 'var(--pzc-fs)');
   assert.equal(decl(rule('.pzc-a > p'), 'font')?.startsWith('400 .875em'), true);

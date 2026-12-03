@@ -153,3 +153,11 @@ Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (sho
 `--s-*` is the presenter's own named scale (slide cards and the presenter chrome). It is not converted to the `--t-*` ladder: the owner chose "Leave them, name it a scale". The type ratchet keeps counting `--s-*` uses so it only falls.
 
 - 3 Dec 2026: the Trials pane is on the ladder (its rules moved out of `styles/tests-card.css` into `src/ui/trials/trials.css`: 12 and 12.5 px are the caption step, 13 to 14 px the label, 15 to 17 px the reading; the steps are role tokens, `docs/approved/instruments-own-look.md`).
+
+#### Restored where an approved sheet names the size (3 Dec 2026)
+R5 must not change an approved look as a side effect. These rules are back at their approved px, each a documented exception in its stylesheet (a comment above it names the sheet), and `tests/type-ratchet.json` allows them (still under the fork's counts):
+- `app-05-presenter-cards.css` `.pz.stack .pz-panel[data-visual="check"] .pz-line`: 13.5 px (`quick-check.md`, "the line 13.5"); `tests/check-card-compact.test.ts` expects 13.5px again.
+- `app-05-presenter-cards.css` `.pz-bar.pzb-pill .pzb-n`: clamp 14 to 17 px, and `.pz-bar .pzb-n` 14 px (`--fs-14`): the slide count (`lens-key.md`, `slide-pill.md`).
+- `context-menu.css` `.fcm-name` 17 px, `.fcm-row` 14 px, the touch sheet's `.fcm-name` 20 px (`context-menu.md`).
+- `app-10-thumb-dock.css` `.nb-views :is(#viewSeg, #stainSeg) button`: 14 px (`--fs-14`), the words the approved pill widths are measured on (`stain-pill.md`).
+Every other rule in the log above has no approved sheet naming it and keeps R5's mapping.

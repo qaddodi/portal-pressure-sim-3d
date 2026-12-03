@@ -3,7 +3,8 @@
 // Half is never under it, but never within FULL_CLEAR px of Full (Half and Full stay two stops). Where even that cannot hold the pane's optional
 // words (a note under a chart), they step aside, as 2D's do in a short window (app-08-cards.css, `.ctl-sub`): the picture and the readings stay. Pure; tests/sheet-content-fits.test.ts judges it.
 import { FIBRO_MAP_MIN } from '../shell/metrics.ts';
-import { stiffLayout } from '../charts/stiff/model.ts';
+import { stiffLayout, stiffNote } from '../charts/stiff/model.ts';
+import { wrapWords } from '../charts/trial/model.ts';
 import { measure } from '../charts/measure.ts';
 import { toolType } from '../charts/type.ts';
 import { halfCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
@@ -25,6 +26,18 @@ export function stiffWordsH(w: number, h: number, organ: 'liver' | 'spleen', not
     ? [{ lsm: 64, plt: null, organ }, { lsm: 30, plt: null, organ }]
     : [{ lsm: 20, plt: 148, organ }, { lsm: 20, plt: 90, organ }, { lsm: 18, plt: 140, organ, ctx: 'congested' as const }, { lsm: 22, plt: 100, organ, ctx: 'vascular' as const }];
   return Math.max(...ins.map((i) => stiffLayout(W, f, measure, { ...i, note }).H));
+}
+
+/** FibroScan's line (docs/approved/instrument-layout.md, part 5; Mohammad, 3 Dec 2026: the bar's notes are FibroScan's line): one quiet sentence at 13 px, line height 1.45, under the bar
+ *  (fibro.css .fibroscan-line), after the view's 8 px gap. Counted at its tallest for the organ: the rule of five, the 15 to 25 kPa note and the congested and vascular notes (the liver's), the
+ *  100 Hz probe's and the congested note (the spleen's), each wrapped at the pane's width as Inter sets it. */
+export const FIBRO_LINE = { size: 13, lh: 1.45, weight: 400 } as const;
+export function fibroLineH(w: number, organ: 'liver' | 'spleen'): number {
+  const W = w - 2 * 8 - 2 * 16;
+  const notes = organ === 'spleen' ? [stiffNote(30, 'spleen'), stiffNote(30, 'spleen', 'congested')]
+    : [stiffNote(8), stiffNote(20), stiffNote(18, 'liver', 'congested'), stiffNote(22, 'liver', 'vascular')];
+  const lines = Math.max(...notes.map((t) => wrapWords(t, W, FIBRO_LINE.size, FIBRO_LINE.weight, measure, 99).length));
+  return AROUND.viewGap + Math.ceil(lines * FIBRO_LINE.size * FIBRO_LINE.lh);
 }
 
 /** How a pane meets the sheet's height. 'fixed': its content has a least height (a picture at its floor and the rows that stand round it) and Half grows to hold it. 'scrolls': the pane is a list that
@@ -74,8 +87,8 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
   abdomen: { kind: 'fixed', body: () => AROUND.pad + ROW.belly + ROW.abdomenRows },
-  // the map at its floor over the stiffness bar's words (no line: the bar's note is not drawn, docs/approved/instrument-layout.md, so there is nothing to step aside)
-  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) },
+  // the map at its floor over the stiffness bar's words (the bar draws no note), and the line under the bar where there is room for it (docs/approved/instrument-layout.md, FibroScan)
+  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) + (i.note ? fibroLineH(i.w, i.organ) : 0) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };

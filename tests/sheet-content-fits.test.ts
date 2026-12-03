@@ -10,7 +10,8 @@ import { sheetFoot, dockHeight, dockInset, layoutVars } from '../src/ui/shell/ro
 import { CASE_BAR_THUMB_H, caseBarUp } from '../src/ui/case/room.ts';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
 import { testsPlace, HEAD_H, FULL_CLEAR } from '../src/ui/tests/place.ts';
-import { AROUND, CHART_MIN, NEEDS, paneNeed, resolveNeed, stiffWordsH, fitPlace } from '../src/ui/tests/pane-need.ts';
+import { AROUND, CHART_MIN, NEEDS, paneNeed, resolveNeed, stiffWordsH, fibroLineH, fitPlace } from '../src/ui/tests/pane-need.ts';
+import { SIDE_MAX_H } from '../src/ui/tests/place.ts';
 import { PANES, PANE_ORDER, type PaneId } from '../src/ui/tests/panes.ts';
 import type { CasePhase } from '../src/ui/case/types.ts';
 
@@ -51,8 +52,7 @@ test('no pane\'s content clips at the Half stop: the map keeps its floor over th
     inPhase(phase);
     for (const { vp, d } of SCREENS) for (const organ of ORGANS) {
       const { place, noteAside } = fitPlace(vp, d, { sheetSize: 0 }, 'fibroscan', organ);
-      assert.equal(noteAside, false, 'FibroScan has no line to step aside (docs/approved/instrument-layout.md)');
-      const words = stiffWordsH(vp.w, vp.h, organ, false);
+      const words = stiffWordsH(vp.w, vp.h, organ, false) + (noteAside ? 0 : fibroLineH(vp.w, organ));
       const left = place.rect.h - HEAD_H - around - words;
       const tag = `${phase} ${vp.w}x${vp.h} ${organ} (Half ${place.rect.h}, note ${noteAside ? 'aside' : 'shown'})`;
       assert.ok(left >= FIBRO_MAP_MIN, `${tag}: the map would have ${Math.round(left)} px, under ${FIBRO_MAP_MIN}: the words would run out of the card`);
@@ -63,17 +63,35 @@ test('no pane\'s content clips at the Half stop: the map keeps its floor over th
   inPhase('off');
 });
 
-test('FibroScan has no line (docs/approved/instrument-layout.md, 3 Dec 2026): its least is the same with or without a note, so nothing steps aside, and a short phone still grows Half to hold it', () => {
+test('FibroScan\'s line (the bar\'s note, docs/approved/instrument-layout.md, Mohammad 3 Dec 2026) steps aside only where Half, grown as far as it may, still cannot hold the pane with it; a tall phone keeps it', () => {
   inPhase('off');
-  const short = SCREENS[0]!;
+  const tall = SCREENS.find((s) => s.vp.h === 844 && s.vp.safe.top === 47)!, short = SCREENS[0]!;
+  assert.equal(fitPlace(tall.vp, tall.d, { sheetSize: 0 }, 'fibroscan', 'liver').noteAside, false, 'the 390x844 holds the pane with its line');
   for (const { vp, d } of SCREENS) {
-    const i = { w: vp.w, h: vp.h, organ: 'liver' as const };
-    assert.equal(paneNeed('fibroscan', { ...i, note: true }), paneNeed('fibroscan', { ...i, note: false }), `${vp.w}x${vp.h}: the note adds nothing`);
-    // (IR keeps its line, the wedge step's sentence, and sets it aside where there is no room for it: tests/instrument-own-sheet.test.ts)
-    for (const pane of PANE_ORDER.filter((p) => p !== 'hvpg')) assert.equal(fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver').noteAside, false, `${pane} ${vp.w}x${vp.h}: no line steps aside`);
+    const base = testsPlace(vp, d, { sheetSize: 0 });
+    const r = resolveNeed('fibroscan', { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H);
+    const cap = Math.max(base.stops![0], base.stops![1] - FULL_CLEAR);
+    assert.equal(r.noteAside, HEAD_H + paneNeed('fibroscan', { w: vp.w, h: vp.h, organ: 'liver', note: true }) > cap, `${vp.w}x${vp.h}: aside exactly when the line does not fit under the cap`);
+    // (IR keeps its line too, the wedge step's sentence, and sets it aside where there is no room for it: tests/instrument-own-sheet.test.ts)
+    for (const pane of PANE_ORDER.filter((p) => p !== 'hvpg' && p !== 'fibroscan')) assert.equal(fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver').noteAside, false, `${pane} ${vp.w}x${vp.h}: no line steps aside`);
   }
   const s = fitPlace(short.vp, short.d, { sheetSize: 0 }, 'fibroscan', 'liver');
   assert.ok(s.place.rect.h > testsPlace(short.vp, short.d, { sheetSize: 0 }).rect.h, 'the 375x667 Half grew to hold the pane');
+});
+
+test('FibroScan fits with its line and no scroll at Full on an iPhone 18 Pro (581) and a Pro Max (663), and on a Mac\'s side card (760), in every phase of a case', () => {
+  for (const phase of PHASES) {
+    inPhase(phase);
+    for (const [w, h] of [[402, 874], [440, 956]] as const) for (const organ of ORGANS) {
+      const vp = { w, h, safe: { top: 62, right: 0, bottom: 34, left: 0 } };
+      const full = fitPlace(vp, 'phone-portrait', { sheetSize: 1 }, 'fibroscan', organ);
+      assert.equal(full.scrollMin, 0, `${phase} ${w}x${h} ${organ}: no scroll`);
+      assert.equal(full.noteAside, false, `${phase} ${w}x${h} ${organ}: the line stays`);
+      assert.ok(HEAD_H + paneNeed('fibroscan', { w, h, organ, note: true }) <= full.place.rect.h, `${phase} ${w}x${h} ${organ}: the pane with its line in ${full.place.rect.h}`);
+    }
+  }
+  inPhase('off');
+  for (const organ of ORGANS) assert.ok(HEAD_H + paneNeed('fibroscan', { w: 500, h: 900, organ, note: true }) <= SIDE_MAX_H, `Mac: the pane with its line in the ${SIDE_MAX_H} px card (${organ})`);
 });
 
 test('every Tests pane declares how it meets the sheet\'s height: a minimum, or that it scrolls', () => {

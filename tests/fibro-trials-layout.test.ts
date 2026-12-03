@@ -83,12 +83,14 @@ test('a host names FibroScan\'s box by its hook and sets its box only: never its
   assert.match(read('src/ui/tests/fibro/FibroPane.tsx'), /className="chart-box fibroscan-box" data-box="fibroscan"/);
 });
 
-test('FibroScan\'s parts are the sheet\'s, in order: head (Liver | Spleen), the elastogram, the approved stiffness bar; no line', () => {
+test('FibroScan\'s parts are the sheet\'s, in order: head (Liver | Spleen), the elastogram, the approved stiffness bar, the line (the bar\'s note, Mohammad 3 Dec 2026)', () => {
   const src = read('src/ui/tests/fibro/FibroPane.tsx');
   const at = (re: RegExp) => { const m = re.exec(src); assert.ok(m, `${re}`); return m.index; };
   const head = at(/<Seg className="inst-seg fibroscan-organ" label="Organ"/), screen = at(/className="chart-box fibroscan-box"/), bar = at(/<div className="fibroscan-bar">\s*<StiffCard /);
-  assert.ok(head < screen && screen < bar, 'head, screen, bar');
-  assert.doesNotMatch(src, /note=\{/, 'the bar draws no note: FibroScan has no line');
+  const line = at(/<p className="fibroscan-line" \{\.\.\.fadeAttrs\(!noteAside, 'y'\)\}><span className="fade-in">\{stiffNote\(/);
+  assert.ok(head < screen && screen < bar && bar < line, 'head, screen, bar, line');
+  assert.doesNotMatch(src, /note=\{/, 'the bar draws no note of its own: the words are the line, set once');
+  assert.match(read('src/ui/tests/fibro/fibro.css'), /\.fibroscan-line \{[^}]*--fibroscan-line: 13px;[^}]*color: var\(--text-3\)/, 'the line is 13 px in the third ink');
   assert.doesNotMatch(src, /fs-key|ctl-sub|className="kv/, 'nothing else stands in the pane');
 });
 

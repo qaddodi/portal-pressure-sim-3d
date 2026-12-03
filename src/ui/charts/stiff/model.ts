@@ -49,6 +49,12 @@ export const VASCULAR_NOTE = 'No sinusoidal fibrosis here. The Baveno VIII stiff
 export const ctxFor = (organ: Organ, ctx: Context | string | null | undefined): Context => (ctx === 'congested' || (ctx === 'vascular' && organ !== 'spleen') ? ctx : null);
 const NOTE_OF: Record<string, string> = { congested: CONGESTION_NOTE, vascular: VASCULAR_NOTE };
 const SPLEEN_NOT_IN: Verdict = ['CSPH not ruled in', 'mid'];
+/** The bar's note for this reading: the congested or vascular note, the liver's 15 to 25 kPa note, or the bar's own (the rule of five; the spleen's 100 Hz probe).
+ *  FibroScan sets it as its line under the bar (docs/approved/instrument-layout.md, FibroScan's line); the bar draws it only when asked (`note`). */
+export function stiffNote(lsm: number | null, organ: Organ = 'liver', ctx0: Context = null): string {
+  const B = BARS[organ] ?? BARS.liver, ctx = ctxFor(organ, ctx0);
+  return ctx ? NOTE_OF[ctx]! : B !== BARS.spleen && indeterminate(lsm) ? INDETERMINATE_NOTE : B.note;
+}
 
 export function verdictOf(lsm: number, plt: number, ctx: Context = null): Verdict | null {
   const v = (csphVerdict as (a: number, b: number, c: Context) => string | null)(lsm, plt, ctx);
@@ -131,7 +137,7 @@ export function stiffLayout(W: number, f: number, meas: Measure, { lsm = null, p
   if (note) {
     y += f * 0.5;
     const nf = px('stiff.note');
-    const nl = wrapWords(congested ? NOTE_OF[ctx!]! : !spleen && indeterminate(lsm) ? INDETERMINATE_NOTE : B.note, W, nf, wt('stiff.note'), meas, 3);
+    const nl = wrapWords(stiffNote(lsm, organ, ctx), W, nf, wt('stiff.note'), meas, 3);
     nl.forEach((l, i) => say(0, y + nf * 0.85 + i * nf * 1.3, l, 'stiff.note'));
     y += nl.length * nf * 1.3;
   }

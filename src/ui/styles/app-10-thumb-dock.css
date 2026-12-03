@@ -32,7 +32,9 @@
 .nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), inset 0 0 0 1px var(--hairline); pointer-events: none; }
 .app:not(.presenting) .vdock:not(.mini) > .nb-views { bottom: calc(100% + 8px); }   /* (8 px above the play bar) */
 .nb-views :is(#viewSeg, #stainSeg) { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--t-body); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+/* Type-ladder exception (docs/approved/stain-pill.md: the view and stain pills' widths, 381 px on a laptop or iPad and 334 px on a phone, are their 14 px words; 12 px under 360): R5 had made them
+   --t-body (16 px on a Mac), widening the approved pills. */
+.nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 /* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen.) */
 .nb-views :is(#viewSeg, #stainSeg) button::after { content: ""; position: absolute; inset: -7px 0; }
 .nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }

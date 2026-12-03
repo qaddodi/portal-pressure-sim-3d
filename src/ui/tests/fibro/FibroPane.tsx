@@ -10,6 +10,7 @@ import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { onZoomK } from '../../cards/zoom-k.ts';
 import { StiffCard } from '../../charts/stiff/StiffCard.tsx';
+import { stiffNote } from '../../charts/stiff/model.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { useTests } from '../store.ts';
 import { metricsOf } from '../frame.ts';
@@ -24,6 +25,7 @@ import { createFollow } from '../readouts/copied/display-state.copied.js';
 import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } from './model.ts';
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
+import { fadeAttrs } from '../../fade.tsx';
 import { reduced } from '../../a11y/motion.ts';
 import { Seg } from '../../surface/Seg.tsx';
 import './fibro.css';
@@ -54,7 +56,7 @@ function readingNow(slide = false): Reading {
   };
 }
 
-export function FibroPane({ plot, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a slide card's own organ (its back's choice, docs/approved/card-edit.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
+export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false, organ: organAs }: PaneProps & { /** a slide card's own organ (its back's choice, docs/approved/card-edit.md); unset: the Tests card's */ organ?: OrganId; /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
   useSlidePin((s) => s.n);
   const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = organAs ?? testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
@@ -132,9 +134,11 @@ export function FibroPane({ plot, slide = false, bar = true, platelets = false, 
 
   const none = model == null;
   const label = fibroscanLabel(organ, none ? null : model, none ? '' : r.word[organ]);
-  // The approved layout (docs/approved/instrument-layout.md, FibroScan): the head (Liver | Spleen, the one raised control), the screen (the elastogram, its kPa in its own top line) and the
-  // approved stiffness bar under it; no line (the bar says it: its rule-of-five note, the line that stepped aside on a short sheet, is not drawn; a slide's card never drew it). A slide's card
-  // has no head (2D createFibroScan switcher: false). Its look is fibro.css, the one sheet that names .fibroscan-*; a host sizes the box by [data-box="fibroscan"] and nothing inside it.
+  // The approved layout (docs/approved/instrument-layout.md, FibroScan): the head (Liver | Spleen, the one raised control), the screen (the elastogram, its kPa in its own top line), the
+  // approved stiffness bar under it and the line under the bar: the bar's note (the rule of five, the 15 to 25 kPa note, the 100 Hz probe's, or the congested or vascular note; Mohammad,
+  // 3 Dec 2026), which steps aside where the sheet has no room for it (pane-need.ts resolveNeed). A slide's card has no head and no line (2D createFibroScan switcher: false; it never drew the
+  // note). Its look is fibro.css, the one sheet that names .fibroscan-*; a host sizes the box by [data-box="fibroscan"] and nothing inside it.
+  const lsm = none ? null : Math.round(parseFloat(shownTxt) * 10) / 10;
   const rows = ((ORGAN as Record<string, { rows?: [string, string][] }>)[organ]?.rows ?? []);
   const readingRows = fibroRows(organ === 'liver' ? 'Liver' : 'Spleen', none ? null : fix1(model), isSlide ? [] : rows);
   return (
@@ -152,8 +156,11 @@ export function FibroPane({ plot, slide = false, bar = true, platelets = false, 
         </div>
         {bar ? (
           <div className="fibroscan-bar">
-            <StiffCard lsm={none ? null : Math.round(parseFloat(shownTxt) * 10) / 10} plt={organ === 'liver' && (!isSlide || platelets) ? r.plt : null} organ={organ} ctx={r.ctx} />
+            <StiffCard lsm={lsm} plt={organ === 'liver' && (!isSlide || platelets) ? r.plt : null} organ={organ} ctx={r.ctx} />
           </div>
+        ) : null}
+        {bar && !isSlide ? (
+          <p className="fibroscan-line" {...fadeAttrs(!noteAside, 'y')}><span className="fade-in">{stiffNote(lsm, organ, r.ctx)}</span></p>
         ) : null}
       </div>
     </>

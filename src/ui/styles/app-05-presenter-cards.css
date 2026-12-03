@@ -40,7 +40,8 @@
 .pz-bar.pzb-pill .ib { width: 44px; height: 44px; }
 /* The views of a slide with several (presenter-scales.js): short strokes under the slide count (no dots, his rule), the one on show full. Opacity only. */
 .pz-bar .pzb-n { position: relative; }
-.pz-bar.pzb-pill .pzb-n { font-size: clamp(var(--t-lab), calc(1.6 * var(--pzh)), var(--t-name)); }
+/* Type-ladder exception (docs/approved/lens-key.md and slide-pill.md): the slide count is clamp 14 to 17 px, the size the lens key speaks at; R5 had moved it to --t-lab..--t-name (2 px smaller on a phone). */
+.pz-bar.pzb-pill .pzb-n { font-size: clamp(14px, calc(1.6 * var(--pzh)), 17px); }
 /* The pill's hover, pressed and current highlights follow its curve: each button's box is the pill's 44 px (its tap target, 1 px over the border on each side), a 4 px clear border keeps the highlight 4 px inside the pill's edge, and the highlight's radius is the pill's less that 4 (concentric), so it never touches or crosses the curve. */
 .pz-bar.pzb-pill > :is(.ib, button.pzb-n), .pz.stack .pz-bar > :is(.ib, button.pzb-n) { border: 4px solid transparent; background-clip: padding-box !important; border-radius: var(--r-card); }   /* (!important: the buttons' background shorthands would reset the clip) */
 /* One quiet tint for hover, press and the open list, so every button in the pill reads the same: soft on hover, a touch deeper while pressed (touch screens too), easing in and out. */
@@ -51,7 +52,8 @@
 .pz-bar.pzb-pill > :first-child, .pz.stack .pz-bar > :first-child { margin-left: -1px; }
 .pz-bar.pzb-pill > :last-child, .pz.stack .pz-bar > :last-child { margin-right: -1px; }
 .pz-bar.idle { opacity: 0; pointer-events: none; transform: translateY(8px); }
-.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--t-lab) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+/* Type-ladder exception (docs/approved/lens-key.md, slide-pill.md): the slide count's 14 px floor, as approved; R5 had made it --t-lab (12 px on a phone). */
+.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 /* The scale switch (a slide's scales; presenter.js paintScales): Explore's three words on the bar's frosted glass, the slide's own scale in a
    soft inner pill that eases from word to word. Mac and iPad landscape: in the counter's row, 8 px left of the counter pill. A phone and an
    upright iPad (.stack): centred 8 px above the teaching card's glass. It comes in and leaves with the teaching card, in its fade. */   /* (the words are 34 px tall inside the pill's 44: the pill's padding and border take touches too) */
@@ -500,7 +502,8 @@
 
 /* The quick check, compact and quiet (Mohammad picked D, 28 Nov; docs/approved/quick-check.md). A phone's card is one size smaller all through: title 21, line 13.5, questions 16, answers 14, so all four questions stand on one card. */
 .pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
-.pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: var(--t-lab); }
+/* Type-ladder exception (docs/approved/quick-check.md: "the line 13.5"; tests/check-card-compact.test.ts): the owner's 13.5 px line, not the ladder's --t-lab that R5 had mapped it to. */
+.pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
 
 /* A title stepped down to sit in two lines (CardFrame fitTitles, 3 Dec 2026): its size is the one the card measured, over every step the plan or `.long` gave it. */
