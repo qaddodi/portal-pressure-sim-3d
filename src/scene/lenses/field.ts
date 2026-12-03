@@ -72,6 +72,8 @@ export class LensField {
     if (!this.since && this.frame && this._lens === 'since') { this.since = Float32Array.from(this.frame.Pf ?? this.frame.P); this.sinceAuto = true; }
     return this.since ?? this.ctx.ref;
   }
+  /** Whether `sinceReference` is the healthy patient's (no pinned moment, no slide's or arrival state). */
+  get refIsHealthy(): boolean { return !this.refIsCompare && !this.since; }
   private get healthyRef(): ArrayLike<number> | null { return this.ctx.healthy?.P ? Float32Array.from(this.ctx.healthy.P) : null; }
   /** The patient's params as shown now: the stents' shape. */
   setParams(params: unknown): void { if (params !== this.params) { this.params = params; this.dirty = true; } }

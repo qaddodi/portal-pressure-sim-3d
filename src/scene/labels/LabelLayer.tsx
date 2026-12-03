@@ -38,7 +38,7 @@ import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent
 import { stentReads } from './stent-reads.ts';
 import { bindLabelHits, labelNodeAt } from './hit.ts';
 import { useSelection } from '../../ui/action/selection.ts';
-import { stationP } from '../../ui/action/read.ts';
+import { stationP, refStationP } from '../../ui/action/read.ts';
 import { settledFrame } from './settled.ts';
 import { buildCath } from './cath-dom.ts';
 import { ClampMarks } from './clamp-marks.ts';
@@ -171,8 +171,10 @@ export function LabelLayer() {
         if (!f) return NO_EXTRAS;
         const cmp = useCompare.getState(), lens = cmp.snap && cmp.view === 'D' ? 'delta' : useLens.getState().lens;
         const ref = patient.reference;
+        // (a station's change counts from the healthy patient's number of the same kind as the one it prints: ui/action/read.ts refStationP)
+        const refStation = !cmp.snap && cel.lens.refIsHealthy ? (id: string) => refStationP(ref, id) : null;
         return readings.read(node, P, {
-          f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, lens, key: useLabels.getState().key,
+          f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, refStation, lens, key: useLabels.getState().key,
           cmp: !!cmp.snap, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
           veinShown: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && v.tone !== 'artery' && deps.drawn!(v as never); }, params: shownParams(),
         });

@@ -57,6 +57,13 @@ export function stationP(f: EngineFrame, id: string, PF: ArrayLike<number>): num
   return typeof v === 'number' && Number.isFinite(v) ? v : PF[NI[id]!]!;
 }
 
+/** The healthy patient's reading of a station, of the same quantity `stationP` prints (the bottom bar's), or null where the bar has none or the reference carries none: a change is counted from it,
+ *  never from the healthy NODE pressure (the right sinusoids print the wedged pressure, 6.9 healthy, and the node reads 7.3: "20.7, +13.4 vs healthy" was 13.8 away, Sites 9). */
+export function refStationP(ref: HealthyRef | null | undefined, id: string): number | null {
+  const mk = BAR_KEY[id], v = mk ? ref?.bar?.[mk] : undefined;
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
 // ── a pressure and its change from the reference: the change shows from 1 mmHg and goes below 0.8 (a pressure that beats about 1 does not make it come and go) ──
 export interface PCell { on: boolean }
 export function pressureReading(cell: PCell, P: number, r: number | null | undefined, u: string): Reading {

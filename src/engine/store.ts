@@ -27,7 +27,7 @@ export const useEngine = create<EngineState>(() => ({ status: 'booting', presetI
 export const latest: { frame: EngineFrame | null; version: number } = { frame: null, version: 0 };
 
 /** The healthy patient's reference (node pressures, edge flows, hepatic lymph in mL/min): what flows and congestion are measured against. */
-export interface HealthyRef { P: Float64Array | number[]; Q: Float64Array | number[]; hepLymph?: number }
+export interface HealthyRef { P: Float64Array | number[]; Q: Float64Array | number[]; hepLymph?: number; /** the healthy patient's bottom-bar readings (pv, whvp, fhvp, ivc, ra): what a station's number is, so its change counts from the same quantity (ui/action/read.ts refStationP) */ bar?: Readonly<Record<string, number>> }
 /**
  * Outside React, read in clock systems:
  *  - `reference`: the healthy reference, fetched once at boot (null until then)

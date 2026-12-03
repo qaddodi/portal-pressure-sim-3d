@@ -33,10 +33,12 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   client.send({ type: 'init' });
   const [loadedPreset, healthy] = await Promise.all([
     client.request<Extract<FromWorker, { type: 'presetLoaded' }>>({ type: 'preset', id: preset }),
-    client.request<{ type: 'healthy'; reqId: number; P: number[]; Q: number[]; metrics: { ascites?: { hepLymph?: number }; hepLymph?: number } }>({ type: 'healthyProfile' }),
+    client.request<{ type: 'healthy'; reqId: number; P: number[]; Q: number[]; metrics: { ascites?: { hepLymph?: number }; hepLymph?: number; vitals?: { ra?: number } } & Record<string, unknown> }>({ type: 'healthyProfile' }),
   ]).finally(() => clock.cancel(late));
   setParams(sanitizeParams(loadedPreset.params));
-  patient.reference = { P: healthy.P, Q: healthy.Q, hepLymph: healthy.metrics.ascites?.hepLymph ?? healthy.metrics.hepLymph };
+  const bar: Record<string, number> = {};
+  for (const k of ['pv', 'whvp', 'fhvp', 'ivc', 'ra']) { const v = k === 'ra' ? healthy.metrics.vitals?.ra ?? healthy.metrics.ra : healthy.metrics[k]; if (typeof v === 'number' && Number.isFinite(v)) bar[k] = v; }
+  patient.reference = { P: healthy.P, Q: healthy.Q, hepLymph: healthy.metrics.ascites?.hepLymph ?? healthy.metrics.hepLymph, bar };
   loaded = true;
   useEngine.setState({ presetId: preset });
   return client;

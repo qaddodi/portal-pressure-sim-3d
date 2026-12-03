@@ -31,6 +31,8 @@ export interface ReadEnv {
   healthy: { Q: ArrayLike<number> } | null;
   /** The node pressures a change counts from (2D REF(): a pinned moment's, a slide's, else the healthy patient's). */
   refP: ArrayLike<number> | null;
+  /** Where `refP` is the healthy patient's: the healthy reading of what a station prints (its bar's), so a change is counted from the same quantity. Absent: the node's pressure. */
+  refStation?: ((id: string) => number | null) | null;
   /** The lens the figure wears ('delta' too: the Change lens, or Compare's Change view). */
   lens: string;
   /** The lens whose colour key the slide shows on the figure (names the unit its labels then leave bare, unit-rule.ts); absent: none. */
@@ -120,7 +122,7 @@ export class StationExtras {
     const dHere = StationExtras.deltaHere(env);
     if (lens === 'pressure') {
       let delta = '', up = false;
-      const ref = env.refP ? env.refP[NI.get(id) ?? -1] : undefined;
+      const ref = env.refStation?.(id) ?? (env.refP ? env.refP[NI.get(id) ?? -1] : undefined);
       if (P != null && ref != null && Number.isFinite(ref) && dHere && this.badge((env.cmp ? 'pc:' : 'p:') + id, Math.abs(P - ref), badgeOn(env.cmp), badgeOff(env.cmp))) {
         delta = signed(P - ref, sayUnit ? `${fmt1(P - ref)}${sayOf('mmHg') ? ' mmHg' : ''} ${versus(env)}` : fmt1(P - ref));
         up = P > ref;
