@@ -15,15 +15,16 @@ import { liveWidest, liveShapeVersion } from '../vessels/live-shape.ts';
 import { DEVICE_BEND_RADII, limitBend, type V3 } from '../devices/bend-path.ts';
 import { nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
 
-const lines = new Map<string, SegRuns>();
+// (one map per join mode, read by id: no key string is built per lookup, as these are asked for every sample of every pass of a live catheter path)
+const linesBy = { true: new Map<string, SegRuns>(), false: new Map<string, SegRuns>() };
 /** The centreline the vessel's tube is built on (shape.ts coursesOf at rest: depth eased to its nodes, ends fitted to their trunks with smooth joins); a fan of tributaries has none, so its own points. */
 function centreline(id: string): SegRuns | null {
-  const key = `${id}|${smoothJoinsOn()}`, hit = lines.get(key);
+  const lines = smoothJoinsOn() ? linesBy.true : linesBy.false, hit = lines.get(id);
   if (hit) return hit;
   const v: NetVessel | undefined = NETWORK_BY_ID.get(id);
   if (!v) return null;
   const c = segRuns(v.plan ? coursesOf(v, REST)[0]?.pts ?? v.pts : v.pts);
-  lines.set(key, c);
+  lines.set(id, c);
   return c;
 }
 /** The nearest point of vessel `id`'s own 3D centreline (the course its tube is built on, z included, read now so a changed course is followed) to (x, y, z), and the distance. */
@@ -36,10 +37,10 @@ export function nearestOnCourse(id: string, x: number, y: number, z: number): { 
 /** A vessel as it is DRAWN: the course its tube is built on and the tube's radius along it (its own, end tapers and buried ends included: tubes.ts radiusAtU), so a device can be held inside what is on the screen and not inside the
  *  vessel's nominal width (a branch's first stretch is drawn narrower where it meets its trunk). */
 interface Drawn { pts: readonly (readonly [number, number, number])[]; cum: number[]; len: number; course: Course; runs: SegRuns }
-const drawnKept = new Map<string, Drawn | null>();
+const drawnBy = { true: new Map<string, Drawn | null>(), false: new Map<string, Drawn | null>() };
 function drawnOf(id: string): Drawn | null {
-  const key = `${id}|${smoothJoinsOn()}`;
-  if (drawnKept.has(key)) return drawnKept.get(key)!;
+  const drawnKept = smoothJoinsOn() ? drawnBy.true : drawnBy.false, hit = drawnKept.get(id);
+  if (hit !== undefined) return hit;
   const v = NETWORK_BY_ID.get(id);
   let out: Drawn | null = null;
   if (v?.plan) {
@@ -52,7 +53,7 @@ function drawnOf(id: string): Drawn | null {
       out = { pts: c.pts, cum, len: cum[cum.length - 1]!, course: c, runs: segRuns(c.pts) };
     }
   }
-  drawnKept.set(key, out);
+  drawnKept.set(id, out);
   return out;
 }
 /** How far point (x, y, z) is from the centreline of vessel `id` as a share of the tube's DRAWN radius there (0 on the centreline, 1 at the wall), and that radius (scene units); null for a vessel with no tube. */
@@ -71,6 +72,19 @@ export function lumenShare(ids: readonly string[], x: number, y: number, z: numb
   for (const id of ids) { const q = drawnShare(id, x, y, z); if (q && q.share < m) m = q.share; }
   return m;
 }
+/** Whether `lumenShare(ids, x, y, z) <= cap`, answered as soon as one vessel holds the point that well (the same answer: the least share is at or under the cap exactly when some share is),
+ *  trying first the vessel that held the last point asked. The check a catheter path's every move makes (limitBend `allow`), so most moves ask one vessel and not every vessel of the route. */
+export function lumenWithin(ids: readonly string[]): (x: number, y: number, z: number, cap: number) => boolean {
+  let last = 0;
+  return (x, y, z, cap) => {
+    for (let k = 0; k < ids.length; k++) {
+      const j = (last + k) % ids.length, q = drawnShare(ids[j]!, x, y, z);
+      if (q && q.share <= cap) { last = j; return true; }
+    }
+    // (no vessel held it, or none has a tube: lumenShare is then Infinity, which only an unbounded cap admits)
+    return Infinity <= cap;
+  };
+}
 /** The vessels a route runs in (a vein cut in pieces counts whole, its branches' pieces too). */
 export function routeVessels(r: Route): string[] {
   const out = new Set<string>();
@@ -86,6 +100,17 @@ export function courseDistance(ids: readonly string[], p: Vector3): number {
   for (const id of ids) { const c = nearestOnCourse(id, p.x, p.y, p.z); if (c && c.dist < best) best = c.dist; }
   return best;
 }
+
+/**
+ * When the live path is settled: no sample moved more than this share of the shaft's radius in a pass. Root cause of the catheter's refit cost on every vein-width change (iPhone ?perf,
+ * 3 Dec): where the lumen has no room left to round a bend to the catheter's radius (PPG, BATO), limitBend went on for 800 to 1,300 passes, each moving the path by less than the last,
+ * down to a millionth of a millionth of a unit, 200 to 460 ms a change in node. Stopping at a hundred-thousandth of the shaft's radius moves the path by at most 0.05 % of that radius
+ * from where the full run ends (every route, both join modes, six widths: tests/catheter-live-refit.test.ts), and the PPG and BATO refits fall to about 50 and 13 ms.
+ */
+const LIVE_SETTLE = 1e-5;
+let liveSettle = LIVE_SETTLE;
+/** For tests: the share the live path settles at (0: the full run, until a pass moves nothing); null restores LIVE_SETTLE. */
+export function setLiveSettle(v: number | null): void { liveSettle = v ?? LIVE_SETTLE; }
 
 export interface Route3D {
   route: Route;
@@ -255,7 +280,7 @@ export function route3d(kind: string): Route3D | null {
   const rcS = (kind === 'hvpg' ? Math.max(0.5, routeAt(r, r.free, { p: [0, 0], t: [1, 0], w: [0, 0], r: 0 }).r * 0.27) : catheterRadius(r) * 0.8) * CATHETER_SLIM / UNITS_PER_SCENE;
   const z0 = Float32Array.from(z), offX0 = Float32Array.from(offX), offY0 = Float32Array.from(offY);   // (the vessels' own centreline, before the bends are rounded: what a device that fills the lumen sits on)
   // the shaft's axis stays in the middle LUMEN_COMFORT of the drawn lumen of any vessel of the route (at a corner, of either): the nominal width the 2D route knows is wider than a branch's drawn first stretch
-  const vessels = routeVessels(r);
+  const vessels = routeVessels(r), within = lumenWithin(vessels);
   // (the rounding below is the costly part, 16 to 660 ms in node a route: it is laid in the route worker after the first picture, route-client.ts, and taken from there when its inputs are
   //  these exactly; a route asked for before the worker has it is rounded here, as it always was)
   const dig = bendDigest(n, rcS, z, offX, offY, vessels), pre = bentKept.get(key);
@@ -271,7 +296,7 @@ export function route3d(kind: string): Route3D | null {
     for (let i = 0; i < n; i++) { const p = at(i); share0[i] = lumenShare(vessels, p[0], p[1], p[2]); }
     const P = limitBend(Array.from({ length: n }, (_, i) => at(i)), {
       minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: Array.from({ length: n }, (_, i): V3 => [x3(r.pts[i]![0]) + offX0[i]!, y3(r.pts[i]![1]) + offY0[i]!, z0[i]!]),
-      allow: (i, p) => lumenShare(vessels, p[0], p[1], p[2]) <= Math.max(CORNER_COMFORT, share0[i]!) + 1e-9,
+      allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, share0[i]!) + 1e-9),
     });
     for (let i = 0; i < n; i++) { offX[i] = P[i]![0] - x3(r.pts[i]![0]); offY[i] = P[i]![1] - y3(r.pts[i]![1]); z[i] = P[i]![2]; }
   }
@@ -377,8 +402,8 @@ export function route3d(kind: string): Route3D | null {
       share0[i] = lumenShare(vessels, L[i]![0], L[i]![1], L[i]![2]);
     }
     const P = limitBend(L, {
-      minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0,
-      allow: (i, p) => lumenShare(vessels, p[0], p[1], p[2]) <= Math.max(CORNER_COMFORT, share0[i]!) + 1e-9,
+      minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettle,
+      allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, share0[i]!) + 1e-9),
     });
     const out = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) { out[3 * i] = P[i]![0]; out[3 * i + 1] = P[i]![1]; out[3 * i + 2] = P[i]![2]; }
