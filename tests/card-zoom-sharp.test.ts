@@ -182,3 +182,34 @@ test('every rect read that divides out a card scale also divides out the landed 
     }
   }
 });
+
+// Mohammad, 3 Dec 2026: "why does the card change layout when zoomed?" (site-bar labels wrapped, "Pre-hepatic" became "Pre- / hepatic"). THE RULE: a landed zoom is the resting card made larger,
+// line for line; a card that would wrap differently at the larger size is put back and stays a scale. layoutSig reads the card's boxes as shares of its own box.
+import { layoutSig, sameLayout } from '../src/ui/cards/card-zoom-settle.ts';
+const withKids = (get: () => { w: number; kids: { l: number; t: number; w: number; h: number; lines: number }[] }) => ({
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: get().w, height: 300 * get().w / 405 }),
+  querySelectorAll: () => get().kids.map((k) => ({ getBoundingClientRect: () => ({ left: k.l, top: k.t, width: k.w, height: k.h }), getClientRects: () => ({ length: k.lines }) })),
+});
+const kidsAt = (z: number, lines: number) => ({ w: 405 * z, kids: [{ l: 20 * z, t: 30 * z, w: 100 * z, h: 14 * z * lines, lines }] });
+
+test('layoutSig: the same card at twice the size is the same layout; a label that wraps is not', () => {
+  const rest = layoutSig(withKids(() => kidsAt(1, 1)))!;
+  assert.ok(sameLayout(rest, layoutSig(withKids(() => kidsAt(2.2, 1)))!), 'proportional');
+  assert.ok(!sameLayout(rest, layoutSig(withKids(() => kidsAt(2.2, 2)))!), 'two lines for one');
+  assert.ok(!sameLayout(rest, [...rest, 0, 0, 0, 0, 1]), 'a box that was not there');
+  assert.equal(layoutSig({ getBoundingClientRect: () => ({ left: 0, top: 0, width: 5, height: 5 }) }), null, 'a stand-in with no children has none');
+});
+
+test('settleByZoom puts everything back when the zoomed card wraps its words differently, and keeps the layout when it does not', () => {
+  for (const [lines, ok] of [[1, true], [2, false]] as const) {
+    const pg = page({ rest: REST });
+    const zoomNow = () => parseFloat(pg.carrier.style.v.zoom ?? '1') || 1;
+    // (the stand-in's children stand in the card's box, `lines` lines each once zoomed)
+    const kids = () => { const z = zoomNow(), b = pg.card.getBoundingClientRect(), n = z === 1 ? 1 : lines; return [{ getBoundingClientRect: () => ({ left: b.left + 20 * z, top: b.top + 30 * z, width: 100 * z, height: 14 * z * n }), getClientRects: () => ({ length: n }) }]; };
+    const el = Object.assign(pg.card, { querySelectorAll: kids });
+    const restSig = layoutSig(el as never);
+    const got = settleByZoom([{ els: [el as never], rest: REST, unit: 1, sig: restSig }], CUR, CX, CY, 2);
+    assert.equal(!!got, ok, lines === 1 ? 'the same layout settles' : 'a reflow is refused');
+    if (!ok) { assert.equal(pg.carrier.style.v.zoom, undefined); assert.match(pg.carrier.style.v.transform ?? '', /^translate3d\(/); }
+  }
+});

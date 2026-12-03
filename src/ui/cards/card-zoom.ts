@@ -12,7 +12,7 @@ import { easeArrive } from '../../clock/tween.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS } from '../surface/gesture.ts';
-import { settleByZoom, unsettle, type Settled } from './card-zoom-settle.ts';
+import { settleByZoom, unsettle, layoutSig, type Settled, type Sig } from './card-zoom-settle.ts';
 export { zoomKOf, onZoomK } from './zoom-k.ts';
 
 export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = 520, SHUT_MS = 440;
@@ -62,7 +62,7 @@ interface Styled {
 }
 /** An element that takes an attribute (a ladder's panel and its card, while the panel is zoomed). */
 interface Attr { setAttribute(n: string, v: string): void; removeAttribute(n: string): void }
-interface Rider { els: Styled[]; rest: Box; focus: boolean; unit: number }
+interface Rider { els: Styled[]; rest: Box; focus: boolean; unit: number; sig: Sig | null }
 /** A carrier written flat while the zoom is up (?zoom2d=1): what it held, and what the zoom wrote. */
 interface Flat { el: Styled; was: string; now: string }
 interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => void; into: boolean }
@@ -100,7 +100,7 @@ export function createCardZoom(clock: Clock = theClock) {
   // The glide in has landed: the cards are laid out at their zoomed size and carry no scale (card-zoom-settle.ts). A cell of a grid stays a scale.
   function layOut(z: NonNullable<typeof st>) {
     if (z.laid || z.cell || z.cur.s !== z.plan.s) return;
-    const groups = z.riders.map((r) => ({ els: r.els, rest: r.rest, unit: r.unit }));
+    const groups = z.riders.map((r) => ({ els: r.els, rest: r.rest, unit: r.unit, sig: r.sig }));
     z.laid = settleByZoom(groups, z.cur, z.cx, z.cy, globalThis.devicePixelRatio || 1);
     // (it took the scale off while it tried: a card it could not lay out stays a scale)
     if (!z.laid) paint();
@@ -148,7 +148,9 @@ export function createCardZoom(clock: Clock = theClock) {
       if (!plan) return false;
       const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
       const unit = o.unit && o.unit > 0 ? o.unit : 1;
-      const riders: Rider[] = [{ els: o.focus, rest: box, focus: true, unit }, ...o.others.map((els) => ({ els, rest: els[0]!.getBoundingClientRect(), focus: false, unit: 1 }))];
+      // (the resting layout, read before the first frame: the landed zoom must match it)
+      const rider = (els: Styled[], rest: Box, focus: boolean, u: number): Rider => ({ els, rest, focus, unit: u, sig: layoutSig(els[0]!) });
+      const riders: Rider[] = [rider(o.focus, box, true, unit), ...o.others.map((els) => rider(els, els[0]!.getBoundingClientRect(), false, 1))];
       const held: ZoomHolder = { k: plan.s, els: riders.flatMap((r) => r.els) };
       st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, flat: [], laid: null };
       for (const r of riders) for (const el of r.els) el.style.setProperty('transform-origin', `${((cx - r.rest.left) / r.unit).toFixed(2)}px ${((cy - r.rest.top) / r.unit).toFixed(2)}px`);

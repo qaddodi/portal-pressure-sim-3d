@@ -13,7 +13,34 @@ export interface Cur { dx: number; dy: number; s: number }
 export interface Styl { setProperty(n: string, v: string): void; removeProperty(n: string): unknown; getPropertyValue?(n: string): string }
 export interface El { style: Styl; getBoundingClientRect(): Box; closest?(sel: string): El | null }
 /** One card group the zoom carries: its elements, where the first stood at rest, and the zoom it lives under (a ladder's cell is not settled). */
-export interface Group { els: El[]; rest: Box; unit: number }
+export interface Group { els: El[]; rest: Box; unit: number; sig?: Sig | null }
+
+/** A card's layout as shares of its own box: for each box inside it, left, top, width, height over the card's, and how many lines it takes.
+ *  The same card at a larger zoom has the same signature, or its words wrapped differently. */
+export type Sig = number[];
+const SIG_CAP = 900;
+type Walk = { getBoundingClientRect(): Box; querySelectorAll?(sel: string): ArrayLike<{ getBoundingClientRect(): Box; getClientRects?(): { length: number } }> };
+export function layoutSig(root: Walk): Sig | null {
+  if (typeof root.querySelectorAll !== 'function') return null;
+  const r = readRect(root);
+  if (!(r.width > 0) || !(r.height > 0)) return null;
+  const out: Sig = [], all = root.querySelectorAll('*');
+  for (let i = 0; i < Math.min(all.length, SIG_CAP); i++) {
+    const e = all[i]!, b = readRect(e);
+    if (!(b.width > 0) || !(b.height > 0)) { out.push(0, 0, 0, 0, 0); continue; }
+    out.push((b.left - r.left) / r.width, (b.top - r.top) / r.height, b.width / r.width, b.height / r.height, e.getClientRects?.().length ?? 1);
+  }
+  return out;
+}
+/** Whether two signatures are one layout: the same boxes within `tol` of the card's size (0.4 percent, about a pixel), the same number of lines in each. */
+export function sameLayout(a: Sig, b: Sig, tol = 0.004): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 5) {
+    if (a[i + 4] !== b[i + 4]) return false;
+    for (let j = 0; j < 4; j++) if (Math.abs(a[i + j]! - b[i + j]!) > tol) return false;
+  }
+  return true;
+}
 
 export interface Settled { carriers: { pos: El; was: string; wasTransition: string; written: string }[]; scaled: El[] }
 
@@ -78,6 +105,12 @@ export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: n
   }
   // (the place on a whole device pixel of the glass: a card at a half pixel is resampled, snap-px.ts. The glass place is s times the carrier's.)
   for (const k of carriers) { k.x = snapPx(k.x * c.s, dpr) / c.s; k.y = snapPx(k.y * c.s, dpr) / c.s; place(k); }
+  // (the zoomed card is the resting card made larger, line for line: a card whose words wrapped differently at the larger size is put back and stays a scale, never a reflowed card)
+  for (const k of carriers) {
+    if (!k.group.sig) continue;
+    const now = layoutSig(k.group.els[0]!);
+    if (!now || !sameLayout(k.group.sig, now)) { undo(); return null; }
+  }
   return { carriers: carriers.map(({ pos, was, wasTransition, written }) => ({ pos, was, wasTransition, written })), scaled };
 }
 
