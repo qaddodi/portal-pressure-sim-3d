@@ -121,7 +121,7 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
     k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u, pct: T.u === '%', text, none: none || nm || st,
     rate: nm || st ? 'none' : cls || (none ? 'none' : 'plain'),
     word: nm ? NOT_MEASURABLE : st ? PSG.instead : word, key: !!o.key, bar: st ? null : bar, delta: st ? '' : delta,
-    head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u },
+    head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : headUnit(k, T.u) },
   };
 }
 
@@ -130,6 +130,9 @@ export function cardOf(s: CopiedSlide, phone: boolean) {
   const keys = tileKeys(s, phone) as string[];
   return { keys, head: headKeys(s, phone) as string[], toolOnly: toolOnly(s) as boolean, key: (s.key ?? []) as string[] };
 }
+
+/** A reading in a card's header stands beside other readings, so its unit has to say what the percent is a percent of: the liver's blood flow is a share of the HEALTHY liver's, which the portal-flow bar under it (a share of the portal blood) could be mistaken for (Gastric varices 3: "LIVER FLOW 52 %" over a bar whose Liver segment says 39%). */
+const headUnit = (k: string, u: string): string => (k === 'liver' && u === '%' ? '% of healthy' : u);
 
 export interface SlideTiles { keys: string[]; head: string[]; toolOnly: boolean; tiles: TileView[] }
 

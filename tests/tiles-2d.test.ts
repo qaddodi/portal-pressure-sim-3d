@@ -61,6 +61,8 @@ function same(a: unknown, b: unknown, at: string): void {
   const SAY: Record<string, string> = { Stiffness: 'Liver stiffness', Borderline: 'Likely cACLD', 'HE risk index': 'HE risk (model)', 'Encephalopathy risk': 'HE risk (model)', 'Grade 1': 'Small', 'Grade 2': 'Moderate', 'Grade 3': 'Large', '/1': '' };   // ('/1': the HE risk tile prints no unit, 30 Nov review, 1489d92a)
   // (and the owner's, 2 Dec 2026, F-17: a patient with a stent in reads the PPG as the PSG, the gradient across the stent; the HVPG tile is hidden, below)
   if ((b === 'PPG' || b === null) && (a === PSG.name || a === PSG.short)) return;
+  // (and the owner's, 3 Dec 2026, capture 9a029117: the liver-flow reading in a header says "% of healthy", so it is never read as a share of the portal blood the bar beside it shows)
+  if (at.endsWith('liver.head.unit') && a === '% of healthy' && b === '%') return;
   assert.deepEqual(a, typeof b === 'string' ? (SAY[b] ?? b.replace(/( 12 mmHg) reference$/, '$1')) : b, at);
 }
 
@@ -185,4 +187,12 @@ test('the 2D HVPG quick check has four questions and pages by whole questions, e
   assert.deepEqual([0, 1].map((p) => pageOf(q, 2, p)), [['0', '1'], ['2', '3']], 'two pages of two');
   assert.deepEqual([0, 1, 2].map((p) => pageOf(q, 3, p)), [['0', '1'], ['2'], ['3']]);
   assert.deepEqual(pageOf(q, 1, 0), q, 'one page when the card fits');
+});
+
+test('a header reading of the liver\'s blood flow says what the percent is of: "% of healthy", never a bare "%" beside a bar of portal-blood shares (Gastric varices 3, capture 9a029117)', () => {
+  const v = tileView('liver', { liver: 52 } as never);
+  assert.equal(v.head.name, 'Liver flow');
+  assert.equal(v.head.text, '52');
+  assert.equal(v.head.unit, '% of healthy');
+  assert.equal(tileView('shunt', { shunt: 0.4 } as never).head.unit, '%', 'every other percent is as it was');
 });
