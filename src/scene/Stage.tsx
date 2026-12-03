@@ -60,7 +60,7 @@ import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitLook, splitPhone, splitResize } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
-import { GeometryUploader, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
+import { GeometryUploader, TextureUploader, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 
 const vesselData = new VesselData();
 /** Wires the scene to the clock and the vessel data: once, after the scene is built (main.tsx start(), or the Stage's first render). Not at import: the first use of `cel` builds the scene, and at import that was ONE task of about a second
@@ -199,6 +199,17 @@ function SceneBridge() {
         spanAsync('upload:geometries', () => Promise.resolve()).catch(() => undefined);
         // (one geometry per step in the background slot, as many as fit its budget: never while anything moves)
         whenQuiet(() => { let more = false; try { more = up.step(); } catch { /* a geometry the driver refuses is left to its own first frame */ } if (!more) up.dispose(); return !more; }, { tag: 'upload' });
+        // then the hidden views' pictures, ONE texture a slice (budget 0: the slot takes one step and rests), largest first:
+        // the Lobule's 2048 px plates were uploaded by its first frame (153 ms on an iPhone, 3 Dec).
+        // The slot times each step itself: a step over 16 ms is named in ?perf's "slow background steps".
+        const tex = new TextureUploader(gl);
+        for (const r of cel.uploadRoots) tex.add(r);
+        whenQuiet(() => {
+          let more = false;
+          try { more = tex.step(); } catch { /* a texture the driver refuses is left to its own first draw */ }
+          if (!more) tex.dispose();
+          return !more;
+        }, { tag: 'upload-textures', budgetMs: 0 });
       };
       cel.startCircuitSkins();   // (the Circuit's baked skins are fetched in the background slot, after the first picture: they are not on the boot path)
       clock.after(() => cel.buildMicroIdle(), 400);   // (the programs are all compiled already: nothing to wait for but the reveal's first moments)

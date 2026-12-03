@@ -6,7 +6,7 @@
 // to flip a marked material at run time.
 import { clock } from '../../clock/frame.ts';
 import { AddEquation, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Scene, SrcAlphaFactor, ZeroFactor } from 'three';
-import type { BufferGeometry, Camera, Material, Object3D } from 'three';
+import type { BufferGeometry, Camera, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import { organMapMaterial } from '../organ-veil/organ-map.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
@@ -182,3 +182,56 @@ export class GeometryUploader {
   }
   dispose(): void { this.queue = []; }   // (the material is shared with the warm-up and stays)
 }
+
+// ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
+// A texture is sent to the GPU by the first draw that samples it, as a geometry is. The Lobule's plate pictures are 2048 px with mipmaps, and its strands 4096 x 2048:
+// their first draw was the Lobule's first frame (iPhone ?perf in a talk, 3 Dec: 153 ms "most in render", with no late program). `TextureUploader` sends each texture
+// of a hidden view to the GPU on its own, one per idle slice (Stage.tsx, after the geometries), so the view's first frame finds every picture on the card.
+// A texture the view swaps in later (a new stain, a new look) is uploaded by its own first draw, as before.
+
+/** The part of the renderer the texture upload uses. */
+export interface TextureRenderer { initTexture(t: Texture): void }
+
+/** Every texture the materials under `root` sample (uniform values, three's own map slots), each once, the ones with nothing to send left out. */
+export function texturesUnder(root: Object3D, seen: WeakSet<Texture> = new WeakSet()): Texture[] {
+  const out: Texture[] = [];
+  const take = (v: unknown): void => {
+    if (Array.isArray(v)) { for (const x of v) take(x); return; }
+    const t = v as Texture | null;
+    if (!t?.isTexture || seen.has(t) || t.image == null) return;
+    seen.add(t); out.push(t);
+  };
+  root.traverse((o) => {
+    const m = (o as Mesh).material as Material | Material[] | undefined;
+    if (!m) return;
+    for (const x of Array.isArray(m) ? m : [m]) {
+      const u = (x as ShaderMaterial).uniforms;
+      if (u) for (const k of Object.keys(u)) take(u[k]!.value);
+      const slots = x as Material & Partial<Record<'map' | 'alphaMap' | 'normalMap' | 'gradientMap' | 'matcap', unknown>>;
+      for (const k of ['map', 'alphaMap', 'normalMap', 'gradientMap', 'matcap'] as const) take(slots[k]);
+    }
+  });
+  return out;
+}
+
+export class TextureUploader {
+  private queue: Texture[] = [];
+  private readonly done = new WeakSet<Texture>();
+  private readonly gl: TextureRenderer;
+  constructor(gl: TextureRenderer) { this.gl = gl; }
+  /** Adds the textures under `root` not yet queued. */
+  add(root: Object3D): void { this.queue.push(...texturesUnder(root, this.done)); }
+  get pending(): number { return this.queue.length; }
+  /** Uploads one texture (the largest first: they are the ones a first frame would wait for); true while more are queued. */
+  step(): boolean {
+    if (!this.queue.length) return false;
+    let k = 0;
+    for (let i = 1; i < this.queue.length; i++) if (texels(this.queue[i]!) > texels(this.queue[k]!)) k = i;
+    const [t] = this.queue.splice(k, 1);
+    // (a texture disposed meanwhile, or one whose picture went, is left alone)
+    if (t && t.image != null) this.gl.initTexture(t);
+    return this.queue.length > 0;
+  }
+  dispose(): void { this.queue = []; }
+}
+const texels = (t: Texture): number => { const i = t.image as { width?: number; height?: number } | null; return (i?.width ?? 1) * (i?.height ?? 1); };
