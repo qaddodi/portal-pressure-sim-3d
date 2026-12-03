@@ -20,7 +20,8 @@ const hideRule = (): string[] => {
 
 test('#1: the slide box hide rule never reaches a card\'s settings back, and adds no weight', () => {
   const sels = hideRule();
-  assert.ok(sels.length >= 4, `the rule's selectors: ${sels.join(' | ')}`);
+  // (three since the instruments own their look: the Doppler's .dop-btns and Ascites' .ab-ctl left this host rule for their own sheets, 3 Dec 2026)
+  assert.ok(sels.length >= 3, `the rule's selectors: ${sels.join(' | ')}`);
   for (const s of sels) assert.ok(s.endsWith(':not(:where(.wg-back *))'), `${s}: exempts the card's own back through :where`);
 });
 

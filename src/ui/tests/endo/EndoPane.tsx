@@ -116,7 +116,8 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     // The same three rows on every scope slide, so the card is one size, and no word lies on the picture.
     // Where the card is wide enough (layout/card-size.ts scopeBeside, a function of the screen), the two words stand beside the disc instead and the head line goes (owner, 1 Dec: "Words beside
     // the picture"); the slide's card is this markup. The host's box is .pz-inst; everything inside is endo.css.
-    const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{gradeWord}</span>, right = <span className="endo-corner endo-corner-r" data-on={rd.redOn}>{redWord}</span>;
+    const left = <span className="endo-corner endo-corner-l" data-sev={rd.sev}>{gradeWord}</span>;
+    const right = <span className="endo-corner endo-corner-r" data-sev={rd.redOn ? 'danger' : 'ok'}>{redWord}</span>;
     return (
       <div className={host.view} data-pane="endoscopy" data-fill="">
         <div className={'endo' + (ghost ? ' endo-ghost' : '')} data-fill="" data-beside={beside || undefined}>
@@ -147,7 +148,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   return (
     <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
-        <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-on={rd.redOn} title={W.redTip}>{redWord}</span></div>
+        <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span></div>
         <div className="endo-disc" data-figure="" data-wait={wait || undefined}>
           <Cv at={cv.ref}>{chart}</Cv>
           <EndoWait on={wait} />

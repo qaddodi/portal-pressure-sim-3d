@@ -32,7 +32,7 @@
 .endo-grade[data-sev="caution"] { color: color-mix(in srgb, var(--caution) 55%, var(--light-ink)); }
 .endo-grade[data-sev="danger"] { color: var(--red-wale); }
 .endo-red { color: var(--endo-ink-3); transition: color var(--d-small) var(--ease); }
-.endo-red[data-on="true"] { color: var(--red-wale); }
+.endo-red[data-sev="danger"] { color: var(--red-wale); }
 .endo-screen > .endo-disc { --endo-d: max(100px, min(var(--endo-disc-max), 100cqw - 2 * var(--sp-3), 100cqh - var(--endo-chrome))); width: var(--endo-d); height: var(--endo-d); }
 
 /* the round picture (the charts' shared drawer draws into .cv) and the loader over it while the figure's scope is on its way (EndoWait.tsx): they cross-fade, nothing pops */
@@ -93,7 +93,7 @@
 .endo-corner-l { color: var(--text); }
 .endo-corner-l[data-sev="caution"] { color: var(--caution); }
 .endo-corner-r { color: var(--text-3); }
-.endo-corner-r[data-on="true"] { color: var(--danger); }
+.endo-corner-r[data-sev="danger"] { color: var(--danger); }
 .endo-stage > .endo-corner-l { justify-self: end; text-align: right; }
 .endo-stage > .endo-corner-r { justify-self: start; text-align: left; }
 .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 var(--sp-1); }

@@ -51,7 +51,7 @@
 .ir-tb { display: flex; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .ir-off:not(:disabled) { opacity: .55; }   /* (a treatment this patient cannot have: dimmed, a tap says why) */
 .ir-watch { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
-.ir-watch[aria-pressed="true"]:disabled { opacity: 1; cursor: default; color: var(--text); }
+.ir-watch[aria-pressed="true"]:disabled { opacity: 1; cursor: default; }   /* (its ink, the text colour while it plays, is the button system's: button.css .ui-b-text[aria-pressed="true"]:disabled) */
 
 /* ── 5 line: one quiet sentence; it steps aside where the sheet has no room (pane-need.ts resolveNeed), by the one fade ── */
 .ir-line { margin: 0; font: 400 var(--ir-cap) / 1.45 var(--font-ui); color: var(--text-3); }
