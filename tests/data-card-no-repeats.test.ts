@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { headKeys, shownBy, tileKeys } from '../src/ui/deck/from2d/card-tiles.js';
-import { spansOf } from '../src/ui/charts/profile/layout.generated.js';
+import { spansOf, AT_FP } from '../src/ui/charts/profile/layout.generated.js';
 
 type Slide = { id: string; tool?: { kind?: string; spans?: string[] }; tiles?: string[]; data?: unknown };
 const every = async (): Promise<{ key: string; s: Slide }[]> => {
@@ -14,10 +14,11 @@ const every = async (): Promise<{ key: string; s: Slide }[]> => {
   return out;
 };
 
-test('the readings a Gut to Heart card says it prints are the brackets its chart draws, for every spans a slide can ask for', () => {
+test('the readings a Gut to Heart card says it prints are the brackets and stations its chart draws, for every spans a slide can ask for', () => {
   for (const spans of [undefined, [], ['hvpg'], ['ppg'], ['hvpg', 'ppg'], ['hvpg', 'eus', 'ppg'], ['eus'], ['nonsense']] as (string[] | undefined)[]) {
     const drawn = (spansOf(spans) as readonly (readonly string[])[]).map(([k]) => k!).sort();
-    assert.deepEqual([...shownBy({ tool: { kind: 'profile', spans } }) as string[]].sort(), drawn, `spans ${JSON.stringify(spans)}`);
+    const stations = Object.values(AT_FP as Record<string, string>);
+    assert.deepEqual([...shownBy({ tool: { kind: 'profile', spans } }) as string[]].sort(), [...drawn, ...stations].sort(), `spans ${JSON.stringify(spans)}`);
   }
 });
 
@@ -41,4 +42,12 @@ test('the Sites and causes cards (HVPG and PPG brackets on the chart) have no HV
     const head = headKeys(s, phone) as string[];
     assert.ok(!head.includes('hvpg') && !head.includes('ppg'), `${key}: ${head}`);
   }
+});
+
+test('the talk-long Trace and the HVPG tracing leave the HVPG out of their header row; the beat-by-beat record keeps its readings', async () => {
+  for (const { key, s } of await every()) {
+    const k = s.tool?.kind, head = headKeys(s, false) as string[];
+    if (k === 'hvpg' || (k === 'trace' && (s.tool as { range?: string }).range !== 'beats')) assert.ok(!head.includes('hvpg'), `${key}: ${head}`);
+  }
+  assert.deepEqual(shownBy({ tool: { kind: 'trace', range: 'beats' } }), []);
 });

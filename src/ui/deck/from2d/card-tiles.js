@@ -9,20 +9,26 @@
 // (An instrument that already shows a number large, in its own picture, never has that number again in its card's header row (Mohammad, 7 Nov 2026:
 // "for fibroscan instrument cards, no need to remention the stiffness in the numbers above; redundant"): the FibroScan its stiffness (the liver's
 // lsm, or on the spleen probe the spleen's ssm), the bedside monitor each of the vitals it shows. On a phone too: there the number is as big.)
+// (the readings at the Gut to Heart chart's stations: charts/profile layout AT_FP)
+const PROFILE_STATIONS = ['int', 'pv', 'whvp', 'cv', 'fhvp', 'ivc', 'ra'];
 export const shownBy = (s) => {
   const t = s?.tool;
   if (!t) return [];
   if (t.kind === 'fibroscan') return [t.organ === 'spleen' ? 'ssm' : 'lsm'];
   if (t.kind === 'vitals') return Array.isArray(t.show) ? t.show : [];
-  // The Gut to Heart chart prints its brackets as large numbers of its own (HVPG 10.2, PPG 12.4, the EUS-PPG), so its card's header row never says them again (Mohammad, 3 Dec 2026,
-  // Sites and causes 7/14: "this data card on top does not really require PPG and HVPG, it's redundant and makes the card crammed"). The brackets are the slide's `spans`
-  // (charts/profile layout spansOf: any of hvpg, eus, ppg; [] for none; absent, or none of those, HVPG and PPG). A stent, or a blocked hepatic vein, changes the bracket's words
-  // (PSG, "Not measurable") on the chart and the header reading in the same way, so the rule needs no state. The stations' whole-number readings are NOT in this list: the header's
-  // are to a tenth (the wedged and free pressures the HVPG is the difference of), so they are not the same number.
+  // The Gut to Heart chart prints its brackets (HVPG 10.2, PPG 12.4, the EUS-PPG) and the pressure at each of its eight stations as numbers of its own, so its card's header row never says them
+  // again (Mohammad, 3 Dec 2026, Sites and causes 7/14: "this data card on top does not really require PPG and HVPG, it's redundant and makes the card crammed"; then the station readings too:
+  // the chart's value is the one source). The brackets are the slide's `spans` (charts/profile layout spansOf: any of hvpg, eus, ppg; [] for none; absent, or none of those, HVPG and PPG).
+  // A stent, or a blocked hepatic vein, changes a bracket's words (PSG, "Not measurable") on the chart and the header reading alike, so the rule needs no state.
   if (t.kind === 'profile') {
     const want = Array.isArray(t.spans) ? ['hvpg', 'eus', 'ppg'].filter((k) => t.spans.includes(k)) : [];
-    return Array.isArray(t.spans) && !t.spans.length ? [] : want.length ? want : ['hvpg', 'ppg'];
+    const brackets = Array.isArray(t.spans) && !t.spans.length ? [] : want.length ? want : ['hvpg', 'ppg'];
+    return [...brackets, ...PROFILE_STATIONS];
   }
+  // The HVPG tracing prints its HVPG when its script reaches the sum (a finished tracing at once), and the talk-long trace prints the HVPG of every state in its readings row
+  // (the beat-by-beat record, range 'beats', prints no such number).
+  if (t.kind === 'hvpg') return ['hvpg'];
+  if (t.kind === 'trace' && t.range !== 'beats') return ['hvpg'];
   return [];
 };
 export const ownKeys = (s, onPhone) => (s.tiles || []).filter((k) => !(s.tool?.kind === 'flowtime' && s.tool.lines?.includes(k) && !onPhone && !s.tool.keepTiles) && !shownBy(s).includes(k));

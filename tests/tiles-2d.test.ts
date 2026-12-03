@@ -2,6 +2,7 @@
 // num.js, vital-read.js) give for every slide of the decks H to P that has tiles or an instrument with readings in its header, on the 2D engine's state of that slide: which tiles, and per tile its
 // name, number, unit, rating class and word, scale bar and "from" line. The 3D tiles (src/ui/cards/tiles-2d.ts, which TilesCard draws) must equal it, on the 2D engine's numbers and, for
 // the HVPG talk, on the numbers of this app's own engine replaying the talk. No browser.
+import { shownBy } from '../src/ui/deck/from2d/card-tiles.js';
 import { PSG } from '../src/engine/hv-flag.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
@@ -77,28 +78,32 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
   // (a slide whose tiles the pressure ladder or a reused instrument took over, decks/overlay/ladder.ts and instruments.ts, is no longer the 2D tile card:
   // tests/ladder-for-tiles.test.ts and tests/instrument-cards.test.ts pin what it is now)
   const raw = ((await HP_LOADERS[d.id]?.()) as CopiedDeck | undefined)?.slides ?? [];
-  for (const row of tiles2d.decks[d.id] ?? []) {
+  for (const row0 of tiles2d.decks[d.id] ?? []) {
+    const row = row0;
     const i = d.slides.findIndex((s) => s.id === row.id);
     assert.ok(i >= 0, `${where}/${row.id}: not a slide of the copied deck`);
     if (raw.some((s) => s.id === row.id && showsLadder(s)) || INSTRUMENT_CARDS[`${d.id}/${row.id}`]) continue;
+    // (a reading the slide's instrument prints as a number of its own is not also in the card's header or tiles: 3 Dec 2026, tests/data-card-no-repeats.test.ts; every other reading is the 2D one)
+    const gone = shownBy(d.slides[i]) as string[];
+    const exp = { ...row, keys: row.keys.filter((k: string) => !gone.includes(k)), head: row.head.filter((k: string) => !gone.includes(k)), tiles: row.tiles.filter((t) => !gone.includes(t.k as string)) };
     const got0 = tilesAt(d.slides, results as never, i, row.phone)!;
     // (a tile the owner added on a slide, 27 Nov 2026 ruling W14, stands beside the 2D tiles; tests/numbers-shown.test.ts pins that the number a slide's words cite is shown)
     const added = ADDED_TILES[`${d.id}/${row.id}`] ?? [];
     for (const k of added) assert.ok(got0.keys.includes(k), `${where}/${row.id}: the added tile ${k} is on the slide`);
     const got = added.length ? { ...got0, keys: got0.keys.filter((k: string) => !added.includes(k)), head: got0.head.filter((k: string) => !added.includes(k)), tiles: got0.tiles.filter((t: { k: string }) => !added.includes(t.k)) } : got0;
     const at = `${where}/${row.id}${row.phone ? ' (phone)' : ''}`;
-    assert.deepEqual(got.keys, row.keys, `${at}: which tiles`);
-    assert.deepEqual(got.head, row.head, `${at}: which readings stand in the header`);
+    assert.deepEqual(got.keys, exp.keys, `${at}: which tiles`);
+    assert.deepEqual(got.head, exp.head, `${at}: which readings stand in the header`);
     assert.equal(got.toolOnly, row.toolOnly, `${at}: instrument card`);
-    assert.equal(got.tiles.length, row.tiles.length, `${at}: tiles`);
+    assert.equal(got.tiles.length, exp.tiles.length, `${at}: tiles`);
     // (only the engine's own replay can differ from 2D: the 2D-numbers run above feeds the tile code the 2D numbers themselves)
     const rec = live ? departed(d.id, row.id) : null;
     const want = rec ? tilesAt(d.slides, [...results.slice(0, i), { fp: rec, params: (results[i] as { params?: unknown }).params }] as never, i, row.phone)! : null;
-    if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), row.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as in 2D`);
+    if (want) assert.deepEqual(got.tiles.map((t) => [t.k, t.name, t.unit]), exp.tiles.map((t) => [t.k, t.name, t.unit]), `${at}: which tiles, named as in 2D`);
     got.tiles.forEach((t, n) => {
       // (F-17: beside a stent no HVPG is shown; tests/hvpg-beside-tips.test.ts pins what the tile says instead)
       if (t.k === 'hvpg' && t.word === PSG.instead) return;
-      const ref = want ? want.tiles[n]! : row.tiles[n]!;
+      const ref = want ? want.tiles[n]! : exp.tiles[n]!;
       const label = want ? `${at}: tile ${t.k} (engine departure)` : `${at}: tile ${t.k}`;
       // (the ratings the owner took off or changed, 27 Nov 2026 rulings C1 and C2, are not the 2D table's: tests/tile-ratings.test.ts pins what those tiles say; every other field is still the 2D tile's)
       if (!OWN_RATING.has(t.k)) return same(t, ref, label);
