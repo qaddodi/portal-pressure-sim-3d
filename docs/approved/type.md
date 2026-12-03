@@ -48,3 +48,103 @@ Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 
 The ladder above is the target for every stylesheet in `src/ui`, including `src/ui/styles/` and the `*.copied.*` sheets: they are this app's own now, not "2D's own". They have not been converted yet. Until they are, `tests/type-vocabulary.test.ts` and the lint rule `type-ladder` (`scripts/css-ratchets.mjs`) count, per file, five things that are off the ladder: `px-size` (a font-size or `font` shorthand in px), `fs-token` (`var(--fs-*)`, the 2D steps 12, 14, 16, 20, 28), `s-token` (`var(--s-*)`, the presenter steps), `weight` (anything but 400, 500, 600) and `tracking` (anything but 0, `--caps-ls`, `--ls-tight`, `--lb-track-organ`). The counts are in `tests/type-ratchet.json`, a frozen file (`scripts/frozen.mjs`): a count may only go down, `node scripts/lint.mjs --update` lowers it, a new sheet starts at 0.
 Today's totals: 218 px sizes, 340 `--fs-*`, 166 `--s-*`, 22 weights, 93 trackings, in 32 sheets.
 The ladder a sheet converts to is the role tokens in the table above (`--t-cap`, `--t-lab`, `--t-body`, `--t-name`, `--t-val`, `--t-big`) and, for instruments, three steps (reading, label, caption) set once on the instrument's root (`docs/approved/instruments-own-look.md`). `raw-space` (`scripts/lint-raw-space.json`) is the same ratchet for padding, margin and gap off the 4 px scale `--sp-1` to `--sp-12` (4, 8, 12, 16, 24, 32, 48).
+
+### R5 conversion log (3 Dec 2026): rules whose px changed by more than 1 px on some screen
+Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (short side, px). Role chosen by the word (button, name or words: --t-body; details, hints: --t-lab; names and card titles: --t-name; tile values: --t-val), never by device. Left unconverted on purpose: the instrument rules (.dop-, .endo-, .ab-, .hvpg-, .ir-, .cath-, .pz-tool: their own look, and --fs-12/14 are redefined inside .ab and .pz-tool), the presenter --s-* scale (awaiting the owner), body 14, the iOS 16 px input guard, 12.02 px floor, step numerals (700), 22 px / 26 px / 28 px figures and card values the ladder has no role for (phone and Mac both would move more than 4 px).
+
+#### app-01-chrome.css
+- line 54 `.sub`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 94 `.modes button`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 101 `.scenario-v`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 178 `.chip-btn`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 299 `.tool-card`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 358 `.metric .v`: fs-20 to --t-val (-3.9,-3.4,0.4,2)
+- line 368 `.cut-table`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 405 `.vital b`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 451 `.chart-side`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 455 `.empty`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 456 `.kv`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+
+#### app-03-layouts.css
+- line 9 `.cmp-card .cn`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 11 `.cmp-table`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 53 `yout="phone"], :root[data-layout="tablet-tall"]) .scenario-v`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 62 `="phone"], :root[data-layout="tablet-tall"]) #viewSeg button`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 169 `.ac-name`: 17px to --t-name (-2,-1.8,-0.5,0)
+- line 182 `.ac-dv`: 12.5px to --t-lab (-0.5,-0.3,1,1.5)
+- line 205 `.action-card[data-size=x] .ac-rs`: 14px to --t-lab (-2,-1.8,-0.5,0)
+- line 219 `.ac-c .ctl-top`: 12.5px to --t-lab (-0.5,-0.3,1,1.5)
+- line 261 `.action-card.docked .ac-name`: 16px to --t-body (-2,-1.8,-0.5,0)
+- line 284 `.st-word`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 341 `.pal-btn`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 414 `.pal-t`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 417 `.pal-empty`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 442 `.fd-empty`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 449 `.order-chip`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 489 `.ob-t`: fs-14 to --t-body (0,0.2,1.5,2)
+
+#### app-05-presenter-cards.css
+- line 43 `.pz-bar.pzb-pill .pzb-n`: 14px to --t-lab (-2,-1.8,-0.5,0)
+- line 43 `.pz-bar.pzb-pill .pzb-n`: 17px to --t-name (-2,-1.8,-0.5,0)
+- line 54 `.pz-bar .pzb-n`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 497 `.pzj-h`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 616 `.pz.stack .pz-panel[data-visual="check"] .pz-line`: 13.5px to --t-lab (-1.5,-1.3,0,0.5)
+
+#### app-06-plate.css
+- line 104 `.measure-launch`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 116 `.instrument-workspace .dock-title`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 422 `ata-layout="tablet-tall"]) .instrument-workspace .dock-title`: fs-14 to --t-body (0,0.2,1.5,2)
+
+#### app-07-floating.css
+- line 38 `.tb-act`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 64 `.readouts:not(.all) .metric .v`: fs-20 to --t-val (-3.9,-3.4,0.4,2)
+- line 218 `.um-tab`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 268 `.um-row`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 283 `.um-link`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 289 `.um-empty`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 316 `.um-pv-in p`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 659 `hone"], :root[data-layout="tablet-tall"]) .tb-id .scenario-v`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 666 `t[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+
+#### app-08-cards.css
+- line 20 `.vdock .tl-time`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 24 `t[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 80 `.chg`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 287 `"], :root[data-layout="tablet-tall"]) .card-head .card-title`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 364 `.pz-cover span`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 807 `.tcp-row`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 815 `.tcp-back`: fs-14 to --t-body (0,0.2,1.5,2)
+
+#### app-10-thumb-dock.css
+- line 35 `.nb-views :is(#viewSeg, #stainSeg) button`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 382 `.app.thumb .vdock .readouts:not(.all) .metric .v`: fs-20 to --t-val (-3.9,-3.4,0.4,2)
+- line 400 `.app.thumb .vdock .readouts:not(.all) .metric .v`: 18px to --t-val (-1.9,-1.4,2.4,4)
+- line 464 `humb):not(.presenting) .vdock .readouts:not(.all) .metric .v`: fs-20 to --t-val (-3.9,-3.4,0.4,2)
+
+#### app-11-deck-visuals.css
+- line 428 `.pz-lens-x`: 17px to --t-name (-2,-1.8,-0.5,0)
+
+#### from-readings.css
+- line 14 `.fr-head`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 27 `.fr-small`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 36 `.fr-l b`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 39 `.fr-in input`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 40 `.fr-in input::placeholder`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 56 `.fr-count b`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 81 `.fr-ct b`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 82 `.fr-rate`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 87 `.fr-why1`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 103 `.fr-kv dd`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 108 `.fr-dh`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 112 `.fr-lim p`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 114 `.fr-next-note p`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 148 `.fr-rl b`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 150 `.fr-rv > b, .fr-val b`: fs-16 to --t-body (-2,-1.8,-0.5,0)
+- line 159 `.fr-why`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 164 `.fr-set, .fr-back`: fs-14 to --t-body (0,0.2,1.5,2)
+- line 179 `.fr-note`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 182 `.fr-case p`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
+- line 186 `.fr-try b`: fs-14 to --t-body (0,0.2,1.5,2)
+
+#### src/ui/shell/context-menu/context-menu.css
+- mouse menu: 14 to --t-lab (-2 phone, 0 Mac), name 17 to --t-name (-2 phone, 0 Mac); sheet: row 16 to --t-name, name 20 to --t-val (-4 phone), readings 14 to --t-lab (-2 phone).

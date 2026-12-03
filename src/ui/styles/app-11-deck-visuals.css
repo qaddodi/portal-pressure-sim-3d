@@ -74,7 +74,7 @@
 /* ── Package D, teaching card and tables: start ── */
 /* V23: a source line under the words, the caveat's small print. */
 .pz-cite { margin: .4em 0 0; font: 400 var(--s-cap)/1.4 var(--font-ui); color: var(--text-3); text-wrap: pretty; }
-.pz:is(.stack, .low) .pz-text .pz-cite { font-size: max(12px, calc(var(--s-lab) * .8)); }
+.pz:is(.stack, .low) .pz-text .pz-cite { font-size: max(var(--t-cap), calc(var(--s-lab) * .8)); }
 /* V24: the ladder's earlier state, a faint solid line behind the patient's (the healthy line is dashed), named "Before". */
 /* V15: one row in focus (focusRow). */
 /* (The other rows recede in colour, never below 4.5:1: their names and numbers in the third text colour; the row in focus keeps full ink on a tint.) */
@@ -160,18 +160,18 @@
    vertical line (his rule); hairlines between rows only, as the quick check's; the verdict at the foot. Emphasis is ink and size:
    the row the case meets in full ink with its value large, the rows it does not in quiet words. A live row's value and marks
    cross-fade and keep their size, so the card never changes size with the reading. A cut-off column on a wide card only. */
-.pz-crit { box-sizing: border-box; width: 100%; min-width: 0; align-self: stretch; font-size: max(12px, var(--bs, 14px)); }   /* (the card's full width: shrunk to its content, a phone centred it and pushed the case column out) */
+.pz-crit { box-sizing: border-box; width: 100%; min-width: 0; align-self: stretch; font-size: max(var(--t-cap), var(--bs, 14px)); }   /* (the card's full width: shrunk to its content, a phone centred it and pushed the case column out) */
 .pz-crit [hidden] { display: none; }
 .pzc-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: .35em .8em; margin: 0 0 .55em; }   /* (at the left, as the card's title and readings above it and the rules below: the lead and the rule's source one group, each on its own row where they do not fit together; the zones card, all on its centre line, sets its own below) */   /* (centred like the first-visit graph's, 27 Oct: the lead and the rule's source as one group, each on its own centred line where they do not fit together) */
 .pzc-lead { flex: 0 1 auto; min-width: 0; margin: 0; text-align: left; font: 400 1em/1.35 var(--font-ui); color: var(--text-2); }
-.pzc-rule { flex: none; margin: 0; font-size: max(12px, .86em); }
+.pzc-rule { flex: none; margin: 0; font-size: max(var(--t-cap), .86em); }
 .pzc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 .pzc-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: .55em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1.07em/1.35 var(--font-display); color: var(--text-2); transition: none; }
 @supports not (grid-template-columns: subgrid) { .pzc-row { grid-template-columns: auto minmax(0, 1fr) auto; } }
 .pzc-row:first-child { border-top: 0; }
 .pzc-top:not([hidden]) + .pzc-list > .pzc-row:first-child:not(.pzc-hrow) { padding-top: .2em; }   /* (the block above already spaces the list from itself: with the first row's own padding on top of it the gap before the list was twice the gap between rows) */   /* (the quick check's rows: a hairline between, no fills) */
 .pzc-row:is([data-lit], [data-met="yes"]) { color: var(--text); font-weight: 600; }   /* (the row that fits the case: full ink, as a key tile's name) */
-.pzc-hrow { padding: 0 0 .3em; font: 500 max(12px, .86em)/1.2 var(--font-ui); color: var(--text-3); }
+.pzc-hrow { padding: 0 0 .3em; font: 500 max(var(--t-cap), .86em)/1.2 var(--font-ui); color: var(--text-3); }
 .pzc-c { grid-column: 1; display: none; }
 .pz-crit.has-cut .pzc-c { display: block; padding-right: .8em; white-space: nowrap; font: 400 1.25em/1 var(--font-display); font-variant-numeric: lining-nums; }   /* (the cut-off large at the row's left, as the V3 mock, on a phone too) */   /* (each cell in its own column: with the cut-off hidden, auto-placement had moved the words into the cut-off's column and the case into the words') */
 .pzc-t { grid-column: 2; min-width: 0; }
@@ -179,8 +179,8 @@
 .pzc-t > b { font-weight: 600; color: var(--text); }   /* (the rule's numbers in bold, as the mock: "over 7", "20 mmHg") */
 .pzc-s, .pzc-u { font-family: var(--font-ui); font-weight: 400; }   /* (the serif has no ≥ or ≤) */
 .pzc-s { font-size: .8em; margin-right: .06em; }
-.pzc-u { font-size: max(12px, .46em); margin-left: .3em; color: var(--text-3); }
-.pzc-and { margin-left: .5em; font: 500 max(12px, .5em)/1 var(--font-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--text-2); }   /* (the rule's second condition on the cut-off's own line, small in the sans, after a "+": "≤15 kPa + PLT ≥150K", never two lines; 12 px floor) */
+.pzc-u { font-size: max(var(--t-cap), .46em); margin-left: .3em; color: var(--text-3); }
+.pzc-and { margin-left: .5em; font: 500 max(var(--t-cap), .5em)/1 var(--font-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--text-2); }   /* (the rule's second condition on the cut-off's own line, small in the sans, after a "+": "≤15 kPa + PLT ≥150K", never two lines; 12 px floor) */
 .pzc-end { grid-column: 3; display: flex; flex-direction: column; align-items: flex-start; gap: .1em; white-space: nowrap; padding-left: 22px; font: 500 calc(1em / 1.07)/1.25 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 .pzc-hrow .pzc-end { font: inherit; color: inherit; }
 .pzc-note .pzc-v { white-space: normal; text-wrap: balance; }   /* (a case's note may wrap: nowrap, "LSM 13, platelets 160" ran 190 px from x 253 off a 390 px phone's right edge, the layout sweep, 18 Nov) */
@@ -189,7 +189,7 @@
 .pzc-row:is([data-lit], [data-met]) .pzc-v, .pzc-live .pzc-v { font-size: 1.3em; font-weight: 600; line-height: 1.15; color: var(--text); }
 .pzc-row[data-met="no"] .pzc-v { color: var(--text-2); }
 .pzc-live:not([data-met="yes"]) .pzc-v { color: var(--text-3); }
-.pzc-m { display: grid; font: 600 max(12px, .86em)/1.3 var(--font-ui); white-space: nowrap; }
+.pzc-m { display: grid; font: 600 max(var(--t-cap), .86em)/1.3 var(--font-ui); white-space: nowrap; }
 .pzc-m > i { grid-area: 1 / 1; font-style: normal; opacity: 0; transition: opacity var(--d-surface) var(--ease); }
 .pzc-m > .y { color: var(--ok-ink); }
 .pzc-m > .n { color: var(--text-3); font-weight: 500; }
@@ -235,7 +235,7 @@ html .pzc-g .pzb-now { transition: translate var(--d-small) var(--ease-move), op
 .pz-crit.has-zones .pzc-top { flex-wrap: nowrap; align-items: center; justify-content: center; gap: .8em; margin-bottom: .75em; }
 .pz-crit.has-zones .pzc-lead { flex: none; white-space: nowrap; text-align: center; }
 .pzc-zones > :is(svg, .ic) { display: block; overflow: visible; }
-.pzc-key { display: flex; flex-direction: column; align-items: center; gap: .3em; margin-top: .7em; text-align: center; font: 500 max(12px, .86em)/1.3 var(--font-ui); color: var(--text-2); }
+.pzc-key { display: flex; flex-direction: column; align-items: center; gap: .3em; margin-top: .7em; text-align: center; font: 500 max(var(--t-cap), .86em)/1.3 var(--font-ui); color: var(--text-2); }
 .pzc-kl { margin: 0; display: inline-flex; align-items: center; gap: .5em; }
 .pzc-kl b { font-weight: 600; color: var(--text); }
 .pzc-sw { display: block; flex: none; width: 22px; height: 14px; border-radius: 4px; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text) 42%, var(--surface-3)) 0 2px, var(--surface-3) 0 4.95px); }
@@ -374,7 +374,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
    (Refit lobule, 3 Nov 2026: the figure had only 234 px of 390). The pair is centred; Compare shows its icon alone to make the room. */
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(50% - 99px); }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: calc(100% + 8px); right: auto; bottom: 5px; margin: 0; max-width: none; padding: 4px; }
-:where(:root[data-layout="phone-side"]) .nb-views #viewSeg button { padding: 0 9px; font-size: 13px; }
+:where(:root[data-layout="phone-side"]) .nb-views #viewSeg button { padding: 0 9px; font-size: var(--t-lab); }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: none; }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: 34px; padding: 0; justify-content: center; gap: 0; }
 
@@ -400,9 +400,9 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 :root:not([data-noglass]) :is(.menu, .umenu, .why-pop, .modal, .pal):not([data-gl]) { background: var(--gl-tint); }
 
 /* Frame-rate counter (fps-counter.js): bottom-left, over everything, never takes a tap. */
-.fps-counter { position: fixed; left: max(8px, var(--safe-l)); bottom: max(8px, var(--safe-b)); z-index: 9999; pointer-events: none; display: flex; align-items: baseline; gap: 3px; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--text, white); }
+.fps-counter { position: fixed; left: max(8px, var(--safe-l)); bottom: max(8px, var(--safe-b)); z-index: 9999; pointer-events: none; display: flex; align-items: baseline; gap: 3px; font: 600 var(--t-cap)/1.2 Inter, system-ui, sans-serif; color: var(--text, white); }
 .fps-counter .fps-num { min-width: 2.2em; text-align: right; }
-.fps-counter .fps-unit { font-size: 12px; font-weight: 500; opacity: .7; }
+.fps-counter .fps-unit { font-size: var(--t-cap); font-weight: 500; opacity: .7; }
 
 /* (Card sizing, short phones: --pz-ph, set by presenter.js layout on the stacked data card, is the share of the card's own height cap a picture may take, so a picture is never taller than the card can hold; each picture's height above is min(its own px height times the fit, that room, never under the picture's own minimum).) */
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: clamp(190px, 60cqi, 300px); --pz-chart-hh: min(calc(var(--pz-chart-h) * var(--pz-fit, 1)), max(150px, var(--pz-ph, 9999px))); }   /* (One height for every chart on a stacked data card: --pz-chart-h is 0.6 of the card's width, 190 to 300 px, capped by the card's own room --pz-ph; a new chart's box joins the list below. The year chart had none: its 280 px default was zoomed by the fit twice, a squat strip.) */
@@ -425,9 +425,9 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 .pz-lens .pz-lens-inst .chart-side, .pz-lens .pz-lens-inst .endo-pos { display: none; }
 .pz-lens .pz-lens-inst .endo-stage { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; container-type: normal; }
 .pz-lens .pz-lens-inst .chart-box { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0; margin: 0; }
-.pz-lens-x { position: absolute; width: 28px; height: 28px; border-radius: 50%; padding: 0; pointer-events: auto; cursor: pointer; font: 600 17px/1 var(--font-ui, system-ui); color: var(--text); background: var(--surface); border: 1px solid var(--border, currentColor); }
+.pz-lens-x { position: absolute; width: 28px; height: 28px; border-radius: 50%; padding: 0; pointer-events: auto; cursor: pointer; font: 600 var(--t-name)/1 var(--font-ui, system-ui); color: var(--text); background: var(--surface); border: 1px solid var(--border, currentColor); }
 .pz-lens-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
+.pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: var(--t-cap); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
 /* (The pointer over the scope view's ring, in a talk: a hand, scope-lens.js hover.) */
 
 /* An instrument card's readings in its header row (T3, Mohammad 7 Nov 2026: "get rid of tucking untucking card, and implement T3"): the card's name at the
@@ -445,14 +445,14 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 .pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) { flex-wrap: wrap; justify-content: space-between; align-items: baseline; text-align: left; gap: 2px 12px; }
 .pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) > span:first-child { flex: 1 1 auto; text-wrap: balance; }
 .pz-hi { display: inline-flex; align-items: baseline; gap: .3em; }
-.pz-hk { font-size: max(.86em, 12px);   /* (never under 12 px on the screen: the header's key names were 10.3 px, .86 of a 12 px reading; the tester, 17 Nov 2026) */ font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.pz-hk { font-size: max(.86em, var(--t-cap));   /* (never under 12 px on the screen: the header's key names were 10.3 px, .86 of a 12 px reading; the tester, 17 Nov 2026) */ font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); }
 .pz-hi > b { font: 600 1.15em/1 var(--font-ui); letter-spacing: 0; color: var(--text); }
 /* (Style A, Mohammad 7 Nov 2026: no rating dot; the number wears its rating's ink and the label look's outline, the theme's --label-halo 3 px under the fill, as the Anatomy and Circuit labels. The GPU words draw it (glWords halo); this is the page's own words once they take over, the same outline, so nothing changes at the hand-over. Where the GPU words are up, app.css .glw-on makes this stroke clear.) */
 .pz-hi > b { -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .pz-hi[data-rate="mid"] > b { color: var(--caution-ink); }
 .pz-hi[data-rate="hi"] > b { color: var(--danger-ink); }
 .pz-hi[data-rate="none"] > b { color: var(--text-3); }
-.pz-hi > small { font-size: max(.86em, 12px); font-weight: 500; color: var(--text-3); }
+.pz-hi > small { font-size: max(.86em, var(--t-cap)); font-weight: 500; color: var(--text-3); }
 .pz-hi > small[hidden] { display: none; }
 .pz.stack .pz-hr:is([data-n="3"], [data-n="4"]) .pz-hi > small { display: none; }
 .pz.pz .pz-data.pz-data[data-tool^="criteria:"] > .pz-dh > .pz-hr { font: var(--caps-w) .7692em/1.25 var(--font-ui); }   /* (the criteria card's name is set larger, in the display face: its readings keep the other cards' size) */
@@ -478,7 +478,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
    The words are left to the reading's title and its spoken form; only a reversed flow still says so, in the unit's small type, as the unmeasured HVPG does.) */
 @media (max-width: 480px) {
   .app.thumb .vdock .readouts.lob .metric .v .u-x { font-size: 0; margin: 0; }
-  .app.thumb .vdock .readouts.lob .metric .v .u-x[data-rev]::after { content: 'reversed'; font-size: var(--fs-12); margin-left: 3px; color: var(--text-3); }
+  .app.thumb .vdock .readouts.lob .metric .v .u-x[data-rev]::after { content: 'reversed'; font-size: var(--t-cap); margin-left: 3px; color: var(--text-3); }
 }
 
 /* A phone held sideways (U4, 13 Nov 2026): the toolbar (Treat, Tests, History, Settings, Search) stands in one narrow glass rail at the trailing edge,

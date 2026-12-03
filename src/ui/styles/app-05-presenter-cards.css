@@ -40,7 +40,7 @@
 .pz-bar.pzb-pill .ib { width: 44px; height: 44px; }
 /* The views of a slide with several (presenter-scales.js): short strokes under the slide count (no dots, his rule), the one on show full. Opacity only. */
 .pz-bar .pzb-n { position: relative; }
-.pz-bar.pzb-pill .pzb-n { font-size: clamp(14px, calc(1.6 * var(--pzh)), 17px); }
+.pz-bar.pzb-pill .pzb-n { font-size: clamp(var(--t-lab), calc(1.6 * var(--pzh)), var(--t-name)); }
 /* The pill's hover, pressed and current highlights follow its curve: each button's box is the pill's 44 px (its tap target, 1 px over the border on each side), a 4 px clear border keeps the highlight 4 px inside the pill's edge, and the highlight's radius is the pill's less that 4 (concentric), so it never touches or crosses the curve. */
 .pz-bar.pzb-pill > :is(.ib, button.pzb-n), .pz.stack .pz-bar > :is(.ib, button.pzb-n) { border: 4px solid transparent; background-clip: padding-box !important; border-radius: var(--r-card); }   /* (!important: the buttons' background shorthands would reset the clip) */
 /* One quiet tint for hover, press and the open list, so every button in the pill reads the same: soft on hover, a touch deeper while pressed (touch screens too), easing in and out. */
@@ -51,7 +51,7 @@
 .pz-bar.pzb-pill > :first-child, .pz.stack .pz-bar > :first-child { margin-left: -1px; }
 .pz-bar.pzb-pill > :last-child, .pz.stack .pz-bar > :last-child { margin-right: -1px; }
 .pz-bar.idle { opacity: 0; pointer-events: none; transform: translateY(8px); }
-.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--fs-14) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+.pz-bar .pzb-n { min-height: max(40px, var(--hit)); min-width: 5.4em; text-align: center; padding: 0 4px; font: 600 var(--t-lab) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
 /* The scale switch (a slide's scales; presenter.js paintScales): Explore's three words on the bar's frosted glass, the slide's own scale in a
    soft inner pill that eases from word to word. Mac and iPad landscape: in the counter's row, 8 px left of the counter pill. A phone and an
    upright iPad (.stack): centred 8 px above the teaching card's glass. It comes in and leaves with the teaching card, in its fade. */   /* (the words are 34 px tall inside the pill's 44: the pill's padding and border take touches too) */
@@ -111,7 +111,7 @@
 .pz.stack.tab .pz-line { text-wrap: pretty; }
 .pz.stack .pz-eq math { font-size: calc(var(--s-lab) * 1.1 * var(--eq-k, 1)); }   /* (a phone's equation matches its line to the eye: STIX's letters are about 6 to 15% shorter than the UI font's at one size, so 1.1 times the line's size, not more) */
 /* (A phone's captions under the words, an equation's key and a caveat, about 0.8 of the line's size and never under 12 px: at the line's own size they read as more body text, I12.) */
-.pz:is(.stack, .low) .pz-text :is(.pz-eqk, .pz-caveat) { font-size: max(12px, calc(var(--s-lab) * .8)); }
+.pz:is(.stack, .low) .pz-text :is(.pz-eqk, .pz-caveat) { font-size: max(var(--t-cap), calc(var(--s-lab) * .8)); }
 .pz.stack .pz-causes, .pz.stack .pz-rail { display: none; }
 .pz.stack .pz-data { --s-cap: calc(var(--t-cap) * var(--ts, 1) * 1.15); --s-lab: calc(var(--t-lab) * var(--ts, 1) * 1.15); }
 .pz.stack.tab .pz-data { --s-cap: calc(var(--t-cap) * var(--ts, 1) * 1.3); --s-lab: calc(var(--t-lab) * var(--ts, 1) * 1.3); }
@@ -147,7 +147,7 @@
    (A short phone, 600 px tall or less, has no room for the row: there it stays on bare figure, or hidden where nothing is bare.) */
 .pz-cred { display: none; }
 @media (min-height: 601px) {
-  .pz-shade.stack:not(.tab) .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: 6px; text-align: center; font: 500 12px/17px var(--font-ui); letter-spacing: .01em; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }   /* (centred: clear of the card's rounded foot corners, which follow the screen's on an iPhone Home Screen app (an iPhone 16 Pro Max put the © outside the corner); --text-3: quieter than the words, over 4.5:1 in both themes) */
+  .pz-shade.stack:not(.tab) .pz-cred { display: block; position: absolute; left: 11px; right: 11px; bottom: 6px; text-align: center; font: 500 var(--t-cap)/17px var(--font-ui); letter-spacing: 0; white-space: nowrap; color: var(--text-3); pointer-events: none; user-select: none; }   /* (centred: clear of the card's rounded foot corners, which follow the screen's on an iPhone Home Screen app (an iPhone 16 Pro Max put the © outside the corner); --text-3: quieter than the words, over 4.5:1 in both themes) */
   .pz.stack:not(.tab) { --pz-sb: calc(var(--safe-b) + 20px); }
   .app.presenting:has(.pz-shade.stack:not(.tab)) .stage-credit { display: none; }
 }
@@ -163,7 +163,7 @@
    the panel's 1.7: at 1.7 the card zoomed itself to half (the title 13.6 px, the subtitles 10.2 px, the readings 27). */
 :is(.pz.stack, .pz.low) .pz-grid { --pk: 1.15; --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk)); --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk)); gap: 6px; }
 :is(.pz.stack, .pz.low) .pz-cell { display: block; padding: 7px 12px 4px; border-radius: 12px; line-height: 1.25; --ch-cap: var(--s-cap); --ch-lab: var(--s-lab); }
-:is(.pz.stack, .pz.low) .pz-cell .pz-cell-k .pz-kick { font-size: var(--s-cap); letter-spacing: .06em; }
+:is(.pz.stack, .pz.low) .pz-cell .pz-cell-k .pz-kick { font-size: var(--s-cap); letter-spacing: var(--caps-ls); }
 :is(.pz.stack, .pz.low) .pz-cell-t { font: 600 var(--s-lab)/1.25 var(--font-display); color: var(--text-2); }
 /* (A phone's row ends in the case's HVPG and PPG as two pills, tinted as the chart's brackets and pills rate them (Mohammad, 23 Oct: "for the phone
    view, it should have the HVPG PPG pills"): at the right of the first row, the cause stepping down to leave them room (presenter.js fitRow), else
@@ -171,7 +171,7 @@
    has no room for them beside the cause and no height for a second line, so it shows none.) */
 .pz-gpills { display: none; flex: none; align-items: baseline; gap: 4px; margin-left: auto; }
 .pz.stack .pz-gpills { display: flex; }
-.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0 .55em; border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--tone) 15%, var(--surface-2)); color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 700 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.pz-gpill { --tone: var(--ok); flex: none; white-space: nowrap; padding: 0 .55em; border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--tone) 15%, var(--surface-2)); color: color-mix(in srgb, var(--tone) 82%, var(--text)); font: 600 var(--s-cap)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .pz-gpill[data-rate="mid"] { --tone: var(--caution); } .pz-gpill[data-rate="hi"] { --tone: var(--danger); }
 .pz-gpill .k { font-weight: 600; }
 .pz-cell-k.under .pz-gpills { order: 1; }
@@ -203,7 +203,7 @@
 :where(:root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
 :where(:root[data-layout="tablet-tall"]) .pz-table tr { grid-template-columns: minmax(10rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); }
 :where(:root[data-layout="tablet-tall"]) .pz-table thead th,
-:where(:root[data-layout="tablet-tall"]) .pz-table thead th.num { font-size: var(--s-cap); letter-spacing: .02em; }
+:where(:root[data-layout="tablet-tall"]) .pz-table thead th.num { font-size: var(--s-cap); letter-spacing: 0; }
 :where(:root[data-layout="tablet-tall"]) .pz-table thead th:first-child { padding-left: 14px; }
 :where(:root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-left: 14px; }
 :where(:root[data-layout="tablet-tall"]) .pz-table .tn { font-size: var(--s-body); }
@@ -258,7 +258,7 @@
 .pz-check li { position: relative; grid-column: 1; counter-increment: pzc; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-check li:first-child { border-top: 0; }
 .pzc-q { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 0 .8em; padding: .6em .2em; border-radius: 12px; transition: none; }
-.pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--accent); }
+.pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pzc-hint { font-size: 0; line-height: 0; color: var(--accent-ink, var(--accent)); white-space: nowrap; width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (a chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
@@ -298,7 +298,7 @@
 /* Tiles under a chart (desktop and iPad): the reading is the small value size, and the change says only "▲ 7.9 from 16.9"
    (as on a phone), so it takes one or two lines. The grid itself is the data card's one tile grid (below). */
 .pz:not(.stack) .pz-data.has-tool:not(.tool-only) .pz-tile { gap: .15em; padding: clamp(8px, calc(1.1 * var(--pzh)), 14px) clamp(9px, calc(1.1 * var(--pzh)), 14px); }
-.pz:not(.stack) .pz-data.has-tool:not(.tool-only) .pzt-k { letter-spacing: .04em; overflow-wrap: normal; }
+.pz:not(.stack) .pz-data.has-tool:not(.tool-only) .pzt-k { letter-spacing: var(--caps-ls); overflow-wrap: normal; }
 /* One tile grid in every data card (Mac and iPad landscape). Tiles and the scope's readings are laid on columns that span the
    card's full inner width, at one gap, one padding and one corner; every row fills the width (no tile alone, centred or leaving
    a row half empty) and a row's tiles share one height. One to three tiles take one row, four go two by two; three drop to two
@@ -321,7 +321,7 @@
    one small size (--pz-sm) for everything else, the instruments' own labels included. Only the name may take a second line. */
 .pz:not(.stack) .pz-data { --pz-sm: max(12px, calc(var(--s-cap) * .74)); --pz-num: calc(var(--s-val) * 1.08); }
 .pz:not(.stack) .pz-data .pz-tiles .pz-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .2em; padding: clamp(10px, calc(1.2 * var(--pzh)), 16px) clamp(8px, calc(1 * var(--pzh)), 14px); }
-.pz:not(.stack) .pz-data .pz-tiles .pzt-k { font-size: var(--pz-sm); letter-spacing: .05em; min-height: 0; margin: 0 0 .15em; text-wrap: balance; }
+.pz:not(.stack) .pz-data .pz-tiles .pzt-k { font-size: var(--pz-sm); letter-spacing: var(--caps-ls); min-height: 0; margin: 0 0 .15em; text-wrap: balance; }
 .pz:not(.stack) .pz-data .pz-tiles .pzt-v { font-size: min(var(--pz-num), 26cqi); }
 .pz:not(.stack) .pz-data .pz-tiles .pzt-vu small { font-size: var(--pz-sm); }
 .pz:not(.stack) .pz-data .pz-tiles :is(.pzt-r, .pzt-d) { font-size: var(--pz-sm); line-height: 1.3; white-space: nowrap; }
@@ -341,7 +341,7 @@
 .pz-tool:not([data-kind]) { display: none; }
 .pz-ghost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .6em; margin-top: 6px; font: 600 var(--s-cap)/1.2 var(--font-ui); color: var(--text-3); opacity: 0; max-height: 0; overflow: hidden; transition: opacity var(--d-surface) var(--ease); }
 .pz-ghost.on { opacity: 1; max-height: 3em; }
-.pz-ghost span { letter-spacing: .06em; text-transform: uppercase; font-size: max(.85em, calc(12px / var(--pz-dk, 1))); }
+.pz-ghost span { letter-spacing: var(--caps-ls); text-transform: uppercase; font-size: max(.85em, calc(var(--t-cap) / var(--pz-dk, 1))); }
 .pz-ghost b { color: var(--text-2); opacity: .7; font-variant-numeric: tabular-nums; }
 .pz-data.tool-only .pz-tiles { display: none; }
 .pz-tool .ab-main { display: block; }
@@ -494,10 +494,10 @@
 .pz-bar .pzb-next.skipping:not(:disabled) { background: var(--accent-soft); }
 .pz-jump { position: absolute; left: 50%; bottom: max(88px, calc(max(var(--pz-cm, 0px), calc(var(--safe-b) + 8px)) + 52px)); translate: -50% 0; width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-3); pointer-events: auto; overflow: hidden; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 .pz-jump.pz-leave { opacity: 0; transform: translateY(8px); }
-.pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--fs-14) var(--font-ui); color: var(--text-2); }
+.pzj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--border); font: 600 var(--t-lab) var(--font-ui); color: var(--text-2); }
 .pzj-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
-.pzj-list h3 { margin: 12px 10px 4px; font: 600 var(--fs-12)/1.3 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
-.pzj-list .n { min-width: 2ch; text-align: right; font: 500 var(--fs-16)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
+.pzj-list h3 { margin: 12px 10px 4px; font: 600 var(--t-cap)/1.3 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.pzj-list .n { min-width: 2ch; text-align: right; font: 500 var(--t-name)/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 @media (pointer: coarse) {
   .pzj-h .ib { width: 44px; height: 44px; margin-block: -2px; }   /* (the header keeps its height) */
 }
@@ -548,7 +548,7 @@
 .pz-outline ol { counter-reset: pzo; }
 .pz-outline ol li { counter-increment: pzo; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); align-items: baseline; padding: .5em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-outline ol li:first-child { border-top: 0; padding-top: .1em; }
-.pz-outline ol li::before { content: counter(pzo, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--accent); }
+.pz-outline ol li::before { content: counter(pzo, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 .pzo-obj { padding: clamp(14px, calc(2.2 * var(--pzh)), 26px) clamp(16px, calc(2.2 * var(--pzh)), 28px); border-radius: clamp(14px, calc(1.8 * var(--pzh)), 22px); background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
 .pzo-obj h2.pz-sub::after { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .pz-outline ul { gap: .75em; }
@@ -585,7 +585,7 @@
    words, the opacity of its strip's name). The strip holds the card's grab bar (::before) and its name (::after, from data-strip); the card's own words and numbers are taken out while it is behind.
    The card coming forward stands above the other for the whole change: .pz-shuf-data (set on the page while the instrument is the one coming or in front) puts it there. */
 .pz.pz-shuf .pz-data::before, .pz-shade.pz-shuf::before { content: ''; position: absolute; left: 50%; top: 5px; width: var(--grab-w); height: var(--grab-h); margin-left: calc(var(--grab-w) / -2); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); pointer-events: none; }
-.pz.pz-shuf .pz-data::after, .pz-shade.pz-shuf::after { content: attr(data-strip); position: absolute; left: var(--pz-cp, 18px); right: 44px; top: 22px; font: var(--caps-w, 700) 12px/1 var(--font-ui); letter-spacing: var(--caps-ls, .07em); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
+.pz.pz-shuf .pz-data::after, .pz-shade.pz-shuf::after { content: attr(data-strip); position: absolute; left: var(--pz-cp, 18px); right: 44px; top: 22px; font: var(--caps-w, 700) var(--t-cap)/1 var(--font-ui); letter-spacing: var(--caps-ls, .07em); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
 .pz.pz-shuf .pz-text { z-index: 2; }
 .pz.pz-shuf .pz-data { z-index: 1; }   /* (the words' card is 2: over the instrument while it comes, under it once the instrument does) */
 
@@ -613,7 +613,7 @@
 .pz-tool[data-kind="scope"] .endo-fill-read dd { margin: 0; font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; white-space: nowrap; }
 /* The quick check, compact and quiet (Mohammad picked D, 28 Nov; docs/approved/quick-check.md). A phone's card is one size smaller all through: title 21, line 13.5, questions 16, answers 14, so all four questions stand on one card. */
 .pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
-.pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
+.pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: var(--t-lab); }
 .pz.stack .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
 
 /* A title stepped down to sit in two lines (CardFrame fitTitles, 3 Dec 2026): its size is the one the card measured, over every step the plan or `.long` gave it. */
