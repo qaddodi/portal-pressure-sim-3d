@@ -287,8 +287,8 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 /* Bar icons share one line weight: every outline icon in the top bar, the bottom bar, the zoom pill and the phone's tab bar
    draws a 1.4 px line whatever its size (before: 1.07 to 1.5 px), and Search matches the Settings gear beside it
    (20 px with round ends, not a 16 px glyph with square ends). Filled glyphs (pause, fast forward) carry no stroke. */
-#topbar :is(svg, .ic):not(.brand-mark), #timeline :is(svg, .ic), #zoomPill .ib :is(svg, .ic), #thumbBar :is(svg, .ic) { stroke-width: var(--ic-w-m); stroke-linecap: round; stroke-linejoin: round; }
-#topbar #btnMenu .chev, #topbar #btnBlood :is(svg, .ic), #topbar #btnLobuleLayers :is(svg, .ic), #topbar #btnLayers .chev { stroke-width: var(--ic-w-s); }
+#topbar :is(svg, .ic):not(.brand-mark), #timeline :is(svg, .ic), #zoomPill .ib :is(svg, .ic), #thumbBar :is(svg, .ic) { stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+#topbar #btnMenu .chev, #topbar #btnBlood :is(svg, .ic), #topbar #btnLobuleLayers :is(svg, .ic), #topbar #btnLayers .chev { stroke-width: var(--ic-stroke); }
 .top-right .pal-btn :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 
 /* Empty states (History, the changes list, the patient and presentation search): one look with Search's. A short

@@ -55,3 +55,21 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   assert.match(dock, /fibroscan: 'fibroscan'/); assert.match(dock, /trials: 'trials'/);
   assert.match(read('src/ui/action/cards.ts'), /short: 'FibroScan', icon: 'fibroscan'/);
 });
+
+test('one line weight: no bar, menu or card overrides the icon stroke; every icon rule reads --ic-stroke, which is the family\'s 1.8', () => {
+  const tokens = read('src/ui/styles/tokens.css');
+  assert.match(tokens, new RegExp(`--ic-stroke: ${ICON_STROKE};`), '--ic-stroke is the family stroke');
+  assert.ok(!/--ic-w-[ms]\b/.test(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n')), 'the old per-bar weights are gone');
+  const icon = /\.ic\b|\.sh-ic\b|\.chev\b|-ic\b|\.um-(?:hi|check)\b|\.wg-vbtn svg|\.dk-settings svg|:is\(svg, \.ic\)/;
+  const off: string[] = [];
+  for (const p of SRC.filter((x) => x.endsWith('.css'))) {
+    for (const m of read(p).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = m[1]!.trim().split('\n').at(-1)!, w = m[2]!.match(/stroke-width:\s*([^;]+)/);
+      if (w && icon.test(sel) && w[1]!.trim() !== 'var(--ic-stroke)') off.push(`${p}: ${sel.slice(0, 80)} (${w[1]})`);
+    }
+  }
+  assert.deepEqual(off, []);
+  for (const p of SRC.filter((x) => x.endsWith('.tsx') && !x.includes('TopBar'))) {
+    for (const m of read(p).matchAll(/viewBox="0 0 24 24"[^>]*strokeWidth="([\d.]+)"/g)) assert.equal(m[1], String(ICON_STROKE), `${p} draws a 24-unit icon at ${m[1]}`);
+  }
+});

@@ -179,7 +179,7 @@ html.fr :is(.lens-btn, .ps-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-
   transition: scale var(--d-flip) var(--ease);
 }
 @media (hover: hover) { .chip-btn { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .chip-btn:hover::before { opacity: 1 } }
-.chip-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
+.chip-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
 .chip-btn .chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); }
 /* A chip whose menu is open answers it: the chevron turns over (as the patient pill's does) and the chip holds the pressed tint, both easing back as the menu goes. (Read from aria-expanded alone: a class on the root for it, `chip-open`, stayed there after the menu closed. `html:root` keeps the weight the root class gave the rules.) */
 html:root :is(.chip-btn, .lens-btn) .chev { transition: rotate var(--d-small) var(--ease-move); }
@@ -193,7 +193,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-card); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .lens-btn { --hv-bg: var(--surface); --hv-bd: var(--border); --hv-bw: 1px; } .lens-btn:hover::before { opacity: 1 } }
 .lens-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.lens-btn .chev { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--text-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lens-btn .chev { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--text-3); fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .lens-name { display: none; }
 .chip-btn.icon-only { width: 32px; padding: 0; justify-content: center; }
 .legend { display: flex; align-items: center; gap: 12px; padding: 0 4px; border-radius: var(--r-control); pointer-events: none; }
@@ -222,7 +222,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
   .lg-dots i { width: 9px; height: 3px; }
 }
 .lg-note { color: var(--text-3); font-style: italic; }
-.lg-note :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.lg-note :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 
 /* SVG label layer (screen space) */
 /* Labels fade in where they come, fade out where they go (stage.js renderBlock, layoutLabels), and glide when moved (labelGlide);

@@ -229,7 +229,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 
 /* ── settings ── */
 .dk-settings { position: relative; }
-.dk-settings svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dk-settings svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 .dk-settings > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .dk-pageno { letter-spacing: var(--caps-ls); }

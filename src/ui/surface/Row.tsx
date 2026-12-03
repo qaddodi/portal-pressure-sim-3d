@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { Icon } from '../shell/icons.tsx';
 import './row.css';
 import { rowRole } from './row-role.ts';
+import { ICON_PATHS, ICON_STROKE } from '../shell/icon-paths.ts';
 export { rowRole };
 
 export type RowEnd =
@@ -35,8 +36,8 @@ export interface RowProps {
 /** The check at a chosen row's end, for a list that keeps its own row (UMenu): it shows under [aria-current="true"] as under a checked Row. */
 export const CHECK = (
   <svg className="rw-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-    fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
+    fill="none" stroke="currentColor" strokeWidth={ICON_STROKE} strokeLinecap="round" strokeLinejoin="round">
+    <path d={ICON_PATHS.check} />
   </svg>
 );
 
