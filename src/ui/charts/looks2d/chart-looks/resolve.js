@@ -89,8 +89,6 @@ function ctxSig(c) {
 }
 /** A context made from a ctx, with some fields replaced (the node tests use this to ask the same piece under another look). */
 export function withCtx(c, over) { const n = { ...c, ...over }; n.sig = ctxSig(n); return n; }
-/** The base type size of the chart host of ctx, what `em` means there. */
-export const hostSizeFor = (ctx) => ctx.hostPx;
 
 // ── Values ──
 const f6 = (v) => (Math.round(clamp01(v) * 1e6) / 1e6);
@@ -144,8 +142,6 @@ function val(v, ctx, params) {
 // Which params it names, whether its rows ask for the box width, and the states it declares.
 const FLAGS = new WeakMap();
 let widthUsed = false;
-/** True once any entry that has been used asks for the chart's box width (a container query), so a box resize must read looks again. */
-export const looksNeedWidth = () => widthUsed;
 function scanParams(v, into) {
   if (v === null || typeof v !== 'object') return;
   if (Array.isArray(v)) { for (const x of v) scanParams(x, into); return; }
@@ -258,41 +254,6 @@ export function resolveProps(entry, ctx, state, params) {
 }
 
 const NO_PROPS = Object.freeze({});
-/**
- * A model piece, with data-look or without: { raw, o, cs: null, tr, trT } in the form svg-gl's resolve() answers. props is svg-gl's PROPS list
- * ([CSS property, attribute, inherited, initial]), parentOut the parent's `o`, ctx the chart's context (makeCtx).
- */
-export function lookFor(el, ctx, parentOut, props) {
-  const key = el.getAttribute('data-look');
-  const entry = key ? LOOKS[key] : null;
-  let own;
-  if (!key) own = NO_PROPS;   // (a piece with no look of its own: a group, a clip path, a word whose colour is its attribute; it takes its attributes and its parent's)
-  else if (!entry) { report(`no look "${key}"`); own = { fill: MAGENTA, stroke: MAGENTA }; } else {
-    const f = flagsOf(entry);
-    const state = {};
-    let sig = '';
-    for (const n of f.stateNames) { const v = stateOf(el, entry.state[n]); state[n] = v; sig += `|${v}`; }
-    const params = {};
-    for (const n of f.params) { const v = el.getAttribute(`data-p-${n}`); params[n] = v; sig += `|${v}`; }
-    const mk = `${key}|${ctx.sig}${f.usesW ? `|w${ctx.boxW}` : ''}${sig}`;
-    own = memo.get(mk);
-    if (!own) { own = resolveProps(entry, ctx, state, params); if (memo.size > 4000) memo.clear(); memo.set(mk, own); }   // alloc-rare: a look is resolved once for each key, context and state
-  }
-  const css = {};
-  for (const k in own) { const n = CSSNAME[k]; if (n) css[n] = spell(k, own[k]); }
-  const o = {};
-  for (const [k, attr, inh, init] of props) {
-    if (k in css) { o[k] = css[k]; continue; }   // (the entry set it)
-    const a = el.getAttribute(attr);
-    if (a != null && a !== '') { o[k] = a; if (attr === 'opacity' || attr === 'stop-color') o[`@${attr}`] = true; }   // (the builder's attribute, where the entry left it alone)
-    else if (inh && parentOut) o[k] = parentOut[k];
-    else o[k] = init != null ? init : k === 'fontSize' ? `${ctx.hostPx}px` : 'inline';
-    if (attr === 'text-anchor') o['@text-anchor'] = true;   // (left to the attribute, which a frame may move)
-  }
-  if ('textAnchor' in css) delete o['@text-anchor'];
-  const e = own.ease;
-  return { raw: o, o, cs: null, tr: e ? e.opacity : null, trT: e ? e.transform : null };
-}
 
 // (Exported for the unit tests: a colour string as [r, g, b, a].)
 export const colourOf = (c) => parseCssColor(c);

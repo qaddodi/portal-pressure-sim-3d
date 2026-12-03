@@ -520,8 +520,6 @@ export function coilReach(glue, out = {}) {
   out.span = Math.max(0, Math.min(COIL_SPAN_K * rad, room - 2 * out.rho * COIL_SWAY - 1));
   return out;
 }
-/** The coil's widest layer's half width (its dark edge) and what it keeps from the wall: a lumen narrower than both has no coil drawn. */
-export const EUS_COIL_EDGE = COIL_EDGE + COIL_GAP;
 // (The scope's centreline as drawn, for the tests: its samples' count and coordinates, kept.)
 const LINE = { n: 0, x: null, y: null };
 const OUT = { V, draws, tip: null, needle: null, line: null, coil: -1, coilTip: 0, coilTipY: 0 };

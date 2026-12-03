@@ -68,5 +68,3 @@ export function caseFree(room: Rect, cut: CaseCut | null): Rect {
   const b = Math.max(room.y, Math.min(room.y + room.h, cut.y - AIR));
   return { ...room, h: b - room.y };
 }
-/** The same, for the card up now. */
-export const caseCutRoom = (room: Rect): Rect => caseRoom(room, useCaseRoom.getState().cut);

@@ -52,7 +52,7 @@
 /* No grabber on the top edge (15 Oct, Mohammad: it covered the titles and the Tests tabs): a drag from anywhere on the
    card moves it, up to Full and down to Half or closed. The button stays for the keyboard (Half/Full), seen only on focus,
    and never takes a touch, so the head under it gets the tap or the drag. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.panel-grab, .sheet-grab) { pointer-events: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb :is(.sheet-grab) { pointer-events: none; }
 html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 10px; border-radius: var(--r-card); }
 /* (16 Nov 2026) The Layers sheet and the Colored-by sheet change the figure, so they stop at under half the screen: the camera frames the figure in the strip above
    them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
@@ -181,16 +181,16 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* Settings › "Frosted glass" off (html[data-noglass]): no live blur anywhere, which spares the GPU re-blurring the
    moving figure every frame. Cards and the figure's label pills turn solid instead. */
 :root[data-noglass] *, :root[data-noglass] *::before, :root[data-noglass] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:root[data-noglass] :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk) { background: var(--surface); }
-:root[data-noglass] :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar, .pz-scales, .cl-glass) { --gl-glass: 0; background: var(--surface); }
+:root[data-noglass] :is(.pz-fk, .pz .pz-fk.pz-fk) { background: var(--surface); }
+:root[data-noglass] :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar) { --gl-glass: 0; background: var(--surface); }
 /* (The upright split sheet's two glass pieces: its own fill is none, the pieces carry the glass, so they turn solid with the rest.) */
 /* (The split sheet is its two pseudo-element cards, solid here; its own box is no third card behind them: with the blur off it showed as a second rounded panel round the tiles and the instrument card, Mohammad, 3 Nov 2026.) */
 /* No browser blur anywhere (Mohammad, 1 Nov 2026: "Move everything to GPU"; no backdrop-filter is declared in this file at all). A glass the figure's GPU draws ([data-gl]) keeps its frost; any other glass, and a GPU glass whenever the figure's canvas cannot take it
    (the lobule, a dive, a fade, a label across it), shows the solid look of Settings › Blur effect off instead of the browser's backdrop blur, so
    nothing over the moving figure is re-blurred by the browser on any frame. The teaching card's shade keeps a layer of its own the whole time,
    never made and dropped as its glass changes hands (the iPhone lost its outline, tabs and credit on that swap, 1 Nov). */
-:root:root :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk):not([data-gl]) { background: var(--surface); }
-:root:root :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar, .pz-scales, .cl-glass):not([data-gl]) { background: var(--surface); }
+:root:root :is(.pz-fk, .pz .pz-fk.pz-fk):not([data-gl]) { background: var(--surface); }
+:root:root :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar):not([data-gl]) { background: var(--surface); }
 :root:root .pz-shade { will-change: transform; }
 /* Every glass's edge is the one glass's, drawn with it on the GPU (--glass-edge, glass-gl.js): the page's own border and box-shadow are taken off
    while the GPU draws it ([data-gl="edge"]), so the glass and its edge are one shape that can change size in view (2 Nov 2026, the slide motion recs),
@@ -232,8 +232,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    sets .nat on the view while it measures). The pictures then take their own size: the spectrum its 1.6 shape, the
    scope's circle the card's width (at most 560 px); a window too short for that keeps the full card as before. */
 /* (the scope view fitted is always one column: picture, tiles, button; its pane is no longer tall enough for the aspect test that picks it) */
-@container tpane (min-width: 450px) {
-}
 
 /* ── Tests card tiles: one style on every tab, the Readouts tiles': the name in sentence case over the value, both left
    aligned, on the same flat tile. (A highlighted tile keeps its own edge: Doppler's chosen stent third, the stigmata.) */

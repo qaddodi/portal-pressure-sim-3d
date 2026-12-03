@@ -45,14 +45,6 @@ function spotAmong(lo, hi, n, dh, xs) {
   return spotHas ? SPOT : null;
 }
 
-/** The Space of Disse's name: its centre, in the stretch `avoid` leaves that is nearest to where it has always sat (40 µm from the
- *  stellate cell at xs, on its right by preference; a name half dh wide), or null when no stretch is wide enough. The record
- *  { s, c, right } is kept and written again by the next call. */
-export function disseSpot(lo, hi, avoid, dh, xs) {
-  const n = avoid.length;
-  for (let i = 0; i < n; i++) { AV[2 * i] = avoid[i][0]; AV[2 * i + 1] = avoid[i][1]; }
-  return spotAmong(lo, hi, n, dh, xs);
-}
 
 // One try at a gap: the best placement with the Disse name beside it (JOINT) and the best without (ALONE); the better of the two that exists.
 function tryGap(gap, strict, pores, nsd, lo, hi, hs, fh, dh, fp, xs) {

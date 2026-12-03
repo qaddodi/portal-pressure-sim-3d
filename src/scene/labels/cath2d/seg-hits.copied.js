@@ -55,9 +55,6 @@ export function gridHits(grid, cell, r, margin, stamp, any = false) {
  *  other; an index older than the one before it has been written over. */
 const newIdx = () => ({ segs: [], grid: new Map(), cell: 64, stamp: 0, pool: [], ver: 0, near: [], nearVer: -1, nearX: NaN, nearY: NaN });
 const BUFS = [newIdx(), newIdx()];
-/** A buffer of one's own for lineIndex's `into`: an index a caller keeps across the two shared buffers' rebuilds (the labels' ahead-of-time
- *  solve, which runs in slices between the live layouts, each of which builds the shared index again). */
-export const lineIndexBuf = newIdx;
 let bufAt = 0, CUM = new Float64Array(512);
 const radAt = (R, flat, u) => (R ? R[Math.round(Math.min(1, Math.max(0, u)) * (R.length - 1))] : flat);
 export function lineIndex(lines, toLocal, sc, cell = 64, into = null) {
@@ -98,26 +95,6 @@ export function lineIndex(lines, toLocal, sc, cell = 64, into = null) {
   return idx;
 }
 
-/** How many of the index's segments the box touches, each one's own half width and `margin` px of air included. `skip`: true asks
- *  only whether one does; a line's id leaves that one out; { only: id } counts just that one. */
-export function indexHits(idx, r, margin, skip = false) {
-  if (typeof skip === 'boolean') return gridHits(idx.grid, idx.cell, r, margin, ++idx.stamp, skip);
-  const stamp = ++idx.stamp, cell = idx.cell;
-  let n = 0;
-  for (let gx = Math.floor((r.x0 - margin) / cell); gx <= Math.floor((r.x1 + margin) / cell); gx++) {
-    for (let gy = Math.floor((r.y0 - margin) / cell); gy <= Math.floor((r.y1 + margin) / cell); gy++) {
-      const c = idx.grid.get(gx * 4096 + gy);
-      if (!c) continue;
-      for (let i = 0; i < c.length; i++) {
-        const sg = c[i];
-        if (sg.stamp === stamp) continue;
-        sg.stamp = stamp;
-        if ((skip?.only ? sg.id === skip.only : sg.id !== skip) && segHitsBox(sg, r, sg.hw + margin)) n++;
-      }
-    }
-  }
-  return n;
-}
 
 const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
 /** Do two segments cross (or touch)? Each is [x0, y0, x1, y1] or { x0, y0, x1, y1 }. */

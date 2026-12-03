@@ -24,11 +24,9 @@ const SEV = { ok: 'ok', mid: 'caution', hi: 'danger' };
 const readOf = {};   // (the one reading rateOf is handed, {[k]: v}, rewritten in place: rateOf reads only that key and keeps nothing)
 export const sevOfRead = (k, v) => { readOf[k] = v; return SEV[rateOf(k, readOf)[0]] || ''; };
 export const SEV_WORD = { danger: HVPG_WORDS.danger[1], caution: HVPG_WORDS.caution[1], ok: HVPG_WORDS.ok[1] };   // (the one set of band words, pressure-cuts.js)
-export const sevWord = (v) => SEV_WORD[hvpgSev(v)];
 // (The words a phase says, made once: a frame picks one by the band instead of building it.)
 export const ABORT_CAP = `${ABORT_MSG}. The hepatic vein is thrombosed (Budd–Chiari), so the catheter cannot enter it and no free or wedged pressure can be read. HVPG is not measurable.`;
 export const RESULT_CAP = { danger: `${SEV_WORD.danger}. ${STEPS[3][2]}`, caution: `${SEV_WORD.caution}. ${STEPS[3][2]}`, ok: `${SEV_WORD.ok}. ${STEPS[3][2]}` };
-export const RESULT_CLS = { danger: 'result danger', caution: 'result caution', ok: 'result ok' };
 const KEYS3 = ['fhvp', 'whvp', 'hvpg'], KEYS2 = ['fhvp', 'whvp'];
 const cF = cell(), cW = cell(), cH = cell();   // (the figure's callouts' numbers: fm1, monitor.js)
 const SHOT_NEAR = { near: true }, SHOT_FAR = { near: false };   // (cathFocus's options, made once: only the route shot keeps the view near the tip)

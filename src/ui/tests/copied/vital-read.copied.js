@@ -45,12 +45,6 @@ export const VITALS = [
 // Where a vital is heading (its `to`), or null while it is there already: shown from TO_SHOW apart, kept until TO_HIDE, so a reading
 // settling onto it does not flicker the arrow on and off.
 export const TO_SHOW = 0.3, TO_HIDE = 0.15;
-export function vitalHeading(x, m) {
-  const to = x.v.to?.(m), v = x.v.v(m);
-  if (!Number.isFinite(to) || !Number.isFinite(v)) { x.heading = false; return null; }
-  x.heading = Math.abs(to - v) >= (x.heading ? TO_HIDE : TO_SHOW);
-  return x.heading ? to : null;
-}
 
 /** The blood pressure as it is written at the bedside: systolic/diastolic (mean), "120/80 (93)". Where the other two are unknown the mean is the
  *  only number, and it is named as what it is, "MAP 93": a bare number under the name "blood pressure" would read as a systolic. */

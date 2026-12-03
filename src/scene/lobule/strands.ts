@@ -32,9 +32,6 @@ export const STRAND_T_MAX = 0.97;
 /** The latest arrival a lagged flank or floor may take: the shader reads a time over 0.995 as never, so a flank lagged to 0.999 never showed and left dark
  *  slashes through a whole cuff (owner, 1 Dec, SOS at x80). */
 export const STRAND_T_LAST = 0.97;
-/** How much of the tracts' own growth a tract ring needs before its septa's G scale starts (the tract channel holds its own growth, 0 to 1). */
-const TRACT_G = 0.38;
-const VEIN_G0 = 0.55;
 
 interface Curve { len: number; at(s: number): [number, number, number, number]; anchorA: boolean; anchorB: boolean; seed: number; kind: string }
 interface St {
@@ -552,8 +549,6 @@ export const tractRingG = (tractGrowth: number, sG: number): number => Math.max(
 /** The vein's rings in cirrhosis: the vein channel yields too (growth.ts CV_YIELD, to about a tenth), yet bridging cirrhosis rings its central veins (owner, 1 Dec:
  *  "and cirrhosis central and portal areas"): from G 0.3 the septa bring the vein's ring in, to three quarters of its growth by G 0.8. */
 export const veinRingG = (veinGrowth: number, sG: number): number => Math.max(clamp(veinGrowth / VEIN_CUFF_FULL), CIRR_VEIN_MAX * clamp((sG - 0.3) / 0.5));
-export const STRAND_TRACT_G = TRACT_G;
-export const STRAND_VEIN_G0 = VEIN_G0;
 
 /** The fibroblasts (owner, 1 Dec, his pick D "few and faint" after "wayyy less visible and way less in number"): a few small soft spindle nuclei lying along
  *  about one septal strand in seven, one every FIBRO_EVERY U or so, at FIBRO_ALPHA, their ink a fifth of the way to the strand's own pale colour, so they are

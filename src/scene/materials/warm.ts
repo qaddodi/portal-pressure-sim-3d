@@ -241,8 +241,6 @@ const pageCrop: Crop | null = typeof createImageBitmap === 'function' ? (src, y,
 // A draw that needs the picture before the last band (the view shown early) uploads it whole as before: the texture is left marked for update until the last band is in.
 /** The most texels one slice sends: 1024 x 1024 (4 MB). */
 export const BAND_TEXELS = 1 << 20;
-/** A picture larger than this goes in bands. */
-export const BANDED_ABOVE = 2 * BAND_TEXELS;
 
 /** three's own record of a texture and of its source (WebGLTextures.js): the GL texture, and the version last sent. */
 interface Props { __webglTexture?: unknown; __version?: number }

@@ -103,5 +103,3 @@ void main() {
   o = vec4(clamp(rgb / 255.0, 0.0, 1.0), 1.0);
 }`;
 
-export const SYNTH_UNIS = ['colA', 'colB', 'rBase', 'rPxPerV', 'fade', 'wfV', 'spkPx', 'spkMix', 'span', 'uK', 'mode', 'seed',
-  'cToward', 'cAway', 'cVarT0', 'cVarT1', 'cVarA0', 'cVarA1', 'cWhite'];

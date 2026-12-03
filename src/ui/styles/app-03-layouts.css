@@ -229,8 +229,8 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* The actions: the app's icon and one word, in the accent; taking a device out (Remove) in red at the right. */
 .ac-as { display: flex; align-items: center; gap: 20px; min-width: 0; }
 /* What the card reads sits at the top and what it does at the foot; the room a short card has left goes between the two, never between rows. */
-:is(.ac-body, .ac-ghost) > .ac-cs, :is(.ac-body, .ac-ghost) > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
-:is(.ac-body, .ac-ghost) > .ac-cs + .ac-as { margin-top: 6px; }
+:is(.ac-body) > .ac-cs, :is(.ac-body) > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
+:is(.ac-body) > .ac-cs + .ac-as { margin-top: 6px; }
 .action-card:not(.docked) .ac-as { gap: 6px 16px; flex-wrap: wrap; }
 .ac-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: 500 var(--t-lab)/1.2 var(--font-ui); white-space: nowrap; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 .ac-btn .ac-ic { width: 18px; height: 18px; color: currentColor; }
@@ -257,7 +257,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .action-card.docked:not([hidden]) { display: flex; flex-direction: column; }
 .action-card.docked > .ac-body { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .action-card.docked > .ac-body::-webkit-scrollbar { display: none; }   /* (set by card.js only while the words are taller than the room: a pull down still puts a card that fits away) */
-.action-card.docked :is(.ac-body, .ac-ghost, .ac-details) { padding: 14px 16px 12px; gap: 6px; touch-action: none; }
+.action-card.docked :is(.ac-body, .ac-details) { padding: 14px 16px 12px; gap: 6px; touch-action: none; }
 .action-card.docked .ac-name { font-size: var(--t-body); }   /* (the same rule for the details face: card.js sets ac-scroll while whichever face shows is taller than its room, so tall details scroll up and down by touch, never sideways) */
 /* With Measure / Instruments open on a phone the card rises above the sheet. */
 .app.dock-open:not(.instrument-focus) .action-card.docked { bottom: var(--bot-occ, 0px); --ac-max: calc(100% - var(--bot-occ, 0px) - var(--top-safe, 56px) - 56px); }
@@ -272,8 +272,8 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 @media (max-width: 699px) { .app.dock-open:not(.instrument-focus) .action-card.docked { height: 0; visibility: hidden; border-width: 0; } }
 /* How it comes and goes (B): on the shelf it slides in 16 px from the left as it fades in and fades back 8 px toward the edge; on a phone
    it rises 24 px and sinks 16 px. The plate (the glass) and the words move together; the box holds still so the leave ends on it. */
-.action-card > :is(.sheet-plate, .ac-body, .ac-ghost, .ac-details) { --edge-o: 0; --edge-x: -16px; --edge-y: 0px; }
-.action-card.docked > :is(.sheet-plate, .ac-body, .ac-ghost, .ac-details) { --edge-x: 0px; --edge-y: 24px; }
+.action-card > :is(.sheet-plate, .ac-body, .ac-details) { --edge-o: 0; --edge-x: -16px; --edge-y: 0px; }
+.action-card.docked > :is(.sheet-plate, .ac-body, .ac-details) { --edge-x: 0px; --edge-y: 24px; }
 /* A surface held until its GPU widgets are drawn (widget-ready.js enterWhenReady: Treat, History, the Tests and chart sheets, the menus): laid out and not seen, nothing of it animating; the entrance begins when the hold comes off. */
 /* (Built and not yet shown: its widgets are being drawn, card.js prepBegin) */
 .action-card.ac-prep { visibility: hidden; pointer-events: none; }

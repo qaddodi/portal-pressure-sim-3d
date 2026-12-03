@@ -23,13 +23,6 @@ export function balanceHold({ tau = 6000, band = 100, hold = 1500 } = {}) {
 // The belly's balance line, kept mounted and rewritten in place: a new value swaps its words with no fade, dip or hide
 // (Mohammad, 19 Oct: "it still flashes on and off when it changes the number"; the old 0.16 s dip to 15% read as a flash).
 // Only what changed is written, so a phone scroll in flight is never stopped. Returns show(dir, arrow, text).
-export function balanceLine(line, arrow, text) {
-  return (dir, a, t) => {
-    if (line.dataset.dir !== dir) line.dataset.dir = dir;
-    if (arrow.textContent !== a) arrow.textContent = a;
-    if (text.textContent !== t) text.textContent = t;
-  };
-}
 
 // One shared hold for the live patient's readouts outside the belly (Details > Abdomen & ascites, the Compare table's
 // "now" column), so they read the same steady hundred. Returns the value to show.

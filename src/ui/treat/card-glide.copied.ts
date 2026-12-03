@@ -15,7 +15,6 @@
 
 const D_SMALL = 240, D_SURFACE = 420, EASE_ARRIVE = 'cubic-bezier(.2, .8, .2, 1)';   // (ease.js)
 
-export const GLIDE_EVENT = 'ac-resize';
 const LOOSE = new WeakMap();   // (a scroller let out by a glide: which glide)
 
 /** The keyframes for a card going from h0 to h1 px tall: the plate's scale, and on a card standing on its foot, the words' ride. */

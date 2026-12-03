@@ -8,8 +8,6 @@ export const EDITOR_ROWS = [
   { id: 'end', name: 'Stenosis', ids: ['site', 'narrow'] },
   { id: 'waist', name: 'Waist', ids: ['waistD', 'waist', 'ends'] },
 ];
-/** (Kept for the deck and the tests that name the chips: the rows are the same three.) */
-export const EDITOR_CHIPS = EDITOR_ROWS;
 /** The captions in the open row (the lumens are in mm, the rest as the control names it). */
 const CAPTION = { narrow: 'Lumen', waistD: 'Lumen', waist: 'Length', site: 'At', ends: 'Ends' };
 /** Controls whose value is a share narrowed (0 open): the slider shows the lumen left, in mm. */

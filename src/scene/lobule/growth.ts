@@ -13,7 +13,6 @@ export const GROW_TAU = 0.1;
  *  TAU_LO + TAU_SPAN <= 1 - GROW_H keeps every pixel whole at growth 1. */
 export const TAU_LO = 0.07, TAU_SPAN = 0.86, TAU_MAX = 1.05;
 export const NEVER = 255;
-export const tauToByte = (t: number): number => Math.round((TAU_LO + TAU_SPAN * clamp(t / TAU_MAX, 0, 1)) * 254);
 /** The stored value (0..1 growth units) of a byte; null: never. */
 export const byteToTau = (b: number): number | null => (b >= NEVER ? null : b / 254);
 /** A pixel's reveal at growth p (the shader's `front`). */

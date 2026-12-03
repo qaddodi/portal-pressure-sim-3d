@@ -17,8 +17,6 @@ export const HAIRLINE = 1;
  * Never above 1 (the field must not stand past the ring) and never below it by more than the ring covers.
  */
 export const FIELD_CUT = 1;
-/** The most the field's square can sit off the lumen's circle, device px: the even-side rounding and the origin's rounding, half a pixel each, and the antialias's own half pixel. */
-export const FIELD_SLACK_PX = 1.5;
 
 export interface ScopeCircle {
   cx: number; cy: number;

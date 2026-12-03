@@ -37,9 +37,6 @@ export const cruise = (t, r = 0.2) => {
   return t < r ? cruiseRamp(t, r, v) : t > 1 - r ? 1 - cruiseRamp(1 - t, r, v) : v * (r / 2 + (t - r));
 };
 
-/** How much of the catheter is left, k (0..1) of the way through its fade-out: the leave curve (a leave takes the step below its entrance). The GPU draws'
- *  alpha and the SVG fallback's group opacity both take this one value in the same frame (stage-cath.js cathFadeOut). */
-export const cathFadeAlpha = (k) => 1 - easeIn(k);
 
 // The HVPG procedure's sequence, in ms from the start, laid out from the table above.
 // (settle: the wedged pressure has reached its plateau and the still column starts to fill; callout: the column

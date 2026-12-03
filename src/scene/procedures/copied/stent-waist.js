@@ -68,8 +68,6 @@ export function lossShares(parts, g, site, dir, out) {
 export const stentDiameter = (p, id, kind) => (kind === 'tips' ? p?.tips?.d : kind === 'dips' ? p?.dips?.d : p?.customShunts?.[id]) || 0;
 
 const GS = { len: 0, waist: 0, trans: 0, red: 0 };   // (read at once by waistText)
-/** The key suffix of a stent's waist on the figure (its clamp and callout, `<stent>~waist`), beside its end stenosis's own `<stent>`. */
-export const WAIST_KEY = '~waist';
 /** A stent's figure callouts, as its card names its two narrowings, each the open stent's diameter and the lumen left (Mohammad, 17 Nov: "Narrowed 8.0 to
  *  6.0 mm × 1.5 cm"): the end stenosis "Distal stenosis 10.0 to 5.0 mm" (its end) and the waist "Waist 10.0 to 6.0 mm × 4.0 cm" (with its length, mid
  *  stent). Null for a vessel that is not a stent, or with no such narrowing. */

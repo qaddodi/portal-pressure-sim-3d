@@ -368,7 +368,7 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .umenu.sheet .um-col { overflow: visible; padding: 0 8px 8px; }
 .umenu.sheet .um-esc { display: none; }
 /* (Keyboard up and under 300 px of room, a phone held sideways: the handle and the footer give way so the search row and some results stay in view.) */
-.umenu.sheet.kb-tight :is(.um-grab, .um-foot) { display: none; }
+.umenu.sheet.kb-tight :is(.um-foot) { display: none; }
 .umenu.sheet.kb-tight { padding-bottom: 0; }
 /* (A phone held sideways has 320 to 390 px of height: no handle, and the sheet one margin from the top, a row more of the list.) */
 :where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }

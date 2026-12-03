@@ -99,9 +99,7 @@
 .clamp { fill: var(--text); fill-opacity: .82; }   /* (a stent's waist length, a hairline bracket along it that is one of the narrowing's own marks: stage-transitions.js stentBracket) */
 /* (A "60 %" is a group of two outline paths, the painter's own shapes (stage.js clampGlyphs): the halo is the stroke alone, the glyphs the fill alone, as paint-order drew them.) */   /* (the shunt's target name, 12 px on screen at any zoom) */   /* (the labels' own name size on screen at any zoom: stage.js applyClampFs) */
 /* Soft clot: three translucent layers of one red build toward the thick middle and fade at the edges. */
-.thrombus-halo { fill: var(--thrombus); fill-opacity: .4; }
 .thrombus { fill: var(--thrombus); fill-opacity: .55; }
-.thrombus-core { fill: var(--thrombus); fill-opacity: .6; }
 .circuit-only { opacity: 0; transition: opacity var(--d-surface) var(--ease); }
 .circuit .circuit-only { opacity: 1; }
 .band-ring { fill: none; stroke: var(--dev-platinum, var(--stent-metal)); stroke-width: 2.4; stroke-linejoin: round; }   /* (a device colour, not text ink: the device material --dev-platinum, the stent's metal until that is set) */

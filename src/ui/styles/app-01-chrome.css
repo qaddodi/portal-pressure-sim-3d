@@ -5,15 +5,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Hover tints ease without a repaint (1 Nov 2026, move everything to GPU; nothing snaps): the hover look is a layer under the
    content, painted once with --hv-bg (and --hv-bd over a 1px border, --hv-bw), that fades in and out by its opacity. */
-:where(.brand, .chip-btn, .lens-btn, .metric, .ib, .menu-item, .lens, .tl-pin, .tl-ff, .tl-hist, .tl-pop-ic, .menu-credit, button.finding, .order-btn, .pz-abb, .pzj-list button, .pal-btn, .tb-act, .menu-btn, .um-row, .um-link, button.pzb-n, .pzc-q) { position: relative; isolation: isolate; }
-:where(.brand, .chip-btn, .lens-btn, .metric, .ib, .menu-item, .lens, .tl-pin, .tl-ff, .tl-hist, .tl-pop-ic, .menu-credit, button.finding, .order-btn, .pz-abb, .pzj-list button, .pal-btn, .tb-act, .menu-btn, .um-row, .um-link, button.pzb-n)::before, :where(.pzc-q)::after { content: ''; position: absolute; inset: calc(-1 * var(--hv-bw, 0px)); border-radius: inherit; background: var(--hv-bg, transparent); box-shadow: inset 0 0 0 var(--hv-bw, 0px) var(--hv-bd, transparent); opacity: 0; transition: opacity var(--d-flip) var(--ease); pointer-events: none; z-index: -1; }
+:where(.brand, .chip-btn, .lens-btn, .metric, .ib, .menu-item, .lens, .tl-pin, .tl-ff, .tl-hist, .menu-credit, button.finding, .order-btn, .pz-abb, .pzj-list button, .pal-btn, .tb-act, .menu-btn, .um-row, .um-link, button.pzb-n, .pzc-q) { position: relative; isolation: isolate; }
+:where(.brand, .chip-btn, .lens-btn, .metric, .ib, .menu-item, .lens, .tl-pin, .tl-ff, .tl-hist, .menu-credit, button.finding, .order-btn, .pz-abb, .pzj-list button, .pal-btn, .tb-act, .menu-btn, .um-row, .um-link, button.pzb-n)::before, :where(.pzc-q)::after { content: ''; position: absolute; inset: calc(-1 * var(--hv-bw, 0px)); border-radius: inherit; background: var(--hv-bg, transparent); box-shadow: inset 0 0 0 var(--hv-bw, 0px) var(--hv-bd, transparent); opacity: 0; transition: opacity var(--d-flip) var(--ease); pointer-events: none; z-index: -1; }
 /* Hover and selection ink ease without a repaint (1 Nov 2026, nothing snaps): a quiet icon button, tab or menu link draws its content
    in the full ink (--text) at the quiet ink's strength (--ink-rest, text-2 over the surface) and comes up to full by its opacity when it
    is hovered, or chosen (a pressed, selected or open one keeps its own ink, at full strength). */
-:is(.ib, .tl-pop-ic, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse) { color: var(--text); --ink-rest: .76; }
-:is(.ib, .tl-pop-ic, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse) > :not(.tb-hc) { opacity: var(--ink-rest); transition: opacity var(--d-flip) var(--ease); }
-:is(.ib, .tl-pop-ic, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse):is([aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], .on) > :not(.tb-hc) { opacity: 1; }
-@media (hover: hover) { :is(.ib, .tl-pop-ic, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse):hover > :not(.tb-hc) { opacity: 1; } }
+:is(.ib, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse) { color: var(--text); --ink-rest: .76; }
+:is(.ib, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse) > :not(.tb-hc) { opacity: var(--ink-rest); transition: opacity var(--d-flip) var(--ease); }
+:is(.ib, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse):is([aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], .on) > :not(.tb-hc) { opacity: 1; }
+@media (hover: hover) { :is(.ib, .tb-act, .nb-tab, .instr-tab, .um-tab, .um-link):not(:disabled, .pzb-next, .play, .lapse):hover > :not(.tb-hc) { opacity: 1; } }
 .app.pz-hi .pz-bar .ib > * { opacity: 1; }   /* (full ink there: its quiet ink is --text) */
 html, body { height: 100%; }
 /* Installed on an iPhone or iPad, the page runs edge to edge under the status bar. The top bar
@@ -48,8 +48,8 @@ svg { flex: none; }
 .sr-only { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-control); }
 /* Rings alike (src/ui/focus-ring.js puts html.fr on the page): the controls whose ring was the accent colour, or 1 px off, wear the focus colour and the 2 px of the rest. The inset ones (rows, tabs) keep their place. */
-html.fr :is(.tl-pop-ic, .pz-zbtn, .ask-field):focus-visible { outline-offset: 2px; }
-html.fr :is(.lens-btn, .tl-pop-ic, .pz-zbtn, .ask-field, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tbody tr):focus-visible { outline-color: var(--focus); }
+html.fr :is(.pz-zbtn):focus-visible { outline-offset: 2px; }
+html.fr :is(.lens-btn, .pz-zbtn, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tbody tr):focus-visible { outline-color: var(--focus); }
 .muted { color: var(--text-3); }
 .sub { font-size: var(--t-lab); color: var(--text-2); line-height: 1.5; }
 .disclaimer { font-size: var(--t-cap); color: var(--text-3); line-height: 1.5; }
@@ -236,7 +236,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 /* Tap a label to explain it (stage.js explainApply, label-explain.js): the others step back to 35 %, their leaders with them. Before .lb-off and .ld-gone, which stay at 0. */   /* (the station dot under the Doppler's gate fades with the probe, stage.js dprDots) */
 @media (prefers-reduced-motion: reduce) { #labels .lb { transition-property: opacity; } }   /* (Reduce Motion: they fade, never slide; never pop, 15 Nov 2026) */
 /* The halo grows with the text (--lbk: the labels' size, set by the stage), so large text still reads over the art. */
-:is(#labels, .cap-model) text { font-family: var(--font-ui); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--label-halo); stroke-width: max(2px, calc(3px * var(--lbk, 1))); stroke-linejoin: round; }
+:is(#labels) text { font-family: var(--font-ui); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--label-halo); stroke-width: max(2px, calc(3px * var(--lbk, 1))); stroke-linejoin: round; }
 #labels .lb.inline text, #labels .lb.focus text { stroke: none; }
 /* A label's pill is its fill alone, no hairline round it (Mohammad, 31 Oct); the ones that want an outline (a note mark, a selected or focused name, the liver card) say so themselves below. */
 .lb-name { fill: var(--text-2); }
@@ -250,7 +250,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 @media (max-width: 760px) { .lb-organ { fill: color-mix(in srgb, var(--text-3) 68%, var(--stage-bg)); } }
 .lb.node { pointer-events: auto; cursor: pointer; outline: none; }
 .lb.node.sel .lb-name { fill: var(--accent-ink); }
-@media (hover: hover) { .lb.node:is(:hover, .ui-hover) .lb-name { fill: var(--accent-ink); } }
+@media (hover: hover) { .lb.node:is(:hover) .lb-name { fill: var(--accent-ink); } }
 /* The hover link (hover-link.js, stage.js linkSync): a reading and its vessel light together. The reading whose vessel is
    hovered, or that is itself hovered or focused, lifts one step on --d-small: its name to full ink, its unit to the name's ink, its leader a step darker. No panel,
    no border, no glow on the label, and never in a talk (its slides set the lights). A label under the pointer keeps its accent name (above); a selected one its own. */
@@ -450,8 +450,6 @@ div.vital { cursor: default; }
 .chart-box.dark { background: var(--scope-bg); border-radius: var(--r-inner); }
 .chart-side { width: 256px; flex: none; display: flex; flex-direction: column; gap: 12px; font-size: var(--t-lab); overflow-y: auto; padding-right: 2px; }
 .chart-side > * { flex-shrink: 0; }
-.legend-inline { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--t-cap); color: var(--text-2); }
-.legend-inline i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 8px; }
 .empty { color: var(--text-3); font-size: var(--t-lab); padding: 20px 2px; }
 .kv { display: grid; grid-template-columns: 1fr auto; font-size: var(--t-lab); margin: 0; }
 .kv dt { color: var(--text-2); padding: 4px 0; border-bottom: 1px solid var(--hairline); }

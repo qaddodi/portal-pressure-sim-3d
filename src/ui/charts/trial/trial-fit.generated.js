@@ -164,17 +164,10 @@ export const FITS_HEAD = 'Matches the modeled criteria';
 export const FITS_WORDS = `${FITS_HEAD}. The protocol's other entry rules, such as its exclusions, are not checked.`;   // (says what is missing, not just that something is: the card lists the audited abstract's rules, not the protocol's whole set)
 /** "Still needed: …": the rules the model cannot check, defining rules first, or '' when none is open. */
 export const stillNeeded = (fit) => { const o = openRows(fit); return o.length ? `Still needed: ${o.map((x) => lcFirst(x.rule)).join(', ')}` : ''; };
-/** A fit that matches in full, in one line: the head, that eligibility is incomplete, what is still needed, and which rules rest on a case author's word. */
-export const fitsWords = (fit) => {
-  const n = stillNeeded(fit), c = fit.rows.filter((x) => x.source === 'case' && x.state === 'yes');
-  return [FITS_WORDS, n && `${n}.`, c.length && `From the case history: ${c.map((x) => lcFirst(x.rule)).join(', ')}.`].filter(Boolean).join(' ');
-};
 
 /** The pane's group for a fit: 'fits', 'possible' (not every defining rule could be checked, but some were and all of those were met), 'no' or
  *  'unknown' (nothing that defines the trial could be checked). */
 export const groupOf = (fit) => (fit.verdict === 'unknown' && fit.met > 0 ? 'possible' : fit.verdict);
-/** "Possibly fits: 2 of 3 key rules met" (context rules not counted). */
-export const possiblyWords = (fit) => `Possibly fits: ${countWords(fit)}`;
 /** "2 of 3 key rules met". */
 export const countWords = (fit) => `${fit.met} of ${fit.of} key rule${fit.of === 1 ? '' : 's'} met`;
 /** A rule's words with a lower-case start, except a name that starts with a capital for a reason (HVPG, Child–Pugh). */

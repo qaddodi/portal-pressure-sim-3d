@@ -7,12 +7,6 @@
 // A seeded random stream, so the surface is the same on every load.
 export const seeded = (seed) => () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
 
-/** A short hash of a string (FNV-1a, hex): ties the stored geometry to the outline it was made from. */
-export function strHash(str) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-  return h.toString(16).padStart(8, '0');
-}
 
 // Spacing of the grid the sites are bucketed in.
 const G = 13;
@@ -61,26 +55,3 @@ export function nodularSites(outline) {
   return sites.map(([x, y]) => [x, y]);   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
 }
 
-/** The nodules' cells (a Voronoi diagram of the sites, [[x, y]]): each keeps its site and its corners. */
-export function nodularCells(sites) {
-  const grid = new Map();   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-  for (const site of sites) { const key = Math.floor(site[0] / G) * 1000 + Math.floor(site[1] / G); if (grid.has(key)) grid.get(key).push(site); else grid.set(key, [site]); }   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-  return sites.map(([x, y], i) => {   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-    let poly = [[x - 20, y - 20], [x + 20, y - 20], [x + 20, y + 20], [x - 20, y + 20]];   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-    const gx = Math.floor(x / G), gy = Math.floor(y / G), nb = [];   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (const o of grid.get((gx + a) * 1000 + gy + b) || []) if (o !== sites[i]) nb.push(o);   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-    for (const [ox, oy] of nb) {
-      const dx = ox - x, dy = oy - y;
-      if (dx * dx + dy * dy > 28 * 28) continue;
-      const mx = (x + ox) / 2, my = (y + oy) / 2, side = (q) => (q[0] - mx) * dx + (q[1] - my) * dy, nxt = [];   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-      for (let k = 0; k < poly.length; k++) {
-        const a = poly[k], b = poly[(k + 1) % poly.length], sa = side(a), sb = side(b);
-        if (sa <= 0) nxt.push(a);
-        if ((sa <= 0) !== (sb <= 0)) { const t = sa / (sa - sb); nxt.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-      }
-      poly = nxt;
-    }
-    const v = poly.filter((q, k) => Math.hypot(q[0] - poly[(k + 1) % poly.length][0], q[1] - poly[(k + 1) % poly.length][1]) > 1.5);   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-    return { x, y, v };   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-  }).filter((cl) => cl.v.length >= 3);   // alloc-rare: geometry made once: called by the stage's sampleLiver only while the liver's base is not yet built (morphLiver: if (!baseLiver)), the result kept; the stored geometry (liver-geo-data.js) replaces nodularSites
-}

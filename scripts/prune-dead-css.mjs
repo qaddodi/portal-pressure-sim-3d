@@ -30,14 +30,57 @@ export function namesOutsideNot(sel, dead) {
   return false;
 }
 
+const cmp = (x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+/** A selector's specificity [ids, classes, types] (enough for the app's sheets: :is/:not/:has/:matches take their heaviest member, :where none, a pseudo-element counts as a type). */
+export function specificity(sel) {
+  const out = [0, 0, 0];
+  let i = 0;
+  while (i < sel.length) {
+    const rest = sel.slice(i);
+    const grp = /^:(not|is|where|matches|has)\(/.exec(rest);
+    if (grp) {
+      let d = 0, j = i + grp[0].length - 1;
+      for (; j < sel.length; j++) { if (sel[j] === '(') d++; else if (sel[j] === ')' && --d === 0) break; }
+      if (grp[1] !== 'where') { const best = splitSelectors(sel.slice(i + grp[0].length, j)).map(specificity).sort(cmp).pop() ?? [0, 0, 0]; for (let k = 0; k < 3; k++) out[k] += best[k]; }
+      i = j + 1; continue;
+    }
+    let m;
+    if ((m = /^#[\w-]+/.exec(rest))) { out[0]++; i += m[0].length; continue; }
+    if ((m = /^(\.-?[_a-zA-Z][\w-]*|\[[^\]]*\]|:(?!:)[\w-]+(\([^)]*\))?)/.exec(rest))) { out[1]++; i += m[0].length; continue; }
+    if ((m = /^(::[\w-]+(\([^)]*\))?|[a-zA-Z][\w-]*)/.exec(rest))) { out[2]++; i += m[0].length; continue; }
+    i++;
+  }
+  return out;
+}
+
+/** The members naming a dead class taken out of every `:is(...)`, `:where(...)`, `:matches(...)` and `:not(...)` LIST, where the list keeps a member and its specificity stays the same (a dead member never
+ *  matches: out of an :is it changes nothing, out of a :not it changes nothing, so only the weight could move, and that is checked). A one-member list naming a dead class stays as it is. */
+export function pruneLists(sel, dead) {
+  let out = '', i = 0;
+  while (i < sel.length) {
+    const grp = /^:(not|is|where|matches)\(/.exec(sel.slice(i));
+    if (!grp) { out += sel[i++]; continue; }
+    let d = 0, j = i + grp[0].length - 1;
+    for (; j < sel.length; j++) { if (sel[j] === '(') d++; else if (sel[j] === ')' && --d === 0) break; }
+    const members = splitSelectors(sel.slice(i + grp[0].length, j)).map((m) => pruneLists(m, dead));
+    const keep = members.filter((m) => !namesOutsideNot(m, dead));
+    const weigh = (list) => (grp[1] === 'where' ? [0, 0, 0] : list.map(specificity).sort(cmp).pop());
+    const use = keep.length && keep.length < members.length && cmp(weigh(keep), weigh(members)) === 0 ? keep : members;
+    out += `${grp[0]}${use.join(', ')})`;
+    i = j + 1;
+  }
+  return out;
+}
+
 export function prune(css, dead) {
   const root = postcss.parse(css);
   let rules = 0, selectors = 0;
   root.walkRules((r) => {
     if (r.parent?.type === 'atrule' && /keyframes$/i.test(r.parent.name)) return;
-    const parts = splitSelectors(r.selector), keep = parts.filter((p) => !namesOutsideNot(p, dead));
-    if (keep.length === parts.length) return;
-    selectors += parts.length - keep.length;
+    const raw = splitSelectors(r.selector), parts = raw.map((p) => pruneLists(p, dead)), keep = parts.filter((p) => !namesOutsideNot(p, dead));
+    const inner = parts.filter((p, k) => p !== raw[k]).length;
+    if (keep.length === parts.length && !inner) return;
+    selectors += parts.length - keep.length + inner;
     if (!keep.length) { r.remove(); rules++; } else r.selector = keep.join(', ');
   });
   root.walkAtRules((a) => { if (/^(media|supports|container|layer)$/i.test(a.name) && a.nodes && !a.nodes.length) a.remove(); });
@@ -45,12 +88,14 @@ export function prune(css, dead) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { dead, where } = deadClasses(), set = new Set(dead), files = new Set(dead.flatMap((d) => [...where.get(d)]));
+  // (`--keep a,b`: names left as they are this pass, e.g. one a frozen baseline keys a selector by)
+  const keepAt = process.argv.indexOf('--keep'), kept = new Set(keepAt > 0 ? process.argv[keepAt + 1].split(',') : []);
+  const { dead: all, where } = deadClasses(), dead = all.filter((d) => !kept.has(d)), set = new Set(dead), files = new Set(dead.flatMap((d) => [...where.get(d)]));
   let rules = 0, selectors = 0;
   for (const f of files) {
     const src = readFileSync(f, 'utf8'), r = prune(src, set);
     rules += r.rules; selectors += r.selectors;
-    if (process.argv[2] !== '--dry' && r.css !== src) writeFileSync(f, r.css);
+    if (!process.argv.includes('--dry') && r.css !== src) writeFileSync(f, r.css);
   }
-  console.log(`${rules} rules and ${selectors} selectors of ${dead.length} dead classes in ${files.size} files${process.argv[2] === '--dry' ? ' (dry)' : ' removed'}`);
+  console.log(`${rules} rules and ${selectors} selectors of ${dead.length} dead classes in ${files.size} files${process.argv.includes('--dry') ? ' (dry)' : ' removed'}`);
 }

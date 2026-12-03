@@ -26,46 +26,6 @@ export function follow2(v, w, T, dt, tau, eps) {
  * `moving`: whether any key stepped this round is still on its way (begin() starts a round).
  */
 const makeState = (n) => ({ v: new Float64Array(n), w: new Float64Array(n), out: new Array(n) });   // (a key's state; made only while the pool below is still filling)   // alloc-rare: a pool's growth, only while a new key asks for its state
-export function createColourFollow({ tau, eps = 0.002, small = 3 / 255, n = 6 } = {}) {
-  const S = new Map();
-  // The states of the keys not in use: a key first seen takes one, a key pruned gives its one back, so a stream of keys comes and goes
-  // without making any. (A state's output list is read by the caller at once, as step returns it.)
-  const spare = [];
-  for (let i = 0; i < 96; i++) spare.push(makeState(n));
-  const api = {
-    moving: false,
-    begin() { api.moving = false; },
-    step(key, target, dt, snap = false) {
-      let s = S.get(key);
-      if (!s) {
-        s = spare.pop() || makeState(n);
-        for (let i = 0; i < n; i++) s.v[i] = s.w[i] = target[i];
-        S.set(key, s); snap = true;
-      }
-      // (At rest: both stages together, where the last target was. Moving, a new target is followed on from where it is.)
-      let rest = true, big = false;
-      for (let i = 0; i < n; i++) {
-        if (s.v[i] !== s.w[i]) rest = false;
-        if (Math.abs(target[i] - s.v[i]) > small) big = true;
-      }
-      if (snap || (rest && !big)) { for (let i = 0; i < n; i++) { s.v[i] = s.w[i] = target[i]; s.out[i] = target[i]; } return s.out; }
-      let still = true;
-      for (let i = 0; i < n; i++) {
-        const r = follow2(s.v[i], s.w[i], target[i], dt, tau, eps);
-        s.v[i] = r.v; s.w[i] = r.w; s.out[i] = r.v;
-        if (r.v !== target[i] || r.w !== target[i]) still = false;
-      }
-      if (!still) api.moving = true;
-      return s.out;
-    },
-    /** What `key` shows now, not stepped (null: not seen yet): a colour held where it is (a change's front not yet at it, change-order.js). */
-    peek(key) { const s = S.get(key); return s ? s.out : null; },
-    /** Forget keys not stepped in `keep` (a Set): drawn again later, they start where they are told. */
-    // (Keys alone, not each [key, state] pair: no pair is made for every key at every sync.)
-    prune(keep) { for (const k of S.keys()) if (!keep.has(k)) { spare.push(S.get(k)); S.delete(k); } },
-  };
-  return api;
-}
 
 // ── The shown state of every number and trace (premium-feel R4) ──
 // The engine posts a snapshot about every 95 ms and the page paints the newest one unblended (paint-gate.js). The widths and
@@ -98,8 +58,6 @@ export const headStep = (shown, goal, dt, tau = HEAD_TAU) => shown + (goal - sho
 let jumps = 0;
 /** The model just jumped (main.js, from the frame's jump flag or a clock change): every follower takes its next target at once. */
 export function noteJump() { jumps++; }
-/** How many jumps so far: a follower that saw another count snaps. */
-export const jumpCount = () => jumps;
 
 /**
  * One scalar that follows its target (a reading's shown value): step(target, dt) → the value to show now. snap: show the target

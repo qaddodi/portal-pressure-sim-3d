@@ -11,5 +11,3 @@ export function testsHalfPx(room, wanted, vesselCard) {
   if (!vesselCard || !(room > 0)) return wanted;
   return Math.min(wanted, Math.max(MIN_HALF, room - BAND - STRIP - GAP));
 }
-/** The figure's free band above the strip, with both cards open: for the page and the tests alike. */
-export function figureBand(room, testsPx) { return room - testsPx - GAP - STRIP; }

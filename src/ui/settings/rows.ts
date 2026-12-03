@@ -33,4 +33,3 @@ export const WIRED: ReadonlySet<string> = new Set([
   'Appearance/Light', 'Appearance/Soft', 'Appearance/Dark', 'Appearance/Navy', 'Appearance/Black', 'Appearance/System',
   'Display/Keyboard shortcuts', 'Display/Blur effect', 'Display/Figure detail', 'Display/Figure detail: Less', 'Display/Figure detail: More', 'Display/Sharp while moving', 'Diagnostics/Show frame rate', 'Diagnostics/Show frame breakdown', 'Top/Reset everything…', 'Top/Enter full screen', 'Top/Help', 'Model/Advanced physiology',
 ]);
-export const isWired = (r: Row) => WIRED.has(`${r.section ?? 'Top'}/${r.label}`);

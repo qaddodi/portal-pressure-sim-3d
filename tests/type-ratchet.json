@@ -95,10 +95,6 @@
   "px-size": 2,
   "fs-token": 2
  },
- "src/ui/styles/tests-card.css": {
-  "px-size": 4,
-  "tracking": 1
- },
  "src/ui/surface/button.css": {
   "fs-token": 1
  },

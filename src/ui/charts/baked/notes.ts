@@ -33,7 +33,6 @@ export function setNotes(id: string, n: NotesDeck | null): boolean {
   fetched.delete(id);
   return false;
 }
-export const forgetNotes = (): void => { held.clear(); fetched.clear(); loading.clear(); };
 
 /** Fetches a deck's notes file once (bounded). Resolves, never rejects: a missing file only leaves those cards off the notes, as before. */
 export function loadNotesDeck(id: string): Promise<void> {

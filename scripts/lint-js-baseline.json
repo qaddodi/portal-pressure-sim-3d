@@ -146,7 +146,7 @@
  },
  "src/scene/blood/blood.copied.js": {
   "piece-id-literal": 6,
-  "long-line": 4
+  "long-line": 3
  },
  "src/scene/circuit/data.copied.ts": {
   "piece-id-literal": 10,
@@ -166,7 +166,7 @@
   "long-line": 1
  },
  "src/scene/disease/copied/anatomy-b4.ts": {
-  "long-line": 6
+  "long-line": 5
  },
  "src/scene/disease/copied/cavernoma-strand.js": {
   "long-line": 2
@@ -175,7 +175,7 @@
   "long-line": 1
  },
  "src/scene/disease/copied/liver-geo.js": {
-  "long-line": 21
+  "long-line": 10
  },
  "src/scene/disease/copied/liver-morph.js": {
   "long-line": 12
@@ -225,7 +225,7 @@
   "long-line": 2
  },
  "src/scene/procedures/copied/balloon-gas.js": {
-  "long-line": 4
+  "long-line": 3
  },
  "src/scene/procedures/copied/device-tokens.copied.ts": {
   "long-line": 2
@@ -249,7 +249,7 @@
   "long-line": 1
  },
  "src/scene/vessels/coil.copied.ts": {
-  "long-line": 4
+  "long-line": 3
  },
  "src/scene/vessels/fades.copied.ts": {
   "long-line": 1
@@ -275,7 +275,7 @@
   "long-line": 7
  },
  "src/ui/cards/gallery/catalog.generated.ts": {
-  "long-line": 22
+  "long-line": 1
  },
  "src/ui/charts/curve/course-pure.generated.js": {
   "long-line": 2
@@ -399,11 +399,8 @@
  "src/ui/charts/trial/trials.generated.ts": {
   "long-line": 1
  },
- "src/ui/debug/core/diff.copied.js": {
-  "long-line": 1
- },
  "src/ui/debug/core/emit.copied.js": {
-  "long-line": 3
+  "long-line": 2
  },
  "src/ui/debug/core/finding.copied.js": {
   "long-line": 3
@@ -444,7 +441,7 @@
   "long-line": 4
  },
  "src/ui/deck/from2d/table-marks.js": {
-  "long-line": 30
+  "long-line": 29
  },
  "src/ui/histories/baked/hist-alcohol.generated.ts": {
   "plate-map-literal": 1,
@@ -594,7 +591,7 @@
   "long-line": 1
  },
  "src/ui/tests/slide/copied/tool-room.copied.js": {
-  "long-line": 2
+  "long-line": 1
  },
  "src/ui/text/words2d.copied.ts": {
   "long-line": 5

@@ -41,16 +41,9 @@ export function wrapWords(text: string, w: number, f: number, wt: number, meas: 
   return out;
 }
 
-const two = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.max(2, Math.min(3, (String(x).split('.')[1] || '').length))) : '?');
 /** The ratio kind in words: a trial card and the Trials pane never print "HR", which is the heart rate in the same card's header row
  *  (Mohammad, 3 Dec 2026, PREDESCI card: "HR 71 /min" over "HR 0.51"). */
 export const KIND_WORDS: Record<'HR' | 'OR' | 'RR', string> = { HR: 'Hazard ratio', OR: 'Odds ratio', RR: 'Relative risk' };
-/** The trial's effect as reported: its own words, else its first ratio and interval in words ("Hazard ratio 0.51 (95% CI 0.26–0.97)"), else null. */
-export function effectOf(t: Trial): string | null {
-  if (t.effect) return t.effect;
-  const r = (t.ratios ?? [])[0];
-  return r && Number.isFinite(r.est) ? `${KIND_WORDS[r.kind] ?? r.kind} ${two(r.est)}${Number.isFinite(r.lo) && Number.isFinite(r.hi) ? ` (95% CI ${two(r.lo)}–${two(r.hi)})` : ''}` : null;
-}
 const TIME = /(\d[\d.]*)\s*(day|week|month|year)/gi;
 /** Whether the endpoint already names the follow-up time ("Alive at 6 weeks, 6 weeks" would read it twice). */
 export function sameTime(endpoint: string, followUp: string): boolean {

@@ -642,17 +642,6 @@ export const stepMarks = (kind, i) => {
   return m ? [m] : NO_NAMES;
 };
 
-/**
- * The first shot a procedure's camera takes: { shot, route, opt } as stage.cathShot / cathFocus take it (null: it has none, a graft, so the view stays where the figure is).
- * The way out of the lobule lands on it in the one zoom, not on the whole figure first (presenter-proc.js procRise).
- */
-export function procFirstShot(kind) {
-  const P = specOf(kind);
-  if (!P || P.graft) return null;
-  const shot = procFrame(kind, 0).shot;
-  if (!shot) return null;
-  return { shot, route: P.route || kind, opt: P.shotOpt?.[shot] || (P.shotMs ? SHOT_OWN : SHOT_CAM) };
-}
 
 /**
  * The procedure at t ms (pure): { u (0..1 of the way in), balloon, column (the sclerosant, 0..1), opacity, step (index into
@@ -806,7 +795,6 @@ function glueFrame(T, t, back, opacity, step, shot, f) {
 let runs = 0;
 // A parked scope fading out in place after its run was stopped (P.parkMs): any run that starts meanwhile ends the fade at once.
 let parkFade = 0;
-export const procRunning = () => runs > 0;
 
 // Going back through a step runs it backwards (the balloon goes down, the sclerosant drains, the catheter backs out), a little
 // faster than forward. Autoplay (Tests) holds at each stop for AUTO_HOLD ms before the next step.

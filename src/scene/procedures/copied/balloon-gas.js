@@ -47,10 +47,6 @@ export function outlineOf(d) {
   return out;
 }
 let STOMACH = null, PAINTED = null;
-/** The stomach's own outline (anatomy.js ORGANS 'stomach', which the highlights and the diaphragm's cut use), as a polygon. It closes across the cardia. */
-export function stomachOutline() {
-  return STOMACH || (STOMACH = outlineOf(ORGANS.find((o) => o.id === 'stomach').d));
-}
 /**
  * The outline the stage paints: the esophagus and the stomach as one shape (anatomy.js SEAM_D), open at the cardia, the esophagus's edges running
  * on into the stomach's roof and its lesser curvature. This is the wall the balloon is fitted to and presses on: it is the one on the screen.
@@ -253,21 +249,6 @@ export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
 let FIT = null;
 const fit = () => FIT || (FIT = fitGas());
 
-/**
- * The gastric balloon at inflation k (0 collapsed on the tube … 1 filled) with the traction at q (0 let go: it sits GAS.slack down the
- * tube … 1 drawn up: its cone is seated against the cardia). The outline as a closed ring of points (pressed on the wall where it meets it: wallPress; `raw`
- * is the same ring before that, the pear as it would be in free space), the upper end p0, the axis dir,
- * the length L, half(u) its half width u along its length (0 … 1), ring(f) the outline narrowed to f of its width (for the latex's
- * rims) and b the widest half width now.
- */
-export function gasShape(k, q = 1, n = 40, f = fit()) {
-  const b = GAS.neck + (f.b - GAS.neck) * k, s = GAS.slack * (1 - q);
-  const p0 = [f.p0[0] + f.dir[0] * s, f.p0[1] + f.dir[1] * s], { ring, half } = pearOutline(p0, f.dir, f.L, b, GAS.neck, n);
-  const [dx, dy] = f.dir, ease = (x) => smooth(Math.min(1, Math.max(0, x)));
-  const given = wallPress(ring, f.poly, f.mouth).ring, pressed = snugPress(given, ease(q) * ease((k - 0.2) / 0.8), f.poly, f.mouth);
-  const narrow = (w) => pressed.map(([x, y]) => { const a = (x - p0[0]) * dx + (y - p0[1]) * dy, l = (x - p0[0]) * -dy + (y - p0[1]) * dx; return [p0[0] + dx * a - dy * l * w, p0[1] + dy * a + dx * l * w]; });
-  return { outline: pressed, given, raw: ring, p0, dir: f.dir, L: f.L, half, ring: narrow, b };
-}
 
 // ── The tube ──────────────────────────────────────────
 let PATH = null;
@@ -324,20 +305,6 @@ export function tubeTip(a, q = 0, path = tubePath()) {
   const g = Math.min(1, Math.max(0, a));
   return g * path.total - GAS.slack * Math.min(1, Math.max(0, q)) * g;
 }
-/** The tube's points as far as its tip has gone (tubeTip): the last point is the tip itself, and no two of the last are closer than a point or two apart. */
-export function tubeTo(a, q = 0, path = tubePath()) {
-  const goal = tubeTip(a, q, path), out = [];
-  for (let i = 0; i < path.pts.length; i++) {
-    if (path.arc[i] <= goal) { out.push(path.pts[i]); continue; }
-    const u = (goal - path.arc[i - 1]) / (path.arc[i] - path.arc[i - 1]), p = path.pts[i - 1], r = path.pts[i];
-    out.push([p[0] + (r[0] - p[0]) * u, p[1] + (r[1] - p[1]) * u]);
-    break;
-  }
-  // (A tip a hair past a point would make a curve drawn through them loop there, its last piece being so short: that point is dropped, the tip standing for it.)
-  if (out.length > 2 && Math.hypot(out.at(-1)[0] - out.at(-2)[0], out.at(-1)[1] - out.at(-2)[1]) < 1.5) out.splice(-2, 1);
-  if (out.length < 2) out.push([path.pts[0][0], path.pts[0][1] + 0.01]);
-  return out;
-}
 /**
  * A sheath on the tube between two lengths along it (s0 above s1), its half width half(t) at t (0 … 1) of the way down it: the balloon collapsed
  * on the tube, riding it as it slides in. { ring: a closed ring of points, narrow(f): the ring at f of its width }, the part above the path's start
@@ -356,14 +323,6 @@ export function sheath(s0, s1, half, path = tubePath()) {
     return [...A, ...B.reverse()];
   };
   return { ring: at(1), narrow: at };
-}
-/**
- * Where the tube's two balloons lie on it, as lengths along the path for the tip at `tip`: { eso: [top, bottom], gas: [top, bottom] }.
- * The esophageal one is where balloon-eso.js has it once the tube is drawn up; the gastric one runs from the balloon's upper end for its length.
- */
-export function sheathArcs(tip, path = tubePath()) {
-  const shift = tip - path.final;
-  return { eso: [arcAtY(BALLOON.top, path) + shift, arcAtY(BALLOON.bottom, path) + shift], gas: [path.p0Arc + shift, path.p0Arc + path.f.L + shift] };
 }
 
 // ── The pull ──────────────────────────────────────────

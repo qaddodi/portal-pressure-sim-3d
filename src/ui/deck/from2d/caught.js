@@ -6,4 +6,3 @@ export function caught(tag, e) {
   if (!r) { r = { n: 0, last: '' }; log.set(tag, r); if (typeof location !== 'undefined' && /[?&]perf\b/.test(location.search)) console.warn(`caught (${tag}):`, e); }
   r.n++; r.last = e?.message ?? String(e);
 }
-export const caughtNow = () => Object.fromEntries([...log].map(([k, v]) => [k, { ...v }]));

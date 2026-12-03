@@ -40,23 +40,6 @@ export function varixMean(held, d, now) {
   return held.m;
 }
 
-/**
- * The varix diameter held in steps: `held` ({ d }) keeps the last step and only moves once the input has clearly left it
- * (a quarter of a step beyond the middle), so a varix whose diameter pulses with the beat or the breath does not redraw
- * the plexus every frame. Returns the held diameter. With `held.now` set (the stage sets it to the time of each model frame) the
- * input is first averaged over the pulse (varixMean): a step's own width is narrower than the pulse, so held alone flipped between
- * two steps on every beat and eased the plexus's spread and width again each time.
- */
-export function varixHold(held, d) {
-  if (!Number.isFinite(d)) return d;
-  if (held.now != null) d = varixMean(held, d, held.now);
-  if (held.d == null || Math.abs(d - held.d) > VARIX_HOLD_MM * 0.75) held.d = Math.round(d / VARIX_HOLD_MM) * VARIX_HOLD_MM;
-  return held.d;
-}
 
-/** The drawn width of a channel against the one its caliber gives (the stage never takes it under the channel's resting caliber). */
-export const varixWidthK = (size) => 0.4 + 0.6 * size;
 /** How far the strands fan out from the vessel's line against their full spread. */
 export const varixSpreadK = (size) => 0.55 + 0.45 * size;
-/** The most opaque a channel may be (the stack levels run from 0.3 to 1). */
-export const varixOpacity = (size) => 0.3 + 0.7 * size;

@@ -27,8 +27,6 @@ export const PROCEDURES = Object.freeze({
 
 /** The button's words for a procedure. */
 export const procLabel = (id) => PROCEDURES[id].label;
-/** The full name, for a tooltip. */
-export const procLong = (id) => PROCEDURES[id].long;
 /** The spoken label of a procedure's play button: "Play transjugular intrahepatic portosystemic shunt (TIPS)". */
 export const procPlay = (id) => `Play ${PROCEDURES[id].long.replace(/^./, (c) => c.toLowerCase())}`;
 

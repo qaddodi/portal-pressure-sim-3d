@@ -195,14 +195,6 @@ export function limitBend(pts: readonly V3[], o: BendLimit): V3[] {
   return P;
 }
 
-/** The unit direction of the path at arc length `s`: across a window of `half` either side, so a ring's frame follows the bend and not the samples' noise. */
-export function tangentAtArc(pts: readonly V3[], cum: ArrayLike<number>, s: number, half: number, out: [number, number, number] = [1, 0, 0]): [number, number, number] {
-  const total = cum[pts.length - 1]!, a = pointAtArc(pts, cum, Math.max(0, s - half)), b = pointAtArc(pts, cum, Math.min(total, s + half));
-  const d = sub(b, a), l = len(d);
-  if (l < 1e-12) { out[0] = 1; out[1] = 0; out[2] = 0; return out; }
-  out[0] = d[0] / l; out[1] = d[1] / l; out[2] = d[2] / l;
-  return out;
-}
 
 /**
  * A sparse path of corners rounded exactly: each interior waypoint is replaced by a circular arc of radius `radius` tangent to both its legs (the arc's tangent length is radius *

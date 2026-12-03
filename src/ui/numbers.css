@@ -21,14 +21,7 @@
 
 /* The universal rule: every element, proportional lining figures, and the body's cv11 and ss01 (which the `font` shorthand resets; the GPU words' atlas draws the same, glyph-atlas.mjs STYLE: in the fonts as shipped the two features change no glyph, checked pixel for pixel in Inter and JetBrains Mono; Fraunces ships neither). Written `html *`, one type heavier than a bare `*`. */
 html *, html *::before, html *::after { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: 'cv11', 'ss01'; }
-html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m,
-  [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv,
-  .pzc-q::before, .pz-outline ol li::before),
-html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m,
-  [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .dk-jump-list .n, .pzj-list .n,
-  .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv,
-  .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
+html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m, [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .pzj-list .n, .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv, .pzc-q::before, .pz-outline ol li::before), html:root :where(.pz-lapse, .tl-speed, .stage-clock, .fps-counter, .pzb-n, .tnum, .lg-num, .lg-scale, .um-m, [data-tabular], .pt-num, .ac-num, .ac-stats, .ctl-val, .metric .val, .metric .v, .vital b, .pzj-list .n, .pz-prail-n, .boot-pct, .text-size button, .cmp-table td, .kv dd, .why-row .val, .pzv, .pzc-q::before, .pz-outline ol li::before) * { font-variant-numeric: lining-nums tabular-nums; }
 
 /* An instrument's own figures ask for tabular figures by an attribute, so no instrument's class is named here (docs/approved/instruments-own-look.md). */
 html:root :where([data-tnum], [data-tnum] *) { font-variant-numeric: lining-nums tabular-nums; }

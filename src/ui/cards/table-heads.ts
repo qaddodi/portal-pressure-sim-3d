@@ -28,8 +28,6 @@ export const HEAD_AIR_PX = 6;
 export const roomFits = (namesNow: number, namesBefore: number, runsPast: boolean): boolean => !runsPast && namesNow <= Math.max(namesBefore, WRAP_LINES);
 /** A wrapped head fits when its widest word is inside its cell and it stands on no more than WRAP_LINES lines of `lineH` px. */
 export const wrapFits = (wordOver: boolean, headH: number, lineH: number): boolean => !wordOver && headH <= WRAP_LINES * lineH + 1;
-/** Whether a head of `w` px fits when staggered: two columns of `col` px less a gap (the first and last heads keep to the table's edge and take their two columns inward, CSS). */
-export const fitsStaggered = (w: number, col: number): boolean => w <= 2 * col - 6;
 
 // ── The slant (45 degrees) ──
 const SIN45 = Math.SQRT1_2;

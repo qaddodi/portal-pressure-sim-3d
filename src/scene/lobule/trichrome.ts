@@ -138,8 +138,6 @@ export const RET_LUMEN_NV = 0.835;
 export const RET_LUMEN_S = Math.sqrt(1 - RET_LUMEN_NV * RET_LUMEN_NV);
 /** The reticulin line's half width in CSS px: healthy, and at full sinusoidal fibrosis (the fibres thicken as the sinusoids capillarise). */
 export const RET_LINE_CSS: readonly [number, number] = [0.75, 1.4];
-/** The ink hull round a portal or central vein's mouth, a duct or a lymph channel under the stain: black, the denser framework about the larger vessels. */
-export const RET_WALL = RET_HEX.fibre;
 
 export interface RetPalette { cyto1: V3; cyto3: V3; nucFill: V3; disse: V3; lumen: V3; fibre: V3; collY: V3; collM: V3; collD: V3; collFloor: V3; fieldGap: V3 }
 /** The stain's colours (the same in both looks). */

@@ -15,7 +15,6 @@ import { testsHalfPx, MIN_HALF } from '../tests/copied/stack-plan.copied.js';
 import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
 
 export type Detent = 'peek' | 'half' | 'full';
-export const DETENTS: readonly Detent[] = ['peek', 'half', 'full'];
 
 /** Peek: the head row, the tabs and the grab bar (owner, 20 Nov: swipe the panel down out of the way to see more of the figure, and bring it back). */
 export const PEEK_H = 72;

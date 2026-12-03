@@ -113,7 +113,7 @@
 .pz.stack.tab .pz-line { text-wrap: pretty; }
 .pz.stack .pz-eq math { font-size: calc(var(--s-lab) * 1.1 * var(--eq-k, 1)); }   /* (a phone's equation matches its line to the eye: STIX's letters are about 6 to 15% shorter than the UI font's at one size, so 1.1 times the line's size, not more) */
 /* (A phone's captions under the words, an equation's key and a caveat, about 0.8 of the line's size and never under 12 px: at the line's own size they read as more body text, I12.) */
-.pz:is(.stack, .low) .pz-text :is(.pz-eqk, .pz-caveat) { font-size: max(var(--t-cap), calc(var(--s-lab) * .8)); }
+.pz:is(.stack, .low) .pz-text :is(.pz-caveat) { font-size: max(var(--t-cap), calc(var(--s-lab) * .8)); }
 .pz.stack .pz-causes, .pz.stack .pz-rail { display: none; }
 .pz.stack .pz-data { --s-cap: calc(var(--t-cap) * var(--ts, 1) * 1.15); --s-lab: calc(var(--t-lab) * var(--ts, 1) * 1.15); }
 .pz.stack.tab .pz-data { --s-cap: calc(var(--t-cap) * var(--ts, 1) * 1.3); --s-lab: calc(var(--t-lab) * var(--ts, 1) * 1.3); }
@@ -432,7 +432,7 @@
 .pz-data > .pz-tool:not([data-kind="abdomen"]) { width: 100%; margin-inline: auto; }
 .pz-data > .pz-tool[data-kind="fluid"] { width: 100%; }   /* (the fluid balance's strip too: its text is set to its own box, so a narrower block only crowded it) */
 /* A phone's opened (or only) instrument is the one part that gives way when it is taller than the card: the header and tiles stay full size. */
-.pz.stack .pz-data:is(.tool-open, .tool-only) > :not(.pz-tool) { zoom: 1; }
+.pz.stack .pz-data:is(.tool-only) > :not(.pz-tool) { zoom: 1; }
 /* A slide whose card is the instrument alone gets more of the phone's height, so the instrument stays near full size. */
 .pz.stack .pz-data.tool-only { max-height: 64%; }
 .pz.stack .pz-text, .pz.stack .pz-data { pointer-events: auto; }

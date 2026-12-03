@@ -43,13 +43,3 @@ export function walkRun({ rows = [], problems = [], killed = [], dropped = [], s
     health: { peakMB: summary.peakMb, envelopeMB: summary.envelopeMb, errors: summary.errors }, notes });
 }
 
-/** A deck sweep's report ({ at, devices, decks, seconds, fast, cardsOnly, results: { key: { deck, slide, device, shuffle, ok, error, problems: ['kind: words'] } } }). */
-export function deckRun(report) {
-  const f = [];
-  for (const r of Object.values(report.results || {})) {
-    const scope = { deck: r.deck, slide: r.slide, device: r.device };
-    if (r.ok === false) { f.push(finding({ rule: 'deck-open', what: r.error || 'did not open or settle', scope })); continue; }
-    for (const line of r.problems || []) f.push(fromDeckLine(line, r.shuffle ? { ...scope, step: 'shuffle' } : scope));
-  }
-  return buildRun({ tool: 'deck-sweep', device: { sizes: (report.devices || []).join(',') }, scope: { decks: (report.decks || []).length, fast: report.fast ? 'yes' : undefined, cardsOnly: report.cardsOnly ? 'yes' : undefined }, started: report.at, ms: (report.seconds || 0) * 1000, findings: f });
-}

@@ -5,8 +5,6 @@
 // says the unit once). Pure data: node judges it.
 import type { Item, Placement, Form } from './solver.ts';
 
-/** A label is a reading label when one of its forms is the bare one (it carries a unit, badge or alert that can go). */
-export const hasBare = (it: Pick<Item, 'forms'>): boolean => it.forms.some((f) => f.bare);
 
 /** How many of the reading labels placed stand bare and how many say their unit. */
 export function unitCounts(items: readonly Item[], placed: readonly Placement[]): { bare: number; whole: number } {

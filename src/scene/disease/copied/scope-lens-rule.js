@@ -131,26 +131,7 @@ export function coneLines(a, b) {
   return [1, -1].map((s) => { const t = base + s * phi; return [a.x + a.r * Math.cos(t), a.y + a.r * Math.sin(t), b.x + b.r * Math.cos(t), b.y + b.r * Math.sin(t)]; });
 }
 
-/** The ring on screen (stage.scopeRingAt): { x, y, r, bx, by, br } in stage px from the stage's corner, the badge's centre and radius too,
- *  the bleed's patch as { l, t, r, b }, and the stage's corner on the page (ox, oy). toLocal: world to stage px; ctm: the figure's matrix
- *  (sc, its scale); wrap: the stage's box. null without a scale. */
-export function ringOnScreen(toLocal, ctm, wrap) {
-  const sc = ctm?.sc || 0;
-  if (!(sc > 0)) return null;
-  const c = toLocal(RING.x, RING.y), b = badgeAt(), bp = toLocal(b.x, b.y), q0 = toLocal(BLEED_BOX.l, BLEED_BOX.t), q1 = toLocal(BLEED_BOX.r, BLEED_BOX.b);
-  return { x: c[0], y: c[1], r: RING.r * sc, bx: bp[0], by: bp[1], br: BADGE_R * sc, ox: wrap?.left || 0, oy: wrap?.top || 0,
-    bleed: { l: Math.min(q0[0], q1[0]), t: Math.min(q0[1], q1[1]), r: Math.max(q0[0], q1[0]), b: Math.max(q0[1], q1[1]) } };
-}
 
-/** The ring's centre and radius on screen, written into `o` (a kept record: asked for on every step of a camera move, so it makes nothing):
- *  o.x, o.y, o.r in stage px from the stage's corner. toLocalInto(out, x, y): world to stage px; ctm: the figure's matrix. false without a scale. */
-export function ringInto(o, toLocalInto, ctm, tmp) {
-  const sc = ctm?.sc || 0;
-  if (!(sc > 0)) return false;
-  toLocalInto(tmp, RING.x, RING.y);
-  o.x = tmp[0]; o.y = tmp[1]; o.r = RING.r * sc;
-  return true;
-}
 
 /** Where the lens's centre stands for a ring at (ring.x, ring.y) of radius ring.r: the same direction (a.ux, a.uy) from the ring and the same
  *  gap (a.gap) past its edge, the lens's own radius a.R unchanged, so a ring that is carried, zoomed or pinched takes its lens with it and

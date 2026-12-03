@@ -113,7 +113,6 @@ export const FEATURES: readonly Feature[] = Object.freeze([
 ]);
 
 export const featureOf = (id: string): Feature | undefined => FEATURES.find((f) => f.id === id);
-export const featureIds = (): string[] => FEATURES.map((f) => f.id);
 
 /** The test files under `tests/` (just names, `x.test.ts`) that a feature's globs name, sorted. A glob has `*` only; a plain name matches itself. Pure: the caller lists the directory. */
 export function testsOfFeature(f: Feature, all: readonly string[]): string[] {

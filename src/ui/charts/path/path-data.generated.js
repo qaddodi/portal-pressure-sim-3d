@@ -44,7 +44,6 @@ export const DEFAULT_OF = 'first-visit';
 export const algoOf = (of) => ALGOS[of] || ALGOS[DEFAULT_OF];
 export const knownOf = (of) => (ALGOS[of] ? of : DEFAULT_OF);
 
-export const FIRST_VISIT = first.tree;
 export const BLEED = bleed.tree;
 export { leavesOf, cpClass };
 /** The short name in a slide's tab. */
@@ -55,12 +54,10 @@ export const PATHS = Object.fromEntries(Object.values(ALGOS).map((a) => [a.id, {
 /** Whether an algorithm is a chart of nodes (kind 'tree'); the other kinds are drawn by path-cards.js. */
 /** Whether the patient moves with the live model (a slider, a button) while the card is up: the card then keeps room for every outcome; else it is sized for the slide's own. */
 export const isLive = (of, patient) => algoOf(of).live === true || patient?.live === true;   // (a patient that reads the model, the gallery's ascites and clot paths, is live: its card keeps room for every outcome)
-export const isTree = (of) => (algoOf(of).kind || 'tree') === 'tree';
 /** The words under each node of the phone's map (one or two short lines). */
 export const mapWordsOf = (of, id) => algoOf(of).mapWords?.[id] || null;
 
 export const litOf = (of, p) => algoOf(of).lit?.(p) ?? new Set(['root']);
-export const litFirst = first.lit;
 export const litBleed = bleed.lit;
 /** The outcome a lit set ends in: the leaf the phone's reading is written for. */
 export const outcomeOf = (of, L) => algoOf(of).outcomeOf?.(L) ?? null;

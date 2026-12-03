@@ -333,9 +333,7 @@ export const effOf = (k, d) => (d === 0 || NEUTRAL_CHANGE.has(k) ? null : (UP_GO
 // LIVE_STEADY ms, never less than LIVE_MIN ms and at most LIVE_MAX: the slow parts of the model (the arterial buffer,
 // the baroreflex) take tens of seconds, and a fixed 7 s left the tiles frozen mid-ease (two inflows, "Buffer off").
 export const LIVE_MIN = 7000, LIVE_STEADY = 2000, LIVE_MAX = 60000;
-export const liveSettled = (elapsed, steady) => elapsed >= LIVE_MAX || (elapsed >= LIVE_MIN && steady >= LIVE_STEADY);
 // The readings as a what-if's card prints them (its tiles, and the ladder's stations), so a drift too small to show counts as still.
-export const shownSig = (f, keys) => keys.map((k) => (f[k] == null ? '—' : (f[k] * (TILE[k]?.x ?? 1)).toFixed(TILE[k]?.d ?? 1))).join('|'); // alloc-rare: polled every 150 ms while a slide settles, never per frame
 /** The heading a summary row shows over its name (a site's "Intrahepatic · " is left off: its colour says it). */
 export const headOf = (r) => (r.kicker || '').replace('Intrahepatic · ', '');
 /** A row's heading is a repeat when the row above shows the same words in the same site's colour: the table draws it once, over the first (presenter.js summaryTable). */

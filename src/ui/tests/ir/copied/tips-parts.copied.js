@@ -8,8 +8,6 @@ export const STENT_RANGE = RANGE;
 const PEAK_BAND = [0, 0];   // alloc-rare: made once (peakBand's range for a stent of another diameter, read at once)
 /** The range for this stent's own diameter (stent-geom.js stentBand: the reference range for 8 to 10 mm, scaled and provisional for another). */
 export const peakBand = (st) => stentBand(st?.d, STENT_RANGE, PEAK_BAND);
-/** Whether the gates over `hi` read only the deliberate reduction's jet (stent-geom.js reductionJet): then the tile says so, in the neutral tone, not Out of range. */
-export const reductionJetIn = (st, hi) => !!st?.peaks && st.red > 0.004 && reductionJet(st.peaks, gateKindsOf(st.end, st.red, st.site, JET_KINDS), hi);
 const JET_KINDS = [null, null, null];   // alloc-rare: made once (read at once)
 const mm = (x) => String(Math.round(x * 10) / 10);
 /** The line under the chip: the stent's width, then each of its two narrowings as the editor names them (the waist mid stent, the stenosis at its

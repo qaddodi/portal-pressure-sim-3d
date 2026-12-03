@@ -80,7 +80,6 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   endoscopy: (p) => <LazyBoundary height={p.plot}><EndoPane {...p} /></LazyBoundary>,
   fibroscan: (p) => <LazyBoundary height={p.plot}><FibroPane {...p} /></LazyBoundary>,
 };
-export function registerPane(id: PaneId, render: (p: PaneProps) => ReactNode): void { BUILT[id] = render; }
 
 
 /** One pane of the card. A pane that is going out stays where it stood (the same element, so what it holds is not built again) and fades over the new one, already drawn beneath it

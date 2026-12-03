@@ -132,15 +132,6 @@ export function walkBeats(w, dt, bpm, times, to = null) {
   return w;
 }
 
-/** Beats in front of the first of `times` at a steady `period`, back to one at or before `edge`: a strip that opens on a steady state
- *  has its window of it. Returns how many were laid. */
-export function seedBeats(times, period, edge) {
-  const back = [];
-  if (!(period > 1e-6) || !times.length) return 0;
-  for (let t = times[0] - period; back.length < 400; t -= period) { back.push(t); if (t <= edge) break; }
-  times.unshift(...back.reverse());
-  return back.length;
-}
 
 // ── Lead II for the beat-by-beat slide card ──
 // The waves in seconds about each R peak, so the QRS stays narrow (about 80 ms) whatever the rate and the T wave closes in as the heart

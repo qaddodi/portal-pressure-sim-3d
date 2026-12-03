@@ -37,6 +37,3 @@ export function registerReader(o) {
 
 const byOrder = (a, b) => a.order - b.order || a.id.localeCompare(b.id);
 export const readerList = () => [...readers.values()].sort(byOrder);
-export const readerIds = () => readerList().map((r) => r.id);
-export const readerById = (id) => readers.get(id) || null;
-export const readerClashes = () => clash.slice();

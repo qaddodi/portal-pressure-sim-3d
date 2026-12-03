@@ -305,9 +305,6 @@ const segsCross = ([ax, ay, bx, by], [cx, cy, dx, dy]) => {
   const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
   return o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0;
 };
-/** Whether the dots' names, as placeDotNames put them, are a crowd: one with no clear spot, or a leader longer than two and a half
- *  lines of type, or a leader that crosses a line. Then the dots carry numbers and a key names them. */
-export const namesCrowded = (spots, f) => spots.some((q) => !q.ok || (q.lead && (Math.hypot(q.lead[2] - q.lead[0], q.lead[3] - q.lead[1]) > 2.5 * f || q.cross > 0)));
 /** The arrowhead on a walk's step from p to q (points [x, y] in px): a small triangle on the middle of the step, pointing the way he went.
  *  { d, seg }: the path, and a short segment through it for the words to keep off; null when the step is too short to hold it clear of
  *  both dots (dr, a dot's radius). f is the type size, which the head grows with. */

@@ -5,7 +5,6 @@
 // The Pressure chart's glide: whether another display frame should be drawn. The chart draws its eased copy of the model's
 // beat-filtered pressures (premium-feel R4: the shown state's filter, util.js createEaser), which settles once the model does
 // (a drift under what it prints is taken at once), so the glide runs only while the line or the axis is on its way.
-export const glideMoving = (pressuresMoving, axisMoving) => pressuresMoving || axisMoving;
 
 // The comparison line's deltas as shown, [label, text]: what the line is rebuilt from, and only when one of them changes.
 // The rows (and the list of them) are kept and handed back each time, rewritten in place: a caller that keeps a result reads the
@@ -85,7 +84,6 @@ export function netChanged(records) {
 // across a bin's edge, and the colour then flipped between the same two shades a few times a second, each flip a write the organ layer
 // painted again for. (The vessel ends already hold their bins this way: stage.js qHold.) `prev` NaN: no bin yet.
 export const BIN_HOLD = 0.4;
-export const heldBin = (prev, v) => (Math.abs(v - prev) < BIN_HOLD ? prev : Math.round(v * 2) / 2);
 
 // The attributes that can move or hide a card, sheet or bar the framing and labels keep clear of (on it, or on a parent).
 export const PLACE_ATTRS = ['class', 'hidden', 'style', 'data-safe', 'data-safe-pad', 'data-safe-rest', 'data-full-h', 'data-folding', 'open'];
@@ -175,7 +173,3 @@ export function createLayoutWatch({ root, exclude = inSvg, settle = 2500, now = 
 
 // One watch for the page, shared by the stage's framing and labels and by the corner credit.
 let shared = null;
-export function layoutWatch() {
-  if (!shared) shared = createLayoutWatch({ root: document.documentElement });
-  return shared;
-}

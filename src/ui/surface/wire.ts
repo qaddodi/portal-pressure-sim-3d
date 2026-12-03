@@ -94,8 +94,6 @@ export function syncPanels(): void {
   try { do { again = false; step(); } while (again); } finally { busy = false; }
 }
 
-/** A panel came up: put away what the table says (the pass reads which one is new from the order). */
-export const panelOpened = (_p: SlotPanel): void => syncPanels();
 
 /** Wires the table to the stores; returns the remover. */
 export function startSlots(): () => void {

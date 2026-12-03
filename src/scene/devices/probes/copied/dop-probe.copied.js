@@ -119,33 +119,8 @@ function handOut(L, pool, out) {
   out.length = n;
   return out;
 }
-/** Boxes along the probe's line of sight (stage px), from its face D px out along ang back through the gate g and past the
- *  vessel's far wall (as probeShapes draws it), each pad px either side of the line: what labels keep off, and what the probe
- *  weighs against the labels and callouts when it picks a side. */
-export function beamBoxes(g, ang, D, r = 0, pad = 4) {
-  MARKS.n = 0;
-  beamInto(MARKS, g, ang, D, r, pad);
-  return handOut(MARKS, BEAM_POOL, BEAM_OUT);
-}
 
-/** Boxes over the faded ultrasound wedge (stage px), as probeShapes draws it: from the probe's face, widening to past the vessel's far
- *  wall, `pad` px around it. The line of sight's boxes stop at the near gate bar and are 4 px wide, so a label beside the vessel or
- *  just past it was kept off the line but not off the cone: the wedge overdrew the first letters of "Portal vein" on After the
- *  sinusoids 11. Its last tenth, where the fade has all but gone, is left out. */
-export function wedgeBoxes(g, ang, D, r = 0, pad = 2) {
-  MARKS.n = 0;
-  wedgeInto(MARKS, g, ang, D, r, pad);
-  return handOut(MARKS, WEDGE_POOL, WEDGE_OUT);
-}
 
-/** Boxes over the gate bars and along the flow axis through the gate (stage px), as probeShapes draws it, 4 px either side: the axis runs `phi` degrees from
- *  the line of sight at ang and reaches a little past the gate bars. Labels (the narrowing's "60 %" too) keep off it, and the probe
- *  weighs it with the line of sight when it picks a side. */
-export function gateBoxes(g, ang, phi, r = 0, pad = 4) {
-  MARKS.n = 0;
-  gateInto(MARKS, g, ang, phi, r, pad);
-  return handOut(MARKS, GATE_POOL, GATE_OUT);
-}
 
 /** How busy the figure is under a pose (Mohammad, 20 Oct: "in an area that's less busy, where not a lot of drawings"): busy holds
  *  points along the vessels and the organs' outlines drawn, [x, y, radius, weight (1: a vessel)] in stage px; each one under the
@@ -455,9 +430,6 @@ export function createProbeMind() {
  *  to (far, ±wk), the line of sight from dh to bx1 on the axis, the bars at ±at across ±half, the flow axis through the gate to (±axx, ±axy)
  *  (the last three only while `open`), the head at dh at size hs. */
 export const makeProbeGeom = () => ({ dh: 0, far: 0, wk: 0, bx1: 0, at: 0, half: 0, open: false, axx: 0, axy: 0, hs: PROBE.SCALE });
-/** What the labels' GPU layer draws of the probe, kept by the stage and written in place a frame at a time: the gate's place (px), the turn
- *  (degrees), the whole probe's opacity, its head's, and the marks' numbers (makeProbeGeom). `live`: it has been placed at all. */
-export const makeProbeDraw = () => ({ live: false, x: 0, y: 0, ang: 0, op: 0, headOp: 1, g: makeProbeGeom() });
 export function probeGeomInto(g, D, r, phi = PROBE.ANGLE, size = 1, out = 0) {
   // (The line of sight ends at the near gate bar, and the flow axis reaches a little past both bars: Mohammad, 20 Oct.)
   // (`out`, 0 … 1: the probe is turning away from the vessel to clear the view (2 Nov 2026, Mohammad: "I want the Doppler probe to rotate";
@@ -496,10 +468,3 @@ export function probeFade(oP) {
 const BODY = 'M2 -11 Q-3 0 2 11 L10 11 L18 6 L42 6 Q48 6 48 0 Q48 -6 42 -6 L18 -6 L10 -11 Z';
 // (A model only, since 1 Nov 2026: plain elements carrying the shapes' numbers and their look from app.css, drawn on the labels' GPU layer
 // (label-gl.js drawProbe) and never painted by the page; no SVG. In the order the marks are drawn: wedge, line of sight, axis, bars, head.)
-export const PROBE_MODEL = '<div class="dpr-svg"><i id="dpr-wedge">'
-  + '<i class="dpr-stop" offset="0" style="stop-color:var(--dop-glow);stop-opacity:.46"></i><i class="dpr-stop" offset=".8" style="stop-color:var(--dop-glow);stop-opacity:.22"></i>'
-  + '<i class="dpr-stop" offset="1" style="stop-color:var(--dop-glow);stop-opacity:0"></i></i><i class="dpr-rot"><i class="dpr-wedge"></i>'
-  + '<i class="dpr-rim-l dpr-beam"></i><i class="dpr-line dpr-beam"></i><i class="dpr-rim-l dpr-axis"></i><i class="dpr-line dpr-axis"></i>'
-  + '<i class="dpr-gate-rim dpr-bars"></i><i class="dpr-gate dpr-bars"></i>'
-  + `<i class="dpr-head"><i class="dpr-rim" d="${BODY}"></i><i class="dpr-body" d="${BODY}"></i>`
-  + '<i class="dpr-face" d="M2 -11 Q-3 0 2 11 L8 11 Q3 0 8 -11 Z"></i><i class="dpr-light" cx="33" cy="0" r="3"></i></i></i></div>';

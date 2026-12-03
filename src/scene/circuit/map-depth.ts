@@ -66,8 +66,6 @@ export const mapDepthOf = (id: string): number => depth.get(id) ?? 0;
 /** The same for a map-only tube: a liver branch (`PRE_R#0`) or the caudate lane (`CAUD`). */
 export const mapDepthOfTube = (id: string): number => depth.get(id) ?? 0;
 
-/** How far along its course (map units) a collateral's or shunt's mouth stands in front of the vessel it lands in: its depth eases up over this, so the host's wall line never crosses the mouth. */
-export const MOUTH_REACH = [10, 30] as const;
 /**
  * The depth a collateral's or shunt's end stands at, over the vessels it lands in, for each end (-1: none). The over and under at a crossing is the
  * body's tier order and stays (mapOrder keeps a vessel behind its host where it crosses

@@ -43,26 +43,3 @@ export const SURGICAL_BY_ID = Object.fromEntries(SURGICAL.map((s) => [s.id, s]))
 /** The name a shunt goes by in the timeline and the palette. */
 export const shuntName = (s) => s.short || s.label;
 
-/** The verbs, bound to the store and the figure: place a shunt (and show its vessel), or take it down. */
-export function surgicalVerbs({ store, updateParams, select, toast }) {
-  function placeShunt(id) {
-    const s = SURGICAL_BY_ID[id], p = store.get().params;
-    if (s.on(p)) { select?.({ type: 'edge', id: s.edge }); toast?.(`The ${s.the} is already in place.`); return false; }
-    // (The Meso-Rex bypass is only for a clotted trunk with an open left portal vein: the slides' own check says why not.)
-    const why = s.blocked(p);
-    if (why) { toast?.(why); return false; }
-    updateParams((q) => s.apply(q), { label: shuntName(s) });
-    select?.({ type: 'edge', id: s.edge });
-    toast?.(s.done);
-    return true;
-  }
-  function removeShunt(id) {
-    const s = SURGICAL_BY_ID[id], p = store.get().params;
-    // (Remove portocaval takes down either kind; the others only themselves.)
-    if (!(s.key === 'portocaval' ? p.portocaval : s.on(p))) { toast?.(`There is no ${s.key === 'portocaval' ? 'portocaval shunt' : s.the} to take down.`); return false; }
-    updateParams((q) => s.remove(q), { label: `Remove ${shuntName(s)}` });
-    select?.(null);
-    return true;
-  }
-  return { placeShunt, removeShunt };
-}

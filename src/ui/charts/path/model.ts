@@ -115,12 +115,6 @@ export function ortho(x1: number, y1: number, x2: number, y2: number): number[] 
 }
 export const wideFor = (tree: Node, W: number) => W >= slots(tree).n * COL_MIN;
 export const mapFor = (tree: Node, W: number, phone: boolean) => !!phone || !wideFor(tree, W);
-/** The narrowest width at which an algorithm is its whole chart, never the small map, px: a column of 104 px a leaf for a tree, the wide layout's 420 px for a score, grid or ladder.
- *  The printed notes lay a path out at least this wide (owner, 1 Dec 2026: "for algorithms from Baveno, we should be able to include the FULL algorithm not abbreviated one"). */
-export function fullWidthOf(ofIn: string): number {
-  const spec = (PATHS as any)[knownOf(ofIn)] as Spec;
-  return isCardKind(spec.kind) ? CARD_WIDE_MIN : slots(spec.tree).n * COL_MIN;
-}
 /** The width a path is laid out at on paper, px: its whole chart, with a tree's columns at PAPER_COL (narrower than the screen's 104 px, so a wide tree is not shrunk past
  *  the type of a score card on paper, about 7.5 pt) and never under the print width. */
 export const PAPER_COL = 84;

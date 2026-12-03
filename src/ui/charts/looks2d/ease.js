@@ -160,7 +160,6 @@ export const carried = (eased, raw, c) => (c > 0 ? Math.min(1, eased + Math.min(
  * lobule keep `carried`.
  */
 export const CAM_CARRY_MAX = 2.5;
-export const carriedCam = (eased, raw, c) => (c > 0 ? eased + Math.min(c, CAM_CARRY_MAX) * raw * (1 - raw) ** 3 * (1 + 3 * raw) : eased);
 
 /**
  * How fast a finger was moving down the screen when it lifted, in px per ms (negative: up): over the last 100 ms of its trail
@@ -212,11 +211,6 @@ export function isFlick(dy, speed, avg, min, far) {
  * finger slower than FLICK_V carries nothing, and it never carries more than FLICK_REACH of the room (never past the next height).
  */
 export const FLICK_V = 0.3, FLICK_MS = 150, FLICK_REACH = 0.3;
-export function flickAim(frac, speed, room) {
-  if (!(room > 0) || !Number.isFinite(frac) || !Number.isFinite(speed) || Math.abs(speed) < FLICK_V) return frac;
-  const carry = Math.max(-FLICK_REACH, Math.min(FLICK_REACH, (-speed * FLICK_MS) / room));
-  return frac + carry;
-}
 
 /** The Hermite settle from 0 to 1 over its clock `k` (0..1), starting with slope `m0` and ending at rest: m0 = 0 is the smoothstep. */
 export const settleAt = (k, m0 = 0) => (k <= 0 ? 0 : k >= 1 ? 1 : (k * k * k - 2 * k * k + k) * m0 + (3 * k * k - 2 * k * k * k));

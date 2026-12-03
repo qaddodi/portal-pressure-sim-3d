@@ -1,0 +1,8 @@
+{
+ "_note": "Always-off switches kept for a look the owner may want back (owner's pick, card 17, 3 Dec 2026: give each an expiry date). On its date a switch is retired (deleted with its off branch) unless the owner extends it here. tests/shelved-switches.test.ts fails on an expired or unlisted switch.",
+ "LONG_ARC":   { "file": "src/scene/camera/rig.ts",       "shelved": "2026-11-20", "expires": "2027-03-03", "what": "2D's long-move pull-back (a zoom out and in again inside one move)" },
+ "LENS_SWELL": { "file": "src/scene/camera/rig.ts",       "shelved": "2026-11-20", "expires": "2027-03-03", "what": "the lens swell in a plunge (14 to 35 degrees and back)" },
+ "CHASE_TILT": { "file": "src/scene/camera/chase.ts",     "shelved": "2026-11-24", "expires": "2027-03-03", "what": "the camera's swing and tilt round the catheter tip while it measures" },
+ "SCALE_PILL": { "file": "src/ui/cards/SlideControls.tsx", "shelved": "2026-11-20", "expires": "2027-03-03", "what": "the scale pill (Anatomy, Lobule, Sinusoid) in a talk" },
+ "LAID_ZOOM":  { "file": "src/ui/cards/card-zoom.ts",     "shelved": "2026-12-03", "expires": "2027-03-03", "what": "a landed card zoom swapping its scale for a real-size layout" }
+}

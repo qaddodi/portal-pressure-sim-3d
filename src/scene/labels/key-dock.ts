@@ -44,7 +44,6 @@ export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => {
 };
 /** The pill's icons, px: 16, or 14 where the cells are under 36 px. */
 export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 16);
-export const PHONE_PILL_FIXED = 5 * PHONE_CELL + 2;
 /** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
 export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);
 /** The width an iPhone's pill is drawn at, px (one source: PresenterBar draws it, the key dock stands against it). */
@@ -241,7 +240,6 @@ export function scaleRows(m: KeyWords, vp: Viewport, room: number | null): 1 | 2
   const s = m.scale, mid = s.mid ? interWidth(s.mid, px) : 0, ends = Math.max(interWidth(s.lo, px), interWidth(s.hi, px));
   return 2 * ends + mid + px + UNDER_SLACK <= inner ? 2 : 3;
 }
-export const scaleUnder = (m: KeyWords, vp: Viewport, room: number | null): boolean => scaleRows(m, vp, room) > 1;
 const UNDER_SLACK = 3;
 
 /** The key's height in its two-line form at so many lines, px (its type, its line height, the gap between rows, its padding and its hairline). */

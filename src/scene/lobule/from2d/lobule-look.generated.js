@@ -35,8 +35,6 @@ export function dullSinusoidInto(out, rgb, shade, fibSin) {
   for (let i = 0; i < 3; i++) out[i] = rgb[i] + (l + (shade[i] - l) * 0.35 - rgb[i]) * f;
   return out;
 }
-/** dullSinusoidInto into a new array (tests, and a caller that needs one it can keep). */
-export function dullSinusoid(rgb, shade, fibSin) { return dullSinusoidInto([0, 0, 0], rgb, shade, fibSin); }
 
 /** The neighbouring lobules' contrast, cut by this much (an overlay of the page's own colour) in the lobule view (G22). */
 export const NEIGHBOUR_FLAT = 0.3;
@@ -51,23 +49,6 @@ export function surroundGrade(k) {
 }
 // (The grade is one kept pair, written anew by each call: the GPU draws read it at once, none keeps it. Copy it to keep it.)
 const GRADE = [1, 1];
-/** One surround colour (rgb 0–1) graded as the shaders and the 2D passes do, against the page's colour bg: toward its luma by the
- *  saturation (as the organs' grey, organ-dim.js), then toward the page by the opacity. Grade [1, 1] leaves it as it is. */
-export function gradeSurround(rgb, bg, [sat, dim]) {
-  const l = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
-  return rgb.map((x, i) => bg[i] + (l + (x - l) * sat - bg[i]) * dim);
-}
-/** The grey amount easing toward `want` (0 or 1) over `ms`, on the state s ({ k, from, to, t0 }) the caller keeps; returns k at `now`.
- *  A new target starts from where k is (a turn mid-way glides back), on the organs' ease (stage.js easeInOut); `snap`: nothing is
- *  seen, so it is there at once. */
-export function greyStep(s, want, now, ms, snap = false) {
-  if (snap || !(ms > 0)) { s.k = s.from = s.to = want; return s.k; }
-  if (want !== s.to) { s.from = s.k; s.to = want; s.t0 = now; }
-  if (s.k === s.to) return s.k;
-  const u = Math.min(1, Math.max(0, (now - s.t0) / ms)), e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-  s.k = u >= 1 ? s.to : s.from + (s.to - s.from) * e;
-  return s.k;
-}
 
 /** The surround's fade into the page round the lobule in focus: clear inside r0, FADE_MID of the page's colour halfway out,
  *  all of it at the outer edge, which sits FADE_SPAN × r0 out (the lobule view's 1.1 R to 3.2 R). */
@@ -93,19 +74,6 @@ export const neighbourBlur = (R) => (R < 24 ? 0 : R * 0.02);
 /** The dive field's tile sizes (their lobules' radius, px), a factor of 2 apart: the small ones simple (outlines, a dot for each
  *  vein), the large ones with their sinusoids and fibres. */
 export const FIELD_RS = [6, 12, 24, 48, 96, 192, 384];
-/** The two tile sizes the field blends for a lobule wanting `want` px of tile, and how much of the larger (0 … 1): the first size
- *  at or above it, as the 2D field used alone, and the next one up, coming in over the octave below the first so that it is
- *  whole just as the first would have given way to it. Both are at or above the size wanted (never shown blurrier), and the
- *  detail a larger tile draws arrives gradually, never in a step. */
-export function fieldBlend(want, Rs = FIELD_RS) {
-  let a = -1;
-  for (let i = 0; i < Rs.length; i++) if (Rs[i] >= want) { a = i; break; }
-  if (a < 0) a = Rs.length - 1;
-  const b = Math.min(a + 1, Rs.length - 1);
-  const mix = b === a ? 0 : Math.min(1, Math.max(0, Math.log2(want / (Rs[a] / 2))));
-  BLEND.a = a; BLEND.b = b; BLEND.mix = mix;
-  return BLEND;
-}
 // (The blend is one kept object, written anew by each call: every caller reads { a, b, mix } at once.)
 const BLEND = { a: 0, b: 0, mix: 0 };
 
@@ -234,36 +202,13 @@ function bandAngFlat(N, i) { return Math.atan2(N[2 * i + 1], N[2 * i]); }
 
 // A dive aimed at a station draws the lobule's layers over its whole box (lobule-zoom.js, padBox): the box around the lobule's
 // centre (x, y) out to r, past the screen W × H wherever it reaches beyond it, or null when the lobule is on screen already.
-export function padRect(x, y, r, W, H) {
-  const l = Math.max(0, Math.ceil(r - x)), t = Math.max(0, Math.ceil(r - y)), rr = Math.max(0, Math.ceil(x + r - W)), b = Math.max(0, Math.ceil(y + r - H));
-  if (!(l || t || rr || b)) return null;
-  return { l, t, w: W + l + rr, h: H + t + b };
-}
 // The wide copy's pixel ratio (lobule-zoom.js, buildWide): always the screen's own, unless the whole box would pass the budget for
 // it: WIDE_PX_TOUCH on an iPhone or iPad, where WebKit refuses 2D canvases past about 384 MB in all (30 M px is 120 MB; with the
 // layers, the lobule's bitmap, the field and its tiles the dive stays under 300 MB); WIDE_PX on a computer. Every phone and iPad
 // keeps full detail: the widest iPad dive measured (13", landscape, no slide text) needs 25.3 M px.
 export const WIDE_PX_TOUCH = 30e6, WIDE_PX = 64e6, WIDE_TILE = 8.35e6;
-export function wideDpr(dpr, W, H, touch) {
-  const px = W * H * dpr * dpr, cap = touch ? WIDE_PX_TOUCH : WIDE_PX;
-  return px <= cap ? dpr : dpr * Math.sqrt(cap / px);
-}
 // The copy's tiles, at most WIDE_TILE device pixels each (half the 16.7 M px one canvas may hold), cut on whole device pixels:
 // { x, y, w, h } in CSS px within the box.
-export function wideTiles(W, H, dpr) {
-  const DW = Math.round(W * dpr), DH = Math.round(H * dpr);
-  for (let n = Math.max(1, Math.ceil((DW * DH) / WIDE_TILE)); ; n++) {
-    const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * DW) / DH)))), rows = Math.ceil(n / cols);
-    const tw = Math.ceil(DW / cols), th = Math.ceil(DH / rows);
-    if (tw * th > WIDE_TILE) continue;
-    const out = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const x0 = i * tw, y0 = j * th, x1 = Math.min(DW, x0 + tw), y1 = Math.min(DH, y0 + th);
-      if (x1 > x0 && y1 > y0) out.push({ x: x0 / dpr, y: y0 / dpr, w: (x1 - x0) / dpr, h: (y1 - y0) / dpr });
-    }
-    return out;
-  }
-}
 
 /**
  * A point on an inlet venule (u 0 … 1 from its portal triad at A to the middle of the edge A–B): half-way along the edge, bowed in toward the lobule's centre

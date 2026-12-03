@@ -25,19 +25,3 @@ export function decodeTau(bytes: ArrayBuffer, n: number, cvR: number): Uint8Arra
   for (let k = 0; k < N; k++) { out[4 * k] = src[k]!; out[4 * k + 1] = src[N + k]!; out[4 * k + 2] = src[2 * N + k]!; out[4 * k + 3] = 255; }
   return out;
 }
-/** The page's address of the baked file for this build (absolute, so the worker can read it), or undefined with no baked file (no signature from the build, or off a page). */
-export function bakedTauUrl(): string | undefined {
-  const env = (import.meta as { env?: { BASE_URL?: string; VITE_LOBULE_TAU?: string } }).env;
-  const sig = env?.VITE_LOBULE_TAU;
-  if (!sig || typeof document === 'undefined') return undefined;
-  try { return new URL(`${env?.BASE_URL ?? '/'}${TAU_BAKED}?v=${sig.slice(0, 16)}`, document.baseURI).href; } catch { return undefined; }
-}
-/** The worker's read of the file: the unzipped bytes, or null on any failure (the worker then works the times out itself). */
-export async function readBakedTau(url: string | undefined): Promise<ArrayBuffer | null> {
-  if (!url || typeof fetch === 'undefined' || typeof DecompressionStream === 'undefined') return null;
-  try {
-    const r = await fetch(url);
-    if (!r.ok || !r.body) return null;
-    return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  } catch { return null; }
-}

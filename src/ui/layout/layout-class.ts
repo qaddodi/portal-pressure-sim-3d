@@ -15,8 +15,6 @@ const isLayout = (v: string | null | undefined): v is LayoutClass => !!v && (LAY
 /** Where the sheet and the thumb dock stand: a phone held upright and an iPad held upright.
  *  A phone held sideways has the laptop's bar and side cards (owner, 27 Nov), and so does a laptop or an iPad on its side. */
 export const isSheetLayout = (l: LayoutClass): boolean => l === 'phone' || l === 'tablet-tall';
-/** A phone, upright or sideways, or an upright tablet: every screen that is not the laptop's (the old PHONE_MQ). */
-export const isNotWideLayout = (l: LayoutClass): boolean => l !== 'wide';
 
 /** Put the screen's class on the root for the stylesheets and the readers; true when it changed. Safe with no document (a node test): nothing is set. */
 export function publishLayout(w: number, h: number, root: Element | null = typeof document === 'undefined' ? null : document.documentElement): boolean {
