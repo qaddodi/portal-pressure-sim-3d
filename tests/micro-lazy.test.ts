@@ -24,9 +24,7 @@ test('a view change to the lobule or sinusoid builds them before anything draws'
 
 test('the per-frame paths never force the build', () => {
   // (the frame's micro step reads `live`, which is microLive: built and primed, or a view of them shown: parts/micro.ts, tests/micro-not-in-frame.test.ts)
-  assert.match(scene, /const live = this\.microLive;/);
-  assert.match(scene, /live && this\.lobule3d\.update\(/);
-  assert.match(scene, /live && this\.sinus3d\.update\(/);
+  for (const t of ['const live = this.microLive;', 'live && this.lobule3d.update(', 'live && this.sinus3d.update(']) assert.ok(scene.includes(t), t);
   assert.match(scene, /this\.micro\?\.lobule\.setDpr\(dpr\)/);
   assert.doesNotMatch(scene.replace(/get (sinus|lobule)3d\(\)[^\n]*/g, ''), /this\.(sinus3d|lobule3d)\.(dispose|setDpr|focusBand|focusOpen|pinTraffic|holdScale)/);
 });
