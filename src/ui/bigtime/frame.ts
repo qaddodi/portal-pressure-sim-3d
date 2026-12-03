@@ -16,7 +16,7 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } 
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, bedsideDays, bedsideWord, dayWord, joinedSeries, viewVisit } from './view.ts';
+import { beadRoom, bedsideDays, bedsideWord, dayWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
@@ -48,6 +48,8 @@ export interface BigIn {
   visits?: readonly Visit[];
   /** the record the window is drawn from, down to the beats: inside a visit a line is read from its tiers (band or line by the window's width), outside it from the days */
   rec?: RecordSource | null;
+  /** the model's own readings at the record's head (view.ts NowPoint): a line's end at now says them, as the header and the dock do */
+  now?: NowPoint | null;
   /** Mean: windows of two minutes or less draw the trailing mean of the beats instead of the beats (default Beats) */
   mean?: boolean;
   /** the stay moment the first stent opened (WS4 `Data.stentAt`): the HVPG ends there, the PSG begins; falls back to the stent's day */
@@ -632,9 +634,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if (m.id === 'hvpg' && stentX != null && stentX <= x1) continue;
       const last = j.x[j.x.length - 1]!, at = Math.min(x1, last);
       if (at < x0) continue;
-      // at the line's own newest moment its reading is the joined record's (the mean of its last breath, view.ts joinedSeries), the very number What to graph says (liveReading);
-      // the bin of the window's detail read there said PV 13.2 beside the list's 13.3 (3 Dec audit #8). Inside the line, the moment's bin as before.
-      const v = at >= last - 1e-12 ? valueAt(j, at) : readOf(m.id, sr, at);
+      // at the line's own newest moment its reading is the one What to graph says (view.ts newestOf: the model's own number when that moment is now, as the header and the dock
+      // say it); the bin of the window's detail read there said PV 13.2 beside the list's 13.3 (3 Dec audit #8). Inside the line, the moment's bin as before.
+      const v = at >= last - 1e-12 ? newestOf(j, m.key, inp.now) : readOf(m.id, sr, at);
       if (v == null) continue;
       const k = m.id === 'shunt' ? 100 : 1;
       ends.push({ m, x: X(at), y: Y(v * k), s: endWord(m, v, at) });

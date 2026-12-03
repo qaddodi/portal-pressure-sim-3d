@@ -3,6 +3,7 @@ import { valueAt, type Series } from './record.ts';
 import { fmt } from '../charts/fmt.ts';
 import { BT } from './words.ts';
 import { PSG } from '../../engine/hv-flag.ts';
+import { tenthGap } from '../text/line.ts';
 
 /** the last reading before a day (a step has two points on its day: the one before the change is the earlier) */
 export function before(s: Series | null | undefined, day: number): number | null {
@@ -42,7 +43,7 @@ export function tipsFacts(p: Params, day: number, end: number, ser: { shunt?: Se
 export function readingsAt(day: number, ser: { pv?: Series | undefined; ivc?: Series | undefined; hvpg?: Series | null }, stented = false): string {
   // (with a stent in, the HVPG is hidden and the gradient across the stent is shown against its target: hv-flag.ts PSG, F-17)
   const h = stented ? null : valueAt(ser.hvpg, day), pv = valueAt(ser.pv, day), ivc = valueAt(ser.ivc, day);
-  const gap = pv != null && ivc != null ? pv - ivc : null;
+  const gap = pv != null && ivc != null ? tenthGap(pv, ivc) : null;
   const gradient = gap == null ? false : stented ? `${PSG.short} ${fmt(gap, 1)}` : `PPG ${fmt(gap, 1)}`;
   return [h != null && `HVPG ${fmt(h, 1)}`, pv != null && `PV ${fmt(pv, 1)}`, gradient].filter(Boolean).join(' · ');
 }

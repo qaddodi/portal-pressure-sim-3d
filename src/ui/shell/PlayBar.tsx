@@ -27,6 +27,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { Row } from '../surface/Row.tsx';
 // (press and hold Play for the speed menu: the gesture table's hold, surface/gesture.ts)
 import { HOLD_MS } from '../surface/gesture.ts';
+import { tenthGap } from '../text/line.ts';
 const pb = UI.playbar;
 
 function SpeedMenu() {
@@ -120,7 +121,8 @@ export function Readouts() {
   const hvpg = useEngine((s) => s.hvpg), pv = useEngine((s) => s.pv), ivc = useEngine((s) => s.ivc), nm = useEngine((s) => s.hvBlocked), stented = useEngine((s) => s.stented);
   if (view === 'lobule' || view === 'sinusoid') return <LobuleReadouts />;
   const pos = (v: number) => posIn(MMHG, v);
-  const ppg = pv != null && ivc != null ? pv - ivc : null;
+  // (the gradient as the screen shows it, the difference of the two readings at a tenth each: the model's own PPG and the Chart's header say the same; text/line.ts tenthGap)
+  const ppg = pv != null && ivc != null ? tenthGap(pv, ivc) : null;
   return (
     <section className="readouts" id="strip" aria-label="Clinical readouts">
       <div className="ro-row">

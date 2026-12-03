@@ -83,7 +83,7 @@ export function TimelineCard() {
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
   const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
   const inp = (h: number): BigIn => ({
-    series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, stentAt: data.stentAt, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h, rec: chartRecord, mean,
+    series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, stentAt: data.stentAt, now: data.now, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h, rec: chartRecord, mean,
   });
 
   // ── the pointer on the chart ──

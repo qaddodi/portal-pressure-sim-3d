@@ -7,6 +7,7 @@ import { bigFrame, type BigIn } from '../src/ui/bigtime/frame.ts';
 import { MEASURE_OF, nameAt } from '../src/ui/bigtime/measures.ts';
 import { PRESETS, SEC } from '../src/ui/bigtime/presets.ts';
 import { liveReading } from '../src/ui/bigtime/view.ts';
+import { readingsAt } from '../src/ui/bigtime/facts.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf } from './charts-helpers.ts';
 
@@ -135,4 +136,31 @@ test('#15: What to graph\'s history line has one point a pixel column, so the be
   assert.deepEqual(columnMeans([0, 10, 50, 12, 99.9, 20, 100.1, 4, 100.2, 30]), [0, 10, 50, 12, 100.06666666666666, 18]);
   const out = columnMeans([0, 1, 1, 2, 2, 3]);
   assert.equal(out.length, 6, 'a point a column is kept as it is');
+});
+
+test('at the newest moment the line end and What to graph say the model\'s own number, the header\'s and the dock\'s (3 Dec: "HVPG 2.3" over a line ending "HVPG 2.4" on a new stay)', async () => {
+  let n = 0;
+  for (const p of await patients()) {
+    const i0 = chartIn(p, ALL, null), at = i0.full[1], stent = i0.stentAt ?? i0.stentDay, visits = i0.rec!.visits();
+    const seriesOf = (id: string) => (id === 'hvpg' ? i0.hvpg : i0.series[id]);
+    // the model's readings at the head, set apart from what the record's last breath means, so the test sees which of the two is said
+    const v: Record<string, number> = {};
+    for (const id of [...i0.on, 'hvpg']) { const r = liveReading(i0.rec, visits, id, seriesOf(id), at, { hvpgTo: stent }); if (r != null) v[MEASURE_OF[id]!.key] = r + 0.37; }
+    const now = { at, v }, ends = endWords(texts({ ...i0, now }));
+    for (const id of [...i0.on, 'hvpg']) {
+      const m = MEASURE_OF[id]!, want = v[m.key];
+      if (want == null) continue;
+      assert.equal(liveReading(i0.rec, visits, id, seriesOf(id), at, { hvpgTo: stent }, now), want, `${p.id} ${id}: What to graph says the model's number`);
+      const name = nameAt(m, at, stent), word = `${name} ${(m.row ?? m.words)(want)}`;
+      if (!ends.some((s) => s.startsWith(`${name} `))) continue;
+      assert.ok(ends.includes(word), `${p.id}: the line end says "${word}" (${ends.join(' | ')})`);
+      n++;
+    }
+    // a window that ends before the head is the record's, never the model's now
+    const past = liveReading(i0.rec, visits, 'pv', i0.series.pv, at - 2, {}, now);
+    assert.notEqual(past, v[MEASURE_OF.pv!.key], `${p.id}: a past moment is not read as now`);
+  }
+  assert.ok(n >= 20, `${n} line ends checked`);
+  // the gradient a day's words say is the difference of the two readings at a tenth each, as the model's PPG and the dock: PV 11.95 and IVC 3.90 read PPG 8.0, never 8.1
+  assert.match(readingsAt(0, { pv: { x: [0], y: [11.949999] }, ivc: { x: [0], y: [3.89639] } }), /PPG 8\.0/);
 });

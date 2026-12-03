@@ -117,14 +117,27 @@ export function joinedSeries(rec: Pick<RecordReader, 'band' | 'slow'> | null | u
   return x.length ? { x, y } : s;
 }
 
+/** The model's own readings at the record's newest moment: the day record's newest point, which every frame rewrites (feed.ts noteDay), by record key, and the stay moment it stands at.
+ *  The Chart's header and the dock read the same frame's numbers. */
+export interface NowPoint { at: number; v: Readonly<Record<string, number>> }
+/** how near the record's head a line's newest moment stands to be read as now: a second, in stay days */
+const NOW_EPS = 1 / DAY_S;
+/** A line's reading at its newest moment: the model's own number there when that moment is now (the header's and the dock's number), else the record's. Root cause of the header's
+ *  "HVPG 2.3" over a line ending "HVPG 2.4" on a new stay (3 Dec): the line's end was the mean of the last 4 s of the beating trace, the header the model's mean of the same moment. */
+export function newestOf(j: Series, key: string, now: NowPoint | null | undefined): number | null {
+  const last = j.x[j.x.length - 1]!, v = now && Math.abs(last - now.at) <= NOW_EPS ? now.v[key] : undefined;
+  return v != null && Number.isFinite(v) ? v : valueAt(j, last);
+}
+
 /** A measure's reading now: the end of its one record (`joinedSeries`), the same number the line's end says while the window ends at now. What to graph reads it (owner, 2 Dec:
- *  "the numbers on the right should be live"), never the crosshair's moment. */
+ *  "the numbers on the right should be live"), never the crosshair's moment. `now`: the model's readings at the record's head (newestOf). */
 export function liveReading(rec: Pick<RecordReader, 'band' | 'slow'> | null | undefined, visits: readonly Visit[], id: string, s: Series | null | undefined,
-  end: number, cut: { hvpgTo?: number | null } = {}): number | null {
+  end: number, cut: { hvpgTo?: number | null } = {}, now: NowPoint | null = null): number | null {
   // (after the stent the HVPG is not read: its record stops there, and its last reading is not today's; 3 Dec audit #19)
   if (id === 'hvpg' && cut.hvpgTo != null && end > cut.hvpgTo) return null;
   const j = joinedSeries(rec, visits, id, s, cut);
-  return j ? valueAt(j, end) : null;
+  if (!j) return null;
+  return end >= j.x[j.x.length - 1]! - 1e-12 ? newestOf(j, MEASURE_OF[id]?.key ?? id, now) : valueAt(j, end);
 }
 
 /** A live Chart redraws when its newest moment has moved a pixel (owner, 2 Dec: "how fast is the chart updating? it seems slow"; it was a fixed 4 a second, so a 10 s window's

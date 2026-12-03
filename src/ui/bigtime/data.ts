@@ -3,10 +3,13 @@
 import { MEASURES, type Measure } from './measures.ts';
 import { marksOf, entryInOf, type EntryIn, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import type { Series } from './record.ts';
+import type { NowPoint } from './view.ts';
 import { stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';
 
 export interface Happened { id: number; day: number; at: number; label: string; kind: 'event' | 'change'; tone: Tone; detail?: string; params?: unknown; keys?: readonly string[] }
 export interface Data {
+  /** the model's own readings at the record's head (view.ts NowPoint), laid in by use-data; absent in a Data made from saved days */
+  now?: NowPoint | null;
   series: Record<string, Series>;
   hvpg: Series | null;
   /** the moment the first stent opened (a TIPS or a DIPS), in stay days, or null: from that second no HVPG is drawn or read, the gradient across the stent is (hv-flag.ts PSG, F-17).

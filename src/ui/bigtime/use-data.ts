@@ -49,6 +49,8 @@ export function useBigData(on: boolean): Data {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => {
     const d = buildData({ calm: record.calm, entries: entriesNow(), labelsOf: getInterventionLabels(), hidden });
-    return withRecord(d, chartRecord.span(), chartRecord.head());
+    // (the model's own readings at the head: the day record's newest point, rewritten by every frame; a line's end and What to graph say them at now, as the header and the dock do)
+    const head = chartRecord.head(), now = last ? { at: head ?? last.day, v: { ...last.v } } : null;
+    return { ...withRecord(d, chartRecord.span(), head), now };
   }, [sig, hidden]);
 }

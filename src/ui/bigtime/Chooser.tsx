@@ -62,7 +62,7 @@ export function Chooser({ data }: { data: Data }) {
             </header>
             {ms.map((m) => {
               // the reading now, the end of the line's own record (owner, 2 Dec: "the numbers on the right should be live"), never the crosshair's moment
-              const v = liveReading(chartRecord, chartRecord.visits(), m.id, data.series[m.id], data.full[1], { hvpgTo: data.stentAt ?? data.stentDay }), off = !on[m.id];
+              const v = liveReading(chartRecord, chartRecord.visits(), m.id, data.series[m.id], data.full[1], { hvpgTo: data.stentAt ?? data.stentDay }, data.now), off = !on[m.id];
               return (
                 <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
                   <span className="bt-tick" aria-hidden="true" />
