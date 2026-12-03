@@ -81,7 +81,7 @@ export function prune(css, dead) {
     const inner = parts.filter((p, k) => p !== raw[k]).length;
     if (keep.length === parts.length && !inner) return;
     selectors += parts.length - keep.length + inner;
-    if (!keep.length) { r.remove(); rules++; } else r.selector = keep.join(', ');
+    if (!keep.length) { r.remove(); rules++; } else r.selector = keep.join(/,\s*\n/.test(r.selector) ? ',\n' : ', ');   // (a list written one selector a line stays so)
   });
   root.walkAtRules((a) => { if (/^(media|supports|container|layer)$/i.test(a.name) && a.nodes && !a.nodes.length) a.remove(); });
   return { css: root.toString(), rules, selectors };

@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+// (.tool-open, a class nothing sets, left these lists with the dead-CSS sweep, card 17, 3 Dec)
 test('a phone\'s only instrument takes the data card\'s fit: the 3D sheet re-applies --pz-fit to .dk-in after the copied zoom: 1', () => {
   const copied = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8'), own = readFileSync('src/ui/css3d-over-2d.css', 'utf8');
-  assert.match(copied, /\.pz\.stack \.pz-data:is\(\.tool-open, \.tool-only\) > :not\(\.pz-tool\) \{ zoom: 1; \}/, 'the copied rule that wins on the wrapper');
-  assert.match(own, /\.pz\.stack \.pz-data:is\(\.tool-open, \.tool-only\) > \.dk-in \{ zoom: var\(--pz-fit, 1\); \}/);
+  assert.match(copied, /\.pz\.stack \.pz-data:is\(\.tool-only\) > :not\(\.pz-tool\) \{ zoom: 1; \}/, 'the copied rule that wins on the wrapper');
+  assert.match(own, /\.pz\.stack \.pz-data:is\(\.tool-only\) > \.dk-in \{ zoom: var\(--pz-fit, 1\); \}/);
 });
 
 test('the room kept for the © line on a phone on its side does not shrink with the card\'s fit', () => {
