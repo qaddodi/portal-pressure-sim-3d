@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, Texture, MeshBasicMaterial, LinearMipmapLinearFilter } from 'three';
-import { BAND_TEXELS, TextureUploader, texturesUnder, type TextureRenderer } from '../src/scene/materials/warm.ts';
+import { BAND_TEXELS, MATERIALS_A_STEP, TextureUploader, texturesUnder, type TextureRenderer } from '../src/scene/materials/warm.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
 
 const pic = (w: number, h: number, name: string): Texture => { const t = new Texture({ width: w, height: h } as never); t.name = name; return t; };
@@ -17,6 +17,8 @@ test('every texture a hidden view samples is uploaded once, largest first, one p
   const sent: string[] = [];
   const up = new TextureUploader({ initTexture: (t) => { sent.push(t.name); } });
   up.add(root); up.add(root);
+  assert.equal(up.pending, 3, 'the three materials are read first (a second add of the same root adds none)');
+  assert.equal(up.step(), true); assert.deepEqual(sent, [], 'the first step reads the materials and sends nothing');
   assert.equal(up.pending, 5, 'each picture once (a shared one, a second add), none without a picture');
   let steps = 0; while (up.step()) steps++; steps++;
   assert.equal(steps, 5, 'one texture a step');
@@ -108,7 +110,7 @@ test('a draw before the last band sends the picture whole, as before, and the ba
   crops.length = 0;
   const f = fakeRenderer(), t = big('plate');
   const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { u: { value: t } } })));
-  const up = new TextureUploader(f.r, crop); up.add(root);
+  const up = new TextureUploader(f.r, crop); up.add(root); up.step();
   up.step(); await tick(); up.step(); await tick(); up.step(); await tick();
   const sent = f.log.filter((x) => x === 'band').length;
   assert.ok(sent >= 1 && sent < 4, `part sent (${sent} bands)`);
@@ -128,5 +130,17 @@ test('a canvas, a small bitmap or a renderer without WebGL2 is sent whole, in on
   const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { a: { value: canvasLike }, b: { value: small } } })));
   const up = new TextureUploader(f.r, crop); up.add(root);
   let steps = 1; while (up.step()) steps++;
-  assert.equal(steps, 2); assert.deepEqual(f.log, ['whole', 'whole']);
+  assert.equal(steps, 3, 'the materials read, then one picture a step'); assert.deepEqual(f.log, ['whole', 'whole']);
+});
+
+test('the materials are read a few dozen a step, never all in the step the job is made in (850 of them were 6 to 8 ms, in the 27 ms "lobule plate" step)', () => {
+  const root = new Group(), pics: Texture[] = [];
+  for (let i = 0; i < 300; i++) { const p = pic(64, 64, `p${i}`); pics.push(p); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { u: { value: p }, many: { value: new Array(5000).fill(0) } } }))); }
+  const sent: string[] = [];
+  const up = new TextureUploader({ initTexture: (t) => { sent.push(t.name); } });
+  up.add(root);
+  let reads = 0; while (up.pending > 0 && sent.length === 0) { up.step(); reads++; }
+  assert.equal(reads, Math.ceil(300 / MATERIALS_A_STEP) + 1, `${reads} steps before the first picture (the reads, then the first upload)`);
+  while (up.step());
+  assert.equal(sent.length, 300);
 });

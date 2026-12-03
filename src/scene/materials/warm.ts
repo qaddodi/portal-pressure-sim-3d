@@ -199,25 +199,35 @@ export interface TextureRenderer {
   state?: { bindTexture(type: number, tex: unknown, slot?: number): void; texSubImage2D(...a: unknown[]): void };
   getContext?(): { TEXTURE_2D: number; RGBA: number; UNSIGNED_BYTE: number; generateMipmap(t: number): void; texSubImage2D?: unknown; texStorage2D?: unknown };
 }
-/** Every texture the materials under `root` sample (uniform values, three's own map slots), each once, the ones with nothing to send left out. */
-export function texturesUnder(root: Object3D, seen: WeakSet<Texture> = new WeakSet()): Texture[] {
-  const out: Texture[] = [];
+/** The materials under `root`, each once (a material shared by many meshes is read once). */
+export function materialsUnder(root: Object3D, seen: Set<Material> = new Set()): Material[] {
+  const out: Material[] = [];
+  root.traverse((o) => {
+    const m = (o as Mesh).material as Material | Material[] | undefined;
+    if (!m) return;
+    for (const x of Array.isArray(m) ? m : [m]) if (!seen.has(x)) { seen.add(x); out.push(x); }
+  });
+  return out;
+}
+/** The textures one material samples (uniform values, three's own map slots), each once over `seen`, the ones with nothing to send left out. */
+export function texturesOf(x: Material, seen: WeakSet<Texture>, out: Texture[] = []): Texture[] {
   const take = (v: unknown): void => {
-    if (Array.isArray(v)) { for (const x of v) take(x); return; }
+    // (an array of pictures is looked into; an array of numbers or vectors, some thousands long, is not)
+    if (Array.isArray(v)) { if ((v[0] as Texture | undefined)?.isTexture) for (const t of v) take(t); return; }
     const t = v as Texture | null;
     if (!t?.isTexture || seen.has(t) || t.image == null) return;
     seen.add(t); out.push(t);
   };
-  root.traverse((o) => {
-    const m = (o as Mesh).material as Material | Material[] | undefined;
-    if (!m) return;
-    for (const x of Array.isArray(m) ? m : [m]) {
-      const u = (x as ShaderMaterial).uniforms;
-      if (u) for (const k of Object.keys(u)) take(u[k]!.value);
-      const slots = x as Material & Partial<Record<'map' | 'alphaMap' | 'normalMap' | 'gradientMap' | 'matcap', unknown>>;
-      for (const k of ['map', 'alphaMap', 'normalMap', 'gradientMap', 'matcap'] as const) take(slots[k]);
-    }
-  });
+  const u = (x as ShaderMaterial).uniforms;
+  if (u) for (const k of Object.keys(u)) take(u[k]!.value);
+  const slots = x as Material & Partial<Record<'map' | 'alphaMap' | 'normalMap' | 'gradientMap' | 'matcap', unknown>>;
+  for (const k of ['map', 'alphaMap', 'normalMap', 'gradientMap', 'matcap'] as const) take(slots[k]);
+  return out;
+}
+/** Every texture the materials under `root` sample, each once. */
+export function texturesUnder(root: Object3D, seen: WeakSet<Texture> = new WeakSet()): Texture[] {
+  const out: Texture[] = [];
+  for (const m of materialsUnder(root)) texturesOf(m, seen, out);
   return out;
 }
 
@@ -241,18 +251,30 @@ interface Banded {
   src: number; ver: number; onUpdate: Texture['onUpdate']; got: ImageBitmap | null; failed: boolean;
 }
 
+/**
+ * How many materials one step of the texture job reads for pictures. The scene has about 850 (a vessel's toon is its own, with 150 uniforms): read all at once,
+ * in the step the micro views were primed in, they were 6 to 8 ms in node (iPhone ?perf, 3 Dec: a 27 ms "lobule plate" step).
+ */
+export const MATERIALS_A_STEP = 64;
+
 export class TextureUploader {
   private queue: Texture[] = [];
   private readonly done = new WeakSet<Texture>();
+  private mats: Material[] = [];
+  private readonly matsSeen = new Set<Material>();
   private readonly gl: TextureRenderer;
   private readonly crop: Crop | null;
   private band: Banded | null = null;
   constructor(gl: TextureRenderer, crop: Crop | null = pageCrop) { this.gl = gl; this.crop = crop; }
-  /** Adds the textures under `root` not yet queued. */
-  add(root: Object3D): void { this.queue.push(...texturesUnder(root, this.done)); }
-  get pending(): number { return this.queue.length + (this.band ? 1 : 0); }
+  /** Adds the textures under `root` not yet queued: their materials are read by the job's first steps, MATERIALS_A_STEP a step. */
+  add(root: Object3D): void { this.mats.push(...materialsUnder(root, this.matsSeen)); }
+  get pending(): number { return this.mats.length + this.queue.length + (this.band ? 1 : 0); }
   /** Uploads one texture, or one band of a large one (the largest first: they are the ones a first frame would wait for); true while more are queued. */
   step(): boolean {
+    if (this.mats.length) {
+      for (const m of this.mats.splice(0, MATERIALS_A_STEP)) texturesOf(m, this.done, this.queue);
+      return this.pending > 0;
+    }
     if (this.band) { this.stepBand(); return this.pending > 0; }
     if (!this.queue.length) return false;
     let k = 0;
@@ -262,7 +284,7 @@ export class TextureUploader {
     if (t && t.image != null && !this.startBands(t)) this.gl.initTexture(t);
     return this.pending > 0;
   }
-  dispose(): void { this.queue = []; if (this.band) this.endBands(false); }
+  dispose(): void { this.queue = []; this.mats = []; if (this.band) this.endBands(false); }
 
   /** Makes the picture's room on the GPU, empty, and starts cutting its bands; false: it goes whole. */
   private startBands(t: Texture): boolean {
