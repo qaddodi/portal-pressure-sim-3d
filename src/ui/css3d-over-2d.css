@@ -10,29 +10,29 @@
 .pz-stop .pz-step { margin-inline-end: .1em; }
 .pz-term:not(.pz-lens-t) { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 66%, var(--text)); }
 .app.pz-hi .pz-term:not(.pz-lens-t) { box-shadow: none; color: color-mix(in srgb, var(--tone-ink, var(--tone)) 65%, var(--text)); }
-/* A procedure's steps: ONE row (Mohammad, 22 Nov, mock A, every procedure; ui/cards/ProcRow.tsx, ui/cards/proc-rail.ts). A round accent play button, a track with one dot
+/* A procedure's steps: ONE row (Mohammad, 22 Nov, mock A, every procedure; ui/cards/ProcRow.tsx, ui/cards/proc-rail.ts). A round ink play button (R9, 3 Dec: time and progress are ink, mock A; docs/approved/colour-roles.md), a track with one dot
    per step, the step on show by name. The fill (the step the animation is on) and the ring (the step Next or Back has navigated to, his two marks, 13 Nov) move by transform
    and glide; the dots change colour with an ease; the name fades in. Nothing reflows: the track's width is set by the step count, the words take what is left on one line. */
 .pz-prail { --pr-b: 36px; --pr-gap: 1.6em; display: flex; align-items: center; gap: .75em; min-height: var(--pr-b); margin: 0; font: 400 var(--s-lab)/1.2 var(--font-ui); color: var(--text-3); transition: opacity var(--d-small) var(--ease); }
 .pz.stack .pz-prail { --pr-b: 34px; --pr-gap: 1.45em; gap: .6em; }
 .pz-prail-box { transition: opacity var(--d-small) var(--ease); }
 .pz-prail-box[data-why] { opacity: .5; }
-.pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--text-inverse); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
 .pz-prail-go svg { width: 56%; height: 56%; fill: currentColor; }
 .pz-prail-go:active:not(:disabled) { scale: .94; }
 .pz-prail-go:disabled { opacity: .4; cursor: default; }
-.pz-prail-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pz-prail-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* the track: its width is the gaps between the dots; the dots sit at k / n of it, the fill scales from the left, the ring's box spans the track and translates by the ring's share of it */
 .pz-prail-track { position: relative; flex: 0 0 auto; width: calc(var(--n) * var(--pr-gap)); height: 18px; margin-inline: 9px; }
 .pz-prail-line, .pz-prail-fill { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--border-strong); }
-.pz-prail-fill { background: var(--accent); transform-origin: 0 50%; transition: transform var(--d-surface) var(--ease); }
+.pz-prail-fill { background: var(--text); transform-origin: 0 50%; transition: transform var(--d-surface) var(--ease); }
 .pz-prail-dot { position: absolute; top: 50%; left: calc(var(--k) * var(--pr-gap)); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--surface);
   transition: background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease), scale var(--d-small) var(--ease); }
-.pz-prail-dot.done { background: var(--accent); border-color: var(--accent); }
-.pz-prail-dot.on { background: var(--accent); border-color: var(--accent); scale: 1.4; }
+.pz-prail-dot.done { background: var(--text); border-color: var(--text); }
+.pz-prail-dot.on { background: var(--text); border-color: var(--text); scale: 1.4; }
 .pz-prail-at { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: transform var(--d-surface) var(--ease), opacity var(--d-small) var(--ease); }
 .pz-prail-at.on { opacity: 1; }
-.pz-prail-at > i { position: absolute; top: 50%; left: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--accent); }
+.pz-prail-at > i { position: absolute; top: 50%; left: 0; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--text); }
 /* the words never cut: measured on one line and scaled to fit the room the row leaves them (ui/cards/proc-rail.ts fitRailName, --pr-z), down to 10 px (his "keep shrink");
    only past that do they wrap (data-wrap) */
 .pz-prail-t { flex: 1 1 auto; min-width: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
