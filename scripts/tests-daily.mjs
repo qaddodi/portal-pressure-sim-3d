@@ -7,12 +7,13 @@
 //
 // The result is a plain file at the repo root (the build does not read it; the preview pill never shows it). Typecheck and lint are not repeated here (the build runs both on every deploy).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MAX_FAILURES, createTapReader, failureLines, skipLines, skipReport, testsNote } from './tests-status.mjs';
+import { testPasses } from './serial-lane.mjs';
 import { CORE_CHECKS } from './nightly-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -20,19 +21,29 @@ const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).tr
 const started = Date.now();
 await new Promise((done) => spawn(process.execPath, [fileURLToPath(new URL('./ensure-baked.mjs', import.meta.url))], { cwd: root, stdio: 'inherit' }).once('close', done));
 // the output is read as it arrives and only the FAILING tests are kept (C1, 27 Nov review: it used to keep all of it, print a count and lose the names)
-const reader = createTapReader(root);
 // (a second reporter writes what each file did, skips included: TAP names no file for a passing or a skipped test, scripts/tests-reporter.mjs)
 const scratch = mkdtempSync(join(tmpdir(), 'tests-daily-'));
-const fileReport = join(scratch, 'files.json');
-const run = spawn(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${fileURLToPath(new URL('./tests-reporter.mjs', import.meta.url))}`, `--test-reporter-destination=${fileReport}`, `--test-concurrency=${Math.max(2, cpus().length)}`, 'tests/**/*.test.ts'], { cwd: root });
-run.stdout.on('data', (d) => reader.write(d.toString()));
-run.stderr.on('data', (d) => process.stderr.write(d));
-await new Promise((done) => run.once('close', done));
-const { summary: counts, failures } = reader.end();
-if (!counts) { console.error('the run printed no summary (killed?); tests-status.json is left as it was'); process.exit(1); }
+// Two passes (review 3 Dec, item 3): every file that judges a wall-clock budget (tests/serial-lane.json) runs ALONE after the rest, one at a time, so a shared CPU cannot stall a timed batch; the rest run in parallel.
+const lane = JSON.parse(readFileSync(`${root}tests/serial-lane.json`, 'utf8')).files;
+const all = readdirSync(`${root}tests`).filter((f) => f.endsWith('.test.ts')).map((f) => `tests/${f}`).sort();
+const passes = testPasses(all, lane, cpus().length);
+const counts = { total: 0, failing: 0 }, failures = [], filesMerged = { files: {} };
+let noSummary = false, noReport = false;
+for (const [n, pass] of passes.entries()) {
+  const reader = createTapReader(root), fileReport = join(scratch, `files${n}.json`);
+  console.log(`-- ${pass.name}: ${pass.files.length} files, ${pass.concurrency} at a time`);
+  const run = spawn(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${fileURLToPath(new URL('./tests-reporter.mjs', import.meta.url))}`, `--test-reporter-destination=${fileReport}`, `--test-concurrency=${pass.concurrency}`, ...pass.files], { cwd: root });
+  run.stdout.on('data', (d) => reader.write(d.toString()));
+  run.stderr.on('data', (d) => process.stderr.write(d));
+  await new Promise((done) => run.once('close', done));
+  const r = reader.end();
+  if (!r.summary) { noSummary = true; break; }
+  counts.total += r.summary.total; counts.failing += r.summary.failing; failures.push(...r.failures);
+  try { Object.assign(filesMerged.files, JSON.parse(readFileSync(fileReport, 'utf8')).files); } catch { noReport = true; }
+}
+if (noSummary) { console.error('the run printed no summary (killed?); tests-status.json is left as it was'); process.exit(1); }
 // what each file did: a skip that tests/may-skip.json does not list is UNEXPECTED, and the four core checks must each have run and passed
-let fileJson = null;
-try { fileJson = existsSync(fileReport) ? JSON.parse(readFileSync(fileReport, 'utf8')) : null; } catch { fileJson = null; }
+const fileJson = noReport ? null : filesMerged;
 rmSync(scratch, { recursive: true, force: true });
 const maySkip = JSON.parse(readFileSync(`${root}tests/may-skip.json`, 'utf8'));
 const skips = skipReport(fileJson, root, maySkip, CORE_CHECKS.map((c) => c.file));

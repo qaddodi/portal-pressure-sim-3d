@@ -14,7 +14,16 @@ export interface WorkerLike {
 export interface ClientHandlers {
   onFrame(f: EngineFrame): void;
   onCrash(message: string): void;
+  /** The page's real-time wait (`clock.afterReal`, never scaled): runs fn once after ms and returns how to cancel it. Without it nothing times out (tests that need no watchdog). */
+  after?(fn: () => void, ms: number): () => void;
+  /** Told true when requests were waiting and the worker went silent for `stallMs`, false at the next sign of life. */
+  onStall?(stalled: boolean): void;
+  /** How long a worker may say nothing while a request waits before every waiting request is rejected as stalled. Default `STALL_MS`. */
+  stallMs?: number;
 }
+
+/** A worker that has said nothing at all (no frame, no step, no answer) for this long while a request waits is stalled: the request is rejected, so a card never hangs for ever (review 3 Dec, item 8). */
+export const STALL_MS = 15000;
 
 type Reply = Extract<FromWorker, { reqId: number }>;
 /** One slide of a 'sequence': the model's fingerprint (the readings a table or a handout prints) and the parameters it ended on. */
@@ -28,6 +37,10 @@ export class EngineClient {
   private h: ClientHandlers;
   /** Why the worker is gone, once it is: every later request is refused with it at once (nothing waits on a worker that will not answer). */
   private dead: Error | null = null;
+  private cancelWatch: (() => void) | null = null;
+  private stalled = false;
+  /** `preset` requests (a patient switch) not yet answered. The worker answers in the order it works, so a frame that arrives while one is pending was built for the patient before it. */
+  private switches = 0;
   constructor(worker: WorkerLike, h: ClientHandlers) {
     this.worker = worker; this.h = h;
     worker.onmessage = (e) => this.receive(e.data);
@@ -37,6 +50,9 @@ export class EngineClient {
     worker.onmessageerror = () => this.crash('The simulation worker sent a message the page could not read.');
   }
 
+  /** Whether a patient switch has been asked and not answered: frames that arrive now belong to the patient being left (the page's epoch; adoptFrame ignores their parameters). */
+  get switching(): boolean { return this.switches > 0; }
+
   /** Fire and forget. */
   send(msg: ToWorker) { if (!this.dead) this.worker.postMessage(msg); }
 
@@ -45,8 +61,14 @@ export class EngineClient {
     const reqId = this.nextId++;
     return new Promise<T>((resolve, reject) => {
       if (this.dead) { reject(this.dead); return; }
-      this.waiting.set(reqId, { resolve: resolve as (m: FromWorker) => void, reject });
+      const isSwitch = msg.type === 'preset';
+      if (isSwitch) this.switches++;
+      this.waiting.set(reqId, {
+        resolve: (m) => { if (isSwitch) this.switches--; (resolve as (m: FromWorker) => void)(m); },
+        reject: (e) => { if (isSwitch) this.switches--; reject(e); },
+      });
       this.worker.postMessage({ ...msg, reqId });
+      this.watch();
     });
   }
 
@@ -58,10 +80,32 @@ export class EngineClient {
       this.steps.set(reqId, (m) => { got[m.i] = m; });
       this.waiting.set(reqId, { resolve: () => { this.steps.delete(reqId); resolve(got); }, reject: (e) => { this.steps.delete(reqId); reject(e); } });
       this.worker.postMessage({ type: 'sequence', steps, base, reqId });
+      this.watch();
     });
   }
 
+  /** (Re)starts the silence watch: it runs while a request waits and any message from the worker restarts it. */
+  private watch() {
+    this.cancelWatch?.(); this.cancelWatch = null;
+    const after = this.h.after;
+    if (!after || this.dead || this.waiting.size === 0) return;
+    this.cancelWatch = after(() => {
+      this.cancelWatch = null;
+      if (this.dead || this.waiting.size === 0) return;
+      this.stalled = true;
+      this.h.onStall?.(true);
+      const err = new Error(`The simulation did not answer for ${Math.round((this.h.stallMs ?? STALL_MS) / 1000)} s.`);
+      const all = [...this.waiting.values()]; this.waiting.clear(); this.steps.clear();
+      for (const w of all) w.reject(err);
+    }, this.h.stallMs ?? STALL_MS);
+  }
+
   private receive(m: FromWorker) {
+    if (this.stalled) { this.stalled = false; this.h.onStall?.(false); }
+    try { this.take(m); } finally { this.watch(); }
+  }
+
+  private take(m: FromWorker) {
     if (m.type === 'frame') { this.h.onFrame(m); return; }
     if (m.type === 'seqStep') { this.steps.get(m.reqId)?.(flagStep(m as unknown as SeqStep)); return; }
     if (m.type === 'crash') { this.crash(m.message); return; }
@@ -83,5 +127,50 @@ export class EngineClient {
 
   private failAll(err: Error) { const all = [...this.waiting.values()]; this.waiting.clear(); for (const w of all) w.reject(err); }
 
-  dispose() { this.dead ??= new Error('engine client disposed'); this.failAll(this.dead); this.worker.onerror = null; this.worker.onmessageerror = null; this.worker.terminate?.(); this.worker.onmessage = null; }
+  dispose() { this.cancelWatch?.(); this.cancelWatch = null; this.dead ??= new Error('engine client disposed'); this.failAll(this.dead); this.worker.onerror = null; this.worker.onmessageerror = null; this.worker.terminate?.(); this.worker.onmessage = null; }
+}
+
+// What the page tells the engine about itself (review 3 Dec, item 5; the worker has listened since "Holding 120 Hz, always" §3.2, and nothing ever spoke). It lives here, not in a file of its own: the boot entry's file count is at its ceiling.
+//  - `visibility`: sent when the page is hidden (visibilitychange, pagehide) and shown again (visibilitychange, pageshow), and once at the start when it opens hidden. A hidden page used to keep the
+//    worker ticking every 33 ms and posting a frame about every 95 ms for nobody.
+//  - `ackPaint` / `painted`: the page switches acknowledgement on, and says `painted` once the clock has drawn the frame it was given (the clock's last phase), so the worker never builds a frame the
+//    page could not paint (and holds a slider's input for the paint, at most ACK_MAX_MS in the worker). A hidden page paints nothing; the worker is not ticking then and the cap covers the rest.
+export interface PageTarget {
+  visibilityState?: string;
+  addEventListener(type: string, fn: (e: unknown) => void): void;
+  removeEventListener(type: string, fn: (e: unknown) => void): void;
+}
+export interface PageLink {
+  /** Call after each engine frame the page has taken in: `painted` goes once the clock has drawn it. */
+  framed(): void;
+  dispose(): void;
+}
+
+/** `send` posts to the worker; `doc` and `win` are the page's document and window (injected in tests); `afterPaint(fn)` runs fn once after the clock's next drawn frame. */
+export function linkPage(send: (m: ToWorker) => void, doc: PageTarget, win: PageTarget, afterPaint: (fn: () => void) => void): PageLink {
+  let hiddenNow = false, waiting = false, dead = false;
+  const tell = (visible: boolean) => { if (visible === !hiddenNow && sent) return; hiddenNow = !visible; sent = true; send({ type: 'visibility', visible }); };
+  let sent = false;
+  const onVis = () => tell(doc.visibilityState !== 'hidden');
+  const onHide = () => tell(false);
+  const onShow = () => tell(true);
+  doc.addEventListener('visibilitychange', onVis);
+  win.addEventListener('pagehide', onHide);
+  win.addEventListener('pageshow', onShow);
+  if (doc.visibilityState === 'hidden') tell(false);
+  send({ type: 'ackPaint', on: true });
+  return {
+    framed() {
+      if (waiting || dead) return;
+      waiting = true;
+      afterPaint(() => { waiting = false; if (!dead) send({ type: 'painted' }); });
+    },
+    dispose() {
+      dead = true;
+      doc.removeEventListener('visibilitychange', onVis);
+      win.removeEventListener('pagehide', onHide);
+      win.removeEventListener('pageshow', onShow);
+      send({ type: 'ackPaint', on: false });
+    },
+  };
 }

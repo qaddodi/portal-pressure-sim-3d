@@ -19,10 +19,12 @@ interface EngineState {
   /** the shown patient has a stent in (a TIPS or a DIPS): the HVPG is hidden and the gradient across the stent is shown in its place (hv-flag.ts PSG, F-17) */
   stented: boolean;
   crash: string | null;
+  /** the worker went silent while a request waited (EngineClient: no sign of life for STALL_MS); false again at its next message. The waiting requests were rejected. */
+  stalled: boolean;
   frames: number;
 }
 
-export const useEngine = create<EngineState>(() => ({ status: 'booting', presetId: null, hvpg: null, whvp: null, fhvp: null, pv: null, ivc: null, ra: null, hvBlocked: false, stented: false, crash: null, frames: 0 }));
+export const useEngine = create<EngineState>(() => ({ status: 'booting', presetId: null, hvpg: null, whvp: null, fhvp: null, pv: null, ivc: null, ra: null, hvBlocked: false, stented: false, crash: null, stalled: false, frames: 0 }));
 
 export const latest: { frame: EngineFrame | null; version: number } = { frame: null, version: 0 };
 
@@ -79,11 +81,13 @@ export function onLeaveHeld(fn: (() => void) | null): void { leaveHeld = fn; }
 /** An edit is about to be made to the live patient: a held moment goes back to Now first, so a card never shows a patient who does not exist. */
 export function endHeldView(): void { if (heldParams === null) return; if (leaveHeld) leaveHeld(); else holdFrame(null); }
 
-export function adoptFrame(f: EngineFrame) {
+/** `old`: the frame was built for the patient the page is leaving (a patient switch is asked and not yet answered; EngineClient.switching): its numbers are adopted as the live model's, but its parameters never
+ *  land, so patient A's parameters cannot replace patient B's after the switch to B (review 3 Dec, item 8). */
+export function adoptFrame(f: EngineFrame, old = false) {
   live.frame = f;
   if (!held) { latest.frame = f; latest.version++; }
   for (const fn of taps) fn(f);
-  if (f.params !== undefined && !staleParams(f)) setParams(f.params);
+  if (f.params !== undefined && !old && !staleParams(f)) setParams(f.params);
   const m: Metrics = f.metrics;
   const s = useEngine.getState();
   const r = m as { pv?: number; ivc?: number; ra?: number } & typeof m;
