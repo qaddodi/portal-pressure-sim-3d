@@ -1,7 +1,8 @@
 // The albumin that goes with a paracentesis, as ONE rule: every place that states a dose reads it from here. The Tests card's Paracentesis row and its switch tip
 // (ui/tests/abdomen/model.ts), a slide's "L removed" lines on that card, and the words of a deck slide whose model drains the belly (decks/ag/albumin-amend.ts).
-// Albumin after a large-volume paracentesis, and its dose, 6 to 8 g per liter removed once more than 5 L is removed and optional under that, are AASLD 2021 and
-// EASL 2018 (named in the speaker notes only; fact albumin.lvp.dose). Baveno VIII gives no dose (6.10 is long-term albumin). tests/lvp-albumin.test.ts holds the rule and every deck's paracentesis to it.
+// Albumin after a large-volume paracentesis, and its dose, 6 to 8 g per liter removed once more than 5 L is removed and optional under that,
+// are AASLD 2021 and EASL 2018 (named in the speaker notes only; fact albumin.lvp.dose).
+// Baveno VIII gives no dose (6.10 is long-term albumin).
 
 /** More than this many liters taken off at one tap is a large-volume paracentesis. */
 export const LVP_OVER_L = 5;

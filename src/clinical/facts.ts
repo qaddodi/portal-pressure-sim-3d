@@ -77,7 +77,8 @@ const HAND = {
     means: `Clinically significant portal hypertension (CSPH) is an HVPG of ${HVPG_CUTS.red} mmHg or more.`,
     source: { doc: B8, ref: '2.5, 7.16', quote: null },
     check: 'unchecked',
-    note: 'Baveno VIII states no definition of its own; it uses the line in 2.5 (the risk) and 7.16 (an HVPG under it confirms that CSPH has resolved). The engine holds the number (pressure-cuts.js).',
+    note: 'Baveno VIII states no definition of its own; it uses the line in 2.5 (the risk) and 7.16 (an HVPG under it confirms that CSPH has resolved). The '
+      + 'engine holds the number (pressure-cuts.js).',
     guard: [`\\{(?:>=|≥)${HVPG_CUTS.red} mmHg\\}`, `HVPG (?:of )?≥${HVPG_CUTS.red} mmHg`],
   },
   'lsm.rulein': {
@@ -225,7 +226,8 @@ const HAND = {
     source: { doc: 'Early-TIPS trial (2010)', ref: 'its inclusion criteria', quote: null },
     also: [{ doc: B8, ref: '5.31, 5.33, RA5.10', quote: null }],
     check: 'unchecked',
-    note: 'External review 01-clinical C6, H1 (3 Dec 2026): Baveno VIII 5.31 to 5.33 have no age criterion; age above 75 is research question RA5.10. Never "an age limit", never "Figure 3 adds age under 75".',
+    note: 'External review 01-clinical C6, H1 (3 Dec 2026): Baveno VIII 5.31 to 5.33 have no age criterion; age above 75 is research question RA5.10. Never "an '
+      + 'age limit", never "Figure 3 adds age under 75".',
     // (new 3 Dec 2026: the talks switch their typed words to this token; until they have, the typed forms are counted down in tests/clinical-citations.test.ts)
     guard: [],
     guardedBy: 'tests/clinical-citations.test.ts',
@@ -284,14 +286,16 @@ const HAND = {
     source: { doc: 'AASLD 2021', ref: 'albumin after a large-volume paracentesis, and its dose', quote: null },
     also: [{ doc: 'EASL 2018', ref: 'the same indication and dose', quote: null }],
     check: 'unchecked',
-    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3", which does not exist (external review 01-clinical C1, C4): Baveno VIII gives no dose, and 6.10 is long-term albumin only. Name the source in the speaker notes; on screen cite nothing.',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3", which does not exist (external review 01-clinical C1, C4): Baveno VIII gives no dose, and 6.10 is '
+      + 'long-term albumin only. Name the source in the speaker notes; on screen cite nothing.',
     guard: ['\\{6 to 8 g\\}', '6 to 8 g (?:of albumin |for every liter |per liter)'],
   },
 
   // ---- ascites: the diuretic ladder and what refractory means (src/decks/lvp-albumin.ts, re-exported by source.ts; tests/clinical-source.test.ts holds the talks and panes to it) ----
   'diuretics.rung-1': {
     text: diureticRung(0), value: [DIURETICS.ladder[0]!.spironolactone, DIURETICS.ladder[0]!.furosemide], unit: 'mg a day',
-    means: `Ascites is treated first with spironolactone ${DIURETICS.ladder[0]!.spironolactone} mg and furosemide ${DIURETICS.ladder[0]!.furosemide} mg a day (the 100:40 ratio), with a sodium-restricted diet.`,
+    means: `Ascites is treated first with spironolactone ${DIURETICS.ladder[0]!.spironolactone} mg and furosemide ${DIURETICS.ladder[0]!.furosemide} mg a day `
+      + `(the 100:40 ratio), with a sodium-restricted diet.`,
     source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
     check: 'unchecked',
     note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
@@ -329,11 +333,14 @@ const HAND = {
   // ---- the gradient read across a stent in place of the HVPG (src/engine/hv-flag.ts; tests/hvpg-beside-tips.test.ts holds every surface to it) ----
   'psg.target': {
     text: `<${PSG.target} mmHg`, value: PSG.target, unit: 'mmHg',
-    means: `After a TIPS the gradient across the stent (the portosystemic gradient, the portal vein less the IVC) is read against a target under ${PSG.target} mmHg, and the HVPG is not read beside a stent.`,
+    means: `After a TIPS the gradient across the stent (the portosystemic gradient, the portal vein less the IVC) is read against a target under ${PSG.target} `
+      + `mmHg, and the HVPG is not read beside a stent.`,
     source: { doc: 'Baveno VII', ref: '1.23', quote: null },
     also: [{ doc: 'AASLD 2024', ref: 'the post-TIPS gradient under 12 mmHg for variceal bleeding', quote: null }],
     check: 'unchecked',
-    note: 'Owner ruling Q11, 3 Dec 2026: the 12 mmHg line is the post-TIPS target (<12, Baveno VII 1.23), shown only after a stent and never called a cut-off anywhere else. Baveno VIII gives no PPG cut-off and sets no gradient for ascites (6.5: the smallest diameter that works). Sources are named in the speaker notes only.',
+    note: 'Owner ruling Q11, 3 Dec 2026: the 12 mmHg line is the post-TIPS target (<12, Baveno VII 1.23), shown only after a stent and never called a cut-off '
+      + 'anywhere else. Baveno VIII gives no PPG cut-off and sets no gradient for ascites (6.5: the smallest diameter that works). Sources are named in the '
+      + 'speaker notes only.',
     guard: [],
     guardedBy: 'tests/hvpg-beside-tips.test.ts',
   },
@@ -345,7 +352,8 @@ const HAND = {
     source: { doc: 'the trials', ref: 'the covered 8 and 10 mm stents compared in the trials', quote: null },
     also: [{ doc: B8, ref: '6.5', quote: null }],
     check: 'citation-unverified',
-    note: 'Re-cited 3 Dec 2026 (external review 01-clinical C19, M11): Baveno VIII 6.5 names no diameter, only "the smallest diameter that achieves an adequate response". Cite 6.5 for that principle, never for the millimetres.',
+    note: 'Re-cited 3 Dec 2026 (external review 01-clinical C19, M11): Baveno VIII 6.5 names no diameter, only "the smallest diameter that achieves an adequate '
+      + 'response". Cite 6.5 for that principle, never for the millimetres.',
     guard: ['8 to 10 mm'],
   },
 } as const satisfies Record<string, Fact>;

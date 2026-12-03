@@ -735,7 +735,8 @@ export const FIGURES = {
     means: "Read in the talks as: “dominal surgery, and what may be considered before major surgery?, An HVPG ≥16 mmHg in a candidate for non-hepatic abdominal surgery”.",
     source: { doc: "Baveno VII", ref: "1.19", quote: null },
     check: 'unchecked',
-    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (external review 01-clinical C3): the number is Baveno VII 1.19, an earlier Baveno statement; Baveno VIII 3.13 says only that the risk rises with the severity of portal hypertension, and 3.20 that a preoperative TIPS may be considered.',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (external review 01-clinical C3): the number is Baveno VII 1.19, an earlier Baveno statement; Baveno '
+      + 'VIII 3.13 says only that the risk rises with the severity of portal hypertension, and 3.20 that a preoperative TIPS may be considered.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥16 mmHg(?![\\w/])"],
   },
@@ -1177,7 +1178,9 @@ export const FIGURES = {
     means: "Read in the talks as: “hepatitis C is cured, which LSM and platelet count rule out CSPH?, An LSM <12 kPa with platelets >150,000/µL (Baveno VIII). An HVPG”.",
     source: { doc: "Baveno VII", ref: "3.7", quote: null },
     check: 'unchecked',
-    note: 'External review 01-clinical C21, L7 (3 Dec 2026): LSM <12 kPa with platelets >150 after cure is Baveno VII 3.7, not Baveno VIII. Baveno VIII 7.19 replaces it: LSM <10 kPa, or LSM <15 kPa with SSM <25 kPa, rules out CSPH (lsm.lt-10-kpa, lsm.lt-15-kpa, ssm.lt-25-kpa). Delete this fact when no talk reads it.',
+    note: 'External review 01-clinical C21, L7 (3 Dec 2026): LSM <12 kPa with platelets >150 after cure is Baveno VII 3.7, not Baveno VIII. Baveno VIII 7.19 '
+      + 'replaces it: LSM <10 kPa, or LSM <15 kPa with SSM <25 kPa, rules out CSPH (lsm.lt-10-kpa, lsm.lt-15-kpa, ssm.lt-25-kpa). Delete this fact when no '
+      + 'talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 kPa(?![\\w/])"],
   },
