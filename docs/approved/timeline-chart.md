@@ -1,3 +1,5 @@
+> **Superseded in part (3 Dec 2026):** on a phone the Chart, the Story and What to graph are three pages; lane titles are names only and one reading per line sits beside the crosshair; the words at each line's end are gone; only the learner's changes draw event lines (the model's events are marks on the axis). See "Chart mocks S1 to S4" in `docs/approved/chart-home.md`.
+
 > **Superseded in part (2 Dec 2026):** the card is titled "Chart"; its side column holds **Story** (History's list) and **What to graph**, and **What happened** is retired. See `docs/approved/chart-home.md`. The rest of this page (lanes, colours, "What to graph" rows) still stands.
 
 Its buttons (Done, the foot words, Undo · Redo) are superseded by `docs/approved/buttons.md` and `docs/approved/chart-home.md` (2 Dec 2026).

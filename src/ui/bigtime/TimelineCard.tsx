@@ -5,7 +5,7 @@
 // scroll pan, a double-tap or double-click zooms in 4x, a tap on a bedside visit opens it, the keys pan and zoom, the strip under the chart moves the window, and the header's presets and Now
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
 import { latest, useEngine } from '../../engine/index.ts';
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { readBox } from '../layout-snap.ts';
@@ -33,6 +33,9 @@ import { ENDS_AT_NOW, MIN_WIN, SEC, atHead, keyMove, presetView, presetWindow, v
 import { BT } from './words.ts';
 import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, type TrackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
+/** a phone's pages (owner, 3 Dec, S1 option A): the Chart, the Story and What to graph each take the whole sheet */
+type Page = 'chart' | Panel;
+const PAGES: readonly SegOption<Page>[] = [{ value: 'chart', label: BT.title }, ...PANES];
 type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
 export function TimelineCard() {
@@ -42,6 +45,8 @@ export function TimelineCard() {
   const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = chartCompact(vp, thumb);
   const full = data.full;
   const [drag, setDrag] = useState(false), [fresh, setFresh] = useState(false), [open, setOpen] = useState<string | null>(null);
+  // (a phone's page: the chart first, as the mock; the Story and What to graph are the pane the side column shows beside the chart on a wider card)
+  const [page, setPage] = useState<Page>('chart');
   const plot = useBox<HTMLDivElement>(), stripBox = useBox<HTMLDivElement>();
   const preset = useBig((s) => s.preset);
   const target = useMemo<[number, number]>(() => (win ? slid(win, full) : [full[0], full[1]]), [win, full]);
@@ -297,10 +302,12 @@ export function TimelineCard() {
   const at = shown ?? full[1];
   // The tools of the chart's head (docs/approved/buttons.md, the Chart): Undo and Redo as icons on every layout, and the X with them on a phone, where the head is the card's only head
   const tools = <>{<UndoRedo />}{compact && x}</>;
-  return (
-    <div className="bt" data-compact={compact || undefined}>
-      <div className="bt-main">
-        <ChartHead full={full} win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools} />
+  const head = (
+    <ChartHead full={full} win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools}
+      bare={compact && page !== 'chart'} />
+  );
+  const plotEls = (
+      <>
         {data.empty ? (
           <p className="bt-empty"><b>{BT.empty}</b>{BT.emptyHint}</p>
         ) : (
@@ -317,9 +324,33 @@ export function TimelineCard() {
             </div>
           </>
         )}
-        {compact && <>{seg}{panes}<PlayCase /></>}
+      </>
+  );
+  // A phone (owner, 3 Dec: "A looks good", S1 option A, mocks/S1A-iphone-18-pro.png): the Chart, the Story and What to graph are three pages of the sheet, each its whole room, under one
+  // switch at the foot; Play the case stands at the Story's foot. The pages stay drawn and the one not chosen eases out (the chart keeps its place and its size while the Story is up).
+  if (compact) {
+    const pageOf = (p: Page, kids: ReactNode, cls = '') => <div className={`bt-page${cls}`} data-page={p} data-on={page === p || undefined} inert={page !== p}>{kids}</div>;
+    return (
+      <div className="bt" data-compact data-page={page}>
+        <div className="bt-main">
+          {head}
+          <div className="bt-pages">
+            {pageOf('chart', plotEls)}
+            {pageOf('story', <>{story}<PlayCase /></>)}
+            {pageOf('graph', <Chooser data={data} />, ' bt-scroll')}
+          </div>
+          <Seg className="bt-seg" label={BT.pages} options={PAGES} value={page} onChange={(p) => { setPage(p); if (p !== 'chart') set({ panel: p }); }} />
+        </div>
       </div>
-      {!compact && (
+    );
+  }
+  return (
+    <div className="bt">
+      <div className="bt-main">
+        {head}
+        {plotEls}
+      </div>
+      {(
         <aside className="bt-side" aria-label={panel === 'graph' ? BT.graph : BT.story}>
           <header className="bt-tabs">{seg}{x}</header>
           {panes}

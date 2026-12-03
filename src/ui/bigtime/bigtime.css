@@ -9,6 +9,16 @@
 .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet[data-kind="timeline"] { top: calc(var(--sh-pad-top) + var(--m-pill-h) + var(--bt-gap)) !important; max-height: 100%; }
 /* the 1340 x 800 cap is for a big screen (approved 24 Nov, "Size"): where the room is smaller, an upright iPad or a phone, the card fills it (3 Dec audit #4: an upright iPad's card stopped at 800 px of 1180) */
 :where(:root[data-layout="wide"]) .sh-sheet[data-kind="timeline"], :where(:root[data-layout="wide"]) .sh-root[data-bottom="true"][data-mode="free"] .sh-sheet[data-kind="timeline"] { max-height: min(800px, 100%); }
+/* a phone held sideways (owner, 3 Dec, S2, docs/approved/chart-home.md): the chart keeps its side column and takes the whole screen, 6 px in from the safe edges;
+   the top bar and the dock ease out under it while it is up and ease back when it closes (these outrank the case's and the 3D chrome's own .vdock transitions, so they carry theirs too), so the 402 to 440 px of height all goes to the chart */
+:where(:root[data-layout="phone-side"]) .sh-sheet[data-kind="timeline"] { top: calc(var(--safe-t, 0px) + var(--m-phone-inset)); bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset)); max-height: 100%; }
+:where(:root[data-layout="phone-side"]) .sh-root[data-mode="free"] > .app:not(.thumb) :is(.topbar, .vdock) {
+  transition: opacity var(--d-small) var(--ease), visibility 0s linear 0s, box-shadow var(--d-surface) var(--ease-arrive), background-color var(--d-small) var(--ease-arrive); }
+:where(:root[data-layout="phone-side"]) .sh-root[data-mode="free"] > .app.bt-up:not(.thumb) :is(.topbar, .vdock) { opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small), box-shadow var(--d-surface) var(--ease-arrive), background-color var(--d-small) var(--ease-arrive); }
+:where(:root[data-layout="phone-side"]) .sh-sheet[data-kind="timeline"] .bt { grid-template-columns: minmax(0, 1fr) 270px; column-gap: 22px; padding: 12px 16px 10px 20px; }
+:where(:root[data-layout="phone-side"]) .bt .ch-head { gap: 0; padding-bottom: 2px; }
+:where(:root[data-layout="phone-side"]) .bt .ch-top { flex-wrap: nowrap; }
 
 .bt { --bt-row: clamp(30px, 4.5vh, 42px); position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27%, 360px); column-gap: 40px; padding: 22px 30px 20px 34px; font-family: var(--ui); color: var(--text); font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
 .bt button { font-family: inherit; }
@@ -87,6 +97,12 @@
 .bt-pane > .bt-story { position: absolute; inset: 0; }
 .bt-scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .bt-scroll::-webkit-scrollbar { display: none; }
+/* a phone's three pages (owner, 3 Dec, S1 option A): the Chart, the Story and What to graph each take the room between the head and the switch at the foot; the one not chosen
+   eases out and keeps its size, so the chart is where it was when it comes back */
+.bt-pages { position: relative; flex: 1 1 0; min-height: 0; }
+.bt-page { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.bt-page[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.bt-page.bt-scroll { display: block; container-type: size; }
 /* Undo and Redo: two icon buttons among the chart head's tools (surface/Button.tsx, kind icon) */
 .bt-undo { display: inline-flex; align-items: center; gap: 2px; }
 /* Play the case: the one primary, across the foot of the side column or of a phone's card; its room eases away while the case plays (fade.tsx) */

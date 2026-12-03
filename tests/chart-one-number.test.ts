@@ -13,8 +13,8 @@ import { ctxOf } from './charts-helpers.ts';
 
 const ALL = PRESETS.find((p) => p.id === 'all')!;
 const texts = (i: BigIn, w = 1100): TextShape[] => (bigFrame(i, ctxOf('light', w, 'desktop')).frame.shapes.filter((s) => s.k === 'text') as TextShape[]);
-// the column of line ends: the words set on their middle, without a halo (frame.ts "each line's reading at its end")
-const endWords = (ts: readonly TextShape[]) => ts.filter((t) => t.baseline === 'middle' && !t.halo).map((t) => t.s);
+// the moment's readings: the bold words of a lane's title row that are a name and a number (owner, 3 Dec, S3: the title row reads the moment, the window's right edge when no crosshair is down)
+const endWords = (ts: readonly TextShape[]) => ts.filter((t) => t.weight === 600 && /^[A-Za-z][\w -]* [\d−-]/.test(t.s) && !t.rot).map((t) => t.s);
 
 test('#8 #19 #20: each line end says what What to graph says, by the same name; after a stent no HVPG and the gradient is the PSG', async () => {
   let n = 0, stented = 0;
@@ -60,8 +60,9 @@ test('#9: where a pressure\'s line is drawn, the crosshair reads it in its lane 
       const cur = (s.x[s.x.length - 1]! + i0.full[1]) / 2, ts = texts({ ...i0, cursor: cur });
       const k = ts.findIndex((t) => t.s === `${MEASURE_OF[id]!.short} `);
       if (k < 0) continue;
-      const next = ts[k + 1];
-      assert.ok(next && next.weight === 600 && next.y === ts[k]!.y && /\d/.test(next.s), `${p.id}: ${MEASURE_OF[id]!.short} has its reading beside its name`);
+      // (in the title row: beside the crosshair, or, where none fits there, beside the name)
+      const read = ts.find((t) => t.weight === 600 && t.y === ts[k]!.y && (t.s.startsWith(`${MEASURE_OF[id]!.short} `) || (ts.indexOf(t) === k + 1 && /\d/.test(t.s))));
+      assert.ok(read && /\d/.test(read.s), `${p.id}: ${MEASURE_OF[id]!.short} has its reading in its title row`);
       n++;
     }
   }

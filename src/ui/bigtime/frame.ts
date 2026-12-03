@@ -200,23 +200,14 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const phone = W < 560;
   // an event row's height and its first baseline follow the words' size (a tablet's type is bigger than 12 px): the first row's letters never rise above the card (the nightly walk's iPad finding)
   const rowH = Math.max(ROW_H, Math.ceil(fs * 1.35)), base0 = Math.max(12, Math.ceil(fs * BASELINE_EM) + 2);
-  // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
+  // the plot runs to the card's right edge: a line's reading stands in its lane's title row at the moment read, never in a column of its own (owner, 3 Dec, S3)
   const lead = leadOf(W, fs);
   // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
   // (the portal gradient is the PSG from the stent's moment on, wherever its name is said: the lane title, its line end, What to graph; 3 Dec audit #20)
   const stent0 = inp.stentAt ?? inp.stentDay;
   const endWord = (m: Measure, v: number, day = inp.win[1]): string => `${nameAt(m, day, stent0)} ${(m.row ?? m.words)(v)}`;
   const endMs = MEASURES_ON(inp);
-  // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
-  const widest = (m: Measure): number => {
-    const sr = m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], seen = new Set<string>();
-    let w = measure(endWord(m, Math.max(1, maxOf(sr))), fs, 600);
-    for (const v of sr?.y ?? []) { const t = endWord(m, v); if (!seen.has(t)) { seen.add(t); w = Math.max(w, measure(t, fs, 600)); } }
-    return w;
-  };
-  const endW = endMs.reduce((w, m) => Math.max(w, widest(m)), 0);
-  // (a word reading that is wider than the cap on its own, "Moderate" at a large type size, widens the room to it, never past a third of the card)
-  const L = lead.L, R = endMs.length ? Math.max(lead.R, Math.min(Math.round(W * 0.3), Math.ceil(endW) + 14)) : lead.R, plotW = W - L - R;
+  const L = lead.L, R = lead.R, plotW = W - L - R;
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
   // the moment the crosshair reads, only while it is inside the window (3 Dec audit #7: a day pinned, then "10 s" chosen, kept driving the lane titles and the axis word from outside it)
   const cursor = inp.cursor != null && inp.cursor >= x0 - 1e-9 && inp.cursor <= x1 + 1e-9 ? inp.cursor : null;
@@ -241,8 +232,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const graphed = ORDER.some((id) => specOf(id, inp, () => 0) != null);
   const causes = graphed ? causesOf(inp.lines) : [];
   const followN = new Map(causes.map((c) => [c.head.id, c.follows.filter(inWin).length]));
-  const lines = causes.map((c) => c.head).filter(inWin);
-  const follows = causes.flatMap((c) => c.follows).filter(inWin);
+  // event lines and words for what the learner did (a medicine, a procedure, a change); the model's own events are short marks on the axis in their tone, named in the Story and at
+  // the crosshair (owner, 3 Dec, S4: fifteen full-height lines and three rows of words on "Cirrhosis, first bleed", most of them the model's)
+  const lines = causes.map((c) => c.head).filter(inWin).filter((e) => e.tone === 'change');
+  const follows = [...causes.flatMap((c) => c.follows), ...causes.map((c) => c.head).filter((e) => e.tone !== 'change')].filter(inWin);
   const nWord = (e: MarkLine): string => { const n = followN.get(e.id) ?? 0; return n ? (phone ? ` +${n}` : `${n} followed`) : ''; };
   const meds = inp.meds.filter((m) => m.spans.some((s) => (s.to ?? Infinity) >= x0 && s.from <= x1));
   // ── the words over the plot: event labels in rows (a wide card) or upright (a phone) ──
@@ -491,6 +484,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const stentAt = (day: number | null): boolean => stentX != null && day != null && day >= stentX;
   // a reading at a moment: inside a visit the record's own (the bin the moment falls in), else the day series'
   const readOf = (id: string, s: Series | null | undefined, day: number): number | null => {
+    // (at a line's newest moment, the number What to graph says: view.ts newestOf, the model's own when that moment is now; 3 Dec audit #8)
+    const jn = joined(id, s);
+    if (jn && jn.x.length && Math.abs(day - jn.x[jn.x.length - 1]!) <= 1e-9) return newestOf(jn, MEASURE_OF[id]?.key ?? id, inp.now);
     for (const f of got.get(id) ?? []) {
       if (day < f.a || day > f.b) continue;
       if (f.slow) return valueAt(f.slow as Series, day);
@@ -503,8 +499,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     if (!j || !j.x.length || day < j.x[0]! - 1e-9 || day > j.x[j.x.length - 1]! + 1e-9) return null;
     return valueAt(j, day);
   };
-  const at = cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
-  const titleEnd = new Map<(typeof geoLanes)[number], number>();
+  // the moment the lanes read (owner, 3 Dec, S3): the crosshair's, else the window's right edge (the header's moment); its readings stand in each lane's title row beside it
+  const at = cursor ?? x1, ax = X(at);
+  const inTitle = new Set<(typeof geoLanes)[number]>(), rowSpans = new Map<(typeof geoLanes)[number], [number, number][]>();
   for (const g of geoLanes) {
     let x = L + 8;
     const hvAt = readOf('hvpg', inp.hvpg, at);
@@ -514,7 +511,14 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)
     // (a title ends where the plot does: the column right of it holds the lines' end readings; 3 Dec audit #10, "FHVP 4.7 +1" was printed over "PV 13.1")
     const room = W - R + 2, more = (n: number) => `+${n}`;
-    const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && cursor != null ? measure(p.val, fs, 600) : 0);
+    // (a lane too narrow for even one reading beside the moment's line reads it in the title itself, names and numbers together)
+    if (parts.some((p) => p.val)) {
+      const tE = parts.reduce((a, p) => a + measure(`${p.name} `, fs, 500) + 18, L + 8) - 6;
+      const w1 = Math.min(...parts.filter((p) => p.val).map((p) => measure(`${p.name} ${p.val}`, fs, 600))) + (parts.length > 1 ? 14 + measure(more(parts.length - 1), fs, 600) : 0);
+      if (!(Math.max(ax + 10, tE) + w1 <= W - 4 || ax - 10 - w1 >= tE)) inTitle.add(g);
+    }
+    const titleVal = inTitle.has(g);
+    const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && titleVal ? measure(p.val, fs, 600) : 0);
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]!, left = parts.length - i - 1, tail = left ? measure(more(left), fs, 600) + 6 : 0;
       if (x + need(p) + tail > room && i > 0) {
@@ -525,14 +529,38 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       }
       const nm = `${p.name} `;
       say({ x, y: g.t + 14, s: nm, color: p.ink, weight: 500 }); blockText(x, g.t + 14, measure(nm.trimEnd(), fs, 500)); x += measure(nm, fs, 500);
-      if (p.val && cursor != null) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
+      if (p.val && titleVal) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
       x += 18;
     }
-    titleEnd.set(g, x - 18);
+    const spans: [number, number][] = [[L, x - 18]];
+    rowSpans.set(g, spans);
+    // the moment's readings in the title row beside its line, where no line runs: right of it, or left of it near the card's edge; what does not fit is "+N" (owner, 3 Dec, S3)
+    if (!titleVal && at >= x0 && at <= x1) {
+      const ms: Measure[] = [...(g.s.zone && !stentAt(at) && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms];
+      const ws: { s: string; ink: Rgba }[] = [];
+      for (const m of ms) { const v = readOf(m.id, m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], at); if (v != null) ws.push({ s: endWord(m, v, at), ink: inkOf(pal, m.tok) }); }
+      const tw = (q: { s: string }) => measure(q.s, fs, 600), GAP = 14, tE = x - 18 + 12;
+      const width = (n: number) => ws.slice(0, n).reduce((a, q) => a + tw(q), 0) + GAP * Math.max(0, n - 1);
+      const plus = (n: number) => (n < ws.length ? GAP + measure(more(ws.length - n), fs, 600) : 0), xr = Math.max(ax + 10, tE);
+      const right = (n: number) => xr + width(n) + plus(n) <= W - 4, left = (n: number) => ax - 10 - width(n) - plus(n) >= tE;
+      let n = ws.length;
+      while (n > 1 && !right(n) && !left(n)) n--;
+      let wx = right(n) ? xr : ax - 10 - width(n) - plus(n);
+      if (n && (right(n) || left(n))) {
+        for (const q of ws.slice(0, n)) {
+          say({ x: wx, y: g.t + 14, s: q.s, color: q.ink, weight: 600 }); blockText(wx, g.t + 14, tw(q)); spans.push([wx, wx + tw(q)]); wx += tw(q) + GAP;
+        }
+        if (n < ws.length) {
+          const mw = measure(more(ws.length - n), fs, 600);
+          say({ x: wx, y: g.t + 14, s: more(ws.length - n), color: t2, weight: 600 }); blockText(wx, g.t + 14, mw); spans.push([wx, wx + mw]);
+        }
+      }
+    }
   }
   for (const c of cutWords) {
     const w = measure(c.s, fs, 400);
-    if (c.y0 < c.g.t + TITLE_H - 2 && W - R - 4 - w < (titleEnd.get(c.g) ?? W) + 8) continue;
+    const cx0 = W - R - 4 - w;
+    if (c.y0 < c.g.t + TITLE_H - 2 && (rowSpans.get(c.g) ?? [[L, W]]).some(([a, b]) => cx0 < b + 8 && a < W - R - 4 + 8)) continue;
     say({ x: W - R - 4, y: c.cy, s: c.s, color: c.ink, anchor: 'end', size: fs });
     blockText(W - R - 4, c.cy, w, 'end');
   }
@@ -621,43 +649,22 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
   }
   shapes.push({ k: 'unclip' });
-  // each line's reading at its end, right of the plot, in the measure's ink, the words pushed apart a line's height with a hairline back to the end they read
+  // each line's end, a dot in its colour; its reading is said in the lane's title row (owner, 3 Dec, S3) and in What to graph
   for (const g of geoLanes) {
     const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
     const ms: Measure[] = [...(g.s.zone && inp.hvpg && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms];
-    const ends: { m: Measure; x: number; y: number; s: string }[] = [];
     for (const m of ms) {
       const sr = m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], j = joined(m.id, sr);
       // (a measure of one reading is its dot already: no second dot over it)
       if (!j || j.x.length < 2) continue;
-      // (after a stent the HVPG is not read: its line stops at the stent, and its last reading is never set in the column of the window's newest readings; 3 Dec audit #19)
+      // (after a stent the HVPG is not read: its line stops at the stent; 3 Dec audit #19)
       if (m.id === 'hvpg' && stentX != null && stentX <= x1) continue;
-      const last = j.x[j.x.length - 1]!, at = Math.min(x1, last);
-      if (at < x0) continue;
-      // at the line's own newest moment its reading is the one What to graph says (view.ts newestOf: the model's own number when that moment is now, as the header and the dock
-      // say it); the bin of the window's detail read there said PV 13.2 beside the list's 13.3 (3 Dec audit #8). Inside the line, the moment's bin as before.
-      const v = at >= last - 1e-12 ? newestOf(j, m.key, inp.now) : readOf(m.id, sr, at);
+      const last = j.x[j.x.length - 1]!, end = Math.min(x1, last);
+      if (end < x0) continue;
+      const v = readOf(m.id, sr, end);
       if (v == null) continue;
-      const k = m.id === 'shunt' ? 100 : 1;
-      ends.push({ m, x: X(at), y: Y(v * k), s: endWord(m, v, at) });
+      shapes.push({ k: 'circle', cx: X(end), cy: Y(v * (m.id === 'shunt' ? 100 : 1)), r: 3, fill: colourOf(pal, m.tok), pen: pen(pal.tok('surface'), 1.4) });
     }
-    const gapY = fs * 1.15, lo = g.t + TITLE_H * 0.5, hi = g.t + g.h;
-    const want = ends.map((e) => e.y);
-    const order = want.map((_, i) => i).sort((p, q) => want[p]! - want[q]!), ys: number[] = new Array(want.length);
-    let prev = -Infinity;
-    for (const i of order) { ys[i] = Math.max(want[i]!, prev + gapY, lo); prev = ys[i]!; }
-    const over = prev - hi;
-    if (over > 0) { prev = Infinity; for (const i of [...order].reverse()) { ys[i] = Math.min(ys[i]! - over, prev - gapY); prev = ys[i]!; } }
-    // a lane too short for every reading keeps the ones that fit, from its foot up; the rest are read by the crosshair (never a word over another, never one above the card)
-    const keep = new Set(order.filter((i) => ys[i]! >= lo - 1e-6));
-    ends.forEach((e, i) => {
-      if (!keep.has(i)) return;
-      const col = colourOf(pal, e.m.tok), ink = inkOf(pal, e.m.tok), y = ys[i]!, tx = Math.min(W - R + 8, W - 4 - measure(e.s, fs, 600));
-      shapes.push({ k: 'circle', cx: e.x, cy: e.y, r: 3, fill: col, pen: pen(pal.tok('surface'), 1.4) });
-      if (Math.abs(y - e.y) > 2 || tx - e.x > 6) shapes.push({ k: 'line', x1: e.x + 3, y1: e.y, x2: tx - 3, y2: y, pen: pen(pal.alpha(t3, 0.5), 1) });
-      say({ x: tx, y, s: e.s, color: ink, weight: 600, baseline: 'middle', halo: false });
-      blockText(tx, y + fs * 0.35, measure(e.s, fs, 600));
-    });
   }
   // what followed each cause: a short mark in its tone on the axis at its moment; one that is a drawn line crossing its drawn cut-off is a dot on that line instead
   for (const f of follows) {

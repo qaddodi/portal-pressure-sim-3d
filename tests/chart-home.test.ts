@@ -179,3 +179,13 @@ test('a segmented control is made of the shared tokens, so it reads the same in 
   assert.equal(decl(seg, '.ui-seg > button[aria-pressed="true"]', 'box-shadow'), decl(tabs, '.instr-tab[aria-selected="true"]', 'box-shadow'), 'the same soft edge');
   assert.equal(decl(seg, '.ui-seg > button', 'color'), decl(tabs, '.instr-tab', 'color'), 'the other part reads in the second text colour');
 });
+
+// S2 (owner, 3 Dec: "Do what you recommend"; docs/approved/chart-home.md): a phone held sideways (iPhone 18 Pro 874 x 402, Pro Max 956 x 440) gets the side column, not the three pages,
+// and the sheet takes the whole screen there with the top bar and the dock eased out; every upright phone and the upright iPad keep the three pages (S1 A); the Mac and the iPad on its side keep the side column.
+test('S2: a phone held sideways gets the side column over the whole screen; upright screens keep the pages', () => {
+  const sizes: [string, number, number, boolean][] = [
+    ['iPhone 18 Pro', 402, 874, true], ['iPhone 18 Pro Max', 440, 956, true], ['iPad upright', 820, 1180, true],
+    ['iPhone 18 Pro sideways', 874, 402, false], ['iPhone 18 Pro Max sideways', 956, 440, false], ['iPad sideways', 1180, 820, false], ['Mac', 1440, 900, false],
+  ];
+  for (const [name, w, h, pages] of sizes) assert.equal(chartCompact({ w, h }), pages, `${name} ${w} x ${h}: ${pages ? 'the three pages' : 'the side column'}`);
+});

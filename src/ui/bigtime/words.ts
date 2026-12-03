@@ -14,6 +14,8 @@ export const BT = {
   open: 'See as a chart',
   graph: 'What to graph',
   story: 'Story',
+  /** a phone's switch between the Chart, the Story and What to graph (its accessible name) */
+  pages: 'Chart, Story or What to graph',
   undo: 'Undo',
   redo: 'Redo',
   backTo: (name: string) => `Back to ${name}`,

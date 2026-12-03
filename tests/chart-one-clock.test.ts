@@ -2,6 +2,7 @@
 // A window inside a bedside visit counts that visit's minutes; any other window is days with each visit a bead where it truly is; never two clocks on one axis.
 // Every reading (a lane title under the crosshair, the reading at a line's end) is the line's own: the day points and the bedside record are one series.
 import { test } from 'node:test';
+import { measure } from '../src/ui/charts/measure.ts';
 import assert from 'node:assert/strict';
 import { visitWindow } from '../src/ui/bigtime/presets.ts';
 import { bigFrame, leadOf, stripFrame, STRIP_MIN_PX, GRIP_W, GRIP_H, type BigIn } from '../src/ui/bigtime/frame.ts';
@@ -70,27 +71,30 @@ test('one record per line: just after the visit the reading is the visit\'s last
   const after = V0.b + 10 * S;
   const f = bigFrame(inp({ win: [0, 2], cursor: after }), ctxOf('dark', 760));
   const title = words(f).filter((t) => t.y < f.geo.lanes[0]!.t + 20 && t.y > f.geo.lanes[0]!.t);
-  assert.ok(title.some((t) => /^29\.9$/.test(t.s)), `the title reads 29.9 (got ${title.map((t) => t.s).join(' ')})`);
-  assert.ok(!title.some((t) => t.s === '7.9'));
+  assert.ok(title.some((t) => /^(PV )?29\.9$/.test(t.s)), `the title row reads 29.9 (got ${title.map((t) => t.s).join(' ')})`);
+  assert.ok(!title.some((t) => /^(PV )?7\.9$/.test(t.s)));
 });
 
-test('the reading stands at the end of the line it reads, in the room right of the plot, and agrees with the line', () => {
+test('with no crosshair the title row reads the window\'s right edge, beside it, inside the card, and agrees with the line\'s end (owner, 3 Dec, S3: the plot runs to the edge, no column of end readings)', () => {
   for (const w of [320, 390, 760, 1340]) {
-    const f = bigFrame(inp({ win: [0, V0.b] }), ctxOf('dark', w));
-    const end = words(f).find((t) => /^PV \d|^\d+\.\d$/.test(t.s) && t.x >= f.geo.w - f.geo.R - 1);
-    assert.ok(end, `${w}: an end reading`);
+    const f = bigFrame(inp({ win: [0, V0.b] }), ctxOf('dark', w)), lane = f.geo.lanes[0]!;
+    const end = words(f).find((t) => /^PV \d/.test(t.s) && t.y > lane.t && t.y < lane.t + 20);
+    assert.ok(end, `${w}: the edge's reading in the title row`);
     assert.match(end!.s, /29\.9$/, `${w}: it reads the line's own end (${end!.s})`);
-    assert.ok(end!.x + 1 <= f.geo.w, `${w}: inside the card`);
+    assert.ok(end!.x + measure(end!.s, end!.size, 600) <= f.geo.w - 3, `${w}: inside the card`);
+    assert.ok(f.geo.R <= 30, `${w}: the plot runs to the card's edge (R ${f.geo.R})`);
   }
 });
 
 test('What to graph reads now (owner, 2 Dec: "the numbers on the right should be live"): the end of the line\'s own record, the number the line\'s end says, wherever the crosshair is', () => {
-  // a run that ends inside the first visit: the line's end and What to graph say the same, with the crosshair at 0:00
+  // a run that ends inside the first visit: the title row at the window's edge and What to graph say the same; with the crosshair at 0:00 What to graph still reads now
   for (const w of [320, 1340]) {
-    const f = bigFrame(inp({ win: [0, V0.b], full: [0, V0.b], cursor: 0 }), ctxOf('dark', w));
-    const end = words(f).find((t) => /^PV \d|^\d+\.\d$/.test(t.s) && t.x >= f.geo.w - f.geo.R - 1)!;
+    const lane0 = (f: ReturnType<typeof bigFrame>) => words(f).find((t) => /^PV \d/.test(t.s) && t.y > f.geo.lanes[0]!.t && t.y < f.geo.lanes[0]!.t + 20)!;
+    const edge = lane0(bigFrame(inp({ win: [0, V0.b], full: [0, V0.b] }), ctxOf('dark', w)));
     const live = liveReading(rec, [V0, V4], 'pv', days, V0.b)!;
-    assert.equal(live.toFixed(1), end.s.replace(/^PV /, ''), `${w}: What to graph says what the line's end says`);
+    assert.equal(live.toFixed(1), edge.s.replace(/^PV /, ''), `${w}: What to graph says what the title row says at the edge`);
+    const held = lane0(bigFrame(inp({ win: [0, V0.b], full: [0, V0.b], cursor: 0 }), ctxOf('dark', w)));
+    assert.notEqual(held.s, edge.s, `${w}: the crosshair's moment is its own reading`);
   }
   assert.equal(liveReading(rec, [V0, V4], 'pv', days, 6), 31.1, 'past the last visit: the last day point');
 });

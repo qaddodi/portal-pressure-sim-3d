@@ -297,13 +297,17 @@ test('ascites ticks are every 2 L when the lane runs past 5 L, so no two crowd (
   assert.ok(tall.includes('4') && tall.includes('6') && !tall.includes('3') && !tall.includes('5'), `7 L: ${tall}`);
 });
 
-test('an event that comes again (Ascites forming) keeps its line and says its words once', () => {
+test('the model\'s own events are short marks on the axis in their tone, without words or full-height lines; what the learner did keeps its line and its words once (owner, 3 Dec, S4)', () => {
   const again = [E(1, 'event', 20, 'Ascites forming', { sev: 'caution' }), E(2, 'event', 60, 'Ascites forming', { sev: 'caution' }), E(3, 'event', 90, 'Ascites forming', { sev: 'caution' })];
-  const m = marksOf([E(0, 'start', 0, 'P', { params: {} }), ...again], LABELS);
+  const tapped = [E(4, 'change', 30, 'Paracentesis', { action: true, params: {} }), E(5, 'change', 80, 'Paracentesis', { action: true, params: {} })];
+  const m = marksOf([E(0, 'start', 0, 'P', { params: {} }), ...again, ...tapped], LABELS);
   for (const w of [380, 1200]) {
-    const f = bigFrame(inp({ lines: m.lines, meds: [] }), ctxOf('light', w)).frame;
-    assert.equal(f.shapes.filter((s) => s.k === 'text' && (s.s === 'Ascites forming' || s.s === 'Ascites')).length, 1, `${w}: said once`);
-    assert.equal(f.shapes.filter((s) => s.k === 'line' && s.y2 > 100 && s.x1 === s.x2 && s.pen && s.pen.w <= 1.6).length >= 3, true, `${w}: one line each`);
+    const r = bigFrame(inp({ lines: m.lines, meds: [] }), ctxOf('light', w)), f = r.frame;
+    assert.equal(f.shapes.filter((s) => s.k === 'text' && /Ascites forming/.test(s.s)).length, 0, `${w}: the model's event says no words on the chart`);
+    const bottom = r.geo.bottom, marks = f.shapes.filter((s) => s.k === 'line' && s.x1 === s.x2 && s.y1 >= bottom && s.y2 - s.y1 <= 8);
+    assert.ok(marks.length >= 3, `${w}: a mark on the axis each (${marks.length})`);
+    assert.equal(f.shapes.filter((s) => s.k === 'text' && /^Paracentesis/.test(s.s)).length, 1, `${w}: the learner's change says its words once`);
+    assert.ok(f.shapes.filter((s) => s.k === 'line' && s.x1 === s.x2 && s.y2 - s.y1 > 100).length >= 2, `${w}: a full line each`);
   }
 });
 
@@ -363,7 +367,8 @@ test('one clock per view (direction A, 2 Dec): the chart\'s axis has one scale, 
 });
 
 test('a phone: events whose lines are closer than a text line merge into one "+N" tick (capped band), a tap opens the group, the rest keep their 45° words', () => {
-  const crowd = ENTRIES.concat([E(20, 'event', 84.2, 'Elevated right atrial pressure', { sev: 'caution' }), E(21, 'event', 84.5, 'Portal vein stasis', { sev: 'caution' }), E(22, 'event', 84.8, 'Liver hypoperfusion', { sev: 'caution' }), E(23, 'event', 85.1, 'Intrahepatic portal branches reversed')]);
+  // (what the learner did is what has words on the chart, owner 3 Dec, S4: four changes a fraction of a day apart)
+  const crowd = ENTRIES.concat([E(20, 'change', 84.2, 'Albumin 40 g', { action: true, params: {} }), E(21, 'change', 84.5, 'Paracentesis 3 L', { action: true, params: {} }), E(22, 'change', 84.8, 'Terlipressin', { action: true, params: {} }), E(23, 'change', 85.1, 'Band ligation', { action: true, params: {} })]);
   const d2 = buildData({ calm: (k) => (k === 'CONF' ? { x: SER.pv!.x as number[], mid: SER.pv!.y as number[] } : null), entries: crowd, labelsOf: LABELS, hidden: null });
   const mk = (open: string | null) => bigFrame({ ...inp(), lines: d2.lines, series: { pv: SER.pv! }, on: ['pv'], win: [0, 120], open }, ctxOf('light', 380));
   const closed = mk(null), plus = closed.frame.shapes.filter((s): s is TextShape => s.k === 'text' && /^\+\d+$/.test(s.s));
@@ -410,7 +415,9 @@ test('stiffness: LSM and SSM are two measures of one kPa lane, off until chosen,
       assert.equal(geo.lanes.map((l) => l.id).join(), 'p,hvpg,stiff,asc,shunt', `${look} ${w}`);
       const { words } = judge(frame, look);
       assert.ok(words.some((t) => t.s === 'LSM 25') && words.some((t) => t.s === 'SSM 55'), `${look} ${w}: the cut-offs`);
-      assert.ok(words.some((t) => t.s === 'LSM ' && t.weight === 500) && words.some((t) => t.s === '26.8 kPa' && t.weight === 600) && words.some((t) => t.s === '65.6 kPa'), `${look} ${w}: the lane's title reads both at the crosshair (day 84)`);
+      // (the moment's readings stand in the title row beside the crosshair, or, where none fits beside it, in the title itself: owner, 3 Dec, S3)
+      const said = (name: string, v: string) => words.some((t) => (t.s === `${name} ${v}` || t.s === `${name} ${v.split(' ')[0]}`) && t.weight === 600) || (words.some((t) => t.s === `${name} ` && t.weight === 500) && words.some((t) => t.s === v && t.weight === 600));
+      assert.ok(said('LSM', '26.8 kPa') && said('SSM', '65.6 kPa'), `${look} ${w}: the lane's title row reads both at the crosshair (day 84)`);
       const lane = geo.lanes.find((l) => l.id === 'stiff')!;
       const ticks = frame.shapes.filter((s): s is TextShape => s.k === 'text' && /^\d+$/.test(s.s) && s.x < 40 && s.anchor === 'end' && s.y >= lane.t && s.y <= lane.t + lane.h + 1).map((t) => t.s).join();
       // (a short lane keeps fewer numbers so none stack: fitTicks)
@@ -446,10 +453,10 @@ test('every measure draws in every look and width on its own lane, with its own 
       const { frame, geo } = bigFrame(inp({ series, on: ['co', 'pv', 'asc', 'shunt', ...ALL_NEW], h: 900 }), ctxOf(look, w));
       const { words } = judge(frame, look);
       assert.equal(geo.lanes.map((l) => l.id).join(), 'p,spl,plt,asc,shunt,co,bp,hr,vx,he,habr', `${look} ${w}`);
-      // (every cut-off says its word where there is room; on a phone's width a word that would stand over its lane's title, or over the cut-off word under it, is its dashed line
-      // alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm")
+      // (every cut-off says its word where there is room; on a phone's width a word that would stand over its lane's title row (its name, the moment's reading), or over the cut-off
+      // word under it, is its dashed line alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm")
       const cutWords = ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.2'];
-      for (const t of cutWords) if (w >= 760 || !['High 0.45'].includes(t)) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
+      for (const t of cutWords) if (w >= 760 || !['High 0.45', 'Large varix 5 mm'].includes(t)) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
       const box = (x: (typeof words)[number]) => { const wd = measure(x.s, x.size, x.weight ?? 400), x0 = x.anchor === 'end' ? x.x - wd : x.anchor === 'middle' ? x.x - wd / 2 : x.x; const y0 = x.baseline === 'middle' ? x.y - x.size * 0.5 : x.baseline === 'top' ? x.y : x.y - x.size * 0.8; return { x0, x1: x0 + wd, y0, y1: y0 + x.size }; };
       for (const a of words.filter((x) => cutWords.includes(x.s))) for (const b of words) {
         // (the line-end readings right of the plot are S3's to settle, not this rule's)
@@ -475,7 +482,8 @@ test('a phone\'s Chart follows the placement rules, and no sheet is raised over 
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../src/ui/bigtime/TimelineCard.tsx', import.meta.url), 'utf8');
-  assert.ok(/\{compact && <>\{seg\}\{panes\}<PlayCase \/><\/>\}/.test(card), 'under the chart: the switch, the chosen pane, the primary');
+  // (owner, 3 Dec, S1 option A: the Chart, the Story and What to graph are three pages of a phone's sheet under one switch; Play the case at the Story's foot)
+  assert.ok(/pageOf\('story', <>\{story\}<PlayCase \/><\/>\)[\s\S]*<Seg className="bt-seg" label=\{BT\.pages\} options=\{PAGES\}/.test(card), 'a phone: three pages, the switch at the foot, the primary at the Story\'s foot');
   assert.ok(/const tools = <>\{<UndoRedo \/>\}\{compact && x\}<\/>;/.test(card), 'the X joins Undo and Redo in the head on a phone');
   assert.ok(/<header className="bt-tabs">\{seg\}\{x\}<\/header>/.test(card), 'beside the chart, the side column\'s head holds the switch and the X');
   assert.ok(!/raised|bt-foot|bt-done|bt-sidefoot|useSheetSwipe|BT\.done/.test(card), 'no raised sheet, no foot pair, no Done beside the X');

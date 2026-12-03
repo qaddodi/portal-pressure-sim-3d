@@ -8,8 +8,8 @@ One sheet, titled **Chart**, holds everything about the patient's course. Histor
 
 Its buttons follow the button system (`docs/approved/buttons.md`, owner's pick B "Ink", 2 Dec 2026), which replaced Done, the foot pair and the small Play the case over the list:
 
-- **Mac and iPad** (anything not "compact", `bigtime/compact.ts`): the chart on the left; **Undo** and **Redo** are two icon buttons at the right of the chart's head (on an iPad, or any main column 760 px or narrower, the scales take a row of their own under the title). The side column's head holds the one two-part control **Story | What to graph** and the **X**. Story is History's chapters and cards, oldest first. Both parts stay drawn; the one not chosen eases out, so the story keeps its place while What to graph is up. **Play the case** (a model patient, not while its case plays) is the one primary, across the column's foot.
-- **iPhone portrait** (and any screen under 760 x 520, or sheet mode): the chart on top with Undo, Redo and the X in its head; under the chart **Story | What to graph** and the chosen pane (What to graph keeps the standard row height and scrolls), and Play the case across the foot. Nothing is raised over the chart.
+- **Mac and iPad on its side** (anything not "compact", `bigtime/compact.ts`): the chart on the left; **Undo** and **Redo** are two icon buttons at the right of the chart's head (on an iPad, or any main column 760 px or narrower, the scales take a row of their own under the title). The side column's head holds the one two-part control **Story | What to graph** and the **X**. Story is History's chapters and cards, oldest first. Both parts stay drawn; the one not chosen eases out, so the story keeps its place while What to graph is up. **Play the case** (a model patient, not while its case plays) is the one primary, across the column's foot.
+- **iPhone portrait** (superseded by S1 A below, 3 Dec 2026) (and any screen under 760 x 520, or sheet mode): the chart on top with Undo, Redo and the X in its head; under the chart **Story | What to graph** and the chosen pane (What to graph keeps the standard row height and scrolls), and Play the case across the foot. Nothing is raised over the chart.
 
 ## How the pieces talk
 
@@ -29,3 +29,17 @@ Settings no longer has a History page, and the "Back to ..." door between Histor
 ## Rules the tests pin (`tests/chart-home.test.ts`)
 
 No surface renders What happened or a History panel; every Chart control opens the same sheet through the one door, and no control is named History; every History action is reachable from the Story; the story and the chart's playhead follow each other by the one pin.
+
+## Chart mocks S1 to S4 (approved by Mohammad, 3 Dec 2026)
+
+Mocks (project files): `reviews/2026-12-02-chart/mocks/` (`S1A-iphone-18-pro.png`, `S1-iphone-18-pro-max.png`, `S2-iphone-18-pro-sideways.png`, `S3-S4-mac.png`, `S1-S3-ipad.png`); the audit is `reviews/2026-12-02-chart/RECS.md`.
+The layout before these picks is commit `c9c24491` (the chart on top with Story | What to graph under it on a phone; lane titles carrying name and number; words at each line's end; every event a full-height line).
+His words: "A looks good" (S1, 2 Dec, 9:41 PM Eastern), then "Do what you recommend" (9:44 PM) for S2, S3 and S4, built everywhere. iPhone means the 18 Pro (402 x 874) and Pro Max (440 x 956).
+
+- **S1 A, the pages:** on a phone held upright and on an upright iPad (the "compact" Chart, `bigtime/compact.ts`) the **Chart**, the **Story** and **What to graph** each take the whole sheet, under one three-part switch **Chart | Story | What to graph** at the sheet's foot. Play the case sits at the Story's foot. The pages crossfade; on Story and What to graph the head's presets and reading ease shut (the title, Undo, Redo and the X stay). The sheet opens on Chart each time.
+- **S2, sideways iPhone:** a phone held sideways (874 x 402, 956 x 440) is not compact: it gets the Mac's chart with its side column (270 px, Story | What to graph, Play the case at its foot), and the sheet takes the whole screen, 6 px in from the safe edges. The top bar and the dock ease out while it is up and ease back when it closes. The window's words in the head are not shown there (as in the mock).
+- **S3, one reading per line:** lane titles are names only. The reading of each line (name and number, bold) sits in the title row beside the moment's line: the crosshair while one is held, otherwise the window's right edge. Readings go to the right of the line when they fit, otherwise to the left, and what still does not fit is "+N". The words at each line's end are gone (the end dots stay) and the plot runs to the card's edge.
+- **S4, event lines:** only the learner's changes (a medicine, a TIPS, a paracentesis) draw a line with its words. The model's own events are short marks on the axis in their severity ink.
+- **Differences from the mocks:** with no crosshair the title row reads the window's right edge (the mocks showed a held crosshair); the pages crossfade and the head eases shut (a still picture cannot show it); the upright iPad gets A too, as it runs the same compact code.
+- **Not chosen (mocks only):** S1 B (the Chart with a Story sheet raised over it), S5 (a solid card instead of the approved glass), S6 (plain event names: his clinical call), S7 to S12.
+- Tests: `tests/chart-home.test.ts` (which sizes get the pages and which the side column), `tests/bigtime.test.ts`, `tests/chart-one-clock.test.ts`, `tests/chart-one-number.test.ts`.

@@ -10,6 +10,7 @@ import { heroOf, hvpgOver, type Hero } from './hero.ts';
 import { meanChoice } from './lod.ts';
 import { SEC, presetRow, type Preset, type Win } from './presets.ts';
 import { useBig } from './store.ts';
+import { useLayout } from '../layout/layout-class.ts';
 import { BT } from './words.ts';
 import { viewVisit, viewWord } from './view.ts';
 import './chart-head.css';
@@ -43,9 +44,12 @@ export interface HeadProps {
   onNow(): void;
   /** the head's tools at the title row's right: Undo and Redo, and the X on a phone */
   tools?: ReactNode;
+  /** a phone's Story or What to graph page (S1 option A): the title row alone; the scales and the reading ease shut, as they read the chart that is not shown */
+  bare?: boolean;
 }
 
-export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools }: HeadProps) {
+export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools, bare = false }: HeadProps) {
+  const side = useLayout() === 'phone-side';
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
   const whole = useBig((s) => s.win == null);
@@ -68,10 +72,12 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
       <div className="ch-top">
         <h2>{BT.title}</h2>
         {/* one clock per view: a window inside a visit says so ("Day 0 · at the bedside"); any other is its days */}
-        <span className="ch-win">{viewVisit(win, chartRecord.visits()) ? viewWord(win, chartRecord.visits()) : BT.range(win[0], win[1])}</span>
+        {/* (a phone held sideways leaves the window's words out, so the title, the scales and the tools keep one row: S2, docs/approved/chart-home.md) */}
+        {!side && <span className="ch-win">{viewVisit(win, chartRecord.visits()) ? viewWord(win, chartRecord.visits()) : BT.range(win[0], win[1])}</span>}
         {!compact && <div className="ch-controls">{words}{state}</div>}
         <span className="ch-tools">{tools}</span>
       </div>
+      <div className="ch-more" data-shut={bare || undefined} inert={bare}><div>
       {compact && words}
       <p className="ch-hero" data-sev={hero.sev}>
         <span className="ch-k">{hero.k}</span>
@@ -87,6 +93,7 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
           </span>
         )}
       </p>
+      </div></div>
     </header>
   );
 }

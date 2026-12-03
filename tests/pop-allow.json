@@ -71,7 +71,6 @@
   "ui/styles/app-03-layouts.css | .fd-empty[hidden]",
   "ui/styles/app-03-layouts.css | .pal-back[hidden]",
   "ui/styles/app-03-layouts.css | .stage-view.in-lobule:not(.lz-shared) #veins",
-  "ui/styles/app-03-layouts.css | html[data-embed] .topbar",
   "ui/styles/app-03-layouts.css | html[data-embed] button[aria-label=\"Exit the presentation\"]",
   "ui/styles/app-04-presenter.css | .pz-shade:not(.stack) .pz-sitetab[data-rail]",
   "ui/styles/app-04-presenter.css | .pz-sitetab[hidden]",
