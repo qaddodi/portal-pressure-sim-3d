@@ -158,7 +158,7 @@ test('every screen where the key has a room, every lens, named and not: the key 
       // (a scale whose words stand under its bar takes the room by design, labels.css data-under)
       if (m.scale && scaleRows(m, vp, room) > 1) continue;
       const px = keyFontPx(vp, !!m.scale), head = named ? interWidth(m.name, px, 600) : 0, unit = m.unit ? interWidth(m.unit, px) : 0;
-      const content = g ? g.w : Math.max(unitOwnLine(m, vp, named, room) ? Math.max(head, unit) : head + unit, m.scale ? scaleMinW(m, px) : 0);
+      const content: number = g ? g.w : Math.max(unitOwnLine(m, vp, named, room) ? Math.max(head, unit) : head + unit, m.scale ? scaleMinW(m, px) : 0);
       assert.ok(size.w <= room + 0.5, `${n} ${lens}: ${size.w} px in a room of ${room}`);
       if (!(m.scale && !named)) assert.ok(size.w - keyPadX(vp) - 2 <= Math.max(content, 0) + px * 4.5, `${n} ${lens} named=${named}: ${size.w} px for ${content.toFixed(0)} px of words: an empty band in the key`);
       // (a grid of more than one column is never wider than the room; one column is as wide as its widest swatch, which on a 320 pt SE is First pass's own words, wider than the room before this too)
