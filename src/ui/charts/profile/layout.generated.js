@@ -2,11 +2,19 @@
 // @ts-nocheck
 import { monotoneSegs } from './curve-near.generated.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
-import { hvpgRate, ppgRate } from '../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgRate, PPG_CUTS } from '../../../engine/hales/portal/pressure-cuts.js';
+import { PSG } from '../../../engine/hv-flag.ts';
 // (anatomy.js PROFILE_PATHS[0], the stations the Patients chart draws)
 const PROFILE_PATHS = [{ id: 'main', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA'], names: { INT: 'Intestine', CONF: 'Portal vein', RPV: 'Portal venule', SIN_R: 'Sinusoid', CV_R: 'Central vein', RHV: 'Hepatic vein', IVCS: 'IVC', RA: 'RA' }, liver: ['RPV', 'CV_R'] }];
-// (table-marks.js RATE: a reading's rating first, 'ok' | 'mid' | 'hi')
-const RATE = { hvpg: (v) => [hvpgRate(v)], eus: (v) => [hvpgRate(v)], ppg: (v) => [ppgRate(v)] };
+// (The PPG's 12 mmHg is the post-TIPS target and nothing else (Mohammad, 3 Dec 2026, ruling Q11: "The line shows only after a stent, labelled as the
+// post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."). Before a stent the PPG is rated on its 6 mmHg reference only, so it never
+// turns red at 12; beside a stent the bracket is the PSG, green under 12 and red at 12 or over, and its label says the target.)
+function ppgRate(v) { return v < PPG_CUTS.amber ? 'ok' : 'mid'; }
+const psgRate = (v) => (Math.round(v * 10) / 10 < PSG.target ? 'ok' : 'hi');
+/** A bracket's rating: the PSG on its post-TIPS target, every other on RATE_OF. */
+export const spanRate = (key, name, v) => (name === PSG.short ? psgRate(v) : RATE_OF[key](v));
+/** What a bracket's label carries after its value: the PSG's target, said as the post-TIPS target; nothing for the others. */
+export const spanTail = (name) => (name === PSG.short ? `, post-TIPS target <${PSG.target}` : '');
 const one = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const PATH = PROFILE_PATHS[0];
 export const STATIONS = PATH.nodes;
@@ -40,9 +48,11 @@ export const NO_SPANS = [];
  *  hepatic pressures are not what is read; the PPG is): a chart never writes "HVPG 6" beside a TIPS (play-test F28, 17 Nov 2026). The same list for the same
  *  list, so a chart can tell a changed set by identity. */
 const STENTED = new Map();
+// (and the PPG's bracket is the PSG, the gradient across the stent, read against its post-TIPS target: hv-flag.ts PSG, F-17 and ruling Q11)
+export const PSG_SPAN = ['ppg', PSG.short, 'CONF', 'IVCS'];
 export function spansStented(list) {
-  if (list === NO_SPANS || !list.some(([k]) => k === 'hvpg')) return list;
-  if (!STENTED.has(list)) STENTED.set(list, list.filter(([k]) => k !== 'hvpg'));
+  if (list === NO_SPANS || !list.some(([k]) => k === 'hvpg' || k === 'ppg')) return list;
+  if (!STENTED.has(list)) STENTED.set(list, list.filter(([k]) => k !== 'hvpg').map((s) => (s[0] === 'ppg' ? PSG_SPAN : s)));
   return STENTED.get(list);
 }
 /** Whether a fingerprint has a stent in (the TIPS's or the DIPS's flow is a number only for one that is). */
@@ -54,7 +64,7 @@ export function spansOf(keys) {
   if (!SPAN_SETS.has(id)) SPAN_SETS.set(id, want);
   return SPAN_SETS.get(id);
 }
-const RATE_OF = { hvpg: hvpgRate, eus: hvpgRate, ppg: ppgRate };   // (EUS-PPG is read on the HVPG's cut-offs)
+const RATE_OF = { hvpg: hvpgRate, eus: hvpgRate, ppg: ppgRate };   // (EUS-PPG is read on the HVPG's cut-offs; the PSG on its target: spanRate)
 
 // The route's three zones, each on its own soft tint (Mohammad, 22 Oct: "add one that is PRE, change LIVER to INTRA, and add POST", meaning
 // pre-, intra- and posthepatic; the words are written out in full so they never read as the Pre- and Post- stations under the axis): before
@@ -396,7 +406,7 @@ export function bracketLabel(x0, x1, wd, parts = [wd, 0]) {
  *  tw(t, weight): a text's width at f. → { mode (bracketLabel's), fs (the label's type size, px) } */
 export const BR_MIN = 12;
 export function bracketFit(span, name, tw, f) {
-  const wd = tw(`${name} 00.0`, 700), parts = [tw(name, 600), tw('00.0', 700)];
+  const tail = spanTail(name), wd = tw(`${name} 00.0${tail}`, 700), parts = [tw(name, 600), tw(`00.0${tail}`, 700)];
   const at = (fs) => bracketLabel(0, span, wd * fs / f, parts.map((q) => q * fs / f)).mode;
   // (The bar showing each side of it first, as the PPG's does, in smaller type where that keeps it (Mohammad, 19 Oct: "the bracket
   // horizontal lines should show for HVPG, if not make it a bit smaller"); else between the ends with the bar left out. Each the
@@ -455,11 +465,11 @@ export function numberSides(G, tw, goal) {
 }
 
 /** A case's HVPG and PPG for a phone's pills (Mohammad, 23 Oct: "for the phone view, it should have the HVPG PPG pills"): [{ k, name, v, rate }],
- *  HVPG first, each v the whole mmHg the chart's bracket and pill read and rate the rating of the same cut-offs (table-marks.js RATE), so a
+ *  HVPG first, each v the whole mmHg the chart's bracket and pill read and rate the rating of the same cut-offs (spanRate), so a
  *  case's pills tint as the chart's do. [] where the fingerprint has no profile. */
 export function pillReadings(fp) {
   const p = profileOf(fp);
-  return p ? (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => Number.isFinite(p[k])).map(([k, name]) => ({ k, name, v: one(p[k]), rate: RATE[k](p[k])[0] })) : [];
+  return p ? (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => Number.isFinite(p[k])).map(([k, name]) => ({ k, name, v: one(p[k]), rate: spanRate(k, name, p[k]) })) : [];
 }
 /** The two readings as pills in the plot's top right (Mohammad, 22 Oct: "add two pills HVPG and PPG ... on top right for each card"):
  *  "HVPG 4" and "PPG 16", each as wide as its name and the widest value (00), so a number changing never moves an edge. → { w: [HVPG's,
@@ -467,7 +477,7 @@ export function pillReadings(fp) {
 export const PILL_GAP = 4;
 export function pillSize(G, tw) {
   const { f } = G, pad = 0.6 * f;
-  return { w: (G.spans || SPANS).map(([, name]) => tw(`${name} 00.0`, 700) + 2 * pad), h: 1.5 * f, pad };
+  return { w: (G.spans || SPANS).map(([, name]) => tw(`${name} 00.0${spanTail(name)}`, 700) + 2 * pad), h: 1.5 * f, pad };
 }
 /** Where the two pills stand on the chart G for the goal profile (hl, bf: the healthy and the earlier line; sides: numberSides; brk: the
  *  brackets' rows, where they are settled first): the nearest place to the plot's top right corner (the slide left plus the slide down, a

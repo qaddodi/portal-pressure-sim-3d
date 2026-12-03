@@ -70,8 +70,26 @@ test('every slide to slide camera move, in every deck, on a Mac, an iPad and an 
       const ms = rig.slideMs(B); rig.goTo(B, dv.room, 0, ms);
       const sa = solid(A), sb = solid(B);
       const pts = [new Vector3(...sa.target), new Vector3(...sb.target), new Vector3(sa.target[0] + 0.5, sa.target[1] - 0.4, 0)];
-      const bad = reversals(rig, pts, 0, ms);
-      assert.deepEqual(bad, [], `${dv.name} ${id} shot ${i - 1} to ${i}`);
+      const turns = Math.abs(sa.yaw - sb.yaw) > 1e-9 || Math.abs(sa.pitch - sb.pitch) > 1e-9;
+      if (!turns) { assert.deepEqual(reversals(rig, pts, 0, ms), [], `${dv.name} ${id} shot ${i - 1} to ${i}`); moves++; continue; }
+      // A move that TURNS (the depth turn on Gastric varices 2 and 6; Mohammad's ruling 3 Dec, "Allow the turn's own arc"; docs/approved/framing-rules.md): both aims still travel
+      // straight and the zoom goes one way, as on every move. A point off the aim is carried round the pivot while the camera closes in and pans: its height on screen is a product of a
+      // shrinking offset and a growing scale, which passes a turning point for a rigid camera whatever the schedule. Measured 3 Dec, the off-aim point's y overshoot past its ends
+      // (Mac / iPhone / iPad): 1.8 / 2.9 / 1.5 px turning in, 4.4 / 0.3 / 3.7 px turning back; angles on the zoom share, no screen-aim correction, aim and angles on one share: all
+      // left 4.0 to 4.4 px on the Mac. So that point may swing past its ends by no more than the arc the turn itself draws: the sagitta R(1 - cos(θ/2)) of a point R px from the aim
+      // turned through θ, plus 0.5 px. A zoom or pan that zigzags on top of the turn still fails.
+      assert.deepEqual(reversals(rig, pts.slice(0, 2), 0, ms), [], `${dv.name} ${id} shot ${i - 1} to ${i}`);
+      const r2 = new CameraRig(A, dv.room); r2.resize(dv.w, dv.h); r2.goTo(A, dv.room, 0); r2.update(0); r2.goTo(B, dv.room, 0, ms); r2.update(0);
+      const xs: number[] = [], ys: number[] = [];
+      let R = 0;
+      for (let t = 0; t <= ms + 200; t += 16) {
+        if (t) r2.update(t);
+        const a = r2.project(pts[2]!), c = r2.project(new Vector3(...r2.pose.shot.target));
+        xs.push(a.x); ys.push(a.y); R = Math.max(R, Math.hypot(a.x - c.x, a.y - c.y));
+      }
+      const past = (v: number[]) => Math.max(0, Math.max(...v) - Math.max(v[0]!, v.at(-1)!), Math.min(v[0]!, v.at(-1)!) - Math.min(...v));
+      const theta = Math.hypot(sb.yaw - sa.yaw, sb.pitch - sa.pitch), arc = R * (1 - Math.cos(theta / 2)) + 0.5;
+      [past(xs), past(ys)].forEach((d, ax) => assert.ok(d <= arc, `${dv.name} ${id} shot ${i - 1} to ${i}: the off-aim point swings ${d.toFixed(1)} px on ${ax ? 'y' : 'x'}, the turn's own arc ${arc.toFixed(1)}`));
       moves++;
     }
   }
