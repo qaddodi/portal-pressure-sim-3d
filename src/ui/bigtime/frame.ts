@@ -414,15 +414,23 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     for (const cut of [...g.s.cuts].sort((a, b) => a.v - b.v)) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
-      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
-      let cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5, y0 = cy - fs * BASELINE_EM, y1 = y0 + fs;
-      const hits = () => said.find(([a, b]) => y0 < b + 1 && a < y1 + 1);
-      // (a word that only grazes the one under it stands up to half a line higher, still beside its own line: an iPhone's "Large varix 5 mm" over "Varix seen 2.5 mm")
-      const hit = hits(), up = hit ? y1 + 1 - hit[0] : 0;
-      if (hit && up <= fs * 0.5) { cy -= up; y0 -= up; y1 -= up; }
-      if (hits()) continue;
-      said.push([y0, y1]);
-      cutWords.push({ g, cy, y0, s: cut.word, ink });
+      // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec; where the room under its line is too short it stands
+      // over its line, never pressed up onto it: on a sideways iPhone the dotted line ran through "CSPH 10", 3 Dec. A word over its line that meets another goes under it
+      // where that fits. No cut-off line of its lane, its own or another's, runs through a word: where neither side is clear, its dashed line stands alone)
+      const under = Y(cut.v) + 15, over = Y(cut.v) - 5, fitsUnder = under <= g.t + g.h - 3;
+      const sides = (cut.below ? [under, over] : [over, under]).filter((c) => c !== under || fitsUnder);
+      const place = (c: number): [number, number, number] | null => {
+        let cy = c, y0 = cy - fs * BASELINE_EM, y1 = y0 + fs;
+        const hits = () => said.find(([a, b]) => y0 < b + 1 && a < y1 + 1);
+        // (a word that only grazes the one under it stands up to half a line higher, still beside its own line: an iPhone's "Large varix 5 mm" over "Varix seen 2.5 mm")
+        const hit = hits(), up = hit ? y1 + 1 - hit[0] : 0;
+        if (hit && up <= fs * 0.5) { cy -= up; y0 -= up; y1 -= up; }
+        return hits() || g.s.cuts.some((o) => Y(o.v) > y0 - 1 && Y(o.v) < y1 + 1) ? null : [cy, y0, y1];
+      };
+      const at = sides.map(place).find((p) => p != null);
+      if (!at) continue;
+      said.push([at[1], at[2]]);
+      cutWords.push({ g, cy: at[0], y0: at[1], s: cut.word, ink });
     }
   }
   // the x axis
