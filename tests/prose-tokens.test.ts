@@ -1,6 +1,6 @@
 // A reading inside a sentence is a number with its unit, never a tile's word (review 3 Dec, 12-language L-01: "The HVPG falls to Use the PSG", tips-candidacy 9; "the varix reaches under 2.5 mm",
 // prehepatic 2). tokens.ts prints a reading in prose ('prose') apart from a tile ('tile'), and every slide's words are expanded here in every state they are shown in: the slide's own and
-// each compare button's (worked out in node with the function the page presses with, debug/export/buttons.ts), the way the card, the notes and the lecture export print them.
+// each compare button's (worked out in node with the function the page presses with, debug/export/lecture.ts buttonStates), the way the card, the notes and the lecture export print them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
@@ -9,7 +9,7 @@ import { trustBaked } from '../src/ui/charts/baked/store.ts';
 import { nodeEngine } from '../src/ui/charts/baked/make.ts';
 import { chainOf, sequencer, type StepResult } from '../src/decks/hp/numbers.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { buttonStates, deckResults } from '../src/ui/debug/export/buttons.ts';
+import { buttonStates, deckResults } from '../src/ui/debug/export/lecture.ts';
 import { tokensOf, valueText, proseGoneWord, PROSE_BESIDE_STENT, PROSE_NOT_MEASURABLE, type Fp } from '../src/ui/text/tokens.ts';
 import { readingGoneWord, PSG, HV_READINGS } from '../src/engine/hv-flag.ts';
 import { varixFloorRunning } from '../src/ui/cuts.ts';
@@ -59,6 +59,10 @@ export function proseFaults(text: string, fp: Fp | null, fpAt: (id: string) => F
   }
   return bad;
 }
+
+
+import { ensureChartsBaked } from './baked-decks.ts';
+ensureChartsBaked();
 
 test('a reading in prose never prints a tile\'s word; a tile still does', () => {
   const stent = { hvpg: 9, ppg: 8, tipsFlow: 1.2 }, blocked = { hvpg: 0.3, hvBlocked: 1 };

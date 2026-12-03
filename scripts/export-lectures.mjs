@@ -75,7 +75,7 @@ const { trustBaked, bakedById } = await import('../src/ui/charts/baked/store.ts'
 const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
 const { lectureOf } = await import('../src/ui/debug/export/lecture.ts');
 const { viewportOf } = await import('../src/ui/debug/export/frame.ts');
-const { buttonStates, deckResults } = await import('../src/ui/debug/export/buttons.ts');
+const { buttonStates, deckResults } = await import('../src/ui/debug/export/lecture.ts');
 const { nodeEngine } = await import('../src/ui/charts/baked/make.ts');
 const eng = flag('--no-buttons') ? null : nodeEngine();
 

@@ -11,7 +11,10 @@ import { parseLine } from '../../text/line.ts';
 import { valueText, plainText, type Fp } from '../../text/tokens.ts';
 import { tableModel, type Cell, type ResolvedRow, type Fp as TableFp } from '../../talk/table-model.ts';
 import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tiles-2d.ts';
-import type { ButtonState } from './buttons.ts';
+import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
+import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
+import { variantStateOf, replayOf, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
+import { bakedById, decodeResults } from '../../charts/baked/store.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { SITE_TAGS } from '../../cards/card-fields.ts';
@@ -37,10 +40,55 @@ export interface LectureInput {
   notes?: boolean;
   /** only these slides (1-based); absent: all */
   only?: readonly number[];
-  /** each slide's compare buttons and the readings each gives (buttons.ts buttonStates), by slide id; absent: the buttons are listed without their readings */
+  /** each slide's compare buttons and the readings each gives (buttonStates below), by slide id; absent: the buttons are listed without their readings */
   buttons?: Readonly<Record<string, readonly ButtonState[]>>;
 }
 export interface LectureOut { id: string; file: string; markdown: string; wires: { name: string; svg: string }[]; slides: { n: number; id: string; title: string }[]; missing: number; seconds: number }
+
+// ---- each compare button's own state -------------------------------------------------------------------------------------------------------------------------------------------
+// The state each compare button on a slide's words card puts the patient in, worked out in node with the very function the page presses with (talk/variant-state.ts variantStateOf) and the
+// engine core on this thread (charts/baked/make.ts nodeEngine). The lecture export prints every button's words with its own readings and tiles from it, and the prose-token test
+// (tests/prose-tokens.test.ts) expands every button's words in it: before, every button printed the slide's own numbers (review 3 Dec, 01-clinical F5 / H4, 04-slides X9).
+/** One button: its label, the words it brings to the card (the slide's own when it brings none), and the readings after it is pressed (null: it does not move the model). */
+export interface ButtonState { label: string; title: string; line: string; fp: Fp | null; own: boolean }
+
+/** Whether a button moves the model (not a lens, a Doppler gate or an instrument option): controls-run.ts movesModel. */
+export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && !o.gate && !o.tool;
+
+/** The deck's chain results whole (snapshots and bases), from its baked file; null when the file is missing or made from other words. */
+export function deckResults(copied: CopiedDeck): StepResult[] | null {
+  return decodeResults(bakedById(copied.id)?.results, chainOf(copied.slides), copied.slides.length);
+}
+
+/** Every slide's buttons and the state each gives, by slide id. `seq` is the engine's sequence (nodeEngine().sequence in node). `want` picks the buttons worth working out
+ *  (a test that reads only some words); the others come back with no state. */
+export async function buttonStates(
+  deck: Deck, copied: CopiedDeck, results: readonly (StepResult | undefined)[], seq: Seq, want: (line: string) => boolean = () => true,
+): Promise<Record<string, ButtonState[]>> {
+  const out: Record<string, ButtonState[]> = {};
+  const cache = new Map<string, Promise<Picked>>();
+  for (let i = 0; i < deck.slides.length; i++) {
+    const slide = deck.slides[i]!, opts = slide.controls?.compare?.opts ?? [];
+    if (!opts.length) continue;
+    const own = results[i];
+    const cs = copied.slides[i];
+    // (a parameter button on a slide that lives days lives them again with its change: controls-run.ts replayAt; every other press is worked out from the slide's own state)
+    const replay: Replay | undefined = i > 0 && cs ? replayOf(stepOf(cs) as Replay['step'], results[i - 1]) : undefined;
+    const rows: ButtonState[] = [];
+    for (const o of opts) {
+      const at = o.slide ? deck.slides.find((s) => s.id === o.slide) ?? null : null;
+      const w = variantWords(slide, o, at);
+      if (!movesModel(o) || !want(w.line)) { rows.push({ label: o.label, title: w.title, line: w.line, fp: null, own: !!o.own }); continue; }
+      const j = o.slide ? deck.slides.findIndex((s) => s.id === o.slide) : i;
+      const ctx = { slideKey: `${deck.id}/${slide.id}`, ...(o.how === 'params' && replay ? { replay } : {}) };
+      const got = await variantStateOf(seq, cache, ctx, o, own, results[j]).catch(() => null);
+      const fp = (got?.state?.fp ?? (o.own || got?.state === null ? own?.fp : null) ?? null) as Fp | null;
+      rows.push({ label: o.label, title: w.title, line: w.line, fp, own: !!o.own });
+    }
+    out[slide.id] = rows;
+  }
+  return out;
+}
 
 const slug = (s: string) => s.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
@@ -102,7 +150,7 @@ function tilesLine(t: readonly TileView[]): string {
   return t.map((x) => `${x.short ?? x.name} ${value(x)}${x.key ? ' (key)' : ''}`).join(' · ');
 }
 
-/** The live controls on the words card, in words: what each does, and for each compare button the words and the readings it brings (its own state, worked out in node: buttons.ts). */
+/** The live controls on the words card, in words: what each does, and for each compare button the words and the readings it brings (its own state, worked out in node: buttonStates). */
 function controlWords(ctl: Record<string, unknown>, results: TileResults, i: number, copiedSlides: readonly CopiedSlide[], buttons: readonly ButtonState[] | undefined,
   slideFp: (id: string) => Fp | null): string[] {
   const out: string[] = [];
@@ -114,8 +162,9 @@ function controlWords(ctl: Record<string, unknown>, results: TileResults, i: num
     if (!buttons) out.push('  - (the readings after each button were not worked out for this export)');
     for (const b of buttons ?? []) {
       if (!b.fp) {
-        const says = cmp.opts.some((o) => o.label === b.label && (o.line || o.title));
-        if (says) out.push(`  - after "${b.label}" (the model does not move): ${cardWords(b.line, null, slideFp).slice(0, 240)}`);
+        const o = cmp.opts.find((x) => x.label === b.label), says = !!o && !!(o.line || o.title);
+        const why = o && movesModel(o as CompareOpt) ? 'its readings were not worked out' : 'the model does not move';
+        out.push(`  - after "${b.label}" (${why})${says ? `: ${cardWords(b.line, null, slideFp).slice(0, 240)}` : ''}`);
         continue;
       }
       const t = tilesAt(copiedSlides, liveResults(results, i, b.fp as TileFp), i, false);

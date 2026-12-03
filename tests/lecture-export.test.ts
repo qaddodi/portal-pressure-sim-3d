@@ -19,6 +19,10 @@ const make = async (id: string, extra: object = {}) => {
   return lectureOf({ deck, copied, states: undefined, baked: null, vp: viewportOf(mac.w, mac.h), screen: mac.name, ...extra }, () => performance.now());
 };
 
+
+import { ensureChartsBaked } from './baked-decks.ts';
+ensureChartsBaked();
+
 test('every talk exports: one heading per slide, a wireframe per slide, no unfilled braces, and a slide takes well under a second', async () => {
   let slides = 0, worst = 0;
   for (const id of SOURCE_IDS) {
@@ -75,7 +79,7 @@ test('the zip holds INDEX.md, the talks and the wireframes under the paths the M
 test('honest export (review 3 Dec, 01-clinical F5, 04-slides X9): each button prints its own readings, a split table only its own rows, a response slide its HVPG fall', async () => {
   const { trustBaked, bakedById } = await import('../src/ui/charts/baked/store.ts');
   const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
-  const { buttonStates, deckResults } = await import('../src/ui/debug/export/buttons.ts');
+  const { buttonStates, deckResults } = await import('../src/ui/debug/export/lecture.ts');
   const { nodeEngine } = await import('../src/ui/charts/baked/make.ts');
   const eng = nodeEngine();
   const full = async (id: string) => {
