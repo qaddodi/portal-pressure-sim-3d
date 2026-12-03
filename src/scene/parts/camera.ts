@@ -6,7 +6,7 @@ import { courseOf, MAPPED } from '../vessels/network.ts';
 import { VesselObject } from '../vessels/vessel-object.ts';
 import { type Room } from '../camera/room.ts';
 import { SHOTS, type ShotName, type Shot } from '../camera/shots.ts';
-import { wholeShot } from '../camera/whole.ts';
+import { wholeShot, fitWith } from '../camera/whole.ts';
 import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -22,8 +22,9 @@ export const cameraPart = scenePart<CelScene>()({
   goTo(shotIn: ShotName | Shot, room: Room, now: number, ms?: number, ease?: (k: number) => number, keepHand = false): void {
     // (the whole figure is framed on what is drawn now: the organs, and the ascites' water while there is some (camera/whole.ts))
     // (with no water that is the organs' own shot, asked for as it was)
-    const whole = shotIn === 'play' || shotIn === SHOTS.play ? wholeShot(this.disease.fluidGoalMl) : null, shot = whole && whole !== SHOTS.play ? whole : shotIn;
-    this.wholeOn = whole;
+    const isPlay = shotIn === 'play' || shotIn === SHOTS.play, deckFit = typeof shotIn !== 'string' && !!shotIn.fitBox;
+    const whole = isPlay ? wholeShot(this.disease.fluidGoalMl) : deckFit ? fitWith(shotIn as Shot, this.disease.fluidGoalMl) : null, shot = whole && whole !== SHOTS.play ? whole : shotIn;
+    this.wholeOn = whole; this.wholeBase = deckFit ? shotIn as Shot : null;
     if ((this.figureView === 'lobule' || this.figureView === 'sinusoid') && !this.microPrimedNow) { this.hold({ shot, room, ms, ease }); this.buildMicroIdle(true); return; }
     this.hold(null);
     this.rig.goTo(shot, room, now, ms, keepHand, ease ?? null); this.moving = true;
@@ -36,9 +37,9 @@ export const cameraPart = scenePart<CelScene>()({
   followWhole(now: number): void {
     const was = this.wholeOn;
     if (!was || this.heldDive || this.figureView !== 'body' || this.rig.isMoving) return;
-    const want = wholeShot(this.disease.fluidGoalMl);
+    const base = this.wholeBase, want = base ? fitWith(base, this.disease.fluidGoalMl) : wholeShot(this.disease.fluidGoalMl);
     if (want === was) return;
-    this.goTo('play', this.rig.targetRoom, now, this.rig.reachMs(want), undefined, true);
+    this.goTo(base ?? 'play', this.rig.targetRoom, now, this.rig.reachMs(want), undefined, true);
   },
   /** The boot reveal (boot/ready.ts, splash plan A2): the camera a little closer than rest while the splash is up, and the glide home as it lifts. Only the body view settles; any other start just fades. */
   primeReveal(k: number): void { if (this.figureView === 'body' && this.rig.primeSettle(k)) this.moving = true; },

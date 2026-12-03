@@ -80,3 +80,19 @@ test('the water comes under the Fit: the camera glides to the new fit from where
     }
   }
 });
+
+test('a slide\'s fit (a shot with fitBox) is grown to hold the ascites water like free play\'s, and is its own shot with none', async () => {
+  const { fitWith } = await import('../src/scene/camera/whole.ts');
+  const { placedFitBox, wholeShot: deckWhole } = await import('../src/decks/rw/cams.ts');
+  const b = placedFitBox();
+  const c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, b[2]] as [number, number, number];
+  const fit: Shot = { ...deckWhole({ yaw: 0, pitch: 0, r: 1, target: c, half: [(b[3] - b[0]) / 2, (b[4] - b[1]) / 2] }), fitBox: b };
+  assert.equal(fitWith(fit, 0), fit, 'no water: the slide\'s own shot');
+  const w = ascitesBox(3000)!;
+  assert.ok(w, 'a big belly has water');
+  const g = fitWith(fit, 3000);
+  assert.ok(g.target[1] - g.half[1] <= w[1] + 1e-6, 'the frame reaches the water\'s lowest tip');
+  assert.ok(g.target[0] - g.half[0] <= w[0] + 1e-6 && g.target[0] + g.half[0] >= w[3] - 1e-6, 'and its walls');
+  assert.ok(g.target[1] + g.half[1] >= b[4] - 1e-6, 'the top stays framed');
+  assert.equal(fitWith(fit, 3010), g, 'the same shot for the same fit (no move for a few mL)');
+});

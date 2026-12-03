@@ -116,7 +116,7 @@ function camPlanOf(cam: CopiedSlide['cam'], view?: string | null): CamPlan {
     return { kind: 'circuit', name: typeof cam === 'string' ? cam : 'box', box: b };
   }
   if (cam == null) return camPlanOf(DEFAULT_CAM);
-  if (cam === 'fit') { const b = placedFitBox(); return { kind: 'body', name: 'fit', box: box2Of(b), shot: wholeShot(box3ToShot(b)) }; }
+  if (cam === 'fit') { const b = placedFitBox(); return { kind: 'body', name: 'fit', box: box2Of(b), shot: { ...wholeShot(box3ToShot(b)), fitBox: b } }; }
   if (typeof cam === 'string' && /^(lobule|sinusoid)/.test(cam)) {
     if (!(LOBULE_CAMS as readonly string[]).includes(cam)) throw new CamError(`no lobule camera "${cam}"`);
     const name = cam as LobuleCam;
