@@ -73,3 +73,36 @@ test('items 1 to 14: the picked slides are framed on their subjects', () => {
   assert.ok(same(shot('tips-complete/he'), shot('tips-complete/waist-2')), 'TIPS complete 19 holds the stent close-up');
   for (const k of ['tips-complete/price', 'tips-complete/workup', 'landmark-trials/earlytips', 'landmark-trials/lvtips', 'landmark-trials/monescillo', 'landmark-trials/rifaximin']) assert.ok(same(shot(k), whole), `${k} on the whole figure`);
 });
+
+// ---- Q2 depth turn (Mohammad, 3 Dec: "Gastric varices 2 and 6 only") ----
+import { boxOfNames } from '../src/scene/anatomy/placed-bounds.ts';
+import { effectiveDistance } from '../src/scene/camera/room.ts';
+import { FOV, viewAxes } from '../src/scene/camera/shots.ts';
+/** The screen height (px) a placed box is drawn at under a shot in a room, and whether it stands inside the room. */
+function drawn(sh: Shot, b: readonly number[], room: { w: number; h: number }, vp: { w: number; h: number }): { h: number; inside: boolean } {
+  const dist = effectiveDistance(sh, room, vp.h, vp.w), f = vp.h / (2 * Math.tan((FOV * Math.PI) / 360)), { right, up } = viewAxes(sh.yaw, sh.pitch);
+  const fw = [-Math.sin(sh.yaw) * Math.cos(sh.pitch), -Math.sin(sh.pitch), -Math.cos(sh.yaw) * Math.cos(sh.pitch)];
+  const eye = sh.target.map((t, i) => t - fw[i]! * dist);
+  let y0 = Infinity, y1 = -Infinity, inside = true;
+  for (const x of [b[0]!, b[3]!]) for (const y of [b[1]!, b[4]!]) for (const z of [b[2]!, b[5]!]) {
+    const v = [x - eye[0]!, y - eye[1]!, z - eye[2]!], zz = v[0]! * fw[0]! + v[1]! * fw[1]! + v[2]! * fw[2]!;
+    const px = (f * (v[0]! * right[0] + v[1]! * right[1] + v[2]! * right[2])) / zz, py = (f * (v[0]! * up[0] + v[1]! * up[1] + v[2]! * up[2])) / zz;
+    y0 = Math.min(y0, py); y1 = Math.max(y1, py); if (Math.abs(px) > room.w / 2 || Math.abs(py) > room.h / 2) inside = false;
+  }
+  return { h: y1 - y0, inside };
+}
+test('Q2: Gastric varices 2 and 6 turn 26 degrees and 8 up on the shunt, drawn no smaller than face on and inside the room on a Mac and both iPhones; no other slide turns', () => {
+  const turned: string[] = [];
+  for (const deck of decks) for (const s of deck.slides) if (s.scene && (Math.abs(s.scene.shot.yaw) > 1e-9 || Math.abs(s.scene.shot.pitch) > 1e-9) && s.scene.view === 'body') turned.push(`${deck.id}/${s.id}`);
+  assert.deepEqual(turned.sort(), ['gastric-varices/brto', 'gastric-varices/brto-2', 'gastric-varices/shunt']);
+  const gv = decks.find((d) => d.id === 'gastric-varices')!, face = gv.slides.find((s) => s.id === 'classes')!.scene!.shot, shunt = boxOfNames(['C5']).box!;
+  for (const id of ['shunt', 'brto']) {
+    const sh = gv.slides.find((s) => s.id === id)!.scene!.shot;
+    assert.ok(Math.abs(sh.yaw - (26 * Math.PI) / 180) < 1e-9 && Math.abs(sh.pitch - (8 * Math.PI) / 180) < 1e-9, `${id}: 26 and 8 degrees`);
+    for (const [vp, room] of [[{ w: 1440, h: 900 }, { w: 898, h: 795 }], [{ w: 402, h: 874 }, { w: 402, h: 330 }], [{ w: 440, h: 956 }, { w: 440, h: 360 }]] as const) {
+      const t = drawn(sh, shunt, room, vp), f0 = drawn(face, shunt, room, vp);
+      assert.ok(t.inside, `${id} ${vp.w}: the shunt inside the room`);
+      assert.ok(t.h >= f0.h * 0.98, `${id} ${vp.w}: the shunt ${t.h.toFixed(0)} px tall, face on ${f0.h.toFixed(0)}`);
+    }
+  }
+});

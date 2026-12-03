@@ -54,3 +54,8 @@ Report: /mnt/project-files/reviews/2026-12-03-camera/RECS.md (numbering below is
 - D5: a body view within a tenth of a screen of the view before it keeps that view's frame (hp/deck.ts holdNearFrames, `HOLD_REACH`): the 17 twitches of 800 ms are gone (11 by this rule, the rest by the frames above).
 - D1 and D4 (timing): one timing table (scene/camera/slide-time.ts `MoveKind`, rig.moveMs): guided moves (slides, procedure steps and ends, a time-lapse reached by Back, the case's and the Tests card's scope) 800 to 1400 ms by reach; the hand 480 to 900; a dive at the one dive speed. A procedure step waits for its own glide plus 160 ms. What waits for a dive reads the camera's time left. Lint rule `camera-time-copy`.
 - Pinned by tests/camera-audit-frames.test.ts and tests/camera-wait-reads-rig.test.ts.
+
+## 3 Dec: depth turn on the shunt slides (Mohammad tapped "Gastric varices 2 and 6 only")
+- Gastric varices slide 2 (`shunt`, with its split `brto-2`) and slide 6 (`brto`) look at the gastrorenal shunt (C5 to the left renal vein) turned 26 degrees and 8 degrees up (`FRAME_FIXES` `turn`, `src/decks/overlay/frames.ts`; `turnedShot`, `src/decks/hp/cams.ts`). Every other slide stays face on (`tests/camera-audit-frames.test.ts` pins the list).
+- Difference from the mock: the build centres on the shunt and fits the room to it, so the shunt is drawn at least as tall as face on (Mac about 490 px against 450). The fundus at the right edge of the turned view is partly out of frame.
+- The frame is never held across a different turn (`holdNearFrames`, deck.ts), so the camera always turns in and out.

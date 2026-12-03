@@ -11,7 +11,10 @@ export const HOLD = 'hold';
 
 /** FRAMING RULE F1 (Mohammad, 25 Nov, docs/approved/framing-rules.md): a slide whose copied 2D camera is a whole region but whose subject is a small part of it is framed on that part. Each entry names the slide, the 2D camera it
  *  replaces (so a re-copy that moves the camera is noticed: tests/camera-framing-rules.test.ts), the frame that replaces it, and the context floor (half extent, scene units: no tighter than this, F5). The 2D deck is never edited. */
-export interface FrameFix { was: string; cam: CopiedSlide['cam']; floor: number }
+export interface FrameFix { was: string; cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn }
+/** A depth turn (Mohammad, 3 Dec, camera audit Q2, "Gastric varices 2 and 6 only"): the camera turned about the slide's subject, degrees (yaw: positive turns the figure to the left on
+ *  screen, the camera swinging to the viewer's right; pitch: positive looks from a little above), and framed on the turned subject's own middle so it is not drawn smaller (hp/cams.ts turnedShot). */
+export interface FrameTurn { yaw: number; pitch: number }
 export const CONTEXT_FLOOR = 0.45;
 /** The hepatic veins and the caudate lobe, as a plate box: the Outflow talk's `hepatic` frame (410 to 800 by 40 to 340, half 0.65 x 0.50) moved 0.17 units down, so the caudate (placed y 0.60 to 0.98, no name a camera can point at) stands whole with 0.08 of air
  *  and the hepatic veins' mouths (to y 1.23) stay in. Same size as `hepatic`, so the two talks frame the veins alike (F10). */
@@ -98,4 +101,11 @@ Object.assign(FRAME_FIXES, {
   // 13: TIPS complete 6 and 8, card-subject slides, hold the whole figure of 5 and 7
   'tips-complete/price': { was: 'liver', cam: HOLD, floor: 0 },
   'tips-complete/workup': { was: 'liver', cam: HOLD, floor: 0 },
+} satisfies Record<string, FrameFix>);
+// Depth turn (Mohammad, 3 Dec: camera audit Q2, mocks /mnt/project-files/camera-depth-mocks-3dec/, his pick "Gastric varices 2 and 6 only"): the gastrorenal shunt runs behind the stomach to the left
+// renal vein; turned 26 degrees and 8 up, framed on the shunt and the renal vein (C5, LRV), it stands apart from the varix loop and reaches the kidney: the BRTO route. Face on everywhere else.
+const SHUNT_TURN: FrameTurn = { yaw: 26, pitch: 8 };
+Object.assign(FRAME_FIXES, {
+  'gastric-varices/shunt': { was: 'fundus', cam: { on: ['C5', 'LRV'] }, floor: 0, turn: SHUNT_TURN },
+  'gastric-varices/brto': { was: 'fundus', cam: { on: ['C5', 'LRV'] }, floor: 0, turn: SHUNT_TURN },
 } satisfies Record<string, FrameFix>);

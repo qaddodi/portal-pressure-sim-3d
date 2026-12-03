@@ -10,7 +10,8 @@ import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../sce
 import { REGIONS_HP as REGIONS, CIRC_REGIONS_HP as CIRC_REGIONS, box2Of, centreOf, type Box3 } from '../../scene/anatomy/source.ts';
 import { camProblems as onProblems, box3Of, placedFitBox, wholeShot } from '../rw/cams.ts';   // (the by-name camera { on: [names], near }: one implementation, shared by every deck)
 import type { CopiedSlide } from './types.ts';
-import { ROUTE_TO_STATIONS } from '../overlay/frames.ts';
+import { ROUTE_TO_STATIONS, type FrameTurn } from '../overlay/frames.ts';
+import { SHOT_MARGIN, viewReach } from '../../scene/camera/shots.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
 export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES, ROUTE_TO_STATIONS } from '../overlay/frames.ts';
@@ -102,10 +103,23 @@ function routeBox(stations: readonly string[]): CopiedSlide['cam'] {
   const y2d = yTo2d;
   return [ROUTE_X[0], Math.round(y2d(Math.max(...ys) + STATION_AIR)), ROUTE_X[1], Math.round(y2d(Math.min(...ys) - STATION_AIR))];
 }
+/** A body shot turned for depth (FrameTurn): the turn and tilt added to the shot's, aimed at the middle of the camera's subject (`cam`'s placed box) and framed on what that box reaches across
+ *  the turned view, with SHOT_MARGIN. Kept on the face-on aim, the turned box stood lopsided round it and the camera pulled out to 0.6 of today's size (the 3 Dec mocks); centred, the shunt is
+ *  drawn as large as face on or larger. The kept points are the plate's (face on), so a turned shot keeps none: its labels are placed by the label layer on the drawn figure. */
+export function turnedShot(shot: Shot, cam: CopiedSlide['cam'], turn: FrameTurn): Shot {
+  const b = box3Of(cam);
+  if (!b) return shot;
+  const R = Math.PI / 180, yaw = shot.yaw + turn.yaw * R, pitch = shot.pitch + turn.pitch * R;
+  const target: [number, number, number] = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
+  const reach = viewReach(b, { yaw, pitch, target });
+  const out: Shot = { ...shot, yaw, pitch, target, half: [reach[0] + SHOT_MARGIN, reach[1] + SHOT_MARGIN] };
+  delete out.keep; delete out.halfNarrow;
+  return out;
+}
 /** The camera a slide asks for and the floor it keeps: the slide's own `frame` (the 3D overlay, src/decks/overlay.ts), when it has one and the copied camera is still the one it replaces. */
-export function slideCam(s: Pick<CopiedSlide, 'cam' | 'frame'> & { visual?: unknown }): { cam: CopiedSlide['cam']; floor: number } {
+export function slideCam(s: Pick<CopiedSlide, 'cam' | 'frame'> & { visual?: unknown }): { cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn } {
   const f = s.frame;
-  if (f && s.cam === f.was) return { cam: f.cam, floor: f.floor };
+  if (f && s.cam === f.was) return { cam: f.cam, floor: f.floor, ...(f.turn ? { turn: f.turn } : {}) };
   // a talk's summary table with no camera of its own shows the whole figure (S12: an overview is for orientation; Mohammad, 3 Dec, "sure whole figure"): the 2D default `route` cut the colon,
   // the small bowel and the spleen at the room's edge under a card that is the slide's subject. Every talk now ends on the same picture.
   if (s.cam == null && s.visual === 'table') return { cam: 'fit', floor: 0 };

@@ -6,7 +6,7 @@ import type { LobuleCam } from '../../scene/lobule/shots.ts';
 import { DEFAULT_LENS, LENS_IDS, type LensId } from '../../scene/lenses/model.ts';
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { RES_KEYS, type ResKey } from '../../scene/circuit/res-model.ts';
-import { camPlan, slideCam, type CamPlan } from './cams.ts';
+import { camPlan, slideCam, turnedShot, type CamPlan } from './cams.ts';
 import { needsOf, readiness, missingStations, missingTerms, type Readiness } from './hooks.ts';
 import { stepOf, type Step } from './numbers.ts';
 import type { CopiedDeck, CopiedSlide } from './types.ts';
@@ -83,7 +83,9 @@ export function planSlide(deck: string, s: CopiedSlide, index: number): SlidePla
   const cam = camPlan(s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' ? s.zone : own.cam, s.view, labels, own.floor);
   const view: FigureView = cam.kind === 'circuit' ? 'circuit' : cam.kind === 'lobule' ? (cam.name === 'sinusoid' ? 'sinusoid' : 'lobule') : 'body';
   const fit = camPlan("fit");
-  const shot: Shot = cam.kind === "circuit" ? (fit as Extract<CamPlan, { kind: "body" }>).shot : cam.shot;   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
+  const shot0: Shot = cam.kind === "circuit" ? (fit as Extract<CamPlan, { kind: "body" }>).shot : cam.shot;
+  // (a depth turn, overlay/frames.ts FrameTurn: the camera turned about the slide's subject and framed on it)
+  const shot = own.turn && cam.kind === 'body' ? turnedShot(shot0, own.cam, own.turn) : shot0;   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
   const scene: SceneDirective = {
     shot, lobuleCam: cam.kind === 'lobule' ? cam.name : null, view,
     lens: lensOf(s.lens), labels, terms: termList(s.terms),
