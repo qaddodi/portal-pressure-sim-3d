@@ -3,7 +3,7 @@
 import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
 import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
 import { loadSource } from '../src/decks/source.ts';
-import { varixFloorWord } from '../src/ui/cuts.ts';
+import { varixFloorRunning } from '../src/ui/cuts.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -123,8 +123,8 @@ test('every {number} in a slide\'s words is a reading the engine gives, printed 
       const slideId = tk.where.startsWith('check') ? twoD(d).at(-1)!.id : tk.where.split(/[.[]/)[0]!;
       const own = stateOf(twoD(d)), idx = (id: string) => twoD(d).findIndex((s) => s.id === id);
       const fp = fx.slides[b.at ? idx(b.at) : own[idx(slideId)]!]!.fp;
-      // (28 Nov review: a varix under the engine's 2.5 mm cut-off is the vein's own caliber and prints "None", never a size)
-      assert.equal(valueText(b.key, fp, b.whole), varixFloorWord(b.key, fp[b.key] as number) ?? tk.shown, where);
+      // (28 Nov review: a varix under the engine's 2.5 mm cut-off is the vein's own caliber and reads "under 2.5 mm" in words, never a size)
+      assert.equal(valueText(b.key, fp, b.whole), varixFloorRunning(b.key, fp[b.key] as number) ?? tk.shown, where);
       n++;
     }
   }

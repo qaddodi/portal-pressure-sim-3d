@@ -13,6 +13,13 @@ import * as lsm from '../engine/hales/portal/lsm-cuts.js';
 export const varixFloorWord = (key: string, v: number | null | undefined): string | null =>
   (key === 'varix' || key === 'gv') && typeof v === 'number' && Number.isFinite(v) && v < VARIX_NONE_MM ? 'None' : null;
 
+/**
+ * The same floor in running words (a slide's line, a figure label, the handout): "None" reads wrong after "now" or "to" ("which is obliterated, now None"),
+ * so the sentence says what the floor means, a vein under the none cut-off. Tiles and table cells keep varixFloorWord.
+ */
+export const varixFloorRunning = (key: string, v: number | null | undefined): string | null =>
+  varixFloorWord(key, v) ? `under ${VARIX_NONE_MM} mm` : null;
+
 export type Sev = 'ok' | 'caution' | 'danger';
 
 export const HVPG_CUTS = cuts.HVPG_CUTS as { amber: number; red: number; bleed: number };

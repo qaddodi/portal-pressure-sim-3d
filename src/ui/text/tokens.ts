@@ -4,7 +4,7 @@
 import { TILE } from '../charts/tiles.generated.ts';
 import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
-import { varixFloorWord } from '../cuts.ts';
+import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
 import { readingGoneWord } from '../../engine/hv-flag.ts';
 
@@ -24,7 +24,7 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false)
   const gone = readingGoneWord(key, fp);
   if (gone) return gone;
   if (!T || typeof v !== 'number' || !Number.isFinite(v)) return VALUE_PENDING;
-  const floor = varixFloorWord(key, v);
+  const floor = varixFloorRunning(key, v);
   if (floor) return floor;
   if (key === 'plt') return `${(Math.round(v) * 1000).toLocaleString('en-US')}/µL`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
