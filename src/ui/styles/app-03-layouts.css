@@ -34,7 +34,6 @@
 
 /* ── Tablet (768–1279) ──────────────────────────── */
 @media (max-width: 1279px) {
-  .toast-wrap { left: 50%; }
   .modes button { padding: 0 8px; }
 }
 @media (max-width: 1100px) {
@@ -83,7 +82,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > header { padding: 16px 20px 12px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .modal > .body { padding: 4px 20px 20px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .keys { column-count: 1; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .toast-wrap { top: auto; bottom: calc(80px + var(--safe-b)); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .p-body { padding: 4px 16px 24px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .changes { padding-left: 16px; padding-right: 16px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .range-wrap { --tw: 32px; --dot: 22px; }   /* (a bigger dot to grab on a phone; the drawing follows --tw, the box of the dot and its ring, and --dot, the dot itself) */

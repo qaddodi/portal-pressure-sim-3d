@@ -1,10 +1,4 @@
 {
- "#app#app .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .chart-side > .btn": {
-  "mouse": 4
- },
- "#app#app [data-pane=\"hvpg\"] .hvpg-bar > .btn": {
-  "mouse": 4
- },
  "#app.sin-focus .zoom-pill .stage-rotate.ib": {
   "phone": 4,
   "ipad": 4
@@ -18,10 +12,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- "#app.thumb .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .chart-side > .btn": {
-  "phone": 4,
-  "ipad": 4
  },
  "#app.thumb .instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-panel": {
   "phone": 2.5,
@@ -40,15 +30,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- "#app.thumb [data-pane=\"hvpg\"] .hvpg-bar > .btn": {
-  "phone": 8,
-  "ipad": 8,
-  "mouse": 4
- },
- "#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .chart-side > .btn": {
-  "phone": 4,
-  "ipad": 4
  },
  "#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .eus-panel": {
   "phone": 2.5,
@@ -223,15 +204,6 @@
   "ipad": 10,
   "mouse": 2
  },
- ".btn": {
-  "mouse": 4
- },
- ".btn.block": {
-  "mouse": 4
- },
- ".btn.sm": {
-  "mouse": 8
- },
  ".build-row .bt-act": {
   "phone": 4,
   "ipad": 4,
@@ -347,9 +319,6 @@
   "ipad": 10.5,
   "mouse": 2.5
  },
- ".fr-btns .btn": {
-  "mouse": 4
- },
  ".fr-dh": {
   "phone": 4,
   "ipad": 4
@@ -388,10 +357,6 @@
   "phone": 18,
   "ipad": 18,
   "mouse": 10
- },
- ".instrument-workspace .dock-pane[data-pane=\"endoscopy\"] > .instrument-view[data-pane=\"endoscopy\"] .chart-side > .btn": {
-  "phone": 4,
-  "ipad": 4
  },
  ".instrument-workspace .dock-title": {
   "phone": 24.8,
@@ -521,9 +486,6 @@
   "ipad": 4,
   "mouse": 2.5
  },
- ".ps-btn": {
-  "mouse": 10
- },
  ".pz .pz-table.dk-pztable thead tr.th-st th.num": {
   "phone": 6,
   "ipad": 6
@@ -598,9 +560,9 @@
   "mouse": 18.5
  },
  ".pz-table.dk-pztable thead tr.th-grp th.num.g": {
-  "phone": 24.1,
-  "ipad": 24.1,
-  "mouse": 16.1
+  "phone": 20.2,
+  "ipad": 20.2,
+  "mouse": 12.2
  },
  ".pz-tool[data-kind=\"scope\"] .eus-ppg .hvpg-proc-btn": {
   "phone": 10,
@@ -769,15 +731,6 @@
   "ipad": 16,
   "mouse": 8
  },
- ".toast": {
-  "phone": 17.2,
-  "ipad": 17.2,
-  "mouse": 9.2
- },
- ".toast.note": {
-  "phone": 3.4,
-  "ipad": 3.4
- },
  ".top-right .ib": {
   "phone": 8,
   "ipad": 8
@@ -861,9 +814,6 @@
  ".treat-pane > .order-grid.three .order-btn": {
   "phone": 8,
   "ipad": 8
- },
- ".um-acts .btn": {
-  "mouse": 4
  },
  ".um-g li > .um-info": {
   "phone": 8,
@@ -981,9 +931,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ":where(.t-card button:not(.instr-tab, .card-close, .metric, .ps-btn": {
-  "mouse": 10
  },
  "button": {
   "phone": 26.5,

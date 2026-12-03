@@ -10,6 +10,7 @@ import { STORAGE_PREFIX } from '../../state/settings.ts';
 import { resetUrl } from './reset.ts';
 import { thisRelease } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
+import { Button } from '../surface/Button.tsx';
 
 /** A wide page (2D openModal's `wide`) is wider than the shell's page width. */
 const WIDE = { width: 'min(960px, 100%)' } as const;
@@ -27,9 +28,9 @@ function ClearRow() {
   return asking ? (
     <div className="btn-row">
       <p className="clear-q" role="alert">Delete everything this simulator has stored on this device?</p>
-      <div className="btn-row"><button type="button" className="btn" autoFocus onClick={() => setAsking(false)}>Keep it</button><button type="button" className="btn danger-fill" onClick={wipe}>Delete it</button></div>
+      <div className="btn-row"><Button kind="secondary" autoFocus onClick={() => setAsking(false)}>Keep it</Button><Button kind="danger" onClick={wipe}>Delete it</Button></div>
     </div>
-  ) : <div className="btn-row"><button type="button" className="btn" onClick={() => setAsking(true)}>Clear my data on this device</button></div>;
+  ) : <div className="btn-row"><Button kind="secondary" onClick={() => setAsking(true)}>Clear my data on this device</Button></div>;
 }
 
 const pageOf = (d: 'about' | 'privacy'): Page => (d === 'about' ? ABOUT : PRIVACY);

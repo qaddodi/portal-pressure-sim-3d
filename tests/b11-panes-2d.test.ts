@@ -34,15 +34,15 @@ test('the card puts a pane\'s parts straight into .dock-pane: no wrapper between
   assert.ok((baseCss().match(/\.dock-pane(\[[^\]]*\])*(\.active)? > \.instrument-view/g) ?? []).length > 40);
 });
 
-test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its switch is 2D\'s .pressure-switch of .ps-btn, before the view', () => {
+test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its switch is the one Seg, before the view', () => {
   const views: [string, RegExp[]][] = [
-    ['src/ui/tests/ir/IrPane.tsx', [/className="pressure-switch ir-switch" role="group" aria-label="IR view"/, /className=\{host\.view\} data-pane="hvpg" data-view=\{view\}/, /className="hvpg-ir" data-state=\{R\.ppg\.take\}/, /className="chart-side"/]],
-    ['src/ui/tests/fibro/FibroPane.tsx', [/className="pressure-switch fs-organ" role="group" aria-label="Organ" style=\{\{ position: 'relative', zIndex: 2, flex: 'none', minHeight: 30 \}\}/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
-    ['src/ui/tests/endo/EndoPane.tsx', [/className="pressure-switch" role="group" aria-label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /className="btn primary"/]],
+    ['src/ui/tests/ir/IrPane.tsx', [/className="ir-switch"/, /<Seg label="IR view"/, /className=\{host\.view\} data-pane="hvpg" data-view=\{view\}/, /className="hvpg-ir" data-state=\{R\.ppg\.take\}/, /className="chart-side"/]],
+    ['src/ui/tests/fibro/FibroPane.tsx', [/<Seg className="inst-seg fs-organ" label="Organ"/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
+    ['src/ui/tests/endo/EndoPane.tsx', [/<Seg className="inst-seg" label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /<Button kind="primary"/]],
     ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className=\{`ab \$\{host\.view\}`\} data-pane="abdomen" data-belly="84"/, /className="ab-vol-l"><div className="ab-trend"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /className="ab-dial-box svg-gl-box"/, /className="ab-iap-fill" data-sev=\{v\.iapSev\} style=\{\{ translate: slideTxt\(v\.iapFill\) \}\}/, /<I n="drop" \/>/, /<I n="pill" \/>/, /ab-dp-alb\$\{warn \? ' ab-warn' : ''\}/]],
     ['src/ui/tests/profile/ProfilePane.tsx', [/className=\{host\.view\} data-pane="profile"/]],
     ['src/ui/tests/doppler/DopplerPane.tsx', [/className="dop instrument-view" data-pane="doppler"/, /className="chart-box dark dop-box"/]],
-    ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /className="pressure-switch" role="group" aria-label="Trials view"/, /className="ps-btn" data-view=\{v\}/, /className="tr-body"/]],
+    ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="tr-body"/]],
   ];
   for (const [file, res] of views) { const src = read(file); for (const re of res) assert.match(src, re, `${file}: ${re}`); }
   // the view's class on a slide's card is 2D's .pz-inst (presenter-tools.js), in the Tests card .instrument-view

@@ -23,7 +23,7 @@
 .t-pos[data-open="true"] .t-card { opacity: 1; visibility: visible; transform: none; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s; }
 .t-pos[data-open="false"] .t-card * { pointer-events: none; }
 .t-card [hidden] { display: none !important; }
-:where(.t-card button:not(.instr-tab, .card-close, .metric, .ps-btn)) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* (no specificity: 2D's own class rules for a button in the card, .tr-chip .tr-fh .tr-row … , win whatever their order; at (0,1,0) this reset beat them, so a chip read 14/400 for 2D's 12/500, 20 Nov) */
+:where(.t-card button:not(.instr-tab, .card-close, .metric, .ui-b)) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* (no specificity: 2D's own class rules for a button in the card, .tr-chip .tr-fh .tr-row … , win whatever their order; at (0,1,0) this reset beat them, so a chip read 14/400 for 2D's 12/500, 20 Nov) */
 .t-card :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* The card is the 2D app's own (index.html #dock: section.dock.instrument-workspace.float-ui, dock.js), so its lifted sheets style it: the head row with the tabs and the close
@@ -55,7 +55,6 @@
 /* a card opening cold stays hidden until its pane is built and drawn (dock/swap.ts cold), then fades in on its usual curve: no shell over an empty plot */
 #app .t-pos[data-open="true"][data-cold="true"] > .t-card.instrument-workspace.float-ui { opacity: 0; }
 /* the busy Measure button keeps its label readable while it runs (review #4): a disabled primary button is not a faded one */
-.hvpg-bar .btn.primary:disabled { opacity: 1; background: color-mix(in srgb, var(--accent) 78%, var(--surface, transparent)); color: var(--on-accent); }
 .tests-owner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; }
 .t-pos[data-away="true"] { visibility: hidden; pointer-events: none; }   /* (a talk is on: the layer stays mounted so leaving it mounts nothing, tests/leave-talk-cost.test.ts) */
 }

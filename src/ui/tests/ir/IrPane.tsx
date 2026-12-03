@@ -7,7 +7,6 @@ import { latest, shownParams, useEngine } from '../../../engine/index.ts';
 import { registerFeature } from '../../shell/features.ts';
 import { useShell } from '../../shell/store.ts';
 import { Toned } from '../../text/Toned.tsx';
-import { Icon } from '../../shell/icons.tsx';
 import { useSelection } from '../../action/selection.ts';
 import { useParamsTick } from '../../action/params.ts';
 import { useTests } from '../store.ts';
@@ -29,6 +28,8 @@ import { OwnerNote, useBlocker } from '../OwnerNote.tsx';
 import { useTalkOn } from '../../../state/deck.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
+import { Button } from '../../surface/Button.tsx';
+import { Seg } from '../../surface/Seg.tsx';
 
 /** The one gradient a stented patient reads (the HVPG is hidden beside a stent: hv-flag.ts PSG, F-17), with its target. */
 const psgRow = (psg: number | null) => (
@@ -61,9 +62,7 @@ function Measure({ h }: { h: number }) {
   return (
     <>
       <div className="hvpg-bar">
-        <button type="button" className="btn primary" disabled={isBusy} onClick={startHvpg} onPointerUp={(e) => touch(e, startHvpg, isBusy)}>
-          <Icon n="catheter" /><span>{measureLabel(running, !!R.result)}</span>
-        </button>
+        <Button kind="primary" icon="catheter" disabled={isBusy} onClick={startHvpg} onPointerUp={(e) => touch(e, startHvpg, isBusy)}>{measureLabel(running, !!R.result)}</Button>
         <dl className="hvpg-kv">
           {stented ? psgRow(psg) : KV.map(([k, name]) => (
             <div key={k}><dt>{name}</dt><dd data-sev={side.sev[k] || undefined} data-nm={side.nm[k] ? '1' : undefined}>{side.texts[k]}</dd></div>
@@ -84,15 +83,11 @@ function Measure({ h }: { h: number }) {
         <div className="hvpg-procs" role="group" aria-label="Play a procedure on the anatomy">
           <span className="hvpg-procs-k">Watch</span>
           {watch.map((b) => (
-            <button key={b.kind} type="button" className={`btn sm hvpg-proc-btn${b.off ? ' off' : ''}`} {...fadeAttrs(!b.hidden)} disabled={isBusy} aria-pressed={b.on}
-              aria-label={`Play ${b.name} on the anatomy`} onClick={() => playProc(b.kind)} onPointerUp={(e) => touch(e, () => playProc(b.kind), isBusy)}>
-              <Icon n="play" /><span>{b.name}</span>
-            </button>
+            <Button key={b.kind} kind="secondary" icon="play" className={`hvpg-proc-btn${b.off ? ' off' : ''}`} {...fadeAttrs(!b.hidden)} disabled={isBusy} aria-pressed={b.on}
+              aria-label={`Play ${b.name} on the anatomy`} onClick={() => playProc(b.kind)} onPointerUp={(e) => touch(e, () => playProc(b.kind), isBusy)}>{b.name}</Button>
           ))}
-          <button type="button" className="btn sm hvpg-proc-btn" disabled={isBusy} aria-label="Play the PPG by interventional radiology on the anatomy"
-            title="PPG by interventional radiology: the IVC pressure through the neck, then the portal vein pressure through the skin and the liver." onClick={startPpg} onPointerUp={(e) => touch(e, startPpg, isBusy)}>
-            <Icon n="play" /><span>PPG by IR</span>
-          </button>
+          <Button kind="secondary" icon="play" className="hvpg-proc-btn" disabled={isBusy} aria-label="Play the PPG by interventional radiology on the anatomy"
+            title="PPG by interventional radiology: the IVC pressure through the neck, then the portal vein pressure through the skin and the liver." onClick={startPpg} onPointerUp={(e) => touch(e, startPpg, isBusy)}>PPG by IR</Button>
         </div>
         <p className="ctl-sub hvpg-note">{hvpgNote(mode === 'deck', measured)}</p>
       </div>
@@ -127,10 +122,10 @@ export function IrPane(p: PaneProps) {
   // 2D's own markup (hvpg-proc.js, ir-tips.js; dock.js puts the switch, the pane's head row, before the view): the 2D stylesheet lays it out, and shows one view by data-view
   return (
     <>
-      <div className="pressure-switch ir-switch" role="group" aria-label="IR view">
-        <button type="button" className="ps-btn" data-view="measure" aria-pressed={view === 'measure'} onClick={() => setView('measure')}>Measure</button>
-        <button type="button" className={`ps-btn${has ? '' : ' off'}`} data-view="tips" aria-pressed={view === 'tips'} aria-disabled={!has}
-          onClick={() => { if (!has) { useShell.getState().say(NO_STENT_WHY); return; } setView('tips'); }}><span>{ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]}</span></button>
+      <div className="ir-switch" data-stent={has ? '1' : '0'}>
+        <Seg label="IR view" value={view} className="inst-seg"
+          options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]! }]}
+          onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
       </div>
       <div className={host.view} data-pane="hvpg" data-view={view}>
         {view === 'tips' ? <TipsView h={h} /> : <Measure h={h} />}

@@ -56,3 +56,21 @@ test('one primary at most on a surface, and the X is the one close: no file that
     if (src.includes('<CloseX')) assert.ok(!/>Done<|\.done\}|'Done'/.test(src), `${f}: a Done beside the X`);
   }
 });
+
+test('the old button, switch and 2D toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
+  const cssFiles = (dir: string, out: string[] = []): string[] => {
+    for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) cssFiles(p, out); else if (n.endsWith('.css')) out.push(p); }
+    return out;
+  };
+  const old = /(^|[^-\w])\.(btn|ps-btn|pressure-switch|toast|toast-wrap)(?![-\w])/;
+  // (glass.css names .toast in its lists of glass surfaces: the glass tokens are another thread's)
+  for (const f of cssFiles('src/ui').filter((p) => p !== 'src/ui/glass.css')) {
+    postcss.parse(read(f)).walkRules((r) => { if (r.selectors.some((s) => old.test(s))) assert.fail(`${f}: ${r.selector} styles a class that no source draws`); });
+  }
+  // (a source that still draws one: JSX class strings, and the copied wizard's own markup)
+  for (const f of [...walk('src/ui').filter((p) => !p.includes('/debug/')), 'src/ui/readings/copied/from-readings.copied.js']) {
+    const src = read(f);
+    assert.ok(!/class(Name)?[:=]\s*\{?[`'"][^`'"]*(^|\s)(btn|ps-btn|pressure-switch)(\s|[`'"])/.test(src), `${f}: draws an old button class`);
+  }
+  assert.match(read('src/ui/shell/Toast.tsx'), /className="sh-toast"/, 'the one toast is .sh-toast');
+});

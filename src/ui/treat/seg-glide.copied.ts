@@ -1,8 +1,7 @@
 // Copied from the 2D app at b3058ef3 (seg-glide.js). Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // One gliding selection for every segmented control and tab strip (sprint 1 Nov, brief 1). A segmented control (.seg), the
-// Tests / Treat tab row (.instr-tabs), the menu's Present / Patients tabs (.um-tabs) and the Pressure / Scope tab's two-way switch
-// (.pressure-switch) each used to paint the chosen button's
+// Tests / Treat tab row (.instr-tabs) and the menu's Present / Patients tabs (.um-tabs) each used to paint the chosen button's
 // own background, so a change faded one pill out and another in, in place: the selection blinked across. Now each control has
 // ONE moving piece, the control's own ::before (nothing is added to the page), that travels from the old choice to the new one,
 // its left edge, top, width and height together, over --d-small on --ease-move (styles/app.css, next to each control's rules).
@@ -19,7 +18,7 @@
 import { D_SMALL, restPass, readBox, readMetric, readStyle, reduceMotionMQ } from './sheet-shim.ts';
 
 import { clock } from '../../clock/frame.ts';
-const SEL = '.seg, .instr-tabs, .um-tabs, .pressure-switch';
+const SEL = '.seg, .instr-tabs, .um-tabs';
 const PICKED = '[aria-pressed="true"], [aria-selected="true"]';
 // The piece glides by its translate and scale only, on the compositor: its size is set at once and a scale from the old size to 1
 // plays over it (FLIP), so its edges travel as before. Reduce Motion keeps the fade. (No off switch: the glide by left, top, width

@@ -25,6 +25,7 @@ import { gastricUnder } from './gastric-under.ts';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
 import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 import { reduced } from '../../a11y/motion.ts';
+import { Button } from '../../surface/Button.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -104,9 +105,9 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <div className="endo-tile"><dt>{W.tiles.wall}<span className="endo-dt-x">{W.tiles.wallX}</span></dt><dd className="endo-num">{rd.wall}</dd></div>
           <div className="endo-chip endo-red" data-on={rd.redOn} title={W.redTip}><dt>{W.tiles.stigmata}</dt><dd className="endo-chip-v"><span>{rd.red}</span></dd></div>
         </dl>
-        <button type="button" className="btn primary" disabled={!!why} title={why} onClick={glueNow}>
+        <Button kind="primary" disabled={!!why} title={why} onClick={glueNow}>
           <OrderIcon n="needle" className="ac-ic" />{procLabel('glue')}
-        </button>
+        </Button>
         <EusPpg width={square} />
       </div>
     </div>

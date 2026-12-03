@@ -81,7 +81,6 @@
 /* Floating pieces over the figure keep clear of the vitals dock and the top bar. */
 .stage-fit { bottom: calc(var(--vdock-h) + var(--gap) + 8px); right: calc(var(--gap) + 2px); }
 .stage-rotate { bottom: calc(var(--vdock-h) + var(--gap) + 48px); right: calc(var(--gap) + 2px); }
-.toast-wrap { bottom: calc(var(--vdock-h, 120px) + 28px + var(--safe-b)); left: 50%; }   /* (#toasts is outside .app, where --vdock-h is set: with no fallback the whole declaration was void and a toast with no dock to sit under, the sinusoid view's, fell to the top edge; 120 px is the dock's own default) */
 
 /* The patient chart: a card on the right under the top bar, opened from Findings (or by a
    vessel's Details). On a phone it is a bottom sheet. */
@@ -322,8 +321,6 @@
 .um-pv-in .hp-prof { width: calc(100% - 28px); margin: 4px 14px 8px; }
 .um-pv-in .hp-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 14px 8px; }
 .um-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 0; }
-.um-acts .btn { padding: 0 10px; gap: 6px; }
-.um-acts .mi-ic { width: var(--ic-s); height: var(--ic-s); }
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */
 .um-inline.on { grid-template-rows: 1fr; opacity: 1; }
 .um-inline > div { overflow: hidden; min-height: 0; }

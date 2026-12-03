@@ -66,8 +66,8 @@
 .fr-foot { position: sticky; bottom: -14px; z-index: 2;   /* (above the menu's scroll-edge veils, z-index 1: the bottom veil is the menu's last child and reaches under this foot, and painted over its buttons) */
    display: flex; flex-direction: column; gap: 6px; margin: 0 -14px -14px; padding: 8px 14px 14px; background: var(--surface); box-shadow: 0 -1px 0 var(--hairline); }
 .fr-btns { display: flex; gap: 8px; }
-.fr-btns .btn { flex: 1 1 0; min-width: 0; }
-.fr-btns .btn.primary { flex: 2 1 0; }
+.fr-btns .ui-b { flex: 1 1 0; min-width: 0; }
+.fr-btns .ui-b-primary { flex: 2 1 0; }
 
 /* The scenarios: one compact row each (name, share, bar, chips, one line of why); a tap opens the card under it by the shared transform fold. */
 .fr-list, .fr-also { display: flex; flex-direction: column; gap: 8px; }
@@ -103,7 +103,7 @@
 .fr-kv dd { margin: 0; font-size: var(--fs-14); line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
 .fr-band { display: block; }
 .fr-acts { display: flex; }
-.fr-acts .btn { flex: 1; }
+.fr-acts .ui-b { flex: 1; }
 .fr-disc { display: flex; flex-direction: column; }
 .fr-dh { position: relative; display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 28px 0 0; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-14); font-weight: 600; text-align: left; cursor: pointer; }
 .fr-dh .fr-chev { right: 6px; top: 16px; }
@@ -134,8 +134,6 @@
 @media (max-width: 380px) { .fr-row { grid-template-columns: minmax(0, 1fr) 108px; } }
 
 /* The Tests card's second door (Readouts, last group) */
-.rp-fr-btn { display: inline-flex; align-items: center; gap: 8px; }
-.rp-fr-ic { width: var(--ic-s, 16px); height: var(--ic-s, 16px); flex: none; }
 
 /* Your readings (the review before the scenarios): every reading by step, each a button that opens its step. Unknown is shown, never hidden. */
 .fr-review { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

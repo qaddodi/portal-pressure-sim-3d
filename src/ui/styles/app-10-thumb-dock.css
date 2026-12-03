@@ -186,7 +186,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* Settings › "Frosted glass" off (html[data-noglass]): no live blur anywhere, which spares the GPU re-blurring the
    moving figure every frame. Cards and the figure's label pills turn solid instead. */
 :root[data-noglass] *, :root[data-noglass] *::before, :root[data-noglass] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:root[data-noglass] :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk, .toast) { background: var(--surface); }
+:root[data-noglass] :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk) { background: var(--surface); }
 :root[data-noglass] :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar, .pz-scales, .cl-glass) { --gl-glass: 0; background: var(--surface); }
 /* (The upright split sheet's two glass pieces: its own fill is none, the pieces carry the glass, so they turn solid with the rest.) */
 /* (The split sheet is its two pseudo-element cards, solid here; its own box is no third card behind them: with the blur off it showed as a second rounded panel round the tiles and the instrument card, Mohammad, 3 Nov 2026.) */
@@ -194,7 +194,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    (the lobule, a dive, a fade, a label across it), shows the solid look of Settings › Blur effect off instead of the browser's backdrop blur, so
    nothing over the moving figure is re-blurred by the browser on any frame. The teaching card's shade keeps a layer of its own the whole time,
    never made and dropped as its glass changes hands (the iPhone lost its outline, tabs and credit on that swap, 1 Nov). */
-:root:root :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk, .toast):not([data-gl]) { background: var(--surface); }
+:root:root :is(.sv-legend, .pz-fk, .pz .pz-fk.pz-fk):not([data-gl]) { background: var(--surface); }
 :root:root :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar, .pz-scales, .cl-glass):not([data-gl]) { background: var(--surface); }
 :root:root .pz-shade { will-change: transform; }
 /* Every glass's edge is the one glass's, drawn with it on the GPU (--glass-edge, glass-gl.js): the page's own border and box-shadow are taken off
@@ -227,7 +227,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto auto; gap: 10px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage > .chart-box.square { width: min(100cqw, max(100cqh - 24px, var(--stage-min))); }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { grid-row: 2; grid-column: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 2; grid-column: 1; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 3; display: flex; flex-wrap: nowrap; gap: 5px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 7px; gap: 2px; border-radius: var(--r-control); }
@@ -248,7 +248,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-kv { order: 0; flex: 1 1 auto; min-width: 0; gap: 12px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .hvpg-box,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-ir .hvpg-box { --cv-w: 100cqw; --cv-h: 100cqh; order: 1; width: auto; max-width: none; aspect-ratio: auto; flex: 1 1 0 !important; min-height: 130px !important; max-height: none; margin-inline: -10px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-bar > .btn { order: 1; margin-left: auto; min-height: 36px; padding-inline: 12px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] .hvpg-bar > .ui-b { order: 1; margin-left: auto; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb [data-pane="hvpg"] > .chart-side { order: 3; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) #app.thumb .instrument-workspace.sheet-half [data-pane="hvpg"] > .chart-side { display: none; }
 /* Doppler: the reading, the flow's direction and the waveform's name in the monitor's top strip, as on a slide's data card
@@ -294,7 +294,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > div { grid-column: span 2; }
 .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 3; }
-.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .chart-side > .btn { grid-row: 3; }
+.instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 3; }
 @container tpane (min-width: 450px) {
   .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .instrument-workspace.float-ui .dock-pane[data-pane="endoscopy"] > .instrument-view.nat[data-pane="endoscopy"] .endo-read > :is(div, :nth-child(n + 4)) { grid-column: span 1; }
@@ -476,8 +476,8 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* A disabled button with words reads clearly (sweep batches 02–03: "No fluid" white on pale blue at 1.9:1, "Band a column" at
    2.5:1, the small "A" at 1.7:1): flat, on the quiet surface, its words in the third ink (at least 4.5:1 on it in every theme),
    never faded. Only its look says it is off: no fill colour, no shadow, the not-allowed cursor. */
-:is(.btn, .ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled { opacity: 1; background: var(--surface-2); border-color: var(--border); color: var(--text-3); box-shadow: none; }
-:is(.btn, .ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled :is(svg, .ic) { opacity: .8; }
+:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled { opacity: 1; background: var(--surface-2); border-color: var(--border); color: var(--text-3); box-shadow: none; }
+:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled :is(svg, .ic) { opacity: .8; }
 
 /* The colour key in the top bar is never squeezed (16 Oct): its scale keeps its width, and so its numbers, on every phone,
    upright or sideways; the patient's name gives way instead (its short form, on up to two 12 px lines). */

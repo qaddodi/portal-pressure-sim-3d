@@ -2,6 +2,7 @@
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
 // tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
 import { Choice } from '../../surface/Choice.tsx';
+import { Seg } from '../../surface/Seg.tsx';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { latest, shownParams, useEngine } from '../../../engine/index.ts';
 import { useParamsTick } from '../../action/params.ts';
@@ -83,9 +84,7 @@ export function TipsView({ h }: { h: number }) {
           ? <Choice className="ir-chips" itemClass="ir-stent" label="Stent" value={at} items={ids.map((id) => ({ id, words: id }))} onPick={(id) => pick(id)} />
           : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{ids[0] ?? 'TIPS'}</span></div>}
         <span className="ir-status" data-sev={still ? 'caution' : 'none'}><span className="ir-status-t">{still ? 'No flow' : 'Patent'}</span></span>
-        <div className="pressure-switch ir-lens" role="group" aria-label="What the stent shows">
-          {MEASURE_TABS.map(([k, name]) => <button key={k} type="button" className="ps-btn" data-lens={k} aria-pressed={lens === k} onClick={() => setLens(k)}>{name}</button>)}
-        </div>
+        <Seg className="inst-seg ir-lens" label="What the stent shows" value={lens} onChange={setLens} options={MEASURE_TABS.map(([k, name]) => ({ value: k, label: name }))} />
         <button ref={more} type="button" className="ir-more" aria-label="More views" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="more" /></button>
         <div ref={menu} className="ir-menu" role="menu" aria-label="TIPS views" data-open={open ? 'true' : 'false'} inert={!open}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(true); } }}
