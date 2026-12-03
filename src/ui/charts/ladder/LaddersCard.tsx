@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chart, ChartEnv } from '../Chart.tsx';
+import { clock, type TimerId } from '../../../clock/frame.ts';
 import { engine } from '../../../engine/index.ts';
 import type { CopiedDeck } from '../../../decks/rw/types.ts';
 import type { RunSteps } from '../../../decks/rw/numbers.ts';
@@ -87,14 +88,39 @@ const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNod
  *  its words never under 12 px on the screen (where the scale would take them the picture is drawn in larger type, `--lad-s`, and scaled by the same k). The holder takes the scaled height (`.pz-cc` in the 2D sheet).
  *  The port had no such step: every chart stood at the instrument's full width inside a cell about a fifth narrower, over its neighbour and past the card's edge, with the unscaled height blank under it (Mohammad, 20 Nov, 11/14). */
 export function fitLadderChart(cc: HTMLElement): number | null {
+  const r = readLadderFit(cc);
+  return r ? writeLadderFit(cc, r) : null;
+}
+/** What a cell's fit finds, read and not yet written: the scale and the type to give it (null: nothing to fit). */
+export function readLadderFit(cc: HTMLElement): { ks: string; ss: string; s: number } | null {
   const p = cc.firstElementChild as HTMLElement | null;
   if (!p) return null;
   const s0 = parseFloat(cc.style.getPropertyValue('--lad-s')) || 1, W = cc.clientWidth, w0 = p.offsetWidth, f0 = (parseFloat(getComputedStyle(p).fontSize) || 0) / s0;
   if (!(W > 0 && w0 > 0 && f0 > 0)) return null;
-  const { k, s } = chartScale(W, w0, f0), ks = k.toFixed(4), ss = s.toFixed(4);
-  if (cc.style.getPropertyValue('--lad-k') !== ks) cc.style.setProperty('--lad-k', ks);
-  if (cc.style.getPropertyValue('--lad-s') !== ss) cc.style.setProperty('--lad-s', ss);
-  return +ss;
+  const { k, s } = chartScale(W, w0, f0);
+  return { ks: k.toFixed(4), ss: s.toFixed(4), s: +s.toFixed(4) };
+}
+/** Writes what `readLadderFit` found onto the cell's holder and gives the type's scale the cell draws its chart at. */
+export function writeLadderFit(cc: HTMLElement, r: { ks: string; ss: string; s: number }): number {
+  if (cc.style.getPropertyValue('--lad-k') !== r.ks) cc.style.setProperty('--lad-k', r.ks);
+  if (cc.style.getPropertyValue('--lad-s') !== r.ss) cc.style.setProperty('--lad-s', r.ss);
+  return r.s;
+}
+
+// The six cells fit again when their sizes change (an observer's pass, after the delivery). Each pass read its cell's box and wrote its holder before the next cell read, so every read came after a
+// write and the page recalculated its styles once for each cell, in each pass a redraw sets going: the layout effects of Sites slide 11 spent 3.6 s of 4.9 in those reads, 3 Dec, throttled run.
+// The cells that ask in the same frame now all read, then all write. (The first fit of a cell stays in its own layout effect: nothing shows unfitted.)
+const waiting = new Map<HTMLElement, (s: number) => void>();
+let waitingPass: TimerId | null = null;
+function fitTogether(cc: HTMLElement, apply: (s: number) => void): void {
+  waiting.set(cc, apply);
+  if (waitingPass) return;
+  waitingPass = clock.after(() => {
+    waitingPass = null;
+    const found = [...waiting].map(([el, fn]) => [el, fn, el.isConnected ? readLadderFit(el) : null] as const);
+    waiting.clear();
+    for (const [el, fn, r] of found) if (r) fn(writeLadderFit(el, r));
+  }, 0);
 }
 
 function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; chart: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode }) {
@@ -111,7 +137,8 @@ function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; 
       setBox((o) => (o === h ? o : h));
     };
     fit();
-    return observeThenFit([el, el.firstElementChild], fit);   // (the pass writes --lad-k and --lad-s on the holder it observes)
+    const off = observeThenFit([el, el.firstElementChild], () => fitTogether(el, (s) => setLad((o) => (o === s ? o : s))));   // (the pass writes --lad-k and --lad-s on the holder it observes)
+    return () => { off(); waiting.delete(el); };
   }, [r.f]);
   return <div ref={cc} className="pz-cc">{chart(r, healthy, lad, box || undefined)}</div>;
 }

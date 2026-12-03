@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { LOOK_IDS, type LookId } from '../../looks/looks.ts';
 import { useLookId as useAppLook } from '../../looks/use-look.ts';
 import { useUi } from '../ui-store.ts';
@@ -46,6 +47,38 @@ interface Props {
   every?: number;
 }
 
+// The charts ask to be measured when something around them changes (a box's size, a style on the card), a few at a time: fourteen on the ladders slide, each asking about five times as the cells fit. A measure
+// walks the zoom of every ancestor, and that read comes after the writes of everything before it, so each one made the page recalculate its styles (3.6 s of the 4.9 s of that slide's layout effects, throttled,
+// 3 Dec). The charts that ask in the same frame now all read, then all set what they read: one recalculation for the lot. (A chart's first measure stays in its own layout effect.)
+const asked = new Map<Element, () => () => void>();
+let askedPass: TimerId | null = null;
+function measureTogether(el: Element, read: () => () => void): void {
+  asked.set(el, read);
+  if (askedPass) return;
+  askedPass = clock.after(() => {
+    askedPass = null;
+    const found = [...asked].filter(([e]) => e.isConnected).map(([, r]) => r());
+    asked.clear();
+    for (const apply of found) apply();
+  }, 0);
+}
+
+// A chart's first measure waits for the rest of the commit it mounted in (every chart of a card mounts in one), and runs before the next paint: each chart's layout effect had put its own picture's box
+// in the page, so the read that followed it recalculated the whole page's styles and layout again, once for each chart (14 on the ladders slide: about 3.6 s of its 4.9 s of layout effects throttled, 3 Dec).
+// They all read once, then every chart takes its width in one synchronous render.
+const mounted: (() => () => void)[] = [];
+let mountedPass = false;
+function measureOnMount(read: () => () => void): void {
+  mounted.push(read);
+  if (mountedPass) return;
+  mountedPass = true;
+  queueMicrotask(() => {
+    mountedPass = false;
+    const applies = mounted.splice(0).map((r) => r());
+    flushSync(() => { for (const apply of applies) apply(); });
+  });
+}
+
 /** One chart: a box that takes its width from the card, a GPU canvas for the shapes and a text layer for the words. */
 export function Chart({ build, deps, label, tag = 'chart', className, painter: painterOut, glide = true, memo, readings, every = 0 }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -76,17 +109,20 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     setTool(!!el.closest('.t-card'));
     // The box's width in its own pixels. A card's fit (2D `--pz-fit`, `.pz-panel > *` and its kin: `zoom`) lays the contents out wider and zooms them down, and a rect is in screen pixels: drawn at
     // the rect's width the chart came out the zoom's share of the card (left-aligned, half empty) and then was zoomed down again, its words with it. Divide the zoom out.
-    const measure = () => { const z = fitOf(el); setW(ownWidth(el, z)); setFit(Math.round(z * 100) / 100); };   // (scaleOf: a card zoom is a transform: the rect is its multiple, the box's own width is not)
-    measure();
+    // (scaleOf: a card zoom is a transform: the rect is its multiple, the box's own width is not)
+    const read = () => { const z = fitOf(el), w = ownWidth(el, z); return () => { setW(w); setFit(Math.round(z * 100) / 100); }; };
+    const measure = () => { read()(); };
+    let alive = true;
+    measureOnMount(() => (alive ? read() : () => undefined));
     const offSync = onResync(measure);   // (a card that eases its pictures to a new size has every chart measure now, in the same task: layout/resync.ts)
-    const off = observeThenFit([el], measure);   // (a new width redraws the chart, which changes the height of the card around it: after the observer's delivery, never inside it)
+    const off = observeThenFit([el], () => measureTogether(el, read));   // (a new width redraws the chart, which changes the height of the card around it: after the observer's delivery, never inside it)
     // The card's fit (`--pz-fit`, written on the card's style) changes the zoom the box lives under WITHOUT changing the box's own size (the card's width is fixed): the observer above never fires, and a chart
     // measured under a zoom of 0.88 stayed laid out 1.13 times too wide after the fit went (cut at the right edge, its height overblown, the card sized to it). Look again when the card's style changes.
     const card = el.closest('.dk-card');
     let again: TimerId | null = null;
-    const mo = card && typeof MutationObserver === 'function' ? new MutationObserver((recs) => { if (!again && sizeStyleMoved(recs, el)) again = clock.after(() => { again = null; measure(); }, 0); }) : null;
+    const mo = card && typeof MutationObserver === 'function' ? new MutationObserver((recs) => { if (!again && sizeStyleMoved(recs, el)) again = clock.after(() => { again = null; measureTogether(el, read); }, 0); }) : null;
     mo?.observe(card!, { attributes: true, attributeFilter: ['style', 'class'], attributeOldValue: true, subtree: true });
-    return () => { mo?.disconnect(); clock.cancel(again); off(); offSync(); p.dispose(); painter.current = null; if (painterOut) painterOut.current = null; first.current = true; };
+    return () => { mo?.disconnect(); clock.cancel(again); off(); offSync(); asked.delete(el); alive = false; p.dispose(); painter.current = null; if (painterOut) painterOut.current = null; first.current = true; };
   }, [tag]);
 
   const lastKey = useRef('');

@@ -54,6 +54,9 @@ export function sizeStyleMoved(records: readonly MutationRecord[], host?: Elemen
     // A class on an ANCESTOR of the chart (`col`, `tool-open`, a layout step) switches a `zoom` rule on or off with no style written and no size of the box changed: the chart stood laid out for the
     // zoom it was measured under (Prehepatic 7: words 1.85 times their size once the card's zoom went). Only a class on the chart's own ancestors counts: a class elsewhere never moves its zoom.
     if (r.attributeName === 'class') return !!host && (r.target as Element).contains(host) && r.oldValue !== (r.target as Element).getAttribute('class');
+    // (A style written on something that does not hold the chart cannot move the zoom it lives under: the box's own size has its observer. The six ladder cells write --lad-k, --lad-s and the heads'
+    //  sizes on each other's parts, and every one of the card's fourteen charts measured itself again for each: 77 measures, each a walk of getComputedStyle up the page, 3 Dec.)
+    if (host && !(r.target as Element).contains(host)) return false;
     return stripped(r.oldValue) !== stripped((r.target as Element).getAttribute('style'));
   });
 }
