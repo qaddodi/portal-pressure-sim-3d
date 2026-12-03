@@ -31,7 +31,7 @@ const DECK_DATA: CopiedDeck = {
    "The APP is only a pressure, with no normal range and no filtration behind it. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
   ]
  ],
- "summary": "Why the abdominal perfusion pressure is the MAP minus the intra-abdominal pressure and not a measure of kidney function, how tense ascites, large-volume paracentesis, and carvedilol change it, and the Baveno VIII steps for HRS-AKI and before a TIPS.",
+ "summary": "Why the abdominal perfusion pressure is not a measure of kidney function, what moves it, and the Baveno VIII steps for HRS-AKI and before a TIPS.",
  "topic": "more",
  "short": "The kidney in cirrhosis",
  "head": "Kidney",

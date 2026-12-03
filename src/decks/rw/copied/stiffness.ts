@@ -58,7 +58,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "A recent meal and congestive hepatopathy from heart failure raise it. Presinusoidal resistance, as in schistosomiasis, keeps it low despite portal hypertension."
   ]
  ],
- "summary": "LSM by VCTE, spleen size and the platelet count against the portal pressure gradient, then five compensated patients at a first visit: the Baveno VIII LSM and platelet zones, the indeterminate zone, screening endoscopy, carvedilol, and the patients the rules do not fit.",
+ "summary": "Liver stiffness, spleen size and platelets against the portal pressure gradient, then five compensated patients at a first visit.",
  "slides": [
   {
    "id": "measure",

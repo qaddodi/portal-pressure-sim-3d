@@ -31,7 +31,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "Frailty or sarcopenia (4.19), an age ≥70 in refractory ascites (judged case by case, 6.8), a liver tumor off the stent tract (4.15) and an old episode of encephalopathy (6.15)."
   ]
  ],
- "summary": "Seven patients, one decision each: a bleed that qualifies and one that does not, a rebleed, ascites that returns, a failing liver, a congested heart, a past episode of encephalopathy, and an older, frail patient. Ends on a table of what the stent did and what was decided.",
+ "summary": "Seven patients, one decision each, ending on a table of what the stent did and what was decided.",
  "slides": [
   {
    "id": "pre",

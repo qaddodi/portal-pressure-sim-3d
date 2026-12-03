@@ -60,7 +60,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    ]
   ]
  ],
- "summary": "One man with cirrhosis over ten years: the tests that find CSPH and carvedilol at once, the first ascites, diuretics and a transplant referral, a variceal bleed and banding, rebleeding and TIPS, hepatic encephalopathy, and the transplant evaluation, with a decision at each step.",
+ "summary": "One man with cirrhosis over ten years, from the first test to transplant evaluation, with a decision at each step.",
  "slides": [
   {
    "id": "d0",

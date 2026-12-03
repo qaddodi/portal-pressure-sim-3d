@@ -8,7 +8,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
  "level": "core",
  "title": "Carvedilol, from the first visit to stopping",
  "minutes": 12,
- "summary": "Carvedilol through every stage: why not before CSPH, when to start it, who can forgo screening endoscopy, when to reduce or hold it and when to restart it, EVL after a bleed, a TIPS, and the HVPG that lets it stop.",
+ "summary": "Carvedilol through every stage of cirrhosis: when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
  "objectives": [
   "State when to start carvedilol, and why not before CSPH",
   "State who needs no screening endoscopy while taking carvedilol",

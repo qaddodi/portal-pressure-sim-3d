@@ -8,7 +8,7 @@ const DOPPLER_DATA: CopiedDeck = {
  "level": "advanced",
  "title": "Doppler of the portal system",
  "minutes": 14,
- "summary": "What Doppler measures in the portal and hepatic veins, and how to read a waveform in order: direction, velocity, shape. Five cases to interpret before the answer, from hepatofugal portal flow to TIPS stenosis, then a table that compares them.",
+ "summary": "How to read a portal or hepatic vein waveform in order: direction, velocity, shape. Five cases to interpret before the answer.",
  "objectives": [
   "Interpret normal portal and hepatic vein Doppler: direction, velocity and waveform",
   "Tell hepatofugal flow, portal vein thrombosis, Budd–Chiari syndrome and right heart failure apart",

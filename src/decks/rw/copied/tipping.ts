@@ -36,7 +36,7 @@ const TIPPING_DATA: CopiedDeck = {
   "Say why infection matters in CSPH, and the HVPG at which abdominal surgery carries a higher risk",
   "Explain what dental care and long-term antibiotics can and cannot prevent"
  ],
- "summary": "A man with CSPH can stay compensated for years, until a second hit precipitates decompensation: a liver injury, an infection or surgery. What each does, what dental care may prevent, and why no long-term antibiotic is started after the first decompensation only to prevent the next.",
+ "summary": "A man with CSPH can stay compensated for years, until a second hit: a liver injury, an infection or surgery. What each does, and what may prevent it.",
  "checks": [
   [
    "Which events can precipitate decompensation in a compensated patient with CSPH?",

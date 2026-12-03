@@ -31,7 +31,7 @@ const DECK_DATA: CopiedDeck = {
    "A lower blood volume means a lower portal inflow."
   ]
  ],
- "summary": "Why cirrhosis raises the cardiac output and the heart rate and lowers the arterial pressure, how splanchnic vasodilation raises the portal pressure, what a 1 L blood loss does to both, and why overtransfusion raises the portal pressure.",
+ "summary": "Why cirrhosis raises the cardiac output and lowers the arterial pressure, how that drives the portal pressure, and what blood loss and transfusion do to it.",
  "topic": "more",
  "short": "The circulation in cirrhosis",
  "head": "Hyperdynamic",

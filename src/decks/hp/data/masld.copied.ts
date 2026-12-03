@@ -33,7 +33,7 @@ const DECK_DATA: CopiedDeck = {
   "Use ANTICIPATE-NASH instead of the {fact:stiffness.cutoff-25-kpa} rule at a BMI ≥30",
   "State which drugs are safe in MASLD cirrhosis, and what a falling LSM after weight loss means"
  ],
- "summary": "MASLD cirrhosis with obesity, where part of the resistance is presinusoidal and the HVPG underestimates the portal pressure gradient: what to measure, how a BMI ≥30 changes the liver stiffness rule, what weight loss may do, and which drugs and alcohol advice apply.",
+ "summary": "MASLD cirrhosis with obesity: what to measure when the HVPG underestimates the portal pressure gradient, and which rules and advice apply.",
  "checks": [
   [
    "A woman with MASLD cirrhosis and a BMI of 35 has an HVPG of 11 mmHg and a PPG of 14 mmHg. Which measurement better reflects the true gradient, and does the HVPG still count?",

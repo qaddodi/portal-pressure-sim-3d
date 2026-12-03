@@ -31,7 +31,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "TIPS venography with the portosystemic gradient. Doppler can miss a stenosis."
   ]
  ],
- "summary": "TIPS from the indication to the follow-up: preemptive, rescue, salvage and elective stents, who should be prepared or turned away, the placement and the PPG after it, the width, encephalopathy and its reduction, the DIPS and TIPS against balloon-occluded retrograde transvenous obliteration (BRTO). Ends on a table of what each state does to the PPG and the liver.",
+ "summary": "TIPS from the indication to the follow-up: who should get one, how it is placed and sized, and how to follow it when the stent narrows or HE appears.",
  "sections": [
   [
    "Choosing the patient",

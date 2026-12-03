@@ -31,7 +31,7 @@ const DECK_DATA: CopiedDeck = {
    "Portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt (9.34)."
   ]
  ],
- "summary": "A child with chronic PVT: cavernous transformation, the normal HVPG and high PPG, liver and spleen stiffness that cannot be relied on alone, the meso-Rex bypass and its effect on hepatic blood flow, and the distal splenorenal shunt (DSRS) when a bypass is not feasible.",
+ "summary": "A child with chronic portal vein thrombosis: what the numbers and stiffness show, the meso-Rex bypass, and the shunt to use when a bypass is not feasible.",
  "topic": "more",
  "short": "Pediatric PVT: Meso-Rex bypass",
  "head": "Rex bypass",

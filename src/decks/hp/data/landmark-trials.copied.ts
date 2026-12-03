@@ -39,7 +39,7 @@ const DECK_DATA: CopiedDeck = {
   "Test a patient against a trial's rules; say which the model cannot check",
   "Say when Baveno VIII accepts an HVPG fall as a surrogate; match trials to statements"
  ],
- "summary": "The trials behind beta-blockers in CSPH, restrictive transfusion, early TIPS, TIPS for recurrent ascites and rifaximin before a TIPS, in the order a patient meets them. For each, who was enrolled, the treatment on the model, and what the trial found.",
+ "summary": "The trials behind beta-blockers, restrictive transfusion, early TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
  "checks": [
   [
    "Which trial supports a beta-blocker in compensated cirrhosis with CSPH, and what did it prevent?",

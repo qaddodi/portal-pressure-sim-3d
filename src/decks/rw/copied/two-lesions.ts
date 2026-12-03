@@ -31,7 +31,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "The IVC pressure at the hepatic vein outlet and the right atrial pressure."
   ]
  ],
- "summary": "One man with cirrhosis and CSPH gets an occlusive portal vein clot, then constrictive pericarditis, then loses each lesion in turn. The clot raises the PPG and lowers the HVPG, congestion lowers both gradients, and together they pull the HVPG well under the CSPH line and leave the PPG where it began.",
+ "summary": "One man with cirrhosis and CSPH gets a portal vein clot, then constrictive pericarditis, then loses each lesion in turn. Read the HVPG and the PPG at every step.",
  "slides": [
   {
    "id": "base",

@@ -67,7 +67,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    ]
   ]
  ],
- "summary": "One acute variceal bleed from rupture to TIPS: early shock with a normal hemoglobin, octreotide and volume before endoscopy, restrictive transfusion, band ligation and a preemptive TIPS; then rebleeding by day 5, the stent or balloon bridge, and the rescue TIPS.",
+ "summary": "One acute variceal bleed from rupture to TIPS, and what to do if it bleeds again.",
  "slides": [
   {
    "id": "before",

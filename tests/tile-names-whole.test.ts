@@ -18,9 +18,9 @@ test('every varix reading has its own short name: no two share one', () => {
   }
 });
 
-test('a varix reading says which varix: the gastric one "Fundal varix", the esophageal one "Esoph. varix"', () => {
+test('a varix reading says which varix: the gastric one "Fundal varix", the esophageal one "Esophageal varix"', () => {
   assert.equal(name((TILE as Record<string, T>).gv!), 'Fundal varix');
-  assert.equal(name((TILE as Record<string, T>).varix!), 'Esoph. varix');
+  assert.equal(name((TILE as Record<string, T>).varix!), 'Esophageal varix');
 });
 
 test('no reading is named by a single word of another reading on the same slide (the "Fundal" + "Varix" split)', () => {
