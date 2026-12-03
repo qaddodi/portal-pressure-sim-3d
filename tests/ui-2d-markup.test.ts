@@ -37,3 +37,9 @@ test('no old card class names are left in the cards (dk-kicker, dk-title, dk-bod
     for (const old of ['dk-kicker', 'dk-title', 'dk-body', 'dk-eq', 'dk-btn', 'dk-ladder', 'dk-row']) assert.ok(!t.includes(old), `${f} still uses ${old}`);
   }
 });
+
+test('the CASE kicker is centred over the centred case words, and nothing in the cascade puts it back at the left (3 Dec)', () => {
+  const css = ['src/ui/styles/app-04-presenter.css', 'src/ui/css3d-over-2d.css', 'src/ui/humanized.css', 'src/ui/deck-ui.css'].map(src).join('\n');
+  assert.match(css, /\.pz-case \.pz-case-tag[^{]*\{[^}]*align-self:\s*center/);
+  assert.match(css, /\.pz-case-p \{[^}]*text-align:\s*center/);
+});

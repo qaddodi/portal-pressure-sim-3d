@@ -383,6 +383,7 @@
 @media (prefers-reduced-transparency: reduce) { .pz-case { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .pz-case { translate: none; } }
 .pz-case-tag { --site: var(--accent); align-self: center; font-size: calc(var(--s-body) * 1.15); }
+.pz-case .pz-case-tag { align-self: center; }   /* (centred over the centred words, 3 Dec: .pz-site's flex-start came later in the bundle and won; this only out-ranks it, size and look untouched) */
 .pz-case { --case-max: 2.5; }
 .pz.stack .pz-case { --case-max: 2; }   /* (a phone: the case words a fifth smaller, so the card no longer fills the screen) */
 /* An upright tablet: the case card is the teaching card's width (70%, centred as it is), as tall as its words need, centred both ways (Mohammad, 17 Oct). */
