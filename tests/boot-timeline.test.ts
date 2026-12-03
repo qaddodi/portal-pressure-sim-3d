@@ -111,3 +111,15 @@ test('no slow background step reads zero rows, and a browser with no long-task o
   assert.doesNotMatch(text, /slot:upload · worst/);
   assert.match(bootLines({ ...d, slots: [] }).join('\n'), /slow background steps[^\n]*: 0/);
 });
+
+test('a late program that has an earlier namesake says which parts of its cache key the namesake lacks', async () => {
+  const { keyDifference, lateProgramCheck, resetLateWatch, armLateWatch } = late;
+  assert.equal(keyDifference('a,b,c d', 'a,b'), 'c d');
+  assert.equal(keyDifference(undefined, 'a'), 'no key');
+  resetLateWatch(); setRenderer({ info: { programs: [{}] } } as never); armLateWatch();
+  const p = [{ name: 'circuit resistors', cacheKey: 'x,srgb,OPAQUE' }];
+  assert.equal(lateProgramCheck(p, 'body', 1, 1), null);
+  p.push({ name: 'circuit resistors', cacheKey: 'x,linear,OPAQUE' });
+  assert.equal(lateProgramCheck(p, 'circuit', 1, 2)!.differs, 'linear');
+  setRenderer(null);
+});
