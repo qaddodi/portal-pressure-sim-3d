@@ -488,7 +488,7 @@
   "long-line": 20
  },
  "src/ui/menu/swipe.copied.js": {
-  "layout-read": 1
+  "layout-read": 3
  },
  "src/ui/readings/copied/fold-slide.copied.js": {
   "layout-read": 1,
@@ -532,6 +532,9 @@
  },
  "src/ui/tests/copied/freewheel.copied.js": {
   "long-line": 1
+ },
+ "src/ui/tests/copied/hand-over.copied.js": {
+  "layout-read": 1
  },
  "src/ui/tests/copied/hvpg-clock.copied.js": {
   "long-line": 4
