@@ -1,23 +1,48 @@
 # Nightly record
 
-One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks passed (every talk since 1 Dec: the core twelve and the other thirty) and the full suite had 0 failing. A red night is one thread. Times are Eastern.
+One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks passed (every talk since 1 Dec: the core twelve and the other thirty), the full suite had 0 failing and no test skipped that `tests/may-skip.json` does not allow. A red night is one thread. Times are Eastern.
 
-**Latest: RED** at 552adb28, 2 Dec 3:21 AM.
+**Latest: RED** at e42cf185, 3 Dec 3:27 AM.
 
-| Night | Commit | Result | No size change | Nothing outside its card | Every tube smooth | Nothing asks unprompted | Full suite |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 Dec 3:21 AM | 552adb28 | RED | pass | pass | pass | pass | 8 failing of 7306 (33 min) |
-| 1 Dec 3:21 AM | ded4d3a1 | RED | pass | pass | pass | pass | 12 failing of 6842 (33 min) |
-| 30 Nov 3:17 AM | fe6dc465 | RED | pass | pass | pass | pass | 8 failing of 6865 (30 min) |
-| 29 Nov 3:17 AM | 3826d00c | RED | pass | pass | pass | pass | 13 failing of 6805 (30 min) |
+| Night | Commit | Result | No size change | Nothing outside its card | Every tube smooth | Nothing asks unprompted | Full suite | Skips |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 Dec 3:27 AM | e42cf185 | RED | pass | pass | pass | pass | 9 failing of 7788 (43 min) | 109 (108 UNEXPECTED) |
+| 2 Dec 3:21 AM | 552adb28 | RED | pass | pass | pass | pass | 8 failing of 7306 (33 min) | not recorded |
+| 1 Dec 3:21 AM | ded4d3a1 | RED | pass | pass | pass | pass | 12 failing of 6842 (33 min) | not recorded |
+| 30 Nov 3:17 AM | fe6dc465 | RED | pass | pass | pass | pass | 8 failing of 6865 (30 min) | not recorded |
+| 29 Nov 3:17 AM | 3826d00c | RED | pass | pass | pass | pass | 13 failing of 6805 (30 min) | not recorded |
 
-## Failing in the latest night (8)
+## Failing in the latest night (9)
 
-- `tests/card-occ.test.ts:15`  the note rides above the card by `translate` (it glides with the card), its transition names translate and never bottom, and its rect for the figure's names includes the lift
-- `tests/card-occ.test.ts:24`  the zoom pill rides above the card as it does above a Tests sheet
-- `tests/css-cascade.test.ts:24`  an absolute or fixed element with left and right both set and width auto stretches across: only the listed bars may
-- `tests/no-pop.test.ts:17`  (a) hidden, style.display, style.visibility and .remove() only in fade.tsx or the listed files, and the counts only go down
-- `tests/no-pop.test.ts:47`  (b) a 3D-owned `display: none` under a state selector has an opacity ease on that class, or is listed
-- `tests/no-snap-scene.test.ts:14`  a ternary uniform, opacity or alpha write in src/scene has a named driver (tests/snap-allow.json)
-- `tests/source-grep-ratchet.test.ts:15`  the repo stays inside the allowance (tests/source-grep-allow.json only goes down; a listed-nowhere test file has none)
-- `tests/webgl-budget.test.ts:20`  only the charts' drawer asks a canvas for a WebGL context, or makes an OffscreenCanvas
+- `tests/acronym-first-use.test.ts:39`  every talk spells out BRTO, BATO, PARTO and CARTO at first use: on screen, in the speaker notes and in the say lines
+- `tests/ascites-hull.test.ts:109`  budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallocated
+- `tests/cards-always-up.test.ts:28`  the tours carry a pair at hundreds of stops (what the sweep stands for)
+- `tests/controls-effect-a.test.ts:13`  every deck with a live control is in one share
+- `tests/controls-effect-e.test.ts:6`  share 5: every button and slider changes what the slide shows (shunts, stiffness, ascites, hyperdynamic, tipping)
+- `tests/deck-author-guide.test.ts:104`  the facts the guide states are the code's: the deck count, the display and glue tokens, the stain slides
+- `tests/histories.test.ts:18`  the files that ship are what the courses play on the engine pinned here
+- `tests/micro-step-budget.test.ts:16`  the hepatocyte cell data is built in many short steps, none over the budget
+- `tests/tutorial.test.ts:90`  the numbers in tutorial/data.json are what the model gives now
+
+## Skipped in the latest night, and not allowed to (108)
+
+- `tests/card-zoom-sharp.test.ts`  the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing  (the swap is off (LAID_ZOOM))
+- `tests/fingerprint.test.ts`  with another engine's sin and cos (one ulp on every result) the baked weld plan is still the plan for this network  (no baked weld plan (npm test bakes it))
+- `tests/glsl-compile.test.ts`  vessel · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  vessel (GLOW) · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  vessel (SHADOW) · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  vessel (VEIL) · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  skin (SKIN_COPY) · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  skin (SKIN_COPY) · double-sided · blended #2 compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  skin (SKIN_COPY) · double-sided · blended #3 compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  skin (SKIN_COPY, GLOW) · double-sided · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  suture:REX:1 · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  ink (INK_EDGE) · back faces · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  organ wash · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  gut-depth · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  cel ink (INK_EDGE) · back faces · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  cel toon · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  cel toon · blended #2 compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  ink (INK_EDGE, INK_SEAT) · back faces · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  organ wash (VERTEX_INK) · blended compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
+- `tests/glsl-compile.test.ts`  cel ink (INK_EDGE) · back faces · blended #2 compiles and links in glslang  (glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run)
