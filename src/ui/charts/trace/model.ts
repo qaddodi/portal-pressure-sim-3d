@@ -114,7 +114,7 @@ export type Layout = ReturnType<typeof layoutTalk>;
  * treatments' runs (rx-bands.js bandRuns). The box's height is the card's, so the chart budgets what it is given. Its parts, in the order they give way:
  *  1. The stage names stand level over the plot while they fit in the room the plot can spare ('names'). Else
  *  2. the steps ('steps'): each state a numbered ring on its line at the top of the plot, and the caption of the latest only.
- *  3. The two readings rows under the plot go one at a time (the gap row, then the HVPG row) when the plot would be under plotMinOf.
+ *  3. The gap row under the plot goes when the plot would be under plotMinOf; the HVPG row stays (the data card's header does not repeat the HVPG).
  */
 export function layoutTalk({ pts, W, HT, fs, runs = [], gapName = 'PV − WHVP', tw = textW }: LayoutIn) {
   const n = pts.length, last = n - 1, narrow = W < 420, lineH = fs + 3;
@@ -160,7 +160,9 @@ export function layoutTalk({ pts, W, HT, fs, runs = [], gapName = 'PV − WHVP',
   let mode: 'names' | 'steps' = 'names', rows = 2, P = plotFor(namesH, 2);
   if (!namesWhole || P.B - P.T < plotMin) {
     mode = 'steps';
-    for (const k of [2, 1, 0]) { rows = k; P = plotFor(stepsH, k); if (P.B - P.T >= plotMin) break; }
+    // (The HVPG row never goes: it is the chart's argument, and the data card's header leaves the HVPG out because this row prints it, 3 Dec 2026. A box too short even for it
+    //  keeps the row and a shorter plot, as a box too short for the plot already does below.)
+    for (const k of [2, 1]) { rows = k; P = plotFor(stepsH, k); if (P.B - P.T >= plotMin) break; }
   }
   const { pTop, T } = P; let { B } = P;
   if (B - T < 2.4 * fs) B = T + 2.4 * fs;   // (a box too short for even the plot: it keeps a plot, and the words under it run past the foot)

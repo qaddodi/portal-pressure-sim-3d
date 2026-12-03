@@ -51,3 +51,40 @@ test('the talk-long Trace and the HVPG tracing leave the HVPG out of their heade
   }
   assert.deepEqual(shownBy({ tool: { kind: 'trace', range: 'beats' } }), []);
 });
+
+// The Trace card's header leaves the HVPG out because the chart's readings row prints it, so the row can never be the thing that gives way: the latest state's HVPG is printed on every
+// talk-long Trace slide of every talk, at every phone, tablet and Mac width, and in every box height from a very short one to a tall one.
+import { traceFrame } from '../src/ui/charts/trace/frame.ts';
+import { chainFor } from '../src/ui/charts/trace/data.ts';
+import { f1 } from '../src/ui/charts/trace/model.ts';
+import { ctxOf } from './charts-helpers.ts';
+import { copiedDecks, resultsOf, stateOfSlides } from './helpers-deck-chain.ts';
+import type { TextShape } from '../src/ui/charts/scene.ts';
+
+test('every talk-long Trace slide prints its latest HVPG under the plot, at every width and box height', async () => {
+  let slides = 0, frames = 0;
+  for (const d of await copiedDecks()) {
+    const idx = d.slides.flatMap((s, i) => {
+      const t = (s.tool ?? {}) as { kind?: string; range?: string; style?: string };
+      return t.kind === 'trace' && t.range === 'talk' && t.style !== 'milestones' ? [i] : [];
+    });
+    if (!idx.length) continue;
+    const results = await resultsOf(d, idx.at(-1)), stateOf = stateOfSlides(d.slides as never);
+    for (const i of idx) {
+      const s = d.slides[i] as { id: string; tool: Record<string, unknown> };
+      const chain = chainFor(d.slides as never, stateOf, results.map((r) => r && { fp: r.fp as never, params: r.params }), i, s.tool as never);
+      if (!chain.length) continue;
+      slides++;
+      for (const [w, dev] of [[300, 'phone-portrait'], [358, 'phone-portrait'], [440, 'phone-portrait'], [700, 'tablet-portrait'], [900, 'desktop']] as const) {
+        for (const height of [undefined, 120, 180, 240, 320, 480]) {
+          const f = traceFrame({ pts: chain, bands: s.tool.bands as never, gap: s.tool.gap as never, height }, ctxOf('light', w, dev));
+          const said = f.shapes.filter((x): x is TextShape => x.k === 'text');
+          frames++;
+          assert.ok(said.some((x) => x.s === 'HVPG' && x.anchor !== 'middle'), `${d.id}/${s.id} ${w}x${height}: no HVPG row`);
+          assert.ok(said.some((x) => x.s === f1(chain.at(-1)!.fp.hvpg) && x.anchor === 'middle'), `${d.id}/${s.id} ${w}x${height}: the latest HVPG ${f1(chain.at(-1)!.fp.hvpg)} is not printed`);
+        }
+      }
+    }
+  }
+  assert.ok(slides >= 4 && frames >= 100, `${slides} slides, ${frames} frames`);
+});

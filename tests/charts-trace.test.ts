@@ -26,11 +26,13 @@ test('the layout equals the 2D chart\'s own: mode, rows, plot, names, bars, step
     const Lo: any = layoutTalk({ pts: PTS, W, HT, fs, runs: RUNS, gapName: 'PV − WHVP', tw: textW }), want = TWO[`${W}x${HT}x${fs}`];
     const got: any = { ...Lo }; delete got.X; delete got.Y; delete got.rowTop; delete got.footer;
     got.X = PTS.map((_, i) => Lo.X(i)); got.Y = [0, 10, 20].map(Lo.Y);
+    // (3 Dec 2026: 2D's short box gave up both readings rows; here the HVPG row stays, as the data card's header no longer says the HVPG: tests/data-card-no-repeats.test.ts)
+    if (W === 330 && HT === 200) { assert.equal(got.rows, 1, 'a short box keeps its HVPG row'); assert.deepEqual(got.rowDefs.map((d: [string]) => d[0]), ['hv']); continue; }
     assert.deepEqual(plain(got), want, `${W}x${HT}x${fs}`);
   }
   assert.equal(TWO['900x420x12'].mode, 'names');
   assert.equal(TWO['300x420x13'].mode, 'steps');
-  assert.equal(TWO['330x200x13'].rows, 0, 'a short box gives up its readings rows');
+  assert.equal(TWO['330x200x13'].rows, 0, '2D\'s short box gave up its readings rows (here the HVPG row stays)');
 });
 
 test('the pieces equal 2D\'s: milestone names, wrapped names, visits, spans, the names kept clear, the chain of states', () => {
