@@ -69,3 +69,27 @@ test('the swing and tilt are shelved (Mohammad, 24 Nov): the chase is square on 
   assert.equal(CHASE_TILT, false);
   for (let i = 0; i <= 20; i++) { const p = hvpgChase(i / 20)!; assert.equal(p.yaw, 0); assert.equal(p.pitch, 0); }
 });
+
+// ---- Q3 (Mohammad, 3 Dec, "fit yes"): the chase fitted to the room the cards leave ----
+import { chaseRoomScale, CHASE_ROOM_REF } from '../src/scene/camera/chase.ts';
+test('the chase fills the same share of every screen\'s room as on the approved iPhone: unchanged on the phones, closer on a Mac and an iPad, and the wedge stretch always inside the room', () => {
+  const ref = CHASE_ROOM_REF;
+  assert.equal(chaseRoomScale({ w: ref.w, h: ref.h }, ref.vpH), 1, 'the approved phone is unchanged');
+  const r3 = route3d('hvpg')!, d = r3.tipD(1), R = r3.lumen(r3.route.free) * UNITS_PER_SCENE;
+  const end = r3.route.parts.find((q) => q.id && d <= q.d1 + 1e-6 && d >= q.d0 - 1e-6)?.d1 ?? r3.route.total, aheadD = d + Math.min(R * AHEAD_RADII, (end - d) * 0.6);
+  /** The wedge stretch's height as a share of the room's limiting side, and whether every point stands inside the room. */
+  const share = (vpW: number, vpH: number, room: { w: number; h: number }) => {
+    const p = hvpgChase(1)!, dist = p.dist * chaseRoomScale(room, vpH), cam = new PerspectiveCamera(p.fov, vpW / vpH, 0.01, 100);
+    cam.position.set(p.target[0], p.target[1], p.target[2] + dist); cam.lookAt(p.target[0], p.target[1], p.target[2]); cam.updateMatrixWorld();
+    const pts = [d, aheadD, d - R * BEHIND_RADII].map((at) => r3.point(Math.min(r3.route.total, Math.max(0, at)), new Vector3()).project(cam)).map((v) => ({ x: (v.x * vpW) / 2, y: (v.y * vpH) / 2 }));
+    const span = Math.max(Math.max(...pts.map((q) => q.y)) - Math.min(...pts.map((q) => q.y)), 1e-9);
+    const spanX = Math.max(...pts.map((q) => q.x)) - Math.min(...pts.map((q) => q.x));
+    return { k: Math.max(span / room.h, spanX / room.w), inside: pts.every((q) => Math.abs(q.x) < room.w / 2 && Math.abs(q.y) < room.h / 2) };
+  };
+  const phone = share(402, 874, { w: ref.w, h: ref.h });
+  for (const [name, w, h, room] of [['Pro Max', 440, 956, { w: 440, h: 306 }], ['Mac', 1440, 900, { w: 898, h: 795 }], ['Mac pair', 1440, 900, { w: 572, h: 892 }], ['iPad', 1180, 820, { w: 688, h: 721 }]] as const) {
+    const s = share(w, h, room);
+    assert.ok(s.inside, `${name}: the wedge, the balloon and the vein ahead inside the room`);
+    assert.ok(s.k <= phone.k * 1.02 && s.k >= phone.k * 0.6, `${name}: the stretch fills ${(s.k * 100).toFixed(0)} % of its room's limiting side, the phone ${(phone.k * 100).toFixed(0)} %`);
+  }
+});
