@@ -37,7 +37,7 @@ export function initTopbarMotion() {
   const row = bar.querySelector('.sb-right');
   if (row && !row.querySelector(':scope > .tb-face')) {
     const f = document.createElement('span');
-    f.className = 'tb-face'; f.setAttribute('aria-hidden', 'true');
+    f.className = 'tb-face'; f.setAttribute('data-glass', ''); f.setAttribute('aria-hidden', 'true');
     row.prepend(f); row.classList.add('has-face');
   }
   const lens = row && row.querySelector(':scope > .lens-btn');
@@ -151,7 +151,7 @@ export function initTopbarMotion() {
     const mid = p - 2 * R;
     const mk = (clip, width = p) => {
       const g = face.cloneNode(false);
-      g.dataset.ghost = ''; g.setAttribute('aria-hidden', 'true');
+      g.dataset.ghost = ''; g.removeAttribute('data-glass');   /* (a ghost piece is never glass, glass.css) */ g.setAttribute('aria-hidden', 'true');
       Object.assign(g.style, { width: `${width}px`, clipPath: clip, willChange: 'transform' });
       face.after(g);
       return g;
@@ -196,7 +196,7 @@ export function initTopbarMotion() {
       const paints = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none';
       if (paints) {
         lent = document.createElement('span');
-        lent.className = 'tb-face tb-face-lent'; lent.setAttribute('aria-hidden', 'true');
+        lent.className = 'tb-face tb-face-lent'; lent.setAttribute('data-glass', ''); lent.setAttribute('aria-hidden', 'true');
         const look = {};
         for (const k of LOOK) look[k] = cs[k];
         Object.assign(lent.style, look, { position: 'absolute', zIndex: '-1', left: '0', top: '0', bottom: '0', width: '100%', pointerEvents: 'none', margin: '0', padding: '0' });

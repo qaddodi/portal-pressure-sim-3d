@@ -20,6 +20,7 @@ change is added here in the same push.
 
 Glass is the one owner exception to the usual "no glassmorphism" advice: cards, the bar and sheets are frosted like 2D's (owner, 19 Nov).
 Keep it, but never add new glass surfaces or glows beyond it.
+Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (Panel, Menu, Dialog and CardFrame do it for their box; a bar, plate, card or note a component draws sets it itself), and `glass.css` has one rule per state (blur, reduced transparency, blur off, both) that reads it. A new surface is frosted in all four by wearing the attribute; tests/glass.test.ts lists every site.
 
 ## 1. Before you design anything
 

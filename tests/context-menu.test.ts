@@ -141,7 +141,7 @@ test('the menu is a ruled list in the app\'s tokens: no icons, pills, dots or un
   assert.match(css, /font: 600 17px\/1\.25 var\(--font-display\)/);
   assert.ok(!/(^|[^-])#[0-9a-fA-F]{3,6}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'colours are tokens');
   assert.match(css, /animation: fcm-in var\(--d-small\)/); assert.match(css, /transition: opacity var\(--d-flip\)/);
-  assert.match(src('src/ui/glass.css'), /\.menu, \.fcm,/, 'it wears the one glass');
+  assert.match(src('src/ui/shell/context-menu/ContextMenu.tsx'), /<div ref=\{ref\} data-glass className=\{`fcm/, 'it wears the one glass (data-glass, glass.css)');
   const tsx = src('src/ui/shell/context-menu/ContextMenu.tsx');
   assert.ok(!/<Icon|<I /.test(tsx), 'words only');
   assert.ok(!/setHand|setOrbit|sceneApi\.(zoom|pan|camera)/.test(tsx), 'the menu never touches pan or zoom');
@@ -322,7 +322,7 @@ test('on the thumb dock the sheet rests above the dock and its view switch, as e
   // and the glass is never its own scroller: a scrolling glass draws no blur (owner, 1 Dec: "right click menu should be glass/blur too"); it stands as the Search menu does
   const menu = /\.fcm \{([^}]*)\}/.exec(css)?.[1] ?? '';
   assert.match(menu, /overflow: hidden/); assert.ok(!/overflow-y: (auto|scroll)/.test(menu), 'the glass itself does not scroll');
-  assert.match(src('src/ui/glass.css'), /\.menu, \.fcm, \.umenu/, 'it wears the one glass, the same list as every menu');
+  assert.match(src('src/ui/surface/Menu.tsx'), /className=\{cn\} data-glass /, 'it wears the one glass, as every menu does (data-glass on the shell\'s box and on the context menu\'s)');
 });
 
 test('a phone has no menu: the long press opens the card as before; Mac and iPad keep the menu', () => {

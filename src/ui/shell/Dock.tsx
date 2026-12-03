@@ -3,15 +3,15 @@ import { ViewPills, StainPill } from './TopBar.tsx';
 import { Timeline, Readouts } from './PlayBar.tsx';
 import { ThumbBar } from './ThumbBar.tsx';
 
-export function Dock({ thumb }: { thumb: boolean }) {
+export function Dock({ thumb, caseOn }: { thumb: boolean; caseOn: boolean }) {
   return (
     <div className="vdock float-ui stage-blocker" id="vdock" data-safe="bottom">
-      <span className="vd-face" aria-hidden="true" />
-      <div className="nb-views" id="nbViews" data-safe="bottom" data-safe-pad="12"><span className="vp-face" aria-hidden="true" /><ViewPills /></div>
+      <span className="vd-face" data-glass aria-hidden="true" />
+      <div className="nb-views" id="nbViews" data-safe="bottom" data-safe-pad="12"><span className="vp-face" data-glass aria-hidden="true" /><ViewPills /></div>
       <StainPill />
       <div className="stage-bar bottom" id="stageBottom"><Timeline phone={thumb} /></div>
       <Readouts />
-      {thumb && <ThumbBar />}
+      {thumb && <ThumbBar glass={caseOn} />}
     </div>
   );
 }

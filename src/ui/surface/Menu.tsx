@@ -175,7 +175,7 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const style: CSSProperties = { ...(skin === 'jump' && !sheet ? FROM_CORNER : {}), ...(onBack && geo && pg.shown ? { height: geo.h } : {}) };
   const cn = [s.base, cls, sheet && s.sheet, leaving && s.leaving, pushed && 'pushed', extraCls, 'sf-menu'].filter(Boolean).join(' ');
   const menu = (
-    <div ref={ref} id={menuDomId(id)} className={cn} role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
+    <div ref={ref} id={menuDomId(id)} className={cn} data-glass role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
       inert={!open} style={style} onKeyDown={onKeyDown} {...data}>
       {onBack ? <div className="menu-root" inert={pushed}>{rows}</div> : rows}
       {onBack && pg.shown && kept.current && <MenuPageView page={kept.current} pushed={pushed} geo={geo} leaving={leaving} onBack={onBack} onClose={close} />}

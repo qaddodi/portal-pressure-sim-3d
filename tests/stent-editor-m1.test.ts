@@ -95,7 +95,7 @@ test('the card that holds the editor stands up to 560 px tall on a side card, so
 
 test('the action card\'s height glides when its content changes height: the paper is a plate scaled by a transform, the words ride on a sheet, the first frame is written inline, nothing animates a layout property', () => {
   const card = read('src/ui/action/ActionCard.tsx');
-  assert.match(card, /<i ref=\{plate\} className="ac-plate" aria-hidden="true" \/>/);
+  assert.match(card, /<i ref=\{plate\} className="ac-plate" data-glass aria-hidden="true" \/>/);
   // (the one height glide, surface/height-glide.ts, over the copied frames of 2D card-glide.js)
   const glide = read('src/ui/surface/height-glide.ts'), frames = read('src/ui/treat/card-glide.copied.ts');
   assert.match(frames, /scaleY\(\$\{k\.toFixed\(4\)\}\)/);
@@ -112,7 +112,7 @@ test('the action card\'s height glides when its content changes height: the pape
   assert.doesNotMatch(bodyOf(actionCss, '.ac-card'), /background:|box-shadow:|opacity:/, 'the card itself is clear; its plate and words carry the fade, so the frost is drawn while it fades');
   assert.match(actionCss, /\.ac-card\[data-bottom\] > \.ac-plate \{ transform-origin: 50% 100%; \}/);
   assert.match(actionCss, /\.ac-card\[data-glide\] \{ overflow: visible; \}/);
-  assert.match(read('src/ui/glass.css'), /\.ac-card > \.ac-plate/);
+  assert.match(read('src/ui/action/ActionCard.tsx'), /className="ac-plate" data-glass/);
 });
 test('the editor\'s rows ride relative to the editor itself, so a sheet\'s own ride is not counted twice', () => {
   assert.match(panel, /box\(el\)\.top - box\(root\.current!\)\.top/);

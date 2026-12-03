@@ -100,7 +100,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
   const words = m && m.type !== 'quiet' && m.type !== 'trimmed' ? <MomentWords m={m} v={cv.v} say={s?.stop.say ?? null} /> : null;
   return (
     <>
-      <section ref={full} className={`cs-card cs-full${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !fold} data-tone={s?.tone || undefined}
+      <section ref={full} data-glass className={`cs-card cs-full${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !fold} data-tone={s?.tone || undefined}
         aria-hidden={!(on && !fold)} inert={!(on && !fold)}>
         {s && <>
           <span className="cs-kick">{s.kicker}</span>
@@ -112,7 +112,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
         </>}
       </section>
       {!sheet && (
-        <section className="cs-card cs-fold stage-blocker" data-on={on && fold} data-tone={s?.tone || undefined} aria-hidden={!(on && fold)} inert={!(on && fold)}>
+        <section data-glass className="cs-card cs-fold stage-blocker" data-on={on && fold} data-tone={s?.tone || undefined} aria-hidden={!(on && fold)} inert={!(on && fold)}>
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
             <h2 className="cs-title">{s.stop.title}</h2>
@@ -163,7 +163,8 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
   const m = s ? cv.moments[s.at] : null;
   const n = s?.stop.look.length ?? 0;
   return (
-    <section ref={card} className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined} aria-hidden={!on} inert={!on}
+    <section ref={card} data-glass className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined}
+        aria-hidden={!on} inert={!on}
       style={{ ['--cs-hide' as string]: `${Math.round(hide)}px` }}>
       <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab}><i /></button>
       {s && <>
@@ -191,7 +192,7 @@ export function TravelCard({ cv, on, sheet, phone }: { cv: CaseView; on: boolean
   const newest: PassNote | undefined = notes[notes.length - 1];
   return (
     <>
-      <section className={`cs-card cs-travel${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !!t} aria-hidden={!on} inert={!on} aria-live="polite">
+      <section data-glass className={`cs-card cs-travel${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !!t} aria-hidden={!on} inert={!on} aria-live="polite">
         {t && <>
           <span className="cs-kick">{t.kicker}</span>
           {phone ? <h2 className="cs-title cs-small">{t.line}</h2> : <><h2 className="cs-title cs-small">{t.head}</h2><p className="cs-sub">{t.sub}</p></>}
@@ -201,7 +202,7 @@ export function TravelCard({ cv, on, sheet, phone }: { cv: CaseView; on: boolean
       {/* (on a sheet, an iPad's or an iPhone's, the newest of them is a line in the card itself: the sheet is at the foot, far from where a note would pass) */}
       {!sheet && (
         <div className="cs-passing" data-on={on} aria-hidden="true">
-          {notes.map((x, i) => <div key={`${x.day}:${x.title}`} className="cs-pass" data-age={notes.length - 1 - i}><b>{`Day ${x.day}`}</b>{x.title}</div>)}
+          {notes.map((x, i) => <div key={`${x.day}:${x.title}`} className="cs-pass" data-glass data-age={notes.length - 1 - i}><b>{`Day ${x.day}`}</b>{x.title}</div>)}
         </div>
       )}
     </>

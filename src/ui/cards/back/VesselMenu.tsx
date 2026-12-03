@@ -65,7 +65,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
         <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {p.shown ? createPortal(
-        <div ref={pop} data-popup className={`wg-vmenu${p.leaving ? ' leaving' : ''}`} role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
+        <div ref={pop} data-popup data-glass className={`wg-vmenu${p.leaving ? ' leaving' : ''}`}
+          role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
           {VESSEL_GROUPS.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="wg-vg">{g.group}</div>

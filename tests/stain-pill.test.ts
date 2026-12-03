@@ -56,7 +56,7 @@ test('the camera tells its start and end: rig.update fires onMoving on each chan
 });
 
 test('it eases in and out (its face and choices fade and rise on the surface\'s own time, never the box: a faded whole loses its blur), never pops', () => {
-  has(pill, '<span className="vp-face" aria-hidden="true" {...fade} />'); has(pill, 'data-stain-pills {...fade}');
+  has(pill, '<span className="vp-face" data-glass aria-hidden="true" {...fade} />'); has(pill, 'data-stain-pills {...fade}');
   const on = rule(css, '> .nb-views.nb-stain > [data-fade] {'); has(on, 'transition: opacity var(--d-surface)'); has(on, 'transform var(--d-surface)');
   const off = rule(css, '> .nb-views.nb-stain > [data-fade="off"] {');
   assert.ok(off.includes('transform: translateY(8px)') && off.includes('transition: opacity var(--d-surface)') && off.includes('transform var(--d-surface)') && off.includes('!important'), 'leaving takes the arrival\'s time and carries its drop (fade.css\'s short opacity-only leave is !important, so this is too)');
@@ -108,9 +108,9 @@ test('the drop is one svg outline (a tip over a circle), drawn by the pill and c
 
 // ---- built as a second view pill: shared code, not copied styles (owner, 2 Dec 2026: the glass, the sliding choice) ----
 test('it is a second .nb-views with its own face and a .seg: so it gets the view pill\'s glass blur, its gliding choice and its rules', () => {
-  has(pill, 'className="nb-views nb-stain" id="nbStain"'); has(pill, '<span className="vp-face" aria-hidden="true"'); has(pill, 'className="seg" id="stainSeg"');
+  has(pill, 'className="nb-views nb-stain" id="nbStain"'); has(pill, '<span className="vp-face" data-glass aria-hidden="true"'); has(pill, 'className="seg" id="stainSeg"');
   has(dock, '<StainPill />');
-  has(glass, '.nb-views > .vp-face', 'the one glass list names the view pill\'s face, so the stain pill\'s is blurred with it');
+  has(pill, 'data-glass', 'the stain pill\'s face says data-glass, like the view pill\'s, so the one glass blurs it with it');
   has(glide, 'const SEL = \'.seg,', 'the sliding choice finds every .seg');
 });
 test('every dock-pill rule that names #viewSeg names #stainSeg beside it, so the one look is the one rule', () => {

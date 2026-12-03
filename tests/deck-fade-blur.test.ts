@@ -19,7 +19,9 @@ test('no rule fades the top bar or the dock as a whole', () => {
 });
 test('the parts that fade are the ones the CSS names, and the frosted faces are the glass list\'s', () => {
   assert.ok(css.includes(`:has(${FROSTED}) > :not(:has(${FROSTED}))`));
-  for (const f of ['.tb-face', '.vd-face', '.vp-face', '.topbar .float-pill:not(.has-face):not(.tb-id)', '.topbar #viewSeg']) { assert.ok(FROSTED.includes(f), f); assert.ok(glass.includes(f), `${f} is not frosted in glass.css`); }
+  for (const f of ['.tb-face', '.vd-face', '.vp-face', '.topbar .float-pill:not(.has-face):not(.tb-id)', '.topbar #viewSeg']) assert.ok(FROSTED.includes(f), f);
+  // (each frosted face says data-glass itself, glass.css: the top bar's actions pill is `.top-right`; `.topbar #viewSeg` has never matched, the switch stands in the dock)
+  for (const [file, cls] of [['TopBar', 'tb-face'], ['Dock', 'vd-face'], ['Dock', 'vp-face'], ['TopBar', 'top-right float-pill']] as const) assert.match(readFileSync(`src/ui/shell/${file}.tsx`, 'utf8'), new RegExp(`className="${cls}[^"]*" data-glass`), `${cls} is not frosted`);
   assert.match(FADERS, /^:is\(\.topbar, \.vdock\):has\(/);
   const shell = readFileSync('src/ui/shell/Shell.tsx', 'utf8');
   assert.match(shell, /useLayoutEffect\(\(\) => \{ if \(wasMode\.current === mode\) return;[^}]*fadeChrome\(appRef\.current, away\)/);

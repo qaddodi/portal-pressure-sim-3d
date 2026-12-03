@@ -11,7 +11,8 @@ export function ErrorNote() {
   const [copied, setCopied] = useState(false);
   const email = feedbackEmail();   // (the address is in the build, never in the source: no address, no button)
   return (
-    <div className="sh-glnote sh-errnote" role="status" aria-live="polite" aria-hidden={!broken} inert={!broken} style={{ opacity: broken ? 1 : 0, pointerEvents: broken ? 'auto' : 'none' }}>
+    <div className="sh-glnote sh-errnote" data-glass role="status" aria-live="polite"
+      aria-hidden={!broken} inert={!broken} style={{ opacity: broken ? 1 : 0, pointerEvents: broken ? 'auto' : 'none' }}>
       <span>{ERROR_NOTE.text}</span>
       <button type="button" onClick={() => { void reloadKeepingState(); }}>{ERROR_NOTE.reload}</button>
       <button type="button" className="sh-glnote-alt" onClick={() => { void navigator.clipboard?.writeText(detailsNow(ERROR_NOTE.text)).then(() => setCopied(true), () => undefined); }}>{copied ? ERROR_NOTE.copied : ERROR_NOTE.copy}</button>

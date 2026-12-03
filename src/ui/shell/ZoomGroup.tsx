@@ -13,7 +13,7 @@ export function ZoomGroup() {
   const view = useShell((s) => s.view);
   const upright = useCircuitTurn((s) => s.upright);
   return (
-    <div className="zoom-pill float-ui stage-blocker" id="zoomPill" role="group" aria-label="Zoom">
+    <div className="zoom-pill float-ui stage-blocker" data-glass id="zoomPill" role="group" aria-label="Zoom">
       <button type="button" className="ib" id="zoomIn" disabled={zoomInDisabled(view)} aria-label={z('zoomIn').label ?? undefined} title={z('zoomIn').title ?? undefined} onClick={() => zoomFigure('in')}><I n="plus" /></button>
       <button type="button" className="ib" id="zoomOut" aria-label={z('zoomOut').label ?? undefined} title={z('zoomOut').title ?? undefined} onClick={() => zoomFigure('out')}><I n="minus" /></button>
       <button type="button" className="ib stage-fit" id="zoomFit" aria-label={z('zoomFit').label ?? undefined} title={z('zoomFit').title ?? undefined} onClick={refitFigure}><I n="fit" /></button>

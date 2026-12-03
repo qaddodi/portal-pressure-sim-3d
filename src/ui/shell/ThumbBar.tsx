@@ -18,7 +18,8 @@ import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 /** The tabs that open a menu or a dialog of the shell: the others (Treat, Tests) run their feature and show their panel's state. */
 const isOpener = (c: BarControl): boolean => c.feature === undefined && c.opens !== undefined;
 
-export function ThumbBar() {
+/** `glass`: a case plays, and its bar is the tab row (the one glass of the dock then; otherwise the dock's face is, glass.css) */
+export function ThumbBar({ glass }: { glass: boolean }) {
   const sheet = useShell((s) => s.sheet);
   const view = useShell((s) => s.view);
   const layout = useLayout();
@@ -26,7 +27,7 @@ export function ThumbBar() {
   const newer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the Settings tab turns accent, nothing added)
   const testsOpen = useTests((s) => s.open), treatOpen = useTreat((s) => s.open);
   return (
-    <nav className="thumb-bar" id="thumbBar" aria-label="Patient tools">
+    <nav className="thumb-bar" data-glass={glass || undefined} id="thumbBar" aria-label="Patient tools">
       {barControls('thumb', layout).map((c) => {
         const menu = isOpener(c) ? c.opens! : null;
         const open = menu !== null && sheet === menu;
