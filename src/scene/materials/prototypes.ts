@@ -11,6 +11,7 @@ import type { CelObject, CelShared } from './cel.ts';
 import { RES_FS, RES_VS, RESISTOR_FLAGS } from '../circuit/resistors.ts';
 import { JET_INK_FLAGS, JET_INK_FS, JET_INK_VS } from '../disease/bleed.ts';
 import { HALO_FLAGS } from '../highlight.ts';
+import { STRAND_LINES_FLAGS, STRAND_LINES_FS, STRAND_LINES_VS } from '../lobule/strands.ts';
 import { ORGAN_MASK_FLAGS, ORGAN_MASK_VARIANTS, organMaskFs, organMaskVs } from '../organs/glow-mask.ts';
 
 /** One triangle with the attributes any of these shaders declares (a program's compile reads none of them). */
@@ -44,6 +45,10 @@ export function programPrototypes(shared: CelShared): Group {
   }
   // the bleed jet's ink (made when a bleed first shows; its fill is the device toon the scene holds)
   add('bleed jet ink', triangle([['tang', 3], ['ik', 1]]), new ShaderMaterial({ name: 'bleed jet ink', vertexShader: JET_INK_VS, fragmentShader: JET_INK_FS, ...JET_INK_FLAGS, uniforms: {} }));
+  // the Lobule's strand lines (made when the first plate brings their centre lines, after the splash: strand-lines.ts;
+  // their shaders live in strands.ts, which the boot loads anyway, so that module stays lazy)
+  add('lobule strand lines', triangle([['aN', 2], ['aS', 3], ['aC', 3]]),
+    new ShaderMaterial({ name: 'lobule strand lines', vertexShader: STRAND_LINES_VS, fragmentShader: STRAND_LINES_FS, ...STRAND_LINES_FLAGS, uniforms: {} }));
   return root;
 }
 

@@ -99,6 +99,20 @@ test('every material the real code makes from the stand-ins\' recipes spreads th
   assert.match(read('src/scene/organs/glow-mask.ts'), /fragmentShader: organMaskFs\(esoA, cutA\), \.\.\.ORGAN_MASK_FLAGS/);
 });
 
+test('the strand lines\' boot stand-in has the real lines\' program, so the lines link under the splash', async () => {
+  const sc = new CelScene();
+  await sc.organsBuilt;
+  const protos = sc.scene.getObjectByName('program-prototypes')!;
+  const stand = protos.getObjectByName('prototype/lobule strand lines') as Mesh;
+  assert.ok(stand, 'the stand-in is on the boot graph');
+  const { lineMaterial, lineGeometry, packStrandLines } = await import('../src/scene/lobule/strand-lines.ts');
+  const { Mesh: MeshOf } = await import('three');
+  const u = () => ({ value: 0 });
+  const real = lineMaterial({ fade: u(), opacity: u(), uTri: u(), uSG: u() }, 1, 840);
+  const mesh = new MeshOf(lineGeometry(packStrandLines([{ x: [0, 1], y: [0, 1], nx: [0, 0], ny: [1, 1], hw: [1, 1], t: [0, 0], al: 1, hue: 0, layer: 2 } as never])), real);
+  assert.equal(programKey(stand, stand.material as ShaderMaterial), programKey(mesh, real), 'the stand-in compiles the program the lines draw with');
+});
+
 /** Every `new ShaderMaterial(` and `new RawShaderMaterial(` in src/scene, by file, and how its programs are compiled under the splash. A new one fails here until it is listed with its answer. */
 const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | 'pass'; why: string }> = {
   'scene/disease/bleed.ts': { n: 1, how: 'stand-in', why: 'JET_INK_FLAGS' },
@@ -109,7 +123,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/organs/glow-mask.ts': { n: 1, how: 'stand-in', why: 'ORGAN_MASK_FLAGS: an organ\'s glow mask' },
   'scene/glow-fx.ts': { n: 2, how: 'pass', why: 'the glow\'s full-screen blur and lay (a pass, not a scene object): compiled under the splash with passMaterials (materials/warm.ts)' },
   'scene/materials/cel.ts': { n: 2, how: 'graph', why: 'the toon and the ink of every object' },
-  'scene/materials/prototypes.ts': { n: 4, how: 'stand-in', why: 'the stand-ins themselves' },
+  'scene/materials/prototypes.ts': { n: 5, how: 'stand-in', why: 'the stand-ins themselves' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
   'scene/post-aa.ts': { n: 2, how: 'pass', why: 'the anti-aliasing pass\'s copy and FXAA programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },
@@ -124,8 +138,9 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/lobule/hepatocytes.ts': { n: 1, how: 'micro', why: 'the lobule\'s cell plate (V1), made in the idle priming after its module loads; it fades in over the tiles, so a first compile shows nothing missing' },
   'scene/micro3d/cel3d.ts': { n: 2, how: 'micro', why: 'microMaterials: every part of both views' },
   'scene/devices/contact-shadow.ts': { n: 1, how: 'graph', why: 'the soft shadow of a device tube (the balloon\'s and the catheters\' are made with them)' },
-  // (the strands' thin lines: a part of their own, made when the worker's first plate brings the centre lines, in the group before the priming's compile pass; the first compile is under the tiles)
-  'scene/lobule/strand-lines.ts': { n: 1, how: 'micro', why: 'the strands\' thin lines, laid in the lobule\'s group with the first plate, compiled with the views' },
+  // (the strands' thin lines: made when the worker's first plate brings the centre lines, after the splash; their stand-in wears their shaders from strands.ts (on the boot graph already), so the lines' module stays lazy.
+  // 3 Dec: the iPhone's ?perf listed them as the one program linked after the lift)
+  'scene/lobule/strand-lines.ts': { n: 1, how: 'stand-in', why: 'STRAND_LINES_FLAGS: the strands\' thin lines' },
   'scene/lobule/field.ts': { n: 1, how: 'graph', why: 'the neighbouring lobules' },
   'scene/focus-reveal/glsl.ts': { n: 1, how: 'graph', why: 'the focus reveal\'s see-through fill and line of the stomach (meshes in its group from boot, hidden until a focus is looked at; compile builds hidden ones)' },
 };

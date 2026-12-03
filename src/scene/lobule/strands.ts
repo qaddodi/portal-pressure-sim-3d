@@ -11,6 +11,8 @@ import { septaBands, tractCorners, type CollagenShape } from './collagen-paint.t
 import { SEPTA_AREA, areaAt } from './growth.ts';
 import { retPalette, hnePalette } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
+import { CustomBlending, DoubleSide, OneFactor, OneMinusSrcAlphaFactor } from 'three';
+import { FADE_GLSL } from '../materials/shaders.ts';
 
 type P2 = [number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -580,3 +582,65 @@ function fibroblasts(c: Ctx, sts: St[], f: Frame, dark: boolean, tri: boolean): 
     }
   }
 }
+
+// ---- the thin lines' shaders and flags (strand-lines.ts makes their material and geometry, loaded when the first plate brings the lines) ----
+// They live here, in a module the boot already loads, so the program stand-ins (materials/prototypes.ts) compile the lines' program under the splash
+// while the lines' own module stays lazy and the boot entry gains no file (tests/boot-entry.test.ts).
+// 3 Dec: the program was linked when the first plate brought the lines, after the splash had lifted: the late program in the iPhone's ?perf.
+export const STRAND_LINES_VS = /* glsl */ `
+attribute vec2 aN;
+attribute vec3 aS;   // the side across the ribbon (-1 / 1), its half width in plate px, the arrival
+attribute vec3 aC;   // the alpha, the hue, the kind
+uniform float uSide;      // the plate's side in local units
+uniform float uPlatePx;   // the plate's side in px
+uniform float uMinHalf;   // the least half width, in local units (MIN_HALF_PX device px at the camera now)
+varying float vSide;
+varying float vT;
+varying vec3 vC;
+void main() {
+  float k = uSide / uPlatePx;
+  float hw = aS.y * k, w = max(hw, uMinHalf);
+  vec2 c = vec2(position.x / uPlatePx - 0.5, 0.5 - position.y / uPlatePx) * uSide;
+  vec2 n = vec2(aN.x, -aN.y);   // (the canvas's y runs down, the plate's up)
+  vec3 p = vec3(c + n * aS.x * w, position.z);
+  vSide = aS.x; vT = aS.z;
+  vC = vec3(aC.x * (hw / max(w, 1e-9)), aC.y, aC.z);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+
+export const STRAND_LINES_FS = /* glsl */ `
+${FADE_GLSL}
+uniform vec3 uLineL;      // the look's fibre colour
+uniform vec3 uLineS;      // the stain's
+uniform vec3 uRimInk;     // the nodule rim's ink (the silver's black)
+uniform float uRim;       // how much of the stain on screen draws the rim (1 under the Reticulin)
+uniform float uTri;       // the stain's amount (the plate's own)
+uniform float uSG;        // the septa's stage (the plate's own)
+uniform float opacity;
+varying float vSide;
+varying float vT;
+varying vec3 vC;
+const float LINE_LAG = ${STRAND_FLANK_LAG.toFixed(3)};
+const float LINE_T_MAX = ${STRAND_T_MAX.toFixed(2)};
+const float LINE_H = ${STRAND_FRONT_H.toFixed(3)};
+void main() {
+  // (the derivative first, before the dissolve's discard: tests/no-derivative-after-discard.test.ts)
+  float aa = max(fwidth(vSide), 1e-4);
+  if (fadedOut()) discard;
+  // the edge: the distance to the ribbon's side in device px, one pixel soft
+  float cov = clamp((1.0 - abs(vSide)) / aa, 0.0, 1.0);
+  // the arrival: the flank a little after the core, then the strands' own front (plate.ts frontS)
+  float t = vT >= 1.0 ? 1.0 : min(LINE_T_MAX, vT + LINE_LAG * smoothstep(0.1, 0.9, abs(vSide))) / LINE_T_MAX;
+  float vis = t > 0.995 ? 0.0 : smoothstep(t - LINE_H, t + LINE_H, uSG);
+  bool rim = vC.z > 2.5;
+  vec3 col = rim ? uRimInk : mix(uLineL, uLineS, uTri) * vec3(1.0 + 0.035 * vC.y, 1.0, 1.0 - 0.05 * vC.y);
+  float a = vC.x * cov * vis * (rim ? uTri * uRim : 1.0);
+  gl_FragColor = vec4(col * a, a) * opacity;
+}`;
+
+/** The lines' material flags, worn by the real material (strand-lines.ts lineMaterial) and its boot stand-in alike, so both have one program.
+ *  (as the marks plate: depth-tested, writing none, the vessels draw over it; premultiplied) */
+export const STRAND_LINES_FLAGS = {
+  transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
+  blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+} as const;

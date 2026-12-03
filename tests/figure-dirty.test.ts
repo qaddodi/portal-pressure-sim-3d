@@ -167,3 +167,55 @@ test('a sheet over the figure (the Chart on a phone, 2 Dec: "gets hot"): the 3D 
   assert.equal(draws() - d0, 10, 'uncovered, the figure draws every frame again');
   h2.release();
 });
+
+// 3 Dec (iPhone ?perf in free play with the Chart up: "2422 drew the 3D figure and 0 were asked only by cards", gaps of 90 to 136 ms waiting on the GPU or compositor):
+// the scene says "I moved" from INSIDE the frame (Stage.tsx's camera system: clock.invalidate('scene') while the model plays the disease), and an ask for the figure made in a frame made that frame a
+// figure frame, after the sheet's cadence had said no. So whenever the scene moved, the figure under the sheet drew at the display's rate and the sheet's blur re-blurred it every frame.
+// The rule, for every ask made inside a frame (an invalidate or a hold, ordinary or ambient): under a sheet's cadence it is carried to the frame whose turn it is, never drawn early.
+test('under a sheet, an ask for the figure made inside a frame (the scene\'s own "I moved") waits for the sheet\'s cadence too; the last one is still drawn', () => {
+  for (const ask of ['invalidate', 'hold'] as const) {
+    const { f, c, draws, frames } = rig();
+    const st: { held: { release(): void } | null } = { held: null };
+    // (the scene's camera system: every frame it moved, it asks for the next, from inside the frame)
+    let moving = true;
+    c.on('camera', () => {
+      if (!moving) return;
+      if (ask === 'invalidate') c.invalidate('scene');
+      else { st.held?.release(); st.held = c.hold('scene-step'); }
+    });
+    const off = c.setFigureBehind('chart', 100);
+    c.invalidate('engine-frame');
+    for (let i = 0; i < 60; i++) f.tick();
+    assert.equal(frames(), 60, `${ask}: the page keeps the display's rate`);
+    assert.ok(draws() >= 8 && draws() <= 11, `${ask}: about ten figure draws in a second under the sheet, not sixty (${draws()})`);
+    assert.equal(c.stats().figureDraws + c.stats().domFrames, 60);
+    // the scene comes to rest: its last ask is drawn once its turn comes
+    moving = false; st.held?.release();
+    const before = draws();
+    for (let i = 0; i < 12; i++) f.tick();
+    assert.equal(draws(), before + 1, `${ask}: the scene's last step is drawn once`);
+    off();
+    // uncovered, an ask made inside a frame draws that very frame again (a figure frame's own last step, the 2 Dec rule)
+    moving = true;
+    c.invalidate('engine-frame'); const d0 = draws();
+    for (let i = 0; i < 10; i++) f.tick();
+    assert.equal(draws() - d0, 10, `${ask}: uncovered, every frame draws`);
+    moving = false; st.held?.release();
+  }
+});
+
+test('a gap the clock chose itself (24 ambient frames a second) is not counted as a wait on the GPU or compositor; a longer one still is', () => {
+  const { f, c } = rig();
+  let on = true;
+  c.on('camera', () => { if (on) c.invalidate('flow-marks', { ambient: true }); });
+  c.setAmbientFps(24);
+  c.invalidate('flow-marks', { ambient: true });
+  for (let i = 0; i < 120; i++) f.tick(14);
+  const s = c.stats();
+  assert.ok(s.figureDraws >= 30, `ambient frames ran (${s.figureDraws})`);
+  assert.equal(s.boundGpu, 0, `ambient pacing is the clock's own choice (${s.boundGpu} counted as GPU)`);
+  // a display tick that comes 90 ms late after short work is still a wait
+  f.tick(90); f.tick(90);
+  assert.ok(c.stats().boundGpu >= 1, 'a late tick past the cadence still counts');
+  on = false; for (let i = 0; i < 10; i++) f.tick();
+});
