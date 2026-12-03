@@ -197,7 +197,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "vignette": "A 62-year-old man with alcohol-associated cirrhosis has large esophageal varices, and his ascites is controlled on diuretics. He comes fasting for a Doppler ultrasound.",
    "caseQ": "What will his portal vein velocity be?",
    "line": "Sinusoidal resistance slows portal flow to {pvVel}. A main portal vein velocity {fact:velocity.lt-15-cms|pill}, measured with the angle corrected, supports portal hypertension; read it with the rest of the examination.",
-   "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are specific but insensitive: a normal Doppler does not exclude clinically significant portal hypertension. Splenomegaly, portosystemic collaterals and hepatofugal flow in a recanalized paraumbilical vein support the diagnosis. The velocity is the mean (time-averaged) velocity, at an insonation angle <60°.",
+   "notes": "As intrahepatic resistance rises, the portal vein also dilates (a main portal vein diameter >13 mm is a supportive but nonspecific sign). The congestion index, cross-sectional area divided by mean velocity, is about 0.07 cm × s in health; >0.1 suggests portal hypertension. These signs are specific but insensitive: a normal Doppler does not exclude clinically significant portal hypertension. Splenomegaly, portosystemic collaterals and hepatofugal flow in a recanalized paraumbilical vein support the diagnosis. The tile shows the mean (time-averaged) velocity, at an insonation angle <60°. Published cut-offs are for the peak velocity, which runs above the mean, so a mean just under the line can belong to a peak above it: at the scanner, read the cut-off against the peak.",
    "ask": [
     "What portal vein velocity is abnormal?",
     "A velocity {fact:velocity.lt-15-cms}."
@@ -342,7 +342,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "Outflow",
    "site": "post",
    "title": "Absent hepatic vein flow: Budd–Chiari syndrome",
-   "line": "The hepatic veins are thrombosed, so flow is absent or flat. Portal vein velocity falls to {pvVel}, well below the healthy {pvVel@normal}, and ascites accumulates.",
+   "line": "The hepatic veins are thrombosed, so flow is absent or flat. Portal vein velocity falls to {pvVel}, from the healthy {pvVel@normal}, and ascites accumulates.",
    "notes": "A normal hepatic vein waveform is mostly below the baseline, toward the heart, in two waves each cardiac cycle with a brief reversal as the atrium contracts. Doppler ultrasound is the usual first test for Budd–Chiari syndrome. It looks for absent, reversed or flat flow in the hepatic veins, comma-shaped intrahepatic collaterals (spider-web veins) and caudate lobe hypertrophy. Baveno VIII 8.25 makes the diagnosis by showing obstruction of the venous lumen, or hepatic vein collaterals with no patent hepatic veins. Portal flow may even become hepatofugal. It is the mirror image of portal vein thrombosis, where the portal vein has no flow and the hepatic veins are normal.",
    "ask": [
     "How does Doppler tell Budd–Chiari syndrome from portal vein thrombosis?",
@@ -378,7 +378,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Pulsatile portal flow points to the right heart",
    "line": "Portal vein flow is pulsatile, in phase with the hepatic vein. A pulsatility index, (Vmax − Vmin) / Vmax, of {>=0.30} is mildly abnormal; many centers use ≥0.5, and Baveno VIII gives no cut-off. Right atrial pressure is {ra} and the HVPG stays {hvpg}.",
-   "notes": "In right heart failure, tricuspid regurgitation and constrictive pericarditis, elevated right atrial pressure is transmitted through the sinusoids and portal flow becomes pulsatile; with severe regurgitation it may reverse in systole. A pulsatility index ≥0.50 is severe; it is the same number as the PI the Doppler calipers print. The HVPG is normal because the wedged and free hepatic venous pressures (WHVP, FHVP) rise together. A dilated IVC and hepatic veins point to the heart, not the liver. The narrow trace below the portal vein is the right hepatic vein.",
+   "notes": "In right heart failure, tricuspid regurgitation and constrictive pericarditis, elevated right atrial pressure is transmitted through the sinusoids and portal flow becomes pulsatile; with severe regurgitation it may reverse in systole. The stricter cut-off many centers use, a pulsatility index ≥0.50, is the same number as the PI the Doppler calipers print. The HVPG is normal because the wedged and free hepatic venous pressures (WHVP, FHVP) rise together. A dilated IVC and hepatic veins point to the heart, not the liver. The narrow trace below the portal vein is the right hepatic vein.",
    "ask": [
     "Pulsatile portal flow with a normal HVPG: where is the resistance?",
     "Downstream of the liver, in the heart: elevated right atrial pressure is transmitted back through the sinusoids."
@@ -429,7 +429,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "After TIPS",
    "site": "sin",
    "title": "Hepatopetal again: TIPS stenosis",
-   "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow toward it. The TIPS has stenosed, and the PPG has risen to {ppg}.",
+   "line": "Left portal vein flow is hepatopetal again: the stent no longer draws flow toward it. The TIPS has stenosed, and the portosystemic gradient (PSG) has risen to {ppg}.",
    "notes": "With a patent TIPS, flow in the intrahepatic portal branches is hepatofugal. Signs of TIPS stenosis besides the hepatopetal branch: a stent velocity <90 or {fact:velocity.gt-190-cms} at the proximal, mid or distal stent, a change of {fact:stent.gt-50-cms} from the baseline study, and a main portal vein velocity {fact:velocity.lt-30-cms}. Stenoses form mostly at the hepatic vein end, where a jet exceeds {fact:velocity.exceed-190-cms} while velocity in the rest of the stent is low. TIPS venography with a portosystemic gradient confirms it, and angioplasty or a new stent treats it. The {talk:tips-doppler} talk covers the stent itself.",
    "ask": [
     "Name three Doppler signs of TIPS stenosis.",
@@ -481,7 +481,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "id": "summary",
    "visual": "table",
    "cols": [
-    "pvFlow",
+    "pvVel",
     "hvpg",
     "wave"
    ],

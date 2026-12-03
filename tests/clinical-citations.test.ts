@@ -70,11 +70,11 @@ test('the NSBB response is one rule in every talk (owner ruling Q12): a fall of 
 // The words that cite something the source does not say. Each count is today's, across src/ (the engine's pinned copy and the trial tables, which quote a paper's own
 // Table 3, are left out); a count may fall, never rise. Lower it here when a talk lands its fix; at zero, the pattern stays at zero.
 const CEILING: { what: string; re: RegExp; max: number }[] = [
-  { what: '"Table 3" (Baveno VIII has no numbered tables: cite the statement that says it, 01-clinical table B)', re: /\bTable 3\b/g, max: 40 },
-  { what: 'a pre-emptive TIPS age limit (Baveno VIII 5.31 to 5.33 set none; RA5.10)', re: /past the age limit|Fig(?:ure|\.) 3(?: of Baveno VIII)? adds|figure sets the limits as[^.]*age <75|patients <75 \(Baveno VIII Figure 3\)/g, max: 5 },
-  { what: 'the post-cure LSM <12 kPa rule (Baveno VII 3.7; Baveno VIII 7.19 is LSM <10, or <15 with SSM <25)', re: /\{fact:lsm\.lt-12-kpa\}|LSM <12 kPa/g, max: 4 },
+  { what: '"Table 3" (Baveno VIII has no numbered tables: cite the statement that says it, 01-clinical table B)', re: /\bTable 3\b/g, max: 29 },
+  { what: 'a pre-emptive TIPS age limit (Baveno VIII 5.31 to 5.33 set none; RA5.10)', re: /past the age limit|Fig(?:ure|\.) 3(?: of Baveno VIII)? adds|figure sets the limits as[^.]*age <75|patients <75 \(Baveno VIII Figure 3\)/g, max: 4 },
+  { what: 'the post-cure LSM <12 kPa rule (Baveno VII 3.7; Baveno VIII 7.19 is LSM <10, or <15 with SSM <25)', re: /\{fact:lsm\.lt-12-kpa\}|LSM <12 kPa/g, max: 0 },
   { what: 'erythromycin minutes typed, not {fact:erythromycin.before-endoscopy} (Baveno VIII 5.20: 30 to 90)', re: /30 to (?:90|120) minutes before (?:the )?endoscopy/g, max: 1 },
-  { what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|age) (?:<|under )75\b/g, max: 11 },
+  { what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|age) (?:<|under )75\b/g, max: 9 },
   { what: '"4.13 is a strong recommendation" (4.13 reads "should be considered")', re: /4\.13 is a strong recommendation/g, max: 2 },
   { what: 'a PPG of 12 mmHg as a bleeding cut-off (Q11: it is the post-TIPS target only)', re: /\{fact:ppg\.ge-12-mmhg\}/g, max: 1 },
   { what: 'the 20% secondary-prophylaxis response (Q12: one rule, {fact:nsbb.response})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary)\}/g, max: 9 },

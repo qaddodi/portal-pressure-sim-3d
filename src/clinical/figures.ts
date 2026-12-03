@@ -302,30 +302,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])200 mg/day(?![\\w/])"],
   },
-  "drug.dose-30-to-40-g": {
-    text: "30 to 40 g", value: [30, 40], unit: "g",
-    means: "Read in the talks as: “… for every liter of ascites removed, which is about 30 to 40 g after 5 L. ], [ What albumin dose goes w”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])30 to 40 g(?![\\w/])"],
-  },
-  "drug.dose-35-to-45-g": {
-    text: "35 to 45 g", value: [35, 45], unit: "g",
-    means: "Read in the talks as: “tton to compare with and without albumin. For this LVP of about 6 L, give about 35 to 45 g of 20% albumin, during or after the procedure; it”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])35 to 45 g(?![\\w/])"],
-  },
-  "drug.dose-36-to-48-g": {
-    text: "36 to 48 g", value: [36, 48], unit: "g",
-    means: "Read in the talks as: “y dysfunction better: less AKI, less hyponatremia, slower reaccumulation. About 36 to 48 g, at … per liter of ascites”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])36 to 48 g(?![\\w/])"],
-  },
   "drug.dose-400-mgday": {
     text: "400 mg/day", value: 400, unit: "mg/day",
     means: "Read in the talks as: “egimen treats grade 2 ascites; the doses are increased stepwise to a maximum of 400 mg/day of spironolactone and 160 mg/day of furosemide. W”.",
@@ -1173,17 +1149,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<10 kPa(?![\\w/])"],
   },
-  "lsm.lt-12-kpa": {
-    text: "<12 kPa", value: 12, unit: "kPa",
-    means: "Read in the talks as: “hepatitis C is cured, which LSM and platelet count rule out CSPH?, An LSM <12 kPa with platelets >150,000/µL (Baveno VIII). An HVPG”.",
-    source: { doc: "Baveno VII", ref: "3.7", quote: null },
-    check: 'unchecked',
-    note: 'External review 01-clinical C21, L7 (3 Dec 2026): LSM <12 kPa with platelets >150 after cure is Baveno VII 3.7, not Baveno VIII. Baveno VIII 7.19 '
-      + 'replaces it: LSM <10 kPa, or LSM <15 kPa with SSM <25 kPa, rules out CSPH (lsm.lt-10-kpa, lsm.lt-15-kpa, ssm.lt-25-kpa). Delete this fact when no '
-      + 'talk reads it.',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<12 kPa(?![\\w/])"],
-  },
   "lsm.lt-15-kpa": {
     text: "<15 kPa", value: 15, unit: "kPa",
     means: "Read in the talks as: “by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM <10 kPa, or <15 kPa with an SSM <25 kPa, may rule out CSPH (7.19). Va”.",
@@ -1256,14 +1221,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>30%(?![\\w/])"],
   },
-  "map.above-65-mmhg": {
-    text: "65 mmHg", value: 65, unit: "mmHg",
-    means: "Read in the talks as: “how the 7 g/dL threshold; the units are a volume that brings the MAP back above 65 mmHg. The model keeps carvedilol on throughout, so the”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["\\babove\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
-  },
   "map.ge-65-mmhg": {
     text: "≥65 mmHg", value: 65, unit: "mmHg",
     means: "Read in the talks as: “n. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP ≥65 mmHg): what counts is the change from baseline, not a”.",
@@ -1335,14 +1292,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bcrosses\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
-  },
-  "ppg.cutoff-12-mmhg": {
-    text: "12 mmHg", value: 12, unit: "mmHg",
-    means: "Read in the talks as: “pg.lt-12-mmhg}. Why not dilate it to 12 mm?, The PPG is already under the 12 mmHg reference. A wider stent lowers it slightly more”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])12 mmHg (?:cut-off|line|reference|rule|threshold|criterion|target)\\b"],
   },
   "ppg.exceed-12-mmhg": {
     text: "12 mmHg", value: 12, unit: "mmHg",

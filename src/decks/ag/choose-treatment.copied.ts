@@ -174,7 +174,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Ascites",
    "site": "sin",
    "title": "Ascites that returns despite full-dose diuretics",
-   "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate. Over four weeks the ascites falls to {asc}; sinusoidal flow is {liver} of normal.",
+   "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate and has a covered TIPS. Over four weeks the ascites falls to {asc}; sinusoidal flow is {liver} of normal.",
+   "caveat": "The model runs him with diuretics off, so the fall in ascites is the TIPS alone; in practice his diuretics continue at first.",
    "notes": "Refractory ascites recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and dietary sodium restriction, or diuretics cannot be tolerated. Large-volume paracentesis (LVP) with albumin, {fact:albumin.lvp.dose} per liter of ascites removed, treats it but must be repeated, because the fluid comes from the sinusoids and only a lower sinusoidal pressure stops it at its source. Baveno VIII: patients with recurrent or refractory ascites should be considered for a TIPS, discussed together with liver transplant. The stent may be dilated to the smallest diameter that controls the ascites, to lower the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or pulmonary hypertension weigh against TIPS. (Baveno VIII 6.3 to 6.5.)",
    "ask": [
     "What lowers the risk of encephalopathy after a TIPS for ascites?",
@@ -439,7 +440,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Outflow",
    "site": "post",
    "title": "Budd–Chiari syndrome with ascites despite medical treatment",
-   "line": "With the hepatic veins thrombosed, the shunt runs from the portal vein directly to the IVC. Two months later, the PPG is {ppg} and the ascites {asc}.",
+   "line": "With the hepatic veins thrombosed, the shunt runs from the portal vein directly to the IVC. Two months later, the portosystemic gradient (PSG) is {ppg} and the ascites {asc}.",
    "notes": "Treatment of Budd–Chiari syndrome is stepwise (Baveno VIII 8.31): anticoagulation for everyone, started as soon as possible and continued long term, including after a transplant (8.32); angioplasty or stenting of a suitable stenosis, which is actively sought (8.33); a TIPS when medical treatment is not enough and recanalization is not possible or has failed (8.34); and liver transplant. A standard TIPS has no hepatic vein to start from, so the stent runs through the caudate lobe: a direct intrahepatic portosystemic shunt, DIPS. The model leaves the anticoagulant off here, so the change is due to the shunt alone. (Baveno VIII 8.31 to 8.34.)",
    "ask": [
     "Why is a DIPS often needed in Budd–Chiari syndrome?",
@@ -532,8 +533,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "question": "Which treatments lower the PPG but not the HVPG?",
    "kicker": "Summary",
    "title": "What each treatment does to the two gradients",
-   "line": "Each ring is a patient before treatment and each dot the same patient after. Carvedilol and a TIPS lower both gradients. Anticoagulation and a DIPS lower the PPG alone.",
-   "notes": "The HVPG runs across and the PPG up, with the app's cut-offs (HVPG 5 and 10, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the risk of bleeding, and a TIPS aims under it; it is not a CSPH cut-off. The two patients with cirrhosis start from their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow, so the fall is small; the TIPS creates a channel that bypasses the sinusoids, so its fall is much larger. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG; in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so the HVPG shown is the model's value and cannot be measured by catheter. (AASLD 2024 Table 1; Baveno VIII 6.3, TIPS for recurrent ascites, and 9.19, anticoagulation for portal vein thrombosis.)",
+   "line": "Each ring is a patient before treatment and each dot the same patient after. Carvedilol lowers both gradients, and anticoagulation the PPG alone. After a TIPS or a DIPS the HVPG is not read, and in Budd–Chiari syndrome it cannot be, so those have no dot.",
+   "notes": "The HVPG runs across and the PPG up, with the app's cut-offs (HVPG 5 and 10, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the risk of bleeding, and a TIPS aims under it; it is not a CSPH cut-off. The two patients with cirrhosis start from their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow, so the fall is small; the TIPS creates a channel that bypasses the sinusoids, so its fall is much larger. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG; in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so she has no point on this plane. After a TIPS the gradient read is the portosystemic gradient (PSG) across the stent, not the HVPG, so the TIPS patient has his ring and no dot. (AASLD 2024 Table 1; Baveno VIII 6.3, TIPS for recurrent ascites, and 9.19, anticoagulation for portal vein thrombosis.)",
    "ask": [
     "A patient with PVT starts anticoagulation. Which gradient shows whether it worked?",
     "The PPG. The HVPG is normal before and after, because the thrombus lies upstream of the sinusoids."
@@ -621,7 +622,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Match the treatment to where the pressure builds",
    "line": "The choice follows the case: the preemptive TIPS criteria after a bleed, the source of the ascites, where the thrombus raises the pressure, and where a shunt can drain.",
-   "notes": "Each row shows the case as it presents, before the treatment in the last column. A TIPS cannot drain into a thrombosed hepatic vein; a DIPS reaches the IVC instead. Prehepatic thrombosis is treated by recanalizing the vein, with or without cirrhosis.",
+   "notes": "Each row shows the case after the treatment named in the last column. A TIPS cannot drain into a thrombosed hepatic vein; a DIPS reaches the IVC instead. Prehepatic thrombosis is treated by recanalizing the vein, with or without cirrhosis.",
    "ask": [
     "Two patients have recent PVT, one with cirrhosis. What is the same, and what differs?",
     "Both are anticoagulated early. In cirrhosis tumor thrombus is excluded first, and variceal prophylaxis proceeds alongside."

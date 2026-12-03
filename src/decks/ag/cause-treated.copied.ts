@@ -17,7 +17,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
  "checks": [
   [
    "After hepatitis C is cured, which LSM and platelet count rule out CSPH?",
-   "An LSM {fact:lsm.lt-12-kpa} with platelets >150,000/µL (Baveno VIII). An HVPG {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved."
+   "An LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (Baveno VIII 7.19). An HVPG {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved."
   ],
   [
    "Does a cure always remove CSPH?",
@@ -29,7 +29,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
   ],
   [
    "Two years after hepatitis C cure, his LSM has fallen from 15 to 9 kPa and his platelets have risen to 180,000/µL. Has CSPH resolved, and what continues?",
-   "Yes: by Baveno VIII, an LSM {fact:lsm.lt-12-kpa} with platelets >150,000/µL rules CSPH out. HCC surveillance every {fact:surveillance.every-6-months} continues in anyone who had cirrhosis."
+   "Yes: by Baveno VIII 7.19, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, rules CSPH out. HCC surveillance every {fact:surveillance.every-6-months} continues in anyone who had cirrhosis."
   ]
  ],
  "sections": [
@@ -82,7 +82,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Hepatitis C cirrhosis with CSPH, before treatment",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis, diagnosed at blood donation, starts sofosbuvir and velpatasvir. He feels well and has never had ascites or bleeding.",
-   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt} he is indeterminate. ANTICIPATE can still call CSPH, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
+   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt}, CSPH is likely but not ruled in. ANTICIPATE can still call CSPH, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
    "notes": "Curing hepatitis C does not lower the portal pressure at once. In the indeterminate zone between 15 and 25 kPa, Baveno VIII calls CSPH present when a validated model such as ANTICIPATE puts its probability at {fact:anticipate.ormore-75-pct} or more. Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.",
    "ask": [
     "Why start carvedilol now, if the virus will soon be cured?",
@@ -129,7 +129,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A year after cure, the HVPG and the LSM fall",
    "line": "The LSM is {lsm}, the platelet count has risen to {plt} and the HVPG has fallen to {hvpg}.",
-   "notes": "After cure, hepatic inflammation resolves first, so the LSM falls faster than fibrosis regresses, and an early fall overstates fibrosis regression. The HVPG falls more slowly and less completely, and in some patients with CSPH before treatment it stays {fact:pressure.ge-10-mmhg}. Whether carvedilol can be stopped once CSPH resolves is not established.",
+   "notes": "After cure, hepatic inflammation resolves first, so the LSM falls faster than fibrosis regresses, and an early fall overstates fibrosis regression. The HVPG falls more slowly and less completely, and in some patients with CSPH before treatment it stays {fact:pressure.ge-10-mmhg}. Here the model's HVPG falls at the pace of the LSM, faster than in patients: in a large series most patients with CSPH before treatment still had it six months after cure (Lens, Gastroenterology 2017). Whether carvedilol can be stopped once CSPH resolves is not established.",
    "ask": [
     "The LSM falls quickly in the first year after cure. Has the fibrosis regressed as quickly?",
     "No: much of the early fall reflects resolving inflammation, so the LSM overstates the regression."
@@ -174,7 +174,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "Hepatitis C cured",
    "site": "sin",
    "title": "Two years after cure, the HVPG is {fact:hvpg.lt-10-mmhg}",
-   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved by Baveno VIII, though it is not normal. An LSM of {lsm} with platelets of {plt} does not yet reach the LSM {fact:lsm.lt-12-kpa} with platelets >150,000/µL that rules CSPH out after cure.",
+   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved by Baveno VIII, though it is not normal. An LSM of {lsm} with platelets of {plt} does not yet reach the LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, that rules CSPH out after cure (7.19).",
    "notes": "After treating the cause, Baveno VIII advises reassessing CSPH; to decide whether carvedilol can stop, it also accepts an LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with a spleen stiffness (SSM) {fact:ssm.lt-25-kpa}. Only the HVPG meets a criterion here, and it stays above the normal 5 because the pressure falls slowly and seldom reaches normal within two years; his LSM and SSM have not yet crossed their lines. HCC surveillance every {fact:surveillance.every-6-months} continues, because cirrhosis was present before the cure. If a new cause of liver injury appears, repeat the LSM and platelet count. Ruling CSPH out after cure is a different question from whether carvedilol can stop.",
    "ask": [
     "Does he still need HCC surveillance?",
@@ -270,10 +270,10 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "With CSPH resolved, carvedilol may be stopped",
    "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): the portal hypertension has resolved, so carvedilol may be stopped. HCC surveillance continues.",
-   "notes": "Source: Baveno VIII 3.14, 7.15 to 7.19. After etiologic treatment CSPH can persist and should be reassessed (3.14b). Carvedilol may be stopped only if the resolution is confirmed (7.18, weak): by the HVPG, as his chart does (7.16), or by an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (7.19). His LSM and SSM do not meet those cut-offs, so the HVPG alone decides. These are the rules for stopping carvedilol; the LSM {fact:lsm.lt-12-kpa} with platelets >150,000/µL rule answers a different question, whether CSPH is ruled out after cure. Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug (7.17). Statements 7.15 to 7.19 are written for recompensated patients; he was never decompensated, so the chart applies by extension, under 3.14b. The model shows him off carvedilol throughout.",
+   "notes": "Source: Baveno VIII 3.14, 7.15 to 7.19. After etiologic treatment CSPH can persist and should be reassessed (3.14b). Carvedilol may be stopped only if the resolution is confirmed (7.18, weak): by the HVPG, as his chart does (7.16), or by an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (7.19). His LSM and SSM do not meet those cut-offs, so the HVPG alone decides. The same 7.19 cut-offs rule CSPH out after cure; the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug (7.17). Statements 7.15 to 7.19 are written for recompensated patients; he was never decompensated, so the chart applies by extension, under 3.14b. The model shows him off carvedilol throughout.",
    "ask": [
     "His LSM is 12 kPa and his SSM 30 kPa. Can carvedilol be stopped?",
-    "Not on stiffness: an LSM of 12 kPa is not <12, so CSPH is not ruled out. Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved (Baveno VIII 7.16, 7.19)."
+    "Not on stiffness: an LSM of 12 kPa is not {fact:lsm.lt-10-kpa}, and with an SSM of 30 kPa the LSM {fact:lsm.lt-15-kpa} route needs an SSM {fact:ssm.lt-25-kpa}. Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved (Baveno VIII 7.16, 7.19)."
    ]
   },
   {
@@ -292,6 +292,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
     "hvpg"
    ],
    "tiles": [
+    "hvpg",
     "varix",
     "asc"
    ],
@@ -299,8 +300,8 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A higher HVPG before cure",
    "vignette": "A 58-year-old woman with hepatitis C cirrhosis from a transfusion in 1987 starts sofosbuvir-velpatasvir. EGD shows large varices, and ultrasound shows a trace of ascites.",
-   "caseQ": "Will cure remove her CSPH?",
-   "line": "With an HVPG of {hvpg}, large varices and a trace of ascites on ultrasound, she starts carvedilol with the antivirals.",
+   "caseQ": "What starts with her antivirals, and why?",
+   "line": "With an HVPG of {hvpg}, large varices and a trace of ascites on ultrasound, she starts carvedilol with the antivirals, for her CSPH and her large varices.",
    "notes": "Ascites seen only on ultrasound does not count as decompensation, so she is still compensated, with CSPH and high-risk varices. Carvedilol treats both: it lowers the risk of a first variceal bleed and of decompensation. The higher the HVPG before cure, the more likely CSPH is to persist after it. In the model she is off carvedilol, so the changes that follow come from treating the cause alone.",
    "ask": [
     "Ascites seen only on ultrasound: is she decompensated?",
@@ -376,7 +377,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "delta": "high",
    "kicker": "A higher start",
    "site": "sin",
-   "title": "On the CSPH plane, the trail ends in the indeterminate zone",
+   "title": "Her trail ends indeterminate too, but her HVPG stays {fact:csph.hvpg}",
    "line": "The trail runs from before the cure to two years later and ends in the indeterminate zone, but her HVPG is still {hvpg} ({fact:hvpg.ormore-10-mmhg} or more), so carvedilol is continued.",
    "notes": "The same woman as the slide before, on the plane of the CSPH criteria.",
    "ask": [
@@ -526,7 +527,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Where each patient started decides where they end",
-   "line": "Two years on, only the patient who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The alcohol patient, after one year, is at {hvpg@alcohol}, also {fact:csph.hvpg|pill}.",
+   "line": "Two years on, the woman who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The alcohol patient, one year in, sits at {hvpg@alcohol}, on the line.",
    "chartFoot": [
     "* Dotted: the second year, projected by the model at the first year’s rate; no slide shows it.",
     "LSM is liver stiffness in kPa, Plt platelets in ×10³/µL. All four are off carvedilol."
@@ -623,7 +624,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A higher starting HVPG can leave CSPH after cure",
    "line": "Cure took the first patient from {hvpg@before} to {hvpg@year2} ({fact:hvpg.lt-10-mmhg|pill}). The second starts at {hvpg@high} and is at {hvpg} two years on, still {fact:csph.hvpg|pill}.",
-   "notes": "LSM on the x-axis, the HVPG and the platelet count on the y-axis: the model's cirrhosis from mild to severe, each point at steady state after a year. Curing the cause moves a patient down this line, not off it. Both patients are cured of hepatitis C, but in the model the second patient's fibrosis regresses less over the two years; the first ends below the line but not normal. Baveno VIII counts CSPH as resolved, for the decision to stop carvedilol, at an HVPG {fact:hvpg.lt-10-mmhg}, an LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (Fig. 2): the dashed lines mark 10 on both axes. Removing the cause lowers the HVPG in most patients, and how far it must fall to prevent decompensation is not yet established (Table 3). One model patient per point; real recoveries vary far more. The MASLD patient is left off: at a BMI ≥30 the LSM overestimates portal pressure, so the line does not describe her (1.16). (Baveno VIII Fig. 2, Table 3, 1.16.)",
+   "notes": "LSM on the x-axis, the HVPG and the platelet count on the y-axis: the model's cirrhosis from mild to severe, each point at steady state after a year. Curing the cause moves a patient down this line, not off it. Both patients are cured of hepatitis C, but in the model the second patient's fibrosis regresses less over the two years; the first ends below the line but not normal. Baveno VIII counts CSPH as resolved, for the decision to stop carvedilol, at an HVPG {fact:hvpg.lt-10-mmhg}, an LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (Fig. 2): the dashed lines mark 10 on both axes. Removing the cause lowers the HVPG in most patients, and how far it must fall to prevent decompensation is not yet established (an earlier Baveno statement that Baveno VIII leaves standing). One model patient per point; real recoveries vary far more. The MASLD patient is left off: at a BMI ≥30 the LSM overestimates portal pressure, so the line does not describe her (1.16). (Baveno VIII Fig. 2, 1.16.)",
    "ask": [
     "Both patients were cured of hepatitis C. Why has CSPH resolved in the man but not in the woman?",
     "She started higher, at an HVPG of 14.3 mmHg, and the pressure falls only part of the way in two years, so she stays {fact:pressure.ge-10-mmhg}; he started at 11.1 mmHg and fell to {fact:pressure.lt-10-mmhg}."

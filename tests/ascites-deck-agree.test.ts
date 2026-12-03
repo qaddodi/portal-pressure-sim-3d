@@ -36,8 +36,8 @@ test('every amendment anchors on the copied deck (a re-copy that moves its words
   assert.ok(slide(raw, AMEND.tipsReads.slide).tool.lines.includes(AMEND.tipsReads.from));
   assert.ok(slide(raw, AMEND.tipsReads.slide).tiles.includes(AMEND.tipsReads.from));
   for (const w of [AMEND.diureticsLine, AMEND.refractoryLine, AMEND.lvpLine]) assert.ok(slide(raw, w.slide).line.includes(w.from), w.slide);
-  assert.ok(slide(raw, AMEND.lvpNotes.slide).notes.includes(AMEND.lvpNotes.from), 'lvp notes');
-  assert.ok(slide(deck, AMEND.lvpNotes.slide).notes.includes('give about 36 to 48 g of 20% albumin'), 'lvp notes amended');
+  // (the LVP notes name no litres and no grams of their own: the line prints the model's litres and the rule, 3 Dec review D14.12, one volume)
+  assert.ok(!/\d+ to \d+ g|about 6 L/.test(slide(deck, 'lvp').notes), 'lvp notes give no second volume or dose');
   assert.notDeepEqual(deck, raw, 'the amended deck differs from the copy');
   assert.ok(!JSON.stringify(slide(raw, 'tips')).includes('"ppg"'), 'the copy itself is untouched (amend works on a clone)');
 });

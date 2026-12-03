@@ -242,7 +242,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
      "**LMWH** to start, then an oral agent",
      "A **DOAC** may be used",
      "Not a DOAC in **triple-positive antiphospholipid syndrome**",
-     "Not a DOAC in **pregnancy**, **CTP class C** or a **GFR <30 mL/min**"
+     "Not a DOAC in **pregnancy**, **Child–Pugh C** or a **GFR <30 mL/min**"
     ]
    },
    "data": "tiles",
@@ -256,7 +256,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "A DOAC may be used, with four exceptions",
-   "line": "Treatment starts with low-molecular-weight heparin (LMWH), then an oral agent. A DOAC may be used except in triple-positive antiphospholipid syndrome, pregnancy, CTP class C or GFR <30 mL/min.",
+   "line": "Treatment starts with low-molecular-weight heparin (LMWH), then an oral agent. A DOAC may be used except in triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or GFR <30 mL/min.",
    "notes": "Source: Baveno VIII 8.4 to 8.7, 8.10, 8.11. The type of vascular liver disease does not determine the anticoagulant (8.4). Unfractionated heparin is generally not recommended because of heparin-induced thrombocytopenia and is reserved for special situations, such as a GFR <30 mL/min or an upcoming invasive procedure. Both the LMWH start (8.5) and the DOAC exceptions (8.6) are weak recommendations. The plan is reviewed regularly (8.7). Band ligation can be performed without interrupting heparin or a vitamin K antagonist (8.11).",
    "ask": [
     "A pregnant woman with Budd–Chiari syndrome needs an oral anticoagulant. Is a DOAC the choice?",

@@ -9,7 +9,7 @@
   ],
   "src/decks/ag/albumin.copied.ts": [
    "teaching | HRS-AKI from | 62 to 70 mmHg",
-   "teaching | … after | 5 L",
+   "teaching | after a | 6 L",
    "teaching | day for | 2 days",
    "case | his diuretics | 4 months",
    "case | albumin is | 2.4 g/dL",
@@ -40,10 +40,7 @@
    "trial | Long-term albumin | 8 weeks"
   ],
   "src/decks/ag/ascites-amend.ts": [
-   "teaching | the whole | 6 L",
-   "teaching | 'give about | 35 to 45 g",
-   "teaching | g of | 20%",
-   "teaching | 6 of | 20%"
+   "teaching | the whole | 6 L"
   ],
   "src/decks/ag/ascites.copied.ts": [
    "teaching | after a | 6 L",
@@ -62,14 +59,11 @@
    "case | albumin is | 2.4 g/dL",
    "teaching | the whole | 6 L",
    "model | rises from | 2.4 g/dL",
-   "teaching | of about | 6 L",
-   "teaching | … of | 20%",
-   "teaching | after a | 6 L",
+   "teaching | albumin. The | 20%",
    "trial | survival was | 93%",
    "trial | TIPS and | 52%",
    "teaching | … in | 24 hours",
    "teaching | pressure of | 84 mmHg",
-   "model | the LVP | 6 L",
    "teaching | title Diuretics | 4 weeks",
    "teaching | title TIPS | 4 weeks"
   ],
@@ -105,6 +99,7 @@
    "model | LSM is | 12 kPa",
    "model | his SSM | 30 kPa",
    "case | LSM of | 12 kPa",
+   "teaching | SSM of | 30 kPa",
    "case | title A | 12%",
    "case | LSM of | 15 kPa",
    "case | line A | 12%",
@@ -134,7 +129,7 @@
   "src/decks/ag/circuit.copied.ts": [
    "teaching | is about | 90 mmHg",
    "model | of about | 50%",
-   "teaching | meets about | 2 mmHg"
+   "model | meets about | 2 mmHg"
   ],
   "src/decks/ag/circulation.copied.ts": [
    "case | subclinical from | 10 mmHg",
@@ -176,12 +171,10 @@
    "case | C cured | 2 years",
    "case | times in | 8 months",
    "case | abstinent for | 2 years",
-   "teaching | under the | 12 mmHg",
    "trial | rifaximin started | 14 days",
    "teaching | … from | 53%",
    "teaching | 53% to | 34%",
-   "case | started about | 2 weeks",
-   "teaching | under the | 12 mmHg"
+   "case | started about | 2 weeks"
   ],
   "src/decks/ag/endoscopy.copied.ts": [
    "model | rupture threshold | 70%",

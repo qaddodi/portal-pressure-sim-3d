@@ -29,7 +29,7 @@ const CIRCUIT_DATA: CopiedDeck = {
   ],
   [
    "Collaterals open and carry most of the portal blood, yet the PPG stays high. Which terms of ΔP = Q × R explain it?",
-   "Total portal inflow (Q) rises with splanchnic arteriolar vasodilation, and the flow that still crosses the liver meets the high intrahepatic resistance (R)."
+   "Splanchnic inflow rises with arteriolar vasodilation and the collaterals' own resistance is still high, so the flow that still crosses the liver meets the high intrahepatic resistance (R)."
   ]
  ],
  "sections": [
@@ -325,7 +325,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "site": "sin",
    "title": "In cirrhosis a meal raises the gradient and the flow",
-   "line": "The gradient rises although the flow rises only modestly, because the extra flow now crosses a higher resistance. Only this patient, with cirrhosis, is plotted.",
+   "line": "The gradient rises although the flow rises only modestly, because the extra flow now crosses a higher resistance.",
    "notes": "In cirrhosis the splanchnic arterioles are persistently dilated (nitric oxide, glucagon, bacterial products), so portal inflow stays high: the hyperdynamic circulation. Increased resistance and increased inflow multiply. The rise is smaller than the resistance alone would predict: in cirrhosis the meal raises flow less, and part of the flow is diverted through collaterals. Large-volume transfusion raises portal pressure the same way and can precipitate variceal bleeding; meals may as well.",
    "ask": [
     "Why does the same meal raise the gradient more in cirrhosis?",
@@ -364,10 +364,10 @@ const CIRCUIT_DATA: CopiedDeck = {
     "Resistances in parallel: the total is lower than either"
    ],
    "line": "Collaterals run in parallel with the liver and carry a large share of portal flow, yet the remaining flow still meets the high intrahepatic resistance.",
-   "notes": "Total portal inflow rises as the collaterals open. Portosystemic collaterals form where the portal and systemic veins communicate: the esophagus, the umbilicus, the rectum and the retroperitoneum. They lower the total resistance, but they are narrow and inflow keeps rising, so the gradient stays high. They also shunt blood and its ammonia past the liver, and hepatic portal perfusion falls.",
+   "notes": "The table's Q is the flow in the portal vein trunk, to the liver: it falls as the collaterals open, because they take part of the splanchnic blood around the liver. Portosystemic collaterals form where the portal and systemic veins communicate: the esophagus, the umbilicus, the rectum and the retroperitoneum. They lower the total resistance, but they are narrow and the splanchnic inflow keeps rising with vasodilation, so the gradient stays high. They also shunt blood and its ammonia past the liver, and hepatic portal perfusion falls.",
    "ask": [
     "Why do collaterals not relieve portal hypertension?",
-    "Their resistance is still high and the inflow rises with them, so the gradient stays high."
+    "Their resistance is still high and the splanchnic inflow rises with vasodilation, so the gradient stays high."
    ]
   },
   {
@@ -417,8 +417,8 @@ const CIRCUIT_DATA: CopiedDeck = {
    "kicker": "The circuit",
    "site": "sin",
    "title": "TIPS lowers the gradient by bypassing the liver",
-   "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the PPG falls from {ppg@parallel} without a stent to {ppg}.",
-   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PPG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PPG and the less blood the liver receives. Drag Stent width and the ring follows.",
+   "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the gradient falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.",
+   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PSG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PSG and the less blood the liver receives. Drag Stent width and the ring follows.",
    "ask": [
     "What is the cost of TIPS to the liver?",
     "Most of its portal perfusion; splanchnic blood and its ammonia now bypass hepatic clearance and reach the systemic circulation."
@@ -463,7 +463,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The slope of each line is its resistance",
    "line": "Each line is one liver as its inflow changes. The same rise in flow raises the PPG about three times as much in cirrhosis; this liver carries {pvFlow} at {ppg}.",
-   "notes": "Along each line only splanchnic arteriolar tone varies, from constricted to dilated. Read as ΔP = Q × R, the slope of each line is the resistance the flow meets: about 2 mmHg per L/min in the healthy liver and about 6 in cirrhosis. For the same reason a drug that lowers inflow lowers the gradient more in cirrhosis. The ring is this patient with CSPH. (AASLD 2024 p. 1181: portal pressure is proportional to the splanchnic inflow and to the resistance opposing it.)",
+   "notes": "Along each line only splanchnic arteriolar tone varies, from constricted to dilated. Read as ΔP = Q × R, the slope of each line is the resistance the flow meets: about 2 mmHg per L/min in the healthy liver and about 6 in cirrhosis, read off the chart. That slope is the resistance extra flow meets across the whole circuit, collaterals included, so it is lower than the summary's Liver R, the liver's own resistance. For the same reason a drug that lowers inflow lowers the gradient more in cirrhosis. The ring is this patient with CSPH. (AASLD 2024 p. 1181: portal pressure is proportional to the splanchnic inflow and to the resistance opposing it.)",
    "ask": [
     "Two livers receive the same extra 0.5 L/min of portal flow. Why does the portal pressure rise more in the cirrhotic liver?",
     "Its resistance is higher, so each L/min of flow adds more pressure: the line is steeper."
@@ -621,7 +621,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "notes": "A meal raises Q; cirrhosis raises R; collaterals and TIPS add resistors in parallel. Drugs that lower Q or R are covered in the {talk:treatment} talk.",
    "ask": [
     "Classify TIPS, a meal and cirrhosis by the term they change.",
-    "TIPS lowers R, as a resistor in parallel; a meal raises Q through splanchnic vasodilation; cirrhosis raises R."
+    "TIPS lowers the circuit's R as a resistor in parallel, while the liver's own R is unchanged; a meal raises Q through splanchnic vasodilation; cirrhosis raises R."
    ]
   }
  ]

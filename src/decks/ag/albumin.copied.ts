@@ -17,7 +17,7 @@ const ALBUMIN_DATA: CopiedDeck = {
  "checks": [
   [
    "Which four situations call for short-term albumin in cirrhosis?",
-   "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin (Baveno VIII Table 3)."
+   "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin (Baveno VIII 6.18 for HRS-AKI)."
   ],
   [
    "Who may be considered for long-term albumin?",
@@ -29,7 +29,7 @@ const ALBUMIN_DATA: CopiedDeck = {
   ],
   [
    "How much albumin goes with a large-volume paracentesis of {fact:albumin.gt-5-l}?",
-   "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about {fact:drug.dose-30-to-40-g} after 5 L."
+   "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about {fact:albumin.dose-36-to-48-g} after a 6 L tap."
   ],
   [
    "What albumin dose goes with antibiotics for SBP?",
@@ -92,7 +92,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Short-term albumin has four indications",
    "line": "Baveno VIII recommends albumin for SBP, AKI >stage 1A, large-volume paracentesis (LVP) and HRS-AKI with terlipressin. He has {asc} of ascites, so LVP comes first.",
-   "notes": "Source: Baveno VIII Table 3, the statements of earlier Baveno reports that remain valid. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection and no kidney function, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
+   "notes": "Sources: AASLD 2021 and EASL 2018 for SBP, AKI and LVP. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection and no kidney function, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
    "ask": [
     "Name the four indications for short-term albumin in cirrhosis.",
     "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin."
@@ -124,10 +124,10 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Give albumin with large-volume paracentesis",
    "line": "LVP drains the ascites to {asc}. After a paracentesis of more than {fact:paracentesis.morethan-5-l}, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed. His serum albumin ({salb}) is a separate reading and does not set the dose.",
-   "notes": "Source: Baveno VIII Table 3. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model has no kidneys, and its circulatory dysfunction needs removal of {fact:volume.gt-5-l} without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
+   "notes": "Sources: AASLD 2021 and EASL 2018. Albumin maintains the effective arterial blood volume after LVP. Without it, splanchnic vasodilation worsens over the following days, which can cause AKI, hyponatremia and faster reaccumulation of ascites (post-paracentesis circulatory dysfunction). The model has no renal function, and its circulatory dysfunction needs removal of {fact:volume.gt-5-l} without albumin, so it shows the drainage and the serum albumin but no AKI. This dose is AASLD 2021's, as expert opinion; the risk of post-paracentesis circulatory dysfunction may rise above {fact:paracentesis.above-8-l} in one session. Baveno VIII and AASLD 2024 give no dose.",
    "ask": [
     "Why is albumin given with large-volume paracentesis, and how much?",
-    "It protects the effective arterial blood volume and renal function after LVP (Baveno VIII Table 3). The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
+    "It protects the effective arterial blood volume and renal function after LVP. The dose is {fact:albumin.lvp.dose} for every liter removed when {fact:volume.gt-5-l} is drained."
    ],
    "procedure": "paracentesis",
    "lineAhead": "LVP will drain 6 L. Above 5 L, albumin is recommended at {fact:albumin.lvp.dose|pill} per liter removed: {fact:albumin.dose-36-to-48-g} here. His serum albumin is a separate reading and does not set the dose."
@@ -185,7 +185,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Long-term albumin may improve ascites control",
    "line": "Suppose his ascites keeps recurring and he cannot have a TIPS. On long-term albumin his serum albumin is {salb} and the ascites stabilizes at {asc}.",
-   "notes": "Source: Baveno VIII 6.10, RA4.12, RA4.13. Baveno VIII says this treatment may be considered here because it can improve control and reduce ascites-related complications (LoE 3, a weak recommendation). Who benefits, the best albumin level to start at, and long-term albumin against TIPS are research questions in the same report. In the model a higher serum albumin raises the plasma oncotic pressure, so peritoneal reabsorption increases. The model has no kidneys, and its time course is not a patient's.",
+   "notes": "Source: Baveno VIII 6.10, RA4.12, RA4.13. Baveno VIII says this treatment may be considered here because it can improve control and reduce ascites-related complications (LoE 3, a weak recommendation). Who benefits, the best albumin level to start at, and long-term albumin against TIPS are research questions in the same report. In the model a higher serum albumin raises the plasma oncotic pressure, so peritoneal reabsorption increases. The model has no renal function, and its time course is not a patient's: it sets the serum albumin at its target at once, where in patients repeated infusions raise it slowly and by less.",
    "ask": [
     "Who may be considered for long-term albumin?",
     "A patient with recurrent or refractory ascites who is not a TIPS candidate (Baveno VIII 6.10, a weak recommendation)."
@@ -369,7 +369,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Albumin expands volume while terlipressin constricts the arteries",
    "line": "One albumin infusion raises his serum albumin to {salb} and his cardiac output from {co@terli} to {co}. His blood pressure is {map}.",
-   "notes": "Source: Baveno VIII 6.18, Table 3. Albumin expands the circulating volume while terlipressin constricts the arteries, which is why they are given together. In the model every infusion is worth about 0.25 g/dL, and it adds blood volume. The model cannot show the renal response. The dose is from AASLD 2021, not Baveno VIII or AASLD 2024: {fact:drug.dose-1-gkg} on day 1, then a daily dose for the duration of therapy. Watch for pulmonary edema from the albumin.",
+   "notes": "Source: Baveno VIII 6.18. Albumin expands the circulating volume while terlipressin constricts the arteries, which is why they are given together. In the model every infusion is worth about 0.25 g/dL, and it adds blood volume. The model cannot show the renal response. The dose is from AASLD 2021, not Baveno VIII or AASLD 2024: {fact:drug.dose-1-gkg} on day 1, then a daily dose for the duration of therapy. Watch for pulmonary edema from the albumin.",
    "ask": [
     "Why is albumin given with terlipressin rather than terlipressin alone?",
     "It expands the circulating volume while terlipressin constricts the arteries (Baveno VIII 6.18)."
@@ -395,7 +395,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "CONFIRM measured whether terlipressin reverses HRS-AKI",
    "line": "The model shows the pressures. CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.",
-   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered in HRS-AKI. The model has no kidneys, so it cannot show reversal.",
+   "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for up to {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin against 17% (17 of 101) with placebo (P = 0.006). Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. More reversal did not establish a survival benefit. Baveno VIII 6.18: terlipressin and albumin should be considered in HRS-AKI. The model has no renal function, so it cannot show reversal.",
    "ask": [
     "What did CONFIRM show for terlipressin plus albumin, and what was its main risk?",
     "More verified HRS reversal, 32% against 17%, with more deaths from respiratory disorders, 11% against 2%."
@@ -435,7 +435,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "More albumin raises the portal pressure with the blood volume",
    "line": "Two more albumin infusions raise his blood pressure to {map} and the portal pressure to {pv}. Volume beyond the need has a cost, so the dose follows the indication.",
-   "notes": "This is the model's behavior, not a guideline statement. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
+   "notes": "This is the model's behavior, not a guideline statement. In patients the harm of albumin beyond the need is mostly volume overload and pulmonary edema, as in ATTIRE and CONFIRM, more than a rise in portal pressure. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
    "ask": [
     "In the model each extra albumin infusion raises the portal pressure. Why?",
     "The blood volume rises, and more of it reaches the splanchnic circulation and the portal vein."
@@ -492,8 +492,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "What albumin changes",
-   "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure. Each row is compared with the row named under it.",
-   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A (Baveno VIII Table 3, 6.18). The long-term use is for recurrent or refractory ascites (6.10, weak). The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, {fact:drug.dose-1p5-gkg} then {fact:drug.dose-1-gkg} for SBP, and {fact:drug.dose-1-gkg} then a daily dose with terlipressin in HRS-AKI.",
+   "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure. The arrows in each row compare it with the row named after “vs” under its title.",
+   "notes": "The four short-term indications also include SBP and AKI beyond stage 1A (AASLD 2021 and EASL 2018; HRS-AKI is Baveno VIII 6.18). The long-term use is for recurrent or refractory ascites (6.10, weak). The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, {fact:drug.dose-1p5-gkg} then {fact:drug.dose-1-gkg} for SBP, and {fact:drug.dose-1-gkg} then a daily dose with terlipressin in HRS-AKI.",
    "ask": [
     "Which of the four indications does the model show best?",
     "LVP and HRS-AKI, through the serum albumin and the pressures. It has no infection and no renal function."

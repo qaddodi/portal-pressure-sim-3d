@@ -43,7 +43,8 @@ test('the Doppler cut-off is a supportive main portal vein finding, angle correc
   const s = at(DOPPLER, 'slow'); assert.match(s.line, /main portal vein velocity/); assert.match(s.line, /supports portal hypertension/); assert.match(s.notes, /<60°/);
 });
 test('Encephalopathy: the headline is about this patient and the table is a model index', () => {
-  assert.match(at(ENCEPHALOPATHY, 'summary').title, /^In this patient/);
+  // the rows come from three patients with cirrhosis (12-prong review 3 Dec), so the headline is about these patients
+  assert.match(at(ENCEPHALOPATHY, 'summary').title, /^In these patients/);
 });
 test('Varix: the headline names the HVPG, not "portal pressure"', () => {
   const s = at(ENDOSCOPY, 'relation'); assert.match(s.title, /HVPG/); assert.ok(!/portal pressure/.test(s.title));
