@@ -42,7 +42,6 @@ import { lobuleSel } from './lobule/pick.ts';
 import { bindOrganSettings } from './organs/organ-settings.ts';
 import { cel, frames, gesturesRef, sceneApi } from './api.ts';
 import { partsSince } from './frame-systems.ts';
-import { layRoutesAside } from './procedures/route-client.ts';
 import { useLens } from './lenses/store.ts';
 import { dragToOrbit } from './camera/rig.ts';
 import { installTilt } from './camera/tilt-input.ts';
@@ -224,7 +223,9 @@ function SceneBridge() {
         }, { tag: 'upload-textures', budgetMs: 0, label: () => tex.what });
       };
       cel.startCircuitSkins();   // (the Circuit's baked skins are fetched in the background slot, after the first picture: they are not on the boot path)
-      layRoutesAside();   // (every catheter route's rounded corners, laid in a worker: a slide that first shows a catheter no longer lays it on the page, procedures/route-client.ts)
+      // (every catheter route's rounded corners, laid in a worker: a slide that first shows a catheter no longer lays it on the page, procedures/route-client.ts;
+      // read in after the first picture, so it stays out of the boot entry, tests/boot-entry.test.ts)
+      void import('./procedures/route-client.ts').then((m) => m.layRoutesAside());
       clock.after(() => cel.buildMicroIdle(), 400);   // (the programs are all compiled already: nothing to wait for but the reveal's first moments)
     }
   }, 1);
