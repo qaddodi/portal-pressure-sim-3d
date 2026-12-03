@@ -14,7 +14,9 @@ import { COIL_B } from './proc-routes.js';
 import { PROCEDURES } from './procedure-names.js';
 import { easeMove, createReversible, reduced } from './shims.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
-import { hvpgSev, ppgSev, hvBlocked, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
+// (whether the hepatic vein is blocked: the one place, engine/hv-flag.ts; review 3 Dec, CH-01)
+import { hvpgBlockedBy as hvBlocked } from '../../../engine/hv-flag.ts';
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
 const nextFrame = frameFor('proc-anim');

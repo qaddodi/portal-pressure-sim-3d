@@ -1,0 +1,617 @@
+{
+ "src/decks/ag/albumin.copied.ts": {
+  "long-line": 15
+ },
+ "src/decks/ag/ascites.copied.ts": {
+  "long-line": 28
+ },
+ "src/decks/ag/budd-chiari.copied.ts": {
+  "long-line": 14
+ },
+ "src/decks/ag/carvedilol.copied.ts": {
+  "long-line": 20
+ },
+ "src/decks/ag/cause-treated.copied.ts": {
+  "long-line": 15
+ },
+ "src/decks/ag/choose-treatment.copied.ts": {
+  "long-line": 15
+ },
+ "src/decks/ag/circuit.copied.ts": {
+  "long-line": 11
+ },
+ "src/decks/ag/circulation.copied.ts": {
+  "long-line": 11
+ },
+ "src/decks/ag/day.copied.ts": {
+  "long-line": 6
+ },
+ "src/decks/ag/doppler.copied.ts": {
+  "long-line": 14
+ },
+ "src/decks/ag/encephalopathy.copied.ts": {
+  "long-line": 20
+ },
+ "src/decks/ag/endoscopy.copied.ts": {
+  "long-line": 8
+ },
+ "src/decks/ag/gastric-varices.copied.ts": {
+  "long-line": 33
+ },
+ "src/decks/ag/regions.generated.ts": {
+  "long-line": 2
+ },
+ "src/decks/hp/data/hvpg.copied.ts": {
+  "long-line": 18
+ },
+ "src/decks/hp/data/hyperdynamic.copied.ts": {
+  "long-line": 11
+ },
+ "src/decks/hp/data/kidney.copied.ts": {
+  "long-line": 11
+ },
+ "src/decks/hp/data/landmark-trials.copied.ts": {
+  "long-line": 16
+ },
+ "src/decks/hp/data/lobule.copied.ts": {
+  "long-line": 15
+ },
+ "src/decks/hp/data/masld.copied.ts": {
+  "long-line": 12
+ },
+ "src/decks/hp/data/meso-rex.copied.ts": {
+  "long-line": 11
+ },
+ "src/decks/hp/data/ncph.copied.ts": {
+  "long-line": 17
+ },
+ "src/decks/hp/data/next-bleed.copied.ts": {
+  "long-line": 17
+ },
+ "src/decks/hp/data/outflow.copied.ts": {
+  "long-line": 12
+ },
+ "src/decks/hp/data/pregnancy.copied.ts": {
+  "long-line": 10
+ },
+ "src/decks/hp/data/prehepatic.copied.ts": {
+  "long-line": 27
+ },
+ "src/decks/hp/regions.copied.ts": {
+  "long-line": 2
+ },
+ "src/decks/hvpg.copied.ts": {
+  "long-line": 5
+ },
+ "src/decks/rw/copied/index.ts": {
+  "long-line": 1
+ },
+ "src/decks/rw/copied/plate.ts": {
+  "piece-id-literal": 23,
+  "long-line": 5
+ },
+ "src/decks/rw/copied/recompensation.ts": {
+  "long-line": 19
+ },
+ "src/decks/rw/copied/same-gradient.ts": {
+  "long-line": 8
+ },
+ "src/decks/rw/copied/sites.ts": {
+  "long-line": 18
+ },
+ "src/decks/rw/copied/stiffness.ts": {
+  "long-line": 20
+ },
+ "src/decks/rw/copied/ten-years.ts": {
+  "long-line": 23
+ },
+ "src/decks/rw/copied/tipping.ts": {
+  "long-line": 13
+ },
+ "src/decks/rw/copied/tips-candidacy.ts": {
+  "long-line": 15
+ },
+ "src/decks/rw/copied/tips-complete.ts": {
+  "long-line": 30
+ },
+ "src/decks/rw/copied/tips-doppler.ts": {
+  "long-line": 14
+ },
+ "src/decks/rw/copied/treatment.ts": {
+  "long-line": 17
+ },
+ "src/decks/rw/copied/two-inflows.ts": {
+  "long-line": 14
+ },
+ "src/decks/rw/copied/two-lesions.ts": {
+  "long-line": 9
+ },
+ "src/decks/rw/copied/variceal-bleed.ts": {
+  "long-line": 23
+ },
+ "src/decks/rw/copied/varices.ts": {
+  "long-line": 16
+ },
+ "src/decks/rw/copied/where-resistance.ts": {
+  "long-line": 16
+ },
+ "src/looks/organ-tones.copied.ts": {
+  "long-line": 1
+ },
+ "src/scene/anatomy/placed-organs.generated.ts": {
+  "long-line": 5
+ },
+ "src/scene/anatomy/placement.generated.ts": {
+  "long-line": 6
+ },
+ "src/scene/blood/blood.copied.js": {
+  "piece-id-literal": 6,
+  "long-line": 4
+ },
+ "src/scene/circuit/data.copied.ts": {
+  "piece-id-literal": 10,
+  "plate-map-literal": 12,
+  "long-line": 16
+ },
+ "src/scene/circuit/router.copied.js": {
+  "long-line": 4
+ },
+ "src/scene/devices/probes/copied/dop-probe.copied.js": {
+  "long-line": 6
+ },
+ "src/scene/devices/probes/copied/eus-scope.copied.js": {
+  "long-line": 5
+ },
+ "src/scene/devices/probes/copied/scan-probe.copied.js": {
+  "long-line": 1
+ },
+ "src/scene/disease/copied/anatomy-b4.ts": {
+  "long-line": 6
+ },
+ "src/scene/disease/copied/cavernoma-strand.js": {
+  "long-line": 2
+ },
+ "src/scene/disease/copied/fluid-step.js": {
+  "long-line": 1
+ },
+ "src/scene/disease/copied/liver-geo.js": {
+  "long-line": 21
+ },
+ "src/scene/disease/copied/liver-morph.js": {
+  "long-line": 12
+ },
+ "src/scene/disease/copied/liver-outline.js": {
+  "long-line": 1
+ },
+ "src/scene/disease/copied/scope-lens-rule.js": {
+  "long-line": 1
+ },
+ "src/scene/labels/cath2d/cath-pill.copied.js": {
+  "long-line": 2
+ },
+ "src/scene/labels/cath2d/seg-hits.copied.js": {
+  "long-line": 1
+ },
+ "src/scene/labels/figure2d.copied.ts": {
+  "piece-id-literal": 29,
+  "long-line": 7
+ },
+ "src/scene/labels/names.copied.ts": {
+  "piece-id-literal": 3
+ },
+ "src/scene/labels/organ2d/organ-names.copied.js": {
+  "long-line": 8
+ },
+ "src/scene/labels/organ2d/outlines.copied.js": {
+  "plate-map-literal": 4,
+  "long-line": 5
+ },
+ "src/scene/lenses/tokens.copied.ts": {
+  "long-line": 2
+ },
+ "src/scene/lenses/words.copied.ts": {
+  "long-line": 1
+ },
+ "src/scene/lobule/from2d/field-tile.generated.js": {
+  "long-line": 6
+ },
+ "src/scene/lobule/from2d/lobule-mouths.generated.js": {
+  "long-line": 2
+ },
+ "src/scene/lobule/from2d/lobule-paint.generated.js": {
+  "long-line": 7
+ },
+ "src/scene/procedures/copied/anatomy.copied.js": {
+  "long-line": 2
+ },
+ "src/scene/procedures/copied/balloon-gas.js": {
+  "long-line": 4
+ },
+ "src/scene/procedures/copied/device-tokens.copied.ts": {
+  "long-line": 2
+ },
+ "src/scene/procedures/copied/proc-anim.js": {
+  "camera-time-copy": 1,
+  "raw-time": 5,
+  "discarded-unsubscribe": 1,
+  "long-line": 54
+ },
+ "src/scene/procedures/copied/procedure-names.js": {
+  "long-line": 3
+ },
+ "src/scene/procedures/copied/stent-waist.js": {
+  "long-line": 1
+ },
+ "src/scene/procedures/copied/surgical-shunts.js": {
+  "long-line": 2
+ },
+ "src/scene/sinusoid/lead-look.copied.ts": {
+  "long-line": 1
+ },
+ "src/scene/vessels/cavernoma.copied.js": {
+  "long-line": 3
+ },
+ "src/scene/vessels/coil.copied.ts": {
+  "long-line": 4
+ },
+ "src/scene/vessels/fades.copied.ts": {
+  "long-line": 1
+ },
+ "src/scene/vessels/fork-joins.copied.js": {
+  "long-line": 1
+ },
+ "src/scene/vessels/paths.copied.ts": {
+  "plate-map-literal": 5,
+  "piece-id-literal": 15,
+  "long-line": 2
+ },
+ "src/ui/action/actions.generated.ts": {
+  "long-line": 8
+ },
+ "src/ui/action/details.generated.ts": {
+  "long-line": 7
+ },
+ "src/ui/action/shunt-rules.copied.ts": {
+  "long-line": 3
+ },
+ "src/ui/action/stent/stent-controls.copied.ts": {
+  "long-line": 7
+ },
+ "src/ui/cards/gallery/catalog.generated.ts": {
+  "long-line": 22
+ },
+ "src/ui/charts/curve/course-pure.generated.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/curve/curve-pure.generated.js": {
+  "long-line": 8
+ },
+ "src/ui/charts/gallery/catalog.generated.ts": {
+  "long-line": 78
+ },
+ "src/ui/charts/ink.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/charts/looks2d/chart-looks/card.js": {
+  "long-line": 5
+ },
+ "src/ui/charts/looks2d/chart-looks/dsl.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/chart-looks/index.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/looks2d/chart-looks/inst.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/chart-looks/resolve.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/chart-looks/stent.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/chart-looks/talk.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/looks2d/chart-looks/time.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/css-color.js": {
+  "plate-map-literal": 1,
+  "long-line": 7
+ },
+ "src/ui/charts/looks2d/ease.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/looks2d/theme-tokens.js": {
+  "long-line": 30
+ },
+ "src/ui/charts/metrics.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/charts/path/algos/ascites.generated.js": {
+  "long-line": 7
+ },
+ "src/ui/charts/path/algos/bleed.generated.js": {
+  "long-line": 8
+ },
+ "src/ui/charts/path/algos/first-visit.generated.js": {
+  "long-line": 10
+ },
+ "src/ui/charts/path/algos/gastric.generated.js": {
+  "long-line": 6
+ },
+ "src/ui/charts/path/algos/holdcarv.generated.js": {
+  "long-line": 5
+ },
+ "src/ui/charts/path/algos/ladder.generated.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/path/algos/psvdscope.generated.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/path/algos/psvdscore.generated.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/path/algos/pvtdur.generated.js": {
+  "long-line": 7
+ },
+ "src/ui/charts/path/algos/pvtgrid.generated.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/path/algos/pvtocc.generated.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/path/algos/recomp.generated.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/path/algos/secprop.generated.js": {
+  "long-line": 4
+ },
+ "src/ui/charts/path/algos/stopcarv.generated.js": {
+  "long-line": 7
+ },
+ "src/ui/charts/path/path-cards.generated.js": {
+  "long-line": 3
+ },
+ "src/ui/charts/path/path-data.generated.js": {
+  "long-line": 4
+ },
+ "src/ui/charts/plane/layout.generated.js": {
+  "guessed-text-width": 1,
+  "long-line": 23
+ },
+ "src/ui/charts/plot/reading-colours.generated.js": {
+  "long-line": 1
+ },
+ "src/ui/charts/profile/layout.generated.js": {
+  "long-line": 5
+ },
+ "src/ui/charts/small/allpatients-model.generated.js": {
+  "long-line": 2
+ },
+ "src/ui/charts/tiles.generated.ts": {
+  "long-line": 2
+ },
+ "src/ui/charts/tokens.generated.ts": {
+  "long-line": 2
+ },
+ "src/ui/charts/trial/trial-fit.generated.js": {
+  "long-line": 4
+ },
+ "src/ui/charts/trial/trials.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/debug/core/diff.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/debug/core/emit.copied.js": {
+  "long-line": 3
+ },
+ "src/ui/debug/core/finding.copied.js": {
+  "long-line": 3
+ },
+ "src/ui/debug/core/history.copied.js": {
+  "long-line": 2
+ },
+ "src/ui/debug/core/packet.copied.js": {
+  "long-line": 4
+ },
+ "src/ui/debug/core/press.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/debug/core/registry.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/debug/core/run.copied.js": {
+  "long-line": 4
+ },
+ "src/ui/debug/core/settle.copied.js": {
+  "raw-time": 3,
+  "long-line": 1
+ },
+ "src/ui/debug/core/short.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/deck/from2d/card-tiles.js": {
+  "long-line": 1
+ },
+ "src/ui/deck/from2d/deck-source.js": {
+  "long-line": 3
+ },
+ "src/ui/deck/from2d/import-safety.js": {
+  "long-line": 1
+ },
+ "src/ui/deck/from2d/presenter-view.js": {
+  "raw-time": 2,
+  "long-line": 4
+ },
+ "src/ui/deck/from2d/table-marks.js": {
+  "long-line": 30
+ },
+ "src/ui/histories/baked/hist-alcohol.generated.ts": {
+  "plate-map-literal": 1,
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-ascites.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-bcs.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-bleed-tips.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-bleed.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-brto.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-cardiac.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-hcv.generated.ts": {
+  "plate-map-literal": 1,
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-pregnancy.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-psvd.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-pvt.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/baked/hist-tips-narrowed.generated.ts": {
+  "long-line": 1
+ },
+ "src/ui/histories/index.generated.ts": {
+  "long-line": 6
+ },
+ "src/ui/menu/snapshots.copied.js": {
+  "long-line": 20
+ },
+ "src/ui/menu/swipe.copied.js": {
+  "layout-read": 1
+ },
+ "src/ui/readings/copied/fold-slide.copied.js": {
+  "layout-read": 1,
+  "long-line": 1
+ },
+ "src/ui/readings/copied/from-readings.copied.js": {
+  "raw-time": 1,
+  "long-line": 27
+ },
+ "src/ui/readings/copied/inverse-worker.copied.js": {
+  "raw-time": 1
+ },
+ "src/ui/settings/advanced.generated.ts": {
+  "long-line": 13
+ },
+ "src/ui/shell/about.copied.ts": {
+  "long-line": 9
+ },
+ "src/ui/shell/topbar-motion.copied.js": {
+  "layout-read": 9,
+  "raw-time": 2,
+  "long-line": 2
+ },
+ "src/ui/strings.generated.ts": {
+  "long-line": 15
+ },
+ "src/ui/talk/slide-instrument.generated.js": {
+  "long-line": 1
+ },
+ "src/ui/talk/tool-titles.generated.js": {
+  "long-line": 3
+ },
+ "src/ui/tests/copied/balance-hold.copied.js": {
+  "raw-time": 1
+ },
+ "src/ui/tests/copied/dock-tiles.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/copied/endo-shader.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/copied/freewheel.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/copied/hvpg-clock.copied.js": {
+  "long-line": 4
+ },
+ "src/ui/tests/copied/idle-keys.copied.js": {
+  "raw-time": 1,
+  "long-line": 1
+ },
+ "src/ui/tests/copied/instrument-aria.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/copied/monitor-takeover.copied.js": {
+  "raw-time": 1
+ },
+ "src/ui/tests/copied/motion.copied.js": {
+  "camera-time-copy": 1,
+  "reduced-motion-read": 1
+ },
+ "src/ui/tests/copied/trace-room.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/doppler/copied/doppler-reading.copied.js": {
+  "long-line": 6
+ },
+ "src/ui/tests/doppler/copied/doppler-tables.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/fibro/gl-compile.shim.js": {
+  "raw-time": 2
+ },
+ "src/ui/tests/highp-samplers.js": {
+  "long-line": 3
+ },
+ "src/ui/tests/ir/copied/curves-parts.copied.js": {
+  "long-line": 2
+ },
+ "src/ui/tests/ir/copied/figure-parts.copied.js": {
+  "long-line": 4
+ },
+ "src/ui/tests/ir/copied/hvpg-script.copied.js": {
+  "long-line": 2
+ },
+ "src/ui/tests/ir/copied/monitor.copied.js": {
+  "long-line": 5
+ },
+ "src/ui/tests/ir/copied/tips-parts.copied.js": {
+  "long-line": 2
+ },
+ "src/ui/tests/profile/copied/consts.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/readouts/copied/display-state.copied.js": {
+  "raw-time": 2,
+  "long-line": 1
+ },
+ "src/ui/tests/slide/copied/beat-card.copied.js": {
+  "long-line": 1
+ },
+ "src/ui/tests/slide/copied/tool-room.copied.js": {
+  "long-line": 2
+ },
+ "src/ui/text/words2d.copied.ts": {
+  "long-line": 5
+ },
+ "src/ui/treat/card-glide.copied.ts": {
+  "long-line": 1
+ },
+ "src/ui/treat/seg-glide.copied.ts": {
+  "long-line": 3
+ },
+ "src/ui/treat/sheet-height.copied.ts": {
+  "long-line": 2
+ },
+ "src/ui/treat/treat.generated.ts": {
+  "long-line": 2
+ }
+}

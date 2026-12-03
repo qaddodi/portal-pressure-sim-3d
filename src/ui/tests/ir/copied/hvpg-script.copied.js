@@ -1,10 +1,10 @@
 // Copied from the 2D app at b3058ef3 (hvpg-proc.js, its pure parts). Kept here since 28 Nov 2026: edit this file directly.
 import { fmt } from '../ir-shims.js';
-import { hvpgSev, HVPG_WORDS, hvBlocked, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
 import { T, k01, ease, cruise, balloonAt, levelAt, dampAt, pressureAt } from '../../copied/hvpg-clock.copied.js';
 import { drawMonitor, C, SEV_C, cell, fm1, HVPG_TEXT } from './monitor.copied.js';
 import { rateOf } from '../../../deck/from2d/table-marks.js';
-export { hvBlocked, NOT_SHOWN, NOT_MEASURABLE };
+export { NOT_SHOWN, NOT_MEASURABLE };   // (whether the vein is blocked is asked of engine/hv-flag.ts hvpgBlockedBy, the one place: ir/hvpg.ts)
 // A thrombosed hepatic vein (Budd–Chiari): the tip reaches the ostium, probes it a few times, then the
 // procedure is aborted and the catheter withdrawn. No reading, so HVPG stays unmeasured.
 export const TB = { probe0: T.zoom + 300, probe1: T.zoom + 3900, abort: T.zoom + 3900, back: T.zoom + 5300, end: T.zoom + 8700 };   // (from the end of the catheter's way in, as it was: 4600, 8200, 8200, 9600, 13000)

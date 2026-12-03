@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -103,7 +103,8 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/surface/mode.ts', "import { THUMB_MQ } from '../shell/thumb.ts';"), [], 'the one rule may name what it replaced');
   assert.deepEqual(lint('src/ui/x/Card.tsx', "import { usePanelShell } from '../surface/wire.ts';\nimport { isThumb } from '../shell/thumb.ts';"), ['one-sheet-rule'], 'usePanelShell renders a panel');
   assert.deepEqual(lint('src/ui/surface/motion.ts', 'export const PREVIEW_HIDE_MS = 220;'), [], 'the surfaces\' named times live in surface/motion.ts');
-  assert.deepEqual(lint('src/ui/treat/card-glide.copied.ts', 'el.animate(f, 240);'), [], 'the 2D copies keep their times');
+  // (review 3 Dec, CH-01: the 2D copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
+  assert.deepEqual(lint('src/ui/treat/card-glide.copied.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the 2D copies are linted too');
   assert.deepEqual(lint('src/ui/cards/Other.tsx', 'clock.after(f, 1400);'), [], 'the motion rule is for the surfaces');
 });
 
@@ -115,7 +116,8 @@ test('the repo is inside every allowance (scripts/lint-allow.json only goes down
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
   const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
   const allow = JSON.parse(readFileSync('scripts/lint-allow.json', 'utf8')) as Record<string, number>;
-  const { counts, over } = judge(lintFiles(files), allow) as { counts: Record<string, number>; over: string[] };
+  // (the once-skipped files are held per file instead: tests/lint-js-baseline.test.ts)
+  const { counts, over } = judge((lintFiles(files) as Hit[]).filter((h) => !legacyFile(h.path)), allow) as { counts: Record<string, number>; over: string[] };
   assert.deepEqual(over, [], `over allowance: ${over.map((r) => `${r} ${counts[r]} > ${allow[r] ?? 0}`).join(', ')}`);
 });
 
@@ -135,8 +137,9 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
     { path: 'src/decks/hp/data/d.copied.ts', text: long },
     { path: 'src/ui/strings.generated.ts', text: long },
   ]) as Record<string, number>;
-  assert.deepEqual(counts, { 'src/scene/a.ts': 2 }, 'a line of exactly the limit passes; the copied engine, 2D copies and generated data are not counted');
-  assert.deepEqual(judgeLongLines(counts, { 'src/scene/a.ts': 2 }).over, [], 'the file as it stands is inside its allowance');
+  // (review 3 Dec, CH-01: 2D copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
+  assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/d.copied.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
+  assert.deepEqual(judgeLongLines({ 'src/scene/a.ts': counts['src/scene/a.ts']! }, { 'src/scene/a.ts': 2 }).over, [], 'the file as it stands is inside its allowance');
   assert.equal(judgeLongLines({ 'src/scene/a.ts': 3 }, { 'src/scene/a.ts': 2 }).over.length, 1, 'a third long line fails');
   assert.equal(judgeLongLines({ 'src/scene/new.ts': 1 }, {}).over.length, 1, 'a file that is not listed has an allowance of 0');
   assert.deepEqual(judgeLongLines({ 'src/scene/a.ts': 1 }, { 'src/scene/a.ts': 2, 'src/scene/gone.ts': 4 }).under.map((u: { path: string }) => u.path), ['src/scene/a.ts']);
@@ -155,7 +158,7 @@ test('long-line: the repo has no more long lines than scripts/lint-long-lines.js
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
   const files = walk('src').map((path) => ({ path, text: readFileSync(path, 'utf8') }));
   const allow = JSON.parse(readFileSync('scripts/lint-long-lines.json', 'utf8')) as Record<string, number>;
-  const { over } = judgeLongLines(longLines(files), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
+  const { over } = judgeLongLines(Object.fromEntries(Object.entries(longLines(files) as Record<string, number>).filter(([p]) => !legacyFile(p))), allow) as { over: Array<{ path: string; count: number; allowed: number }> };
   assert.deepEqual(over, [], `lines over ${LONG_LINE} characters: ${over.map((o) => `${o.path} ${o.count} > ${o.allowed}`).join(', ')}`);
 });
 

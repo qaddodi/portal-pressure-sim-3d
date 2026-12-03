@@ -9,7 +9,7 @@ import { checkFrozen, skipGit } from './frozen.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -65,18 +65,27 @@ for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(rea
 
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
   const p = `${dir}/${e.name}`;
-  return e.isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(e.name) && !e.name.endsWith('.d.ts') ? [p] : [];
+  // (every code file of the app: .ts/.tsx and, since review 3 Dec CH-01, the owned .js/.mjs too; the vendored engine is each rule's own exemption)
+  return e.isDirectory() ? walk(p) : /\.(ts|tsx|js|mjs|jsx)$/.test(e.name) && !e.name.endsWith('.d.ts') ? [p] : [];
 });
 const files = walk('src').map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }));
 const allowPath = join(root, 'scripts/lint-allow.json');
 const allow = existsSync(allowPath) ? JSON.parse(readFileSync(allowPath, 'utf8')) : {};
-const hits = lintFiles(files);
+const allHits = lintFiles(files);
+// (the once-skipped files are judged per file against their frozen baseline; the rest against the per-rule allowances, as before)
+const hits = allHits.filter((h) => !legacyFile(h.path) || h.rule === 'parse-error');
 const { counts, over, under } = judge(hits, allow);
 
 // The long-line ratchet (rule long-line): per-file counts of lines over LONG_LINE characters, in scripts/lint-long-lines.json. A file may not gain one; `--update` only lowers (and drops files that are clean now).
 const longPath = join(root, 'scripts/lint-long-lines.json');
 const longAllow = existsSync(longPath) ? JSON.parse(readFileSync(longPath, 'utf8')) : {};
-const longCounts = longLines(files);
+const longAll = longLines(files);
+const longCounts = Object.fromEntries(Object.entries(longAll).filter(([p]) => !legacyFile(p)));
+const legacyPath = join(root, LEGACY_BASELINE);
+const legacyHave = existsSync(legacyPath);
+const legacyBase = legacyHave ? JSON.parse(readFileSync(legacyPath, 'utf8')) : {};
+const legacyNow = legacyCounts(allHits.filter((h) => h.rule !== 'parse-error'), longAll);
+const legacy = judgeLegacy(legacyNow, legacyBase);
 const long = judgeLongLines(longCounts, longAllow);
 
 // The shape ratchets (rules raw-radius and raw-shadow): per-stylesheet counts of a px corner and of a hand-typed shadow, in scripts/lint-css-shape.json (frozen: scripts/frozen.mjs). A file may not gain one; `--update` only lowers.
@@ -110,6 +119,9 @@ if (process.argv.includes('--rebaseline-long')) {
   process.exit(0);
 }
 if (process.argv.includes('--update')) {
+  // (a missing baseline is written from today's counts once; after that it only goes down)
+  writeFileSync(legacyPath, `${JSON.stringify(legacyHave ? lowerLegacy(legacyNow, legacyBase) : Object.fromEntries(Object.entries(legacyNow).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
+  if (legacyHave) for (const o of legacy.over) problems.push(`${o.rule}: ${o.path} has ${o.count} (baseline ${o.allowed} in ${LEGACY_BASELINE}): it was not raised`);
   for (const r of ratchets) writeFileSync(r.path, `${JSON.stringify(r.have ? lowerRatchet(r.counts, r.allow) : sortedCounts(r.counts), null, 1)}\n`);
   writeFileSync(rmPath, `${JSON.stringify(Object.fromEntries(Object.entries(rmAllow).map(([p, a]) => [p, Math.min(a, rmCounts[p] ?? 0)]).filter(([, n]) => n > 0).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
   writeFileSync(shapePath, `${JSON.stringify(lowerCssShape(shapeCounts, shapeAllow), null, 1)}\n`);
@@ -120,6 +132,11 @@ if (process.argv.includes('--update')) {
   writeFileSync(allowPath, `${JSON.stringify(next, null, 2)}\n`);
   console.log('lint: allowances written to scripts/lint-allow.json', next);
   process.exit(problems.length ? 1 : 0);
+}
+if (!legacyHave) problems.push(`${LEGACY_BASELINE} is missing: run node scripts/lint.mjs --update once to write it`);
+for (const o of legacy.over) {
+  problems.push(`${o.rule}: ${o.path} has ${o.count}, baseline ${o.allowed} (${LEGACY_BASELINE}: a .js, .copied. or .generated. file is held to what it had on 3 Dec and only goes down; the rule's comment in scripts/lint-rules.mjs says what to do)`);
+  for (const h of allHits.filter((x) => x.path === o.path && x.rule === o.rule).slice(0, 5)) problems.push(`  ${h.path}:${h.line}  ${h.text}`);
 }
 for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), allowance ${o.allowed} (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css; the allowance is frozen)`);
 for (const r of ratchets) for (const o of r.over) problems.push(`${RATCHET_RULE[r.k]}: ${o.path}${o.kind ? ` ${o.kind}` : ''} has ${o.count}, allowance ${o.allowed} (${RATCHET_HINT[r.k]}; the allowance is frozen)`);
@@ -137,6 +154,7 @@ for (const r of over) {
 }
 if (skipped.length) console.log(`lint: PPS_SKIP_GIT=1, so these checks did not run: ${skipped.join(', ')}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+if (legacy.under.length) console.log(`lint: ${legacy.under.length} count(s) in ${LEGACY_BASELINE} are down: run node scripts/lint.mjs --update and commit it`);
 if (shape.under.length) console.log(`lint: raw corners and shadows are down in ${shape.under.length} place(s): run node scripts/lint.mjs --update and commit scripts/lint-css-shape.json`);
 for (const r of ratchets) if (r.under.length) console.log(`lint: ${RATCHET_RULE[r.k]} is down in ${r.under.length} place(s): run node scripts/lint.mjs --update and commit ${RATCHET_FILES[r.k]}`);
 if (long.under.length || long.gone.length) console.log(`lint: long-line allowances are higher than the code now (${long.under.length + long.gone.length} files): run node scripts/lint.mjs --update and commit scripts/lint-long-lines.json`);

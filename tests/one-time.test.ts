@@ -6,7 +6,8 @@ import { join } from 'node:path';
 // "One source of time" (R3): the app reads time and waits through the clock (clock.now / clock.after / clock.every / clock.cancel), so the audit's
 // speed mode changes ONE number (clock.setScale) and a whole slide change can run in node on a fake Env. performance.now, setTimeout, setInterval and
 // their clear calls are allowed only in src/clock/ (the clock's own default Env) and the engine's worker host and copied engine. The .js files copied
-// byte for byte from 2D (`*.copied.js`) are not rewritten: they take their timers as injected parameters, and the 3D side passes the clock's.
+// byte for byte from 2D (`*.copied.js`) are not rewritten: they take their timers as injected parameters, and the 3D side passes the clock's. Since review 3 Dec (CH-01) the lint's
+// raw-time rule reads those .js files too and holds each to its 3 Dec count (scripts/lint-js-baseline.json, only down): tests/lint-js-baseline.test.ts.
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
   return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : [];

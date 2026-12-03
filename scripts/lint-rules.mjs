@@ -49,9 +49,9 @@ export const RULES = {
    *  pieces wherever its junction table puts a take-off, so a
    *   literal `PVH_L_1` or `IVC_IS_1` says "the second piece" or "the last piece" of a vein that has one more piece the day a row is added. Name the HOST (`PVH_L`) and ask
     *  scene/anatomy/whole-pieces.ts for its pieces (piecesOf,
-   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut and are left alone. */
+   *  firstPieceOf, lastPieceOf, pieceEndingAt). The 2D app's copied tables (`.copied.`, `.generated.`) are data from before the cut: their hits today are held per file in scripts/lint-js-baseline.json (only down). */
   'piece-id-literal': {
-    applies: (p) => !vendored(p) && !/\.(copied|generated)\./.test(p) && !/\/copied\//.test(p),
+    applies: (p) => !vendored(p),
     visit: (n) => n.type === 'Literal' && typeof n.value === 'string' && NON_HOST_PIECES.has(n.value.split('~')[0]),
   },
   /** One clock: requestAnimationFrame / cancelAnimationFrame only in src/clock/frame.ts (draw through clock.hold / clock.invalidate / Tweened). */
@@ -268,14 +268,14 @@ export const RULES = {
   /** One map between the 2D figure and the scene (27 Nov 2026, the 2D-plate audit): src/scene/frame2d.ts owns the origin (700, 556) and the scale (300). The origin's y, 556, is written nowhere else, in a number or in a
    *  shader string: a second copy of the map is how a point of the 2D plate ends up laid on the 3D one by a map that has since moved (the spleen caliper, the organ marks). Import x3, y3, x2d, y2d, ORIGIN_2D. */
   'plate-map-literal': {
-    applies: (p) => !vendored(p) && under(p, 'src') && p !== 'src/scene/frame2d.ts' && !/\.(copied|generated)\.|\/copied\//.test(p),
+    applies: (p) => !vendored(p) && under(p, 'src') && p !== 'src/scene/frame2d.ts',
     visit: (n) => (n.type === 'Literal' && (n.value === 556 || (typeof n.value === 'string' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value))))
       || (n.type === 'TemplateElement' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value?.raw ?? '')),
   },
   /** One place decides "this patient's HVPG is not measurable" (27 Nov 2026, review 3531bdfa W1): src/engine/hv-flag.ts (hvpgBlockedBy for params, hvpgNotMeasurable for a fingerprint). No file imports the engine's `hvBlocked`
    *  itself, or a surface decides for itself, and the next one (a tile, a table, a chart) prints a number the others call "Not measurable". (The 2D copies keep theirs: `.copied.` files and copied/ folders.) */
   'hv-blocked-direct': {
-    applies: (p) => !vendored(p) && under(p, 'src') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => !vendored(p) && under(p, 'src'),
     visit: (n) => n.type === 'ImportDeclaration' && /pressure-cuts(\.js)?$/.test(String(n.source?.value))
       && n.specifiers.some((s) => (s.type === 'ImportSpecifier' && (s.imported?.name ?? s.imported?.value) === 'hvBlocked')),
   },
@@ -286,7 +286,7 @@ export const RULES = {
    *    src/ui/shell/context-menu/ContextMenu.tsx  role="menu": the figure's right-click menu stands at the pointer, not at an opener the shell can place it by (Menu.tsx places by a button); it is closed by the shared outside press, a scrim (a finger's sheet) and Esc;
    *    src/ui/debug/                 the debug tools' own pages (the feedback packet sheet) are not the app's surfaces and never ship in a lesson. */
   'surface-outside-shell': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface') && !under(p, 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface') && !under(p, 'src/ui/debug'),
     visit: (n, _text, p) => {
       const roles = p === 'src/ui/tests/ir/TipsView.tsx' || p === 'src/ui/shell/context-menu/ContextMenu.tsx' ? ['dialog', 'alertdialog'] : ['dialog', 'alertdialog', 'menu'];
       const lit = (v) => {
@@ -317,7 +317,7 @@ export const RULES = {
    *  and so is a literal `aria-haspopup` of menu, dialog or true (every shell box is `role="dialog"`: a control that promises "menu" lies about it). A listbox is not a surface of the shell, and the
    *  TIPS views list (src/ui/tests/ir/TipsView.tsx) is its own inline menu: both keep their own. */
   'opener-literal': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug'),
     visit: (n, _text, p) => {
       if (n.type !== 'JSXOpeningElement') return [];
       return n.attributes.filter((a) => {
@@ -351,7 +351,7 @@ export const RULES = {
    *  action card, the main menu, Search, the pages, the timeline chart) no number of milliseconds is passed to clock.after, usePresence or an animate() duration, or given to a `*_MS`
    *  const. A token scaled by a factor (`D_SMALL * 0.6`) is a token; a token with ms added (`D_SMALL + 40`) is not. 0 (the next turn) is no duration. The 2D copies keep theirs. */
   'surface-motion-tokens': {
-    applies: (p) => !/\.copied\.|\/copied\//.test(p) && p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
+    applies: (p) => p !== 'src/ui/surface/motion.ts' && p !== 'src/ui/surface/gesture.ts'
       && (under(p, 'src/ui/surface', 'src/ui/treat', 'src/ui/history', 'src/ui/compare', 'src/ui/why') || SURFACE_FILES.has(p)),
     visit: (n) => {
       const ms = (e) => {
@@ -374,7 +374,7 @@ export const RULES = {
    *  (surface/Seg.tsx), a close is CloseX; a raw `<button>` element outside src/ui/surface/ is a look picked by proximity again. The allowance is today's hand-drawn buttons
    *  and it only goes down as each surface moves onto the system. The debug tools and the 2D copies are not the app's buttons. */
   'raw-button': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug'),
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
   },
   /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
@@ -398,7 +398,7 @@ export const RULES = {
    *  `a[href]`, editable text, a slider, a separator, `.range-wrap`) is written only in the gesture table, src/ui/surface/gesture.ts. Before it, 18 recognisers kept 12 such lists and
    *  disagreed (a press just off a slide's slider zoomed the card). Ask the table: ownsDrag, isControl, above, keyTarget, or compose its exported lists. */
   'touch-owner-list': {
-    applies: (p) => (under(p, 'src/ui') || under(p, 'src/scene')) && p !== 'src/ui/surface/gesture.ts' && !under(p, 'src/ui/debug') && !/\.(copied|generated)\.|\/copied\//.test(p),
+    applies: (p) => (under(p, 'src/ui') || under(p, 'src/scene')) && p !== 'src/ui/surface/gesture.ts' && !under(p, 'src/ui/debug'),
     visit: (n) => {
       const texts = n.type === 'Literal' && typeof n.value === 'string' ? [n.value] : n.type === 'TemplateLiteral' ? n.quasis.map((q) => q.value.cooked ?? '') : [];
       const kind = /^(input|textarea|select|button|a\[href\]|\[contenteditable|\[role="(slider|separator)"\]|\.range-wrap)(?![\w-])/;
@@ -422,7 +422,7 @@ export const RULES = {
    *  recording say so in words or with their own icon. A hit is `n="close"` or `icon="close"` in JSX, `icon: 'close'` in an object, 'close' as a branch of an icon prop, or a text
    *  close (a JSX text or string child that is only "×" or "✕"): the scope lens drew one at 28 px (3 Dec review 06 B-03, T-02). */
   'close-icon': {
-    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/shell/features.ts' && !/\.copied\.|\/copied\//.test(p),
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug') && p !== 'src/ui/surface/parts.tsx' && p !== 'src/ui/shell/features.ts',
     visit: (n) => {
       const isClose = (e) => { e = unwrap(e?.type === 'JSXExpressionContainer' ? e.expression : e); return e?.type === 'Literal' && e.value === 'close'
         || e?.type === 'ConditionalExpression' && (isClose(e.consequent) || isClose(e.alternate)); };
@@ -463,7 +463,7 @@ export function lintFiles(files) {
     const active = Object.entries(RULES).filter(([, r]) => r.applies(path));
     if (!active.length) continue;
     let ast;
-    try { ast = parseAst(text, { lang: path.endsWith('x') ? 'tsx' : 'ts' }); } catch (e) { hits.push({ rule: 'parse-error', path, line: 1, text: String(e.message ?? e).split('\n')[0] }); continue; }
+    try { ast = parseAst(text, { lang: /\.m?js$/.test(path) ? 'jsx' : path.endsWith('x') ? 'tsx' : 'ts' }); } catch (e) { hits.push({ rule: 'parse-error', path, line: 1, text: String(e.message ?? e).split('\n')[0] }); continue; }
     const lineOf = (pos) => { let l = 1; for (let i = text.indexOf('\n'); i !== -1 && i < pos; i = text.indexOf('\n', i + 1)) l++; return l; };
     const walk = (n) => {
       for (const [rule, r] of active) {
@@ -476,6 +476,32 @@ export function lintFiles(files) {
     walk(ast);
   }
   return hits;
+}
+
+/** The files the lint once skipped (review 3 Dec, CH-01: 208 owned `.js` files and the `.copied.`/`.generated.` ones sat outside every rule, and two real rule breaks hid there). They are this app's
+ *  code now and every rule applies; what they broke on the day they came in is held PER FILE in scripts/lint-js-baseline.json ({ path: { rule: count } }, frozen: scripts/frozen.mjs), so a file may not
+ *  gain a hit and a new file starts clean. The rest of src keeps its one allowance per rule (scripts/lint-allow.json). */
+export const LEGACY_BASELINE = 'scripts/lint-js-baseline.json';
+export const legacyFile = (p) => /\.m?jsx?$/.test(p) || /\.(copied|generated)\.|\/copied\//.test(p);
+/** Per-file counts of `hits` (and of long lines, as rule 'long-line'), for the legacy files: { path: { rule: n } }. */
+export function legacyCounts(hits, long = {}) {
+  const out = {};
+  for (const h of hits) { if (!legacyFile(h.path)) continue; (out[h.path] ??= {})[h.rule] = (out[h.path][h.rule] ?? 0) + 1; }
+  for (const [p, n] of Object.entries(long)) if (legacyFile(p) && n) (out[p] ??= {})['long-line'] = n;
+  return out;
+}
+/** Compare legacy per-file counts with the baseline: `over` [{ path, rule, count, allowed }], `under` the same for a count below its allowance (a prompt to lower). */
+export function judgeLegacy(counts, baseline) {
+  const over = [], under = [];
+  for (const [p, rules] of Object.entries(counts)) for (const [r, n] of Object.entries(rules)) { const a = baseline[p]?.[r] ?? 0; if (n > a) over.push({ path: p, rule: r, count: n, allowed: a }); }
+  for (const [p, rules] of Object.entries(baseline)) for (const [r, a] of Object.entries(rules)) { const n = counts[p]?.[r] ?? 0; if (n < a) under.push({ path: p, rule: r, count: n, allowed: a }); }
+  return { over, under };
+}
+/** The baseline lowered to today's counts (never raised; files and rules at 0 drop out), sorted. */
+export function lowerLegacy(counts, baseline) {
+  const out = {};
+  for (const p of Object.keys(baseline).sort()) for (const [r, a] of Object.entries(baseline[p])) { const n = Math.min(a, counts[p]?.[r] ?? 0); if (n > 0) (out[p] ??= {})[r] = n; }
+  return out;
 }
 
 /** Compare the hits with the allowances: which rules are over, which are under (to lower), and every rule's count. A file that does not parse always fails. */
@@ -518,7 +544,7 @@ export function cssProblems(text) {
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
 export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => { const f = FACTS[factKeyOf(k)]; return f ? f.text + (pill ? '{}' : '') : m; });
-export const longLineExempt = (p) => vendored(p) || /\.(copied|generated)\./.test(p);
+export const longLineExempt = (p) => vendored(p);
 export function longLines(files) {
   const out = {};
   for (const { path, text } of files) {
