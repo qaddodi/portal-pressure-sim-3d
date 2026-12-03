@@ -134,8 +134,20 @@ export type LineRow = readonly [slot: 'pv' | 'flow', scale: 'pScale' | 'fScale',
 export const linesOf = (keys: readonly string[]): LineRow[] => keys.map((key, j) => { const [name, unit, d, c] = LINE[key]!; return j ? (['flow', 'fScale', null, c, name, unit, d] as const) : (['pv', 'pScale', null, c, name, unit, d] as const); });
 
 export interface StartPlan { ls: { k: 'pv' | 'flow'; unit: string; d: number; Y: (v: number) => number }[]; own: [number, number, number][]; circles: [number, number, number][]; right: Box[]; starts: { x: number; y: number; box: Box; txt: string; r: number }[]; left: Box[]; rects: Box[] }
-/** Everything the first values and head labels keep clear of, and where the first values stand. */
+/**
+ * Everything the first values and head labels keep clear of, and where the first values stand. It reads the whole lines, never the head's minute, so it is worked out
+ * once per chart and size, not each frame of the heads' glide: worked out each frame it was 2 to 24 ms of the tween phase (iPhone ?perf, 3 Dec: a 27 ms tween on a slide change, chart:flowtime).
+ */
 export function startPlan(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number): StartPlan {
+  const key = `${rxN}|${LINES.map((l) => l.join(',')).join(';')}|${Object.values(G).filter((v) => typeof v === 'number' || typeof v === 'boolean').join(',')}|${G.FB.join()}|${G.PB.join()}`;
+  let per = plans.get(ser);
+  if (!per) plans.set(ser, per = new Map());
+  let p = per.get(key);
+  if (!p) { p = startPlanNow(G, ser, LINES, rxN); if (per.size > 8) per.clear(); per.set(key, p); }
+  return p;
+}
+const plans = new WeakMap<FlowSeries, Map<string, StartPlan>>();
+function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number): StartPlan {
   const f = G.f, ax = ser.ax, rs = Math.max(3, f * 0.3) + 2, rd = Math.max(4, f * 0.42) + 2;
   const ls = LINES.map(([k, s, , , , unit, d]) => ({ k, unit, d, Y: yOf(k === 'flow' ? G.FB : G.PB, ser[s]) }));
   const left = numberBoxes(G, ser.pScale, ls[0]!.Y, 0, rxN), right = numberBoxes(G, ser.fScale, ls[1]!.Y, 1, rxN);

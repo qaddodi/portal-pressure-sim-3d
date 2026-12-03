@@ -16,7 +16,10 @@ export function dense(pts: readonly (readonly [number, number])[]): [number, num
 export interface PlaceArgs { f: number; area: Box; texts: readonly string[]; own: readonly (readonly [number, number, number])[]; circles: readonly (readonly [number, number, number])[]; lines: readonly (readonly (readonly [number, number])[])[]; rects?: readonly Box[]; soft?: readonly Box[]; width: (t: string) => number }
 export interface Placed { x: number; y: number; box: Box }
 export function placeStarts({ f, area, texts, own, circles, lines, rects = [], soft = [], width }: PlaceArgs): Placed[] {
-  const pts = lines.flatMap((l) => dense(l)), up = 0.78 * f, down = 0.25 * f, gap = 2, line = 2.6;
+  const up = 0.78 * f, down = 0.25 * f, gap = 2, line = 2.6;
+  // (the lines' points sorted by x: a place counts only the points in its own columns, found by a binary search, not by reading every point for each of its 300-odd places)
+  const pts = lines.flatMap((l) => dense(l)).sort((a, b) => a[0] - b[0]), xs = Float64Array.from(pts, (p) => p[0]);
+  const firstAt = (x: number): number => { let lo = 0, hi = xs.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (xs[mid]! > x) hi = mid; else lo = mid + 1; } return lo; };
   const boxOf = (x: number, y: number, w: number): Box => [x, x + w, y - up, y + down];
   type Cand = Placed & { cost: number };
   const cands: Cand[][] = texts.map((t, i) => {
@@ -28,7 +31,8 @@ export function placeStarts({ f, area, texts, own, circles, lines, rects = [], s
       for (const c of circles) if (nearCircle(box, c, gap)) cost += BAD;
       for (const q of rects) if (hits(box, q, gap)) cost += BAD;
       for (const q of soft) if (hits(box, q, 0)) cost += 30;
-      let n = 0; for (const p of pts) if (p[0] > box[0] - line && p[0] < box[1] + line && p[1] > box[2] - line && p[1] < box[3] + line) n++;
+      let n = 0;
+      for (let k = firstAt(box[0] - line); k < pts.length && xs[k]! < box[1] + line; k++) { const y = pts[k]![1]; if (y > box[2] - line && y < box[3] + line) n++; }
       if (n) cost += BAD + n;
       const mx = (box[0] + box[1]) / 2, my = (box[2] + box[3]) / 2;
       cost += 0.4 * Math.abs(x - cx) + Math.abs(my - cy);
