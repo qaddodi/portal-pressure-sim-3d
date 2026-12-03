@@ -2,9 +2,9 @@
 import { TILE } from '../../deck/from2d/table-marks.js';
 import { wallShare, WALL_MEANING } from '../../../engine/hales/portal/wall-read.js';
 import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgSev, ppgSev, pvSev, HVPG_WORDS, PPG_WORDS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
-// (dock.js reads the measured HVPG from its store; the 3D app sets `hooks.lastHVPG` from its own.)
-export const hooks = { lastHVPG: () => null };
-const store = { get: () => ({ lastHVPG: hooks.lastHVPG() }) };
+// (dock.js read the measured HVPG from its store; here the tile reads the app's own record itself, so its value never depends on which module was imported first: review 3 Dec, CH-15)
+import { useMeasured } from '../hidden.ts';
+const store = { get: () => ({ lastHVPG: useMeasured.getState().lastHVPG }) };
 const vel = (m) => m.pvVelMean ?? m.pvVel;
 const ASCITES_WORDS = ['None', 'Small', 'Moderate', 'Large'];
 const fromTile = (k) => ({ u: TILE[k].u, d: TILE[k].d ?? 1, title: TILE[k].long });

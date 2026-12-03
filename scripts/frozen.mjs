@@ -23,6 +23,7 @@ export const FROZEN = [
   'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
   'scripts/lint-raw-space.json',    // off-scale px padding, margin and gap per stylesheet (rule raw-space: scripts/css-ratchets.mjs)
   'tests/type-ratchet.json',        // px font sizes, --fs-*/--s-* uses, off-ladder weights and tracking per stylesheet (rule type-ladder; docs/approved/type.md)
+  'tests/dup-blocks-baseline.json',  // lines per file inside a code block that also appears elsewhere under src/ (scripts/dup-blocks.mjs; review 3 Dec, CH-10)
   'scripts/lint-js-baseline.json',   // rule hits and long lines per once-skipped file (.js, .copied., .generated.): scripts/lint-rules.mjs legacyFile (review 3 Dec, CH-01)
   'scripts/lint-instrument-prefix.json', // an instrument's class prefixes in stylesheets outside its folder (rule instrument-prefix; docs/approved/instruments-own-look.md)
 ];

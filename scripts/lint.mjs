@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { checkFrozen, skipGit } from './frozen.mjs';
+import { checkDup, BASELINE as DUP_BASELINE } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
@@ -61,6 +62,10 @@ for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(rea
   const frozen = checkFrozen(root);
   problems.push(...frozen.problems);
   if (frozen.skipped) skipped.push('frozen allowances');
+  // duplicate code blocks (review 3 Dec, CH-10): a file may not gain a copied block (scripts/dup-blocks.mjs; the baseline is frozen)
+  const dup = checkDup(root);
+  problems.push(...dup.problems);
+  if (dup.under.length) console.log(`lint: duplicated code is down in ${dup.under.length} file(s): run node scripts/dup-blocks.mjs --update and commit ${DUP_BASELINE}`);
 }
 
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
