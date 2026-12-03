@@ -45,6 +45,12 @@ export function carrierZoomOf(el: Element): number {
 /** The box's width in its own pixels: its rect divided by the zoom it lives under (the card's fit, `fitOf`, passed when already read) and by the transform scale (`scaleOf`). */
 export const ownWidth = (el: Element, z: number = fitOf(el)): number => Math.round(el.getBoundingClientRect().width / (z * scaleOf(el)));
 
+/** Runs jobs that each read the page and give back what to write: every job reads before any writes, so the page's styles are recalculated once for them all, not once for each (Chart.tsx, the ladders' cells). */
+export function readThenWrite(jobs: Iterable<() => () => void>): void {
+  const writes = [...jobs].map((job) => job());
+  for (const write of writes) write();
+}
+
 const MOTION = /(?:^|;)\s*(?:translate|scale|transform-origin|transform|opacity)\s*:[^;]*/g;
 const stripped = (s: string | null) => (s ?? '').replace(MOTION, '').replace(/[;\s]+/g, ' ').trim();
 /** Whether style attributes changed in something other than motion (`translate`, `scale`, `transform`, `opacity`: the clock's per-frame writes and the card zoom). Those never change the size of a box or the zoom it lives

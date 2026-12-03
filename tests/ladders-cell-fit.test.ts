@@ -21,9 +21,10 @@ test('a chart scaled to its cell is never wider than the cell, and its words nev
 
 test('every cell sets --lad-k and --lad-s on its holder from its own measure, and the chart measures its unscaled box (so it is not shrunk twice)', () => {
   const card = readFileSync('src/ui/charts/ladder/LaddersCard.tsx', 'utf8');
-  assert.match(card, /export function fitLadderChart/);
-  assert.match(card, /setProperty\('--lad-k', r\.ks\)/);
-  assert.match(card, /setProperty\('--lad-s', r\.ss\)/);
+  const cellFit = readFileSync('src/ui/charts/ladder/cell-fit.ts', 'utf8');
+  assert.match(cellFit, /export function fitLadderChart/);
+  assert.match(cellFit, /setProperty\('--lad-k', r\.ks\)/);
+  assert.match(cellFit, /setProperty\('--lad-s', r\.ss\)/);
   assert.match(card, /observeThenFit\(\[el, el\.firstElementChild\], \(\) => fitTogether\(el,/, 'again when the cell\'s width changes (a resize, the zoom, a new card width), the cells that ask together reading before any writes');
   assert.match(card, /<LadderChart r=\{r\}/, 'every cell of the grid goes through it');
   assert.match(card, /cell=\{\{ lad,/, 'a larger type is drawn again at that type');

@@ -5,7 +5,7 @@ import { useLookId as useAppLook } from '../../looks/use-look.ts';
 import { useUi } from '../ui-store.ts';
 import type { DeviceClass } from '../layout/device.ts';
 import { chartType, panelType, toolType, type ChartType } from './type.ts';
-import { fitOf, ownWidth, rememberBox, sizeStyleMoved } from './fit.ts';
+import { fitOf, ownWidth, readThenWrite, rememberBox, sizeStyleMoved } from './fit.ts';
 import { paletteOf, type Palette } from './palette.ts';
 import { paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
@@ -57,9 +57,9 @@ function measureTogether(el: Element, read: () => () => void): void {
   if (askedPass) return;
   askedPass = clock.after(() => {
     askedPass = null;
-    const found = [...asked].filter(([e]) => e.isConnected).map(([, r]) => r());
+    const jobs = [...asked].filter(([e]) => e.isConnected).map(([, r]) => r);
     asked.clear();
-    for (const apply of found) apply();
+    readThenWrite(jobs);
   }, 0);
 }
 
@@ -74,8 +74,8 @@ function measureOnMount(read: () => () => void): void {
   mountedPass = true;
   queueMicrotask(() => {
     mountedPass = false;
-    const applies = mounted.splice(0).map((r) => r());
-    flushSync(() => { for (const apply of applies) apply(); });
+    const jobs = mounted.splice(0);
+    flushSync(() => readThenWrite(jobs));
   });
 }
 

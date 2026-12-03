@@ -5,17 +5,18 @@ import { engine } from '../../../engine/index.ts';
 import type { CopiedDeck } from '../../../decks/rw/types.ts';
 import type { RunSteps } from '../../../decks/rw/numbers.ts';
 import { ProfileCard } from '../profile/ProfileCard.tsx';
-import { chartScale } from '../profile/model.ts';
 import { ensureStates } from '../../../decks/hp/calc.ts';
+import { fitLadderChart, readLadderFit, writeLadderFit } from './cell-fit.ts';
 import { bakedLadders, ladderData, type LadderData } from './data.ts';
 import { namesFrame, stripFrame } from './frame.ts';
 import { causeFit, headOf, causeSizeOf, headsStack, HEADS_EVENT, pillReadings, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { readMetric } from '../../layout-snap.ts';
-import { carrierZoomOf, scaleOf } from '../fit.ts';
+import { carrierZoomOf, readThenWrite, scaleOf } from '../fit.ts';
 import '../charts.css';
 
+export { fitLadderChart };
 const engineRun: RunSteps = (steps) => engine().sequence(steps).then((r) => r.map((x) => (x?.fp ?? {}) as never));
 
 /** A case's strip: its pressures on one line (a phone draws each case so; the stylesheet shows it only there, `.pz.stack .pz-pstrip`). */
@@ -84,42 +85,21 @@ function CellHead({ r }: { r: LadderRow }) {
 /** A wide screen's cell: the profile chart for the row, in the ladder's cell variant (2D tool-profile.js in 'cell'). */
 const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad, ...(h ? { h } : {}) }} />;
 
-/** 2D presenter-question.js fitChart: the cell's chart is the data card's instrument drawn once at its own size (`--lad-w`, type `--lad-f`) and scaled down as one piece to the room the cell has (`--lad-k`, never above 1),
- *  its words never under 12 px on the screen (where the scale would take them the picture is drawn in larger type, `--lad-s`, and scaled by the same k). The holder takes the scaled height (`.pz-cc` in the 2D sheet).
- *  The port had no such step: every chart stood at the instrument's full width inside a cell about a fifth narrower, over its neighbour and past the card's edge, with the unscaled height blank under it (Mohammad, 20 Nov, 11/14). */
-export function fitLadderChart(cc: HTMLElement): number | null {
-  const r = readLadderFit(cc);
-  return r ? writeLadderFit(cc, r) : null;
-}
-/** What a cell's fit finds, read and not yet written: the scale and the type to give it (null: nothing to fit). */
-export function readLadderFit(cc: HTMLElement): { ks: string; ss: string; s: number } | null {
-  const p = cc.firstElementChild as HTMLElement | null;
-  if (!p) return null;
-  const s0 = parseFloat(cc.style.getPropertyValue('--lad-s')) || 1, W = cc.clientWidth, w0 = p.offsetWidth, f0 = (parseFloat(getComputedStyle(p).fontSize) || 0) / s0;
-  if (!(W > 0 && w0 > 0 && f0 > 0)) return null;
-  const { k, s } = chartScale(W, w0, f0);
-  return { ks: k.toFixed(4), ss: s.toFixed(4), s: +s.toFixed(4) };
-}
-/** Writes what `readLadderFit` found onto the cell's holder and gives the type's scale the cell draws its chart at. */
-export function writeLadderFit(cc: HTMLElement, r: { ks: string; ss: string; s: number }): number {
-  if (cc.style.getPropertyValue('--lad-k') !== r.ks) cc.style.setProperty('--lad-k', r.ks);
-  if (cc.style.getPropertyValue('--lad-s') !== r.ss) cc.style.setProperty('--lad-s', r.ss);
-  return r.s;
-}
-
 // The six cells fit again when their sizes change (an observer's pass, after the delivery). Each pass read its cell's box and wrote its holder before the next cell read, so every read came after a
 // write and the page recalculated its styles once for each cell, in each pass a redraw sets going: the layout effects of Sites slide 11 spent 3.6 s of 4.9 in those reads, 3 Dec, throttled run.
 // The cells that ask in the same frame now all read, then all write. (The first fit of a cell stays in its own layout effect: nothing shows unfitted.)
-const waiting = new Map<HTMLElement, (s: number) => void>();
+const waiting = new Map<HTMLElement, { lad: (s: number) => void; box: (h: number) => void }>();
 let waitingPass: TimerId | null = null;
-function fitTogether(cc: HTMLElement, apply: (s: number) => void): void {
+function fitTogether(cc: HTMLElement, apply: { lad: (s: number) => void; box: (h: number) => void }): void {
   waiting.set(cc, apply);
   if (waitingPass) return;
   waitingPass = clock.after(() => {
     waitingPass = null;
-    const found = [...waiting].map(([el, fn]) => [el, fn, el.isConnected ? readLadderFit(el) : null] as const);
+    const cells = [...waiting];
     waiting.clear();
-    for (const [el, fn, r] of found) if (r) fn(writeLadderFit(el, r));
+    readThenWrite(cells.map(([el, fn]) => () => { const r = el.isConnected ? readLadderFit(el) : null; return () => { if (r) fn.lad(writeLadderFit(el, r)); }; }));
+    // (the chart's box is read after every cell has its type: a larger type is a taller box)
+    readThenWrite(cells.map(([el, fn]) => () => { const p = el.firstElementChild as HTMLElement | null, h = p && el.isConnected ? readMetric(p, 'offsetHeight') : 0; return () => fn.box(h); }));
   }, 0);
 }
 
@@ -137,7 +117,7 @@ function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; 
       setBox((o) => (o === h ? o : h));
     };
     fit();
-    const off = observeThenFit([el, el.firstElementChild], () => fitTogether(el, (s) => setLad((o) => (o === s ? o : s))));   // (the pass writes --lad-k and --lad-s on the holder it observes)
+    const off = observeThenFit([el, el.firstElementChild], () => fitTogether(el, { lad: (s) => setLad((o) => (o === s ? o : s)), box: (h) => setBox((o) => (o === h ? o : h)) }));   // (the pass writes --lad-k and --lad-s on the holder it observes)
     return () => { off(); waiting.delete(el); };
   }, [r.f]);
   return <div ref={cc} className="pz-cc">{chart(r, healthy, lad, box || undefined)}</div>;
