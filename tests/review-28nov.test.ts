@@ -55,7 +55,7 @@ test('the esophageal varix floor (the vein\'s own caliber, under 2.5 mm) is "Non
   assert.equal(varixFloorWord('varix', 2.5), null);
   assert.equal(varixFloorWord('varix', 9.2), null);
   assert.equal(varixFloorWord('hvpg', 2.0), null, 'only a varix has a floor');
-  assert.equal(valueText('varix', { varix: 2.0 } as Fp), 'None');
+  assert.equal(valueText('varix', { varix: 2.0 } as Fp), 'under 2.5 mm', 'in running words the floor says what it means, never a size and never None');
   assert.equal(tileVal('varix', 2.0), 'None');
   assert.match(valueText('varix', { varix: 6.0 } as Fp), /^6\.0 mm$/);
   for (const id of SOURCE_IDS) {
