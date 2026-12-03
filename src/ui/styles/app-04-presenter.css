@@ -396,16 +396,15 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-panel .pz-ph { display: flex; flex-direction: column; gap: clamp(6px, calc(1.2 * var(--pzh)), 14px); }
 .pz-panel .pz-h { font-size: var(--s-big); }
 .pz-panel .pz-line { max-width: 70ch; }
-/* The opening slide: the deck's own title, centred and large, a short hairline under it; the slide's running head and heading are quieter below. It fades in with the slide. */
+/* The opening slide: the deck's own title, centred and large, no hairline under it
+   (Mohammad, 3 Dec, title card B: docs/approved/title-card.md); the slide's running head and heading are quieter below. It fades in with the slide. */
 .pz-panel[data-visual="outline"] .pz-ph { align-items: center; text-align: center; gap: clamp(8px, calc(1.4 * var(--pzh)), 16px); padding-top: clamp(4px, calc(1.6 * var(--pzh)), 22px); }
 .pz-panel .pz-dtitle { margin: 0; max-width: 20ch; font: 540 var(--s-title)/1.05 var(--font-display); letter-spacing: var(--ls-tight); text-wrap: balance; color: var(--text); animation: fade-rise var(--d-surface) var(--ease) both; }
-.pz-panel .pz-dtitle::after { content: ""; display: block; width: 3rem; height: 2px; margin: .42em auto 0; border-radius: 1px; background: var(--accent); opacity: .55; }
 .pz-panel[data-visual="outline"] .pz-kick { justify-content: center; margin-top: clamp(6px, calc(1.6 * var(--pzh)), 22px); }
 .pz-panel[data-visual="outline"] .pz-ph .pz-h { padding-bottom: 0; font-size: var(--s-body); font-weight: 500; color: var(--text-2); }
 .pz.stack .pz-panel .pz-dtitle { font-size: var(--s-big); text-wrap: wrap; max-width: none; }
 .pz.stack .pz-panel[data-visual="outline"] .pz-ph { align-items: stretch; text-align: left; padding-top: 0; }
 .pz.stack .pz-panel[data-visual="outline"] .pz-kick { justify-content: flex-start; margin-top: 0; }
-.pz.stack .pz-panel .pz-dtitle::after { margin-left: 0; }
 .pz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, calc(2 * var(--pzh)), 26px); }
 .pz-cell { display: flex; flex-direction: column; gap: clamp(4px, calc(.8 * var(--pzh)), 10px); padding: clamp(10px, calc(1.6 * var(--pzh)), 20px) clamp(12px, calc(1.6 * var(--pzh)), 20px) clamp(6px, calc(1 * var(--pzh)), 12px); border-radius: var(--r-inner); background: var(--surface-2); min-width: 0; }
 /* (A long site name, POSTSINUSOIDAL, in a narrow cell steps its size down to fit the cell rather than run out of it.) */

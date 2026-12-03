@@ -2,8 +2,8 @@ import type { Deck } from '../../decks/schema.ts';
 import { OBJECTIVES_HEAD, OBJECTIVES_TITLE, OUTLINE_HEAD, OUTLINE_TITLE, outlineOf } from '../../decks/outline.ts';
 
 /** The opening card, as the 2D app's "Outline and objectives" slide: the talk's name, then its outline (a numbered run of sections) and what you can do by the end
- *  (ticked, on a tinted card). Whole it holds both; cut in two (a phone on its side) it is two cards, as a split slide is: the name and the Outline first, the Objectives second,
- *  each with its own heading and no page counter (no card pages; review 3 Dec Q8 (a)). Next goes on. */
+ *  (ruled rows like the outline's, on the card itself: title card B, docs/approved/title-card.md). Whole it holds both; cut in two (a phone on its side) it is two cards,
+ *  as a split slide is: the name and the Outline first, the Objectives second, each with its own heading and no page counter (no card pages; review 3 Dec Q8 (a)). Next goes on. */
 export function TitleCard({ deck, page, pages }: { deck: Deck; page: number; pages: number }) {
   const whole = pages === 1, head = whole || page === 0, objectives = whole || page === pages - 1;
   const outline = outlineOf(deck);

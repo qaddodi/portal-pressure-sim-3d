@@ -79,12 +79,12 @@
   "box-shadow": 13
  },
  "src/ui/styles/app-04-presenter.css": {
-  "border-radius": 5,
+  "border-radius": 4,
   "box-shadow": 17
  },
  "src/ui/styles/app-05-presenter-cards.css": {
   "border-radius": 1,
-  "box-shadow": 4
+  "box-shadow": 3
  },
  "src/ui/styles/app-06-plate.css": {
   "border-radius": 5,

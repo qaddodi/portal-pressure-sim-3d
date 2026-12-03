@@ -451,25 +451,22 @@
 /* Menu › Present: the presentations and your scripts. */
 /* High contrast (P while presenting, or Settings): colour only, never a size. Stronger words, ratings as filled chips, a deeper shade. Organ art unchanged. */
 .app.pz-hi .pz-text { filter: contrast(1.3); }
-/* The opening slide: the talk's plan as a numbered run of sections, its objectives on a tinted card beside it
-   (under it on a narrow screen). One type size for both lists; the numbers and ticks in the accent colour. */
+/* The opening slide: the talk's plan as a numbered run of sections, its objectives beside it (under it on a narrow screen), both as ruled rows
+   on the card itself. One type size for both lists; the numbers 1, 2, 3 in the quiet ink; no accent, no tint, no ticks
+   (Mohammad, 3 Dec, title card B "Two ruled lists": docs/approved/title-card.md). */
 .pz-outline { --pzo-fs: var(--s-body); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; gap: clamp(18px, calc(3.2 * var(--pzh)), 44px) clamp(24px, 3.6vw, 60px); }
 .pz-outline section { min-width: 0; display: flex; flex-direction: column; }
 .pz-outline h2.pz-sub { display: flex; align-items: center; gap: .8em; margin: 0 0 .7em; }
 .pz-outline h2.pz-sub::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .pz-outline :is(ol, ul) { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; font: 400 var(--pzo-fs)/1.35 var(--font-display); color: var(--text); }
 .pz-outline ol { counter-reset: pzo; }
-.pz-outline ol li { counter-increment: pzo; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); align-items: baseline; padding: .5em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.pz-outline ol li { counter-increment: pzo; display: grid; grid-template-columns: 1.5em minmax(0, 1fr); align-items: baseline; padding: .5em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-outline ol li:first-child { border-top: 0; padding-top: .1em; }
-.pz-outline ol li::before { content: counter(pzo, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
-.pzo-obj { padding: clamp(14px, calc(2.2 * var(--pzh)), 26px) clamp(16px, calc(2.2 * var(--pzh)), 28px); border-radius: var(--r-inner); background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent); }
-.pzo-obj h2.pz-sub::after { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.pz-outline ul { gap: .75em; }
-.pz-outline ul li { position: relative; padding-left: 1.7em; }
-.pz-outline ul li::before { content: ""; position: absolute; left: .3em; top: .28em; width: .32em; height: .6em; border: solid var(--accent); border-width: 0 .14em .14em 0; transform: rotate(45deg); }
+.pz-outline ol li::before { content: counter(pzo); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--text-3); }
+.pz-outline ul li { padding: .5em 0; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.pz-outline ul li:first-child { border-top: 0; padding-top: .1em; }
 .pz.stack .pz-outline { --pzo-fs: calc(var(--s-body) * .85); gap: 14px; }   /* (a phone: the outline's words a little smaller) */
 .pz.stack .pz-panel[data-visual="outline"] .pz-dtitle { font-size: calc(var(--s-big) * .85); }
-.pz.stack .pzo-obj { padding: 12px 14px; border-radius: var(--r-inner); }
 /* A phone on its side (844 x 390): the outline slide's panel is 316 px tall, its lettering never under 12 px and never zoomed to fit (a fit that zoomed it had taken the Outline to 8.7 px, the deck sweep, 19 Nov 2026), so its
    room is made by layout: the deck's title one line at the big size, the outline and the objectives side by side, the lists a little closer. */
 :where(:root[data-layout="phone-side"]) .pz-outline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px 22px; }
@@ -477,8 +474,7 @@
 :where(:root[data-layout="phone-side"]) .pz-panel[data-visual="outline"] .pz-dtitle { font-size: var(--s-big); max-width: none; text-wrap: balance; }
 :where(:root[data-layout="phone-side"]) .pz-outline h2.pz-sub { margin-bottom: .4em; }
 :where(:root[data-layout="phone-side"]) .pz-outline ol li { padding: .3em 0; }
-:where(:root[data-layout="phone-side"]) .pzo-obj { padding: 8px 14px 6px; border-radius: var(--r-inner); }
-:where(:root[data-layout="phone-side"]) .pz-outline ul { gap: .3em; }
+:where(:root[data-layout="phone-side"]) .pz-outline ul li { padding: .3em 0; }
 :where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
 .app.pz-hi .pzt-r { align-self: center; padding: .22em .7em; border-radius: var(--r-pill); background: var(--text-2); color: var(--surface); transition: none; }
 .app.pz-hi .pz-tile[data-rate="hi"] .pzt-r { background: var(--danger); color: var(--stage-bg); }
