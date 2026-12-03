@@ -32,3 +32,9 @@ test('a rolled number on a data card has no text shadow: the card\'s halo, cut f
   const back = rules.filter((q) => /\.pz-(hr|hi)\b|\.dk-roll\b/.test(q.sel) && /(text-shadow|-webkit-text-stroke)\s*:\s*(?!none|0\s*;|0\s*$)/.test(q.body) && !/^\.app /.test(q.sel.trim()) && q.f !== 'humanized.css');
   assert.deepEqual(back.map((q) => `${q.f}: ${q.sel.split('\n').pop()}`), ['styles/app-11-deck-visuals.css: .pz-hi > b']);
 });
+
+test('the clearing rules do not need `.app` above the card: a talk\'s cards (.deck-ui) are not inside it, so an `.app`-prefixed rule never reached them (3 Dec, slide-card header 9.5 and 34 kept the box)', () => {
+  const sels = rules.filter((q) => q.f === 'humanized.css' && /(-webkit-text-stroke:\s*0|text-shadow:\s*none)/.test(q.body) && /\.pz-hi > b|\.dk-roll/.test(q.sel)).map((q) => q.sel.split('\n').pop()!.trim());
+  assert.equal(sels.length, 2);
+  for (const s of sels) assert.doesNotMatch(s, /\.app\b/, s);
+});

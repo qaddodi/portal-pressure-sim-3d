@@ -116,10 +116,10 @@
 .app .pz .pz-data .pz-tiles .pz-tile .pzt-v[data-series] { color: var(--vc); }
 .app .pz-hi > b[data-series] { color: var(--vc); }
 /* A header reading has no outline (28 Nov, Mohammad: black boxes behind "16.7" and "0.0" on the Fluid balance card, iPhone). The lifted 2D rule `.pz-hi > b` strokes it 3 px in --label-halo, which is a dark ink in a dark theme, under a Roll's overflow-hidden box: the dark stroke fills the box. The card is its own ground, so the reading needs no halo. */
-.app .pz-hi > b, .app .pz-hi > b * { -webkit-text-stroke: 0; paint-order: normal; }
+.pz-hi > b, .pz-hi > b * { -webkit-text-stroke: 0; paint-order: normal; }
 /* …and no halo either (3 Dec, Mohammad: "black rectangle behind the numbers in the header of the data card", Wall stress, 16.2 and 7.3). The second paint on the reading was the card's own page-colour halo,
    `.pz-data { text-shadow: 0 0 10px stage-bg 55% }` (app-04-presenter.css), which every word of the card inherits. Under a Roll box (`overflow: visible clip`) that soft dark cloud is cut flat at the box's top and
    bottom, so a bright number reads as sitting on a dark rectangle. The card is its own ground: every number a data card rolls (header readings and tile values) has no shadow. The teaching words keep their halo. */
-.app .pz-data .dk-roll, .app .pz-data .dk-roll * { text-shadow: none; }
+.pz-data .dk-roll, .pz-data .dk-roll * { text-shadow: none; }
 .app .pz .pz-data .pz-tiles .pz-tile[data-rate="none"] .pzt-v[data-series] { color: var(--text-3); }   /* (a tile with no reading yet stays quiet) */
 }
