@@ -62,7 +62,7 @@ test('the first bleed starts at PPG 8.4, the baked day 0, not the live 8.5', asy
   assert.equal(b.days[0]!.v.ppg, 8.4);
   const m = caseViewOf(story, stops).moments[0]!;
   assert.ok(m.type === 'start');
-  assert.equal(m.type === 'start' ? (await import('../src/ui/timeline/story.ts')).dayReadings(story.series, 0).rows.find((r) => r.k === 'ppg')?.b : null, 8.4);
+  assert.equal(m.type === 'start' ? (await import('../src/ui/timeline/story.ts')).dayReadings(story.series, 0, false).rows.find((r) => r.k === 'ppg')?.b : null, 8.4);
 });
 
 test('the ascites balance at a stop is the course\'s day-scale trend: one number for a day, from the baked days alone', async () => {

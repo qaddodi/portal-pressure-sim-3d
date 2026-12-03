@@ -152,7 +152,10 @@ export function numbers(series: StoryIn['series'], es: readonly StoryEntry[], da
   // (a change that moved none of them (a band, a drug stopped) says where the readings stand that day instead of an empty line)
   return moved?.rows.length ? moved : dayReadings(series, day, stented);
 }
-export function dayReadings(series: StoryIn['series'], day: number, stented = false): Numbers {
+/** A moment's "that day" readings as History's card and a case's stop print them: from the story's series, the stent's rule read from the story's own stent day. */
+export const viewDayReadings = (v: { series: StoryIn['series']; stentDay: number | null }, day: number): Numbers => dayReadings(v.series, day, v.stentDay != null && day >= v.stentDay);
+/** `stented`: a stent is in by `day` (no default, 3 Dec audit #19: History's "that day" and a case's stop read it without one and printed the HVPG from before the TIPS as the day's) */
+export function dayReadings(series: StoryIn['series'], day: number, stented: boolean): Numbers {
   const rows: Reading[] = [];
   for (const [k, name0, unit, , dp, scale] of READ) {
     if (stented && k === 'hvpg') continue;

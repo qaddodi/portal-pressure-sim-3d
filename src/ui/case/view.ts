@@ -42,6 +42,6 @@ setStopSource(() => {
   const s = useCase.getState(), stop = s.stops[s.at], v = s.story;
   if (s.phase !== 'stop' || !stop || !v) return null;
   if (stopKept && stopKept.v === v && stopKept.day === stop.day) return stopKept.reads;
-  stopKept = { v, day: stop.day, reads: stopReadsOf(v.series, stop.day) };
+  stopKept = { v, day: stop.day, reads: stopReadsOf(v, stop.day) };
   return stopKept.reads;
 });

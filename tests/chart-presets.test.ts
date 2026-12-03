@@ -1,7 +1,7 @@
 // The Chart's moves through time (WS3b, 2 Dec 2026): each preset's window is what its word says, zoom and pan never leave [2 s, the whole stay], and openChart sets what it is asked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, SEC, MIN_WIN, presetRow, presetWindow, presetOf, visitWindow, atHead, toHead, keyMove, type Preset, type PresetView, type Win } from '../src/ui/bigtime/presets.ts';
+import { PRESETS, SEC, MIN_WIN, presetRow, presetView, presetWindow, presetOf, visitWindow, atHead, toHead, keyMove, type Preset, type PresetView, type Win } from '../src/ui/bigtime/presets.ts';
 import { zoomed, slid } from '../src/ui/bigtime/store.ts';
 import { openPatch } from '../src/ui/bigtime/open.ts';
 import { BT, spanWord } from '../src/ui/bigtime/words.ts';
@@ -105,4 +105,19 @@ test('a window a hand made shows its own length in its place, and a window as lo
   assert.equal(r.find((x) => x.on)!.word, '40 s');
   assert.equal(presetRow(70, [0, 70], null).find((x) => x.on)!.preset, 'all');
   assert.equal(presetRow(70, [60, 61], '2m').find((x) => x.on)!.preset, '2m', 'a preset asked for stays chosen');
+});
+
+// 3 Dec audit #5: the presets read the bedside record's minutes (`chartRecord.span()`), so a 120-day course offered only "10 s · All"
+test('a long run with a few minutes at the bedside offers every scale it holds, each as long as its word', () => {
+  const head = 120 + 300 * SEC, run: Win = [0, head - 2 * SEC], v = presetView(run, head);
+  assert.deepEqual(presetRow(v.span![1] - v.span![0], null, 'all').map((r) => r.word), ['10 s', '2 min', '1 h', '7 days', 'All']);
+  near(v.span![1], head, 'the run reaches the live edge, so a following preset never lags it');
+  const days = presetWindow('days', v)!, hour = presetWindow('1h', v)!;
+  near(days[1], head); near(days[1] - days[0], 7, '7 days is seven days of the run, not the bedside minutes');
+  near(hour[1] - hour[0], 3600 * SEC);
+  // with nothing at the bedside the live edge is the run's end
+  assert.equal(presetView([0, 30], null).head, 30);
+  // a run of 3 days offers no "7 days"; one of 5 minutes no "1 h"
+  assert.deepEqual(presetRow(3, null, 'all').map((r) => r.word), ['10 s', '2 min', '1 h', 'All']);
+  assert.deepEqual(presetRow(300 * SEC, null, 'all').map((r) => r.word), ['10 s', '2 min', 'All']);
 });

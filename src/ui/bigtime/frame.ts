@@ -12,7 +12,7 @@ import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 import { LSM_CUTS } from '../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS } from '../../engine/hales/portal/ssm-cuts.js';
 import { MAP_BETA_CUT } from '../../engine/hales/portal/kidney-cuts.js';
-import { MEASURE_OF, HVPG, HE_CUTS, laneOf, type LaneId, type Measure } from './measures.ts';
+import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } from './measures.ts';
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
@@ -70,6 +70,9 @@ export interface Geo {
 // (no EKG lane: owner, 2 Dec, "no need for EKG graph on chart"; the beats still time the bands and the Beats choice)
 const WEIGHT: Record<LaneId, number> = { p: 3, hvpg: 1.5, stiff: 1.5, spl: 1.3, plt: 1.3, asc: 1.7, shunt: 1.7, co: 1.4, bp: 1.4, hr: 1.2, vx: 1.3, he: 1.3, habr: 1.2 };
 const ORDER: readonly LaneId[] = ['p', 'hvpg', 'stiff', 'spl', 'plt', 'asc', 'shunt', 'co', 'bp', 'hr', 'vx', 'he', 'habr'];
+/** which lanes stay when not every chosen one fits: the gradients' lane first (the header's own reading, the HVPG or after a stent the PSG), then the order they are drawn in
+ *  (3 Dec audit #3: a phone kept the pressures and left out the lane the header reads) */
+export const KEEP: readonly LaneId[] = ['hvpg', ...ORDER.filter((id) => id !== 'hvpg')];
 export const ROW_H = 17, MED_H = 24, AXIS_H = 24, GAP = 22;
 /** the strip at the top of each lane that holds its title: the lines are drawn below it, so a title never sits on a curve */
 export const TITLE_H = 20;
@@ -198,7 +201,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // the room right of the plot holds each line's reading at its end (direction A: the reading stands at the end of the line it reads, never in a second place)
   const lead = leadOf(W, fs);
   // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
-  const endWord = (m: Measure, v: number): string => `${m.short} ${(m.row ?? m.words)(v)}`;
+  // (the portal gradient is the PSG from the stent's moment on, wherever its name is said: the lane title, its line end, What to graph; 3 Dec audit #20)
+  const stent0 = inp.stentAt ?? inp.stentDay;
+  const endWord = (m: Measure, v: number, day = inp.win[1]): string => `${nameAt(m, day, stent0)} ${(m.row ?? m.words)(v)}`;
   const endMs = MEASURES_ON(inp);
   // (the widest of the words a measure's readings take: a word reading, "Moderate", is wider than its number)
   const widest = (m: Measure): number => {
@@ -211,6 +216,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // (a word reading that is wider than the cap on its own, "Moderate" at a large type size, widens the room to it, never past a third of the card)
   const L = lead.L, R = endMs.length ? Math.max(lead.R, Math.min(Math.round(W * 0.3), Math.ceil(endW) + 14)) : lead.R, plotW = W - L - R;
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
+  // the moment the crosshair reads, only while it is inside the window (3 Dec audit #7: a day pinned, then "10 s" chosen, kept driving the lane titles and the axis word from outside it)
+  const cursor = inp.cursor != null && inp.cursor >= x0 - 1e-9 && inp.cursor <= x1 + 1e-9 ? inp.cursor : null;
   // one scale across the window (direction A: one clock per view); the pieces only say where each bedside visit is
   const visits = inp.visits ?? inp.rec?.visits() ?? [];
   // (a day's visits are one stretch on one clock: view.ts bedsideDays)
@@ -348,7 +355,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const fit = (ax: number) => {
     const avail = H - top - medsH - ax, roomy = 60 * chosen.length + GAP * (chosen.length - 1) <= avail, gap = roomy ? GAP : 10, floor = roomy ? 60 : 34;
     const cap = Math.max(1, Math.floor((avail + gap) / (floor + gap)));
-    return { avail, gap, floor, specs: chosen.slice(0, cap), left: chosen.length - Math.min(cap, chosen.length) };
+    const kept = new Set([...chosen].sort((a, b) => KEEP.indexOf(a.id) - KEEP.indexOf(b.id)).slice(0, cap));
+    return { avail, gap, floor, specs: chosen.filter((c) => kept.has(c)), left: chosen.length - Math.min(cap, chosen.length) };
   };
   // the note that some chosen lanes were left out has a line of its own under the axis words (it used to print over the last lane)
   let axH = axH0, fitted = fit(axH);
@@ -411,7 +419,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   }
   // the x axis
   shapes.push({ k: 'line', x1: L, y1: bottom + 0.5, x2: W - R, y2: bottom + 0.5, pen: pen(hair2, 1) });
-  const cx = inp.cursor == null ? null : X(inp.cursor);
+  const cx = cursor == null ? null : X(cursor);
   // One clock per view (direction A, owner 2 Dec 2026): the axis has one scale. A window inside one day's time at the bedside counts that day's clock (view.ts bedsideDays);
   // any other window is days (or the hours of a day), and each visit in it stands where it truly is: tinted when it is wide enough to see, and always a bead on the axis.
   // (root cause of "0, 3 min, 3 min, 2:30, Day 0, 1 ... 14, 1/3 scale": minutes were carved into a day axis, so one window mixed two clocks and the words repeated.)
@@ -439,8 +447,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     addWord(t.word, x, 'tick', 3);
   }
   // the crosshair's moment: in a visit it counts that visit's own time ("Day 70 · 5:14.62"), else it is the day (and the hour, in a window under two days)
-  if (cx != null && inp.cursor != null) {
-    addWord(bedsideWord(inp.cursor, visits, decimalsFor(span)) ?? dayWord(inp.cursor, span), cx, 'cursor', 0, 600);
+  if (cx != null && cursor != null) {
+    addWord(bedsideWord(cursor, visits, decimalsFor(span)) ?? dayWord(cursor, span), cx, 'cursor', 0, 600);
   }
   for (const w of placeWords(axWords)) {
     const color = w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3;
@@ -474,20 +482,22 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const b = f.band;
       if (b && b.n) { let lo = 0, hi = b.n - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (b.x[mid]! <= day) lo = mid; else hi = mid - 1; } return b.mean[lo]!; }
     }
-    // (the line stops where its data does: past its last day, or before its first, the crosshair has no reading and no dot)
-    if (s && s.x.length && (day < s.x[0]! - 1e-9 || day > s.x[s.x.length - 1]! + 1e-9)) return null;
-    return valueAt(joined(id, s), day);
+    // (the line stops where its data does: past its last moment, or before its first, the crosshair has no reading and no dot. The line drawn is the joined series, so its ends are
+    // the ones checked: 3 Dec audit #9, the raw day series of the wedged and free pressures stops at the stent while their joined lines and line ends go on, so their titles had no number)
+    const j = joined(id, s);
+    if (!j || !j.x.length || day < j.x[0]! - 1e-9 || day > j.x[j.x.length - 1]! + 1e-9) return null;
+    return valueAt(j, day);
   };
-  const at = inp.cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
+  const at = cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
   for (const g of geoLanes) {
     let x = L + 8;
     const hvAt = readOf('hvpg', inp.hvpg, at);
     const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
-    const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: m.id === 'ppg' && stentAt(at) ? PSG.short : m.short, val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
+    const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: nameAt(m, at, stent0), val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
     // a title is one line: a part goes in only while it (name, and the reading under the crosshair) fits the card with room left for the "+N" that says how many more there are;
     // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)
     const room = W - 6, more = (n: number) => `+${n}`;
-    const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && inp.cursor != null ? measure(p.val, fs, 600) : 0);
+    const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && cursor != null ? measure(p.val, fs, 600) : 0);
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]!, left = parts.length - i - 1, tail = left ? measure(more(left), fs, 600) + 6 : 0;
       if (x + need(p) + tail > room && i > 0) {
@@ -497,7 +507,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       }
       const nm = `${p.name} `;
       say({ x, y: g.t + 14, s: nm, color: p.ink, weight: 500 }); blockText(x, g.t + 14, measure(nm.trimEnd(), fs, 500)); x += measure(nm, fs, 500);
-      if (p.val && inp.cursor != null) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
+      if (p.val && cursor != null) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
       x += 18;
     }
   }
@@ -594,14 +604,16 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const sr = m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], j = joined(m.id, sr);
       // (a measure of one reading is its dot already: no second dot over it)
       if (!j || j.x.length < 2) continue;
-      let last = j.x[j.x.length - 1]!;
-      if (m.id === 'hvpg' && stentX != null) last = Math.min(last, stentX);
-      const at = Math.min(x1, last);
+      // (after a stent the HVPG is not read: its line stops at the stent, and its last reading is never set in the column of the window's newest readings; 3 Dec audit #19)
+      if (m.id === 'hvpg' && stentX != null && stentX <= x1) continue;
+      const last = j.x[j.x.length - 1]!, at = Math.min(x1, last);
       if (at < x0) continue;
-      const v = readOf(m.id, sr, at);
+      // at the line's own newest moment its reading is the joined record's (the mean of its last breath, view.ts joinedSeries), the very number What to graph says (liveReading);
+      // the bin of the window's detail read there said PV 13.2 beside the list's 13.3 (3 Dec audit #8). Inside the line, the moment's bin as before.
+      const v = at >= last - 1e-12 ? valueAt(j, at) : readOf(m.id, sr, at);
       if (v == null) continue;
       const k = m.id === 'shunt' ? 100 : 1;
-      ends.push({ m, x: X(at), y: Y(v * k), s: endWord(m, v) });
+      ends.push({ m, x: X(at), y: Y(v * k), s: endWord(m, v, at) });
     }
     const gapY = fs * 1.15, lo = g.t + TITLE_H * 0.5, hi = g.t + g.h;
     const want = ends.map((e) => e.y);
@@ -634,12 +646,12 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     shapes.push({ k: 'line', x1: x, y1: bottom + 1, x2: x, y2: bottom + 8, pen: pen(toneInk(pal, f.tone), 2, { cap: 'round' }) });
   }
   // the crosshair
-  if (cx != null && inp.cursor != null) {
+  if (cx != null && cursor != null) {
     shapes.push({ k: 'line', x1: cx, y1: phone ? top - 6 : top - 4, x2: cx, y2: bottom, pen: pen(pal.alpha(text, 0.5), 1) });
     for (const g of geoLanes) {
       const Y = (v: number) => g.t + g.h - Math.min(v, g.s.max * 1.02) / g.s.max * (g.h - TITLE_H);
-      const dots: { v: number | null; col: Rgba }[] = [...(g.s.zone && !stentAt(inp.cursor) ? [{ v: readOf('hvpg', inp.hvpg, inp.cursor), col: colourOf(pal, HVPG.tok) }] : []),
-        ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], inp.cursor!); return { v: v == null ? null : m.id === 'shunt' ? v * 100 : v, col: colourOf(pal, m.tok) }; })];
+      const dots: { v: number | null; col: Rgba }[] = [...(g.s.zone && !stentAt(cursor) ? [{ v: readOf('hvpg', inp.hvpg, cursor), col: colourOf(pal, HVPG.tok) }] : []),
+        ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], cursor!); return { v: v == null ? null : m.id === 'shunt' ? v * 100 : v, col: colourOf(pal, m.tok) }; })];
       for (const d of dots) if (d.v != null) shapes.push({ k: 'circle', cx, cy: Y(d.v), r: 3.8, fill: d.col, pen: pen(pal.tok('surface'), 1.6) });
     }
   }

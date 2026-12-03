@@ -2,6 +2,7 @@
 // Pure data and words. The model makes no bilirubin, INR, creatinine or sodium: those are the case's own and appear as words only (CASE_ONLY).
 import { fmt } from '../charts/fmt.ts';
 import type { TraceKey } from './reader-types.ts';
+import { PSG } from '../../engine/hv-flag.ts';
 
 /** the encephalopathy risk index's words (metrics.js heRisk: Low under 0.2, Moderate under 0.45, else High; the engine keeps the cuts inline, tests/bigtime.test.ts pins these to its label) */
 export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
@@ -93,3 +94,8 @@ export const laneOf = (lane: LaneId): readonly Measure[] => MEASURES.filter((m) 
 
 /** the record's trace key of each pressure measure (src/ui/record/types.ts TraceKey): these are read from the tiers; every other measure is a slow one (`record.slow`) */
 export const TRACE_KEY_OF: Readonly<Record<string, TraceKey>> = { pv: 'CONF', wedge: 'whvp', hv: 'RHV', ra: 'RA', ivc: 'IVCS', var: 'VAR', sv: 'SV', smv: 'SMV', hvpg: 'hvpg' };
+
+/** A measure's name at a moment, wherever it is said (a lane title, a line end, What to graph): the portal gradient is the PSG from the stent's moment on
+ *  (3 Dec audit #20: the lane said PSG, its line end and the list PPG, for one number). `short` for the chart's words, else the list's name. */
+export const nameAt = (m: Measure, day: number, stent: number | null | undefined, short = true): string =>
+  (m.id === 'ppg' && stent != null && day >= stent ? PSG.short : short ? m.short : m.name);

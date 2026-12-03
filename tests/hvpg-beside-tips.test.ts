@@ -98,7 +98,6 @@ test('"What happened" (a TIPS row and the days after it): no HVPG, the PSG with 
 // without asking fails, and so does an EXEMPT file that starts asking (take it off) or stops printing an HVPG (take it off).
 const EXEMPT: Record<string, string> = {
   'src/decks/rw/copied/ten-years.ts': 'a talk\'s words and its cath tool tick (d365) that names the HVPG measured before the stent; its chart and tables go through the rule',
-  'src/ui/bigtime/measures.ts': 'defines the HVPG lane\'s measures; what the Over time chart draws and reads goes through data.ts (stentDay) and frame.ts',
   'src/ui/tests/slide/beat-frame.ts': 'the beat-by-beat card of the HVPG talk; with a stent in, the card leaves the HVPG out and its header is the PSG (BeatCard, beat-hero.ts: the hidden set)',
   'src/ui/tests/ir/run.ts': 'the catheter run\'s own status words ("HVPG measurement"); the pane shows the PSG, not the readings (IrPane)',
   'src/ui/shell/context-menu/model.ts': 'names the HVPG test in the menu (an action, not a reading)',

@@ -8,7 +8,7 @@ import { HISTORIES, LOAD } from '../src/ui/histories/index.generated.ts';
 import { entriesOf } from '../src/ui/histories/entries.ts';
 import { Timeline, type TimelineHost } from '../src/ui/timeline/model.ts';
 import { viewOf } from '../src/ui/timeline/story-view.ts';
-import { dayReadings, actsOn, type Moment } from '../src/ui/timeline/story.ts';
+import { dayReadings, viewDayReadings, actsOn, type Moment } from '../src/ui/timeline/story.ts';
 import { ENGINE_VOICE, eventDetail, hasEventWords } from '../src/ui/timeline/event-words.ts';
 import { stopReadsOf, setStopSource, withStopReads } from '../src/ui/case/stop-read.ts';
 import { sideOf } from '../src/ui/tests/ir/side.ts';
@@ -64,7 +64,7 @@ test('2. the card and its Look closer read one number: a stop\'s pinned HVPG and
     const { v, tl } = await storyOf(h.id);
     for (const m of v.chapters.flatMap((c) => c.moments)) {
       if (m.type === 'quiet' || m.type === 'trimmed') continue;
-      const card = dayReadings(v.series, m.day), pin = stopReadsOf(v.series, m.day);
+      const st = v.stentDay != null && m.day >= v.stentDay, card = dayReadings(v.series, m.day, st), pin = stopReadsOf(v, m.day);
       for (const k of ['hvpg', 'ppg'] as const) {
         const row = card.rows.find((r) => r.k === k);
         assert.equal(pin[k], row?.b, `${h.id} Day ${m.day}: ${k} as the card prints it`);
@@ -125,4 +125,23 @@ test('12. the right atrium is for the steps that act on it: a day\'s card keeps 
     const { v } = await storyOf(h.id);
     for (const m of v.chapters.flatMap((c) => c.moments)) if (m.type === 'key' && m.nums.mode === 'day') assert.ok(!m.nums.rows.some((r) => r.k === 'ra'), `${h.id} Day ${m.day}`);
   }
+});
+
+// 3 Dec chart audit #19: after a TIPS, History's "Day 120, today" card printed "THAT DAY ... HVPG 15.0" (the reading from before the stent) beside the header's PSG 8.5: its day line was read
+// without the stent's rule. Every moment of every baked course, on or after its stent: no HVPG, and the portal gradient is the PSG.
+test('19. on and after the stent, no moment\'s "that day" line prints an HVPG, and the gradient is named the PSG', async () => {
+  let n = 0;
+  for (const h of HISTORIES) {
+    const { v } = await storyOf(h.id);
+    if (v.stentDay == null) continue;
+    for (const m of v.chapters.flatMap((c) => c.moments)) {
+      if (m.type === 'quiet' || m.type === 'trimmed' || m.day < v.stentDay) continue;
+      const rows = viewDayReadings(v, m.day).rows;
+      assert.ok(!rows.some((r) => r.k === 'hvpg'), `${h.id} Day ${m.day}: no HVPG after the stent`);
+      for (const r of rows) if (r.k === 'ppg') assert.equal(r.name, 'PSG', `${h.id} Day ${m.day}`);
+      assert.ok(!('hvpg' in stopReadsOf(v, m.day)), `${h.id} Day ${m.day}: a stop pins no HVPG after the stent`);
+      n++;
+    }
+  }
+  assert.ok(n >= 3, `${n} moments after a stent were read`);
 });

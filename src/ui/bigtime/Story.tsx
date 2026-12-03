@@ -15,7 +15,7 @@ import { record } from '../tests/feed.ts';
 import { useHidden } from '../tests/hidden.ts';
 import { useEngine } from '../../engine/store.ts';
 import { clock } from '../../clock/frame.ts';
-import { dayReadings, type Chapter, type Item, type Moment, type Numbers } from '../timeline/story.ts';
+import { viewDayReadings, type Chapter, type Item, type Moment, type Numbers } from '../timeline/story.ts';
 import { viewOf, momentKey, type View } from '../timeline/story-view.ts';
 import { STORY } from '../timeline/story-words.ts';
 import { chaptersOf, isHistory } from '../histories/meta.ts';
@@ -99,7 +99,7 @@ const Then = ({ t, from }: { t: Item; from?: number }) => {
 /** What a moment says under its title: its detail (or a course's own line, `say`), what else that day, what followed, the smaller changes and the numbers.
  *  History's card and the case's stop card both. */
 export function MomentWords({ m, v, say = null }: { m: Extract<Moment, { type: 'start' | 'key' | 'today' }>; v: View; say?: string | null }) {
-  const head = m.head, nums = m.type === 'key' ? m.nums : dayReadings(v.series, m.day);
+  const head = m.head, nums = m.type === 'key' ? m.nums : viewDayReadings(v, m.day);
   return (
     <>
       {say ? <p>{say}</p> : head?.detail ? <p>{head.detail}</p> : null}

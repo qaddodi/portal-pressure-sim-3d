@@ -29,7 +29,7 @@ import { useGlide } from './use-glide.ts';
 import { ChartHead } from './Header.tsx';
 import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
-import { MIN_WIN, SEC, atHead, keyMove, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
+import { ENDS_AT_NOW, MIN_WIN, SEC, atHead, keyMove, presetView, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
 import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, type TrackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
@@ -46,7 +46,7 @@ export function TimelineCard() {
   const preset = useBig((s) => s.preset);
   const target = useMemo<[number, number]>(() => (win ? slid(win, full) : [full[0], full[1]]), [win, full]);
   // a window the learner sets by a word eases; one a hand is dragging, or the whole run as it grows, or one that runs with the live edge, is set at once
-  const following = useFollowLive(plot.w, drag);
+  const following = useFollowLive(plot.w, drag, full);
   const [w0, w1] = useGlide(target, drag || (following && !!win) || (win == null && !fresh));
 
   const snapFor = useRef<TimerId | null>(null);
@@ -60,9 +60,9 @@ export function TimelineCard() {
   // a window a hand set is no preset
   const hand = (w: readonly [number, number]) => set({ win: w, preset: null });
 
-  const view = (pinned: number | null = null): PresetView => ({ head: chartRecord.head(), span: chartRecord.span(), pin: pinned });
+  const view = (pinned: number | null = null): PresetView => presetView(full, chartRecord.head(), pinned);
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
-  const atNow = !win || atHead([w0, w1], chartRecord.head(), followTol(w1 - w0, plot.w || 800));
+  const atNow = !win || (preset != null && ENDS_AT_NOW.has(preset)) || atHead([w0, w1], chartRecord.head(), followTol(w1 - w0, plot.w || 800));
   const applyPreset = (p: Preset) => { const w = presetWindow(p, view(useBig.getState().pin)); eased(w ? slid(w, full) : null, p); };
   // a preset asked for from outside (openChart) is turned into its window as soon as the record can say it
   const hasSpan = chartRecord.span() != null;
@@ -297,7 +297,7 @@ export function TimelineCard() {
   return (
     <div className="bt" data-compact={compact || undefined}>
       <div className="bt-main">
-        <ChartHead win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools} />
+        <ChartHead full={full} win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools} />
         {data.empty ? (
           <p className="bt-empty"><b>{BT.empty}</b>{BT.emptyHint}</p>
         ) : (

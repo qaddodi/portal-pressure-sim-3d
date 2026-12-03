@@ -6,7 +6,7 @@ import { pen, type Frame } from '../charts/scene.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { toCss } from '../charts/colour.ts';
 import { colourOf, inkOf } from './frame.ts';
-import { GROUPS, MEASURES, CASE_ONLY, type Measure } from './measures.ts';
+import { GROUPS, MEASURES, CASE_ONLY, nameAt, type Measure } from './measures.ts';
 import { baseName, type Data } from './data.ts';
 import { pointsIn, drawsLine, maxOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
@@ -66,7 +66,7 @@ export function Chooser({ data }: { data: Data }) {
               return (
                 <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
                   <span className="bt-tick" aria-hidden="true" />
-                  <span className="bt-name">{m.name}</span>
+                  <span className="bt-name">{nameAt(m, data.full[1], data.stentAt ?? data.stentDay, false)}</span>
                   <Spark s={data.series[m.id]!} m={m} off={off} />
                   <span className="bt-val">{v == null ? '—' : (m.row ?? m.words)(v)}</span>
                 </button>

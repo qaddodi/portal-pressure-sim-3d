@@ -1,6 +1,6 @@
 // The Chart's window moves that are not a preset: two fingers, and following the live edge. Pure, so a test reads the rule: the clock is held only while the window's right edge is at the
 // newest moment and the model runs; a window on the past stays where it is.
-import { MIN_WIN, SEC, atHead, presetWindow, toHead, visitAt, type Preset, type PresetView, type Win } from './presets.ts';
+import { ENDS_AT_NOW, MIN_WIN, SEC, atHead, presetWindow, toHead, visitAt, type Preset, type PresetView, type Win } from './presets.ts';
 import { slid } from './store.ts';
 
 /** What a window is looked at through: the axis' position of a day and the day at a position (pace.ts Pace has both). Linear when the days are not paced. */
@@ -78,7 +78,10 @@ export function followNow(i: FollowIn): FollowOut {
   const { win, head } = i;
   if (!win || head == null || !i.running || i.paused) return { hold: false, win: null };
   const w = win[1] - win[0];
-  if (!atHead(win, head, followTol(w, i.plotW))) return { hold: false, win: null };
+  // a 10 s or 2 min preset is the live edge by its word: it follows whatever the head moved since the press (3 Dec audit #6: at 2x and faster the head ran past the
+  // 0.3 s tolerance before the first check, CHECK_MS later, and the preset landed on "Back to now"); any other window follows only while it is at the head
+  const live = i.preset != null && ENDS_AT_NOW.has(i.preset);
+  if (!live && !atHead(win, head, followTol(w, i.plotW))) return { hold: false, win: null };
   const next = (i.preset && i.preset !== 'all' ? presetWindow(i.preset, { ...i.view, head, pin: null }) : null) ?? toHead(win, head);
   // (a move under half a pixel is not drawn)
   const half = (w / Math.max(1, i.plotW)) / 2;

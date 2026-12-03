@@ -121,6 +121,8 @@ export function joinedSeries(rec: Pick<RecordReader, 'band' | 'slow'> | null | u
  *  "the numbers on the right should be live"), never the crosshair's moment. */
 export function liveReading(rec: Pick<RecordReader, 'band' | 'slow'> | null | undefined, visits: readonly Visit[], id: string, s: Series | null | undefined,
   end: number, cut: { hvpgTo?: number | null } = {}): number | null {
+  // (after the stent the HVPG is not read: its record stops there, and its last reading is not today's; 3 Dec audit #19)
+  if (id === 'hvpg' && cut.hvpgTo != null && end > cut.hvpgTo) return null;
   const j = joinedSeries(rec, visits, id, s, cut);
   return j ? valueAt(j, end) : null;
 }

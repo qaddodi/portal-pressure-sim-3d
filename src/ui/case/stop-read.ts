@@ -3,15 +3,15 @@
 // card's own on every Tests card: `withStopReads` puts them over the frame's metrics where a pane takes them (tests/frame.ts metricsOf, the procedures' readFrame). A leaf: the case's view
 // registers where the stop's numbers come from (case/view.ts), so nothing here imports the page.
 import type { Series } from '../bigtime/record.ts';
-import { dayReadings } from '../timeline/story.ts';
+import { viewDayReadings } from '../timeline/story.ts';
 
 /** The readings a stop's card names, as it prints them: the gradients. */
 export interface StopReads { hvpg?: number; ppg?: number }
 
 /** The stop's readings from the story's series on its day: the numbers the "that day" line of its card prints (timeline/story.ts dayReadings). */
-export function stopReadsOf(series: Readonly<Record<string, Series | undefined>>, day: number): StopReads {
+export function stopReadsOf(v: { series: Readonly<Record<string, Series | undefined>>; stentDay: number | null }, day: number): StopReads {
   const out: StopReads = {};
-  for (const r of dayReadings(series, day).rows) if (r.k === 'hvpg' || r.k === 'ppg') out[r.k] = r.b;
+  for (const r of viewDayReadings(v, day).rows) if (r.k === 'hvpg' || r.k === 'ppg') out[r.k] = r.b;
   return out;
 }
 

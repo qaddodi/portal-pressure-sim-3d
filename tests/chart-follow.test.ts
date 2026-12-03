@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { followNow, followTol, type FollowIn } from '../src/ui/bigtime/moves.ts';
-import { presetWindow, visitAt, SEC, type PresetView } from '../src/ui/bigtime/presets.ts';
+import { presetView, presetWindow, visitAt, SEC, type PresetView, type Win } from '../src/ui/bigtime/presets.ts';
 import { heroOf, hvpgOver, overWords } from '../src/ui/bigtime/hero.ts';
 import { HV_STENTED } from '../src/engine/hv-flag.ts';
 import type { RecordReader, Band } from '../src/ui/record/index.ts';
@@ -91,4 +91,22 @@ test('the Chart\'s reading says what the beat card\'s says, for every case the r
     const a = heroOf(v, hid, meas, ppg, null), b = beatHero(v, ppg, hid, meas).hero;
     assert.deepEqual({ k: a.k, num: a.num, word: a.word, sev: a.sev }, b, `${v} ${[...(hid ?? [])]}`);
   }
+});
+
+// 3 Dec audit #6: "10 s" while the model ran landed on "Back to now". The follow check comes CHECK_MS (150 ms) after the press; at 2x and faster the head has run more than the
+// 0.3 s tolerance by then, so the window was read as one on the past. A 10 s or 2 min preset is the live edge by its word and follows whatever the head ran.
+test('a 10 s or 2 min preset follows the live edge however far the head ran since the press, at every speed', () => {
+  for (const speed of [1, 2, 4, 8, 16, 60]) for (const p of ['10s', '2m'] as const) {
+    const len = p === '10s' ? 10 * SEC : 120 * SEC, win: Win = [HEAD - len, HEAD], head = HEAD + speed * 0.15 * SEC;
+    const r = followNow(base({ win, preset: p, head, view: presetView([0, HEAD], head), plotW: 340 }));
+    assert.ok(r.hold, `${p} at ${speed}x is followed`);
+    // (a move under half a pixel is not made: the window then is within half a pixel of the head)
+    const w = r.win ?? win, half = len / 340 / 2;
+    assert.ok(Math.abs(w[1] - head) <= half + 1e-12 && Math.abs(w[1] - w[0] - len) < 1e-9, `${p} at ${speed}x ends at the head, its length kept`);
+  }
+  // a window a hand made that the head has left behind is the past, and stays put
+  const r = followNow(base({ win: [HEAD - 10 * SEC, HEAD], preset: null, head: HEAD + 4 * 0.15 * SEC, plotW: 340 }));
+  assert.equal(r.hold, false);
+  // 1 h and 7 days look back from a pin: they follow only while at the head
+  assert.equal(followNow(base({ win: [HEAD - 3600 * SEC, HEAD - 1800 * SEC], preset: '1h', plotW: 340 })).hold, false);
 });

@@ -23,11 +23,21 @@ export const PRESETS: readonly PresetRow[] = [
   { id: 'all', word: 'All', span: null },
 ];
 
-/** What a preset reads of the record: its newest moment (the live edge), its first and last kept moment, and the moment pinned on the chart, if any */
+/** What a preset reads: the live edge, the run the Chart shows (`span`: the day points and the bedside record together, use-data.ts fullOf), and the moment pinned on the chart, if any */
 export interface PresetView { head: StayDays | null; span: Win | null; pin?: StayDays | null }
 
-/** the presets whose right edge is the live edge ("Now"); a longer look back ends at the pinned moment when there is one */
-const ENDS_AT_NOW: ReadonlySet<Preset> = new Set<Preset>(['10s', '2m']);
+/**
+ * The one way the card, the header and follow-live make a PresetView: from the run the Chart shows, never the bedside record alone.
+ * (Root cause of "a 120-day course offers only 10 s and All", 3 Dec audit #5: the presets read `chartRecord.span()`, the minutes of bedside time, so 1 h and 7 days were longer than the "stay".)
+ * The live edge is the bedside record's newest moment, or the run's end when nothing was recorded at the bedside.
+ */
+export const presetView = (run: Win, head: StayDays | null, pin: StayDays | null = null): PresetView =>
+  // (the run is re-read four times a second, the head every frame: the run reaches the head, so a preset that follows it never lags the newest moment)
+  ({ head: head ?? run[1], span: [run[0], Math.max(run[1], head ?? run[1])], pin });
+
+/** the presets whose right edge is the live edge ("Now"): while the model runs they follow it whatever it moved since the press (moves.ts followNow) */
+export const ENDS_AT_NOW: ReadonlySet<Preset> = new Set<Preset>(['10s', '2m']);
+
 
 /**
  * The window a preset means, or null for the whole stay (which follows the stay as it grows). It ends at the live edge (10 s, 2 min) or at the pinned moment if one is on the chart

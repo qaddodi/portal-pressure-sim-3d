@@ -30,6 +30,8 @@ export function useHero(win: Win, atNow: boolean): Hero {
 }
 
 export interface HeadProps {
+  /** the run the Chart shows (use-data fullOf): the preset row offers the scales it holds */
+  full: Win;
   win: Win;
   /** the preset the window is, or null when a hand made it */
   preset: Preset | null;
@@ -43,11 +45,12 @@ export interface HeadProps {
   tools?: ReactNode;
 }
 
-export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, tools }: HeadProps) {
+export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools }: HeadProps) {
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
-  const span = chartRecord.span(), whole = useBig((s) => s.win == null);
-  const row = presetRow(span ? span[1] - span[0] : null, whole ? null : win, preset);
+  const whole = useBig((s) => s.win == null);
+  // (the run the Chart shows, never the bedside record alone: 3 Dec audit #5)
+  const row = presetRow(full[1] - full[0], whole ? null : win, preset);
   // the scales as words, the chosen one heavier; and one plain word for where the window stands:
   // Live while it runs with the model, Now when the model stands still, "Back to now" (an action) from the past
   const words = (
@@ -58,7 +61,7 @@ export function ChartHead({ win, preset, atNow, compact, onPreset, onNow, tools 
     </div>
   );
   const state = atNow
-    ? (span ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
+    ? (chartRecord.head() != null ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
     : <button type="button" className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<i className="ic ic-chev-right" aria-hidden="true" /></button>;
   return (
     <header className="ch-head" data-compact={compact || undefined}>
