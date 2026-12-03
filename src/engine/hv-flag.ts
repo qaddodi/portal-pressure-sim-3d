@@ -4,6 +4,8 @@
 import * as cuts from './hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
 import { PRESETS, defaultParams } from './hales/portal/scenario.js';
+// @ts-ignore the pinned engine copy is plain JS
+import { hvpgBesideShunt } from './hales/portal/topology.js';
 
 // The HVPG is taken with a catheter wedged in the right hepatic vein. When that vein is blocked (Budd-Chiari: thrombosed outflow, the engine's `hvBlocked(params)`), no catheter
 // reaches the sinusoid and the model's own HVPG (0.3 mmHg: both pressures read upstream of the clot) is a number nobody can measure, so every surface that prints or draws it says
@@ -48,15 +50,14 @@ export function presetBlocked(id: string): boolean {
 // stent, a surface HIDES the HVPG (a tile, a row, a clause, a bracket, a line) and shows the portosystemic gradient (PSG: the portal vein less the IVC, the PPG's own number) with its target,
 // under 12 mmHg. One rule, here, next to the blocked-vein rule it mirrors; a surface asks `hvpgBesideStent` of a fingerprint (the stent flows are numbers only for a stent that is in) or
 // `stentedBy` of the parameters. tests/hvpg-beside-tips.test.ts holds every surface to it.
-/** Whether the parameters have a stent in: a TIPS or a DIPS. */
-export const stentedBy = (params: unknown): boolean => {
-  const p = params as { tips?: { on?: boolean }; dips?: { on?: boolean } } | null | undefined;
-  return !!p && typeof p === 'object' && !!(p.tips?.on || p.dips?.on);
-};
-/** Whether a state's fingerprint has a stent in (`tipsFlow` and `dipsFlow` are numbers only for a stent that is). */
-export const hvpgBesideStent = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => !!fp && (fp.tipsFlow != null || fp.dipsFlow != null);
-/** Whether a frame's metrics have a stent in (the engine's `tips` and `dips` are set only for a stent that is in): the same rule for a surface that holds metrics, not the parameters. */
-export const stentedMetrics = (m: Readonly<Record<string, unknown>> | null | undefined): boolean => !!m && (m.tips != null || m.dips != null);
+// (Which shunts: the engine's one rule, topology.js hvpgBesideShunt and PSG_SHUNTS (engine review H2, his ruling Q2 B, 3 Dec 2026): the TIPS, the DIPS, the portocaval and mesocaval
+// shunts and every stent drawn from a portal vessel into a hepatic vein or the cava. A drawn liver stent read "HVPG 2.4 Normal" when this rule knew only the TIPS and the DIPS. The DSRS keeps its HVPG.)
+/** Whether the parameters have a shunt in that the HVPG is not read beside. */
+export const stentedBy = (params: unknown): boolean => !!params && typeof params === 'object' && (hvpgBesideShunt as (p: unknown) => boolean)(params);
+/** Whether a state's fingerprint has one in (the engine's `stentFlow` is a number only then; `tipsFlow` and `dipsFlow` for a state recorded before it). */
+export const hvpgBesideStent = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => !!fp && (fp.stentFlow != null || fp.tipsFlow != null || fp.dipsFlow != null);
+/** Whether a frame's metrics have one in (the engine's `stentFlow`, and `tips` and `dips`, are set only then): the same rule for a surface that holds metrics, not the parameters. */
+export const stentedMetrics = (m: Readonly<Record<string, unknown>> | null | undefined): boolean => !!m && (m.stentFlow != null || m.tips != null || m.dips != null);
 /** The marker in a pane's hidden set (ui/tests/hidden.ts) that says the true HVPG is hidden because a stent is in, so the pane shows the PSG where it would be. */
 export const HV_STENTED = 'hvStented';
 /** The gradient read across a stent, and the target it is read against. */
@@ -88,5 +89,5 @@ export const goneKeys = (fp: Readonly<Record<string, unknown>> | null | undefine
   if (hvpgNotMeasurable(fp)) return { [HV_BLOCKED_KEY]: 1 };
   if (!hvpgBesideStent(fp)) return null;
   const f = fp!;
-  return { ...(f.tipsFlow != null ? { tipsFlow: Number(f.tipsFlow) } : null), ...(f.dipsFlow != null ? { dipsFlow: Number(f.dipsFlow) } : null) };
+  return { ...(f.stentFlow != null ? { stentFlow: Number(f.stentFlow) } : null), ...(f.tipsFlow != null ? { tipsFlow: Number(f.tipsFlow) } : null), ...(f.dipsFlow != null ? { dipsFlow: Number(f.dipsFlow) } : null) };
 };

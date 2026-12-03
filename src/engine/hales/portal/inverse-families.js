@@ -11,6 +11,7 @@
 // A virtual patient is { f: family id, p: { lesion: u } }, and patientOf() gives what the engine needs for it: a params patch, the days the disease
 // clock runs, and the volume a failing or constricted heart keeps. No imports: the page, the worker and the generator all read it.
 
+import { albuminOfDisease } from './scenario.js';
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -37,7 +38,7 @@ const kv = (label, text, follows = false) => (follows ? { label, text, follows }
  */
 const LESIONS = [
   { id: 'sinus', short: 'Cirrhosis', label: 'Cirrhosis (sinusoidal block)', sub: 'The cirrhosis slider: fibrosis that raises sinusoidal resistance.', group: 'Sinusoidal', slot: 'liver', step: 0.1,
-    set: (u) => ({ scar: r2(u), alb: r1(4 - 1.4 * bound((u - 0.55) / 0.4, 0, 1)) }),
+    set: (u) => ({ scar: r2(u), alb: r1(albuminOfDisease(u)) }),   // (the disease's own albumin, scenario.js: what a patient nobody has set has)
     patch: (u) => { const s = LES_SET.sinus(u); return { cirrhosis: s.scar, ...(s.alb < 4 ? { albumin: s.alb, diuretics: true } : {}) }; },
     settings: (u) => { const s = LES_SET.sinus(u); return [kv('Cirrhosis slider', pctText(s.scar)), kv('Albumin', `${s.alb} g/dL`, true)]; },
     days: (u) => (u > 0.8 ? 540 : 365), volume: () => 0,

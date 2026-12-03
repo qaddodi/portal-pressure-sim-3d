@@ -1,20 +1,24 @@
 // The two pressure gradients' cut-offs, in one place. HVPG = WHVP − FHVP is amber from 5 and red from 10 mmHg (10 is the
 // clinically significant portal hypertension line of Baveno VIII and AASLD 2024); PPG = portal vein − IVC is amber from 6 and
-// red from 12. Read by the readout tiles (dock.js), the Over time chart (pressure-time.js), the summary tables (table-marks.js),
+// never red: its 12 mmHg is the post-TIPS target only (PSG_TARGET, his ruling Q11 A, 3 Dec 2026), never a cut-off before a stent. Read by the readout tiles (dock.js), the Over time chart (pressure-time.js), the summary tables (table-marks.js),
 // the catheter's tracing and labels (hvpg-proc.js, presenter.js), the talk trace (talk-trace.js), the HVPG against PPG plane
 // (visual-plane.js), the pressure ladder (anatomy.js), the patient menu's chips (menu.js) and the engine's events (events.js),
 // so a number is the same colour wherever it is shown. tests/pressure-vocabulary.test.js keeps any other file from writing them
 // again. No imports, so the worker loads it too. The bands' words, the ratings' maps and the missing-number glyph live here as well
 // (below; tests/rating-vocabulary.test.js and scripts/source-shapes/vocab.mjs keep a second copy out).
 //
-// HVPG portal hypertension is a gradient ABOVE 5 mmHg (Baveno VIII: normal 1 to 5), so 5.0 itself is normal and amber starts past it
+// HVPG portal hypertension is a gradient ABOVE 5 mmHg (the conventional normal range, 1 to 5 mmHg: AASLD 2024; no Baveno VIII statement gives it), so 5.0 itself is normal and amber starts past it
 // (`over: true`); CSPH is 10 or more. The PPG has no guideline line of its own and keeps amber from 6. Every reading reaching these is
 // already at one decimal (the difference of the two readings as shown), so the colour and the printed number never disagree.
 //
-// `bleed` is not a guideline cut-off: HVPG 12 is where this model's varices start to rupture (a calibration, src/version.js), drawn
-// as a faint line and named "Bleed risk" on the Over time chart, never as a colour change of its own.
+// `bleed` is the guideline's line in cirrhosis (an HVPG of 12 or more and varices can bleed; Baveno VIII and AASLD 2024), not this model's calibration: the model's
+// varix wall reaches its tear point near HVPG 15, so BLEED_RISK also fires from the wall (events.js, wall-read.js BLEED_WALL_ON; his ruling Q3 A, 3 Dec 2026). Drawn as a
+// faint line and named "Bleed risk" on the Over time chart, never as a colour change of its own.
 export const HVPG_CUTS = Object.freeze({ amber: 5, red: 10, bleed: 12, over: true });
-export const PPG_CUTS = Object.freeze({ amber: 6, red: 12 });
+export const PPG_CUTS = Object.freeze({ amber: 6 });
+/** The gradient across a stent (the PSG) is aimed under this after a TIPS (Baveno VII 1.23, left standing by Baveno VIII): a target beside a stent, never a PPG cut-off before one
+ *  (his ruling Q11 A, 3 Dec 2026). psgSev rates a gradient read beside a stent on it: green under it, red at it or over. */
+export const PSG_TARGET = 12;
 // HVPG at which a preemptive TIPS is offered after a controlled variceal bleed, whatever the Child–Pugh score (Baveno VIII 5.31): a treatment
 // criterion, not a colour. Read by the guideline path card (path-data.js).
 export const PTIPS_HVPG = 20;
@@ -58,11 +62,14 @@ export const pastAmber = (cuts, v) => (cuts.over ? v > cuts.amber : v >= cuts.am
 export const sevOfCuts = (cuts, v) => (v >= cuts.red ? 'danger' : pastAmber(cuts, v) ? 'caution' : 'ok');
 export const hvpgSev = (v) => sevOfCuts(HVPG_CUTS, v);
 export const ppgSev = (v) => sevOfCuts(PPG_CUTS, v);
+/** A gradient across a stent against the post-TIPS target, as printed to one decimal (the tile's number): 'ok' under PSG_TARGET, 'danger' at it or over. */
+export const psgSev = (v) => (Math.round(v * 10) / 10 < PSG_TARGET ? 'ok' : 'danger');
 
 /** The same status as the summary tables and chart marks call it: 'ok', 'mid' (amber), 'hi' (red). */
 export const RATE_OF_SEV = Object.freeze({ ok: 'ok', caution: 'mid', danger: 'hi' });
 export const hvpgRate = (v) => RATE_OF_SEV[hvpgSev(v)];
 export const ppgRate = (v) => RATE_OF_SEV[ppgSev(v)];
+export const psgRate = (v) => RATE_OF_SEV[psgSev(v)];
 /** The other way round: a summary table's rating ('ok', 'mid', 'hi') as the colour tokens name it ('ok', 'caution', 'danger'). */
 export const SEV_OF_RATE = Object.freeze(Object.fromEntries(Object.entries(RATE_OF_SEV).map(([sev, rate]) => [rate, sev])));
 /** A status's colour token, and a rating's: green, amber, red. */
@@ -82,10 +89,10 @@ export const INK_SHARE = Object.freeze({ ok: 0.88, caution: 0.7, danger: 0.88, c
 const pair = (short, long = short) => Object.freeze([short, long]);
 export const BLEED_WORD = 'Bleed risk';
 export const HVPG_WORDS = Object.freeze({ ok: pair('Normal'), caution: pair('Mild', 'Mild portal hypertension'), danger: pair('CSPH', 'Clinically significant portal hypertension (CSPH)') });
-// The PPG's lines are the MODEL's reference lines (6 and 12 mmHg), not a guideline's decision boundaries: Baveno VIII and AASLD 2024 grade the HVPG, and the EUS-PPG is
+// The PPG's line is the MODEL's reference line (6 mmHg; 12 is only the post-TIPS target, PSG_TARGET), not a guideline's decision boundaries: Baveno VIII and AASLD 2024 grade the HVPG, and the EUS-PPG is
 // read on the HVPG's lines without a validated cut-off of its own. So the long forms, the sentences, say "model" where the short words (a tile, a cell) have no room
 // (R09/§6.2, external production review, 15 Nov 2026: "Normal" and "Bleed risk" read as established clinical categories). PPG_LINE_NOTE is the one caveat sentence.
-export const PPG_LINE_NOTE = 'The color lines at 6 and 12 mmHg are this model\'s reference lines, not guideline cut-offs: the guidelines grade the HVPG.';
+export const PPG_LINE_NOTE = 'The color line at 6 mmHg is this model\'s reference line, not a guideline cut-off: the guidelines grade the HVPG. After a TIPS the gradient is aimed under 12 mmHg.';
 export const EUS_LINE_NOTE = 'The EUS-PPG is read on the HVPG\'s lines (5 and 10 mmHg) as a model reference, not a validated cut-off. Anesthesia and a different sampled site (portal and left hepatic vein) can bias it, with the hepatic venous pressure overestimated (ENCOUNTER, PMID 40689144).';
 // The EUS-PPG's sites, said once (play-test, 16 Nov 2026: the needle read 7.7 and 5.2 where the figure's portal vein read 8.1 and the PPG 4.2): the needle takes the LEFT portal vein
 // and the LEFT hepatic vein, inside the liver, so it reads the pressure fall along the portal vein and the hepatic vein's step above the IVC that the PPG (portal vein trunk minus IVC) does not.
@@ -94,10 +101,13 @@ export const EUS_SITE_NOTE = 'EUS-PPG is the left portal vein pressure minus the
 // The PPG's words NAME ITS OWN LINES (6 and 12 mmHg) instead of grading: its lines sit a point or two over the HVPG's (5 and 10), so the same patient reads HVPG 9.6 "Mild"
 // beside PPG 9.8 and HVPG 10.9 "CSPH" beside PPG 11.1, and any severity word on the PPG ("High") read as a contradiction of the HVPG's (play-test, Mac, 16 Nov 2026).
 // A band named by its numbers cannot disagree with another scale's words, claims no category the guidelines do not give it, and invents no threshold.
-export const PPG_WORDS = Object.freeze({ ok: pair(`Under ${PPG_CUTS.amber}`, `Below the model's PPG reference line of ${PPG_CUTS.amber} mmHg`), caution: pair(`${PPG_CUTS.amber} to ${(PPG_CUTS.red * 10 - 1) / 10}`, `Between the model's PPG reference lines of ${PPG_CUTS.amber} and ${PPG_CUTS.red} mmHg`), danger: pair(`${PPG_CUTS.red} or more`, `At or above the model's upper PPG line (${PPG_CUTS.red} mmHg)`) });
+export const PPG_WORDS = Object.freeze({ ok: pair(`Under ${PPG_CUTS.amber}`, `Below the model's PPG reference line of ${PPG_CUTS.amber} mmHg`), caution: pair(`${PPG_CUTS.amber} or more`, `At or above the model's PPG reference line of ${PPG_CUTS.amber} mmHg`) });
+/** The gradient across a stent, by the post-TIPS target (Q11): its words, [short, long]. */
+export const PSG_WORDS = Object.freeze({ ok: pair(`Under ${PSG_TARGET}`, `At the post-TIPS target (under ${PSG_TARGET} mmHg)`), danger: pair(`${PSG_TARGET} or more`, `Above the post-TIPS target (under ${PSG_TARGET} mmHg)`) });
 // The bleed-risk word belongs to the HVPG only (the model's rupture line, HVPG 12): a PPG band never says it, so a patient at HVPG 11.6 (CSPH) and PPG 13.5 reads "CSPH" and "Very high", never CSPH beside "Bleed risk" (play-test 16 Nov 2026).
 export const hvpgWord = (v, long = false) => HVPG_WORDS[hvpgSev(v)][long ? 1 : 0];
 export const ppgWord = (v, long = false) => PPG_WORDS[ppgSev(v)][long ? 1 : 0];
+export const psgWord = (v, long = false) => PSG_WORDS[psgSev(v)][long ? 1 : 0];
 
 // A reading that cannot be taken (the HVPG with the hepatic vein thrombosed: hvBlocked) says this, on every tile, cell and card.
 export const NOT_MEASURABLE = 'Not measurable';

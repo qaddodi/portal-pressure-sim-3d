@@ -34,8 +34,8 @@ export interface PlanePoint { f: Fp; from?: Fp | null; name: string; short?: str
 export interface Stop { f: Fp; name: string }
 
 export const PLANES = PLANES0 as unknown as Record<string, PlaneDef>;
-// Every named plane's PPG line, and the flow-and-PPG plane's caption (owner, 27 Nov 2026, C3): a PPG of 12 mmHg is where bleeding risk rises,
-// not the CSPH line (CSPH is an HVPG of 10 mmHg or more), so the line says so and the caption under the plot says what CSPH is.
+// The flow-and-PPG plane's caption says what CSPH is (an HVPG of 10 mmHg or more). The PPG 12 line these names were for is gone: 12 is the post-TIPS target only (ruling Q11,
+// 3 Dec 2026, over C3 of 27 Nov), so no plane draws it; the names stay for a plane that still carries one, and tests/plane-ppg-line.test.ts holds that none does.
 // Made here, not in layout.generated.js (a re-copy from 2D would lose it); tests/plane-ppg-line.test.ts pins the words.
 export const PPG_LINE_NAME = 'PPG ≥12: bleeding risk';
 export const PPG_LINE_SHORT = 'PPG ≥12';

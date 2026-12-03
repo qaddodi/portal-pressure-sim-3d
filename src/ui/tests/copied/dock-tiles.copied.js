@@ -14,7 +14,7 @@ export const TILES = [
     st: hvpgSev,
     s: (v) => HVPG_WORDS[hvpgSev(v)][0] },
   { id: 'ppg', ...fromTile('ppg'), group: 'pressure', k: 'PPG', why: 'ppg', hideKey: 'pv', v: (m) => m.ppg,
-    scale: [0, 25], ticks: [PPG_CUTS.amber, PPG_CUTS.red],
+    scale: [0, 25], ticks: [PPG_CUTS.amber],
     st: ppgSev, s: (v) => PPG_WORDS[ppgSev(v)][0] },
   { id: 'pv', ...fromTile('pv'), group: 'pressure', k: 'Portal pressure', ks: 'Portal P', why: 'pv', v: (m) => m.pv, hideKey: 'pv',
     scale: [0, 35], ticks: [PV_CUTS.amber, PV_CUTS.red],

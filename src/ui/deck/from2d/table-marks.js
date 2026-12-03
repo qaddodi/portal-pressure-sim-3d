@@ -5,7 +5,7 @@
 // normal (dirAbs) or against a reference patient (dirRel), and the colour that goes with it.
 
 import { FLOW_CUTS } from '../../../engine/hales/portal/flow-cuts.js';
-import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgRate, ppgRate, RATE_OF_SEV, HVPG_WORDS, PPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
+import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgRate, ppgRate, psgRate, PSG_TARGET, RATE_OF_SEV, HVPG_WORDS, PPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { SSM_CUTS } from '../../../engine/hales/portal/ssm-cuts.js';
 import { KIDNEY_CUTS } from '../../../engine/hales/portal/kidney-cuts.js';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../../../engine/hales/portal/ascites-cuts.js';
@@ -222,9 +222,9 @@ export const tileOf = (k) => TILE[k] ?? DERIVED_TILE[k];
 /** The name of a reading that is shown as ONE number (a graph's line, an axis, a bar, a list of sub-readings): the blood pressure tile is called
  *  "Blood pressure" because it prints systolic/diastolic (mean), but its single number is the mean, so there it is "Mean arterial pressure" ("MAP", short). */
 export const numName = (k, short = false) => { const T = tileOf(k); return T?.bp ? (short ? T.meanN : T.mean) : T?.t; };
-// After TIPS the PPG is read against the 12 mmHg reference line (a reference, not a target: the aim is set by the clinical goal, never by the model), so its tile
-// and the pill that prints it never say "High" under a line that says it is below the reference. `short` drops the word "reference" for a narrow tile.
-export const tipsGoal = (v, short = false) => (v < PPG_CUTS.red ? ['ok', `Below ${PPG_CUTS.red} mmHg${short ? '' : ' reference'}`] : ['hi', `Above ${PPG_CUTS.red} mmHg${short ? '' : ' reference'}`]);
+// After TIPS the gradient across the stent is read against the post-TIPS target, under 12 mmHg (pressure-cuts.js PSG_TARGET; ruling Q11, 3 Dec 2026: 12 is that target and
+// never a PPG cut-off before a stent). `short` drops the word "target" for a narrow tile.
+export const tipsGoal = (v, short = false) => (psgRate(v) === 'ok' ? ['ok', `Below ${PSG_TARGET} mmHg${short ? '' : ' target'}`] : ['hi', `Above ${PSG_TARGET} mmHg${short ? '' : ' target'}`]);
 export const rateOf = (k, f) => (RATE[k] && f && f[k] != null ? RATE[k](f[k], f) : NO_RATE);
 // A value as its tile prints it (the tile's scale and decimals), back in the model's units: a tile's word judges the number it
 // shows, so "5.0 L" is Large and "2.5 mm" Small, never the unrounded 4.98 L or 2.49 mm behind them.
@@ -242,7 +242,7 @@ export const rateShown = (k, f) => (f && f[k] != null ? rateOf(k, { ...f, [k]: t
 // Each tile's scale bar, in the units the tile shows: [from, to, the cut-offs between its coloured bands]. The bands take their
 // colour from the tile's own rating, so the bar and the status word always agree. (Every tile has its bands: a tile is left bare only where no normal exists.)
 export const SCALE = {
-  hvpg: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], eus: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], ppg: [0, 25, [PPG_CUTS.amber, PPG_CUTS.red]], pv: [0, 30, [10, 15]], sin: [0, 20, [9, 12]], whvp: [0, 30, [10, 15]], fhvp: [0, 20, [8]],
+  hvpg: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], eus: [0, 25, [HVPG_CUTS.amber, HVPG_CUTS.red]], ppg: [0, 25, [PPG_CUTS.amber]], pv: [0, 30, [10, 15]], sin: [0, 20, [9, 12]], whvp: [0, 30, [10, 15]], fhvp: [0, 20, [8]],
   saag: [0, 3, [SAAG_PORTAL]], tp: [0, 5, [TP_SBP, TP_HIGH]], asc: [0, 8, [0.15, 1.5, 5]],
   varix: [0, 10, [2.5, 5]], gv: [0, 10, [2.5, 5]], spleen: [8, 22, [13, 16]], plt: [0, 300, [100, 150]],
   pvFlow: [-0.6, 2, [0]], pvVel: [0, 50, [FLOW_CUTS.stasis, 15]], liver: [0, 125, [FLOW_CUTS.liverSevere, FLOW_CUTS.liverLow]], shunt: [0, 100, [Math.round(FLOW_CUTS.shuntModerate * 100), Math.round(FLOW_CUTS.shuntLarge * 100)]], map: [40, 120, [KIDNEY_CUTS.mapBeta]], sbp: [60, 160, [KIDNEY_CUTS.sbpBeta]], rpp: [30, 100, []],

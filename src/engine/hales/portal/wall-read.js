@@ -42,6 +42,11 @@ export const redWaleFlag = (state, share) => (state ? state.active === true : is
 /** The event's condition (events.js RED_WALE): it starts when the flag goes on and ends only when the share has fallen below the lower cut. */
 export const redWaleCleared = (share) => share < RED_WALE_OFF;
 
+/** "Bleeding more likely" from the varix wall (his ruling Q3 A, 3 Dec 2026): the guideline's HVPG 12 line is kept, and the wall fires the same event in every cause. The cut is the wall
+ *  share a cirrhotic patient's varix has at an HVPG of 12 (0.39 at 11.9, 0.46 at 12.4 over a year of disease: test/bleed-wall.mjs measures it), so a presinusoidal, prehepatic or
+ *  post-hepatic patient whose varix is as stressed hears the same warning although the HVPG reads normal. On at BLEED_WALL_ON, off below BLEED_WALL_OFF. */
+export const BLEED_WALL_ON = 0.4, BLEED_WALL_OFF = 0.35;
+
 /** The wall stress's bands in words, one table (B7, play-test 16 Nov 2026: "143% of rupture threshold / Rupture risk" in a patient who never bleeds). Past 100% the model's tear point is passed; whether the varix then tears is a separate switch. */
 export const WALL_WORDS = Object.freeze({ ok: 'Low', caution: 'High', danger: 'Near rupture threshold', critical: 'Past rupture threshold' });
 /** What a share over 100% means, said once for the tile's tooltip, the card's note and the explainer. */

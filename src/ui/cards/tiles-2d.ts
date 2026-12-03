@@ -9,7 +9,7 @@ import { bpText } from '../tests/copied/vital-read.copied.js';
 import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
-import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, varixFloorWord } from '../cuts.ts';
+import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, varixFloorWord } from '../cuts.ts';
 
 export type Fp = Record<string, number | null | undefined>;
 
@@ -154,7 +154,7 @@ export function tilesAt(slides: readonly CopiedSlide[], results: readonly ({ fp:
   // (the slide's own reading is its own result's: one that changes nothing holds the same numbers as the slide it stands on, and a pressed control's state is laid on THIS slide's, shown-state.ts)
   const here = results?.[i]?.fp ?? fpAt(i);
   const base = s.hvpgResp ? ref(s.hvpgResp as string | boolean)?.hvpg : null;
-  const tips = !!(results?.[stateOf[i]!]?.params as { tips?: { on?: boolean } } | undefined)?.tips?.on;
+  const tips = stentedBy(results?.[stateOf[i]!]?.params);   // (every shunt the HVPG is not read beside: hv-flag.ts, one rule)
   return slideTiles(s, here, { ref: ref(deltaOf(s, i, changes as (x: CopiedSlide) => boolean)), respBase: base, phone, tips });
 }
 

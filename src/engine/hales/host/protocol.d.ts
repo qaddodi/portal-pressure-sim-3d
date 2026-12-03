@@ -18,6 +18,8 @@ export type ToWorker =
   | { type: 'breath'; on: boolean }
   | { type: 'traces'; on: boolean }
   | { type: 'settle' }
+  /** one fixed step of the clock the play bar runs (STEP_HEMO_S model seconds, or STEP_DAYS on the disease clock), then paused */
+  | { type: 'step' }
   /** jump the disease clock ahead (+1 wk, +1 mo, +6 mo), or run until the next event; the shell's play bar sends it as the 2D timeline does */
   | { type: 'advance'; days?: number; untilEvent?: boolean; restartClock?: boolean }
   | { type: 'preroll'; seconds: number; reqId?: number }
@@ -44,6 +46,10 @@ export type ToWorker =
 /** The numbers a card or a tag reads. Everything the engine's `computeMetrics` returns is here; these are the ones the app names. */
 export interface Metrics {
   hvpg: number; whvp: number; fhvp: number;
+  /** L/min through every shunt the HVPG is not read beside (topology.js PSG_SHUNTS); null when none is in */
+  stentFlow?: number | null;
+  /** mmHg: the free hepatic pressure the liver's congestion is read from (the FHVP, never lifted by a made shunt) */
+  hvCongest?: number;
   [k: string]: unknown;
 }
 

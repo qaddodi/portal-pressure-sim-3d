@@ -58,7 +58,7 @@ export function spansStented(list) {
   return STENTED.get(list);
 }
 /** Whether a fingerprint has a stent in (the TIPS's or the DIPS's flow is a number only for one that is). */
-export const hasStent = (fp) => !!fp && (fp.tipsFlow != null || fp.dipsFlow != null);
+export const hasStent = (fp) => !!fp && (fp.stentFlow != null || fp.tipsFlow != null || fp.dipsFlow != null);   // (the engine's one PSG rule: hv-flag.ts hvpgBesideStent)
 export function spansOf(keys) {
   const want = SPAN_ALL.filter(([k]) => Array.isArray(keys) && keys.includes(k)), id = want.map(([k]) => k).join(',');
   if (Array.isArray(keys) && !keys.length) return NO_SPANS;

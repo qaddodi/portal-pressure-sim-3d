@@ -7,7 +7,7 @@ import { computeMetrics } from './metrics.js';
 import { presetFromPatch } from './scenario.js';
 import { patientOf } from './inverse-families.js';
 
-const r1 = (v) => Math.round(v * 10) / 10;
+import { tenth as r1 } from '../core/gap.js';   // (as the tiles print it: the one rounding rule)
 
 /** The readings of a metrics record: pressures to a tenth (as every screen prints them), the stiffnesses, the spleen, the fluid and the Doppler. */
 export function readingsOf(m) {

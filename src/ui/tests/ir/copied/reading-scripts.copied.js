@@ -18,7 +18,7 @@ import { easeMove } from '../../copied/motion.copied.js';
 import { k01, clockWave, WEDGE_DAMP, PORTAL_DAMP, newWave, syncWave } from '../../copied/hvpg-clock.copied.js';
 import { HVPG_TEXT, monitorTitle } from './monitor.copied.js';
 import { specOf, markAt, READS } from '../../../../scene/procedures/copied/proc-anim.js';
-import { hvpgSev, ppgSev, PPG_CUTS } from '../../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev, psgSev, PSG_TARGET } from '../../../../engine/hales/portal/pressure-cuts.js';
 import { NODES } from '../../../../engine/hales/portal/topology.js';
 import { store } from '../ir-shims.js';
 
@@ -144,11 +144,11 @@ function scripts() {
       if (t < gP0) { o.label = 'PV'; o.num = fmt(v.a, 1); o.col = 'pv'; }
       else if (t < gP1) { o.label = 'Drawing back'; o.num = fmt(this.lv(t, v), 1); o.col = 'ivc'; }
       else if (t < gG) { o.label = 'IVC'; o.num = fmt(v.b, 1); o.col = 'ivc'; }
-      else { o.label = 'PPG'; o.num = fmt(v.g, 1); o.col = SEV[ppgSev(v.g)]; }
+      else { o.label = 'PPG'; o.num = fmt(v.g, 1); o.col = SEV[psgSev(v.g)]; }
     },
     drops: [[gA, 'PV', 'a', 'pv', -1], [gB, 'IVC', 'b', 'ivc', 1]],
     levels: [[gP0, 'a', 'pv', 'PV'], [gG, 'b', 'ivc', 'IVC']],
-    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: `PPG (reference <${PPG_CUTS.red})`, sev: ppgSev },
+    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: `PPG (post-TIPS target <${PSG_TARGET})`, sev: psgSev },
     ticks: [[gP0, 'drawn back']],
     marks: [gA, gB, gG],
   };

@@ -20,10 +20,12 @@ export const SCAR_MIN = 0.3;
 /** The portal pressure gradient (mmHg) from which portal hypertension is present without a scar: the model's amber PPG line (pressure-cuts.js PPG_CUTS.amber). */
 const PH_PPG = PPG_CUTS.amber;
 /** The context of a state's stiffness: 'congested', 'vascular' or null (the rules apply, or there is no liver disease to apply them to). Takes the fingerprint's or the metrics' own
- *  fields { fhvp, scar, ppg, lsm }; a missing one rules nothing out (no scar given: the liver is read as the rules expect). */
+ *  fields { fhvp, hvCongest, scar, ppg, lsm }; a missing one rules nothing out (no scar given: the liver is read as the rules expect). */
 export function lsmContext(s) {
   if (!s) return null;
-  if (Number.isFinite(s.fhvp) && s.fhvp >= CONGESTION_FHVP) return 'congested';
+  // (hvCongest, when the state has it, is the free hepatic pressure without a shunt into the hepatic veins or the cava (metrics.js): a TIPS lifts the FHVP with the cava, not the liver's congestion.)
+  const out = Number.isFinite(s.hvCongest) ? s.hvCongest : s.fhvp;
+  if (Number.isFinite(out) && out >= CONGESTION_FHVP) return 'congested';
   if (Number.isFinite(s.scar) && s.scar < SCAR_MIN && ((Number.isFinite(s.ppg) && s.ppg >= PH_PPG) || (Number.isFinite(s.lsm) && s.lsm >= LSM_CUTS.unlikely))) return 'vascular';
   return null;
 }

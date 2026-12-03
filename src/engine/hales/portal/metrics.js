@@ -1,8 +1,8 @@
 // Clinical readouts derived from engine state (blueprint §9.1).
 
-import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES } from './topology.js';
+import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn } from './topology.js';
 import { clamp } from '../core/physiology.js';
-import { tenthGap } from '../core/gap.js';
+import { tenthGap, tenths, tenth } from '../core/gap.js';
 import { ssmOf } from './ssm-cuts.js';
 import { bedsideMean } from './bedside-mean.js';
 import { isRedWale, redWaleFlag } from './wall-read.js';
@@ -11,21 +11,7 @@ const STENTS = new Set(['TIPS', 'DIPS']);   // the stents from the portal side: 
 
 // The grades judge the number every readout prints (a diameter to 0.1 mm, a volume to 0.1 L), so "5.0 mm" is never Small
 // and "5.0 L" never Grade 2.
-// (tenths(v) is Math.round(+v.toFixed(1) * 10) without the string: the integer n for which n / 10 is nearest v, a tie going away from
-// zero, decided on the exact value of the double as toFixed decides it. Checked against toFixed over millions of values, ties included.)
-function tenths(v) {
-  const a = v < 0 ? -v : v + 0;
-  const n = a * 10, f = Math.floor(n), d = n - f;
-  let k;
-  if (d < 0.499999 || d > 0.500001) k = d < 0.5 ? f : f + 1;
-  else {
-    // (A tie to the double's precision: 20a against 2f + 1, exactly, by two-sum.)
-    const x = 16 * a, y = 4 * a, p = x + y, bb = p - x, e = (x - (p - bb)) + (y - bb), q = p - (2 * f + 1);
-    k = q > 0 || (q === 0 && e >= 0) ? f + 1 : f;
-  }
-  return v < 0 ? -k : k;
-}
-const tenth = (v) => tenths(v) / 10;
+// (tenths and tenth: the one rounding rule, core/gap.js.)
 // A varix is graded by its size alone: None under 2.5 mm, Small under 5 mm, Large from 5 mm. There are no F-codes: they
 // describe shape and red signs as well as size, and the model reads size only.
 export const VARIX_NONE_MM = 2.5;
@@ -184,7 +170,10 @@ export function computeMetrics(eng, out = null, opts = null) {
   // (heart failure and hepatic outflow block stiffen the liver too). It reads the gradient the liver would have without a
   // beta-blocker (Engine.hvNoBlocker): the drug lowers the HVPG, not the stiffness (AASLD 2024 p. 1189).
   // (opts.noLsm: a reader that never looks at the stiffness leaves it out: with a beta-blocker on, it costs a whole settle of a twin model, and a time-lapse's trail read it on every one of its days)
-  if (!opts?.noLsm) r.lsm = hold(eng, 'lsm', lsmOf(eng.hvNoBlocker ? eng.hvNoBlocker(hv) : hv, eng.params.cirrhosis));
+  // (hvCongest: the free hepatic vein pressure the liver's congestion is read from, the one the stiffness's congestion term reads and the stiffness card's context (lsm-cuts.js lsmContext):
+  // the FHVP, but with a made shunt in, the lower of it and the FHVP the liver has without the shunt, so a TIPS never reads as a congested liver (engine review H5, 3 Dec 2026).)
+  if (!opts?.noLsm) { const hl = eng.hvNoBlocker ? eng.hvNoBlocker(hv) : hv; r.lsm = hold(eng, 'lsm', lsmOf(hl, eng.params.cirrhosis)); r.hvCongest = hl.fhvp; }
+  else r.hvCongest = hv.fhvp;
   r.scar = eng.params.cirrhosis;   // (the liver's sinusoidal scar, 0 to 1: lsm-cuts.js lsmContext tells a vascular liver from a fibrotic one by it)
   // Spleen stiffness (the 100 Hz spleen probe, kPa), an estimate from the model (ssm-cuts.js): the red pulp's transmural pressure
   // (its pressure less the abdomen's) and the spleen's size. Unlike the liver's, it follows the pressure as it stands, beta-blocker
@@ -212,6 +201,11 @@ export function computeMetrics(eng, out = null, opts = null) {
   // which is the portal vein less the IVC, and never an HVPG.
   r.tips = eng.stentState ? eng.stentState('TIPS', r.tips || undefined) : null;
   r.dips = eng.stentState ? eng.stentState('DIPS', r.dips || undefined) : null;
+  // (stentFlow: the flow (L/min) through every shunt the HVPG cannot be read beside (topology.js PSG_SHUNTS: the TIPS, the DIPS, the portocaval and mesocaval shunts and the
+  // stent-tool stents into a hepatic vein or the cava), null when none is in: the one field a page asks "hide the HVPG, show the PSG" of (engine review H2, his ruling Q2 B, 3 Dec 2026).)
+  let sf = null;
+  for (let i = 0; i < PSG_SHUNTS.length; i++) if (psgShuntOn(p, PSG_SHUNTS[i])) sf = (sf ?? 0) + Math.max(0, qf(eng, PSG_SHUNTS[i])) * 0.06;
+  r.stentFlow = sf;
   r.varix = vx; r.gastricVarix = gx; r.ascites = ax; r.spleen = sp;
   // (Abdominal perfusion pressure (APP; the key is rpp, its first name): the mean arterial pressure less the abdomen's, kidney-cuts.js. A pressure, not renal perfusion or a filtration rate: the model has no kidneys.
   // Both over the breath, as the bar's MAP and the IAP read (full app review ENG-3: this instant's IAP swung the APP by 2 mmHg a breath).)

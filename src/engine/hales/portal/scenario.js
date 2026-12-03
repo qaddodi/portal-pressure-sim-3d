@@ -21,7 +21,8 @@ export function defaultParams() {
     contractility: 1,
     tr: 0,                        // tricuspid regurgitation 0..1
     pericardial: 0,               // constriction 0..1
-    albumin: 4.0,                 // g/dL
+    albumin: 4.0,                 // g/dL: the disease's own (albuminOfDisease) until it is set by hand
+    albuminSet: false,            // the albumin was set by hand (a slider, a preset, a slide's patch): it stays as set; otherwise it follows the cirrhosis (followAlbumin)
     gestation: 0,                 // pregnancy, weeks (0 = not pregnant); see PREGNANCY in engine.js
     habrStrength: 1,
     apShunt: 0,                   // extra arterioportal shunting 0..1
@@ -61,8 +62,10 @@ export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 export const DRUGS = {
   propranolol: { label: 'Propranolol', hr: 0.8, contr: 0.92, spl: 1.3, sys: 1.0, sin: 1.0, baroHr: 0.4,
     info: 'Nonselective beta-blocker. β1 lowers cardiac output; β2 blockade leaves α-constriction unopposed in splanchnic arterioles, so portal inflow falls.' },
-  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.92, spl: 1.25, sys: 0.58, sin: 0.9, baroHr: 0.4,
+  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.25, sys: 0.68, sin: 0.9, baroHr: 0.4,
     info: 'NSBB with α1 blockade: also lowers intrahepatic (sinusoidal) tone, so HVPG falls more than with propranolol, at the cost of lower MAP.' },
+  // (3 Dec 2026, his ruling Q1 A: a beta-blocker never raises the cardiac output. Carvedilol's `sys` 0.58 and `contr` 0.92 lowered the afterload so far that the
+  // output rose 3 % at the usual dose; `contr` 0.82 and `sys` 0.68 keep the 28 Nov fall in mean arterial pressure (C8: 5.9 mmHg, was 6.5) and the HVPG falls, and the output falls a little.)
   // (The baroreflex gives back most of a systemic vasoconstrictor's rise, so `sys` is well above the rise it yields: 5 to 10 mmHg
   // in cirrhosis, a rise of at least 5 mmHg by day 3 marking a response (Nazar 2010, Hepatology 51:219). `spl` keeps the HVPG
   // fall near 15 %, and `baroSlow` the slowing of the heart under 20 beats/min in decompensated cirrhosis (89 to 72).)
@@ -75,7 +78,24 @@ export const DRUGS = {
 /** What the pregnancy setting (gestation) does, for its controls' info. */
 export const PREGNANCY_INFO = 'Weeks of pregnancy. Blood volume and cardiac output rise from the first trimester, and splanchnic vasodilation raises portal inflow, so portal pressure rises and varices enlarge. After 20 weeks the gravid uterus also raises the intra-abdominal pressure. 0 is before pregnancy.';
 
-const P = (patch) => (p) => deepMerge(p, patch);
+const P = (patch) => (p) => deepMerge(p, markAlbumin(patch));
+
+// ── Albumin follows the disease unless set by hand (his ruling Q6 A, 3 Dec 2026) ─────────────────────────────────────────────────────────────────────────────────────
+// At the default albumin of 4, the ascites FELL as the cirrhosis slider went from 85 to 100 % (0.19 L to 0.00): the sinusoid's reflection rises with the scar and nothing took the
+// albumin down with it. A falling albumin is the textbook path to ascites, so a patient whose albumin nobody has set has the disease's own: 4 g/dL to 55 % scar, then falling to
+// 2.6 at 95 % (the Work-backward search's same curve, inverse-families.js). A slider, a preset or a slide that names an albumin sets it, and it then stays as set.
+/** The serum albumin (g/dL) of a liver with cirrhosis slider `c` (0 to 1), when nobody has set it. */
+export const albuminOfDisease = (c) => 4 - 1.4 * Math.min(1, Math.max(0, ((Number.isFinite(c) ? c : 0) - 0.55) / 0.4));
+/** A patch that names an albumin sets it by hand (unless it says otherwise). */
+function markAlbumin(patch) { return isObj(patch) && Object.hasOwn(patch, 'albumin') && !Object.hasOwn(patch, 'albuminSet') ? { ...patch, albuminSet: true } : patch; }
+/** The params `q` (written in place) with the albumin following the disease: kept when it was set by hand, marked as set when it differs from `prev`'s (a whole record whose
+ *  albumin a slider moved), else the disease's own plus what an infusion still adds (`given`, the engine's slow.albGiven). Returns q. */
+export function followAlbumin(q, prev, given = 0) {
+  if (!q || q.albuminSet === true) return q;
+  if (prev && Number.isFinite(prev.albumin) && q.albumin !== prev.albumin) { q.albuminSet = true; return q; }
+  q.albumin = Math.min(5, Math.max(1.5, albuminOfDisease(q.cirrhosis) + (given || 0)));
+  return q;
+}
 
 // A meal's fall in splanchnic arteriolar tone (params.meal 1): a healthy adult's portal flow rises about 50% (1.1 to 1.65
 // L/min) and the velocity about 47%, within the 40 to 80% (flow) and 35 to 100% (velocity) that Doppler studies find at
@@ -178,7 +198,7 @@ export const PRESETS = [
  */
 export function presetFromPatch({ id, label = '', group = 'Yours', patch = {}, days = 0, volume = 0, now = null, summary = '', note = '' }) {
   const d = Math.min(1500, Math.max(0, Number.isFinite(days) ? days : 0)), v = Math.min(3000, Math.max(0, Number.isFinite(volume) ? volume : 0));
-  return { id, group, label, apply: (p) => sanitizeParams(deepMerge(p, patch)), days: d, volume: v, ...(now ? { now } : {}), summary, note };
+  return { id, group, label, apply: (p) => sanitizeParams(deepMerge(p, markAlbumin(patch))), days: d, volume: v, ...(now ? { now } : {}), summary, note };
 }
 /** Put a run-time patient in the list the menu, the worker and a deck read (the same id replaces its older entry); forgetPreset takes one out. Never a built-in. */
 export function registerPreset(def) {
@@ -198,8 +218,10 @@ export function forgetPreset(id) {
 const RANGES = {
   cirrhosis: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
   contractility: [0.15, 1.6], tr: [0, 1], pericardial: [0, 1], albumin: [1.5, 5], habrStrength: [0, 2],
-  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1],
+  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], nsbbGain: [0, 2], seed: [0, 2 ** 31],
 };
+/** Every numeric parameter's range (test/param-ranges.mjs checks that each numeric default has one; a page's import check reads these). */
+export const PARAM_RANGES = Object.freeze(Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, Object.freeze([...r])])));
 const RANGE_LIST = Object.entries(RANGES), LOBES = ['R', 'L'], ZONES = ['pre', 'sin', 'post'], CLAMPED = ['stenosis', 'thrombus'], SITES = ['proximal', 'mid', 'distal'], SWITCHED = ['tips', 'dips'];
 const num = (v, lo, hi, def) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def);
 // A switch is a real boolean or nothing: `!!'false'` is true, and a hand-edited link or an imported scenario must never turn a procedure or a drug on
@@ -213,8 +235,8 @@ export function sanitizeParams(p) { return sanitize(p, null); }
 /** THE gate for a patient's parameters: every message of the host that takes them (init, setParams, preset, sequence, whatIf, whatIfOf, restore, morph, a time-lapse's ramp)
  *  runs what it was given through here, so the same patch gives the same patient whichever way it came in. `patch` is merged over `base` when there is one (the sequence's
  *  slide patches, a what-if's change); a whole parameter record has no base. Returns the accepted params; acceptParamsReport also says what was repaired. */
-export function acceptParams(patch, base) { return sanitize(base ? deepMerge(base, patch) : patch, null); }
-export function acceptParamsReport(patch, base) { const repairs = []; return { params: sanitize(base ? deepMerge(base, patch) : patch, repairs), repairs }; }
+export function acceptParams(patch, base) { return sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, null); }
+export function acceptParamsReport(patch, base) { const repairs = []; return { params: sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, repairs), repairs }; }
 /** A time-lapse's params on day d of n: each ramped key eased linearly from its first value to its last (a dotted key names a nested param: 'fibrosis.R.post').
  *  A ramp over a switch (a deck's `tips.on: [0, 1]`) is the switch coming on the first day its value is above 0: the numbers it has always read, now a real boolean. */
 export function rampAt(ramp, d, n) {
@@ -256,6 +278,8 @@ function sanitize(p, rep) {
   const d = defaultParams();
   const fixed = (path, was, now) => { if (rep) rep.push({ path, was: seen(was), now }); return now; };   // alloc-rare: only while a repair is being reported
   const out = isObj(p) ? deepMerge(d, p) : d;
+  // (A whole record from before the albumin followed the disease (a saved state, an old link) has no albuminSet: an albumin other than the disease's own was set by hand.)
+  if (isObj(p) && !Object.hasOwn(p, 'albuminSet') && Object.hasOwn(p, 'albumin')) out.albuminSet = Math.abs(num(out.albumin, 1.5, 5, 4) - albuminOfDisease(num(out.cirrhosis, 0, 1, 0))) > 1e-9;
   if (rep && !isObj(p) && p != null) fixed('', p, 'defaults');
   for (const k of Object.keys(out)) if (!Object.hasOwn(d, k)) { fixed(k, out[k], 'dropped'); delete out[k]; }   // B7: a key the model has no parameter for is not carried (a renamed or hand-added one)   // alloc-rare: checked when parameters are set, in the simulation worker
   for (const [k, [lo, hi]] of RANGE_LIST) { const v = out[k], n = num(v, lo, hi, d[k]); out[k] = n; if (rep && n !== v) fixed(k, v, n); }
@@ -318,7 +342,6 @@ function sanitize(p, rep) {
     if (ANY_EDGE.has(id) && CLOSED_HOW.has(how)) { if (out.occluded[id] !== true) delete out.occludedBy[id]; continue; }   // (a vessel opened again, a procedure's "before": its record goes with it, with nothing to report)
     fixed(`occludedBy.${id}`, how, 'dropped'); delete out.occludedBy[id];
   }
-  out.seed = num(out.seed, 0, 2 ** 31, 1);
   return out;
 }
 // A record the model owns keeps only the keys it defines: an extra one is not a parameter, and must not ride along to be read as a switch.

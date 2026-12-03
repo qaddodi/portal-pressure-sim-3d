@@ -103,7 +103,8 @@ const REFS = ['refP', 'refQ', 'Vbase'];
 function whatIfFrom(snapIn, patch) {
   const snap = acceptSnapshot(snapIn);
   const read = (e) => { const m = computeMetrics(e); return { hvpg: m.hvpg, ppg: m.ppg, pv: m.pv, hr: m.hr, map: m.map, varix: m.varix.d }; };
-  const copy = (p) => { const e = new Engine({ params: snap.params }); e.restore(snap); if (p) e.setParams(acceptParams(p, e.paramsTarget())); e.settle(); return read(e); };
+  // (Both copies are read at the bedside, as every state the page is handed is (atBedside): the settled numbers sat 0.1 to 0.6 mmHg off the live card's, and only the Trials card rebased them (engine review M3, 3 Dec 2026).)
+  const copy = (p) => { const e = new Engine({ params: snap.params }); e.restore(snap); if (p) e.setParams(acceptParams(p, e.paramsTarget())); e.settle(); atBedside(e); return read(e); };
   return { base: copy(null), rx: copy(patch || {}) };
 }
 function* loadPresetKept(e, kept, id, opts) {
@@ -124,6 +125,8 @@ function* loadPresetKept(e, kept, id, opts) {
 // The bedside clock's step (seconds): 4 ms with the pulse on, 20 ms without. At 4× and 8× the pulse takes 8 ms steps, half
 // as many a tick, so a phone keeps up; the beat-averaged readings move by about 0.01 mmHg (MAP and heart rate by 0.15 at
 // most, tests/hemo-step.test.js). 1× and 2× (and every Present slide, which runs at 1×) keep 4 ms.
+/** One step of the play bar's step key (the `step` message): model seconds on the bedside clock, days on the disease clock. */
+export const STEP_HEMO_S = 0.1, STEP_DAYS = 1;
 export const hemoStep = (pulse, speed) => (pulse ? (speed >= 4 ? 0.008 : 0.004) : 0.02);
 // The history's step (the bedside clock's own 4 ms), the longest window it will make, its run-in before the window, and the work it does between ticks.
 const HIST_DT = 0.004, HIST_MAX_S = 14, HIST_RUNIN_S = 1.5, HIST_SLICE_MS = 6;
@@ -146,6 +149,7 @@ export function createCore(post) {
   let visible = true;
   let frameDirty = true;
   let paramsDirty = true;
+  let selfRevSeen = 0;   // (the engine's paramsSelfRev the host last posted the params at)
   // How many `setParams` messages the host has taken. Every frame carries it (`paramsRev`) beside its `params`, so a page that has sent more than a frame says it was built from knows that
   // frame's `params` are older than its own copy and drops them (a frame posted just before the host saw a slider's message must never put the old value back).
   let paramsRev = 0;
@@ -435,7 +439,6 @@ export function createCore(post) {
             const f = diseaseAcc; diseaseAcc = 0;
             const r = eng.advanceFraction(f);
             if (r.ruptured) { clock = 'hemo'; speed = 1; }
-            if (eng.params.anticoag) paramsDirty = true;
             sample();
           }
         } else if (days > 0) {
@@ -444,7 +447,6 @@ export function createCore(post) {
           else {
             const r = eng.advanceDays(days);
             if (r.ruptured) { clock = 'hemo'; speed = 1; }
-            if (eng.params.anticoag) paramsDirty = true;
           }
           sample();
         }
@@ -452,6 +454,9 @@ export function createCore(post) {
     }
     if (!finite(eng.P) || !finite(eng.Q)) throw new Error('The model produced a pressure or flow that is not a number.');
     if (held && (!ackOn || !unpainted || now - lastFrame > ACK_MAX_MS)) { held = false; frameDirty = true; }
+    // (The engine changes its own params on the disease clock: albumin given wears off, anticoagulation lyses a clot. Every such change is posted, so the page's copy never
+    // holds a stale one and sends it back over the engine's (engine review H6, 3 Dec 2026: only the anticoagulated patient's were, so the albumin given came back undone).)
+    if (eng.paramsSelfRev !== selfRevSeen) { selfRevSeen = eng.paramsSelfRev; paramsDirty = true; }
     const due = running && now - lastFrame > 95 && (!ackOn || !unpainted || now - lastFrame > ACK_MAX_MS);
     // (Held only by the page's paint: owed, and built the moment its 'painted' comes, not on the next 33 ms tick (rev 2 step 3).)
     owed = held || (running && !due && ackOn && unpainted && now - lastFrame > 95);
@@ -466,7 +471,7 @@ export function createCore(post) {
   // ('sequence' with fine days), then back to bedside time once the days are done.
   function lapseDays(n) {
     for (let k = 0; k < n && lapse; k++) {
-      if (lapse.ramp) eng.setParams(deepMerge(eng.paramsTarget(), rampAt(lapse.ramp, lapse.total - lapse.left + 1, lapse.total)));
+      if (lapse.ramp) eng.setParams(acceptParams(rampAt(lapse.ramp, lapse.total - lapse.left + 1, lapse.total), eng.paramsTarget()));   // (every ramp day through the gate, as every other way in: L8, 3 Dec 2026)
       eng.advanceDays(1, { noRupture: true, silent: true });   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; once for each day of a presenter time-lapse
       if (--lapse.left <= 0) { lapse = null; eng.settle(); clock = 'hemo'; speed = 1; diseaseAcc = 0; }
     }
@@ -477,7 +482,7 @@ export function createCore(post) {
   // so the Doppler keeps sampling as it plays (a meal). Its progress is reported in the slide's days (frame.lapseDay).
   function bedsideStep(now) {
     const b = lapse.bedside, k = Math.min(1, (now - b.t0) / b.ms);
-    if (lapse.ramp) eng.setParams(deepMerge(eng.paramsTarget(), rampAt(lapse.ramp, k, 1)));
+    if (lapse.ramp) eng.setParams(acceptParams(rampAt(lapse.ramp, k, 1), eng.paramsTarget()));
     // (Settled as it goes, as a slider is, on a hidden copy: the flow climbs with the ramp, not tens of seconds behind it.)
     relaxUntil = now + 1200;
     lapse.left = lapse.total * (1 - k);
@@ -561,6 +566,23 @@ export function createCore(post) {
       if (r !== undefined) running = r;
       if (s !== undefined) speed = s;
       if (c !== undefined) { clock = c; diseaseAcc = 0; if (c === 'hemo') lapse = null; }
+    },
+    // One fixed step of the clock the play bar runs, the model paused after it (app review I-19, 3 Dec 2026: the page ran the model for 60 ms of its own time,
+    // so a step was whatever 60 ms bought at that speed on that device, and the slower the page the smaller the step). The bedside clock steps STEP_HEMO_S
+    // of model seconds; the disease clock one day. A blend or a presenter's time-lapse under way is left to finish: a step is not taken over it.
+    step() {
+      running = false;
+      if (morph || lapse) return;
+      stepAcc = 0; diseaseAcc = 0;
+      if (clock === 'disease') {
+        const r = eng.advanceDays(STEP_DAYS);
+        if (r.ruptured) { clock = 'hemo'; speed = 1; }
+        sample();
+        return;
+      }
+      if (performance.now() < relaxUntil) eng.relaxHidden(); else eng.relaxDone();
+      const h = hemoStep(eng.params.pulsatile || beat, 1), n = Math.round(STEP_HEMO_S / h), every = Math.max(1, Math.floor(n / 24));
+      for (let i = 0; i < n; i++) { eng.step(h); if (i % every === 0) sample(); }
     },
     // The presenter's time-lapse: days on the disease clock at speed days a second, ramp's params eased over
     // them ({ key: [from, to] }); days 0 stops one under way.
@@ -715,7 +737,7 @@ export function createCore(post) {
         const start = st.fine && st.days && st.params ? (() => { const c = new Engine(); c.restore(e.snapshot()); atBedside(c); return { snap: c.snapshot({ rest: true }), params: structuredClone(e.params), fp: fingerprint(computeMetrics(c), c) }; })() : null;
         for (let done = 0; done < (st.days || 0);) {
           const n = fine || (rampVol.length && done < RETAIN_RAMP_DAYS) ? 1 : Math.min(30, st.days - done);
-          if (ramp) e.setParams(deepMerge(e.params, rampAt(ramp, done + 1, st.days)));
+          if (ramp) e.setParams(acceptParams(rampAt(ramp, done + 1, st.days), e.params));
           if (rampVol.length && done < RETAIN_RAMP_DAYS) for (const mL of rampVol) e.addVolume(mL * Math.min(n, RETAIN_RAMP_DAYS - done) / RETAIN_RAMP_DAYS, 0.35, true);
           yield* e.advanceDaySteps(n, { noRupture: true, silent: true });
           done += n;

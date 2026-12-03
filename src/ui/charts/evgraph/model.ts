@@ -3,7 +3,7 @@
 // changes the patient (0): PRE_S seconds before it, EVENT_S after. Pure: the spec, the scales (each fixed before anything is drawn, so nothing moves while the line runs), the
 // geometry, and the run of points the model gives after the change. Lifted from event-graph.js (names and numbers are the 2D file's).
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
-import { PPG_CUTS } from '../../../engine/hales/portal/pressure-cuts.js';
+import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { SCALE, RATE, PRESS } from '../../deck/from2d/table-marks.js';
 import { LINE, withUnit } from '../flowtime/model.ts';
 import { END_APART, STRETCH_MAX } from '../plot/scales.ts';
@@ -58,7 +58,7 @@ export function eventLines(s: EvSlide | null | undefined): [string, string] | nu
 /** The slide's graph: { kind, word, lines, target }, or null. */
 export function eventGraphOf(s: EvSlide | null | undefined): EvSpec | null {
   const lines = eventLines(s), kind = procKindOf(s ? procOf(s) : undefined);
-  return lines && kind ? { kind, word: EVENT_WORD[kind]!, lines, target: (kind === 'tips' || kind === 'tipscoil' || kind === 'tipscoilin') && lines[0] === 'ppg' ? PPG_CUTS.red : null } : null;
+  return lines && kind ? { kind, word: EVENT_WORD[kind]!, lines, target: (kind === 'tips' || kind === 'tipscoil' || kind === 'tipscoilin') && lines[0] === 'ppg' ? PSG_TARGET : null } : null;
 }
 
 const NICE = [1, 2, 2.5, 5, 10];

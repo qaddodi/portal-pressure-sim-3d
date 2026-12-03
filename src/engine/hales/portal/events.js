@@ -3,7 +3,7 @@
 import { computeMetrics } from './metrics.js';
 import { FLOW_CUTS } from './flow-cuts.js';
 import { HVPG_CUTS } from './pressure-cuts.js';
-import { isRedWale, redWaleCleared } from './wall-read.js';
+import { isRedWale, redWaleCleared, BLEED_WALL_ON, BLEED_WALL_OFF } from './wall-read.js';
 
 const COLLATERAL_NAMES = {
   C1b: ['Esophageal varices', 'VAR'], C3: ['Paraumbilical vein (caput medusae)', 'C3'], C4: ['Anorectal varices', 'C4'],
@@ -33,8 +33,9 @@ const DEFS = [
     title: 'Portal vein stasis', detail: `Doppler velocity below ${FLOW_CUTS.stasis} cm/s: stasis raises the risk of portal vein thrombosis.` },
   { id: 'CSPH', on: (m) => m.hvpg >= HVPG_CUTS.red, off: (m) => m.hvpg < HVPG_CUTS.red - 0.5, severity: 'danger', anchor: 'SIN_R',
     title: 'Clinically significant portal hypertension', detail: `HVPG ≥${HVPG_CUTS.red} mmHg (in cirrhosis): collaterals and varices can develop.` },
-  { id: 'BLEED_RISK', on: (m) => m.hvpg >= HVPG_CUTS.bleed, off: (m) => m.hvpg < HVPG_CUTS.bleed - 0.5, severity: 'danger', anchor: 'VAR',
-    title: 'Bleeding more likely', detail: `HVPG ≥${HVPG_CUTS.bleed} mmHg. Bleeding risk climbs with the gradient from about ${HVPG_CUTS.bleed} mmHg, but varices can bleed below it.` },
+  // (Fired by the HVPG 12 line or by the varix wall in every cause, his ruling Q3 A, 3 Dec 2026: a presinusoidal varix at 92% of its tear point never heard it.)
+  { id: 'BLEED_RISK', on: (m) => m.hvpg >= HVPG_CUTS.bleed || m.varix.ratioMean >= BLEED_WALL_ON, off: (m) => m.hvpg < HVPG_CUTS.bleed - 0.5 && !(m.varix.ratioMean >= BLEED_WALL_OFF), severity: 'danger', anchor: 'VAR',
+    title: 'Bleeding more likely', detail: `HVPG ≥${HVPG_CUTS.bleed} mmHg, or a varix wall as stretched as it is at that gradient. Bleeding risk climbs from there, but varices can bleed below it.` },
   { id: 'VARIX_LARGE', on: (m) => m.varix.d >= 5, off: (m) => m.varix.d < 4.5, severity: 'caution', anchor: 'VAR',
     title: 'Large esophageal varices', detail: 'Diameter ≥5 mm: high-risk varices.' },
   { id: 'RED_WALE', on: (m) => isRedWale(m.varix.ratioMean), off: (m) => redWaleCleared(m.varix.ratioMean), severity: 'danger', anchor: 'VAR',

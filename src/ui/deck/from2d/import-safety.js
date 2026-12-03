@@ -8,6 +8,8 @@
 //   safeParamPath(p)  → whether a curve tool's `param` path names a setting (and cannot reach a prototype).
 //   BAD_KEYS          → the object keys no imported path or patch may use.
 
+import { PARAM_RANGES } from '../../../engine/hales/portal/scenario.js';
+
 export const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 // ── Equations ──
@@ -74,7 +76,8 @@ export const cleanEq = (eq) => {
 // (tips.d, stenosis.TIPS, thrombus.PV_TRUNK, fibrosis.R.post, scope.air …). Every segment is a plain identifier.
 const SEG = /^[A-Za-z][A-Za-z0-9_]*$/;
 const GROUPS = new Set(['tips', 'dips', 'stenosis', 'thrombus', 'fibrosis', 'scope', 'stentGeom']);
-const NAMES = new Set(['cirrhosis', 'gestation', 'albumin', 'habrStrength', 'splanchnicTone', 'systemicTone', 'contractility', 'tr', 'pericardial', 'apShunt', 'respDepth', 'nsbbGain']);
+// (The bare names are the engine's ranged numbers, its own list (scenario.js PARAM_RANGES, engine review H1, 3 Dec 2026), so a curve can only drive a number the gate clamps; never the seed.)
+const NAMES = new Set(Object.keys(PARAM_RANGES).filter((k) => k !== 'seed'));
 
 export function safeParamPath(p) {
   if (typeof p !== 'string' || !p || p.length > 60) return false;

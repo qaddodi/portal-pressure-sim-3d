@@ -1,4 +1,4 @@
-// Restrictive transfusion in acute variceal bleeding (Baveno VIII 5.4): transfuse below 7 g/dL, to a target hemoglobin of 7 to 8 g/dL, in one
+// Restrictive transfusion in acute variceal bleeding: transfuse below 7 g/dL (AASLD 2024), to a target hemoglobin of 7 to 8 g/dL (Baveno VIII 5.4), in one
 // place. Read by the vitals monitor's hemoglobin rail (vitals-monitor.js), the bottom bar's red flag (vital-read.js) and the tiles (table-marks.js).
 // No imports, so the worker loads it too.
 export const TRANSFUSE = Object.freeze({ lo: 7, hi: 8 });

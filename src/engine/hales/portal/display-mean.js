@@ -13,6 +13,8 @@
 // The readings then pass a dead band at their printed precision (holdAt, engine holdShown, metrics.js): a mean that sits on a rounding
 // boundary, 9.95 mmHg, does not flick 9.9, 10.0, 9.9 with the last thousandth of ripple.
 
+import { nths } from '../core/gap.js';
+
 export const BREATH_S = 4;   // (engine computeExt: sin(2πt / 4))
 const BIN_S = 0.04;
 const RING1 = 112;   // (bins kept for the breath's window: 4 s of 40 ms bins, and spare)
@@ -115,9 +117,11 @@ export class DisplayMean {
 // reading stays in its own value, at its edge: it moves on only once the mean is clearly past the rounding boundary. (Math.round(v / step),
 // as tenthGap and the tiles round.) The band is 0.3 of a step: the means at rest move by a few thousandths of a mmHg.
 export const HOLD_SHARE = 0.3;
+const STEP_DP = new Map([[1, 0], [0.1, 1], [0.01, 2]]);
 export function holdAt(held, v, step = 0.1, band = HOLD_SHARE * step) {
   if (!Number.isFinite(held) || !Number.isFinite(v)) return v;
-  const kh = Math.round(held / step), kv = Math.round(v / step);
+  // (the bins are the printed ones, the one rounding rule (core/gap.js nths) where the step is a printed decimal)
+  const dp = STEP_DP.get(step), kh = dp === undefined ? Math.round(held / step) : nths(held, dp), kv = dp === undefined ? Math.round(v / step) : nths(v, dp);
   if (kh === kv || Math.abs(kv - kh) > 1) return v;
   const edge = (Math.min(kh, kv) + 0.5) * step, eps = 1e-5 * step;
   if (Math.abs(v - edge) >= band) return v;

@@ -6,7 +6,7 @@ import {
   clamp, tubeResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, stenosisFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
-import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp } from './scenario.js';
+import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease } from './scenario.js';
 import { detectEvents } from './events.js';
 import { STENT_CLOSED_D } from './stent-ease.js';
 import { stentParts, geomOf, geomDefault, kindOf, benchFlow, BENCH_DP, endSiteOf, END_U } from './stent-geom.js';
@@ -43,6 +43,8 @@ const ruptureHazardPerDay = (x) => (x <= 1 ? 0 : 0.01 * Math.pow((x - 1) / 0.25,
 // fell to 13.6 % by 3 months as the shunts closed and the blood went back through the liver. No source measures how fast a collateral shrinks; a model choice.
 const COLLATERAL = { open: 7.5, span: 14, tauGrow: 50, tauRegress: 120, regressExtra: 720, acute: 0,
   acuteClot: 0.15 };   // acute: a clotted portal trunk opens the small pre-existing bypass veins this far (PV about 30 mmHg, not 46)
+/** The portal trunk's occlusion (a clot or a narrowing, 0 to 1) over which the pre-existing bypass veins open, from none to COLLATERAL.acuteClot. */
+const CLOT_OPEN = [0.4, 0.8];
 // (The stents' hydraulics, the TIPS, the DIPS and a drawn stent, live in stent-geom.js: stentConductance below.)
 /** mmHg of hepatic venous rise the sinusoids still dilate with (a tense belly, a little fluid); only a congested outflow beyond it is taken off. */
 const CONGESTED_FROM = 4;
@@ -201,6 +203,7 @@ export class Engine {
   // across a reset; _paramsOf and _V0 live on that copy: the params it was last set to, and its volumes before a relax.)
   /** @type {Engine | undefined} */ _hidden;
   /** @type {Engine | undefined} */ _nbTwin;
+  /** @type {Engine | undefined} */ _nsTwin;
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
 
@@ -339,6 +342,8 @@ export class Engine {
     const prev = this.params;
     if (prev && this.slow && this.refP) this.holdVarices(prev, p);
     this.params = structuredClone(p);
+    // (The albumin follows the disease unless set by hand: scenario.js followAlbumin; what an infusion still adds rides on the disease's own.)
+    if (prev && !this.params.albuminSet) { const given = this.slow?.albGiven || 0; followAlbumin(this.params, prev, given); if (!this.params.albuminSet && this.slow) this.slow.albAt = this.params.albumin; }
     this._ease = null;
     if (prev.seed !== p.seed) this.rng = makeRng(p.seed);
     // Glue stops a fundal bleed as it goes in, as a band stops an esophageal one (band()): cyanoacrylate polymerizes within seconds and the varix is cast (Baveno VIII 5.40; owner, 2 Dec 2026).
@@ -412,7 +417,7 @@ export class Engine {
 
   *loadPresetSteps(id, /** @type {{ days?: number, preset?: object }} */ { days, preset } = {}) {
     const pr = preset || PRESETS.find((x) => x.id === id) || PRESETS[0];
-    const params = pr.apply(defaultParams());
+    const params = followAlbumin(pr.apply(defaultParams()), null);
     params.seed = this.params.seed;
     this.params = defaultParams();
     this.params.seed = params.seed;
@@ -452,7 +457,11 @@ export class Engine {
       // (nsbbGain: a stronger or weaker responder to a beta-blocker, the portal side of its effect scaled; 1 leaves it as it was)
       // (28 Nov 2026: carvedilol's systemic vasodilation, `sys`, scales with the responder too: a non-responder gains no blood pressure fall and no HVPG fall from it, which the
       // retune to a 6 mmHg fall of the mean arterial pressure (C8) would otherwise have given them: their HVPG fell 14% instead of 5%.)
-      const d = g === 1 ? d0 : { ...d0, spl: 1 + (d0.spl - 1) * g, sin: 1 - (1 - d0.sin) * g, sys: k === 'carvedilol' ? 1 - (1 - d0.sys) * g : d0.sys };
+      // (3 Dec 2026, his ruling Q1 A: a stronger responder has a stronger PORTAL answer, never a stronger systemic one. The vasodilation stops at the usual
+      // responder's (g 1), so at "Strong responder" (g 2) the mean arterial pressure stays above 65 and the heart rate and cardiac output never rise above
+      // the untreated patient's; scaled past 1 it fell to 64 with the heart at 89 and the output at 9.3 L/min, and at g 3 `sys` went negative and the solver failed.)
+      const gs = Math.min(g, 1);
+      const d = g === 1 ? d0 : { ...d0, spl: 1 + (d0.spl - 1) * g, sin: 1 - (1 - d0.sin) * g, sys: k === 'carvedilol' ? 1 - (1 - d0.sys) * gs : d0.sys };
       e.hr *= d.hr; e.contr *= d.contr; e.spl *= d.spl; e.sys *= d.sys; e.sin *= d.sin; e.baroHr = Math.min(e.baroHr, d.baroHr); e.baroSlow = Math.min(e.baroSlow, d.baroSlow ?? 1);
     }
     return e;
@@ -1388,14 +1397,16 @@ export class Engine {
     // Albumin given wears off (ALB_GIVEN); a level set from outside since keeps nothing to wear off.
     if (s.albGiven > 0) {
       if (s.albAt !== p.albumin) s.albGiven = 0;
-      else { const off = s.albGiven * (1 - Math.exp(-days / ALB_GIVEN.tauDays)); s.albGiven -= off; p.albumin -= off; s.albAt = p.albumin; }
+      else { const off = s.albGiven * (1 - Math.exp(-days / ALB_GIVEN.tauDays)); s.albGiven -= off; p.albumin -= off; s.albAt = p.albumin; if (off !== 0) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1; }
     }
     // Anticoagulation slowly lyses thrombus
     if (p.anticoag) {
+      const had = Object.keys(p.thrombus).length > 0;
       for (const k of Object.keys(p.thrombus)) {
         p.thrombus[k] = Math.max(0, p.thrombus[k] - 0.006 * days);
         if (p.thrombus[k] === 0) delete p.thrombus[k];
       }
+      if (had && days > 0) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
     }
   }
 
@@ -1418,7 +1429,9 @@ export class Engine {
     else if (this.refP) {
       const dMin = dMinOf(e);
       const frac = clamp((this.routeExcess(e.route, P) - (e.open ?? COLLATERAL.open)) / COLLATERAL.span, 0, 1);
-      const acute = e.acute ?? (this.params.thrombus.PV_TRUNK > 0.5 ? COLLATERAL.acuteClot : COLLATERAL.acute);
+      // (Keyed to how far the portal trunk is shut, a clot or a narrowing alike, and eased in over CLOT_OPEN: it was keyed to the clot parameter's name, so a 95 % narrowing
+      // read a portal pressure of 45.6, above a total clot's 28.9 (engine review H4, 3 Dec 2026).)
+      const acute = e.acute ?? (COLLATERAL.acute + (COLLATERAL.acuteClot - COLLATERAL.acute) * clamp((this.occlusion('PV_TRUNK') - CLOT_OPEN[0]) / (CLOT_OPEN[1] - CLOT_OPEN[0]), 0, 1));
       d = Math.max(d, dMin + (e.dMax - dMin) * acute * Math.sqrt(frac));
     }
     // The short/posterior gastric veins feed the fundal varices that the gastrorenal shunt
@@ -1568,6 +1581,7 @@ export class Engine {
     if (s.albAt !== was) s.albGiven = 0;   // (set from outside since: that level is the patient's own)
     p.albumin = Math.min(4.5, was + g);
     s.albGiven = (s.albGiven || 0) + (p.albumin - was); s.albAt = p.albumin;
+    this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;   // (the engine changed its own params: the host posts them, worker-core.js)
   }
   hemorrhageSilent(mL) { const l = this.blood.lost; this.hemorrhage(mL); this.blood.lost = l; this.blood.held = (this.blood.held || 0) + mL; }
 
@@ -1842,23 +1856,37 @@ export class Engine {
    *  half second of model time while a change eases in; in between, the last difference is carried on the live reading,
    *  so the number moves smoothly while a slider is dragged. */
   hvNoBlocker(hv) {
-    const dr = this.params.drugs;
-    if (!dr?.propranolol && !dr?.carvedilol) { this._nb = null; return hv; }
+    const dr = this.params.drugs, nb = !!(dr?.propranolol || dr?.carvedilol), sh = madeShuntIn(this._ease?.to ?? this.params);
+    if (!nb) this._nb = null;
+    if (!sh) this._ns = null;
+    if (!nb && !sh) return hv;
+    const off = (p) => ({ ...p, drugs: { ...p.drugs, propranolol: false, carvedilol: false } });
+    let out = hv;
+    if (nb) { const d = this._twinRead(hv, '_nb', '_nbTwin', off); out = { ...hv, hvpg: hv.hvpg + d.dHvpg, fhvp: hv.fhvp + d.dFhvp }; }
+    // (A stent or surgical shunt lifts the free hepatic pressure with the cava (FHVP 6.1 to 8.1 at a TIPS of 8 mm, 10.4 at a stent into the right hepatic
+    // vein), and the congestion term read that as a congested liver: the stiffness rose about 4 kPa and the card said "Congestion" (engine review H5, 3 Dec 2026). The liver's outflow
+    // is read on the same liver without the shunt, the lower of the two: a shunt never adds congestion, and one that drains a congested liver (a DIPS past clotted hepatic veins, 24.6 to 19.3)
+    // still relieves it. A heart, a web or a clotted hepatic vein congests it as before.)
+    if (sh) { const d = this._twinRead(hv, '_ns', '_nsTwin', (p) => offShunts(off(p))); out = { ...out, fhvp: hv.fhvp + Math.min(0, d.dFhvp) }; }
+    return out;
+  }
+  /** One settled twin of this model with `patch` applied to its params, read for the HVPG and FHVP it differs by from the live reading (see hvNoBlocker). */
+  _twinRead(hv, slot, twinSlot, patch) {
     const to = this._ease?.to ?? this.params, s = this.slow;
-    const key = JSON.stringify([{ ...to, drugs: { ...to.drugs, propranolol: false, carvedilol: false }, seed: 0 }, this.day,
+    const key = JSON.stringify([{ ...patch(to), seed: 0 }, this.day,
       Math.round(this.bloodVolume() / 10), Math.round(s.splTone * 1e3), Math.round(s.volExtra), Math.round(s.ascites / 50),
       Math.round(s.spleen * 10), this.bands > 0, this.iap != null ? Math.round(this.iap * 10) : null]);
-    const nb = this._nb;
+    const nb = this[slot];
     if (!nb || (nb.key !== key && (!this._ease || this.t - nb.t >= 0.5 || this.t < nb.t))) {
-      const h = this._nbTwin ??= new Engine({ params: this.params });
+      const h = this[twinSlot] ??= new Engine({ params: this.params });
       h.restore(this.snapshot());
-      h.setParams({ ...h.params, drugs: { ...h.params.drugs, propranolol: false, carvedilol: false } });
+      h.setParams(patch(h.params));
       h.bleed = { ...h.bleed, active: false }; h.infusions = [];
       h.settle();
       const t = h.hvpgTrue();
-      this._nb = { key, t: this.t, dHvpg: t.hvpg - hv.hvpg, dFhvp: t.fhvp - hv.fhvp };
+      this[slot] = { key, t: this.t, dHvpg: t.hvpg - hv.hvpg, dFhvp: t.fhvp - hv.fhvp };
     }
-    return { ...hv, hvpg: hv.hvpg + this._nb.dHvpg, fhvp: hv.fhvp + this._nb.dFhvp };
+    return this[slot];
   }
 
   // ───────────────────────── snapshot ─────────────────────────
@@ -1876,12 +1904,15 @@ export class Engine {
       Pf: this.Pf ? Array.from(this.Pf) : null, Qf: this.Qf ? Array.from(this.Qf) : null, iapf: this.iapf,
       // (and the slow means the vitals and the portal flow read, with the shown ones: a restore that started them over from this instant's beat put 1 to 4 s of swing on the MAP, the pressures and the portal flow)
       vitM: this.vitM ? [...this.vitM] : null, vitM1: this.vitM1 ? [...this.vitM1] : null, pvQm: this.pvQm, pvVm: this.pvVm,
+      // (the part day the sub-day clock has run, the Doppler's pulsatility index as it stands, and how often the engine has changed its own params: a restored moment carries all three, engine review L7, 3 Dec 2026)
+      dayFrac: this.dayFrac || 0, pi: this.pi, paramsSelfRev: this.paramsSelfRev || 0,
       ...(rest ? { rest: true } : {}),
     });
   }
   restore(s) {
     const c = structuredClone(s);
     this.params = deepMerge(defaultParams(), c.params);
+    if (c.params && !Object.hasOwn(c.params, 'albuminSet')) this.params.albuminSet = Math.abs(this.params.albumin - albuminOfDisease(this.params.cirrhosis) - (c.slow?.albGiven || 0)) > 1e-9;   // (a state saved before the albumin followed the disease)
     this.V.set(c.V); this.P.set(c.P); if (c.Q) this.Q.set(c.Q);
     Object.assign(this, { t: c.t, day: c.day, baro: c.baro, MAPf: c.MAPf, habr: c.habr, hr: c.hr, slow: c.slow, blood: c.blood,
       bleed: c.bleed, infusions: c.infusions, bands: c.bands, iap: c.iap, valsalva: c.valsalva || { until: -1, start: -1 }, evState: c.evState || {} });
@@ -1907,6 +1938,8 @@ export class Engine {
     this.vitM = Array.isArray(c.vitM) && Array.isArray(c.vitM1) ? [...c.vitM] : null; this.vitM1 = this.vitM ? [...c.vitM1] : undefined;
     this._arrive = !!c.rest;
     this.qpm = Array.isArray(c.qpm) ? [...c.qpm] : null;   // (one from before it was kept starts it at this moment's inflow)
+    this.dayFrac = Number.isFinite(c.dayFrac) ? c.dayFrac : 0; this.paramsSelfRev = Number.isFinite(c.paramsSelfRev) ? c.paramsSelfRev : 0;
+    if (c.pi && typeof c.pi === 'object') this.pi = { ...this.pi, ...c.pi };
     this._hiddenOn = false; this._carry = null; this._ease = null;   // (a hidden copy being relaxed, and what it moved, belonged to the state before)
     this._drug = this.drugEffects();
     this.computeExt(this.t);
@@ -1922,3 +1955,16 @@ import { solveInPlace } from '../core/linalg.js';
 import { wallIndex } from './wall-read.js';
 
 export { SPLANCHNIC_ARTERIES, PORTOSYSTEMIC_EDGES };
+/** Whether a made shunt is in: a stent, a surgical shunt or a stent-tool shunt into a systemic vein (each lifts the cava a little with the blood it brings back). */
+function madeShuntIn(p) {
+  if (p.tips?.on || p.dips?.on || p.portocaval || p.mesocaval || p.dsrs) return true;
+  for (const id in p.customShunts) if (p.customShunts[id] > 0 && !PORTAL_CUSTOM.has(id)) return true;
+  return false;
+}
+const PORTAL_CUSTOM = new Set(EDGES.filter((e) => e.shunt === 'custom' && e.portal).map((e) => e.id));
+/** Params with every made shunt into a systemic vein taken out: the liver as it drains without them. */
+function offShunts(p) {
+  const cs = { ...p.customShunts };
+  for (const id of Object.keys(cs)) if (!PORTAL_CUSTOM.has(id)) delete cs[id];
+  return { ...p, tips: { ...p.tips, on: false }, dips: { ...p.dips, on: false }, portocaval: false, mesocaval: false, dsrs: false, customShunts: cs };
+}

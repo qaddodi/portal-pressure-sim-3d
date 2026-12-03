@@ -1,7 +1,8 @@
 // The order a talk plays its slides in, against the 2D app's order. A review may move a slide (`MOVES` below: the owner, 27 Nov 2026, put the HVPG talk's PPG slide after its two EUS slides);
 // everything the 2D app recorded for a talk (the 2D numbers, the inventory) stays in the 2D order and is joined to the talk by slide id through these two functions, never by position.
 /** The slides a review moved: [talk, slide, the slide it now follows]. (The 3D files hold the talks now; this list is only for joining the 2D app's recorded rows to them by slide id.) */
-const MOVES = [['hvpg', 'ppg', 'eus-ladder'], ['ascites', 'tips', 'path-asc'], ['albumin', 'macht', 'answer']];
+// (The HVPG talk's own 'how-ppg' slide, added in 3D between the EUS ladder and the PPG slide, comes before the PPG slide: the second entry, applied after the first.)
+const MOVES = [['hvpg', 'ppg', 'eus-ladder'], ['hvpg', 'ppg', 'how-ppg'], ['ascites', 'tips', 'path-asc'], ['albumin', 'macht', 'answer']];
 
 /** The slide ids of a talk in play order, from the ids in the 2D order. */
 export function playOrder(deck, ids) {

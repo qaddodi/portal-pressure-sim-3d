@@ -114,6 +114,16 @@ export declare const STENT_SITES: {
     distal: number;
 };
 export declare const isStent: (e: EdgeLike | undefined) => boolean;
+/** The custom (stent-tool) shunts the PSG rule covers: from a portal vessel into a hepatic vein or the cava. */
+export declare const PSG_CUSTOM: readonly string[];
+/** Every shunt the HVPG cannot be read beside (TIPS, DIPS, portocaval, mesocaval, then PSG_CUSTOM). The DSRS is not one. */
+export declare const PSG_SHUNTS: readonly string[];
+/** Whether the shunt `id` (one of PSG_SHUNTS) is in, by the parameters. */
+export declare const psgShuntOn: (p: unknown, id: string) => boolean;
+/** The ids of the shunts in that the HVPG cannot be read beside (empty: the HVPG is read). */
+export declare const stentsIn: (p: unknown) => string[];
+/** Whether any shunt is in that the HVPG cannot be read beside: hide the HVPG, show the PSG. */
+export declare const hvpgBesideShunt: (p: unknown) => boolean;
 export declare const stentSite: (p: any, id: any) => "distal" | "proximal";
 export declare const tightSite: (p: any, id: any) => "distal" | "mid" | "proximal";
 export declare const STENT_SPANS: {

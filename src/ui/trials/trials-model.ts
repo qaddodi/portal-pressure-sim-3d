@@ -2,7 +2,7 @@
 // the rules that keep trials out, a row's two lines, and the pips. The 2D words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
-import { hvpgSev, ppgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
 import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
@@ -209,7 +209,9 @@ export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null; stented
   const r = c.result;
   // (A TIPS lowers the portal pressure gradient, which the HVPG does not see: its line leads with the PPG.)
   // (a patient with a stent in, or a TIPS this trial would add, is read by the gradient across it, never an HVPG: hv-flag.ts, F-17)
-  const stent = !!c.facts.stented, tips = !!rx.patch?.tips || stent, sev = tips ? ppgSev : hvpgSev, k0 = tips ? 'ppg' : 'hvpg';
+  // (Across a stent the gradient is read on the post-TIPS target; before one the PPG has no red line (ruling Q11, 3 Dec 2026):
+  // a TIPS this trial adds rates its 'from' as a PPG, its 'to' on the target.)
+  const stent = !!c.facts.stented, tips = !!rx.patch?.tips || stent, sev = tips ? psgSev : hvpgSev, sev0 = tips && !stent ? ppgSev : sev, k0 = tips ? 'ppg' : 'hvpg';
   const live = c.live ?? {}, B: Settled = { ...r.base };
   for (const k of ['hvpg', 'ppg', 'map', 'hr'] as const) { const v = k === 'hvpg' ? c.facts.hvpg : live[k]; if (v != null && Number.isFinite(v)) B[k] = v; }
   const at = (k: keyof Settled) => B[k] + (r.rx[k] - r.base[k]);
@@ -218,5 +220,5 @@ export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null; stented
   // (TC-T3: the fall in percent, the model's own, beside the trial's response rule where the audit gives one.)
   const pct = Number.isFinite(from) && from > 0 ? Math.round(((to - from) / from) * 100) : null;
   const sub = [pct != null && pct !== 0 ? `${pct < 0 ? '−' : '+'}${Math.abs(pct)}% in the model.` : '', typeof t.response === 'string' ? t.response : '', evl].filter(Boolean).join(' ');
-  return { head, text: '', nums: { lead: stent ? `${PSG.short} ` : tips ? 'PPG ' : 'HVPG ', from, to, sevFrom: sev(from), sevTo: sev(to), more }, sub, state: 'ok' };
+  return { head, text: '', nums: { lead: stent ? `${PSG.short} ` : tips ? 'PPG ' : 'HVPG ', from, to, sevFrom: sev0(from), sevTo: sev(to), more }, sub, state: 'ok' };
 }

@@ -322,6 +322,28 @@ export const dopplerK = (e) => (e?.kind !== 'shunt' ? 1 / 0.57 : isStent(e) ? ST
 // STENT_SITES places them along it (0–1).
 export const STENT_SITES = { proximal: 1 / 6, mid: 0.5, distal: 5 / 6 };
 export const isStent = (e) => e?.kind === 'shunt' && (e.shunt === 'tips' || e.shunt === 'dips' || e.shunt === 'custom');
+// ── The one "a shunt is in that the HVPG cannot be read beside" rule (engine review H2, 3 Dec 2026; his ruling Q2 B) ──────────────────────────────────────────
+// A stent or a surgical shunt from a portal vein into a hepatic vein or the cava lifts the hepatic veins with the cava and drains the portal side past the liver, so
+// the wedged and free pressures no longer measure the liver: the gradient across the shunt, the PSG, is read instead. That is the TIPS, the DIPS, the portocaval and
+// the mesocaval shunt, and every stent drawn with the stent tool from a portal vessel into a hepatic vein or the cava. The distal splenorenal shunt (and any
+// shunt into the renal, azygos, iliac or superior caval vein) drains elsewhere and leaves the hepatic veins alone: its HVPG is read as before.
+const PSG_OUTLETS = new Set(['RHV', 'MHV', 'LHV', 'IVCI', 'IVCS']);
+const PSG_NAMED = [['TIPS', (p) => p.tips?.on === true], ['DIPS', (p) => p.dips?.on === true], ['S_PC', (p) => p.portocaval === true], ['S_MC', (p) => p.mesocaval === true]];
+/** The custom (stent-tool) shunts the PSG rule covers: from a portal vessel into a hepatic vein or the cava. */
+export const PSG_CUSTOM = Object.freeze(EDGES.filter((e) => e.shunt === 'custom' && !e.portal && PSG_OUTLETS.has(e.to)).map((e) => e.id));
+/** Every edge id the rule can cover, the named four first. */
+export const PSG_SHUNTS = Object.freeze([...PSG_NAMED.map(([id]) => id), ...PSG_CUSTOM]);
+/** Whether the shunt `id` (one of PSG_SHUNTS) is in, by the parameters. */
+export const psgShuntOn = (p, id) => {
+  if (!p) return false;
+  for (let i = 0; i < PSG_NAMED.length; i++) if (PSG_NAMED[i][0] === id) return PSG_NAMED[i][1](p);
+  const d = p.customShunts?.[id];
+  return typeof d === 'number' && d > 0;
+};
+/** The ids of the shunts in, by the parameters, that the HVPG cannot be read beside (empty: the HVPG is read). */
+export const stentsIn = (p) => PSG_SHUNTS.filter((id) => psgShuntOn(p, id));   // alloc-rare: asked when the parameters change, never by a drawn frame
+/** Whether any is in: the page's "hide the HVPG, show the PSG" question, of the parameters. */
+export const hvpgBesideShunt = (p) => { for (let i = 0; i < PSG_SHUNTS.length; i++) if (psgShuntOn(p, PSG_SHUNTS[i])) return true; return false; };
 // The end a stent's stenosis sits at: 'proximal' or 'distal' (stent-geom.js endSiteOf; distal if unset). The waist is always mid stent.
 export const stentSite = (p, id) => endSiteOf(p, id);
 // Where a stent's tightest narrowing is: the waist's 'mid' when the waist is the narrower of the two, else the end stenosis's end. The Doppler's

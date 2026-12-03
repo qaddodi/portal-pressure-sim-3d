@@ -45,6 +45,17 @@ test('the rule: a stent is a TIPS or a DIPS in the parameters, or a stent flow i
   assert.equal(psgAtTarget(11.96), false, 'a gradient counts as its tile prints it: 11.96 prints 12.0');
 });
 
+test('the rule is the engine\'s: every shunt into a hepatic vein or the cava hides the HVPG (a drawn liver stent, the portocaval and mesocaval shunts); the DSRS keeps it (ruling Q2 B, 3 Dec 2026)', () => {
+  assert.equal(stentedBy({ customShunts: { X_PVH_RHV: 10 } }), true, 'a stent drawn from the portal vein into the right hepatic vein read "HVPG 2.4 Normal"');
+  assert.equal(stentedBy({ customShunts: { X_RPV_MHV: 8 } }), true);
+  assert.equal(stentedBy({ portocaval: true }), true);
+  assert.equal(stentedBy({ mesocaval: true }), true);
+  assert.equal(stentedBy({ dsrs: true }), false, 'the distal splenorenal shunt drains to the renal vein: its HVPG is read');
+  assert.equal(stentedBy({ customShunts: { X_SV_LRV: 10 } }), false);
+  assert.equal(hvpgBesideStent({ stentFlow: 1.9 }), true, 'the engine\'s stentFlow is the fingerprint\'s answer');
+  assert.equal(hvpgBesideStent({ stentFlow: null }), false);
+});
+
 test('a data card (a talk slide, a stop): beside a stent the HVPG tile is a word and no number, and the PPG tile is the PSG; with no stent both are as before', () => {
   const hv = tileView('hvpg', STENTED as never), pp = tileView('ppg', STENTED as never, { tips: true });
   assert.equal(hv.text, NOT_SHOWN); assert.equal(hv.word, PSG.instead); assert.equal(hv.bar, null); assert.equal(hv.none, true);
@@ -110,14 +121,12 @@ const EXEMPT: Record<string, string> = {
   'src/ui/charts/trial/TrialCard.tsx': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/charts/trial/frame.ts': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/histories/courses.ts': 'the Look closer label of a history\'s HVPG pane (a button, not a reading)',
-  'src/ui/deck/from2d/table-marks.js': 'the 2D table-marks copy: names the column; the table cell goes through talk/table-model.ts',
   'src/ui/text/words2d.copied.ts': 'the 2D words copy (names only)',
   'src/ui/tests/copied/dock-tiles.copied.js': 'the 2D tile table (names the tile); the rows go through readouts-model.ts and tiles-2d.ts',
   'src/ui/tests/copied/idle-keys.copied.js': 'the 2D copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
   'src/ui/tests/profile/copied/anatomy.copied.js': 'the 2D anatomy copy (names the bracket; the profile model drops it)',
   'src/ui/tests/slide/copied/hvpg-card.copied.js': 'the 2D HVPG card copy (the HVPG talk\'s card, no stent)',
   'src/ui/tests/ir/copied/hvpg-script.copied.js': 'the 2D catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
-  'src/ui/tests/ir/copied/reading-scripts.copied.js': 'the 2D reading scripts copy (the IR pane\'s catheter words; the pane shows the PSG beside a stent)',
 };
 const ASKS = /stentedBy|hvpgBesideStent|stentedMetrics|hvpgGone|readingGone|goneKeys|HV_STENTED|stentDay|PSG|hasStent/;
 const LABEL = /HVPG \$\{|'HVPG'|"HVPG"|`HVPG|name: 'HVPG'|label: 'HVPG'/;

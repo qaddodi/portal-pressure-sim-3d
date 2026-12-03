@@ -44,8 +44,10 @@ function sendSpeed(v: number, lapse: boolean): void {
 export const jump = (days: number | 'event') => jumpAhead(days);
 export const settle = () => engine().send({ type: 'settle' });
 export const restart = () => { void restartPatient(); };
+/** One fixed step of the clock the play bar runs, the model paused after it: the engine's `step` (STEP_HEMO_S model seconds at the bedside, STEP_DAYS on the disease clock).
+ *  (App review I-19, 3 Dec 2026: it ran the model for 60 ms of page time, so the step grew with the speed and shrank on a slow device.) */
 export const step = (): void => {
-  const go = () => { engine().send({ type: 'run', running: true }); clock.after(() => engine().send({ type: 'run', running: false }), 60); };
+  const go = () => { engine().send({ type: 'step' }); };
   if (daysRun()) guarded('time', '', go); else go();
 };
 
