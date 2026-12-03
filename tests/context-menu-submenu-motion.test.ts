@@ -28,7 +28,7 @@ test('the slide, the height glide and the fade each have a transition on the sha
 test('reduced motion stops the slide but keeps the cross-fade, so even then nothing pops', () => {
   const m = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) { .fcm-track'));
   const block = m.slice(0, m.indexOf('}') + 1);
-  assert.ok(block.includes('.fcm-track { transition: none; }'));
+  assert.ok(block.includes('.fcm-track { transition: transform 0s; }'), 'only the travel is cut (MOT-02: no `transition: none` under Reduce Motion)');
   assert.ok(!block.includes('.fcm-pane'), 'the pane\'s opacity transition stays');
 });
 

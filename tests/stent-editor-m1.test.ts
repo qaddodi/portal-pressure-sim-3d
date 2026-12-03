@@ -57,7 +57,7 @@ test('what stands below the open row rides to its place and the editor fades up:
   assert.match(panel, /translateY\(\$\{dy\.toFixed\(1\)\}px\)/);
   assert.match(panel, /opacity: 0, transform: 'translateY\(-6px\)'/);
   assert.match(panel, /\[\{ opacity: 1 \}, \{ opacity: 0 \}\]/);
-  assert.match(panel, /prefers-reduced-motion/);
+  assert.match(panel, /import \{ reduced \} from '\.\.\/\.\.\/a11y\/motion\.ts';[\s\S]*if \(reduced\(\) \|\|/, 'Reduce Motion is read through the one reduced() (a11y/motion.ts)');
   assert.doesNotMatch(panel, /\.animate\(\[\{ ?(height|width|top|left)/);
 });
 

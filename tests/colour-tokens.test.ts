@@ -78,7 +78,8 @@ test('no 3D sheet writes a raw white or black as text on a themed fill', () => {
 
 test('every look token a 3D rule reads without a fallback is defined in all five looks', () => {
   const defined = new Map<LookId, Map<string, string>>(LOOK_IDS.map((id) => [id, resolve(id)]));
-  const anywhere = new Set<string>(); for (const r of tokensRules) for (const d of r.decls) if (d.prop.startsWith('--')) anywhere.add(d.prop);
+  // (the Reduce Motion rule on `*` zeroes per-element move distances, --rise, --drop, --sheet-rise, set by each layer on its own element: those are not look tokens)
+  const anywhere = new Set<string>(); for (const r of tokensRules) if (!r.sel.startsWith('*')) for (const d of r.decls) if (d.prop.startsWith('--')) anywhere.add(d.prop);
   for (const id of LOOK_IDS) for (const k of Object.keys(lookVars(id))) defined.get(id)!.set(k, 'looks.ts');
   const bad = new Set<string>();
   for (const [path, css] of stylesheets()) {
