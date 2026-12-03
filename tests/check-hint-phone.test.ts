@@ -25,28 +25,32 @@ test('the revealed answer starts where the question\'s words do', () => {
 
 // The chevron turns about its own centre and sits on its question's first line (3 Dec, Sites slide 14: it swung round its bottom-right corner, and sat at a different height per row).
 // Root cause: the turn was `rotate: 180deg` on the whole hint box, whose centre is not the drawn chevron's (a corner square pushed up by a margin), and the box was centred on the whole
-// question, so a two-line question put its chevron between the lines.
+// question, so a two-line question put its chevron between the lines. Declarations are read as name/value pairs and compared as values.
+const decls = (sel: string): Record<string, string> => Object.fromEntries(rule(sel).split(';').map((d) => d.trim()).filter(Boolean).map((d) => { const k = d.indexOf(':'); return [d.slice(0, k).trim(), d.slice(k + 1).trim().replace(/\s+/g, ' ')]; }));
+
 test('the chevron turns about its own centre, easing, and the turn is on the chevron itself', () => {
-  const ch = rule('.pzc-hint::before');
-  assert.match(ch, /transform-origin:\s*75% 75%/, 'the pivot is the middle of the drawn L, not a corner or the box');
-  assert.match(ch, /translate:\s*-\.125em -\.125em/, 'that pivot sits on the box centre: 25% of the .5em square');
-  assert.match(ch, /rotate:\s*45deg/);
-  assert.match(ch, /transition:\s*rotate var\(--d-small\) var\(--ease\)/, 'it eases');
-  assert.doesNotMatch(ch, /margin-top/, 'no nudge that moves the visible centre off the pivot');
-  assert.match(rule('.pz-check li.open .pzc-hint::before'), /rotate:\s*225deg/, 'open turns it half a turn');
-  assert.doesNotMatch(css, /\.pzc-hint\s*\{[^}]*\brotate:/, 'the box itself is not turned');
+  const ch = decls('.pzc-hint::before');
+  assert.equal(ch['transform-origin'], '75% 75%', 'the pivot is the middle of the drawn L, not a corner or the box');
+  assert.equal(ch['translate'], '-.125em -.125em', 'that pivot sits on the box centre: 25% of the .5em square');
+  assert.equal(ch['rotate'], '45deg');
+  assert.equal(ch['transition'], 'rotate var(--d-small) var(--ease)', 'it eases');
+  assert.equal('margin-top' in ch, false, 'no nudge that moves the visible centre off the pivot');
+  assert.equal(decls('.pz-check li.open .pzc-hint::before')['rotate'], '225deg', 'open turns it half a turn');
+  assert.equal('rotate' in decls('.pzc-hint'), false, 'the box itself is not turned');
 });
 
 test('every row\'s chevron is centred on the first line of its question, at every size the list is set in', () => {
-  const hint = rule('.pzc-hint');
-  assert.match(hint, /align-self:\s*start/, 'top of the row, not the middle of a wrapped question');
-  assert.match(hint, /height:\s*calc\(1\.35 \* var\(--pzc-fs/, 'one line of the list\'s own line height (1.35)');
-  assert.match(rule('.pz-check'), /--pzc-fs:\s*var\(--s-body\);[^}]*font:\s*400 var\(--pzc-fs\)\/1\.35/, 'the list sets its size from the same variable');
+  const hint = decls('.pzc-hint');
+  assert.equal(hint['align-self'], 'start', 'top of the row, not the middle of a wrapped question');
+  assert.equal(hint['height'], 'calc(1.35 * var(--pzc-fs, var(--s-body)))', 'one line of the list\'s own line height (1.35)');
+  const list = decls('.pz-check');
+  assert.equal(list['--pzc-fs'], 'var(--s-body)');
+  assert.equal(list['font'], '400 var(--pzc-fs)/1.35 var(--font-display)', 'the list sets its size from the same variable');
   // every place that re-sizes the list sets the variable with it
   for (const m of css.matchAll(/(?:^|\n)([^{}\n]*\.pz-check)\s*\{([^}]*)\}/g)) {
-    const body = m[2]!;
-    if (/(^|[\s;])font-size:/.test(body)) assert.match(body, /--pzc-fs:/, `${m[1]} sets --pzc-fs with its font-size`);
+    const names = m[2]!.split(';').map((d) => d.split(':')[0]!.trim());
+    if (names.includes('font-size')) assert.ok(names.includes('--pzc-fs'), `${m[1]} sets --pzc-fs with its font-size`);
   }
-  const presenter = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8');
-  assert.match(presenter, /\.pz\.low \.pz-text \.pz-check\s*\{\s*--pzc-fs:\s*var\(--s-lab\)/);
+  const presenter = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8').split('\n');
+  assert.ok(presenter.some((l) => l.startsWith('.pz.low .pz-text .pz-check {') && l.includes('--pzc-fs: var(--s-lab)')));
 });
