@@ -133,7 +133,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'gastric-varices/summary-2': 'Gastric varices: BRTO, and a splenic vein thrombosis',
   'gastric-varices/summary-3': 'Gastric varices: coils with cyanoacrylate, and splenectomy',
   'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
-  'kidney/carv-2': 'His MAP stays above the beta-blocker limit',
+  'kidney/carv-2': 'When to reduce or stop carvedilol',
   'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
   'landmark-trials/transfusion-arms': 'Two more units raise his portal pressure',
   'masld/bmi': 'Her liver stiffness and platelets are the starting point',
