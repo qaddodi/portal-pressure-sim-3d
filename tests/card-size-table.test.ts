@@ -39,6 +39,6 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
 
 test('the profile is held down by its room and never grown into what the words leave over', () => {
   const src = readFileSync('src/ui/charts/profile/ProfileCard.tsx', 'utf8');
-  assert.match(src, /const own = height \?\? \(cell \? undefined : heldToRoom\(base, room, f\)\)/);
+  assert.match(src, /const own = height \?\? \(cell \? cell\.h : heldToRoom\(base, room, f\)\)/);
   assert.doesNotMatch(src, /fitToRoom\(/);
 });

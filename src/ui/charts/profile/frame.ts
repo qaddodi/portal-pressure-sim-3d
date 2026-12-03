@@ -19,7 +19,11 @@ import { stationLink } from '../link.ts';
 import { restView, type View } from './glide.ts';
 
 /** The ladder's cell variant (2D: in 'cell', the instrument drawn once at its own size): the looks that differ there (thicker pens, em of --ch-cap) and the scale the cell sets. */
-export interface CellOpts { chCap?: number; lad?: number }
+export interface CellOpts {
+  chCap?: number; lad?: number;
+  /** The height of the box the cell holds for the chart (its `--lad-h` at the drawn scale, px): drawn that tall, never at its own shorter height with blank under it. */
+  h?: number;
+}
 
 const fade = (c: Rgba | undefined, a: number): Rgba | undefined => (c && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
 const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));

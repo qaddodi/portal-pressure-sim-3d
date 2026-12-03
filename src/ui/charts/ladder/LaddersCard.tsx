@@ -10,6 +10,7 @@ import { bakedLadders, ladderData, type LadderData } from './data.ts';
 import { namesFrame, stripFrame } from './frame.ts';
 import { causeFit, headOf, headsStack, HEADS_EVENT, pillReadings, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
+import { readMetric } from '../../layout-snap.ts';
 import { carrierZoomOf, scaleOf } from '../fit.ts';
 import '../charts.css';
 
@@ -71,7 +72,7 @@ function CellHead({ r }: { r: LadderRow }) {
 }
 
 /** A wide screen's cell: the profile chart for the row, in the ladder's cell variant (2D tool-profile.js in 'cell'). */
-const inCell = (r: LadderRow, healthy: Fp | null, lad = 1): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad }} />;
+const inCell = (r: LadderRow, healthy: Fp | null, lad = 1, h?: number): ReactNode => <ProfileCard fp={r.f} healthy={healthy} cell={{ lad, ...(h ? { h } : {}) }} />;
 
 /** 2D presenter-question.js fitChart: the cell's chart is the data card's instrument drawn once at its own size (`--lad-w`, type `--lad-f`) and scaled down as one piece to the room the cell has (`--lad-k`, never above 1),
  *  its words never under 12 px on the screen (where the scale would take them the picture is drawn in larger type, `--lad-s`, and scaled by the same k). The holder takes the scaled height (`.pz-cc` in the 2D sheet).
@@ -87,23 +88,29 @@ export function fitLadderChart(cc: HTMLElement): number | null {
   return +ss;
 }
 
-function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; chart: (row: LadderRow, healthy: Fp | null, lad: number) => ReactNode }) {
+function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; chart: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode }) {
   const cc = useRef<HTMLDivElement>(null);
-  const [lad, setLad] = useState(1);
+  const [lad, setLad] = useState(1), [box, setBox] = useState(0);
   useLayoutEffect(() => {
     const el = cc.current;
     if (!el) return;
-    const fit = () => { const s = fitLadderChart(el); if (s != null) setLad((o) => (o === s ? o : s)); };
+    // (the chart's box: the cell holds it that tall, and the chart is drawn that tall)
+    const fit = () => {
+      const s = fitLadderChart(el);
+      if (s != null) setLad((o) => (o === s ? o : s));
+      const p = el.firstElementChild as HTMLElement | null, h = p ? readMetric(p, 'offsetHeight') : 0;
+      setBox((o) => (o === h ? o : h));
+    };
     fit();
     return observeThenFit([el, el.firstElementChild], fit);   // (the pass writes --lad-k and --lad-s on the holder it observes)
   }, [r.f]);
-  return <div ref={cc} className="pz-cc">{chart(r, healthy, lad)}</div>;
+  return <div ref={cc} className="pz-cc">{chart(r, healthy, lad, box || undefined)}</div>;
 }
 
 /** The six levels side by side (2D visual: 'ladders'): each case in a cell of its own, the site and cause in its first row, its Gut to heart chart under it. A phone draws each case on one
  *  line (the strip) with the stations named once over the six; a wide screen's cell holds `chart`, the profile chart for the row (the `profile` chart; absent, the cell shows the strip).
  *  slide: the slide with its `of` rows; deck: the deck it is in (a row names a slide of it); data: the rows when the caller has them (a specimen, a test); run: how to ask the model. */
-export function LaddersCard({ slide, deck, data: given, run = engineRun, chart = inCell }: { slide: { id: string; of?: readonly OfRow[] }; deck: CopiedDeck; data?: LadderData | null; run?: RunSteps; chart?: (row: LadderRow, healthy: Fp | null, lad: number) => ReactNode }) {
+export function LaddersCard({ slide, deck, data: given, run = engineRun, chart = inCell }: { slide: { id: string; of?: readonly OfRow[] }; deck: CopiedDeck; data?: LadderData | null; run?: RunSteps; chart?: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode }) {
   const [got, setGot] = useState<LadderData | null>(null);
   const baked = useMemo(() => bakedLadders(slide, deck), [slide, deck]);   // (worked out at build time: the first drawing has it)
   useEffect(() => {

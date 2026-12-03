@@ -755,8 +755,8 @@ export class LabelController {
     this.dropped = res.dropped; this.hiddenIds = res.hidden;
     const wants = new Map<string, Want>();
     this.skipped = res.skipped;
-    // (a placement's `form` indexes the forms of the items it was solved from: the unit rule solves again with only the bare or only the whole forms, so the index is read there, never in the meta's full list:
-    //  read there, a bare 0 was the full form, and its change badge was drawn over a box laid out without it)
+    // (a placement's `form` indexes the forms of the items it was solved from: the unit rule solves again with only
+    //  the bare or only the whole forms, so the index is read there, never in the meta's full list)
     const solved = new Map(this.solvedFrom?.items.map((it) => [it.id, it.forms] as const));
     for (const p of res.placed) {
       const m = this.metas.get(p.id);

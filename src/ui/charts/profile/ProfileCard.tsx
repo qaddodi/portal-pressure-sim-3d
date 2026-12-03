@@ -50,7 +50,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
   if (!motion.current) motion.current = new ProfileMotion();
   const painter = useRef<ChartPainter | null>(null), ctx = useRef<ChartCtx | null>(null), plan = useRef<ProfilePlan | null>(null), planKey = useRef('');
   const loop = useRef<{ off(): void; hold: { release(): void } } | null>(null);
-  const cellKey = cell ? `${cell.chCap ?? ''}|${cell.lad ?? ''}` : '';
+  const cellKey = cell ? `${cell.chCap ?? ''}|${cell.lad ?? ''}|${cell.h ?? ''}` : '';
   // The card's title is dropped (`.pz-dh.off`, TilesCard): the chart is as much taller as the title and its gap stood, so the card keeps its height (24 Nov).
   const root = useRef<HTMLDivElement>(null);
   const [freed, setFreed] = useState(0);
@@ -85,7 +85,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const vp = useUi.getState().vp, lay = layoutOf(vp.w, vp.h), side = isSideways(vp.w, vp.h);
     const base0 = height ?? (cell ? undefined : tableH() ?? layoutHeight(c.w, f0, lay, side, pzhOf(vp))), base = base0 == null || height != null ? base0 : base0 + freed;
     const f = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
-    const own = height ?? (cell ? undefined : heldToRoom(base, room, f));
+    const own = height ?? (cell ? cell.h : heldToRoom(base, room, f));
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
     // (height 0 asks for the chart's own height: the empty box stands at it too, so the card lands at its full height)
     const waitH = own === 0 ? heightFor(c.w, f, spans) : own ?? base ?? 0;
