@@ -24,7 +24,7 @@ test('every slide of every deck needs only features somebody owns, and each one 
     assert.deepEqual(r.open.map((f) => f.id), [], `${id}/${s.id} waits on a feature`);
     assert.equal(r.wired, true, `${id}/${s.id}`);
   }
-  assert.equal(n, 516 + 32 + 5 + 2 - 32 + 1 - 1 - 6);   // (3 Dec, C6: Kidney 9 folded back into slide 8; and six lone last parts folded back) (2 Dec, his merges 9, 10, 14, 15: 12 gradients and 14 shunts slides retired, 3 kidney and 3 TIPS slides out, two gradients slides moved into HVPG; 516 slides in the 2D decks, 32 more since 28 Nov: the slides cut into several, decks/overlay.ts; 5 trichrome slides, 30 Nov; 2 more, PARTO and CARTO, 2 Dec)
+  assert.equal(n, 516 + 32 + 5 + 2 - 32 + 1 - 1 - 6 + 1);   // (3 Dec, TIPS candidacy heart cut in two for the phone room, framing rule S6) (3 Dec, C6: Kidney 9 folded back into slide 8; and six lone last parts folded back) (2 Dec, his merges 9, 10, 14, 15: 12 gradients and 14 shunts slides retired, 3 kidney and 3 TIPS slides out, two gradients slides moved into HVPG; 516 slides in the 2D decks, 32 more since 28 Nov: the slides cut into several, decks/overlay.ts; 5 trichrome slides, 30 Nov; 2 more, PARTO and CARTO, 2 Dec)
 });
 
 test('every field of every slide is one the app has a home for', () => {

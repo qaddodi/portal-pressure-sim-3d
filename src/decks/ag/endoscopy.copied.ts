@@ -300,7 +300,7 @@ const ENDOSCOPY_DATA: CopiedDeck = {
     ]
    },
    "kicker": "Summary",
-   "title": "Insufflation narrows the visible varix while the HVPG stays constant",
+   "title": "Insufflation narrows the varix; the HVPG holds",
    "line": "As the intraluminal pressure rises, the varix seen at endoscopy narrows and its transmural pressure falls, while the HVPG stays {hvpg}.",
    "notes": "Both lines come from the same varix, about {varix} across at rest, a large one. Transmural pressure = intravariceal pressure − intraluminal pressure, so it falls 1 mmHg for every 1 mmHg of insufflation. The apparent size falls slowly at first and then quickly as wall tension is lost, and from an intraluminal pressure of about 16 mmHg the varix would be graded small (<5 mm). Its resting grade has not changed. The range is a teaching one, not a setting on an endoscope. AASLD 2024 relates variceal wall tension to the transmural pressure, the diameter and the wall thickness (p. 1193); the shape of the lines is Laplace's law applied in the model, and no guideline gives these numbers.",
    "ask": [

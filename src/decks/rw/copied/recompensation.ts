@@ -382,7 +382,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    },
    "kicker": "Recompensation",
    "site": "sin",
-   "title": "Early treatment of the cause makes recompensation more likely",
+   "title": "Treating the cause early favors recompensation",
    "line": "Milder disease and earlier treatment of the cause make recompensation more likely. The risk persists: hepatology follow-up every {fact:followup.every-6-months} and HCC surveillance continue.",
    "notes": "Baveno VIII 7.9: a higher Child–Pugh or MELD score at decompensation, or a further decompensation, makes recompensation less likely. 7.10: so do high-risk varices (portal hypertension that is more severe). 7.11: a shorter time from decompensation to treating the cause may raise the chance. 7.12: the type and number of events may matter. 7.13 covers the follow-up. 7.14: the risk of HCC is lower than in decompensated patients but not eliminated. None of these makes recompensation a cure.",
    "ask": [

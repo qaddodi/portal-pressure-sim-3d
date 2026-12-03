@@ -508,6 +508,6 @@
 .pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
 
-/* A title stepped down to sit in two lines (CardFrame fitTitles, 3 Dec 2026): its size is the one the card measured, over every step the plan or `.long` gave it. */
+/* A long title's one second size (CardFrame fitTitles; owner, 3 Dec 2026, "One second size, reword the rest"): the floor the card measured, over the plan's step and `.long`. */
 .deck-ui .pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h[data-fit] { font-size: var(--pz-tfit); }
 }

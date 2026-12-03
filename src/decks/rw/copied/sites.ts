@@ -230,7 +230,7 @@ const SITES_DATA: CopiedDeck = {
    },
    "kicker": "Intrahepatic · presinusoidal",
    "site": "presin",
-   "title": "Schistosomiasis: presinusoidal resistance, normal wedged pressure",
+   "title": "Schistosomiasis: presinusoidal, normal wedged pressure",
    "vignette": "A 26-year-old man who grew up in the Nile Delta presents with hematemesis. EGD shows large esophageal varices. His spleen is enlarged, his liver tests are normal, and there is no ascites.",
    "line": "Schistosome eggs lodge in the portal venules and cause fibrosis upstream of the sinusoids, so the HVPG stays near normal.",
    "notes": "Schistosoma mansoni and japonicum eggs reach the presinusoidal portal venules, where granulomas form and periportal (Symmers) fibrosis follows. The sinusoids and hepatocytes are spared: liver function is preserved, ascites is rare and liver stiffness is near normal. The portal vein is patent on imaging, which distinguishes it from portal vein thrombosis. The HVPG can be mildly elevated and underestimates the portal pressure. On the profile the pressure drop is between the portal venules and the sinusoids, still upstream of the sinusoids that the WHVP reflects. The same pattern occurs in porto-sinusoidal vascular disorder, early primary biliary cholangitis, sarcoidosis and congenital hepatic fibrosis.",
@@ -339,7 +339,7 @@ const SITES_DATA: CopiedDeck = {
    },
    "kicker": "Intrahepatic · postsinusoidal",
    "site": "postsin",
-   "title": "Sinusoidal obstruction syndrome (SOS) is postsinusoidal: HVPG rises",
+   "title": "In sinusoidal obstruction syndrome (SOS), the HVPG rises",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
    "line": "Sinusoidal endothelial injury raises resistance in the sinusoids and central veins, between the wedged and free positions, so the HVPG rises.",
    "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
@@ -653,7 +653,7 @@ const SITES_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "The HVPG rises only with sinusoidal and postsinusoidal resistance",
+   "title": "The HVPG rises only with sinusoidal or later resistance",
    "line": "Portal pressure is high at every site. For the other levels, measure the PPG, the FHVP and the right atrial pressure.",
    "notes": "The HVPG is elevated only when the resistance lies between the wedged and free positions (sinusoidal, postsinusoidal). A SAAG {fact:saag.ge-1p1-gdl} confirms portal hypertension as the cause of ascites; the ascitic total protein then separates cirrhosis (low, {fact:protein.lt-2p5-gdl}) from hepatic venous outflow obstruction and cardiac ascites (high). Prehepatic and presinusoidal disease rarely cause ascites, because the sinusoids, where ascites forms, are at normal pressure. The model gives sinusoidal obstruction syndrome a protein-rich ascites; reports in patients vary. The Where is the resistance? talk gives six unnamed patients to place on these same sites, as practice after this one.",
    "ask": [

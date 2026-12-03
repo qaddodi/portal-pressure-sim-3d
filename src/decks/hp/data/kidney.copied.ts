@@ -51,7 +51,7 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on spironolactone and furosemide, large esophageal varices and a serum albumin of 2.3 g/dL.",
    "kicker": "Abdominal perfusion pressure",
    "site": "sin",
-   "title": "Arterial vasodilation keeps the MAP low in decompensated cirrhosis",
+   "title": "Arterial vasodilation keeps the MAP low in decompensation",
    "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, yet his blood pressure is only {map}, with the MAP in parentheses.",
    "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction produces hepatorenal syndrome (AASLD 2024, introduction and Figure 2). Every APP in this talk starts from this MAP. The model has the arterial vasodilation and the low MAP, and no kidneys.",
    "ask": [
@@ -82,7 +82,7 @@ const DECK_DATA: CopiedDeck = {
    "caveat": "The APP is a pressure, not kidney function: the model has no GFR, creatinine or urine output, and no guideline gives the APP a normal range.",
    "kicker": "Abdominal perfusion pressure",
    "site": "sin",
-   "title": "The abdominal perfusion pressure is the MAP minus the IAP",
+   "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
    "notes": "The definition is that of the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. The WSACS consensus did not support an APP-directed resuscitation target (PMID 23673399). The blood pressure itself keeps Baveno VIII 4.6's lines (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). The tile is not renal perfusion either, and the model cannot say whether a kidney is injured or recovering.",
    "ask": [

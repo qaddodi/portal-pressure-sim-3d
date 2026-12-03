@@ -155,7 +155,7 @@ test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of 
 });
 test('TIPS follow-up 11: a raised right atrial pressure supports a cardiac contribution, with the atrial reading on the figure', () => {
   const s = at(TIPS_COMPLETE, 'heart');
-  assert.match(s.title, /supports a cardiac contribution to the ascites/); assert.match(s.line, /raise venous return/);
+  assert.match(s.title, /supports a cardiac contribution/); assert.match(s.line, /raise venous return/);
   assert.ok(!/not the liver/.test(s.title)); assert.equal(s.mark, undefined, 'the cardiac output is the instrument\'s, not a second note'); assert.ok(s.labels.includes('RA') && s.sites.includes('ra'));
 });
 test('Ascites 22: the course has no grade bands on its volume axis, and the line gives the model\'s own end value', () => {

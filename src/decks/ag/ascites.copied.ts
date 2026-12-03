@@ -653,7 +653,7 @@ const ASCITES_DATA: CopiedDeck = {
    },
    "kicker": "Refractory ascites",
    "title": "If his ascites were refractory, the algorithm would lead to a TIPS",
-   "line": "For recurrent or refractory ascites the algorithm recommends a TIPS, with liver transplantation discussed alongside. The other branches are for a patient who cannot have a TIPS.",
+   "line": "For recurrent or refractory ascites the algorithm recommends a TIPS, with liver transplantation discussed alongside. Other branches of the algorithm serve a patient who cannot have a TIPS.",
    "notes": "This is the Baveno VIII algorithm for recurrent or refractory ascites (statements 6.3 to 6.11), applied to this patient. Considering a TIPS is statement 6.3, and discussing a liver transplant alongside it is 6.4. Renal function is assessed and chronic kidney disease staged by eGFR first (6.9). To limit overshunting, with hepatic encephalopathy and heart failure, the stent may be dilated only to the smallest diameter that gives an adequate response (6.5), and dilated stepwise if the ascites does not improve (6.6). If a TIPS is not possible, or is not sufficient, long-term albumin may be considered (6.10). A transplant candidate proceeds to transplant evaluation; a patient who is not, and who cannot have a TIPS, may have a home drainage device, a tunneled peritoneal catheter or a low-flow pump, in place of repeated large-volume paracentesis (6.11). Here a TIPS is possible and he is a transplant candidate, so the highlighted path ends at the TIPS. The model has no transplant list and no drainage device, so only the TIPS is shown on the figure, on a later slide.",
    "ask": [
     "A patient with refractory ascites cannot have a TIPS and is not a transplant candidate. What does the algorithm offer?",
@@ -759,7 +759,7 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "cite": "Baveno VIII 4.16, 4.17, 4.18",
    "kicker": "Complications",
-   "title": "Frailty, sarcopenia and malnutrition shorten survival with ascites",
+   "title": "Frailty, sarcopenia and malnutrition shorten survival",
    "line": "Frailty, malnutrition and sarcopenia shorten survival in decompensated cirrhosis. Every patient gets a nutritional assessment, an individual plan and counseling on regular exercise.",
    "notes": "Baveno VIII 4.16 adds myosteatosis and asks that all four be assessed with a standardized tool. 4.17 makes the nutritional assessment structured. 4.18: when a patient is frail or sarcopenic, add targeted interventions to that counseling, because muscle mass and function can improve, and outcomes with them; whether they change the course of further decompensation is not yet known. The model has no muscle or diet, so the figure shows only the abdomen.",
    "ask": [
@@ -781,7 +781,7 @@ const ASCITES_DATA: CopiedDeck = {
     }
    },
    "kicker": "Complications",
-   "title": "Carvedilol is dose-reduced or stopped for hypotension or HRS-AKI",
+   "title": "Hypotension or HRS-AKI: reduce or stop carvedilol",
    "line": "Suppose he is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The algorithm says dose-reduce or stop, and restart once both have resolved.",
    "notes": "Baveno VIII 4.6: in decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. 4.7: it should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol is already held and who still has either problem stays off it. The model has no kidneys and no systolic pressure, so these values are set for the case, not read from the model; the Kidney in cirrhosis talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.",
    "ask": [

@@ -148,7 +148,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "TIPS: high-risk bleed, rebleed, uncontrolled bleed, returning ascites",
+   "title": "TIPS for high-risk, recurrent or uncontrolled bleeds, or ascites",
    "line": "Preemptive after a high-risk bleed, rescue after a rebleed on carvedilol and banding, salvage when bleeding will not stop, and elective for recurrent or refractory ascites.",
    "notes": "The words rescue and salvage follow AASLD 2024, which defines a rescue TIPS by a rebleed despite vasoactive therapy and band ligation. Baveno VIII 5.31 sets the criteria for a preemptive TIPS, 4.13 and 5.36 to 5.37 the rescue and the salvage, and 6.3 recurrent or refractory ascites. TIPS as the first treatment to prevent rebleeding is kept for patients who have another indication, such as refractory ascites (AASLD 2024 statement 39). Each of the next slides takes one.",
    "ask": [
@@ -286,7 +286,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "Rescue TIPS follows a rebleed, salvage TIPS an uncontrolled bleed",
+   "title": "Rescue TIPS for a rebleed, salvage for uncontrolled bleeding",
    "line": "On carvedilol and three bands her PPG is {ppg}; a rebleed despite both is an indication to consider TIPS. Uncontrolled bleeding is bridged by a covered esophageal stent, preferred over balloon tamponade, then salvage TIPS.",
    "notes": "Baveno VIII 4.13 is a strong recommendation, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35). Baveno VIII 5.36 and 5.37: salvage TIPS for refractory bleeding, regardless of age, Child–Pugh class or MELD score, case by case; the esophageal stent of 5.35 is a dedicated covered self-expanding metal stent, and it bridges to TIPS or transplant. AASLD 2024 notes that these stents are not FDA approved in the United States and recommends a covered esophageal stent where available or balloon tamponade as the bridge (statement 34), so in most US centers the bridge is balloon tamponade. The bridge itself is in the Acute variceal bleeding talk. AASLD 2024 recommends TIPS especially when the rebleed comes within the first 6 weeks, and as the first treatment to prevent rebleeding only in patients who have another indication.",
    "ask": [
@@ -319,7 +319,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Is she a candidate for TIPS?",
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "Ascites that returns after every paracentesis is an indication for TIPS",
+   "title": "Ascites back after every paracentesis calls for TIPS",
    "cite": "Baveno VIII 6.3, 6.4",
    "line": "Her ascites is {asc} with a PPG of {ppg}. Her liver, heart and kidneys pass the checks, so TIPS is considered, and discussed together with liver transplant.",
    "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). Recurrent ascites returns on three or more occasions within {fact:interval.within-12-months} despite sodium restriction and diuretics; refractory ascites cannot be mobilized, recurs early, or cannot be treated with diuretics because of their complications, as with her hyponatremia (AASLD 2021). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response.",
@@ -373,7 +373,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Choosing the patient",
    "site": "sin",
-   "title": "The stent reduces the ascites, but portal blood bypasses the sinusoids",
+   "title": "The stent reduces the ascites but bypasses the sinusoids",
    "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
    "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
@@ -443,7 +443,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    },
    "kicker": "Before the stent",
    "site": "sin",
-   "title": "Assess cardiac function, renal function and encephalopathy risk first",
+   "title": "First assess the heart, kidneys and HE risk",
    "line": "A TIPS raises preload and diverts ammonia-rich portal blood past the liver. Assess the heart, kidneys and prior encephalopathy. Age ≥70 or frailty alone does not exclude it.",
    "notes": "Baveno VIII asks for renal function to be staged before TIPS for ascites (6.9) and for the history of hepatic encephalopathy and its medicines to be reviewed (6.14). A history of overt hepatic encephalopathy is not an absolute contraindication (6.15); rifaximin should be considered before an elective TIPS (6.16). Not absolute contraindications: for a preemptive TIPS, acute-on-chronic liver failure, overt hepatic encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (5.33); a liver tumor, unless it lies along the planned TIPS tract (4.15); frailty or sarcopenia alone, which should neither indicate nor contraindicate a TIPS (4.19); and age 70 or over with refractory ascites, judged case by case (6.8). Cardiac and renal function carry the most weight, and TIPS and liver transplant are discussed together (6.4).",
    "ask": [
@@ -585,7 +585,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "caseQ": "Will a TIPS clear it?",
    "kicker": "Before the stent",
    "site": "cardiac",
-   "title": "High right atrial pressure supports a cardiac contribution to the ascites",
+   "title": "High right atrial pressure supports a cardiac contribution",
    "line": "His right atrial pressure is {ra} and cardiac output {co}, with distended jugular veins and a thickened pericardium. Congestion is adding to the ascites, and a TIPS would raise venous return to a heart that is already full.",
    "notes": "A raised right atrial pressure lifts the free and wedged hepatic vein pressures together, so the HVPG reports only the liver's share and misses the pressure the heart adds; the right atrium shows it. A high ascitic fluid protein ({fact:protein.gt-2p5-gdl}) also points to a cardiac source (AASLD 2021). The same constriction is the Constrictive pericarditis patient of the model. With the stent the model shows the first day, when portal blood reaches the right atrium without passing the liver. In the weeks after, the ascites drains and the right atrium falls, but it stays high. A congested heart is treated first, and for constrictive pericarditis that is pericardiectomy (EASL 2025 asks for a hemodynamic study when constriction is suspected). Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, Figure 3 lists no heart failure among the conditions for a preemptive TIPS, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications. In a normal heart the first days with the stent also raise the right atrial pressure and the cardiac output, and both settle as the ascites clears. None of the guidelines gives a right atrial pressure above which a TIPS is refused; the tile's rating is the app's own. The right atrial pressure alone does not show that the ascites is only cardiac: his cirrhosis adds a sinusoidal part, which is why the hemodynamic study and the echocardiogram decide, not one number.",
    "ask": [
@@ -669,7 +669,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Placing the stent",
    "site": "sin",
-   "title": "TIPS is placed through transjugular access to the portal vein",
+   "title": "A TIPS is placed from the jugular vein to the portal vein",
    "line": "Through right internal jugular access, the catheter reaches the right hepatic vein. A needle traverses the parenchyma to the right portal vein, and a covered stent lines the tract.",
    "notes": "The access is transjugular, so there is no abdominal incision. The covered stent keeps the tract patent: Baveno VIII specifies polytetrafluoroethylene (PTFE)-covered stents (5.31), and AASLD 2024 recommends a PTFE-covered stent for the emergent TIPS. Once the stent is deployed, portal pressure falls immediately.",
    "ask": [
@@ -1123,7 +1123,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "After the stent",
    "site": "sin",
-   "title": "When HE persists, reducing the stent returns some portal blood to the liver",
+   "title": "When HE persists, a smaller stent returns blood to the liver",
    "line": "A 6 mm waist inside the 10 mm stent lifts sinusoidal flow to {liver} of normal, and the PPG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [
@@ -1188,7 +1188,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "vignette": "A 31-year-old woman with Budd–Chiari syndrome has worsening symptoms despite anticoagulation. Imaging shows no hepatic vein that can be recanalized.",
    "kicker": "Other shunts",
    "site": "post",
-   "title": "No usable hepatic vein: a DIPS from the IVC decompresses the liver",
+   "title": "No usable hepatic vein: a DIPS from the IVC instead",
    "line": "A TIPS needs a hepatic vein, and none can be used. A DIPS runs from the IVC through the liver to the portal vein, lowering the pressure to {pv}.",
    "notes": "Source: Baveno VIII 8.34. When medical management alone is insufficient and recanalization is not an option or has failed, TIPS is the recommended next step. When all three hepatic veins are occluded, the DIPS tract crosses the caudate lobe; DIPS stands for direct intrahepatic portosystemic shunt. AASLD 2020: a TIPS or DIPS with PTFE-covered stents is the treatment of choice when medical therapy or angioplasty fail or are not feasible, and in more than 40% of patients a direct puncture from the IVC to the right portal vein is needed. EASL 2025: placement belongs in experienced referral centers, and dysfunction is managed by angioplasty or additional stenting with close follow-up. None of the five guidelines gives a DIPS recommendation outside hepatic vein outflow obstruction. The buttons compare the TIPS and the DIPS in the same patient.",
    "ask": [

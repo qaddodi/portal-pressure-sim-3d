@@ -315,7 +315,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "ascites",
    "kicker": "Year 6",
    "site": "sin",
-   "title": "Add diuretics and sodium restriction, and continue carvedilol",
+   "title": "Add diuretics and less salt; continue carvedilol",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc}. Continue carvedilol unless systolic blood pressure stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.",
    "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP {fact:carvedilol.hold.map}, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
    "ask": [
@@ -563,7 +563,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 9",
    "site": "sin",
    "title": "Treat the precipitant and lactulose together; reduce the stent last",
-   "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
+   "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "The shunt and stent step is Baveno VIII 6.17. Before an elective TIPS, rifaximin should be considered (6.16). TIPS reduction is last because it reverses part of the portal decompression.",
    "ask": [
     "When is the TIPS reduced for hepatic encephalopathy?",
@@ -662,7 +662,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 10",
    "site": "sin",
    "title": "He ends at the fourth of four stages",
-   "line": "He began at the first stage, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to the fourth, further decompensation, where Baveno VIII recommends transplant evaluation.",
+   "line": "He began at the first of the four stages, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to the fourth, further decompensation, where Baveno VIII recommends transplant evaluation.",
    "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
    "ask": [
     "Where does the chart place him at year 10, and what does it advise?",

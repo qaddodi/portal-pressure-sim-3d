@@ -97,7 +97,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": false,
    "kicker": "Chronic PVT",
    "site": "pre",
-   "title": "On Doppler the main portal vein has no flow and a cavernoma surrounds it",
+   "title": "On Doppler the portal vein has no flow, ringed by a cavernoma",
    "line": "The main portal vein shows no flow. A cavernoma of small collaterals carries blood around the thrombus, and the pressure upstream is {pv}.",
    "notes": "On color Doppler the cavernoma appears as tortuous collaterals at the porta hepatis. It carries some portal flow into the liver but not enough to decompress the portal system, so varices form and splenomegaly develops. Contrast CT or MR angiography maps the thrombus, the cavernoma and the veins upstream and downstream, which the surgeon needs before a bypass. In the model the cavernoma is the periportal collateral, which develops over months.",
    "ask": [
@@ -220,7 +220,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "delta": "child",
    "kicker": "The bypass",
-   "title": "A vein graft carries mesenteric venous blood past the thrombus into the liver",
+   "title": "A vein graft carries mesenteric blood past the clot to the liver",
    "cite": "Baveno VIII 9.34",
    "line": "A graft joins the superior mesenteric vein to the left portal vein. Hepatopetal portal flow is restored, and the PPG falls to {ppg}.",
    "notes": "The graft is usually an autologous vein, and its mesenteric end lies below the thrombus. It bypasses the occluded main portal vein and the cavernoma, so mesenteric and splenic venous blood reaches the sinusoids at low pressure. A meso-Rex bypass is the preferred operation for secondary prophylaxis in a child with chronic portal vein thrombosis (Baveno VIII 9.34). The tiles compare with the child before the operation.",
@@ -421,7 +421,7 @@ const DECK_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "The meso-Rex bypass is the one shunt that restores hepatic portal perfusion",
+   "title": "Only the meso-Rex bypass restores portal flow to the liver",
    "line": "Every other shunt lowers the gradient by diverting portal flow from the liver. The meso-Rex bypass returns it to the liver, so the PPG falls and sinusoidal flow rises.",
    "notes": "In a child with prehepatic PVT, the HVPG and liver stiffness are normal, and the cavernoma cannot carry enough flow. A meso-Rex bypass joins the superior mesenteric vein to a patent left portal vein. It requires a patent intrahepatic portal system and surgical expertise (Baveno VIII 9.31), and it is the preferred operation for secondary prophylaxis (9.34). If it is not feasible, portal vein recanalization, endoscopic treatment or a distal splenorenal shunt (DSRS) are the options. The rows compare the child before and after, and the other shunts, with the same model.",
    "ask": [

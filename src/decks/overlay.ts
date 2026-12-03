@@ -108,23 +108,51 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 // A summary table (a `visual` slide) keeps its words on every slide and shares out its ROWS: `table.window` is the rows a slide shows
 // (the columns, heads and every row's numbers stay the whole table's).
 
-/** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900). */
+/** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900).
+ *  tips-candidacy/heart (3 Dec): its case and words filled an iPhone's card and left the route's veins 7.2 px (framing rule S6, tests/camera-framing-rules.test.ts), as treatment/prop did. */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
   'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2,
-  'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2,
+  'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
   'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
   'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
 };
 
-/** The title of a later part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
+/** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
+ *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
+ *  title names what only the later part says (albumin: the TIPS comes first, the albumin without a TIPS second).
  *  Kidney's terlipressin slide is not split any more: its second sentence is the first slide's caveat. */
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
+  'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
+  'albumin/path-2': 'Without a TIPS, the algorithm adds long-term albumin',
+  'ascites/path-asc-2': 'Without a TIPS, the algorithm takes other branches',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
+  'gastric-varices/brto-2': 'After BRTO, esophageal varices can grow',
   'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
   'gastric-varices/summary-2': 'Gastric varices: BRTO, and a splenic vein thrombosis',
   'gastric-varices/summary-3': 'Gastric varices: coils with cyanoacrylate, and splenectomy',
+  'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
+  'kidney/carv-2': 'His MAP stays above the beta-blocker limit',
+  'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
+  'landmark-trials/transfusion-arms': 'Two more units raise his portal pressure',
+  'masld/bmi': 'Her liver stiffness and platelets are the starting point',
+  'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',
+  'prehepatic/carv-2': 'Choose the anticoagulant by liver function',
+  'stiffness/ssm-2': 'Spleen stiffness can rule CSPH in or spare an endoscopy',
+  'ten-years/he-answer': 'Treat the precipitant and give lactulose together',
+  'ten-years/he-answer-2': 'Reduce the stent only if HE persists or recurs',
+  'ten-years/path-ladder-end': 'He began at the first of four stages',
+  'tips-candidacy/heart-2': 'Congestion, not only the sinusoids, drives his ascites',
+  'tips-complete/waist-2': 'A short waist restricts flow at one point',
+  'treatment/prop-2': 'Primary prophylaxis defines a response by the HVPG fall',
+  'treatment/carv-2': "Carvedilol's fall is judged by the same response",
+  'treatment/terli': 'Terlipressin lowers portal inflow, with albumin in HRS-AKI',
+  'treatment/terli-2': 'In variceal bleeding, terlipressin is given without albumin',
+  'two-inflows/path-pvtgrid': 'The arterial buffer keeps perfusion; it does not treat the clot',
+  'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
+  'variceal-bleed/path-2': 'The Child–Pugh score calls for a preemptive TIPS',
+  'variceal-bleed/path2-2': 'The algorithm bridges with a covered stent to a TIPS',
 };
 
 /** How many slides a talk has more than the 2D deck: every slide that became several adds the rest (the menu's count). */
@@ -141,7 +169,8 @@ export const partBaseOf = (deckId: string, id: string): string | null => {
 export const partId = (id: string, i: number): string => (i === 0 ? id : `${id}-${i + 1}`);
 
 export const FIRST = ['eq', 'eqLegend', 'vignette', 'caseQ', 'question', 'preset', 'presetDays', 'params', 'action', 'days', 'relax', 'sameAs', 'ramp', 'lapse', 'procedure', 'lineAhead'] as const;
-const LAST = ['caveat', 'cite', 'controls', 'compare', 'whatIf', 'sides', 'rail', 'causes', 'causesHead'] as const;
+// (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
+const LAST = ['caveat', 'cite', 'controls', 'compare', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
 
 type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
