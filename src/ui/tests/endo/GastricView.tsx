@@ -16,9 +16,8 @@ import { procLabel } from '../../../scene/procedures/copied/procedure-names.js';
 import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
-import { Cv, useCv, usePaneHost } from '../Cv.tsx';
+import { Cv, useCv } from '../Cv.tsx';
 import { EusPpg, EusButton } from './EusPpg.tsx';
-import { EndoWait, useScopeWait } from './EndoWait.tsx';
 import { Figures } from './parts.tsx';
 import { cornerWords } from './readings.ts';
 import { OverlayMotion } from './motion.ts';
@@ -50,8 +49,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
   const look = useLookId();
   const dirty = useRef(true), hold = useRef<{ release(): void } | null>(null), key = useRef('');
   const preset = useEngine((s) => s.presetId);
-  const cv = useCv(square), host = usePaneHost();
-  const wait = useScopeWait('gas', ghost || host.slide);
+  const cv = useCv(square);
 
   const build = (c: ChartCtx) => {
     const f = latest.frame as Any, o = over.current, m = metricsOf(f);
@@ -99,11 +97,10 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span>
           <span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span>
         </div>
-        <div className="endo-disc" data-figure="" data-wait={wait || undefined}>
+        <div className="endo-disc" data-figure="">
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
-          <EndoWait on={wait} />
         </div>
         <span className="endo-pos">{G.position}</span>
         {ghost ? null : <EusPpg width={cv.w || square} />}

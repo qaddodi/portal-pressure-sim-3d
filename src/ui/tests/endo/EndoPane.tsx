@@ -25,7 +25,6 @@ import { endoUnder } from './endo-under.ts';
 import { EusPpg, EusButton, useEusReset } from './EusPpg.tsx';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { GastricView } from './GastricView.tsx';
-import { EndoWait, useScopeWait } from './EndoWait.tsx';
 import { Figures } from './parts.tsx';
 import './endo.css';
 import { useScope } from './scope-state.ts';
@@ -65,7 +64,6 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   const dirty = useRef(true), hold = useRef<{ release(): void } | null>(null), key = useRef('');
   const preset = useEngine((s) => s.presetId);
   const cv = useCv(square), host = usePaneHost();
-  const wait = useScopeWait('eso', ghost || host.slide || fill || bare);
   useEusReset(preset);
 
   const build = (c: ChartCtx) => {
@@ -149,10 +147,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
         <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span></div>
-        <div className="endo-disc" data-figure="" data-wait={wait || undefined}>
-          <Cv at={cv.ref}>{chart}</Cv>
-          <EndoWait on={wait} />
-        </div>
+        <div className="endo-disc" data-figure=""><Cv at={cv.ref}>{chart}</Cv></div>
         <span className="endo-pos">{W.position}</span>
         {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>

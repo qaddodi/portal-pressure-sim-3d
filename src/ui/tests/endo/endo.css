@@ -7,13 +7,12 @@
 
 /* ── the root and its steps ── */
 .endo { container: endo / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: 1 1 auto; align-self: stretch; min-width: 0; min-height: 0;
-  --endo-reading: 15px; --endo-label: 13px; --endo-caption: 12px; --endo-disc-max: 200px;
+  --endo-reading: 15px; --endo-label: 13px; --endo-caption: 12px;
   /* what stands round the disc in a Tests pane, top to bottom: the screen's 8 px top padding, the grade line (20), 8, the disc, 8, the position line (16), the screen's 8 px foot,
-     12, the two figure rows (2 x 24), 12, the action row (--hit). The disc takes what the pane has left, up to its largest. pane-need.ts NEEDS.endoscopy counts the same rows. */
+     12, the two figure rows (2 x 24), 12, the action row (--hit). The disc takes all the pane has left (Mohammad, 3 Dec 2026: "the scope card should be really big scope"; no cap).
+     pane-need.ts NEEDS.endoscopy counts the same rows. */
   --endo-chrome: calc(140px + var(--hit)); }
 @container endo (min-width: 340px) { .endo > * { --endo-reading: 16px; --endo-label: 14px; } }
-/* a wide pane (the card beside the figure on a Mac or an iPad): the disc 300 px; a phone's sheet keeps 200 (the layout sheet) */
-@container endo (min-width: 440px) { .endo > * { --endo-disc-max: 300px; } }
 
 /* ── 1 Head: the two places the scope looks, the one raised control, left-aligned ── */
 .endo-head { flex: none; display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
@@ -33,17 +32,13 @@
 .endo-grade[data-sev="danger"] { color: var(--red-wale); }
 .endo-red { color: var(--endo-ink-3); transition: color var(--d-small) var(--ease); }
 .endo-red[data-sev="danger"] { color: var(--red-wale); }
-.endo-screen > .endo-disc { --endo-d: max(100px, min(var(--endo-disc-max), 100cqw - 2 * var(--sp-3), 100cqh - var(--endo-chrome))); width: var(--endo-d); height: var(--endo-d); }
+/* the disc: as big as the screen's width and the pane's height leave it, on every screen (Mohammad, 3 Dec 2026: "really big"); 100 px its floor (pane-need.ts SCOPE_MIN) */
+.endo-screen > .endo-disc { --endo-d: max(100px, min(100cqw - 2 * var(--sp-3), 100cqh - var(--endo-chrome))); width: var(--endo-d); height: var(--endo-d); }
 
-/* the round picture (the charts' shared drawer draws into .cv) and the loader over it while the figure's scope is on its way (EndoWait.tsx): they cross-fade, nothing pops */
+/* the round picture (the charts' shared drawer draws into .cv). It shows at once: it never waits for the figure's scope to reach its place (Mohammad, 3 Dec 2026: "no need to wait for
+   scope to be in position to render the image"; the loader of 2 Dec is gone) */
 .endo-disc { position: relative; flex: none; }
-.endo-disc > .cv { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--d-small) var(--ease); }
-.endo-disc[data-wait] > .cv { opacity: 0; }
-.endo-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.endo-wait[data-on] { opacity: 1; }
-.endo-wait > i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--endo-ink, var(--text)) 12%, transparent); border-top-color: color-mix(in srgb, var(--endo-ink, var(--text)) 52%, transparent); animation: pz-spin var(--d-spin) linear infinite; }
-.endo-wait > span { min-height: 1.35em; font: 500 var(--endo-label)/1.35 var(--font-ui); color: var(--endo-ink, var(--text-2)); text-align: center; }
-@media (prefers-reduced-motion: reduce) { .endo-wait > i { animation: pz-breathe var(--d-breathe) var(--ease-move) infinite; } }
+.endo-disc > .cv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .endo-pos { flex: none; max-width: 100%; height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--endo-caption)/1.3 var(--font-ui); color: var(--endo-ink-3, var(--text-3)); }
 
 /* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, the name left, the number right with its unit, two columns of two 24 px rows ── */
