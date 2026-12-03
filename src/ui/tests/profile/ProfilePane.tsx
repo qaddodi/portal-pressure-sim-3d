@@ -1,5 +1,5 @@
-// Tests > Pressure > Along the circuit (Mohammad, 3 Dec 2026: D, then the vessel band R2a with outline O1, docs/approved/tests-pressure-chart.md): the slide card's Gut to Heart chart
-// with the HVPG and PPG brackets inside the plot, no red block, under a vessel band in the same panel, and one line of note above. The numbers follow the model on the slide card's
+// Tests > Pressure > Along the circuit (Mohammad, 3 Dec 2026: D, then the subway band, round 12 V1, docs/approved/tests-pressure-chart.md): the slide card's Gut to Heart chart,
+// no red block, under the subway band in the same panel with the HVPG, EUS-PPG and PPG brackets right under the band, and one line of note above. The numbers follow the model on the slide card's
 // own motion (glide.ts): each new state is aimed at, and the shown numbers, the vessel's colours and the brackets ease to it frame by frame.
 // A box too short for the slide card's chart (a paired pane) keeps the 2D copy's compact chart (model.ts), which also writes the words a screen reader gets.
 import { useEffect, useRef, useState } from 'react';

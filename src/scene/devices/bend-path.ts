@@ -47,16 +47,24 @@ export function pointAtArc(pts: readonly V3[], cum: ArrayLike<number>, s: number
   const n = pts.length, g = Math.min(cum[n - 1]!, Math.max(0, s));
   let i = 1, hi = n - 1;
   while (i < hi) { const m = (i + hi) >> 1; if (cum[m]! < g) i = m + 1; else hi = m; }
+  return atSeg(pts, cum, i, g, out);
+}
+/** The point at arc length g (already clamped) on segment i (samples i-1 to i). */
+function atSeg(pts: readonly V3[], cum: ArrayLike<number>, i: number, g: number, out: [number, number, number]): [number, number, number] {
   const s0 = cum[i - 1]!, s1 = cum[i]!, u = s1 > s0 ? (g - s0) / (s1 - s0) : 0, p = pts[i - 1]!, q = pts[i]!;
   out[0] = p[0] + (q[0] - p[0]) * u; out[1] = p[1] + (q[1] - p[1]) * u; out[2] = p[2] + (q[2] - p[2]) * u;
   return out;
 }
 
+type Win = { a: [number, number, number]; b: [number, number, number]; half: number };
+/** Scratch points for a window's two ends (bendRadii, limitBend). */
+const WA: [number, number, number] = [0, 0, 0], WB: [number, number, number] = [0, 0, 0];
+
 /** The two ends of a sample's window: the points `h` of arc length behind and ahead of it on the path itself (not the nearest samples, so the window moves smoothly along the path
     whatever the samples' spacing); near an end the window is cut short on both sides alike. */
-function windowOf(pts: readonly V3[], cum: Float64Array, i: number, h: number): { a: [number, number, number]; b: [number, number, number]; half: number } {
+function windowOf(pts: readonly V3[], cum: Float64Array, i: number, h: number, oa?: [number, number, number], ob?: [number, number, number]): Win {
   const total = cum[pts.length - 1]!, hh = Math.min(h, cum[i]!, total - cum[i]!);
-  return { a: pointAtArc(pts, cum, cum[i]! - hh), b: pointAtArc(pts, cum, cum[i]! + hh), half: hh };
+  return { a: pointAtArc(pts, cum, cum[i]! - hh, oa), b: pointAtArc(pts, cum, cum[i]! + hh, ob), half: hh };
 }
 
 /**
@@ -65,10 +73,21 @@ function windowOf(pts: readonly V3[], cum: Float64Array, i: number, h: number): 
  * the radius of the circle that turns that far in that length. Infinity where the path is straight, and within half a window of an end, where there is no chord to read a bend from.
  */
 export function bendRadii(pts: readonly V3[], h: number, cum: Float64Array = arcOf(pts)): Float64Array {
-  const n = pts.length, out = new Float64Array(n).fill(Infinity);
+  const n = pts.length, out = new Float64Array(n).fill(Infinity), total = cum[n - 1]!;
+  let ia = 1, ib = 1;
+  // (the same arithmetic as windowOf, sub, len and angle, without a new array per sample: the live catheter path reads this every pass, route3d setLive)
   for (let i = 1; i < n - 1; i++) {
-    const { a, b, half } = windowOf(pts, cum, i, h), u = sub(pts[i]!, a), v = sub(b, pts[i]!), th = angle(u, v);
-    if (half >= 0.5 * h && th > 1e-9) out[i] = (0.5 * (len(u) + len(v))) / th;
+    const c = cum[i]!, half = Math.min(h, c, total - c);
+    if (!(half >= 0.5 * h)) continue;
+    // (each end's segment found by a pointer that only moves forward: both ends move forward with i, and the first sample at or past the end is the one pointAtArc's search finds)
+    const ga = Math.min(total, Math.max(0, c - half)), gb = Math.min(total, Math.max(0, c + half));
+    while (ia < n - 1 && cum[ia]! < ga) ia++;
+    while (ib < n - 1 && cum[ib]! < gb) ib++;
+    const a = atSeg(pts, cum, ia, ga, WA), b = atSeg(pts, cum, ib, gb, WB), p = pts[i]!;
+    const ux = p[0] - a[0], uy = p[1] - a[1], uz = p[2] - a[2], vx = b[0] - p[0], vy = b[1] - p[1], vz = b[2] - p[2];
+    const la = Math.hypot(ux, uy, uz), lb = Math.hypot(vx, vy, vz);
+    const th = la < 1e-12 || lb < 1e-12 ? 0 : Math.acos(Math.min(1, Math.max(-1, (ux * vx + uy * vy + uz * vz) / (la * lb))));
+    if (th > 1e-9) out[i] = (0.5 * (la + lb)) / th;
   }
   return out;
 }
@@ -103,7 +122,12 @@ export interface BendLimit {
   passes?: number;
   /** how near the limit is near enough: 0.97 of it (default) */
   tolerance?: number;
+  /** SETTLED (the path's units): the passes stop once no sample moved farther than this in a pass (default 0: they go on until a pass moves nothing at all). See route3d's live path. */
+  settle?: number;
 }
+
+/** Passes `limitBend` has made (tests count the work a path takes). */
+export const bendPasses = { n: 0 };
 
 /**
  * Relaxes a path until no stretch of it bends tighter than `minR`: every sample whose bend (over the window) is too tight moves toward the middle of its window's two ends, by no more
@@ -116,50 +140,57 @@ export function limitBend(pts: readonly V3[], o: BendLimit): V3[] {
   const n = pts.length;
   const P = pts.map((p) => [p[0], p[1], p[2]] as [number, number, number]);
   if (n < 3) return P;
-  const pin = o.pinEnds !== false, tol = o.tolerance ?? 0.97, passes = o.passes ?? 3000;
+  const pin = o.pinEnds !== false, tol = o.tolerance ?? 0.97, passes = o.passes ?? 3000, settleAt = o.settle ?? 0;
   const h = o.window ?? bendWindow(pts, o.minR);
   const room = (i: number): number => (o.room == null ? Infinity : typeof o.room === 'number' ? o.room : o.room[i] ?? Infinity);
   const lo = pin ? 1 : 0, hi = pin ? n - 1 : n;
   for (let pass = 0; pass < passes; pass++) {
+    bendPasses.n++;
     const cum = arcOf(P), r = bendRadii(P, h, cum);
     let worst = Infinity;
     for (let i = lo; i < hi; i++) worst = Math.min(worst, r[i]!);
     if (worst >= o.minR * tol) break;
     const next: [number, number, number][] = P.map((p) => [p[0], p[1], p[2]]);
-    let moved = 0;
+    let moved = 0, most = 0;
     // How much each sample is asked to move: the tighter its own bend, the more (half the way when it is a fraction too tight, all the way at an elbow), and the ask falls off smoothly with
     // the arc length from a
     // sample that is too tight (a Gaussian a window wide), so the stretch that moves has no end where the path begins to turn: the corner would only be handed on to where the move stops.
     const ask = new Float64Array(n);
     for (let i = lo; i < hi; i++) if (r[i]! < o.minR * tol) ask[i] = Math.min(1, 0.5 + 0.5 * (1 - r[i]! / o.minR));
+    // (each sample's weight is the most any asking sample within 2.5 windows gives it; read from the asking samples outward, the same terms and the same greatest, without visiting
+    // every pair that has no ask)
     const weight = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let w = 0;
-      for (let j = i; j < n && cum[j]! - cum[i]! <= 2.5 * h; j++) if (ask[j]) w = Math.max(w, ask[j]! * Math.exp(-((cum[j]! - cum[i]!) ** 2) / (2 * h * h)));
-      for (let j = i - 1; j >= 0 && cum[i]! - cum[j]! <= 2.5 * h; j--) if (ask[j]) w = Math.max(w, ask[j]! * Math.exp(-((cum[i]! - cum[j]!) ** 2) / (2 * h * h)));
-      weight[i] = w;
+    for (let j = 0; j < n; j++) {
+      if (!ask[j]) continue;
+      for (let i = j; i >= 0 && cum[j]! - cum[i]! <= 2.5 * h; i--) weight[i] = Math.max(weight[i]!, ask[j]! * Math.exp(-((cum[j]! - cum[i]!) ** 2) / (2 * h * h)));
+      for (let i = j + 1; i < n && cum[i]! - cum[j]! <= 2.5 * h; i++) weight[i] = Math.max(weight[i]!, ask[j]! * Math.exp(-((cum[i]! - cum[j]!) ** 2) / (2 * h * h)));
     }
     for (let i = 1; i < n - 1; i++) {
       // (never more than half the way to the middle of the window: a move of the whole way, made by every sample at once, overshoots and the path rings)
       const f = 0.5 * weight[i]!;
       if (i < lo || i >= hi || f < 1e-4) continue;
-      const { a, b } = windowOf(P, cum, i, h), goal: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      const { a, b } = windowOf(P, cum, i, h, WA, WB), goal: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
       let d: [number, number, number] = [(goal[0] - P[i]![0]) * f, (goal[1] - P[i]![1]) * f, (goal[2] - P[i]![2]) * f];
       // (and never further from where the sample began than its room)
       const o0 = o.anchor?.[i] ?? pts[i]!, rm = room(i);
+      // (ok: the last move tried passed both checks, so the check after the loop, the same move, need not ask `allow` again: it is the costly one, a lumen lookup)
+      let ok = false;
       for (let k = 0; k < 8; k++) {
         const q: [number, number, number] = [P[i]![0] + d[0], P[i]![1] + d[1], P[i]![2] + d[2]];
         const off = len(sub(q, o0));
         if (off > rm) { const g = Math.max(0, (rm - len(sub(P[i]!, o0))) / Math.max(len(d), 1e-12)); d = [d[0] * g, d[1] * g, d[2] * g]; continue; }
         if (o.allow && !o.allow(i, q)) { d = [d[0] * 0.6, d[1] * 0.6, d[2] * 0.6]; continue; }
+        ok = true;
         break;
       }
       const q: V3 = [P[i]![0] + d[0], P[i]![1] + d[1], P[i]![2] + d[2]];
-      if (len(sub(q, o0)) > rm + 1e-12 || (o.allow && !o.allow(i, q)) || len(d) < 1e-14) continue;
-      next[i] = [q[0], q[1], q[2]]; moved += len(d);
+      if ((!ok && (len(sub(q, o0)) > rm + 1e-12 || (o.allow && !o.allow(i, q)))) || len(d) < 1e-14) continue;
+      const m = len(d);
+      next[i] = [q[0], q[1], q[2]]; moved += m; if (m > most) most = m;
     }
     if (moved < 1e-13) break;
     for (let i = 0; i < n; i++) P[i] = next[i]!;
+    if (most < settleAt) break;
   }
   return P;
 }

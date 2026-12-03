@@ -1,7 +1,7 @@
-# Tests > Pressure chart (approved by Mohammad, 3 Dec 2026: D, then the vessel band R2a with outline O1)
+# Tests > Pressure chart (approved by Mohammad, 3 Dec 2026: D, then the subway band with the brackets under it, round 12 V1)
 
-Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iphone-440.png` beside this sheet, column **O1** (round 9 of the mocks in
-`/mnt/project-files/reviews/2026-12-03-tests-pressure-chart/`, drawn by `tools/mocks9.ts` from the app's own chart code). He asked (1 PM) for the Tests chart to be
+Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iphone-440.png` beside this sheet, column **V1** (round 12 of the mocks in
+`/mnt/project-files/reviews/2026-12-03-tests-pressure-chart/`, drawn by `tools/mocks12.ts` from the app's own chart code; V1 is round 11's B2 and round 10's S1). He asked (1 PM) for the Tests chart to be
 "similar to the card on the slides".
 
 ## His words
@@ -9,21 +9,26 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 2 (1:30 PM): "I like D" (the slide card's chart with the HVPG and PPG brackets inside the plot, at its foot); "the thing is too tall, anything we can add on top? like a schematic of the organs/veins".
 - Round 6 (2:02 PM): "make it simpler one way graph but looks good".
 - Round 7 (2:25 PM): "R is good but needs to be better". Round 8 (2:33 PM): "make R2 look better and maybe capillaries on the left side too".
-- Round 9 (2:35 PM): "can you make sure they have outlines?" Picked (2:37 PM): "O1 let's build it".
+- Round 9 (2:35 PM): "can you make sure they have outlines?" Picked (2:37 PM): "O1 let's build it" (built eaf36059).
+- Round 10 (3:25 PM, on his iPhone): "I don't think it looks good. The schematic on top. Maybe make it more subway like and somehow better".
+- Round 11 (3:44 PM): "Maybe let's put the HVPG and PPG under the subway on top of the graph? Also EUS PPG"; "For EUS PPG I'm ok with PV-HV for this graph no need for branches".
+- Round 12 (4:04 PM): "B2 is good but you wanna mock few variations first". Picked (4:13 PM): "V1".
 
 ## Traits
 - **The chart is the slide card's Gut to Heart chart** (`src/ui/charts/profile/`, its sheet `gut-to-heart.md`): eight stations with whole numbers, PRE / INTRA / POST zones, the
   "sinusoidal" bracket under the names, the healthy line dashed, no "mmHg" axis numbers.
-- **HVPG and PPG are brackets inside the plot, at its foot** (D), placed by the 2D layout's own `placeBrackets`. No readings strip under the chart, no legend.
+- HVPG and PPG are brackets in the figure (D), not under it. No readings strip under the chart, no legend. (A box too short for the band: the brackets stand inside the plot at its foot.)
 - **No red hatched block** on this chart.
 - One line of note above: "Pressure from gut to heart. The steepest drop marks the site of highest resistance."
-- **A vessel band on top**, in the same panel: the zone tints run unbroken from the band down through the chart, and the zone names (PRE, INTRA, POST) stand at the band's top.
-- The band is **one vessel, one way, gut to right atrium**, each part over its own station's column: gut capillaries (five fine vessels fading in from nothing on the left and
-  gathering into the vein, a fan), the portal vein wide, the sinusoids as **five lanes in a smooth spindle** that leave and rejoin the vein along one curve each, the hepatic vein
-  and IVC widening, and the right atrium a round chamber the cava swells into.
-- The vessel wears **the chart line's pressure colours** along its length (pink where the pressure is high, blue where it is low), with a lit upper side and a shaded lower side.
-- **Outline O1**: one soft light line round the whole vessel, the lanes and the capillaries, one outline for the branching shape (no seams where branches join).
-- The pane's height is unchanged: the band takes its room from the chart.
+- **The brackets stand in a strip right under the band, over the plot** (round 11), one row each, in this order: **HVPG**, **EUS-PPG**, **PPG** (the PSG beside a stent),
+  placed in rows, not by the 2D placer. The EUS-PPG spans the portal vein to the hepatic vein (his "PV-HV for this graph"), its number the EUS monitor's own (left portal vein
+  less left hepatic vein, the engine fingerprint's `eus`), on the HVPG's cut-offs. No EUS-PPG where the hepatic vein is blocked or the portal vein is hidden.
+- **A subway band on top**, in the same panel: the zone tints run unbroken from the band down through the strip and the chart, and the zone names (PRE, INTRA, POST) stand at the band's top.
+- The band is **one subway line, one way, gut to right atrium** (V1, as round 10's S1): three gut tracks fade in from nothing on the left and join the line at 45 degrees at the gut's
+  stop; the line parts into **three tracks through the liver at 45 degrees** (after PV) and joins again (after Post-); **a round stop at every station** (a ring of the text colour
+  filled with the card's surface), and the right atrium a larger ring, the end of the line. Sharp 45 degree junctions (V2's rounded ones were not picked).
+- The line wears **the chart line's pressure colours** along its length, flat (no lit or shaded side, no outline).
+- The pane's height is unchanged: the band and the strip take their room from the chart.
 
 ## Rejected
 - Round 1: A (slide chart under a readings strip), B (readings as a ruled header), C (sums line under the chart): HVPG and PPG must be inside the figure; no red bar.
@@ -33,7 +38,11 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 5: N, O, P the Circuit view's map ("make it simpler").
 - Round 6: Q one plain vessel, S flow chevrons. Round 7: R1 three lanes, R3 lanes narrowing with scar. Round 8: R2b capillaries as a small tree.
 - Round 9: O2 outline in a lighter tint of the vessel's colour; O3 (ink with a light rim) withdrawn: a light rim outside the ink is a glow.
+- Round 10: the vessel band R2a with outline O1 itself ("I don't think it looks good"); S2 (interchange rings at the measured stops only), S3 (one line).
+- Round 11: brackets at the plot's foot replaced by the strip under the band; B1 (under the interchange line), B3 (under one line).
+- Round 12: V2 rounded junctions, V3 rounded with five tracks, V4 rounded with a finer line, V5 rounded with station bars.
 
 ## Replaced
+- The vessel band R2a with outline O1 (gut capillary fan, spindle lanes, RA chamber, lit and shaded) and the brackets at the plot's foot: eaf36059, with the bracket floor fix 92b1d727.
 - The Tests chart before this (the 2D copy: legend, LIVER band, brackets with pills, the three readings under it): `ProfilePane.tsx` at f50326469. Its model
   (`src/ui/tests/profile/model.ts`) still draws the pane where the box is too short for the slide chart (a paired pane), and its words feed the screen reader label.

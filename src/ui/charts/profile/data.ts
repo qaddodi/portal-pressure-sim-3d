@@ -2,6 +2,7 @@
 // readings the tiles print (src/engine/hales/portal/fingerprint.js: pv, whvp, fhvp, ivc, ra, int, cv, hvpg, ppg, eus, `at.P` the node pressures, tipsFlow / dipsFlow):
 // the engine's 'sequence' answer carries one per slide (src/ui/talk/slide-states.ts), a live frame gives the same readings (fpFromFrame).
 import { tenthGap } from '../../../engine/hales/core/gap.js';
+import { NODES } from '../../../engine/hales/portal/topology.js';
 import type { EngineFrame } from '../../../engine/hales/host/protocol.d.ts';
 import { bakedHealthy } from '../baked/store.ts';
 import { engine } from '../../../engine/index.ts';
@@ -30,10 +31,13 @@ export function beforeOf(from: boolean | string | null | undefined, o: { slides:
 }
 
 /** A live engine frame as the fingerprint keys the profile reads (the frame holds the readings of the model as it stands, eased). */
+// (the EUS needle's two veins, read as the engine's fingerprint reads them)
+const LPV = (NODES as { id: string }[]).findIndex((n) => n.id === 'LPV'), LHV = (NODES as { id: string }[]).findIndex((n) => n.id === 'LHV');
 export function fpFromFrame(f: Pick<EngineFrame, 'P' | 'Pf' | 'metrics'>): Fp {
   const m = f.metrics as unknown as Record<string, any>, P = f.Pf || f.P;
   return {
     pv: m.pv, whvp: m.whvp, fhvp: m.fhvp, hvpg: tenthGap(m.whvp, m.fhvp, m.hvpg), ra: m.vitals?.ra ?? m.ra, ivc: m.ivc, ppg: tenthGap(m.pv, m.ivc, m.ppg),
+    eus: P ? tenthGap(P[LPV]!, P[LHV]!, P[LPV]! - P[LHV]!) : null,
     tipsFlow: m.tips ? m.tips.flow : null, dipsFlow: m.dips ? m.dips.flow : null,
     at: { P },
   } as Fp;

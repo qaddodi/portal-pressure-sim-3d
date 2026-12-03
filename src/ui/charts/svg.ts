@@ -75,7 +75,9 @@ export function frameSvg(f: Frame, id = 'c'): string {
           const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
           const m = (e: number) => q.reduce((a, v) => a + cs[v * 4 + e]!, 0) / 4, c: Rgba = [m(0), m(1), m(2), m(3)];
           if (c[3] <= 0.004) continue;
-          out.push(`<path d="${poly([s.xs[i]!, s.ys[q[0]!]!, s.xs[i + 1]!, s.ys[q[1]!]!, s.xs[i + 1]!, s.ys[q[2]!]!, s.xs[i]!, s.ys[q[3]!]!])}Z"${fillAttr(c)}/>`);
+          // (an opaque cell reaches 0.6 px into the next column, so two cells' smoothed edges never leave a light hairline between them on paper; a see-through one would double there)
+          const x1 = s.xs[i + 1]! + (c[3] >= 0.999 && i + 2 < C ? 0.6 : 0);
+          out.push(`<path d="${poly([s.xs[i]!, s.ys[q[0]!]!, x1, s.ys[q[1]!]!, x1, s.ys[q[2]!]!, s.xs[i]!, s.ys[q[3]!]!])}Z"${fillAttr(c)}/>`);
         }
         break;
       }
