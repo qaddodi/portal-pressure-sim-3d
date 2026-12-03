@@ -55,7 +55,7 @@ test('the card-zoom class names the zoom reads are the ones every card wears (th
 
 // ── a landed zoom is laid out at its real size: nothing is scaled at rest, so every browser draws it natively (card-zoom-settle.ts) ──
 import { createClock } from '../src/clock/frame.ts';
-import { createCardZoom } from '../src/ui/cards/card-zoom.ts';
+import { createCardZoom, LAID_ZOOM } from '../src/ui/cards/card-zoom.ts';
 import { settleByZoom, unsettle, grown, SETTLE_TOL } from '../src/ui/cards/card-zoom-settle.ts';
 
 type Style = ReturnType<typeof styl>;
@@ -116,7 +116,7 @@ test('settleByZoom: a ladder cell (a zoom of its own), a carrier it cannot read,
   for (const p of [a, b, c]) assert.equal(p.carrier.style.v.zoom, undefined, 'nothing was changed');
 });
 
-test('the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing', async () => {
+test('the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing', { skip: !LAID_ZOOM && 'the swap is off (LAID_ZOOM)' }, async () => {
   let t = 1000, cb: ((t: number) => void) | null = null;
   const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
   const tick = (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); };
@@ -212,4 +212,24 @@ test('settleByZoom puts everything back when the zoomed card wraps its words dif
     assert.equal(!!got, ok, lines === 1 ? 'the same layout settles' : 'a reflow is refused');
     if (!ok) { assert.equal(pg.carrier.style.v.zoom, undefined); assert.match(pg.carrier.style.v.transform ?? '', /^translate3d\(/); }
   }
+});
+
+// Mohammad, 3 Dec 2026: "once the zoom is done it glitches out it moves out of view". While the swap is off, a landed card is exactly the glide's last frame: nothing is written after it lands.
+test('with the swap off a landed zoom writes nothing after the glide ends: the card stands where the last frame put it', async () => {
+  assert.equal(LAID_ZOOM, false, 'the swap stays off until a real WebKit pass shows it seamless');
+  let t = 1000, cb: ((t: number) => void) | null = null;
+  const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
+  const tick = (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); };
+  const zoom = createCardZoom(clock);
+  const pg = page({ rest: REST });
+  const mark = { dataset: {} as Record<string, string | undefined> };
+  assert.equal(zoom.open({ focus: [pg.card as never], others: [], area: { left: 0, top: 0, width: 1180, height: 746 }, layout: 'short', mark }), true);
+  for (let i = 0; i < 80 && mark.dataset.cardZoom !== 'up'; i++) tick(16);
+  assert.equal(mark.dataset.cardZoom, 'up');
+  const last = { ...pg.card.style.v }, carrier = { ...pg.carrier.style.v };
+  for (let i = 0; i < 10; i++) tick(16);
+  assert.deepEqual(pg.card.style.v, last, 'the card is as the last glide frame left it');
+  assert.deepEqual(pg.carrier.style.v, carrier, 'the carrier is untouched');
+  assert.equal(pg.carrier.style.v.zoom, undefined);
+  assert.ok(parseFloat(pg.card.style.v.scale ?? '1') > 1.19, 'still a scale');
 });

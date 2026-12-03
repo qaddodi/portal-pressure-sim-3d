@@ -32,6 +32,15 @@ export function layoutSig(root: Walk): Sig | null {
   }
   return out;
 }
+/** The first box (index) where two signatures part, and how: 'lines' (a different number of lines) or 'box'. For the audit's note on a card that stayed a scale. */
+export function firstDiff(a: Sig, b: Sig, tol = 0.004): string {
+  if (a.length !== b.length) return `count ${a.length / 5}/${b.length / 5}`;
+  for (let i = 0; i < a.length; i += 5) {
+    if (a[i + 4] !== b[i + 4]) return `lines@${i / 5} ${a[i + 4]}/${b[i + 4]}`;
+    for (let j = 0; j < 4; j++) if (Math.abs(a[i + j]! - b[i + j]!) > tol) return `box@${i / 5}.${j} ${a[i + j]!.toFixed(4)}/${b[i + j]!.toFixed(4)}`;
+  }
+  return 'same';
+}
 /** Whether two signatures are one layout: the same boxes within `tol` of the card's size (0.4 percent, about a pixel), the same number of lines in each. */
 export function sameLayout(a: Sig, b: Sig, tol = 0.004): boolean {
   if (a.length !== b.length) return false;
@@ -54,14 +63,17 @@ export const grown = (rest: Box, c: Cur, cx: number, cy: number): Box => ({
 });
 
 /** Lays the cards out at their zoomed size and takes their scale off, or returns null having changed nothing (what it could not place is put back). `dpr` snaps the final place to a device pixel. */
+/** Why the last settle did or did not lay the cards out ('ok', or what stopped it): a diagnostic the zoom writes on the page (body[data-zoom-laid]) for the audit. */
+export let settleWhy = '';
 export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: number, dpr?: number): Settled | null {
+  settleWhy = 'none';
   if (!(c.s > 1) || groups.length === 0) return null;
   const carriers: { pos: El; group: Group; x: number; y: number; was: string; wasTransition: string; written: string; prevX: number; prevLeft: number; prevY: number; prevTop: number }[] = [];
   for (const g of groups) {
     const pos = g.els[0]?.closest?.('.dk-pos') ?? null;
-    if (g.unit !== 1 || !pos || !pos.style.getPropertyValue || carriers.some((k) => k.pos === pos)) return null;
+    if (g.unit !== 1 || !pos || !pos.style.getPropertyValue || carriers.some((k) => k.pos === pos)) { settleWhy = g.unit !== 1 ? 'cell' : 'carrier'; return null; }
     const was = pos.style.getPropertyValue('transform'), m = TRANSLATE3D.exec(was);
-    if (!m) return null;
+    if (!m) { settleWhy = 'carrier-spelling'; return null; }
     carriers.push({ pos, group: g, x: +m[1]!, y: +m[2]!, was, wasTransition: pos.style.getPropertyValue('transition'), written: '', prevX: NaN, prevLeft: NaN, prevY: NaN, prevTop: NaN });
   }
   const place = (k: (typeof carriers)[number]) => {
@@ -101,16 +113,17 @@ export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: n
       const want = grown(k.group.rest, c, cx, cy), at = readRect(k.group.els[0]!);
       worst = Math.max(worst, Math.abs(want.left - at.left), Math.abs(want.top - at.top), Math.abs(at.width - want.width) - 0.005 * want.width);
     }
-    if (!(worst <= SETTLE_FAIL)) { undo(); return null; }
+    if (!(worst <= SETTLE_FAIL)) { settleWhy = 'place'; undo(); return null; }
   }
   // (the place on a whole device pixel of the glass: a card at a half pixel is resampled, snap-px.ts. The glass place is s times the carrier's.)
   for (const k of carriers) { k.x = snapPx(k.x * c.s, dpr) / c.s; k.y = snapPx(k.y * c.s, dpr) / c.s; place(k); }
   // (the zoomed card is the resting card made larger, line for line: a card whose words wrapped differently at the larger size is put back and stays a scale, never a reflowed card)
-  for (const k of carriers) {
+  for (const [gi, k] of carriers.entries()) {
     if (!k.group.sig) continue;
     const now = layoutSig(k.group.els[0]!);
-    if (!now || !sameLayout(k.group.sig, now)) { undo(); return null; }
+    if (!now || !sameLayout(k.group.sig, now)) { settleWhy = now ? `layout:g${gi}:${firstDiff(k.group.sig, now)}` : 'layout:none'; undo(); return null; }
   }
+  settleWhy = 'ok';
   return { carriers: carriers.map(({ pos, was, wasTransition, written }) => ({ pos, was, wasTransition, written })), scaled };
 }
 

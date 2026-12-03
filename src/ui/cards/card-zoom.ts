@@ -12,9 +12,12 @@ import { easeArrive } from '../../clock/tween.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS } from '../surface/gesture.ts';
-import { settleByZoom, unsettle, layoutSig, type Settled, type Sig } from './card-zoom-settle.ts';
+import { settleByZoom, settleWhy, unsettle, layoutSig, type Settled, type Sig } from './card-zoom-settle.ts';
 export { zoomKOf, onZoomK } from './zoom-k.ts';
 
+/** Whether a landed zoom swaps its scale for a real-size layout (card-zoom-settle.ts).
+ *  OFF (3 Dec 2026, Mohammad: "once the zoom is done it glitches out it moves out of view"): the card stays the scale the glide ended on until the swap is proven seamless. */
+export const LAID_ZOOM = false;
 export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = 520, SHUT_MS = 440;
 export { easeArrive };   // (2D's --ease-arrive: the one curve, clock/tween.ts)
 
@@ -95,7 +98,7 @@ export function createCardZoom(clock: Clock = theClock) {
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
   const landed = () => {
     if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
-    if (st && !st.closing) layOut(st);
+    if (LAID_ZOOM && st && !st.closing) layOut(st);
   };
   // The glide in has landed: the cards are laid out at their zoomed size and carry no scale (card-zoom-settle.ts). A cell of a grid stays a scale.
   function layOut(z: NonNullable<typeof st>) {
@@ -103,6 +106,7 @@ export function createCardZoom(clock: Clock = theClock) {
     const groups = z.riders.map((r) => ({ els: r.els, rest: r.rest, unit: r.unit, sig: r.sig }));
     z.laid = settleByZoom(groups, z.cur, z.cx, z.cy, globalThis.devicePixelRatio || 1);
     // (it took the scale off while it tried: a card it could not lay out stays a scale)
+    if (z.mark) z.mark.dataset.zoomLaid = settleWhy;
     if (!z.laid) paint();
   }
   // Back to a scale, exactly where the laid-out cards stand, before they glide home or the zoom ends.
@@ -131,7 +135,7 @@ export function createCardZoom(clock: Clock = theClock) {
     s.veil?.classList.remove('on');
     // (a carrier the zoom wrote flat goes back to the spelling it had, unless the layout has written it again since)
     for (const f of s.flat) if (f.el.style.getPropertyValue?.('transform') === f.now) f.el.style.setProperty('transform', f.was);
-    if (s.mark) { delete s.mark.dataset.cardZoom; delete s.mark.dataset.zoom2d; }
+    if (s.mark) { delete s.mark.dataset.cardZoom; delete s.mark.dataset.zoom2d; delete s.mark.dataset.zoomLaid; }
     if (s.cell) { s.cell.cell.removeAttribute('data-zoomed'); s.cell.card?.removeAttribute('data-cell-zoom'); }
     zoomKRelease(s.held);   // (last: the charts draw sharp at the zoomed size until the cards are home)
   }
