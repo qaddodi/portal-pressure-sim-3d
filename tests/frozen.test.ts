@@ -65,11 +65,15 @@ test('on a real repository: a raise is caught against the fork point, a trailer 
   assert.deepEqual(checkFrozen(dir, only).problems, [], 'with the trailer in a commit since the fork');
   const lone = mkdtempSync(`${tmpdir()}/frozen-none-`);
   execFileSync('git', ['init', '-q'], { cwd: lone });
-  assert.deepEqual(checkFrozen(lone, only), { problems: [], base: '' }, 'nothing to compare with says so and reports nothing');
+  // (review 3 Dec, CH-04: a check that could not run fails closed; PPS_SKIP_GIT=1 is the one deliberate skip)
+  const none = checkFrozen(lone, only, {});
+  assert.equal(none.base, ''); assert.equal(none.problems.length, 1, 'nothing to compare with is a problem, never a pass');
+  assert.ok(none.problems[0]!.includes('could not run'));
+  assert.deepEqual(checkFrozen(lone, only, { PPS_SKIP_GIT: '1' }), { problems: [], base: '', skipped: true }, 'skipped only on purpose');
 });
 
 test('the lint runs the freeze and the grep ratchet, so the pre-push sees them', () => {
   const lint = readFileSync('scripts/lint.mjs', 'utf8');
-  assert.ok(lint.includes("import { checkFrozen } from './frozen.mjs'") && lint.includes('checkFrozen(root)'));
+  assert.ok(lint.includes("import { checkFrozen, skipGit } from './frozen.mjs'") && lint.includes('checkFrozen(root)'));
   assert.ok(lint.includes('judgeGreps(countAll(root), readAllowance())'));
 });

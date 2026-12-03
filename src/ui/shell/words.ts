@@ -9,6 +9,8 @@ export const SETTLED = 'Settled to equilibrium.';
 /** 2D: src/ui/keyboard.js ([ and ]) */
 export const speedToast = (lapse: boolean, long: string, v: number) => (lapse ? `Time-lapse ${long}` : `Speed ${v}×`);
 /** 2D: src/ui/keyboard.js (L) */
+/** The lens button where the view draws one lens only: the button is dimmed and a press says why (3 Dec review 06 B-21). */
+export const lensFixed = (name: string) => `${name} is the only coloring in this view.`;
 export const lensToast = (name: string, note: string) => `Colored by ${name.charAt(0).toLowerCase()}${name.slice(1)}. ${note}.`;
 /** 2D: src/ui/palette.js */
 export const noMatch = (q: string) => (q ? `Nothing matches “${q}”.` : 'No commands yet.');

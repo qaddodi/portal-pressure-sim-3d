@@ -80,10 +80,8 @@
 .cmp-seg { padding: 0; border-radius: 0; background: none; gap: 4px; }
 .cmp-seg button, .cmp-seg button[aria-pressed="true"] { position: relative; background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-weight: 500; transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
 .cmp-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-.cmp-seg button::before { content: ''; position: absolute; inset: -6px -2px; }   /* (32 px tall + 12 = 44) */
 /* the Compare banner's "Table" button, an action: words in the accent */
 .cmp-table-btn { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 6px; position: relative; color: var(--accent-ink, var(--accent)); }
-.cmp-table-btn::before { content: ''; position: absolute; inset: -6px -2px; }
 
 /* ── the findings tool's marks and choices (.fr-mark, .fr-rc): words ── */
 .fr-mark { border: 0; border-radius: 0; background: none; padding-inline: 0; }

@@ -184,8 +184,10 @@ test('the screen-reader caption and the beat card header: the PSG with its targe
   assert.equal(beatHero(8, 14.5, null, null).hero.k, 'HVPG');
 });
 
-test('a slide\'s words and cards: a reading taken through the hepatic vein reads "Use the PSG" at a state with a stent, and a ladder, a plane and a menu chip leave the HVPG out', () => {
+test('a slide\'s cards: a reading taken through the hepatic vein reads "Use the PSG" in a tile at a state with a stent (never inside a sentence), and a ladder, a plane and a menu chip leave the HVPG out', () => {
   assert.equal(valueText('hvpg', STENTFP as never), PSG.instead);
+  // (inside a sentence a tile's word broke it, "The HVPG falls to Use the PSG": review 3 Dec L-01; tests/prose-tokens.test.ts holds every slide's words to it)
+  assert.ok(!valueText('hvpg', STENTFP as never, false, 'prose').includes(PSG.instead));
   assert.notEqual(valueText('hvpg', OPENFP as never), PSG.instead);
   assert.equal(gapOf(STENTFP as never).hvpg, PSG.instead);
   assert.equal(ladderRows(['hvpg', 'pv'], STENTFP as never)[0]!.value, null);

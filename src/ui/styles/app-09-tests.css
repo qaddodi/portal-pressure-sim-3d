@@ -48,7 +48,7 @@
    rating at the right end of that row, then the change said short ("▲ 7.5 from 5.0": its word and unit fold away, the unit is beside the value). */
 .pz.stack .pz-data { gap: 6px; padding-top: 10px; padding-inline: 10px; }
 .pz.stack .pz-data .pz-tiles { gap: 6px; }
-.pz.stack .pz-data .pz-tiles .pz-tile { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: center; justify-items: center; align-items: baseline; gap: 0 6px; padding: 4px 9px 5px; border-radius: 11px; }
+.pz.stack .pz-data .pz-tiles .pz-tile { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: center; justify-items: center; align-items: baseline; gap: 0 6px; padding: 4px 9px 5px; border-radius: var(--r-inner); }
 .pz.stack .pz-data .pz-tiles .pzt-k { grid-area: 1 / 1 / 2 / -1; }
 .pz.stack .pz-data .pz-tiles .pzt-d { grid-area: 3 / 1 / 4 / -1; }
 .pz.stack .pz-data .pz-tiles .pzt-vu { grid-area: 2 / 1; }
@@ -103,7 +103,7 @@
    rows of bar (the top row is the name and the tools only). When the bar compacts to keep one row, its short name
    ("Decomp. cirrhosis") on up to two 12 px lines, as on an upright phone. (main.js steps data-fit up until the row fits.) */
 :where(:root[data-layout="phone-side"]) .topbar[data-fit] .tb-id .menu-btn .scenario-v { max-width: none; overflow: visible; text-overflow: clip; }
-:where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .tb-id .menu-btn .scenario-v { max-width: 150px; white-space: normal; text-wrap: balance; font-size: 12px; line-height: 1.15; }
+:where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .tb-id .menu-btn .scenario-v { max-width: 150px; white-space: normal; text-wrap: balance; font-size: var(--t-cap); line-height: 1.15; }
 :where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-l { display: none; }
 :where(:root[data-layout="phone-side"]) .topbar:not(.two-rows):not([data-fit="0"]) .scenario-v .sn-s { display: inline; }
 :where(:root[data-layout="phone-side"]) .topbar .lg-title { display: none; }   /* (the key keeps its caption and its numbers: the bar compacts, or takes two rows, instead) */
@@ -167,7 +167,7 @@
 .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); --hv-bg: var(--text); --hv-bd: transparent; }   /* (the hover rule above sets --hv-bg at the same weight: this one comes after it, so the pressed pill keeps its own fill under the pointer) */
 @media (pointer: coarse) { .vdock :is(.tl-ff, .tl-pin)::after { content: ''; position: absolute; inset: -2px; } }   /* (Jump ahead and Compare: a 40 px tap area, 4 px stays clear between neighbours) */
 .vdock .timeline { gap: 8px; }
-.vdock .tl-time { flex: none; min-width: 3.4em; font-size: var(--fs-14); font-weight: 600; color: var(--text-2); text-align: right; }
+.vdock .tl-time { flex: none; min-width: 3.4em; font-size: var(--t-lab); font-weight: 600; color: var(--text-2); text-align: right; }
 /* Readouts: wide enough that a unit never clips. */
 @media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(440px, 38vw, 580px); } }
 .metric .v .unit { flex: none; overflow: visible; }
@@ -311,7 +311,7 @@
 .pz.pz-wide .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--grab-w); height: var(--grab-h); translate: -50% -50%; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
 /* (The tucked readings' edge says what is behind it: "Readings" beside the handle, so the 24 px step reads as a tab to pull, not an empty stray plate (ascites 3 to 5). Opened, the lip is the card's foot and the handle stands alone as before.) */
 .pz.pz-wide .pz-data:not(.tool-open) + .pz-lip::after { left: calc(50% - 38px); }
-.pz.pz-wide .pz-data:not(.tool-open) + .pz-lip::before { content: 'Readings'; position: absolute; left: calc(50% - 14px); top: 50%; translate: 0 -50%; font: 600 12px/1 var(--font-ui); letter-spacing: .02em; color: var(--text-2); white-space: nowrap; pointer-events: none; }
+.pz.pz-wide .pz-data:not(.tool-open) + .pz-lip::before { content: 'Readings'; position: absolute; left: calc(50% - 14px); top: 50%; translate: 0 -50%; font: 600 var(--t-cap)/1 var(--font-ui); letter-spacing: .02em; color: var(--text-2); white-space: nowrap; pointer-events: none; }
    /* (as the card leaves, .pz-data.col) */
 /* (The instrument card's header stands the card's padding under its top edge, as before: the box's own top padding is the readings' card's.) */
 /* (The instrument's card: the box below what is out of the readings.) */
@@ -340,8 +340,9 @@
 .pz.pz-wide .pz-text:not(.pz-leave) { pointer-events: auto; }   /* (.pz lets no pointer through, so the teaching card never heard a tap in landscape: it does now, anywhere on it; 5 Nov 2026) */
 .pz.pz-wide .pz-text:not(.pz-leave) { cursor: zoom-in; }
 .pz.pz-wide .pz-data.pz-zoomable > .pz-dh { position: relative; padding-inline: calc(28px / var(--pz-z, 1)); }   /* (a long title wraps before the expand button's corner, 8 px short of it, and stays centered) */
-.pz.pz-wide .pz-data.pz-zoomable > .pz-dh > .pz-zbtn { display: grid; place-items: center; position: absolute; right: calc(-4px / var(--pz-z, 1)); top: 50%; translate: 0 -50%; width: calc(24px / var(--pz-z, 1)); height: calc(24px / var(--pz-z, 1)); margin: 0; padding: 0; border: 0; border-radius: calc(8px / var(--pz-z, 1)); background: none; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
-.pz-zbtn::before { content: ''; position: absolute; inset: calc(-8px / var(--pz-z, 1)) calc(-6px / var(--pz-z, 1)); }
+.pz.pz-wide .pz-data.pz-zoomable > .pz-dh > .pz-zbtn { display: grid; place-items: center; position: absolute; right: calc((8px - var(--hit) / 2) / var(--pz-z, 1)); top: 50%; translate: 0 -50%; width: calc(var(--hit) / var(--pz-z, 1)); height: calc(var(--hit) / var(--pz-z, 1)); margin: 0; padding: 0; border: 0; border-radius: calc(8px / var(--pz-z, 1)); background: none; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
+/* (Enlarge is --hit, 36 with a mouse and 44 on touch, about the glyph's same centre, and its box shows on press: it was 24 px with an invisible ring, 3 Dec review 06 F2) */
+.pz-zbtn:not(:disabled):active { color: var(--text); background: var(--hairline); }
 .pz-zbtn :is(svg, .ic) { width: calc(15px / var(--pz-z, 1)); height: calc(15px / var(--pz-z, 1)); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .pz-zbtn :is(svg, .ic):last-child { display: none; }
 @media (hover: hover) { .pz-zbtn:hover { color: var(--text); background: var(--hairline); } }
@@ -437,7 +438,7 @@
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { min-height: 170px; }
 .pz.stack .pz-dh > span:first-child { min-width: 0; hyphens: manual; text-wrap: balance; }   /* (a phone's title: one short line where it fits, else two balanced lines, never cut with an ellipsis (a 320 px phone had shown "DOPPLER, THE ...")) */
 /* The over-time chart is drawn at its own size in pixels, in the card's small type: its box sets the size (shorter as the card fits). */
-.pz-flowtime { font-size: var(--pz-sm, var(--pz-psm, 12px)); height: var(--ft-h, max(60cqi, 15em)); min-height: 9em; }
+.pz-flowtime { font-size: var(--pz-sm, var(--pz-psm, var(--t-cap))); height: var(--ft-h, max(60cqi, 15em)); min-height: 9em; }
 .pz.stack .pz-flowtime { --ft-h: min(54cqi, 180px); }
 .pz.low .pz-data.has-tool .pz-flowtime { --ft-h: min(48cqi, 140px); min-height: 0; }   /* (a phone on its side: short enough to sit with its tiles, all shown) */
 .pz-flowtime svg { width: 100%; height: 100%; max-height: none; }

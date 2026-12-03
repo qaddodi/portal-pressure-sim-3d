@@ -185,9 +185,9 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Compensated, with CSPH",
    "site": "sin",
-   "title": "In CSPH, a beta-blocker prevented decompensation, mostly ascites",
+   "title": "In CSPH, a beta-blocker prevented decompensation",
    "cite": "Baveno VIII 3.15",
-   "line": "On propranolol, the arm his HVPG fall chose, it is {hvpg}, from {hvpg@predesci}. In PREDESCI, fewer patients on a beta-blocker decompensated, and most of the difference was ascites.",
+   "line": "On propranolol, the arm his HVPG fall chose, his HVPG is {hvpg}, down from {hvpg@predesci}. In PREDESCI, fewer patients on a beta-blocker decompensated, and most of the difference was ascites.",
    "notes": "Colored by the change since placebo, the portal tree cools as propranolol lowers splanchnic inflow. The model has no placebo and no decompensation, so the result is the trial's: decompensation or death in 16% on a beta-blocker against 27% on placebo (hazard ratio 0.51), and for ascites alone a hazard ratio of 0.44. Baveno VIII 3.15: NSBBs, particularly carvedilol, are recommended in compensated cirrhosis with CSPH to prevent decompensation and improve survival.",
    "ask": [
     "What did PREDESCI find, and which decompensation did the beta-blocker mostly prevent?",
@@ -254,7 +254,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a variceal bleed, how much blood to give is a trial question",
    "line": "One unit of packed red cells brings his blood pressure to {map}. His portal vein pressure is {pv}. The transfusion trial asked when to give the next unit.",
-   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the variceal bleeding talk shows it), so this slide shows his blood pressure and heart rate instead.",
+   "notes": "The transfusion trial (Villanueva, N Engl J Med 2013) randomized 921 adults with severe acute upper GI bleeding of any cause, with or without cirrhosis. One arm was transfused when the hemoglobin fell below {fact:hemoglobin.below-7-gdl} (restrictive), the other below {fact:hemoglobin.below-9-gdl} (liberal). The model's hemoglobin does not fall at the moment of the bleed; it falls over hours as plasma refills the circulation (the {talk:variceal-bleed} talk shows it), so this slide shows his blood pressure and heart rate instead.",
    "ask": [
     "Which two transfusion thresholds did the trial compare?",
     "A hemoglobin {fact:hemoglobin.lt-7-gdl} (restrictive) and {fact:hemoglobin.lt-9-gdl} (liberal)."
@@ -303,7 +303,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Variceal bleeding",
    "site": "sin",
-   "title": "A liberal transfusion raised the portal pressure, and survival was lower",
+   "title": "Liberal transfusion raised portal pressure and lowered survival",
    "cite": "Baveno VIII 5.4",
    "line": "Two more units raise his portal vein pressure from {pv@bleed} to {pv}. In the trial, the HVPG rose in the first 5 days only in the liberal arm.",
    "notes": "Each unit expands the intravascular volume while intrahepatic resistance stays the same, so the portal pressure rises; colored by the change since one unit, the whole portal tree warms. Survival at 6 weeks was higher with the restrictive strategy (95% against 91%), and further bleeding was less common. In cirrhosis the benefit was in Child–Pugh A and B; in Child–Pugh C there was no difference (hazard ratio 1.04). Baveno VIII 5.4: transfuse restrictively, to a hemoglobin of {fact:hb.transfuse.target}, individualized to the patient.",
@@ -644,7 +644,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Recurrent ascites",
    "site": "sin",
-   "title": "In recurrent ascites, a covered TIPS improved transplant-free survival",
+   "title": "In recurrent ascites, a covered TIPS improved survival",
    "cite": "Baveno VIII 6.3",
    "line": "The stent lowers her PPG from {ppg@covered} to {ppg}, and the ascites stops reforming: {asc} now.",
    "notes": "With the portal pressure down, the sinusoids no longer filter more than the lymphatics carry. The model does not simulate survival, so the result is the trial's: 1-year transplant-free survival 93% after a covered TIPS against 52% with repeated LVP and albumin. A small, selected group with recurrent ascites, not all refractory ascites. Baveno VIII 6.3: patients with recurrent or refractory ascites should be considered for TIPS.",

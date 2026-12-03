@@ -11,7 +11,7 @@ import { follow, glide, type Glide } from '../menu/motion.ts';
 import { reduced, D_FLIP } from '../a11y/motion.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { ownsDrag, AXIS_AT } from './gesture.ts';
+import { ownsDrag, AXIS_AT, PAGE_BACK_AXIS_RATIO } from './gesture.ts';
 export const PAGE_AWAY = 0.3;   // (how far, as a share of the page's width, what it covers slides back as the page comes in)
 
 export interface Push { pop(v?: number): void; at(): number; popped(): boolean; dispose(): void }
@@ -91,7 +91,7 @@ export function pushPage(page: HTMLElement, away: HTMLElement[], width: number, 
     if (!s.on) {
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
       if (Math.hypot(dx, dy) < AXIS_AT) return;
-      if (!(dx > 0 && dx > Math.abs(dy) * 1.2)) { s = null; return; }   // (a scroll, or a drag the other way: not this page's)
+      if (!(dx > 0 && dx > Math.abs(dy) * PAGE_BACK_AXIS_RATIO)) { s = null; return; }   // (a scroll, or a drag the other way: not this page's)
       run?.stop(); run = null;   // (caught while it is still coming in: the finger takes it from where it stands)
       backTo(1);
       s.on = true; s.x = e.clientX - x; s.t = clock.now();

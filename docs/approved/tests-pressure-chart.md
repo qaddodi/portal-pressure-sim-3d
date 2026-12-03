@@ -13,6 +13,7 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 10 (3:25 PM, on his iPhone): "I don't think it looks good. The schematic on top. Maybe make it more subway like and somehow better".
 - Round 11 (3:44 PM): "Maybe let's put the HVPG and PPG under the subway on top of the graph? Also EUS PPG"; "For EUS PPG I'm ok with PV-HV for this graph no need for branches".
 - Round 12 (4:04 PM): "B2 is good but you wanna mock few variations first". Picked (4:13 PM): "V1".
+- Clinical ruling Q11 (5:52 PM, review 2026-12-03-twelve-prong RULINGS.md): A. "The line shows only after a stent, labelled as the post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."
 
 ## Traits
 - **The chart is the slide card's Gut to Heart chart** (`src/ui/charts/profile/`, its sheet `gut-to-heart.md`): eight stations with whole numbers, PRE / INTRA / POST zones, the
@@ -29,6 +30,9 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
   filled with the card's surface), and the right atrium a larger ring, the end of the line. Sharp 45 degree junctions (V2's rounded ones were not picked).
 - The line wears **the chart line's pressure colours** along its length, flat (no lit or shaded side, no outline).
 - The pane's height is unchanged: the band and the strip take their room from the chart.
+- **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
+  green under 12 and red from 12, and its label reads "PSG 9.0, post-TIPS target <12". The same on every surface the slide card's chart and its pills draw
+  (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's PPG bracket is rated on the same target.
 
 ## Rejected
 - Round 1: A (slide chart under a readings strip), B (readings as a ruled header), C (sums line under the chart): HVPG and PPG must be inside the figure; no red bar.

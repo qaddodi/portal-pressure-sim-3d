@@ -193,7 +193,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "vessel": "PVH_L"
    },
    "kicker": "A patent TIPS",
-   "title": "After a TIPS the intrahepatic portal branches flow toward the stent",
+   "title": "After a TIPS the portal branches flow toward the stent",
    "line": "With a patent TIPS the intrahepatic branches drain toward the stent, so the [left portal vein](lpv) is hepatofugal. Here only the right portal segment before the stent is hepatopetal.",
    "notes": "The stent is the lowest-resistance outflow from the liver, so blood in the left portal vein, much of it hepatic arterial blood that has entered the sinusoids, flows back to the bifurcation and into the stent. Before TIPS this branch was hepatopetal. Here hepatofugal flow is the expected finding, a sign of a patent stent, not of advanced disease. Colored by direction, reversed flow is orange. That segment is short because the stent starts close to the bifurcation. Beyond the stent the right portal branches drain back toward it, hepatofugal like the left. (Lechowicz 2015, Polish Ultrasound Society standards.)",
    "ask": [
@@ -455,7 +455,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "ppg"
    ],
    "kicker": "Summary",
-   "title": "Progressive TIPS stenosis raises the PPG and lowers portal vein velocity",
+   "title": "TIPS stenosis raises the PPG and slows portal flow",
    "line": "The PPG exceeds {fact:ppg.exceed-12-mmhg} at about 40% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at about 50%. At 65% stenosis the PPG is {ppg}.",
    "notes": "Each point is the same patient with slightly more stenosis, the PPG and mean main portal vein velocity plotted against the degree of stenosis. The PPG cut-off is the variceal reference, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring is the 65% stenosis of the preceding slides. After a TIPS for gastric varices, AASLD 2024 does not require a beta-blocker once the gradient is under {fact:gradient.under-12-mmhg}. The velocities are the model's means. (AASLD 2024; McNaughton and Abu-Yousef 2011.)",
    "ask": [

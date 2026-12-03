@@ -57,6 +57,24 @@ test('one primary at most on a surface, and the X is the one close: no file that
   }
 });
 
+test('a surface that draws the X says Done nowhere in it, and a card drawn once per item carries no primary (3 Dec review 06 B-19, B-20, T-03)', () => {
+  // (a surface is the file that draws its X and every file it imports from its own folder down: the stent rows' Done sat in action/stent/StentPanel.tsx, under the action card's X)
+  const imports = (f: string, seen = new Set<string>()): Set<string> => {
+    if (seen.has(f)) return seen;
+    seen.add(f);
+    const dir = f.slice(0, f.lastIndexOf('/'));
+    for (const m of read(f).matchAll(/from '(\.\/[^']+\.tsx?)'/g)) imports(join(dir, m[1]!), seen);
+    return seen;
+  };
+  const xs = walk('src/ui').filter((p) => !p.includes('/debug/') && !p.includes('/surface/') && read(p).includes('<CloseX'));
+  assert.ok(xs.includes('src/ui/action/ActionCard.tsx'), 'the action card draws the one close');
+  for (const x of xs) for (const f of imports(x)) assert.ok(!/>Done<|'Done'|\.done\}/.test(read(f)), `${f}: a Done under ${x}'s X`);
+  // (a card drawn once per item never carries the primary: From readings drew one on every open scenario card, so several stood at once; its steps' own Next stays the one primary)
+  const fr = read('src/ui/readings/copied/from-readings.copied.js'), card = fr.indexOf("'Open as patient'");
+  assert.ok(card > 0 && fr.includes("class: 'fr-card'"), 'the scenario card is where it was');
+  assert.match(fr.slice(fr.lastIndexOf("h('button'", card), card), /ui-b-secondary/, 'Open as patient is secondary on every scenario card');
+});
+
 test('the old button, switch and 2D toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
   const cssFiles = (dir: string, out: string[] = []): string[] => {
     for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) cssFiles(p, out); else if (n.endsWith('.css')) out.push(p); }

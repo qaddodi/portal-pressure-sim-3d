@@ -198,7 +198,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Breathing and straining",
    "site": "sin",
-   "title": "Respiration makes the portal pressure vary from breath to breath",
+   "title": "The portal pressure varies from breath to breath",
    "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The mean portal pressure stays at {pv}, and the HVPG barely moves, from {hvpg@fasting} to {hvpg}.",
    "notes": "Each respiratory cycle changes intrathoracic and intra-abdominal pressure. The model calculates its HVPG from mean pressures. The strip on the trace is a schematic rhythm timed to the model's heart rate, not a modeled ECG. In practice the HVPG is read from the mean over a stable stretch of tracing for the same reason.",
    "ask": [
@@ -222,7 +222,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Breathing and straining",
    "site": "sin",
-   "title": "A Valsalva maneuver raises the portal pressure for as long as it is held",
+   "title": "A Valsalva maneuver raises the portal pressure while held",
    "line": "During a Valsalva maneuver, intrathoracic and intra-abdominal pressure rise: the portal vein pressure climbs and the MAP falls. On release, both return to baseline.",
    "notes": "A Valsalva maneuver is forced expiration against a closed glottis. In the model, when held, the strain builds over 1.5 seconds, and the right atrial pressure rises with the portal vein pressure. The HVPG is lower during the strain, because the same external pressure acts on both veins it is measured across. Recovery after release takes a few seconds. The model does not record a trace of the strain. Neither guideline says what a Valsalva maneuver does to the portal pressure, so these numbers are the model's. The same physiology applies in the second stage of labor, and in coughing or straining in a patient with a hernia.",
    "ask": [

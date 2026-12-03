@@ -12,7 +12,7 @@
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/copied/ease.copied.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { PULL_AWAY_FALLBACK_MS } from './motion.ts';
-import { ownsDrag, AXIS_AT, CLICK_SWALLOW_MS } from './gesture.ts';
+import { ownsDrag, axisFrom, AXIS_AT, CLICK_SWALLOW_MS } from './gesture.ts';
 import { readStyle } from '../layout-snap.ts';
 import { clock } from '../../clock/frame.ts';
 import { releaseTo, type Detent } from './sheet-stops.ts';
@@ -89,7 +89,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     const t = e.touches[0];
     if (!t) return;
     const dx = t.clientX - s.x, dy = t.clientY - s.y;
-    if (dy > 0 && dy >= Math.abs(dx) && !(s.sc && s.scTop > 0)) e.preventDefault();
+    if (dy > 0 && dy > Math.abs(dx) && !(s.sc && s.scTop > 0)) e.preventDefault();   // (a drag at 45° or flatter is the tabs': the one axis rule)
   };
   // (the room the sheet may follow the finger up: to Full, from wherever it stands)
   const upRoom = (h: H) => (h.at === 'full' ? 0 : Math.max(0, h.full - h.h0));
@@ -99,9 +99,10 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     if (e.pointerType === 'mouse' && !(e.buttons & 1)) { end(e); return; }
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (!s.moved) {
-      if (Math.hypot(dx, dy) < MOVE) return;
-      // (sideways: the swipe between the tabs)
-      if (Math.abs(dx) > Math.abs(dy)) { st = null; return; }
+      const axis = axisFrom(dx, dy, MOVE);
+      if (!axis) return;
+      // (sideways: the swipe between the tabs; the one axis rule, so every angle is the pull's or the tabs')
+      if (axis === 'x') { st = null; return; }
       // (the content scrolls: scrolled away from its top, or up at Full)
       if (s.sc && (s.scTop > 0 || (dy < 0 && s.h.at === 'full'))) { st = null; return; }
       s.moved = true; s.m = follow(ty(pos), tag);

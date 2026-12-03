@@ -4,7 +4,7 @@
   display: inline-flex; align-items: center; justify-content: center; width: var(--hit, 36px); height: var(--hit, 36px); margin: -8px -4px -8px 0; padding: 0; border: 0; background: none;
   border-radius: 8px; color: var(--text-3); cursor: pointer; transition: color var(--d-flip) var(--ease-move);
 }
-.wg-flip:hover { color: var(--text); }
+@media (hover: hover) { .wg-flip:hover { color: var(--text); } }
 .wg-flip :is(svg, .sh-ic, .ic) { width: 18px; height: 18px; }   /* (the app's own icon set: Settings sliders on the face, the left arrow on the back; not a refresh arrow, external review #11) */
 
 .wg-back { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }

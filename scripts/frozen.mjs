@@ -89,13 +89,20 @@ export function baseRef(root) {
   return ['origin/claude/project-thread-ge1swr', 'origin/main'].find((b) => git('rev-parse', '--verify', '-q', b)) ?? '';
 }
 
-/** Checks the frozen files in `root` against the fork point with the base branch; returns { problems, base } (base is '' when there is nothing to compare with, and then there are no problems to report). */
-export function checkFrozen(root, files = FROZEN) {
+/** A check that could not run fails, it never passes quietly (review 3 Dec, CH-04: no base branch or no merge-base used to report no problems, so the freeze stopped nothing on a shallow
+ *  or fresh clone). `PPS_SKIP_GIT=1` is the one deliberate way to skip the git-backed checks (a machine with no git history), and the lint says that it skipped them. */
+export const skipGit = (env = process.env) => env.PPS_SKIP_GIT === '1';
+
+/** Checks the frozen files in `root` against the fork point with the base branch; returns { problems, base }. With no base branch or no fork point the check could not run: that is a problem
+ *  (base ''), unless `PPS_SKIP_GIT=1` (then { problems: [], base: '', skipped: true }). */
+export function checkFrozen(root, files = FROZEN, env = process.env) {
   const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null; } };
+  const cannot = (why) => (skipGit(env) ? { problems: [], base: '', skipped: true }
+    : { problems: [`frozen allowances: the check could not run (${why}); fetch it (git fetch origin claude/project-thread-ge1swr), or set PPS_SKIP_GIT=1 to skip the git checks on purpose`], base: '' });
   const base = baseRef(root);
-  if (!base) return { problems: [], base: '' };
+  if (!base) return cannot('no origin/claude/project-thread-ge1swr or origin/main to compare with');
   const fork = (git('merge-base', base, 'HEAD') ?? '').trim();
-  if (!fork) return { problems: [], base: '' };
+  if (!fork) return cannot(`no fork point with ${base} (a shallow clone?)`);
   const raised = raisedPaths(git('log', '--format=%B', `${fork}..HEAD`) ?? '');
   const problems = frozenProblems(files, (f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : null), (f) => git('show', `${fork}:${f}`), raised);
   return { problems, base };

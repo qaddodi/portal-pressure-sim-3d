@@ -420,7 +420,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Varices",
    "site": "sin",
-   "title": "After a bleed, an NSBB and band ligation together prevent rebleeding",
+   "title": "After a bleed, an NSBB with band ligation prevents rebleeding",
    "line": "After a variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
    "notes": "This is secondary prophylaxis (Baveno VIII; AASLD 2024).",
    "ask": [
@@ -461,7 +461,7 @@ const VARICES_DATA: CopiedDeck = {
    "delta": "collat",
    "kicker": "Varices",
    "site": "sin",
-   "title": "Carvedilol at CSPH prevents decompensation, not only bleeding",
+   "title": "Carvedilol at CSPH prevents decompensation, not only bleeds",
    "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers HVPG from {hvpg@collat} to {hvpg}; in primary prophylaxis a fall of {fact:nsbb.response.primary} is a response.",
    "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if the systolic blood pressure stays {fact:pressure.gt-90-mmhg}. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
@@ -514,7 +514,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Other collaterals",
    "site": "sin",
-   "title": "The paraumbilical and rectal veins also decompress the portal system",
+   "title": "Paraumbilical and rectal veins are portosystemic collaterals too",
    "line": "The paraumbilical vein, arising from the left portal vein, and the rectal veins carry portal flow around the liver to systemic veins.",
    "notes": "The paraumbilical veins run in the falciform ligament to the abdominal wall. When they enlarge, dilated veins radiating from the umbilicus form a caput medusae, and a venous hum may be heard over them (Cruveilhier–Baumgarten). Flow runs away from the umbilicus, unlike the cephalad flow of IVC obstruction. The superior rectal vein drains to the portal system and the middle and inferior rectal veins to the systemic, so rectal varices form where they meet; hemorrhoids are vascular cushions and are no more common in portal hypertension. The retroperitoneal veins of Retzius and spontaneous splenorenal shunts carry portal blood to the IVC and the renal veins. These collaterals rarely bleed, but large ones divert portal flow, with its gut-derived ammonia, around the liver and raise the risk of hepatic encephalopathy (HE).",
    "ask": [

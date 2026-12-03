@@ -83,9 +83,10 @@ test('a phone sheet\'s X is a 44 px target and the title does not move for it', 
   const cards = read('src/ui/styles/app-08-cards.css'), thumb = read('src/ui/styles/app-10-thumb-dock.css');
   // (a centred head: the X stands in the head's own 44 px side padding, out of the row, so the title stays centred)
   assert.match(cards, /\.card-head\.card-head \{ position: relative; min-height: 44px; padding: 0 44px !important; justify-content: center; \}/);
-  assert.match(cards, /\.card-head \.card-close\.card-close \{ position: absolute; right: 0; top: 50%; width: 44px; height: 44px;/);
-  // (a tabbed head and every other small control on a phone: an invisible 44 px box centred on the X, so nothing in the row moves)
-  assert.match(thumb, /html\.thumb-ui :is\([^)]*\.card-close[^)]*\)::after \{ content: ''; position: absolute; inset: auto; left: 50%; top: 50%; width: max\(100%, 44px\); height: max\(100%, 44px\)/);
+  assert.match(cards, /\.card-head \.card-close\.card-close \{ position: absolute; right: 0; top: 50%; margin: 0;/);
+  // (the X is the one close, CloseX, the icon Button: 44 px visible on touch by --hit, never an invisible ring; 3 Dec review 06 F1, 09 M14)
+  assert.match(read('src/ui/surface/parts.tsx'), /<Button kind="icon" icon="close"/);
+  assert.doesNotMatch(thumb, /html\.thumb-ui :is\([^)]*\.card-close[^)]*\)::after/);
 });
 
 test('an X standing in the tabbed head row is centred with the tabs: a flex item with no offset left over from the phone head', () => {
@@ -160,14 +161,14 @@ test('the head\'s markup: the 2D classes, the X, and the strip in the row or und
   const html = (p: Record<string, unknown>) => m.renderToStaticMarkup(m.createElement(m.PanelHead, { onClose: () => undefined, ...p }));
 
   const plain = html({ title: 'History', closeLabel: 'Close History' });
-  assert.match(plain, /^<div class="card-head"><h2 class="card-title"><span>History<\/span><\/h2><button type="button" class="ib sf-x card-close" aria-label="Close History"/);
+  assert.match(plain, /^<div class="card-head"><h2 class="card-title"><span>History<\/span><\/h2><button type="button" class="ui-b ui-b-icon sf-x card-close" aria-label="Close History"/);
   assert.doesNotMatch(plain, / hidden[ =>]|tabbed|instr-tabs/);
 
   const items = [{ id: 'drugs', label: 'Drugs', count: 2 }, { id: 'fluids', label: 'Fluids' }, { id: 'procs', label: 'Procedures', count: 0 }];
   const treat = html({ title: 'Treat', className: 'tc-head', meta: { text: '2 running' }, closeLabel: 'Close Treat',
     tabs: { variant: 'text', className: 'treat-tabs', label: 'Treatments', items, value: 'drugs', onPick: () => undefined } });
   // (a text strip starts under the head, as Treat's stood, until the head is measured)
-  assert.match(treat, /^<div class="card-head tc-head" data-tabs="below"><h2 class="card-title"><span>Treat<\/span><\/h2><span class="card-meta">2 running<\/span><button[^>]*class="ib sf-x card-close"[^>]*><svg[^>]*>(?:(?!<\/svg>).)*<\/svg><\/button><\/div><div class="instr-tabs treat-tabs" role="tablist" aria-label="Treatments" data-variant="text">/);
+  assert.match(treat, /^<div class="card-head tc-head" data-tabs="below"><h2 class="card-title"><span>Treat<\/span><\/h2><span class="card-meta">2 running<\/span><button[^>]*class="ui-b ui-b-icon sf-x card-close"[^>]*><svg[^>]*>(?:(?!<\/svg>).)*<\/svg><\/button><\/div><div class="instr-tabs treat-tabs" role="tablist" aria-label="Treatments" data-variant="text">/);
   assert.match(treat, /<button type="button" class="instr-tab" role="tab" data-tab="drugs" aria-selected="true" tabindex="0"><span class="tt-l">Drugs<span class="tt-n on" aria-hidden="true">2<\/span><\/span><\/button>/);
   assert.match(treat, /data-tab="fluids" aria-selected="false" tabindex="-1"><span class="tt-l">Fluids<\/span>/, 'a tab with no count has no count slot');
 
@@ -178,5 +179,5 @@ test('the head\'s markup: the 2D classes, the X, and the strip in the row or und
   // (an icon strip starts in the head row, as Tests' stood: the head is .tabbed and the title steps aside for it)
   assert.match(tests, /^<div class="card-head dock-head tabbed" data-yield="true" data-tabs="head"><h2 class="card-title dock-title"><span>Tests<\/span><span class="dt-l"><\/span><\/h2><span class="card-meta workspace-live" data-state="paused" aria-live="off">Paused<\/span><div class="instr-tabs ws-tabs"/);
   assert.match(tests, /data-tab="doppler" data-slot="2" aria-selected="true" tabindex="-1"[^>]*><svg class="ic ic-doppler"[^>]*><path d="[^"]+"><\/path><\/svg><span class="it-t"><b><span class="it-full">Doppler<\/span><span class="it-short">Dopp<\/span><\/b><\/span>/, 'the slot markers and the two names');
-  assert.match(tests, /<\/div><button type="button" class="ib sf-x card-close workspace-close" aria-label="Close Tests"[^>]*>.*<\/button><\/div>$/, 'the X ends the row');
+  assert.match(tests, /<\/div><button type="button" class="ui-b ui-b-icon sf-x card-close workspace-close" aria-label="Close Tests"[^>]*>.*<\/button><\/div>$/, 'the X ends the row');
 });

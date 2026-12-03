@@ -6,8 +6,8 @@
   "weight": 1
  },
  "src/ui/action/stent/stent-editor.css": {
-  "px-size": 7,
-  "fs-token": 8
+  "px-size": 6,
+  "fs-token": 7
  },
  "src/ui/cards/back/flip.css": {
   "s-token": 1
@@ -16,7 +16,6 @@
   "fs-token": 2
  },
  "src/ui/charts/stent/stent.css": {
-  "px-size": 1,
   "fs-token": 1
  },
  "src/ui/css3d-over-2d.css": {
@@ -38,20 +37,17 @@
   "px-size": 3
  },
  "src/ui/styles/app-01-chrome.css": {
-  "px-size": 1,
-  "fs-token": 1
+  "px-size": 1
  },
  "src/ui/styles/app-02-controls.css": {
-  "fs-token": 31,
-  "tracking": 3
+  "tracking": 1
  },
  "src/ui/styles/app-03-layouts.css": {
-  "px-size": 2,
   "weight": 1,
   "fs-token": 1
  },
  "src/ui/styles/app-04-presenter.css": {
-  "px-size": 3,
+  "px-size": 2,
   "weight": 3,
   "s-token": 57
  },
@@ -72,12 +68,11 @@
   "fs-token": 3
  },
  "src/ui/styles/app-08-cards.css": {
-  "px-size": 2,
-  "fs-token": 2
+  "px-size": 2
  },
  "src/ui/styles/app-09-tests.css": {
-  "px-size": 3,
-  "fs-token": 5,
+  "px-size": 1,
+  "fs-token": 4,
   "s-token": 14,
   "tracking": 10
  },

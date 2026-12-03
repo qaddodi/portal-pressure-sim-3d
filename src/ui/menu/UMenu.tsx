@@ -427,7 +427,7 @@ export function UMenu() {
         <section className="um-col" data-col="patients" id="umcol-patients" role="tabpanel" aria-labelledby="umtab-patients">
           <Fade as="div" axis="y" className="um-g um-fr" on={frShown}><ul><li>
             <button type="button" className="um-row um-fromread" data-k="from-readings" onClick={() => { close(); openFromReadings(); }}>
-              <I n="rewind" className="um-play" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></button>
+              <I n="rewind" className="um-play um-frg" /><span className="um-t">From readings</span><span className="um-m">Work backward</span></button>
           </li></ul></Fade>
           {groups.map((g) => (
             <Fade key={g.group} as="div" axis="y" className="um-g" on={!hiddenGroup(g.patients.map((p) => 'p:' + p.id), shownT)}>

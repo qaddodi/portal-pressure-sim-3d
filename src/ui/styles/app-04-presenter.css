@@ -287,7 +287,7 @@
 .pz-unit { text-transform: none; letter-spacing: normal; }   /* (a unit in a title: "mL/day", never "ML/DAY"; title-units.js) */
 .pz-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: clamp(8px, calc(1.2 * var(--pzh)), 14px); }
 .pz-tiles[data-n="0"] { display: none; }   /* (a ladder alone: its brackets give the HVPG and PPG) */
-.pz-tile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2em; container-type: inline-size; padding: clamp(10px, calc(1.5 * var(--pzh)), 18px) clamp(12px, calc(1.6 * var(--pzh)), 20px); border-radius: clamp(12px, calc(1.6 * var(--pzh)), 18px); background: var(--surface-2); border: 2px solid transparent; min-width: 0; transition: none; }
+.pz-tile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2em; container-type: inline-size; padding: clamp(10px, calc(1.5 * var(--pzh)), 18px) clamp(12px, calc(1.6 * var(--pzh)), 20px); border-radius: var(--r-inner); background: var(--surface-2); border: 2px solid transparent; min-width: 0; transition: none; }
 /* No tile is marked as the one a slide is about (17 Oct, Mohammad): every tile looks the same, the sentence's pill points at it.
    (A ring read as "selected", a top accent line as stock generated design, greying the others he did not like.) */
 .pz-tile .pzt-r { transition: none; }
@@ -407,13 +407,13 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz.stack .pz-panel[data-visual="outline"] .pz-kick { justify-content: flex-start; margin-top: 0; }
 .pz.stack .pz-panel .pz-dtitle::after { margin-left: 0; }
 .pz-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, calc(2 * var(--pzh)), 26px); }
-.pz-cell { display: flex; flex-direction: column; gap: clamp(4px, calc(.8 * var(--pzh)), 10px); padding: clamp(10px, calc(1.6 * var(--pzh)), 20px) clamp(12px, calc(1.6 * var(--pzh)), 20px) clamp(6px, calc(1 * var(--pzh)), 12px); border-radius: clamp(12px, calc(1.8 * var(--pzh)), 20px); background: var(--surface-2); min-width: 0; }
+.pz-cell { display: flex; flex-direction: column; gap: clamp(4px, calc(.8 * var(--pzh)), 10px); padding: clamp(10px, calc(1.6 * var(--pzh)), 20px) clamp(12px, calc(1.6 * var(--pzh)), 20px) clamp(6px, calc(1 * var(--pzh)), 12px); border-radius: var(--r-inner); background: var(--surface-2); min-width: 0; }
 /* (A long site name, POSTSINUSOIDAL, in a narrow cell steps its size down to fit the cell rather than run out of it.) */
 .pz-cell { container-type: inline-size; }
 .pz-cell .pz-kick { font-size: min(var(--s-cap), 8.4cqi); }
 .pz.stack .pz-cell .pz-kick { font-size: min(var(--s-lab), 8.4cqi); letter-spacing: var(--caps-ls); white-space: nowrap; }
 .pz-cell-k { display: flex; align-items: baseline; gap: 0 .6em; flex-wrap: nowrap; }   /* (the site and the cause on one row, the cause stepping down to fit: presenter.js fitRow) */
-.pz-cell-k .pz-kick { flex: none; white-space: nowrap; font-size: max(min(var(--s-cap), 6.4cqi), calc(12.02px / var(--pz-fit, 1))); }   /* (never under 12 px on the screen: a short Mac window zooms the six ladders down by --pz-fit, and the site tag went to 9 px there) */
+.pz-cell-k .pz-kick { flex: none; white-space: nowrap; font-size: max(min(var(--s-cap), 6.4cqi), calc(var(--t-cap) / var(--pz-fit, 1))); }   /* (never under 12 px on the screen: a short Mac window zooms the six ladders down by --pz-fit, and the site tag went to 9 px there) */
 .pz-cell-k .pz-cell-t { flex: none; white-space: nowrap; }
 .pz-cell-k.under { flex-wrap: wrap; }   /* (a cause too wide for the room beside its site even at 12 px goes under it, whole, rather than out of the card: presenter.js fitRow) */
 .pz.stack .pz-cell-k .pz-kick { font-size: min(var(--s-lab), 6.4cqi); letter-spacing: var(--caps-ls); }
@@ -457,7 +457,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 /* (A card never scrolls, in any direction: a table that is too wide or too tall is zoomed by the card's fit (presenter.js overflowOf reads its
    sideways overflow), never scrolled inside its card, and what a finger or a trackpad might pan is clipped. Mohammad, 25 Oct: on an iPad
    on its side the summary table "scrolls right and left. They should not ever scroll.") */
-.pz-table { overflow: hidden; border: 1px solid var(--border); border-radius: clamp(12px, calc(1.8 * var(--pzh)), 20px); }
+.pz-table { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-inner); }
 .pz-table table { width: 100%; border-collapse: collapse; font: 500 var(--s-body)/1.25 var(--font-ui); }
 .pz-table th, .pz-table td { padding: .55em .75em; text-align: left; vertical-align: middle; }
 .pz-table thead th { background: var(--surface-2); font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }   /* (a heading wraps between its words when the card is tight; it never breaks inside one) */
@@ -521,7 +521,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 /* A phone (and an upright tablet) fits the table to its width, one compact line per row: the name (under its heading, in the site's colour, where the row starts one), the value columns,
    then ascites as a narrow last column; a note goes on a small line under. The column heads stay in view.
    --nc: the number of value columns; --asc-w: the ascites column (0 when there is none). */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table { overflow: clip; border-radius: 12px; }   /* (clip, not hidden: the heads still stick to the card) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table { overflow: clip; border-radius: var(--r-inner); }   /* (clip, not hidden: the heads still stick to the card) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody { display: block; }
@@ -532,7 +532,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead tr { background: var(--surface-2); border-radius: 12px 12px 0 0; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead tr { background: var(--surface-2); border-radius: var(--r-inner) var(--r-inner) 0 0; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th { padding: .7em 1px; font-size: var(--s-cap); line-height: 1.15; letter-spacing: 0; overflow-wrap: normal; white-space: normal; text-align: center; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th:first-child { text-align: left; padding-left: 10px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th:not(.num):not(:first-child):not(.ah) { display: none; }

@@ -257,7 +257,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A 1 L blood loss lowers the portal pressure",
    "line": "A 1 L blood loss lowers the blood pressure to {map} and raises the heart rate to {hr}. Less volume means less portal inflow: the portal pressure falls to {pv}.",
-   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the Acute variceal bleeding talk shows this beat by beat, with the transfusion target of {fact:hb.transfuse.target}). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
+   "notes": "Blood loss also lowers the cardiac output, and pressures fall along the whole portal system. The heart rate and the arterial pressure show the loss first; the hemoglobin lags for hours, until fluid shifts into the vessels (the {talk:variceal-bleed} talk shows this beat by beat, with the transfusion target of {fact:hb.transfuse.target}). A healthy circulation tolerates the same 1 L better, because its arteries can still constrict.",
    "ask": [
     "Why does the portal pressure fall during hemorrhage?",
     "A lower blood volume means a lower portal inflow."

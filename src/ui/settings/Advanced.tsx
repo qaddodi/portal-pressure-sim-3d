@@ -4,7 +4,7 @@
 // tiles; advanced.css). The rows, words, ranges, steps and defaults are advanced.generated.ts.
 // A change edits the patient's settings (action/params.ts updateParams: one History entry per gesture, as in 2D) and the engine answers; no number is worked out here.
 // It is a page of the Settings menu (2D opened it in the side panel, which the 3D app does not have).
-import { useState, useRef, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { I } from '../shell/icons.tsx';
 import { currentParams, updateParams, useParamsTick } from '../action/params.ts';
 import { sendAction } from '../action/send.ts';
@@ -24,13 +24,12 @@ const OPEN_KEY = 'pps.chartOpen3';
 const shutNow = (): Set<string> => { try { const v = JSON.parse(prefs.getItem(OPEN_KEY) || '[]'); return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []); } catch { return new Set(); } };
 const remember = (id: string, open: boolean) => { const s = shutNow(); if (open) s.delete(id); else s.add(id); try { prefs.setItem(OPEN_KEY, JSON.stringify([...s])); } catch { /* storage unavailable */ } };
 
-/** 2D util.js infoButton: the text on hover; on a touch screen a tap opens it under its row. */
+/** 2D util.js infoButton: the text on hover; every press (a finger, a click, Enter or Space) opens it under its row and a second shuts it
+ *  (3 Dec review 06 B-22: a Mac's click and keys did nothing). */
 function Info({ text, open, onToggle }: { text: string; open: boolean; onToggle: () => void }) {
-  const touch = useRef(false);
   return (
     <button type="button" className="info-i" aria-label={text} title={text} aria-expanded={open}
-      onPointerDown={(e) => { touch.current = e.pointerType === 'touch' || e.pointerType === 'pen'; }}
-      onClick={(e) => { if (!touch.current && !matchMedia('(hover: none)').matches) return; e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></button>
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></button>
   );
 }
 const InfoText = ({ text }: { text: string }) => <div className="ac-info"><div><p>{text}</p></div></div>;

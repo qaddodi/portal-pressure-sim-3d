@@ -4,6 +4,7 @@ import { chunkProblem, retryFailedChunks } from '../../boot/lazy-retry.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { noteFault } from '../../boot/crash-net.ts';
 import { APP_CRASH } from './words.ts';
+import { Button } from '../surface/Button.tsx';
 import { waitCue } from './wait-cue.ts';
 import { D_SMALL, fadeMs } from '../a11y/motion.ts';
 import { EASE_ARRIVE } from '../motion.ts';
@@ -34,8 +35,8 @@ export class LazyBoundary extends Component<{ children: ReactNode; resetKey?: st
     return (
       <div className="sh-lazyfail" role="alert">
         <span>{p.text}</span>
-        {p.again && <button type="button" onClick={this.again}>Try again</button>}
-        {p.reload && <button type="button" onClick={() => { void reloadKeepingState(); }}>{APP_CRASH.reload}</button>}
+        {p.again && <Button kind="text" onClick={this.again}>Try again</Button>}
+        {p.reload && <Button kind="primary" onClick={() => { void reloadKeepingState(); }}>{APP_CRASH.reload}</Button>}
       </div>
     );
   }

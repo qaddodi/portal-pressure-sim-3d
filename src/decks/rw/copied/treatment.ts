@@ -275,7 +275,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Octreotide reduces splanchnic inflow",
    "line": "Octreotide, a somatostatin analog, blocks splanchnic vasodilatory peptides, so splanchnic inflow falls to {pvFlow}. Its effect on portal pressure is modest and partly transient.",
-   "notes": "Suspected variceal bleeding: octreotide at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management sequence is in the Acute variceal bleeding talk. Terlipressin and somatostatin are alternatives. The model therefore gives octreotide a smaller fall than terlipressin (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). Colored by flow, the portal vein thins.",
+   "notes": "Suspected variceal bleeding: octreotide at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. The model therefore gives octreotide a smaller fall than terlipressin (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). Colored by flow, the portal vein thins.",
    "ask": [
     "How does octreotide lower the portal pressure, and why is the effect modest?",
     "It reduces splanchnic inflow; the effect is modest and partly transient."
@@ -332,7 +332,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "kicker": "Terlipressin",
    "site": "sin",
    "title": "Terlipressin in HRS-AKI and variceal bleeding",
-   "line": "Terlipressin, a vasopressin analog, constricts the splanchnic arterioles, so portal inflow falls to {pvFlow}. In HRS-AKI it is given with albumin, and the abdominal perfusion pressure (APP) rises to {rpp}. In an acute variceal bleed it is given for the bleed itself, and albumin is not part of that regimen.",
+   "line": "Terlipressin, a vasopressin analog, constricts the splanchnic arterioles, so portal inflow falls to {pvFlow}. In HRS-AKI it is given with albumin, and the abdominal perfusion pressure (APP) rises to {rpp}. In an acute variceal bleed, terlipressin is given for the bleed itself, and albumin is not part of that regimen.",
    "notes": "Terlipressin is a first-line vasoactive drug for acute variceal bleeding ({fact:terlipressin.dose-2-mg} IV every {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} every {fact:interval.every-4-to-6-hours}, AASLD 2024), and it lowers the portal pressure more than octreotide. In hepatorenal syndrome with acute kidney injury (HRS-AKI) it is given with albumin: Baveno VIII advises terlipressin and albumin for HRS-AKI (6.18), and terlipressin preferably as a continuous infusion, starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, because it causes fewer adverse events than boluses (6.19). It is avoided with hypoxia or volume overload, because of the risk of respiratory failure; ischemia is another risk, and serum sodium is monitored for hyponatremia (Baveno VIII 5.9). Norepinephrine is the alternative where terlipressin is unavailable or not tolerated (6.20). The model has no kidneys: the APP tile is the MAP minus the intra-abdominal pressure (APP = MAP − IAP), a pressure with no normal range, not renal perfusion or renal function. Colored by flow, the mesenteric and portal veins thin further.",
    "ask": [
     "What is given with terlipressin for HRS-AKI?",
@@ -368,7 +368,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "TIPS versus drug therapy",
    "line": "Drugs lower the gradient by a few mmHg. A TIPS lowers the portal pressure gradient (PPG) to {ppg}, but diverts portal blood away from the liver.",
-   "notes": "The same patient with a TIPS; each drug alone is taught on the slides before. In the model propranolol lowers the HVPG by about 13% and carvedilol by about 19%, close to what they do in patients. The TIPS talks cover the stent, its flow and its cost.",
+   "notes": "The same patient with a TIPS; each drug alone is taught on the slides before. In the model propranolol lowers the HVPG by about 13% and carvedilol by about 19%, close to what they do in patients. The {talk:tips-complete} and {talk:tips-doppler} talks cover the stent, its flow and its cost.",
    "ask": [
     "Why does TIPS lower the gradient so much more than any drug?",
     "The drugs reduce portal inflow or vascular tone; TIPS creates a low-resistance channel that bypasses the sinusoids."

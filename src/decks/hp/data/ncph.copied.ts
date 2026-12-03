@@ -233,7 +233,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "Porto-sinusoidal vascular disorder narrows the portal venules",
+   "title": "Porto-sinusoidal vascular disorder narrows portal venules",
    "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of 76,000/µL. His liver tests are normal, his liver stiffness is 5.6 kPa, and he takes no medications.",
    "line": "In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy: the portal venules narrow and disappear. Liver biopsy makes the diagnosis.",
    "causesHead": "Associated with",
@@ -292,7 +292,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Another patient",
    "site": "presin",
-   "title": "In PSVD the cirrhosis stiffness rules do not apply: screen with EGD",
+   "title": "In PSVD the stiffness rules do not apply: screen with EGD",
    "line": "A spleen stiffness of {ssm} does not spare the endoscopy: the stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screen with EGD at diagnosis.",
    "notes": "Baveno VIII 8.48 covers noncirrhotic portal fibrosis (NCPF) as well, and 8.46 sets the screening at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely (8.47); a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated every {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices (8.46). At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices on the lower row are the slide's own assumptions, not the model's; the lower row gives only the follow-up after an EGD that showed no varices or small varices.",
    "ask": [

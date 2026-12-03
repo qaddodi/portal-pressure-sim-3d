@@ -11,7 +11,7 @@ import { hvpgSentence } from './wedge.ts';
 export const {
   STATIONS, SPANS, NO_SPANS, BRACE_NAME, FULL_NAMES, SHORT_NAMES, ZONES, BLOCK_FALL, NUM_PAD, BR_PAD, BR_GAP, PILL_GAP,
   spansOf, spansStented, hasStent, profileOf, axisTop, blocksOf, blockSpan, chartScale, zoneSpans, zoneSize,
-  profileGeo: profileGeo2D, nameFit, zoneFit, bracketFit, braceD, numberSides, placePills, placeLineNames, pillSize, LIVER_NAMES, SPOKEN, RATE_OF, PATH,
+  profileGeo: profileGeo2D, nameFit, zoneFit, bracketFit, braceD, numberSides, placePills, placeLineNames, pillSize, LIVER_NAMES, SPOKEN, RATE_OF, PATH, spanRate, spanTail, PSG_SPAN,
 } = L as unknown as {
   STATIONS: string[]; SPANS: Span[]; NO_SPANS: Span[]; BRACE_NAME: string; FULL_NAMES: Record<string, string>; SHORT_NAMES: Record<string, string>;
   ZONES: { cls: string; one: string; top: string }[]; BLOCK_FALL: number; NUM_PAD: number; BR_PAD: number; BR_GAP: number; PILL_GAP: number;
@@ -24,7 +24,8 @@ export const {
   numberSides(G: Geo, tw: Tw, goal: Goal): Side[]; placePills(G: Geo, tw: Tw, goal: Goal, hl: Prof | null, bf: Prof | null, sides: Side[]): Box[] | null;
   placeLineNames(G: Geo, tw: Tw, goal: Goal, hl: Prof | null, bf: Prof | null, sides: Side[], brk: null, bfName: string, pills: Box[]): LineName[];
   pillSize(G: Geo, tw: Tw): { w: number[]; h: number; pad: number }; LIVER_NAMES: Record<string, string>; SPOKEN: Record<string, string>;
-  RATE_OF: Record<string, (v: number) => Rate>; PATH: { liver: [string, string]; nodes: string[]; names: Record<string, string> };
+  RATE_OF: Record<string, (v: number) => Rate>; spanRate(key: string, name: string, v: number): Rate; spanTail(name: string): string; PSG_SPAN: Span;
+  PATH: { liver: [string, string]; nodes: string[]; names: Record<string, string> };
 };
 
 export type Rate = 'ok' | 'mid' | 'hi' | 'none';
@@ -98,7 +99,7 @@ export function pillReadings(fp: Fp | null | undefined): { k: string; name: stri
   // (a patient whose hepatic vein is blocked has an HVPG pill that says so, in no band: ui/cuts.ts)
   const nm = (k: string) => k === 'hvpg' && hvpgNotMeasurable(fp);
   const shown = (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => nm(k) || Number.isFinite(of(k)));
-  return shown.map(([k, name]) => (nm(k) ? { k, name, v: NOT_MEASURABLE, rate: 'none' as Rate } : { k, name, v: gapText(of(k)), rate: RATE_OF[k]!(of(k)) }));
+  return shown.map(([k, name]) => (nm(k) ? { k, name, v: NOT_MEASURABLE, rate: 'none' as Rate } : { k, name, v: gapText(of(k)), rate: spanRate(k, name, of(k)) }));
 }
 export const whole0 = (v: number) => { const r = Math.round(v); return r > V_MAX ? V_MAX : r > 0 ? r : 0; };
 export const toneOf = (r: Rate) => (r === 'hi' ? 2 : r === 'mid' ? 1 : 0);
@@ -275,7 +276,7 @@ export interface BracketGeom { x0: number; x1: number; mid: number; yy: number; 
 export function bracketGeom(G: Geo, f: number, tw: Tw, r: number, v: number): BracketGeom {
   const [, name, a, b] = G.spans[r]!;
   const x0 = G.x(STATIONS.indexOf(a)), x1 = G.x(STATIONS.indexOf(b)), fs = G.brFs[r]!, z = fs / f, stack = G.brMode[r] === 'stack', mid = (x0 + x1) / 2, yy = G.brY(r);
-  const s = gap1(v);
+  const s = gap1(v) + spanTail(name);
   let gap: [number, number];
   if (stack) { const ws = Math.max(tw(name, 600), tw(s, 700)); gap = ws + 20 <= x1 - x0 ? [mid - ws / 2 - 5, mid + ws / 2 + 5] : [x0, x1]; }
   else { const lw = z * tw(`${name} ${s}`, 700), wide = (x1 - x0 - lw) / 2 - 5 >= 4; gap = wide ? [mid - lw / 2 - 5, mid + lw / 2 + 5] : [x0, x1]; }

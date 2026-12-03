@@ -5,7 +5,7 @@ import { valueText, VALUE_PENDING, type Fp } from '../text/tokens.ts';
 
 /** A reading as the slide's tile prints it, with its own unit ("4.8 L", "80,000/µL", "11.6 mmHg"); a dash for one not known (a printed page has no "still to come"). */
 export function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
-  const v = valueText(key, at ? fpAt(at) : fp, whole);
+  const v = valueText(key, at ? fpAt(at) : fp, whole, 'prose');
   // (the number and its unit never part at a line's end: "11.6\u00a0mmHg")
   return v === VALUE_PENDING ? '—' : v.replace(/ (?=[^ ]+$)/, '\u00a0');
 }

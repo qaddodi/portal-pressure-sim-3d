@@ -26,7 +26,7 @@ export interface Rung { id: string; load?: () => Promise<unknown>; run: (loaded?
 export type Slot = (go: () => void) => void;
 
 /** The instruments in the order they are likely opened. Every key of LOADERS is here (tests/warm-ladder.test.ts), so a new instrument fails until it is added. */
-export const MODULE_ORDER = ['doppler', 'endoscopy', 'hvpg', 'fibroscan', 'profile', 'trials'] as const satisfies readonly (keyof typeof LOADERS)[];
+export const MODULE_ORDER = ['doppler', 'endoscopy', 'hvpg', 'fibroscan', 'profile', 'trials', 'abdomen'] as const satisfies readonly (keyof typeof LOADERS)[];
 
 /** Resolves once the cover has lifted (never while the first picture is what a phone is working on: the weld file is a download, and it must not take the line from the figure). */
 const afterCover = (): Promise<void> => new Promise((ok) => { const wait = (): void => { if (splashHeld()) clock.after(wait, COVER_RETRY_MS); else ok(); }; wait(); });

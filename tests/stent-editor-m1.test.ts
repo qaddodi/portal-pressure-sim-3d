@@ -25,7 +25,7 @@ test('the rows keep the app\'s own type (owner\'s T3, 1 Dec): the name the 12 px
   assert.match(bodyOf(editorCss, '.stent-editor .sr-n'), /font: 600 var\(--fs-12\)[^;]*;[^}]*letter-spacing: var\(--caps-ls\); text-transform: uppercase/);
   assert.match(bodyOf(editorCss, '.stent-editor .sr-v b'), /font: 600 var\(--fs-20\)/);
   assert.match(bodyOf(editorCss, '.stent-editor .sr-ts'), /font: 500 var\(--fs-12\)/);
-  assert.match(bodyOf(editorCss, '.sr-panel .sr-done'), /font: 600 var\(--fs-14\)/);
+  assert.ok(!/sr-done|>Done</.test(panel), 'no Done beside the card\'s X (3 Dec review 06 B-19): a tap on the row folds it');
 });
 
 test('the open row takes the accent on its drawing and name (eased); the editor stands under all three columns, with no fill', () => {
@@ -77,7 +77,8 @@ test('one editor serves every stent card: the vessel card (TIPS, DIPS, custom sh
   assert.match(read('src/ui/tests/ir/TipsView.tsx'), /<StentEditor id=\{at\} lead \/>/);
   const cards = read('src/ui/action/cards.ts');
   assert.equal([...cards.matchAll(/type: 'panel', id: '([a-z]+)'/g)].map((m) => m[1]).filter((x, i, a) => a.indexOf(x) === i).join(), 'stent', 'the stent panel is the only pop-out editor a card has');
-  assert.match(editorCss, /\.ir-zone \.stent-editor \.sr-rows \{ border-bottom/);
+  // (the Tests view's closing hairline is IR's own: src/ui/tests/ir/ir.css, the one sheet that names .ir-zone)
+  assert.match(read('src/ui/tests/ir/ir.css'), /\.ir-zone \.sr-rows \{ border-bottom/);
 });
 
 test('every card\'s two-way choice has the same look: the action card\'s .ac-seg and the stent chart\'s switch are plain words told by weight, no pill', () => {

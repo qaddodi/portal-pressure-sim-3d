@@ -18,6 +18,7 @@ import { newGate, stepGate, type Gate } from './scope-gate.ts';
 import { scopeOptions } from '../tests/endo/readings.ts';
 import { captionOf } from './scope-caption.ts';
 import { D_SMALL } from '../motion.ts';
+import { CloseX } from '../surface/parts.tsx';
 
 const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) => ({ default: m.ScopeView })));
 /** How long the camera must hold still before the cone is laid again and the lens is looked at once more, ms (a settle wait, not a move). */
@@ -238,8 +239,9 @@ export function ScopeLens() {
               <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
             </div>
           </div>
-          <button type="button" className="pz-lens-x" aria-label="Close the endoscopic view" onClick={(e) => { e.stopPropagation(); close(); }}
-            style={{ left: Math.round(placed.x + placed.r * Math.cos(-Math.PI / 4) - 14), top: Math.round(placed.y + placed.r * Math.sin(-Math.PI / 4) - 14) }}>×</button>
+          {/* (the one close, centred on the disc's upper right edge: its box is --hit, so it is placed by its centre, pz-lens-x) */}
+          <CloseX className="pz-lens-x" label="Close the endoscopic view" title="Close" onClose={close}
+            style={{ left: Math.round(placed.x + placed.r * Math.cos(-Math.PI / 4)), top: Math.round(placed.y + placed.r * Math.sin(-Math.PI / 4)) }} />
           <span className="pz-lens-cap" style={{ left: placed.x, top: placed.y + placed.r - 34, maxWidth: Math.round(placed.r * 1.5) }}>{cap}</span>   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>
       )}

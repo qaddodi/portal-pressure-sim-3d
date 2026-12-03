@@ -214,7 +214,7 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Management",
    "site": "sin",
-   "title": "Red wale marks flag a high-risk varix; propranolol lowers the HVPG",
+   "title": "Red wale marks flag risk; propranolol lowers the HVPG",
    "cite": "Baveno VIII 8.18",
    "line": "Red wale marks mark a varix at high risk of bleeding. In primary prophylaxis she has a beta-blocker or band ligation, not both. Propranolol, which her CSPH calls for, lowers the HVPG to {hvpg} and heart rate to {hr}.",
    "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, so the beta-blocker is her one treatment and the varix is not banded. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",

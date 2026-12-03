@@ -325,7 +325,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    },
    "kicker": "Hypotension",
    "site": "sin",
-   "title": "A large bleed drops the blood pressure below the hold thresholds",
+   "title": "A large bleed takes the blood pressure below carvedilol's limits",
    "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. The rail marks Baveno VIII 4.6's two thresholds: systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill}.",
    "notes": "Source: Baveno VIII 4.6. The rail shows her blood pressure as a bar from diastolic to systolic with a dot at the MAP. Either one is enough. Hemorrhage narrows the pulse pressure as stroke volume falls. HRS-AKI comes on the next slide. Carvedilol is still on in the model here. Infection and overdiuresis can cause the same hypotension.",
    "ask": [

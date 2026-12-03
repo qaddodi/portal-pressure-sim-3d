@@ -10,7 +10,9 @@ import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { fadeAttrs } from '../fade.tsx';
 import { Button } from '../surface/Button.tsx';
-import { keyValue, snap, STEPPER_IDLE_MS, type Range } from '../surface/gesture.ts';
+import { keyValue, snap, STEPPER_IDLE_MS, useScrub, type Range, type ScrubHands } from '../surface/gesture.ts';
+import { fingerHands } from './finger-track.ts';
+import { readBox, readStyle } from '../layout-snap.ts';
 
 export interface SliderRowProps {
   name: ReactNode;
@@ -74,10 +76,13 @@ export function SliderRow(props: SliderRowProps) {
   };
   useEffect(() => () => clock.cancel(idle.current), []);
   const v = held ?? value;
+  const now = useRef({ v, r, steps });
+  now.current = { v, r, steps };
   const frac = (x: number) => clamp01((x - min) / (max - min || 1));
   const shown = show(v);
   const spoken = say ? say(v) : textOf(shown).trim() || undefined;
   const move = (x: number) => { setHeld(x); onValue(x, fresh.current); fresh.current = false; };
+  const moveRef = useRef(move); moveRef.current = move;
   const letGo = () => { setHeld(null); setPressed(false); fresh.current = true; };
   // a press ends wherever the pointer lets go (a mouse let go off the track sends the input no pointerup)
   const press = () => {
@@ -85,6 +90,32 @@ export function SliderRow(props: SliderRowProps) {
     const up = () => { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); letGo(); if (blurOnLetGo) input.current?.blur(); };
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   };
+  // a finger anywhere on the track (FingerTrack above); iOS would also move its own thumb from the same touch, so the touch's own default is held back on the track
+  const finger = useRef<ScrubHands | null>(null);
+  finger.current ??= fingerHands({
+    box: () => {
+      const el = input.current;
+      if (!el) return null;
+      const b = readBox(el), tw = parseFloat(readStyle(el).getPropertyValue('--tw'));
+      return { left: b.left, width: b.width, thumb: Number.isFinite(tw) ? tw : 28 };
+    },
+    range: () => now.current.r,
+    value: () => now.current.v,
+    off: () => now.current.steps,
+    start: () => { fresh.current = true; setPressed(true); },
+    move: (x) => moveRef.current(x),
+    end: () => letGo(),
+  });
+  const range = useRef<HTMLDivElement | null>(null);
+  const setRange = useRef((el: HTMLDivElement | null) => { range.current = el; }).current;
+  const track = useScrub<HTMLDivElement>(finger.current, {}, setRange);
+  useEffect(() => {
+    const el = range.current;
+    if (!el) return;
+    const hold = (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchstart', hold, { passive: false });
+    return () => el.removeEventListener('touchstart', hold);
+  }, []);
   // − and + stay while they are used and fold back after a while untouched; the range takes focus back if a step button had it
   const fold = () => {
     clock.cancel(idle.current);
@@ -107,12 +138,12 @@ export function SliderRow(props: SliderRowProps) {
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>
       <span className="sl-n">{name}</span>
       <div className="sl-t" ref={wrap}>
-        <div className="range-wrap" style={style} {...fadeAttrs(!steps)}>
+        <div ref={track} className="range-wrap" style={style} {...fadeAttrs(!steps)}>
           {start != null ? <span className="sl-start" aria-hidden="true" /> : null}
           {band ? <span className="normal" title="Normal range" style={band} /> : null}
           <input ref={setInput} type="range" className={pressed ? 'held' : undefined} min={min} max={max} step={step} value={v}
             aria-label={label} aria-valuetext={spoken} aria-description={description}
-            onPointerDown={(e) => { if (!e.button) press(); }} onBlur={letGo}
+            onPointerDown={(e) => { if (!e.button && e.pointerType === 'mouse') press(); }} onBlur={letGo}
             onKeyDown={onKey} onKeyUp={() => { if (!pressed) setHeld(null); }}
             onChange={(e) => move(snap(parseFloat(e.target.value), r))} />
         </div>

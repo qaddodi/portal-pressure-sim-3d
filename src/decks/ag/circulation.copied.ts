@@ -166,7 +166,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    "kicker": "The portal circulation",
    "title": "Normal pressures from the portal vein to the right atrium",
    "line": "The [portal vein](pv) pressure is {pv}, the [IVC](ivc) {ivc} and the [right atrium](ra) {ra}. Healthy [sinusoids](sin) offer little resistance, so the PPG, portal vein minus IVC, is only {ppg}.",
-   "notes": "The ladder runs from the splanchnic veins to the right atrium, through the three intrahepatic stations and the hepatic vein. The dashed line is the healthy reference, used on every slide. In health the whole pressure drop from the portal vein to the IVC, the portal pressure gradient (PPG), is {fact:ppg.le-5-mmhg}, and the hepatic venous pressure gradient (HVPG), the drop across the sinusoids, is {fact:hvpg.range-1-to-5-mmhg}. The wedged pressure is a balloon-occlusion measurement of sinusoidal pressure; the Measuring HVPG and PPG talk explains it.",
+   "notes": "The ladder runs from the splanchnic veins to the right atrium, through the three intrahepatic stations and the hepatic vein. The dashed line is the healthy reference, used on every slide. In health the whole pressure drop from the portal vein to the IVC, the portal pressure gradient (PPG), is {fact:ppg.le-5-mmhg}, and the hepatic venous pressure gradient (HVPG), the drop across the sinusoids, is {fact:hvpg.range-1-to-5-mmhg}. The wedged pressure is a balloon-occlusion measurement of sinusoidal pressure; the {talk:hvpg} talk explains it.",
    "ask": [
     "What is the normal portal pressure gradient?",
     "{fact:gradient.le-5-mmhg}, because healthy sinusoids offer little resistance to flow."
@@ -214,7 +214,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    "kicker": "Inside the liver",
    "title": "Sinusoids let plasma protein through",
    "line": "Fenestrae about 100 nm wide and no basement membrane let protein into the space of Disse, so the oncotic gradient barely opposes filtration and higher sinusoidal pressure increases lymph formation.",
-   "notes": "The fenestrae belong to the sinusoidal endothelial cells, and through them plasma, albumin and other proteins reach the hepatocytes. Fluid filtered there leaves as lymph, almost as rich in protein as plasma; the liver produces a quarter to a half of total body lymph. Most ascites in portal hypertension originates here. In cirrhosis the sinusoidal wall loses its fenestrae (capillarization), so cirrhotic ascites is protein-poor; the Ascites talk returns to it. Stellate cells, which store vitamin A and produce collagen in cirrhosis, reside in the space of Disse.",
+   "notes": "The fenestrae belong to the sinusoidal endothelial cells, and through them plasma, albumin and other proteins reach the hepatocytes. Fluid filtered there leaves as lymph, almost as rich in protein as plasma; the liver produces a quarter to a half of total body lymph. Most ascites in portal hypertension originates here. In cirrhosis the sinusoidal wall loses its fenestrae (capillarization), so cirrhotic ascites is protein-poor; the {talk:ascites} talk returns to it. Stellate cells, which store vitamin A and produce collagen in cirrhosis, reside in the space of Disse.",
    "ask": [
     "Why does a rise in sinusoidal pressure produce so much lymph?",
     "Protein crosses the sinusoidal wall, so almost no oncotic gradient opposes filtration."
@@ -277,7 +277,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "CSPH is the second stage of compensated cirrhosis",
    "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg} ({fact:csph.hvpg|pill}), this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The {talk:recompensation} talk follows the stages in order.",
    "ask": [
     "Which three events mark the end of compensated cirrhosis?",
     "Clinically evident ascites, variceal bleeding and overt hepatic encephalopathy (Baveno VIII 3.3)."

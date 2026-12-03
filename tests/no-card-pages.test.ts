@@ -14,7 +14,9 @@ import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
 
-const uncut = async (id: string): Promise<CopiedDeck> => ({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>;
+// (with the other talks' names filled in, as every load fills them: decks/talk-links.ts)
+const uncut = async (id: string): Promise<CopiedDeck> => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
+import { expandTalksIn } from '../src/decks/talk-links.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

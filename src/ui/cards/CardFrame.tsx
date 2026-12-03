@@ -1,6 +1,6 @@
 import { snapPx } from '../snap-px.ts';
 import { readRect, readStyle } from '../layout-snap.ts';
-import { titleFloorPx, titleStepDown } from '../layout/device.ts';
+import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEventHandler, type MouseEvent } from 'react';
 import type { Rect } from '../layout/device.ts';
 import type { Entry } from './stack.ts';
@@ -78,28 +78,30 @@ export function markLong(root: HTMLElement | null, on: boolean): void {
   });
 }
 
-/** A title sets in at most two lines (owner, 3 Dec 2026). It keeps the size its card gives it (the plan's step, then `.long`);
- *  only when that still sets in more than two lines is it stepped down a little at a time, until it sets in two or reaches its floor
- *  (titleFloorPx: 1.25 x the card's body text, so it always reads above the words under it). Decided here, in the card's full pass, before
- *  it lands, so a title never changes size on screen. A title that still runs over at the floor is worded shorter (tests/title-two-lines.test.ts). */
+/** A title sets in at most two lines (owner, 3 Dec 2026), at one of two sizes (owner, 3 Dec 2026, card "One second size, reword the rest"): the size its card gives
+ *  it, or, when that sets in more than two lines, ONE second size, his floor for the screen (titleSecondPx: the card's body text x FLOORS.titleRatio). Never a step in between and never
+ *  smaller (the 3 % steps to 1.25 x the body are gone). A title 2D's markLong took to `.long` takes the second size too, so a card shows a title at one of two sizes only. Decided here, in the
+ *  card's full pass, before it lands, so a title never changes size on screen. A title that still runs over at the second size is worded shorter (tests/title-two-lines.test.ts). */
 export function unfitTitles(root: HTMLElement | null): void {
   root?.querySelectorAll<HTMLElement>('.pz-h').forEach((t) => { t.style.removeProperty('--pz-tfit'); delete t.dataset.fit; });
 }
-export function fitTitles(root: HTMLElement | null): void {
+export function fitTitles(root: HTMLElement | null, ratio: number): void {
   if (!root) return;
   const body = root.querySelector<HTMLElement>('.pz-line');
   const bodyPx = body ? parseFloat(readStyle(body).fontSize) : 0;
   if (!bodyPx) return;
-  const floor = titleFloorPx(bodyPx);
+  const second = titleSecondPx(bodyPx, ratio);
   root.querySelectorAll<HTMLElement>('.pz-h').forEach((ttl) => {
     // (the title's own bottom padding is not a line)
     const lines = (): number => { const cs = readStyle(ttl); return Math.round((readRect(ttl).height - (parseFloat(cs.paddingBottom) || 0)) / (parseFloat(cs.lineHeight) || 1)); };
-    let px = parseFloat(readStyle(ttl).fontSize);
-    for (let i = 0; i < 40 && px > floor + 0.01 && lines() > 2; i++) {
-      px = titleStepDown(px, floor);
-      ttl.style.setProperty('--pz-tfit', `${px}px`);
-      ttl.dataset.fit = '1';
-    }
+    const long = ttl.classList.contains('long');
+    if (!long && lines() <= 2) return;
+    // (its full size, before 2D's long step: the second size is never larger than the size the card gave it)
+    if (long) ttl.classList.remove('long');
+    const full = parseFloat(readStyle(ttl).fontSize);
+    if (long) ttl.classList.add('long');
+    ttl.style.setProperty('--pz-tfit', `${Math.min(full, second)}px`);
+    ttl.dataset.fit = '1';
   });
 }
 
@@ -196,7 +198,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const report = (full = true, fresh = false) => {
       if (now.current.out) return;
       // (a title takes the card's whole text width and is never held narrower: title-breaks.ts; a full pass only marks the long ones)
-      if (full) { unfitTitles(innerRef.current); markLong(innerRef.current, layoutOf(vp.w, vp.h) !== 'stack' && layoutOf(vp.w, vp.h) !== 'tab'); fitTitles(innerRef.current); }
+      const ratio = titleRatioFor(vp.w, vp.h);
+      if (full) { unfitTitles(innerRef.current); markLong(innerRef.current, layoutOf(vp.w, vp.h) !== 'stack' && layoutOf(vp.w, vp.h) !== 'tab'); fitTitles(innerRef.current, ratio); }
       const card = cardRef.current, cs = card && centredKind(entry.id) ? getComputedStyle(card) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
       // 2D's fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.

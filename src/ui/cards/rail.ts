@@ -15,6 +15,7 @@ import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '.
 import { cubicBezier } from '../../clock/tween.ts';
 import { D_SMALL } from '../a11y/motion.ts';
 import { EASE_RAIL } from '../motion.ts';
+import { COMMIT_AXIS_RATIO, COMMIT_BACK_PX_PER_MS, COMMIT_LOOKAHEAD_MS, COMMIT_MIN_PX, COMMIT_REST_PX } from '../surface/gesture.ts';
 
 /** A card whose height changes glides to it over 2D's glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
@@ -55,10 +56,10 @@ export function followOf(dx: number, w: number, out: Pt = { x: 0, o: 1 }): Pt {
  *  rest (140 ms on), and a flick back the way it came cancels it. */
 export function commitOf(dx: number, dy: number, vx: number): 'next' | 'back' | null {
   const ax = Math.abs(dx);
-  if (ax < 14 || ax < 1.5 * Math.abs(dy)) return null;
-  if (Math.sign(vx) === -Math.sign(dx) && Math.abs(vx) >= 0.6) return null;
-  const rest = dx + vx * 140;
-  if (Math.sign(rest) !== Math.sign(dx) || Math.abs(rest) < 72) return null;
+  if (ax < COMMIT_MIN_PX || ax < COMMIT_AXIS_RATIO * Math.abs(dy)) return null;
+  if (Math.sign(vx) === -Math.sign(dx) && Math.abs(vx) >= COMMIT_BACK_PX_PER_MS) return null;
+  const rest = dx + vx * COMMIT_LOOKAHEAD_MS;
+  if (Math.sign(rest) !== Math.sign(dx) || Math.abs(rest) < COMMIT_REST_PX) return null;
   return dx < 0 ? 'next' : 'back';
 }
 

@@ -49,7 +49,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .card-head .card-title .dt-l { font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
 .card-title .dt-l:empty { display: none; }
 .card-meta, .card-head .workspace-live { flex: 0 1 auto; font: 600 var(--t-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
-.card-head .card-close.card-close { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; }
+.card-head .card-close.card-close { flex: none; margin: calc((var(--sp-8) + var(--sp-1) - var(--hit)) / 2) 0; }   /* (its size is the one close's, --hit; the margin keeps the head's 52 px when it is 44 on touch) */
 
 .panel, .treat-card, .instrument-workspace.float-ui { --card-in: slide-from-edge; --card-out: slide-to-edge; --edge-x: 16px; --edge-o: 0; --card-t: var(--d-small); }
 .panel { transform: none; transition: opacity var(--d-surface, .42s) var(--ease); }   /* (it had no transition at all, so it snapped to its dim) */
@@ -249,7 +249,7 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 @media (min-width: 1024px) and (pointer: fine) {
   .instrument-workspace .dock-pane[data-pane="profile"] > .instrument-view { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 auto; }
   .instrument-workspace .dock-pane[data-pane="profile"] .chart-side { order: -1; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .dock-pane[data-pane="profile"] .chart-side .sub { order: -1; flex: 1 0 100%; margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
+  .dock-pane[data-pane="profile"] .chart-side .sub { order: -1; flex: 1 0 100%; margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
   .dock-pane[data-pane="profile"] .chart-side .select { flex: 0 1 auto; width: auto; min-width: 200px; height: 32px; }
   .dock-pane[data-pane="profile"] .chart-side .legend-inline { margin: 0 0 0 auto; }
   .dock-pane[data-pane="profile"] .chart-side .ctl-sub:empty { display: none; }
@@ -285,7 +285,7 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .sheet-grab::before { top: 3px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .sheet-grab:focus-visible { opacity: 1; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-title { flex: 0 1 auto; justify-content: center; font-size: var(--t-body) !important; gap: 6px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-close.card-close { position: absolute; right: 0; top: 50%; width: 44px; height: 44px; transform: translateY(-50%); z-index: 1; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-close.card-close { position: absolute; right: 0; top: 50%; margin: 0; transform: translateY(-50%); z-index: 1; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-close :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-meta,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .workspace-live { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); max-width: calc(50% - 90px); overflow: hidden; text-overflow: ellipsis; font-size: var(--t-cap); }
@@ -386,7 +386,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { flex: 1 1 0; height: auto; min-height: 130px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-side { flex: none; gap: 6px; }
   /* Pressure */
-  .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
+  .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
   /* HVPG */
   /* Doppler: direction and pattern on one line, the four numbers in one row */
   /* The spectrum is the point of the sheet: it runs nearly edge to edge, and the readings under it stay small. */

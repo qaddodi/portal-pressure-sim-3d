@@ -315,7 +315,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "delta": "ascites",
    "kicker": "Year 6",
    "site": "sin",
-   "title": "Add diuretics and sodium restriction, and continue carvedilol",
+   "title": "Add diuretics and less salt; continue carvedilol",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc}. Continue carvedilol unless systolic blood pressure stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.",
    "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP {fact:carvedilol.hold.map}, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
    "ask": [
@@ -357,7 +357,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 8: a first variceal bleed despite carvedilol",
    "line": "He has hematemesis from a {varix} varix. Octreotide or terlipressin, ceftriaxone and band ligation control it. He was already taking carvedilol. What prevents rebleeding?",
-   "notes": "The acute bleed is managed as in the Acute variceal bleeding talk, with endoscopy within {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the {fact:hvpg.under-20-mmhg} of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
+   "notes": "The acute bleed is managed as in the {talk:variceal-bleed} talk, with endoscopy within {fact:endoscopy.within-12-hours}. The decision here comes afterward, once he is stable. The question is whether carvedilol has failed. He is Child–Pugh B 8 with no active bleeding at endoscopy, and his HVPG is under the {fact:hvpg.under-20-mmhg} of the third criterion, so he is not a preemptive TIPS candidate (Baveno VIII 5.31).",
    "ask": [
     "A man bleeds from varices while taking carvedilol. Has carvedilol failed?",
     "Not on that fact alone. Baveno VIII 4.8 combines carvedilol with banding whether or not he was taking carvedilol before."
@@ -563,7 +563,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 9",
    "site": "sin",
    "title": "Treat the precipitant and lactulose together; reduce the stent last",
-   "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
+   "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
    "notes": "The shunt and stent step is Baveno VIII 6.17. Before an elective TIPS, rifaximin should be considered (6.16). TIPS reduction is last because it reverses part of the portal decompression.",
    "ask": [
     "When is the TIPS reduced for hepatic encephalopathy?",
@@ -662,7 +662,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 10",
    "site": "sin",
    "title": "He ends at the fourth of four stages",
-   "line": "He began at the first stage, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to the fourth, further decompensation, where Baveno VIII recommends transplant evaluation.",
+   "line": "He began at the first of the four stages, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to the fourth, further decompensation, where Baveno VIII recommends transplant evaluation.",
    "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
    "ask": [
     "Where does the chart place him at year 10, and what does it advise?",
@@ -768,7 +768,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ten years on one line: the varix follows the HVPG",
    "line": "Carvedilol lowered his HVPG from {hvpg@d365} to {hvpg@carv}, and the TIPS the PPG from {ppg@rebleed} to {ppg@tips}. The varix lags, so both dots lie above the line; banding put it below.",
-   "notes": "The line is the model's cirrhosis from mild to severe, each point at steady state after a year, with the varix (left) and its wall stress as a fraction of the rupture threshold (right) against the HVPG, as on the Varices talk. The dots are this talk's visits. A varix regresses over weeks to months; left alone, it would return to the line, down to its resting 2 mm on the flat part. Banding left portal pressure unchanged, and the varix grows back to the line within months (see Preventing the next bleed). The ring is him after the TIPS. The cause was never removed, so each treatment bought time and none ended the climb. Wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace's law; AASLD 2024 p. 1193). Baveno VIII 4.8 combines carvedilol with banding after a bleed, and 4.13 says to consider a TIPS when bleeding continues. One model patient per point; real patients vary far more.",
+   "notes": "The line is the model's cirrhosis from mild to severe, each point at steady state after a year, with the varix (left) and its wall stress as a fraction of the rupture threshold (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits. A varix regresses over weeks to months; left alone, it would return to the line, down to its resting 2 mm on the flat part. Banding left portal pressure unchanged, and the varix grows back to the line within months (see Preventing the next bleed). The ring is him after the TIPS. The cause was never removed, so each treatment bought time and none ended the climb. Wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace's law; AASLD 2024 p. 1193). Baveno VIII 4.8 combines carvedilol with banding after a bleed, and 4.13 says to consider a TIPS when bleeding continues. One model patient per point; real patients vary far more.",
    "ask": [
     "Which of his treatments moved the varix without moving the HVPG?",
     "Banding: it obliterates the varix but leaves portal pressure unchanged, so the varix recurs after the bands slough."

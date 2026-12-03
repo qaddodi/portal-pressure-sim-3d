@@ -3,7 +3,8 @@
 // The clock is the engine's own; here only the counter and the hand-over. Leaving the slide stops it. Next runs what is left of the days in 600 ms (ui/deck/lapse-next.ts) and the
 // camera's slow push (lapse-push.ts) rides with them.
 import { create } from 'zustand';
-import { engine } from '../../engine/boot.ts';
+import { sendEngine } from '../../engine/boot.ts';
+import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import { daysAt, setLapseSkip, skipPace, skipSpeed, SKIP_MS, type Pace } from '../../ui/deck/lapse-next.ts';
 import type { CopiedSlide } from './types.ts';
 
@@ -43,7 +44,7 @@ let run: Run | null = null;
 let timers: TimerId[] = [];
 let ticker: TimerId | null = null;
 let playing = false;
-const send = (m: unknown) => { try { engine().send(m as never); } catch { /* the engine is not up yet */ } };
+const send = (m: ToWorker) => sendEngine(m);
 const after = (ms: number, fn: () => void) => { timers.push(clock.after(fn, ms)); };
 const clearTimers = () => { for (const t of timers) clock.cancel(t); timers = []; };
 

@@ -6,7 +6,9 @@ import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
-import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS } from '../../ui/surface/gesture.ts';
+import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer } from '../../ui/surface/gesture.ts';
+/** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
+export const FIGURE_CLAIM = 'figure';
 
 // The figure's gestures, on every device. The 2D app's pan and zoom, ported number for number (src/ui/stage-gestures.js there): zoom about the pointer,
 // the soft limits and their spring-back, the rubber band past the figure, the flick, the wheel glide, the trackpad's pinch and two-finger scroll, a double click.
@@ -362,7 +364,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const onDown = (ev: PtrEv) => {
     homeCancel();
     if (isSystemEdge(ev, env.viewport())) return;
-    if (ev.isPrimary) pointers.clear();
+    if (ev.isPrimary) { for (const id of pointers.keys()) releasePointer(id, FIGURE_CLAIM); pointers.clear(); }
     pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
     fit = null;
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum(); stopOrbitHome(); wheelGlide.cancel(); hand.begin(); env.clearTimer(settleT);
@@ -385,12 +387,13 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       return;
     }
     holdClear();
-    if (pointers.size >= 2) { drag = pointers.size === 2 ? startPinch() : drag; return; }
+    if (pointers.size >= 2) { if (pointers.size === 2) { for (const id of pointers.keys()) claimPointer(id, FIGURE_CLAIM); drag = startPinch(); } return; }
     const touch = ev.pointerType === 'touch';
     // a finger that comes down again right after a tap, close to it: the double tap's second touch. Held and slid up or down it zooms about that point; lifted without sliding it is an ordinary tap
     if (touch && lastTap && env.now() - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
       const m = { x: ev.clientX, y: ev.clientY };
       if (tapT) { env.clearTimer(tapT); tapT = 0; }   // the first tap never picks: the viewer is zooming
+      claimPointer(ev.pointerId, FIGURE_CLAIM);   // (the slide's dock and swipe leave this finger alone: in a talk the zoom moved the data card too)
       drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel };
       return;
     }
@@ -472,6 +475,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   };
   const onUp = (ev: PtrEv & { type: string }) => {
     if (!pointers.delete(ev.pointerId)) return;
+    releasePointer(ev.pointerId, FIGURE_CLAIM);
     holdClear();
     if (!pointers.size) homeLater();
     const d = drag;

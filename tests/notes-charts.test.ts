@@ -81,7 +81,8 @@ test('every chart card of every slide of every talk prints its own picture on th
         if (kind === 'profile' && showsPpg && got.length && Number.isFinite(fps[i]?.ppg)) {
           profiles++;
           const want = fps[i]!.ppg!.toFixed(1);
-          if (!got[0]!.includes(`>${want}</text>`)) ppg.push(`${id}/${s.id}: the On screen PPG is ${want}, the picture's is not`);
+          // (beside a stent the bracket is the PSG and its value carries the post-TIPS target after it: ruling Q11)
+          if (!got[0]!.includes(`>${want}</text>`) && !got[0]!.includes(`>${want}, post-TIPS target &lt;12</text>`)) ppg.push(`${id}/${s.id}: the On screen PPG is ${want}, the picture's is not`);
         }
       });
       // (drawn at rest: the profile's red block stands on the clotted portal vein, not caught at the start of its fade in)

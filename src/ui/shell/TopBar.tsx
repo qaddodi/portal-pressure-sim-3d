@@ -13,7 +13,7 @@ import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
 import { runFeature, barControls, barControl, type BarControl } from './features.ts';
 import { useLayout } from '../layout/layout-class.ts';
-import { notYet } from './words.ts';
+import { lensFixed, notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
 import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
@@ -83,10 +83,12 @@ function LensButton({ c }: { c: BarControl }) {
   const lens = shownLens(view, useLens((s) => s.lens));
   const pickable = lensPickable(view, LENS_IDS);
   const open = useShell((s) => s.sheet === 'lens');
+  const name = UI.lenses.find((l) => l.id === lens)?.name ?? '';
   return (
     <>
-      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => { if (pickable) useShell.getState().toggle('lens'); }}>
-        <span className="lens-name" id="colorModeLabel">{UI.lenses.find((l) => l.id === lens)?.name ?? ''}</span>
+      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} aria-disabled={!pickable || undefined} title={c.tip ?? undefined}
+        onClick={() => { if (pickable) useShell.getState().toggle('lens'); else useShell.getState().say(lensFixed(name)); }}>
+        <span className="lens-name" id="colorModeLabel">{name}</span>
         <LensKey />
         <I n={c.icon!} className="chev" />
       </button>

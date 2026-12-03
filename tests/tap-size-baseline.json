@@ -3,11 +3,6 @@
   "phone": 4,
   "ipad": 4
  },
- "#app.thumb .rp-tiles .metric": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  "#app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn": {
   "phone": 10,
   "ipad": 10
@@ -22,25 +17,10 @@
   "ipad": 18.5,
   "mouse": 10.5
  },
- ".ac-back": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".ac-btn": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
- },
  ".ac-c": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".ac-card .ac-seg.ac-seg button": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
  },
  ".ac-card[data-bottom] .ac-name": {
   "phone": 10.5,
@@ -71,11 +51,6 @@
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".ac-x": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
  },
  ".action-card.docked .ac-name": {
   "phone": 10.5,
@@ -155,16 +130,6 @@
  ".cmap .zoom-pill .stage-rotate.ib": {
   "phone": 4,
   "ipad": 4
- },
- ".cmp-seg button": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".cmp-table-btn": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
  },
  ".cs-grab": {
   "phone": 22,
@@ -253,9 +218,6 @@
   "ipad": 4,
   "mouse": 2
  },
- ".info-i": {
-  "mouse": 20
- },
  ".instrument-workspace .dock-head .ib": {
   "phone": 4,
   "ipad": 4,
@@ -270,11 +232,6 @@
   "phone": 18.5,
   "ipad": 18.5,
   "mouse": 10.5
- },
- ".instrument-workspace.float-ui .rp-tiles .metric": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
  },
  ".ir-more": {
   "phone": 8,
@@ -402,11 +359,6 @@
   "ipad": 24.5,
   "mouse": 16.5
  },
- ".pz-lens-x": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
- },
  ".pz-prail-go": {
   "phone": 26.5,
   "ipad": 26.5,
@@ -426,11 +378,6 @@
   "phone": 24.5,
   "ipad": 24.5,
   "mouse": 16.5
- },
- ".pz-stent-btn": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
  },
  ".pz-strain-b": {
   "phone": 26.5,
@@ -466,16 +413,6 @@
   "phone": 4,
   "ipad": 4
  },
- ".pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh > .pz-zbtn": {
-  "phone": 20,
-  "ipad": 20,
-  "mouse": 12
- },
- ".pz.pz-wide .pz-data.pz-zoomable > .pz-dh > .pz-zbtn": {
-  "phone": 20,
-  "ipad": 20,
-  "mouse": 12
- },
  ".pz.pz-wide .pz-lip": {
   "phone": 20,
   "ipad": 20,
@@ -506,9 +443,6 @@
   "ipad": 9.7,
   "mouse": 1.7
  },
- ".pzj-h .ib": {
-  "mouse": 2
- },
  ".readouts:not(.all) .metric": {
   "phone": 22.5,
   "ipad": 22.5,
@@ -516,11 +450,6 @@
  },
  ".reset-btn": {
   "mouse": 18
- },
- ".rp-tiles .metric": {
-  "phone": 13.5,
-  "ipad": 13.5,
-  "mouse": 5.5
  },
  ".seg button": {
   "phone": 8,
@@ -532,15 +461,6 @@
   "ipad": 12,
   "mouse": 4
  },
- ".sh-lazyfail button": {
-  "phone": 8,
-  "ipad": 8
- },
- ".sh-nogl .sh-crash-alt": {
-  "phone": 24.5,
-  "ipad": 24.5,
-  "mouse": 16.5
- },
  ".sh-toast": {
   "phone": 4.5,
   "ipad": 4.5
@@ -549,11 +469,6 @@
   "phone": 10,
   "ipad": 10,
   "mouse": 2
- },
- ".sr-panel .sr-seg button": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
  },
  ".stage-fit": {
   "mouse": 4
@@ -671,19 +586,9 @@
   "phone": 8,
   "ipad": 8
  },
- ".um-gl .um-link": {
-  "phone": 20,
-  "ipad": 20,
-  "mouse": 12
- },
  ".um-info": {
   "phone": 8,
   "ipad": 8
- },
- ".um-link": {
-  "phone": 16,
-  "ipad": 16,
-  "mouse": 8
  },
  ".um-row": {
   "mouse": 8
@@ -729,11 +634,6 @@
  },
  ".wg-tabs .instr-tab": {
   "mouse": 6
- },
- ".why-pop .ib": {
-  "phone": 4,
-  "ipad": 4,
-  "mouse": 8
  },
  ".zoom .ib": {
   "phone": 4,

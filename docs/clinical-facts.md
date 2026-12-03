@@ -50,3 +50,13 @@ add the number to the table (with its source), then read it with `{fact:key}`. A
 `src/clinical/signoff.json` maps a key to `{ "name", "date": "YYYY-MM-DD", "hash" }`, where `hash` is the first 12 hex characters of the sha256 of the fact's JSON as the reviewer read it. A
 sign-off for a key that is not in the table, or whose hash no longer matches, fails the test, so a changed fact shows as unreviewed until the reviewer reads it again. The test run prints the
 count of unreviewed facts: that list, by key, is the reviewer's worklist.
+
+## Citations (external review, 3 Dec 2026; `tests/clinical-citations.test.ts`)
+
+- A Baveno ref names statements (`5.31`, `1.16b`, `RA5.10`, `Fig. 3`, `Table S1`). Baveno VIII has **no numbered Table 1 to 3**, so "Baveno VIII Table 3" names nothing: each claim is re-cited to the
+  statement that says it (the NSBB response and HVPG ≥16 before surgery are earlier Baveno statements, Baveno VI and Baveno VII 1.19, that Baveno VIII leaves standing; the LVP albumin dose is
+  AASLD 2021 / EASL 2018, named in the notes only). The words that still cite what the source does not say are counted in that test's `CEILING`, which only goes down.
+- A fact's `means` and `guard` carry its own value; where the engine holds the number they are built from it (CH-07).
+- Keys are named by meaning. A renamed key stays in `RENAMED` (facts.ts) only while a talk still reads it.
+- Owner rulings: Q11 (3 Dec) the PPG 12 mmHg line is the post-TIPS target only (`psg.target`, Baveno VII 1.23); Q12 (3 Dec) the NSBB response is one rule in every talk, `{fact:nsbb.response}`
+  ("a fall of 10% or more or an HVPG of 12 mmHg or less").

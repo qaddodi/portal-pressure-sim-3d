@@ -35,7 +35,8 @@ test('a blocked hepatic vein: the wedged, free, HVPG and EUS readings are all "N
   for (const k of HV_READINGS) {
     assert.equal(readingNotMeasurable(k, { hvBlocked: 1 }), true, k);
     assert.equal(readingNotMeasurable(k, {}), false, k);
-    assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp), 'Not measurable', `${k} in the words`);
+    assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp), 'Not measurable', `${k} in a tile`);
+    assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp, false, 'prose'), 'not measurable', `${k} in the words (review 3 Dec L-01: a tile's word is no part of a sentence)`);
   }
   assert.equal(readingNotMeasurable('ppg', { hvBlocked: 1 }), false, 'the PPG is read in the portal vein and stays a number');
   for (const id of ['hvpg', 'sites']) {
@@ -43,7 +44,8 @@ test('a blocked hepatic vein: the wedged, free, HVPG and EUS readings are all "N
     if (!md) continue;
     for (const row of md.split('\n').filter((l) => /^\s*\| Budd–Chiari syndrome \|/.test(l))) {
       const cells = row.split('|').map((c) => c.trim());
-      assert.ok(cells.includes('Not measurable'), `${id}: the Budd–Chiari row has an unmeasurable cell: ${row}`);
+      // (the export prints the card's own table model: an unmeasurable cell is the card's ring, which its legend names)
+      assert.ok(cells.includes('○'), `${id}: the Budd–Chiari row has an unmeasurable cell: ${row}`);
       assert.ok(!/(2[45]\.[28]|0\.4) mmHg/.test(row.replace(/25\.8 mmHg/, '')), `${id}: no wedged, free or EUS number is printed for a blocked vein: ${row}`);
     }
   }

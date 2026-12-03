@@ -238,7 +238,9 @@ test('the frame: every piece in every look, no word under 12 px, nothing outside
   }
 });
 
-test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red from 10; PPG amber from 6, red from 12', async () => {
+// (ruling Q11, 3 Dec 2026: the PPG's 12 mmHg is the post-TIPS target only, never a cut-off before a stent: the PPG is amber from 6 and never red; the PSG beside a stent is
+// green under 12 and red from 12, its label saying the post-TIPS target)
+test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red from 10; PPG amber from 6, never red; the PSG on its post-TIPS target <12', async () => {
   const hl = profOf([12, 8, 7, 7, 5, 4.5, 4, 3.5], 2.3, 4.1);
   const c = ctxOf('light', 400), lk = profileLooks(c, 13);
   const ok = lk('prof.br.path', { rate: 'ok' }).stroke, mid = lk('prof.br.path', { rate: 'mid' }).stroke, hi = lk('prof.br.path', { rate: 'hi' }).stroke;
@@ -250,9 +252,11 @@ test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red f
   const calm = draw(3, 4), sick = draw(12, 14);
   assert.notDeepEqual(calm, sick, 'the brackets change colour with the rating');
   assert.ok(sick.includes(hi!.join()), 'red past the cut-offs');
-  assert.deepEqual(pillReadings({ ...profOfFp(11.1, 13) }).map((q) => [q.k, q.v, q.rate]), [['hvpg', '11.1', 'hi'], ['ppg', '13.0', 'hi']]);
+  assert.deepEqual(pillReadings({ ...profOfFp(11.1, 13) }).map((q) => [q.k, q.v, q.rate]), [['hvpg', '11.1', 'hi'], ['ppg', '13.0', 'mid']]);
   assert.deepEqual(pillReadings({ ...profOfFp(5, 6) }).map((q) => [q.k, q.v, q.rate]), [['hvpg', '5.0', 'ok'], ['ppg', '6.0', 'mid']]);
-  assert.deepEqual(pillReadings({ ...profOfFp(7, 6), tipsFlow: 1.2 }).map((q) => q.k), ['ppg'], 'a stent in: no HVPG pill');
+  assert.deepEqual(pillReadings({ ...profOfFp(7, 6), tipsFlow: 1.2 }).map((q) => [q.k, q.name, q.rate]), [['ppg', 'PSG', 'ok']], 'a stent in: no HVPG pill, the PSG on target');
+  assert.deepEqual(pillReadings({ ...profOfFp(7, 12), tipsFlow: 1.2 }).map((q) => q.rate), ['hi'], 'the PSG at 12: above the post-TIPS target');
+  assert.equal(pillReadings({ ...profOfFp(7, 25) }).find((q) => q.k === 'ppg')!.rate, 'mid', 'before a stent the PPG is never red, however high (12 is not a cut-off)');
   assert.deepEqual(pillReadings(null), []);
 });
 const profOfFp = (hvpg: number, ppg: number): Fp => ({ int: 20, pv: 17, cv: 6, whvp: 16, fhvp: 5, ivc: 4.6, ra: 4, at: { P: new Array(80).fill(8) }, hvpg, ppg });
@@ -301,10 +305,11 @@ test('the registry entry: done, seven specimens, each sound in every look', () =
   const c = ctxOf('light', 330);
   const hl = profOf([12, 8.1, 7.6, 6.9, 5.2, 4.6, 4, 3.5], 2.3, 4.1), p = profOf([21, 17.6, 17.3, 16.2, 6.3, 5.1, 4.6, 4], 11.1, 13);
   assert.ok(profileSpecimen({ p, hl, spans: NO_SPANS }, c).h <= profileSpecimen({ p, hl }, c).h);
-  // the stent's specimen has one bracket, the PPG's
+  // the stent's specimen has one bracket, the PSG's, labelled with the post-TIPS target (ruling Q11)
   const f = profileSpecimen({ p, hl, spans: spansStented(SPANS) }, c);
   const words = f.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s.trim());
-  assert.ok(words.includes('PPG') && !words.includes('HVPG'));
+  assert.ok(words.includes('PSG') && !words.includes('HVPG') && !words.includes('PPG'), words.join('|'));
+  assert.ok(words.some((w) => w.endsWith(', post-TIPS target <12')), 'the PSG\'s value carries its target');
   const g = profileGeo(330, 0, 13, twAt(13), false, SPANS);
   assert.equal(bracketGeom(g, 13, twAt(13), 0, 11).ticks.length, 2);
 });
