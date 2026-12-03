@@ -67,3 +67,11 @@ export function nearestSeg(s: SegRuns, x: number, y: number, z: number): SegHit 
   }
   return best;
 }
+
+/** A distance the nearest segment cannot be nearer than: the nearest of the runs' balls (the same bound nearestSeg passes runs over by), less a rounding slack. */
+export function nearBound(s: SegRuns, x: number, y: number, z: number): number {
+  const { balls, runs } = s;
+  let lb = Infinity;
+  for (let k = 0; k < runs; k++) lb = Math.min(lb, Math.hypot(x - balls[k * 4]!, y - balls[k * 4 + 1]!, z - balls[k * 4 + 2]!) - balls[k * 4 + 3]!);
+  return lb - 1e-9 * (1 + Math.abs(lb));
+}

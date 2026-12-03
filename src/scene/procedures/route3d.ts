@@ -13,7 +13,7 @@ import { drawnWidthD } from '../../engine/tract-override.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { liveWidest, liveShapeVersion } from '../vessels/live-shape.ts';
 import { DEVICE_BEND_RADII, limitBend, type V3 } from '../devices/bend-path.ts';
-import { nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
+import { nearBound, nearestSeg, segRuns, type SegRuns } from './segment-near.ts';
 
 // (one map per join mode, read by id: no key string is built per lookup, as these are asked for every sample of every pass of a live catheter path)
 const linesBy = { true: new Map<string, SegRuns>(), false: new Map<string, SegRuns>() };
@@ -36,7 +36,10 @@ export function nearestOnCourse(id: string, x: number, y: number, z: number): { 
 }
 /** A vessel as it is DRAWN: the course its tube is built on and the tube's radius along it (its own, end tapers and buried ends included: tubes.ts radiusAtU), so a device can be held inside what is on the screen and not inside the
  *  vessel's nominal width (a branch's first stretch is drawn narrower where it meets its trunk). */
-interface Drawn { pts: readonly (readonly [number, number, number])[]; cum: number[]; len: number; course: Course; runs: SegRuns }
+interface Drawn { pts: readonly (readonly [number, number, number])[]; cum: number[]; len: number; course: Course; runs: SegRuns; widest: number }
+/** The most a course's drawn radius reaches anywhere (radiusAtU): its radius times its end tapers where they widen (each eases between its share and 1, and two that overlap multiply at
+ *  most); the narrowing along its host, a buried end and a pointed end only narrow it. Never under drawnShare's floor. */
+const widestOf = (c: Course): number => Math.max(c.radius * Math.max(1, c.taper?.[0] ?? 1) * Math.max(1, c.taper?.[1] ?? 1), 1e-6);
 const drawnBy = { true: new Map<string, Drawn | null>(), false: new Map<string, Drawn | null>() };
 function drawnOf(id: string): Drawn | null {
   const drawnKept = smoothJoinsOn() ? drawnBy.true : drawnBy.false, hit = drawnKept.get(id);
@@ -50,7 +53,7 @@ function drawnOf(id: string): Drawn | null {
     if (c.pts.length >= 2 && c.radius > 0) {
       const cum = [0];
       for (let i = 1; i < c.pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(c.pts[i]![0] - c.pts[i - 1]![0], c.pts[i]![1] - c.pts[i - 1]![1], c.pts[i]![2] - c.pts[i - 1]![2]));
-      out = { pts: c.pts, cum, len: cum[cum.length - 1]!, course: c, runs: segRuns(c.pts) };
+      out = { pts: c.pts, cum, len: cum[cum.length - 1]!, course: c, runs: segRuns(c.pts), widest: widestOf(c) };
     }
   }
   drawnKept.set(id, out);
@@ -69,7 +72,13 @@ export function drawnShare(id: string, x: number, y: number, z: number): { share
 /** The smallest `drawnShare` over the vessels `ids` (the lumen a device is in; at a corner it is in either): Infinity when none has a tube. */
 export function lumenShare(ids: readonly string[], x: number, y: number, z: number): number {
   let m = Infinity;
-  for (const id of ids) { const q = drawnShare(id, x, y, z); if (q && q.share < m) m = q.share; }
+  for (const id of ids) {
+    // (a vessel whose share cannot come under the least found so far, by its widest radius, is passed over: the least is the same)
+    const d = drawnOf(id);
+    if (!d || nearBound(d.runs, x, y, z) > m * d.widest * (1 + 1e-9)) continue;
+    const q = drawnShare(id, x, y, z);
+    if (q && q.share < m) m = q.share;
+  }
   return m;
 }
 /** Whether `lumenShare(ids, x, y, z) <= cap`, answered as soon as one vessel holds the point that well (the same answer: the least share is at or under the cap exactly when some share is),
@@ -78,7 +87,11 @@ export function lumenWithin(ids: readonly string[]): (x: number, y: number, z: n
   let last = 0;
   return (x, y, z, cap) => {
     for (let k = 0; k < ids.length; k++) {
-      const j = (last + k) % ids.length, q = drawnShare(ids[j]!, x, y, z);
+      const j = (last + k) % ids.length, d = drawnOf(ids[j]!);
+      if (!d) continue;
+      // (a vessel the point is farther from than the cap's share of its widest radius anywhere cannot hold it: passed over without finding its nearest segment)
+      if (nearBound(d.runs, x, y, z) > cap * d.widest * (1 + 1e-9)) continue;
+      const q = drawnShare(ids[j]!, x, y, z);
       if (q && q.share <= cap) { last = j; return true; }
     }
     // (no vessel held it, or none has a tube: lumenShare is then Infinity, which only an unbounded cap admits)

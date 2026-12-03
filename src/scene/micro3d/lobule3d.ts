@@ -792,6 +792,8 @@ export class Lobule3D {
     const gap = L.rgb01('--og-liver-2'), bg = L.text('--stage-bg') ? L.rgb01('--stage-bg') : L.rgb01('--bg'), ground = groundOf(bg, gap, dark);
     const base = cellBase(look), nucInk = L.rgb01('--lz-nodule-ink'), nucA = L.alpha('--lz-nodule-ink');
     const cb = new MeshBuilder(), nb = new MeshBuilder(), TONE: number[] = [0, 0, 0], CT: number[] = [0, 0, 0];
+    // (the look's colours and the builders: a step of their own, before the first cells)
+    yield;
     let n = 0;
     for (const k of net.cells) {
       if (++n % 24 === 0) yield;

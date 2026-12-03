@@ -124,6 +124,7 @@ function* lobuleWallSteps(net: LobuleNet, box: { walls?: Wall[] }): Generator<vo
   yield;
   for (const w of bileWeldCourses(net, H, SG)) out.push({ pts: w.pts.map((p) => toPx(p[0]!, -p[1]!)), rad: w.rad.map((r) => r * RPX), swellR: w.rad.map(() => 0), share: w.rad.map(() => 0) });
   box.walls = out;
+  yield;
 }
 
 /** One seed of a layout, with what the shader needs of its cell. */
@@ -145,7 +146,9 @@ export interface CellData { sd: Uint8Array; sdPx: Float32Array; healthy: CellLay
 /** Exact euclidean distance transform of a mask (Felzenszwalb), in texels. */
 function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator<void> {
   const INF = 1e20, f = new Float64Array(n * n);
-  for (let i = 0; i < n * n; i++) f[i] = mask[i] ? 0 : INF;
+  yield;
+  for (let i = 0; i < n * n; i++) { f[i] = mask[i] ? 0 : INF; if (i % 262144 === 262143) yield; }
+  yield;
   const v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n), o = new Float64Array(n);
   const pass = (off: number, stride: number) => {
     for (let q = 0; q < n; q++) g[q] = f[off + q * stride]!;
@@ -160,45 +163,54 @@ function* edt(mask: Uint8Array, n: number, out: { d?: Float32Array }): Generator
     for (let q = 0; q < n; q++) { while (z[k + 1]! < q) k++; const p = v[k]!; o[q] = (q - p) * (q - p) + g[p]!; }
     for (let q = 0; q < n; q++) f[off + q * stride] = o[q]!;
   };
-  for (let x = 0; x < n; x++) { pass(x, n); if (x % 48 === 47) yield; }
-  for (let y = 0; y < n; y++) { pass(y * n, 1); if (y % 48 === 47) yield; }
+  for (let x = 0; x < n; x++) { pass(x, n); if (x % 24 === 23) yield; }
+  for (let y = 0; y < n; y++) { pass(y * n, 1); if (y % 24 === 23) yield; }
   const d = new Float32Array(n * n); for (let i = 0; i < n * n; i++) d[i] = Math.sqrt(f[i]!);
   out.d = d;
 }
 
+/** The hexagon's six edge normals (the same Math.cos and Math.sin of the same angles the field's first pass took per texel, read once). */
+const HEX_A = Array.from({ length: 6 }, (_, k) => Math.PI / 6 + (k * Math.PI) / 3), HEX_COS = HEX_A.map(Math.cos), HEX_SIN = HEX_A.map(Math.sin);
 /** The distance field, a row band at a time: px from each texel's centre to the nearest vessel surface or the hexagon's edge (0.975 of it, where the plates end). */
 function* distanceSteps(net: LobuleNet, out: { sdPx?: Float32Array; sd?: Uint8Array }): Generator<void> {
   const n = SD_N, T = PX / n, near = new Float32Array(n * n), gR = new Float32Array(n * n), gB = new Float32Array(n * n), mask = new Uint8Array(n * n);
   const inr = 0.975 * 0.8660254 * RPX, c0 = PX / 2;
+  // (the four fields above are 17 MB to clear: a step of their own)
+  yield;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * T - c0, y = (j + 0.5) * T - c0; let m = -1e9;
-      for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; m = Math.max(m, x * Math.cos(a) + y * Math.sin(a)); }
+      for (let k = 0; k < 6; k++) m = Math.max(m, x * HEX_COS[k]! + y * HEX_SIN[k]!);
       const d = inr - m, id = j * n + i; near[id] = d; if (d <= 0) mask[id] = 1;
     }
-    if (j % 32 === 31) yield;
+    if (j % 16 === 15) yield;
   }
   const wb: { walls?: Wall[] } = {};
   yield* lobuleWallSteps(net, wb);
   const walls = wb.walls!, REACH = 16;
-  let segs = 0;
-  const cap = (ax: number, ay: number, bx: number, by: number, ra: number, rb: number, sa: number, sb: number, ha: number, hb: number) => {
+  // (a step ends after about CAP_TEXELS texels of the exact pass, not after a count of segments: one wide wall, the central vein, covers as many texels as hundreds of thin ones)
+  let work = 0;
+  const cap = function* (ax: number, ay: number, bx: number, by: number, ra: number, rb: number, sa: number, sb: number, ha: number, hb: number): Generator<void> {
     const r = Math.max(ra, rb) + REACH, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r) / T)), i1 = Math.min(n - 1, Math.ceil((Math.max(ax, bx) + r) / T));
     const j0 = Math.max(0, Math.floor((Math.min(ay, by) - r) / T)), j1 = Math.min(n - 1, Math.ceil((Math.max(ay, by) + r) / T));
     const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const px = (i + 0.5) * T, py = (j + 0.5) * T, t = L2 > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / L2) : 0;
-      const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) - (ra + (rb - ra) * t), id = j * n + i;
-      if (d < near[id]!) { near[id] = d; gR[id] = sa + (sb - sa) * t; gB[id] = ha + (hb - ha) * t; }
-      if (d <= 0) mask[id] = 1;
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const px = (i + 0.5) * T, py = (j + 0.5) * T, t = L2 > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / L2) : 0;
+        const d = Math.hypot(px - ax - dx * t, py - ay - dy * t) - (ra + (rb - ra) * t), id = j * n + i;
+        if (d < near[id]!) { near[id] = d; gR[id] = sa + (sb - sa) * t; gB[id] = ha + (hb - ha) * t; }
+        if (d <= 0) mask[id] = 1;
+      }
+      // (a step may end between rows of one wide wall too)
+      work += i1 - i0 + 1;
+      if (work >= CAP_TEXELS) { work = 0; yield; }
     }
   };
   for (const w of walls) {
-    if (w.pts.length === 1) { const [x, y] = w.pts[0]!; cap(x, y, x, y, w.rad[0]!, w.rad[0]!, 0, 0, 0, 0); }
+    if (w.pts.length === 1) { const [x, y] = w.pts[0]!; yield* cap(x, y, x, y, w.rad[0]!, w.rad[0]!, 0, 0, 0, 0); }
     for (let k = 0; k + 1 < w.pts.length; k++) {
       const a = w.pts[k]!, b = w.pts[k + 1]!;
-      cap(a[0], a[1], b[0], b[1], w.rad[k]!, w.rad[k + 1]!, w.swellR[k]!, w.swellR[k + 1]!, w.share[k]!, w.share[k + 1]!);
-      if (++segs % 200 === 0) yield;
+      yield* cap(a[0], a[1], b[0], b[1], w.rad[k]!, w.rad[k + 1]!, w.swellR[k]!, w.swellR[k + 1]!, w.share[k]!, w.share[k + 1]!);
     }
   }
   const fo: { d?: Float32Array } = {};
@@ -212,7 +224,7 @@ function* distanceSteps(net: LobuleNet, out: { sdPx?: Float32Array; sd?: Uint8Ar
     const s = mask[id] ? 0 : Math.max(0, v);
     sdPx[id] = s;
     sd[4 * id] = Math.round(clamp(s, 0, SD_MAX) * 4); sd[4 * id + 1] = Math.round(clamp(gR[id]! * 8, 0, 255)); sd[4 * id + 2] = Math.round(clamp(gB[id]!) * 255); sd[4 * id + 3] = 255;
-    if (id % 131072 === 131071) yield;
+    if (id % 32768 === 32767) yield;
   }
   out.sdPx = sdPx; out.sd = sd;
 }
@@ -231,15 +243,15 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
   const K = cir ? CELL_SCALE.cirrhosis : CELL_SCALE.healthy, r0 = (cir ? 32 : 38) * K, C1 = 136 * K, pts: [number, number][] = [], seedSalt = cir ? 77 : 7;
   // the plate's half width about a point: the largest distance to a wall within 60 px (a max over a coarse grid of 8 px cells, 8 cells each way)
   const CN = PX / 8, coarse = new Float32Array(CN * CN), hw = new Float32Array(CN * CN);
-  for (let j = 0; j < SD_N; j++) { for (let i = 0; i < SD_N; i++) { const c = (j >> 2) * CN + (i >> 2); coarse[c] = Math.max(coarse[c]!, sdPx[j * SD_N + i]!); } if (j % 256 === 255) yield; }
+  for (let j = 0; j < SD_N; j++) { for (let i = 0; i < SD_N; i++) { const c = (j >> 2) * CN + (i >> 2); coarse[c] = Math.max(coarse[c]!, sdPx[j * SD_N + i]!); } if (j % 64 === 63) yield; }
   const tmp = new Float32Array(CN * CN);
   for (let j = 0; j < CN; j++) {
     for (let i = 0; i < CN; i++) { let m = 0; for (let k = Math.max(0, i - 8); k <= Math.min(CN - 1, i + 8); k++) m = Math.max(m, coarse[j * CN + k]!); tmp[j * CN + i] = m; }
-    if (j % 64 === 63) yield;
+    if (j % 32 === 31) yield;
   }
   for (let j = 0; j < CN; j++) {
     for (let i = 0; i < CN; i++) { let m = 0; for (let k = Math.max(0, j - 8); k <= Math.min(CN - 1, j + 8); k++) m = Math.max(m, tmp[k * CN + i]!); hw[j * CN + i] = m; }
-    if (j % 64 === 63) yield;
+    if (j % 32 === 31) yield;
   }
   yield;
   const cs = r0 / Math.SQRT2, gw = Math.ceil(PX / cs), occ = new Int32Array(gw * gw).fill(-1);
@@ -281,6 +293,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const grid: number[][] = Array.from({ length: gn * gn }, () => []);
     seeds.forEach((s, i) => grid[Math.min(gn - 1, Math.floor(s.y / G)) * gn + Math.min(gn - 1, Math.floor(s.x / G))]!.push(i));
     l1.fill(-1); l2.fill(-1); l3.fill(-1);
+    yield;
     for (let j = 0; j < ID_N; j++) {
       for (let i = 0; i < ID_N; i++) {
         const x = (i + 0.5) * T, y = (j + 0.5) * T, id = j * ID_N + i, s = sdAt(sdPx, x, y); sA[id] = s;
@@ -297,7 +310,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
         l1[id] = b1; l2[id] = b2; l3[id] = b3;
         eA[id] = b2 < 0 ? 99 : (d2 - d1) / (2 * Math.hypot(seeds[b2]!.x - seeds[b1]!.x, seeds[b2]!.y - seeds[b1]!.y));
       }
-      if (j % 24 === 23) yield;
+      if (j % 8 === 7) yield;
     }
   };
   yield* assign();
@@ -316,6 +329,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const c = cells[l]!, x = (id % ID_N + 0.5) * T, y = (Math.floor(id / ID_N) + 0.5) * T, bd = Math.min(eA[id]!, sA[id]! - GAP);
     c.n++; c.cx += x; c.cy += y; if (bd > c.inr) { c.inr = bd; c.bx = x; c.by = y; }
   }
+  yield;
   const areas = cells.map((c) => c.n).filter((v) => v > 0).sort((a, b) => a - b), med = areas[areas.length >> 1] ?? 1;
   const out2: CellSeed[] = seeds.map((s, j) => {
     const c = cells[j]!, n = Math.max(c.n, 1), cx = c.n ? c.cx / n : s.x, cy = c.n ? c.cy / n : s.y, area = c.n * T * T;
@@ -327,6 +341,7 @@ function* layoutSteps(sdPx: Float32Array, cir: boolean, out: { layout?: CellLayo
     const ang = (((a + Math.PI / 2) % Math.PI) + Math.PI) % Math.PI;
     return { x: s.x, y: s.y, w: s.w, tone: hash(j, 4, 5), bi, nx, ny, cx, cy, rn, Rc: Math.sqrt(area / Math.PI) * 1.15, inr: c.inr, ang, area };
   });
+  yield;
   // the id map: three 10-bit ids a texel (1023: none)
   const ids = new Uint8Array(nId * 4), enc = (v: number) => (v < 0 ? 1023 : v);
   for (let id = 0; id < nId; id++) {
@@ -380,9 +395,11 @@ function* frameSteps(tissue: Uint8Array, X: Float64Array, Y: Float64Array, W: Fl
 }
 
 /** How many seeds of a seeds-by-seeds search one step of the morph's preparation takes. */
-const MORPH_YIELD_SEEDS = 48;
+const MORPH_YIELD_SEEDS = 24;
+/** How many texels of the distance field's exact pass (distanceSteps) one step takes. */
+const CAP_TEXELS = 60000;
 /** How many texels of a per-texel pass of a layout one step takes. */
-const TEXEL_YIELD = 32768;
+const TEXEL_YIELD = 16384;
 /** The healthy-side twin of every cirrhotic seed (matched one to one nearest first, the rest bud off the nearest healthy cell), then the keyframes between. */
 function* morphSteps(sdPx: Float32Array, H: CellLayout, C: CellLayout, out: { morph?: MorphData }): Generator<void> {
   const tissue = new Uint8Array(ID_N * ID_N), T0 = PX / ID_N;
@@ -714,6 +731,20 @@ const dataTex = (data: Uint8Array, w: number, h: number, linear: boolean): DataT
   return t;
 };
 
+/**
+ * Steps of a build inside a budget: one at least, and another only while the time used plus the longest step yet still fits, so a slice ends near its budget and not a whole step
+ * past it (it started a step at 5.9 ms of 6 and ran to 18: the lobule's priming on the iPhone, ?perf 3 Dec). True once the build is done.
+ */
+export function stepsFor(gen: Generator<void>, budgetMs: number, now: () => number, seen: { longest: number } = { longest: 0 }): boolean {
+  const t0 = now();
+  let was = t0;
+  for (;;) {
+    if (gen.next().done) return true;
+    const at = now(); seen.longest = Math.max(seen.longest, at - was); was = at;
+    if (at - t0 + seen.longest >= budgetMs) return false;
+  }
+}
+
 /** The cell plate: one plane the size of the marks plate, under it, drawing CELLS_FS from the data above. */
 export class CellPlate {
   readonly mesh: Mesh;
@@ -744,18 +775,23 @@ export class CellPlate {
   private readonly cvAt: [number, number];
   /** The central vein's live wall radius (lobule radii, view.ts cvRadiusNow). */
   setCv(r: number): void { (this.mat.uniforms.uCv!.value as Vector3).set(this.cvAt[0], this.cvAt[1], r * RPX); }
+  /** The longest step of the build seen so far (stepsFor), and which of the finishing steps is next. */
+  private readonly seen = { longest: 0 };
+  private finishAt = 0;
   /** A few ms of the data's build; true once it stands (the textures are sent then). */
   step(budgetMs: number, now: () => number): boolean {
     if (this.ready) return true;
-    const t0 = now();
-    while (this.gen && now() - t0 < budgetMs) if (this.gen.next().done) this.gen = null;
-    if (this.gen) return false;
+    if (this.gen) { if (stepsFor(this.gen, budgetMs, now, this.seen)) this.gen = null; return false; }
+    // (then the textures and the seed table, a step each: together they were one 14 ms step in node, the 12 MB map grid's clearing most of it)
     const d = this.box.data!, u = this.mat.uniforms;
-    u.uSd!.value = dataTex(d.sd, SD_N, SD_N, true);
-    // (twelve map slots in a 3 x 4 grid: 0 healthy, 1 to 7 the morph's keyframes, 8 cirrhotic, 9 the morph's keyframe 0; the morph's maps come lazily, stepMorph)
-    this.idGrid = new Uint8Array(ID_N * 3 * ID_N * 4 * 4);
-    this.putMap(0, d.healthy.ids); this.putMap(8, d.cirrhosis.ids);
-    u.uIds!.value = dataTex(this.idGrid, ID_N * 3, ID_N * 4, false);
+    if (this.finishAt === 0) {
+      u.uSd!.value = dataTex(d.sd, SD_N, SD_N, true);
+      // (twelve map slots in a 3 x 4 grid: 0 healthy, 1 to 7 the morph's keyframes, 8 cirrhotic, 9 the morph's keyframe 0; the morph's maps come lazily, stepMorph)
+      this.idGrid = new Uint8Array(ID_N * 3 * ID_N * 4 * 4);
+      this.finishAt = 1; return false;
+    }
+    if (this.finishAt === 1) { this.putMap(0, d.healthy.ids); this.putMap(8, d.cirrhosis.ids); this.finishAt = 2; return false; }
+    u.uIds!.value = dataTex(this.idGrid!, ID_N * 3, ID_N * 4, false);
     this.seedBytes = seedTable(d);
     this.laidT = -1;
     u.uSeeds!.value = dataTex(this.seedBytes, SEED_W, SEED_ROWS, false);
@@ -822,8 +858,7 @@ export class CellPlate {
     if (!this.ready) return false;
     const lazy = this.box.lazy, d = this.box.data!;
     if (lazy) {
-      const t0 = now();
-      while (now() - t0 < budgetMs) if (lazy.next().done) { this.box.lazy = undefined; break; }
+      if (stepsFor(lazy, budgetMs, now, this.seen)) this.box.lazy = undefined;
     }
     const fr = d.morph?.frames ?? [];
     let put = false;
