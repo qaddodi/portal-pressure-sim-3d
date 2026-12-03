@@ -14,7 +14,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { pillReach, pillWidth, glassBehindKey, phoneCell, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { pillReach, pillWidth, glassBehindKey, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
 // the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
@@ -65,7 +65,7 @@ export function PresenterBar() {
   }, [behind.w, behind.h, ease, ms]);
   // (the bar leaves with the talk: the key's clip closes with it)
   useLayoutEffect(() => () => { const st = document.documentElement.style; st.setProperty('--kg-w', '0px'); st.setProperty('--kg-h', '0px'); }, []);
-  const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
+  const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
   // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>

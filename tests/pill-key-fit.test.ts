@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_CELL, phoneCell, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_CELL, phoneCell, phoneIcon, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -33,8 +33,8 @@ test("the pill's width is one number: five even cells, the CSS says what key-doc
   assert.equal(PHONE_CELL, 40);
   // (PresenterBar draws the pill at pillWidth, which is the dock's own pill box: the same number; five cells and the border)
   for (const n of PHONE_NAMES) { const vp = PHONES[n]; assert.ok(Math.abs(pillWidth(vp, 0) - phonePillW(vp)) < 1e-6, n); assert.equal(phonePillW(vp), 5 * phoneCell(vp) + 2, n); }
-  // (the planner's own 202 stays within 1.2 px of the drawn pill on a phone that has the room, and the narrowest phones draw it in by 10 or 20)
-  for (const n of PHONE_NAMES) { const w = phonePillW(PHONES[n]); assert.ok(w <= 202.01 && w >= 182, `${n}: ${w}`); if (phoneCell(PHONES[n]) === 40) assert.ok(Math.abs(w - 202) <= 1.2, `${n}: ${w}`); }
+  // (the planner's own 202 stays within 1.2 px of the drawn pill on a phone that has the room; the narrower phones draw their cells in, down to 30 px at 320 pt)
+  for (const n of PHONE_NAMES) { const w = phonePillW(PHONES[n]); assert.ok(w <= 202.01 && w >= 152, `${n}: ${w}`); if (phoneCell(PHONES[n]) === 40) assert.ok(Math.abs(w - 202) <= 1.2, `${n}: ${w}`); }
 });
 
 test('every iPhone, upright and on its side: the pill is whole on the screen, 44 tall, and the count fits its box at every talk length', async () => {
@@ -47,8 +47,8 @@ test('every iPhone, upright and on its side: the pill is whole on the screen, 44
     assert.equal(pill.y1 - pill.y0, 44, `${n}: pill height`);
     assert.ok(Math.abs(pill.x1 - pill.x0 - phonePillW(vp)) < 0.01 || !isSideways(vp.w, vp.h) === false, `${n}: pill width`);
     // (the count's cell is one fifth like the others; its words, in tabular figures at the semibold weight, stand centred and may reach into the air beside the icons next to it, never over an icon:
-    //  a 16 px icon centred in its cell leaves (cell - 16) / 2 of air, and 2 px of that stays clear)
-    const cell = phoneCell(vp), room = cell + (cell - 16) - 4;
+    //  an icon centred in its cell leaves (cell - icon) / 2 of air, and 2 px of that stays clear)
+    const cell = phoneCell(vp), room = cell + (cell - phoneIcon(vp)) - 4;
     assert.ok(interWidth(widest, tl, 600) <= room, `${n}: "${widest}" is ${interWidth(widest, tl, 600).toFixed(1)} px in ${room} px between its neighbours' icons`);
   }
 });

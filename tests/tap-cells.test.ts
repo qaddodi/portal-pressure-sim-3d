@@ -39,7 +39,7 @@ function phoneCells(cell: number) {
 test('the phone talk pill (stack): five even cells of 40 px, none over another, Back and Exit 44 wide, every cell 44 tall, 202 px with the border (option B)', () => {
   assert.ok(deck.includes('[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }'));
   assert.ok(deck.includes('.dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox));'));
-  for (const cell of [36, 38, 40]) {
+  for (const cell of [30, 32, 35, 36, 38, 40]) {
     const { out, ox, pillW } = phoneCells(cell);
     assert.equal(ox, (44 - cell) / 2);
     for (let i = 1; i < out.length; i++) assert.ok(out[i]!.l >= out[i - 1]!.r - 1e-9, `${cell}: cell ${i} starts at or after cell ${i - 1} ends`);
@@ -51,11 +51,11 @@ test('the phone talk pill (stack): five even cells of 40 px, none over another, 
   const w = Number(val(plan, /PILL_W_PHONE = (\d+)/)[1]);
   assert.ok(Math.abs(w - (phoneCells(40).pillW + 2)) <= 1, `PILL_W_PHONE ${w} is the CSS sum ${phoneCells(40).pillW + 2}`);
 });
-test('the ends\' icons clear the pill\'s rounded end: a 16 px icon in a 36 px cell (the narrowest), the 16 px half circle is 2.1 px in at the icon\'s top row', () => {
-  const R = 16, icon = 16, slot = 36, rowFromCentre = icon / 2;
+test('the ends\' icons clear the pill\'s rounded end: a 14 px icon in a 30 px cell (the narrowest, 320 pt), the 16 px half circle is 1.6 px in at the icon\'s top row', () => {
+  const R = 16, icon = 14, slot = 30, rowFromCentre = icon / 2;
   const curveIn = R - Math.sqrt(R ** 2 - rowFromCentre ** 2), iconFromEnd = (slot - icon) / 2;
   assert.ok(curveIn < iconFromEnd - 3, `${curveIn.toFixed(2)} px of curve, ${iconFromEnd} px of room`);
-  assert.match(deck, /\.dk-bar\.phone \.ib :is\(svg, \.ic\) \{ width: 16px; height: 16px; \}/);
+  assert.ok(deck.includes('.dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }'));
 });
 test('a wide screen\'s pill and an upright iPad\'s: five cells that take a fifth each (54 px of the 272), the tap cell is the whole cell, nothing reaches over a neighbour', () => {
   assert.ok(deck.includes('.deck-ui .dk-bar.pzb-pill > :is(.ib, button.pzb-n, .dk-settings), .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > :is(.ib, button.pzb-n, .dk-settings) { flex: 1 1 0; width: auto; min-width: 0; margin-inline: 0; }'));

@@ -31,10 +31,17 @@ export interface Dock {
 }
 
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
-/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css; Mohammad, 3 Dec, option B): cells of 40 px, 202 px, where the screen has room; on the narrowest phones
- *  (the SE's 320 and 375 points) the cells draw in to 36 and 38 px, still even, so the key beside the pill keeps the room its words need (tests/pill-key-fit.test.ts). */
+/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css), narrower on the narrower phones so the key stands beside it with the room its words need (Mohammad, 3 Dec: "on iPhone the key stays beside
+ *  the pill ... just make icons and spacing smaller to fit"; his word over the 44 px cell width, the 44 px tap height stays): 40 px on a large phone down to 30 px at 320 pt, with the icons 14 px under 36 px (the least width at
+ *  which Velocity's key stands in two lines beside the pill, tests/pill-key-fit.test.ts). */
 export const PHONE_CELL = 40;
-export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => { const m = Math.min(vp.w, vp.h); return m < 340 ? 36 : m < 380 ? 38 : PHONE_CELL; };
+export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => {
+  if (isSideways(vp.w, vp.h)) return PHONE_CELL;
+  const m = Math.min(vp.w, vp.h);
+  return m < 340 ? 30 : m < 380 ? 32 : m < 392 ? 35 : m < 396 ? 36 : m < 420 ? 38 : PHONE_CELL;
+};
+/** The pill's icons, px: 16, or 14 where the cells are under 36 px. */
+export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 16);
 export const PHONE_PILL_FIXED = 5 * PHONE_CELL + 2;
 /** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
 export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);

@@ -9,7 +9,15 @@ Ask: "I still feel the pill is asymmetrical in all axes. Width. Height. Alignmen
 - The key block is 34 px in a 44 px pill (one line on a Mac, 17 px).
 - A Mac's and an upright iPad's pill is a fixed 272 px with buttons that need 254 (the count now takes the difference).
 
+## Ruled 3 Dec 2026 (after the key-position mock): the key stays beside the pill on an iPhone
+
+His words: **"I want the locks on the iPhone wtf? My iPhone fits fine there is enough space even in your mocks. Just make icons and spacing smaller to fit"** (the lens key, never above the pill on an upright phone: option A of the key-position mock, `/mnt/project-files/mocks/pill-key-position/`, is rejected). His newest word wins over the 44 px cell width: the phone's cells are narrower where the key needs the room, the tap height stays 44 px (each button's box is still 44 x 44).
+- Upright iPhone cells: 40 px at 428 pt and wider, 38 at 402, 36 at 393, 35 at 390, 32 at 375, 30 at 320; icons 14 px where the cells are under 36 px. Even in every case. A sideways phone keeps 40 (the key stands on its pill there). `key-dock.ts phoneCell`, `phoneIcon`.
+- Velocity stands in two lines beside the pill on every iPhone from 375 pt up (320 pt: its words fit, in five lines). Pressure drop and Pressure stand in two.
+
 ## Rejected
+
+- **The key above the pill on an upright iPhone** ("I want the locks on the iPhone wtf", 3 Dec 2026). Never build it.
 
 - **Round 1 of the mock** (`/mnt/project-files/mocks/pill-symmetry/`, 2 Dec 2026): "even in your mocks things are spilled outside the pill". Its keys were placed by guessed widths and nothing measured them. Round 2 lays every key out in the browser in Inter and fails on any overflow of a key, word, bar or button against the glass, at every size and 25 frames of every transition. A mock is never sent with an overflow in it.
 
@@ -26,7 +34,7 @@ His later lines, which every transition must keep (3 Dec): **"I don't want an em
 
 How it is built: each key is one element for its whole life and fades with its own opacity (a new slide turns a fade round from where it is); the key layer clips each key to the glass behind it (`--kg-w`, `--kg-h`, animated with the glass), so nothing stands outside the glass at any frame; the glass opens slowly at first (the key's fade leads it) and draws back fast and sooner (it leads the key's fade); one clock, CSS transitions only. Proved by `tests/key-glide.test.ts`, which plays every frame (8 ms) of every lens change, enter and exit, each interrupted at nine moments by another change, rapid next / next / back and a key drawn late, on 25 screen sizes: no jump, no key outside the glass, never more than 2 px of glass without a key showing in it, at any frame (the glass reaches the key that is drawn, and a new lens clears the old key's box until the new one is drawn).
 
-Costs of B that he should know (told in the push report): Velocity's scale goes in three short lines beside the 202 px pill on a 393 pt phone (was two); the phone's five cells are 40 px wide by 44 tall (the earlier ruling asked 44 wide for Next and the gear). Open: 44 px even cells and a two-line Velocity cannot both hold beside the pill on an upright phone (measured 3 Dec: a 222 px pill leaves a 393 pt phone 101 px of key width, Velocity takes 5 lines).
+Cost of B he accepted (3 Dec): the phone's cells are narrower than 44 px wide (30 to 40 px), 44 px tall.
 
 ## Rejected
 

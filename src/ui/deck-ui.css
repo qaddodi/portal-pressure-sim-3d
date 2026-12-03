@@ -138,7 +138,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
+.deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
    centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
 .deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
@@ -396,7 +396,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n),
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
