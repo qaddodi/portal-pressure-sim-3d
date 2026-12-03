@@ -38,7 +38,7 @@ void main() {
 
 // (the device's own tail fade and balloon hole, one function: the part and its shadow end together)
 // (`holeU`: a stretch of the device that is left clear, x..y in uv.x, z how much of it is gone (0..1), w how softly its ends ramp: the shaft inside a balloon, so the glass reads as glass. A gradient at both ends, never a cut.)
-export const TAIL_GLSL = 'uniform float tailFade;\nuniform vec4 holeU;\nfloat tailK(float u) { float t = tailFade > 0.0 ? smoothstep(0.0, tailFade, u) : 1.0; if (holeU.z > 0.0) { float w = max(holeU.w, 1e-5); t *= 1.0 - holeU.z * smoothstep(holeU.x - w, holeU.x, u) * (1.0 - smoothstep(holeU.y, holeU.y + w, u)); } return t; }\n';
+export const TAIL_GLSL = 'uniform float tailFade;\nuniform float tailFrom;\nuniform float tailLin;\nuniform vec4 holeU;\nfloat tailK(float u) { float t = tailFade > 0.0 ? (tailLin > 0.5 ? clamp((u - tailFrom) / max(tailFade - tailFrom, 1e-5), 0.0, 1.0) : smoothstep(tailFrom, tailFade, u)) : 1.0; if (holeU.z > 0.0) { float w = max(holeU.w, 1e-5); t *= 1.0 - holeU.z * smoothstep(holeU.x - w, holeU.x, u) * (1.0 - smoothstep(holeU.y, holeU.y + w, u)); } return t; }\n';
 
 const FS = /* glsl */ `
 ${TAIL_GLSL}
@@ -74,7 +74,7 @@ export class ContactShadow {
   readonly mesh: Mesh;
   readonly material: ShaderMaterial;
   radius: number;
-  constructor(geometry: BufferGeometry, shared: CelShared, radius: number, order: number, own: { tailFade: { value: unknown }; holeU: { value: unknown }; reveal: { value: unknown }; fade: { value: unknown };
+  constructor(geometry: BufferGeometry, shared: CelShared, radius: number, order: number, own: { tailFade: { value: unknown }; tailFrom: { value: unknown }; tailLin: { value: unknown }; holeU: { value: unknown }; reveal: { value: unknown }; fade: { value: unknown };
     depthPush?: { value: number } }) {
     this.radius = radius;
     this.material = new ShaderMaterial({ name: 'contact shadow',
@@ -84,7 +84,7 @@ export class ContactShadow {
         res: shared.res, shadowAmt: shared.shadow,
         push: { value: new Vector2() }, grow: { value: 0 }, minPx: { value: new Vector2(SHADOW_MIN_PX * SHADOW_PUSH.x, SHADOW_MIN_PX * SHADOW_PUSH.y) }, blurPx: { value: SHADOW_BLUR_PX },
         shadowCol: { value: new Color(0, 0, 0) }, shadowA: { value: SHADOW_ALPHA.light }, alpha: { value: 1 },
-        tailFade: own.tailFade, holeU: own.holeU, reveal: own.reveal, fade: own.fade, ...(own.depthPush ? { depthPush: own.depthPush } : {}),
+        tailFade: own.tailFade, tailFrom: own.tailFrom, tailLin: own.tailLin, holeU: own.holeU, reveal: own.reveal, fade: own.fade, ...(own.depthPush ? { depthPush: own.depthPush } : {}),
       },
     });
     this.mesh = new Mesh(geometry, this.material);

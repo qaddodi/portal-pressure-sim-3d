@@ -21,7 +21,7 @@ import { bakeGeometry, centreAt, type CentreGrid } from '../../organs/centre-z.t
 import {
   EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn,
 } from './copied/eus-scope.copied.js';
-import { TAIL_UNITS } from '../device-object.ts';
+import { ESO_FADE_2D } from '../../organs/eso-fade.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
@@ -82,6 +82,17 @@ export function makeWay(route: { build(B: object): void }): ScopeWay {
     },
   };
   return way;
+}
+
+/** The way's lengths at which the esophagus's top fade is gone and whole (eso-fade.ts: 2D y ESO_FADE_2D[1] and [0]); the shaft's top fades between them. Cached per way. */
+const topFades = new WeakMap<ScopeWay, [number, number]>();
+export function topFadeU(way: ScopeWay): [number, number] {
+  let r = topFades.get(way);
+  if (!r) {
+    const at = (y: number): number => { const i = way.pts.findIndex((p) => p[1] >= y); return i < 0 ? way.total : way.cum[i]!; };
+    r = [at(ESO_FADE_2D[1]), at(ESO_FADE_2D[0])]; topFades.set(way, r);
+  }
+  return r;
 }
 
 /** How far down the way the scope's tip goes for a mode and a station (figure units). */
@@ -451,9 +462,10 @@ export class EndoScope {
     // the shaft: the way's rings up to where the bend (or the rigid tip) begins
     way.pts.forEach((p, i) => { const r = this.shaft.rings[i]!; at3(p, r.c); const q = way.at(way, way.cum[i]!); dir3(q.t, r.t); });
     this.shaft.commit();
-    this.parts_.shaft.setTailFade(Math.min(0.5, TAIL_UNITS / way.total));
     // the depth marks: thin white rings every MARK_UNITS back from the tip's end (so they travel with the tube), a heavier one every fifth; the way's length is uv.x over the shaft's rings
     const uvU = (way.pts.length - 1) / (way.total * (this.N - 1));
+    // The shaft's top is the esophagus's top: nothing where the esophagus is gone, whole where it is whole, the same straight ramp (eso-fade.ts), so the two appear together (owner, 3 Dec 2026)
+    const [uA, uB] = topFadeU(way); this.parts_.shaft.setTailRamp(uA * uvU, true, uB * uvU);
     this.parts_.shaft.setStripes(MARK_UNITS * uvU, D * uvU, MARK_HALF * uvU, 0, MARK_WHITE, 1.6);
     const k = Math.max(0, Math.min(way.pts.length - 1, Math.floor(shaftEnd / STEP)));
     showRings(this.shaft.geometry, 0, Math.min(way.pts.length - 1, k + 1), this.shaft.radial);   // (one ring more, so the shaft runs under the tip's start)

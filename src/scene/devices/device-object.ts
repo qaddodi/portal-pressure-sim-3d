@@ -100,6 +100,9 @@ export class DeviceObject extends CelObject {
     // a thin device (a catheter, a wire) is always a few pixels of fill: both passes grow by FAT_PX device px each way, the fill first and the outline outside it (a hairline catheter was only its outline)
     // a free end (the top of a scope, the start of a catheter's lead-in above the figure) fades out along the first `tailFade` share of its length (uv.x), a gradient, never a cut
     this.toon.uniforms.tailFade = this.ink.uniforms.tailFade = { value: 0 };
+    // (`tailFrom`: where the fade starts, uv.x, 0 for a free end; `tailLin`: 1 for a straight ramp from there, 0 for the smoothstep every other device has)
+    this.toon.uniforms.tailFrom = this.ink.uniforms.tailFrom = { value: 0 };
+    this.toon.uniforms.tailLin = this.ink.uniforms.tailLin = { value: 0 };
     this.toon.uniforms.holeU = this.ink.uniforms.holeU = { value: new Vector4(0, 0, 0, 0.01) };
     this.toon.fragmentShader = TAIL_GLSL + withAlpha(this.toon.fragmentShader, 'gl_FragColor = vec4(c, alpha);', 'gl_FragColor = vec4(c, alpha * tailK(vUv.x));');
     this.ink.fragmentShader = TAIL_GLSL + withAlpha(this.ink.fragmentShader, ' * alpha', ' * alpha * tailK(vU)');
@@ -155,7 +158,7 @@ export class DeviceObject extends CelObject {
     //  made first, so the ink hull was drawn last and covered the whole device in its dark outline colour: a near-black catheter, probe and scope on a dark ground. Two orders a device: ink 2n, fill 2n + 1.)
     this.group.traverse((c) => { c.renderOrder = DEVICE_RENDER_ORDER + 2 * (o.order ?? 0) + (c === this.toonMesh ? 1 : 0); c.frustumCulled = false; });
     // the contact shadow: this tube once more, under every device (one order below the first), sharing the tail fade, hole, reveal and dissolve
-    this.shadow = o.shadow && o.shadow > 0 ? new ContactShadow(geometry, shared, o.shadow, DEVICE_RENDER_ORDER - 1, { tailFade: this.toon.uniforms.tailFade!, holeU: this.toon.uniforms.holeU!, reveal: this.toon.uniforms.reveal!, fade: this.toon.uniforms.fade!,
+    this.shadow = o.shadow && o.shadow > 0 ? new ContactShadow(geometry, shared, o.shadow, DEVICE_RENDER_ORDER - 1, { tailFade: this.toon.uniforms.tailFade!, tailFrom: this.toon.uniforms.tailFrom!, tailLin: this.toon.uniforms.tailLin!, holeU: this.toon.uniforms.holeU!, reveal: this.toon.uniforms.reveal!, fade: this.toon.uniforms.fade!,
       ...(this.depthPush ? { depthPush: this.depthPush } : {}) }) : null;
     if (this.shadow) this.group.add(this.shadow.mesh);
   }
@@ -169,7 +172,13 @@ export class DeviceObject extends CelObject {
   setShadowAlpha(a: number): void { this.shadow?.setAlpha(Math.min(1, Math.max(0, a))); }
 
   /** The first `share` (0..1) of the device's length, from its start, fades in from nothing as a gradient: a free end that has no tip to end on. 0 for none. */
-  setTailFade(share: number): void { const v = Math.min(1, Math.max(0, share)); this.toon.uniforms.tailFade!.value = v; this.ink.uniforms.tailFade!.value = v; }
+  setTailFade(share: number): void { const v = Math.min(1, Math.max(0, share)); this.toon.uniforms.tailFade!.value = v; this.ink.uniforms.tailFade!.value = v; this.setTailRamp(0, false); }
+  /** The free end is nothing up to `from` (uv.x) and whole at `to`, a straight ramp when `linear` (the scope's top, which fades as the esophagus does). Fill, outline and shadow alike. */
+  setTailRamp(from: number, linear: boolean, to?: number): void {
+    const f = Math.min(1, Math.max(0, from)), l = linear ? 1 : 0;
+    this.toon.uniforms.tailFrom!.value = this.ink.uniforms.tailFrom!.value = f; this.toon.uniforms.tailLin!.value = this.ink.uniforms.tailLin!.value = l;
+    if (to !== undefined) this.toon.uniforms.tailFade!.value = this.ink.uniforms.tailFade!.value = Math.min(1, Math.max(f, to));
+  }
 
   /** A stretch of the device, `u0` to `u1` (uv.x), fades to `1 - amount` of itself over `soft` at both ends (0 amount: whole). Fill and outline alike. */
   setHole(u0: number, u1: number, amount: number, soft = 0.01): void { (this.toon.uniforms.holeU!.value as Vector4).set(u0, u1, Math.min(1, Math.max(0, amount)), soft); }

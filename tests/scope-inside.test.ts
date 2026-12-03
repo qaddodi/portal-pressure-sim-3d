@@ -96,7 +96,7 @@ test('a free end fades out as a gradient: the scope\'s top and a catheter\'s lea
   assert.ok(TAIL_UNITS >= 80);
   assert.ok(Math.abs(workD('scope', 'pv') - (scopeWay().cardiaD - SCOPE_UP)) < 1e-6);
   const src = (p: string) => readFileSync(new URL(`../src/scene/devices/${p}`, import.meta.url), 'utf8');
-  assert.match(src('probes/scope.ts'), /shaft\.setTailFade\(/);
+  assert.match(src('probes/scope.ts'), /shaft\.setTailRamp\(/);
   assert.match(src('catheters/proc-catheter.ts'), /\[this\.shaft, this\.needle, this\.wire\]\) o\.setTailFade\(/);
 });
 
