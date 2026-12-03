@@ -43,3 +43,8 @@ Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## The ratchet over every stylesheet (3 Dec 2026, review R5 and R11)
+The ladder above is the target for every stylesheet in `src/ui`, including `src/ui/styles/` and the `*.copied.*` sheets: they are this app's own now, not "2D's own". They have not been converted yet. Until they are, `tests/type-vocabulary.test.ts` and the lint rule `type-ladder` (`scripts/css-ratchets.mjs`) count, per file, five things that are off the ladder: `px-size` (a font-size or `font` shorthand in px), `fs-token` (`var(--fs-*)`, the 2D steps 12, 14, 16, 20, 28), `s-token` (`var(--s-*)`, the presenter steps), `weight` (anything but 400, 500, 600) and `tracking` (anything but 0, `--caps-ls`, `--ls-tight`, `--lb-track-organ`). The counts are in `tests/type-ratchet.json`, a frozen file (`scripts/frozen.mjs`): a count may only go down, `node scripts/lint.mjs --update` lowers it, a new sheet starts at 0.
+Today's totals: 218 px sizes, 340 `--fs-*`, 166 `--s-*`, 22 weights, 93 trackings, in 32 sheets.
+The ladder a sheet converts to is the role tokens in the table above (`--t-cap`, `--t-lab`, `--t-body`, `--t-name`, `--t-val`, `--t-big`) and, for instruments, three steps (reading, label, caption) set once on the instrument's root (`docs/approved/instruments-own-look.md`). `raw-space` (`scripts/lint-raw-space.json`) is the same ratchet for padding, margin and gap off the 4 px scale `--sp-1` to `--sp-12` (4, 8, 12, 16, 24, 32, 48).

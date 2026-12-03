@@ -62,3 +62,14 @@ test('the symbols the Google latin subsets leave out are served in Inter and Fra
   for (const f of ['inter-symbols.woff2', 'fraunces-latin.woff2', 'fraunces-latin-ext.woff2']) assert.ok(statSync(`public/fonts/${f}`).size > 1000, `${f} exists`);
   assert.match(readFileSync('src/boot/fonts.ts', 'utf8'), /≥.*→/, 'the first card waits for the symbols');
 });
+
+// R5 (3 Dec): the sheets under src/ui/styles/ and the *.copied.* ones are this app's now. The tests above still walk only the sheets written here; this one counts the ladder in EVERY stylesheet in src/ui, per file,
+// and the count may only go down (tests/type-ratchet.json, frozen: scripts/frozen.mjs; the counting is scripts/css-ratchets.mjs, its passing and failing sources are in tests/css-ratchets.test.ts).
+test("every stylesheet in src/ui, 2D's old ones too, is at or under its recorded count of px sizes, --fs-* and --s-* uses, off-ladder weights and tracking", async () => {
+  const { typeLadderOf, judgeRatchet } = await import('../scripts/css-ratchets.mjs');
+  const counts: Record<string, Record<string, number>> = {};
+  for (const f of ALL.filter((p) => p.startsWith('src/ui/') && p.endsWith('.css') && !/\.generated\./.test(p))) { const c = typeLadderOf(readFileSync(f, 'utf8')); if (Object.keys(c).length) counts[f] = c; }
+  assert.ok(Object.keys(counts).some((f) => f.includes('/ui/styles/')), 'the 2D sheets are judged');
+  const { over } = judgeRatchet(counts, JSON.parse(readFileSync('tests/type-ratchet.json', 'utf8'))) as { over: Array<{ path: string; kind: string; count: number; allowed: number }> };
+  assert.deepEqual(over, [], `type ladder above its record (docs/approved/type.md): ${over.map((o) => `${o.path} ${o.kind} ${o.count} > ${o.allowed}`).join(', ')}`);
+});

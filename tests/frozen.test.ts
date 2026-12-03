@@ -41,7 +41,7 @@ test('the trailer is read from a log: one path per line, and the reason after it
 });
 
 test('the frozen files are the grep allowance, the pop allowance and the two lists the pre-push and the nightly lean on, and every one exists and is valid JSON', () => {
-  assert.deepEqual([...FROZEN].sort(), ['scripts/lint-css-shape.json', 'tests/chosen-paint-allow.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/source-grep-allow.json', 'tests/tap-size-baseline.json']);
+  assert.deepEqual([...FROZEN].sort(), ['scripts/lint-css-shape.json', 'scripts/lint-instrument-prefix.json', 'scripts/lint-raw-space.json', 'tests/chosen-paint-allow.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/source-grep-allow.json', 'tests/tap-size-baseline.json', 'tests/type-ratchet.json']);
   for (const f of FROZEN) assert.doesNotThrow(() => JSON.parse(readFileSync(f, 'utf8')), f);
 });
 
