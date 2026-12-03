@@ -111,3 +111,28 @@ test('#12: a lane\'s scale numbers never touch the axis words under the last lan
   }
   assert.ok(n > 30, `${n} axis words`);
 });
+
+test('#11: a lane\'s cut-off words never touch each other or its title, at every preset and size', async () => {
+  const { BASELINE_EM } = await import('../src/ui/charts/text-layer.ts');
+  let n = 0;
+  for (const p of (await patients()).slice(0, 10)) for (const pre of PRESETS) for (const [w, dev, h] of [[343, 'phone-portrait', 300], [700, 'tablet-portrait', 420], [1100, 'desktop', 640]] as const) {
+    const { frame, geo } = bigFrame({ ...chartIn(p, pre, null), h }, ctxOf('light', w, dev));
+    const cuts = (frame.shapes.filter((s) => s.k === 'text') as TextShape[]).filter((t) => /^(Bleed risk|CSPH) /.test(t.s));
+    for (const lane of geo.lanes) {
+      const mine = cuts.filter((t) => t.y > lane.t && t.y < lane.t + lane.h + 1).map((t) => [t.y - t.size * BASELINE_EM, t.y - t.size * BASELINE_EM + t.size] as const);
+      for (let i = 0; i < mine.length; i++) {
+        assert.ok(mine[i]![0] >= lane.t + 14 - 2 - 1e-6 - 12, `${p.id} ${pre.word} ${w}: a cut-off word over the title`);
+        for (let j = i + 1; j < mine.length; j++) assert.ok(mine[i]![1] <= mine[j]![0] + 1 || mine[j]![1] <= mine[i]![0] + 1, `${p.id} ${pre.word} at ${w}: two cut-off words touch`);
+      }
+      n += mine.length;
+    }
+  }
+  assert.ok(n > 20, `${n} cut-off words`);
+});
+
+test('#15: What to graph\'s history line has one point a pixel column, so the bedside minutes in its last pixel are no hook', async () => {
+  const { columnMeans } = await import('../src/ui/bigtime/record.ts');
+  assert.deepEqual(columnMeans([0, 10, 50, 12, 99.9, 20, 100.1, 4, 100.2, 30]), [0, 10, 50, 12, 100.06666666666666, 18]);
+  const out = columnMeans([0, 1, 1, 2, 2, 3]);
+  assert.equal(out.length, 6, 'a point a column is kept as it is');
+});

@@ -446,7 +446,17 @@ test('every measure draws in every look and width on its own lane, with its own 
       const { frame, geo } = bigFrame(inp({ series, on: ['co', 'pv', 'asc', 'shunt', ...ALL_NEW], h: 900 }), ctxOf(look, w));
       const { words } = judge(frame, look);
       assert.equal(geo.lanes.map((l) => l.id).join(), 'p,spl,plt,asc,shunt,co,bp,hr,vx,he,habr', `${look} ${w}`);
-      for (const t of ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.2']) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
+      // (every cut-off says its word where there is room; on a phone's width a word that would stand over its lane's title, or over the cut-off word under it, is its dashed line
+      // alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm")
+      const cutWords = ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.2'];
+      for (const t of cutWords) if (w >= 760 || !['High 0.45'].includes(t)) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
+      const box = (x: (typeof words)[number]) => { const wd = measure(x.s, x.size, x.weight ?? 400), x0 = x.anchor === 'end' ? x.x - wd : x.anchor === 'middle' ? x.x - wd / 2 : x.x; const y0 = x.baseline === 'middle' ? x.y - x.size * 0.5 : x.baseline === 'top' ? x.y : x.y - x.size * 0.8; return { x0, x1: x0 + wd, y0, y1: y0 + x.size }; };
+      for (const a of words.filter((x) => cutWords.includes(x.s))) for (const b of words) {
+        // (the line-end readings right of the plot are S3's to settle, not this rule's)
+        if (a === b || b.baseline === 'middle') continue;
+        const p = box(a), q = box(b);
+        assert.ok(!(p.x0 < q.x1 - 1 && q.x0 < p.x1 - 1 && p.y0 < q.y1 - 1 && q.y0 < p.y1 - 1), `${look} ${w}: "${a.s}" over "${b.s}"`);
+      }
       assert.ok(geo.lanes.every((l) => l.t >= 0 && l.t + l.h <= geo.bottom + 0.5) && geo.h <= 900.5, `${look} ${w}: every lane inside the box`);
       assert.ok(!words.some((x) => /no room/.test(x.s)), 'nine lanes fit a tall card');
     }

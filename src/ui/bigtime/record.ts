@@ -35,3 +35,18 @@ export function tickStep(span: number, px: number, per = 44): number {
   for (const s of [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]) if (px * s / Math.max(1e-9, span) >= per) return s;
   return 1000;
 }
+
+/** A path's points with every pixel column one point, the mean of the points in it. A 118 px line over a 120-day run holds several points in one column (two at the bleed's
+ *  day, today's own at its end), and drawn one by one they were a vertical spike or a hook (3 Dec audit #15). Flat [x0, y0, x1, y1, ...] in and out. */
+export function columnMeans(pts: readonly number[]): number[] {
+  const out: number[] = [];
+  let col = NaN, sx = 0, sy = 0, n = 0;
+  const flush = () => { if (n) out.push(sx / n, sy / n); };
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    const c = Math.round(pts[i]!);
+    if (c !== col) { flush(); col = c; sx = 0; sy = 0; n = 0; }
+    sx += pts[i]!; sy += pts[i + 1]!; n++;
+  }
+  flush();
+  return out;
+}

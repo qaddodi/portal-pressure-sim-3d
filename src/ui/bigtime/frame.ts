@@ -395,6 +395,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     blocks.push({ b: { x0: xa, x1: xa + w, y0: y - fsH, y1: y + fsD } });
   };
   // zones, grids, cut-offs
+  const cutWords: { g: (typeof geoLanes)[number]; cy: number; y0: number; s: string; ink: Rgba }[] = [];
   for (const g of geoLanes) {
     const Y = (v: number) => g.t + g.h - v / g.s.max * (g.h - TITLE_H);
     if (g.s.zone) {
@@ -412,13 +413,21 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const clears = t !== 0 || (g === geoLanes[geoLanes.length - 1] && Y(t) + fs * 0.5 <= bottom + 19 - fs * BASELINE_EM - 1);
       if (clears) say({ x: L - 8, y: Y(t), s: String(t), color: t3, anchor: 'end', baseline: 'middle', halo: false });
     }
-    for (const cut of g.s.cuts) {
+    // a cut-off's word stands only where it touches no other cut-off's word, and in the title row only right of the title's words (said once the titles are laid, below): in a
+    // short lane the lower cut-off, the first one crossed, keeps its word and the other is its dashed line alone (3 Dec audit #11: "Bleed risk 12" was printed over "CSPH 10")
+    const said: [number, number][] = [];
+    for (const cut of [...g.s.cuts].sort((a, b) => a.v - b.v)) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
       shapes.push({ k: 'line', x1: L, y1: Y(cut.v), x2: W - R, y2: Y(cut.v), pen: pen(pal.alpha(ink, 0.75), 1, { dash: [2, 4] }) });
       // (a word under its line stays inside its lane: in a short lane "CSPH 10" stood on the axis's own words, 2 Dec)
-      const cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5;
-      say({ x: W - R - 4, y: cy, s: cut.word, color: ink, anchor: 'end', size: fs });
-      blockText(W - R - 4, cy, measure(cut.word, fs, 400), 'end');
+      let cy = cut.below ? Math.min(Y(cut.v) + 15, g.t + g.h - 3) : Y(cut.v) - 5, y0 = cy - fs * BASELINE_EM, y1 = y0 + fs;
+      const hits = () => said.find(([a, b]) => y0 < b + 1 && a < y1 + 1);
+      // (a word that only grazes the one under it stands up to half a line higher, still beside its own line: an iPhone's "Large varix 5 mm" over "Varix seen 2.5 mm")
+      const hit = hits(), up = hit ? y1 + 1 - hit[0] : 0;
+      if (hit && up <= fs * 0.5) { cy -= up; y0 -= up; y1 -= up; }
+      if (hits()) continue;
+      said.push([y0, y1]);
+      cutWords.push({ g, cy, y0, s: cut.word, ink });
     }
   }
   // the x axis
@@ -493,6 +502,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     return valueAt(j, day);
   };
   const at = cursor ?? inp.full[1];   // (the words of a reading, only when the crosshair is down)
+  const titleEnd = new Map<(typeof geoLanes)[number], number>();
   for (const g of geoLanes) {
     let x = L + 8;
     const hvAt = readOf('hvpg', inp.hvpg, at);
@@ -508,6 +518,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if (x + need(p) + tail > room && i > 0) {
         const n = parts.length - i, mw = measure(more(n), fs, 600);
         say({ x: Math.min(x, room - mw), y: g.t + 14, s: more(n), color: t2, weight: 600 }); blockText(Math.min(x, room - mw), g.t + 14, mw);
+        x = Math.min(x, room - mw) + mw + 18;
         break;
       }
       const nm = `${p.name} `;
@@ -515,6 +526,13 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if (p.val && cursor != null) { say({ x, y: g.t + 14, s: p.val, color: p.ink, weight: 600 }); blockText(x, g.t + 14, measure(p.val, fs, 600)); x += measure(p.val, fs, 600); }
       x += 18;
     }
+    titleEnd.set(g, x - 18);
+  }
+  for (const c of cutWords) {
+    const w = measure(c.s, fs, 400);
+    if (c.y0 < c.g.t + TITLE_H - 2 && W - R - 4 - w < (titleEnd.get(c.g) ?? W) + 8) continue;
+    say({ x: W - R - 4, y: c.cy, s: c.s, color: c.ink, anchor: 'end', size: fs });
+    blockText(W - R - 4, c.cy, w, 'end');
   }
   // the note for lanes left out: its own line under the axis words, centred under the plot
   if (left > 0) say({ x: L + plotW / 2, y: bottom + axH0 + 11, s: `${left} more chosen: no room, turn one off`, color: t3, anchor: 'middle', halo: false });
