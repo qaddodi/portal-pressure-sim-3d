@@ -38,3 +38,14 @@ test('the texture job says what it sent in words', () => {
   const t = new Texture(new ImageBitmap(2048, 1024) as never); t.name = 'organ art liver'; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter;
   assert.equal(pictureWords(t), 'organ art liver, bitmap 2048 x 1024, levels');
 });
+
+test('a frame names the large geometry buffers it sent and the programs it linked; small buffers are left out', () => {
+  const cx = { bufferData: (..._a: unknown[]) => undefined, linkProgram: (..._a: unknown[]) => undefined };
+  watchUploads(cx);
+  frameBegin(info);
+  cx.bufferData(34962, new Float32Array(1 << 19), 35044);   // (2 MB)
+  cx.bufferData(34962, new Float32Array(16), 35044);        // (small)
+  cx.linkProgram({});
+  frameEnd(info);
+  assert.deepEqual(renderStats()!.uploads, ['buffer 2.0 MB', 'program linked']);
+});

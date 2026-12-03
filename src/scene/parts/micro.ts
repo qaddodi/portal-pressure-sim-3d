@@ -89,7 +89,8 @@ export const microPart = scenePart<CelScene>()({
         if (this.micro.lobule.primeCells()) { this.microPrimed = true; return false; }
       }
       else if (!this.lobuleFramed) {
-        this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.update(true, 0, 0, 1, true);
+        this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);
+        this.micro.lobule.timeParts = false; this.microWhat = `lobule first frame, most in ${this.micro.lobule.costliest()}`;
       }
       else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
         const up = ++this.primeSinusAt;
@@ -101,7 +102,9 @@ export const microPart = scenePart<CelScene>()({
         // (the Lobule's first plate is painted in the plate worker, never in a slice here (10 s of CPU on a laptop: the freeze after load, 1 Dec): lay it in if it has come,
         // else stand down; onPlateIn takes the priming up again when it comes. A page with no worker paints it here, as before)
         this.microWhat = 'lobule plate';
-        this.micro.lobule.update(true, 0, 0, 1, true);
+        this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);
+        // (named by its costliest part: an 88 ms "lobule plate" step on the iPhone, ?perf at 5db72842, said only that)
+        this.micro.lobule.timeParts = false; this.microWhat = `lobule plate, most in ${this.micro.lobule.costliest()}`;
         if (!this.micro.lobule.plateIn) { this.microJob = null; return true; }
       }
       if (this.microPrimedNow) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }

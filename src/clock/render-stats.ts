@@ -70,7 +70,17 @@ export function watchUploads(cx: object): void {
     else { const s = a[6] as { width?: number; height?: number } | null; note(s?.width ?? 0, s?.height ?? 0, `${kindOf(s as Src)} band`); }
   });
   wrap('texStorage2D', (a) => { note(a[3] as number, a[4] as number, `room (${a[1] as number} levels)`); });
+  // (a geometry's buffers, sent by its first draw, and a program linked in the frame: the other things a first draw can wait on. iPhone ?perf at 5db72842: a 154 ms vessel pass when
+  //  the Doppler, EUS-PPG and the endoscope came in named no texture)
+  wrap('bufferData', (a) => {
+    const d = a[1] as ArrayBufferView | number | null;
+    const bytes = typeof d === 'number' ? d : d && ArrayBuffer.isView(d) ? d.byteLength : 0;
+    if (bytes >= BUFFER_NAMED_BYTES) sentNow.push([bytes / 4, `buffer ${(bytes / 1048576).toFixed(1)} MB`]);
+  });
+  wrap('linkProgram', () => { sentNow.push([UPLOAD_NAMED_TEXELS, 'program linked']); });
 }
+/** The smallest geometry buffer named (bytes): 256 KB. */
+export const BUFFER_NAMED_BYTES = 1 << 18;
 /** The last frame's numbers (null before the first frame). */
 export const renderStats = (): RenderStats | null => latest;
 

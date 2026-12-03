@@ -304,9 +304,15 @@ export function LabelLayer() {
     let hold: { release(): void } | null = null;
     const hide = (r: Rec) => { if (r.shown) { r.shown = false; r.root.style.opacity = '0'; r.root.removeAttribute('data-on'); r.op = '0'; r.lead?.removeAttribute('data-on'); r.anchor?.removeAttribute('data-on'); if (r.lead) r.lead.style.opacity = '0'; if (r.anchor) r.anchor.style.opacity = '0'; } };
     const seen = new Set<string>();
+    // (what the layer's frame went to, named in ?perf's slow frames as "tags: LabelLayer place": a 59 ms LabelLayer frame on the iPhone, ?perf at 5db72842, said only "LabelLayer")
+    const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0]];
     const offTags = clock.on('tags', (fr) => {
+      let at = clock.now();
+      const lap = (i: number): void => { const t = clock.now(); laps[i]![1] = t - at; at = t; };
       const cardFrames = figCards.tick();
+      lap(0);
       const wantFrames = ctl.tick() || cardFrames;
+      lap(1);
       seen.clear();
       for (const d of ctl.out) { const r = recs.get(d.id); if (r) { seen.add(d.id); paint(r, d, ctl); } }
       for (const [id, r] of recs) if (!seen.has(id)) hide(r);
@@ -319,7 +325,10 @@ export function LabelLayer() {
       // the boxes the Doppler probe keeps off, and the probes' own readings
       beginLabelBoxes();
       for (const d of ctl.out) if (d.kind === 'station' && !d.ghost && d.alpha > 0.05) addLabelBox(d.x, d.y, d.w, d.h);
+      lap(2);
       probeLabels.paint(!cel.diving, fr.dt);
+      lap(3);
+      clock.noteParts('tags', 'LabelLayer', laps);
       if (wantFrames && !hold) hold = clock.hold('labels');
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });

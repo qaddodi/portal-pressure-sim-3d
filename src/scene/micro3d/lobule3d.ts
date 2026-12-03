@@ -480,10 +480,24 @@ export class Lobule3D {
 
   /** One frame, after the flat lobule's own update. `on` is the Settings switch. True while anything of this scene changed. */
   /** `force`: the priming pass (Scene's idle slices): everything a first shown frame would build is built now, hidden, so the first show costs a frame's worth. */
+  /** What the last update's time went to, ms by part (a background step that runs one names its costliest in ?perf: `costliest`). */
+  readonly laps = new Map<string, number>();
+  private lapAt = 0;
+  /** Laps are read only while a background step asks (micro.ts sets it around its update): a frame's own update reads no extra time. */
+  timeParts = false;
+  private lap(part: string): void { if (!this.timeParts) return; const t = clock.now(); this.laps.set(part, t - this.lapAt); this.lapAt = t; }
+  /** The last update's costliest part, in words ("welds 80 ms"). */
+  costliest(): string {
+    let k = '', v = -1;
+    for (const [a, b] of this.laps) if (b > v) { k = a; v = b; }
+    return v < 0 ? '' : `${k} ${Math.round(v)} ms`;
+  }
   update(on: boolean, under = 0, now = 0, rate = 1, force = false, body = 0): boolean {
+    this.laps.clear(); if (this.timeParts) this.lapAt = clock.now();
     if (!this.vesselsBuilt) this.buildVessels();
     if (!this.weldsAsked && on && this.flat.isVisible) this.askWelds();   // (the Lobule is wanted and nobody has asked yet: ask now)
     if (this.pendingWelds && (!this.group.visible || this.fade.value <= WELD_SWAP_FADE)) this.layWelds();
+    this.lap('vessels and welds');
     const f = this.flat, changed = on !== this.on;
     this.on = on;
     // `under`: how far the camera has gone down onto the sinusoid (0 on the lobule, 1 landed). The lobule dissolves away as the sinusoid comes in (Mohammad: "Should fade when zooming"), and once
@@ -512,11 +526,17 @@ export class Lobule3D {
     const goal = f.goalState, ck = cellKeyOf(goal), unseen = fs < 0.05;
     if (look !== this.cellLook) { this.cellLook = look; this.cellKey = ck; this.cellGen = null; this.cellTween = null; this.buildCells(look, goal.congU, goal.septU); }
     else if (ck !== this.cellKey) { this.cellKey = ck; this.cellGen = this.cellSteps(look, goal.congU, goal.septU); }
+    this.lap('tiles for a new look');
     const cellsBusy = this.stepCells(unseen);
+    this.lap('tiles');
     const hepBusy = this.stepHep(look, unseen, now, force);
+    this.lap('hepatocytes');
     if (look !== this.lookKey) { this.lookKey = look; this.applyLook(look); }
+    this.lap('look');
     const inkBusy = this.stepInk(now);
+    this.lap('ink');
     const marksBusy = this.stepMarks(unseen);
+    this.lap('plate');
     // widths and layers as the state has them now: each sinusoid swells and shrinks with congestion and capillarization (inflate, the absolute change of its radius), the lymph and the bile
     // shrink away with their layers and only then hide
     const inf = (p: MicroPart, v: number) => { p.mats.toon.uniforms.inflate!.value = v; };
@@ -535,8 +555,10 @@ export class Lobule3D {
     for (const k of ['s0', 's1', 's2', 'an'] as const) this.sin[k].setHole(hole);
     this.stepCvScar(kcv);
     this.buildGround(kcv, lymphOn);
+    this.lap('widths and ground');
     const washing = this.stepWash(now);
     const flowing = this.stepFlow(now, rate, lymphOn, bileOn);
+    this.lap('wash and flow');
     return flowing || washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy;
   }
 
