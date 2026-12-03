@@ -5,7 +5,7 @@
 // factors carry the two states: One/Zero while opaque (what NoBlending drew), the premultiply-free "normal" factors while blended. Nothing is compiled twice and nothing needs warming. `setBlendState` is the only way
 // to flip a marked material at run time.
 import { clock } from '../../clock/frame.ts';
-import { AddEquation, CustomBlending, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Scene, SrcAlphaFactor, ZeroFactor } from 'three';
+import { AddEquation, CustomBlending, Float32BufferAttribute, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Scene, SrcAlphaFactor, ZeroFactor } from 'three';
 import type { BufferGeometry, Camera, Material, Object3D } from 'three';
 import { organMapMaterial } from '../organ-veil/organ-map.ts';
 
@@ -67,7 +67,24 @@ const pageTurn = (): Promise<void> => (typeof document !== 'undefined' && docume
  *  while every frame draws into one, each program built here was a different program from the one the frame asked for: the whole warm-up was wasted, and the first show of every view (the lobule's 14, the
  *  sinusoid's 8, a collateral's 5 ...) linked its programs inside the frame, seconds each on a phone (iPhone audit, 21 Nov: single frames of 1.6 to 3.6 s). The target is bound only for the synchronous
  *  part of the compile call, then put back before any frame can see it. */
+/**
+ * Every drawable in `root` whose geometry has no position attribute yet (an empty `new BufferGeometry()` a part fills when it is first shown: the belly's flank line, the probes' beams, the Lobule's
+ * mark, the Circuit's resistor ribbons) gets an empty one, so the program the warm-up compiles for it is the one its filled geometry draws with. three keys a program on whether the geometry has a
+ * position attribute (hasPositionAttribute): before (3 Dec, iPhone ?perf in a talk), the empty one compiled a program nothing drew with, and the real one linked at its first draw, after the splash
+ * ("late programs ... body · 1 new: program", its key differing by the position bit). An empty attribute draws nothing, as no attribute did. Returns how many were given one.
+ */
+export function primeForCompile(root: Object3D): number {
+  let n = 0;
+  root.traverse((o) => {
+    const g = (o as Mesh).geometry as BufferGeometry | undefined;
+    if (!(o as Mesh).material || !g?.isBufferGeometry || g.getAttribute('position')) return;
+    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(0), 3)); n++;
+  });
+  return n;
+}
+
 export async function warmPrograms(gl: WarmRenderer, scene: Object3D, camera: Camera, target: unknown = null, beat?: () => void): Promise<number> {
+  primeForCompile(scene);
   const bound = <T,>(fn: () => T): T => {
     const prev = target && gl.getRenderTarget ? gl.getRenderTarget() : null;
     if (target && gl.setRenderTarget) gl.setRenderTarget(target);

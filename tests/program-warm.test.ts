@@ -179,3 +179,24 @@ test('every pass material is on the warm-up list (nothing is a gap), named, and 
   const keys = programsOf(warm);
   assert.equal(keys.size, 5, 'DoF gather, mix, copy and the glow blur and lay are five different programs');
 });
+
+// 3 Dec (iPhone ?perf in a talk): "late programs ... body · 1 new: program · differs from its namesake by: 8388610", three's mask with hasPositionAttribute. A mesh whose geometry is still an empty
+// `new BufferGeometry()` at the boot's compile (the belly's flank line, the probes' beams, the Lobule's mark, the Circuit's resistor ribbons) compiled a program without the position bit, and the
+// program its filled geometry draws with linked at its first draw after the splash. The rule, over the whole boot graph: at the compile every drawable has a position attribute.
+test('the warm-up compiles every drawable as its filled geometry will draw: none is compiled without a position attribute', async () => {
+  const { warmPrograms } = await import('../src/scene/materials/warm.ts');
+  const sc = new CelScene();
+  await sc.organsBuilt;
+  sc.constructMicro();
+  const empty: string[] = [];
+  sc.scene.traverse((o) => { const g = (o as Mesh).geometry; if ((o as Mesh).material && g && !g.getAttribute('position')) empty.push(o.name || o.type); });
+  assert.ok(empty.length > 0, 'the boot graph holds meshes whose geometry is filled later (the case this pins)');
+  const without: string[] = [];
+  const seenAt = (o: Object3D) => o.traverse((x) => { const g = (x as Mesh).geometry; if ((x as Mesh).material && g && !g.getAttribute('position')) without.push(x.name || x.type); });
+  const gl = { compile: (o: Object3D) => { seenAt(o); return new Set(); }, compileAsync: async (o: Object3D) => { seenAt(o); return o; } };
+  await warmPrograms(gl as never, sc.scene, sc.rig.camera);
+  assert.deepEqual([...new Set(without)], [], 'compiled without a position attribute: its drawn program would link after the splash');
+  // (an empty attribute draws nothing, as no attribute did)
+  const flank = (sc.disease.landmarks as unknown as { flank: Mesh }).flank;
+  assert.equal(flank.geometry.getAttribute('position').count, 0);
+});

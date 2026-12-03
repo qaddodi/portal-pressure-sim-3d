@@ -17,6 +17,9 @@ export function programKey(object: Object3D, material: Material): string {
     m.isRawShaderMaterial ? 'raw' : 'shader',
     m.glslVersion ?? '', m.precision ?? '',
     inst.isInstancedMesh ? 'inst' : '', inst.isInstancedMesh && inst.instanceColor ? 'instcol' : '',
+    // (three keys a program on whether its geometry HAS a position attribute (hasPositionAttribute):
+    // a mesh whose geometry is still empty at the boot's compile built a program its drawn geometry never uses)
+    g?.getAttribute?.('position') ? '' : 'nopos',
     m.vertexColors ? 'vcol' : '', m.vertexColors && colour && colour.itemSize === 4 ? 'valpha' : '',
     m.side === 2 ? 'double' : '', m.side === 1 ? 'back' : '',
     (m as { flatShading?: boolean }).flatShading ? 'flat' : '', m.premultipliedAlpha ? 'premul' : '', opaque ? 'opaque' : '', m.alphaToCoverage ? 'a2c' : '', m.toneMapped ? 'tone' : '', m.dithering ? 'dither' : '',
