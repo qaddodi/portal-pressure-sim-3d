@@ -12,13 +12,13 @@ import { useScope } from '../../../ui/tests/endo/scope-state.ts';
 import type { ScreenEnv } from './screen.ts';
 import type { OrganEdge } from './fibro-place.ts';
 import { probeLabel } from '../../labels/probe-labels.ts';
-import { ringsClaims } from './cover.ts';
+import { ringsClaims, type RingRun } from './cover.ts';
 import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
 import { opensOf } from '../../compositor.ts';
 
 /** What the layer asks of the scene: an organ's box in the figure (null while it is not built), and the stiffness the FibroScan reads (kPa). */
-export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null }
+export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null; /** the procedure catheter's shaft while it stands out: labels keep clear of it as of the scope's */ catheter?(): { runs: readonly RingRun[]; alpha: number; at: Vector3 } | null }
 
 const NONE: readonly string[] = [];
 const OPENS_BY_SCOPE: readonly string[] = opensOf('endoscope');
@@ -89,7 +89,7 @@ export class ProbeLayer {
     // (the labels are over every device, always (owner, 2 Dec 2026): nothing cuts the label layer;
     //  the labels and callouts keep CLEAR of the settled scope below)
     const env = this.env.screen!, sp = this.scope.coverRuns();
-    this.claim.length = 0; dd.footprint(this.claim); if (sp && sp.alpha >= 0.95) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim); probeClaims.set(this.claim);   // (the labels and callouts keep clear of the settled probe)
+    this.claim.length = 0; dd.footprint(this.claim); if (sp && sp.alpha >= 0.95) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim); const cc = this.env.catheter?.(); if (cc && cc.alpha >= 0.95) ringsClaims(env, cc.runs, basisAt(env, cc.at, this.cb).sc, this.claim); probeClaims.set(this.claim);   // (the labels and callouts keep clear of the settled probe)
     dp.on = dd.overlay && dd.shown > 0; dp.alpha = dd.shown; dp.shut = dd.sampleShut; dp.lines.set(dd.lines);
   }
 

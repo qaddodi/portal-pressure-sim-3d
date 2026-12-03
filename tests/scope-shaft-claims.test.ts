@@ -45,3 +45,16 @@ test('the whole visible shaft is claimed on the real way at 402, 440, iPad and M
     assert.ok(Math.min(...out.map((b) => b.y0)) > way.pts[0]![1] * k, `${name}: nothing claimed in the faded top`);
   }
 });
+
+// Catheter slides: the procedure catheter's shaft is claimed by the same function (probes/cover.ts ringsClaims), from where its lead-in has faded in to its tip, and the probe layer writes both into the one list.
+test('a catheter shaft is claimed whole from the same function, at 402, 440, iPad and Mac', async () => {
+  const { TUBE_CLAIM_CAP } = await import('../src/scene/labels/probe-claims.ts');
+  // a route as the procedures draw it: down a vein, bending, 260 rings; its first fifth is the faded lead-in
+  for (const [name, h] of [['402', 700], ['440', 760], ['iPad', 980], ['Mac', 1100]] as const) {
+    const n = 260, from = 60, rings = Array.from({ length: n }, (_, i) => ({ c: { x: (300 + 40 * Math.sin(i / 30)) * h / 700, y: (40 + i * 1.6) * h / 700, z: 0 }, r: 2 * h / 700 }));
+    const out: Box[] = [];
+    ringsClaims(env as never, [{ rings: rings as never[], from, to: n - 1 }], 1, out);
+    assert.ok(out.length >= 4 && out.length <= TUBE_CLAIM_CAP, `${name}: ${out.length}`);
+    for (let i = from; i < n; i++) { const { x, y } = rings[i]!.c; assert.ok(out.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1), `${name}: ring ${i}`); }
+  }
+});

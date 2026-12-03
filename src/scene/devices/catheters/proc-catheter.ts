@@ -10,6 +10,7 @@ import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { type Centreline, centrelineOf } from '../../vessels/centreline.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
+import type { Ring } from '../tube-rings.ts';
 import { DeviceObject, TAIL_UNITS, type DeviceTone } from '../device-object.ts';
 import { COIL_RINGS, coilLine, coilVessel, writeCoilRings } from '../glue-cast.ts';
 import { geo3 } from '../../procedures/route-placed.ts';
@@ -250,6 +251,14 @@ export class ProcCatheter {
     return r.kind === 'hvpg' ? r3.point(Math.min(r.total, r3.tipD(u) + r3.lumen(r.free) * U * 6.4), out) : r3.point(r3.tipD(Math.min(1, u + share)), out);
   }
   get current(): Readonly<CatheterState> { return this.last; }
+  /** The shaft's rings from where its lead-in has faded in (a quarter of the way up the tail fade) to the tip:
+   *  the room the labels keep clear of (probes/cover.ts ringsClaims, the scope's own rule). Null while it is not out. */
+  coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; alpha: number; at: Vector3 } | null {
+    if (!this.active) return null;
+    const rings = this.shaftRings, share = Math.min(0.5, TAIL_UNITS / this.r3.route.total);
+    let from = 0; while (from < rings.length - 1 && this.shaftU[from]! < share * 0.25) from++;
+    return { runs: [{ rings, from, to: rings.length - 1 }], alpha: clamp01(this.last.opacity), at: this.tipAt() };
+  }
   /** The engine's diameters changed (the veins are drawn at their live width): the catheter follows its veins, shaft and balloon alike. True when it moved. */
   setLive(D: ArrayLike<number> | null | undefined): boolean {
     this.r3.setLive(D);
