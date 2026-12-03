@@ -65,10 +65,11 @@ test('5. the zoom group has Zoom in, Fit and Zoom out (and Rotate for the Circui
   assert.match(baseCss, /bottom: calc\(var\(--bot-occ, 120px\) \+ 8px\)/, 'the zoom pill rides on --bot-occ');
 });
 
+// (The credit's size is the ladder's caption role since R5, docs/approved/type.md, where 2D wrote --fs-12.)
 test('6. the © credit and the frame-rate readout are the 2D elements (.stage-credit placed 12 px in; .fps-counter 8 px in)', () => {
   assert.ok(src('src/ui/shell/Credit.tsx').includes('className="stage-credit"'));
   assert.ok(src('src/ui/shell/Diagnostics.tsx').includes('className="fps-counter"'));
-  assert.match(baseCss, /\.stage-credit \{[^\n]*font-size: var\(--fs-12\)[^\n]*line-height: 1\.4/);
+  assert.match(baseCss, /\.stage-credit \{[^\n]*font-size: var\(--t-cap\)[^\n]*line-height: 1\.4/);
   assert.match(baseCss, /\.fps-counter \{ position: fixed; left: max\(8px, var\(--safe-l\)\); bottom: max\(8px/);
   assert.equal(M.creditInset, 12); assert.equal(M.fpsInset, 8);
 });

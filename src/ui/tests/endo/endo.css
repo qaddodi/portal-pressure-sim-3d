@@ -41,9 +41,9 @@
 .endo-disc[data-wait] > .cv { opacity: 0; }
 .endo-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .endo-wait[data-on] { opacity: 1; }
-.endo-wait > i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--endo-ink, var(--text)) 12%, transparent); border-top-color: color-mix(in srgb, var(--endo-ink, var(--text)) 52%, transparent); animation: pz-spin 1.1s linear infinite; }
+.endo-wait > i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--endo-ink, var(--text)) 12%, transparent); border-top-color: color-mix(in srgb, var(--endo-ink, var(--text)) 52%, transparent); animation: pz-spin var(--d-spin) linear infinite; }
 .endo-wait > span { min-height: 1.35em; font: 500 var(--endo-label)/1.35 var(--font-ui); color: var(--endo-ink, var(--text-2)); text-align: center; }
-@media (prefers-reduced-motion: reduce) { .endo-wait > i { animation: pz-breathe 1.6s var(--ease-move) infinite; } }
+@media (prefers-reduced-motion: reduce) { .endo-wait > i { animation: pz-breathe var(--d-breathe) var(--ease-move) infinite; } }
 .endo-pos { flex: none; max-width: 100%; height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--endo-caption)/1.3 var(--font-ui); color: var(--endo-ink-3, var(--text-3)); }
 
 /* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, the name left, the number right with its unit, two columns of two 24 px rows ── */

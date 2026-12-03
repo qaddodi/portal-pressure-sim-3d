@@ -27,7 +27,7 @@
 @media (hover: hover) { .ui-b.ui-b-text:not(:disabled):hover { background: var(--accent-soft); } }
 .ui-b-text:not(:disabled):active { background: var(--accent-soft); }
 .ui-b-text:disabled { color: var(--text-3); opacity: 1; font-weight: 500; }
-.ui-b-text[aria-pressed="true"]:disabled { color: var(--text); }   /* (a text button that is on while the others wait, as IR's Watch row while a procedure plays, keeps its ink: the one that is running reads) */
+.ui-b.ui-b-text[aria-pressed="true"]:disabled { color: var(--text); }   /* (a text button that is on while the others wait, as IR's Watch row while a procedure plays, keeps its ink: the one that is running reads) */
 /* icon: square, the second text colour */
 .ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
 .ui-b-icon .ui-b-ic { width: 18px; height: 18px; }

@@ -51,9 +51,10 @@ test('a reading is a bold figure and a small unit: "100%" + " open", "1,320" + "
   assert.equal(regionTree('Kupffer cell', '').length, 1, 'a name with no reading is its name alone');
 });
 
+// (On the type ladder since R5, docs/approved/type.md: the figure's bold is 600, the ladder's heaviest, and the fenestra's and lymph's figure is the --t-name role, not 16 px.)
 test('the 2D stylesheet gives the figure large and bold and the unit small, per caption (the rules the split relies on)', () => {
-  assert.match(css, /\.sv-region\.sv-region-sin \.v b \{ font-size: calc\(var\(--t-read\)[^}]*font-weight: 700/);
-  assert.match(css, /\.sv-region:is\(\.sv-region-fen, \.sv-region-lymph\) \.v b \{ font-size: calc\(16px[^}]*font-weight: 700/);
+  assert.match(css, /\.sv-region\.sv-region-sin \.v b \{ font-size: calc\(var\(--t-read\)[^}]*font-weight: 600/);
+  assert.match(css, /\.sv-region:is\(\.sv-region-fen, \.sv-region-lymph\) \.v b \{ font-size: calc\(var\(--t-name\)[^}]*font-weight: 600/);
   assert.match(css, /\.sv-region:is\(\.sv-region-fen, \.sv-region-lymph\) \.v \{ font-size: calc\(var\(--t-cap\)[^}]*font-weight: 500/);
 });
 

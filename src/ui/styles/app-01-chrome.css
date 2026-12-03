@@ -393,10 +393,9 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .metric[data-sev="caution"] .status { color: var(--caution-ink); }
 .metric[data-sev="ok"] .rb-fill { opacity: .55; }
 .metric.hidden-val .v { color: var(--text-3); }
-/* A reading not in yet (before the first frame) is blank, never a dash with a unit after it; one being worked out again keeps its last number, dimmed. */
+/* A reading not in yet (before the first frame) is blank, never a dash with a unit after it. */
 .metric .v:has(> .val:empty) > .unit { visibility: hidden; }
 .vital b:empty, .metric .val:empty { min-width: var(--vr, 0px); }
-.metric .val.recompute, .vital b.recompute { opacity: .5; }
 .metric .cmp { font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; transition: none; }   /* (up, down and same trade colours as the change crosses zero) */
 .metric .cmp.up { color: var(--danger-ink); } .metric .cmp.down { color: var(--accent-ink); } .metric .cmp.same { color: var(--text-3); font-weight: 500; }
 .vital { display: flex; align-items: baseline; gap: 4px; border: 0; background: none; padding: 1px 0; font-size: var(--t-cap); color: var(--text-3); cursor: pointer; text-align: left; white-space: nowrap; }
@@ -405,8 +404,6 @@ div.vital { cursor: default; }
 .vital b { font-weight: 600; color: var(--text); font-size: var(--t-lab); font-variant-numeric: tabular-nums; }
 .vital b { transition: none; }
 .vital.bad b { color: var(--danger-ink); }
-/* The blood pressure, BP 120/80 (93): its systolic/diastolic and the bracket sit against the mean, with no gap (vital-read.js bpText). */
-.vital .v-bp { margin: 0 -4px 0 0; } .vital b + .v-bp { margin: 0 0 0 -4px; } .vital .v-bp:empty { display: none; }
 /* Where the hemoglobin is heading once the plasma refills (vital-read.js `to`): amber after a bleed, green after a unit. */
 .vital .v-to { display: none; font-style: normal; font-size: var(--t-cap); color: var(--caution-ink); } .vital .v-to em { font-style: normal; font-weight: 600; margin-left: 2px; } .vital.heading .v-to { display: inline; }
 @media (hover: hover) { button.vital:hover b { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; } }

@@ -10,6 +10,8 @@
   --d-card-in: 280ms;   /* own pace: a card, the wallet and a pushed page arriving (tween.ts MOTION.cardInMs) */
   --d-roll: 400ms;      /* own pace: a number rolling to its new value (tween.ts MOTION.rollMs) */
   --d-look: 320ms;      /* own pace: a change of look cross-fading the whole page */
+  --d-spin: 1.1s;       /* own pace: a waiting spinner's one turn (2D's 1.1 s: the dock's, the card cover's, the look tiles', Endoscopy's) */
+  --d-breathe: 1.6s;    /* own pace: Reduce Motion's spinner, a slow dim and brighten in place of the turn */
   --sh-h: 44px; --sh-gap: 8px;   /* a pill's height and the gap beside a pill or a popover (the shell's, and the presenter's gear sheet beside it) */
   --sheet-gap: 12px;   /* M.sheetGap (shell/metrics.ts), until the shell publishes it on the root: the one gap above the dock's top edge (tests/ui-vocabulary.test.ts keeps the two equal) */
   /* type.md: the serif name (a row's or an event's name). The 2D tokens have no such role; 15 px on a phone to 17 px on a Mac, like --t-body's own stride. */
