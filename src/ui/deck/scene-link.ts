@@ -118,8 +118,7 @@ export function linkScene(): () => void {
   // a dock glide has set off: the figure reframes for where the card is going, in the glide's own time, not once it has landed (2D presenter-zoom.js dockTo: layout() then reframe(ms))
   // (refit: the card tucked or came back, so the figure is fitted to the room it now has, in or out, as 2D's reframe(ms); the chase too, C-03)
   const offHint = useUi.subscribe((s, prev) => {
-    const h = s.roomHint;
-    if (h && h !== prev.roomHint && h.free.w > 0 && h.free.h > 0) { if (chasing) driveChase(h.free); frameRoom(h.free, h.ms, easeArrive); }
+    const h = s.roomHint; if (h && h !== prev.roomHint && h.free.w > 0 && h.free.h > 0) { frameRoom(h.free, h.ms, easeArrive); if (chasing) driveChase(h.free); }
   });
   // (the states of a talk come in after it opens when they were not baked: a split slide that waited for one asks again)
   const offStates = useStates.subscribe((s, prev) => { if (thenOwed && s.results !== prev.results) sync(); });
