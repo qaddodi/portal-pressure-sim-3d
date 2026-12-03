@@ -149,6 +149,18 @@ Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (sho
 #### src/ui/shell/context-menu/context-menu.css
 - mouse menu: 14 to --t-lab (-2 phone, 0 Mac), name 17 to --t-name (-2 phone, 0 Mac); sheet: row 16 to --t-name, name 20 to --t-val (-4 phone), readings 14 to --t-lab (-2 phone).
 
+#### Second pass (3 Dec 2026, evening): what the first pass left in app-01, 02, 03, 04, 08, 09
+Same rule (role by the word) and the same four screens. `--fs-12` and 12 px went to `--t-cap` (no change anywhere), so only these moved:
+- `app-01-chrome.css` `body` (the page's words, every text no rule sizes): fs-14 to --t-body (0,0.2,1.5,2). `global.css` `:where(body)` (the plain pages) was --t-val, the title role (22 on a Mac); now --t-body too, one role for the page's words.
+- `app-02-controls.css` (two-part controls, selects, sections, menus, the Why pop, dialogs, keys): every fs-14 word or button to --t-body (0,0.2,1.5,2); `.vitals b` and `.modal .lede` fs-16 to --t-body (-2,-1.8,-0.5,0); `.menu.as-sheet .sheet-head` and `.menu-page .sheet-head` fs-16 to --t-val, a sheet title (0.1,0.6,4.5,6); `.modal > header h2` fs-20 to --t-val (-3.9,-3.4,0.5,2); `.modal h3` (serif name) fs-16 to --t-name (-1,-0.8,0.5,1). Its two typed trackings (-.015em, -.005em) are `--ls-tight`.
+- `app-03-layouts.css` `.ac-pa, .ac-pb` and `.ac-value b`: 22 px to --t-val. No change on screen: `src/ui/action/action.css` sets the same selectors to --t-val and loads after the base sheets, so the card already drew --t-val.
+- `app-04-presenter.css` `.pz-cell-k .pz-kick` floor: 12.02 px to --t-cap (12) over --pz-fit (-0.02). The fitted card is exempt from the small-text scan and the 0.3 px rounding allowance covers it.
+- `app-09-tests.css` `.vdock .tl-time` (Mac and iPad landscape; the phone's own --t-cap rule outranks it): fs-14 to --t-lab, as app-08 already said (-2,-1.8,-0.5,0).
+
+Left as they are, on purpose:
+- The touch text-field floor `max(16px, 1em)` (`app-01-chrome.css`, `tests/field-font-floor.test.ts`): it is iPhone Safari's zoom threshold, not a type size, and no role is 16 on every touch screen.
+- The instrument rules (`.cath-label`, `.mon-steps`, `.ms-dot`, `.pz-tool`), the approved exceptions named below, the view pill's fitted size in `app-09-tests.css` (`#viewSeg`, measured on `stain-pill.md`'s 14), the step and halo numerals (700), and three figures the ladder has no size for on both a phone and a Mac (owner's choice pending): the HVPG catheter callout 26 px (21 on a phone), the beat card's HVPG 28 px, the phone play bar's reading 20 px.
+
 ## The presenter scale (owner, 3 Dec 2026)
 `--s-*` is the presenter's own named scale (slide cards and the presenter chrome). It is not converted to the `--t-*` ladder: the owner chose "Leave them, name it a scale". The type ratchet keeps counting `--s-*` uses so it only falls.
 

@@ -249,7 +249,7 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 @media (min-width: 1024px) and (pointer: fine) {
   .instrument-workspace .dock-pane[data-pane="profile"] > .instrument-view { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1 1 auto; }
   .instrument-workspace .dock-pane[data-pane="profile"] .chart-side { order: -1; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .dock-pane[data-pane="profile"] .chart-side .sub { order: -1; flex: 1 0 100%; margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
+  .dock-pane[data-pane="profile"] .chart-side .sub { order: -1; flex: 1 0 100%; margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
   .dock-pane[data-pane="profile"] .chart-side .select { flex: 0 1 auto; width: auto; min-width: 200px; height: 32px; }
   .dock-pane[data-pane="profile"] .chart-side .legend-inline { margin: 0 0 0 auto; }
   .dock-pane[data-pane="profile"] .chart-side .ctl-sub:empty { display: none; }
@@ -386,7 +386,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-box:not(.square) { flex: 1 1 0; height: auto; min-height: 130px; }
   .instrument-workspace.float-ui .dock-pane .instrument-view > .chart-side { flex: none; gap: 6px; }
   /* Pressure */
-  .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--fs-12); line-height: 1.45; color: var(--text-3); }
+  .instrument-workspace.float-ui .dock-pane[data-pane="profile"] .chart-side .sub { margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
   /* HVPG */
   /* Doppler: direction and pattern on one line, the four numbers in one row */
   /* The spectrum is the point of the sheet: it runs nearly edge to edge, and the readings under it stay small. */
