@@ -31,7 +31,7 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyVars, keyFormOf, keyWidthLimit, scaleRows, keyTransform } from './key-dock.ts';
+import { keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { RECORD_STOP_W } from '../../ui/capture/RecordIndicator.tsx';
 import { STATIONS } from './stations.ts';
@@ -480,11 +480,15 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
   // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
   const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0));
-  const rows = scaleRows(model, vp, keyWidthLimit(vp, more)), under = rows > 1 ? String(rows) : undefined;
+  const room = keyWidthLimit(vp, more), rows = scaleRows(model, vp, room), under = rows > 1 ? String(rows) : undefined;
+  // (the swatches' grid and the unit's own line in the two-line form, worked out from Inter's widths so the key is as wide as what it shows: key-dock.ts swatchGrid, unitOwnLine)
+  const grid = swatchGrid(model, vp, named, room), unitLine = unitOwnLine(model, vp, named, room);
+  const vars = { ...keyVars(vp, grad, more), ...(grid ? { '--lb-key-cols': String(grid.cols) } : {}) };
   return (
     <div className={`lb-key${leaving ? ' lb-key-out' : ''}`} data-st={leaving ? 'out' : armed ? 'on' : 'in'} role="img" aria-label={model.aria}
-      data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under} style={keyVars(vp, grad, more) as React.CSSProperties}>
-      {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''}>{model.unit}</span>}</b>}
+      data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under} data-grid={grid?.at}
+      style={vars as React.CSSProperties}>
+      {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''} data-line={unitLine ? '' : undefined}>{model.unit}</span>}</b>}
       {model.scale && (
         <span className="lb-ends" data-under={under}>
           <span className="lb-lo">{model.scale.lo}</span>

@@ -64,7 +64,8 @@ export function keyFontPx(vp: Viewport, _gradient = false): number {
   return keyFormOf(vp) === 'stack' ? K.CAP.floor : clamp(PILL_TYPE.perPzh * pzh(vp.w, vp.h), PILL_TYPE.min, PILL_TYPE.max);
 }
 
-/** The key's padding in the pill: t and b in em, l and r in px. Option B (Mohammad, 3 Dec): 14 px on each side of the 1 px rule between the key and the buttons, and 14 from the key's own left end. */
+/** The key's padding in the pill: t and b in em, l and r in px. Option B (Mohammad, 3 Dec): 14 px on each side of the 1 px rule between the key and the buttons, and 14 from the key's own left end,
+ *  on a wide screen; the two-line form keeps 10 on its left, the room the phone's cells were sized for (Velocity in two lines beside a 393 and a 402 pt phone's pill, docs/approved/slide-pill.md). */
 export const KEY_PAD = { line: { t: 0, l: 14, r: 14, b: 0 }, stack: { t: 0.2, l: 10, r: 14, b: 0.2 } } as const;
 const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
 /** The key's side padding, both sides together, px. */
@@ -154,27 +155,80 @@ const FIT_SLACK = 4;
 const SPACE = { 400: 0.281, 600: 0.252 } as const;
 const STACK_GAP = 0.2, UNIT_GAP = 0.12, ROW_GAP = 0.4, SW_GAP = 0.55;
 
-/** Lays words out in lines no wider than `room`, greedily, the way the browser does: each atom is a width, `gap` the space between two on a line. */
-function pack(atoms: number[], gap: number, room: number): number {
-  let lines = 0, at = -1;
+/** Packs words into lines no wider than `room` (greedy, as the browser does) and gives each line's width. */
+function packW(atoms: number[], gap: number, room: number): number[] {
+  const out: number[] = [];
   for (const w of atoms) {
-    if (at < 0 || at + gap + w > room) { lines += 1; at = w; } else at += gap + w;
+    const at = out.length ? out[out.length - 1]! : -1;
+    if (at < 0 || at + gap + w > room) out.push(w); else out[out.length - 1] = at + gap + w;
   }
-  return lines;
+  return out;
+}
+
+/**
+ * How a key with swatches stands in its two-line form (Mohammad, 3 Dec: the System key beside his Pro Max's pill "looks not good", spacing issues: the swatches wrapped
+ * as they fell, Shunt alone on a third row, and the key took its whole room with an empty band before the rule). The swatches stand in a grid of even columns, as many as
+ * the room takes, and the key is as wide as what it shows:
+ *   - 'top': the name on its own line over the grid (one row of swatches where they fit: an upright iPad);
+ *   - 'cell': the name is the grid's first cell, the swatches fill the rest in reading order, where that takes fewer lines than 'top' (System on every iPhone: two rows of two,
+ *     "System, Portal / Systemic, Shunt", so the key stands inside the pill's height instead of three lines over it).
+ * `cols` is the grid's columns, `rows` its rows, `w` its width, px. Pure, from Inter's own widths.
+ */
+export interface SwatchGrid { at: 'top' | 'cell'; cols: number; rows: number; w: number }
+export function swatchGrid(m: KeyWords, vp: Viewport, named: boolean, room: number | null): SwatchGrid | null {
+  if (!m.swatches || keyFormOf(vp) !== 'stack') return null;
+  const px = keyFontPx(vp, false), em = (n: number) => n * px;
+  const sw = m.swatches.map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
+  const name = named ? interWidth(m.name, px, 600) : 0, inner = room == null ? Infinity : room - keyPadX(vp) - 2 - FIT_SLACK;
+  // (the widest grid of these cells that fits: columns as wide as their widest cell)
+  const fit = (cells: number[]): { cols: number; w: number } => {
+    for (let c = cells.length; c >= 1; c--) {
+      const colW = Array.from({ length: c }, (_, i) => Math.max(...cells.filter((_, j) => j % c === i)));
+      const w = colW.reduce((a, b) => a + b, 0) + (c - 1) * em(SW_GAP);
+      if (w <= inner || c === 1) return { cols: c, w };
+    }
+    return { cols: 1, w: Math.max(...cells) };
+  };
+  const top = fit(sw), topRows = Math.ceil(sw.length / top.cols), topLines = (named ? 1 : 0) + topRows;
+  if (named) {
+    const cell = fit([name, ...sw]), cellRows = Math.ceil((sw.length + 1) / cell.cols);
+    // (only where the name over the grid would take three lines or more: two short lines is the form, never one long one)
+    if (topLines > 2 && cellRows >= 2 && cellRows < topLines) return { at: 'cell', cols: cell.cols, rows: cellRows, w: cell.w };
+  }
+  return { at: 'top', cols: top.cols, rows: topRows, w: Math.max(top.w, name) };
+}
+
+/** Whether the unit stands on a line of its own under the name in the two-line form (the head is wider than its room: Congestion's "mmHg above healthy" on a phone). */
+export function unitOwnLine(m: KeyWords, vp: Viewport, named: boolean, room: number | null): boolean {
+  if (!named || !m.unit || room == null || keyFormOf(vp) !== 'stack') return false;
+  const px = keyFontPx(vp, !!m.scale), inner = room - keyPadX(vp) - 2 - FIT_SLACK;
+  return interWidth(m.name, px, 600) + px * SPACE[600] + interWidth(m.unit, px) + px * UNIT_GAP > inner;
+}
+
+/** The head's lines and its widest line, px, in the two-line form. */
+function headOf(m: KeyWords, vp: Viewport, named: boolean, room: number): { lines: number; w: number } {
+  const px = keyFontPx(vp, !!m.scale), em = (n: number) => n * px, inner = room - keyPadX(vp) - 2 - FIT_SLACK;
+  if (!named && !m.unit) return { lines: 0, w: 0 };
+  const unitW = m.unit ? interWidth(m.unit, px) + em(UNIT_GAP) : 0;
+  if (unitOwnLine(m, vp, named, room)) {
+    const nameL = packW(m.name.split(' ').map((w) => interWidth(w, px, 600)), em(SPACE[600]), inner);
+    return { lines: nameL.length + 1, w: Math.max(...nameL, unitW) };
+  }
+  const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [unitW] : [])];
+  const l = packW(head, em(SPACE[600]), inner);
+  return { lines: l.length, w: Math.max(...l) };
 }
 
 /**
  * The lines the key takes in its two-line form in a room (key-dock.ts keyRoom): its name and unit, then its scale or its swatches. Where the room is narrower than a row, the
- * row wraps (the unit under the name, the swatches in two rows, the scale's bar shorter) and the key grows taller; it never gives up a word (lens key study, 2 Dec: a key that
+ * row wraps (the unit under the name, the swatches in a grid, the scale's bar shorter) and the key grows taller; it never gives up a word (lens key study, 2 Dec: a key that
  * shed its unit to fit took the labels' unit with it). `named`: the key says the lens's name (key.ts keyNameShown). Pure, from Inter's own widths (inter-width.ts).
  */
 export function keyLines(m: KeyWords, vp: Viewport, named: boolean, room: number): number {
-  const grad = !!m.scale, px = keyFontPx(vp, grad), inner = room - keyPadX(vp) - 2 - FIT_SLACK, em = (n: number) => n * px;
-  const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [interWidth(m.unit, px) + em(UNIT_GAP)] : [])];
-  const headLines = pack(head, em(SPACE[600]), inner);
-  if (m.scale) return headLines + scaleRows(m, vp, room);
-  const sw = (m.swatches ?? []).map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
-  return headLines + pack(sw, em(SW_GAP), inner);
+  const g = swatchGrid(m, vp, named, room);
+  if (g) return g.at === 'cell' ? g.rows : (named ? 1 : 0) + g.rows;
+  const head = headOf(m, vp, named, room).lines;
+  return head + (m.scale ? scaleRows(m, vp, room) : 0);
 }
 
 /** How many lines the scale takes in the two-line form: 1 where its words and a 2 em bar fit one row; 2 where they do not (an iPhone SE, 375 px: Velocity's Slow, Normal and Fast
@@ -233,8 +287,12 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
   }
   const room = keyWidthLimit(vp, more);
   const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);
-  const w = Math.ceil(Math.max(head, row) + pad);
-  return { w: room == null ? w : Math.min(room, lines > (head > 0 ? 2 : 1) ? room : w), h: Math.ceil(keyStackH(lines, vp, grad)) };
+  // (as wide as what it shows, never its whole room with an empty band before the rule: the swatches' grid, the head's widest line; a scale whose words stand under its bar takes the room)
+  const g = swatchGrid(m, vp, named, room), hd = room == null ? head : headOf(m, vp, named, room).w;
+  const shown = g ? g.w : Math.max(hd, row);
+  const w = Math.ceil(Math.max(g?.at === 'top' ? hd : 0, shown) + pad);
+  if (room == null) return { w, h: Math.ceil(keyStackH(lines, vp, grad)) };
+  return { w: Math.min(room, m.scale && scaleRows(m, vp, room) > 1 ? room : w), h: Math.ceil(keyStackH(lines, vp, grad)) };
 }
 
 /**
@@ -263,6 +321,17 @@ export const KEY_FADE_MS = 200;
 export function glassBehindKey(vp: Viewport, reach: Reach, more = 0): { w: number; h: number } {
   const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;
   return isSideways(vp.w, vp.h) ? { w: pw + reach.l, h: reach.t } : { w: reach.l, h: ph + reach.t };
+}
+
+/**
+ * Whether the glass draws back on its way from one reach to another (it then takes the fast curve, CLOSE_MS, and leads the key's fade; an opening takes the slow one).
+ * Judged on the axis along which the key zone lies: its width beside an upright pill, its height on a sideways phone's, and on the other axis only where that one
+ * does not move. A key that is narrower but taller than the last (System's two rows of two after Pressure drop's one row, 320 pt) draws the glass back along its width,
+ * so the width never lags behind the old key's fade with an empty strip in it (tests/key-glide.test.ts). One source: PresenterBar and the glide test read it.
+ */
+export function glassCloses(vp: Pick<Viewport, 'w' | 'h'>, from: Reach, to: Reach): boolean {
+  const [a0, a1, b0, b1] = isSideways(vp.w, vp.h) ? [from.t, to.t, from.l, to.l] : [from.l, to.l, from.t, to.t];
+  return a1 < a0 - 1e-9 || (Math.abs(a1 - a0) <= 1e-9 && b1 < b0 - 1e-9);
 }
 
 export function pillReach(vp: Viewport, box: { w: number; h: number } | null, more = 0): { l: number; t: number } {

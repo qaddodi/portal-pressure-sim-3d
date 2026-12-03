@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { ARM_MS, CLOSE_MS, GLASS_MS, KEY_FADE_MS, glassBehindKey, keySizeOf, pillReach } from '../src/scene/labels/key-dock.ts';
+import { ARM_MS, CLOSE_MS, GLASS_MS, KEY_FADE_MS, glassBehindKey, glassCloses, keySizeOf, pillReach } from '../src/scene/labels/key-dock.ts';
 import { nextItems, settleItems, startItems, type KeyItems } from '../src/scene/labels/key-items.ts';
 import { ALL_SCREENS, type AnyScreenName } from './key-dock-helpers.ts';
 import { isSideways } from '../src/ui/layout/rules2d.ts';
@@ -44,7 +44,7 @@ function play(name: AnyScreenName, events: Ev[], tag: string, emptyPx = EMPTY_PX
   type M = NonNullable<ReturnType<typeof keyModel>>;
   let st: KeyItems<M> = startItems<M>(null), live: string | null = null, drawnAt = Infinity, drawn = false, box: { w: number; h: number } | null = null, removeAt = Infinity;
   const glassW = new Glide(0, GLASS_MS), glassH = new Glide(sideways ? 0 : 44, GLASS_MS), ops = new Map<number, Glide>(), armAt = new Map<number, number>();
-  let wantNow = { l: 0, t: 0 }, wantAt = { l: 0, t: 0 }, held = { l: 0, t: 0 }, wantSince: number | null = null;
+  let wantNow = { l: 0, t: 0 }, wantAt = { l: 0, t: 0 }, held = { l: 0, t: 0 }, shownReach = { l: 0, t: 0 }, wantSince: number | null = null;
   void wantNow;
   let prevGlass = { w: glassW.to, h: glassH.to }, prevRange = { w: 0, h: 0 }, prevOp = new Map<number, number>();
   const end = Math.max(...events.map((e) => e.at)) + 2 * GLASS_MS + 400;
@@ -68,7 +68,8 @@ function play(name: AnyScreenName, events: Ev[], tag: string, emptyPx = EMPTY_PX
     if (now - wantSince >= ARM) held = wantAt;
     const g = glassBehindKey(vp, held);
     // (a glass that opens goes by the slow-start curve and a glass that closes by the fast one: the key's fade leads an opening, the glass leads a closing)
-    const closing = g.w + g.h < glassW.to + glassH.to - 1e-9;
+    const closing = glassCloses(vp, shownReach, held);
+    shownReach = held;
     const gc = closing ? arrive : move;
     const gms = closing ? CLOSE_MS : GLASS_MS;
     glassW.set(g.w, now, gms, gc); glassH.set(g.h, now, gms, gc);

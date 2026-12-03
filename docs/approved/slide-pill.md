@@ -41,6 +41,10 @@ Cost of B he accepted (3 Dec): the phone's cells are narrower than 44 px wide (3
 - **Option C, "a fixed key zone that never changes width"**: "Fixed width sucks" (Mohammad, 3 Dec 2026). Never build a fixed-width key zone.
 - Option D (the key above the buttons) was not picked.
 
+## Fixed 3 Dec 2026: the key's own spacing beside an iPhone's pill (his complaint, not a new look)
+
+His words, on his Pro Max at Sites and causes 2: **"Legend lens below the pill looks not good and spacing issues"**. What was wrong: the System key wrapped its swatches as they fell (Shunt alone on a third row), took its whole room with an empty band of about 40 px before the rule, and its three lines stood 13 px over the pill's top, over the card's words. Fix (`key-dock.ts swatchGrid`, `unitOwnLine`, labels.css): the swatches stand in a grid of even columns, the key is as wide as what it shows, and where the name over the grid would take three lines the name is the grid's first cell (System on every iPhone: "System, Portal / Systemic, Shunt", two lines, inside the pill's 44 px). An upright iPad keeps the name over one row. A glass that gets narrower but taller draws back on its width (`glassCloses`). Pill cells, icons, type, padding and the glide are unchanged. `tests/pill-key-fit.test.ts`.
+
 ## Built and pushed (not a look change)
 
 - The key stands from its corner on the pill (`keyCorner`, `tests/pill-key-fit.test.ts`).

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_CELL, phoneCell, phoneIcon, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_CELL, phoneCell, phoneIcon, keyFontPx, keyPadX, swatchGrid, unitOwnLine, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -145,3 +145,31 @@ test('a lens change on every screen: from any lens to any other the key keeps it
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} faults`);
 });
 
+
+// Mohammad, 3 Dec 2026, his Pro Max on Sites and causes 2: the System key beside the pill "looks not good and spacing issues". Root cause: in the two-line form the swatches wrapped as
+// they fell (Shunt alone on a third row) and the key took its whole room (an empty band of about 50 px before the rule), and its three lines stood 13 px over the pill into the words.
+// Now the swatches stand in a grid of even columns (key-dock.ts swatchGrid), the key is as wide as what it shows, and System is two rows of two inside the pill's height.
+test('every screen where the key has a room, every lens, named and not: the key is as wide as what it shows, never its whole room with an empty band; System stands inside the pill on every iPhone', () => {
+  for (const n of NAMES) {
+    const vp = ALL_SCREENS[n], room = keyWidthLimit(vp);
+    if (room == null) continue;
+    for (const lens of KEY_LENSES) for (const named of [true, false]) {
+      const m = keyModel(lens, 'dark')!, size = keySizeOf(m, vp, named), g = swatchGrid(m, vp, named, room);
+      // (a scale whose words stand under its bar takes the room by design, labels.css data-under)
+      if (m.scale && scaleRows(m, vp, room) > 1) continue;
+      const px = keyFontPx(vp, !!m.scale), head = named ? interWidth(m.name, px, 600) : 0, unit = m.unit ? interWidth(m.unit, px) : 0;
+      const content = g ? g.w : Math.max(unitOwnLine(m, vp, named, room) ? Math.max(head, unit) : head + unit, m.scale ? scaleMinW(m, px) : 0);
+      assert.ok(size.w <= room + 0.5, `${n} ${lens}: ${size.w} px in a room of ${room}`);
+      if (!(m.scale && !named)) assert.ok(size.w - keyPadX(vp) - 2 <= Math.max(content, 0) + px * 4.5, `${n} ${lens} named=${named}: ${size.w} px for ${content.toFixed(0)} px of words: an empty band in the key`);
+      // (a grid of more than one column is never wider than the room; one column is as wide as its widest swatch, which on a 320 pt SE is First pass's own words, wider than the room before this too)
+      if (g && g.cols > 1) assert.ok(g.w <= room - keyPadX(vp) - 2, `${n} ${lens}: the swatches' grid (${g.w.toFixed(0)} px) is wider than its room`);
+    }
+  }
+  for (const n of ['se3-375', 'mini-375', '14-390', '15-393', '16pro-402', 'plus-428', 'promax-430', '16promax-440'] as const) {
+    const vp = PHONES[n], m = keyModel('system', 'dark')!, size = keySizeOf(m, vp, true), g = swatchGrid(m, vp, true, keyRoom(vp));
+    assert.equal(g?.at, 'cell', `${n}: System's name is the first cell of its grid`); assert.equal(g?.rows, 2, `${n}: System stands in two rows`);
+    assert.ok(size.h <= pillBox(vp).y1 - pillBox(vp).y0, `${n}: System's key (${size.h} px) stands taller than the pill`);
+  }
+  // (an upright iPad keeps the name over one row of swatches: two short lines, the form of the screen)
+  for (const n of ['ipad-portrait', 'ipad-mini'] as const) assert.equal(swatchGrid(keyModel('system', 'dark')!, ALL_SCREENS[n], true, keyRoom(ALL_SCREENS[n]))?.at, 'top', n);
+});

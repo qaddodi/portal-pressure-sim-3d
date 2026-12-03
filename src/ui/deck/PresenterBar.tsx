@@ -14,7 +14,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { pillReach, pillWidth, glassBehindKey, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
 // the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
@@ -50,7 +50,7 @@ export function PresenterBar() {
   const reach = glide.reach;
   useEffect(() => {
     if (shown.current.l === want.l && shown.current.t === want.t) return;
-    const put = () => { const closing = want.l + want.t < shown.current.l + shown.current.t; shown.current = want; setGlide({ reach: want, closing }); };
+    const put = () => { const closing = glassCloses(vp, shown.current, want); shown.current = want; setGlide({ reach: want, closing }); };
     if (reduced()) { put(); return; }
     const id = clock.after(put, ARM_MS, 'key-glass');
     return () => clock.cancel(id);

@@ -152,7 +152,15 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 /* where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter) and the key grows taller: it never
    gives up a word (key-dock.ts keyLines counts the lines, and the words card keeps room for them, keyRise) */
 .lb-key[data-form="stack"] b { white-space: normal; }
-.lb-key[data-form="stack"] .lb-items { flex-wrap: wrap; row-gap: .2em; }
+/* the swatches stand in a grid of even columns, as many as the room takes (key-dock.ts swatchGrid, --lb-key-cols), never wrapped as they fall: the key is as wide as what it shows, with no
+   empty band before the rule; where the name over the grid would take three lines, the name is the grid's first cell (data-grid="cell": System beside an iPhone's pill, two rows of two,
+   inside the pill's height). Mohammad, 3 Dec: the key beside his Pro Max's pill "looks not good", spacing issues */
+.lb-key[data-form="stack"] .lb-items { display: inline-grid; grid-template-columns: repeat(var(--lb-key-cols, 1), auto); column-gap: .55em; row-gap: .2em; justify-content: start; }
+.lb-key[data-form="stack"][data-grid="cell"] { display: grid; grid-template-columns: repeat(var(--lb-key-cols, 1), auto); column-gap: .55em; row-gap: .2em; align-items: center; align-content: center; justify-content: start; }
+.lb-key[data-form="stack"][data-grid="cell"] .lb-items { display: contents; }
+.lb-key[data-form="stack"][data-grid="cell"] b { white-space: nowrap; margin-right: 0; }
+/* (the unit on a line of its own under the name where the two do not fit one: key-dock.ts unitOwnLine; the key is then as wide as the longer of the two, not its whole room) */
+.lb-key[data-form="stack"] b .lb-unit[data-line] { display: block; margin-left: 0; }
 .lb-key[data-form="stack"] .lb-ends { max-width: 100%; }
 .lb-key[data-form="stack"] .lb-bar { flex: 0 1 auto; min-width: 2em; }
 .lb-key[data-form="stack"] .lb-bar.lb-half { min-width: 1em; }
