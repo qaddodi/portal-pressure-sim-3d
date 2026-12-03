@@ -58,7 +58,7 @@ test('the organs: the liver follows cirrhosis and congestion, the spleen its siz
   const s = new CelScene();
   const box = () => new BoxGeometry(0.2, 0.2, 0.1, 4, 4, 2);
   const o = new OrganLayer((s as unknown as { shared: CelShared }).shared, { liver: box, spleen: box, stomach: box });
-  const set = async (id: string) => { const p = await presetState(id); o.setBody(bodyTargets(p.frame, p.params, p.healthyP), true); for (let i = 0; i < 80; i++) o.update(1000 + i * 33); return bodyTargets(p.frame, p.params, p.healthyP); };
+  const set = async (id: string) => { const p = await presetState(id); o.setBody(bodyTargets(p.frame, p.params, p.healthyP), true); for (let i = 0; i < 80; i++) o.update(1000 + i * 33); for (let i = 80; i < 1500 && o.update(1000 + i * 33); i++); return bodyTargets(p.frame, p.params, p.healthyP); };
   const scale = (id: string) => o.byId.get(id)!.group.scale.x;
   await set('healthy'); assert.equal(scale('liver'), 1); assert.equal(scale('spleen'), 1);
   const t = await set('cirr-decomp');
