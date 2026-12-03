@@ -89,8 +89,9 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
   }
 });
 
-// (the one place the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll.)
-const SCROLLS: Record<string, string[]> = { 'stop 375x667': ['abdomen'], 'travel 375x667': ['abdomen'] };
+// (the one place the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll:
+//  the belly, and since the one instrument layout (3 Dec) the scope's head, screen, figures and action at its 100 px disc.)
+const SCROLLS: Record<string, string[]> = { 'stop 375x667': ['endoscopy', 'abdomen'], 'travel 375x667': ['endoscopy', 'abdomen'] };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {
   for (const phase of PHASES) {

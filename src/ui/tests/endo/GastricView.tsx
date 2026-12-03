@@ -1,6 +1,7 @@
 // Tests › Endoscopy, the stomach (owner, 2 Dec 2026: "Stomach · retroflexed", the approved mocks): the scope turned back in the stomach looks up at the cardia with its own shaft coming down
 // through it, the fundal varices as the model has them (their Sarin type from the model's two varices: gastric.ts), the red spots, a bleed's jet from the varix, the glue's cast once it is
-// closed. Beside it the readings (type, grade, diameter, wall, stigmata) and the Glue (cyanoacrylate) button, the esophagus's Band (EVL) in this place. The same chart, frame and bezel as the
+// closed. Under it the figures (diameter, wall thickness, the Sarin type, the red spots) and the Glue (cyanoacrylate) button,
+// the esophagus's Band (EVL) in this place, with Measure EUS-PPG beside it. The same chart, frame and bezel as the
 // esophagus's view (EndoPane.tsx ScopeView): only the picture under the shapes (gastric-under.ts) and its motion (gastric-motion.ts) are the stomach's.
 import { useEffect, useMemo, useRef } from 'react';
 import { clock } from '../../../clock/frame.ts';
@@ -16,8 +17,10 @@ import { gastricUp } from '../../../engine/hales/portal/scenario.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
-import { EusPpg } from './EusPpg.tsx';
-import { EndoWait } from './EndoWait.tsx';
+import { EusPpg, EusButton } from './EusPpg.tsx';
+import { EndoWait, useScopeWait } from './EndoWait.tsx';
+import { Figures } from './parts.tsx';
+import { cornerWords } from './readings.ts';
 import { OverlayMotion } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
@@ -25,7 +28,7 @@ import { gastricUnder } from './gastric-under.ts';
 import { GASTRIC_WORDS as G, gastricReadings, gastricType, glueWhy } from './gastric.ts';
 import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
 import { reduced } from '../../a11y/motion.ts';
-import { Button } from '../../surface/Button.tsx';
+import { ActionRow, Button } from '../../surface/Button.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -48,6 +51,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
   const dirty = useRef(true), hold = useRef<{ release(): void } | null>(null), key = useRef('');
   const preset = useEngine((s) => s.presetId);
   const cv = useCv(square), host = usePaneHost();
+  const wait = useScopeWait('gas', ghost || host.slide);
 
   const build = (c: ChartCtx) => {
     const f = latest.frame as Any, o = over.current, m = metricsOf(f);
@@ -86,30 +90,34 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
     return () => { painter.current?.setUnder(null); };
   }, [square, look]);
 
+  // the Tests pane under its head (EndoPane), as the esophagus's (docs/approved/instrument-layout.md): 2 screen, 3 figures, 6 action (Glue the primary, Measure EUS-PPG beside it)
+  const [gradeWord, redWord] = cornerWords(rd);
   return (
-    <div className={host.view + (ghost ? ' endo-ghost' : '')} data-pane="endoscopy" data-site="gas">
-      <div className="endo-stage">
-        <div className="chart-box square" style={host.slide ? { width: square, height: square } : undefined}>
+    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-site="gas" aria-hidden={ghost || undefined}>
+      <div className="endo-screen">
+        <div className="endo-top">
+          <span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span>
+          <span className="endo-red" data-on={rd.redOn} title={W.redTip}>{redWord}</span>
+        </div>
+        <div className="endo-disc" data-figure="" data-wait={wait || undefined}>
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>
-          <EndoWait site="gas" off={ghost || host.slide} />
+          <EndoWait on={wait} />
         </div>
         <span className="endo-pos">{G.position}</span>
+        {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>
-      <div className="chart-side">
-        <dl className="endo-read">
-          <div className="endo-chip" data-on={rd.typeOn} title={G.typeTip}><dt>{G.type}</dt><dd className="endo-chip-v">{rd.type}</dd></div>
-          <div className="endo-g" title={W.gradeTip}><dt>{W.tiles.grade}</dt><dd className="endo-grade" data-sev={rd.sev}><b /><span>{rd.grade}</span></dd></div>
-          <div className="endo-tile"><dt>{W.tiles.diameter}</dt><dd className="endo-num">{rd.diam}</dd></div>
-          <div className="endo-tile"><dt>{W.tiles.wall}<span className="endo-dt-x">{W.tiles.wallX}</span></dt><dd className="endo-num">{rd.wall}</dd></div>
-          <div className="endo-chip endo-red" data-on={rd.redOn} title={W.redTip}><dt>{W.tiles.stigmata}</dt><dd className="endo-chip-v"><span>{rd.red}</span></dd></div>
-        </dl>
+      <Figures cols={[
+        [{ k: W.tiles.diameter, v: rd.diam }, { k: W.tiles.wall + W.tiles.wallX, v: rd.wall }],
+        [{ k: G.type, v: rd.type }, { k: W.figs.redSpots, v: r ? (rd.redOn ? W.figs.yes : W.figs.no) : '—' }],
+      ]} />
+      <ActionRow className="endo-act">
+        <EusButton />
         <Button kind="primary" disabled={!!why} title={why} onClick={glueNow}>
           <OrderIcon n="needle" className="ac-ic" />{procLabel('glue')}
         </Button>
-        <EusPpg width={square} />
-      </div>
+      </ActionRow>
     </div>
   );
 }

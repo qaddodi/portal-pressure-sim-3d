@@ -19,5 +19,10 @@ Rejected: B full bleed (needs the shader drawn square), C disc with a ruled line
 - Where the slide card's width less 36 px padding and the disc leaves 2 x (76 + 12) px (layout/card-size.ts scopeBeside: 1440 and larger Macs, an upright iPad), the grade stands left of the disc and the red signs right of it, against the disc and centred on its height; the head line goes, so the card is shorter. Phones, 1280 Macs and an iPad on its side keep the head line. Slide card and widget are one markup (ScopeView fill).
 - The beside rule at a card's own width (card-size.ts scopeFit) is the slide card's only; the widget cards that held it narrower were deleted 2 Dec 2026.
 
+## Its own sheet (3 Dec 2026, review R4)
+- The card's look moved from `src/ui/styles/scope-card.css` (deleted) to the instrument's sheet, `src/ui/tests/endo/endo.css` (`.endo[data-fill]`, `.endo-fhead`, `.endo-stage`, `.endo-ffoot`), values unchanged: the foot row 36 px, the pressures' names 12 px and wrapping in three equal columns.
+- Root cause fixed in the move: a grid rule on the host (`.pz-tool[data-kind=scope] .pz-inst`) put the head and the foot in one cell on an iPhone, so the red signs lay over the pressures. The host now sets the box only, and the card is the three rows above. Its height can differ from the broken one by that overlap.
+- In the Tests card EUS-PPG is now a text button beside Band (EVL) (`docs/approved/instrument-layout.md`); the slide card still has none.
+
 ## Words that say what is absent (1 Dec 2026, external card review #9)
 - Mohammad asked for the external reviewer's report to be fully fixed. The reviewer: "Two visible None labels lack immediate referents." The two words now name what they are about: the grade reads "No varices" (none at all) or "Banded" (varices banded flat under the cut-off, the bands still on the wall), and the red signs read "No red signs". Colours and places unchanged ("No red signs" stays quiet). Code: `cornerWords` (src/ui/tests/endo/readings.ts). Replaces the bare "None" of the 28 Nov sheet.

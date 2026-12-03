@@ -28,6 +28,13 @@ export const ENDO_WORDS = {
     "banded": "Banded",
     "noRed": "No red wale marks"
   },
+  "figs": {
+    "cherry": "Cherry spots",
+    "redSpots": "Red spots",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "eusButton": "Measure EUS-PPG",
   "measure": "Measure",
   "eusName": "EUS-PPG",
   "eusKeys": [

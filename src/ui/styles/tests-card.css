@@ -95,11 +95,6 @@
 #app.thumb .instrument-view.dop .dop-stats dd { font-size: 19px; }
 #app.thumb .instrument-view.dop .dop-stats > div:not(.dop-speed) dd small { display: none; }
 
-/* Scope: the five readings as plain text, no box and no line round them (a hairline on a rounded tile drew a thin curved sliver along its top, 13 Nov 2026). */
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { gap: 0; }
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { background: none; border-radius: 0; border: 0; padding-inline: 0; }
-#app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { content: none; }
-
 /* Ascites: spread over the sheet like the laptop's card. */
 #app.thumb .instrument-workspace.float-ui .dock-pane > .instrument-view.ab { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
 #app.thumb .instrument-workspace.float-ui .instrument-view.ab .ab-main { flex: 1 1 0; min-height: 0; align-content: space-evenly; grid-template-rows: auto auto; }

@@ -122,11 +122,6 @@
    card under it?"). The scope sits as a compact row there, the view beside its grade and size, so the figure keeps most of the screen. */
 .pz.stack .pz-data:is(.tool-lead, .pz-sheet) > .pz-tiles { max-height: 40svh; overflow: hidden; transition: opacity var(--d-small) var(--ease); }
 .pz.stack .pz-data:is(.tool-lead, .pz-sheet):not(.tool-open) > .pz-tiles { max-height: 0; opacity: 0; margin-top: -6px; overflow: hidden; }
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .pz-inst { flex-direction: row; align-items: center; gap: 12px; }
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .endo-stage { flex: none; width: 42%; min-height: 0; }
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .chart-box.square { width: 100%; height: auto; aspect-ratio: 1; max-width: none; }
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .chart-side { flex: 1; min-width: 0; }
-.pz.stack .pz-data:is(.tool-lead, .pz-sheet) .pz-tool[data-kind="scope"] .endo-pos { display: none; }
 /* A phone's pressure card: the ladder becomes a strip (one row of stations, no axis or gridlines), shorter than the chart. */
 .pz.stack .pz-tile { padding: 6px 10px; }
 .pz.stack .pzt-v { font-size: var(--s-title); }
@@ -310,12 +305,7 @@
 .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles:is([data-n="2"], [data-n="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* (three always share one row, a narrow iPad card too: never two and a lone one) */
 .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] .pzt-k { min-height: 2.4em; display: flex; align-items: flex-end; justify-content: center; }
-.pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pzt-k { overflow-wrap: normal; hyphens: manual; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pz-tg, 8px); }
-.pz:not(.stack) .pz-data .pz-tool[data-kind="scope"] .endo-read > div { align-items: center; justify-content: flex-start; gap: .25em; text-align: center; padding: clamp(8px, calc(1.1 * var(--pzh)), 14px) clamp(9px, calc(1.1 * var(--pzh)), 14px); border-radius: clamp(12px, calc(1.6 * var(--pzh)), 18px); }
-.pz:not(.stack) .pz-data .pz-tool[data-kind="scope"] .endo-read dt { overflow-wrap: normal; hyphens: manual; }
-.pz:not(.stack) .pz-data .pz-tool[data-kind="scope"] :is(.endo-num, .endo-grade) { justify-content: center; }
-.pz:not(.stack) .pz-data .pz-tool[data-kind="scope"] .endo-read > div > dd { margin-top: auto; }   /* (values share one line across a row, whatever the names' lines) */
+.pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pzt-k { overflow-wrap: normal; hyphens: manual; }   /* (values share one line across a row, whatever the names' lines) */
 /* One tile design (Mac and iPad landscape, Mohammad 14 Oct): every tile of every data card is drawn the same way, centred lines:
    the name, the number with its unit, the status ("● Raised"), the change ("▲ 7.5 from 5.0"). Two sizes only: the number, and
    one small size (--pz-sm) for everything else, the instruments' own labels included. Only the name may take a second line. */
@@ -335,8 +325,6 @@
   .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] > .pz-tile:last-child { grid-column: auto; }
   .pz:not(.stack) .pz-data:is(.col, .under, .has-tool) .pz-tiles[data-n="3"] .pzt-k { min-height: 2.4em; display: flex; align-items: flex-end; justify-content: center; }   /* (three across: room for a two-line name in every tile, so the numbers share one line) */
-  .pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read > .endo-red { grid-column: span 2; }
 }
 .pz-tool:not([data-kind]) { display: none; }
 .pz-ghost { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .6em; margin-top: 6px; font: 600 var(--s-cap)/1.2 var(--font-ui); color: var(--text-3); opacity: 0; max-height: 0; overflow: hidden; transition: opacity var(--d-surface) var(--ease); }
@@ -368,29 +356,11 @@
 
 .pz-data.has-tool { pointer-events: auto; }
 /* One block style beside a tool: the scope's readings and the key tile are all tiles of the data card (fill set above), laid out
-   two across with the grade on its own row, so no row is half empty. A reading's emphasis is its value colour; the key tile adds only the thicker edge. */
-.pz-tool .endo-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, calc(1 * var(--pzh)), 10px); }
-.pz-tool .endo-read > div { display: flex; flex-direction: column; justify-content: space-between; gap: .2em; min-width: 0; padding: clamp(8px, calc(1.1 * var(--pzh)), 12px) clamp(10px, calc(1.4 * var(--pzh)), 16px); border-radius: clamp(12px, calc(1.6 * var(--pzh)), 18px); border: 2px solid transparent; }
-.pz-tool .endo-read dt { font: 600 var(--s-cap)/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); white-space: normal; overflow-wrap: break-word; }
-.pz-tool .endo-num, .pz-tool .endo-chip-v, .pz-tool .endo-grade, .pz-tool .endo-grade span, .pz-tool .endo-grade b { font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; }
-.pz-tool .endo-num { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 0 .3em; }   /* (a long value must not push its unit to a new line: that grows the tile) */
-.pz-tool .endo-chip-v { margin: 0 !important; text-align: left; }
-.pz-tool .endo-chip-v[data-long] { font-size: var(--s-cap); letter-spacing: 0; }
-.pz-data .pz-tool .endo-chip[data-on="true"], .pz-data .pz-tool .endo-chip.endo-red[data-on="true"] { border-color: transparent; }
-.pz-tool .endo-grade { display: flex; align-items: center; gap: .1em .5em; }
-.pz-tool .endo-grade span { color: var(--text); }
-.pz-tool[data-kind="scope"] .endo-read > .endo-g { grid-column: 1 / -1; order: 0; }
-.pz-tool[data-kind="scope"] .endo-read > .endo-chip { order: 1; }
+   two across with the grade on its own row, so no row is half empty. A reading's emphasis is its value colour; the key tile adds only the thicker edge. */   /* (a long value must not push its unit to a new line: that grows the tile) */
 /* Mac and iPad landscape: the view is the card's centrepiece and the readings are one compact row beneath it (grade, diameter,
    wall, bands, stigmata; three over two on a narrower window), so the view gets the room the tall tile stack used to take. Every
    tile holds one fixed shape: its label (up to two lines) above one line of value, so a live value never moves anything. */
 .pz:not(.stack) .pz-data.col > .pz-tool[data-kind="scope"] { width: 100%; }   /* (the card's full width: the row of readings needs it, and the view is sized on its own below) */
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read > .endo-g { grid-column: auto; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read > .endo-red { grid-column: 1 / -1; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-read dt { font-size: max(12px, var(--s-cap)); letter-spacing: .04em; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] :is(.endo-num, .endo-chip-v, .endo-grade, .endo-grade span, .endo-grade b) { white-space: nowrap; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-num small { font-size: inherit; }
-.pz:not(.stack) .pz-tool[data-kind="scope"] .endo-more { display: none; }
 .pz-tool .dop-main { flex: none; gap: 12px; }
 .pz-tool .dop-report { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 16px; align-items: start; }
 .pz-tool .dop-report > :not(.dop-stats) { grid-column: 1; }
@@ -416,14 +386,9 @@
 .pz-tool[data-kind="fibroscan"] .fibroscan-box { width: 100%; height: clamp(250px, calc(42 * var(--pzh)), 480px); }   /* (the shear-wave map needs height to read) */   /* (the strip, then three numbers) */
 .pz-tool[data-kind="hvpg"] .pz-mon { margin-top: 0; }
 .pz-tool[data-kind="reading"] .pz-mon { margin-top: 0; }   /* (a measuring procedure's monitor: the same monitor, monitor.js) */
-/* The scope's view sits in .endo-stage, a size container in the Tests card; here the stage takes the view's own height. */
-.pz-tool:is([data-kind="scope"]) .endo-stage { container-type: normal; min-height: 0; }
-.pz-tool[data-kind="scope"] .endo-stage { width: min(100%, calc(40 * var(--pzh)), 30vw); margin: 0 auto; }
-.pz-tool[data-kind="scope"] .chart-box.square { width: 100%; height: auto; aspect-ratio: 1; max-width: none; margin: 0; }
-.pz-tool[data-kind="scope"] .chart-side { width: 100%; max-width: none; }
 .pz-tool[data-kind="beats"] .pt-box { width: 100%; height: clamp(180px, calc(26 * var(--pzh)), 300px); }   /* (compact, Mohammad 29 Oct: the pressures' scale squeezed, beat-card.js) */
 .pz-tool[data-kind="beats"] .pt-head { display: none !important; }   /* (a slide's card writes its HVPG and heart rate on the chart, beat-card.js: a header would repeat them) */
-.pz-tool .dop-report, .pz-tool[data-kind="scope"] .endo-read { transition: opacity var(--d-small) var(--ease); }
+.pz-tool .dop-report { transition: opacity var(--d-small) var(--ease); }
 /* The talk so far: pressures at each slide, HVPG in its own lane. */
 .pz-talk { display: grid; }
 .pz-mon { flex: none; margin-top: 14px; }
@@ -459,18 +424,6 @@
 .pz.stack .pz-tool[data-kind="doppler"] .dop-box { height: 140px; }
 .pz.stack .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 140px; }   /* (8 Nov 2026: the card ends at the numbers: 214 = the strip at its full 110 px and the numbers at 46, with their margins; vitals-monitor.js layout) */   /* (the monitor draws from 120 x 90 px: a tucked card squeezed its box to 70 px and it drew nothing, the blank Vital signs card) */
 .pz.stack .pz-tool[data-kind="beats"] .pt-box { height: 172px; }   /* (tall enough for the pressures and the HVPG lane, trace-lanes.js; the EKG strip needs a taller card) */
-/* Phone: the scope sits beside its grade and size, and the Doppler drops its sentence, so a tile still fits under the instrument. */
-.pz.stack .pz-tool[data-kind="scope"] .pz-inst { flex-direction: row; align-items: center; gap: 12px; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-stage { width: min(40%, 24vh); flex: none; margin: 0; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-pos { display: none; }
-.pz.stack .pz-tool[data-kind="scope"] .chart-side { flex: 1; min-width: 0; }
-/* Beside the view the tiles are compact, so all five fit: the grade across, then size and wall, then bands and red signs. */
-.pz.stack .pz-tool[data-kind="scope"] .endo-read { gap: 6px; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-read > div { padding: 5px 8px; gap: 1px; border-radius: 10px; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-read dt { font-size: var(--s-cap); letter-spacing: .05em; }
-.pz.stack .pz-tool[data-kind="scope"] .endo-num, .pz.stack .pz-tool[data-kind="scope"] .endo-chip-v, .pz.stack .pz-tool[data-kind="scope"] .endo-grade, .pz.stack .pz-tool[data-kind="scope"] .endo-grade span, .pz.stack .pz-tool[data-kind="scope"] .endo-grade b { font-size: var(--s-val); }
-.pz.stack .pz-tool[data-kind="scope"] .endo-chip-v[data-long] { font-size: var(--s-lab); }
-.pz.stack .pz-tool[data-kind="scope"] .endo-num small { font-size: var(--s-cap); }
 .pz.stack .pz-tool .dop-note { display: none; }
 /* Phone: the Doppler's report in three short rows: the direction; the mean with its pattern and the normal-range gauge beside it;
    the four stats in one row. */
@@ -589,28 +542,6 @@
 .pz.pz-shuf .pz-text { z-index: 2; }
 .pz.pz-shuf .pz-data { z-index: 1; }   /* (the words' card is 2: over the instrument while it comes, under it once the instrument does) */
 
-/* The scope on a slide's card (owner, 28 Nov: "use the whole space for the render", "one size, all the time"): a head line (the grade left, the red signs right), the whole round picture, a foot line (the
-   position, or on a slide with readings its three pressures). Three rows of fixed height on every scope slide, so the card is one size; nothing lies on the picture. */
-.pz-tool[data-kind="scope"] [data-pane="endoscopy"][data-fill] { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-.pz-tool[data-kind="scope"] .endo-stage[data-fill] { display: flex; justify-content: center; width: 100% !important; margin: 0 !important; flex: none !important; }
-.pz-tool[data-kind="scope"] .endo-stage[data-fill] .chart-box.square { margin: 0 auto; }
-.pz-tool[data-kind="scope"] .endo-fhead { display: flex; justify-content: space-between; align-items: baseline; height: 22px; padding: 0 4px; }
-.pz-tool[data-kind="scope"] .endo-corner { font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; transition: color var(--d-small) var(--ease); }
-.pz-tool[data-kind="scope"] .endo-corner-l { color: var(--text); }
-.pz-tool[data-kind="scope"] .endo-corner-l[data-sev="caution"] { color: var(--caution); }
-.pz-tool[data-kind="scope"] .endo-corner-r { color: var(--text-3); }
-.pz-tool[data-kind="scope"] .endo-corner-r[data-on="true"] { color: var(--danger); }
-/* Words beside the disc (owner, 1 Dec: "lots of wasted space" on the Endoscopy card; he took "Words beside the picture"): where the card is wide enough (layout/card-size.ts scopeBeside), the
-   grade stands left of the disc and the red signs right of it, each against the disc, centred on its height; the head line goes, so the card is that much shorter. Slide card and widget alike. */
-.pz-tool[data-kind="scope"] [data-beside] .endo-stage[data-fill] { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
-.pz-tool[data-kind="scope"] [data-beside] .endo-corner-l { justify-self: end; text-align: right; }
-.pz-tool[data-kind="scope"] [data-beside] .endo-corner-r { justify-self: start; text-align: left; }
-.pz-tool[data-kind="scope"] .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 4px; }
-.pz-tool[data-kind="scope"] .endo-ffoot .endo-pos { position: static; font: 500 var(--s-cap)/1.2 var(--font-ui); color: var(--text-3); }
-.pz-tool[data-kind="scope"] .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: 6px; margin: 0; }
-.pz-tool[data-kind="scope"] .endo-fill-read .endo-pr { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
-.pz-tool[data-kind="scope"] .endo-fill-read dt { font: 500 12px/1.1 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
-.pz-tool[data-kind="scope"] .endo-fill-read dd { margin: 0; font: 600 var(--s-body)/1.1 var(--font-ui); letter-spacing: -.02em; white-space: nowrap; }
 /* The quick check, compact and quiet (Mohammad picked D, 28 Nov; docs/approved/quick-check.md). A phone's card is one size smaller all through: title 21, line 13.5, questions 16, answers 14, so all four questions stand on one card. */
 .pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }

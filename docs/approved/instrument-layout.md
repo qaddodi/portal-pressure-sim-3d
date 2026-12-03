@@ -3,7 +3,7 @@
 Approved by Mohammad, 3 Dec 2026: option 1, "Build the whole layout" (UI coherence review of 3 Dec, recommendation 6).
 Reference pictures: `instrument-layout-mac.jpg` and `instrument-layout-iphone-402.jpg` beside this sheet; full sheets, the Pro Max sheet and the builder in
 `/mnt/project-files/reviews/2026-12-03-instrument-anatomy/` (README.md, one-layout-{mac,iphone-402,iphone-440}.png, tools/build.mjs).
-Build order: after recommendation 4 (each instrument owns one stylesheet), so the layout lands once per instrument. Not built yet.
+Build order: after recommendation 4 (each instrument owns one stylesheet), so the layout lands once per instrument. Built so far: Endoscopy (3 Dec, below); the other panes are not built yet.
 
 ## Traits (keep every one)
 
@@ -28,6 +28,12 @@ Every pane fits its card with no scrolling on a Mac (760 px), an iPhone 18 Pro (
 - **FibroScan:** head Liver | Spleen; the elastogram; the approved stiffness bar under the screen; no line.
 - **Readouts:** no head, no screen; each group's caption, then its readings as one-column figures with the rating word; Work backward from readings (secondary) at the foot.
 - **Trials:** head List | Forest; the patient's HVPG, PPG | Varices, Ascites as figures; "Closest to this patient" then each trial as a ruled row (name, comparison, how many key rules met, a chevron); the folded sections as rows with their counts.
+
+### Endoscopy, as built (3 Dec 2026)
+- Code: `EndoPane` (head: `Seg` of Esophagus | Stomach), `ScopeView` and `GastricView` (body: `.endo-screen` with `.endo-top` grade | red signs, `.endo-disc`, `.endo-pos`; `Figures` from `endo/parts.tsx`; `ActionRow` with `EusButton`, a `Button kind="text"`, before the `Button kind="primary"`). The stomach keeps the same parts with Sarin type | Red spots in the second column and Glue the primary.
+- The disc is `min(300 px, the views' width and height less the screen's words, head, figures and action)`; 300 px is the cap only at an instrument 440 px or wider (`@container endo`), 200 px below it, and never under 100 px (`SCOPE_MIN`).
+- `NEEDS.endoscopy` is head 62 + screen words 68 + disc 100 + figures 48 + action 44 + two part gaps (424 with the pane padding); Half is not grown on a 390, 402 or 440 phone. The one declared scroll is the stop sheet on a 375 x 667 phone (`tests/sheet-content-fits.test.ts`).
+- Tests: `tests/endo-own-look.test.ts` (parts in this order, the one sheet), `tests/b11-takeover.test.ts` (EUS-PPG beside the primary).
 
 ## What it replaces or removes (told before the pick)
 
