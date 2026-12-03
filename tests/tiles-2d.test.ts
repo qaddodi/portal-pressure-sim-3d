@@ -59,7 +59,8 @@ function same(a: unknown, b: unknown, at: string): void {
   }
   // (the one departure from 2D: the post-TIPS PPG word is "Below 12 mmHg", not "… reference", so it stays on one row of a narrow tile)
   // (and the reviewer's, 24 Nov 2026: the stiffness tile says what it measures, a stiffness of 15 to 25 kPa reads "Likely cACLD" (Baveno VIII 1.3), and the ascites tile says the size of the volume, never a clinical grade)
-  const SAY: Record<string, string> = { Stiffness: 'Liver stiffness', Borderline: 'Likely cACLD', 'HE risk index': 'HE risk (model)', 'Encephalopathy risk': 'HE risk (model)', 'Grade 1': 'Small', 'Grade 2': 'Moderate', 'Grade 3': 'Large', '/1': '' };   // ('/1': the HE risk tile prints no unit, 30 Nov review, 1489d92a)
+  // (and the owner's C5, 3 Dec 2026: tile names spelled out, PV pressure, Esophageal varix, LSM, Cardiac output, Shunted flow)
+  const SAY: Record<string, string> = { Stiffness: 'LSM', Portal: 'PV pressure', 'Esoph. varix': 'Esophageal varix', Output: 'Cardiac output', Shunted: 'Shunted flow', Borderline: 'Likely cACLD', 'HE risk index': 'HE risk (model)', 'Encephalopathy risk': 'HE risk (model)', 'Grade 1': 'Small', 'Grade 2': 'Moderate', 'Grade 3': 'Large', '/1': '' };   // ('/1': the HE risk tile prints no unit, 30 Nov review, 1489d92a)
   // (and the owner's, 2 Dec 2026, F-17: a patient with a stent in reads the PPG as the PSG, the gradient across the stent; the HVPG tile is hidden, below)
   if ((b === 'PPG' || b === null) && (a === PSG.name || a === PSG.short)) return;
   // (and the owner's, 3 Dec 2026, capture 9a029117: the liver-flow reading in a header says "% of healthy", so it is never read as a share of the portal blood the bar beside it shows)

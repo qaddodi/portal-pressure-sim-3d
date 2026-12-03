@@ -25,9 +25,10 @@ test('no 3D rule sizes an instrument\'s box by the card\'s width or adds the Dop
   const plan = css.slice(css.lastIndexOf('/*', css.indexOf('Plan 45: one height for every instrument')));
   assert.ok(plan.length > 200);
   assert.doesNotMatch(plan.replace(/\/\*[\s\S]*?\*\//g, ''), /cqi|dop-free/, 'the table rules use neither');
-  for (const box of ['dop-box', 'fibroscan-box', 'vitals-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
+  // (the vitals card has no .vitals-box: nothing sets that class, and its dead rule left with the dead-code sweep, 3 Dec 2026)
+  for (const box of ['dop-box', 'fibroscan-box', 'hvpg-box', 'pt-box']) assert.match(plan, new RegExp(`\\.${box}[ ,]`), box);
   assert.match(plan, /--pz-chart-h: var\(--pz-chart-px\)/, 'the stacked talk, shift and flow-time pictures');
-  assert.match(plan, /\.pze-plot\.pze-incard/, 'the plane');
+  // (the plane's .pze-plot.pze-incard rules left with the dead-code sweep, 3 Dec 2026: no element carries those classes; the plane's plot is sized in charts/plane/model.ts)
   // (the card layer's variables are layout/slide-scale.ts's, the one place DeckUi and the widget cards read them)
   assert.match(readFileSync('src/ui/layout/slide-scale.ts', 'utf8'), /'--pz-chart-px': `\$\{chartH\(w, h\)\}px`/);
   assert.match(readFileSync('src/ui/DeckUi.tsx', 'utf8'), /const vars = slideVars\(vp\.w, vp\.h\);/);

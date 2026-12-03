@@ -20,7 +20,7 @@ const NUMBERS: [string, RegExp, RegExp][] = [
   ['play is 46 px wide', /\.ib\.play \{ width: 46px;/, /\.timeline \.tl-split \.ib\.play, \.vdock \.tl-split \.ib\.play \{ width: 46px;/],
   ['jump, History and Compare are 36 px quiet icon buttons', /width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/, /\.vdock :is\(\.tl-ff, \.tl-hist, \.tl-pin\) \{ position: relative; flex: none; width: 36px; height: 36px; min-width: 0; padding: 0; gap: 0;/],
   ['the clock is 14 px, 600, at least 3.4em, right aligned', /\.tl-time \{ flex: none; min-width: 3\.4em; font: 600 14px/, /\.vdock \.tl-time \{ flex: none; min-width: 3\.4em; font-size: var\(--fs-14\); font-weight: 600; color: var\(--text-2\); text-align: right; \}/],
-  ['the History count is a 16 px badge at the corner', /\.tl-hc:not\(:empty\) \{ position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; padding: 0 4px;/, /\.vdock \.tl-hc:not\(:empty\) \{ position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; padding: 0 4px;/],
+  // (the History count badge, .tl-hc, left with the History button and its dead rule with the dead-code sweep, 3 Dec 2026)
   ['a phone: the timeline row is 52 px and the readouts stand above it', /height: 52px; padding: 0 6px;/, /\.vdock \.stage-bar\.bottom \{ height: 52px; padding: 0 6px; \}/],
 ];
 

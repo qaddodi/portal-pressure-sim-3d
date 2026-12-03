@@ -89,7 +89,7 @@
 .app.thumb.ac-over-pill .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 
 
-/* The talk bar's beat strokes (2D .pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none); 2D's rule stays in the copy, so here it is inert and never a full-width bar. */
+/* The talk bar's beat strokes (2D .pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none), and no stylesheet names them any more (the dead-code sweep, 3 Dec 2026). */
 
 /* ── the menu's rows and groups fade and give their room back (ui/fade.tsx) instead of [hidden] display swaps ── */
 /* a row is wrapped in .um-li-in (the li is the collapsing grid), which takes the li's own layout and the rules that named the li as the row's parent */

@@ -16,11 +16,12 @@ const widest = Math.max(...names.flatMap((n) => pieces(n).map((p) => measure(p, 
 const SIDE = 2 * 0.2 * 21, GAPS = 25;
 const FITS_FROM = Math.ceil(6 * widest + GAPS + SIDE);
 
-test('the soft hyphen sits only where a name breaks into its prefix and "sinusoidal"; the others break at their own hyphen', () => {
+test('the soft hyphen sits only where a name breaks into its prefix and "sinusoidal"; Prehepatic and Posthepatic the same way (C2 took their hyphens out)', () => {
   assert.equal(railName('Presinusoidal'), 'Pre­sinusoidal');
   assert.equal(railName('Postsinusoidal'), 'Post­sinusoidal');
   assert.equal(railName('Sinusoidal'), 'Sinusoidal');
-  assert.equal(railName('Prehepatic'), 'Prehepatic');
+  assert.equal(railName('Prehepatic'), 'Pre­hepatic');
+  assert.equal(railName('Posthepatic'), 'Post­hepatic');
   assert.equal(railName('Cardiac'), 'Cardiac');
   assert.deepEqual(names.map((n) => railName(n).replace(/­/g, '')), names, 'the words are the names, whole');
 });

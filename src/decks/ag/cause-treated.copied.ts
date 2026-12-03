@@ -82,7 +82,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Hepatitis C cirrhosis with CSPH, before treatment",
    "vignette": "A 52-year-old man with hepatitis C cirrhosis, diagnosed at blood donation, starts sofosbuvir and velpatasvir. He feels well and has never had ascites or bleeding.",
-   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in, and with platelets of {plt} it leaves him indeterminate. The HVPG of {hvpg} confirms CSPH, so carvedilol is started with the antivirals.",
+   "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt} he is indeterminate. ANTICIPATE can still call CSPH, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
    "notes": "Curing hepatitis C does not lower the portal pressure at once. In the indeterminate zone between 15 and 25 kPa, Baveno VIII calls CSPH present when a validated model such as ANTICIPATE puts its probability at {fact:anticipate.ormore-75-pct} or more. Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.",
    "ask": [
     "Why start carvedilol now, if the virus will soon be cured?",

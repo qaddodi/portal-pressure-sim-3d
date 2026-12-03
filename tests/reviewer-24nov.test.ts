@@ -108,7 +108,7 @@ test('Dual blood supply: the chart is the clot slide\'s own patient, so its end 
   assert.match(s.line, /maintains \{liver\} of normal[\s\S]*about 44%/, "the line gives the 79% (its reading) and the 44%");
 });
 test('Choose the treatment: homozygous factor V Leiden means long-term anticoagulation (Baveno VIII 9.10a)', () => {
-  assert.match(at(CHOOSE_TREATMENT, 'a4').line, /permanent major risk factor, so it continues long term/);
+  assert.match(at(CHOOSE_TREATMENT, 'a4').line, /homozygous factor V Leiden is permanent, so it continues long term/);
 });
 test('The portal circulation: the HVPG definition is scoped to sinusoidal portal hypertension', () => {
   const s = at(CIRCULATION, 'define'); assert.match(s.title, /sinusoidal portal hypertension/); assert.match(s.notes, /presinusoidal/);
@@ -192,7 +192,7 @@ test('Resuscitating 15: the covered stent is the preferred bridge, the balloon t
 });
 test('endoscopy within 12 hours follows the first resuscitation (Resuscitating 8, Gastric varices 4)', () => {
   assert.match(at(VARICEAL_BLEED, 'band').line, /after initial resuscitation, and as soon as feasible if instability persists/);
-  assert.match(at(GASTRIC_VARICES, 'bleed').line, /after initial resuscitation, endoscopy within 12 hours of presentation/);
+  assert.match(at(GASTRIC_VARICES, 'bleed').line, /after resuscitation, endoscopy within 12 hours \(sooner if unstable\)/);
 });
 test('Lowering portal pressure 12: the baseline row carries no second copy of the HVPG, and a TIPS row prints no HVPG arrow (the gradient read after a stent is the PPG)', () => {
   assert.ok(!/16\.5/.test(JSON.stringify(at(TREATMENT, 'summary'))));
@@ -215,7 +215,7 @@ test('Gastric varices 13: each treatment is compared with its own scenario, name
 test('Albumin 3 and Ascites 6, 7: the dose rule apart from the serum albumin; combined lymph and a balance that holds; both albumins of the SAAG', () => {
   assert.match(at(ALBUMIN, 'tap').line, /more than 5 L, albumin is recommended at \{6 to 8 g\} per liter removed\. His serum albumin \(\{salb\}\) is a separate reading/);
   const b = at(ASCITES, 'balance'); assert.match(b.line, /hepatic and intestinal together/); assert.match(b.line, /returns almost all of it, so the ascites grows only slowly/); assert.ok(!/every day/.test(b.line));
-  const g = at(ASCITES, 'saag'); assert.match(g.line, /\{salb\}.*\{aalb\}.*\{saag\}/); assert.match(g.line, /supports portal hypertensive physiology/); assert.ok(TILE.aalb);
+  const g = at(ASCITES, 'saag'); assert.match(g.line, /\{salb\}.*\{aalb\}.*\{saag\}/); assert.match(g.line, /supports portal hypertension as the cause/); assert.ok(TILE.aalb);
 });
 test('no gauge, tile or chart axis prints a clinical ascites grade from a volume', () => {
   const words = ['Grade 1', 'Grade 2', 'Grade 3'];

@@ -49,7 +49,8 @@ test('the main menu is on 2D\'s .umenu markup and the old sh-* menu is gone', ()
   }
   assert.ok(/umenu: \{ base: 'umenu', sheet: 'sheet', leaving: 'out', head: 'um-top', title: '', x: 'um-x' \}/.test(shell));
   // the second grab bar (.um-grab) is gone: it was hidden wherever the menu is a sheet (`html.thumb-ui .umenu.sheet .um-grab`), and the shell draws the one bar
-  assert.ok(!menu.includes('um-grab') && /html\.thumb-ui \.umenu\.sheet \.um-grab \{ display: none; \}/.test(css));
+  // (the hiding rule left with the dead-code sweep, 3 Dec 2026: nothing draws .um-grab, so no stylesheet needs it)
+  assert.ok(!menu.includes('um-grab'));
   for (const old of ['sh-row', 'sh-tabs', 'sh-lrow', 'sh-pv', 'sh-title', 'Frame']) assert.ok(!menu.includes(old), `${old} (the old menu's markup) is gone`);
   assert.ok(/<Menu id="menu" ctl=\{ctl\} skin="umenu"/.test(menu) && /inert=\{!open\}/.test(shell), 'the menu leaves by .out and takes no tap while it goes');
   assert.ok(/Sheets/.test(src('src/ui/shell/Sheets.tsx')) && src('src/ui/shell/Sheets.tsx').includes('<UMenu />'));

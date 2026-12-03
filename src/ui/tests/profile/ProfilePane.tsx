@@ -3,6 +3,7 @@
 // own motion (glide.ts): each new state is aimed at, and the shown numbers, the vessel's colours and the brackets ease to it frame by frame.
 // A box too short for the slide card's chart (a paired pane) keeps the 2D copy's compact chart (model.ts), which also writes the words a screen reader gets.
 import { useEffect, useRef, useState } from 'react';
+import { reduced } from '../../a11y/motion.ts';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, patient, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
@@ -52,7 +53,6 @@ function inputsNow(hidden: ReadonlySet<string> | null) {
   return profileInputs(fpFromFrame(f), ref ? ({ at: { P: ref } } as Fp) : null, snap ? ({ at: { P: snap } } as Fp) : null);
 }
 
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function ProfilePane({ plot }: PaneProps) {
   // the chart takes the height the 2D stylesheet gives its box (.dock-pane[data-pane="profile"] .chart-box), read by an observer (Cv.tsx)
