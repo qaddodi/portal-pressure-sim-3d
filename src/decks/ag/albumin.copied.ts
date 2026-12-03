@@ -281,7 +281,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "cam": "fit",
    "tool": {
     "kind": "trial",
-    "id": "attire"
+    "id": "attire",
+    "at": "ind"
    },
    "data": "tiles",
    "tiles": [
@@ -299,7 +300,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "notes": "ATTIRE (China, N Engl J Med 2021) randomized 777 patients with decompensated cirrhosis and a serum albumin under 30 g/L to targeted albumin infusions or standard care. A new infection, renal dysfunction or death within days 3 to 15 occurred in 29.7% with albumin and 30.2% with standard care (adjusted odds ratio 0.98), and pulmonary edema or fluid overload occurred in 23 against 8 events. Baveno VIII has no statement that encourages albumin to a target level in hospital; the four indications of the first slide stand.",
    "ask": [
     "Does raising a hospitalized patient's serum albumin to 3.0 g/dL improve outcomes?",
-    "No. Infection, renal dysfunction or death occurred in 29.7% against 30.2% (adjusted OR 0.98), and fluid overload was more frequent with albumin."
+    "No. Infection, renal dysfunction or death occurred in 29.7% against 30.2% (adjusted odds ratio 0.98), and fluid overload was more frequent with albumin."
    ]
   },
   {

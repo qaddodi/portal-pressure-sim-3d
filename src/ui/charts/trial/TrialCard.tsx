@@ -8,13 +8,13 @@ import '../charts.css';
 export function TrialCard({ id, fit = null, head = true, pressure = null }: { id: string; fit?: Fit | null; head?: boolean; pressure?: TrialPressure | null }) {
   const t = trialOf(id);
   const phoneNow = useUi((s) => s.device === 'phone-portrait' || s.device === 'phone-landscape');
-  // (the phone's short layout leaves the trial's name to the slide's title)
+  // (the trial's name is the card's own header on every size, talk/tool-title.ts, so the drawing never repeats it; the phone's short layout also drops the bars)
   const phone = head && phoneNow;
   const deps = [id, fitWords(fit), head, phone, pressure?.from ?? null, pressure?.to ?? null];
   if (!t) return null;
   return (
     <div className="pz-trial">
-      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: phone, pressure })} />
+      <Chart tag="chart:trial" deps={deps} label={t.name} build={(c) => trialFrame(t, fit, c, { head, compact: phone, pressure, name: false })} />
     </div>
   );
 }

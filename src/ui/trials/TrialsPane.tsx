@@ -8,7 +8,7 @@ import { useEngine, latest, patient } from '../../engine/index.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { TrialCard } from '../charts/trial/TrialCard.tsx';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
-import { ratiosOf, ratioText } from '../charts/forest/model.ts';
+import { ratiosOf, ratioWords } from '../charts/forest/model.ts';
 import { fmt } from '../charts/fmt.ts';
 import { TRIALS } from '../charts/trial/trials.generated.ts';
 import {
@@ -126,7 +126,7 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
     <div className="tr-exp" id={`tr-x-${t.id}`} role="region" aria-label={t.name}>
       {typeof t.lesson === 'string' && t.lesson ? <div className="tr-lesson">{t.lesson}</div> : null}
       <TrialCard id={t.id} fit={fit as never} head={false} />
-      {more.length ? <div className="tr-also">Also: {more.map((r) => `${ratioText(r)}${r.of ? ` for ${lcFirst(r.of)}` : ''}`).join(' · ')}</div> : null}
+      {more.length ? <div className="tr-also">Also: {more.map((r) => `${ratioWords(r)}${r.of ? ` for ${lcFirst(r.of)}` : ''}`).join(' · ')}</div> : null}
       <div className="tr-lab">This patient against its entry rules</div>
       <div className="tr-rules" role="list" aria-label="Entry rules against this patient">{kids}</div>
       <ModelLine t={t} c={c} />

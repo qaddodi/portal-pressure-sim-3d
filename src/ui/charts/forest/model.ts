@@ -1,7 +1,7 @@
 // The forest plot of the landmark trials and one trial's arms as bars (2D: trial-forest.js, host 'forest'). Pure: the same trials at the same width and type
 // size always give the same drawing. Words and rules are the 2D file's; every word is set at 12 px or more.
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
-import { trialOf, wrapWords, type Trial } from '../trial/model.ts';
+import { trialOf, wrapWords, KIND_WORDS, type Trial } from '../trial/model.ts';
 import type { Measure } from '../flows/layout.ts';
 
 export { trialOf };
@@ -21,6 +21,8 @@ const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 /** A ratio as the card prints it: two decimals, or three where the paper gave three (a reported bound is never rounded). */
 export const fmtRatio = (v: number) => v.toFixed(Math.max(2, Math.min(3, (String(v).split('.')[1] || '').length)));
 export const ratioText = (r: Ratio) => `${r.kind} ${fmtRatio(r.est)} (${fmtRatio(r.lo)}–${fmtRatio(r.hi)})`;
+/** A ratio in words with its interval named: "Hazard ratio 0.51 (95% CI 0.26–0.97)". The forest keeps ratioText under its spelled-out group heads. */
+export const ratioWords = (r: Ratio) => `${KIND_WORDS[r.kind]} ${fmtRatio(r.est)} (95% CI ${fmtRatio(r.lo)}–${fmtRatio(r.hi)})`;
 const tickText = (v: number) => String(v);
 
 /** A trial's ratios that can be drawn: of a known kind, a positive estimate inside a positive interval. */

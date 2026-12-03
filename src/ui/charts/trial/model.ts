@@ -42,11 +42,14 @@ export function wrapWords(text: string, w: number, f: number, wt: number, meas: 
 }
 
 const two = (x: number) => (Number.isFinite(x) ? x.toFixed(Math.max(2, Math.min(3, (String(x).split('.')[1] || '').length))) : '?');
-/** The trial's effect as reported: its own words, else its first ratio and interval, else null. */
+/** The ratio kind in words: a trial card and the Trials pane never print "HR", which is the heart rate in the same card's header row
+ *  (Mohammad, 3 Dec 2026, PREDESCI card: "HR 71 /min" over "HR 0.51"). */
+export const KIND_WORDS: Record<'HR' | 'OR' | 'RR', string> = { HR: 'Hazard ratio', OR: 'Odds ratio', RR: 'Relative risk' };
+/** The trial's effect as reported: its own words, else its first ratio and interval in words ("Hazard ratio 0.51 (95% CI 0.26–0.97)"), else null. */
 export function effectOf(t: Trial): string | null {
   if (t.effect) return t.effect;
   const r = (t.ratios ?? [])[0];
-  return r && Number.isFinite(r.est) ? `${r.kind} ${two(r.est)}${Number.isFinite(r.lo) && Number.isFinite(r.hi) ? ` (${two(r.lo)}–${two(r.hi)})` : ''}` : null;
+  return r && Number.isFinite(r.est) ? `${KIND_WORDS[r.kind] ?? r.kind} ${two(r.est)}${Number.isFinite(r.lo) && Number.isFinite(r.hi) ? ` (95% CI ${two(r.lo)}–${two(r.hi)})` : ''}` : null;
 }
 const TIME = /(\d[\d.]*)\s*(day|week|month|year)/gi;
 /** Whether the endpoint already names the follow-up time ("Alive at 6 weeks, 6 weeks" would read it twice). */
@@ -83,6 +86,9 @@ export interface TrialPressure { from: number | null; to: number | null }
 export const PRESSURE_MAX = 16, CSPH_MMHG = 10;
 export interface TrialOpts {
   head?: boolean; zero?: boolean; compact?: boolean; pressure?: TrialPressure | null;
+  /** false: no trial name over the source line. A slide's data card names the trial in its own header (talk/tool-title.ts),
+   *  so its body never says it again (Mohammad, 3 Dec 2026: "PREDESCI" twice). */
+  name?: boolean;
 }
 
 /** The HVPG scale alone (owner, 29 Nov): a scale from 0 to 16 mmHg with the CSPH line at 10, the fall from the earlier HVPG to this one as a band, the two numbers and the percent fall.
@@ -121,7 +127,7 @@ export function pressureLayout(pressure: TrialPressure, W: number, f: number, me
 /** The card's drawing for trial t at width W and base type size f. head false: no name or source line (the Tests card's open trial). zero: every bar at no width (the
  *  drawing a grow starts from). compact: the phone's card, the two large numbers carry the arms without their bars or their people. */
 export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: Fit | null = null,
-  { head = true, zero = false, compact = false, pressure = null }: TrialOpts = {}): TrialLayout {
+  { head = true, zero = false, compact = false, pressure = null, name = true }: TrialOpts = {}): TrialLayout {
   const texts: TText[] = [], rects: TRect[] = [], paths: TPath[] = [];
   const px = (look: string) => TYPE[look]![1] * f, wt = (look: string) => TYPE[look]![0], lh = (look: string) => px(look) * 1.32;
   const mt = (s: string, look: string) => meas(s, px(look), wt(look));
@@ -138,7 +144,7 @@ export function trialLayout(t: Trial, W: number, f: number, meas: Measure, fit: 
     texts.push(...pb.texts); rects.push(...pb.rects); paths.push(...pb.paths); y = pb.H;
   }
   if (head) {
-    if (!compact) { lines(t.name, 'trial.name', ALL_LINES); y += f * 0.15; }
+    if (!compact && name) { lines(t.name, 'trial.name', ALL_LINES); y += f * 0.15; }
     lines(`${trialSource(t)} · ${t.n} randomized`, 'trial.src', ALL_LINES);
     y += f * 0.35;
   }

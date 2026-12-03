@@ -36,7 +36,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "HR 0.51 (0.26–0.97)",
+  "effect": "Hazard ratio 0.51 (95% CI 0.26–0.97)",
   "ratios": [
    {
     "kind": "HR",
@@ -170,7 +170,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "Relative hazard 0.41 (0.19–0.96)",
+  "effect": "Relative hazard 0.41 (95% CI 0.19–0.96)",
   "ratios": [
    {
     "kind": "HR",
@@ -294,7 +294,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "RR 0.50 (0.17–1.41)",
+  "effect": "Relative risk 0.50 (95% CI 0.17–1.41)",
   "ratios": [
    {
     "kind": "RR",
@@ -394,7 +394,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "Combination against band ligation: HR 0.37 (0.192–0.716)",
+  "effect": "Combination against band ligation: hazard ratio 0.37 (95% CI 0.192–0.716)",
   "ratios": [
    {
     "kind": "HR",
@@ -554,7 +554,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": true,
-  "effect": "HR 0.50 (0.25–0.98)",
+  "effect": "Hazard ratio 0.50 (95% CI 0.25–0.98)",
   "ratios": [
    {
     "kind": "HR",
@@ -693,7 +693,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": true,
-  "effect": "HR for death 0.55 (0.33–0.92)",
+  "effect": "Hazard ratio for death 0.55 (95% CI 0.33–0.92)",
   "ratios": [
    {
     "kind": "HR",
@@ -726,7 +726,7 @@ export const TRIALS: Record<string, Trial> = {
     "test": "acute_bleed"
    }
   ],
-  "note": "Bleeding of every cause, not only varices. In cirrhosis the HR for death was 0.30 in Child–Pugh A or B and 1.04 in C.",
+  "note": "Bleeding of every cause, not only varices. In cirrhosis the hazard ratio for death was 0.30 in Child–Pugh A or B and 1.04 in C.",
   "verified": "Abstract verified; eligibility and baseline incomplete",
   "status": "checked",
   "lessonStatus": "approved",
@@ -763,7 +763,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": true,
-  "effect": "HR 0.25 (0.12–0.51)",
+  "effect": "Hazard ratio 0.25 (95% CI 0.12–0.51)",
   "ratios": [
    {
     "kind": "HR",
@@ -898,7 +898,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": true,
-  "effect": "HR for death 0.62 (0.40–0.95)",
+  "effect": "Hazard ratio for death 0.62 (95% CI 0.40–0.95)",
   "ratios": [
    {
     "kind": "HR",
@@ -968,7 +968,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "Adjusted OR 0.98 (0.71–1.33)",
+  "effect": "Adjusted odds ratio 0.98 (95% CI 0.71–1.33)",
   "ratios": [
    {
     "kind": "OR",
@@ -1363,7 +1363,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "OR 0.48 (0.27–0.87)",
+  "effect": "Odds ratio 0.48 (95% CI 0.27–0.87)",
   "ratios": [
    {
     "kind": "OR",
@@ -1427,7 +1427,7 @@ export const TRIALS: Record<string, Trial> = {
    }
   ],
   "km": false,
-  "effect": "HR 0.42 (0.28–0.64)",
+  "effect": "Hazard ratio 0.42 (95% CI 0.28–0.64)",
   "ratios": [
    {
     "kind": "HR",

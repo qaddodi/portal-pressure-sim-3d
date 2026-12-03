@@ -443,7 +443,11 @@ const VARICES_DATA: CopiedDeck = {
    "tool": {
     "kind": "trial",
     "id": "predesci",
-    "pressure": true
+    "pressure": true,
+    "at": "collat",
+    "facts": {
+     "decompensated": false
+    }
    },
    "data": "tiles",
    "tiles": [
