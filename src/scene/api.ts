@@ -176,6 +176,8 @@ export const sceneApi = {
   /** `refit`: the screen itself changed (a resize, the phone turned): the zoom is fitted again. Otherwise a room change only pans. */
   setRoom(roomIn: Room, ms?: number, homeTurn = false, refit = false, ease?: (k: number) => number): void {
     const room = splitSetRoom(roomIn, ms, ease);   // (the split orbit: the right half while a twin stands beside it)
+    // (a guided step brings the turn and the hand's zoom and pan home with its move: whatever the hand still has running stops first)
+    if (homeTurn) gesturesRef.current?.handsOff();
     if (homeTurn) gesturesRef.current?.turnOff();
     // the phone turned while the sinusoid is up: its shot is a different one on the other screen shape (top to bottom, 2D's framing), so the move is to that
     if (cel.view === 'sinusoid' && stagePortrait() !== cel.isPortrait) { this.goTo(sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)), room, ms); return; }

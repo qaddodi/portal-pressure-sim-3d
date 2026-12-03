@@ -354,6 +354,8 @@ export class CameraRig {
   private chaseMoving = false;
   /** The chase is easing out (it was asked to go and its share is not yet nothing): the picture is still partly the chase's. */
   get chaseLeaving(): boolean { return this.chaseCur !== null && this.chaseGoal === null; }
+  /** Any of the chase is in the picture (engaged, or easing in or out): the camera follows the catheter's tip and the hand does not move it (Stage's gesture lock). */
+  get chasing(): boolean { return this.chaseCur !== null; }
   /** A dive waits for its parts (scene.hold): the chase stands where it is, as the rest of the camera does, and the move that comes takes the picture on from there. */
   holdChase = false;
   /** The move in flight lands on the chase (it was asked for with the chase on): its end is the chase's pose and lens, and on landing the chase
@@ -691,8 +693,13 @@ export class CameraRig {
     this.keepScale = !homeTurn && !refit;
     this.goTo(this.to.shot, room, now, ms ?? (left != null ? Math.max(left, 200) : undefined), true, ease);
     this.keepScale = false;
-    // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses
-    if (homeTurn) this.orbitTo = 0;
+    // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
+    // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
+    if (homeTurn) {
+      this.orbitTo = 0;
+      this.handFrom = { ...this.hand }; this.handEnd = { k: 1, x: 0, y: 0 }; this.diveHand = null;
+      this.handTween = this.hand.k !== 1 || this.hand.x !== 0 || this.hand.y !== 0;
+    }
   }
 
   /** Orbit by drag: ±25° clamped, or all the way round in free exploration. Returns true when it changed (a frame is needed). */

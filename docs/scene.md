@@ -50,7 +50,11 @@ wrote linear values straight out and looked darker.)
 | Mac trackpad two-finger scroll | pan on the rubber band |
 | trackpad pinch, Ctrl/⌘ + wheel, Safari gesture events | zoom about the pointer; the page itself never zooms |
 | mouse wheel | zoom about the pointer, glided about 100 ms |
-| double click | zoom ×2 about the point (Shift: out); touch never |
+| double click, double tap | on a named vessel or organ (free play): frames it as a slide would, a hand's move (`ui/action/tap-select.ts` structureShot, camera audit F4); elsewhere zoom ×2 about the point (Shift: out) |
+
+In a talk (`guided`, camera audit F3) the turn is the slide's: a drag and a lone finger turn and pan nothing (a tap, or held still the menu), but pinch, the wheel, the trackpad and a
+double tap look closer by this same code. The slide's next move (a new shot, or the same shot: `rig.setRoom` with `homeTurn`), Back, and the 0 key (no slide number begun) bring the hand
+home. While a dive waits, and in a talk while the chase flies or the split orbit stands its twin beside the patient, nothing moves the figure by hand (`locked`).
 
 Zoom 0.6 to 6 (stretches a little past, springs back after 220 ms); the figure can never be lost (its edge may not pass the room's middle). Touches within
 12 px of the sides or 34 px of the foot are the system's. Cards and the wallet are page elements above the canvas, so a gesture that starts on one never

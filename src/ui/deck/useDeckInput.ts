@@ -4,6 +4,7 @@ import { cardZoom } from '../cards/card-zoom.ts';
 import { useShell, anyShellPanel } from '../shell/store.ts';
 import { clickerKey, addDigit, DIGIT_MS, type ClickAct } from './clicker.ts';
 import { stopTalk } from '../shell/talk.ts';
+import { sceneApi } from '../../scene/api.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
@@ -64,6 +65,7 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
     case 'move': if (a.to === 'next' && atEnd(ui)) finishTalk(); else ui.move(a.to); break;
     case 'swap': ui.swapWallet(); break;
     case 'black': ui.setBlack(); break;
+    case 'fit': sceneApi.refit(); break;
     case 'full': toggleFull(); break;
     case 'jump': ui.setJump(); break;
     case 'presenter': if (canPresenterView() && !openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;

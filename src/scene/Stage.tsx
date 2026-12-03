@@ -55,10 +55,10 @@ import { type Sel, scenePicksHeld, selectStructure, useSelection } from '../ui/a
 import { openContextMenu } from '../ui/shell/context-menu/store.ts';
 import { isPhone as phoneDevice } from '../ui/layout/device.ts';
 import { useUi } from '../ui/ui-store.ts';
-import { tapSelect } from '../ui/action/tap-select.ts';
+import { structureShot, tapSelect } from '../ui/action/tap-select.ts';
 import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
-import { bindSplit, splitLook, splitPhone, splitResize } from './twin/split.ts';
+import { bindSplit, splitActive, splitLook, splitPhone, splitResize } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import { GeometryUploader, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 
@@ -302,6 +302,12 @@ function SceneBridge() {
   // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the 2D app's pan and zoom ported
   useEffect(() => {
     const el = gl.domElement;
+    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (2D's label is a button over the stage: src/ui/action/label-tap.ts),
+    // else the vessel or organ under the point
+    const hitAt = (x: number, y: number, touch: boolean) => {
+      const node = cel.view === 'body' ? labelAt(x, y) : null;
+      return (node ? labelHit(node) : null) ?? cel.pickTargetAt(x, y, raycaster.current, touch);
+    };
     const g = createGestures(el as unknown as GestureTarget, {
       hand: () => cel.rig.handView,
       setHand: (v) => { cel.rig.setHand(v); clock.invalidate('hand'); },
@@ -314,7 +320,8 @@ function SceneBridge() {
       kMin: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? 1 : zoomLimits(wholeHome(), 1).kMin),
       kMax: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? K_MAX : zoomLimits(wholeHome(), 1).kMax),
       home: () => wholeHome(),
-      fitToggles: () => cel.view === 'circuit',
+      // (in a talk, Fit and the 0 key bring the hand home to the slide's own frame, never on to the whole map)
+      fitToggles: () => cel.view === 'circuit' && !talkOn(),
       recentre: () => cel.view === 'sinusoid',
       orbit: () => cel.rig.orbitAngle,
       setOrbit: (rad) => { const changed = cel.rig.setOrbit(rad); if (changed) clock.invalidate('orbit'); return changed; },
@@ -328,9 +335,15 @@ function SceneBridge() {
         if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (2D's explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
         if (talkOn()) return;
         if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by 2D's own rule: lobule/pick.ts)
-        // a station's label above the figure takes the tap first and opens the structure it stands for (2D's label is a button over the stage: src/ui/action/label-tap.ts)
-        const node = cel.view === 'body' ? labelAt(x, y) : null;
-        tapSelect((node ? labelHit(node) : null) ?? cel.pickTargetAt(x, y, raycaster.current, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
+        tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
+      },
+      // a double tap or double click on a named vessel or organ frames it as a slide would (camera audit F4, free play only), as a hand's move; on nothing it is the ×2 zoom
+      frame: (x, y, touch) => {
+        if (talkOn() || cel.view !== 'body' || scenePicksHeld()) return false;
+        const shot = structureShot(hitAt(x, y, touch));
+        if (!shot) return false;
+        sceneApi.goTo(shot, cel.rig.targetRoom);
+        return true;
       },
       picked: () => useSelection.getState().sel,
       setPicked: (sel) => selectStructure(sel as Sel | null),
@@ -370,9 +383,11 @@ function SceneBridge() {
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },
       clearTimer: (id) => { clock.cancel(gestureTimers.get(id)); gestureTimers.delete(id); },
       reduceMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-      // (in a talk the camera is the slide's: the figure is not turned, panned or zoomed by hand.
-      //  Nor while a dive waits for its parts: the view is already the lobule's, with its limits, on a body still standing)
-      locked: () => talkOn() || cel.diveHeld,
+      // (nothing moves the figure by hand while a dive waits for its parts (the view is already the lobule's, with its limits, on a body still standing), nor in a talk while the chase
+      //  flies behind the catheter's tip (its pose follows the tip every frame) or the split orbit stands a healthy twin beside the patient (the twin does not take the hand's view))
+      locked: () => cel.diveHeld || (talkOn() && (cel.rig.chasing || splitActive())),
+      // (a talk otherwise: the turn is the slide's, but pinch, wheel and double tap look closer as in free play; the slide's next move, Back or 0 brings the hand home: camera audit F3)
+      guided: () => talkOn(),
       viewport: () => cel.rig.stageSize,
     }, window as unknown as GestureTarget);
     gesturesRef.current = g;
