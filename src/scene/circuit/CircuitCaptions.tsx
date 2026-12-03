@@ -168,7 +168,8 @@ export function CircuitCaptions() {
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
       const withWas = (it: (typeof shown)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
       yield;
-      const out = yield* solveSteps({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST, stay: was.size ? STAY : 0 });
+      const out = yield* solveSteps({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST,
+        leads: calloutClaims.leads.map((l) => [l[0], l[1], l[2], l[3]]), stay: was.size ? STAY : 0 });
       const next = new Map(out.placed.map((p) => [p.id, p]));
       const byId = new Map(built.items.map((it) => [it.id, it]));
       const spots = new Map<string, Spot>();
@@ -243,7 +244,7 @@ export function CircuitCaptions() {
       return [vp.w, vp.h, cel.circuit.upright, [...cel.stationsOf.keys()].filter((id) => cel.stationOn(id)).join(','), Object.keys(CIRCUIT_LABELS).length,
         COURSES.size, resSig(res), Math.round(cel.resistors.widthNow('rLiver')), Math.round(cel.resistors.widthNow('rColl')), Math.round(cel.resistors.widthNow('rGut')),
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [...useLabels.getState().named].join(','), usePick.getState().picked, Math.round(cel.handZoom * 20), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'),
-        [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current].join('|');
+        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current].join('|');
     };
     const hand = new HandWatch();
     const tick = () => {

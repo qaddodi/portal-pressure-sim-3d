@@ -21,3 +21,9 @@
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## Fixes, not new looks (3 Dec 2026, Sites 2 on an iPhone Pro Max)
+- A number never stands under a card: when its eight places are covered it takes the nearest clear place within 140 px (`stepSpot`), never "the one that covers least".
+- A number and its leaders point only at what is seen: a point under a card or past the view's edge slides along its vessel into view; a group member with nothing in view has no leader.
+- A leader to a vessel the figure does not draw (the sinusoid beds, which the liver's tissue stands for) ends in the leader's dot, as one to an organ does. The trait "one leader to each vessel" holds.
+- No name is struck through by a number's or mark's leader (the solver's `leads`). Pinned by `tests/figure-leads-sweep.test.ts` (every talk, iPhone Pro, Pro Max, iPad, Mac).

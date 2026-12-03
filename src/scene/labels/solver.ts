@@ -101,6 +101,12 @@ export interface SolveInput {
   /** Set (above 0): a label's leader never crosses a vessel line (past the vessel the dot stands on): a name stands beside its vessel or on a leader with a clear route, never on one drawn across the sinusoids
    *  (Circuit, phone and iPad, 20 and 22 Nov: "Middle hepatic vein" hung from a diagonal leader across the ovals). A rule, not a cost: only a `must` label's last resort (relax 2) may cross, at this cost per line, up to four. 0 or absent: none. */
   leaderLineCost?: number;
+  /**
+   * The figure's own leaders (a step's number to its vessels, a mark's words to its point: figure-cards.ts, read from callout-claims.ts `leads`), [x0, y0, x1, y1]. They are drawn before the names
+   * place, so they are leaders like a name's own: no name's box is ever crossed by one (at any relax: a name struck through gives way instead), and a name's leader never crosses one (but in the
+   * last resort). Mohammad, 3 Dec (Sites 2, iPhone Pro Max): step 3's leader ran through "Right sinusoids 6.7 mmHg", because the names kept off the number's box but not off its leaders.
+   */
+  leads?: readonly Seg[];
   /** A diagnostic (`?capwhy`): filled with, for each item, how many of its near spots (cost under 20) each rule threw out, and who the label or dot in the way was. */
   why?: Map<string, Record<string, number>>;
 }
@@ -163,6 +169,10 @@ const CLEAR_SPOTS: readonly (readonly [number, number, number])[] = (() => {
 })();
 /** An organ's name under a vessel steps to the next spot of its organ that no vessel touches (the 2D app: the first spot no vessel touches), so a crossing costs more than any step. */
 const REGION_LINE_COST = 60;
+/** The nudges an organ's name may take off each of its places, in its own line heights (up and down first, then sideways, then the diagonals; a line height, then half one more), and what one costs:
+ *  more than every place itself, far less than a vessel line under the words (REGION_LINE_COST). */
+const REGION_NUDGES: readonly (readonly [number, number])[] = [1, 1.5].flatMap((k) => [[0, -k], [0, k], [-1.5 * k, 0], [1.5 * k, 0], [-k, -k], [k, -k], [-k, k], [k, k]] as [number, number][]);
+const REGION_NUDGE_COST = 8;
 /** A region's name wholly on another organ costs this (a line costs 60 a hit): in the last resort it stands on its own organ over a vessel or two before it leaves it. */
 const OTHER_COST = 200;
 
@@ -291,7 +301,13 @@ function candidates(it: Anchored, f: Form, wide: boolean): Cand[] {
   const out: Cand[] = [];
   if (it.region) {
     const [dx, dy] = offsetOf('C', f.w, f.h, 0);
-    return [{ dx, dy, cost: 0 }, ...(it.spots ?? []).map(([cx, cy], i) => ({ dx: cx - f.w / 2, dy: cy - f.h / 2, cost: 1 + i * 0.4 }))];
+    const own: Cand[] = [{ dx, dy, cost: 0 }, ...(it.spots ?? []).map(([cx, cy], i) => ({ dx: cx - f.w / 2, dy: cy - f.h / 2, cost: 1 + i * 0.4 }))];
+    // each of its places nudged a little along the organ (a few px, never off its own spot's neighbourhood), tried only after every place itself: a vessel line crossing the name's own place used to
+    // leave it there at a line's cost when the clear ground was a word's height away (organ names on a line, labels-everywhere: 621 of 834 figures, 3 Dec)
+    const nudged: Cand[] = [];
+    // (an organ's name on the body figure only, the one region that says which organ it must stay on: a Circuit caption, a bracket's words or a lane's stand exactly where they are put)
+    if (it.onOther) for (const c of own) for (const [k, [nx, ny]] of REGION_NUDGES.entries()) nudged.push({ dx: c.dx + nx * f.h, dy: c.dy + ny * f.h, cost: c.cost + REGION_NUDGE_COST + k * 0.05 });
+    return [...own, ...nudged];
   }
   const gap0 = Math.max(12, (it.vw ?? 3) + 8, it.minLead ? (it.vw ?? 0) + it.minLead + 1 : 0);
   const order: Dir[] = [...(it.dirs ?? []), ...COMPASS.filter((d) => !(it.dirs ?? []).includes(d))];
@@ -316,7 +332,7 @@ function withStanding(it: Anchored, fi: number, cands: Cand[], stay: number): Ca
 /** The solve in steps: each `yield` is a place a frame's share of work may end (after the line grid, and after each label's try in every pass).
  *  It makes the answer `solve` makes, so a caller with a busy frame (the Lobule's names on a phone: 17 to 24 ms in one frame, 3 Dec) can spread one solve over a few frames. */
 export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
-  const { view, lines = [], keep = [], leaderLineCost = 0, stay = 0 } = input;
+  const { view, lines = [], keep = [], leaderLineCost = 0, stay = 0, leads = [] } = input;
   const grid = new LineGrid(lines);
   yield;
   const encircled = input.encircled ?? [];
@@ -413,7 +429,12 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
             if (bad) continue;
             if (relax < 1) for (const l of leaders) if (segsCross(seg, l.seg)) { bad = true; if (tally) no(c, 'leaderCross:' + l.id); break; }
             if (bad) continue;
+            if (relax < 2) for (const l of leads) if (segsCross(seg, l)) { bad = true; if (tally) no(c, 'leaderCross:figure'); break; }
+            if (bad) continue;
           }
+          // the figure's own leaders (a step's, a mark's) never run through a name's box, whatever the relax
+          for (const l of leads) if (crosses(l[0], l[1], l[2], l[3], grow(box, 1))) { bad = true; if (tally) no(c, 'underLeader:figure'); break; }
+          if (bad) continue;
           // an earlier label's leader never runs through this box, whatever this label is (a region's name has no leader of its own: the right atrium's leader ran through RIGHT ATRIUM, phone play-test 20 Nov)
           for (const l of leaders) if (crosses(l.seg[0], l.seg[1], l.seg[2], l.seg[3], box)) { bad = true; if (tally) no(c, 'underLeader:' + l.id); break; }
           if (bad) continue;

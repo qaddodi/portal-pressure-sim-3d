@@ -134,7 +134,7 @@ export function LobuleCaptions() {
       const withWas = (it: (typeof items)[number]) => { const w = was.get(it.id); return w ? { ...it, was: { form: w.form, dx: w.dx, dy: w.dy, au: w.au } } : it; };
       const out = yield* solveSteps({
         items: (pinned ? items.filter((it) => it.id !== 'sin') : items).map(withWas), view: vw, lines: built.lines, keep: built.keep,
-        blockers: above ? [...bl, above.claim] : bl, encircled: rings(), stay: was.size ? STAY : 0,
+        blockers: above ? [...bl, above.claim] : bl, encircled: rings(), leads: calloutClaims.leads.map((l) => [l[0], l[1], l[2], l[3]]), stay: was.size ? STAY : 0,
       });
       if (pinned) out.placed.push(pinned);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));
@@ -199,7 +199,7 @@ export function LobuleCaptions() {
     const layoutSig = (): string => {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
-      return [vp.w, vp.h, L.zones, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), lookRef.current,
+      return [vp.w, vp.h, L.zones, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
         readingSig(m, lUnit(), pUnit()), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };

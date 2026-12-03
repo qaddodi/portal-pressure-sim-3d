@@ -155,10 +155,35 @@ export function placeStep(it: CardIn, view: Box, blockers: readonly Box[], place
     if (!within(box, view)) cost += 1e6;
     for (const b of blockers) if (hits(box, b)) cost += 1e4 + overlap(box, b);
     for (const b of placed) if (hits(box, b)) cost += 1e4 + overlap(box, b);
-    const o: CardOut = { id: it.id, x0: box.x0, y0: box.y0, box, ok: cost < 1e6 };
+    const o: CardOut = { id: it.id, x0: box.x0, y0: box.y0, box, ok: cost < 1e4 };
     if (!best || cost < best.cost) best = { cost, o };
   });
+  // Every direction is out of view or under a card: the nearest clear place within a leader's reach, never one under a card (Mohammad, 3 Dec, Sites 2 on an iPhone Pro Max: the splanchnic veins'
+  // "1" took "the one that covers least", which was under the words card, so the words named a number the figure did not show and its leader came out from under the card to the splenic vein).
+  if (!best!.o.ok) { const f = stepSpot(it, view, blockers, placed); if (f) return f; }
   return best!.o;
+}
+
+/** How far inside the view's edge and outside a card a card's point must stand to be seen (px), and how finely a vessel is searched for such a point. */
+const SEEN_INSET = 6, SEEN_SAMPLES = 40;
+/** The farthest (px, centre to the point) a step's number stands on its fallback search, and that search's grid. */
+export const STEP_REACH = 140;
+const STEP_GRID = 4;
+/** The clear place nearest a step's point for its number (the circle's box): in view, clear of every card and the cards placed before it,
+ *  its edge at least `near` from the point. null when none within STEP_REACH. */
+export function stepSpot(it: CardIn, view: Box, blockers: readonly Box[], placed: readonly Box[]): CardOut | null {
+  const r = it.w / 2, least = r + (it.near ?? 10);
+  let best: { d: number; box: Box } | null = null;
+  for (let cy = it.y - STEP_REACH; cy <= it.y + STEP_REACH; cy += STEP_GRID) {
+    for (let cx = it.x - STEP_REACH; cx <= it.x + STEP_REACH; cx += STEP_GRID) {
+      const d = Math.hypot(cx - it.x, cy - it.y);
+      if (d < least || d > STEP_REACH || (best && d >= best.d)) continue;
+      const box: Box = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
+      if (!within(box, view) || blockers.some((b) => hits(box, b)) || placed.some((b) => hits(box, b))) continue;
+      best = { d, box };
+    }
+  }
+  return best ? { id: it.id, x0: best.box.x0, y0: best.box.y0, box: best.box, ok: true } : null;
 }
 
 /** Whether a step's or a mark's leader ends in a dot: only where it names a point that is not a vessel (an organ, a station, a node), never on a vessel or a group of vessels (plan 21b), where each line's end at the vessel's edge is the mark. */
@@ -352,6 +377,9 @@ export interface CardDeps {
   circuit(): { k: number; project(x: number, y: number, out: { x: number; y: number }): { x: number; y: number } } | null;
   /** The body figure's vessels on the canvas, when it is the figure (a mark's or the split's words keep off them); none in another view. */
   vessels?(): readonly CourseLine[];
+  /** Whether the figure draws a vessel now (network.ts presenceOf). One it does not draw (the sinusoid beds, which the liver's tissue stands for) is a place, not a tube: a leader to it ends in a dot,
+   *  as one to an organ does, never on an edge that is not there. Absent: every vessel is drawn. */
+  drawn?(edge: string): boolean;
 }
 
 /** The point along a varix column (0..1) that stands clear of the scope ring and its badge: the middle when it is clear already (the calipers' rule, one for every mark and ruler on the varices). */
@@ -407,8 +435,13 @@ export class FigureCards {
   private anchors = new Map<string, { x: number; y: number }>();
   /** A single vessel's screen half width and direction at the point its card names (leaders to a vessel end on its edge). */
   private reach = new Map<string, { half: number; tx: number; ty: number }>();
+  /** Where along its vessel each card's point stands this frame (0..1), once slid into view (seenU). */
+  private readonly uAt = new Map<string, number>();
+  private readonly sv = new Vector3();
   /** The boxes the cards take now (the station names keep clear of them). */
   boxes: Box[] = [];
+  /** The leaders the cards draw now, [x0, y0, x1, y1] (the station names never stand across one: callout-claims.ts `leads`). */
+  leads: [number, number, number, number][] = [];
   private readonly parent: HTMLElement;
   private readonly deps: CardDeps;
   constructor(parent: HTMLElement, deps: CardDeps) { this.parent = parent; this.deps = deps; }
@@ -418,6 +451,15 @@ export class FigureCards {
     this.cards = [...cards]; this.calipers = [...calipers]; this.spans = [...spans]; this.t0 = t0; this.dirty = true;
   }
   markDirty(): void { this.dirty = true; }
+  /** Where a card stands now, as solved (its words' or number's own box, not the claim), and the leaders it draws: null until it has a place.
+   *  For the node sweeps (tests/figure-leads-sweep.test.ts). */
+  placedOf(id: string): { ok: boolean; box: Box; leads: { p: { x: number; y: number } | null; seg: [number, number, number, number] | null; dotted: boolean }[] } | null {
+    const r = this.recs.get(id), o = r?.box;
+    if (!r || !o) return null;
+    const z = cardSize(r.spec, tagType(this.deps.vp()), this.deps.measure);
+    const own: Box = { x0: o.x0, y0: o.y0, x1: o.x0 + z.w, y1: o.y0 + z.h };
+    return { ok: o.ok, box: own, leads: r.spec.kind === 'step' || isLabelMark(r.spec) ? this.leadSegs(r.spec, o, z.w, z.h) : [] };
+  }
 
   private make(spec: FigCard): Rec {
     const split = spec.kind === 'split';
@@ -503,15 +545,43 @@ export class FigureCards {
       const was = this.anchors.get(key);
       if (!was || Math.abs(was.x - a.x) > 0.35 || Math.abs(was.y - a.y) > 0.35) moved = true;
     };
+    // (what a card points at must be seen: a point under a card or past the view's edge slides along its vessel to the nearest place in view, as a station's dot does, solver rule 6)
+    const seenView = d.view(), seenKeep = d.blockers();
     for (const c of this.cards) {
       // a step's number points at the middle of its vessel's solid stretch (stepMidOf); a group's at the middle of its vessels, with a leader to each (the fans)
-      const p = anchorPoint(c.anchor, this.p, d.lobule, this.atOf(c));
-      if (!p) continue;
-      const at = d.project(p, { x: 0, y: 0 });
+      const along = 'edge' in c.anchor && (c.kind === 'step' || isLabelMark(c));
+      const u = along ? this.seenU((c.anchor as { edge: string }).edge, this.atOf(c), seenView, seenKeep) : this.atOf(c);
+      if (u == null) continue;
+      this.uAt.set(c.id, u);
+      let at: { x: number; y: number };
+      if (c.kind === 'step' && 'edges' in c.anchor) {
+        // a group's number: the middle of the members seen (one wholly under a card or out of view has no leader, and does not pull the number under the card)
+        let n = 0, sx = 0, sy = 0;
+        c.anchor.edges.forEach((e, i) => {
+          const key = `${c.id}#${i}`, ue = this.seenU(e, stepMidOf(e), seenView, seenKeep);
+          const q = ue == null ? null : anchorPoint({ edge: e }, this.q, d.lobule, ue);
+          if (!q) { this.reach.delete(key); return; }
+          const m = d.project(q, { x: 0, y: 0 });
+          put(key, m); n++; sx += m.x; sy += m.y;
+          // (each member vessel's own reach, so a group's lines stop at their vessel's edge too; a vessel the figure does not draw has none: its line ends in a dot)
+          const cv = curveOf(e), vs = NETWORK_BY_ID.get(e);
+          if (cv && vs && (d.drawn?.(e) ?? true)) {
+            cv.getPointAt(ue!, this.p); cv.getPointAt(Math.min(1, ue! + 0.02), this.q);
+            const a0 = d.project(this.p, this.pt), b0 = d.project(this.q, this.pt2), n0 = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, per = n0 / (this.p.distanceTo(this.q) || 1);
+            this.reach.set(key, { half: Math.max(2, vs.radius * per), tx: (b0.x - a0.x) / n0, ty: (b0.y - a0.y) / n0 });
+          } else this.reach.delete(key);
+        });
+        if (!n) continue;
+        at = { x: sx / n, y: sy / n };
+      } else {
+        const p = anchorPoint(c.anchor, this.p, d.lobule, u);
+        if (!p) continue;
+        at = d.project(p, { x: 0, y: 0 });
+      }
       put(c.id, at);
-      if ('edge' in c.anchor && (c.kind === 'step' || isLabelMark(c))) {
-        const u = this.atOf(c), cv = curveOf(c.anchor.edge), vs = NETWORK_BY_ID.get(c.anchor.edge);
-        if (cv && vs) {
+      if (along) {
+        const edge = (c.anchor as { edge: string }).edge, cv = curveOf(edge), vs = NETWORK_BY_ID.get(edge);
+        if (cv && vs && (d.drawn?.(edge) ?? true)) {
           cv.getPointAt(u, this.p); cv.getPointAt(Math.min(1, u + 0.02), this.q);
           const a0 = d.project(this.p, this.pt), b0 = d.project(this.q, this.pt2), n0 = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, per = n0 / (this.p.distanceTo(this.q) || 1);
           this.reach.set(c.id, { half: Math.max(2, vs.radius * per), tx: (b0.x - a0.x) / n0, ty: (b0.y - a0.y) / n0 });
@@ -524,16 +594,6 @@ export class FigureCards {
         if (ps) put(c.id + '#s', d.project(ps, { x: 0, y: 0 }));
       }   // (the pair's ring is the station dot's own, whatever the zoom)
       else if ('lobule' in c.anchor) { const e = d.lobuleRing(c.anchor.lobule, this.q); if (e) { const b = d.project(e, this.pt2); put(c.id + '#r', { x: ringPx(Math.hypot(b.x - at.x, b.y - at.y)), y: 0 }); } }
-      if (c.kind === 'step' && 'edges' in c.anchor) c.anchor.edges.forEach((e, i) => {
-        const q = anchorPoint({ edge: e }, this.q, d.lobule, stepMidOf(e)); if (q) put(`${c.id}#${i}`, d.project(q, { x: 0, y: 0 }));
-        // (each member vessel's own reach, so a group's lines stop at their vessel's edge too)
-        const cv = curveOf(e), vs = NETWORK_BY_ID.get(e), u = stepMidOf(e);
-        if (cv && vs) {
-          cv.getPointAt(u, this.p); cv.getPointAt(Math.min(1, u + 0.02), this.q);
-          const a0 = d.project(this.p, this.pt), b0 = d.project(this.q, this.pt2), n0 = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, per = n0 / (this.p.distanceTo(this.q) || 1);
-          this.reach.set(`${c.id}#${i}`, { half: Math.max(2, vs.radius * per), tx: (b0.x - a0.x) / n0, ty: (b0.y - a0.y) / n0 });
-        } else this.reach.delete(`${c.id}#${i}`);
-      });
     }
     // each caliper's two ends on the canvas
     const ends = new Map<string, [number, number, number, number]>();
@@ -607,7 +667,15 @@ export class FigureCards {
       for (const [id, r] of this.cals) r.box = by.get('cal:' + id) ?? null;
       for (const [id, r] of this.spanRecs) r.box = by.get('span:' + id) ?? null;
       this.boxes = cardClaims(ins, outs);
-      calloutClaims.set(this.boxes, cardRings(ins));
+      // (the leaders each placed step and mark will draw, for the names to keep off: the same lines paintLead draws)
+      this.leads = [];
+      for (const c of this.cards) {
+        const o = by.get(c.id);
+        if (!o?.ok || !(c.kind === 'step' || isLabelMark(c))) continue;
+        const z = cardSize(c, t, d.measure);
+        for (const l of this.leadSegs(c, o, z.w, z.h)) if (l.seg) this.leads.push(l.seg);
+      }
+      calloutClaims.set(this.boxes, cardRings(ins), this.leads);
     }
 
     // fades (linear, the label timings) and the paint
@@ -640,12 +708,34 @@ export class FigureCards {
     return busy || hold || this.dirty || this.easing;
   }
 
+  /** Where along a vessel a card points: `u0` when that point is in view and clear of every card, else the nearest point along the vessel that is
+   *  (a vein that fades in from its start is looked for on its solid stretch only); null when none of it is seen. One rule for every card on a vessel,
+   *  the station dots' rule 6: a number or a leader under a card names nothing the reader can see. */
+  private seenU(edge: string, u0: number, view: Box, keep: readonly Box[]): number | null {
+    const cv = curveOf(edge);
+    if (!cv) return u0;
+    const f = TIP_FADE_2D[edge] ?? 0, lo = f > 0.5 ? Math.min(u0, f) : 0, d = this.deps, pt = { x: 0, y: 0 };
+    const inner: Box = { x0: view.x0 + SEEN_INSET, y0: view.y0 + SEEN_INSET, x1: view.x1 - SEEN_INSET, y1: view.y1 - SEEN_INSET };
+    const seen = (u: number): boolean => {
+      const a = d.project(cv.getPointAt(u, this.sv), pt);
+      if (!Number.isFinite(a.x + a.y) || a.x < inner.x0 || a.x > inner.x1 || a.y < inner.y0 || a.y > inner.y1) return false;
+      return !keep.some((b) => a.x > b.x0 - SEEN_INSET && a.x < b.x1 + SEEN_INSET && a.y > b.y0 - SEEN_INSET && a.y < b.y1 + SEEN_INSET);
+    };
+    if (seen(u0)) return u0;
+    let best: number | null = null;
+    for (let k = 0; k <= SEEN_SAMPLES; k++) {
+      const u = lo + ((1 - lo) * k) / SEEN_SAMPLES;
+      if ((best == null || Math.abs(u - u0) < Math.abs(best - u0)) && seen(u)) best = u;
+    }
+    return best;
+  }
+
   /** How near its point a step's number may stand (2D STEP_LEAD_GAP and 4 + half the vessel's width): room for the dot's ring and a leader to the chip. An organ's, or a group's, stands close (4). */
   private stepNear(c: FigCard): number {
     if (!('edge' in c.anchor)) return 4;
     const curve = curveOf(c.anchor.edge), v = NETWORK_BY_ID.get(c.anchor.edge);
     if (!curve || !v) return 10;
-    const at = stepMidOf(c.anchor.edge), d = this.deps;
+    const at = this.uAt.get(c.id) ?? stepMidOf(c.anchor.edge), d = this.deps;
     curve.getPointAt(at, this.p); curve.getPointAt(Math.min(1, at + 0.02), this.q);
     const a = d.project(this.p, this.pt), b = d.project(this.q, this.pt2), n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const per = n / (this.p.distanceTo(this.q) || 1);
@@ -653,21 +743,32 @@ export class FigureCards {
   }
 
   /** The leader of a step: a dot on each point the number names and a thin line to it from the circle's edge (transform and opacity only). */
+  /** A step's or a mark's leaders as they are drawn: for each point it names (a group's member that is not seen has none), the point, the line from the words to it (null: too short to draw)
+   *  and whether it ends in a dot. One function for the paint and for the room the names keep off (`leads`). */
+  private leadSegs(c: FigCard, box: { x0: number; y0: number }, dia: number, h = dia): { p: { x: number; y: number } | null; seg: [number, number, number, number] | null; dotted: boolean }[] {
+    const mark = isLabelMark(c), keys: string[] = [];
+    // (a mark's leader runs to the one place it names, whatever that is: a vessel's middle, an organ's point, a node)
+    if (mark || 'edge' in c.anchor) keys.push(c.id);
+    else if ('edges' in c.anchor) c.anchor.edges.forEach((_, i) => keys.push(`${c.id}#${i}`));
+    const circle = { cx: box.x0 + dia / 2, cy: box.y0 + dia / 2, r: dia / 2 };
+    return keys.map((k) => {
+      const p = this.anchors.get(k) ?? null, reach = this.reach.get(k), dotted = leadHasDot(c.anchor) || !reach;
+      let seg = p ? (mark ? boxLeader({ x: box.x0, y: box.y0, w: dia, h }, p) : stepLeader(circle, p)) : null;
+      if (seg && !dotted && reach) seg = leaderToEdge(seg, reach.half, { x: reach.tx, y: reach.ty });
+      return { p, seg: seg ? [seg[0], seg[1], seg[2], seg[3]] : null, dotted };
+    });
+  }
+
   private paintLead(r: Rec, box: CardOut, a: number, dia: number, h = dia): void {
     const lead = r.lead; if (!lead) return;
-    const c = r.spec, pts: { x: number; y: number }[] = [], mark = isLabelMark(c);
-    if (mark) { const p = this.anchors.get(c.id); if (p) pts.push(p); }   // (a mark's leader runs to the one place it names, whatever that is: a vessel's middle, an organ's point, a node)
-    else if ('edge' in c.anchor) { const p = this.anchors.get(c.id); if (p) pts.push(p); }
-    else if ('edges' in c.anchor) c.anchor.edges.forEach((_, i) => { const p = this.anchors.get(`${c.id}#${i}`); if (p) pts.push(p); });
-    const circle = { cx: box.x0 + dia / 2, cy: box.y0 + dia / 2, r: dia / 2 };
-    while (lead.lines.length < pts.length) {
+    const c = r.spec, mark = isLabelMark(c);
+    const segs = this.leadSegs(c, box, dia, h);
+    while (lead.lines.length < segs.length) {
       const l = document.createElement('i'); l.className = 'cl-lead-line'; const dt = document.createElement('i'); dt.className = 'cl-lead-dot';
       lead.root.append(l, dt); lead.lines.push(l); lead.dots.push(dt); lead.tx.push(''); lead.k.push(0); lead.kd.push(0); lead.at.push('translate3d(0,0,0)'); lead.len.push(0);
     }
     lead.lines.forEach((l, i) => {
-      const p = pts[i], reach = this.reach.get('edges' in c.anchor ? `${c.id}#${i}` : c.id), dotted = leadHasDot(c.anchor) || !reach;
-      let seg = p ? (mark ? boxLeader({ x: box.x0, y: box.y0, w: dia, h }, p) : stepLeader(circle, p)) : null;
-      if (seg && !dotted && reach) seg = leaderToEdge(seg, reach.half, { x: reach.tx, y: reach.ty });
+      const { p, seg, dotted } = segs[i] ?? { p: null, seg: null, dotted: false };
       const on = !!p && r.box?.ok !== false, round = (n: number) => Math.round(n * 100) / 100;
       // (a leader or its dot that is not wanted shrinks to nothing by its scale and is never switched off: it eases out as it came in)
       const kd = (lead.kd[i] = this.ease(lead.kd[i]!, on && dotted)), kl = (lead.k[i] = this.ease(lead.k[i]!, on && !!seg));

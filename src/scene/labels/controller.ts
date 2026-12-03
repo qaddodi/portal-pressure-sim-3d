@@ -53,6 +53,8 @@ export interface LabelDeps {
   blockers(): Box[];
   /** Boxes the solve keeps clear of as well (the settled probe's footprint), asked only when a solve runs: a label already standing there is not faded out, it eases to its new place at the next rest. */
   claims?(): readonly Box[];
+  /** The figure's own leaders (a step's, a mark's: figure-cards.ts), [x0, y0, x1, y1]: no name stands across one (the solver's `leads`). */
+  leads?(): readonly (readonly [number, number, number, number])[];
   /** Text width in px (the pill's font); called at build time only, never per frame. */
   measure(text: string, size: number, weight: number, track?: number): number;
   /** The screen (CSS px, with its safe insets): label type sizes follow its short side, as the 2D app's do, and the key docks by the screen's layout. */
@@ -554,7 +556,7 @@ export class LabelController {
     const here = d.anatomy ? d.anatomy() : true;
     const cathNow = here ? this.state.cath : null, procNow = here ? this.state.proc : null;
     const cathSig = (here ? '' : 'away|') + (this.state.cath || this.state.proc ? `${this.state.proc?.sig ?? ''}|${this.cGot}|${this.cTipPx ? Math.round(this.cTipPx[0]) + ',' + Math.round(this.cTipPx[1]) : '-'}|${this.cAheadPx ? Math.round(this.cAheadPx[0]) + ',' + Math.round(this.cAheadPx[1]) : '-'}` : '');
-    const sig = cathSig + '|' + shapeOf(this.cathText()) + '|' + (keyBox ? boxKey(keyBox) : '-') + '|' + setSig + '|' + boxKey(view) + '|' + blockers.map(boxKey).join(';') + '|' + [...this.state.named].sort().join(',') + [...this.state.shown].sort().join(',') + this.state.cath + (this.state.proc?.sig ?? '');
+    const sig = cathSig + '|' + shapeOf(this.cathText()) + '|' + (keyBox ? boxKey(keyBox) : '-') + '|' + setSig + '|' + boxKey(view) + '|' + blockers.map(boxKey).join(';') + '|' + (d.leads?.() ?? []).map((l) => l.map(Math.round).join(',')).join(';') + '|' + [...this.state.named].sort().join(',') + [...this.state.shown].sort().join(',') + this.state.cath + (this.state.proc?.sig ?? '');
     // A new card (or a new view or card box) comes in while the points slide (a tilt, a follow, the scope bending), which never rests: the reading cards ride their points (`show.ride`), so they are placed
     // now, without the names, which keep waiting for the picture to be still. Without this a card that came while anything slid waited for ever and never appeared (EUS-PPG's PV and HV, 21 Nov).
     // No reading cards are wanted (the slide went, the run ended, the view left the body): they ease out NOW. Waiting for a rest to say so left the old ones wanted
@@ -745,7 +747,8 @@ export class LabelController {
     // (?capwhy: for each label that stands on a leader, how many of its near spots each rule threw out and who stood in the way, to find what pushed it away)
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;
     for (const it of items) { const st = this.fader.frame.get(it.id); if (st && st.alpha > 0 && st.ref.form >= 0) it.was = { form: st.ref.form, dx: st.ref.dx, dy: st.ref.dy, au: st.ref.au }; }
-    const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, ...(why ? { why } : {}) };
+    const leads = (this.deps.leads?.() ?? []).map((l) => [l[0], l[1], l[2], l[3]] as [number, number, number, number]);
+    const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(why ? { why } : {}) };
     yield;
     let res: Solved = yield* solveSteps(input);
     this.solvedFrom = input;

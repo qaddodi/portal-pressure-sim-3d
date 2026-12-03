@@ -5,6 +5,10 @@ import type { Box } from './geometry.ts';
 
 let boxes: readonly Box[] = [];
 let rings: readonly Box[] = [];
+/** A callout's leader on the canvas, [x0, y0, x1, y1]. */
+export type Lead = readonly [number, number, number, number];
+let leads: readonly Lead[] = [];
+const leadKey = (l: readonly Lead[]) => l.map((x) => x.map(Math.round).join(',')).join(';');
 const subs = new Set<() => void>();
 const key = (b: readonly Box[]) => b.map((x) => `${Math.round(x.x0)},${Math.round(x.y0)},${Math.round(x.x1)},${Math.round(x.y1)}`).join(';');
 
@@ -17,10 +21,12 @@ export const calloutClaims = {
    * `blockers`: a dot under a blocker has nothing to label and its name is hidden, which made the tract's names vanish the moment the callout's claim arrived (27 Nov).
    */
   get rings(): readonly Box[] { return rings; },
+  /** The leaders the callouts draw (a step's number to each vessel it numbers, a mark's words to its point): a name never stands across one (the solver's `leads`). */
+  get leads(): readonly Lead[] { return leads; },
   /** Written by the callouts' solve; a change tells the listeners (the captions place again at rest). */
-  set(next: readonly Box[], ringRooms: readonly Box[] = []): void {
-    if (key(next) === key(boxes) && key(ringRooms) === key(rings)) return;
-    boxes = next.slice(); rings = ringRooms.slice();
+  set(next: readonly Box[], ringRooms: readonly Box[] = [], lines: readonly Lead[] = []): void {
+    if (key(next) === key(boxes) && key(ringRooms) === key(rings) && leadKey(lines) === leadKey(leads)) return;
+    boxes = next.slice(); rings = ringRooms.slice(); leads = lines.slice();
     for (const f of subs) f();
   },
   subscribe(fn: () => void): () => void { subs.add(fn); return () => { subs.delete(fn); }; },

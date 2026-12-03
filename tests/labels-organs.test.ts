@@ -65,8 +65,22 @@ test('the last resort keeps a name on its own organ over a vessel before it leav
   const below = (b: { y0: number; y1: number }) => b.y0 >= 305 ? 1 : b.y1 > 305 ? (b.y1 - 305) / (b.y1 - b.y0) : 0;   // another organ lies below y 305, so no spot keeps off it; its own is above
   const it: Item = { id: 'organ:heart', ax: 400, ay: 300, au: 0.5, forms: [form], pri: 2, region: true, spots: [[0, 40], [0, 60]], onOther: (b) => below(b) > 0 };
   const lines: [number, number, number, number][] = [[300, 300, 500, 300]];   // the IVC across the atrium
-  const was = solve({ items: [it], view, blockers: [], lines }).placed[0];
-  assert.equal(was.dy, 40 - 9, 'priced by lines alone, it left its organ');
+  // (with no spot named on its organ off the line, priced by lines alone it once left its organ for the spot below, dy 31; a nudge up along its own organ now keeps it there in the first pass)
+  const was = solve({ items: [{ ...it, onOther: (b) => below(b) > 0 }], view, blockers: [], lines }).placed[0];
+  assert.ok(was.dy + 18 <= 5 + 1e-9, `priced by lines alone it no longer leaves its organ (dy ${was.dy})`);
   const now = solve({ items: [{ ...it, otherShare: below }], view, blockers: [], lines }).placed[0];
-  assert.equal(now.dy, -9, 'it stays on its own organ');
+  assert.ok(now.dy + 18 <= 305 - 300 + 1e-9, `it stays on its own organ (dy ${now.dy})`);
+});
+
+test('an organ\'s name a vessel line crosses steps a little along its own organ, off the line, before it pays for standing on it (3 Dec: 621 organ names on a line over 834 figures, 185 after)', () => {
+  const view = { x0: 0, y0: 0, x1: 800, y1: 600 };
+  const it: Item = { id: 'organ:heart', ax: 400, ay: 300, au: 0.5, forms: [form], pri: 2, region: true, spots: [], onOther: () => false };
+  const lines: [number, number, number, number][] = [[300, 300, 500, 300]];
+  const p = solve({ items: [it], view, blockers: [], lines }).placed[0];
+  const box = { y0: 300 + p.dy, y1: 300 + p.dy + p.h };
+  assert.ok(box.y1 < 300 || box.y0 > 300, 'off the line');
+  assert.ok(Math.abs(p.dy + p.h / 2) <= 1.5 * p.h + 1e-9, 'a nudge of a line height or so, not a leap');
+  // (a Circuit caption or a bracket's words, which name no organ to stay on, stand exactly where they are put)
+  const exact = solve({ items: [{ ...it, onOther: undefined }], view, blockers: [], lines }).placed[0];
+  assert.equal(exact.dy, -p.h / 2);
 });

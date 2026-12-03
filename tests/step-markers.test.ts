@@ -106,8 +106,8 @@ test('paintLead eases the dot out by scale for a vessel anchor (target 0), and k
   assert.match(src, /this\.ease\(lead\.kd\[i\]!, on && dotted\)/);
   assert.match(src, /dotted = leadHasDot\(c\.anchor\) \|\| !reach/);
   assert.match(src, /leaderToEdge\(seg, reach\.half/);
-  assert.match(src, /this\.reach\.set\(`\$\{c\.id\}#\$\{i\}`/, 'every member of a group has its own reach');
-  assert.match(src, /this\.reach\.get\('edges' in c\.anchor \? `\$\{c\.id\}#\$\{i\}` : c\.id\)/);
+  assert.match(src, /const key = `\$\{c\.id\}#\$\{i\}`[^\n]*\n[\s\S]{0,1200}this\.reach\.set\(key, /, 'every member of a group has its own reach');
+  assert.match(src, /c\.anchor\.edges\.forEach\(\(_, i\) => keys\.push\(`\$\{c\.id\}#\$\{i\}`\)\)/);
 });
 test('a station\'s ring stands only while a leader runs from it, and eases out and in (never switched)', () => {
   const src = readFileSync('src/scene/labels/controller.ts', 'utf8');
