@@ -41,5 +41,6 @@ test('the rules catch what the review found', () => {
   assert.ok(say('Pre-emptive TIPS').includes('wording-preemptive'));
   assert.ok(say('Child-Pugh B').includes('wording-child-pugh'));
   assert.ok(say('The model could not calculate this right now.').includes('wording-could-not'));
+  assert.ok(say('red wale signs on the varix').includes('wording-red-wale'));
   assert.deepEqual(say('Tap or click any vessel.'), [], 'tap as a touch is fine');
 });

@@ -29,7 +29,7 @@ test('a compare that moves an instrument (gate, tool) is carried: the sample spo
   assert.deepEqual(g.opts.map((o) => o.gate), ['a', 'b']);
   assert.equal(g.opts[1]!.own, true);
   assert.match(g.name, /Sample the stent/);
-  const t = controlsOf(slide({ compare: [{ label: 'No red signs', tool: { red: false } }, { label: 'Red signs', own: true }] }))!.compare!;
+  const t = controlsOf(slide({ compare: [{ label: 'No red wale marks', tool: { red: false } }, { label: 'Red wale marks', own: true }] }))!.compare!;
   assert.deepEqual(t.opts[0]!.tool, { red: false });
   assert.deepEqual(t.opts[1]!.tool, {}, 'own, in a row that moves an instrument, is an empty patch');
   const w = controlsOf(slide({ whatIf: { label: 'Air', tool: 'air', min: 0, max: 20 } }))!.whatIf!;

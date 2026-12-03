@@ -382,7 +382,7 @@
             "Open one. The case bar runs along its days: **Previous stop**, **Next stop** and **Play**; drag along it to a stop.",
             "At a stop, **Look closer here** opens the test that stop is about. **Leave the case** returns you to free play."
           ],
-          "seeText": "In **Cirrhosis, first bleed**, a stop on day 42 is the endoscopy: large varices with red wale signs, even on carvedilol.",
+          "seeText": "In **Cirrhosis, first bleed**, a stop on day 42 is the endoscopy: large varices with red wale marks, even on carvedilol.",
           "teach": "A history shows the decisions in order, each with the numbers that drove it, which is how a case conference runs.",
           "next": "Open **Hepatitis C cured, pressure persists** and follow the LSM and the HVPG after SVR."
         }
@@ -617,7 +617,7 @@
       [
         "Endoscopy",
         "The varix through the scope",
-        "Size, red wale signs, what insufflation does"
+        "Size, red wale marks, what insufflation does"
       ],
       [
         "Ascites",

@@ -32,7 +32,7 @@ export function slidePlot(vw: number, vh: number, scope = false): number {
 /** The scope card's words stand beside the disc, not over it (owner, 1 Dec 3:11 PM on the Endoscopy card: "lots of wasted space"; he took "Words beside the picture"): when a slide card's
  *  width on this screen, less its padding (18 px a side) and the disc, leaves a word column of 76 px and a 12 px gap on each side of it. A function of the screen alone, as the disc is
  *  (scopeSide), so the card is one size from its first render: true on a 1440 Mac (489 px card, 270 px disc), a 1920 screen and an upright iPad; false on a phone, which keeps the
- *  grade and the red signs on one line above the disc. The slide's card reads it (tests/endo/EndoPane.tsx ScopeView). */
+ *  grade and the red wale marks on one line above the disc. The slide's card reads it (tests/endo/EndoPane.tsx ScopeView). */
 export const SCOPE_WORD_W = 76, SCOPE_WORD_GAP = 12, SCOPE_CARD_PAD = 18;
 export function scopeBeside(vw: number, vh: number): boolean { return scopeFit(vw, vh).beside; }
 

@@ -1,5 +1,5 @@
 // The pregnancy case (capture 0bc14020, owner, 26 Nov: "can only scope in second trimester", and the gestational week on every pregnancy stop). The general rules, pinned on every course:
-//  1. What only an endoscopy sees (large varices, red wale signs) is told on the day of a scope, never on the model's own clock (histories/play.ts, for every course).
+//  1. What only an endoscopy sees (large varices, red wale marks) is told on the day of a scope, never on the model's own clock (histories/play.ts, for every course).
 //  2. A course with its own clock (the gestation ramp) says it on every stop it has reached (case/when.ts), and a course without one says nothing extra.
 //  3. A line the course wrote about a day heads that day's stop over the engine's own line of the same tone (timeline/story.ts rank).
 import { test } from 'node:test';
@@ -63,12 +63,12 @@ test('Pregnancy: no scope in the first trimester, the first scope in the second 
 test('Pregnancy: the screening scope and the third-trimester warning head their own stops, in the chapter of their trimester', async () => {
   const { stops, v } = await caseOf('hist-pregnancy');
   const at = (week: number) => stops.find((s) => Math.round(weekOf(s.day)) === week)!;
-  assert.equal(at(18).title, 'Screening endoscopy', 'the course\'s own line heads the day, over the engine\'s "Red wale signs"');
+  assert.equal(at(18).title, 'Screening endoscopy', 'the course\'s own line heads the day, over the engine\'s "Red wale marks"');
   assert.equal(at(29).title, 'Pressure climbing, no scope now', 'and over "Bleeding more likely"');
   assert.match(chapterAt(v.chapters, at(18).day), /^Second trimester/);
   assert.match(chapterAt(v.chapters, at(29).day), /^Third trimester/);
   assert.equal(chapterAt(v.chapters, at(38).day), 'After delivery');
-  assert.ok(!stops.some((s) => Math.round(weekOf(s.day)) === 10), 'no stop at 10 weeks (the red wale signs were the model\'s, not seen)');
+  assert.ok(!stops.some((s) => Math.round(weekOf(s.day)) === 10), 'no stop at 10 weeks (the red wale marks were the model\'s, not seen)');
 });
 
 test('every stop of a pregnancy says its week, and a course with no such clock says none', async () => {

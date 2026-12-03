@@ -161,7 +161,7 @@ export function bedStats(e: Edge, f: EngineFrame): { q: number; dp: number; r: n
 // ── the direction word at a card's corner ──
 export const ST = {
   STASIS: ['warn', 'Stasis'], REVERSED: ['rev', 'Reversed flow'], PETAL: ['ok', 'Hepatopetal'], FUGAL: ['rev', 'Hepatofugal'], PATENT: ['ok', 'Patent'],
-  BLEEDING: ['bad', 'Bleeding'], WALE: ['warn', 'Red wale signs'], CONGESTED: ['warn', 'Congested'],
+  BLEEDING: ['bad', 'Bleeding'], WALE: ['warn', 'Red wale marks'], CONGESTED: ['warn', 'Congested'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 // ── the lobule ──

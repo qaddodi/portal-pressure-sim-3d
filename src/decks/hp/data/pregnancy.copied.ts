@@ -20,8 +20,8 @@ const DECK_DATA: CopiedDeck = {
    "In the second trimester, as blood volume rises toward its peak, and during labor, when repeated Valsalva in the second stage raises portal pressure."
   ],
   [
-   "When is screening EGD done, and what is the treatment if the varices are large with red wale signs?",
-   "In the second trimester, unless one was done in the year before conception. In primary prophylaxis a beta-blocker or band ligation is used, not both; red wale signs mark a high-risk varix and are not a reason to choose banding over the beta-blocker. Propranolol is the beta-blocker, and fetal growth is monitored."
+   "When is screening EGD done, and what is the treatment if the varices are large with red wale marks?",
+   "In the second trimester, unless one was done in the year before conception. In primary prophylaxis a beta-blocker or band ligation is used, not both; red wale marks mark a high-risk varix and are not a reason to choose banding over the beta-blocker. Propranolol is the beta-blocker, and fetal growth is monitored."
   ],
   [
    "Which vasoactive drug is avoided in variceal bleeding during pregnancy?",
@@ -174,8 +174,8 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Second-trimester EGD shows an enlarging varix",
    "cite": "Baveno VIII 8.17",
-   "line": "Without EGD in the year before conception, screen in the second trimester. The varix now measures {varix}, with red wale signs.",
-   "notes": "AASLD 2024 gives that timing in statements 55 and 56, with the EGD early in the second trimester, and Baveno VIII 8.17, written for vascular liver disease, gives the same. The second trimester follows organogenesis and precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red spots or red wale signs are present, as here. It notes that few data exist to guide the management of varices in pregnancy.",
+   "line": "Without EGD in the year before conception, screen in the second trimester. The varix now measures {varix}, with red wale marks.",
+   "notes": "AASLD 2024 gives that timing in statements 55 and 56, with the EGD early in the second trimester, and Baveno VIII 8.17, written for vascular liver disease, gives the same. The second trimester follows organogenesis and precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red spots or red wale marks are present, as here. It notes that few data exist to guide the management of varices in pregnancy.",
    "ask": [
     "Why is the second trimester chosen for screening EGD?",
     "Organogenesis is complete, and it precedes both the peak in blood volume and labor."
@@ -214,9 +214,9 @@ const DECK_DATA: CopiedDeck = {
    },
    "kicker": "Management",
    "site": "sin",
-   "title": "Red wale signs mark a high-risk varix, and propranolol lowers the HVPG",
+   "title": "Red wale marks mark a high-risk varix, and propranolol lowers the HVPG",
    "cite": "Baveno VIII 8.18",
-   "line": "Red wale signs mark a varix at high risk of bleeding. In primary prophylaxis she has a beta-blocker or band ligation, not both. Propranolol, which her CSPH calls for, lowers the HVPG to {hvpg} and heart rate to {hr}.",
+   "line": "Red wale marks mark a varix at high risk of bleeding. In primary prophylaxis she has a beta-blocker or band ligation, not both. Propranolol, which her CSPH calls for, lowers the HVPG to {hvpg} and heart rate to {hr}.",
    "notes": "Baveno VIII 8.18, written for vascular liver disease, says prophylaxis in pregnancy follows the same principles as outside it, including propranolol, and 3.15 recommends a nonselective beta-blocker for CSPH whatever the varices, so the beta-blocker is her one treatment and the varix is not banded. Propranolol is titrated to a resting heart rate of 55 to 60 beats/min, as outside pregnancy. Fetal growth is monitored by ultrasound. AASLD 2024 notes weak evidence, from studies in cardiac patients, that carvedilol causes less fetal growth restriction than propranolol. Neither Baveno VIII nor AASLD 2024 lists neonatal monitoring for bradycardia and hypoglycemia; it is standard practice after in utero beta-blocker exposure. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "What is monitored in the fetus and neonate when the mother takes propranolol?",

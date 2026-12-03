@@ -463,7 +463,7 @@ export const TRIALS: Record<string, Trial> = {
     "test": null
    },
    {
-    "rule": "Varices >5 mm, or smaller with red signs",
+    "rule": "Varices >5 mm, or smaller with red wale marks",
     "test": "varices_high_risk"
    },
    {

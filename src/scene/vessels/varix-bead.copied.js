@@ -25,7 +25,7 @@ export function beadRadius(r, b, u, len, ph, u0 = 0, lambda = BEAD_LAMBDA) {
   return r * (1 + b * Math.sin(Math.PI * v) * Math.sin((2 * Math.PI * u * len) / lambda + ph));
 }
 
-// The red wale sign on the figure (visual-style V3): the esophageal strands take the figure's --red-wale colour, a share of the way,
+// The red wale mark on the figure (visual-style V3): the esophageal strands take the figure's --red-wale colour, a share of the way,
 // when the varix's red-wale reading is on. It rises over the wall-stress ratio's first 0.1 above the 0.7 cut-off (no pop as the
 // ratio crosses it) and follows the varix's size (varix-look.js varixSize, 0 … 1), so a smaller varix wears less of it.
 export const WALE_MAX = 0.5, WALE_CUT = 0.7;

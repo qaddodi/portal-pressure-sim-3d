@@ -58,7 +58,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['cirrhosis', 'albumin'],
     steps: [
       { day: 20, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Started once the portal hypertension was clinically significant.' },
-      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale signs, even on carvedilol.', sev: 'danger' } },
+      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale marks, even on carvedilol.', sev: 'danger' } },
       { day: 70, id: 'bleed', act: 'bleed' },
       { day: 70, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Three days.` },
       { day: 70, id: 'band', act: 'band', detail: 'Endoscopic band ligation at the first endoscopy.' },
@@ -118,7 +118,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['thr:'],
     steps: [
       { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once, and kept up while the clot clears.' },
-      { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale signs.', sev: 'danger' } },
+      { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale marks.', sev: 'danger' } },
     ],
     story: 'A fresh clot in the main portal vein. Anticoagulation from Day {anticoag}; the clot slowly clears and the pressure comes down.',
     path: 'Anticoagulation, the clot clears',
@@ -327,12 +327,12 @@ export const COURSES: readonly Course[] = [
     preset: 'csph', days: 330, init: { cirrhosis: 0.65 },
     ramps: [{ key: 'gestation', from: 30, to: 254, a: 6, b: 38 }],
     quiet: ['cirrhosis', 'gestation'],
-    // (nobody can scope before the second trimester: the varices' large size and red wale signs, which the model raises as the blood volume grows, are known at the screening endoscopy, 18 weeks)
+    // (nobody can scope before the second trimester: the varices' large size and red wale marks, which the model raises as the blood volume grows, are known at the screening endoscopy, 18 weeks)
     steps: [
       { day: 30, id: 'preg', set: { gestation: 6 }, label: 'Pregnant', detail: 'Compensated cirrhosis, a planned pregnancy. The varices are not scoped in the first trimester.' },
       {
         day: 114, id: 'egd', scope: true,
-        note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale signs.', sev: 'danger' },
+        note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale marks.', sev: 'danger' },
       },
       { day: 114, id: 'prop', set: { drugs: { propranolol: true } },
         detail: `Propranolol, ${factText('propranolol.dose-20-mg')} twice a day, raised to a heart rate of 55 to 60. It is the usual beta-blocker in pregnancy.` },

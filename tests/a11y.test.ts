@@ -22,9 +22,9 @@ test('caption: it hides what the figure hides, and reads a bleed first', () => {
   assert.equal(caption(null), ''); assert.equal(caption(undefined), '');
 });
 
-test('caption: a band-ligated varix reads banded, a red wale sign is named, and a normal HVPG says Normal', () => {
+test('caption: a band-ligated varix reads banded, a red wale mark is named, and a normal HVPG says Normal', () => {
   assert.match(caption(frame({ varix: { present: true, grade: { label: 'None' } } }) as never), /^Custom patient\. .*\. Banded varices/);
-  assert.match(caption(frame({ varix: { present: true, grade: { label: 'Medium' }, redWale: true } }) as never), /Medium varices with red wale signs/);
+  assert.match(caption(frame({ varix: { present: true, grade: { label: 'Medium' }, redWale: true } }) as never), /Medium varices with red wale marks/);
   assert.match(caption(frame({ hvpg: 3 }) as never), /HVPG 3\.0 mmHg \(Normal\)/);
 });
 

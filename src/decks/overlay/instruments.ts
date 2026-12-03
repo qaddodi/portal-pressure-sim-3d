@@ -74,8 +74,8 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
     kind: 'criteria', title: 'Sarin classes', ticks: false, lead: 'Classified by location.', rule: 'Baveno VIII 5.38',
     rows: ['**GOV1**, along the lesser curvature', '**GOV2**, toward the fundus', '**IGV1**, isolated in the fundus', '**IGV2**, elsewhere in the stomach'],
   },
-  // Collaterals and varices 7, "Size, red wale marks and liver function predict a first bleed": the scope (endoscopy/red), size and red signs as this patient has them; the
-  // No red signs / Red signs buttons are left off, because whether this patient's model varix shows red signs is the model's, not a claim the slide makes.
+  // Collaterals and varices 7, "Size, red wale marks and liver function predict a first bleed": the scope (endoscopy/red), size and red wale marks as this patient has them; the
+  // No red wale marks / Red wale marks buttons are left off, because whether this patient's model varix shows red wale marks is the model's, not a claim the slide makes.
   'varices/redwale': { kind: 'scope', open: true },
   // Collaterals and varices 8 and 9, first and second prophylaxis: the deck's own varix-and-wall-stress curve (varices/relation) with the CSPH dot.
   'varices/primary': VARIX_CURVE,

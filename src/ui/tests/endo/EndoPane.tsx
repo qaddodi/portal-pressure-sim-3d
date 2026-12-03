@@ -36,7 +36,7 @@ import { scopeFit } from '../../layout/card-size.ts';
 type Any = any;
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red signs as two words in its top corners and nothing else
+// fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red wale marks as two words in its top corners and nothing else
 interface ScopeViewProps {
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean }
 export function ScopeView({ square, opt, slide, fill = false, ghost = false }: ScopeViewProps) {

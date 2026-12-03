@@ -19,6 +19,8 @@ export const WORDING: readonly W[] = [
   { id: 'wording-could-not',
     why: 'Notes talk to "you", with contractions: "couldn\u2019t", "didn\u2019t" (HUMANIZED-DESIGN section 4)',
     re: /\b(could not|did not (load|allow|save|work|finish|start|open|copy))\b/i },
+  // (owner, 3 Dec 2026, C1: one term for the red signs on a varix)
+  { id: 'wording-red-wale', why: 'One term: red wale marks (owner, 3 Dec 2026)', re: /red wale signs?\b|\bred signs\b/i },
   { id: 'wording-no-number', why: 'A value that was never worked out never reaches the page (production)', re: /\b(NaN|undefined|Infinity)\b/ },
   { id: 'wording-open-token', why: 'A {token} the page did not fill never reaches the page (production)', re: /\{[a-z>=<:0-9 ]*\}/i },
 ];

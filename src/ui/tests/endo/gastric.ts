@@ -88,7 +88,7 @@ export function gastricReadings(f: Any) {
   const type = gastricType(m as Any), shown = gastricShown(gx), closed = !!gx.closed, glued = closed && varixGlued(f?.params);
   const grade: string = glued ? GASTRIC_WORDS.glued : closed ? GASTRIC_WORDS.obliterated : shown ? gx.grade?.label ?? '—' : 'None';
   const red = shown && !closed && gx.redWale;
-  const sizeWords = `${grade.toLowerCase()}, ${fmt(gx.d ?? 0, 1)} mm${red ? ', red signs' : ''}`;
+  const sizeWords = `${grade.toLowerCase()}, ${fmt(gx.d ?? 0, 1)} mm${red ? ', red wale marks' : ''}`;
   return {
     present: shown, closed, glued, type: type ? GASTRIC_WORDS.types[type] : GASTRIC_WORDS.none, typeOn: !!type,
     grade, sev: closed ? 'ok' : grade === 'Small' ? 'caution' : grade === 'None' ? 'ok' : 'danger',
