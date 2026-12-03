@@ -458,7 +458,8 @@ export class OrganLayer {
 
   private liverBake: LiverBake | null = null;
   private shrinkWas = NaN;
-  /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built): the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */
+  /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built):
+  *  the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */
   private layNodTexture(o: CelObject): void {
     const bk = this.liverBake ??= new LiverBake();
     if (!bk.step(NOD_STEP_MS)) { this.nodWait = true; this.nodIn.value = 0; this.dirtyColours = true; return; }
@@ -478,7 +479,8 @@ export class OrganLayer {
       const s: OrganState = { ...PLAIN, sat: this.sat.value, dim: this.dimmed.value * this.figureDimE.value, quiet: this.quiet };
       if (id === 'liver') {
         const ls = this.liverFollow.shown, nod = liverSurface(ls.cirrhosis).nod;
-        // (a scarred liver whose texture the idle slots have not finished: it is laid a few ms a frame, the nodules easing in once it is there. It was finished inside the first frame that showed them: 0.8 s on a phone)
+        // (a scarred liver whose texture the idle slots have not finished: it is laid a few ms a frame,
+        //  the nodules easing in once it is there. It was finished inside the first frame that showed them: 0.8 s on a phone)
         if (nod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) this.layNodTexture(o);
         s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = nod * this.nodIn.value;
       }

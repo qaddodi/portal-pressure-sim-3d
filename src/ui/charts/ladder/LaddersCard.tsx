@@ -31,44 +31,63 @@ export function LadderNames() {
 }
 
 /** The first row of a cell: the site, the cause stepping down beside it (never under 12 px), and the case's HVPG and PPG as pills (2D presenter.js fitRow). A cause that does not fit at 12 px goes under the site, whole. */
+type HeadRead = { z: number; fs: number; tw: number; whole: number; first: ReturnType<typeof causeFit> };
+type HeadJob = { reset: () => void; read: () => HeadRead | null; write: (m: HeadRead) => void };
+const headsAsked = new Set<HeadJob>();
+function askHead(j: HeadJob) {
+  if (headsAsked.has(j)) return;
+  if (!headsAsked.size) queueMicrotask(() => {
+    const jobs = [...headsAsked]; headsAsked.clear();
+    jobs.forEach((x) => x.reset());
+    const got = jobs.map((x) => x.read());
+    jobs.forEach((x, i) => { const m = got[i]; if (m) x.write(m); });
+  });
+  headsAsked.add(j);
+}
 function CellHead({ r }: { r: LadderRow }) {
   const k = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), tag = useRef<HTMLDivElement>(null), pills = useRef<HTMLDivElement>(null);
   const pl = useMemo(() => pillReadings(r.f), [r.f]);
   useLayoutEffect(() => {
     const row = k.current, tt = t.current, tg = tag.current;
     if (!row || !tt || !tg) return;
-    const run = () => {
-      tt.style.removeProperty('font-size'); row.classList.remove('under');
-      if (!tt.offsetWidth) return;
-      const z = Math.min(2, Math.max(0.5, row.getBoundingClientRect().width / row.offsetWidth / (scaleOf(row) * carrierZoomOf(row)) || 1)), fs = parseFloat(getComputedStyle(tt).fontSize) || 12;
-      const gap = parseFloat(getComputedStyle(row).columnGap) || 0, pw = pills.current?.offsetWidth ?? 0, room = row.clientWidth - tg.offsetWidth - gap - (pw ? pw + gap : 0) - 1;
-      let f = causeFit(fs, tt.offsetWidth, room, 12 / z);
-      // (This cell's own verdict is written on it for its neighbours; the grid's rule then decides: one cell under
-      //  means every cell under, so the six heads stand alike and the rows are one height: headsStack.)
-      row.dataset.fit = f.under ? 'under' : 'beside';
-      const grid = row.closest<HTMLElement>('.pz-grid');
-      const all = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => h.dataset.fit === 'under') : [f.under];
-      const stack = headsStack(all);
-      if (stack) f = { ...causeFit(fs, tt.offsetWidth, row.clientWidth - 1, 12 / z), under: true };
-      // (The six causes are one size: the smallest any of them needs, so "Sinusoidal obstruction syndrome" is not set smaller than the other five. Each writes its own size; the grid takes the least.)
-      row.dataset.size = f.size.toFixed(2);
-      const sizes = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => parseFloat(h.dataset.size ?? '')).filter((n) => n > 0) : [f.size];
-      const one = causeSizeOf(f.size, sizes);
-      // (Applied to the DOM here, as 2D does, never through React state: this pass strips the size and the class first, and a state that came out the same would leave them stripped.)
-      if (one !== fs) tt.style.fontSize = `${one.toFixed(2)}px`;
-      row.classList.toggle('under', f.under);
-      // (A neighbour that has already measured is told when the grid's rule changes under it: it measures again, once.)
-      const cause = `${stack ? 'under' : 'beside'}|${one.toFixed(2)}`;
-      if (grid && grid.dataset.heads !== cause) {
-        grid.dataset.heads = cause;
-        grid.dispatchEvent(new Event(HEADS_EVENT));
-      }
+    // (Batched: every head that asks in the same moment strips, then reads, then writes, so the six heads cost one
+    //  style pass between them and not one each. The verdicts are the same: each writes its own, the grid's rule reads all.)
+    const job: HeadJob = {
+      reset: () => { tt.style.removeProperty('font-size'); row.classList.remove('under'); },
+      read: () => {
+        if (!tt.offsetWidth) return null;
+        const z = Math.min(2, Math.max(0.5, row.getBoundingClientRect().width / row.offsetWidth / (scaleOf(row) * carrierZoomOf(row)) || 1)), fs = parseFloat(getComputedStyle(tt).fontSize) || 12;
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0, pw = pills.current?.offsetWidth ?? 0, room = row.clientWidth - tg.offsetWidth - gap - (pw ? pw + gap : 0) - 1;
+        const first = causeFit(fs, tt.offsetWidth, room, 12 / z);
+        row.dataset.fit = first.under ? 'under' : 'beside';   // (this cell's verdict, written for its neighbours)
+        return { z, fs, tw: tt.offsetWidth, whole: row.clientWidth - 1, first };
+      },
+      write: (m) => {
+        const grid = row.closest<HTMLElement>('.pz-grid');
+        const all = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => h.dataset.fit === 'under') : [m.first.under];
+        const stack = headsStack(all);
+        let f = m.first;
+        if (stack) f = { ...causeFit(m.fs, m.tw, m.whole, 12 / m.z), under: true };
+        row.dataset.size = f.size.toFixed(2);
+        const sizes = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pz-cell-k')).map((h) => parseFloat(h.dataset.size ?? '')).filter((n) => n > 0) : [f.size];
+        const one = causeSizeOf(f.size, sizes);
+        // (Applied to the DOM here, as 2D does, never through React state: this pass strips the size and the class first, and a state that came out the same would leave them stripped.)
+        if (one !== m.fs) tt.style.fontSize = `${one.toFixed(2)}px`;
+        row.classList.toggle('under', f.under);
+        // (A neighbour that has already measured is told when the grid's rule changes under it: it measures again, once.)
+        const cause = `${stack ? 'under' : 'beside'}|${one.toFixed(2)}`;
+        if (grid && grid.dataset.heads !== cause) {
+          grid.dataset.heads = cause;
+          grid.dispatchEvent(new Event(HEADS_EVENT));
+        }
+      },
     };
+    const run = () => askHead(job);
     run();
     const grid = row.closest('.pz-grid');
     grid?.addEventListener(HEADS_EVENT, run);
     const off = observeThenFit([row, tt, tg, pills.current], run);   // (the pass writes the cause's size and `under` on what it observes)
-    return () => { grid?.removeEventListener(HEADS_EVENT, run); off(); };
+    return () => { grid?.removeEventListener(HEADS_EVENT, run); off(); headsAsked.delete(job); };
   }, [r.name, r.kicker, pl.length]);
   return (
     <div ref={k} className="pz-cell-k">
