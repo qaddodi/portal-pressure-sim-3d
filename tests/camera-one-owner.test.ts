@@ -219,3 +219,31 @@ test('a card settling at any moment of a dive (early, late, near the landing) ne
     }
   }
 });
+
+test('a card settling as a dive lands (a smaller room, the landing moved out after the camera passed it) turns the camera once and never carries it past its new landing (Circulation 4 to 5, camera audit 3 Dec)', async () => {
+  const { CameraRig } = await import('../src/scene/camera/rig.ts');
+  const { lobuleShot } = await import('../src/scene/lobule/shots.ts');
+  const { lobuleCorners } = await import('../src/scene/scene.ts');
+  const { Vector3 } = await import('three');
+  const big = { x: 480, y: 60, w: 940, h: 780 }, small = { ...big, h: 660 };
+  for (const at of [70, 75, 80, 84, 88]) {
+    const rig = new CameraRig('play', big); rig.resize(W, H); rig.setSubject(lobuleCorners());
+    rig.goTo('play', big, 0); rig.update(0);
+    const shot = lobuleShot('lobule:fit'), p = new Vector3(...shot.target);
+    rig.goTo(shot, big, 0, 1500);
+    const ds: number[] = [];
+    let t = 0;
+    for (let i = 1; i < 160 && (rig.isMoving || i < 4); i++) {
+      t += 16;
+      if (i === at) rig.setRoom(small, t, undefined, false, true);
+      rig.update(t);
+      const c = rig.camera.position; ds.push(Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z));
+    }
+    const end = ds[ds.length - 1]!;
+    // (the way the distance goes, frame by frame, from the frame before the card; a step under a millionth of the distance is standing still)
+    const dirs = ds.slice(at - 2).map((d, i, a) => (i ? (Math.abs(d - a[i - 1]!) < d * 1e-6 ? 0 : Math.sign(d - a[i - 1]!)) : 0)).filter((x) => x !== 0);
+    const turns = dirs.filter((x, i) => i > 0 && x !== dirs[i - 1]).length;
+    assert.ok(turns <= 1, `room at frame ${at}: the distance turned ${turns} times after the card settled`);
+    assert.ok(Math.max(...ds.slice(at)) <= end * (1 + 1e-6) || Math.min(...ds.slice(at)) >= end * (1 - 1e-6), `room at frame ${at}: never past its landing`);
+  }
+});

@@ -253,7 +253,7 @@ export class CameraRig {
   private distNow = 0;
   /** A refit that came while the camera flew (a card settled, the dock glided): the landing distance goes from the one the move was heading for (`from`) to the new room's
    *  on the rest of the move's own share (from `e0`), so the zoom never steps in one frame; null otherwise. */
-  private zoomLate: { from: number; e0: number } | null = null;
+  private zoomLate: { from: number; e0: number; d0?: number } | null = null;
   /** The move's zoom ends as they stand this frame: the landing distance with a late refit carried in (zoomLate). */
   private zoomNow(e: number): ZoomEnds | null {
     const z = this.zoomEnds, L = this.zoomLate;
@@ -658,7 +658,7 @@ export class CameraRig {
       // (in flight, only the landing distance changes, and it changes over the rest of the move: re-measuring both ends at once moved the start (a retarget's live distance) and the
       //  end in one frame, a step in the zoom. At rest the next move measures its own ends)
       const z = this.zoomNow(this.eNow), db = effectiveDistance(this.to.shot, this.scaleTo, this.height, this.width);
-      if (this.active && z && z.da > 0 && z.db > 0) { this.zoomLate = { from: z.db, e0: this.eNow }; this.zoomEnds = { ...z, db }; }
+      if (this.active && z && z.da > 0 && z.db > 0) { this.zoomLate = { from: z.db, e0: this.eNow, ...(this.distNow > 0 ? { d0: this.distNow } : {}) }; this.zoomEnds = { ...z, db }; }
       else { this.zoomLate = null; this.zoomEnds = this.measureZoom(); }
     }
     // (a DIVE in flight keeps its own clock and curve whatever a caller says (a dock glide's 300 ms and its curve): a new move to the same
@@ -885,6 +885,12 @@ export class CameraRig {
       this.distNow = 0;
       if (z && z.da > 0 && z.db > 0 && e < 1) {
         if (this.hv) { this.hermiteAim(k, z); this.distNow = this.hermD; } else this.distNow = geo(z.da, z.db, e);
+        // (a late refit: from the distance the camera stood at, the rest of the zoom is ONE geometric line to the new landing over the rest of the move's share, so it goes one way and
+        //  turns at most once, where the card settled. Scaling only the landing (zoomNow's eased ramp) on top of the move's own remaining zoom rose past the new landing and came back,
+        //  or bulged out and back in, two turns in a dozen frames (a card settling as a dive lands: Circulation 4 to 5, camera audit 3 Dec). The share is linear, so the zoom's speed
+        //  changes by only the landing's own share at the card, never a step)
+        const L = this.zoomLate, zb = this.zoomEnds?.db;
+        if (L?.d0 && zb && !this.hv) this.distNow = geo(L.d0, zb, Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0))));
       }
       this.sampleVel(now, this.step);
       if (this.long && e < 1) this.long.at(e, this.cur.shot);
