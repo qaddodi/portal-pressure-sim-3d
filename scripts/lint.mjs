@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from '
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { checkFrozen } from './frozen.mjs';
+import { checkFrozen, skipGit } from './frozen.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
@@ -13,13 +13,22 @@ import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judge
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
+// A check that cannot run is a problem, never a quiet pass (review 3 Dec, CH-04): each `catch` below names the check. PPS_SKIP_GIT=1 skips the git-backed checks on purpose, and says so.
+const skipped = [];
+const couldNotRun = (check, e) => {
+  if (skipGit()) { skipped.push(check); return; }
+  problems.push(`${check}: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)}); set PPS_SKIP_GIT=1 to skip the git-backed checks on purpose`);
+};
 const pinned = JSON.parse(readFileSync(join(root, 'src/engine/PINNED.json'), 'utf8'));
 if (!pinned.engine?.commit) problems.push('src/engine/PINNED.json has no pinned commits: run npm run sync:engine');
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'index.html']) if (!existsSync(join(root, f))) problems.push(`missing ${f}`);
 
 // Conflict markers anywhere in a tracked text file (never allowed, no allowance): a merge that was committed with them breaks the build.
 let tracked = [];
-try { tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => /\.(m?[jt]sx?|json|css|html|md|ya?ml|glsl|vert|frag|txt)$/.test(f) && existsSync(join(root, f))); } catch { /* (no git: the check is skipped) */ }
+try {
+  tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0')
+    .filter((f) => /\.(m?[jt]sx?|json|css|html|md|ya?ml|glsl|vert|frag|txt)$/.test(f) && existsSync(join(root, f)));
+} catch (e) { couldNotRun('tracked files (conflict markers, stylesheets)', e); }
 for (const f of tracked) { const at = conflictMarkers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: unresolved merge conflict markers at line ${at.slice(0, 5).join(', ')}`); }
 
 // A big file that is not an asset (a Python wheel rode in with a commit, 55 MB, 2 Dec): nothing outside public/ and art/ may be tracked above MAX_PLAIN_BYTES. No allowance; put real assets in public/ or art/.
@@ -30,7 +39,7 @@ try {
     const size = statSync(join(root, f)).size;
     if (size > MAX_PLAIN_BYTES) problems.push(`${f}: ${(size / 1048576).toFixed(1)} MB is over the ${MAX_PLAIN_BYTES / 1048576} MB limit for a file outside public/ and art/ (a stray download? remove it and ignore its type in .gitignore)`);
   }
-} catch { /* (no git: the check is skipped) */ }
+} catch (e) { couldNotRun('big files', e); }
 
 // Reachability (dead-code audit 3 Dec): a code file under src/ that src/entry.ts cannot reach must be on tests/unreachable-allow.json (frozen: it only loses names). Wire the file in, or delete it.
 try {
@@ -39,7 +48,7 @@ try {
   const verdict = judgeReach(reach.dead, readAllowed(root));
   for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${reach.importers.get(f).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
   if (verdict.stale.length) console.log(`lint: ${verdict.stale.length} file(s) on tests/unreachable-allow.json are reachable or gone now (${verdict.stale.slice(0, 3).join(', ')}): run node scripts/reachability.mjs --write and commit it`);
-} catch { /* (no git: the check is skipped) */ }
+} catch (e) { couldNotRun('reachability', e); }
 
 // Every tracked stylesheet must be well-formed: one cut off mid-rule fails the production build ("Unclosed block") although nothing else notices.
 for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(readFileSync(join(root, f), 'utf8'))) problems.push(`${f}:${p.line}: ${p.message} (the build's CSS parser would stop here)`);
@@ -51,6 +60,7 @@ for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(rea
   if (greps.over.length) problems.push(`source-grep ratchet: ${greps.over.length} test file(s) above tests/source-grep-allow.json (read the assembled text through tests/shader-text.ts, check the behaviour or add a lint rule; the allowance is frozen):`, ...greps.over.slice(0, 12).map((o) => `  ${o}`), ...(greps.over.length > 12 ? [`  ... and ${greps.over.length - 12} more (node scripts/source-grep-ratchet.mjs lists them all)`] : []));
   const frozen = checkFrozen(root);
   problems.push(...frozen.problems);
+  if (frozen.skipped) skipped.push('frozen allowances');
 }
 
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -125,6 +135,7 @@ for (const r of over) {
   const seen = new Set(); // the hits are not tied to "the new ones", so list them all but cap the noise
   for (const h of hits.filter((x) => x.rule === r).slice(0, 12)) if (!seen.has(`${h.path}:${h.line}`)) { seen.add(`${h.path}:${h.line}`); problems.push(`  ${h.path}:${h.line}  ${h.text}`); }
 }
+if (skipped.length) console.log(`lint: PPS_SKIP_GIT=1, so these checks did not run: ${skipped.join(', ')}`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 if (shape.under.length) console.log(`lint: raw corners and shadows are down in ${shape.under.length} place(s): run node scripts/lint.mjs --update and commit scripts/lint-css-shape.json`);
 for (const r of ratchets) if (r.under.length) console.log(`lint: ${RATCHET_RULE[r.k]} is down in ${r.under.length} place(s): run node scripts/lint.mjs --update and commit ${RATCHET_FILES[r.k]}`);

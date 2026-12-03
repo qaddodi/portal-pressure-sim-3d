@@ -4,12 +4,27 @@ import { sanitizeParams } from './hales/portal/scenario.js';
 import { adoptFrame, patient, resetParamsRev, setParams, useEngine } from './store.ts';
 import { clock } from '../clock/frame.ts';
 import { enginePool } from './pool.ts';
-import type { FromWorker } from './hales/host/protocol.d.ts';
+import type { FromWorker, ToWorker } from './hales/host/protocol.d.ts';
 
 export const START_PRESET = 'healthy';   // the patient a first run opens on, as the 2D app's store (presetId: 'healthy'); a ?preset= link or a saved share opens another after it
 
 let client: EngineClient | null = null;
 export const engine = (): EngineClient => { if (!client) throw new Error('engine not started'); return client; };
+
+/** Messages sent before the first patient is in (a talk opened by a link while the worker still boots): held here and sent, in order, the moment the boot has loaded
+ *  its patient. A send that was dropped instead left the figure on the wrong patient under the slide, because the caller had already marked the morph as done (review 3 Dec, CH-17).
+ *  Capped: past `EARLY_MAX` the oldest goes (only the newest state matters for a morph or a lapse). */
+export const EARLY_MAX = 64;
+const early: ToWorker[] = [];
+let up = false;
+/** Send to the engine now, or as soon as it is up. The one way a fire-and-forget message is sent where the engine may not be up yet (no `try { engine().send } catch {}`). */
+export function sendEngine(m: ToWorker): void {
+  if (up && client) { client.send(m); return; }
+  early.push(m);
+  if (early.length > EARLY_MAX) early.shift();
+}
+/** (tests) how many messages wait for the boot */
+export const earlyCount = (): number => early.length;
 
 /** How long the first patient may take before the boot gives up on a worker that never answers (a blocked or stalled worker file). Long, so a slow first load still gets its worker. */
 export const BOOT_WAIT_MS = 30000;
@@ -22,6 +37,7 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
     try { worker = enginePool.live(); }
     catch (e) { crashed((e as Error).message); throw e; }
   }
+  up = false;
   let loaded = false;   // (frames of the default patient, posted before the first patient is loaded, are never adopted)
   client = new EngineClient(worker, {
     // (a frame that arrives while a patient switch is asked and not answered was built for the patient being left: its parameters are not adopted, store.ts adoptFrame)
@@ -48,5 +64,7 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   patient.reference = { P: healthy.P, Q: healthy.Q, hepLymph: healthy.metrics.ascites?.hepLymph ?? healthy.metrics.hepLymph, bar };
   loaded = true;
   useEngine.setState({ presetId: preset });
+  up = true;
+  for (const m of early.splice(0)) client.send(m);
   return client;
 }

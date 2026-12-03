@@ -146,6 +146,19 @@ export const RULES = {
     applies: (p) => !under(p, 'src/engine/hales') && p !== 'src/engine/params-send.ts',
     visit: (n) => n.type === 'Property' && !n.computed && (n.key.name === 'type' || n.key.value === 'type') && n.value.type === 'Literal' && n.value.value === 'setParams',
   },
+  /** A message to the engine is never dropped (review 3 Dec, CH-17): `try { engine().send(m) } catch {}` threw the message away while the worker was still booting, after the caller had
+   *  marked it sent, so a talk opened by a link could show the wrong patient under its slide. Send with `sendEngine(m)` (engine/boot.ts): it holds the message until the engine is up. */
+  'swallowed-engine-send': {
+    applies: (p) => !under(p, 'src/engine'),
+    // (a try whose only job is the send; a try around requests that may fail, with a send among them, is a different thing and is left alone)
+    visit: (n) => {
+      if (n.type !== 'TryStatement' || !n.handler || n.block.body.length !== 1) return false;
+      const st = n.block.body[0], c = st.type === 'ExpressionStatement' ? unwrap(st.expression) : null;
+      if (c?.type !== 'CallExpression') return false;
+      const f = unwrap(c.callee);
+      return f?.type === 'MemberExpression' && !f.computed && f.property.name === 'send' && callName(f.object) === 'engine';
+    },
+  },
   /** Plan 38 G6: a subscription made inside a function must be kept to be removed. A `.subscribe(`, `onFrame(`, `clock.on(`, `lookGlide.watch(` or `onParamsChange(` call used as a statement inside a function body
    *  throws its remover away; mark the ones that live for the page with `// (lives for the page)` on the line. A useEffect that adds an event listener and returns nothing never removes it. */
   'discarded-unsubscribe': {

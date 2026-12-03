@@ -1,6 +1,6 @@
 // A talk whose numbers come from each slide's own state (`numbers: 'states'`): the readings the cards print are the state of the slide on show (and of the slides its
 // `{key@slide}` words name), and the figure eases to that slide's state in the live engine. The states are computed off screen (calc.ts), so a slide never shows a half-made one.
-import { engine } from '../../engine/boot.ts';
+import { sendEngine } from '../../engine/boot.ts';
 import { useEngine } from '../../engine/store.ts';
 import { useUi, type Readings } from '../../ui/ui-store.ts';
 import { tokensOf } from '../../ui/text/tokens.ts';
@@ -115,7 +115,7 @@ export function linkStates(deck: Deck): () => void {
         // (the figure eases to where the days start at the press, with the camera; the days themselves begin once the slide has landed)
         const reduce = reduced(), start = lapseFrom, push = cam ? pushFor(cam) : null;
         readyLapse(key, cs);
-        try { engine().send({ type: 'morph', snap: start, ms: MORPH_MS }); } catch { /* the engine is not up yet */ }
+        sendEngine({ type: 'morph', snap: start, ms: MORPH_MS });
         waiting = { stop: pos.stop, run: () => playLapse(key, cs, start, snap, () => {}, reduce, push, true) };
         if (cam) pushedAt = pos.stop;
         tryRun();
@@ -125,7 +125,7 @@ export function linkStates(deck: Deck): () => void {
         if (cam) { pushedAt = pos.stop; queueMicrotask(() => showPushEnd(cam)); }   // (after the scene's own move to the slide's framing, so the figure goes once, to where the days end)
         // A new patient blends in: the engine eases every colour and value from the old patient's to the new one's over the slide's own time (morphMsFor), nothing darkens
         // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the 2D app's dip under a wash is gone).
-        try { engine().send({ type: 'morph', snap, ms: morphMsFor(cs) }); } catch { /* the engine is not up yet: the first slide is shown when it is */ }
+        sendEngine({ type: 'morph', snap, ms: morphMsFor(cs) });   // (held until the engine is up when the talk opened first: engine/boot.ts)
       }
     }
   };
