@@ -6,21 +6,27 @@
    Fluid albumin), the settings (Serum albumin, Diuretics, Volume to drain, Albumin) and the action (Drain). Ascites has no head and no line. */
 
 /* ── the root: the container its steps are set from ── */
-.ab { container: ab / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: none; min-width: 0; min-height: var(--pane-min, auto); }
-/* (the steps for a card from 441 to 639 px: the side card on a Mac and an iPad on its side. The belly is as large as the card's height leaves it, between its floor and its cap:
-   the rest of the pane is the screen's 32 px, three 12 px gaps, the two 24 px figure rows, four rows of --hit + 10 and the action at --hit, so 156 px and five --hit) */
+.ab { container: ab / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: none; min-width: 0; min-height: var(--pane-min, auto); transition: gap var(--d-small) var(--ease); }
+/* (the steps for a card from 441 to 639 px: the side card on a Mac and an iPad on its side, and an upright iPad's sheet. The belly is as large as the card's height leaves it, between its floor and
+   its cap: the rest of the pane is the screen's padding, the three gaps between the parts, the two 24 px figure rows, the four settings rows, the Diuretics row's second line where its doses wrap
+   (--ab-dr, its height on two lines) and the action at --hit: 156 px and five --hit here) */
 .ab > * {
-  --ab-read: 16px; --ab-lab: 14px; --ab-cap: 12px; --ab-row: calc(var(--hit) + 10px); --ab-pad: var(--sp-4);
-  --ab-belly: clamp(96px, calc(100cqh - 156px - 5 * var(--hit)), 170px);
+  --ab-read: 16px; --ab-lab: 14px; --ab-cap: 12px; --ab-row: calc(var(--hit) + 10px); --ab-pad: var(--sp-4); --ab-gap: var(--sp-3); --ab-dr: 0px; --ab-max: 170px;
+  --ab-belly: clamp(96px, calc(100cqh - 2 * var(--ab-pad) - 3 * var(--ab-gap) - 48px - 4 * var(--ab-row) - max(0px, var(--ab-dr) - var(--ab-row)) - var(--hit)), var(--ab-max));
 }
-/* (a phone's sheet and a phone on its side, 440 px or narrower: the belly's cap 124, the screen's 16 px, rows of --hit + 6, the Diuretics line on two lines, so 131 px and five --hit) */
+/* (a phone's sheet and a phone on its side, 440 px or narrower: the belly's cap 124, the screen's 8 px, rows of --hit + 6, the Diuretics line on two lines (57 px), so 131 px and five --hit) */
 @container ab (max-width: 440px) {
-  .ab > * { --ab-row: calc(var(--hit) + 6px); --ab-pad: var(--sp-2); --ab-belly: clamp(96px, calc(100cqh - 131px - 5 * var(--hit)), 124px); }
+  .ab > * { --ab-row: calc(var(--hit) + 6px); --ab-pad: var(--sp-2); --ab-dr: 57px; --ab-max: 124px; }
 }
 /* (an upright iPad's sheet, 640 px or wider: one step up, the belly to 200 px) */
 @container ab (min-width: 640px) {
-  .ab > * { --ab-read: 18px; --ab-lab: 16px; --ab-cap: 13px; --ab-belly: clamp(96px, calc(100cqh - 156px - 5 * var(--hit)), 200px); }
+  .ab > * { --ab-read: 18px; --ab-lab: 16px; --ab-cap: 13px; --ab-max: 200px; }
 }
+/* A short sheet (pane-need.ts resolveNeed, the same steps in the same order): the rows stand at the tap size and the parts a spacing step closer (`tight`), then the rows' small lines step aside,
+   easing their room back (`aside`). The type, the figures, the rows and the belly's floor stay. */
+.ab[data-fit] { gap: var(--sp-2); }
+.ab[data-fit] > * { --ab-row: var(--hit); --ab-gap: var(--sp-2); }
+.ab[data-fit="aside"] > * { --ab-dr: 0px; }
 
 /* ── 2 the screen: the belly on the card's dark inner panel, the full width ── */
 .ab-screen { display: flex; justify-content: center; padding: var(--ab-pad) 0; border-radius: var(--r-inner); background: var(--surface-2); }
@@ -71,7 +77,8 @@
 /* ── 4 the settings: ruled rows, the name and its small line at the left, the control at the right ── */
 .ab-sets { display: flex; flex-direction: column; }
 .ab-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--ab-row); margin: 0; padding: var(--sp-1) 0;
-  border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+  border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
+  transition: min-height var(--d-small) var(--ease); }
 .ab-tg { cursor: pointer; touch-action: manipulation; }
 .ab-tg:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .ab-rn { display: flex; flex-direction: column; min-width: 0; }
@@ -87,11 +94,12 @@
 
 /* ── a slide's data card: the screen alone, the belly at the size the card hands it, and a paracentesis slide's two lines under it ── */
 .ab-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--sp-1) * 1.5); }
-/* The litres taken off so far and the albumin dose (Ascites 13). Words only, no box. The words showing and the longest and shortest they can take stand in one grid cell (the unseen ones hold the room),
+/* The litres taken off so far and the albumin dose (Ascites 13), at the sizes they had before the one layout (the slide card's caption and label, 12 and 12.5 px at least, app-05-presenter-cards.css
+   .pz-tool). Words only, no box. The words showing and the longest and shortest they can take stand in one grid cell (the unseen ones hold the room),
    so the box is the largest of them from the first frame and never changes: no card grows on screen (Mohammad, 24 Nov). */
-.ab-tap { display: grid; justify-items: center; text-align: center; font: 400 var(--t-lab)/1.25 var(--ui); color: var(--text-2); transition: opacity var(--d-small) var(--ease); }
+.ab-tap { display: grid; justify-items: center; text-align: center; font: 400 var(--pz-tool-cap)/1.25 var(--ui); color: var(--text-2); transition: opacity var(--d-small) var(--ease); }
 .ab-tap > * { grid-area: 1 / 1; display: grid; justify-items: center; gap: calc(var(--sp-1) / 2); font-style: normal; }
-.ab-tap b { font-size: var(--t-body); font-weight: 600; }
+.ab-tap b { font-size: var(--pz-tool-lab); font-weight: 600; }
 .ab-tap-now > b { color: var(--text); }
 .ab-tap-hold { visibility: hidden; pointer-events: none; }
 .ab-tap:not([data-on]) { opacity: 0; }

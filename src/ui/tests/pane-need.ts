@@ -15,7 +15,10 @@ import type { PaneId } from './panes.ts';
  *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (30 px high) and the view's 8 px gap over the bar. The bar has no margin of its own since the
  *  one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026: the bar straight under the screen). */
 export const AROUND = { pad: 10 + 12, switch: 30, paneGap: 10, viewGap: 8, barMargin: 0 } as const;
-export interface NeedIn { w: number; h: number; organ: 'liver' | 'spleen'; /** the optional note under the pane's chart is shown */ note: boolean }
+export interface NeedIn {
+  w: number; h: number; organ: 'liver' | 'spleen'; /** the optional note under the pane's chart is shown */ note: boolean;
+  /** the pane's rows stand at the tap size and its parts a spacing step closer (a pane with settings rows: Ascites); unset, as built */ tight?: boolean;
+}
 const sumAround = AROUND.pad + AROUND.switch + AROUND.paneGap + AROUND.viewGap + AROUND.barMargin;
 
 /** The tallest the stiffness bar's words are in any state of one organ (the liver's three-line indeterminate note with the platelets,
@@ -66,9 +69,6 @@ const ROW = {
   /** Scope (docs/approved/instrument-layout.md, endo.css --endo-chrome): its head (the Seg, 44 + 6 on touch, and the 12 px gap under it), the screen round the disc (8, the grade line 20,
    *  8 | 8, the position line 16, 8), the 12 px part gap, the two 24 px figure rows, 12, the action row (44) */
   scopeHead: 50 + 12, scopeScreen: 68, partGap: 12, figures: 48, buttons: 44,
-  /** Ascites, the one instrument layout (docs/approved/instrument-layout.md, tests/abdomen/abdomen.css): the belly at its 96 px floor, and round it the screen's 8 px over and under, the two 24 px
-   *  figure rows, the four settings rows at --hit + 6 (the Diuretics row 57 with its doses on two lines), Drain at --hit and the three 12 px gaps between the parts (16 + 48 + 207 + 44 + 36) */
-  belly: 96, abdomenRows: 351,
 } as const;
 /** IR, in the one instrument layout (docs/approved/instrument-layout.md; tests/ir/ir.css): the head (the Seg, --hit + 6), the figures (four ruled rows of 29 px in one
  *  column on a phone, where the HVPG carries its rating word; two rows of two columns on a wider card), the Watch row (--hit + 8 and its hairline), the line (up to four
@@ -76,6 +76,19 @@ const ROW = {
  *  gives way, down to 120 px (the monitor's grid, trace and words still read; under the common 130 so the pane fits an iPhone 18 Pro's Half while a case plays). */
 const IR = { head: 44 + 6, screen: 120, fig: 29, row: 44 + 8 + 1, line: 4 * 17.5, foot: 44, gap: 12 } as const;
 const irFigs = (w: number) => (w < 460 ? 4 : 2) * IR.fig;
+/** Ascites, the one instrument layout (docs/approved/instrument-layout.md; tests/abdomen/abdomen.css sets the same steps): the belly at its 96 px floor; round it the screen's padding
+ *  (8 px over and under on a phone, 16 on an iPad's sheet, whose instrument is 441 px or wider), the two 24 px figure rows, the four settings rows (--hit + 6 on a phone, + 10 wider;
+ *  the Diuretics row 7 px more on a phone, where its doses take two lines), Drain at --hit and the three 12 px gaps between the parts. Where the sheet is short the rows tighten to
+ *  the tap size and the gaps to 8 px (`tight`), and then the rows' small lines step aside (`note`), the doses with them: never the belly's floor, a figure, a row or the type.
+ *  On touch --hit is 44. */
+const AB = { belly: 96, figs: 48, hit: 44, gap: 12, tightGap: 8 } as const;
+function abdomenBody(i: NeedIn): number {
+  const wide = i.w > 600, tight = !!i.tight, hit = AB.hit;
+  const row = tight ? hit : hit + (wide ? 10 : 6);
+  // (the Diuretics row's doses on two lines: 57 px on a phone; one line on an iPad's sheet, inside the row)
+  const two = wide || !i.note ? 0 : 57 - row;
+  return AROUND.pad + AB.belly + 2 * (wide ? 16 : 8) + AB.figs + 4 * row + two + hit + 3 * (tight ? AB.tightGap : AB.gap);
+}
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
@@ -86,7 +99,8 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   endoscopy: { kind: 'fixed', body: () => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + SCOPE_MIN + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons },
-  abdomen: { kind: 'fixed', body: () => AROUND.pad + ROW.belly + ROW.abdomenRows },
+  // the belly at its floor, the figures, the four settings rows and Drain; the rows tighten, then their small lines step aside, where the sheet has no room
+  abdomen: { kind: 'fixed', body: abdomenBody },
   // the map at its floor over the stiffness bar's words (the bar draws no note), and the line under the bar where there is room for it (docs/approved/instrument-layout.md, FibroScan)
   fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) + (i.note ? fibroLineH(i.w, i.organ) : 0) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
@@ -96,16 +110,20 @@ export const NEEDS: Record<PaneId, PaneFit> = {
 /** The least body height of a pane, or 0 when it scrolls. */
 export const paneNeed = (pane: PaneId, i: NeedIn): number => { const f = NEEDS[pane]; return f.kind === 'fixed' ? f.body(i) : 0; };
 
-/** The need to give the sheet, and whether the pane's optional note steps aside: the note stays while Half can hold the pane with it,
- *  otherwise it goes and the pane is held without it. `headH` is the card's head row. */
-export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note'>, half: number, R: number, headH: number): { needH: number; noteAside: boolean } {
-  const withNote = paneNeed(pane, { ...i, note: true });
-  if (!withNote) return { needH: 0, noteAside: false };
+/** The need to give the sheet, and the steps the pane takes to meet it, in order, each only while Half, grown as far as it may, cannot hold the pane as it is: its rows tighten to the tap size
+ *  (`tight`, a pane with settings rows), then its optional note or small lines step aside (`noteAside`). The pane is held at the first that fits, or at the last. `headH` is the card's head row.
+ *  Judged against Half's cap, never the stop the sheet is at, so nothing comes or goes as the sheet is dragged between Half and Full. */
+export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, half: number, R: number, headH: number): { needH: number; noteAside: boolean; tight: boolean } {
+  const at = (note: boolean, tight: boolean): number => paneNeed(pane, { ...i, note, tight });
+  const full = at(true, false);
+  if (!full) return { needH: 0, noteAside: false, tight: false };
   const cap = halfCap(half, R);
-  if (headH + withNote <= cap) return { needH: headH + withNote, noteAside: false };
-  const without = paneNeed(pane, { ...i, note: false });
-  // (a pane with no optional note has nothing to step aside)
-  return { needH: headH + without, noteAside: without < withNote };
+  if (headH + full <= cap) return { needH: headH + full, noteAside: false, tight: false };
+  // (a pane with no rows to tighten, or no note, has that step to skip)
+  const tight = at(true, true) < full, kept = tight ? at(true, true) : full;
+  if (tight && headH + kept <= cap) return { needH: headH + kept, noteAside: false, tight };
+  const without = at(false, tight);
+  return { needH: headH + without, noteAside: without < kept, tight };
 }
 
 /** The Tests card's place with the open pane's least content held: the one composition TestsLayer and the tests read. A side card (no Half) is placed as it is.
@@ -113,11 +131,11 @@ export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note'>, half: number,
  *  padding) and the pane scrolls inside the card, by 2D's own `.dock-pane { overflow: hidden auto }`, instead of clipping its last rows. 0 when the pane fits. */
 export function fitPlace(
   vp: Viewport, device: DeviceClass, o: PlaceOpts, pane: PaneId, organ: 'liver' | 'spleen',
-): { place: TestsPlace; noteAside: boolean; scrollMin: number } {
+): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number } {
   const base = testsPlace(vp, device, o);
-  if (base.kind !== 'sheet' || !base.stops) return { place: base, noteAside: false, scrollMin: 0 };
-  const { needH, noteAside } = resolveNeed(pane, { w: vp.w, h: vp.h, organ }, base.stops[0], base.stops[1], HEAD_H);
+  if (base.kind !== 'sheet' || !base.stops) return { place: base, noteAside: false, tight: false, scrollMin: 0 };
+  const { needH, noteAside, tight } = resolveNeed(pane, { w: vp.w, h: vp.h, organ }, base.stops[0], base.stops[1], HEAD_H);
   const place = needH ? testsPlace(vp, device, { ...o, needH }) : base;
   const short = needH > place.rect.h && o.sheetSize !== 2;
-  return { place, noteAside, scrollMin: short ? needH - HEAD_H - AROUND.pad : 0 };
+  return { place, noteAside, tight, scrollMin: short ? needH - HEAD_H - AROUND.pad : 0 };
 }

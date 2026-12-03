@@ -335,7 +335,8 @@
 .pz-tool { position: relative; flex: none; }
 /* (On a slide an instrument's small words follow the card's type scale, as the tiles' do, and are 12 px or more: an instrument is
    not zoomed by the card, so they are drawn at the size they read on the screen; its sizes in px were the Explore pane's.) */
-.pz-tool { --fs-12: max(var(--s-cap), 12px); --fs-14: max(calc(var(--s-cap) * 1.12), 12.5px); }
+/* (--pz-tool-cap and --pz-tool-lab are the same two sizes by name, for an instrument's own sheet, which names no 2D size: the paracentesis lines under a slide's belly, abdomen.css .ab-tap) */
+.pz-tool { --pz-tool-cap: max(var(--s-cap), 12px); --pz-tool-lab: max(calc(var(--s-cap) * 1.12), 12.5px); --fs-12: var(--pz-tool-cap); --fs-14: var(--pz-tool-lab); }
 
 /* Fixed shape whatever the numbers: one row per reading, the value and unit never wrapped or clipped. The name takes what room is left
    and wraps onto a second line when it must (a long one, such as Transmural ΔP, on a narrow card), so nothing spills past the tile. */
