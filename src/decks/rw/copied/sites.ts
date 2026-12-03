@@ -339,7 +339,7 @@ const SITES_DATA: CopiedDeck = {
    },
    "kicker": "Intrahepatic · postsinusoidal",
    "site": "postsin",
-   "title": "Sinusoidal obstruction (SOS) is postsinusoidal and raises the HVPG",
+   "title": "Sinusoidal obstruction syndrome (SOS) is postsinusoidal and raises the HVPG",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
    "line": "Sinusoidal endothelial injury raises resistance in the sinusoids and central veins, between the wedged and free positions, so the HVPG rises.",
    "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
