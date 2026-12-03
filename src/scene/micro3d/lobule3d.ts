@@ -1314,8 +1314,9 @@ export class Lobule3D {
         const d: PartData = { b: new MeshBuilder(), W: [], K: [], ir: [] }, keys = new Set<string>();
         for (const out of plan.courses.values()) if (out.key.startsWith('bile')) keys.add(out.key);
         const o: EmitOpts = { R, seg: 6, endHush: 0 };
-        for (const k of keys) emitCourse(d, plan.courses.get(k)!, o);
-        for (const sk of plan.skins) if (keys.has(sk.host)) emitSkin(d, sk, plan.courses, o, () => true);
+        // (a course or a skin at a time, as the other welded parts: the bile's were one step of 26 000 of the meter, 20 to 30 ms in node)
+        for (const k of keys) { emitCourse(d, plan.courses.get(k)!, o); if (pace.due()) yield; }
+        for (const sk of plan.skins) if (keys.has(sk.host)) { emitSkin(d, sk, plan.courses, o, () => true); if (pace.due()) yield; }
         yield* coloured(this.bile, d.b, null, d.W, d.K);
         this.bile.geometry.setAttribute('inkR', new Float32BufferAttribute(d.ir!, 1));
       } else {

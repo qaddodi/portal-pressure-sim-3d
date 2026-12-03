@@ -118,6 +118,9 @@ test('with a weld plan laid in (the device\'s path), the lobule\'s steps stay in
   const sliced = run();
   assert.ok(sliced.skins > 0, 'a plan with skins was laid');
   assert.ok(Math.max(...sliced.w) <= STEP_WORK_CAP, `the biggest welded step took ${Math.round(Math.max(...sliced.w))}`);
+  // (3 Dec, iPhone ?perf "lobule vessels" 20 ms: the bile's welded courses and skins were one step of 26 000, and the skins' feet were not on the meter at all; the device's build is
+  //  the welded one, so its steps are each about one budget: a course, a skin or a run of a copy past it, never a whole part)
+  assert.ok(Math.max(...sliced.w) <= 2 * STEP_WORK, `the biggest welded step took ${Math.round(Math.max(...sliced.w))}, more than twice the step's budget ${STEP_WORK}`);
   pacing.stepWork = Infinity;
   try { assert.equal(run().d, sliced.d); } finally { pacing.stepWork = STEP_WORK; }
 });

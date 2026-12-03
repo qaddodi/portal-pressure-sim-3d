@@ -821,18 +821,31 @@ export class MeshBuilder {
   *buildSteps(into?: BufferGeometry, pace: Pacer = new Pacer()): Generator<void, BufferGeometry> {
     const g = into ?? new BufferGeometry();
     for (const _ of this.orientSteps()) { if (pace.due()) yield; }
-    const set = (name: string, arr: number[], k: number) => {
+    // (each array is copied in runs a step can end between: one part's positions were one unit of 26 000 of the meter, a 20 to 40 ms step on a phone, iPhone ?perf 3 Dec "lobule vessels")
+    const copy = function* (to: Float32Array | Uint32Array, from: number[], k: number): Generator<void> {
+      const run = Math.max(k, Math.floor(STEP_WORK * k / COPY_W / 2));
+      for (let i = 0; i < from.length; i += run) {
+        const e = Math.min(from.length, i + run);
+        for (let j = i; j < e; j++) to[j] = from[j]!;
+        meshWork.n += COPY_W * (e - i) / k;
+        if (pace.due()) yield;
+      }
+    };
+    const set = function* (name: string, arr: number[], k: number): Generator<void> {
       const old = g.getAttribute(name) as BufferAttribute | undefined;
-      if (old && old.array.length === arr.length) { (old.array as Float32Array).set(arr); old.needsUpdate = true; } else g.setAttribute(name, new BufferAttribute(new Float32Array(arr), k));
-      meshWork.n += COPY_W * arr.length / k;
+      if (old && old.array.length === arr.length) { yield* copy(old.array as Float32Array, arr, k); old.needsUpdate = true; return; }
+      const to = new Float32Array(arr.length);
+      yield* copy(to, arr, k);
+      g.setAttribute(name, new BufferAttribute(to, k));
     };
     const attrs: [string, number[], number][] = [['position', this.p, 3], ['normal', this.n, 3]];
     if (this.c.length) attrs.push(['color', this.c, 3]);
     if (this.aux.length) attrs.push(['aux', this.aux, 1]);
     if (this.aux2.length) attrs.push(['aux2', this.aux2, 1]);
-    for (const [name, arr, k] of attrs) { set(name, arr, k); if (pace.due()) yield; }
+    for (const [name, arr, k] of attrs) { yield* set(name, arr, k); if (pace.due()) yield; }
     const ix = g.getIndex();
-    if (ix && ix.array.length === this.idx.length) { (ix.array as Uint32Array).set(this.idx); ix.needsUpdate = true; } else g.setIndex(new BufferAttribute(new Uint32Array(this.idx), 1));
+    if (ix && ix.array.length === this.idx.length) { yield* copy(ix.array as Uint32Array, this.idx, 3); ix.needsUpdate = true; }
+    else { const to = new Uint32Array(this.idx.length); yield* copy(to, this.idx, 3); g.setIndex(new BufferAttribute(to, 1)); }
     if (pace.due()) yield;
     g.computeBoundingSphere();
     meshWork.n += COPY_W * this.count;

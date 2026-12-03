@@ -4,7 +4,7 @@
 //     the place along it, blended by the skin's weights, and where a sinusoid leaves an inlet the skin blends toward the sinusoid's colour (`m`, the share of the alternate colour)
 //   - swelling: (radius, radius times the place's share of congestion's widening), the radius the skin's own blend of its arms has there
 //   - flow marks: a through host's marks run on across the skin (the place along it is the host's own, projected), a branch's end and a skin of a merge draw none
-import { MeshBuilder, tube } from './cel3d.ts';
+import { MeshBuilder, meshWork, tube } from './cel3d.ts';
 import type { WeldCourseOut, WeldSkin } from '../lobule/welds.ts';
 
 /** The parallel arrays a part keeps beside its mesh (every vertex pushes one number to each, in the order the mesh's vertices are written). */
@@ -36,6 +36,12 @@ export interface EmitOpts {
 }
 
 const hyp = Math.hypot;
+/**
+ * What looking at one segment of a course for a point's foot (projectArc) costs on the build meter (cel3d.ts meshWork, where writing a vertex is 1):
+ * about 30 ns a segment against about 1 us a unit, measured in node on the Lobule's welded build (3 Dec). Uncounted, a junction skin's feet were 200 000 looks in
+ * a step the meter called 4 000: 12 to 18 ms in node, 20 ms and more on a phone (iPhone ?perf, "lobule vessels").
+ */
+export const VISIT_W = 1 / 32;
 
 /** One course's kept stretches, as tubes. */
 export function emitCourse(d: PartData, out: WeldCourseOut, o: EmitOpts): void {
@@ -84,6 +90,9 @@ export function emitSkin(d: PartData, skin: WeldSkin, byKey: ReadonlyMap<string,
   const hostArms = skin.arms.map((a) => hostFamily(a.key));
   const arms = skin.arms.map((a) => byKey.get(a.key) ?? null);
   const other = Uint8Array.from([0, 1, 2, 3], (i) => (i < hostArms.length && !hostArms[i] ? 1 : 0));
+  // (each course's foot is looked for only on the stretches that can hold it for a point of this skin, nearRun: the same foot, without walking the whole course for every vertex)
+  const box = boxOf(m.position), runs = new Map<WeldCourseOut, Int32Array>();
+  const runOf = (c: WeldCourseOut): Int32Array => { let r = runs.get(c); if (!r) runs.set(c, r = nearRun(c, box)); return r; };
   const ink: SkinInk | null = d.skins ? { v0: base, n, wt: new Float32Array(4 * n), acr: new Float32Array(4 * n), place: new Float32Array(4 * n), other } : null;
   for (let v = 0; v < n; v++) {
     const x = m.position[3 * v]!, y = m.position[3 * v + 1]!, z = m.position[3 * v + 2]!;
@@ -96,35 +105,40 @@ export function emitSkin(d: PartData, skin: WeldSkin, byKey: ReadonlyMap<string,
     if (ink) skin.arms.forEach((a, i) => {
       if (i > 3) return;
       const c = arms[i], nx = m.normal[3 * v]!, ny = m.normal[3 * v + 1]!;
-      const pr = c ? projectArc(c, x, y) : { tx: 1, ty: 0 };
+      const pr = c ? projectArc(c, x, y, runOf(c)) : { tx: 1, ty: 0 };
       ink.wt[4 * v + i] = wt[i]!; ink.acr[4 * v + i] = -pr.ty * nx + pr.tx * ny; ink.place[4 * v + i] = hostArms[i] ? a.wSeam : (o.altW?.(rho) ?? 0);
     });
     if (d.sw) { const r = m.restR[v]!; d.sw.push(r, r * (o.cong?.(rho) ?? 0)); }
     d.ir?.push(m.restR[v]!);
     if (d.W2) { d.W2.push(o.altW?.(rho) ?? 0); d.M!.push(Math.min(1, Math.max(0, other))); }
     // the flow marks: a through host's run on over the skin where the host owns the vertex
-    let aux = 0, aux2 = 3;
+    let aux = 0, aux2 = 3, hp: { arc: number; tx: number; ty: number } | null = null;
+    // (the host's foot, once a vertex: the marks and the place across read the same one)
+    const onHost = () => (hp ??= projectArc(host, x, y, runOf(host)));
     if (skin.through) {
       let hw = 0;
       skin.arms.forEach((a, i) => { if (a.key === skin.host) hw += wt[i]!; });
       if (hw > 0.5) {
-        const pr = projectArc(host, x, y);
+        const pr = onHost();
         aux = phase + pr.arc;
         const nx = m.normal[3 * v]!, ny = m.normal[3 * v + 1]!;
         aux2 = -pr.ty * nx + pr.tx * ny;
       }
     }
     b.aux.push(aux); b.aux2.push(aux2);
-    if (d.ac) { const pr = projectArc(host, x, y); d.ac.push(-pr.ty * m.normal[3 * v]! + pr.tx * m.normal[3 * v + 1]!); }
+    if (d.ac) { const pr = onHost(); d.ac.push(-pr.ty * m.normal[3 * v]! + pr.tx * m.normal[3 * v + 1]!); }
   }
   for (let i = 0; i < m.index.length; i++) b.idx.push(m.index[i]! + base);
   if (ink) d.skins!.push(ink);
 }
 
-/** Where a point lies along a course (the arc length of its foot on the planned path) and the direction there. */
-export function projectArc(c: WeldCourseOut, x: number, y: number): { arc: number; tx: number; ty: number } {
+/** Where a point lies along a course (the arc length of its foot on the planned path) and the direction there. `run`: the segments to look at (nearRun), in order; absent, all of them. */
+export function projectArc(c: WeldCourseOut, x: number, y: number, run?: Int32Array): { arc: number; tx: number; ty: number } {
   let best = Infinity, arc = 0, tx = 1, ty = 0;
-  for (let i = 0; i < c.pts.length - 1; i++) {
+  const n = run ? run.length : c.pts.length - 1;
+  meshWork.n += n * VISIT_W;
+  for (let k = 0; k < n; k++) {
+    const i = run ? run[k]! : k;
     const a = c.pts[i]!, e = c.pts[i + 1]!, bx = e[0] - a[0], by = e[1] - a[1], bb = bx * bx + by * by;
     let t = bb > 0 ? ((x - a[0]) * bx + (y - a[1]) * by) / bb : 0;
     t = Math.min(1, Math.max(0, t));
@@ -132,4 +146,54 @@ export function projectArc(c: WeldCourseOut, x: number, y: number): { arc: numbe
     if (dd < best) { best = dd; arc = c.arc[i]! + t * (c.arc[i + 1]! - c.arc[i]!); const l = Math.sqrt(bb) || 1; tx = bx / l; ty = by / l; }
   }
   return { arc, tx, ty };
+}
+
+/** The plan-plane box (x0, y0, x1, y1) of a skin's vertices. */
+export function boxOf(pos: ArrayLike<number>): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let v = 0; v < pos.length; v += 3) { const x = pos[v]!, y = pos[v + 1]!; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return [x0, y0, x1, y1];
+}
+const segDist = (px: number, py: number, ax: number, ay: number, bx: number, by: number): number => {
+  const ex = bx - ax, ey = by - ay, ee = ex * ex + ey * ey;
+  const t = ee > 0 ? Math.min(1, Math.max(0, ((px - ax) * ex + (py - ay) * ey) / ee)) : 0;
+  return hyp(px - ax - t * ex, py - ay - t * ey);
+};
+/** Whether a segment meets the box (Liang-Barsky). */
+const meets = (ax: number, ay: number, bx: number, by: number, [x0, y0, x1, y1]: readonly number[]): boolean => {
+  let lo = 0, hi = 1;
+  const dx = bx - ax, dy = by - ay;
+  for (const [p, q] of [[-dx, ax - x0!], [dx, x1! - ax], [-dy, ay - y0!], [dy, y1! - ay]] as const) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > hi) return false; if (r > lo) lo = r; } else { if (r < lo) return false; if (r < hi) hi = r; }
+  }
+  return true;
+};
+/**
+ * The course's segments that can hold the nearest foot of any point in the box, in order. Exact: every point of the box is within `far` of some segment
+ * (the least, over the segments, of the farthest corner: a segment's distance is convex, so its farthest point of the box is a corner), so its nearest segment
+ * lies within `far` of the box, and every segment that close is kept; the order is the course's, so a tie is broken as the whole walk breaks it.
+ */
+export function nearRun(c: WeldCourseOut, box: readonly [number, number, number, number]): Int32Array {
+  const [x0, y0, x1, y1] = box, P = c.pts, n = P.length - 1;
+  const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] as const;
+  let far = Infinity;
+  for (let i = 0; i < n; i++) {
+    const a = P[i]!, e = P[i + 1]!;
+    let m = 0;
+    for (const [cx, cy] of corners) m = Math.max(m, segDist(cx, cy, a[0]!, a[1]!, e[0]!, e[1]!));
+    if (m < far) far = m;
+  }
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[i]!, e = P[i + 1]!;
+    if (meets(a[0]!, a[1]!, e[0]!, e[1]!, box)) { out.push(i); continue; }
+    // (apart from the box: the nearest two points are an end of the segment and the box, or a corner and the segment)
+    const toBox = (px: number, py: number) => hyp(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+    let dmin = Math.min(toBox(a[0]!, a[1]!), toBox(e[0]!, e[1]!));
+    for (const [cx, cy] of corners) dmin = Math.min(dmin, segDist(cx, cy, a[0]!, a[1]!, e[0]!, e[1]!));
+    if (dmin <= far * (1 + 1e-9) + 1e-12) out.push(i);
+  }
+  return Int32Array.from(out);
 }
