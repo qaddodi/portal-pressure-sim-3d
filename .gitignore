@@ -14,3 +14,6 @@ public/anatomy/*.bin.sig
 # (npm run audit writes its zips here when /mnt/project-files is not there)
 audits/
 __pycache__/
+
+# (a stray Python wheel once rode in with a commit; lint refuses big files)
+*.whl

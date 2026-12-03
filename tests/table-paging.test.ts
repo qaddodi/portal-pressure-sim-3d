@@ -10,7 +10,8 @@ import { tableModel } from '../src/ui/talk/table-model.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { floorOf, FLOOR_PX } from '../src/ui/cards/card-fit.ts';
 import { smallestOf, NOT_LETTERING_PX } from '../src/ui/cards/text-floor.ts';
-import { maxPages, pageSpan } from '../src/ui/cards/pages.ts';
+import { maxPages } from '../src/ui/cards/pages.ts';
+import { pageSpan } from '../src/decks/overlay.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 

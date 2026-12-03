@@ -13,7 +13,7 @@ const cssFiles = files.filter((f) => f.endsWith('.css'));
 const srcText = files.filter((f) => /\.(tsx?|js)$/.test(f) && !f.includes('/styles/') && !f.includes('/debug/') && !f.startsWith('src/decks/')).map((f) => readFileSync(f, 'utf8')).join('\n');
 
 /** Classes whose pill paint humanized.css strips. */
-const RETIRED = ['tl-hc', 'tb-hc', 'fd-count', 'pzc-hint', 'pz-miss', 'pzt-r', 'cmp-seg', 'dop-tint', 'cmp-table-btn', 'cmp-banner', 'sh-waitcue', 'sh-glnote', 'pz-val', 'pz-gpill', 'hp-chip', 'cmp-badge', 'fr-pill', 'fr-pillnote', 'fr-mark', 'fr-rc', 'pz-site', 'pz-dz', 'pz-lens-t'];
+const RETIRED = ['fd-count', 'pzc-hint', 'pz-miss', 'pzt-r', 'cmp-seg', 'dop-tint', 'cmp-table-btn', 'cmp-banner', 'sh-waitcue', 'sh-glnote', 'pz-val', 'pz-gpill', 'hp-chip', 'cmp-badge', 'fr-pill', 'fr-pillnote', 'fr-mark', 'fr-rc', 'pz-site', 'pz-dz', 'pz-lens-t'];
 /** Exceptions, each with its reason. None carries a dot beside words. */
 const ALLOWED: Record<string, string> = {
   'zoom-pill': 'a rounded bar of icon buttons (no words, no dot)', 'float-pill': 'a rounded bar of controls', 'sh-pill': 'a plain button',
@@ -86,7 +86,7 @@ const ROUND_ALLOWED: Record<string, string> = {
   '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };
-const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.pzk-n', '.ms-dot', '.hvpg-steps', '.instr-tab', '.tr-pips', '.dk-obj'];
+const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.hvpg-steps', '.instr-tab', '.tr-pips', '.dk-obj'];
 const px = (v: string): number | null => { const m = /^([\d.]+)(px|em)$/.exec(v.trim()); return m ? (m[2] === 'px' ? +m[1]! : +m[1]! * 14) : null; };
 
 test('no small round mark (dot bullet, ring, numbered circle, pip) the app makes is drawn, except the listed controls and figure marks', () => {

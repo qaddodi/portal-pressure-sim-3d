@@ -61,7 +61,6 @@
 .tv .tf-card > .tf-in { transform: translateY(-14px); transition: transform var(--d-surface) var(--ease); }
 .tv .tf-card[data-row="true"] > .tf-in { transform: none; }
 @media (prefers-reduced-motion: reduce) { .tv .tf-card, .tv .tf-card > .tf-in { transition: none; } }   /* (the bracket row: 14 px of the figure's top, eased in and out with the narrowing it labels) */   /* (the figure's own height from its width, 41 px + 13 mm of vein at 8 + 2 × 1.3 cm across, so the card has its full height from its first paint and the camera's room is measured once: figLayout) */
-.stent-editor .se-row { position: relative; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; min-height: 64px; padding: 9px 10px 9px 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; font: inherit; isolation: isolate; -webkit-tap-highlight-color: transparent; }
 
 /* The vessel card's actions: one row of equal columns, each icon attached to its word and centred in its column (Remove, Doppler, IR), whatever their number. */
 .ac-panel:has(> .tv) + .ac-as .ac-btn { justify-content: center; margin: 0; padding: 10px 2px; min-height: 44px; gap: 5px; }
@@ -78,7 +77,6 @@
 @media (max-height: 430px) { .tv .tf-card { display: none; } }
 
 /* ── app-07-floating.css ── */
-html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot-screen, 8px) - var(--sheet-gap, 8px))) 0); }
 
 /* ── app-08-cards.css ── */
 .ab-tile { display: grid; align-content: start; gap: 1px; min-width: 0; margin: 0; padding: 6px 10px 7px; border-radius: var(--r-control); background: var(--surface-2); transition: opacity var(--d-small) var(--ease); }
@@ -92,7 +90,6 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 
 
 /* The talk bar's beat strokes (2D .pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none); 2D's rule stays in the copy, so here it is inert and never a full-width bar. */
-.pzb-pips { position: static; display: none; }
 
 /* ── the menu's rows and groups fade and give their room back (ui/fade.tsx) instead of [hidden] display swaps ── */
 /* a row is wrapped in .um-li-in (the li is the collapsing grid), which takes the li's own layout and the rules that named the li as the row's parent */
@@ -130,15 +127,10 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    2D sized a stacked card's pictures by the card's WIDTH (60cqi: an upright iPad's Doppler a third of the screen) and a floating one's by pzh multiples that differed per instrument (FibroScan 42, vitals 26, HVPG 24).
    Here every picture reads the one table; `--pz-fit` (the card's zoom to its room) still scales it. A phone on its side (.low) keeps its own short boxes, and the Doppler report no longer adds `--dop-free` on top. */
 .app.presenting .pz.stack.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: var(--pz-chart-px); }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] .fibroscan-box,
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="vitals"] .vitals-box,
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon .hvpg-box,
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] .fibroscan-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon .hvpg-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="doppler"] .dop-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1) + var(--dh-freed, 0px)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }   /* (the title's row, given to the monitor) */
 .pz.low.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="doppler"] .dop-box { height: calc(120px + var(--dh-freed, 0px)); }   /* (a phone on its side keeps its own short box, and takes the row too) */
 /* (the plane in a data card: the table height too, held to the card's room as before; the 2D rules sized it by the card's width on a stacked screen and 30 pzh on a floating one) */
-.deck-ui.deck-ui.deck-ui.deck-ui:not(.low):not(.stack) .pze-plot.pze-incard:not(.pze-short) { height: min(calc(var(--pz-chart-px) * var(--pz-fit, 1)), max(120px, calc(var(--pz-room, 9999px) - 5.5em))); }
-.deck-ui.deck-ui.deck-ui.deck-ui.stack:not(.low) .pze-plot.pze-incard:not(.pze-short) { height: min(calc(var(--pz-chart-px) * var(--pz-fit, 1)), max(150px, var(--pz-ph, 9999px))); aspect-ratio: auto; }
 
 /* A docked action card stands over the dock (--card-occ, Shell.tsx): the zoom pill rides above it by its own transform, as it does above a Tests sheet (--sheet-h); the note does the same in shell.css (23 Nov, Mohammad: the note covered the card's rows) */
 /* (and over a case's bar by its lift, case/case.css) */

@@ -85,51 +85,18 @@
 /* V28, the plane (visual-plane.js): drawn at its element's own pixels, its words at the caption size. The zones are flat tints
    of the rating colours, clear green, amber and red as the tiles' scale bars (deep tints in the dark themes, where a thin amber
    over navy reads as olive), their words 4.5:1 or more on them; a deck's own box is a dashed outline; the case in the card is a
-   ring that eases. */
-.pze-planewrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: center; align-content: center; align-self: center; width: 100%; }   /* (align-content and align-self: the plot and its key are one block, centred in the card's free room: left to stretch, the grid shared the spare height between its rows and opened a gap above the key, 18 Nov 2026) */
-.pz.stack .pze-planewrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* (a plane whose zones name themselves: the plot takes the key's width too) */   /* (an iPhone's plot is too narrow for every zone's words: the key stays under it) */
-.pze-plot { position: relative; width: 100%; height: calc(44 * var(--pzh)); min-height: 240px; font-size: var(--s-cap); }   /* (a summary's plot is an illustration: lower than the 52 it was, so its card stands smaller on every side, Mohammad 29 Oct) */
-.pz.stack .pze-plot { height: auto; aspect-ratio: 1.15; min-height: 0; }
-.pze-plot.pze-incard { height: min(clamp(200px, calc(30 * var(--pzh)), 360px), max(120px, calc(var(--pz-room, 9999px) - 5.5em))); min-height: 0; font-size: var(--ch-cap, var(--s-cap)); }   /* (never taller than the card's room less the key and the reading under it, --pz-room, presenter-zoom.js toolRoom) */
-.pz.stack .pze-plot.pze-incard { height: min(calc(clamp(210px, 66cqi, 300px) * var(--pz-fit, 1)), max(150px, var(--pz-ph, 9999px))); aspect-ratio: auto; }
-.pz.low .pze-plot.pze-incard { height: 132px; }   /* (a plane whose zones name themselves has no key under it in the card: the plot takes the key's room) */
+   ring that eases. */   /* (align-content and align-self: the plot and its key are one block, centred in the card's free room: left to stretch, the grid shared the spare height between its rows and opened a gap above the key, 18 Nov 2026) */   /* (a plane whose zones name themselves: the plot takes the key's width too) */   /* (an iPhone's plot is too narrow for every zone's words: the key stays under it) */   /* (a summary's plot is an illustration: lower than the 52 it was, so its card stands smaller on every side, Mohammad 29 Oct) */   /* (never taller than the card's room less the key and the reading under it, --pz-room, presenter-zoom.js toolRoom) */   /* (a plane whose zones name themselves has no key under it in the card: the plot takes the key's room) */
 /* (17 Nov 2026, Mohammad: the HVPG against PPG chart "doesn't need to be that tall". compact: wide and low, the plot about twice as wide as high: a summary's lower than the zones' 44 and an iPhone's 1.2 wide to 1 high, where six or seven names must still find room; the card's about 60 % of the height it had.) */
-.pze-plot.pze-short { height: calc(34 * var(--pzh)); min-height: 200px; }
-.pz.stack .pze-plot.pze-short { height: auto; aspect-ratio: 1.2; min-height: 0; }
-.pze-plot.pze-incard.pze-short { height: clamp(130px, calc(19 * var(--pzh)), 220px); min-height: 0; }
-.pz.stack .pze-plot.pze-incard.pze-short { height: min(calc(clamp(140px, 44cqi, 190px) * var(--pz-fit, 1)), max(110px, var(--pz-ph, 9999px))); aspect-ratio: auto; }
-.pz.low .pze-plot.pze-incard.pze-short { height: 110px; }
-.pze-plot :is(svg, .ic) { position: absolute; inset: 0; display: block; overflow: visible; }
 /* (The indeterminate zone, "CSPH unclear", in a stronger amber than the other zones' tints, so it reads as its own band in both themes.) */
 /* A scatter's axes (a plane with no zones, visual-plane.js axesFrame and axesMarks): the app's chart panel under hairline gridlines at the
    numbers, an axis line on the left and along the foot with a short tick at each number, the diagonal a step stronger than the grid so
-   it still reads as the line that matters. Inside it the halos round words are the panel's own tone, as in every chart panel. */
-.pz.stack .pze-plot.pze-axes { aspect-ratio: .94; }   /* (an iPhone's plot is taller than the zones' 1.15: the axes take their rows and columns out of it, and the dots of Schistosomiasis and a clot, 1.2 mmHg apart each way, must stay clear of each other) */
+   it still reads as the line that matters. Inside it the halos round words are the panel's own tone, as in every chart panel. */   /* (an iPhone's plot is taller than the zones' 1.15: the axes take their rows and columns out of it, and the dots of Schistosomiasis and a clot, 1.2 mmHg apart each way, must stay clear of each other) */
 /* (His G2 look, 27 Oct: no axis lines, the plot's rounded edge is the axis; the numbers and the axes' names stand on the plot, a cut-off's number full and the rest and the names quieter. They carry no outline: the 55 % black one the FibroScan readings wear on a picture smeared these in the card's own dark text on a light card, Mohammad 29 Oct; the cut-off lines break behind them instead, visual-plane.js.) */
 /* (The points come in one after the other, faded in by the picture, visual-plane.js: a CSS animation on the hidden model read as nothing, so the points never showed, 2 Nov.) */
 /* (The patient's trail on the card, a tool's trail: Mohammad, 1 Nov, mock B. Hollow rings where he stood on the slides before, their
-   short names beside them, and a thin line through them that is drawn on behind the dot as it glides. It eases in once.) */
-.pze-ckey { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--ch-cap, var(--s-cap)); color: var(--text-2); }
-.pze-ckey li { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
-.pze-ckey i { width: .8em; height: .8em; border-radius: 2px; background: var(--surface-3); }
-.pze-ckey li[data-tone="ok"] i { --c: var(--ok); } .pze-ckey li[data-tone="mid"] i { --c: var(--caution); } .pze-ckey li[data-tone="hi"] i { --c: var(--danger); } .pze-ckey li[data-tone="ppg"] i { --c: var(--tr-hv); } .pze-ckey li[data-tone="hvpg"] i { --c: var(--ramp-violet); } .pze-ckey li[data-tone="both"] i { --c: var(--ramp-wine); }
-.pze-ckey li[data-tone] i { background: color-mix(in srgb, var(--c, var(--text-3)) 18%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, var(--text-3)) 55%, transparent); }
-.pze-ckey li[data-tone="ok"] i { background: var(--pze-ok); } .pze-ckey li[data-tone="mid"] i { background: var(--pze-mid); } .pze-ckey li[data-tone="hi"] i { background: var(--pze-hi); } .pze-ckey li[data-tone="ppg"] i { background: var(--pze-ppg); } .pze-ckey li[data-tone="hvpg"] i { background: var(--pze-hvpg); } .pze-ckey li[data-tone="both"] i { background: var(--pze-both); }   /* (the plot's own fills) */
-.pze-ckey li.pze-bx i { background: none; border: 1.5px dashed var(--text-2); }
-.pze-read { margin: 4px 0 0; font-size: var(--ch-cap, var(--s-cap)); color: var(--text-2); font-variant-numeric: tabular-nums; text-align: center; }
-.pze-key ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pze-key li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6em; align-items: baseline; padding: .5em .8em; border-radius: 12px; background: var(--surface-2); font-size: var(--s-cap); }
-.pze-key li i { grid-row: span 2; width: .9em; height: .9em; border-radius: 3px; background: var(--surface-3, var(--border)); align-self: center; }
-.pze-key li[data-tone="ok"] i { background: var(--pze-ok); } .pze-key li[data-tone="mid"] i { background: var(--pze-mid); } .pze-key li[data-tone="hi"] i { background: var(--pze-hi); } .pze-key li[data-tone="ppg"] i { background: var(--pze-ppg); } .pze-key li[data-tone="hvpg"] i { background: var(--pze-hvpg); } .pze-key li[data-tone="both"] i { background: var(--pze-both); }
-.pze-key li.pze-bx i { background: none; border: 1.5px dashed var(--text-2); }
-.pze-key b { font-size: var(--s-lab); color: var(--text); }
-.pze-key span { color: var(--text-2); }
-.pz.stack .pze-key li { padding: .35em .7em; }
+   short names beside them, and a thin line through them that is drawn on behind the dot as it glides. It eases in once.) */   /* (the plot's own fills) */
 
-/* V16, the table column (col-wave.js). */   /* (room above and below the trace: a flat line at the scale's edge, a pulse's peak, never sits on a row's rule) */   /* (the trace ends clear of the table's edge, as far in as the row names start on the left, on every size) */
-.pze-wbox { display: block; width: 6.5em; max-width: 100%; min-width: min(4em, 100%); height: 1.8em; margin-inline: auto; }
-.pz:not(.stack):not(.low) .pze-wbox { width: 14em; min-width: min(8em, 100%); height: clamp(40px, 2.2em, 56px); }   /* (a wide screen's trace fills its column and is tall enough to read: 40 to 56 px) */
-.pze-wbox.pze-in { animation: crossfade var(--d-surface) var(--ease) both; }   /* (the trace's box and the GPU's picture over it, col-wave.js) */
+/* V16, the table column (col-wave.js). */   /* (room above and below the trace: a flat line at the scale's edge, a pulse's peak, never sits on a row's rule) */   /* (the trace ends clear of the table's edge, as far in as the row names start on the left, on every size) */   /* (a wide screen's trace fills its column and is tall enough to read: 40 to 56 px) */   /* (the trace's box and the GPU's picture over it, col-wave.js) */
 
 /* ── Package E: end ── */
 
@@ -167,7 +134,6 @@
 .gs[hidden] { display: none; }
 .gs b { color: var(--text); font-weight: 600; }
 .gs i { font-style: normal; }
-.gs-trk { position: relative; height: var(--gs-bar); border-radius: .3em; background: var(--gs-slot); }
 /* (The plate holds the lymph gauge's slot, with a little air above and below it for the limit's tick; the parts and the tick are a
    model the GPU draws over it: tool-fluid.js span(). The slot here is only its place and its size.) */
 /* (the push and the pull are arrows meeting at the wall: a point on each, drawn in the tug's model) */
@@ -357,7 +323,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 /* Slide charts drawn on the GPU (svg-gl.js): the picture exactly over the chart's box (nothing past it: overflow would shrink the card's
    fit), and the model it is drawn from hidden. */
 :where(.svg-gl-box) { position: relative; }   /* (no weight: a box the stylesheet places absolutely, the ladder's chart, stays so, and holds the picture all the same) */
-.svg-gl, .svg-gl + .trace-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; object-fit: contain; object-position: 0 0; }   /* (a picture drawn for another box shape, while its box changes under it (a card tucking, a fold), keeps its own shape and is drawn again, never stretched: the GUT TO HEART names stretched three times as tall, Mohammad's iPhone, 3 Nov 2026) */
+.svg-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; object-fit: contain; object-position: 0 0; }   /* (a picture drawn for another box shape, while its box changes under it (a card tucking, a fold), keeps its own shape and is drawn again, never stretched: the GUT TO HEART names stretched three times as tall, Mohammad's iPhone, 3 Nov 2026) */
 
 /* Words that change while they show, drawn on the GPU over their own box (gl-words.js): the page's own words are made clear while the
    picture shows the new ones, and take them back once they hold still. The picture reaches a little past the box (never past a clipping
@@ -422,8 +388,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
    them ([data-gl]); until then, and where it cannot, they keep the fill, ring and shadow above. */
 .menu, .umenu, .why-pop { --gl-tint: var(--glass-tint); }
 :root:root :is(.menu, .umenu, .why-pop)[data-gl] { background: none; box-shadow: none; }
-/* A menu opened from inside a card lies over that card's words and pictures, which the page draws above the figure's canvas where the frost is: the GPU leaves it out (menu-glass.js live) and it keeps a plain fill (main.js cardsAway). */
-.tooltip { --gl-tint: var(--glass-tint); }   /* (the one glass, a card's, its words the text's ink: unification audit 13, 13 Nov 2026; a dark tip with light words before) */
+/* A menu opened from inside a card lies over that card's words and pictures, which the page draws above the figure's canvas where the frost is: the GPU leaves it out (menu-glass.js live) and it keeps a plain fill (main.js cardsAway). */   /* (the one glass, a card's, its words the text's ink: unification audit 13, 13 Nov 2026; a dark tip with light words before) */
 /* The main menu's preview card, the dialogs and the search palette are frosted GPU glass too (menu-glass.js). Their sticky head keeps no fill of its own over it. */
 .um-pv, .modal, .pal { --gl-tint: var(--glass-tint); }
 :root:root :is(.um-pv, .modal, .pal)[data-gl] { background: none; box-shadow: none; }
@@ -432,7 +397,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 :root:root .modal > header { background: color-mix(in srgb, var(--surface) 92%, transparent); }   /* (sticky: nearly solid, so scrolled rows do not show through it)  */
 /* Before the GPU has drawn a menu's glass (its first frames, and wherever it cannot) the fill is already the glass's own tint, so nothing changes when the frost lands under it:
    no solid-to-glass flash (Mohammad, 4 Nov 2026, "when the menus first appear they still flicker"). Blur effect off keeps the solid fill above. */
-:root:not([data-noglass]) :is(.menu, .umenu, .why-pop, .um-pv.on, .modal, .pal, .tooltip):not([data-gl]) { background: var(--gl-tint); }
+:root:not([data-noglass]) :is(.menu, .umenu, .why-pop, .modal, .pal):not([data-gl]) { background: var(--gl-tint); }
 
 /* Frame-rate counter (fps-counter.js): bottom-left, over everything, never takes a tap. */
 .fps-counter { position: fixed; left: max(8px, var(--safe-l)); bottom: max(8px, var(--safe-b)); z-index: 9999; pointer-events: none; display: flex; align-items: baseline; gap: 3px; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--text, white); }

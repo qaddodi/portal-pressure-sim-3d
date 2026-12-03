@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseSettings, DEPTH_KEYS, DEFAULTS, FIGURE_SETTINGS_VERSION } from '../src/state/settings.ts';
 import { LITE_KEYS } from '../src/state/lite.ts';
 import { PRESET_KEYS } from '../src/state/figure-presets.ts';
-import { BLOOD_DEFAULT, BLOOD_MENU } from '../src/scene/blood/options.ts';
+import { BLOOD_DEFAULT } from '../src/scene/blood/options.ts';
 import { FLAGS } from '../src/ui/debug/flags.ts';
 import { VESSEL_FS, VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS, SKIN_VS } from '../src/scene/vessels/skin/shaders.ts';
@@ -46,7 +46,6 @@ test('there is no Blood streaks switch anywhere: not in Settings, not in Lite, n
   assert.ok(!(PRESET_KEYS as readonly string[]).includes('particles'));
   assert.ok(!('particles' in DEFAULTS));
   assert.ok(!('keyStreaks' in BLOOD_DEFAULT));
-  assert.ok(!BLOOD_MENU.some((m) => m.rows.some((r) => String(r[0]).toLowerCase().includes('streak'))));
   assert.ok(!FLAGS.some((f) => f.id === 'dust' || f.alias === 'dust'));
 });
 

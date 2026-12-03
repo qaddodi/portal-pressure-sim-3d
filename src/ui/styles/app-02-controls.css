@@ -91,9 +91,8 @@
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
    outline); vessels are tubes (dark casing + pressure-colored lumen) drawn over them. */
 .organ-liver { color: var(--organ-liver); } .organ-stomach { color: var(--organ-stomach); }
-.organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); } .organ-kidney-l { color: var(--organ-kidney); }
+.organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); }
 .organ-heart { color: var(--organ-heart); }
-.org-line { fill: none; stroke: color-mix(in srgb, currentColor 80%, var(--shade-ink)); stroke-width: 1.2; stroke-opacity: .6; stroke-linejoin: round; }
 .ghost:not(.btn) { pointer-events: none; }   /* the figure's ghost layer; never the ghost buttons */
 /* Congestion (organ picks, 20 Oct, "even dusk"): an even dusky tone over the liver and the pale islands round the portal tracts. */
 .lv-cong { fill: var(--lv-cong-base); fill-opacity: var(--lv-cong-base-a); }
@@ -111,7 +110,6 @@
 /* Nothing in the figure takes the pointer: vessels and organs are picked in script on their own numbers (stage.js hitVessel,
    organAt), so the browser never hit-tests the paths under it. The keyboard's item glows on the GPU (figKeys). */
 #world :is(g, path, circle, ellipse, rect, use, line, polyline, polygon, text) { pointer-events: none; }
-.organ-heart-ra { color: color-mix(in srgb, var(--organ-heart) 80%, var(--shade-ink)); }
 /* Data layers and a selection step the anatomy back (#organs, #backdrop) with the GPU's values, eased on its clock: stage.js
    syncOrganDim, an SVG filter, since WebKit draws no CSS filter functions on SVG elements. */
 /* Background plane: the diaphragm (no body-cavity shading). */
@@ -121,7 +119,6 @@
 .lit-lo { stop-color: var(--lit-lo-ink); stop-opacity: var(--lit-lo); }
 /* (The circuit's map (its dot grid in --map-dot, its tinted zones in --text at .028, a slide's lit zone in --accent at .09) and its station
    dots (--stage-bg under a 1.6 ring in --text) are drawn by the GPU from the tokens: stage.js MAP, syncMapInk; veins-gl.js mapAt.) */
-.ligature { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .suture-thread { fill: none; stroke: var(--suture-thread); stroke-width: .75; stroke-linecap: round; stroke-linejoin: round; }   /* (a thin dark edge under the thread, so it reads on any vessel colour) */   /* (a dot: a path of nearly no length with round caps, so the marks' painter draws it as a disc) */
 .suture { fill: none; stroke: var(--text); stroke-opacity: .7; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .clamp { fill: var(--text); fill-opacity: .82; }   /* (a stent's waist length, a hairline bracket along it that is one of the narrowing's own marks: stage-transitions.js stentBracket) */
@@ -135,14 +132,9 @@
 .band-ring { fill: none; stroke: var(--dev-platinum, var(--stent-metal)); stroke-width: 2.4; stroke-linejoin: round; }   /* (a device colour, not text ink: the device material --dev-platinum, the stent's metal until that is set) */
 /* The tamponade tube's balloons (the gastric one in the stomach, drawn up against the cardia; the esophageal one on it) look like the HVPG wedge balloon (veins-gl.js mode 5): latex (--dev-latex, a fuller fill on the light looks: --dev-latex-a), clear in the middle, denser at the rim, on a rim in --dev-latex-edge; the tube is the catheter's polymer (--dev-poly) and its marker bands platinum */
 .balloon-hi ellipse { fill: var(--white); fill-opacity: .28; }
-.balloon-marker { fill: var(--dev-platinum); }
-/* The traction: a thin arrow up the esophagus's side as the tube is drawn up, in the treatment colour the slides' marks use */
-.balloon-pull-line { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.balloon-pull-head { fill: var(--accent); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }   /* a soft meniscus band, not a hard rule */
+/* The traction: a thin arrow up the esophagus's side as the tube is drawn up, in the treatment colour the slides' marks use */   /* a soft meniscus band, not a hard rule */
 /* (Round joins on the overlays' strokes: the figure's GPU painter draws round joins only, so a sharp one kept the group, and every
    group above it, on SVG (2 Nov 2026, "Move everything to GPU"). Their segments are single strokes or smooth curves: nothing shows.) */
-.stent-guide { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; }
-.stent-guide.invalid { stroke: var(--danger); }
 /* The stent as a device (look T2, 13 Nov 2026, stent-mesh.js stentLookD): gold wires placed round the tube (their widths and the far half's
    opacity are on each path, in world units), a white ePTFE graft cut into fills by light level (each fill's opacity on its path: white where
    the light falls, nearly clear on the shaded side), a bright core along the lit part of each near wire, and the gold marker band and tab.
@@ -276,20 +268,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .vitals .bad b { color: var(--danger-ink); }
 
 /* ── Popovers, menus, modals, toasts ────────────── */
-.tooltip {
-  position: fixed; left: 0; top: 0; /* (placed by translate from JS) */ z-index: var(--z-toast); pointer-events: none; background: var(--surface); color: var(--text); padding: 6px 10px 7px; border-radius: var(--r-control);
-  font-size: var(--fs-12); font-weight: 500; max-width: min(300px, calc(100vw - 16px)); line-height: 1.45; letter-spacing: .005em; box-shadow: var(--shadow-2);
-  /* It eases in a few pixels from its button's side (--tip-x/-y) and leaves at once in place, so a pointer moving along a row never trails tips. */
-  --tip-x: -4px; --tip-y: 0px; opacity: 0; transform: translate(var(--tip-x), var(--tip-y));
-  transition: opacity var(--d-flip) var(--ease-in), transform 0s linear var(--d-flip);
-}
-.tooltip.one-line { white-space: nowrap; }
-.tooltip[data-side="left"] { --tip-x: 4px; }
-.tooltip[data-side="bottom"] { --tip-x: 0px; --tip-y: -4px; }
-.tooltip[data-side="top"] { --tip-x: 0px; --tip-y: 4px; }
-.tooltip.show { opacity: 1; transform: none; transition: opacity var(--d-flip) var(--ease-arrive), transform var(--d-small) var(--ease-arrive); }
-@media (prefers-reduced-motion: reduce) { .tooltip, .tooltip.show { transform: none; } }
-.tooltip kbd { font: 500 var(--fs-12) var(--font-mono); opacity: .72; margin-left: 8px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 32%, transparent); }
 .menu {
   position: fixed; left: 0; top: 0; /* (placed by translate: util.js popover) */ z-index: var(--z-popover); min-width: 180px; max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r)); padding: 8px; border-radius: var(--r-sheet); background: var(--surface); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline);
   display: flex; flex-direction: column; gap: 1px; animation: scale-settle var(--d-flip) var(--ease);
@@ -389,9 +367,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .waterfall { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 /* A name is never cut with an ellipsis (its words would live only in a tooltip a finger cannot show, and a larger text size cut the desktop's too): a long one ("Chronic splanchnic vasodilation") takes a second line. */
 /* A phone's Why? is 334 px of room inside its padding, 126 px of it for the name at the full 132 px bar: the bar and the number take less. */
-.skeleton { position: relative; overflow: hidden; height: 10px; border-radius: 4px; background: var(--surface-2); margin: 8px 0; }
 /* (The sheen is a band of its own sliding by transform, the compositor's: no background position is animated.) */
-.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--surface-3), transparent); transform: translateX(100%); animation: shimmer 1.2s linear infinite; pointer-events: none; }
 @keyframes shimmer { to { transform: translateX(-100%); } }
 
 .modal-back { position: fixed; inset: var(--modal-top, 0px) 0 var(--modal-kb, 0px) 0; z-index: var(--z-dialog); display: none; place-items: center; padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }

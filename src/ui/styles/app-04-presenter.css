@@ -17,7 +17,6 @@
 #labels .lb.term .lb-name, #labels .lb.term .lb-val, #labels .lb.term .lb-unit, #labels .lb.term .lb-delta { fill: var(--term); }
 #labels .lb.term .lb-name { font-weight: 700; }
 /* A slide that lights terms: the stations it does not light, and their leaders, dim to 35 % and keep their places (V-LIT-3). */
-.app.presenting #labels .lb.unlit { opacity: var(--label-dim); }
 .app.presenting #labels .lb { animation: crossfade var(--d-surface) var(--ease) backwards; }
 .app.presenting #stageView { touch-action: none; }   /* no browser pan or pinch on the figure; the slide swipe reads touch events */
 .app.presenting .stage-credit { z-index: calc(var(--z-hud) + 1); }   /* over the slide's veil (outline slides); src/ui/credit.js keeps it clear of the cards */   /* (set with the black screen's own .on, presenter.js toggleBlack) */
@@ -333,7 +332,6 @@
 .pzt-d { font: 600 var(--s-cap)/1.25 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 .pzt-d[data-way="good"] { color: var(--ok-ink); }
 .pzt-d[data-way="bad"] { color: var(--danger-ink); }
-.pz-col { display: block; width: min(100%, 460px); height: auto; overflow: visible; font: 600 var(--s-cap) var(--font-ui); }
 .pz-lapse { display: flex; align-items: center; gap: .8em; font: 600 var(--s-lab)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
 /* (The words beside the bar may wrap: "Distal splenorenal shunt (DSRS) → Four months later" is one line nowhere narrower than 352 px, and a nowrap box that wide stood 15 px past
    an iPhone's card with the bar squeezed to nothing. The hidden widest copy (.pzv-s) wraps the same way in the same cell, so the row's height still never changes as the live words do.

@@ -47,13 +47,11 @@ test('the file is named for what it shows', () => {
   assert.equal(figureFileName('Circuit view', null), 'portal-pressure-circuit-view.png');
 });
 
-test('wired: Copy and Save figure (no menu holds them now, 1 Dec; the code stays); the stage is drawn at 2x in the one task and put back; the key, cards and probes are all read; nothing runs per frame', () => {
+test('wired: Save figure (no menu holds it now, 1 Dec; the code stays; the Copy figure function is gone, 3 Dec); the stage is drawn at 2x in the one task and put back; the key, cards and probes are all read; nothing runs per frame', () => {
   const dom = readFileSync('src/ui/shell/figure-image-dom.ts', 'utf8');
   assert.match(dom, /PICTURE_SCALE = 2/);
   assert.match(dom, /querySelectorAll\('\.lb-layer'\)/, 'every label layer: names, probes, the key (the cards are in the first)');
   assert.ok(!/preserveDrawingBuffer|requestAnimationFrame/.test(dom));
-  assert.match(dom, /new CI\(\{ 'image\/png': picture \}\)/, 'the clipboard item is made inside the click, holding a promise');
-  assert.ok(dom.indexOf('const picture = figurePicture()') < dom.indexOf('navigator.clipboard.write'));
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
   assert.match(stage, /gl\.setPixelRatio\(s\); cel\.render\(gl\);/);
   assert.match(stage, /finally \{ gl\.setPixelRatio\(rest\); cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');

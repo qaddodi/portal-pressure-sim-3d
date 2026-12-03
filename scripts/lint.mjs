@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // `npm run lint`: the files nobody may hand-edit, then the project's rules over src/ (scripts/lint-rules.mjs, one pass, about a second).
 // Each rule has an allowance in scripts/lint-allow.json: more hits than that fails; fewer is a prompt to lower it (`node scripts/lint.mjs --update` does).
-import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { checkFrozen } from './frozen.mjs';
+import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape } from './lint-rules.mjs';
 
@@ -19,6 +20,25 @@ for (const f of ['AGENTS.md', 'CLAUDE.md', 'index.html']) if (!existsSync(join(r
 let tracked = [];
 try { tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => /\.(m?[jt]sx?|json|css|html|md|ya?ml|glsl|vert|frag|txt)$/.test(f) && existsSync(join(root, f))); } catch { /* (no git: the check is skipped) */ }
 for (const f of tracked) { const at = conflictMarkers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: unresolved merge conflict markers at line ${at.slice(0, 5).join(', ')}`); }
+
+// A big file that is not an asset (a Python wheel rode in with a commit, 55 MB, 2 Dec): nothing outside public/ and art/ may be tracked above MAX_PLAIN_BYTES. No allowance; put real assets in public/ or art/.
+const MAX_PLAIN_BYTES = 2 * 1024 * 1024;
+try {
+  for (const f of execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean)) {
+    if (f.startsWith('public/') || f.startsWith('art/') || !existsSync(join(root, f))) continue;
+    const size = statSync(join(root, f)).size;
+    if (size > MAX_PLAIN_BYTES) problems.push(`${f}: ${(size / 1048576).toFixed(1)} MB is over the ${MAX_PLAIN_BYTES / 1048576} MB limit for a file outside public/ and art/ (a stray download? remove it and ignore its type in .gitignore)`);
+  }
+} catch { /* (no git: the check is skipped) */ }
+
+// Reachability (dead-code audit 3 Dec): a code file under src/ that src/entry.ts cannot reach must be on tests/unreachable-allow.json (frozen: it only loses names). Wire the file in, or delete it.
+try {
+  const srcFiles = execFileSync('git', ['ls-files', '-z', 'src'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => f && existsSync(join(root, f)));
+  const reach = reachability(srcFiles, (f) => readFileSync(join(root, f), 'utf8'));
+  const verdict = judgeReach(reach.dead, readAllowed(root));
+  for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${reach.importers.get(f).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
+  if (verdict.stale.length) console.log(`lint: ${verdict.stale.length} file(s) on tests/unreachable-allow.json are reachable or gone now (${verdict.stale.slice(0, 3).join(', ')}): run node scripts/reachability.mjs --write and commit it`);
+} catch { /* (no git: the check is skipped) */ }
 
 // Every tracked stylesheet must be well-formed: one cut off mid-rule fails the production build ("Unclosed block") although nothing else notices.
 for (const f of tracked) if (f.endsWith('.css')) for (const p of cssProblems(readFileSync(join(root, f), 'utf8'))) problems.push(`${f}:${p.line}: ${p.message} (the build's CSS parser would stop here)`);

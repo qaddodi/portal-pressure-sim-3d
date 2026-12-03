@@ -163,9 +163,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* The card's details (17 Nov 2026, card-details.js): the face slides away and this slides in, in the same box, so the card's height never changes; a view taller than the box scrolls
    up and down inside it (never sideways), under a head that stays. Its head is the face's name row: the same type, the way back where the chevron was. */
 .ac-details[inert] { pointer-events: none; }   /* (the face under the details, once it has slid out: card.js openDetails) */
-.ad-back { display: flex; align-items: baseline; flex: 0 1 auto; min-width: 0; gap: 2px; margin: -4px 0 -4px -6px; padding: 4px 6px 4px 2px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 600 17px/1.25 var(--font-ui); letter-spacing: -.005em; text-align: left; cursor: pointer; }
-.action-card.docked .ad-back { font-size: 16px; }
-.ad-back .ic { flex: none; align-self: center; width: 16px; height: 16px; color: var(--text-3); }
 .ad-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .ad-scroll::-webkit-scrollbar { display: none; }
 .ad-scroll > :first-child { margin-top: 0; }
@@ -400,11 +397,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 @media (hover: hover) { .menu-credit { --hv-bg: var(--surface-2); } .menu-credit:hover::before { opacity: 1 } }
 
 /* Command palette */
-.pal-back { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; justify-content: center; align-items: flex-start; padding: calc(12vh + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
-.pal-back[hidden] { display: none; }
-.pal-back { animation: crossfade var(--d-small) var(--ease); }
-.pal-back.leaving { pointer-events: none; animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
-.pal-back.leaving .pal { animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
 /* (The veil over the figure is the palette's own outer shadow, not a background of .pal-back: the palette's frost is drawn in the figure's canvas, which lies UNDER this layer, so a full-page veil dimmed the palette's glass with the scene
    (Mohammad, 7 Nov 2026: "when I hit / the menu is dim"). A shadow is never painted under its own box, so the glass is lit and the veil is on everything around it, following the box's rounded corners, size and fade with no script.) */
 .pal { --pal-veil: 0 0 0 100vmax var(--scrim); width: min(620px, 100%); background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline), var(--pal-veil); overflow: hidden; animation: scale-settle var(--d-small) var(--ease); }
@@ -435,11 +427,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* (13 Nov 2026, menu recs P3) Over the thumb dock (an upright phone or iPad) Search is a sheet like the tabs beside it: it rests 8 px above the dock,
    or on the keyboard when it is up (--pal-kb, palette.js), rises from behind the dock and sinks back in 240 ms, has a close button, dims nothing
    (the dock and the figure stay as they are, like the other sheets), and keeps one height while it is open. The dock below it stays live. */
-html.thumb-ui .pal-back { bottom: max(0px, calc(var(--thumb-occ, 0px) - 8px)); align-items: flex-end; overflow: clip; animation: none;   /* (clip, not hidden: a hidden box is still a scroller, and the focus in the tap scrolled it 117 px to show the field while the sheet rose, then it snapped back as it landed) */
- 
-  padding: calc(8px + var(--safe-top)) calc(6px + var(--safe-r)) max(8px, calc(var(--pal-kb, 0px) + 16px - var(--thumb-occ, 0px))) calc(6px + var(--safe-l)); }
 html.thumb-ui .pal { --pal-veil: 0 0 0 0 transparent; width: 100%; animation: none; }   /* (it rises from behind the dock on the page's frames, palette.js and sheet-ride.js, so its glass and its words move as one) */
-html.thumb-ui .pal-back.leaving { animation: none; }
 html.thumb-ui .pal-top { padding: 4px 4px 4px 14px; }
 html.thumb-ui .pal-x { display: inline-flex; width: 44px; height: 44px; flex: none; }
 html.thumb-ui .pal-list { height: max(120px, min(46svh, calc(var(--pal-vh, 100svh) - var(--safe-top) - 96px))); max-height: none; }
@@ -580,12 +568,6 @@ button.finding { cursor: pointer; }
 /* The names, their leaders, pills and the legend drawn by the GPU (caption-gl.js) on a canvas under the names' page model, inside the
    names' layer, so the layer's own fades (the view opening, a slide's hush) are the compositor's on the GPU picture. The model stays for
    screen readers and for what reads its boxes, clear and still: its looks are read from it between frames, so nothing on it eases. */   /* (drawn by the GPU, caption-gl.js: the page's are a clear model) */
-.sv-legend { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; max-width: calc(100% - 24px); pointer-events: none; font: 500 calc(var(--t-lab) * var(--label-scale, 1)) / 1.3 var(--font-ui); color: var(--text-2); transition: opacity var(--d-small) var(--ease); }
-.sv-legend { transition-duration: var(--d-surface); padding: 3px 9px; border-radius: 999px; background: var(--frost); box-shadow: 0 1px 6px rgb(var(--black-rgb) / .12); }
-.sv-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.sv-legend i { display: inline-block; flex: none; border-radius: 50%; }
-.sv-legend i.alb { width: 8px; height: 8px; background: var(--albumin); box-shadow: inset 0 0 0 1px var(--albumin-line); }
-.sv:not(.on) .sv-legend { opacity: 0; }
 .lz-field { z-index: var(--z-figure); pointer-events: none; opacity: 0; }
 /* The labels fade as layers, by opacity alone (the compositor's, no repaint; 1 Nov 2026): the whole set by .lz-labels' opacity (the camera, the dive, the sinusoid, a slide's hush), each label or zone name by its own (lit or not, coming or going, a caption's entrance). */
 /* A Present card's glass tint, read by glass-gl.js (its card mode) as a colour: each glass rule declares its background through it. */
@@ -609,11 +591,7 @@ button.finding { cursor: pointer; }
 .lz-zone { transition: opacity var(--d-surface) var(--ease); animation: lz-in var(--d-small) var(--ease); }
 @keyframes lz-in { from { opacity: 0; } }   /* (going, it fades on the quicker clock; opacity is first in every list) */
 @media (prefers-reduced-motion: reduce) { .lz-zone { transition-property: opacity; } }   /* (lz-in is a fade: kept) */   /* (placed by translate: lobule-zoom.js put) */
-/* Station cards: the anatomy's label style, as buttons that open the station's card */
-.lz-call { position: absolute; padding: 4px 10px 5px; border-radius: 999px; font: 600 14px/1.2 var(--font-ui); width: max-content; text-wrap: balance; color: var(--danger-ink); pointer-events: none; opacity: 0; transform: scale(.94); transition: opacity var(--d-surface) var(--ease), transform var(--d-surface) var(--ease); }
-.lz-call.on { opacity: 1; transform: none; }
-.lz-call[data-kind="treat"] { color: var(--accent); }
-.lz-call[data-kind="note"] { color: var(--text); }   /* labels of a hidden or still-diving lobule view are not clickable */   /* (a tapped label's own line, label-explain.js) */   /* (as Anatomy: a hover changes the name's ink only; a focus or selection also takes the accent outline, .lb.node.sel.inline .lb-bg) */
+/* Station cards: the anatomy's label style, as buttons that open the station's card */   /* labels of a hidden or still-diving lobule view are not clickable */   /* (a tapped label's own line, label-explain.js) */   /* (as Anatomy: a hover changes the name's ink only; a focus or selection also takes the accent outline, .lb.node.sel.inline .lb-bg) */
 /* Zone names: no chip, just letters in the band, as the organs are named (small capitals on a soft halo). */
 .lz-zone { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; white-space: nowrap; line-height: 1.15;
   font: var(--caps-w) calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)) var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: color-mix(in srgb, var(--zc) 55%, var(--text));   /* (the zone's colour, deepened: the pure purple read 2.4:1 on its own pill over the central vein) */

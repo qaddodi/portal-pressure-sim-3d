@@ -206,7 +206,6 @@
 }
 .umenu.still { animation: none; }
 .umenu.out { animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; pointer-events: none; }
-.um-grab { display: none; }
 .um-top { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px; border-bottom: 1px solid var(--hairline); }
 .um-search { flex: 1; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 10px; border-radius: var(--r-control); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-3); cursor: text; }
 .um-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -345,9 +344,7 @@
    line or takes a touch there: the play bar, the timeline, the readouts and the tabs are never covered, and stay live under an open menu.
    It is the containing block of what is in it (contain: layout) and spans the viewport, so their fixed places are what they were. One cut for
    every sheet; none of them carries its own. One above the popover level, so the start screen (the same level) never covers a menu. */
-.sheet-layer { position: fixed; inset: 0; z-index: calc(var(--z-popover) + 1); pointer-events: none; contain: layout; }
 :where(.sheet-layer > *) { pointer-events: auto; }
-html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot-screen, 8px) - 8px)) 0); }
 /* (13 Nov 2026, menu recs C5) The scrim under a menu sheet takes the tap and dims nothing: a sheet's frost is drawn in the figure's canvas,
    under this layer, so a veil here darkened the sheet's own glass too and Layers and Settings no longer matched the Treat and Tests cards. */
 .um-scrim { position: fixed; inset: 0; z-index: var(--z-popover); background: none; animation: crossfade var(--d-small) var(--ease); }
@@ -363,13 +360,10 @@ html.thumb-ui .sheet-layer { clip-path: inset(0 0 max(0px, calc(var(--sheet-foot
 html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-sheet); padding-bottom: 6px; }
 /* (The sheet is also held to the box it stands in: .sheet-layer, the same fixed frame the dock stands in. 100dvh is the screen's own height, which on iOS Safari can differ from that frame while the toolbar moves, so the foot rests on the dock and the top stays under the top bar by the frame's own height, never by a second unit.) */
 html.thumb-ui .umenu.sheet { max-height: calc(100% - max(var(--menu-kb, 0px), var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px)); }
-.umenu.sheet .um-grab { display: block; flex: none; height: 16px; position: relative; touch-action: none; }
-html.thumb-ui .umenu.sheet .um-grab { display: none; }
 /* (13 Nov 2026, iPhone: "menus cannot be flying on top of" the timeline and the tab row) Over the thumb dock the sheet rests 8 px above the dock's
    top line, so it travels its height and those 8 px: it starts and ends wholly behind the line. By its height alone an 8 px strip of it stood over
    the dock as it began to come in and was left there at the end of its exit, and then blinked away. */
 html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a sheet over the thumb dock, as the cards and menus have none: menu recs P2) */
-.umenu.sheet .um-grab::before { content: ''; position: absolute; left: 50%; top: 6px; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); transform: translateX(-50%); }
 .umenu.sheet .um-top { padding: 2px 10px 10px 14px; touch-action: none; }
 .umenu.sheet .um-search { height: 40px; }
 .umenu.sheet .um-x { display: inline-flex; }
@@ -381,7 +375,6 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .umenu.sheet.kb-tight { padding-bottom: 0; }
 /* (A phone held sideways has 320 to 390 px of height: no handle, and the sheet one margin from the top, a row more of the list.) */
 :where(:root[data-layout="phone-side"]) .umenu.sheet { height: var(--menu-h, calc(100dvh - 8px)); }
-:where(:root[data-layout="phone-side"]) .umenu.sheet .um-grab { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .um-inline { transition-property: opacity; } .menu-btn .chev { transition: none; }
 }
@@ -576,8 +569,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* Labels: no box; the station, then its pressure with the unit and the change from healthy; a bar in
    the pressure's color on the side facing the vessel, as on the anatomy. */
 /* The anatomy's halo: a smooth outline around each letter (a stroke painted under the fill), so the labels read over the tissue. */
-.lz-call { --hw: max(1.25px, calc(2px * var(--label-k, 1)));
-  -webkit-text-stroke: calc(var(--hw) * 2) var(--cap-outline); paint-order: stroke fill; stroke-linejoin: round; text-shadow: none; }
 /* Floors keep the pill's order at small label sizes: the reading never drops below its unit or name (all 11 px or more). */   /* (U6, 13 Nov 2026: the Anatomy's roles: name --t-lab, reading --t-val, unit --t-cap) */
 /* A label whose structure is off screen waits at the edge with a small arrow pointing the way (lobule-zoom.js layoutLabels). */   /* (a change, "+3", in its reading's colour) */   /* (a grid: the label is only as wide as its longer line, not as wide as both readings side by side) */
 /* Phone: the short names, the reading large beneath its name as on a Mac (Mohammad, 2 Nov 2026, label mocks). */
@@ -629,9 +620,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 }
 
 /* Text size: smaller A, the size (tap to reset), larger A. */
-.text-size button { font-variant-numeric: tabular-nums; }
-.text-size .ts-a { font-family: var(--font-ui); font-weight: 600; flex: 0 0 52px; }
-.text-size .ts-reset { flex: 1; font-size: var(--fs-12); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }   /* (the size in use, raised at every size: at 200 % it had turned grey, sweep batch 04) */
+.text-size button { font-variant-numeric: tabular-nums; }   /* (the size in use, raised at every size: at 200 % it had turned grey, sweep batch 04) */
 .text-size button:disabled { opacity: 1; color: var(--text-3); cursor: default; }
 
 

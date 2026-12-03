@@ -40,14 +40,10 @@
    Each organ group carries its tissue's three tones (--o1 light face, --o2 shaded face, --o3
    outline); every layer below reads them, so one rule set draws every organ. */
 .organ .org-ao { fill: none; stroke: var(--og-ao); stroke-width: 9; stroke-linejoin: round; }
-.organ .org-line { fill: none; stroke: var(--o3); stroke-width: 1.15; stroke-opacity: .8; stroke-linejoin: round; }
-.org-detail path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 /* The caudate lobe and its veins (stage.js caud): only on a slide about them, eased in and out; never in the circuit. */
 .caud { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-surface) var(--ease), transform 1.6s var(--ease) /*own pace*/, visibility 0s var(--d-surface); }   /* (hidden once faded: not drawn when off) */
 .caud.on { opacity: 1; visibility: visible; transition-delay: 0s; }   /* (faded out and hidden, .7 s after .on comes off: stage.js caud.show) */   /* (hidden once faded, so the veins' mask is not built there) */   /* (the lobe drawn as the organs are, stage.js caud: tissue gradient, volume, lit edge, one thin outline) */
-.org-detail .od-fine { stroke: var(--o3); stroke-width: .9; stroke-opacity: .55; }
 /* The embolized spleen's infarcted lower part fades toward the stage as the removed spleen does; a hairline marks where the live tissue ends. */
-.org-detail .pse-dead { fill: var(--stage-bg); fill-opacity: .8; stroke: none; }
 /* Tubes */
 /* The gut as picked in the organ mock-ups (20 Oct; stage.js draws organ-art.js, made by scripts/organ-art.mjs): the folded
    colon (.oc-*), the small bowel's pile of loops (.ob-*) and the duodenum (.du-*), in the organ's own tones. One see-through
@@ -86,29 +82,19 @@
 .ob-hi { stroke: color-mix(in srgb, var(--o1), var(--og-hi) var(--og-hi-k)); }
 /* Soft only: the small bowel's lightest tone leans toward the middle one, so the loops are not so white on the cream paper (Mohammad, 20 Oct). The colon (.oc-*) and the other themes keep the organ's own tones. */
 :root[data-theme="soft"] :is(.ob-deep, .ob-space, .ob-rim, .ob-edge, .ob-wall, .ob-shade, .ob-hi) { --o1: color-mix(in srgb, var(--og-gut-1) 65%, var(--og-gut-2)); }
-.org-detail .od-fold { stroke: var(--o3); stroke-width: 1.4; stroke-opacity: .16; }
 /* Disease and tissue textures sit in the surface, not on it. */
 /* Matte tissue: soft form, no gloss. */
-.organ .org-line { stroke-width: 1; stroke-opacity: .7; }
-.organ-heart-ra .org-line { stroke-opacity: .35; }
 /* The atrium is part of the heart: no dark halo or inner shade of its own on the ventricles it overlaps. */
-.organ-heart-ra .org-ao { display: none; }
 /* Organs recede behind the vessels: the plate is context, the circulation is the subject. */
-#organs > .organ { opacity: .55; }
-#organs > .organ.organ-kidney-l { opacity: .85; }   /* the kidney in plum, fuller and outlined so it reads against the warm gut (Mohammad, 21 Oct) */
+#organs > .organ { opacity: .55; }   /* the kidney in plum, fuller and outlined so it reads against the warm gut (Mohammad, 21 Oct) */
 /* Soft's organs are a little firmer (Deep clay, softened, 18 Nov 2026): the plate's layer at .72, the kidney .88; the gut keeps --gut-a (.70 in Soft). */
 :root[data-theme="soft"] #organs > .organ:not(.organ-gut) { opacity: .72; }
-:root[data-theme="soft"] #organs > .organ.organ-kidney-l { opacity: .88; }
-.organ-kidney-l .org-line { stroke-width: 1.4; stroke-opacity: .95; }
 #backdrop { opacity: .7; }
 /* Organ form (organ drawings pass, 1 Nov): the inner shade is a graded turn, faint and wide at the edge's far side and closer
    and firmer at the rim, so each organ reads as a rounded mass and not a flat cut-out; the outline is a little crisper and
    the upper-left rim light a little brighter. Still matte: no gloss, no glow, the same paths and clips. */
-.organ .org-line { stroke-opacity: .62; stroke-width: 1.1; }
 /* (The organs with a look of their own keep it over the general turn above, as they did before it: the right atrium's faint rim and line, no
    inner shade of its own, and the kidney's heavier outline, Mohammad's 21 Oct request. Same specificity, so they come after it.) */
-.organ-heart-ra .org-line { stroke-opacity: .35; }
-.organ-kidney-l .org-line { stroke-width: 1.4; stroke-opacity: .95; }
 /* Every live number uses tabular figures, so digits hold still as the model runs. */
 .metric, .vital, .kv dd, .tl-time, .stage-clock, .cmp-table, .cut-table, .hp-chip, .ctl-val, #labels text { font-variant-numeric: tabular-nums; }
 
@@ -152,7 +138,6 @@
 .cath { pointer-events: none; transition: opacity var(--d-surface) var(--ease); }
 /* While the catheter is in, the figure's own readouts are hidden so its labels read clearly. */
 .stage-view #labels { transition: opacity var(--d-surface) var(--ease); }
-.cath-on #labels { opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-in), visibility 0s linear var(--d-small); }
 .cath-label { position: absolute; left: 0; top: 0; isolation: isolate; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 16px 8px; border: 2px solid transparent; border-radius: 14px; white-space: nowrap;
   --c: var(--text); --rg: color-mix(in srgb, var(--c) 70%, transparent); --lo: 1;
   color: var(--text); font: 500 12px var(--font-ui);
@@ -196,19 +181,10 @@
 .cath-label.site.pv { --c: var(--tr-pv); --c-ink: var(--tr-pv-ink); } .cath-label.site.ivc { --c: var(--tr-ivc); --c-ink: var(--tr-ivc-ink); }
 /* The FibroScan probe on the skin over the liver; its shear wave eases out into the right lobe and fades. */
 .scan-probe { --scan: var(--fibroscan); /* the orange of the FibroScan card's readout (ORANGE in fibroscan.js) */ position: absolute; left: 0; top: 0; width: 220px; height: 96px; translate: 0 -50%; transition: opacity var(--d-surface) var(--ease); pointer-events: none; }
-.scan-probe.off { opacity: 0; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; nothing of it is painted by the page) */   /* (its box, for what keeps clear of it: the baseline at y, centred on x) */   /* (the beam's blur kept as drawn: the waves over it change every frame, it does not) */   /* probe and beam turned 45° about the tip, pointing down-right (steeper beside the screen's left edge: stage.js scanPaint) */
-.scan-probe .sp-body { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.6; }
-.scan-probe .sp-tip { fill: var(--text-2); }   /* the probe's own display: the live stiffness, along its 45° axis */
-.scan-probe .sp-read { font: 700 12px Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; fill: color-mix(in srgb, var(--fibroscan) 12%, black); }
-.scan-probe :is(.sp-head, .sp-cable) { transition: opacity var(--d-small) var(--ease); }   /* (a card over the probe's body: its waves stay, no stub pokes out from under the card) */
-.scan-probe .sp-cable { fill: none; stroke: var(--text-3); stroke-width: 3; stroke-linecap: round; }   /* (its softness drawn once into the labels' GPU atlas, label-gl.js; no CSS blur) */
-.scan-probe .sp-rip { stroke-width: 1.4; stroke-opacity: .35; }
-.scan-probe .sp-front { stroke-width: 2.2; stroke-opacity: .95; }
-.scan-probe.tap .sp-tip { animation: sp-tap var(--d-surface) var(--ease-move); }
-.scan-probe.tap2 .sp-tip { animation: sp-tap2 var(--d-surface) var(--ease-move); }   /* (the same tap: turning between the two restarts it without a style read) */   /* only the tip vibrates, a little, along the probe's own 45° axis, once a second */
+.scan-probe.off { opacity: 0; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; nothing of it is painted by the page) */   /* (its box, for what keeps clear of it: the baseline at y, centred on x) */   /* (the beam's blur kept as drawn: the waves over it change every frame, it does not) */   /* probe and beam turned 45° about the tip, pointing down-right (steeper beside the screen's left edge: stage.js scanPaint) */   /* the probe's own display: the live stiffness, along its 45° axis */
+.scan-probe :is(.sp-head, .sp-cable) { transition: opacity var(--d-small) var(--ease); }   /* (a card over the probe's body: its waves stay, no stub pokes out from under the card) */   /* (its softness drawn once into the labels' GPU atlas, label-gl.js; no CSS blur) */   /* (the same tap: turning between the two restarts it without a style read) */   /* only the tip vibrates, a little, along the probe's own 45° axis, once a second */
 @keyframes sp-tap { 0% { transform: none; } 20% { transform: translateX(2px); } 45% { transform: translateX(-1.2px); } 70% { transform: translateX(.6px); } 100% { transform: none; } }
 @keyframes sp-tap2 { 0% { transform: none; } 20% { transform: translateX(2px); } 45% { transform: translateX(-1.2px); } 70% { transform: translateX(.6px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .scan-probe.tap .sp-tip, .scan-probe.tap2 .sp-tip { animation: none; } }
 /* The Doppler probe (dop-probe.js, stage.js dprobePaint), drawn as a scanner marks it: placed at the sample volume, turned toward the probe; the line of sight, the flow axis, the sample volume's bars and the probe are white-lined on a black rim, so they read on every vessel colour and theme. */
 .dop-probe { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }   /* (a model of styled nodes the labels' GPU layer reads the probe's look from, label-gl.js: never placed, shown or changed; the probe itself is the stage's record of numbers, drawn on the GPU, with its draw back and fades on its own clock, dop-probe.js probeFade) */
 .dop-probe > .dpr-svg { position: absolute; left: 0; top: 0; visibility: hidden; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; its fades still run here, and are read) */
@@ -273,25 +249,17 @@
 .cath-label.result small { color: var(--text-3); letter-spacing: .02em; }
 .cath-label.ok { --c: var(--ok); --c-ink: var(--ok-ink); } .cath-label.caution { --c: var(--caution); --c-ink: var(--caution-ink); } .cath-label.danger { --c: var(--danger); --c-ink: var(--danger-ink); }
 @media (max-width: 600px) { .cath-label { padding: 5px 12px 6px; } .cath-label b { font-size: 21px; } .cath-label small, .cath-label b + span { font-size: 12px; } }
-/* The result: both readings stacked, a bracket joining them and the difference worked out beside it. */
-.cath-sum { position: absolute; inset: 0; }
-.cath-leads { position: absolute; left: 0; top: 0; overflow: visible; }
-.cath-leads .lead { fill: none; stroke-width: 1.6; stroke: var(--text-3); stroke-linejoin: round; }
-.cath-leads .lead-dot { stroke: var(--surface); stroke-width: 1.5; fill: var(--text-3); }
-.cath-leads .free { stroke: var(--tr-hv); } .cath-leads .lead-dot.free { fill: var(--tr-hv); stroke: var(--surface); }
-.cath-leads .wedge { stroke: var(--tr-wedge); } .cath-leads .lead-dot.wedge { fill: var(--tr-wedge); stroke: var(--surface); } .cath-leads .pv { stroke: var(--tr-pv); } .cath-leads .lead-dot.pv { fill: var(--tr-pv); stroke: var(--surface); }
-.cath-sum-box { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; translate: 0 var(--pre, 0px); transition: translate var(--d-surface) var(--ease); }   /* (the readings stack in the order of their points: the lower point's reading is the lower row, stage-cath.js) */
+/* The result: both readings stacked, a bracket joining them and the difference worked out beside it. */   /* (the readings stack in the order of their points: the lower point's reading is the lower row, stage-cath.js) */
 /* A short free band (a phone's, between the cards) keeps each reading to one line (name, value, unit), so the stack fits beside the vein. */
 /* The shadow fades with the body (the label's own shadow is not under the children's fade). */
 /* Going: everything fades at once and quickly, no staggered delays. */
 /* A reading fades in when it appears and out when it goes (opacity and a few pixels of rise only). */
 /* The summary after the readings travel in: the bracket and leaders follow, then the HVPG fades and rises in. */
-.cath-sum .cath-leads { transition: opacity var(--d-surface) var(--ease) .65s; }
 .hvpg-kv dd.in { animation: fade-rise var(--d-surface) var(--ease); }
 @media (prefers-reduced-motion: reduce) { .hvpg-kv dd.in { animation-name: crossfade; } }
 /* A small rise from just below, never a scale: scale composes with the positioning transform and would slide the box in from the corner. */
 /* The HVPG readings (cath-js) come in with no rise: their place is their transform's alone, so the glass and the shadow drawn on the GPU and the body in the page never differ by an eased translate (a percentage the glass cannot follow). */
-@media (prefers-reduced-motion: reduce) { .cath-label, .cath-label.site, .cath-sum-box { transition-property: opacity; } }
+@media (prefers-reduced-motion: reduce) { .cath-label, .cath-label.site { transition-property: opacity; } }
 /* HVPG procedure (Measure › HVPG): the monitor canvas, the readings and the four steps. */
 .instrument-view[data-pane="hvpg"] { gap: 10px; }
 .instrument-view[data-pane="hvpg"] > .hvpg-bar { grid-column: 1 / -1; }

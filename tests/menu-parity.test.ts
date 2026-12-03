@@ -7,7 +7,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { chipsOf, shownOf, type Snap } from '../src/ui/menu/umenu-logic.ts';
 import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts';
 import { glide, follow } from '../src/ui/menu/motion.ts';
-import { settleMs } from '../src/ui/shell/page-push.ts';
+import { settleMs } from '../src/ui/surface/page-push.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.copied.js';
 // @ts-ignore plain JS copied from the 2D app
@@ -115,7 +115,7 @@ test('every phone sheet has ONE motion: fade and a short rise in --d-small on --
 test('every phone sheet sits behind the dock and the timeline: one z-index, in menu-motion.css', () => {
   const css = src('src/ui/shell/menu-motion.css');
   assert.ok(css.includes('html.thumb-ui { --z-sheet-phone: calc(var(--z-panel, 10) + 10); }'));
-  for (const sel of ['.menu.as-sheet', '.menu.as-sheet.sw-in', '.umenu.sheet']) assert.ok(css.includes(`html.thumb-ui .sh-clip-in > ${sel}`) , sel);
+  for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`html.thumb-ui .sh-clip-in > ${sel}`) , sel);
   // (Search, the Guide and the page dialogs are the dialog shell's size-l layers in the sheets' clip, whose own z-index is --z-sheet-phone: they go under the dock with it; tests/dialog-shell.test.ts)
   assert.ok(css.includes('html.thumb-ui .sh-clip[data-clip="sheets"] { z-index: var(--z-sheet-phone); }'));
   assert.ok(/\{ z-index: var\(--z-sheet-phone\); \}/.test(css) && /\.um-scrim \{ z-index: calc\(var\(--z-sheet-phone\) - 1\); \}/.test(css));

@@ -226,8 +226,6 @@
 @media (hover: hover) { .vdock :is(.tl-ff, .tl-hist, .tl-pin) { --hv-bg: var(--surface-3); } .vdock :is(.tl-ff, .tl-hist, .tl-pin):hover::before { opacity: 1 } .vdock :is(.tl-ff, .tl-hist, .tl-pin):hover { color: var(--text); } }
 .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); --hv-bg: var(--text); --hv-bd: transparent; }   /* (the hover rule above sets --hv-bg at the same weight: this one comes after it, so the pressed pill keeps its own fill under the pointer) */
 @media (pointer: coarse) { .vdock :is(.tl-ff, .tl-pin)::after { content: ''; position: absolute; inset: -2px; } }   /* (Jump ahead and Compare: a 40 px tap area, 4 px stays clear between neighbours) */
-.vdock .tl-hc:not(:empty) { position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; padding: 0 4px; font-size: var(--fs-12); line-height: 16px; background: var(--text); color: var(--stage-bg); }
-.vdock .tl-hist { display: inline-grid; place-items: center; }
 .vdock .timeline { gap: 8px; }
 .vdock .tl-time { flex: none; min-width: 3.4em; font-size: var(--fs-14); font-weight: 600; color: var(--text-2); text-align: right; }
 /* Readouts: wide enough that a unit never clips. */
@@ -371,9 +369,7 @@
 .pz:is(.stack, .low) .pz-lip::before { content: ''; position: absolute; inset: 0 14px; border: 1px solid color-mix(in srgb, var(--text) 9%, transparent); border-top: 0; border-radius: 0 0 16px 16px;
   background: color-mix(in srgb, var(--surface-2) 94%, transparent); box-shadow: 0 6px 14px -8px rgb(var(--black-rgb) / .14), 0 1px 2px rgb(var(--black-rgb) / .14);
   transition: opacity var(--d-surface) var(--ease); }
-.pz:is(.stack, .low) .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--grab-w); height: var(--grab-h); translate: -50% -50%; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }
-.pz:is(.stack, .low) .pz-data.tool-open + .pz-lip { margin-top: -24px; }
-.pz:is(.stack, .low) .pz-data.tool-open + .pz-lip::before { inset: 0; background-color: transparent; border-color: transparent; box-shadow: none; opacity: 0; }   /* (the step fades; its inset is taken at once, never eased: presenter.js placeLip eases the edge's move) */
+.pz:is(.stack, .low) .pz-lip::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--grab-w); height: var(--grab-h); translate: -50% -50%; border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); }   /* (the step fades; its inset is taken at once, never eased: presenter.js placeLip eases the edge's move) */
 .app.pz-hi .pz:is(.stack, .low) .pz-data:not(.tool-open) + .pz-lip::before { border-color: color-mix(in srgb, var(--text) 32%, transparent); }
 /* (It comes and goes with the card, the same small shift, and its bar never shows ahead of the card: the bar is a crisp mark on glass that is
    nearly clear while it fades, so faded with the glass it read as the first thing to arrive and the last to go (Mohammad, 25 Oct: "the

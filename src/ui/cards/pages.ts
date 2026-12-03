@@ -1,8 +1,8 @@
 // A card taller than its room splits into pages (it never shrinks its text and never scrolls). The split is by whole sentences, evenly, and a
 // card asks for one more page only when the page on show does not fit. Pure rules here; CardLayer measures.
 
-// (sentences, pageSpan and pageOf live in decks/overlay.ts, where the cut of a slide into slides is made, so the boot entry gains no file for them: tests/boot-entry.test.ts)
-export { sentences, pageSpan, pageOf } from '../../decks/overlay.ts';
+// (sentences and pageOf live in decks/overlay.ts, where the cut of a slide into slides is made, so the boot entry gains no file for them: tests/boot-entry.test.ts)
+export { sentences, pageOf } from '../../decks/overlay.ts';
 
 /** The most pages a card can have: the title card two (the talk, then its objectives) and the quick check one per question, the two cards that are not a slide's words. A slide's words never page
  *  (Mohammad, 28 Nov): the line, a case and a summary table that do not fit are cut into more slides (decks/overlay.ts amendSplitPages),

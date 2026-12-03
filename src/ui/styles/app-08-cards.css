@@ -2,14 +2,7 @@
 /* ── Timeline and readouts, readable at a glance ──────────────────
    The timeline keeps every change and event behind History. The readouts name each value plainly, with
    its unit, and only an abnormal status is spelled out in color. */
-@media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(400px, 34vw, 500px); } }
-.tl-hist {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-card);
-  background: var(--surface); color: var(--text); font: 600 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap;
-}
-@media (hover: hover) { .tl-hist:hover { border-color: var(--border-strong); background: var(--surface-2); } }
-.tl-hc:empty { display: none; }   /* an empty badge would still take a grid row and push the clock icon up */
-.tl-hc:not(:empty) { animation: scale-settle var(--d-small) var(--ease); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }   /* (One 44 px width for every speed, 1x to "1 wk/s": it was 30 px, then as wide as its words, so Pause, Compare and the clock stepped 20 px sideways, 16 Nov 2026.) */
+@media (min-width: 1100px) { .vdock .readouts:not(.all) { width: clamp(400px, 34vw, 500px); } }   /* an empty badge would still take a grid row and push the clock icon up */   /* (One 44 px width for every speed, 1x to "1 wk/s": it was 30 px, then as wide as its words, so Pause, Compare and the clock stepped 20 px sideways, 16 Nov 2026.) */
 /* Events: a colored flag standing on the rail, so they read apart from the learner's changes. */   /* (going back fades the later rows down, and a new step forward brings them up again, instead of changing at once) */
 /* History reads as a vertical timeline: a rail joins the markers, each marker sits on the first line
    of its row, and the list scrolls inside soft top and bottom edges instead of being cut at the card's
@@ -22,7 +15,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: none !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline .tl-time { display: inline; font-size: var(--fs-12); color: var(--text-2); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .timeline .tl-restart { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-hist { padding: 0 8px; height: 38px; border-radius: var(--r-card); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-pin { height: 38px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .metric .k { font-size: var(--fs-12); }
 .vdock .tl-time { font-size: var(--fs-14); color: var(--text); min-width: 0; }
@@ -38,7 +30,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .s { order: 1; flex: 0 1 auto; margin-left: auto; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .rb { order: 2; flex: 1 1 100%; margin: 3px 0 4px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .timeline { gap: 6px; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-hist { padding: 0 6px; gap: 4px; }
 /* (A phone on its side shows the unit beside each reading, as the iPad does.) */
 
 /* Text is not selectable anywhere, with a mouse or a finger: a drag or a long press highlights
@@ -218,7 +209,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .toast { position: relative; }
 /* (canvas.wgl twice over: a widget inside .stage-view (the organ and lobule cards) met `.stage-view canvas` (inset 0, 100%), which out-ranked a single class,
    so the picture's box was the wrapper's with no pad, drawn at that size and shown at the padded one: a stretched, misshapen slider.) */
-canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: calc(-1 * var(--wgl-pad, 0px)); width: calc(100% + 2 * var(--wgl-pad, 0px)); height: calc(100% + 2 * var(--wgl-pad, 0px)); display: block; pointer-events: none; }
+canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: calc(-1 * var(--wgl-pad, 0px)); width: calc(100% + 2 * var(--wgl-pad, 0px)); height: calc(100% + 2 * var(--wgl-pad, 0px)); display: block; pointer-events: none; }
 .toast { --gl-glass: 1; --gl-tint: var(--glass-tint); }
 :root[data-noglass] .toast { --gl-glass: 0; }
 @media (prefers-reduced-transparency: reduce) { .toast { --gl-glass: 0; } }

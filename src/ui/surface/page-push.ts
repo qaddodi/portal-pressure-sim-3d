@@ -1,5 +1,5 @@
 // A page pushed over a sheet's own content, moved by the finger and by the frame clock (2D page-push.js, ported line for line): the one mover of Settings' pages, History, Help and Treat's
-// Changes page (treat/page-push.ts folded in; shell/page-push.ts re-exports it). The page
+// Changes page (treat/page-push.ts folded in). The page
 // slides in from the right over what it covers, which slides back a third as far and fades; a swipe right from anywhere on the page takes it with the finger, one number (how far it stands
 // from home, px) written each frame the page's glide runs and on each move of the finger, and a let-go carries the finger's speed on (a flick, or a pull past SHEET_CLOSE_PX /
 // SHEET_CLOSE_SHARE of the page's width, goes back; a short pull comes home) as the sheets' own do. It moves by `transform` (never `translate`, which a sheet's own ride writes), and what it

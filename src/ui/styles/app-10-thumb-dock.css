@@ -105,8 +105,6 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
   /* (13 Nov 2026, menu recs C4) A switch (Treat to Tests, Layers to Settings, a vessel's card to Details) is one motion: the one coming in
      rises over the one going out while that one sinks behind the dock, each on its own 240 ms slide. Nothing crossfades, so two sheets of
      different heights never show two tops at once (the W4 crossfade did), and the spot is never empty: the new top passes the old one. */
-  #app.thumb .has-plate.sw-in { z-index: calc(var(--z-panel) + 2); }
-  html.thumb-ui .menu.as-sheet.sw-in { z-index: calc(var(--z-popover) + 1); }
 }
 @keyframes sheet-rise { from { translate: 0px calc(var(--sheet-size, 60vh) + 8px); } }
 @keyframes sheet-sink { to { translate: 0px calc(var(--sheet-size, 60vh) + 8px); } }
@@ -145,7 +143,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    (4 Nov, Mohammad) The dock is never covered: the play bar, the timeline, the readouts and the tab row stay up and live, and every card
    and menu rests 8 px above the dock's top (--sheet-foot). Only the view pill, which floats in that slot, steps aside. It comes back
    a beat late (.3 s), so between two cards, while one has gone and the next is yet to rise, it does not blink in and out.) */
-.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views, html.thumb-ui:has(.sheet-layer > .menu, .sheet-layer > .why-pop.as-sheet.show, body > .pal-back:not([hidden])) .app.thumb .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
+.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
 .app.thumb .vdock:not(.mini) > .nb-views { transition: opacity var(--d-small) var(--ease) .3s, translate var(--d-small) var(--ease) .3s; }
 /* (Open, the tab row's top hairline is its edge ring on the outer edge, as on a card: its own top border goes, with 1 px more padding, so no fill shows above the line.) */
 @media (prefers-reduced-motion: no-preference) { .app.thumb .vdock:not(.mini) { --bar-sink: 6px; } }   /* (the rise; with reduced motion the bar only fades) */
@@ -176,12 +174,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 
 /* ── History beside Treat and Tests (15 Oct) ───────────────────────
    History left the play bar: on a Mac, an iPad held sideways and a phone held sideways it is a top-bar button
-   beside Treat and Tests (its card opens in Treat's place on the right); upright, it is a tab in the thumb dock. */
-.vdock .tl-hist { display: none !important; }
-.tb-act .tb-hc:empty { display: none; }
-.topbar:not([data-fit="2"], [data-fit="3"]) .tb-act .tb-hc:empty { display: inline-block; visibility: hidden; }   /* (it keeps its room: the badge appearing after the first edit widened History and tipped the bar to its icon-only step, R2-1, 17 Nov) */
-.tb-act .tb-hc { min-width: 18px; height: 18px; margin-left: -2px; padding: 0 5px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font: 600 var(--fs-12)/18px var(--font-ui); text-align: center; font-variant-numeric: tabular-nums; }
-.topbar[data-fit="2"] .tb-act .tb-hc, .topbar[data-fit="3"] .tb-act .tb-hc { display: none; }
+   beside Treat and Tests (its card opens in Treat's place on the right); upright, it is a tab in the thumb dock. */   /* (it keeps its room: the badge appearing after the first edit widened History and tipped the bar to its icon-only step, R2-1, 17 Nov) */
 
 /* Settings › "Frosted glass" off (html[data-noglass]): no live blur anywhere, which spares the GPU re-blurring the
    moving figure every frame. Cards and the figure's label pills turn solid instead. */

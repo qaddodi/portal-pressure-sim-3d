@@ -8,7 +8,7 @@ import { LENS_WORDS } from '../src/scene/lenses/words.copied.ts';
 import { LensField, LENS_MS } from '../src/scene/lenses/field.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { BloodMarks, KEY_CHEV_IDS, keyChevron, markGoal } from '../src/scene/blood/marks.ts';
-import { BLOOD_DEFAULT, BLOOD_MENU } from '../src/scene/blood/options.ts';
+import { BLOOD_DEFAULT } from '../src/scene/blood/options.ts';
 import { toOklab, fromOklab } from '../src/scene/lenses/oklab.ts';
 
 const parserName = '@shaderfrog/glsl-parser';
@@ -145,7 +145,7 @@ test('the vessel shader parses as GLSL and reads the lens, the flow marks and th
 
 test('the flow and label defaults: flow arrows on the main routes (owner, 1 Dec), pressures and organ names on, collateral routes off', () => {
   assert.deepEqual({ ...BLOOD_DEFAULT }, { chevrons: true, keyChevrons: true, chips: true, collaterals: false, labels: true });
-  assert.equal(BLOOD_MENU.reduce((n, s) => n + s.rows.length, 0), 5);
+  assert.equal(Object.keys(BLOOD_DEFAULT).length, 5);
 });
 
 test('key chevrons: the portal story and the liver keep marks; side branches lose them; an open collateral lights its lane', () => {

@@ -18,12 +18,6 @@ export interface BloodChoice {
 // Flow arrows start on the main routes (owner, 1 Dec 2026 3:28 PM ET: "just keep main routes as default, and move the selection to settings"; docs/approved/show-menu.md)
 export const BLOOD_DEFAULT: Readonly<BloodChoice> = { chevrons: true, keyChevrons: true, chips: true, collaterals: false, labels: true };
 
-/** [key, title, line under it], in the menu's order and sections. */
-export const BLOOD_MENU: readonly { section: string; rows: readonly (readonly [keyof BloodChoice, string, string])[] }[] = [
-  { section: 'Moving blood', rows: [['chevrons', 'Chevrons', 'Flow arrows, orange where reversed'], ['keyChevrons', 'Key chevrons only', 'Just the main routes, not every vessel']] },
-  { section: 'Show on the figure', rows: [['chips', 'Pressure values', 'The number beside each vessel’s name'], ['collaterals', 'Potential collaterals', 'Dotted routes that open with pressure'], ['labels', 'Organ names', 'The caption on each organ']] },
-];
-
 const KEY = 'pps3d.blood';
 function load(): BloodChoice {
   try {

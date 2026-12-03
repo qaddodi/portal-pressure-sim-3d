@@ -63,8 +63,6 @@ test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset 6 px, rounde
 });
 
 test('the shell\'s own small controls reach 44 px for a thumb (a taller box or a hit area)', () => {
-  const sh = read('src/ui/shell/shell.css');
-  for (const r of ['.sh-seg-row button { flex: 1; min-height: 44px;', '.sh-tabs button { flex: 1; height: 44px;', '.sh-fig button { height: 44px;']) assert.ok(sh.includes(r), r);
   assert.match(read('src/ui/action/action.css'), /\.ac-x::after \{ content: ''; position: absolute; inset: -6px; \}/);
   assert.match(read('src/ui/compare/compare.css'), /\.cmp-seg button::after, \.cmp-table-btn::after \{ content: ''; position: absolute; inset: -6px 0; \}/);
 });

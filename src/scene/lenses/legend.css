@@ -3,13 +3,9 @@
 .lg { margin: 0; display: grid; gap: 6px; color: var(--text); font-family: var(--ui, system-ui, sans-serif); font-variant-numeric: tabular-nums lining-nums; animation: lg-in var(--d-card-in) var(--ease-arrive) both; }
 .lg-title { font-size: var(--lg-title, var(--t-lab)); color: var(--text-2); white-space: nowrap; }
 .lg-title b { color: var(--text); font-weight: 600; }
-.lg-bar-wrap { position: relative; width: var(--lg-width, 220px); padding-bottom: calc(var(--lg-num, 12px) + 6px); }
 .lg-bar { position: relative; height: 10px; border-radius: var(--r-control); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb, 0 0 0) / 0.12); }
 /* a small notch under the bar at each number between its ends, never across the colours (a white line vanished on a ramp's pale end; Mohammad kept the notch, 25 Nov 2026) */
 .lg-tick { position: absolute; top: calc(100% + 1px); width: 1px; height: 3px; margin-left: -.5px; background: var(--text-2); opacity: .7; }
-.lg-nums span { position: absolute; top: 14px; transform: translateX(-50%); font-size: var(--lg-num, var(--t-cap)); color: var(--text-2); white-space: nowrap; }
-.lg-nums span:first-child { transform: none; }
-.lg-nums span:last-child { transform: translateX(-100%); }
 .lg-dots { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 0; padding: 0; font-size: var(--lg-num, var(--t-cap)); color: var(--text-2); }
 .lg-dots li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lg-dots i { width: 14px; height: 4px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb, 0 0 0) / 0.18); }
