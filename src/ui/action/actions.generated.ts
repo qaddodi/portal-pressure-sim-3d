@@ -2,7 +2,7 @@
 // The lobule parts' sentences, as the 2D cards say them.
 import { fmt } from '../charts/fmt.ts';
 export const TRIAD_A = 'Blood enters the lobule here: portal venous blood (about three quarters) and hepatic arterial blood, with a bile ductule carrying bile the other way. Inlet venules run along the lobule’s edge and feed the sinusoids.';
-export const TRIAD_FIB = (x: number) => `Portal fibrosis (resistance ×${fmt(x, 1)}) narrows the venules before the sinusoids: pre-sinusoidal portal hypertension, with a near-normal wedged pressure.`;
+export const TRIAD_FIB = (x: number) => `Portal fibrosis (resistance ×${fmt(x, 1)}) narrows the venules before the sinusoids: presinusoidal portal hypertension, with a near-normal wedged pressure.`;
 export const TRIAD_BACK = 'Portal flow is reversed: blood leaves the liver through the portal venules (hepatofugal flow).';
 export const IN_A = 'A branch of the portal venule running along the lobule’s border, feeding the sinusoids it passes.';
 export const IN_BACK = 'Flow here runs backwards (orange): arterial blood that entered the sinusoids drains out through the portal venules.';
@@ -11,7 +11,7 @@ export const SIN_A = 'A leaky capillary lined by fenestrated endothelium, betwee
 export const SIN_FIB = 'Capillarization: the fenestrae close and collagen fills the space of Disse (pale sleeve), raising sinusoidal resistance: this is what raises HVPG in cirrhosis.';
 export const SIN_CONG = 'Zone 3 sinusoids are dilated and engorged: hepatic venous outflow congestion.';
 export const CV_A = 'Collects the sinusoids and drains into the hepatic veins. Zone 3 around it gets the least oxygen.';
-export const CV_FIB = (x: number) => `Fibrosis around the central vein (×${fmt(x, 1)}) makes the resistance post-sinusoidal.`;
+export const CV_FIB = (x: number) => `Fibrosis around the central vein (×${fmt(x, 1)}) makes the resistance postsinusoidal.`;
 export const CV_CONG = 'Raised outflow pressure congests zone 3 first: sinusoidal dilation and hepatocyte necrosis give the “nutmeg” liver.';
 export const HA_A = 'Oxygen-rich blood that empties into the first stretch of the sinusoids (zone 1).';
 export const HA_BUFFER = (x: number) => `Hepatic arterial buffer response: with less portal flow, less adenosine is washed out and the arteriole dilates (arterial flow ×${fmt(x, 1)}).`;

@@ -294,17 +294,17 @@
   },
   {
    "id": "pvt-acute",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Acute portal vein thrombosis"
   },
   {
    "id": "pvt-chronic",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Chronic PVT (cavernous transformation)"
   },
   {
    "id": "svt",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Splenic vein thrombosis (sinistral PH)"
   },
   {
@@ -364,12 +364,12 @@
   },
   {
    "id": "budd-chiari",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "Budd–Chiari (hepatic vein occlusion)"
   },
   {
    "id": "ivc-web",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "IVC web"
   },
   {

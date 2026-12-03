@@ -1600,7 +1600,7 @@ export const FIGURES = {
   },
   "protein.ge-2p5-gdl": {
     text: "≥2.5 g/dL", value: 2.5, unit: "g/dL",
-    means: "Read in the talks as: “nsion?, ≥1.1 g/dL. ], [ A high SAAG with an ascitic total protein ≥2.5 g/dL. Where is the problem?, Post-hepatic or card”.",
+    means: "Read in the talks as: “nsion?, ≥1.1 g/dL. ], [ A high SAAG with an ascitic total protein ≥2.5 g/dL. Where is the problem?, Posthepatic or card”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',

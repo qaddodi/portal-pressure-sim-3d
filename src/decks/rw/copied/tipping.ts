@@ -72,7 +72,7 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "Starting point",
    "site": "sin",
    "title": "With CSPH, a second hit can precipitate decompensation",
-   "line": "His HVPG is {hvpg}, which is {fact:csph.hvpg|pill}. He has no ascites today, but a second hit can precipitate ascites, variceal bleeding or overt hepatic encephalopathy.",
+   "line": "His HVPG is {hvpg} ({fact:csph.hvpg|pill}). He has no ascites today, but a second hit can precipitate ascites, variceal bleeding or overt hepatic encephalopathy.",
    "notes": "CSPH means the portal pressure is high enough for varices and decompensation to develop. Compensated cirrhosis with CSPH can stay stable for years. The next slides cover what Baveno VIII names: a second liver injury, an infection and surgery, then the mouth and the antibiotic question.",
    "ask": [
     "What does an HVPG of 11 mmHg tell you about a man with no ascites?",

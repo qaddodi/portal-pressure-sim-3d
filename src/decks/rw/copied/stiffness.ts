@@ -393,7 +393,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Case 2",
    "site": "sin",
    "title": "Case 2: CSPH is ruled in",
-   "line": "LSM is {lsm}, which meets the {fact:lsm.rulein|pill} rule: CSPH is ruled in without HVPG measurement. She starts carvedilol, and on carvedilol she needs no screening endoscopy.",
+   "line": "LSM is {lsm}, meeting the {fact:lsm.rulein|pill} rule: CSPH is ruled in without HVPG measurement. She starts carvedilol, and on carvedilol she needs no screening endoscopy.",
    "notes": "This rule-in holds in viral or alcohol-associated cirrhosis and in MASLD with a BMI <30. Baveno VIII then recommends an NSBB, preferably carvedilol, to prevent decompensation. Screening endoscopy is skipped because its findings would not change treatment. Her SSM, on the card, is also {fact:ssm.rulein}, which alone establishes CSPH with the 100 Hz probe (1.16c). Continued abstinence remains the most effective treatment of the cause. (Baveno VIII 1.16, 3.15, 3.18.)",
    "ask": [
     "Does she need a screening EGD before carvedilol?",

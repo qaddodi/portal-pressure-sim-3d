@@ -328,7 +328,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "Acute portal vein thrombosis without liver disease",
-   "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier it starts, the likelier the vein recanalizes. A transient risk factor means {fact:interval.ge-6-months}, but her homozygous factor V Leiden is a permanent major risk factor, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
+   "line": "Start therapeutic-dose anticoagulation at diagnosis; the earlier, the likelier the vein recanalizes. A transient risk factor means {fact:interval.ge-6-months}, but her homozygous factor V Leiden is permanent, so it continues long term. Portal flow is now {pvFlow}, the PPG {ppg}.",
    "notes": "Recent PVT without cirrhosis threatens the bowel, through extension into the mesenteric veins, and hepatic portal perfusion. The OCP is stopped. Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist (9.5). Recent PVT rarely resolves spontaneously. The start at diagnosis is statement 9.6, and the {fact:interval.ge-6-months} is 9.8. When the thrombus extends to the SMV, the bowel is assessed for ischemia (9.7); endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after {fact:interval.range-24-to-48-hours} of anticoagulation (9.14). Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic (9.10a, Fig. 5); the next slide shows the chart. In the model the thrombus always resolves on anticoagulation; in patients the vein recanalizes in only some. (Baveno VIII 9.5 to 9.10, 9.14.)",
    "ask": [
     "How long is anticoagulation given after recent PVT?",

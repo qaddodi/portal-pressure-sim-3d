@@ -20,7 +20,7 @@ const SITES_DATA: CopiedDeck = {
   [
    "Before the liver",
    [
-    "Pre-hepatic"
+    "Prehepatic"
    ]
   ],
   [
@@ -34,7 +34,7 @@ const SITES_DATA: CopiedDeck = {
   [
    "After the liver",
    [
-    "Post-hepatic",
+    "Posthepatic",
     "Cardiac"
    ]
   ],
@@ -103,7 +103,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "Portal hypertension",
    "title": "Portal hypertension is named for the site of resistance",
    "line": "Blood flows from the splanchnic veins {#1} through the portal vein {#2} and sinusoids {#3} to the hepatic veins {#4} and right atrium {#5}. Resistance anywhere raises upstream pressure.",
-   "notes": "The figure is colored by vein system: portal veins in one color, systemic veins in another, collaterals and shunts in a third. The numbers light in turn along the route, through both lobes; the splanchnic veins are the SMV, splenic vein and IMV, and there are three hepatic veins. Portal hypertension is named for the level of resistance. Two levels lie before the sinusoids (pre-hepatic and presinusoidal), one is the sinusoids themselves, and three come after them (postsinusoidal, post-hepatic and cardiac). The level determines which pressures rise, what the HVPG shows, whether varices form and whether ascites develops. Portal hypertension is a portal pressure gradient {fact:gradient.gt-5-mmhg}; {fact:gradient.ge-10-mmhg} is clinically significant.",
+   "notes": "The figure is colored by vein system: portal veins in one color, systemic veins in another, collaterals and shunts in a third. The numbers light in turn along the route, through both lobes; the splanchnic veins are the SMV, splenic vein and IMV, and there are three hepatic veins. Portal hypertension is named for the level of resistance. Two levels lie before the sinusoids (prehepatic and presinusoidal), one is the sinusoids themselves, and three come after them (postsinusoidal, posthepatic and cardiac). The level determines which pressures rise, what the HVPG shows, whether varices form and whether ascites develops. Portal hypertension is a portal pressure gradient {fact:gradient.gt-5-mmhg}; {fact:gradient.ge-10-mmhg} is clinically significant.",
    "ask": [
     "Name one cause of portal hypertension at each level.",
     "Portal vein thrombosis; schistosomiasis; cirrhosis; sinusoidal obstruction syndrome; Budd–Chiari syndrome; right heart failure."
@@ -174,7 +174,7 @@ const SITES_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "kicker": "Pre-hepatic",
+   "kicker": "Prehepatic",
    "site": "pre",
    "title": "Portal vein thrombosis (PVT): the PPG is high, the HVPG normal",
    "vignette": "A 38-year-old man with a JAK2-positive myeloproliferative neoplasm has splenomegaly and esophageal varices on EGD. His liver tests are normal, and there is no ascites.",
@@ -386,7 +386,7 @@ const SITES_DATA: CopiedDeck = {
     "ra",
     "hvpg"
    ],
-   "kicker": "Post-hepatic",
+   "kicker": "Posthepatic",
    "site": "post",
    "title": "Budd–Chiari syndrome: a high PPG, and no HVPG to measure",
    "vignette": "A 29-year-old woman with OCP use has had RUQ pain for 2 months and now has tense ascites. Paracentesis shows a SAAG of 1.6 g/dL and a total protein of 4.0 g/dL.",
@@ -445,9 +445,9 @@ const SITES_DATA: CopiedDeck = {
    ],
    "kicker": "Cardiac",
    "site": "cardiac",
-   "title": "Right heart failure (Rt HF) raises every pressure, not the gradients",
+   "title": "Right heart failure raises every pressure, not the gradients",
    "vignette": "A 67-year-old man with severe TR from pulmonary hypertension has an elevated JVP, leg edema and ascites. Paracentesis shows a SAAG of 1.3 g/dL and a total protein of 4.5 g/dL, and EGD shows no varices.",
-   "line": "Elevated [right atrial pressure](ra) is transmitted back through the hepatic veins to the sinusoids, so every pressure rises together: a high portal pressure, but neither gradient rises.",
+   "line": "In right heart failure (Rt HF), [right atrial pressure](ra) is transmitted back through the hepatic veins to the sinusoids, so every pressure rises together, but neither gradient does.",
    "notes": "Congestive hepatopathy. Hepatojugular reflux is positive and Doppler shows pulsatile portal venous flow. The ascites is protein-rich, with a SAAG {fact:saag.ge-1p1-gdl}. Varices are rare because they require a portal pressure gradient. Constrictive pericarditis gives the same pattern with a normal-sized heart. No vessel stands out on the figure because the resistance is cardiac. Causes: tricuspid regurgitation, pulmonary hypertension, left heart failure and constrictive pericarditis. Tap Normal heart and the whole profile returns to the dashed healthy line.",
    "ask": [
     "Why are varices rare in right heart failure despite a portal pressure of about 20 mmHg?",
@@ -552,7 +552,7 @@ const SITES_DATA: CopiedDeck = {
    "question": "Which of the six raised the HVPG?",
    "kicker": "How to tell them apart",
    "title": "The biggest pressure drop shows where the resistance is",
-   "notes": "Read each ladder from left to right. Prehepatic and presinusoidal: the pressure drop is upstream of the sinusoids that the WHVP reflects, so the HVPG is normal and only a direct portal pressure (or the PPG) shows it. Sinusoidal and postsinusoidal: the drop lies inside the HVPG bracket, which is what the HVPG measures. Post-hepatic: the drop is downstream of the hepatic vein. Cardiac: there is no focal drop; every pressure is high.",
+   "notes": "Read each ladder from left to right. Prehepatic and presinusoidal: the pressure drop is upstream of the sinusoids that the WHVP reflects, so the HVPG is normal and only a direct portal pressure (or the PPG) shows it. Sinusoidal and postsinusoidal: the drop lies inside the HVPG bracket, which is what the HVPG measures. Posthepatic: the drop is downstream of the hepatic vein. Cardiac: there is no focal drop; every pressure is high.",
    "ask": [
     "Which two levels raise the HVPG?",
     "Sinusoidal and postsinusoidal: only there does the resistance lie between the wedged and free positions."
@@ -658,7 +658,7 @@ const SITES_DATA: CopiedDeck = {
    "notes": "The HVPG is elevated only when the resistance lies between the wedged and free positions (sinusoidal, postsinusoidal). A SAAG {fact:saag.ge-1p1-gdl} confirms portal hypertension as the cause of ascites; the ascitic total protein then separates cirrhosis (low, {fact:protein.lt-2p5-gdl}) from hepatic venous outflow obstruction and cardiac ascites (high). Prehepatic and presinusoidal disease rarely cause ascites, because the sinusoids, where ascites forms, are at normal pressure. The model gives sinusoidal obstruction syndrome a protein-rich ascites; reports in patients vary. The Where is the resistance? talk gives six unnamed patients to place on these same sites, as practice after this one.",
    "ask": [
     "A patient has ascites with a SAAG of 1.6 g/dL and a total protein of 4 g/dL before any diuretic. Which levels fit best?",
-    "Post-hepatic or cardiac (Budd–Chiari, right heart failure), or sinusoidal obstruction syndrome."
+    "Posthepatic or cardiac (Budd–Chiari, right heart failure), or sinusoidal obstruction syndrome."
    ]
   }
  ],

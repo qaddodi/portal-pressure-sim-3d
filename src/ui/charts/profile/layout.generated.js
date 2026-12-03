@@ -62,12 +62,12 @@ const RATE_OF = { hvpg: hvpgRate, eus: hvpgRate, ppg: ppgRate };   // (EUS-PPG i
 // plot, as wide as it can be set: on one line, else with its letters closer, else on two lines ("PRE" over "HEPATIC"), else on two with
 // its letters closer; the same for all three, so no name touches another or leaves its zone. A chart too narrow even for that keeps the
 // tints and no names (never a bare PRE or POST, which would read as the Pre- and Post- stations).
-// 3D departure (25 Nov 2026, capture 36b7deac review item 3): the strip over the plot reads its words from src/decks/names.ts LIVER_ZONES (PRE-HEPATIC where they fit, else PRE / INTRA / POST),
+// 3D departure (25 Nov 2026, capture 36b7deac review item 3): the strip over the plot reads its words from src/decks/names.ts LIVER_ZONES (PREHEPATIC where they fit, else PRE / INTRA / POST),
 // (Mohammad, 26 Nov: the bare PRE, INTRA and POST are obvious; the Before / In / After the liver the review suggested was not wanted.)
 export const ZONES = [
-  { cls: 'ppf-zone ppf-pre', one: 'PRE-HEPATIC', top: 'PRE' },
+  { cls: 'ppf-zone ppf-pre', one: 'PREHEPATIC', top: 'PRE' },
   { cls: 'ppf-zone ppf-liver', one: 'INTRAHEPATIC', top: 'INTRA' },
-  { cls: 'ppf-zone ppf-post', one: 'POST-HEPATIC', top: 'POST' }];
+  { cls: 'ppf-zone ppf-post', one: 'POSTHEPATIC', top: 'POST' }];
 export const ZONE_SECOND = 'HEPATIC';
 const ZONE_LOOK = ['prof.zone.pre', 'prof.zone.liver', 'prof.zone.post'];   // (the look of each zone's tint, in ZONES' order)
 export const ZONE_GAP = 4;
@@ -82,7 +82,7 @@ export function zoneSpans() {
 // brackets grow and the plot does not give up two lines of height to three captions. The numbers (profileGeo's zb, hdr) follow zoneSize.)
 export const ZONE_MAX = 16, ZONE_MIN = 13;
 /** The room kept over the zones' names, between the band's top edge and the tops of the capitals, in zone-name em (Mohammad, 27 Oct: "the space above is
- *  tight, needs some margin above PRE, INTRA, POST-hepatic"): 0.5 em, about 8 px. */
+ *  tight, needs some margin above PRE, INTRA, POSThepatic"): 0.5 em, about 8 px. */
 export const ZONE_TOP = 0.5;
 export const zoneSize = (f) => (f <= ZONE_MAX ? f : Math.max(ZONE_MIN, ZONE_MAX - (f - ZONE_MAX) * 0.75));
 const zoneW = (t, f, tw, tight) => (zoneSize(f) / f) * (tw(t, 600) + (tight ? 0 : 0.06 * f * t.length));

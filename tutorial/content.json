@@ -236,13 +236,13 @@
       "chapters": [
         {
           "id": "patients",
-          "title": "Twenty patients, pre-hepatic to cardiac",
+          "title": "Twenty patients, prehepatic to cardiac",
           "toc": "Load by site; set the HVPG against the PPG",
           "minutes": 15,
           "lead": "The menu’s patients, grouped by where the resistance lies.",
           "draw": "patients",
           "do": [
-            "Open the menu and choose **Patients**. The list is grouped by site: Normal, Pre-hepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Post-hepatic and Cardiac.",
+            "Open the menu and choose **Patients**. The list is grouped by site: Normal, Prehepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Posthepatic and Cardiac.",
             "Each patient shows a small pressure profile before you load it. Press one to load it.",
             "For each one, read the HVPG and the PPG from **Tests**, **Readouts**."
           ],
@@ -288,7 +288,7 @@
             ],
             "unit": "mmHg, settled"
           },
-          "teach": "ΔP = Q × R, felt rather than recited. A pre-hepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
+          "teach": "ΔP = Q × R, felt rather than recited. A prehepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
           "next": "Put the thrombus back to 0, then move the liver’s **Cirrhosis** to 60% and watch the collaterals take the flow on **Flow volume**."
         },
         {
@@ -642,11 +642,11 @@
     ],
     "patientGroups": [
       "Normal",
-      "Pre-hepatic",
+      "Prehepatic",
       "Presinusoidal",
       "Sinusoidal",
       "Postsinusoidal",
-      "Post-hepatic",
+      "Posthepatic",
       "Cardiac"
     ]
   }

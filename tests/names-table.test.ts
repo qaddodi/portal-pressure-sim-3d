@@ -17,8 +17,8 @@ for (const id of RW_IDS) decks.push(structuredClone(await loadSource(id)) as unk
 for (const id of AG_IDS) decks.push(structuredClone(await loadAgDeck(id)) as unknown as Deck);
 for (const id of HP_IDS) decks.push(structuredClone(await loadHpDeck(id)) as unknown as Deck);
 
-test('the zone strip over the profile reads its words from the table (PRE-HEPATIC, else PRE / INTRA / POST: Mohammad, 26 Nov), and the generated chart agrees', () => {
-  assert.deepEqual(LIVER_ZONES.map((z) => z.one), ['Pre-hepatic', 'Intrahepatic', 'Post-hepatic']);
+test('the zone strip over the profile reads its words from the table (PREHEPATIC, else PRE / INTRA / POST: Mohammad, 26 Nov), and the generated chart agrees', () => {
+  assert.deepEqual(LIVER_ZONES.map((z) => z.one), ['Prehepatic', 'Intrahepatic', 'Posthepatic']);
   assert.deepEqual(PROFILE_ZONES.map((z: { one: string }) => z.one), LIVER_ZONES.map((z) => z.one.toUpperCase()));
   assert.deepEqual(PROFILE_ZONES.map((z: { top: string }) => z.top), LIVER_ZONES.map((z) => z.word.toUpperCase()));
   assert.equal(ZONE_SECOND, LIVER_ZONES[0].second.toUpperCase());

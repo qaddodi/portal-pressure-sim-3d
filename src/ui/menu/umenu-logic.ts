@@ -6,11 +6,11 @@ import { fmt } from '../tests/copied/num.copied.js';
 
 /** menu.js GROUP_WHERE: the words beside a patient group's name. */
 export const GROUP_WHERE: Record<string, string> = {
-  Yours: 'Made from your readings', Normal: 'No added resistance', 'Pre-hepatic': 'Before the liver', Presinusoidal: 'In the portal tracts',
-  Sinusoidal: 'In the sinusoids', Postsinusoidal: 'At the central veins', 'Post-hepatic': 'Hepatic veins and IVC', Cardiac: 'The right heart',
+  Yours: 'Made from your readings', Normal: 'No added resistance', 'Prehepatic': 'Before the liver', Presinusoidal: 'In the portal tracts',
+  Sinusoidal: 'In the sinusoids', Postsinusoidal: 'At the central veins', 'Posthepatic': 'Hepatic veins and IVC', Cardiac: 'The right heart',
 };
 
-/** menu.js fold: lower case, no accents, letters and digits only, so "Pre-hepatic" and "prehepatic" match each other. */
+/** menu.js fold: lower case, no accents, letters and digits only, so "Prehepatic" and "prehepatic" match each other. */
 export const fold = (s: string | null | undefined): string => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
 const matches = (hay: string, words: string[]) => words.every((w) => hay.includes(w));
 export const wordsOf = (query: string): string[] => query.trim().split(/\s+/).map(fold).filter(Boolean);

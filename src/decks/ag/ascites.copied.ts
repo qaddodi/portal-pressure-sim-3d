@@ -21,7 +21,7 @@ const ASCITES_DATA: CopiedDeck = {
   ],
   [
    "A high SAAG with an ascitic total protein {fact:protein.ge-2p5-gdl}. Where is the problem?",
-   "Post-hepatic or cardiac: Budd–Chiari syndrome or heart failure. The sinusoidal fenestrae are still open and let protein through."
+   "Posthepatic or cardiac: Budd–Chiari syndrome or heart failure. The sinusoidal fenestrae are still open and let protein through."
   ],
   [
    "How much albumin is given with large-volume paracentesis?",
@@ -306,7 +306,7 @@ const ASCITES_DATA: CopiedDeck = {
    "eq": [
     "<mi>SAAG</mi><mo>=</mo><msub><mi>Albumin</mi><mtext>serum</mtext></msub><mo>−</mo><msub><mi>Albumin</mi><mtext>ascites</mtext></msub>"
    ],
-   "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertensive physiology as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic ascites from cardiac.",
+   "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertension as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic from cardiac ascites.",
    "notes": "Source: AASLD 2021. Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower quadrant; routine correction of the INR or platelet count is not needed). The SAAG uses serum and ascitic fluid albumin measured on the same day. The SAAG cut-off identifies portal hypertension with about 97% accuracy, whatever the cause of the portal hypertension. A SAAG {fact:saag.lt-1p1-gdl} points to peritoneal disease or a very low serum albumin: malignancy, tuberculosis, pancreatitis, nephrotic syndrome. Send a cell count with differential (an ascitic PMN count >250/mm³ is spontaneous bacterial peritonitis), total protein, and cultures inoculated into blood culture bottles at the bedside. Cirrhotic ascites has a total protein {fact:protein.lt-2p5-gdl}, because sinusoidal capillarization closes the fenestrae and lays down a basement membrane. An ascitic total protein {fact:protein.lt-1p5-gdl} reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). Baveno VIII 4.12 does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in selected patients with low-protein ascites and advanced liver failure or impaired renal function.",
    "ask": [
     "The SAAG is 0.8 g/dL. Is portal hypertension the cause?",
@@ -370,9 +370,9 @@ const ASCITES_DATA: CopiedDeck = {
    ],
    "kicker": "Protein-rich ascites",
    "site": "cardiac",
-   "title": "Right heart failure (Rt HF) gives high-SAAG, high-protein ascites",
+   "title": "Right heart failure gives high-SAAG, high-protein ascites",
    "vignette": "A 74-year-old man with ischemic cardiomyopathy and severe TR has a swollen abdomen and leg edema. His JVP is elevated to the earlobes, and his liver tests are only mildly abnormal.",
-   "line": "The sinusoid wall is still fenestrated, so congestion drives protein-rich lymph into the peritoneal cavity: SAAG {saag}, {fact:saag.ge-1p1-gdl}, and total protein {tp}, {fact:protein.ge-2p5-gdl}.",
+   "line": "The sinusoid wall is still fenestrated, so congestion in right heart failure (Rt HF) drives protein-rich lymph into the peritoneal cavity: SAAG {saag}, {fact:saag.ge-1p1-gdl}, and total protein {tp}, {fact:protein.ge-2p5-gdl}.",
    "notes": "In heart failure and constrictive pericarditis the sinusoids are congested but not fibrotic, and hepatic lymph has nearly the protein content of plasma. The high SAAG reflects portal hypertension of cardiac origin. An elevated JVP and a high BNP point to the heart.",
    "ask": [
     "Ascites with a SAAG of 1.5 g/dL and a total protein of 3.8 g/dL. What do you examine next?",

@@ -1570,19 +1570,19 @@ export const UI = {
   },
   {
    "id": "pvt-acute",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Acute portal vein thrombosis",
    "days": 0
   },
   {
    "id": "pvt-chronic",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Chronic PVT (cavernous transformation)",
    "days": 240
   },
   {
    "id": "svt",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Splenic vein thrombosis (sinistral PH)",
    "days": 180
   },
@@ -1654,13 +1654,13 @@ export const UI = {
   },
   {
    "id": "budd-chiari",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "Budd–Chiari (hepatic vein occlusion)",
    "days": 60
   },
   {
    "id": "ivc-web",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "IVC web",
    "days": 90
   },

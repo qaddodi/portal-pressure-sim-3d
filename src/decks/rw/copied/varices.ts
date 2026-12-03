@@ -421,7 +421,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "After a bleed, an NSBB and band ligation together prevent rebleeding",
-   "line": "After an acute variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two separate indications: a rebleed despite both (rescue), and a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
+   "line": "After a variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
    "notes": "This is secondary prophylaxis (Baveno VIII; AASLD 2024).",
    "ask": [
     "How is a second variceal bleed prevented?",
