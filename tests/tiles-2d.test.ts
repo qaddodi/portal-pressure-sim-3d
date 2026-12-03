@@ -155,7 +155,8 @@ test('the HVPG slides: the 2D tiles by name (HVPG slides 4, 9 and 11), so a chan
   assert.equal(eus.toolOnly, true, 'the EUS slide is an instrument card: its readings are its header\'s');
   assert.deepEqual(eus.tiles.map((t) => [t.head.name, t.head.text, t.head.unit, t.rate]), [['HVPG', '3.4', 'mmHg', 'ok'], ['EUS-PPG', '14.9', 'mmHg', 'plain']]);
   const heart = slide('heart');
-  assert.deepEqual(heart.tiles.map((t) => [t.k, t.text, t.rate, t.key]), [['whvp', '20.9', 'hi', false], ['fhvp', '20.4', 'hi', true], ['ra', '19.9', 'hi', true]]);
+  // (3 Dec 2026: the Gut to Heart chart prints the three at its stations, so its header says none of them: tests/data-card-no-repeats.test.ts)
+  assert.deepEqual(heart.tiles.map((t) => [t.k, t.text, t.rate, t.key]), []);
   for (const id of ['route', 'free', 'wedge', 'hvpg', 'presin', 'ppg', 'eus-ladder', 'bc', 'plane', 'summary']) assert.equal(slide(id).tiles.length, 0, `${id} has no tiles in 2D`);
 });
 
