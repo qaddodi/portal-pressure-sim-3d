@@ -656,7 +656,7 @@ export const UI = {
    "zoom: Zoom in is off inside the sinusoid view",
    "one Show menu in every view: flow arrows, then collateral routes or the lobule's overlays",
    "phone bottom bar: Treat, Tests, Search, Figure, Settings; a second tap on a tab closes it",
-   "colour legend and lens name show on the top bar and open the lens menu",
+   "color legend and lens name show on the top bar and open the lens menu",
    "play button: press and hold opens the speed menu",
    "Esc closes one thing at a time"
   ]

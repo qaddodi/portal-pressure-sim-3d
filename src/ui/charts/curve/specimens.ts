@@ -41,7 +41,7 @@ export const relationSpecimen = (c: ChartCtx): Frame => {
 export const COURSE_TOOL: Record<string, unknown> = {
   kind: 'course', reading: 'asc', wait: 14, after: 28,
   then: [{ name: 'Diuretics', params: { diuretics: true } }, { name: 'Diuretics + TIPS', params: { diuretics: true, tips: { on: true } } }],
-  words: { event: 'Tap', before: 'Tense belly', start: 'Treatment starts', rise: 'Refills', axis: 'Weeks after the tap', label: 'Ascites, liters', title: 'Ascites after the tap', short: 'After the tap' },
+  words: { event: 'Paracentesis', before: 'Tense abdomen', start: 'Treatment starts', rise: 'Refills', axis: 'Weeks after paracentesis', label: 'Ascites, liters', title: 'Ascites after paracentesis', short: 'After paracentesis' },
 };
 /** The course's series for a made-up tap: the belly refills over the wait, then each treatment parts from it. */
 export const courseSeriesSpecimen = (t: Record<string, unknown> = COURSE_TOOL) => {

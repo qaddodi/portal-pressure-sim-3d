@@ -18,7 +18,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "PSG 8.7"
    }
   ],
-  "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a pre-emptive TIPS on Day 73.",
+  "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a preemptive TIPS on Day 73.",
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    11.9,
@@ -826,7 +826,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "no ascites"
    }
   ],
-  "story": "A first variceal bleed, Child-Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day 10, a covered TIPS on Day 11. Confusion on Day 45 cleared with lactulose.",
+  "story": "A first variceal bleed, Child–Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day 10, a covered TIPS on Day 11. Confusion on Day 45 cleared with lactulose.",
   "path": "Bleed, band, TIPS the next day",
   "pv": [
    20.9,

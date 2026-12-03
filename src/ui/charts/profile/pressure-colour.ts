@@ -33,7 +33,7 @@ function lutOf(look: LookId): [number, number, number][] {
   let lut = luts.get(look);
   if (lut) return lut;
   const stops: [number, string][] = PRESSURE_RAMP[look].map(([c, p]) => [p, c]);   // (pressure-ramp.ts: the one source)
-  if (stops.length < 2) throw new TypeError('a colour ramp needs two stops');
+  if (stops.length < 2) throw new TypeError('a color ramp needs two stops');
   const hex = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16) / 255;
   const lab = stops.map(([, h]) => toOklab(hex(h, 1), hex(h, 3), hex(h, 5)));
   lut = [];
