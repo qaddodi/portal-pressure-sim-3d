@@ -17,11 +17,11 @@ test('every course reading: only the deep band is painted the strong red, each r
       const { frame, G } = courseFrame({ tool, ser: courseSeriesSpecimen() }, ctxOf('dark', w));
       const rects = frame.shapes.filter((s) => s.k === 'rect').slice(1) as RectShape[];
       assert.equal(rects.length, G.zones.length, reading);
-      const fills = rects.map((r) => (r.fill as number[]).join());
+      const fills = rects.map((r) => (r.fill as readonly number[]).join());
       const rates = new Set(G.zones.map((z: { rate: string }) => z.rate));
       if (rates.size > 1) assert.ok(new Set(fills).size > 1, `${reading} @${w}: every band painted the same`);
       G.zones.forEach((z: { deep: boolean; rate: string }, i: number) => {
-        if (!z.deep) assert.ok((rects[i]!.fill as number[])[3]! < 0.24, `${reading} band ${i} painted deep`);
+        if (!z.deep) assert.ok((rects[i]!.fill as readonly number[])[3]! < 0.24, `${reading} band ${i} painted deep`);
       });
     }
   }
