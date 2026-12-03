@@ -46,8 +46,8 @@ test('what stands in each bar on each screen: the foot has the actions on a phon
     for (const id of ids(l, 'thumb')) assert.ok(!top.includes(id), `${l}: ${id} in both bars`);
     assert.deepEqual(ids(l, 'pill'), ['prev', 'slides', 'next', 'settings', 'end-talk'], `${l}: the pill`);
   }
-  // the top bar's own order: Show, then the lens in the figure's pill; Treat, Tests, the gear, Search in the actions'
-  assert.deepEqual(ids('wide', 'top'), ['show', 'lens', 'treat', 'tests', 'settings', 'search']);
+  // the top bar's own order: Show, then the lens in the figure's pill; Treat, Tests, Search, the gear in the actions'
+  assert.deepEqual(ids('wide', 'top'), ['show', 'lens', 'treat', 'tests', 'search', 'settings']);
   assert.deepEqual(barControls('top', 'wide').map((c) => c.at.top!.zone), ['figure', 'figure', 'actions', 'actions', 'actions', 'actions']);
 });
 
@@ -89,4 +89,12 @@ test('the lens button is a real button, not a div with a role', () => {
 test('the pill ends a talk with the X (Mohammad, 2 Dec 2026), as an icon on every screen', () => {
   assert.equal(barControl('end-talk').icon, 'close');
   for (const l of LAYOUT_CLASSES) assert.equal(barControls('pill', l).at(-1)!.at.pill!.face, 'icon', l);
+});
+
+test('the top and thumb bars agree on order: the actions stand in the same order in both (Show is in the figure pill on the top bar and a tab on the foot, as designed), and the gear ends every bar', () => {
+  const foot = ids('phone', 'thumb'), top = ids('wide', 'top');
+  assert.equal(foot.at(-1), 'settings', 'the gear ends the thumb bar');
+  assert.equal(top.at(-1), 'settings', 'the gear ends the top bar');
+  const actions = barControls('top', 'wide').filter((c) => c.at.top!.zone === 'actions').map((c) => c.id);
+  assert.deepEqual(actions, foot.filter((id) => actions.includes(id)), 'Treat, Tests, Search, the gear: the same four in the same order');
 });
