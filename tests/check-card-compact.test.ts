@@ -21,14 +21,15 @@ test('the tap mark is a chevron with no fill and no pill, and it turns when the 
   const h = rule('.pzc-hint');
   assert.ok(!has(h, 'border-radius') && !has(h, 'background'));
   assert.equal(parseFloat(decl(h, 'font-size')!), 0);
-  assert.equal(decl(rule('.pz-check li.open .pzc-hint'), 'rotate'), '180deg');
+  assert.equal(decl(rule('.pz-check li.open .pzc-hint::before'), 'rotate'), '225deg');
 });
 
 test('a phone\'s check card is compact: title 21, line 13.5, questions 16 (answers 14)', () => {
   const sel = '.pz.stack .pz-panel[data-visual="check"]';
   assert.equal(decl(rule(`${sel} .pz-h`), 'font-size'), '21px');
   assert.equal(decl(rule(`${sel} .pz-line`), 'font-size'), '13.5px');
-  assert.equal(decl(rule(`${sel} .pz-check`), 'font-size'), '16px');
+  assert.equal(decl(rule(`${sel} .pz-check`), '--pzc-fs'), '16px');
+  assert.equal(decl(rule(`${sel} .pz-check`), 'font-size'), 'var(--pzc-fs)');
   assert.equal(decl(rule('.pzc-a > p'), 'font')?.startsWith('400 .875em'), true);
 });
 
