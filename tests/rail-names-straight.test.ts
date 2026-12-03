@@ -39,7 +39,9 @@ test('the names are straight and never shrunk under 12 px; only a container unde
   const rule = (sel: string) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<=^|\})\s*([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1]!.trim() === sel).map((m) => m[2]!);
   const base = rule('.pz-rail .n').filter((b) => !/rotate/.test(b));
   assert.equal(base.length, 1);
-  assert.match(base[0]!, /font-size: max\(12px, /, 'never under 12 px');
+  // (type ladder R5, 3 Dec 2026: the 12 px floor is the --t-cap role)
+  assert.match(base[0]!, /font-size: max\(var\(--t-cap\), /, 'never under 12 px');
+  assert.match(readFileSync('src/ui/styles/tokens.css', 'utf8'), /--t-cap: 12px;/, '--t-cap is 12 px');
   assert.match(base[0]!, /white-space: normal/);
   assert.match(base[0]!, /hyphens: manual/);
   assert.doesNotMatch(base[0]!, /rotate|nowrap|position: absolute/);
