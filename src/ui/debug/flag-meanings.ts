@@ -21,7 +21,7 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     + "red dot with the findings (src/ui/debug/watch).",
   debug:
     "The debug page (the card gallery, with Report and Full check on its bar; the motion recorder is on by default). ?debug=check is the Phone check, "
-    + "?debug=full its long walk, ?debug=frame the device frame.",
+    + "?debug=full its long walk.",
   gallery: "The old spelling of ?debug (?gallery&sweep=... runs the Sweep; the sweeps still open it so).",
   check: "The old spelling of ?debug=check, the Phone check (?check=full for the long walk).",
   sweep: "The debug page: run the Sweep over these specimens (a list, or affected).",

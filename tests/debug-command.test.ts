@@ -18,7 +18,7 @@ test('a verb that fronts a script names it; the others are in-process', () => {
 
 test('test runs only the fast debug, a11y and feedback tests', () => {
   const f: string[] = testFiles();
-  for (const k of ['tests/debug-command.test.ts', 'tests/a11y.test.ts', 'tests/feedback-short.test.ts', 'tests/debug-ledger.test.ts']) assert.ok(f.includes(k), k);
+  for (const k of ['tests/debug-command.test.ts', 'tests/a11y.test.ts', 'tests/feedback-short.test.ts']) assert.ok(f.includes(k), k);
   assert.ok(f.every((x) => /^tests\/(debug-|a11y|feedback-short)/.test(x)));
 });
 
@@ -28,19 +28,18 @@ test('rules lists every rule with its owner and why, by family; limits and flags
   for (const line of fit.stdout.split('\n').slice(2).filter(Boolean)) assert.match(line, /^fit-/, 'only the fit family');
   const js = JSON.parse(run('rules', '--json').stdout); assert.ok(js.length > 10 && js.every((r: Record<string, string>) => r.id && r.owner && r.why && r.family));
   const lim = run('limits'); assert.equal(lim.status, 0); assert.match(lim.stdout, /words-floor\s+12\s+px\s+since 17 Nov 2026/);
-  const fl = run('flags'); assert.equal(fl.status, 0); assert.match(fl.stdout, /\?perf\s+live/); assert.match(fl.stdout, /\?watch\s+local/); assert.match(fl.stdout, /\?debug\s+local[\s\S]*device frame/);
+  const fl = run('flags'); assert.equal(fl.status, 0); assert.match(fl.stdout, /\?perf\s+live/); assert.match(fl.stdout, /\?watch\s+local/); assert.match(fl.stdout, /\?debug\s+local/);
 });
 
-test('links prints the Mac addresses: the debug page, the checks, a Sweep, each device frame', () => {
+test('links prints the Mac addresses: the debug page, the checks, a Sweep', () => {
   const l: { label: string; url: string }[] = links({ sweep: 'slide:hvpg', look: 'light,dark', only: 'views' });
   const url = (re: RegExp) => l.find((x) => re.test(x.label))!.url;
   assert.equal(url(/^Debug page/), `${PREVIEW}?debug`);
   assert.equal(url(/^Phone check/), `${PREVIEW}?debug=check&only=views`);
   assert.equal(url(/^Full check/), `${PREVIEW}?debug=full&only=views`);
   assert.equal(url(/^Sweep: slide/), `${PREVIEW}?debug&sweep=slide:hvpg&look=light,dark`);
-  assert.equal(url(/frame: iphone-landscape/), `${PREVIEW}?debug=frame&device=iphone-landscape`);
   assert.ok(l.every((x) => x.url.startsWith(PREVIEW)));
-  const out = run('links', '--base', 'http://localhost:5173/'); assert.equal(out.status, 0); assert.match(out.stdout, /http:\/\/localhost:5173\/\?debug=frame&device=ipad\n/);
+  const out = run('links', '--base', 'http://localhost:5173/'); assert.equal(out.status, 0); assert.match(out.stdout, /http:\/\/localhost:5173\/\?debug=check\n/);
 });
 
 test('packet show and report show read a pasted block; a block that changed on its way is refused', async () => {

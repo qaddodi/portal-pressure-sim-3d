@@ -80,7 +80,7 @@ test('the flags are one table: the live site opens only the live ones; ?debug is
   assert.equal(debugPage(live), null);
   assert.equal(debugPage(prev), 'check');
   assert.equal(flagOn('check', '?debug=check'), true); assert.equal(flagOn('gallery', '?debug'), true);
-  assert.equal(debugPage({ ...prev, search: '?gallery=frame' }), 'frame'); assert.equal(debugPage({ ...prev, search: '?check=full' }), 'full');
+  assert.equal(debugPage({ ...prev, search: '?gallery=frame' }), 'gallery'); assert.equal(debugPage({ ...prev, search: '?check=full' }), 'full');
   assert.equal(flagValue('only', '?only=a,b'), 'a,b');
   assert.equal(knownFlags().length, FLAGS.length);
 });
