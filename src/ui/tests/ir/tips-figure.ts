@@ -3,6 +3,7 @@
 // Pressure (the pressure along it, the PPG's bracket at the left edge, the drop across the stent at its hepatic end). Every number and every row is the 2D file's own (copied/figure-parts.copied.js:
 // figLayout, xOf, vTop, pTop, the words); the pieces are drawn on the shared chart GL as a frame, in the same order and with the same looks (chart-looks/stent.js tf.*), each piece carrying
 // the strength the 2D piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
+import { PSG } from '../../../engine/hv-flag.ts';
 import type { ChartCtx } from '../../charts/Chart.tsx';
 import { look, type Look } from '../../charts/looks.ts';
 import type { Rgba } from '../../charts/colour.ts';
@@ -10,7 +11,7 @@ import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import { STENT_SPANS } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../../charts/measure.ts';
 import { pressureColour } from '../../charts/profile/pressure-colour.ts';
-import { RATE_OF } from '../../charts/profile/model.ts';
+import { spanRate } from '../../charts/profile/model.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stentColourAt } from '../../../scene/lenses/stent-lens.ts';
 import { waistSpan, endSpan, profileAt, lumenShown, waistShown } from '../../../engine/hales/portal/stent-geom.js';
@@ -309,6 +310,7 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     bracket('Peak', `${Math.round(mx)} cm/s`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, 'none');
   } else {
     bracket('Across stent', ten(st.dp), L.x0!, L.x1!, Z + 20, 'none');
-    bracket('PPG', ten(st.ppg), L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, (RATE_OF.ppg as (v: number) => string)(st.ppg));
+    // (the stent is in: its PPG is rated on the post-TIPS target, green under 12 and red from 12, as the pressure chart's PSG is: ruling Q11)
+    bracket('PPG', ten(st.ppg), L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
   }
 }
