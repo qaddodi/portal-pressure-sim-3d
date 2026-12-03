@@ -46,7 +46,11 @@ export const endText = (v: number, unit: string): string => `${v < 0.05 ? '0' : 
 export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: Any; labels: Any } {
   const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
   const co = C.courseOf(spec.tool), ser = spec.ser;
-  const { G, labels, zoneNames } = C.compose(w, h, f, co, ser) as Any;
+  // The ascites grades are volumes, not ratings (reviewer, 24 Nov; owner picked mock B, 3 Dec): the bands are one neutral grey
+  // that deepens with the grade, and each grade is named in the left margin inside its own band.
+  const graded = co.reading === 'asc' && co.zones;
+  const gutter = graded ? Math.ceil(Math.max(...['Small', 'Moderate', 'Large'].map((n) => mw(n, f))) + 8) : 0, wc = w - gutter;
+  const { G, labels, zoneNames } = C.compose(wc, h, f, co, ser) as Any;
   const { L, R, B, X, Y } = G, r = Math.max(3.5, 0.3 * f);
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tokOf(tone) } : {});
   const shapes: Shape[] = [];
@@ -57,19 +61,26 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
 
   // the panel, and the zones from the top of the scale to the baseline, clipped to its corners
   const py = G.py, ph = B + G.foot - py, pr = Math.max(0, Math.min(10, w / 4, ph / 4));
-  shapes.push({ k: 'rect', x: 0, y: py, w, h: ph, r: pr, fill: lk('plot.bg').fill });
-  shapes.push({ k: 'clip', x: 0, y: py, w, h: ph, r: pr });
-  for (const z of G.zones) shapes.push({ k: 'rect', x: 0, y: Y(z.to), w, h: Y(z.from) - Y(z.to), fill: lk('co.z', { rate: z.rate, deep: z.deep ? '1' : undefined }).fill });
+  shapes.push({ k: 'rect', x: 0, y: py, w: wc, h: ph, r: pr, fill: lk('plot.bg').fill });
+  shapes.push({ k: 'clip', x: 0, y: py, w: wc, h: ph, r: pr });
+  const ink = c.pal.tok('text'), tint = [0, 0.045, 0.09];
+  let grade = -1;
+  for (const z of G.zones) {
+    if (z.name) grade++;
+    const fill = graded ? ([ink[0], ink[1], ink[2], z.name ? tint[Math.min(grade, 2)]! : 0] as const) : lk('co.z', { rate: z.rate, deep: z.deep ? '1' : undefined }).fill;
+    shapes.push({ k: 'rect', x: 0, y: Y(z.to), w: wc, h: Y(z.from) - Y(z.to), fill });
+  }
   shapes.push({ k: 'unclip' });
-  // each zone's name where the lines leave room
-  for (const q of zoneNames) if (q.p) say(q.p.x, q.p.y, q.zone.name, lk('cv.tc', { tc: q.zone.rate }), { anchor: q.p.anchor });
+  // each zone's name where the lines leave room (graded: in the left margin, in the middle of its band)
+  for (const q of zoneNames) if (q.p && !graded) say(q.p.x, q.p.y, q.zone.name, lk('cv.tc', { tc: q.zone.rate }), { anchor: q.p.anchor });
+  if (graded) for (const z of G.zones) if (z.name) say(10 - gutter, (Y(Math.min(z.to, G.top)) + Y(z.from)) / 2 + 0.35 * f, z.name, lk('time.grid.text', {}, 'text-3'));
   // the gridlines and the numbers on the cut-offs
   for (const q of G.ticks) {
     if (q.v) {
       const g = lk('plot.grid.line', { cut: false });
       shapes.push({ k: 'line', x1: L, x2: R, y1: Y(q.v), y2: Y(q.v), pen: { color: g.stroke!, w: g.width ?? 1 } });
-      shapes.push({ k: 'line', x1: L, x2: L + 0.9 * f, y1: Y(q.v), y2: Y(q.v), pen: pen(lk('cv.stub', { tc: q.rate })) });
-      say(G.tickX, Y(q.v) + 0.35 * f, q.text, lk('cv.tc', { tc: q.rate }), { anchor: 'end' });
+      if (!graded) shapes.push({ k: 'line', x1: L, x2: L + 0.9 * f, y1: Y(q.v), y2: Y(q.v), pen: pen(lk('cv.stub', { tc: q.rate })) });
+      say(G.tickX, Y(q.v) + 0.35 * f, q.text, graded ? lk('time.grid.text', {}, 'text-2') : lk('cv.tc', { tc: q.rate }), { anchor: 'end' });
     } else say(G.tickX, Y(q.v) + 0.35 * f, q.text, lk('time.grid.text', {}, 'text-3'), { anchor: 'end' });
   }
   // the axis
@@ -97,7 +108,13 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
       shapes.push({ k: 'line', x1: X(ser.wait), x2: X(ser.wait), y1: labels.vTop, y2: B, pen: pen(at) });
     }
     const word = (text: string, p: Any, tone?: string, key = 'cv.dname') => { if (p) say(p.x, p.y, text, lk(key, {}, tone), { anchor: p.anchor }); };
-    word(co.words.start, labels.start); word(co.words.before, labels.before); word(co.words.rise, labels.rise);
+    word(co.words.start, labels.start);
+    if (graded) {
+      // beside what they name: the first word above its dot, the refill's word under the rising line
+      word(co.words.before, { x: xd - 4, y: yd - 10, anchor: 'start' });
+      const mid = ser.head[Math.round(ser.head.length * 0.45)];
+      word(co.words.rise, { x: X(mid[0]) + 12, y: Y(mid[1]) + 0.35 * f + 14, anchor: 'start' });
+    } else { word(co.words.before, labels.before); word(co.words.rise, labels.rise); }
     const hd = `M${xd.toFixed(1)} ${yd.toFixed(1)}L${headPx[0]![0]!.toFixed(1)} ${yd.toFixed(1)}L${headPx[0]![0]!.toFixed(1)} ${headPx[0]![1]!.toFixed(1)}${C.smoothPath(headPx, true).replace(/^L[^C]*/, '')}`;
     const line = (pts: number[], tone: string) => shapes.push({ k: 'path', pts, pen: pen(lk('cv.line', {}, tone)) });
     line(flattenPath(hd), HEAD_C);
@@ -116,6 +133,14 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     const fmt = (v: number) => `${v < 0.05 ? '0' : v.toFixed(1)} ${ser.unit === 'L' ? 'liters' : ser.unit}`;
     label = `${co.words.label}: ${co.words.before ? `${co.words.before.toLowerCase()}, ` : ''}${fmt(ser.before)}; after the ${co.words.event.toLowerCase()} ${fmt(ser.head[0][1])}, `
       + `${fmt(ser.head.at(-1)[1])} at ${ser.wait} days; ${ser.tails.map((q: Any) => `${q.name} ${fmt(q.pts.at(-1)[1])} at ${ser.days} days`).join('; ')}`;
+  }
+  // the bands and the grade words span the whole card; everything on the plot stands gutter px to the right of where the layout put it (the caption row stays at the left)
+  if (gutter) for (const sh of shapes as Any[]) {
+    if (sh.k === 'text' && sh.y < py) continue;
+    if (sh.k === 'rect' && sh.x === 0) { sh.x = 0; sh.w = w; continue; }
+    if (sh.k === 'clip') { sh.w = w; continue; }
+    for (const k of ['x', 'x1', 'x2', 'cx']) if (k in sh) sh[k] += gutter;
+    if (sh.pts) sh.pts = sh.pts.map((v: number, i: number) => (i % 2 ? v : v + gutter));
   }
   return { frame: { w, h, shapes, label, ...(own > h + 0.5 ? { want: Math.round(own) } : null) }, G, labels };
 }
