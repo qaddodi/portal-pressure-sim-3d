@@ -293,7 +293,7 @@ export class ReadoutsLive {
     const pre = hid || !Number.isFinite(rv) || !Number.isFinite(rr?.s as number) || !Number.isFinite(rr?.d as number) ? '' : `${Math.round(rr!.s as number)}/${Math.round(rr!.d as number)}`;
     // (Its tile's word and colour, judging the number as shown; the tile's colour holds a moment before it changes, as the others do.)
     const none = hid || !Number.isFinite(rv);
-    const rate = (v: number) => (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[x.id]!(shownOf(v, def.d), vitalRateOpts(def as never, rr?.s, ctx.then));
+    const rate = (v: number) => (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[x.id]!(shownOf(v, def.d), vitalRateOpts(def, rr?.s, ctx.then));
     const [cls, word]: [string | null, string] = none ? [null, 'Not measured'] : [...rate(rv)] as [string, string];
     const sev = ((SEV_OF_RATE as Record<string, Band>)[cls ?? ''] ?? 'none') as Band;
     x.fillL = 0; x.fillW = none ? 0 : fillQ(clamp((sh.or('rpfill:' + x.id, rv) - S[0]) / (S[1] - S[0]), 0, 1));

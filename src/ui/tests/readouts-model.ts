@@ -113,9 +113,9 @@ export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | nu
 
 /** What the blood pressure's rating reads besides the number: the systolic, and the mean it is compared with
  *  (the pinned moment's), so a falling pressure rates Falling here as on a slide (owner, 3 Dec 2026, "Falling everywhere"). */
-export function vitalRateOpts(def: { id: string; s?: unknown; d: number; v(m: M): number }, sbp: number | undefined, then: M | null): object {
+export function vitalRateOpts(def: { id?: string; s?: unknown; d?: number; v?: (m: M) => number }, sbp: number | undefined, then: M | null): object {
   const o: { sbp?: number; mapFrom?: number } = def.s ? { sbp } : {};
-  if (def.id === 'map' && then) { const f = def.v(then); if (Number.isFinite(f)) o.mapFrom = shown(f, def.d); }
+  if (def.id === 'map' && then && def.v) { const f = def.v(then); if (Number.isFinite(f)) o.mapFrom = shown(f, def.d ?? 0); }
   return o;
 }
 
@@ -129,7 +129,7 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
     const S = (SCALE as unknown as Record<string, [number, number, number[]]>)[id]!;
     const none = !Number.isFinite(r.v);
     const rateIt = (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[id]!;
-    const [cls, word] = none ? [null, 'Not measured'] : rateIt(shown(r.v, def.d), vitalRateOpts(def as never, r.s, then));
+    const [cls, word] = none ? [null, 'Not measured'] : rateIt(shown(r.v, def.d), vitalRateOpts(def, r.s, then));
     const band = (SEV_OF_RATE as Record<string, Band>)[cls ?? ''] ?? 'none';
     const text = def.s ? bpText(r.s, r.d, r.v) : fmt(r.v, def.d);
     const bp = def.s && !none && Number.isFinite((r as { s: number }).s) && Number.isFinite((r as { d: number }).d) ? { pre: `${Math.round((r as { s: number }).s)}/${Math.round((r as { d: number }).d)}`, mean: fmt(r.v, def.d) } : undefined;
