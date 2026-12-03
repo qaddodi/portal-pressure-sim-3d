@@ -25,6 +25,7 @@ import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId, type Layout } 
 import { setFibroProbe } from './probe-state.ts';
 import { Cv, useCv, usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
+import { Seg } from '../../surface/Seg.tsx';
 
 const TAG = 'fibro';
 const { F: FIELDS, NB, t0: WAVE_T0 } = elastogramInputs();
@@ -137,9 +138,7 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
   return (
     <>
       {!isSlide && (
-        <div className="pressure-switch fs-organ" role="group" aria-label="Organ" style={{ position: 'relative', zIndex: 2, flex: 'none', minHeight: 30 }}>
-          {(ORGAN_WORDS as [OrganId, string][]).map(([id, name]) => <button key={id} type="button" className="ps-btn" data-organ={id} aria-pressed={id === organ} onClick={() => { if (id !== organ) setFibro(id); }}>{name}</button>)}
-        </div>
+        <Seg className="inst-seg fs-organ" label="Organ" value={organ} onChange={(id) => { if (id !== organ) setFibro(id); }} options={(ORGAN_WORDS as [OrganId, string][]).map(([id, name]) => ({ value: id, label: name }))} />
       )}
       <div className={host.view} data-pane="fibroscan">
         <div className="chart-box fibroscan-box" data-organ={organ} style={host.box(h0)}>

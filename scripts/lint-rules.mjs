@@ -289,6 +289,23 @@ export const RULES = {
     applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/surface', 'src/ui/debug') && !/\.copied\.|\/copied\//.test(p),
     visit: (n) => n.type === 'JSXOpeningElement' && n.name.type === 'JSXIdentifier' && n.name.name === 'button',
   },
+  /** The old button and switch classes are gone (the one-button push, 3 Dec 2026; docs/approved/buttons.md): a `className` holding `btn`, `ps-btn` or `pressure-switch` draws a control the Button or the Seg
+   *  already is, a look picked by proximity again. A pressable thing is `<Button kind=...>` (surface/Button.tsx), a two-to-four part choice is `<Seg>` (surface/Seg.tsx). `btn-row` and the like are other words. */
+  'old-button-class': {
+    applies: (p) => p.endsWith('.tsx') && under(p, 'src/ui') && !under(p, 'src/ui/debug'),
+    visit: (n) => {
+      if (n.type !== 'JSXAttribute' || n.name?.name !== 'className' || !n.value) return false;
+      const words = [];
+      const walk = (e) => {
+        if (!e || typeof e.type !== 'string') return;
+        if (e.type === 'Literal' && typeof e.value === 'string') words.push(...e.value.split(/\s+/));
+        else if (e.type === 'TemplateElement') words.push(...(e.value.cooked ?? '').split(/\s+/));
+        else for (const k of Object.keys(e)) { if (k === 'parent' || k === 'loc' || k === 'range') continue; const v = e[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') walk(v); }
+      };
+      walk(n.value);
+      return words.some((w) => w === 'btn' || w === 'ps-btn' || w === 'pressure-switch');
+    },
+  },
   /** One answer to "is this touch mine" (controls review, 2 Dec 2026, rec 1): a selector list that names two or more kinds of control (`input`, `textarea`, `select`, `button`,
    *  `a[href]`, editable text, a slider, a separator, `.range-wrap`) is written only in the gesture table, src/ui/surface/gesture.ts. Before it, 18 recognisers kept 12 such lists and
    *  disagreed (a press just off a slide's slider zoomed the card). Ask the table: ownsDrag, isControl, above, keyTarget, or compose its exported lists. */

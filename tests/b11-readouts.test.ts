@@ -179,7 +179,7 @@ test('the odometer plans a column for each digit that changes, climbing when the
 // ── Work backward from readings: the flow itself is src/ui/readings (tests/from-readings.test.ts); this pane only holds its door ──
 test('the Readouts pane holds the From-readings door and opens the shared flow', () => {
   const pane = readFileSync(new URL('../src/ui/tests/ReadoutsPane.tsx', import.meta.url), 'utf8');
-  for (const w of ['Have a patient’s numbers?', 'Work backward from readings', 'rp-fr', 'rp-fr-btn', 'rp-fr-ic', "../readings/FromReadings.tsx"]) assert.ok(pane.includes(w), w);
+  for (const w of ['Have a patient’s numbers?', 'Work backward from readings', 'rp-fr', '<Button kind="secondary" icon="rewind"', "../readings/FromReadings.tsx"]) assert.ok(pane.includes(w), w);
 });
 
 

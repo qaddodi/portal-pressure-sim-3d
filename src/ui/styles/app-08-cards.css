@@ -167,10 +167,6 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .topbar .float-pill > .menu-btn, .topbar .float-pill > .tb-act, .topbar .float-pill > .pal-btn, .topbar .float-pill > .ib, .topbar #viewSeg button { border-radius: calc(var(--r-sheet) - 3px); }
 
 /* Change messages: a light, translucent pill above the play bar; click, swipe or x to dismiss. */
-.toast-wrap { transform: translateX(-50%); }
-.toast { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; background: var(--glass); color: var(--text); border-radius: var(--r-sheet); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); font-size: var(--fs-12); line-height: 1.4; max-width: min(440px, 92vw); pointer-events: auto; cursor: pointer; touch-action: pan-x; }
-.toast.bad { background: var(--glass); color: var(--text); }
-/* An error's mark: the warning triangle in the danger ink, one text-height tall,so it scales with the words */
 /* Words wrap into even lines, never one word left alone on the last. */
 
 /* Concentric corners: a control inside a rounded container uses (container radius - inset), the same on
@@ -215,14 +211,9 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 /* A card with buttons (the engine stopped): the words on one line, the buttons centred under them. */
 /* A toast the GPU draws (widget-gl.js, toast-gl.js): its box, hit area, focus and words stay for the page; its card, shadow, words, mark and
    buttons are the GPU's picture over it, so the page's own paint steps aside the moment that picture is up (.wgl-on), never before. */
-.toast { position: relative; }
 /* (canvas.wgl twice over: a widget inside .stage-view (the organ and lobule cards) met `.stage-view canvas` (inset 0, 100%), which out-ranked a single class,
    so the picture's box was the wrapper's with no pad, drawn at that size and shown at the padded one: a stretched, misshapen slider.) */
 canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: calc(-1 * var(--wgl-pad, 0px)); width: calc(100% + 2 * var(--wgl-pad, 0px)); height: calc(100% + 2 * var(--wgl-pad, 0px)); display: block; pointer-events: none; }
-.toast { --gl-glass: 1; --gl-tint: var(--glass-tint); }
-:root[data-noglass] .toast { --gl-glass: 0; }
-@media (prefers-reduced-transparency: reduce) { .toast { --gl-glass: 0; } }
-.toast-wrap .toast[data-gl] { background: none !important; box-shadow: none !important; }   /* (the card's glass is drawn behind it: glass-gl.js) */
 /* A tooltip the GPU draws (tip-gl.js): its box, place and fade stay the page's, its card, shadow, words and key are the GPU's picture in it, so
    the page's own paint steps aside the moment that picture is up (.tip-gl), never before. The words stay in the page for a screen reader. */   /* (the card is frosted GPU glass once drawn, menu-glass.js; until then the page's own fill) */
 /* A popover's or menu's fill, ring and shadow, drawn by the GPU on a plate laid under it (plate-gl.js). The plate rides where the menu does: its
@@ -312,16 +303,8 @@ canvas.wgl.wgl, canvas.wgl.wgl + canvas.trace-gl { position: absolute; left: cal
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instr-tab[aria-selected="true"] { flex-direction: row; gap: 4px; height: 28px; padding: 0 8px; font-size: var(--fs-12); }
 
 /* The switch inside the Pressure tab: along the circuit, or the same pressures over time. */
-.dock-body.pair .pressure-switch:not(.ir-switch):not(.ir-lens):not(.ir-sweep) { display: none; }   /* (IR's Measure | TIPS switch is not a pair's: it stays) */
-.pressure-switch { display: flex; gap: 2px; flex: none; align-self: flex-start; padding: 2px; border-radius: 9px; background: var(--surface-2); }
-.ps-btn { height: 26px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--text-2); cursor: pointer; font: 600 var(--fs-12) var(--font-ui); white-space: nowrap; transition: none; }
-@media (hover: hover) { .ps-btn:hover { color: var(--text); } }
-.ps-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
-.ps-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* The switch's chosen button is the one gliding piece (seg-glide.js), drawn as the button was: surface, a hairline, a soft drop. */
-.pressure-switch.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
-@media (forced-colors: none) { .pressure-switch.seg-glide .ps-btn[aria-pressed="true"] { background: transparent; box-shadow: none; } }
-@media (pointer: coarse) { .ps-btn { position: relative; } .ps-btn::after { content: ''; position: absolute; inset: -6px -1px; } }   /* (26 px tall: the invisible ring makes 38, inside the pane's 16 px padding) */
+.inst-seg { flex: none; align-self: flex-start; }   /* (an instrument's Seg takes its words' width at the head of the pane, never the pane's) */
+.fs-organ { position: relative; z-index: 2; }   /* (over the map's own layers, as the switch was) */
 
 /* Treat's Drugs / Fluids / Procedures tabs reuse the Tests card's tab row (.instr-tabs); the pane under it needs no extra top gap. */
 .treat-card .instr-tab { flex: 1 1 0; }
@@ -707,13 +690,13 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 .instrument-workspace .endo-stage > .chart-box.square { flex: none; width: min(100cqw, max(100cqh, var(--stage-min)) - 24px); max-width: none; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { grid-column: 2; grid-row: 1; align-self: center; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > :not(.endo-read) { grid-column: 1 / -1; margin: 0; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .btn { grid-row: 2; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 2; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { grid-row: 3; }
 @container (max-aspect-ratio: 4 / 5) or style(--one-col: 1) {
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(auto, 1fr) auto auto auto; gap: 14px; }
   .endo-stage { --stage-min: 180px; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read { grid-column: 1; grid-row: 2; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .btn { grid-row: 3; }
+  .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ui-b { grid-row: 3; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] .chart-side > .ctl-sub { grid-row: 4; }
 }
 /* A tall card spaces the readings out instead of packing them. */
@@ -755,7 +738,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div, .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: span 1; }
 }
 /* The button is as wide as its words need, centred; the note under it is centred too. */
-.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { justify-self: center; width: auto; min-width: min(100%, 220px); max-width: 100%; padding-inline: 26px; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { justify-self: center; width: auto; min-width: min(100%, 220px); max-width: 100%; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { justify-self: center; text-align: center; max-width: 46ch; }
 /* The picture's square must never collapse in a short card (it did: 0 wide on a phone held sideways). */
 .instrument-workspace .endo-stage > .chart-box.square { max-width: none !important; max-height: none !important; }
@@ -770,7 +753,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > .endo-red { grid-column: 1 / -1; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > :nth-child(n + 4) { grid-column: auto; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > .endo-red { grid-column: 1 / -1; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { grid-column: 2; grid-row: 2; min-width: 0; width: 100%; }
+  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ui-b { grid-column: 2; grid-row: 2; min-width: 0; width: 100%; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .ctl-sub { display: none; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-stage { grid-column: 1; grid-row: 1 / span 2; }
 }
@@ -779,7 +762,6 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] { gap: 4px 14px; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read { gap: 4px; }
   .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { padding: 2px 6px; }
-  .instrument-workspace .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .chart-side > .btn { min-height: 40px; }
 }
 .endo-num small { font-size: var(--fs-12); font-weight: 500; color: var(--text-2); }
 

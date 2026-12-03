@@ -14,6 +14,7 @@ import type { StentId } from './store.ts';
 import { useCv } from '../Cv.tsx';
 
 import { clock } from '../../../clock/frame.ts';
+import { Seg } from '../../surface/Seg.tsx';
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const NOTE = `Solid: the stent in this patient, each point settled. Dashed: the same shunt on a bench (the stent with its tract into the veins), with a fixed ${BENCH_DP} mmHg from its portal end to its hepatic end and no circulation to answer. The lines are worked out for the patient as they stand when this view opens, and again when the patient, the stent or the day changes; the dashed line stands at the stent as it is now, and moves as you edit it.`;
 
@@ -63,9 +64,7 @@ export function CurvesView({ which, h: h0, out }: { which: StentId; h: number; o
   const state = drawn && running === 0 ? 'ready' : drawn ? 'working' : st ? 'working' : 'idle';
   return (
     <div className={out ? 'ir-curves ir-fade ir-out' : 'ir-curves ir-fade'} inert={out || undefined} data-sub-view="curves" data-flat={matters ? '' : '1'} data-state={state}>
-      <div className="pressure-switch ir-sweep" role="group" aria-label="Setting to vary">
-        {(SWEEPS as string[]).map((s) => <button key={s} type="button" className="ps-btn" data-sweep={s} aria-pressed={s === sweep} onClick={() => setSweep(s)}>{(LABEL as Record<string, string>)[s]}</button>)}
-      </div>
+      <Seg className="inst-seg ir-sweep" label="Setting to vary" value={sweep as string} onChange={(s) => setSweep(s as typeof sweep)} options={(SWEEPS as string[]).map((s) => ({ value: s, label: (LABEL as Record<string, string>)[s]! }))} />
       <div className="ir-chart" ref={box.ref}><CurveCard tool={tool} slide={slide} live={live} id={drawn?.id} run={run} height={h} /></div>
       <p className="ctl-sub ir-note ir-work" aria-live="polite">{WORKING}</p>
       <p className="ctl-sub ir-note ir-warn">{NO_WAIST}</p>

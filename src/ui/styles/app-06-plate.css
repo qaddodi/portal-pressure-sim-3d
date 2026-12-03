@@ -298,9 +298,9 @@
 /* Tests › IR (ir-tips.js): one view at a time. The Measure view's parts and the TIPS view are children of the one pane; the switch in its head row sets data-view. */
 .instrument-view[data-pane="hvpg"][data-view="tips"] > :not(.ir-tips, .lf-ghost) { display: none; }
 .instrument-view[data-pane="hvpg"]:not([data-view="tips"]) > .ir-tips { display: none; }
-.ir-switch { margin: 0 0 8px; }
-.ir-switch .ps-btn { transition: opacity var(--d-small) var(--ease); }
-.ir-switch .ps-btn.off { opacity: .42; }   /* (no stent: dimmed, never hidden, so nothing pops in when one is placed; a tap says why) */
+.ir-switch { margin: 0 0 8px; flex: none; align-self: flex-start; }
+.ir-switch .ui-seg > button:nth-child(2) { transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.ir-switch[data-stent="0"] .ui-seg > button:nth-child(2) { opacity: .42; }   /* (no stent: dimmed, never hidden, so nothing pops in when one is placed; a tap says why) */
 .ir-tips { display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; overflow: hidden auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }   /* (scrolls only as a last resort: the pictures never shrink below a readable size to avoid it) */
 /* The TIPS view fills the card as it stands and never scrolls (Mohammad, 17 Nov 2026: "fit the TIPS card, no need to scroll, compact but beautiful"): the card's pane is a flex column, the
    view takes what the switch rows leave, and the figures take what the rows above them leave (the tiles in one row, the chips and the sub-switch slim). */
@@ -377,7 +377,6 @@
 .ir-curves[data-flat="1"] .ir-warn { opacity: 1; }
 .ir-note { margin: 0; }
 .hvpg-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
-.hvpg-bar .btn { flex: none; }
 .hvpg-kv { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(56px, auto)); justify-content: start; gap: 18px; margin: 0; }
 /* (The unit on the name's own line, never wrapped: "FHVP ·" over "mmHg" read as a break, sweep batch 03, shot 30; a line of its
    own instead cost the monitor 19 px on an iPad and cut the words under it sideways, sweep 2 review items 6 and 7.) */
@@ -404,10 +403,8 @@
    have is dimmed (a tap says why), the one playing is pressed. */
 .hvpg-procs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .hvpg-procs-k { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--text-3); }
-.hvpg-proc-btn { gap: 6px; }
 .hvpg-proc-btn[hidden] { display: none; }   /* (BRTO and BATO: only with gastric varices) */
 .hvpg-proc-btn:not([hidden]) { animation: crossfade var(--d-small) var(--ease); }   /* (BRTO and BATO come in with gastric varices: they fade up, they do not pop) */
-.hvpg-proc-btn :is(svg, .ic) { width: 12px; height: 12px; }
 .hvpg-proc-btn.off:not(:disabled) { opacity: .55; }
 /* The PPG by IR (ir-ppg.js): the one monitor takes the HVPG tracing's place, its box a direct item of the pane, so every rule for the tracing's box holds for it. */
 .hvpg-ir, .hvpg-ir .pz-reading { display: contents; }
@@ -425,7 +422,6 @@
 @media (max-width: 600px) {
   .instrument-view[data-pane="hvpg"] .chart-box { height: clamp(170px, 26vh, 220px); }
   .hvpg-bar { gap: 8px 12px; }
-  .hvpg-bar .btn { padding-inline: 12px; }
   .hvpg-kv { gap: 12px; }
   .hvpg-kv dd { font-size: 15px; }
   .hvpg-kv dt::after { content: none; }

@@ -31,6 +31,8 @@ import { endoRows } from '../readings-rows.ts';
 import { cornerWords, readingsOf, scopeOptions, type EndoOpt } from './readings.ts';
 import { useUi } from '../../ui-store.ts';
 import { scopeFit } from '../../layout/card-size.ts';
+import { Button } from '../../surface/Button.tsx';
+import { Seg } from '../../surface/Seg.tsx';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -148,9 +150,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false }: S
             <div className="endo-chip endo-red" data-on={rd.redOn} title={W.redTip}><dt>{W.tiles.stigmata}</dt><dd className="endo-chip-v" data-long={rd.redOn ? '' : undefined}><span>{rd.redOn ? W.red.word : W.red.none}</span><span className="endo-more">{rd.redOn ? W.red.more : ''}</span></dd></div>
           </dl>
         )}
-        <button type="button" className="btn primary" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>
+        <Button kind="primary" disabled={!present} title={present ? '' : W.noBand} onClick={() => { appEnv.action({ kind: 'band' }); }}>
           <OrderIcon n="band" className="ac-ic" />{procLabel('band')}
-        </button>
+        </Button>
         <EusPpg width={square} />
       </div>
     </div>
@@ -184,11 +186,7 @@ export function EndoPane({ square, options }: PaneProps & {
     <>
       {!host.slide && (
         // one switch for the two places the scope looks: the esophagus and the stomach retroflexed
-        <div className="pressure-switch" role="group" aria-label={W.switchAria}>
-          {G.choices.map(([id, label]) => (
-            <button key={id} type="button" className="ps-btn" data-site={id} aria-pressed={site === id} onClick={() => pick(id)}>{label}</button>
-          ))}
-        </div>
+        <Seg className="inst-seg" label={W.switchAria} value={site} onChange={pick} options={G.choices.map(([id, label]) => ({ value: id, label }))} />
       )}
       {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
       {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={!!options} fill={!!options} />}

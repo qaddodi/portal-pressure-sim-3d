@@ -16,6 +16,7 @@ import type { Out } from './readouts/live.ts';
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from './copied/motion.copied.js';
 
 import { clock } from '../../clock/frame.ts';
+import { Button } from '../surface/Button.tsx';
 const STATICS = tileStatics(), VITALS = vitalStatics();
 
 /** The number: its text, or, while a roll runs, each changed digit in its own column (the lifted `.odo` rule), then the plain number again. A number that appears where "?" was fades in. */
@@ -120,7 +121,7 @@ export function ReadoutsPane(_: { narrow?: boolean }) {
       {/* (A second door to From readings, where readings live: the patient menu's top row is the first. Review U13.) */}
       <section className="rp-group rp-fr" aria-label="From readings">
         <h3 className="rp-cap">Have a patient’s numbers?</h3>
-        <button type="button" className="btn sm rp-fr-btn" onClick={() => openFromReadings()}><i className="ic ic-rewind rp-fr-ic" aria-hidden="true" /><span>Work backward from readings</span></button>
+        <Button kind="secondary" icon="rewind" onClick={() => openFromReadings()}>Work backward from readings</Button>
       </section>
     </div>
   );

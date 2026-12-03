@@ -4,6 +4,7 @@
 // The Tests card (B11) mounts this pane; it renders on its own too (?trials, src/ui/trials/mount.tsx).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Choice } from '../surface/Choice.tsx';
+import { Seg } from '../surface/Seg.tsx';
 import { useEngine, latest, patient } from '../../engine/index.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { TrialCard } from '../charts/trial/TrialCard.tsx';
@@ -177,9 +178,7 @@ export function TrialsPane() {
   return (
     <div className="instrument-view trials-view" data-pane="trials" data-mode={mode}>
       {/* 2D's own mount (trials-pane.js createTrialsPane): the view, its List | Forest switch (the control Pressure and Scope use), the head, and the body that holds the one shown */}
-      <div className="pressure-switch" role="group" aria-label="Trials view">
-        {(['list', 'forest'] as const).map((v) => <button key={v} type="button" className="ps-btn" data-view={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{v === 'list' ? 'List' : 'Forest'}</button>)}
-      </div>
+      <Seg<'list' | 'forest'> className="inst-seg" label="Trials view" value={mode} onChange={setMode} options={[{ value: 'list', label: 'List' }, { value: 'forest', label: 'Forest' }]} />
       <div className="tr-hd">
         <div className="tr-t">Trials for this patient</div>
         <div className="tr-s">{headLine(facts)}</div>

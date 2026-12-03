@@ -143,7 +143,7 @@ export function createFromReadings(ctx) {
     still = makeStill(); still.update(res);
     const here = st.keys.some((k) => state.raw[k] != null && state.raw[k] !== '');
     const dots = h('div', { class: 'fr-prog', role: 'img', 'aria-label': `Step ${state.step + 1} of ${STEPS.length + 1}` }, [...STEPS, null].map((_, i) => h('i', { class: i <= state.step ? 'on' : '' })));
-    const nextBtn = h('button', { type: 'button', class: 'btn primary fr-next', onclick: () => go(1) }, nextLabel(here, last));
+    const nextBtn = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => go(1) }, nextLabel(here, last));
     const kids = [
       dots, still.el, h('p', { class: 'fr-q' }, st.q), h('p', { class: 'fr-small' }, st.sub),
       // (Nothing entered yet, first step: a way in for a learner who has no patient to type: a textbook case, or one to guess. Review T1, T2.)
@@ -152,7 +152,7 @@ export function createFromReadings(ctx) {
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       // (the foot stays on screen while the rows scroll, so Next is never below the fold or under the keyboard: review U6)
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(n)),
-        h('div', { class: 'fr-btns' }, state.step > 0 && !state.edit ? h('button', { type: 'button', class: 'btn', onclick: () => go(-1) }, 'Back') : null, nextBtn)),
+        h('div', { class: 'fr-btns' }, state.step > 0 && !state.edit ? h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => go(-1) }, 'Back') : null, nextBtn)),
     ];
     return h('div', { class: 'fr-step', 'data-step': st.id }, kids);
   }
@@ -247,7 +247,7 @@ export function createFromReadings(ctx) {
         h('dt', {}, 'Cannot explain'), h('dd', {}, f.gaps.length ? f.gaps.map((g) => gapLine(g)).join(' ') : 'Nothing: every reading you entered is within the usual error.'),
         predictLine(f, res).length ? [h('dt', {}, 'Would predict'), h('dd', {}, predictLine(f, res).join(', ') + '. You did not enter these.')] : null),
       disclosure('Limits of the model', () => h('div', { class: 'fr-lim' }, [fam.limits, OUTSIDE[f.id], fam.ev].filter(Boolean).map((t) => h('p', {}, t)))),
-      h('div', { class: 'fr-acts' }, h('button', { type: 'button', class: f.status === 'possible' ? 'btn' : 'btn primary', onclick: () => openYours(f) }, 'Open as patient')));
+      h('div', { class: 'fr-acts' }, h('button', { type: 'button', class: f.status === 'possible' ? 'ui-b ui-b-secondary' : 'ui-b ui-b-primary', onclick: () => openYours(f) }, 'Open as patient')));
     const box = h('div', { class: 'fr-cb' + (open ? ' on' : '') }, detail);
     const art = h('article', { class: 'fr-card', 'data-s': f.status, 'data-f': f.id, 'data-tie': f.tieGroup || null }, head, box);
     head.addEventListener('click', () => {
@@ -289,7 +289,7 @@ export function createFromReadings(ctx) {
       h('div', { class: 'fr-rgh' }, h('b', {}, st.name)),
       h('ul', {}, st.keys.filter(shown).map((k) => reviewRow(k, res, why)))));
     const missing = STEPS.flatMap((st) => st.keys).filter((k) => !shown(k));
-    const ok = res.n >= RESULT_MIN, go2 = h('button', { type: 'button', class: 'btn primary fr-next', onclick: () => go(1) }, 'Show scenarios');
+    const ok = res.n >= RESULT_MIN, go2 = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => go(1) }, 'Show scenarios');
     go2.disabled = !ok;
     return h('div', { class: 'fr-review' },
       h('div', { class: 'fr-prog', role: 'img', 'aria-label': `Step ${STEPS.length + 1} of ${STEPS.length + 1}` }, [...STEPS, null].map(() => h('i', { class: 'on' }))),
@@ -301,7 +301,7 @@ export function createFromReadings(ctx) {
       disclosure('How readings are compared', compareView),
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(res.n)),
-        h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'btn', onclick: () => { state.step = STEPS.length - 1; state.view = 'steps'; state.edit = false; show(); } }, 'Back'), go2)));
+        h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.step = STEPS.length - 1; state.view = 'steps'; state.edit = false; show(); } }, 'Back'), go2)));
   }
   /** "Ruled out: any mix with a heart lesion, an IVC web or a portal clot": said by lesion, not as a list of every mix (review U4). */
   function ruledOutText(res) {
@@ -342,10 +342,10 @@ export function createFromReadings(ctx) {
     return h('div', { class: 'fr-cases' },
       h('p', { class: 'fr-q' }, 'Try a case'),
       h('p', { class: 'fr-small' }, 'Each is a textbook set of readings. The search puts the right scenario among its leaders; the model has no patient behind it.'),
-      h('button', { type: 'button', class: 'btn primary fr-guessgo', onclick: () => startCase(TRY_CASES[Math.floor(Math.random() * TRY_CASES.length)], true) }, 'Guess one first'),
+      h('button', { type: 'button', class: 'ui-b ui-b-primary fr-guessgo', onclick: () => startCase(TRY_CASES[Math.floor(Math.random() * TRY_CASES.length)], true) }, 'Guess one first'),
       h('div', { class: 'fr-rg' }, h('ul', {}, TRY_CASES.map((c) => h('li', {}, h('button', { type: 'button', class: 'fr-rv', 'data-case': c.id, onclick: () => startCase(c, false) },
         h('span', { class: 'fr-rl' }, h('b', {}, c.label), h('i', {}, `${Object.keys(c.readings).length} readings`)), h('span', {}), h('span', { class: 'fr-chev', 'aria-hidden': 'true' })))))),
-      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'btn', onclick: () => { state.view = 'steps'; show(); } }, 'Back'))));
+      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'steps'; show(); } }, 'Back'))));
   }
   function startCase(c, guess) {
     state.raw = { ...c.readings }; state.caseId = c.id; state.guess = new Set(); state.guessed = false; state.open = new Set(); state.edit = false; state.back = null; state.step = 0;
@@ -357,7 +357,7 @@ export function createFromReadings(ctx) {
   function guessView() {
     const res = remote.peek(entered()), have = Object.keys(res.readings);
     const picks = ['none', ...LESION_IDS], word = (id) => (id === 'none' ? 'No lesion' : LESION[id].short);
-    const reveal = h('button', { type: 'button', class: 'btn primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; lastSig = ''; show(); } }, 'Show what the search finds');
+    const reveal = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; lastSig = ''; show(); } }, 'Show what the search finds');
     reveal.disabled = !state.guess.size;
     const pills = h('div', { class: 'fr-pick', role: 'group', 'aria-label': 'Lesions you think explain these readings' }, picks.map((id) => {
       const b = h('button', { type: 'button', class: 'fr-rc', 'aria-pressed': String(state.guess.has(id)), 'data-id': id }, word(id));
@@ -374,7 +374,7 @@ export function createFromReadings(ctx) {
       h('p', { class: 'fr-small' }, 'Pick up to three, or no lesion. Then see what the search finds.'),
       h('div', { class: 'fr-yr' }, h('div', { class: 'fr-chips' }, have.map((k) => h('span', { class: 'fr-rc fr-rc-static' }, `${READINGS[k].short} ${chipText(k, res.readings[k])}`)))),
       pills,
-      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'btn', onclick: () => { state.view = 'cases'; show(); } }, 'Back'), reveal)));
+      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'cases'; show(); } }, 'Back'), reveal)));
   }
   function resultView() {
     const res = remote.peek(entered());   // (what was entered, over the grid and every patient the refinement has added: one source, never a result left over from earlier)
@@ -402,8 +402,8 @@ export function createFromReadings(ctx) {
       ruled ? h('p', { class: 'fr-fine' }, ruled) : null,
       res.ready ? h('p', { class: 'fr-fine fr-refine', 'aria-live': 'polite' }, refineText()) : null,
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.'), ' Saved on this device only.'),
-      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'btn', onclick: () => { state.view = 'review'; show(); } }, 'Your readings'),
-        h('button', { type: 'button', class: 'btn ghost', onclick: startOver }, 'Start over'))),
+      h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'review'; show(); } }, 'Your readings'),
+        h('button', { type: 'button', class: 'ui-b ui-b-text ui-b-quiet', onclick: startOver }, 'Start over'))),
     ];
     return h('div', { class: 'fr-results', 'data-fitting': remote.status() === 'refining' ? '1' : '0' }, kids);
   }

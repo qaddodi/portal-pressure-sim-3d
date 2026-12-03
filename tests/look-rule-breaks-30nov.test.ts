@@ -20,12 +20,15 @@ test('a note at the foot fades the credit line by opacity, never by visibility',
   assert.match(rule, /opacity:\s*0/); assert.doesNotMatch(rule, /visibility/);
 });
 
-test('.btn and .ib ease the fill, edge and ink a press changes; the Reset mark fades, never display-swaps', () => {
+test('.ib and the one Button and Seg ease the fill, edge and ink a press changes; the Reset mark fades, never display-swaps', () => {
   const s = read('src/ui/styles/app-02-controls.css');
-  const block = (sel: string) => s.match(new RegExp(`^${sel.replace('.', '\\.')} \\{[^}]*\\}`, 'm'))![0];
-  for (const sel of ['.ib', '.btn']) assert.match(block(sel), /transition:[^;]*background-color[^;]*color/, sel);
-  assert.match(block('.btn'), /transition:[^;]*border-color/);
-  const reset = block('.reset-btn');
+  const block = (css: string, sel: string) => css.match(new RegExp(`^${sel.replace(/[.>]/g, '\\$&')} \\{[^}]*\\}`, 'm'))![0];
+  assert.match(block(s, '.ib'), /transition:[^;]*background-color[^;]*color/, '.ib');
+  const b = read('src/ui/surface/button.css');
+  assert.match(b, /\.ui-b \{[^}]*transition:[^;]*background-color[^;]*color[^;]*border-color/, 'Button');
+  assert.match(b, /\.ui-seg > button \{[^}]*transition:[^;]*background-color[^;]*color/, 'Seg');
+  assert.doesNotMatch(s, /^\.btn[ .:{[]/m, 'the old .btn is gone from the controls sheet');
+  const reset = block(s, '.reset-btn');
   assert.doesNotMatch(reset, /display:\s*none/); assert.match(reset, /opacity:\s*0/); assert.match(reset, /transition:[^;]*opacity/);
   assert.doesNotMatch(s, /\.ctl\.changed \.reset-btn \{ display/);
 });

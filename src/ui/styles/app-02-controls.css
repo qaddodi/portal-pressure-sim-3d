@@ -7,34 +7,11 @@
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: .35; cursor: default; background: transparent; }
 .ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-.ib :is(svg, .ic), .btn :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ib .ic, .btn .ic, .modes .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px;
-  border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-control); cursor: pointer;
-  font-weight: 500; font-size: var(--fs-14); white-space: nowrap; color: var(--text);
-  transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
-}
-@media (hover: hover) { .btn { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .btn:hover::before { opacity: 1 } }
-.btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
-.btn.sm { height: 28px; padding: 0 12px; font-size: var(--fs-14); }
-.btn.block { width: 100%; }
-/* (Where a finger is the pointer a button's tap area reaches 4 px past its top and bottom and 2 px past its sides, never over a neighbour: the buttons are 28 and 32 px high.) */
-@media (pointer: coarse) { .btn { position: relative; } .btn::after { content: ''; position: absolute; inset: -4px -2px; } }
-.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: var(--shadow-btn-primary); }
-@media (hover: hover) { .btn.primary { --hv-bg: var(--accent-ink); } .btn.primary:hover::before { opacity: 1 } }
-.btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
-@media (hover: hover) { .btn.ghost { --hv-bg: var(--surface-3); } .btn.ghost:hover::before { opacity: 1 } .btn.ghost:hover { color: var(--text); } }
-.btn.danger { color: var(--danger-ink); }
-@media (hover: hover) { .btn.danger { --hv-bg: color-mix(in srgb, var(--danger) 6%, var(--surface)); --hv-bd: color-mix(in srgb, var(--danger) 45%, transparent); --hv-bw: 1px; } .btn.danger:hover::before { opacity: 1 } }
-.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ib .ic, .modes .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; font-size: inherit; cursor: pointer; }
 @media (hover: hover) { .link:hover { text-decoration: underline; text-underline-offset: 2px; } }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn-row.end { justify-content: flex-end; margin-top: 20px; }
-/* A step that cannot be undone, as the button that takes it: the warning color as a fill (the text on it is --on-status, 4.5:1 in every theme). */
-.btn.danger-fill { background: var(--danger); border-color: transparent; color: var(--on-status); }
-@media (hover: hover) { .btn.danger-fill { --hv-bg: color-mix(in srgb, var(--danger) 86%, var(--text)); --hv-bd: transparent; --hv-bw: 1px; } .btn.danger-fill:hover::before { opacity: 1 } }
 .modal .clear-q { flex: 1 0 100%; margin: 0; color: var(--text); font-weight: 500; }
 /* A short question's field (util.js askText). 16 px on a touch screen so an iPhone does not zoom into it. */
 .modal.compact > header { padding-bottom: 4px; }
@@ -66,18 +43,16 @@
 }
 /* A press sinks the control a touch and lets it go on the same step (--d-flip), on a mouse and under a finger alike. The scale
    property, not transform, so it composes with any positioning transform; nothing on the figure moves. */
-.btn:not(:disabled):active { scale: .97; }
-.btn:not(.primary):not(.danger-fill):not([aria-pressed="true"]):not(:disabled):active { --hv-bg: var(--surface-3); --hv-bd: var(--border-strong); --hv-bw: 1px; } .btn:not(.primary):not(.danger-fill):not([aria-pressed="true"]):not(:disabled):active::before { opacity: 1 }
 .ib:not(:disabled):active { scale: .92; --hv-bg: var(--surface-3); color: var(--text); } .ib:not(:disabled):active::before { opacity: 1 }
 .ib[aria-pressed="true"]:not(:disabled):active { background: var(--accent-soft); color: var(--accent); }
 .seg button:not([aria-pressed="true"]):not([aria-selected="true"]):active { background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); }
 .menu-item:active { --hv-bg: var(--surface-3); } .menu-item:active::before { opacity: 1 }
 .nb-tab:active { scale: .97; }   /* (the press every other button takes, menu recs C12) */
-@media (prefers-reduced-motion: reduce) { .btn:active, .ib:active, .nb-tab:active { scale: none; } }
+@media (prefers-reduced-motion: reduce) { .ib:active, .nb-tab:active { scale: none; } }
 /* Press and hover for the rest of the controls (?pressfx=0 leaves it all off; main.js sets html.press-fx). Before, the bar and dock
    buttons, the menu's own rows and most chips changed colour the instant a mouse reached them, and many had no press at all, so a
    finger on an iPad or iPhone (which has no hover) saw nothing. Now each one eases its tint on --d-flip, and a press gives the
-   same answer as the .btn and .ib above: a small sink for a chip, a tint for a row, a darker ink for a link. A control that is on
+   same answer as the .ib above: a small sink for a chip, a tint for a row, a darker ink for a link. A control that is on
    (pressed, expanded, current) keeps its own tint and only sinks. Nothing on the figure moves. */
 /* the sink: a chip, a card, a row-sized button (small ones go in further) */
 /* the tint under a press, for what is not already on */   /* (a pressed tint is the hover layer, faded in: nothing snaps) */
@@ -94,7 +69,7 @@
 .organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); } .organ-kidney-l { color: var(--organ-kidney); }
 .organ-heart { color: var(--organ-heart); }
 .org-line { fill: none; stroke: color-mix(in srgb, currentColor 80%, var(--shade-ink)); stroke-width: 1.2; stroke-opacity: .6; stroke-linejoin: round; }
-.ghost:not(.btn) { pointer-events: none; }   /* the figure's ghost layer; never the ghost buttons */
+.ghost { pointer-events: none; }   /* the figure's ghost layer */
 /* Congestion (organ picks, 20 Oct, "even dusk"): an even dusky tone over the liver and the pale islands round the portal tracts. */
 .lv-cong { fill: var(--lv-cong-base); fill-opacity: var(--lv-cong-base-a); }
 /* Cirrhosis (organ picks, 20 Oct): larger nodules (x 1.35), the pattern at half strength ("faintest"). */
@@ -423,9 +398,9 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .cut-table td:first-child { min-width: 7.5em; }
 .modal p { line-height: 1.6; color: var(--text-2); margin: 0 0 12px; }
 /* A link in a dialog (the author's tools, PubMed) in the accent ink, underlined clear of the letters, not the browser's own blue and purple; the line eases on hover. */
-.modal a:not(.btn) { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: .18em; text-decoration-thickness: 1px; transition: none; }
-@media (hover: hover) { .modal a:not(.btn):hover { text-decoration-color: currentColor; } }
-.modal a:not(.btn):visited { color: var(--accent-ink); }
+.modal a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: .18em; text-decoration-thickness: 1px; transition: none; }
+@media (hover: hover) { .modal a:hover { text-decoration-color: currentColor; } }
+.modal a:visited { color: var(--accent-ink); }
 .modal ul { padding-left: 20px; color: var(--text-2); line-height: 1.6; }
 /* The Guide's three notes: they say something and do nothing, so they have no border, no pointer and no lift on hover (they were drawn as buttons). */
 .entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-sheet); background: var(--surface-2); text-align: left; }
@@ -437,8 +412,4 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .keys { column-count: 2; column-gap: 28px; }
 .keys div { break-inside: avoid; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size: var(--fs-14); color: var(--text-2); }
 .keys kbd { font: 500 var(--fs-12) var(--font-mono); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 8px; white-space: nowrap; }
-.toast-wrap { position: fixed; left: calc(50% - 180px); bottom: 28px; transform: translateX(-50%); z-index: var(--z-toast); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-.toast { background: var(--text); color: var(--stage-bg); padding: 8px 16px; border-radius: var(--r-card); box-shadow: var(--shadow-3); font-size: var(--fs-14); line-height: 1.45; max-width: min(520px, 92vw); --rise-y: -6px; animation: fade-rise var(--d-small) var(--ease); pointer-events: none; }
-.toast.bad { background: var(--danger); color: var(--on-status); }
-.toast.leaving { animation: fade-rise-out var(--d-flip) var(--ease-in) forwards; }
 }

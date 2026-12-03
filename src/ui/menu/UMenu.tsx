@@ -26,6 +26,7 @@ import { profileScene, PROF_H } from './profile-frame.ts';
 // @ts-ignore plain JS copied from the 2D app
 import { SNAPSHOTS } from './snapshots.copied.js';
 import { I } from '../shell/icons.tsx';
+import { Button } from '../surface/Button.tsx';
 import { useUi } from '../ui-store.ts';
 import { resumeFor } from '../deck/resume.ts';
 import { readMine, type Script } from '../deck/script-library.ts';
@@ -60,7 +61,7 @@ const PV_LEAVE_MS = leaveMs('menu', 'float'), INLINE_LEAVE_MS = D_SMALL + LEAVE_
 interface Row { key: string; find: string; more: string }
 
 const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: string; label: string; primary?: boolean; ghost?: boolean; title?: string; onClick(): void }) => (
-  <button type="button" className={`btn sm${primary ? ' primary' : ghost ? ' ghost' : ''}`} title={title} onClick={onClick}>{icon && <I n={icon} className="mi-ic" />}{label}</button>
+  <Button kind={primary ? 'primary' : ghost ? 'text' : 'secondary'} quiet={!primary && ghost} icon={icon} title={title} onClick={onClick}>{label}</Button>
 );
 
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {

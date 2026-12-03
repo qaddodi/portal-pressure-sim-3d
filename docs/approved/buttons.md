@@ -67,6 +67,19 @@ the presenter pill ends with an **X** (End talk, Esc), in its own 44 px box on e
 Stop recording a stop square. Each is the shared Button (text, or secondary for Stop comparing). The lint rule close-icon (scripts/lint-rules.mjs) fails the close icon
 anywhere else.
 
+## The instruments and the menu moved (3 Dec 2026)
+
+- **Menu:** a talk's Present, Resume, From the start, Presenter view, Share link and Print notes (`Btn` in `menu/UMenu.tsx`) are the Button: Present and Resume primary, the quiet actions text, the others secondary.
+  Settings' Clear my data (`shell/Pages.tsx`) is secondary, Keep it secondary and Delete it danger.
+- **Instruments:** Start HVPG, Band, Glue and the HVPG procedure buttons (Watch ...) are the Button (primary for the step the pane is for, secondary for the procedures); Work backward from readings
+  is secondary; the owner note's Back to ... is a text button; the From readings wizard's own buttons (its copied markup) carry the Button's classes.
+- **One Seg for every two-to-four part switch of an instrument:** Esophagus | Stomach, Measure | TIPS, the stent's lens, the sweep, Liver | Spleen, List | Forest (`.inst-seg` only keeps the Seg at its
+  words' width at the head of the pane). The old `.pressure-switch` / `.ps-btn` and their glide are gone. Measure | TIPS dims its TIPS part while no stent stands (a tap says why), as it did.
+- **Gone from the sheets:** `.btn` (and `.primary`, `.ghost`, `.danger`, `.danger-fill`, `.sm`, `.block`), `.pressure-switch`, `.ps-btn`, and the 2D toast (`.toast`, `.toast-wrap`, `.toast.note`): the one toast is `.sh-toast`
+  (`shell/Toast.tsx`). The lint rule **old-button-class** fails a `className` holding `btn`, `ps-btn` or `pressure-switch`; the raw-button allowance fell from 145 to 127.
+- **Sizes:** each button now takes `--hit` (a mouse's 36 px is 4 px over the old 32 and 8 over the old 28; touch is the 44 it already was). The Seg is `--hit` + 6 (the old switch was 26 + 4, 44 + 4 on touch).
+  The pane-need rows are the calibrated figures and are unchanged.
+
 ## Still to move onto it
 
 The stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
