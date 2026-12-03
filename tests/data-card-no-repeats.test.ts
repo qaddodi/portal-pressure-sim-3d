@@ -58,6 +58,7 @@ import { traceFrame } from '../src/ui/charts/trace/frame.ts';
 import { chainFor } from '../src/ui/charts/trace/data.ts';
 import { f1 } from '../src/ui/charts/trace/model.ts';
 import { ctxOf } from './charts-helpers.ts';
+import { minusFixed } from '../src/ui/charts/looks2d/num.js';
 import { copiedDecks, resultsOf, stateOfSlides } from './helpers-deck-chain.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
@@ -87,4 +88,49 @@ test('every talk-long Trace slide prints its latest HVPG under the plot, at ever
     }
   }
   assert.ok(slides >= 4 && frames >= 100, `${slides} slides, ${frames} frames`);
+});
+
+// The varix and wall-stress charts by HVPG say the case's numbers on the chart (a dot and the value on each line at the marker, the HVPG over the axis), so their card's header does not
+// (Mohammad, 3 Dec 2026: "you could just call out the numbers on the chart and remove the redundant header"). Every curve of that family, in every talk, at every card width, in every look.
+import { allCopiedDecks } from '../src/ui/charts/baked/make.ts';
+import { bakedById, trustBaked } from '../src/ui/charts/baked/store.ts';
+import { curveKey, goalOf } from '../src/ui/charts/curve/data.ts';
+import { curveFrame } from '../src/ui/charts/curve/frame.ts';
+import { caseCallouts } from '../src/ui/deck/from2d/card-tiles.js';
+import { LOOK_IDS } from '../src/looks/looks.ts';
+import { judge } from './charts-helpers.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
+
+test('every varix / wall-stress chart calls out the case\'s HVPG, varix and wall stress on the chart, one source with the tiles, and its header holds none of them', async () => {
+  ensureChartsBaked();
+  type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  let charts = 0, said = 0;
+  for (const d of await allCopiedDecks()) {
+    if (!trustBaked(d)) continue;
+    const b = bakedById(d.id)!;
+    (d.slides as Any[]).forEach((s, i) => {
+      const t = s.tool, id = `${d.id}/${s.id}`;
+      if (!caseCallouts(t).length) return;
+      const head = headKeys(s, false) as string[];
+      assert.ok(!head.includes('hvpg'), `${id}: the HVPG is on the chart, not in the header`);
+      if (t.lines.includes('varix')) assert.ok(!head.includes('varix'), `${id}: the varix is on the chart, not in the header`);
+      const work = b.curves[curveKey(t, id)] as Any, st = b.states[i] as Any;
+      const goal = st ? goalOf(t, work?.s ?? null, { fp: st.fp, params: st.params } as Any, null as Any) : null;
+      if (!goal || !Number.isFinite(goal.x)) return;
+      charts++;
+      for (const [w, dev] of [[300, 'phone-portrait'], [350, 'phone-portrait'], [440, 'phone-portrait'], [532, 'desktop'], [790, 'tablet-portrait']] as const) {
+        for (const look of LOOK_IDS) {
+          const o = curveFrame({ tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: goal.x }, ctxOf(look, w, dev));
+          judge(o.frame, look);
+          const words = (o.frame.shapes as Any[]).filter((x) => x.k === 'text').map((x) => x.s as string);
+          const want: string[] = [`HVPG ${minusFixed(goal.x as number, 1)}`, ...caseCallouts(t).map((k: string) => {
+            const j = t.lines.indexOf(k), y = goal.ys[j] as number;
+            return k === 'wall' ? `${Math.round(y)}%` : `${minusFixed(y, 1)} mm`;
+          })];
+          for (const x of want) { assert.ok(words.includes(x), `${id} at ${w} (${look}): "${x}" is not on the chart (${words.join(' | ')})`); said++; }
+        }
+      }
+    });
+  }
+  assert.ok(charts >= 5 && said >= 100, `${charts} charts, ${said} callouts`);
 });

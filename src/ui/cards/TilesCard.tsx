@@ -19,7 +19,8 @@ import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { layoutOf, isShortSide } from '../layout/rules2d.ts';
 import { cardTitle, titleUnits } from '../talk/tool-title.ts';
 import { useUi } from '../ui-store.ts';
-import { tilesAt, liveResults, type Fp, type SlideTiles, type TileView } from './tiles-2d.ts';
+import { tilesAt, tileView, liveResults, type Fp, type SlideTiles, type TileView } from './tiles-2d.ts';
+import { shownBy } from '../deck/from2d/card-tiles.js';
 import { Roll } from './Roll.tsx';
 import { I } from '../shell/icons.tsx';
 import { useCardZoomOn } from './card-zoom.ts';
@@ -89,6 +90,32 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
     if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (alive) write(); });
     return () => { alive = false; card.style.removeProperty('--dh-freed'); };
   }, [noTitle, title, heads.length, vp.w, vp.h]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // The readings the chart calls out itself are not in the header (card-tiles.js shownBy), and the chart takes the row they stood in: a curve's header is measured once with them
+  // (a hidden probe, named and sized as they were) and without, and the difference is `--dh-freed` on the card, which the chart adds to the height it wants, so the card keeps its size (3 Dec 2026).
+  const gone = useMemo(() => {
+    const sl = copied as { tool?: { kind?: string }; tiles?: string[] } | undefined;
+    if (sl?.tool?.kind !== 'curve') return [];
+    const out = shownBy(sl) as string[];
+    return (sl.tiles ?? []).filter((k) => out.includes(k)).map((k) => tileView(k, {} as Fp));
+  }, [copied]);
+  useLayoutEffect(() => {
+    const el = row.current, card = el?.closest<HTMLElement>('.pz-data'), hr = el?.querySelector<HTMLElement>('.pz-hr');
+    if (!el || !card || !hr || !gone.length) return;
+    const probes = [...hr.querySelectorAll<HTMLElement>('.pz-probe')];
+    const write = () => {
+      probes.forEach((q) => { q.hidden = false; });
+      hr.dataset.n = String(heads.length + probes.length);
+      const withR = readMetric(el, 'offsetHeight');
+      probes.forEach((q) => { q.hidden = true; });
+      hr.dataset.n = String(heads.length);
+      const n = Math.max(0, Math.round(withR - readMetric(el, 'offsetHeight')));
+      card.style.setProperty('--dh-freed', `${n}px`);
+    };
+    write();
+    let alive = true;
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { if (alive) write(); });
+    return () => { alive = false; card.style.removeProperty('--dh-freed'); };
+  }, [gone, heads.length, title, vp.w, vp.h]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!copied) return null;
   // (The Gut to Heart card has no title: the chart's own zone words say it (24 Nov, Mohammad: "GUT TO HEART title can drop"). The heading stays in the page for a screen reader but leaves the flow, and the chart
   //  takes the height it held: ProfileCard measures it, `.pz-dh.off`.)
@@ -100,6 +127,9 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
           <span key={x.k} className={`pz-hi${x.key ? ' key' : ''}`} data-rate={x.rate} data-measured={['hvpg', 'hvpgFall', 'ppg'].includes(x.k) ? '' : undefined}>
             <span className="pz-hk">{x.head.name}</span><b {...seriesAttrs(x.k)}><Roll text={x.head.text} still={t?.live} /></b><Fade as="small" on={!!x.head.unit}>{x.head.unit}</Fade>
           </span>
+        ))}
+        {gone.map((x) => (
+          <span key={x.k} className="pz-hi pz-probe" hidden aria-hidden="true"><span className="pz-hk">{x.head.name}</span><b>00.0</b><small>{x.head.unit}</small></span>
         ))}
       </span>
       {onZoom && <button type="button" className="pz-zbtn" aria-label="Enlarge this card" aria-expanded={zoomed} title="Enlarge" onClick={onZoom}><I n="fullscreen" /><I n="shrink" /></button>}

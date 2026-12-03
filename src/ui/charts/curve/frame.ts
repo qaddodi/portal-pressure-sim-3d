@@ -13,6 +13,7 @@ import * as P from './curve-pure.generated.js';
 import { minusFixed } from '../looks2d/num.js';
 import { heldToRoom } from '../profile/model.ts';
 import { tableH } from '../../layout/chart-box.ts';
+import { caseCallouts } from '../../deck/from2d/card-tiles.js';
 import { hvpgBesideStent } from '../../../engine/hv-flag.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,6 +34,8 @@ export interface CurveSpec {
   height?: number;
   /** the room the data card leaves the chart, px (2D --pz-room): the chart is never taller than it; absent or 0: none measured, or a stacked card */
   room?: number;
+  /** the header row the chart's own callouts freed, px (TilesHead's --dh-freed): added to the height the chart wants, so the card keeps its size */
+  freed?: number;
 }
 export interface CurveOut {
   frame: Frame; G: Any; fits: boolean;
@@ -365,6 +368,36 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });   // (the weight is the look's own, cv.name: 2D's 700, as the line names have)
     }
   });
+  // The case's own numbers on the chart (3 Dec 2026): the varix and wall-stress chart by HVPG calls out each line's value at the case's marker,
+  // in the line's colour, and the HVPG on the axis, so the card's header does not say them (card-tiles.js caseCallouts / shownBy).
+  // The values are the goal's: the same state the tiles read, one source. A dot on each line anchors its number.
+  const calls = ok && ser ? (caseCallouts(t) as string[]) : [];
+  if (calls.length) {
+    const obs = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) };
+    const want: { j: number; px: number; py: number }[] = [];
+    ls.forEach((l: Any, j: number) => {
+      const y = goal!.ys[j], sc = j && !G.one && sR ? sR : sL;
+      if (calls.includes(l.k) && Number.isFinite(y)) want.push({ j, px: cx, py: Yj(j)(clamp(y as number, sc.min, sc.max)) });
+    });
+    want.forEach(({ px, py }) => boxes.push([px - ddr, py - ddr, px + ddr, py + ddr]));
+    want.forEach(({ j, px, py }) => {
+      const l = ls[j], y = goal!.ys[j] as number, txt = `${minusFixed(y, l.d)}${l.unit.startsWith('%') ? '%' : l.unit ? ` ${l.unit}` : ''}`, tw = 1.1 * cw(txt, f, true);
+      const cs = [-0.9, -1.8, 1.9, 2.8].flatMap((dy) => [
+        { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' }]);
+      const pl = P.placeWord(cs, tw, f, obs);
+      boxes.push(pl.box);
+      const dl = lk('cv.dot', {}, l.c);
+      dotShapes.push({ k: 'circle', cx: px, cy: py, r: dr, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } });
+      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });
+    });
+    const xtxt = `HVPG ${minusFixed(goal!.x as number, ax.d)}`, xw = 1.1 * cw(xtxt, f, true);
+    const xs2 = [
+      { x: cx, y: B - 1.15 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - 1.15 * f, anchor: 'start' },
+      { x: cx - 0.5 * f, y: B - 1.15 * f, anchor: 'end' }, { x: cx, y: B - 2.2 * f, anchor: 'middle' }];
+    const px2 = P.placeWord(xs2, xw, f, obs);
+    boxes.push(px2.box);
+    say(wordShapes, px2.x, px2.y, xtxt, lk('cv.name', {}, '--text-2'), { anchor: px2.anchor as TextShape['anchor'] });
+  }
   // the cut-offs' names
   cutLabs.forEach((q) => {
     const ly = q.cands[0].y + 0.35 * f, endN = (x0: number, x1: number) => ob.segs.filter((s2: Seg) => s2.w == null && P.segHits(s2 as unknown as [number, number, number, number], [x0, ly - 2 * f, x1, ly + 2 * f])).length;
@@ -406,7 +439,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
 }
 
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
-  const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
+  const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c) + (spec.freed ?? 0), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
   let out = drawOnce(spec, c, w, h, f, false, false);
   // a crowd of names: numbers on the dots and a key under the chart, if the plot keeps its height
   if (out.crowded) { const g2 = drawOnce(spec, c, w, h, f, true, false); if (g2.G.B - g2.G.T >= 5 * f) out = g2; }

@@ -9,6 +9,9 @@
 // (An instrument that already shows a number large, in its own picture, never has that number again in its card's header row (Mohammad, 7 Nov 2026:
 // "for fibroscan instrument cards, no need to remention the stiffness in the numbers above; redundant"): the FibroScan its stiffness (the liver's
 // lsm, or on the spleen probe the spleen's ssm), the bedside monitor each of the vitals it shows. On a phone too: there the number is as big.)
+/** The varix and wall-stress charts by HVPG (a curve with HVPG on x and the esophageal varix or its wall stress as a line): the lines whose case value the chart calls out at its marker, with the HVPG
+ *  on the axis, so the card's header never says them again (Mohammad, 3 Dec 2026: "you could just call out the numbers on the chart and remove the redundant header"). [] for any other curve. */
+export const caseCallouts = (t) => (t?.kind === 'curve' && t.x === 'hvpg' && Array.isArray(t.lines) ? t.lines.filter((k) => k === 'varix' || k === 'wall') : []);
 // (the readings at the Gut to Heart chart's stations: charts/profile layout AT_FP)
 const PROFILE_STATIONS = ['int', 'pv', 'whvp', 'cv', 'fhvp', 'ivc', 'ra'];
 export const shownBy = (s) => {
@@ -25,6 +28,8 @@ export const shownBy = (s) => {
     const brackets = Array.isArray(t.spans) && !t.spans.length ? [] : want.length ? want : ['hvpg', 'ppg'];
     return [...brackets, ...PROFILE_STATIONS];
   }
+  // The varix and wall-stress chart calls out the HVPG on its axis and the varix on its own line at the case's marker (charts/curve/frame.ts, caseCallouts); the wall stress has no tile.
+  if (t.kind === 'curve' && caseCallouts(t).length) return ['hvpg', ...(t.lines.includes('varix') ? ['varix'] : [])];
   // The HVPG tracing prints its HVPG when its script reaches the sum (a finished tracing at once), and the talk-long trace prints the HVPG of every state in its readings row
   // (the beat-by-beat record, range 'beats', prints no such number).
   if (t.kind === 'hvpg') return ['hvpg'];

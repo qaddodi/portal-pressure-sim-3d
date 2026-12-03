@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { Chart } from '../Chart.tsx';
 import { waitingFrame } from '../fit.ts';
@@ -102,11 +102,18 @@ function ParamCurveCard({ tool, slide = null, live = null, fpOf, run, id, height
     return () => { off(); hold.release(); };
   }, [goalX]);
 
+  // the header row the chart's own callouts freed (TilesHead writes `--dh-freed` on the card): the chart takes it, so the card keeps its size
+  const root = useRef<HTMLDivElement>(null);
+  const [freed, setFreed] = useState(0);
+  useLayoutEffect(() => {
+    const card = root.current?.closest<HTMLElement>('.pz-data'), n = card ? Math.round(parseFloat(card.style.getPropertyValue('--dh-freed')) || 0) : 0;
+    setFreed((was) => (was === n ? was : n));
+  });
   const [label, setLabel] = useState('A curve');
   return (
-    <div className="pz-curve">
-      <Chart tag="chart:curve" painter={painter} deps={[t, work, goal, height, room]} label={label} build={(c) => {
-        const o = curveFrame({ tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: shown.current, height, room }, c); out.current = o; setLabel(o.frame.label);
+    <div className="pz-curve" ref={root}>
+      <Chart tag="chart:curve" painter={painter} deps={[t, work, goal, height, room, freed]} label={label} build={(c) => {
+        const o = curveFrame({ tool: t, ser: work?.s ?? null, dots: work?.dd, goal, atX: shown.current, height, room, freed }, c); out.current = o; setLabel(o.frame.label);
         // (the sweep not worked out yet: the axes say so, never an empty plot: review #7)
         return work ? o.frame : waitingFrame(o.frame, c);
       }} />
