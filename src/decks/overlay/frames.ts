@@ -106,6 +106,6 @@ Object.assign(FRAME_FIXES, {
 // renal vein; turned 26 degrees and 8 up, framed on the shunt and the renal vein (C5, LRV), it stands apart from the varix loop and reaches the kidney: the BRTO route. Face on everywhere else.
 const SHUNT_TURN: FrameTurn = { yaw: 26, pitch: 8 };
 Object.assign(FRAME_FIXES, {
-  'gastric-varices/shunt': { was: 'fundus', cam: { on: ['C5', 'LRV'] }, floor: 0, turn: SHUNT_TURN },
-  'gastric-varices/brto': { was: 'fundus', cam: { on: ['C5', 'LRV'] }, floor: 0, turn: SHUNT_TURN },
+  'gastric-varices/shunt': { was: 'fundus', cam: { on: ['C5', 'LRV', 'stomach'] }, floor: 0, turn: SHUNT_TURN },
+  'gastric-varices/brto': { was: 'fundus', cam: { on: ['C5', 'LRV', 'stomach'] }, floor: 0, turn: SHUNT_TURN },
 } satisfies Record<string, FrameFix>);

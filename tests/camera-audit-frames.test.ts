@@ -91,18 +91,19 @@ function drawn(sh: Shot, b: readonly number[], room: { w: number; h: number }, v
   }
   return { h: y1 - y0, inside };
 }
-test('Q2: Gastric varices 2 and 6 turn 26 degrees and 8 up on the shunt, drawn no smaller than face on and inside the room on a Mac and both iPhones; no other slide turns', () => {
+test('Q2: Gastric varices 2 and 6 turn 26 degrees and 8 up on the shunt, the shunt and the whole stomach (the fundus) inside the room on a Mac and both iPhones (never cut); no other slide turns', () => {
   const turned: string[] = [];
   for (const deck of decks) for (const s of deck.slides) if (s.scene && (Math.abs(s.scene.shot.yaw) > 1e-9 || Math.abs(s.scene.shot.pitch) > 1e-9) && s.scene.view === 'body') turned.push(`${deck.id}/${s.id}`);
   assert.deepEqual(turned.sort(), ['gastric-varices/brto', 'gastric-varices/brto-2', 'gastric-varices/shunt']);
-  const gv = decks.find((d) => d.id === 'gastric-varices')!, face = gv.slides.find((s) => s.id === 'classes')!.scene!.shot, shunt = boxOfNames(['C5']).box!;
+  const gv = decks.find((d) => d.id === 'gastric-varices')!, face = gv.slides.find((s) => s.id === 'classes')!.scene!.shot, shunt = boxOfNames(['C5']).box!, stomach = boxOfNames(['stomach']).box!;
   for (const id of ['shunt', 'brto']) {
     const sh = gv.slides.find((s) => s.id === id)!.scene!.shot;
     assert.ok(Math.abs(sh.yaw - (26 * Math.PI) / 180) < 1e-9 && Math.abs(sh.pitch - (8 * Math.PI) / 180) < 1e-9, `${id}: 26 and 8 degrees`);
     for (const [vp, room] of [[{ w: 1440, h: 900 }, { w: 898, h: 795 }], [{ w: 402, h: 874 }, { w: 402, h: 330 }], [{ w: 440, h: 956 }, { w: 440, h: 360 }]] as const) {
       const t = drawn(sh, shunt, room, vp), f0 = drawn(face, shunt, room, vp);
       assert.ok(t.inside, `${id} ${vp.w}: the shunt inside the room`);
-      assert.ok(t.h >= f0.h * 0.98, `${id} ${vp.w}: the shunt ${t.h.toFixed(0)} px tall, face on ${f0.h.toFixed(0)}`);
+      assert.ok(drawn(sh, stomach, room, vp).inside, `${id} ${vp.w}: the whole stomach inside the room`);
+      assert.ok(t.h >= f0.h * 0.9, `${id} ${vp.w}: the shunt ${t.h.toFixed(0)} px tall, face on ${f0.h.toFixed(0)}`);
     }
   }
 });
