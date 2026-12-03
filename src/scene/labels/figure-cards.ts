@@ -75,6 +75,10 @@ export const RING_LEAD_MIN = 16;
 /** The air the words keep off a ring (its centre line out to the words' box): half the stroke, the leader, and the gap the leader stops short of the words. */
 export const RING_AIR = RING_STROKE / 2 + RING_LEAD_MIN + RING_LABEL_GAP;
 
+/** A varix's size reads as a callout, not a ruler (3 Dec): no line or ticks across the vessel, the words ("7.3 mm") stand clear of it
+ *  on a thin leader to its wall, like every other figure callout. Only a line across a varix vessel; the spleen and the stents keep their rulers. */
+export const isVarixCallout = (c: { id: string; line: FigCaliper['line'] }): boolean => 'across' in c.line && VARIX_CALIPERS.has(c.id);
+
 /** A caliper's or span's three nodes, taken out together (only once it is at opacity 0, or the layer is going): the one place they leave. */
 function takeOut(r: { root: Element; card: Tag; lead: TagLead }): void { for (const n of [r.root, r.card.root, r.lead.root]) n.remove(); }
 
@@ -285,19 +289,21 @@ export const isPending = (text: string | undefined): boolean => text === '…';
 
 /** How far past a caliper's tick its reading's words start, px; and how far under a bracket's line its reading stands. */
 export const CAL_GAP = 6;
+/** A varix callout's words stand this far (px) past the vessel's wall, so the leader between them has length. */
+export const CALLOUT_GAP = 16;
 export const SPAN_GAP = 4;
 const clearOf = (box: Box, view: Box, hold: readonly Box[], placed: readonly Box[]): boolean => within(box, view) && !hold.some((b) => hits(grow(box, 1), b)) && !placed.some((b) => hits(grow(box, 1), b));
 
 /** The place of a caliper's reading, in line with the caliper: 6 px past its far tick, on the end with room (the one that reads away to the right first). The words are a tag with no leader: the
  *  caliper is the mark. null when neither end has a clear place (then `placeCards` stands the words elsewhere and a leader runs to the nearer tick). */
-export function caliperSpot(id: string, e: readonly [number, number, number, number], w: number, h: number, view: Box, hold: readonly Box[], placed: readonly Box[]): CardOut | null {
+export function caliperSpot(id: string, e: readonly [number, number, number, number], w: number, h: number, view: Box, hold: readonly Box[], placed: readonly Box[], gap = CAL_GAP): CardOut | null {
   const len = Math.hypot(e[2] - e[0], e[3] - e[1]) || 1, ux = (e[2] - e[0]) / len, uy = (e[3] - e[1]) / len;
   const ends = [{ x: e[2], y: e[3], dx: ux, dy: uy }, { x: e[0], y: e[1], dx: -ux, dy: -uy }].sort((a, b) => b.x - a.x);
   for (const p of ends) {
     // the words' box touches the point CAL_GAP past the tick along the caliper: its centre is that far plus the box's own reach along the same line
-    const reach = Math.abs(p.dx) * w / 2 + Math.abs(p.dy) * h / 2, cx = p.x + p.dx * (CAL_GAP + reach), cy = p.y + p.dy * (CAL_GAP + reach);
+    const reach = Math.abs(p.dx) * w / 2 + Math.abs(p.dy) * h / 2, cx = p.x + p.dx * (gap + reach), cy = p.y + p.dy * (gap + reach);
     const box: Box = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-    if (clearOf(box, view, hold, placed)) return { id, x0: box.x0, y0: box.y0, box, ok: true, direct: true };
+    if (clearOf(box, view, hold, placed)) return { id, x0: box.x0, y0: box.y0, box, ok: true, direct: gap === CAL_GAP };
   }
   return null;
 }
@@ -580,7 +586,14 @@ export class FigureCards {
       for (const c of this.calipers) {
         const e = ends.get(c.id); if (!e) continue;
         const s = this.textSize(c.text, t), id = 'cal:' + c.id;
-        const o = caliperSpot(id, e, s.w, s.h, view, blockers, taken) ?? placeCards([{ id, x: (e[0] + e[2]) / 2, y: (e[1] + e[3]) / 2, w: s.w, h: s.h }], view, blockers, taken)[0]!;
+        const mid = { x: (e[0] + e[2]) / 2, y: (e[1] + e[3]) / 2 };
+        const item = { id, x: mid.x, y: mid.y, w: s.w, h: s.h };
+        // (the words keep off the vessel they measure: its wall-to-wall line, grown, is a keep-out for them)
+        const hold = { x0: Math.min(e[0], e[2]) - 10, y0: Math.min(e[1], e[3]) - 10, x1: Math.max(e[0], e[2]) + 10, y1: Math.max(e[1], e[3]) + 10 };
+        const beside = isVarixCallout(c) ? caliperSpot(id, e, s.w, s.h, view, blockers, taken, CALLOUT_GAP) : null;
+        const fallback = isVarixCallout(c) ? placeCards([item], view, [...blockers, hold], taken, lobuleLines.lines, d.vessels?.() ?? [])[0]! : null;
+        const callout = beside ?? fallback;
+        const o = callout ?? caliperSpot(id, e, s.w, s.h, view, blockers, taken) ?? placeCards([{ id, x: (e[0] + e[2]) / 2, y: (e[1] + e[3]) / 2, w: s.w, h: s.h }], view, blockers, taken)[0]!;
         outs.push(o); if (o.ok) taken.push(o.box);
       }
       for (const c of this.spans) {
@@ -805,11 +818,12 @@ export class FigureCards {
    *  needed. Where that spot is taken the words stand where `placeCards` put them, with a thin leader to the nearer tick that stops 1 px short of it (no dot). */
   private paintCaliper(r: CalRec, t: TagType, e: [number, number, number, number] | undefined): void {
     if (r.a <= 0 || !e || !r.box) {
-      if (r.root.hasAttribute('data-on')) { r.root.removeAttribute('data-on'); r.root.style.opacity = '0'; show(r.card, false); fadeKids(r.card, 0); }
+      if (r.root.hasAttribute('data-on') || r.card.root.hasAttribute('data-on')) { r.root.removeAttribute('data-on'); r.root.style.opacity = '0'; show(r.card, false); fadeKids(r.card, 0); }
       r.lead.hide();
       return;
     }
-    r.root.setAttribute('data-on', '');
+    const callout = isVarixCallout(r.spec);
+    if (callout) r.root.removeAttribute('data-on'); else r.root.setAttribute('data-on', '');
     const len = Math.hypot(e[2] - e[0], e[3] - e[1]), ang = Math.atan2(e[3] - e[1], e[2] - e[0]);
     const tx = `translate3d(${Math.round(e[0] * 100) / 100}px,${Math.round(e[1] * 100) / 100}px,0) rotate(${ang.toFixed(4)}rad) scaleX(${Math.round(len * 100) / 100})`;
     if (tx !== r.tx) {
@@ -827,7 +841,11 @@ export class FigureCards {
     // the leader (only where the words are not in line with the caliper): from their box to the nearer tick, stopping 1 px short of it
     const wb = { x: r.box.x0, y: r.box.y0, w, h }, cx = wb.x + w / 2, cy = wb.y + h / 2;
     const near: [number, number] = Math.hypot(e[0] - cx, e[1] - cy) <= Math.hypot(e[2] - cx, e[3] - cy) ? [e[0], e[1]] : [e[2], e[3]];
-    const seg = r.box.direct ? null : (() => { const s0 = boxLeader(wb, { x: near[0], y: near[1] }); return s0 && leaderShort(s0); })();
+    // (a varix's callout: the leader runs from the words to the vessel's wall at the widest place, along the line the ruler stood on, and stops at the near wall)
+    const seg = callout ? (() => {
+      const mid = { x: (e[0] + e[2]) / 2, y: (e[1] + e[3]) / 2 }, s0 = boxLeader(wb, mid);
+      return s0 && leaderToEdge(s0, len / 2, { x: -(e[3] - e[1]) / (len || 1), y: (e[2] - e[0]) / (len || 1) });
+    })() : r.box.direct ? null : (() => { const s0 = boxLeader(wb, { x: near[0], y: near[1] }); return s0 && leaderShort(s0); })();
     this.easing = r.lead.paint(seg, null, r.a, 'note', (k, on) => this.ease(k, on)) || this.easing;
   }
 
