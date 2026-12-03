@@ -1,6 +1,6 @@
 # Writing a deck for the 3D app
 
-One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (42 of them), a script you build in the app, and a deck file you import all play through the
+One way to author a slide, whoever you are and whichever deck it is in. The built-in decks (40 of them), a script you build in the app, and a deck file you import all play through the
 same path and can use the same fields. If a field works on one slide it works on every slide.
 
 This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
@@ -154,7 +154,7 @@ It is cut into more slides, never into pages: `SPLIT_PAGES` in `src/decks/overla
 `readiness(slide)` in `src/decks/hp/hooks.ts` is the one answer to "can this slide play whole?" for every deck, copied or written by you. A slide's fields name the features it needs (a tool, a
 procedure, a lens, a view, a card); each feature has one owner and says whether it has landed. Tools, procedures and chart visuals are read from their own registries, so a feature that lands
 there lands here with no line to add. `wired` is true when every need has landed; `unowned` lists a need nobody owns, which also stops a slide reading as wired. `tests/deck-readiness.test.ts`
-holds all of this over the 42 decks and checks that the parity rows say the same thing.
+holds all of this over the 40 decks and checks that the parity rows say the same thing.
 
 ## Adding things
 

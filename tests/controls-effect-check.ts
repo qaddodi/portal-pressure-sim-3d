@@ -139,7 +139,7 @@ export const SHARES: readonly (readonly string[])[] = [
   ['ten-years'],
   ['tips-complete', 'lobule'],
   ['cause-treated', 'tips-candidacy', 'budd-chiari', 'varices'],
-  ['shunts', 'stiffness', 'ascites', 'hyperdynamic', 'tipping'],
+  ['stiffness', 'ascites', 'hyperdynamic', 'tipping'],
   ['prehepatic', 'landmark-trials', 'sites', 'two-lesions'],
   ['where-resistance', 'treatment', 'circuit', 'gastric-varices'],
   ['meso-rex', 'tips-doppler', 'day', 'pregnancy', 'two-inflows'],

@@ -34,7 +34,7 @@ test('the tours carry a pair at hundreds of stops (what the sweep stands for)', 
     const stops = stopsOf(deck!);
     stops.forEach((_, i) => { const v = viewAt(stops, { stop: i, beat: 0 }); if (v.data && v.words !== 'case') pairs++; });
   }
-  assert.equal(decks, 42);
+  assert.equal(decks, 40);
   assert.ok(pairs >= 300, `${pairs} pair stops`);
 });
 

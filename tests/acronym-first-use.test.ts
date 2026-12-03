@@ -37,7 +37,7 @@ function first(units: { at: string; text: string }[], ac: string): { at: string;
 }
 
 test('every talk spells out BRTO, BATO, PARTO and CARTO at first use: on screen, in the speaker notes and in the say lines', () => {
-  assert.ok(DECKS.length >= 42, `talks (${DECKS.length})`);
+  assert.ok(DECKS.length >= 40, `talks (${DECKS.length})`);
   const bad: string[] = [];
   let seen = 0;
   for (const { id, d } of DECKS) {

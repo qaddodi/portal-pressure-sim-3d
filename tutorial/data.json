@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "647187291c1ba4a1045d6ef8b8b1da3e02e54624",
+ "engine": "a6531ec27ca4f71a6b3e2ceb827f886b5b98bdd5",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -384,8 +384,8 @@
   }
  ],
  "decks": {
-  "count": 42,
-  "core": 14
+  "count": 40,
+  "core": 12
  },
  "talks": [
   {
@@ -434,7 +434,7 @@
     "Postsinusoidal and posthepatic",
     "Inside the lobule",
     "Where is the resistance?",
-    "The varix and insufflation",
+    "Reading varices",
     "Gastric varices",
     "Decompensation and recovery",
     "Cirrhosis in pregnancy",
@@ -447,15 +447,13 @@
     "Lowering portal pressure",
     "Choose the treatment",
     "Treating the cause",
-    "TIPS and shunts",
     "Doppler after TIPS",
     "Pediatric PVT: Meso-Rex bypass",
     "Precipitants of decompensation",
     "A day in the portal vein",
     "Landmark trials replayed",
-    "HVPG, PPG and EUS-PPG compared",
     "Same gradient, different patient",
-    "Two lesions, one circulation",
+    "When the HVPG misleads",
     "Who should get a TIPS",
     "TIPS: indication to follow-up"
    ]
