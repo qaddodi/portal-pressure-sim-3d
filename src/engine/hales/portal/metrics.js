@@ -80,9 +80,13 @@ const spareOf = (r) => spares.get(r) || (spares.set(r, { meas: {}, gOn: {}, gOff
 // (A reading through the dead band at its printed precision, engine holdShown; an engine without it, a stand-in in a test, reads as it is.)
 const hold = (eng, k, v, step) => (eng.holdShown ? eng.holdShown(k, v, step) : v);
 const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the metrics, made when the metrics record is (once for the tick's, per call for a reader that gave none)
+// The healthy liver's flow as the bedside SHOWS it (the mean over beats and breaths) over the quiet settle's steady flow the reference is taken from: the beat is not linear, so the shown mean
+// is lower. Without it a healthy liver read 99% of healthy, and 98 to 99 by the read time (3 Dec 2026, capture review). Measured once, offline: the shown mean over 1,000 s of bedside steps
+// (test/liver-reference.mjs recomputes it and fails when the engine moves it).
+export const SHOWN_OVER_SETTLED = 0.9916;
 export function computeMetrics(eng, out = null, opts = null) {
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
-  if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL] : 25;
+  if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;
 
   // (The wedged and free pressures through the dead band at one decimal, engine holdShown: a wedged pressure is a weighted mean of two
   // sinusoid nodes, so it can rest on a rounding boundary even when each node does not, and the HVPG is their difference as printed.)
