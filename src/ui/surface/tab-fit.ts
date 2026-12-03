@@ -20,8 +20,28 @@ const ICON_ONLY = 26, LETTER = 7.2, ICON_AND_GAPS = 16 + 16 + 5;
 /** The gap between two tabs of a strip and the strip's own padding (app-07-floating.css .instr-tabs: gap 2px, padding 3px). */
 const TAB_GAP = 2, STRIP_PAD = 6;
 
-export function fitTabs(w: number, tabs: number, openName: string): TabFit {
-  const compact = w < 780, narrow = w < 520, tight = w < 420;
+/** One tab's two names: the full one (a wide strip) and the short one (every step under it). */
+export interface TabNames { full: string; short: string }
+
+// What each step takes in a strip of `names` (the CSS: app-07-floating.css .instr-tab, app-08-cards.css .ws-tabs): the pessimistic letter width (LETTER) means a name is never
+// cut by a rounding. whole: every tab is an equal share (flex 1 1 0) as wide as the widest full name needs; compact: icon beside the short name, each from its own width
+// (padding 4 + 4); narrow: the short name under its icon (padding 2 + 2). A little slack (SLACK) for the strip's border and the 1/2 slot marker.
+const SLACK = 4;
+export const stepNeed = (step: 0 | 1 | 2, names: readonly TabNames[]): number => {
+  const n = names.length, gaps = TAB_GAP * (n - 1) + STRIP_PAD + SLACK;
+  if (step === 0) return n * (16 + 6 + Math.max(...names.map((t) => t.full.length)) * LETTER + 16) + gaps;
+  if (step === 1) return names.reduce((a, t) => a + 16 + 4 + t.short.length * LETTER + 8, 0) + gaps;
+  return names.reduce((a, t) => a + Math.max(16, t.short.length * LETTER) + 4, 0) + gaps;
+};
+
+export function fitTabs(w: number, tabs: number, openName: string, names?: readonly TabNames[]): TabFit {
+  let compact = w < 780, narrow = w < 520, tight = w < 420;
+  // (the widths above are the least step; where the names themselves would not fit whole, the strip steps further: never an ellipsis, 3 Dec 2026)
+  if (names?.length) {
+    let step = tight ? 3 : narrow ? 2 : compact ? 1 : 0;
+    while (step < 3 && stepNeed(step as 0 | 1 | 2, names) > w) step++;
+    compact = step >= 1; narrow = step >= 2; tight = step >= 3;
+  }
   let bare = false;
   if (tight) {
     const need = (tabs - 1) * ICON_ONLY + ICON_AND_GAPS + openName.length * LETTER + 5 + 2 * (tabs - 1) + 6;
@@ -51,6 +71,8 @@ export interface TabRowIn {
   open: string;
   /** a text strip's width with every name whole (textNeed) */
   need?: number;
+  /** an icon strip's names (full and short): the step is chosen so each shows whole */
+  names?: readonly TabNames[];
 }
 export interface TabRow { inHead: boolean; fit: TabFit }
 
@@ -63,7 +85,7 @@ export function tabRow(m: TabRowIn): TabRow {
   }
   const inHead = iconLeast(m.n) <= room;
   // (under the head the strip has the row to itself: the head's inner width)
-  return { inHead, fit: fitTabs(inHead ? room : m.head, m.n, m.open) };
+  return { inHead, fit: fitTabs(inHead ? room : m.head, m.n, m.open, m.names) };
 }
 
 export const sameFit = (a: TabFit, b: TabFit): boolean => a.compact === b.compact && a.narrow === b.narrow && a.tight === b.tight && a.bare === b.bare;

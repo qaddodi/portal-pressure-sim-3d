@@ -71,7 +71,8 @@ export function PanelHead({ title, sub, meta, tabs, yieldTitle = false, closeLab
       need = names.length ? textNeed(names) : undefined;
     }
     const open = t.items.find((i) => i.id === t.value)?.label ?? '';
-    const next = tabRow({ head: inner, close, lead, variant: t.variant, n: t.items.length, open, need });
+    const names = t.variant === 'icon' ? t.items.map((i) => ({ full: i.label, short: i.short ?? i.label })) : undefined;
+    const next = tabRow({ head: inner, close, lead, variant: t.variant, n: t.items.length, open, need, names });
     setRow((o) => (o.inHead === next.inHead && sameFit(o.fit, next.fit) ? o : next));
   };
   // (measured before the first paint, and again when the open tab, the title or the meta changes; then whenever the head or the title changes size)
