@@ -26,3 +26,13 @@ test('a live redraw draws the window slid to the record\'s head, and the whole r
   assert.deepEqual(liveWin([10 * S, 20 * S], [0, 30 * S], 15 * S, false).win, [10 * S, 20 * S], 'no head past the window: nothing moves');
   assert.deepEqual(liveWin([10 * S, 20 * S], [0, 20 * S], null, false).win, [10 * S, 20 * S]);
 });
+
+// 3 Dec chart audit #17: lanes popped (the plot was drawn with glide off for every change); it now crossfades exactly when its lanes change
+test('the plot glides on a change of lanes (a line on or off, a bar or a change hidden) and on nothing else', async () => {
+  const { laneKey } = await import('../src/ui/bigtime/view.ts');
+  const a = laneKey(['pv', 'hvpg'], new Set(['Carvedilol', 'TIPS']));
+  assert.equal(a, laneKey(['pv', 'hvpg'], new Set(['TIPS', 'Carvedilol'])), 'the same lanes in another order of hiding');
+  assert.notEqual(a, laneKey(['pv'], new Set(['Carvedilol', 'TIPS'])), 'a line off');
+  assert.notEqual(a, laneKey(['pv', 'hvpg'], new Set(['TIPS'])), 'a bar shown');
+  assert.notEqual(laneKey([], new Set()), laneKey(['pv'], new Set()), 'Clear all and back');
+});

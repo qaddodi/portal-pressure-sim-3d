@@ -59,8 +59,6 @@
   "ipad": 4
  },
  "#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb": {
-  "phone": 25,
-  "ipad": 25,
   "mouse": 17
  },
  "#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-at b, .ab-drain": {
@@ -93,8 +91,6 @@
   "mouse": 4
  },
  ".ab-dp-sb": {
-  "phone": 25,
-  "ipad": 25,
   "mouse": 17
  },
  ".ab-drain": {
@@ -222,30 +218,10 @@
   "ipad": 16.5,
   "mouse": 8.5
  },
- ".bt-all": {
-  "phone": 18.5,
-  "ipad": 18.5,
-  "mouse": 10.5
- },
- ".bt-grp .bt-row": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
- ".bt-row": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  ".bt-strip": {
   "phone": 10,
   "ipad": 10,
   "mouse": 2
- },
- ".bt-words button": {
-  "phone": 8,
-  "ipad": 8,
-  "mouse": 8
  },
  ".btn": {
   "mouse": 4
@@ -260,19 +236,6 @@
   "phone": 4,
   "ipad": 4,
   "mouse": 4
- },
- ".ch-beats button": {
-  "phone": 18,
-  "ipad": 18,
-  "mouse": 10
- },
- ".ch-state": {
-  "phone": 8,
-  "ipad": 8
- },
- ".ch-words button": {
-  "phone": 8,
-  "ipad": 8
  },
  ".chg .chg-go": {
   "phone": 12,

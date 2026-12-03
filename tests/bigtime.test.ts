@@ -390,7 +390,7 @@ test('"What to graph" rows: a tick circle before every name (filled when on, a r
 test('a phone sheet (390 px wide, about 358 inside) keeps the longest row name whole beside the tick, the line and the reading', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/bigtime/bigtime.css', import.meta.url), 'utf8');
-  const m = /\.bt\[data-compact\] \.bt-row \{ grid-template-columns: 22px minmax\(0, 1fr\) (\d+)px (\d+)px; gap: (\d+)px;/.exec(css);
+  const m = /\.bt\[data-compact\] \.bt-row \{ grid-template-columns: 22px minmax\(max-content, 1fr\) minmax\(0, (\d+)px\) (\d+)px; gap: (\d+)px;/.exec(css);
   assert.ok(m, 'the phone row grid');
   const room = 390 - 32 - 22 - Number(m![1]) - Number(m![2]) - 3 * Number(m![3]);
   const { measure } = await import('../src/ui/charts/measure.ts');

@@ -17,18 +17,18 @@
 /* the scales as words, told by weight (owner's pick A, 2 Dec): the chosen one heavier and brighter, the rest lighter; no box, no thumb, no underline. The heavy width is held by a hidden copy so nothing shifts. */
 .ch-words { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .ch-head[data-compact] .ch-words { margin-left: -9px; }
-.ch-words button { min-height: 36px; padding: 0 9px; border: 0; background: none; font: 400 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
+.ch-words button { min-height: var(--hit); padding: 0 9px; border: 0; background: none; font: 400 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
 .ch-words button > span { display: inline-flex; flex-direction: column; align-items: center; }
 .ch-words button > span::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
 .ch-words button[aria-pressed="true"] { font-weight: 600; color: var(--text); }
 /* where the window stands, one plain word: Live (the model runs and the window runs with it), Now, or "Back to now" as the only action */
-.ch-state { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
+.ch-state { display: inline-flex; align-items: center; gap: 2px; min-height: var(--hit); padding: 0; border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
 .ch-state[data-live] { color: var(--ok-ink); }
 .ch-back { color: var(--accent); transition: color var(--d-small) var(--ease); }
 .ch-back .ic { font-size: 0.8em; }
-.ch-head[data-compact] .ch-hero .ch-state { margin-left: auto; min-height: 0; }
+.ch-head[data-compact] .ch-hero .ch-state { margin-left: auto; }
 /* the reading: HVPG (or PSG), its number, its band in words, and its change over the window; the change keeps its line when empty so the header never jumps */
-.ch-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); min-width: 0; }
+.ch-hero { display: flex; align-items: baseline; min-height: var(--hit); flex-wrap: wrap; gap: 2px 8px; margin: 0; font: 500 var(--t-lab) / 1.2 var(--ui); color: var(--text-2); min-width: 0; }
 .ch-k { font-weight: 600; color: var(--text-3); }
 .ch-num { font: 600 var(--t-val) / 1 var(--ui); letter-spacing: var(--ls-tight); color: var(--text); font-variant-numeric: tabular-nums; }
 .ch-hero small { margin-left: -4px; color: var(--text-3); font-weight: 500; }
@@ -40,8 +40,9 @@
 .ch-delta[data-dir="up"] { color: var(--danger-ink); }
 .ch-delta[data-dir="down"] { color: var(--ok-ink); }
 /* Beats | Mean: one raised control of two parts, small, at the reading's right (the raised part is lifted by the text colour, so it shows on light and dark) */
-.ch-beats { display: inline-flex; gap: 2px; flex: none; margin-left: auto; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ch-beats { display: inline-flex; gap: 2px; flex: none; margin-left: auto; padding: 0; border-radius: 10px; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .ch-hero .ch-state + .ch-beats { margin-left: 12px; }
-.ch-beats button { min-height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-3); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
+/* (each word a whole tap, --hit tall, the row as tall with or without them, so choosing 2 min or All never moves the plot: 3 Dec audit #23) */
+.ch-beats button { min-height: var(--hit); padding: 0 12px; border: 0; border-radius: 10px; background: none; font: 600 var(--t-lab) / 1.2 var(--ui); color: var(--text-3); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease); }
 .ch-beats button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, transparent); color: var(--text); }
 }

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildData } from '../src/ui/bigtime/data.ts';
-import { fullOf } from '../src/ui/bigtime/use-data.ts';
+import { fullOf, withRecord } from '../src/ui/bigtime/use-data.ts';
 import { paceOf } from '../src/ui/bigtime/pace.ts';
 import { zoomPaced, panPaced, floorAt } from '../src/ui/bigtime/moves.ts';
 import { MIN_WIN, PRESETS, SEC, keyMove, presetRow, presetWindow, type Win } from '../src/ui/bigtime/presets.ts';
@@ -54,4 +54,12 @@ test('fit: All is always there, and a key fits everything recorded', () => {
   assert.ok(presetRow(15 * SEC, [0, 5 * SEC], null).some((r) => r.preset === 'all'));
   assert.deepEqual(keyMove('0'), { kind: 'fit' });
   assert.deepEqual(presetRow(15 * SEC, null, null).map((r) => r.word), ['10 s', 'All'], 'a minute not yet recorded is not offered');
+});
+
+// 3 Dec chart audit #18: "Only today is recorded. Move the clock on and the lines draw here." stood over a chart drawing 45 s of bedside lines
+test('the "only today" hint is said only while nothing draws a line: one day point and no bedside time', () => {
+  const d: { empty: boolean; short: boolean; full: [number, number] } = { empty: false, short: true, full: [5, 5] };
+  assert.equal(withRecord(d, null, null).short, true, 'one day point, nothing at the bedside');
+  assert.equal(withRecord(d, [5, 5 + 45 / 86400], 5 + 45 / 86400).short, false, '45 s at the bedside draw lines');
+  assert.equal(withRecord({ ...d, short: false }, null, null).short, false);
 });

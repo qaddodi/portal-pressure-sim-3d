@@ -32,6 +32,12 @@ export function fullOf(days: readonly [number, number], span: readonly [number, 
   return [a, a + (span ? MIN_WIN : 1)];
 }
 
+/** The data with the bedside record laid in: the run reaches what the record keeps, and "only today is recorded" is said only while there is nothing to draw a line from
+ *  (3 Dec audit #18: the hint stood over 45 s of bedside lines, because it read the day points alone) */
+export function withRecord<D extends Pick<Data, 'empty' | 'short' | 'full'>>(d: D, span: readonly [number, number] | null, head: number | null): D {
+  return d.empty ? d : { ...d, full: fullOf(d.full, span, head), short: d.short && !(span && span[1] > span[0]) };
+}
+
 export function useBigData(on: boolean): Data {
   const rev = useTimeline((s) => s.rev), hidden = useHidden();
   const [tick, setTick] = useState(0);
@@ -43,6 +49,6 @@ export function useBigData(on: boolean): Data {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => {
     const d = buildData({ calm: record.calm, entries: entriesNow(), labelsOf: getInterventionLabels(), hidden });
-    return d.empty ? d : { ...d, full: fullOf(d.full, chartRecord.span(), chartRecord.head()) };
+    return withRecord(d, chartRecord.span(), chartRecord.head());
   }, [sig, hidden]);
 }

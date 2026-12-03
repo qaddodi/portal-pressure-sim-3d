@@ -235,7 +235,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const inWin = (e: MarkLine): boolean => e.at >= x0 - 1e-6 && e.at <= x1 + 1e-6;
   // what followed what (marks.ts causesOf): a change, or an event nothing caused, is a cause with its line and its words; the events it set off within seconds are marks on the axis
   // (and a dot on their own line where they are a drawn cut-off crossed), never eight headlines of their own (the Chart rethink, direction A)
-  const causes = causesOf(inp.lines);
+  // nothing graphed (Clear all, "so I start fresh"): no event lines or words either, only the empty chart's two lines (3 Dec audit #16: the model's events stayed and ran through them)
+  const graphed = ORDER.some((id) => specOf(id, inp, () => 0) != null);
+  const causes = graphed ? causesOf(inp.lines) : [];
   const followN = new Map(causes.map((c) => [c.head.id, c.follows.filter(inWin).length]));
   const lines = causes.map((c) => c.head).filter(inWin);
   const follows = causes.flatMap((c) => c.follows).filter(inWin);
@@ -406,7 +408,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
     for (const t of fitTicks(g.s.ticks, g.s.max, g.h - TITLE_H, fs * 1.35)) {
       shapes.push({ k: 'line', x1: L, y1: Y(t), x2: W - R, y2: Y(t), pen: pen(hair, 1) });
-      if (!(t === 0 && g !== geoLanes[geoLanes.length - 1])) say({ x: L - 8, y: Y(t), s: String(t), color: t3, anchor: 'end', baseline: 'middle', halo: false });
+      // (a lane's 0 is said only on the last lane, and there only while it clears the axis words under it: 3 Dec audit #12, an upright iPad's "0" sat on "Day 0")
+      const clears = t !== 0 || (g === geoLanes[geoLanes.length - 1] && Y(t) + fs * 0.5 <= bottom + 19 - fs * BASELINE_EM - 1);
+      if (clears) say({ x: L - 8, y: Y(t), s: String(t), color: t3, anchor: 'end', baseline: 'middle', halo: false });
     }
     for (const cut of g.s.cuts) {
       const ink = cut.ink === 'danger' ? inkOf(pal, 'danger') : cut.ink === 'text-2' ? t2 : t3;
@@ -496,7 +500,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: nameAt(m, at, stent0), val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
     // a title is one line: a part goes in only while it (name, and the reading under the crosshair) fits the card with room left for the "+N" that says how many more there are;
     // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)
-    const room = W - 6, more = (n: number) => `+${n}`;
+    // (a title ends where the plot does: the column right of it holds the lines' end readings; 3 Dec audit #10, "FHVP 4.7 +1" was printed over "PV 13.1")
+    const room = W - R + 2, more = (n: number) => `+${n}`;
     const need = (p: { name: string; val: string | null }) => measure(`${p.name} `, fs, 500) + (p.val && cursor != null ? measure(p.val, fs, 600) : 0);
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]!, left = parts.length - i - 1, tail = left ? measure(more(left), fs, 600) + 6 : 0;
@@ -520,7 +525,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       if (p.r >= 0) {
         const y = p.r * rowH + base0, nw = nWord(p.e);
         say({ x: p.x, y, s: p.e.label, color: ink, weight }); blockText(p.x, y, p.w, 'start');
-        if (nw) say({ x: p.x + measure(p.e.label, fs, weight) + 6, y, s: nw, color: inkOf(pal, 'accent'), weight: 500 });
+        // (the count is a word, not a link: the page's quieter ink, never the accent, which is what a tap looks like; 3 Dec audit #21)
+        if (nw) say({ x: p.x + measure(p.e.label, fs, weight) + 6, y, s: nw, color: t2, weight: 500 });
       }
     }
     else if (p.plus) {

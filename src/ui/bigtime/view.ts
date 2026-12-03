@@ -143,3 +143,7 @@ export function liveWin(win: readonly [number, number], full: readonly [number, 
   const d = head - win[1];
   return { win: whole ? [win[0], head] : [win[0] + d, head], full: [full[0], Math.max(full[1], head)] };
 }
+
+/** What the Chart's plot crossfades on (3 Dec audit #17: turning a line on or off, Clear all and Show the usual changed the whole plot in one frame): the lines chosen and the bars and changes
+ *  hidden. A window that moves or a live redraw is set at once: the window eases itself (use-glide.ts), and the live edge moves a pixel at a time. */
+export const laneKey = (ids: readonly string[], hidden: ReadonlySet<string>): string => `${ids.join(',')}|${[...hidden].sort().join(',')}`;

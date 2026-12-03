@@ -19,7 +19,7 @@ import { PlayCase, Story, UndoRedo } from './Story.tsx';
 import { chartCompact } from './compact.ts';
 import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
-import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, liveEvery, liveWin } from './view.ts';
+import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, laneKey, liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
 import { slid, useBig, zoomed, type Panel } from './store.ts';
 import { useBigData } from './use-data.ts';
@@ -77,6 +77,9 @@ export function TimelineCard() {
   const leadNow = () => (geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(plot.w || 800));
   const shown = cursor ?? pin;
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
+  // the plot crossfades when its lanes change, and only then (view.ts laneKey)
+  const lanes = laneKey(ids, hidden), lastLanes = useRef(lanes), laneGlide = lastLanes.current !== lanes;
+  useEffect(() => { lastLanes.current = lanes; });
   const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
   const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
   const inp = (h: number): BigIn => ({
@@ -306,11 +309,11 @@ export function TimelineCard() {
             <div ref={plotTrack} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
               aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
               onPointerEnter={onEnter} onPointerLeave={onLeave} onDoubleClick={onDouble}>
-              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={false} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
+              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={laneGlide} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
             </div>
             <div ref={stripRef} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
               aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)} onPointerEnter={stripEnter}>
-              {plot.w > 0 && <Chart tag="bigtime-strip" glide={false} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
+              {plot.w > 0 && <Chart tag="bigtime-strip" glide={laneGlide} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
             </div>
           </>
         )}

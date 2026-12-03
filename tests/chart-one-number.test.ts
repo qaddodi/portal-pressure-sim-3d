@@ -66,3 +66,48 @@ test('#9: where a pressure\'s line is drawn, the crosshair reads it in its lane 
   }
   assert.ok(n >= 2, `${n} titles read`);
 });
+
+test('#16: with nothing graphed the plot draws no event line or word, only its two empty lines; #21: "N followed" is never in the accent', async () => {
+  const { paletteOf } = await import('../src/ui/charts/palette.ts');
+  const accent = JSON.stringify(paletteOf('light').tok('accent'));
+  for (const p of (await patients()).slice(0, 8)) {
+    const i = chartIn(p, ALL, null);
+    for (const t of texts(i)) if (/followed$/.test(t.s)) assert.notEqual(JSON.stringify(t.color), accent, `${p.id}: "${t.s}" looks like a link`);
+    const none = texts({ ...i, on: [] }).map((t) => t.s).filter((s) => !/^(Day|\d|0:)/.test(s));
+    assert.ok(none.includes('Nothing graphed.'), p.id);
+    for (const e of i.lines) assert.ok(!none.includes(e.label), `${p.id}: "${e.label}" still stands over an empty chart`);
+  }
+});
+
+test('#10: a lane title never runs into the column of line ends, at a phone, an iPad and a Mac width', async () => {
+  const { measure } = await import('../src/ui/charts/measure.ts');
+  const box = (t: TextShape) => { const w = measure(t.s, t.size, t.weight ?? 500), x0 = t.anchor === 'end' ? t.x - w : t.anchor === 'middle' ? t.x - w / 2 : t.x; const y0 = t.baseline === 'middle' ? t.y - t.size / 2 : t.y - t.size * 0.8; return { x0, x1: x0 + w, y0, y1: y0 + t.size }; };
+  let n = 0;
+  for (const p of await patients()) for (const [w, dev] of [[343, 'phone-portrait'], [700, 'tablet-portrait'], [1100, 'desktop']] as const) {
+    const i = chartIn(p, ALL, null), { frame, geo } = bigFrame({ ...i, cursor: i.full[1] }, ctxOf('light', w, dev));
+    const ts = frame.shapes.filter((s) => s.k === 'text') as TextShape[];
+    const ends = ts.filter((t) => t.baseline === 'middle' && !t.halo).map(box);
+    const titles = ts.filter((t) => !t.rot && t.baseline !== 'middle' && geo.lanes.some((l) => Math.abs(t.y - (l.t + 14)) < 0.01)).map((t) => ({ t, b: box(t) }));
+    for (const { t, b } of titles) for (const e of ends) {
+      const hit = b.x0 < e.x1 - 0.5 && e.x0 < b.x1 - 0.5 && b.y0 < e.y1 - 0.5 && e.y0 < b.y1 - 0.5;
+      assert.ok(!hit, `${p.id} at ${w}: title "${t.s}" runs into a line end`);
+    }
+    n += titles.length;
+  }
+  assert.ok(n > 50, `${n} titles`);
+});
+
+test('#12: a lane\'s scale numbers never touch the axis words under the last lane, at a phone, an iPad and a Mac', async () => {
+  const { measure } = await import('../src/ui/charts/measure.ts');
+  const { BASELINE_EM } = await import('../src/ui/charts/text-layer.ts');
+  const box = (t: TextShape) => { const w = measure(t.s, t.size, t.weight ?? 500), x0 = t.anchor === 'end' ? t.x - w : t.anchor === 'middle' ? t.x - w / 2 : t.x; const y0 = t.baseline === 'middle' ? t.y - t.size / 2 : t.y - t.size * BASELINE_EM; return { x0, x1: x0 + w, y0, y1: y0 + t.size }; };
+  let n = 0;
+  for (const p of await patients()) for (const [w, dev] of [[343, 'phone-portrait'], [700, 'tablet-portrait'], [1100, 'desktop']] as const) {
+    const { frame, geo } = bigFrame({ ...chartIn(p, ALL, null) }, ctxOf('light', w, dev)), ts = frame.shapes.filter((s) => s.k === 'text') as TextShape[];
+    const scale = ts.filter((t) => t.anchor === 'end' && t.baseline === 'middle' && /^\d+$/.test(t.s)).map((t) => ({ t, b: box(t) }));
+    const axis = ts.filter((t) => Math.abs(t.y - (geo.bottom + 19)) < 0.01).map(box);
+    for (const { t, b } of scale) for (const a of axis) assert.ok(!(b.x0 < a.x1 && a.x0 < b.x1 && b.y0 < a.y1 - 0.5 && a.y0 < b.y1 - 0.5), `${p.id} at ${w}: "${t.s}" touches the axis words`);
+    n += axis.length;
+  }
+  assert.ok(n > 30, `${n} axis words`);
+});
