@@ -32,7 +32,7 @@ class Glide {
 type Ev = { at: number; lens: string | null; drawDelay?: number };
 const FRAME = 8;
 /** A point of the key zone is empty when no key shows there at this strength; the zone may have no more than EMPTY_PX px of it at any frame (about a button; a press that comes faster than a fade may leave EMPTY_RAPID_PX). */
-const WEAK = 1 / 3, EMPTY_PX = 24, EMPTY_RAPID_PX = 72;
+const WEAK = 0.04, EMPTY_PX = 2, EMPTY_RAPID_PX = 2;
 const worst = { px: 0 };
 /** A key is eased up this long after it is drawn, and the glass starts to reach it in the same frame (PresenterBar delays its reach by it, LabelLayer arms the key by it). */
 const ARM = ARM_MS;
@@ -53,8 +53,9 @@ function play(name: AnyScreenName, events: Ev[], tag: string, emptyPx = EMPTY_PX
     while (ei < events.length && events[ei]!.at <= now) {
       const e = events[ei++]!;
       live = e.lens;
+      box = null;
       st = nextItems(st, e.lens ? model(e.lens) : null, false);
-      if (e.lens) { drawnAt = now + (e.drawDelay ?? 16); drawn = box !== null && drawn; } else { removeAt = now + GLASS_MS; }
+      if (e.lens) { drawnAt = now + (e.drawDelay ?? 16); drawn = false; } else { removeAt = now + GLASS_MS; }
       if (e.lens) removeAt = Infinity;
     }
     // the controller draws the key (its box is written then); a lens change while a key stands is drawn at once, a key that comes waits for the picture (drawDelay)

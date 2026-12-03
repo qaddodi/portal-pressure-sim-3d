@@ -62,6 +62,8 @@ export const BAR_H = 44;
 /** The band the shell's top bar takes above the figure (labels and the free-room solver keep clear of it). */
 export const BAR = 56;
 export const PILL_W = 272;
+/** An iPad on its side (under 1280 px wide): five cells of 52 px, 10 px narrower, so First pass's one-line key keeps its full 14 px ends before the cards' column (Mohammad, 3 Dec, option B). */
+export const PILL_W_TIGHT = 262;
 /** An iPhone's pill (Mohammad, 20 Nov: smaller, in the card's lower right corner): 44 px tall (23 Nov: was 32), every button its own 44 px box (deck-ui.css), about this wide. */
 export const BAR_H_PHONE = 44, PILL_W_PHONE = 202, PILL_CORNER = 14;
 export const PILL_W_SIDE = PILL_W_PHONE;   // (iPhone on its side: the phone's own pill, Back, the count, Next, the settings and Exit; a swipe on the instrument tucks it, so the pill moves the talk)
@@ -133,7 +135,7 @@ export function barOf(vp: Viewport): BarPlace {
     const b = sideBox(vp);
     return { edge: 'foot', rect: { x: Math.round(sidePillCentre(vp) - PILL_W_SIDE / 2), y: b.foot - BAR_H_PHONE, w: PILL_W_SIDE, h: BAR_H_PHONE } };
   }
-  const cm = margin(vp.w, vp.h, layout), w = PILL_W;
+  const cm = margin(vp.w, vp.h, layout), w = vp.w < 1280 ? PILL_W_TIGHT : PILL_W;
   const x = vp.w - Math.max(safe.right, cm) - w, y = vp.h - Math.max(cm, safe.bottom + 8) - BAR_H;
   return { edge: 'foot', rect: { x, y, w, h: BAR_H } };
 }

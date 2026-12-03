@@ -120,6 +120,8 @@ export function LabelLayer() {
   const lookRef = useRef(lookId); lookRef.current = lookId;
   const applyTypeRef = useRef<() => void>(() => {});
   useEffect(() => { applyTypeRef.current(); }, [lookId]);
+  // (the glass reaches the key that is drawn: a new lens clears the old key's box until the new one is drawn, so the glass never keeps the old width round a key that has faded)
+  useEffect(() => { useLabels.getState().set({ keyBox: null }); }, [key]);
   const model = useMemo(() => keyModel(key, lookId), [key, lookId]);
   // The key never pops: one that goes (no key, or another lens) stays drawn while the layer eases its pill out (the controller's alpha), and a lens that follows another fades in over the old one fading out.
   const keyItems = useKeyBlend(model);

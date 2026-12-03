@@ -57,13 +57,7 @@ export function keyFontPx(vp: Viewport, _gradient = false): number {
 
 /** The key's padding in the pill: t and b in em, l and r in px. Option B (Mohammad, 3 Dec): 14 px on each side of the 1 px rule between the key and the buttons, and 14 from the key's own left end. */
 export const KEY_PAD = { line: { t: 0, l: 14, r: 14, b: 0 }, stack: { t: 0.2, l: 10, r: 14, b: 0.2 } } as const;
-/** A line key's left end keeps 14 px, except on an iPad on its side (under 1280 px wide), where the cards' column ends
- * 402 px from the pill and First pass's line is 401 px with the 14 px each side of the
- *  rule: there its left end keeps 4 (tests/key-fits-card.test.ts: nothing over a card). */
-const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => {
-  const p = KEY_PAD[keyFormOf(vp)];
-  return keyFormOf(vp) === 'line' && vp.w < 1280 ? { ...p, l: 4 } : p;
-};
+const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
 /** The key's side padding, both sides together, px. */
 export const keyPadX = (vp: Pick<Viewport, 'w' | 'h'>): number => padOf(vp).l + padOf(vp).r;
 
