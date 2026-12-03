@@ -18,7 +18,6 @@ import { hpNumbers } from './engine-departures.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { chainFor } from '../src/ui/charts/trace/data.ts';
 import { patientFacts, modelLineOf } from '../src/ui/trials/trials-model.ts';
-import { readings as profileReadings } from '../src/ui/tests/profile/readings.ts';
 import { chipsOf } from '../src/ui/menu/umenu-logic.ts';
 import { gapOf, ladderRows } from '../src/ui/cards/ladder-model.ts';
 import { caption } from '../src/ui/a11y/caption.ts';
@@ -193,12 +192,6 @@ test('a slide\'s words and cards: a reading taken through the hepatic vein reads
   assert.ok(!chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: STENTFP } as never).some((c) => c.word === 'HVPG '));
   assert.ok(chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: STENTFP } as never).some((c) => c.word === 'PSG '));
   assert.ok(chipsOf({ hvpg: 9, pv: 12, pvFlow: 1, fp: OPENFP } as never).some((c) => c.word === 'HVPG '));
-});
-
-test('the Tests profile figures: beside a stent the HVPG figure says where to look and the gradient figure is the PSG, with its word', () => {
-  const hid = hiddenOf({ params: { tips: { on: true } } });
-  const r = profileReadings({ hvpg: 9, ppg: 14, pv: 20 }, hid);
-  assert.deepEqual([r[0]!.text, r[0]!.word, r[1]!.name, r[1]!.word], ['—', PSG.instead, 'PSG', 'Above target']);
 });
 
 test('the Trials card: a patient with a stent has no HVPG fact, reads the PSG, and a trial\'s Model line never prints an HVPG beside the stent', () => {

@@ -12,6 +12,7 @@ function pairs(a: Shape, b: Shape): boolean {
   switch (a.k) {
     case 'path': { const q = b as typeof a; return a.pts.length === q.pts.length && !!a.closed === !!q.closed; }
     case 'band': { const q = b as typeof a; return a.top.length === q.top.length && a.bottom.length === q.bottom.length; }
+    case 'grid': { const q = b as typeof a; return a.rows === q.rows && a.xs.length === q.xs.length && a.cs.length === q.cs.length; }
     case 'text': return true;
     default: return true;
   }
@@ -42,6 +43,7 @@ function lerpShape(a: Shape, b: Shape, t: number): Shape {
     case 'path': { const q = b as typeof a; return { ...q, pts: lerpArr(a.pts, q.pts, t), fill: lerpFill(a.fill, q.fill, t), pen: lerpPen(a.pen, q.pen, t) }; }
     case 'band': { const q = b as typeof a; return { ...q, top: lerpArr(a.top, q.top, t), bottom: lerpArr(a.bottom, q.bottom, t), fill: lerpC(a.fill, q.fill, t) }; }
     case 'circle': { const q = b as typeof a; return { ...q, cx: lerp(a.cx, q.cx, t), cy: lerp(a.cy, q.cy, t), r: lerp(a.r, q.r, t), fill: lerpFill(a.fill, q.fill, t), pen: lerpPen(a.pen, q.pen, t) }; }
+    case 'grid': { const q = b as typeof a; return { ...q, xs: lerpArr(a.xs, q.xs, t), ys: lerpArr(a.ys, q.ys, t), cs: lerpArr(a.cs, q.cs, t) }; }
     case 'clip': { const q = b as typeof a; return { ...q, x: lerp(a.x, q.x, t), y: lerp(a.y, q.y, t), w: lerp(a.w, q.w, t), h: lerp(a.h, q.h, t), r: lerp(a.r ?? 0, q.r ?? 0, t) }; }
     case 'text': {
       const q = b as TextShape;
@@ -61,6 +63,7 @@ const fadeOf = (s: Shape, k: number): Shape => {
     case 'path': return { ...s, fill: f(s.fill), pen: s.pen && { ...s.pen, color: f(s.pen.color)! } };
     case 'band': return { ...s, fill: f(s.fill)! };
     case 'circle': return { ...s, fill: f(s.fill), pen: s.pen && { ...s.pen, color: f(s.pen.color)! } };
+    case 'grid': return { ...s, cs: s.cs.map((v, i) => (i % 4 === 3 ? v * k : v)) };
     case 'text': return { ...s, alpha: (s.alpha ?? 1) * k };
     default: return s;
   }

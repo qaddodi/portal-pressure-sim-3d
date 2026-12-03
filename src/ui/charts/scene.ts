@@ -22,6 +22,9 @@ export interface BandShape { k: 'band'; top: readonly number[]; bottom: readonly
 export interface CircleShape { k: 'circle'; cx: number; cy: number; r: number; fill?: Rgba; pen?: Pen; key?: string }
 /** A radial gradient: `stops` from the centre out (r ascending, the first may be 0), each its own colour, blended smoothly between (the picture's soft round things: a wall lit by a tip light, a dome, a spot). */
 export interface RadialShape { k: 'radial'; cx: number; cy: number; stops: readonly { r: number; c: Rgba }[]; key?: string }
+/** A strip of columns with a colour on every vertex, blended between them on the GPU (a vessel coloured by pressure along its length and lit across it): `xs` the columns' x, each column
+ *  `rows` vertices top to bottom, `ys` their y (column-major: column i row j at i * rows + j) and `cs` their colours, straight (not premultiplied) rgba, four numbers a vertex. */
+export interface GridShape { k: 'grid'; rows: number; xs: readonly number[]; ys: readonly number[]; cs: readonly number[]; key?: string }
 /** Everything after this, up to the matching unclip, is drawn only inside the rounded rectangle (a plot's rounded panel). One clip at a time. */
 export interface ClipShape { k: 'clip'; x: number; y: number; w: number; h: number; r?: number }
 export interface UnclipShape { k: 'unclip' }
@@ -60,7 +63,7 @@ export interface TextShape {
   linkQuiet?: boolean;
 }
 
-export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | ClipShape | UnclipShape | TextShape;
+export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | GridShape | ClipShape | UnclipShape | TextShape;
 
 export interface Frame {
   /** the box, px */
@@ -98,6 +101,7 @@ export function scaleFrame(f: Frame, k: number): Frame {
       case 'band': return { ...s, top: xs(s.top), bottom: xs(s.bottom) };
       case 'circle': return { ...s, cx: s.cx * k, cy: s.cy * k, r: s.r * k, pen: pen(s.pen) };
       case 'radial': return { ...s, cx: s.cx * k, cy: s.cy * k, stops: s.stops.map((t) => ({ ...t, r: t.r * k })) };
+      case 'grid': return { ...s, xs: xs(s.xs), ys: xs(s.ys) };
       case 'clip': return { ...s, x: s.x * k, y: s.y * k, w: s.w * k, h: s.h * k, ...(s.r !== undefined ? { r: s.r * k } : {}) };
       case 'unclip': return s;
       case 'text': return { ...s, x: s.x * k, y: s.y * k, size: s.size * k, ...(s.halo ? { halo: { ...s.halo, w: s.halo.w * k } } : {}) };

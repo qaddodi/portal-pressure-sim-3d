@@ -290,6 +290,14 @@ export function tessellate(frame: Frame | readonly Shape[]): Mesh {
         }
         break;
       }
+      case 'grid': {
+        const R = s.rows, C = s.xs.length, cs = s.cs;
+        if (R < 2 || C < 2) break;
+        out.grow((C - 1) * (R - 1) * 6);
+        const vx = (i: number, j: number) => { const q = i * R + j, k = q * 4; out.v(s.xs[i]!, s.ys[q]!, [cs[k]!, cs[k + 1]!, cs[k + 2]!, cs[k + 3]!]); };
+        for (let i = 0; i + 1 < C; i++) for (let j = 0; j + 1 < R; j++) { vx(i, j); vx(i + 1, j); vx(i, j + 1); vx(i + 1, j); vx(i + 1, j + 1); vx(i, j + 1); }
+        break;
+      }
       case 'clip': {
         flush();
         fillConvex(out, roundRectPoints(s.x, s.y, s.w, s.h, s.r ?? 0), [0, 0, 0, 1]);

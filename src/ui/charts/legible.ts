@@ -21,7 +21,7 @@ export function backdropOf(shapes: readonly Shape[], upTo: number, x: number, y:
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (let j = 0; j + 1 < s.pts.length; j += 2) { x0 = Math.min(x0, s.pts[j]!); x1 = Math.max(x1, s.pts[j]!); y0 = Math.min(y0, s.pts[j + 1]!); y1 = Math.max(y1, s.pts[j + 1]!); }
       if (inBox(x, y, x0, y0, x1, y1)) return null;
-    } else if (s.k === 'band' || s.k === 'radial') { return null; }
+    } else if (s.k === 'band' || s.k === 'radial' || s.k === 'grid') { return null; }
     else if (s.k === 'circle' && s.fill && s.fill[3] > 0 && Math.hypot(x - s.cx, y - s.cy) <= s.r) return null;
   }
   return bg;

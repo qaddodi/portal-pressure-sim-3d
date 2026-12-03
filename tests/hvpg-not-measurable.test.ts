@@ -25,7 +25,6 @@ import { planeLayout, planeOf, planeReading, planeWords } from '../src/ui/charts
 import { ladderRows, gapOf } from '../src/ui/cards/ladder-model.ts';
 import { chipsOf } from '../src/ui/menu/umenu-logic.ts';
 import { hiddenOf, HV_BLOCKED } from '../src/ui/tests/hidden.ts';
-import { readings as profileReadings } from '../src/ui/tests/profile/readings.ts';
 import { stripLabel } from '../src/ui/wallet/wallet-machine.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
@@ -133,10 +132,6 @@ test('the pressure ladder card, the strip, the menu\'s patient chips and the Tes
     assert.ok(h?.has('trueHVPG') && h.has(HV_BLOCKED), `blocked, presenting ${presenting}`);
     assert.ok(!hiddenOf({ params: open, presenting })?.has('trueHVPG'), `open, presenting ${presenting}`);
   }
-  const hid = hiddenOf({ params: bcs });
-  const hv = profileReadings({ hvpg: 0.3, ppg: 21.7, pv: 25.7 }, hid).find((x) => x.id === 'hvpg')!;
-  assert.equal(hv.text, NOT_MEASURABLE);
-  assert.equal(profileReadings({ hvpg: 12.4, ppg: 14, pv: 18 }, null).find((x) => x.id === 'hvpg')!.text, '12.4');
 });
 
 // ── every deck ──

@@ -67,6 +67,18 @@ export function frameSvg(f: Frame, id = 'c'): string {
           + `${s.stops.map((x) => `<stop offset="${n(x.r / r)}" stop-color="${svgColour(x.c)}"/>`).join('')}</radialGradient><circle cx="${n(s.cx)}" cy="${n(s.cy)}" r="${n(r)}" fill="url(#${g})"/>`);
         break;
       }
+      case 'grid': {
+        // (on paper each cell of the strip is one flat colour, the mean of its four corners: the GPU's blend, in steps too fine to see at print size)
+        const R = s.rows, C = s.xs.length, cs = s.cs;
+        const at = (i: number, j: number) => i * R + j;
+        for (let i = 0; i + 1 < C; i++) for (let j = 0; j + 1 < R; j++) {
+          const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+          const m = (e: number) => q.reduce((a, v) => a + cs[v * 4 + e]!, 0) / 4, c: Rgba = [m(0), m(1), m(2), m(3)];
+          if (c[3] <= 0.004) continue;
+          out.push(`<path d="${poly([s.xs[i]!, s.ys[q[0]!]!, s.xs[i + 1]!, s.ys[q[1]!]!, s.xs[i + 1]!, s.ys[q[2]!]!, s.xs[i]!, s.ys[q[3]!]!])}Z"${fillAttr(c)}/>`);
+        }
+        break;
+      }
       case 'clip': {
         const c = `${id}c${k++}`;
         out.push(`<clipPath id="${c}"><rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}"${s.r ? ` rx="${n(s.r)}"` : ''}/></clipPath><g clip-path="url(#${c})">`);

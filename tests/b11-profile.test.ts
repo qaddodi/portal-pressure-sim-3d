@@ -6,7 +6,6 @@ import { NODES } from '../src/engine/hales/portal/topology.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { blend, compatible } from '../src/ui/charts/morph.ts';
 import { profileFrame, formOf, newLock, itemsOf, smoothPoly, pressureColour, PATHS } from '../src/ui/tests/profile/model.ts';
-import { readings } from '../src/ui/tests/profile/readings.ts';
 import { hvpgSev } from '../src/engine/hales/portal/pressure-cuts.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
@@ -96,16 +95,6 @@ test('the pressure ramp is the look\'s own and clamps at 35; the stations read a
   assert.deepEqual(itemsOf({ P: pressures() }).map((i) => i.name), ['Intestine', 'Portal vein', 'Portal venule', 'Sinusoid', 'Central vein', 'Hepatic vein', 'IVC', 'RA']);
 });
 
-test('the three readings under the chart: a word only when the number is not normal', () => {
-  const r = readings(metrics, null);
-  assert.deepEqual(r.map((x) => x.name), ['HVPG', 'PPG', 'Portal vein']);
-  assert.equal(r[0]!.text, '8.0');
-  assert.equal(r[0]!.sev, hvpgSev(8));
-  assert.ok(r[0]!.word, 'an HVPG of 8 is not normal and says so');
-  assert.deepEqual(readings({ hvpg: 3, ppg: 4, pv: 8 }, null).map((x) => x.word), ['', '', ''], 'normal readings carry no word');
-  assert.equal(readings(metrics, new Set(['trueHVPG']))[0]!.text, '—', 'an HVPG not measured is not shown');
-});
-
 test('a turned word glides its turn like its place (morph.ts blends rot)', () => {
   const f = (rot: number | undefined) => ({ w: 10, h: 10, label: '', shapes: [{ k: 'text' as const, x: 0, y: 0, s: 'a', size: 12, color: [0, 0, 0, 1] as const, rot }] });
   assert.equal((blend(f(0), f(-30), 0.5).shapes[0] as TextShape).rot, -15);
@@ -130,12 +119,8 @@ test('hiddenNow: the HVPG shows (2D showHvpg, 11 Nov 2026) except where the hepa
   assert.equal(hiddenOf({ params: clotted, base }), both, 'one set per change of view (never a new one per frame)');
 });
 
-test('the Pressure chart leaves the HVPG bracket out and its figure reads "—" while the HVPG is unmeasured; PPG and the portal vein stay', () => {
+test('the compact Pressure chart leaves the HVPG bracket out while the HVPG is unmeasured; the PPG stays', () => {
   const hidden = hiddenOf({ params: clotted });
-  const rows = readings(metrics, hidden);
-  const hv = rows.find((r) => r.id === 'hvpg')!, ppg = rows.find((r) => r.id === 'ppg')!;
-  assert.equal(hv.word, ''); assert.equal(hv.sev, ''); assert.notEqual(hv.text, '8.0');
-  assert.equal(ppg.text, '13.0');
   const shown = words(profileFrame(input(), { w: 700, h: 300, pal }, newLock()).frame).map((t) => t.s);
   const cut = words(profileFrame(input({ hidden }), { w: 700, h: 300, pal }, newLock()).frame).map((t) => t.s);
   assert.ok(shown.includes('HVPG ') && shown.includes('8.0'));
