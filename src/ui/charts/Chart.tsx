@@ -47,8 +47,10 @@ interface Props {
   every?: number;
 }
 
-// The charts ask to be measured when something around them changes (a box's size, a style on the card), a few at a time: fourteen on the ladders slide, each asking about five times as the cells fit. A measure
-// walks the zoom of every ancestor, and that read comes after the writes of everything before it, so each one made the page recalculate its styles (3.6 s of the 4.9 s of that slide's layout effects, throttled,
+// The charts ask to be measured when something around them changes (a box's size, a style on the card), a few at a time: fourteen on the ladders slide, each asking about
+// five times as the cells fit. A measure
+// walks the zoom of every ancestor, and that read comes after the writes of everything before it, so each one made the page recalculate its styles (3.6 s of the 4.9 s of
+// that slide's layout effects, throttled,
 // 3 Dec). The charts that ask in the same frame now all read, then all set what they read: one recalculation for the lot. (A chart's first measure stays in its own layout effect.)
 const asked = new Map<Element, () => () => void>();
 let askedPass: TimerId | null = null;
@@ -63,8 +65,10 @@ function measureTogether(el: Element, read: () => () => void): void {
   }, 0);
 }
 
-// A chart's first measure waits for the rest of the commit it mounted in (every chart of a card mounts in one), and runs before the next paint: each chart's layout effect had put its own picture's box
-// in the page, so the read that followed it recalculated the whole page's styles and layout again, once for each chart (14 on the ladders slide: about 3.6 s of its 4.9 s of layout effects throttled, 3 Dec).
+// A chart's first measure waits for the rest of the commit it mounted in (every chart of a card mounts in one), and runs before the next paint: each chart's layout effect
+// had put its own picture's box
+// in the page, so the read that followed it recalculated the whole page's styles and layout again, once for each chart (14 on the ladders slide: about 3.6 s of its 4.9 s of
+// layout effects throttled, 3 Dec).
 // They all read once, then every chart takes its width in one synchronous render.
 const mounted: (() => () => void)[] = [];
 let mountedPass = false;
@@ -115,7 +119,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     let alive = true;
     measureOnMount(() => (alive ? read() : () => undefined));
     const offSync = onResync(measure);   // (a card that eases its pictures to a new size has every chart measure now, in the same task: layout/resync.ts)
-    const off = observeThenFit([el], () => measureTogether(el, read));   // (a new width redraws the chart, which changes the height of the card around it: after the observer's delivery, never inside it)
+    // (a new width redraws the chart, which changes the height of the card around it: after the observer's delivery, never inside it)
+    const off = observeThenFit([el], () => measureTogether(el, read));
     // The card's fit (`--pz-fit`, written on the card's style) changes the zoom the box lives under WITHOUT changing the box's own size (the card's width is fixed): the observer above never fires, and a chart
     // measured under a zoom of 0.88 stayed laid out 1.13 times too wide after the fit went (cut at the right edge, its height overblown, the card sized to it). Look again when the card's style changes.
     const card = el.closest('.dk-card');
