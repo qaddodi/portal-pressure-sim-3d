@@ -80,6 +80,7 @@ export { GUT_RENDER };
 export const SMOOTH_SHADE = new Set(['heart', 'heart-ra', 'kidney-l', 'spleen', 'stomach', 'duodenum', 'liver', 'colon', 'bowel', 'caudate']);   // (the small bowel is a round tube, no folds of its own; the lobe a smooth egg)
 
 /** The 1x1 texture an organ with no liver look samples (its nodAmt is 0, so it is never read). */
+const NOD_STEP_MS = 3;
 const NO_TEX = new DataTexture(new Uint8Array([0, 0, 128, 255]), 1, 1);
 NO_TEX.needsUpdate = true;
 
@@ -249,6 +250,10 @@ export class OrganLayer {
   private quiet = 0;
   private readonly sat = new Eased(1, 0.42);
   private readonly blood = new Eased(0, 0.6);
+  /** How much of the scarred liver's nodules shows: 1 when its texture was ready when asked for, eased in from 0 when it was not (laid in a few ms a frame, never all inside one). */
+  private readonly nodIn = new Eased(1, 0.35);
+  /** The scarred liver's texture is being laid (a scarred liver was asked for before the idle slots had finished it). */
+  private nodWait = false;
   /** how far the pool's ripples stand (0..1): they come in with the bleed and ease out when it stops (a little slower than the pool's colour, so the surface calms as the blood leaves) */
   private readonly ripple = new Eased(0, 0.9);
   /** how full the pool of blood stands in the stomach (poolFill of the blood lost; it keeps its level while it fades) */
@@ -416,6 +421,7 @@ export class OrganLayer {
     moving = this.dimmed.to(this.grey ? LENS_GREY.dim : 1, dt, inst) || moving;
     moving = this.figureDimE.to(this.figureDimGoal, dt, inst) || moving;
     moving = this.sat.to(this.grey ? LENS_GREY.sat : 1, dt, inst) || moving;
+    moving = this.nodIn.to(this.nodWait ? 0 : 1, dt, inst) || this.nodWait || moving;
     moving = this.blood.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
     if (t.bleed.active) moving = this.pool.to(poolFill(t.bleed.total), dt, inst) || moving;
     moving = this.ripple.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
@@ -452,6 +458,15 @@ export class OrganLayer {
 
   private liverBake: LiverBake | null = null;
   private shrinkWas = NaN;
+  /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built): the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */
+  private layNodTexture(o: CelObject): void {
+    const bk = this.liverBake ??= new LiverBake();
+    if (!bk.step(NOD_STEP_MS)) { this.nodWait = true; this.nodIn.value = 0; this.dirtyColours = true; return; }
+    const tex = new DataTexture(bk.out, TEX_PW, TEX_PH);
+    tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
+    o.toon.uniforms.nodTex!.value = tex;
+    this.nodWait = false;
+  }
   private paint(): boolean {
     const p = this.palette;
     if (!p) return false;
@@ -461,7 +476,12 @@ export class OrganLayer {
     const k = { plate: page, dark, bleed: this.bloodRGB ?? rgbOf('#8E1A20'), bg: page };
     for (const [id, o] of this.byId) {
       const s: OrganState = { ...PLAIN, sat: this.sat.value, dim: this.dimmed.value * this.figureDimE.value, quiet: this.quiet };
-      if (id === 'liver') { const ls = this.liverFollow.shown; s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = liverSurface(ls.cirrhosis).nod; }
+      if (id === 'liver') {
+        const ls = this.liverFollow.shown, nod = liverSurface(ls.cirrhosis).nod;
+        // (a scarred liver whose texture the idle slots have not finished: it is laid a few ms a frame, the nodules easing in once it is there. It was finished inside the first frame that showed them: 0.8 s on a phone)
+        if (nod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) this.layNodTexture(o);
+        s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = nod * this.nodIn.value;
+      }
       if (id === 'spleen') s.ghost = this.ghost.value;
       const st = ORGAN_STYLE[id]!, og = p.organs.tones[st.og];
       const t1 = rgbOf(og[0]), t2 = rgbOf(og[1]), base = mix(t1, t2, 0.5);
@@ -476,12 +496,6 @@ export class OrganLayer {
       // what varies over the surface: the vertices carry it (an organ that has none of it shows its one colour)
       let on = false;
       if (id === 'liver') {
-        if (s.cirrhosisNod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) {   // a healthy liver never pays for the texture
-          const bk = this.liverBake ??= new LiverBake(); bk.step();   // (laid in idle slices since the liver was built; this finishes what is left, if a scarred liver was asked for first)
-          const tex = new DataTexture(bk.out, TEX_PW, TEX_PH);
-          tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
-          o.toon.uniforms.nodTex!.value = tex;
-        }
         // the septum is per pixel: the vertices carry the nodule colour only, the shader adds the wall (sepDelta) and the dome's light and tone (nodAmt)
         let wall = organColour(base, { ...s, septum: 1 }, k);
         const cel = celLook();
