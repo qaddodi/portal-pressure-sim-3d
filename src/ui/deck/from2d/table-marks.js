@@ -133,7 +133,7 @@ export const RATE = {
   // Moderate under 0.45, High from there. It is the model's own index, not a clinical score, and its tile says so.
   he: (v) => (v < 0.2 ? T_ok_Low : v < 0.45 ? T_mid_Moderate : T_hi_High),
   // The HVPG response (slide field hvpgResp): the fall from a named slide's HVPG, in percent. A fall of 10% or more, or to 12 mmHg or less,
-  // marks a response (Baveno VIII Table 3, stated there for primary prophylaxis; no file in guidelines/ gives a stricter 20% after a bleed).
+  // marks a response, before or after a bleed (fact nsbb.response, src/clinical/facts.ts: Baveno VI, still valid under Baveno VIII; owner ruling Q12, 3 Dec 2026).
   // (respAt: the HVPG now, as its tile prints it; the bar's bands read the fall alone.)
   hvpgFall: (v, f) => (v >= 10 ? T_ok_10 : f?.respAt != null && f.respAt <= 12 ? T_ok_12_mmHg : T_hi_10),
 };

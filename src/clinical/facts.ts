@@ -32,7 +32,7 @@ export type Check = 'unchecked' | 'matches-pre-proof' | 'citation-unverified' | 
 export interface Source {
   /** the document: "Baveno VIII", "AASLD 2021", "AASLD 2024", "EASL 2025", a trial, or "house" for a choice the model makes that no guideline states */
   doc: string;
-  /** the statement, table or section, as the app cites it ("5.31", "4.6", "Table 3") */
+  /** the statement, as the app cites it ("5.31", "4.6", "RA5.10", "Fig. 3"); a Baveno ref is never a numbered table (Baveno VIII has none: tests/clinical-citations.test.ts) */
   ref: string;
   /** the source's own words, or null until someone has copied them from the source */
   quote: string | null;
@@ -61,6 +61,12 @@ export interface Fact {
 }
 
 const B8 = 'Baveno VIII';
+/** The NSBB response rule (owner ruling Q12): a fall of this many percent, or an HVPG at or under this. */
+const NSBB_FALL = 10, NSBB_HVPG = 12;
+/** Erythromycin before the endoscopy of a bleed, in minutes (Baveno VIII 5.20). */
+const ERY_MIN = [30, 90] as const;
+/** The upper age the pre-emptive TIPS trials enrolled (not a Baveno VIII limit). */
+const PTIPS_TRIAL_AGE = 75;
 /** The covered stent's diameter in mm that the model places unless told otherwise (a new TIPS is 8 mm). */
 const STENT_MM: number = defaultParams().tips.d;
 
@@ -68,47 +74,48 @@ const HAND = {
   // ---- clinically significant portal hypertension and the non-invasive rules that stand in for the HVPG ----
   'csph.hvpg': {
     text: `≥${HVPG_CUTS.red} mmHg`, value: HVPG_CUTS.red, unit: 'mmHg',
-    means: 'Clinically significant portal hypertension (CSPH) is an HVPG of 10 mmHg or more.',
-    source: { doc: B8, ref: 'definition of CSPH (the engine cites 10 as the CSPH line of Baveno VIII and AASLD 2024)', quote: null },
+    means: `Clinically significant portal hypertension (CSPH) is an HVPG of ${HVPG_CUTS.red} mmHg or more.`,
+    source: { doc: B8, ref: '2.5, 7.16', quote: null },
     check: 'unchecked',
-    guard: ['\\{(?:>=|≥)10 mmHg\\}', 'HVPG (?:of )?≥10 mmHg'],
+    note: 'Baveno VIII states no definition of its own; it uses the line in 2.5 (the risk) and 7.16 (an HVPG under it confirms that CSPH has resolved). The engine holds the number (pressure-cuts.js).',
+    guard: [`\\{(?:>=|≥)${HVPG_CUTS.red} mmHg\\}`, `HVPG (?:of )?≥${HVPG_CUTS.red} mmHg`],
   },
   'lsm.rulein': {
     text: `≥${LSM_CUTS.ruleIn} kPa`, value: LSM_CUTS.ruleIn, unit: 'kPa',
-    means: 'A liver stiffness of 25 kPa or more by VCTE rules CSPH in (viral or alcohol-related cACLD, or MASLD with a BMI under 30).',
+    means: `A liver stiffness of ${LSM_CUTS.ruleIn} kPa or more by VCTE rules CSPH in (viral or alcohol-related cACLD, or MASLD with a BMI under 30).`,
     source: { doc: B8, ref: '1.16b', quote: null },
     check: 'unchecked',
-    guard: ['\\{(?:>=|≥)25 kPa\\}', '(?:LSM|liver stiffness)(?: measurement)? ≥25 kPa'],
+    guard: [`\\{(?:>=|≥)${LSM_CUTS.ruleIn} kPa\\}`, `(?:LSM|liver stiffness)(?: measurement)? ≥${LSM_CUTS.ruleIn} kPa`],
   },
   'ssm.rulein': {
     text: `>${SSM_CUTS.ruleIn} kPa`, value: SSM_CUTS.ruleIn, unit: 'kPa',
-    means: 'A spleen stiffness above 55 kPa on the 100 Hz probe rules CSPH in (compensated advanced chronic liver disease of any cause).',
+    means: `A spleen stiffness above ${SSM_CUTS.ruleIn} kPa on the 100 Hz probe rules CSPH in (compensated advanced chronic liver disease of any cause).`,
     source: { doc: B8, ref: '1.16c', quote: null },
     check: 'unchecked',
     note: 'Owner ruling, 2 Dec 2026: the app prints ">55 kPa" everywhere, as statement 1.16c reads. '
       + 'Baveno VIII Figs. 1 and 2 print "≥55"; only the one speaker note that names that difference may say so (ssm.ge-55-kpa).',
-    guard: ['>55 kPa'],
+    guard: [`>${SSM_CUTS.ruleIn} kPa`],
   },
   'ssm.spare': {
     text: `<${SSM_CUTS.spareScope} kPa`, value: SSM_CUTS.spareScope, unit: 'kPa',
-    means: 'A spleen stiffness under 40 kPa spares the screening endoscopy in a patient who cannot take a beta-blocker.',
+    means: `A spleen stiffness under ${SSM_CUTS.spareScope} kPa spares the screening endoscopy in a patient who cannot take a beta-blocker.`,
     source: { doc: B8, ref: '1.19', quote: null },
     check: 'unchecked',
-    guard: ['<40 kPa'],
+    guard: [`<${SSM_CUTS.spareScope} kPa`],
   },
   'lsm.ruleout': {
     text: `≤${LSM_CUTS.likely} kPa`, value: LSM_CUTS.likely, unit: 'kPa',
-    means: 'A liver stiffness of 15 kPa or less by VCTE, with a platelet count of 150,000/µL or more, rules CSPH out.',
+    means: `A liver stiffness of ${LSM_CUTS.likely} kPa or less by VCTE, with a platelet count of ${LSM_CUTS.ruleOutPlt},000/µL or more, rules CSPH out.`,
     source: { doc: B8, ref: '1.15', quote: null },
     check: 'unchecked',
-    guard: ['≤15 kPa'],
+    guard: [`≤${LSM_CUTS.likely} kPa`],
   },
   'lsm.ruleout.platelets': {
     text: `≥${LSM_CUTS.ruleOutPlt},000/µL`, value: LSM_CUTS.ruleOutPlt * 1000, unit: '/µL',
-    means: 'The platelet count that goes with a low stiffness: 150,000/µL or more (150 ×10⁹/L).',
+    means: `The platelet count that goes with a low stiffness: ${LSM_CUTS.ruleOutPlt},000/µL or more (${LSM_CUTS.ruleOutPlt} ×10⁹/L).`,
     source: { doc: B8, ref: '1.15', quote: null },
     check: 'unchecked',
-    guard: ['≥150,000/µL'],
+    guard: [`≥${LSM_CUTS.ruleOutPlt},000/µL`],
   },
   'lsm.spare': {
     text: '<20 kPa', value: 20, unit: 'kPa',
@@ -128,45 +135,55 @@ const HAND = {
   // ---- carvedilol: when it is held ----
   'carvedilol.hold.sbp': {
     text: `<${KIDNEY_CUTS.sbpBeta} mmHg`, value: KIDNEY_CUTS.sbpBeta, unit: 'mmHg',
-    means: 'A systolic blood pressure that stays under 90 mmHg is a reason to reduce or stop carvedilol.',
+    means: `A systolic blood pressure that stays under ${KIDNEY_CUTS.sbpBeta} mmHg is a reason to reduce or stop carvedilol.`,
     source: { doc: B8, ref: '4.6', quote: null },
     check: 'unchecked',
     note: 'hales-engine kidney-cuts.js records that it checked 4.6 and 4.7 against Baveno VIII on 7 Nov 2026; this table has not re-read the statement.',
-    guard: ['<90 mmHg'],
+    guard: [`<${KIDNEY_CUTS.sbpBeta} mmHg`],
   },
   'carvedilol.hold.map': {
     text: `<${KIDNEY_CUTS.mapBeta} mmHg`, value: KIDNEY_CUTS.mapBeta, unit: 'mmHg',
-    means: 'A mean arterial pressure under 65 mmHg is a reason to reduce or stop carvedilol.',
+    means: `A mean arterial pressure under ${KIDNEY_CUTS.mapBeta} mmHg is a reason to reduce or stop carvedilol.`,
     source: { doc: B8, ref: '4.6', quote: null },
     check: 'unchecked',
     note: 'As carvedilol.hold.sbp: the guideline\'s number is on the MAP.',
-    guard: ['<65 mmHg'],
+    guard: [`<${KIDNEY_CUTS.mapBeta} mmHg`],
   },
 
-  // ---- the response to a beta-blocker ----
+  // ---- the response to a beta-blocker (owner ruling Q12, 3 Dec 2026: ONE rule, read in every talk as {fact:nsbb.response}) ----
+  // Baveno VIII has no numbered Table 3 and states no percentage (Baveno VII 1.14 gives none either): the rule is Baveno VI's, an earlier statement Baveno VIII leaves standing.
+  'nsbb.response': {
+    text: `a fall of ${NSBB_FALL}% or more or an HVPG of ${NSBB_HVPG} mmHg or less`, value: [NSBB_FALL, NSBB_HVPG], unit: '% fall, or mmHg',
+    means: `A non-selective beta-blocker has worked when the HVPG falls by ${NSBB_FALL}% or more from baseline, or to ${NSBB_HVPG} mmHg or less, in primary and secondary prophylaxis alike.`,
+    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
+    check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: one shared rule, a fall of 10% or more or an HVPG of 12 mmHg or less, in every talk. Re-cited from "Baveno VIII Table 3", which does not exist.',
+    guard: [],
+    guardedBy: 'tests/clinical-citations.test.ts',
+  },
   'nsbb.response.primary': {
-    text: '≥10%', value: 10, unit: '%',
-    means: 'In primary prophylaxis a fall of the HVPG of 10% or more from baseline is a response to a non-selective beta-blocker.',
-    source: { doc: B8, ref: 'Table 3', quote: null },
-    check: 'citation-unverified',
-    note: 'Well established since Baveno VI; the "Table 3" attribution could not be found in the pre-proof text, which did not include its numbered tables (EDU-06).',
-    guard: ['(?<!weight loss of )(?<![\\w{])≥10%(?! of body weight)'],
+    text: `≥${NSBB_FALL}%`, value: NSBB_FALL, unit: '%',
+    means: `A fall of the HVPG of ${NSBB_FALL}% or more from baseline is a response to a non-selective beta-blocker (the first half of nsbb.response).`,
+    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
+    check: 'unchecked',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (Baveno VIII has no numbered Table 3; external review 01-clinical C1, C2).',
+    guard: [`(?<!weight loss of )(?<![\\w{])≥${NSBB_FALL}%(?! of body weight)`],
   },
   'nsbb.response.secondary': {
     text: '≥20%', value: 20, unit: '%',
     means: 'After a bleed (secondary prophylaxis) a fall of the HVPG of 20% or more from baseline is a response.',
-    source: { doc: B8, ref: 'Table 3', quote: null },
-    check: 'citation-unverified',
-    note: 'As nsbb.response.primary (EDU-06).',
+    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB after a bleed', quote: null },
+    check: 'unchecked',
+    note: 'Owner ruling Q12, 3 Dec 2026: the talks teach one rule ({fact:nsbb.response}) after a bleed too. Delete this fact when no talk reads it.',
     guard: ['(?<![\\w{])≥20%'],
   },
   'nsbb.response.hvpg': {
-    text: '≤12 mmHg', value: 12, unit: 'mmHg',
-    means: 'An HVPG at or under 12 mmHg is a response to a non-selective beta-blocker, whatever the fall.',
-    source: { doc: B8, ref: 'Table 3', quote: null },
-    check: 'citation-unverified',
-    note: 'As nsbb.response.primary (EDU-06).',
-    guard: ['\\{(?:<=|≤)12 mmHg\\}', '(?<!\\{)≤12 mmHg'],
+    text: `≤${NSBB_HVPG} mmHg`, value: NSBB_HVPG, unit: 'mmHg',
+    means: `An HVPG at or under ${NSBB_HVPG} mmHg is a response to a non-selective beta-blocker, whatever the fall (the second half of nsbb.response).`,
+    source: { doc: 'Baveno VI', ref: 'the HVPG response to an NSBB (an earlier Baveno statement that Baveno VIII leaves standing)', quote: null },
+    check: 'unchecked',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3" (external review 01-clinical C1, C2).',
+    guard: [`\\{(?:<=|≤)${NSBB_HVPG} mmHg\\}`, `(?<!\\{)≤${NSBB_HVPG} mmHg`],
   },
 
   // ---- the bleed and the TIPS that follows it ----
@@ -189,13 +206,35 @@ const HAND = {
     means: 'In a variceal bleed the transfusion is restrictive: it aims at a hemoglobin of 7 to 8 g/dL.',
     source: { doc: B8, ref: '5.4', quote: null },
     check: 'unchecked',
+    note: 'Baveno VIII 5.4 gives this target and no trigger: a transfusion "at a hemoglobin <7" is not 5.4 (external review 01-clinical C18, L8).',
     guard: ['7 to 8 g/dL'],
+  },
+  'erythromycin.before-endoscopy': {
+    text: `${ERY_MIN[0]} to ${ERY_MIN[1]} minutes`, value: ERY_MIN, unit: 'minutes',
+    means: `A single dose of erythromycin, 250 mg IV, is given ${ERY_MIN[0]} to ${ERY_MIN[1]} minutes before the endoscopy of a variceal bleed.`,
+    source: { doc: B8, ref: '5.20', quote: null },
+    check: 'unchecked',
+    note: 'External review 01-clinical C13, M1 (3 Dec 2026): 5.20 reads "250 mg, 30–90 minutes before endoscopy"; the talks had typed "30 to 120".',
+    // (new 3 Dec 2026: the talks switch their typed words to this token; until they have, the typed forms are counted down in tests/clinical-citations.test.ts)
+    guard: [],
+    guardedBy: 'tests/clinical-citations.test.ts',
+  },
+  'tips.preemptive.trial-age': {
+    text: `<${PTIPS_TRIAL_AGE}`, value: PTIPS_TRIAL_AGE, unit: 'years',
+    means: `The pre-emptive TIPS trials enrolled patients under ${PTIPS_TRIAL_AGE}; Baveno VIII sets no age limit, so age alone does not exclude a pre-emptive TIPS.`,
+    source: { doc: 'Early-TIPS trial (2010)', ref: 'its inclusion criteria', quote: null },
+    also: [{ doc: B8, ref: '5.31, 5.33, RA5.10', quote: null }],
+    check: 'unchecked',
+    note: 'External review 01-clinical C6, H1 (3 Dec 2026): Baveno VIII 5.31 to 5.33 have no age criterion; age above 75 is research question RA5.10. Never "an age limit", never "Figure 3 adds age under 75".',
+    // (new 3 Dec 2026: the talks switch their typed words to this token; until they have, the typed forms are counted down in tests/clinical-citations.test.ts)
+    guard: [],
+    guardedBy: 'tests/clinical-citations.test.ts',
   },
 
   // ---- the bleed and its first hour, as src/clinical/source.ts says them (held in the talks' words by tests/clinical-source.test.ts) ----
   'tips.preemptive.hvpg': {
     text: PTIPS.cut, value: PTIPS.hvpg, unit: 'mmHg',
-    means: 'A pre-emptive TIPS is indicated after a variceal bleed when the HVPG at the time of the bleed is 20 mmHg or more (or Child-Pugh C 10 to 13, or B above 7 with active bleeding).',
+    means: `A pre-emptive TIPS is indicated after a variceal bleed when the HVPG at the time of the bleed is ${PTIPS.hvpg} mmHg or more (or Child-Pugh C 10 to 13, or B above 7 with active bleeding).`,
     source: { doc: PTIPS.source.guideline, ref: PTIPS.source.statement, quote: PTIPS.source.wording },
     check: 'matches-pre-proof',
     note: `Read in the ${PTIPS.source.checked}. Owner ruling of 2 Dec 2026: the sign is "≥" (Baveno VII wrote ">20"). Re-check against the version of record.`,
@@ -212,7 +251,7 @@ const HAND = {
   },
   'bleed.antibiotic.duration': {
     text: BLEED.antibiotic.duration, value: BLEED.antibiotic.maxDays, unit: 'days',
-    means: 'Antibiotic prophylaxis in a variceal bleed (ceftriaxone 1 g a day) is given for up to 5 days.',
+    means: `Antibiotic prophylaxis in a variceal bleed (ceftriaxone 1 g a day) is given for up to ${BLEED.antibiotic.maxDays} days.`,
     source: { doc: B8, ref: '5.10, 5.11 (the class of drug)', quote: null },
     also: [{ doc: 'AASLD 2024', ref: 'the dose and the up to 5 days', quote: null }],
     check: 'unchecked',
@@ -222,7 +261,7 @@ const HAND = {
   },
   'bleed.evl.interval': {
     text: BLEED.evl.interval, value: [BLEED.evl.minWeeks, BLEED.evl.maxWeeks], unit: 'weeks',
-    means: 'Endoscopic band ligation is repeated every 1 to 4 weeks until the varices are eradicated.',
+    means: `Endoscopic band ligation is repeated every ${BLEED.evl.minWeeks} to ${BLEED.evl.maxWeeks} weeks until the varices are eradicated.`,
     source: { doc: B8, ref: 'banding to eradication (the talks name no statement number for the interval)', quote: null },
     check: 'unchecked',
     guard: [],
@@ -232,27 +271,27 @@ const HAND = {
   // ---- the model's own choice, not a guideline's ----
   'tips.stent.default': {
     text: `${STENT_MM} mm`, value: STENT_MM, unit: 'mm',
-    means: 'The covered TIPS stent the histories place is 8 mm wide, the diameter the model gives a new TIPS unless told otherwise.',
+    means: `The covered TIPS stent the histories place is ${STENT_MM} mm wide, the diameter the model gives a new TIPS unless told otherwise.`,
     source: { doc: 'house', ref: 'the engine\'s default TIPS diameter (hales-engine scenario.js, tips.d); inside the 8 to 10 mm the talks teach', quote: null },
     check: 'unchecked',
-    guard: ['covered 8 mm TIPS', 'stays at 8 mm'],
+    guard: [`covered ${STENT_MM} mm TIPS`, `stays at ${STENT_MM} mm`],
   },
 
   // ---- ascites ----
   'albumin.lvp.dose': {
     text: '6 to 8 g', value: [6, 8], unit: 'g per liter removed',
     means: 'After a large-volume paracentesis (more than 5 L removed) give albumin, 6 to 8 g per liter of ascites removed.',
-    source: { doc: B8, ref: 'Table 3', quote: null },
-    also: [{ doc: 'AASLD 2021', ref: 'the dose; Baveno VIII and AASLD 2024 give none, per the speaker notes', quote: null }],
-    check: 'citation-unverified',
-    note: 'The slides cite Baveno VIII Table 3 for the indication and AASLD 2021 for the dose in the notes; neither could be read against the final text (EDU-06).',
+    source: { doc: 'AASLD 2021', ref: 'albumin after a large-volume paracentesis, and its dose', quote: null },
+    also: [{ doc: 'EASL 2018', ref: 'the same indication and dose', quote: null }],
+    check: 'unchecked',
+    note: 'Re-cited 3 Dec 2026 from "Baveno VIII Table 3", which does not exist (external review 01-clinical C1, C4): Baveno VIII gives no dose, and 6.10 is long-term albumin only. Name the source in the speaker notes; on screen cite nothing.',
     guard: ['\\{6 to 8 g\\}', '6 to 8 g (?:of albumin |for every liter |per liter)'],
   },
 
   // ---- ascites: the diuretic ladder and what refractory means (src/decks/lvp-albumin.ts, re-exported by source.ts; tests/clinical-source.test.ts holds the talks and panes to it) ----
   'diuretics.rung-1': {
     text: diureticRung(0), value: [DIURETICS.ladder[0]!.spironolactone, DIURETICS.ladder[0]!.furosemide], unit: 'mg a day',
-    means: 'Ascites is treated first with spironolactone 100 mg and furosemide 40 mg a day (the 100:40 ratio), with a sodium-restricted diet.',
+    means: `Ascites is treated first with spironolactone ${DIURETICS.ladder[0]!.spironolactone} mg and furosemide ${DIURETICS.ladder[0]!.furosemide} mg a day (the 100:40 ratio), with a sodium-restricted diet.`,
     source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
     check: 'unchecked',
     note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
@@ -261,7 +300,7 @@ const HAND = {
   },
   'diuretics.rung-2': {
     text: diureticRung(1), value: [DIURETICS.ladder[1]!.spironolactone, DIURETICS.ladder[1]!.furosemide], unit: 'mg a day',
-    means: 'The diuretic doses are doubled to spironolactone 200 mg and furosemide 80 mg a day, the same 100:40 ratio.',
+    means: `The diuretic doses are doubled to spironolactone ${DIURETICS.ladder[1]!.spironolactone} mg and furosemide ${DIURETICS.ladder[1]!.furosemide} mg a day, the same 100:40 ratio.`,
     source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
     check: 'unchecked',
     note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
@@ -270,7 +309,7 @@ const HAND = {
   },
   'diuretics.rung-3': {
     text: diureticRung(2), value: [DIURETICS.ladder[2]!.spironolactone, DIURETICS.ladder[2]!.furosemide], unit: 'mg a day',
-    means: 'The maximum diuretic doses are spironolactone 400 mg and furosemide 160 mg a day, the most that can be given.',
+    means: `The maximum diuretic doses are spironolactone ${DIURETICS.ladder[2]!.spironolactone} mg and furosemide ${DIURETICS.ladder[2]!.furosemide} mg a day, the most that can be given.`,
     source: { doc: 'the ascites talk', ref: 'its diuretic ladder (the talk states no statement number for the doses)', quote: null },
     check: 'unchecked',
     note: 'No statement is cited beside the doses; read them against the guideline the talk\'s notes name.',
@@ -279,7 +318,7 @@ const HAND = {
   },
   'diuretics.refractory.weeks': {
     text: `${DIURETICS.refractoryWeeks} weeks`, value: DIURETICS.refractoryWeeks, unit: 'weeks',
-    means: 'Ascites is refractory when it recurs within 4 weeks of a large-volume paracentesis despite maximum diuretic doses, or when diuretics cannot be given.',
+    means: `Ascites is refractory when it recurs within ${DIURETICS.refractoryWeeks} weeks of a large-volume paracentesis despite maximum diuretic doses, or when diuretics cannot be given.`,
     source: { doc: 'the ascites talk', ref: 'its own definition of refractory ascites', quote: null },
     check: 'unchecked',
     note: 'The talk gives its own definition and cites no statement number for the window.',
@@ -290,10 +329,11 @@ const HAND = {
   // ---- the gradient read across a stent in place of the HVPG (src/engine/hv-flag.ts; tests/hvpg-beside-tips.test.ts holds every surface to it) ----
   'psg.target': {
     text: `<${PSG.target} mmHg`, value: PSG.target, unit: 'mmHg',
-    means: 'After a TIPS the gradient across the stent (the portosystemic gradient, the portal vein less the IVC) is read against a target under 12 mmHg, and the HVPG is not read beside a stent.',
-    source: { doc: 'AASLD 2024', ref: 'the post-TIPS gradient under 12 mmHg for variceal bleeding, as the notes name it; Baveno VIII sets no gradient for ascites', quote: null },
+    means: `After a TIPS the gradient across the stent (the portosystemic gradient, the portal vein less the IVC) is read against a target under ${PSG.target} mmHg, and the HVPG is not read beside a stent.`,
+    source: { doc: 'Baveno VII', ref: '1.23', quote: null },
+    also: [{ doc: 'AASLD 2024', ref: 'the post-TIPS gradient under 12 mmHg for variceal bleeding', quote: null }],
     check: 'unchecked',
-    note: 'Named in the speaker notes only; the statement was not read against the final text.',
+    note: 'Owner ruling Q11, 3 Dec 2026: the 12 mmHg line is the post-TIPS target (<12, Baveno VII 1.23), shown only after a stent and never called a cut-off anywhere else. Baveno VIII gives no PPG cut-off and sets no gradient for ascites (6.5: the smallest diameter that works). Sources are named in the speaker notes only.',
     guard: [],
     guardedBy: 'tests/hvpg-beside-tips.test.ts',
   },
@@ -302,8 +342,10 @@ const HAND = {
   'tips.stent.range': {
     text: '8 to 10 mm', value: [8, 10], unit: 'mm',
     means: 'A covered TIPS stent of 8 to 10 mm gives less encephalopathy than a wider one without losing control of the portal hypertension.',
-    source: { doc: B8, ref: 'covered stent under 10 mm (as the slide notes cite it)', quote: null },
-    check: 'unchecked',
+    source: { doc: 'the trials', ref: 'the covered 8 and 10 mm stents compared in the trials', quote: null },
+    also: [{ doc: B8, ref: '6.5', quote: null }],
+    check: 'citation-unverified',
+    note: 'Re-cited 3 Dec 2026 (external review 01-clinical C19, M11): Baveno VIII 6.5 names no diameter, only "the smallest diameter that achieves an adequate response". Cite 6.5 for that principle, never for the millimetres.',
     guard: ['8 to 10 mm'],
   },
 } as const satisfies Record<string, Fact>;
@@ -315,11 +357,30 @@ export type FactKey = keyof typeof F;
 /** The whole table. */
 export const FACTS: Readonly<Record<FactKey, Fact>> = F;
 export const FACT_KEYS = Object.keys(F) as FactKey[];
-export const isFactKey = (k: string): k is FactKey => Object.hasOwn(F, k);
-export const fact = (k: FactKey): Fact => F[k];
+
+/** Keys renamed by meaning (external review 01-clinical H2, 3 Dec 2026): the old key still reads its fact while the talks that hold it switch to the new one, so no
+ *  talk breaks between pushes. A renamed key that nothing reads any more is deleted here (tests/clinical-citations.test.ts fails while one lingers). Never add a new old key. */
+export const RENAMED = {
+  'spironolactone.dose-160-mgday': 'furosemide.max-160-mgday',   // it is the furosemide dose
+  'furosemide.dose-400-mg': 'spironolactone.max-400-mg',          // it is the spironolactone dose
+  'furosemide.dose-2-gday': 'sodium.restrict-2-gday',             // it is the sodium restriction
+  'creatinine.gt-25-mgdl': 'bun.gt-25-mgdl',                      // it is the BUN
+  'protein.range-7-to-9-gdl': 'hemoglobin.range-7-to-9-gdl',      // hemoglobin, not protein
+  'protein.transfusionat-7-gdl': 'hemoglobin.transfusionat-7-gdl',
+  'protein.below-9-gdl': 'hemoglobin.below-9-gdl',                // the same fact twice: the hemoglobin key stays
+  'protein.cutoff-7-gdl': 'hemoglobin.cutoff-7-gdl',
+  'protein.thresholdof-7-gdl': 'hemoglobin.thresholdof-7-gdl',
+  'ceftriaxone.within-12-hours': 'endoscopy.within-12-hours',     // it is the endoscopy within 12 hours
+} as const satisfies Record<string, FactKey>;
+/** The key a (possibly renamed) key reads. */
+export const factKeyOf = (k: string): string => (RENAMED as Record<string, string>)[k] ?? k;
+const resolve = factKeyOf;
+
+export const isFactKey = (k: string): k is FactKey => Object.hasOwn(F, resolve(k));
+export const fact = (k: FactKey): Fact => F[resolve(k) as FactKey];
 /** What the app prints for a fact. */
-export const factText = (k: FactKey): string => F[k].text;
+export const factText = (k: FactKey): string => fact(k).text;
 /** The number of a fact, or the low end of a range. */
-export const factValue = (k: FactKey): number => { const v: number | readonly [number, number] = F[k].value; return typeof v === 'number' ? v : v[0]; };
+export const factValue = (k: FactKey): number => { const v: number | readonly [number, number] = fact(k).value; return typeof v === 'number' ? v : v[0]; };
 /** The outlined cut-off the cards draw: the fact's text between braces ({<90 mmHg}). */
-export const factPill = (k: FactKey): string => `{${F[k].text}}`;
+export const factPill = (k: FactKey): string => `{${fact(k).text}}`;
