@@ -148,3 +148,6 @@ Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (sho
 
 #### src/ui/shell/context-menu/context-menu.css
 - mouse menu: 14 to --t-lab (-2 phone, 0 Mac), name 17 to --t-name (-2 phone, 0 Mac); sheet: row 16 to --t-name, name 20 to --t-val (-4 phone), readings 14 to --t-lab (-2 phone).
+
+## The presenter scale (owner, 3 Dec 2026)
+`--s-*` is the presenter's own named scale (slide cards and the presenter chrome). It is not converted to the `--t-*` ladder: the owner chose "Leave them, name it a scale". The type ratchet keeps counting `--s-*` uses so it only falls.
