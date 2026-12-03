@@ -203,7 +203,7 @@ export class LobuleView {
   /** A sinusoid's share of its healthy radius now at rho. */
   sinScaleAt(rho: number): number { return this.cur.lum * (1 + 1.5 * this.cur.congU * congShare(rho)); }
   get sinSwell(): { whole: number; share: number } { return { whole: this.cur.lum - 1, share: this.cur.lum * 1.5 * this.cur.congU }; }
-  /** The inlet venules' share of their healthy radius (they narrow with pre-sinusoidal fibrosis). */
+  /** The inlet venules' share of their healthy radius (they narrow with presinusoidal fibrosis). */
   get inletScale(): number { return 1 / (1 + 0.45 * this.cur.fibPre); }
 
   /** The central vein's radius as drawn now (lobule radii). */

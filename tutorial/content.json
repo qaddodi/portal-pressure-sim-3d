@@ -122,7 +122,7 @@
           "draw": "lens",
           "do": [
             "Press the lens name beside **Show** on the top bar. It reads **Pressure** at first.",
-            "Choose a lens. The figure fades to it, and the key at the foot of the card beside the figure says what the colors mean.",
+            "Choose a lens. The figure fades to it, and the color bar inside the lens button on the top bar says what the colors mean.",
             "On a Mac, press L to go through the lenses in turn, Shift L to go back."
           ],
           "table": "lenses",
@@ -236,13 +236,13 @@
       "chapters": [
         {
           "id": "patients",
-          "title": "Twenty patients, pre-hepatic to cardiac",
+          "title": "Twenty patients, prehepatic to cardiac",
           "toc": "Load by site; set the HVPG against the PPG",
           "minutes": 15,
           "lead": "The menu’s patients, grouped by where the resistance lies.",
           "draw": "patients",
           "do": [
-            "Open the menu and choose **Patients**. The list is grouped by site: Normal, Pre-hepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Post-hepatic and Cardiac.",
+            "Open the menu and choose **Patients**. The list is grouped by site: Normal, Prehepatic, Presinusoidal, Sinusoidal, Postsinusoidal, Posthepatic and Cardiac.",
             "Each patient shows a small pressure profile before you load it. Press one to load it.",
             "For each one, read the HVPG and the PPG from **Tests**, **Readouts**."
           ],
@@ -260,7 +260,7 @@
           "do": [
             "On **Healthy**, tap the portal vein (on a Mac, click it). Its card opens beside it.",
             "Move **Thrombus** to 100%. Press Z on a Mac (or **Settle to equilibrium** in the play bar’s menu) to see where it settles.",
-            "The card also has **Stenosis**, **Doppler** and **Shunt**. Tap the liver for **Cirrhosis**, **Open the lobule view** and **FibroScan**.",
+            "The card also has **Stenosis**, **Thrombus**, **Doppler** and **Add shunt**. Tap the liver for **Cirrhosis**, **Open the lobule** and **FibroScan**.",
             "On a Mac or iPad, right-click or long-press a vessel for a short menu; **Open card** is its first row. Keys 1 to 9 act on the open card."
           ],
           "see": {
@@ -288,7 +288,7 @@
             ],
             "unit": "mmHg, settled"
           },
-          "teach": "ΔP = Q × R, felt rather than recited. A pre-hepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
+          "teach": "ΔP = Q × R, felt rather than recited. A prehepatic block raises the pressure behind it and leaves the HVPG normal, because the sinusoids never see it.",
           "next": "Put the thrombus back to 0, then move the liver’s **Cirrhosis** to 60% and watch the collaterals take the flow on **Flow volume**."
         },
         {
@@ -324,7 +324,7 @@
             "Load **Clinically significant PH** and open **Treat** (T on a Mac). Three tabs: **Drugs**, **Fluids** and **Procedures**.",
             "Under **Drugs**, press **Carvedilol**. Each drug says how it works under its name. Read the HVPG again.",
             "Load **Decompensated cirrhosis**, then **Decompensated cirrhosis + TIPS**, and compare the gradients.",
-            "**Procedures** holds **Band (EVL)**, **TIPS**, **DIPS**, **BRTO**, **BATO**, **Balloon tamponade**, **Paracentesis** and the surgical shunts. A placed stent opens its own card with its settings, and **IR** shows its TIPS view."
+            "**Procedures** holds **Band (EVL)**, **Balloon tamponade**, **TIPS**, **DIPS**, the surgical shunts, **BRTO**, **PARTO**, **CARTO**, **Splenic embolization**, **Splenectomy** and **Paracentesis**. A placed stent opens its own card with its settings, and **IR** shows its TIPS view."
           ],
           "see": {
             "cols": [
@@ -382,7 +382,7 @@
             "Open one. The case bar runs along its days: **Previous stop**, **Next stop** and **Play**; drag along it to a stop.",
             "At a stop, **Look closer here** opens the test that stop is about. **Leave the case** returns you to free play."
           ],
-          "seeText": "In **Cirrhosis, first bleed**, a stop on day 42 is the endoscopy: large varices with red wale signs, even on carvedilol.",
+          "seeText": "In **Cirrhosis, first bleed**, a stop on day 42 is the endoscopy: large varices with red wale marks, even on carvedilol.",
           "teach": "A history shows the decisions in order, each with the numbers that drove it, which is how a case conference runs.",
           "next": "Open **Hepatitis C cured, pressure persists** and follow the LSM and the HVPG after SVR."
         }
@@ -399,7 +399,7 @@
           "lead": "A talk drives the live figure, so a question from the room can be answered on the model.",
           "draw": "present",
           "do": [
-            "Open the menu and choose **Present**. The twelve core talks sit under Foundations, Causes, Measuring, Complications and Treatment; the rest are under **More talks**.",
+            "Open the menu and choose **Present**. The twelve core talks come first, under **Core talks**. The rest sit under **How it works**, **Measuring**, **Vascular liver disease**, **Treatment**, **Special patients** and **Cases and trials**.",
             "Choose a talk and press **Present**, or **From the start** if you began it before.",
             "On a Mac, **Presenter view** opens a second window with the line to say, your pace against the talk’s length and the next slide.",
             "→, Space or a clicker goes on; ← goes back; G lists the slides; B blanks the screen; Esc stops presenting."
@@ -617,7 +617,7 @@
       [
         "Endoscopy",
         "The varix through the scope",
-        "Size, red wale signs, what insufflation does"
+        "Size, red wale marks, what insufflation does"
       ],
       [
         "Ascites",
@@ -642,11 +642,11 @@
     ],
     "patientGroups": [
       "Normal",
-      "Pre-hepatic",
+      "Prehepatic",
       "Presinusoidal",
       "Sinusoidal",
       "Postsinusoidal",
-      "Post-hepatic",
+      "Posthepatic",
       "Cardiac"
     ]
   }

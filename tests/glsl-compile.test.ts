@@ -4,14 +4,13 @@
 // It exists because two bugs reached an iPhone that no node test could see: a redeclared attribute (`rk`, 19 Nov: every vessel vanished) and a tube of no radius (NaN geometry:
 // the black varix spindle). The first is exactly what glslang refuses.
 //
-// glslang: `apt-get install glslang-tools` (Linux) or `brew install glslang` (Mac). Without it the compile tests are skipped with a note; the source checks still run, and the
-// assembled text is still parsed by the GLSL parser.
+// glslang: the glslang-wasm dev dependency (WebAssembly; nothing to install on a machine).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { createGlslang } from 'glslang-wasm';
 import { loadAllPrograms } from './gl-all-programs.ts';
 import { type Program, ES3_FLOOR, assemble, budget, declarations, THREE_FRAGMENT_NAMES, THREE_VERTEX_NAMES } from '../src/debug/gl-programs.ts';
 import { GL_FILES } from '../src/debug/gl-registry.ts';
@@ -26,21 +25,35 @@ import { uniformChecks } from './gl-gate.ts';
 const scanned: string[] = glslFiles();
 const { programs, auto } = await loadAllPrograms();
 
-const which = (bin: string) => spawnSync(bin, ['--version'], { encoding: 'utf8' }).status === 0;
-const GLSLANG = process.env.GLSLANG || ['glslangValidator', 'glslang'].find(which);
-const SKIP = GLSLANG ? false : 'glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run';
-if (!GLSLANG) console.warn(`\n[glsl-compile] ${SKIP}\n`);
+// glslang is the Khronos reference compiler as a WebAssembly dev dependency (glslang-wasm): every machine that ran `npm ci` has it, so the compile checks can never skip (the nightly was red on 108
+// unexpected skips because the cloud task had no glslang-tools; review 3 Dec, item 3). It checks one stage at a time; the link between the two stages (every fragment input has a vertex output of the
+// same type) is checked here, because glslang-wasm cannot link two stages as the `glslangValidator -l` command did.
+const glslang = await createGlslang();
+const SKIP = false;
+
+/** The `out` (vertex) or `in` (fragment) varyings of one stage's text as name -> type; layout and precision qualifiers are dropped. */
+function varyings(glsl: string, dir: 'in' | 'out'): Map<string, string> {
+  const m = new Map<string, string>();
+  const re = new RegExp(`^\\s*(?:layout\\s*\\([^)]*\\)\\s*)?(?:flat\\s+|smooth\\s+|centroid\\s+)?${dir}\\s+(?:(?:highp|mediump|lowp)\\s+)?(\\w+)\\s+([^;]+);`, 'gm');
+  for (const x of glsl.matchAll(re)) for (const name of x[2]!.split(',')) m.set(name.trim().replace(/\[.*$/, ''), x[1]!);
+  return m;
+}
 
 /** Compiles and links one program's two stages with glslang; the list of errors, empty when it is clean. */
-function compile(vertexGlsl: string, fragmentGlsl: string): string[] {
-  const dir = mkdtempSync(join(tmpdir(), 'glsl-'));
-  try {
-    const vs = join(dir, 'p.vert'), fs = join(dir, 'p.frag');
-    writeFileSync(vs, vertexGlsl); writeFileSync(fs, fragmentGlsl);
-    const r = spawnSync(GLSLANG!, ['-l', vs, fs], { encoding: 'utf8' });
-    const text = `${r.stdout}${r.stderr}`;
-    return r.status === 0 ? [] : text.split('\n').filter((l) => /^(ERROR|WARNING: .*(undefined|redefin))/.test(l) || /^ERROR/.test(l)).map((l) => l.replace(dir + '/', '')).slice(0, 12).concat(text.trim() ? [] : ['glslang failed with no message']);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+async function compile(vertexGlsl: string, fragmentGlsl: string): Promise<string[]> {
+  const errors: string[] = [];
+  for (const [stage, src] of [['vertex', vertexGlsl], ['fragment', fragmentGlsl]] as const) {
+    const r = await glslang.check(src, { stage, link: true, name: stage === 'vertex' ? 'p.vert' : 'p.frag' });
+    for (const d of r.diagnostics) if (d.severity === 'error') errors.push(`${stage} ${d.line}:${d.column} ${d.message.trim()}`);
+  }
+  if (errors.length === 0) {
+    const out = varyings(vertexGlsl, 'out'), inn = varyings(fragmentGlsl, 'in');
+    for (const [name, type] of inn) {
+      if (!out.has(name)) errors.push(`link: fragment input ${name} has no vertex output`);
+      else if (out.get(name) !== type) errors.push(`link: ${name} is ${out.get(name)} in the vertex stage and ${type} in the fragment stage`);
+    }
+  }
+  return errors.slice(0, 12);
 }
 
 test('the scene graph and the registry hold the programs the app draws with', () => {
@@ -53,24 +66,24 @@ test('the scene graph and the registry hold the programs the app draws with', ()
 });
 
 for (const p of programs) {
-  test(`${p.name} compiles and links in glslang`, { skip: SKIP }, () => {
-    const errors = compile(p.vertexGlsl, p.fragmentGlsl);
+  test(`${p.name} compiles and links in glslang`, { skip: SKIP }, async () => {
+    const errors = await compile(p.vertexGlsl, p.fragmentGlsl);
     assert.deepEqual(errors, [], `${p.name}: a real GPU refuses this program, and everything drawn with it is missing`);
   });
 }
 
-test('glslang refuses the bug that blanked every vessel on 19 Nov: a declaration twice (the check is live)', { skip: SKIP }, () => {
+test('glslang refuses the bug that blanked every vessel on 19 Nov: a declaration twice (the check is live)', { skip: SKIP }, async () => {
   const bad = assemble({ vertexShader: VESSEL_VS + '\nattribute float rk;\n', fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', defines: {}, side: 2, transparent: false, blending: 1, alphaToCoverage: false });
-  const errors = compile(bad.vertexGlsl, bad.fragmentGlsl);
+  const errors = await compile(bad.vertexGlsl, bad.fragmentGlsl);
   assert.ok(errors.some((e) => /rk|redefinition/.test(e)), `glslang said: ${errors.join(' / ') || 'nothing'}`);
 });
 
-test('glslang refuses a name three.js already declares for a ShaderMaterial, a type error and a missing precision', { skip: SKIP }, () => {
+test('glslang refuses a name three.js already declares for a ShaderMaterial, a type error and a missing precision', { skip: SKIP }, async () => {
   const fs = 'void main() { gl_FragColor = vec4(1.0); }';
   const base = { fragmentShader: fs, defines: {}, side: 0, transparent: false, blending: 1, alphaToCoverage: false };
-  assert.ok(compile(assemble({ ...base, vertexShader: 'attribute vec3 position;\nvoid main() { gl_Position = vec4(position, 1.0); }' }).vertexGlsl, assemble({ ...base, vertexShader: '' }).fragmentGlsl).length > 0, 'position declared twice');
-  assert.ok(compile(assemble({ ...base, vertexShader: 'void main() { float x = vec3(1.0); gl_Position = vec4(x); }' }).vertexGlsl, assemble({ ...base, vertexShader: '' }).fragmentGlsl).length > 0, 'a vec3 into a float');
-  assert.ok(compile('#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nuniform sampler2D t; out vec4 o; void main() { o = texture(t, vec2(0.0)); }').length > 0, 'a fragment shader with no float precision');
+  assert.ok((await compile(assemble({ ...base, vertexShader: 'attribute vec3 position;\nvoid main() { gl_Position = vec4(position, 1.0); }' }).vertexGlsl, assemble({ ...base, vertexShader: '' }).fragmentGlsl)).length > 0, 'position declared twice');
+  assert.ok((await compile(assemble({ ...base, vertexShader: 'void main() { float x = vec3(1.0); gl_Position = vec4(x); }' }).vertexGlsl, assemble({ ...base, vertexShader: '' }).fragmentGlsl)).length > 0, 'a vec3 into a float');
+  assert.ok((await compile('#version 300 es\nvoid main() { gl_Position = vec4(0.0); }', '#version 300 es\nuniform sampler2D t; out vec4 o; void main() { o = texture(t, vec2(0.0)); }')).length > 0, 'a fragment shader with no float precision');
 });
 
 // Plan 28: the lobule plate sampled `mapCB` and never declared it; the device refused the program and the whole tissue vanished. A syntax parse cannot see that and glslang is not

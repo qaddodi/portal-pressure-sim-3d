@@ -12,8 +12,8 @@ const OPEN = stentState(FP_OPEN, 'TIPS', null), NARROW = stentState(FP_NARROW, '
 export const stentEntry: ChartKind = {
   kind: 'stent', what: 'Stent pictures: drop, trace, waist', slides: undefined, status: 'done',
   specimens: [
-    { id: 'side', label: 'The stent drawn as the TIPS card draws it, lumen coloured by velocity (specimen numbers)', build: (c) => tipsFigureFrame(OPEN, c, { lens: 'velocity', labels: true, card: true, gate: 'mid' }) },
-    { id: 'side-narrow', label: 'The same figure with a narrowed distal end and a waist, coloured by pressure, with its chart under it', build: (c) => tipsFigureFrame(NARROW, c, { lens: 'pressure', labels: true, chart: true }) },
+    { id: 'side', label: 'The stent drawn as the TIPS card draws it, lumen colored by velocity (specimen numbers)', build: (c) => tipsFigureFrame(OPEN, c, { lens: 'velocity', labels: true, card: true, gate: 'mid' }) },
+    { id: 'side-narrow', label: 'The same figure with a narrowed distal end and a waist, colored by pressure, with its chart under it', build: (c) => tipsFigureFrame(NARROW, c, { lens: 'pressure', labels: true, chart: true }) },
     { id: 'trace-pressure', label: 'The static pressure along the stent', build: (c) => traceFrame(NARROW, c, { pick: 'pressure' }) },
     { id: 'trace-energy', label: 'The energy lost so far along the stent', build: (c) => traceFrame(OPEN, c, { pick: 'energy' }) },
     { id: 'trace-velocity', label: 'The mean velocity along the stent', build: (c) => traceFrame(NARROW, c, { pick: 'velocity' }) },

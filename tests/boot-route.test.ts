@@ -15,17 +15,17 @@ test('index.html loads the entry, not the app', () => {
 
 test('the entry statically imports only the started flag, the styles wait (boot/styles.ts: a few lines) and the light gate and flag tables', () => {
   const statics = [...entry.matchAll(/^import\s+(?:[^'"]*from\s+)?'([^']+)';/gm)].map((m) => m[1]);
-  assert.deepEqual(statics.sort(), ['./boot/started.ts', './boot/styles.ts', './ui/debug/flags.ts', './ui/debug/frame/request.ts', './ui/debug/gate.ts']);
+  assert.deepEqual(statics.sort(), ['./boot/started.ts', './boot/styles.ts', './ui/debug/flags.ts', './ui/debug/gate.ts']);
 });
 
 test('every page that is not the app lifts the cover (plainPage) before it opens, and the app is fetched only after all of them', () => {
   const app = entry.lastIndexOf("import('./main.tsx')");
   assert.ok(app > 0);
-  for (const call of ['bootFrame()', 'bootOuter()', 'bootLookBoard()']) {
+  for (const call of ['bootOuter()', 'bootLookBoard()']) {
     const at = entry.search(new RegExp(`plainPage\\(\\);\\s*${call.replace(/[()]/g, '\\$&')}`));
     assert.ok(at > 0 && at < app, `${call}: plainPage() first, before the app`);
   }
-  for (const page of ['presenter-window', 'debug/frame/frame', 'debug/audit/outer', 'debug/look-board']) assert.ok(entry.indexOf(page) > 0 && entry.indexOf(page) < app, `${page} is opened before the app is fetched`);
+  for (const page of ['presenter-window', 'debug/audit/outer', 'debug/look-board']) assert.ok(entry.indexOf(page) > 0 && entry.indexOf(page) < app, `${page} is opened before the app is fetched`);
 });
 
 test('a part that cannot be fetched says so with Reload, never a page that waits for ever', () => {

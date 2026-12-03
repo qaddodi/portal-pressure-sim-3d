@@ -49,6 +49,7 @@ import { restOpenList, showOpenPanel } from './open-scroll.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
+import { ACTION_NAMES } from '../shell/action-names.ts';
 import { OWNS_DRAG } from '../surface/gesture.ts';
 const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
 const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the 2D menu has two lists; the third is this app's)
@@ -466,7 +467,7 @@ export function UMenu() {
       <Fade as="p" axis="y" className="um-empty" on={empty.show}><span>{empty.text}</span>
         <Fade as="button" type="button" className="um-link um-other" on={!!empty.other} onClick={() => empty.otherTab && setTab(empty.otherTab, true)}>{empty.other}</Fade></Fade>
       <footer className="um-foot">
-        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>Copy link to this view</span></button>
+        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.long}</span></button>
         <button type="button" className="um-link" onClick={() => useShell.setState({ sheet: 'help' })}><I n="help" /><span>Help</span></button>
         <span className="um-esc">Esc closes</span>
       </footer>

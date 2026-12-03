@@ -19,7 +19,7 @@ import { Landmarks, flankPoints, ribbon } from '../src/scene/disease/landmarks.t
 import { polyOf } from '../src/scene/disease/ascites-pool.ts';
 import { bellyZ } from '../src/scene/disease/ascites.ts';
 import { RED_WALE, waleEnvelope } from '../src/scene/disease/strands.ts';
-import { varixWale } from '../src/scene/disease/copied/varix-bead.js';
+import { varixWale } from '../src/scene/vessels/varix-bead.copied.js';
 import { x3, y3 } from '../src/scene/frame2d.ts';
 import { presetState } from './b4-presets.ts';
 

@@ -30,7 +30,9 @@ test('the back never sizes the card: it is laid over the picture\'s place and th
 test('the whole card turns (D1), eased, and fades under Reduce Motion; it is written with the Web Animations API, never a timer; the back says what it is', () => {
   const tsx = read('src/ui/cards/back/Flip.tsx');
   assert.match(tsx, /rotate: 'y 90deg'/);
-  assert.match(tsx, /prefers-reduced-motion: reduce/);
+  // (Reduce Motion is read once, in src/ui/a11y/motion.ts: the card asks reduced() and fades in place of the turn)
+  assert.match(tsx, /import \{ reduced \} from '\.\.\/\.\.\/a11y\/motion\.ts'/);
+  assert.match(tsx, /calm \? \[\{ opacity: 1 \}, \{ opacity: 0 \}\]/);
   assert.doesNotMatch(tsx, /setTimeout|requestAnimationFrame/);
   assert.match(read('src/ui/talk/SlideFlip.tsx'), /closest<HTMLElement>\('\.pz-data'\)/, 'on a slide, the whole data card');
   assert.match(tsx, /Settings for this card/);

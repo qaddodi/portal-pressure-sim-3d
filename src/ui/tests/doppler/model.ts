@@ -685,7 +685,7 @@ export class DopplerModel {
     if (measure(settings[np - 1]!, 12, 500) <= room) text(x0, yLab, settings[np - 1]!, { key: 'settings' });
     if (this.buf.length < 2) {
       this.tDisp = null;
-      text(w / 2, h / 2, f?.clock === 'disease' ? 'Doppler sampling needs real time: return to the seconds clock.' : 'Acquiring…', { anchor: 'middle', color: white(0.55), key: 'acq' });
+      text(w / 2, h / 2, f?.clock === 'disease' ? 'Doppler sampling needs Real time: go back to the seconds clock.' : 'Acquiring…', { anchor: 'middle', color: white(0.55), key: 'acq' });
       return out;
     }
     const tNow = tNow0!, sweep = this.sweep;

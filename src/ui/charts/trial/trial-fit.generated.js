@@ -14,12 +14,12 @@
 //                          case author supplies the fact (`facts.decompensated: false`, see below). "No ascites" is true; it is not "compensated".
 //   ascites                ascites (grade 1 or more)
 //   varices_not_high_risk  no high-risk esophageal varix: not Large (the model's grading, metrics.js varixGrade: Small under 5 mm, Large from 5) and no
-//                          red wale signs. A Large varix or red wale rules it out; a varix that is not Large with the red wale signs unknown stays 'na'.
+//                          red wale marks. A Large varix or red wale rules it out; a varix that is not Large with the red wale marks unknown stays 'na'.
 //   varices_medium_large   a large esophageal varix (5 mm or more)
 //   gastric_varices        fundal varices present
 //   acute_bleed            bleeding now
 //   tips / no_tips         a TIPS in place, or none
-//   varices_high_risk      a high-risk esophageal varix: Large (5 mm or more) or red wale signs. No varix, or a small one without red wale signs, is
+//   varices_high_risk      a high-risk esophageal varix: Large (5 mm or more) or red wale marks. No varix, or a small one without red wale marks, is
 //                          'no'; a small one with the signs not recorded stays 'na' (the inverse of varices_not_high_risk)
 //   varices_present        esophageal varices of any size
 //   albumin_lt             the serum albumin (params.albumin, g/dL) below `value`
@@ -84,14 +84,14 @@ const TESTS = {
     return ['na', g === 0 ? 'No ascites; earlier decompensation not in the model' : NOT_IN_MODEL];
   },
   ascites: (r, m) => { const g = ascitesGradeOf(m?.ascites); return g == null ? ['na', NOT_IN_MODEL] : [g >= 1 ? 'yes' : 'no', ascitesWords(m.ascites)]; },
-  // (Large, or red wale signs on any varix: high risk, known. No varices: nothing to be high risk. Otherwise the red wale signs must be known to say 'yes'.)
+  // (Large, or red wale marks on any varix: high risk, known. No varices: nothing to be high risk. Otherwise the red wale marks must be known to say 'yes'.)
   varices_not_high_risk: (r, m) => {
     const vx = m?.varix, g = varixLabel(vx);
     if (g == null) return ['na', NOT_IN_MODEL];
     if (g === 'Large') return ['no', varixWords(vx)];
     if (vx.present === false || g === 'None') return ['yes', varixWords(vx)];
-    if (vx.redWale === true) return ['no', `${varixWords(vx)}, red wale signs`];
-    return isBool(vx.redWale) ? ['yes', `${varixWords(vx)}, no red wale signs`] : ['na', `${varixWords(vx)}; red wale signs not recorded`];
+    if (vx.redWale === true) return ['no', `${varixWords(vx)}, red wale marks`];
+    return isBool(vx.redWale) ? ['yes', `${varixWords(vx)}, no red wale marks`] : ['na', `${varixWords(vx)}; red wale marks not recorded`];
   },
   varices_medium_large: (r, m) => { const g = varixLabel(m?.varix); return g == null ? ['na', NOT_IN_MODEL] : [g === 'Large' && m.varix.present !== false ? 'yes' : 'no', varixWords(m.varix)]; },
   gastric_varices: (r, m) => (m?.gastricVarix ? (m.gastricVarix.present ? ['yes', 'Fundal varices'] : ['no', 'No fundal varices']) : ['na', NOT_IN_MODEL]),
@@ -101,8 +101,8 @@ const TESTS = {
     if (g == null) return ['na', NOT_IN_MODEL];
     if (vx.present === false || g === 'None') return ['no', varixWords(vx)];
     if (g === 'Large') return ['yes', varixWords(vx)];
-    if (vx.redWale === true) return ['yes', `${varixWords(vx)}, red wale signs`];
-    return isBool(vx.redWale) ? ['no', `${varixWords(vx)}, no red wale signs`] : ['na', `${varixWords(vx)}; red wale signs not recorded`];
+    if (vx.redWale === true) return ['yes', `${varixWords(vx)}, red wale marks`];
+    return isBool(vx.redWale) ? ['no', `${varixWords(vx)}, no red wale marks`] : ['na', `${varixWords(vx)}; red wale marks not recorded`];
   },
   no_varices: (r, m) => { const g = varixLabel(m?.varix); return g == null ? ['na', NOT_IN_MODEL] : g !== 'None' && m.varix.present !== false ? ['no', varixWords(m.varix)] : ['yes', 'No varices']; },
   varices_present: (r, m) => { const g = varixLabel(m?.varix); return g == null ? ['na', NOT_IN_MODEL] : g !== 'None' && m.varix.present !== false ? ['yes', varixWords(m.varix)] : ['no', 'No varices']; },

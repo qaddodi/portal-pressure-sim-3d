@@ -46,61 +46,61 @@
   "tracking": 2
  },
  "src/ui/styles/app-02-controls.css": {
-  "fs-token": 33,
-  "tracking": 4
+  "fs-token": 31,
+  "tracking": 3
  },
  "src/ui/styles/app-03-layouts.css": {
-  "px-size": 17,
+  "px-size": 14,
   "weight": 6,
   "fs-token": 40,
-  "tracking": 7
+  "tracking": 6
  },
  "src/ui/styles/app-04-presenter.css": {
   "px-size": 4,
   "weight": 4,
-  "s-token": 58,
+  "s-token": 57,
   "tracking": 11
  },
  "src/ui/styles/app-05-presenter-cards.css": {
   "px-size": 13,
-  "weight": 2,
+  "weight": 1,
   "fs-token": 10,
-  "s-token": 69,
+  "s-token": 66,
   "tracking": 17
  },
  "src/ui/styles/app-06-plate.css": {
-  "px-size": 18,
-  "weight": 5,
+  "px-size": 17,
+  "weight": 4,
   "fs-token": 27,
   "tracking": 11
  },
  "src/ui/styles/app-07-floating.css": {
   "px-size": 2,
-  "fs-token": 32
+  "fs-token": 31
  },
  "src/ui/styles/app-08-cards.css": {
   "px-size": 34,
-  "fs-token": 39,
+  "fs-token": 38,
   "s-token": 2,
   "weight": 2,
   "tracking": 7
  },
  "src/ui/styles/app-09-tests.css": {
   "px-size": 25,
-  "fs-token": 10,
+  "fs-token": 9,
   "s-token": 14,
   "tracking": 18
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "px-size": 12,
-  "fs-token": 24,
+  "px-size": 11,
+  "fs-token": 23,
   "s-token": 1,
   "tracking": 2
  },
  "src/ui/styles/app-11-deck-visuals.css": {
   "px-size": 11,
   "fs-token": 3,
-  "s-token": 9,
+  "s-token": 3,
   "tracking": 2
  },
  "src/ui/styles/from-readings.css": {

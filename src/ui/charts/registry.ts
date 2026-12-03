@@ -75,7 +75,7 @@ export const CHARTS: ChartKind[] = [
   pathEntry,
   curveEntry,
   { kind: 'trial', what: 'A trial: arms, shares, effect, fit to the patient', slides: 18, status: 'done',
-    specimens: [trialSpecimen(Object.keys(TRIALS)[0]!, null, 'A trial, as the Tests card shows it'), trialSpecimen(Object.keys(TRIALS)[0]!, { verdict: 'no', rows: [{ rule: 'Child-Pugh B or C', state: 'no', value: 'A' }] }, 'On a slide: the patient does not fit'),
+    specimens: [trialSpecimen(Object.keys(TRIALS)[0]!, null, 'A trial, as the Tests card shows it'), trialSpecimen(Object.keys(TRIALS)[0]!, { verdict: 'no', rows: [{ rule: 'Child–Pugh B or C', state: 'no', value: 'A' }] }, 'On a slide: the patient does not fit'),
       trialSpecimen(Object.keys(TRIALS)[1]!, { verdict: 'fits', met: 3, of: 3, rows: [] }, 'On a slide: the patient fits')] },
   { kind: 'flows', what: 'Portal blood bar: where the blood goes', slides: 12, status: 'done',
     specimens: [{ id: 'portal', label: 'Where the portal blood goes (cirrhosis)', build: (c) => flowsFrame({ of: 'portal', parts: SPLIT, healthy: [part('liver', 100)], tiers: null }, c).frame }] },

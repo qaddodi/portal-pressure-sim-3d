@@ -49,7 +49,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
   ],
   [
    "Ascites has a SAAG of 1.5 g/dL and a total protein of 4.2 g/dL. Which levels fit?",
-   "Postsinusoidal, post-hepatic or cardiac: downstream resistance congests the sinusoids, which leak protein-rich fluid."
+   "Postsinusoidal, posthepatic or cardiac: downstream resistance congests the sinusoids, which leak protein-rich fluid."
   ],
   [
    "The HVPG is raised and the ascites has a SAAG of 1.5 g/dL with a total protein of 4.2 g/dL. Cirrhosis or sinusoidal obstruction syndrome?",

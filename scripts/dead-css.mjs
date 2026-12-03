@@ -1,6 +1,6 @@
-// The 2D app's stylesheets came over whole, and most of what the 3D figure replaced (the plate's SVG overlay classes, the old shell) is still in them. A class that a stylesheet names and that no source,
-// test, script or page says anywhere is dead: nothing can set it, so its rules can never match. This lists them (`node scripts/dead-css.mjs`), and tests/dead-css.test.ts holds the count: it may only go down.
-// `icons.css` is left out (its names are built at runtime). A class counts as used when its name appears as text anywhere outside the stylesheets (so a name built from a prefix still has to be written whole once).
+// The 2D app's stylesheets came over whole, and most of what the 3D figure replaced (the plate's SVG overlay classes, the old shell) is still in them. A class that a stylesheet names and that no source
+// or page says outside a comment is dead: nothing can set it, so its rules can never match. This lists them (`node scripts/dead-css.mjs`), and tests/dead-css.test.ts holds the count: it may only go down.
+// `icons.css` is left out (its names are built at runtime). A class counts as used when its name appears as text in the app's own code (src, index.html; comments stripped, tests and scripts do not count) (so a name built from a prefix still has to be written whole once).
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
@@ -29,11 +29,17 @@ export function sheetClasses() {
 /** Name families the code builds at runtime (`sv-region-${key}`, `cc-${kind}`, `lb-g-${run.k}`, `lb-key-*`, `sh-crash-${layer}`): they never appear whole in a source file, so they are never called dead. */
 export const BUILT_AT_RUNTIME = /^(sv-region-|sv-end-arrow-|cc-|lb-g-|lb-key-|sh-crash-)/;
 
-/** The classes of the sheets that no other file says. */
+/** Source text with its comments taken out (`/* */`, `//` to the line's end where it is not part of a URL, and `<!-- -->` in a page): a class named only in a comment is not used. */
+export function stripComments(text, isHtml = false) {
+  if (isHtml) return text.replace(/<!--[\s\S]*?-->/g, '');
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+}
+
+/** The classes of the sheets that the app's own code (src, minus stylesheets and tests' copies) and index.html never say. Tests, scripts and comments do not count: a test that pins a selector cannot keep a rule alive that nothing sets. */
 export function deadClasses() {
-  const files = sh("git ls-files src tests scripts public index.html").filter((f) => !/\.(css|pdf|png|jpe?g|webp|woff2?|ico|glb|bin)$/.test(f) && !f.endsWith('lint-long-lines.json'));
+  const files = sh("git ls-files src index.html").filter((f) => !/\.(css|pdf|png|jpe?g|webp|woff2?|ico|glb|bin)$/.test(f) && !f.endsWith('lint-long-lines.json'));
   let text = '';
-  for (const f of files) { try { text += readFileSync(f, 'utf8') + '\n'; } catch { /* a file that is gone */ } }
+  for (const f of files) { try { text += stripComments(readFileSync(f, 'utf8'), f.endsWith('.html')) + '\n'; } catch { /* a file that is gone */ } }
   const names = sheetClasses();
   return { total: names.size, dead: [...names.keys()].filter((n) => !BUILT_AT_RUNTIME.test(n) && !text.includes(n)).sort(), where: names };
 }

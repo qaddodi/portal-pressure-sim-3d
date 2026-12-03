@@ -227,7 +227,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 
 /* ── settings ── */
 .dk-settings { position: relative; }
-.dk-settings svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dk-settings svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 .dk-settings > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .dk-pageno { letter-spacing: var(--caps-ls); }
@@ -375,7 +375,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .pz-vars > * { grid-area: 1 / 1; min-width: 0; transition: opacity var(--d-small) var(--ease), visibility 0s linear 0s; }
 .pz-vars > [data-var="off"] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 
-/* One tag per card (23 Nov, Outflow review item 5): a card with a level tab (CARDIAC, POST-HEPATIC, POSTSINUSOIDAL: what THIS slide is about) does not also carry the deck's tab at its other corner,
+/* One tag per card (23 Nov, Outflow review item 5): a card with a level tab (CARDIAC, POSTHEPATIC, POSTSINUSOIDAL: what THIS slide is about) does not also carry the deck's tab at its other corner,
    which named the whole talk and said POSTSINUSOIDAL over a CARDIAC slide (and the same word twice on a postsinusoidal one). The deck's tab is the card's one tag where there is no level tab, and on a
    wide screen where the level rail names the level instead (the level tab is hidden there, app-04 `.pz-shade:not(.stack) .pz-sitetab[data-rail]`). The half tab of air under it stays: the card's top does not move. */
 .pz-tabname:has(~ .pz-sitetab:not([data-rail])) { display: none; }

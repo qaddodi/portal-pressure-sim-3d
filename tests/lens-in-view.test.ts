@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { UI } from '../src/ui/strings.generated.ts';
 import { LENS_IDS as SCENE_LENSES, type LensId, MPS_TO_LPM, flowPos, oxygenPos, samplerFor } from '../src/scene/lenses/model.ts';
-import { FALLBACK_LENS, LENSES_EVERYWHERE, LENS_IN_VIEW, LENS_VIEWS, lensIn, lensNoteIn, lensOffered, lensPickable, lensesFor, shownLens } from '../src/scene/lenses/in-view.ts';
+import { FALLBACK_LENS, LENS_IN_VIEW, LENS_VIEWS, lensIn, lensNoteIn, lensOffered, lensPickable, lensesFor, shownLens } from '../src/scene/lenses/in-view.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
 import { LENS_SHARED, LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
 import { hexToRgb01, type Rgb } from '../src/scene/lenses/oklab.ts';
@@ -39,20 +39,12 @@ test('the table covers every lens the scene knows, in every view, and every view
   for (const l of ALL) for (const v of LENS_VIEWS) { const s = lensIn(v, l); assert.ok(s === null || (s.length > 0 && s.length <= 60), `${l} in ${v}: plain words, one line`); }
 });
 
-test('with the experiment on, every lens of the menu is offered in every view, the Sinusoid too, and its button is a picker there', () => {
-  assert.equal(LENSES_EVERYWHERE, true, 'the experiment ships on (26 Nov); turning it off is this one constant');
+test('every lens of the menu is offered in every view, the Sinusoid too, and its button is a picker there', () => {
   for (const v of LENS_VIEWS) {
     assert.deepEqual(lensesFor(v, MENU), MENU, `${v} offers the whole menu, in its order`);
     assert.ok(lensPickable(v, MENU), v);
     for (const l of MENU) assert.equal(shownLens(v, l), l, `${v} draws ${l} as itself`);
   }
-});
-
-test('with the experiment off, the Sinusoid is Pressure only (its button a locked key, as before) and no other view changes', () => {
-  assert.deepEqual(lensesFor('sinusoid', MENU, false), ['pressure']);
-  assert.equal(lensPickable('sinusoid', MENU, false), false);
-  for (const l of MENU) assert.equal(shownLens('sinusoid', l, false), 'pressure', `off: ${l} shows as Pressure in the Sinusoid`);
-  for (const v of ['circuit', 'anatomic', 'lobule'] as const) assert.deepEqual(lensesFor(v, MENU, false), lensesFor(v, MENU, true), `${v} is untouched by the flag`);
 });
 
 test('a lens with no meaning in a view falls back to Pressure there, and the key names what is drawn, never the lens asked for', () => {

@@ -311,7 +311,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
           meta={{ text: status.text, className: 'workspace-live', state: status.state, live: 'off' }}
           tabs={{ variant: 'icon', className: 'ws-tabs', label: 'Tests', items: tabItems, value: tab, onPick: (id) => onTab(id as PaneId), onWarm: (id) => { need(id as PaneId); } }}
           closeLabel="Close Tests" closeClass="workspace-close" onClose={close} />
-        <Fade as="div" axis="y" className="instr-hint" on={picking}>Pick a second instrument to show with <b>{PANES[pane].name}</b>.</Fade>
+        <Fade as="div" axis="y" className="instr-hint" on={picking}>Pick a second instrument to show beside <b>{PANES[pane].name}</b>.</Fade>
         <CompareLine active={open} />
         <div ref={bodyRef} className={`dock-body${split ? ' split stack' : ''}`}>
           {slots.map((s) => <Pane key={s.id} id={s.id} cls={s.cls} leaver={s.leaver} done={swap.left}>{open ? render(s.id) : null}</Pane>)}

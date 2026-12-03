@@ -36,7 +36,7 @@
   "box-shadow": 2
  },
  "src/ui/css3d-over-2d.css": {
-  "border-radius": 2,
+  "border-radius": 1,
   "box-shadow": 1
  },
  "src/ui/deck-ui.css": {
@@ -63,20 +63,20 @@
   "border-radius": 1
  },
  "src/ui/shell/shell.css": {
-  "border-radius": 4,
-  "box-shadow": 8
+  "border-radius": 3,
+  "box-shadow": 7
  },
  "src/ui/styles/app-01-chrome.css": {
   "border-radius": 6,
   "box-shadow": 6
  },
  "src/ui/styles/app-02-controls.css": {
-  "border-radius": 7,
-  "box-shadow": 15
+  "border-radius": 5,
+  "box-shadow": 14
  },
  "src/ui/styles/app-03-layouts.css": {
-  "border-radius": 12,
-  "box-shadow": 15
+  "border-radius": 9,
+  "box-shadow": 13
  },
  "src/ui/styles/app-04-presenter.css": {
   "border-radius": 7,
@@ -95,7 +95,7 @@
   "box-shadow": 10
  },
  "src/ui/styles/app-08-cards.css": {
-  "border-radius": 9,
+  "border-radius": 8,
   "box-shadow": 8
  },
  "src/ui/styles/app-09-tests.css": {
@@ -103,12 +103,12 @@
   "box-shadow": 4
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "border-radius": 4,
+  "border-radius": 3,
   "box-shadow": 6
  },
  "src/ui/styles/app-11-deck-visuals.css": {
-  "border-radius": 5,
-  "box-shadow": 6
+  "border-radius": 2,
+  "box-shadow": 5
  },
  "src/ui/styles/from-readings.css": {
   "border-radius": 3,

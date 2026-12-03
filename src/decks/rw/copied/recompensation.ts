@@ -53,7 +53,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "title": "Compensated cirrhosis with CSPH",
    "cite": "Baveno VIII 3.15",
    "vignette": "A 47-year-old man with alcohol-associated cirrhosis drinks about eight drinks a day. He has never had ascites or variceal bleeding, and his platelets are 90,000/µL.",
-   "line": "The HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: CSPH, with no ascites or variceal bleeding. Baveno VIII recommends starting carvedilol now; here it is withheld to show the natural history.",
+   "line": "The HVPG is {hvpg} ({fact:csph.hvpg|pill}): CSPH, with no ascites or variceal bleeding. Baveno VIII recommends starting carvedilol now; here it is withheld to show the natural history.",
    "notes": "Source: Baveno VIII 3.15. Clinically significant portal hypertension identifies the patients at risk of decompensation. The nonselective beta-blocker (NSBB) is given to prevent decompensation, and Baveno VIII also advises treating the cause. Untreated, the disease progresses.",
    "ask": [
     "What does Baveno VIII advise for compensated cirrhosis with CSPH?",
@@ -348,7 +348,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Recompensating, but CSPH has not resolved",
-   "line": "Stopping carvedilol requires confirmed resolution of CSPH. His HVPG is {hvpg}, which is {fact:csph.hvpg|pill}, and his liver stiffness is {lsm}: CSPH persists, so carvedilol is indicated.",
+   "line": "Stopping carvedilol requires confirmed resolution of CSPH. His HVPG is {hvpg} ({fact:csph.hvpg|pill}), and his liver stiffness is {lsm}: CSPH persists, so carvedilol is indicated.",
    "notes": "Source: Baveno VIII 7.15 to 7.19. CSPH may resolve over time in a recompensated patient (7.15); the rule on stopping carvedilol is 7.18 (weak). Resolution is confirmed by an HVPG {fact:hvpg.lt-10-mmhg} measured off carvedilol (7.16). Noninvasively, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with a spleen stiffness measurement (SSM) {fact:ssm.lt-25-kpa}, may rule CSPH out, and an LSM {fact:lsm.gt-25-kpa} may rule it in (7.19). Varices and collaterals may stay after CSPH resolves, so they prove nothing either way (7.17). He has never taken carvedilol, so his HVPG is already an off-drug reading. Neither test clears him: his spleen stiffness is {ssm}. The chart that follows shows why the pressure stays high.",
    "ask": [
     "An HVPG measured off carvedilol is 7 mmHg. May the drug be stopped?",

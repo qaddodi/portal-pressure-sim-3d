@@ -4,23 +4,12 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CelScene } from '../src/scene/scene.ts';
-import { claims } from '../src/parity/b5.ts';
 import { procedures } from '../src/ui/treat/orders.ts';
 import { selectStructure, useSelection } from '../src/ui/action/selection.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { PULL, pullArrow } from '../src/scene/procedures/copied/balloon-gas.js';
 
-const inventory = JSON.parse(readFileSync('parity/inventory.json', 'utf8')) as { rows: { id: string; batch: string }[] };
 
-test('every B5 Treat row is claimed once, from the card\'s own tiles, and all eleven are wired', () => {
-  const rows = inventory.rows.filter((r) => r.id.startsWith('treat:procedure/'));
-  assert.equal(rows.length, 11);
-  assert.deepEqual(claims.map((c) => c.id).sort(), rows.map((r) => r.id).sort());
-  assert.ok(claims.every((c) => c.wired), 'each tile\'s result is drawn by code that is in the app');
-  // a tile of the card with a row is the one claimed (the labels are the tiles' labels)
-  const labels = new Set(procedures().map((p) => `treat:procedure/${p.label}`));
-  for (const c of claims) assert.ok(labels.has(c.id), c.id);
-});
 
 test('the tamponade tube has two platinum marker bands at the esophageal balloon\'s ends and a traction arrow that eases in with the pull', () => {
   const s = new CelScene();

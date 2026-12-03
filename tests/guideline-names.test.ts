@@ -7,7 +7,7 @@ import { HVPG_COPIED } from '../src/decks/hvpg.copied.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { PTIPS } from '../src/clinical/source.ts';
 
-// Project rule: Baveno VIII is the only guideline the talks name on screen. Where it is silent (doses, red wale signs, recanalization rates), the claim stays and its
+// Project rule: Baveno VIII is the only guideline the talks name on screen. Where it is silent (doses, red wale marks, recanalization rates), the claim stays and its
 // source is named in the speaker notes only (scripts/source-edits.mjs, run by every deck generator). Every string of a talk is on screen (title, line, cite, ask, sides,
 // checks, objectives, tool words) except the one field `notes`.
 const OTHER = /\b(AASLD|EASL|WSACS|ESGE|ESPEN|ACG|AGA|ASGE|ISTH|ACCP|KDIGO|APASL|ACOG|CIRSE|International Ascites Club|Baveno (?:IV|V|VI|VII))\b/;

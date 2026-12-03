@@ -19,7 +19,6 @@ import { CIRCUIT_COURSE_D } from '../src/scene/circuit/junction-cuts.ts';
 import { CIRCUIT_VS_CALL, CIRCUIT_VS_HEAD } from '../src/scene/circuit/shader.ts';
 import { VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { circuitBounds, circuitShot } from '../src/scene/circuit/shots.ts';
-import { claims as b1 } from '../src/parity/b1.ts';
 
 test('the copied circuit data says where it came from, and has the 2D numbers the morph is judged by', () => {
   assert.match(readFileSync('src/scene/circuit/data.copied.ts', 'utf8').slice(0, 500), /Copied from the 2D app/);
@@ -277,19 +276,6 @@ test('a tap on the map picks the vessel whose course is under the finger, and no
 });
 
 // ── the shell and the parity rows ──
-test('the Circuit pill, Turn upright, the Layers row, the A shortcut and the Circuit search command are wired', async () => {
-  const by = new Map(b1.map((c) => [c.id, c.wired]));
-  assert.equal(by.get('view:circuit'), true);
-  assert.equal(by.get('zoom:rotateCircuit'), true);
-  assert.equal(by.get('menu:Show/Turn upright'), true);
-  assert.equal(by.get('search:View/Circuit view'), true);
-  assert.equal(by.get('behaviour:view pills: Anatomy and Circuit turn the figure between the two views'), true);
-  const { useShell } = await import('../src/ui/shell/store.ts');
-  assert.equal(useShell.getState().ready.circuit, true);
-  const { hasFeature } = await import('../src/ui/shell/features.ts');
-  await import('../src/ui/shell/view-actions.ts');
-  assert.equal(hasFeature('rotate'), true);
-});
 
 test('the pieces of one vessel turn the same way in the change (the placed splenic vein: its first piece moved plainly while the next two turned, a kink at their joints)', async () => {
   const { WHOLE_PIECES } = await import('../src/scene/anatomy/placed-network.ts');

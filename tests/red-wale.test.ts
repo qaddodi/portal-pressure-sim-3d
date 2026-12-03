@@ -1,4 +1,4 @@
-// B9 (capture review 26 Nov 2026): a stop was titled "Red wale signs" while the scope's Stigmata read None. Two predicates: the event read the engine's two-breath wall share, the scope's flag the breath's own index.
+// B9 (capture review 26 Nov 2026): a stop was titled "Red wale marks" while the scope's Stigmata read None. Two predicates: the event read the engine's two-breath wall share, the scope's flag the breath's own index.
 // The rule pinned here: one predicate (hales-engine wall-read.js isRedWale), read from the same two-breath mean by the event, the metrics flag, the scope's chip and its drawn field, on every day of every course.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +77,7 @@ test('a Red wale stop that lands live keeps the scope flag on the event\'s state
   assert.ok(landed > 0, 'at least one Red wale day keeps the model');
 });
 
-test('every Red wale signs stop reads Stigmata red on the scope that day', () => {
+test('every Red wale marks stop reads Stigmata red on the scope that day', () => {
   assert.ok(fired.length > 0);
   for (const f of fired) {
     const d = days.find((x) => x.course === f.course && x.day === f.day)!;

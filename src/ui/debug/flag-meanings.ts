@@ -21,7 +21,7 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     + "red dot with the findings (src/ui/debug/watch).",
   debug:
     "The debug page (the card gallery, with Report and Full check on its bar; the motion recorder is on by default). ?debug=check is the Phone check, "
-    + "?debug=full its long walk, ?debug=frame the device frame.",
+    + "?debug=full its long walk.",
   gallery: "The old spelling of ?debug (?gallery&sweep=... runs the Sweep; the sweeps still open it so).",
   check: "The old spelling of ?debug=check, the Phone check (?check=full for the long walk).",
   sweep: "The debug page: run the Sweep over these specimens (a list, or affected).",
@@ -73,9 +73,8 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
     + "and nothing is pinned to its own layer, so Safari draws the scaled card as a plain 2D layer. "
     + "The glide and the layout are the ordinary zoom's. Off by default; a way to compare sharpness in Safari (css3d-over-2d.css).",
   look:
-    "The Mac look board (bare ?look; ?look&twod adds the 2D app beside each row): walks about 40 fixed states (patient, view, look, device) in one frame, "
+    "The Mac look board (bare ?look): walks about 40 fixed states (patient, view, look, device) in one frame, "
     + "reads the figure canvas in the frame that draws it, shows it beside the saved baseline and the difference (src/debug/look-board.ts, look/README.md).",
-  twod: "The look board: a button per row opens the 2D app's preview of the same patient in the row.",
   capture:
     "One look-board state (the look board's own frame opens it): ?capture&look=dark&preset=cirr-decomp&view=circuit&chevrons=0&orbit=25 applies it in "
     + "memory (nothing saved) and window.__look hands out the canvas (src/debug/look-app.ts).",
@@ -85,7 +84,6 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   only: "The Phone check or the Sweep: just these journeys or specimens (comma list).",
   steps: "The Phone check: steps=0 leaves out the per-step rows.",
   fresh: "The Phone check: fresh=1 forgets a walk the browser was part way through.",
-  charts: "The charts gallery (src/ui/charts/gallery).",
   script: "Open this deck (with ?slide=N).",
   slide: "Open this slide of ?script.",
   preset: "Open this patient preset.",

@@ -12,7 +12,6 @@ import { readingsOf } from '../src/ui/tests/endo/readings.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { claims } from '../src/parity/b11.ts';
 import { SPAN, ORDER, READS, NEXT_WORDS } from '../src/ui/tests/slide/copied/hvpg-card.copied.js';
 import { beatLayout, beatTop, sinceText } from '../src/ui/tests/slide/copied/beat-card.copied.js';
 import type { TextShape, Shape } from '../src/ui/charts/scene.ts';
@@ -198,10 +197,6 @@ test('on a slide the Doppler\'s reading is steady, and held to the slide\'s own 
   assert.equal(a, b);
 });
 
-test('the gallery\'s slide instruments: each claimed card has what it needs in the 3D app', () => {
-  const ids = new Set(claims.map((c) => c.id));
-  for (const id of ['hvpg/free', 'hvpg/wedge', 'hvpg/result', 'hvpg/card', 'reading/hvpgcath', 'reading/eus', 'reading/irivc', 'reading/tipsgrad', 'trace/beats', 'trace/beats-plain', 'trace/beats-delta']) assert.ok(ids.has(`card:${id}`), `card:${id} is claimed`);
-});
 
 // ── the gallery's 22 Doppler cards (2D gallery/catalog.js doppler/*): every option each one names is one the pane takes ──
 import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';

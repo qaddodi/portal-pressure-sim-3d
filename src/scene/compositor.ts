@@ -235,7 +235,7 @@ export const SKIN_COPY_LAYER = [VESSEL_LAYER, 0, VESSEL_LAYER] as const;
 //   - the focus reveal: `occludersOf(focus)` and `shownBy(focus)` (focus-reveal/config.ts).
 // `occlusionWords()` writes every row as a sentence ("IVC: behind every organ in the body view, by the table"), so Mohammad can check the figure against the table without reading code.
 //
-// THE ONE SWITCH, as the organ veil's: `SINK_BEHIND = false` makes every row advisory again (the veil then reads depth alone, as before this table). A row with `sink: true` is a vessel the
+// A row with `sink: true` is a vessel the
 // veil must treat as BEHIND the organ it passes under wherever an organ covers it on screen, whatever the depth says: the cava lies in front of the small bowel's mesh in depth, so the depth
 // test alone left it as a solid pale band over the bowel (GFX-01, SEEN on every Anatomy capture). The strength, the zoom and the fade are still the organ veil's own (organ-veil/config.ts).
 //
@@ -287,16 +287,13 @@ export const OCCLUSION: readonly OcclusionRow[] = [
       + 'it is drawn over the stomach\'s wall, and the lobe fades round the junction so the scope\'s way in reads' },
 ];
 
-/** The one switch (see the header). */
-export const SINK_BEHIND = true;
-
 const uniq = (xs: readonly string[]): string[] => [...new Set(xs)];
 const rowsOf = (kind: OcclusionRow['kind']): OcclusionRow[] => OCCLUSION.filter((r) => r.kind === kind);
 
 /** The vessel hosts the figure draws behind the organs (they get a veil copy). */
 export const vesselsBehind = (): string[] => uniq(rowsOf('vessel').flatMap((r) => r.ids));
-/** The vessel hosts the veil treats as behind whatever the depth says (the cava). Empty when the switch is off. */
-export const sinksBehind = (): string[] => (SINK_BEHIND ? uniq(rowsOf('vessel').filter((r) => r.sink).flatMap((r) => r.ids)) : []);
+/** The vessel hosts the veil treats as behind whatever the depth says (the cava). */
+export const sinksBehind = (): string[] => uniq(rowsOf('vessel').filter((r) => r.sink).flatMap((r) => r.ids));
 /** The organs the others let show through, and the organs that let them. */
 export const organsBehind = (): string[] => uniq(rowsOf('organ').filter((r) => !r.focus).flatMap((r) => r.ids));
 export const organsInFront = (): string[] => IN_FRONT.filter((id) => rowsOf('organ').some((r) => !r.focus && r.behind.includes(id)));
@@ -322,7 +319,7 @@ export function occlusionWords(): string[] {
     const framed = ` While the camera frames the ${r.focus}, ${plain(r.behind)} fades round it.`;
     const inside = ` While it is on that organ the camera frames the ${r.opens}, and the organs hiding it fade round it.`;
     if (r.kind === 'device') return `${what}: inside ${orgs} in the ${views}.${inside} Why: ${r.why}.`;
-    const how = r.sink && SINK_BEHIND ? sunk : r.focus ? framed : '';
+    const how = r.sink ? sunk : r.focus ? framed : '';
     return `${what}: behind ${orgs} in the ${views}.${how} Why: ${r.why}.`;
   });
 }

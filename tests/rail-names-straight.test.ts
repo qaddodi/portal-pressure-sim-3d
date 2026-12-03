@@ -20,7 +20,7 @@ test('the soft hyphen sits only where a name breaks into its prefix and "sinusoi
   assert.equal(railName('Presinusoidal'), 'Pre­sinusoidal');
   assert.equal(railName('Postsinusoidal'), 'Post­sinusoidal');
   assert.equal(railName('Sinusoidal'), 'Sinusoidal');
-  assert.equal(railName('Pre-hepatic'), 'Pre-hepatic');
+  assert.equal(railName('Prehepatic'), 'Prehepatic');
   assert.equal(railName('Cardiac'), 'Cardiac');
   assert.deepEqual(names.map((n) => railName(n).replace(/­/g, '')), names, 'the words are the names, whole');
 });

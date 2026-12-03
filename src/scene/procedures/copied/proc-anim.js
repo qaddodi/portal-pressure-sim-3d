@@ -9,7 +9,7 @@
 //   BATO: through the liver into the right portal vein → portal and splenic veins → the short gastric feeder of the varices.
 
 import { frameFor, cancelFrame } from './shims.js';
-import { ease, cruise, k01, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS } from './hvpg-clock.js';
+import { ease, cruise, k01, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS } from '../../../ui/tests/copied/hvpg-clock.copied.js';
 import { COIL_B } from './proc-routes.js';
 import { PROCEDURES } from './procedure-names.js';
 import { easeMove, createReversible, reduced } from './shims.js';

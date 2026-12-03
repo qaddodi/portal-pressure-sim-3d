@@ -37,9 +37,6 @@ import { usePanelShell } from '../surface/wire.ts';
 import { Switch } from '../surface/Row.tsx';
 import { reduced } from '../a11y/motion.ts';
 
-// ── the number keys: the card's first nine controls, in the order the card lists them (a slider takes the focus so the arrow keys move it), and its Remove: card-keys.ts ──
-export { triggerCardVerb, removeFromCard, cardIsOpen, focusCardVerb } from './card-keys.ts';
-
 const SEV = { ok: 'ac-cut ok', caution: 'ac-cut caution', danger: 'ac-cut danger' } as const;
 const STATE_CLS: Record<string, string> = { ok: 'ok', rev: 'rev', bad: 'bad', warn: 'warn' };
 

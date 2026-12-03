@@ -6,7 +6,7 @@ import { fold, filterRows, emptyNote, stepRow, wordsOf, GROUP_WHERE } from '../s
 const src = (p: string) => readFileSync(p, 'utf8');
 
 test('fold and the search match as the 2D menu does', () => {
-  assert.equal(fold('Pre-hepatic'), 'prehepatic');
+  assert.equal(fold('Prehepatic'), 'prehepatic');
   assert.equal(fold('Cirrhosis — Décompensated'), 'cirrhosisdecompensated');
   const rows = [{ k: 'a', find: fold('Healthy Normal'), more: fold('Normal adult at rest') }, { k: 'b', find: fold('Cirrhosis'), more: fold('Scarred liver, healthy spleen') }];
   assert.deepEqual([...filterRows(rows, 'cirr')].map((r) => r.k), ['b']);
@@ -35,7 +35,7 @@ test('arrow keys step over the visible rows, and Up from the first goes to the s
 });
 
 test('every patient group has its words', () => {
-  for (const g of ['Yours', 'Normal', 'Pre-hepatic', 'Presinusoidal', 'Sinusoidal', 'Postsinusoidal', 'Post-hepatic', 'Cardiac']) assert.ok(GROUP_WHERE[g], g);
+  for (const g of ['Yours', 'Normal', 'Prehepatic', 'Presinusoidal', 'Sinusoidal', 'Postsinusoidal', 'Posthepatic', 'Cardiac']) assert.ok(GROUP_WHERE[g], g);
 });
 
 test('the main menu is on 2D\'s .umenu markup and the old sh-* menu is gone', () => {

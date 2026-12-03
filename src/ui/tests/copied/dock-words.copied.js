@@ -2,4 +2,4 @@
 export const SHORT = { profile: 'Pressure', hvpg: 'IR', doppler: 'Doppler', endoscopy: 'Endoscopy', abdomen: 'Ascites', fibroscan: 'FibroScan', readouts: 'Readouts', trials: 'Trials' };
 export const TINY = { endoscopy: 'Scope', fibroscan: 'Fibro' };
 export const ORDER = ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials'];
-export const TAB_ICONS = { profile: 'activity', hvpg: 'catheter', doppler: 'doppler', endoscopy: 'endoscope', abdomen: 'needle', fibroscan: 'gauge', readouts: 'grid', trials: 'book' };
+export const TAB_ICONS = { profile: 'activity', hvpg: 'catheter', doppler: 'doppler', endoscopy: 'endoscope', abdomen: 'needle', fibroscan: 'fibroscan', readouts: 'grid', trials: 'trials' };

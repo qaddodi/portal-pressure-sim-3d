@@ -6,7 +6,7 @@ import {
 import { dropFrame, traceFrame, unitSize } from '../src/ui/charts/stent/frame.ts';
 import { tipsFigureFrame } from '../src/ui/tests/ir/tips-figure.ts';
 import { stentEntry } from '../src/ui/charts/stent/entry.ts';
-import { stentWaist, lossShares, stenosisText, waistText } from '../src/ui/charts/stent/stent-waist.generated.js';
+import { stentWaist, lossShares, stenosisText, waistText } from '../src/scene/procedures/copied/stent-waist.js';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 

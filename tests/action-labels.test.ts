@@ -14,7 +14,6 @@ import { cardFor } from '../src/ui/action/cards.ts';
 import { reachable, labelReaches, structureRows } from '../src/ui/action/structures.ts';
 import { lobuleSelAt, onArteriole, ARTERIOLES, ARTERIOLE_REACH } from '../src/ui/action/tap-map.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { claims } from '../src/parity/b9x.ts';
 
 const draw = (id: string, x: number, y: number, o: Partial<Draw> = {}): Draw => ({ id, kind: 'station', alpha: 1, mix: 1, ringAlpha: 1, x, y, w: 60, h: 20, form: 0, value: '', dot: null, rev: false, pad: { x: 0, y: 0 }, leader: null, ...o } as Draw);
 
@@ -52,26 +51,7 @@ test('the varices\' and the fundus\' cards open from their labels, and a second 
   useSelection.setState({ sel: null });
 });
 
-test('the structure rows: the label is the figure\'s way to the varices and the fundus, and the claims follow it', () => {
-  for (const id of ['varices', 'gastric']) { assert.equal(labelReaches({ type: 'organ', id }), true, id); assert.equal(reachable({ type: 'organ', id }), true, id); }
-  assert.equal(labelReaches({ type: 'organ', id: 'spleen' }), false, 'no spleen station: its mesh is the way');
-  const byId = new Map(claims.map((c) => [c.id, c.wired]));
-  for (const k of ['organ-varices', 'organ-gastric', 'organ-varices-details', 'organ-gastric-details', 'lobule-artery', 'lobule-artery-details#2']) assert.equal(byId.get(`card:structure/${k}`), true, k);
-  // not drawn on the body (the vessels' and the circuit's threads own them): present, not wired
-  for (const k of ['valve', 'shunt-crossing', 'valve-details#2']) assert.equal(byId.get(`card:structure/${k}`), false, k);
-});
 
-test('a lobule part\'s "-details" specimen is its card (2D: the name is plain text, a tap on it does nothing), claimed as far as the card is reached', () => {
-  const rows = structureRows().filter((r) => r.id.startsWith('lobule-'));
-  assert.equal(rows.length, 8);
-  for (const r of rows) {
-    assert.deepEqual([r.card, r.details, r.plain], [true, false, true], r.id);
-    for (const sfx of ['', '#2']) assert.equal(byId(`card:structure/${r.id}-details${sfx}`), r.reach, `${r.id}${sfx}`);
-  }
-  const ac = readFileSync('src/ui/action/ActionCard.tsx', 'utf8');
-  assert.match(ac, /hasDetails = !!card && !card\.noDetails/, 'no Details button on a card that says noDetails');
-  function byId(id: string) { return claims.find((c) => c.id === id)?.wired; }
-});
 
 test('the hepatic arteriole is picked by where the tap fell, at the triads\' own arterioles, before the triad', () => {
   const net = buildLobule();

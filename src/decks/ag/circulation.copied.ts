@@ -276,7 +276,7 @@ const CIRCULATION_DATA: CopiedDeck = {
    "kicker": "Definition",
    "site": "sin",
    "title": "CSPH is the second stage of compensated cirrhosis",
-   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg}, which is {fact:csph.hvpg|pill}, this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
+   "line": "Compensated cirrhosis has two stages, defined by the HVPG. At {hvpg} ({fact:csph.hvpg|pill}), this patient has CSPH. Ascites, variceal bleeding or overt hepatic encephalopathy would mark decompensation.",
    "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3. Cirrhosis is compensated while there is no current or past decompensation. The two stages are without and with clinically significant portal hypertension (CSPH). Besides the HVPG, CSPH is shown by a liver stiffness {fact:lsm.rulein} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or collaterals. The ascites must be clinically evident; events after the first decompensation are further decompensation, with a higher mortality. He has never bled or had ascites, so he is compensated, at the second stage. The decompensation and recompensation talk follows the stages in order.",
    "ask": [
     "Which three events mark the end of compensated cirrhosis?",

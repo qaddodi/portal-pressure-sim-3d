@@ -8,7 +8,7 @@ import { clock } from '../../../clock/frame.ts';
 import { latest } from '../../../engine/index.ts';
 import { newWave, syncWave, T, timeOfBalloon } from '../copied/hvpg-clock.copied.js';
 import { reduceMotionMQ } from '../copied/motion.copied.js';
-import { follow2, SHOWN_TAU } from '../fibro/copied/display-state.copied.js';
+import { follow2, SHOWN_TAU } from '../readouts/copied/display-state.copied.js';
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 import { SPAN, ORDER, STEPS as CATH_STEPS, KEYS, levelsOf as levelsOfJs } from './copied/hvpg-card.copied.js';
 import { drawTrace } from '../ir/copied/hvpg-script.copied.js';

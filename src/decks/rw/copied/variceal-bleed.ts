@@ -115,7 +115,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "notes": "This case has the features that predict a bleed: large varices, red wale marks at endoscopy, and Child–Pugh B or C. Primary prophylaxis would have been a nonselective beta-blocker (carvedilol) or endoscopic variceal ligation (EVL). The trace on the right runs live, beat by beat, for the rest of the talk. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Name three features that predict a first variceal bleed.",
-    "Large varices, red signs on the varix and advanced liver disease (Child–Pugh B or C)."
+    "Large varices, red wale marks on the varix and advanced liver disease (Child–Pugh B or C)."
    ]
   },
   {

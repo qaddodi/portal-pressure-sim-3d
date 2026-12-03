@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { tileStatics, vitalStatics, SYSTEMIC_CAP, type Static } from './readouts-model.ts';
 import { useTests } from './store.ts';
 import { openWhy } from '../why/store.ts';
+import { I } from '../shell/icons.tsx';
 import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';

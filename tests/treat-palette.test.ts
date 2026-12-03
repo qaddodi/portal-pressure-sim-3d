@@ -21,5 +21,5 @@ test('a take-down is offered only for what is in place (nothing is in place befo
 });
 test('the groups other than Change and Treat are not orders', () => {
   assert.equal(commandWork(env, 'App', 'Home'), null);
-  assert.equal(isOrderCommand('View', 'Anatomy view'), false);
+  assert.equal(isOrderCommand('View', 'Open the anatomy'), false);
 });

@@ -183,7 +183,7 @@ test('every rect read that divides out a card scale also divides out the landed 
   }
 });
 
-// Mohammad, 3 Dec 2026: "why does the card change layout when zoomed?" (site-bar labels wrapped, "Pre-hepatic" became "Pre- / hepatic"). THE RULE: a landed zoom is the resting card made larger,
+// Mohammad, 3 Dec 2026: "why does the card change layout when zoomed?" (site-bar labels wrapped, "Prehepatic" became "Pre- / hepatic"). THE RULE: a landed zoom is the resting card made larger,
 // line for line; a card that would wrap differently at the larger size is put back and stays a scale. layoutSig reads the card's boxes as shares of its own box.
 import { layoutSig, sameLayout } from '../src/ui/cards/card-zoom-settle.ts';
 const withKids = (get: () => { w: number; kids: { l: number; t: number; w: number; h: number; lines: number }[] }) => ({

@@ -99,7 +99,7 @@ test('Settings has no "What\'s wrong here?" row (Mohammad, 2 Dec); the report st
 });
 
 test('the build row\'s icon actions are drawn and sized for a finger, one row at every size', () => {
-  const icons = src('../src/ui/shell/icons.tsx');
+  const icons = src('../src/ui/shell/icon-paths.ts');
   assert.match(icons, /\bcopy: '/, 'the copy glyph exists');
   const css = src('../src/ui/styles/app-02-controls.css');
   assert.match(css, /\.build-row \.bt-acts \{[^}]*margin-left: auto/, 'the icons sit at the row\'s end');

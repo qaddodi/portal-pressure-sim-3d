@@ -1,5 +1,5 @@
 // Copied from the 2D app at b3058ef3 (dock.js TILES and GROUPS). Kept here since 28 Nov 2026: edit this file directly.
-import { TILE } from './table-marks.copied.js';
+import { TILE } from '../../deck/from2d/table-marks.js';
 import { wallShare, WALL_MEANING } from '../../../engine/hales/portal/wall-read.js';
 import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgSev, ppgSev, pvSev, HVPG_WORDS, PPG_WORDS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 // (dock.js reads the measured HVPG from its store; the 3D app sets `hooks.lastHVPG` from its own.)
@@ -38,7 +38,7 @@ export const TILES = [
   { id: 'varix', group: 'effects', k: 'Varix wall stress', ks: 'Varix', why: 'varix', hideKey: 'model', v: (m) => wallShare(m.varix) * 100, d: 0, u: '%', ux: ' of rupture threshold', title: 'Modeled esophageal variceal wall stress (Laplace: pressure × radius ÷ wall thickness; an educational index, not a measured quantity), as a % of the stress at which the varix ruptures in the model. ' + WALL_MEANING,
     scale: [0, 100], ticks: [40, 70, 90],
     st: (v, m) => (wallShare(m.varix) >= 0.9 ? 'critical' : wallShare(m.varix) >= 0.7 ? 'danger' : wallShare(m.varix) >= 0.4 || m.varix.d >= 5 ? 'caution' : 'ok'),
-    s: (v, m) => (!m.varix.present ? 'None' : m.varix.redWale ? 'Red wale signs' : m.varix.grade.label),
+    s: (v, m) => (!m.varix.present ? 'None' : m.varix.redWale ? 'Red wale marks' : m.varix.grade.label),
     ss: (v, m) => (!m.varix.present ? 'None' : m.varix.redWale ? 'Red wale' : m.varix.grade.label) },
   { id: 'ascites', ...fromTile('asc'), group: 'effects', pane: 'abdomen', k: 'Ascites', why: 'ascites', v: (m) => m.ascites.volume / 1000,
     scale: [0, 8], ticks: [0.15, 1.5, 5],

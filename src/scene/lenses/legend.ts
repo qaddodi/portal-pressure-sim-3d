@@ -1,6 +1,6 @@
 // The colour key of each lens (the 2D top bar's #legend, main.js renderLegend): a title and unit, a two-word caption for narrow screens,
 // a bar with its numbers and ticks, or dots and short names for the stream lenses, and the sentence a screen reader gets. The words are the
-// 2D app's (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: Legend.tsx draws it.
+// 2D app's (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: LensKey.tsx draws it.
 import { LENS_SHARED, LENS_TOKENS } from './tokens.copied.ts';
 import { LENS_WORDS } from './words.copied.ts';
 import { type LensId, HEAT_MAX, flowPos, oxygenPos, rampOf } from './model.ts';

@@ -66,10 +66,6 @@ export function parseState(search: string): (Partial<LookState> & { chevrons: bo
   };
 }
 
-/** The 2D app's preview of the same patient (the same origin on github.io, so the board can hold both). */
-export const TWO_D_PREVIEW = 'https://qaddodi.github.io/portal-pressure-simulator/preview/';
-export const twoDAddress = (s: LookState): string => `${TWO_D_PREVIEW}?preset=${encodeURIComponent(s.preset)}`;
-
 /** The states in the order the board visits them: by device, so the frame is made again only when the size changes (the app inside applies the rest in place). */
 export function visitOrder(states: readonly LookState[] = LOOK_STATES): LookState[] {
   const rank = new Map(GALLERY_DEVICES.map((d, i) => [d.id, i]));

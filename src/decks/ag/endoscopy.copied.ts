@@ -101,23 +101,23 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    },
    "compare": [
     {
-     "label": "No red signs",
+     "label": "No red wale marks",
      "tool": {
       "red": false
      }
     },
     {
-     "label": "Red signs",
+     "label": "Red wale marks",
      "own": true
     }
    ],
    "kicker": "Size and signs",
    "title": "Red wale marks are a separate finding, not another size",
    "line": "Red wale marks raise the bleeding risk of a varix of any size and do not change its size grade.",
-   "notes": "Red wale marks are areas of wall thinning on the varix; cherry-red spots are another red sign. AASLD 2024 counts such a varix as high risk, and the risk of a first bleed rises with varix size, red signs and Child–Pugh class. In the model the marks appear as wall stress nears the rupture threshold (70% of it); the switch overrides that rule only to show that red signs and size are separate findings.",
+   "notes": "Red wale marks are areas of wall thinning on the varix; cherry-red spots are another red sign. AASLD 2024 counts such a varix as high risk, and the risk of a first bleed also rises with varix size and Child–Pugh class. In the model the marks appear as wall stress nears the rupture threshold (70% of it); the switch overrides that rule only to show that red wale marks and size are separate findings.",
    "ask": [
     "A small varix has red wale marks. Does that make it large?",
-    "No. Size and red signs are separate findings, and a small varix with red signs is already high risk."
+    "No. Size and red wale marks are separate findings, and a small varix with red wale marks is already high risk."
    ]
   },
   {

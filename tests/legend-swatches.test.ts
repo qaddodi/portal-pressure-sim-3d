@@ -89,7 +89,3 @@ test('the Anatomy key\'s vein dots are the colours the vessels wear: the look\'s
     assert.notEqual(d[0]!.colour, d[1]!.colour, `${look}: told apart`);
   }
 });
-
-test('the lens key paints every dot from its colour (Legend.tsx has no dot without a background)', () => {
-  assert.match(read('src/scene/lenses/Legend.tsx'), /<i style=\{\{ background: d\.colour \}\} \/>\{d\.name\}/);
-});

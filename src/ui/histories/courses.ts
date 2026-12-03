@@ -1,12 +1,12 @@
 // The twelve model patients' courses (the Histories tab), written as the steps a clinician takes, in Baveno VIII's order: what is tried first, what is added when it fails, what is done
 // when that is not enough. Each is played on the real engine by scripts/gen-histories.mjs (play.ts): the numbers, the events and the days are the model's, never typed here.
-//   Bleed: carvedilol once portal hypertension is clinically significant; a bleed despite it is a vasoactive drug and a band the same day; a pre-emptive TIPS within 72 hours for a patient at
+//   Bleed: carvedilol once portal hypertension is clinically significant; a bleed despite it is a vasoactive drug and a band the same day; a preemptive TIPS within 72 hours for a patient at
 //          high risk of rebleeding.
 //   Ascites: diuretics, then large-volume paracentesis with albumin, and a TIPS when the fluid keeps coming back (refractory ascites).
 //   Acute portal vein thrombosis: anticoagulation at once.
 //   Budd-Chiari: anticoagulation, then angioplasty of a hepatic vein that can be opened (a TIPS only when that is not enough).
 //   TIPS that has narrowed: the stent's lumen closes over months, the gradient and the fluid come back; Doppler shows it.
-//   Bleed, TIPS in 24 hours: a Child-Pugh B patient with active bleeding at endoscopy: a vasoactive drug, a band, and a pre-emptive TIPS within 72 hours (the sooner the better).
+//   Bleed, TIPS in 24 hours: a Child–Pugh B patient with active bleeding at endoscopy: a vasoactive drug, a band, and a preemptive TIPS within 72 hours (the sooner the better).
 //   Hepatitis C cured: carvedilol for clinically significant portal hypertension, a direct-acting antiviral, a sustained response; the gradient eases but stays over 10, so the beta-blocker goes on.
 //   Alcohol, abstinent: the cause removed, the fibrosis regresses, the fluid goes, diuretics stop, and a year without complications is recompensation.
 //   PSVD: large varices and a first bleed with a normal HVPG; the gradient from the portal vein, not the wedged pressure, tells the story. Secondary prophylaxis: a beta-blocker and banding to eradication.
@@ -58,14 +58,14 @@ export const COURSES: readonly Course[] = [
     quiet: ['cirrhosis', 'albumin'],
     steps: [
       { day: 20, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Started once the portal hypertension was clinically significant.' },
-      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale signs, even on carvedilol.', sev: 'danger' } },
+      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale marks, even on carvedilol.', sev: 'danger' } },
       { day: 70, id: 'bleed', act: 'bleed' },
       { day: 70, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Three days.` },
       { day: 70, id: 'band', act: 'band', detail: 'Endoscopic band ligation at the first endoscopy.' },
       { day: 73, id: 'tips', set: { drugs: { ...vasoOff, carvedilol: false }, tips: { on: true, d: factValue('tips.stent.default') } },
-        detail: `Pre-emptive, within ${factText('tips.window.max')} of the bleed: a patient at high risk of rebleeding. The beta-blocker is not needed with a TIPS.` },
+        detail: `Preemptive, within ${factText('tips.window.max')} of the bleed: a patient at high risk of rebleeding. The beta-blocker is not needed with a TIPS.` },
     ],
-    story: 'On carvedilol from Day {carvedilol}, the patient bled on Day {bleed}. A vasoactive drug and a band the same day, then a pre-emptive TIPS on Day {tips}.',
+    story: 'On carvedilol from Day {carvedilol}, the patient bled on Day {bleed}. A vasoactive drug and a band the same day, then a preemptive TIPS on Day {tips}.',
     path: 'Carvedilol, a bleed, banding, TIPS',
     state: ['tips', 'ppg', 'meds'],
     // (the case: an HVPG and a stiffness for the gradient crossing 10, the scope for the varices and the bleed, the pressure along the circuit and the stent's Doppler at the TIPS)
@@ -87,15 +87,15 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'],
     settle: 14,
     steps: [
-      { day: 3, id: 'diur1', note: { title: 'Diuretics at the starting dose', detail: `${cap(diureticRung(0))}, with a sodium-restricted diet. The belly does not shrink.`, sev: 'info' } },
+      { day: 3, id: 'diur1', note: { title: 'Diuretics at the starting dose', detail: `${cap(diureticRung(0))}, with a sodium-restricted diet. The abdomen does not get smaller.`, sev: 'info' } },
       { day: 12, id: 'diur2', note: { title: 'Diuretic doses doubled', detail: `${cap(diureticRung(1))}, the same ${DIURETICS.ratio} ratio. The weight does not fall.`, sev: 'info' } },
       { day: 21, id: 'diur3', note: { title: 'Maximum diuretic doses', detail: `${cap(diureticRung(2))}, the most that can be given. The fluid still does not give way.`, sev: 'caution' } },
       { day: 35, id: 'tap1', act: 'paracentesis' },
-      { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first tap, on the maximum diuretic doses.` },
+      { day: 65, id: 'tap2', act: 'paracentesis', detail: `The fluid was back within ${DIURETICS.refractoryWeeks} weeks of the first paracentesis, on the maximum diuretic doses.` },
       { day: 95, id: 'tap3', act: 'paracentesis', detail: `Back within ${DIURETICS.refractoryWeeks} weeks again, on the maximum diuretic doses.` },
       {
         day: 110, id: 'tips', set: { tips: { on: true, d: factValue('tips.stent.default') } },
-        detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every tap, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.`,
+        detail: `The fluid came back within ${DIURETICS.refractoryWeeks} weeks of every paracentesis, on ${diureticRung(2)}: refractory ascites. A TIPS is considered, with transplant.`,
       },
     ],
     story: 'Diuretics from the start, raised to the maximum by Day {diur3}, and the fluid still came back within four weeks of each large tap with albumin: '
@@ -118,7 +118,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['thr:'],
     steps: [
       { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once, and kept up while the clot clears.' },
-      { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale signs.', sev: 'danger' } },
+      { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale marks.', sev: 'danger' } },
     ],
     story: 'A fresh clot in the main portal vein. Anticoagulation from Day {anticoag}; the clot slowly clears and the pressure comes down.',
     path: 'Anticoagulation, the clot clears',
@@ -189,7 +189,7 @@ export const COURSES: readonly Course[] = [
     id: 'hist-bleed-tips', name: 'Bleed, TIPS in 24 hours', group: 'After a bleed', where: 'Varices and banding',
     chapters: [{ label: 'Before the bleed' }, { at: 'bleed', label: 'The bleed' }, { at: 'tips', label: 'After the TIPS' }, { at: 'confusion', label: 'Confusion, treated' }],
     preset: 'cirr-decomp', days: 150,
-    // (the first decompensation is the bleed: Child-Pugh B, a year of disease, little fluid under diuretics: severity 75%, albumin 3.1)
+    // (the first decompensation is the bleed: Child–Pugh B, a year of disease, little fluid under diuretics: severity 75%, albumin 3.1)
     start: { patch: { cirrhosis: 0.75, albumin: 3.1 }, days: 365 },
     quiet: ['albumin'], settle: 8,
     steps: [
@@ -198,14 +198,14 @@ export const COURSES: readonly Course[] = [
         detail: `${vasoDetail('A vasoactive drug until the TIPS:')} A restrictive transfusion (hemoglobin ${factText('hb.transfuse.target')}) alongside.` },
       { day: 10, id: 'band', act: 'band',
         detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}: a spurting varix, banded. `
-          + 'Active bleeding at endoscopy in a Child-Pugh B patient is a reason for a pre-emptive TIPS.' },
+          + 'Active bleeding at endoscopy in a Child–Pugh B patient is a reason for a preemptive TIPS.' },
       { day: 11, id: 'tips', set: { drugs: vasoOff, tips: { on: true, d: factValue('tips.stent.default') } },
         detail: `A covered ${factText('tips.stent.default')} TIPS within ${factText('tips.within-24-hours')} of the bleed `
-          + `(Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child-Pugh B patient who was bleeding at endoscopy. `
+          + `(Baveno VIII: within ${factText('tips.window.max')}, the sooner the better) for a Child–Pugh B patient who was bleeding at endoscopy. `
           + 'The vasoactive drug stops; no beta-blocker is needed with a TIPS.' },
       { day: 45, id: 'confusion', note: { title: 'Confusion after the TIPS', detail: `Hepatic encephalopathy, grade 2, in the first weeks: lactulose, titrated to two or three soft stools a day. The stent stays at ${factText('tips.stent.default')} because it cleared.`, sev: 'caution' } },
     ],
-    story: 'A first variceal bleed, Child-Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day {bleed}, a covered TIPS on Day {tips}. Confusion on Day {confusion} cleared with lactulose.',
+    story: 'A first variceal bleed, Child–Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day {bleed}, a covered TIPS on Day {tips}. Confusion on Day {confusion} cleared with lactulose.',
     path: 'Bleed, band, TIPS the next day',
     state: ['tips', 'ppg', 'ascites'],
     // (the confusion is the gut's blood going round the liver through the stent: the slides' own first-pass shot of the liver, as the encephalopathy deck takes it)
@@ -273,7 +273,7 @@ export const COURSES: readonly Course[] = [
     steps: [
       { day: 20, id: 'bleed', act: 'bleed' },
       { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Four days.` },
-      { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the block is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
+      { day: 20, id: 'band', act: 'band', detail: 'Banding at endoscopy: large varices, and no cirrhosis on the biopsy. The HVPG is normal because the obstruction is before the sinusoids, and it says nothing of the bleeding risk (Baveno VIII).' },
       { day: 24, id: 'carvedilol', set: { drugs: { ...vasoOff, carvedilol: true } }, detail: `Secondary prophylaxis: a beta-blocker with banding, ${factText('carvedilol.dose-12p5-mg')} a day.` },
       { day: 48, id: 'band2', act: 'band', detail: `Banding again, ${BLEED.evl.interval}, until the varices are gone.` },
       { day: 76, id: 'band3', act: 'band', detail: `The third session: the varices are small and the program ends. Endoscopy again at ${factText('endoscopy.range-3-to-6-months')}, then every year.` },
@@ -327,12 +327,12 @@ export const COURSES: readonly Course[] = [
     preset: 'csph', days: 330, init: { cirrhosis: 0.65 },
     ramps: [{ key: 'gestation', from: 30, to: 254, a: 6, b: 38 }],
     quiet: ['cirrhosis', 'gestation'],
-    // (nobody can scope before the second trimester: the varices' large size and red wale signs, which the model raises as the blood volume grows, are known at the screening endoscopy, 18 weeks)
+    // (nobody can scope before the second trimester: the varices' large size and red wale marks, which the model raises as the blood volume grows, are known at the screening endoscopy, 18 weeks)
     steps: [
       { day: 30, id: 'preg', set: { gestation: 6 }, label: 'Pregnant', detail: 'Compensated cirrhosis, a planned pregnancy. The varices are not scoped in the first trimester.' },
       {
         day: 114, id: 'egd', scope: true,
-        note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale signs.', sev: 'danger' },
+        note: { title: 'Screening endoscopy', detail: 'The first look at the varices, in the second trimester, with sedation and fetal monitoring: large varices with red wale marks.', sev: 'danger' },
       },
       { day: 114, id: 'prop', set: { drugs: { propranolol: true } },
         detail: `Propranolol, ${factText('propranolol.dose-20-mg')} twice a day, raised to a heart rate of 55 to 60. It is the usual beta-blocker in pregnancy.` },
@@ -341,7 +341,7 @@ export const COURSES: readonly Course[] = [
         day: 191, id: 'third',
         note: {
           title: 'Pressure climbing, no scope now', sev: 'danger',
-          detail: 'The blood volume peaks in the third trimester and the gradient is back over 12, so bleeding is more likely. '
+          detail: 'The blood volume peaks in the third trimester and the gradient is back over 12 mmHg, so bleeding is more likely. '
             + 'No scope until after the delivery: the propranolol stays at the full dose. '
             + 'Plan a short second stage, and scope again about 6 weeks after the delivery.',
         },
@@ -364,7 +364,7 @@ export const COURSES: readonly Course[] = [
     preset: 'rhf', days: 300, init: { cirrhosis: 0.2 },
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
-      { day: 20, id: 'diur', set: { diuretics: true }, detail: 'A loop diuretic with spironolactone for the fluid. The liver is congested by the failing right heart, not blocked.' },
+      { day: 20, id: 'diur', set: { diuretics: true }, detail: 'A loop diuretic with spironolactone for the fluid. The liver is congested by the failing right heart, not obstructed.' },
       { day: 120, id: 'hf', set: { tr: 0.15, contractility: 0.8 }, label: 'Tricuspid repair and heart failure treatment', detail: 'A transcatheter repair of the tricuspid valve, and treatment of the failing heart: the right atrial pressure falls and the liver decongests.' },
     ],
     story: 'Years of right heart failure and tricuspid regurgitation have congested the liver. Diuretics from Day {diur}, a tricuspid repair on Day {hf}. The HVPG stays normal throughout: both wedged and free pressures are high.',

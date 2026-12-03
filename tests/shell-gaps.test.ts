@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import { holdsAll, loadedAssets, offerReload, UPDATE_TOAST } from '../src/pwa/register.ts';
 import { decideKey } from '../src/ui/keys/keymap.ts';
 import { radius, HOLD_MS, VEIL } from '../src/ui/deck/laser.ts';
-import { claims } from '../src/parity/b1.ts';
 import { useUi } from '../src/ui/ui-store.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -84,10 +83,3 @@ test('the laser is the 2D spotlight: R is min(W, H) x 0.09 between 50 and 100 px
   assert.ok(!/\.style\.(left|top) =/.test(laser), 'only transform and opacity move per pointer event');
 });
 
-test('the parity claims say what the code does: Help pages, the shortcuts of a talk, Treat and Tests on the bars', () => {
-  const by = new Map(claims.map((c) => [c.id, c.wired]));
-  for (const id of ['help:About the model', 'help:References', 'help:Privacy', 'topbar:btnTreat', 'topbar:tabInstruments', 'bottombar:Treat', 'bottombar:Tests',
-    'shortcut:While presenting/Number, then Enter', 'shortcut:While presenting/G', 'shortcut:While presenting/P', 'shortcut:While presenting/B or .', 'shortcut:While presenting/F', 'shortcut:While presenting/L',
-    'shortcut:Change the view/I', 'shortcut:Change the view/T']) assert.equal(by.get(id), true, id);
-  assert.equal(by.has('shortcut:Run the model/J'), false, 'J (Inject dye) is gone with the dye feature (docs/approved/dye.md): no row in the shortcut list, so no claim');
-});

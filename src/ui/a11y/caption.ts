@@ -53,7 +53,7 @@ export function caption(f: CaptionFrame | null | undefined, { scenario = true, l
   const flow = jf.none ? 'no portal flow' : jf.stasis ? (jf.reversed ? 'sluggish, reversed portal flow' : 'sluggish portal flow')
     : jf.reversed ? 'flow reversed, away from the liver' : 'flow toward the liver';
   const e: string[] = [];
-  if (m.varix?.present) e.push(`${m.varix.grade.label === 'None' ? 'banded' : m.varix.grade.label.toLowerCase()} varices${m.varix.redWale ? ' with red wale signs' : ''}`);
+  if (m.varix?.present) e.push(`${m.varix.grade.label === 'None' ? 'banded' : m.varix.grade.label.toLowerCase()} varices${m.varix.redWale ? ' with red wale marks' : ''}`);
   if (m.ascites && m.ascites.grade > 0) e.push(`${fmt(m.ascites.volume / 1000, 1)} L ascites`);
   e.push(flow);
   const tail = e.join(', ');

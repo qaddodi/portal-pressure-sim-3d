@@ -122,7 +122,7 @@ test('the frames: the case\'s line, the cut-offs\' names, the key and the axis w
       const cs = courseFrame({ tool: COURSE_TOOL, ser: courseSeriesSpecimen() }, c);
       judge(cs.frame, look, { onCard: false });
       const cw = words(cs.frame);
-      assert.ok(cw.includes('Weeks after the tap') && cw.includes('Tap') && cw.includes('1.5 L') && cw.includes('5 L'));
+      assert.ok(cw.includes('Weeks after paracentesis') && cw.includes('Paracentesis') && cw.includes('1.5 L') && cw.includes('5 L'));
       assert.ok(cw.includes('Diuretics') || cs.G.keyRow, 'each treatment is named at its line\'s end, or in the key row');
       judge(courseFrame({ tool: COURSE_TOOL, ser: null }, c).frame, look, { onCard: false });
     }

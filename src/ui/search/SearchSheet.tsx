@@ -86,7 +86,7 @@ export function SearchSheet() {
   // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
   // 2D palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-foot), on the 2D stylesheet; the shell's layer is its backdrop
   return (
-    <Dialog id="search" size="l" open={open} label="Command palette" onCancel={cancel} initialFocus={input} className="pal">
+    <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">
       <div className="pal-top">
         <Icon n="search" className="pal-ic" />
         <Field ref={input} className="pal-input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder={UI.search.placeholder[phone ? 0 : 1]} aria-label={UI.topbar.find((t) => t.id === 'btnPalette')!.label!}

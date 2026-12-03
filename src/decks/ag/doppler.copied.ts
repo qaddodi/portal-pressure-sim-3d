@@ -377,7 +377,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "kicker": "Outflow",
    "site": "cardiac",
    "title": "Pulsatile portal flow points to the right heart",
-   "line": "Portal vein flow is pulsatile, in phase with the hepatic vein below it. A pulsatility index, (Vmax − Vmin) / Vmax, of {>=0.30} is mildly abnormal, and many centres use ≥0.5; this index and its cut-off are not in Baveno VIII. Right atrial pressure is {ra} and the HVPG stays {hvpg}.",
+   "line": "Portal vein flow is pulsatile, in phase with the hepatic vein. A pulsatility index, (Vmax − Vmin) / Vmax, of {>=0.30} is mildly abnormal; many centers use ≥0.5, and Baveno VIII gives no cut-off. Right atrial pressure is {ra} and the HVPG stays {hvpg}.",
    "notes": "In right heart failure, tricuspid regurgitation and constrictive pericarditis, elevated right atrial pressure is transmitted through the sinusoids and portal flow becomes pulsatile; with severe regurgitation it may reverse in systole. A pulsatility index ≥0.50 is severe; it is the same number as the PI the Doppler calipers print. The HVPG is normal because the wedged and free hepatic venous pressures (WHVP, FHVP) rise together. A dilated IVC and hepatic veins point to the heart, not the liver. The narrow trace below the portal vein is the right hepatic vein.",
    "ask": [
     "Pulsatile portal flow with a normal HVPG: where is the resistance?",

@@ -3,8 +3,8 @@
 import type { Deck, Slide } from '../../decks/schema.ts';
 
 // ── the level tab ──
-/** The level names (2D decks.js SITE_TAGS); `pvt` (portal vein thrombosis) is the pre-hepatic level. */
-export const SITE_TAGS: Record<string, string> = { pre: 'Pre-hepatic', pvt: 'Pre-hepatic', presin: 'Presinusoidal', sin: 'Sinusoidal', postsin: 'Postsinusoidal', post: 'Post-hepatic', cardiac: 'Cardiac' };
+/** The level names (2D decks.js SITE_TAGS); `pvt` (portal vein thrombosis) is the prehepatic level. */
+export const SITE_TAGS: Record<string, string> = { pre: 'Prehepatic', pvt: 'Prehepatic', presin: 'Presinusoidal', sin: 'Sinusoidal', postsin: 'Postsinusoidal', post: 'Posthepatic', cardiac: 'Cardiac' };
 export interface SiteTag {
   site: string; name: string;
   /** the level rail names it (a phone held upright, where the rail is hidden, shows the tab) */
@@ -34,10 +34,10 @@ export function tabOf(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also'
 
 // ── the level rail ──
 /** The six levels along the route, portal vein to heart (2D presenter-cards.js SITES). The middle three are inside the liver. */
-export const RAIL_LEVELS: readonly (readonly [string, string])[] = [['pre', 'Pre-hepatic'], ['presin', 'Presinusoidal'], ['sin', 'Sinusoidal'], ['postsin', 'Postsinusoidal'], ['post', 'Post-hepatic'], ['cardiac', 'Cardiac']];
+export const RAIL_LEVELS: readonly (readonly [string, string])[] = [['pre', 'Prehepatic'], ['presin', 'Presinusoidal'], ['sin', 'Sinusoidal'], ['postsin', 'Postsinusoidal'], ['post', 'Posthepatic'], ['cardiac', 'Cardiac']];
 /**
  * A level's name as the rail sets it: "Presinusoidal" and "Postsinusoidal" carry a soft hyphen after their prefix, so a column too narrow for the whole word breaks it
- * "Pre-" over "sinusoidal" (the names read straight, owner 27 Nov, L11); "Pre-hepatic" and "Post-hepatic" break at their own hyphen.
+ * "Pre-" over "sinusoidal" (the names read straight, owner 27 Nov, L11); "Prehepatic" and "Posthepatic" break at their own hyphen.
  */
 export const railName = (name: string): string => name.replace(/^(Pre|Post)(?=sinusoidal$)/, '$1\u00AD');
 export interface RailModel { cls: string; label: string; levels: { id: string; name: string; on: boolean }[] }
@@ -48,7 +48,7 @@ export function railOf(s: Pick<Slide, 'rail' | 'site'>): RailModel | null {
   const at = RAIL_LEVELS.findIndex(([id]) => id === mode);
   return {
     cls: `pz-rail${mode === 'all' ? ' all' : at >= 0 ? ' one' : ''}`,
-    label: at >= 0 ? `Resistance: ${RAIL_LEVELS[at]![1]}` : 'Six levels: pre-hepatic, presinusoidal, sinusoidal, postsinusoidal, post-hepatic, cardiac',
+    label: at >= 0 ? `Resistance: ${RAIL_LEVELS[at]![1]}` : 'Six levels: prehepatic, presinusoidal, sinusoidal, postsinusoidal, posthepatic, cardiac',
     levels: RAIL_LEVELS.map(([id, name], i) => ({ id, name, on: i === at })),
   };
 }

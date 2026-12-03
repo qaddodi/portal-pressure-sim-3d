@@ -39,14 +39,14 @@
   "fibro": 4
  },
  "src/ui/styles/app-06-plate.css": {
-  "doppler": 58,
+  "doppler": 57,
   "abdomen": 2,
   "ir": 97
  },
  "src/ui/styles/app-08-cards.css": {
   "doppler": 25,
   "endo": 96,
-  "abdomen": 199,
+  "abdomen": 198,
   "ir": 6,
   "fibro": 7
  },

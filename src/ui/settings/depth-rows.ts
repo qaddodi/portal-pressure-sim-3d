@@ -4,14 +4,14 @@ import type { DepthKey } from '../../state/settings.ts';
 
 export interface DepthRow { key: DepthKey; label: string; hint: string; icon: string; /** The hint on a device that asks before it reads its motion (iOS). */ hintAsk?: string }
 export const DEPTH_ROWS: readonly DepthRow[] = [
-  { key: 'organDepth', label: 'Organ depth', hint: 'Soft light and shade on the organs', icon: 'liver' },
+  { key: 'organDepth', label: 'Organ depth', hint: 'Soft light and shade on the organs', icon: 'shade' },
   {
-    key: 'tilt', label: 'Gentle tilt', hint: 'The figure leans a few degrees as you tilt the device', icon: 'layers',
+    key: 'tilt', label: 'Gentle tilt', hint: 'The figure leans a few degrees as you tilt the device', icon: 'tilt',
     hintAsk: 'The figure leans a few degrees as you tilt the device. Your device asks before it shares its motion',
   },
-  { key: 'dof', label: 'Depth of field', hint: 'Softens the far side in the liver dive (laptop only)', icon: 'layers' },
-  { key: 'fluidSurface', label: 'Living fluid', hint: 'Ascites with soft edges, a rippling surface and a pale rim (off: a plain, still surface)', icon: 'layers' },
-  { key: 'deviceShadow', label: 'Device shadows', hint: 'A soft shadow under catheters and scopes, on the tissue beneath (off: no shadow)', icon: 'layers' },
+  { key: 'dof', label: 'Depth of field', hint: 'Softens the far side in the liver dive (laptop only)', icon: 'aperture' },
+  { key: 'fluidSurface', label: 'Living fluid', hint: 'Ascites with soft edges, a rippling surface and a pale rim (off: a plain, still surface)', icon: 'wave' },
+  { key: 'deviceShadow', label: 'Device shadows', hint: 'A soft shadow under catheters and scopes, on the tissue beneath (off: no shadow)', icon: 'shadow' },
 ];
 
 /** Auto detail (N1): 3D only, so it is not in the 2D parity table. It sits under the Figure detail steps it works with. */

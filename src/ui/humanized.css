@@ -44,7 +44,6 @@
 .pz-nm { width: auto; height: auto; border: 0; border-radius: 0; vertical-align: baseline; color: var(--text-3); font-size: .85em; font-weight: 600; }
 .pz-nm::before { content: "n/a"; }
 /* the key's numbered ring (.pzk-n): the numeral alone */
-.pzk-n { width: auto; height: auto; border: 0; border-radius: 0; }
 
 /* ── numbered step circles (.ms-dot of the HVPG steps, .hvpg-steps li::before, the instrument tabs' order badge): the numeral in the accent's ink, bold where it is the step now ── */
 .ms-dot { width: auto; height: auto; border: 0; border-radius: 0; display: inline; font-size: inherit; }
@@ -68,11 +67,9 @@
 /* ═══ Plan 39: the pills the name-based test could not see (Audit 5, finding 3). Counts are a number, tags are their word in its tone, choices are plain words, notes are a rounded glass box. ═══ */
 
 /* ── counts (History in the play bar and the top bar, Changes in Treat): just the number beside its word, in the quiet ink; no fill, no ring ── */
-.tl-hc:not(:empty), .tb-act .tb-hc, .section > summary .count, .section > summary .fd-count { background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.tl-hc:not(:empty), .tb-act .tb-hc { min-width: 0; padding-inline: 0; }
+.section > summary .count, .section > summary .fd-count { background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .section > summary .count, .section > summary .fd-count { padding: 0; }
 /* the dock's count sat as a badge on the clock's corner: the number alone there, in the text colour with the labels' halo so it reads over the icon */
-.vdock .tl-hc:not(:empty) { color: var(--text); -webkit-text-stroke: 3px var(--surface); paint-order: stroke fill; stroke-linejoin: round; }
 
 /* ── tags: the word itself in its tone, weight 600 (as .hp-chip) ── */
 .pzc-hint { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--accent-ink, var(--accent)); font-weight: 600; }

@@ -17,7 +17,6 @@
 #labels .lb.term .lb-name, #labels .lb.term .lb-val, #labels .lb.term .lb-unit, #labels .lb.term .lb-delta { fill: var(--term); }
 #labels .lb.term .lb-name { font-weight: 700; }
 /* A slide that lights terms: the stations it does not light, and their leaders, dim to 35 % and keep their places (V-LIT-3). */
-.app.presenting #labels .lb.unlit { opacity: var(--label-dim); }
 .app.presenting #labels .lb { animation: crossfade var(--d-surface) var(--ease) backwards; }
 .app.presenting #stageView { touch-action: none; }   /* no browser pan or pinch on the figure; the slide swipe reads touch events */
 .app.presenting .stage-credit { z-index: calc(var(--z-hud) + 1); }   /* over the slide's veil (outline slides); src/ui/credit.js keeps it clear of the cards */   /* (set with the black screen's own .on, presenter.js toggleBlack) */
@@ -237,7 +236,7 @@
 .pz-causes .pz-sub { display: inline; margin: 0 .5em 0 0; }   /* (a laptop or tablet pair still too tall at Compact: the line goes before the data card is cut off, presenter.js squeeze) */
 /* The six levels, portal vein to heart. */
 .pz-rail { --rp: .2em; position: relative; padding: 1.6em var(--rp) 0; font-size: var(--s-cap); }
-/* (--rp: side room so the block round the end bars (pre-hepatic, cardiac) is never clipped by the card's edge) */
+/* (--rp: side room so the block round the end bars (prehepatic, cardiac) is never clipped by the card's edge) */
 .pz-rail-liver { position: absolute; top: .25em; left: calc(var(--rp) + (100% - 2 * var(--rp)) / 6 + 3px); width: calc((100% - 2 * var(--rp)) / 2 - 6px); height: .95em; display: flex; align-items: flex-start; }
 /* (The bracket is two arms with the name between them, so the card's frosted glass shows through the label: no box behind it.) */
 .pz-rail-liver i { flex: 1 1 0; align-self: stretch; box-sizing: border-box; min-width: 0; border: 2px solid var(--border-strong); border-bottom: 0; }
@@ -252,7 +251,7 @@
 .pz-rail li > i .pz-rail-blk { position: absolute; left: -.12em; top: 50%; width: calc(100% + .24em); height: 1.25em; translate: 0 -50%; overflow: visible; animation: fade-rise var(--d-surface) var(--ease) .35s both; }
 .pz-rail { container-type: inline-size; }
 /* (the names read straight, centred under their bars, at 12 px at the least: never shrunk to fit (owner, 27 Nov, L11, review 3531bdfa D-D5). A name that does not fit its column breaks at its own hyphen, or at the soft one
-   in "Pre-sinusoidal" and "Post-sinusoidal" (card-fields.ts railName), so the longest piece, "sinusoidal", is all a column must hold: 59 px at 12 px, so every card at least 396 px wide reads straight. Narrower, under the query below, they tilt.) */
+   in "Presinusoidal" and "Postsinusoidal" (card-fields.ts railName), so the longest piece, "sinusoidal", is all a column must hold: 59 px at 12 px, so every card at least 396 px wide reads straight. Narrower, under the query below, they tilt.) */
 .pz-rail .n { display: block; max-width: none; font-size: max(12px, min(1em, calc((100cqw - 25px) / 6 / 7.9))); font-weight: 600; line-height: 1.15; white-space: normal; hyphens: manual; overflow-wrap: normal; text-wrap: balance; color: var(--text-3); }
 .pz-rail.all .n, .pz-rail li.on .n { color: var(--text); font-weight: 600; }
 /* (a card under 396 px cannot hold the longest piece of a straight name: tilt them 60° up from under the bar's centre, at the roles' own caption size, 12 px: the slide's own caption would not fit under six bars.) */
@@ -260,9 +259,9 @@
   .pz-rail ol { --s-cap: calc(var(--t-cap) * var(--ts, 1)); --s-lab: calc(var(--t-lab) * var(--ts, 1)); --s-body: calc(var(--t-body) * var(--ts, 1)); --s-val: calc(var(--t-val) * var(--ts, 1)); --s-big: calc(var(--t-big) * var(--ts, 1)); --s-title: calc(var(--t-title) * var(--ts, 1)); }
   .pz-rail li { position: relative; min-height: 7.8em; }
   .pz-rail .n { position: absolute; top: 1.1em; right: 50%; font-size: var(--s-cap); white-space: nowrap; text-wrap: nowrap; transform-origin: 100% 0; rotate: -60deg; }
-  /* (The first name, "Pre-hepatic", tilts down and to the left of its bar: the six columns start that far in from the card's edge, else its first letters
+  /* (The first name, "Prehepatic", tilts down and to the left of its bar: the six columns start that far in from the card's edge, else its first letters
      run out of the card, Sites and causes 2, 16 Nov 2026. 3.3 caption sizes is half its width; the liver's bracket follows the columns. A rule inside a container query cannot style the container itself, so `--pl` sits on the rail's children: it had sat on
-     .pz-rail, which the query never reaches, and the columns never moved in: Pre-hepatic ran 3 px out on a 1440 x 780 Mac, 19 Nov 2026.) */
+     .pz-rail, which the query never reaches, and the columns never moved in: Prehepatic ran 3 px out on a 1440 x 780 Mac, 19 Nov 2026.) */
   .pz:not(.low) .pz-rail > :is(ol, .pz-rail-liver) { --pl: max(0px, calc((12 * 3.3 * var(--t-cap) * var(--ts, 1) - 100cqw) / 11)); }
   .pz:not(.low) .pz-rail ol { padding-left: var(--pl); }
   .pz:not(.low) .pz-rail-liver { left: calc(var(--rp) + var(--pl) + (100% - 2 * var(--rp) - var(--pl)) / 6 + 3px); width: calc((100% - 2 * var(--rp) - var(--pl)) / 2 - 6px); }
@@ -333,7 +332,6 @@
 .pzt-d { font: 600 var(--s-cap)/1.25 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-3); }
 .pzt-d[data-way="good"] { color: var(--ok-ink); }
 .pzt-d[data-way="bad"] { color: var(--danger-ink); }
-.pz-col { display: block; width: min(100%, 460px); height: auto; overflow: visible; font: 600 var(--s-cap) var(--font-ui); }
 .pz-lapse { display: flex; align-items: center; gap: .8em; font: 600 var(--s-lab)/1.2 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--text-2); }
 /* (The words beside the bar may wrap: "Distal splenorenal shunt (DSRS) → Four months later" is one line nowhere narrower than 352 px, and a nowrap box that wide stood 15 px past
    an iPhone's card with the bar squeezed to nothing. The hidden widest copy (.pzv-s) wraps the same way in the same cell, so the row's height still never changes as the live words do.

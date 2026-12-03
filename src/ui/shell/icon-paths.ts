@@ -1,0 +1,205 @@
+// The app's one icon family (owner's pick 3 Dec 2026, "Build all as shown"; docs/approved/icons.md): every glyph a 24 px grid of
+// stroke paths, drawn 1.8 wide with round caps and joins, inline so nothing loads and nothing flashes in. One meaning per glyph: a use
+// that means something else gets its own drawing, never another glyph's. The comment over each names what it stands for.
+export const ICON_PATHS: Readonly<Record<string, string>> = {
+  // Stenosis (action card)
+  pinch: 'M3 8.5h4.5c2 0 2.5 2.5 4.5 2.5s2.5-2.5 4.5-2.5H21M3 15.5h4.5c2 0 2.5-2.5 4.5-2.5s2.5 2.5 4.5 2.5H21M12 3v4M12 17v4',
+  // Thrombus, splenic vein thrombosis
+  clot: 'M3 7h18M3 17h18M8.5 12c0-1.8 1.4-2.8 3-2.6 1-.9 3.2-.6 3.8.9 1.2.6 1 2.9-.5 3.3-1 1.1-3.3 1-4 .1-1.4 0-2.3-.7-2.3-1.7z',
+  // Fibrosis slider
+  fibrosis: 'M3 6c6 0 9 6 18 6M3 12h18M3 18c6 0 9-6 18-6',
+  // TIPS, DIPS, surgical shunts, Add shunt
+  stent: 'M3.5 8h17M3.5 16h17M4.5 8l2.6 8 2.6-8 2.6 8 2.6-8 2.6 8 2.6-8',
+  // Band ligation
+  band: 'M3 9h18M3 15h18M12 5.5c1.1 0 2 2.9 2 6.5s-.9 6.5-2 6.5-2-2.9-2-6.5.9-6.5 2-6.5z',
+  // BRTO, plug, splenic embolisation
+  occlude: 'M3 9h6.5M14.5 9H21M3 15h6.5M14.5 15H21M9.5 5.5h5v13h-5zM12 5.5v13',
+  // Gastric and esophageal balloon
+  balloon: 'M3 12h4M17 12h4M12 7.5c3.2 0 5 2 5 4.5s-1.8 4.5-5 4.5-5-2-5-4.5 1.8-4.5 5-4.5z',
+  // HVPG tab, Test in IR
+  catheter: 'M7 3v6a4 4 0 0 0 4 4h3.5a3.5 3.5 0 0 1 3.5 3.5V17M18 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+  // Doppler tab and card
+  doppler: 'M8.5 3h7l-1.5 5h-4zM7.5 11.5a6 6 0 0 0 9 0M5 14.5a9.5 9.5 0 0 0 14 0M2.8 17.6a13 13 0 0 0 18.4 0',
+  // Endoscopy tab and endoscope
+  endoscope: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM16.5 8h.01',
+  // Paracentesis, glue injection
+  needle: 'M16 5l3 3-9 9-3-3zM17.5 6.5l2-2M18 3l3 3M8.5 15.5L4 20M13 8l1.5 1.5M11 10l1.5 1.5',
+  // Play, Present, Resume
+  play: 'M8 5.5v13l11-6.5z',
+  // Play (time-lapse)
+  playlapse: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5v7l6-3.5z',
+  // Pause
+  pause: 'M8.5 5.5v13M15.5 5.5v13',
+  // Jump ahead
+  ffwd: 'M4 7l7.5 5L4 17zM12.5 7L20 12l-7.5 5z',
+  // Undo
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  // Redo
+  redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  // From readings (work backward)
+  rewind: 'M3.5 12a8.5 8.5 0 1 0 2.5-6M3 3.5V8h4.5M12 8v4l3 2',
+  // Histories tab
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  // Reset a setting, Reset everything
+  reset: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4',
+  // Show menu
+  layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
+  // Tests
+  gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M6.5 9.5l1 1M12 6.5V8M17.5 9.5l-1 1',
+  // Treat, diuretics
+  pill: 'M8.5 15.5l7-7a3.5 3.5 0 0 1 5 5l-7 7a3.5 3.5 0 0 1-5-5zM12 12l4 4',
+  // Settings
+  gear: 'M18.31 10.05L20.8 10.12L20.8 13.88L18.31 13.95L17.84 15.08L19.55 16.9L16.9 19.55L15.08 17.84L13.95 18.31L13.88 20.8L10.12 20.8L10.05 18.31L8.92 17.84L7.1 19.55'
+    + 'L4.45 16.9L6.16 15.08L5.69 13.95L3.2 13.88L3.2 10.12L5.69 10.05L6.16 8.92L4.45 7.1L7.1 4.45L8.92 6.16L10.05 5.69'
+    + 'L10.12 3.2L13.88 3.2L13.95 5.69L15.08 6.16L16.9 4.45L19.55 7.1L17.84 8.92zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  // Search
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2',
+  // Card settings, figure presets, Advanced physiology
+  sliders: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1M15 5v4M9 10v4M17 15v4',
+  // Chart
+  chart: 'M4 4v16h16M8 15l3.5-4 3 2.5L19 8',
+  // Compare
+  compare: 'M3.5 5.5h17v13h-17zM12 5.5v13M8.5 10l-2 2 2 2M15.5 10l2 2-2 2',
+  // Zoom into the sinusoid
+  explore: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8M7.5 10.5h6M10.5 7.5v6',
+  // Present tab, presenter view
+  projector: 'M3.5 4.5h17v11h-17zM9 20h6M12 15.5V20',
+  // Patients tab
+  scenario: 'M6 3.5v5a4 4 0 0 0 8 0v-5M10 12.5v1.5a4 4 0 0 0 8 0v-2M18 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  // Profile tab
+  activity: 'M3 12h4l2.5-6 4 12 2.5-6H21',
+  // Readouts tab
+  grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  // Guide
+  book: 'M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13',
+  // Help
+  help: 'M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.1 1-1.1 1.8M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  // About, notes, more about a row
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.01',
+  // Privacy
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  // Send feedback
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  // Copy link
+  share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  // Print notes
+  print: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z',
+  // Import, download
+  download: 'M12 4v11M8 11l4 4 4-4M5 20h14',
+  // Capture screen
+  camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  // Why
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  // Pressures (labels)
+  tag: 'M4 4h8l8.5 8.5-8 8L4 12zM8.5 7.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z',
+  // Zoom in, add, more
+  plus: 'M12 5v14M5 12h14',
+  // Zoom out, less
+  minus: 'M5 12h14',
+  // Turn the circuit upright
+  rotate: 'M4 11h9v9H4zM8 6.5c4.5-2 10 .5 11 6M16.5 10.5l2.5 2.5 2-3',
+  // Fit the figure
+  fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9.5 9.5h5v5h-5z',
+  // Full screen, enlarge a card
+  fullscreen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  // Shrink a card
+  shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  // Close a surface, End talk
+  close: 'M6 6l12 12M18 6L6 18',
+  // Chosen, done
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  // Open a list
+  'chev-down': 'M6 9l6 6 6-6',
+  // Next, go in
+  'chev-right': 'M9 6l6 6-6 6',
+  // Previous
+  'chev-left': 'M15 6l-6 6 6 6',
+  // Back to the card
+  'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
+  // Menu
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  // More views
+  more: 'M6 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM18 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z',
+  // Cirrhosis, liver, FibroScan pane
+  liver: 'M3 8.5c3-3 11-3.5 16.5-2.5 1.5.3 1.8 1.8.6 2.8-2.6 2.2-6.5 5.5-10.5 7.6-2.7 1.4-5 .6-6.1-1.6C2.4 12.8 2 10 3 8.5z',
+  // A vein (recruited, present, left gastric, short gastric, splenic)
+  vessel: 'M12 21v-7.5M12 13.5C12 9 8.5 7 6 3.5M12 13.5c0-3.5 3-6 6-8.5',
+  // Heart sliders
+  heart: 'M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z',
+  // Zones layer
+  zones: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
+  // Lymph layer
+  lymph: 'M12 3.5s5 5.4 5 8.8a5 5 0 0 1-10 0c0-3.4 5-8.8 5-8.8zM4 20c2.7-1.5 5.3 1.5 8 0s5.3-1.5 8 0',
+  // Collaterals layer
+  route: 'M6 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.5 14.5c1.5-3 3.5-4 5-4.5s3-1 4-2.5',
+  // Bile layer (albumin moves to its own tube)
+  drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z',
+  // FibroScan (tab and verb)
+  fibroscan: 'M9.5 3h5v8a2.5 2.5 0 0 1-5 0zM12 13.5V16M4 20h16M8 17.5c2.7-1.3 5.3-1.3 8 0',
+  // Show frame rate, frame breakdown
+  frames: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4',
+  // A stop's other looks (fallback)
+  view: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  // Blur effect
+  glass: 'M4 4h16v16H4zM8 15l7-7M11 17l6-6',
+  // Sharp while moving
+  motion: 'M16.5 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 8h6M2.5 12h6.5M3 16h6',
+  // Gentle tilt
+  tilt: 'M9 4h6v16H9zM5 8a7 7 0 0 0 0 8M19 8a7 7 0 0 1 0 8',
+  // Depth of field
+  aperture: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.3 3.3L9.7 11M20.4 8.5h-8.9M18.6 17.5L14 9.8M9.7 20.7l4.6-7.7M3.6 15.5h8.9M5.4 6.5l4.6 7.7',
+  // Living fluid
+  wave: 'M3 10c3-2 6 2 9 0s6-2 9 0M3 15c3-2 6 2 9 0s6-2 9 0',
+  // Device shadows
+  shadow: 'M9 4h8v8H9zM9 12l-5 7h8.5l4.5-7',
+  // Organ depth
+  shade: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM7.5 10a5 5 0 0 1 3-3.2',
+  // Organ names (labels)
+  letters: 'M3.5 19L8.5 6l5 13M5.4 14.5h6.2M20 12.5V19M17.5 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  // Keyboard shortcuts
+  keyboard: 'M3 6h18v12H3zM6.5 10h1M10.5 10h1M14.5 10h1M8 14h8',
+  // Capture this talk
+  deck: 'M8 4h12v11H8zM4.5 8v11.5H16M10.5 12.5l2.5-3 2 2.5 1.5-1.5 1.5 2',
+  // Touch (Help)
+  touch: 'M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V9a1.5 1.5 0 0 1 3 0v2M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.4a1.5 1.5 0 0 1 2.4-1.8L9 16',
+  // Tutorial
+  learn: 'M12 5L2.5 9.5 12 14l9.5-4.5zM6.5 11.5V16c3 2.2 8 2.2 11 0v-4.5M21.5 9.5v5',
+  // Trials tab
+  trials: 'M9.5 3h5M10 3v6l-5 9.5a1.5 1.5 0 0 0 1.3 2.5h11.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3M7.5 15h9',
+  // References
+  refs: 'M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 11.5h7M9 15h7M9 18.5h4',
+  // Doppler sweep window
+  timer: 'M12 7.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM12 11v3l2 1.5M10 3h4M12 3v4.5M18 7l1.5-1.5',
+  // Pregnancy (weeks)
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4',
+  // Restart (play bar)
+  restart: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M10.5 9v6l4.5-3z',
+  // Spleen
+  spleen: 'M7 19c-3-3-3-9 1-12.5S17 3 19 5.5s-1 5-3.5 6.5c-1.5 1 0 3.5-1.5 5.5S9.5 21 7 19z',
+  // Serum albumin
+  tube: 'M9 3h6M10 3v14a2 2 0 0 0 4 0V3M10 11h4',
+  // Open the lobule view
+  'lobule-hex': 'M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',
+  // Copy
+  copy: 'M9 9h10v11H9zM15 9V5H5v11h4',
+  // Cards
+  cards: 'M9.5 3.5h7.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5A2.5 2.5 0 0 1 7 15V6a2.5 2.5 0 0 1 2.5-2.5zM4.5 7.5v10a2.5 2.5 0 0 0 2.5 2.5h9',
+  // Case bar: back a stop
+  'skip-back': 'M6 5v14M19 5.5v13L9 12z',
+  // Case bar: next stop
+  'skip-next': 'M18 5v14M5 5.5v13L15 12z',
+  // Look closer: a view
+  'scope-ring': 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  // Look closer: the circuit
+  'circuit-map': 'M5 7h14M5 17h14M5 7v10M19 7v10',
+  // Look closer: the anatomy
+  'body-fig': 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 9h8l-1 6h-2l-1 6-1-6H9z',
+  // Stop recording
+  stop: 'M7 7h10v10H7z',
+  // Remove, take down
+  remove: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
+};
+
+/** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */
+export const ICON_STROKE = 1.8;
+export const hasIcon = (n: string): boolean => Object.prototype.hasOwnProperty.call(ICON_PATHS, n);

@@ -5,8 +5,8 @@ export const UI = {
  "topbar": [
   {
    "id": "btnMenu",
-   "label": "Menu: presentations and patients",
-   "title": "Presentations and patients",
+   "label": "Menu: presentations, patients and histories",
+   "title": "Presentations, patients and histories",
    "text": "Healthy"
   },
   {
@@ -160,25 +160,25 @@ export const UI = {
   ]
  },
  "guide": {
-  "lede": "A living model of the portal circulation. Every pressure, flow, collateral and varix comes out of one lumped-parameter hemodynamic model. Nothing is scripted: change a resistance and watch the consequences propagate.",
+  "lede": "A living model of the portal circulation. Every pressure, flow, collateral and varix comes out of one model of the portal circulation. Nothing is scripted: change a resistance and watch what follows.",
   "entries": [
    {
     "title": "Act on the anatomy",
-    "text": "Click any vessel or organ. A card opens beside it with what you can do there: narrow or thrombose a vein, make the liver cirrhotic, band varices, start a shunt."
+    "text": "Tap or click any vessel or organ. A card opens beside it with what you can do there: narrow or thrombose a vein, make the liver cirrhotic, band varices, start a shunt."
    },
    {
     "title": "One timeline",
-    "text": "Play runs the heartbeat-scale model; +1 wk, +1 mo and +6 mo jump the disease ahead. Every change is a marker you can go back to, or compare from."
+    "text": "Play runs the heartbeat-scale model; +1 wk, +1 mo and +6 mo jump the disease ahead. Every change you make is listed in the Chart’s Story, where you can go back to it or compare from it."
    },
    {
     "title": "Ask “Why?”",
-    "text": "Click any readout for a causal breakdown of what is driving it, change by change."
+    "text": "Tap or click any readout for a causal breakdown of what is driving it, change by change."
    }
   ],
   "presentIntro": "A presentation clicker sends the same keys. On a touch screen, swipe sideways on the slide to go on or back.",
   "reading": [
-   "Veins are colored by mean pressure on a perceptually uniform scale (0–30 mmHg), and the legend names the unit once. A label gives a station’s value. Select the station, color by Change or compare with an earlier moment to see ▲ / ▼, the change from healthy, shown from 5 mmHg. Arteries are thinner, in a fixed red.",
-   "Chevrons (Blood menu) point the way blood moves in each vessel, orange where the flow is reversed. Smoke marks stagnant blood in a large vein. Coloring the vessels by blood origin shows where blood comes from. Dotted vessel outlines are closed potential collaterals.",
+   "Veins are colored by mean pressure on one steady scale (0–30 mmHg), and the legend names the unit once. A label gives a station’s value. Select the station, color by Change or compare with an earlier moment to see ▲ / ▼, the change from healthy, shown from 5 mmHg. Arteries are thinner, in a fixed red.",
+   "Flow arrows (Settings) point the way blood moves in each vessel, orange where the flow is reversed. Coloring the vessels by blood origin shows where blood comes from. Dotted vessel outlines are closed potential collaterals.",
    "Line width follows vessel diameter (compressed, so the venae cavae do not dwarf the portal tree). Watch collaterals and varices swell.",
    "The circuit view is a transit map: pressure falls from left to right; collaterals and shunts run in their own lanes as bypasses."
   ],
@@ -278,12 +278,12 @@ export const UI = {
   },
   {
    "section": "Display",
-   "label": "Figure detail: Less detail",
+   "label": "Figure detail: Less",
    "kind": "step"
   },
   {
    "section": "Display",
-   "label": "Figure detail: More detail",
+   "label": "Figure detail: More",
    "kind": "step"
   }
  ],
@@ -333,7 +333,7 @@ export const UI = {
   {
    "group": "Run the model",
    "keys": "Ctrl/⌘ Z",
-   "what": "Back one change on the timeline (Shift: forward)"
+   "what": "Undo the last change (Shift: redo)"
   },
   {
    "group": "Run the model",
@@ -656,7 +656,7 @@ export const UI = {
    "zoom: Zoom in is off inside the sinusoid view",
    "one Show menu in every view: flow arrows, then collateral routes or the lobule's overlays",
    "phone bottom bar: Treat, Tests, Search, Figure, Settings; a second tap on a tab closes it",
-   "colour legend and lens name show on the top bar and open the lens menu",
+   "color legend and lens name show on the top bar and open the lens menu",
    "play button: press and hold opens the speed menu",
    "Esc closes one thing at a time"
   ]
@@ -953,7 +953,7 @@ export const UI = {
    },
    {
     "group": "Time",
-    "title": "Undo (back one change)",
+    "title": "Undo the last change",
     "kw": "revert back",
     "num": null,
     "hint": ""
@@ -1044,21 +1044,21 @@ export const UI = {
    },
    {
     "group": "View",
-    "title": "Anatomy view",
+    "title": "Open the anatomy",
     "kw": "anatomic",
     "num": null,
     "hint": ""
    },
    {
     "group": "View",
-    "title": "Circuit view",
+    "title": "Open the circuit",
     "kw": "schematic map",
     "num": null,
     "hint": ""
    },
    {
     "group": "View",
-    "title": "Lobule view",
+    "title": "Open the lobule",
     "kw": "microcirculation sinusoid lobule zoom",
     "num": null,
     "hint": ""
@@ -1086,7 +1086,7 @@ export const UI = {
    },
    {
     "group": "App",
-    "title": "Light / dark theme",
+    "title": "Appearance: light or dark",
     "kw": "appearance",
     "num": null,
     "hint": ""
@@ -1128,14 +1128,14 @@ export const UI = {
    },
    {
     "group": "App",
-    "title": "Guide & shortcuts",
+    "title": "Guide and shortcuts",
     "kw": "help keyboard",
     "num": null,
     "hint": ""
    },
    {
     "group": "App",
-    "title": "Copy share link",
+    "title": "Copy link to this view",
     "kw": "url",
     "num": null,
     "hint": ""
@@ -1570,19 +1570,19 @@ export const UI = {
   },
   {
    "id": "pvt-acute",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Acute portal vein thrombosis",
    "days": 0
   },
   {
    "id": "pvt-chronic",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Chronic PVT (cavernous transformation)",
    "days": 240
   },
   {
    "id": "svt",
-   "group": "Pre-hepatic",
+   "group": "Prehepatic",
    "label": "Splenic vein thrombosis (sinistral PH)",
    "days": 180
   },
@@ -1654,13 +1654,13 @@ export const UI = {
   },
   {
    "id": "budd-chiari",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "Budd–Chiari (hepatic vein occlusion)",
    "days": 60
   },
   {
    "id": "ivc-web",
-   "group": "Post-hepatic",
+   "group": "Posthepatic",
    "label": "IVC web",
    "days": 90
   },

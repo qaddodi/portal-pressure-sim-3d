@@ -1,5 +1,5 @@
 // Starts the engine for the app: the worker, the first patient, the clock hand-over.
-import { EngineClient, type WorkerLike } from './client.ts';
+import { EngineClient, linkPage, type WorkerLike } from './client.ts';
 import { sanitizeParams } from './hales/portal/scenario.js';
 import { adoptFrame, patient, resetParamsRev, setParams, useEngine } from './store.ts';
 import { clock } from '../clock/frame.ts';
@@ -24,10 +24,17 @@ export async function bootEngine(worker?: WorkerLike, preset = START_PRESET, wai
   }
   let loaded = false;   // (frames of the default patient, posted before the first patient is loaded, are never adopted)
   client = new EngineClient(worker, {
-    onFrame: (f) => { if (!loaded) return; adoptFrame(f); clock.invalidate('engine-frame'); },
+    // (a frame that arrives while a patient switch is asked and not answered was built for the patient being left: its parameters are not adopted, store.ts adoptFrame)
+    onFrame: (f) => { if (!loaded) return; adoptFrame(f, mine.switching); clock.invalidate('engine-frame'); link?.framed(); },
     onCrash: crashed,
+    after: (fn, ms) => { const id = clock.afterReal(fn, ms, 'engine-stall'); return () => clock.cancel(id); },
+    onStall: (stalled) => useEngine.setState({ stalled }),
   });
   const mine = client;
+  // (the page tells the engine when it is hidden and when it has painted: page-link.ts)
+  const link = typeof document !== 'undefined' && typeof window !== 'undefined'
+    ? linkPage((m) => mine.send(m), document, window, (fn) => { const off = clock.on('tags', () => { off(); fn(); }, 1e6); })
+    : null;
   const late = clock.afterReal(() => mine.crash('The simulation did not answer. Check the connection, then reload.'), waitMs);
   resetParamsRev();   // (a new host counts its setParams from 0)
   client.send({ type: 'init' });

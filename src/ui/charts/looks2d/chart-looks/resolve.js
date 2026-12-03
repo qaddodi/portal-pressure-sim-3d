@@ -15,7 +15,7 @@ import { mixColor, parseCssColor } from '../css-color.js';
 import { D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, cssCurve } from '../ease.js';
 import { LOOKS, HOSTS } from './index.js';
 import { tokensFor as themeTokens } from '../theme-tokens.js';
-import { reduced } from '../motion.js';
+import { reduced } from '../../../tests/copied/motion.copied.js';
 
 const MAGENTA = 'rgb(255, 0, 255)';   // colour-exempt: (a colour or a key the table lacks: seen at once in a dev build)
 const warned = new Set();   // alloc-rare: one entry for each missing key or token, kept

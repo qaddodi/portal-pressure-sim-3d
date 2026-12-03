@@ -168,8 +168,8 @@ export function ContextMenu() {
     close();
     if (id === 'reset') { refitFigure(); return; }
     if (id === 'up') { goToView(view === 'sinusoid' ? 'lobule' : 'anatomic'); return; }
-    if (id === 'lobule') { runFeature('view:lobule', 'Lobule view'); return; }
-    if (id === 'sinusoid') { runFeature('view:sinusoid', 'Sinusoid view'); return; }
+    if (id === 'lobule') { runFeature('view:lobule', 'Open the lobule'); return; }
+    if (id === 'sinusoid') { runFeature('view:sinusoid', 'Open the sinusoid'); return; }
     // the HVPG: the IR card measuring, with the catheter wedged (the case's Look closer asks it the same way, case/look-pane.ts). No stent is handed over: the selection goes first.
     if (id === 'hvpg') { selectStructure(null); void import('../../tests/ir/store.ts').then(({ useIr }) => { useIr.getState().askMeasure(); runFeature('ir', 'HVPG'); }); return; }
     // FibroScan on the organ pointed at (the card's own button opens the instrument on whichever organ it last read)

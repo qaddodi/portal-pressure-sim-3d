@@ -35,7 +35,7 @@ On `?debug`, Tools > **Phone check** (or open `/preview/?debug=check`) walks the
 
 One address, no AI, nothing sent anywhere (`src/ui/debug/audit`). On a Mac, `/preview/?audit` runs the app by itself in an iPhone, an iPad (both ways) and a Mac frame, one after the other (`&sizes=iphone,mac` picks the sizes and starts at once, `&depth=quick` walks three slides a talk). On an iPhone or iPad, `?audit=here` runs that screen at its real size and real GPU. It walks every view, sheet, patient (the collaterals grow, switch off and grow back) and every slide of every talk with Next, and on every step asks the whole page the same questions (`scan.ts`, `scan-judge.ts`; the report lists every check under CHECKS RUN and what no check can see under GAPS): any text, chart, picture or button cut by a clipping ancestor or the screen (a chart past its card is named by the card's title); any two runs of words over each other; anything covered by another element (`elementFromPoint` at five points); text under 12 px as drawn or short of contrast; zero-size or NaN-size things; images that failed to load. It also measures: the screen rules (fit, edge, labels); how long the step took to settle; how long each card and label took to fade in and out (under 70 ms is a snap); the watch rules (flash, pop, size snap, label slide); a mutation ledger over the whole page (`ledger.ts`) that flags any element whose opacity, place or size jumped with nothing easing it, and records every CSS animation and transition (property, planned length, easing, how it ended; under 70 ms on a visible property is flagged); frames a second, hitches over 25 ms and stalls over 50 ms; and console errors and warnings. **Copy report** is extensive: the summary on top, the checks run and the gaps, every finding grouped, an inventory of every kind of animation, and a line for EVERY step (not only the failing ones); **Copy short** is the findings and the worst few; **Copy JSON** is every step with its animation records. It cannot judge taste, and a frame's frame rates are the computer's own GPU. Keep the tab in front until it ends.
 
-If the browser ends the tab, the walk is written down after every step: open the same address again and it **resumes after the last step** and says so in the report (`?fresh=1` forgets it). The report also prints the **kill ledger**: what the page's memory estimate stood at each time the browser ended a tab on this device (the page writes its last moment once a second while it runs, and the next page reads it), so the memory limit can be set from facts. The ledger is local only (`pps.kills` in this browser's storage); nothing is sent.
+If the browser ends the tab, the walk is written down after every step: open the same address again and it **resumes after the last step** and says so in the report (`?fresh=1` forgets it).
 
 ### Stop on a capture keeps everything that was finished
 
@@ -151,7 +151,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `a11y-control-name` | the screen now | Every control has a name: an icon-only button carries an aria-label (WCAG 4.1.2) | `src/ui/shell/TopBar.tsx` |
 | `a11y-colour-cue` | the screen now | Colour is never the only cue: every value shown by colour also has a number, an arrow, a dash pattern or a word (WCAG 1.4.1; docs/accessibility.md) | `src/ui/debug/screen/raw.ts` |
 
-**Words follow US and Baveno VIII usage** (6)
+**Words follow US and Baveno VIII usage** (13)
 
 | Rule | Looks at | Why | Owner file |
 |---|---|---|---|
@@ -159,6 +159,13 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `wording-older-baveno` | the screen now | The guideline is Baveno VIII only, never VII (owner, 18 Nov 2026) | `src/decks/` |
 | `wording-guideline-file` | the screen now | A remark about the authoring source files ("guideline file") is no teaching (production review 28 Nov, P-24) | `src/decks/` |
 | `wording-british` | the screen now | American spelling (US physicians) | `src/decks/` |
+| `wording-lay-belly` | the screen now | Lay word: the abdomen (HUMANIZED-DESIGN section 4, no lay words) | `src/decks/` |
+| `wording-lay-tap` | the screen now | Lay word: say paracentesis, not "the tap" | `src/decks/` |
+| `wording-centre` | the screen now | American spelling: center | `src/decks/` |
+| `wording-preemptive` | the screen now | One spelling: preemptive, as in the talks | `src/decks/` |
+| `wording-child-pugh` | the screen now | One spelling: Child–Pugh with an en dash, as in the talks | `src/decks/` |
+| `wording-could-not` | the screen now | Notes talk to "you", with contractions: "couldn’t", "didn’t" (HUMANIZED-DESIGN section 4) | `src/decks/` |
+| `wording-red-wale` | the screen now | One term: red wale marks (owner, 3 Dec 2026) | `src/decks/` |
 | `wording-no-number` | the screen now | A value that was never worked out never reaches the page (production) | `src/decks/` |
 | `wording-open-token` | the screen now | A {token} the page did not fill never reaches the page (production) | `src/decks/` |
 <!-- /generated -->
@@ -189,8 +196,6 @@ The numbers behind the rules are the owner's standing numbers, each with its dat
 `/preview/?debug` is the real app with a small bar on top. **Browse** lists every view, sheet, slide (by talk) and patient the app has; a tap opens the real thing the way the app opens it, and ◀ ▶ (or `[` and `]`) step through the list. **Tools** holds the look (Light, Soft, Dark, Navy, Black), Freeze (pause the model), Shoot (the bar away for a picture; Esc brings it back), Copy link (the state link of section 3), Check (the rules on the screen in front of you), the Phone and Full checks, **Sweep** and the benches.
 
 **Sweep** opens each specimen in each look you name (`?debug&sweep=slide:hvpg&look=light,dark`, or all five looks with one tap) and ends in one report that names what failed to open, what did not settle and what each rule found. The 2D app's `affected` (the specimens a change touches) is not ported: it needs the 2D app's file-to-card table, so a Sweep here is named by hand.
-
-**The device frame**, `/preview/?debug=frame` (or `&device=iphone|iphone-landscape|ipad|ipad-portrait|mac`): an outer page that does not start the app and holds it in **one** iframe at that device's size, so the app inside lays itself out as that device does. It is a layout preview, not a phone: hover and touch rules, the pixel ratio and the engine are this computer's. One frame at a time (WebKit keeps about 16 WebGL contexts per page). The Turn button holds the device the other way; the address follows, so a copied link reopens the same device.
 
 ## 8. The benches
 
@@ -231,7 +236,7 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?inspect` | preview and local run | Measure | The inspector (src/ui/debug/inspect; ?joins=debug opens it too): an on-screen panel that turns the figure all the way round and changes the joins mode, the junction diagnostics (debug tint, no marks, no ink), the shade mode, the flow marks, the ink, the colours and the wireframe of the tubes and of the skins, and which layers are drawn, live, with Copy. The programs carry its hooks only on a page that asks for it. |
 | `?gl` | everywhere | Measure | Every shader program the app can use, compiled on this device: one line each, green or red, with the driver's own log and Copy (src/debug/gl-check.tsx). Open it once per build on the iPhone, the iPad and the Mac. |
 | `?watch` | preview and local run | Measure | The motion recorder (preview copy or a local run): keeps 20 seconds of camera, label and card numbers, judges them with the motion rules and shows a red dot with the findings (src/ui/debug/watch). |
-| `?debug` | preview and local run | Pages | The debug page (the card gallery, with Report and Full check on its bar; the motion recorder is on by default). ?debug=check is the Phone check, ?debug=full its long walk, ?debug=frame the device frame. |
+| `?debug` | preview and local run | Pages | The debug page (the card gallery, with Report and Full check on its bar; the motion recorder is on by default). ?debug=check is the Phone check, ?debug=full its long walk. |
 | `?gallery` | preview and local run | Pages | The old spelling of ?debug (?gallery&sweep=... runs the Sweep; the sweeps still open it so). (old spelling of ?debug) |
 | `?check` | preview and local run | Pages | The old spelling of ?debug=check, the Phone check (?check=full for the long walk). (old spelling of ?debug=check) |
 | `?sweep` | preview and local run | Pages | The debug page: run the Sweep over these specimens (a list, or affected). |
@@ -255,14 +260,12 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?looks` | preview and local run | Pages | The capture of cases: looks=0 leaves out the Look closer here pictures of each stop. |
 | `?noglass` | preview and local run | Pages | The self-test: noglass=1 turns the frosted-glass blur off for the run (html[data-noglass]), so a second run shows what the glass costs the talk-open frame rate. |
 | `?zoom2d` | preview and local run | Pages | Card zoom, drawn flat (zoom2d=1): while a card is zoomed its carrier holds a flat translate (no translate3d), the cards wear a solid fill with no blur behind them, and nothing is pinned to its own layer, so Safari draws the scaled card as a plain 2D layer. The glide and the layout are the ordinary zoom's. Off by default; a way to compare sharpness in Safari (css3d-over-2d.css). |
-| `?look` | preview and local run | Pages | The Mac look board (bare ?look; ?look&twod adds the 2D app beside each row): walks about 40 fixed states (patient, view, look, device) in one frame, reads the figure canvas in the frame that draws it, shows it beside the saved baseline and the difference (src/debug/look-board.ts, look/README.md). |
-| `?twod` | preview and local run | Pages | The look board: a button per row opens the 2D app's preview of the same patient in the row. |
+| `?look` | preview and local run | Pages | The Mac look board (bare ?look): walks about 40 fixed states (patient, view, look, device) in one frame, reads the figure canvas in the frame that draws it, shows it beside the saved baseline and the difference (src/debug/look-board.ts, look/README.md). |
 | `?capture` | preview and local run | Open | One look-board state (the look board's own frame opens it): ?capture&look=dark&preset=cirr-decomp&view=circuit&chevrons=0&orbit=25 applies it in memory (nothing saved) and window.__look hands out the canvas (src/debug/look-app.ts). |
 | `?liver` | preview and local run | Open | The cirrhotic liver's cel mock-ups: ?liver=cel1 to cel15 (src/scene/organs/liver-texture.ts); none shows cel15, the standing surface (cel14 soft light, cel13 cobbled soft, cel7 cobbled); c2b the earlier pale-nodule one. |
 | `?only` | preview and local run | Pages | The Phone check or the Sweep: just these journeys or specimens (comma list). |
 | `?steps` | preview and local run | Pages | The Phone check: steps=0 leaves out the per-step rows. |
 | `?fresh` | preview and local run | Pages | The Phone check: fresh=1 forgets a walk the browser was part way through. |
-| `?charts` | preview and local run | Pages | The charts gallery (src/ui/charts/gallery). |
 | `?script` | everywhere | Open | Open this deck (with ?slide=N). |
 | `?slide` | everywhere | Open | Open this slide of ?script. |
 | `?preset` | everywhere | Open | Open this patient preset. |
@@ -278,7 +281,7 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `rules [--family f] [--json]`, `limits`, `flags` | The registry, the standing numbers and the flags, with owners. |
 | `report show\|compare <file>` | Read the report block of any tool, a bug packet or a replay; compare any two. |
 | `packet show <file>`, `packet link <address>` | Read a pasted packet (refused if it changed on its way); decode a state link. |
-| `links [--sweep specs] [--look a,b] [--only ids] [--base url]` | The preview addresses to open on the Mac: the debug page, the Phone and Full checks, a Sweep, each device frame, `?watch`, `?perf`, `?parity`, `?charts`. Paste them into the push message. |
+| `links [--sweep specs] [--look a,b] [--only ids] [--base url]` | The preview addresses to open on the Mac: the debug page, the Phone and Full checks, a Sweep, `?watch`, `?perf`. Paste them into the push message. |
 | `test` | The debug, accessibility and feedback unit tests (about a second). |
 | `scan` | The node-only lint (`scripts/lint.mjs`). |
 | `doc [--check]` | Regenerate (or check) the generated tables of this file. |
@@ -289,4 +292,4 @@ Address flags, where each works (live site, or the preview and a local run only)
 
 **The 2D files that are copies.** `src/ui/debug/core/*.copied.js` are the 2D app's pure report, packet, rule-registry and screen-text files, copied by `node scripts/copy-debug-core.mjs --from <2D checkout>` (a hash manifest fails a hand edit; the 2D app is edited, then re-copied), so both apps write one report format and read each other's pastes. The 3D tools (readers, rules, recorder, page) are written here against them.
 
-**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Send feedback read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/kill/` (the kill ledger), `src/ui/debug/frame/` (the device frame), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.
+**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Send feedback read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/frame/` (the device sizes), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.

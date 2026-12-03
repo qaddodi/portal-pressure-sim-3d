@@ -195,7 +195,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.25; break-after: avoid; }
 /* what the speaker presses beyond one Next, under the title (notes-model.ts doOf) */
 .do { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); } .do .lbl { display: inline; margin: 0 6px 0 0; }
 .later ol { list-style: none; padding-left: 0; } .later .from { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-/* the two layouts and the one raised control of two parts that shows one (HUMANIZED-DESIGN.md section 3: the instrument tab strips' look, on paper's colours) */
+/* the two layouts and the one raised control of two parts that shows one (HUMANIZED-DESIGN.md section 3: the instrument tab strips' look, on paper's colors) */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 28px; }
 .bar[hidden] { display: none; }
 @keyframes notes-in { from { opacity: 0; } to { opacity: 1; } }

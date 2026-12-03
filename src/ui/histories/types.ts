@@ -20,7 +20,7 @@ export interface Step {
   detail?: string;
   /** a line the course adds that the model does not raise (a Doppler follow-up): shown as an event */
   note?: { title: string; detail: string; sev: 'ok' | 'caution' | 'danger' | 'info' };
-  /** an endoscopy (a band session is one too, without saying so). What only an endoscopy sees (large varices, red wale signs) is known on the days of the scopes, never on the model's own clock:
+  /** an endoscopy (a band session is one too, without saying so). What only an endoscopy sees (large varices, red wale marks) is known on the days of the scopes, never on the model's own clock:
    *  the engine raises it when the varix crosses its cut, the course holds it until the next scope and drops it if it no longer holds then.
    *  The `note` is the scope's own line, told before its findings. */
   scope?: boolean;

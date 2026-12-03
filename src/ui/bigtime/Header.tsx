@@ -13,6 +13,7 @@ import { useBig } from './store.ts';
 import { useLayout } from '../layout/layout-class.ts';
 import { BT } from './words.ts';
 import { viewVisit, viewWord } from './view.ts';
+import { I } from '../shell/icons.tsx';
 import './chart-head.css';
 
 /** The reading and its change over `win`. It reads the model's number as it is now while the window ends at now; on the past it reads the record at the window's right edge. */
@@ -66,7 +67,7 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
   );
   const state = atNow
     ? (chartRecord.head() != null ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
-    : <button type="button" className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<i className="ic ic-chev-right" aria-hidden="true" /></button>;
+    : <button type="button" className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<I n="chev-right" /></button>;
   return (
     <header className="ch-head" data-compact={compact || undefined}>
       <div className="ch-top">

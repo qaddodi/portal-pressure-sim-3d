@@ -22,7 +22,6 @@
     "sync:engine": "node scripts/sync-engine.mjs",
     "gen:departures": "node scripts/gen-engine-departures.mjs",
     "gen:engine-fixture": "node scripts/gen-engine-fixture.mjs",
-    "sync:inventory": "node scripts/sync-inventory.mjs",
     "debug": "node scripts/debug.mjs",
     "audit": "node scripts/audit.mjs",
     "export:lectures": "node scripts/export-lectures.mjs",
@@ -49,6 +48,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "glslang-wasm": "^1.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

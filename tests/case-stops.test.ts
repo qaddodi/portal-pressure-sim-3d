@@ -67,7 +67,7 @@ test('the first bleed stops where the mock does, each on the shot its moment cal
   assert.deepEqual(stops.map((s) => s.day), [0, 19, 20, 32, 42, 70, 70, 73, 120], 'the bleed is two stops on its day: the bleeding, then the band');
   assert.equal(shot(19), 'lobule lobule:sinusoid ', 'portal hypertension clinically significant: the sinusoid, where the resistance is');
   assert.equal(shot(20), 'circuit portal flow', 'a medicine: the portal flow on the Circuit');
-  assert.equal(shot(42), 'anatomic varices ', 'red wale signs: the varices');
+  assert.equal(shot(42), 'anatomic varices ', 'red wale marks: the varices');
   assert.equal(shot(70), 'anatomic bleed ', 'the bleed: the bleeding varix');
   assert.equal(stops[6]!.shot.cam, 'varices', 'the band, after the bleed: the varices');
   assert.equal(shot(73), 'circuit tips ', 'the TIPS: the Circuit at the stent');

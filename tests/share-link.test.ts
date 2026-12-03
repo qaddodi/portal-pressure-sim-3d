@@ -102,7 +102,7 @@ test('every command the search registers has its work behind it and is counted a
   const { useSelection } = await import('../src/ui/action/selection.ts');
   const { useTests } = await import('../src/ui/tests/store.ts');
   const { registerFeature } = await import('../src/ui/shell/features.ts');
-  const FEATURES = new Set(['Undo (back one change)', 'Compare from here']);   // (run through the feature table: History and Compare register theirs when they mount)
+  const FEATURES = new Set(['Undo the last change', 'Compare from here']);   // (run through the feature table: History and Compare register theirs when they mount)
   const dead: string[] = [];
   for (const c of UI.search.commands) {
     if (!isWiredCommand(c.group, c.title)) dead.push(`not wired: ${c.group}/${c.title}`);
@@ -119,10 +119,10 @@ test('every command the search registers has its work behind it and is counted a
   run('Go to', 'Spleen'); assert.deepEqual(useSelection.getState().sel, { type: 'organ', id: 'spleen' });
   useTests.getState().close(); run('Go to', 'Ascites');
   assert.equal(useSelection.getState().sel, null); assert.equal(useTests.getState().open, true); assert.equal(useTests.getState().pane, 'abdomen');
-  run('View', 'Lobule view'); assert.equal(useShell.getState().view, 'lobule');
+  run('View', 'Open the lobule'); assert.equal(useShell.getState().view, 'lobule');
   run('Go to', 'Liver'); assert.equal(useShell.getState().view, 'anatomic'); assert.deepEqual(useSelection.getState().sel, { type: 'organ', id: 'liver' });
-  run('View', 'Circuit view'); assert.equal(useShell.getState().view, 'circuit');
-  run('View', 'Anatomy view'); assert.equal(useShell.getState().view, 'anatomic');
+  run('View', 'Open the circuit'); assert.equal(useShell.getState().view, 'circuit');
+  run('View', 'Open the anatomy'); assert.equal(useShell.getState().view, 'anatomic');
   // View/Tests and the Tests commands reach the Tests card
   let toggled = 0; const off = registerFeature('tests', () => { toggled++; });
   run('View', 'Tests'); off(); assert.equal(toggled, 1);

@@ -15,7 +15,7 @@ import { openTutorial } from './tutorial-link.ts';
 import { HOLD_MS, DOUBLE_TAP_MS } from '../surface/gesture.ts';
 
 const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
-const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'grid', Touch: 'info', 'About the model': 'info', References: 'case', Privacy: 'lock' };
+const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'keyboard', Touch: 'touch', 'About the model': 'info', References: 'refs', Privacy: 'lock' };
 const HELP_FEATURE: Record<string, FeatureId> = { 'About the model': 'guide-about', References: 'guide-references', Privacy: 'guide-privacy' };
 
 export { openGuide };
@@ -52,7 +52,7 @@ export function HelpRows() {
           // the tutorial PDF sits right under the Guide (docs/tutorial.md; owner 1 Dec: linked beside the beta guides, which stay)
           // Touch sits right under the keys: what a finger does, as the keys' page says what a keyboard does
           ...(p.label === 'Keyboard shortcuts' ? [<MenuItem key="Touch" icon="info" label="Touch" onClick={() => openGuide('touch')} />] : []),
-          ...(p.label === 'Guide' ? [<MenuItem key="Tutorial" icon="book" label="Tutorial" onClick={() => { useShell.getState().close(); openTutorial(); }} />] : []),
+          ...(p.label === 'Guide' ? [<MenuItem key="Tutorial" icon="learn" label="Tutorial" onClick={() => { useShell.getState().close(); openTutorial(); }} />] : []),
         ])}
       </MenuGroup>
       <MenuGroup>

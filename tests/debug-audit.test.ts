@@ -110,7 +110,7 @@ test('every page that is not the app lifts the loading cover and sets its own co
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../src/entry.ts', import.meta.url), 'utf8');   // (the page's entry opens every page that is not the app, before the app is fetched)
   assert.match(main, /ppsBootLift\?\.\(\)/); assert.match(main, /colorScheme = window\.matchMedia\('\(prefers-color-scheme: dark\)'\)\.matches/); assert.match(main, /root\.style\.display = 'none'/);   // (the empty fixed #root otherwise sits over the page and takes its clicks)
-  for (const call of ['bootFrame()', 'bootOuter()', 'bootLookBoard()']) assert.match(main, new RegExp(`plainPage\\(\\);\\s*${call.replace(/[()]/g, '\\$&')}`), `${call} is called after plainPage()`);
+  for (const call of ['bootOuter()', 'bootLookBoard()']) assert.match(main, new RegExp(`plainPage\\(\\);\\s*${call.replace(/[()]/g, '\\$&')}`), `${call} is called after plainPage()`);
 });
 
 test('a callout that is not on is gone, whatever its own element says (the audit called hidden callouts f and w overlapping labels on every screen)', async () => {

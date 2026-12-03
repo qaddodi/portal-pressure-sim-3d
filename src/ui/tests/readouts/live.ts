@@ -8,14 +8,14 @@
 // written straight to its element (a transform: translate and scale), never through React.
 import { TILES, GROUPS } from '../copied/dock-tiles.copied.js';
 import { VITALS, vitalReading, bpText } from '../copied/vital-read.copied.js';
-import { SCALE, RATE } from '../copied/table-marks.copied.js';
+import { SCALE, RATE } from '../../deck/from2d/table-marks.js';
 import { fmt, clamp } from '../copied/num.copied.js';
 import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../copied/band-settle.copied.js';
 import { COUNT_MS } from '../copied/motion.copied.js';
 import { FILL_SMALL, fillQ } from './copied/display-state.copied.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBlockedBy, stentedBy, PSG } from '../../../engine/hv-flag.ts';
-import { readoutValue, changeFrom, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
+import { readoutValue, changeFrom, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
 import { odoPlan, ROLL_TAIL_MS, type Piece } from './odo.ts';
 import type { M } from '../frame.ts';
 
@@ -293,7 +293,7 @@ export class ReadoutsLive {
     const pre = hid || !Number.isFinite(rv) || !Number.isFinite(rr?.s as number) || !Number.isFinite(rr?.d as number) ? '' : `${Math.round(rr!.s as number)}/${Math.round(rr!.d as number)}`;
     // (Its tile's word and colour, judging the number as shown; the tile's colour holds a moment before it changes, as the others do.)
     const none = hid || !Number.isFinite(rv);
-    const rate = (v: number) => (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[x.id]!(shownOf(v, def.d), def.s ? { sbp: rr?.s } : {});
+    const rate = (v: number) => (RATE as unknown as Record<string, (v: number, o: object) => readonly [string, string]>)[x.id]!(shownOf(v, def.d), vitalRateOpts(def, rr?.s, ctx.then));
     const [cls, word]: [string | null, string] = none ? [null, 'Not measured'] : [...rate(rv)] as [string, string];
     const sev = ((SEV_OF_RATE as Record<string, Band>)[cls ?? ''] ?? 'none') as Band;
     x.fillL = 0; x.fillW = none ? 0 : fillQ(clamp((sh.or('rpfill:' + x.id, rv) - S[0]) / (S[1] - S[0]), 0, 1));

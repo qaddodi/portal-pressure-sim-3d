@@ -6,34 +6,8 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 - Their source is `public/guides/` (Vite copies `public/` into the build). The offline worker does not hold them (`scripts/pwa.mjs`: two 2.6 MB files testers open from a link).
 
 > **Since 28 Nov 2026 the 2D app is retired as the source, and so is `scripts/copy-guides.py`** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
-> and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. The sections below that
-> name `copy-guides.py`, the 2D checkout or "match 2D 1:1" are history. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
-> FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (it is a headless run: the owner's OK first).
-
-## Lifted from 2D, not redrawn (history, before 28 Nov)
-
-They were the 2D app's guides (`guides/` in `qaddodi/portal-pressure-simulator`), copied by a script with only the words that differ for the 3D build changed. The 3D shell is the 2D shell, so every sentence about buttons, menus, Tests, Treat, Settings and Send feedback stays the 2D guide's unless the table below says otherwise. The pictures are the 3D app's own (next section).
-
-```
-python3 scripts/copy-guides.py --from <2D checkout>            # writes public/guides/*.pdf
-python3 scripts/copy-guides.py --from <2D checkout> --check    # fails when a guide is not what the script makes from the 2D one
-```
-
-Needs `pip install pypdf pymupdf`. The words that change were in `scripts/guides-edits.json` (now `tests/fixtures/guides-edits.json`):
-
-| What | 2D guide | 3D guide |
-|---|---|---|
-| The link | `.../portal-pressure-simulator/preview/` | `.../portal-pressure-sim-3d/preview/` |
-| The line under the title | Beta tester start-up guide | Beta tester start-up guide, 3D build |
-| Step 1 | says a loading screen draws the blood up into the liver | says this is the 3D build, not the 2D app (the 3D app has no loading screen of its own) |
-| Settings sentence | Settings also has Appearance (…) | …and Display (Auto detail), the 3D-only row that lets the figure soften itself on a slow device |
-| Main menu sentence | the menu lists presentations and patients (Present, Patients) | …and histories: a third tab, Histories, opens a model patient who has already been treated (23 Nov) |
-| Step 2, Tests tabs | Pressure, HVPG, Doppler, Scope, Ascites, Fibro and Readouts | Pressure, IR, Doppler, Scope, Ascites, Fibro, Readouts and Trials (25 Nov) |
-| Step 3, the vessel card | Narrow and Clot; Doppler, Inject dye and Add shunt | Stenosis and Thrombus; Doppler and Shunt (the dye is gone, the card's rows were renamed; 25 Nov) |
-| Step 4, Settings sentence | Display (…) | Display, where Figure (Cool, Balanced or Rich) sets how much detail the figure draws; the ten switches are on its More page (figure presets, 25 Nov) |
-| Step 4, Send feedback | a link to the exact view; "after about 10 minutes a card asks once" | a link to the exact view (camera and sliders restored) and a short report of what the app's own checks found; the timed card is not in the 3D app |
-
-A paragraph is rewritten in its own text block (the guides are ReportLab output: one `BT ... ET` per paragraph), with the same size, leading, colour and place, and may not grow past the lines it had, because a picture sits under it. The script stops, naming the paragraph, when the 2D guide no longer has the words it looks for or the new words do not fit.
+> and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
+> FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (a headless run: ask the owner first).
 
 ## The pictures (25 Nov 2026, review R8)
 

@@ -10,9 +10,6 @@ import { useShell } from '../shell/store.ts';
 import { useEngine, shownParams } from '../../engine/index.ts';
 import { talkOn, useTalkOn } from '../../state/deck.ts';
 
-/** 2D store.js `showHvpg`: the HVPG shows without having been measured. Set false to bring the older rule back (hidden until the HVPG procedure has run, or Always show). */
-export const SHOW_HVPG = true;
-
 /** What the HVPG procedure measured for this patient (2D store.js lastHVPG, hvpgMeasured: set when the measurement finishes, cleared when a new patient is loaded). */
 export interface Measured { fhvp: number; whvp: number; hvpg: number }
 export const useMeasured = create<{ hvpgMeasured: boolean; lastHVPG: Measured | null; mark(r: Measured): void; clear(): void }>((set) => ({
@@ -49,7 +46,7 @@ export interface HiddenIn {
 export function hiddenOf({ base = null, presenting = false, measured = false, params }: HiddenIn): ReadonlySet<string> | null {
   const why = whyHidden(params);
   if (base?.has('trueHVPG') && !why) return base;
-  if (!why && (presenting || measured || SHOW_HVPG)) return base;
+  if (!why) return base;   // (2D store.js `showHvpg`: the HVPG shows without having been measured)
   // (a blocked hepatic vein, or a stent in, hides the true HVPG whatever else is set, a slide included, and says why)
   if (cache.base !== base) { cache.base = base; cache.nm = null; cache.st = null; }
   if (why === 'blocked') return cache.nm ??= new Set([...(base ?? []), 'trueHVPG', HV_BLOCKED]);
@@ -65,7 +62,7 @@ export function useHidden(): ReadonlySet<string> | null {
 }
 
 /** The note under the IR pane's buttons (2D hvpg-proc.js paintSide): in Explore it says whether the HVPG readouts are hidden until measured; on a slide, that they are the tile's. */
-export function hvpgNote(presenting: boolean, measured: boolean): string {
+export function hvpgNote(presenting: boolean, _measured: boolean): string {
   if (presenting) return 'The same numbers as the HVPG tile.';
-  return SHOW_HVPG ? 'The HVPG readouts are always shown.' : measured ? 'Measured: the HVPG readouts stay live until a new patient is loaded.' : 'The HVPG readouts stay hidden until the HVPG is measured here.';
+  return 'The HVPG readouts are always shown.';
 }

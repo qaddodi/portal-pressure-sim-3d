@@ -6,7 +6,7 @@ import { shownBy } from '../src/ui/deck/from2d/card-tiles.js';
 import { PSG } from '../src/engine/hv-flag.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
-import { OWN_3D_SLIDES } from '../src/parity/own-slides.ts';
+import { OWN_3D_SLIDES } from './own-slides.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';

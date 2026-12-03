@@ -1,0 +1,19 @@
+{
+ "_note": "Test files that judge a wall-clock budget (milliseconds). The full run (scripts/tests-daily.mjs) runs every other file four at a time first, then these ALONE, one file at a time, so a shared CPU cannot stall a timed batch (review 3 Dec, item 3: the nightly was red on budgets that pass alone). A new timed test goes here; tests/serial-lane.test.ts fails when a listed file is gone or the lane is not what the daily run reads.",
+ "files": [
+  "tests/ascites-hull.test.ts",
+  "tests/micro-step-budget.test.ts",
+  "tests/boot-scene-sliced.test.ts",
+  "tests/boot-work-budget.test.ts",
+  "tests/labels-solve-sliced.test.ts",
+  "tests/liver-nod-texture-sliced.test.ts",
+  "tests/lobule-ease-no-rebuild.test.ts",
+  "tests/lobule-first-plate-off-page.test.ts",
+  "tests/micro-not-in-frame.test.ts",
+  "tests/organ-depth.test.ts",
+  "tests/skin-mesh.test.ts",
+  "tests/slide-change-repeat-step.test.ts",
+  "tests/tamponade-soft-balloon.test.ts",
+  "tests/skin-baked.test.ts"
+ ]
+}

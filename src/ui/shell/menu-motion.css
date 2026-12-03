@@ -15,7 +15,7 @@
    is coming in, standing, leaving or following a swipe, so it never slides over the timeline bar. Menus mounted only while open used --z-popover (60) and Search --z-dialog (80), which put them in front; the Frame
    sheets (3) and the cards (10) were already behind. Their dim layer sits just under them. Change --z-sheet-phone here, never a sheet's own z-index (tests/menu-parity.test.ts). */
 html.thumb-ui { --z-sheet-phone: calc(var(--z-panel, 10) + 10); }
-html.thumb-ui .sh-clip-in > .menu.as-sheet, html.thumb-ui .sh-clip-in > .menu.as-sheet.sw-in, html.thumb-ui .sh-clip-in > .umenu.sheet { z-index: var(--z-sheet-phone); }
+html.thumb-ui .sh-clip-in > .menu.as-sheet, html.thumb-ui .sh-clip-in > .umenu.sheet { z-index: var(--z-sheet-phone); }
 html.thumb-ui .sh-clip-in > .um-scrim { z-index: calc(var(--z-sheet-phone) - 1); }
 /* Every phone sheet stands in a `.sh-clip` (shell/SheetClip.tsx). On the thumb dock its outer box ends at a line 12 px inside the dock's top edge (one --sheet-gap under where a sheet rests, --thumb-occ: the foot less the dock
    and the gap, safe area included) and clips by `overflow: clip`; its inner box is the whole screen again (bottom: the same distance below), so each sheet's own `bottom`, `top` and translate are the screen's. A sheet at rest,
@@ -39,7 +39,7 @@ html.thumb-ui .sh-clip:is([data-clip="tests"], [data-clip="cards"]) { z-index: v
 .um-pv-first > .um-pv-in { animation: none; }
 
 /* A page pushed inside a menu (History and Help from Settings, 2D util.js menuPush + page-push.js): its slide, what it covers sliding back, and the swipe right that takes it with the
-   finger are written by the clock (shell/page-push.ts), as `transform` and `opacity` only; nothing here animates it. */
+   finger are written by the clock (surface/page-push.ts), as `transform` and `opacity` only; nothing here animates it. */
 /* the colour key: the old key fades out as the new one fades in, on one spot (LensKey.tsx); nothing swaps */
 .lens-key { display: grid; align-items: center; min-width: 0; }
 .lens-key > .legend { grid-area: 1 / 1; }

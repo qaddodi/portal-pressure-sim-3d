@@ -7,7 +7,7 @@
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: .35; cursor: default; background: transparent; }
 .ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-.ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ib .ic, .modes .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; font-size: inherit; cursor: pointer; }
 @media (hover: hover) { .link:hover { text-decoration: underline; text-underline-offset: 2px; } }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -66,9 +66,8 @@
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
    outline); vessels are tubes (dark casing + pressure-colored lumen) drawn over them. */
 .organ-liver { color: var(--organ-liver); } .organ-stomach { color: var(--organ-stomach); }
-.organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); } .organ-kidney-l { color: var(--organ-kidney); }
+.organ-spleen { color: var(--organ-spleen); } .organ-pancreas { color: var(--organ-pancreas); }
 .organ-heart { color: var(--organ-heart); }
-.org-line { fill: none; stroke: color-mix(in srgb, currentColor 80%, var(--shade-ink)); stroke-width: 1.2; stroke-opacity: .6; stroke-linejoin: round; }
 .ghost { pointer-events: none; }   /* the figure's ghost layer */
 /* Congestion (organ picks, 20 Oct, "even dusk"): an even dusky tone over the liver and the pale islands round the portal tracts. */
 .lv-cong { fill: var(--lv-cong-base); fill-opacity: var(--lv-cong-base-a); }
@@ -86,7 +85,6 @@
 /* Nothing in the figure takes the pointer: vessels and organs are picked in script on their own numbers (stage.js hitVessel,
    organAt), so the browser never hit-tests the paths under it. The keyboard's item glows on the GPU (figKeys). */
 #world :is(g, path, circle, ellipse, rect, use, line, polyline, polygon, text) { pointer-events: none; }
-.organ-heart-ra { color: color-mix(in srgb, var(--organ-heart) 80%, var(--shade-ink)); }
 /* Data layers and a selection step the anatomy back (#organs, #backdrop) with the GPU's values, eased on its clock: stage.js
    syncOrganDim, an SVG filter, since WebKit draws no CSS filter functions on SVG elements. */
 /* Background plane: the diaphragm (no body-cavity shading). */
@@ -96,7 +94,6 @@
 .lit-lo { stop-color: var(--lit-lo-ink); stop-opacity: var(--lit-lo); }
 /* (The circuit's map (its dot grid in --map-dot, its tinted zones in --text at .028, a slide's lit zone in --accent at .09) and its station
    dots (--stage-bg under a 1.6 ring in --text) are drawn by the GPU from the tokens: stage.js MAP, syncMapInk; veins-gl.js mapAt.) */
-.ligature { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .suture-thread { fill: none; stroke: var(--suture-thread); stroke-width: .75; stroke-linecap: round; stroke-linejoin: round; }   /* (a thin dark edge under the thread, so it reads on any vessel colour) */   /* (a dot: a path of nearly no length with round caps, so the marks' painter draws it as a disc) */
 .suture { fill: none; stroke: var(--text); stroke-opacity: .7; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .clamp { fill: var(--text); fill-opacity: .82; }   /* (a stent's waist length, a hairline bracket along it that is one of the narrowing's own marks: stage-transitions.js stentBracket) */
@@ -110,14 +107,9 @@
 .band-ring { fill: none; stroke: var(--dev-platinum, var(--stent-metal)); stroke-width: 2.4; stroke-linejoin: round; }   /* (a device colour, not text ink: the device material --dev-platinum, the stent's metal until that is set) */
 /* The tamponade tube's balloons (the gastric one in the stomach, drawn up against the cardia; the esophageal one on it) look like the HVPG wedge balloon (veins-gl.js mode 5): latex (--dev-latex, a fuller fill on the light looks: --dev-latex-a), clear in the middle, denser at the rim, on a rim in --dev-latex-edge; the tube is the catheter's polymer (--dev-poly) and its marker bands platinum */
 .balloon-hi ellipse { fill: var(--white); fill-opacity: .28; }
-.balloon-marker { fill: var(--dev-platinum); }
-/* The traction: a thin arrow up the esophagus's side as the tube is drawn up, in the treatment colour the slides' marks use */
-.balloon-pull-line { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.balloon-pull-head { fill: var(--accent); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }   /* a soft meniscus band, not a hard rule */
+/* The traction: a thin arrow up the esophagus's side as the tube is drawn up, in the treatment colour the slides' marks use */   /* a soft meniscus band, not a hard rule */
 /* (Round joins on the overlays' strokes: the figure's GPU painter draws round joins only, so a sharp one kept the group, and every
    group above it, on SVG (2 Nov 2026, "Move everything to GPU"). Their segments are single strokes or smooth curves: nothing shows.) */
-.stent-guide { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; }
-.stent-guide.invalid { stroke: var(--danger); }
 /* The stent as a device (look T2, 13 Nov 2026, stent-mesh.js stentLookD): gold wires placed round the tube (their widths and the far half's
    opacity are on each path, in world units), a white ePTFE graft cut into fills by light level (each fill's opacity on its path: white where
    the light falls, nearly clear on the shaded side), a bright core along the lit part of each near wire, and the gold marker band and tab.
@@ -149,7 +141,7 @@
 .ctl.changed .ctl-val { color: var(--accent-ink); }
 .ctl-sub { font-size: var(--fs-12); color: var(--text-3); line-height: 1.45; }
 .info-i { width: 16px; height: 16px; border: 0; background: transparent; padding: 0; cursor: help; color: var(--text-3); display: grid; place-items: center; border-radius: 50%; }
-.info-i :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; } .info-i .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.info-i :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 @media (hover: hover) { .info-i:hover { color: var(--text); } }
 /* The visible dot stays 16px; an invisible ring around it makes a 44px tap target. */
 .info-i { position: relative; flex: none; }
@@ -162,7 +154,7 @@
 .info-open > .ac-info { grid-template-rows: 1fr; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ac-info { transition: none; } }
 .reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
-.reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .reset-btn .ic { -webkit-mask-image: url("../brand/icons/icons-s.png"); mask-image: url("../brand/icons/icons-s.png"); background-color: currentColor; }
+.reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .ctl.changed .reset-btn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 /* (The info button's invisible ring reaches 14 px, over the left 10 px of Reset, so a tap on Reset's left half opened the explanation: Reset starts clear of the ring and has a ring of its own.) */
 @media (pointer: coarse) {
@@ -217,7 +209,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .drug .dn { font-weight: 600; font-size: var(--fs-14); display: flex; justify-content: space-between; align-items: center; }
 .drug .dd { font-size: var(--fs-12); color: var(--text-3); line-height: 1.35; }
 .drug .dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; }
-.drug .dot :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: var(--light-ink); stroke-width: 2.6; fill: none; opacity: 0; } .drug .dot .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: var(--light-ink); }
+.drug .dot :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: var(--light-ink); stroke-width: var(--ic-stroke); fill: none; opacity: 0; }
 .drug[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
 .drug[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); }
 .drug[aria-pressed="true"] .dot :is(svg, .ic) { opacity: 1; }
@@ -231,8 +223,8 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* ── Panel cards ───────────────────────────────── */
 .progress { display: flex; gap: 4px; margin-bottom: 16px; }
 .progress i { flex: 1; height: 3px; border-radius: 2px; background: var(--surface-3); }
-.progress i.on { background: var(--accent); }
-.progress i.cur { background: color-mix(in srgb, var(--accent) 55%, var(--surface-3)); }
+.progress i.on { background: var(--text); }
+.progress i.cur { background: color-mix(in srgb, var(--text) 55%, var(--surface-3)); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .card {
   border: 1px solid var(--border); border-radius: var(--r-inner); padding: 16px; cursor: pointer; background: var(--surface); text-align: left;
@@ -243,7 +235,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .card .d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
 .card .meta { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; display: flex; gap: 8px; align-items: center; }
 .card .meta .done { color: var(--ok-ink); display: inline-flex; align-items: center; gap: 4px; }
-.card .meta :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: currentColor; stroke-width: 2.4; fill: none; } .card .meta .ic { -webkit-mask-image: url("../brand/icons/icons-b.png"); mask-image: url("../brand/icons/icons-b.png"); background-color: currentColor; }
+.card .meta :is(svg, .ic) { width: var(--ic-mark); height: var(--ic-mark); stroke: currentColor; stroke-width: var(--ic-stroke); fill: none; }
 .vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: var(--r-inner); overflow: hidden; }
 .vitals > div { background: var(--surface); padding: 8px 12px; }
 .vitals .lbl { color: var(--text-3); font-size: var(--fs-12); font-weight: 600; letter-spacing: .04em; }
@@ -251,20 +243,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .vitals .bad b { color: var(--danger-ink); }
 
 /* ── Popovers, menus, modals, toasts ────────────── */
-.tooltip {
-  position: fixed; left: 0; top: 0; /* (placed by translate from JS) */ z-index: var(--z-toast); pointer-events: none; background: var(--surface); color: var(--text); padding: 6px 10px 7px; border-radius: var(--r-control);
-  font-size: var(--fs-12); font-weight: 500; max-width: min(300px, calc(100vw - 16px)); line-height: 1.45; letter-spacing: .005em; box-shadow: var(--shadow-2);
-  /* It eases in a few pixels from its button's side (--tip-x/-y) and leaves at once in place, so a pointer moving along a row never trails tips. */
-  --tip-x: -4px; --tip-y: 0px; opacity: 0; transform: translate(var(--tip-x), var(--tip-y));
-  transition: opacity var(--d-flip) var(--ease-in), transform 0s linear var(--d-flip);
-}
-.tooltip.one-line { white-space: nowrap; }
-.tooltip[data-side="left"] { --tip-x: 4px; }
-.tooltip[data-side="bottom"] { --tip-x: 0px; --tip-y: -4px; }
-.tooltip[data-side="top"] { --tip-x: 0px; --tip-y: 4px; }
-.tooltip.show { opacity: 1; transform: none; transition: opacity var(--d-flip) var(--ease-arrive), transform var(--d-small) var(--ease-arrive); }
-@media (prefers-reduced-motion: reduce) { .tooltip, .tooltip.show { transform: none; } }
-.tooltip kbd { font: 500 var(--fs-12) var(--font-mono); opacity: .72; margin-left: 8px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 32%, transparent); }
 .menu {
   position: fixed; left: 0; top: 0; /* (placed by translate: util.js popover) */ z-index: var(--z-popover); min-width: 180px; max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r)); padding: 8px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline);
   display: flex; flex-direction: column; gap: 1px; animation: scale-settle var(--d-flip) var(--ease);
@@ -296,7 +274,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-group + .menu-group { margin-top: 4px; padding-top: 4px; box-shadow: 0 -1px 0 var(--hairline); }   /* (a hairline between groups, drawn by a shadow: no extra box to lay out) */
 .menu-group > .menu-title { padding-top: 6px; }
 @media (pointer: coarse) { .menu-item { min-height: 40px; } }   /* (a finger's 40 px: these rows were 36.3 px) */
-.menu-item :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); } .menu-item .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.menu-item :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
 .layers-pop { width: min(360px, calc(100vw - 16px)); }
 .layers-pop .menu-title { display: flex; align-items: baseline; justify-content: space-between; }
 .layers-pop .menu-title .kb { font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-3); }
@@ -357,16 +335,14 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .why-pop.as-sheet.as-sheet { height: auto; overflow: hidden auto; overscroll-behavior: contain; }   /* (the card is in the page before its scrim, so the scrim is laid just under it) */
 .why-pop header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .why-pop h3 { margin: 0; font-size: var(--fs-14); font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.why-pop h3 :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .why-pop h3 .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: var(--accent); }
+.why-pop h3 :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .why-pop .sentence { font-size: var(--fs-14); line-height: 1.6; color: var(--text); }
 .why-pop .formula { margin-top: 12px; }
 .why-pop .ib { width: 28px; height: 28px; margin: -4px -4px 0 0; }
 .waterfall { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 /* A name is never cut with an ellipsis (its words would live only in a tooltip a finger cannot show, and a larger text size cut the desktop's too): a long one ("Chronic splanchnic vasodilation") takes a second line. */
 /* A phone's Why? is 334 px of room inside its padding, 126 px of it for the name at the full 132 px bar: the bar and the number take less. */
-.skeleton { position: relative; overflow: hidden; height: 10px; border-radius: 4px; background: var(--surface-2); margin: 8px 0; }
 /* (The sheen is a band of its own sliding by transform, the compositor's: no background position is animated.) */
-.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--surface-3), transparent); transform: translateX(100%); animation: shimmer 1.2s linear infinite; pointer-events: none; }
 @keyframes shimmer { to { transform: translateX(-100%); } }
 
 .modal-back { position: fixed; inset: var(--modal-top, 0px) 0 var(--modal-kb, 0px) 0; z-index: var(--z-dialog); display: none; place-items: center; padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
@@ -405,7 +381,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* The Guide's three notes: they say something and do nothing, so they have no border, no pointer and no lift on hover (they were drawn as buttons). */
 .entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-card); background: var(--surface-2); text-align: left; }
 .entry .eic { width: 34px; height: 34px; border-radius: var(--r-inner); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .entry .eic .ic { -webkit-mask-image: url("../brand/icons/icons-r.png"); mask-image: url("../brand/icons/icons-r.png"); background-color: currentColor; }
+.entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .entry .t { font-weight: 600; font-size: var(--fs-14); }
 .entry .d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
 /* Each group lists down its columns (a grid read zigzag across them: Space, [ ], then Step, Z). */

@@ -23,7 +23,7 @@ export function waterfall(r: Explanation): WfRow[] {
 
 /** The words, from 2D why.js; tests/compare-words.test.ts finds each in the 2D source when PPS_2D_REPO points at a checkout. */
 export const WHY = {
-  title: 'Why?', calculating: 'Calculating the contributions…', failed: 'The model could not calculate this right now.', other: 'Interaction and other',
+  title: 'Why?', calculating: 'Calculating the contributions…', failed: 'The model couldn’t calculate this right now.', other: 'Interaction and other',
   waterfall: (unit: string) => `Contribution of each change · ${unit}`,
   note: 'Estimated by reverting each change on its own. Red raises the value, blue lowers it, gray is the interaction between changes and other effects.',
 } as const;

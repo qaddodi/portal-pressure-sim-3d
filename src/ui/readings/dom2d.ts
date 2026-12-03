@@ -8,6 +8,7 @@ import { reduced } from '../a11y/motion.ts';
 
 // ── ease.js, motion.js ──
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../motion.ts';
+import { ICON_PATHS, ICON_STROKE } from '../shell/icon-paths.ts';
 export { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN };   // (the one TS copy of tokens.css)
 export const reduceMotionMQ: { matches: boolean } = { get matches(): boolean { return reduced(); } };
 
@@ -35,8 +36,15 @@ export function h(tag: string, attrs: Attrs = null, ...children: Kid[]): HTMLEle
   addKids(el, children);
   return el;
 }
-/** An icon of the 2D atlas, as its markup has it. */
-export function svgIcon(id: string, cls = ''): HTMLElement { return h('i', { class: `ic ic-${id}${cls ? ` ${cls}` : ''}`, 'aria-hidden': 'true' }); }
+/** An icon of the app's one stroke family (shell/icon-paths.ts), in the 2D markup's classes. */
+export function svgIcon(id: string, cls = ''): Element {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+  const at = { class: `ic ic-${id}${cls ? ` ${cls}` : ''}`, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor' };
+  for (const [k, v] of Object.entries({ ...at, 'stroke-width': String(ICON_STROKE), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) svg.setAttribute(k, v);
+  path.setAttribute('d', ICON_PATHS[id] ?? ICON_PATHS.info!);
+  svg.append(path);
+  return svg;
+}
 
 // ── util.js popover, closePopover: the open menu's body ──
 let host: HTMLElement | null = null, onClose: (() => void) | null = null, closeMenu: () => void = () => {};

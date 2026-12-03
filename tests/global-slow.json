@@ -6,6 +6,5 @@
  "tests/program-warm.test.ts": { "seconds": 28, "why": "builds the scene to count programs" },
  "tests/shader-bindings.test.ts": { "seconds": 90, "why": "loads every program (the same loader as glsl-compile)" },
  "tests/skin-baked.test.ts": { "seconds": 27, "why": "compares the baked skins with a live bake" },
- "tests/stiffness-context-everywhere.test.ts": { "seconds": 22, "why": "walks every card of every context" },
- "tests/tutorial.test.ts": { "seconds": 28, "why": "reads every control the tutorial names" }
+ "tests/stiffness-context-everywhere.test.ts": { "seconds": 22, "why": "walks every card of every context" }
 }

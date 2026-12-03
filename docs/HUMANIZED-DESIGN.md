@@ -145,3 +145,11 @@ Each is a rule for every deck and device, with the test that pins it. Where an a
 ## Sliders
 
 Every slider is the one row of `src/ui/controls/SliderRow.tsx`: name, a 140 px track, value (owner's pick U1, 1 Dec 2026; `docs/approved/sliders.md`). Never write an `<input type="range">` anywhere else, and never let a track span the card.
+
+## Colour roles (Mohammad, 3 Dec 2026, R9 mock A)
+
+- **Accent** (blue): text actions, values you set (a slider, a switch), links and focus.
+- **Ink** (`--text`): the primary button, time and progress (the case bar's rail, the Chart's crosshair, a procedure's step rail, From readings' progress, `.progress`).
+- **Red**: failure only.
+
+Reference and rejected options: `docs/approved/colour-roles.md`.

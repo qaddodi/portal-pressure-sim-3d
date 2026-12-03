@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// One Play (owner's pick A, 3 Dec 2026, review R2; docs/approved/one-play.md): play and pause is one ink key wherever time or a procedure plays: the transport bar, the case bar and the
+// procedure step rail. Each is the primary's ink with its glyph in the card's colour, square on the case bar and the rail and the tap floor wide in the transport's split (no 50 px slab, no round disc, no accent), the card's corner. Every rule that paints one is read.
+const strip = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const rulesOf = (css: string, re: RegExp) => [...css.matchAll(/([^{}@;][^{}]*)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! })).filter((r) => re.test(r.sel));
+const KEYS: { site: string; file: string; re: RegExp }[] = [
+  { site: 'transport bar', file: 'src/ui/css3d-over-2d.css', re: /\.tl-split \.ib\.play\b/ },
+  { site: 'case bar', file: 'src/ui/case/case.css', re: /\.cb-ib\.cb-play\b/ },
+  { site: 'step rail', file: 'src/ui/css3d-over-2d.css', re: /(^|\s)\.pz-prail-go$/ },
+];
+
+test('each play key is the ink with the card-coloured glyph, never the accent', () => {
+  for (const k of KEYS) {
+    const paint = rulesOf(strip(k.file), k.re).filter((r) => /background/.test(r.body) && !/:not\(\.cb-play\)|:hover|:active|:disabled/.test(r.sel));
+    assert.ok(paint.length, `${k.site}: a rule paints the key`);
+    for (const r of paint) {
+      assert.match(r.body, /background:\s*var\(--text\)/, `${k.site}: ${r.sel} is ink`);
+      assert.match(r.body, /(^|;)\s*color:\s*var\(--surface\)/, `${k.site}: ${r.sel} has its glyph in the card's colour`);
+      assert.doesNotMatch(r.body, /--accent/, `${k.site}: no accent`);
+    }
+  }
+});
+
+test('each play key has the one shape: no slab width, no round disc', () => {
+  const caseCss = strip('src/ui/case/case.css');
+  for (const r of rulesOf(caseCss, /\.cb-ib\.cb-play\b/)) assert.doesNotMatch(r.body, /width:\s*\d+px/, 'the case bar key takes the row\'s square button size, no slab width');
+  const over = strip('src/ui/css3d-over-2d.css');
+  const tr = rulesOf(over, /\.tl-split \.ib\.play\b/);
+  assert.ok(tr.some((r) => /width:\s*var\(--hit\)/.test(r.body)), 'the transport key is as wide as the tap floor, not the old 46 px');
+  const go = rulesOf(over, /(^|\s)\.pz-prail-go$/)[0]!;
+  assert.match(go.body, /width:\s*var\(--pr-b\)/); assert.match(go.body, /height:\s*var\(--pr-b\)/);
+  assert.match(go.body, /border-radius:\s*var\(--r-card\)/, 'the rail key has the card\'s corner, not a disc');
+  // the transport rule must beat the dark looks' 84 % mix (app-03-layouts.css) and the time-lapse tint (app-08-cards.css): it is written later in the same layer with :root in front
+  assert.ok(tr.some((r) => r.sel.startsWith(':root') && /\.lapse/.test(r.sel)), 'the transport key stays ink in time-lapse and in the dark looks');
+});

@@ -3,7 +3,7 @@
 // they were used. Here: every bit has one owner, in every pass; every stencil assignment in the figure reads the registry; the order bands say what the comments always claimed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CAMERA_LAYERS, EVERY_ORGAN, GUT_RENDER, OCCLUSION, ORDER, PASSES, SINK_BEHIND, SKIN_COPY_LAYER, SKIN_COPY_ORDER, STENCIL, STENCIL_USERS, occludersOf, occlusionWords, opensOf, organOrder, organsBehind, organsInFront, shownBy, sinks, sinksBehind, vesselsBehind } from '../src/scene/compositor.ts';
+import { CAMERA_LAYERS, EVERY_ORGAN, GUT_RENDER, OCCLUSION, ORDER, PASSES, SKIN_COPY_LAYER, SKIN_COPY_ORDER, STENCIL, STENCIL_USERS, occludersOf, occlusionWords, opensOf, organOrder, organsBehind, organsInFront, shownBy, sinks, sinksBehind, vesselsBehind } from '../src/scene/compositor.ts';
 import { ORGAN_ORDER, REVEAL_STENCIL } from '../src/scene/organs/layer.ts';
 import { VESSEL_STENCIL } from '../src/scene/vessels/cel-ink.ts';
 import { POOL_ORDER } from '../src/scene/disease/ascites-pool.ts';
@@ -130,7 +130,6 @@ test('the table reads as sentences a physician can check, and the switch turns t
   assert.ok(words.some((w) => /^stomach: behind liver in the Anatomy view\. While the camera frames the gej, liver fades round it\./.test(w)));
   assert.ok(words.some((w) => /^kidney-l, spleen, caudate: behind liver, stomach, duodenum, bowel, colon in the Anatomy view\./.test(w)));
   assert.ok(words.some((w) => /^endoscope: inside stomach in the Anatomy view\. While it is on that organ the camera frames the gej, and the organs hiding it fade round it\./.test(w)), words.join('\n'));
-  assert.equal(SINK_BEHIND, true);
   assert.deepEqual(sinksBehind().sort(), ['ILI_IVC', 'IVCS_RA', 'IVC_IS']);
 });
 

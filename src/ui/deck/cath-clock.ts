@@ -5,7 +5,7 @@
 //   column   ease(k01(t, T.settle, T.callout))     the still column fills after the balloon is up (2D cathTo: balloon, THEN column, THEN the WHVP pill)
 // A step of the talk is a place on that script (route, free, wedge, result, blocked); Next runs `t` on to the next place at the script's own pace, Back runs it back (the balloon lets down over
 // BALLOON_OUT_MS), and a press while it moves turns it round without a jump (scene/procedures/step-clock.ts). Pure: no scene, no clock; scene-link.ts steps it once a frame.
-import { T, cruise, k01, balloonAt, ease, BALLOON_IN_MS, BALLOON_OUT_MS } from '../../scene/procedures/copied/hvpg-clock.js';
+import { T, cruise, k01, balloonAt, ease, BALLOON_IN_MS, BALLOON_OUT_MS } from '../tests/copied/hvpg-clock.copied.js';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { BACK_SPEED, type StepClock, makeStepClock, stepClock } from '../../scene/procedures/step-clock.ts';
 import type { CathState } from '../../decks/schema.ts';

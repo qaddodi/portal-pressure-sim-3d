@@ -6,15 +6,22 @@
 //
 //   node scripts/nightly-check.mjs                 run, record, commit, push to the branch you are on
 //   node scripts/nightly-check.mjs --no-push       run, record and commit; push nothing
+//   node scripts/nightly-check.mjs --preflight    check the tools only (node, node_modules, the WebAssembly glslang, git); exit 2 with a line each when one is missing
 //   node scripts/nightly-check.mjs --core-only     the four core checks only, printed; records nothing (for a thread that wants to know now)
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CORE_CHECKS, addRow, renderRecord, rowOf } from './nightly-record.mjs';
+import { preflight } from './nightly-preflight.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
 const args = new Set(process.argv.slice(2));
+
+// (the tools first: a night on a machine that lacks one is not a night, and nothing is recorded)
+const missing = await preflight({ root });
+if (missing.length) { console.error(`the nightly cannot run here; nothing recorded:\n${missing.map((m) => `  - ${m}`).join('\n')}`); process.exit(2); }
+if (args.has('--preflight')) { console.log('preflight: every tool the night needs is here'); process.exit(0); }
 
 const core = {};
 for (const c of CORE_CHECKS) {

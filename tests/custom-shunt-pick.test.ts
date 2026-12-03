@@ -1,4 +1,4 @@
-// A custom shunt a learner makes is a vessel like any other: a tap picks it, the highlight (glow, in its own colour) lights it, its card and menu open, and Take down shunt eases it out.
+// A custom shunt a learner makes is a vessel like any other: a tap picks it, the highlight (glow, in its own colour) lights it, its card and menu open, and Remove shunt eases it out.
 // Root cause (21 Nov): the highlight and the pick lists were built once from the figure's vessels, and a custom shunt's tube is made later (circuit/tubes.ts routeOpen), so it was in neither.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,8 +107,8 @@ test('the finger\'s reach covers the custom shunts, on the body and on the map',
   s.dispose();
 });
 
-test('the shunt\'s card has its menu: Edit stent and Take down shunt (2D actions.js), and a tap on the shunt selects it as it does any vessel', () => {
+test('the shunt\'s card has its menu: Edit stent and Remove shunt (2D actions.js), and a tap on the shunt selects it as it does any vessel', () => {
   const cards = readFileSync(new URL('../src/ui/action/cards.ts', import.meta.url), 'utf8');
   assert.match(cards, /e\.shunt === 'custom'[\s\S]{0,200}stent: id/);
-  assert.match(cards, /label: 'Take down shunt'[\s\S]{0,300}delete c\[id\]/);
+  assert.match(cards, /label: 'Remove shunt'[\s\S]{0,300}delete c\[id\]/);
 });

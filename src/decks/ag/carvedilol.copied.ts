@@ -138,7 +138,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "First visit",
    "site": "sin",
    "title": "Two years later, LSM rules in CSPH",
-   "line": "Her LSM is now {lsm}, which meets {fact:lsm.rulein|pill}, with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
+   "line": "Her LSM is now {lsm} ({fact:lsm.rulein|pill}), with platelets of {plt}. CSPH is ruled in without HVPG measurement, and carvedilol is started. The next slide shows the algorithm.",
    "notes": "Source: Baveno VIII 1.16. That rule-in applies to non-obese MASLD, as here (BMI <30). With obesity the rule does not apply, and a model that includes BMI decides. Over two years the model's HVPG has risen above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements.",
    "ask": [
     "Her LSM was 12 kPa two years ago and is now 29 kPa. What changed?",
@@ -488,7 +488,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "After a TIPS",
    "site": "sin",
    "title": "After TIPS brings PPG {fact:ppg.lt-12-mmhg}, a beta-blocker is not required",
-   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her PPG falls to {ppg}, which meets {fact:ppg.lt-12-mmhg|pill}: a beta-blocker is then no longer required.",
+   "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her PPG falls to {ppg} ({fact:ppg.lt-12-mmhg|pill}): a beta-blocker is then no longer required.",
    "notes": "Source: Baveno VIII 4.13; AASLD 2024. The TIPS for rebleeding is Baveno VIII 4.13. The no-beta-blocker rule comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding; the model applies it to her esophageal bleed. Baveno VIII has no separate statement on carvedilol after a TIPS. Carvedilol is off in the model here. The PPG is the portal pressure minus the IVC pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy.",
    "ask": [
     "After a TIPS her portosystemic gradient is 9 mmHg. Does she still need carvedilol for variceal bleeding?",
@@ -578,7 +578,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "Stopping",
    "site": "sin",
    "title": "Once CSPH has resolved, carvedilol may be stopped",
-   "line": "A month off carvedilol his HVPG is {hvpg}, which does not meet {fact:csph.hvpg|pill}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
+   "line": "A month off carvedilol his HVPG is {hvpg}, not {fact:csph.hvpg|pill}. CSPH has resolved, so carvedilol may be stopped, even where varices remain.",
    "notes": "Source: Baveno VIII 7.16 to 7.19. Stopping requires confirmed resolution of CSPH in a recompensated patient (7.18, a weak recommendation), by the HVPG off carvedilol (7.16). Without HVPG measurement, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, may rule out CSPH (7.19). Varices and collaterals can persist after CSPH resolves and do not confirm or exclude it (7.17). Where no test shows resolution, carvedilol is continued. HCC surveillance continues (7.14).",
    "ask": [
     "His HVPG, off carvedilol, is 8 mmHg, but large varices remain. May carvedilol be stopped?",

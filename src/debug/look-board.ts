@@ -1,10 +1,9 @@
 // The Mac look board, `?look` (atlas look plan 8.3): an outer page that does not start the app. It holds ONE iframe of the app at a device's size, walks the fixed states of
 // look-states.ts through it (the app inside applies each in place, look-app.ts), reads the canvas in the frame that draws it, shows it beside the saved baseline and the difference,
-// and, when `npm run look:serve` runs, writes the PNGs to look/<commit>/. `?look&twod` adds a button per row that opens the 2D app's preview of the same patient in the row.
+// and, when `npm run look:serve` runs, writes the PNGs to look/<commit>/.
 // Nothing runs in the cloud: the owner drives it in his own browser. A state is a picture of the figure's canvas (the cards and labels are DOM and are not in it).
 import { GALLERY_DEVICES } from '../ui/debug/devices.ts';
-import { flagOn } from '../ui/debug/flags.ts';
-import { LOOK_STATES, stateFile, stateTitle, stateAddress, twoDAddress, visitOrder, type LookState } from './look-states.ts';
+import { LOOK_STATES, stateFile, stateTitle, stateAddress, visitOrder, type LookState } from './look-states.ts';
 import { diffPixels, verdict, moved, type Diff } from './look-diff.ts';
 import { readPixels, picture } from './look-pixels.ts';
 import type { LookApi, CaptureInfo } from './look-app.ts';
@@ -20,21 +19,19 @@ html, body { margin: 0; } body { font: 500 14px/1.4 system-ui, -apple-system, sa
 .lbd-live { position: fixed; right: 12px; bottom: 12px; z-index: 6; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.4); background: #fff; }
 .lbd-live iframe { border: 0; transform-origin: 0 0; display: block; }
 .lbd-rows { padding: 10px 14px 60px; display: flex; flex-direction: column; gap: 14px; }
-.lbd-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.lbd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
 .lbd-row h3 { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 650; } .lbd-row h3 span { font-weight: 500; opacity: .7; margin-left: 8px; }
 .lbd-cell { min-height: 40px; background: rgba(128,128,128,.12); border-radius: 6px; overflow: hidden; position: relative; } .lbd-cell img, .lbd-cell canvas { width: 100%; height: auto; display: block; }
 .lbd-cell small { position: absolute; left: 6px; top: 4px; font-size: 11px; font-weight: 600; opacity: .75; pointer-events: none; text-shadow: 0 0 3px rgba(255,255,255,.8); }
 .lbd-row[data-moved="true"] h3 { color: #c8282e; }
-.lbd-two iframe { border: 0; transform-origin: 0 0; display: block; background: #fff; }
 `;
 
-interface Row { s: LookState; el: HTMLElement; shot: HTMLElement; base: HTMLElement; diff: HTMLElement; note: HTMLElement; two: HTMLElement; result?: { blob: Blob; info: CaptureInfo; d: Diff | null } }
+interface Row { s: LookState; el: HTMLElement; shot: HTMLElement; base: HTMLElement; diff: HTMLElement; note: HTMLElement; result?: { blob: Blob; info: CaptureInfo; d: Diff | null } }
 
 export function bootLookBoard(doc: Document = document, win: Window = window): void {
   const st = doc.createElement('style'); st.textContent = CSS; doc.head.append(st);
   doc.title = 'Look board';
   const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', parent?: HTMLElement) => { const e = doc.createElement(tag); if (cls) e.className = cls; parent?.append(e); return e; };
-  const twod = flagOn('twod');
   const bar = mk('div', 'lbd-bar'), rows = mk('div', 'lbd-rows'), live = mk('div', 'lbd-live'), status = mk('span', 'lbd-status');
   const run = mk('button', '', bar); run.textContent = 'Run all';
   const stop = mk('button', '', bar); stop.textContent = 'Stop'; stop.disabled = true;
@@ -49,21 +46,10 @@ export function bootLookBoard(doc: Document = document, win: Window = window): v
   const list: Row[] = LOOK_STATES.map((s) => {
     const el = mk('section', 'lbd-row', rows), h = mk('h3', '', el), note = mk('span', '', h);
     h.prepend(stateTitle(s));
-    const two = mk('div', 'lbd-cell lbd-two', el), shot = mk('div', 'lbd-cell', el), base = mk('div', 'lbd-cell', el), diff = mk('div', 'lbd-cell', el);
-    two.innerHTML = '<small>2D</small>'; shot.innerHTML = '<small>3D</small>'; base.innerHTML = '<small>baseline</small>'; diff.innerHTML = '<small>difference</small>';
-    if (twod) { const b = mk('button', '', two); b.textContent = 'Open 2D here'; b.style.margin = '22px 8px 8px'; b.onclick = () => open2d(list.find((r) => r.s === s)!); } else two.style.display = 'none';
-    return { s, el, shot, base, diff, note, two };
+    const shot = mk('div', 'lbd-cell', el), base = mk('div', 'lbd-cell', el), diff = mk('div', 'lbd-cell', el);
+    shot.innerHTML = '<small>3D</small>'; base.innerHTML = '<small>baseline</small>'; diff.innerHTML = '<small>difference</small>';
+    return { s, el, shot, base, diff, note };
   });
-  if (!twod) rows.querySelectorAll<HTMLElement>('.lbd-row').forEach((r) => { r.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; });
-  let open2dRow: Row | null = null;
-  function open2d(r: Row): void {
-    if (open2dRow && open2dRow !== r) { open2dRow.two.querySelector('iframe')?.remove(); open2dRow.two.style.height = ''; }
-    open2dRow = r;
-    r.two.querySelector('iframe')?.remove();
-    const d = GALLERY_DEVICES.find((x) => x.id === r.s.device)!, k = Math.min(1, r.two.clientWidth / d.w);
-    const f = doc.createElement('iframe'); f.src = twoDAddress(r.s); f.style.width = `${d.w}px`; f.style.height = `${d.h}px`; f.style.transform = `scale(${k})`; f.title = '2D app';
-    r.two.style.height = `${Math.round(d.h * k)}px`; r.two.append(f);
-  }
 
   let frame: HTMLIFrameElement | null = null, frameDevice = '', stopped = false, saver: { commit: string } | null = null;
   const apiOf = (): LookApi | null => ((frame?.contentWindow as unknown as { __look?: LookApi } | null)?.__look) ?? null;

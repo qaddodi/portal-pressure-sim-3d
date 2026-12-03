@@ -155,12 +155,3 @@ export async function saveFigure(): Promise<void> {
   clock.after(() => URL.revokeObjectURL(a.href), 10000);
   say(FIGURE_IMAGE.saved);
 }
-
-/** Copy figure: the PNG on the clipboard. The ClipboardItem is made at once, holding a promise for the picture (Safari only allows a write that begins inside the click); a browser that cannot write an image saves it instead. */
-export async function copyFigure(): Promise<void> {
-  const CI = (globalThis as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
-  if (!CI || !navigator.clipboard?.write) { await saveFigure(); return; }
-  const picture = figurePicture().then((b) => { if (!b) throw new Error('no picture'); return b; });
-  try { await navigator.clipboard.write([new CI({ 'image/png': picture })]); say(FIGURE_IMAGE.copied); }
-  catch { say(FIGURE_IMAGE.failed, 'bad'); }
-}

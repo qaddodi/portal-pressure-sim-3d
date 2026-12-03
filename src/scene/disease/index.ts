@@ -15,7 +15,7 @@ import { ClampLayer } from './clamps.ts';
 import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
-import { varixWale } from './copied/varix-bead.js';
+import { varixWale } from '../vessels/varix-bead.copied.js';
 import { ClotLayer } from './clots.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';

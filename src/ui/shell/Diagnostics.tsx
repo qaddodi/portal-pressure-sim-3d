@@ -37,7 +37,7 @@ export function Diagnostics() {
         <div className="sh-diag-box" data-on={breakdown}>
           <Button kind="secondary" className="sh-diag-copy" tabIndex={breakdown ? 0 : -1}
             onClick={() => { void copyText(report()).then((ok) => { setCopied(ok ? 'ok' : 'no'); clock.after(() => setCopied(''), 1600, 'diag-copy'); }); }}>
-            {copied === 'ok' ? 'Copied' : copied === 'no' ? 'Could not copy' : 'Copy all'}
+            {copied === 'ok' ? 'Copied' : copied === 'no' ? 'Couldn’t copy' : 'Copy all'}
           </Button>
           <pre className="sh-diag-text">{text}</pre>
         </div>

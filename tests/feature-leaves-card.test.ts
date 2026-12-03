@@ -70,7 +70,7 @@ test('the TIPS and the DIPS card\'s IR button closes the card and the IR pane st
 test('a feature with no handler leaves the card open (nothing was left), and a feature that keeps its card does not close it', () => {
   const sel: Sel = { type: 'edge', id: 'TIPS' };
   selectStructure(sel);
-  assert.equal(runFeature('endoscopy', 'Endoscope'), false);
+  assert.equal(runFeature('endoscopy', 'Endoscopy'), false);
   assert.deepEqual(useSelection.getState().sel, sel);
   const off = registerFeature('compare', () => undefined);
   runFeature('compare', 'Compare');

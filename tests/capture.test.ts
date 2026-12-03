@@ -187,7 +187,7 @@ test('Capture all decks runs the page fast: the clock at speed, the animations a
 
 test('Capture this deck: a Settings row inside a talk, a Stop in the toast that keeps what is done, one Save at the end; the audit has a talk picker and a big Stop', () => {
   const sheet = src('src/ui/settings/SettingsSheet.tsx'), deck = src('src/ui/capture/capture-deck.ts'), page = src('src/ui/debug/audit/page.ts'), all = pipeline();
-  assert.match(sheet, /talk \? <MenuItem icon="grid" label=\{CAPTURE\.deckRow\}/);
+  assert.match(sheet, /talk \? <MenuItem icon="deck" label=\{CAPTURE\.deckRow\}/);
   assert.match(deck, /only: id/); assert.match(deck, /stop: \(\) => stopped/); assert.match(deck, /restore: back/); assert.match(deck, /CAPTURE\.save/);
   assert.match(all, /ui\.only/); assert.match(all, /ui\.restore/);
   assert.match(src('src/ui/debug/audit/capture-pick.ts'), /Random 5/); assert.match(page, /pickerUi\(/); assert.match(page, /Stop and keep what/); assert.match(page, /decks: sel\.decks/);

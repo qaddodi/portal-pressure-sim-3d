@@ -3,7 +3,7 @@ import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, hvBlocked, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
 import { T, k01, ease, cruise, balloonAt, levelAt, dampAt, pressureAt } from '../../copied/hvpg-clock.copied.js';
 import { drawMonitor, C, SEV_C, cell, fm1, HVPG_TEXT } from './monitor.copied.js';
-import { rateOf } from '../../copied/table-marks.copied.js';
+import { rateOf } from '../../../deck/from2d/table-marks.js';
 export { hvBlocked, NOT_SHOWN, NOT_MEASURABLE };
 // A thrombosed hepatic vein (Budd–Chiari): the tip reaches the ostium, probes it a few times, then the
 // procedure is aborted and the catheter withdrawn. No reading, so HVPG stays unmeasured.

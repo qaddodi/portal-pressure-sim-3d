@@ -26,7 +26,7 @@ export function FlowGroup() {
     </MenuGroup>
   );
 }
-const SWITCH: Record<string, { key: 'labels' | 'chips'; icon: string }> = { 'Organ names': { key: 'labels', icon: 'liver' }, Pressures: { key: 'chips', icon: 'tag' } };
+const SWITCH: Record<string, { key: 'labels' | 'chips'; icon: string }> = { 'Organ names': { key: 'labels', icon: 'letters' }, Pressures: { key: 'chips', icon: 'tag' } };
 
 function LabelSwitch({ label, hint }: { label: string; hint?: string }) {
   const { key, icon } = SWITCH[label];

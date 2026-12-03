@@ -178,8 +178,8 @@ const DECK_DATA: CopiedDeck = {
    "eq": [
     "<mi>HVPG</mi><mo>=</mo><mi class=\"eq-wedge\">WHVP</mi><mo>−</mo><mi class=\"eq-hv\">FHVP</mi>"
    ],
-   "line": "In this case the HVPG is {hvpg}, which is {fact:csph.hvpg|pill}: clinically significant portal hypertension.",
-   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of {fact:hvpg.range-1-to-5-mmhg} is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale signs and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG {fact:tips.preemptive.hvpg} is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of {fact:fall.ge-10-pct} from baseline, or to {fact:pressure.le-12-mmhg}, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
+   "line": "In this case the HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension.",
+   "notes": "The hepatic venous pressure gradient is the pressure drop across the sinusoids. An HVPG of {fact:hvpg.range-1-to-5-mmhg} is normal, and an HVPG >5 to {fact:hvpg.lt-10-mmhg} is subclinical portal hypertension. From 10 mmHg varices and decompensation become possible, and the risk rises with the gradient; Baveno VIII advises a nonselective beta-blocker (NSBB), preferably carvedilol, at this stage to prevent decompensation. From about 12 mmHg the risk of variceal bleeding rises steeply, although varix size, red wale marks and liver function determine the bleeding risk: 12 mmHg is not a cut-off, and varices can bleed below it. Before nonhepatic abdominal surgery, an HVPG {fact:hvpg.ge-16-mmhg} is associated with higher short-term postoperative mortality (Baveno VIII Table 3). In acute variceal bleeding, an HVPG {fact:tips.preemptive.hvpg} is one of the criteria for preemptive TIPS (Baveno VIII 5.31). In MASLD cirrhosis the HVPG can underestimate the directly measured portal pressure, because part of the resistance is presinusoidal, so an HVPG just under the threshold does not exclude CSPH. On an NSBB, a fall of {fact:fall.ge-10-pct} from baseline, or to {fact:pressure.le-12-mmhg}, is clinically relevant (Baveno VIII Table 3, stated for primary prophylaxis). Noninvasively, by VCTE an LSM {fact:lsm.ge-25-kpa} rules in CSPH only in viral or alcohol-related cACLD and in MASLD-related cACLD with a BMI <30; for other etiologies or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM {fact:lsm.le-15-kpa} with platelets {fact:lsm.ruleout.platelets} rules it out. Sources: AASLD 2024 3 and 4; Baveno VIII Table 3.",
    "ask": [
     "On carvedilol, the HVPG falls from 18 to 13 mmHg. Is that a response?",
     "Yes. It fell by 28%, more than the {fact:share.ge-10-pct} from baseline that Baveno VIII counts as a response in primary prophylaxis, and the {fact:share.ge-20-pct} used after a bleed."
@@ -318,7 +318,7 @@ const DECK_DATA: CopiedDeck = {
     "<mi>PPG</mi><mo>=</mo><msub class=\"eq-pv\"><mi>P</mi><mtext>portal vein</mtext></msub><mo>−</mo><msub class=\"eq-ivc\"><mi>P</mi><mtext>IVC</mtext></msub>"
    ],
    "line": "A transjugular catheter measures the IVC pressure. A percutaneous transhepatic needle then measures the portal pressure directly. The difference is the PPG.",
-   "notes": "Press Next to step through it: catheter placement and the IVC measurement, then the puncture, the portal vein measurement and the gradient. From the right internal jugular vein the catheter is advanced through the SVC and the right atrium into the IVC, to the level of the hepatic vein ostia, and the tip records once the pressure is stable. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a post-hepatic component, and the same catheter can measure it a little higher up. The second access is separate: under ultrasound guidance the needle enters a branch of the right portal vein, and a wire and a catheter follow it into the main portal vein, where the tip records the pressure. AASLD 2024 says direct portal pressure measurements can be done by endoscopic ultrasound or by percutaneous access, while the portal pressure is more commonly estimated indirectly by the WHVP. The PPG does not depend on the sinusoids being the site of the resistance. A PPG {fact:ppg.ge-6-mmhg} is portal hypertension and {fact:ppg.ge-12-mmhg} marks the risk of variceal bleeding. The measurement is best taken in a stable, nonsedated patient (Baveno VIII Table 3).",
+   "notes": "Press Next to step through it: catheter placement and the IVC measurement, then the puncture, the portal vein measurement and the gradient. From the right internal jugular vein the catheter is advanced through the SVC and the right atrium into the IVC, to the level of the hepatic vein ostia, and the tip records once the pressure is stable. Baveno VIII Table 3 advises measuring the right atrial pressure to rule out a posthepatic component, and the same catheter can measure it a little higher up. The second access is separate: under ultrasound guidance the needle enters a branch of the right portal vein, and a wire and a catheter follow it into the main portal vein, where the tip records the pressure. AASLD 2024 says direct portal pressure measurements can be done by endoscopic ultrasound or by percutaneous access, while the portal pressure is more commonly estimated indirectly by the WHVP. The PPG does not depend on the sinusoids being the site of the resistance. A PPG {fact:ppg.ge-6-mmhg} is portal hypertension and {fact:ppg.ge-12-mmhg} marks the risk of variceal bleeding. The measurement is best taken in a stable, nonsedated patient (Baveno VIII Table 3).",
    "ask": [
     "Which two pressures make up the PPG, and how is each vessel accessed?",
     "The portal vein pressure, by percutaneous transhepatic puncture, minus the IVC pressure, by a transjugular catheter."
@@ -391,8 +391,8 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Where HVPG misleads",
    "site": "cardiac",
-   "title": "In right heart failure (Rt HF) every pressure is high",
-   "line": "[Wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to a cardiac cause.",
+   "title": "In right heart failure every pressure is high",
+   "line": "[Wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to right heart failure (Rt HF), a cardiac cause.",
    "notes": "The HVPG is a difference, so it cancels whatever pressure the WHVP and FHVP share. Constrictive pericarditis raises every pressure in the same way, and the PPG stays normal too. Always record the FHVP and the right atrial pressure as well. The same pattern with a normal right atrial pressure points to resistance between the hepatic veins and the heart, such as an IVC web. The figure shows congestion in every vein from the right atrium back to the splanchnic circulation.",
    "ask": [
     "WHVP 21, FHVP 20, right atrial pressure 19 mmHg. What is the HVPG, and where is the lesion?",
@@ -492,7 +492,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "ppg",
-     "kicker": "Pre-hepatic",
+     "kicker": "Prehepatic",
      "title": "Portal vein thrombosis",
      "note": "Normal despite the resistance"
     },
@@ -504,7 +504,7 @@ const DECK_DATA: CopiedDeck = {
     },
     {
      "id": "bc",
-     "kicker": "Post-hepatic",
+     "kicker": "Posthepatic",
      "title": "Budd–Chiari syndrome",
      "note": "Cannot be measured",
      "blank": [
@@ -517,7 +517,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "When the HVPG is reliable",
    "line": "The HVPG tracks the PPG only when the resistance is in the sinusoids or small central veins. Elsewhere, measure the PPG (directly or by EUS) and the absolute pressures.",
-   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause, and in sinusoidal obstruction syndrome an HVPG {fact:hvpg.ge-10-mmhg} supports the diagnosis. In cirrhosis the HVPG is the standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and near zero when the WHVP and FHVP rise together (post-hepatic, cardiac). The model's pressures for Budd–Chiari are those upstream of the resistance.",
+   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause, and in sinusoidal obstruction syndrome an HVPG {fact:hvpg.ge-10-mmhg} supports the diagnosis. In cirrhosis the HVPG is the standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and near zero when the WHVP and FHVP rise together (posthepatic, cardiac). The model's pressures for Budd–Chiari are those upstream of the resistance.",
    "ask": [
     "Which measurements locate the level of resistance?",
     "The HVPG with the FHVP and the right atrial pressure, and the PPG when it can be measured."

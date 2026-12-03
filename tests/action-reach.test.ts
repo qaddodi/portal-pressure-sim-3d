@@ -8,10 +8,7 @@ import { STRUCTURES, structureRows, reachable } from '../src/ui/action/structure
 import { lobuleSelAt, organSelOf, zoneAt, LOBULE_TAP, ORGAN_TAP } from '../src/ui/action/tap-map.ts';
 import { WALK_ORGANS } from '../src/ui/action/walk-organs.ts';
 import { decideKey } from '../src/ui/keys/keymap.ts';
-import { claims } from '../src/parity/b9x.ts';
 
-const inv: { rows: { id: string }[] } = JSON.parse(readFileSync('parity/inventory.json', 'utf8'));
-const ids = new Set(inv.rows.map((r) => r.id));
 
 test('every vessel card\'s Doppler button shows the pane (the card is let go of by runFeature: tests/feature-leaves-card.test.ts; the probe goes to the card\'s vessel in the Tests handler: tests/b11-orders.test.ts)', () => {
   for (const id of ['PV_TRUNK', 'C1a', 'TIPS', 'S_PC', 'A_HEP', 'SV_CONF']) {
@@ -23,33 +20,7 @@ test('every vessel card\'s Doppler button shows the pane (the card is let go of 
   }
 });
 
-test('the structure kinds are the inventory\'s 62 (each listed twice), every one has a card, and the Details face is where 2D has one', () => {
-  const gallery = inv.rows.filter((r) => r.id.startsWith('card:structure/') && !r.id.endsWith('#2')).map((r) => r.id.slice('card:structure/'.length));
-  assert.equal(gallery.length, 62);
-  assert.deepEqual(gallery.filter((g) => !g.endsWith('-details')), STRUCTURES.map((s) => s.id), 'the kinds, in the gallery\'s order');
-  for (const s of STRUCTURES) {
-    const c = cardFor(s.sel);
-    assert.ok(c, s.id);
-    assert.equal(!!detailsFor(s.sel), !c.noDetails, `${s.id} details`);
-  }
-  assert.deepEqual(structureRows().filter((r) => !r.details).map((r) => r.id), STRUCTURES.filter((s) => s.sel.type === 'lobule').map((s) => s.id));
-});
 
-test('the claims name only inventory rows, each once, and wired means the figure reaches it', () => {
-  const seen = new Set<string>();
-  for (const c of claims) { assert.ok(ids.has(c.id), c.id); assert.ok(!seen.has(c.id), `${c.id} twice`); seen.add(c.id); }
-  const byId = new Map(claims.map((c) => [c.id, c.wired]));
-  assert.equal(byId.get('card:structure/portal-vein'), true);
-  assert.equal(byId.get('card:structure/portal-vein-details#2'), true);
-  assert.equal(byId.get('card:structure/organ-liver'), true);
-  assert.equal(byId.get('card:structure/lobule-triad'), true);
-  // not reachable: the valved lower-limb veins and a custom shunt are not drawn on the body (the varices' and the fundus' cards open from their station's label, the arteriole from a tap on it: tests/action-labels.test.ts)
-  for (const k of ['valve', 'shunt-crossing']) assert.equal(byId.get(`card:structure/${k}`), false, k);
-  for (const k of ['← → ↑ ↓', 'Shift ← →']) assert.equal(byId.get(`shortcut:Reach and act/${k}`), true, k);   // (Click, 1 – 9 and Tab · Enter are claimed by b1.ts)
-  // the lobule parts have no Details face in 2D: the gallery's "-details" specimen is the card itself, claimed with the card
-  assert.equal(byId.get('card:structure/lobule-triad-details'), true);
-  assert.equal(reachable({ type: 'organ', id: 'varices' }), true, 'by its station\'s label');
-});
 
 test('a tap on an organ or a lobule part opens the card 2D opens', () => {
   assert.deepEqual(organSelOf('heart-ra'), { type: 'organ', id: 'heart' });

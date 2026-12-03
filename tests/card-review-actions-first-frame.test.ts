@@ -58,10 +58,10 @@ test('#7: every chart that waits for numbers draws the waiting frame, and Chart 
 });
 
 test('#9: the scope card words say what is absent', () => {
-  assert.deepEqual(cornerWords({ present: false, grade: 'None', redOn: false }), ['No varices', 'No red signs']);
-  assert.deepEqual(cornerWords({ present: true, grade: 'None', redOn: false }), ['Banded', 'No red signs']);
+  assert.deepEqual(cornerWords({ present: false, grade: 'None', redOn: false }), ['No varices', 'No red wale marks']);
+  assert.deepEqual(cornerWords({ present: true, grade: 'None', redOn: false }), ['Banded', 'No red wale marks']);
   assert.deepEqual(cornerWords({ present: true, grade: 'Large', redOn: true }), ['Large', 'Red wale']);
-  assert.deepEqual(cornerWords({ present: true, grade: 'Small', redOn: false }), ['Small', 'No red signs']);
+  assert.deepEqual(cornerWords({ present: true, grade: 'Small', redOn: false }), ['Small', 'No red wale marks']);
   assert.deepEqual(cornerWords({ present: false, grade: '—', redOn: false }), ['—', '—']);
   assert.match(read('src/ui/tests/endo/EndoPane.tsx'), /const \[gradeWord, redWord\] = cornerWords\(rd\);/);
 });

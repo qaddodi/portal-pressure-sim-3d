@@ -26,7 +26,7 @@ export const ENDO_WORDS = {
   "corner": {
     "noVarices": "No varices",
     "banded": "Banded",
-    "noRed": "No red signs"
+    "noRed": "No red wale marks"
   },
   "measure": "Measure",
   "eusName": "EUS-PPG",

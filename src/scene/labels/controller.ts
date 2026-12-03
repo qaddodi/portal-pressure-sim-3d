@@ -143,9 +143,6 @@ export const NO_STATE: LabelState = { named: new Set(), shown: new Set(), tones:
 
 export type Kind = 'station' | 'key';
 
-/** The 2D app hides the figure's labels while the HVPG catheter stands (stage.js: `cath-on #labels { opacity: 0 }`); the one switch for it here. */
-export const HIDE_UNDER_CATHETER = true;
-
 export interface Draw {
   id: string;
   kind: Kind;
@@ -318,7 +315,7 @@ export class LabelController {
     const list: Meta[] = [];
     // Under the HVPG catheter the figure's names are hidden: "the HVPG catheter's readings stand alone, so it hides them" (stage.js setCatheter, `cath-on`; a
     // treatment keeps them). They fade out as the catheter comes in and back as it goes.
-    if (HIDE_UNDER_CATHETER && (st.cath || st.quiet)) return list;
+    if (st.cath || st.quiet) return list;
     if (st.panel) return list;
     const d = this.deps;
     const picked = st.picked ? STATIONS.find((s) => s.vessel === st.picked)?.id ?? null : null;

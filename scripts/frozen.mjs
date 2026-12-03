@@ -19,6 +19,7 @@ export const FROZEN = [
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
   'scripts/lint-css-shape.json',    // raw px corners and hand-typed shadows per stylesheet (rules raw-radius, raw-shadow: scripts/lint-rules.mjs)
   'tests/important-baseline.json',  // `!important` declarations per stylesheet: a layer decides which rule wins (scripts/css-layers.mjs, tests/css-layers.test.ts; W3, UI audit 2 Dec)
+  'tests/unreachable-allow.json',   // files under src/ that src/entry.ts cannot reach and that stay on purpose (scripts/reachability.mjs, the lint's reachability rule; dead-code audit 3 Dec)
   'tests/chosen-paint-allow.json',  // rules that paint a chosen state outside src/ui/surface/ (tests/chosen-paint.test.ts; UI audit 2 Dec)
   'scripts/lint-raw-space.json',    // off-scale px padding, margin and gap per stylesheet (rule raw-space: scripts/css-ratchets.mjs)
   'tests/type-ratchet.json',        // px font sizes, --fs-*/--s-* uses, off-ladder weights and tracking per stylesheet (rule type-ladder; docs/approved/type.md)

@@ -5,8 +5,7 @@ same path and can use the same fields. If a field works on one slide it works on
 
 This page is checked against the code: `tests/deck-author-guide.test.ts` reads its tables and fails when a field, registry value, API or file it names is not the real one, so edit the page and the code together.
 
-The 2D app has its own author guides (`docs/deck-authoring-guide.md`, `docs/deck-authoring-quick-guide.md` and `docs/deck-behavior-vision.md` in the 2D repo). They describe the deck
-format itself, which is the same format this app reads. This page covers what is specific to the 3D app: where a slide's fields go, what the 3D app adds, templates, questions for the
+The 2D app's author guides are retired: this page, the tables in it and the code they name are the format reference for the 3D app. It covers where a slide's fields go, what the 3D app adds, templates, questions for the
 room, and how to write your own.
 
 ## The one path
@@ -65,7 +64,7 @@ In the app you can build a script (a patient and its settings per step) or impor
 
 Whatever the app cannot play is left out and **said in plain words** (`notices`), never dropped quietly: an unknown preset, a tool or visual that does not exist, a catheter state that
 is not one of ours, a camera or lens neither app has, a procedure that is not played, an `interact` that cannot be played. If your deck's id is already a built-in deck's, it is saved as
-`my-<id>`. Writing a built-in deck out as your own plays as the same slides with no notices; `tests/deck-author.test.ts` holds that for all 42.
+`my-<id>`. Writing a built-in deck out as your own plays as the same slides with no notices; `tests/deck-author.test.ts` holds that for all 40.
 
 ## What a slide may name (the registries)
 

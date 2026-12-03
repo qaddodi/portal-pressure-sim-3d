@@ -27,7 +27,7 @@ export function ThumbBar({ glass }: { glass: boolean }) {
   const newer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the Settings tab turns accent, nothing added)
   const testsOpen = useTests((s) => s.open), treatOpen = useTreat((s) => s.open);
   return (
-    <nav className="thumb-bar" data-glass={glass || undefined} id="thumbBar" aria-label="Patient tools">
+    <nav className="thumb-bar" data-glass={glass || undefined} id="thumbBar" aria-label="Tools">
       {barControls('thumb', layout).map((c) => {
         const menu = isOpener(c) ? c.opens! : null;
         const open = menu !== null && sheet === menu;

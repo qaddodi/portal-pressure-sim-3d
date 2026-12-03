@@ -167,7 +167,7 @@ test('the head\'s markup: the 2D classes, the X, and the strip in the row or und
   const treat = html({ title: 'Treat', className: 'tc-head', meta: { text: '2 running' }, closeLabel: 'Close Treat',
     tabs: { variant: 'text', className: 'treat-tabs', label: 'Treatments', items, value: 'drugs', onPick: () => undefined } });
   // (a text strip starts under the head, as Treat's stood, until the head is measured)
-  assert.match(treat, /^<div class="card-head tc-head" data-tabs="below"><h2 class="card-title"><span>Treat<\/span><\/h2><span class="card-meta">2 running<\/span><button[^>]*class="ib sf-x card-close"[^>]*><i[^>]*><\/i><\/button><\/div><div class="instr-tabs treat-tabs" role="tablist" aria-label="Treatments" data-variant="text">/);
+  assert.match(treat, /^<div class="card-head tc-head" data-tabs="below"><h2 class="card-title"><span>Treat<\/span><\/h2><span class="card-meta">2 running<\/span><button[^>]*class="ib sf-x card-close"[^>]*><svg[^>]*>(?:(?!<\/svg>).)*<\/svg><\/button><\/div><div class="instr-tabs treat-tabs" role="tablist" aria-label="Treatments" data-variant="text">/);
   assert.match(treat, /<button type="button" class="instr-tab" role="tab" data-tab="drugs" aria-selected="true" tabindex="0"><span class="tt-l">Drugs<span class="tt-n on" aria-hidden="true">2<\/span><\/span><\/button>/);
   assert.match(treat, /data-tab="fluids" aria-selected="false" tabindex="-1"><span class="tt-l">Fluids<\/span>/, 'a tab with no count has no count slot');
 
@@ -177,6 +177,6 @@ test('the head\'s markup: the 2D classes, the X, and the strip in the row or und
       items: [{ id: 'hvpg', label: 'IR', icon: 'catheter', selected: true, slot: '1' }, { id: 'doppler', label: 'Doppler', short: 'Dopp', icon: 'doppler', selected: true, slot: '2' }] } });
   // (an icon strip starts in the head row, as Tests' stood: the head is .tabbed and the title steps aside for it)
   assert.match(tests, /^<div class="card-head dock-head tabbed" data-yield="true" data-tabs="head"><h2 class="card-title dock-title"><span>Tests<\/span><span class="dt-l"><\/span><\/h2><span class="card-meta workspace-live" data-state="paused" aria-live="off">Paused<\/span><div class="instr-tabs ws-tabs"/);
-  assert.match(tests, /data-tab="doppler" data-slot="2" aria-selected="true" tabindex="-1"[^>]*><i class="ic ic-doppler" aria-hidden="true"><\/i><span class="it-t"><b><span class="it-full">Doppler<\/span><span class="it-short">Dopp<\/span><\/b><\/span>/, 'the slot markers and the two names');
+  assert.match(tests, /data-tab="doppler" data-slot="2" aria-selected="true" tabindex="-1"[^>]*><svg class="ic ic-doppler"[^>]*><path d="[^"]+"><\/path><\/svg><span class="it-t"><b><span class="it-full">Doppler<\/span><span class="it-short">Dopp<\/span><\/b><\/span>/, 'the slot markers and the two names');
   assert.match(tests, /<\/div><button type="button" class="ib sf-x card-close workspace-close" aria-label="Close Tests"[^>]*>.*<\/button><\/div>$/, 'the X ends the row');
 });
