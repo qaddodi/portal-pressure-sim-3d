@@ -18,8 +18,8 @@ const screenAxes = (angle: number) => { const a = (angle * Math.PI) / 180, c = M
 
 const turnOf = (b: DeviceBase, q: Q, angle: number) => { const d = b.readQuat(q, 16); return screenTurn(d.rx, d.ry, angle); };
 const rigAt = (gate: CameraRig['tiltGate']) => {
-  const rig = new CameraRig('title', fullRoom(800, 600), false);
-  rig.resize(800, 600); rig.goTo('title', fullRoom(800, 600), 0); rig.tiltGate = gate; rig.update(0);
+  const rig = new CameraRig('play', fullRoom(800, 600), false);
+  rig.resize(800, 600); rig.goTo('play', fullRoom(800, 600), 0); rig.tiltGate = gate; rig.update(0);
   return rig;
 };
 const settle = (rig: CameraRig, from = 16) => { let now = from; while (rig.update(now) && now < from + 20000) now += 16; return now; };

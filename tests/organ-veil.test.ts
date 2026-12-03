@@ -1,6 +1,7 @@
 // The organ veil (docs/approved/organ-veil.md, src/scene/organ-veil/): the curves, the one switch, and the rule that EVERY program that draws a vessel's body takes the veil through the same chunk, so no piece of a vessel can step at a
 // junction (root cause named in the sheet: a veil written per vessel would differ between a tube and its skin). Node only: the GPU look is judged on screen.
 // Run: node --test tests/organ-veil.test.ts
+import { talkWholeShot } from '../src/decks/hp/cams.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ORGAN_VEIL, seeZoomK, veilOf, vesselZoomK } from '../src/scene/organ-veil/config.ts';
@@ -44,10 +45,12 @@ test('the veil of a vessel grows with how deep it lies behind the organ\'s surfa
   assert.ok(Math.abs(1 - ORGAN_VEIL.vesselMax - 0.45) < 1e-12, 'a vessel keeps 45% at its deepest');
 });
 
-test('the shots the HVPG and the wedge are framed on are past the veil (crisp); the title shot keeps all of it (zoom measured from the shots\' own extents)', () => {
+test('the shots the HVPG and the wedge are framed on are past the veil (crisp); the title stop and free play keep all of it (zoom measured from the shots\' own extents)', () => {
   const whole = VEIL_WHOLE.half[1];
   const z = (n: keyof typeof SHOTS) => whole / SHOTS[n].half[1];
-  assert.equal(vesselZoomK(z('title')), 1, `title ${z('title').toFixed(2)}`);
+  // (the title stop is a talk's one whole-figure frame since 3 Dec, C-07: hp/cams.ts talkWholeShot, as free play's Fit)
+  assert.equal(vesselZoomK(z('play')), 1, `play ${z('play').toFixed(2)}`);
+  assert.equal(vesselZoomK(whole / talkWholeShot().half[1]), 1, 'the title stop');
   for (const n of ['hvpg', 'wedge', 'free', 'route'] as const) assert.equal(vesselZoomK(z(n)), 0, `${n} at ${z(n).toFixed(2)}x is crisp`);
 });
 

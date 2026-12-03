@@ -39,7 +39,7 @@ export const STENT = {
   'stent.arrow': { base: { fill: tok('text-2') } },
   // the Doppler's three points: a tick, the number under it, and a band behind the slide's own third
   'stent.gate.tick': { base: { fill: 'none', stroke: tok('text-2'), width: 1.5, cap: 'round' } },
-  'stent.gate.band': { base: { fill: mix('srgb', tok('accent'), 14, 'transparent') } },
+  'stent.gate.band': { base: { fill: mix('srgb', tok('text'), 7, 'transparent') } },
   // the colour key's strip (a gradient of its own)
   'stent.key.bar': { base: { stroke: mix('srgb', tok('text-3'), 50, 'transparent'), width: 0.8 } },
   'stent.num': { base: { fill: tok('text'), weight: 700, halo, baseline: 'central' } },
@@ -47,16 +47,16 @@ export const STENT = {
   'stent.cap': { base: { fill: tok('text-3'), weight: 500, halo, baseline: 'central' } },
   // ── where the pressure goes (stent-drop-pic.js): the staircase, each part's stretch of it in its colour, and the key's dots, words and numbers ──
   // the line of pressure left, its area, and one thick stroke over the line where each part takes it: the veins outside the stent (light grey), its tract (the stent's slate), its way in and out (the reversed-flow orange),
-  // the friction along it (the accent), the narrowing's jet (violet)
+  // the friction along it (the wall's green, --tr-cav: colour roles, 3 Dec, never the accent), the narrowing's jet (violet)
   'stent.drop.line': { base: { fill: 'none', stroke: tok('text-2'), width: 1.5, cap: 'round', join: 'round' } },
   'stent.drop.area': { base: { fill: mix('srgb', tok('text-3'), 12, 'transparent'), stroke: 'none' } },
   // the stent's two ends and the PPG's level, dotted; the baseline (the IVC's)
   'stent.drop.guide': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 70, 'transparent'), width: 1, dash: [2.4, 2.8], cap: 'butt' } },
   'stent.drop.base': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 55, 'transparent'), width: 1 } },
-  'stent.drop.s.out': stroke('text-3'), 'stent.drop.s.tract': stroke('stent-metal'), 'stent.drop.s.ends': stroke('flow-reversed'), 'stent.drop.s.wall': stroke('accent'), 'stent.drop.s.jet': stroke('ramp-violet'),
+  'stent.drop.s.out': stroke('text-3'), 'stent.drop.s.tract': stroke('stent-metal'), 'stent.drop.s.ends': stroke('flow-reversed'), 'stent.drop.s.wall': stroke('tr-cav'), 'stent.drop.s.jet': stroke('ramp-violet'),
   'stent.key.dot.tract': dot('stent-metal'),
   'stent.key.dot.ends': dot('flow-reversed'),
-  'stent.key.dot.wall': dot('accent'),
+  'stent.key.dot.wall': dot('tr-cav'),
   'stent.key.dot.jet': dot('ramp-violet'),
   'stent.key.dot.out': { base: { fill: mix('srgb', tok('text-3'), 55, 'transparent'), stroke: mix('srgb', tok('text-3'), 70, 'transparent'), width: 1 } },
   'stent.key.text': { base: { weight: 500, fill: tok('text-2'), halo, baseline: 'central' } },
@@ -69,9 +69,9 @@ export const STENT = {
   'stent.tr.axis': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 28, 'transparent'), width: 1 } },
   'stent.tr.zero': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 70, 'transparent'), width: 1.2 } },
   'stent.tr.title': { base: { fill: tok('text-2'), weight: 600, halo, baseline: 'central' } },
-  'stent.tr.area.pressure': area('accent'), 'stent.tr.area.energy': area('flow-reversed'), 'stent.tr.area.velocity': area('ramp-violet'),
-  'stent.tr.line.pressure': line('accent'), 'stent.tr.line.energy': line('flow-reversed'), 'stent.tr.line.velocity': line('ramp-violet'),
-  'stent.tr.dot.pressure': dotOn('accent'), 'stent.tr.dot.energy': dotOn('flow-reversed'), 'stent.tr.dot.velocity': dotOn('ramp-violet'),
+  'stent.tr.area.pressure': area('tr-ppg'), 'stent.tr.area.energy': area('flow-reversed'), 'stent.tr.area.velocity': area('ramp-violet'),
+  'stent.tr.line.pressure': line('tr-ppg'), 'stent.tr.line.energy': line('flow-reversed'), 'stent.tr.line.velocity': line('ramp-violet'),
+  'stent.tr.dot.pressure': dotOn('tr-ppg'), 'stent.tr.dot.energy': dotOn('flow-reversed'), 'stent.tr.dot.velocity': dotOn('ramp-violet'),
   // ── the TIPS figure (tips-figure.js, 17 Nov 2026 mock): one accent for what is the stent's own drop, the rest in the text's greys ──
   'tf.vein.pre': { base: { stroke: 'none' } },   // (the veins in the pressure lens: their fill is the piece's own gradient)
   'tf.word': { base: { fill: tok('text-2'), weight: 500, halo, baseline: 'central' } },

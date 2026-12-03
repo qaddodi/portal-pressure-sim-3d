@@ -22,18 +22,23 @@ export interface Shot {
   half: [number, number];
   /** The half extents on a narrow stage (a phone, under `NARROW_STAGE` px wide), where the shot is framed differently (the lobule's: 2D's phone frame box). */
   halfNarrow?: [number, number];
-  /** Points (scene x, y) that must stand `KEEP_PX` or more inside the free room, whatever room the cards leave: the stations a slide labels (decks/hp/cams.ts withStations). The room solver (room.ts `effectiveDistance`) pulls back until they do, so the margin is in pixels on every device, never in scene units. */
-  keep?: readonly (readonly [number, number])[];
+  /** Points (scene x, y and, for a station, its depth z) that must stand `KEEP_PX` or more inside the free room, whatever room the cards leave: the stations a slide labels (decks/hp/cams.ts
+   *  withStations). The room solver (room.ts `effectiveDistance`) pulls back until they do, projected through the shot's own turn at the point's own depth (a point with no z stands at
+   *  room.ts KEEP_DEPTH), so the margin is in pixels on every device and on a turned shot too, never in scene units. */
+  keep?: readonly KeepPoint[];
   /** The share of the free room the half extents may fill (room.ts FILL when left out). The whole-figure frames carry WHOLE_FILL: their ends fade, so they stand nearer the room's edge (Mohammad, 25 Nov: "decrease the upper and lower margin ... so it's more zoomed"). */
   fill?: number;
   /** The placed box a deck's whole-figure 'fit' frames (decks/hp/cams.ts); grown to hold the ascites' water (camera/whole.ts `fitWith`). */
   fitBox?: Box3;
 }
 
+/** A point a shot keeps in its room: scene x and y, and its depth when it has one of its own. */
+export type KeepPoint = readonly [number, number] | readonly [number, number, number];
+
 /** A stage narrower than this is a phone (2D: `phoneMQ`, the lobule's `W < 720`). */
 export const NARROW_STAGE = 720;
 
-export type ShotName = 'title' | 'route' | 'free' | 'wedge' | 'hvpg' | 'play' | 'pick';
+export type ShotName = 'route' | 'free' | 'wedge' | 'hvpg' | 'play' | 'pick';
 
 /** Vertical field of view, degrees. The anatomy is a long lens (atlas-look-plan §6, owner's decision B, 19 Nov): at rest the figure is nearly
  *  orthographic, so the 3D plate lines up with the 2D app's flat one and a turn still shows depth. (30° until 19 Nov.) */
@@ -46,8 +51,6 @@ export const lensDistance = (r: number, fov = FOV): number => (r * Math.tan((15 
 // The rest shots (title, play, pick) look straight at the plate (yaw 0, pitch 0): that is the atlas, and what the 2D app shows. The orbit is the reward for touching
 // (the drag turns it, ±25°, and it springs back to the shot: gesture/controller.ts). The catheter shots keep a small turn, because they look past the liver at the hepatic veins.
 const TODAY_SHOTS: Readonly<Record<ShotName, Shot>> = {
-  // deck title: the whole figure, slow settle
-  title: { yaw: 0, pitch: 0, r: lensDistance(7), target: [x3(740), y3(480), 0], half: [2.0, 1.8] },
   // route: from the neck down the SVC, the right atrium and the IVC to the hepatic vein junction
   route: { yaw: -0.1, pitch: 0, r: lensDistance(3.7), target: [x3(560), y3(70), -0.3], half: [0.8, 0.75] },
   // free: tip free in the right hepatic vein; the hepatic veins, the IVC and the liver
@@ -66,7 +69,6 @@ const TODAY_SHOTS: Readonly<Record<ShotName, Shot>> = {
 /** What each named shot is about, by name (organs, engine edges, whole-vessel keys: anatomy/placed-bounds.ts). Placed, the shot keeps its turn, tilt, nearest distance and room, and follows
  *  its subject: the target moves as the subject's middle moved, it looks at the subject's own depth, and the room grows where the subject would no longer fit in it. */
 export const SHOT_SUBJECTS: Readonly<Record<ShotName, readonly string[]>> = {
-  title: FIGURE_NAMES,
   route: ['V_UP', ...piecesOf('SVC_RA'), 'heart-ra', 'IVCS_RA', 'IVC_IS', ...piecesOf('RHV_IVC')],
   free: [...piecesOf('RHV_IVC'), 'rhva', 'rhvb', 'MHV_IVC', 'LHV_IVC', 'IVCS_RA', 'IVC_IS', 'liver'],
   // (the wedge sits in the main right hepatic vein's trunk, short of its fork: Mohammad 24 Nov, docs/approved/anatomy-placement.md; the frame keeps the fork and its branches round it)
@@ -93,6 +95,23 @@ export function viewReach(b: Box3, s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [
     ry = Math.max(ry, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]));
   }
   return [rx, ry];
+}
+/** How far points reach from a shot's target across the view, scene units (right, up): `viewReach` for a set of points (C-10, one way to measure a frame in the view plane: every frame builder,
+ *  the catheter's close-ups and steps (ui/deck/cath-shot.ts), the stations a slide keeps (decks/hp/cams.ts withStations) and the whole figure, reads its half extents through the shot's turn). */
+export function viewReachOfPoints(points: readonly (readonly number[])[], s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [number, number] {
+  const { right, up } = viewAxes(s.yaw, s.pitch);
+  let rx = 0, ry = 0;
+  for (const p of points) {
+    const d = [p[0]! - s.target[0], p[1]! - s.target[1], (p[2] ?? s.target[2]) - s.target[2]] as const;
+    rx = Math.max(rx, Math.abs(d[0] * right[0] + d[1] * right[1] + d[2] * right[2]));
+    ry = Math.max(ry, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]));
+  }
+  return [rx, ry];
+}
+/** A point's offset from a shot's target in the view plane, scene units (right, up; signed). */
+export function viewOffsetOf(p: readonly number[], s: Pick<Shot, 'yaw' | 'pitch' | 'target'>): [number, number] {
+  const { right, up } = viewAxes(s.yaw, s.pitch), d = [p[0]! - s.target[0], p[1]! - s.target[1], (p[2] ?? s.target[2]) - s.target[2]] as const;
+  return [d[0] * right[0] + d[1] * right[1] + d[2] * right[2], d[0] * up[0] + d[1] * up[1] + d[2] * up[2]];
 }
 /** The room kept round a placed subject inside a shot's half extents, scene units (about 1 cm of body). */
 export const SHOT_MARGIN = 0.04;
@@ -124,15 +143,17 @@ function wholeFigureShot(s: Shot, names: readonly string[], extra: Box3 | null =
   const target: Vec3 = [c[0], c[1], c[2]], reach = viewReach(now, { ...s, target });
   return { ...s, target, half: [reach[0] + WHOLE_MARGIN, reach[1] + WHOLE_MARGIN], fill: WHOLE_FILL };
 }
-/** The whole figure's shot with something more drawn in it (the ascites' water, camera/whole.ts): the free play frame grown to hold it, centred on the lot. */
-export const wholeFigureWith = (extra: Box3): Shot => wholeFigureShot(TODAY_SHOTS.play, SHOT_SUBJECTS.play, extra);
+/** The whole figure's shot with something more drawn in it (the ascites' water, camera/whole.ts): the free play frame grown to hold it, centred on the lot. `base`: another whole-figure
+ *  shot (a talk's overview, its turn, its fill and its kept points) framed the same way (C-18: one whole-figure frame, the water with the same margin and the same reach across the view). */
+export const wholeFigureWith = (extra: Box3, base: Shot = TODAY_SHOTS.play): Shot => {
+  const w = wholeFigureShot(base, SHOT_SUBJECTS.play, extra);
+  return base === TODAY_SHOTS.play ? w : { ...base, target: w.target, half: w.half };
+};
 export const SHOTS: Readonly<Record<ShotName, Shot>> = Object.fromEntries(Object.entries(TODAY_SHOTS).map(([k, s]) => [k, k === 'play' ? wholeFigureShot(s, SHOT_SUBJECTS.play) : placedShot(s, SHOT_SUBJECTS[k as ShotName])])) as Record<ShotName, Shot>;
 /** The whole figure as the organ veil measures zoom from (rig.zoomOverWhole, organ-veil/config.ts: whole at the whole framing, gone at twice as close, Mohammad's curves): the framing free play had before Zoom fit was tightened (the vessels' box, 0.04 of margin,
  *  0.92 of the room). A fixed reference, so a closer Fit does not move the curves: the HVPG, wedge and route shots are crisp as they were (tests/organ-veil.test.ts). Root cause of the veil drifting: its reference was the Fit frame itself. */
 export const VEIL_WHOLE: Shot = placedShot(TODAY_SHOTS.play, FIGURE_NAMES);
 
-/** Camera shot to shot: 950 ms, ease in-out cubic (look-and-feel.md section 7). */
-export const SHOT_MS = 950;
 /** Gentle limited orbit around the shot, radians (±25°). */
 /** (owner, 25 Nov: vertical tilt 20 degrees; the turn about the vertical axis is free all the way round in the body and the lobule, 25 degrees elsewhere.) The two limits of the viewer's turn, in one place (owner, 20 Nov: tune by feel): left and right, and up and down (tighter). Both stop softly (rig.ts softLimit). */
 export const TURN_LIMIT_DEG = 25, TILT_LIMIT_DEG = 12;

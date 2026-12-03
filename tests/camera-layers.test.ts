@@ -23,7 +23,7 @@ test('in the built scene the vessels\' glow pass draws no organ, and the organs\
   const s = new CelScene();
   s.resize(900, 700);
   await organsReady; await new Promise((r) => setTimeout(r, 0));
-  s.goTo('title', { x: 0, y: 0, w: 900, h: 700 }, 0, 0);
+  s.goTo('play', { x: 0, y: 0, w: 900, h: 700 }, 0, 0);
   s.update(0); s.update(1000);
   s.scene.updateMatrixWorld(true);
   let organMeshes = 0, onMap = 0;

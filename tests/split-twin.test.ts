@@ -64,7 +64,7 @@ test('HVPG 7 and 11 stay off the split (24 Nov); the slides that show it are Mes
 
 test('with no twin up the page keeps its whole room and leaving is harmless', () => {
   const room = { x: 10, y: 20, w: 300, h: 200 };
-  assert.deepEqual(splitGoTo('title', room, 500), room);
+  assert.deepEqual(splitGoTo('play', room, 500), room);
   assert.deepEqual(splitSetRoom(room), room);
   assert.deepEqual(splitMainRoom(room), room);
   leaveSplit(); leaveSplit();
@@ -81,7 +81,7 @@ test('entering puts a twin beside the page\'s scene and leaving takes it all bac
   bindSplit({ scene: page, stage: () => ({ w: 1200, h: 800 }), look: () => 'light', phone: () => false });
   const z = new Array(400).fill(0);
   const before = liveTwins();
-  splitGoTo('title', { x: 300, y: 0, w: 600, h: 800 }, 0);
+  splitGoTo('play', { x: 300, y: 0, w: 600, h: 800 }, 0);
   splitEnterNow({ P: z, Q: z, D: z.map(() => 1) }, { left: 'Healthy', right: 'Schistosomiasis' });
   assert.equal(liveTwins(), before + 1);
   assert.ok(page.split, 'the page draws the twin into its target');

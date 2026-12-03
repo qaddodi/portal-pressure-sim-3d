@@ -11,7 +11,7 @@ test('the rig says how long its move still has to run, and 0 once it has landed'
   const rig = new CameraRig('route', room); rig.resize(room.w, room.h); rig.goTo('route', room, 0, 0); rig.update(0);
   assert.equal(rig.msLeft, 0, 'still');
   const ms = 1500;
-  rig.goTo('title', room, 1000, ms);
+  rig.goTo('play', room, 1000, ms);
   let t = 1000; rig.update(t);
   assert.ok(Math.abs(rig.msLeft - ms) <= 20, `a move starts with its whole time left (${rig.msLeft} of ${ms})`);
   for (let i = 0; i < 30; i++) { t += 16; rig.update(t); }
@@ -22,7 +22,7 @@ test('the rig says how long its move still has to run, and 0 once it has landed'
 
 test('the one timing table: a guided move takes a slide\'s time for its reach, the hand\'s is quicker, and a procedure\'s step waits for its own glide', () => {
   const rig = new CameraRig('route', room); rig.resize(room.w, room.h); rig.goTo('route', room, 0, 0); rig.update(0);
-  for (const name of ['title', 'free', 'pick', 'wedge'] as const) {
+  for (const name of ['play', 'free', 'pick', 'wedge'] as const) {
     const g = rig.moveMs('guided', name), h = rig.moveMs('hand', name);
     assert.equal(g, rig.slideMs(name)); assert.equal(h, rig.reachMs(name));
     assert.ok(g >= 800 && g <= 1400, `${name}: guided ${g} ms`); assert.ok(h >= 480 && h <= 900 && h <= g, `${name}: hand ${h} ms`);

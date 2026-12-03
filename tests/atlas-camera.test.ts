@@ -14,7 +14,7 @@ import { STATIONS } from '../src/scene/labels/stations.ts';
 import { TIER_Z } from '../src/scene/frame2d.ts';
 const nodeZ = (id: string): number => NODE_Z.get(id)!;   // (the depth the vessels that meet at a node are drawn at; the dot's own place is stations.ts nodeAt)
 
-const REST: ShotName[] = ['title', 'play', 'pick'];
+const REST: ShotName[] = ['play', 'pick'];
 
 test('the rest shots look straight at the plate: yaw 0, pitch 0; the catheter shots keep only a small turn', () => {
   for (const n of REST) { assert.equal(SHOTS[n].yaw, 0, n); assert.equal(SHOTS[n].pitch, 0, n); }
@@ -24,7 +24,7 @@ test('the rest shots look straight at the plate: yaw 0, pitch 0; the catheter sh
 test('the lens is long (14°), and a shot frames what it framed at 30°: the distance scales with the lens', () => {
   assert.equal(FOV, 14);
   // the half height seen at the distance is what the old lens saw at the old one
-  for (const [name, old] of [['title', 7], ['route', 3.7], ['wedge', 3.0], ['play', 7.6], ['pick', 5.5]] as const) {
+  for (const [name, old] of [['route', 3.7], ['wedge', 3.0], ['play', 7.6], ['pick', 5.5]] as const) {
     const seen = SHOTS[name].r * Math.tan((FOV * Math.PI) / 360), was = old * Math.tan((15 * Math.PI) / 180);
     assert.ok(Math.abs(seen - was) < 1e-9, name);
   }

@@ -115,7 +115,7 @@ test('the twin shows that patient, and a split with no `with` is the healthy liv
   try {
     const page = new CelScene();
     bindSplit({ scene: page, stage: () => ({ w: 1440, h: 900 }), look: () => 'light', phone: () => false });
-    splitGoTo('title', { x: 300, y: 0, w: 600, h: 800 }, 0);
+    splitGoTo('play', { x: 300, y: 0, w: 600, h: 800 }, 0);
     // healthy: the profile's own frame, no parameters
     splitEnterNow({ P: z, Q: z, D: z.map(() => 1) }, { left: 'Healthy', right: 'Schistosomiasis' });
     const h = splitTwinPatient()!;
@@ -124,14 +124,14 @@ test('the twin shows that patient, and a split with no `with` is the healthy liv
     leaveSplit();
     // then and now: the earlier slide's frame and parameters
     const frame = healthyFrame({ P: z.map(() => 7), Q: z, D: z.map(() => 2) }), params = { cirrhosis: 0.5 };
-    splitGoTo('title', { x: 300, y: 0, w: 600, h: 800 }, 0);
+    splitGoTo('play', { x: 300, y: 0, w: 600, h: 800 }, 0);
     splitEnterNow({ P: z, Q: z, D: z }, { left: 'Before', right: 'After', then: { key: 'x/y', frame, params } });
     const t = splitTwinPatient()!;
     assert.equal(t.frame, frame); assert.equal(t.params, params);
     assert.equal(useSplitUi.getState().left, 'Before');
     leaveSplit();
     assert.equal(splitTwinPatient(), null);
-    assert.equal(splitShotFor('title'), 'title', 'with no twin the page keeps the slide\'s own shot');
+    assert.equal(splitShotFor('play'), 'play', 'with no twin the page keeps the slide\'s own shot');
   } finally { leaveSplit(); bindSplit(null); }
 });
 

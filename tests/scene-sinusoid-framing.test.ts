@@ -17,7 +17,7 @@ const pxPerUm = (rig: CameraRig, turn: number): number => {
   return Math.hypot(b.x - a.x, b.y - a.y) / 10;
 };
 const land = (W: number, H: number, room: { x: number; y: number; w: number; h: number }, from: 'lobule' | null = 'lobule') => {
-  const rig = new CameraRig('title', room); rig.resize(W, H);
+  const rig = new CameraRig('play', room); rig.resize(W, H);
   const portrait = isPortrait(W, H), short = shortSide(portrait, room);
   let now = 0;
   if (from) { rig.goTo(lobuleShot('lobule'), room, now, 0); rig.update(now += 10); }

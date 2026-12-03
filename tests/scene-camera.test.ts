@@ -2,14 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { CameraRig, blendPose, dragToOrbit, easeInOutCubic, lerpAngle } from '../src/scene/camera/rig.ts';
-import { SHOTS, SHOT_MS, ORBIT_LIMIT, TILT_LIMIT, BODY_TILT_LIMIT, FOV } from '../src/scene/camera/shots.ts';
+import { SLIDE_MIN_MS } from '../src/scene/camera/slide-time.ts';
+import { SHOTS, ORBIT_LIMIT, TILT_LIMIT, BODY_TILT_LIMIT, FOV } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, fitDistance, fullRoom, viewOffset } from '../src/scene/camera/room.ts';
 
 /** Frames of a rig's clock at `dt` ms, from just after `t0` to `t1` (a move's own clock advances by what a frame took, at most 50 ms, so a test steps it as the app's clock does). */
 const drive = (rig: CameraRig, t0: number, t1: number, dt = 10): void => { for (let t = t0 + dt; t < t1 + dt / 2; t += dt) rig.update(t); };
 
 test('the camera goes straight from any shot to any shot: halfway is the even (log) glide, no fit waypoint', () => {
-  const a = { shot: SHOTS.title, room: fullRoom(800, 600) };
+  const a = { shot: SHOTS.play, room: fullRoom(800, 600) };
   const b = { shot: SHOTS.wedge, room: { x: 480, y: 60, w: 300, h: 500 } };
   const m = blendPose(a, b, 0.5);
   assert.ok(Math.abs(m.shot.r - Math.sqrt(a.shot.r * b.shot.r)) < 1e-9, 'the distance is the geometric mean: the zoom is even on a log scale');
@@ -27,19 +28,18 @@ test('turning takes the short way round', () => {
   assert.ok(Math.abs(lerpAngle(0.1, 0.3, 0.5) - 0.2) < 1e-9);
 });
 
-test('ease in-out cubic, 950 ms', () => {
+test('ease in-out cubic', () => {
   assert.equal(easeInOutCubic(0), 0);
   assert.equal(easeInOutCubic(1), 1);
   assert.equal(easeInOutCubic(0.5), 0.5);
   assert.ok(easeInOutCubic(0.25) < 0.25 && easeInOutCubic(0.75) > 0.75);
-  assert.equal(SHOT_MS, 950);
 });
 
 test('a move lasts 950 ms and the rig says so while it moves, then goes quiet', () => {
-  const rig = new CameraRig('title');
+  const rig = new CameraRig('play');
   rig.resize(800, 600);
   rig.update(0);
-  rig.goTo('title', fullRoom(800, 600), 0);   // the first shot is put in place; every one after it flies
+  rig.goTo('play', fullRoom(800, 600), 0);   // the first shot is put in place; every one after it flies
   rig.goTo('free', fullRoom(800, 600), 1000, 950);
   assert.equal(rig.update(1000), true);
   drive(rig, 1000, 1500);
@@ -53,9 +53,9 @@ test('a move lasts 950 ms and the rig says so while it moves, then goes quiet', 
 });
 
 test('a new move mid-flight starts from where the camera is, not from the old shot', () => {
-  const rig = new CameraRig('title');
+  const rig = new CameraRig('play');
   rig.resize(800, 600);
-  rig.goTo('title', fullRoom(800, 600), 0);
+  rig.goTo('play', fullRoom(800, 600), 0);
   rig.goTo('free', fullRoom(800, 600), 0);
   rig.update(475);
   const mid = rig.pose.shot.r;
@@ -152,6 +152,8 @@ test('a guided step that asks for the shot the camera is already on still brings
   rig.update(100); drive(rig, 100, 2000);
   assert.equal(rig.orbitAngle, 0.3);
   rig.setRoom(room, 3000, undefined, true);                // the next slide, same shot: the turn goes home with the move
+  // (a guided step's own time from the one timing table, C-12: SLIDE_MIN_MS for a step that only brings the turn home)
+  const SHOT_MS = SLIDE_MIN_MS;
   rig.update(3000); drive(rig, 3000, 3000 + SHOT_MS / 2);
   assert.ok(rig.orbitAngle > 0 && rig.orbitAngle < 0.3, 'on its way');
   drive(rig, 3000 + SHOT_MS / 2, 3000 + SHOT_MS + 20);
@@ -193,7 +195,7 @@ test('the figure turns only through dragToOrbit (no second, opposite rule for an
 
 test('the first shot is where the camera starts: no fly-in from the title shot, and nothing is drawn before it', () => {
   const room = { x: 300, y: 80, w: 480, h: 420 };
-  const rig = new CameraRig('title');
+  const rig = new CameraRig('play');
   assert.equal(rig.placed, false);
   rig.goTo('play', room, 0);
   assert.equal(rig.placed, true);
@@ -209,7 +211,7 @@ test('the first shot is where the camera starts: no fly-in from the title shot, 
 });
 
 test('a call with no real room yet (the cards not measured) does not place the camera', () => {
-  const rig = new CameraRig('title');
+  const rig = new CameraRig('play');
   rig.goTo('play', { x: 0, y: 0, w: 0, h: 0 }, 0);
   assert.equal(rig.placed, false);
 });
@@ -239,7 +241,9 @@ test('every shot looks at the 2D figure\'s own places (frame2d.ts), not at the o
   }
   // the whole-figure shots take in the figure's own extent
   assert.ok(S.play.half[1] * 2 >= y3(60) - y3(960), 'play keeps the whole bed');
-  assert.ok(S.title.half[0] >= 1.9);
+  // (the title is the talk's whole figure, C-07: the organs' placed box with its margin, across as well as down)
+  const { placedFitBox } = await import('../src/decks/rw/cams.ts'), { titleShot } = await import('../src/decks/hvpg.ts'), fb = placedFitBox(), t = titleShot();
+  assert.ok(t.half[0] >= (fb[3] - fb[0]) / 2 && t.half[1] >= (fb[4] - fb[1]) / 2, 'the title holds the whole figure across and down');
 });
 
 test('anchors sit on the vessels they name', async () => {

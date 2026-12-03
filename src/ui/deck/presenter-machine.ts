@@ -7,7 +7,7 @@
 import { caseOf, type Deck, type Slide, type ShotName, type CathState, type SlideScene } from '../../decks/schema.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import type { CardId } from '../layout/plan.ts';
-import { TITLE_SHOT } from '../../decks/hvpg.ts';
+import { titleShot } from '../../decks/hvpg.ts';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
 import { MOUSE_SWIPE_AXIS_RATIO, MOUSE_SWIPE_FAR_PX, MOUSE_SWIPE_FAST_PX, MOUSE_SWIPE_FAST_PX_PER_MS } from '../surface/gesture.ts';
@@ -96,7 +96,7 @@ export function viewAt(stops: Stop[], p: Pos, lastShot: ShotName | Shot = lastSl
   const s = stops[p.stop];
   const of = stops.length, number = p.stop + 1;
   const lastScene = s.kind === 'check' ? lastSlideScene(stops) : null;
-  if (s.kind === 'title') return { words: 'title', data: null, slide: null, shot: TITLE_SHOT, scene: null, cath: null, number, of };
+  if (s.kind === 'title') return { words: 'title', data: null, slide: null, shot: titleShot(), scene: null, cath: null, number, of };
   if (s.kind === 'check') return { words: 'check', data: null, slide: null, shot: lastScene ? lastScene.shot : lastShot, scene: lastScene, cath: null, number, of };
   const caseBeat = !!caseOf(s.slide) && p.beat === 0;
   // the figure's views after the slide's own (2D `beats`): one per Next, the words and the data staying; a beat past the case beat is the slide itself (0) or one of its beats
@@ -109,15 +109,15 @@ export function viewAt(stops: Stop[], p: Pos, lastShot: ShotName | Shot = lastSl
     data: caseBeat || panel ? null : dataOf(s.slide),
     // (2D: behind a case card the camera backs out to the whole patient; the slide's own framing comes when the card is lifted)
     // (the slide's own framing; on a case beat the camera stands back on the whole figure instead, the one rule of what it is asked for: camera-ask.ts, owner 25 Nov)
-    slide: s.slide, shot: s.slide.scene ? s.slide.scene.shot : s.slide.shot ?? TITLE_SHOT,
+    slide: s.slide, shot: s.slide.scene ? s.slide.scene.shot : s.slide.shot ?? titleShot(),
     scene: s.slide.scene ?? null, cath: s.slide.cath ?? null, number, of,
   };
 }
 
 /** The shot the quick check keeps: the last slide's. */
-export const lastSlideShot = (stops: Stop[]): ShotName => {
-  for (let i = stops.length - 1; i >= 0; i--) { const s = stops[i]; if (s.kind === 'slide') return s.slide.shot ?? TITLE_SHOT; }
-  return TITLE_SHOT;
+export const lastSlideShot = (stops: Stop[]): ShotName | Shot => {
+  for (let i = stops.length - 1; i >= 0; i--) { const s = stops[i]; if (s.kind === 'slide') return s.slide.shot ?? titleShot(); }
+  return titleShot();
 };
 
 /** The scene the quick check keeps when the last slide carries one (a ported deck). */

@@ -254,7 +254,7 @@ export const LABEL_NAMES = {
         "hairline": "rgba(70, 52, 30, .11)",
         "text": "#1F1A12",
         "text-2": "#463E31",
-        "text-3": "#514838",
+        "text-3": "#585043",
         "accent-ink": "#2A4399",
         "ok": "#0F6B57",
         "caution": "#845200",

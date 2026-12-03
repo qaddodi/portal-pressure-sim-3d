@@ -150,9 +150,10 @@ test('the HVPG stack comes in as one fade too: each row and the HVPG rise withou
 });
 
 test('a callout on the lobule (the sinusoid pair\'s WHVP and pressure) comes in from nothing to whole, also when it returns with other words', () => {
+  // (a cut takes it out: since 3 Dec, C-01, a glide carries a tag, and only a point that jumps more than FOLLOW_JUMP px in a frame hides it)
   let moving = false;
   const deps: CardDeps = {
-    project: (_p, out) => { out.x = 300; out.y = 320; return out; }, cameraMoving: () => moving, view: () => ({ x0: 0, y0: 56, x1: 1280, y1: 800 }), blockers: () => [],
+    project: (_p, out) => { out.x = 300 + (moving && Math.round(now / 16) % 2 ? 100 : 0); out.y = 320; return out; }, cameraMoving: () => moving, view: () => ({ x0: 0, y0: 56, x1: 1280, y1: 800 }), blockers: () => [],
     vp: () => ({ w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } }) as never, measure: measure as never, now: () => now, organEnds: () => false,
     lobule: (_n, out) => out.set(0, 0, 0), lobuleRing: (_n, out) => out.set(0.1, 0, 0), circuit: () => null,
   };

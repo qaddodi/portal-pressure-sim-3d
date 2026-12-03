@@ -39,10 +39,12 @@ export function linkScene(): () => void {
   // the chase camera (camera/chase.ts): on while a body slide has the HVPG catheter on the figure; its pose is a function of how far in the catheter is, written in the same frame as the catheter
   let chasing = false, chaseWas = false;
   const chase: ChasePose = { yaw: 0, pitch: 0, dist: 1, fov: 14, target: [0, 0, 0] };
-  const driveChase = () => {
+  // (the room the chase was last fitted to: a room change alone, a card tucked, the phone turned, a dock glide, fits it again: C-03)
+  let chaseRoom: { w: number; h: number } | null = null;
+  const driveChase = (room?: { w: number; h: number }) => {
     const p = chasing ? hvpgChase(pose.advance, chase) : null;
-    // (fitted to the room the cards leave, as the approved phone picture is: Q3, 3 Dec)
-    if (p) { const st = useUi.getState(); p.dist *= chaseRoomScale(st.boxes.free, st.vp.h); }
+    // (fitted to the room the cards leave, as the approved phone picture is: Q3, 3 Dec; or to the room a dock glide is going to)
+    if (p) { const st = useUi.getState(); chaseRoom = room ?? st.boxes.free; p.dist *= chaseRoomScale(chaseRoom, st.vp.h); }
     if (p) { sceneApi.setChase(p); chaseWas = true; } else if (chaseWas) { sceneApi.setChase(null); chaseWas = false; }
   };
   // the lens (2D start() sets pressure; each slide sets its own with slideLens; a stop returns to pressure): a slide that says none, and the title, stand on pressure, never on the last slide's
@@ -101,6 +103,7 @@ export function linkScene(): () => void {
     // (what the camera is asked for here: camera-ask.ts, the one place. A case card stands back on the whole figure, fitted to the patient coming in; Next is one move on to the slide's own)
     const ask = cameraAsk(v, at), want = ask.shot;
     if (ask.chase !== chasing) { chasing = ask.chase; driveChase(); }
+    else if (chasing && chaseRoom && (chaseRoom.w !== room.w || chaseRoom.h !== room.h)) driveChase();   // (the room changed under a still catheter: the chase is fitted to the new one, C-03)
     if (want !== shot) {
       shot = want;
       // a ported slide says its own view and its lens; the slice's slides are the body. A Circuit slide frames its region of the map and draws the resistors it names.
@@ -113,7 +116,10 @@ export function linkScene(): () => void {
   sync();
   reframe = () => { shot = null; sync(); };   // (forget the shot it last sent: the camera is no longer on it)
   // a dock glide has set off: the figure reframes for where the card is going, in the glide's own time, not once it has landed (2D presenter-zoom.js dockTo: layout() then reframe(ms))
-  const offHint = useUi.subscribe((s, prev) => { const h = s.roomHint; if (h && h !== prev.roomHint && h.free.w > 0 && h.free.h > 0) frameRoom(h.free, h.ms, easeArrive); });   // (refit: the card tucked or came back, so the figure is fitted to the room it now has, in or out, as 2D's reframe(ms))
+  // (refit: the card tucked or came back, so the figure is fitted to the room it now has, in or out, as 2D's reframe(ms); the chase too, C-03)
+  const offHint = useUi.subscribe((s, prev) => {
+    const h = s.roomHint; if (h && h !== prev.roomHint && h.free.w > 0 && h.free.h > 0) { frameRoom(h.free, h.ms, easeArrive); if (chasing) driveChase(h.free); }
+  });
   // (the states of a talk come in after it opens when they were not baked: a split slide that waited for one asks again)
   const offStates = useStates.subscribe((s, prev) => { if (thenOwed && s.results !== prev.results) sync(); });
   const off = useUi.subscribe((s, prev) => { if (s.pos !== prev.pos || s.boxes.free !== prev.boxes.free || s.boxes.stop !== prev.boxes.stop || s.stops !== prev.stops) sync(s.pos !== prev.pos || s.stops !== prev.stops); });

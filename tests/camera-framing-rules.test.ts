@@ -5,18 +5,59 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
-import { FOV, SHOTS, type Shot } from '../src/scene/camera/shots.ts';
-import { effectiveDistance, KEEP_PX } from '../src/scene/camera/room.ts';
+import { FOV, SHOTS, type KeepPoint, type Shot } from '../src/scene/camera/shots.ts';
+import { effectiveDistance, KEEP_DEPTH, KEEP_PX } from '../src/scene/camera/room.ts';
 import { stationDot, WIDE_ROUTES } from '../src/decks/hp/cams.ts';
 import { loadSource } from '../src/decks/source.ts';
 
-export const DEVICES = [
-  { name: 'Mac', w: 1440, h: 900, room: { w: 1020, h: 900 } },
-  { name: 'iPad', w: 1024, h: 768, room: { w: 1024, h: 768 } },
-  // (iPhone 18 Pro and Pro Max, the phones the talks are designed for (owner, 2 Dec); the room is what a card leaves above itself)
-  { name: 'iPhone', w: 402, h: 874, room: { w: 402, h: 538 } },
-  { name: 'iPhone Max', w: 440, h: 956, room: { w: 440, h: 589 } },
+// (the screens and the room the cards leave: the planner's own room for a slide, ui/layout/plan.ts planLayout, never a typed room)
+import { parseLine, plainLine } from '../src/ui/text/line.ts';
+import { typeFor } from '../src/ui/layout/device.ts';
+import { planLayout, widthOf, credRow, figureAspect, type CardId } from '../src/ui/layout/plan.ts';
+import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { sentences, pageOf } from '../src/ui/cards/pages.ts';
+
+const ROOM_SCREENS = [
+  { name: 'iPhone upright', w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone sideways', w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+  { name: 'iPhone Max upright', w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  { name: 'iPhone Max sideways', w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+  { name: 'iPad upright', w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPad sideways', w: 1180, h: 820, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'Mac', w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  // (C-09, Q5 "all four": the iPad mini and the iPad Pro 13 both ways, a 13-inch Mac and a 16-inch Mac; the 1280 Mac and the iPad mini on its side switch layout class)
+  { name: 'iPad mini upright', w: 744, h: 1133, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPad mini sideways', w: 1133, h: 744, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPad Pro 13 upright', w: 1032, h: 1376, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'iPad Pro 13 sideways', w: 1376, h: 1032, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
+  { name: 'Mac 1280', w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  { name: 'Mac 1728', w: 1728, h: 1117, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 ] as const;
+const estLines = (text: string, px: number, width: number, em: number) => Math.max(1, Math.ceil((text.length * px * em * 1.08) / width));
+const DATA_H = 240;   // (the instrument card's height stands in as 240 px: the estimate ipad-credit-row-heights.test.ts uses)
+type Teach = { title: string; line: string; eq?: unknown };
+/** The words card's height for a slide at a number of pages, by the same conservative character count as ui-fit-estimate.test.ts. */
+function wordsH(s: Teach, vp: (typeof ROOM_SCREENS)[number], pair: boolean, pages: number): number {
+  const t = typeFor(vp.w, vp.h), pad = cardPad(vp.w, vp.h), inner = widthOf(vp, pair, 0) - 2 * pad.x - 2, list = sentences(s.line);
+  const plain = (m: string) => plainLine(parseLine(m), () => 11.6);
+  const chars = Math.max(...Array.from({ length: Math.min(pages, Math.max(list.length, 1)) }, (_, p) => plain(pageOf(list, pages, p).join(' ')).length));
+  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + estLines(s.title, t.slideTitle, inner, 0.5) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
+}
+/** The room the cards leave the figure for one teaching slide on a screen, or null when no estimate fits (the card pages itself further than the estimate counts). */
+export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean, shot?: Shot): { w: number; h: number } | null {
+  const maxPages = Math.max(1, sentences(s.line).length);
+  for (let pages = 1; pages <= maxPages; pages++) {
+    const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: wordsH(s, vp, hasData, pages) }, ...(hasData ? [{ id: 'ladder' as CardId, slot: 'data' as const, h: DATA_H }] : [])];
+    // (the room is chosen for the shot's own shape, as CardLayer does: camera audit D2)
+    const plan = planLayout(vp, needs, 'words', 0, dock && hasData, figureAspect('body', vp, shot));
+    if (!plan.overflow.length) return { w: plan.free.w, h: plan.free.h };
+  }
+  return null;
+}
+
+/** A usual teaching slide (a short title, two sentences): the card whose room the whole-talk sweeps below judge on each screen (C-09: the rooms come from the planner, not typed). */
+const USUAL: Teach = { title: 'Where the pressure rises', line: 'The portal vein carries blood from the gut to the liver. A block in its way raises the pressure behind it, and the veins round the stomach widen.' };
+export const DEVICES = ROOM_SCREENS.map((vp) => ({ name: vp.name, w: vp.w, h: vp.h, room: roomOfSlide(USUAL, false, vp, false)! }));
 const TAN = Math.tan((FOV * Math.PI) / 360);
 export const MIN_STATION_PX = KEEP_PX;
 
@@ -26,12 +67,11 @@ export function scaleOn(shot: Shot, dv: { w: number; h: number; room: { w: numbe
   const pxu = dv.h / (2 * TAN) / d;
   return { pxu, vx: dv.room.w / 2 / pxu, vy: dv.room.h / 2 / pxu };
 }
-/** How far (px) inside the room's edge a point of the figure stands under a shot (negative: outside). */
-export function marginPx(shot: Shot, p: readonly [number, number], dv: { w: number; h: number; room: { w: number; h: number } }): number {
-  const { pxu, vx, vy } = scaleOn(shot, dv);
-  return Math.min(vx - Math.abs(p[0] - shot.target[0]), vy - Math.abs(p[1] - shot.target[1])) * pxu;
+/** How far (px) inside the room's edge a point of the figure stands under a shot (negative: outside): the exact pinhole projection through the shot's own turn, at the point's own depth (C-04,
+ *  C-17; a point with no depth stands at room.ts KEEP_DEPTH), so a turned shot is judged as it is drawn. */
+export function marginPx(shot: Shot, p: KeepPoint, dv: { w: number; h: number; room: { w: number; h: number } }): number {
+  return tiltedMarginPx(shot, p, dv, 0, 0);
 }
-
 const decks = await Promise.all((UI.decks as readonly { id: string }[]).map(async (d) => [d.id, (await loadBuiltin(d.id))!] as const));
 
 /** Every body view a talk shows (each slide and each of its beats) with the stations it labels. */
@@ -171,44 +211,7 @@ test('S12 with an instrument up: a slide that names three stations or more while
 });
 
 const isWholeFigure = (shot: Shot): boolean => { const w = (camPlan('fit') as { shot: Shot }).shot.half; return Math.abs(shot.half[0] - w[0]) < 1e-9 && Math.abs(shot.half[1] - w[1]) < 1e-9; };
-// ---- F3 again, in each slide's own card room (an estimate: the cards' real height is only measured in a browser) ----
-import { parseLine, plainLine } from '../src/ui/text/line.ts';
-import { typeFor } from '../src/ui/layout/device.ts';
-import { planLayout, widthOf, credRow, figureAspect, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
-import { sentences, pageOf } from '../src/ui/cards/pages.ts';
-
-const ROOM_SCREENS = [
-  { name: 'iPhone upright', w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
-  { name: 'iPhone sideways', w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
-  { name: 'iPhone Max upright', w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
-  { name: 'iPhone Max sideways', w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
-  { name: 'iPad upright', w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
-  { name: 'iPad sideways', w: 1180, h: 820, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
-  { name: 'Mac', w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
-] as const;
-const estLines = (text: string, px: number, width: number, em: number) => Math.max(1, Math.ceil((text.length * px * em * 1.08) / width));
-const DATA_H = 240;   // (the instrument card's height stands in as 240 px: the estimate ipad-credit-row-heights.test.ts uses)
-type Teach = { title: string; line: string; eq?: unknown };
-/** The words card's height for a slide at a number of pages, by the same conservative character count as ui-fit-estimate.test.ts. */
-function wordsH(s: Teach, vp: (typeof ROOM_SCREENS)[number], pair: boolean, pages: number): number {
-  const t = typeFor(vp.w, vp.h), pad = cardPad(vp.w, vp.h), inner = widthOf(vp, pair, 0) - 2 * pad.x - 2, list = sentences(s.line);
-  const plain = (m: string) => plainLine(parseLine(m), () => 11.6);
-  const chars = Math.max(...Array.from({ length: Math.min(pages, Math.max(list.length, 1)) }, (_, p) => plain(pageOf(list, pages, p).join(' ')).length));
-  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + estLines(s.title, t.slideTitle, inner, 0.5) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
-}
-/** The room the cards leave the figure for one teaching slide on a screen, or null when no estimate fits (the card pages itself further than the estimate counts). */
-export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean, shot?: Shot): { w: number; h: number } | null {
-  const maxPages = Math.max(1, sentences(s.line).length);
-  for (let pages = 1; pages <= maxPages; pages++) {
-    const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: wordsH(s, vp, hasData, pages) }, ...(hasData ? [{ id: 'ladder' as CardId, slot: 'data' as const, h: DATA_H }] : [])];
-    // (the room is chosen for the shot's own shape, as CardLayer does: camera audit D2)
-    const plan = planLayout(vp, needs, 'words', 0, dock && hasData, figureAspect('body', vp, shot));
-    if (!plan.overflow.length) return { w: plan.free.w, h: plan.free.h };
-  }
-  return null;
-}
-
+// ---- F3 again, in each slide's own card room (roomOfSlide, above) ----
 test('F3 in each slide\'s own card room: every labelled station stands 40 px or more inside the room the cards leave on a phone, an iPad and a Mac, upright and sideways, card up and tucked', () => {
   let checked = 0, noRoom = 0, smallest = 1e9;
   const minVein = { px: 1e9, at: '' };
@@ -265,20 +268,20 @@ test('S4: a clot on the portal trunk is framed with at least 1.5 trunk lengths o
 
 // ---- F3 at full tilt (docs/approved/tilt-parallax.md, 28 Nov): the gentle tilt turns the camera 3.5 degrees side to side and 2.5 up and down about the slide's aim, on slides too ----
 import { FRAMING_TILT_RAD } from '../src/scene/camera/tilt.ts';
-/** How far inside the room's edge a station stands (px) with the camera turned by (dyaw, dpitch) about the shot's aim: the exact pinhole projection, the station standing in the figure's plane. */
-export function tiltedMarginPx(shot: Shot, p: readonly [number, number], dv: { w: number; h: number; room: { w: number; h: number } }, dyaw: number, dpitch: number): number {
+/** How far inside the room's edge a station stands (px) with the camera turned by (dyaw, dpitch) about the shot's aim: the exact pinhole projection, the station at its own depth. */
+export function tiltedMarginPx(shot: Shot, p: KeepPoint, dv: { w: number; h: number; room: { w: number; h: number } }, dyaw: number, dpitch: number): number {
   const d = effectiveDistance(shot, dv.room, dv.h, dv.w), f = dv.h / (2 * TAN);
   const yaw = shot.yaw + dyaw, pitch = shot.pitch + dpitch, cp = Math.cos(pitch);
   const eye = [shot.target[0] + Math.sin(yaw) * cp * d, shot.target[1] + Math.sin(pitch) * d, shot.target[2] + Math.cos(yaw) * cp * d];
   const fw = [shot.target[0] - eye[0], shot.target[1] - eye[1], shot.target[2] - eye[2]].map((v) => v / d) as [number, number, number];
   const rl = Math.hypot(fw[2], fw[0]), right = [-fw[2] / rl, 0, fw[0] / rl] as const;
   const up = [right[1] * fw[2] - right[2] * fw[1], right[2] * fw[0] - right[0] * fw[2], right[0] * fw[1] - right[1] * fw[0]] as const;
-  const rel = [p[0] - eye[0], p[1] - eye[1], 0.03 - eye[2]] as const;
+  const rel = [p[0] - eye[0], p[1] - eye[1], (p[2] ?? KEEP_DEPTH) - eye[2]] as const;
   const X = rel[0] * right[0] + rel[1] * right[1] + rel[2] * right[2], Y = rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2], Z = rel[0] * fw[0] + rel[1] * fw[1] + rel[2] * fw[2];
   return Math.min(dv.room.w / 2 - Math.abs((f * X) / Z), dv.room.h / 2 - Math.abs((f * Y) / Z));
 }
 const TILT_CORNERS: readonly (readonly [number, number])[] = [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
-const worstTilted = (shot: Shot, p: readonly [number, number], dv: Parameters<typeof tiltedMarginPx>[2]) => Math.min(...TILT_CORNERS.map(([x, y]) => tiltedMarginPx(shot, p, dv, x * FRAMING_TILT_RAD, y * FRAMING_TILT_RAD)));
+const worstTilted = (shot: Shot, p: KeepPoint, dv: Parameters<typeof tiltedMarginPx>[2]) => Math.min(...TILT_CORNERS.map(([x, y]) => tiltedMarginPx(shot, p, dv, x * FRAMING_TILT_RAD, y * FRAMING_TILT_RAD)));
 
 test('F3 at full tilt: every labelled station stays 40 px or more inside the room at the corners of the tilt (7.5 degrees both ways) on a Mac, an iPad and an iPhone', () => {
   let checked = 0;
@@ -318,5 +321,29 @@ test('F3 at full tilt in each slide\'s own card room: the same, upright and side
     });
   }
   assert.ok(checked > 1000, `the sweep covered the labels (${checked})`);
+  assert.deepEqual(bad, []);
+});
+
+// ---- F3 on a time-lapse's push end (C-05): the days end the camera on a frame built by the slide's own pipeline, so it keeps the stations the slide labels ----
+import { pushShotOf } from '../src/decks/hp/lapse-cam.ts';
+import type { CopiedSlide } from '../src/decks/hp/types.ts';
+test('F3 on a time-lapse push end: every station the slide labels stands 40 px or more inside the room on every screen', async () => {
+  let pushes = 0, checked = 0;
+  const bad: string[] = [];
+  for (const [id] of decks) {
+    const hp = HP_DECKS.some((d) => d.id === id), ag = (AG_IDS as readonly string[]).includes(id), rw = (RW_IDS as readonly string[]).includes(id);
+    const c = hp ? await loadHpDeck(id) : ag ? await loadAgDeck(id as never) : rw ? await loadSource(id as never) : null;
+    for (const s of ((c as unknown as { slides: CopiedSlide[] } | null)?.slides ?? [])) {
+      const shot = pushShotOf(s);
+      if (!shot) continue;
+      pushes++;
+      for (const l of s.labels ?? []) {
+        const p = stationDot(l); if (!p) continue;
+        for (const dv of DEVICES) { checked++; const m = marginPx(shot, p, dv); if (m < MIN_STATION_PX - 0.5) bad.push(`${id}/${s.id} push ${l} ${dv.name} ${m.toFixed(0)} px`); }
+      }
+    }
+  }
+  console.log(`# lapse pushes: ${pushes}, ${checked} station checks`);
+  assert.ok(pushes > 0, 'the talks have time-lapse pushes');
   assert.deepEqual(bad, []);
 });

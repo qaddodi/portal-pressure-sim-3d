@@ -11,7 +11,7 @@ import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
 import { frameReach, moveMsOf, stepOf, wholeViewOf, zoomShare, type MoveKind } from './slide-time.ts';
 import type { ChasePose } from './chase.ts';
-import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, SHOT_MS, type Shot, type ShotName } from './shots.ts';
+import { BODY_TILT_LIMIT, FOV, ORBIT_HOME_OMEGA, ORBIT_LIMIT, TILT_LIMIT, TURN_LIMIT_DEG, SHOTS, VEIL_WHOLE, type Shot, type ShotName } from './shots.ts';
 
 /** The lens swell in a plunge (dive.ts: 14 -> 35 degrees and back). OFF (20 Nov 2026, owner: the camera moves as 2D's do, 1:1; 2D has no lens): the dive is the distance and the framing alone. */
 export const LENS_SWELL = false;
@@ -105,6 +105,15 @@ const rollOf = (a: Shot, b: Shot, k: number): { roll?: number } => {
 export const DIVE_RATIO = 6;
 /** A shot at least this far (scene units) is a body shot: a dive in from it keeps the view (plan 30). */
 const BODY_R_MIN = 0.5;
+/** Two shots that ask for the same picture (C-02): the same pose, extents and turn, and the same points kept and fill (a held slide's shot is a new object with the same frame). */
+const samePic = (a: Shot, b: Shot): boolean => {
+  const near = (x: number, y: number) => Math.abs(x - y) < 1e-9;
+  const ka = a.keep ?? [], kb = b.keep ?? [];
+  return sameShot(a, b) && near(a.yaw, b.yaw) && near(a.pitch, b.pitch) && near(a.roll ?? 0, b.roll ?? 0) && near(a.fill ?? 0, b.fill ?? 0)
+    && (a.halfNarrow ?? a.half).every((v, i) => near(v, (b.halfNarrow ?? b.half)[i]!))
+    && ka.length === kb.length && ka.every((p, i) => p.every((v, j) => near(v, kb[i]![j]!)));
+};
+const sameRoom = (a: Room, b: Room): boolean => Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.w - b.w) < 0.5 && Math.abs(a.h - b.h) < 0.5;
 const sameShot = (a: Shot, b: Shot): boolean => Math.abs(a.r - b.r) < 1e-9 && a.target.every((v, i) => Math.abs(v - b.target[i]!) < 1e-9) && Math.abs(a.half[0] - b.half[0]) < 1e-9 && Math.abs(a.half[1] - b.half[1]) < 1e-9;
 const isDive = (a: Pose, b: Pose) => Math.max(a.shot.r, b.shot.r) / Math.max(1e-9, Math.min(a.shot.r, b.shot.r)) > DIVE_RATIO;
 
@@ -310,6 +319,10 @@ export class CameraRig {
   private scaleTo = { w: 0, h: 0 };
   private scaleNow = { w: 0, h: 0 };
   private keepScale = false;
+  /** The kind of move a refit with no time of its own is timed as (the one timing table): a guided step onto the same shot (setRoom's homeTurn), else the hand's. */
+  private roomKind: MoveKind = 'hand';
+  /** A move whose frame and room stay but whose turn goes home (levelOut): it is a move, never the same picture. */
+  private turning = false;
   /** The room size the distance is fitted to now (debug: pps.rig). */
   get fitSize(): { w: number; h: number } { return { ...this.scaleNow }; }
   private lateRoom: { from: Room; e0: number } | null = null;
@@ -482,7 +495,7 @@ export class CameraRig {
   get zoomOverWhole(): number { return this.zoomW; }
   private zoomW = 1;
 
-  constructor(shot: ShotName | Shot = 'title', room?: Room, reduceMotion = false) {
+  constructor(shot: ShotName | Shot = 'play', room?: Room, reduceMotion = false) {
     const s = typeof shot === 'string' ? SHOTS[shot] : shot;
     const r = room ?? { x: 0, y: 0, w: 1, h: 1 };
     this.cur = { shot: copyShot(s), room: copyRoom(r) };
@@ -546,7 +559,7 @@ export class CameraRig {
   get targetRoom(): Readonly<Room> { return this.to.room.w > 1 ? this.to.room : { x: 0, y: 0, w: this.width, h: this.height }; }
 
   /** Fly to a shot (and a room) in one straight move. Called again mid-flight, the new move starts from where the camera is now. */
-  goTo(shot: ShotName | Shot, room: Room, now: number, ms = SHOT_MS, keepHand = false, ease: ((k: number) => number) | null = null): void {
+  goTo(shot: ShotName | Shot, room: Room, now: number, msIn?: number, keepHand = false, ease: ((k: number) => number) | null = null): void {
     let s = typeof shot === 'string' ? SHOTS[shot] : shot;
     if (!keepHand) this.followAt = null;   // a new shot ends a follow (the caller that wants one asks again after it)
     // The first shot with a real room is where the camera starts, not somewhere it flies to: until then it has no pose worth showing (the constructor's
@@ -560,6 +573,14 @@ export class CameraRig {
       this.orbit = this.orbitFrom = 0; this.active = false; this.distNow = 0; this.handTween = false; this.dirty = true;
       return;
     }
+    // THE SAME PICTURE IS NOT A MOVE (C-02, 3 Dec review): a shot that asks for the picture the camera is on, or already going to, in the same room, with the hand, the turn and the tilt home
+    // (or going home), starts nothing. A held slide (overlay.ts HOLD, hp/deck.ts holdNearFrames) builds a new shot object with the same frame, and that flew a full 800 ms guided move to where
+    // the camera stood: the labels waited, the tags hid and anything that reads msLeft waited for nothing. Its own fields (the points kept, the fill) are taken over.
+    // (a move already flying there keeps its own time, unless the caller asks it to land sooner: then it is hurried, as before)
+    const sameNow = !ease && !this.chaseGoal && !this.chaseCur && this.sameGoal(s, room, keepHand) && (!this.active || msIn === undefined || this.msLeft <= msIn);
+    if (sameNow) { this.to.shot = copyShot(s); if (!this.active) this.cur = this.to; this.dirty = true; return; }
+    // (no time asked: the one timing table's, by kind and by what the move really does: its frame, its room and the hand's zoom and pan coming home. It was SHOT_MS, 950 ms, whatever the reach: C-12)
+    const ms = msIn ?? this.defaultMs(s, room);
     // (the chase in the picture is folded into where the camera stands; a chase still asked for is where this move lands)
     this.absorbChase();
     if (this.chaseGoal && this.chaseCur) { this.chaseLand = { shot: copyShot(s), room: copyRoom(room) }; s = this.chaseShot(this.chaseCur, s); } else this.chaseLand = null;
@@ -650,6 +671,27 @@ export class CameraRig {
     this.dirty = true;
   }
 
+  /** Whether `s` in `room` is where the camera already is, or already goes, with nothing of the hand's to bring home (keepHand: the hand is the caller's to keep). */
+  private sameGoal(s: Shot, room: Room, keepHand: boolean): boolean {
+    if (this.turning || !this.placedFirst || !samePic(this.to.shot, s) || !sameRoom(this.to.room, room)) return false;
+    if (!this.keepScale && this.scaleTo.w > 1 && (Math.abs(this.scaleTo.w - room.w) >= 0.5 || Math.abs(this.scaleTo.h - room.h) >= 0.5)) return false;
+    // (a guided step onto the same shot (roomKind guided) brings the hand and the turn home, so it is the same picture only when they are home already)
+    if (keepHand && this.roomKind !== 'guided') return true;
+    const home = (v: View) => v.k === 1 && v.x === 0 && v.y === 0;
+    return this.active ? home(this.handEnd) && this.orbitTo === 0 && this.pitchTo === 0 : home(this.hand) && this.orbit === 0 && this.pitchOrbit === 0;
+  }
+  /** A move's time when the caller asks none (a refit, a room change at rest, the turn levelled): the one timing table's, by `roomKind`, for the reach of what the move really does (C-12):
+   *  the frame's own change, the room's centre shift and the zoom the new room needs, and the hand's zoom and pan coming home. A dive takes the one dive speed's time. */
+  private defaultMs(s: Shot, room: Room): number {
+    const a = this.cur.shot;
+    if (Math.max(a.r, s.r) / Math.max(1e-9, Math.min(a.r, s.r)) > DIVE_RATIO) return this.diveMsTo(s, room);
+    const r0 = this.cur.room.w > 1 ? this.cur.room : room, sc = this.keepScale && this.scaleTo.w > 1 ? this.scaleTo : room;
+    const pan = Math.hypot(room.x + room.w / 2 - (r0.x + r0.w / 2), room.y + room.h / 2 - (r0.y + r0.h / 2)) / Math.max(1, Math.max(r0.w, room.w));
+    const zoom = Math.abs(Math.log(Math.max(1e-12, effectiveDistance(s, sc, this.height, this.width)) / Math.max(1e-12, this.distHere()))) / (2 * Math.LN2);
+    const hand = Math.hypot(Math.abs(Math.log(Math.max(1e-6, this.hand.k))) / (2 * Math.LN2), Math.hypot(this.hand.x, this.hand.y) / Math.max(1, room.w));
+    return moveMsOf(this.roomKind, Math.max(frameReach(a, s), Math.hypot(pan, zoom), hand));
+  }
+
   /** The cards changed room (a card opened, the phone turned): move the room alone, same curve; the hand's zoom and the viewer's turn stay (cards opening keep both). `homeTurn`: a guided step brings the turn home with the move. */
   setRoom(room: Room, now: number, ms?: number, homeTurn = false, refit = false, ease: ((k: number) => number) | null = null): void {
     // a card opening in the middle of a dive keeps the dive's own time: it lands when it was going to, in the new room (not a fresh 950 ms from a standstill)
@@ -691,8 +733,10 @@ export class CameraRig {
     const left = this.active ? Math.max(1, this.dur - this.at) : undefined;
     // (a room change alone keeps the zoom: the camera only pans into the new room. A guided step (homeTurn: a slide on the same shot) is an explicit fit and may refit)
     this.keepScale = !homeTurn && !refit;
+    // (a guided step onto the same shot is timed as a guided move; a card or a turn of the phone as the hand's: rig.defaultMs)
+    this.roomKind = homeTurn ? 'guided' : 'hand';
     this.goTo(this.to.shot, room, now, ms ?? (left != null ? Math.max(left, 200) : undefined), true, ease);
-    this.keepScale = false;
+    this.keepScale = false; this.roomKind = 'hand';
     // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
     // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
     if (homeTurn) {
@@ -724,7 +768,11 @@ export class CameraRig {
   /** The free turn was switched off: ease the turn and the tilt home (the pose and the hand stay). */
   levelOut(now: number): void {
     if (this.orbit === 0 && this.pitchOrbit === 0) return;
-    this.goTo(this.to.shot, this.to.room, now, 500, true);
+    // (the hand's time from the one timing table for the turn's reach, a quarter turn counting as a screen: it was a typed 500 ms, C-12)
+    // (the same frame and room, but the turn moves: never taken for the same picture)
+    this.turning = true;
+    this.goTo(this.to.shot, this.to.room, now, moveMsOf('hand', Math.hypot(this.orbit, this.pitchOrbit) / (Math.PI / 2)), true);
+    this.turning = false;
     this.orbitTo = 0; this.pitchTo = 0;
   }
 
@@ -947,7 +995,7 @@ export class CameraRig {
   }
 
   /** One step of the gentle tilt: locked (easing to square) while the gate says so, the pointer's lean is locked (a talk) or the catheter's chase camera is in the picture (no tilt while measuring); a slide's own camera move does NOT lock it
-   *  (parallax rides the glide, 28 Nov). Reduce Motion or the switch off keeps it at zero with no easing. Returns true while it still eases. */
+   *  (parallax rides the glide, 28 Nov). Reduce Motion keeps it at zero with no easing; the switch off eases what is left home (C-16). Returns true while it still eases. */
   private stepTilt(now: number): boolean {
     const t = this.tilt, g = this.tiltGate, yaw = t.yaw, pitch = t.pitch;
     const moving = g ? t.step(now, g.on(), this.reduceMotion || reduced(), g.locked() || this.chaseCur !== null || (t.source === 'pointer' && !!g.pointerLocked?.())) : t.step(now, false, true, true);

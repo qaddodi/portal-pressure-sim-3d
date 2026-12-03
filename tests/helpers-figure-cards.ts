@@ -39,10 +39,14 @@ const measure = (t: string, size: number, _w?: number, track = 0) => t.length * 
 /** What the body figure draws (network.ts presenceOf, a settled healthy figure): never the sinusoid beds; collaterals and shunts as their slide opens them (taken as drawn here). */
 export const drawnEdge = (edge: string): boolean => { const v = NETWORK_BY_ID.get(edge); return !!v && v.kind !== 'liver'; };
 
-export interface CardsFigure { fc: FigureCards; ctl: LabelController; view: Box; blockers: Box[]; copied: CopiedSlide; ids: string[]; cards: FigCard[]; lines: readonly (readonly number[])[] }
+export interface CardsFigure { fc: FigureCards; ctl: LabelController; view: Box; blockers: Box[]; copied: CopiedSlide; ids: string[]; cards: FigCard[]; lines: readonly (readonly number[])[];
+  /** Run n frames of 16 ms (the cards, then the names). */
+  frames(n: number, each?: () => void): void }
+/** A move of the picture under the slide (tests/figure-tags-ride.test.ts): every projected point is shifted by (dx, dy) px, and `moving` is what the camera says. Mutated by the test between frames. */
+export interface Drift { dx: number; dy: number; moving: boolean }
 
 /** The slide at `stop` with its figure cards placed and its names placed round them (null: no body figure, a panel, or nothing on the figure). */
-export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen): CardsFigure | null {
+export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen, drift?: Drift, opts: { calipers?: boolean } = {}): CardsFigure | null {
   const s = stops[stop]!;
   if (s.kind !== 'slide' || (s.slide.scene && s.slide.scene.view !== 'body')) return null;
   const copied = copiedSlideOf(deckId, s.slide);
@@ -53,18 +57,18 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   if (plan.cards.length === 1 && !plan.strip && centredKind(plan.cards[0]!.id) === 'panel') return null;
   const shot = typeof v.shot === 'string' ? SHOTS[v.shot as keyof typeof SHOTS] : v.shot;
   const rig = new CameraRig(shot as never, plan.free); rig.resize(vp.w, vp.h); rig.update(0);
-  const project = (p: Vector3, o: { x: number; y: number }) => rig.project(p, o);
+  const project = (p: Vector3, o: { x: number; y: number }) => { rig.project(p, o); if (drift) { o.x += drift.dx; o.y += drift.dy; } return o; };
   const view: Box = { x0: vp.safe.left, y0: vp.safe.top + BAR, x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
   const blockers = plan.cards.map((c) => rectToBox(c.rect)).concat(plan.strip ? [rectToBox(plan.strip.rect)] : []);
   const calls = figureCalls(figurePlan(copied), { fp: { shunt: 0.7 } });
   let t = 1000;
   const lines = vesselLines(project, (x) => drawnEdge((x as { id: string }).id));
   const deps: CardDeps = {
-    project, cameraMoving: () => false, view: () => view, blockers: () => blockers, vp: () => vp as never, measure: measure as never, now: () => t,
+    project, cameraMoving: () => drift?.moving ?? false, view: () => view, blockers: () => blockers, vp: () => vp as never, measure: measure as never, now: () => t,
     organEnds: () => false, lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
   };
   const fc = new FigureCards(new El() as unknown as HTMLElement, deps);
-  fc.set(calls.cards.filter((c) => c.kind !== 'split'), [], 0, []);
+  fc.set(calls.cards.filter((c) => c.kind !== 'split'), opts.calipers ? calls.calipers : [], 0, []);
   const lab = labelsAt(stops, pos, deckId);
   const ldeps = {
     now: () => t, project, cameraMoving: () => false, free: () => rectToBox(plan.free), view: () => view, vp: () => vp, reversed: () => false,
@@ -78,5 +82,6 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   const last = Math.max(0, ...calls.cards.map((c) => c.at ?? 0));
   for (let i = 0; i < (last + 1500) / 16; i++) { t += 16; fc.tick(); ctl.tick(); }
   for (let i = 0; i < 1200 / 16; i++) { t += 16; fc.tick(); ctl.tick(); }
-  return { fc, ctl, view, blockers, copied, ids: calls.cards.filter((c) => c.kind !== 'split').map((c) => c.id), cards: calls.cards.filter((c) => c.kind !== 'split'), lines };
+  const frames = (n: number, each?: () => void) => { for (let i = 0; i < n; i++) { each?.(); t += 16; fc.tick(); ctl.tick(); } };
+  return { frames, fc, ctl, view, blockers, copied, ids: calls.cards.filter((c) => c.kind !== 'split').map((c) => c.id), cards: calls.cards.filter((c) => c.kind !== 'split'), lines };
 }

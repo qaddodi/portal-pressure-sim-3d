@@ -205,7 +205,7 @@ export function LabelLayer() {
     };
     // what the slide stands on the figure besides the names (marks, sites, steps, calipers); the station names keep clear of its cards
     const figCards: FigureCards = new FigureCards(root, {
-      project: deps.project, cameraMoving: deps.cameraMoving,
+      project: deps.project, cameraMoving: deps.cameraMoving, hand: () => cel.rig.handView,
       view: () => deps.view(),
       blockers: () => talkRects(ui.getState().boxes).map(rectToBox).concat(placeBlockers(useTestsRoom.getState().place), scopeClaims.boxes, probeClaims.boxes, chromeClaims.boxes),
       vp: () => ui.getState().vp, measure: deps.measure, now: deps.now, organEnds: (id, a, b) => cel.disease.organs.axisEnds(id, a, b),

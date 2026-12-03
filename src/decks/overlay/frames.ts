@@ -15,6 +15,15 @@ export interface FrameFix { was: string; cam: CopiedSlide['cam']; floor: number;
 /** A depth turn (Mohammad, 3 Dec, camera audit Q2, "Gastric varices 2 and 6 only"): the camera turned about the slide's subject, degrees (yaw: positive turns the figure to the left on
  *  screen, the camera swinging to the viewer's right; pitch: positive looks from a little above), and framed on the turned subject's own middle so it is not drawn smaller (hp/cams.ts turnedShot). */
 export interface FrameTurn { yaw: number; pitch: number }
+/** The camera a slide asks for, resolved: its own `frame` (when the copied camera is still the one it replaces), else a talk's summary table with no camera of its own shows the whole figure
+ *  (S12; Mohammad, 3 Dec, "sure whole figure"), else its copied camera. One rule, read by the camera (hp/cams.ts slideCam) and by a HOLD that keeps the picture of the slide before (overlay.ts
+  *  holdFrames, C-20). */
+export function resolvedCam(s: Pick<CopiedSlide, 'cam' | 'frame'> & { visual?: unknown }): { cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn } {
+  const f = s.frame;
+  if (f && s.cam === f.was) return { cam: f.cam, floor: f.floor, ...(f.turn ? { turn: f.turn } : {}) };
+  if (s.cam == null && s.visual === 'table') return { cam: 'fit', floor: 0 };
+  return { cam: s.cam, floor: 0 };
+}
 export const CONTEXT_FLOOR = 0.45;
 /** The hepatic veins and the caudate lobe, as a plate box: the Outflow talk's `hepatic` frame (410 to 800 by 40 to 340, half 0.65 x 0.50) moved 0.17 units down, so the caudate (placed y 0.60 to 0.98, no name a camera can point at) stands whole with 0.08 of air
  *  and the hepatic veins' mouths (to y 1.23) stay in. Same size as `hepatic`, so the two talks frame the veins alike (F10). */
