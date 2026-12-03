@@ -29,9 +29,11 @@ export const probeClaims = {
   },
 };
 
+/** The most boxes a long tube (the scope's shaft) may claim: a box every STRIDE_PX of its length, so the whole of it is held, not the first stretch. */
+export const TUBE_CLAIM_CAP = 48;
 /** A box grown by `pad`, then outward to the grid, appended to `out` (up to the cap). */
-export function addClaim(out: Box[], x0: number, y0: number, x1: number, y1: number, pad: number): void {
-  if (out.length >= CLAIM_CAP) return;
+export function addClaim(out: Box[], x0: number, y0: number, x1: number, y1: number, pad: number, cap = CLAIM_CAP): void {
+  if (out.length >= cap) return;
   const g = CLAIM_GRID;
   out.push({ x0: Math.floor((Math.min(x0, x1) - pad) / g) * g, y0: Math.floor((Math.min(y0, y1) - pad) / g) * g, x1: Math.ceil((Math.max(x0, x1) + pad) / g) * g, y1: Math.ceil((Math.max(y0, y1) + pad) / g) * g });
 }

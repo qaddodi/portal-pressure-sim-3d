@@ -21,7 +21,7 @@ import { bakeGeometry, centreAt, type CentreGrid } from '../../organs/centre-z.t
 import {
   EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn,
 } from './copied/eus-scope.copied.js';
-import { ESO_FADE_2D } from '../../organs/eso-fade.ts';
+import { ESO_FADE_2D, esoFadeAt } from '../../organs/eso-fade.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
@@ -86,6 +86,8 @@ export function makeWay(route: { build(B: object): void }): ScopeWay {
 
 /** The way's lengths at which the esophagus's top fade is gone and whole (eso-fade.ts: 2D y ESO_FADE_2D[1] and [0]); the shaft's top fades between them. Cached per way. */
 const topFades = new WeakMap<ScopeWay, [number, number]>();
+/** The share of the esophagus's fade at which the shaft's top counts as seen (it claims room for labels from there). */
+const SHAFT_SEEN = 0.15;
 export function topFadeU(way: ScopeWay): [number, number] {
   let r = topFades.get(way);
   if (!r) {
@@ -330,7 +332,9 @@ export class EndoScope {
   /** The tube's runs of rings, for the room the labels keep clear of (cover.ts ringsClaims): shaft, bending section and rigid tip in order; null while the scope is not out. */
   coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; alpha: number; at: Vector3 } | null {
     if (!(this.d > 0.5) && this.gone === 0) return null;
-    const runs: { rings: readonly Ring[]; from: number; to: number }[] = [{ rings: this.shaft.rings, from: 0, to: Math.min(this.shaft.n - 1, this.pose.shaftRings + 1) }];
+    // (the shaft's top is faded out with the esophagus's (eso-fade.ts): what cannot be seen claims no room)
+    let seen = 0; while (seen < this.shaft.n - 1 && esoFadeAt(y2d(this.shaft.rings[seen]!.c.y)) < SHAFT_SEEN) seen++;
+    const runs: { rings: readonly Ring[]; from: number; to: number }[] = [{ rings: this.shaft.rings, from: seen, to: Math.min(this.shaft.n - 1, this.pose.shaftRings + 1) }];
     if (this.bendOn) runs.push({ rings: this.bend.rings, from: 0, to: this.bend.n - 1 });
     runs.push({ rings: this.tip.rings, from: 0, to: this.tip.n - 1 });
     return { runs, alpha: this.opacity * (1 - this.gone), at: this.pose.tip };
