@@ -22,3 +22,31 @@ test('on a phone the quick check keeps a tap hint, drawn as a chevron with a rea
 test('the revealed answer starts where the question\'s words do', () => {
   assert.match(rule('.pzc-a > p'), /padding:\s*0 0 0 calc\(1\.8em \+ \.8em \+ \.2em\)/);
 });
+
+// The chevron turns about its own centre and sits on its question's first line (3 Dec, Sites slide 14: it swung round its bottom-right corner, and sat at a different height per row).
+// Root cause: the turn was `rotate: 180deg` on the whole hint box, whose centre is not the drawn chevron's (a corner square pushed up by a margin), and the box was centred on the whole
+// question, so a two-line question put its chevron between the lines.
+test('the chevron turns about its own centre, easing, and the turn is on the chevron itself', () => {
+  const ch = rule('.pzc-hint::before');
+  assert.match(ch, /transform-origin:\s*75% 75%/, 'the pivot is the middle of the drawn L, not a corner or the box');
+  assert.match(ch, /translate:\s*-\.125em -\.125em/, 'that pivot sits on the box centre: 25% of the .5em square');
+  assert.match(ch, /rotate:\s*45deg/);
+  assert.match(ch, /transition:\s*rotate var\(--d-small\) var\(--ease\)/, 'it eases');
+  assert.doesNotMatch(ch, /margin-top/, 'no nudge that moves the visible centre off the pivot');
+  assert.match(rule('.pz-check li.open .pzc-hint::before'), /rotate:\s*225deg/, 'open turns it half a turn');
+  assert.doesNotMatch(css, /\.pzc-hint\s*\{[^}]*\brotate:/, 'the box itself is not turned');
+});
+
+test('every row\'s chevron is centred on the first line of its question, at every size the list is set in', () => {
+  const hint = rule('.pzc-hint');
+  assert.match(hint, /align-self:\s*start/, 'top of the row, not the middle of a wrapped question');
+  assert.match(hint, /height:\s*calc\(1\.35 \* var\(--pzc-fs/, 'one line of the list\'s own line height (1.35)');
+  assert.match(rule('.pz-check'), /--pzc-fs:\s*var\(--s-body\);[^}]*font:\s*400 var\(--pzc-fs\)\/1\.35/, 'the list sets its size from the same variable');
+  // every place that re-sizes the list sets the variable with it
+  for (const m of css.matchAll(/(?:^|\n)([^{}\n]*\.pz-check)\s*\{([^}]*)\}/g)) {
+    const body = m[2]!;
+    if (/(^|[\s;])font-size:/.test(body)) assert.match(body, /--pzc-fs:/, `${m[1]} sets --pzc-fs with its font-size`);
+  }
+  const presenter = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8');
+  assert.match(presenter, /\.pz\.low \.pz-text \.pz-check\s*\{\s*--pzc-fs:\s*var\(--s-lab\)/);
+});

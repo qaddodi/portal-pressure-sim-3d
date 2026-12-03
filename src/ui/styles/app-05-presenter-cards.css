@@ -265,16 +265,16 @@
 /* (A phone: the slider takes a line of its own at the card's width, its end words at the track's ends; on one line with the label the track was a stub.) */
 /* (Its value sits at the right of the label's row, near the eye, and the track takes the line under both: one row fewer, C2 17 Oct.) */
 /* The quick check: numbered questions; a tap opens the answer under its question (it eases open, never jumps). */
-.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; font: 400 var(--s-body)/1.35 var(--font-display); color: var(--text); }
-.pz.stack .pz-check { font-size: var(--s-lab); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */
+.pz-check { margin: 0; padding: 0; list-style: none; counter-reset: pzc; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow: auto; --pzc-fs: var(--s-body); font: 400 var(--pzc-fs)/1.35 var(--font-display); color: var(--text); }
+.pz.stack .pz-check { --pzc-fs: var(--s-lab); font-size: var(--pzc-fs); }   /* (a phone: the controls' pill sits below the card now, so the list keeps no room for it: 48 px of it left an empty band under the last question, sweep 16 Oct) */
 .pz-check li { position: relative; grid-column: 1; counter-increment: pzc; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
 .pz-check li:first-child { border-top: 0; }
 .pzc-q { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; width: 100%; cursor: pointer; display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto; align-items: baseline; gap: 0 .8em; padding: .6em .2em; border-radius: 12px; transition: none; }
 .pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.pzc-hint { font-size: 0; line-height: 0; color: var(--accent-ink, var(--accent)); white-space: nowrap; width: calc(1.9 * var(--s-cap)); height: calc(1.9 * var(--s-cap)); padding: 0; display: grid; place-items: center; align-self: center; transition: rotate var(--d-small) var(--ease); }   /* (a chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
-.pz-check li.open .pzc-hint { rotate: 180deg; }
+.pzc-hint { font-size: 0; line-height: 0; color: var(--accent-ink, var(--accent)); white-space: nowrap; width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (a chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
+.pz-check li.open .pzc-hint::before { rotate: 225deg; }
 /* (A closed answer is a zero-height row, hidden from readers and the controls; tapping its question eases the row open (and shut on a
    second tap). The card's text is sized once with every answer open, pzc-all while presenter.js fits it (pzc-still: no easing while it
    does), so revealing answers grows the list, never shrinks the words.) */
@@ -295,7 +295,9 @@
 .pz-check li.leaving .pzc-a { position: absolute; inset-inline: 0; grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: none; transition: none; }
 /* (A phone keeps the tap hint, shrunk to a chevron: "Show answer" does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
    The answer's left edge is the question words' own, 1.8em + .8em + .2em on a phone, so the revealed answer is as wide as its question.) */
-.pzc-hint::before { content: ''; width: .5em; height: .5em; margin-top: -.18em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); font-size: var(--s-cap); }
+.pzc-hint::before { content: ''; width: .5em; height: .5em; border: solid currentColor; border-width: 0 2px 2px 0; font-size: var(--s-cap);
+  /* the turn is about the chevron's own centre: the corner square's L (its right and bottom edges) has its middle at 75% 75%, so that point is the pivot and is set on the box's centre (translate); the 45deg lays the corner down, 225deg turns it up, easing on the one rotate */
+  transform-origin: 75% 75%; translate: -.125em -.125em; rotate: 45deg; transition: rotate var(--d-small) var(--ease); }
 @media (prefers-reduced-motion: reduce) { .pzc-a, .pzc-a > p { transition-property: opacity; } }
 .pz.stack .pz-ab { gap: 6px; padding: 3px; justify-content: center; flex-wrap: wrap; }/* A title that would run past two lines in the side pane steps down a size. */
 .pz:not(.stack) .pz-text .pz-h.long { font-size: var(--s-big); }
@@ -624,5 +626,5 @@
 /* The quick check, compact and quiet (Mohammad picked D, 28 Nov; docs/approved/quick-check.md). A phone's card is one size smaller all through: title 21, line 13.5, questions 16, answers 14, so all four questions stand on one card. */
 .pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
 .pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
-.pz.stack .pz-panel[data-visual="check"] .pz-check { font-size: 16px; }
+.pz.stack .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
 }
