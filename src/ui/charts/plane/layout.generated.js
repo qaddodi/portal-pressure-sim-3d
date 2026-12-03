@@ -297,6 +297,8 @@ export function fitWords(t, w, fs, maxLines = 3) {
 }
 /** True when the segment from (x0, y0) to (x1, y1) passes through the box [x0, y0, x1, y1] (checked every 2 px). */
 export function crosses(ax, ay, bx, by, o) {
+  // (A segment whose own box does not reach the box passes nowhere through it: no step is taken. The margin keeps the sampled points' rounding out of the question.)
+  if (Math.max(ax, bx) < o[0] - 1e-6 || Math.min(ax, bx) > o[2] + 1e-6 || Math.max(ay, by) < o[1] - 1e-6 || Math.min(ay, by) > o[3] + 1e-6) return false;
   const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2));
   for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n; if (x > o[0] && x < o[2] && y > o[1] && y < o[3]) return true; }
   return false;
@@ -512,6 +514,8 @@ function placeNamesOnce(pts, fr, fs, r = 8, avoid = [], cross = [], pad = 0) {
   }
   return pick.best;
 }
+/** How many places the names' search has judged (a test counts them: a placing that walks the whole plot judges thousands a name, and slide 11 of Sites took seconds to appear). */
+export const SEARCH = { judged: 0 };
 /** Whether the segment (ax, ay)-(bx, by) crosses the segment (cx, cy)-(dx, dy) (touching ends do not count: two leaders may leave a shared neighbourhood). */
 export function segsCross(ax, ay, bx, by, cx, cy, dx, dy) {
   const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
@@ -589,29 +593,56 @@ function placeOnce(pts, fr, fs, r, avoid, first, cross = [], pad = 0, strict = t
     };
     // (No room beside it: the name at the nearest clear place in the plot, joined to its point by a thin line that crosses no
     // other point or name; over: it may sit across the cut-off lines.)
+    // (The nearest place is found nearest first, not by walking the whole plot in reading order: the answer is the place of least cost, the first in reading order (and in the earlier form) among equals,
+    // and every place that cannot beat the best so far, whatever its cost grows by, is left unvisited. Walking all of them cost 260 ms a placing on a laptop and seconds on a phone, and a plot with
+    // a name that needs a leader places a hundred times: slide 11 of Sites took seconds to appear, 3 Dec.)
     const away = (forms, over = false) => {
-      let best = null;
-      for (const ls of forms) {
-        const w = Math.max(...ls.map((l) => est(l, fs, 0.62))), hgt = ls.length * lh;
-        for (let x0 = fr.L + 4; x0 + w <= fr.R - 2; x0 += 6) {
-          for (let top = fr.T; top + hgt <= fr.B; top += 2) {
-            const b = [x0, top, x0 + w, top + hgt];
-            const lx = clamp(p.x, b[0], b[2]), ly = clamp(p.y, b[1], b[3]), d = Math.hypot(lx - p.x, ly - p.y) + ls.length * 6;
-            if ((best && d >= best.d) || (over ? hitBut(b) : hit(b))) continue;
-            if (tight && !readsRight(b, p)) continue;   // (the tight try leaves the lines out of what it avoids: a name still reads against them)
-            if (pts.some((q) => q !== p && crosses(p.x, p.y, lx, ly, [q.x - r - 2, q.y - r - 2, q.x + r + 2, q.y + r + 2]))) continue;
-            if (named.some((o) => crosses(p.x, p.y, lx, ly, o))) continue;
-            // (15 and B22, play-test 16 Nov 2026: leaders crossed the lines' own names ("R = 8") and each other. A leader crosses no word box of the plot (a line's name, a zone's words) and no other leader: as the callouts' leaders, 9719188b.)
-            if (strict && labelBoxes.some((o) => crosses(p.x, p.y, lx, ly, o))) continue;
-            if (strict && out.some((o, j) => o?.lead && segsCross(p.x, p.y, lx, ly, pts[j].x, pts[j].y, o.lead[0], o.lead[1]))) continue;
-            // (A leader across a cut-off counts against it, so a name stays on its point's side of the line if it can, and
-            // crosses as few lines as it must when it cannot.)
-            const dd = d + 2 * fs * cutLines.filter((o) => crosses(p.x, p.y, lx, ly, o)).length;
-            if (best && dd >= best.d) continue;
-            // (A place right by its point needs no line.)
-            const across = over && cross.some((o) => meets(b, o));
-            if (across && !readsRight(b, p)) continue;
-            best = { d: dd, x: x0, y: top + fs * 0.85, anchor: 'start', lines: ls, box: b, across, lead: Math.hypot(lx - p.x, ly - p.y) > gap + 2 || (!across && !sameSide(b, p)) ? [lx, ly] : null };
+      let best = null, bestAt = -1;
+      for (let fi = 0; fi < forms.length; fi++) {
+        const ls = forms[fi];
+        const w = Math.max(...ls.map((l) => est(l, fs, 0.62))), hgt = ls.length * lh, add = ls.length * 6;
+        // (the rows and columns of the search, as the plain loops reach them: `top += 2` from the plot's top, `x0 += 6` from its left)
+        const tops = [], cols = [];
+        for (let top = fr.T; top + hgt <= fr.B; top += 2) tops.push(top);
+        for (let x0 = fr.L + 4; x0 + w <= fr.R - 2; x0 += 6) cols.push({ x0, i: cols.length, dx: Math.abs(clamp(p.x, x0, x0 + w) - p.x) });
+        if (!tops.length) continue;
+        cols.sort((m, n) => m.dx - n.dx || m.i - n.i);
+        // (the places a box stands on, found from the boxes, not by asking every place about every box: for each column the rows each box covers are a run, found by halving, and marked)
+        const stops = over ? boxes.filter((o) => !cross.includes(o)) : boxes;
+        const firstWhere = (ok) => { let lo = 0, hi = tops.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ok(tops[m])) hi = m; else lo = m + 1; } return lo; };
+        const runs = stops.map((o) => [o, firstWhere((t) => t + hgt > o[1]), firstWhere((t) => !(t < o[3]))]).filter((r) => r[1] < r[2]);
+        const mid = Math.min(tops.length - 1, Math.max(0, Math.round((p.y - hgt / 2 - fr.T) / 2)));
+        const taken = new Uint8Array(tops.length);
+        for (const { x0, i, dx } of cols) {
+          if (best && dx + add > best.d) break;
+          taken.fill(0);
+          for (const [o, j0, j1] of runs) if (x0 < o[2] && x0 + w > o[0]) taken.fill(1, j0, j1);
+          // (from the row nearest the point outwards, up and down: a row's distance only grows from there)
+          for (const dir of [-1, 1]) {
+            for (let j = dir < 0 ? mid : mid + 1; j >= 0 && j < tops.length; j += dir) {
+              if (taken[j]) continue;
+              const top = tops[j], at = (fi * 1e4 + i) * 1e4 + j;
+              SEARCH.judged++;
+              const b = [x0, top, x0 + w, top + hgt];
+              const lx = clamp(p.x, b[0], b[2]), ly = clamp(p.y, b[1], b[3]), d = Math.hypot(lx - p.x, ly - p.y) + add;
+              if (best && d > best.d + 4) break;
+              if (best && (d > best.d || (d === best.d && at > bestAt))) continue;
+              if (tight && !readsRight(b, p)) continue;   // (the tight try leaves the lines out of what it avoids: a name still reads against them)
+              if (pts.some((q) => q !== p && crosses(p.x, p.y, lx, ly, [q.x - r - 2, q.y - r - 2, q.x + r + 2, q.y + r + 2]))) continue;
+              if (named.some((o) => crosses(p.x, p.y, lx, ly, o))) continue;
+              // (15 and B22, play-test 16 Nov 2026: leaders crossed the lines' own names ("R = 8") and each other. A leader crosses no word box of the plot (a line's name, a zone's words) and no other leader.)
+              if (strict && labelBoxes.some((o) => crosses(p.x, p.y, lx, ly, o))) continue;
+              if (strict && out.some((o, k) => o?.lead && segsCross(p.x, p.y, lx, ly, pts[k].x, pts[k].y, o.lead[0], o.lead[1]))) continue;
+              // (A leader across a cut-off counts against it, so a name stays on its point's side of the line if it can, and
+              // crosses as few lines as it must when it cannot.)
+              const dd = d + 2 * fs * cutLines.filter((o) => crosses(p.x, p.y, lx, ly, o)).length;
+              if (best && (dd > best.d || (dd === best.d && at > bestAt))) continue;
+              // (A place right by its point needs no line.)
+              const across = over && cross.some((o) => meets(b, o));
+              if (across && !readsRight(b, p)) continue;
+              best = { d: dd, x: x0, y: top + fs * 0.85, anchor: 'start', lines: ls, box: b, across, lead: Math.hypot(lx - p.x, ly - p.y) > gap + 2 || (!across && !sameSide(b, p)) ? [lx, ly] : null };
+              bestAt = at;
+            }
           }
         }
       }
