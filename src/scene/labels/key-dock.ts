@@ -14,6 +14,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';
+import { D_SMALL } from '../../ui/motion.ts';
 
 export type KeyForm = 'line' | 'stack';
 
@@ -70,7 +71,7 @@ export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<strin
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
-    '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
+    '--lb-key-delay': `${GLASS_STEP_MS}ms`, '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
   };
 }
 
@@ -233,6 +234,19 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
  * the key's width beside the buttons, and up by what the key stands taller than the pill; on a sideways phone up by the key's height, and left by what it is wider than the
  * pill. The face's edge is then the key's own edge (tests/labels-key-dock.test.ts). Zero with no key: the glass draws back as the key fades out.
  */
+export type Reach = { l: number; t: number };
+/** How long each step of the pill's glass and the key's fades takes, ms: the app's small step, the same as the key's own fade (labels.css, `--lb-key-delay`). */
+export const GLASS_STEP_MS = D_SMALL;
+/**
+ * The two steps of the glass when the key comes, goes or changes (Mohammad, 2 Dec: "Nothing jumps or gets out of the pill"): the glass first reaches the larger of the old and the new
+ * (`now`), while the old key fades out and the new one waits; one step later (GLASS_STEP_MS) the new key fades in and the glass settles on its own size (`later`, null when it is
+ * already there). At every frame each key that can be seen is inside the glass, whatever the easing between the two sizes.
+ */
+export function stageReach(prev: Reach, next: Reach): { now: Reach; later: Reach | null } {
+  const now = { l: Math.max(prev.l, next.l), t: Math.max(prev.t, next.t) };
+  return { now, later: now.l === next.l && now.t === next.t ? null : next };
+}
+
 export function pillReach(vp: Viewport, box: { w: number; h: number } | null, more = 0): { l: number; t: number } {
   if (!box) return { l: 0, t: 0 };
   const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;

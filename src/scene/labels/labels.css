@@ -136,7 +136,9 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
   border-radius: var(--r-sheet, 16px); white-space: nowrap; min-height: var(--lb-key-minh, 0);
   background: none; border: 1px solid transparent; box-shadow: none;
   font: var(--lb-key-weight, 400) var(--lb-key-fs, 12px) / var(--lb-key-line, 1.25) var(--font-ui, Inter, system-ui, sans-serif); color: var(--text-2); }
-.lb-key-in { animation: lb-key-in var(--d-small) var(--ease-arrive) both; }
+/* (a key comes in one step after the glass has reached it, and the one it replaces fades out in that first step: nothing stands outside the glass at any frame, key-dock.ts stageReach) */
+.lb-key-in { animation: lb-key-in var(--d-small) var(--ease-arrive) var(--lb-key-delay, 240ms) both; }
+@media (prefers-reduced-motion: reduce) { .lb-key-in { animation-delay: 0s; } }
 .lb-key-out { position: absolute; right: 0; bottom: 0; pointer-events: none; animation: lb-key-out var(--d-small) var(--ease-arrive) both; }
 @keyframes lb-key-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lb-key-out { from { opacity: 1; } to { opacity: 0; } }

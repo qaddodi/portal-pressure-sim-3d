@@ -324,7 +324,7 @@ export function LabelLayer() {
       <div ref={keyLayer} className="lb-layer lb-key-layer" aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
           {keyOut && <KeyBody key={`out:${keyOut.lens}`} model={keyOut} vp={vpNow} fade="out" />}
-          {keyNow && <KeyBody key={keyNow.lens} model={keyNow} vp={vpNow} fade={keyOut ? 'in' : undefined} />}
+          {keyNow && <KeyBody key={keyNow.lens} model={keyNow} vp={vpNow} fade="in" />}
         </div>
       </div>
       <VesselWalk />
@@ -444,19 +444,16 @@ type KeyM = NonNullable<ReturnType<typeof keyModel>>;
 const KEY_BLEND_MS = D_SMALL;
 /** The key on show, kept through its fade-out, and the one it replaces while it cross-fades (nothing pops). */
 function useKeyBlend(model: KeyM | null): { now: KeyM | null; leaving: KeyM | null } {
-  const last = useRef<KeyM | null>(model);
-  const [leaving, setLeaving] = useState<KeyM | null>(null);
+  // (derived while rendering, so the commit that brings the new key also holds the old one fading out: no frame has the old key gone and the new one not yet faded)
+  const [st, setSt] = useState<{ cur: KeyM | null; out: KeyM | null }>({ cur: model, out: null });
+  if (model && model !== st.cur) setSt({ cur: model, out: st.cur && st.cur.lens !== model.lens && !reduced() ? st.cur : st.out });
   useEffect(() => {
-    const was = last.current;
-    if (!model) return;
-    last.current = model;
-    if (!was || was.lens === model.lens) return;
-    if (reduced()) return;
-    setLeaving(was);
-    const t = clock.after(() => setLeaving(null), KEY_BLEND_MS + 40);
+    if (!st.out) return;
+    const t = clock.after(() => setSt((x) => (x.out === st.out ? { cur: x.cur, out: null } : x)), KEY_BLEND_MS + 40);
     return () => clock.cancel(t);
-  }, [model]);
-  return { now: model ?? last.current, leaving: leaving && model && leaving.lens !== model.lens ? leaving : null };
+  }, [st.out]);
+  const now = model ?? st.cur;
+  return { now, leaving: st.out && model && st.out.lens !== model.lens ? st.out : null };
 }
 
 function KeyBody({ model, vp, fade }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; fade?: 'in' | 'out' }) {

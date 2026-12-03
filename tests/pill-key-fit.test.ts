@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, stageReach, GLASS_STEP_MS, keyVars, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -17,6 +17,7 @@ import { ALL_SCREENS, PHONES, keyFaults, type AnyScreenName } from './key-dock-h
 import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
+import type { Reach } from '../src/scene/labels/key-dock.ts';
 import { ALL_TALKS } from './core-walk.ts';
 
 const NAMES = Object.keys(ALL_SCREENS) as AnyScreenName[];
@@ -141,4 +142,36 @@ test('a lens change on every screen: from any lens to any other the key keeps it
     }
   }
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} faults`);
+});
+
+// The key comes, goes and changes in two steps (Mohammad, 2 Dec: "Nothing jumps or gets out of the pill"): the glass first reaches the larger of the old and the new while the old key fades out
+// (the new one waits one step: --lb-key-delay), then settles on the new size as the new key fades in. The glass is eased between its sizes by the browser (any easing that never goes back),
+// so this samples it under three easings at 40 frames and holds each key that can be seen inside the glass.
+test('every frame of every transition (a lens change, a slide that brings or takes the key, entering and leaving): no part of a key that can be seen stands outside the pill\'s glass', () => {
+  const D = GLASS_STEP_MS, eases = [(u: number) => u, (u: number) => 1 - (1 - u) ** 3, (u: number) => u ** 3];
+  const bad: string[] = [];
+  const zero = { l: 0, t: 0 };
+  for (const name of NAMES) {
+    const vp = ALL_SCREENS[name];
+    assert.equal(keyVars(vp, false)['--lb-key-delay'], `${D}ms`, 'the key waits one step, as long as the glass takes');
+    const reachOf = (lens: string) => { const m = keyModel(lens, 'light')!, sz = keySizeOf(m, vp, true); return pillReach(vp, sz); };
+    const cases: [string, string, Reach, Reach][] = [];
+    for (const a of KEY_LENSES) {
+      cases.push([`enter ${a}`, '', zero, reachOf(a)], [`exit ${a}`, a, reachOf(a), zero]);
+      for (const b of KEY_LENSES) if (a !== b) cases.push([`${a}>${b}`, a, reachOf(a), reachOf(b)]);
+    }
+    for (const [tag, , from, to] of cases) {
+      const { now, later } = stageReach(from, to), end = later ?? now;
+      for (const e of eases) for (let i = 0; i <= 40; i++) {
+        const t = (i / 40) * 2 * D, u1 = Math.min(1, t / D), u2 = Math.max(0, (t - D) / D);
+        const g = t <= D
+          ? { l: from.l + (now.l - from.l) * e(u1), t: from.t + (now.t - from.t) * e(u1) }
+          : { l: now.l + (end.l - now.l) * e(u2), t: now.t + (end.t - now.t) * e(u2) };
+        // (the old key can be seen until the first step ends, the new one from its start after it)
+        if (t < D - 1e-9 && (from.l > g.l + 0.01 || from.t > g.t + 0.01)) bad.push(`${name} ${tag}: the old key is outside the glass at ${t} ms`);
+        if (t > D + 1e-9 && (to.l > g.l + 0.01 || to.t > g.t + 0.01)) bad.push(`${name} ${tag}: the new key is outside the glass at ${t} ms`);
+      }
+    }
+  }
+  assert.deepEqual(bad.slice(0, 10), [], `${bad.length} frames`);
 });
