@@ -121,7 +121,7 @@ test('humanized.css strips every retired round mark', () => {
 // G2 (Plan 39, Audit 5): the name filter above only sees classes called pill, chip, badge or dot, so a pill named `.tl-hc` or `.cmp-seg` passed. This one has no name filter:
 // any class the app makes whose rule rounds it to a pill (999px, 50 %, --r-pill) and paints a fill or a ring must be stripped in humanized.css (RETIRED) or listed with its reason.
 const ALLOWED_ANY: Record<string, string> = {
-  'pz-step': 'the numbered step disc on a slide (owner-approved)', 'pz-prail-dot': 'the owner-picked step rail (mock A)', 'pz-prail-go': 'the step rail\'s play button (mock A)', 'pz-prail-at': 'the step rail\'s ring (mock A)',
+  'pz-step': 'the numbered step disc on a slide (owner-approved)', 'pz-prail-dot': 'the owner-picked step rail (mock A)', 'pz-prail-at': 'the step rail\'s ring (mock A)',
   'ms-dot': 'owner-approved numbered step', 'lead-dot': 'the callout leader\'s anchor on the figure', 'look-chip': 'the Appearance swatch (a theme preview)', 'sh-toast': 'a note (f99c7155)', 'toast': 'a note (f99c7155)',
   'bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', 'zoom-pill': 'a rounded bar of icon buttons', 'float-pill': 'a rounded bar of controls', 'pzb-pill': 'the presenter bar of buttons', 'chip-btn': 'a top-bar button',
 };

@@ -40,7 +40,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 - **Menu and Settings:** rows; a row's status ends in a text action; no tiles.
 - **Slide card:** the action under the words after the choices: centred at its natural width on Mac and iPad, full width on a phone.
 - **A case's stop card:** Continue across the card's width at the foot, "Back to this view" as a text action.
-- **Bars** (top bar, play bar, dock) are unchanged.
+- **Bars** (top bar, play bar, dock) are unchanged, but for the one play key (`docs/approved/one-play.md`, 3 Dec).
 
 ## The Chart (first surface moved, 2 Dec 2026; `docs/approved/chart-home.md`)
 

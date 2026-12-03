@@ -17,8 +17,8 @@
 .pz.stack .pz-prail { --pr-b: 34px; --pr-gap: 1.45em; gap: .6em; }
 .pz-prail-box { transition: opacity var(--d-small) var(--ease); }
 .pz-prail-box[data-why] { opacity: .5; }
-.pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--text-inverse); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
-.pz-prail-go svg { width: 56%; height: 56%; fill: currentColor; }
+.pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: var(--r-card); background: var(--text); color: var(--surface); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-prail-go svg { width: 18px; height: 18px; fill: currentColor; }
 .pz-prail-go:active:not(:disabled) { scale: .94; }
 .pz-prail-go:disabled { opacity: .4; cursor: default; }
 .pz-prail-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -250,4 +250,10 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
    fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (2D: `.dock-pane { overflow: hidden auto }`). */
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view { min-height: var(--pane-min, 0px); }
+
+/* One Play (owner's pick A, 3 Dec 2026, review R2; docs/approved/one-play.md): play and pause is one ink key in the transport bar, the case bar (case/case.css .cb-play) and the step rail (.pz-prail-go above):
+   the primary's ink, its glyph in the card's colour, as tall as the row it sits in; square on the case bar and the rail, and in the transport's split as wide as the tap floor (--hit: 36 x 32 with a mouse, tests/tap-size.test.ts). Time-lapse keeps its glyph (playlapse) and its gold speed word; the key stays ink.
+   The selector outweighs the dark looks' 84 % mix (app-03-layouts.css), so the key is the same ink in every look. tests/one-play.test.ts holds the three to it. */
+:root :is(.timeline, .vdock) .tl-split .ib.play, :root :is(.timeline, .vdock) .tl-split .ib.play.lapse { background: var(--text); color: var(--surface); box-shadow: none; }
+.timeline .tl-split .ib.play, .vdock .tl-split .ib.play { width: var(--hit); }
 }
