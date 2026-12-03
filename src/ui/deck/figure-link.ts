@@ -72,7 +72,7 @@ export function linkFigure(): () => void {
 
   const sync = () => {
     const { stops, pos, deck } = useUi.getState();
-    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null;
+    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null;
     const stop = stops[pos.stop];
     if (deck && stop?.kind === 'slide') {
       const v = viewAt(stops, pos);
@@ -83,12 +83,13 @@ export function linkFigure(): () => void {
         const reads = readsOf(deck.id, index, (copied as { action?: { kind?: string; site?: string } }).action);
         calls = figureCalls(plan, reads);
         slideP = reads.fp?.at?.P ?? null;
+        slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
         since = sinceP(deck.id, index, plan);
         // one signature for what the slide asks and the numbers its cards print: a repeat of either changes nothing
         next = `${deck.id}/${copied.id}|${JSON.stringify(calls)}|${since ? since.length : ''}`;
       }
     }
-    setSlidePressures(slideP);   // (the lobule's and the sinusoid's names print the slide's own pressures, as its cards do)
+    setSlidePressures(slideP, slideLymph);   // (the lobule's and the sinusoid's names print the slide's own pressures, as its cards do)
     if (next === key) return;
     const sameSlide = key.split('|')[0] === next.split('|')[0] && !!next;
     key = next;

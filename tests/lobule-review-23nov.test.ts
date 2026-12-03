@@ -31,6 +31,16 @@ test('on a slide the lobule and sinusoid names print the slide\'s own pressures:
   assert.equal(readModel(null), null);
 });
 
+test('on a slide the lymph name prints the slide\'s own hepatic lymph, not the instant of the breath (1,280 mL/day on a Mac, 1,340 on an iPad, Two inflows 3, capture 9a029117)', () => {
+  const P = Float32Array.from({ length: NODES.length }, () => 0);
+  const live = { P1: 8, P2: 7, P3: 5, lymph: 0.93 };
+  setSlidePressures(P, 0.889);
+  try { assert.equal(readModel(live)!.lymph, 0.889, 'the slide\'s lymph'); } finally { setSlidePressures(null); }
+  setSlidePressures(null, 0.889);
+  try { assert.equal(readModel(live)!.lymph, 0.889, 'with no slide pressures the lymph still holds'); } finally { setSlidePressures(null); }
+  assert.equal(readModel(live), live, 'off a slide the live model stands');
+});
+
 test('the summary table\'s legend names the level dash a row can show; heart failure\'s ascitic protein is an arrow up, and no ascites reads "No ascites" across both columns', async () => {
   const [healthy, schisto, cong, cirr] = await Promise.all(['healthy', 'schisto', 'rhf', 'cirr-decomp'].map(fp));
   const m = tableModel({ of: ['a', 'b', 'c', 'd'], cols: ['pv', 'hvpg'], asc: true }, [row('a', healthy!, { ref: true }), row('b', schisto!), row('c', cirr!), row('d', cong!)]);

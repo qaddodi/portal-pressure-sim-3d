@@ -7,14 +7,17 @@ const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]
 /** The nodes the three names stand on (model.ts LOBE: the portal venule, the sinusoids, the central vein). */
 const AT = { P1: NI.RPV!, P2: NI.SIN_R!, P3: NI.CV_R! } as const;
 
-let slide: ArrayLike<number> | null = null;
-/** The slide on screen gives its state's node pressures (null off a slide, or before its state is in). */
-export function setSlidePressures(P: ArrayLike<number> | null): void { slide = P; }
+let slide: ArrayLike<number> | null = null, slideLymph: number | null = null;
+/** The slide on screen gives its state's node pressures and its hepatic lymph, mL/min (null off a slide, or before its state is in). The lymph is one more reading the live frame moves with the breath
+ *  (the belly's pressure swings it), so a label read it at its own instant: 1,280 mL/day on a Mac and 1,340 on an iPad, one slide and one patient (capture 9a029117, Two inflows 3). */
+export function setSlidePressures(P: ArrayLike<number> | null, lymph: number | null = null): void { slide = P; slideLymph = lymph != null && Number.isFinite(lymph) ? lymph : null; }
 
 /** The model the names read: the live one with its three pressures replaced by the slide's, when a slide's state is in. The same object when there is none. */
-export function readModel<M extends { P1: number; P2: number; P3: number }>(m: M | null | undefined): M | null | undefined {
-  if (!m || !slide) return m;
+export function readModel<M extends { P1: number; P2: number; P3: number; lymph?: number }>(m: M | null | undefined): M | null | undefined {
+  if (!m) return m;
+  const ly = slideLymph != null && m.lymph !== undefined ? { lymph: slideLymph } : null;
+  if (!slide) return ly ? { ...m, ...ly } : m;
   const a = slide[AT.P1], b = slide[AT.P2], c = slide[AT.P3];
-  if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) return m;
-  return { ...m, P1: a!, P2: b!, P3: c! };
+  if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) return ly ? { ...m, ...ly } : m;
+  return { ...m, P1: a!, P2: b!, P3: c!, ...ly };
 }
