@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { reduced } from '../../a11y/motion.ts';
 import { clock, DOM } from '../../../clock/frame.ts';
-import { reduced } from '../../a11y/motion.ts';
 import { latest, onFrame, patient, useEngine } from '../../../engine/index.ts';
 import { Chart, type ChartCtx } from '../../charts/Chart.tsx';
 import type { ChartPainter } from '../../charts/painter.ts';
