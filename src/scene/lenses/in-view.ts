@@ -16,12 +16,7 @@
 //                                         The lumen goes grey under them, as the Lobule's does.
 //   System (a slide's)                    no meaning: the sinusoid is where the portal and the caval systems meet, it belongs to neither. Falls back to Pressure.
 //   Anatomy (no colour)                   the 2D sinusoid's own pressure colour (it has no uncoloured lumen). Falls back to Pressure.
-//
-// The experiment flag: LENSES_EVERYWHERE = false puts the Sinusoid back to Pressure only (its lens button locked, as before 26 Nov). Nothing else reads it.
 import type { LensId } from './model.ts';
-
-/** The experiment (owner, 26 Nov): every lens of the menu in the Sinusoid view too. False: the Sinusoid shows Pressure only, as before. */
-export const LENSES_EVERYWHERE = true;
 
 /** The figure's views (the shell's ViewId: ui/shell/views.ts). */
 export type LensView = 'circuit' | 'anatomic' | 'lobule' | 'sinusoid';
@@ -51,23 +46,19 @@ export const LENS_IN_VIEW: Readonly<Record<LensId, Row>> = {
 /** The lens a view shows when it has none of its own for the one asked (every view defines Pressure). */
 export const FALLBACK_LENS: LensId = 'pressure';
 
-/** The Sinusoid's cells when the experiment is off: Pressure only. */
-const SINUSOID_BEFORE = new Set<LensId>(['pressure']);
-
-/** What `lens` colours in `view`, in plain words; null where it means nothing there (or the experiment is off for it). */
-export function lensIn(view: LensView, lens: LensId, everywhere = LENSES_EVERYWHERE): string | null {
+/** What `lens` colours in `view`, in plain words; null where it means nothing there . */
+export function lensIn(view: LensView, lens: LensId): string | null {
   const row = LENS_IN_VIEW[lens];
   if (!row) return null;
-  if (view === 'sinusoid' && !everywhere && !SINUSOID_BEFORE.has(lens)) return null;
   return row[view];
 }
 /** Whether `view` draws `lens` as itself. */
-export const lensOffered = (view: LensView, lens: LensId, everywhere = LENSES_EVERYWHERE): boolean => lensIn(view, lens, everywhere) != null;
+export const lensOffered = (view: LensView, lens: LensId): boolean => lensIn(view, lens) != null;
 /** The lens `view` actually draws when `lens` is the figure's lens: the lens itself where it is defined, Pressure otherwise. The key, the lens button's name and the painter all read this. */
-export const shownLens = (view: LensView, lens: LensId, everywhere = LENSES_EVERYWHERE): LensId => (lensOffered(view, lens, everywhere) ? lens : FALLBACK_LENS);
+export const shownLens = (view: LensView, lens: LensId): LensId => (lensOffered(view, lens) ? lens : FALLBACK_LENS);
 /** The lenses of `menu` (the Layers menu's, in its order) that `view` offers. */
-export const lensesFor = (view: LensView, menu: readonly LensId[], everywhere = LENSES_EVERYWHERE): LensId[] => menu.filter((l) => lensOffered(view, l, everywhere));
+export const lensesFor = (view: LensView, menu: readonly LensId[]): LensId[] => menu.filter((l) => lensOffered(view, l));
 /** Whether a view's lens button has anything to pick (two or more lenses): with one it is a key only, locked. */
-export const lensPickable = (view: LensView, menu: readonly LensId[], everywhere = LENSES_EVERYWHERE): boolean => lensesFor(view, menu, everywhere).length > 1;
+export const lensPickable = (view: LensView, menu: readonly LensId[]): boolean => lensesFor(view, menu).length > 1;
 /** The menu row's second line in `view`: what the lens colours there, where that differs from the menu's own words (the micro views); null keeps the menu's note. */
-export const lensNoteIn = (view: LensView, lens: LensId, everywhere = LENSES_EVERYWHERE): string | null => (view === 'sinusoid' ? lensIn(view, lens, everywhere) : null);
+export const lensNoteIn = (view: LensView, lens: LensId): string | null => (view === 'sinusoid' ? lensIn(view, lens) : null);

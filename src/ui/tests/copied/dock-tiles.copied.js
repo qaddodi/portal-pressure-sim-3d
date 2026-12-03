@@ -1,5 +1,5 @@
 // Copied from the 2D app at b3058ef3 (dock.js TILES and GROUPS). Kept here since 28 Nov 2026: edit this file directly.
-import { TILE } from './table-marks.copied.js';
+import { TILE } from '../../deck/from2d/table-marks.js';
 import { wallShare, WALL_MEANING } from '../../../engine/hales/portal/wall-read.js';
 import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgSev, ppgSev, pvSev, HVPG_WORDS, PPG_WORDS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 // (dock.js reads the measured HVPG from its store; the 3D app sets `hooks.lastHVPG` from its own.)

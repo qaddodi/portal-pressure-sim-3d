@@ -116,7 +116,6 @@ const EXEMPT: Record<string, string> = {
   'src/ui/text/words2d.copied.ts': 'the 2D words copy (names only)',
   'src/ui/tests/copied/dock-tiles.copied.js': 'the 2D tile table (names the tile); the rows go through readouts-model.ts and tiles-2d.ts',
   'src/ui/tests/copied/idle-keys.copied.js': 'the 2D copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
-  'src/ui/tests/copied/table-marks.copied.js': 'the 2D table-marks copy (names only)',
   'src/ui/tests/profile/copied/anatomy.copied.js': 'the 2D anatomy copy (names the bracket; the profile model drops it)',
   'src/ui/tests/slide/copied/hvpg-card.copied.js': 'the 2D HVPG card copy (the HVPG talk\'s card, no stent)',
   'src/ui/tests/ir/copied/hvpg-script.copied.js': 'the 2D catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',

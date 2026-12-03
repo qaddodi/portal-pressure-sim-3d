@@ -1,5 +1,5 @@
 // Copied from the 2D app at b3058ef3 (ir-tips.js, its pure parts). Kept here since 28 Nov 2026: edit this file directly.
-import { STENT_RANGE as RANGE } from '../../copied/table-marks.copied.js';
+import { STENT_RANGE as RANGE } from '../../../deck/from2d/table-marks.js';
 import { stentBand, gateKindsOf, reductionJet, lumenShown } from '../../../../engine/hales/portal/stent-geom.js';
 /** The stents the Tests view reads, in the order it names them: the TIPS, then the DIPS. (A drawn stent has no metrics yet: plan §8.) */
 export const stentIds = (p, out = []) => { out.length = 0; if (p?.tips?.on) out.push('TIPS'); if (p?.dips?.on) out.push('DIPS'); return out; };

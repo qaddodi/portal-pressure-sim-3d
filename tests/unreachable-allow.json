@@ -21,7 +21,6 @@
   "src/ui/charts/gallery/catalog.generated.ts",
   "src/ui/charts/ink.generated.ts",
   "src/ui/charts/ink.ts",
-  "src/ui/charts/stent/stent-waist.generated.js",
   "src/ui/charts/stiff/decompensated.ts",
   "src/ui/debug/export/frame.ts",
   "src/ui/debug/export/lecture.ts",

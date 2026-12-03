@@ -11,7 +11,7 @@ import { chartDone } from '../../ui/charts/kinds.ts';
 import { toolEvidence } from '../../ui/talk/tool-landed.ts';
 import { PROCEDURE_PLAYS } from '../../scene/procedures/plays.ts';
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
-import { LENS_IDS, SINCE_BASELINE_FED } from '../../scene/lenses/model.ts';
+import { LENS_IDS } from '../../scene/lenses/model.ts';
 import type { CopiedSlide } from './types.ts';
 
 export interface Feature {
@@ -88,7 +88,7 @@ const TABLE: Feature[] = [
   done('response', 'B12', 'The beta-blocker response buttons', 'src/decks/controls.ts'),
   done('time-lapse', 'B12', 'The slide\'s days play on the live figure as a time-lapse', 'src/decks/hp/lapse.ts'),
   done('beats', 'B12', 'A slide with several camera beats: one view of the figure per Next, the words and the data staying', 'src/ui/deck/presenter-machine.ts'),
-  { id: 'since', batch: 'B3', what: 'The Since lens: change since another slide\'s state', landed: SINCE_BASELINE_FED, evidence: SINCE_BASELINE_FED ? 'src/scene/lenses/field.ts' : undefined },
+  { id: 'since', batch: 'B3', what: 'The Since lens: change since another slide\'s state', landed: true, evidence: 'src/scene/lenses/field.ts' },
 ];
 
 /** The slide-field needs the cards print now, each with the file that prints it (tests/deck-card-fields.test.ts holds the file and the printing). A need is added here only once the card shows

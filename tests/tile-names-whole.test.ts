@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { TILE as TILE2D } from '../src/ui/deck/from2d/table-marks.js';
-import { TILE as TILE_COPY } from '../src/ui/tests/copied/table-marks.copied.js';
 
 type T = { t: string; n?: string };
 const name = (v: T) => v.n ?? v.t;
@@ -32,10 +31,9 @@ test('no reading is named by a single word of another reading on the same slide 
   }
 });
 
-test('the three copies of the tile table agree on the names', () => {
+test('the two copies of the tile table agree on the names', () => {
   for (const k of Object.keys(TILE)) {
-    if (!(TILE2D as Record<string, T>)[k] || !(TILE_COPY as Record<string, T>)[k]) continue;
+    if (!(TILE2D as Record<string, T>)[k]) continue;
     assert.equal(name((TILE as Record<string, T>)[k]!), name((TILE2D as Record<string, T>)[k]!), `${k}: charts copy vs deck copy`);
-    assert.equal(name((TILE2D as Record<string, T>)[k]!), name((TILE_COPY as Record<string, T>)[k]!), `${k}: deck copy vs tests copy`);
   }
 });

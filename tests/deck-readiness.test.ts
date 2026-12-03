@@ -7,7 +7,7 @@ import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { FEATURES, featureOf, readiness, needsOf } from '../src/decks/hp/hooks.ts';
 import { unclassified } from '../src/decks/hp/fields.ts';
 import { PROCEDURE_PLAYS } from '../src/scene/procedures/plays.ts';
-import { LENS_IDS, SINCE_BASELINE_FED } from '../src/scene/lenses/model.ts';
+import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 
@@ -46,7 +46,7 @@ test('a feature has a batch that builds it, words for what it is, and a file tha
 });
 
 test('what exists today is read from the registries, so a feature that lands there lands here with no line to add', () => {
-  for (const l of LENS_IDS) assert.equal(featureOf('lens')!.landed && (l !== 'since' || SINCE_BASELINE_FED), l !== 'since' || SINCE_BASELINE_FED, l);
+  for (const l of LENS_IDS) assert.equal(featureOf('lens')!.landed, true, l);
   for (const c of CHARTS) assert.equal(featureOf(`tool:${c.kind}`)!.landed, c.status === 'done', c.kind);
   for (const k of PROCEDURE_PLAYS) assert.equal(featureOf(`procedure:${k}`)!.landed, true, k);
   assert.equal(featureOf('procedure:not-a-procedure')!.landed, false);

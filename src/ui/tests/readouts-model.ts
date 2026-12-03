@@ -2,7 +2,7 @@
 // colour band (the tile's own `s` and `st`), and where it sits on its scale bar. Pure: the same metrics give the same rows. The tile table is dock.js's, copied.
 import { TILES, GROUPS, hooks } from './copied/dock-tiles.copied.js';
 import { VITALS, vitalReading, bpText } from './copied/vital-read.copied.js';
-import { SCALE, RATE } from './copied/table-marks.copied.js';
+import { SCALE, RATE } from '../deck/from2d/table-marks.js';
 import { fmt, clamp } from './copied/num.copied.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBlockedBy, stentedBy, PSG } from '../../engine/hv-flag.ts';

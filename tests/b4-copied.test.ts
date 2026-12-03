@@ -8,7 +8,7 @@ import { easeTo, fluidSpring } from '../src/scene/disease/copied/organ-ease.js';
 import { clotRadius, clotSide, clotSpan, hashSeed } from '../src/scene/disease/copied/clot-shape.js';
 import { cavGrow, cavOffset } from '../src/scene/disease/copied/cavernoma-strand.js';
 import { varixSize } from '../src/scene/disease/copied/varix-look.js';
-import { varixBead } from '../src/scene/disease/copied/varix-bead.js';
+import { varixBead } from '../src/scene/vessels/varix-bead.copied.js';
 import { CAV_CHANNELS, LENS_GREY } from '../src/scene/disease/copied/anatomy-b4.ts';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/b4-2d.json', import.meta.url), 'utf8'));

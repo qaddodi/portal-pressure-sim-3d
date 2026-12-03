@@ -8,7 +8,7 @@
 // written straight to its element (a transform: translate and scale), never through React.
 import { TILES, GROUPS } from '../copied/dock-tiles.copied.js';
 import { VITALS, vitalReading, bpText } from '../copied/vital-read.copied.js';
-import { SCALE, RATE } from '../copied/table-marks.copied.js';
+import { SCALE, RATE } from '../../deck/from2d/table-marks.js';
 import { fmt, clamp } from '../copied/num.copied.js';
 import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../copied/band-settle.copied.js';
 import { COUNT_MS } from '../copied/motion.copied.js';

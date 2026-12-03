@@ -221,7 +221,7 @@ test('no gauge, tile or chart axis prints a clinical ascites grade from a volume
   const words = ['Grade 1', 'Grade 2', 'Grade 3'];
   for (const t of Object.values(TILE) as { long?: string }[]) for (const w of words) assert.ok(!(t.long ?? '').includes(w));
   const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
-  for (const f of ['../src/ui/tests/copied/dock-tiles.copied.js', '../src/ui/tests/copied/abdomen-slice.copied.js', '../src/ui/tests/copied/table-marks.copied.js', '../src/ui/bigtime/frame.ts']) for (const w of words) assert.ok(!src(f).includes(`'${w}'`) && !src(f).includes('`' + w), `${f} ${w}`);
+  for (const f of ['../src/ui/tests/copied/dock-tiles.copied.js', '../src/ui/tests/copied/abdomen-slice.copied.js', '../src/ui/bigtime/frame.ts']) for (const w of words) assert.ok(!src(f).includes(`'${w}'`) && !src(f).includes('`' + w), `${f} ${w}`);
 });
 test('the suggestions Mohammad picked: PVT velocities by case, the embolization site, the Doppler velocities and the HVPG before and after in the words', () => {
   assert.match(at(DECK_PREHEPATIC, 'anticoag-lumen').line, /who has a normal liver, the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag-lumen').line, /who has cirrhosis.*\{pvVel\}/);

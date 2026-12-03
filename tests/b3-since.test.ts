@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { frameFor } from './b3-frames.ts';
 import { LensField } from '../src/scene/lenses/field.ts';
-import { lensColourAt, computeLens, LENS_IDS, SINCE_BASELINE_FED } from '../src/scene/lenses/model.ts';
+import { lensColourAt, computeLens, LENS_IDS } from '../src/scene/lenses/model.ts';
 
 const h = await frameFor('healthy');
 const c = await frameFor('cirr-decomp');

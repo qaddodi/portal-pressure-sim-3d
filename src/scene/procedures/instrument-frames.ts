@@ -4,7 +4,7 @@
 //  - paracentesis: the needle through the abdominal wall into the ascites (step 1), held while the fluid drains (step 2), drawn out (step 3).
 // Every step of every instrument procedure draws something: tests/procedure-steps-draw.test.ts.
 import { INSTRUMENT_SPECS } from './instrument-specs.ts';
-import { ease, cruise, k01 } from './copied/hvpg-clock.js';
+import { ease, cruise, k01 } from '../../ui/tests/copied/hvpg-clock.copied.js';
 import { easeMove } from './copied/ease.js';
 
 type Frame = { u: number; needle: number; wire: number; flash: number; balloon: number; opacity: number; [k: string]: unknown };

@@ -114,11 +114,10 @@ test('a turned word glides its turn like its place (morph.ts blends rot)', () =>
 
 
 // ── the readouts a case leaves unmeasured (2D store.js hiddenNow) ──
-import { hiddenOf, SHOW_HVPG } from '../src/ui/tests/hidden.ts';
+import { hiddenOf } from '../src/ui/tests/hidden.ts';
 const clotted = { thrombus: { RHV_IVC: 0.9 } }, open = { thrombus: { RHV_IVC: 0 } };
 
 test('hiddenNow: the HVPG shows (2D showHvpg, 11 Nov 2026) except where the hepatic vein takes no catheter; a slide shows the figures as they are, except a blocked vein\'s: no catheter takes it there either', () => {
-  assert.equal(SHOW_HVPG, true);
   assert.equal(hiddenOf({ params: open }), null);
   assert.ok(hiddenOf({ params: clotted })!.has('trueHVPG'), 'a clotted right hepatic vein: the HVPG stays unmeasured');
   assert.equal(hiddenOf({ params: open, presenting: true }), null, 'a Presenter slide shows it as it is');
