@@ -21,7 +21,7 @@ import { spansNow } from './spans.ts';
 import { fpFromFrame, profileInputs } from '../../charts/profile/data.ts';
 import { fitType, type Fp, type ProfilePlan } from '../../charts/profile/model.ts';
 import { ProfileMotion } from '../../charts/profile/glide.ts';
-import { planInside, rowsOf, vesselFrame, bandHeight } from '../../charts/profile/inside.ts';
+import { planInside, vesselFrame, bandHeight } from '../../charts/profile/inside.ts';
 
 type M = Record<string, number | undefined>;
 
@@ -95,10 +95,9 @@ export function ProfilePane({ plot }: PaneProps) {
     let band = bandHeight(c.w, h), f = fitType(c.w, h - band, f0);
     const key = [c.w, h, spans.map(([k, n]) => k + n).join(), inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
-      const prev = plan.current && plan.current.p.w === c.w ? rowsOf(plan.current.p) : null;
-      let p = planInside(c.w, h - band, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME, prev);
+      let p = planInside(c.w, h - band, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME, true);
       // (no room for the band and the chart: the chart alone; no room for that either: the compact chart)
-      if (!p) { band = 0; f = fitType(c.w, h, f0); p = planInside(c.w, h, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME, prev); }
+      if (!p) { band = 0; f = fitType(c.w, h, f0); p = planInside(c.w, h, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME); }
       if (!p || !old) { plan.current = null; planKey.current = ''; stop(); return { frame: old ? profileFrame(old, { w: c.w, h, pal: c.pal }, lock.current).frame : { w: c.w, h, shapes: [], label: '' }, still: false }; }
       planKey.current = key;
       plan.current = { p, band };

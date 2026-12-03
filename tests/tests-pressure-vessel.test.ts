@@ -30,7 +30,7 @@ function frameAt(fp: Fp, w: number, h: number, dev: 'desktop' | 'phone-portrait'
   const p = profileOf(fp)!, hl = profileOf(HEALTHY);
   const goal = { ...goalOf(p, hl, null), whvp: fp.whvp as number, fhvp: fp.fhvp as number };
   const band = bandHeight(w, h), f = fitType(w, h - band, Math.max(12, c.type.sm));
-  const plan = planInside(w, h - band, f, goal, hl, null, spans, 'Snapshot A');
+  const plan = planInside(w, h - band, f, goal, hl, null, spans, 'Snapshot A', true);
   assert.ok(plan, `${w} x ${h}: the chart fits under its band`);
   const m = new ProfileMotion(); m.reduce = true; m.aim(goal, plan!, 0); m.tick(0);
   return { fr: vesselFrame(plan!, m.view(0)!, c, band), plan: plan!, band };
