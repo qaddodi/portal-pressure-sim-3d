@@ -76,7 +76,7 @@ test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card row
     says(w, /Stenosis and Thrombus/, f);
     // (27 Nov, 1614611b: the wide card's names; since 1 Dec the iPhone guide uses the same names, so both guides name the tabs alike)
     says(w, /Pressure, IR, Doppler, Endoscopy, Ascites, FibroScan, Readouts and Trials/, f);   // one set of names in both guides, the app's own tab labels (panes.ts SHORT)
-    says(w, /Figure:? ?\(?Cool, Balanced or Rich/, f);
+    says(w, /Figure:? ?\(?Basic, Balanced or Rich/, f);
   }
 });
 

@@ -229,7 +229,7 @@ export function createReading(env) {
       // (A stent of 8 to 10 mm is read against the reported range. Another diameter has a band the app scaled, which no study validates: its words say where the reading sits
       // against that model band, and its tone stays neutral, never "Patent" or "High velocity", never amber.)
       const model = normal !== p.normal, redJet = !none && !jsS.slow && jet > hiV && reductionOnly(sr, hiV);
-      pattern = none ? 'Occluded' : redJet ? 'Reduction jet' : model ? (jsS.slow ? (jet > hiV ? 'Under band, jet' : 'Under band') : jet > hiV ? 'Over band' : 'In band')
+      pattern = none ? 'Occluded' : redJet ? 'Planned-narrowing jet' : model ? (jsS.slow ? (jet > hiV ? 'Below model range, jet' : 'Below model range') : jet > hiV ? 'Above model range' : 'In model range')
         : jsS.slow ? (jet > hiV ? 'Low velocity, jet' : 'Low velocity') : jet > hiV ? 'High velocity' : 'Patent';
       if ((model || redJet) && sev === 'caution') sev = 'ok';
       else if (sev === 'ok' && jet > hiV) sev = 'caution';

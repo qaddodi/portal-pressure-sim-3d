@@ -146,7 +146,7 @@
               true
             ],
             [
-              ", where Figure (Cool, Balanced or Rich) sets how much detail the figure draws.",
+              ", where Figure (Basic, Balanced or Rich) sets how much detail the figure draws.",
               false
             ]
           ],
@@ -327,7 +327,7 @@
               true
             ],
             [
-              " (Figure: Cool, Balanced or Rich).",
+              " (Figure: Basic, Balanced or Rich).",
               false
             ]
           ],

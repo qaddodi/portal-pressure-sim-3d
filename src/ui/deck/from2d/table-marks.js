@@ -186,9 +186,9 @@ export const STENT_RANGE = [90, 190];
 // (Provisional beyond 8 to 10 mm: stent-geom.js stentBand. A bar's cut-off ticks and a curve's cut-offs are drawn at the reference range; the tile's word and band colours follow its diameter.)
 const STENT_CUTS = { tips: [0, 0], dips: [0, 0] };
 export const stentCuts = (k, f) => stentBand(f?.[`${k}D`], STENT_RANGE, STENT_CUTS[k]);
-const T_info_Within = tup('info', 'In band'), T_info_Below = tup('info', 'Under band'), T_info_Above = tup('info', 'Over band');
+const T_info_Within = tup('info', 'In model range'), T_info_Below = tup('info', 'Below model range'), T_info_Above = tup('info', 'Above model range');
 /** The stent peak velocity's rating: the reference range's own words for 8 to 10 mm; for a scaled (provisional) band, where it sits against the model band, in the neutral tone. */
-const T_info_Reduction = tup('info', 'Reduction jet'), KINDS = [null, null, null], GATES = [0, 0, 0];   // alloc-rare: made once (read at once)
+const T_info_Reduction = tup('info', 'Planned-narrowing jet'), KINDS = [null, null, null], GATES = [0, 0, 0];   // alloc-rare: made once (read at once)
 /** Whether the fastest reading is the deliberate reduction's jet (stent-geom.js reductionJet: every gate over the range sits on the reduction), from the fingerprint's gates. */
 export function reductionJetOf(k, f, hi) {
   if (!(f?.[`${k}Red`] > 0.004)) return false;

@@ -1,4 +1,4 @@
-// Figure presets (review R6, owner-approved 25 Nov 2026): Cool, Balanced and Rich set the nine figure switches in one save; the preset is read back from the switches, and a mix is Custom.
+// Figure presets (review R6, owner-approved 25 Nov 2026): Basic, Balanced and Rich set the nine figure switches in one save; the preset is read back from the switches, and a mix is Custom.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ test('Balanced is what the app starts with, on a Mac and on a phone', () => {
   assert.equal(presetOf(DEFAULTS), 'balanced');
 });
 
-test('Cool is the low-cost end: soft 1x that stays 1x in a gesture, no glass, and every depth effect off; Auto detail stays on', () => {
+test('Basic is the low-cost end: soft 1x that stays 1x in a gesture, no glass, and every depth effect off; Auto detail stays on', () => {
   const c = presetValues('cool');
   assert.equal(FIGURE_DETAIL[c.figureDetail].aim, 'floor');
   assert.equal(c.blur, false); assert.equal(c.sharpMoving, false); assert.equal(c.autoDetail, true);

@@ -1,4 +1,4 @@
-// Figure presets: Cool, Balanced and Rich, three named settings of the nine figure switches (Blur effect, Figure detail, Auto detail, Sharp while moving and the five Figure depth
+// Figure presets: Basic, Balanced and Rich, three named settings of the nine figure switches (Blur effect, Figure detail, Auto detail, Sharp while moving and the five Figure depth
 // switches; review R6, approved by the owner 25 Nov 2026). A preset is nothing stored: it writes the nine switches in one save, and the sheet reads the preset back by comparing them,
 // so a phone that sets one switch under More simply reads "Custom". Pure (no DOM), so tests/figure-presets.test.ts runs it in node.
 import { DEPTH_KEYS, FIGURE_DETAIL_DEFAULT, type Settings } from './settings.ts';
@@ -14,7 +14,7 @@ export type PresetValues = Pick<Settings, PresetKey>;
 const SOFT = 0, SHARP = 2;   // (indexes into FIGURE_DETAIL: Soft the 1x floor, Standard the default rung, Sharp the top rung of the screen)
 
 /**
- * Cool: the low-cost end, for a phone, an old laptop or a long talk. Everything that asks the GPU for more than the flat figure is off: the soft 1x picture that stays 1x in a gesture,
+ * Basic: the low-cost end, for a phone, an old laptop or a long talk. Everything that asks the GPU for more than the flat figure is off: the soft 1x picture that stays 1x in a gesture,
  *   no frosted glass, no soft light on the organs, no tilt, no depth of field, no living fluid, no device shadows.
  *   Auto detail stays on, so it can still soften further on a slow device.
  * Balanced: what the app starts with.
