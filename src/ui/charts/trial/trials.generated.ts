@@ -1062,7 +1062,7 @@ export const TRIALS: Record<string, Trial> = {
   "pmid": "33657294",
   "doi": "10.1056/NEJMoa2008290",
   "n": 300,
-  "setting": "Adults with type 1 hepatorenal syndrome; albumin recommended in both arms",
+  "setting": "Adults with type 1 HRS (now HRS-AKI); albumin recommended in both arms",
   "followUp": "Up to 14 days of treatment, deaths to day 90",
   "endpoint": "Verified HRS reversal",
   "better": "higher",
@@ -1090,7 +1090,7 @@ export const TRIALS: Record<string, Trial> = {
   ],
   "entry": [
    {
-    "rule": "Type 1 hepatorenal syndrome",
+    "rule": "Type 1 HRS (now HRS-AKI)",
     "test": null
    }
   ],
