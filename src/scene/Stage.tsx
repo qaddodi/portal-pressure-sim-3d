@@ -199,7 +199,7 @@ function SceneBridge() {
         spanAsync('upload:geometries', () => Promise.resolve()).catch(() => undefined);
         // (one geometry per step in the background slot, as many as fit its budget: never while anything moves)
         whenQuiet(() => { let more = false; try { more = up.step(); } catch { /* a geometry the driver refuses is left to its own first frame */ } if (!more) up.dispose(); return !more; }, { tag: 'upload' });
-        // then the hidden views' pictures, ONE texture a slice (budget 0: the slot takes one step and rests), largest first:
+        // then the hidden views' pictures, ONE texture (or one band of rows of a large bitmap, warm.ts) a slice (budget 0: the slot takes one step and rests), largest first:
         // the Lobule's 2048 px plates were uploaded by its first frame (153 ms on an iPhone, 3 Dec).
         // The slot times each step itself: a step over 16 ms is named in ?perf's "slow background steps".
         const tex = new TextureUploader(gl);

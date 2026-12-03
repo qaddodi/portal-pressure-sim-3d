@@ -2,8 +2,8 @@
 // 3 Dec, iPhone ?perf in a talk: the first Lobule frame took 153 ms "most in render" with no late program: its 2048 px plates (mipmapped) and 4096 x 2048 strands were uploaded by that frame.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Group, Mesh, PlaneGeometry, ShaderMaterial, Texture, MeshBasicMaterial } from 'three';
-import { TextureUploader, texturesUnder } from '../src/scene/materials/warm.ts';
+import { Group, Mesh, PlaneGeometry, ShaderMaterial, Texture, MeshBasicMaterial, LinearMipmapLinearFilter } from 'three';
+import { BAND_TEXELS, TextureUploader, texturesUnder, type TextureRenderer } from '../src/scene/materials/warm.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
 
 const pic = (w: number, h: number, name: string): Texture => { const t = new Texture({ width: w, height: h } as never); t.name = name; return t; };
@@ -43,3 +43,90 @@ test('the slot runs the texture job one step a slice (budget 0), with a rest bet
   assert.ok(sliced.every((ms) => ms === 3), 'each slice is one step');
 });
 
+
+// 3 Dec, iPhone ?perf at 1778a29b: one step of the slot took 83 ms, a large picture sent in one call. A bitmap larger than two bands goes in bands of rows, one a slice.
+class FakeBitmap { width: number; height: number; closed = false; constructor(w: number, h: number) { this.width = w; this.height = h; } close(): void { this.closed = true; } }
+(globalThis as { ImageBitmap?: unknown }).ImageBitmap ??= FakeBitmap;
+const Bmp = (globalThis as unknown as { ImageBitmap: typeof FakeBitmap }).ImageBitmap;
+
+/** A renderer that keeps three's books as three does (WebGLTextures.js uploadTexture): the room is made, the picture sent when its source is ready, the versions written, onUpdate called. */
+function fakeRenderer() {
+  const props = new Map<object, Record<string, unknown>>(), get = (o: object) => { let r = props.get(o); if (!r) props.set(o, r = {}); return r; };
+  const log: string[] = [], rows: [number, number][] = [];
+  let mips = 0;
+  const r: TextureRenderer = {
+    initTexture: (t) => {
+      const src = t.source as unknown as { dataReady: boolean; version: number };
+      get(t).__webglTexture ??= { name: t.name };
+      if (get(t.source).__version !== src.version) {
+        log.push(src.dataReady ? 'whole' : 'room');
+        if (src.dataReady) rows.push([0, (t.image as FakeBitmap).height]);
+        if (t.mipmapsAutoUpdate && t.generateMipmaps) mips++;
+        get(t.source).__version = src.version;
+        t.onUpdate?.(t);
+      }
+      get(t).__version = t.version;
+    },
+    properties: { get },
+    state: { bindTexture: () => undefined, texSubImage2D: (...a: unknown[]) => { const b = a[6] as FakeBitmap; rows.push([a[3] as number, b.height]); log.push('band'); } },
+    getContext: () => ({ TEXTURE_2D: 1, RGBA: 2, UNSIGNED_BYTE: 3, texStorage2D: () => undefined, texSubImage2D: () => undefined, generateMipmap: () => { mips++; } }),
+  };
+  /** What three's next draw does with the texture (WebGLTextures.js setTexture2D): uploads it again when its version is not the one it last wrote. */
+  const drawWouldUpload = (t: Texture) => get(t).__version !== t.version;
+  return { r, log, rows, mips: () => mips, drawWouldUpload, get };
+}
+const big = (name: string) => {
+  const t = new Texture(new Bmp(4096, 2048) as never); t.name = name; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.needsUpdate = true; return t;
+};
+const crops: FakeBitmap[] = [];
+const crop = (src: ImageBitmap, _y: number, h: number) => { const b = new Bmp(src.width, h); crops.push(b); return Promise.resolve(b as unknown as ImageBitmap); };
+const tick = () => new Promise<void>((res) => { setImmediate(res); });
+
+test('a large bitmap goes to the GPU in bands of rows, one a slice: every row once, its levels once at the end, three\'s books as after a whole upload', async () => {
+  crops.length = 0;
+  const f = fakeRenderer(), t = big('strands');
+  let updated = 0, bandsAtUpdate = -1;
+  t.onUpdate = () => { updated++; bandsAtUpdate = f.log.filter((x) => x === 'band').length; };
+  const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { uStr: { value: t } } })));
+  const up = new TextureUploader(f.r, crop); up.add(root);
+  let steps = 0;
+  while (up.step()) { steps++; await tick(); }
+  assert.equal(f.log[0], 'room', 'the room is made first, nothing sent with it');
+  assert.ok(!f.log.includes('whole'), 'never the whole picture in one call');
+  const sorted = [...f.rows].sort((a, b) => a[0] - b[0]);
+  let y = 0; for (const [at, h] of sorted) { assert.equal(at, y, 'the bands follow on, no gap, no overlap'); assert.ok(h * 4096 <= BAND_TEXELS, `a band is at most ${BAND_TEXELS} texels`); y += h; }
+  assert.equal(y, 2048, 'every row sent');
+  assert.equal(f.mips(), 1, 'the levels made once, after the last band');
+  assert.equal(updated, 1, 'onUpdate (which lets the bitmap go) once');
+  assert.equal(bandsAtUpdate, f.rows.length, '... after the last band');
+  assert.ok(steps >= f.rows.length, 'one band a slice at most');
+  assert.equal(f.drawWouldUpload(t), false, 'the first draw sends nothing');
+  assert.ok(crops.every((b) => b.closed), 'every band\'s bitmap let go');
+});
+
+test('a draw before the last band sends the picture whole, as before, and the bands stop', async () => {
+  crops.length = 0;
+  const f = fakeRenderer(), t = big('plate');
+  const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { u: { value: t } } })));
+  const up = new TextureUploader(f.r, crop); up.add(root);
+  up.step(); await tick(); up.step(); await tick(); up.step(); await tick();
+  const sent = f.log.filter((x) => x === 'band').length;
+  assert.ok(sent >= 1 && sent < 4, `part sent (${sent} bands)`);
+  assert.equal(f.drawWouldUpload(t), true, 'a draw now would send the picture whole');
+  f.r.initTexture(t);
+  assert.equal(f.log.at(-1), 'whole');
+  while (up.step()) await tick();
+  await tick();
+  assert.equal(f.log.filter((x) => x === 'band').length, sent, 'no band after the whole picture');
+  assert.equal(f.drawWouldUpload(t), false);
+  assert.ok(crops.every((b) => b.closed), 'the bands not sent are let go');
+});
+
+test('a canvas, a small bitmap or a renderer without WebGL2 is sent whole, in one step', () => {
+  const f = fakeRenderer(), canvasLike = new Texture({ width: 4096, height: 2048 } as never), small = new Texture(new Bmp(1024, 1024) as never);
+  canvasLike.name = 'canvas'; small.name = 'small'; canvasLike.needsUpdate = true; small.needsUpdate = true;
+  const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { a: { value: canvasLike }, b: { value: small } } })));
+  const up = new TextureUploader(f.r, crop); up.add(root);
+  let steps = 1; while (up.step()) steps++;
+  assert.equal(steps, 2); assert.deepEqual(f.log, ['whole', 'whole']);
+});
