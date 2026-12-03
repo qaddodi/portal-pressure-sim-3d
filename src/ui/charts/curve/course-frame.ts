@@ -59,7 +59,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
   const py = G.py, ph = B + G.foot - py, pr = Math.max(0, Math.min(10, w / 4, ph / 4));
   shapes.push({ k: 'rect', x: 0, y: py, w, h: ph, r: pr, fill: lk('plot.bg').fill });
   shapes.push({ k: 'clip', x: 0, y: py, w, h: ph, r: pr });
-  for (const z of G.zones) shapes.push({ k: 'rect', x: 0, y: Y(z.to), w, h: Y(z.from) - Y(z.to), fill: lk('co.z', { rate: z.rate, deep: z.deep ? '1' : null }).fill });
+  for (const z of G.zones) shapes.push({ k: 'rect', x: 0, y: Y(z.to), w, h: Y(z.from) - Y(z.to), fill: lk('co.z', { rate: z.rate, deep: z.deep ? '1' : undefined }).fill });
   shapes.push({ k: 'unclip' });
   // each zone's name where the lines leave room
   for (const q of zoneNames) if (q.p) say(q.p.x, q.p.y, q.zone.name, lk('cv.tc', { tc: q.zone.rate }), { anchor: q.p.anchor });

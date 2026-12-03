@@ -184,7 +184,7 @@ function stateOf(el, spec) {
   }
   return cls ? false : undefined;
 }
-const absent = (v) => v === undefined || v === false || v === '';
+const absent = (v) => v === undefined || v === null || v === false || v === '';
 function same(want, have) {
   if (want === false) return absent(have);
   if (want === true) return !absent(have);
