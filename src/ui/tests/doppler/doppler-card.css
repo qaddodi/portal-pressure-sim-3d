@@ -1,34 +1,127 @@
+/* The Doppler instrument's whole look, and the only stylesheet that names its classes (review R4, docs/approved/instruments-own-look.md; tests/doppler-own-look.test.ts).
+   Two faces, told by the root's own class: `dop-tests` (the Tests card, mock Q: docs/approved/doppler-card.md) and `dop-slide` (a slide's data card: the strip over the monitor, nothing under it).
+   Type is three steps set once on the root (reading, label, caption) and the screen's own number; the root is a size container (`dop`) and its width alone sets the compact head.
+   A host sets the box (width, height, padding) and nothing inside: the Tests sheet says only that the line has no room (`--pane-line`), a slide's card gives the monitor's
+   height through its own size variables (layout/slide-scale.ts --pz-chart-px, --pz-fit; TilesCard --dh-freed) and its held state (--held-o, --held-t, app-11-deck-visuals.css).
+   Selectors are at most two levels deep (the screen-class prefix `:where(:root[data-layout=...])` is the page's, not a level). Parts in order: head, screen, figures, line (R6, docs/approved/instrument-layout.md). */
 @layer components {
-/* The Tests card's Doppler pane, as Mohammad picked it (25 Nov 2026, mock Q: docs/approved/doppler-card.md). Two parts change and nothing else:
-   the selection row (the vessel is its name, the display is the one raised control, the two small controls are quiet) and the figures (ruled rows, name left and number right,
-   the usual speed said in words; the bar under Speed is gone). The 2D rules it overrides are copied and never edited, so each rule here is stronger than the 2D rule it replaces
-   (`html:root #app` first). It is for the Tests card only: a slide's data card keeps its own strip and gauge (`p.slide` in DopplerPane.tsx). */
 
-/* ── the selection row ── */
-/* the vessel: the card backs' Vessel menu (cards/back/VesselMenu.tsx, a button and its glass list; never the browser's native select): its full name and a chevron, no box, left-aligned in the row; a long name shortens with an ellipsis before the display's buttons give way */
-html:root #app .t-card .instrument-view.dop .dop-head .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--fs-16); }
-html:root #app .t-card .instrument-view.dop .dop-head .dop-vessel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* the display: today's raised control, its chosen word in full ink and the others quiet; every word stays 600 so a choice never moves the row; the change eases */
-html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt { color: var(--text-3); transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
-html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt[aria-pressed="true"] { color: var(--text); }
-@media (hover: hover) { html:root #app .t-card .instrument-view.dop .dop-modes .dop-mode-opt:not([aria-pressed="true"]):hover { color: var(--text-2); } }
-/* ⇅ and the sweep window: quiet words in the third ink (the chosen state of ⇅ is full ink); the clock is one ink, not the leftover toward/away gradient of 2D's colour chip */
-html:root #app .t-card .instrument-view.dop .dop-tint .ic { background-image: none; opacity: 1; }
+/* ── the root: the three steps, the container, the faces ── */
+.instrument-view.dop { --dop-read: var(--fs-16); --dop-label: var(--fs-14); --dop-cap: var(--fs-12); --dop-big: var(--fs-20); --dop-bleed: 0px;
+  container: dop / inline-size; display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; }
+/* (a slide's card reads the slide's own type: the big number and the words of its cards, layout/slide-scale.ts) */
+.instrument-view.dop-slide { --dop-big: var(--pz-num); --dop-label: var(--bs); --dop-cap: var(--bs); flex: 1 1 auto; }
+/* (a phone's sheet: the monitor runs a little into the card's padding, as it always has) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-view.dop-tests { --dop-bleed: var(--sp-2); }
 
-/* ── the figures: ruled rows, two columns, three rows (Speed, Max, Trough | Pulsatility, CI or RI, the usual speed); the stent's three places take the same rows ── */
-html:root #app .t-card .instrument-view.dop .dop-stats { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, 24px); column-gap: 22px; row-gap: 0; padding: 0; border-top: 0; }
-html:root #app .t-card .instrument-view.dop .dop-stats > div:not([hidden]) { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; min-height: 0; padding: 0 2px; border: 0; border-top: 1px solid var(--hairline); border-radius: 0; background: none; }
-html:root #app .t-card .instrument-view.dop .dop-stats dt { font: 500 var(--fs-14)/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-3); white-space: nowrap; }
-html:root #app .t-card .instrument-view.dop .dop-stats dd { font: 600 var(--fs-16)/1.2 var(--font-ui); letter-spacing: 0; white-space: nowrap; text-align: right; }
-html:root #app .t-card .instrument-view.dop .dop-stats dd small { margin-left: 3px; font-size: var(--fs-12); font-weight: 500; letter-spacing: 0; color: var(--text-3); }
-/* the usual speed is the quiet row: words, not a figure */
-html:root #app .t-card .instrument-view.dop .dop-stats > .dop-usual dd { font-size: var(--fs-14); font-weight: 500; color: var(--text-3); }
-/* the stent's chosen place is told by weight (it was a border the card's own rule took away) */
-html:root #app .t-card .instrument-view.dop .dop-stats > div.on dt { color: var(--text); font-weight: 600; }
-/* a short window (a small phone, a phone on its side) has no room for a third row: three columns, two rows, no units, no usual-speed row (the sheet dropped the bar there too) */
-@media (max-height: 700px) {
-  html:root #app .t-card .instrument-view.dop .dop-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 24px); column-gap: 14px; }
-  html:root #app .t-card .instrument-view.dop .dop-stats dd small { display: none; }
-  html:root #app .t-card .instrument-view.dop .dop-stats > div.dop-usual { display: none; }
+/* ── 1 head: the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
+.dop .dop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
+.dop-slide .dop-head { min-height: var(--hit); }
+.dop-slide .dop-btns { display: none; }
+/* the vessel: the card backs' Vessel menu (cards/back/VesselMenu.tsx), its full name and a chevron, no box; a long name shortens before the display gives way */
+.dop-head > .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--dop-read); }
+.dop-vessel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dop-head > .dop-vname { font: 600 var(--t-lab)/1.2 var(--font-ui); color: var(--text); }
+.dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
+/* the display is the one raised control (surface/Seg.tsx) at today's width: the words at the caption step, the others in the third ink; its height is the Seg's (--hit), stated here for the tap-size reader */
+.dop-btns > .dop-modes { flex: none; }
+.ui-seg.dop-modes > button { flex: none; height: var(--hit); padding: 0 var(--sp-2); font-size: var(--dop-cap); }
+.dop-modes > button:not([aria-pressed="true"]) { color: var(--text-3); }
+/* ⇅ and the sweep window: quiet words in the third ink, the chosen one full ink; the clock is one ink. Each is a full tap (--hit) with no fill: the box is unseen, and the head, already the Seg's height, does not grow */
+.dop-tint { position: relative; display: inline-flex; align-items: center; gap: var(--sp-1); height: var(--hit); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--text-3); font: 500 var(--dop-cap) var(--font-ui); white-space: nowrap; cursor: pointer; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
+.dop-tint[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.dop-tint:disabled { opacity: .4; cursor: default; }
+.dop-btns > .dop-inv { width: var(--hit); height: var(--hit); justify-content: center; }
+.dop-inv > i { font-style: normal; font-size: 1.25em; line-height: 1; }
+.dop-inv > .dop-lbl { display: none; }
+.dop-btns > .dop-sweep { justify-content: flex-start; width: 68px; height: var(--hit); flex: 0 0 68px; }
+.dop-sweep > .ic { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.dop-sweep > .dop-sweep-label { flex: 0 0 24px; text-align: left; }
+/* a narrow instrument (a phone's sheet, a phone on its side): the head draws closer */
+@container dop (max-width: 420px) {
+  .dop .dop-head { gap: var(--sp-1); }
+  .ui-seg.dop-modes > button { padding: 0 var(--sp-1); }
+  .dop-btns > .dop-sweep { width: 44px; flex-basis: 44px; }   /* (the clock and "10 s" are 42 px: the ⇅ grew to a full tap and the sweep gives that room back) */
 }
+
+/* ── 2 screen: the monitor, dark, the card's width, its reading in its own top line (the strip) ── */
+.dop .dop-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 0; flex: 1 1 0; min-height: 0; }
+.dop-main > .dop-box.chart-box { --ar: 1.6; --cv-w: 100cqw; --cv-h: 100cqh; --cv-l: 0px; --cv-t: 0px; --dop-ov: 1; container-type: size; grid-area: 1 / 1 / 3 / 2; align-self: stretch;
+  height: auto; min-height: 130px; flex: 1 1 0; aspect-ratio: auto; margin-inline: calc(-1 * var(--dop-bleed)); border-radius: var(--r-inner); overflow: hidden; background: none; }
+.dop-box > .cv { inset: auto; left: var(--cv-l, 0px); top: var(--cv-t, 0px); width: var(--cv-w, 100%); height: var(--cv-h, 100%); margin: 0; border-radius: var(--r-inner); background: var(--scope-bg); }
+.dop-main > .dop-report { display: grid; grid-area: 1 / 1 / 5 / 2; grid-template-rows: subgrid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 0 .6em;
+  flex: none; min-width: 0; margin-inline: calc(-1 * var(--dop-bleed)); padding: 0 var(--sp-3); }
+.dop-report > * { transition: opacity var(--d-small) var(--ease); }
+.dop-report > .dop-velrow { display: contents; }
+/* the strip: the speed, the direction and the pattern, white over the dark monitor */
+.dop-report .dop-vel, .dop-report > .dop-dir, .dop-velrow > .dop-pattern { grid-row: 1; align-self: start; position: relative; z-index: 1; margin: 0; white-space: nowrap; pointer-events: none;
+  color: var(--white); text-shadow: 0 0 2px var(--black), 0 0 3px var(--black); }
+.dop-velrow > .dop-vel { grid-column: 1; display: inline-flex; align-items: baseline; gap: var(--sp-1); padding-top: var(--sp-2); }
+.dop-vel > b { min-width: 3.4ch; font: 600 var(--dop-big)/1 var(--font-ui); letter-spacing: var(--ls-tight); transition: none; }
+.dop-vel > .dop-unit { font-size: var(--dop-cap); color: rgb(var(--white-rgb) / .6); }
+.dop-vel .dop-mean { display: none; }
+.dop-report > .dop-dir { grid-column: 2; display: inline-flex; align-items: center; gap: .45em; padding-top: calc(var(--sp-2) + .3em); font: 600 var(--dop-label)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); }
+.dop-dir:is([data-sev="danger"], [data-sev="critical"]) { color: color-mix(in srgb, var(--danger) 70%, var(--white)); }
+.dop-velrow > .dop-pattern { grid-column: 3; justify-self: start; padding-top: calc(var(--sp-2) + .3em); font: 600 var(--dop-label)/1.25 var(--font-ui); color: rgb(var(--white-rgb) / .8); }
+.dop-pattern::before { content: '·'; margin-right: .45em; color: rgb(var(--white-rgb) / .6); }
+
+/* ── 3 figures (mock Q): ruled rows, two columns of three, name left and number right, the usual speed in words; no tile, no bar ── */
+.dop-report > .dop-stats { display: grid; grid-area: 3 / 1 / 4 / -1; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, 24px);
+  column-gap: 22px; row-gap: 0; margin: var(--sp-2) calc(var(--dop-bleed) - var(--sp-3)) 0; padding: 0; border: 0; }
+.dop-stats > div:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-width: 0; min-height: 0; padding: 0 2px; border: 0;
+  border-top: 1px solid var(--hairline); border-radius: 0; background: none; transition: none; }
+.dop-stats dt { font: 500 var(--dop-label)/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text-3); white-space: nowrap; }
+.dop-stats dd { margin: 0; font: 600 var(--dop-read)/1.2 var(--font-ui); letter-spacing: 0; white-space: nowrap; text-align: right; color: var(--text); }
+/* (a figure's name and number ease into their state: the sampled place's weight, an out-of-range number's ink) */
+.dop-k { transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
+.dop-v { transition: color var(--d-small) var(--ease); }
+.dop-stats small { margin-left: .25em; font-size: var(--dop-cap); font-weight: 500; letter-spacing: 0; color: var(--text-3); }
+[data-out="true"] > .dop-v { color: var(--caution-ink); }
+/* the usual speed is the quiet row: words, not a figure */
+.dop-usual > dd { font-size: var(--dop-label); font-weight: 500; color: var(--text-3); }
+/* a stent's three places take the same rows; the one sampled is told by weight */
+.dop-stats > div:has(> dt > .dop-seg) { position: relative; cursor: pointer; }
+.on > .dop-k { color: var(--text); font-weight: 600; }
+.dop-seg { all: unset; box-sizing: border-box; touch-action: manipulation; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.dop-seg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.dop-seg:focus-visible { outline: none; }
+.dop-seg:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* a phone's sheet: a unit only after the speed */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dop-stats small { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dop-speed small { display: inline; }
+
+/* ── 5 line: one quiet sentence under the figures; it steps aside where the card has no room (`--pane-line`, a Tests sheet at Half) ── */
+.dop-report > .dop-note { display: var(--pane-line, block); grid-area: 4 / 1 / 5 / -1; margin: var(--sp-3) calc(var(--dop-bleed) - var(--sp-3)) 0; font-size: var(--dop-label); line-height: 1.5; color: var(--text-2); }
+.dop-report > .dop-note:empty { display: none; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .dop-report > .dop-note { margin-top: var(--sp-2); }
+
+/* ── a short window (a small phone, a phone on its side): three columns of two rows, no units, no usual-speed row ── */
+@media (max-height: 700px) {
+  .dop-report > .dop-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 24px); column-gap: 14px; }
+  .dop-stats small, .dop-speed small { display: none; }
+  .dop-stats > div.dop-usual { display: none; }
+}
+
+/* ── a phone on its side: the monitor at the left at its own shape, the figures in a column beside it, no line ── */
+:where(:root[data-layout="phone-side"]) .dop .dop-main { --dop-side: 124px; --dop-mw: min(calc(100cqw - var(--dop-side) - 12px), calc(100cqh * 1.6)); container-type: size; grid-template-rows: auto minmax(0, 1fr); }
+:where(:root[data-layout="phone-side"]) .dop-main > .dop-box.chart-box { justify-self: start; width: var(--dop-mw); min-height: 0; }
+:where(:root[data-layout="phone-side"]) .dop-main > .dop-report { grid-area: 1 / 1 / 3 / 3; grid-template-columns: auto auto minmax(0, 1fr) calc(100cqw - var(--dop-mw)); column-gap: 0; padding: 0 0 0 var(--sp-3); }
+:where(:root[data-layout="phone-side"]) .dop-report > .dop-dir, :where(:root[data-layout="phone-side"]) .dop-velrow > .dop-pattern { margin-left: .6em; }
+:where(:root[data-layout="phone-side"]) .dop-report > .dop-stats { grid-area: 2 / 4; align-self: start; margin: var(--sp-2) 0 0 var(--sp-3); }
+:where(:root[data-layout="phone-side"]) .dop-report > .dop-note { display: none; }
+
+/* ── a slide's data card: the monitor at the slide's table height (plus the row its title gave up), the strip over it, nothing under it ── */
+.dop-slide > .dop-main { grid-template-rows: minmax(0, 1fr); flex: 1 1 auto; }
+.dop-slide .dop-box.chart-box { grid-area: 1 / 1 / 2 / -1; width: 100%; height: calc(var(--pz-chart-px) * var(--pz-fit, 1) + var(--dh-freed, 0px)); min-height: 0; flex: 0 0 auto;
+  margin: 0; background: var(--scope-bg); will-change: transform; contain: paint; }
+.dop-slide .dop-report { display: flex; grid-area: 1 / 1 / 2 / -1; align-self: start; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) .6em; position: relative; z-index: 1;
+  margin: 0; padding: var(--sp-2) var(--sp-3) 0; container-type: normal; pointer-events: none; color: var(--white); text-shadow: 0 0 2px var(--black), 0 0 3px var(--black); }
+.dop-slide .dop-vel { order: 0; padding-top: 0; }
+.dop-slide .dop-dir { order: 1; flex: none; padding-top: 0; gap: .45em; line-height: 1.25; letter-spacing: 0; }
+.dop-slide .dop-pattern { order: 2; flex: none; padding-top: 0; }
+.dop-slide .dop-unit { margin-left: .3em; font-weight: 500; line-height: 1.25; }
+.dop-slide :is(.dop-stats, .dop-note) { display: none; }
+/* (a run of the label's words is taken at once while the card is held, as its picture is redrawn on the GPU: the card says so with --held-o and --held-t) */
+.dop-slide :is(.dop-dir, .dop-pattern) { opacity: var(--held-o, 1); transition: var(--held-t, opacity var(--d-surface) var(--ease)); }
 }

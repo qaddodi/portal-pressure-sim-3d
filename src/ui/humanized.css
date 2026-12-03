@@ -30,7 +30,6 @@
 /* ── "Showing …" over a compared figure (.cmp-badge): the words with the labels' halo, not a dark tab ── */
 .cmp-badge { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 
-
 /* ── the lesion list's tags in the findings tool (.fr-pill, .fr-pillnote): words; a ruled-out lesion is struck through, a leading one is bold ── */
 .fr-pill { padding-inline: 0; margin-inline-end: 8px; border: 0; border-radius: 0; overflow: visible; }
 .fr-pill::before { display: none; }
@@ -82,13 +81,6 @@
 .app.pz-hi .pz-tile:is([data-rate="ok"], [data-rate="lo"]) .pzt-r { background: none; color: var(--ok-ink); }
 
 /* ── choices: plain words, the chosen one --text at 600, the others --text-2 at 500; the change eases (colour, and weight where the font allows); no fill, ring or underline; the hit area stays 44 px ── */
-.dop-tint, .dop-tint[aria-pressed="true"] { background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--text-2); font-weight: 500; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
-:where(.t-card) .dop-tint { color: var(--text-3); }   /* (in the Doppler card ⇅ and the sweep window are quiet words in the third ink; the chosen one is full ink, next line) */
-.dop-tint[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-.dop-tint { position: relative; }
-.dop-tint::before { content: ''; position: absolute; inset: -7px -4px; }   /* (30 px tall + 14 = 44) */
-/* (the Doppler card's ink for ⇅ and the sweep window, and the docked side card's gap and padding, moved here from doppler-card.css and app-09-tests.css: they restate .dop-tint, so they sit in its layer after it) */
-:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-tint { gap: 5px; padding: 0 8px; }
 .cmp-seg { padding: 0; border-radius: 0; background: none; gap: 4px; }
 .cmp-seg button, .cmp-seg button[aria-pressed="true"] { position: relative; background: none; border-radius: 0; box-shadow: none; color: var(--text-2); font-weight: 500; transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
 .cmp-seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; }

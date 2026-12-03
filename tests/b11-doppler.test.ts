@@ -229,12 +229,11 @@ test('the Speed tile is there only for a vessel with a usual range (a collateral
   assert.equal(r.gauge, null);
 });
 
-test('the Doppler\'s CSS: the dock card\'s own rules re-scoped to the Tests card, and the markup is 2D\'s (the usual-range gauge in its caps, the switches, the clock)', () => {
-  const css = readFileSync(new URL('../src/ui/tests/doppler/copied/doppler-2d.copied.css', import.meta.url), 'utf8');
-  assert.match(css, /\.t-card\.t-card \.dop-stats > div:not\(\[hidden\]\)/, 'the float card\'s figures with a hairline between');
-  assert.match(css, /\.t-card \.dop-speed \.dop-range \{ display: block/, 'the Speed tile carries its usual range');
-  assert.ok(!/instrument-workspace|\.side\b|#app/.test(css.split('\n').slice(2).join('\n')), 'nothing of the dock\'s own layout');
+test('the Doppler\'s CSS is its one sheet, which names no host (review R4), and the markup keeps 2D\'s parts (the usual-range gauge in its caps, the clock)', () => {
+  const css = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.dop-stats > div:not\(\[hidden\]\) \{[^}]*border-top: 1px solid var\(--hairline\)/, 'the figures are ruled rows (mock Q)');
+  assert.ok(!/instrument-workspace|\.t-card|\.side\b|#app|\.pz\b|\.deck-ui/.test(css), 'nothing of a host\'s own layout: a host sets the box, the face is the root\'s own class');
   const pane = readFileSync(new URL('../src/ui/tests/doppler/DopplerPane.tsx', import.meta.url), 'utf8');
   for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="timer"']) assert.ok(pane.includes(w), `the pane has 2D's ${w}`);
-  assert.ok(!/t-seg/.test(pane), 'the display switch is 2D\'s text switch, not the Tests card\'s pill');
+  assert.match(pane, /<Seg className="dop-modes"/, 'the display is the one raised control (surface/Seg.tsx, review R6)');
 });

@@ -49,7 +49,6 @@
 
 /* ── app-05-presenter-cards.css ── */
 
-
 /* ── app-06-plate.css ── */
 .cath-label.site.split .sp-lt { color: var(--tr-pv-ink); -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }   /* (a halo like its neighbours': pink over an orange vessel read as nothing; Mohammad, 22 Nov) */ .cath-label.site.split .sp-st { display: none; }
 .tv { display: flex; flex-direction: column; gap: 6px; min-width: 0; container-type: inline-size; }
@@ -87,7 +86,6 @@
 
 /* An open action card (a vessel, the TIPS, a device) stands over the view pill's slot, so it takes the room the pill had and the pill fades out under it, eased (Mohammad, 21 Nov: "we don't need access to the anatomy pill when we open those cards"). */
 .app.thumb.ac-over-pill .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
-
 
 /* The talk bar's beat strokes (2D .pzb-pips) are gone from 3D (ui/deck/PresenterBar.tsx draws none); 2D's rule stays in the copy, so here it is inert and never a full-width bar. */
 
@@ -128,8 +126,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    Here every picture reads the one table; `--pz-fit` (the card's zoom to its room) still scales it. A phone on its side (.low) keeps its own short boxes, and the Doppler report no longer adds `--dop-free` on top. */
 .app.presenting .pz.stack.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: var(--pz-chart-px); }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="fibroscan"] .fibroscan-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool .pz-mon .hvpg-box, .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui:not(.low) .pz-data .pz-tool[data-kind="doppler"] .dop-box { height: calc(var(--pz-chart-px) * var(--pz-fit, 1) + var(--dh-freed, 0px)); min-height: 0; flex: 0 0 auto; aspect-ratio: auto; }   /* (the title's row, given to the monitor) */
-.pz.low.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="doppler"] .dop-box { height: calc(120px + var(--dh-freed, 0px)); }   /* (a phone on its side keeps its own short box, and takes the row too) */
 /* (the plane in a data card: the table height too, held to the card's room as before; the 2D rules sized it by the card's width on a stacked screen and 30 pzh on a floating one) */
 
 /* A docked action card stands over the dock (--card-occ, Shell.tsx): the zoom pill rides above it by its own transform, as it does above a Tests sheet (--sheet-h); the note does the same in shell.css (23 Nov, Mohammad: the note covered the card's rows) */
@@ -184,22 +180,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 .app.thumb .vdock .readouts .rd-chart { transition: color var(--d-small) var(--ease); }   /* (lit and unlit ease) */
 .app.thumb .vdock .readouts .rd-chart[aria-pressed="true"] { color: var(--text); }
 
-/* The Doppler strip's pattern word wraps under the number and direction when the card is too narrow for one line; it is never cut (the copied rule hid it:
-   "13 cm/s Hepatopetal · Ph", iPhone on its side, 23 Nov 2026; "High velocit", iPhone upright, TIPS Doppler 7, capture 49141fb9, 25 Nov 2026).
-   Same selectors as the base rules, loaded after them (scripts/app-css.mjs appCssOrder, tests/css-load-order.test.ts). */
-:is(
-  .pz:not(.stack):not(.low) .pz-data.pz-beside,
-  .pz:not(.stack):not(.low) .pz-data.has-tool,
-  .pz.stack .pz-data.has-tool,
-  .pz.low .pz-data.has-tool
-) .pz-tool[data-kind="doppler"] .dop-report { flex-wrap: wrap; white-space: normal; overflow: visible; gap: 2px calc(.6em * var(--dop-k, 1)); }
-:is(
-  .pz:not(.stack):not(.low) .pz-data.pz-beside,
-  .pz:not(.stack):not(.low) .pz-data.has-tool,
-  .pz.stack .pz-data.has-tool,
-  .pz.low .pz-data.has-tool
-) .pz-tool[data-kind="doppler"] .dop-report > .dop-pattern { flex: none; overflow: visible; text-overflow: clip; white-space: nowrap; }
-
 /* A phone's only (or opened) instrument whose lines cannot get shorter (the criteria card, 563 px in a 354 px room) takes the data card's last-resort fit (`--pz-fit`, pair-ladder.ts dataFitOf).
    The copied rule gave the card's words their zoom of 1 to let the instrument give way, but here the instrument sits inside `.dk-in` with them, so the fit was worked out and never applied: the card
    stood 563 px tall and ran 33 px into the words card (Variceal bleed 2, iPhone upright, 23 Nov 2026). The fit is only written when the ladder has run out of steps. */
@@ -207,7 +187,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 
 /* A tile's second line ("Below 12 mmHg reference") wraps inside the tile when the tile is narrower than it (iPhone on its side: the line ran out past the tile's left edge); it is never cut or let out. */
 .deck-ui.pz .pz-data .pz-tiles .pz-tile :is(.pzt-r, .pzt-d) { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; text-align: center; }
-
 
 /* A slide's paracentesis (Ascites 13): the litres taken off so far and the albumin dose, under the belly. Words only, no box. The words showing and the longest and shortest they can take stand in one grid cell
    (the unseen ones hold the room), so the box is the largest of them from the first frame and never changes: no card grows on screen (Mohammad, 24 Nov). */
@@ -222,7 +201,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* The endoscopic inset's caption stands inside the inset's foot, centred and allowed to wrap, never past the lens where a card covers it (Resuscitating an acute variceal bleed 8, reviewer 24 Nov 2026). */
 .pz-lens-cap { white-space: normal; text-align: center; line-height: 1.25; }
 
-
 /* The Gut to Heart card drops its title (24 Nov): out of the flow and unseen; the chart is as much taller as the title and its gap were (ProfileCard). */
 .pz.pz.pz .pz-data .pz-dh.off.off { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
 
@@ -230,8 +208,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    the readings stand centred; the monitor takes the height the row gave up (`--dh-freed`, TilesHead), so the card is the size it was. */
 .pz.pz.pz .pz-data .pz-dh.dt-off.dt-off > span:first-child { position: absolute; visibility: hidden; pointer-events: none; }
 .pz.pz.pz .pz-data .pz-dh.dt-off.dt-off:has(> .pz-hr:not([data-n="0"])) { justify-content: center; }
-
-
 
 
 /* The beat card's status word holds its line before the word arrives (the pinned state comes a frame after the card): the card never grows by it (24 Nov). */
@@ -245,7 +221,6 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
   background: color-mix(in srgb, var(--site) 16%, transparent); color: color-mix(in srgb, var(--site) 66%, var(--text)); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text) 14%, transparent);
 }
 .app.pz-hi .pz-tabalso { color: var(--text); }
-
 
 /* A pane whose least content does not fit the Tests sheet (a 375 x 667 phone with a case's bar up) keeps that least and scrolls in the card, instead of squeezing its picture and clipping its last rows (pane-need.ts
    fitPlace publishes --pane-min only then): the view stops flexing under its least, the card's pane scrolls (2D: `.dock-pane { overflow: hidden auto }`). */

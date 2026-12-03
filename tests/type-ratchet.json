@@ -62,17 +62,17 @@
   "tracking": 11
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "px-size": 13,
+  "px-size": 12,
   "weight": 1,
-  "fs-token": 10,
-  "s-token": 66,
+  "fs-token": 6,
+  "s-token": 60,
   "tracking": 17
  },
  "src/ui/styles/app-06-plate.css": {
   "px-size": 17,
   "weight": 4,
-  "fs-token": 27,
-  "tracking": 11
+  "fs-token": 18,
+  "tracking": 9
  },
  "src/ui/styles/app-07-floating.css": {
   "px-size": 2,
@@ -80,22 +80,21 @@
  },
  "src/ui/styles/app-08-cards.css": {
   "px-size": 34,
-  "fs-token": 38,
-  "s-token": 2,
+  "fs-token": 36,
   "weight": 2,
   "tracking": 7
  },
  "src/ui/styles/app-09-tests.css": {
-  "px-size": 25,
-  "fs-token": 9,
+  "px-size": 15,
+  "fs-token": 7,
   "s-token": 14,
-  "tracking": 18
+  "tracking": 17
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "px-size": 11,
-  "fs-token": 23,
+  "px-size": 3,
+  "fs-token": 10,
   "s-token": 1,
-  "tracking": 2
+  "tracking": 1
  },
  "src/ui/styles/app-11-deck-visuals.css": {
   "px-size": 11,
@@ -119,10 +118,9 @@
   "fs-token": 2
  },
  "src/ui/styles/tests-card.css": {
-  "px-size": 35,
-  "fs-token": 1,
+  "px-size": 29,
   "weight": 1,
-  "tracking": 6
+  "tracking": 5
  },
  "src/ui/surface/button.css": {
   "fs-token": 1
@@ -130,12 +128,7 @@
  "src/ui/tests/copied/cv-2d.copied.css": {
   "px-size": 1
  },
- "src/ui/tests/doppler/copied/doppler-2d.copied.css": {
-  "px-size": 8,
-  "fs-token": 3,
-  "tracking": 4
- },
  "src/ui/tests/doppler/doppler-card.css": {
-  "fs-token": 5
+  "fs-token": 4
  }
 }

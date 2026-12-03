@@ -75,11 +75,9 @@
 /* Wrap by the width on offer, the last tile of a row stretching to fill it: 3 + 2 on a mid card, one row on a wide one, never a hole. */
 @container (min-width: 300px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { flex-basis: 120px; } }
 @container (min-width: 500px) { .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { flex-basis: 94px; } }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div,
-.instrument-workspace .dop-stats > div:not([hidden]) { grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 8px 7px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; transition: none; }
-.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read dt,
-.instrument-workspace .dop-stats dt { font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); overflow-wrap: anywhere; }
-.instrument-workspace .endo-num, .instrument-workspace .dop-stats dd { font: 600 20px/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text); white-space: nowrap; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 8px 7px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; transition: none; }
+.instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read dt { font: 600 12px/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); overflow-wrap: anywhere; }
+.instrument-workspace .endo-num { font: 600 20px/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--text); white-space: nowrap; }
 .instrument-workspace .endo-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; white-space: normal; }
 .instrument-workspace .endo-chip dt { white-space: normal; }
 .instrument-workspace .endo-num small { white-space: nowrap; font: 500 12px var(--font-ui); letter-spacing: 0; color: var(--text-3); }
@@ -88,58 +86,17 @@
 .instrument-workspace .endo-grade b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v { margin-left: 0 !important; display: inline-flex; align-items: center; gap: .45em; text-align: left; font: 600 20px/1.05 var(--font-ui); letter-spacing: -.02em; }
 .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v[data-long] { font-size: 14px; letter-spacing: 0; line-height: 1.2; }
-.instrument-workspace .dop-stats, .instrument-workspace.float-ui .dop-stats { margin-top: 8px; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 4px), 120px), 1fr)); gap: 8px; border-top: 0; padding-top: 0; }
-.instrument-workspace .dop-stats dd { font-size: 18px; white-space: normal; }
 /* Two narrow tiles (the readings beside the view on a phone): the numbers step down rather than leave the box. */
 @container (max-width: 260px) { .instrument-workspace .endo-num, .instrument-workspace .endo-grade b, .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-chip-v:not([data-long]) { font-size: 18px; } .instrument-workspace .dock-pane[data-pane="endoscopy"] .endo-read > div { padding: 6px 7px; } }
 
 /* Doppler report: direction and mean are the hero; the usual range is drawn as a band with a marker. */
-.dop .dop-dir { font-size: clamp(24px, 4.2vh, 32px); line-height: 1.1; gap: 10px; }
-.dop .dop-velrow { flex-wrap: nowrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
-.dop .dop-vel b, .pz-tool .dop-vel b { font-size: clamp(40px, 7vh, 60px); }
-.dop .dop-vel small { font-size: var(--fs-14); }
-.dop .dop-pattern { margin: 0; font-size: var(--fs-14); color: var(--text-2); white-space: nowrap; }
 /* A presenter's data card (iPad, desktop): the report is two narrow columns, so the hero direction and mean scale with the
    card instead of the screen height, and never run into the readings beside them (the phone's stacked card has its own sizes). */
-.pz:not(.stack) .pz-tool .dop-report { container-type: inline-size; }
-.pz:not(.stack) .pz-tool .dop .dop-dir { font-size: clamp(17px, 6.8cqi, 32px); }
-.pz:not(.stack) .pz-tool .dop .dop-vel b { font-size: clamp(28px, 13cqi, 60px); }
-.pz:not(.stack) .pz-tool .dop .dop-velrow { flex-wrap: wrap; }
-.dop-range { margin: 10px 8px 14px; }
-.dop-range[hidden] { display: none; }
 /* The usual range is the Speed tile (doppler.js) in the Tests card, in place of this long bar (Mohammad, 13 Nov 2026: "make the speed a tile with the rest of the tiles"); a slide's card keeps the bar and has no Speed tile. */
-.instrument-workspace .dop-range { display: none; }
-.dop-speed { display: none; }
-.instrument-workspace .instrument-view.dop .dop-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.dop-track { position: relative; height: 8px; border-radius: 4px; background: var(--surface-2); container-type: inline-size; }
-.dop-band { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform-origin: 0 50%; border-radius: 4px; background: var(--ok); opacity: .45; transition: translate var(--d-surface) var(--ease), scale var(--d-surface) var(--ease); }
 /* (The band in three pieces, doppler.js BAND_CAPS: a middle stretched by scale and two round ends moved by translate, all under the
    band's one opacity, so where they overlap they show as one shape; every change is a transform eased on the compositor.) */
-.dop-band-caps { translate: none !important; scale: none !important; background: none; isolation: isolate; }
-.dop-band-caps > i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ok); transition: translate var(--d-surface) var(--ease), scale var(--d-surface) var(--ease); }
-.dop-band-caps > .dop-bm { left: 4px; width: calc(100% - 8px); transform-origin: 0 50%; }
-.dop-band-caps > .dop-bc { width: 8px; border-radius: 4px; }
 /* Where the reading sits on the usual range: a short upright tick, not a dot. */
-.dop-mark { position: absolute; top: 50%; left: 0; width: 4px; height: 18px; margin: -9px 0 0 -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--surface, var(--bg)); box-sizing: border-box; transition: translate var(--d-surface) var(--ease); }
-.dop-mark::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--caution); opacity: 0; transition: opacity var(--d-small) var(--ease); }   /* (out of the usual range: the caution tint crossfades in over the tick, never an eased colour) */
-.dop-range[data-out="true"] .dop-mark::after { opacity: 1; }
-.dop-vel b { transition: none; }
-.dop-vel[data-out="true"] b { color: var(--caution-ink); }
 /* A stent's three segments: one outside 90–190 cm/s reads in the caution colour; the gated one is underlined in the Doppler's green. */
-.dop-stats > div[data-out="true"] dd { color: var(--caution-ink); }
-.dop-stats > div.on dt { color: var(--text); box-shadow: inset 0 -2px 0 var(--doppler); width: fit-content; }
-.instrument-workspace .dop-stats > div.on { border-color: var(--doppler); }
-.instrument-workspace .dop-stats > div.on dt { box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .dop-vel b { transition-property: opacity; } }
-.dop-ticks { position: relative; container-type: inline-size; height: 15px; margin-top: 6px; font-size: 12px; line-height: 15px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.dop-ticks > span { position: absolute; top: 0; left: 0; transform: translateX(-50%); white-space: nowrap; transition: translate var(--d-surface) var(--ease); }
-.dop-ticks > span[data-u]:not([data-u=""])::after { content: '\00a0' attr(data-u); position: absolute; left: 100%; top: 0; }
-.dop-g-zero { transform: none !important; }
-.dop .dop-report .dop-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding: 0; border: 0; }
-.dop .dop-report .dop-stats > div:not([hidden]) { flex: 1 1 64px; min-width: 0; min-height: 0; padding: 6px 8px; gap: 2px; border-radius: 10px; justify-content: flex-start; }
-.dop .dop-report .dop-stats dt { font-size: 12px; letter-spacing: .02em; overflow-wrap: normal; white-space: nowrap; }
-.dop .dop-report .dop-stats dd { font-size: 16px; line-height: 1.1; white-space: nowrap; }
-.dop .dop-report .dop-stats dd small { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--text-3); }
 
 /* The data card can be dragged out of view (up on a phone, right on a tablet) and brought back from its sliver (see dockTouch in presenter.js).
    Its own touches belong to that drag, so it is not a scroller. */
@@ -175,7 +132,6 @@
 
 :where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus):has(#dock.side) .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
-:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dop-sweep { width: 60px; flex-basis: 60px; padding-inline: 8px; gap: 6px; }
 :where(:root[data-layout="phone-side"]) .app.dock-open:has(#dock.side) .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .topbar[data-fit] #viewSeg button { padding: 6px 5px; }
@@ -237,16 +193,8 @@
 /* Event flags: a slightly smaller dot. */
 /* A slide's Doppler readings beside the speed: two across, each label and value on its own line, never overlapping
    (the report is a narrow container there, so the Explore pane's four-across query had matched it). */
-.pz:not(.stack) .pz-tool .dop .dop-report .dop-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
-.pz:not(.stack) .pz-tool .dop .dop-report .dop-stats :is(dt, dd) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* (A phone on its side: one line with the direction, the speed and the pattern, the speed's scale under it, then Max, Trough and
    Pulsatility in three equal columns; no caption, which repeated the slide's own sentence. Critique I19, 17 Oct.) */
-.pz.low .pz-tool .dop .dop-report { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.pz.low .pz-tool .dop .dop-report > .dop-velrow { display: contents; }
-.pz.low .pz-tool .dop .dop-report > :is(.dop-range, .dop-stats) { flex: 1 0 100%; }
-.pz.low .pz-tool .dop .dop-report .dop-pattern { margin: 0; }
-.pz.low .pz-tool .dop .dop-report .dop-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 12px; margin-top: 4px; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--hairline); }
-.pz.low .pz-tool .dop .dop-report .dop-note { display: none; }
 /* Every instrument beside its tiles (Mac and iPad landscape, Mohammad 14 Oct: "not just fixing fibroscan but everything"): drawn
    like the FibroScan he approved. The instrument is a screen on the left: one reading top left (the number at the tiles' size,
    its unit small), its status top right, the picture as large as the column allows under them. Its other readings and
@@ -260,22 +208,11 @@
 .pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: max(110px, calc(clamp(250px, calc(42 * var(--pzh)), 480px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 .pz:not(.stack):not(.low) .pz-data.has-tool .pz-tool .pz-mon .hvpg-box { height: max(132px, calc(clamp(150px, calc(24 * var(--pzh)), 280px) * var(--pz-dk, 1) * var(--pz-fit, 1))); }
 /* The header's two sizes, shared by every instrument: the reading's number, everything else small. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel b, .ab-big > b, .pt-num) { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel small, .ab-big > b small, .pt-v small, .pt-k, .pt-sev, .dop-dir, .ab-grade, .endo-grade, .endo-grade *, .endo-chip-v, .endo-read dt) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.dop-vel small, .ab-big > b small, .pt-v small) { margin-left: .3em; font-weight: 500; color: var(--text-3); }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b, .pt-num) { font: 600 var(--pz-num)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b small, .pt-v small, .pt-k, .pt-sev, .ab-grade, .endo-grade, .endo-grade *, .endo-chip-v, .endo-read dt) { font: 600 var(--bs)/1.25 var(--font-ui); letter-spacing: 0; white-space: nowrap; }
+:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool :is(.ab-big > b small, .pt-v small) { margin-left: .3em; font-weight: 500; color: var(--text-3); }
 /* Doppler: "−12 cm/s mean" and "● Hepatofugal" over the trace. */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-main { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; min-height: 0; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-report { display: contents; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-velrow { grid-area: 1 / 1; margin: 0; flex-wrap: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-dir { grid-area: 1 / 2; justify-self: end; gap: .45em; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-box { grid-area: 2 / 1 / 3 / -1; align-self: stretch; width: 100%; height: auto; min-height: calc((58cqi + var(--dop-free, 0px)) * var(--pz-fit, 1)); aspect-ratio: auto; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] :is(.dop-range, .dop-stats, .dop-note) { display: none; }
 /* (The waveform's name, "Phasic", "Reversed S", is the trace's caption, under it at the small size.) */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-velrow { display: contents; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-vel { grid-area: 1 / 1; white-space: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-pattern { grid-area: 3 / 1 / 4 / -1; margin: 0; font: 600 var(--bs)/1.25 var(--font-ui); color: var(--text-2); white-space: nowrap; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-pattern:empty { display: none; }
 
 /* Beat by beat: "HVPG 6.7 mmHg" and "● Subclinical" over the trace. */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
@@ -339,7 +276,6 @@
 .pz.low .pz-data.has-tool { --pz-num: var(--pz-pnum); }
 .pz.low .pz-data.has-tool > .pz-tool { --bs: var(--pz-psm); container-type: inline-size; font-size: var(--bs); }
 .pz.low .pz-data.has-tool > .pz-tool > .pz-ghost { display: none; }
-.pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="doppler"] .dop-box { min-height: 0; height: 120px; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="fibroscan"] .fibroscan-box { height: 96px; aspect-ratio: auto; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="beats"] .pt-box { height: 96px; min-height: 0; }
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool:is([data-kind="scope"]) .endo-stage { width: min(30cqi, 84px); }
@@ -484,7 +420,6 @@
 /* (An instrument alone, or over a ladder, is the same screen at the card's full width.) */
 .pz:not(.stack):not(.low) .pz-data.has-tool > .pz-tool { --bs: var(--pz-sm); container-type: inline-size; }
 .pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) > .pz-tool > .pz-ghost { display: none; }
-.pz:not(.stack):not(.low) .pz-data.has-tool:not(.pz-beside) .pz-tool[data-kind="doppler"] .dop-box { min-height: calc((40cqi * var(--pz-dk, 1) + var(--dop-free, 0px)) * var(--pz-fit, 1)); }
 /* (A Doppler over a ladder keeps its words' size too: the card's fit shortens its trace, the ladder zooms as before.) */
 .pz:not(.stack):not(.low) .pz-data.col.has-tool:not(.pz-beside) > .pz-tool[data-kind="doppler"] { zoom: var(--pz-z, 1); }
 /* (A card of tiles alone never zooms its words: they keep the card's two sizes on every slide. A ladder's card still zooms as a
@@ -514,28 +449,6 @@
 .pz-talk { height: calc(var(--talk-h, 280px) * var(--pz-fit, 1)); }
 .pz:not(.stack) .pz-tool[data-kind="talk"] .pz-talk { --talk-h: min(80cqi, calc(46 * var(--pzh))); }
 .pz:not(.stack):not(.low) .pz-data > .pz-tool[data-kind="talk"] { zoom: var(--pz-z, 1); container-type: inline-size; }   /* (one tile beside a picture: its own height, centred on it, not a tall empty box) */   /* (placed on the grid, an absolute part takes its grid area as its box: the grip sat inside the tiles; auto puts it at the card's own edge) */
-/* (The reading, the flow's direction and the waveform's name sit in the monitor's top strip, as a scanner shows its
-   measurements: "28 cm/s  ● Hepatopetal · Phasic". The trace takes the rows they used to fill (--dop-free); doppler.js reads
-   --dop-ov and draws its own label and settings along the bottom strip instead.) */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] { --dop-free: calc(var(--pz-num) + 1.25 * var(--bs) + 12px); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-main { grid-template-rows: minmax(0, 1fr); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-box { --dop-ov: 1; grid-area: 1 / 1 / 2 / -1; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-report { grid-area: 1 / 1 / 2 / -1; align-self: start; position: relative; z-index: 1; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: 0 calc(.6em * var(--dop-k, 1)); white-space: nowrap; overflow: hidden; min-width: 0; padding: 8px 12px 0 12px; pointer-events: none; color: var(--white); text-shadow: 0 0 2px var(--black), 0 0 3px var(--black); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-velrow { display: contents; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-vel { order: 0; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-vel small { color: rgb(var(--white-rgb) / .6); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-dir { order: 1; color: var(--white); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-dir:is([data-sev="danger"], [data-sev="critical"]) { color: color-mix(in srgb, var(--danger) 70%, var(--white)); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-pattern { order: 2; color: rgb(var(--white-rgb) / .8); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-pattern::before { content: '·'; margin-right: .45em; color: rgb(var(--white-rgb) / .6); }
-/* (The strip is always one line: where it is too narrow, doppler.js lowers --dop-k, which shrinks the gaps and the type together.) */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-report > * { flex: none; }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-vel b { font-size: calc(var(--pz-num) * var(--dop-k, 1)); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] :is(.dop-vel small, .dop-dir, .dop-pattern) { font-size: max(12px, calc(var(--bs) * var(--dop-k, 1))); }
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-dir { gap: calc(.45em * var(--dop-k, 1)); }
-/* (The top strip's last step, doppler.js STEPS: the unit goes, which the monitor's axis already names, so the strip stays one line.) */
-@container (max-width: 240px) { .pz-tool[data-kind="doppler"] .dop-mean { display: none; } }   /* (a narrow Doppler reads "cm/s": the word mean ran into its status) */
-@container (max-width: 240px) { :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-dir { grid-area: 3 / 2; } }   /* (a narrow Doppler: its status under the trace, beside the pattern's name, so the reading keeps its line) */
 /* Three tiles in a narrow row (a tablet's card, a phone): one line each, never wrapped; a long name gives way to its short
    one (table-marks.js TILE n), drawn in its place (the full name stays the tile's text, for screen readers). */
 @container pzd (max-width: 419px) {
@@ -566,7 +479,6 @@
    the tester: 15.5 px on HVPG 13 to 15, Shunts 15 and 16, Ascites 8 and Varices 10 and 11 at 1440 x 780, 18 px on a card that is not compact). The role size above stays for the rest of the panel and for the data card.) */
 .pz.short:not(.stack):not(.low) .pz-panel > .pz-ph { --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); zoom: 1; }   /* (an instrument card too tall for its room stands tighter top and bottom too, 19 Nov 2026: 22 px more for the picture; the sides keep the words' card's edge) */
 @container (max-width: 300px) { .pz:not(.stack):not(.low) .pz-data.pz-data.pz-data .pz-tool[data-kind="beats"] .pt-head { grid-template-columns: auto minmax(0, 1fr); } .pz:not(.stack):not(.low) .pz-data.pz-data.pz-data .pz-tool[data-kind="beats"] .pt-sev { grid-column: 1 / -1; justify-self: start; } }   /* (a narrow tracing: its status under the HVPG, not over its unit) */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-report { container-type: normal; }   /* (laid out as contents it has no box: as a container it hid the instrument's own width from its queries) */
 .pz-tool .ab-big > b[data-sev="caution"] { color: var(--caution-ink); } .pz-tool .ab-big > b[data-sev="danger"] { color: var(--danger-ink); }   /* (the reading in its tile's colour) */
 /* (Inside the beaker the litres read white on a dark outline, centred, as every instrument writes over its picture; the beaker and
    its grade sit together in the middle of the card, the beaker sized by the card's room so it never collapses on a phone.) */
@@ -604,15 +516,12 @@
   :is(.dock-pane > .instrument-view.ab, .pz-tool[data-kind="abdomen"] .ab) .ab-belly > .ab-big > .ab-rate[data-dir] > .ab-rate-a { margin-right: .3em; color: inherit; }
 }
 /* (The Doppler strip's pattern word gives way first, with an ellipsis, so the strip never shrinks its type below three quarters.) */
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-report > .dop-pattern { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* (Beside an instrument a tile's number and unit sit closer, so "−0.6 L/min" keeps clear of the tile's edge.) */
 /* A percent follows its number as US type sets it, "75%", not "75 %": the unit's gap is a sliver, in every context (the fit reads the same column gap). */
 .pz .pz-data .pz-tiles .pz-tile .pzt-vu.pct.pct.pct { column-gap: .06em; }   /* (three .pct: the rule beside an instrument, .pz-beside .pzt-vu, outranks two) */
 /* (The beat-by-beat lanes never get too flat to tell the lines apart.) */
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="beats"] .pt-box { min-height: 170px; }
 :is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="scope"] .endo-read > .endo-red > dt { display: inline; }   /* (named, "Stigmata ● None", so it never reads as a second grade) */
-
-:is(.pz:not(.stack):not(.low) .pz-data.pz-beside, .pz:not(.stack):not(.low) .pz-data.has-tool, .pz.stack .pz-data.has-tool, .pz.low .pz-data.has-tool) .pz-tool[data-kind="doppler"] .dop-mean { display: none; }   /* (the reading is the mean: "cm/s" alone, so its state never runs into it) */
 .pz.stack .pz-dh > span:first-child { min-width: 0; hyphens: manual; text-wrap: balance; }   /* (a phone's title: one short line where it fits, else two balanced lines, never cut with an ellipsis (a 320 px phone had shown "DOPPLER, THE ...")) */
 /* The over-time chart is drawn at its own size in pixels, in the card's small type: its box sets the size (shorter as the card fits). */
 .pz-flowtime { font-size: var(--pz-sm, var(--pz-psm, 12px)); height: var(--ft-h, max(60cqi, 15em)); min-height: 9em; }

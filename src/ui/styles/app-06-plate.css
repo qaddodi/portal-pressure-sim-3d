@@ -186,17 +186,6 @@
 @keyframes sp-tap { 0% { transform: none; } 20% { transform: translateX(2px); } 45% { transform: translateX(-1.2px); } 70% { transform: translateX(.6px); } 100% { transform: none; } }
 @keyframes sp-tap2 { 0% { transform: none; } 20% { transform: translateX(2px); } 45% { transform: translateX(-1.2px); } 70% { transform: translateX(.6px); } 100% { transform: none; } }
 /* The Doppler probe (dop-probe.js, stage.js dprobePaint), drawn as a scanner marks it: placed at the sample volume, turned toward the probe; the line of sight, the flow axis, the sample volume's bars and the probe are white-lined on a black rim, so they read on every vessel colour and theme. */
-.dop-probe { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }   /* (a model of styled nodes the labels' GPU layer reads the probe's look from, label-gl.js: never placed, shown or changed; the probe itself is the stage's record of numbers, drawn on the GPU, with its draw back and fades on its own clock, dop-probe.js probeFade) */
-.dop-probe > .dpr-svg { position: absolute; left: 0; top: 0; visibility: hidden; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; its fades still run here, and are read) */
-.dop-probe .dpr-svg i { display: block; position: absolute; left: 0; top: 0; }   /* (the wedge, the faded ultrasound beam under every mark, takes #dpr-wedge's stops) */
-.dop-probe .dpr-rim-l { fill: none; stroke: var(--dop-rim); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
-.dop-probe .dpr-line { fill: none; stroke: var(--dop-mark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dop-probe .dpr-gate-rim { fill: none; stroke: var(--dop-rim); stroke-width: 5.6; stroke-linecap: round; }
-.dop-probe .dpr-gate { fill: none; stroke: var(--dop-mark); stroke-width: 3; stroke-linecap: round; }   /* (a bit thicker than the 2 px axis line (both thickened, Mohammad, 20 Oct); drawn on top of the axis and the line of sight) */
-.dop-probe .dpr-rim { fill: none; stroke: var(--dop-head-rim); stroke-width: 4; stroke-linejoin: round; }
-.dop-probe .dpr-body { fill: var(--surface); stroke: var(--dop-head-ink); stroke-width: 1.6; stroke-linejoin: round; }
-.dop-probe .dpr-face { fill: var(--dop-face); stroke: var(--dop-head-ink); stroke-width: 1.4; stroke-linejoin: round; }   /* (the transducer band across the front, the face that touches the skin: the inverse of the body, dark on the light looks and light on the dark ones, --dop-face; white-lined like the rest) */
-.dop-probe .dpr-light { fill: var(--dop-glow); }
 /* Where portal blood goes: the share that bypasses the liver as the headline, over one bar split into the liver's share
    (portal pink) and the shunts' (plain, amber from the shunt tile's moderate cut, red from its large one), each share
    named under its end. Fixed sizes (the headline reserves room for 100 %), so the callout never resizes; it stays stacked on phones. */
@@ -448,65 +437,13 @@
 .pt-box canvas { touch-action: pan-y; cursor: crosshair; }
 /* (Pills and small buttons: a finger's tap area reaches 4 px past their top and bottom and 2 px past their sides, over no neighbour: they are 28 to 36 px high.) */
 @media (pointer: coarse) {
-  .ab-drain, .dop-tint, .ac-btn, .ac-toggle { position: relative; }
-  .ab-drain::before, .dop-tint::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
+  .ab-drain, .ac-btn, .ac-toggle { position: relative; }
+  .ab-drain::before, .ac-btn::before, .ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }   /* (::before: a verb's number key is its ::after) */
 }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pt-num { font-size: var(--fs-28); }
 
-/* ── Doppler ────────────────────────────────────── */
-.instrument-view.dop { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }
-.dop-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; min-width: 0; }
-.dop-tint:disabled { opacity: .4; cursor: default; }
-/* A stent segment's tile is a button: its name is the button, stretched (::after) over the whole tile. */
-.dop-stats > div:has(> dt > .dop-seg) { position: relative; cursor: pointer; }
-.dop-seg { all: unset; box-sizing: border-box; touch-action: manipulation; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
-.dop-seg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-.dop-seg:focus-visible { outline: none; }
-.dop-seg:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
-.dop-tint { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border-radius: var(--r-pill); border: 1px solid var(--border); background: transparent; color: var(--text-2); font: 500 var(--fs-12) var(--font-ui); cursor: pointer; white-space: nowrap; }
-.dop-tint i { width: 14px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--dop-chip-toward) 50%, var(--dop-chip-away) 50%); opacity: .35; transition: opacity var(--d-flip) var(--ease); }
-.dop-tint[aria-pressed="true"] { color: var(--text); background: var(--surface-2); border-color: transparent; }
-.dop-tint[aria-pressed="true"] i { opacity: 1; }
-.dop-inv i { width: auto; height: auto; background: none; font-style: normal; line-height: 1; }
-.dop-sweep { justify-content: flex-start; gap: 8px; width: 68px; flex: 0 0 68px; padding-inline: 10px; font-variant-numeric: tabular-nums; }
-.dop-sweep :is(svg, .ic) { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
-.dop-sweep-label { flex: 0 0 24px; text-align: left; }
-.dop-btns { display: flex; gap: 4px; flex: none; }
-.dop-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; flex: 1 1 0; min-height: 0; }
-.instrument-workspace .instrument-view.dop .dop-box { height: auto; min-height: 200px; border-radius: var(--r-inner); overflow: hidden; }
-.dop-report > * { transition: opacity var(--d-small) var(--ease); }
-.dop-report { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dop-dir { font-size: var(--fs-20); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
-.dop-dir[data-sev="caution"] { color: var(--caution-ink); }
-.dop-dir[data-sev="danger"], .dop-dir[data-sev="critical"] { color: var(--danger-ink); }
-.dop-velrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; }
-.dop-vel { display: inline-flex; align-items: baseline; gap: 6px; }
-.dop-vel b { font-size: var(--fs-28); font-weight: 600; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; min-width: 3.4ch; }   /* (room for a minus and two digits: the unit beside it stays put as a reading crosses -10 or -100) */
-.dop-vel small { font-size: var(--fs-12); color: var(--text-3); }
-.dop-range { font-size: var(--fs-12); color: var(--text-3); }
-.dop-pattern { margin-top: 6px; font-size: var(--fs-14); font-weight: 600; color: var(--text); }
-.dop-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--hairline); }
-.dop-stats > div[hidden] { display: none; }
-.dop-stats dt { font-size: var(--fs-12); color: var(--text-3); font-weight: 500; }
-.dop-stats dd { margin: 0; font-size: var(--fs-14); font-weight: 600; font-variant-numeric: tabular-nums; }
-.dop-note { margin: 8px 0 0; font-size: var(--fs-12); line-height: 1.5; color: var(--text-2); }
-@container (min-width: 620px) {
-  .dop-main { grid-template-columns: minmax(0, 1fr) 232px; }
-}
-@container (max-width: 619px) or style(--one-col: 1) {
-  .dop-main { flex: none; gap: 12px; }
-  .instrument-workspace .instrument-view.dop .dop-box { height: clamp(180px, 30vh, 260px); flex: none; }
-  .dop-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@container (max-width: 480px) {
-  .dop-head { gap: 6px; }
-  .dop-tint:not(.dop-sweep) { gap: 6px; padding-inline: 8px; }
-  .dop-sweep { gap: 6px; padding-inline: 8px; }
-}
-
 /* ── HVPG ───────────────────────────────────────── */
 .instrument-view.hv { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 100%; }
-
 
 /* Moving blood: the Blood menu beside the lens, and the origin key in the figure. */
 /* Moving blood is off until asked for (the first screen), so off is the button unlit: its icon and word in the quiet ink, nothing struck through. Lit, in full ink. */

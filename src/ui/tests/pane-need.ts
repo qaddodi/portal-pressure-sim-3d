@@ -43,7 +43,10 @@ const ROW = {
   gap: 8,
   /** Pressure: the legend row (12 px type, one line) and the strip of three readings (label 12/1.3, value 24/1.15, note 15 + two 1 px gaps) */
   legend: 18, strip: 16 + 28 + 15 + 2,
-  /** Doppler: the mode row (34), and the report under the spectrum: direction and pattern, the speed row, three rows of numbers (24 each) */
+  /** Doppler: the mode row (34), and the report under the spectrum: direction and pattern, the speed row, three rows of numbers (24 each).
+   *  As the switch above: the figure the captures were checked against. The head is now the display's Seg (--hit + 6, 50 on touch) and the figures 8 + 3 x 24 = 80 (the strip stands in the
+   *  monitor), 8 px more than these in all: the spectrum under it takes the difference (its floor is 100 px in a short pane, app-09-tests.css), so the sheet's stops do not move
+   *  (instrument-layout.md: the Doppler is unchanged; tests/sheet-detents.test.ts). */
   mode: 34, report: 88,
   /** HVPG: the Measure bar, its button 40 px high and a 2 px frame */
   bar: 44,
