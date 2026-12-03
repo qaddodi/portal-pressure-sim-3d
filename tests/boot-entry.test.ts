@@ -30,7 +30,7 @@ test('the walk sees the app (it is not vacuous)', () => {
 
 test('the boot entry does not statically import the debug pages, the charts gallery or the chart registry', () => {
   // the few lines of each that decide whether to fetch the rest stay in the entry
-  const stubs = new Set(['src/ui/debug/mount.ts', 'src/ui/debug/flags.ts', 'src/ui/debug/gate.ts', 'src/ui/debug/caught.ts', 'src/ui/charts/gallery/mount.tsx',
+  const stubs = new Set(['src/ui/debug/mount.ts', 'src/ui/debug/flags.ts', 'src/ui/debug/gate.ts', 'src/ui/debug/caught.ts',
     'src/debug/shader-guard.ts', 'src/debug/shader-fail.ts', 'src/debug/gl-ref.ts',
     'src/ui/debug/packet/state.ts', 'src/debug/look-hook.ts']);   // (the state link's pure cleaning, which the share link uses: 139 lines, imports only a type)
   const limit = (s: string) => (s === 'src/ui/debug/packet/state.ts' ? 13000 : 8000);   // (flags.ts is the table of every ?flag, rows of id, group, gate: what each means is prose in flag-meanings.ts, which the entry never loads, so the stub does not grow with the words)

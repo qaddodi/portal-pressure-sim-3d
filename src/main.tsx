@@ -47,7 +47,6 @@ import { warmLater } from './boot/warm.ts';
 import { buildSceneSliced } from './scene/api.ts';
 import { wireScene } from './scene/Stage.tsx';
 import { nextTask } from './clock/idle.ts';
-import { mountCharts } from './ui/charts/gallery/mount.tsx';
 import { mountTrials } from './ui/trials/mount.tsx';
 import { mountA11y } from './ui/a11y/mount.ts';
 import { installCrashNet } from './boot/crash-net.ts';
@@ -111,7 +110,7 @@ async function start() {
   if (flagOn('gl')) void import('./debug/gl-check.tsx').then((m) => m.mountGl());   // ?gl: every shader program, compiled on this device (WP10)
   if (DEBUG) {
     void mountDebug();   // ?watch / ?debug / ?audit on the preview copy only (batch B14)
-    if (isPreview()) { mountCharts(); mountTrials(); }   // ?charts: the charts gallery (batch B10); ?trials: the Trials pane on its own (batch B12; the Tests card mounts the same pane)
+    if (isPreview()) { mountTrials(); }   // ?trials: the Trials pane on its own (batch B12; the Tests card mounts the same pane)
   }
   registerPwa();   // offline: after the first picture, once the page is idle (src/pwa/register.ts)
   warmLater();     // a talk's charts are read in once the page is idle (src/boot/warm.ts)

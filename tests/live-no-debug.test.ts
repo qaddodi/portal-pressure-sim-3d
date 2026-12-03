@@ -20,9 +20,9 @@ test('every debug tool main.tsx opens is behind DEBUG', () => {
     // (the line itself, or the `if (DEBUG && …) {` line just above it)
     for (const [l, i] of at) assert.match(`${lines[i - 1]}\n${l}`, /DEBUG &&/, `${t} is opened without DEBUG: ${l.trim()}`);
   }
-  // mountDebug, mountCharts and mountTrials sit inside one `if (DEBUG) {` block
-  const block = /if \(DEBUG\) \{[\s\S]*?mountDebug\(\)[\s\S]*?mountCharts\(\)[\s\S]*?mountTrials\(\)[\s\S]*?\n  \}/.exec(main);
-  assert.ok(block, 'mountDebug, mountCharts and mountTrials must be inside if (DEBUG) { }');
+  // mountDebug and mountTrials sit inside one `if (DEBUG) {` block
+  const block = /if \(DEBUG\) \{[\s\S]*?mountDebug\(\)[\s\S]*?mountTrials\(\)[\s\S]*?\n  \}/.exec(main);
+  assert.ok(block, 'mountDebug and mountTrials must be inside if (DEBUG) { }');
   // what stays on the live site: ?gl
   assert.match(main, /if \(flagOn\('gl'\)\) void import\('\.\/debug\/gl-check\.tsx'\)/);
 });
@@ -33,9 +33,9 @@ test('only ?perf, ?gl and the links that open a talk, a slide, a patient or the 
 });
 
 test('on the live address the debug flags read as absent, on the preview address they read', () => {
-  const liveLoc = { search: '?inspect&joins=debug&charts', pathname: '/portal-pressure-sim-3d/', hostname: 'qaddodi.github.io' };
+  const liveLoc = { search: '?inspect&joins=debug&watch', pathname: '/portal-pressure-sim-3d/', hostname: 'qaddodi.github.io' };
   const prevLoc = { ...liveLoc, pathname: '/portal-pressure-sim-3d/preview/' };
-  for (const id of ['inspect', 'charts']) { assert.equal(flagOn(id, liveLoc), false, `?${id} on live`); assert.equal(flagOn(id, prevLoc), true, `?${id} on preview`); }
+  for (const id of ['inspect', 'watch']) { assert.equal(flagOn(id, liveLoc), false, `?${id} on live`); assert.equal(flagOn(id, prevLoc), true, `?${id} on preview`); }
   assert.equal(flagValue('joins', liveLoc), null);
   assert.equal(flagValue('joins', prevLoc), 'debug');
   assert.equal(inspectRequested(liveLoc), false);

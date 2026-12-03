@@ -151,7 +151,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `a11y-control-name` | the screen now | Every control has a name: an icon-only button carries an aria-label (WCAG 4.1.2) | `src/ui/shell/TopBar.tsx` |
 | `a11y-colour-cue` | the screen now | Colour is never the only cue: every value shown by colour also has a number, an arrow, a dash pattern or a word (WCAG 1.4.1; docs/accessibility.md) | `src/ui/debug/screen/raw.ts` |
 
-**Words follow US and Baveno VIII usage** (12)
+**Words follow US and Baveno VIII usage** (13)
 
 | Rule | Looks at | Why | Owner file |
 |---|---|---|---|
@@ -165,6 +165,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `wording-preemptive` | the screen now | One spelling: preemptive, as in the talks | `src/decks/` |
 | `wording-child-pugh` | the screen now | One spelling: Child–Pugh with an en dash, as in the talks | `src/decks/` |
 | `wording-could-not` | the screen now | Notes talk to "you", with contractions: "couldn’t", "didn’t" (HUMANIZED-DESIGN section 4) | `src/decks/` |
+| `wording-red-wale` | the screen now | One term: red wale marks (owner, 3 Dec 2026) | `src/decks/` |
 | `wording-no-number` | the screen now | A value that was never worked out never reaches the page (production) | `src/decks/` |
 | `wording-open-token` | the screen now | A {token} the page did not fill never reaches the page (production) | `src/decks/` |
 <!-- /generated -->
@@ -265,7 +266,6 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?only` | preview and local run | Pages | The Phone check or the Sweep: just these journeys or specimens (comma list). |
 | `?steps` | preview and local run | Pages | The Phone check: steps=0 leaves out the per-step rows. |
 | `?fresh` | preview and local run | Pages | The Phone check: fresh=1 forgets a walk the browser was part way through. |
-| `?charts` | preview and local run | Pages | The charts gallery (src/ui/charts/gallery). |
 | `?script` | everywhere | Open | Open this deck (with ?slide=N). |
 | `?slide` | everywhere | Open | Open this slide of ?script. |
 | `?preset` | everywhere | Open | Open this patient preset. |

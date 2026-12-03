@@ -68,7 +68,6 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   noglass:
     "The self-test: noglass=1 turns the frosted-glass blur off for the run (html[data-noglass]), so a second run shows what the glass costs the talk-open "
     + "frame rate.",
-  charts: "The charts gallery (src/ui/charts/gallery).",
   zoom2d:
     "Card zoom, drawn flat (zoom2d=1): while a card is zoomed its carrier holds a flat translate (no translate3d), the cards wear a solid fill with no blur behind them, "
     + "and nothing is pinned to its own layer, so Safari draws the scaled card as a plain 2D layer. "
