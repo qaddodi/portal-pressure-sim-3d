@@ -251,9 +251,7 @@ export class OrganLayer {
   private readonly sat = new Eased(1, 0.42);
   private readonly blood = new Eased(0, 0.6);
   /** How much of the scarred liver's nodules shows: 1 when its texture was ready when asked for, eased in from 0 when it was not (laid in a few ms a frame, never all inside one). */
-  private readonly nodIn = new Eased(1, 0.35);
   /** The scarred liver's texture is being laid (a scarred liver was asked for before the idle slots had finished it). */
-  private nodWait = false;
   /** how far the pool's ripples stand (0..1): they come in with the bleed and ease out when it stops (a little slower than the pool's colour, so the surface calms as the blood leaves) */
   private readonly ripple = new Eased(0, 0.9);
   /** how full the pool of blood stands in the stomach (poolFill of the blood lost; it keeps its level while it fades) */
@@ -398,8 +396,16 @@ export class OrganLayer {
     this.uDepth.value = this.depthE.value;
     const t = this.body;
     if (!t) { if (this.dirtyColours) { this.paint(); this.dirtyColours = false; } return eased; }
-    const inst = this.instant; this.instant = false;
+    const inst = this.instant;
     let moving = false;
+    // (a scarred liver whose texture the idle slots have not finished: the texture is laid a few ms a frame and the liver's own
+    //  ease starts when it is whole, so the scars arrive by the morph they always had and no frame pays for the texture)
+    const lv = this.byId.get('liver');
+    if (lv && liverSurface(t.cirrhosis).nod > 0.004 && lv.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv, NOD_STEP_MS)) {
+      this.dirtyColours = true;
+      return true;
+    }
+    this.instant = false;
     moving = this.liverFollow.follow(t, dt, inst) || moving;
     const ls = this.liverFollow.shown;
     const liver = this.byId.get('liver');
@@ -421,7 +427,6 @@ export class OrganLayer {
     moving = this.dimmed.to(this.grey ? LENS_GREY.dim : 1, dt, inst) || moving;
     moving = this.figureDimE.to(this.figureDimGoal, dt, inst) || moving;
     moving = this.sat.to(this.grey ? LENS_GREY.sat : 1, dt, inst) || moving;
-    moving = this.nodIn.to(this.nodWait ? 0 : 1, dt, inst) || this.nodWait || moving;
     moving = this.blood.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
     if (t.bleed.active) moving = this.pool.to(poolFill(t.bleed.total), dt, inst) || moving;
     moving = this.ripple.to(t.bleed.active ? 1 : 0, dt, inst) || moving;
@@ -460,13 +465,13 @@ export class OrganLayer {
   private shrinkWas = NaN;
   /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built):
   *  the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */
-  private layNodTexture(o: CelObject): void {
+  private layNodTexture(o: CelObject, ms: number): boolean {
     const bk = this.liverBake ??= new LiverBake();
-    if (!bk.step(NOD_STEP_MS)) { this.nodWait = true; this.nodIn.value = 0; this.dirtyColours = true; return; }
+    if (!bk.step(ms)) return false;
     const tex = new DataTexture(bk.out, TEX_PW, TEX_PH);
     tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
     o.toon.uniforms.nodTex!.value = tex;
-    this.nodWait = false;
+    return true;
   }
   private paint(): boolean {
     const p = this.palette;
@@ -479,10 +484,9 @@ export class OrganLayer {
       const s: OrganState = { ...PLAIN, sat: this.sat.value, dim: this.dimmed.value * this.figureDimE.value, quiet: this.quiet };
       if (id === 'liver') {
         const ls = this.liverFollow.shown, nod = liverSurface(ls.cirrhosis).nod;
-        // (a scarred liver whose texture the idle slots have not finished: it is laid a few ms a frame,
-        //  the nodules easing in once it is there. It was finished inside the first frame that showed them: 0.8 s on a phone)
-        if (nod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) this.layNodTexture(o);
-        s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = nod * this.nodIn.value;
+        // (update() holds the ease until the texture is whole; this finishes it only for a paint that did not come through there)
+        if (nod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) this.layNodTexture(o, Infinity);
+        s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = nod;
       }
       if (id === 'spleen') s.ghost = this.ghost.value;
       const st = ORGAN_STYLE[id]!, og = p.organs.tones[st.og];
