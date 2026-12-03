@@ -29,5 +29,26 @@ Mohammad, 24 Nov 06:31 UTC: slide 7 stays in the lobule and "even slide 11 is no
 - Not yet seen on screen. Known cost: building the twin is one task (about 1.5 s in node software GL).
 
 
+## Then and now (3 Dec 2026)
+Mohammad, 3 Dec, from the camera-depth mocks (`/mnt/project-files/camera-depth-mocks-3dec/`, Set B): split view as "then and now" on **Meso-Rex and Cause treated**. Recompensation 1 against 11 dropped: the two figures look alike (HVPG 11.2 against 11.0), so the split teaches little there.
+
+**Built.**
+- A split slide may name an earlier slide of its talk: `split: { label, against, with: '<slide id>' }` (`src/decks/split-slides.ts`). The left figure is then that slide's patient, from that slide's own recorded state, the one its cards print and the figure eased to (`decks/hp/calc.ts` results; `src/ui/deck/split-then.ts`, `scene/twin/twin.ts recordedFrame`): the network's pressures, flows and widths (the fingerprint's `at`), the varices and stiffness (the fingerprint), the spleen's and ascites' volumes, bands and bleed (the snapshot), and the slide's parameters for the disease drawn. Nothing typed, nothing worked out again. Without `with` the left figure is the healthy liver exactly as before. While the earlier state is not in yet the slide shows no split (never the healthy liver in its place) and asks again when it arrives.
+- `SPLIT` (`src/decks/overlay.ts`): Meso-Rex 8 (`months`) with Meso-Rex 1 (`child`), names "Chronic PVT" (left) and "Months later" (right); Cause treated 3 (`year2`) with Cause treated 1 (`before`), names "Before treatment" and "Two years after cure". Each name is cut from the slide's own title (Meso-Rex 1 "Chronic PVT explains the child's variceal bleed", Meso-Rex 8 "Months later spleen size decreases ...", Cause treated 1 "... before treatment", Cause treated 3 "Two years after cure, ..."); a test reads them there.
+- The three defects the mock showed, fixed for every split (`src/scene/twin/fit.ts`):
+  1. *The left figure cut straight down the middle.* Root cause: each half was fitted to the slide's shot, which holds the slide's subject (on Meso-Rex 8 the splenic and portal veins), while the figure drawn round it (liver, stomach, spleen, bowel) reaches well past it. In a whole room the overhang falls under the cards; in the split each figure is drawn only in its own region, so whatever crossed the cut was sliced off on a straight line. Each half now frames its whole drawn figure across (the organs' silhouette Fit frames) with the slide's subject, aimed at their middle, held at the front and at both angles of the turn, and the slide's own frame up and down (`splitShot`). The page's camera takes the same frame while the twin stands (`splitShotFor`, scene/api.ts goTo) and goes back to the slide's own shot in the whole room when the twin is let go.
+  2. *The names at the very top of the screen.* Each name now stands over its own figure, centred on its half, 10 px above the top of the frame that half fits, and never above the room (`nameOver`).
+  3. *Meso-Rex 8's spleen cut.* Its frame (splenic + portal, overlay/frames.ts) holds the spleen up and down; across, each half now holds the whole figure, so the spleen stands whole in both halves on Mac, iPad and iPhone rooms.
+- Tests: `tests/split-then.test.ts` (the left figure is the named slide's record, number for number; the names are the slides' words; no figure reaches the cut at the front or through the turn on three screens; the spleen whole in both halves; the names over their own figures; no `with` is the healthy liver).
+
+**Approved traits touched.**
+- *Each has its name above it*: kept, and now literally over its own figure rather than at the top of the room (the trait's intent; the mock showed the old place read as detached).
+- *Two livers side by side in the slide's free room*: kept. Each half is framed wider than the slide's own subject (the whole figure across), so the two figures are drawn smaller than the mock's (about 0.8 of it on a Mac: the whole figure across in place of the subject), and whole.
+- *Healthy on the left*: on a then-and-now slide the left figure is the earlier slide's patient (his pick). Every other split keeps the healthy liver.
+- The turn (-49, +49, front, eased) is unchanged; it now turns about the middle of the whole figure, at one zoom from start to end.
+
+**Not yet seen on screen.** Built and pinned by node tests only; no browser run.
+
+
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).

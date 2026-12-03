@@ -56,10 +56,10 @@ test('the turn goes toward the patient\'s left, then the other way, then home', 
   assert.ok(Math.abs((b! - a!) / 2 - (49 * Math.PI) / 180) < 1e-9);
 });
 
-test('no slide shows the split now (HVPG 7 and 11 were taken off, 24 Nov), and a slide that is added names a slide the deck has', () => {
+test('HVPG 7 and 11 stay off the split (24 Nov); the slides that show it are Meso-Rex 8 and Cause treated 3 (3 Dec, then and now: tests/split-then.test.ts)', () => {
   assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'presin')), null);
   assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'heart')), null);
-  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k), []);
+  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), ['cause-treated/year2', 'meso-rex/months']);
 });
 
 test('with no twin up the page keeps its whole room and leaving is harmless', () => {

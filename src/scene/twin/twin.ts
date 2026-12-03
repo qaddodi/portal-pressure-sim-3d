@@ -9,6 +9,7 @@ import { fixedSource } from '../model-source.ts';
 import { CelScene } from '../scene.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Region } from './region.ts';
+import { VARIX_NONE_MM } from '../../engine/hales/portal/metrics.js';
 
 /** What the engine's `healthyProfile` answers: the healthy patient at rest. */
 export interface HealthyProfile { P: ArrayLike<number>; Q: ArrayLike<number>; D: ArrayLike<number>; metrics?: unknown }
@@ -23,6 +24,42 @@ export function healthyFrame(h: HealthyProfile): EngineFrame {
   };
 }
 
+/** A slide's recorded state as a talk keeps it (decks/hp/calc.ts, the engine's `seqStep`): its fingerprint (with the network's shown pressures, flows and widths), its snapshot and its parameters. */
+export interface RecordedState {
+  fp?: { at?: { P: ArrayLike<number>; Q: ArrayLike<number>; D: ArrayLike<number> } | null; [k: string]: unknown } | null;
+  snap?: unknown;
+  params?: unknown;
+}
+/** What the twin shows of an earlier slide ("then and now", 3 Dec): the frame and the parameters it draws, and which slide it is. */
+export interface ThenPatient { key: string; frame: EngineFrame; params: unknown }
+
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+
+/** An earlier slide's recorded state as the frame a scene reads. Every number is the record's own: the network (P, Q, D) is the fingerprint's `at`, the readings the figure
+ *  draws (the varices, the stiffness) are the fingerprint's, and the slow state (the spleen's and the ascites' volume), the bands and a bleed are the snapshot's.
+ *  Nothing is worked out again. Null when the record has no network. */
+export function recordedFrame(r: RecordedState | null | undefined): EngineFrame | null {
+  const fp = r?.fp, at = fp?.at;
+  if (!fp || !at?.P || !at.Q || !at.D) return null;
+  const snap = (r!.snap ?? {}) as { slow?: unknown; bands?: unknown; bleed?: unknown };
+  const bands = num(snap.bands) ?? 0;
+  const vx = num(fp.varix), gv = num(fp.gv);
+  const metrics: EngineFrame['metrics'] = {
+    hvpg: num(fp.hvpg) ?? 0, whvp: num(fp.whvp) ?? 0, fhvp: num(fp.fhvp) ?? 0, ppg: num(fp.ppg), pv: num(fp.pv), lsm: num(fp.lsm), ssm: num(fp.ssm),
+    // (present: the engine's own rule, metrics.js varixPresent: seen from VARIX_NONE_MM, or banded)
+    varix: { d: vx, present: (vx ?? 0) >= VARIX_NONE_MM || bands > 0, redWale: fp.redWale === true },
+    gastricVarix: { d: gv, present: (gv ?? 0) >= VARIX_NONE_MM },
+  };
+  const P = Float32Array.from(at.P), Q = Float32Array.from(at.Q), D = Float32Array.from(at.D);
+  const frame: EngineFrame & { slow?: unknown; bands?: number; bleed?: unknown } = {
+    type: 'frame', changed: true, gen: 0, jump: false, t: 0, day: 0, clockS: 0, running: true, speed: 1, clock: 'hemo',
+    pulsing: false, morphing: false, settling: false, phase: 0, P, Pf: P, Q, Qf: Q, ext: new Float32Array(0), D,
+    metrics, events: [], paramsRev: 0,
+    ...(snap.slow ? { slow: snap.slow } : {}), bands, ...(snap.bleed ? { bleed: snap.bleed } : {}),
+  };
+  return frame;
+}
+
 let alive = 0;
 /** How many twins are built now (a test pins that leaving a split slide takes this back to zero). */
 export const liveTwins = (): number => alive;
@@ -34,9 +71,10 @@ export class Twin {
   private version = 0;
   private gone = false;
 
-  constructor(frame: EngineFrame, reference: HealthyRef | null, opts: { look: LookId; phone: boolean }) {
+  /** `params`: the patient's parameters, for the disease the figure draws (null: the healthy liver, which has none). */
+  constructor(frame: EngineFrame, reference: HealthyRef | null, opts: { look: LookId; phone: boolean }, params: unknown = null) {
     alive++;
-    this.source = fixedSource(frame, null, reference);   // (null parameters: the healthy patient has no disease to draw)
+    this.source = fixedSource(frame, params, reference);
     this.scene = new CelScene({ look: opts.look, phone: opts.phone, source: this.source });
     this.scene.bindData(this.data.texture);
   }

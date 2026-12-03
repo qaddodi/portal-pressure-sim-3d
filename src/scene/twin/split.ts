@@ -12,14 +12,18 @@ import type { Room } from '../camera/room.ts';
 import { SHOTS, type Shot, type ShotName } from '../camera/shots.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
 import type { CelScene } from '../scene.ts';
+import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { cutShare, halveRoom, type Region } from './region.ts';
-import { Twin, healthyFrame, type HealthyProfile } from './twin.ts';
+import { Twin, healthyFrame, type HealthyProfile, type ThenPatient } from './twin.ts';
+import { nameOver, splitShot, NAME_EDGE, SWEEP_DEG } from './fit.ts';
 
 /** The host's answer to `healthyProfile`. */
 interface HealthyReply { type: 'healthy'; reqId: number; P: number[]; Q: number[]; D: number[]; metrics?: unknown; [k: string]: unknown }
-export interface SplitWords { left: string; right: string }
-/** What the labels over the two figures read: where they stand (CSS px) and the words; `on` eases their opacity. */
-export const useSplitUi = create<{ on: boolean; left: string; right: string; lx: number; rx: number; y: number }>(() => ({ on: false, left: '', right: '', lx: 0, rx: 0, y: 0 }));
+/** What a slide asks of the split: the two names, and the earlier slide's patient the left figure shows ("then and now"; absent or null: the healthy liver). */
+export interface SplitWords { left: string; right: string; then?: ThenPatient | null }
+/** What the labels over the two figures read: where each stands (CSS px: its middle across, its top) and the words; `on` eases their opacity. */
+export interface SplitUi { on: boolean; left: string; right: string; lx: number; ly: number; rx: number; ry: number }
+export const useSplitUi = create<SplitUi>(() => ({ on: false, left: '', right: '', lx: 0, ly: 0, rx: 0, ry: 0 }));
 
 /** The wipe that brings the twin in: the cut sweeps from the left edge to its place, so the page's figure is never cut at once (no pop). */
 export const WIPE_MS = 700;
@@ -47,22 +51,31 @@ export const splitActive = (): boolean => twin !== null && !twin.disposed && hos
 export function splitWant(w: SplitWords | null): void {
   if (!host) return;
   if (!w) { leaveSplit(); return; }
+  // (another patient on the left, a second "then" slide: the twin is let go and made again for it; the words alone only change the names)
+  const thenKey = (x: SplitWords | null) => x?.then?.key ?? null;
+  if (words && thenKey(words) !== thenKey(w) && (twin || building || job)) leaveSplit();
   const changed = !words || words.left !== w.left || words.right !== w.right;
   words = w;
   if (twin && !twin.disposed) { if (changed) showLabels(); return; }
   if (building || job || !host.scene.post.on) return;   // (the twin is drawn into the figure's anti-aliasing target: without that pass the page keeps the whole canvas)
   building = true;
   const gen = ++fetchGen;
+  // an earlier slide's patient: its recorded state is in hand, so the twin waits only for a quiet slot
+  const then = w.then;
+  if (then) {
+    job = whenQuiet(() => { job = null; building = false; if (gen === fetchGen && host && words) enter(then.frame, then.params); return true; }, { tag: 'split-twin', budgetMs: 40 });
+    return;
+  }
   // the healthy patient at rest from the live host (a read: it touches no state), then the twin is made in a quiet slot, never inside a frame
   void engine().request<HealthyReply>({ type: 'healthyProfile' }).then((h) => {
     if (gen !== fetchGen || !host || !words) { building = false; return; }
-    job = whenQuiet(() => { job = null; building = false; if (gen === fetchGen && host && words) enter(h); return true; }, { tag: 'split-twin', budgetMs: 40 });
+    job = whenQuiet(() => { job = null; building = false; if (gen === fetchGen && host && words) enter(healthyFrame(h), null); return true; }, { tag: 'split-twin', budgetMs: 40 });
   }, () => { building = false; });
 }
 
-function enter(h: HealthyProfile): void {
+function enter(frame: EngineFrame, params: unknown): void {
   if (!host) return;
-  twin = new Twin(healthyFrame(h), patient.reference, { look: host.look(), phone: host.phone() });
+  twin = new Twin(frame, patient.reference, { look: host.look(), phone: host.phone() }, params);
   const { w, h: hh } = host.stage();
   twin.resize(w, hh);
   const t = twin;
@@ -72,8 +85,9 @@ function enter(h: HealthyProfile): void {
   offClock = clock.on('camera', (f) => { if (twin && twin.step(f.time)) clock.invalidate('twin'); if (wipeAt >= 0) { if (f.time - wipeAt < WIPE_MS) clock.invalidate('twin-wipe'); else wipeAt = -2; } }, 1);
   if (last) applyCamera(last.shot, last.room, last.ms);
   else if (lastRoom) applyRoom(lastRoom);
-  // (the page's figure glides into the right half as the cut sweeps in, in the same time)
-  if (lastRoom) host.scene.setRoom(halveRoom(lastRoom).main, clock.now(), WIPE_MS, false, true, easeArrive);
+  // (the page's figure glides into the right half as the cut sweeps in, in the same time, framed as a half frames it: fit.ts splitShot)
+  if (last && lastRoom) host.scene.goTo(splitShot(last.shot), halveRoom(lastRoom).main, clock.now(), WIPE_MS, easeArrive);
+  else if (lastRoom) host.scene.setRoom(halveRoom(lastRoom).main, clock.now(), WIPE_MS, false, true, easeArrive);
   showLabels();
   startSweep();
   clock.invalidate('twin-built');
@@ -88,10 +102,13 @@ function currentAt(): number {
   return target * easeArrive(k);
 }
 
+/** Each name over its own figure (3 Dec: they stood at the room's top, far above figures that sit low): just above the top of the frame its half fits, never above the room. */
 function showLabels(): void {
   if (!host || !words || !lastRoom) { useSplitUi.setState({ on: false }); return; }
-  const r = halveRoom(lastRoom);
-  useSplitUi.setState({ on: true, left: words.left, right: words.right, lx: r.twin.x + r.twin.w / 2, rx: r.main.x + r.main.w / 2, y: lastRoom.y });
+  const r = halveRoom(lastRoom), { w, h } = host.stage();
+  const over = (room: Room) => (last ? nameOver(splitShot(last.shot), room, w, h) : { x: room.x + room.w / 2, y: room.y + NAME_EDGE });
+  const a = over(r.twin), b = over(r.main);
+  useSplitUi.setState({ on: true, left: words.left, right: words.right, lx: a.x, ly: a.y, rx: b.x, ry: b.y });
 }
 
 /** The rooms the two cameras are fitted to while the split is up; the page's own room otherwise. */
@@ -104,12 +121,15 @@ function roomsFor(room: Room): { main: Room; twin: Room | null } {
 function applyCamera(shot: ShotName | Shot, room: Room, ms: number | undefined): void {
   if (!twin || twin.disposed) return;
   const r = halveRoom(room);
-  twin.scene.goTo(shot, r.twin, clock.now(), ms);
+  twin.scene.goTo(splitShot(shot), r.twin, clock.now(), ms);
 }
 function applyRoom(room: Room, ms?: number, ease?: (k: number) => number): void {
   if (!twin || twin.disposed) return;
   twin.scene.setRoom(halveRoom(room).twin, clock.now(), ms, false, true, ease ?? null);
 }
+
+/** The shot the page's camera takes: as a half frames it while the twin stands beside it (fit.ts), else the shot itself. */
+export function splitShotFor(shot: ShotName | Shot): ShotName | Shot { return twin && !twin.disposed ? splitShot(shot) : shot; }
 
 /** The page's `goTo`, asked what room to use and told the shot: with the split up the page's scene takes the right half of the room and the twin the left, the same shot and time. */
 export function splitGoTo(shot: ShotName | Shot, room: Room, ms: number | undefined): Room {
@@ -133,6 +153,8 @@ export function splitPhone(phone: boolean): void { twin?.scene.setPhone(phone); 
 
 /** Leaving the slide: the page's scene has all of the canvas again, the twin is let go. Safe at any time, any number of times. */
 export function leaveSplit(): void {
+  // (the page's camera had the right half and the half's frame: it goes back to the slide's own shot in the whole room, from where it is; a slide's own move after this retargets it)
+  if (twin && !twin.disposed && host && last && lastRoom) host.scene.goTo(last.shot, lastRoom, clock.now(), WIPE_MS, easeArrive);
   cancelSweep(); fetchGen++; words = null; building = false;
   job?.cancel(); job = null;
   offClock?.(); offClock = null;
@@ -144,7 +166,10 @@ export function leaveSplit(): void {
 }
 
 /** For tests: the twin made at once, without the engine or a quiet slot. */
-export const splitEnterNow = (h: HealthyProfile, w: SplitWords): void => { words = w; enter(h); };
+export const splitEnterNow = (h: HealthyProfile, w: SplitWords): void => { words = w; if (w.then) enter(w.then.frame, w.then.params); else enter(healthyFrame(h), null); };
+
+/** For tests: the patient the twin shows now (its frame and parameters), null with none. */
+export const splitTwinPatient = (): { frame: EngineFrame | null; params: unknown } | null => (twin && !twin.disposed ? { frame: twin.source.frame(), params: twin.source.params() } : null);
 
 /** For tests: the state without the page. */
 export const splitDebug = (): { twin: boolean; building: boolean; job: boolean } => ({ twin: twin !== null, building, job: job !== null });
@@ -155,7 +180,7 @@ export function splitMainRoom(room: Room): Room { return twin && !twin.disposed 
 // The turn (the mock's three frames: about 49 degrees toward the patient's left, front, 49 the other way): both cameras are sent to the same turned shot together, in the same time, so the two
 // livers turn as one. It plays once after the twin has come in and the page's own move has landed, then rests at the front; any camera call from the slide cancels what is left of it, and a viewer who
 // asks for reduced motion gets the front only.
-export const SWEEP_DEG = 49;
+export { SWEEP_DEG };
 export const LEG_MS = 2000;
 const SWEEP_AFTER_MS = WIPE_MS + 500;
 
@@ -173,7 +198,9 @@ function startSweep(): void {
   yaws.forEach((yaw, i) => {
     sweepTimers.push(clock.after(() => {
       if (!host || !twin || twin.disposed) return;
-      const turned: Shot = i === yaws.length - 1 ? base : { ...base, yaw };
+      // (both figures as a half frames them: the front's frame, turned, so the turn is one zoom from start to end)
+      const front = splitShot(base);
+      const turned: Shot = i === yaws.length - 1 ? front : { ...front, yaw };
       const r = halveRoom(room);
       twin.scene.goTo(turned, r.twin, clock.now(), LEG_MS);
       host.scene.goTo(turned, r.main, clock.now(), LEG_MS);

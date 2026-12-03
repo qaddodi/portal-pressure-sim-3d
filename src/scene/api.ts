@@ -32,7 +32,7 @@ import type { BloodChoice } from './blood/options.ts';
 import type { Gestures } from './gesture/controller.ts';
 import { DIVE_BODY_MS, diveMs } from './camera/dive.ts';
 import { createFrameQueue } from './gesture/frame-queue.ts';
-import { splitGoTo, splitMainRoom, splitSetRoom } from './twin/split.ts';
+import { splitGoTo, splitMainRoom, splitSetRoom, splitShotFor } from './twin/split.ts';
 
 /** The vessel picked in free play (topology edge ID), for the data card. */
 export const usePick = create<{ picked: string | null }>(() => ({ picked: null }));
@@ -89,7 +89,9 @@ export const sceneApi = {
   goTo(shot: ShotName | Shot, room: Room, ms?: number, ease?: (k: number) => number): void {
     gesturesRef.current?.handsOff();   // a new shot ends what the hand started: its zoom and pan come home with the move
     const ms2 = ms ?? cel.rig.moveMs('hand', shot);
-    cel.goTo(shot, splitGoTo(shot, room, ms2), clock.now(), ms2, ease);   // (the split orbit: the right half of the room while a twin stands beside it)
+    // (the split orbit: the right half of the room while a twin stands beside it, framed as a half frames its figure, twin/fit.ts)
+    const half = splitGoTo(shot, room, ms2);
+    cel.goTo(splitShotFor(shot), half, clock.now(), ms2, ease);
     clock.invalidate('shot');
   },
   /** Follow a world point with the camera's aim, smoothly and without restarting any move (the catheter's tip on its way in); null stops. */

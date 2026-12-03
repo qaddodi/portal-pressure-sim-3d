@@ -38,9 +38,13 @@ export const OVERLAY_FIELDS = ['also', 'frame', 'scores', 'split', 'interact'] a
  *  sinusoidal pressure problem carries a prehepatic clot (owner, 25 Nov). */
 const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 
-// The split orbit's slides (empty since 24 Nov: Mohammad took it off HVPG slide 7, which stays in the lobule, and slide 11, "not a good use of Split View").
-// Add a line `'deck/slide': { label, against }`.
-const SPLIT: Readonly<Record<string, SplitSlide>> = {};
+// The split orbit's slides (Mohammad took it off HVPG slides 7 and 11 on 24 Nov). Add a line `'deck/slide': { label, against }`, with `with: '<earlier slide id>'` for "then and now".
+// Then and now (Mohammad, 3 Dec, "Meso-Rex and Cause treated"): the left figure is the talk's first slide's patient. The words are the slides' own (tests/split-then.test.ts reads them in the
+// slides' titles): Meso-Rex 1 "Chronic PVT explains the child's variceal bleed", 8 "Months later spleen size decreases ..."; Cause treated 1 "... before treatment", 3 "Two years after cure, ...".
+const SPLIT: Readonly<Record<string, SplitSlide>> = {
+  'meso-rex/months': { against: 'Chronic PVT', label: 'Months later', with: 'child' },
+  'cause-treated/year2': { against: 'Before treatment', label: 'Two years after cure', with: 'before' },
+};
 
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */
 const INTERACT: Readonly<Record<string, Interact>> = {};
