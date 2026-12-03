@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { useSettings } from '../../state/settings.ts';
-import { perfText } from '../perf/text.ts';
+import { perfText } from '../perf/mount.ts';
 import { Button } from '../surface/Button.tsx';
 
 const report = perfText;
