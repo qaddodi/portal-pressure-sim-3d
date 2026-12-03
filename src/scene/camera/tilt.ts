@@ -254,11 +254,12 @@ export class Tilt {
   reset(): void { this.yaw = 0; this.pitch = 0; this.unit = null; this.woke = null; this.last = -1; }
 
   /** One frame: eases toward the target for the input as locked or not. Returns true while it has not arrived (another frame is needed).
-   *  Reduce Motion, or the switch off with nothing left to undo, never eases: it is square at once. */
+   *  Reduce Motion is square at once. The switch off eases what is left home on TILT_TAU_OUT, as any other return to square (C-16, 3 Dec review: it snapped up to 7.5 degrees in a frame). */
   step(now: number, on: boolean, reduce: boolean, locked: boolean): boolean {
     const dt = this.last < 0 ? 16 : clamp(now - this.last, 0, 100);
     this.last = now;
-    if (reduce || !on) { this.yaw = 0; this.pitch = 0; this.last = -1; return false; }
+    if (reduce || (!on && this.yaw === 0 && this.pitch === 0)) { this.yaw = 0; this.pitch = 0; this.last = -1; return false; }
+    if (!on) this.unit = null;
     const t = tiltTarget(this.unit, on, reduce, locked, this.source);
     const tau = locked || !this.unit ? TILT_TAU_OUT : TILT_TAU_IN;
     const k = 1 - Math.exp(-dt / tau);

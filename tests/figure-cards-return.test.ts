@@ -17,10 +17,11 @@ class El {
 }
 (globalThis as unknown as { document: unknown }).document = { createElement: (t: string) => new El(t), createElementNS: (_n: string, t: string) => new El(t) };
 
+// (since 3 Dec, C-01, a tag rides a picture that glides; only a cut, a point that jumps more than FOLLOW_JUMP px in a frame, takes it out: the cut here jumps it 100 px every frame)
 test('a step number that faded out with the picture and came back is lit again: its root is never left at opacity 0', () => {
   let t = 0, moving = false;
   const deps: CardDeps = {
-    project: (_p, out) => { out.x = 200; out.y = 300; return out; }, cameraMoving: () => moving, view: () => ({ x0: 0, y0: 56, x1: 390, y1: 800 }), blockers: () => [],
+    project: (_p, out) => { out.x = 200 + (moving && Math.round(t / 16) % 2 ? 100 : 0); out.y = 300; return out; }, cameraMoving: () => moving, view: () => ({ x0: 0, y0: 56, x1: 390, y1: 800 }), blockers: () => [],
     vp: () => ({ w: 390, h: 844, safe: { top: 0, right: 0, bottom: 0, left: 0 } }) as never, measure: (s: string, size: number) => s.length * size * 0.56, now: () => t, organEnds: () => false,
     lobule: () => null, lobuleRing: () => null, circuit: () => null,
   };

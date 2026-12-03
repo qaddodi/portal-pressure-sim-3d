@@ -26,11 +26,14 @@ export const handMsOf = (d: number): number => Math.round(Math.min(CAM_MS_MAX, C
 /** A move's time by kind for a reach of `d` screens (not a dive). */
 export const moveMsOf = (kind: MoveKind, d: number): number => (kind === 'guided' ? slideSpanOf(d) : handMsOf(d));
 
-/** How far the camera goes on screen from shot `a` to shot `b` (the rig's reach: the pan in screens wide, the zoom with a doubling counting half a screen, combined). */
+/** How far the camera goes on screen from shot `a` to shot `b` (the rig's reach: the pan in screens, the zoom with a doubling counting half a screen, combined). Judged on both axes (C-08, 3 Dec
+ *  review): the camera's real zoom is whichever of the width and the height fits the room (room.ts effectiveDistance), so the zoom is the larger change of the two halves, and the pan is counted
+ *  in screens of the axis it runs along. Width alone timed a pure height zoom (a tall subject on a Mac or an iPad on its side) as no move at all, and the D5 hold kept a frame too short for its
+ *  subject across it. */
 export function frameReach(a: Pick<Shot, 'target' | 'half'>, b: Pick<Shot, 'target' | 'half'>): number {
-  const pan = Math.hypot(b.target[0] - a.target[0], b.target[1] - a.target[1]) / Math.max(1e-6, a.half[0] + b.half[0]);
-  const zoom = Math.abs(Math.log(Math.max(1e-6, b.half[0]) / Math.max(1e-6, a.half[0]))) / (2 * Math.LN2);
-  return Math.hypot(pan, zoom);
+  const lg = (i: 0 | 1) => Math.abs(Math.log(Math.max(1e-6, b.half[i]) / Math.max(1e-6, a.half[i])));
+  const dx = (b.target[0] - a.target[0]) / Math.max(1e-6, a.half[0] + b.half[0]), dy = (b.target[1] - a.target[1]) / Math.max(1e-6, a.half[1] + b.half[1]);
+  return Math.hypot(Math.hypot(dx, dy), Math.max(lg(0), lg(1)) / (2 * Math.LN2));
 }
 /** Two frames nearer than this (a tenth of a screen) are one picture (camera audit D5, 3 Dec): a move that small reads as a twitch, not a change of subject, and took a slide's full 800 ms. */
 export const HOLD_REACH = 0.1;

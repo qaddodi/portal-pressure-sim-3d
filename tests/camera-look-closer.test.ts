@@ -7,7 +7,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
-import { ORBIT_LIMIT, SHOTS, SHOT_MS } from '../src/scene/camera/shots.ts';
+import { ORBIT_LIMIT, SHOTS } from '../src/scene/camera/shots.ts';
+// (a glide's time comes from the one timing table now (C-12): 950 ms is longer than any hand move, so the drives below still run past the landing)
+const SHOT_MS = 950;
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { KEEP_PX, effectiveDistance, fitDistance, fullRoom } from '../src/scene/camera/room.ts';
 import type { View } from '../src/scene/gesture/ease.ts';

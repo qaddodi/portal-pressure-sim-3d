@@ -98,7 +98,7 @@ export const buildPart = scenePart<CelScene>()({
     this.look = opts.look ?? 'light';
     this.joins = opts.joins ?? joinsMode();
     this.phone = !!opts.phone;
-    this.rig = new CameraRig('title', undefined, opts.reduceMotion);
+    this.rig = new CameraRig('play', undefined, opts.reduceMotion);
 
     this.scene.add(this.body);
     this.buildWhat = 'vessels';

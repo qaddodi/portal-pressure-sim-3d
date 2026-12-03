@@ -99,7 +99,7 @@ export function surveyOf(fr: Framing, labels: readonly string[], whole: { half: 
   for (const id of labels) {
     const at = stationDot(id);
     if (!at) continue;
-    const p = fr.project([at[0], at[1], 0.03]);
+    const p = fr.project(at);
     if (!p) continue;
     const clear = Math.min(p.x - room.x, room.x + room.w - p.x, p.y - room.y, room.y + room.h - p.y);
     const row = third(p.y, room.y, room.y + room.h, ['upper', 'middle', 'lower']);
@@ -155,7 +155,7 @@ export function wireSvg(fr: Framing, o: WireOptions): string {
       out.push(`<text x="${r1(p.x)}" y="${r1(p.y)}" text-anchor="middle" font-size="${fs}" fill="#8a7a6e">${esc(name)}</text>`);
     }
     for (const id of o.labels) {
-      const at = stationDot(id), p = at ? fr.project([at[0], at[1], 0.03]) : null;
+      const at = stationDot(id), p = at ? fr.project(at) : null;
       if (!p) continue;
       const dot = Math.max(4, Math.round(vp.h / 150)), fs = Math.max(11, Math.round(vp.h / 60));
       out.push(`<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${dot}" fill="#222"/>`);

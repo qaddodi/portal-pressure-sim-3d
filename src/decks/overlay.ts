@@ -8,7 +8,7 @@
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
-import { FRAME_FIXES, HOLD, type FrameFix } from './overlay/frames.ts';
+import { FRAME_FIXES, HOLD, resolvedCam, type FrameFix } from './overlay/frames.ts';
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
@@ -80,7 +80,9 @@ export function withOverlay(c0: CopiedDeck, cut = true): CopiedDeck {
   return cut ? amendSplitPages(laid) : laid;
 }
 
-/** A slide whose frame is HOLD takes the camera the slide before it shows (its own frame when it has one), in order, so a run of held slides keeps one picture (camera audit item 17). */
+/** A slide whose frame is HOLD takes the camera the slide before it shows, in order, so a run of held slides keeps one picture (camera audit item 17). It holds the camera as the slide before
+ *  RESOLVES it (overlay/frames.ts resolvedCam: its own frame with its floor and its depth turn, or a summary table's whole figure) and that slide's view, so a HOLD after a turned slide stays turned
+ *  and one after a lobule slide stays in the lobule (C-20, 3 Dec review: it copied the cam and the floor only). */
 function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
   const out: CopiedSlide[] = [];
   for (const s of slides) {
@@ -88,8 +90,8 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
     if (f?.cam === HOLD && s.cam === f.was) {
       const p = out[out.length - 1];
       if (!p) throw new Error(`the 3D overlay holds "${deck}/${s.id}" on the slide before it, and it is the first slide`);
-      const own = p.frame && p.cam === p.frame.was ? p.frame : null;
-      out.push({ ...s, frame: { was: f.was, cam: own ? own.cam : p.cam, floor: own ? own.floor : 0 } });
+      const r = resolvedCam(p);
+      out.push({ ...s, ...((p.view ?? null) !== (s.view ?? null) ? { view: p.view ?? null } : {}), frame: { was: f.was, cam: r.cam, floor: r.floor, ...(r.turn ? { turn: r.turn } : {}) } });
     } else out.push(s);
   }
   return out;

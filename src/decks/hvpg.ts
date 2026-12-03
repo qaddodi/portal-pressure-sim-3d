@@ -21,8 +21,8 @@ const THREE_D: Record<string, Plate> = {
   hvpg: { shot: 'hvpg' },
 };
 
-/** The shot of the title stop (the whole plate, settling slowly) and of the quick check (the figure stays where the result left it). */
-export const TITLE_SHOT: ShotName = 'title';
+/** The shot of the title stop: a talk's one whole-figure frame (hp/cams.ts talkWholeShot, C-07), the same as its `fit` slides and summary tables, so a talk opens and ends on one picture. */
+export { talkWholeShot as titleShot } from './hp/cams.ts';
 
 const mutable = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 

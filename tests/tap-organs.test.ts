@@ -21,7 +21,7 @@ async function scene(): Promise<CelScene> {
   const s = new CelScene();
   s.resize(900, 700);
   await organsReady; await new Promise((r) => setTimeout(r, 0));
-  s.goTo('title', room, 0, 0);
+  s.goTo('play', room, 0, 0);
   s.update(0); s.update(1000);
   s.scene.updateMatrixWorld(true);
   return s;

@@ -76,16 +76,24 @@ export function caudateOf(s: CopiedSlide): boolean {
   return marks.some((m) => !!m && typeof m === 'object' && named((m as { organ?: unknown }).organ));
 }
 
-export function planSlide(deck: string, s: CopiedSlide, index: number): SlidePlan {
+/** A slide's camera and the shot it lands on: the one pipeline every slide frame goes through (its own `frame` fix or HOLD, the stations it labels, its floor, its depth turn). The time-lapse's push
+ *  end (lapse-cam.ts) goes through it too, so a push is framed by the same rules as a slide and compared with the shot the slide really shows (C-05). */
+export function slideShot(s: CopiedSlide, camOver?: CopiedSlide['cam']): { cam: CamPlan; shot: Shot; labels: string[] } {
   // (a Circuit slide with a `zone` and no `cam` frames that zone's region: the 2D presenter's zoneCam)
   const labels = (s.labels ?? []).filter((id) => STATION_IDS.has(id));
-  const own = slideCam(s);   // (a slide whose region is far wider than its subject carries a `frame`: overlay/frames.ts)
-  const cam = camPlan(s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' ? s.zone : own.cam, s.view, labels, own.floor);
-  const view: FigureView = cam.kind === 'circuit' ? 'circuit' : cam.kind === 'lobule' ? (cam.name === 'sinusoid' ? 'sinusoid' : 'lobule') : 'body';
+  const own = camOver !== undefined ? { cam: camOver, floor: 0 } : slideCam(s);   // (a slide whose region is far wider than its subject carries a `frame`: overlay/frames.ts)
+  const turn = camOver !== undefined ? undefined : slideCam(s).turn;
+  const cam = camPlan(s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' && camOver === undefined ? s.zone : own.cam, s.view, labels, own.floor);
   const fit = camPlan("fit");
   const shot0: Shot = cam.kind === "circuit" ? (fit as Extract<CamPlan, { kind: "body" }>).shot : cam.shot;
   // (a depth turn, overlay/frames.ts FrameTurn: the camera turned about the slide's subject and framed on it)
-  const shot = own.turn && cam.kind === 'body' ? turnedShot(shot0, own.cam, own.turn) : shot0;   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
+  const shot = turn && cam.kind === 'body' ? turnedShot(shot0, own.cam, turn) : shot0;   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
+  return { cam, shot, labels };
+}
+
+export function planSlide(deck: string, s: CopiedSlide, index: number): SlidePlan {
+  const { cam, shot, labels } = slideShot(s);
+  const view: FigureView = cam.kind === 'circuit' ? 'circuit' : cam.kind === 'lobule' ? (cam.name === 'sinusoid' ? 'sinusoid' : 'lobule') : 'body';
   const scene: SceneDirective = {
     shot, lobuleCam: cam.kind === 'lobule' ? cam.name : null, view,
     lens: lensOf(s.lens), labels, terms: termList(s.terms),

@@ -75,11 +75,30 @@ test('Reduce Motion: no tilt at all and no easing, even from a tilted state', ()
   assert.equal(t.yaw, 0);
 });
 
-test('switch off: square at once, no frames asked', () => {
+// C-16 (3 Dec review): the switch off eases a tilted figure home as any return to square does (TILT_TAU_OUT), never a snap of up to 7.5 degrees in a frame; with nothing left to undo it asks for no frame.
+test('switch off: eases home with no frame step over half a degree, then square and quiet', () => {
   const t = new Tilt();
   t.set({ x: -1, y: 1 });
   for (let i = 0; i < 100; i++) t.step(i * 16, true, false, false);
-  assert.equal(t.step(5000, false, false, false), false);
+  const from = Math.hypot(t.yaw, t.pitch);
+  assert.ok(from > 0.05, `tilted ${from}`);
+  let prev = { yaw: t.yaw, pitch: t.pitch }, worst = 0, frames = 0;
+  for (let now = 1600; now < 6000; now += 16) {
+    const more = t.step(now, false, false, false);
+    worst = Math.max(worst, Math.hypot(t.yaw - prev.yaw, t.pitch - prev.pitch));
+    prev = { yaw: t.yaw, pitch: t.pitch }; frames++;
+    if (!more) break;
+  }
+  assert.ok(worst < (0.5 * Math.PI) / 180, `largest step ${((worst * 180) / Math.PI).toFixed(2)} degrees`);
+  assert.ok(frames > 5 && frames < 200, `${frames} frames`);
+  assert.equal(t.yaw, 0); assert.equal(t.pitch, 0);
+  assert.equal(t.step(7000, false, false, false), false, 'square: no frames asked');
+});
+test('Reduce Motion: square at once, no frames asked', () => {
+  const t = new Tilt();
+  t.set({ x: -1, y: 1 });
+  for (let i = 0; i < 100; i++) t.step(i * 16, true, false, false);
+  assert.equal(t.step(5000, true, true, false), false);
   assert.equal(t.yaw, 0); assert.equal(t.pitch, 0);
 });
 
@@ -104,9 +123,9 @@ test('a small change of input does not wake the clock', () => {
 // ---- in the rig -------------------------------------------------------------------------------------------------------------------------
 
 const rigWith = (gate: CameraRig['tiltGate'], reduceMotion = false) => {
-  const rig = new CameraRig('title', fullRoom(800, 600), reduceMotion);
+  const rig = new CameraRig('play', fullRoom(800, 600), reduceMotion);
   rig.resize(800, 600);
-  rig.goTo('title', fullRoom(800, 600), 0);
+  rig.goTo('play', fullRoom(800, 600), 0);
   rig.tiltGate = gate;
   rig.update(0);
   return rig;

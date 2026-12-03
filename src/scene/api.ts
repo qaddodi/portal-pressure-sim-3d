@@ -80,8 +80,10 @@ export const gesturesRef: { current: Gestures | null } = { current: null };
 
 export const sceneApi = {
   /** A guided move to a shot (the one timing table's `guided`: 800 to 1400 ms by its reach, a dive at the dive speed), fitted into the room: a slide's framing that is not a view change, a procedure's
-   *  step and its end, a time-lapse reached by Back. Returns the move's time, so what waits for it (a procedure's next step) waits that long. */
-  goToSlide(shot: ShotName | Shot, room: Room): number { const ms = cel.rig.moveMs('guided', shot); this.goTo(shot, room, ms); return ms; },
+   *  step and its end, a time-lapse reached by Back. Returns the time the camera really has left, so what waits for it (a procedure's next step) waits that long. */
+  // (what it returns is the camera's real time left, rig.msLeft: under Reduce Motion the rig flies a shortened move, and a held picture flies none, so a procedure's step waited the unreduced
+  //  glide with nothing moving, C-15)
+  goToSlide(shot: ShotName | Shot, room: Room): number { this.goTo(shot, room, cel.rig.moveMs('guided', shot)); return cel.rig.msLeft; },
   /**
    * Fly the camera to a named shot, fitted into the room the cards leave free. One straight move from wherever it is (950 ms). `ease`: a curve of its own for a long,
    * even glide (a time-lapse's slow push, hp/lapse-push.ts); the default is the glide's quintic with the speed carried on.

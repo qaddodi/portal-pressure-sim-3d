@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 
 const room = { x: 0, y: 0, w: 1440, h: 900 };
-function rig(shot: 'play' | 'title' = 'play') {
+function rig(shot: 'play' | 'pick' = 'play') {
   const r = new CameraRig(shot, room); r.resize(1440, 900); r.goTo(shot, room, 0, 0); r.update(0);
   return r;
 }
@@ -39,7 +39,7 @@ test('the hand\'s zoom and pan do not move restEye or offRest', () => {
 });
 
 test('a shot change moves restEye on the rig\'s easing, with no jump between frames', () => {
-  const r = rig('title'), start = r.restEye.clone();
+  const r = rig('pick'), start = r.restEye.clone();
   r.goTo('play', room, 0, 1000);
   let last = start.clone(), maxStep = 0, total = 0;
   for (let t = 16; t <= 1100; t += 16) { r.update(t); maxStep = Math.max(maxStep, dist(r.restEye, last)); last = r.restEye.clone(); }

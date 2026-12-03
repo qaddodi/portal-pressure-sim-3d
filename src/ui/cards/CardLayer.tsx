@@ -8,7 +8,8 @@ import { gatedSlide, procOver } from './proc-gate.ts';
 import { useProc } from '../deck/procs-state.ts';
 import { keptByMove } from './swipe-keeps.ts';
 import { useDockSwipe, openDock, goColumn, justDocked } from './useDockSwipe.ts';
-import { viewAt, lastSlideShot } from '../deck/presenter-machine.ts';
+import { viewAt, lastSlideShot, cathPlace } from '../deck/presenter-machine.ts';
+import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
@@ -195,8 +196,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase);
   const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0 }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] }] : [])] : [];
-  // (a body slide's room fits its shot's own shape: camera audit D2)
-  const subject = view ? (typeof view.shot === 'string' ? SHOTS[view.shot] : view.shot) : undefined;
+  // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
+  // slide's own, C-21)
+  const asked = view ? cameraAsk(view, cathPlace(stops, pos)).shot : undefined;
+  const subject = asked === undefined ? undefined : typeof asked === 'string' ? SHOTS[asked] : asked;
   const aspect = figureAspect(view?.scene?.view, vp, subject);
   const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect), [vp, aspect, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -10,8 +10,9 @@ import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../sce
 import { REGIONS_HP as REGIONS, CIRC_REGIONS_HP as CIRC_REGIONS, box2Of, centreOf, type Box3 } from '../../scene/anatomy/source.ts';
 import { camProblems as onProblems, box3Of, placedFitBox, wholeShot } from '../rw/cams.ts';   // (the by-name camera { on: [names], near }: one implementation, shared by every deck)
 import type { CopiedSlide } from './types.ts';
-import { ROUTE_TO_STATIONS, type FrameTurn } from '../overlay/frames.ts';
-import { SHOT_MARGIN, viewReach } from '../../scene/camera/shots.ts';
+import { ROUTE_TO_STATIONS, resolvedCam, type FrameTurn } from '../overlay/frames.ts';
+import { SHOT_MARGIN, viewAxes, viewOffsetOf, viewReach } from '../../scene/camera/shots.ts';
+import { KEEP_DEPTH } from '../../scene/camera/room.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
 export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES, ROUTE_TO_STATIONS } from '../overlay/frames.ts';
@@ -63,26 +64,45 @@ export class CamError extends Error {}
 /** FRAMING RULE F3 (Mohammad, 25 Nov, "do it"; docs/approved/framing-rules.md): a slide's frame always takes in every station its labels name, with this much air all round (scene units; 0.13 keeps every station 40 px or more inside the room on a phone, an iPad and a Mac, measured over every talk, tests/camera-framing-rules.test.ts). Root cause of the clipped labels (RHV on Prehepatic 13, RA on Choose 15, VAR on the bleed frame ...): a camera came from the 2D deck's region
  *  box alone and never from what the slide labels, so a station could stand on or past the room's edge. A frame that already holds its stations is returned as it was. */
 export const STATION_AIR = 0.05;
-/** Where a station's dot stands at rest in the scene (x, y), or null when it has none: the label controller's own anchor (labels/stations.ts `at` at `u0`), so the frame holds the dot the viewer sees. */
-export function stationDot(id: string): [number, number] | null {
+/** Where a station's dot stands at rest in the scene (x, y and its depth z), or null when it has none: the label controller's own anchor (labels/stations.ts `at` at `u0`), so the frame holds the dot
+ *  the viewer sees, at its own depth (C-17: the dots stand from -0.17 to +0.06, and a turned shot draws that depth across the screen). */
+export function stationDot(id: string): [number, number, number] | null {
   const st = STATIONS.find((x) => x.id === id);
   if (!st) return null;
-  try { const v = st.at(st.u0, new Vector3()); return Number.isFinite(v.x) && Number.isFinite(v.y) ? [v.x, v.y] : null; } catch { return null; }
+  try {
+    const v = st.at(st.u0, new Vector3());
+    return Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z) ? [v.x, v.y, v.z] : null;
+  } catch { return null; }
+}
+/** A shot grown, in its own view plane, to hold `points` with STATION_AIR all round, and keeping them (Shot.keep). Measured through the shot's turn (camera/shots.ts viewOffsetOf, C-04, C-10): a
+ *  face-on shot reads x and y as before; a turned one reads where the point stands across its turned view, so a station behind the subject is held where it is drawn. */
+export function keepingPoints(shot: Shot, points: readonly (readonly [number, number, number])[]): Shot {
+  if (!points.length) return shot;
+  let x0 = -shot.half[0], x1 = shot.half[0], y0 = -shot.half[1], y1 = shot.half[1], grew = false;
+  const a = STATION_AIR;
+  for (const p of points) {
+    const [ox, oy] = viewOffsetOf(p, shot);
+    if (ox - a < x0) { x0 = ox - a; grew = true; } if (ox + a > x1) { x1 = ox + a; grew = true; }
+    if (oy - a < y0) { y0 = oy - a; grew = true; } if (oy + a > y1) { y1 = oy + a; grew = true; }
+  }
+  const keep = points.map((p) => [p[0], p[1], p[2]] as const);
+  if (!grew) return { ...shot, keep };
+  const { right, up } = viewAxes(shot.yaw, shot.pitch), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const target: [number, number, number] = [0, 1, 2].map((i) => shot.target[i]! + right[i]! * cx + up[i]! * cy) as [number, number, number];
+  return { ...shot, target, half: [(x1 - x0) / 2, (y1 - y0) / 2], keep };
 }
 export function withStations(shot: Shot, stations: readonly string[]): Shot {
-  let x0 = shot.target[0] - shot.half[0], x1 = shot.target[0] + shot.half[0], y0 = shot.target[1] - shot.half[1], y1 = shot.target[1] + shot.half[1], grew = false;
-  const keep: [number, number][] = [];
-  for (const n of stations) {
-    const at = stationDot(n);
-    if (!at) continue;
-    keep.push(at);
-    const a = STATION_AIR, sx0 = at[0] - a, sx1 = at[0] + a, sy0 = at[1] - a, sy1 = at[1] + a;
-    if (sx0 < x0) { x0 = sx0; grew = true; } if (sx1 > x1) { x1 = sx1; grew = true; }
-    if (sy0 < y0) { y0 = sy0; grew = true; } if (sy1 > y1) { y1 = sy1; grew = true; }
-  }
-  if (!keep.length) return shot;
-  if (!grew) return { ...shot, keep };
-  return { ...shot, target: [(x0 + x1) / 2, (y0 + y1) / 2, shot.target[2]], half: [(x1 - x0) / 2, (y1 - y0) / 2], keep };
+  return keepingPoints(shot, stations.map(stationDot).filter((p): p is [number, number, number] => !!p));
+}
+
+let talkWhole: Shot | null = null;
+/** A talk's whole-figure frame (C-07, one whole-figure frame): the organs' silhouette with WHOLE_MARGIN, at the talk's whole fill, grown for the ascites' water as free play's is (camera/whole.ts
+ *  fitWith).
+ *  One shot, the same object, for the title stop (decks/hvpg.ts titleShot), every `fit` slide and every summary table: the title kept the 2D plate's old aim and margins (SHOTS.title, gone), so a talk
+ *  opened on one whole figure and moved to another at its first `fit` slide. */
+export function talkWholeShot(): Shot {
+  if (!talkWhole) { const b = placedFitBox(); talkWhole = { ...wholeShot(box3ToShot(b)), fitBox: b }; }
+  return talkWhole;
 }
 
 /** The camera of a slide, from its `cam` (and `view`) exactly as the 2D deck writes them. Throws on a name neither app has, so none is silently dropped. */
@@ -98,14 +118,14 @@ export function camPlan(cam: CopiedSlide['cam'], view?: string | null, stations:
  *  need (plus STATION_AIR), so on a phone, where the cards leave a room barely 200 px tall, a vein still draws 8 px or more (F6) and the margin rule (F3) holds in the room the solver is given. Context above and below the stations may leave the room. */
 const ROUTE_X: readonly [number, number] = [380, 900];
 function routeBox(stations: readonly string[]): CopiedSlide['cam'] {
-  const ys = stations.map((n) => stationDot(n)).filter((p): p is [number, number] => !!p).map((p) => p[1]);
+  const ys = stations.map((n) => stationDot(n)).filter((p): p is [number, number, number] => !!p).map((p) => p[1]);
   if (!ys.length) return 'route';
   const y2d = yTo2d;
   return [ROUTE_X[0], Math.round(y2d(Math.max(...ys) + STATION_AIR)), ROUTE_X[1], Math.round(y2d(Math.min(...ys) - STATION_AIR))];
 }
 /** A body shot turned for depth (FrameTurn): the turn and tilt added to the shot's, aimed at the middle of the camera's subject (`cam`'s placed box) and framed on what that box reaches across
  *  the turned view, with SHOT_MARGIN. Kept on the face-on aim, the turned box stood lopsided round it and the camera pulled out to 0.6 of today's size (the 3 Dec mocks); centred, the shunt is
- *  drawn as large as face on or larger. The kept points are the plate's (face on), so a turned shot keeps none: its labels are placed by the label layer on the drawn figure. */
+ *  drawn as large as face on or larger. The stations the face-on shot kept are kept turned (C-04): grown for in the turned view and held KEEP_PX inside the room through the turn (room.ts). */
 export function turnedShot(shot: Shot, cam: CopiedSlide['cam'], turn: FrameTurn): Shot {
   const b = box3Of(cam);
   if (!b) return shot;
@@ -114,17 +134,12 @@ export function turnedShot(shot: Shot, cam: CopiedSlide['cam'], turn: FrameTurn)
   const reach = viewReach(b, { yaw, pitch, target });
   const out: Shot = { ...shot, yaw, pitch, target, half: [reach[0] + SHOT_MARGIN, reach[1] + SHOT_MARGIN] };
   delete out.keep; delete out.halfNarrow;
-  return out;
+  return shot.keep ? keepingPoints(out, shot.keep.map((p) => [p[0], p[1], p[2] ?? KEEP_DEPTH] as const)) : out;
 }
-/** The camera a slide asks for and the floor it keeps: the slide's own `frame` (the 3D overlay, src/decks/overlay.ts), when it has one and the copied camera is still the one it replaces. */
-export function slideCam(s: Pick<CopiedSlide, 'cam' | 'frame'> & { visual?: unknown }): { cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn } {
-  const f = s.frame;
-  if (f && s.cam === f.was) return { cam: f.cam, floor: f.floor, ...(f.turn ? { turn: f.turn } : {}) };
-  // a talk's summary table with no camera of its own shows the whole figure (S12: an overview is for orientation; Mohammad, 3 Dec, "sure whole figure"): the 2D default `route` cut the colon,
-  // the small bowel and the spleen at the room's edge under a card that is the slide's subject. Every talk now ends on the same picture.
-  if (s.cam == null && s.visual === 'table') return { cam: 'fit', floor: 0 };
-  return { cam: s.cam, floor: 0 };
-}
+/** The camera a slide asks for and the floor it keeps: the slide's own `frame` (the 3D overlay, src/decks/overlay.ts), when it has one and the copied camera is still the one it replaces; a talk's
+ *  summary table with no camera of its own shows the whole figure (S12: an overview is for orientation; Mohammad, 3 Dec, "sure whole figure"). One rule with the HOLD that keeps it
+  *  (overlay/frames.ts resolvedCam). */
+export const slideCam = resolvedCam;
 
 function camPlanOf(cam: CopiedSlide['cam'], view?: string | null): CamPlan {
   if (view === 'circuit') {
@@ -134,7 +149,7 @@ function camPlanOf(cam: CopiedSlide['cam'], view?: string | null): CamPlan {
     return { kind: 'circuit', name: typeof cam === 'string' ? cam : 'box', box: b };
   }
   if (cam == null) return camPlanOf(DEFAULT_CAM);
-  if (cam === 'fit') { const b = placedFitBox(); return { kind: 'body', name: 'fit', box: box2Of(b), shot: { ...wholeShot(box3ToShot(b)), fitBox: b } }; }
+  if (cam === 'fit') { const shot = talkWholeShot(); return { kind: 'body', name: 'fit', box: box2Of(shot.fitBox!), shot }; }
   if (typeof cam === 'string' && /^(lobule|sinusoid)/.test(cam)) {
     if (!(LOBULE_CAMS as readonly string[]).includes(cam)) throw new CamError(`no lobule camera "${cam}"`);
     const name = cam as LobuleCam;

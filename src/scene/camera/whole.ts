@@ -7,7 +7,6 @@ import { poolFade, fluidLevel, fluidBase } from '../disease/copied/fluid-step.js
 import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 import { HULL } from '../disease/ascites-hull.ts';
 import { SHOTS, wholeFigureWith, type Shot } from './shots.ts';
-import { centreOf, unionBox3 } from '../anatomy/source.ts';
 
 /** The water's box in scene units at `ml` (the part of the cavity under the surface, the surface where it meets the walls included), or null with no pool drawn. */
 export function ascitesBox(ml: number): Box3 | null {
@@ -41,7 +40,8 @@ export function wholeShot(ml: number): Shot {
 
 const fitCache = new WeakMap<Shot, Map<number, Shot>>();
 /** A slide's whole-figure shot (it carries `fitBox`) grown to hold the ascites' water at `ml`, like free play's: the slide's own shot with none, or when the water already lies inside its box.
- *  Root cause of the bowl cut off by the screen's bottom on every slide with ascites (capture review 3 Dec): 'fit' framed the organs only. */
+ *  Root cause of the bowl cut off by the screen's bottom on every slide with ascites (capture review 3 Dec): 'fit' framed the organs only. Framed as free play's is (shots.ts wholeFigureWith: the
+ *  margin, the reach across the shot's own turn, centred on the lot), with the slide's own fill and kept points (C-18: it had no margin and ignored the turn). */
 export function fitWith(shot: Shot, ml: number): Shot {
   const base = shot.fitBox;
   if (!base) return shot;
@@ -53,8 +53,8 @@ export function fitWith(shot: Shot, ml: number): Shot {
     const w = ascitesBox(key * 50) ?? ascitesBox(ml);
     if (!w) s = shot;
     else {
-      const u = unionBox3([base, w])!, c = centreOf(u);
-      s = { ...shot, target: [c[0], c[1], c[2]], half: [Math.max(shot.half[0], (u[3] - u[0]) / 2), Math.max(shot.half[1], (u[4] - u[1]) / 2)] };
+      const g = wholeFigureWith(w, shot);
+      s = { ...g, half: [Math.max(shot.half[0], g.half[0]), Math.max(shot.half[1], g.half[1])] };
     }
     m.set(key, s);
   }

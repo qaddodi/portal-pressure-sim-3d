@@ -1,4 +1,4 @@
-import { FOV, NARROW_STAGE, type Shot } from './shots.ts';
+import { FOV, NARROW_STAGE, viewOffsetOf, type Shot } from './shots.ts';
 import { FRAMING_TILT_RAD } from './tilt.ts';
 
 // Room first (look-and-feel.md section 8): the cards take their room, then the camera frames the subject in the free room left over,
@@ -23,7 +23,8 @@ export function fitDistance(half: [number, number], room: Pick<Room, 'w' | 'h'>,
 
 /** How far inside the free room's edge a labelled station stands at least (px): room for its tag and leader (framing rule F3, docs/approved/framing-rules.md). */
 export const KEEP_PX = 40;
-/** Where the labelled stations stand in depth (the figure's plane, scene units: stationDot's z). */
+/** Where a kept point with no depth of its own stands (the figure's plane, scene units). A station's own depth comes with it (decks/hp/cams.ts stationDot, C-17: the dots stand from -0.17 to
+ *  +0.06). */
 export const KEEP_DEPTH = 0.03;
 
 /**
@@ -36,7 +37,7 @@ function tiltedMargin(shot: Aimed, p: readonly number[], room: Pick<Room, 'w' | 
   const ex = t[0] + Math.sin(yaw) * cp * d, ey = t[1] + Math.sin(pitch) * d, ez = t[2] + Math.cos(yaw) * cp * d;
   const fx = (t[0] - ex) / d, fy = (t[1] - ey) / d, fz = (t[2] - ez) / d, rl = Math.hypot(fz, fx) || 1, rx = -fz / rl, rz = fx / rl;
   const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
-  const qx = p[0]! - ex, qy = p[1]! - ey, qz = KEEP_DEPTH - ez;
+  const qx = p[0]! - ex, qy = p[1]! - ey, qz = (p[2] ?? KEEP_DEPTH) - ez;
   const Z = qx * fx + qy * fy + qz * fz || 1e-9;
   return Math.min(room.w / 2 - Math.abs((perPx * (qx * rx + qz * rz)) / Z), room.h / 2 - Math.abs((perPx * (qx * ux + qy * uy + qz * uz)) / Z));
 }
@@ -52,7 +53,8 @@ export function keepDistance(shot: Pick<Shot, 'target' | 'keep'> & Partial<Pick<
   const perPx = viewportH / (2 * Math.tan((FOV * Math.PI) / 360));
   let d = 0;
   for (const p of shot.keep) {
-    const dx = Math.abs(p[0] - shot.target[0]), dy = Math.abs(p[1] - shot.target[1]);
+    // (the point's offset across the view, through the shot's own turn: a turned shot keeps its stations as a face-on one does, C-04)
+    const o = viewOffsetOf([p[0], p[1], p[2] ?? KEEP_DEPTH], { yaw: shot.yaw ?? 0, pitch: shot.pitch ?? 0, target: shot.target }), dx = Math.abs(o[0]), dy = Math.abs(o[1]);
     // (px per unit at the nearest allowed distance d: the point stands d-independent offset * perPx / d from the middle; it must be at most half the room less the margin)
     if (dx > 0) d = Math.max(d, (dx * perPx) / Math.max(room.w / 2 - KEEP_PX, 1));
     if (dy > 0) d = Math.max(d, (dy * perPx) / Math.max(room.h / 2 - KEEP_PX, 1));
