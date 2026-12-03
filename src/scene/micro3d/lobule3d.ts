@@ -203,6 +203,13 @@ export const groundStays = (body: number): number => {
   return (u < e ? (0.5 * u * u) / e : u - 0.5 * e) / (1 - 0.5 * e);
 };
 
+/** Whether two colour arrays hold the same floats. */
+function sameFloats(a: Float32Array, b: Float32Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 export class Lobule3D {
   readonly group = new Group();
   private readonly flat: Flat;
@@ -638,6 +645,8 @@ export class Lobule3D {
       if (!col || !e.to) continue;
       const arr = col.array as Float32Array, to = e.to, from = this.inkFade.moving && e.from?.length === arr.length ? e.from : null;
       if (from) for (let i = 0; i < arr.length; i++) arr[i] = from[i]! + (to[i]! - from[i]!) * k;
+      // (a part whose colours did not change with the signature, another vessel's lens value moved, is not sent again: review P10-08, 3 Dec)
+      else if (sameFloats(arr, to)) continue;
       else arr.set(to);
       col.needsUpdate = true;
     }
@@ -762,24 +771,37 @@ export class Lobule3D {
   private stepCells(unseen: boolean): boolean {
     const nowMs = clock.now(), dt = this.cellAt < 0 ? 0 : Math.min(100, nowMs - this.cellAt);
     this.cellAt = nowMs;
+    // (the tiles are hidden once the hepatocytes stand over them (stepHep): kept for picking and the tests, never seen, so a new build lands at once, with no ease on the CPU and one upload,
+    //  not 900 ms of whole arrays eased and sent every frame. Review P10-08, 3 Dec)
+    const seen = !unseen && this.cells.group.visible;
     if (this.cellGen) {
       while (clock.now() - nowMs < 3) {
         if (!this.cellGen.next().done) continue;
         this.cellGen = null;
         const nx = this.cellNext!; this.cellNext = null;
-        const to = [nx.cb.p, nx.cb.n, nx.cb.c, nx.nb.p, nx.nb.n, nx.nb.c].map((a) => Float32Array.from(a)), at = this.cellAttrs();
-        if (to.some((a, i) => a.length !== at[i]!.array.length)) { nx.cb.build(this.cells.geometry); nx.nb.build(this.nuclei.geometry); this.cellTween = null; }
-        else if (unseen) { to.forEach((a, i) => { (at[i]!.array as Float32Array).set(a); at[i]!.needsUpdate = true; }); this.cellTween = null; }
-        else { const from = at.map((a) => Float32Array.from(a.array as Float32Array)); this.cellTween = { from, to, live: to.map((b, j) => differs(from[j]!, b)), t: 0 }; }
+        const src = [nx.cb.p, nx.cb.n, nx.cb.c, nx.nb.p, nx.nb.n, nx.nb.c], at = this.cellAttrs();
+        if (src.some((a, i) => a.length !== at[i]!.array.length)) { nx.cb.build(this.cells.geometry); nx.nb.build(this.nuclei.geometry); this.cellTween = null; }
+        else if (!seen) { src.forEach((a, i) => { (at[i]!.array as Float32Array).set(a); at[i]!.needsUpdate = true; }); this.cellTween = null; }
+        else {
+          const to = src.map((a) => Float32Array.from(a)), from = at.map((a) => Float32Array.from(a.array as Float32Array));
+          this.cellTween = { from, to, live: to.map((b, j) => differs(from[j]!, b)), t: 0 };
+        }
         break;
       }
     }
     const tw = this.cellTween;
     if (tw) {
-      tw.t = Math.min(1, tw.t + dt / CELL_EASE_MS);
+      tw.t = seen ? Math.min(1, tw.t + dt / CELL_EASE_MS) : 1;
       const e = tw.t * tw.t * (3 - 2 * tw.t), at = this.cellAttrs();
-      // (an array the two builds share byte for byte, the tiles' colours when only the septa moved, the nuclei's normals and colours: nothing to ease and nothing to send to the GPU. 670 000 floats a frame for 900 ms were the lobule's whole per-frame cost, MASLD 7, audit 1161e159)
-      for (let j = 0; j < at.length; j++) { if (!tw.live[j]) continue; const out = at[j]!.array as Float32Array, a = tw.from[j]!, b = tw.to[j]!; for (let i = 0; i < out.length; i++) out[i] = a[i]! + (b[i]! - a[i]!) * e; at[j]!.needsUpdate = true; }
+      // (an array the two builds share byte for byte, the tiles' colours when only the septa moved, the nuclei's normals and colours: nothing to ease and nothing to send to the GPU.
+      //  670 000 floats a frame for 900 ms were the lobule's whole per-frame cost, MASLD 7, audit 1161e159. Hidden part way: the new build at once, exactly)
+      if (!seen) for (let j = 0; j < at.length; j++) { if (tw.live[j]) { (at[j]!.array as Float32Array).set(tw.to[j]!); at[j]!.needsUpdate = true; } }
+      else for (let j = 0; j < at.length; j++) {
+        if (!tw.live[j]) continue;
+        const out = at[j]!.array as Float32Array, a = tw.from[j]!, b = tw.to[j]!;
+        for (let i = 0; i < out.length; i++) out[i] = a[i]! + (b[i]! - a[i]!) * e;
+        at[j]!.needsUpdate = true;
+      }
       if (tw.t >= 1) this.cellTween = null;
     }
     return !!this.cellGen || !!this.cellTween;

@@ -25,6 +25,8 @@ test('a change of the septa eases only the arrays that differ, and ends on exact
   flat.snapModel(fib(0.6)); flat.setVisible(true);
   l3.buildForTest('light');
   let t = 1000; flat.update(t); l3.update(true, 0, t, 1, true);
+  // (the tiles as they are while the hepatocytes are not yet whole over them: shown, so a change eases)
+  (l3 as unknown as { cells: { group: { visible: boolean } } }).cells.group.visible = true;
   // (the ease reads the page clock, which reads performance.now: a read is half a millisecond of it, so a frame's 3 ms share of the build runs a step and the 900 ms ease takes some hundreds of frames)
   const real = performance.now.bind(performance); let fake = real();
   performance.now = () => (fake += 0.5);
@@ -43,5 +45,33 @@ test('a change of the septa eases only the arrays that differ, and ends on exact
   for (let i = 0; i < 3000; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
   const done = attrs(l3).map((a) => Float32Array.from(a.array));
   tw!.to.forEach((b, j) => { let mx = 0; for (let i = 0; i < b.length; i++) mx = Math.max(mx, Math.abs(done[j]![i]! - b[i]!)); assert.ok(mx < 1e-5, `array ${j} ends on the new build (largest gap ${mx}: the last step is a + (b - a) in float32)`); });
+  } finally { performance.now = real; }
+});
+
+// (review P10-08, 3 Dec: once the hepatocytes stand over the tiles, the tiles are hidden; a new build lands at once, exactly, sent once, with no 900 ms ease of whole arrays on the CPU)
+test('hidden under the hepatocytes, the tiles take a new build at once and exactly, with no ease', () => {
+  const flat = new LobuleView(createShared()), l3 = new Lobule3D(flat, createShared());
+  flat.snapModel(fib(0.6)); flat.setVisible(true);
+  l3.buildForTest('light');
+  while (!l3.primeCells()) { /* (the hepatocytes' data, as the idle priming builds it) */ }
+  let t = 1000; flat.update(t); l3.update(true, 0, t, 1, true);
+  assert.equal((l3 as unknown as { cells: { group: { visible: boolean } } }).cells.group.visible, false, 'the hepatocytes stand over the tiles');
+  const real = performance.now.bind(performance); let fake = real();
+  performance.now = () => (fake += 0.5);
+  try {
+    const before = attrs(l3).map((a) => Float32Array.from(a.array));
+    flat.setModel(fib(0.25));
+    let landed = -1, eased = false;
+    for (let i = 0; i < 3000 && landed < 0; i++) {
+      t += 16; flat.update(t); l3.update(true, 0, t, 1, false);
+      if ((l3 as unknown as { cellTween: Tw | null }).cellTween) eased = true;
+      if (attrs(l3).some((a, j) => !same(a.array, before[j]!))) landed = i;
+    }
+    assert.ok(landed >= 0, 'the new build landed');
+    assert.equal(eased, false, 'no ease ran');
+    const now = attrs(l3).map((a) => Float32Array.from(a.array)), v0 = attrs(l3).map((a) => a.version);
+    for (let i = 0; i < 60; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); }
+    assert.deepEqual(attrs(l3).map((a) => a.version), v0, 'nothing is sent again after it landed');
+    attrs(l3).forEach((a, j) => assert.ok(same(a.array, now[j]!), `array ${j} stays as it landed`));
   } finally { performance.now = real; }
 });

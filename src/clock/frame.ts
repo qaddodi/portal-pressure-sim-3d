@@ -110,6 +110,12 @@ export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 24;
 const RING = 240;      // frames of history kept for ?perf
 const FLOOR_SLACK_MS = 8;   // (the frame floor lets a frame through this much early: half a 60 Hz vsync)
 const SLOW_KEEP = 40;  // slowest frames listed
+/** The index in PHASES of the phase that took longest (the first of equals, as the reduce it replaces kept). */
+function worstPhase(ph: Record<Phase, number>): number {
+  let w = 0;
+  for (let i = 1; i < PHASES.length; i++) if (ph[PHASES[i]!] > ph[PHASES[w]!]) w = i;
+  return w;
+}
 const TOP_KEEP = 4;    // systems named per slow frame
 const TOP_MIN_MS = 1;  // (a system under this is not named)
 export const SLOW_MS = 20;   // done bar: no frame over 20 ms in a 10 s run of the deck
@@ -135,8 +141,12 @@ export function createClock(env: Env) {
     timers.set(id, { tag, cancel: () => unsched(h) });
     return new TimerId(id);
   };   // waits made by after()/every() and not yet fired or cancelled
-  type Sys = { order: number; fn: System; gated: boolean; name: string };
+  // (`key`: the system's line in a slow frame's costs, built once when it is added, never per frame: review P10-14, 3 Dec)
+  type Sys = { order: number; fn: System; gated: boolean; name: string; key: string };
   const systems = Object.fromEntries(PHASES.map((p) => [p, [] as Sys[]])) as Record<Phase, Sys[]>;
+  // (each phase's systems as a frame runs them: a copy, because a system may add or remove systems while it runs, made again only after the list changed, not every frame)
+  const runList: Record<Phase, Sys[] | null> = { engine: null, tween: null, camera: null, render: null, tags: null };
+  const listOf = (p: Phase): Sys[] => (runList[p] ??= systems[p].slice());
   // (this frame's cost by system name, and the parts a system reported of itself (noteParts): a slow frame keeps the costliest few, ?perf names them)
   const cost = new Map<string, number>();
   const holds = new Map<symbol, string>();
@@ -228,7 +238,7 @@ export function createClock(env: Env) {
       const n = Math.min(SKIP_MAX_STEPS, Math.ceil(info.dt / SKIP_CHUNK)), step = info.dt / n, t0 = info.time - info.dt;
       for (let i = 1; i < n; i++) {
         const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, prevFig: false, pace: 0 };
-        for (const p of SKIP_PHASES) for (const s of systems[p].slice()) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
+        for (const p of SKIP_PHASES) for (const s of listOf(p)) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
@@ -237,12 +247,11 @@ export function createClock(env: Env) {
     for (const p of PHASES) {
       const t0 = now();
       let at = t0;
-      // (copy: a system may add or remove systems while it runs)
-      for (const s of systems[p].slice()) {
+      for (const s of listOf(p)) {
         if (s.gated && !drawing) continue;   // (skip mode: the figure is not drawn while a slide is on its way, so the first picture on screen is the landed one; the charts' own painters are not gated, their glides must finish)
         try { s.fn(info); } catch (err) { console.error(`[clock] ${p} system threw`, err); try { faultSink?.(p, err); } catch { /* (the net must never stop a frame) */ } }
-        const t1 = now(), k = `${p}: ${s.name}`;
-        cost.set(k, (cost.get(k) ?? 0) + t1 - at); at = t1;
+        const t1 = now();
+        cost.set(s.key, (cost.get(s.key) ?? 0) + t1 - at); at = t1;
       }
       phases[p] = now() - t0;
     }
@@ -252,7 +261,7 @@ export function createClock(env: Env) {
     lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
-    realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = PHASES.indexOf((Object.entries(phases) as [Phase, number][]).reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+    realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
     ring[ringAt] = ms; gaps[ringAt] = gap; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
@@ -271,11 +280,12 @@ export function createClock(env: Env) {
   return {
     /** Add a system to a phase (lower `order` first inside the phase). `name` says who it is in ?perf's slow frames. Returns its remover. */
     on(phase: Phase, fn: System, order = 0, o: { gated?: boolean; name?: string } = {}): () => void {
-      const s = { order, fn, gated: !!o.gated, name: o.name ?? 'unnamed' };
+      const name = o.name ?? 'unnamed', s = { order, fn, gated: !!o.gated, name, key: `${phase}: ${name}` };
       const list = systems[phase];
       list.push(s);
       list.sort((a, b) => a.order - b.order);
-      return () => { const i = list.indexOf(s); if (i >= 0) list.splice(i, 1); };
+      runList[phase] = null;
+      return () => { const i = list.indexOf(s); if (i >= 0) { list.splice(i, 1); runList[phase] = null; } };
     },
     /** A system tells the frame running now what its own time went to (the scene's systems, by id), ms each: a slow frame names the costliest with the rest, as "camera: scene camera". */
     noteParts(phase: Phase, owner: string, parts: Iterable<readonly [string, number]>): void {
