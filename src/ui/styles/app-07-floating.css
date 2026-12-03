@@ -660,7 +660,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 /* Keep zoom and Fit just above the phone inspector, clear of the vitals dock. */
 
 
-/* Sliders follow a finger anywhere on the track (util.js enhanceRanges), so the page must not scroll from them. */
+/* Sliders follow a finger anywhere on the track (controls/SliderRow.tsx fingerHands), so the page must not scroll from them. */
 input[type="range"] { touch-action: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tl-speed { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts:not(.all) .metric .v { font-size: var(--t-body); }

@@ -1,8 +1,9 @@
 // A Mac trackpad's two-finger sideways swipe works the slide as a finger does (2D presenter.js, "A trackpad or wheel on a Mac", ported). One slide a gesture: a gesture is a run of wheel
 // events with no more than WHEEL_QUIET ms between them, the glide after the fingers lift included, and once it has moved a slide it is spent, so momentum never skips a second one.
 // Only a sideways gesture is taken (its events are cancelled, so the browser's own back/forward swipe and the figure's pan stay out of the talk); anything up or down is left to the cards' own scroll.
-export const WHEEL_X = 80;      // px of fingers moving sideways before it moves a slide
-export const WHEEL_QUIET = 250; // ms without a wheel event ends a gesture
+// (WHEEL_X: px of fingers moving sideways before it moves a slide; WHEEL_QUIET: ms without a wheel event ends a gesture; both in the gesture table)
+import { WHEEL_AXIS_RATIO, WHEEL_DECIDE_PX, WHEEL_LATE_PX, WHEEL_QUIET, WHEEL_X } from '../surface/gesture.ts';
+export { WHEEL_X, WHEEL_QUIET };
 
 export interface WheelG { x: number; y: number; lock: '' | 'x' | 'y'; spent: boolean; dir: number; back: number; t: number }
 
@@ -26,7 +27,7 @@ export function wheelGesture(g: WheelG | null, fx: number, fy: number, now: numb
   }
   s.x += fx; s.y += fy;
   const ax = Math.abs(s.x), ay = Math.abs(s.y);
-  if (!s.lock && ax + ay >= 10) s.lock = ax > 1.5 * ay ? 'x' : ay > 1.5 * ax ? 'y' : ax + ay >= 80 ? (ax >= ay ? 'x' : 'y') : '';
+  if (!s.lock && ax + ay >= WHEEL_DECIDE_PX) s.lock = ax > WHEEL_AXIS_RATIO * ay ? 'x' : ay > WHEEL_AXIS_RATIO * ax ? 'y' : ax + ay >= WHEEL_LATE_PX ? (ax >= ay ? 'x' : 'y') : '';
   if (s.lock === 'x' && ax >= WHEEL_X) { s.spent = true; s.dir = Math.sign(s.x); return { g: s, dir: s.dir as 1 | -1 }; }
   return { g: s, dir: null };
 }

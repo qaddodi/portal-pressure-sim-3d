@@ -10,6 +10,7 @@ import type { CardId } from '../layout/plan.ts';
 import { TITLE_SHOT } from '../../decks/hvpg.ts';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
+import { MOUSE_SWIPE_AXIS_RATIO, MOUSE_SWIPE_FAR_PX, MOUSE_SWIPE_FAST_PX, MOUSE_SWIPE_FAST_PX_PER_MS } from '../surface/gesture.ts';
 
 export type Stop =
   | { kind: 'title' }
@@ -143,8 +144,8 @@ export function keyMove(key: string, shift = false): Move | null {
 /** A sideways swipe on the figure: left goes on, right goes back; it has to be mostly sideways and far or fast enough. */
 export function swipeMove(dx: number, dy: number, ms: number): Move | null {
   const ax = Math.abs(dx), ay = Math.abs(dy);
-  if (ax < ay * 1.6) return null;
-  const far = ax >= 56, fast = ax >= 24 && ms > 0 && ax / ms >= 0.5;
+  if (ax < ay * MOUSE_SWIPE_AXIS_RATIO) return null;
+  const far = ax >= MOUSE_SWIPE_FAR_PX, fast = ax >= MOUSE_SWIPE_FAST_PX && ms > 0 && ax / ms >= MOUSE_SWIPE_FAST_PX_PER_MS;
   if (!far && !fast) return null;
   return dx < 0 ? 'next' : 'back';
 }

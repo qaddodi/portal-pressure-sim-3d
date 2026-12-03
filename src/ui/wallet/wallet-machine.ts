@@ -4,26 +4,27 @@
 import type { Slot } from '../layout/plan.ts';
 import { NOT_MEASURABLE, PSG } from '../cuts.ts';
 import { EASE_ARRIVE } from '../motion.ts';
+import { SWAP_AXIS_RATIO, SWAP_FAST_MIN_PX, SWAP_FAST_PX_PER_MS, SWAP_MIN_PX, TAP_MAX_MS, TAP_SLOP_TOUCH } from '../surface/gesture.ts';
 
 export const WALLET_EASE = EASE_ARRIVE;
-/** How far (px) a swipe must travel, or how fast (px/ms), before it counts. Under that it is a tap or a slow drag, which does nothing. */
-export const SWIPE_MIN_PX = 36;
-export const SWIPE_FAST_PX_PER_MS = 0.45;
-export const SWIPE_FAST_MIN_PX = 16;
+/** How far (px) a swipe must travel, or how fast (px/ms), before it counts. Under that it is a tap or a slow drag, which does nothing (the gesture table's numbers). */
+export const SWIPE_MIN_PX = SWAP_MIN_PX;
+export const SWIPE_FAST_PX_PER_MS = SWAP_FAST_PX_PER_MS;
+export const SWIPE_FAST_MIN_PX = SWAP_FAST_MIN_PX;
 
 export interface Gesture { dx: number; dy: number; ms: number }
 
 /** Is this finished pointer movement a vertical swipe that swaps the cards? Mostly vertical (twice as far as sideways), and far or fast enough. */
 export function isSwapSwipe(g: Gesture): boolean {
   const ay = Math.abs(g.dy), ax = Math.abs(g.dx);
-  if (ay < ax * 2) return false;
+  if (ay < ax * SWAP_AXIS_RATIO) return false;
   if (ay >= SWIPE_MIN_PX) return true;
   return ay >= SWIPE_FAST_MIN_PX && g.ms > 0 && ay / g.ms >= SWIPE_FAST_PX_PER_MS;
 }
 
 /** A tap: barely moved and quick. Used for the strip. */
 export function isTap(g: Gesture): boolean {
-  return Math.abs(g.dx) < 10 && Math.abs(g.dy) < 10 && g.ms < 600;
+  return Math.abs(g.dx) < TAP_SLOP_TOUCH && Math.abs(g.dy) < TAP_SLOP_TOUCH && g.ms < TAP_MAX_MS;   // (the gesture table's tap: it was 10 px and 600 ms here alone)
 }
 
 export const other = (s: Slot): Slot => (s === 'words' ? 'data' : 'words');

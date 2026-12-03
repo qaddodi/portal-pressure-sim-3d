@@ -69,6 +69,43 @@ export const CLICK_SWALLOW_MS = 400;
 /** How far a finger moves before a swipe's axis is decided (px). */
 export const AXIS_AT = TAP_SLOP_TOUCH;
 
+/** One axis rule (07 interactions I-17, 3 Dec): which way a finger that has moved (dx, dy) is going. Null until it has moved AXIS_AT px; then sideways ('x') when it has gone at
+ *  least as far across as up or down, else vertical ('y'). Every recogniser that splits a finger between a sideways and a vertical job asks this, so every angle has exactly
+ *  one owner: before it, the sheet pull gave up anything past 45° and the tab swipe anything under 1.2:1 (about 40°), and a drag between was nobody's. */
+export function axisFrom(dx: number, dy: number, at: number = AXIS_AT): 'x' | 'y' | null {
+  if (Math.hypot(dx, dy) < at) return null;
+  return Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+}
+
+// ── who has a finger (07 interactions I-09, 3 Dec) ──
+// One claim per pointer: a recogniser that takes a finger for a job no other may share (the figure's double-tap zoom and its pinch) claims it here; the others (the dock's swipe,
+// the slide's sideways swipe) leave a claimed finger alone. Before it each judged a finger alone, so in a talk on a phone the double-tap-hold-slide zoom also moved the data card.
+const claims = new Map<number, string>();
+/** `owner` takes the finger `id` for the rest of its touch. */
+export function claimPointer(id: number, owner: string): void { claims.set(id, owner); }
+/** Who has claimed the finger, if anyone. */
+export const claimedBy = (id: number): string | undefined => claims.get(id);
+/** The finger is let go (by its owner, or by anyone when `owner` is left out). */
+export function releasePointer(id: number, owner?: string): void { if (owner == null || claims.get(id) === owner) claims.delete(id); }
+
+// ── the numbers of each swipe's commit (07 interactions I-30, 3 Dec: every gesture number lives here, with its reason) ──
+
+/** The toast goes away on a drag down this far or sideways this far (px) (shell/Toast.tsx). */
+export const TOAST_DOWN_PX = 18, TOAST_SIDE_PX = 40;
+/** The wallet's swap (wallet/wallet-machine.ts): a swipe up or down this far (px), or this fast (px/ms) once past SWAP_FAST_MIN_PX, and twice as far up or down as across. */
+export const SWAP_MIN_PX = 36, SWAP_FAST_PX_PER_MS = 0.45, SWAP_FAST_MIN_PX = 16, SWAP_AXIS_RATIO = 2;
+/** A slide's sideways swipe lets go (cards/rail.ts commitOf): past this (px), this many times as far across as up or down, carried on by its speed over this (ms) to rest at least
+ *  this far (px); a flick back the way it came this fast (px/ms) cancels it. */
+export const COMMIT_MIN_PX = 14, COMMIT_AXIS_RATIO = 1.5, COMMIT_LOOKAHEAD_MS = 140, COMMIT_REST_PX = 72, COMMIT_BACK_PX_PER_MS = 0.6;
+/** A mouse's sideways swipe on the figure in a talk (deck/presenter-machine.ts swipeMove): this many times as far across as up or down, and this far (px), or past
+ *  MOUSE_SWIPE_FAST_PX this fast (px/ms). */
+export const MOUSE_SWIPE_AXIS_RATIO = 1.6, MOUSE_SWIPE_FAR_PX = 56, MOUSE_SWIPE_FAST_PX = 24, MOUSE_SWIPE_FAST_PX_PER_MS = 0.5;
+/** A trackpad's two-finger swipe (deck/wheel-swipe.ts): the fingers' travel (px) before its way is read, the ratio that decides it early, the travel that decides it late, the
+ *  sideways travel that moves a slide, and the quiet (ms) that ends a gesture. */
+export const WHEEL_DECIDE_PX = 10, WHEEL_AXIS_RATIO = 1.5, WHEEL_LATE_PX = 80, WHEEL_X = 80, WHEEL_QUIET = 250;
+/** A pushed page's swipe back (surface/page-push.ts) must go this many times as far to the right as up or down (a page scrolls under it otherwise). */
+export const PAGE_BACK_AXIS_RATIO = 1.2;
+
 // ── the keys of a control that moves along a track ──
 
 /** What a key does to a slider, a strip or a bar the arrows move (the keys a slider is expected to have: tests/gesture-table.test.ts). `step` moves by one step, `page` by ten,
@@ -88,6 +125,19 @@ export const GROW_STEPS = 10;
 export const STEPPER_IDLE_MS = 4000;
 /** How far either side of a drawn grip a press takes it (px): half the tap size, so a finger has 44 px and a mouse 24. */
 export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 12 : 22);
+
+/** Where a finger at `x` puts a slider (07 interactions I-05, 3 Dec: the whole 44 px row is the slider's to press, docs/approved/sliders.md): the browser places the dot's
+ *  centre from half the thumb's width (`thumb`, the CSS --tw) to the far end less half of it, so a finger maps back the same way, on a step and inside the range. */
+export function valueAtX(x: number, left: number, width: number, thumb: number, r: Range): number {
+  const run = Math.max(1, width - thumb), f = Math.min(1, Math.max(0, (x - left - thumb / 2) / run));
+  return snap(r.min + f * (r.max - r.min), r);
+}
+/** Where a slider's dot is drawn for `v` (the centre, in the same px as `left`). */
+export const dotAtValue = (v: number, left: number, width: number, thumb: number, r: Range): number =>
+  left + thumb / 2 + Math.max(0, width - thumb) * Math.min(1, Math.max(0, (v - r.min) / (r.max - r.min || 1)));
+/** A finger that lands within `reach` (gripReach) of the dot takes the dot where it is, so nothing jumps by the few px it missed the centre: the offset the drag keeps.
+ *  Landing further away it jumps the dot to the finger (offset 0), then follows. */
+export const grabOffset = (x: number, dot: number, reach: number): number => (Math.abs(x - dot) <= reach ? x - dot : 0);
 
 /** A slider's values (controls review C2): where a key or a step of − and + takes it, always on a step and inside the range (controls/SliderRow.tsx). */
 export interface Range { min: number; max: number; step: number }

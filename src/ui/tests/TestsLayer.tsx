@@ -14,7 +14,7 @@ import { registerFeature } from '../shell/features.ts';
 import { useTests } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
-import { testsPlace, sideVars, HEAD_H, PEEK_H } from './place.ts';
+import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
 import { fitPlace } from './pane-need.ts';
 import { useTestsRoom } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
@@ -31,7 +31,7 @@ import { need, needAll, LOADERS } from './dock/lazy.ts';
 import { usePaneSwap } from './dock/swap.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { swipeOn } from './store.ts';
-import { attachDivider, removeGuide } from './dock/resize.ts';
+import { attachDivider, removeGuide, RATIO_MIN, RATIO_MAX } from './dock/resize.ts';
 import { attachSheetPull, easeBack } from '../surface/sheet-pull.ts';
 import { grabStep, type Detent } from '../surface/sheet-stops.ts';
 import { SheetGrab } from '../surface/parts.tsx';
@@ -303,11 +303,14 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     return { id, label: shortName(id), short: tinyName(id), icon, title: PANES[id].name, selected: on, slot: on && split && second ? String(slotOf(id)) : '', controls: `pane-${id}` };
   });
   const dividerNow = side ? Math.round((place.rect.w / Math.max(1, vp.w)) * 100) : Math.round(((heightRatio ?? place.rect.h / Math.max(1, vp.h))) * 100);
+  // (the divider's range, in the same per cent of the screen as its value (07 interactions I-31): sideways the card's width from sidewaysWidth's least to its most, upright the sheet's share)
+  const dividerMin = side ? Math.round((sidewaysWidth(vp.w, 0) / Math.max(1, vp.w)) * 100) : Math.round(RATIO_MIN * 100);
+  const dividerMax = side ? Math.round((sidewaysWidth(vp.w, Number.POSITIVE_INFINITY) / Math.max(1, vp.w)) * 100) : Math.round(RATIO_MAX * 100);
   return (
     <SheetClip id="tests"><div ref={posRef} className="t-pos" data-open={open} data-cold={open && swap.cold ? "true" : undefined} data-live={open} data-narrow={narrow} data-kind={place.kind} data-thumb={thumb} data-device={device} data-away={away || undefined} style={style}>
       <section ref={cardRef} data-glass className={`t-card dock instrument-workspace float-ui stage-blocker${side ? ' side' : ''}${picking ? ' picking' : ''}${place.kind === 'sheet' && sheetSize === 0 ? ' sheet-half' : ''}`} id="dock" role={PANEL_ROLE} aria-label="Tests" data-state={tstate} data-peek={peeking || undefined} data-safe={side ? 'right' : 'bottom'} inert={!open} style={card} onKeyDown={onCardKey}>
         <SheetGrab className="sheet-grab" label="Resize the Tests card" onGrab={onGrab} />
-        <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'} aria-valuenow={dividerNow} hidden={tstate !== 'open' || (side && device !== 'phone-landscape')}><span /></div>
+        <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'} aria-valuemin={dividerMin} aria-valuemax={dividerMax} aria-valuenow={dividerNow} hidden={tstate !== 'open' || (side && device !== 'phone-landscape')}><span /></div>
         <PanelHead className="dock-head" titleClass={`dock-title${status.vessel ? ' dop-on' : ''}`} title="Tests" sub={status.vessel} yieldTitle
           meta={{ text: status.text, className: 'workspace-live', state: status.state, live: 'off' }}
           tabs={{ variant: 'icon', className: 'ws-tabs', label: 'Tests', items: tabItems, value: tab, onPick: (id) => onTab(id as PaneId), onWarm: (id) => { need(id as PaneId); } }}
