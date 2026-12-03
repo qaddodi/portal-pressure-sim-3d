@@ -3,7 +3,7 @@
 // A rule is { applies(path), visit(node) }; a hit is { rule, path, line, text }. scripts/lint-allow.json holds each rule's allowance (hits tolerated today); it may only go down.
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
-import { FACTS } from '../src/clinical/facts.ts';
+import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
 
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
@@ -463,7 +463,7 @@ export function cssProblems(text) {
  *  The copied engine, the 2D copies (`.copied.`) and generated data (`.generated.`) are not hand-written here and are not counted. `files` is [{ path, text }]; returns { [path]: number of lines over the limit } for the files with any. */
 export const LONG_LINE = 200;
 /** A line as the reader will see it: a clinical fact's token ({fact:key}, src/clinical/facts.ts) counts as the words it prints, so moving a number into the table never lengthens a line. */
-export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => (FACTS[k] ? FACTS[k].text + (pill ? '{}' : '') : m));
+export const printedLine = (l) => l.replace(/\{fact:([\w.-]+)(\|pill)?\}/g, (m, k, pill) => { const f = FACTS[factKeyOf(k)]; return f ? f.text + (pill ? '{}' : '') : m; });
 export const longLineExempt = (p) => vendored(p) || /\.(copied|generated)\./.test(p);
 export function longLines(files) {
   const out = {};
