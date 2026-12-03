@@ -44,8 +44,8 @@ test("on a phone a row wider than the pill's row wraps and the key grows taller:
       assert.ok(keyLines(m, vp, true, room) <= 4, `${name} ${lens}: ${keyLines(m, vp, true, room)} lines`);
     }
   }
-  // (the two from the 28 Nov captures, on a 393 px phone: two lines each, beside the pill, every word kept)
-  assert.equal(keyLines(keyModel('velocity', 'dark')!, SCREENS['iphone-15'], true, keyRoom(SCREENS['iphone-15'])!), 2);
+  // (a 393 px phone: Velocity's scale goes under its name in three short lines, every word kept: option B's 14 px each side of the hairline and its 202 px pill leave the key 24 px less than the 190 px pill did, Mohammad 3 Dec)
+  assert.equal(keyLines(keyModel('velocity', 'dark')!, SCREENS['iphone-15'], true, keyRoom(SCREENS['iphone-15'])!), 3);
 });
 
 test('every talk, every beat, every lens a slide can show (its own and its buttons\'), every screen, both looks: the key stands joined to the pill and clear of the words', async () => {

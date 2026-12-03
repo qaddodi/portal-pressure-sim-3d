@@ -115,28 +115,40 @@
    --key-l px past its buttons to the left (--key-t up, on a sideways phone), set by PresenterBar from the key's box, and eases there as the key fades in and back as it
    leaves. One surface, one border, one shadow: the key draws none of its own (labels.css). docs/approved/lens-key.md. */
 .deck-ui .dk-bar { --dk-face: calc(-1px - var(--key-t, 0px)) -1px -1px calc(-1px - var(--key-l, 0px)); }
+/* The clip the key layer draws its keys through is the glass behind them, glided with the glass itself: the same duration and curve as the face's inset (glass.css), started in the same frame
+   (PresenterBar writes --kg-w and --kg-h on the page before it paints). A registered length, so the browser animates it and an interrupted glide turns round from where it is. */
+@property --kg-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --kg-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+body { transition: --kg-w var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)), --kg-h var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
+/* (the jump list hides the key and draws the glass back with it, so the clip closes with them) */
+body:has(.deck-ui .pz-jump[data-open="true"]) { --kg-w: 0px; --kg-h: 0px; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+/* (a card zooming fades the pill's face and parts over the zoom's own time: the key goes with them, in and out, so none is left standing on a faded glass) */
+body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 /* (the jump list hides the key: the glass draws back with it) */
 body:has(.deck-ui .pz-jump[data-open="true"]) .deck-ui .dk-bar { --dk-face: -1px; }
 /* (blur off: the same face, glass.css, with no blur; it eases its reach the same way) */
-html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--d-small) var(--ease); }
+html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 @media (prefers-reduced-motion: reduce) { html[data-noglass] .deck-ui .dk-bar::before { transition: none; } }
 /* the 2D app's pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */
 .deck-ui[data-layout="phone"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
 /* the phone's pill is small: 32 px, its icons 16 px; every button keeps its 44 px tap box by reaching over its neighbours' edges (a 6 px negative margin each side), so a smaller look is not a smaller target */
-.deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
+.deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
    centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
-.deck-ui[data-layout="phone"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
-.deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
-/* A wide screen's pill and an upright iPad's are drawn at the planner's width (plan.ts PILL_W, 272), a little wider than their buttons need (Back, Next, the gear and Exit, and the count at the pill's type):
-   the count takes the difference, so the glass is filled to its right end and Exit stands at the pill's edge whatever the type size (the count's text is centred; its tap cell is its whole box). An iPhone's
-   pill is drawn at exactly its buttons' width (key-dock.ts phonePillW), so it needs none. */
-.dk-bar.pzb-pill > button.pzb-n, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > button.pzb-n { flex: 1 1 auto; }
+.deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+/* Five even cells (Mohammad, 3 Dec, option B of the slide pill study, docs/approved/slide-pill.md): Back, the count, Next, the gear and Exit take a fifth of the pill each, so their icon centres are evenly spaced
+   and the count stands in the middle. A phone's cells are 40 px (the pill 202 px, key-dock.ts phonePillW: each 44 px box reaches 2 px over its neighbours, its tap cell is its 40 px slot, the ends'
+   reach out past the pill for the rest of their 44 px); a wide screen's and an upright iPad's pill is drawn at the planner's width (plan.ts PILL_W, 272) and its cells are 54 px, so the glass is
+   filled to its right end and Exit stands at the pill's edge whatever the type size. The count's text is centred in its cell and may stand a pixel or two into the air beside it (30 / 30 is 42 px). */
+.deck-ui .dk-bar.pzb-pill > :is(.ib, button.pzb-n, .dk-settings), .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > :is(.ib, button.pzb-n, .dk-settings) { flex: 1 1 0; width: auto; min-width: 0; margin-inline: 0; }
+.deck-ui .dk-bar.pzb-pill .dk-settings > .ib, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone .dk-settings > .ib { width: 100%; margin-inline: 0; }
+.deck-ui .dk-bar.pzb-pill, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 0px; }
 /* ── the pill's tap cells (root fix, 20 Nov, review item P2): a button's 44 px box reaches over its neighbours, so the boxes overlapped (12 px between two buttons here, 6 px on an
    upright iPad) and whichever came later in the page took the shared strip: Back lost 6 px to the count, Next and the gear were 32 px wide. The boxes stay as they are (they paint
    the press tint and place the icon, so the look is the same); the touch moves off them onto a pseudo-element that is each button's own cell: its slot (the 32 px it takes in the pill)
@@ -248,7 +260,7 @@ body[data-card-zoom] .lb-key-layer .lb-key { opacity: 0; }   /* (the key fades i
 /* A zoomed card owns the screen: the slide pill fades with the veil and comes back as the card starts home (Plan 44: data-card-zoom is "" going in, "up" landed, "back" going home).
    The pill holds glass (its frost is .dk-bar::before, glass.css), so the whole never fades, or the frost would go flat on the first frame (deck-fade-blur.test.ts): its face and its parts do, on the veil's own timing.
    (!important: 2D's button rules are more specific and carry a transition list of their own.) While it is hidden it takes no touch, so a tap where it stood reaches the card or the veil, which both put the card home. */
-html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--d-small) var(--ease); }
+html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (reduced motion: the glass takes the key in at once; the key's words still fade) */
 @media (prefers-reduced-motion: reduce) { html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive); } }
 html:not([data-noglass]) .deck-ui .dk-bar > :not(.dk-settings), html:not([data-noglass]) .deck-ui .dk-bar .dk-settings > .ib { transition: opacity var(--d-zoom-out) var(--ease-arrive), scale var(--d-flip) var(--ease) !important; }
@@ -382,11 +394,10 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui[data-layout="phone-side"] .dk-card:has(.pz-cred) .dk-in { padding-bottom: calc(var(--pad-y) + 20px / var(--pz-fit, 1)); }   /* (the card's fit zooms `.dk-in`, padding with it, but the © line stays 12 px at the card's foot: the room kept for it is 20 px on the screen at any fit; at a fit of 0.5 it was 10 and the line stood on the buttons, iPhone on its side, 23 Nov 2026) */
 /* the sideways pill's cells: the phone pill's rules for an iPhone on its side (the originals above stay the stack's and the tab's, tests/tap-cells.test.ts) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-sheet); }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: 0px; }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
+.deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: 16px; height: 16px; }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:is(:first-child, :last-child) { --tap-ox: 8px; }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: 3.7em; min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n),
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n)::after,

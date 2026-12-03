@@ -48,7 +48,7 @@ test('the key speaks at the slide pill\'s own type size on one line (clamp 14 to
   assert.equal(keyFontPx(SCREENS['mac-small'], true), 14, 'never under the pill\'s 14 px');
   const v = keyVars(SCREENS.mac, true);
   assert.equal(v['--lb-key-bar-w'], `${LS.KEY.GRAD.barW}em`); assert.equal(keyVars(SCREENS.mac, false)['--lb-key-bar-w'], `${LS.KEY.BAR.w}em`);
-  assert.equal(v['--lb-key-pad'], '0em 4px 0em 14px', 'the pill\'s end rhythm on its left, a button\'s border on its right');
+  assert.equal(v['--lb-key-pad'], '0em 14px 0em 14px', 'the pill\'s end rhythm on its left, 14 px to the hairline on its right (option B)');
 });
 
 test('every lens\'s key stays one pill: a name and either a scale or swatches', () => {

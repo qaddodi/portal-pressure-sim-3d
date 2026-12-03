@@ -31,15 +31,15 @@ export interface Dock {
 }
 
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
-/** The pill's own box on a phone, from the CSS it is drawn with (deck-ui.css, tests/tap-cells.test.ts): Back and Exit are 28 px slots, Next and the gear 44, the count its
- *  3.7 em minimum of --t-lab, and the pill's 1 px border each side. The pill is drawn at exactly this width (PresenterBar sets it), so the key's edge and the glass agree with it. */
-export const PHONE_PILL_FIXED = 2 * 28 + 2 * 44 + 2;
-export const PHONE_COUNT_EM = 3.7;
+/** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css; Mohammad, 3 Dec, option B): cells of 40 px, 202 px, where the screen has room; on the narrowest phones
+ *  (the SE's 320 and 375 points) the cells draw in to 36 and 38 px, still even, so the key beside the pill keeps the room its words need (tests/pill-key-fit.test.ts). */
+export const PHONE_CELL = 40;
+export const phoneCell = (vp: Pick<Viewport, 'w' | 'h'>): number => { const m = Math.min(vp.w, vp.h); return m < 340 ? 36 : m < 380 ? 38 : PHONE_CELL; };
+export const PHONE_PILL_FIXED = 5 * PHONE_CELL + 2;
 /** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
 export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);
-/** The width an iPhone's pill is drawn at, on a phone upright or on its side, px (one source: PresenterBar draws it, the key dock stands against it). It was a typed 172 (the pill of
- *  28 Nov, before Exit joined it): the key stood 18 px over Back (Mohammad, 2 Dec: "the slide pill on iPhone doesn't fit"). */
-export const phonePillW = (vp: Pick<Viewport, 'w' | 'h'>): number => Math.round((PHONE_PILL_FIXED + PHONE_COUNT_EM * tLab(vp)) * 100) / 100;
+/** The width an iPhone's pill is drawn at, px (one source: PresenterBar draws it, the key dock stands against it). */
+export const phonePillW = (vp: Pick<Viewport, 'w' | 'h'>): number => 5 * phoneCell(vp) + 2;
 
 /** The key's form on a screen: two short lines where it shares a phone's or an upright iPad's row, or stands on a sideways phone's pill; one line elsewhere. */
 export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
@@ -55,10 +55,15 @@ export function keyFontPx(vp: Viewport, _gradient = false): number {
   return keyFormOf(vp) === 'stack' ? K.CAP.floor : clamp(PILL_TYPE.perPzh * pzh(vp.w, vp.h), PILL_TYPE.min, PILL_TYPE.max);
 }
 
-/** The key's padding in the pill: t and b in em, l and r in px. Its left edge keeps the pill's own end rhythm (the 14 px from the pill's edge to Back's chevron); its right
- *  edge only a button's 4 px border, so the space to Back's chevron is the space between two of the pill's buttons. */
-export const KEY_PAD = { line: { t: 0, l: 14, r: 4, b: 0 }, stack: { t: 0.2, l: 10, r: 4, b: 0.2 } } as const;
-const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
+/** The key's padding in the pill: t and b in em, l and r in px. Option B (Mohammad, 3 Dec): 14 px on each side of the 1 px rule between the key and the buttons, and 14 from the key's own left end. */
+export const KEY_PAD = { line: { t: 0, l: 14, r: 14, b: 0 }, stack: { t: 0.2, l: 10, r: 14, b: 0.2 } } as const;
+/** A line key's left end keeps 14 px, except on an iPad on its side (under 1280 px wide), where the cards' column ends
+ * 402 px from the pill and First pass's line is 401 px with the 14 px each side of the
+ *  rule: there its left end keeps 4 (tests/key-fits-card.test.ts: nothing over a card). */
+const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => {
+  const p = KEY_PAD[keyFormOf(vp)];
+  return keyFormOf(vp) === 'line' && vp.w < 1280 ? { ...p, l: 4 } : p;
+};
 /** The key's side padding, both sides together, px. */
 export const keyPadX = (vp: Pick<Viewport, 'w' | 'h'>): number => padOf(vp).l + padOf(vp).r;
 
@@ -71,7 +76,7 @@ export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<strin
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
-    '--lb-key-delay': `${GLASS_STEP_MS}ms`, '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
+    '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
   };
 }
 
@@ -235,16 +240,26 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
  * pill. The face's edge is then the key's own edge (tests/labels-key-dock.test.ts). Zero with no key: the glass draws back as the key fades out.
  */
 export type Reach = { l: number; t: number };
-/** How long each step of the pill's glass and the key's fades takes, ms: the app's small step, the same as the key's own fade (labels.css, `--lb-key-delay`). */
-export const GLASS_STEP_MS = D_SMALL;
+/** How long the pill's glass takes to glide to a new reach, ms: the app's small step (deck-ui.css `--dk-face`, labels.css). */
+export const GLASS_MS = D_SMALL;
+/** A glass that draws back (a key leaves, or a narrower one replaces it) takes this long, ms, on the fast-start curve:
+ * it leads the key's fade out, so the glass is never left wide round a faded key. */
+export const CLOSE_MS = 180;
+/** A key is eased up this long after it is drawn (its element stands at nothing for one frame first, so the browser has a start to fade from), and the glass starts to reach it the same moment. */
+export const ARM_MS = 16;
+/** How long a key takes to fade in or out, ms: the pill's own fade in a card zoom's way out (tokens.css --d-zoom-out,
+ * 200), a little ahead of the glass so a key is never a faint word in a wide empty glass. */
+export const KEY_FADE_MS = 200;
 /**
- * The two steps of the glass when the key comes, goes or changes (Mohammad, 2 Dec: "Nothing jumps or gets out of the pill"): the glass first reaches the larger of the old and the new
- * (`now`), while the old key fades out and the new one waits; one step later (GLASS_STEP_MS) the new key fades in and the glass settles on its own size (`later`, null when it is
- * already there). At every frame each key that can be seen is inside the glass, whatever the easing between the two sizes.
+ * The glass behind the key as the key sees it, px: how far the glass reaches left from the key's right edge (w) and up from its foot (h). The key is clipped to it
+ * (labels.css `.lb-key`), and the clip glides with the glass (one duration, one curve), so a key, old or new, is never drawn where there is no glass at any frame, and a
+ * glass is never left with no key in it (Mohammad, 3 Dec: "never spills and its contents perfectly inside"; "no empty lens legend with a big empty area in the pill").
+ * Beside the buttons it is the reach and the pill's height plus what the key stands taller; on a sideways phone the key stands on the pill, so the glass under it is the
+ * pill's width plus the reach, and the height is the reach upward.
  */
-export function stageReach(prev: Reach, next: Reach): { now: Reach; later: Reach | null } {
-  const now = { l: Math.max(prev.l, next.l), t: Math.max(prev.t, next.t) };
-  return { now, later: now.l === next.l && now.t === next.t ? null : next };
+export function glassBehindKey(vp: Viewport, reach: Reach, more = 0): { w: number; h: number } {
+  const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;
+  return isSideways(vp.w, vp.h) ? { w: pw + reach.l, h: reach.t } : { w: reach.l, h: ph + reach.t };
 }
 
 export function pillReach(vp: Viewport, box: { w: number; h: number } | null, more = 0): { l: number; t: number } {

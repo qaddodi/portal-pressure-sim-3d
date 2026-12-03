@@ -6,6 +6,7 @@ import { figurePending } from '../../ui/deck/figure-pending.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reduced } from '../../ui/a11y/motion.ts';
 import { D_SMALL } from '../../ui/motion.ts';
+import { nextItems, settleItems, startItems, type KeyItem, type KeyItems } from './key-items.ts';
 import './labels.css';
 import { clock } from '../../clock/frame.ts';
 import { whenQuiet } from '../../clock/idle.ts';
@@ -121,7 +122,7 @@ export function LabelLayer() {
   useEffect(() => { applyTypeRef.current(); }, [lookId]);
   const model = useMemo(() => keyModel(key, lookId), [key, lookId]);
   // The key never pops: one that goes (no key, or another lens) stays drawn while the layer eases its pill out (the controller's alpha), and a lens that follows another fades in over the old one fading out.
-  const { now: keyNow, leaving: keyOut } = useKeyBlend(model);
+  const keyItems = useKeyBlend(model);
   const vpNow = useUi((s) => s.vp);
 
   // a lens key can be asked for by the address while the lenses are not built yet: ?key=velocity
@@ -300,6 +301,8 @@ export function LabelLayer() {
       seen.clear();
       for (const d of ctl.out) { const r = recs.get(d.id); if (r) { seen.add(d.id); paint(r, d, ctl); } }
       for (const [id, r] of recs) if (!seen.has(id)) hide(r);
+      // (the key is not drawn: its box is cleared, so the glass closes and the next key waits to be drawn)
+      if (!seen.has('key') && useLabels.getState().keyBox) useLabels.getState().set({ keyBox: null });
       cath.paint(ctl.cath);
       clampMarks.paint(cel.disease.clamps.marks());
       waistBrackets.paint(cel.procs.stents);
@@ -323,8 +326,7 @@ export function LabelLayer() {
       {/* the key has a layer of its own, over the cards: it stands beside the slide pill, joined to it (key-dock.ts), and the labels' layer is under the cards */}
       <div ref={keyLayer} className="lb-layer lb-key-layer" aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
-          {keyOut && <KeyBody key={`out:${keyOut.lens}`} model={keyOut} vp={vpNow} fade="out" />}
-          {keyNow && <KeyBody key={keyNow.lens} model={keyNow} vp={vpNow} fade="in" />}
+          {keyItems.map((it) => <KeyBody key={it.id} model={it.model} vp={vpNow} leaving={it.leaving} />)}
         </div>
       </div>
       <VesselWalk />
@@ -341,7 +343,8 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box) : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
   if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
   // (a label crossing to a new spot or new words: this picture's share of the label's opacity; the ring is the label's own)
-  const op = String(Math.round(d.alpha * d.mix * 1000) / 1000);
+  // (the key's wrap never fades: each key fades itself with the glass, labels.css; the wrap stays up for as long as the controller draws it)
+  const op = d.kind === 'key' ? '1' : String(Math.round(d.alpha * d.mix * 1000) / 1000);
   if (op !== r.op) { el.style.opacity = op; r.op = op; }
   const ringOp = String(Math.round(d.ringAlpha * 1000) / 1000);
   if (d.kind === 'key') {
@@ -442,27 +445,37 @@ function writeGeo(r: Rec, word: string): void {
 /** The key's pill: the lens named, then its scale or its named swatches (the 2D app's presenter.js keyNodes). */
 type KeyM = NonNullable<ReturnType<typeof keyModel>>;
 const KEY_BLEND_MS = D_SMALL;
-/** The key on show, kept through its fade-out, and the one it replaces while it cross-fades (nothing pops). */
-function useKeyBlend(model: KeyM | null): { now: KeyM | null; leaving: KeyM | null } {
-  // (derived while rendering, so the commit that brings the new key also holds the old one fading out: no frame has the old key gone and the new one not yet faded)
-  const [st, setSt] = useState<{ cur: KeyM | null; out: KeyM | null }>({ cur: model, out: null });
-  if (model && model !== st.cur) setSt({ cur: model, out: st.cur && st.cur.lens !== model.lens && !reduced() ? st.cur : st.out });
+/** The keys on show: the one the slide has, and each one it replaces while it fades out (key-items.ts). */
+function useKeyBlend(model: KeyM | null): KeyItem<KeyM>[] {
+  // (derived while rendering, so the commit that brings the new key also holds the old one fading out: no frame has the old key gone and the new one not yet there)
+  const [st, setSt] = useState<KeyItems<KeyM>>(() => startItems(model));
+  const next = nextItems(st, model, reduced());
+  if (next !== st) setSt(next);
+  const gone = st.items.filter((i) => i.leaving).map((i) => i.id).join(',');
   useEffect(() => {
-    if (!st.out) return;
-    const t = clock.after(() => setSt((x) => (x.out === st.out ? { cur: x.cur, out: null } : x)), KEY_BLEND_MS + 40);
+    if (!gone) return;
+    const t = clock.after(() => setSt((x) => settleItems(x)), KEY_BLEND_MS + 40);
     return () => clock.cancel(t);
-  }, [st.out]);
-  const now = model ?? st.cur;
-  return { now, leaving: st.out && model && st.out.lens !== model.lens ? st.out : null };
+  }, [gone]);
+  return st.items;
 }
 
-function KeyBody({ model, vp, fade }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; fade?: 'in' | 'out' }) {
+function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; leaving: boolean }) {
+  // (it stands at nothing until the controller draws the key (its box is written then: the glass opens on the same news) and eases up a frame later, so the browser has a start to fade from)
+  const drawn = useLabels((s) => s.keyBox !== null);
+  const [armed, arm] = useState(false);
+  useEffect(() => {
+    if (!drawn) { arm(false); return; }
+    if (reduced()) { arm(true); return; }
+    const t = clock.after(() => arm(true), 16);
+    return () => clock.cancel(t);
+  }, [drawn]);
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
   // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
   const form = keyFormOf(vp), more = useRecording((s) => (s.phase === 'recording' ? RECORD_STOP_W : 0));
   const rows = scaleRows(model, vp, keyWidthLimit(vp, more)), under = rows > 1 ? String(rows) : undefined;
   return (
-    <div className={`lb-key${fade ? ` lb-key-${fade}` : ''}`} role="img" aria-label={model.aria}
+    <div className={`lb-key${leaving ? ' lb-key-out' : ''}`} data-st={leaving ? 'out' : armed ? 'on' : 'in'} role="img" aria-label={model.aria}
       data-lens={model.lens} data-grad={grad ? '' : undefined} data-form={form} data-under={under} style={keyVars(vp, grad, more) as React.CSSProperties}>
       {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}{model.unit && <span className="lb-unit" data-alone={named ? undefined : ''}>{model.unit}</span>}</b>}
       {model.scale && (

@@ -10,7 +10,6 @@
 .lb-key-layer { z-index: calc(var(--z-cards, 10) + 1); }   /* (over the cards: the key stands in the words card's foot; under the chrome: menus and sheets cover it) */
 /* The key's frost is the browser's backdrop blur, which sees nothing past an ancestor that fades or is promoted for opacity (a backdrop root). So the key's layer and wrap never fade or carry will-change: opacity;
    the key itself fades (tests/deck-fade-blur.test.ts). */
-.lb-key-layer .lb-key { transition: opacity var(--d-small) var(--ease-arrive); }
 body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0; }
 .lb, .lb-lead, .lb-anchor, .cm, .wb { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .lb-key-wrap { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform; }   /* (it holds the key's glass: no opacity promotion, see above) */
@@ -136,12 +135,18 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
   border-radius: var(--r-sheet, 16px); white-space: nowrap; min-height: var(--lb-key-minh, 0);
   background: none; border: 1px solid transparent; box-shadow: none;
   font: var(--lb-key-weight, 400) var(--lb-key-fs, 12px) / var(--lb-key-line, 1.25) var(--font-ui, Inter, system-ui, sans-serif); color: var(--text-2); }
-/* (a key comes in one step after the glass has reached it, and the one it replaces fades out in that first step: nothing stands outside the glass at any frame, key-dock.ts stageReach) */
-.lb-key-in { animation: lb-key-in var(--d-small) var(--ease-arrive) var(--lb-key-delay, 240ms) both; }
-@media (prefers-reduced-motion: reduce) { .lb-key-in { animation-delay: 0s; } }
-.lb-key-out { position: absolute; right: 0; bottom: 0; pointer-events: none; animation: lb-key-out var(--d-small) var(--ease-arrive) both; }
-@keyframes lb-key-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lb-key-out { from { opacity: 1; } to { opacity: 0; } }
+/* One glide, no gap (Mohammad, 3 Dec: the pill "never spills", "its contents perfectly inside", "no empty lens legend with a big empty area"): every key fades on its own element's opacity
+   (data-st: in, on, out; one element is one key for its whole life, so a fade that is interrupted turns round from where it is), at the same moment the pill's glass glides to the new reach, and
+   each key is clipped to the glass behind it (--kg-w, --kg-h: PresenterBar, animated by deck-ui.css), so no key is ever drawn outside the glass and a key that comes or goes is
+   revealed by the glass opening or closing on it. The fade is a little shorter than the glide: the new key is mostly there before the glass has grown to its width. */
+.lb-key { position: relative; opacity: 0; transition: opacity var(--lb-fade, var(--d-zoom-out)) var(--ease-arrive);
+  clip-path: inset(max(0px, calc(100% - var(--kg-h, 0px))) 0 0 max(0px, calc(100% - var(--kg-w, 0px)))); }
+.lb-key[data-st="on"] { opacity: 1; }
+/* (a key that goes fades slowly at first, on the move curve and the glass's own time, so the glass draws back round it and never the other way) */
+.lb-key[data-st="out"] { transition-duration: var(--d-small); transition-timing-function: var(--ease-move); }
+.lb-key-out { position: absolute; right: 0; bottom: 0; pointer-events: none; }
+/* the hairline between the key and the buttons (option B): 1 px, 14 px of key padding on its left and the cell's own air on its right; it fades and clips with its key */
+.lb-key-wrap:not([data-at="on-pill"]) .lb-key::after { content: ""; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); }
 .lb-key[data-form="line"] { flex-direction: row; justify-content: flex-start; }
 .lb-key[data-form="stack"] { flex-direction: column; align-items: flex-start; gap: .2em; max-width: var(--lb-key-room, none); }
 /* where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter) and the key grows taller: it never

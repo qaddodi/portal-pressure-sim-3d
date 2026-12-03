@@ -25,57 +25,44 @@ test('the view pill: 2D\'s segment reaches 7 px past its 30 px capsule above and
   assert.equal(2 + 2 * h, 0, 'two neighbours\' cells meet exactly, they do not cross');
 });
 
-// The talk pill: lay out Back, the count, Next, the gear, Exit the way flex does (margin boxes side by side) and take each button's cell from its ::after.
+// The talk pill, option B (Mohammad, 3 Dec: even cells): lay out Back, the count, Next, the gear, Exit the way flex does and take each button's cell from its ::after.
 const val = (src: string, re: RegExp) => { const m = re.exec(src); assert.ok(m, String(re)); return m!; };
-function cells(layout: 'stack' | 'tab', countW: number) {
-  const attr = layout === 'stack' ? 'phone' : 'tablet-tall';
-  const ox = px(val(deck, new RegExp(`\\[data-layout="${attr}"\\] \\.dk-bar\\.phone \\{ --tap-ox: ([\\d.]+px); \\}`))[1]!);
-  const boxW = layout === 'stack' ? px(val(deck, /\.dk-bar\.phone \.ib \{ width: (\d+px); height: 44px; margin: 0 calc\(-1 \* var\(--tap-ox\)\); \}/)[1]!) : px(val(pres2d, /\.pz\.stack \.pz-bar \.ib \{ width: (\d+px); min-width: 0; height: 44px; margin: -4px -(\d+)px; \}/)[1]!);
-  if (layout === 'tab') assert.equal(px(val(pres2d, /\.pz\.stack \.pz-bar \.ib \{[^}]*margin: -4px -(\d+px); \}/)[1]!), ox, 'the tab layout\'s overhang is the 2D margin');
-  if (layout === 'stack') assert.equal(Number(val(deck, /\.dk-bar\.phone \.ib \{ width: 44px; height: 44px; margin: (\d+) /)[1]!), 0, 'the pill is 44 tall: no vertical reach');
-  // Plan 44: an iPhone's two ends (Back, Exit) take a deeper reach, so their slots are narrower (their cells reach out past the pill by the same amount, so they stay 44)
-  const endOx = layout === 'stack' ? px(val(deck, /\[data-layout="phone"\] \.dk-bar\.phone > \.ib:is\(:first-child, :last-child\) \{ --tap-ox: ([\d.]+px); \}/)[1]!) : ox;
-  const slot = boxW - 2 * ox, endSlot = boxW - 2 * endOx;
-  // slots, left to right: Back, count, Next, gear, Exit
-  const widths = [endSlot, countW, slot, slot, endSlot];
+/** A phone's five even cells at the cell width `cell` px (key-dock.ts phoneCell, written by PresenterBar as --cell): each button's 44 px box reaches (44 - cell) / 2 over its neighbours, its tap cell is its slot,
+ *  and the two ends' cells reach out past the pill's edge by twice that, so Back and Exit stay 44 px wide. */
+function phoneCells(cell: number) {
+  const ox = (44 - cell) / 2, widths = [cell, cell, cell, cell, cell];
   const starts: number[] = []; let x = 0; for (const w of widths) { starts.push(x); x += w; }
-  const out = widths.map((w, i) => {
-    let l = starts[i]!, r = starts[i]! + w;
-    if (i !== 1) { if (i === 0) l -= endOx * 2; if (i === 4) r += endOx * 2; }   // the two ends reach out for the rest of their 44 px
-    return { l, r };
-  });
-  return { out, ox, endOx, slot, endSlot, pillW: x };
+  const out = widths.map((w, i) => ({ l: starts[i]! - (i === 0 ? ox * 2 : 0), r: starts[i]! + w + (i === 4 ? ox * 2 : 0) }));
+  return { out, ox, pillW: x };
 }
-/** The count's width at the smallest phone type: its min-width, in em of --t-lab's floor (12 px; 12.01 on a 393 wide phone). */
-const countMin = () => Number(val(deck, /\.dk-bar\.phone > button\.pzb-n \{ min-width: ([\d.]+)em;/)[1]) * 12;
 
-test('the phone talk pill (stack): five cells, none over another, Back and Exit 44 wide, every cell 44 tall, the ends\' slots are 28 and the pill is 12 px narrower than it was (Plan 44)', () => {
-  const count = countMin();
-  const { out, ox, endOx, slot, endSlot, pillW } = cells('stack', count);
-  assert.equal(ox, 0); assert.equal(slot, 44); assert.equal(endOx, 8); assert.equal(endSlot, 28);
-  for (let i = 1; i < out.length; i++) assert.ok(out[i]!.l >= out[i - 1]!.r - 1e-9, `cell ${i} starts at or after cell ${i - 1} ends`);
-  assert.equal(out[0]!.r - out[0]!.l, 44); assert.equal(out[4]!.r - out[4]!.l, 44);
-  assert.ok(Math.abs(out[2]!.r - out[2]!.l - 44) < 1e-9, 'Next is 44 wide (was 32)'); assert.ok(Math.abs(out[3]!.r - out[3]!.l - 44) < 1e-9, 'the gear too');
-  assert.ok(out[1]!.r - out[1]!.l >= 44, 'the count is wide');
-  assert.ok(Math.abs(count - 44.4) < 1e-9);
-  assert.ok(Math.abs(pillW - (2 * 28 + 2 * 44 + count)) < 1e-9);
-  assert.match(deck, /\.dk-bar\.phone > button\.pzb-n \{[^}]*padding: 0;/);
-  // the layout constant is the real width (the pill\'s 1 px border each side too), within 1 px
+test('the phone talk pill (stack): five even cells of 40 px, none over another, Back and Exit 44 wide, every cell 44 tall, 202 px with the border (option B)', () => {
+  assert.ok(deck.includes('[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }'));
+  assert.ok(deck.includes('.dk-bar.phone > button.pzb-n { min-width: var(--cell, 40px); width: var(--cell, 40px);'));
+  for (const cell of [36, 38, 40]) {
+    const { out, ox, pillW } = phoneCells(cell);
+    assert.equal(ox, (44 - cell) / 2);
+    for (let i = 1; i < out.length; i++) assert.ok(out[i]!.l >= out[i - 1]!.r - 1e-9, `${cell}: cell ${i} starts at or after cell ${i - 1} ends`);
+    assert.equal(out[0]!.r - out[0]!.l, cell + 2 * ox); assert.equal(out[4]!.r - out[4]!.l, cell + 2 * ox);
+    assert.equal(pillW, 5 * cell);
+  }
+  // the layout constant is the real width (the pill's 1 px border each side too), within 1 px at the widest cell
   const plan = readFileSync('src/ui/layout/plan.ts', 'utf8');
   const w = Number(val(plan, /PILL_W_PHONE = (\d+)/)[1]);
-  assert.ok(Math.abs(w - (pillW + 2)) <= 1, `PILL_W_PHONE ${w} is the CSS sum ${pillW + 2}`);
+  assert.ok(Math.abs(w - (phoneCells(40).pillW + 2)) <= 1, `PILL_W_PHONE ${w} is the CSS sum ${phoneCells(40).pillW + 2}`);
 });
-test('the ends\' icons clear the pill\'s rounded end: a 16 px icon in a 28 px slot, the 16 px half circle is 2.1 px in at the icon\'s top row', () => {
-  const R = 16, icon = 16, slot = 28, rowFromCentre = icon / 2;
+test('the ends\' icons clear the pill\'s rounded end: a 16 px icon in a 36 px cell (the narrowest), the 16 px half circle is 2.1 px in at the icon\'s top row', () => {
+  const R = 16, icon = 16, slot = 36, rowFromCentre = icon / 2;
   const curveIn = R - Math.sqrt(R ** 2 - rowFromCentre ** 2), iconFromEnd = (slot - icon) / 2;
   assert.ok(curveIn < iconFromEnd - 3, `${curveIn.toFixed(2)} px of curve, ${iconFromEnd} px of room`);
   assert.match(deck, /\.dk-bar\.phone \.ib :is\(svg, \.ic\) \{ width: 16px; height: 16px; \}/);
 });
-test('an upright iPad\'s pill (tab) follows the same rule with 2D\'s own 3 px', () => {
-  const { out, slot } = cells('tab', 60);
-  assert.equal(slot, 38);
-  for (let i = 1; i < out.length; i++) assert.ok(out[i]!.l >= out[i - 1]!.r - 1e-9);
-  assert.equal(out[0]!.r - out[0]!.l, 44); assert.equal(out[4]!.r - out[4]!.l, 44);
+test('a wide screen\'s pill and an upright iPad\'s: five cells that take a fifth each (54 px of the 272), the tap cell is the whole cell, nothing reaches over a neighbour', () => {
+  assert.ok(deck.includes('.deck-ui .dk-bar.pzb-pill > :is(.ib, button.pzb-n, .dk-settings), .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > :is(.ib, button.pzb-n, .dk-settings) { flex: 1 1 0; width: auto; min-width: 0; margin-inline: 0; }'));
+  assert.ok(deck.includes('.deck-ui .dk-bar.pzb-pill, .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 0px; }'));
+  const plan = readFileSync('src/ui/layout/plan.ts', 'utf8');
+  assert.equal(Number(val(plan, /PILL_W = (\d+)/)[1]), 272);
+  assert.equal((272 - 2) / 5, 54);
 });
 
 test('the cells are real in the CSS: the button boxes take no touch, each ::after is its cell, the ends reach out, the count fills its box', () => {
@@ -99,10 +86,7 @@ test('the shell loads the view pill\'s cells after the 2D sheets', () => {
   const main = readFileSync('src/main.tsx', 'utf8'); assert.ok(main.indexOf('./ui/styles/index.css') < main.indexOf('./App.tsx'));
 });
 
-test('Mohammad 23 Nov: the phone pill is easier to tap (Next and the gear cells 38 wide, was 32; every cell 44 tall) and no card changes height: the pill is out of flow, only its width moved', () => {
-  const { out } = cells('stack', countMin());
-  for (const i of [0, 4]) assert.equal(out[i]!.r - out[i]!.l, 44);
-  for (const i of [2, 3]) assert.ok(out[i]!.r - out[i]!.l >= 44 - 1e-9);
+test('no card changes height: the pill is out of flow, only its width moved (the phone pill is 202 px, option B)', () => {
   assert.match(deck, /\.dk-bar \{ position: absolute;/, 'the pill takes no room in a card');
   assert.match(deck, /\.dk-bar\.phone \.ib \{ width: 44px; height: 44px; margin: 0 /, 'the pill is 44 tall, no vertical reach');
   const plan = readFileSync('src/ui/layout/plan.ts', 'utf8');

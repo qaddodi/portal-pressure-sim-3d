@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { reduced } from '../a11y/motion.ts';
 import { useUi, atEnd } from '../ui-store.ts';
@@ -14,7 +14,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { finishTalk } from '../cards/finish.ts';
 import { RECORD_STOP_W, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { pillReach, pillWidth, stageReach, GLASS_STEP_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { pillReach, pillWidth, glassBehindKey, phoneCell, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 
 // the 2D app's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const CHEVRON: Record<string, string> = { 'chev-left': 'M15 6l-6 6 6 6', 'chev-right': 'M9 6l6 6-6 6' };
@@ -41,19 +41,31 @@ export function PresenterBar() {
   //  fades in and back as it leaves (Mohammad, 2 Dec: "the pill should expand to include the lens legend"). --key-l and --key-t are how far the glass reaches past the buttons.)
   const keyed = useLabels((s) => s.key !== null), box = useLabels((s) => s.keyBox);
   const want = pillReach(vp, keyed ? box : null, more);
-  // (two steps, so no key stands outside the glass at any frame: it first reaches the larger of the old and the new while the old key fades out,
-  //  then settles on the new size as the new key fades in: key-dock.ts stageReach)
-  const [reach, setReach] = useState<Reach>(want), shown = useRef<Reach>(want);
+  // (one glide: the glass eases to the reach of the key that is drawn while the keys cross-fade, and the key layer clips each key to that glass, so nothing stands outside it at any frame
+  //  and no glass is left empty: the new reach is the target from wherever the glass is now, so a slide that comes mid-glide turns it round with no jump. key-dock.ts glassBehindKey)
+  // (the glass starts to reach a key in the frame the key starts to fade: one arming step after the key is drawn, key-dock.ts ARM_MS; a newer target takes over from wherever it is)
+  // (a glass that opens goes slowly at first, so the key's fade leads it; one that draws back goes fast and sooner, so
+  //  it leads the key's fade: the browser takes the curve and the time of the state it is going to)
+  const [glide, setGlide] = useState<{ reach: Reach; closing: boolean }>({ reach: want, closing: false }), shown = useRef<Reach>(want);
+  const reach = glide.reach;
   useEffect(() => {
     if (shown.current.l === want.l && shown.current.t === want.t) return;
-    if (reduced()) { shown.current = want; setReach(want); return; }
-    const st = stageReach(shown.current, want);
-    shown.current = st.now; setReach(st.now);
-    if (!st.later) return;
-    const later = st.later, id = clock.after(() => { shown.current = later; setReach(later); }, GLASS_STEP_MS, 'key-glass');
+    const put = () => { const closing = want.l + want.t < shown.current.l + shown.current.t; shown.current = want; setGlide({ reach: want, closing }); };
+    if (reduced()) { put(); return; }
+    const id = clock.after(put, ARM_MS, 'key-glass');
     return () => clock.cancel(id);
   }, [want.l, want.t]);
-  const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px` } as CSSProperties;
+  const behind = glassBehindKey(vp, reach, more);
+  // (written on the page before it is painted, so the clip starts gliding in the frame the glass does; deck-ui.css `@property --kg-w`)
+  const ease = glide.closing ? 'var(--ease-arrive)' : 'var(--ease-move)', ms = `${glide.closing ? CLOSE_MS : GLASS_MS}ms`;
+  useLayoutEffect(() => {
+    const st = document.documentElement.style;
+    st.setProperty('--glide-ease', ease); st.setProperty('--glide-ms', ms);
+    st.setProperty('--kg-w', `${behind.w}px`); st.setProperty('--kg-h', `${behind.h}px`);
+  }, [behind.w, behind.h, ease, ms]);
+  // (the bar leaves with the talk: the key's clip closes with it)
+  useLayoutEffect(() => () => { const st = document.documentElement.style; st.setProperty('--kg-w', '0px'); st.setProperty('--kg-h', '0px'); }, []);
+  const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
   // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>

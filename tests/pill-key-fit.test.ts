@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
-import { PHONE_COUNT_EM, PHONE_PILL_FIXED, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, stageReach, GLASS_STEP_MS, keyVars, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
+import { PHONE_CELL, phoneCell, keyFontPx, keyPadX, keyRoom, keyWidthLimit, keyTransform, dockKey, pillReach, keySizeOf, phonePillW, pillBox, pillWidth, scaleMinW, scaleRows, tLab } from '../src/scene/labels/key-dock.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
@@ -17,25 +17,24 @@ import { ALL_SCREENS, PHONES, keyFaults, type AnyScreenName } from './key-dock-h
 import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
-import type { Reach } from '../src/scene/labels/key-dock.ts';
 import { ALL_TALKS } from './core-walk.ts';
 
 const NAMES = Object.keys(ALL_SCREENS) as AnyScreenName[];
 const PHONE_NAMES = Object.keys(PHONES) as (keyof typeof PHONES)[];
 const deck = readFileSync('src/ui/deck-ui.css', 'utf8');
 
-test("the pill's width is one number: the CSS it is drawn with says what key-dock.ts counts, and PresenterBar draws it at that width", () => {
-  // (Back and Exit: a 44 px box reaching 8 px over its neighbour each side leaves a 28 px slot; Next and the gear 44; the count's minimum 3.7 em; the pill's border 1 px each side)
+test("the pill's width is one number: five even cells, the CSS says what key-dock.ts counts, and PresenterBar draws the pill at that width (option B, Mohammad, 3 Dec)", () => {
+  // (each button's box is 44 px and reaches --tap-ox over its neighbour each side, so its slot is 44 - 2 x --tap-ox = the cell, which PresenterBar writes as --cell; the count is the cell's width too)
   for (const l of ['phone', 'phone-side']) {
     assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone \\.ib \\{ width: 44px; height: 44px;`));
-    assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone > \\.ib:is\\(:first-child, :last-child\\) \\{ --tap-ox: 8px; \\}`));
-    assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone > button\\.pzb-n \\{ min-width: ${PHONE_COUNT_EM}em;`));
+    assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone \\{ --tap-ox: calc\\(\\(44px - var\\(--cell, 40px\\)\\) / 2\\); \\}`));
+    assert.match(deck, new RegExp(`\\[data-layout="${l}"\\] \\.dk-bar\\.phone > button\\.pzb-n \\{ min-width: var\\(--cell, 40px\\); width: var\\(--cell, 40px\\);`));
   }
-  assert.equal(PHONE_PILL_FIXED, 2 * (44 - 16) + 2 * 44 + 2);
-  // (PresenterBar draws the pill at pillWidth, which is the dock's own pill box: the same number)
-  for (const n of PHONE_NAMES) assert.ok(Math.abs(pillWidth(PHONES[n], 0) - phonePillW(PHONES[n])) < 1e-6, n);
-  // (the planner's own 190 stays within 1.2 px of the drawn pill on every iPhone: its rect is only where the pill's right edge stands)
-  for (const n of PHONE_NAMES) { const w = phonePillW(PHONES[n]); assert.ok(Math.abs(w - 190) <= 1.2, `${n}: ${w}`); }
+  assert.equal(PHONE_CELL, 40);
+  // (PresenterBar draws the pill at pillWidth, which is the dock's own pill box: the same number; five cells and the border)
+  for (const n of PHONE_NAMES) { const vp = PHONES[n]; assert.ok(Math.abs(pillWidth(vp, 0) - phonePillW(vp)) < 1e-6, n); assert.equal(phonePillW(vp), 5 * phoneCell(vp) + 2, n); }
+  // (the planner's own 202 stays within 1.2 px of the drawn pill on a phone that has the room, and the narrowest phones draw it in by 10 or 20)
+  for (const n of PHONE_NAMES) { const w = phonePillW(PHONES[n]); assert.ok(w <= 202.01 && w >= 182, `${n}: ${w}`); if (phoneCell(PHONES[n]) === 40) assert.ok(Math.abs(w - 202) <= 1.2, `${n}: ${w}`); }
 });
 
 test('every iPhone, upright and on its side: the pill is whole on the screen, 44 tall, and the count fits its box at every talk length', async () => {
@@ -47,8 +46,10 @@ test('every iPhone, upright and on its side: the pill is whole on the screen, 44
     assert.ok(pill.x0 >= -0.5 && pill.x1 <= vp.w + 0.5 && pill.y0 >= -0.5 && pill.y1 <= vp.h + 0.5, `${n}: pill off the screen`);
     assert.equal(pill.y1 - pill.y0, 44, `${n}: pill height`);
     assert.ok(Math.abs(pill.x1 - pill.x0 - phonePillW(vp)) < 0.01 || !isSideways(vp.w, vp.h) === false, `${n}: pill width`);
-    // (the count is a 3.7 em box with no padding; its words, in tabular figures at the semibold weight, plus 2 px slack, fit it)
-    assert.ok(interWidth(widest, tl, 600) + 2 <= PHONE_COUNT_EM * tl, `${n}: "${widest}" is ${interWidth(widest, tl, 600).toFixed(1)} px in a ${(PHONE_COUNT_EM * tl).toFixed(1)} px count`);
+    // (the count's cell is one fifth like the others; its words, in tabular figures at the semibold weight, stand centred and may reach into the air beside the icons next to it, never over an icon:
+    //  a 16 px icon centred in its cell leaves (cell - 16) / 2 of air, and 2 px of that stays clear)
+    const cell = phoneCell(vp), room = cell + (cell - 16) - 4;
+    assert.ok(interWidth(widest, tl, 600) <= room, `${n}: "${widest}" is ${interWidth(widest, tl, 600).toFixed(1)} px in ${room} px between its neighbours' icons`);
   }
 });
 
@@ -144,34 +145,3 @@ test('a lens change on every screen: from any lens to any other the key keeps it
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} faults`);
 });
 
-// The key comes, goes and changes in two steps (Mohammad, 2 Dec: "Nothing jumps or gets out of the pill"): the glass first reaches the larger of the old and the new while the old key fades out
-// (the new one waits one step: --lb-key-delay), then settles on the new size as the new key fades in. The glass is eased between its sizes by the browser (any easing that never goes back),
-// so this samples it under three easings at 40 frames and holds each key that can be seen inside the glass.
-test('every frame of every transition (a lens change, a slide that brings or takes the key, entering and leaving): no part of a key that can be seen stands outside the pill\'s glass', () => {
-  const D = GLASS_STEP_MS, eases = [(u: number) => u, (u: number) => 1 - (1 - u) ** 3, (u: number) => u ** 3];
-  const bad: string[] = [];
-  const zero = { l: 0, t: 0 };
-  for (const name of NAMES) {
-    const vp = ALL_SCREENS[name];
-    assert.equal(keyVars(vp, false)['--lb-key-delay'], `${D}ms`, 'the key waits one step, as long as the glass takes');
-    const reachOf = (lens: string) => { const m = keyModel(lens, 'light')!, sz = keySizeOf(m, vp, true); return pillReach(vp, sz); };
-    const cases: [string, string, Reach, Reach][] = [];
-    for (const a of KEY_LENSES) {
-      cases.push([`enter ${a}`, '', zero, reachOf(a)], [`exit ${a}`, a, reachOf(a), zero]);
-      for (const b of KEY_LENSES) if (a !== b) cases.push([`${a}>${b}`, a, reachOf(a), reachOf(b)]);
-    }
-    for (const [tag, , from, to] of cases) {
-      const { now, later } = stageReach(from, to), end = later ?? now;
-      for (const e of eases) for (let i = 0; i <= 40; i++) {
-        const t = (i / 40) * 2 * D, u1 = Math.min(1, t / D), u2 = Math.max(0, (t - D) / D);
-        const g = t <= D
-          ? { l: from.l + (now.l - from.l) * e(u1), t: from.t + (now.t - from.t) * e(u1) }
-          : { l: now.l + (end.l - now.l) * e(u2), t: now.t + (end.t - now.t) * e(u2) };
-        // (the old key can be seen until the first step ends, the new one from its start after it)
-        if (t < D - 1e-9 && (from.l > g.l + 0.01 || from.t > g.t + 0.01)) bad.push(`${name} ${tag}: the old key is outside the glass at ${t} ms`);
-        if (t > D + 1e-9 && (to.l > g.l + 0.01 || to.t > g.t + 0.01)) bad.push(`${name} ${tag}: the new key is outside the glass at ${t} ms`);
-      }
-    }
-  }
-  assert.deepEqual(bad.slice(0, 10), [], `${bad.length} frames`);
-});

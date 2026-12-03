@@ -63,7 +63,7 @@ export const BAR_H = 44;
 export const BAR = 56;
 export const PILL_W = 272;
 /** An iPhone's pill (Mohammad, 20 Nov: smaller, in the card's lower right corner): 44 px tall (23 Nov: was 32), every button its own 44 px box (deck-ui.css), about this wide. */
-export const BAR_H_PHONE = 44, PILL_W_PHONE = 190, PILL_CORNER = 14;
+export const BAR_H_PHONE = 44, PILL_W_PHONE = 202, PILL_CORNER = 14;
 export const PILL_W_SIDE = PILL_W_PHONE;   // (iPhone on its side: the phone's own pill, Back, the count, Next, the settings and Exit; a swipe on the instrument tucks it, so the pill moves the talk)
 /** An iPhone's credit stands in a row of its own at the foot of the words card (2D app-05 `.pz-cred`: "no bare spot at 12 px on most slides, 15 Oct"), so a card's words never run under it: the row is part of the card's foot,
  *  the pill and the key stand this much higher, and the card's foot padding (deck-ui.css) is this much deeper. A short phone (600 px tall or less) has no room for the row: there the credit floats (shell/Credit.tsx). */
