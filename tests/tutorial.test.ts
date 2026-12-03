@@ -2,7 +2,7 @@
 // sources in the repo as they stand. Node only; the facts check re-runs the engine on every patient (about 20 s).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { facts, content } from '../scripts/tutorial/data.mjs';
@@ -24,18 +24,6 @@ function strings(v: unknown, at = '', out: [string, string][] = []): [string, st
   return out;
 }
 
-function srcText(): string {
-  const out: string[] = [];
-  const walk = (d: string) => {
-    for (const f of readdirSync(d)) {
-      const p = join(d, f);
-      if (statSync(p).isDirectory()) { if (f !== 'engine') walk(p); } else if (/\.(ts|tsx|js|json)$/.test(f)) out.push(readFileSync(p, 'utf8'));
-    }
-  };
-  walk(join(ROOT, 'src'));
-  return out.join('\n');
-}
-
 test('every number placeholder resolves to a reading of the model', () => {
   for (const [at, s] of strings(C)) {
     for (const m of s.matchAll(/\{([a-z0-9-]+)\.([a-zA-Z]+)\}/g)) {
@@ -45,16 +33,22 @@ test('every number placeholder resolves to a reading of the model', () => {
   }
 });
 
-test('every control the steps name in bold is a word the app still shows', () => {
-  const src = srcText();
+test('every control the steps name in bold is the label of a control the app shows, read from the table that places it', async () => {
+  // (root cause, 3 Dec 2026: this checked that the word was in src/ somewhere, so "More talks" passed after the menu was renamed. The table of labels is tests/helpers/control-labels.ts.)
+  const { controlLabels } = await import('./helpers/control-labels.ts');
+  const { all } = controlLabels();
   const missing = new Set<string>();
   for (const [, s] of strings(C)) {
     for (const m of s.matchAll(/\*\*(.+?)\*\*/g)) {
       const w = m[1].replace(/\{[^}]+\}/g, '');
-      if (!src.includes(w) && !src.includes(JSON.stringify(w).slice(1, -1))) missing.add(w);
+      if (!all.has(w)) missing.add(w);
     }
   }
-  assert.deepEqual([...missing], [], 'words in tutorial/content.json the app no longer has (rename them there, then npm run tutorial)');
+  assert.deepEqual([...missing], [], 'bold words in tutorial/content.json that no control, menu, tab, talk, patient or lens is called (rename them there, then npm run tutorial)');
+});
+
+test('the tutorial names no menu the app has retired', () => {
+  for (const gone of ['More talks', 'Foundations', 'Blood menu', 'Layers']) assert.ok(!ALL.includes(gone), `tutorial/content.json still says "${gone}"`);
 });
 
 test('the equations the pages print add up', () => {

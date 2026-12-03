@@ -95,7 +95,9 @@ test('every control a guide names in bold is a label the app shows (the bar, the
   const { shortName, BUILT_PANES } = await import('../src/ui/tests/panes.ts');
   const { SECTIONS } = await import('../src/ui/settings/rows.ts');
   const { cardFor } = await import('../src/ui/action/cards.ts');
+  const { controlLabels } = await import('./helpers/control-labels.ts');   // (3 Dec 2026: the one table of labels the tutorial is checked against too)
   const labels = new Set<string>([
+    ...controlLabels().all,
     ...tabs, ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
     ...SECTIONS.flatMap((s) => [...(s.title ? [s.title] : []), ...s.rows.map((r) => r.row.label)]),
     ...(cardFor({ type: 'edge', id: 'PV_TRUNK' })?.verbs ?? []).map((v) => ('label' in v && typeof v.label === 'string' ? v.label : '')),
