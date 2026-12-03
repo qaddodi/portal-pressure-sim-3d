@@ -107,7 +107,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) to prevent the next bleed.',
     bands: 'Banding {fact:bleed.evl.interval} to eradication shrinks the varices. The HVPG on the card does not fall.',
     slough: 'Ask the room: will they come back on banding alone? Yes; the pressure behind them never fell. Endoscopy {fact:endoscopy.range-3-to-6-months} after eradication, then every 6 to 12.',
-    nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed, as before one, a response is {fact:nsbb.response}.',
+    nsbb: 'Carvedilol lowers the pressure behind the varices. The response rule after a bleed is the same as before one.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',
     both: 'Both together: banding shrinks the varices, carvedilol keeps the pressure down. Point out that closing a collateral nudges the HVPG back up.',
     held: 'Ten months later the varices have regrown far less than on banding alone. Surveillance endoscopy bands whatever returns.',
