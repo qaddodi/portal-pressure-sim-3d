@@ -30,6 +30,13 @@ const over = (a: Rgba, b: Rgba): Rgba => [a[0] * a[3] + b[0] * (1 - a[3]), a[1] 
  *  segment of every bar, so the same part is the same ink in every slide. */
 const barInk = (seg: Rgba, surface: Rgba): Rgba => { const bg = over(seg, surface); return contrast(WHITE, bg) > contrast(NEAR_BLACK, bg) ? WHITE : NEAR_BLACK; };
 
+/** A dash pattern [on, off] scaled so a run of length len holds whole dashes and ends on a dash (both ends drawn). */
+export function fitDash(dash: readonly number[] | undefined, len: number): number[] | undefined {
+  if (!dash || dash.length < 2 || !(len > 0)) return dash ? [...dash] : undefined;
+  const [d, g] = [dash[0]!, dash[1]!], n = Math.max(1, Math.round((len + g) / (d + g))), k = len / (n * d + (n - 1) * g);
+  return [d * k, g * k];
+}
+
 function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   const f = c.type.sm, w = Math.max(160, c.w);
   const lk = (key: string, tone?: string) => look(c, { host: 'flows' }, key, {}, tone ? { tone } : {});
@@ -51,7 +58,11 @@ function routesFrame(a: FlowsArgs, c: ChartCtx): FlowsOut {
   shapes.push({ k: 'unclip' });
   // the Healthy bracket over the bar and its words
   const x0 = (mark?.x0 ?? 0) + 1, x1 = (mark?.x1 ?? w) - 1, yb = geo.brY;
-  shapes.push({ k: 'path', pts: [x0, yb + geo.brTick, x0, yb, x1, yb, x1, yb + geo.brTick], pen: { color: withAlpha(mkLine.stroke!, mark ? 1 : 0), w: mkLine.width!, dash: mkLine.dash, cap: mkLine.cap, join: mkLine.join } });
+  // Two solid end ticks and a dashed bar fitted so it starts and ends on a dash. One dashed path through the ticks let the dash phase (which moves with the width) hide the right tick (3 Dec).
+  const mkPen = (dash?: number[]) => ({ color: withAlpha(mkLine.stroke!, mark ? 1 : 0), w: mkLine.width!, ...(dash ? { dash } : {}), cap: mkLine.cap, join: mkLine.join });
+  shapes.push({ k: 'line', x1: x0, y1: yb + geo.brTick, x2: x0, y2: yb, pen: mkPen() });
+  shapes.push({ k: 'line', x1: x1, y1: yb + geo.brTick, x2: x1, y2: yb, pen: mkPen() });
+  shapes.push({ k: 'path', pts: [x0, yb, x1, yb], pen: mkPen(fitDash(mkLine.dash, x1 - x0)) });
   shapes.push({ k: 'text', x: mark ? (mark.L + mark.R) / 2 : w / 2, y: geo.base, s: mark?.text ?? '', size: mkText.size!, weight: mkText.weight, color: withAlpha(mkText.fill!, mark ? 1 : 0), anchor: 'middle', halo: mkText.halo });
   for (const [id] of PORTAL_IDS) {
     const e = by.get(id);

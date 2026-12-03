@@ -121,3 +121,29 @@ test('a data card title that wraps breaks in two even lines, on the one header e
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.pz-dh > span:first-child \{ text-wrap: balance; \}/);
 });
+
+test('the Healthy bracket: both end ticks are drawn, whole and inside the card, and the bar starts and ends on a dash, at every width, device and look (3 Dec)', async () => {
+  const { dashPolyline } = await import('../src/ui/charts/geometry.ts');
+  const { fitDash } = await import('../src/ui/charts/flows/frame.ts');
+  const a = flowParts(await fp('cirr-decomp'))!, h = flowParts(await fp('healthy'))!;
+  let n = 0;
+  eachLook((look) => {
+    for (const d of ['desktop', 'phone-portrait', 'phone-landscape', 'tablet-portrait'] as const) for (let w = 160; w <= 900; w += 7) {
+      const c = ctxOf(look, w, d), fr = flowsFrame({ of: 'portal', parts: a, healthy: h, tiers: null }, c).frame, at = `${look} ${d} ${w}`;
+      const sh = fr.shapes as any[];
+      const bar = sh.find((s: any) => s.k === 'path' && s.pen.dash && s.pts.length === 4 && s.pts[1] === s.pts[3] && s.pts[0] < 3);
+      assert.ok(bar, `${at}: the dashed bar`);
+      const ticks = sh.filter((s: any) => s.k === 'line' && s.x1 === s.x2 && !s.pen.dash && s.y2 === bar.pts[1]);
+      assert.equal(ticks.length, 2, `${at}: two solid ticks`);
+      assert.ok(bar, `${at}: the dashed bar`);
+      const [l, r] = ticks.sort((p: any, q: any) => p.x1 - q.x1) as [any, any];
+      for (const t of [l, r]) { assert.ok(Math.abs(t.y1 - t.y2) > 2, `${at}: tick has length`); assert.ok(t.x1 - t.pen.w / 2 >= 0 && t.x1 + t.pen.w / 2 <= c.w, `${at}: tick inside the card`); assert.ok(t.pen.color[3] > 0); }
+      assert.ok(Math.abs(r.x1 - bar.pts[2]) < 1e-6 && Math.abs(l.x1 - bar.pts[0]) < 1e-6, `${at}: ticks at the bar's ends`);
+      const runs = dashPolyline(bar.pts, bar.pen.dash, false), first = runs[0]!, last = runs.at(-1)!;
+      assert.ok(Math.abs(first[0]! - bar.pts[0]) < 1e-6 && Math.abs(last.at(-2)! - bar.pts[2]) < 1e-3, `${at}: bar starts and ends on a dash`);
+      n++;
+    }
+  });
+  assert.ok(n > 500);
+  assert.deepEqual(fitDash(undefined, 100), undefined);
+});
