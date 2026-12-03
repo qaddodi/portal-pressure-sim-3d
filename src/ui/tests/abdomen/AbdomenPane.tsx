@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Switch } from '../../surface/Row.tsx';
 import { Button, ActionRow } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
+import { fadeAttrs } from '../../fade.tsx';
 import { clock } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';
 import { fmt } from '../../charts/fmt.ts';
@@ -74,7 +75,13 @@ function Belly({ v, size }: { v: AbView; size?: number }) {
   );
 }
 
-export function AbdomenPane({ square }: { square?: number }) {
+/** A settings row's small line: it gives its room back, easing, where the sheet is short (pane-need.ts resolveNeed: the rows tighten first, then the lines step aside). */
+function Line({ on, warn = false, children }: { on: boolean; warn?: boolean; children: string }) {
+  return <small className={warn ? 'ab-line ab-warn' : 'ab-line'} {...fadeAttrs(on, 'y')}><span className="fade-in">{children}</span></small>;
+}
+
+/** `noteAside` and `tight`: the Tests sheet's steps where it is short (pane-need.ts): the rows at the tap size and the parts a step closer, then the rows' small lines aside. */
+export function AbdomenPane({ square, noteAside = false, tight = false }: { square?: number; noteAside?: boolean; tight?: boolean }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
   const [L, setL] = useState(5);
@@ -116,7 +123,7 @@ export function AbdomenPane({ square }: { square?: number }) {
   const iapSays = `${WORDS.iapKey} ${v.iapNum}${v.iapRate ? `, ${v.iapRate}` : ''}`;
   // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line.
   return (
-    <div className="ab" data-pane="abdomen">
+    <div className="ab" data-pane="abdomen" data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined}>
       <div className="ab-screen" data-part="screen"><Belly v={v} /></div>
       <div className="ab-figs" data-part="figures" title={v.tapped ? undefined : v.why}>
         <dl className="ab-col">
@@ -137,7 +144,7 @@ export function AbdomenPane({ square }: { square?: number }) {
         </div>
         <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip}
           onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
-          <span className="ab-rn"><b className="ab-name">{WORDS.diuretics}</b><small className="ab-line">{WORDS.diureticsSub}</small></span>
+          <span className="ab-rn"><b className="ab-name">{WORDS.diuretics}</b><Line on={!noteAside}>{WORDS.diureticsSub}</Line></span>
           <Switch on={v.diuretics} />
         </button>
         <div className="ab-row">
@@ -145,7 +152,7 @@ export function AbdomenPane({ square }: { square?: number }) {
           <Stepper label={WORDS.volumeToDrain} less={WORDS.decrease} more={WORDS.increase} unit="L" value={L} min={1} max={10} step={0.5} dp={1} onSet={setL} live />
         </div>
         <button type="button" className="ab-row ab-tg" role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
-          <span className="ab-rn"><b className="ab-name">{WORDS.albumin}</b><small className={warn ? 'ab-line ab-warn' : 'ab-line'}>{albuminLine(L, alb)}</small></span>
+          <span className="ab-rn"><b className="ab-name">{WORDS.albumin}</b><Line on={!noteAside} warn={warn}>{albuminLine(L, alb)}</Line></span>
           <Switch on={alb} />
         </button>
       </div>

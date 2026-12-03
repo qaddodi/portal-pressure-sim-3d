@@ -1,7 +1,8 @@
 // Tests > Ascites owns its look (review R4, docs/approved/instruments-own-look.md) and is built as the one instrument layout (R6, docs/approved/instrument-layout.md), 3 Dec 2026.
 // The rule, checked across every stylesheet in src and every phone the sheet names: (1) one sheet, in the instrument's folder, names its classes, and no other does; (2) its selectors are at most two deep
 // and name no host; (3) the steps are set by a container query on the instrument's own root; (4) the pane's parts stand in the layout's order (screen, figures, settings, action; no head, no line) with the
-// rows the sheet lists; (5) the pane fits its card with no scrolling at Full on an iPhone 18 Pro (581) and a Pro Max (663), and on a Mac's side card (760).
+// rows the sheet lists; (5) the pane fits its card with no scrolling at Full on an iPhone 18 Pro (581) and a Pro Max (663), and on a Mac's side card (760); (6) on every other screen the same code
+// runs on, it fits at Half and Full by the sheet's steps (rows tighten, then their small lines step aside), or, where its least cannot fit (375x667, a phone on its side), keeps it and scrolls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -92,4 +93,76 @@ test('the pane fits its card with no scrolling at Full on an iPhone 18 Pro and a
   assert.ok(mac <= SIDE_MAX_H, `Mac: ${mac} px in ${SIDE_MAX_H}`);
   // (the sheet's arithmetic matches the pane-need model at a phone's --hit)
   assert.equal(paneNeed('abdomen', { w: 402, h: 874, organ: 'liver', note: true }), AROUND.pad + 96 + 8 * 2 + 48 + 3 * (44 + 6) + 57 + 44 + 3 * 12);
+});
+
+// (the other screens the same code runs on: the older 390 and 393 px phones, an upright iPad, a phone on its side. Where Half's cap is short, the sheet's own steps, in pane-need.ts resolveNeed's
+//  order: the rows tighten to the tap size and the parts to 8 px, then the rows' small lines step aside. Nothing else gives way: the belly's floor, the figures, the rows and the type stay.)
+const PHONES = [
+  { w: 390, h: 844, top: 47, bottom: 34 }, { w: 390, h: 844, top: 0, bottom: 0 }, { w: 393, h: 852, top: 59, bottom: 34 },
+  { w: 402, h: 874, top: 62, bottom: 34 }, { w: 440, h: 956, top: 62, bottom: 34 }, { w: 430, h: 932, top: 59, bottom: 34 },
+];
+const PHASES = ['off', 'stop', 'travel', 'left'] as const;
+
+test('every phone the code runs on holds the pane with no scrolling at Half and Full in every phase of a case, by the sheet\'s steps; the Pro and Pro Max keep the rows\' small lines', () => {
+  for (const phase of PHASES) {
+    useCase.setState({ ...CASE_OFF, phase });
+    for (const p of PHONES) {
+      const vp = { w: p.w, h: p.h, safe: { top: p.top, right: 0, bottom: p.bottom, left: 0 } }, tag = `${phase} ${p.w}x${p.h}/${p.top}`;
+      for (const sheetSize of [0, 1] as const) {
+        const f = fitPlace(vp, 'phone-portrait', { sheetSize }, 'abdomen', 'liver');
+        const need = HEAD_H + paneNeed('abdomen', { w: p.w, h: p.h, organ: 'liver', note: !f.noteAside, tight: f.tight });
+        assert.equal(f.scrollMin, 0, `${tag} size ${sheetSize}: no scroll`);
+        assert.ok(need <= f.place.rect.h, `${tag} size ${sheetSize}: ${need} px in ${f.place.rect.h}`);
+        // (a line steps aside only after the rows have tightened)
+        assert.ok(!f.noteAside || f.tight, `${tag}: the rows tighten first`);
+      }
+      if (p.w >= 402 && p.top === 62) assert.equal(fitPlace(vp, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver').noteAside, false, `${tag}: the iPhone 18 Pro and Pro Max keep the lines`);
+    }
+  }
+  // with no case every phone 390 px or wider has the pane as built: no step taken
+  useCase.setState({ ...CASE_OFF, phase: 'off' });
+  for (const p of PHONES) {
+    const f = fitPlace({ w: p.w, h: p.h, safe: { top: p.top, right: 0, bottom: p.bottom, left: 0 } }, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver');
+    assert.deepEqual([f.tight, f.noteAside], [false, false], `${p.w}x${p.h}: as built`);
+  }
+  // the steps' sums: tight (rows at 44, the Diuretics doses still on two lines, 8 px gaps), then the lines aside (four rows of 44)
+  assert.equal(paneNeed('abdomen', { w: 402, h: 874, organ: 'liver', note: true, tight: true }), AROUND.pad + 96 + 16 + 48 + 3 * 44 + 57 + 44 + 3 * 8);
+  assert.equal(paneNeed('abdomen', { w: 402, h: 874, organ: 'liver', note: false, tight: true }), AROUND.pad + 96 + 16 + 48 + 4 * 44 + 44 + 3 * 8);
+});
+
+test('an upright iPad holds the pane at Half with its wider steps (the screen\'s 16 px, rows of --hit + 10), and a short sheet\'s steps are the sheet\'s own, in its one stylesheet', () => {
+  for (const phase of PHASES) {
+    useCase.setState({ ...CASE_OFF, phase });
+    for (const [w, h] of [[820, 1180], [1024, 1366]] as const) {
+      const f = fitPlace({ w, h, safe: { top: 24, right: 0, bottom: 20, left: 0 } }, 'tablet-portrait', { sheetSize: 0 }, 'abdomen', 'liver');
+      assert.equal(paneNeed('abdomen', { w, h, organ: 'liver', note: true }), AROUND.pad + 96 + 32 + 48 + 4 * 54 + 44 + 3 * 12);
+      assert.ok(HEAD_H + paneNeed('abdomen', { w, h, organ: 'liver', note: true }) <= f.place.rect.h && f.scrollMin === 0 && !f.tight, `${phase} ${w}x${h}: Half ${f.place.rect.h}`);
+    }
+  }
+  useCase.setState({ ...CASE_OFF, phase: 'off' });
+  // the sheet: the belly is the room the same sums leave, and the steps are the attribute the pane sets from the sheet's fit
+  const css = uncomment(read(SHEET)), src = read(PANE);
+  assert.match(css, /--ab-belly: clamp\(96px, calc\(100cqh - 2 \* var\(--ab-pad\) - 3 \* var\(--ab-gap\) - 48px - 4 \* var\(--ab-row\) - max\(0px, var\(--ab-dr\) - var\(--ab-row\)\) - var\(--hit\)\)/);
+  assert.match(css, /\.ab\[data-fit\] \{ gap: var\(--sp-2\); \}/);
+  assert.match(css, /\.ab\[data-fit\] > \* \{ --ab-row: var\(--hit\); --ab-gap: var\(--sp-2\); \}/);
+  assert.match(css, /\.ab\[data-fit="aside"\] > \* \{ --ab-dr: 0px; \}/);
+  assert.match(src, /data-fit=\{noteAside \? 'aside' : tight \? 'tight' : undefined\}/);
+  assert.equal((src.match(/<Line on=\{!noteAside\}/g) ?? []).length, 2, 'both small lines ease aside together');
+  assert.match(src, /fadeAttrs\(on, 'y'\)/, 'a line gives its room back easing (fade.tsx), never a display swap');
+});
+
+test('where the least cannot fit at all it keeps it and scrolls, as every pane does: a 375x667 phone (fitPlace scrollMin) and a phone on its side (the side card\'s own scroll)', () => {
+  for (const phase of PHASES) {
+    useCase.setState({ ...CASE_OFF, phase });
+    const f = fitPlace({ w: 375, h: 667, safe: { top: 20, right: 0, bottom: 0, left: 0 } }, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver');
+    assert.ok(f.tight && f.noteAside, `${phase}: every step taken first`);
+    assert.equal(f.scrollMin, paneNeed('abdomen', { w: 375, h: 667, organ: 'liver', note: false, tight: true }) - AROUND.pad, `${phase}: its least, less the card's padding`);
+  }
+  useCase.setState({ ...CASE_OFF, phase: 'off' });
+  for (const [w, h] of [[874, 402], [956, 440]] as const) {
+    const f = fitPlace({ w, h, safe: { top: 0, right: 47, bottom: 21, left: 47 } }, 'phone-landscape', {}, 'abdomen', 'liver');
+    assert.equal(f.place.kind, 'side');
+    assert.ok(f.place.rect.h < HEAD_H + paneNeed('abdomen', { w, h, organ: 'liver', note: false, tight: true }), `${w}x${h}: the side card is shorter than the least`);
+    assert.equal(f.scrollMin, 0, 'a side card publishes no floor: its pane scrolls in it, as every pane on a phone on its side');
+  }
 });
