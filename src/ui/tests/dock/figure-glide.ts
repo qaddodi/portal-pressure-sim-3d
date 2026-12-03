@@ -37,8 +37,9 @@ export function flipAt(f: Flip, k: number): { translate: string; scale: string }
 }
 const put = (el: HTMLElement, t: { translate: string; scale: string }): void => { el.style.translate = t.translate; el.style.scale = t.scale; };
 
-/** What a Tests pane draws its pictures in: the charts' boxes (2D `.chart-box`: profile, over time, scope, wall, doppler, HVPG, FibroScan), the Over-time beat card and the belly's dial. */
-export const FIGURES = '.dock-pane.active :is(.chart-box, .ab-dial-box)';
+/** What a Tests pane draws its pictures in: the charts' boxes (2D `.chart-box`: profile, over time, scope, wall, doppler, HVPG, FibroScan) and the Over-time beat card. (The belly's dial went with the
+ *  one instrument layout, 3 Dec 2026: the abdominal pressure is a figure row.) */
+export const FIGURES = '.dock-pane.active :is(.chart-box)';
 
 /** `data-figure-glide` on a figure while it eases: a box that reads its own height from its rect (Cv.tsx) waits for it to end. */
 export const MARK = 'figureGlide';

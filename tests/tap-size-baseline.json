@@ -39,19 +39,6 @@
   "phone": 4,
   "ipad": 4
  },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb": {
-  "mouse": 17
- },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-at b, .ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
- },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-vol, .ab-dp-alb, .ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
- },
  "#app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn": {
   "phone": 10,
   "ipad": 10
@@ -61,33 +48,10 @@
   "ipad": 10.5,
   "mouse": 18.5
  },
- ".ab-dp .ab-drain": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
- ".ab-dp-alb": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".ab-dp-sb": {
-  "mouse": 17
- },
- ".ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
- },
  ".ab-row": {
   "phone": 20.5,
   "ipad": 20.5,
   "mouse": 12.5
- },
- ".ab-tg": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
  },
  ".ac-back": {
   "phone": 12,

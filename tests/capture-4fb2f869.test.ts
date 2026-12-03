@@ -37,5 +37,5 @@ test('Ascites 13 prints the litres the model holds before the tap, not a fixed 6
   assert.match(AMEND.lvpLine.to, /\{asc@tense\}/);
   assert.ok(!/6 L/.test(AMEND.lvpLine.to));
   const pane = readFileSync(new URL('../src/ui/tests/abdomen/AbdomenPane.tsx', import.meta.url), 'utf8');
-  assert.match(pane, /width: square, height: square, maxHeight: 'none'/, "2D's 22 pzh height cap squashed the ring to 86 px high on a phone on its side");
+  assert.match(pane, /style=\{size \? \{ width: size, height: Math\.max\(84, size\) \} : undefined\}/, "2D's 22 pzh height cap squashed the ring to 86 px high on a phone on its side");
 });

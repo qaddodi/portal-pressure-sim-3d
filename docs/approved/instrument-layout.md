@@ -40,3 +40,11 @@ Every pane fits its card with no scrolling on a Mac (760 px), an iPhone 18 Pro (
 ## Rejected
 
 - Option 2 (head and foot only, the middle of each pane kept) and option 3 (keep today), 3 Dec 2026.
+
+## Built: Ascites (3 Dec 2026)
+- `src/ui/tests/abdomen/AbdomenPane.tsx` and its one sheet `abdomen.css`: the belly on the screen (its litres, grade and balance in it, the type in the belly's own width units, the sizes a slide's card already had), IAP, SAAG | Fluid protein, Fluid albumin as figures, the four settings rows (steppers of two icon `Button`s with the value between, `Switch` rows), Drain the one primary in `ActionRow`. The dial (and `dialFrame`) and the slim IAP bar are gone.
+- Sizes: three steps from the root's width (`@container ab`): 16 / 14 / 12 px (reading, label, caption) to 639 px, 18 / 16 / 13 from 640 (an upright iPad). The belly is as large as the card's height leaves it, 96 px at least, at most 170 on the side card (124 on a phone, 200 on an iPad's sheet).
+- Differences from the picture (one step each): setting names 14 px (sheet 15) and their small line 12 px (sheet 12.5), so the pane has three steps; the IAP's rating word ("High", "Very high") shows only from 12 mmHg, and the block stays two columns on a phone (the words are short and one column would not fit the Pro's 581 px).
+- Room: 525 px with the card's head at the belly's floor (`pane-need.ts`). Full holds it on every phone (Pro 581, Pro Max 663) and a Mac's card (760). While a case's bar is up, the 390 and 393 px phones keep that least and scroll in the card at Half (a 390x844 at Full too, 518 px), and a 375x667 always does (`tests/sheet-content-fits.test.ts` SCROLLS, `tests/fixtures/tests-sheet-stops.json`). A phone on its side (a short side card) scrolls too.
+- A slide's data card shows the screen alone, as before (the belly at the size the card hands it, the paracentesis lines under it, now at `--t-lab` / `--t-body`).
+- Tests: `tests/abdomen-own-look.test.ts` (one sheet names the prefix, selectors two deep and no host, steps by the root's container query, the parts in order, the fit), `tests/b11-abdomen.test.ts`.

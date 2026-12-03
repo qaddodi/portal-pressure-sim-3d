@@ -10,7 +10,6 @@
  },
  "src/ui/css3d-over-2d.css": {
   "doppler": 5,
-  "abdomen": 9,
   "ir": 3,
   "fibro": 1
  },
@@ -25,7 +24,6 @@
  "src/ui/numbers.css": {
   "doppler": 6,
   "endo": 2,
-  "abdomen": 2,
   "ir": 2
  },
  "src/ui/styles/app-04-presenter.css": {
@@ -34,26 +32,22 @@
  "src/ui/styles/app-05-presenter-cards.css": {
   "doppler": 36,
   "endo": 76,
-  "abdomen": 14,
   "ir": 6,
   "fibro": 4
  },
  "src/ui/styles/app-06-plate.css": {
   "doppler": 57,
-  "abdomen": 2,
   "ir": 97
  },
  "src/ui/styles/app-08-cards.css": {
   "doppler": 25,
   "endo": 96,
-  "abdomen": 198,
   "ir": 6,
   "fibro": 7
  },
  "src/ui/styles/app-09-tests.css": {
   "doppler": 111,
   "endo": 47,
-  "abdomen": 70,
   "ir": 1,
   "readouts": 18,
   "fibro": 2
@@ -61,7 +55,6 @@
  "src/ui/styles/app-10-thumb-dock.css": {
   "doppler": 71,
   "endo": 33,
-  "abdomen": 6,
   "ir": 6,
   "readouts": 7
  },
@@ -73,7 +66,6 @@
  },
  "src/ui/styles/ease-states.css": {
   "endo": 3,
-  "abdomen": 2,
   "ir": 4
  },
  "src/ui/styles/scope-card.css": {
@@ -83,7 +75,6 @@
  "src/ui/styles/tests-card.css": {
   "doppler": 40,
   "endo": 3,
-  "abdomen": 7,
   "readouts": 42
  },
  "src/ui/tests/copied/cv-2d.copied.css": {

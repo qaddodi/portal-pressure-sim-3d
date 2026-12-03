@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { cvHeight } from '../src/ui/tests/cv-size.ts';
-import { riseTxt, slideTxt } from '../src/ui/tests/abdomen/model.ts';
+import { riseTxt } from '../src/ui/tests/abdomen/model.ts';
 
 /** The rules of a stylesheet, [prelude, body] each, comments left out (an at-rule's body is its text). */
 function rulesOf(text: string): [string, string][] {
@@ -39,7 +39,7 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
     ['src/ui/tests/ir/IrPane.tsx', [/className="ir-switch"/, /<Seg label="IR view"/, /className=\{host\.view\} data-pane="hvpg" data-view=\{view\}/, /className="hvpg-ir" data-state=\{R\.ppg\.take\}/, /className="chart-side"/]],
     ['src/ui/tests/fibro/FibroPane.tsx', [/<Seg className="inst-seg fs-organ" label="Organ"/, /className=\{host\.view\} data-pane="fibroscan"/, /className="chart-box fibroscan-box"/, /className="kv compact fs-key" style=\{\{ flex: 'none' \}\} aria-label="Cut-offs, kPa"/]],
     ['src/ui/tests/endo/EndoPane.tsx', [/<Seg className="inst-seg" label=\{W\.switchAria\}/, /className=\{host\.view( \+ \(ghost \? ' endo-ghost' : ''\))?\} data-pane="endoscopy"/, /className="endo-stage"/, /className="chart-box square"/, /<Button kind="primary"/]],
-    ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className=\{`ab \$\{host\.view\}`\} data-pane="abdomen" data-belly="84"/, /className="ab-vol-l"><div className="ab-trend"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /className="ab-dial-box svg-gl-box"/, /className="ab-iap-fill" data-sev=\{v\.iapSev\} style=\{\{ translate: slideTxt\(v\.iapFill\) \}\}/, /<I n="tube" \/>/, /<I n="pill" \/>/, /ab-dp-alb\$\{warn \? ' ab-warn' : ''\}/]],
+    ['src/ui/tests/abdomen/AbdomenPane.tsx', [/className="ab" data-pane="abdomen"/, /className="ab ab-slide" data-pane="abdomen"/, /className="ab-belly"/, /className="ab-belly-fill" style=\{\{ translate: riseTxt\(v\.fill\) \}\}/, /className="ab-big"/, /className="ab-rate" data-dir=\{v\.rateDir\}/, /role="switch" aria-checked=\{v\.diuretics\}/, /role="switch" aria-checked=\{alb\}/, /<Button kind="primary"/]],
     ['src/ui/tests/profile/ProfilePane.tsx', [/className=\{host\.view\} data-pane="profile"/]],
     ['src/ui/tests/doppler/DopplerPane.tsx', [/className="dop instrument-view" data-pane="doppler"/, /className="chart-box dark dop-box"/]],
     ['src/ui/trials/TrialsPane.tsx', [/className="instrument-view trials-view" data-pane="trials" data-mode=\{mode\}/, /<Seg<'list' \| 'forest'> className="inst-seg" label="Trials view"/, /className="tr-body"/]],
@@ -51,7 +51,7 @@ test('every pane\'s view is 2D\'s .instrument-view with its data-pane, and its s
 });
 
 test('no pane carries a class or a stylesheet of ours for its layout: the invented rules are gone', () => {
-  for (const gone of ['src/ui/tests/abdomen/abdomen.css', 'src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/endo.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
+  for (const gone of ['src/ui/tests/fibro/fibro.css', 'src/ui/tests/endo/endo.css', 'src/ui/tests/endo/wall.copied.css', 'src/ui/tests/doppler/doppler.css']) assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), `${gone} is gone`);
   const tsx = ['ir/IrPane.tsx', 'ir/TipsView.tsx', 'ir/CurvesView.tsx', 'ir/CompareView.tsx', 'ir/Monitor.tsx', 'ir/HandOver.tsx', 'fibro/FibroPane.tsx', 'endo/EndoPane.tsx', 'endo/GastricView.tsx', 'endo/EusPpg.tsx', 'abdomen/AbdomenPane.tsx', 'profile/ProfilePane.tsx', 'doppler/DopplerPane.tsx']
     .map((f) => [f, read(`src/ui/tests/${f}`)] as const);
   const OURS = /\b(t-seg|fs-pane|fs-box|fs-bar|ir-pane|ir-side|pt-tab|pt-stack|en-view|en-wall|en-stage|en-pic|en-side|en-band|ir-stent-line)\b|className="en"/;
@@ -80,10 +80,9 @@ test('the chart\'s place in its box is 2D\'s canvas rules with `canvas` rewritte
 
 test('every container the panes\' 2D container queries ask for is on 2D\'s own element in the card', () => {
   const all = baseCss();
-  // the named ones: ws is the card, tpane and ab-pane the pane; the unnamed ones resolve against the nearest (the pane, .endo-stage, a tile, .ab-vol, .ab-belly, .ir-tips, .ir-keys, the boxes)
+  // the named ones: ws is the card, tpane the pane; the unnamed ones resolve against the nearest (the pane, .endo-stage, a tile, .ab-belly, .ir-tips, .ir-keys, the boxes)
   assert.match(all, /\.instrument-workspace\.float-ui \{ container-name: ws; container-type: inline-size;/);
   assert.match(all, /\.instrument-workspace \.dock-pane \{ container-type: size; container-name: tpane; \}/);
-  assert.match(all, /\.dock-pane:has\(> \.instrument-view\.ab\) \{ container-name: ab-pane; \}/);
   const named = new Set([...all.matchAll(/@container ([a-z][\w-]*) \(/g)].map((m) => m[1]!));
   const have = new Set([...all.matchAll(/container-name: ([\w-]+)/g), ...all.matchAll(/container: ([\w-]+) \//g)].map((m) => m[1]!));
   for (const n of named) assert.ok(have.has(n), `@container ${n}: no element is named ${n}`);
@@ -96,5 +95,5 @@ test('every container the panes\' 2D container queries ask for is on 2D\'s own e
 });
 
 test('the belly\'s fluid and the pressure bar are written as 2D writes them (translate only)', () => {
-  assert.equal(riseTxt(0.5), '0px 50%'); assert.equal(slideTxt(0.667), '-33.3% 0px');
+  assert.equal(riseTxt(0.5), '0px 50%');
 });

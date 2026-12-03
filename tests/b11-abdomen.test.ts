@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import type { EngineFrame } from '../src/engine/hales/host/protocol.d.ts';
-import { rateText, abView, dialFrame, riseTxt, slideTxt, RATE_ARROW, WORDS, albuminText, albuminTip } from '../src/ui/tests/abdomen/model.ts';
-import { paletteOf } from '../src/ui/charts/palette.ts';
+import { rateText, abView, riseTxt, RATE_ARROW, albuminText, albuminTip, albuminLine } from '../src/ui/tests/abdomen/model.ts';
 
 async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params: unknown } }> {
   const out: Array<{ type: string } & Record<string, unknown>> = [];
@@ -16,7 +15,6 @@ async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params
   const loaded = out.find((m) => m.type === 'presetLoaded') as unknown as { params: unknown };
   return { frame: { ...(frames[frames.length - 1] as unknown as EngineFrame), params: loaded.params } };
 }
-const words = (f: { shapes: readonly { k: string; s?: string }[] }) => f.shapes.filter((s) => s.k === 'text').map((s) => s.s);
 
 test('a decompensated patient has ascites to tap: the litres, its grade, SAAG as serum − fluid albumin, the pressure band', async () => {
   const { frame } = await frameFor('cirr-decomp');
@@ -42,27 +40,22 @@ test('a healthy patient has no fluid: dashes in the tiles, the empty belly, the 
   assert.equal(abView(null, null, null), null);
 });
 
-test('the dial is a frame (the knob and arcs, in every look); the belly is 2D\'s own element, its fluid and the pressure bar written as 2D writes them', async () => {
+test('the belly is 2D\'s own element, its fluid written as 2D writes it; the pressure is one figure row with its rating word only when it is high', async () => {
   const { frame } = await frameFor('cirr-decomp');
   const v = abView(frame.metrics, frame.params, 300)!;
-  for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
-    const pal = paletteOf(look);
-    const d = dialFrame(v.iap, v.iap, 95, 160, pal);
-    assert.ok(words(d).includes(String(Math.round(v.iap))) && words(d).includes('IAP') && words(d).includes('mmHg'));
-    assert.ok(d.shapes.some((s) => (s as { key?: string }).key === 'band-ok'));
-  }
-  const high = dialFrame(24, 24, 60, 128, paletteOf('light'));
-  assert.ok(high.shapes.some((s) => (s as { key?: string }).key === 'live-danger'), 'above 20 the red arc is lit');
-  assert.ok(!dialFrame(5, 5, 60, 128, paletteOf('light')).shapes.some((s) => (s as { key?: string }).key === 'live-caution'));
-  // 2D instruments.js riseTxt and slideTxt: the fluid risen by whole percents, the bar slid in by tenths
+  // 2D instruments.js riseTxt: the fluid risen by whole percents
   assert.equal(riseTxt(0), '0px 100%'); assert.equal(riseTxt(0.85), '0px 15%'); assert.equal(riseTxt(v.fill), `0px ${100 - Math.round(v.fill * 100)}%`);
-  assert.equal(slideTxt(0), '-100% 0px'); assert.equal(slideTxt(0.4), '-60% 0px'); assert.equal(slideTxt(2), '0% 0px');
   assert.deepEqual(RATE_ARROW, { up: '▲', down: '▼', steady: '' });
+  assert.equal(v.iapNum, `${v.iapV} mmHg`);
+  assert.equal(v.iapRate, v.iapSev === 'ok' ? '' : v.iapSev === 'caution' ? 'High' : 'Very high');
 });
 
 test('albumin: optional up to 5 L, advised above it unless given, 8 g a litre', () => {
   assert.equal(albuminText(5, false), 'Optional'); assert.equal(albuminText(6, false), 'Advised'); assert.equal(albuminText(6, true), '48 g');
   assert.match(albuminTip(7, true), /^For >5 L, give albumin \(56 g, 8 g per liter/);
+  // the Albumin settings row's small line: the grams when it is on, and what the rule says for these litres
+  assert.equal(albuminLine(5, true), '40 g · optional for ≤5 L'); assert.equal(albuminLine(6, true), '48 g · advised for >5 L');
+  assert.equal(albuminLine(5, false), 'Optional for ≤5 L'); assert.equal(albuminLine(6, false), 'Advised for >5 L');
 });
 
 test('the balance is a plain "N mL/day" once there is fluid, and nothing while the pool is under 0.5 L (C15)', () => {
@@ -71,23 +64,6 @@ test('the balance is a plain "N mL/day" once there is fluid, and nothing while t
   assert.equal(rateText(0, 1.2), 'Steady');
   assert.equal(rateText(2100, 0.2), '');
   assert.equal(rateText(null, 1.2), '');
-});
-
-// The dial's readout never overlaps itself (iPhone, 21 Nov: "19 mmHg is overlapping"): the unit stood at a fixed place while its size grows when the dial is drawn small, so it rode up into the digits.
-test('the dial\'s number, unit, word, key and the 12 and 20 marks keep clear of each other at every size and reading', () => {
-  type T = { k: string; s: string; x: number; y: number; size: number; key?: string };
-  for (const w of [50, 56, 60, 66, 70, 76, 90, 110]) for (const iap of [3, 12, 19, 20, 24, 30]) {
-    const f = dialFrame(iap, iap, w, Math.round((w * 128) / 76), paletteOf('light'));
-    const ts = f.shapes.filter((s) => s.k === 'text') as unknown as T[];
-    const box = (t: T) => { const hw = 0.5 * t.s.length * 0.58 * t.size, hh = 0.36 * t.size; return { l: t.x - hw, r: t.x + hw, t: t.y - hh, b: t.y + hh, n: t.key! }; };
-    const bs = ts.map(box);
-    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
-      const a = bs[i]!, b = bs[j]!;
-      assert.ok(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t, `w ${w}, IAP ${iap}: ${a.n} overlaps ${b.n}`);
-    }
-    const n = bs.find((b) => b.n === 'n')!, u = bs.find((b) => b.n === 'unit')!;
-    assert.ok(u.t - n.b >= 1.5, `w ${w}: a clear gap under the digits (${(u.t - n.b).toFixed(1)} px)`);
-  }
 });
 
 test('a slide\'s paracentesis says the litres removed and the albumin: 6 to 8 g per liter over 5 L, optional under it', async () => {

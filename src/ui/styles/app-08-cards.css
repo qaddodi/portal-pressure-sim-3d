@@ -426,203 +426,9 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 /* An upright iPad's sheet: FibroScan's map takes the height of the sheet instead of the width of its column. */
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"]:not(.nat) { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .instrument-workspace.float-ui:not(.side) .instrument-view[data-pane="fibroscan"]:not(.nat) .fibroscan-box { width: 100%; height: 100% !important; max-height: none; }
-/* A phone's sheet is capped in height, so its rows and gaps are a little tighter and the whole card still fits without scrolling. */
-.dock-pane:has(> .instrument-view.ab) { --ab-g: 12px; --ab-rg: 10px; --ab-row: 42px; --ab-big: 28px; --ab-sb-w: 40px; --ab-sb-h: 34px; padding-top: 12px; padding-bottom: 8px; container-type: inline-size; }
-:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .dock-pane:has(> .instrument-view.ab) { --ab-g: 16px; --ab-rg: 12px; --ab-row: 44px; --ab-big: 30px; --ab-sb-w: 44px; --ab-sb-h: 36px; padding-top: 16px; padding-bottom: 12px; }
-.instrument-view.ab, .instrument-workspace.float-ui .dock-pane > .instrument-view.ab { display: block; flex: none; min-height: 0; }
-.ab-main { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ab-read { display: grid; gap: var(--ab-rg, 10px); align-content: start; min-width: 0; }
-.ab-ctl { display: grid; gap: 2px; align-content: start; min-width: 0; margin-top: var(--ab-g); padding-top: calc(var(--ab-g) - 5px); border-top: 1px solid var(--hairline); }
-@container (min-width: 620px) {
-  .instrument-workspace:not(.side) .ab-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .instrument-workspace:not(.side) .ab-read { padding-right: var(--ab-g); }
-  .instrument-workspace:not(.side) .ab-ctl { margin-top: 0; padding: 0 0 0 var(--ab-g); border-top: 0; border-left: 1px solid var(--hairline); align-content: center; }
-}
-.ab-vol { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
-.ab-vol-l { display: grid; gap: 3px; min-width: 0; }
-.ab-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.ab-big > b { font-size: var(--ab-big); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.ab-big > b small { margin-left: 3px; font-size: var(--fs-14); font-weight: 500; letter-spacing: 0; color: var(--text-3); }
-.ab-grade { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.ab-grade[data-sev="caution"] { color: var(--caution-ink); }
-.ab-grade[data-sev="danger"] { color: var(--danger-ink); }
-.ab-trend { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.ab-gauge { display: grid; place-items: center; min-height: 0; }
-.ab .ab-belly > .ab-big { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqi; padding: 0 12cqi; text-align: center; }
-.ab .ab-belly > .ab-big > b { font-size: clamp(12px, 22cqi, 72px) !important; line-height: 1; white-space: nowrap; }
-.ab .ab-belly > .ab-big > b small { margin-left: .15em !important; font-size: max(12px, .5em) !important; }   /* (the unit under the volume: half the number, never under 12 px: 11.9 px on a phone on its side, the deck sweep, 19 Nov 2026) */
-.dock-pane > .instrument-view.ab .ab-belly > .ab-big > b small { font-size: max(12px, .5em) !important; }   /* (the litres' unit: 12 px at least on a small belly) */
-.ab .ab-belly > .ab-big > .ab-grade { font-size: clamp(12px, 8.5cqi, 26px) !important; line-height: 1.1; }
-.ab .ab-belly > .ab-big { --ab-halo: 0 0 1px var(--surface), 0 0 1px var(--surface), 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 3px var(--surface), 0 0 5px var(--surface); }
-.ab .ab-belly > .ab-big :is(b, b[data-sev], .ab-grade, .ab-rate) { color: var(--text) !important; text-shadow: var(--ab-halo) !important; }   /* (the theme's own text inside a near-solid halo of the card, readable over the fluid at every level in both themes: sweep batch 04, 1.4–2.7:1 over the fill in dark) */
-.ab .ab-belly > .ab-big b small { color: var(--text-2) !important; text-shadow: var(--ab-halo) !important; }
-.ab-rate { flex: none; min-height: 1.1em; font-size: clamp(12px, 7cqi, 22px); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }   /* (the line is always there, empty or not, so the litres and grade never move when the daily rate appears or goes) */
-.ab-belly { position: relative; flex: none; width: 64px; height: 64px; container-type: inline-size; border-radius: 50% 50% 44% 44%; border: 2px solid color-mix(in srgb, var(--text-3) 45%, transparent); overflow: hidden; background: var(--surface); }
-.ab-belly-fill { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 100%; translate: 0 100%; background: linear-gradient(to bottom, color-mix(in srgb, var(--ascites) 55%, transparent), color-mix(in srgb, var(--ascites) 90%, transparent)); transition: translate var(--d-surface) var(--ease);   /* (the fluid rises by sliding up inside the belly, instruments.js: no height laid out per frame) */ }
-/* In Patients the belly is the card's centrepiece: large and centred, carrying the litres, grade and daily rate inside it,
-   so the separate daily-change line is not repeated beside it. */
-.dock-pane > .instrument-view.ab .ab-vol { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.dock-pane > .instrument-view.ab .ab-vol-l { display: none; }
-.dock-pane > .instrument-view.ab .ab-gauge { width: 100%; justify-self: stretch; }
-.instrument-workspace:not(.float-ui) .dock-pane > .instrument-view.ab .ab-belly { width: clamp(180px, 75cqi, 460px); height: clamp(180px, 75cqi, 460px); }
-@container (min-width: 620px) {
-  .instrument-workspace:not(.side):not(.float-ui) .dock-pane > .instrument-view.ab .ab-belly { width: clamp(180px, 75cqi, 460px); height: clamp(180px, 75cqi, 460px); }
-  .instrument-workspace.float-ui:not(.side) .dock-pane > .instrument-view.ab .ab-belly { width: clamp(180px, min(75cqi, 52cqh), 460px); height: clamp(180px, min(75cqi, 52cqh), 460px); }
-}
-.ab-iap { display: grid; gap: 6px; }
-.ab-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
-.ab-kv > span:first-child { color: var(--text-2); white-space: nowrap; }
-.ab-v { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 2px 6px; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
-.ab-v b { font-weight: 600; color: var(--text); }
-.ab-w { color: var(--text-3); transition: none; }
-.ab-w[data-sev="caution"] { color: var(--caution-ink); font-weight: 600; }
-.ab-w[data-sev="danger"] { color: var(--danger-ink); font-weight: 600; }
-.ab-iap-bar { position: relative; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
-.ab-iap-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; translate: -100% 0; border-radius: 3px; background: var(--ok); transition: translate var(--d-surface) var(--ease); }   /* (filled by sliding in from the left inside its track, instruments.js: no width laid out per frame) */
-.ab-iap-fill[data-sev="caution"] { background: var(--caution); }
-.ab-iap-fill[data-sev="danger"] { background: var(--danger); }
-.ab-iap-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--stage-bg); opacity: .9; }
-.ab-tiles { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ab-tile { display: grid; gap: 1px; min-width: 0; margin: 0; padding: 6px 10px 7px; border-radius: var(--r-control); background: var(--surface-2); transition: opacity var(--d-small) var(--ease); }
-.ab-tile dt { font-size: var(--fs-12); font-weight: 500; color: var(--text-3); white-space: nowrap; }
-.ab-tile dd { margin: 0; font-size: 17px; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ab-n { font-weight: 600; color: var(--text); }
-.ab-u { margin-left: 3px; font-size: var(--fs-12); font-weight: 500; color: var(--text-3); }
-.ab-why { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 12px; border-radius: var(--r-control); background: var(--surface-2); color: var(--text-3); font-size: 13px; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility var(--d-small); }
-.ab-tiles[data-empty] .ab-tile { opacity: 0; }
-.ab-tiles[data-empty] .ab-why { opacity: 1; visibility: visible; }
-.ab-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: var(--ab-row); padding: 3px 0; }
-.ab-row > :is(svg, .ic) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; color: var(--text-2); }
-.ab-txt { display: grid; min-width: 0; line-height: 1.3; }
-.ab-txt b { font-size: var(--fs-14); font-weight: 500; color: var(--text); }
-.ab-txt small { font-size: var(--fs-12); color: var(--text-3); transition: none; }
-.ab-txt small.ab-warn { color: var(--caution-ink); }
-.ab-end { display: flex; align-items: center; gap: 8px; }
-.ab-tg { width: 100%; border: 0; border-radius: var(--r-control); background: none; text-align: left; cursor: pointer; touch-action: manipulation; }
-.ab-tg:disabled { opacity: .5; cursor: not-allowed; }
-.ab-drain { min-width: 84px; height: var(--ab-sb-h); padding: 0 14px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-14)/1 var(--font-ui); cursor: pointer; touch-action: manipulation; transition: opacity var(--d-small) var(--ease); }
-.ab-drain:disabled { opacity: .4; cursor: not-allowed; }
-@media (hover: hover) {
-  .ab-drain:hover:not(:disabled) { filter: brightness(1.07); }
-}
-/* The Ascites tab's centre row: the pressure dial hugging the belly's left side, the drain on its right, the belly centred
-   between two equal sides. --ab-bw (the belly's size) is what the row's width leaves after two sides of 104 px, no more than
-   the dial's room beside it allows, capped, and on a sheet also by its height. Unregistered, so its cqi resolve against the
-   row (.ab-vol) wherever it is used. A slide shows neither the dial nor the drain (its bar and the belly stay as they were). */
-.ab-dial-box, .ab-dp { display: none; }
-.dock-pane > .instrument-view.ab .ab-iap { display: none; }
-.dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(96px, min(100cqi - 208px, 45.5cqi - 14px, 250px), 250px); --ab-dw: calc(var(--ab-bw) * 76 / 128);
-  container-type: inline-size; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 8px; align-items: center; justify-items: stretch; }
-.instrument-workspace.float-ui .dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(96px, min(100cqi - 208px, 45.5cqi - 14px, 44cqh, 250px), 250px); }
-.instrument-workspace .dock-pane > .instrument-view.ab .ab-vol > .ab-gauge { grid-column: 2; position: relative; width: auto; justify-self: center; }
-.instrument-workspace .dock-pane > .instrument-view.ab .ab-vol > .ab-gauge > .ab-belly.ab-belly { width: var(--ab-bw); height: var(--ab-bw); }
-.dock-pane > .instrument-view.ab .ab-dial-box { display: block; position: absolute; top: 50%; right: calc(100% + 6px); width: var(--ab-dw); transform: translateY(-50%); }
-.ab-dial-box { aspect-ratio: 76 / 128; }   /* (the dial is a model drawn on the GPU, svg-gl: the box keeps the drawing's shape itself) */
-/* The drain: its label level with the dial's, then litres, albumin and the button, as wide as the dial at most. */
-.dock-pane > .instrument-view.ab .ab-dp { display: grid; grid-column: 3; justify-self: start; align-content: center; gap: 5px; width: 100%; max-width: max(116px, var(--ab-dw)); min-width: 0; }
-.ab-dp-k { text-align: center; color: var(--text-3); font: 600 12px/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; }
-.ab-dp-vol { display: flex; align-items: center; height: 32px; border-radius: var(--r-control); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); overflow: hidden; }
-.ab-dp-sb { flex: none; width: 28px; height: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: 500 19px/1 var(--font-ui); cursor: pointer; touch-action: manipulation; outline-offset: -3px; transition: none; }
-.ab-dp-sb:active:not(:disabled) { background: var(--surface-3); }
-.ab-dp-sb:disabled { color: var(--text-3); opacity: .45; cursor: not-allowed; }
-.ab-dp-l { flex: 1; min-width: 0; text-align: center; font: 600 16px/1 var(--font-ui); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ab-dp-l small { margin-left: 2px; font-size: 12px; font-weight: 500; color: var(--text-3); }
-.ab-dp-alb { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; height: 34px; padding: 0 6px 0 8px; border: 0; border-radius: var(--r-control); background: var(--surface-2);
-  text-align: left; cursor: pointer; touch-action: manipulation; transition: none; }
-.ab-dp-alb.ab-warn { box-shadow: inset 0 0 0 1px var(--caution); }
-.ab-dp-at { display: grid; min-width: 0; line-height: 1.15; }
-.ab-dp-at b { white-space: nowrap; font: 500 12px/1.15 var(--font-ui); color: var(--text); }
-.ab-dp-at small { white-space: nowrap; font: 500 12px/1.15 var(--font-ui); color: var(--text-3); font-variant-numeric: tabular-nums; transition: none; }
-.ab-dp-at small.ab-warn { color: var(--caution-ink); font-weight: 600; }
-.ab-dp .ab-drain { width: 100%; min-width: 0; height: 34px; padding: 0 8px; }
-@container (max-width: 300px) {   /* (a 320 px phone: the drain column is about 84 px) */
-  /* (Too narrow for the name beside the switch at 12 px: the name over the dose, the switch beside the dose.) */
-  .ab-dp-alb { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t t" "s v"; align-items: center; row-gap: 0; column-gap: 3px; height: auto; min-height: 32px; padding: 1px 4px 1px 6px; }   /* (32 px tall, as low as the one-line switch it replaces, so the tiles below keep their 9 px gutter on a folded sheet: sweep 2, item 4) */
-  .ab-dp-at { display: contents; }
-  .ab-dp-at b { grid-area: t; }
-  .ab-dp-at small { grid-area: s; }
-  .ab-dp-alb .sw { grid-area: v; }
-  .ab-dp-sb { width: 24px; }
-  /* (The dial as large as its side allows, up to the row's height, so IAP and mmHg at 12 px keep 4 px off the arc: sweep 2, item 20.) */
-  .dock-pane > .instrument-view.ab .ab-dial-box { width: min(76px, (100cqi - var(--ab-bw) - 16px) / 2 - 6px); }
-}
-/* The drain's − and + on touch (controls audit, 2 Dec 2026; owner: "fix the ascites + -", the box was tall and the litres wrapped under the number). Like the serum albumin stepper it is ONE line,
-   "− 5.0 L +", both buttons --hit (44) and the litres between them: the drain column takes 140 px (two 44 px buttons and room for "10.0 L") and the belly gives the room (--ab-bw, its width,
-   and the dial beside it follow). In a pane narrower than 281 px (the Tests sheet is the screen less 16, the pane its padding 40 less: a phone under 340 px; tests/controls-audit.test.ts) the litres read on top and the two buttons share the row under them, each half the 88 px
-   column. A mouse screen is unchanged. */
-@media (pointer: coarse) {
-  .dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(96px, min(100cqi - 224px, 45.5cqi - 14px, 250px), 250px); grid-template-columns: minmax(0, 1fr) auto minmax(140px, 1fr); }
-  .dock-pane > .instrument-view.ab .ab-dp { max-width: max(140px, var(--ab-dw)); }
-  .dock-pane > .instrument-view.ab .ab-dial-box { width: min(var(--ab-dw), calc(100cqi - var(--ab-bw) - 162px)); }
-  .ab-dp-vol { min-height: var(--hit); }
-  .ab-dp-sb, #app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { min-width: 44px; min-height: var(--hit); }
-  #app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { width: auto; }
-  #app#app .ab-dp-vol.ab-sa { width: 150px; }
-}
-@media (pointer: coarse) {
-@container ab-pane (max-width: 281px) {
-  .dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(96px, min(100cqi - 208px, 45.5cqi - 14px, 250px), 250px); grid-template-columns: minmax(0, 1fr) auto minmax(88px, 1fr); }
-  .dock-pane > .instrument-view.ab .ab-dp { max-width: max(116px, var(--ab-dw)); }
-  .dock-pane > .instrument-view.ab .ab-dial-box { width: min(var(--ab-dw), calc(100cqi - var(--ab-bw) - 130px)); }
-  #app#app .ab-dp .ab-dp-vol { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "v v" "m p"; height: auto; overflow: hidden; }
-  #app#app .ab-dp .ab-dp-l { grid-area: v; height: 28px; display: grid; place-items: center; }
-  #app#app .ab-dp .ab-dp-vol > .ab-dp-sb:first-child { grid-area: m; }
-  #app#app .ab-dp .ab-dp-vol > .ab-dp-sb:last-child { grid-area: p; }
-  #app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { border-top: 1px solid var(--border-strong); }
-}
-}
-/* A 320 px phone: the lab tiles take the width their names need (SAAG is short), so "Fluid protein" and "Fluid albumin"
-   read whole at 12 px, as on every other size (sweep 2, item 18: they were cut to "Fluid prot…"). */
-@container (max-width: 300px) {
-  .dock-pane > .instrument-view.ab .ab-tiles { grid-template-columns: repeat(3, auto); gap: 6px; }
-  .dock-pane > .instrument-view.ab .ab-tile { padding-left: 8px; padding-right: 8px; }
-}
-@media (hover: hover) {
-  .ab-dp-sb:hover:not(:disabled) { background: var(--surface-2); }
-  .ab-dp-alb:hover { background: var(--surface-3); }
-}
-@media (prefers-reduced-motion: reduce) { .ab :is(*, *::before) { transition-property: opacity, visibility, color, background-color, border-color; } }
-/* In a sheet the Ascites view grows with the sheet's height, as the charts in the other panes do: a taller sheet (swiped up on a
-   phone, or a larger panel on a computer) gives bigger readings, belly, lab tiles and rows; the folded sheet keeps the sizes above. */
-.instrument-workspace.float-ui .dock-pane:has(> .instrument-view.ab) { container-type: size; }
-.instrument-workspace.float-ui .instrument-view.ab {
-  --ab-big: clamp(28px, min(7.5cqh, 8cqw), 52px); --ab-row: clamp(42px, 9cqh, 58px); --ab-rg: clamp(10px, 2.6cqh, 20px); --ab-g: clamp(12px, 3cqh, 24px);
-  --ab-sb-h: clamp(34px, 6.5cqh, 44px); --fs-12: clamp(12px, min(2.6cqh, 3.4cqw), 15px); --fs-14: clamp(14px, min(3cqh, 3.9cqw), 17px);
-}
-.instrument-workspace.float-ui .ab-belly { width: clamp(160px, min(46cqh, 42cqw), 460px); height: clamp(160px, min(46cqh, 42cqw), 460px); }
-.instrument-workspace.float-ui .ab :is(.ab-grade, .ab-trend, .ab-why) { font-size: var(--fs-14); }
-.instrument-workspace.float-ui .ab-tile { padding: clamp(6px, 1.6cqh, 12px) clamp(10px, 2cqh, 14px) clamp(7px, 1.7cqh, 13px); }
-.instrument-workspace.float-ui .ab-tile dd { font-size: clamp(17px, min(4.4cqh, 5cqw), 28px); }
-/* On the side card (laptop, tablet) the gauge, belly and Drain block span the card's width: the belly is sized by width alone
-   (not the fitted card's height, which only follows it), up to 340 px, and the dial and the Drain controls grow with it. */
-#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(150px, min(100cqi - 208px, 45.5cqi - 14px, 340px), 340px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp { gap: clamp(5px, calc(var(--ab-bw) * .03), 9px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-vol, .ab-dp-alb, .ab-drain) { height: clamp(32px, calc(var(--ab-bw) * .15), 42px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-l { font-size: clamp(16px, calc(var(--ab-bw) * .075), 21px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-k, .ab-dp-l small, .ab-dp-at small) { font-size: clamp(12px, calc(var(--ab-bw) * .048), 13px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-at b, .ab-drain) { font-size: clamp(12px, calc(var(--ab-bw) * .056), 15px); }
-#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb { width: clamp(28px, calc(var(--ab-bw) * .13), 36px); font-size: clamp(19px, calc(var(--ab-bw) * .085), 23px); }
-/* A short side card (a phone on its side, 375–390 px high): everything fits with no scrolling (sweep 2, item 19: Serum
-   albumin was cut off at the card's foot). The belly leaves each side the 104 px its dial and Drain need (the 150 px floor
-   above crowded the litres and the albumin switch), the rows close up a little, and Serum albumin and Diuretics sit side by
-   side, each name over its control. */
-.dock-pane:has(> .instrument-view.ab) { container-name: ab-pane; }
-@container ab-pane (max-height: 330px) {
-  #app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane > .instrument-view.ab .ab-vol { --ab-bw: clamp(92px, min(100cqi - 216px, 116px), 116px); }
-  #app:not(.thumb) .instrument-workspace.side .dock-pane > .instrument-view.ab .ab-dial-box { width: min(74px, (100cqi - var(--ab-bw) - 16px) / 2 - 6px); }
-  #app:not(.thumb) .instrument-workspace.side .ab-dp { gap: 4px; }
-  #app:not(.thumb) .instrument-workspace.side .ab-read { gap: 8px; }
-  #app:not(.thumb) .instrument-workspace.side .ab-tile { padding: 4px 10px 5px; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start; margin-top: 5px; padding-top: 5px; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-row { grid-template-columns: 20px minmax(0, 1fr) auto; grid-template-areas: "i t v" "s s s"; align-items: center; column-gap: 8px; row-gap: 4px; min-height: 0; padding: 0; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-row > :is(svg, .ic) { grid-area: i; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-row > .ab-txt { grid-area: t; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-row > .ab-end { grid-area: s; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-tg > .ab-txt { display: contents; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-tg > .ab-txt > b { grid-area: t; line-height: 22px; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-tg > .ab-txt > small { grid-area: s; margin-top: -4px; line-height: 1.3; }
-  #app:not(.thumb) .instrument-workspace.side .ab-ctl > .ab-tg > .sw { grid-area: v; }
-}
+/* The Ascites pane's box in the card: 12 px over it and 8 under (16 and 12 on a phone on its side and a wide screen). Its inside is the instrument's own sheet, tests/abdomen/abdomen.css. */
+.dock-pane[data-pane="abdomen"] { padding-top: 12px; padding-bottom: 8px; }
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .dock-pane[data-pane="abdomen"] { padding-top: 16px; padding-bottom: 12px; }
 
 /* Scope's readings: the grade leads with its status, size and
    wall sit side by side, red signs and bands are chips. The position label sits on the view's dark rim. */
@@ -791,16 +597,14 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 :where(:root[data-layout="phone-side"]) .pz-tool .dop-vel b { font-size: var(--s-val); }
 /* The side card keeps one column at every width: widening it grows the pictures, it never splits them off. */
 .instrument-workspace.side { --one-col: 1; }
-.instrument-workspace.side :is(.instrument-view, .dop-main, .ab-main) { grid-template-columns: minmax(0, 1fr); }
+.instrument-workspace.side :is(.instrument-view, .dop-main) { grid-template-columns: minmax(0, 1fr); }
 .instrument-workspace.side .instrument-view > .chart-side { grid-column: auto; }
 /* An upright tablet's Tests card is the phone's sheet, so it keeps the phone's one column at its greater width (Mohammad, 17 Oct:
    "replicate the phone cards"): each picture runs the card's width with its readings under it, as on an iPhone, never a small
    picture beside a column of readings. (The iPhone's sheet is under 620 px, so it is one column already.) */
 :where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) { --one-col: 1; }
-:where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) :is(.instrument-view, .dop-main, .ab-main) { grid-template-columns: minmax(0, 1fr); }
+:where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) :is(.instrument-view, .dop-main) { grid-template-columns: minmax(0, 1fr); }
 :where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) .instrument-view > .chart-side { grid-column: auto; }
-:where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) .ab-read { padding-right: 0; }
-:where(:root[data-layout="tablet-tall"]) .app.thumb .instrument-workspace.float-ui:not(.side) .ab-ctl { margin-top: var(--ab-g); padding: calc(var(--ab-g) - 5px) 0 0; border-top: 1px solid var(--hairline); border-left: 0; align-content: start; }
 .tl-pin > span { min-width: 8ch; text-align: center; }   /* (Compare / Stop: the pin keeps the width of its longer word, so the controls after it stay put, 16 Nov 2026) */
 
 /* Treat's Changes as a page of its own on a phone (treat-page.js, 18 Nov 2026): one row in the body, and a page that slides in over the tabs and the body, at the sheet's foot, with a back row. */

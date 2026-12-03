@@ -15,7 +15,6 @@ test('the editor\'s three settings are one ruled row of columns (T3): a name, it
   const r = rule(editorCss, '.stent-editor .sr-row');
   assert.ok(r && /display: flex/.test(r) && /align-items: center/.test(r) && /background: none/.test(r) && !/border-radius/.test(r), 'one grid row, no tile fill, no rounded box');
   assert.match(rule(editorCss, '.stent-editor .sr-rows'), /border-top: 1px solid var\(--hairline\)/);
-  assert.match(rule(cards, '.ab-tile'), /align-content: start/);
 });
 test('the numbers line shares its slack between the readings and never clips', () => {
   const r = rule(plate, '.tv-keys');

@@ -17,7 +17,7 @@ test('the paracentesis lines are in the figure before any litre goes, and hold t
   // every reading the lines can show is no longer than the reserved ones
   const widest = (k: 'removed' | 'dose') => Math.max(...TAP_RESERVE.map((r) => r[k].length));
   for (let L = 0; L <= 20; L += 0.1) { const w = tapWords(L); assert.ok(w.removed.length <= widest('removed') && w.dose.length <= widest('dose'), `${L} L`); }
-  const css = read('src/ui/css3d-over-2d.css');
+  const css = read('src/ui/tests/abdomen/abdomen.css');
   assert.match(css, /\.ab-tap > \* \{ grid-area: 1 \/ 1;/);
   assert.match(css, /\.ab-tap-hold \{ visibility: hidden;/);
 });

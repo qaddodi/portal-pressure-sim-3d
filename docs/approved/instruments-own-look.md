@@ -11,3 +11,6 @@ An instrument's classes are styled in sheets that are not its own. Doppler's `.d
 
 ## The ratchet that holds the way there
 Lint rule `instrument-prefix` (`scripts/css-ratchets.mjs`, counts in `scripts/lint-instrument-prefix.json`, frozen) counts, per stylesheet outside the owner's folder, the selectors that start with the instrument's prefixes. It may only go down; a new sheet starts at 0. Today (selector occurrences outside the folder): Doppler 372 in 12 sheets, Endo 309 in 11, Abdomen 314 in 10, IR 163 in 16, Readouts 69 in 4, Fibroscan 17 in 6. The owner folders are listed in `INSTRUMENTS` in the script. Passing and failing sources: `tests/css-ratchets.test.ts`. The finished state is every count 0.
+
+## Done
+- Abdomen (3 Dec 2026): `.ab` and `.ab-*` live in `src/ui/tests/abdomen/abdomen.css` alone (313 selector occurrences in 10 sheets before, 3 now: the deck's compare chips' `.ab-f` / `.ab-s` in `deck-ui.css`, which are not the instrument's; renaming them changes a key of the frozen `tests/pop-allow.json`, so it waits for the owner). The dock pane keeps its box rule (`.dock-pane[data-pane="abdomen"]`, padding only). `tests/abdomen-own-look.test.ts`.

@@ -49,9 +49,9 @@ const ROW = {
   bar: 44,
   /** Scope: the caption under the picture, the four readings, the Band / EUS buttons row */
   caption: 20, reads: 40, buttons: 44,
-  /** Ascites: what stands round the belly at its floor (the dial's 96 px belly): the tiles, the drain's rows, the serum albumin and
-   *  diuretics rows, and the gaps, measured on the capture at its 140 px belly less 44 */
-  belly: 96, abdomenRows: 223,
+  /** Ascites, the one instrument layout (docs/approved/instrument-layout.md, tests/abdomen/abdomen.css): the belly at its 96 px floor, and round it the screen's 8 px over and under, the two 24 px
+   *  figure rows, the four settings rows at --hit + 6 (the Diuretics row 57 with its doses on two lines), Drain at --hit and the three 12 px gaps between the parts (16 + 48 + 207 + 44 + 36) */
+  belly: 96, abdomenRows: 351,
 } as const;
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */

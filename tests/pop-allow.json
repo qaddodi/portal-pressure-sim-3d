@@ -45,7 +45,6 @@
   "ui/charts/charts.css | .pz-crit [hidden]",
   "ui/charts/charts.css | .pz-crit:not(.has-case) .pzc-end",
   "ui/charts/charts.css | .pz-crit:not(.has-cut):not(.ordered) .pzc-row:not(.pzc-hrow) .pzc-c",
-  "ui/css3d-over-2d.css | .pz-tool[data-kind=\"abdomen\"] .ab-tap-hold",
   "ui/deck-ui.css | .deck-ui [hidden]",
   "ui/deck-ui.css | .dk-card[data-phase=\"wait\"]",
   "ui/deck-ui.css | .dk-strip[data-phase=\"wait\"]",

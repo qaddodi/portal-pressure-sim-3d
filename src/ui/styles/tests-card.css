@@ -77,12 +77,6 @@
 .instrument-workspace.float-ui .rp-group[data-group="systemic"] .rp-vital .k .k-s { display: inline; }
 @container (max-width: 519px) { .instrument-workspace.float-ui .rp-group:not([data-group="systemic"]) .metric .k .k-l { display: inline; } .instrument-workspace.float-ui .rp-group:not([data-group="systemic"]) .metric .k .k-s { display: none; } }
 
-/* ---- Ascites ---- */
-/* The belly and its dial take the card's height; the readings and the two switches sit under them, spread over what is left so the card ends
-   on its last row and nothing hangs in empty space. */
-#app:not(.thumb) .instrument-workspace.float-ui.side .dock-pane > .instrument-view.ab { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
-#app:not(.thumb) .instrument-workspace.float-ui.side .instrument-view.ab .ab-main { flex: 1 1 0; min-height: 0; align-content: space-evenly; grid-template-rows: auto auto; }
-#app:not(.thumb) .instrument-workspace.float-ui.side .instrument-view.ab .ab-read { align-content: space-between; }
 
 /* ---- The phone's sheet (520 px at rest): the same cards, the same plain figures ---- */
 /* Doppler: the vessel's name keeps room beside the switch, and the figures share the row without their units (the axis names cm/s). */
@@ -100,9 +94,6 @@
 #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div { background: none; border-radius: 0; border: 0; padding-inline: 0; }
 #app.thumb .dock-pane[data-pane="endoscopy"] > .instrument-view[data-pane="endoscopy"] .endo-read > div::after { content: none; }
 
-/* Ascites: spread over the sheet like the laptop's card. */
-#app.thumb .instrument-workspace.float-ui .dock-pane > .instrument-view.ab { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
-#app.thumb .instrument-workspace.float-ui .instrument-view.ab .ab-main { flex: 1 1 0; min-height: 0; align-content: space-evenly; grid-template-rows: auto auto; }
 
 /* Readouts: one row for each group, at the phone's width. */
 .instrument-workspace.float-ui .rp-tiles .metric:last-child:nth-child(odd) { grid-column: auto; }
@@ -119,12 +110,7 @@
 #app.thumb .rp-tiles .metric { justify-content: space-between; }
 #app.thumb .rp-tiles .metric .k { white-space: normal; text-overflow: clip; line-height: 1.25; }
 
-/* ---- The ascites readings: plain figures ---- */
- .instrument-workspace.float-ui .ab-tile { padding: 0 10px; border-radius: 0; background: none; border-left: 1px solid var(--hairline); }
- .instrument-workspace.float-ui .ab-tile:first-child { padding-left: 0; border-left: 0; }
- .instrument-workspace.float-ui .ab-tiles { gap: 0; }
 
-.instrument-workspace.float-ui .ab-tiles { padding-top: 8px; border-top: 1px solid var(--hairline); }
 
 /* ---- The tab row with Trials, the eighth tab: on the 500 px side card (.narrow, the name under its icon) each tab starts from its own name's
    width and shares the spare room, as the wider row does (app.css .ws-tabs.compact:not(.narrow)), so Pressure and Readouts show whole. ---- */
