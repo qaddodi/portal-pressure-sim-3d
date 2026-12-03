@@ -6,7 +6,6 @@
   "ir": 1
  },
  "src/ui/css3d-over-2d.css": {
-  "abdomen": 9,
   "ir": 3,
   "fibro": 1
  },
@@ -17,31 +16,25 @@
   "ir": 2
  },
  "src/ui/numbers.css": {
-  "abdomen": 2,
   "ir": 2
  },
  "src/ui/styles/app-05-presenter-cards.css": {
-  "abdomen": 14,
   "ir": 6,
   "fibro": 4
  },
  "src/ui/styles/app-06-plate.css": {
-  "abdomen": 2,
   "ir": 97
  },
  "src/ui/styles/app-08-cards.css": {
-  "abdomen": 198,
   "ir": 6,
   "fibro": 7
  },
  "src/ui/styles/app-09-tests.css": {
-  "abdomen": 70,
   "ir": 1,
   "readouts": 18,
   "fibro": 2
  },
  "src/ui/styles/app-10-thumb-dock.css": {
-  "abdomen": 6,
   "ir": 6,
   "readouts": 7
  },
@@ -50,11 +43,9 @@
   "fibro": 1
  },
  "src/ui/styles/ease-states.css": {
-  "abdomen": 2,
   "ir": 4
  },
  "src/ui/styles/tests-card.css": {
-  "abdomen": 7,
   "readouts": 42
  },
  "src/ui/tests/copied/cv-2d.copied.css": {

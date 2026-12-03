@@ -166,7 +166,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ad-scroll > :first-child { margin-top: 0; }
 .action-card [data-key]::after { display: none; }   /* (the number keys still work; the card shows no key marks) */
 .ac-nr { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
-.ac-name { display: block; flex: 0 1 auto; min-width: 0; margin: -4px 0; padding: 4px 0; border: 0; background: none; color: var(--text); font: 600 var(--t-name)/1.25 var(--font-ui); letter-spacing: var(--ls-tight); text-align: left; cursor: pointer; }   /* (a long name, a shunt between two named veins, wraps: it is never cut) */
+.ac-name { display: block; flex: 0 1 auto; min-width: 0; margin: -8px 0; padding: 8px 0; border: 0; background: none; color: var(--text); font: 600 var(--t-name)/1.25 var(--font-ui); letter-spacing: var(--ls-tight); text-align: left; cursor: pointer; }   /* (a long name, a shunt between two named veins, wraps: it is never cut; the 8 px padding the margin takes back keeps its tap as tall as before the type ladder (R5) set the name at --t-name, tests/tap-size.test.ts) */
 .ac-name.plain { cursor: default; }
 .ac-name .ac-chev { display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: -1px; color: var(--text-3); }
 .ac-nr .ac-state { flex: none; font-size: var(--t-lab); font-weight: 500; color: var(--text-2); white-space: nowrap; }

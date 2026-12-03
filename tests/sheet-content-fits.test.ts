@@ -85,13 +85,19 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
     if (n.kind === 'scrolls') { assert.ok(n.why.length > 10, `${id} says why it scrolls`); assert.equal(paneNeed(id, { w: 390, h: 844, organ: 'liver', note: true }), 0); continue; }
     const least = paneNeed(id, { w: 390, h: 844, organ: 'liver', note: false });
     assert.ok(least > AROUND.pad + CHART_MIN - 1, `${id}: a picture at its floor and its padding at the least (${least})`);
-    assert.ok(least + HEAD_H <= 450, `${id}: ${least + HEAD_H} px with its head is more than a 390x844 phone\'s Half can give`);
+    const tall = testsPlace({ w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, 'phone-portrait', { sheetSize: 0 }), cap = Math.max(tall.stops![0], tall.stops![1] - FULL_CLEAR);
+    assert.ok(least + HEAD_H <= cap, `${id}: ${least + HEAD_H} px with its head is more than a 390x844 phone\'s Half can give, grown to its cap (${cap})`);
   }
 });
 
 // (the one place the least cannot be given in the sheet: a 375x667 phone while a case plays, whose Full is 402 px with the bar up; Half may not stand within 24 px of it. Those panes keep their least and scroll:
-//  the belly, and since the one instrument layout (3 Dec) the scope's head, screen, figures and action at its 100 px disc.)
-const SCROLLS: Record<string, string[]> = { 'stop 375x667': ['endoscopy', 'abdomen'], 'travel 375x667': ['endoscopy', 'abdomen'] };
+//  the scope's head, screen, figures and action at its 100 px disc since the one instrument layout, 3 Dec.)
+// (Ascites since the one instrument layout, 3 Dec 2026: four settings rows and Drain under the belly, 525 px with its head at the belly's floor. It keeps that least and scrolls on the 375x667 at every
+//  phase, and at Half while a case's bar is up on the 390 and 393 px phones whose cap is under it; every phone holds it at Full with no case, tests/abdomen-own-look.test.ts)
+const SCROLLS: Record<string, string[]> = {
+  'off 375x667/20': ['abdomen'], 'left 375x667/20': ['abdomen'], 'stop 375x667/20': ['endoscopy', 'abdomen'], 'travel 375x667/20': ['endoscopy', 'abdomen'],
+  'stop 390x844/47': ['abdomen'], 'travel 390x844/47': ['abdomen'], 'stop 393x852/59': ['abdomen'], 'travel 393x852/59': ['abdomen'],
+};
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {
   for (const phase of PHASES) {
@@ -109,8 +115,8 @@ test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls
         assert.ok(fits ? scrollMin === 0 : scrollMin > 0, `${tag}: ${fits ? 'fits, so no scroll' : `needs ${need} in ${place.rect.h}: it must keep its least and scroll`}`);
         if (!fits) { scrolls.push(pane); assert.equal(scrollMin, need - HEAD_H - AROUND.pad, `${tag}: it keeps its body less the card's padding`); }
       }
-      const known = SCROLLS[`${phase} ${vp.w}x${vp.h}`] ?? [];
-      assert.deepEqual(scrolls, phase === 'off' || phase === 'left' ? [] : known, `${phase} ${vp.w}x${vp.h}: the panes that scroll`);
+      const known = SCROLLS[`${phase} ${vp.w}x${vp.h}/${vp.safe.top}`] ?? [];
+      assert.deepEqual(scrolls, known, `${phase} ${vp.w}x${vp.h}: the panes that scroll`);
     }
   }
   inPhase('off');

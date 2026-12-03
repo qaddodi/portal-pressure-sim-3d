@@ -1,7 +1,7 @@
 @layer components {
 /* The states that used to change in one frame (G5 net widened to every stylesheet, 30 Nov 2026): a hover, a pressed or a chosen look that these controls change now eases its fill, ink, edge and ring the same
    small ease as ease.css gives the shell. Real rules, loaded last, because each of these either said `transition: none` or carried a transition of its own (a press scale) that left the colour out. */
-.info-i, .select, .tl-speed, .ir-mi, .ir-mi-ic, .ir-more, .measure-launch, .workspace-live, .um-info, .chg-go, .chg-ch, .fr-rc, .fr-rv, .fr-try, .fr-ch, .pz-rail .n, .pz-table tr.static, .tr-rule .v, .drug .dot, .um-play, .ab-dp-sb, .ab-dp-alb, .order-chip .oc-dot {
+.info-i, .select, .tl-speed, .ir-mi, .ir-mi-ic, .ir-more, .measure-launch, .workspace-live, .um-info, .chg-go, .chg-ch, .fr-rc, .fr-rv, .fr-try, .fr-ch, .pz-rail .n, .pz-table tr.static, .tr-rule .v, .drug .dot, .um-play, .order-chip .oc-dot {
   transition: background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive);
 }
 /* (keep the press scale their base rule gave them) */

@@ -332,17 +332,6 @@
 .pz-ghost span { letter-spacing: var(--caps-ls); text-transform: uppercase; font-size: max(.85em, calc(var(--t-cap) / var(--pz-dk, 1))); }
 .pz-ghost b { color: var(--text-2); opacity: .7; font-variant-numeric: tabular-nums; }
 .pz-data.tool-only .pz-tiles { display: none; }
-.pz-tool .ab-main { display: block; }
-/* The card's own section gap between the readout, the pressure bar and the lab tiles, the same as above the tiles below. */
-.pz-tool .ab-read { gap: var(--pz-gap, 10px); }
-/* (The beside layout below sizes it by its card's room, so it takes the floor as min-height.) */
-.pz-tool .ab[data-belly] .ab-belly { width: clamp(84px, calc(10 * var(--pzh)), 120px); height: clamp(84px, calc(10 * var(--pzh)), 120px); }
-.pz-tool[data-kind="abdomen"] .ab[data-belly] .ab-belly { min-height: 84px; }
-.pz-tool .ab-big > b { font-size: var(--s-big); }
-/* (On the slide the readout's words and lab tiles use the card's type scale, so they step down with the other blocks.) */
-.pz-tool :is(.ab-grade, .ab-trend, .ab-why, .ab-kv, .ab-big > b small) { font-size: var(--fs-12); }
-.pz-tool .ab-tile dt, .pz-tool .ab-u { font-size: var(--fs-12); }
-.pz-tool .ab-tile dd { font-size: var(--s-val); }
 .pz-tool { position: relative; flex: none; }
 /* (On a slide an instrument's small words follow the card's type scale, as the tiles' do, and are 12 px or more: an instrument is
    not zoomed by the card, so they are drawn at the size they read on the screen; its sizes in px were the Explore pane's.) */
@@ -364,8 +353,7 @@
    (external card review #1, 1 Dec 2026; :where adds no weight, so every rule that showed a control before still does). */
 .pz-tool select:not(:where(.wg-back *)),
 .pz-tool :is(.hvpg-bar > .ui-b, .hvpg-procs .ui-b, .chart-side > .ui-b, .tests-owner .ui-b):not(:where(.wg-back *)),
-.pz-tool .ctl-sub:not(:where(.wg-back *)),
-.pz-tool .ab-ctl:not(:where(.wg-back *)) { display: none; }
+.pz-tool .ctl-sub:not(:where(.wg-back *)) { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */
 /* (On a slide the monitor sits in a frosted-glass card: its box is kept on a layer of its own, so a frame of the trace repaints the
    box alone and not the card, its words and its glass round it. Nothing moves; the same pixels.) */

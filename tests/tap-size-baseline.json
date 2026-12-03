@@ -3,38 +3,10 @@
   "phone": 4,
   "ipad": 4
  },
- "#app.thumb .dop-mode-opt": {
-  "phone": 18,
-  "ipad": 18,
-  "mouse": 10
- },
- "#app.thumb .instrument-view.dop .dop-sweep": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
- "#app.thumb .instrument-workspace .dop-inv": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  "#app.thumb .rp-tiles .metric": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp .ab-dp-sb": {
-  "mouse": 17
- },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-at b, .ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
- },
- "#app:not(.thumb) .instrument-workspace.side .ab-dp :is(.ab-dp-vol, .ab-dp-alb, .ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
  },
  "#app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn": {
   "phone": 10,
@@ -45,33 +17,10 @@
   "ipad": 10.5,
   "mouse": 18.5
  },
- ".ab-dp .ab-drain": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
- ".ab-dp-alb": {
-  "phone": 12,
-  "ipad": 12,
-  "mouse": 4
- },
- ".ab-dp-sb": {
-  "mouse": 17
- },
- ".ab-drain": {
-  "phone": 30,
-  "ipad": 30,
-  "mouse": 22
- },
  ".ab-row": {
-  "phone": 20.5,
-  "ipad": 20.5,
-  "mouse": 12.5
- },
- ".ab-tg": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
+  "phone": 18.5,
+  "ipad": 18.5,
+  "mouse": 10.5
  },
  ".ac-back": {
   "phone": 12,
@@ -94,14 +43,14 @@
   "mouse": 8
  },
  ".ac-card[data-bottom] .ac-name": {
-  "phone": 14.7,
-  "ipad": 14.7,
-  "mouse": 6.7
+  "phone": 10.5,
+  "ipad": 10.5,
+  "mouse": 2.5
  },
  ".ac-name": {
-  "phone": 14.7,
-  "ipad": 14.7,
-  "mouse": 6.7
+  "phone": 10.5,
+  "ipad": 10.5,
+  "mouse": 2.5
  },
  ".ac-name-btn": {
   "phone": 26.5,
@@ -129,19 +78,9 @@
   "mouse": 4
  },
  ".action-card.docked .ac-name": {
-  "phone": 14.7,
-  "ipad": 14.7,
-  "mouse": 6.7
- },
- ".action-card.docked .ad-back": {
-  "phone": 14.7,
-  "ipad": 14.7,
-  "mouse": 6.7
- },
- ".ad-back": {
-  "phone": 14.7,
-  "ipad": 14.7,
-  "mouse": 6.7
+  "phone": 10.5,
+  "ipad": 10.5,
+  "mouse": 2.5
  },
  ".app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button": {
   "phone": 26.5,
@@ -261,25 +200,10 @@
   "ipad": 13,
   "mouse": 5
  },
- ".dop-mode-opt": {
-  "phone": 18,
-  "ipad": 18,
-  "mouse": 10
- },
  ".dop-seg": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".dop-sweep": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
- ".dop-tint": {
-  "phone": 14,
-  "ipad": 14,
-  "mouse": 6
  },
  ".drug": {
   "phone": 0.5,
@@ -343,29 +267,14 @@
   "mouse": 10
  },
  ".instrument-workspace .dock-title": {
-  "phone": 24.8,
-  "ipad": 24.8,
-  "mouse": 16.8
- },
- ".instrument-workspace .dop-inv": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
+  "phone": 18.5,
+  "ipad": 18.5,
+  "mouse": 10.5
  },
  ".instrument-workspace.float-ui .rp-tiles .metric": {
   "phone": 26.5,
   "ipad": 26.5,
   "mouse": 18.5
- },
- ".instrument-workspace.side .dop-sweep": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
- ".instrument-workspace.side .dop-tint": {
-  "phone": 14,
-  "ipad": 14,
-  "mouse": 6
  },
  ".ir-more": {
   "phone": 8,
@@ -652,11 +561,6 @@
  ".stage-rotate": {
   "mouse": 4
  },
- ".t-card .dop-inv": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  ".tb-act": {
   "phone": 8,
   "ipad": 8
@@ -683,11 +587,6 @@
  ".timeline .tl-restart": {
   "phone": 12,
   "ipad": 12,
-  "mouse": 4
- },
- ".tl-hist": {
-  "phone": 6,
-  "ipad": 6,
   "mouse": 4
  },
  ".tl-left .tl-split .tl-speed": {
@@ -818,11 +717,6 @@
  },
  ".um-row": {
   "mouse": 8
- },
- ".vdock .tl-hist": {
-  "phone": 6,
-  "ipad": 6,
-  "mouse": 4
  },
  ".vdock .tl-left .tl-split .tl-speed": {
   "phone": 29,

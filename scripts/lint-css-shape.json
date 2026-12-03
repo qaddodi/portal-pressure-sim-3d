@@ -95,8 +95,8 @@
   "box-shadow": 10
  },
  "src/ui/styles/app-08-cards.css": {
-  "border-radius": 7,
-  "box-shadow": 6
+  "border-radius": 5,
+  "box-shadow": 4
  },
  "src/ui/styles/app-09-tests.css": {
   "border-radius": 3,

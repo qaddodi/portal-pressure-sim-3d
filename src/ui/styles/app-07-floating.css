@@ -475,7 +475,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (pointer: coarse) { .instrument-workspace.side .workspace-divider { left: calc(var(--hit) / -2); width: var(--hit); } .instrument-workspace.side .workspace-divider span { opacity: 1; } }
 .app.instrument-focus .instrument-workspace.float-ui { left: calc(var(--safe-l) + var(--gap)) !important; right: calc(var(--safe-r) + var(--gap)) !important; width: auto; top: calc(var(--top-safe) + 4px); bottom: calc(var(--vdock-h) + var(--gap) + 8px); height: auto; }
 .instrument-workspace .dock-head { flex-direction: column; align-items: stretch; height: auto !important; padding: var(--card-head-pad) !important; gap: 0; flex-wrap: nowrap !important; }
-.instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; min-width: 0; font: 600 var(--t-name)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }
+.instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: -4px 0; padding: 4px 0; min-width: 0; font: 600 var(--t-name)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }   /* (4 px padding the margin takes back: the title keeps the tap height it had at 16 px, tests/tap-size.test.ts) */
 .instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
 .instrument-workspace .dock-head .ib { width: 32px; height: 32px; }
 .instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--t-cap); }

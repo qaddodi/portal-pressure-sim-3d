@@ -244,7 +244,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 
 /* ── Tests card tiles: one style on every tab, the Readouts tiles': the name in sentence case over the value, both left
    aligned, on the same flat tile. (A highlighted tile keeps its own edge: Doppler's chosen stent third, the stigmata.) */
-.instrument-workspace .ab-tile dt { color: var(--text-2); }
 
 /* Readouts: three tiles to a row (each group is three, so the groups line up), with the short names (MAP, RA pressure)
    where a third of the card is narrow; two to a row on a phone. */
@@ -254,8 +253,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* Two columns and an odd group (three pressures, three flows, the fifth vital): the last tile takes the whole row instead of leaving a hole beside it. */
 @container (max-width: 399px) { .rp-tiles .metric:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
-/* Ascites: serum albumin's stepper is the drain's (− value +), a little wider for its unit. */
-.ab-dp-vol.ab-sa { width: 132px; flex: none; }
 
 /* ── The slim play line (15 Oct, option 2) ───────────────────────────
    One row: play, speed, the clock and jump at the left, the two key readings at the right as plain numbers, with no bars
@@ -356,8 +353,8 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
 /* A disabled button with words reads clearly (sweep batches 02–03: "No fluid" white on pale blue at 1.9:1, "Band a column" at
    2.5:1, the small "A" at 1.7:1): flat, on the quiet surface, its words in the third ink (at least 4.5:1 on it in every theme),
    never faded. Only its look says it is off: no fill colour, no shadow, the not-allowed cursor. */
-:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled { opacity: 1; background: var(--surface-2); border-color: var(--border); color: var(--text-3); box-shadow: none; }
-:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn, .ab-drain):disabled :is(svg, .ic) { opacity: .8; }
+:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn):disabled { opacity: 1; background: var(--surface-2); border-color: var(--border); color: var(--text-3); box-shadow: none; }
+:is(.ac-btn, .ac-toggle, .drug, .order-chip, .order-btn):disabled :is(svg, .ic) { opacity: .8; }
 
 /* The colour key in the top bar is never squeezed (16 Oct): its scale keeps its width, and so its numbers, on every phone,
    upright or sideways; the patient's name gives way instead (its short form, on up to two 12 px lines). */
@@ -387,7 +384,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    fill or a band that only follows a state or a value is set at once; an opacity that goes with it stays (a fade stands in for a move, motion.js).
    The zoom pill and the view bar keep their fade and lose their slide. (-moz-range-thumb is alone: one pseudo the browser does not know drops a whole list.) */
 @media (prefers-reduced-motion: reduce) {
-  .section > summary .chev, .menu-btn .chev, .workspace-divider span, .ab-belly-fill, .ab-iap-fill, .stage-clock { transition: transform 0s, translate 0s, scale 0s, rotate 0s; }
+  .section > summary .chev, .menu-btn .chev, .workspace-divider span, .stage-clock { transition: transform 0s, translate 0s, scale 0s, rotate 0s; }
   .stage-fit, .stage-rotate { transition-property: opacity; }   /* (they fade as the float UI does, never pop: 15 Nov 2026) */
   input[type=range]::-webkit-slider-thumb { transition: transform 0s; }
   input[type=range]::-moz-range-thumb { transition: transform 0s; }

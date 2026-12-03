@@ -110,8 +110,9 @@ test('the audit reads a scrolling list\'s rows below its fold, and a sheet over 
   assert.match(src('src/ui/debug/audit/judge.ts'), /overlap\(k\.box, k\.clip\) <= 0\) continue/);
 });
 
-test('the intra-abdominal pressure bar is named with its number and its word, and a fill inside a named picture is not "colour only" (a11y-colour-cue, 23 findings in the first run, 7 in the next)', () => {
-  assert.match(src('src/ui/tests/abdomen/AbdomenPane.tsx'), /aria-label=\{`\$\{WORDS\.iapKey\} \$\{v\.iapNum\}, \$\{v\.iapWord\}`\}/);
+test('the intra-abdominal pressure row is named with its number and its word, and a fill inside a named picture is not "colour only" (a11y-colour-cue, 23 findings in the first run, 7 in the next)', () => {
+  assert.match(src('src/ui/tests/abdomen/AbdomenPane.tsx'), /const iapSays = `\$\{WORDS\.iapKey\} \$\{v\.iapNum\}\$\{v\.iapRate \? `, \$\{v\.iapRate\}` : ''\}`/);
+  assert.match(src('src/ui/tests/abdomen/AbdomenPane.tsx'), /label=\{iapSays\}/);
   assert.match(src('src/ui/debug/screen/raw.ts'), /el\.closest\('\[role="img"\]\[aria-label\]'\)/);
 });
 

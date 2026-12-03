@@ -21,7 +21,7 @@
  },
  "src/ui/css3d-over-2d.css": {
   "px-size": 3,
-  "fs-token": 3,
+  "fs-token": 1,
   "s-token": 6
  },
  "src/ui/deck-ui.css": {
@@ -54,8 +54,7 @@
  },
  "src/ui/styles/app-05-presenter-cards.css": {
   "px-size": 5,
-  "fs-token": 2,
-  "s-token": 49,
+  "s-token": 47,
   "tracking": 1
  },
  "src/ui/styles/app-06-plate.css": {
@@ -69,12 +68,11 @@
   "fs-token": 3
  },
  "src/ui/styles/app-08-cards.css": {
-  "px-size": 22,
-  "fs-token": 9,
-  "tracking": 2
+  "px-size": 2,
+  "fs-token": 2
  },
  "src/ui/styles/app-09-tests.css": {
-  "px-size": 7,
+  "px-size": 3,
   "fs-token": 6,
   "s-token": 14,
   "tracking": 11

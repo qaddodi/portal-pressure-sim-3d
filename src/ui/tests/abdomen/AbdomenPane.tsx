@@ -1,13 +1,13 @@
-// Tests > Ascites and paracentesis (2D instruments.js createAbdomen). What you read first, flat and unpressable: the belly with the litres, its grade and the daily balance (2D's own element, filled by the stylesheet), the pressure dial
-// beside it (a chart frame), the drain on its other side, the abdominal pressure as a slim bar, and the tap's three numbers; then what you change: serum albumin and diuretics, in the app's control words.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { I } from '../../shell/icons.tsx';
+// Tests > Ascites and paracentesis (2D instruments.js createAbdomen), built as the one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026): no head; the belly is the screen (the
+// litres, the grade and the daily balance written in it); IAP, SAAG | Fluid protein, Fluid albumin as figure rows; Serum albumin, Diuretics, Volume to drain and Albumin as settings rows; Drain the
+// one primary. Its look is its own sheet, abdomen.css beside this file (docs/approved/instruments-own-look.md): a host gives the root its box and nothing else. A slide's data card shows the
+// screen alone (the belly at the size the card hands it, and a paracentesis slide's two lines under it).
+import { useMemo, useRef, useState } from 'react';
 import { Switch } from '../../surface/Row.tsx';
+import { Button, ActionRow } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { clock } from '../../../clock/frame.ts';
 import { latest, useEngine } from '../../../engine/index.ts';
-import { Chart, type ChartCtx, useLookId } from '../../charts/Chart.tsx';
-import type { ChartPainter } from '../../charts/painter.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { updateParams } from '../../action/params.ts';
 import { appEnv } from '../../treat/env.ts';
@@ -17,8 +17,8 @@ import { copiedOf } from '../../../decks/hp/deck.ts';
 import { balanceHold } from '../copied/balance-hold.copied.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';
-import { abView, dialFrame, riseTxt, slideTxt, RATE_ARROW, WORDS, albuminTip, albuminText, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, IAP_MAX, type AbView } from './model.ts';
-import { reduced } from '../../a11y/motion.ts';
+import { abView, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView } from './model.ts';
+import './abdomen.css';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
 function drainedOnSlide(key: string, results: ReturnType<typeof useStates.getState>['results']): number {
@@ -38,14 +38,38 @@ function viewNow(): AbView | null {
   return abView(metricsOf(latest.frame), paramsNow(), hold.shown ?? held, caseBalance());
 }
 
-/** 2D's stepper (instruments.js stepper, and the litres to drain): − value +, the value between the buttons. `less` and `more` are the buttons' names. */
-function Stepper({ label, less, more, unit, value, min, max, step, dp, onSet, cls = '', live = false }: { label: string; less: string; more: string; unit: string; value: number; min: number; max: number; step: number; dp: number; onSet(v: number): void; cls?: string; live?: boolean }) {
+/** A settings row's stepper: two icon buttons with the value between (− 5.0 L +). `less` and `more` are the buttons' names. */
+function Stepper({ label, less, more, unit, value, min, max, step, dp, onSet, live = false }: { label: string; less: string; more: string; unit: string; value: number; min: number; max: number; step: number; dp: number; onSet(v: number): void; live?: boolean }) {
   const go = (d: number) => onSet(+Math.min(max, Math.max(min, value + d)).toFixed(dp));
   return (
-    <div className={`ab-dp-vol${cls ? ` ${cls}` : ''}`} role="group" aria-label={label}>
-      <button type="button" className="ab-dp-sb" aria-label={less} disabled={value <= min} onClick={() => go(-step)}>−</button>
-      <output className="ab-dp-l" aria-live={live ? 'polite' : undefined}><span className="ab-dp-n">{fmt(value, dp)}</span><small>{unit}</small></output>
-      <button type="button" className="ab-dp-sb" aria-label={more} disabled={value >= max} onClick={() => go(step)}>+</button>
+    <span className="ab-step" role="group" aria-label={label}>
+      <Button kind="icon" icon="minus" className="ui-b-secondary" aria-label={less} disabled={value <= min} onClick={() => go(-step)} />
+      <output className="ab-sv" aria-live={live ? 'polite' : undefined}><b className="ab-n" data-tabular="">{fmt(value, dp)}</b><small className="ab-u">{unit}</small></output>
+      <Button kind="icon" icon="plus" className="ui-b-secondary" aria-label={more} disabled={value >= max} onClick={() => go(step)} />
+    </span>
+  );
+}
+
+/** One figure row: the name at the left, the number with its unit (and its rating word, in its colour) at the right. */
+function Fig({ k, n, u, word, sev, title, label }: { k: string; n: string; u: string; word?: string; sev?: string; title?: string; label?: string }) {
+  return (
+    <div className="ab-fig" title={title} aria-label={label}>
+      <dt className="ab-k">{k}</dt>
+      <dd className="ab-v"><b className="ab-n" data-tabular="">{n}</b><small className="ab-u">{u}</small>{word ? <em className="ab-w" data-sev={sev}>{word}</em> : null}</dd>
+    </div>
+  );
+}
+
+/** The belly: the fluid rises by sliding up inside it (translate, whole percents), the litres, the grade and the daily balance written in it. `size`: a slide's card hands it its side. */
+function Belly({ v, size }: { v: AbView; size?: number }) {
+  return (
+    <div className="ab-belly" style={size ? { width: size, height: Math.max(84, size) } : undefined}>
+      <i className="ab-belly-fill" style={{ translate: riseTxt(v.fill) }} />
+      <div className="ab-big">
+        <b className="ab-num" data-sev={v.sev} data-tabular=""><span>{v.num}</span><small className="ab-lu">L</small></b>
+        <span className="ab-grade" data-sev={v.sev} title={v.gradeTip}>{v.grade}</span>
+        <span className="ab-rate" data-dir={v.rateDir}><i className="ab-rate-a" aria-hidden="true">{v.rate ? RATE_ARROW[v.rateDir] : ''}</i><span>{v.rate}</span></span>
+      </div>
     </div>
   );
 }
@@ -56,10 +80,7 @@ export function AbdomenPane({ square }: { square?: number }) {
   const [L, setL] = useState(5);
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
-  const dialPainter = useRef<ChartPainter | null>(null);
-  const dialCtx = useRef<ChartCtx | null>(null);
-  const knob = useRef<{ shown: number; goal: number }>({ shown: NaN, goal: 0 });
-  const pal = useLookId(), host = usePaneHost();
+  const host = usePaneHost();
   // a slide's paracentesis (Ascites 13): the litres taken off so far (the most the belly held on this slide less what it holds now) and the albumin that goes with them
   const tapping = useProc((s) => s.name === WORDS.paracentesis);
   // (the model's own litres for the slide: the state before it less its own, the two its run morphs between; the count is held to them and is the whole of them once done)
@@ -74,98 +95,63 @@ export function AbdomenPane({ square }: { square?: number }) {
   const removed = tapRemoved(Number.isFinite(litres) ? peak.current - litres : 0, drainL, tapDone);
   const tap = host.slide && tapping ? tapWords(removed) : null;
   const tapOn = !!tap && removed >= 0.05;   // (the two lines hold their room from the start of the slide, and come in as the first litre goes: nothing moves)
-  // the dial is one drawing in a 76 × 128 box (2D iapDial), as wide as the 2D stylesheet makes its box (--ab-dw)
-  const dial = (c: ChartCtx, iap: number, shown: number) => dialFrame(iap, shown, c.w, Math.round(c.w * 128 / 76), c.pal);
-
-  // the knob eases round the ring to the reading (2D knobStep: D_SURFACE on the arrive curve); a still dial costs nothing
-  const goal = v ? Math.min(Math.max(0, Math.round(v.iap) || 0), IAP_MAX) : 0;
-  useEffect(() => {
-    const k = knob.current;
-    k.goal = goal;
-    if (!Number.isFinite(k.shown)) k.shown = goal;
-    const reduce = reduced();
-    const draw = () => { const c = dialCtx.current; if (c && v) dialPainter.current?.show(dial(c, v.iap, k.shown), false); };
-    if (reduce || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
-    const h = clock.hold('ab-dial');
-    const off = clock.on('tween', (f) => {
-      k.shown += (k.goal - k.shown) * (1 - Math.exp(-Math.min(0.1, f.dt / 1000) / 0.09));
-      if (Math.abs(k.goal - k.shown) < 0.02) k.shown = k.goal;
-      draw();
-      if (k.shown === k.goal) { off(); h.release(); }
-    }, 0, { name: 'AbdomenPane' });
-    return () => { off(); h.release(); };
-  }, [goal, pal]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!v) return <p className="ctl-sub">The model is not running yet.</p>;
+  // A slide's data card: the screen alone, the belly as large as the card hands it (84 px high at least), the paracentesis lines under it.
+  if (host.slide) {
+    const hold = TAP_RESERVE.map((r, k) => <em key={k} className="ab-tap-hold" aria-hidden="true"><b data-tabular="">{r.removed}</b><span>{r.dose}</span></em>);
+    return (
+      <div className="ab ab-slide" data-pane="abdomen">
+        <Belly v={v} size={square} />
+        {tap && (
+          <div className="ab-tap" role="status" data-on={tapOn ? '' : undefined} data-dose={removed > 5 ? '' : undefined}>
+            <div className="ab-tap-now"><b data-tabular="">{tap.removed}</b><span className="ab-tap-d">{tap.dose}</span></div>{hold}
+          </div>
+        )}
+      </div>
+    );
+  }
   const fluid = v.fluid;
-  const ctl = (
-    <div className="ab-ctl">
-      <div className="ab-row">
-        <I n="tube" />
-        <span className="ab-txt"><b>{WORDS.serumAlbumin}</b></span>
-        <span className="ab-end">{v.serum != null && <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} cls="ab-sa" onSet={(x) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin })} />}</span>
-      </div>
-      <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip} onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
-        <I n="pill" />
-        <span className="ab-txt"><b>{WORDS.diuretics}</b><small>{WORDS.diureticsSub}</small></span>
-        <Switch on={v.diuretics} />
-      </button>
-    </div>
-  );
-  // (A slide's card has no 2D wrapper yet, so its belly keeps the size it is handed; in the Tests card the 2D stylesheet sizes it.)
-  // 2D's own markup (instruments.js createAbdomen), laid out and dressed by the 2D stylesheet (.instrument-view.ab: the belly between the dial and the drain, the tap's tiles, then the two rows; two
-  // columns on a wide sheet). The belly is 2D's element: the fluid rises by sliding up inside it (translate, whole percents), the litres, the grade and the daily balance written in it.
+  const setSerum = (x: number) => updateParams((p) => { p.albumin = x; return p; }, { label: WORDS.serumAlbumin });
+  const iapSays = `${WORDS.iapKey} ${v.iapNum}${v.iapRate ? `, ${v.iapRate}` : ''}`;
+  // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line.
   return (
-    <div className={`ab ${host.view}`} data-pane="abdomen" data-belly="84">
-      <div className="ab-main">
-        <div className="ab-read">
-          <div className="ab-vol">
-            <div className="ab-vol-l"><div className="ab-trend">{v.trend}</div></div>
-            <div className="ab-gauge">
-              <div className="ab-belly" style={host.slide && square ? { width: square, height: square, maxHeight: 'none' } : undefined}   /* (2D's own rule caps a belly's height at 22 pzh, 86 px on a phone on its side, while this width stays: a pill with the litres clipped, capture 4fb2f869) */>
-                <i className="ab-belly-fill" style={{ translate: riseTxt(v.fill) }} />
-                <div className="ab-big">
-                  <b data-sev={v.sev}><span>{v.num}</span><small>L</small></b>
-                  <span className="ab-grade" data-sev={v.sev} title={v.gradeTip}>{v.grade}</span>
-                  <span className="ab-rate" data-dir={v.rateDir}><i className="ab-rate-a" aria-hidden="true">{v.rate ? RATE_ARROW[v.rateDir] : ''}</i><span>{v.rate}</span></span>
-                </div>
-              </div>
-              {tap && <div className="ab-tap" role="status" data-on={tapOn ? '' : undefined} data-dose={removed > 5 ? '' : undefined}><div className="ab-tap-now"><b>{tap.removed}</b><span>{tap.dose}</span></div>{TAP_RESERVE.map((r, k) => <em key={k} className="ab-tap-hold" aria-hidden="true"><b>{r.removed}</b><span>{r.dose}</span></em>)}</div>}
-              {/* (the dial stands only in the Tests card: the sheets hide it everywhere else (.ab-dial-box, app-08-cards.css), and a chart in a hidden box has no width, never draws, and held a
-                  slide's card unseen for its longest wait, 1.2 s: owner 1 Dec, "the ascites card is sooo laggy to load") */}
-              {!host.slide && (
-                <div className="ab-dial-box svg-gl-box" title={WORDS.dialTip}>
-                  <Chart tag="ab-dial" painter={dialPainter} deps={[json]} label={`Intra-abdominal pressure ${Math.round(v.iap)} mmHg`}
-                    build={(c) => { dialCtx.current = c; return dial(c, v.iap, Number.isFinite(knob.current.shown) ? knob.current.shown : v.iap); }} />
-                </div>
-              )}
-            </div>
-            <div className="ab-dp" role="group" aria-label={WORDS.paracentesis}>
-              <div className="ab-dp-k">{WORDS.drain}</div>
-              <Stepper label={WORDS.volumeToDrain} less={WORDS.decrease} more={WORDS.increase} unit="L" value={L} min={1} max={10} step={0.5} dp={1} onSet={setL} live />
-              <button type="button" className={`ab-dp-alb${warn ? ' ab-warn' : ''}`} role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
-                <span className="ab-dp-at"><b>{WORDS.albumin}</b><small className={warn ? 'ab-warn' : undefined}>{albuminText(L, alb)}</small></span>
-                <Switch on={alb} size="s" />
-              </button>
-              <button type="button" className="ab-drain" disabled={!fluid} onClick={() => appEnv.action({ kind: 'paracentesis', mL: L * 1000, albumin: alb })}>{fluid ? WORDS.drain : WORDS.noAscites}</button>
-            </div>
-          </div>
-          <div className="ab-iap">
-            <div className="ab-kv"><span>{WORDS.iapKey}</span><span className="ab-v"><b>{v.iapNum}</b><span className="ab-w" data-sev={v.iapSev}>{v.iapWord}</span></span></div>
-            <div className="ab-iap-bar" role="img" title={WORDS.iapTip} aria-label={`${WORDS.iapKey} ${v.iapNum}, ${v.iapWord}`}>
-              <i className="ab-iap-fill" data-sev={v.iapSev} style={{ translate: slideTxt(v.iapFill) }} />
-              <i className="ab-iap-mark" style={{ left: '40%' }} /><i className="ab-iap-mark" style={{ left: '66.7%' }} />
-            </div>
-          </div>
-          <div className="ab-tiles" data-empty={v.tapped ? undefined : ''}>
-            {[[WORDS.tiles[0], v.saag, v.tipSaag], [WORDS.tiles[1], v.protein, null], [WORDS.tiles[2], v.albumin, null]].map(([k, n, tip]) => (
-              <dl className="ab-tile" key={k} title={tip ?? undefined}><dt>{k}</dt><dd><span className="ab-n">{n}</span><span className="ab-u">{WORDS.unit}</span></dd></dl>
-            ))}
-            <div className="ab-why">{v.why}</div>
-          </div>
-        </div>
-        {ctl}
+    <div className="ab" data-pane="abdomen">
+      <div className="ab-screen" data-part="screen"><Belly v={v} /></div>
+      <div className="ab-figs" data-part="figures" title={v.tapped ? undefined : v.why}>
+        <dl className="ab-col">
+          <Fig k={WORDS.iap} n={v.iapV} u="mmHg" word={v.iapRate} sev={v.iapSev} title={WORDS.iapTip} label={iapSays} />
+          <Fig k={WORDS.tiles[0]} n={v.saag} u={WORDS.unit} title={v.tipSaag ?? undefined} />
+        </dl>
+        <dl className="ab-col">
+          <Fig k={WORDS.tiles[1]} n={v.protein} u={WORDS.unit} />
+          <Fig k={WORDS.tiles[2]} n={v.albumin} u={WORDS.unit} />
+        </dl>
       </div>
+      <div className="ab-sets" data-part="settings">
+        <div className="ab-row">
+          <span className="ab-rn"><b className="ab-name">{WORDS.serumAlbumin}</b></span>
+          {v.serum != null && (
+            <Stepper label={WORDS.serumAlbumin} less={`${WORDS.serumAlbumin}: less`} more={`${WORDS.serumAlbumin}: more`} unit="g/dL" value={v.serum} min={1.5} max={5} step={0.1} dp={1} onSet={setSerum} />
+          )}
+        </div>
+        <button type="button" className="ab-row ab-tg" role="switch" aria-checked={v.diuretics} title={WORDS.diureticsTip}
+          onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })}>
+          <span className="ab-rn"><b className="ab-name">{WORDS.diuretics}</b><small className="ab-line">{WORDS.diureticsSub}</small></span>
+          <Switch on={v.diuretics} />
+        </button>
+        <div className="ab-row">
+          <span className="ab-rn"><b className="ab-name">{WORDS.volume}</b></span>
+          <Stepper label={WORDS.volumeToDrain} less={WORDS.decrease} more={WORDS.increase} unit="L" value={L} min={1} max={10} step={0.5} dp={1} onSet={setL} live />
+        </div>
+        <button type="button" className="ab-row ab-tg" role="switch" aria-checked={alb} title={albuminTip(L, warn)} onClick={() => setAlb(!alb)}>
+          <span className="ab-rn"><b className="ab-name">{WORDS.albumin}</b><small className={warn ? 'ab-line ab-warn' : 'ab-line'}>{albuminLine(L, alb)}</small></span>
+          <Switch on={alb} />
+        </button>
+      </div>
+      <ActionRow className="ab-foot">
+        <Button kind="primary" disabled={!fluid} onClick={() => appEnv.action({ kind: 'paracentesis', mL: L * 1000, albumin: alb })}>{fluid ? WORDS.drain : WORDS.noAscites}</Button>
+      </ActionRow>
     </div>
   );
 }
