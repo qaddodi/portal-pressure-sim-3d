@@ -162,10 +162,12 @@ export const useUi = create<UiState>((set, get) => ({
   hintRoom: (free, ms) => set({ roomHint: { free, ms } }),
 
   setReadings: (r) => {
+    // (the readings are ONE state's numbers: a set replaces the last. A key the new state lacks, the blocked-vein flag or a stent's flows, must not stay from the slide before:
+    //  Sites 9 "Normal heart" printed "the HVPG is Not measurable" beside a healthy PPG of 4.1)
     const cur = get().readings;
     const keys = Object.keys(r);
-    if (keys.every((k) => cur[k] === r[k])) return;
-    set({ readings: { ...cur, ...r } });
+    if (keys.length === Object.keys(cur).length && keys.every((k) => cur[k] === r[k])) return;
+    set({ readings: { ...r } });
   },
 
   publishPlan: (plan, stop) => {
