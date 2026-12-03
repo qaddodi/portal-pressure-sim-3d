@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 test('the shared heights are the organ art\'s own fade, and the scope reads them on every way', async () => {
-  const { ESO_FADE_2D, esoFadeAt } = await import('../src/scene/organs/eso-fade.ts');
+  const { ESO_FADE_2D, esoFadeAt } = await import('../src/scene/frame2d.ts');
   const art = JSON.parse(readFileSync(new URL('../public/anatomy/organ-art.json', import.meta.url), 'utf8'));
   assert.deepEqual([...ESO_FADE_2D], art.eso.fade);
   assert.equal(esoFadeAt(ESO_FADE_2D[0]), 1); assert.equal(esoFadeAt(ESO_FADE_2D[1]), 0); assert.equal(esoFadeAt(-300), 0); assert.equal(esoFadeAt(300), 1);

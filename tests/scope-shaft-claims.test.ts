@@ -28,7 +28,7 @@ test('no rings, no claim; a short scope still claims its stretch', () => {
 // shaft is claimed at the phone and tablet and desktop sizes, whatever the scale, with room to spare under the cap.
 test('the whole visible shaft is claimed on the real way at 402, 440, iPad and Mac', async () => {
   const { scopeWay, workD } = await import('../src/scene/devices/probes/scope.ts');
-  const { esoFadeAt } = await import('../src/scene/organs/eso-fade.ts');
+  const { esoFadeAt } = await import('../src/scene/frame2d.ts');
   const { TUBE_CLAIM_CAP } = await import('../src/scene/labels/probe-claims.ts');
   const way = scopeWay();
   for (const [name, h] of [['402', 700], ['440', 760], ['iPad', 980], ['Mac', 1100]] as const) {

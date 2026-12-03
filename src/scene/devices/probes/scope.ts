@@ -21,7 +21,7 @@ import { bakeGeometry, centreAt, type CentreGrid } from '../../organs/centre-z.t
 import {
   EUS_RETRO_ROUTE, EUS_GLUE_ROUTE, EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_ROUTE, EUS_SCOPE_R, EUS_STATIONS, EUS_TARGETS, EUS_BEND_MIN, EUS_RIGID, EUS_PORT_R, eusPose, newTip, pointOn,
 } from './copied/eus-scope.copied.js';
-import { ESO_FADE_2D, esoFadeAt } from '../../organs/eso-fade.ts';
+import { ESO_FADE_2D, esoFadeAt } from '../../frame2d.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
@@ -84,7 +84,7 @@ export function makeWay(route: { build(B: object): void }): ScopeWay {
   return way;
 }
 
-/** The way's lengths at which the esophagus's top fade is gone and whole (eso-fade.ts: 2D y ESO_FADE_2D[1] and [0]); the shaft's top fades between them. Cached per way. */
+/** The way's lengths at which the esophagus's top fade is gone and whole (frame2d.ts: 2D y ESO_FADE_2D[1] and [0]); the shaft's top fades between them. Cached per way. */
 const topFades = new WeakMap<ScopeWay, [number, number]>();
 /** The share of the esophagus's fade at which the shaft's top counts as seen (it claims room for labels from there). */
 const SHAFT_SEEN = 0.15;
@@ -332,7 +332,7 @@ export class EndoScope {
   /** The tube's runs of rings, for the room the labels keep clear of (cover.ts ringsClaims): shaft, bending section and rigid tip in order; null while the scope is not out. */
   coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; alpha: number; at: Vector3 } | null {
     if (!(this.d > 0.5) && this.gone === 0) return null;
-    // (the shaft's top is faded out with the esophagus's (eso-fade.ts): what cannot be seen claims no room)
+    // (the shaft's top is faded out with the esophagus's (frame2d.ts): what cannot be seen claims no room)
     let seen = 0; while (seen < this.shaft.n - 1 && esoFadeAt(y2d(this.shaft.rings[seen]!.c.y)) < SHAFT_SEEN) seen++;
     const runs: { rings: readonly Ring[]; from: number; to: number }[] = [{ rings: this.shaft.rings, from: seen, to: Math.min(this.shaft.n - 1, this.pose.shaftRings + 1) }];
     if (this.bendOn) runs.push({ rings: this.bend.rings, from: 0, to: this.bend.n - 1 });
@@ -468,7 +468,7 @@ export class EndoScope {
     this.shaft.commit();
     // the depth marks: thin white rings every MARK_UNITS back from the tip's end (so they travel with the tube), a heavier one every fifth; the way's length is uv.x over the shaft's rings
     const uvU = (way.pts.length - 1) / (way.total * (this.N - 1));
-    // The shaft's top is the esophagus's top: nothing where the esophagus is gone, whole where it is whole, the same straight ramp (eso-fade.ts), so the two appear together (owner, 3 Dec 2026)
+    // The shaft's top is the esophagus's top: nothing where the esophagus is gone, whole where it is whole, the same straight ramp (frame2d.ts), so the two appear together (owner, 3 Dec 2026)
     const [uA, uB] = topFadeU(way); this.parts_.shaft.setTailRamp(uA * uvU, true, uB * uvU);
     this.parts_.shaft.setStripes(MARK_UNITS * uvU, D * uvU, MARK_HALF * uvU, 0, MARK_WHITE, 1.6);
     const k = Math.max(0, Math.min(way.pts.length - 1, Math.floor(shaftEnd / STEP)));

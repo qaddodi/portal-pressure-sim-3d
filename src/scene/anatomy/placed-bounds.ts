@@ -9,7 +9,7 @@ import { PLACED_VESSELS, TODAY_COURSES, type P3 } from './placement.generated.ts
 import { DRAWN_COURSES } from './drawn-courses.ts';
 import { PLACED_ORGAN_BOX } from './placed-organs.generated.ts';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
-import { ESO_FADE_2D } from '../organs/eso-fade.ts';
+import { ESO_FADE_2D } from '../frame2d.ts';
 import { EDGE_PATH_2D, NODE_POS_2D } from '../vessels/paths.copied.ts';
 import { ORGAN_BOX_2D } from '../../decks/rw/copied/plate.ts';
 import { REGIONS_2D } from '../../decks/ag/regions.generated.ts';
