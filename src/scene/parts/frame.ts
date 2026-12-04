@@ -95,25 +95,34 @@ export const framePart = scenePart<CelScene>()({
         return anyMoving(this.skins?.sync() ?? false, skinPending, this.circuitSkins?.sync() ?? false, this.sutures?.sync(this.skins) ?? false);   // (only an arm whose own fade, highlight, lens position or colour changed reaches its skin)
       } },
       { id: 'micro', step: ({ now }) => {
-        this.stepSinusDive();
-        this.stepCutaway();
-        this.stepPortrait();
+        // (each part's own time goes to the frame's breakdown: iPhone ?perf at 7c785a55, frame #3918, said "camera: scene micro 60 ms" and no more.
+        //  Seven reads of the clock a frame)
+        const laps: [string, number][] = [];
+        let t = clock.now();
+        const lap = (k: string): void => { const u = clock.now(); laps.push([k, u - t]); t = u; };
+        this.stepSinusDive(); this.stepCutaway(); this.stepPortrait(); lap('dive, cutaway, portrait');
         // (the micro parts are stepped in a frame only once the idle slices have built them (microLive): `lobule3d.update` builds the vessels' meshes
         // at once if nobody has, 218 ms in node, 187 ms in the iPhone's ?perf, a dropped frame in Anatomy)
         const live = this.microLive;
         if (live) this.micro!.sinus.pinTraffic(this.micro3d);
         this.sinus.flow = this.flowRate.value;
         const lobMoving = this.lobule.update(now), sinMoving = this.sinus.update(now);
+        lap('flat lobule and sinusoid');
         // (the 3D lobule dissolves as the camera goes down onto the sinusoid, and stands aside once landed: its solid tiles and tubes rise above the sinusoid's plane and would cross it in the foreground)
         // (the lobule stays whole under the sinusoid until the sinusoid is whole over it, then stands aside: both dissolving at once let the page show through, docs/decisions.md "Lobule to sinusoid handoff")
         const dv = this.sinus.diveShareNow, under = !this.sinus.isVisible ? 0 : dv == null ? 1 : smoothstep01(LOBULE_UNDER_FROM, LOBULE_UNDER_FROM + 0.04, dv);
         const lob3 = live && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
+        lap('lobule 3d update');
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
         const det3 = live && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
+        lap('strand detail');
         if (live) this.lobule3d.stepLines(this.rig.camera, this.rig.viewWidth);
+        lap('strand lines');
         if (live) this.sinus3d.setLobuleTop(this.lobule3d.diveTopZ());
         const sin3 = live && this.sinus3d.update(this.micro3d, this.flowRate.value);
         if (live) this.micro!.sinus.holdScale(this.rig.camera.position);
+        lap('sinusoid 3d update');
+        clock.noteParts('camera', 'scene micro', laps);
         return anyMoving(lob3, det3, sin3, lobMoving, sinMoving);
       } },
       { id: 'procedures', step: ({ now }) => {

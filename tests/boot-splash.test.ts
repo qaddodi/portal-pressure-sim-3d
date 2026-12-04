@@ -367,3 +367,11 @@ test('a page that took the cover off itself still gets #root back: lift() lets g
   held.ctx.ppsBootLift(); held.advance(2000);
   assert.equal(held.root.hasAttribute('inert'), false, 'the usual lift still lets go of it as the cover fades');
 });
+
+test('the first draw, a block of a second and a half on an iPhone (?perf at 7c785a55: 1431 ms), has a tenth of the bar to travel, so the bar and its words keep going through it', () => {
+  const m = /SHARE=\{([^}]*)\}/.exec(HTML)!;
+  const share = (k: string): number => Number(new RegExp(`['"]?${k}['"]?:(\\.\\d+)`).exec(m[1]!)![1]);
+  assert.ok(share('first-draw') - share('compile') >= 0.09, `compile to first-draw is ${(share('first-draw') - share('compile')).toFixed(2)} of the bar`);
+  const order = ['started', 'engine', 'scene', 'compile', 'first-draw', 'labels'].map(share);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'the shares only go forward');
+});

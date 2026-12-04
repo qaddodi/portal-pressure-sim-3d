@@ -1070,8 +1070,8 @@ export class Lobule3D {
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
         if (!rd.tex) {
-          const plate = this.newPlateTexture('lobule plate'); plate.image = rd.bmp; plate.needsUpdate = true;
-          const strands = rd.strands ? this.newPlateTexture('lobule strands') : null;
+          const plate = this.newPlateTexture('lobule plate', rd.bmp); plate.image = rd.bmp; plate.needsUpdate = true;
+          const strands = rd.strands ? this.newPlateTexture('lobule strands', rd.strands) : null;
           if (strands) { strands.image = rd.strands; strands.needsUpdate = true; }
           // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
           //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
@@ -1090,8 +1090,8 @@ export class Lobule3D {
         if (rd.tex.strands) {
           const st = rd.tex.strands;
           // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
-          if (this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.letGo(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
-          else { this.letGo(this.strNext); this.strNext = st; }
+          if (this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.retire(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
+          else { this.retire(this.strNext); this.strNext = st; }
         }
         this.syncColl();
       }
@@ -1109,9 +1109,9 @@ export class Lobule3D {
         const t = this.marksMat.uniforms.mapB!.value as Texture, was = this.texFront;
         this.marksMat.uniforms.map!.value = t; this.texFront = t; this.texSpare = null;
         this.marksMat.uniforms.mapB!.value = this.blankColl; this.marksMat.uniforms.mixB!.value = 0; this.crossing = false;
-        this.letGo(was);
-        // (the old look's strands are disposed here: no spare is kept)
-        if (this.strNext) { this.letGo(this.strNow); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }
+        this.retire(was);
+        // (the old look's strands are retired here: kept for the next picture, `retire`)
+        if (this.strNext) { this.retire(this.strNow); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }
         this.strLook = rd.look;
         this.syncColl();
         this.marksKey = rd.key; this.plateWas = true; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
@@ -1139,7 +1139,7 @@ export class Lobule3D {
     if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
     if (rd) { this.letGo(rd.tex?.times ?? null); rd.times?.close(); }
     this.letGo(this.texFront); this.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
-    this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes);
+    this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes); this.emptyPool();
     this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
     u.map!.value = this.blankColl; u.mapB!.value = this.blankColl; u.mixB!.value = 0;
     this.crossing = false; this.crossT = 0; this.marksKey = ''; this.plateParams = null;
@@ -1167,7 +1167,30 @@ export class Lobule3D {
     t.name = 'lobule strand times'; t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
     return t;
   }
-  private newPlateTexture(name: string): Texture {
+  /**
+   * Retired plate and strand textures, one each, their GPU storage kept (GFX-04 let them go: the next plate's room,
+   * texStorage2D 4096 x 2048 with its levels, was 126 ms on an iPhone, ?perf at 7c785a55).
+   */
+  private readonly pool = new Map<string, Texture>();
+  /**
+   * A plate or strands texture no longer shown: its picture is closed but its GPU storage stays, for the next picture of the same size. Three allocates only for a source it has not
+   * sent before (WebGLTextures allocateMemory), so a new bitmap laid in the same texture is sent by bands into the room that is there and the room costs nothing. About 65 MB held
+   * while the Lobule is up (his 4 Dec "do all 3", overriding the 3 Dec room decision); `releaseRasters` lets them go with the rest. A texture that is not a bitmap's goes as before.
+   */
+  private retire(t: Texture | null): void {
+    if (!t) return;
+    const img = t.image as ImageBitmap | null, bmp = typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap;
+    if (t === this.tex || !bmp || !img || (t.name !== 'lobule plate' && t.name !== 'lobule strands')) { this.letGo(t); return; }
+    const was = this.pool.get(t.name);
+    if (was && was !== t) this.letGo(was);
+    t.userData.room = `${img.width} x ${img.height}`;
+    img.close(); t.image = null;
+    this.pool.set(t.name, t);
+  }
+  private emptyPool(): void { for (const t of this.pool.values()) t.dispose(); this.pool.clear(); }
+  private newPlateTexture(name: string, pic?: { width: number; height: number }): Texture {
+    const kept = this.pool.get(name);
+    if (kept && pic && kept.userData.room === `${pic.width} x ${pic.height}`) { this.pool.delete(name); return kept; }
     const t = new Texture(); t.name = name;
     t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
     return t;
@@ -1552,7 +1575,7 @@ export class Lobule3D {
     setStainWaiting(null);
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.plates.dispose(); this.detail?.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);
     this.plateReady?.bmp.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
   }
