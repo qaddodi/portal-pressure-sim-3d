@@ -404,7 +404,7 @@ const DECK_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "ppg",
-    "liver"
+    "shunt"
    ],
    "key": [
     "ppg"

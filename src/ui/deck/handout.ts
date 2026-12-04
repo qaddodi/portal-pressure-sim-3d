@@ -409,19 +409,18 @@ export class NotesError extends Error {
 
 /** The notes laid out as sheets, for a file (no tab could be opened: pop-ups blocked, a home-screen app). The tab gets its sheets from wirePage; a file has no script, so it is laid out here, in a
  *  page of the app's own out of sight, and saved as laid out: the approved two-column sheets, not the raw page (review 4 Dec E-11). */
+let layFrame: HTMLIFrameElement | null = null;
 async function laidOut(html: string): Promise<string> {
   if (typeof document === 'undefined') return html;
-  const frame = document.createElement('iframe');
+  // (one frame, made once and kept: wide, so the sheets fit at their size and the file opens at 1:1; out of sight and out of the page's flow; never on screen, so nothing to ease)
+  const frame = layFrame ??= document.body.appendChild(Object.assign(document.createElement('iframe'), { tabIndex: -1 }));
   frame.setAttribute('aria-hidden', 'true');
-  frame.tabIndex = -1;
-  // (wide, so the sheets fit at their size and the file opens at 1:1; out of sight and out of the page's flow)
   frame.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 2000px; height: 1200px; border: 0; visibility: hidden;';
-  document.body.append(frame);
+  const fw = frame.contentWindow;
+  if (!fw) return html;
   try {
-    const fw = frame.contentWindow;
-    if (!fw) return html;
     fw.document.open(); fw.document.write(html); fw.document.close();
     await layOutSheets(fw);
     return `<!doctype html>\n${fw.document.documentElement.outerHTML}`;
-  } catch { return html; } finally { frame.remove(); }
+  } catch { return html; } finally { fw.document.open(); fw.document.close(); }
 }
