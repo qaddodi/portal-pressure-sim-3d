@@ -65,10 +65,10 @@ const styl = (init: Record<string, string> = {}) => {
   const spell = (x: string) => x.replace(/-?\d+\.\d+/g, (m) => String(Number(m)));
   return { v, setProperty: (n: string, x: string) => { v[n] = n === 'transform' ? spell(x) : x; }, removeProperty: (n: string) => { const o = v[n] ?? ''; delete v[n]; return o; }, getPropertyValue: (n: string) => v[n] ?? '' };
 };
-interface Page { carrier: { style: Style }; card: { style: Style; getBoundingClientRect(): { left: number; top: number; width: number; height: number }; closest(sel: string): unknown } }
+interface Page { carrier: { style: Style; flushes: number; getBoundingClientRect(): { left: number; top: number; width: number; height: number } }; card: { style: Style; getBoundingClientRect(): { left: number; top: number; width: number; height: number }; closest(sel: string): unknown } }
 /** A fake browser for one card: the carrier's `translate` moves the card by `tScale(zoom)` glass px a unit, `zoom` makes it that many times larger (unless `ignoresZoom`), and the card's own scale property too. */
 const page = (o: { rest: { left: number; top: number; width: number; height: number }; tScale?: (z: number) => number; ignoresZoom?: boolean; sheetScale?: boolean }): Page => {
-  const carrier = { style: styl({ transform: `translate3d(${o.rest.left}px, ${o.rest.top}px, 0px)` }) };
+  const carrier = { style: styl({ transform: `translate3d(${o.rest.left}px, ${o.rest.top}px, 0px)` }), flushes: 0, getBoundingClientRect() { carrier.flushes++; return { left: 0, top: 0, width: 0, height: 0 }; } };
   const card = {
     style: styl(),
     getBoundingClientRect() {
@@ -236,4 +236,52 @@ test('with the swap off a landed zoom writes nothing after the glide ends: the c
   assert.deepEqual(pg.carrier.style.v, carrier, 'the carrier is untouched');
   assert.equal(pg.carrier.style.v.zoom, undefined);
   assert.ok(parseFloat(pg.card.style.v.scale ?? '1') > 1.19, 'still a scale');
+});
+
+// Mohammad, 3 Dec 2026: "once the zoom is done it glitches out it moves out of view" (WebKit on his Mac: the card landed about 440 px too high and slid back). The cause: putting the carrier back
+// (a card that could not be laid out, or the glide home) wrote its resting place in the same style change that gave the carrier its transition back, so .dk-pos[data-live] eased the place from the
+// zoomed one (its `zoom` already gone) to the resting one: the card left its spot and slid home. THE RULE: the carrier takes its resting place with no transition, the browser takes it in
+// (a layout read), and only then is the transition given back, on every way a swap is undone: a refused layout, a refused place, the glide home, a slide change.
+test('putting a laid-out carrier back never eases its place: the transition comes back only after the resting place is taken in', () => {
+  const runs: [string, (pg: Page) => void][] = [
+    ['a layout that would reflow', (pg) => {
+      const el = Object.assign(pg.card, { querySelectorAll: () => { const z = parseFloat(pg.carrier.style.v.zoom ?? '1') || 1; return [{ getBoundingClientRect: () => ({ left: 0, top: 0, width: 10 * z, height: 10 * z }), getClientRects: () => ({ length: z === 1 ? 1 : 2 }) }]; } });
+      assert.equal(settleByZoom([{ els: [el as never], rest: REST, unit: 1, sig: layoutSig(el as never) }], CUR, CX, CY, 2), null);
+    }],
+    ['the glide home', (pg) => { const got = settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2); assert.ok(got); unsettle(got!); }],
+  ];
+  for (const [name, run] of runs) {
+    const pg = page({ rest: REST });
+    pg.carrier.style.setProperty('transition', 'transform .4s');
+    const log: string[] = [], set = pg.carrier.style.setProperty, rm = pg.carrier.style.removeProperty, rect = pg.carrier.getBoundingClientRect.bind(pg.carrier);
+    pg.carrier.style.setProperty = (n: string, x: string) => { log.push(`${n}=${x}`); set(n, x); };
+    pg.carrier.style.removeProperty = (n: string) => { log.push(`-${n}`); return rm(n); };
+    pg.carrier.getBoundingClientRect = () => { log.push('read'); return rect(); };
+    run(pg);
+    const home = log.lastIndexOf(`transform=translate3d(${REST.left}px, ${REST.top}px, 0px)`), unzoom = log.lastIndexOf('-zoom'), back = log.lastIndexOf('transition=transform .4s');
+    assert.ok(home >= 0 && unzoom >= 0 && back >= 0, `${name}: put back (${log.join(' ')})`);
+    assert.equal(log.slice(log.lastIndexOf('transition=none'), home).filter((x) => x.startsWith('transition=') && x !== 'transition=none').length, 0, `${name}: no transition while the place goes back`);
+    const read = log.indexOf('read', Math.max(home, unzoom));
+    assert.ok(read > Math.max(home, unzoom) && read < back, `${name}: the resting place is read in before the transition returns (${log.join(' ')})`);
+    assert.equal(pg.carrier.style.v.transition, 'transform .4s');
+  }
+});
+
+test('?laidzoom=1 (open({ laid: true })) lands the zoom laid out at its size while LAID_ZOOM is off, and puts it back with nothing eased', async () => {
+  let t = 1000, cb: ((t: number) => void) | null = null;
+  const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
+  const tick = (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); };
+  const zoom = createCardZoom(clock);
+  const pg = page({ rest: REST });
+  pg.carrier.style.setProperty('transition', 'transform .4s');
+  const mark = { dataset: {} as Record<string, string | undefined> };
+  assert.equal(zoom.open({ focus: [pg.card as never], others: [], area: { left: 0, top: 0, width: 1180, height: 746 }, layout: 'short', mark, laid: true }), true);
+  for (let i = 0; i < 80 && mark.dataset.cardZoom !== 'up'; i++) tick(16);
+  assert.equal(mark.dataset.zoomLaid, 'ok');
+  assert.ok(pg.carrier.style.v.zoom, 'laid out'); assert.equal(pg.card.style.v.scale, undefined, 'no scale at rest');
+  const back = zoom.close();
+  assert.equal(pg.carrier.style.v.zoom, undefined); assert.equal(pg.carrier.style.v.transition, 'transform .4s');
+  for (let i = 0; i < 12; i++) tick(50);
+  await back;
+  assert.equal(pg.card.style.v.scale, undefined);
 });

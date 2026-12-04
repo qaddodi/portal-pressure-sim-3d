@@ -17,6 +17,19 @@
 
 /* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
    and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */
+/* The viewport units as lengths (4 Dec 2026, Mohammad: zoomed cards sharp on a Mac, option 1). Every viewport length in a stylesheet is built as
+   `calc(N * var(--u-vh))` (scripts/viewport-units.mjs, the PostCSS step): `--u-vh` is `1vh` registered as a <length>, so it is resolved to px once, on the root, and inherited as px. WebKit does not scale a viewport unit by CSS `zoom`, a px length it does: a card laid out in a zoomed carrier
+   (cards/card-zoom-settle.ts) is the resting card line for line. */
+@property --u-vh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vmin { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-vmax { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-dvh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-svh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-lvh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-dvw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-svw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --u-lvw { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --rise-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 @property --rise-y { syntax: '<length-percentage>'; inherits: false; initial-value: 6px; }
 @property --edge-x { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
@@ -30,6 +43,7 @@
 @property --sink { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
 
 @layer tokens {
+:root { --u-vh: 1vh; --u-vw: 1vw; --u-vmin: 1vmin; --u-vmax: 1vmax; --u-dvh: 1dvh; --u-svh: 1svh; --u-lvh: 1lvh; --u-dvw: 1dvw; --u-svw: 1svw; --u-lvw: 1lvw; }
 /* Design tokens (blueprint §5). Light = "Atlas" (warm paper), dark = "Reading room" (a warm near-neutral dark; it was a navy
    "Monitor" until the looks review of 31 Oct: navy with a cool accent is the dashboard tell, and the organs went brown on it).
    Settings > Appearance also offers that navy again, as "Navy", and a true "Black": palettes of the dark theme (the blocks at the end

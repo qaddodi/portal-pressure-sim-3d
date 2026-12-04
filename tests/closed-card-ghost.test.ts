@@ -84,7 +84,7 @@ test('Reduce Motion: each rule\'s transition is mirrored at build with its motio
   const { reducedList, reduceMirror, splitTop, stillAt, MIRROR_LAYER, KEEP } = await import('../scripts/reduce-mirror.mjs');
   const postcss = (await import('postcss')).default;
   // the build runs it, last (after the .dk-in twins, so they are mirrored too)
-  assert.match(readFileSync('vite.config.ts', 'utf8'), /plugins: \[fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\]/);
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /plugins: \[viewportUnits\(\), fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\]/);
   assert.match(readFileSync('src/ui/styles/tokens.css', 'utf8'), new RegExp(`@layer tokens, base, shell, components, humanized, numbers, ${MIRROR_LAYER}, a11y;`));
   // every transition in every sheet: the mirror keeps an item's place, keeps visibility exactly where the rule named it, and keeps nothing that moves
   const unread: string[] = [], wrong: string[] = [];

@@ -81,7 +81,8 @@ interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => voi
 type Mark = { dataset: Record<string, string | undefined> };
 
 export function createCardZoom(clock: Clock = theClock) {
-  let st: { riders: Rider[]; plan: Cur; cur: Cur; cx: number; cy: number; run: Run | null; closing: Promise<void> | null; veil: { classList: { add(c: string): void; remove(c: string): void } } | null; mark: Mark | null; cell: { cell: Attr; card: Attr | null } | null; held: ZoomHolder; flat: Flat[]; laid: Settled | null } | null = null;
+  let st: { riders: Rider[]; plan: Cur; cur: Cur; cx: number; cy: number; run: Run | null; closing: Promise<void> | null; veil: { classList: { add(c: string): void; remove(c: string): void } } | null; mark: Mark | null; cell: { cell: Attr; card: Attr | null } | null; held: ZoomHolder; flat: Flat[]; laid: Settled | null;
+    laidAsked: boolean } | null = null;
   let hold: Hold | null = null, off: (() => void) | null = null;
   const lerp = (r: Run, e: number): Cur => ({ dx: r.from.dx + (r.to.dx - r.from.dx) * e, dy: r.from.dy + (r.to.dy - r.from.dy) * e, s: r.from.s + (r.to.s - r.from.s) * e });
   const paint = (alpha = 1) => {
@@ -109,7 +110,7 @@ export function createCardZoom(clock: Clock = theClock) {
   /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
   const landed = () => {
     if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
-    if (LAID_ZOOM && st && !st.closing) layOut(st);
+    if ((LAID_ZOOM || st?.laidAsked) && st && !st.closing) layOut(st);
   };
   // The glide in has landed: the cards are laid out at their zoomed size and carry no scale (card-zoom-settle.ts). A cell of a grid stays a scale.
   function layOut(z: NonNullable<typeof st>) {
@@ -155,8 +156,10 @@ export function createCardZoom(clock: Clock = theClock) {
     get up() { return !!st && !st.closing; },
     get scale() { return st ? st.cur.s : 1; },
     /** Zooms `focus` (a card's elements, or one panel of a grid with `cell`) to the middle, `others` riding with it. `layout` picks the room round it (zoomMargin); `unit` is the zoom the focus lives under
-     *  (a ladder grid's fit: 1 for a card). Returns false when it would not grow enough. */
-    open(o: { focus: Styled[]; others: Styled[][]; area: Box; layout?: Layout; unit?: number; cell?: { cell: Attr; card: Attr | null }; reduce?: boolean; flat?: Styled[]; veil?: { classList: { add(c: string): void; remove(c: string): void } } | null; mark?: Mark | null }): boolean {
+     *  (a ladder grid's fit: 1 for a card). Returns false when it would not grow enough.
+     *  `laid` asks for the real-size swap on this zoom while LAID_ZOOM is off (?laidzoom=1, the Mac measurement). */
+    open(o: { focus: Styled[]; others: Styled[][]; area: Box; layout?: Layout; unit?: number; cell?: { cell: Attr; card: Attr | null }; reduce?: boolean; flat?: Styled[];
+      laid?: boolean; veil?: { classList: { add(c: string): void; remove(c: string): void } } | null; mark?: Mark | null }): boolean {
       if (st) return false;
       const box = o.focus[0]!.getBoundingClientRect();
       const plan = zoomPlan(box, o.area, zoomMargin(o.area, o.layout));
@@ -167,7 +170,7 @@ export function createCardZoom(clock: Clock = theClock) {
       const rider = (els: Styled[], rest: Box, focus: boolean, u: number): Rider => ({ els, rest, focus, unit: u, sig: layoutSig(els[0]!) });
       const riders: Rider[] = [rider(o.focus, box, true, unit), ...o.others.map((els) => rider(els, els[0]!.getBoundingClientRect(), false, 1))];
       const held: ZoomHolder = { k: plan.s, els: riders.flatMap((r) => r.els) };
-      st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, flat: [], laid: null };
+      st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, flat: [], laid: null, laidAsked: !!o.laid };
       for (const r of riders) for (const el of r.els) el.style.setProperty('transform-origin', `${((cx - r.rest.left) / r.unit).toFixed(2)}px ${((cy - r.rest.top) / r.unit).toFixed(2)}px`);
       if (st.mark) st.mark.dataset.cardZoom = '';
       // (?zoom2d=1: the carriers hold a flat translate while the zoom is up, and body[data-zoom2d] lets the cards wear a solid fill with no blur behind: css3d-over-2d.css)

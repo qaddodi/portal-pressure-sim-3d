@@ -129,10 +129,16 @@ export function settleByZoom(groups: readonly Group[], c: Cur, cx: number, cy: n
 
 function restore(s: { carriers: { pos: El; was: string; wasTransition: string; written: string }[]; scaled: El[] }): void {
   for (const k of s.carriers) {
+    // (still no transition while the place goes back: .dk-pos[data-live] eases `transform`, and the zoomed place eased back to the resting one is the card leaving the screen and sliding home, 3 Dec)
+    k.pos.style.setProperty('transition', 'none');
     k.pos.style.removeProperty('zoom');
     // (only a place this wrote is taken back: one React wrote since (a resize) is its own)
     const now = k.pos.style.getPropertyValue?.('transform');
     if (now === k.written || now === '' || now === undefined) k.pos.style.setProperty('transform', k.was);
+  }
+  // (the browser takes the resting place in now, with no transition; only then does the carrier's own transition come back, so it has no change left to ease)
+  for (const k of s.carriers) readRect(k.pos);
+  for (const k of s.carriers) {
     if (k.wasTransition) k.pos.style.setProperty('transition', k.wasTransition); else k.pos.style.removeProperty('transition');
   }
 }

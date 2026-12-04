@@ -85,6 +85,13 @@ interface Snap { /** the deck the card was drawn for: a card that is leaving as 
 
 /** `?zoom2d=1` (anything but 0): the zoom draws the cards flat. */
 const zoom2dOn = (): boolean => { const v = flagValue('zoom2d'); return v !== null && v !== '0'; };
+/** `?laidzoom=1`, or `window.__laidZoom = true` (scripts/zoom-measure.mjs flips it between two zooms of one card):
+ *  a landed zoom is laid out at its real size (card-zoom-settle.ts) while LAID_ZOOM is off. */
+const laidZoomOn = (): boolean => {
+  const w = (globalThis as { __laidZoom?: boolean }).__laidZoom;
+  if (typeof w === 'boolean') return w;
+  const v = flagValue('laidzoom'); return v !== null && v !== '0';
+};
 /** Every card on screen: what the presenter says is up, where the planner puts it, kept through a leave and an enter. */
 export function CardLayer({ deck }: { deck: Deck }) {
   const stops = useUi((s) => s.stops);
@@ -359,7 +366,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const els = (c: HTMLElement) => { const p = plateOf(c); return p ? [c, p] : [c]; };
     cardZoom.open({
       focus: els(card), others: live.filter((c) => c !== card).map(els), reduce: reduceMotion(), veil: zveilRef.current, mark: document.body,
-      area: zoomArea(), layout: plan.layout, flat: flatCarriers(live),
+      area: zoomArea(), layout: plan.layout, flat: flatCarriers(live), laid: laidZoomOn(),
     });
   };
   // one panel of a grid (a ladder's cell, Plan 43 part B): it grows to the middle alone, over its neighbours, which stay where they are and dim

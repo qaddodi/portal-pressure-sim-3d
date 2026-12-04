@@ -31,7 +31,7 @@ test('the build registers the plugin, so every copied 2D rule that says `:not([h
   const cfg = readFileSync('vite.config.ts', 'utf8');
   assert.match(cfg, /import \{ fadeHidden \} from '\.\/scripts\/fade-hidden\.mjs'/);
   // (the twins plugin runs after it, and Reduce Motion's mirror last: vite.config.ts, scripts/reduce-mirror.mjs)
-  assert.match(cfg, /css: \{ postcss: \{ plugins: \[fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\] \} \}/);
+  assert.match(cfg, /css: \{ postcss: \{ plugins: \[viewportUnits\(\), fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\] \} \}/);
 });
 
 test('every stylesheet that says `:not([hidden])` is covered by the rewrite (none leaves the plugin\'s reach)', () => {

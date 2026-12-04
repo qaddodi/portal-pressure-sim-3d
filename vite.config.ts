@@ -5,6 +5,7 @@ import { withCsp } from './scripts/csp.mjs';
 import { fadeHidden } from './scripts/fade-hidden.mjs';
 import { dkInTwins } from './scripts/dk-in-twins.mjs';
 import { reduceMirror } from './scripts/reduce-mirror.mjs';
+import { viewportUnits } from './scripts/viewport-units.mjs';
 import { appCssTags, appCssOrder } from './scripts/app-css.mjs';
 import { withCredit } from './scripts/credit.mjs';
 
@@ -66,8 +67,9 @@ export default defineConfig({
   plugins: [react(), credit(), glModules(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
+  // (viewportUnits: every vh, vw and vmin is built as the registered px length --u-*, so a card laid out under CSS zoom is the resting card, scripts/viewport-units.mjs)
   // (reduceMirror, last so the twins are mirrored too: under Reduce Motion each rule's transition keeps its own fades and drops its motion, scripts/reduce-mirror.mjs)
-  css: { postcss: { plugins: [fadeHidden(), dkInTwins(), reduceMirror()] } },
+  css: { postcss: { plugins: [viewportUnits(), fadeHidden(), dkInTwins(), reduceMirror()] } },
   worker: { format: 'es' },
   build: {
     target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700,
