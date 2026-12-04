@@ -85,7 +85,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
       </div>
       {d.summary ? <p>{d.summary}</p> : null}
       <div className="um-acts um-pv-go">
-        {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1, r.n)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
+        {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
         {r ? <Btn ghost={false} label={W.restart} onClick={() => go()} /> : null}
       </div>
     </div>
