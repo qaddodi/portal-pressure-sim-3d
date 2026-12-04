@@ -466,6 +466,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      "d": 8
     }
    },
+   "days": 1,
    "lens": "heat",
    "cam": "route",
    "labels": [
