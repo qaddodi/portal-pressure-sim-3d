@@ -35,7 +35,8 @@ const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn
 // (the Glue press, glue.ts: the one place this pane reaches the figure, kept out of the file that asks for page-only frames)
 export { glueNow } from './glue.ts';
 
-export function GastricView({ square, ghost = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean }) {
+export function GastricView({ square, ghost = false, blur = false }: { square: number; /** on its way out of the card's switch: it fades over the new view */ ghost?: boolean;
+  /** takes part in the switch's blur (EndoPane `flown`): its body never plays the plain fade while it is on screen */ blur?: boolean }) {
   // (the readings are of the shown frame alone: their JSON is made once a frame, engine/store.ts perShownFrame)
   const memo = useRef(perShownFrame<string>()).current;
   const json = useEngine((s) => { void s.frames; return memo(() => JSON.stringify(gastricReadings(latest.frame))); });
@@ -89,7 +90,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
   // the Tests pane under its head (EndoPane), as the esophagus's (docs/approved/instrument-layout.md): 2 screen, 3 figures, 6 action (Glue the primary, Measure EUS-PPG beside it)
   const [gradeWord, redWord] = cornerWords(rd);
   return (
-    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-site="gas" aria-hidden={ghost || undefined}>
+    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-site="gas" data-blur={blur || undefined} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
         <div className="endo-top">
           <span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span>

@@ -27,8 +27,10 @@
    backdrop blur (glass.css, where every backdrop blur lives; off with Blur effect off) on a layer clipped to the circle INSIDE the ring (3.5 px in from the lumen's edge = the ring's inner edge, the light look's 7 px ring; the dark look's is 6) and the ring is never in it.
    Own pace (--d-fly, EndoPane FLY_MS): a hand-over of two different pictures is longer than a word swap. Only while a switch is under way (data-swap; never with Reduce Motion, which takes the plain fade
    above). The old pane's words fade in --d-small as before, and the new pane's screen no longer fades with them (both fading let the card show through: the dark screen turned grey at the halfway frame). ── */
-.endo-views[data-swap] .endo-body { animation: none; }
-.endo-views[data-swap] :is(.endo-top, .endo-pos, .endo-figs, .endo-act) { animation: var(--words, crossfade) var(--d-small) var(--ease) both; }
+.endo-body[data-blur] { animation: none; }
+.endo-body[data-blur] :is(.endo-top, .endo-pos, .endo-figs, .endo-act) { animation: var(--words, crossfade) var(--d-small) var(--ease) both; }
+/* (each view's mark is its own, data-blur, from the frame it lands until it leaves: it was the switch's, data-swap, and taking it off when the old view went put the new body's plain fade
+   back on, and a CSS animation put back plays again: the whole pane went to nothing and back 680 ms after the switch, Mohammad 4 Dec. tests/scope-switch-no-replay.test.ts) */
 .endo-ghost .cv { animation: endo-fade-out var(--d-fly) linear both; }
 .endo-ghost .endo-screen { background: transparent; }
 @keyframes endo-fade-out { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }

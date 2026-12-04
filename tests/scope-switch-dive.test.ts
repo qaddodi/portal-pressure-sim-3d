@@ -52,8 +52,9 @@ test('the blur in place: the old picture fades out, a backdrop blur inside the r
 });
 
 test('the screen panel does not fade with the words: during a switch no whole pane fades, only its words', () => {
-  assert.equal(decl('.endo-views[data-swap] .endo-body'), 'animation: none;');
-  assert.ok(decl('.endo-views[data-swap] :is(.endo-top, .endo-pos, .endo-figs, .endo-act)').includes('var(--words, crossfade) var(--d-small)'));
+  // (each view's own mark, data-blur, never the switch's: tests/scope-switch-no-replay.test.ts)
+  assert.equal(decl('.endo-body[data-blur]'), 'animation: none;');
+  assert.ok(decl('.endo-body[data-blur] :is(.endo-top, .endo-pos, .endo-figs, .endo-act)').includes('var(--words, crossfade) var(--d-small)'));
   assert.ok(decl('.endo-ghost').includes('--words: crossfade-out'));
 });
 

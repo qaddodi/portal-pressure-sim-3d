@@ -47,8 +47,9 @@ export const FLY_MS = 640;
 // bare: the lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone. Otherwise the Tests pane's screen, figures and action (EndoPane lays the head over them).
 interface ScopeViewProps {
   square: number; opt: EndoOpt; slide: boolean; fill?: boolean; /** the view on its way out of the Tests card's view switch: it fades over the new one */ ghost?: boolean;
-  /** the picture alone (the lens); by default a slide's view that is not its card */ bare?: boolean }
-export function ScopeView({ square, opt, slide, fill = false, ghost = false, bare = slide && !fill }: ScopeViewProps) {
+  /** the picture alone (the lens); by default a slide's view that is not its card */ bare?: boolean;
+  /** the view takes part in the switch's blur (EndoPane `flown`; the old view and the new): its body never plays the plain fade, for as long as it is on screen */ blur?: boolean }
+export function ScopeView({ square, opt, slide, fill = false, ghost = false, bare = slide && !fill, blur = false }: ScopeViewProps) {
   // (the words beside the disc by the slide card's width on this screen; layout/card-size.ts scopeFit)
   const beside = useUi((s) => scopeFit(s.vp.w, s.vp.h).beside);
   useSlidePin((s) => s.n);   // (a slide's own numbers: the readings follow the state it pins)
@@ -145,7 +146,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   }
   // the Tests pane under its head (EndoPane): 2 screen, 3 figures, 6 action (docs/approved/instrument-layout.md)
   return (
-    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} aria-hidden={ghost || undefined}>
+    <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} data-blur={blur || undefined} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
         <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span></div>
         <div className="endo-disc" data-figure="" data-soften={ghost ? '' : undefined}><Cv at={cv.ref}>{chart}</Cv></div>
@@ -182,9 +183,13 @@ export function EndoPane({ square, options, side = false }: PaneProps & {
   useEffect(() => { if (tap && tap.key === null) useScope.getState().askSite(tap.site, siteKey(latest.frame, preset)); }, [tap, preset]);
   useEffect(() => { useScope.getState().setSite(site); }, [site]);
   const [out, setOut] = useState<ScopeSite | null>(null), was = useRef<ScopeSite>(site);
+  // flown: the site whose view came in by the blur. Each view of the blur (the old and the new) wears its own mark, data-blur, from the frame it lands until it leaves, never the switch's:
+  // a mark taken off when the old view went (data-swap) put the new body's plain fade back on, and a CSS animation put back plays again, so the whole pane went to nothing and back
+  // 680 ms after the switch (Mohammad, 4 Dec).
+  const [flown, setFlown] = useState<ScopeSite | null>(null);
   useLayoutEffect(() => {
     if (was.current === site) return;
-    setOut(was.current); was.current = site;
+    setOut(was.current); was.current = site; setFlown(still() ? null : site);
     const t = clock.after(() => setOut(null), still() ? 0 : FLY_MS + 40);
     return () => clock.cancel(t);
   }, [site]);
@@ -200,9 +205,9 @@ export function EndoPane({ square, options, side = false }: PaneProps & {
         </div>
         <div className="endo-views" data-swap={out && !still() ? '' : undefined} style={{ '--d-fly': `${FLY_MS}ms` } as CSSProperties}>
           {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
-          {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={false} />}
-          {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
-          {site === 'eso' ? <ScopeView key="scope" square={sq} opt={opt} slide={false} /> : <GastricView key="gas" square={sq} />}
+          {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={false} blur={flown !== null} />}
+          {out === 'gas' && <GastricView key="gas-out" ghost square={sq} blur={flown !== null} />}
+          {site === 'eso' ? <ScopeView key="scope" square={sq} opt={opt} slide={false} blur={flown === 'eso'} /> : <GastricView key="gas" square={sq} blur={flown === 'gas'} />}
         </div>
       </div>
     </div>
