@@ -545,11 +545,14 @@ export class DopplerModel {
     const T = (k: string) => tiles.find((t) => t.k === k)!;
     T('Speed').v = num(drawn, dp); T('Speed').unit = 'cm/s';
     // peak: the extreme farthest from zero, whichever the direction; a portal vein's Max and Trough are the median beat's
-    const beatwise = p.kind === 'portal' && r.beatPi >= 0, hiV = beatwise ? r.beatHi : r.vmax, loV = beatwise ? r.beatLo : r.vmin;
-    const sp = Math.abs(r.mean) * Math.sign(r.mean || 1), hiB = beatwise ? Math.max(hiV, sp) : hiV, loB = beatwise ? Math.min(loV, sp) : loV;
+    // (Peak and Trough are read from the same beats as Speed: on a slide the mean is steadied and pinned to the slide's velocity (rm), so the beat's extremes are scaled
+    // by the same ratio, and they are signed as Speed is drawn (pol), so Peak is never below Speed nor of the other sign: one source per number, UI review I-13, 4 Dec 2026)
+    const k = Math.abs(r.mean) > 1e-6 ? rm / r.mean : 1, sg = this.slide ? (rd.pol() as number) : 1;
+    const beatwise = p.kind === 'portal' && r.beatPi >= 0, hiR = (beatwise ? r.beatHi : r.vmax) * k, loR = (beatwise ? r.beatLo : r.vmin) * k;
+    const hiV = Math.max(hiR, loR), loV = Math.min(hiR, loR), hiB = Math.max(hiV, rm), loB = Math.min(loV, rm);
     const big = Math.abs(hiB) >= Math.abs(loB), pk = big ? hiB : loB, tr = big ? loB : hiB;
-    T('Peak').v = num(pk * gf); T('Peak').unit = 'cm/s';
-    T('Trough').v = num(tr * gf); T('Trough').unit = 'cm/s';
+    T('Peak').v = num(pk * gf * sg); T('Peak').unit = 'cm/s';
+    T('Trough').v = num(tr * gf * sg); T('Trough').unit = 'cm/s';
     const shownV = (v: number) => Math.sign(v) * Number(fmt(Math.abs(v * gf), 0));
     // (A portal vein's Pulsatility tile is the number its Phasic / Monophasic class is cut from, interpret's `pi`, the median of the window's beats:
     // the tile and the word are one source and cannot disagree, B13.)

@@ -116,3 +116,11 @@ export const TRACE_KEY_OF: Readonly<Record<string, TraceKey>> = { pv: 'CONF', we
  *  (3 Dec audit #20: the lane said PSG, its line end and the list PPG, for one number). `short` for the chart's words, else the list's name. */
 export const nameAt = (m: Measure, day: number, stent: number | null | undefined, short = true): string =>
   (m.id === 'ppg' && stent != null && day >= stent ? PSG.short : short ? m.short : m.name);
+
+/** The pieces of the run a row's spark draws, as the chart's lane draws that measure (frame.ts, F-17): with a stent in, the HVPG ends at the stent's moment and the
+ *  portal gradient breaks there (before it the PPG, from it the PSG), so no segment crosses the stent (UI review I-22, 4 Dec 2026). */
+export function sparkPieces(id: string, f0: number, f1: number, stent: number | null | undefined): [number, number][] {
+  if (stent == null || !(stent > f0 && stent < f1)) return id === 'hvpg' && stent != null && stent <= f0 ? [] : [[f0, f1]];
+  if (id === 'hvpg') return [[f0, stent]];
+  return id === 'ppg' ? [[f0, stent], [stent, f1]] : [[f0, f1]];
+}

@@ -34,7 +34,7 @@ export function tipsFacts(p: Params, day: number, end: number, ser: { shunt?: Se
     [BT.stent, `${d} mm × ${len} cm`],
     ['Shunt fraction', pair(ser.shunt, (v) => `${Math.round(v * 100)}%`)],
     // (a TIPS is a stent: no HVPG is written beside it, the gradient across it is, with its target: hv-flag.ts PSG, F-17)
-    [PSG.name, pair(ppg, (v) => fmt(v, 1)) && `${pair(ppg, (v) => fmt(v, 1))} mmHg, target under ${PSG.target}`],
+    [PSG.name, pair(ppg, (v) => fmt(v, 1)) && `${pair(ppg, (v) => fmt(v, 1))} mmHg, ${PSG.tail}`],
     ['Ascites', pair(ser.asc, (v) => `${fmt(v, 1)} L`)],
   ];
   return rows.filter((r): r is [string, string] => r[1] != null);

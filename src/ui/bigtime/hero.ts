@@ -1,7 +1,7 @@
 // The Chart's header reading: the HVPG (or, once a stent is in, the PSG with its target), its band in words, and how it changed over the window on the chart (moved here from Over time, 2 Dec 2026).
 // Pure. The words of the reading are typed once, here: the hidden-until-measured rules, the stent's hand-over and the severity bands come before any number, at every scale.
 import { fmt } from '../charts/fmt.ts';
-import { NOT_MEASURABLE, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, HV_STENTED, PSG, psgSev, psgWord } from '../../engine/hv-flag.ts';
 import { hvpgWordOf, sevTok } from '../charts/trace-shared.ts';
 import type { RecordReader, TraceKey } from '../record/index.ts';
 import { tenthGap } from '../text/line.ts';
@@ -20,8 +20,7 @@ export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measure
   // a stent is in: no HVPG (a measurement from before the stent is not shown either), the gradient across the stent and its target instead (hv-flag.ts PSG, F-17)
   if (hidden?.has(HV_STENTED)) {
     const g = ppg != null && Number.isFinite(ppg) ? +fmt(Math.max(0, ppg), 1) : null;
-    const at = g != null && psgAtTarget(g);
-    return { k: PSG.short, num: g == null ? NOT_SHOWN : fmt(g, 1), word: g == null ? '' : at ? PSG.ok : PSG.over, sev: g == null ? 'none' : at ? 'ok' : 'caution', delta: '', dir: '' };
+    return { k: PSG.short, num: g == null ? NOT_SHOWN : fmt(g, 1), word: g == null ? '' : psgWord(g), sev: g == null ? 'none' : psgSev(g), delta: '', dir: '' };
   }
   // a blocked hepatic vein takes no catheter, so there is no measurement either: the word where the number would be (hidden.ts HV_BLOCKED)
   if (hidden?.has('hvBlocked')) return { k: 'HVPG', num: NOT_SHOWN, word: NOT_MEASURABLE, sev: 'none', delta: '', dir: '' };

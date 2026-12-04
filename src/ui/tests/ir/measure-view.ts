@@ -1,6 +1,6 @@
 // What the IR pane's Measure view says in its figures and its line (docs/approved/instrument-layout.md, IR: FHVP, WHVP | HVPG, Usual HVPG; the step as the line). Pure, so a test reads it in node.
 import { HVPG_CUTS, hvpgWord } from '../../../engine/hales/portal/pressure-cuts.js';
-import { PSG, psgAtTarget } from '../../../engine/hv-flag.ts';
+import { PSG, psgSev, psgWord } from '../../../engine/hv-flag.ts';
 import { STEPS } from './hvpg.ts';
 import type { Side } from './side.ts';
 
@@ -15,12 +15,11 @@ export function irFigures(side: Side, stented: boolean, psg: number | null): Fig
     return { k, name, v, u: shown ? 'mmHg' : '', word, sev: word ? side.sev[k] : undefined, nm: side.nm[k] || undefined };
   };
   if (stented) {
-    const at = psg != null && psgAtTarget(psg);
     return [
       [psg == null
         ? { k: 'psg', name: PSG.short, v: '—', u: '', title: PSG.why }
-        : { k: 'psg', name: PSG.short, v: psg.toFixed(1), u: 'mmHg', word: at ? PSG.ok : PSG.over, sev: at ? 'ok' : 'caution', title: PSG.why }],
-      [{ k: 'target', name: 'Target PSG', v: `<${PSG.target}`, u: '', quiet: true }],
+        : { k: 'psg', name: PSG.short, v: psg.toFixed(1), u: 'mmHg', word: psgWord(psg), sev: psgSev(psg), title: PSG.why }],
+      [{ k: 'target', name: 'Post-TIPS target', v: `<${PSG.target}`, u: '', quiet: true }],
     ];
   }
   return [[row('fhvp', 'FHVP'), row('whvp', 'WHVP')], [row('hvpg', 'HVPG'), { k: 'usual', name: 'Usual HVPG', v: `≤${HVPG_CUTS.amber}`, u: '', quiet: true }]];

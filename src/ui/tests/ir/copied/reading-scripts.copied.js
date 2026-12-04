@@ -18,7 +18,8 @@ import { easeMove } from '../../copied/motion.copied.js';
 import { k01, clockWave, WEDGE_DAMP, PORTAL_DAMP, newWave, syncWave } from '../../copied/hvpg-clock.copied.js';
 import { HVPG_TEXT, monitorTitle } from './monitor.copied.js';
 import { specOf, markAt, READS } from '../../../../scene/procedures/copied/proc-anim.js';
-import { hvpgSev, ppgSev, psgSev, PSG_TARGET } from '../../../../engine/hales/portal/pressure-cuts.js';
+import { hvpgSev, ppgSev, psgSev } from '../../../../engine/hales/portal/pressure-cuts.js';
+import { PSG } from '../../../../engine/hv-flag.ts';
 import { NODES } from '../../../../engine/hales/portal/topology.js';
 import { store } from '../ir-shims.js';
 
@@ -129,7 +130,8 @@ function scripts() {
   };
   ppg.damp = pDamp; ppg.at = at(pLv, pDamp);
 
-  // PPG through a TIPS: the catheter through the stent reads the portal vein, is drawn back (the reading falls with it) and reads the IVC; then the gradient.
+  // The gradient through a TIPS (the PSG: UI review I-03, 4 Dec 2026; one name and one target phrase, hv-flag.ts PSG): the catheter through the stent reads
+  // the portal vein, is drawn back (the reading falls with it) and reads the IVC; then the gradient.
   const gc = clockOf([['tipsgrad', G.travel1 + 300, G.back]]), gs = (x) => gc.S('tipsgrad', x);
   const gP0 = gs(G.pull0), gP1 = gs(G.pull1), gK = (t) => easeMove(k01(t, gP0, gP1));
   const gLv = (t, v) => (t < 0 ? NaN : v.a + (v.b - v.a) * gK(t)), gDamp = (t) => PORTAL_DAMP * (1 - gK(t));
@@ -138,17 +140,17 @@ function scripts() {
     id: 'tips', kinds: ['tipsgrad'], clock: gc, start: 0, win: [0, gc.total], 
     heads: ['CATHETER PRESSURE · THROUGH THE STENT · mmHg', 'CATHETER PRESSURE · mmHg', 'CATHETER · mmHg'],
     notes: { idle: ['The tracing starts once the tip is through the stent.', 'Starts in the portal vein.'], wait: ['Waiting for the portal vein.'], probe: [''] },
-    lv: gLv, keys: ['PV', 'IVC', 'PPG'], sev: ppgSev,
+    lv: gLv, keys: ['PV', 'IVC', 'PSG'], sev: psgSev,
     segs: [[0, gP0, 'pv'], [gP0, gc.total, 'ivc']],
     status(t, v, st, o) {
       if (t < gP0) { o.label = 'PV'; o.num = fmt(v.a, 1); o.col = 'pv'; }
       else if (t < gP1) { o.label = 'Drawing back'; o.num = fmt(this.lv(t, v), 1); o.col = 'ivc'; }
       else if (t < gG) { o.label = 'IVC'; o.num = fmt(v.b, 1); o.col = 'ivc'; }
-      else { o.label = 'PPG'; o.num = fmt(v.g, 1); o.col = SEV[psgSev(v.g)]; }
+      else { o.label = 'PSG'; o.num = fmt(v.g, 1); o.col = SEV[psgSev(v.g)]; }
     },
     drops: [[gA, 'PV', 'a', 'pv', -1], [gB, 'IVC', 'b', 'ivc', 1]],
     levels: [[gP0, 'a', 'pv', 'PV'], [gG, 'b', 'ivc', 'IVC']],
-    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: `PPG (post-TIPS target <${PSG_TARGET})`, sev: psgSev },
+    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: `PSG (${PSG.tail})`, sev: psgSev },
     ticks: [[gP0, 'drawn back']],
     marks: [gA, gB, gG],
   };

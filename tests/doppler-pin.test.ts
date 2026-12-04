@@ -69,6 +69,13 @@ test('every Doppler slide of every tour reads its own patient from the first fra
     const want = Math.abs(pin) * ((m as unknown as { rd: { gateFactor(): number } }).rd.gateFactor());
     const shown = Math.abs(Number(String(rep.vel).replace('\u2212', '-')));
     if (!(Math.abs(shown - want) <= (want < 10 ? 0.06 : 0.51))) bad.push(`${h.deck}/${h.slide} ${h.probe}: shows ${rep.vel} cm/s, the slide's own is ${want.toFixed(1)}`);
+    // (UI review I-13, 4 Dec 2026: Peak and Trough are the same beats as Speed, pinned and signed as it is, so on every Doppler slide Peak ≥ Speed ≥ Trough along the Peak's
+    // direction and Peak has Speed's sign; a tile rounds to whole cm/s, so half of one is allowed)
+    const tv = (k: string) => Number(String(rep.tiles.find((t) => t.k === k)?.v ?? 'NaN').replace('\u2212', '-'));
+    const [pk, sp, tr] = [tv('Peak'), tv('Speed'), tv('Trough')], dir = Math.sign(pk) || 1;
+    if (Math.abs(pin) >= 0.5 && [pk, sp, tr].every(Number.isFinite) && !(dir * pk >= dir * sp - 0.51 && dir * sp >= dir * tr - 0.51 && Math.sign(sp) !== -dir)) {
+      bad.push(`${h.deck}/${h.slide} ${h.probe}: Peak ${pk}, Speed ${sp}, Trough ${tr}`);
+    }
     if (Math.abs(pin) < 0.5) none.push(`${h.deck}/${h.slide}`);
     if (Math.abs(pin) < 0.5 && !(rep.none && rep.dir === 'No flow')) bad.push(`${h.deck}/${h.slide}: an occluded vessel reads "${rep.dir}", not "No flow"`);
   }

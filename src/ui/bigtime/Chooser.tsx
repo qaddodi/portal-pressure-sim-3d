@@ -6,7 +6,7 @@ import { pen, type Frame } from '../charts/scene.ts';
 import { paletteOf } from '../charts/palette.ts';
 import { toCss } from '../charts/colour.ts';
 import { colourOf, inkOf } from './frame.ts';
-import { GROUPS, MEASURES, CASE_ONLY, nameAt, type Measure } from './measures.ts';
+import { GROUPS, MEASURES, CASE_ONLY, nameAt, sparkPieces, type Measure } from './measures.ts';
 import { baseName, type Data } from './data.ts';
 import { columnMeans, pointsIn, drawsLine, maxOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
@@ -16,15 +16,16 @@ import { BT } from './words.ts';
 import { Icon } from '../shell/icons.tsx';
 import { useLookId } from '../charts/Chart.tsx';
 
-function Spark({ s, m, off }: { s: Series; m: Measure; off: boolean }) {
+function Spark({ s, m, off, stent }: { s: Series; m: Measure; off: boolean; stent: number | null }) {
   const build = (c: ChartCtx): Frame => {
     const w = Math.max(40, Math.round(c.w)), h = 28, col = colourOf(c.pal, m.tok), peak = Math.max(1e-6, maxOf(s));
     const f0 = s.x[0]!, f1 = Math.max(f0 + 1e-6, s.x[s.x.length - 1]!), X = (d: number) => 1 + (d - f0) / (f1 - f0) * (w - 2), Y = (v: number) => h - 3 - v / peak * (h - 8);
+    const p = pen(off ? c.pal.alpha(c.pal.tok('text-3'), 0.7) : col, 1.6, { cap: 'round', join: 'round' });
     // (a run with one reading has no history to draw: a one-point path would be a dot)
-    const pts = columnMeans(pointsIn(s, f0, f1, X, Y));
-    return { w, h, label: `${m.name} over the run`, shapes: drawsLine(pts) ? [{ k: 'path', pts, pen: pen(off ? c.pal.alpha(c.pal.tok('text-3'), 0.7) : col, 1.6, { cap: 'round', join: 'round' }) }] : [] };
+    const paths = sparkPieces(m.id, f0, f1, stent).map(([a, b]) => columnMeans(pointsIn(s, a, b, X, Y))).filter(drawsLine);
+    return { w, h, label: `${m.name} over the run`, shapes: paths.map((pts) => ({ k: 'path' as const, pts, pen: p })) };
   };
-  return <Chart tag="bigtime-spark" glide={false} label={`${m.name} over the run`} deps={[s, off, m.id]} build={build} className="bt-spark" />;
+  return <Chart tag="bigtime-spark" glide={false} label={`${m.name} over the run`} deps={[s, off, m.id, stent]} build={build} className="bt-spark" />;
 }
 
 /** `at` is no longer read here: the readings are the record's own now (liveReading), whatever the crosshair is on */
@@ -68,7 +69,7 @@ export function Chooser({ data }: { data: Data }) {
                 <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
                   <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                   <span className="bt-name">{nameAt(m, data.full[1], data.stentAt ?? data.stentDay, false)}</span>
-                  <Spark s={data.series[m.id]!} m={m} off={off} />
+                  <Spark s={data.series[m.id]!} m={m} off={off} stent={data.stentAt ?? data.stentDay ?? null} />
                   <span className="bt-val">{v == null ? '—' : (m.row ?? m.words)(v)}</span>
                 </button>
               );

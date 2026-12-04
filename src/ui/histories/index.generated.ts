@@ -505,7 +505,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 15.6 · over 12",
+    "text": "PSG 15.6 · above target",
     "tone": "danger"
    },
    {

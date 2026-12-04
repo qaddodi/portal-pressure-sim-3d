@@ -11,7 +11,7 @@ import type { Frame, Shape, TextShape } from '../../charts/scene.ts';
 import { STENT_SPANS } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../../charts/measure.ts';
 import { pressureColour } from '../../charts/profile/pressure-colour.ts';
-import { spanRate } from '../../charts/profile/model.ts';
+import { spanRate, spanTail } from '../../charts/profile/model.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stentColourAt } from '../../../scene/lenses/stent-lens.ts';
 import { waistSpan, endSpan, profileAt, lumenShown, waistShown } from '../../../engine/hales/portal/stent-geom.js';
@@ -298,10 +298,12 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     const bp = pl('prof.br.path', { rate }), bt = pl('prof.br.text', { rate }), bk = pl('prof.br.k');
     const pen = { color: fade(tone ?? bp.stroke), w: bp.width ?? 1.5, cap: 'round' as const, join: 'round' as const };
     const nm = `${name} `, nw = measure(nm, 12, bk.weight ?? 600), vw = measure(vs, 12, bt.weight ?? 700), mid = (xa + xb) / 2, ww = nw + vw;
-    const gapL = Math.min(mid - ww / 2 - 7, xb), gapR = Math.max(mid + ww / 2 + 7, xa);
+    // (centred on its bracket, but never past the figure's edges: the PSG's label carries its target and is the widest)
+    const lx = Math.max(2, Math.min(mid - ww / 2, W - 2 - ww));
+    const gapL = Math.max(xa, Math.min(lx - 7, xb)), gapR = Math.min(xb, Math.max(lx + ww + 7, xa));
     p.shapes.push({ k: 'path', pts: [xa, y - 3.6, xa, y, gapL, y], pen }, { k: 'path', pts: [xb, y - 3.6, xb, y, gapR, y], pen });
-    word(mid - ww / 2, y + 4.3, nm, bk, 'start');
-    word(mid - ww / 2 + nw, y + 4.3, vs, tone ? { ...bt, fill: tone } : bt, 'start');
+    word(lx, y + 4.3, nm, bk, 'start');
+    word(lx + nw, y + 4.3, vs, tone ? { ...bt, fill: tone } : bt, 'start');
   };
   if (vel) {
     let mx = 0;
@@ -310,7 +312,7 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     bracket('Peak', `${Math.round(mx)} cm/s`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, 'none');
   } else {
     bracket('Across stent', ten(st.dp), L.x0!, L.x1!, Z + 20, 'none');
-    // (the stent is in: its PPG is rated on the post-TIPS target, green under 12 and red from 12, as the pressure chart's PSG is: ruling Q11)
-    bracket('PPG', ten(st.ppg), L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
+    // (the stent is in: the gradient is the PSG, named and rated as the pressure chart's PSG bracket is, green under 12 and red from 12, with its target (ruling Q11; UI review I-03))
+    bracket(PSG.short, `${ten(st.ppg)}${spanTail(PSG.short)}`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
   }
 }

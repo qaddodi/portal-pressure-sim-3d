@@ -6,7 +6,7 @@
 - Three zones on the ladder's tints, named over the plot: **PORTAL** (the portal vein), **STENT**, **HEPATIC**; the stent's zone is exactly the stent's width in the picture above.
 - Bare gridlines (every 12), the axis, the unit **mmHg** turned up the left edge. No tick numbers, no title, no dashed guides.
 - The pressure line in the pressure ramp's colours with the ladder's soft fill under it.
-- Two brackets in the ladder's way (ticks up at the ends, the bar broken round "name value"): **Across stent** over the stent, **PPG** across the veins and the stent, the PPG in its rating's colour. No readings on the line: the numbers under the stent already give them.
+- Two brackets in the ladder's way (ticks up at the ends, the bar broken round "name value"): **Across stent** over the stent, **PSG** across the veins and the stent, in its rating's colour, its label "PSG 9.0, post-TIPS target <12" (UI review I-03, 4 Dec 2026: Q11 and F-17 supersede the 1 Dec "PPG"; the same name, rating and target words as the pressure chart's PSG bracket; the label stays inside the figure at every width). No readings on the line: the numbers under the stent already give them.
 - The chart is 190 px (196 on a wide card): the three settings below it got 46 px shorter, so the card keeps its size.
 - Velocity lens is unchanged except its plot runs to the foot of the taller box: top 18 px under the chart top as before, 168 px tall (174 wide). Pinned by `tests/tips-figure-clear.test.ts`.
 

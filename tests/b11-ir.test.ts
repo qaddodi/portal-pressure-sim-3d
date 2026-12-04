@@ -127,7 +127,7 @@ test('the TIPS figure draws every look and width: words 12 px or more, inside th
   assert.ok(alphaOf(fv, 'Usual ')[0] === 1 && alphaOf(fp, 'Usual ')[0] === 0 && alphaOf(fv, 'Peak ')[0] === 1 && alphaOf(fv, '90 to 190')[0] === 1, 'the velocity ladder\'s brackets (V1, 1 Dec): the usual range, the peak');
   assert.deepEqual(alphaOf(fv, 'PORTAL'), [1]); assert.deepEqual(alphaOf(fp, 'PORTAL'), [1], 'the zones stand once, at the chart\'s strength, under both lenses');
   assert.deepEqual(alphaOf(fv, 'mmHg'), [0]); assert.deepEqual(alphaOf(fp, 'mmHg'), [1]);
-    assert.ok(alphaOf(fp, 'PPG ')[0] === 1 && alphaOf(fv, 'PPG ')[0] === 0 && alphaOf(fp, '11.8')[0] === 1, 'the PPG bracket\'s words show in the pressure lens only (the ladder\'s bracket: the name, then the number)');
+    assert.ok(alphaOf(fp, 'PSG ')[0] === 1 && alphaOf(fv, 'PSG ')[0] === 0 && alphaOf(fp, '11.8, post-TIPS target <12')[0] === 1, 'the PSG bracket\'s words show in the pressure lens only (the ladder\'s bracket: the name, then the number and its target, UI review I-03)');
   assert.ok(alphaOf(fp, 'Across stent ')[0] === 1 && alphaOf(fp, '5.6')[0] === 1, 'the stent\'s own drop');
   assert.ok(fv.shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'RPV') && tipsFigureFrame(dips, c, { lens: 'velocity' }).shapes.some((s) => s.k === 'text' && (s as { s: string }).s === 'PV'), 'the veins\' names: RPV and RHV for the TIPS, PV and IVC for the DIPS');
   // no stent: nothing shows (every piece at strength 0)

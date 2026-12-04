@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { tipsFigureFrame, newKeep } from '../src/ui/tests/ir/tips-figure.ts';
 import { stentState } from '../src/ui/charts/stent/model.ts';
 import { ctxOf, eachLook } from './charts-helpers.ts';
+import { measure } from '../src/ui/charts/measure.ts';
 import type { PathShape, RectShape, TextShape } from '../src/ui/charts/scene.ts';
 
 const base = { ppg: 8.5, ivc: 3.7, tipsFlow: 1.4, tipsDp: 7.4, tipsG0: 126, tipsG1: 188, tipsG2: 150, tipsTract: 1.1, tipsWall: 0.9, tipsEnds: 1, tipsJet: 2.6, tipsLumen: 8, tipsVel: 301, tipsD: 8, tipsLen: 8, tipsWaistLen: 3, tipsTrans: 1, tipsRed: 0, tipsStn: 0, tipsStnSite: 'distal' };
@@ -22,16 +23,19 @@ function hits(ax: number, ay: number, bx: number, by: number, x0: number, y0: nu
   return true;
 }
 
-test('the PPG word stands clear of every rule, guide and the trace; nothing is drawn past the right edge', () => {
+test('the PSG word and its target stand clear of every rule, guide and the trace; nothing is drawn past the right edge', () => {
   let seen = 0;
   eachLook((look) => {
     for (const w of [300, 330, 460, 544, 640]) {
       for (const [i, fp] of CASES.entries()) {
         const st = stentState(fp, 'TIPS', null), keep = newKeep();
         const f = tipsFigureFrame(st, ctxOf(look, w), { lens: 'pressure', labels: true, chart: true, keep });
-        const ppg = f.shapes.find((s): s is TextShape => s.k === 'text' && s.s === 'PPG ' && (s.alpha ?? 1) > 0.5);
-        assert.ok(ppg, `${look} ${w} #${i}: the PPG word`);
-        const bx0 = ppg.x - 1, bx1 = ppg.x + 8 * 6.6, by0 = ppg.y - 6, by1 = ppg.y + 6;   // ("PPG " and its number)
+        const ppg = f.shapes.find((s): s is TextShape => s.k === 'text' && s.s === 'PSG ' && (s.alpha ?? 1) > 0.5);
+        assert.ok(ppg, `${look} ${w} #${i}: the PSG word`);
+        // ("PSG ", its number and its target: UI review I-03, the bracket says the PSG as the pressure chart does)
+        const tail = f.shapes[f.shapes.indexOf(ppg) + 1] as TextShape;
+        assert.match(tail.s, /, post-TIPS target <12$/);
+        const bx0 = ppg.x - 1, bx1 = tail.x + measure(tail.s, tail.size, tail.weight), by0 = ppg.y - 6, by1 = ppg.y + 6;
         for (const s of f.shapes) {
           if (s.k !== 'path' || !s.pen || (s.pen.color[3] ?? 1) < 0.05) continue;
           const pts = (s as PathShape).pts;
@@ -60,7 +64,7 @@ test('at every panel width from a phone to a wide Mac the figure stays inside it
           if (s.k === 'rect') { assert.ok(s.x >= -1e-6 && s.x + s.w <= f.w + 1e-6, `${at}: a rect leaves the box`); }
           else if (s.k === 'path') { for (let q = 0; q < s.pts.length; q += 2) assert.ok(s.pts[q]! >= -1e-6 && s.pts[q]! <= f.w + 1e-6, `${at}: a path leaves the box at x=${s.pts[q]}`); }
           else if (s.k === 'text' && (s.alpha ?? 1) > 0.05) {
-            const wd = s.s.length * s.size * 0.56, x0 = s.anchor === 'end' ? s.x - wd : s.anchor === 'middle' ? s.x - wd / 2 : s.x;
+            const wd = s.rot ? s.size : measure(s.s, s.size, s.weight), x0 = s.anchor === 'end' ? s.x - wd : s.anchor === 'middle' ? s.x - wd / 2 : s.x;
             assert.ok(x0 >= -1.5 && x0 + wd <= f.w + 1.5, `${at}: "${s.s}" leaves the box (${x0.toFixed(0)}..${(x0 + wd).toFixed(0)} of ${f.w})`);
           }
         }

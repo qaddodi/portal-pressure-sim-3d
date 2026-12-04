@@ -1,6 +1,6 @@
 // The main menu's search and its words, as the 2D menu.js has them (fold, matches, filter, GROUP_WHERE). Plain functions, so a node test reaches them.
 // @ts-ignore the pinned engine copy is plain JS
-import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgAtTarget } from '../../engine/hv-flag.ts';
+import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgRate } from '../../engine/hv-flag.ts';
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { spanRate } from '../charts/profile/layout.generated.js';
 import { fmt } from '../tests/copied/num.copied.js';
@@ -59,7 +59,7 @@ export function chipsOf(s: Snap, hvBlocked = false): Chip[] {
   const stent = hvpgBesideStent(s.fp as Readonly<Record<string, unknown>> | undefined);
   const out: Chip[] = stent ? [] : [hv];
   const ppg = s.fp?.ppg;
-  if (stent && ppg != null) out.push({ cls: 'hp-chip ' + (psgAtTarget(ppg) ? 'ok' : 'high'), title: PSG.name, word: `${PSG.short} `, value: one(ppg) });
+  if (stent && ppg != null) out.push({ cls: 'hp-chip ' + CHIP_OF_RATE[psgRate(ppg)], title: PSG.name, word: `${PSG.short} `, value: one(ppg) });
   // (the PPG is rated as the pressure chart rates its bracket, spanRate: amber past 6, never red on its own (its 12 is the post-TIPS target only,
   // ruling Q11 A), and red beside an HVPG chip in CSPH, so the two chips agree (Mohammad, 3 Dec 2026, 8:44 PM, pick 1, docs/approved/tests-pressure-chart.md))
   else if (ppg != null) out.push({

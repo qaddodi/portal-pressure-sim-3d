@@ -4,7 +4,7 @@ import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generate
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
-import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
+import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG, psgWord } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
@@ -43,7 +43,7 @@ export function figuresOf(f: ReturnType<typeof patientFacts>, m: Record<string, 
   const press: Figure[] = [];
   if (f.stented && !f.blocked) {
     press.push(f.ppg == null ? quiet(PSG.short, 'Not measured')
-      : { name: PSG.short, value: fmt(f.ppg, 1), unit: 'mmHg', word: `target under ${PSG.target}`, sev: psgAtTarget(f.ppg) ? 'ok' : 'caution' });
+      : { name: PSG.short, value: fmt(f.ppg, 1), unit: 'mmHg', word: psgWord(f.ppg), sev: psgSev(f.ppg) });
   } else {
     press.push(f.blocked ? quiet('HVPG', 'Not measurable') : f.hvpg == null ? quiet('HVPG', 'Not measured')
       : { name: 'HVPG', value: fmt(f.hvpg, 1), unit: 'mmHg', word: hvpgWord(f.hvpg), sev: hvpgSev(f.hvpg) });
@@ -193,7 +193,7 @@ export interface ModelLine {
 export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null; stented?: boolean }; albumin?: number | null; params?: unknown; hidden?: ReadonlySet<string> | null; result: WhatIf | null | undefined; live?: Partial<Settled> }): ModelLine {
   const rx = modelRx(t), head = `Model${rx ? ` · ${rx.name} on this patient` : ''}`;
   const evl = hasEvlArm(t) ? 'Band ligation treats the varix, not the pressure: the model\'s HVPG does not change with it.' : '';
-  const beside = `not read beside a stent: read the ${PSG.short}, target under ${PSG.target}`;
+  const beside = `not read beside a stent: read the ${PSG.short}, ${PSG.tail}`;
   const hvNow = Number.isFinite(c.facts.hvpg) ? `${fmt(c.facts.hvpg as number, 1)} mmHg` : c.facts.stented ? beside : 'not measured';
   const line = (state: ModelLine['state'], text: string, sub = ''): ModelLine => ({ head, text, nums: null, sub, state });
   if (!rx) return line('none', 'The model does not run this treatment.', evl);
@@ -216,7 +216,7 @@ export function modelLineOf(t: Trial, c: { facts: { hvpg: number | null; stented
   for (const k of ['hvpg', 'ppg', 'map', 'hr'] as const) { const v = k === 'hvpg' ? c.facts.hvpg : live[k]; if (v != null && Number.isFinite(v)) B[k] = v; }
   const at = (k: keyof Settled) => B[k] + (r.rx[k] - r.base[k]);
   const from = B[k0], to = at(k0);
-  const more = tips ? ` · ${PSG.short} target under ${PSG.target}` : rx.patch?.drugs?.terlipressin ? ` · MAP ${fmt(B.map, 0)} → ${fmt(at('map'), 0)} mmHg` : ` · heart rate ${fmt(B.hr, 0)} → ${fmt(at('hr'), 0)}/min`;
+  const more = tips ? ` · ${PSG.short} ${PSG.tail}` : rx.patch?.drugs?.terlipressin ? ` · MAP ${fmt(B.map, 0)} → ${fmt(at('map'), 0)} mmHg` : ` · heart rate ${fmt(B.hr, 0)} → ${fmt(at('hr'), 0)}/min`;
   // (TC-T3: the fall in percent, the model's own, beside the trial's response rule where the audit gives one.)
   const pct = Number.isFinite(from) && from > 0 ? Math.round(((to - from) / from) * 100) : null;
   const sub = [pct != null && pct !== 0 ? `${pct < 0 ? '−' : '+'}${Math.abs(pct)}% in the model.` : '', typeof t.response === 'string' ? t.response : '', evl].filter(Boolean).join(' ');

@@ -65,16 +65,24 @@ export const PSG = Object.freeze({
   name: 'Portosystemic gradient',
   short: 'PSG',
   /** mmHg: the target after a TIPS is a gradient under this. */
-  target: 12,
+  target: cuts.PSG_TARGET as number,
   ok: 'At target',
   over: 'Above target',
   /** What the HVPG's place says in a tile or a row of a patient with a stent: where to look instead. */
+  /** The target as every surface says it after the number (a bracket, a row, a figure, a caption): one phrasing (UI review I-02, 4 Dec 2026). */
+  tail: `post-TIPS target <${cuts.PSG_TARGET}`,
   instead: 'Use the PSG',
   /** Why a surface that would have shown an HVPG says this instead (a card with room for it). */
   why: 'With a TIPS the HVPG is not read: the gradient across the stent is, and its target is under 12 mmHg.',
 });
 /** Whether a gradient across the stent is at target. A reading counts as its tile prints it (one decimal). */
-export const psgAtTarget = (v: number): boolean => Math.round(v * 10) / 10 < PSG.target;
+export const psgAtTarget = (v: number): boolean => psgSev(v) === 'ok';
+/** The PSG's one rating on every surface (ruling Q11: green under 12, red from 12, as the tile prints it; UI review I-01, 4 Dec 2026): the engine's own `psgSev`, never amber. */
+export const psgSev = (v: number): 'ok' | 'danger' => cuts.psgSev(v);
+/** The same rating as the summary tables and chart marks call it ('ok', 'hi'). */
+export const psgRate = (v: number): 'ok' | 'hi' => cuts.psgRate(v);
+/** The PSG's one rating word ("At target", "Above target"). */
+export const psgWord = (v: number): string => (psgAtTarget(v) ? PSG.ok : PSG.over);
 
 // ---- the two reasons together: a surface that hides the HVPG asks one question ------------------------------------------------------------------------------------------------
 /** Whether a state's HVPG is not shown, for either reason: the hepatic vein is blocked (not measurable) or a stent is in (the PSG is read instead). */

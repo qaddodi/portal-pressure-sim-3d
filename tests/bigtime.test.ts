@@ -108,7 +108,7 @@ test('the TIPS opens to its route, its stent and the numbers before and after', 
   assert.equal(get('Shunt fraction'), '22% → 42%');
   // (a TIPS is a stent: no HVPG row, the gradient across the stent with its target, F-17)
   assert.equal(get('HVPG'), undefined);
-  assert.match(get('Portosystemic gradient') ?? '', /mmHg, target under 12$/);
+  assert.match(get('Portosystemic gradient') ?? '', /mmHg, post-TIPS target <12$/);
   assert.equal(get('Route'), 'Right portal vein to right hepatic vein');
   assert.ok(isTips(['tips'], { tips: { on: true } }) && !isTips(['drug:x'], { tips: { on: true } }) && !isTips(['tips'], { tips: { on: false } }));
   assert.equal(readingsAt(84, { pv: SER.pv, ivc: SER.ivc, hvpg: HV }), 'HVPG 5.3 · PV 12.5 · PPG 5.1');

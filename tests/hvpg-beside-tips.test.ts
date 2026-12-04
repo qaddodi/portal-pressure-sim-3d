@@ -77,7 +77,7 @@ test('History rows (the menu): with a TIPS in no HVPG is written, the PSG is, wi
   const now = { day: 1, hvpg: 9.2, ppg: 9.7, pv: 12, ascitesL: 0, shunt: 0, stentCm: 8, clot: null, meds: [] };
   const words = (tipsMm: number | null, ppg = 9.7) => stateOf({ ...now, tipsMm, ppg }, ['tips', 'hvpg', 'ppg']).map((s) => s.text).join(' | ');
   assert.match(words(8), /PSG 9\.7/); assert.doesNotMatch(words(8), /HVPG|PPG/);
-  assert.match(words(8, 12.4), /PSG 12\.4 · over 12/);
+  assert.match(words(8, 12.4), /PSG 12\.4 · above target/);
   assert.match(words(null), /HVPG 9\.2/); assert.match(words(null), /PPG 9\.7/);
   const stented = HISTORIES.filter((h) => h.state.some((s) => /^TIPS /.test(s.text)));
   assert.ok(stented.length >= 3, `${stented.length} histories end with a TIPS in`);
@@ -98,7 +98,7 @@ test('"What happened" (a TIPS row and the days after it): no HVPG, the PSG with 
   const ser = { pv: { x: [0, 20], y: [20, 12] }, ivc: { x: [0, 20], y: [3, 3] }, hvpg: { x: [0, 20], y: [17, 9] } } as never;
   const rows = tipsFacts({ tips: { on: true, d: 8 } }, 5, 20, ser);
   assert.ok(!rows.some(([k, v]) => /HVPG/.test(k + v)), 'no HVPG row');
-  assert.ok(rows.some(([k, v]) => k === PSG.name && /target under 12/.test(v)));
+  assert.ok(rows.some(([k, v]) => k === PSG.name && /post-TIPS target <12/.test(v)));
   assert.match(readingsAt(15, ser, true), /PSG/); assert.doesNotMatch(readingsAt(15, ser, true), /HVPG|PPG/);
   assert.match(readingsAt(2, ser, false), /HVPG/);
 });
@@ -185,7 +185,7 @@ test('Compare: a column with a stent in has no HVPG (a dash, no change), the oth
 test('the screen-reader caption and the beat card header: the PSG with its target, never an HVPG, beside a stent', () => {
   const f = { metrics: { pv: 14, hvpg: 8, ppg: 7.2, tips: { flow: 1 }, vitals: {} } } as never;
   const c = caption(f, { scenario: false });
-  assert.match(c, /Portosystemic gradient 7\.2 mmHg \(at target, target under 12\)/); assert.doesNotMatch(c, /HVPG/);
+  assert.match(c, /Portosystemic gradient 7\.2 mmHg \(at target, post-TIPS target <12\)/); assert.doesNotMatch(c, /HVPG/);
   assert.match(caption({ metrics: { pv: 14, hvpg: 8, ppg: 7.2, vitals: {} } } as never, { scenario: false }), /HVPG 8\.0/);
   const h = beatHero(8, 14.5, hiddenOf({ params: { tips: { on: true } } }), 9.1).hero;
   assert.deepEqual([h.k, h.num, h.word], ['PSG', '14.5', 'Above target']);

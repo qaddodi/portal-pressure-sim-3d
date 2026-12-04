@@ -1,6 +1,6 @@
 // The words under a history's name, from the model's state today (Now, taken from the engine by the generator): "TIPS 8 mm, PPG 9.9, no carvedilol". Pure.
 import { HVPG_CUTS } from '../../engine/hales/portal/pressure-cuts.js';
-import { PSG, psgAtTarget } from '../../engine/hv-flag.ts';
+import { PSG, psgAtTarget, psgSev, psgWord } from '../../engine/hv-flag.ts';
 import type { Now, Seg } from './types.ts';
 
 /** The standing cut-off (engine pressure-cuts: HVPG red 10) is the row's colour: only a gradient over the red line is coloured here, as the tiles do. The PPG has no red line before a stent
@@ -14,7 +14,7 @@ export const medsWords = (meds: readonly string[]): string => (meds.length ? `on
 
 /** The gradient over the red line says so; across a stent it is the PSG, and only a gradient not under its target says so ("over 12": a phone's row is one line). */
 const ppgSeg = (v: number): Seg => ({ text: `PPG ${one(v)}` });
-const psgSeg = (v: number): Seg => (psgAtTarget(v) ? { text: `${PSG.short} ${one(v)}` } : { text: `${PSG.short} ${one(v)} · over ${PSG.target}`, tone: 'danger' });
+const psgSeg = (v: number): Seg => (psgAtTarget(v) ? { text: `${PSG.short} ${one(v)}` } : { text: `${PSG.short} ${one(v)} · ${psgWord(v).toLowerCase()}`, tone: psgSev(v) });
 
 /** The pieces of the second line, in the course's order; each piece is its words, and a gradient over the red line says so. */
 export function stateOf(now: Now, order: readonly ('tips' | 'hvpg' | 'ppg' | 'meds' | 'ascites' | 'clot')[]): Seg[] {

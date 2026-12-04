@@ -5,7 +5,7 @@ import { EDGES } from '../../engine/hales/portal/topology.js';
 import { hvpgSev, HVPG_WORDS } from '../../engine/hales/portal/pressure-cuts.js';
 import { judgeFlow } from '../../scene/lenses/vel-normal.copied.js';
 import { fmt } from '../charts/fmt.ts';
-import { PSG, psgAtTarget, stentedMetrics } from '../../engine/hv-flag.ts';
+import { PSG, psgWord, stentedMetrics } from '../../engine/hv-flag.ts';
 
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
 
@@ -42,8 +42,8 @@ export function caption(f: CaptionFrame | null | undefined, { scenario = true, l
   if (!hidden?.has('pv') && m.pv != null) p.push(`Portal pressure ${fmt(m.pv, 0)} mmHg`);
   // (a stent is in: no HVPG is read beside it, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
   if (stentedMetrics(m as Readonly<Record<string, unknown>>) && m.ppg != null) {
-    const g = +fmt(m.ppg, 1), word = (psgAtTarget(g) ? PSG.ok : PSG.over).toLowerCase();
-    p.push(`${PSG.name} ${fmt(m.ppg, 1)} mmHg (${word}, target under ${PSG.target})`);
+    const g = +fmt(m.ppg, 1), word = psgWord(g).toLowerCase();
+    p.push(`${PSG.name} ${fmt(m.ppg, 1)} mmHg (${word}, ${PSG.tail})`);
   }
   else if (!hidden?.has('trueHVPG')) { const h = +fmt(m.hvpg, 1); p.push(`HVPG ${fmt(m.hvpg, 1)} mmHg (${(HVPG_WORDS as unknown as Record<string, readonly string[]>)[hvpgSev(h)]![0]})`); }
   if (p.length) parts.push(p.join(', ') + '.');

@@ -34,7 +34,7 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - The pane's height is unchanged: the band and the strip take their room from the chart.
 - **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
   green under 12 and red from 12, and its label reads "PSG 9.0, post-TIPS target <12". The same on every surface the slide card's chart and its pills draw
-  (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's PPG bracket is rated on the same target.
+  (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's bracket is the PSG too, with the same name, rating and label (UI review I-03, 4 Dec 2026), and every other surface (chart header, play bar, IR, Trials, menu chip, History row, caption) rates it the same way, never amber (I-01).
 - **The PPG is red beside an HVPG in CSPH** (8:44 PM, his "1"): where the HVPG bracket (or pill) shows 10 mmHg or more, the PPG's is red too; under that the PPG is green
   under 6 and amber from 6. A PPG with no HVPG beside it (hidden, not measurable) keeps its own rating. The PSG after a stent is unchanged (Q11).
 
