@@ -14,6 +14,7 @@ import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { stentBand, gateKindsOf, reductionJet } from '../../../engine/hales/portal/stent-geom.js';
 import { factText } from '../../../clinical/facts.ts';
 import { tenth } from '../../../engine/hales/core/gap.js';
+import { printsLitres } from '../../tests/abdomen/shown.ts';
 
 export const NO_ASC = 150;
 export const ASC_G2 = 1500;   // mL: grade 2, the moderate belly, starts here   // mL: below it there is no ascites to tap (ultrasound grade 1 starts here)
@@ -21,6 +22,7 @@ export const ASC_G2 = 1500;   // mL: grade 2, the moderate belly, starts here   
 // frame it is drawn, and a caller only reads it.)
 const tup = (a, b) => Object.freeze([a, b]);
 const T_ok_None = tup('ok', 'None');
+const T_ok_Trace = tup('ok', 'Trace');   // (under Grade 1 yet printing 0.1 L: shown.ts)
 const T_mid_Small = tup('mid', 'Small');
 const T_hi_Large = tup('hi', 'Large');
 const T_hi_Severe = tup('hi', 'Severe');
@@ -88,7 +90,7 @@ export const RATE = {
   saag: (v, f) => (f.asc < NO_ASC ? T_null_No_ascites : v >= SAAG_PORTAL ? T_hi_Portal_HTN : T_ok_Not_portal),
   // (Protein is neither good nor bad, except that below 1.5 g/dL it no longer guards against infection.)
   tp: (v, f) => (f.asc < NO_ASC ? T_null_No_ascites : v >= TP_HIGH ? T_info_High : v < TP_SBP ? T_mid_SBP_risk : T_info_Low),
-  asc: (v) => (v < NO_ASC ? T_ok_None : v < ASC_G2 ? T_mid_Grade_1 : v < 5000 ? T_hi_Grade_2 : T_hi_Grade_3),
+  asc: (v) => (v < NO_ASC ? (printsLitres(v) ? T_ok_Trace : T_ok_None) : v < ASC_G2 ? T_mid_Grade_1 : v < 5000 ? T_hi_Grade_2 : T_hi_Grade_3),
   varix: vSize, gv: vSize,
   spleen: (v) => (v > 16 ? T_hi_Large : v > 13 ? T_mid_Large : T_ok_Normal),
   plt: (v) => (v < 100 ? T_hi_Severe : v < 150 ? T_mid_Low : T_ok_Normal),

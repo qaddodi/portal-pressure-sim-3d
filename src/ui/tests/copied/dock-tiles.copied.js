@@ -4,6 +4,7 @@ import { wallShare, WALL_MEANING } from '../../../engine/hales/portal/wall-read.
 import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgSev, ppgSev, pvSev, HVPG_WORDS, PPG_WORDS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 // (dock.js read the measured HVPG from its store; here the tile reads the app's own record itself, so its value never depends on which module was imported first: review 3 Dec, CH-15)
 import { useMeasured } from '../hidden.ts';
+import { ascitesTrace } from '../abdomen/shown.ts';
 const store = { get: () => ({ lastHVPG: useMeasured.getState().lastHVPG }) };
 const vel = (m) => m.pvVelMean ?? m.pvVel;
 const ASCITES_WORDS = ['None', 'Small', 'Moderate', 'Large'];
@@ -42,7 +43,7 @@ export const TILES = [
     ss: (v, m) => (!m.varix.present ? 'None' : m.varix.redWale ? 'Red wale' : m.varix.grade.label) },
   { id: 'ascites', ...fromTile('asc'), group: 'effects', pane: 'abdomen', k: 'Ascites', why: 'ascites', v: (m) => m.ascites.volume / 1000,
     scale: [0, 8], ticks: [0.15, 1.5, 5],
-    st: (v, m) => (m.ascites.grade === 0 ? 'ok' : m.ascites.grade === 1 ? 'caution' : 'danger'), s: (v, m) => ASCITES_WORDS[m.ascites.grade] },
+    st: (v, m) => (m.ascites.grade === 0 ? 'ok' : m.ascites.grade === 1 ? 'caution' : 'danger'), s: (v, m) => (ascitesTrace(m.ascites) ? 'Trace' : ASCITES_WORDS[m.ascites.grade]) },
   { id: 'spleen', ...fromTile('spleen'), group: 'effects', k: 'Spleen', why: 'spleen', v: (m) => m.spleen.length,
     scale: [8, 22], ticks: [13],
     st: (v) => (v <= 13 ? 'ok' : v <= 16 ? 'caution' : 'danger'), s: (v) => (v <= 13 ? 'Normal' : 'Large') },
