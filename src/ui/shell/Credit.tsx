@@ -53,19 +53,9 @@ function shownBoxes(selector: string, vw: number, vh: number): { l: number; t: n
 }
 function obstacles(vw: number, vh: number): { l: number; t: number; r: number; b: number }[] {
   const out = shownBoxes(OBSTACLES, vw, vh);
-  out.push(...cardContent(vw, vh), ...figureLabels());
-  return out;
-}
-
-/** The figure's own words (the vessels' and organs' name labels, 2D's .lb): a label is a word on the picture, and the credit stays clear of it too (gastric varices 6 and 7: "SMV 23.8" printed over it). */
-function figureLabels(): { l: number; t: number; r: number; b: number }[] {
-  const out: { l: number; t: number; r: number; b: number }[] = [];
-  for (const el of document.querySelectorAll<HTMLElement>('.lb-layer:not(.lb-key-layer) .lb')) {
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width >= 1 && r.height >= 1) out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-  }
+  // (not the figure's names: the credit places first and claims its corner, and every writer of words on the figure keeps off that claim, credit-claim.ts. Each yielding to the other made them
+  //  hop: the credit moved off a name, the names placed again round it; UI review 4 Dec, B-17)
+  out.push(...cardContent(vw, vh));
   return out;
 }
 
@@ -186,7 +176,8 @@ export function Credit() {
       const put = () => { el.style.setProperty('--cx', `${Math.round(at.x)}px`); el.style.setProperty('--cy', `${Math.round(at.y)}px`); at0 = at; shown = true; el.classList.remove('moving'); creditClaim.set({ x: Math.round(at.x), y: Math.round(at.y), w, h }); };
       // a spot that moves while the credit shows fades out, moves while it is clear and fades back (never a jump across the figure)
       if (shown && at0 && (Math.abs(at0.x - at.x) > 4 || Math.abs(at0.y - at.y) > 4)) {
-        el.classList.add('moving'); creditClaim.set(null); clock.cancel(hop); hop = clock.after(put, FADE_MS);
+        // (the corner it goes to is claimed at once, so the names keep off it from the moment it is chosen, never only after it has landed)
+        el.classList.add('moving'); creditClaim.set({ x: Math.round(at.x), y: Math.round(at.y), w, h }); clock.cancel(hop); hop = clock.after(put, FADE_MS);
       } else { clock.cancel(hop); put(); }
     };
     place();
