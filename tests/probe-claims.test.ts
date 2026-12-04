@@ -7,6 +7,7 @@ import { Vector3 } from 'three';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { probeClaims } from '../src/scene/labels/probe-claims.ts';
+import { circleBox } from '../src/scene/labels/scope-claims.ts';
 import { solve } from '../src/scene/labels/solver.ts';
 import type { Box, ScreenEnv } from '../src/scene/devices/probes/screen.ts';
 
@@ -71,7 +72,7 @@ test('a name whose best spot is under the probe is placed clear of it; without t
 
 test('the label layer and the figure\'s cards both read the claim, and only the solve does (a label already there is eased away, not faded out whole)', () => {
   const layer = readFileSync(new URL('../src/scene/labels/LabelLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /claims: \(\) => probeClaims\.boxes/);
+  assert.match(layer, /claims: \(\) => \[\.\.\.probeClaims\.boxes, \.\.\.scopeClaims\.boxes\]/, 'the scope ring is a room for the varices name too');
   assert.match(layer, /scopeClaims\.boxes, probeClaims\.boxes/, 'the figure\'s cards keep clear of it too');
   const ctl = readFileSync(new URL('../src/scene/labels/controller.ts', import.meta.url), 'utf8');
   assert.match(ctl, /claims = d\.claims\?\.\(\) \?\? \[\], blockers = \[\.\.\.d\.blockers\(\), \.\.\.claims\]/);
@@ -98,4 +99,19 @@ test('the vessel the probe samples keeps its name: its dot in the gate reaches o
   const box: Box = { x0: it.ax + p!.dx, y0: it.ay + p!.dy, x1: it.ax + p!.dx + p!.w, y1: it.ay + p!.dy + p!.h };
   assert.ok(!f.some((c) => hit(box, c)), 'its words stand clear of every box of the probe');
   d.dispose();
+});
+
+// Variceal bleed 15 and 16 on the Mac (capture 94f3447 item 11): the scope's ring stands on the varices, so their dot is inside its claim. As a wall it dropped the varices' name, the slide's
+// subject; as a room (LabelLayer `claims`) the name stands outside the ring, and outside the open lens, with its leader reaching in to the dot.
+test('the varices under the scope ring keep their name: outside the ring and the open lens, never dropped', () => {
+  const ring = circleBox(600, 500, 26, 5), lens = circleBox(600, 330, 110, 9), caption = { x0: 520, y0: 446, x1: 680, y1: 470 };
+  const it = { id: 'VAR', ax: 600, ay: 500, au: 0.5, forms: [{ text: 'Varices 18.2', w: 104, h: 22 }], pri: 1, must: true, dirs: ['N'] as never, vw: 3 };
+  const view = { x0: 0, y0: 0, x1: 1440, y1: 900 };
+  for (const room of [[ring], [ring, lens, caption]]) {
+    assert.equal(solve({ items: [it], view, blockers: room }).placed.length, 0, 'as a wall the ring drops the name (the old cause)');
+    const p = solve({ items: [it], view, blockers: [], encircled: room }).placed[0];
+    assert.ok(p, 'as a room the name has a place');
+    const box: Box = { x0: it.ax + p!.dx, y0: it.ay + p!.dy, x1: it.ax + p!.dx + p!.w, y1: it.ay + p!.dy + p!.h };
+    assert.ok(!room.some((c) => hit(box, c)), 'its words stand clear of the ring and the lens');
+  }
 });

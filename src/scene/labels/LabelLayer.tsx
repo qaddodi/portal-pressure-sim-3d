@@ -150,9 +150,11 @@ export function LabelLayer() {
       view: () => labelView(ui.getState().vp, figureTopNow(), useTestsRoom.getState().place),
       blockers: () => [
         ...talkRects(ui.getState().boxes).map(rectToBox), ...placeBlockers(useTestsRoom.getState().place), ...figCards.boxes,
-        ...scopeClaims.boxes, ...creditClaim.boxes, ...chromeClaims.boxes,
+        ...creditClaim.boxes, ...chromeClaims.boxes,
       ],
-      claims: () => probeClaims.boxes,
+      // (the probe's gate and the scope's ring stand ON the vessel they read: a room its name stands outside of, with its leader reaching in to its dot, never a wall round the dot that
+      // drops the name; Variceal bleed 15 and 16, the varices under the ring had no name on the Mac, capture 94f3447 item 11)
+      claims: () => [...probeClaims.boxes, ...scopeClaims.boxes],
       leads: () => figCards.leads,
       measure,
       drawn: (v) => { const f = latest.frame; return f ? presenceOf(v as never, f as unknown as PresenceFrame, { collaterals: false }) === 'shown' : v.kind !== 'collateral' && v.kind !== 'shunt'; },

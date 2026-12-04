@@ -63,7 +63,7 @@ test('the credit writes its claim and every caption layer reads it as a blocker'
   assert.match(credit, /creditClaim\.set\(null\)/, 'a hidden credit claims nothing');
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /calloutClaims\.boxes, \.\.\.creditClaim\.boxes/, 'the Circuit');
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /creditClaim\.subscribe/, 'and places again when the credit moves');
-  assert.match(src('src/scene/labels/LabelLayer.tsx'), /scopeClaims\.boxes, \.\.\.creditClaim\.boxes/, 'the Anatomy');
+  assert.match(src('src/scene/labels/LabelLayer.tsx'), /\.\.\.creditClaim\.boxes, \.\.\.chromeClaims\.boxes/, 'the Anatomy');
   assert.match(src('src/scene/lobule/LobuleCaptions.tsx'), /creditClaim\.boxes/, 'the Lobule');
 });
 
