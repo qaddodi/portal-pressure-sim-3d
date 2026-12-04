@@ -8,10 +8,12 @@
 import { useShell, SHELL_PANEL_IDS, isShellPanel } from '../shell/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { useTests } from '../tests/store.ts';
-import { useSelection, selectStructure } from '../action/selection.ts';
+import { useSelection } from '../action/selection.ts';
 import { useUi } from '../ui-store.ts';
 import { surfaceModeNow, useSurfaceMode } from './mode.ts';
 import { putsAway, SLOT_PANELS, type ColumnFits, type SlotPanel } from './slots.ts';
+import { PANEL_STATE } from './panel-state.ts';
+export { PANEL_STATE } from './panel-state.ts';
 import { create } from 'zustand';
 import { columnSteps, columnWidth, fitsTogether, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
 import { testsPlace } from '../tests/place.ts';
@@ -27,23 +29,6 @@ export const panelOrder = (): readonly SlotPanel[] => usePanelOrder.getState().o
 
 /** The panels that stand in the menus' slot (useShell.sheet). */
 const SLOT_SHEET_PANELS: ReadonlySet<string> = new Set(['timeline']);
-
-const shellPanel = (id: 'compare' | 'why') => ({
-  open: () => useShell.getState().panels[id],
-  close: () => useShell.getState().closePanel(id),
-});
-const slotPanel = (id: 'timeline') => ({
-  open: () => useShell.getState().sheet === id,
-  close: () => { if (useShell.getState().sheet === id) useShell.getState().close(); },
-});
-
-/** Each slot panel's open state and its close, read when they are needed. */
-export const PANEL_STATE: Record<SlotPanel, { open(): boolean; close(): void }> = {
-  tests: { open: () => useTests.getState().open, close: () => useTests.getState().close() },
-  treat: { open: () => useTreat.getState().open, close: () => useTreat.getState().setOpen(false) },
-  action: { open: () => !!useSelection.getState().sel, close: () => selectStructure(null) },
-  compare: shellPanel('compare'), why: shellPanel('why'), timeline: slotPanel('timeline'),
-};
 
 /** A panel coming up puts an open menu away (it was chosen from), never the chart standing in the menus' slot: that is the slot table's. */
 export function closeMenu(): void {

@@ -10,6 +10,7 @@ import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { rememberFocus } from './talk-focus.ts';
+import { closeForTalk } from './talk-closes.ts';
 import { cleanAddress } from './talk-history.ts';
 import { captureSaved, restoreSaved, type Saved } from '../talk/deck-model.ts';
 import { loadToolCard, toolCardReady } from '../talk/tool-card-load.ts';
@@ -54,6 +55,8 @@ export function startTalk(deckId: string, at = 0, slideId: string | null = null)
   const named = isAlias(deckId) ? null : slideId;
   const ok = openById(deckId, at, { open: (d, n) => show(d, n, named), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
   if (!ok) talkMissing();
+  // (everything free play has open goes, each by its own eased close, while the cover fades in: talk-closes.ts, the one table of what can be open)
+  else closeForTalk();
   return ok;
 }
 function show(deck: Deck, at: number, slideId: string | null = null): void {

@@ -60,7 +60,7 @@ test('float mode: the right column holds any two side by side when they fit, the
 });
 
 test('the order is kept by the wire: what came up joins at the end, a panel opened again keeps its place, what closed leaves; Esc closes the newest first', () => {
-  const wire = readFileSync('src/ui/surface/wire.ts', 'utf8');
+  const wire = readFileSync('src/ui/surface/wire.ts', 'utf8') + readFileSync('src/ui/surface/panel-state.ts', 'utf8');   // (each panel's open state is its own file: panel-state.ts)
   assert.match(wire, /order = \[\.\.\.order\.filter\(\(q\) => !away\.includes\(q\)\), p\]/);
   assert.match(wire, /if \(!open\.has\(p\) \|\| order\.includes\(p\)\) continue;/, 'a panel already in the order keeps its place');
   assert.match(wire, /putsAway\(p, order, surfaceModeNow\(\), fitsNow\(order\.includes\('action'\)\)\)/, 'the fit is the screen\'s (panel-place.ts fitsTogether)');
@@ -83,7 +83,7 @@ test('Compare and Why have their own open flags: a menu opens over them, two sta
   st().closePanel('why'); assert.equal(st().panels.why, false);
   const { SHELL_PANEL_IDS } = await import('../src/ui/shell/store.ts');
   assert.ok(!(SHELL_PANEL_IDS as readonly string[]).includes('history'), 'History is no panel: its story is the Chart\'s side');
-  const wire = readFileSync('src/ui/surface/wire.ts', 'utf8');
+  const wire = readFileSync('src/ui/surface/wire.ts', 'utf8') + readFileSync('src/ui/surface/panel-state.ts', 'utf8');   // (each panel's open state is its own file: panel-state.ts)
   assert.match(wire, /compare: shellPanel\('compare'\), why: shellPanel\('why'\)/);
   assert.match(wire, /open: \(\) => useShell\.getState\(\)\.panels\[id\]/, 'the wire reads each panel\'s own flag');
   assert.match(wire, /if \(menuUp && surfaceModeNow\(\) === 'sheet'\) for \(const p of SHELL_PANEL_IDS\) s\.closePanel\(p\);/, 'sheet mode as before: one sheet over the dock');
