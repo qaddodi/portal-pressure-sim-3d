@@ -599,7 +599,7 @@ test('a history line needs two readings: one reading draws no line, so no stray 
   assert.equal(drawsLine(pointsIn(one, 6, 6 + 1e-6, X, Y)), false);
   assert.equal(drawsLine(pointsIn(two, 6, 7, X, Y)), true);
   // every path a chooser row's line draws goes through that guard
-  assert.match(readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), /drawsLine\(pts\) \? \[\{ k: 'path'/);
+  assert.match(readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8'), /\.filter\(drawsLine\)/);
 });
 
 // (Play the case, mid-screen over the list then, is the foot's one primary since the button system: docs/approved/buttons.md, the phone's Chart test above)
