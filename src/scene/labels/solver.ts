@@ -320,6 +320,16 @@ function besideSpots(it: Anchored, f: Form): Cand[] {
   return out;
 }
 const BESIDE_GAPS = [4, 12, 22, 32] as const;
+/** The strip between a name's box and the organ box it stands beside (`Item.beside`): what lies there separates the name from what it names. */
+export function bridgeTo(box: Box, organ: Box): Box {
+  const y0 = Math.max(box.y0, organ.y0), y1 = Math.min(box.y1, organ.y1), x0 = Math.max(box.x0, organ.x0), x1 = Math.min(box.x1, organ.x1);
+  // (beside a side: the strip runs across the gap at the rows the two share; above or below: at the columns they share)
+  if (box.x0 >= organ.x1) return { x0: organ.x1, x1: box.x0, y0: y0 <= y1 ? y0 : box.y0, y1: y0 <= y1 ? y1 : box.y1 };
+  if (box.x1 <= organ.x0) return { x0: box.x1, x1: organ.x0, y0: y0 <= y1 ? y0 : box.y0, y1: y0 <= y1 ? y1 : box.y1 };
+  if (box.y0 >= organ.y1) return { x0: x0 <= x1 ? x0 : box.x0, x1: x0 <= x1 ? x1 : box.x1, y0: organ.y1, y1: box.y0 };
+  if (box.y1 <= organ.y0) return { x0: x0 <= x1 ? x0 : box.x0, x1: x0 <= x1 ? x1 : box.x1, y0: box.y1, y1: organ.y0 };
+  return box;
+}
 const BESIDE_COST = 40;
 
 function candidates(it: Anchored, f: Form, wide: boolean, beside = false): Cand[] {
@@ -419,6 +429,9 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           const box: Box = { x0: it.ax + c.dx, y0: it.ay + c.dy, x1: it.ax + c.dx + f.w, y1: it.ay + c.dy + f.h };
           if (!within(box, inner)) { if (tally) no(c, 'view'); continue; }
           if (offOrgans && it.onOther?.(box)) { if (tally && beside) no(c, 'organ'); continue; }
+          // (a name beside its organ has nothing of another organ between it and its organ: RIGHT ATRIUM stood past the esophagus, which runs down beside
+          //  the heart, and named it; capture 94f3447 item 10)
+          if (beside && it.onOther && it.beside && it.onOther(bridgeTo(box, it.beside))) { if (tally) no(c, 'between'); continue; }
           let bad = false;
           for (const b of blockers) if (hits(box, b)) { bad = true; break; }
           if (!bad) for (const b of rings) if (hits(box, b)) { bad = true; break; }

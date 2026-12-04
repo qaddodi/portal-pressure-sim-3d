@@ -143,9 +143,15 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
       const free = (y: number) => !plan.starts.some(({ box: q }) => hit(box(t, y), q)) && !hit(box(t, y), box(other, other.y));
       // (a value also keeps off the lines: "3.0 L" stood on the HVPG line's last stretch, Precipitants 3, capture 6ec6d323; where no row is clear of them the rows above are used as before)
       const rows = [t.y, t.y + 1.15 * f, t.y - 1.15 * f, t.y + 2.3 * f, t.y - 2.3 * f].filter((c) => c <= floorY && c - 0.85 * f > top);
-      const y = rows.find((c) => free(c) && !drawn.some((pts) => pathHitsBox(pts, box(t, c), 0.2 * f))) ?? rows.find(free);
-      if (y !== undefined && y !== t.y) shapes[k] = { ...t, y };
-      else if (y === undefined && t.anchor !== 'end') {
+      const clearOf = (tt: Extract<Shape, { k: 'text' }>, c: number) => !drawn.some((pts) => pathHitsBox(pts, box(tt, c), 0.2 * f));
+      const y = rows.find((c) => free(c) && clearOf(t, c));
+      // (no row at its own place is clear of the lines: the value slides along a row into the plot, nearest first, as far as its own width, and its leader says whose it is (below). "2.5 L"
+      // stood struck
+      //  through by the HVPG line at the ascites line's end, Tipping 3 on the iPhone, capture 94f3447 item 14: every row at the head crossed one line or the other)
+      const slid = y === undefined ? slideClear(t, rows, (tt, c) => !plan.starts.some(({ box: q }) => hit(box(tt, c), q)) && !hit(box(tt, c), box(other, other.y)) && clearOf(tt, c), w, f) : null;
+      if (slid) shapes[k] = slid;
+      else if ((y ?? rows.find(free)) !== undefined && (y ?? rows.find(free)) !== t.y) shapes[k] = { ...t, y: (y ?? rows.find(free))! };
+      else if (y === undefined && rows.find(free) === undefined && t.anchor !== 'end') {
         // no clear row: the value moves along its row to just past the first values it stood on, if the plot has the room
         const wd = cw(t.s, t.size ?? f, true), past = Math.max(...plan.starts.filter(({ box: q }) => hit(box(t, t.y), q)).map(({ box: q }) => q[1]!)) + 0.4 * f;
         if (Number.isFinite(past) && past + wd <= w - 2) shapes[k] = { ...t, x: past };
@@ -198,6 +204,17 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   }
   const label = flowTimeLabel(ser, keys, clock, heads.map((hd) => hd.v));
   return { frame: { w, h, shapes, label, ...(want > h + 0.5 ? { want: Math.round(want) } : null) }, G };
+}
+/** A head value moved along each of its rows (nearest row first, then nearest step), into the plot, up to its own width, to the first place `ok` says is clear; null where none is. */
+type TextShape = Extract<Shape, { k: 'text' }>;
+function slideClear(t: TextShape, rows: readonly number[], ok: (t: TextShape, y: number) => boolean, w: number, f: number): TextShape | null {
+  const wd = cw(t.s, t.size ?? f, true), dir = t.anchor === 'end' ? -1 : 1;
+  for (let d = 0.5 * f; d <= wd + 1e-6; d += 0.5 * f) for (const y of rows) {
+    const c = { ...t, x: t.x + dir * d, y }, x0 = c.anchor === 'end' ? c.x - wd : c.x;
+    if (x0 < 2 || x0 + wd > w - 2) continue;
+    if (ok(c, y)) return c;
+  }
+  return null;
 }
 /** Whether a polyline (x, y pairs) passes through a box [x0, x1, y0, y1] grown by `pad`. */
 export function pathHitsBox(pts: readonly number[], q: readonly number[], pad = 0): boolean {

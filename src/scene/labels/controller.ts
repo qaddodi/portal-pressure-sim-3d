@@ -567,7 +567,7 @@ export class LabelController {
     this.blockSay = this.blockedAt >= 0 && now - this.blockedAt >= BLOCKED_SAYS.afterMs ? BLOCKED_SAYS.then : BLOCKED_SAYS.first;
 
     // 2. solve once the picture is still and something changed (the labelled set, a card, the view, the words)
-    const view = d.view(), blockers = [...d.blockers(), ...(d.claims?.() ?? [])];
+    const view = d.view(), claims = d.claims?.() ?? [], blockers = [...d.blockers(), ...claims];
     this.dock = this.keyDock();
     const keyBox = this.dock?.box ?? null;
     setKeyRoom(keyBox);   // (the Doppler probe keeps off the key as it keeps off a card)
@@ -598,7 +598,12 @@ export class LabelController {
       // the catheter's cards stand first (cath.ts: the 2D app's own placing, clear of the cards and the key); the stations keep clear of them
       this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       // (a placement is a job: it runs on in the next frames when it does not fit this frame's share (deps.solveBudgetMs); a newer one replaces one still running)
-      this.solveJob = new SolveJob(this.solveSteps(metas, view, [...blockers, ...this.show.boxes], still ? STAY : Infinity, keyBox));
+      // (the probe's footprint is a room the names' boxes keep out of, and a wall for a leader only from a dot outside it: its gate stands on the very vessel it samples, so that vessel's
+      // name reaches in, as
+      //  a ring's names do (solver `encircled`). As a plain wall it left the sampled vessel's dot with no leader out and no box beside it, and the name was dropped: no "Left portal vein" on
+      // the iPhone,
+      //  TIPS Doppler 8, capture 94f3447 item 8)
+      this.solveJob = new SolveJob(this.solveSteps(metas, view, [...blockers.filter((b) => !claims.includes(b)), ...this.show.boxes], still ? STAY : Infinity, keyBox, claims));
     }
     if (this.solveJob && this.solveJob.run(d.solveBudgetMs ?? Infinity) !== null) this.solveJob = null;
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
@@ -729,7 +734,7 @@ export class LabelController {
   get solving(): boolean { return this.solveJob !== null; }
   /** The names' placement, in steps a frame's share can end at (the solver's own, solver.ts solveSteps):
    *  the wants are replaced only when it is done, so the names standing keep their places meanwhile. */
-  private *solveSteps(metas: Meta[], view: Box, blockers: Box[], stay: number, keyBox: Box | null): Generator<void, true, void> {
+  private *solveSteps(metas: Meta[], view: Box, blockers: Box[], stay: number, keyBox: Box | null, encircled: readonly Box[] = []): Generator<void, true, void> {
     const d = this.deps;
     const items: Item[] = [];
     const lines: [number, number, number, number][] = [];
@@ -771,7 +776,7 @@ export class LabelController {
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;
     for (const it of items) { const st = this.fader.frame.get(it.id); if (st && st.alpha > 0 && st.ref.form >= 0) it.was = { form: st.ref.form, dx: st.ref.dx, dy: st.ref.dy, au: st.ref.au }; }
     const leads = (this.deps.leads?.() ?? []).map((l) => [l[0], l[1], l[2], l[3]] as [number, number, number, number]);
-    const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(why ? { why } : {}) };
+    const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(encircled.length ? { encircled } : {}), ...(why ? { why } : {}) };
     yield;
     let res: Solved = yield* solveSteps(input);
     this.solvedFrom = input;

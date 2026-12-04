@@ -74,8 +74,28 @@ test('the label layer and the figure\'s cards both read the claim, and only the 
   assert.match(layer, /claims: \(\) => probeClaims\.boxes/);
   assert.match(layer, /scopeClaims\.boxes, probeClaims\.boxes/, 'the figure\'s cards keep clear of it too');
   const ctl = readFileSync(new URL('../src/scene/labels/controller.ts', import.meta.url), 'utf8');
-  assert.match(ctl, /blockers = \[\.\.\.d\.blockers\(\), \.\.\.\(d\.claims\?\.\(\) \?\? \[\]\)\]/);
+  assert.match(ctl, /claims = d\.claims\?\.\(\) \?\? \[\], blockers = \[\.\.\.d\.blockers\(\), \.\.\.claims\]/);
   assert.match(ctl, /const roomBlk = \[\.\.\.d\.blockers\(\)\]/, 'the fade-out-under-a-card rule does not use the probe\'s claim');
   const lay = readFileSync(new URL('../src/scene/devices/probes/layer.ts', import.meta.url), 'utf8');
   assert.match(lay, /probeClaims\.set\(this\.claim\)/);
+});
+
+// TIPS Doppler 8 on the iPhone (capture 94f3447 item 8): the probe samples the left portal vein, so that vessel's dot stands in the gate's claim. As a plain wall the claim left the dot no
+// leader out and no
+// box beside it, and the name the slide asks for was dropped. As a room (solver `encircled`, the controller's solve) the name stands clear of every box of the probe and its leader reaches
+// in to its dot.
+test('the vessel the probe samples keeps its name: its dot in the gate reaches out of the claim, its words stand clear of it', () => {
+  const d = new DopplerProbe(createShared());
+  stand(d);
+  const f = foot(d), g = d.gateAtScreen;
+  const it = { id: 'LPV', ax: g.x, ay: g.y, au: 0.5, forms: [{ text: 'Left portal vein 25.1', w: 150, h: 20 }, { text: 'LPV 25.1', w: 70, h: 20 }], pri: 1, must: true, dirs: ['N'] as never, vw: 3 };
+  assert.ok(f.some((c) => it.ax >= c.x0 && it.ax <= c.x1 && it.ay >= c.y0 && it.ay <= c.y1), 'the dot stands in the claim');
+  const view = { x0: 0, y0: 0, x1: 1180, y1: 820 };
+  const walls = solve({ items: [it], view, blockers: f }), room = solve({ items: [it], view, blockers: [], encircled: f });
+  assert.equal(walls.placed.length, 0, 'as a wall the claim drops the name (the old cause)');
+  const p = room.placed[0];
+  assert.ok(p, 'as a room the name has a place');
+  const box: Box = { x0: it.ax + p!.dx, y0: it.ay + p!.dy, x1: it.ax + p!.dx + p!.w, y1: it.ay + p!.dy + p!.h };
+  assert.ok(!f.some((c) => hit(box, c)), 'its words stand clear of every box of the probe');
+  d.dispose();
 });

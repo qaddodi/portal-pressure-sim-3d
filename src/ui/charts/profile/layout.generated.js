@@ -539,14 +539,37 @@ export function placeLineNames(G, tw, goal, hl, bf, sides, brk, bfName = 'Before
     // crowd there (the earlier line running into the healthy one near the heart), the first such place from the line's left end, as "Healthy" and
     // "Before TIPS" stand on theirs, Rescue TIPS, 5 Nov. Else the search below, as ever.)
     const others = runs.filter((_, k) => k !== 1 + out.length), lone = (b) => !others.some((o) => o.some(([ox, oy]) => ox >= b[0] - 4 && ox <= b[1] + 4 && oy >= b[2] - 1.2 * f && oy <= b[3] + 1.2 * f));
-    const lead = (q) => { const [x, y] = run[q], cx = Math.max(G.L + w / 2 + 2, Math.min(G.R - w / 2, x)); for (const base of [y - BR_PAD - 1.5, y + BR_PAD + 1.5 + cap]) { const b = [cx - w / 2, cx + w / 2, base - cap, base + 0.2 * f]; if (place.cost(b) === 0 && lone(b)) return { t, c, x: cx, y: base, b }; } return null; };
+    // (The word stands just over or under its line where the line runs under the whole word, not only under its middle, and over it its descender keeps the pad too: the baseline taken at the middle,
+    // with the descender's 0.2 em under it, put every place over the line within BR_PAD of it, so every one was refused and "Before TIPS" fell to the foot of the plot under the other lines,
+    // Carvedilol 13
+    // on the Mac, capture 94f3447 item 13.)
+    const span = (cx, lo) => { let m = null; for (const [px, py] of run) if (px >= cx - w / 2 - 2 && px <= cx + w / 2 + 2) m = m == null ? py : lo ? Math.min(m, py) : Math.max(m, py); return m; };
+    // (Every pass below takes its places over and under the line from here, `k` half-rows further off.)
+    const bases = (cx, y, k = 0) => [(span(cx, true) ?? y) - BR_PAD - 1.5 - 0.2 * f - 0.5 * f * k, (span(cx, false) ?? y) + BR_PAD + 1.5 + cap + 0.5 * f * k];
+    const lead = (q) => {
+      const [x, y] = run[q], cx = Math.max(G.L + w / 2 + 2, Math.min(G.R - w / 2, x));
+      for (const base of bases(cx, y)) {
+        const b = [cx - w / 2, cx + w / 2, base - cap, base + 0.2 * f];
+        if (place.cost(b) === 0 && lone(b)) return { t, c, x: cx, y: base, b };
+      }
+      return null;
+    };
     got = lead(run.length - 1);
     for (let q = 0; q < run.length - 1 && !got; q++) got = lead(q);
+    // (Where the lines run close, a clear place may still stand nearer another line than its own: "Before" between the two lines, Prehepatic 6. Every pass first takes only
+    // places plainly its own line's, `mine`, then any clear place as before.)
+    const gapOf = (r, b) => {
+      let m = Infinity;
+      for (const [px, py] of r) if (px >= b[0] && px <= b[1]) m = Math.min(m, py >= b[2] && py <= b[3] ? 0 : Math.min(Math.abs(py - b[2]), Math.abs(py - b[3])));
+      return m;
+    };
+    const mine = (b) => { const g = gapOf(run, b); return others.every((o) => { const d = gapOf(o, b); return Math.abs(d - g) <= 0.25 || d >= g + 4; }); };
+    for (const own of [true, false]) {
     for (let q = run.length - 1; q >= 0 && !got; q--) {
       const [x, y] = run[q], cx = Math.max(G.L + w / 2 + 2, Math.min(G.R - w / 2, x));
-      for (const base of [y - BR_PAD - 1.5, y + BR_PAD + 1.5 + cap]) {
+      for (const base of bases(cx, y)) {
         const b = [cx - w / 2, cx + w / 2, base - cap, base + 0.2 * f];
-        if (place.cost(b) === 0) { got = { t, c, x: cx, y: base, b }; break; }
+        if (place.cost(b) === 0 && (!own || mine(b))) { got = { t, c, x: cx, y: base, b }; break; }
         // (Never a key instead (Mohammad, 21 Oct: "Put healthy on the dashed line and then no need for a legend"): where no place is
         // clear, the least crowded one beside its own line, inside the plot.)
         // (A word or a dot under it is worse than any line through it: "Healthy" was written over RA's "3", Sites 3 on a phone, 31 Oct.)
@@ -562,12 +585,13 @@ export function placeLineNames(G, tw, goal, hl, bf, sides, brk, bfName = 'Before
       for (let k = pl === place ? 1 : 0; k <= NAME_REACH * 2 && !got; k++) {
         for (let q = run.length - 1; q >= 0 && !got; q--) {
           const [x, y] = run[q], cx = Math.max(G.L + w / 2 + 2, Math.min(G.R - w / 2, x));
-          for (const base of [y - BR_PAD - 1.5 - 0.5 * f * k, y + BR_PAD + 1.5 + cap + 0.5 * f * k]) {
+          for (const base of bases(cx, y, k)) {
             const b = [cx - w / 2, cx + w / 2, base - cap, base + 0.2 * f];
-            if (pl.cost(b) === 0) { got = { t, c, x: cx, y: base, b }; break; }
+            if (pl.cost(b) === 0 && (!own || mine(b))) { got = { t, c, x: cx, y: base, b }; break; }
           }
         }
       }
+    }
     }
     got = got || best;
     if (!got) continue;

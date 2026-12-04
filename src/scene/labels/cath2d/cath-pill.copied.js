@@ -16,6 +16,18 @@ export const pillBox = (x, y, w, h, above, dx = 0) => {
   return { x0, y0, x1: x0 + w, y1: y0 + h };
 };
 
+// A reading names its own point and no other: the other reading's point stands at least OWN_MARGIN px further from its words than its own does, or is not level with them.
+// Two readings a few px apart along one vein (the tip and the point ahead, a wedged catheter in close-up) let each slide sideways until its words stood level with the OTHER
+// point: "WHVP" beside the tip's ring and "FHVP" beside the point ahead, on the iPhone only (capture 94f3447 item 12, Lobule 12; the leaders end at the vein's wall, so
+// nothing else says which is which).
+export const OWN_MARGIN = 16;
+const gapTo = (x0, y0, x1, y1, px, py) => Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+/** Whether a reading's box stands unmistakably at its own point (px, py) and not at the other's (qx, qy): clearly nearer its own, or else the other point not level with its words (words
+ *  read as the name of
+ *  what stands beside them; above or below two points side by side, the free reading over and the wedged one under, is the readings' own order and stays). */
+export const namesOwn = (x0, y0, x1, y1, px, py, qx, qy) => gapTo(x0, y0, x1, y1, qx, qy) >= gapTo(x0, y0, x1, y1, px, py) + OWN_MARGIN || qy < y0 - LEVEL_AIR || qy > y1 + LEVEL_AIR;
+const LEVEL_AIR = 6;
+
 // What the placement works in, kept between calls (it runs from the stage's frame): every side and offset a reading can take, per
 // reading, as its box, what it covers (hit) and its cost. Two readings are placed together; a third is never looked at.
 const SPAN = 8, PER = 2 * (1 + 2 * SPAN), NONE = [];   // (the offsets 0, then -s and +s for s = 1…SPAN, on each of two sides)
@@ -63,7 +75,10 @@ export function placePillsInto({ pills, W, top, lim, blockers = NONE }, outs) {
   // Two readings: every pairing, so they never meet (8 px apart at least).
   let ba = -1, bb = 0, bc = 0;
   for (let a = 0; a < PER; a++) for (let b = PER; b < 2 * PER; b++) {
-    const hit = OHIT[a] + OHIT[b] + overlapOf(OX0[a], OY0[a], OX1[a], OY1[a], OX0[b], OY0[b], OX1[b], OY1[b], 8) * 4, c = hit * 1e3 + OC[a] + OC[b];
+    const P0 = pills[0], P1 = pills[1];
+    // (a reading standing as near the other's point as its own counts as covered, as heavily as its whole box on a card)
+    const mixA = namesOwn(OX0[a], OY0[a], OX1[a], OY1[a], P0.x, P0.y, P1.x, P1.y) ? 0 : P0.w * P0.h, mixB = namesOwn(OX0[b], OY0[b], OX1[b], OY1[b], P1.x, P1.y, P0.x, P0.y) ? 0 : P1.w * P1.h;
+    const hit = OHIT[a] + OHIT[b] + overlapOf(OX0[a], OY0[a], OX1[a], OY1[a], OX0[b], OY0[b], OX1[b], OY1[b], 8) * 4 + mixA + mixB, c = hit * 1e3 + OC[a] + OC[b];
     if (ba < 0 || c < bc) { bc = c; ba = a; bb = b; }
   }
   const a0 = OAB[ba], a1 = OAB[bb], d0 = ODX[ba], d1 = ODX[bb];
@@ -96,6 +111,10 @@ export function pillsClear({ pills, W, top, lim, blockers = NONE }) {
     const x0 = CLEAR[4 * i], y0 = CLEAR[4 * i + 1], x1 = CLEAR[4 * i + 2], y1 = CLEAR[4 * i + 3];
     if (y0 < top - 4 || y1 > lim + 4 || x0 < 4 || x1 > W - 4) return false;
     for (const r of blockers) if (overlapOf(x0, y0, x1, y1, r.x0, r.y0, r.x1, r.y1, 0) > 0) return false;
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    // (a kept place where the reading now stands as near the other's point as its own is placed afresh)
+    if (i !== j && !namesOwn(CLEAR[4 * i], CLEAR[4 * i + 1], CLEAR[4 * i + 2], CLEAR[4 * i + 3], pills[i].x, pills[i].y, pills[j].x, pills[j].y)) return false;
   }
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     if (overlapOf(CLEAR[4 * i], CLEAR[4 * i + 1], CLEAR[4 * i + 2], CLEAR[4 * i + 3], CLEAR[4 * j], CLEAR[4 * j + 1], CLEAR[4 * j + 2], CLEAR[4 * j + 3], 2) > 0) return false;

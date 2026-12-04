@@ -19,7 +19,16 @@ export const SCREENS = {
   phone: { w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } },
   mac: { w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
 } as const;
+/** With the iPhones the app is made for (iPhone 18 Pro and Pro Max, Mohammad 2 Dec), for the rules judged on them (TARGET_SCREENS). */
+export const ALL_SCREENS = {
+  ...SCREENS,
+  pro: { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  max: { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+} as const;
 export type ScreenName = keyof typeof SCREENS;
+export type AnyScreen = keyof typeof ALL_SCREENS;
+/** The screens a rule from a capture is judged on: the two target iPhones and the Mac. */
+export const TARGET_SCREENS: readonly AnyScreen[] = ['pro', 'max', 'mac'];
 
 const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => t.length * size * 0.56 + track * t.length;
 
@@ -29,18 +38,20 @@ export type DeckStops = ReturnType<typeof stopsOf>;
 export const loadDecks = async (): Promise<[string, DeckStops][]> => Promise.all((UI.decks as readonly { id: string }[]).map(async (d) => [d.id, stopsOf((await loadBuiltin(d.id))!)] as [string, DeckStops]));
 
 export interface SlideFigure {
-  ctl: LabelController; plan: Plan; vp: (typeof SCREENS)[ScreenName]; view: Box;
+  ctl: LabelController; plan: Plan; vp: (typeof ALL_SCREENS)[AnyScreen]; view: Box;
   /** the vessels the figure draws, as screen segments */
   lines: [number, number, number, number][];
   /** the lens whose key the slide shows (null: none) */
   key: string | null;
   blockers: Box[]; named: Set<string>; shown: Set<string>; panel: boolean; body: boolean;
   settle(ms?: number): void;
+  /** a scene point on the screen, by the slide's camera */
+  project(p: Vector3): { x: number; y: number };
 }
 
 /** The slide at `stop` of a deck, on a screen, with a pressure unit on every reading (as a slide's labels carry it). Null for a view that is not the body figure. */
-export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: ScreenName, opts: { unit?: string; organNames?: boolean } = {}): SlideFigure | null {
-  const vp = SCREENS[screen], s = stops[stop]!;
+export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; organNames?: boolean } = {}): SlideFigure | null {
+  const vp = ALL_SCREENS[screen], s = stops[stop]!;
   const pos = { stop, beat: s.kind === 'slide' && (s.slide.vignette || s.slide.question) ? 1 : 0 };
   const v = viewAt(stops, pos, lastSlideShot(stops));
   if (s.kind === 'slide' && s.slide.scene && s.slide.scene.view !== 'body') return null;
@@ -69,5 +80,6 @@ export function slideFigure(deckId: string, stops: DeckStops, stop: number, scre
     let prev: { x: number; y: number } | null = null;
     for (const q of c.pts) { const a = rig.project(q, { x: 0, y: 0 }); if (prev && Number.isFinite(a.x) && Number.isFinite(prev.x)) lines.push([prev.x, prev.y, a.x, a.y]); prev = a; }
   }
-  return { ctl, plan, vp, view, lines, key: lab.key, blockers, named: lab.named, shown: lab.shown, panel, body: true, settle: (ms = 1200) => { for (let i = 0; i < ms / 16; i++) { t += 16; ctl.tick(); } } };
+  return { ctl, plan, vp, view, lines, key: lab.key, blockers, named: lab.named, shown: lab.shown, panel, body: true,
+    project: (p: Vector3) => rig.project(p, { x: 0, y: 0 }), settle: (ms = 1200) => { for (let i = 0; i < ms / 16; i++) { t += 16; ctl.tick(); } } };
 }
