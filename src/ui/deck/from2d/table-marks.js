@@ -5,7 +5,7 @@
 // normal (dirAbs) or against a reference patient (dirRel), and the colour that goes with it.
 
 import { FLOW_CUTS } from '../../../engine/hales/portal/flow-cuts.js';
-import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgRate, ppgRate, psgRate, PSG_TARGET, RATE_OF_SEV, HVPG_WORDS, PPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
+import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgRate, ppgRate, psgRate, pvSev, PSG_TARGET, RATE_OF_SEV, HVPG_WORDS, PPG_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 import { SSM_CUTS } from '../../../engine/hales/portal/ssm-cuts.js';
 import { KIDNEY_CUTS } from '../../../engine/hales/portal/kidney-cuts.js';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../../../engine/hales/portal/ascites-cuts.js';
@@ -13,6 +13,7 @@ import { LSM_CUTS, lsmContext } from '../../../engine/hales/portal/lsm-cuts.js';
 import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { stentBand, gateKindsOf, reductionJet } from '../../../engine/hales/portal/stent-geom.js';
 import { factText } from '../../../clinical/facts.ts';
+import { tenth } from '../../../engine/hales/core/gap.js';
 
 export const NO_ASC = 150;
 export const ASC_G2 = 1500;   // mL: grade 2, the moderate belly, starts here   // mL: below it there is no ascites to tap (ultrasound grade 1 starts here)
@@ -67,6 +68,7 @@ const T_hi_10 = tup('hi', '<10%');
 // (The HVPG's and PPG's bands as their ratings, each with its short word from pressure-cuts.js: { ok: ['ok', 'Normal'], mid: …, hi: … }.)
 const bandTups = (words) => Object.fromEntries(Object.entries(words).map(([sev, w]) => [RATE_OF_SEV[sev], tup(RATE_OF_SEV[sev], w[0])]));
 const HVPG_T = bandTups(HVPG_WORDS), PPG_T = bandTups(PPG_WORDS);
+const PV_T = { ok: T_ok_Normal, caution: T_mid_High, danger: T_hi_Severe };
 const NO_RATE = tup(null, '');
 export const vSize = (v) => (v < 2.5 ? T_ok_None : v < 5 ? T_mid_Small : T_hi_Large);
 
@@ -75,13 +77,14 @@ export const RATE = {
   ppg: (v) => PPG_T[ppgRate(v)],
   // (EUS-PPG is read on the HVPG's cut-offs, as the EUS-PPG animation says.)
   eus: (v) => HVPG_T[hvpgRate(v)],
-  pv: (v) => (v >= PV_CUTS.red ? T_hi_Severe : v > PV_CUTS.amber ? T_mid_High : T_ok_Normal),
+  // (A pressure is rated on the number it prints, to a tenth, by the engine's one rounding rule: 4 Dec UI review, I-04.)
+  pv: (v) => PV_T[pvSev(v)],
   // The wedged and free pressures have no cut-offs of their own in the guidelines, so each reads as the pressure it stands for: the wedged
   // (sinusoidal, in a healthy liver about the portal) pressure as the portal vein's, the free one as the IVC's, which AASLD 2024 (Box 2) says it
   // should match within 2 mmHg. (Their summary-table arrows use the same numbers: RAW.)
-  whvp: (v) => (v >= PV_CUTS.red ? T_hi_Severe : v > PV_CUTS.amber ? T_mid_High : T_ok_Normal),
-  fhvp: (v) => (v > 8 ? T_hi_High : T_ok_Normal),
-  sin: (v) => (v >= 12 ? T_hi_Severe : v >= 9 ? T_mid_High : T_ok_Normal),
+  whvp: (v) => PV_T[pvSev(v)],
+  fhvp: (v) => (tenth(v) > 8 ? T_hi_High : T_ok_Normal),
+  sin: (v) => (tenth(v) >= 12 ? T_hi_Severe : tenth(v) >= 9 ? T_mid_High : T_ok_Normal),
   saag: (v, f) => (f.asc < NO_ASC ? T_null_No_ascites : v >= SAAG_PORTAL ? T_hi_Portal_HTN : T_ok_Not_portal),
   // (Protein is neither good nor bad, except that below 1.5 g/dL it no longer guards against infection.)
   tp: (v, f) => (f.asc < NO_ASC ? T_null_No_ascites : v >= TP_HIGH ? T_info_High : v < TP_SBP ? T_mid_SBP_risk : T_info_Low),

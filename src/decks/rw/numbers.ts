@@ -4,7 +4,7 @@
 import { fmt, NOT_SHOWN } from '../../ui/charts/fmt.ts';
 import { TILE } from '../../ui/charts/tiles.generated.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
-import { valueText as tokensValueText, type Fp as TokenFp } from '../../ui/text/tokens.ts';
+import { valueText as tokensValueText, VALUE_PENDING, type Fp as TokenFp } from '../../ui/text/tokens.ts';
 import type { CopiedDeck, CopiedSlide } from './types.ts';
 
 /** One step of the host's `sequence` chain (src/engine/hales/host/worker-core.js): preset → params → settle → actions → days. */
@@ -108,8 +108,9 @@ export function bpText(sbp: number | null | undefined, dbp: number | null | unde
   return Number.isFinite(sbp) && Number.isFinite(dbp) ? `${r(sbp!)}/${r(dbp!)} (${r(bedsideMean(Math.round(sbp!), Math.round(dbp!)))})` : `MAP ${r(map)}`;
 }
 
-/** The text a reading prints as in running text (the 2D app's valueText): to its tile's decimals (whole: a whole number), with its unit; "…" while unknown. */
-export const VALUE_PENDING = '…';
+/** The text a reading prints as in running text (the 2D app's valueText): to its tile's decimals (whole: a whole number), with its unit; VALUE_PENDING ("…", the engine's
+ *  pressure-cuts.js, the one copy) while unknown. */
+export { VALUE_PENDING };
 // (one function for it: ui/text/tokens.ts, which also says "Not measurable" for a patient whose hepatic vein is blocked)
 export const valueText = (key: string, fp: Fingerprint | null | undefined, whole = false): string => tokensValueText(key, fp as TokenFp | null | undefined, whole);
 

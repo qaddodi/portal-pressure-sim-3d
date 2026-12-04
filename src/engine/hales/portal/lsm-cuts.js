@@ -29,8 +29,6 @@ export function lsmContext(s) {
   if (Number.isFinite(s.scar) && s.scar < SCAR_MIN && ((Number.isFinite(s.ppg) && s.ppg >= PH_PPG) || (Number.isFinite(s.lsm) && s.lsm >= LSM_CUTS.unlikely))) return 'vascular';
   return null;
 }
-/** Whether a free hepatic vein pressure (mmHg, as printed; null when unknown) marks a congested liver. */
-export const congestedLiver = (fhvp) => lsmContext({ fhvp }) === 'congested';
 
 /** What the stiffness and the platelets say about CSPH (Baveno VIII 1.15, 1.16 b): 'out' at ≤15 kPa with platelets ≥150, 'in' from 25 kPa,
  *  else 'open'. A missing platelet count rules nothing out. Read as printed (the caller passes the values as the card shows them).

@@ -3,7 +3,6 @@
 // portal pressure). engine/explain.js reads them back: `edge:A_HEP` is that vessel's flow, `node:HA` that compartment's pressure.
 
 export const edgeWhy = (id) => `edge:${id}`;
-export const nodeWhy = (id) => `node:${id}`;
 
 /** What an id names: { kind: 'edge' | 'node', id } for a vessel's or a compartment's, else null (a metric of METRICS). */
 export function whyTarget(metric) {

@@ -30,7 +30,6 @@ export const PTIPS_HVPG = 20;
 export const PV_CUTS = Object.freeze({ amber: 10, red: 15, over: true });
 export const pvSev = (v) => sevOfCuts(PV_CUTS, v);
 export const PV_WORDS = Object.freeze({ ok: 'Normal', caution: 'High', danger: 'Severe' });
-export const PRESSURE_CUTS = Object.freeze({ hvpg: HVPG_CUTS, ppg: PPG_CUTS, pv: PV_CUTS });
 
 // A right hepatic vein clotted this far (Budd–Chiari) takes no catheter, so the HVPG cannot be measured: the HVPG procedure aborts
 // (hvpg-proc.js), and the readout tile and the procedure's idle row show "Not measurable" with no number, never a model difference
@@ -58,9 +57,11 @@ export function hvMeasure(params, vein = 'R') {
 export const hvBlocked = (params) => !hvMeasure(params, 'R').passes;
 
 /** A gradient's status as the colour tokens name it: 'ok' (green), 'caution' (amber), 'danger' (red). */
-/** Past the amber line: above it for a cut-off written "over" (HVPG >5), at or above it otherwise (PPG ≥6). */
-export const pastAmber = (cuts, v) => (cuts.over ? v > cuts.amber : v >= cuts.amber);
-export const sevOfCuts = (cuts, v) => (v >= cuts.red ? 'danger' : pastAmber(cuts, v) ? 'caution' : 'ok');
+/** Past the amber line: above it for a cut-off written "over" (HVPG >5), at or above it otherwise (PPG ≥6). Judged on the number as printed, to a tenth (core/gap.js). */
+export const pastAmber = (cuts, v) => (cuts.over ? tenth(v) > cuts.amber : tenth(v) >= cuts.amber);
+/** A pressure's status, judged on the number as it prints, to a tenth, by the one rounding rule (core/gap.js): a reading of 9.96 prints "10.0" and is CSPH,
+ *  5.03 prints "5.0" and is not over 5 (4 Dec UI review, I-04: the raw number was rated, so "10.0" read Mild and "5.0" amber). */
+export const sevOfCuts = (cuts, v) => (tenth(v) >= cuts.red ? 'danger' : pastAmber(cuts, v) ? 'caution' : 'ok');
 export const hvpgSev = (v) => sevOfCuts(HVPG_CUTS, v);
 export const ppgSev = (v) => sevOfCuts(PPG_CUTS, v);
 /** A gradient across a stent against the post-TIPS target, as printed to one decimal (the tile's number): 'ok' under PSG_TARGET, 'danger' at it or over. */
@@ -82,7 +83,6 @@ export const TOKEN_OF_RATE = Object.freeze(Object.fromEntries(Object.entries(RAT
 // clears 4.5:1 (styles/tokens.css writes each ink as `color-mix(var(--x) SHARE%, var(--text))`, and INK_SHARE is the same shares for the canvases,
 // which cannot mix a custom property; tests/reading-ink.test.js keeps the two together). Never a mix of your own in a rule.
 export const INK_OF_SEV = Object.freeze({ ok: '--ok-ink', caution: '--caution-ink', danger: '--danger-ink', critical: '--critical-ink' });
-export const INK_OF_RATE = Object.freeze({ ok: '--ok-ink', mid: '--caution-ink', hi: '--danger-ink', top: '--critical-ink' });
 export const INK_SHARE = Object.freeze({ ok: 0.88, caution: 0.7, danger: 0.88, critical: 0.88 });
 
 // The bands' words, one set for every card, tile, chart and table, each [short, long]: the short on a tile, a chip or a table cell, the long where
@@ -108,7 +108,6 @@ export const PSG_WORDS = Object.freeze({ ok: pair(`Under ${PSG_TARGET}`, `At the
 // The bleed-risk word belongs to the HVPG only (the model's rupture line, HVPG 12): a PPG band never says it, so a patient at HVPG 11.6 (CSPH) and PPG 13.5 reads "CSPH" and "Very high", never CSPH beside "Bleed risk" (play-test 16 Nov 2026).
 export const hvpgWord = (v, long = false) => HVPG_WORDS[hvpgSev(v)][long ? 1 : 0];
 export const ppgWord = (v, long = false) => PPG_WORDS[ppgSev(v)][long ? 1 : 0];
-export const psgWord = (v, long = false) => PSG_WORDS[psgSev(v)][long ? 1 : 0];
 
 // A reading that cannot be taken (the HVPG with the hepatic vein thrombosed: hvBlocked) says this, on every tile, cell and card.
 export const NOT_MEASURABLE = 'Not measurable';

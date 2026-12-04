@@ -87,8 +87,6 @@ export const BARELY = 1;
 /** The live fit: this many rounds on the real engine, each trying at most this many patients around the best fits, with moves that narrow each round (see refinePoints). */
 export const REFINE_ROUNDS = 8;
 export const REFINE_PER_ROUND = 72;
-/** The size of a fit round's move in severity: coarse first, then finer, never below 0.01 (one setting step the engine cannot tell apart). */
-export const fitStep = (round) => Math.max(0.01, Math.round(0.2 * 0.55 ** (round - 1) * 1000) / 1000);
 
 /** The allowed error of a stiffness or a count in log units: its fraction, with a floor in the unit itself (a reading of 7 kPa is not good to 18% of 7). */
 export const logSigma = (r, entered) => Math.sqrt(r.sigma * r.sigma + (r.floor ? (r.floor / entered) ** 2 : 0));
@@ -523,8 +521,6 @@ export function reasonsFor(fam, readings, best) {
   return out.slice(0, 4);
 }
 
-/** The exact model settings of a result's best fit: [{ lesion, label, text }] (inverse-families.js settingsOf). */
-export const settingsFor = (fam, p) => settingsOf(fam.id, p);
 
 /** Where a liver stiffness falls in Baveno VIII's bands (lsm-cuts.js): in words. */
 export const lsmBand = (v) => (v < LSM_CUTS.unlikely ? `under ${LSM_CUTS.unlikely}, compensated advanced chronic liver disease is unlikely` : v <= LSM_CUTS.likely ? `${LSM_CUTS.unlikely} to ${LSM_CUTS.likely}, suggests compensated advanced chronic liver disease` : v < LSM_CUTS.ruleIn ? `over ${LSM_CUTS.likely}, highly likely compensated advanced chronic liver disease` : `${LSM_CUTS.ruleIn} or more, rules clinically significant portal hypertension in`);
