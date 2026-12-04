@@ -21,5 +21,6 @@ Reference picture: `docs/approved/origin-blend-before-after.png` (real lobule me
 - D diffused lanes ("I don't see the green and red anymore"). E (D plus junction mixing) and F (one mixed colour per vessel) were never picked.
 - K, L, M (narrow melt without the hue circle) and H, J were shown; he chose I.
 
-## Not touched
-The 3D body figure's vessels draw their lanes in a shader (`vessels/glsl-shared.ts lensOfAt`, hard stripes with a 1 px edge). They were not in the complaint or the mock and are unchanged.
+## Everywhere (Mohammad, 4 Dec 2026: "why don't we do it everywhere including in the anatomy view and circuit")
+The same rule, the same 0.09 and 0.12 (`src/scene/lenses/stream-melt.ts`), in the one GLSL function the anatomy view's and the Circuit's tubes and junction skins read: `streamMelt` in `vessels/glsl-shared.ts` (`lensOfAt`). The palette uniform (`laneColA/B`) now holds the five streams in OKLab (`lenses/field.ts`). Picture: `docs/approved/origin-blend-everywhere.png` (node twin of the shader on the real lane data of the healthy patient). Test: `tests/stream-melt-everywhere.test.ts` holds a line-for-line port of the GLSL against the lobule's `pickStream`.
+Before: hard stripes with a 1 px edge. Not changed: the origin colours; the pressure and every other lens.

@@ -425,6 +425,58 @@ vec4 lensProfileAt(sampler2D grad, int e, float u) {
   vec3 a = texelFetch(grad, ivec2(e, 5 + i), 0).rgb, b = texelFetch(grad, ivec2(e, 5 + i + 1), 0).rgb;
   return vec4(mix(a, b, f - float(i)), 1.0);
 }
+// The streams of a lane lens melt into each other across the vessel (stream-melt.ts, the same rule as lobule/ink.ts pickStream): c the lanes' cumulative edges, f the place across (0 one wall .. 1 the other),
+// lab the five streams' colours in OKLab (lenses/field.ts writes the palette so: laneColA/B). Each stream's coverage under a gaussian of STREAM_SOFT_EDGE, the streams that are there never narrower than STREAM_FLOOR,
+// each next stream blended into what stands so far along the hue circle (OKLCh): orange to violet keeps its colour, teal is not a grey in between.
+float streamPhi(float x) { return 0.5 * (1.0 + tanh(0.7978846 * (x + 0.044715 * x * x * x))); }
+vec3 streamSrgb(vec3 o) {
+  vec3 q = vec3(o.x + 0.3963377774 * o.y + 0.2158037573 * o.z, o.x - 0.1055613458 * o.y - 0.0638541728 * o.z, o.x - 0.0894841775 * o.y - 1.2914855480 * o.z);
+  q = q * q * q;
+  vec3 l = vec3(4.0767416621 * q.x - 3.3077115913 * q.y + 0.2309699292 * q.z, -1.2684380046 * q.x + 2.6097574011 * q.y - 0.3413193965 * q.z, -0.0041960863 * q.x - 0.7034186147 * q.y + 1.7076147010 * q.z);
+  l = clamp(l, 0.0, 1.0);
+  return clamp(mix(12.92 * l, 1.055 * pow(max(l, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), l)), 0.0, 1.0);
+}
+vec3 streamMelt(vec4 c, float f, vec3 lab[5]) {
+  float sh[5];
+  sh[0] = c.x; sh[1] = c.y - c.x; sh[2] = c.z - c.y; sh[3] = c.w - c.z; sh[4] = 1.0 - c.w;
+  float sum = 0.0;
+  for (int i = 0; i < 5; i++) { sh[i] = max(sh[i], 0.0); sum += sh[i]; }
+  if (sum < 1e-6) return streamSrgb(lab[4]);
+  for (int i = 0; i < 5; i++) sh[i] /= sum;
+  for (int i = 0; i < 5; i++) {
+    float v = sh[i];
+    if (v <= 0.004 || v >= 0.12) continue;
+    int big = 0;
+    for (int j = 1; j < 5; j++) if (sh[j] > sh[big]) big = j;
+    float need = 0.12 - v;
+    if (sh[big] - need >= 0.12) { sh[big] -= need; sh[i] = 0.12; }
+  }
+  int first = 0, last = 4;
+  for (int i = 0; i < 4; i++) if (first == i && !(sh[i] > 1e-9)) first = i + 1;
+  for (int i = 4; i > 0; i--) if (last == i && i > first && !(sh[i] > 1e-9)) last = i - 1;
+  float lo = -1000.0, edge = 0.0, tot = 0.0;
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < 5; i++) {
+    edge += sh[i];
+    if (i < first || i > last) continue;
+    if (i == first) lo = -1000.0;
+    float hi = i == last ? 1000.0 : edge;
+    float cov = streamPhi((hi - f) / 0.09) - streamPhi((lo - f) / 0.09);
+    lo = hi;
+    if (cov <= 1e-6) continue;
+    vec3 o = lab[i];
+    if (tot == 0.0) { acc = o; tot = cov; continue; }
+    float t = cov / (tot + cov);
+    tot += cov;
+    float c0 = length(acc.yz), c1 = length(o.yz);
+    float h1 = atan(o.z, o.y), h0 = c0 > 1e-5 ? atan(acc.z, acc.y) : h1;
+    float dh = h1 - h0;
+    if (dh > 3.14159265) dh -= 6.2831853; else if (dh < -3.14159265) dh += 6.2831853;
+    float C = mix(c0, c1, t), H = h0 + dh * t;
+    acc = vec3(mix(acc.x, o.x, t), C * cos(H), C * sin(H));
+  }
+  return streamSrgb(acc);
+}
 vec4 lensOfAt(float lensIx, float u, sampler2D grad, sampler2D lanes, float mode, vec3 pal[5], float across) {
   if (mode < 0.5 || lensUse < 0.5) return vec4(0.0);
   ivec2 i0 = ivec2(int(lensIx), 0), i1 = ivec2(int(lensIx), 1);
@@ -444,14 +496,7 @@ vec4 lensOfAt(float lensIx, float u, sampler2D grad, sampler2D lanes, float mode
     return vec4(mix(g0.rgb, g1.rgb, t), 1.0);
   }
   vec4 c = mix(texelFetch(lanes, i0, 0), texelFetch(lanes, i1, 0), t);
-  float f = across * 0.5 + 0.5;
-  float w = max(lensAcrossFw * 1.2, 0.002);
-  vec3 col = pal[4];
-  col = mix(col, pal[3], 1.0 - smoothstep(c.w - w, c.w + w, f));
-  col = mix(col, pal[2], 1.0 - smoothstep(c.z - w, c.z + w, f));
-  col = mix(col, pal[1], 1.0 - smoothstep(c.y - w, c.y + w, f));
-  col = mix(col, pal[0], 1.0 - smoothstep(c.x - w, c.x + w, f));
-  return vec4(col, 1.0);
+  return vec4(streamMelt(c, across * 0.5 + 0.5, pal), 1.0);
 }
 // the lens colour a flow HEAD is judged by (its tone, one per head): a lane lens runs its lanes across the vessel and a head spans several, so the pixel's own lane would turn one head cream on one lane and dark on the next,
 // a head cut in two, its tip black on a teal lane (Mohammad, 24 Nov: chevrons hiding behind joints). The head is judged by the lane at the vessel's middle, where it stands. A ramp lens has no lanes: the pixel's own colour, as ever.

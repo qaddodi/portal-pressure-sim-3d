@@ -10,6 +10,7 @@ import { LensFade } from './fade.ts';
 import { ChevronInk } from './chevron-ink.ts';
 import { isRawLens } from './pressure-ramp.ts';
 import { writeStentProfiles } from './stent-lens.ts';
+import { toOklab } from './oklab.ts';
 
 export { LENS_MS } from './fade.ts';
 export const LENS_RECOMPUTE_MS = 90;
@@ -116,7 +117,8 @@ export class LensField {
     }
     else { this.to.lens = this._lens; this.to.mode = 0; this.to.grad.fill(0); this.to.lanes.fill(0); }
     const palette = this._lens === 'firstpass' ? firstPassColours() : originColours();
-    for (let i = 0; i < 5; i++) this.shared.laneColB.value[i]!.set(palette[i]![0], palette[i]![1], palette[i]![2]);
+    // (the five streams' colours in OKLab, not sRGB: the shaders melt the streams into each other there, vessels/glsl-shared.ts streamMelt)
+    for (let i = 0; i < 5; i++) { const o = toOklab(palette[i]!); this.shared.laneColB.value[i]!.set(o[0], o[1], o[2]); }
     this.shared.lensModeB.value = this.to.mode; this.shared.lensRawB.value = isRawLens(this._lens) ? 1 : 0;   // (the pressure ramp is authored as drawn: pressure-ramp.ts; crossfaded with the colours by lensMix)
     this.ink.decide(this.to, this.look);   // (the heads' ink follows the colours just computed, through a latch)
     this.ink.write(this.to.grad);

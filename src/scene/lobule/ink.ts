@@ -10,6 +10,7 @@ import { delta3, fromOklab, hexToRgb01, toOklab, type Lab, type Rgb } from '../l
 import { velPos } from '../lenses/vel-normal.copied.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { bedOfSeg } from './flow-dir.ts';
+import { STREAM_FLOOR, STREAM_SOFT_EDGE } from '../lenses/stream-melt.ts';
 import type { LookId } from '../palette.ts';
 import type { Lane, LaneSet, LobuleModel } from './model.ts';
 import { LOBULE_PALETTES } from './tones.ts';
@@ -145,8 +146,7 @@ export function inkAcross(c: InkContext, seg: Seg, w: number, across: number, ou
 /** How the streams of a vessel melt into each other across it (Mohammad, 4 Dec 2026, option "I" of the origin-blend mocks: "G+H is good let's do it"; docs/approved/origin-blend.md):
  *  SOFT_EDGE the width of a stream's soft edge (the sigma of a gaussian, as a share of the vessel's width), FLOOR the least share a stream present in the vessel is drawn with, so a thin one
  *  (teal, red) never shrinks to a sliver under its own softness. */
-export const STREAM_SOFT_EDGE = 0.09;
-export const STREAM_FLOOR = 0.12;
+export { STREAM_SOFT_EDGE, STREAM_FLOOR };
 const PHI_K = 0.7978846, PHI_C = 0.044715;
 /** The normal distribution's cumulative curve (the tanh form: smooth, monotone, 0 to 1). */
 const phi = (x: number): number => 0.5 * (1 + Math.tanh(PHI_K * (x + PHI_C * x * x * x)));
