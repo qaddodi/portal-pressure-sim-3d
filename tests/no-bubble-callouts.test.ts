@@ -71,7 +71,7 @@ test('the label solver has no callout mode and no tail: nothing can ask it for a
 
 test('a card kind that points somewhere with a card is gone: no `site` card, and a deck site that is no station, split or resistor fails the plan', () => {
   const fc = stripComments(readFileSync('src/scene/labels/figure-cards.ts', 'utf8'));
-  assert.match(fc, /export type CardKind = 'mark' \| 'step' \| 'split';/);
+  assert.match(fc, /export type CardKind = 'mark' \| 'step';/);
   const plan = stripComments(readFileSync('src/ui/deck/figure-plan.ts', 'utf8'));
   assert.match(plan, /bad\('site off station', k\)/);
 });

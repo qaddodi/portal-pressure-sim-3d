@@ -41,8 +41,7 @@ test('a step number that faded out with the picture and came back is lit again: 
   assert.ok(lit(), 'and its children are lit');
 });
 
-test('no figure card but the split writes opacity on its root when it goes', () => {
+test('no figure card writes opacity on its root when it goes (the split card that did is gone, UI review 4 Dec B-21)', () => {
   const src = readFileSync(new URL('../src/scene/labels/figure-cards.ts', import.meta.url), 'utf8');
-  assert.match(src, /if \(c\.kind === 'split'\) r\.root\.style\.opacity = '0'/);
   assert.doesNotMatch(src, /show\(r\.card, false\); r\.root\.style\.opacity = '0'; fadeKids/);
 });
