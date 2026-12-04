@@ -3,8 +3,10 @@
 // spliced into both the tube and the skin programs, Circuit skins included) are one rule with the two numbers of lenses/stream-melt.ts. A shader cannot run here, so this file holds the rule as a line-for-line
 // port of the GLSL (meltPort) against pickStream, and the wiring as the text: the palette uniform is written in OKLab, nothing but streamMelt reads the lanes, no stripe edge is left.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { frameFor } from './b3-frames.ts';
+import { shaderText } from './shader-text.ts';
+import { LensField } from '../src/scene/lenses/field.ts';
 import { LENS_OF_AT_GLSL } from '../src/scene/vessels/glsl-shared.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
@@ -64,11 +66,23 @@ test('the GLSL rule and the lobule\'s are one rule: the same colour at every pla
 
 test('the tubes and the junction skins of the anatomy view and the Circuit read the one shared lensOfAt, and the lanes only through streamMelt', () => {
   assert.ok(VESSEL_FS.includes(LENS_OF_AT_GLSL) && SKIN_FS.includes(LENS_OF_AT_GLSL), 'one function in both programs');
-  assert.match(LENS_OF_AT_GLSL, /return vec4\(streamMelt\(c, across \* 0\.5 \+ 0\.5, pal\), 1\.0\);/);
-  assert.doesNotMatch(LENS_OF_AT_GLSL, /smoothstep\(c\.[wxyz] - w/, 'no hard stripe edge is left in the lane lens');
-  assert.ok(LENS_OF_AT_GLSL.includes(STREAM_SOFT_EDGE.toFixed(2)) && LENS_OF_AT_GLSL.includes(STREAM_FLOOR.toFixed(2)), 'the two numbers are the shared ones');
-  const field = readFileSync(new URL('../src/scene/lenses/field.ts', import.meta.url), 'utf8');
-  assert.match(field, /toOklab\(palette\[i\]!\);[^\n]*laneColB\.value\[i\]!\.set\(o\[0\], o\[1\], o\[2\]\)/, 'the palette uniform holds OKLab (streamMelt reads it so)');
+  const t = shaderText(LENS_OF_AT_GLSL);
+  assert.ok(t.includes('return vec4(streamMelt(c, across * 0.5 + 0.5, pal), 1.0);'), 'the lane lens is streamMelt');
+  assert.ok(!t.includes('smoothstep(c.'), 'no hard stripe edge is left in the lane lens');
+  assert.ok(t.includes(STREAM_SOFT_EDGE.toFixed(2)) && t.includes(STREAM_FLOOR.toFixed(2)), 'the two numbers are the shared ones');
+});
+
+test('the lanes palette uniform holds the five streams in OKLab (what streamMelt reads), and stays so across a lens change', async () => {
+  const h = await frameFor('healthy');
+  const field = new LensField();
+  field.setContext({ healthy: h.healthy, ref: Float32Array.from(h.healthy.P) });
+  field.onFrame(h.frame as never);
+  field.setLens('origin', 0, true); field.step(0);
+  const want = laneColours('origin').map((c) => toOklab(c));
+  for (let i = 0; i < 5; i++) {
+    const v = field.shared.laneColB.value[i]!;
+    assert.ok(Math.abs(v.x - want[i]![0]) < 1e-6 && Math.abs(v.y - want[i]![1]) < 1e-6 && Math.abs(v.z - want[i]![2]) < 1e-6, `stream ${i} is in OKLab`);
+  }
 });
 
 test('the numbers are the approved ones', () => { assert.equal(STREAM_SOFT_EDGE, 0.09); assert.equal(STREAM_FLOOR, 0.12); });

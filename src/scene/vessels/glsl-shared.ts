@@ -26,14 +26,20 @@ float swellOf(float idx, float bD, float kind) {
 export const LENS_OF_AT_GLSL = /* glsl */ `// the colour of one lens set at this pixel; .a says whether the lens colours this vessel (0: it keeps its tone)
 float lensAcrossFw = 0.0;   // fwidth of the lane position (across * 0.5 + 0.5): set by main BEFORE its first discard, because a derivative after a discard is garbage on a device that drops the lane
 ${LENS_PROFILE_GLSL}
-// The streams of a lane lens melt into each other across the vessel (stream-melt.ts, the same rule as lobule/ink.ts pickStream): c the lanes' cumulative edges, f the place across (0 one wall .. 1 the other),
-// lab the five streams' colours in OKLab (lenses/field.ts writes the palette so: laneColA/B). Each stream's coverage under a gaussian of STREAM_SOFT_EDGE, the streams that are there never narrower than STREAM_FLOOR,
-// each next stream blended into what stands so far along the hue circle (OKLCh): orange to violet keeps its colour, teal is not a grey in between.
+// The streams of a lane lens melt into each other across the vessel (stream-melt.ts, the same rule as lobule/ink.ts pickStream).
+// c: the lanes' cumulative edges. f: the place across (0 one wall .. 1 the other). lab: the five streams' colours in OKLab
+// (lenses/field.ts writes the palette so: laneColA/B). Each stream's coverage under a gaussian of STREAM_SOFT_EDGE; the streams
+// that are there never narrower than STREAM_FLOOR; each next stream blended into what stands so far along the hue circle (OKLCh):
+// orange to violet keeps its colour and teal is not a grey in between.
 float streamPhi(float x) { return 0.5 * (1.0 + tanh(0.7978846 * (x + 0.044715 * x * x * x))); }
 vec3 streamSrgb(vec3 o) {
-  vec3 q = vec3(o.x + 0.3963377774 * o.y + 0.2158037573 * o.z, o.x - 0.1055613458 * o.y - 0.0638541728 * o.z, o.x - 0.0894841775 * o.y - 1.2914855480 * o.z);
+  vec3 q = vec3(o.x + 0.3963377774 * o.y + 0.2158037573 * o.z,
+    o.x - 0.1055613458 * o.y - 0.0638541728 * o.z,
+    o.x - 0.0894841775 * o.y - 1.2914855480 * o.z);
   q = q * q * q;
-  vec3 l = vec3(4.0767416621 * q.x - 3.3077115913 * q.y + 0.2309699292 * q.z, -1.2684380046 * q.x + 2.6097574011 * q.y - 0.3413193965 * q.z, -0.0041960863 * q.x - 0.7034186147 * q.y + 1.7076147010 * q.z);
+  vec3 l = vec3(4.0767416621 * q.x - 3.3077115913 * q.y + 0.2309699292 * q.z,
+    -1.2684380046 * q.x + 2.6097574011 * q.y - 0.3413193965 * q.z,
+    -0.0041960863 * q.x - 0.7034186147 * q.y + 1.7076147010 * q.z);
   l = clamp(l, 0.0, 1.0);
   return clamp(mix(12.92 * l, 1.055 * pow(max(l, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), l)), 0.0, 1.0);
 }
