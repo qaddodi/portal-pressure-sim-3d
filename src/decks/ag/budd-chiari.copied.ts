@@ -256,7 +256,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "A DOAC may be used, with four exceptions",
-   "line": "Treatment starts with low-molecular-weight heparin (LMWH), then an oral agent. A DOAC may be used except in triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or GFR <30 mL/min.",
+   "line": "Start with low-molecular-weight heparin (LMWH), then an oral agent. A DOAC may be used except in triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or GFR <30 mL/min.",
    "notes": "Source: Baveno VIII 8.4 to 8.7, 8.10, 8.11. The type of vascular liver disease does not determine the anticoagulant (8.4). Unfractionated heparin is generally not recommended because of heparin-induced thrombocytopenia and is reserved for special situations, such as a GFR <30 mL/min or an upcoming invasive procedure. Both the LMWH start (8.5) and the DOAC exceptions (8.6) are weak recommendations. The plan is reviewed regularly (8.7). Band ligation can be performed without interrupting heparin or a vitamin K antagonist (8.11).",
    "ask": [
     "A pregnant woman with Budd–Chiari syndrome needs an oral anticoagulant. Is a DOAC the choice?",
@@ -409,8 +409,8 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "delta": "bcs",
    "kicker": "Stepwise management",
    "site": "post",
-   "title": "When no vein can be recanalized, a DIPS decompresses the liver",
-   "line": "In another patient no hepatic vein can be recanalized. A TIPS needs one, so a DIPS from the IVC through the [caudate lobe](caudateLobe) lowers portal pressure to {pv}.",
+   "title": "With no usable hepatic vein, the TIPS runs from the IVC (DIPS)",
+   "line": "Baveno VIII's third step is a TIPS (8.34). With no usable hepatic vein, the shunt runs from the IVC through the [caudate lobe](caudateLobe), a DIPS, and the portal pressure falls to {pv}.",
    "notes": "Source: Baveno VIII 8.34. When medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step. A standard TIPS runs from a hepatic vein to the portal vein; DIPS stands for direct intrahepatic portosystemic shunt, and Baveno VIII names TIPS and not this variant. The portal vein becomes the hepatic outflow tract and the ascites resolves. In the model a TIPS changes nothing here. Like any portosystemic shunt it diverts portal flow from the liver, so patients are monitored for hepatic encephalopathy.",
    "ask": [
     "Why can a standard TIPS not be placed when all three hepatic veins are occluded?",
