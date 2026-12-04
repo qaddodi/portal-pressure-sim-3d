@@ -730,6 +730,73 @@
    "what": "Put an enlarged card back, then stop presenting"
   }
  ],
+ "bar": {
+  "top": [
+   {
+    "id": "show",
+    "word": "Show",
+    "face": "both",
+    "zone": "figure"
+   },
+   {
+    "id": "lens",
+    "word": "Pressure",
+    "face": "both",
+    "zone": "figure"
+   },
+   {
+    "id": "treat",
+    "word": "Treat",
+    "face": "both",
+    "zone": "actions"
+   },
+   {
+    "id": "tests",
+    "word": "Tests",
+    "face": "both",
+    "zone": "actions"
+   },
+   {
+    "id": "search",
+    "word": "Search",
+    "face": "both",
+    "zone": "actions"
+   },
+   {
+    "id": "settings",
+    "word": "Settings",
+    "face": "icon",
+    "zone": "actions"
+   }
+  ],
+  "thumb": [
+   {
+    "id": "treat",
+    "word": "Treat",
+    "face": "both"
+   },
+   {
+    "id": "tests",
+    "word": "Tests",
+    "face": "both"
+   },
+   {
+    "id": "search",
+    "word": "Search",
+    "face": "both"
+   },
+   {
+    "id": "show",
+    "word": "Show",
+    "face": "both"
+   },
+   {
+    "id": "settings",
+    "word": "Settings",
+    "face": "both"
+   }
+  ]
+ },
  "abbreviations": [
   [
    "SOS",

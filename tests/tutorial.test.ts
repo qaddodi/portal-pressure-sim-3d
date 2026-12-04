@@ -87,3 +87,22 @@ test('the numbers in tutorial/data.json are what the model gives now', async () 
   assert.equal(now.engine, D.engine);
   assert.ok(ALL.length > 0);
 });
+
+// Leftover (4 Dec 2026 bug hunt L-1): both tutorial PDFs drew a Cards tab and a Chart button in the bars two days after Cards was deleted, because draw.py typed the bars' words
+// by hand. The rule: the drawings take every bar control from the app's one bar table (shell/features.ts barControls) through data.json, and draw.py types none.
+test('the tutorial draws the bars from the app\'s bar table, and draw.py types no bar control of its own', async () => {
+  const { barControls } = await import('../src/ui/shell/features.ts');
+  const { bars } = await import('../scripts/tutorial/data.mjs');
+  assert.deepEqual(D.bar, bars(), 'tutorial/data.json holds old bars: npm run tutorial');
+  assert.deepEqual(D.bar.top.map((c: { id: string }) => c.id), barControls('top', 'wide').map((c) => c.id));
+  assert.deepEqual(D.bar.thumb.map((c: { word: string }) => c.word), barControls('thumb', 'phone').map((c) => c.word));
+  const draw = read('scripts/tutorial/draw.py');
+  const chrome = draw.slice(draw.indexOf('def chrome('), draw.indexOf('# ----', draw.indexOf('def phone_chrome(')));
+  assert.ok(chrome.length > 500, 'draw.py chrome() and phone_chrome() are read');
+  // (the lens control's face is the lens in use, a drawing's own choice; every other control's word is the table's)
+  for (const c of [...barControls('top', 'wide'), ...barControls('thumb', 'phone')].filter((x) => x.id !== 'lens')) {
+    assert.ok(!chrome.includes(`'${c.word}'`), `draw.py types the bar word "${c.word}"; read it from BAR_TOP / BAR_THUMB`);
+  }
+  assert.match(chrome, /BAR_TOP/); assert.match(chrome, /BAR_THUMB/);
+  assert.doesNotMatch(draw, /\bCards\b|kind == 'cards'|panel_gallery|'Pin'/, 'draw.py still holds the deleted Cards gallery drawing');
+});

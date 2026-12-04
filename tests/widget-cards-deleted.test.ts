@@ -75,3 +75,20 @@ test('the four live-model path cards are gone: no `model` patient, no off / none
   assert.deepEqual([...O.stopcarv!], ['stop', 'keep', 'ctx']);
   assert.deepEqual([...O.holdcarv!], ['low', 'okk', 'back']);
 });
+
+// (4 Dec 2026 bug hunt L-5, L-6: after the deletions, search still counted a "Cards" command group as working, the Cards tab kept its icon, and comments, tests and sheets still described the
+// flip backs. The words that name the deleted surfaces, anywhere in the code, the scripts or the tutorial, fail here; the approved sheets keep their record of what he rejected.)
+test('no code, script or tutorial names a deleted Cards surface or a card\'s settings back', () => {
+  const WORDS = /Cards (sheet|gallery|group|tab|switch|button)|card's (settings )?back\b|settings back|pinned column|Readings pins?\b|group === 'Cards'|'Cards'[\]),]/;
+  const every = (d: string, out: string[] = []): string[] => {
+    for (const f of readdirSync(d, { withFileTypes: true })) {
+      const p = `${d}/${f.name}`;
+      if (f.isDirectory()) { if (f.name !== 'node_modules' && p !== 'src/engine/hales') every(p, out); } else if (/\.(ts|tsx|css|json|js|mjs|py)$/.test(f.name)) out.push(p);
+    }
+    return out;
+  };
+  const files = [...every('src'), ...every('scripts'), ...every('tutorial')].filter((f) => !f.startsWith('scripts/lint-rules'));
+  for (const f of files) assert.doesNotMatch(readFileSync(f, 'utf8'), WORDS, `${f} names a deleted Cards surface`);
+  assert.doesNotMatch(readFileSync('src/ui/shell/icon-paths.ts', 'utf8'), /^\s*cards:/m, 'the Cards tab\'s icon is gone with the tab');
+  assert.doesNotMatch(readFileSync('src/ui/search/wired.ts', 'utf8'), /Cards/, 'search counts no Cards command as working');
+});

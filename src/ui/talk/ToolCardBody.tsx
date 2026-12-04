@@ -41,7 +41,7 @@ import { LaddersCard } from '../charts/ladder/LaddersCard.tsx';
 import { AllPatientsCard } from '../charts/small/AllPatientsCard.tsx';
 import { WallsCard } from '../charts/walls/WallsCard.tsx';
 import { ghostOf } from './ghost.ts';
-import { claimSlide, holdSlideDevices } from './slide-claim.ts';
+import { claimSlide, claimSlideOptions, holdSlideDevices } from './slide-claim.ts';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
 import { ctxOf as stiffCtxOf } from '../charts/stiff/context.ts';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
@@ -245,11 +245,11 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
   }, [kind, whatIf, own?.base, own?.params, plan, slideKey]);
   // the slide's own options are set whenever it is shown, and a button's patch is gone with it (2D: "set to the slide's options again whenever the slide is shown")
   // (a layout effect: the pane re-renders with the slide's own options before the first paint and before the card is measured again, never a frame of the store's defaults first: liver as spleen)
-  useLayoutEffect(() => {
+  // (the Tests card's own vessel, gate and organ are given back when the last instrument slide leaves, and a leaving card never clears the arriving card's options: slide-claim.ts)
+  useLayoutEffect(() => claimSlideOptions(() => {
     if (plan.doppler) { setDopplerProbe(plan.doppler.vessel); useDopplerProbe.getState().setGate((plan.doppler.gate as Gate | null) ?? null); }
     if (plan.organ) useTests.getState().setFibro(plan.organ);
-    return claimSlide('options', () => useToolPatch.getState().set('', null));   // (a leaving card never clears the arriving card's options: slide-claim.ts)
-  }, [plan, slideKey]);
+  }, () => useToolPatch.getState().set('', null)), [plan, slideKey]);
   // the instrument's own device on the figure while its card is up: the ultrasound probe on the slide's vessel (none on the EUS slide, probe: 'scope': the scope is the probe), the FibroScan probe on
   // the organ, the scope down the esophagus. bind-tests.ts keeps them on whatever the Tests card does; they leave with the slide.
   const figure = !!plan.doppler?.figure, fibro = !!plan.organ, scope = !!plan.scope, points = !!plan.doppler?.points;

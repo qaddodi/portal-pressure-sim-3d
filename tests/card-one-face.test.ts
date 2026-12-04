@@ -1,5 +1,5 @@
 // Cards carry one face, the UI face (owner, 1 Dec 2026 5:52 PM: the serif card titles read as an "AI font": "just use the unified font"). A slide's data card takes the display face back to the UI
-// face at its root, and a card's back (the flip, its rows, its Vessel list) names no serif. (The widget cards' roots went with the widget cards, 2 Dec.)
+// face at its root.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

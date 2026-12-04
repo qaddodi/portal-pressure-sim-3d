@@ -2,7 +2,7 @@
 // shows only while the Doppler is the instrument on show. The vessel is the model's own (the frame names the vessel the worker's `vel` channel follows: engine `probe` message);
 // the gate is a stent's sample spot (2D store.dopGate, shared with the figure, whose stent glows in the Doppler's green over that third).
 import { create } from 'zustand';
-import { engine, onFrame } from '../../../engine/index.ts';
+import { sendEngine, onFrame } from '../../../engine/index.ts';
 import { useTests } from '../store.ts';
 
 export type Gate = 'proximal' | 'mid' | 'distal' | 'site';
@@ -33,7 +33,7 @@ bindDopplerProbe();
 export function setDopplerProbe(id: string): void {
   if (id === useDopplerProbe.getState().probe) return;
   useDopplerProbe.setState({ probe: id });
-  engine().send({ type: 'probe', id });
+  sendEngine({ type: 'probe', id });   // (held until the engine is up, as every fire-and-forget message: a slide's card can set it before the boot has loaded its patient)
 }
 
 /** The vessel on the probe now. */

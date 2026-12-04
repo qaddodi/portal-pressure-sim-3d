@@ -29,8 +29,8 @@ test('(a) hidden, style.display, style.visibility and .remove() only in fade.tsx
 
 const own = () => stylesheets().flatMap(([p, css]) => parseCss(p, css));
 const STATE = /\[data-[\w-]+|\[aria-|\[hidden|\.on\b|\.open\b|:not\(|:hover|:active|:focus|\.is-|\.shown/;
-// `:not(:where(.x *))` is a place in the markup ("not inside .x"), not a state of the element: nothing switches while the page is open, the markup decides. A slide's tool hides its own controls everywhere
-// except inside a card's settings back that way (app-05-presenter-cards.css). Only that exact form is a place; `:not(.on)` and every other negation is still a state.
+// `:not(:where(.x *))` is a place in the markup ("not inside .x"), not a state of the element: nothing switches while the page is open, the markup decides.
+// Only that exact form is a place; `:not(.on)` and every other negation is still a state.
 const PLACE = /:not\(:where\(\s*[.#]?[\w-]+\s+\*\s*\)\)/g;
 export const isState = (selector: string): boolean => STATE.test(selector.replace(PLACE, ''));
 const subjectOf = (one: string): string => one.trim().replace(/::?[\w-]+(\([^()]*\))?$/g, '').split(/[\s>+~]+/).pop() ?? '';
@@ -106,6 +106,6 @@ test('a place in the markup is not a state: `:not(:where(.x *))` is exempt, ever
   assert.equal(isState('.pz-tool .btn:not(:where(.x-place *)):not(.on)'), true, 'a state beside the place still counts');
   assert.equal(isState('.a:not(.on)'), true);
   assert.equal(isState('.a:not(:where(.x, .y))'), true, 'a list is not "inside one thing"');
-  assert.equal(isState('.a[data-face="back"]'), true);
+  assert.equal(isState('.a[data-open="true"]'), true);
   assert.equal(isState('.a:hover'), true);
 });

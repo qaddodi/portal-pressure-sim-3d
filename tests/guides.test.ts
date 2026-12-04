@@ -96,10 +96,12 @@ test('every control a guide names in bold is a label the app shows (the bar, the
   const { SECTIONS } = await import('../src/ui/settings/rows.ts');
   const { cardFor } = await import('../src/ui/action/cards.ts');
   const { controlLabels } = await import('./helpers/control-labels.ts');   // (3 Dec 2026: the one table of labels the tutorial is checked against too)
+  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');   // (Settings > Diagnostics > Preview pill, the switch the guides name since 4 Dec)
   const labels = new Set<string>([
     ...controlLabels().all,
     ...tabs, ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
     ...SECTIONS.flatMap((s) => [...(s.title ? [s.title] : []), ...s.rows.map((r) => r.row.label)]),
+    BUILD_PILL_ROW.label,
     ...(cardFor({ type: 'edge', id: 'PV_TRUNK' })?.verbs ?? []).map((v) => ('label' in v && typeof v.label === 'string' ? v.label : '')),
   ]);
   // (words a guide sets in bold that are not controls: a heading, the build tab, a picture of an icon, or the iPhone's own Share sheet)
@@ -116,5 +118,22 @@ test('every control a guide names in bold is a label the app shows (the bar, the
     if (listed) assert.equal(`Treat, Tests, Search, ${listed[1]}, Settings`, bar, `${f}: the bar along the bottom is "${bar}" in the app`);
     assert.ok(!/Layers/.test(w), `${f}: "Layers" is the figure's old name; the app says Show`);
     assert.ok(!/\bFigure,|Figure and Settings|Figure\s+Settings/.test(w), `${f}: the bar's Figure tab is Show now (owner, 2 Dec: "Show everywhere")`);
+  }
+});
+
+// Leftover (4 Dec 2026 bug hunt L-2): the guides told testers an orange PREVIEW tab shows the build and to screenshot it, a week after the tab went off by default
+// (Mohammad, 1 Dec: settings.ts showBuildPill false). The rule: wherever a guide speaks of the tab, it says how to turn it on, with the switch's own words, as long as the tab starts off.
+test('wherever a guide names the orange build tab, it says where the switch is while the tab starts off', async () => {
+  const { DEFAULTS } = await import('../src/state/settings.ts');
+  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');
+  if (DEFAULTS.showBuildPill) return;
+  const path = `Settings > Diagnostics > ${BUILD_PILL_ROW.label}`;
+  for (const f of FILES) {
+    const w = words(f);
+    const tab = [...w.matchAll(/orange (PREVIEW )?tab/g)].length;
+    assert.ok(tab > 0, `${f}: the guide no longer speaks of the build tab; check this rule still reads it`);
+    assert.ok(!/orange PREVIEW tab at the top shows which build/.test(w), `${f}: says the tab shows the build without saying how to turn it on`);
+    assert.ok(w.split(path).length - 1 >= 2, `${f}: names the build tab but not "${path}" in step 1 and in the bug report`);
+    assert.match(w, /Preview pill (on|to see the build)/, `${f}`);
   }
 });

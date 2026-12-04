@@ -23,7 +23,7 @@
 1. The step rail's Play and Replay and the menu's talk rows draw the family's stroke Play and Restart; nothing in the app is a filled glyph.
 4. Record window is `record`, a video camera; projector stays Presenter view.
 5. One stop for one recording: `stop` is a ring with a square, stroke only, in the menu row and beside the gear (the red pulse stays).
-6-7. Every "back to where you were" is `chev-left`: menu page, Treat page, a card's back face, the action card's Back, Back to this view, Back to the case. Chart's Back to now keeps `chev-right` after its words. `arrow-left` is retired.
+6-7. Every "back to where you were" is `chev-left`: menu page, Treat page, the action card's Back, Back to this view, Back to the case. Chart's Back to now keeps `chev-right` after its words. `arrow-left` is retired.
 8. Camera is Capture screen only. A stop's shot line is `view`; Pull up is `chev-up` (Pull down keeps `chev-down`).
 9. The sinusoid (stop view and action card verb) is `sinusoid`: two cell plates with the channel and its red cells. `explore` is retired.
 10-11. Endoscopy (Tests tab, action card verb, stop view) is `endoscope`, redrawn as the scope: a bending tube, its tip and lens. `scope-ring` is retired; Zones is the only ring pair.

@@ -8,6 +8,9 @@ RAMP = [('#98B9D1', 0), ('#73A0CE', 5), ('#647CEC', 10), ('#8852E3', 12), ('#920
 ARTERY = '#c8503c'
 # The copyright and the author line come from the app's words (src/ui/shell/words.ts) through tutorial/data.json; render.py sets them.
 CREDIT = AUTHOR = ''
+# The bars' controls, in the order they stand, come from the app's one bar table (src/ui/shell/features.ts BAR, barControls) through tutorial/data.json;
+# render.py sets them. Never type a bar's words here: a deleted control once stayed drawn in both PDFs that way (4 Dec 2026).
+BAR_TOP = BAR_THUMB = ()
 
 
 def esc(s):
@@ -280,17 +283,6 @@ def panel_treat(S, x, y, w, n):
         if on: S.box('carvedilol', x + 16, ry - 22, w - 32, 54, 'left')
 
 
-def panel_gallery(S, x, y, w, h):
-    S.add(rect(x, y, w, h, 20, PAPER, RULE, extra='fill-opacity=".97"'), text(x + 22, y + 42, 'Add a card', 22, 600, INK, fam='AppSerif'), text(x + w - 22, y + 42, 'Done', 15, 600, INK, 'end'))
-    seg(S, x + 18, y + 64, w - 36, ['Pressure', 'Look inside', 'Decide', 'Course'], 0, 'groups')
-    for i, t in enumerate(['Pressure along the circuit', 'Where the blood goes', 'Across the lobule']):
-        cy = y + 128 + i * 170
-        S.add(rect(x + 18, cy, w - 36, 150, 14, GROUND, RULE), text(x + 36, cy + 30, t, 16, 600, INK, fam='AppSerif'), text(x + w - 36, cy + 30, 'Pin', 14, 600, ACCENT, 'end'))
-        if i == 1: S.box('pin', x + w - 70, cy + 12, 40, 26, 'left')
-        for k in range(4):
-            S.add(rect(x + 36 + k * 70, cy + 120 - 18 - k * 16, 44, 18 + k * 16, 3, ramp(4 + k * 4)))
-
-
 def panel_history(S, x, y, w, n):
     yy = card_frame(S, x, y, w, 330, None, 'Chart')
     for i, (d, t) in enumerate([('Day 0', 'Compensated cirrhosis'), ('Day 0', 'Compare from here'), ('Day 182', '+6 months')]):
@@ -368,18 +360,27 @@ def chrome(S, patient, view, lens='Pressure', layers=False, ring=()):
     S.box('name', 22, 21, w0 - 8, 40, 'right')
     x = 690
     # (one Show menu in every view since 1 Dec 2026: in the lobule it holds the lobule's layers)
-    S.add(text(x, 48, 'Show', 16, 500, INK2), text(x + 64, 48, lens, 16, 600, INK))
+    show = next(c['word'] for c in BAR_TOP if c['id'] == 'show')
+    S.add(text(x, 48, show, 16, 500, INK2), text(x + 64, 48, lens, 16, 600, INK))
     S.box('layers' if layers else 'blood', x - 6, 28, 56, 28, 'below')
     lx = x + 64 + tw(lens, 16, 600) + 10
     S.add('<defs><linearGradient id="rg">' + ''.join(f'<stop offset="{p / 30:.3f}" stop-color="{c}"/>' for c, p in RAMP) + '</linearGradient></defs>', rect(lx, 35, 70, 10, 5, 'url(#rg)'))
     S.box('lens', x + 58, 26, lx + 76 - (x + 58), 32, 'below')
-    S.add(rect(1010, 18, 412, 46, 23, PAPER, RULE))
-    S.box('right', 1014, 22, 404, 38, 'below')
-    for t, tx in [('Treat', 1032), ('Tests', 1096), ('Cards', 1162), ('Chart', 1226)]:
-        S.add(text(tx, 48, t, 15.5, 500)); S.box(t.lower(), tx - 4, 28, tw(t, 15.5) + 8, 28, 'below')
-    S.add(f'<line x1="1296" y1="30" x2="1296" y2="52" stroke="{RULE}" stroke-width="1.5"/>',
-          f'<circle cx="1318" cy="41" r="9" fill="none" stroke="{INK2}" stroke-width="2"/>', text(1338, 48, 'Search', 15.5, 500))
-    S.box('settings', 1306, 29, 24, 24, 'below'); S.box('search', 1334, 28, 64, 28, 'below')
+    # (the actions pill: its controls from the bar table, a rule before the gear as TopBar.tsx draws it, right-aligned to where the pill ends)
+    acts = [c for c in BAR_TOP if c['zone'] == 'actions']
+    widths = [(16 if c['id'] == 'settings' else 0) + (36 if c['face'] == 'icon' else tw(c['word'], 15.5) + 30) for c in acts]
+    x0 = 1422 - (sum(widths) + 22)
+    S.add(rect(x0, 18, 1422 - x0, 46, 23, PAPER, RULE))
+    S.box('right', x0 + 4, 22, 1422 - x0 - 8, 38, 'below')
+    tx = x0 + 22
+    for c, cw in zip(acts, widths):
+        if c['id'] == 'settings':
+            S.add(f'<line x1="{tx}" y1="30" x2="{tx}" y2="52" stroke="{RULE}" stroke-width="1.5"/>'); tx += 16
+        if c['face'] == 'icon':
+            S.add(f'<circle cx="{tx + 10}" cy="41" r="9" fill="none" stroke="{INK2}" stroke-width="2"/>'); S.box(c['id'], tx - 2, 29, 24, 24, 'below')
+        else:
+            S.add(text(tx, 48, c['word'], 15.5, 500)); S.box(c['id'], tx - 4, 28, tw(c['word'], 15.5) + 8, 28, 'below')
+        tx += cw - (16 if c['id'] == 'settings' else 0)
     S.add(rect(520, 826, 400, 44, 12, PANEL, RULE))
     for i, v in enumerate(['Circuit', 'Anatomy', 'Lobule', 'Sinusoid']):
         on = v == view
@@ -387,8 +388,11 @@ def chrome(S, patient, view, lens='Pressure', layers=False, ring=()):
         S.add(text(571 + i * 98, 853, v, 15, 600 if on else 500, INK if on else INK2, 'middle'))
         S.box('view-' + v.lower(), 524 + i * 98, 830, 94, 36, 'above')
     S.box('views', 520, 826, 400, 44, 'above')
-    S.add(rect(18, 826, 300, 44, 22, PAPER, RULE), f'<path d="M42,836 L42,860 L60,848 Z" fill="{INK}"/>', text(78, 853, '1×    +1 wk   +1 mo   +6 mo', 15, 500, INK2))
-    S.box('play', 30, 830, 40, 36, 'above'); S.box('jumps', 116, 832, 196, 32, 'above'); S.box('playbar', 18, 826, 300, 44, 'above')
+    # (the play bar: play, the jumps, then Chart and Compare at its end, as PlayBar.tsx Timeline stands them)
+    S.add(rect(18, 826, 470, 44, 22, PAPER, RULE), f'<path d="M42,836 L42,860 L60,848 Z" fill="{INK}"/>', text(78, 853, '1×    +1 wk   +1 mo   +6 mo', 15, 500, INK2))
+    S.add(text(330, 853, 'Chart', 15, 500), text(396, 853, 'Compare', 15, 500))
+    S.box('play', 30, 830, 40, 36, 'above'); S.box('jumps', 116, 832, 196, 32, 'above'); S.box('chart', 326, 832, tw('Chart', 15) + 8, 32, 'above')
+    S.box('playbar', 18, 826, 470, 44, 'above')
     S.add(text(W - 20, H - 16, CREDIT, 12, 500, INK3, 'end'))
 
 
@@ -409,8 +413,10 @@ def phone_chrome(S, patient, view='Circuit', tab=None):
         if on: S.add(rect(67 + i * 76, 721, 74, 24, 7, PAPER, RULE, 1))
         S.add(text(104 + i * 76, 738, v, 12.5, 600 if on else 500, INK if on else INK2, 'middle'))
     S.box('views', 64, 718, 310, 30, 'above')
-    for i, t in enumerate(['Treat', 'Tests', 'Cards', 'Search', 'Show', 'Settings']):
-        cx = 33 + i * 64.8
+    # (the thumb bar's tabs from the bar table, in its order, spread over the width)
+    step = W / len(BAR_THUMB)
+    for i, t in enumerate(c['word'] for c in BAR_THUMB):
+        cx = step / 2 + i * step
         S.add(text(cx, 790, t, 12, 600 if t == tab else 500, INK if t == tab else INK2, 'middle'))
         S.box('tab-' + t.lower(), cx - tw(t, 12) / 2 - 6, 774, tw(t, 12) + 12, 24, 'below')
     S.add(rect(130, 828, 130, 5, 2.5, INK))
@@ -459,16 +465,6 @@ def mac(kind, d):
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 70, 250, 1.12, csph)
         panel_readouts(S, 640, 92, 356, csph); panel_why(S, 1066, 92, 356, csph)
         return S.svg([(1, 'tile-hvpg')])
-    if kind == 'cards':
-        chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 400, 300, .78, csph)
-        S.add(rect(18, 92, 340, 300, 20, PAPER, RULE), text(40, 134, 'Pressure along the circuit', 19, 600, fam='AppSerif'))
-        for k, (lab, v) in enumerate([('HVPG', csph['hvpg']), ('PPG', csph['ppg'])]):
-            S.add(text(40, 186 + k * 70, lab, 14, 600, INK3), rect(110, 172 + k * 70, 220 * v / 25, 18, 4, ramp(v + 6)), text(116 + 220 * v / 25, 187 + k * 70, f'{v:.1f}', 15, 600))
-        S.add(rect(18, 408, 340, 300, 20, PAPER, RULE), text(40, 450, 'Baveno VIII path', 19, 600, fam='AppSerif'))
-        for k in range(3):
-            S.add(rect(60 + k * 90, 500 + k * 40, 120, 34, 6, PANEL, RULE, 1))
-        panel_gallery(S, 1002, 82, 420, 716)
-        return S.svg([(1, 'cards'), (2, 'pin')])
     if kind == 'patients':
         chrome(S, 'Clinically significant PH', 'Circuit'); circuit(S, 560, 300, .95, csph)
         menu_sheet(S, 18, 76, 460, 730, 1, d['menu'], 'Clinically significant PH')
@@ -545,15 +541,6 @@ def phone(kind, d):
         y = sheet(480)
         panel_ir(S, 10, y, 370, csph)
         return S.svg([(2, 'tab-tests'), (3, 'ir-tab'), (4, 'measure')] if kind == 'ir' else [(1, 'tab-tests'), (2, 'ir-tab')], 20)
-    if kind == 'cards':
-        phone_chrome(S, 'Clinically significant PH', tab='Cards'); circuit(S, 6, 150, .45, csph)
-        y = sheet(330)
-        S.add(text(32, y + 42, 'Pressure along the circuit', 19, 600, fam='AppSerif'))
-        for k, (lab, v) in enumerate([('HVPG', csph['hvpg']), ('PPG', csph['ppg'])]):
-            S.add(text(32, y + 100 + k * 64, lab, 14, 600, INK3), rect(96, y + 86 + k * 64, 220 * v / 25, 18, 4, ramp(v + 6)), text(102 + 220 * v / 25, y + 101 + k * 64, f'{v:.1f}', 15, 600))
-        seg(S, 20, y + 238, 350, ['Pressure', 'Look inside', 'Decide', 'Course'], 0, 'groups', 36)
-        S.add(text(195, y + 304, '1 of 5', 14, 600, INK2, 'middle'))
-        return S.svg([(3, 'tab-cards'), (3, 'groups')], 20)
     if kind in ('patients', 'histories', 'present', 'notes'):
         phone_chrome(S, {'patients': 'Clinically significant PH', 'histories': 'Cirrhosis, first bleed'}.get(kind, 'Healthy'))
         tab = {'patients': 1, 'histories': 2}.get(kind, 0)

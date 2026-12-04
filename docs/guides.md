@@ -9,6 +9,10 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 > and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
 > FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (a headless run: ask the owner first).
 
+## The words (4 Dec 2026)
+
+`python3 scripts/guides-words.py` (needs `pip install pypdf pymupdf`) says every paragraph and caption of `tests/fixtures/guides-edits.json` again in both PDFs, in place: found by its `find3d` words, rewritten in its own text block at the same size, leading and place, never longer than the lines it had. A sentence the app makes untrue is a one-line edit of the table and a run of the script; no headless run. Since 4 Dec the guides say where the build tab is turned on (Settings > Diagnostics > Preview pill), in step 1, under the first pictures and in the bug report line, because the tab is off by default (1 Dec); `tests/guides.test.ts` holds that while the default is off.
+
 ## The pictures (25 Nov 2026, review R8)
 
 Ten shots of the running 3D app replace the 2D ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Send feedback ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.

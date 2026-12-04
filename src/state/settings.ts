@@ -37,7 +37,6 @@ export interface Settings {
    */
   tiltMotion: boolean;
   dof: boolean;
-  /** Hide vessels behind organs: off (default) shows the IVC and the lumbar vein faint through the liver; on, the organs hide them where they are in front (normal occlusion), and naming one still reveals it. */
   /** Living fluid: the ascites pool's soft wall edges, climbing meniscus, slosh, pale rim and deeper amber (ascites.ts). Off: the pool as 2D draws it (hard wall edges, flat tint); the surface ripple is 2D's and stays. */
   fluidSurface: boolean;
   /** Device shadows: a soft contact shadow under every catheter, balloon tube, stent sleeve and scope, on what lies beneath it (devices/contact-shadow.ts). Off: the devices as 2D draws them, with none. */
@@ -97,8 +96,14 @@ const pick = (s: Settings): Settings => ({ look: s.look, lookChosen: s.lookChose
 /** The person's own values of the switches lite quiets (LITE_KEYS), whatever the figure reads while lite stands. Saved in place of the quiet ones, so a reload in lite still holds them. */
 const ownOf = (s: Settings): LiteOwn => Object.fromEntries(LITE_KEYS.map((k) => [k, s[k]])) as LiteOwn;
 const isLiteKey = (k: string): k is (typeof LITE_KEYS)[number] => (LITE_KEYS as readonly string[]).includes(k);
-/** Keys a retired feature left on a device (the widget cards' pins, deleted 2 Dec 2026): taken off once, at the first read, so nothing it stored lingers. */
-export const RETIRED_KEYS: readonly string[] = [`${STORAGE_PREFIX}widgets.v1`];
+/**
+ * Keys a deleted feature left on a device, taken off at the first read so nothing it stored lingers (owner, 4 Dec 2026: "every single shred"): the widget cards' two
+ * (2 Dec), the Circuit's remembered turn (21 Nov), the first-run hint (21 Nov) and the anatomy editor's drafts (24 Nov).
+ * tests/storage-keys.test.ts fails when a key the app once wrote (tests/fixtures/storage-keys.json) is neither written now nor listed here.
+ */
+export const RETIRED_KEYS: readonly string[] = [
+  'widgets.v1', 'widgets.readings.v1', 'circuitRot', 'hint', 'edit-shapes.v1', 'editor.draft.v1', 'editor.exported.v1', 'editor.history.v1', 'editor.view.v1',
+].map((k) => `${STORAGE_PREFIX}${k}`);
 const dropRetired = (): void => { try { for (const k of RETIRED_KEYS) localStorage.removeItem(k); } catch { /* no storage here: nothing was kept */ } };
 dropRetired();
 const initial = read();

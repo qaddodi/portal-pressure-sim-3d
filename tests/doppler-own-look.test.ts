@@ -16,8 +16,8 @@ const walk = (d: string, out: string[] = []): string[] => {
   return out;
 };
 const noComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
-/** The instrument's classes: `.dop` and every `.dop-*` (2D's prefix), and the card back's `.wg-dop-*`, alone or in a compound (`.instrument-view.dop`). */
-const PREFIX = /(?<!\d)\.(?:dop(?![\w-])|dop-[a-z][\w-]*|wg-dop-[\w-]+)/;
+/** The instrument's classes: `.dop` and every `.dop-*` (2D's prefix), alone or in a compound (`.instrument-view.dop`). */
+const PREFIX = /(?<!\d)\.(?:dop(?![\w-])|dop-[a-z][\w-]*)/;
 /** Every selector of a sheet (one per comma alternative), with its at-rule blocks opened. */
 function selectors(css: string): string[] {
   const out: string[] = [];

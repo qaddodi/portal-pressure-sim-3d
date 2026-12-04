@@ -9,8 +9,8 @@ import type { LayoutClass } from '../layout/rules2d.ts';
 import type { SurfaceId } from '../surface/kinds.ts';
 
 export type FeatureId =
-  | 'treat' | 'tests' | 'chart' | 'compare' | 'undo' | 'redo' | 'advanced' | 'feedback' | 'lens' | 'show' | 'rotate' | 'zoom-in' | 'zoom-out'
-  | 'doppler' | 'endoscopy' | 'fibroscan' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy' | 'figure-detail';
+  | 'treat' | 'tests' | 'chart' | 'compare' | 'undo' | 'redo' | 'rotate'
+  | 'doppler' | 'endoscopy' | 'fibroscan' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy';
 
 const handlers = new Map<FeatureId, (o?: { hold?: boolean }) => void>();
 /** A batch hands over the work behind a control. Returns the remover. */

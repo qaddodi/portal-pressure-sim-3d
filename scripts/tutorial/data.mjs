@@ -8,6 +8,7 @@ import { UI } from '../../src/ui/strings.generated.ts';
 import { ABBREVIATIONS } from '../../src/decks/names.ts';
 import { AUTHOR, CREDIT } from '../../src/ui/shell/words.ts';
 import { HISTORIES } from '../../src/ui/histories/index.generated.ts';
+import { barControls } from '../../src/ui/shell/features.ts';
 
 const ROOT = new URL('../../', import.meta.url);
 /** The readings a page may name, as the engine's metrics call them. */
@@ -43,6 +44,12 @@ export function scenarios(c = content()) {
   return { ...all, ...c.scenarios };
 }
 
+/** The bars the drawings show, from the app's one bar table (src/ui/shell/features.ts): the laptop's top bar and the phone's thumb bar, in the order they stand. */
+export function bars() {
+  const row = (c, place) => ({ id: c.id, word: c.word, face: c.at[place].face, ...(c.at[place].zone ? { zone: c.at[place].zone } : {}) });
+  return { top: barControls('top', 'wide').map((c) => row(c, 'top')), thumb: barControls('thumb', 'phone').map((c) => row(c, 'thumb')) };
+}
+
 export async function facts(c = content()) {
   const numbers = {};
   for (const [id, sc] of Object.entries(scenarios(c))) numbers[id] = await run(sc);
@@ -58,8 +65,8 @@ export async function facts(c = content()) {
     talks: UI.topics.map((t) => ({ label: t.label, talks: t.decks.map((d) => d.short) })),
     histories: HISTORIES.map((h) => ({ id: h.id, name: h.name, group: h.group })),
     lenses: UI.lenses.map((l) => ({ id: l.id, name: l.name, note: l.note })),
-    // (C opens Cards, which is shelved and off by default since 1 Dec 2026: the printed guide leaves it out, as the app's Guide does while Cards is off)
-    shortcuts: UI.shortcuts.filter((s) => s.keys !== 'C').map((s) => ({ group: s.group, keys: s.keys, what: s.what })),
+    shortcuts: UI.shortcuts.map((s) => ({ group: s.group, keys: s.keys, what: s.what })),
+    bar: bars(),
     abbreviations: Object.entries(ABBREVIATIONS).map(([k, v]) => [k, v]),
     disclaimer: UI.guide.disclaimer,
   };

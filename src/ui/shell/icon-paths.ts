@@ -186,8 +186,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   'lobule-hex': 'M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z',
   // Copy
   copy: 'M9 9h10v11H9zM15 9V5H5v11h4',
-  // Cards
-  cards: 'M9.5 3.5h7.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5A2.5 2.5 0 0 1 7 15V6a2.5 2.5 0 0 1 2.5-2.5zM4.5 7.5v10a2.5 2.5 0 0 0 2.5 2.5h9',
   // Case bar: back a stop
   'skip-back': 'M6 5v14M19 5.5v13L9 12z',
   // Case bar: next stop

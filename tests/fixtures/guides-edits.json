@@ -42,15 +42,31 @@
               true
             ],
             [
-              ", and open the app from its icon for the full-screen view. The small orange ",
+              ", and open the app from its icon for the full-screen view. Turn on ",
               false
             ],
             [
-              "PREVIEW",
+              "Settings",
               true
             ],
             [
-              " tab at the top shows which build you are on. Tap it to load the newest version.",
+              " > ",
+              false
+            ],
+            [
+              "Diagnostics",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Preview pill",
+              true
+            ],
+            [
+              " to see the build in a small orange tab at the top; tap it for the newest version.",
               false
             ]
           ],
@@ -215,6 +231,58 @@
             ]
           ],
           "find3d": "Tap a vessel"
+        },
+        {
+          "page": 0,
+          "size": 7.488,
+          "leading": 10.08,
+          "find": "The orange PREVIEW tab",
+          "width": 540,
+          "runs": [
+            [
+              "The orange PREVIEW tab, top center on Mac (left) and iPhone (right), with Settings > Diagnostics > Preview pill on.",
+              false
+            ]
+          ],
+          "find3d": "Preview pill on"
+        },
+        {
+          "page": 1,
+          "size": 9.6,
+          "leading": 13.248,
+          "find": "Take a screenshot that shows",
+          "width": 504,
+          "runs": [
+            [
+              "Turn on ",
+              false
+            ],
+            [
+              "Settings",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Diagnostics",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Preview pill",
+              true
+            ],
+            [
+              ", then screenshot the orange tab at the top so the build is clear, and say what you were doing. Slow, confusing or broken: all of it helps.",
+              false
+            ]
+          ],
+          "find3d": "so the build is clear"
         }
       ]
     },
@@ -414,6 +482,96 @@
           "find": "opens the Tests card with tabs for Pressure, HVPG",
           "find3d": "opens the Tests card",
           "width": 350
+        },
+        {
+          "page": 0,
+          "size": 12,
+          "leading": 16.56,
+          "find": "tab at the top shows which build",
+          "width": 350,
+          "runs": [
+            [
+              "Turn on ",
+              false
+            ],
+            [
+              "Settings",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Diagnostics",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Preview pill",
+              true
+            ],
+            [
+              " to see the build in a small orange tab at the top; tap it for the newest version.",
+              false
+            ]
+          ],
+          "find3d": "to see the build"
+        },
+        {
+          "page": 0,
+          "size": 9.36,
+          "leading": 12.6,
+          "find": "iPhone: the orange PREVIEW tab",
+          "width": 350,
+          "runs": [
+            [
+              "iPhone: the orange PREVIEW tab, top center, with Preview pill on.",
+              false
+            ]
+          ],
+          "find3d": "Preview pill on"
+        },
+        {
+          "page": 5,
+          "size": 12,
+          "leading": 16.56,
+          "find": "Take a screenshot that shows",
+          "width": 350,
+          "runs": [
+            [
+              "Turn on ",
+              false
+            ],
+            [
+              "Settings",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Diagnostics",
+              true
+            ],
+            [
+              " > ",
+              false
+            ],
+            [
+              "Preview pill",
+              true
+            ],
+            [
+              ", then screenshot the orange tab at the top so the build is clear, and say what you were doing. Slow, confusing or broken: all of it helps.",
+              false
+            ]
+          ],
+          "find3d": "so the build is clear"
         }
       ]
     }

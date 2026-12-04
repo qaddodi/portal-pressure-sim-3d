@@ -15,6 +15,7 @@ C = json.load(open(os.path.join(ROOT, 'tutorial', 'content.json'), encoding='utf
 D = json.load(open(os.path.join(ROOT, 'tutorial', 'data.json'), encoding='utf-8'))
 N = D['numbers']
 draw.CREDIT, draw.AUTHOR = D['credit'], D['author']
+draw.BAR_TOP, draw.BAR_THUMB = D['bar']['top'], D['bar']['thumb']
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'public', 'guides')
 
 

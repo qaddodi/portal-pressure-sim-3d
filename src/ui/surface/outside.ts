@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 // A menu drawn on the page's body (a portal, so a turning card or a clipped sheet never carries it) is still the menu of the control that opened it. A press on it is a press inside
-// whatever surface holds that control, so the surface does not close under the hand that is choosing from it (Fable cards review 2, rec 53: the phone's Cards sheet shut on a Vessel pick).
+// whatever surface holds that control, so the surface does not close under the hand that is choosing from it.
 // The popup says it is one (`data-popup`) and whom it belongs to (usePopupOf); a popup of a popup walks up the same way.
 const owner = new WeakMap<Element, Element>();
 /** Marks `pop` (which carries `data-popup`) as opened from `opener`, for every surface's outside press. */

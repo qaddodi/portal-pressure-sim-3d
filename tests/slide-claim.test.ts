@@ -64,7 +64,46 @@ test('claims of different kinds do not undo one another; the stepper of a leavin
 test('every card cleanup that writes shared slide state goes through slide-claim.ts', () => {
   const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8'), hv = readFileSync(new URL('../src/ui/talk/HvpgTool.tsx', import.meta.url), 'utf8');
   assert.ok(!/=> setSlidePin\(null\)\s*,\s*\[\]/.test(body) && /claimSlide\('pin'/.test(body), 'the pin');
-  assert.ok(!/return \(\) => useToolPatch/.test(body) && /claimSlide\('options'/.test(body), 'the buttons\' patch');
+  assert.ok(!/return \(\) => useToolPatch/.test(body) && /claimSlideOptions\(/.test(body), 'the buttons\' patch and the Tests card\'s own choices');
   assert.ok(/holdSlideDevices\(/.test(body) && !/q\.setSlide\(\{ doppler: false/.test(body), 'the devices');
   assert.ok(!/return \(\) => setToolStep\(null\)/.test(hv) && /claimSlide\('step'/.test(hv), 'the HVPG stepper');
+});
+
+// Leftover (4 Dec 2026 bug hunt L-4): a slide's Doppler or FibroScan card set the Tests card's vessel, stent gate and organ and never gave them back, so after a talk the Tests card opened on
+// the last instrument slide's choice. The rule, over every Doppler and FibroScan slide of every talk: the Tests card's own choices come back when the slides' cards leave.
+test('every instrument slide gives the Tests card back its own vessel, gate and organ when its card leaves, and a run of them never undoes the arriving slide', async () => {
+  const { claimSlideOptions } = await import('../src/ui/talk/slide-claim.ts');
+  const { useDopplerProbe, setDopplerProbe } = await import('../src/ui/tests/doppler/probe-state.ts');
+  const { useTests } = await import('../src/ui/tests/store.ts');
+  const { copiedDecks } = await import('./helpers-deck-chain.ts');
+  const writeOf = (p: ReturnType<typeof planOf>) => () => {
+    if (p.doppler) { setDopplerProbe(p.doppler.vessel); useDopplerProbe.getState().setGate((p.doppler.gate as never) ?? null); }
+    if (p.organ) useTests.getState().setFibro(p.organ);
+  };
+  const plans: ReturnType<typeof planOf>[] = [];
+  for (const d of await copiedDecks()) for (const s of d.slides) {
+    const t = (s as { tool?: Record<string, unknown> }).tool;
+    if (t && (t.kind === 'doppler' || t.kind === 'fibroscan')) plans.push(planOf(t.kind as never, t));
+  }
+  assert.ok(plans.length > 20, `the Doppler and FibroScan slides of every talk are read (${plans.length})`);
+  assert.ok(plans.some((p) => p.organ === 'spleen') && plans.some((p) => p.doppler?.gate), 'a spleen slide and a stent-gate slide are among them');
+  setDopplerProbe('SMV'); useDopplerProbe.getState().setGate(null); useTests.getState().setFibro('liver');
+  const own = () => ({ probe: useDopplerProbe.getState().probe, gate: useDopplerProbe.getState().gate, fibro: useTests.getState().fibro });
+  const start = own();
+  for (const p of plans) {
+    const rel = claimSlideOptions(writeOf(p), () => undefined);
+    rel();
+    assert.deepEqual(own(), start, `a slide on ${p.doppler?.vessel ?? p.organ} left its choice in the Tests card`);
+  }
+  // a whole talk's run: each card arrives before the one before it has finished leaving
+  let prev: (() => void) | null = null;
+  for (const p of plans) {
+    const rel = claimSlideOptions(writeOf(p), () => undefined);
+    prev?.();
+    if (p.doppler) assert.equal(useDopplerProbe.getState().probe, p.doppler.vessel, 'the leaving card did not undo the arriving one');
+    if (p.organ) assert.equal(useTests.getState().fibro, p.organ);
+    prev = rel;
+  }
+  prev?.();
+  assert.deepEqual(own(), start, 'after the talk the Tests card is on its own choices');
 });
