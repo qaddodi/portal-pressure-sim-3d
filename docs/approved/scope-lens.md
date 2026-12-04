@@ -14,6 +14,7 @@ Traits now:
 
 RULED 4 Dec 2026, 12:30 PM ET: "the labels on the small scope should look better somehow; fix and more look like the labels we use you know style wise".
 - The caption at the lens's foot ("Small varices · banded", "Large varices · bleeding", "No varices") is set exactly as a figure name: sentence case, no tracking, the names' size (12 px on a phone to 14 px on a laptop), weight 600, the names' quiet ink and the letter halo (`-webkit-text-stroke`), on every look, deck and device. One rule: labels.css `.lb .lb-name, .lb-word`; the sizes and ink are type.ts `typeVars` and `lookVars`, as the label layer's. Its place is unchanged.
+- Its lines (capture review 94f3447, item 6, c8f4a8feb): one line when it fits the disc's foot; else two, broken at the " · " (the dot goes); never broken by the browser and never past the disc's edge. A lens squeezed small takes them higher; only when they cannot fit, one line under it (scope-caption.ts placeCaption).
 - Rejected: tracked uppercase in --text with a soft text-shadow (6 Nov to 4 Dec). Side by side: /mnt/project-files/scope-caption-4dec/side-by-side-4x.png. Test: `tests/scope-caption-type.test.ts`.
 
 Cause of "it doesn't close": the outside tap was read from `click`, and the figure's canvas cancels its touchstart (scene/gesture/controller.ts, against iOS's loupe), so on an iPhone and an iPad a tap on the figure never sent a click. Cards and the slide bar were also left out on purpose. Now it reads pointer events (`src/ui/scope/scope-tap.ts`).
