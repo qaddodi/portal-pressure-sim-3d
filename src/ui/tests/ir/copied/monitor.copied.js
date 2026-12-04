@@ -159,23 +159,29 @@ function monOn({ ctx, w, h: hh }, S, st) {
   PREV.label = ''; PREV.num = ''; PREV.col = 'text';
   if (fadeK < 1) S.status(rs.at - 1, v, st, PREV);
   const fading = fadeK < 1 && (PREV.label !== ST.label || PREV.num !== ST.num);
+  // (The two words never stand on each other, nor on the axis words beside them (Mohammad, 4 Dec 2026, the EUS-PPG slide: "EUS-PPG" over "NEEDLE PRESSURE"): the word that was
+  // fades out over the first half, the word that is fades in over the second, and the axis words glide while the wider of the two is out of their way, in the first half when the
+  // new word is wider, in the second when it is narrower. The number keeps its crossfade over the whole time.)
+  const raw = fading ? k01(t, rs.at, rs.at + RESULT_FADE_MS) : 1, kOut = ease(k01(raw, 0, 0.5)), kIn = ease(k01(raw, 0.5, 1));
   const col = C[ST.col] || C.text;
   // (The words for the axis on the same row as what the tip reads when they fit, else under it; drawn in the order the card has always had: axis words, what the tip reads, the number.)
   ctx.font = FONT(700, FS + 2);
   const lwNow = ST.label ? ctx.measureText(ST.label).width + 14 : 0, lwWas = fading && PREV.label ? ctx.measureText(PREV.label).width + 14 : 0;
-  const lw = fading ? lwWas + (lwNow - lwWas) * fadeK : lwNow, room1 = room - lw;
+  const lw = fading ? lwWas + (lwNow - lwWas) * (lwNow >= lwWas ? kOut : kIn) : lwNow, room1 = room - lw;
   ctx.font = FONT(600, FS); ctx.fillStyle = C.text;
   const head1 = fitLine(ctx, S.heads, room1), sameRow = ctx.measureText(head1).width <= room1;
   if (sameRow) ctx.fillText(head1, x + lw, y + 15 * HK);
   else ctx.fillText(fitLine(ctx, S.heads, room), x, y + 34 * HK);
   if (fading) {
     const colWas = C[PREV.col] || C.text;
+    ctx.globalAlpha = 1 - kOut;
+    ctx.font = FONT(700, FS + 2); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; if (kOut < 1) ctx.fillText(PREV.label, x, y + 15 * HK);
     ctx.globalAlpha = 1 - fadeK;
-    ctx.font = FONT(700, FS + 2); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; ctx.fillText(PREV.label, x, y + 15 * HK);
     if (PREV.num) { ctx.font = FONT(700, big); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; ctx.textAlign = 'right'; ctx.fillText(PREV.num, x + W, y + 14 + big); ctx.textAlign = 'left'; }
-    ctx.globalAlpha = fadeK;
+    ctx.globalAlpha = kIn;
   }
-  ctx.font = FONT(700, FS + 2); ctx.fillStyle = ST.col === 'text' ? C.bright : col; ctx.fillText(ST.label, x, y + 15 * HK);
+  ctx.font = FONT(700, FS + 2); ctx.fillStyle = ST.col === 'text' ? C.bright : col; if (!fading || kIn > 0) ctx.fillText(ST.label, x, y + 15 * HK);
+  if (fading) ctx.globalAlpha = fadeK;
   // (A reading stands once in a card, rec 76, 1 Dec 2026: the gradient's tag stands on the trace, nearest the picture, so the header gives its number to that tag and keeps the word.)
   const gTag = rs && t >= rs.show && Number.isFinite(v[rs.lo]) && Number.isFinite(v[rs.hi]) && Number.isFinite(v[rs.key]) ? fmt(v[rs.key], 1) : null;
   if (ST.num && ST.num !== gTag) { ctx.font = FONT(700, big); ctx.fillStyle = ST.col === 'text' ? C.bright : col; ctx.textAlign = 'right'; ctx.fillText(ST.num, x + W, y + 14 + big); ctx.textAlign = 'left'; }
@@ -198,13 +204,18 @@ function monOn({ ctx, w, h: hh }, S, st) {
   ctx.font = FONT(700, FS); PX = Math.round(FS * 0.7);
   PW = !tags ? 0 : Math.ceil(Math.max(L0 ? ctx.measureText(L0[3]).width : 0, L1 ? ctx.measureText(L1[3]).width : 0) + FS * 0.4 + ctx.measureText('88.8').width + 2 * PX);
   // (The tags stand over the right end of their lines, so the sweep ends left of them: 26 px clear for the difference's bracket.)
-  const reserve = !tags ? Math.min(STUB_PX + 6, 0.25 * (R - L)) : Math.min(PW + 26, 0.34 * (R - L)), tEnd = S.win[1];
-  axTop = top; axBot = bot; axMax = ymax; axL = L; axR = R; axT0 = S.win[0]; axT1 = tEnd + (tEnd - S.win[0]) * reserve / Math.max(1, R - L - reserve);
-  ctx.lineWidth = 1; ctx.font = FONT(500, FS); ctx.fillStyle = C.text; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  // (The y axis: one edge, 4 px past the widest axis number's ink, where every gridline begins and the time runs from, so the trace, its levels, the target and every mark
+  // stand right of it and never run through the numbers (Mohammad, 4 Dec 2026: "those monitor data card text and graphs should respect its left y axis").)
+  ctx.font = FONT(500, FS);
+  const AX = axisX(ctx, L, ymax);
+  const reserve = !tags ? Math.min(STUB_PX + 6, 0.25 * (R - AX)) : Math.min(PW + 26, 0.34 * (R - AX)), tEnd = S.win[1];
+  // (the sweep starts SWEEP_AIR right of the axis: the head's dot, 2.6 px round, never crosses it)
+  axTop = top; axBot = bot; axMax = ymax; axL = AX + SWEEP_AIR; axR = R; axT0 = S.win[0]; axT1 = tEnd + (tEnd - S.win[0]) * reserve / Math.max(1, R - axL - reserve);
+  ctx.lineWidth = 1; ctx.fillStyle = C.text; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   for (let p = 0; p <= ymax; p += 5) {
-    // (A number stands centred on its line and the line begins after it, so 20 reads as 20: it stood above its line, between two. Owner W19, 27 Nov.)
-    const yy = Math.round(Y(p)), said = p % 10 === 0 || ymax <= 20, gx = said ? L + 3 + Math.ceil(ctx.measureText(tick(p)).width) + 4 : L;
-    ctx.fillStyle = p ? C.grid : C.line; ctx.fillRect(gx, yy, R - gx, 1);   // (boxes, not stroked lines: see inkSeg)
+    // (A number stands centred on its line and the line begins at the axis, after the numbers, so 20 reads as 20: it stood above its line, between two. Owner W19, 27 Nov.)
+    const yy = Math.round(Y(p)), said = p % 10 === 0 || ymax <= 20;
+    ctx.fillStyle = p ? C.grid : C.line; ctx.fillRect(AX, yy, R - AX, 1);   // (boxes, not stroked lines: see inkSeg)
     if (said) { ctx.fillStyle = C.text; ctx.textBaseline = 'middle'; ctx.fillText(tick(p), L + 3, yy + 0.5); ctx.textBaseline = 'alphabetic'; }
   }
   ctx.textBaseline = 'middle';
@@ -220,7 +231,7 @@ function monOn({ ctx, w, h: hh }, S, st) {
   if (S.target) {
     const ty = Math.round(Y(S.target)), dash = 6, gap = 5;
     ctx.fillStyle = C.caution; ctx.globalAlpha = 0.7;
-    for (let xx = L; xx < R; xx += dash + gap) ctx.fillRect(xx, ty, Math.min(dash, R - xx), 1);
+    for (let xx = AX; xx < R; xx += dash + gap) ctx.fillRect(xx, ty, Math.min(dash, R - xx), 1);
     ctx.globalAlpha = 1;
     if (!narrow) { ctx.font = FONT(600, FS); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.caution; ctx.fillText(S.targetWord, L + Math.round(FS * 2.6), ty - 4); }   // (at the left, past the axis numbers: the right end is the readings' tags)
   }
@@ -291,10 +302,17 @@ function monOn({ ctx, w, h: hh }, S, st) {
       ctx.fillStyle = C.line; ctx.fillRect(Math.round(xs) - 0.5, bot, 1, 4);
       let free = xs - hw > lastRight;
       for (let k = 0; k < nTaken && free; k += 2) if (xs + hw > TAKEN[k] && xs - hw < TAKEN[k + 1]) free = false;
-      if (free && xs - hw >= L && xs + hw <= R) { ctx.fillStyle = C.text; ctx.fillText(word, xs, bot + FS + 3); lastRight = xs + hw; }
+      if (free && xs - hw >= AX && xs + hw <= R) { ctx.fillStyle = C.text; ctx.fillText(word, xs, bot + FS + 3); lastRight = xs + hw; }
     }
   }
 }
+/** The monitor's y axis: x of the edge every gridline begins at, 4 px past the widest axis number's ink (the numbers stand at L + 3). The font is the axis numbers'. */
+export function axisX(ctx, L, ymax) {
+  let wide = 0;
+  for (let p = 0; p <= ymax; p += 5) if (p % 10 === 0 || ymax <= 20) wide = Math.max(wide, Math.ceil(ctx.measureText(tick(p)).width));
+  return L + 3 + wide + 4;
+}
+const SWEEP_AIR = 3;
 const TAKEN = new Float64Array(16);   // (the x-extents of the step words drawn on the time axis this frame: [from, to] pairs)
 const cLv0 = cell(), cLv1 = cell(), cRes = { v: undefined, w: '', s: '' };
 
