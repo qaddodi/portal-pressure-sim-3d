@@ -31,9 +31,9 @@ test('the scales are fixed before drawing: from zero for a pressure, a round top
   const p = eventScale('ppg', [16.9, 18]);
   assert.equal(p.min, 0);
   assert.ok(p.max >= 18 * 1.12 && p.max % 5 === 0);
-  // (the PPG has no red line before a stent, its 12 being the post-TIPS target only: ruling Q11 A, 3 Dec 2026)
-  assert.deepEqual(p.cuts, [], 'a pressure keeps its red cut-off only, and the PPG before a stent has none');
-  assert.deepEqual(p.zones, []);
+  // (the PPG has no line at 12 before a stent, its 12 being the post-TIPS target only: ruling Q11 A, 3 Dec 2026; it is red from 10 on its own number: his 4 Dec, 72aabd4, engine PPG_CUTS)
+  assert.deepEqual(p.cuts, [{ v: 10, rate: 'hi' }], 'a pressure keeps its red cut-off only: the PPG\'s is 10, never 12');
+  assert.deepEqual(p.zones, [{ a: 10, b: p.max, rate: 'hi' }]);
   const h = eventScale('hvpg', [16.9, 18]);
   assert.deepEqual(h.cuts.map((c) => c.v), [10], 'the HVPG keeps its red line');
   for (const z of h.zones) assert.ok(z.rate === 'mid' || z.rate === 'hi');
@@ -53,8 +53,13 @@ test('the scales are fixed before drawing: from zero for a pressure, a round top
 });
 
 test('the numbers equal the 2D file\'s own for the same inputs (event-graph.js run in Node on them once)', () => {
-  // (b and g, the PPG with no stent: the 2D file drew a red 12 there; the PPG has none before a stent since ruling Q11 A, 3 Dec 2026, so those two read plain)
+  // (b and g, the PPG with no stent: the 2D file drew a red 12 there; the PPG's red is 10 since his 4 Dec ruling (72aabd4), so those two carry the 10 line and a red zone over it, set below)
   const two: any = {"a": {"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, "b": {"min": 0, "max": 25, "cuts": [], "zones": []}, "c": {"min": 0, "max": 100, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}, "d": {"min": 0, "max": 8, "cuts": [{"v": 2.5, "rate": "mid"}, {"v": 5, "rate": "hi"}], "zones": [{"a": 2.5, "b": 5, "rate": "mid"}, {"a": 5, "b": 8, "rate": "hi"}]}, "e": [{"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, {"min": 0, "max": 200, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}], "f": [{"min": 0, "max": 25, "cuts": [{"v": 12, "rate": "ok"}], "zones": [{"a": 0, "b": 12, "rate": "ok", "target": true}]}, {"min": 0, "max": 250, "cuts": [{"v": 55, "rate": "hi"}, {"v": 75, "rate": "mid"}], "zones": [{"a": 0, "b": 55, "rate": "hi"}, {"a": 55, "b": 75, "rate": "mid"}]}], "g": [{"min": 0, "max": 25, "cuts": [], "zones": []}, {"min": 0, "max": 8, "cuts": [{"v": 2.5, "rate": "mid"}, {"v": 5, "rate": "hi"}], "zones": [{"a": 2.5, "b": 5, "rate": "mid"}, {"a": 5, "b": 8, "rate": "hi"}]}], "h": [0.5000000000000001, [46.5, "start", 113], [293.5, "end", 113]], "spec": [{"kind": "brto", "word": "Shunt occluded", "lines": ["ppg", "gv"], "target": null}, {"kind": "tips", "word": "Stent open", "lines": ["ppg", "varix"], "target": 12}]};
+  const plain = JSON.stringify({ min: 0, max: 25, cuts: [], zones: [] }), red10 = { min: 0, max: 25, cuts: [{ v: 10, rate: 'hi' }], zones: [{ a: 10, b: 25, rate: 'hi' }] };
+  for (const k of Object.keys(two)) {
+    if (JSON.stringify(two[k]) === plain) two[k] = red10;
+    else if (Array.isArray(two[k])) two[k] = two[k].map((x: unknown) => (JSON.stringify(x) === plain ? red10 : x));
+  }
   assert.deepEqual(eventScale('ppg', [19.3, 11], 12), two.a);
   assert.deepEqual(eventScale('ppg', [16.9, 18]), two.b);
   assert.deepEqual(eventScale('liver', [61, 32]), two.c);
