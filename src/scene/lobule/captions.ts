@@ -201,7 +201,9 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
     //  that is another one, whose sinusoid is off the screen: the name was left out, wedge slide on an iPhone, 25 Nov)
     const w = WORDS[k], at = stationAt(ctx.net, k === 'sin' && ctx.must?.has('sin') ? framedTriad(ctx.net.triads) : tri, k), [ax, ay] = ctx.proj(at[0], at[1]);
     const ml = ctx.lens ?? 'pressure';
-    const reads = READ[k] !== null, must = !!ctx.must?.has(k), pressureSample = (ctx.pUnit ?? ctx.unit) ? (ml === 'oxygen' ? OXY_SAMPLE : `${MICRO_WIDEST[ml]} ${MICRO_UNIT[ml]}`) : MICRO_WIDEST[ml];
+    const reads = READ[k] !== null, must = !!ctx.must?.has(k), pressureSample = (ctx.pUnit ?? ctx.unit)
+      ? (ml === 'oxygen' ? OXY_SAMPLE : ml === 'velocity' ? `${MICRO_WIDEST[ml]}${MICRO_UNIT[ml]}` : `${MICRO_WIDEST[ml]} ${MICRO_UNIT[ml]}`)
+      : MICRO_WIDEST[ml];
     const mk = (name: string, v: boolean): Form => { const b = boxSize(stationRuns(name, v, false, ctx.hide ? '?' : k === 'lymph' ? (ctx.unit ? `0,000 ${LYMPH_UNIT}` : '0,000') : pressureSample), vp, measure); return form(name, b.w, b.h); };
     const formsM: { name: string; value: boolean }[] = [{ name: w.name, value: reads }];
     const forms: Form[] = [mk(w.name, reads)];

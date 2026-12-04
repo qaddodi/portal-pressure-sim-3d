@@ -3,7 +3,7 @@
 //   colours the bed by (ink.ts). Congestion: the pressure above the reference, never below 0, as the lens colours it. Oxygen: the saturation at the station. Flow: the bed's blood flow, L/min.
 //   Every other lens: the station's pressure.
 // Mohammad, 4 Dec (bug hunt M4, his pick "The drop the key names"): a label under the Pressure drop or Congestion key printed the absolute pressure;
-// M5: Oxygen and Flow printed no number of their own.
+// M5: Oxygen and Flow printed no number of their own; Velocity (its key "vs normal") printed a pressure: it prints the speed against healthy, "84% of normal".
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { MPS_TO_LPM } from '../lenses/model.ts';
 import { fmtFlow } from '../labels/readings.ts';
@@ -20,14 +20,16 @@ export interface MicroModel {
   P1: number; P2: number; P3: number; P4?: number;
   oxy?: ArrayLike<number>;
   Qs?: { pre: number; sin: number; post: number };
+  /** the healthy patient's flows of the same beds (the Velocity lens colours by the speed against them) */
+  Q0?: { pre: number; sin: number; post: number };
 }
 /** What a lens makes a station print: its quantity and the unit it is in. */
-export type MicroLens = 'pressure' | 'drop' | 'heat' | 'oxygen' | 'flow';
+export type MicroLens = 'pressure' | 'drop' | 'heat' | 'oxygen' | 'flow' | 'velocity';
 export const microLensOf = (lens: string | null | undefined): MicroLens =>
-  lens === 'drop' || lens === 'heat' || lens === 'oxygen' || lens === 'flow' ? lens : 'pressure';
-export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: 'mmHg', heat: 'mmHg', oxygen: '% O₂', flow: 'L/min' };
+  lens === 'drop' || lens === 'heat' || lens === 'oxygen' || lens === 'flow' || lens === 'velocity' ? lens : 'pressure';
+export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: 'mmHg', heat: 'mmHg', oxygen: '% O₂', flow: 'L/min', velocity: '% of normal' };
 /** The widest each prints, so a caption's box holds as the number moves. */
-export const MICRO_WIDEST: Record<MicroLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', oxygen: '100', flow: '0.0' };
+export const MICRO_WIDEST: Record<MicroLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', oxygen: '100', flow: '0.0', velocity: '000' };
 
 const fmt1 = (v: number): string => (Number.isFinite(v) ? (v < 0 && Number(Math.abs(v).toFixed(1)) !== 0 ? '−' : '') + Math.abs(v).toFixed(1) : '—');
 
@@ -49,6 +51,11 @@ export function microNumber(at: MicroAt, lens: MicroLens, m: MicroModel, ref: Ar
     const q = m.Qs?.[BED[at]];
     return typeof q === 'number' && Number.isFinite(q) ? fmtFlow(Math.abs(q) * MPS_TO_LPM) : '—';
   }
+  if (lens === 'velocity') {
+    // the blood's speed against the healthy patient's in the same bed, as the lens colours it (ink.ts: |Qs| / |Q0|; the bed's cross-section is the same, so the flow's ratio is the speed's)
+    const q = m.Qs?.[BED[at]], q0 = m.Q0?.[BED[at]];
+    return typeof q === 'number' && typeof q0 === 'number' && Math.abs(q0) > 1e-9 ? String(Math.round((Math.abs(q) / Math.abs(q0)) * 100)) : '—';
+  }
   return fmt1(m[at]);
 }
 
@@ -57,5 +64,5 @@ export function microNumber(at: MicroAt, lens: MicroLens, m: MicroModel, ref: Ar
 export function microText(at: MicroAt, lens: MicroLens, m: MicroModel, ref: ArrayLike<number> | null, says: boolean, sep = ' '): string {
   const n = microNumber(at, lens, m, ref);
   if (n === '—' || !says) return n;
-  return lens === 'oxygen' ? `${n}${MICRO_UNIT.oxygen}` : `${n}${sep}${MICRO_UNIT[lens]}`;
+  return lens === 'oxygen' || lens === 'velocity' ? `${n}${MICRO_UNIT[lens]}` : `${n}${sep}${MICRO_UNIT[lens]}`;
 }

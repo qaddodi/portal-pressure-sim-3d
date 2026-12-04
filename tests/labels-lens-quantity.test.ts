@@ -38,11 +38,11 @@ test('the lens table: every lens with a key in a unit gives the labels a reading
     if (!want) { assert.equal(readingLensOf(lens), 'pressure', `${lens}: a key with no quantity of its own leaves the pressure`); continue; }
     assert.equal(readingLensOf(lens), want.q, `${lens}: the Anatomy's labels print the ${want.q}`);
     if (KEY_UNIT[lens]) assert.ok(want.unit.startsWith(KEY_UNIT[lens]!), `${lens}: the key names ${KEY_UNIT[lens]}, the labels' quantity is in ${want.unit}`);
-    if (want.q !== 'velocity') {
-      const ml = microLensOf(shownLens('lobule', lens));
-      assert.equal(ml, want.q === 'pressure' ? 'pressure' : want.q, `${lens}: the Lobule's and the Sinusoid's names print the ${want.q}`);
-      assert.ok(MICRO_UNIT[ml].startsWith(want.unit), `${lens}: in ${want.unit}`);
-    }
+    const ml = microLensOf(shownLens('lobule', lens));
+    assert.equal(ml, want.q, `${lens}: the Lobule's and the Sinusoid's names print the ${want.q}`);
+    // (velocity's key says "vs normal", no unit: the micro views print the speed against normal, "84% of normal"; the Anatomy prints the Doppler's cm/s)
+    if (want.q !== 'velocity') assert.ok(MICRO_UNIT[ml].startsWith(want.unit), `${lens}: in ${want.unit}`);
+    else assert.equal(MICRO_UNIT[ml], '% of normal');
   }
 });
 
@@ -82,11 +82,11 @@ test('the Anatomy: a station named for a vessel prints the drop along that vesse
 });
 
 test('the Lobule and the Sinusoid: under every lens the three stations print the quantity the key names', () => {
-  const M = { P1: 15.2, P2: 13.9, P3: 6.1, P4: 5.0, oxy: [0.82, 0.74, 0.58] as [number, number, number], Qs: { pre: 14, sin: 14, post: 16 }, lymph: 0.6, lyProt: 0.8 };
+  const M = { P1: 15.2, P2: 13.9, P3: 6.1, P4: 5.0, oxy: [0.82, 0.74, 0.58] as [number, number, number], Qs: { pre: 14, sin: 14, post: 16 }, Q0: { pre: 20, sin: 14, post: 10 }, lymph: 0.6, lyProt: 0.8 };
   const ref = new Array(NODES.length).fill(0) as number[];
   ref[NI.get('RPV')!] = 7; ref[NI.get('SIN_R')!] = 6; ref[NI.get('CV_R')!] = 6.5;
   const want = {
-    pressure: ['15.2', '13.9', '6.1'], drop: ['1.3', '7.8', '1.1'], heat: ['8.2', '7.9', '0.0'], oxygen: ['82', '74', '58'], flow: ['0.8', '0.8', '1.0'],
+    pressure: ['15.2', '13.9', '6.1'], drop: ['1.3', '7.8', '1.1'], heat: ['8.2', '7.9', '0.0'], oxygen: ['82', '74', '58'], flow: ['0.8', '0.8', '1.0'], velocity: ['70', '100', '160'],
   } as const;
   for (const lens of LENS_IDS) {
     const ml = microLensOf(shownLens('lobule', lens));
@@ -100,6 +100,7 @@ test('the Lobule and the Sinusoid: under every lens the three stations print the
   }
   assert.equal(readingText('P2', M, false, true, true, 'oxygen', null), '74% O₂', 'a saturation says its unit as the zones write theirs');
   assert.equal(readingText('P2', M, false, true, true, 'drop', null), '7.8 mmHg');
+  assert.equal(readingText('P1', M, false, true, true, 'velocity', null), '70% of normal', 'a speed under the "vs normal" key says what it is against');
 });
 
 test('every view that prints a station number reads the lens through the one rule', () => {

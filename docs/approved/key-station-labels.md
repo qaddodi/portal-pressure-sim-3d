@@ -25,7 +25,7 @@ The rule now holds for every lens, in every view that prints a station's number 
 - **Pressure drop:** the pressure lost along the station's vessel, end to end. This is the number the lens colours that vessel by. The vessel is the one the station is named for (`STATION_VESSEL`). Otherwise it is the shown vein through the station that carries the most blood. In the Lobule and the Sinusoid, the portal venule prints the drop into the sinusoids (P1 − P2), the sinusoids print the drop across them (P2 − P3), and the central vein prints the drop to the hepatic vein (P3 − P4).
 - **Congestion:** the pressure above healthy, never below 0 (max(0, P − healthy)). It is counted from the healthy reading of the very number the label prints.
 - **Oxygen and Flow in the Lobule and the Sinusoid (M5):** the saturation (% O₂) and the bed's flow (L/min). If the Zones layer already shows the saturations in the Lobule, the stations keep their pressures, so zone 1's number is never printed twice (Lobule 2 is unchanged).
-- **Velocity in the Lobule and the Sinusoid:** still the pressure, with its mmHg. The model has no single microvascular velocity.
+- **Velocity in the Lobule and the Sinusoid:** the blood's speed against healthy in that bed, as the lens colours it (its key says "vs normal"), for example "84% of normal". No label contradicts its key under any lens.
 - Units follow the one rule. A reading is bare only where the key in force names its unit (`unit-rule.ts` `unitSays`).
 
 Code: `labels/readings.ts` (`dropAt`, `heatAt`, `ReadingLens`), `lobule/lens-reading.ts` (the Lobule and the Sinusoid), and `circuit/CircuitCaptions.tsx` `circuitReading`. Test: `tests/labels-lens-quantity.test.ts`.

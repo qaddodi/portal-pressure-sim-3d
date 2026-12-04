@@ -12,9 +12,9 @@ import { readingText, readingSig } from '../src/scene/lobule/captions.ts';
 import { readings } from '../src/scene/sinusoid/captions.ts';
 import { LYMPH_UNIT } from '../src/ui/charts/fluid/lymph-day.generated.js';
 
-const M = { P1: 14.3, P2: 14.6, P3: 5.7, P4: 4.9, oxy: [0.8, 0.7, 0.55] as [number, number, number], Qs: { pre: 15, sin: 15, post: 18 }, lymph: 0.5, lyProt: 0.88 };
+const M = { P1: 14.3, P2: 14.6, P3: 5.7, P4: 4.9, oxy: [0.8, 0.7, 0.55] as [number, number, number], Qs: { pre: 15, sin: 15, post: 18 }, Q0: { pre: 15, sin: 15, post: 18 }, lymph: 0.5, lyProt: 0.88 };
 const LENSES: (string | null)[] = [...LENS_IDS, 'neutral', 'since', null];
-const hasUnit = (t: string, u: string) => t.endsWith(` ${u}`) || t.endsWith(`~${u}`) || (u === '% O₂' && t.endsWith(u));
+const hasUnit = (t: string, u: string) => t.endsWith(` ${u}`) || t.endsWith(`~${u}`) || ((u === '% O₂' || u === '% of normal') && t.endsWith(u));
 
 for (const presenting of [false, true]) {
   test(`${presenting ? 'on a slide' : 'in free play'}: every lens, every lobule and sinusoid reading says its unit unless the key in force already says it`, () => {
@@ -39,7 +39,7 @@ for (const presenting of [false, true]) {
 }
 
 test('the velocity, flow and unit-less lenses give a pressure its own mmHg (the screenshot: 5.7, 14.6, 14.3 under the velocity key beside 720 lymph)', () => {
-  for (const lens of ['velocity', 'direction', 'origin', 'firstpass']) {
+  for (const lens of ['direction', 'origin', 'firstpass']) {
     assert.equal(pressureSays({ presenting: false, key: null, lens }), true, lens);
     assert.equal(readingText('P3', M, false, true, true), '5.7 mmHg');
   }

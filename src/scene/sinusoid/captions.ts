@@ -9,7 +9,7 @@ import { MARK_GAP, MARK_PX, calloutOf } from './legend.ts';
 /** The numbers the names read (the lobule's model: the pressures at the ends and in the sinusoid, the hepatic lymph and its protein). */
 export interface CapModel extends MicroModel { lymph: number; lyProt: number }
 /** The numbers the names read, out of the lobule's model (the slide's pressures in place: read-model.ts). */
-export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3, P4: m.P4, oxy: m.oxy, Qs: m.Qs, lymph: m.lymph, lyProt: m.lyProt });
+export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3, P4: m.P4, oxy: m.oxy, Qs: m.Qs, Q0: m.Q0, lymph: m.lymph, lyProt: m.lyProt });
 
 /** What the layer needs of the view: its names layout and where a place of the plane (µm along, µm across with y down as the shader has it) is on the canvas. */
 export interface CapView {
