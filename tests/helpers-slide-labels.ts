@@ -1,6 +1,7 @@
 // A label controller on the real camera and the real card plan for ANY slide of ANY deck, in node (no browser): what the figure writes on itself on that slide, on a phone and on a Mac, with the vessels'
 // screen lines, so a test can judge the general rules (no two labels touch, none stands on a vessel, the unit is said alike across the figure). The words card and the data card stand at estimated heights
 // (the plan needs real heights only in a browser), as tests/labels-slice.test.ts has them.
+import type { StentView } from '../src/scene/labels/stent-labels.ts';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { centredKind, planLayout, talkTop, type Plan } from '../src/ui/layout/plan.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
@@ -50,7 +51,7 @@ export interface SlideFigure {
 }
 
 /** The slide at `stop` of a deck, on a screen, with a pressure unit on every reading (as a slide's labels carry it). Null for a view that is not the body figure. */
-export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; organNames?: boolean } = {}): SlideFigure | null {
+export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; organNames?: boolean; stents?: StentView; drawn?: (v: { kind: string; id?: string }) => boolean } = {}): SlideFigure | null {
   const vp = ALL_SCREENS[screen], s = stops[stop]!;
   const pos = { stop, beat: s.kind === 'slide' && (s.slide.vignette || s.slide.question) ? 1 : 0 };
   const v = viewAt(stops, pos, lastSlideShot(stops));
@@ -69,7 +70,8 @@ export function slideFigure(deckId: string, stops: DeckStops, stop: number, scre
   const deps: LabelDeps = {
     now: () => t, project: (p: Vector3, o) => rig.project(p, o), cameraMoving: () => false, free: () => rectToBox(plan.free), view: () => view, vp: () => vp, reversed: () => false,
     words: () => plan.cards.find((c) => c.slot === 'words')?.rect ?? null, blockers: () => blockers, measure,
-    pressure: (n) => 4 + ((n.length * 1.7) % 18), reading: () => null, cathere: () => 0, drawn: (v) => v.kind !== 'collateral' && v.kind !== 'shunt',
+    pressure: (n) => 4 + ((n.length * 1.7) % 18), reading: () => null, cathere: () => 0, drawn: opts.drawn ?? ((v) => v.kind !== 'collateral' && v.kind !== 'shunt'),
+    ...(opts.stents ? { stents: () => opts.stents! } : {}),
     extras: (_n, P) => ({ ...NO_EXTRAS, number: P == null ? null : P.toFixed(1), unit: labelUnit({ selected: false, presenting: true, key: lab.key, unit }) }),
   } as LabelDeps;
   const ctl = new LabelController(deps);

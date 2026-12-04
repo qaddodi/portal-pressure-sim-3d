@@ -39,7 +39,7 @@ test('MM writes a whole number as one and any other with one decimal (2D MM)', (
   assert.equal(MM(10), '10'); assert.equal(MM(9.97), '10'); assert.equal(MM(6.3), '6.3'); assert.equal(MM(5), '5'); assert.equal(MM(5.5), '5.5');
 });
 
-test('a stent says its diameter; its waist and end stenosis follow a line each, and shorten by whole lines, end stenosis first', () => {
+test('a stent says its diameter; its waist and end stenosis follow a line each, and shorten to the end stenosis alone where it has one (his pick, 4 Dec), else to the stent\'s line', () => {
   const none = geoLines('TIPS', { d: 10, waist: null, wLen: 0, sten: null, end: 'distal' });
   assert.deepEqual(none[0]!.map((r) => r.t), ['TIPS', '10', 'mm']); assert.equal(none.length, 1); assert.equal(geoSets(none).length, 1);
   const full = geoLines('TIPS', { d: 10, waist: 6.3, wLen: 3, sten: 5, end: 'distal' });
@@ -47,7 +47,9 @@ test('a stent says its diameter; its waist and end stenosis follow a line each, 
   assert.deepEqual(full[1]!.map((r) => r.t), ['6.3', 'mm', '×', '3', 'cm'], 'the waist is its numbers only');
   assert.deepEqual(full[2]!.map((r) => r.t), ['distal stenosis', '5', 'mm']);
   const sets = geoSets(full);
-  assert.deepEqual(sets.map((s) => s.length), [3, 2, 1], 'the whole; the end stenosis let go; the stent alone');
+  assert.deepEqual(sets.map((s) => s.length), [3, 1], 'the whole; the end stenosis alone');
+  assert.deepEqual(sets[1]![0]!.map((r) => r.t), ['distal stenosis', '5', 'mm']);
+  assert.deepEqual(geoSets(geoLines('TIPS', { d: 10, waist: null, wLen: 0, sten: 3.5, end: 'distal' })).map((s) => s.map((l) => l[0]!.t)), [['TIPS', 'distal stenosis'], ['distal stenosis']]);
   const mid = geoSets(geoLines('DIPS', { d: 9, waist: 6, wLen: 4, sten: null, end: 'distal' }));
   assert.deepEqual(mid.map((s) => s.length), [2, 1]);
 });
@@ -55,8 +57,8 @@ test('a stent says its diameter; its waist and end stenosis follow a line each, 
 test('a stent label is taller for every line it has, and a shorter set is never wider', () => {
   const sets = geoSets(geoLines('TIPS', { d: 10, waist: 6.3, wLen: 3, sten: 5, end: 'proximal' }));
   const s = sets.map((l) => geoSize(l, mac, measure));
-  assert.ok(s[0]!.h > s[1]!.h && s[1]!.h > s[2]!.h, 'each line adds its height');
-  assert.ok(s[0]!.w >= s[1]!.w && s[1]!.w >= s[2]!.w);
+  assert.ok(s[0]!.h > s[1]!.h, 'each line adds its height');
+  assert.ok(s[0]!.w >= s[1]!.w);
 });
 
 test('the lines survive being written as one string and read back (a crossfade compares and keeps the old words)', () => {
