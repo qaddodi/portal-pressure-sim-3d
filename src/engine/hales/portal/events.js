@@ -49,7 +49,7 @@ const DEFS = [
   { id: 'HIGH_SHUNT', on: (m) => m.shuntFraction >= FLOW_CUTS.shuntLarge, off: (m) => m.shuntFraction < FLOW_CUTS.shuntLarge - 0.05, severity: 'caution', anchor: 'TIPS',
     title: 'High portosystemic shunt fraction', detail: `${Math.round(FLOW_CUTS.shuntLarge * 100)}% or more of the splanchnic inflow bypasses the liver: risk of hepatic encephalopathy.` },
   { id: 'LIVER_HYPOPERFUSION', on: (m) => m.liverPerfPct <= FLOW_CUTS.liverSevere, off: (m) => m.liverPerfPct > FLOW_CUTS.liverSevere + 5, severity: 'caution', anchor: 'SIN_R',
-    title: 'Liver hypoperfusion', detail: `Total sinusoidal flow is ${FLOW_CUTS.liverSevere}% of normal or less.` },
+    title: 'Liver hypoperfusion', detail: `The liver's blood flow (hepatic artery and portal vein) is ${FLOW_CUTS.liverSevere}% of normal or less.` },
   { id: 'CAUDATE', on: (m, e) => Qf(e, 'CAUD') > 3 * caudRef(e), off: (m, e) => Qf(e, 'CAUD') < 2.5 * caudRef(e), severity: 'info', anchor: 'CAUD',
     title: 'Caudate lobe drains the liver', detail: 'Its own veins drain directly into the IVC: it is spared and hypertrophies.' },
   { id: 'RA_HIGH', on: (m) => m.ra > 10, off: (m) => m.ra < 9, severity: 'caution', anchor: 'RA',

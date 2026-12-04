@@ -54,10 +54,12 @@ test('Pregnancy: no scope in the first trimester, the first scope in the second 
     const e = b.entries.find((x) => x.evId === id);
     assert.equal(e?.day, egd.day, `${id}: first known at the screening scope, not on the model's clock`);
   }
-  // (from 27 weeks: the climb begins at the turn of the third trimester. Since the course's daily look runs the breath and the beat as every course's does
-  // (hales-engine 8608956, no `still`), the wall index's two-breath mean crosses a day earlier, at 27.9 weeks, against 28.1 held still.)
-  const risk = b.entries.find((e) => e.evId === 'BLEED_RISK' && weekOf(e.day) >= 27);
-  assert.ok(risk, 'the pressure climbs into the third trimester, and that is told');
+  // (from 27 weeks: the climb begins at the turn of the third trimester, and the course's note tells it. The bleed risk no longer comes and goes with it: since his ruling Q3 A
+  // (3 Dec 2026) the varix wall fires it too, and her large varices keep it on from the start through the propranolol, so the climb is told by the note and the HVPG back over 12.)
+  const third = b.entries.find((e) => e.evId === 'COURSE_third');
+  assert.ok(third && weekOf(third.day) >= 27, 'the pressure climbs into the third trimester, and that is told');
+  const late = b.days.filter((d) => weekOf(d.day) >= 30 && weekOf(d.day) < 38).map((d) => d.v.hvpg as number);
+  assert.ok(late.some((h) => h >= 12), `the HVPG is back over 12 in the third trimester (${Math.max(...late)})`);
 });
 
 test('Pregnancy: the screening scope and the third-trimester warning head their own stops, in the chapter of their trimester', async () => {

@@ -11,7 +11,9 @@ import type { CircleShape, LineShape, RectShape, TextShape } from '../src/ui/cha
 
 const short = Object.fromEntries((MENU as { id: string; name: string; short?: string }[]).map((m) => [m.id, m.short ?? m.name]));
 const name = Object.fromEntries((MENU as { id: string; name: string }[]).map((m) => [m.id, m.name]));
-const R = (id: string, ppg: number, liver: number, shunt: number): MenuDot => ({ id, name: name[id]!, short: short[id]!, ppg, liver, shunt });
+// (stent: the treatment puts in a shunt the gradient is read across after, so the 12 stands as its target: ruling Q11 A)
+const STENT = new Set(['tips8', 'tips10', 'mesocaval', 'portocaval']);
+const R = (id: string, ppg: number, liver: number, shunt: number): MenuDot => ({ id, name: name[id]!, short: short[id]!, ppg, liver, shunt, stent: STENT.has(id) });
 const DOTS = [R('propranolol', 15.5, 53.83, 0.528), R('carvedilol', 13.9, 51.63, 0.476), R('pse', 16.8, 57.38, 0.531), R('tips8', 9.5, 30.94, 0.814),
   R('tips10', 8.1, 25.83, 0.848), R('warren', 16.7, 57.41, 0.603), R('mesocaval', 7.5, 26.32, 0.849), R('portocaval', 3.0, 35.68, 0.798)];
 const BASE = { ppg: 17.8, liver: 60.89, shunt: 0.539 };
@@ -65,6 +67,9 @@ test('the cut-offs are marked on their own axes in the warning colour, and a num
     for (const t of grey) assert.ok(Math.abs(t.y - twelve!.y) >= 1.3 * fs - 0.5, `${w}: ${t.s} crowds the 12`);
     assert.ok(!words.some((t) => /^(PPG|Liver) \d+$/.test(t.s)), `${w}: no cut-off tag over the plot`);
     assert.notDeepEqual(twelve!.color, words.find((t) => t.s === '0' || t.s === '5')!.color, `${w}: the 12 is in the warning colour`);
+    // (with no stent on the chart the 12 is no line: the PPG has none before a stent)
+    const none = menuFrame({ ...SPEC, dots: DOTS.filter((d) => !d.stent) }, c).frame.shapes.filter((s): s is TextShape => s.k === 'text');
+    assert.ok(!none.some((t) => t.s === '12' && t.color === twelve!.color), `${w}: no warning 12 without a stent`);
   }
 });
 

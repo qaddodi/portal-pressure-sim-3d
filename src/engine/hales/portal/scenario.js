@@ -62,8 +62,10 @@ export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 export const DRUGS = {
   propranolol: { label: 'Propranolol', hr: 0.8, contr: 0.92, spl: 1.3, sys: 1.0, sin: 1.0, baroHr: 0.4,
     info: 'Nonselective beta-blocker. β1 lowers cardiac output; β2 blockade leaves α-constriction unopposed in splanchnic arterioles, so portal inflow falls.' },
-  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.25, sys: 0.68, sin: 0.9, baroHr: 0.4,
+  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.25, sys: 0.68, sin: 0.9, baroHr: 0.4, gainMax: 2,
     info: 'NSBB with α1 blockade: also lowers intrahepatic (sinusoidal) tone, so HVPG falls more than with propranolol, at the cost of lower MAP.' },
+  // (gainMax: the responder's gain past which carvedilol's portal answer grows no more. Its sinusoidal part lowers the liver's resistance, and past about 2 the output
+  // rose over the untreated patient's (ruling Q1 A); propranolol, with no sinusoidal part, scales on to the gate's 5 (the PREDESCI test's strong responder needs 4.75).)
   // (3 Dec 2026, his ruling Q1 A: a beta-blocker never raises the cardiac output. Carvedilol's `sys` 0.58 and `contr` 0.92 lowered the afterload so far that the
   // output rose 3 % at the usual dose; `contr` 0.82 and `sys` 0.68 keep the 28 Nov fall in mean arterial pressure (C8: 5.9 mmHg, was 6.5) and the HVPG falls, and the output falls a little.)
   // (The baroreflex gives back most of a systemic vasoconstrictor's rise, so `sys` is well above the rise it yields: 5 to 10 mmHg
@@ -143,8 +145,8 @@ export const PRESETS = [
     note: 'HVPG ≥10 mmHg. Collaterals open and small varices appear.' },
   // MASLD cirrhosis with CSPH in an obese patient: part of the intrahepatic resistance sits before the sinusoids (the portal
   // venules and the perisinusoidal scar), so the wedged pressure under-reads the portal pressure. The cirrhosis setting gives the
-  // sinusoidal block and a presinusoidal multiplier of 4 adds the resistance the catheter cannot see: HVPG about 10.5 and PPG about
-  // 14 mmHg (until 15 Nov 2026 the breath moved them, 10.3 to 10.9 and 13.6 to 14.3; the readings are now its means), small varices, no ascites (Baveno VIII 2.5: in MASLD-related cACLD the HVPG may underestimate the true portal gradient).
+  // sinusoidal block and a presinusoidal multiplier of 4 adds the resistance the catheter cannot see: an HVPG just over the CSPH line and a PPG a few mmHg higher, small
+  // varices, no ascites (Baveno VIII 2.5: in MASLD-related cACLD the HVPG may underestimate the true portal gradient). Its readings are the engine's: test/golden.mjs.)
   { id: 'masld-csph', facts: { decompensated: false }, group: 'Sinusoidal', label: 'MASLD cirrhosis, HVPG underestimates', apply: P({ cirrhosis: 0.6, fibrosis: { R: { pre: 4 }, L: { pre: 4 } } }), days: 365,
     summary: 'Obese MASLD cirrhosis with CSPH: part of the resistance is presinusoidal, so the HVPG underestimates the portal pressure gradient by a few mmHg. Small varices, no ascites.',
     note: 'Obese MASLD cirrhosis. HVPG underestimates the portal pressure gradient by a few mmHg. Small varices, no ascites.' },
@@ -157,24 +159,23 @@ export const PRESETS = [
   { id: 'cirr-decomp-tips', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Decompensated cirrhosis + TIPS', apply: P({ cirrhosis: 1, albumin: 2.8, diuretics: true, tips: { on: true, d: 8 } }), days: 540,
     summary: 'Decompensated cirrhosis at full severity with an 8 mm covered TIPS in place for good: the portal pressure falls and the ascites clears, with the hyperdynamic circulation and the low albumin left.',
     note: 'Severity 100% with an 8 mm covered TIPS: portal pressure down, ascites cleared, hyperdynamic circulation remains.' },
-  // (Cirrhosis 0.84, not 0.95: at 0.95 the PPG rested on the red line at 12, 11.8 at the bedside and 12.1 settled, so the tile and the
-  // slides' tables could rate it differently. At 0.84: HVPG 11.1 and PPG 11.2 at the bedside, 11.4 and 11.5 settled, and the portal flow
-  // stays reversed (no higher setting clears 12 at the bedside: 1.0 reads 12.0). ENG-5.)
+  // (Cirrhosis 0.84, not 0.95 (ENG-5, 15 Nov 2026): at 0.95 the PPG rested on the line it then had at 12. The PPG has no line there now (ruling Q11 A, 3 Dec 2026), and 0.84 keeps
+  // the portal flow reversed with the HVPG clear of its lines: test/steady-readings.mjs.)
   { id: 'cirr-hepatofugal', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with reversed portal flow', apply: P({ cirrhosis: 0.84, apShunt: 1, albumin: 2.6, diuretics: true, spontaneous: { C6: true } }), days: 540,
     summary: 'Cirrhosis with raised sinusoidal resistance and arterioportal shunting: the portal vein reverses and drains the liver into collaterals.',
     note: 'Raised sinusoidal resistance plus arterioportal shunting. Portal flow reverses into collaterals.' },
   { id: 'gastric-varix', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with gastrorenal shunt', apply: P({ cirrhosis: 0.9, albumin: 3.0, diuretics: true, spontaneous: { C5: true }, isolatedGV: true }), days: 450,
     summary: 'Isolated fundal varices (IGV1), fed by the short and posterior gastric veins, decompress into the left renal vein through a gastrorenal shunt (the BRTO target); no communication with the coronary vein.',
     note: 'Isolated fundal varices (IGV1) drain through a gastrorenal shunt into the left renal vein: the BRTO target.' },
-  // Compensated cirrhosis with small varices before pregnancy (HVPG about 12); `now` makes her pregnant once the disease
+  // Compensated cirrhosis with small varices before pregnancy (CSPH); `now` makes her pregnant once the disease
   // clock has run, so moving the gestation back to 0 shows her before pregnancy.
   { id: 'pregnancy', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Cirrhosis in pregnancy', apply: P({ cirrhosis: 0.65 }), days: 365, now: { gestation: 24 },
     summary: 'Compensated cirrhosis at 24 weeks of pregnancy. A larger blood volume, a higher cardiac output and splanchnic vasodilation raise portal inflow, so small varices grow large. Move the weeks on the heart card.',
     note: 'Compensated cirrhosis at 24 weeks. Higher blood volume and portal inflow enlarge small varices.' },
-  // (Central-vein resistance 34, not 32: at 32 SOS rested at HVPG 10.2 and PPG 12.1 at the bedside, on both red lines, and read amber or red with
-  // the last tenth (full app review ENG-5, 15 Nov 2026). At 34: about 10.4 and 12.4 at the bedside, 10.9 and 12.7 settled (the slides' states).
-  // No preset rests within 0.3 of a cut-off: tests/steady-readings.test.js.)
-  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 34 }, L: { post: 34 } } }), days: 21,
+  // (Central-vein resistance 37: at 32 (15 Nov, ENG-5) and at 34 (3 Dec, engine review M2) SOS rested on the CSPH line at 10, and its HVPG read amber or red with the last tenth.
+  // No preset rests within 0.3 of a line it is coloured by: test/steady-readings.mjs. Not higher: past 37 the settled state's right hepatic vein, squeezed by the larger
+  // belly, still swings at the TIPS junction and test/junction-table.mjs fails.)
+  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 37 }, L: { post: 37 } } }), days: 21,
     summary: 'Central-vein resistance: high WHVP and HVPG, hepatomegaly, ascites.',
     note: 'Resistance at the central veins. High WHVP and HVPG, hepatomegaly, ascites.' },
   { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } }), days: 60,
@@ -218,7 +219,7 @@ export function forgetPreset(id) {
 const RANGES = {
   cirrhosis: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
   contractility: [0.15, 1.6], tr: [0, 1], pericardial: [0, 1], albumin: [1.5, 5], habrStrength: [0, 2],
-  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], nsbbGain: [0, 2], seed: [0, 2 ** 31],
+  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], nsbbGain: [0, 5], seed: [0, 2 ** 31],
 };
 /** Every numeric parameter's range (test/param-ranges.mjs checks that each numeric default has one; a page's import check reads these). */
 export const PARAM_RANGES = Object.freeze(Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, Object.freeze([...r])])));

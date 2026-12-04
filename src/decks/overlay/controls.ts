@@ -27,7 +27,8 @@ const RESPONSE_DATA: Response = {
     ],
   },
   'carvedilol/start': {
-    gains: [0.3, 0.82, 1.3],
+    // (1.7, was 1.3: since ruling Q1 A (3 Dec 2026) a strong responder's answer is portal only, the blood pressure falling no further than the usual responder's)
+    gains: [0.3, 0.82, 1.7],
     lines: [
       'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the {fact:hvpgfall.ge-10-pct} fall Baveno VIII counts as a response. It is started without an HVPG, so she stays on it.',
       null,

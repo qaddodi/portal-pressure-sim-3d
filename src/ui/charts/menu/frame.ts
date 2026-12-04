@@ -11,13 +11,14 @@ import { measure } from '../measure.ts';
 import { fitHeight, type Shape, type Frame, type TextShape } from '../scene.ts';
 import { cutsOf, fmtTick, leftScale, xAxisRow, xDomain } from '../curve/curve-pure.generated.js';
 import { baseName, dotRadius, ratingTok } from './menu-pure.generated.js';
+import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { curveHeight } from '../curve/frame.ts';
 import { columnLabels, groupMarks, midline, nameLines, type LabelLine, type Placed } from '../dot-labels.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** One treatment's dot: the model's reading for it, in shown units (menuPoints). */
-export interface MenuDot { id: string; name: string; short: string; ppg: number; liver: number; shunt?: number }
+export interface MenuDot { id: string; name: string; short: string; ppg: number; liver: number; shunt?: number; stent?: boolean }
 /** The slide's own reading, the ring: its PPG, the liver's flow and the shunt fraction. */
 export interface MenuBase { ppg?: number | null; liver?: number | null; shunt?: number | null }
 export interface MenuSpec { dots: readonly MenuDot[]; base: MenuBase | null; baseLabel: string; height?: number }
@@ -36,7 +37,9 @@ export function menuGeo(w: number, h: number, f: number, dots: readonly MenuDot[
   const rowH = 1.5 * f, keyH = (two ? 2 : 1) * rowH;
   const foot = 3.1 * f, py = keyH + 0.2 * f, T = py + 1.3 * f, B = Math.max(T + 3 * f, h - foot - 0.2 * f);
   const most = clamp(Math.floor((B - T) / (1.6 * f)) + 1, 3, 7), sL = leftScale('ppg', ys, most, [12]) as { min: number; max: number; ticks: number[] };
-  const pc = (cutsOf('ppg') as Any[]).find((q) => q.rate === 'hi' && q.v > sL.min && q.v < sL.max) ?? null;
+  // (the 12 is the post-TIPS target, never a cut-off before a stent (ruling Q11 A, 3 Dec 2026): it stands among the PPG's numbers only when a treatment on the chart puts a stent in,
+  // whose dot is then read against it, ratingTok; the approved look's place and warning colour, docs/approved/treatment-menu.md)
+  const pc = dots.some((d) => d.stent) && PSG_TARGET > sL.min && PSG_TARGET < sL.max ? { v: PSG_TARGET, rate: 'hi' } : null;
   const lc = (cutsOf('liver') as Any[]).find((q) => q.rate === 'hi' && q.v > x0 && q.v < x1) ?? null;
   const tw = Math.max(...sL.ticks.map((v) => measure(fmtTick(v, 0) as string, f)), pc ? measure(String(pc.v), f, 700) : 0);
   const L = Math.ceil(tw + 14), R = Math.floor(w - 10);
@@ -95,7 +98,7 @@ function drawOnce(spec: MenuSpec, c: ChartCtx, w: number, h: number, f: number, 
 
   // the marks: the dots, the larger under the smaller, then the ring (the patient as he stands)
   const ring = base && Number.isFinite(base.ppg) && Number.isFinite(base.liver) ? { x: X(base.liver as number), y: Y(base.ppg as number), r: Math.max(5, f * 0.45) } : null;
-  const pts = dots.map((d) => ({ d, x: X(d.liver), y: Y(d.ppg), r: dotRadius(d.shunt, f) as number, c: ratingTok(d.ppg) as string }));
+  const pts = dots.map((d) => ({ d, x: X(d.liver), y: Y(d.ppg), r: dotRadius(d.shunt, f) as number, c: ratingTok(d.ppg, !!d.stent) as string }));
   const dotShapes: Shape[] = [...pts].sort((a, b) => b.r - a.r).map((q) => {
     const dl = lk('cv.dot', {}, q.c);
     return { k: 'circle', cx: q.x, cy: q.y, r: q.r, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } } as Shape;

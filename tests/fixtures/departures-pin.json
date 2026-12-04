@@ -1,4 +1,4 @@
 {
   "note": "Written by scripts/gen-engine-departures.mjs: the engine commit the *-3d.json departure records were taken from.",
-  "engine": "fe471d95c0f8b69cb8e12a9cf85ed6a7cdc228f3"
+  "engine": "bc6c2c6abe7cc7bc306e7f397e8f3973285acf8b"
 }

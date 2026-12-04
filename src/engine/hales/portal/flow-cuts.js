@@ -15,7 +15,7 @@ export const FLOW_CUTS = Object.freeze({
   stillRef: 0.3,
   shuntLarge: 0.3,   // share of the liver-bound blood that bypasses the liver: a large shunt from here (the Shunted tile's red, its event), a moderate one from shuntModerate
   shuntModerate: 0.1,
-  liverSevere: 55,   // % of healthy sinusoidal flow: severely low up to here (the Liver flow tile's red, its event), low up to liverLow
+  liverSevere: 55,   // % of a healthy liver's inflow (hepatic artery and portal vein, metrics liverPerfPct): severely low up to here (the Liver flow tile's red, its event), low up to liverLow
   liverLow: 75,
 });
 

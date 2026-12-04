@@ -362,7 +362,7 @@ const DECK_DATA: CopiedDeck = {
    "id": "alcohol",
    "preset": "csph",
    "params": {
-    "cirrhosis": 0.62
+    "cirrhosis": 0.6
    },
    "cam": "liver",
    "data": "tiles",

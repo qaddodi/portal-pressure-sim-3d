@@ -18,7 +18,7 @@ export const METRICS = {
   ppg: { label: 'PPG (PV − IVC)', unit: 'mmHg', get: (m) => m.ppg, digits: 1 },
   pvFlow: { label: 'Portal vein flow', unit: 'L/min', get: (m) => m.pvFlow, digits: 2 },
   liverPerf: { label: 'Liver perfusion', unit: '%', get: (m) => m.liverPerfPct, digits: 0 },
-  sinFlow: { label: 'Sinusoidal flow', unit: '% of normal', get: (m) => m.liverPerfPct, digits: 0 },
+  sinFlow: { label: 'Sinusoidal flow', unit: '% of normal', get: (m) => m.sinPerfPct, digits: 0 },
   portalIn: { label: 'Portal inflow to the liver', unit: '% of normal', get: (m, _e, hm = healthyMetrics()) => (m.pvFlow / hm.pvFlow) * 100, digits: 0 },
   artIn: { label: 'Hepatic artery inflow', unit: '% of normal', get: (m, _e, hm = healthyMetrics()) => (m.arterialIn / hm.arterialIn) * 100, digits: 0 },
   hepLymph: { label: 'Hepatic lymph', unit: 'mL/min', get: (m) => m.ascites.hepLymph, digits: 1 },

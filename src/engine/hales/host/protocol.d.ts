@@ -48,6 +48,8 @@ export interface Metrics {
   hvpg: number; whvp: number; fhvp: number;
   /** L/min through every shunt the HVPG is not read beside (topology.js PSG_SHUNTS); null when none is in */
   stentFlow?: number | null;
+  /** % of a healthy liver's: the flow through the sinusoids (liverPerfPct is the inflow, hepatic artery and portal vein, as imaging reads it) */
+  sinPerfPct?: number;
   /** mmHg: the free hepatic pressure the liver's congestion is read from (the FHVP, never lifted by a made shunt) */
   hvCongest?: number;
   [k: string]: unknown;

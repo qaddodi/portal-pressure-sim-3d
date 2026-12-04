@@ -193,7 +193,10 @@ export function computeMetrics(eng, out = null, opts = null) {
   // (the vitals over a breath, engine.js controllers: what the bar and Readouts show)
   r.vitals = vt;
   r.pvPI = p.pulsatile || eng.beat ? eng.pi.value : null;
-  r.hepaticFlow = hepFlow * 0.06; r.liverPerfPct = (hepFlow / eng.baseHepFlow) * 100;
+  // (The liver's blood flow as perfusion imaging and Doppler measure it: what the hepatic artery and the portal vein bring INTO the liver, over a healthy liver's (his ruling Q5 A,
+  // 3 Dec 2026). It was the flow through the sinusoids, which after a TIPS read 20 to 30%: the arterial blood the buffer sends in partly leaves again backward through the portal
+  // venules to the stent, which the sinusoids' count missed and imaging does not. Without a reversed portal venule the two are the same.)
+  r.hepaticFlow = hepFlow * 0.06; r.liverPerfPct = ((arterialIn + portalIn) / eng.baseHepFlow) * 100; r.sinPerfPct = (hepFlow / eng.baseHepFlow) * 100;
   r.portalIn = portalIn * 0.06; r.arterialIn = arterialIn * 0.06; r.splanchnicIn = splIn * 0.06;
   r.shuntFraction = shuntFraction; r.collateralFlows = collateralFlows;
   // The TIPS's and the DIPS's hydraulics (engine stentState: flow, the pressure across the stent, the waist's velocity and each part's share

@@ -84,7 +84,9 @@ export function eventScale(k: string, vals: readonly (number | undefined)[], tar
   const cuts = cutsIn.filter((c) => c < max).map((c) => {
     const a = rateAt(k, (c - eps) / x), b = rateAt(k, (c + eps) / x);
     return { v: c, rate: ORDER[a ?? ''] !== undefined && ORDER[a!]! >= (ORDER[b ?? ''] ?? -1) ? a : b };
-  }).filter((c) => c.rate && c.rate !== 'ok');
+  }).filter((c) => c.rate && c.rate !== 'ok' && (!pr || c.rate === 'hi'));
+  // (a pressure keeps its red cut-off only; one with none (the PPG before a stent: its 12 is the post-TIPS target, ruling Q11 A) is drawn plain, with no line and no tint)
+  if (pr && !cuts.length) return { min, max, cuts, zones: [] };
   const edges = [min, ...cuts.map((c) => c.v), max];
   const zones = edges.slice(0, -1).map((a, j) => ({ a, b: edges[j + 1]!, rate: rateAt(k, (a + edges[j + 1]!) / 2 / x) })).filter((z) => z.rate === 'mid' || z.rate === 'hi');
   return { min, max, cuts, zones };

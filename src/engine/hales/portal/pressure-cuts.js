@@ -14,6 +14,7 @@
 // `bleed` is the guideline's line in cirrhosis (an HVPG of 12 or more and varices can bleed; Baveno VIII and AASLD 2024), not this model's calibration: the model's
 // varix wall reaches its tear point near HVPG 15, so BLEED_RISK also fires from the wall (events.js, wall-read.js BLEED_WALL_ON; his ruling Q3 A, 3 Dec 2026). Drawn as a
 // faint line and named "Bleed risk" on the Over time chart, never as a colour change of its own.
+import { tenth } from '../core/gap.js';
 export const HVPG_CUTS = Object.freeze({ amber: 5, red: 10, bleed: 12, over: true });
 export const PPG_CUTS = Object.freeze({ amber: 6 });
 /** The gradient across a stent (the PSG) is aimed under this after a TIPS (Baveno VII 1.23, left standing by Baveno VIII): a target beside a stent, never a PPG cut-off before one
@@ -63,7 +64,7 @@ export const sevOfCuts = (cuts, v) => (v >= cuts.red ? 'danger' : pastAmber(cuts
 export const hvpgSev = (v) => sevOfCuts(HVPG_CUTS, v);
 export const ppgSev = (v) => sevOfCuts(PPG_CUTS, v);
 /** A gradient across a stent against the post-TIPS target, as printed to one decimal (the tile's number): 'ok' under PSG_TARGET, 'danger' at it or over. */
-export const psgSev = (v) => (Math.round(v * 10) / 10 < PSG_TARGET ? 'ok' : 'danger');
+export const psgSev = (v) => (tenth(v) < PSG_TARGET ? 'ok' : 'danger');   // (as the reading prints, by the one rounding rule: core/gap.js)
 
 /** The same status as the summary tables and chart marks call it: 'ok', 'mid' (amber), 'hi' (red). */
 export const RATE_OF_SEV = Object.freeze({ ok: 'ok', caution: 'mid', danger: 'hi' });

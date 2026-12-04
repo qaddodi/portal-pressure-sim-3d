@@ -15,6 +15,17 @@ const { ref: REF, misc: MISC } = JSON.parse(readFileSync(new URL('./fixtures/pla
 // (the cut-off lines of the reference are before the plot's edge takes them on: the test reads them from the layout's own list below)
 const CUTS: Record<string, unknown> = {};
 for (const k of ['hp', 'flow', 'csph']) { CUTS[k] = REF[k].cuts; delete REF[k].cuts; }
+// (The 2D planes drew the PPG's 12 as a red line with its number on the y axis. The PPG has no red line before a stent, its 12 being the post-TIPS target only
+// (ruling Q11 A, 3 Dec 2026; tests/plane-ppg-line.test.ts), so those two marks leave the PPG planes' references; everything else stays the 2D's.)
+type Mark = [string, number, number, string?];
+for (const k of ['hp', 'flow', 'cardHp']) {
+  if (REF[k].lines) REF[k].lines = REF[k].lines.filter((l: Mark) => !/^PPG ≥12/.test(l[0]));
+  REF[k].nums = REF[k].nums.filter((n: Mark) => !(n[0] === '12' && n[3] === 'start'));
+}
+// (the PPG's 12 was the horizontal cut-off of both PPG planes; the HVPG's vertical one stays)
+CUTS.hp = (CUTS.hp as number[][]).filter((c) => c[0] === c[2]); CUTS.flow = [];
+// (and with no line at 12 to step aside from, the flow plane's Cirrhosis name sits beside its dot, with no leader)
+REF.flow.names[1] = ['Cirrhosis', 162.4, 125.4, 'start', false];
 
 const summaryOf = (name: string, points: PlanePoint[], W: number, H: number, fs: number) => {
   const L = planeLayout({ plane: planeOf(name)!, W, H, fs, points });

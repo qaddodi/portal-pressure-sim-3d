@@ -10,6 +10,7 @@ whose card said the iPhone reads "Embolization · DSRS" for the pair at 57%.
 - **Two results on one spot are one place, named once** ("TIPS, 10 mm · Mesocaval shunt"; groupMarks).
 - **Full names when they all stand clear, else the short ones** (Embolization, Mesocaval, Portocaval, DSRS); a card too narrow even for those grows the chart a little (up to 30%), never shrinking a word.
 - **Cut-offs on their own axes:** the PPG's 12 among the PPG's numbers and the liver's 55 among the liver's, in the warning colour; a grey number they would crowd steps aside. No tag over the plot.
+  - (3 Dec 2026, his ruling Q11 A: the 12 is the post-TIPS target, never a cut-off before a stent. It stands only when a treatment on the chart puts a stent in, and only a stent's dot is red at 12 or over; a dot with no stent is never red.)
 - **The shaded panel holds the plot, the axis, its numbers and its name.**
 
 ## The root causes it fixed, for every chart
