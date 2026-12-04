@@ -102,7 +102,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     shapes.push({ k: 'band', top: [x0, line[2 * q + 1]!, x1, line[2 * q + 3]!], bottom: [x0, G.Z, x1, G.Z], fill: [col[0], col[1], col[2], fillK] });
   }
 
-  // The red blocks, over the fill and under the line: a tint, bold diagonal stripes clipped to the block, and the block's own outline.
+  // The blocks, over the fill and under the line: a tint, bold diagonal stripes clipped to the block, and the block's own outline, all in neutral ink (C-08).
   const bg = lk('card.hatch.bg'), st = lk('card.hatch.stripe'), bk = lk('prof.blk');
   for (let i = 0; i < NS; i++) {
     const op = view.blk[i]!;

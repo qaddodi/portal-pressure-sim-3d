@@ -4,6 +4,7 @@ import type { ChartCtx } from '../charts/Chart.tsx';
 import { contrast, type Rgba } from '../charts/colour.ts';
 import { measure } from '../charts/measure.ts';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
+import { M as SHELL } from '../shell/metrics.ts';
 import type { Palette } from '../charts/palette.ts';
 import { HVPG_CUTS } from '../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../engine/hv-flag.ts';
@@ -78,6 +79,39 @@ export const KEEP: readonly LaneId[] = ['hvpg', ...ORDER.filter((id) => id !== '
 export const ROW_H = 17, MED_H = 24, AXIS_H = 24, GAP = 22;
 /** the strip at the top of each lane that holds its title: the lines are drawn below it, so a title never sits on a curve */
 export const TITLE_H = 20;
+
+/** The area under a volume's line: its alpha at the line and at the foot (the six 7% bands it replaces stacked to about 35% at the line and 7% at the foot). */
+export const AREA_ALPHA = { top: 0.35, foot: 0.04 } as const;
+type Grid = Extract<Shape, { k: 'grid' }>;
+/** a band of colour smooth in height, across [x0, x1]: `stops` from the foot up (value, colour with its alpha), blended between on the GPU (one grid, two columns) */
+export function vWash(x0: number, x1: number, Y: (v: number) => number, max: number, stops: readonly (readonly [number, Rgba])[]): Grid {
+  const at = (v: number): Rgba => {
+    const i = stops.findIndex(([sv]) => sv >= v);
+    if (i <= 0) return stops[Math.max(0, i)]![1];
+    const [va, ca] = stops[i - 1]!, [vb, cb] = stops[i]!, t = vb > va ? (v - va) / (vb - va) : 1;
+    return [ca[0] + (cb[0] - ca[0]) * t, ca[1] + (cb[1] - ca[1]) * t, ca[2] + (cb[2] - ca[2]) * t, ca[3] + (cb[3] - ca[3]) * t];
+  };
+  const vs = [0, ...stops.map(([v]) => v).filter((v) => v > 0 && v < max), max];
+  const ys: number[] = [], cs: number[] = [];
+  for (let i = 0; i < 2; i++) for (const v of vs) { ys.push(Y(v)); cs.push(...at(v)); }
+  return { k: 'grid', rows: vs.length, xs: [x0, x1], ys, cs };
+}
+/** the HVPG lane's zone wash: green to 5, green to amber to 10, amber to red to the bleeding cut, red above; its alpha rising with it (the 40 bands' own values, now joined smoothly) */
+export function hvpgWash(pal: Palette): (readonly [number, Rgba])[] {
+  const k = 1.6, ok = pal.tok('ok'), am = pal.tok('caution'), red = pal.tok('danger');
+  return [[0, pal.alpha(ok, 0.08 * k)], [HVPG_CUTS.amber, pal.alpha(ok, 0.08 * k)], [HVPG_CUTS.red, pal.alpha(am, 0.12 * k)], [HVPG_CUTS.bleed, pal.alpha(red, 0.16 * k)], [1e9, pal.alpha(red, 0.16 * k)]];
+}
+/** a bar that fades out to its right end: `c` at x0, nothing at x1, smooth between (one grid) */
+export function hFade(x0: number, x1: number, y: number, h: number, c: Rgba): Grid {
+  const c0 = [...c], c1 = [c[0], c[1], c[2], 0];
+  return { k: 'grid', rows: 2, xs: [x0, x1], ys: [y, y + h, y, y + h], cs: [...c0, ...c0, ...c1, ...c1] };
+}
+/** the area under a line down to `base`, `col` at `a.top` alpha at the line fading to `a.foot` at the foot, one column a point of the line */
+export function areaFade(pts: readonly number[], base: number, col: Rgba, a: { top: number; foot: number }): Grid {
+  const xs: number[] = [], ys: number[] = [], cs: number[] = [];
+  for (let i = 0; i < pts.length; i += 2) { xs.push(pts[i]!); ys.push(pts[i + 1]!, base); cs.push(col[0], col[1], col[2], col[3] * a.top, col[0], col[1], col[2], col[3] * a.foot); }
+  return { k: 'grid', rows: 2, xs, ys, cs };
+}
 
 const OWN_TOKEN: Readonly<Record<string, string>> = { shunt: 'ot-shunt', lsm: 'ot-lsm', asc: 'ot-asc', 'tr-sv': 'origin-spleen', 'tr-smv': 'origin-smv' };
 /** a measure's colour, and its ink for words (the palette's `-ink` twin where it has one; the shunt and the origin colours are the figure's own) */
@@ -422,7 +456,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
 
   // a darker rounded panel behind each lane, its own and without an outline (owner, 24 Nov: "p2 but without outlines"); the last one also holds the day axis
   const panel = pal.dark ? pal.alpha([0, 0, 0, 1], 0.38) : pal.alpha(pal.tok('text'), 0.045), padP = Math.min(4, gap / 2 - 1);
-  geoLanes.forEach((g, i) => { const y0 = g.t - padP, y1 = i === geoLanes.length - 1 ? bottom + axH - 2 : g.t + g.h + padP; shapes.push({ k: 'rect', x: 0, y: y0, w: W, h: y1 - y0, r: 14, fill: panel }); });
+  geoLanes.forEach((g, i) => { const y0 = g.t - padP, y1 = i === geoLanes.length - 1 ? bottom + axH - 2 : g.t + g.h + padP; shapes.push({ k: 'rect', x: 0, y: y0, w: W, h: y1 - y0, r: SHELL.rInner, fill: panel }); });   // (the inner corner, 10 px: corners are 6, 10 and 16, I-11 4 Dec)
   // the words an event line must pass behind, collected as they are set (the event lines are drawn after them)
   const blocks: { b: Block }[] = [];
   const fsH = fs * 0.85, fsD = fs * 0.3;
@@ -434,15 +468,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   const cutWords: { g: (typeof geoLanes)[number]; cy: number; y0: number; s: string; ink: Rgba }[] = [];
   for (const g of geoLanes) {
     const Y = (v: number) => g.t + g.h - v / g.s.max * (g.h - TITLE_H);
-    if (g.s.zone) {
-      const N = 40;
-      for (let i = 0; i < N; i++) {
-        const v0 = i / N * g.s.max, v1 = (i + 1) / N * g.s.max, v = (v0 + v1) / 2;
-        const a = v < HVPG_CUTS.amber ? 0.08 : v < HVPG_CUTS.red ? 0.08 + (v - HVPG_CUTS.amber) / (HVPG_CUTS.red - HVPG_CUTS.amber) * 0.04 : v < HVPG_CUTS.bleed ? 0.12 + (v - HVPG_CUTS.red) / (HVPG_CUTS.bleed - HVPG_CUTS.red) * 0.04 : 0.16;
-        const col = v < HVPG_CUTS.amber ? pal.tok('ok') : v < HVPG_CUTS.red ? pal.mix('srgb', pal.tok('ok'), 100 - (v - HVPG_CUTS.amber) / (HVPG_CUTS.red - HVPG_CUTS.amber) * 100, pal.tok('caution'), (v - HVPG_CUTS.amber) / (HVPG_CUTS.red - HVPG_CUTS.amber) * 100) : pal.tok('danger');
-        shapes.push({ k: 'rect', x: L, y: Y(v1), w: plotW, h: Y(v0) - Y(v1), fill: pal.alpha(col, a * 1.6) });
-      }
-    }
+    // the zone wash, green to red: one smooth blend on the GPU between its stops (rule 5, no visible tone steps; it was 40 bands with a hard edge at 10, I-07 4 Dec); the CSPH cut line at 10 marks the edge
+    if (g.s.zone) shapes.push(vWash(L, L + plotW, Y, g.s.max, hvpgWash(pal)));
     for (const t of fitTicks(g.s.ticks, g.s.max, g.h - TITLE_H, fs * 1.35)) {
       shapes.push({ k: 'line', x1: L, y1: Y(t), x2: W - R, y2: Y(t), pen: pen(hair, 1) });
       // (a lane's 0 is said only on the last lane, and there only while it clears the axis words under it: 3 Dec audit #12, an upright iPad's "0" sat on "Day 0")
@@ -505,7 +532,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const xa = Math.max(L, X(s.from)), xb = s.to == null ? W - R : Math.min(W - R, X(s.to)), open = s.to == null;
       const fadeW = open ? Math.min(220, (xb - xa) * 0.22) : 0;
       shapes.push({ k: 'rect', x: xa, y: y0 + 15, w: Math.max(2, xb - xa - fadeW), h: 4, r: 2, fill: pal.alpha(ink2, 0.8) });
-      for (let k = 0; k < (fadeW > 0 ? 24 : 0); k++) { const fx = xb - fadeW + k * fadeW / 24; shapes.push({ k: 'rect', x: fx, y: y0 + 15, w: fadeW / 24, h: 4, fill: pal.alpha(ink2, 0.8 * (1 - (k + 0.5) / 24)) }); }
+      // (a medicine still running fades out to the right edge in one smooth blend, never in steps: I-07 4 Dec)
+      if (fadeW > 0) shapes.push(hFade(xb - fadeW, xb, y0 + 15, 4, pal.alpha(ink2, 0.8)));
       if (X(s.from) >= L) shapes.push({ k: 'line', x1: X(s.from), y1: y0 + 10, x2: X(s.from), y2: y0 + 24, pen: pen(ink2, 1.5) });
       if (s.to != null && X(s.to) <= W - R) shapes.push({ k: 'line', x1: X(s.to), y1: y0 + 10, x2: X(s.to), y2: y0 + 24, pen: pen(ink2, 1.5) });
       const tx = Math.max(L + 2, X(s.from) + 5);
@@ -654,7 +682,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
       const cp = capPoints(pts, plotW);
       if (fill && cp.length >= 4) {
         const base = Y(0);
-        for (let k = 0; k < 6; k++) { const f = (k + 1) / 6, mid: number[] = []; for (let i = 0; i < cp.length; i += 2) mid.push(cp[i]!, cp[i + 1]! + (base - cp[i + 1]!) * f); shapes.push({ k: 'band', top: cp, bottom: mid, fill: pal.alpha(col, 0.07) }); }
+        // (the area under a volume: strongest at the line, fading to the foot in one smooth blend, the same weight the six stacked bands gave, without their terraces: I-07 4 Dec)
+        shapes.push(areaFade(cp, base, col, AREA_ALPHA));
       }
       if (cp.length >= 4) shapes.push({ k: 'path', pts: cp, pen: pen(col, 2.2, { cap: 'round', join: 'round' }) });
       else if (cp.length === 2 && one) shapes.push({ k: 'circle', cx: cp[0]!, cy: cp[1]!, r: 4, fill: col });   // (one day only: where the reading stands)

@@ -52,7 +52,7 @@
 .pz-stop > .pz-step, .pz-stop .pz-step { margin-inline-end: 0; padding-inline-end: 0; }
 .ms-fill { display: none; }
 .ms-dot b { color: var(--text-3); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease); }
-.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-dot b { color: var(--accent-ink); }
+.mon-steps li:is([data-state="now"], [data-state="done"]) .ms-dot b { color: var(--text); }
 .mon-steps li[data-state="now"] { color: var(--text); font-weight: 600; }
 .instr-tab[data-slot="1"]::after, .instr-tab[data-slot="2"]::after { width: auto; height: auto; top: -2px; right: 1px; border-radius: 0; background: none; color: var(--accent-ink); font: 600 var(--t-cap)/1 var(--ui); font-variant-numeric: tabular-nums; }
 /* (a narrow tab row, 2D app-08: the numeral sits lower and nearer the edge and its type is the 12 px chip face, moved here from app-08-cards.css so it stays above the rule it narrows: same layer, one more class) */

@@ -183,3 +183,5 @@ R5 must not change an approved look as a side effect. These rules are back at th
 - `context-menu.css` `.fcm-name` 17 px, `.fcm-row` 14 px, the touch sheet's `.fcm-name` 20 px (`context-menu.md`).
 - `app-10-thumb-dock.css` `.nb-views :is(#viewSeg, #stainSeg) button`: 14 px (`--fs-14`), the words the approved pill widths are measured on (`stain-pill.md`).
 Every other rule in the log above has no approved sheet naming it and keeps R5's mapping.
+
+**Slide-card chart words (4 Dec 2026, his overnight rule A; I-15):** a chart on a slide card on a Mac or an iPad draws its words at the live screen's data size (`typeFor(w, h).data`, the tiles' size beside it), capped at 16 px and never under `chartType()` (`charts/type.ts slideType`). A phone keeps `chartType()`. The Tests card (`toolType`), full-screen panels (`panelType`), Over time and a printed chart are unchanged. `tests/chart-head-rules-4dec.test.ts`.

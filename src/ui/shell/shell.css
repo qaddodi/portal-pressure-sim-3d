@@ -77,7 +77,7 @@
 .sh-toast b { font-weight: 600; }
 .sh-toast-more { font-weight: 400; color: var(--text-2); }
 .sh-toast[data-swap] > span { opacity: 0; }   /* a second note's words: the old fade out, then the new fade in (Toast.tsx) */
-.sh-toast[data-tone="bad"] b { color: var(--danger); }   /* red only when it failed and you must act */
+.sh-toast[data-tone="bad"] b { color: var(--danger-ink); }   /* red only when it failed and you must act */
 .sh-toast-time { position: absolute; left: var(--r-card); right: var(--r-card); bottom: 0; height: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); transform-origin: left center; pointer-events: none; }
 .sh-toast-act { flex: none; font: inherit; font-weight: 600; color: var(--accent); min-height: 34px; margin: -8px 0; padding: 0 2px 0 12px; border: 0; background: transparent; cursor: pointer; white-space: nowrap; }
 
@@ -93,7 +93,7 @@
 .sh-imp { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--r-inner); border: 1px solid var(--edge); background: var(--bg); color: var(--text); font: 400 var(--t-body) / 1.35 var(--ui); }
 .sh-field-in { margin: 0 0 18px; }
 .sh-imp { display: block; margin: 12px 0 14px; resize: none; font: 400 var(--t-lab) / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.sh-err { margin: 0 0 12px; color: var(--danger); font: 600 var(--t-body) / 1.35 var(--ui); }
+.sh-err { margin: 0 0 12px; color: var(--danger-ink); font: 600 var(--t-body) / 1.35 var(--ui); }
 .sh-imp-pick { justify-content: flex-start; }
 
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */

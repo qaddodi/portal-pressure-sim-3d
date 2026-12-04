@@ -51,7 +51,7 @@ export const PROFILE = {
   // 7130, 2280 .ppf-axis
   'prof.axis': { base: { stroke: tok('axis'), width: 1 }, when: [[CELL, { width: max(px(1), em(0.075)) }]] },
   // 7133 .ppf-blk: the red block (the hatching is the piece's fill attribute)
-  'prof.blk': { base: { stroke: tok('danger'), width: 1.2, strokeOpacity: 0.7 } },
+  'prof.blk': { base: { stroke: tok('text'), width: 1.2, strokeOpacity: 0.45 } },   // (the block's outline: neutral ink, C-08 4 Dec)
   // 7138, 2279 .ppf-brace path / 7139 text: the sinusoidal brace
   'prof.brace.path': {
     base: { fill: 'none', stroke: tok('text-3'), width: 1.5, cap: 'round', join: 'round' },

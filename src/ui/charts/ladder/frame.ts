@@ -28,7 +28,7 @@ export function stripFrame(fp: Fp | null | undefined, healthy: Fp | null | undef
   const shapes: Shape[] = [];
   // the zones' tints, a hair apart, across the line's full height
   L.zones.forEach(([x0, ww], k) => shapes.push({ k: 'rect', x: x0, y: 0, w: ww, h: L.h, r: 4, fill: lk(ZONE_LOOK[k]!).fill }));
-  // each block on its station's column, behind the line and the readings: the faint red tint, the stripes, the outline
+  // each block on its station's column, behind the line and the readings: the faint ink tint, the stripes, the outline (neutral ink, C-08)
   const bg = lk('card.hatch.bg'), st = lk('card.hatch.stripe'), blk = lk('prof.blk');
   for (const [x0, x1] of L.blocks) {
     const bw = x1 - x0, r = Math.min(4, bw / 2);

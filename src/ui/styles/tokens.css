@@ -139,7 +139,7 @@
   --albumin-line: rgba(120, 64, 0, .5); --pz-albumin: var(--albumin); --pz-hepatocyte: #C58B5C;
   --dye-icon: #7fae16;
   /* timeline time-lapse, and a wrong answer in the exam review */
-  --lapse: var(--caution); --exam-no: var(--danger);
+  --lapse: var(--text); --lapse-ink: var(--text); --exam-no: var(--danger);
   /* catheter's contact shadow (the device materials, --dev-*, are per look: src/ui/theme-tokens.js), FibroScan probe, Doppler mode chips */
   --cath-shadow: rgba(10, 14, 22, .55);
   --fibroscan-halo: rgb(22, 12, 9);   /* the FibroScan reading's outline: the map's darkest tone, solid */
@@ -441,7 +441,6 @@
   --albumin: #E39A1E;
   --tour-portal: #B8326F;
   --tour-sys: #3F7FCB;
-  --lapse-ink: #8a5200;
   --collagen: rgb(237, 222, 186);
   --lz-field-sin-pale: var(--collagen);
   --lz-septum: rgb(206, 178, 130);
@@ -714,7 +713,6 @@
   --sv-hepatocyte: #E3B2A9;
   --tour-portal: #E06AA2;
   --tour-sys: #79AEEF;
-  --lapse-ink: #f2b45a;
   --collagen: rgb(199, 186, 153);
   --lz-field-sin-pale: #2E1A26;
   --lz-septum: rgb(199, 186, 153);
@@ -791,7 +789,6 @@
   --danger-ink: color-mix(in srgb, var(--danger) 80%, var(--text));
   --critical-ink: color-mix(in srgb, var(--critical) 80%, var(--text));
   --on-caution: #FFFFFF;
-  --lapse-ink: #744500;
   --stage-bg: #DDD0B9;
   --vg-keep: 80%;
   --vg-tint: #5A3C19;

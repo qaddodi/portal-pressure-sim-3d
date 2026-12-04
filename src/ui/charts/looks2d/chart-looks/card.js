@@ -29,11 +29,12 @@ const STEP = Array.from({ length: 32 }, (_, i) => [{ i: String(i) }, { ease: { o
 
 export const CARD = {
   // ── the block's hatching and the rail's block (shared with the pressure ladder, tool-profile.js) ──
-  // 2082 .pz-hb: the faint red tint under the stripes; 2083 .pz-hs: the bold stripes
-  'card.hatch.bg': { base: { fill: mix('srgb', tok('danger'), 10, 'transparent') } },
-  'card.hatch.stripe': { base: { fill: tok('danger'), fillOpacity: 0.55 } },
-  // 2534 .pzs-drop: the rail's block, outlined in red; it fades with its card (surface ease)
-  'card.drop': { base: { stroke: tok('danger'), width: 1.2, strokeOpacity: 0.7, ease: { opacity: ease('surface') } } },
+  // 2082 .pz-hb: the faint tint under the stripes; 2083 .pz-hs: the bold stripes. Neutral ink, as the crit hatch (crit.js 'crit.hatch', text at 30%): red is for failure only
+  // (HUMANIZED colour roles; his Tests chart "no red bar", tests-pressure-chart.md; C-08 4 Dec)
+  'card.hatch.bg': { base: { fill: mix('srgb', tok('text'), 6, 'transparent') } },
+  'card.hatch.stripe': { base: { fill: tok('text'), fillOpacity: 0.3 } },
+  // 2534 .pzs-drop: the rail's block, outlined in the same ink; it fades with its card (surface ease)
+  'card.drop': { base: { stroke: tok('text'), width: 1.2, strokeOpacity: 0.45, ease: { opacity: ease('surface') } } },
   // ── the still column (2138-2158) ──
   'card.root': NONE,
   'card.g': NONE,

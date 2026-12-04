@@ -100,9 +100,9 @@
 .endo[data-beside] > .endo-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--sp-3); }
 .endo-corner { font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); transition: color var(--d-small) var(--ease); }
 .endo-corner-l { color: var(--text); }
-.endo-corner-l[data-sev="caution"] { color: var(--caution); }
+.endo-corner-l[data-sev="caution"] { color: var(--caution-ink); }
 .endo-corner-r { color: var(--text-3); }
-.endo-corner-r[data-sev="danger"] { color: var(--danger); }
+.endo-corner-r[data-sev="danger"] { color: var(--danger-ink); }
 .endo-stage > .endo-corner-l { justify-self: end; text-align: right; }
 .endo-stage > .endo-corner-r { justify-self: start; text-align: left; }
 .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 var(--sp-1); }

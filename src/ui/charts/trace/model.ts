@@ -5,10 +5,13 @@
 // a word's width comes from the Inter advances (measure.ts), as 2D's glyph-measure does.
 import { measure } from '../measure.ts';
 import { traceWhen } from '../../tests/copied/trace-labels.copied.js';
+import { READING_COLOUR } from '../plot/reading-colours.generated.js';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-/** The wedged pressure's colour on the charts that draw it against the portal pressure (here and the parameter curve). */
-export const WEDGE_C = '--s7';
+/** The wedged pressure's colour on the charts that draw it against the portal pressure: READING_COLOUR's whvp, as everywhere else it is printed (L13; it wore the HVPG's violet, C-03 4 Dec). */
+export const WEDGE_C = READING_COLOUR.whvp;
+/** The HVPG's colour (the band between the WHVP and the FHVP, its row of readings): READING_COLOUR's hvpg. */
+export const HVPG_C = READING_COLOUR.hvpg;
 export const LINES = [['pv', 'PV', '--tr-pv'], ['whvp', 'WHVP', WEDGE_C], ['fhvp', 'FHVP', '--text-3']] as const;
 export const tokName = (v: string) => v.replace(/^--/, '');
 export const textW = (t: string, f: number, wt = 600) => measure(t, f, wt);

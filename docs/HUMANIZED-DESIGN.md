@@ -149,8 +149,8 @@ Every slider is the one row of `src/ui/controls/SliderRow.tsx`: name, a 140 px t
 ## Colour roles (Mohammad, 3 Dec 2026, R9 mock A)
 
 - **Accent** (blue): text actions, values you set (a slider, a switch), links and focus.
-- **Ink** (`--text`): the primary button, time and progress (the case bar's rail, the Chart's crosshair, a procedure's step rail, From readings' progress, `.progress`, the time-lapse bar, the action card's meter, Over time's stays and medicines, Compare's change column; round 2, 3 Dec).
+- **Ink** (`--text`): the primary button, time and progress (the case bar's rail, the Chart's crosshair, a procedure's step rail, From readings' progress, `.progress`, the time-lapse bar, the action card's meter, Over time's stays and medicines, Compare's change column; round 2, 3 Dec), and a change wherever it is printed or marked, the time-lapse, the TIPS figure's stent bracket (round 3, 4 Dec).
 - **A chart series** wears its reading's colour (READING_COLOUR), never the accent.
-- **Red**: failure only.
+- **Red**: failure only (a blocked level is a neutral ink hatch, 4 Dec). Words wear a status colour's `-ink` twin. The rules are checked over every stylesheet and chart look: `tests/colour-roles-everywhere.test.ts`.
 
 Reference and rejected options: `docs/approved/colour-roles.md`.

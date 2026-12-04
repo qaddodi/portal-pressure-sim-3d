@@ -6,6 +6,7 @@ import { tokensOfLook } from './looks2d/theme-tokens.js';
 import { parseCssColor } from './looks2d/css-color.js';
 import { mix, parseColour, withAlpha, type Rgba } from './colour.ts';
 import { pressureViolet, pressureWine } from '../../scene/lenses/pressure-ramp.ts';
+import { LENS_SHARED } from '../../scene/lenses/tokens.copied.ts';
 
 export interface Palette {
   look: LookId;
@@ -69,6 +70,9 @@ export function paletteOf(id: LookId): Palette {
     'vein-portal': parseColour(l.portal), 'vein-systemic': parseColour(l.systemic),
     // the pressure ramp's 12 and 20 mmHg stops as flat colours (the HVPG against PPG plane's violet and wine zones): the same stops as the vessels wear (scene/lenses/pressure-ramp.ts), never a second typed copy
     'ramp-violet': parseColour(pressureViolet(id)), 'ramp-wine': parseColour(pressureWine(id)),
+    // the splenic vein's and the SMV's chart colours are the figure's origin colours, one value in every look (tokens.css --tr-sv: var(--origin-spleen), --tr-smv: var(--origin-smv);
+    // LENS_SHARED.origin is SMV, IMV, splenic vein, artery, systemic): read from there, never a second typed copy (I-06, 4 Dec)
+    'tr-sv': parseColour(LENS_SHARED.origin[2]), 'tr-smv': parseColour(LENS_SHARED.origin[0]),
   };
   // the tints beside the surface keep the 2D app's distance from it, measured from the 3D card toward the 3D text
   for (const n of ['surface-2', 'surface-3', 'border', 'border-strong'] as const) {

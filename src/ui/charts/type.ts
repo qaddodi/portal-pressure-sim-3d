@@ -21,6 +21,18 @@ export function chartType(d: DeviceClass): ChartType {
   return { sm, val: Math.round(sm * 1.7), name: Math.round(sm * 1.25) };
 }
 
+/** The most a slide card's chart words grow to (px): a chart's plot gives room to its words, so they follow the screen's data size only up to here (I-15). */
+export const SLIDE_SM_CAP = 16;
+/** A chart on a slide card (2D `.pz`) on a Mac or an iPad draws its words at the live screen's data size, the size of the tiles beside it, not the representative screen's: 13.6 px ticks beside
+ *  18 px data read as fine print on the Mac and iPad he presents from (I-15, 4 Dec, his overnight rule A; type.md). Capped at SLIDE_SM_CAP; never under `chartType`. A phone keeps
+ *  `chartType` (its data size is the representative one already, and its cards are fitted to it). */
+export function slideType(w: number, h: number, d: DeviceClass): ChartType {
+  const base = chartType(d);
+  if (d === 'phone-portrait' || d === 'phone-landscape') return base;
+  const sm = Math.max(base.sm, Math.min(SLIDE_SM_CAP, Math.round(typeFor(w, h).data * 10) / 10));
+  return { sm, val: Math.round(sm * 1.7), name: Math.round(sm * 1.25) };
+}
+
 /** A chart in a full-screen panel (2D `.pz-panel`: the plane, the walls, the six ladders) draws in the panel's own caption size, the live screen's (2D `--s-cap`, `clamp(12px, 1.733 pzh, 21px)`), not the
  *  representative screen's: on a 1170 px high Mac that is 20 px, where `chartType` gave the 13 px of a 1280 by 800 window and the words looked tiny under a card that took the whole screen
  *  (Mohammad, 20 Nov). A stacked screen keeps `base`, which is already its own scale. Never under `base`. */

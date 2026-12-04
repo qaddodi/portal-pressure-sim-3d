@@ -16,3 +16,7 @@ Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its 
   Why it was offered: an estimated, unmeasured 0.5 to 1.5 ms a frame on iPhone Pro / Pro Max (1 to 2 ms on a Mac in Chrome), only while the figure moves.
   What it would have changed: page text under a card shown sharp through the tint, and the blurred patch a frame behind the card's edge during glides and zoom.
   Mock: project files `mocks/2026-12-04-gpu-glass/` (gpu-glass-sheet.png, README.md). Do not rebuild it without his say.
+
+## Words on glass (4 Dec 2026, his overnight rule A; C-05)
+- The glass is unchanged (66 percent, 22 px). Only the third ink on a glass box (and the slide pill's face) is deeper in the dark looks: `--glass-ink-3`, the third ink a fifth of the way to the text ink, 4.8 : 1 over the darkest organ under the frost (it was 4.0 in Dark and Navy). The light looks keep their third ink. `src/ui/glass.css`; `tests/colour-roles-everywhere.test.ts`.
+- Rejected: raising the frost to about 74 percent (B), which departs from this sheet.

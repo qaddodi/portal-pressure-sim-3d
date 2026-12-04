@@ -80,8 +80,9 @@ export const STENT = {
   'tf.line': { base: { fill: 'none', stroke: tok('text'), width: 1.8, cap: 'round', join: 'round' } },
   'tf.area': { base: { fill: mix('srgb', tok('text'), 5, 'transparent'), stroke: 'none' } },
   'tf.dot': { base: { fill: tok('text'), stroke: tok('surface'), width: 1.5 } },
-  'tf.brk.stent': { base: { fill: 'none', stroke: tok('accent'), width: 1.4, cap: 'butt', join: 'miter' } },
+  // (the stent's bracket and its name are ink: the stent is not a value you set on this chart; colour roles, C-07 4 Dec)
+  'tf.brk.stent': { base: { fill: 'none', stroke: tok('text'), width: 1.4, cap: 'butt', join: 'miter' } },
   'tf.brk.ppg': { base: { fill: 'none', stroke: tok('text'), width: 1.4, cap: 'butt', join: 'miter' } },
-  'tf.lab.stent': { base: { fill: tok('accent-ink'), weight: 600, halo, baseline: 'central' } },
+  'tf.lab.stent': { base: { fill: tok('text'), weight: 600, halo, baseline: 'central' } },
   'tf.lab.ppg': { base: { fill: tok('text'), weight: 600, halo, baseline: 'central' } },
 };

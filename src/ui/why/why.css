@@ -13,8 +13,9 @@
 .why-row .lab { color: var(--text-2); overflow-wrap: anywhere; }
 .why-row .bar { position: relative; height: 8px; }
 .why-row .bar::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--edge); }
-.why-row .bar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
-.why-row .bar i[data-k="up"] { background: var(--danger); } .why-row .bar i[data-k="other"] { background: var(--text-3); }
+/* (a part of the change is ink whichever way it goes: the bar's side of the centre line tells the way, colour roles round 2) */
+.why-row .bar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--text-2); }
+.why-row .bar i[data-k="other"] { background: var(--text-3); }
 .why-row .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .why-note { margin: 2px 0 0; font: 400 var(--t-lab) / 1.4 var(--ui); color: var(--text-2); }
 /* (the formula in Inter with even figures: the two families are Inter and the serif, JetBrains Mono only for a key; 3 Dec review 09 L4) */

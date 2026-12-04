@@ -70,7 +70,7 @@
 .bt-words { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; font: 400 var(--t-body) / 1.3 var(--ui); }
 .bt-words button { padding: 0; min-height: var(--hit); border: 0; background: none; font: 600 var(--t-body) / 1.2 var(--ui); color: var(--text-2); transition: color var(--d-small) var(--ease); }
 .bt-words button[data-off] { color: var(--text-3); font-weight: 500; }
-.bt-marks button[data-kind="med"] { color: var(--accent); }
+.bt-marks button[data-kind="med"] { color: var(--text-2); }
 .bt-marks button[data-kind="proc"] { color: var(--text); }
 .bt-marks button[data-off] { color: var(--text-3); }
 .bt-case { margin-bottom: 0; }
