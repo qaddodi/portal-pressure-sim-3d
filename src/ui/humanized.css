@@ -69,7 +69,6 @@
 /* ── tags: the word itself in its tone, weight 600 (as .hp-chip) ── */
 .pzc-hint { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--accent-ink, var(--accent)); font-weight: 600; }
 /* a value the table does not have: an em-space, then "missing" in the faint ink */
-.pz-table .pz-miss { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; margin-left: 1em; color: var(--text-3); font-weight: 500; }
 /* the tile whose value the figure is showing: its rating word in bold in its tone (it was a filled capsule) */
 .app.pz-hi .pzt-r { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--text); font-weight: 600; }
 .app.pz-hi .pz-tile[data-rate="hi"] .pzt-r { background: none; color: var(--danger-ink); }

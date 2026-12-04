@@ -7,7 +7,6 @@
 /* The figure's dip as a case card comes up (presenter.js pz-out): every layer of the stage view but the canvas, whose share dips as an alpha in its
    present (stage-dive.js dipSync, the same .22, D_SURFACE and curve), so the glass drawn in the canvas keeps its strength. (The view's own opacity
    dimmed the cards' glass with the figure: 11 Nov 2026.) */
-.app.presenting #stageView.pz-out:not(.unframed) > :not(#veins) { opacity: .22; }
 .app.presenting #stageView > #overlay { transition: opacity var(--d-surface) var(--ease); }
 @media (prefers-reduced-motion: reduce) { .app.presenting #stageView > #overlay { transition-property: opacity; } }
 .app.presenting #labels .leader.focus { stroke: var(--danger); }
@@ -486,7 +485,6 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-table td.dir.zero { color: var(--text-3); }
 /* A gradient that misses this patient's resistance (a row's miss / missPart, the Gradients talk's summary): the arrow quiet, an outlined tag beside it. */
 .pz-table td.dir.miss .pz-arr { opacity: .45; }
-.pz-table .pz-miss { display: inline-block; margin-left: .4em; padding: .1em .45em; border-radius: 999px; box-shadow: inset 0 0 0 1.2px var(--text-3); color: var(--text-2); font-size: .78em; font-weight: 600; line-height: 1.3; white-space: nowrap; vertical-align: .1em; }
 .pz-table td.asc.dir { text-align: left; }
 .pz-arr { display: inline-block; line-height: 0; vertical-align: -.14em; }
 .pz-arr .pz-ag { position: relative; display: flex; height: 1.05em; width: .79em; }

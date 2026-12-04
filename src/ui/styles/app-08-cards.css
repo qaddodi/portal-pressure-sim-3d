@@ -186,7 +186,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .tl-left .tl-split .tl-speed, .vdock .tl-left .tl-split .tl-speed { border-radius: calc(var(--split-r) - var(--inset) - 1px); }
 
 /* Cards keep their size as live numbers and notes change: tabular figures, reserved widths and heights. */
-.action-card, .tool-card, .panel { font-variant-numeric: tabular-nums; }
+.action-card, .panel { font-variant-numeric: tabular-nums; }
 .ac-value b { display: inline-block; }
 .ac-delta { display: inline-block; min-width: 5ch; }
 .ac-delta:empty { display: none; }   /* (the slot is always in the reading, so a change's coming and going rewrites its text, never rebuilds the reading) */   /* (right: the number's own box is anonymous, so it takes its alignment from the grid, not from the b) */   /* (a row is three columns, name / number / unit, shared by every row: the numbers' points line up whatever their units, "mmHg", "L/min", "cm/s", "mm"; the unit column is as wide as the longest unit) */

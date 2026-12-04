@@ -69,7 +69,6 @@
 .organ-heart { color: var(--organ-heart); }
 .ghost { pointer-events: none; }   /* the figure's ghost layer */
 /* Congestion (organ picks, 20 Oct, "even dusk"): an even dusky tone over the liver and the pale islands round the portal tracts. */
-.lv-cong { fill: var(--lv-cong-base); fill-opacity: var(--lv-cong-base-a); }
 /* Cirrhosis (organ picks, 20 Oct): larger nodules (x 1.35), the pattern at half strength ("faintest"). */
 .lv-sep { fill: var(--lv-sep); fill-opacity: .25; }
 .lv-nod { fill: var(--lv-nod); fill-opacity: .216; }
@@ -103,7 +102,6 @@
 .circuit .circuit-only { opacity: 1; }
 .band-ring { fill: none; stroke: var(--dev-platinum, var(--stent-metal)); stroke-width: 2.4; stroke-linejoin: round; }   /* (a device colour, not text ink: the device material --dev-platinum, the stent's metal until that is set) */
 /* The tamponade tube's balloons (the gastric one in the stomach, drawn up against the cardia; the esophageal one on it) look like the HVPG wedge balloon (veins-gl.js mode 5): latex (--dev-latex, a fuller fill on the light looks: --dev-latex-a), clear in the middle, denser at the rim, on a rim in --dev-latex-edge; the tube is the catheter's polymer (--dev-poly) and its marker bands platinum */
-.balloon-hi ellipse { fill: var(--white); fill-opacity: .28; }
 /* The traction: a thin arrow up the esophagus's side as the tube is drawn up, in the treatment colour the slides' marks use */   /* a soft meniscus band, not a hard rule */
 /* (Round joins on the overlays' strokes: the figure's GPU painter draws round joins only, so a sharp one kept the group, and every
    group above it, on SVG (2 Nov 2026, "Move everything to GPU"). Their segments are single strokes or smooth curves: nothing shows.) */
@@ -111,9 +109,7 @@
    opacity are on each path, in world units), a white ePTFE graft cut into fills by light level (each fill's opacity on its path: white where
    the light falls, nearly clear on the shaded side), a bright core along the lit part of each near wire, and the gold marker band and tab.
    No opacity or width here: the paths carry them, and a rule would override them. */
-.stent-wire { fill: none; stroke: var(--dev-stent-wire); stroke-linecap: round; stroke-linejoin: round; }
 .stent-glint { fill: none; stroke: var(--dev-stent-glint); stroke-linecap: round; stroke-linejoin: round; }
-.stent-gold { fill: none; stroke: var(--dev-stent-gold); stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── Panel (inspector) ──────────────────────────── */
 .panel { background: var(--surface); overflow: hidden; min-width: 0; z-index: var(--z-panel); display: flex; flex-direction: column; }
@@ -379,8 +375,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .modal ul { padding-left: 20px; color: var(--text-2); line-height: 1.6; }
 /* The Guide's three notes: they say something and do nothing, so they have no border, no pointer and no lift on hover (they were drawn as buttons). */
 .entry { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-card); background: var(--surface-2); text-align: left; }
-.entry .eic { width: 34px; height: 34px; border-radius: var(--r-inner); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.entry .eic :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .entry .t { font-weight: 600; font-size: var(--t-body); }
 .entry .d { font-size: var(--t-body); color: var(--text-2); line-height: 1.5; }
 /* Each group lists down its columns (a grid read zigzag across them: Space, [ ], then Step, Z). */

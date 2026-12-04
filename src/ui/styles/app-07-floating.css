@@ -573,10 +573,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (max-width: 720px) {   /* (the lymph a second-tier reading, so the tract's pair fits beside its corner) */
 }
 /* Dark lobule labels: white names, values, units and zones on the anatomy's dark outline. */
-:root[data-theme="dark"] .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d) { color: var(--white); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="soft"]) .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d) { color: var(--white); }
-}
 /* Phone: the lobule keeps the zoom controls where the anatomy view has them. */
 @media (max-width: 720px) {
   .stage-view.in-lobule .zoom-pill #zoomIn, .stage-view.in-lobule .zoom-pill #zoomOut { display: inline-grid; }
@@ -615,9 +611,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
   .it-t b { overflow: visible; }
 }
 
-/* Text size: smaller A, the size (tap to reset), larger A. */
-.text-size button { font-variant-numeric: tabular-nums; }   /* (the size in use, raised at every size: at 200 % it had turned grey, sweep batch 04) */
-.text-size button:disabled { opacity: 1; color: var(--text-3); cursor: default; }
 
 
 /* The play bar: the clock sits next to the track it reads, speed looks like a control, Compare is an icon. */
@@ -639,10 +632,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @container (max-width: 100px) { :is(.lg-num, .lg-tick).opt { display: none; } }
 
 /* Readouts: short names where the tiles are narrow. */
-.metric .k .k-s { display: none; }
 @media (max-width: 1279px) {
-  .metric .k .k-l { display: none; }
-  .metric .k .k-s { display: inline; }
   .readouts:not(.all) .metric .tr { display: none; }
   /* (An unmeasured HVPG is not a call to action: the bar's tile is not a button, so it never says "Measure". A phone's bar tile has about 73 px of room, which "Not measured"
      at 12 px overran into an ellipsis, so there it says "Unmeasured": the same fact in one word, in the tile's own size.) */

@@ -71,7 +71,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: block; position: absolute; left: 10px; bottom: calc(var(--vdock-top, 0px) + 8px); z-index: var(--z-hud); font-size: var(--t-cap); font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; pointer-events: none; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .toolbar { justify-self: end; padding: 4px; gap: 2px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tb-sep { display: none; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .tool-card { left: 8px; bottom: calc(var(--vdock-top, 0px) + 8px); width: calc(100% - 16px); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-bar .lg-note { display: none; }
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .readouts { border-top: 1px solid var(--hairline); }
@@ -123,7 +122,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 
 @media print {
   .app { position: static; display: block; height: auto; }
-  .topbar, .panel, .dock, .readouts, .stage-bar, .tool-card { display: none !important; }
+  .topbar, .panel, .dock, .readouts, .stage-bar { display: none !important; }
   .stage-wrap { position: fixed; inset: 0; }
 }
 
@@ -274,7 +273,6 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* A surface held until its GPU widgets are drawn (widget-ready.js enterWhenReady: Treat, History, the Tests and chart sheets, the menus): laid out and not seen, nothing of it animating; the entrance begins when the hold comes off. */
 /* (Built and not yet shown: its widgets are being drawn, card.js prepBegin) */
 .action-card.ac-prep { visibility: hidden; pointer-events: none; }
-.action-card.ac-in > :is(.sheet-plate, .ac-body) { animation: slide-from-edge var(--d-small) var(--ease-arrive) backwards; }
 [data-key]::after { content: attr(data-key); font: 500 var(--t-cap) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; line-height: 15px; }
 /* A status is a coloured word, as the data card tiles' status words (17 Oct, V5): the card's after its reading,
    Details' under the name. */
@@ -500,10 +498,6 @@ button.finding { cursor: pointer; }
 .modal h2 { font-family: var(--font-display); letter-spacing: var(--ls-tight); }
 /* (the CSS Δ halo fallback is gone: 3D draws no halo circle or number, review A8-24) */
 
-/* Semantic zoom: the lobule layer and the zoom trail */
-.lz { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: var(--z-figure); transition: none; touch-action: none; }   /* (a layer for the lobule and the sinusoid only while they are shown and moving: lobule-zoom.js setFade, sinusoid-view.js place; ?willchange=0 keeps it always) */
-.lz.on { pointer-events: auto; }
-.lz.lz-sin { pointer-events: none !important; }
 /* One level deeper: the sinusoid view (sinusoid-view.js), over the lobule. */
 .sv { --label-k: var(--label-scale, 1); position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; z-index: var(--z-figure); touch-action: none; }
 .sv.on { pointer-events: auto; }
@@ -556,7 +550,6 @@ button.finding { cursor: pointer; }
 /* The names, their leaders, pills and the legend drawn by the GPU (caption-gl.js) on a canvas under the names' page model, inside the
    names' layer, so the layer's own fades (the view opening, a slide's hush) are the compositor's on the GPU picture. The model stays for
    screen readers and for what reads its boxes, clear and still: its looks are read from it between frames, so nothing on it eases. */   /* (drawn by the GPU, caption-gl.js: the page's are a clear model) */
-.lz-field { z-index: var(--z-figure); pointer-events: none; opacity: 0; }
 /* The labels fade as layers, by opacity alone (the compositor's, no repaint; 1 Nov 2026): the whole set by .lz-labels' opacity (the camera, the dive, the sinusoid, a slide's hush), each label or zone name by its own (lit or not, coming or going, a caption's entrance). */
 /* A Present card's glass tint, read by glass-gl.js (its card mode) as a colour: each glass rule declares its background through it. */
 /* The Present cards' frost tint (Mohammad, 2 Nov 2026: "the blur sucks now it's just transparent"): 66 % of the surface over a 22 px blur (74 % and 30 px read muddy)

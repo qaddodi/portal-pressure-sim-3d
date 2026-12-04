@@ -105,7 +105,6 @@
 .measure-launch :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); }
 .measure-launch[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
 /* A vessel tapped while the Tests card is shut: the button takes the accent colour until it is opened (no badge dot). */
-.measure-launch.ping { color: var(--accent-ink); }
 .instrument-workspace { --instrument-h: 340px; --plot-h: 240px; --square-size: 260px; position: relative; flex: none; height: var(--instrument-h); min-height: 0; width: 100%; overflow: hidden; border-top: 1px solid var(--hairline); background: var(--surface); box-shadow: 0 -5px 24px rgb(var(--black-rgb) / .035); z-index: 2; }
 .app.dock-open .instrument-workspace { display: flex; }
 .workspace-divider { height: 12px; flex: none; display: grid; place-items: center; cursor: ns-resize; touch-action: none; background: var(--surface); }

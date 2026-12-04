@@ -243,8 +243,6 @@
 .pz-wi { width: 100%; box-sizing: border-box; pointer-events: auto; }   /* (a what-if is the one slider row, slider-row.css) */
 /* Words that change while they show (a what-if value, a time-lapse's day count) stand in a box as wide as the widest words they will take: a hidden
    copy of them (.pzv-s) and the live ones (.pzv-t) in one grid cell, so a digit coming or going never changes the line they stand on (live-text.js). */
-.pzv { display: grid; font-variant-numeric: tabular-nums; }
-.pzv > .pzv-t { grid-area: 1 / 1; white-space: nowrap; }
 /* (A phone: the slider takes a line of its own at the card's width, its end words at the track's ends; on one line with the label the track was a stub.) */
 /* (Its value sits at the right of the label's row, near the eye, and the track takes the line under both: one row fewer, C2 17 Oct.) */
 /* The quick check: numbered questions; a tap opens the answer under its question (it eases open, never jumps). */

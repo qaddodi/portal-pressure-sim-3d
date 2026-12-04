@@ -28,9 +28,6 @@
 
 /* (the drug rows, the fluid and procedure keys, Show it and Clear all are --hit themselves: no invisible ring, 4 Dec UI review K-05) */
 
-/* Import a presentation (presenter.js importFile): a file button and a paste box. */
-.imp { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.imp > .btn-row { align-self: stretch; }   /* (an iPhone zooms the page when a field under 16 px takes focus, as .select and the Search field) */
 
 /* A data card squeezed by long words (an imported deck's long title, a tool and several tiles) shrinks to fit (presenter.js
    fitCards), the tool's tap chips put the name over the number when narrow, and a tile's rating wraps inside the tile. */

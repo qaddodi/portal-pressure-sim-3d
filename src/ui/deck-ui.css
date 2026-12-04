@@ -95,7 +95,6 @@
 @keyframes dk-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── quick check ── */
-.dk-q { margin-top: 12px; }
 .dk-q-text { font-weight: 600; }
 .dk-a { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edge); animation: dk-fade var(--d-card-in) var(--ease-arrive) both; }
 

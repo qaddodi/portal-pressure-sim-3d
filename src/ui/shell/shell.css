@@ -98,7 +98,6 @@
 .sh-imp-pick { justify-content: flex-start; }
 
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */
-.sh-gl { display: flex; align-items: center; justify-content: space-between; }
 
 /* no WebGL 2 */
 .sh-nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font-family: var(--ui); z-index: var(--z-chrome, 20); }
