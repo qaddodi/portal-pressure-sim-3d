@@ -27,3 +27,6 @@ Rejected: B on Compare (each change in its reading's series colour), B on the ti
 Not in the mock, so not changed: the TIPS figure's stent bracket and its label (`tf.brk.stent`, `tf.lab.stent`) are still the accent.
 Supersedes: `chart-timescale.md` item 1 (the stay "in the accent") and `timeline-chart.md` (the medicine "name in blue").
 Code before round 2 (the old colours): 1b17580b7. Test: `tests/colour-roles.test.ts`.
+
+## Pressure colours stay (Mohammad, 4 Dec 2026, answering the status-colour mock: "Also don't change the pressure colors.")
+Ruling: no pressure or series hue changes (PPG, WHVP, varix, PV and every other `--tr-*`). Rejected: moving PPG off the amber, moving Dark WHVP, and the full 15 ΔE floor (review C-04). Nothing that moves a hue is built from the status-colour mock (`/mnt/project-files/mocks/2026-12-04-status-colours/`). Status hues (C-06: deeper red, retiring `--critical`) were not picked either and stay as they are until he rules; the heavier-mark shape cue is a separate defect fix and is not a hue change.
