@@ -198,7 +198,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
-   "line": "On carvedilol with three bands her PPG is {ppg}; bleeding risk is high at {>=12 mmHg}. The bleed returned, and Baveno VIII 4.13 sets no age limit.",
+   "line": "On carvedilol with three bands her PPG is {ppg}. The bleed returned, and Baveno VIII 4.13 sets no age limit.",
    "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours and a rescue TIPS only after prophylaxis has failed, which is why the same woman is turned down for the first and offered the second.",
    "ask": [
     "What is the difference between a rescue and a salvage TIPS?",

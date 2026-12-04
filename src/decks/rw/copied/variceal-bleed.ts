@@ -279,7 +279,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Volume",
    "site": "sin",
    "title": "Transfuse to a hemoglobin of {fact:hb.transfuse.target}",
-   "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse only at {fact:hemoglobin.lt-7-gdl}, aiming for 7 to 8.",
+   "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse at {fact:hemoglobin.lt-7-gdl} (Villanueva), aiming for 7 to 8 (5.4).",
    "notes": "The restrictive strategy (a target of {fact:protein.range-7-to-9-gdl} in the trial, about 7 in AASLD guidance) lowered rebleeding and death compared with a liberal one (transfusing below {fact:protein.below-9-gdl}, to a target of 9 to 11). That was Villanueva's trial (NEJM 2013, 921 patients with upper gastrointestinal bleeding): survival at 6 weeks was 95% with the restrictive strategy and 91% with the liberal one. The trial excluded massive bleeding. Overtransfusion returns the portal pressure toward its prebleed level, which makes early rebleeding more likely; it also worsens ascites and can cause pulmonary edema. In cirrhosis normal saline adds sodium, so a balanced crystalloid, given with care, is a common choice. Patients with heart disease or ongoing massive bleeding may need more. Fresh frozen plasma is not routinely recommended, because it does not correct the coagulopathy and adds volume (5.23), and a platelet count or fibrinogen level does not predict failure to control the bleed, so transfusing to correct them is not routine either (5.24). (Baveno VIII 5.4.)",
    "ask": [
     "What hemoglobin target is used in variceal bleeding, and why not higher?",

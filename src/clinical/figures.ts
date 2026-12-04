@@ -161,7 +161,8 @@ export const FIGURES = {
   "carvedilol.dose-6p25-to-12p5-mgday": {
     text: "6.25 to 12.5 mg/day", value: [6.25, 12.5], unit: "mg/day",
     means: "Read in the talks as: “or an HVPG … is the response., notes: Carvedilol 6.25 to 12.5 mg/day. Its α1 blockade relaxes activated, contractile h”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.25", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25): the old ref "6.25" was the dose itself; Baveno VIII gives no carvedilol dose.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 to 12\\.5 mg/day(?![\\w/])"],
@@ -193,7 +194,8 @@ export const FIGURES = {
   "creatinine.lt-3-mgdl": {
     text: "<3 mg/dL", value: 3, unit: "mg/dL",
     means: "Read in the talks as: “igure sets the limits as Child–Pugh C <14 (so A and B too), age <75, creatinine <3 mg/dL and no heart failure. When a TIPS is contraindica”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.41, 6.9, 1.3, 1.1, 5.31", quote: null },
+    source: { doc: "the preemptive TIPS trials", ref: "their exclusion criteria", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25): Baveno VIII 5.31 to 5.33 set no creatinine limit; the number is the trials\' exclusion.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<3 mg/dL(?![\\w/])"],
@@ -201,7 +203,8 @@ export const FIGURES = {
   "creatinine.under-3-mgdl": {
     text: "3 mg/dL", value: 3, unit: "mg/dL",
     means: "Read in the talks as: “itions to the preemptive TIPS of statement 5.31: age under 75, creatinine under 3 mg/dL and no heart failure. AASLD 2024 notes that the t”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.31", quote: null },
+    source: { doc: "the preemptive TIPS trials", ref: "their exclusion criteria", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25): Baveno VIII 5.31 to 5.33 set no creatinine limit; the number is the trials\' exclusion.',
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?3 mg/dL(?![\\w/])"],
@@ -297,7 +300,8 @@ export const FIGURES = {
   "drug.dose-6p25-to-12p5-mgday": {
     text: "6.25 to 12.5 mg/day", value: [6.25, 12.5], unit: "mg/day",
     means: "Read in the talks as: “I 3.15, Table 3; AASLD 2024. Carvedilol is the preferred NSBB. AASLD 2024 gives 6.25 to 12.5 mg/day, started low and increased if blood pressure allo”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15, 6.25", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25): the old ref "6.25" was the dose itself; Baveno VIII 3.15 prefers carvedilol but gives no dose.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 to 12\\.5 mg/day(?![\\w/])"],
@@ -776,14 +780,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?20 mmHg(?![\\w/])"],
-  },
-  "hvpgfall.ge-10-pct": {
-    text: "≥10%", value: 10, unit: "%",
-    means: "Read in the talks as: “onder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the ≥10% fall Baveno VIII counts as a response. It is star”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.3", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
   },
   "imaging.every-3-months": {
     text: "3 months", value: 3, unit: "months",
@@ -1277,7 +1273,8 @@ export const FIGURES = {
   "ppg.lt-12-mmhg": {
     text: "<12 mmHg", value: 12, unit: "mmHg",
     means: "Read in the talks as: “ter a TIPS, site: sin, title: After a TIPS that brings the PPG to <12 mmHg, a beta-blocker is not required, line: Aft”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.13, 6.5, 2.5, 5.37", quote: null },
+    source: { doc: "Baveno VII", ref: "1.23", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25, owner ruling Q11): the post-TIPS target, not a Baveno VIII statement.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<12 mmHg(?![\\w/])"],
@@ -1477,7 +1474,8 @@ export const FIGURES = {
   "protein.lt-1p5-gdl": {
     text: "<1.5 g/dL", value: 1.5, unit: "g/dL",
     means: "Read in the talks as: “loses the fenestrae and lays down a basement membrane. An ascitic total protein <1.5 g/dL reflects low opsonic activity and a higher risk o”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 4.12, 1.5", quote: null },
+    source: { doc: "AASLD 2021", ref: "primary SBP prophylaxis", quote: null },
+    note: 'Re-cited 4 Dec 2026 (UI review W-20, W-25): the SBP prophylaxis criteria are not in Baveno VIII (4.12 is about further decompensation; RA4.15).',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<1\\.5 g/dL(?![\\w/])"],
@@ -1577,14 +1575,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
-  },
-  "share.ge-20-pct": {
-    text: "≥20%", value: 20, unit: "%",
-    means: "Read in the talks as: “baseline that Baveno VIII counts as a response in primary prophylaxis, and the ≥20% used after a bleed. ] }, { id: pres”.",
-    source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥20%(?![\\w/])"],
   },
   "share.ge-30-pct": {
     text: "≥30%", value: 30, unit: "%",

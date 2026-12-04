@@ -23,16 +23,17 @@ const RESPONSE_DATA: Response = {
     lines: [
       'As a non-responder, propranolol lowers his HVPG only from {hvpg@predesci} to {hvpg}, less than 10%. In PREDESCI he would have been given carvedilol.',
       null,
-      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. A fall of {fact:hvpgfall.ge-10-pct} on IV propranolol meant propranolol in the trial.',
+      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. A fall of {fact:nsbb.response.primary} on IV propranolol meant propranolol in the trial.',
     ],
   },
   'carvedilol/start': {
     // (1.7, was 1.3: since ruling Q1 A (3 Dec 2026) a strong responder's answer is portal only, the blood pressure falling no further than the usual responder's)
     gains: [0.3, 0.82, 1.7],
     lines: [
-      'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of the {fact:hvpgfall.ge-10-pct} fall Baveno VIII counts as a response. It is started without an HVPG, so she stays on it.',
+      'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of a response, {fact:nsbb.response}. '
+        + 'It is started without an HVPG, so she stays on it.',
       null,
-      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, about a quarter. Baveno VIII counts a fall of {fact:hvpgfall.ge-10-pct} as a response before any bleed.',
+      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, about a quarter. That is a response: {fact:nsbb.response}.',
     ],
   },
 };
@@ -41,7 +42,7 @@ export const RESPONSE: Response = expandFactsIn(RESPONSE_DATA);
 /** Which use of the drug each HVPG response tile judges (owner, 27 Nov, C2): a fall of ≥10% in primary prophylaxis and in the acute IV propranolol test, ≥20% (or an HVPG ≤12 mmHg) after a bleed.
  *  Every slide with a response tile (`hvpgResp`) is here, and its words name the use (tests/response-rule.test.ts).
  *  The treatment talk's patient has never bled, so its response is the primary one (owner, 28 Nov 2026; before that the patient was judged as after a bleed). */
-export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'secondary'>> = {
+export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute'>> = {
   // one rule before and after a bleed, a fall of ≥10% or an HVPG ≤12 mmHg (his Q12, 3 Dec 2026): the post-bleed slide is judged by it too
   'next-bleed/nsbb': 'primary',
   'landmark-trials/predesci-test': 'acute',

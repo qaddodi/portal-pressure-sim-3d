@@ -378,11 +378,11 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "With alcohol use, advise abstinence, not cutting down",
    "cite": "Baveno VIII 2.1, 2.2",
-   "line": "In another patient with CSPH, alcohol use adds to the liver injury of MASLD. In alcohol-associated disease Baveno VIII favors complete abstinence over reduction, and encourages it in all cirrhosis.",
+   "line": "In another patient with CSPH, alcohol use adds to the liver injury of MASLD. In alcohol-associated disease Baveno VIII favors complete abstinence over reduction (2.2), and he is advised to stop too.",
    "notes": "Return to or continuation of alcohol use is a major driver of liver-related events in alcohol-associated cACLD (Baveno VIII 2.1), which is the setting of statement 2.2. The encouragement for all cirrhosis is a consensus statement that still stands from earlier Baveno meetings that Baveno VIII leaves standing, so a man with MASH who drinks heavily is advised to stop. The model has no alcohol, so the numbers show his cirrhosis only.",
    "ask": [
     "A man with MASH cirrhosis drinks four beers a night. Is cutting down enough?",
-    "No. Complete abstinence is favored over reduction, and encouraged in all cirrhosis."
+    "No. Complete abstinence is favored over reduction (Baveno VIII 2.2, in alcohol-associated disease), and he is advised to stop."
    ]
   },
   {

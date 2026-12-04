@@ -435,7 +435,7 @@ const STIFFNESS_DATA: CopiedDeck = {
     },
     {
      "who": "Otherwise",
-     "text": "Re-evaluate in {fact:interval.in-12-months}; no beta-blocker yet (1.17)"
+     "text": "Re-evaluate in {fact:interval.in-12-months}; no beta-blocker yet (3.16)"
     }
    ],
    "notes": "Between 15 and 25 kPa, or with platelets <150,000/µL, Baveno VIII does not decide on LSM alone. He is not obese, so the rules and the model both apply. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (1.17, weak), and sends to screening endoscopy only a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it (1.19). AASLD 2024 reads the same numbers differently: its rule of five lets CSPH be presumed at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150,000/µL (statement 7), an NSBB, preferably carvedilol, is to be considered for CSPH (statements 12, 14), and a patient who takes one needs no screening endoscopy. The model agrees with AASLD here, as his HVPG of {hvpg} shows. His SSM, {ssm}, lies between the two spleen cut-offs: too high to spare endoscopy (1.19) and too low to establish CSPH (1.16c), which is why he remains indeterminate. Most centers do not need HVPG measurement for this decision. (Baveno VIII 1.16, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.)",

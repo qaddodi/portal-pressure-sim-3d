@@ -25,6 +25,9 @@ test('a Baveno ref names statements, never a stray number from a talk and never 
     // the statements are the ref's numbers: "as the talks cite it: 5.31, 5.33" or "1.16b" or "the HVPG response (…)" (words only)
     const nums = src.ref.replace(/^as the talks cite it: /, '').match(/\b(?:RA)?\d+(?:\.\d+)?[a-z]?\b|Fig\. \d+|Table S\d+/g) ?? [];
     for (const n of nums) if (!STATEMENT.test(n)) bad.push(`${k}: ${src.doc} "${n}" is not a statement number`);
+    // (a number scraped from the talk is the fact's own value, not a statement: "6.25" for a 6.25 mg dose, UI review W-25)
+    const own = (typeof FACTS[k].value === 'number' ? [FACTS[k].value] : [...FACTS[k].value]).map(String);
+    for (const n of nums) if (own.includes(n)) bad.push(`${k}: ${src.doc} "${n}" is the fact's own value, not a statement`);
   }
   assert.deepEqual(bad, []);
 });
@@ -76,8 +79,8 @@ const CEILING: { what: string; re: RegExp; max: number }[] = [
   { what: 'erythromycin minutes typed, not {fact:erythromycin.before-endoscopy} (Baveno VIII 5.20: 30 to 90)', re: /30 to (?:90|120) minutes before (?:the )?endoscopy/g, max: 0 },
   { what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|age) (?:<|under )75\b/g, max: 1 },
   { what: '"4.13 is a strong recommendation" (4.13 reads "should be considered")', re: /4\.13 is a strong recommendation/g, max: 0 },
-  { what: 'a PPG of 12 mmHg as a bleeding cut-off (Q11: it is the post-TIPS target only)', re: /\{fact:ppg\.ge-12-mmhg\}/g, max: 0 },
-  { what: 'the 20% secondary-prophylaxis response (Q12: one rule, {fact:nsbb.response})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary)\}/g, max: 0 },
+  { what: 'a PPG of 12 mmHg as a bleeding cut-off, as a token or as an outlined pill (Q11: it is the post-TIPS target only; UI review W-17)', re: /\{fact:ppg\.ge-12-mmhg\}|\{(?:>=|≥)12 mmHg\}/g, max: 0 },
+  { what: 'the 20% secondary-prophylaxis response (Q12: one rule, {fact:nsbb.response})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary|share\.ge-20-pct|hvpgfall\.ge-10-pct)\}/g, max: 0 },
 ];
 
 test('the words that cite what the source does not say only go down', (t) => {

@@ -199,7 +199,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     diuretics: 'Spironolactone, furosemide and moderate sodium restriction control it within a month.',
     cure: 'A year sober. The albumin recovers, the ascites resolves, and the HVPG falls.',
     recomp: 'The Baveno VIII criteria: the cause removed or suppressed, no ascites off diuretics, no HE off lactulose and rifaximin, no bleeding, all for more than 6 months.',
-    'path-recomp': 'Two of three are met. He has been off diuretics for only two months; at six he is recompensated.',
+    'path-recomp': 'Every criterion is met but the time. He has been off diuretics for only two months; at six he is recompensated.',
     traps: 'Ascites controlled by diuretics, HE prevented by lactulose or bleeding prevented by a TIPS is not recompensation.',
     'path-stopcarv': 'He is recompensating, but CSPH has not resolved: the HVPG is still in the CSPH range. Carvedilol is indicated.',
     who: 'Milder disease and earlier treatment of the cause make recompensation more likely. Follow-up every {fact:followup.every-6-months} and HCC surveillance continue.',

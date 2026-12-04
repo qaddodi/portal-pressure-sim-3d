@@ -37,7 +37,7 @@ const DECK_DATA: CopiedDeck = {
  "objectives": [
   "For each trial, name the decision it settled and who it applies to",
   "Test a patient against a trial's rules; say which the model cannot check",
-  "Say when Baveno VIII accepts an HVPG fall as a surrogate; match trials to statements"
+  "Say what HVPG fall counts as a response; match trials to statements"
  ],
  "summary": "The trials behind beta-blockers, restrictive transfusion, preemptive TIPS and rifaximin, in the order a patient meets them: who was enrolled, and what each found.",
  "checks": [

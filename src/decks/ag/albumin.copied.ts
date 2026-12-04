@@ -91,7 +91,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "Four indications",
    "site": "sin",
    "title": "Short-term albumin has four indications",
-   "line": "Baveno VIII recommends albumin for SBP, AKI >stage 1A, large-volume paracentesis (LVP) and HRS-AKI with terlipressin. He has {asc} of ascites, so LVP comes first.",
+   "line": "Albumin is given for SBP, AKI >stage 1A and large-volume paracentesis (LVP), and with terlipressin for HRS-AKI (Baveno VIII 6.18). He has {asc} of ascites, so LVP comes first.",
    "notes": "Sources: AASLD 2021 and EASL 2018 for SBP, AKI and LVP. The HRS-AKI indication, with terlipressin, is statement 6.18. Baveno VIII and AASLD 2024 give no dose; the doses on the card are AASLD 2021: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. Local protocols vary. The model has no infection and no kidney function, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
    "ask": [
     "Name the four indications for short-term albumin in cirrhosis.",

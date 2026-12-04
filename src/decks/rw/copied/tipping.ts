@@ -285,7 +285,7 @@ const TIPPING_DATA: CopiedDeck = {
     "rule": "Baveno VIII 3.13, 3.20",
     "rows": [
      [
-      "**HVPG {fact:hvpg.ge-16-mmhg}**: higher short-term mortality after abdominal surgery",
+      "**HVPG {fact:hvpg.ge-16-mmhg}**: higher short-term mortality after abdominal surgery (an earlier Baveno threshold)",
       "hvpg",
       ">=",
       16
@@ -397,7 +397,7 @@ const TIPPING_DATA: CopiedDeck = {
     "title": "After the first decompensation",
     "short": "After the first",
     "lead": "Two different questions.",
-    "rule": "Baveno VIII 4.12",
+    "rule": "Baveno VIII 4.12 (first row)",
     "rows": [
      "No long-term **antibiotic** against further decompensation",
      {
@@ -407,7 +407,7 @@ const TIPPING_DATA: CopiedDeck = {
       "value": 1.5
      },
      "with **Child–Pugh ≥9** and **bilirubin {fact:bilirubin.ge-3-mgdl}**",
-     "or **sodium ≤130 mEq/L** or **creatinine {fact:creatinine.ge-1p2-mgdl}**"
+     "or **creatinine {fact:creatinine.ge-1p2-mgdl}**, **BUN ≥25 mg/dL** or **sodium ≤130 mEq/L**"
     ],
     "verdict": "Two questions: decompensation (4.12), and a first SBP."
    },

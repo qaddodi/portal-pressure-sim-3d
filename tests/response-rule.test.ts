@@ -38,23 +38,23 @@ test('every slide with a response tile is ruled, and its rule is the one in RESP
   assert.deepEqual(seen.sort(), Object.keys(RESPONSE_RULE).sort());
 });
 
-test('a slide names the cut its tile applies: "20%" and "12 mmHg" after a bleed or in a decompensated patient, "10%" in primary prophylaxis', async () => {
+test('a slide names the cut its tile applies: the one rule, or "10%" with its use', async () => {
   for (const [key, rule] of Object.entries(RESPONSE_RULE)) {
     const { line } = await slideOf(key);
     const cut = RESPONSE_CUT[rule];
     assert.ok(names(line, cut), `${key} (${rule}) names ≥${cut}%`);
-    if (rule === 'secondary') assert.match(line, /≤12 mmHg|<=12 mmHg/, `${key} names the 12 mmHg alternative`);
     if (rule === 'primary' && !line.includes(ONE_RULE)) assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);
     if (rule === 'acute') assert.match(line, /IV propranolol/, `${key} says it is the IV test`);
   }
 });
 
-test('a secondary-prophylaxis slide never says that a fall of ≥10% is the response without saying which use that is', async () => {
-  for (const [key, rule] of Object.entries(RESPONSE_RULE)) {
-    if (rule !== 'secondary') continue;
-    const { line } = await slideOf(key);
-    for (const m of line.matchAll(/≥10%/g)) assert.match(line.slice(Math.max(0, m.index! - 80), m.index! + 60), /primary/, `${key}: ≥10% beside "primary"`);
+test('Q12: no talk teaches a separate 20% response after a bleed (words, cards, say lines and the response buttons)', async () => {
+  const bad: string[] = [];
+  for (const id of [...AG_IDS, ...HP_IDS, ...RW_IDS]) {
+    const text = JSON.stringify(await loadSource(id));
+    for (const m of text.matchAll(/[^."]{0,80}(?:≥|>=)?20%[^."]{0,80}/g)) if (/respon|after a bleed|secondary/i.test(m[0])) bad.push(`${id}: ${m[0].trim()}`);
   }
+  assert.deepEqual(bad, []);
 });
 
 test('the treatment talk\'s chart draws the same zone as its tile (a fall of 10%, primary prophylaxis: owner, 28 Nov), so a 13% fall is inside it (30.11)', async () => {

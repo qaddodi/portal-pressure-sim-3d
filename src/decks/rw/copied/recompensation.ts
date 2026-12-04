@@ -287,7 +287,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    ],
    "kicker": "Recompensation",
    "site": "sin",
-   "title": "Two of three criteria are met: not yet recompensated",
+   "title": "Met for 60 days, not six months: not yet recompensated",
    "line": "He is abstinent and his serum albumin is {salb}. He has been off diuretics for 60 days; once that lasts {fact:interval.gt-6-months}, the card reads Recompensated.",
    "notes": "Source: Baveno VIII 7.4, Fig. 2. All five criteria of 7.4 are needed: the cause removed, controlled or suppressed; no ascites on imaging off diuretics; no clinical HE off lactulose, rifaximin or LOLA; after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued); the first four held for {fact:interval.gt-6-months} in a row; and liver function back to Child–Pugh A5 or A6. Each is met here except the time: he is at 60 days. The model gives the albumin; the Child–Pugh score is the case's. The term applies to a patient who has decompensated (7.1), as he has, and it is not cirrhosis regression (7.2).",
    "ask": [
