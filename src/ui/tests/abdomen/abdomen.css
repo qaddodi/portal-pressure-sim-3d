@@ -98,6 +98,18 @@
 /* ── 6 the action: the one primary, in the action row (surface/button.css: right on a wide card, the full width at 400 px or narrower) ── */
 .ab-foot { margin: 0; }
 
+/* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt; data-side from pane-need.ts sideFit): two columns, nothing scrolls. At the left the
+   screen (the belly the size its column leaves, --ab-sb, the dial at its left), the three figures in one column, and Drain at the foot; at the right the four rows at the tap size, each
+   stepper under its name, the rows' small lines aside. pane-need.ts NEEDS.abdomen.side counts the same. ── */
+.ab[data-side] { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); }
+.ab[data-side] > * { --ab-belly: var(--ab-sb, 96px); --ab-row: var(--hit); }
+.ab[data-side] > .ab-screen { grid-area: 1 / 1; padding-left: calc(var(--ab-dw) + var(--sp-1) * 1.5); }
+.ab[data-side] > .ab-figs { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); }
+.ab[data-side] > .ab-foot { grid-area: 3 / 1; align-self: end; }
+.ab[data-side] > .ab-sets { grid-area: 1 / 2 / 4 / 3; }
+.ab[data-side] .ab-row:not(.ab-tg) { flex-direction: column; align-items: stretch; gap: var(--sp-1); }
+.ab[data-side] .ab-step { align-self: end; }
+
 /* ── a slide's data card: the screen alone, the belly at the size the card hands it, and a paracentesis slide's two lines under it ── */
 .ab-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--sp-1) * 1.5); }
 /* The litres taken off so far and the albumin dose (Ascites 13), at the sizes they had before the one layout (the slide card's caption and label, 12 and 12.5 px at least, app-05-presenter-cards.css

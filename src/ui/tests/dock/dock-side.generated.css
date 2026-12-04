@@ -5,6 +5,14 @@
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock .readouts { display: none; }
 :where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus).dock-side .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
+/* (4 Dec 2026, bug hunt: the lens switch lay over the foot of the sideways Tests card.) A phone on its side stands the view pill beside the play bar, the pair centred on the screen
+   (app-11-deck-visuals.css: the bar's left at 50% - 99 px, the pill at its right). With the card up the bar's right edge stops at the card, so that left squeezed the bar to about 75 px and
+   the pill stood in the card. With the card up, the bar runs from the left edge to the card and the view pill stands centred over it, as on every
+   other screen; written to outrank the pair. */
+:where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(var(--safe-l) + 6px); }
+:where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: 0; right: 0; margin: 0 auto; max-width: 100%; }
+/* (the stain pill keeps its own height, one pill above: shell.css .nb-stain) */
+:where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views:not(.nb-stain) { bottom: calc(100% + 8px); }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
   .app.dock-open.dock-side .vdock:not(.mini) > .nb-views { max-width: 100%; }
   .app.dock-open.dock-side .vdock:not(.mini) > .nb-views #viewSeg button { padding: 0 clamp(10px, calc(10px + (100vw - 568px) * .1), 14px); font-size: min(var(--fs-14), max(var(--fs-12), calc(var(--fs-12) + (100vw - 568px) * .1))); }

@@ -68,12 +68,15 @@ const SIZE_OF: Record<Detent, 0 | 1 | 2> = { half: 0, full: 1, peek: 2 };
 
 /** The panes built so far; a tab whose pane is not here yet says so in a line (never a dead tab). */
 // (noteAside: the sheet cannot hold the pane's optional note under its chart, so leave it out; tight: its rows stand at the tap size first, pane-need.ts)
-// (side: a phone on its side, where the pane stands in its two columns, pane-need.ts sideFit)
-export interface PaneProps { narrow: boolean; noteAside?: boolean; tight?: boolean; side?: boolean; /** a plot's height and a square's (dock-vars.js) */ plot: number; square: number }
+// (side: a phone on its side, where the pane stands in its two columns, pane-need.ts sideFit; sideBelly: Ascites' belly there)
+export interface PaneProps {
+  narrow: boolean; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number;
+  /** a plot's height and a square's (dock-vars.js) */ plot: number; square: number;
+}
 const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   trials: () => <LazyBoundary><TrialsPane /></LazyBoundary>,
   readouts: (p) => <ReadoutsPane narrow={p.narrow} />,
-  abdomen: (p) => <LazyBoundary height={p.plot}><AbdomenPane square={p.square} noteAside={p.noteAside} tight={p.tight} /></LazyBoundary>,
+  abdomen: (p) => <LazyBoundary height={p.plot}><AbdomenPane square={p.square} noteAside={p.noteAside} tight={p.tight} side={p.side} sideBelly={p.sideBelly} /></LazyBoundary>,
   profile: (p) => <LazyBoundary height={p.plot}><ProfilePane {...p} /></LazyBoundary>,
   hvpg: (p) => <LazyBoundary height={p.plot}><IrPane {...p} /></LazyBoundary>,
   doppler: (p) => <LazyBoundary height={p.plot}><DopplerPane {...p} /></LazyBoundary>,
@@ -119,7 +122,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   // (in the right column the card stands left of every panel opened before it, one gap apart, and glides there by its own transform: surface/wire.ts useColumnStep)
   const step = useColumnStep('tests');
   const place = useMemo(() => steppedPlace(fitted.place, step), [fitted.place, step]);
-  const { noteAside, tight, scrollMin } = fitted, twoCol = !!fitted.side;
+  const { noteAside, tight, scrollMin } = fitted, twoCol = !!fitted.side, sideBelly = fitted.belly;
   const narrow = place.rect.w < 470;
   const layout = layoutOf(vp.w, vp.h);
   const roles = cardScale({ vw: vp.w, vh: vp.h, layout, part: 'data' });
@@ -284,7 +287,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     const body = BUILT[id];
     // (no element between the pane and its view: 2D's child rules, .dock-pane > .instrument-view, reach it; the provider says this is the dock, where the 2D stylesheet sizes every box)
     if (!body) return <p className="t-note t-pane">{notYet(PANES[id].name)}</p>;
-    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol })}</PaneHost.Provider>;
+    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly })}</PaneHost.Provider>;
   };
 
   const style = {

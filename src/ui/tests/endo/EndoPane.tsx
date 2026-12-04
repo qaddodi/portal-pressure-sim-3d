@@ -166,7 +166,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
 }
 void scopeTear;
 
-export function EndoPane({ square, options }: PaneProps & {
+export function EndoPane({ square, options, side = false }: PaneProps & {
   /** a slide's own options (2D tool: air, red, readings); given, the pane is a slide's data card and reads the slide's own numbers (slide/pin.ts) */
   options?: Record<string, unknown> | null }) {
   const air = scopeOptions(options).air, red = scopeOptions(options).red, readings = scopeOptions(options).readings;
@@ -192,7 +192,7 @@ export function EndoPane({ square, options }: PaneProps & {
   if (slide) return <ScopeView key="scope" square={sq} opt={opt} slide={!!options} fill />;
   return (
     <div className={host.view} data-pane="endoscopy">
-      <div className="endo" data-site={site}>
+      <div className="endo" data-site={site} data-side={side ? '' : undefined}>
         {/* 1 Head: one switch for the two places the scope looks, the esophagus and the stomach retroflexed */}
         <div className="endo-head">
           <Seg className="inst-seg" label={W.switchAria} value={site} onChange={pick} options={G.choices.map(([id, label]) => ({ value: id, label }))} />

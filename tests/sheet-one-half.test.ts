@@ -8,9 +8,9 @@
 //   S7  a pane's rows are counted at the touch Seg's height (--hit + 6), not the old 30 and 34 px rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stylesheets, parseCss } from './css-parse.ts';
+import { stylesheets, parseCss, spec, cmpSpec } from './css-parse.ts';
 import { stopsFor, stopCardStops, sheetRoom, PANEL_FITS, WANT_CLEAR, FULL_CLEAR } from '../src/ui/surface/sheet-stops.ts';
-import { fitPlace, resolveNeed, NEEDS, SEG_H, AROUND, CHART_MIN, paneNeed } from '../src/ui/tests/pane-need.ts';
+import { fitPlace, resolveNeed, NEEDS, SEG_H, AROUND, CHART_MIN, paneNeed, SIDE, sideCol, abSideBelly } from '../src/ui/tests/pane-need.ts';
 import { testsPlace, HEAD_H } from '../src/ui/tests/place.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
@@ -26,6 +26,9 @@ const SCREENS: Record<string, Viewport> = {
 const HIS = new Set(['iPhone 18 Pro', 'iPhone 18 Pro Max', 'iPad mini', 'iPad Air', 'iPad Pro 13']);
 const PHASES: CasePhase[] = ['off', 'stop', 'travel', 'left'];
 const inPhase = (phase: CasePhase) => useCase.setState({ ...CASE_OFF, phase });
+const SIDEWAYS: Record<string, Viewport> = {
+  'iPhone 18 Pro': { w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } }, 'iPhone 18 Pro Max': { w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+};
 const WORDS = Object.entries(PANEL_FITS).filter(([, f]) => f.kind === 'words');
 
 test('S1: every sheet of words stops at Half at least 100 px under Full, or is one stop, on every phone and upright iPad, in every phase of a case', () => {
@@ -130,8 +133,7 @@ test('S5: on an upright iPad every sheet stands in the one 70 % column (tokens.c
   for (const sel of ['.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"]', '.ac-card[data-bottom][data-device="tablet-portrait"]', '.case-layer[data-thumb] .case-bar', '.cs-card.cs-sheet']) assert.ok(inCol(sel), `${sel} stands in the column`);
 });
 
-test('S6: a phone held sideways stands each tall pane in two columns and takes its steps against the card\'s own height; on the 18 Pro Max nothing scrolls but Ascites', async () => {
-  const SIDEWAYS: Record<string, Viewport> = { 'iPhone 18 Pro': { w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } }, 'iPhone 18 Pro Max': { w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } } };
+test('S6: a phone held sideways stands each tall pane in two columns and takes its steps against the card\'s own height; nothing scrolls on the 18 Pro or the Pro Max', async () => {
   for (const [name, v] of Object.entries(SIDEWAYS)) {
     assert.equal(deviceClass(v.w, v.h), 'phone-landscape');
     for (const pane of PANE_ORDER) for (const organ of ['liver', 'spleen'] as const) {
@@ -140,18 +142,42 @@ test('S6: a phone held sideways stands each tall pane in two columns and takes i
       const n = NEEDS[pane];
       assert.equal(f.scrollMin, 0, `${tag}: a side card publishes no floor`);
       if (n.kind === 'scrolls') continue;
-      // (Ascites' four settings rows and Drain are taller than the card alone: it takes every step and scrolls; on the Pro the scope's two buttons are 21 px over)
-      const scrolls = pane === 'abdomen' || (pane === 'endoscopy' && name === 'iPhone 18 Pro');
-      assert.equal(f.over! > 0, scrolls, `${tag}: ${scrolls ? 'scrolls' : 'fits'} (${f.over})`);
+      assert.equal(f.over, 0, `${tag}: fits the card (${f.over} px over)`);
       assert.equal(f.side, !!n.side, `${tag}: two columns where it has them`);
-      if (pane === 'abdomen') assert.ok(f.tight && f.noteAside, `${tag}: its rows tighten and their lines go first`);
     }
+    // Ascites: its rows' small lines aside, the belly the size its column leaves (never under its 96 px floor), and that column fits: the screen, the figures and Drain
+    const ab = fitPlace(v, 'phone-landscape', {}, 'abdomen', 'liver'), room = ab.place.rect.h - HEAD_H - SIDE.padY;
+    assert.ok(ab.noteAside, `${name}: Ascites' lines aside`);
+    assert.equal(ab.belly, abSideBelly(ab.place.rect.w, room));
+    assert.ok(ab.belly! >= 96 && ab.belly! + 2 * 8 + 8 + 3 * 24 + 8 + 44 <= room, `${name}: the belly ${ab.belly} px and its column fit ${room} px`);
+    assert.ok(ab.belly! * (1 + 76 / 128) + 6 <= sideCol(ab.place.rect.w), `${name}: the belly and the dial beside it fit the column`);
   }
   // the panes that stand in two columns say so, and the sideways body is far under the one-column least
-  for (const pane of ['hvpg', 'endoscopy', 'fibroscan', 'doppler'] as const) {
+  for (const pane of ['hvpg', 'endoscopy', 'fibroscan', 'doppler', 'abdomen'] as const) {
     const n = NEEDS[pane];
     assert.ok(n.kind === 'fixed' && n.side, `${pane} has a sideways layout`);
     const i = { w: 393, h: 402, organ: 'liver' as const, note: false, tight: false };
     assert.ok(n.kind === 'fixed' && n.side!(i, 393) < n.body(i) - AROUND.pad, `${pane}: two columns are shorter than one`);
+  }
+});
+
+test('the view switch (Circuit, Anatomy, Lobule, Sinusoid) stands left of the sideways Tests card, centred over the play bar, never over the card', () => {
+  const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css));
+  // (both rules are for a phone on its side, read off their :where(:root[data-layout]) prefix)
+  const pick = (sel: string) => rules.find((r) => r.sel === sel && !!r.layouts?.includes('phone-side'))!;
+  const pair = '.app:not(.thumb):not(.presenting) .vdock:not(.mini)';
+  const card = '.app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini)';
+  for (const [s, prop] of [[pair, 'left'], [card, 'left'], [`${card} > .nb-views`, 'left'], [`${pair} > .nb-views`, 'left']] as const) assert.ok(pick(s)?.decls.some((d) => d.prop === prop), s);
+  // (the card's rule outranks the centred pair's, in the same layer: the bar starts at the left edge, the pill over it)
+  assert.ok(cmpSpec(spec(card), spec(pair)) > 0 && pick(card).layer === pick(pair).layer, 'the card rule outranks the pair');
+  assert.ok(cmpSpec(spec(`${card} > .nb-views`), spec(`${pair} > .nb-views`)) > 0, 'the pill rule outranks the pair\'s');
+  const decl = (s: string, p: string) => pick(s).decls.find((d) => d.prop === p)?.value;
+  assert.equal(decl(card, 'left'), 'calc(var(--safe-l) + 6px)');
+  assert.equal(decl(`${card} > .nb-views`, 'max-width'), '100%', 'the pill never runs past the bar');
+  assert.equal(decl(`${card} > .nb-views:not(.nb-stain)`, 'bottom'), 'calc(100% + 8px)', 'over the bar, not beside it');
+  // the bar's room left of the card holds the pill (four names at 12 px Inter and 9 px padding a side: about 262 px) on both his phones
+  for (const [name, v] of Object.entries(SIDEWAYS)) {
+    const r = testsPlace(v, 'phone-landscape', {}).rect, room = r.x - 6 - (v.safe.left + 6);
+    assert.ok(room >= 270, `${name}: ${Math.round(room)} px left of the card`);
   }
 });
