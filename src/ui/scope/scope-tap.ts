@@ -32,5 +32,14 @@ export function tapOutside(inside: (t: unknown) => boolean) {
   };
 }
 
+/** How long a tap outside waits before it shuts the lens, real ms: long enough for the tap's own click to land, so a tap that zooms a card is known to be one. */
+export const TAP_SETTLE_MS = 60;
+/** Whether a card zoom is up or on its way (body[data-card-zoom], cards/card-zoom.ts). While it is, the lens is parked, hidden by its stylesheet and kept open, and comes back when the zoom ends
+ *  (Mohammad, 4 Dec: "when i zoom a card in the scope view ... goes away which is good, but when i zoom back out the scope view should come back"). */
+type Marked = { dataset: Record<string, string | undefined> } | null;
+export const cardZoomUp = (body: Marked = typeof document !== 'undefined' ? document.body : null): boolean => body?.dataset.cardZoom !== undefined;
+/** Whether a tap outside shuts the lens: never a tap that began while a card zoom stood (it puts the zoom back), nor one that a card zoom followed (it zoomed a card). */
+export const tapShuts = (zoomAtDown: boolean, zoomAfter: boolean): boolean => !zoomAtDown && !zoomAfter;
+
 /** The lens on show, for the keys: whether one is open and how to shut it (set by ScopeLens while it is mounted). */
 export const scopeLens = { isOpen: (): boolean => false, close: (): void => undefined };

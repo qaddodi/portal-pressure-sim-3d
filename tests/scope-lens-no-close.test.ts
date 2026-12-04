@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { tapOutside, TAP_SLOP, LENS_OWN, scopeLens, type TapPtr } from '../src/ui/scope/scope-tap.ts';
+import { tapOutside, TAP_SLOP, LENS_OWN, scopeLens, cardZoomUp, tapShuts, TAP_SETTLE_MS, type TapPtr } from '../src/ui/scope/scope-tap.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(tsx?|css|js)$/.test(f) ? [p] : []; });
@@ -50,4 +50,30 @@ test('a tap on the lens or its ring is its own; a drag, a pinch, a right click o
   t.down(P({})); t.cancel({ pointerId: 1 }); assert.equal(t.up(P({})), false, 'a pointer the browser took');
   assert.equal(t.up(P({ pointerId: 9 })), false, 'an up with no down (the tap that opened it)');
   t.down(P({})); assert.equal(t.up(P({})), true, 'and a plain tap after all that still shuts it');
+});
+
+// A card zoom parks the lens (Mohammad, 4 Dec: "when i zoom a card in the scope view ... goes away which is good, but when i zoom back out the scope view should come back").
+test('a card zoom is no tap away: the tap that zooms a card, or puts it back, leaves the lens open; any other tap outside still shuts it', () => {
+  assert.equal(tapShuts(false, false), true, 'a plain tap outside');
+  assert.equal(tapShuts(false, true), false, 'the tap zoomed a card');
+  assert.equal(tapShuts(true, false), false, 'the tap put a zoom back (the veil or the card)');
+  assert.equal(tapShuts(true, true), false);
+  assert.equal(cardZoomUp({ dataset: {} }), false);
+  for (const v of ['', 'up', 'back']) assert.equal(cardZoomUp({ dataset: { cardZoom: v } }), true, `body[data-card-zoom="${v}"]`);
+  assert.ok(TAP_SETTLE_MS >= 30 && TAP_SETTLE_MS <= 120, 'long enough for the click, short enough to read as at once');
+  const lens = read('src/ui/scope/ScopeLens.tsx');
+  assert.match(lens, /zoomAtDown = cardZoomUp\(\)/, 'the zoom is read when the press comes down');
+  assert.match(lens, /clock\.afterReal\(\(\) => \{ wait = null; if \(L\.open && tapShuts\(atDown, cardZoomUp\(\)\)\) close\(\); \}, TAP_SETTLE_MS/, 'and again once the tap\'s click has landed');
+});
+
+test('while a card is zoomed the lens and its cone ease out and stay open; they ease back when the zoom ends, never a pop', () => {
+  const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+  const vis = strip(read('src/ui/styles/app-11-deck-visuals.css')), ui = strip(read('src/ui/deck-ui.css'));
+  assert.match(vis, /body\[data-card-zoom\] \.pz-lens\.on \{ opacity: 0;/);
+  assert.match(vis, /\.pz-lens \{[^}]*transition: opacity var\(--d-small\)/, 'the lens eases its opacity');
+  assert.match(vis, /body\[data-card-zoom\] \.pz-lens-disc \{ pointer-events: none; \}/, 'a hidden lens takes no tap');
+  assert.match(ui, /\.pz-lens-cone g \{ transition: opacity var\(--d-small\)/, 'the cone eases');
+  assert.match(ui, /body\[data-card-zoom\] \.pz-lens-cone g \{ opacity: 0;/);
+  // (nothing in the lens's code closes or unmounts it for a zoom: it is parked by the stylesheet alone)
+  assert.doesNotMatch(read('src/ui/scope/ScopeLens.tsx'), /cardZoom\.(on|up)|if \(cardZoomUp\(\)\) close/);
 });

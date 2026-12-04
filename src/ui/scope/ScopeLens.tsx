@@ -20,7 +20,7 @@ import { scopeOptions } from '../tests/endo/readings.ts';
 import { captionOf } from './scope-caption.ts';
 import { fieldOf } from './scope-field.ts';
 import { D_SMALL } from '../motion.ts';
-import { tapOutside, scopeLens, LENS_OWN } from './scope-tap.ts';
+import { tapOutside, scopeLens, LENS_OWN, TAP_SETTLE_MS, cardZoomUp, tapShuts } from './scope-tap.ts';
 
 const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) => ({ default: m.ScopeView })));
 /** How long the camera must hold still before the cone is laid again and the lens is looked at once more, ms (a settle wait, not a move). */
@@ -212,12 +212,19 @@ export function ScopeLens() {
   useEffect(() => {
     if (!placed) return;
     const t = tapOutside((el) => !!(el as Element | null)?.closest?.(LENS_OWN));
-    const pd = (e: PointerEvent) => t.down(e);
-    const pu = (e: PointerEvent) => { if (t.up(e) && L.open) close(); };
+    // (a card zoom parks the lens and is no tap away: the tap that zooms a card, or puts the zoom back, leaves it open, and it comes back when the zoom ends)
+    let zoomAtDown = false, wait: TimerId | null = null;
+    const pd = (e: PointerEvent) => { t.down(e); zoomAtDown = cardZoomUp(); };
+    const pu = (e: PointerEvent) => {
+      if (!t.up(e) || !L.open || !tapShuts(zoomAtDown, cardZoomUp())) return;
+      const atDown = zoomAtDown;
+      clock.cancel(wait);
+      wait = clock.afterReal(() => { wait = null; if (L.open && tapShuts(atDown, cardZoomUp())) close(); }, TAP_SETTLE_MS, 'scope-lens');
+    };
     const pc = (e: PointerEvent) => t.cancel(e);
     const on: [string, (e: PointerEvent) => void][] = [['pointerdown', pd], ['pointerup', pu], ['pointercancel', pc]];
     for (const [k, f] of on) window.addEventListener(k, f as EventListener, true);
-    return () => { for (const [k, f] of on) window.removeEventListener(k, f as EventListener, true); };
+    return () => { clock.cancel(wait); for (const [k, f] of on) window.removeEventListener(k, f as EventListener, true); };
   }, [placed]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Escape shuts it (a talk's Esc order, deck/useDeckInput.ts) ──

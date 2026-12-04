@@ -411,6 +411,9 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
   transition: transform var(--d-surface) var(--ease-arrive); }
 .pz-lens.on .pz-lens-disc { transform: none; }
 .pz-lens .pz-lens-inst { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; background: none; }
+/* (a card zoom parks the lens: it eases out with the figure's names while a card is zoomed and eases back when the zoom ends; it stays open underneath, ScopeLens / scope-tap.ts cardZoomUp; Mohammad 4 Dec) */
+body[data-card-zoom] .pz-lens.on { opacity: 0; transition-timing-function: var(--ease-arrive); }
+body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: var(--t-cap); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
 /* (The pointer over the scope view's ring, in a talk: a hand, scope-lens.js hover.) */
 
