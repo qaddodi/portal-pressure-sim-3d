@@ -687,7 +687,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Gastric varices: each treatment against its own starting point",
-   "line": "In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS or BRTO prevents the next one. With an isolated splenic vein thrombosis, coils with glue stop it and splenectomy removes the cause.",
+   "line": "In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS or BRTO prevents the next. With isolated splenic vein thrombosis, coils with glue stop it and splenectomy removes the cause.",
    "notes": "The class of the varix and the anatomy of its shunt decide the treatment. GOV1 follow the esophageal rules. Cardiofundal varices are treated with an NSBB before a bleed; after one, BRTO is used when a TIPS is not suitable. The TIPS and BRTO rows show the trade-off: the TIPS lowers every pressure and diverts portal flow from the liver, so the HE risk rises; BRTO preserves that flow and lowers the risk, but the PPG and the esophageal varix rise. A normal liver with fundal varices points to splenic vein thrombosis.",
    "ask": [
     "Which treatment raises the portal pressure, and which lowers it?",

@@ -248,7 +248,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "key": [
     "ppg"
    ],
-   "vignette": "A 62-year-old man with MASH cirrhosis (CSPH, Child–Pugh A 6) on carvedilol has new bland thrombus occluding {fact:share.gt-50-pct} of the main portal vein on surveillance ultrasound. No abdominal pain.",
+   "vignette": "A 62-year-old man with MASH cirrhosis (CSPH, Child–Pugh A 6) on carvedilol has new bland thrombus occluding {fact:share.gt-50-pct} of the main portal vein on routine ultrasound. No abdominal pain.",
    "caseQ": "Does this thrombus need treatment?",
    "kicker": "Thrombosis",
    "site": "pre",

@@ -159,7 +159,7 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "After a liter of saline",
    "site": "sin",
    "title": "In the model, 1 L of saline raises venous pressure, not the HVPG",
-   "line": "Fasting, he receives 1 L of IV saline. The portal vein and IVC pressures rise to {pv} and {ivc}, and the HVPG barely moves, from {hvpg@fasting} to {hvpg}, though portal flow rises to {pvFlow}: the volume distends the sinusoids, so the liver's resistance falls as the flow rises.",
+   "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, the HVPG only to {hvpg}: the sinusoids distend, so liver resistance falls as flow rises to {pvFlow}.",
    "notes": "The saline expands the whole venous compartment. The wedged and free hepatic venous pressures (WHVP, FHVP) rise with the portal vein pressure, and the HVPG is their difference. This is why the HVPG is reliable after IV fluid, and why an isolated portal vein pressure is not. The infusion runs over 10 to 15 minutes of model time. Neither guideline gives a figure for it; the numbers are the model's.",
    "ask": [
     "In the model, a 1 L saline bolus raises the WHVP and the FHVP by the same amount. What happens to the HVPG?",
@@ -272,7 +272,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "What changes the portal pressure over a day",
-   "line": "A meal raises portal flow, portal pressure and liver stiffness. In the model, a 1 L saline bolus raises the portal and IVC pressures together and lowers the liver's resistance, so the gradient barely changes; deep breathing barely moves either.",
+   "line": "A meal raises portal flow, pressure and liver stiffness. Saline lifts portal and IVC pressures together and lowers liver resistance, so the gradient holds; breathing barely moves it.",
    "notes": "A Valsalva maneuver raises the portal pressure only while it is held, so it has no row. A meal acts through splanchnic vasodilation, and liver stiffness is measured fasting for that reason (Baveno VIII 1.4). Neither guideline gives a figure for these effects; the numbers are the model's.",
    "ask": [
     "Which of the three, a meal, a 1 L saline bolus or deep breathing, changes the HVPG?",

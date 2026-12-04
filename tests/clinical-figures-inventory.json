@@ -98,8 +98,8 @@
    "teaching | year1 name | 1 year",
    "model | LSM is | 12 kPa",
    "model | his SSM | 30 kPa",
-   "case | LSM of | 12 kPa",
-   "teaching | SSM of | 30 kPa",
+   "case | stopped No | 12 kPa",
+   "case | SSM of | 30 kPa",
    "case | title A | 12%",
    "case | LSM of | 15 kPa",
    "case | line A | 12%",
@@ -143,10 +143,9 @@
    "teaching | meal a | 1 L",
    "case | conditions. A | 1 L",
    "model | the model | 1 L",
-   "model | he receives | 1 L",
+   "model | he gets | 1 L",
    "model | model a | 1 L",
    "teaching | Saline title | 1 L",
-   "model | model a | 1 L",
    "model | meal a | 1 L"
   ],
   "src/decks/ag/doppler.copied.ts": [

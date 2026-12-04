@@ -243,7 +243,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "Starting",
    "site": "sin",
    "title": "On carvedilol she needs no screening endoscopy",
-   "line": "Endoscopy would not change her treatment, because she already takes an NSBB. Only a patient who cannot take one needs endoscopy, unless LSM with platelets, or spleen stiffness, spares it.",
+   "line": "Endoscopy would not change her treatment, as she already takes an NSBB. Only a patient who cannot take one needs endoscopy, unless LSM with platelets, or spleen stiffness, spares it.",
    "notes": "Source: Baveno VIII 3.18, 3.19, 1.19. A patient who cannot take an NSBB, from a contraindication or intolerance, has an endoscopy if CSPH cannot be ruled out, and large varices are banded (3.19). The cut-offs that spare the endoscopy are a liver stiffness {fact:lsm.spare} with a platelet count {fact:lsm.ruleout.platelets}, or a spleen stiffness {fact:ssm.spare} (1.19).",
    "ask": [
     "A patient with CSPH cannot take an NSBB. His LSM is 18 kPa and his platelet count 170,000/µL. Does he need a screening endoscopy?",

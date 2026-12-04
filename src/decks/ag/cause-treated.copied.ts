@@ -16,7 +16,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "After hepatitis C is cured, which LSM and platelet count rule out CSPH?",
+   "After hepatitis C is cured, which stiffness values rule out CSPH?",
    "An LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (Baveno VIII 7.19). An HVPG {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved."
   ],
   [
@@ -273,7 +273,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "notes": "Source: Baveno VIII 3.14, 7.15 to 7.19. After etiologic treatment CSPH can persist and should be reassessed (3.14b). Carvedilol may be stopped only if the resolution is confirmed (7.18, weak): by the HVPG, as his chart does (7.16), or by an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (7.19). His LSM and SSM do not meet those cut-offs, so the HVPG alone decides. The same 7.19 cut-offs rule CSPH out after cure; the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug (7.17). Statements 7.15 to 7.19 are written for recompensated patients; he was never decompensated, so the chart applies by extension, under 3.14b. The model shows him off carvedilol throughout.",
    "ask": [
     "His LSM is 12 kPa and his SSM 30 kPa. Can carvedilol be stopped?",
-    "Not on stiffness: an LSM of 12 kPa is not {fact:lsm.lt-10-kpa}, and with an SSM of 30 kPa the LSM {fact:lsm.lt-15-kpa} route needs an SSM {fact:ssm.lt-25-kpa}. Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows that CSPH has resolved (Baveno VIII 7.16, 7.19)."
+    "No: 12 kPa is not {fact:lsm.lt-10-kpa}, and an SSM of 30 kPa fails the {fact:lsm.lt-15-kpa} route, which needs an SSM {fact:ssm.lt-25-kpa}. Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows CSPH has resolved (Baveno VIII 7.16, 7.19)."
    ]
   },
   {
