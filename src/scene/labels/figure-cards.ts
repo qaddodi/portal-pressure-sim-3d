@@ -160,6 +160,16 @@ const leadOf = (b: Box, x: number, y: number): Seg | null => boxLeader({ x: b.x0
 /** A step's leader: from its circle's edge to the point. */
 const stepLeadOf = (b: Box, x: number, y: number): Seg | null => stepLeader({ cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, r: (b.x1 - b.x0) / 2 }, { x, y });
 
+/** A ring's or a pair's run from its words to the ring's edge (the words' box at `o`, the ring round the point): null where the words stand on the ring. */
+export function ringLeadOf(it: Pick<CardIn, 'x' | 'y' | 'w' | 'h' | 'ring' | 'pair'>, o: Pick<CardOut, 'x0' | 'y0'>): Seg | null {
+  const g = leadOf({ x0: o.x0, y0: o.y0, x1: o.x0 + it.w, y1: o.y0 + it.h }, it.x, it.y);
+  if (!g) return null;
+  const r = it.pair ? PAIR_RING_R : it.ring ?? 0, len = Math.hypot(g[2] - g[0], g[3] - g[1]);
+  if (len <= r + 1) return null;
+  const k = (len - r) / len;
+  return [g[0], g[1], g[0] + (g[2] - g[0]) * k, g[1] + (g[3] - g[1]) * k];
+}
+
 /** The directions a step's number tries, in 2D's order (stage-label-solve.js placeMulti: NE, NW, SE, SW, N, S, E, W): the first that is clear wins. */
 export const STEP_DIRS: readonly (readonly [number, number])[] = [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]].map(([x, y]) => { const n = Math.hypot(x!, y!); return [x! / n, y! / n] as const; });
 
@@ -240,7 +250,9 @@ export function placeCards(
   // (the leaders of the callouts placed so far: a later one never crosses them)
   const leads: Seg[] = [];
   const keepLead = (o: CardOut, it: CardIn) => {
-    if (!o.ok || it.pair || it.ring) return;
+    if (!o.ok) return;
+    // (a ring's or a pair's run from its words to the ring is a leader too: a later callout's never crosses it; UI review 4 Dec, B-04)
+    if (it.pair || it.ring) { const g = ringLeadOf(it, o); if (g) leads.push(g); return; }
     const own: Box = it.near != null ? o.box : { x0: o.x0, y0: o.y0, x1: o.x0 + it.w, y1: o.y0 + it.h };
     const g = it.near != null ? stepLeadOf(own, it.x, it.y) : leadOf(own, it.x, it.y);
     if (g) leads.push(g);
@@ -760,7 +772,11 @@ export class FigureCards {
       this.leads = [];
       for (const c of this.cards) {
         const o = by.get(c.id);
-        if (!o?.ok || !(c.kind === 'step' || isLabelMark(c))) continue;
+        if (!o?.ok) continue;
+        // (a ring's or a pair's run to its ring: the names keep off it as off any leader, UI review 4 Dec, B-04)
+        const ri = ins.find((x) => x.id === c.id && (x.ring || x.pair));
+        if (ri) { const g = ringLeadOf(ri, o); if (g) this.leads.push(g); continue; }
+        if (!(c.kind === 'step' || isLabelMark(c))) continue;
         const z = cardSize(c, t, d.measure);
         for (const l of this.leadSegs(c, o, z.w, z.h)) if (l.seg) this.leads.push(l.seg);
       }
