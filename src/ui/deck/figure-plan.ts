@@ -22,6 +22,10 @@ const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const expandIds = (v: Json): Json[] => list(v as Json).flatMap((g) => (typeof g === 'string' && g[0] === '@' ? [...(SETS_FIG[g.slice(1)] ?? [])] : [g]));
 
 const STATION_IDS = new Set(STATIONS.map((s) => s.id));
+/** The stations a slide's key readings stand at (a key tile's station: the portal vein for `pv`), which the slide names on the figure and its frame keeps (decks/hp/plan.ts slideShot). */
+export const keyStationsOf = (s: CopiedSlide): string[] => list(s.key as string[] | undefined).map((k) => TARGETS_FIG[k]?.node).filter((n): n is string => !!n && STATION_IDS.has(n));
+/** The organs the figure names on itself (labels/stations.ts organ stations: `organ:<id>`). */
+const ORGAN_NAMED = new Set(STATIONS.filter((s) => s.kind === 'organ').map((s) => s.id.slice('organ:'.length)));
 /** A vessel the 3D figure draws, or one the 2D figure hides too (HIDDEN_EDGES: nothing to light). The engine's edges that no tube stands for are unknown. */
 const ENGINE_EDGES = ENGINE_EDGE_IDS;
 export const isVessel = (id: string): boolean => NETWORK_BY_ID.has(id);
@@ -215,7 +219,7 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   const siteStations = siteKeys.map((k) => SITE_NODE_2D[k]).filter((n): n is string => !!n && STATION_IDS.has(n));
   // A slide whose KEY READING is a station's number names that station on the figure, with its value (Mohammad, 4 Dec, Portal day 7 "Valsalva": "nothing labels on figure" while the
   // portal vein's tile climbed; his pick "Yes, name it"). The label reads the same live pressure as the tile (one source), so the figure says where the number is.
-  const keyStations = list(s.key as string[] | undefined).map((k) => TARGETS_FIG[k]?.node).filter((n): n is string => !!n && STATION_IDS.has(n));
+  const keyStations = keyStationsOf(s);
   const labelSet = [...new Set([...(s.labels ?? []), ...labels, ...siteStations, ...keyStations])];
   for (const k of siteKeys) { const n = SITE_NODE_2D[k]; if (n && labelSet.includes(n)) tones[n] ??= labelTone(k, TARGETS_FIG[k]?.tone ?? VAL_TONE_2D[k] ?? 'accent'); }
   // A KEY READING is never the dimmest label on the screen (capture 36b7deac, 25 Nov: Budd-Chiari's RHV 25.0, the number the slide is about, stood at the dim alpha beside the right atrium the
@@ -235,6 +239,15 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   // outlined organs must be organs the 3D figure draws (the caudate lobe and the ascites are the lobe's lane and the pool: not organ meshes)
   const pins: OrganPin[] = [...organs].map(([id, tone]) => ({ id, tone }));
   for (const o of pins) if (!ORGAN_IDS.has(o.id) && o.id !== 'caudate' && o.id !== 'caudate-lobe') bad('organ', o.id);
+  // An outlined organ is named (4 Dec bug hunt M8: Budd-Chiari 8 outlined the caudate lobe and never named it; three other slides name it with a note mark). An organ with no organ name of its own
+  // on the figure (labels/stations.ts has eight) is named by a note mark in its 2D words, unless a mark of the slide already names it.
+  for (const o of pins) {
+    const organ = o.id === 'caudate-lobe' ? 'caudate' : o.id;
+    if (ORGAN_NAMED.has(organ) || !ORGAN_MARKS_2D.includes(organ) || !ORGAN_ANCHOR_2D[organ]) continue;
+    if (marks.some((m) => m.organ === organ)) continue;
+    const word = (TARGETS_FIG[o.id === 'caudate-lobe' ? 'caudateLobe' : organ]?.words ?? '').split('|')[0] ?? '';
+    if (word) marks.push({ edges: [], organ, label: word[0]!.toUpperCase() + word.slice(1), kind: 'note', free: false });
+  }
 
   // spot, normalOutline, lapseGlow
   const sp = s.spot ? spotOf(expandIds(s.spot)) : null;

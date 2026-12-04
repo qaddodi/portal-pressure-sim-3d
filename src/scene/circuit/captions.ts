@@ -122,6 +122,13 @@ export function compactName(name: string): string | null {
 export const MIN_PRI = 2;
 /** How far a reading may stand from its station to be clear of the vessels, px past the vessel's edge (2D's rings 44 to 76, and its rescue's 90 to 118). */
 export const CLEAR_REACH = 118;
+/** The map's scale (px a map unit) from which the liver's inner stations (the portal branches, the sinusoids, the central veins) are named without a hand's zoom: the sinusoid
+ *  run, 100 map units, is 70 px or more on the screen (a Mac or an iPad beside a card, 0.73 to 1.05; a phone 0.19 to 0.41 until the hand zooms in), room for a name with
+ *  its reading. 4 Dec bug hunt M3: the default Circuit named no sinusoid, and its nine slides none either, because only a hand's zoom of 1.9 opened the liver, whatever
+ *  the map's size on the screen. */
+export const LIVER_OPEN_SCALE = 0.7;
+/** Whether the liver's inner stations are named: the map is large enough on the screen, the hand zoomed in, or a liver vessel is picked. */
+export const liverOpenAt = (scale: number, handZoom: number, pickedLiver: boolean): boolean => scale >= LIVER_OPEN_SCALE || handZoom >= 1.9 || pickedLiver;
 function shows(id: string, ctx: CapCtx): boolean {
   const k = CIRCUIT_LABELS[id];
   if (!k) return false;
@@ -222,7 +229,8 @@ export function buildCaptions(ctx: CapCtx): Built {
     const course = ctx.laneCourse(id);
     if (!course || course.length < 2) continue;
     // (a lane with a resistor's zigzag on it is captioned in two lines, short enough to sit beside the zigzag)
-    const zig = (id === 'C1b' && ctx.res.rColl != null) || (id === 'A_SMA' && ctx.res.rGut != null);
+    // (the gut arterioles' lane, A_SMA, is no lane the 3D Circuit draws or captions: LANE_CAPTIONS has none, so only the collaterals' zigzag splits its caption)
+    const zig = id === 'C1b' && ctx.res.rColl != null;
     const cut = !zig ? -1 : cap.includes(' → ') ? cap.indexOf(' → ') : cap.lastIndexOf(' ', cap.length / 2);
     const lines = cut > 0 ? [cap.slice(0, cut), cap.slice(cut + 1)] : [cap];
     const sizes = lines.map((l) => boxSize([{ ...nameRun(l), size: 10, weight: 500 }], vp, measure));

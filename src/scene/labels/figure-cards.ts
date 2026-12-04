@@ -281,6 +281,8 @@ export function placeCards(
       if (!within(box, view)) cost += 1e6;
       for (const b of hold) if (hits(box, b)) cost += 1e4 + overlap(box, b);
       for (const b of placed) if (hits(reach, b)) cost += 1e4 + overlap(reach, b);
+      // (nor across an earlier card's leader: Budd-Chiari 8's DIPS words stood on the caudate lobe's leader, 4 Dec)
+      for (const l of leads) if (crosses(l[0], l[1], l[2], l[3], box)) cost += 1e4;
       if (vgrid && !it.ring && !it.pair && cost < 1e4) cost += VESSEL_HIT * Math.min(onVessel(box), 6);
       // (the leader from the words to the point is priced too: it crosses no card, no earlier callout and no earlier leader, and as few vessels as it can)
       if (!it.ring && !it.pair) cost += leadCost(leadOf(box, it.x, it.y), hold, placed, leads, segVessels);

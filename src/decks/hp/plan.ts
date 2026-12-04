@@ -7,6 +7,7 @@ import { DEFAULT_LENS, LENS_IDS, type LensId } from '../../scene/lenses/model.ts
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { RES_KEYS, type ResKey } from '../../scene/circuit/res-model.ts';
 import { camPlan, slideCam, turnedShot, type CamPlan } from './cams.ts';
+import { keyStationsOf } from '../../ui/deck/figure-plan.ts';
 import { needsOf, readiness, missingStations, missingTerms, type Readiness } from './hooks.ts';
 import { stepOf, type Step } from './numbers.ts';
 import type { CopiedDeck, CopiedSlide } from './types.ts';
@@ -83,7 +84,10 @@ export function slideShot(s: CopiedSlide, camOver?: CopiedSlide['cam']): { cam: 
   const labels = (s.labels ?? []).filter((id) => STATION_IDS.has(id));
   const own = camOver !== undefined ? { cam: camOver, floor: 0 } : slideCam(s);   // (a slide whose region is far wider than its subject carries a `frame`: overlay/frames.ts)
   const turn = camOver !== undefined ? undefined : slideCam(s).turn;
-  const cam = camPlan(s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' && camOver === undefined ? s.zone : own.cam, s.view, labels, own.floor);
+  // (F3: the frame takes in the stations of the slide's key readings as well as its `labels`, as the figure names them: 4 Dec bug hunt M6, a key reading's portal vein
+  //  stood under the data card on Budd-Chiari 4 on a phone, so it was never drawn)
+  const kept = [...new Set([...labels, ...(s.frame?.keyOut ? [] : keyStationsOf(s))])];
+  const cam = camPlan(s.cam == null && s.view === 'circuit' && !s.visual && typeof s.zone === 'string' && camOver === undefined ? s.zone : own.cam, s.view, kept, own.floor);
   const fit = camPlan("fit");
   const shot0: Shot = cam.kind === "circuit" ? (fit as Extract<CamPlan, { kind: "body" }>).shot : cam.shot;
   // (a depth turn, overlay/frames.ts FrameTurn: the camera turned about the slide's subject and framed on it)

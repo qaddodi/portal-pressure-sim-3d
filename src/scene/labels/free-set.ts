@@ -1,14 +1,21 @@
 // Which stations the figure names in free play, as the 2D app decides it (stage-label-solve.js 551-585, stage-labels.js flagged): the Key level names the three key stations (CONF, SIN_R, RHV), the
 // stations the patient's findings flag, and the hepatic artery; every other chip station is `minor` on a wide screen (shown whole beside its vessel, with no leader, or not at all); zoomed in, or at
-// the All level, the rest of the stations (ANAT_EXTRA) stand too, each only where 80 px (64 compact) around its dot is free of every other. A label level of none names nothing. A slide names exactly
+// the All level, the rest of the stations (ALL_EXTRA) stand too, each only where 80 px (64 compact) around its dot is free of every other. A label level of none names nothing. A slide names exactly
 // what it asks for (the controller's `presenting` branch), never this set. Pure: node judges it (tests/labels-free-set.test.ts).
 import { LABEL_NAMES as N } from './names.copied.ts';
+import { STATIONS } from './stations.ts';
 
 export const KEY_NODES: readonly string[] = ['CONF', 'SIN_R', 'RHV'];
 /** The anatomy's stations on a vein that can reverse: one whose flow has reversed is named (its label carries the mark). */
 export const REV_FLAG: readonly string[] = ['CONF', 'SMV', 'SV', 'LPV', 'RPV', 'RHV', 'MHV', 'LHV', 'IMV', 'LGV', 'IVCI'];
 export const CHIP_NODES: readonly string[] = N.CHIP_NODES;
 export const ANAT_EXTRA: readonly string[] = N.ANAT_EXTRA;
+/** Every station the figure has that the chips and the 2D extras leave out (the SVC, the azygos, the iliac and the left renal veins: 4 Dec bug hunt M1, "All" named 18 of 22), after the 2D extras
+ *  in their order, so the All level and a hand's zoom name every station the figure draws, each where its room is free (keepExtras). */
+export const ALL_EXTRA: readonly string[] = [
+  ...ANAT_EXTRA,
+  ...STATIONS.filter((s) => s.kind !== 'organ' && !CHIP_NODES.includes(s.id) && !ANAT_EXTRA.includes(s.id) && !['HA', 'GV', 'VAR'].includes(s.id)).map((s) => s.id),
+];
 /** The right atrial pressure (mmHg) above which the Findings flag it. */
 export const RA_FLAG = 10;
 /** The zoom (over the shot's own framing) past which the figure counts as zoomed in (2D: labelRestK > homeAt.k * 1.3), and where it counts as out again (a hand's pinch hovering at the line never flickers the names). */
@@ -77,7 +84,7 @@ export function freeSet(env: FreeEnv): FreeSet {
   const minor = new Set<string>(lvl === 'key' && !zoomed && !env.compact ? CHIP_NODES.filter((id) => !show.has(id) && id !== 'VAR') : []);
   for (const id of minor) show.add(id);
   if (env.picked) { show.add(env.picked); minor.delete(env.picked); }
-  const extra = lvl !== 'none' && (zoomed || lvl === 'all') ? ANAT_EXTRA.filter((id) => !show.has(id)) : [];
+  const extra = lvl !== 'none' && (zoomed || lvl === 'all') ? ALL_EXTRA.filter((id) => !show.has(id)) : [];
   return { show, must, minor, extra, flagged };
 }
 

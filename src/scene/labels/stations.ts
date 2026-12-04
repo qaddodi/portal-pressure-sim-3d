@@ -11,6 +11,7 @@ import { x3, y3 } from '../frame2d.ts';
 import { LABEL_NAMES as N } from './names.copied.ts';
 import type { Dir } from './geometry.ts';
 import { TARGETS_FIG } from './figure2d.copied.ts';
+import { LANE_CAPTIONS } from '../circuit/data.copied.ts';
 
 export type StationKind = 'vessel' | 'point' | 'organ';
 
@@ -268,6 +269,18 @@ const STRETCH: Readonly<Record<string, { host: string; to: string }>> = { IVCI: 
 export const STATIONS: readonly Station[] = ALL_STATIONS.filter((s) => !unseen.has(s.id));
 /** The stations the approved placement leaves without a label because none of their vessels is seen anywhere in the front view. Empty today. */
 export const UNSEEN_STATIONS: ReadonlySet<string> = unseen;
+
+/** The collateral routes and the surgical shunts, each named on the Anatomy as the Circuit captions its lane (LANE_CAPTIONS, one table: 4 Dec bug hunt M2, the Anatomy drew 12 routes with no
+ *  name at any Labels level). Their name only, at the All level, where the route is drawn: the esophageal varices (C1a) and the gastric (C2) are stations of their own, the stents have theirs
+ *  (stent-labels.ts). Not in STATIONS: no reading, and no slide asks for them by station (a slide's glow of one is a name card, figure-plan.ts `bare`). */
+export const ROUTE_STATIONS: readonly Station[] = Object.entries(LANE_CAPTIONS).flatMap(([id, name]): Station[] => {
+  const v = NETWORK_BY_ID.get(id), c = curveOf(id);
+  if (!v || !c || (v.kind !== 'collateral' && v.kind !== 'shunt') || id === 'C2' || id === 'TIPS' || id === 'DIPS') return [];
+  return [{
+    id: `route:${id}`, kind: 'vessel', name, abbr: null, vessel: id, pri: 3, core: false, node: null, dirs: [], at: (u, out) => c.getPointAt(Math.min(1, Math.max(0, u)), out), slides: true,
+    u0: 0.5, tone: v.tone === 'portal' ? 'portal' : 'sys',
+  }];
+});
 
 export const stationById = (id: string): Station | undefined => STATIONS.find((s) => s.id === id);
 

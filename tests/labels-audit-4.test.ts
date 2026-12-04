@@ -6,7 +6,8 @@ import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { LabelController, NO_STATE, type Draw, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { FADE } from '../src/scene/labels/alpha.ts';
-import { ANAT_EXTRA, CHIP_NODES, KEY_NODES, freeSet, flaggedStations, keepExtras, type FreeEnv } from '../src/scene/labels/free-set.ts';
+import { STATIONS } from '../src/scene/labels/stations.ts';
+import { ALL_EXTRA, CHIP_NODES, KEY_NODES, freeSet, flaggedStations, keepExtras, type FreeEnv } from '../src/scene/labels/free-set.ts';
 import { StationExtras, badgeOff, badgeOn, fmtFlow, throughput, type ReadEnv } from '../src/scene/labels/readings.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { stationRuns, lineSize } from '../src/scene/labels/type.ts';
@@ -67,7 +68,7 @@ test('free play at the Key level: the three key stations, the hepatic artery, th
   assert.equal(freeSet(env({ level: 'none' })).show.size, 0, 'a label level of none names nothing');
   const all = freeSet(env({ level: 'all', compact: true }));
   assert.ok(CHIP_NODES.filter((i) => i !== 'VAR').every((id) => all.show.has(id) && all.must.has(id)), 'All asks for every station and leaves none out for want of room');
-  assert.deepEqual(all.extra, [...ANAT_EXTRA]);
+  assert.deepEqual(all.extra, [...ALL_EXTRA]);
 });
 
 test('the findings flag stations: varices, a raised right atrium, a vein whose blood runs backwards, either end of a narrowed vessel', () => {
@@ -83,7 +84,7 @@ test('zoomed in, the extra stations stand where 80 px (64 compact) round their d
   assert.deepEqual(keepExtras(['MHV', 'LHV', 'RPV'], dots, ['CONF'], 80), ['LHV'], 'MHV is 50 px from CONF; RPV 60 px from LHV, which stood first');
   assert.deepEqual(keepExtras(['MHV', 'LHV', 'RPV'], dots, ['CONF'], 64), ['LHV'].concat([]), 'compact: 64 px, RPV (60 from LHV) still has no room');
   const z = freeSet(env({ zoomed: true }));
-  assert.deepEqual(z.extra, [...ANAT_EXTRA]);
+  assert.deepEqual(z.extra, [...ALL_EXTRA]);
   assert.deepEqual(freeSet(env()).extra, [], 'not zoomed in: none');
 });
 
@@ -253,4 +254,11 @@ test('a label wanted at a new spot is drawn twice while it crosses over, the old
     if (ghost && main) { saw = true; assert.ok(main.mix + ghost.mix >= 0.5 - 1e-9 && main.mix + ghost.mix <= 1 + 1e-9, 'the two shares together stay between a half and one, never two equal copies (fade.ts outWeight, inWeight)'); assert.ok(Math.min(main.mix, ghost.mix) <= 0.3); assert.equal(ghost.dot, null); assert.ok(main.anchor, 'the anchor stays'); }
   }
   assert.ok(saw || w.byId('CONF') === undefined, 'crossed over (or the card took the label away)');
+});
+
+// 4 Dec bug hunt M1: "All" named 18 of the 22 stations (the SVC, the azygos, the iliac and the left renal veins were in no list)
+test('the All level names every station the figure has (each where its room is free)', () => {
+  const f = freeSet(env({ level: 'all' }));
+  const named = new Set([...f.show, ...f.extra]);
+  for (const s of STATIONS) if (s.kind !== 'organ' && s.id !== 'VAR' && s.id !== 'GV') assert.ok(named.has(s.id), s.id);
 });

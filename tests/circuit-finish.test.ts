@@ -553,3 +553,16 @@ test('a vessel with no map course (the tributary fans, the liver\'s branching ve
   const scene = sceneSource();
   assert.match(scene, /else this\.fans\.set\(o, def\.id\)/, 'and a vessel without one is a fan: the Circuit\'s shader fades it as 2D does (1 - 2 * T0)');
 });
+
+// 4 Dec bug hunt M3: the liver's inner stations are named by the map's size on the screen, not only by a hand's zoom
+test('the liver opens by the map\'s size on the screen: a Mac or an iPad beside a card names the sinusoids; a phone needs the hand\'s zoom', async () => {
+  const { liverOpenAt, LIVER_OPEN_SCALE } = await import('../src/scene/circuit/captions.ts');
+  assert.equal(liverOpenAt(1.05, 1, false), true, 'Mac, free play');
+  assert.equal(liverOpenAt(0.73, 1, false), true, 'iPad or Mac beside a card');
+  assert.equal(liverOpenAt(0.36, 1, false), false, 'phone');
+  assert.equal(liverOpenAt(0.36, 1.9, false), true, 'phone, zoomed in');
+  assert.equal(liverOpenAt(0.2, 1, true), true, 'a liver vessel picked');
+  assert.ok(LIVER_OPEN_SCALE <= 0.73);
+  const open = buildCaptions(fakeCtx({ liverOpen: true }));
+  for (const id of ['SIN_R', 'SIN_L']) assert.ok(open.items.some((it) => it.id === id), id);
+});

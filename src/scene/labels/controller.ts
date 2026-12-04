@@ -17,7 +17,8 @@ import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
 import { vesselLines } from './vessel-lines.ts';
-import { STATIONS, figureCourses, type Station } from './stations.ts';
+import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
+import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../frame2d.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
@@ -335,7 +336,7 @@ export class LabelController {
       });
     }
     for (const s of STATIONS) {
-      if (s.kind === 'organ') { if (st.organNames) list.push(this.metaOf(s)); continue; }
+      if (s.kind === 'organ') { if (st.organNames || (st.presenting && st.shown.has(s.id))) list.push(this.metaOf(s)); continue; }
       const gated = gate(s);
       if (st.presenting) {
         // a slide names exactly the stations it talks about (2D store.presentLabels = the slide's `labels` and the stations its words light), with the varices gated as 2D gates them
@@ -351,6 +352,16 @@ export class LabelController {
       if (free!.must.has(s.id)) m.must = true;
       if (free!.extra.includes(s.id)) m.extra = true;
       list.push(m);
+    }
+    // at the All level each collateral route and surgical shunt the figure draws is named as the Circuit captions its lane (stations.ts ROUTE_STATIONS; 4 Dec bug hunt M2), last to stand
+    if (!st.presenting && d.drawn && (d.level?.() ?? 'key') === 'all') {
+      for (const s of ROUTE_STATIONS) {
+        const v = NETWORK_BY_ID.get(s.vessel!);
+        if (!v || !d.drawn(v)) continue;
+        const m = this.metaOf(s);
+        m.optional = true;
+        list.push(m);
+      }
     }
     // a TIPS or DIPS stent that is drawn and settled has its own label, and where a slide reads it at its three Doppler points, three more (2D stage-label-solve.js)
     const sv = d.stents?.() ?? null;
@@ -494,6 +505,9 @@ export class LabelController {
     if (all.some((m) => m.extra)) {
       const compact = d.vp().w < COMPACT_W, base = all.filter((m) => !m.extra).map((m) => m.id);
       const kept = new Set(keepExtras(all.filter((m) => m.extra).map((m) => m.id), anchors, base, extraRoom(compact)));
+      // (while a hand turns or the camera glides, an extra name that stood keeps standing: the room round its dot is judged again once the picture is still, never mid-turn, where the
+      //  iliac vein's name faded as the azygos' dot came near, 4 Dec)
+      if (byHand || following) for (const id of this.extrasKept) if (all.some((m) => m.extra && m.id === id)) kept.add(id);
       this.extrasKept = [...kept];
       metas = all.filter((m) => !m.extra || kept.has(m.id));
     } else this.extrasKept = [];

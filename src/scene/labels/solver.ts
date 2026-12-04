@@ -382,7 +382,10 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   let dropped: string[] = [];
   let skipped: string[] = [];
 
-  const tryItem = (it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity, beside = false) => {
+  const tryItem = (
+    it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity,
+    beside = false,
+  ) => {
     const blockers = relax >= 2 ? blockersRaw : blockersAir;
     // (a ring's room: a wall for the box; for the leader a wall only where the dot is not inside that ring, with its air: a dot at its edge leaves it)
     const rings = relax >= 2 ? encircled : ringsAir;

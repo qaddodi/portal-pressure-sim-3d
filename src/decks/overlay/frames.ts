@@ -11,7 +11,11 @@ export const HOLD = 'hold';
 
 /** FRAMING RULE F1 (Mohammad, 25 Nov, docs/approved/framing-rules.md): a slide whose copied 2D camera is a whole region but whose subject is a small part of it is framed on that part. Each entry names the slide, the 2D camera it
  *  replaces (so a re-copy that moves the camera is noticed: tests/camera-framing-rules.test.ts), the frame that replaces it, and the context floor (half extent, scene units: no tighter than this, F5). The 2D deck is never edited. */
-export interface FrameFix { was: string; cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn }
+export interface FrameFix {
+  was: string; cam: CopiedSlide['cam']; floor: number; turn?: FrameTurn;
+  /** The frame leaves out the station of the slide's key reading (hp/plan.ts slideShot keeps it by default): where taking it in crowds the slide's names past what their leaders can clear. */
+  keyOut?: true;
+}
 /** A depth turn (Mohammad, 3 Dec, camera audit Q2, "Gastric varices 2 and 6 only"): the camera turned about the slide's subject, degrees (yaw: positive turns the figure to the left on
  *  screen, the camera swinging to the viewer's right; pitch: positive looks from a little above), and framed on the turned subject's own middle so it is not drawn smaller (hp/cams.ts turnedShot). */
 export interface FrameTurn { yaw: number; pitch: number }
@@ -57,6 +61,9 @@ Object.assign(FRAME_FIXES, {
   'tipping/injury-card': { was: 'fit', cam: 'liver', floor: 0 },
   // Sites 2 names four stations (the confluence, the sinusoids, the hepatic vein, the atrium) and now carries the ladder: framed whole they stand in a 243 px band on a phone and their names cross
   'sites/overview': { was: 'fit', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
+  // Outflow 6 (pulse): its key reads the right atrium, its words name the portal vein and the three hepatic veins; framing the atrium too on a phone left the hepatic veins' leaders no way
+  // but across the cava (4 Dec, bug hunt M6). The portal frame stays; the atrium's reading is on the tiles.
+  'outflow/pulse': { was: 'portal', cam: 'portal', floor: 0, keyOut: true },
 } satisfies Record<string, FrameFix>);
 const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
 for (const k of ROUTE_SLIDES) FRAME_FIXES[k] = { was: 'route', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR };

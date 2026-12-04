@@ -135,7 +135,9 @@ export function labelsAt(stops: Stop[], pos: { stop: number; beat: number }, dec
   const copied = copiedSlideOf(deckId, v.slide), controls = controlNamesOf(v.slide);
   if (copied) {
     const p = figurePlan(copied);
-    return { named: new Set(Object.keys(p.tones)), shown: new Set(p.labels), tones: p.tones, cath: v.cath, key, panel, controls };
+    // (an organ the slide outlines is named whatever the Organ names switch says, as a station it names is whatever the Labels setting says: 4 Dec bug hunt M7, Mohammad's rule of 24 Nov)
+    const organs = p.organs.map((o) => `organ:${o.id.split('-')[0]}`);
+    return { named: new Set(Object.keys(p.tones)), shown: new Set([...p.labels, ...organs]), tones: p.tones, cath: v.cath, key, panel, controls };
   }
   return { ...NONE(v.cath, key), named: namedBy(v.slide), panel, controls };
 }

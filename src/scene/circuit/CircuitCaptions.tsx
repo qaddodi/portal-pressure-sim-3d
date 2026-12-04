@@ -25,7 +25,7 @@ import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
 import { restyle } from '../labels/roll.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { COURSES } from './course.ts';
-import { type CapMeta, ZONE_PX, buildCaptions } from './captions.ts';
+import { type CapMeta, ZONE_PX, buildCaptions, liverOpenAt } from './captions.ts';
 import { CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, LIVER_EDGES } from './data.copied.ts';
 import { courseOf } from './paths.ts';
 import { laneCourseOf, laneKeyOf } from './segment-lane.ts';
@@ -111,7 +111,8 @@ export function CircuitCaptions() {
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const picked = usePick.getState().picked;
       const named = useLabels.getState().named;
-      const must = new Set([...named].filter((id) => CIRCUIT_LABELS[id]));
+      // (what a slide names in its words and what it shows by its `labels` both stand: 4 Dec bug hunt M3, a slide's labels alone stood nowhere on the Circuit)
+      const must = new Set([...named, ...useLabels.getState().shown].filter((id) => CIRCUIT_LABELS[id]));
       const zoom = cel.handZoom;
       const upright = cel.circuit.upright;
       const free = rectToBox(boxes.free), room = view();   // (the words stand in the screen's room, kept off the cards by the blockers: `boxes.free` is empty in free play and is the cards' leftovers otherwise, it must not clip a tier's title or a lane's caption)
@@ -151,7 +152,7 @@ export function CircuitCaptions() {
         stationOn: (id) => cel.stationOn(id),
         laneDrawn: (id) => cel.vesselDrawn(id),
         view: room,
-        liverOpen: zoom >= 1.9 || (!!picked && LIVER_EDGES.includes(picked)),
+        liverOpen: liverOpenAt(cel.mapScale(), zoom, !!picked && LIVER_EDGES.includes(picked)),
         zoomed: level === 'all' || zoom > 1.3,
         compact: vp.w < 700,
         laneCourse: laneOf,
