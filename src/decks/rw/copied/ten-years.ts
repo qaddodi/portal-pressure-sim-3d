@@ -686,7 +686,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "Ten years on one chart",
-   "line": "The HVPG rose with fibrosis and fell with each treatment. Carvedilol and the TIPS lowered it, but neither halted progression of the liver disease.",
+   "line": "The HVPG rose with fibrosis and fell with each treatment. Carvedilol and the TIPS lowered it, but neither halted progression of the liver disease: he ends at stage 4, further decompensation.",
    "notes": "The chart plots the HVPG at each step, shades the treatments while they were on, and names the milestones above the line. The cause was never removed.",
    "ask": [
     "What did the TIPS treat, and what did it not?",
