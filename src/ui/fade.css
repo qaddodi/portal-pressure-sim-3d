@@ -6,6 +6,12 @@
 html [data-fade] { transition: opacity var(--d-small) var(--ease), visibility var(--d-small) linear, display var(--d-small) allow-discrete; }
 @starting-style { html [data-fade="on"] { opacity: 0; } }
 html [data-fade="off"] { opacity: 0; visibility: hidden; pointer-events: none; display: none; }
+/* A shown element never eases its visibility (the ghost slider, 4 Dec: iPhone, a vessel card closed and its slider's track and dot stayed on screen above the bar). Its
+   visibility is inherited, so the list above made every shown faded element, alone in its card, ease that inherited value: the card went hidden at the end of its fade and
+   the slider's track stayed visible for one more --d-small inside a hidden, see-through card (on iOS that last picture then stayed up). Shown, it takes the card's hidden at once;
+   asked off, the off rules below still hold it visible while its own opacity eases out. Visibility is named second, at 0s, so Reduce Motion's blankets (app-03-layouts.css,
+   app-05-presenter-cards.css: `transition-property: opacity, visibility`, which take each element's own durations in order) give it 0s there too. */
+html [data-fade="on"] { transition: opacity var(--d-small) var(--ease), visibility 0s, display var(--d-small) allow-discrete; }
 /* (Plan 42: an element's own display rule — `.dop-stats > div:not([hidden]) { display: flex }`, `.topbar .chip-btn { display: inline-flex }` — outweighs the line above and kept a faded-off box in the layout, invisible but taking room. A transition outranks an important declaration, so the fade still plays out before the box goes.) */
 html [data-fade="off"]:not([data-fade-axis]) { display: none !important; transition: opacity var(--d-small) var(--ease), visibility var(--d-small) linear, display var(--d-small) allow-discrete !important; }
 
@@ -14,6 +20,10 @@ html [data-fade-axis="y"] { display: grid; grid-template-rows: 1fr; }
 html [data-fade-axis="y"][data-fade="off"] { display: grid; grid-template-rows: 0fr; margin-block: 0; padding-block: 0; }
 html [data-fade-axis="x"] { display: inline-grid; grid-template-columns: 1fr; }
 html [data-fade-axis="x"][data-fade="off"] { display: inline-grid; grid-template-columns: 0fr; margin-inline: 0; padding-inline: 0; }
+html [data-fade-axis][data-fade="on"] {
+  transition: opacity var(--d-small) var(--ease), visibility 0s, grid-template-rows var(--d-small) var(--ease), grid-template-columns var(--d-small) var(--ease),
+    padding var(--d-small) var(--ease), margin var(--d-small) var(--ease);
+}
 [data-fade-axis] > .fade-in { min-width: 0; min-height: 0; overflow: hidden; }
 /* (Reduce Motion: no block here, a fade is not motion and keeps its time: a11y/motion.ts fadeMs, tests/a11y-motion.test.ts) */
 }

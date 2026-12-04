@@ -201,8 +201,8 @@
 .pzc-g .pzb-t { top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--text-2); }
 .pzc-g[data-met="yes"] .pzb-now::before { background: var(--text); }
 /* (the dot eases to a new reading: a slider's drag or a compare button, the same --d-small as its fade; translate only, on the compositor) */
-html .pzc-g .pzb-now { transition: translate var(--d-small) var(--ease-move), opacity var(--d-small) var(--ease), visibility var(--d-small) linear, display var(--d-small) allow-discrete; }
-@media (prefers-reduced-motion: reduce) { html .pzc-g .pzb-now { transition-property: opacity, visibility, display; } }
+/* (visibility second at 0s while shown: fade.css, the closed-card ghost; off, fade.css's own list holds it. Reduce Motion: the app-wide blanket keeps opacity and visibility from this list) */
+html .pzc-g .pzb-now { transition: opacity var(--d-small) var(--ease), visibility 0s, translate var(--d-small) var(--ease-move), display var(--d-small) allow-discrete; }
 .pzc-verdict { margin: 0; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1em/1.35 var(--font-ui); color: var(--text-2); }
 .pzc-verdict > b { font-weight: 600; color: var(--text); }
 /* Plain rules, no cut-off column (his pick 26 Oct, "C with D's key words"): a mark at each row's left, a ring for a thing to check, a numeral
