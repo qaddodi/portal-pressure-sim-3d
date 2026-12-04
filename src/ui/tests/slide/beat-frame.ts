@@ -40,6 +40,8 @@ export interface BeatIn {
   headed?: boolean;
   /** the slide's words are about the blood pressure (tool.bp): the card prints it beside the heart rate (Variceal bleed 3, capture 52ef8e63: "blood pressure has fallen only slightly" with no pressure shown) */
   bp?: boolean;
+  /** the patient is bleeding now: the HVPG's word never adds "bleed risk" (hvpgWordOf) */
+  bleeding?: boolean;
 }
 export interface BeatBox { w: number; h: number; pal: Palette }
 
@@ -109,7 +111,7 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
     .slice(noPv ? 1 : 0).filter((r) => !noHvpg || r.label === 'PV');
   const hrT = finite(hr) ? fmt(hr, 0) : NOT_SHOWN, hvT = finite(hv) ? fmt(hv, 1) : NOT_SHOWN;
   const hvWas = showWas ? (tenthGap(wWas!, fWas!, was?.hvpg ?? NaN) as number) : was?.hvpg;
-  const word = finite(hv) ? hvpgWordOf(Math.max(0, hv)) : '';
+  const word = finite(hv) ? hvpgWordOf(Math.max(0, hv), !!inp.bleeding) : '';
   const hair = withAlpha(text, 0.12);
   const bpT = inp.bp && finite(now.sbp) && finite(now.dbp) ? `BP ${fmt(now.sbp, 0)}/${fmt(now.dbp, 0)}` : '', bpC = finite(now.sbp) && now.sbp < 90 ? ink('danger') : text;
   if (lay.wide && lay.colX != null) {

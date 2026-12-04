@@ -290,7 +290,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "mL": 800
    },
    "days": 60,
-   "lens": "heat",
+   "lens": "pressure",
    "cam": "route",
    "labels": [
     "CONF",

@@ -26,7 +26,9 @@ export type Fp = Record<string, number | null | undefined>;
  * table-marks.js (the 2D app's, copied) steps the gradients at 0.5 mmHg; that is too fine for a table that names a baseline, so the table asks this first. Only the gradients: the
  * other columns keep the 2D steps.
  */
-export const UNCHANGED_UNDER: Readonly<Record<string, number>> = { hvpg: 0.1, ppg: 0.1 };
+// (liver blood flow too, Mohammad's pick 4 Dec, capture 94f3447, Landmark trials summary: a covered TIPS read "unchanged" in one row and a green ↑ in the next for 71 to 71 and 65 to 70;
+//  total liver flow barely moves after a stent, the artery buffering, so a move under 10% is the level dash in every table)
+export const UNCHANGED_UNDER: Readonly<Record<string, number>> = { hvpg: 0.1, ppg: 0.1, liver: 0.1 };
 /** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where a gradient moved less than UNCHANGED_UNDER of the baseline it is read against. */
 export function dirAgainst(k: string, f: Fp, ref: Fp): number {
   const d: number = dirRel(k, f, ref), under = UNCHANGED_UNDER[k];
@@ -169,7 +171,8 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   if (ascCols) units.push('SAAG and protein in g/dL');
   const refTitle = first ? lcFirst(rows[0].title) : 'the baseline';
   // (the baseline is named in the legend, or under each row where rows compare with rows of their own; a pressure within UNCHANGED_UNDER of it is the dash, and the legend says so, L6)
-  const steady = cols.some((k: string) => k in UNCHANGED_UNDER) ? ` (a pressure within ${Math.round(UNCHANGED_UNDER.hvpg! * 100)}%)` : '';
+  const pr = cols.some((k: string) => k === 'hvpg' || k === 'ppg'), fl = cols.includes('liver');
+  const steady = pr || fl ? ` (a ${pr && fl ? 'pressure or flow' : pr ? 'pressure' : 'liver flow'} within ${Math.round(UNCHANGED_UNDER.hvpg! * 100)}%)` : '';
   const key = rel
     ? `↑ higher, ↓ lower than ${perRow ? 'the row named under each' : refTitle}; ↑↑ ↓↓ a relative change of ≥40%; • unchanged${steady}`
       + `${cols.some((k) => k !== 'pvFlow') ? '. Green better, red worse' : ''}`

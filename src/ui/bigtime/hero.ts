@@ -16,7 +16,7 @@ export interface HeroChange { d: number | null; over: string }
 export interface Hero { k: string; num: string; word: string; sev: string; delta: string; dir: '' | 'up' | 'down' }
 
 /** The header's readings as words (2D updateHero): the HVPG, its band and its change; or the PSG once a stent is in; or what the case leaves unmeasured. `change` is over the window on the chart. */
-export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measured: number | null, ppg: number | null, change: HeroChange | null): Hero {
+export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measured: number | null, ppg: number | null, change: HeroChange | null, bleeding = false): Hero {
   // a stent is in: no HVPG (a measurement from before the stent is not shown either), the gradient across the stent and its target instead (hv-flag.ts PSG, F-17)
   if (hidden?.has(HV_STENTED)) {
     const g = ppg != null && Number.isFinite(ppg) ? +fmt(Math.max(0, ppg), 1) : null;
@@ -32,7 +32,7 @@ export function heroOf(hvpg: number, hidden: ReadonlySet<string> | null, measure
   const v = Math.max(0, hvpg), ok = Number.isFinite(hvpg);
   const d = change?.d ?? null, flat = d == null || Math.abs(d) < 0.4;
   const delta = d == null ? '' : flat ? `Steady ${change!.over}` : `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), 1)} ${change!.over}`;
-  return { k: 'HVPG', num: ok ? fmt(v, 1) : NOT_SHOWN, word: ok ? hvpgWordOf(v) : '', sev: ok ? sevTok(v) : 'none', delta, dir: flat ? '' : d! > 0 ? 'up' : 'down' };
+  return { k: 'HVPG', num: ok ? fmt(v, 1) : NOT_SHOWN, word: ok ? hvpgWordOf(v, bleeding) : '', sev: ok ? sevTok(v) : 'none', delta, dir: flat ? '' : d! > 0 ? 'up' : 'down' };
 }
 
 /** the words for a stretch a reading changed over: the last 2 min when the window ends at now, else the window's own length; whole days read "since day N" */

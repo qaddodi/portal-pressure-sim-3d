@@ -24,14 +24,18 @@ import './chart-head.css';
 export function useHero(win: Win, atNow: boolean): Hero {
   const hid = useHidden(), measured = useMeasured((s) => s.lastHVPG?.hvpg ?? null);
   // (the model's numbers to a tenth: a re-render only when a word could change)
-  const live = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame); return m ? `${Math.round(m.hvpg * 10)}|${m.ppg == null ? '' : Math.round(m.ppg * 10)}` : ''; });
+  const live = useEngine((s) => {
+    void s.frames;
+    const m = metricsOf(latest.frame);
+    return m ? `${Math.round(m.hvpg * 10)}|${m.ppg == null ? '' : Math.round(m.ppg * 10)}|${m.bleeding ? 1 : ''}` : '';
+  });
   const q = Math.max(SEC / 2, (win[1] - win[0]) / 400), ver = chartRecord.version;
   const k0 = Math.round(win[0] / q), k1 = Math.round(win[1] / q);
   const hist = useTimeline((s) => s.rev);
   return useMemo(() => {
-    const [h, p] = live.split('|'), hv = h ? +h / 10 : NaN, ppg = p ? +p / 10 : null;
+    const [h, p, b] = live.split('|'), hv = h ? +h / 10 : NaN, ppg = p ? +p / 10 : null, bleeding = !!b;
     const w: Win = [k0 * q, k1 * q], over = hvpgOver(chartRecord, w, atNow);
-    if (atNow) return heroOf(hv, hid, measured, ppg, over.change);
+    if (atNow) return heroOf(hv, hid, measured, ppg, over.change, bleeding);
     // (a window in the past reads that moment, every branch: whether a stent was in then (the patient's settings at the window's edge, the one hidden rule), and the PSG then,
     //  from the record; it read the stent and the PSG of now: bug hunt S-7)
     const then = paramsAt(timeline.entries(), w[1]);

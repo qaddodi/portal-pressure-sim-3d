@@ -18,8 +18,12 @@ ensureChartsBaked();
 const decks = await Promise.all(UI.decks.map(async ({ id }) => (await loadBuiltin(id))!));
 const tables = decks.flatMap((d) => d.slides.filter((s: Slide) => s.table).map((s: Slide) => ({ d, s, name: `${d.id}/${s.id}` })));
 
-test('a gradient under 10% of its baseline is level, 10% or more keeps its arrow; the other columns keep the 2D steps', () => {
-  assert.deepEqual(UNCHANGED_UNDER, { hvpg: 0.1, ppg: 0.1 });
+test('a gradient or liver flow under 10% of its baseline is level, 10% or more keeps its arrow; the other columns keep the 2D steps', () => {
+  assert.deepEqual(UNCHANGED_UNDER, { hvpg: 0.1, ppg: 0.1, liver: 0.1 });
+  // (liver blood flow, his pick 4 Dec, Landmark trials summary: a covered TIPS moved it 71 to 71 in one row and 65 to 70 in the next, and only the second wore a green arrow)
+  assert.equal(dirAgainst('liver', { liver: 69.8 }, { liver: 64.6 }), 0, '8% is level');
+  assert.equal(dirAgainst('liver', { liver: 70.6 }, { liver: 71 }), 0);
+  assert.equal(dirAgainst('liver', { liver: 81.6 }, { liver: 96.5 }), -1, '15% down is a fall');
   assert.equal(dirAgainst('hvpg', { hvpg: 15.2 }, { hvpg: 16.4 }), 0, '07.11: 16.4 to 15.2 is a drift');
   assert.equal(dirAgainst('hvpg', { hvpg: 17.6 }, { hvpg: 16.4 }), 0, 'and 16.4 to 17.6 (7%) is too');
   assert.equal(dirAgainst('ppg', { ppg: 16 }, { ppg: 17.3 }), 0);
@@ -117,7 +121,7 @@ test('every table\'s legend names its baseline and, where a gradient is shown, t
     const rows = pendingRows(d, s), m = tableModel(s.table!, rows), gradient = (s.table!.cols ?? ['pv', 'hvpg', 'ppg']).some((k) => k in UNCHANGED_UNDER);
     if (m.rel) {
       assert.match(m.legend, /lower than \S/, `${name}: names what the arrows are against`);
-      if (gradient) assert.match(m.legend, /unchanged \(a pressure within 10%\)/, `${name}: says what level means`);
+      if (gradient) assert.match(m.legend, /unchanged \(a (pressure|liver flow|pressure or flow) within 10%\)/, `${name}: says what level means`);
     } else assert.match(m.legend, /above normal/, `${name}: arrows are against normal`);
   }
 });

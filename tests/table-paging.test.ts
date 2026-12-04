@@ -87,7 +87,8 @@ test('a legend names each unit once: a table with both varix columns says "varix
   assert.equal(legend.match(/diameter in mm/g)?.length, 1, legend);
   assert.match(legend, /fundal and esophageal varix diameter in mm \(normal vein: about 2 mm\)/);
   for (const u of ['pressures in mmHg', 'hepatic blood flow in % of normal', "HE risk is the model's own index, 0 to 1, not a probability", 'platelets in K/µL']) assert.ok(legend.includes(u), `${u} is still defined`);
-  assert.ok(legend.length <= 360, `${legend.length} characters (it was 428)`);
+  // (368: "a pressure or flow within 10%" since liver flow took the level rule, his pick 4 Dec)
+  assert.ok(legend.length <= 368, `${legend.length} characters (it was 428)`);
   // a table with one varix column keeps its own definition
   const one = (await tables()).find((x) => x.deck === 'recompensation' && x.model.legend.includes('esophageal varix diameter'))!;
   assert.match(one.model.legend, /esophageal varix diameter in mm \(about 2 mm is the normal vein's own caliber, not a varix\)/);

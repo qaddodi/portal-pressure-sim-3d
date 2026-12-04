@@ -42,3 +42,6 @@ Tests: `tests/table-heads-rule.test.ts` (every deck's tables), `tests/sites-tidy
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
 
 **1 Dec 2026, 5:52 PM (his ruling on card fonts, docs/approved/type.md):** inside a card (a slide's data card) the table's names are Inter 600, not the serif: "You can't use AI fonts. Just use the unified font that we chose." Everything else on this sheet holds.
+
+Update 4 Dec 2026 (owner's pick on capture 94f3447, Landmark trials summary: "Check the model, then match both rows"). A covered TIPS moved liver blood flow 71 to 71 in the preemptive TIPS row (level dash) and 65 to 70 in the ascites row (a green ↑): in the model total liver flow barely moves after a stent, the artery buffering. **Liver blood flow now takes the 10% level rule too** (`UNCHANGED_UNDER.liver`): a move under 10% of its baseline is the level dash in every table, and the legend says "a pressure or flow within 10%". Both TIPS rows now read level. Nothing else in the table changed.
+Tests: `tests/table-arrows-unchanged.test.ts`.

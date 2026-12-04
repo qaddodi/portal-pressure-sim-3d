@@ -19,7 +19,8 @@ const FINE_S = 22;
 
 /** The word of an HVPG: its band's short word, with the bleed line's risk (2D wordOf). */
 export const BLEED_BAND = `${HVPG_WORDS.danger[0]} · ${BLEED_WORD.toLowerCase()}`;
-export const hvpgWordOf = (v: number): string => (v >= HVPG_CUTS.bleed ? BLEED_BAND : HVPG_WORDS[hvpgSev(v) as 'ok'][0]);
+/** `bleeding`: the patient is bleeding now (the model's `bleeding`), so the band never adds "bleed risk" (Mohammad's pick 4 Dec, Gastric varices 4: "CSPH" alone while bleeding). */
+export const hvpgWordOf = (v: number, bleeding = false): string => (v >= HVPG_CUTS.bleed && !bleeding ? BLEED_BAND : HVPG_WORDS[hvpgSev(v) as 'ok'][0]);
 export const sevTok = (v: number): 'ok' | 'caution' | 'danger' => hvpgSev(v) as 'ok';
 
 /** What a beats window reads from: the kept record's samples and when each beat began. */
