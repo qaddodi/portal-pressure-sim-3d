@@ -13,7 +13,7 @@ test('the scope lens has no close button, its class or its style, anywhere', () 
   const lens = read('src/ui/scope/ScopeLens.tsx');
   assert.doesNotMatch(lens, /CloseX|<button[^>]*className="pz-lens-(?!hit)|aria-label="Close/, 'ScopeLens draws a close');
   // (the lens's own buttons are the disc and the ring's hit, nothing else)
-  assert.deepEqual([...lens.matchAll(/className="(pz-lens-[\w-]+)"/g)].map((m) => m[1]).sort(), ['pz-lens-cap', 'pz-lens-cone', 'pz-lens-disc', 'pz-lens-hit', 'pz-lens-inst']);
+  assert.deepEqual([...lens.matchAll(/className="(pz-lens-[\w-]+)[" ]/g)].map((m) => m[1]).sort(), ['pz-lens-cap', 'pz-lens-cone', 'pz-lens-disc', 'pz-lens-hit', 'pz-lens-inst']);
   for (const f of [...walk('src'), ...walk('tests')].filter((p) => !p.endsWith('scope-lens-no-close.test.ts'))) assert.doesNotMatch(read(f), /pz-lens-x/, `${f} names the lens's close`);
 });
 

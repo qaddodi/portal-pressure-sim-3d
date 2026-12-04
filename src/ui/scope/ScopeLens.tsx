@@ -18,6 +18,9 @@ import { scopeClaims, circleBox, unionBox } from '../../scene/labels/scope-claim
 import { newGate, stepGate, type Gate } from './scope-gate.ts';
 import { scopeOptions } from '../tests/endo/readings.ts';
 import { captionOf } from './scope-caption.ts';
+import { lookVars, typeVars } from '../../scene/labels/type.ts';
+import { useLookId } from '../../looks/use-look.ts';
+import '../../scene/labels/labels.css';
 import { fieldOf } from './scope-field.ts';
 import { D_SMALL } from '../motion.ts';
 import { tapOutside, scopeLens, LENS_OWN, TAP_SETTLE_MS, cardZoomUp, tapShuts } from './scope-tap.ts';
@@ -42,6 +45,9 @@ export function ScopeLens() {
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [on, setOn] = useState(false);
   const [cap, setCap] = useState('');
+  // (the caption is set as a figure name: the label layer's own sizes, weights, halo and the look's ink, read from the one source, type.ts)
+  const vp = useUi((s) => s.vp), lookId = useLookId();
+  const capType = { ...typeVars(vp), ...lookVars(lookId, vp) };
   const [nth, setNth] = useState(0);   // (a scope of its own for each opening: it is drawn first from the frame now, never from one kept from an earlier opening)
   const hit = useRef<HTMLButtonElement>(null), layer = useRef<HTMLDivElement>(null), cone = useRef<SVGSVGElement>(null);
   const live = useRef({ want, grows, auto, autoDone: false, autoTries: 0, autoT: null as TimerId | null, ringMoved: 0, open: false, gate: newGate() as Gate, ring: newRing(), A: null as Anchor | null, lastMove: 0, wake: null as TimerId | null, still: null as TimerId | null, shut: null as TimerId | null, pushed: '', claimDirty: true, dx: NaN, dy: NaN, rx: NaN, ry: NaN, rr: NaN });
@@ -250,7 +256,7 @@ export function ScopeLens() {
               <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
             </div>
           </div>
-          <span className="pz-lens-cap" style={{ left: placed.x, top: placed.y + placed.r - 34, maxWidth: Math.round(placed.r * 1.5) }}>{cap}</span>   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
+          <span className="pz-lens-cap lb-word" style={{ ...capType, left: placed.x, top: placed.y + placed.r - 34, maxWidth: Math.round(placed.r * 1.5) }}>{cap}</span>   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>
       )}
       <button ref={hit} type="button" className="pz-lens-hit" hidden aria-label="Open the endoscopic view of the esophagus" onClick={() => (L.open ? close() : open())} />

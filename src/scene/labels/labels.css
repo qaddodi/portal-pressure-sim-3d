@@ -22,12 +22,14 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
   font-family: var(--font-ui, Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif); font-variant-numeric: tabular-nums; }
 /* (a strut stands the baseline where the 2D app writes it: --b from the top of the box, written with the size) */
 .lb::before { content: ""; align-self: baseline; display: block; width: 0; height: var(--b, 0px); }
-.lb > span { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
+.lb > span, .lb-word { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .lb .lb-name:empty, .cl .cl-n:empty, .cl .cl-u:empty, .lb.cc .cc-key:empty { display: none; }   /* (an empty part takes no room: written as text, never as style.display) */
 /* a label's old look, crossing over to its new one (roll.ts restyle): drawn, never hit */
 .lb-was { pointer-events: none; }
 .lb-ghost { pointer-events: none; }
-.lb .lb-name { min-width: 0; flex: none; font-size: var(--lb-f-name); font-weight: var(--lb-w-name); color: var(--lb-name); }
+/* (.lb-word: words that stand on the figure outside the label layer and are set exactly as a figure name, the scope lens's caption (ScopeLens.tsx): the same rule, so they never
+   drift apart; the element carries typeVars and lookVars as the layer does. Mohammad, 4 Dec: the lens's labels "more look like the labels we use") */
+.lb .lb-name, .lb-word { min-width: 0; flex: none; font-size: var(--lb-f-name); font-weight: var(--lb-w-name); color: var(--lb-name); }
 /* (a two-line name: the first line stands over the last, which is the name beside the reading; one line of the name's size at the 2D line height, 1.24, up) */
 .lb .lb-name[data-above] { position: relative; }
 .lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.24em); white-space: nowrap; line-height: 1; }

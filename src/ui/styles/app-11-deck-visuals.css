@@ -414,7 +414,8 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 /* (a card zoom parks the lens: it eases out with the figure's names while a card is zoomed and eases back when the zoom ends; it stays open underneath, ScopeLens / scope-tap.ts cardZoomUp; Mohammad 4 Dec) */
 body[data-card-zoom] .pz-lens.on { opacity: 0; transition-timing-function: var(--ease-arrive); }
 body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
-.pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: var(--t-cap); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
+/* (its type is a figure name's, the one rule in labels.css .lb-word: sentence case, the names' size, weight, quiet ink and letter halo; it was tracked caps in --text with a soft shadow, Mohammad 4 Dec) */
+.pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-ui, Inter, system-ui, sans-serif); pointer-events: none; }
 /* (The pointer over the scope view's ring, in a talk: a hand, scope-lens.js hover.) */
 
 /* An instrument card's readings in its header row (T3, Mohammad 7 Nov 2026: "get rid of tucking untucking card, and implement T3"): the card's name at the

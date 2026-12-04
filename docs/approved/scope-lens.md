@@ -12,6 +12,10 @@ Traits now:
 - A card zoom parks it (4 Dec, 10:19 AM ET: "when i zoom a card in the scope view little out pop goes away which is good, but when i zoom back out the scope view should come back"): while a card is zoomed the lens and its cone ease out (like the figure's names) and the lens stays open; when the zoom ends they ease back in. The tap that zooms a card, or puts the zoom back, never shuts it; any other tap outside still does, and a lens shut that way stays shut.
 - Escape shuts it on a Mac in a talk, after the black screen and an enlarged card and before the talk ends.
 
+RULED 4 Dec 2026, 12:30 PM ET: "the labels on the small scope should look better somehow; fix and more look like the labels we use you know style wise".
+- The caption at the lens's foot ("Small varices · banded", "Large varices · bleeding", "No varices") is set exactly as a figure name: sentence case, no tracking, the names' size (12 px on a phone to 14 px on a laptop), weight 600, the names' quiet ink and the letter halo (`-webkit-text-stroke`), on every look, deck and device. One rule: labels.css `.lb .lb-name, .lb-word`; the sizes and ink are type.ts `typeVars` and `lookVars`, as the label layer's. Its place is unchanged.
+- Rejected: tracked uppercase in --text with a soft text-shadow (6 Nov to 4 Dec). Side by side: /mnt/project-files/scope-caption-4dec/side-by-side-4x.png. Test: `tests/scope-caption-type.test.ts`.
+
 Cause of "it doesn't close": the outside tap was read from `click`, and the figure's canvas cancels its touchstart (scene/gesture/controller.ts, against iOS's loupe), so on an iPhone and an iPad a tap on the figure never sent a click. Cards and the slide bar were also left out on purpose. Now it reads pointer events (`src/ui/scope/scope-tap.ts`).
 
 Code: `src/ui/scope/ScopeLens.tsx`, `src/ui/scope/scope-tap.ts` (cardZoomUp, tapShuts), the `body[data-card-zoom]` rules in `app-11-deck-visuals.css` and `deck-ui.css`, `src/ui/deck/useDeckInput.ts` (Esc). Test: `tests/scope-lens-no-close.test.ts` (fails if a close button, its class or its style returns, or if the tap is read from click again).

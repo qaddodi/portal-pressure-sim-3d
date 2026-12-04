@@ -154,7 +154,7 @@ test('the marks are the blood chevron with the labels\' own outline, drawn by th
   assert.match(CHEVRON_GLSL, new RegExp(`tip = ${CHEV_SHAPE.TIP} \\* L, back = -${CHEV_SHAPE.BACK} \\* L, notch = ${CHEV_SHAPE.NOTCH} \\* L`), 'the shader reads the same shares');
   assert.ok(MARK_PATH.startsWith('M0 0L') && MARK_PATH.endsWith('Z') && !MARK_PATH.includes('C'), 'a filled polygon');
   // the outline is the labels': their halo's colour and width, drawn under the fill
-  const lb = css.match(/\.lb > span \{[^}]*\}/)![0], cm = css.match(/\.cm path \{[^}]*\}/)![0];
+  const lb = css.match(/\.lb > span(, \.lb-word)? \{[^}]*\}/)![0], cm = css.match(/\.cm path \{[^}]*\}/)![0];
   assert.match(lb, /-webkit-text-stroke: var\(--lb-halo-w\) var\(--lb-halo\); paint-order: stroke fill/);
   assert.match(cm, /fill: var\(--lb-val\); stroke: var\(--lb-halo\); stroke-width: var\(--lb-halo-w\); paint-order: stroke fill/);
   assert.doesNotMatch(css, /\.cm::(before|after)|cm-halo|cm-ink/, 'no hairline, no second halo');
