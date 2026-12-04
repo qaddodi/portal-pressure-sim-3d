@@ -16,6 +16,7 @@ export const TOUCH_GESTURES: readonly { how: string; what: string }[] = [
   { how: 'Hold Play', what: 'Opens the speed menu.' },
   { how: 'Hold a vessel or an organ, then lift', what: 'Opens its card on a phone; on an iPad, the list of what you can do with it.' },
   { how: 'Tap a slider\u2019s number', what: 'Gives \u2212 and + for one step at a time; they fold back after a few seconds.' },
+  { how: 'Drag, pinch or double tap in a talk', what: 'Moves nothing: the slide holds the figure. A tap still opens what is under your finger.' },
   { how: 'Swipe sideways on a slide', what: 'Goes on (left) or back (right) while you present.' },
   { how: 'Hold on the figure while presenting', what: 'Shows the laser pointer where you hold.' },
   { how: 'Apple Pencil', what: 'Works as a finger everywhere.' },

@@ -144,7 +144,7 @@
  "src/scene/disease/tube.ts": 1,
  "src/scene/flow-rate.ts": 5,
  "src/scene/gate.ts": 2,
- "src/scene/gesture/controller.ts": 8,
+ "src/scene/gesture/controller.ts": 7,
  "src/scene/gesture/view.ts": 1,
  "src/scene/glow-fx.ts": 13,
  "src/scene/glow.ts": 8,

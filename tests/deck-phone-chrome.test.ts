@@ -67,7 +67,7 @@ test('the reader\'s dock is kept from slide to slide, put back when a talk start
   assert.equal(useUi.getState().docked, false, 'a new talk starts with the card up');
 });
 
-// (camera audit F3, owner 3 Dec: a talk keeps the slide's turn but may look closer; tests/camera-look-closer.test.ts covers what `guided` allows and `locked` still blocks)
+// (owner, 4 Dec: "No control of screen in slides": `guided` holds the figure as `locked` does; tests/camera-look-closer.test.ts covers it)
 test('the turn is the slide\'s while a talk plays: the stage hands the gestures the deck check as `guided` (the gesture controller tests cover what it allows) and the tilt stands still', () => {
   const stage = read('src/scene/Stage.tsx');
   assert.match(stage, /guided: \(\) => talkOn\(\)/);

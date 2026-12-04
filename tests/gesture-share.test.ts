@@ -61,8 +61,8 @@ function rig(guided: boolean) {
   return { ptr, advance, get hand() { return hand; } };
 }
 
-test('the figure claims the finger it zooms with (the double tap\'s hold-and-slide, a pinch), in a talk and out of one, and lets it go on the lift; a plain pan claims nothing', () => {
-  for (const guided of [true, false]) {
+test('the figure claims the finger it zooms with (the double tap\'s hold-and-slide, a pinch) in free play, and lets it go on the lift; a plain pan claims nothing', () => {
+  for (const guided of [false]) {
     const r = rig(guided);
     r.ptr('pointerdown', 300, 200, 11); r.advance(40); r.ptr('pointerup', 300, 200, 11); r.advance(60);
     assert.equal(G.claimedBy(11), undefined, 'a tap claims nothing');
@@ -83,6 +83,18 @@ test('the figure claims the finger it zooms with (the double tap\'s hold-and-sli
     assert.equal(G.claimedBy(31), undefined, 'one finger that pans or turns is still free for the slide\'s swipes');
     r.ptr('pointerup', 300, 260, 31); r.advance(1000);
   }
+});
+
+test('in a talk the figure zooms nothing (owner, 4 Dec: "No control of screen in slides"), so it claims no finger: the slide\'s swipes keep every one', () => {
+  const r = rig(true);
+  r.ptr('pointerdown', 300, 200, 41); r.advance(40); r.ptr('pointerup', 300, 200, 41); r.advance(60);
+  r.ptr('pointerdown', 302, 201, 42);
+  assert.equal(G.claimedBy(42), undefined, 'a double tap\'s second touch is not the figure\'s');
+  r.ptr('pointermove', 302, 280, 42); r.ptr('pointerup', 302, 280, 42);
+  r.ptr('pointerdown', 300, 200, 51); r.ptr('pointerdown', 400, 200, 52, false);
+  assert.equal(G.claimedBy(51), undefined); assert.equal(G.claimedBy(52), undefined);
+  r.ptr('pointermove', 500, 200, 52); r.ptr('pointerup', 500, 200, 52); r.ptr('pointerup', 300, 200, 51);
+  assert.deepEqual(r.hand, { k: 1, x: 0, y: 0 }, 'and nothing moved');
 });
 
 test('the dock and the slide swipe leave a claimed finger alone, before they decide its axis', () => {

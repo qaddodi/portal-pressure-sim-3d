@@ -1,7 +1,7 @@
 // The browser's page zoom never fires: the viewport says so, the body allows no double-tap zoom, and the document cancels Safari's pinch events, a two-finger touchmove and Ctrl + wheel.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { installNoPageZoom, FIGURE, SELECTABLE } from '../src/ui/shell/no-page-zoom.ts';
 
 test('the viewport allows scaling (WCAG 1.4.4), the body takes no double-tap zoom, the figure and its canvas take every touch themselves', () => {
@@ -41,3 +41,33 @@ test('everywhere (the figure, a sheet, a slide card, the bars) the document canc
   off();
   assert.equal((calls.wheel ?? []).length, 0);
 });
+
+// Owner, 4 Dec 2026: "when I double tap I'm able to zoom in slides", then "No control of screen in slides".
+// Root cause one (the page): touch-action is not inherited; a touch may do what every element from it up to its nearest scroll box allows (Pointer Events), so
+// `manipulation` on the body ended at each scroll box (sheets, menus, a card's list) and a double tap inside one zoomed the page on iOS. Every element now carries it.
+// Root cause two (the figure): a talk let pinch, the wheel, the trackpad and a double tap zoom the figure (camera audit F3); a talk now holds it as a held camera does.
+const cssFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+  const p = `${dir}/${d.name}`;
+  return d.isDirectory() ? cssFiles(p) : /\.(css|tsx|ts|html)$/.test(d.name) ? [p] : [];
+});
+
+test('no double tap zooms the page from any element: every element takes manipulation at zero weight, and no stylesheet, inline style or first paint gives a touch back to the browser', () => {
+  const css = readFileSync('src/ui/shell/global.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const all = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => m[1].trim() === '*, *::before, *::after' && /touch-action:\s*manipulation/.test(m[2]));
+  assert.equal(all.length, 1, 'one zero-weight rule gives every element touch-action: manipulation (so a scroll box never hands a double tap back to the browser)');
+  const files = [...cssFiles('src'), 'index.html'];
+  const auto: string[] = [];
+  let named = 0;
+  for (const f of files) {
+    const s = readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/touch-?action["']?\s*:\s*["']?([a-z-]+(?:\s+[a-z-]+)*)/gi)) {
+      named++;
+      // `auto` is the one value that allows a double tap's zoom (and `inherit`/`unset`/`revert`/`initial` can bring it back)
+      if (/^(auto|inherit|unset|revert|revert-layer|initial)\b/.test(m[1])) auto.push(`${f}: ${m[0]}`);
+    }
+  }
+  assert.ok(named > 10, `the sweep read the touch-action rules (${named})`);
+  assert.deepEqual(auto, [], 'no element gives the double tap back to the browser');
+});
+
+// (the figure's hold in a talk is checked by behaviour, on every gesture, in tests/camera-look-closer.test.ts and tests/gesture-share.test.ts)

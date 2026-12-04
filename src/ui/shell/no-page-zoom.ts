@@ -4,8 +4,9 @@
 //  - gesturestart/change/end (Safari's pinch events, on iOS and on a Mac trackpad) are cancelled everywhere;
 //  - a touch with two fingers is not given to the browser to zoom (touchmove cancelled; a one-finger touch is left alone, so taps, scrolls and sliders keep working);
 //  - Ctrl/⌘ + wheel (a Mac trackpad pinch in Chrome and Firefox, and Ctrl + scroll) is cancelled everywhere; the figure's own wheel handler still sees it;
-//  - a double tap does not zoom the page anywhere: `touch-action: manipulation` on the body (global.css), and the figure's canvas takes no touch gesture at all
-//    (`touch-action: none` on it, global.css), which keeps the double-tap-and-slide zoom, the hold-then-drag tilt and the absence of iOS's magnifier;
+//  - a double tap does not zoom the page anywhere: `touch-action: manipulation` on every element at zero weight (global.css; on the body alone it stopped at each
+//    scroll box, owner 4 Dec), and the figure's canvas takes no touch gesture at all (`touch-action: none` on it), which keeps iOS's magnifier away;
+//  - in a talk the figure itself zooms, pans and turns by nothing (scene/gesture/controller.ts `still`, owner 4 Dec: "No control of screen in slides");
 //  - selectstart is cancelled except in a field made for typing (SELECTABLE): no loupe or callout on the figure, the bars or a card;
 //  - the browser's own right-click menu never opens, except in a field made for typing (owner, 1 Dec: "i could right click on them normal right click; also bad"); the figure's
 //    own menu (scene/gesture/controller.ts, shell/context-menu) still opens, as it listens for the same event.

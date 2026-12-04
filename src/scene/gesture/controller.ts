@@ -33,8 +33,9 @@ export const FIGURE_CLAIM = 'figure';
 //   tap                            pick a vessel, an organ or the belly's fluid
 // Touches that start at the screen's edge are the system's (back swipe, home bar). Cards and the wallet are page elements above the canvas, so a gesture that
 // starts on one never reaches this controller: the figure and the cards never fight over a finger.
-// In a talk (`guided`, camera audit F3, owner 3 Dec) the turn is the slide's: one finger and the mouse turn nothing, but pinch, the wheel, the trackpad and a double tap
-// look closer exactly as in free play (this same code); the slide's next move, Back, or the 0 key (refit) brings the hand's view home.
+// In a talk (`guided`) the screen is the slide's (owner, 4 Dec: "No control of screen in slides", after "when I double tap I'm able to zoom in slides"; it replaces
+// camera audit F3 of 3 Dec, which let pinch, the wheel, the trackpad and a double tap look closer): the figure is held exactly as a held camera is (`still`), so a
+// tap still lands (at once, as no double tap waits), a held finger asks for the figure's menu, and nothing turns, pans or zooms it. Free play keeps every gesture.
 
 export interface GestureEnv {
   now(): number;
@@ -47,8 +48,8 @@ export interface GestureEnv {
   viewport(): { w: number; h: number };
   /** The camera is held (a dive waiting for its parts; in a talk, the chase or the split orbit): a tap still lands, but nothing turns, pans or zooms the figure. Absent: never locked. */
   locked?(): boolean;
-  /** A talk: the turn is the slide's (a drag turns nothing, a lone finger is a tap or the menu), but the hand may look closer:
-   *  pinch, wheel, trackpad and double tap zoom and pan as in free play. Absent: false. */
+  /** A talk: the screen is the slide's. The figure is held as `locked` holds it: a tap lands, a held finger asks for the menu, and no drag, pinch, wheel,
+   *  trackpad, double tap or zoom key moves it (owner, 4 Dec). Absent: false. */
   guided?(): boolean;
 }
 
@@ -138,6 +139,8 @@ export interface GestureTarget {
 }
 
 export function createGestures(el: GestureTarget, host: GestureHost, env: GestureEnv, win: GestureTarget = el): Gestures {
+  /** The figure is held: a held camera (a dive waiting, the chase, the split orbit) or a talk, whose screen is the slide's (owner, 4 Dec). One gate for every gesture below. */
+  const still = (): boolean => !!env.locked?.() || !!env.guided?.();
   const pointers = new Map<number, [number, number]>();
   let drag: Drag | null = null;
   let fit: Rect | null = null;       // the figure's rectangle, read once per gesture and held (the 2D app's panFit)
@@ -198,7 +201,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   };
 
   /** The double tap's and the double click's zoom in: the host frames a named structure under the point (free play only: a talk's frame is the slide's), else ×2 about it. */
-  const zoomInAt = (x: number, y: number, touch: boolean) => { if (env.guided?.() || !host.frame?.(x, y, touch)) animZoomAt(x, y, 2); };
+  const zoomInAt = (x: number, y: number, touch: boolean) => { if (!host.frame?.(x, y, touch)) animZoomAt(x, y, 2); };
 
   // ── the spring-back: back inside the limits, never lost ────────────────────────────────────────────────────────────────────────
   const kMin = () => host.kMin?.() ?? K_MIN;
@@ -299,7 +302,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   interface WheelEv { deltaMode: number; deltaX: number; deltaY: number; wheelDeltaY?: number | null; ctrlKey: boolean; metaKey: boolean; clientX: number; clientY: number; preventDefault(): void }
   const onWheel = (ev: WheelEv) => {
     ev.preventDefault();
-    if (env.locked?.()) return;
+    if (still()) return;
     const now = env.now();
     if (wheelMute) { if (now - wheelAt < 250) { wheelAt = now; return; } wheelMute = false; }
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum();
@@ -389,7 +392,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       host.context(ev.clientX, ev.clientY, false);
       return;
     }
-    if (env.locked?.()) { if (pointers.size < 2) drag = stillDrag(ev);
+    if (still()) { if (pointers.size < 2) drag = stillDrag(ev);
       else if (drag && drag.type === 'rotate') drag.moved = true;
       // (a talk: the touch is a tap or nothing; held still it asks for the figure's menu, which holds Copy and Save figure)
       if (isFinger(ev.pointerType) && pointers.size === 1) {
@@ -408,12 +411,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel };
       return;
     }
-    // a talk: one finger or the mouse turns nothing (the turn is the slide's); the touch is a tap, or held still the figure's menu. Shift or the middle button still pans, as below
-    if (env.guided?.() && !ev.shiftKey && ev.button !== 1) {
-      drag = stillDrag(ev);
-      if (touch) holdT = env.timer(() => { holdT = 0; if (drag && drag.type === 'rotate' && !drag.moved && pointers.size === 1) drag.held = true; }, HOLD_MS);
-      return;
-    }
     // a mouse turns the figure; Shift or the middle button pans (a trackpad's own two fingers pan through wheel events)
     const free = !!host.free?.();
     // A finger always pans, in every view and whatever the setting (two fingers pinch, or tilt where allowed, see startPinch); a mouse drag turns the figure (both axes with Tilt all around)
@@ -421,7 +418,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       // held still, a finger pans no more: it turns the camera (and tilts it where tilt is allowed), as the mouse does
       holdT = env.timer(() => {
         holdT = 0;
-        if (env.locked?.() || pointers.size !== 1 || !drag || drag.type !== 'pan' || drag.moved) return;
+        if (still() || pointers.size !== 1 || !drag || drag.type !== 'pan' || drag.moved) return;
         const { x, y } = drag;
         drag = { type: 'rotate', x, y, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(x, y), touch: true, held: true };
       }, HOLD_MS);
@@ -437,7 +434,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const pt = pointers.get(ev.pointerId);
     if (!pt || !drag || drag.type === 'ignore') return;
     pt[0] = ev.clientX; pt[1] = ev.clientY;
-    if (env.locked?.()) {
+    if (still()) {
       // (nothing moves, but a touch that travelled is not a tap)
       if (drag.type === 'rotate' && !drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > (drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE)) drag.moved = true;
       return;
@@ -518,18 +515,18 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function tap(ev: PtrEv) {
     const now = env.now();
     // the second click of a double click zooms (and puts back whatever the first click picked); never by touch, where the first tap picks and a second would fight it
-    if (!env.locked?.() && !isFinger(ev.pointerType) && lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
+    if (!still() && !isFinger(ev.pointerType) && lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
       const prev = lastTap.sel;
       lastTap = null;
       // a double click on a named vessel or organ frames it and keeps the card the first click opened (it is that vessel's): no open, close, open flash (I-10). Anywhere else
       // (or with Shift) it is the zoom, and the first click's pick is put back
-      if (!ev.shiftKey && !env.guided?.() && host.frame?.(ev.clientX, ev.clientY, false)) return;
+      if (!ev.shiftKey && host.frame?.(ev.clientX, ev.clientY, false)) return;
       host.setPicked(prev);
       if (ev.shiftKey) animZoomAt(ev.clientX, ev.clientY, 1 / 2); else animZoomAt(ev.clientX, ev.clientY, 2);
       return;
     }
     lastTap = { t: now, x: ev.clientX, y: ev.clientY, sel: host.picked() };
-    if (isFinger(ev.pointerType) && !env.locked?.()) {
+    if (isFinger(ev.pointerType) && !still()) {
       // a finger's tap waits for a possible second tap (a double tap zooms and never highlights, not even for a moment); then it picks as before
       const x = ev.clientX, y = ev.clientY;
       if (tapT) env.clearTimer(tapT);
@@ -569,7 +566,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
-    zoomStep(factor) { if (env.locked?.()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
+    zoomStep(factor) { if (still()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
     dispose() {
       handsOff(); stopOrbitHome(); holdClear(); if (tapT) env.clearTimer(tapT); tapT = 0;
       for (const off of offs) off();

@@ -1,7 +1,8 @@
-// Camera audit F3 and F4 (owner, 3 Dec 2026; reviews/2026-12-03-camera/RECS.md items 22 and 23).
-// F3, look closer in a talk: pinch, the wheel, the trackpad and a double tap move the hand's view exactly as in free play (the controller's one path), while the
-// turn stays the slide's; the slide's next move (a new shot or the same shot), and the 0 key (no slide number begun), bring the hand home. Held cameras (a dive
-// waiting, the chase, the split orbit) still lock everything.
+// Camera audit F4 (owner, 3 Dec 2026; reviews/2026-12-03-camera/RECS.md item 23), and the talk's hold (owner, 4 Dec 2026).
+// A talk's screen is the slide's (owner, 4 Dec: "when I double tap I'm able to zoom in slides", then "No control of screen in slides"; it replaces F3 of 3 Dec, which let
+// a talk look closer): pinch, the wheel, the trackpad, a double tap or double click, a drag and the zoom keys move nothing, exactly as a held camera (a dive waiting,
+// the chase, the split orbit); a tap still lands and a held finger still asks for the figure's menu. Free play keeps every gesture. The slide's next move and the 0 key
+// still bring a hand's view home (a view moved before the talk began).
 // F4, tap a name to frame it (free play): a double tap or double click on a named vessel or organ frames it by the slides' rules (its placed box, the stations that
 // name it kept, the room solver's 92% and 40 px); on nothing it stays the ×2 zoom; Shift's double click still zooms out.
 import { test } from 'node:test';
@@ -72,51 +73,59 @@ function harness(mode: 'free' | 'talk' | 'held', over: Partial<GestureHost> = {}
 const T = { pointerType: 'touch' };
 const HOME = { k: 1, x: 0, y: 0 };
 
-test('F3: in a talk a pinch (iPhone, iPad), the wheel and a trackpad pinch (Mac) zoom the hand\'s view exactly as in free play', () => {
+test('a talk moves nothing: a pinch (iPhone, iPad), the wheel and a trackpad pinch (Mac) zoom in free play and leave a talk\'s figure where the slide put it', () => {
   for (const mode of ['free', 'talk'] as const) {
+    const moves = mode === 'free';
     const p = harness(mode);
     p.ptr('pointerdown', 1, 350, 300, T); p.ptr('pointerdown', 2, 450, 300, T); p.ptr('pointermove', 2, 550, 300, T);
-    assert.ok(Math.abs(p.hand.k - 2) < 1e-9, `${mode}: a pinch zooms (k ${p.hand.k})`);
+    if (moves) assert.ok(Math.abs(p.hand.k - 2) < 1e-9, `free: a pinch zooms (k ${p.hand.k})`); else assert.deepEqual(p.hand, HOME, 'talk: a pinch zooms nothing');
     assert.equal(p.orbit, 0, `${mode}: a pinch never turns`);
     const w = harness(mode);
     w.el.emit('wheel', { deltaMode: 0, deltaX: 0, deltaY: -100, wheelDeltaY: 120, clientX: 400, clientY: 300 }); w.run(400);
-    assert.ok(w.hand.k > 1, `${mode}: the mouse wheel zooms`);
+    if (moves) assert.ok(w.hand.k > 1, 'free: the mouse wheel zooms'); else assert.deepEqual(w.hand, HOME, 'talk: the wheel zooms nothing');
     const c = harness(mode);
-    c.el.emit('wheel', { deltaMode: 0, deltaX: 0, deltaY: -40, ctrlKey: true, clientX: 400, clientY: 300 });
-    assert.ok(c.hand.k > 1, `${mode}: a trackpad pinch (Ctrl + wheel) zooms`);
+    c.el.emit('wheel', { deltaMode: 0, deltaX: 0, deltaY: -40, ctrlKey: true, clientX: 400, clientY: 300 }); c.run(400);
+    if (moves) assert.ok(c.hand.k > 1, 'free: a trackpad pinch zooms'); else assert.deepEqual(c.hand, HOME, 'talk: a trackpad pinch zooms nothing');
+    const k = harness(mode);
+    assert.equal(k.g.zoomStep(2), moves, `${mode}: the zoom keys`); k.run(1500);
+    if (!moves) assert.deepEqual(k.hand, HOME, 'talk: the zoom keys move nothing');
   }
-  // (the two modes land on the same view: one path)
-  const a = harness('free'), b = harness('talk');
-  for (const h of [a, b]) { h.ptr('pointerdown', 1, 300, 250, T); h.ptr('pointerdown', 2, 420, 260, T); h.ptr('pointermove', 2, 600, 300, T); }
-  assert.deepEqual(b.hand, a.hand);
 });
 
-test('F3: in a talk a double click (Mac) and a double tap (iPhone, iPad) zoom ×2 about the point, and never frame a structure (free play only)', () => {
+test('a talk moves nothing: a double click (Mac), a double tap (iPhone, iPad) and the double tap\'s hold-and-slide zoom nothing and frame nothing; the taps land', () => {
   let asked = 0;
   const m = harness('talk', { frame: () => { asked++; return true; } });
   m.twice(300, 300); m.run(1500);
-  assert.ok(Math.abs(m.hand.k - 2) < 1e-6, `k ${m.hand.k}`);
-  const t = harness('talk');
+  assert.deepEqual(m.hand, HOME, 'a double click zooms nothing');
+  const t = harness('talk', { frame: () => { asked++; return true; } });
   t.twice(300, 300, T); t.run(1500);
-  assert.ok(Math.abs(t.hand.k - 2) < 1e-6, 'a finger\'s double tap zooms too');
-  assert.equal(t.taps.length, 0, 'and taps nothing');
-  // (a talk's frame is the slide's: the controller never asks the host to frame a structure there, whatever the host would answer)
-  assert.equal(asked, 0);
+  assert.deepEqual(t.hand, HOME, 'a double tap zooms nothing');
+  assert.equal(t.taps.length, 2, 'both taps land, each at once (no double-tap wait)');
+  const s = harness('talk');
+  s.ptr('pointerdown', 1, 300, 300, T); s.ptr('pointerup', 1, 300, 300, T); s.advance(100);
+  s.ptr('pointerdown', 1, 300, 300, T); s.ptr('pointermove', 1, 300, 340, T); s.advance(16); s.ptr('pointermove', 1, 300, 420, T); s.ptr('pointerup', 1, 300, 420, T); s.run(800);
+  assert.deepEqual(s.hand, HOME, 'the double tap\'s hold-and-slide zooms nothing');
+  assert.equal(asked, 0, 'a talk\'s frame is the slide\'s');
+  // (the same gestures in free play zoom: the gate is the talk, not a broken gesture)
+  const f = harness('free'); f.twice(500, 300, T); f.run(1500);
+  assert.ok(Math.abs(f.hand.k - 2) < 1e-6, 'free play: a double tap still zooms ×2');
 });
 
-test('F3: the turn stays the slide\'s: in a talk a mouse drag or a finger drag turns and pans nothing, a quick tap still lands, a held finger asks for the menu', () => {
+test('a talk: a mouse drag, a Shift drag or a finger drag turns and pans nothing, a quick tap still lands, a held finger asks for the menu', () => {
   const r = harness('talk');
   r.ptr('pointerdown', 1, 400, 300); r.ptr('pointermove', 1, 440, 300); r.advance(16); r.ptr('pointermove', 1, 600, 320); r.ptr('pointerup', 1, 600, 320); r.run(500);
   assert.equal(r.orbit, 0, 'no turn'); assert.deepEqual(r.hand, HOME, 'no pan');
   r.ptr('pointerdown', 1, 400, 300, T); r.ptr('pointermove', 1, 460, 340, T); r.ptr('pointerup', 1, 460, 340, T); r.run(500);
   assert.equal(r.orbit, 0); assert.deepEqual(r.hand, HOME, 'a finger does not pan');
+  r.ptr('pointerdown', 1, 400, 300, { shiftKey: true }); r.ptr('pointermove', 1, 480, 340, { shiftKey: true }); r.ptr('pointerup', 1, 480, 340, { shiftKey: true }); r.run(500);
+  assert.deepEqual(r.hand, HOME, 'Shift does not pan either'); r.advance(1000);
   r.ptr('pointerdown', 1, 300, 200, T); r.ptr('pointerup', 1, 300, 200, T); r.run(400);
-  assert.deepEqual(r.taps, [[300, 200]], 'a tap lands once the double-tap window has passed (the sinusoid\'s explain)');
+  assert.deepEqual(r.taps.slice(-1), [[300, 200]], 'a tap lands (the sinusoid\'s explain)');
   r.ptr('pointerdown', 1, 320, 220, T); r.run(HOLD_MS + 40); r.ptr('pointerup', 1, 320, 220, T); r.run(400);
   assert.deepEqual(r.menus, [[320, 220]], 'held still and lifted: the figure\'s menu');
 });
 
-test('F3: a held camera (a dive waiting, the chase, the split orbit) still moves by nothing: pinch, wheel and double tap do nothing', () => {
+test('a held camera (a dive waiting, the chase, the split orbit) still moves by nothing: pinch, wheel and double tap do nothing', () => {
   const r = harness('held');
   r.ptr('pointerdown', 1, 350, 300, T); r.ptr('pointerdown', 2, 450, 300, T); r.ptr('pointermove', 2, 600, 300, T); r.ptr('pointerup', 2, 600, 300, T); r.ptr('pointerup', 1, 350, 300, T);
   r.el.emit('wheel', { deltaMode: 0, deltaX: 0, deltaY: -200, clientX: 400, clientY: 300 }); r.run(400);
@@ -124,13 +133,13 @@ test('F3: a held camera (a dive waiting, the chase, the split orbit) still moves
   assert.deepEqual(r.hand, HOME);
 });
 
-test('F3: the 0 key in a talk brings the hand home (refit) when no slide number is begun; after a digit it is a digit', () => {
+test('the 0 key brings the hand home (refit) when no slide number is begun; after a digit it is a digit', () => {
   const c: ClickCtx = { digits: '', jumpOpen: false, wallet: false, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 30 };
   assert.deepEqual(clickerKey({ key: '0' }, c), { type: 'fit' });
   assert.deepEqual(clickerKey({ key: '0' }, { ...c, digits: '1' }), { type: 'digit', digit: '0' }, '"10" still types slide 10');
   assert.deepEqual(clickerKey({ key: '1' }, c), { type: 'digit', digit: '1' });
-  // the refit the 0 key asks for glides the talk's hand home
-  const r = harness('talk');
+  // the refit the 0 key asks for glides the hand home
+  const r = harness('free');
   r.ptr('pointerdown', 1, 350, 300, T); r.ptr('pointerdown', 2, 450, 300, T); r.ptr('pointermove', 2, 550, 300, T); r.ptr('pointerup', 2, 550, 300, T); r.ptr('pointerup', 1, 350, 300, T);
   r.run(600);
   assert.ok(r.hand.k > 1);
@@ -138,7 +147,7 @@ test('F3: the 0 key in a talk brings the hand home (refit) when no slide number 
   assert.deepEqual({ ...r.hand }, HOME);
 });
 
-test('F3: Next or Back brings the hand home in the slide\'s own move, whether the next slide changes the shot or keeps it; a card moving keeps the hand', () => {
+test('Next or Back brings the hand home in the slide\'s own move, whether the next slide changes the shot or keeps it; a card moving keeps the hand', () => {
   const room = { x: 0, y: 0, w: 500, h: 600 };
   const drive = (rig: CameraRig, t0: number, t1: number) => { for (let t = t0 + 10; t < t1 + 5; t += 10) rig.update(t); };
   const zoomed = () => {

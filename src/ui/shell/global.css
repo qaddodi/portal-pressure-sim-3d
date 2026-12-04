@@ -40,6 +40,12 @@ body {
    The page starts unselectable, so a new UI root is quiet by default; no iOS long-press callout, no tap highlight, no dragging of pictures. The only exceptions are things the reader types into (a field, an editable region)
    and a block that opts in with .selectable. The same list is SELECTABLE in no-page-zoom.ts (the document's selectstart); tests/ui-no-select.test.ts holds the three together. */
 *, *::before, *::after { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* No double tap zooms the page, on any element (owner, 4 Dec: "when I double tap I'm able to zoom in slides"). touch-action is not inherited: a touch is allowed what
+   every element between it and its nearest ancestor with the default touch behaviour allows (Pointer Events, "determining supported touch behavior"), and a scroll
+   box (overflow auto or scroll) has the default behaviour. So `manipulation` on the body stopped at every scroll box (a sheet, a card's list, a menu) and a double
+   tap inside one zoomed the page on iOS, which ignores the viewport's scaling limits. Zero weight: an element that names its own touch-action (the figure's none,
+   a sheet's pan-y) keeps it; each of those also leaves no double-tap zoom, as only `auto` allows it. tests/no-page-zoom.test.ts holds every stylesheet to this. */
+*, *::before, *::after { touch-action: manipulation; }
 html, body { -webkit-user-select: none; user-select: none; }
 img, canvas, svg { -webkit-user-drag: none; user-drag: none; }
 input, textarea, [contenteditable=""], [contenteditable="true"], .selectable { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
