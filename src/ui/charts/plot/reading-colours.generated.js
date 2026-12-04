@@ -22,7 +22,7 @@ export const READING_COLOUR = {
   // pressures
   pv: '--tr-pv', ppg: '--tr-ppg', hvpg: '--tr-hvpg', whvp: '--tr-wedge', fhvp: '--tr-hv', sin: '--tr-sin', ivc: '--tr-ivc', ra: '--tr-ra', map: '--tr-cav', rpp: '--tr-cav',
   // flows and the blood
-  pvFlow: '--tr-hv', pvVel: '--tr-var', liver: '--tr-pv', co: '--tr-hv', shunt: '--tr-cav',
+  pvFlow: '--tr-hv', pvVel: '--tr-var', liver: '--tr-pv', co: '--tr-hv', shunt: '--tr-ra',
   // (the stents' readings, table-marks.js: the flow wears the flows' colour, the pressure across the stent the PPG's, the velocity the velocity's)
   tipsFlow: '--tr-hv', dipsFlow: '--tr-hv', tipsBench: '--tr-hv', dipsBench: '--tr-hv', tipsDp: '--tr-ppg', dipsDp: '--tr-ppg', tipsVel: '--tr-var', dipsVel: '--tr-var', tipsLumen: '--tr-cav', dipsLumen: '--tr-cav', tipsLocalPct: '--tr-sin', dipsLocalPct: '--tr-sin',
   // (the change-from-healthy chart, tool-shift.js: the SVR and the blood volume share its upper panel with the cardiac output and the MAP, the splanchnic
