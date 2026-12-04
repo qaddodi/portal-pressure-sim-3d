@@ -171,7 +171,7 @@ holds all of this over the 40 decks and checks that the parity rows say the same
 Since 28 Nov 2026 the 2D app is no longer the master copy of a talk's words: the `*.copied.ts` files in `src/decks/` are the source. To change a slide's words, edit its file (title, line, notes, ask, checks, objectives) in a plain commit. Nothing regenerates them, no hash guards them, and no re-copy can undo the edit.
 See also `docs/retired-copy-scripts.md`. The copy scripts (`copy-*`, `port-decks-*`), the patch tables (`source-edits`, `baveno-edits`, the 28 Nov review edits) and the `apply-*` scripts are retired. The patches were already in the files when this changed, and `npm run export:lectures -- all --notes` printed the same words before and after.
 
-The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.copied.ts`); `src/decks/hvpg.copied.ts` holds the first four slides' camera plates and ladder rows (`tests/hvpg-one-words.test.ts`).
+The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.copied.ts`); `src/decks/hvpg.ts` adds the first four slides' camera plates and names the fields they keep (`SLICE`); since card 17 (4 Dec) there is no second copy (`tests/hvpg-one-words.test.ts`).
 The 2D numbers recorded in `tests/fixtures/` are frozen references for the engine tests; they are not regenerated from the 2D app.
 
 After a deck's words or numbers change, rebake its charts: `node scripts/bake-charts.mjs` (`--check` says which are stale). To read a talk as a person does, `npm run export:lectures -- <decks|all> --notes`.

@@ -14,7 +14,7 @@ cards and the tests read it. It is to a clinical constant what the braces (`{hvp
 A token is filled in once, where the data is defined: every deck file (`src/decks/{ag,hp/data,rw/copied}`), the say tables and About keep their data constant exactly as it was (`const X_DATA = { … };`, so the
 tests that read a deck's source still parse it) and export `expandFactsIn(X_DATA)` (`src/clinical/expand.ts`). So whatever reads a deck (the presenter, the baked charts, the export, a test) reads the finished
 words. A token that names no fact is an error at load, never a blank.
-The HVPG talk (`src/decks/hp/data/hvpg.copied.ts`, with `src/decks/hvpg.copied.ts`) is part of the boot entry like the others. The table's files (`facts.ts`, `figures.ts`, `expand.ts`, `source.ts`) are already in the boot entry, so it reads facts too and adds no boot file.
+The HVPG talk (`src/decks/hp/data/hvpg.copied.ts`) is part of the boot entry like the others. The table's files (`facts.ts`, `figures.ts`, `expand.ts`, `source.ts`) are already in the boot entry, so it reads facts too and adds no boot file.
 
 ## What a fact carries
 

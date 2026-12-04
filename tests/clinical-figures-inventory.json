@@ -403,17 +403,6 @@
    "case | HVPG of | 3 mmHg",
    "teaching | title At | 6 months"
   ],
-  "src/decks/hvpg.copied.ts": [
-   "teaching | 5 and | 10 mmHg",
-   "case | LSM of | 24 kPa",
-   "teaching | within about | 2 mmHg",
-   "teaching | hypertension. From | 10 mmHg",
-   "teaching | From about | 12 mmHg",
-   "teaching | bleeding risk | 12 mmHg",
-   "teaching | falls from | 18 to 13 mmHg",
-   "teaching | fell by | 28%",
-   "teaching | than the | 10%"
-  ],
   "src/decks/overlay/controls.ts": [
    "case | less than | 10%",
    "teaching | 'Partial embolization | 4 weeks",

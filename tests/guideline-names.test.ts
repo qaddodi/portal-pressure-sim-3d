@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
-import { HVPG_COPIED } from '../src/decks/hvpg.copied.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { PTIPS } from '../src/clinical/source.ts';
 
@@ -12,7 +11,8 @@ import { PTIPS } from '../src/clinical/source.ts';
 // checks, objectives, tool words) except the one field `notes`.
 const OTHER = /\b(AASLD|EASL|WSACS|ESGE|ESPEN|ACG|AGA|ASGE|ISTH|ACCP|KDIGO|APASL|ACOG|CIRSE|International Ascites Club|Baveno (?:IV|V|VI|VII))\b/;
 
-const DECKS: { id: string; deck: unknown }[] = [{ id: 'hvpg', deck: HVPG_COPIED }];
+// (the HVPG talk is one of the HP decks: its slice's second copy is gone, card 17)
+const DECKS: { id: string; deck: unknown }[] = [];
 for (const id of AG_IDS) DECKS.push({ id, deck: await loadAgDeck(id) });
 for (const id of HP_IDS) DECKS.push({ id, deck: await loadHpDeck(id) });
 for (const id of RW_IDS) DECKS.push({ id, deck: await loadSource(id) });
@@ -29,7 +29,7 @@ function walk(v: unknown, at: string, out: { at: string; text: string }[], notes
 }
 
 test('no talk names a guideline other than Baveno VIII on screen (speaker notes may)', () => {
-  assert.ok(DECKS.length >= 41, `talks (${DECKS.length})`);   // (the 40 talks and the HVPG slice's own copy, since 2 Dec)
+  assert.ok(DECKS.length >= 40, `talks (${DECKS.length})`);   // (the 40 talks; the HVPG slice's own copy is gone, card 17)
   const bad: string[] = [];
   for (const { id, deck } of DECKS) {
     const on: { at: string; text: string }[] = []; walk(deck, id, on, []);

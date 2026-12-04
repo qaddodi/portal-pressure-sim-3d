@@ -6,7 +6,6 @@ import { MIN_AB_ZOOM } from '../src/ui/cards/ab-short.ts';
 import { parseLine, cutoffText, fmtPressure, tenthGap, plainLine } from '../src/ui/text/line.ts';
 import { ladderRows, gapOf, AXIS_MAX } from '../src/ui/cards/ladder-model.ts';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
-import { HVPG_COPIED } from '../src/decks/hvpg.copied.ts';
 import { validateDeck } from '../src/decks/schema.ts';
 import { HVPG_CUTS } from '../src/ui/cuts.ts';
 
@@ -20,13 +19,13 @@ test('the deck is valid and every field the cards need is there', () => {
 });
 
 test('the deck file names the 2D commit it was copied from', async () => {
-  const header = readFileSync('src/decks/hvpg.copied.ts', 'utf8').split('\n')[0];
+  const header = readFileSync('src/decks/hp/data/hvpg.copied.ts', 'utf8').split('\n')[0];
   assert.match(header, / at [0-9a-f]{10}\./, 'the generated file names the 2D commit it was copied at');
   
 });
 
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {
-  const all = JSON.stringify(HVPG_COPIED);
+  const all = JSON.stringify(HVPG_DECK);
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');
   assert.deepEqual([HVPG_CUTS.amber, HVPG_CUTS.red], [5, 10]);
   const hvpg = HVPG_DECK.slides.find((s) => s.id === 'hvpg')!;
