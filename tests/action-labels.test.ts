@@ -11,9 +11,6 @@ import { labelHit } from '../src/ui/action/label-tap.ts';
 import { tapSelect } from '../src/ui/action/tap-select.ts';
 import { useSelection } from '../src/ui/action/selection.ts';
 import { cardFor } from '../src/ui/action/cards.ts';
-import { reachable, labelReaches, structureRows } from '../src/ui/action/structures.ts';
-import { lobuleSelAt, onArteriole, ARTERIOLES, ARTERIOLE_REACH } from '../src/ui/action/tap-map.ts';
-import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const draw = (id: string, x: number, y: number, o: Partial<Draw> = {}): Draw => ({ id, kind: 'station', alpha: 1, mix: 1, ringAlpha: 1, x, y, w: 60, h: 20, form: 0, value: '', dot: null, rev: false, pad: { x: 0, y: 0 }, leader: null, ...o } as Draw);
 
@@ -52,21 +49,6 @@ test('the varices\' and the fundus\' cards open from their labels, and a second 
 });
 
 
-
-test('the hepatic arteriole is picked by where the tap fell, at the triads\' own arterioles, before the triad', () => {
-  const net = buildLobule();
-  assert.equal(ARTERIOLES.length, net.triads.length);
-  net.triads.forEach((t, i) => { assert.ok(Math.hypot(t.ha[0] - ARTERIOLES[i]![0], t.ha[1] - ARTERIOLES[i]![1]) < 1e-9, `triad ${i}`); });
-  for (const t of net.triads) {
-    assert.deepEqual(lobuleSelAt('portal-tracts', t.ha[0], t.ha[1]), { type: 'lobule', part: 'ha' });
-    assert.deepEqual(lobuleSelAt('cords', t.ha[0] + ARTERIOLE_REACH / 2, t.ha[1]), { type: 'lobule', part: 'ha' }, 'the plate beside it');
-    assert.deepEqual(lobuleSelAt('portal-tracts', t.x * 0.995, t.y * 0.995), { type: 'lobule', part: 'triad' }, 'the middle of the tract is the triad');
-    assert.equal(onArteriole(t.bd[0], t.bd[1]), false, 'not the ductule');
-    assert.equal(onArteriole(t.lv[0], t.lv[1]), false, 'not the lymphatic');
-  }
-  assert.equal(reachable({ type: 'lobule', part: 'ha' }), true);
-  assert.ok(cardFor({ type: 'lobule', part: 'ha' }));
-});
 
 test('the label layer gates the varices as 2D does: VAR only with varices, GV (the fundus) only with its own', () => {
   const vp = { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } };

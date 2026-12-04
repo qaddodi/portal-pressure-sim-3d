@@ -9,7 +9,6 @@ import { useScope } from '../src/ui/tests/endo/scope-state.ts';
 import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
-import { mottlePatches, netLines, netFade } from '../src/ui/tests/endo/mucosa.ts';
 import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
 import { inkRows } from '../src/ui/charts/ink.ts';
 import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
@@ -104,26 +103,6 @@ test('the names are set by their ink: the glyph atlas gives a word its own box',
   assert.ok(Math.abs((Math.max(...span(lumen, 3)) + Math.min(...span(lumen, 2))) / 2) < 1.5);
   assert.ok(Math.min(...lumen.map((x) => x[0])) < Math.min(...r.map((x) => x[0])) - 1);
   assert.equal(inkRows('lumen', 13, 500), lumen, 'kept: a layout asks again and again');
-});
-
-// ── the mucosa's own texture ──
-test('the mucosal mottling is both lighter and darker than the wall, and stays inside the lumen', () => {
-  const p = mottlePatches();
-  assert.ok(p.length > 200 && p.some((x) => x.d > 0) && p.some((x) => x.d < 0));
-  assert.ok(p.every((x) => x.z >= 0.66 && x.z <= 5.9 && Math.abs(x.d) < 0.1));
-  assert.equal(mottlePatches(), p, 'made once');
-});
-
-test('the fine vessel net is a set of thin lines along the wall, faded in from the lens and lost with depth', () => {
-  const n = netLines();
-  assert.ok(n.length > 100);
-  assert.ok(n.some((l) => l.weight === 0.16) && n.some((l) => l.weight === 0.1), 'both of the shader\'s ridges');
-  assert.ok(n.every((l) => l.pts.length >= 4 && l.pts.length / 2 <= 12 && netFade(l.z) > 0));
-  assert.equal(netFade(0.4), 0);
-  assert.equal(netFade(5), 0);
-  assert.ok(netFade(1) > netFade(3.5));
-  const thickest = Math.max(...n.map((l) => l.pts.length));
-  assert.ok(thickest <= 24);
 });
 
 // ── a slide's options for the scope ──

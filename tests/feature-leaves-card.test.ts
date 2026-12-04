@@ -8,7 +8,7 @@ import { setParams } from '../src/engine/store.ts';
 import { presetStarted } from '../src/ui/action/params.ts';
 import { useSelection, selectStructure, type Sel } from '../src/ui/action/selection.ts';
 import { cardFor, type Act, type Verb } from '../src/ui/action/cards.ts';
-import { STRUCTURES } from '../src/ui/action/structures.ts';
+import { STRUCTURES } from './structures.ts';
 import { appAct } from '../src/ui/action/act.ts';
 import { registerFeature, runFeature, LEAVES_CARD, type FeatureId } from '../src/ui/shell/features.ts';
 import { handOverStent, takeStent } from '../src/ui/tests/from-orders.ts';

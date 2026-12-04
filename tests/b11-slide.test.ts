@@ -1,18 +1,15 @@
-// The Tests instruments as the decks use them (a slide's `tool`): the HVPG tracing's steps, the measurement card's clock, the beat-by-beat card on EKG paper, a slide's pinned numbers in the
+// The Tests instruments as the decks use them (a slide's `tool`): the beat-by-beat card on EKG paper, a slide's pinned numbers in the
 // scope, the FibroScan and the Doppler. The 2D app is the spec; the pure parts are 2D's own (copied/*). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SampleFeed, CHANNELS } from '../src/ui/tests/feed.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { beatFrame, beatReadings, BEAT_CARD_S } from '../src/ui/tests/slide/beat-frame.ts';
-import { levelsOf, hvpgCard, stepBy, canStep, tracing, useHvpgCard } from '../src/ui/tests/slide/hvpg-card.ts';
-import { readingCard } from '../src/ui/tests/slide/reading-card.ts';
 import { setSlidePin, pinnedStiff, pinnedVarix, slideFp } from '../src/ui/tests/slide/pin.ts';
 import { readingsOf } from '../src/ui/tests/endo/readings.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
 import { useDopplerProbe } from '../src/ui/tests/doppler/probe-state.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { SPAN, ORDER, READS, NEXT_WORDS } from '../src/ui/tests/slide/copied/hvpg-card.copied.js';
 import { beatLayout, beatTop, sinceText } from '../src/ui/tests/slide/copied/beat-card.copied.js';
 import type { TextShape, Shape } from '../src/ui/charts/scene.ts';
 
@@ -33,86 +30,6 @@ function recorded(secs: number, lv = { whvp: 20, RHV: 8, CONF: 21 }): SampleFeed
 }
 const asRec = (f: SampleFeed) => ({ t: f.t, ch: f.ch, binT: f.binT, bin: f.bin, beats: f.beat.times, days: f.days, calm: (k: string) => f.calmOf(k) });
 const NOW = { whvp: 20, fhvp: 8, pv: 21, hr: 72, hvpg: 12 };
-
-test('the HVPG card: the three readings, the spans and the words are the 2D app\'s', () => {
-  assert.deepEqual((READS as string[][]).map((r) => r[0]), ['FHVP', 'WHVP', 'HVPG']);
-  assert.deepEqual(NEXT_WORDS, ['Next: balloon up', 'Next: HVPG']);
-  assert.deepEqual(ORDER, ['free', 'wedge', 'result']);
-  assert.ok((SPAN as Record<string, number[]>).free![1]! < (SPAN as Record<string, number[]>).wedge![0]!, 'the free sweep ends before the balloon');
-  // the HVPG it prints is the difference of the two readings as shown
-  assert.deepEqual(levelsOf({ fhvp: 8.04, whvp: 20.01, hvpg: 12.2 }), { fhvp: 8.04, whvp: 20.01, hvpg: levelsOf({ fhvp: 8.04, whvp: 20.01, hvpg: 12.2 })!.hvpg });
-  assert.equal(levelsOf({ fhvp: NaN, whvp: 20 }), null, 'a case with no pressures has no card to play');
-});
-
-test('stepped onto going forward, the card shows the free pressure and waits; each Next takes a reading; Back takes them back', () => {
-  hvpgCard.reset();
-  hvpgCard.arrive({ forward: true });
-  hvpgCard.configure({}, undefined);
-  assert.equal(canStep(1), false, 'nothing to step before the readings are in');
-  hvpgCard.pin({ fhvp: 8, whvp: 20, hvpg: 12 });
-  assert.equal(hvpgCard.at(), 0, 'FHVP is the reading on');
-  assert.equal(tracing.mode, 'free');
-  assert.equal(useHvpgCard.getState().reading, 'pending', 'its header holds back what it measures until it is done');
-  assert.equal(canStep(-1), false, 'Back from the first reading leaves the slide');
-  assert.equal(stepBy(1), true); assert.equal(hvpgCard.at(), 1); assert.equal(tracing.mode, 'wedge');
-  assert.equal(stepBy(1), true); assert.equal(hvpgCard.at(), 2); assert.equal(tracing.mode, 'result');
-  assert.equal(canStep(1), false, 'the HVPG is the last');
-  assert.equal(useHvpgCard.getState().reading, '');
-  assert.equal(stepBy(-1), true); assert.equal(hvpgCard.at(), 1);
-  assert.equal(stepBy(-1), true); assert.equal(hvpgCard.at(), 0);
-  assert.equal(stepBy(-1), false);
-  hvpgCard.park();
-});
-
-test('jumped to, the card shows the finished tracing at once, and Back leaves the slide', () => {
-  hvpgCard.reset();
-  hvpgCard.arrive({ forward: false });
-  hvpgCard.configure({}, undefined);
-  hvpgCard.pin({ fhvp: 8, whvp: 20, hvpg: 12 });
-  assert.equal(hvpgCard.at(), 2); assert.equal(tracing.mode, 'result');
-  assert.equal(canStep(-1), false); assert.equal(canStep(1), false);
-  hvpgCard.park();
-});
-
-test('with a catheter on the figure the card plays nothing of its own: the slide\'s step, the figure\'s balloon, no Next of its own', () => {
-  hvpgCard.reset();
-  hvpgCard.arrive({ forward: true });
-  hvpgCard.configure({ catheter: true }, 'wedge');
-  assert.equal(useHvpgCard.getState().hidden, true, 'no strip: its slides are the steps');
-  hvpgCard.pin({ fhvp: 8, whvp: 20, hvpg: 12 });
-  assert.equal(tracing.started(), false, 'the monitor stands empty until the catheter is parked in the vein');
-  assert.equal(canStep(1), false);
-  hvpgCard.reach(true);
-  assert.equal(tracing.mode, 'wedge');
-  let told = -1; assert.equal(hvpgCard.watch((b) => { told = b; }), 0);
-  hvpgCard.balloon(1);
-  assert.equal(tracing.bal, 1); assert.equal(useHvpgCard.getState().reading, 'pending', 'the wedge is not the result');
-  hvpgCard.configure({ catheter: true }, 'result'); hvpgCard.balloon(1);
-  assert.equal(useHvpgCard.getState().reading, '', 'the result with the balloon up: the reading is taken');
-  void told;
-  hvpgCard.park();
-  hvpgCard.reset();
-});
-
-test('the measurement card follows the procedure\'s clock: waits for the tip, then each reading is taken as its mark passes, and the words follow', () => {
-  const slide = { id: 'hv', procedure: 'hvpgcath' };
-  readingCard.configure({}, slide, { fhvp: 8, whvp: 20, hvpg: 12 });
-  assert.ok(Number.isNaN(readingCard.clockNow()), 'before the tip is in the vein, the monitor waits');
-  let last = NaN;
-  for (let t = 0; t <= 30000; t += 250) { readingCard.procAt('hvpgcath', t); const n = readingCard.clockNow(); if (Number.isFinite(n)) assert.ok(!(n < last), 'the clock never runs backwards'); last = n; }
-  assert.ok(last > 0);
-  readingCard.procAt('hvpgcath', 0);
-  assert.ok(!(readingCard.clockNow() > 1000), 'Back runs the clock backwards and the trace with it');
-  // a new slide's measurement starts afresh
-  readingCard.configure({}, { id: 'eus', procedure: 'eus' }, null);
-  assert.ok(Number.isNaN(readingCard.clockNow()));
-  // the PPG by IR is two kinds, the second after the first; a first kind starting again sets the later ones back
-  readingCard.configure({}, { id: 'ppg', procedure: { kind: 'irivc', then: 'irpv' } }, null);
-  readingCard.procAt('irivc', 8000); readingCard.procAt('irpv', 9000);
-  const mid = readingCard.clockNow();
-  readingCard.procAt('irivc', 100);
-  assert.ok(readingCard.clockNow() < mid, 'the first kind starting again sets the second back');
-});
 
 test('the beat card: the column of readings, the paper, the strip, the caliper and the time axis, in the 2D layout', () => {
   const f = recorded(30), pal = paletteOf('light');

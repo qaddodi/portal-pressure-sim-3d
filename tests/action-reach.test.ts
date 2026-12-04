@@ -1,14 +1,10 @@
-// Reaching a structure's card: a tap on the figure, the keyboard walk, the number keys, the Doppler button's probe, and the structure rows the parity page counts.
+// Reaching a structure's card: a tap on the figure, the keyboard walk, the number keys, the Doppler button's probe.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { cardFor, type Act, type Verb } from '../src/ui/action/cards.ts';
-import { detailsFor } from '../src/ui/action/details.ts';
-import { STRUCTURES, structureRows, reachable } from '../src/ui/action/structures.ts';
-import { lobuleSelAt, organSelOf, zoneAt, LOBULE_TAP, ORGAN_TAP } from '../src/ui/action/tap-map.ts';
+import { PICK_OF } from '../src/scene/organs/pick.ts';
 import { WALK_ORGANS } from '../src/ui/action/walk-organs.ts';
 import { decideKey } from '../src/ui/keys/keymap.ts';
-
 
 test('every vessel card\'s Doppler button shows the pane (the card is let go of by runFeature: tests/feature-leaves-card.test.ts; the probe goes to the card\'s vessel in the Tests handler: tests/b11-orders.test.ts)', () => {
   for (const id of ['PV_TRUNK', 'C1a', 'TIPS', 'S_PC', 'A_HEP', 'SV_CONF']) {
@@ -20,19 +16,9 @@ test('every vessel card\'s Doppler button shows the pane (the card is let go of 
   }
 });
 
-
-
-test('a tap on an organ or a lobule part opens the card 2D opens', () => {
-  assert.deepEqual(organSelOf('heart-ra'), { type: 'organ', id: 'heart' });
-  assert.deepEqual(organSelOf('spleen'), { type: 'organ', id: 'spleen' });
-  assert.equal(organSelOf('kidney-l'), null); assert.equal(organSelOf(null), null);
-  for (const id of Object.values(ORGAN_TAP)) assert.ok(cardFor({ type: 'organ', id }), id);
-  assert.deepEqual([zoneAt(0.9, 0), zoneAt(0.5, 0), zoneAt(0.1, 0.1)], [1, 2, 3]);
-  assert.deepEqual(lobuleSelAt('cords', 0.5, 0), { type: 'lobule', zone: 2 });
-  assert.deepEqual(lobuleSelAt('central-vein', 0, 0), { type: 'lobule', part: 'cv' });
-  assert.equal(lobuleSelAt('field', 0, 0), null);
-  assert.equal(lobuleSelAt('sinusoids', 2, 2), null, 'off the tissue');
-  for (const card of Object.values(LOBULE_TAP)) if (card !== 'zone') assert.ok(cardFor({ type: 'lobule', part: card }), card);
+test('a tap on an organ opens the card 2D opens: every organ the live picker returns has its card (the lobule\'s parts: tests/scene-lobule-pick.test.ts)', () => {
+  assert.equal(PICK_OF['heart-ra'], 'heart');
+  for (const id of new Set(Object.values(PICK_OF))) assert.ok(cardFor({ type: 'organ', id }), id);
 });
 
 test('the keyboard walk ends on the organs 2D\'s does, and the number keys are the open card\'s', () => {
