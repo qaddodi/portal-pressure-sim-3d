@@ -320,7 +320,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Overtransfusion raises the portal pressure",
    "line": "Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is {fact:hb.transfuse.target}.",
-   "caveat": "Model, accelerated: eight units at once is more than anyone gives, to make the overshoot plain.",
+   "caveat": "Eight units at once is more than anyone gives, to make the overshoot plain.",
    "notes": "This is why transfusion in variceal hemorrhage is restrictive, starting at a hemoglobin {fact:hemoglobin.lt-7-gdl}. In cirrhosis the dilated splanchnic circulation takes up the extra volume, and in the trials a liberal target brought more rebleeding and more deaths. The rise above the prebleed level comes from work in portal hypertensive animals (Kravetz). Plasma given to correct coagulation tests adds volume of its own. Eight units is deliberately more than anyone would give, and the chart's blood volume ends above baseline. The heart rate settles below baseline, a sign of volume overload. In patients the overshoot is smaller and builds over hours; the model compresses it to show its direction. Patients with cardiovascular disease or ongoing massive hemorrhage may need more. (Baveno VIII 5.4.)",
    "ask": [
     "Why not transfuse a patient with variceal hemorrhage to a hemoglobin of 10 g/dL?",
