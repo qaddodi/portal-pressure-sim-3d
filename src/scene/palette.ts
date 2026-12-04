@@ -86,13 +86,3 @@ export function highlightColour(p: Palette, tone: ToneKey): string {
   return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-const MARK_FORWARD = ['#14110D', '#F4EAD2'] as const;
-const MARK_REVERSED = ['#FF8A2B', '#FFD2A0', '#6B2A00', '#3A1500'] as const;
-
-/** Flow-mark colours for a vessel tone in a look: the 2D app's rule (black on light vessels, cream on dark; orange when flow reverses), chosen
- *  per vessel by contrast, since a "light" vessel is a different one in each look. Reversed stays orange-brown, light or deep as needed. */
-export function flowMarkColours(p: Palette, tone: ToneKey): { forward: string; reversed: string } {
-  const base = p.tones[tone];
-  const best = (list: readonly string[]) => list.reduce((a, b) => (contrast(a, base) >= contrast(b, base) ? a : b));
-  return { forward: best(MARK_FORWARD), reversed: best(MARK_REVERSED) };
-}

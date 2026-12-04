@@ -1,6 +1,6 @@
 // The heights a panel's phone sheet stops at (menu unification, stage 3: reports/menu-unification.md 3.2 "Sheet mode", approved decision 4: Peek, Half and Full for every
 // phone panel). ONE pure function for every panel sheet (Tests, Treat, History, Compare, Why, the action card, the case's stop card): before it, Tests had its own stops
-// (tests/place.ts sheetStops) and Treat a copy of 2D's sheetHeight (treat/sheet-height.copied.ts), both from 2D dock-sheet.js, and History stood at a fixed 78 %.
+// (tests/place.ts sheetStops) and Treat a copy of 2D's sheetHeight (deleted 4 Dec), both from 2D dock-sheet.js, and History stood at a fixed 78 %.
 //   Peek  the head row, the tabs and the grab bar only: the figure is seen over the sheet, which is brought back with a pull up or the grab bar.
 //   Half  "as tall as the words, capped": a sheet of words is as tall as its words while they fit WANT_CLEAR under Full, else it stops WANT_CLEAR under Full; a sheet whose
 //         pane flexes to it (Tests) stands at a share of the screen (2D's 520 px at most, held under HALF_SHARE of it) grown to hold its tallest pane (tests/pane-need.ts

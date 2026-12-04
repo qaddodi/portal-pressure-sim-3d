@@ -6,7 +6,7 @@ import {
 import { BoundsKeeper } from '../bounds.ts';
 import { HI_NONE, INK_FS, INK_VS, TOON_FS, TOON_VS } from './shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
-import { type Palette, type ToneKey, flowMarkColours, highlightColour } from '../palette.ts';
+import { type Palette, type ToneKey, highlightColour } from '../palette.ts';
 
 // The figure's one colour decision (GFX-09, review of 2 Dec 2026). Every shader of the figure writes its sRGB numbers as they are (materials/cel.ts rawColor), and the
 // page's own colours are those numbers too. So three's colour management is off for the whole page and its output space is linear: no conversion is ever made, on any path,
@@ -171,8 +171,8 @@ export class CelObject {
         bands: { value: opts.bands }, spec: { value: opts.spec }, inflate: { value: 0 },
         len: { value: v?.len ?? 1 }, time: shared.time, radius: { value: v?.radius ?? 0 }, baseD: { value: v?.baseD ?? 1 },
         vdata: shared.vdata, vdataSize: shared.vdataSize, vindex: { value: v?.index ?? 0 }, useData: { value: 0 },
-        stubSpeed: { value: v?.stubSpeed ?? 0 }, reveal: { value: 1 }, fade: { value: 1 }, inkShade: { value: 0.62 }, inkAmount: { value: 0 }, flowAmount: { value: 0 }, flowBands: { value: 0 },
-        markColor: { value: new Color() }, markReversed: { value: new Color() }, tubeDark: { value: 0 },
+        stubSpeed: { value: v?.stubSpeed ?? 0 }, reveal: { value: 1 }, fade: { value: 1 }, inkShade: { value: 0.62 }, inkAmount: { value: 0 }, flowAmount: { value: 0 },
+        tubeDark: { value: 0 },
       },
     });
     this.ink = new ShaderMaterial({ name: 'cel ink',
@@ -202,9 +202,6 @@ export class CelObject {
     (this.toon.uniforms.shade.value as Color).copy(base).multiplyScalar(p.shade).lerp(ink, 0.08);
     if (!this.soft) (this.ink.uniforms.color.value as Color).copy(ink);
     rawColor(highlightColour(p, this.tone), this.ink.uniforms.hiColor.value as Color);
-    const marks = flowMarkColours(p, this.tone);
-    rawColor(marks.forward, this.toon.uniforms.markColor.value as Color);
-    rawColor(marks.reversed, this.toon.uniforms.markReversed.value as Color);
   }
 
   /** Ink width for a device: phones trim the organs and the stomach, gut and heart by 0.2 px; vessels and small parts keep theirs. */
@@ -230,10 +227,9 @@ export class CelObject {
   /** True once `setSoftInk` has set it: a look change then leaves the ink colour to the caller. */
   soft = false;
 
-  /** Flow marks: 0 hides them, 1 shows them fully. `bands` picks soft bands (option C) over chevrons. */
-  setFlow(amount: number, bands: boolean): void {
+  /** Flow marks: 0 hides them, 1 shows them fully (a vessel's own program draws them: vessels/shaders.ts flowHeads). */
+  setFlow(amount: number): void {
     this.toon.uniforms.flowAmount.value = amount;
-    this.toon.uniforms.flowBands.value = bands ? 1 : 0;
   }
 
   /** How much of the vertex colour (the geometry's `ink` attribute) shows in place of the tone: 1 all, 0 none. Only objects built with the attribute. */

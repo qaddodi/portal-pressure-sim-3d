@@ -1,31 +1,21 @@
-// The Treat sheet is the 2D app's (treat-page.js, dock-sheet.js, card-glide.js, seg-glide.js, chart.js): its height at Half, the glide of the card's height, the tab glide, the Changes memory, the page's slide, and its markup class for class.
+// The Treat sheet is the 2D app's (treat-page.js, dock-sheet.js, card-glide.js, seg-glide.js, chart.js): its stops (the shared sheet-stops.ts), the glide of the card's height, the tab glide, the Changes memory, the page's slide, and its markup class for class.
 // Pure parts run here without a browser; the markup is read as text (a .tsx cannot load in node).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { sheetHeight, SIZES, THUMB, TABLET } from '../src/ui/treat/sheet-height.copied.ts';
+import { sheetStops, halfCap, TABLET_HALF, TABLET_FULL } from '../src/ui/surface/sheet-stops.ts';
 import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.copied.ts';
 import { readOpen, writeOpen, startsOpen, toggled, KEPT_KEY } from '../src/ui/treat/keep.ts';
 import { slideMs, PAGE_AWAY } from '../src/ui/surface/page-push.ts';
 
 const mem = (init?: string) => { const m = new Map<string, string>(); if (init != null) m.set(KEPT_KEY, init); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 
-test('the stops are the 2D app\'s: every screen, a phone over the thumb dock, an upright tablet', () => {
-  assert.deepEqual(SIZES, [0.32, 0.56, 0.9]);
-  assert.deepEqual(THUMB, [0.62, 1]);
-  assert.deepEqual(TABLET, [0.45, 0.62]);
-});
-
-test('sheetHeight: Half is as tall as the words need up to Full, Full while the Changes page stands (2D sheetHeight)', () => {
-  const base = { size: 0, half: 0, stops: THUMB, room: 700, area: 700 };
-  assert.equal(sheetHeight({ ...base, need: 200 }), '200px', 'words shorter than Half: the sheet is only as tall as its words');
-  assert.equal(sheetHeight({ ...base, need: 500 }), '500px', 'words taller than Half: it grows to its words');
-  assert.equal(sheetHeight({ ...base, need: 900 }), '700px', 'and no further than Full');
-  assert.equal(sheetHeight({ ...base, need: Infinity }), `${Math.round(0.62 * 700)}px`, 'words not asked: the stop');
-  assert.equal(sheetHeight({ ...base, need: 100, page: true }), '700px', 'a page is open: Full');
-  assert.equal(sheetHeight({ size: 0, half: 0, stops: SIZES, room: 0, area: 800, need: Infinity }), '32%');
-  assert.equal(sheetHeight({ size: 0, half: 0, stops: SIZES, room: 0, area: 800, need: Infinity, page: true }), '90%');
+test('the Treat sheet stands on the one set of stops every sheet uses (surface/sheet-stops.ts): Half as tall as its words up to the cap under Full, the upright tablet at 45 % and 62 %', () => {
+  assert.deepEqual([TABLET_HALF, TABLET_FULL], [0.45, 0.62]);
+  const s = sheetStops({ H: 874, R: 700, tablet: false, fit: { kind: 'words', h: 300 } });
+  assert.ok(s.peek < s.half && s.half <= s.full, 'peek under half under full');
+  assert.ok(s.half <= halfCap(s.half, s.full));
 });
 
 test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut (2D card-glide.js)', () => {
@@ -74,7 +64,7 @@ test('the sheet is 2D\'s markup, class for class, glued to the 2D stylesheets an
     assert.ok(src.includes(c), `Treat's card (or its panel head) uses .${c}`);
     if (!['has-plate', 'tr-in', 'oc-t', 'oc-dot', 'ob-t', 'ob-on', 'tt-l', 'tt-n', 'tp-off', 'tp-gone', 'fluid-btn'].includes(c)) assert.ok(baseCss.includes(`.${c}`) || readFileSync('src/ui/treat/treat.css', 'utf8').includes(`.${c}`), `.${c} is styled`);
   }
-  for (const t of ['glideHeight', 'startSegGlideOn', 'pushPage', 'remember', 'sheetHeight']) assert.ok(card.includes(t), `TreatCard.tsx: ${t}`);
+  for (const t of ['glideHeight', 'startSegGlideOn', 'pushPage', 'remember', 'stopsFor']) assert.ok(card.includes(t), `TreatCard.tsx: ${t}`);
   assert.ok(!/requestAnimationFrame/.test(src), 'one clock');
 });
 

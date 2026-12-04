@@ -274,9 +274,6 @@
  "src/ui/action/stent/stent-controls.copied.ts": {
   "long-line": 7
  },
- "src/ui/cards/gallery/catalog.generated.ts": {
-  "long-line": 1
- },
  "src/ui/charts/curve/course-pure.generated.js": {
   "long-line": 2
  },
@@ -600,9 +597,6 @@
  },
  "src/ui/treat/seg-glide.copied.ts": {
   "long-line": 3
- },
- "src/ui/treat/sheet-height.copied.ts": {
-  "long-line": 2
  },
  "src/ui/treat/treat.generated.ts": {
   "long-line": 2

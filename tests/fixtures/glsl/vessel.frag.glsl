@@ -141,7 +141,6 @@ uniform float useData;
 uniform float stubSpeed;
 uniform float reveal;
 uniform float flowAmount;
-uniform float flowBands;
 uniform float dotted;
 uniform vec3 markDark;
 uniform vec3 markLight;

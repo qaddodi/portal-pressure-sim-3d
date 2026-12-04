@@ -196,7 +196,7 @@ test('the 2D HVPG quick check has four questions and pages by whole questions, e
   const { maxPages, pageOf } = await import('../src/ui/cards/pages.ts');
   const d = await loadHpDeck('hvpg');
   assert.equal(d.checks.length, 4);
-  assert.equal(maxPages('check', undefined, d.checks.length), 4);
+  assert.equal(maxPages('check', d.checks.length), 4);
   const q = d.checks.map((_, i) => String(i));
   assert.deepEqual([0, 1].map((p) => pageOf(q, 2, p)), [['0', '1'], ['2', '3']], 'two pages of two');
   assert.deepEqual([0, 1, 2].map((p) => pageOf(q, 3, p)), [['0', '1'], ['2'], ['3']]);

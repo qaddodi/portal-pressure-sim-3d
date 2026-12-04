@@ -154,7 +154,7 @@ test('every time-lapse slide says "Model, accelerated" from one place, and no de
   const sc = read('src/ui/cards/SlideControls.tsx');
   assert.match(sc, /export const LAPSE_MODEL = 'Model, accelerated';/);
   // (the counter row is drawn on every slide with a lapse, by TeachingCard's one LapseRow)
-  assert.match(read('src/ui/cards/TeachingCard.tsx'), /slide\.lapse && page >= pages - 1 \? <LapseRow/);
+  assert.match(read('src/ui/cards/TeachingCard.tsx'), /deck && slide\.lapse \? <LapseRow/);
   assert.match(sc, /<span className="pzl-model">\{LAPSE_MODEL\}<\/span>/);
   const typed = walk('src/decks').filter((f) => /model, accelerated/i.test(readFileSync(f, 'utf8')));
   assert.deepEqual(typed, []);

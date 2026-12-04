@@ -14,6 +14,6 @@ test('a one-letter word is joined to the word after it', () => {
 });
 test('the case card glues its text and its question', () => {
   const src = readFileSync('src/ui/cards/CaseCard.tsx', 'utf8');
-  assert.match(src, /const text = glueShort\(pageOf\(sentences\(c\.text\), pages, page\)\.join\(' '\)\);/);
+  assert.match(src, /const text = glueShort\(sentences\(c\.text\)\.join\(' '\)\);/);
   assert.match(src, /\{glueShort\(slide\.caseQ\)\}/);
 });

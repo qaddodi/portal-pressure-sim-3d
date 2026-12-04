@@ -23,7 +23,7 @@ export const PARTS = '.sl-row';
 /** Any control: what a tap on "an empty part" of a card must not be. */
 export const CONTROLS = `${PRESSES}, ${OWNS_DRAG}, ${PARTS}`;
 /** Surfaces that stand over the slide and the figure: a gesture that starts on one is never the slide's, the dock's or the laser's. */
-export const ABOVE = '[role="dialog"], [role="menu"], [aria-modal="true"], .menu, .modal, .sh-sheet, .pz-jump, .pz-black, .dk-jump, .dk-black';
+export const ABOVE = '[role="dialog"], [role="menu"], [aria-modal="true"], .menu, .modal, .sh-sheet, .pz-jump, .pz-black';
 /** Keeps the arrow keys: a field, a range, and the lists and groups that move a choice with them. */
 export const ARROW_KEYS = `${OWNS_DRAG}, [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [role="radiogroup"], [role="tablist"], [role="spinbutton"]`;
 /** Text a person may select and paste into (global.css's own list: tests/ui-no-select.test.ts keeps the two equal). */

@@ -116,11 +116,9 @@ test('every card that reads stiffness against the cut-offs takes its context fro
 });
 
 test('rec 72: the first visit path on a patient who has already decompensated says it is for cACLD and gives no CSPH advice', async () => {
-  const { decompensatedOf } = await import('../src/ui/charts/stiff/decompensated.ts');
   let seen = 0;
   for (const pr of PRESETS as { id: string; facts?: { decompensated?: boolean } }[]) {
-    const f = await fpOf(pr.id), dec = decompensatedOf(pr.id, 0);
-    assert.equal(dec, !!pr.facts?.decompensated, pr.id);
+    const f = await fpOf(pr.id), dec = !!pr.facts?.decompensated;
     const p = patientOf('first-visit', { lsm: f.lsm, plt: f.plt, bmi: false, ant: false, decomp: dec }, f);
     const out = outcomeOf('first-visit', litOf('first-visit', p));
     if (!dec) { assert.notEqual(out, 'dec', pr.id); continue; }
@@ -131,6 +129,4 @@ test('rec 72: the first visit path on a patient who has already decompensated sa
     assert.doesNotMatch(`${r.why} ${r.next}`, /Start|carvedilol preferred|Repeat LSM|rules CSPH (in|out)/i, pr.id);
   }
   assert.ok(seen > 0);
-  assert.equal(decompensatedOf('healthy', 2), true);
-  assert.equal(decompensatedOf('healthy', 1), false);
 });

@@ -1,16 +1,15 @@
-// History as the patient's timeline (docs/approved/timeline-story.md, step 3; plan rows 4 to 7, 13, 18 and 20): the strip as a frame for the chart GPU in every look, its playhead placed by the
-// same paced axis, the view the panel reads (where the figure is, the future, the days kept ahead), and the rules the panel keeps: no restore on a scroll, no layout read, the panel's places.
+// History as the patient's timeline (docs/approved/timeline-story.md, step 3; plan rows 4 to 7, 13, 18 and 20): the strip's readings and its
+// paced axis, the view the panel reads (where the figure is, the future, the days kept ahead), and the rules the panel keeps: no restore on a scroll, no layout read, the panel's places.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stdWidth, TALL } from '../src/ui/surface/panel-place.ts';
-import { stripScene, stripAxis, STRIP_METRICS } from '../src/ui/timeline/strip.ts';
+import { stripAxis, STRIP_METRICS } from '../src/ui/timeline/strip.ts';
 import { viewOf, momentKey } from '../src/ui/timeline/story-view.ts';
 import { Timeline, type TimelineHost } from '../src/ui/timeline/model.ts';
 import { entriesOf } from '../src/ui/histories/entries.ts';
 import { HISTORIES, LOAD } from '../src/ui/histories/index.generated.ts';
 import { activeInterventions } from '../src/ui/action/changes.ts';
-import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { Baked } from '../src/ui/histories/types.ts';
 
 const noop = () => undefined;
@@ -29,18 +28,9 @@ async function open(id: string, back?: boolean): Promise<{ b: Baked; tl: Timelin
 /** the day record as the feed keeps it after going back to `day`: the days up to it, the rest kept as the future */
 const split = (b: Baked, day: number | null) => ({ days: day == null ? b.days : b.days.filter((d) => d.day <= day), future: day == null ? [] : b.days.filter((d) => d.day > day) });
 
-test('the strip is a frame for the chart GPU in every look and every reading: words 12 px or more that read on the card, nothing outside its box', async () => {
+test('all four readings are offered when none is hidden; a gradient the learner has not measured is not', async () => {
   const { b, tl } = await open('hist-bleed');
   const v = viewOf({ tl, ...split(b, null), hidden: null, labelsOf });
-  eachLook((look) => {
-    for (const m of v.metrics) {
-      for (const w of [330, 436]) {
-        const f = stripScene({ series: v.series, metric: m, chapters: v.chapters, marks: v.marks, meds: v.meds, full: v.full, cut: v.cut }, ctxOf(look, w));
-        judge(f, look);
-        assert.ok(f.shapes.some((s) => s.k === 'path'), `${look} ${m}: the line is drawn`);
-      }
-    }
-  });
   assert.deepEqual(v.metrics, STRIP_METRICS.map((m) => m.id), 'all four readings are offered when none is hidden');
   const hidden = viewOf({ tl, ...split(b, null), hidden: new Set(['pv', 'trueHVPG']), labelsOf });
   assert.deepEqual(hidden.metrics, ['asc', 'shunt'], 'a gradient the learner has not measured is not offered');

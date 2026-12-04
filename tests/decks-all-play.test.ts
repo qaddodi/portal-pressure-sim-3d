@@ -46,8 +46,8 @@ test('the 2D slide fields the cards print come over: case question, caveat, sour
 });
 
 test('the quick check pages by whole questions, none dropped', () => {
-  assert.equal(maxPages('check', undefined, 4), 4);
-  assert.equal(maxPages('check', undefined, 0), 1);
+  assert.equal(maxPages('check', 4), 4);
+  assert.equal(maxPages('check', 0), 1);
   const q = ['a', 'b', 'c', 'd'];
   assert.deepEqual([0, 1].flatMap((p) => pageOf(q, 2, p)), q);
   assert.deepEqual(pageOf(q, 2, 0), ['a', 'b']);

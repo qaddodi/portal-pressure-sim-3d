@@ -83,18 +83,7 @@ uniform vec3 shade;
 uniform vec3 light;
 uniform float bands;
 uniform float spec;
-uniform float len;
-uniform float time;
-uniform sampler2D vdata;
-uniform vec2 vdataSize;
-uniform float vindex;
-uniform float useData;
-uniform float stubSpeed;
 uniform float reveal;
-uniform float flowAmount;
-uniform float flowBands;
-uniform vec3 markColor;
-uniform vec3 markReversed;
 // a part that carries its own colour at each vertex (the lobule's vessels wear the colour lens along their length): the vertex colour in place of the tone, its shade a fixed share of it
 uniform float inkShade;
 uniform float inkAmount;
@@ -105,28 +94,6 @@ varying vec3 vN;
 varying vec3 vV;
 varying vec3 vT;
 varying vec2 vUv;
-
-// marks per second from the engine's flow in mL/s: the same curve as markSpeed() in flow.ts
-float markSpeed(float q) {
-  float a = abs(q);
-  if (a < 0.05) return 0.0;
-  return sign(q) * (0.3 + 0.55 * sqrt(min(a, 60.0) / 20.0));
-}
-
-float flowMask(float speed, float across) {
-  // arc length in marks: one mark every 0.45 world units
-  float a = vUv.x * len / 0.45;
-  float dir = speed >= 0.0 ? 1.0 : -1.0;
-  if (flowBands < 0.5) {
-    // chevrons pointing the way the blood goes; the tip is the centre of the visible tube
-    float q = fract(a + dir * abs(across) * 0.55 - time * speed);
-    float w = 0.2;
-    return smoothstep(0.0, 0.05, q) * (1.0 - smoothstep(w, w + 0.05, q));
-  }
-  // soft bands straight across
-  float m = fract(a - time * speed);
-  return smoothstep(0.0, 0.06, m) * (1.0 - smoothstep(0.16, 0.24, m));
-}
 
 void main() {
   // EVERY derivative here is taken before the first discard (a quad whose other pixels were dropped gives a garbage fwidth on a device that drops the lane: specks, Mohammad 20 Nov; tests/no-derivative-after-discard.test.ts)
@@ -165,20 +132,6 @@ void main() {
   // (no rim light and no specular: both turned with the eye, so a tilt or an orbit changed a catheter's or a strand's shading, and the look is matte, Mohammad 20 Nov 2026; spec stays a uniform, unused; rim and sp stay as zero so the lobule's patch point holds)
   float rim = 0.0, sp = 0.0;
 
-  if (flowAmount > 0.001) {
-    float speed = stubSpeed;
-    if (useData > 0.5) {
-      ivec2 tc = ivec2(int(mod(vindex, vdataSize.x)), int(floor(vindex / vdataSize.x)));
-      speed = markSpeed(texelFetch(vdata, tc, 0).g);
-    }
-    float amount = abs(speed) < 0.02 ? 0.0 : flowAmount;
-    // lateral position of this pixel across the tube as seen, -1 to 1: the normal against the sideways direction on screen
-    vec3 side = normalize(cross(normalize(vT), normalize(vV)));
-    float across = dot(n, side);
-    float m = flowMask(speed, across) * amount;
-    vec3 mc = speed < 0.0 ? markReversed : markColor;
-    c = mix(c, mc, m * (flowBands > 0.5 ? 0.30 : 0.85));
-  }
 #ifndef TUBE_TONES
   c += rim * 0.10 + sp * 0.32;
 #endif

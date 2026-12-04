@@ -58,7 +58,7 @@ export class BloodMarks {
       const goal = markGoal(this.options, t.key, t.drawn);
       if (t.amount !== goal) {
         t.amount = Math.abs(goal - t.amount) <= k ? goal : t.amount + Math.sign(goal - t.amount) * k;
-        t.obj.setFlow(t.amount, false);
+        t.obj.setFlow(t.amount);
         active = true;
       }
     }

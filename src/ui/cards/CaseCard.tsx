@@ -2,15 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { caseOf, asksFirst, type Deck, type Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
 import { centredBox } from '../layout/plan.ts';
-import { sentences, pageOf } from './pages.ts';
+import { sentences } from './pages.ts';
 import { glueShort } from '../text/glue-short.ts';
 import { InteractControls } from './InteractControls.tsx';
 import { CardAction } from './CardAction.tsx';
 
 /** The patient the slide starts with, on a card of its own before the slide's words (the 2D deck's "Case"). */
-export function CaseCard({ slide, deck, page, pages }: { slide: Slide; deck: Deck; page: number; pages: number }) {
+export function CaseCard({ slide, deck }: { slide: Slide; deck: Deck }) {
   const c = caseOf(slide) ?? { kicker: 'Case', text: '' };
-  const text = glueShort(pageOf(sentences(c.text), pages, page).join(' '));
+  const text = glueShort(sentences(c.text).join(' '));
   const mark = useRef<HTMLSpanElement>(null);
   const vp = useUi((s) => s.vp);
   // The ease below is a judgement of the words' height, and that is its font's: made in the fallback font it stands wrong when the real one arrives (the
@@ -30,10 +30,10 @@ export function CaseCard({ slide, deck, page, pages }: { slide: Slide; deck: Dec
     <>
       <span ref={mark} className="pz-site pz-case-tag">{c.kicker}</span>
       <p className="pz-case-p">{text}</p>
-      {slide.caseQ && page >= pages - 1 ? <p className="pz-case-p pz-case-q">{glueShort(slide.caseQ)}</p> : null}
-      {slide.interact && deck && page >= pages - 1 ? <InteractControls slide={slide} deck={deck} /> : null}
+      {slide.caseQ ? <p className="pz-case-p pz-case-q">{glueShort(slide.caseQ)}</p> : null}
+      {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
       {/* a question with no controls of its own: the answer is one press away, as Next is; the figure holds it back until then (decks/hp/answer-hold.ts) */}
-      {asksFirst(slide) && !slide.interact && page >= pages - 1 ? <CardAction onClick={() => { useUi.getState().move('next'); }}>Show answer</CardAction> : null}
+      {asksFirst(slide) && !slide.interact ? <CardAction onClick={() => { useUi.getState().move('next'); }}>Show answer</CardAction> : null}
     </>
   );
 }

@@ -68,8 +68,8 @@ test('the case is 2D\'s big centred card: 920 px at most (on a phone the one 8 p
 test('a card taller than its room asks to split (the outline); the case never splits, its words ease down instead', () => {
   const tall = planLayout(phone, need('title', 2000));
   assert.deepEqual(tall.overflow, ['title']); assert.ok(tall.cards[0]!.rect.h <= tall.maxH.words);
-  assert.equal(maxPages('case', 'One. Two. Three.'), 1);
-  assert.equal(maxPages('title', undefined), 2);
+  assert.equal(maxPages('case'), 1);
+  assert.equal(maxPages('title'), 2);
   assert.deepEqual(planLayout(mac, need('title', 400)).overflow, []);
 });
 

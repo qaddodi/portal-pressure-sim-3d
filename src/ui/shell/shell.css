@@ -100,13 +100,6 @@
 /* the Present menu: a talk's row, its ⓘ preview and its acts; your scripts */
 .sh-gl { display: flex; align-items: center; justify-content: space-between; }
 
-/* ── the slide list (G) and the black screen (B . W) ── */
-.dk-jump { position: absolute; left: 50%; bottom: var(--sheet-foot, 0px); transform: translate(-50%, 0); width: min(560px, calc(100% - 24px)); max-height: min(70svh, calc(100% - 120px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 12px 40px rgb(0 0 0 / 0.22); overflow: hidden; pointer-events: auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
-.dk-jump[data-open="true"] { opacity: 1; visibility: visible; transition-delay: 0s; }
-.dk-jump:not([data-open="true"]) { transform: translate(-50%, 8px); }
-.dk-black { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive); }
-.dk-black[data-on="true"] { opacity: 1; pointer-events: auto; cursor: none; }
-
 /* no WebGL 2 */
 .sh-nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font-family: var(--ui); z-index: var(--z-chrome, 20); }
 .sh-nogl div { max-width: 420px; } .sh-nogl h1 { font: 600 var(--t-big) / 1.2 var(--display); margin: 0 0 10px; } .sh-nogl p { margin: 0 0 18px; color: var(--text-2); font-size: var(--t-body); line-height: 1.45; }

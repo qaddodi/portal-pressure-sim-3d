@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { plateOf } from './card-window.ts';
-import { caseOf, type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
+import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
 import { finishTalk } from './finish.ts';
@@ -154,7 +154,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const h = (key: string) => hit(key)?.h ?? 0;
   // (what a card splits into: the quick check's questions, a summary table's rows; every other card its sentences)
   const itemsOf = (v: NonNullable<typeof view>) => (v.words === 'check' ? deck.checks.length : v.words === 'visual' ? v.slide?.table?.of.length ?? 0 : 0);
-  const capOf = (v: NonNullable<typeof view>) => maxPages(v.words, v.slide && v.words === 'case' ? caseOf(v.slide)?.text : v.slide?.line, itemsOf(v));
+  const capOf = (v: NonNullable<typeof view>) => maxPages(v.words, itemsOf(v));
   const pages = view ? Math.min(pagesMap[pagesKey] ?? 1, capOf(view)) : 1;
   // A card that pages is one height on every page (Mohammad, 25 Nov: a card never changes size on screen; Carvedilol 10, iPhone: page 2 of 2 was a line longer than page 1 and the card grew 30 px on the turn). Before a words card lands
   // the layer walks its pages once, out of sight (the card is not let in until it is done), takes each page's measured height, and every page is then the tallest: `pageMax` is what the plan is given. The walk is by
@@ -472,8 +472,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
     const own = sn.readings, readOwn = (k: string, at?: string) => own[at ? `${k}@${at}` : k];
     switch (e.id) {
       case 'title': return <TitleCard deck={sn.deck} page={sn.at} pages={sn.pages} />;
-      case 'case': return sn.slide ? <CaseCard slide={sn.slide} deck={sn.deck} page={sn.at} pages={sn.pages} /> : null;   // (a leaving card with no snapshot falls back to the view now, which on the title or the quick check has no slide: Back from slide 2 crashed the app)
-      case 'teach': return sn.slide ? <TeachingCard slide={sn.slide} deck={sn.deck} read={readOwn} fp={own} page={sn.at} pages={sn.pages} trim={sn.trim} /> : null;
+      case 'case': return sn.slide ? <CaseCard slide={sn.slide} deck={sn.deck} /> : null;   // (a leaving card with no snapshot falls back to the view now, which on the title or the quick check has no slide: Back from slide 2 crashed the app)
+      case 'teach': return sn.slide ? <TeachingCard slide={sn.slide} deck={sn.deck} read={readOwn} fp={own} trim={sn.trim} /> : null;
       case 'table': return sn.dslide?.table ? <TableCard deck={sn.deck} slide={sn.dslide} /> : sn.dslide ? <ToolCard deck={sn.deck} slide={sn.dslide} /> : null;
       case 'ladder': return (
         <>

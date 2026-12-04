@@ -31,7 +31,7 @@ test('no card of any slide of any talk can page: the most pages a card of every 
         const v = viewAt(stops, { stop, beat }, shot);
         if (v.words === 'title' || v.words === 'check') continue;
         const items = v.words === 'visual' ? v.slide?.table?.of.length ?? 0 : 0;
-        assert.equal(maxPages(v.words, v.slide?.line, items), 1, `${id}/${st.slide.id} beat ${beat}: a ${v.words} card that can page`);
+        assert.equal(maxPages(v.words, items), 1, `${id}/${st.slide.id} beat ${beat}: a ${v.words} card that can page`);
         looked++;
       }
     });

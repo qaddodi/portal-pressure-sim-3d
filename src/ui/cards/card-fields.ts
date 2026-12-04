@@ -86,10 +86,10 @@ export interface CardFields {
   /** the value the line sets in a pill when it braces none */
   pill: string | null;
 }
-/** Everything the teaching card prints besides its title, equation, line and controls, for the slide as shown (a compare button may have changed its words): the fields that belong at
- *  the foot of the words appear on the card's last page only. `slide` is the slide, `shown` the slide with the words a pressed compare button brought. */
-export function cardFields(deck: Pick<Deck, 'slides'> | undefined, slide: Slide, shown: Slide, page: number, pages: number): CardFields {
-  const last = page >= pages - 1;
+/** Everything the teaching card prints besides its title, equation, line and controls, for the slide as shown (a compare button may have changed its words). A slide's card never pages
+ *  (owner, 28 Nov; the page arguments left with review 4 Dec, E-26), so the foot fields are always printed. `slide` is the slide, `shown` the slide with the words a pressed compare button brought. */
+export function cardFields(deck: Pick<Deck, 'slides'> | undefined, slide: Slide, shown: Slide): CardFields {
+  const last = true;
   const sides = sidesOf(slide);
   return {
     tab: deck ? tabOf(deck, shown) : null,

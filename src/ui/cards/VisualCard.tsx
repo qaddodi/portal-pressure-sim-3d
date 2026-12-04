@@ -9,7 +9,7 @@ type Read = (k: string, at?: string) => number | null | undefined;
 export function VisualCard({ deck, slide, read, fp }: { deck: Deck; slide: Slide; fp?: Readonly<Record<string, number | null | undefined>>; read: Read }) {
   return (
     <>
-      <TeachingCard panel slide={slide} deck={deck} read={read} fp={fp} page={0} pages={1} />
+      <TeachingCard panel slide={slide} deck={deck} read={read} fp={fp} />
       {slide.table ? <TableCard deck={deck} slide={slide} /> : <ToolCard deck={deck} slide={slide} />}
     </>
   );

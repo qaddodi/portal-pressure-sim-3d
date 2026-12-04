@@ -2,7 +2,6 @@
   "_note": "Plan 39 gate G6. A uniform, opacity or alpha written as `cond ? a : b` in src/scene is a switch in one frame unless something ramps it. Each entry names the site and what drives it. The list only goes down: ease the site (an Eased in src/clock/ease.ts) and delete the entry.",
   "entries": {
     "disease/bleed.ts | grow": "only on `instant` (reduced motion, a seek or a jump): the eased path is the else branch, which ramps grow and drain",
-    "materials/cel.ts | flowBands": "a Settings choice (Flow marks: soft bands), set when the choice changes; flow.ts ramps flowAmount (the marks' own fade), so the swap happens at amount 0 or by the owner's own switch",
     "materials/cel.ts | useData": "set once when the engine's data texture is bound or released (bindData), never during play",
     "lenses/field.ts | lensRawB": "written to side B only; side A keeps its own lensRawA until lensMix reaches 1 (onFrame copies B to A at the start of a fade), so the two sides never share it",
     "vessels/vessel-object.ts | lensSmooth": "a Settings switch (Smooth vessel joins), set for every vessel when the setting changes; it is read by the pressure ramp only and is not written during a lens crossfade",

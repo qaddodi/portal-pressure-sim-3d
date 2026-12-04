@@ -33,9 +33,8 @@ test('faster flow runs faster, but the cava does not race', () => {
   assert.ok(markSpeed(60) < 1.3);
 });
 
-test('the shader uses the same speed curve as the CPU', () => {
-  assert.match(TOON_FS, /a < 0\.05/);
-  assert.match(TOON_FS, /0\.3 \+ 0\.55 \* sqrt\(min\(a, 60\.0\) \/ 20\.0\)/);
+test('the toon program draws no flow marks: a vessel\'s own program draws them (vessels/shaders.ts flowHeads), and the toon\'s world-unit chevrons and soft bands are gone (4 Dec UI review, F-12)', () => {
+  assert.ok(!/flowAmount|flowBands|markSpeed|markColor/.test(TOON_FS));
 });
 
 // (19 Nov, owner: "flow marks suck, I want chevrons like the 2D app". The 2D app has one style of flow head and the Blood menu's two choices; the four

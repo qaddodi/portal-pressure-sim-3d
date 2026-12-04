@@ -127,18 +127,17 @@ test('the level rail: six levels, the liver\'s three bracketed; `all` names ever
       assert.equal(r!.levels.filter((l) => l.on).length, known ? 1 : 0, `${id}/${s.id}`);
       if (known) assert.match(r!.label, new RegExp(SITE_TAGS[s.site!]!));
     }
-    assert.equal(cardFields(undefined, s, s, 0, 1).rail?.levels.length, 6);
-    assert.equal(cardFields(undefined, s, s, 0, 2).rail, null, 'the rail stands on the last page');
+    assert.equal(cardFields(undefined, s, s).rail?.levels.length, 6);
   }
   assert.ok(n >= 7, `rail slides (${n})`);
 });
 
-test('the words under the line: guidelines side by side, source, caution and causes are printed on the card\'s last page', () => {
+test('the words under the line: guidelines side by side, source, caution and causes are printed under the line (a card never pages)', () => {
   const seen = { sides: 0, cite: 0, caveat: 0, causes: 0 };
   for (const { id, s, c } of everySlide()) {
-    const f = cardFields(undefined, s, s, 0, 1), early = cardFields(undefined, s, s, 0, 2);
-    if (c.sides) { assert.equal(f.sides.length, 2, `${id}/${s.id}`); assert.equal(early.sides.length, 0); seen.sides++; }
-    if (c.cite) { assert.ok(f.cite && f.cite.length > 4, `${id}/${s.id}`); assert.ok(!/Baveno VII(?!I)/.test(f.cite!), `${id}/${s.id}: never Baveno VII`); assert.equal(early.cite, null); seen.cite++; }
+    const f = cardFields(undefined, s, s);
+    if (c.sides) { assert.equal(f.sides.length, 2, `${id}/${s.id}`); seen.sides++; }
+    if (c.cite) { assert.ok(f.cite && f.cite.length > 4, `${id}/${s.id}`); assert.ok(!/Baveno VII(?!I)/.test(f.cite!), `${id}/${s.id}: never Baveno VII`); seen.cite++; }
     if (c.caveat) { assert.equal(f.caveat, c.caveat); seen.caveat++; }
     if (Array.isArray(c.causes) && c.causes.length) { assert.ok(f.causes!.list.startsWith(String((c.causes as unknown as string[])[0]))); assert.equal(f.causes!.head, c.causesHead || 'Causes'); seen.causes++; }
   }

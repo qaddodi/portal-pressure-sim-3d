@@ -14,7 +14,6 @@ for (const [name, src] of Object.entries({ TOON_VS, TOON_FS, INK_VS, INK_FS })) 
 
 test('texel layout is documented and the shaders read the same channels', () => {
   assert.deepEqual(Object.values(VESSEL_TEXEL), ['upstreamPressure', 'flow', 'diameter', 'downstreamPressure']);
-  assert.match(TOON_FS, /markSpeed\(texelFetch\(vdata, tc, 0\)\.g\)/);
   assert.match(TOON_VS, /texelFetch\(vdata, tc, 0\)\.b/);
 });
 

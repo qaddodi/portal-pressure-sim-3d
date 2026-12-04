@@ -39,9 +39,9 @@ test('the rows are shared out whole: every row on exactly one slide, in order, n
     assert.ok(Math.max(...got.map((g) => g.length)) - Math.min(...got.map((g) => g.length)) <= 1, `uneven: ${len} on ${n}`);
   }
   // a table never pages: no card kind of a slide asks for a second page
-  assert.equal(maxPages('visual', undefined, 9), 1);
-  assert.equal(maxPages('visual', 'A line.', 0), 1);
-  assert.equal(maxPages('teach', 'One. Two. Three.', 0), 1);
+  assert.equal(maxPages('visual', 9), 1);
+  assert.equal(maxPages('visual', 0), 1);
+  assert.equal(maxPages('teach', 0), 1);
 });
 
 test('the floor is the table\'s own smallest lettering: hidden labels are not lettering, and lettering at the floor cannot be zoomed at all', () => {
@@ -59,7 +59,7 @@ test('every table of every deck: its rows are all in the model, a table cut over
   for (const t of ts) {
     const d = (await loadBuiltin(t.deck))!, spec = d.slides[t.i]!.table!, at = `${t.deck}/${t.id}`;
     assert.equal(t.rows.length, spec.of.length, `${at}: a table row was lost between the deck and the model`);
-    assert.equal(maxPages('visual', d.slides[t.i]!.line, spec.of.length), 1, at);
+    assert.equal(maxPages('visual', spec.of.length), 1, at);
     if (spec.window) {
       const base = t.id.replace(/-\d+$/, ''), e = by.get(`${t.deck}/${base}`) ?? { rows: spec.of.length, seen: [] };
       for (let r = spec.window[0]; r < spec.window[1]; r++) e.seen.push(r);

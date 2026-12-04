@@ -91,7 +91,7 @@ test('a held finger is the laser only on the figure: a card, the pill, a button 
   assert.equal(onFigure(el(['#stageView', '#stageWrap'])), true);
   assert.equal(onFigure(el(['canvas', '.deck-ui'])), false, 'a chart drawn in a card');
   assert.equal(onFigure(el(['button', '.deck-ui'])), false);
-  assert.equal(onFigure(el(['.dk-jump'])), false);
+  assert.equal(onFigure(el(['.pz-jump'])), false);
   assert.equal(onFigure(el([])), false);
   assert.equal(onFigure(null), false);
 });

@@ -3,7 +3,7 @@ import { Fragment, useMemo, useRef, type CSSProperties } from 'react';
 import type { EqPart, Slide } from '../../decks/schema.ts';
 import { eqClassOf } from '../../decks/eq-tone.ts';
 import { Line } from './Line.tsx';
-import { sentences, pageOf } from './pages.ts';
+import { sentences } from './pages.ts';
 import { titleText } from './title-breaks.ts';
 import { NameTab, nameTabOf } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
@@ -40,7 +40,7 @@ function EqParts({ parts }: { parts: readonly EqPart[] }) {
     : <mi key={i} className={eqClass(p)}>{p.text}</mi>)}</>;
 }
 
-export function TeachingCard({ slide, deck, read, fp, page, pages, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; page: number; pages: number; trim?: boolean; /** 2D's visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
+export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** 2D's visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
   // a compare button that switches the patient brings its own words (2D variantWords); a new slide shows its own
   const variant = useVariant((v) => (deck && v.key === `${deck.id}/${slide.id}` ? v.words : null));
   // (a slide that plays a procedure says what it will do until the figure shows the result: step-words.ts)
@@ -52,8 +52,8 @@ export function TeachingCard({ slide, deck, read, fp, page, pages, trim = false,
   const ahead = !variant && wordsAhead(slide, step);
   const own = ahead ? { ...slide, line: slide.lineAhead! } : slide;
   const shown = variant ? { ...slide, title: variant.title, line: variant.line, kicker: variant.kicker, ...(variant.site ? { site: variant.site } : {}) } : own;
-  const text = pageOf(sentences(shown.line), pages, page).join(' ');
-  const f = cardFields(deck, slide, shown, page, pages), tab = f.tab;
+  const text = sentences(shown.line).join(' ');
+  const f = cardFields(deck, slide, shown), tab = f.tab;
   // every set of words the compare buttons can show stands in one grid cell (the title, the line), the shown one at full opacity: the card's height is the tallest's, taken once before it shows, and a press cross-fades
   const all = variantsOf(slide, deck), here = idOf(shown);
   const list = all.some((w) => idOf(w) === here) ? all : [...all, shown];
@@ -103,9 +103,9 @@ export function TeachingCard({ slide, deck, read, fp, page, pages, trim = false,
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title)}</Tag>; })}</div>
     : <Tag className="pz-h" style={style}>{titleText(shown.title)}</Tag>;
   const lines = () => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : pageOf(sentences(w.line), pages, page).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }, page, pages); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null; })}</div>
+    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null; })}</div>
     : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
-  const eq = slide.eq && page === 0;
+  const eq = slide.eq;
   const rich = richOf(slide);
   // the title's one step down when a sideways phone has no wider column left: 2D's own knob for it (--pz-tk), set from the trimmed size
   const kick: CSSProperties | undefined = trim ? { ['--pz-tk' as string]: 'var(--pz-tk-trim)' } : undefined;
@@ -152,9 +152,9 @@ export function TeachingCard({ slide, deck, read, fp, page, pages, trim = false,
       ) : null}
       {f.caveat ? <p className="pz-caveat">{f.caveat}</p> : null}
       {f.cite ? <p className="pz-cite">{f.cite}</p> : null}
-      {deck && slide.lapse && page >= pages - 1 ? <LapseRow slide={slide} deck={deck} /> : null}
-      {deck && page >= pages - 1 ? <ProcRow slide={slide} deck={deck} /> : null}
-      {deck && slide.controls && page >= pages - 1 ? <SlideControls slide={slide} deck={deck} /> : null}
+      {deck && slide.lapse ? <LapseRow slide={slide} deck={deck} /> : null}
+      {deck ? <ProcRow slide={slide} deck={deck} /> : null}
+      {deck && slide.controls ? <SlideControls slide={slide} deck={deck} /> : null}
       {f.rail ? (
         <div className={f.rail.cls} role="img" aria-label={f.rail.label}>
           <div className="pz-rail-liver"><i /><span>Liver</span><i /></div>
