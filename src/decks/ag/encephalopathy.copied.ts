@@ -476,9 +476,9 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Every option lowers the PPG at the cost of hepatic flow",
+   "title": "Every option lowers the PPG; the shunts send portal blood around the liver",
    "line": "The drugs lower the PPG a little and liver blood flow with it. The stents and shunts lower the PPG further and send portal blood around the liver; the artery holds the flow.",
-   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Hepatic flow is the link to HE: the less portal blood reaches the liver, the more of what the intestine absorbs reaches the brain without first-pass clearance. A 10 mm stent lowers the PPG further than an 8 mm stent and diverts more hepatic flow, which is why the narrowest stent that controls the indication is chosen. Dot size increases with the fraction of portal blood that bypasses the liver.",
+   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The chart puts the shunted share of portal blood across.",
    "ask": [
     "Why is the narrowest stent that controls the indication the one to choose?",
     "A wider stent lowers the PPG further but diverts more portal blood around the liver, and HE follows the blood that bypasses it."
@@ -524,7 +524,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A wider stent lowers the PSG and diverts more portal blood",
    "line": "At 8 mm the portosystemic gradient (PSG) is {ppg}, under its target ({fact:psg.target|pill}), and liver blood flow is {liver} of normal.",
-   "notes": "Each point is the same patient with a stent of that diameter: the PSG falls as the diameter increases, and more portal blood bypasses the liver while the artery keeps liver blood flow about level. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's HE risk rises with the diameter too, though it is High at every diameter here, so this chart shows liver blood flow beside the PSG. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
+   "notes": "Each point is the same patient with a stent of that diameter: the PSG falls as the diameter increases, and more portal blood bypasses the liver while the artery keeps liver blood flow about level. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's HE risk rises with the diameter too, though it is High at every diameter here, so this chart shows the shunted share of portal blood beside the PSG. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
    "ask": [
     "An 8 mm stent brings the PSG {fact:psg.target}. Why not dilate it to 12 mm?",
     "The PSG is already under its target. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."

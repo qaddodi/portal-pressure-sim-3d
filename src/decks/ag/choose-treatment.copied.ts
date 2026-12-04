@@ -463,9 +463,9 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Each treatment against the liver blood flow it leaves",
+   "title": "Each treatment against the portal blood it sends around the liver",
    "line": "From {ppg}, the drugs lower the PPG a little and liver blood flow with it, carvedilol the PPG most. A TIPS or shunt lowers the PPG further and diverts the most portal blood.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol lowers the gradient most because it also lowers intrahepatic resistance. Beta-blockers work by cutting splanchnic inflow, so the liver receives less portal blood too. The shunts are therefore reserved for patients whom drugs and banding cannot control. Dot size increases with the fraction of portal blood that bypasses the liver.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol lowers the gradient most because it also lowers intrahepatic resistance. Beta-blockers work by cutting splanchnic inflow, so the liver receives less portal blood too. The shunts are therefore reserved for patients whom drugs and banding cannot control. The chart puts the shunted share of portal blood across.",
    "ask": [
     "Why is carvedilol the first choice among the drugs here?",
     "Of the drugs it lowers the PPG the most, as it also lowers intrahepatic resistance."
