@@ -16,7 +16,7 @@
 
 import type { DeviceClass, Rect, Viewport } from './device.ts';
 import { deviceClass } from './device.ts';
-import { NARROW_STAGE } from '../../scene/camera/shots.ts';
+import { NARROW_STAGE, halfFor } from '../../scene/camera/shots.ts';
 import {
   layoutOf, isSideways, margin, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
 } from './rules2d.ts';
@@ -415,7 +415,8 @@ export function figureAspect(view: string | undefined, vp: Pick<Viewport, 'w' | 
   // a body slide's room is chosen for the shape of what it frames (its shot's half extents, the ones the camera fits), not the whole plate's: judged by the plate's 0.62, a wide
   // subject (the liver, the varices) took the tall column beside the card and was drawn up to 1.57 times smaller than the room could hold it (camera audit D2, 3 Dec)
   if (shot && (view === undefined || view === 'body')) {
-    const half = shot.halfNarrow && vp.w < NARROW_STAGE ? shot.halfNarrow : shot.half;
+    // (the room is not chosen yet: a phone's, either way up, is narrow, F-07)
+    const half = halfFor(shot, Math.min(vp.w, vp.h) < NARROW_STAGE ? 0 : Infinity);
     if (half[0] > 0 && half[1] > 0) return Math.min(SUBJECT_ASPECT_MAX, Math.max(SUBJECT_ASPECT_MIN, half[0] / half[1]));
   }
   return FIGURE_ASPECT;

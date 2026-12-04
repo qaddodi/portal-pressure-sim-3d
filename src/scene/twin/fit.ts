@@ -5,7 +5,7 @@
 // cut; in the split, each figure is drawn only in its own region of the canvas, so the overhang that crossed the cut was sliced off on a straight line (the left figure's spleen and stomach, the
 // right figure's liver). Each half now frames its whole figure across (the drawn organs' width, as Fit frames it) and the slide's own subject up and down, so neither figure reaches the cut.
 import { boxOfNames, VISIBLE_FIGURE_NAMES, type Box3 } from '../anatomy/source.ts';
-import { SHOTS, WHOLE_MARGIN, FOV, NARROW_STAGE, viewAxes, type Shot, type ShotName } from '../camera/shots.ts';
+import { SHOTS, WHOLE_MARGIN, FOV, halfFor, viewAxes, type Shot, type ShotName } from '../camera/shots.ts';
 import { effectiveDistance, type Room } from '../camera/room.ts';
 import { interWidth } from '../labels/inter-width.ts';
 
@@ -67,7 +67,7 @@ const perPx = (viewportH: number): number => viewportH / (2 * Math.tan((FOV * Ma
 /** Where the top of a half's frame stands on screen (CSS px, y down), the shot fitted into `room` as the camera fits it at rest. */
 export function frameTop(shot: Shot, room: Room, viewportW: number, viewportH: number): number {
   const d = effectiveDistance(shot, room, viewportH, viewportW);
-  const half = shot.halfNarrow && viewportW < NARROW_STAGE ? shot.halfNarrow : shot.half;
+  const half = halfFor(shot, room.w);
   return room.y + room.h / 2 - (half[1] * perPx(viewportH)) / d;
 }
 

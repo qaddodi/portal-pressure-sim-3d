@@ -71,3 +71,7 @@ Report: /mnt/project-files/reviews/2026-12-03-twelve-prong/verified/03-camera.md
 - C-07, C-18: one whole-figure frame: the title stop, every `fit` slide and every summary table stand on `talkWholeShot()` (hp/cams.ts); `SHOTS.title` is gone; `fitWith` grows the frame it is given.
 - C-09: the sweeps' rooms come from the planner (`roomOfSlide`), and add iPad mini and iPad Pro 13 both ways, Mac 1280 x 800 and Mac 1728 x 1117.
 - Pinned by tests/camera-holds-review.test.ts, tests/camera-chase-room.test.ts, tests/camera-framing-rules.test.ts, tests/scene-tilt.test.ts.
+
+## 4 Dec: UI review F-07 (verified/04-figure-3d.md)
+- A shot's phone box (`halfNarrow`, the lobule's stations) is chosen by the ROOM's width (`NARROW_ROOM` 520 px, camera/shots.ts `halfFor`), not the screen's: a phone on its side (874 or 956 wide) took the laptop box in its 402 to 456 px room. One helper for room.ts, ui/layout/plan.ts and twin/fit.ts. Effect: on a sideways iPhone the triad, sinusoid and central stations of the lobule are framed as on the upright phone (larger); the whole lobule is unchanged. Pinned by tests/lobule-fills-free-room.test.ts.
+- F-05 (stations clear of the sideways pill and key) and F-06 (air round the whole lobule) change approved looks: not built, his cards (4 Dec). Measured for F-05: keeping stations 16 px above a two-line key draws 51 of 466 body slides smaller on an iPhone 18 Pro on its side, Varices 1 at 54 %.

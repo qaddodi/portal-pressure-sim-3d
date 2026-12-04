@@ -2,7 +2,7 @@
 // so on a phone the hexagon is nearly the room's width and the neighbours show above and below it (19 Nov: the build opened on the central vein at 3 to 5 times that).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FOV, NARROW_STAGE } from '../src/scene/camera/shots.ts';
+import { FOV, NARROW_ROOM } from '../src/scene/camera/shots.ts';
 import { FILL, effectiveDistance } from '../src/scene/camera/room.ts';
 import { blendPose } from '../src/scene/camera/rig.ts';
 import { LOBULE_SCALE } from '../src/scene/lobule/frames.ts';
@@ -30,9 +30,10 @@ test('on a phone held upright the whole hexagon is about 2D\'s share of the free
 });
 
 test('on a laptop or an iPad the whole lobule (corners and tract glow: 1.12 R by 0.98 R) is fitted into the free room (24 Nov: more zoomed in, the entire lobule fills the space)', () => {
+  // (a phone on its side frames in its phone box when its room is a phone's: 4 Dec F-07; this room is the whole screen less the bars, 844 wide, so it keeps the wide box)
   for (const [W, H] of [[1440, 900], [1024, 768], [844, 390], [1180, 820]] as const) {
     const room = roomOf(W, H), h = hexOn(W, H, room);
-    assert.ok(W >= NARROW_STAGE);
+    assert.ok(room.w >= NARROW_ROOM);
     const k = Math.min(room.w / (2 * 1.12), room.h / (2 * 0.98));   // px per R, the lobule's own bounds fitted whole
     const want = 2 * k;   // the hexagon is 2 R wide
     assert.ok(Math.abs(h.w - want) / want < 0.005, `${W}x${H}: hexagon ${h.w.toFixed(0)} px wide, the fit's ${want.toFixed(0)}`);

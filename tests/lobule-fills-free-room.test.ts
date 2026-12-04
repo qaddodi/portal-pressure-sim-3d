@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
-import { FOV, NARROW_STAGE } from '../src/scene/camera/shots.ts';
+import { FOV, halfFor } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, fitDistance } from '../src/scene/camera/room.ts';
 import { LOBULE_SCALE } from '../src/scene/lobule/frames.ts';
 import { LOBULE_R, lobuleShot } from '../src/scene/lobule/shots.ts';
@@ -45,7 +45,7 @@ test('on every screen, with the card up and tucked, the lobule fills the best fr
     const a = boundsPx(old.free, vp), b = boundsPx(now.free, vp), tag = `${vp.name} ${wh}/${dh}${dock ? ' tucked' : ''}`;
     assert.ok(b.pxR >= a.pxR - 1e-6, `${tag}: ${b.pxR.toFixed(1)} px/R, it was ${a.pxR.toFixed(1)}`);
     // the camera is at the fit of the room (not held back by the shot's nearest distance), so the limiting side is filled and the camera centres the other
-    const shot = lobuleShot('lobule'), half = shot.halfNarrow && vp.w < NARROW_STAGE ? shot.halfNarrow : shot.half;
+    const shot = lobuleShot('lobule'), half = halfFor(shot, now.free.w);
     assert.equal(effectiveDistance(shot, now.free, vp.h, vp.w), fitDistance(half, now.free, vp.h), `${tag}: held off the fit`);
     // the room never reaches under a card or the controls: it is the planner's own free rectangle
     for (const c of now.cards) assert.ok(now.free.x >= c.rect.x + c.rect.w || now.free.x + now.free.w <= c.rect.x || now.free.y >= c.rect.y + c.rect.h || now.free.y + now.free.h <= c.rect.y, `${tag}: room under card ${c.id}`);
@@ -77,4 +77,17 @@ test('every deck: each lobule slide and beat asks the planner for the lobule asp
     });
   }
   assert.ok(lob > 10 && other > 100, `${lob} lobule views, ${other} others`);
+});
+
+// Review 4 Dec F-07 (framing rule F7: one frame per slide, sized per device by the room): whether a shot takes its phone box is the ROOM's width, not the screen's: a phone on its side
+// (844 to 956 wide) frames the lobule's stations in the phone box in its 400-odd px room, as the upright phone does; a laptop's or an iPad's room never is that narrow.
+test('F7: the phone box only in a phone\'s room, upright or on its side, card up and tucked', () => {
+  const pad = { top: 24, right: 0, bottom: 20, left: 0 };
+  const more = [...SCREENS, { name: 'iPad mini upright', w: 744, h: 1133, safe: pad }, { name: 'iPad mini sideways', w: 1133, h: 744, safe: pad },
+    { name: 'iPhone Max sideways', w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } }, { name: 'Mac 1280', w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } }];
+  for (const vp of more) for (const dock of [false, true]) for (const view of ['lobule', 'sinusoid'] as const) {
+    const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
+    const room = planLayout(vp, needs, 'words', 0, dock, figureAspect(view, vp)).free, shot = lobuleShot('lobule:triad');
+    assert.equal(halfFor(shot, room.w) === shot.halfNarrow, vp.name.startsWith('iPhone'), `${vp.name}${dock ? ' tucked' : ''} ${view}: a ${room.w.toFixed(0)} px room`);
+  }
 });

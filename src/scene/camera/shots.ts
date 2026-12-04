@@ -37,6 +37,13 @@ export type KeepPoint = readonly [number, number] | readonly [number, number, nu
 
 /** A stage narrower than this is a phone (2D: `phoneMQ`, the lobule's `W < 720`). */
 export const NARROW_STAGE = 720;
+/** A room narrower than this frames a shot in its phone box (`halfNarrow`), px: the box is for a narrow ROOM, whatever the screen (review 4 Dec F-07: judged by the screen's width, a phone on its
+ *  side, 874 or 956 wide, took the laptop box in a room 402 to 456 wide). Upright phones' rooms are 402 to 440; the narrowest laptop or iPad room is over 600. */
+export const NARROW_ROOM = 520;
+/** The half extents a shot is framed in for a room `roomW` px wide: its phone box in a narrow room, else its own (the one rule: room.ts, ui/layout/plan.ts figureAspect, twin/fit.ts). */
+export function halfFor(shot: { half: readonly [number, number]; halfNarrow?: readonly [number, number] }, roomW: number): readonly [number, number] {
+  return shot.halfNarrow && roomW < NARROW_ROOM ? shot.halfNarrow : shot.half;
+}
 
 export type ShotName = 'route' | 'free' | 'wedge' | 'hvpg' | 'play' | 'pick';
 

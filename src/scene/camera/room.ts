@@ -1,4 +1,4 @@
-import { FOV, NARROW_STAGE, viewOffsetOf, type Shot } from './shots.ts';
+import { FOV, halfFor, viewOffsetOf, type Shot } from './shots.ts';
 import { FRAMING_TILT_RAD } from './tilt.ts';
 
 // Room first (look-and-feel.md section 8): the cards take their room, then the camera frames the subject in the free room left over,
@@ -13,7 +13,7 @@ export const FILL = 0.92;
 export function fullRoom(width: number, height: number): Room { return { x: 0, y: 0, w: width, h: height }; }
 
 /** The nearest camera distance at which the shot's half extents fit in the room. */
-export function fitDistance(half: [number, number], room: Pick<Room, 'w' | 'h'>, viewportH: number, fill = FILL): number {
+export function fitDistance(half: readonly [number, number], room: Pick<Room, 'w' | 'h'>, viewportH: number, fill = FILL): number {
   const tan = Math.tan((FOV * Math.PI) / 360);
   const perPx = viewportH / (2 * tan); // pixels per world unit at distance 1
   const needW = (half[0] * 2) / (Math.max(room.w, 1) * fill);
@@ -80,9 +80,9 @@ export function keepDistance(shot: Pick<Shot, 'target' | 'keep'> & Partial<Pick<
 /** The distance to use: the shot's own, or further out when the free room is too small for it or for the stations it keeps. */
 export function effectiveDistance(
   shot: Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch'>>,
-  room: Pick<Room, 'w' | 'h'>, viewportH: number, viewportW = Infinity,
+  room: Pick<Room, 'w' | 'h'>, viewportH: number, _viewportW = Infinity,
 ): number {
-  const half = shot.halfNarrow && viewportW < NARROW_STAGE ? shot.halfNarrow : shot.half;
+  const half = halfFor(shot, room.w);
   return Math.max(shot.r, fitDistance(half, room, viewportH, shot.fill), keepDistance(shot, room, viewportH));
 }
 
