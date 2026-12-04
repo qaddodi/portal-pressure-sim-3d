@@ -14,6 +14,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, longestFirst, selectWithDepth, withinBudget } from './pre-push-select.mjs';
 import { buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
@@ -50,8 +51,8 @@ const t0 = Date.now();
 const checks = Promise.all([step('typecheck', ['node_modules/typescript/lib/tsc.js', '--noEmit']), step('lint', ['scripts/lint.mjs'])]);
 
 /** Runs the test files, the longest first, on every core but one's worth of headroom; prints each file's seconds and the output of a failing one. */
-async function runTests(files) {
-  const queue = longestFirst(files, timings), lanes = Math.max(1, cpus().length), failed = [], slow = [];
+async function runTests(files, lanes = Math.max(1, cpus().length)) {
+  const queue = longestFirst(files, timings), failed = [], slow = [];
   const one = (f) => new Promise((done) => {
     const t = Date.now(); let out = '';
     const c = spawn(process.execPath, ['--test', '--test-force-exit', `tests/${f}`], { cwd: root });
@@ -72,7 +73,12 @@ async function runTests(files) {
 // Each bake skips itself when its signature says nothing it is made from changed, so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).
 // (The charts' bake, 3 minutes cold, is the deploy's job and not needed here: the tests that read it bake what they need.)
 if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].map((b) => step(b, [`scripts/${b}.mjs`])));
-const testsOk = mine.length ? await runTests(mine) : true;
+// The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the daily run does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other
+// core's test they failed on load, not on code (micro-step-budget, 4 Dec).
+const lane = JSON.parse(readFileSync(`${root}tests/serial-lane.json`, 'utf8')).files.map((f) => f.replace(/^tests\//, ''));
+const passes = testPasses(mine.map((f) => `tests/${f}`), lane.map((f) => `tests/${f}`), cpus().length);
+let testsOk = true;
+for (const p of passes) if (p.files.length) { if (p.concurrency === 1) await checks; testsOk = (await runTests(p.files.map((f) => f.replace(/^tests\//, '')), p.concurrency)) && testsOk; }
 if (mine.length) console.log(`${testsOk ? 'ok  ' : 'FAIL'} tests (${mine.length}, ${((Date.now() - t0) / 1000).toFixed(1)} s wall)`);
 const ok = (await checks).every(Boolean) && testsOk;
 if (!ok) { console.error('pre-push: something failed; fix it, or push with --no-verify when the preview cannot wait (the deploy stamps the result on the pill anyway)'); process.exit(1); }

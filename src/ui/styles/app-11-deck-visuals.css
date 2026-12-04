@@ -466,7 +466,8 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
    grows as the portal inflow turns back or forward; Mohammad, 4 Dec 2026, no card or pill grows. Spare room falls after the words.) */
 .app .vdock .readouts.lob .metric .v .u-x[data-room] { display: inline-grid; white-space: pre; }
 .app .vdock .readouts.lob .metric .v .u-x[data-room] > span, .app .vdock .readouts.lob .metric .v .u-x[data-room]::before { grid-area: 1 / 1; }
-.app .vdock .readouts.lob .metric .v .u-x[data-room]::before { content: attr(data-room); visibility: hidden; }
+/* (the hidden copy is always hidden, not a state: its selector leaves [data-room] out, so a tile without the attribute holds an empty copy that takes no room) */
+.app .vdock .readouts.lob .metric .v .u-x::before { content: attr(data-room); visibility: hidden; }
 /* (A phone's slim bar, about 73 px a reading, has no room for "of healthy" beside the number: at 390 the four readings ran 67 px past the bar, the last cut off (play-test T02, 16 Nov 2026).
    The words are left to the reading's title and its spoken form; only a reversed flow still says so, in the unit's small type, as the unmeasured HVPG does.) */
 @media (max-width: 480px) {

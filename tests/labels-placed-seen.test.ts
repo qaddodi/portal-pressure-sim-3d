@@ -86,7 +86,9 @@ test('each vessel station rests where its own vessel is the one seen from the fr
 test('the hepatic artery is named on a stretch of its tree that is seen (its trunk runs behind the portal vein all along), and the sinusoids on their drawn beds', () => {
   const ha = STATIONS.find((s) => s.id === 'HA')!;
   assert.ok(['A_HEP', 'A_HR', 'A_HL'].includes(ha.vessel!), ha.vessel!);
-  for (const id of ['SIN_R', 'SIN_L']) { const s = STATIONS.find((x) => x.id === id)!; assert.equal(s.kind, 'vessel', id); assert.equal(NETWORK_BY_ID.get(s.vessel!)!.kind, 'liver', id); }
+  // (one Sinusoids station on SIN_R since 9981b731b; no side-named SIN_L label: Mohammad, 4 Dec, docs/approved/sinusoids-name.md)
+  const s = STATIONS.find((x) => x.id === 'SIN_R')!; assert.equal(s.kind, 'vessel', 'SIN_R'); assert.equal(NETWORK_BY_ID.get(s.vessel!)!.kind, 'liver', 'SIN_R');
+  assert.equal(STATIONS.find((x) => x.id === 'SIN_L'), undefined, 'the sinusoids are named once');
 });
 
 test("a slide's card at a node or a plate point stands at the placed place, not today's 2D one", () => {
