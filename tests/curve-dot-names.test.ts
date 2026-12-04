@@ -14,10 +14,16 @@ ensureChartsBaked();
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'], [532, 'desktop'], [790, 'tablet-portrait']] as const;
-// The cards whose dots still carry numbers and a key at a width: too small for long names beside a crossing, even with the frame's last tries
-// (curve/frame.ts LAST_TRIES, 4 Dec 2026). Only goes down: a card that names its dots at a width must leave this list (the last test checks).
+// The cards whose dots still carry numbers and a key at a width: no clean place for every name, even with the frame's last tries (curve/frame.ts
+// LAST_TRIES, 4 Dec 2026), where no name may stand on a line and no leader may cross a curve. Only goes down: a card that names its dots at a width
+// must leave this list (the last test checks). next-bleed, recompensation and cause-treated rose on 4 Dec because the engine's review fixes and the
+// 1f9d207 re-pin moved their dots into crowds (bisected: e4a7953d7); Mohammad's pick, 4 Dec 1:51 AM: "Numbers and key there" (no clean spot, the key,
+// never a leader across a curve). outflow 300 and 350 and ten-years left it.
 const KEY_STILL: Record<string, number[]> = {
-  'recompensation/relation': [300],
+  'outflow/relation': [370],
+  'cause-treated/relation': [300, 350],
+  'next-bleed/relation': [300, 350, 370, 532, 790],
+  'recompensation/relation': [300, 350, 370],
 };
 const hit = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
 

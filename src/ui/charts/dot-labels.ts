@@ -135,6 +135,12 @@ export function segsCross([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]:
   const o = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
   return o(ax!, ay!, bx!, by!, cx!, cy!) * o(ax!, ay!, bx!, by!, dx!, dy!) < 0 && o(cx!, cy!, dx!, dy!, ax!, ay!) * o(cx!, cy!, dx!, dy!, bx!, by!) < 0;
 }
+/** Whether two segments cross or touch (an end of one on the other counts): the strict test of a crowded chart's last tries (curve/frame.ts LAST_TRIES). */
+export function segsMeet([ax, ay, bx, by]: readonly number[], [cx, cy, dx, dy]: readonly number[]): boolean {
+  const o = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+  return o(ax!, ay!, bx!, by!, cx!, cy!) * o(ax!, ay!, bx!, by!, dx!, dy!) <= 0 && o(cx!, cy!, dx!, dy!, ax!, ay!) * o(cx!, cy!, dx!, dy!, bx!, by!) <= 0
+    && Math.max(ax!, bx!) >= Math.min(cx!, dx!) && Math.max(cx!, dx!) >= Math.min(ax!, bx!) && Math.max(ay!, by!) >= Math.min(cy!, dy!) && Math.max(cy!, dy!) >= Math.min(ay!, by!);
+}
 const boxesMeet = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 export function leadHitsBox([x1, y1, x2, y2]: readonly number[], b: Box): boolean {
   const inside = (x: number, y: number) => x > b[0] && x < b[2] && y > b[1] && y < b[3];

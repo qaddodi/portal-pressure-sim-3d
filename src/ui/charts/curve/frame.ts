@@ -7,7 +7,7 @@ import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import { keyGrid } from '../key-grid.ts';
-import { groupMarks, leadHitsBox, midline, nameLines, segsCross, sideLabels, type Box, type Placed } from '../dot-labels.ts';
+import { groupMarks, leadHitsBox, midline, nameLines, segsCross, segsMeet, sideLabels, type Box, type Placed } from '../dot-labels.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import * as P from './curve-pure.generated.js';
 import { minusFixed } from '../looks2d/num.js';
@@ -339,15 +339,14 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const nd = dotPts.filter((d) => d.hasName && d.first), leads: Seg[] = [];
   const dn = lk('cv.dname', { num: !!G.stepKey }), dsz = dn.size ?? f, dw = dn.weight ?? 700;
   const groups = groupMarks(nd.map((d) => ({ x: d.first![0], y: d.first![1], r: dr, txt: d.txt })));
-  // (a last try with `cut` lets a name stand over a cut-off's hairline, never over the axis or a data line)
-  const nameOb = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: last?.cut && q.w === 5 ? 0 : 3 })) };
+  const nameOb = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) };
   // (a leader is judged for crossings from its name to half a line short of its dot: the dot's own line runs by within a pixel or two of the dot's middle,
   // and its walk joins there, so the last bit of every leader meets them, whatever side the name stands on)
   const clear = (l: number[]) => { const dx = l[0]! - l[2]!, dy = l[1]! - l[3]!, d = Math.hypot(dx, dy), k = d > 0.5 * f ? (0.5 * f) / d : 0; return [l[0]!, l[1]!, l[2]! + dx * k, l[3]! + dy * k]; };
   const own = (i: number) => (b: number[]) => groups[i]!.ms.some((m) => m.x >= b[0]! && m.x <= b[2]! && m.y >= b[1]! && m.y <= b[3]!);
   const named2 = sideLabels(groups.map((g) => ({ x: g.x, y: g.y, r: g.r, lines: (room: number) => nameLines(g.ms.map((m) => ({ s: m.txt, weight: dw })), room, dsz) })),
     { L: L + 1, R: R - 1, T: T - 1.3 * f, B: B - 0.15 * f }, f, dsz,
-    (box, lead, i) => P.boxScore(box, nameOb) + (lead ? Math.max(0, ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && segsCross(clear(lead), q)).length - (last?.cross ?? 0))
+    (box, lead, i) => P.boxScore(box, nameOb) + (lead ? ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && (last ? segsMeet(lead, q) : segsCross(clear(lead), q))).length
       + boxes.filter((b) => !own(i)(b) && leadHitsBox(lead, b as Box)).length : 0), last?.near ?? 1, !!last?.free);
   named2.placed.forEach((p) => {
     p.lines.forEach((ln, j) => say(wordShapes, p.x, midline(p.top + (j + 0.5) * p.lh, dsz), ln.s, { ...dn, weight: ln.weight }, { anchor: p.anchor }));
@@ -441,15 +440,13 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
 
 /** The last tries before a crowded chart's names turn to numbers and a key (4 Dec 2026: the engine's 1f9d207 numbers moved the dots of three relation
  *  cards into crowds). Each try lets the x axis take three ticks (its ends and a whole-number middle, 0, 30, 60) so its name keeps the tick row and
- *  the plot its height; a name may stand up to `near` lines nearer another dot than its own (its leader still runs to its own dot); its leader may
- *  cross `cross` drawn lines; with `cut` the name may stand over a cut-off's hairline; with `free` it may stand in any open spot in reach, not only in
- *  a column beside its dot. A name never stands on a data line, a dot or another name. Only a chart whose names found no place reaches them, so every
- *  name that stands today stands where it did (every curve card, size and look, compared frame by frame); the first try that names every dot is taken. */
-type LastTry = { near: number; cross: number; cut?: boolean; free?: boolean };
-const LAST_TRIES: readonly LastTry[] = [
-  { near: 1, cross: 0 }, { near: 2, cross: 0 }, { near: 2, cross: 1 }, { near: 3, cross: 1 },
-  { near: 2, cross: 1, cut: true }, { near: 3, cross: 1, cut: true }, { near: 2, cross: 1, free: true }, { near: 3, cross: 1, cut: true, free: true },
-];
+ *  the plot its height; a name may stand up to `near` lines nearer another dot than its own (its leader still runs to its own dot); with `free` it may
+ *  stand in any open spot in reach, not only in a column beside its dot. The rules of placement hold in every try: no name on a line, a dot or another
+ *  name, no leader across a curve or a name, all the way to its dot's rim (the first passes forgive the last half line, where the dot's own line
+ *  runs by). Only a chart whose names found no place reaches them, so every name that stands today stands where it did
+ *  (every curve card, size and look, compared frame by frame); the first try that names every dot is taken, and where none does, the key. */
+type LastTry = { near: number; free?: boolean };
+const LAST_TRIES: readonly LastTry[] = [{ near: 1 }, { near: 2 }, { near: 3 }, { near: 1, free: true }, { near: 2, free: true }, { near: 3, free: true }];
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
   const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c) + (spec.freed ?? 0), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
   let out = drawOnce(spec, c, w, h, f, false, false);
