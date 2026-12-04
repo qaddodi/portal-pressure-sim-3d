@@ -72,7 +72,7 @@ test('every curve card names each place once, in its column, clear of every othe
         assert.ok(Math.hypot(p.lead[2] - p.lead[0], p.lead[3] - p.lead[1]) <= 10 * f + 0.5, `${at}: "${word}"'s leader is longer than ten lines of type`);
         for (const q of n.placed) if (q !== p) assert.ok(!segCrossesBox(p.lead, q.box), `${at}: "${word}"'s leader runs through "${q.lines[0]!.s}"`);
         // (nor through another place's dot: it would read as naming that dot; UI review 4 Dec, B-20)
-        n.groups.forEach((o: Any, k: number) => { if (k !== p.i) for (const m of o.ms) assert.ok(segDist(p.lead, m.x, m.y) >= m.r + 1, `${at}: "${word}"'s leader runs through a dot`); });
+        n.groups.forEach((o: Any, k: number) => { if (k !== p.i) for (const m of o.ms) assert.ok(segDist(p.lead!, m.x, m.y) >= m.r + 1, `${at}: "${word}"'s leader runs through a dot`); });
       }
     });
   }
