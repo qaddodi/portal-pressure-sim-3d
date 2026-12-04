@@ -11,6 +11,7 @@ import { useLabels } from './store.ts';
 import { KEY_LENSES, keyPlace, keyModel, keyNameShown } from './key.ts';
 import { keyRise, keySizeOf, keyFormOf } from './key-dock.ts';
 import type { Viewport } from '../../ui/layout/device.ts';
+import { isSideways } from '../../ui/layout/rules2d.ts';
 import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { dataKeys, type DataAt } from '../../ui/cards/keep.ts';
@@ -109,6 +110,16 @@ export function keyReachAt(stops: Stop[], i: number, vp: Viewport, cardStands: b
   if (!s || s.kind !== 'slide' || keyFormOf(vp) !== 'line') return 0;
   const controls = controlNamesOf(s.slide);
   return Math.max(0, ...dockLensesAt(stops, i, cardStands).map((l) => { const m = keyModel(l, 'light')!; return keySizeOf(m, vp, keyNameShown(m.name, controls)).w; }));
+}
+/** How large the lens key stands on a sideways phone's pill at a stop (right-aligned on the pill, joined to its top: key-dock.ts dockKey 'on-pill'), px: the largest key the slide can show,
+ *  at any beat or by any of its buttons. The planner blocks it with the pill as one box, so nothing written on the figure stands under it (4 Dec UI review, L-03: the key over a sideways
+ *  pill was in no keep-out box). Null where the key does not stand on the pill. */
+export function keyOnPillAt(stops: Stop[], i: number, vp: Viewport, cardStands: boolean): { w: number; h: number } | null {
+  const s = stops[i];
+  if (!s || s.kind !== 'slide' || !isSideways(vp.w, vp.h)) return null;
+  const controls = controlNamesOf(s.slide);
+  const sizes = dockLensesAt(stops, i, cardStands).map((l) => { const m = keyModel(l, 'light')!; return keySizeOf(m, vp, keyNameShown(m.name, controls)); });
+  return sizes.length ? { w: Math.max(...sizes.map((z) => z.w)), h: Math.max(...sizes.map((z) => z.h)) } : null;
 }
 /** A lens button was pressed: the lens goes to the one place its key stands (the labels' `pressed`, and the dock's key where the dock is its place). */
 export function pressLens(lens: string): void {

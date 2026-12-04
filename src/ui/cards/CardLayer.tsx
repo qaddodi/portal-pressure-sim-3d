@@ -14,7 +14,7 @@ import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { pairSteps, stepVars, dataFitOf, type PairBase } from './pair-ladder.ts';
-import { planLayout, figureAspect, widthOf, centredKind, centredBox, panelVisual, type CardId, type Need, type Plan } from '../layout/plan.ts';
+import { planLayout, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
 import { layoutOf, isSideways } from '../layout/rules2d.ts';
@@ -28,7 +28,7 @@ import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
 import { TilesCard, TilesHead } from './TilesCard.tsx';
 import { CardKey } from './CardKey.tsx';
-import { cardKeyAt, copiedSlideOf, keyRiseAt, keyReachAt } from '../../scene/labels/deck-link.ts';
+import { cardKeyAt, copiedSlideOf, keyRiseAt, keyReachAt, keyOnPillAt } from '../../scene/labels/deck-link.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { CheckCard } from './CheckCard.tsx';
 import { nameTabOf } from './NameTab.tsx';
@@ -210,12 +210,14 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const aspect = figureAspect(view?.scene?.view, vp, subject);
   // (the lens key's reach beside a wide screen's pill: the camera's room keeps off it from the slide's first frame, review 3 Dec P-04)
   const keyReach = keyReachAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
-  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach), [vp, aspect, keyReach, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keyOn0 = keyOnPillAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated), keyOnW = keyOn0?.w ?? 0, keyOnH = keyOn0?.h ?? 0;
+  const keyOn = useMemo(() => (keyOnW || keyOnH ? { w: keyOnW, h: keyOnH } : null), [keyOnW, keyOnH]);
+  const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach, keyOn), [vp, aspect, keyReach, keyOn, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The dock glide sets off: the figure's room for where the card is going is told at once, with the glide's length, so the camera reframes with the card, not after it lands (2D presenter-zoom.js dockTo:
   // layout() then reframe(ms)). `plan` above is for the settled state only, and publishes when the card has come to rest.
   const planFor = useRef<(docked: boolean) => Plan>(() => plan);
-  planFor.current = (d) => planLayout(vp, needs, wallet.active, step, d, aspect, keyReach);
+  planFor.current = (d) => planLayout(vp, needs, wallet.active, step, d, aspect, keyReach, keyOn);
   useEffect(() => { dock.onGlide = (to, ms) => { const p = planFor.current(to === 1); useUi.getState().hintRoom(p.free, ms); }; return () => { dock.onGlide = null; }; }, []);
 
   const wordsShown = plan.cards.find((c) => c.slot === 'words');
@@ -399,6 +401,13 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const measuredNow = needs.every((n) => (plan.docked && n.slot === 'data') || hit(n.slot === 'words' ? wordsKey : dataKey)?.sig === sig);
   const final = settled && fonts && !growing && (measuredNow || late === pagesKey);
   useLayoutEffect(() => { if (final) publishPlan(plan, pos.stop); }, [plan, final, pos.stop, publishPlan]);
+  // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css reads these over free play's --bot-occ; L-04, 4 Dec)
+  const note = noteRoom(plan, vp);
+  useLayoutEffect(() => {
+    const st = document.documentElement.style;
+    st.setProperty('--note-foot', `${note.foot}px`); st.setProperty('--note-cx', `${note.cx}px`); st.setProperty('--note-w', `${note.w}px`);
+  }, [note.foot, note.cx, note.w]);
+  useLayoutEffect(() => () => { const st = document.documentElement.style; for (const k of ['--note-foot', '--note-cx', '--note-w']) st.removeProperty(k); }, []);
 
   // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)

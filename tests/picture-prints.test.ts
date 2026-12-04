@@ -37,6 +37,10 @@ test('W1, W2: the criteria rows and the Doppler strip are the reading\'s one pla
   assert.deepEqual(printsOf({ tool: { kind: 'doppler', vessel: 'TIPS' } }), ['tipsVel']);
   assert.deepEqual(printsOf({ tool: { kind: 'doppler', probe: 'scope' } }), []);
   assert.deepEqual(printsOf({ tool: { kind: 'criteria', zones: 'lsm' } }), ['lsm', 'plt']);
+  // (I-12, 4 Dec UI review: the FibroScan's liver bar says the platelets when the slide's tiles name them; the spleen bar and a slide with no bar do not)
+  assert.deepEqual(printsOf({ tool: { kind: 'fibroscan' }, tiles: ['lsm', 'plt'] }), ['lsm', 'plt']);
+  assert.deepEqual(printsOf({ tool: { kind: 'fibroscan', bar: false }, tiles: ['lsm', 'plt'] }), ['lsm']);
+  assert.deepEqual(printsOf({ tool: { kind: 'fibroscan', organ: 'spleen' }, tiles: ['ssm', 'plt'] }), ['ssm']);
   for (const k of ['evgraph', 'curve', 'lumen', 'fibroscan', 'plane', 'flowtime', 'doppler', 'trace:beats']) assert.ok(namesItself(k), k);
 });
 

@@ -27,7 +27,7 @@ test('the words card carries the credit line and the foot padding leaves its row
   const frame = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
   assert.match(frame, /!data && \(lay === 'stack' \|\| lay === 'tab' \? surface\.startsWith\('pz-shade'\) && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(surface\.startsWith\('pz-shade'\) \|\| surface\.startsWith\('pz-panel'\)\)\) && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
-  assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
+  assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\], \[data-card="table"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pill-room\) \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
   assert.equal(CRED_ROW, 20, "CardFrame sets --cred-row from CRED_ROW");
   const chrome = readFileSync('src/ui/shell/chrome-3d.css', 'utf8');
   assert.match(chrome, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\):has\(\.pz-cred\) ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');

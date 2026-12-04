@@ -76,6 +76,10 @@ export const PILL_W = 272;
 export const PILL_W_TIGHT = 262;
 /** An iPhone's pill (Mohammad, 20 Nov: smaller, in the card's lower right corner): 44 px tall (23 Nov: was 32), every button its own 44 px box (deck-ui.css), five even cells. */
 export const BAR_H_PHONE = 44, PILL_CORNER = 14;
+/** The room a stacked words card keeps in its foot for the pill that stands in it (a phone, an upright iPad): the pill's corner inset, its height and 4 px between the words and the pill's top.
+ *  One number for the planner and the stylesheet (slide-scale.ts writes it as --pill-room; deck-ui.css reads it) (4 Dec UI review, L-02: the stylesheet kept its own pad + 50). */
+export const PILL_WORDS_GAP = 4;
+export const pillRoom = (): number => PILL_CORNER + BAR_H_PHONE + PILL_WORDS_GAP;
 /** An iPhone's pill is five even cells and its 1 px border each side (deck-ui.css), narrower on the narrower
  * phones so the key stands beside it with the room its words need (Mohammad, 3 Dec: "on iPhone the key stays beside
  *  the pill ... just make icons and spacing smaller to fit"; his word over the 44 px cell width, the 44 px
@@ -131,7 +135,8 @@ export function sideBox(vp: Viewport) {
   const maxH = Math.round(vp.h - 2 * (PEEK + SIDE_GAP));
   const colR = left + w;
   const top = topEdge(vp, SIDE_GAP), foot = vp.h - Math.max(SIDE_GAP, vp.safe.bottom + 9);
-  return { w, left, right, maxH, colR, figL: colR + SIDE_PILL_GAP, top, foot, room: foot - top };
+  // (figL: where the lens key on the pill may reach to, SIDE_PILL_GAP off the column; figX: where the figure's own room starts, GAP off the column as planLayout's free room)
+  return { w, left, right, maxH, colR, figL: colR + SIDE_PILL_GAP, figX: colR + GAP, top, foot, room: foot - top };
 }
 /** Where the card column stands for these two heights, and how far it slides to bring the instrument to the middle. */
 export function columnOf(vp: Viewport, wordsH: number, dataH: number) {
@@ -139,7 +144,8 @@ export function columnOf(vp: Viewport, wordsH: number, dataH: number) {
   return { wordsY, dataY, scrollDy: Math.max(0, dataY - dataMidY), x: b.left, w: b.w };
 }
 /** The middle of the figure's column, where the pill stands: between the card column and the screen's right safe edge, on every slide. */
-export const sidePillCentre = (vp: Viewport): number => { const b = sideBox(vp); return (b.figL + b.right) / 2; };
+// (centred on the figure's room, colR + GAP, not on the key's reach, colR + SIDE_PILL_GAP: it stood 3 px left of the room's middle, 4 Dec UI review L-11)
+export const sidePillCentre = (vp: Viewport): number => { const b = sideBox(vp); return (b.figX + b.right) / 2; };
 
 export interface BarPlace { edge: 'foot' | 'card'; rect: Rect }
 /** A sideways phone's pill: at the foot of the figure's column, centred in it, at the phone's own width. */
@@ -166,8 +172,9 @@ export function barOf(vp: Viewport): BarPlace {
   const layout = layoutOf(vp.w, vp.h);
   if (layout === 'stack' || layout === 'tab') {
     const cardBottom = vp.h - footReserve(vp) + 0;
-    const phone = layout === 'stack', bh = phone ? BAR_H_PHONE : BAR_H, bw = phone ? phonePillW(vp) : PILL_W, inset = phone ? PILL_CORNER : 13;
-    const y = cardBottom - (phone ? PILL_CORNER : 12) - bh - credRow(vp);
+    // (one corner inset, PILL_CORNER, on a phone and an upright iPad, right and below: L-02, 4 Dec; the iPad's was 13 and 12)
+    const phone = layout === 'stack', bh = phone ? BAR_H_PHONE : BAR_H, bw = phone ? phonePillW(vp) : PILL_W, inset = PILL_CORNER;
+    const y = cardBottom - PILL_CORNER - bh - credRow(vp);
     const { left, w } = cardColumn(vp);
     // the lower right corner of the words card, inside it (an iPhone, as an upright iPad: Mohammad, 20 Nov)
     return { edge: 'card', rect: { x: left + w - inset - bw, y, w: bw, h: bh } };
@@ -253,7 +260,10 @@ export const pairTop = (H: number, total: number, top0: number, foot: number): n
 
 /** Where the cards go. `active` is the wallet's showing card (iPhone: the other becomes the strip). `step` is the wallet's step on its side. */
 /** `keyReach`: how far left of the pill the slide's widest lens key reaches on a wide screen (scene/labels/deck-link.ts keyReachAt), px. */
-export function planLayout(vp: Viewport, needs: Need[], active: Slot = 'words', step = 0, dock = false, aspect = FIGURE_ASPECT, keyReach = 0): Plan {
+/** `keyOn`: the lens key's size where it stands on a sideways phone's pill (scene/labels/deck-link.ts keyOnPillAt), null for none. */
+export function planLayout(
+  vp: Viewport, needs: Need[], active: Slot = 'words', step = 0, dock = false, aspect = FIGURE_ASPECT, keyReach = 0, keyOn: { w: number; h: number } | null = null,
+): Plan {
   const device = deviceClass(vp.w, vp.h);
   const layout = layoutOf(vp.w, vp.h);
   const sideways = isSideways(vp.w, vp.h);
@@ -280,7 +290,7 @@ export function planLayout(vp: Viewport, needs: Need[], active: Slot = 'words', 
     if (sideways) bar = sideBar(vp);
     return { device, layout, sideways, cards: placed, strip: null, shut: false, docked: false, tucked: null, scrolled: false, scrollDy: 0,
       free: sideways ? largestFreeRect(bounds, placed.map((q) => q.rect), GAP, aspect) : bounds,
-      overflow: words!.h > c.maxH + 0.5 ? [words!.id] : [], maxH, short: false, bar, pillKey: withKey(bar.rect, vp, keyReach) };
+      overflow: words!.h > c.maxH + 0.5 ? [words!.id] : [], maxH, short: false, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
   } else if (sideways) {
     // One card column at the left (docs/approved/landscape-phone.md, Mohammad 23 Nov: "yes, good. let's do it"): the words centred top to bottom, the instrument under it and bleeding off the foot; the reader's swipe
     // up slides both up until the instrument is centred and the words bleed off the top (`scrolled`, `scrollDy`), a swipe down brings them back. Neither card is taller than leaves the other PEEK px showing.
@@ -383,7 +393,7 @@ export function planLayout(vp: Viewport, needs: Need[], active: Slot = 'words', 
     if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: Math.round(y1), w, h: wh2 } });
     if (data) placed.push({ id: data.id, slot: 'data', rect: { x, y: Math.round(y1 + wh2 + (words ? gap : 0)), w, h: dh2 } });
     bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: vp.h - talkTop(vp) };
-    extra.push(withKey(bar.rect, vp, keyReach));
+    extra.push(withKey(bar.rect, vp, keyReach, keyOn));
   }
 
   const blockers = placed.map((p) => p.rect).concat(strip ? [strip.rect] : [], extra);
@@ -392,12 +402,14 @@ export function planLayout(vp: Viewport, needs: Need[], active: Slot = 'words', 
   const overflow = placed.filter((p) => need(p) > maxH[p.slot] + 0.5).map((p) => p.id);
   return { device, layout, sideways, cards: placed, strip, shut: false, docked, tucked, scrolled, scrollDy,
     free: largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
-    overflow, maxH, short, bar, pillKey: withKey(bar.rect, vp, keyReach) };
+    overflow, maxH, short, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
 }
-/** The pill with the lens key's reach to its left (a wide screen only; elsewhere the key stands in the words card or on the pill, and the pill alone is the box). */
-function withKey(r: Rect, vp: Viewport, reach: number): Rect {
+/** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone); on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */
+function withKey(r: Rect, vp: Viewport, reach: number, on: { w: number; h: number } | null = null): Rect {
   const l = layoutOf(vp.w, vp.h);
-  if (reach <= 0 || l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h)) return r;
+  // (a sideways phone: the key stands on the pill, right-aligned, joined to its top (key-dock.ts dockKey); the pill and it are one box, L-03)
+  if (isSideways(vp.w, vp.h)) return on && on.w > 0 && on.h > 0 ? { x: Math.min(r.x, r.x + r.w - on.w), y: r.y - on.h, w: Math.max(r.w, on.w), h: r.h + on.h } : r;
+  if (reach <= 0 || l === 'stack' || l === 'tab') return r;
   return { x: r.x - reach, y: r.y, w: r.w + reach, h: r.h };
 }
 
@@ -446,4 +458,13 @@ export function largestFreeRect(bounds: Rect, blockers: Rect[], gap = 0, aspect 
     if (sc > score + 0.5 || (Math.abs(sc - score) <= 0.5 && a > area)) { score = sc; area = a; best = { x: x0, y: y0, w, h }; }
   }
   return best;
+}
+
+/** Where a note (the toast, the figure's note, the error note: shell.css) stands in a talk: on the foot of the figure's free room, centred on it and no wider than it, so it never covers a card
+ *  or the pill (4 Dec UI review, L-04: in a talk the notes stood at free play's dock height, --bot-occ, over the cards). `foot` is measured from the bottom safe area up, as --bot-occ is. */
+export function noteRoom(plan: Pick<Plan, 'free' | 'pillKey'>, vp: Viewport): { foot: number; cx: number; w: number } {
+  const f = plan.free, cx = Math.round(f.x + f.w / 2), w = Math.max(0, Math.round(f.w - 24)), half = Math.min(440, w) / 2, k = plan.pillKey;
+  // (a pill on the figure, a sideways phone's, under the note's band: the note stands over it)
+  const overPill = k && k.x < cx + half && k.x + k.w > cx - half ? k.y : Infinity;
+  return { foot: Math.max(0, Math.round(vp.h - vp.safe.bottom - Math.min(f.y + f.h, overPill))), cx, w };
 }

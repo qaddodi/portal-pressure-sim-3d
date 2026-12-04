@@ -60,9 +60,10 @@
 .sh-h3 { margin: 16px 12px 4px; font: 600 var(--t-cap) / 1 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .sh-lede { margin: 6px 12px 8px; color: var(--text); font: 500 var(--t-body) / 1.45 var(--ui); }
 
+/* (in a talk --note-foot, --note-cx and --note-w put every note on the foot of the figure's free room, centred on it, clear of the cards and the pill: plan.ts noteRoom, L-04) */
 /* the note (owner, 22 Nov: rounded corners, words centred, the same glass as every panel; no dot): a glass box right above the dock and the view pill (--bot-occ), the words centred, the action as words
    in the accent, and a hairline along its foot is the note's clock (it shortens as the read time runs out; Toast.tsx). Swipe, a click or Esc lets it go. */
-.sh-toast { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + var(--bot-occ, 0px) + var(--sheet-gap)); transform: translate(-50%, 10px); width: min(440px, calc(100vw - 24px));
+.sh-toast { position: absolute; left: var(--note-cx, 50%); bottom: calc(var(--safe-b, 0px) + var(--note-foot, var(--bot-occ, 0px)) + var(--sheet-gap)); transform: translate(-50%, 10px); width: min(440px, var(--note-w, calc(100vw - 24px)));
   box-sizing: border-box; padding: 10px 16px; border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: var(--glass-shadow); overflow: hidden; background: var(--glass-tint); color: var(--text); font: 600 var(--t-body) / 1.3 var(--ui); text-align: center; text-wrap: pretty;
   touch-action: none; cursor: default; display: flex; align-items: center; justify-content: center; gap: 14px;
   translate: 0 calc(-1 * (var(--card-occ, 0px) + var(--stain-lift, 0px)));   /* (the stain pill's slot too, Lobule and Sinusoid; a docked action card is up over the dock: the note stands above it, gliding there as the card comes and goes; the card's height is --card-occ, Shell.tsx) */
@@ -157,10 +158,10 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 .sh-lazymark { display: none !important; }
 /* (Reduce Motion: the ring stands still; the place's fade stays, a fade is not travel: review A8-07) */
 @media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation-play-state: paused; } }
-.sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
+.sh-glnote { position: fixed; left: var(--note-cx, 50%); bottom: calc(var(--note-foot, var(--bot-occ, 0px)) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(var(--note-w, calc(100vw - 32px)), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
 .sh-glnote button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
 /* (above the figure's note, so the two never overlap) */
-.sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }
+.sh-errnote { bottom: calc(var(--note-foot, var(--bot-occ, 0px)) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }
 .sh-glnote .sh-glnote-alt { background: transparent; color: var(--accent); border: 1px solid var(--edge); }
 
 /* The stain pill (docs/approved/stain-pill.md, mock A) is a second view pill: `.nb-views.nb-stain` with a face and a `.seg` (#stainSeg), so its glass (glass.css), its gliding choice (seg-glide),

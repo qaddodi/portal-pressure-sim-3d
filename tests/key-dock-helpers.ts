@@ -38,7 +38,7 @@ export function dockOf(name: AnyScreenName, lens: string, look: 'dark' | 'light'
 export function wordsFloor(name: AnyScreenName, rise: number): number | null {
   const vp = ALL_SCREENS[name], l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
-  const bar = barOf(vp).rect, cardBottom = bar.y + bar.h + (l === 'stack' ? 14 : 12) + credRow(vp);
+  const bar = barOf(vp).rect, cardBottom = bar.y + bar.h + 14 + credRow(vp);
   return cardBottom - (24 + 50 + credRow(vp) + rise);
 }
 

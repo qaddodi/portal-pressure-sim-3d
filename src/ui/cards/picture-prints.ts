@@ -38,7 +38,11 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
     namesItself: true,
   },
   // The FibroScan screen prints its stiffness large and names the exam in its corner; the bar under it is named (7 Nov: "no need to remention the stiffness"; 4 Dec, W3).
-  fibroscan: { prints: (t) => [t.organ === 'spleen' ? 'ssm' : 'lsm'], namesItself: true },
+  // Its liver bar says the platelets too when the slide's tiles name them (ToolCardBody: FibroPane platelets; StiffCard "Platelets N …") (4 Dec UI review, I-12).
+  fibroscan: {
+    prints: (t, s) => (t.organ === 'spleen' ? ['ssm'] : ['lsm', ...(t.bar !== false && arr(s.tiles).includes('plt') ? ['plt'] : [])]),
+    namesItself: true,
+  },
   // The bedside monitor prints each vital it shows.
   vitals: { prints: (t) => arr(t.show), namesItself: false },
   // A curve's key row and x-axis name are its title's words ("{lines} by {axis}", tool-title.ts); the varix and wall-stress chart calls out the HVPG and the varix at the case's marker.

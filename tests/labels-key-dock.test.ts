@@ -61,7 +61,7 @@ test('Mohammad 23 Nov (option 2), kept by option B (2 Dec): the key beside the p
   const css = fs.readFileSync('src/scene/labels/labels.css', 'utf8');
   assert.match(css, /\.lb-key \{[^}]*border-radius: var\(--r-card, 16px\);[^}]*min-height: var\(--lb-key-minh, 0\);/);
   const dk = fs.readFileSync('src/ui/deck-ui.css', 'utf8');
-  assert.match(dk, /padding-bottom: calc\(var\(--pad-y\) \+ 50px \+ var\(--key-rise, 0px\)\)/, 'the words card keeps room for a tall key, decided before it shows (keyRise)');
+  assert.match(dk, /padding-bottom: calc\(var\(--pill-room\) \+ var\(--key-rise, 0px\)\)/, 'the words card keeps room for a tall key, decided before it shows (keyRise)');
 });
 
 test('one control (Mohammad, 2 Dec: "the pill should expand to include the lens legend"): the pill\'s glass reaches exactly to the key\'s edges on every screen, and draws back with no key', () => {

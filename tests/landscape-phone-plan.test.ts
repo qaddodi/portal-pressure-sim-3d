@@ -32,7 +32,7 @@ for (const s of VPS) {
     assert.equal(p.docked, false); assert.equal(p.strip, null); assert.equal(p.scrolled, false);
     assert.ok(p.free.x >= w.x + w.w && p.free.w >= s.w * 0.4, `the figure has the rest of the screen: ${JSON.stringify(p.free)}`);
     assert.ok(!hit(p.bar.rect, w) && !hit(p.bar.rect, d) && p.bar.rect.x >= w.x + w.w, 'the pill stands in the figure column');
-    assert.ok(Math.abs(p.bar.rect.x + p.bar.rect.w / 2 - (sideBox(vp).figL + sideBox(vp).right) / 2) <= 1, 'centred in it');
+    assert.ok(Math.abs(p.bar.rect.x + p.bar.rect.w / 2 - (sideBox(vp).figX + sideBox(vp).right) / 2) <= 1, 'centred in it');
     assert.deepEqual(p.overflow, []);
   });
 

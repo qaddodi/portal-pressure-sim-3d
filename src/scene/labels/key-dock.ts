@@ -117,7 +117,7 @@ export interface DockIn {
 export function keyRoom(vp: Viewport, more = 0): number | null {
   const l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
-  return Math.max(0, pillBox(vp, more).x0 - cardColumn(vp).left - (l === 'stack' ? PILL_CORNER : 13));
+  return Math.max(0, pillBox(vp, more).x0 - cardColumn(vp).left - PILL_CORNER);
 }
 
 /** The widest the key stands, px: where the pill stands in the words card, the room from the card's inner edge to the pill (keyRoom); on a phone on its side, the figure's column,
