@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Chart } from '../Chart.tsx';
 import { pendingFrame } from '../fit.ts';
-import { flowParts, sameShares, smallMove, HOLD_MS, type FlowsInput, type Part } from './parts.ts';
+import { FLOWS_TITLE, flowParts, sameShares, smallMove, HOLD_MS, type FlowsInput, type Part } from './parts.ts';
 import { flowsFrame } from './frame.ts';
 import type { Tiers } from './layout.ts';
 import '../charts.css';
@@ -32,7 +32,7 @@ export function FlowsCard({ of = 'portal', input, healthy }: { of?: 'portal' | '
   const key = `${of}|${(parts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}|${(hParts ?? []).map((p) => `${p.id}:${p.pct}`).join(',')}`;
   return (
     <div className="pz-flows" data-of={of}>
-      <Chart tag="chart:flows" deps={[key]} memo={`flows|${of}`} label={of === 'inflow' ? 'Hepatic inflow' : 'Distribution of portal venous flow'}
+      <Chart tag="chart:flows" deps={[key]} memo={`flows|${of}`} label={of === 'inflow' ? 'Hepatic inflow' : FLOWS_TITLE}
         build={(c) => {
           if (!parts) return pendingFrame(`flows|${of}`, c.w, Math.round(8 * c.type.sm), '', c);
           const o = flowsFrame({ of, parts, healthy: hParts, tiers: tiers.current }, c); tiers.current = o.tiers; return o.frame; }} />

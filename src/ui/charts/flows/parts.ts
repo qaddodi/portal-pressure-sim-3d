@@ -22,10 +22,16 @@ export const ROUTES: readonly (readonly [string, string, string, readonly string
   ['dips', 'DIPS', 's1', ['DIPS']],
   ['surg', 'Surgical shunt', 's6', ['S_PC', 'S_DSR', 'S_MC']],
 ];
-export const LIVER: PartDef = ['liver', 'Liver', 'flow-normal'];
+// The liver's part is the blood that runs through the sinusoids, against the blood that runs around them through a shunt: the engine's shunted share (metrics.js shuntFraction), the one
+// source the words' {shunt} read. It counts arterial blood as well as portal blood, so it is never named portal: when the portal vein drains the liver (a large shunt, any TIPS) none of the
+// portal blood reaches the sinusoids, and a part named "Liver" under "% of portal flow" read as portal blood the liver still got (Same gradient 6, capture 94f3447 item 6).
+export const LIVER: PartDef = ['liver', 'Through the liver', 'flow-normal'];
 export const OTHER: PartDef = ['other', 'Other', 'text-3'];
 export const INFLOW: readonly PartDef[] = [['portal', 'Portal vein', 'vein-portal'], ['artery', 'Hepatic artery', 'artery']];
 export const MAX_ROUTES = 4;
+/** The portal bar's heading, one source for the card's title and the chart's spoken label. */
+export const FLOWS_TITLE = 'Through the liver or around it, %';
+export const FLOWS_SHORT = 'Liver or around';
 const STENTS = new Set(['TIPS', 'DIPS']);
 
 export interface Part { id: PartId; name: string; tone: string; pct: number }
@@ -46,7 +52,7 @@ export interface FlowsInput { Q: ArrayLike<number>; shunt: number; customShunts?
 /** The share of the portal blood the liver keeps and the share that bypasses it, in whole percents. */
 export const portalSplit = (sh: number) => { const s = Math.round(Math.min(1, Math.max(0, +sh || 0)) * 100); return { shunt: s, liver: 100 - s }; };
 
-/** The shunted portal blood by route, counted as the shunt fraction is: each collateral and surgical shunt's forward flow, and a stent's only as far as
+/** The shunted blood by route, counted as the shunt fraction is: each collateral and surgical shunt's forward flow, and a stent's only as far as
  *  it takes portal-trunk blood that no longer reaches the sinusoids. */
 export function routeFlows(Q: ArrayLike<number>, customShunts: Record<string, unknown> | null = null) {
   const q = (id: string) => Q[EI[id]!] || 0;
@@ -109,7 +115,7 @@ export function barOrder(parts: readonly Part[], of: 'portal' | 'inflow' = 'port
 export function flowsSummary(parts: readonly Part[], healthy: readonly Part[] | null, of: 'portal' | 'inflow'): string {
   const say = (ps: readonly Part[]) => barOrder(ps, of).map((p) => `${p.name} ${p.pct}%`).join(', ');
   const by = of === 'inflow' ? '' : `; bypassing the liver ${100 - (parts.find((p) => p.id === 'liver')?.pct ?? 0)}%`;
-  return `${of === 'inflow' ? 'Hepatic inflow' : 'Distribution of portal venous flow'}, now: ${say(parts)}${by}${healthy ? `; healthy: ${say(healthy)}` : ''}`;
+  return `${of === 'inflow' ? 'Hepatic inflow' : FLOWS_TITLE}, now: ${say(parts)}${by}${healthy ? `; healthy: ${say(healthy)}` : ''}`;
 }
 
 /** Whether split b moves no part of split a (by id; a part missing counts 0) by more than pp whole percents. */

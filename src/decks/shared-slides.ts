@@ -73,7 +73,7 @@ export const TIPS_ASCITES: Partial<CopiedSlide> = {
 /** tips-candidacy price, tips-complete price */
 export const TIPS_PRICE: Partial<CopiedSlide> = {
  "title": "The stent reduces the ascites but bypasses the sinusoids",
- "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of portal blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
+ "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
  "ask": [
   "What does a TIPS give up to clear ascites?",
   "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up the liver's blood flow."

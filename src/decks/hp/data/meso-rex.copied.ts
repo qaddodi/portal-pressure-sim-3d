@@ -279,7 +279,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "The bypass",
    "title": "Only the meso-Rex bypass increases hepatic portal perfusion",
-   "line": "Liver blood flow is {liver} of normal, and {shunt} of portal flow bypasses the sinusoids. Only the meso-Rex bypass raises hepatic portal perfusion above baseline.",
+   "line": "Liver blood flow is {liver} of normal, and {shunt} of the blood bypasses the sinusoids. Only the meso-Rex bypass raises hepatic portal perfusion above baseline.",
    "notes": "Every other shunt lowers the gradient by diverting portal flow from the liver, a TIPS and a portocaval shunt most of all. The distal splenorenal shunt (DSRS) is selective: it decompresses the varices through the spleen and the left renal vein, while mesenteric venous blood still reaches the liver. A mesocaval shunt diverts mesenteric venous blood to the IVC, so the gradient falls furthest and the most portal blood bypasses the liver. In the meso-Rex bypass the same mesenteric blood enters the left portal vein instead. Immediately after the graft opens the model reads above normal hepatic flow, an overshoot of splanchnic flow through the graft; by 6 months it has settled to about normal. The buttons switch the child between the three operations, and the tiles compare with the child before any of them.",
    "ask": [
     "What does every other shunt trade for a lower gradient?",
@@ -367,13 +367,13 @@ const DECK_DATA: CopiedDeck = {
       "rex": true
      },
      "title": "Where the left portal vein is patent, a meso-Rex bypass restores liver inflow",
-     "line": "A meso-Rex bypass carries mesenteric blood into the left portal vein: the PPG falls to {ppg}, from {ppg@child}, and only {shunt} of portal flow bypasses the liver."
+     "line": "A meso-Rex bypass carries mesenteric blood into the left portal vein: the PPG falls to {ppg}, from {ppg@child}, and only {shunt} of the blood bypasses the liver."
     }
    ],
    "kicker": "When meso-Rex is not feasible",
    "title": "Without a patent intrahepatic portal system, a DSRS is an option",
    "cite": "Baveno VIII 9.34, 9.35",
-   "line": "Without a patent intrahepatic portal system, a distal splenorenal shunt (DSRS) decompresses the varices, yet the PPG falls only to {ppg}, from {ppg@child}; {shunt} of portal flow bypasses the liver.",
+   "line": "Without a patent intrahepatic portal system, a distal splenorenal shunt (DSRS) decompresses the varices, yet the PPG falls only to {ppg}, from {ppg@child}; {shunt} of the blood bypasses the liver.",
    "notes": "When a meso-Rex bypass is not feasible, Baveno VIII advises portal vein recanalization, endoscopic treatment with or without a nonselective beta-blocker, or a distal splenorenal shunt (9.34). A distal splenorenal shunt (DSRS) can be considered for recurrent variceal hemorrhage when there is no hepatopulmonary syndrome, portopulmonary hypertension or encephalopathy (9.35). In the model the shunt drains through the splenic vein, and the buttons compare it with the bypass in the same child.",
    "ask": [
     "What does Baveno VIII offer for secondary prophylaxis when a meso-Rex bypass is not feasible?",

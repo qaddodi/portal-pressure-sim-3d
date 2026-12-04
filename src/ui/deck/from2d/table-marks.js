@@ -134,7 +134,7 @@ export const RATE = {
   // with the tile's reading itself, so it never reads as a fault.
   co: (v) => (v < 4 ? T_hi_Low : v > 8 ? T_info_High : T_ok_Normal),
   bv: (v) => (v < 4500 ? T_hi_Low : v > 5500 ? T_info_High : T_ok_Normal),
-  // The model's encephalopathy risk index (metrics.heRisk: the shunted share of the portal blood and the liver's lost perfusion, weighted by cirrhosis, 0 to 1): Low under 0.2,
+  // The model's encephalopathy risk index (metrics.heRisk: the shunted share of the blood and the liver's lost perfusion, weighted by cirrhosis, 0 to 1): Low under 0.2,
   // Moderate under 0.45, High from there. It is the model's own index, not a clinical score, and its tile says so.
   he: (v) => (v < 0.2 ? T_ok_Low : v < 0.45 ? T_mid_Moderate : T_hi_High),
   // The HVPG response (slide field hvpgResp): the fall from a named slide's HVPG, in percent. A fall of 10% or more, or to 12 mmHg or less,
@@ -164,7 +164,7 @@ export const TILE = {
   pvFlow: { t: 'Portal vein flow', n: 'Portal flow', s: 'Mean', u: 'L/min', long: 'Portal blood flow toward the liver, averaged over a few breaths (negative = hepatofugal). With the main portal vein thrombosed it is the flow the cavernoma carries around the clot. Normal ≥0.9 L/min at ≥15 cm/s (Doppler).' },
   pvVel: { t: 'Portal vein velocity', n: 'PV velocity', s: 'Doppler, main portal vein', u: 'cm/s', d: 0, better: 1 },
   liver: { t: 'Liver blood flow, % of healthy', n: 'Liver flow', s: 'Portal + arterial, % of healthy', u: '%', d: 0, better: 1, long: 'Total liver blood flow (portal vein plus hepatic artery), % of the model\u2019s healthy baseline. A model quantity, not liver function.' },
-  shunt: { t: 'Portal blood shunted', n: 'Shunted flow', s: '% of portal blood bypassing the liver', u: '%', x: 100, d: 0, better: -1, long: 'Fraction of splanchnic (mesenteric and splenic) venous blood that bypasses the liver through portosystemic collaterals and shunts.' },
+  shunt: { t: 'Blood shunted', n: 'Shunted flow', s: '% of the blood bypassing the liver', u: '%', x: 100, d: 0, better: -1, long: 'Fraction of splanchnic (mesenteric and splenic) venous blood that bypasses the liver through portosystemic collaterals and shunts.' },
   map: { t: 'Blood pressure', n: 'BP', s: 'Systolic/diastolic (mean)', u: 'mmHg', d: 0, bp: true, mean: 'Mean arterial pressure', meanN: 'MAP' },
   // (The systolic alone, for a criteria row or a table column that reads it against Baveno VIII 4.6's 90 mmHg; a slide shows the pressure as map.)
   sbp: { t: 'Systolic pressure', n: 'Systolic', s: 'Arm cuff', u: 'mmHg', d: 0, better: 1 },

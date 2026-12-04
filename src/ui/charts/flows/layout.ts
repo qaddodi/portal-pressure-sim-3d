@@ -108,7 +108,7 @@ export interface RouteMark { x0: number; x1: number; text: string; L: number; R:
 export function routeMarker(hParts: readonly Part[] | null, w: number, f: number, measure: Measure): RouteMark | null {
   const hl = hParts?.find((p) => p.id === 'liver')?.pct;
   if (!(hl! > 0)) return null;
-  const text = `Healthy: liver ${hl}%`, tw = measure(text, f, 500), x1 = (hl! / 100) * w, L = Math.min(Math.max(x1 / 2 - tw / 2, 0), Math.max(0, w - tw));
+  const text = `Healthy: ${hl}% through the liver`, tw = measure(text, f, 500), x1 = (hl! / 100) * w, L = Math.min(Math.max(x1 / 2 - tw / 2, 0), Math.max(0, w - tw));
   return { x0: 0, x1, text, L, R: L + tw, hl: hl! };
 }
 

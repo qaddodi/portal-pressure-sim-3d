@@ -217,13 +217,13 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ...TIPS_PRICE,
    "id": "price",
    "kicker": "Ascites",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction."
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood."
   },
   {
    ...TIPS_RESERVE,
    "id": "reserve",
    "kicker": "The liver",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide)."
+   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of the blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide)."
   },
   {
    "id": "meld",

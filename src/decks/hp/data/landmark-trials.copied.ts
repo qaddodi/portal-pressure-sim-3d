@@ -425,7 +425,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Preemptive TIPS improved survival after a high-risk bleed",
    "cite": "Baveno VIII 5.31",
-   "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Shunted portal blood rises from {shunt@who-tips} to {shunt}.",
+   "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Shunted blood rises from {shunt@who-tips} to {shunt}.",
    "notes": "The 2010 trial, published as the early TIPS trial (García-Pagán, N Engl J Med 2010), randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
     "What did the 2010 preemptive TIPS trial find?",
@@ -695,7 +695,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The stent bypasses the liver; rifaximin beforehand cut overt HE",
    "cite": "Baveno VIII 6.16",
-   "line": "Now {shunt} of her portal flow bypasses the sinusoids, and her HE risk rises to {he}. In the trial, rifaximin started 14 days before the TIPS lowered overt HE.",
+   "line": "Now {shunt} of the blood bypasses the sinusoids, and her HE risk rises to {he}. In the trial, rifaximin started 14 days before the TIPS lowered overt HE.",
    "notes": "Colored by flow, the stent carries most of the portal blood straight to the hepatic vein, so ammonia and other gut-derived toxins that the liver would clear reach the brain. The model has no rifaximin, so the result is the trial's (Bureau, Ann Intern Med 2021): rifaximin {fact:rifaximin.dose-600-mg} twice daily, continued to 168 days after the TIPS, against placebo; overt HE within {fact:tips.within-168-days} in 34% against 53%. Baveno VIII 6.16: rifaximin should be considered to prevent HE in candidates for an elective TIPS.",
    "ask": [
     "Why does a TIPS raise the risk of hepatic encephalopathy, and what is given first?",

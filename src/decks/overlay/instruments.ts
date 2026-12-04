@@ -118,7 +118,7 @@ export function amendInstruments(deck: CopiedDeck): CopiedDeck {
   };
 }
 
-/** The deck with every curve over a stent's width (`tips.d`, `dips.d`) drawn against the shunted share of portal blood, each width named on its dot
+/** The deck with every curve over a stent's width (`tips.d`, `dips.d`) drawn against the shunted share of the blood, each width named on its dot
  *  (Mohammad, 4 Dec 2026, docs/approved/shunt-axis.md). By the tool's own setting,
  *  so a stent-width curve in any talk gets it, never a list of slides (a copy; the loaded module is never changed; laid on twice it changes nothing). */
 export function amendStentCurves(deck: CopiedDeck): CopiedDeck {

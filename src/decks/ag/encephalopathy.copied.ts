@@ -63,7 +63,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "In health, all portal venous blood passes through the liver",
    "line": "First-pass hepatic clearance removes what the intestine absorbs, and no portal blood bypasses the liver.",
-   "notes": "In the first-pass view, orange is splanchnic venous blood that has not passed through the liver, teal is blood that has passed through the sinusoids, and a collateral, shunt or stent stays orange. It shows the path the blood took, not an ammonia level. The model has no ammonia or brain; the fraction of portal blood that bypasses the liver, scaled by the severity of cirrhosis, stands in for the risk (the encephalopathy risk tile, an index and not a clinical score). Intestinal bacteria and protein catabolism produce ammonia, which reaches the liver in portal blood. Periportal hepatocytes convert it to urea, and perivenous hepatocytes convert the remainder to glutamine. Blood that bypasses the liver escapes both steps, and the ammonia reaches the brain.",
+   "notes": "In the first-pass view, orange is splanchnic venous blood that has not passed through the liver, teal is blood that has passed through the sinusoids, and a collateral, shunt or stent stays orange. It shows the path the blood took, not an ammonia level. The model has no ammonia or brain; the fraction of the blood that bypasses the liver, scaled by the severity of cirrhosis, stands in for the risk (the encephalopathy risk tile, an index and not a clinical score). Intestinal bacteria and protein catabolism produce ammonia, which reaches the liver in portal blood. Periportal hepatocytes convert it to urea, and perivenous hepatocytes convert the remainder to glutamine. Blood that bypasses the liver escapes both steps, and the ammonia reaches the brain.",
    "ask": [
     "A young adult with a normal liver and a congenital portosystemic shunt is confused. Why?",
     "Portal venous blood reaches the brain without passing through the liver, which would have cleared its ammonia."
@@ -94,7 +94,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Collaterals divert portal blood around the cirrhotic liver",
    "vignette": "A 69-year-old taxi driver with cirrhosis from hepatitis C, cured 2 years ago, has had two minor car crashes this year. His wife notices that he is slower, and EGD shows large varices.",
-   "line": "Collaterals now carry {shunt} of the portal blood around the liver, and the cirrhotic liver clears less of what still reaches it.",
+   "line": "Collaterals now carry {shunt} of the blood around the liver, and the cirrhotic liver clears less of what still reaches it.",
    "notes": "Covert HE is detectable only on testing, as psychomotor slowing and longer reaction times. It does not count as decompensation, but it predicts overt HE and motor vehicle crashes. A single test, such as animal naming, is enough to detect it, and lactulose treats it. Ask about driving, and look for a precipitant.",
    "ask": [
     "He drives a taxi. What do you test, and what do you start?",
@@ -479,7 +479,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every option lowers the PPG; the shunts send portal blood around the liver",
    "line": "The drugs lower the PPG a little and liver blood flow with it. The stents and shunts lower the PPG further and send portal blood around the liver; the artery holds the flow.",
-   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The chart puts the shunted share of portal blood across.",
+   "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The chart puts the shunted share of the blood across.",
    "ask": [
     "Why is the narrowest stent that controls the indication the one to choose?",
     "A wider stent lowers the PPG further but diverts more portal blood around the liver, and HE follows the blood that bypasses it."
@@ -525,7 +525,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A wider stent lowers the PSG and diverts more portal blood",
    "line": "At 8 mm the portosystemic gradient (PSG) is {ppg}, under its target ({fact:psg.target|pill}), and liver blood flow is {liver} of normal.",
-   "notes": "Each point is the same patient with a stent of that diameter: the PSG falls as the diameter increases, and more portal blood bypasses the liver while the artery keeps liver blood flow about level. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's HE risk rises with the diameter too, though it is High at every diameter here, so this chart shows the shunted share of portal blood beside the PSG. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
+   "notes": "Each point is the same patient with a stent of that diameter: the PSG falls as the diameter increases, and more portal blood bypasses the liver while the artery keeps liver blood flow about level. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's HE risk rises with the diameter too, though it is High at every diameter here, so this chart shows the shunted share of the blood beside the PSG. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
    "ask": [
     "An 8 mm stent brings the PSG {fact:psg.target}. Why not dilate it to 12 mm?",
     "The PSG is already under its target. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."

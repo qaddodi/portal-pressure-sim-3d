@@ -306,7 +306,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ...TIPS_PRICE,
    "id": "price",
    "kicker": "Choosing the patient",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction."
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A patient who has not cleared the ascites at 12 months despite a widely patent TIPS is referred for transplant evaluation. A covered stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of the blood that bypasses the liver is called the shunt fraction; the model counts the arterial blood that leaves through the stent as well as the portal blood."
   },
   {
    "id": "beyond",
@@ -382,7 +382,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ...TIPS_RESERVE,
    "id": "liver",
    "kicker": "Before the stent",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ."
+   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of the blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ."
   },
   {
    "id": "heart",
@@ -628,7 +628,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Every shunt trades a lower gradient for portal blood that bypasses the liver",
    "line": "From {ppg}, a drug lowers the PPG slightly, and liver blood flow with it. Each shunt lowers it further and sends portal blood around the liver; the artery holds the flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The chart puts the shunted share of portal blood across. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The chart puts the shunted share of the blood across. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
    "ask": [
     "Which treatment on the chart lowers the gradient the most, and what does it cost?",
     "The portocaval shunt: it lowers the gradient the most, and all portal flow bypasses the liver."
@@ -870,7 +870,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Treat the precipitant and lactulose together; reduce the stent last",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
-   "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of portal blood that bypasses the liver stands in for the risk.",
+   "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII 6.17 makes shunt embolization and narrowing or closing the TIPS a weak recommendation; 6.12 recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy, with a transplant discussion, and 5.34 says refractory encephalopathy after a TIPS may raise a patient's transplant priority. TIPS reduction is last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of the blood that bypasses the liver stands in for the risk.",
    "ask": [
     "When is the TIPS reduced for hepatic encephalopathy?",
     "Only when it persists or recurs despite removing the precipitant and giving lactulose and rifaximin."
@@ -949,7 +949,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
       }
      },
      "title": "Before the reduction the stent is open at 10 mm",
-     "line": "The open 10 mm stent lets {shunt} of the portal blood bypass the liver, and liver blood flow is {liver} of normal, with a PSG of {ppg}."
+     "line": "The open 10 mm stent lets {shunt} of the blood bypass the liver, and liver blood flow is {liver} of normal, with a PSG of {ppg}."
     },
     {
      "label": "Reduced to 6 mm",

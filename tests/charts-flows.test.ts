@@ -105,7 +105,7 @@ test('the frames: sound in every look, and the same chart in two states pairs up
       const f1 = flowsFrame({ of: 'portal', parts: a, healthy: h, tiers: null }, c), f2 = flowsFrame({ of: 'portal', parts: b, healthy: h, tiers: f1.tiers }, c);
       for (const f of [f1.frame, f2.frame]) { judge(f, look, { onCard: false }); crispWords(f, look, `${look} ${w}`); }
       assert.ok(compatible(f1.frame, f2.frame), `${look} ${w}: two states of the bar must pair up`);
-      assert.ok(f1.frame.label.includes('Liver'));
+      assert.ok(f1.frame.label.includes('Through the liver'));
     }
   });
   const inflow = flowParts(await fp('csph'), 'inflow')!, inflow2 = flowParts(await fp('cirr-decomp'), 'inflow')!, hi = flowParts(await fp('healthy'), 'inflow')!;

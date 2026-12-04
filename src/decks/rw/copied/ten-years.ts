@@ -524,7 +524,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 9",
    "site": "sin",
    "title": "Two months after TIPS he has overt hepatic encephalopathy",
-   "line": "He is disoriented to time, with sleep-wake inversion and psychomotor slowing: grade 2 overt HE. {shunt} of portal blood now bypasses the liver.",
+   "line": "He is disoriented to time, with sleep-wake inversion and psychomotor slowing: grade 2 overt HE. {shunt} of the blood now bypasses the liver.",
    "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. The first step is not the stent: a narrower stent lowers the shunt fraction but raises portal pressure again, which brings back the risk of bleeding, so TIPS reduction comes last. The model has no ammonia or brain; the shunt fraction stands in for the risk.",
    "ask": [
     "What is the downside of TIPS reduction?",

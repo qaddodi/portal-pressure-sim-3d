@@ -29,7 +29,7 @@ const H = { host: 'curve' };
 /** every dot's radius, in type sizes (one size; the ring is a little larger, 0.45) */
 const DOT_R = 0.42;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const X_NAME = 'Shunted share of portal blood, %';
+const X_NAME = 'Shunted share of the blood, %';
 const X_AX = { name: X_NAME, unit: '%', d: 0, k: 'shunt' };
 /** a shunt fraction as the share shown (the tile's own ×100) */
 const pct = (v: number) => v * 100;

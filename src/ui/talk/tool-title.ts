@@ -11,6 +11,7 @@ import { courseOf } from '../charts/curve/course-pure.generated.js';
 import { lumenName } from '../charts/lumen/model.ts';
 import { stentTitle } from '../charts/stent/model.ts';
 import { toolPlane, planeTitle } from '../charts/plane/model.ts';
+import { FLOWS_TITLE, FLOWS_SHORT } from '../charts/flows/parts.ts';
 import { readingTitle } from '../tests/ir/copied/reading-scripts.copied.js';
 
 type T = Record<string, any>;
@@ -24,7 +25,7 @@ const EXT: Record<string, { title: (t: T, s?: S) => string; short: (t: T) => str
   profile: { title: () => 'Pressure, gut to heart, mmHg', short: () => 'Gut to heart' },                                                                       // ext-charts.js
   shift: { title: () => 'Change from healthy', short: () => 'From healthy' },
   menu: { title: () => 'Every treatment option in this case', short: () => 'Treatment menu' },
-  flows: { title: (t) => (t.of === 'inflow' ? 'Hepatic inflow' : 'Where portal blood goes, % of portal flow'), short: (t) => (t.of === 'inflow' ? 'Hepatic inflow' : 'Portal flow') },
+  flows: { title: (t) => (t.of === 'inflow' ? 'Hepatic inflow' : FLOWS_TITLE), short: (t) => (t.of === 'inflow' ? 'Hepatic inflow' : FLOWS_SHORT) },
   lumen: { title: (t) => `The ${lumenName(t.vessel || 'PV_TRUNK')}, in cross-section`, short: () => 'Cross-section' },                                     // ext-instruments.js
   fluid: { title: (t) => (t?.window ? 'Fluid balance' : 'Fluid balance: lymph formation and drainage'), short: () => 'Fluid balance' },
   stent: { title: (t) => stentTitle(t), short: (t) => (Array.isArray(t?.show) && !t.show.includes('lumen') ? 'Pressure loss' : 'Stent') },              // ext-stent.js
