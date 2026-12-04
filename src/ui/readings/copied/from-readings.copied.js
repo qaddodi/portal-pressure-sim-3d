@@ -28,18 +28,31 @@ export const STEPS = Object.freeze([
   { id: 'pressures', name: 'Pressures', q: 'Do you have pressures?', sub: 'From a hepatic vein catheter, an EUS or a right heart study. Enter any you have.', keys: ['whvp', 'fhvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra'] },
   { id: 'stiffness', name: 'Stiffness', q: 'Do you have liver or spleen stiffness?', sub: 'Either one helps.', keys: ['lsm', 'ssm'] },
   { id: 'size', name: 'Spleen and blood', q: 'Spleen, platelets and varices?', sub: 'Size on ultrasound or CT, the blood count, the endoscopy.', keys: ['spleen', 'plt', 'varix'] },
-  { id: 'fluid', name: 'Fluid and flow', q: 'Ascites and portal flow?', sub: 'Ultrasound, diagnostic paracentesis, portal vein Doppler.', keys: ['asc', 'saag', 'asctp', 'pvVel'] },
+  { id: 'fluid', name: 'Fluid and flow', q: 'Ascites and portal flow?', sub: 'Ultrasound, diagnostic paracentesis, portal vein Doppler.', keys: ['asc', 'salb', 'aalb', 'saag', 'asctp', 'pvVel'] },
 ]);
 
 // What each row says under its name: where it comes from. It never repeats the row's name (review U7), and the allowed errors are not here: the review explains them once.
 const SUBS = {
   whvp: 'Balloon wedged in a hepatic vein', fhvp: 'The same vein, free', hvpg: 'Only if you do not have both pressures above', pv: 'Direct or by EUS',
   ppg: 'EUS-PPG, if you do not have both pressures above', lsm: 'Transient elastography', ssm: 'Transient elastography',
-  spleen: 'Longest length, ultrasound or CT', plt: 'From the blood count', varix: 'At endoscopy', asc: 'On ultrasound', saag: 'Serum albumin − ascitic fluid albumin', asctp: 'From the same paracentesis as the SAAG',
+  spleen: 'Longest length, ultrasound or CT', plt: 'From the blood count', varix: 'At endoscopy', asc: 'On ultrasound', salb: 'Same day as the paracentesis', aalb: 'From the diagnostic paracentesis', saag: 'Only if you do not have both albumins above', asctp: 'From the same paracentesis as the SAAG',
   pvVel: 'Mean velocity; 0 is no flow, negative is hepatofugal',
 };
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
-const DERIVED = Object.freeze({ hvpg: { from: ['whvp', 'fhvp'], note: 'From WHVP − FHVP' }, ppg: { from: ['pv', 'ivc'], note: 'From portal vein − IVC' } });
+// (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
+// not model readings, so they are made into the SAAG here, once, in entered(): the search, the review and "Open as patient" all read that one value.)
+const DERIVED = Object.freeze({
+  hvpg: { from: ['whvp', 'fhvp'], note: 'From WHVP − FHVP', made: 'made from two pressures' },
+  ppg: { from: ['pv', 'ivc'], note: 'From portal vein − IVC', made: 'made from two pressures' },
+  saag: { from: ['salb', 'aalb'], note: 'From serum − ascitic albumin', made: 'made from the two albumins', typed: true },
+});
+/** The rows the person types that are not model readings: the two albumins the SAAG is made of. */
+export const ALBUMINS = Object.freeze({
+  salb: { label: 'Serum albumin', short: 'Serum albumin', unit: 'g/dL', kind: 'abs', min: 0.5, max: 7 },
+  aalb: { label: 'Ascitic albumin', short: 'Ascitic albumin', unit: 'g/dL', kind: 'abs', min: 0, max: 6 },
+});
+/** Every row of the entry: the model's readings and the albumins. */
+const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS });
 const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
 const RESULT_MIN = MIN_READINGS;
 
@@ -56,7 +69,20 @@ const parse = (k, v) => {
   const n = Number(String(v).trim().replace(',', '.'));
   return Number.isFinite(n) ? n : NaN;
 };
-const entered = () => Object.fromEntries(Object.keys(state.raw).map((k) => [k, parse(k, state.raw[k])]).filter(([, v]) => v !== null));
+/** A typed row's number when it is a number inside its range, else null. */
+const goodRaw = (raw, k) => { const v = parse(k, raw[k]), r = ROWS[k]; return v === null || Number.isNaN(v) || v < r.min || v > r.max ? null : v; };
+/** SAAG = serum albumin − ascitic albumin (g/dL, to the hundredth so 1.05 stays under 1.1), or null until both are typed and in range. */
+export const saagOf = (raw) => { const s = goodRaw(raw, 'salb'), a = goodRaw(raw, 'aalb'); return s === null || a === null ? null : Math.round((s - a) * 100) / 100; };
+/** A typed-made value (the SAAG): one decimal, or two when the hundredth matters. */
+export const madeText = (v) => (Math.round(v * 10) === v * 10 ? v.toFixed(1) : v.toFixed(2));
+/** What the search reads: the typed readings, with the SAAG made from the two albumins when both are in (a typed SAAG then is not used, as the HVPG is not with both pressures). */
+export function readingsOf(raw) {
+  const out = Object.fromEntries(Object.keys(raw).filter((k) => !(k in ALBUMINS)).map((k) => [k, parse(k, raw[k])]).filter(([, v]) => v !== null));
+  const saag = saagOf(raw);
+  if (saag !== null) out.saag = saag;
+  return out;
+}
+const entered = () => readingsOf(state.raw);
 
 /**
  * ctx: { makeWorker(): the refinement worker, openYours(f, p, readings): saves the scenario as Yours and loads it }.
@@ -106,7 +132,7 @@ export function createFromReadings(ctx) {
 
   // ── A row of the entry ──
   function numRow(k) {
-    const r = READINGS[k];
+    const r = ROWS[k];
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
     const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' });
     const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0' },
@@ -148,7 +174,7 @@ export function createFromReadings(ctx) {
       dots, still.el, h('p', { class: 'fr-q' }, st.q), h('p', { class: 'fr-small' }, st.sub),
       // (Nothing entered yet, first step: a way in for a learner who has no patient to type: a textbook case, or one to guess. Review T1, T2.)
       state.step === 0 && !state.edit && !Object.keys(state.raw).length ? h('button', { type: 'button', class: 'fr-try', onclick: () => { state.view = 'cases'; show(); } }, h('span', {}, h('b', {}, 'No patient to enter?'), h('i', {}, 'Try a textbook case, or guess one')), svgIcon('chev-right', 'fr-chev')) : null,
-      h('div', { class: 'fr-rows' }, st.keys.map((k) => (READINGS[k].kind === 'grade' ? gradeRow(k) : numRow(k)))),
+      h('div', { class: 'fr-rows' }, st.keys.map((k) => (ROWS[k].kind === 'grade' ? gradeRow(k) : numRow(k)))),
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       // (the foot stays on screen while the rows scroll, so Next is never below the fold or under the keyboard: review U6)
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(n)),
@@ -159,6 +185,12 @@ export function createFromReadings(ctx) {
   // The one button's words: while a reading is being changed from the review (or the scenarios) it goes back there; otherwise the next step, or the review after the last.
   const nextLabel = (here, last) => (state.edit ? (state.back === 'results' ? 'Back to the scenarios' : 'Back to your readings') : last ? 'Review your readings' : here ? `Next: ${STEPS[state.step + 1].name.toLowerCase()}` : 'I do not have these: skip');
   const needText = (n) => (n >= RESULT_MIN ? `${n} readings entered. Enough to search.` : `${n} of the ${RESULT_MIN} readings the search needs.`);
+  /** A reading made from two others, or null: HVPG and PPG from the readings the search kept, SAAG from the two albumins as typed. */
+  const madeOf = (k, res) => {
+    const d = DERIVED[k]; if (!d) return null;
+    if (d.typed) return saagOf(state.raw);
+    const [a, b] = d.from; return a in res.readings && b in res.readings ? res.readings[a] - res.readings[b] : null;
+  };
   /**
    * The step's live parts, updated in place at each key: the strip, a reading made from two others (its field shows it, read-only, and says from
    * where: HVPG from WHVP − FHVP, PPG from portal vein − IVC) and the count of readings. No swap, so typing is never interrupted.
@@ -172,10 +204,17 @@ export function createFromReadings(ctx) {
     if (nb) { const st = STEPS[state.step], here = st.keys.some((k) => state.raw[k] != null && state.raw[k] !== ''); nb.textContent = nextLabel(here, state.step === STEPS.length - 1); }
     for (const [k, d] of Object.entries(DERIVED)) {
       const input = body.querySelector(`input[data-k="${k}"]`); if (!input) continue;
-      const [a, b] = d.from, on = a in res.readings && b in res.readings, row = input.closest('.fr-row'), sub = row.querySelector('.fr-l i');
-      if (on) { input.readOnly = true; input.tabIndex = -1; input.value = (res.readings[a] - res.readings[b]).toFixed(1); }
+      const v = madeOf(k, res), on = v !== null, row = input.closest('.fr-row'), sub = row.querySelector('.fr-l i');
+      if (on) { input.readOnly = true; input.tabIndex = -1; input.value = d.typed ? madeText(v) : v.toFixed(1); }
       else if (input.readOnly) { input.readOnly = false; input.removeAttribute('tabindex'); input.value = state.raw[k] ?? ''; }
+      const was = row.dataset.derived === '1';
       row.dataset.derived = on ? '1' : '0';
+      // (a made SAAG below zero: the albumins are the wrong way round; the search leaves it out and the field says why)
+      if (d.typed && (on || was)) {
+        const { min, max } = READINGS[k], off = on && (v < min || v > max), hint = row.querySelector('.fr-hint');
+        row.dataset.bad = off ? '1' : '0';
+        if (hint) hint.textContent = !off ? '' : v < min ? 'Ascitic albumin is above serum: check which is which' : `Outside ${min} to ${max}`;
+      }
       const t = on ? d.note : SUBS[k];
       if (sub && sub.textContent !== t) { if (sub.dataset.set) swapText(sub, t); else sub.textContent = t; sub.dataset.set = '1'; }
     }
@@ -262,17 +301,18 @@ export function createFromReadings(ctx) {
   const typed = (k) => String(state.raw[k] ?? '').trim().replace(',', '.');
   function editReading(k, back) { state.caseId = null; state.step = STEPS.findIndex((st) => st.keys.includes(k)); state.view = 'steps'; state.edit = true; state.back = back; show(k); }
   function reviewRow(k, res, why) {
-    const r = READINGS[k], known = state.raw[k] != null && state.raw[k] !== '', v = parse(k, state.raw[k]);
-    const derived = !known && k in DERIVED && DERIVED[k].from.every((a) => a in res.readings);
+    const made = madeOf(k, res), r = ROWS[k], known = state.raw[k] != null && state.raw[k] !== '' && !(made !== null && DERIVED[k].typed), v = parse(k, state.raw[k]);
+    const derived = !known && made !== null;
     const bad = known && (Number.isNaN(v) || (r.kind !== 'grade' && (v < r.min || v > r.max)));
     let val, note = '';
     if (known && r.kind === 'grade') val = h('b', {}, r.grades[v] ?? typed(k));
     else if (known) val = h('span', { class: 'fr-val' }, h('b', {}, typed(k)), r.unit ? h('em', {}, r.unit) : null);
-    else val = h('span', { class: 'fr-val' }, h('b', {}, (res.readings[DERIVED[k].from[0]] - res.readings[DERIVED[k].from[1]]).toFixed(1)), h('em', {}, r.unit));
+    else val = h('span', { class: 'fr-val' }, h('b', {}, DERIVED[k].typed ? madeText(made) : made.toFixed(1)), h('em', {}, r.unit));
     if (bad) note = `Not used: ${Number.isNaN(v) ? 'not a number' : `outside ${r.min} to ${r.max}`}`;
     else if (known && why[k]) note = `Not used: ${why[k]}`;
+    else if (derived && why[k]) note = `Not used: ${why[k]}`;
     else if (derived) note = `${DERIVED[k].note}, not typed`;
-    const row = h('button', { type: 'button', class: 'fr-rv', 'data-k': k, 'data-s': known ? (bad || why[k] ? 'off' : 'on') : 'derived', 'aria-label': `${r.label}: ${known ? typed(k) : 'made from two pressures'}. Change` },
+    const row = h('button', { type: 'button', class: 'fr-rv', 'data-k': k, 'data-s': known ? (bad || why[k] ? 'off' : 'on') : 'derived', 'aria-label': `${r.label}: ${known ? typed(k) : DERIVED[k].made}. Change` },
       h('span', { class: 'fr-rl' }, h('b', {}, r.label), note ? h('i', {}, note) : null), val, svgIcon('chev-right', 'fr-chev'));
     row.addEventListener('click', () => editReading(k, 'review'));
     return h('li', {}, row);
@@ -285,7 +325,7 @@ export function createFromReadings(ctx) {
   function reviewView() {
     const res = remote.peek(entered()), why = Object.fromEntries(res.dropped.map((d) => [d.key, d.why]));
     const total = STEPS.reduce((n, st) => n + st.keys.length, 0), have = Object.keys(state.raw).length;
-    const shown = (k) => isKnown(k) || (k in DERIVED && DERIVED[k].from.every((a) => a in res.readings));
+    const shown = (k) => isKnown(k) || madeOf(k, res) !== null;
     const groups = STEPS.filter((st) => st.keys.some(shown)).map((st) => h('section', { class: 'fr-rg', 'aria-label': st.name },
       h('div', { class: 'fr-rgh' }, h('b', {}, st.name)),
       h('ul', {}, st.keys.filter(shown).map((k) => reviewRow(k, res, why)))));
@@ -298,7 +338,7 @@ export function createFromReadings(ctx) {
       h('p', { class: 'fr-small' }, have ? `${have} of ${total} entered. Choose one to change it. What is not entered stays unknown, and the search never fills it in.` : 'Nothing entered yet. Choose a reading below to add it.'),
       groups,
       notes(res),
-      missing.length ? h('div', { class: 'fr-miss' }, h('p', { class: 'fr-sub' }, 'Not entered: tap to add'), h('div', { class: 'fr-chips' }, missing.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'review') }, READINGS[k].short)))) : null,
+      missing.length ? h('div', { class: 'fr-miss' }, h('p', { class: 'fr-sub' }, 'Not entered: tap to add'), h('div', { class: 'fr-chips' }, missing.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'review') }, ROWS[k].short)))) : null,
       disclosure('How readings are compared', compareView),
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.')),
       h('div', { class: 'fr-foot' }, h('p', { class: 'fr-need' }, needText(res.n)),
