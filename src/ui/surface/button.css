@@ -1,10 +1,10 @@
 @layer components {
 /* The one button and the one two-part control (Button.tsx, Seg.tsx; docs/approved/buttons.md, owner's pick B "Ink", 2 Dec 2026).
-   One height per device, the shared tap token --hit (36 px with a mouse, 44 px on touch, visible: no invisible ring; styles/tokens.css), one radius (the card's),
+   One height per device, the shared tap token --hit (36 px with a mouse, 44 px on touch, visible: no invisible ring; styles/tokens.css), one radius (--r-control, 6 px, as the icon buttons: his pick, 4 Dec),
    Inter 600 at the body size. Colours are the look's own tokens, so Light, Soft, Dark, Navy and Black need nothing more. Moves are colour and scale only, on the shared tokens. */
 
 .ui-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 0;
-  height: var(--hit); padding: 0 16px; margin: 0; border: 1px solid transparent; border-radius: var(--r-inner);
+  height: var(--hit); padding: 0 16px; margin: 0; border: 1px solid transparent; border-radius: var(--r-control);
   background: transparent; color: var(--text); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease),
