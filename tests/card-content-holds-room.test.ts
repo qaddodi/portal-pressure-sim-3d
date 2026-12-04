@@ -75,7 +75,8 @@ test('the instrument panes render their final content on the first paint (audit 
   const dop = read('src/ui/tests/doppler/DopplerPane.tsx');
   assert.match(dop, /useState<Report \| null>\(\(\) => \{ if \(latest\.frame\) m\.ingest\(latest\.frame\); return m\.report\(\); \}\)/, 'the report is the first render\'s, not an effect\'s');
   const body = read('src/ui/talk/ToolCardBody.tsx');
-  assert.match(body, /useLayoutEffect\(\(\) => \{\s*\n\s*if \(plan\.doppler\)/, 'the slide\'s options are set before the first paint');
+  // (since 6a0c50416 the setting runs inside claimSlideOptions, slide-claim.ts, so a leaving card never clears the arriving card's options: still a layout effect)
+  assert.match(body, /useLayoutEffect\(\(\) => (?:claimSlideOptions\(\(\) => )?\{\s*\n\s*if \(plan\.doppler\)/, 'the slide\'s options are set before the first paint');
   assert.match(body, /useLayoutEffect\(\(\) => \{ setSlidePin\(fp\); \}, \[fp\]\)/);
   const load = read('src/ui/talk/tool-card-load.ts');
   for (const pane of ['DopplerPane', 'FibroPane', 'EndoPane']) assert.match(load, new RegExp(`import\\('\\.\\./tests/\\w+/${pane}\\.tsx'\\)`), `${pane} is read in with the charts`);
