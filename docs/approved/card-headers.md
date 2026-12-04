@@ -23,3 +23,5 @@ Tests: `tests/slide-card-no-head.test.ts`, `tests/data-card-no-repeats.test.ts`,
 9. W6: the Chart's HVPG lane drops its number while the hero shows it (chart-home.md).
 10. W7: the Tests dock title is "Tests"; it no longer names the Doppler vessel.
 11. W8b: the title card drops the "Outline" head under "Outline and objectives" (title-card.md).
+12. I-12 (4 Dec UI review): a FibroScan slide whose liver bar says the platelets (its tiles name them) does not repeat them in the header.
+13. L-15: a summary-table data card keeps no pill foot; only a words card, where the pill stands, does.

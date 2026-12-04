@@ -23,3 +23,7 @@ A summary table or chart slide (`visual: 'table'`) no longer stands alone in the
 
 
 **Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+
+## 4 Dec UI review (L-03, L-11)
+- The pill is centred on the figure's room (the column's edge plus the planner's 16 px gap), not on the key's reach; it had stood 3 px left of that middle.
+- The lens key standing on the pill is one keep-out box with it (plan.ts withKey), so nothing written on the figure stands under the key.
