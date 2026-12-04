@@ -9,6 +9,7 @@ import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script,
 import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
 import { parseDeckSource, checkDeck } from '../deck/from2d/deck-source.js';
 import { W } from '../deck/words.ts';
+import { notesWaitHTML } from '../deck/notes-wait.ts';
 import { knownTalk, loadDeck } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
@@ -118,7 +119,13 @@ export const notes = (id: string): void => {
   if (!knownTalk(id)) { talkMissing(); return; }
   // (the tab opens now, inside the tap; the notes page is its own chunk, read once it is open: it is no part of the first load)
   const w = window.open('', '_blank');
-  if (w) w.document.write('<!doctype html><title>Lecture notes</title><p style="font: 15px system-ui, sans-serif; margin: 40px; color: #75716a">Preparing the notes…</p>');
-  void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w)).catch(() => { try { w?.close(); } catch { /* closed */ } say(W.notFound, 'bad'); });
+  // (the tab waits on the notes' own paper and type: notes-wait.ts)
+  if (w) w.document.write(notesWaitHTML(new URL('./', location.href).href));
+  // (each failure says its own cause and what to do: a talk that is gone, numbers that did not finish, or the notes page that did not load; review 4 Dec E-09)
+  void import('../deck/handout.ts').then((h) => h.openHandout(loadDeck(id), w)).catch((e: unknown) => {
+    try { w?.close(); } catch { /* closed */ }
+    const why = (e as { why?: string } | null)?.why;
+    say(why === 'no-talk' ? W.notFound : why === 'numbers' ? W.notesNumbers : W.notesFailed, 'bad');
+  });
 };
 export const presenterView = (id: string, at = 0): void => { if (!canPresenterView()) return; const ok = openPresenterView(); if (!ok) say(W.noNotesWindow, 'bad'); present(id, at); };

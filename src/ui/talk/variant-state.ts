@@ -50,7 +50,10 @@ export function variantStateOf(
   if (o.how === 'params') {
     // a slide that lives days (diuretics over 28 days, four years of disease): the button's choice is made where the slide's days begin, and the days are lived again with it. Laid on the
     // slide's END (the old way) a slow treatment changed nothing: diuretics act on the ascites over days, so "No diuretics" read the same litres as "Diuretics" (Ascites 14, Ten years 6, 26 Nov)
-    if (ctx.replay) {
+    // (a button with days of its own lives them from where it is pressed, the slide's settled state, as on any slide (below): "With the stent", 1 day, on a slide that lived 60 days
+    //  relived the 60 days with the stent in from day one and read a right atrium that FELL, under words that say more blood returns, and unlike the same patient's stent in the other TIPS talk,
+    //  review 4 Dec W-09. Only a button without days of its own makes its choice where the slide's days begin.)
+    if (ctx.replay && !o.days) {
       if (o.own) return Promise.resolve({ snap: own?.snap, state: null });
       // (the days' chart is the slide's own: the replay needs only where they end)
       const { step: { trail: _trail, ...step }, base } = ctx.replay;

@@ -4,8 +4,8 @@ import { parseLine, type Piece } from '../text/line.ts';
 import { valueText, VALUE_PENDING, type Fp } from '../text/tokens.ts';
 
 /** A reading as the slide's tile prints it, with its own unit ("4.8 L", "80,000/µL", "11.6 mmHg"); a dash for one not known (a printed page has no "still to come"). */
-export function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
-  const v = valueText(key, at ? fpAt(at) : fp, whole, 'prose');
+export function reading(key: string, at: string | undefined, whole: boolean, fp: Fp | null, fpAt: (id: string) => Fp | null, mean = false): string {
+  const v = valueText(key, at ? fpAt(at) : fp, whole, 'prose', mean);
   // (the number and its unit never part at a line's end: "11.6\u00a0mmHg")
   return v === VALUE_PENDING ? '—' : v.replace(/ (?=[^ ]+$)/, '\u00a0');
 }
@@ -14,7 +14,7 @@ export function reading(key: string, at: string | undefined, whole: boolean, fp:
 export function lineText(line: string, fp: Fp | null = null, fpAt: (id: string) => Fp | null = () => null): string {
   return parseLine(line).map((p: Piece) => {
     switch (p.t) {
-      case 'value': return reading(p.key, p.at, p.decimals === 0, fp, fpAt);
+      case 'value': return reading(p.key, p.at, p.decimals === 0, fp, fpAt, !!p.mean);
       case 'term': return p.label;
       case 'step': return String(p.n);
       default: return p.text;

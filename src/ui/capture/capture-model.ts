@@ -2,6 +2,7 @@
 // what a screen is made of (the drawing list the page walk produces, capture-dom.ts), a box shadow read from a computed style, the file's name, the stamp in the corner,
 // the size of the picture, and the record of the state that rides inside the PNG. Nothing here touches the page.
 import type { Item } from '../shell/figure-image.ts';
+import { fileSlug } from '../text/slug.ts';
 
 /** A rectangle a drawing is cut to (an element with `overflow` other than visible), CSS px; `r` is its corner radius. */
 export interface ClipRect { x: number; y: number; w: number; h: number; r: number }
@@ -196,7 +197,7 @@ export function sheetHeaderLines(text: string, maxW: number, width: (s: string) 
 }
 
 /** A name safe in a file path: lower case, letters and digits, dashes, at most 40 characters. */
-export const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'slide';
+export const slug = (s: string): string => fileSlug(s, 40, 'slide');
 
 /** The standard deviation, in CSS px, of the first `blur()` of a computed `backdrop-filter` (0 for none). */
 export const backdropBlur = (css: string): number => { const m = /blur\(\s*([\d.]+)px/.exec(css || ''); return m ? parseFloat(m[1]!) || 0 : 0; };

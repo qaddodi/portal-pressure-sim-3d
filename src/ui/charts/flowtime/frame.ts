@@ -6,6 +6,7 @@ import type { Frame, Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
 import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, linesOf, legendOf, showsOf, startPlan, withUnit, xAt, rxGap, type FlowSeries, type Geo, type LineRow } from './model.ts';
+import { count } from '../../text/count.ts';
 
 export const RX = RX0 as unknown as Record<string, [name: string, on: (params: unknown) => boolean, tone: string]>;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -226,7 +227,7 @@ export const minuteOf = (ser: FlowSeries, k: number) => (k >= 1 ? ser.ax.end : s
 /** The chart in a sentence: each line's first value to its value at the head (values: the heads', or the series' ends when left out). */
 export function flowTimeLabel(ser: FlowSeries, keys: readonly string[], clock: 'meal' | 'days', values?: readonly number[]): string {
   const LINES = linesOf(keys);
-  return `${LINES[0]![4]} and ${LINES[1]![4].toLowerCase()} ${clock === 'days' ? `over ${ser.ax.end} days` : 'around a meal'}: `
+  return `${LINES[0]![4]} and ${LINES[1]![4].toLowerCase()} ${clock === 'days' ? `over ${count(ser.ax.end, 'day')}` : 'around a meal'}: `
     + LINES.map(([slot, , , , name, unit, d], j) => { const a = ser[slot === 'flow' ? 'flow' : 'pv']; return `${name.toLowerCase()} ${withUnit(a[0]!, d, unit)} to ${withUnit(values?.[j] ?? a.at(-1)!, d, unit)}`; }).join(', ');
 }
 

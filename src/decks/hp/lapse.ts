@@ -9,10 +9,11 @@ import { daysAt, setLapseSkip, skipPace, skipSpeed, SKIP_MS, type Pace } from '.
 import type { CopiedSlide } from './types.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { count } from '../../ui/text/count.ts';
 /** The counter's state: which slide it belongs to, the days played, the days in all, and whether the days are done. */
 export const useLapse = create<{ key: string; d: number; n: number; done: boolean }>(() => ({ key: '', d: 0, n: 0, done: false }));
 
-const words = (n: number) => (n >= 60 && n % 30 === 0 ? `${n / 30} months` : `${n} days`);
+const words = (n: number) => (n >= 60 && n % 30 === 0 ? count(n / 30, 'month') : count(n, 'day'));
 /** The counter's words (2D lapseText). */
 export function lapseText(s: { lapse?: { from?: string; to?: string } | null }, d: number, n: number, done: boolean): string {
   const l = s.lapse;

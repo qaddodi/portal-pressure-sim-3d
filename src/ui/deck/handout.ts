@@ -21,6 +21,7 @@ import { slideFps, type Fp } from '../talk/slide-states.ts';
 import { plainText } from '../text/tokens.ts';
 import { TILE } from '../charts/tiles.generated.ts';
 import { download } from './download.ts';
+import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { sayOf } from '../../decks/say/index.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 import { samePicture } from '../charts/svg.ts';
@@ -28,13 +29,14 @@ import { notesOf, blocksOf, minuteAt, splitSources, NOTE_WORDS as NW, type NoteB
 import { GAP, pageCSS, paperOf, printsInDialog, sheetBox, paginate, type Box } from './notes-pages.ts';
 import { AUTHOR } from '../shell/words.ts';
 import { DISPLAY_FAMILY, DISPLAY_SIZE_ADJUST, DISPLAY_STACK, displayLoad } from '../type-faces.ts';
+import { fileSlug } from '../text/slug.ts';
 
 /** The page's side padding on screen, in px, and the room a scaled sheet keeps from the screen's edge besides it (sheetFit). */
 const SIDE = 20, FIT_ROOM = 8;
 
 const esc = (t: unknown) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 export { lineText, blocksOf, minuteAt, splitSources };
-export const slug = (t: string) => t.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+export const slug = (t: string): string => fileSlug(t, 60, 'notes');
 
 /** The same line as HTML, with the readings and the bold words in bold, as the card sets them. */
 function lineHTML(line: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string {
@@ -147,11 +149,11 @@ ${paper('.full.paged')}
 }`;
 
 export const CSS = `
-:root { color-scheme: light; --ink: #1b1a18; --ink-2: #45423d; --ink-3: #75716a; --rule: #d8d3c9; --panel: #f6f3ed; --paper: #fff; }
+:root { color-scheme: light; ${PAPER_VARS} }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; padding: 40px ${SIDE}px 64px; background: var(--paper);
-  color: var(--ink); font: 15px/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-feature-settings: 'cv11', 'ss01'; }
+  color: var(--ink); font: ${PAPER_FONT}; font-feature-settings: 'cv11', 'ss01'; }
 main { max-width: 720px; margin: 0 auto; }
 h1, h2 { font-family: ${DISPLAY_STACK}; font-weight: 600; }
 .n { font-variant-numeric: tabular-nums; } b.n, .rd .n { white-space: nowrap; }
@@ -363,12 +365,12 @@ function wirePage(w: Window): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-function layOutSheets(w: Window): void {
+function layOutSheets(w: Window): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
-  if (!full) return;
+  if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt')];
   const loaded = doc.fonts ? Promise.all(faces.map((f) => doc.fonts.load(f).catch(() => []))).then(() => doc.fonts.ready) : Promise.resolve();
-  void loaded.catch(() => undefined).then(() => {
+  return loaded.catch(() => undefined).then(() => {
     if (full.classList.contains('paged')) return;
     // (the reader's paper, and no page margin, so the browser prints no header or footer of its own; iOS sets the page in its print dialog, and gets a smaller sheet)
     const nav = w.navigator, dialog = printsInDialog(nav), paper = paperOf(nav?.language);
@@ -388,11 +390,37 @@ function layOutSheets(w: Window): void {
 export async function openHandout(deck: Deck | Promise<Deck | null>, w: Window | null = window.open('', '_blank')): Promise<void> {
   let d: Deck | null = null;
   try { d = await deck; } catch { d = null; }
-  if (!d) { try { w?.close(); } catch { /* already closed */ } throw new Error('no such talk'); }
-  const fps = await slideFps(d).catch((): Fp[] => []);
+  if (!d) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('no-talk'); }
+  // (the numbers are the notes' own: a page whose readings could not be worked out printed "…" in their place under a foot that vouched for them, review 4 Dec E-10; it is not printed)
+  const fps = await slideFps(d).catch((): null => null);
+  if (!fps || d.slides.some((_, i) => !fps[i])) { try { w?.close(); } catch { /* already closed */ } throw new NotesError('numbers'); }
   // (each slide's own chart, from its card's own build; a talk whose charts can't be drawn prints its words alone)
   const charts = await import('./notes-charts.ts').then((m) => m.deckCharts(d!)).catch(() => undefined);
   const html = handoutHTML(d, fps, new URL('./', location.href).href, charts);
   if (w && !w.closed) { w.document.open(); w.document.write(html); w.document.close(); wirePage(w); }
-  else download(`${slug(d.title)}-lecture-notes.html`, html, 'text/html');
+  else download(`${slug(d.title)}-lecture-notes.html`, await laidOut(html), 'text/html');
+}
+
+/** Why the notes could not be made: the talk is gone, or its numbers did not come. The menu says which (library.ts), never "couldn't be found" for every failure (review 4 Dec E-09). */
+export class NotesError extends Error {
+  readonly why: 'no-talk' | 'numbers';
+  constructor(why: 'no-talk' | 'numbers') { super(why === 'no-talk' ? 'no such talk' : 'the numbers did not come'); this.why = why; }
+}
+
+/** The notes laid out as sheets, for a file (no tab could be opened: pop-ups blocked, a home-screen app). The tab gets its sheets from wirePage; a file has no script, so it is laid out here, in a
+ *  page of the app's own out of sight, and saved as laid out: the approved two-column sheets, not the raw page (review 4 Dec E-11). */
+let layFrame: HTMLIFrameElement | null = null;
+async function laidOut(html: string): Promise<string> {
+  if (typeof document === 'undefined') return html;
+  // (one frame, made once and kept: wide, so the sheets fit at their size and the file opens at 1:1; out of sight and out of the page's flow; never on screen, so nothing to ease)
+  const frame = layFrame ??= document.body.appendChild(Object.assign(document.createElement('iframe'), { tabIndex: -1 }));
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 2000px; height: 1200px; border: 0; visibility: hidden;';
+  const fw = frame.contentWindow;
+  if (!fw) return html;
+  try {
+    fw.document.open(); fw.document.write(html); fw.document.close();
+    await layOutSheets(fw);
+    return `<!doctype html>\n${fw.document.documentElement.outerHTML}`;
+  } catch { return html; } finally { fw.document.open(); fw.document.close(); }
 }

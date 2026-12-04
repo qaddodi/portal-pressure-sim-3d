@@ -11,6 +11,10 @@ import { loadSource } from '../src/decks/source.ts';
 
 const kinds = (ns: Node[]) => ns.filter((n) => n.t !== 'text').map((n) => `${n.t}:${n.s}`);
 
+import { lensTone } from '../src/ui/text/lens-tone.ts';
+import { legendFor } from '../src/scene/lenses/legend.ts';
+import { LOOK_IDS } from '../src/looks/looks.ts';
+
 test('the circulation talk: its station words are pills in their colour, once each', () => {
   const ts = typesetter({ terms: ['sv', 'smv', 'pv'] });
   const ns = ts.set('The splenic and superior mesenteric veins join behind the pancreas to form the portal vein, which supplies about three quarters of hepatic blood flow.');
@@ -39,7 +43,13 @@ test('a disease name is a pill, and a view the words name takes that view\'s col
   const ts = typesetter({});
   const ns = ts.set('In cirrhosis, with the vessels colored by origin.');
   assert.deepEqual(kinds(ns), ['disease:cirrhosis', 'lens:origin']);
-  assert.equal((ns.find((n) => n.t === 'lens') as Extract<Node, { t: 'lens' }>).tone, '--origin-spleen');
+  assert.equal((ns.find((n) => n.t === 'lens') as Extract<Node, { t: 'lens' }>).lens, 'origin');
+  // (the colour is the figure key's for that lens in the look on screen, never a second table: review 4 Dec C-14, "pressure drop" was green beside a purple key)
+  for (const look of LOOK_IDS) {
+    assert.equal(lensTone('origin', look), legendFor('origin', look).dots![0]!.colour);
+    const drop = legendFor('drop', look).bar!.stops;
+    assert.equal(lensTone('drop', look), drop[Math.floor(drop.length / 2)]![0]);
+  }
 });
 
 test('the cavernoma is always a station word; a record of words is read as the deck wrote it', () => {
