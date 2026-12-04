@@ -2096,13 +2096,14 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<30 cm/s(?![\\w/])"],
   },
-  "velocity.lt-9-cms": {
-    text: "<9 cm/s", value: 9, unit: "cm/s",
-    means: "Read in the talks as: “nous blood directly into the systemic circulation. The model calls any velocity <9 cm/s stasis, and the stagnant-flow warning appears. Sl”.",
+  "velocity.lt-5-cms": {
+    text: "<5 cm/s", value: 5, unit: "cm/s",
+    means: "The model's stasis cut (engine FLOW_CUTS.stasis): a main portal vein under it reads Stasis and the warning appears; "
+      + "from it to 15 cm/s it reads Slow (Mohammad, 4 Dec 2026).",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.13", quote: null },
     check: 'unchecked',
     scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<9 cm/s(?![\\w/])"],
+    guard: ["(?<![\\w.,<>≥≤])<5 cm/s(?![\\w/])"],
   },
   "velocity.lt-90-cms": {
     text: "<90 cm/s", value: 90, unit: "cm/s",

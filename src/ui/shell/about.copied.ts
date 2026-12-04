@@ -493,7 +493,7 @@ const ABOUT_DATA: Page = {
              "class": ""
             },
             "k": [
-             "{fact:velocity.lt-9-cms} (stasis)"
+             "{fact:velocity.lt-5-cms} (stasis)"
             ]
            },
            {

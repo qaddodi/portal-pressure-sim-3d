@@ -5,8 +5,8 @@
 export const FLOW_CUTS = Object.freeze({
   none: 1,          // cm/s: under it a vein carries no detectable flow
   stentNone: 2,     // cm/s: under it a stent is occluded
-  stasis: 9,        // cm/s: from "none" up to here, flow is stasis
-  stasisOff: 12,    // cm/s: the stasis event clears only above it, so a value hovering at 9 does not flicker it
+  stasis: 5,        // cm/s: from "none" up to here, flow is stasis (near-zero); from here up it is slow (Mohammad, 4 Dec 2026: 8.5 cm/s in the left portal vein after a TIPS reads "Slow", not "Stasis"; his pick, under 5)
+  stasisOff: 7,     // cm/s: the stasis event clears only above it, so a value hovering at 5 does not flicker it
   reversedQ: 0.12,  // mL/s: a backward flow smaller than this (or than reversedRel of the vessel's healthy flow, if that is more) is not reversal
   reversedRel: 0.02,
   reversedThrough: 0.03,   // a stretch of a cut vein (topology.js JUNCTION_ROWS) is not reversed while its backward flow is under this share of the flow through the vein (the vein's busiest stretch): near-stagnant beside a TIPS that carries 25 mL/s

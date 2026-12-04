@@ -1005,7 +1005,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 5,
+   "events": 6,
    "medicines": 2
   }
  },
@@ -1245,7 +1245,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 10,
+   "events": 9,
    "medicines": 3
   }
  },

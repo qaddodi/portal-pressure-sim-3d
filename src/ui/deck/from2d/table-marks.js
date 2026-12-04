@@ -96,7 +96,7 @@ export const RATE = {
   plt: (v) => (v < 100 ? T_hi_Severe : v < 150 ? T_mid_Low : T_ok_Normal),
   // (A flow that reads 0.0 is no flow, as with a clotted portal vein: it has no direction.)
   pvFlow: (v) => (v < 0 ? T_hi_Hepatofugal : v === 0 ? T_hi_No_flow : T_null_Hepatopetal),
-  // Main portal vein velocity on Doppler: 15 cm/s or more normal, slower is slow, under 9 either way stasis (as the Doppler tool's judgeFlow), backward past -9 reversed.
+  // Main portal vein velocity on Doppler: 15 cm/s or more normal, slower is slow, under FLOW_CUTS.stasis either way stasis (as the Doppler tool's judgeFlow), backward past it reversed.
   pvVel: (v) => (v <= -FLOW_CUTS.stasis ? T_hi_Reversed : v < FLOW_CUTS.stasis ? T_hi_Stasis : v < 15 ? T_mid_Slow : T_ok_Normal),
   liver: (v) => (v <= FLOW_CUTS.liverSevere ? T_hi_Severe : v <= FLOW_CUTS.liverLow ? T_mid_Low : T_ok_Normal),
   shunt: (v) => (v >= FLOW_CUTS.shuntLarge ? T_hi_Large : v >= FLOW_CUTS.shuntModerate ? T_mid_Moderate : T_ok_Small),
@@ -303,7 +303,7 @@ export const fpv = (k, f) => (k === 'ivc' ? f.ivc ?? f.ra : k === 'res' ? f.rih 
 export function dirAbs(k, f) {
   const v = atShown(k, fpv(k, f));
   if (RAW[k]) return v > RAW[k][1] ? 2 : v > RAW[k][0] ? 1 : 0;
-  // Portal flow: reduced under 0.9 L/min; stasis (under 9 cm/s) or reversed is past the red line; above the fasting range after a meal or a TIPS.
+  // Portal flow: reduced under 0.9 L/min; stasis (under FLOW_CUTS.stasis) or reversed is past the red line; above the fasting range after a meal or a TIPS.
   if (k === 'pvFlow') return v < -0.02 || (f.pvVel != null && Math.abs(f.pvVel) < FLOW_CUTS.stasis && v < 0.9) ? -2 : v < 0.9 ? -1 : v > 1.3 ? 1 : 0;   // (stasis in the trunk is not stasis of the portal flow when a cavernoma carries it)
   if (k === 'asc') return v < NO_ASC ? 0 : rateOf(k, f)[0] === 'hi' ? 2 : 1;
   // Output and volume: only a low one is flagged (↓↓); a high one is information, as its tile's gray reads it, like a slow heart rate.

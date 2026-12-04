@@ -1,6 +1,7 @@
 // Copied from the 2D app at b3058ef3 (dock.js TILES and GROUPS). Kept here since 28 Nov 2026: edit this file directly.
 import { TILE } from '../../deck/from2d/table-marks.js';
 import { wallShare, WALL_MEANING } from '../../../engine/hales/portal/wall-read.js';
+import { FLOW_CUTS } from '../../../engine/hales/portal/flow-cuts.js';
 import { HVPG_CUTS, PPG_CUTS, PV_CUTS, hvpgSev, ppgSev, pvSev, HVPG_WORDS, PPG_WORDS, PV_WORDS } from '../../../engine/hales/portal/pressure-cuts.js';
 // (dock.js read the measured HVPG from its store; here the tile reads the app's own record itself, so its value never depends on which module was imported first: review 3 Dec, CH-15)
 import { useMeasured } from '../hidden.ts';
@@ -28,8 +29,8 @@ export const TILES = [
   // instantaneous velocity across the 15 cm/s cut-off even in a healthy patient.
   { id: 'pvflow', ...fromTile('pvFlow'), group: 'flow', k: 'Portal flow', ks: 'PV flow', why: 'pvFlow', v: (m) => m.pvFlowMean ?? m.pvFlow,
     scale: [-0.6, 2], ticks: [0, 0.9],
-    st: (v, m) => (v < -0.02 ? 'critical' : Math.abs(vel(m)) < 9 ? 'danger' : v < 0.9 || Math.abs(vel(m)) < 15 ? 'caution' : 'ok'),
-    s: (v, m) => (v < -0.02 ? 'Reversed' : Math.abs(vel(m)) < 9 ? 'Stasis' : v < 0.9 ? 'Reduced' : Math.abs(vel(m)) < 15 ? 'Slow' : 'Normal') },
+    st: (v, m) => (v < -0.02 ? 'critical' : Math.abs(vel(m)) < FLOW_CUTS.stasis ? 'danger' : v < 0.9 || Math.abs(vel(m)) < 15 ? 'caution' : 'ok'),
+    s: (v, m) => (v < -0.02 ? 'Reversed' : Math.abs(vel(m)) < FLOW_CUTS.stasis ? 'Stasis' : v < 0.9 ? 'Reduced' : Math.abs(vel(m)) < 15 ? 'Slow' : 'Normal') },
   { id: 'liver', ...fromTile('liver'), group: 'flow', hideKey: 'model', k: 'Liver flow vs healthy', ks: 'Liver flow', why: 'sinFlow', v: (m) => m.liverPerfPct,
     scale: [0, 150], ticks: [55, 75],
     st: (v) => (v > 75 ? 'ok' : v > 55 ? 'caution' : 'danger'), s: (v) => (v > 75 ? 'Normal' : v > 55 ? 'Low' : 'Severe') },

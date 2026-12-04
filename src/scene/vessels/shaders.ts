@@ -16,6 +16,7 @@ import { CIRC_EASE_PER_WIDTH } from '../circuit/width.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { VEIL_DECL } from '../organ-veil/glsl.ts';
 import { WEDGE_GLSL } from './wedge-glsl.ts';
+import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 import { CHEV, CHEVRON_GLSL } from '../blood/chevron-glsl.ts';
 import { QUIET_BACK } from '../camera/quiet.ts';
 import { CEL_STYLE } from '../cel-style.ts';
@@ -747,11 +748,11 @@ void main() {
     vel = meanVelocity(td.g, dmm);
   }
 
-  // stagnant blood in a big vein: slow, but not none (FLOW_CUTS none 1, stasis 9 cm/s), drifts as smoke. OFF by default (vessel-object.ts smokeOn 0, setSmoke(true) for a slide that asks for stasis): inside a tube there
+  // stagnant blood in a big vein: slow, but not none (FLOW_CUTS none and stasis, read from the engine), drifts as smoke. OFF by default (vessel-object.ts smokeOn 0, setSmoke(true) for a slide that asks for stasis): inside a tube there
   // are only the three flat tones and the flow heads, never blobs. When on, the smoke is flat patches of one tone with a hard edge, never a soft cloud.
-  if (smokeOn > 0.5 && useData > 0.5 && dmm > 5.0 && abs(vel) > 1.0 && abs(vel) < 9.0) {
+  if (smokeOn > 0.5 && useData > 0.5 && dmm > 5.0 && abs(vel) > ${F(FLOW_CUTS.none)} && abs(vel) < ${F(FLOW_CUTS.stasis)}) {
     float nz = nzD;   // (and its derivative fwNz: taken at the top of main)
-    float amt = (1.0 - smoothstep(1.0, 9.0, abs(vel))) * 0.5 + 0.12;
+    float amt = (1.0 - smoothstep(${F(FLOW_CUTS.none)}, ${F(FLOW_CUTS.stasis)}, abs(vel))) * 0.5 + 0.12;
     float nzW = max(fwNz * 0.75, 1e-3);
     c = mix(c, mix(base, vec3(lum(base) > 0.5 ? 0.15 : 0.92), 0.5), smoothstep(0.62 - amt - nzW, 0.62 - amt + nzW, nz) * 0.3);
   }
