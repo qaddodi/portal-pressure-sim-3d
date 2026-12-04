@@ -56,7 +56,7 @@ const VARICES_DATA: CopiedDeck = {
   ],
   [
    "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
-   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg}: either meets the response rule, {fact:nsbb.response}, a good response, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
+   "Much lower, not gone: the fall meets the response rule, {fact:nsbb.response}, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
   ],
   [
    "What prevents a first variceal bleed in a patient with large varices, and what prevents rebleeding?",
@@ -194,7 +194,7 @@ const VARICES_DATA: CopiedDeck = {
      "hvpg",
      "varix"
     ],
-    "title": "HVPG and varix over the days"
+    "title": "HVPG and varix over six months"
    },
    "data": "tiles",
    "tiles": [
@@ -272,9 +272,9 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Varices",
    "site": "sin",
-   "title": "Gastric varices bleed less often than esophageal ones, but harder",
+   "title": "GOV1 follow the esophageal varices; fundal varices drain elsewhere",
    "line": "Gastric varices continue the esophageal ones down the lesser curve (GOV1) or reach the fundus (GOV2 and IGV1); IGV2 lie elsewhere in the stomach. Fundal varices drain through a gastrorenal shunt to the left renal vein.",
-   "notes": "GOV1 are managed like esophageal varices. Fundal varices bleed less often but more severely. Treatment of a bleeding fundal varix is cyanoacrylate injection or a TIPS, with or without embolization; balloon-occluded retrograde transvenous obliteration (BRTO) is used where available (Baveno VIII; AASLD 2024).",
+   "notes": "GOV1 are managed like esophageal varices. A bleeding fundal varix is treated with cyanoacrylate, then a TIPS, with or without embolization, as soon as possible; balloon-occluded retrograde transvenous obliteration (BRTO) is an alternative when a TIPS is contraindicated (Baveno VIII 5.41). AASLD 2024 adds that fundal varices bleed less often than esophageal ones but more severely.",
    "ask": [
     "Which gastric varices are managed like esophageal varices?",
     "GOV1, which continue along the lesser curve."
@@ -421,8 +421,8 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "After a bleed, an NSBB with band ligation prevents rebleeding",
-   "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
-   "notes": "This is secondary prophylaxis (Baveno VIII; AASLD 2024).",
+   "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII 4.8, 5.31).",
+   "notes": "This is secondary prophylaxis (Baveno VIII 4.8; AASLD 2024).",
    "ask": [
     "How is a second variceal bleed prevented?",
     "An NSBB with band ligation; a TIPS if it bleeds again or the first bleed was high-risk."

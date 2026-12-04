@@ -190,7 +190,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "kicker": "Nonselective beta-blocker",
    "site": "sin",
    "title": "Carvedilol also lowers intrahepatic resistance",
-   "line": "Carvedilol’s α1 blockade is thought to lower sinusoidal tone: the HVPG falls further, from {hvpg@target} to {hvpg}, and the blood pressure to {map}. Reduce the dose if systolic BP stays {fact:carvedilol.hold.sbp}. A response is {fact:nsbb.response}.",
+   "line": "Carvedilol’s α1 blockade is thought to lower sinusoidal tone: the HVPG falls further, from {hvpg@target} to {hvpg}, and the blood pressure to {map}. Reduce or stop it if systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, or with HRS-AKI. A response is {fact:nsbb.response}.",
    "notes": "Carvedilol {fact:carvedilol.dose-6p25-to-12p5-mgday}. Its α1 blockade relaxes activated, contractile hepatic stellate cells and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol and achieves a protective fall in about half of propranolol nonresponders. Baveno VIII recommends a nonselective beta-blocker, preferably carvedilol, in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation. In PREDESCI, 201 patients with compensated cirrhosis and CSPH took a beta-blocker (propranolol, or carvedilol by their response to propranolol) or placebo; decompensation or death occurred in 16% versus 27% (hazard ratio 0.51), driven mostly by less ascites. Monitor blood pressure, especially with ascites. Both levers move: portal inflow falls as well, as with propranolol. PREDESCI is Villanueva, Lancet 2019.",
    "ask": [
     "Why does carvedilol lower HVPG more than propranolol?",

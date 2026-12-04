@@ -81,7 +81,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "Hepatitis C cured",
    "site": "sin",
    "title": "Hepatitis C cirrhosis with CSPH, before treatment",
-   "vignette": "A 52-year-old man with hepatitis C cirrhosis, diagnosed at blood donation, starts sofosbuvir and velpatasvir. He feels well and has never had ascites or bleeding.",
+   "vignette": "A 52-year-old man with hepatitis C cirrhosis, diagnosed at blood donation, starts sofosbuvir-velpatasvir. He feels well and has never had ascites or bleeding.",
    "line": "His liver stiffness (LSM) of {lsm} is below the {fact:lsm.below-25-kpa} that rules CSPH in by stiffness alone; with platelets of {plt}, CSPH is likely but not ruled in. ANTICIPATE can still call CSPH, and the HVPG of {hvpg} confirms it, so carvedilol starts with the antivirals.",
    "notes": "Curing hepatitis C does not lower the portal pressure at once. In the indeterminate zone between 15 and 25 kPa, Baveno VIII calls CSPH present when a validated model such as ANTICIPATE puts its probability at {fact:anticipate.ormore-75-pct} or more. Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.",
    "ask": [
@@ -269,7 +269,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "Hepatitis C cured",
    "site": "sin",
    "title": "With CSPH resolved, carvedilol may be stopped",
-   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): the portal hypertension has resolved, so carvedilol may be stopped. HCC surveillance continues.",
+   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved, though the HVPG is not normal, so carvedilol may be stopped. HCC surveillance continues.",
    "notes": "Source: Baveno VIII 3.14, 7.15 to 7.19. After etiologic treatment CSPH can persist and should be reassessed (3.14b). Carvedilol may be stopped only if the resolution is confirmed (7.18, weak): by the HVPG, as his chart does (7.16), or by an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} (7.19). His LSM and SSM do not meet those cut-offs, so the HVPG alone decides. The same 7.19 cut-offs rule CSPH out after cure; the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug (7.17). Statements 7.15 to 7.19 are written for recompensated patients; he was never decompensated, so the chart applies by extension, under 3.14b. The model shows him off carvedilol throughout.",
    "ask": [
     "His LSM is 12 kPa and his SSM 30 kPa. Can carvedilol be stopped?",
@@ -527,7 +527,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Where each patient started decides where they end",
-   "line": "Two years on, the woman who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The alcohol patient, one year in, sits at {hvpg@alcohol}, on the line.",
+   "line": "Two years on, the woman who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The man with alcohol-associated cirrhosis, one year in, sits at {hvpg@alcohol}, on the line.",
    "chartFoot": [
     "* Dotted: the second year, projected by the model at the first year’s rate; no slide shows it.",
     "LSM is liver stiffness in kPa, Plt platelets in ×10³/µL. All four are off carvedilol."
@@ -535,7 +535,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "notes": "The four patients on one chart, the HVPG over two years against the CSPH line. The 1 and 2 year values stand on the lines, and the key gives the HVPG, the LSM and the platelet count before treatment, at 1 year and at 2 years, the patient with the highest pressure first. The hepatitis C patients are the deck’s own slides. The MASLD and alcohol patients have one year in the deck; their second year is the model with fibrosis regressing at the same pace as in the first. Patients vary far more than the model does, and the pressure can stop falling. The patient who starts highest continues carvedilol.",
    "ask": [
     "Which patients still have CSPH, and why?",
-    "The woman who started at 14.3 mmHg: cure lowered her HVPG only to 10.5 mmHg (≥10). The alcohol patient is also at 10.0 mmHg after a year of abstinence."
+    "The woman who started at 14.3 mmHg: cure lowered her HVPG only to 10.5 mmHg (≥10). The man with alcohol-associated cirrhosis is also at 10.0 mmHg after a year of abstinence."
    ]
   },
   {

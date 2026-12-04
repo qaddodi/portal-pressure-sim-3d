@@ -193,7 +193,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Every shunt, spontaneous or placed, trades a lower gradient for blood that reaches the brain uncleared. Treat the precipitant and the drugs first.',
   },
   recompensation: {
-    csph: 'He drinks eight drinks a day and has CSPH. Baveno VIII would start carvedilol now; we hold it to show the natural history.',
+    csph: 'He has about eight drinks a day and CSPH. Baveno VIII would start carvedilol now; we hold it to show the natural history.',
     'path-ladder': 'He is at the second of four stages. Ascites would move him to the third; recompensation is the way back.',
     ascites: 'A year of drinking: the HVPG rises, the albumin falls, and ascites arrives. That is his first decompensating event.',
     diuretics: 'Spironolactone, furosemide and moderate sodium restriction control it within a month.',

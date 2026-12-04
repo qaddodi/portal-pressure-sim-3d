@@ -214,7 +214,7 @@ export function bootPromotion(doc: Document = document, win: Window = window): v
       ].join('\n');
       await session.add([{ name: 'README.txt', data: enc.encode(readme) }]);
       await session.finish(stop ? 'stopped' : 'finished');
-      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${session.names().filter((n) => n.endsWith('.jpg')).length} pictures. Tap Save.${notes.length ? ` ${notes.join('; ')}` : ''}`;
+      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${session.names().filter((n) => n.endsWith('.jpg')).length} pictures. Choose Save.${notes.length ? ` ${notes.join('; ')}` : ''}`;
       // (no zip is made here: the delivery makes each from storage when it is saved, so the page never holds the whole of it)
       deliver.offer(session, zipName, at, () => { void session.saved(); });
     } catch (e) { status.textContent = `The pictures could not be made: ${String((e as Error)?.message ?? e)}`; }

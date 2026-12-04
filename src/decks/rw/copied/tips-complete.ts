@@ -193,7 +193,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     "kind": "criteria",
     "title": "Preemptive TIPS",
     "short": "Preemptive",
-    "lead": "One of the first three, and the last row.",
+    "lead": "One of the first three; the last row is whom the trials enrolled.",
     "rule": "Baveno VIII 5.31, 5.33",
     "rows": [
      {
@@ -214,7 +214,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
       "note": "not given"
      },
      {
-      "text": "Also creatinine {fact:creatinine.lt-3-mgdl} and no heart failure",
+      "text": "Trials enrolled: creatinine {fact:creatinine.lt-3-mgdl}, no heart failure",
       "note": "1.1, none"
      }
     ],
@@ -497,7 +497,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves more sinusoidal flow in a less fibrotic liver",
-     "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A more fibrotic liver keeps less flow."
+     "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
     },
     {
      "label": "This liver",
@@ -519,14 +519,14 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves less sinusoidal flow in a more fibrotic liver",
-     "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow."
+     "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
     }
    ],
    "kicker": "Before the stent",
    "site": "sin",
    "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
-   "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ.",
+   "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
+   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: patients with a MELD score of 18 or more are in general poor candidates for TIPS for ascites, advanced age, cardiopulmonary insufficiency and sarcopenia predispose to complications and encephalopathy, and the survival benefit is largest in patients with a low MELD score; those with liver dysfunction that precludes TIPS are considered for transplant. Baveno VIII 5.33 points the other way for a bleed that meets the preemptive criteria, because there the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ.",
    "ask": [
     "Why does the same stent leave less flow in a more fibrotic liver?",
     "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
@@ -635,7 +635,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Past overt encephalopathy: decide case by case, do not refuse",
    "cite": "Baveno VIII 6.14 to 6.16",
-   "line": "Baveno VIII asks for the decision to be individualized: her encephalopathy history and medicines are reviewed, and rifaximin is considered before the stent. The model's encephalopathy index with the stent is {he}.",
+   "line": "Baveno VIII asks for the decision to be individualized: her encephalopathy history and medicines are reviewed, and rifaximin is considered before the stent. The model's HE risk with the stent is {he}.",
    "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",
    "ask": [
     "Is a past episode of overt encephalopathy an absolute contraindication to an elective TIPS?",

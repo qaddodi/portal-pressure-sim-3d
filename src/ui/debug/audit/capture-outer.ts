@@ -150,7 +150,7 @@ export function addCaptureControls(k: OuterKit): void {
       await sess.add(extra);
       await sess.finish(stop ? 'stopped' : 'finished');
       const pictures = sess.names().filter((n) => /\.(jpg|png)$/.test(n) && !n.endsWith('contact-sheet.png')).length;
-      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures in ${ids.length} size${ids.length > 1 ? 's' : ''}. Tap Save.${notes.length ? ` ${notes.join('; ')}` : ''}`;
+      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures in ${ids.length} size${ids.length > 1 ? 's' : ''}. Choose Save.${notes.length ? ` ${notes.join('; ')}` : ''}`;
       // (no zip is made here: the delivery makes each from storage when it is saved, so the page never holds the whole of it)
       deliver.offer(sess, zipName, at, () => { void sess.saved(); });
     } catch (e) { status.textContent = `Capture failed: ${String((e as Error)?.message ?? e)}`; }

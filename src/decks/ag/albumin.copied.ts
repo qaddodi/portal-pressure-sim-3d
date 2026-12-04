@@ -29,7 +29,7 @@ const ALBUMIN_DATA: CopiedDeck = {
   ],
   [
    "How much albumin goes with a large-volume paracentesis of {fact:albumin.gt-5-l}?",
-   "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about {fact:albumin.dose-36-to-48-g} after a 6 L tap."
+   "{fact:albumin.lvp.dose} for every liter of ascites removed, which is about {fact:albumin.dose-36-to-48-g} after a 6 L paracentesis."
   ],
   [
    "What albumin dose goes with antibiotics for SBP?",
@@ -268,7 +268,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "delta": "tap",
    "kicker": "Long-term albumin",
    "site": "sin",
-   "title": "MACHT added midodrine to albumin and found no difference",
+   "title": "In MACHT, midodrine plus albumin did no better than placebo",
    "line": "MACHT gave patients with ascites on the transplant list midodrine plus albumin or placebo. Complications and 1-year mortality did not differ.",
    "notes": "MACHT (Solà, J Hepatol 2018) randomized 196 patients, double blind, to midodrine {fact:midodrine.dose-15-to-30-mg} a day plus albumin {fact:albumin.dose-40-g} every {fact:interval.every-15-days}, or to placebos, for up to a year. The complications counted were renal failure, hyponatremia, infection, hepatic encephalopathy and gastrointestinal bleeding (P = 0.402); for 1-year mortality P = 0.527. The abstract gives no result per arm, so the card shows none. This regimen is not Baveno VIII 6.10, which concerns albumin alone when a TIPS is not possible.",
    "ask": [

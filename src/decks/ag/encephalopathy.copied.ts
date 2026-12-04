@@ -524,7 +524,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A wider stent lowers the PSG and diverts more sinusoidal flow",
    "line": "At 8 mm the portosystemic gradient (PSG) is {ppg}, under its target ({fact:psg.target|pill}), and sinusoidal flow is {liver} of normal.",
-   "notes": "Each point is the same patient with a stent of that diameter: the PSG and the hepatic sinusoidal flow fall as the diameter increases. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's encephalopathy index rises with the diameter too, though it is High at every diameter here, so this chart shows the sinusoidal flow, which shows the change more clearly. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
+   "notes": "Each point is the same patient with a stent of that diameter: the PSG and the hepatic sinusoidal flow fall as the diameter increases. Baveno VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). The model's HE risk rises with the diameter too, though it is High at every diameter here, so this chart shows the sinusoidal flow, which shows the change more clearly. The ring is the 8 mm stent. (Baveno VIII 6.5.)",
    "ask": [
     "An 8 mm stent brings the PSG {fact:psg.target}. Why not dilate it to 12 mm?",
     "The PSG is already under its target. A wider stent lowers it slightly more and diverts more hepatic flow, with more HE."

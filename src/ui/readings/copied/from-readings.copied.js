@@ -295,7 +295,7 @@ export function createFromReadings(ctx) {
     return h('div', { class: 'fr-review' },
       h('div', { class: 'fr-prog', role: 'img', 'aria-label': `Step ${STEPS.length + 1} of ${STEPS.length + 1}` }, [...STEPS, null].map(() => h('i', { class: 'on' }))),
       h('p', { class: 'fr-q' }, 'Your readings'),
-      h('p', { class: 'fr-small' }, have ? `${have} of ${total} entered. Tap one to change it. What is not entered stays unknown, and the search never fills it in.` : 'Nothing entered yet. Tap a reading below to add it.'),
+      h('p', { class: 'fr-small' }, have ? `${have} of ${total} entered. Choose one to change it. What is not entered stays unknown, and the search never fills it in.` : 'Nothing entered yet. Choose a reading below to add it.'),
       groups,
       notes(res),
       missing.length ? h('div', { class: 'fr-miss' }, h('p', { class: 'fr-sub' }, 'Not entered: tap to add'), h('div', { class: 'fr-chips' }, missing.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'review') }, READINGS[k].short)))) : null,

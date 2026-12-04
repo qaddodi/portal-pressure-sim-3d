@@ -221,7 +221,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
     "title": "Screening endoscopy",
     "short": "Screening EGD",
     "lead": "It depends on NSBB use.",
-    "rule": "Baveno VIII 3.18, 3.19",
+    "rule": "Baveno VIII 3.18, 3.19, 1.19",
     "rows": [
      {
       "text": "**On carvedilol**: no screening endoscopy",
@@ -451,7 +451,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a bleed, carvedilol and EVL go together",
    "line": "The bleeding source was esophageal varices. Baveno VIII makes carvedilol with endoscopic variceal ligation (EVL) first-line, even if she took carvedilol before. Three sessions shrink the varices to {varix}.",
-   "caveat": "Her systolic pressure is borderline. Only a persistent systolic {fact:carvedilol.hold.sbp} holds carvedilol, so she stays on a low dose.",
+   "caveat": "Her systolic pressure is borderline. Only a persistent systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI, holds carvedilol, so she stays on a low dose.",
    "notes": "Source: Baveno VIII 4.8, 4.10; AASLD 2024. This rebleeding prevention is a strong recommendation (4.8). Her ascites is a second decompensating event, so the chart also lights that TIPS and liver transplant may be considered (4.10, weak). EVL obliterates the varix and carvedilol lowers the portal pressure that refills it. A patient who cannot receive one of the two continues the other (4.9).",
    "ask": [
     "A woman on carvedilol bleeds from esophageal varices. Do you stop the carvedilol?",
@@ -645,7 +645,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "One drug, from CSPH to recompensation",
-   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI; stop it once CSPH has resolved.",
+   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a persistent systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI; stop it once CSPH has resolved.",
    "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the portosystemic gradient (PSG) to {fact:psg.target} can replace it. After recompensation it stops only when an HVPG {fact:hvpg.lt-10-mmhg} off the drug, or a low LSM, shows that CSPH has resolved.",
    "ask": [
     "Which three findings hold carvedilol in decompensated cirrhosis?",

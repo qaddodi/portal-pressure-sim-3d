@@ -172,7 +172,7 @@ export function bootStress(doc: Document = document, win: Window = window): void
       await session.finish(stop ? 'stopped' : 'finished');
       show(total, true);
       const pictures = session.names().filter((n) => /\.(jpg|png)$/.test(n)).length;
-      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures and the report. Tap Save.${why.length ? ` ${why.join('; ')}` : ''}`;
+      status.textContent = `${stop ? 'Stopped. ' : 'Done. '}${pictures} pictures and the report. Choose Save.${why.length ? ` ${why.join('; ')}` : ''}`;
       deliver.offer(session, zipName, at, () => { void session!.saved(); });
     } catch (e) { status.textContent = `The stress capture failed: ${String((e as Error)?.message ?? e)}`; }
     finally { running = false; go.disabled = false; }

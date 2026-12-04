@@ -147,7 +147,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     long: 'Suppose his ascites keeps coming back and he cannot have a TIPS. Long-term albumin may improve ascites control; it is a weak recommendation.',
     path: 'For recurrent or refractory ascites the algorithm says TIPS. When a TIPS is not possible, long-term albumin, while transplant is discussed.',
     answer: 'ANSWER gave weekly albumin to patients with uncomplicated ascites on diuretics, in Italy, for up to {fact:diuretics.upto-18-months}, and counted deaths.',
-    macht: 'MACHT added midodrine to albumin in patients listed for transplant. Complications and one-year mortality did not differ.',
+    macht: 'MACHT gave midodrine plus albumin or placebo to patients listed for transplant. Complications and one-year mortality did not differ.',
     attire: 'A low serum albumin is not an indication by itself. ATTIRE infused hospitalized patients to 3.0 g/dL and outcomes did not change.',
     terli: 'Now suppose HRS-AKI. Terlipressin constricts the splanchnic arteries: the MAP rises and the portal pressure falls.',
     'terli-alb': 'Albumin expands the circulating volume while terlipressin constricts. That is why they go together.',
@@ -170,7 +170,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     summary: 'Anticoagulate everyone, stent a short stenosis, shunt when no vein can be opened, and transplant when all of that fails.',
   },
   'cause-treated': {
-    before: 'Hepatitis C, starting sofosbuvir and velpatasvir. His LSM leaves him indeterminate, but his HVPG confirms CSPH, so carvedilol starts with the antivirals.',
+    before: 'Hepatitis C, starting sofosbuvir-velpatasvir. His LSM leaves him indeterminate, but his HVPG confirms CSPH, so carvedilol starts with the antivirals.',
     year1: 'A year after cure, the LSM, the platelets and the HVPG have all moved. The LSM falls first, with the inflammation, and overstates the regression.',
     year2: 'Off carvedilol, his HVPG is now {fact:hvpg.lt-10-mmhg}: CSPH has resolved, though the HVPG is not normal. His stiffness and platelets have not yet caught up.',
     'year2-lobule': 'The septa are thinner but still there. He was cirrhotic before cure, so HCC surveillance continues.',
@@ -247,7 +247,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     shunt: 'Most fundal varices drain through a gastrorenal shunt into the left renal vein. That shunt also takes portal blood away from the liver.',
     bleed: 'Treat it like any variceal bleed: vasoactive drug, ceftriaxone, restrictive transfusion, endoscopy within {fact:endoscopy.within-12-hours}.'
       + ' Carvedilol blunts her heart rate, so a normal pulse can hide a large bleed.',
-    gastric: 'A GOV2 or IGV1 bleed is a high-risk event. Cyanoacrylate, with or without EUS-guided coils, controls it; at Child–Pugh B 9 the algorithm leads to a preemptive TIPS.',
+    gastric: 'A GOV2 or IGV1 bleed is a high-risk event. Cyanoacrylate, with or without EUS-guided coils, controls it; a TIPS as soon as possible is the preferred next step.',
     tips: 'Glue controls the bleeding, and the TIPS prevents the next one. The PPG falls and the fundal varix shrinks.',
     brto: 'When a TIPS is not suitable and there is a gastrorenal shunt,'
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein. The fundal varix closes, but the PPG rises, so repeat endoscopy.',
@@ -260,7 +260,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     eusglue: 'EUS-guided coils and cyanoacrylate obliterate the bleeding varix. Step through it with Next; the splenic vein is still blocked.',
     splenectomy: 'Glue treated the varix, not the cause. Splenectomy or partial splenic embolization decompresses the splenic bed, and the platelets rise.',
     relation: 'With the gastrorenal shunt open, the fundal varix grows with the HVPG. Close the shunt and the esophageal varix grows instead.',
-    summary: 'The class of the varix and the anatomy of its shunt decide the treatment. Glue stops the bleed; TIPS or BRTO prevents the next one; in splenic vein thrombosis, treat the spleen.',
+    summary: 'The class of the varix and the anatomy of its shunt decide the treatment. Glue stops the bleed; a TIPS prevents the next one, or BRTO when a TIPS is contraindicated; in splenic vein thrombosis, treat the spleen.',
   },
   sites: {
     overview: 'Follow the numbers from the splanchnic veins to the right atrium. Portal hypertension is named for where along that route the resistance sits.',
@@ -334,7 +334,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'y2-hvpg': 'We measured the HVPG as a study would: CSPH confirmed. In practice the LSM and platelets were enough.',
     carv: 'Carvedilol at CSPH prevents decompensation and improves survival. A fall of {fact:nsbb.response.primary} is a response.',
     ascites: 'Year 6: ascites despite carvedilol. That is his first decompensation; refer for transplant evaluation now.',
-    diuretics: 'Diuretics and sodium restriction control it. Keep carvedilol unless the systolic stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.',
+    diuretics: 'Diuretics and sodium restriction control it. Keep carvedilol unless the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops.',
     bleed: 'Year 8: a variceal bleed despite carvedilol. Vasoactive drug, ceftriaxone, banding. Ask the room what prevents the next one.',
     bands: 'Carvedilol plus banding to eradication. Banding takes the varix; carvedilol holds the pressure.',
     'path-secprop': 'The bleed is not his only decompensating event; he had ascites. So TIPS and transplant may be considered alongside carvedilol and banding.',

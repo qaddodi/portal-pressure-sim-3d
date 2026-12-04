@@ -29,7 +29,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
   ],
   [
    "Without an HVPG, what is accepted as enough to diagnose CSPH?",
-   "Clinical decompensation, gastroesophageal varices on endoscopy, or portosystemic collaterals or hepatofugal flow on imaging."
+   "Clinical decompensation, gastroesophageal varices on endoscopy, or portosystemic collaterals or hepatofugal flow on imaging; in compensated disease also an LSM {fact:lsm.rulein} (viral, alcohol-associated or non-obese MASLD), an SSM {fact:ssm.rulein} or ANTICIPATE {fact:anticipate.rulein} (Baveno VIII 1.16)."
   ]
  ],
  "slides": [
@@ -102,7 +102,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "kicker": "Upstream resistance",
    "site": "sin",
    "title": "Resistance upstream of the wedge raises the PPG but not the HVPG",
-   "line": "In another patient with CSPH, part of the resistance lies in the portal tracts. The HVPG is {hvpg}, as before. The PPG is {ppg}, against {ppg@ref}.",
+   "line": "In another patient with CSPH, part of the resistance lies in the portal tracts. The HVPG is {hvpg}, about the {hvpg@ref} of before. The PPG is {ppg}, against {ppg@ref}.",
    "notes": "Baveno VIII 2.5 and AASLD 2024 statement 5: in obese and MASLD-related cirrhosis the HVPG may underestimate the true portal pressure gradient, and an HVPG of {fact:hvpg.ormore-10-mmhg} or more still carries a higher risk of decompensation. The model puts the missing part of the resistance in the portal venules and the periportal fibrosis, upstream of the sinusoids that the wedged pressure reflects. That placement is the model's explanation, not a proven mechanism, and it overstates the effect: in patients the difference is smaller and varies. More of his portal blood bypasses the liver than in the first man, and the liver receives less of its normal flow, although the HVPG is the same. The BMI and the diabetes are in the case only; the model has neither.",
    "ask": [
     "Two men have an HVPG of 12 mmHg. One has a PPG of 14 mmHg and the other 16 mmHg. Which has resistance upstream of the wedge?",
@@ -223,7 +223,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The shunt decompresses varices but cuts liver perfusion",
    "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
-   "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers a clinic watches, and here they flatter him. The model's encephalopathy index, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
+   "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers a clinic watches, and here they flatter him. The model's HE risk, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
    "ask": [
     "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140,000/µL and recurrent encephalopathy. Is that reassuring?",
     "No. The same gradient can hide a shunt that spares the varices and the platelets while hepatic portal perfusion falls."

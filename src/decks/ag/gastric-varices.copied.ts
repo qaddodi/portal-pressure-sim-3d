@@ -181,8 +181,8 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "A fundal bleed is treated in two parallel phases",
-   "line": "An IGV1 bleed is high risk. EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control it; at Child–Pugh B 9 with no contraindication, the algorithm leads to a preemptive TIPS.",
-   "notes": "This is the gastric half of the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. A GOV2 bleed is high risk too, and either needs a team (5.39). Treatment has two phases that start in parallel, or as close together as possible: the acute phase stops the bleeding, and the definitive phase gives lasting control. EUS-guided coils are for experienced centers (5.40, a weak recommendation). TIPS, with or without embolization of the varix, as soon as possible is the preferred definitive treatment (5.41); a TIPS needs Child–Pugh C <14 (so A and B too), a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure; age alone is no bar, though the trials enrolled patients {fact:tips.preemptive.trial-age}. When a TIPS is contraindicated, transvenous obliteration, endoscopic (including EUS-guided) or surgical methods follow after a team discussion that weighs the anatomy and the bleeding site; a Child–Pugh score of 14 or 15, or heart failure, sends a patient there. The Child–Pugh score and fitness for TIPS are facts of the case, so the chart takes them from the slide: she is fit. The next slide carries out the TIPS. (Baveno VIII 5.39 to 5.41.)",
+   "line": "An IGV1 bleed is high risk. Coils with cyanoacrylate, or cyanoacrylate alone, control it; a TIPS as soon as possible, with or without embolization, is preferred (5.41).",
+   "notes": "This is the gastric half of the acute variceal bleeding algorithm of Baveno VIII (Fig. 3), lit for the patient on the slide. A GOV2 bleed is high risk too, and either needs a team (5.39). Treatment has two phases that start in parallel, or as close together as possible: the acute phase stops the bleeding, and the definitive phase gives lasting control. EUS-guided coils are for experienced centers (5.40, a weak recommendation). TIPS, with or without embolization of the varix, as soon as possible is the preferred definitive treatment (5.41); a TIPS needs Child–Pugh C <14 (so A and B too), a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure; age alone is no bar, though the trials enrolled patients {fact:tips.preemptive.trial-age}. It is not called preemptive: that word and its Child–Pugh and HVPG criteria (5.31) belong to esophageal and GOV1 bleeds. When a TIPS is contraindicated, transvenous obliteration, endoscopic (including EUS-guided) or surgical methods follow after a team discussion that weighs the anatomy and the bleeding site; a Child–Pugh score of 14 or 15, or heart failure, sends a patient there. The Child–Pugh score and fitness for TIPS are facts of the case, so the chart takes them from the slide: she is fit. The next slide carries out the TIPS. (Baveno VIII 5.39 to 5.41.)",
    "ask": [
     "A patient bleeds from an IGV1 varix and is Child–Pugh C 14. Does the chart send him to a TIPS?",
     "No. A TIPS needs Child–Pugh C <14, creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (trials enrolled patients {fact:tips.preemptive.trial-age}; age alone does not exclude a TIPS). Transvenous obliteration, endoscopic or surgical options follow after a team discussion."
@@ -203,7 +203,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    ],
    "tool": {
     "kind": "evgraph",
-    "title": "PPG and fundal varix after the stent"
+    "title": "PSG and fundal varix after the stent"
    },
    "data": "tiles",
    "tiles": [
@@ -222,13 +222,13 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "Cyanoacrylate stops the bleed, a TIPS prevents the next",
-   "line": "EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control the bleeding. A preemptive TIPS prevents rebleeding: the portosystemic gradient (PSG) falls to {ppg} and the fundal varix to {gv}.",
+   "line": "EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control the bleeding. A TIPS as soon as possible prevents rebleeding: the portosystemic gradient (PSG) falls to {ppg} and the fundal varix to {gv}.",
    "notes": "Source: Baveno VIII 5.40, 5.41. Baveno VIII: conventional cyanoacrylate injection and EUS-guided therapy achieve hemostasis about equally well; EUS-guided coils with cyanoacrylate may obliterate more varices and reduce late rebleeding in experienced centers. Embolizing the varix at the same time lowers rebleeding and encephalopathy (AASLD). The fundal varix has shrunk only a little because this slide reads it just after the TIPS: in the model a varix follows a falling gradient over weeks, not at once. Once the PSG is {fact:psg.target} the beta-blocker is not needed. The cost is portal perfusion of the liver, which is why HE follows some shunts.",
    "ask": [
     "After a TIPS that brings the PSG {fact:psg.target}, is a beta-blocker still needed?",
     "No. A beta-blocker is not required once a TIPS brings the PSG {fact:psg.target}."
    ],
-   "lineAhead": "EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control the bleeding. A preemptive TIPS will prevent rebleeding: the PSG and the fundal varix will fall."
+   "lineAhead": "EUS-guided coils with cyanoacrylate, or cyanoacrylate alone, control the bleeding. A TIPS as soon as possible will prevent rebleeding: the PSG and the fundal varix will fall."
   },
   {
    "id": "brto",
@@ -266,7 +266,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "After a bleed",
    "site": "sin",
    "title": "BRTO occludes the shunt from the left renal vein",
-   "line": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix is obliterated ({gv}), but the PPG rises to {ppg}. In some patients esophageal varices grow as the PPG rises; hers stay {varix} at this gradient, and repeat endoscopy follows.",
+   "line": "When a TIPS is contraindicated and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) closes it from the left renal vein: the varix is obliterated ({gv}), but the PPG rises to {ppg}. In some patients esophageal varices grow as the PPG rises; hers stay {varix} at this gradient, and repeat endoscopy follows.",
    "notes": "Source: Baveno VIII 5.41; AASLD 45. A balloon occludes the shunt, and sclerosant fills the fundal varix, so the shunt and the varices behind it thrombose. Baveno VIII keeps transvenous obliteration for patients in whom a TIPS is contraindicated, after a team discussion; AASLD 45 lists it with cyanoacrylate and TIPS as a first-line option, prefers retrograde obliteration when a TIPS is contraindicated, and favors it with HE, a MELD-Na >20 or a FIPS >0.92. A TIPS is favored instead with ascites, large esophageal varices or portal vein thrombosis, so for her, with ascites, BRTO is the second choice. The variants occlude the shunt differently: in classic BRTO the balloon stays inflated for hours while the sclerosant sets; plug-assisted retrograde transvenous obliteration (PARTO) leaves a vascular plug and coil-assisted retrograde transvenous obliteration (CARTO) leaves coils in the shunt, so no indwelling balloon is needed. Occluding the shunt can also worsen ascites. In case series esophageal varices worsen in about a third, over months to years; at her gradient the model's esophageal varix does not grow. The buttons compare the shunt open and closed.",
    "ask": [
     "A patient with HE bleeds from an IGV1 that drains through a gastrorenal shunt. Which treatment fits, and what do you watch for afterward?",
@@ -279,7 +279,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
     "label": "Gastrorenal shunt",
     "kind": "note"
    },
-   "lineAhead": "When a TIPS is not suitable and the varix drains through a suitable gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein: the varix will shrink, but the PPG will rise. In some patients esophageal varices grow as the PPG rises; repeat endoscopy follows."
+   "lineAhead": "When a TIPS is contraindicated and the varix drains through a gastrorenal shunt, balloon-occluded retrograde transvenous obliteration (BRTO) will close it from the left renal vein: the varix will shrink, but the PPG will rise. In some patients esophageal varices grow as the PPG rises; repeat endoscopy follows."
   },
   {
    "id": "parto",
@@ -687,7 +687,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Gastric varices: each treatment against its own starting point",
-   "line": "In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS or BRTO prevents the next. With isolated splenic vein thrombosis, coils with glue stop it and splenectomy removes the cause.",
+   "line": "In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS prevents the next, or BRTO when a TIPS is contraindicated. With isolated splenic vein thrombosis, coils with glue stop it and splenectomy removes the cause.",
    "notes": "The class of the varix and the anatomy of its shunt decide the treatment. GOV1 follow the esophageal rules. Cardiofundal varices are treated with an NSBB before a bleed; after one, BRTO is used when a TIPS is not suitable. The TIPS and BRTO rows show the trade-off: the TIPS lowers every pressure and diverts portal flow from the liver, so the HE risk rises; BRTO preserves that flow and lowers the risk, but the PPG and the esophageal varix rise. A normal liver with fundal varices points to splenic vein thrombosis.",
    "ask": [
     "Which treatment raises the portal pressure, and which lowers it?",

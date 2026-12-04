@@ -223,7 +223,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Spleen stiffness",
    "site": "sin",
    "title": "Spleen stiffness follows the portal pressure",
-   "line": "Her spleen stiffness (SSM) is {ssm}, with an HVPG of {hvpg}. With the 100 Hz probe, an SSM {fact:ssm.rulein|pill} rules CSPH in and {fact:ssm.spare|pill} spares screening endoscopy.",
+   "line": "Her spleen stiffness (SSM) is {ssm}. With the 100 Hz probe, {fact:ssm.rulein|pill} rules CSPH in; without an NSBB, {fact:ssm.spare|pill} spares screening EGD.",
    "notes": "The spleen drains through the splenic vein into the portal vein, so portal pressure itself distends the red pulp, and an encapsulated organ stiffens as it fills. Months of congestion add red-pulp hyperplasia and fibrosis, which keep the SSM high after the pressure falls. In the model, SSM is calculated from two inputs: splenic venous pressure minus intra-abdominal pressure (IAP), and spleen size. A normal spleen measures about 17 kPa, and her SSM falls in the indeterminate zone between the two cut-offs. Above an HVPG of about 10 mmHg, SSM follows the gradient more closely than LSM, and it is high in prehepatic and presinusoidal disease, where LSM is low. In the model, SSM falls within days of a TIPS, unlike LSM, and it falls on a beta-blocker; AASLD 2024 gives neither LSM nor SSM a role in monitoring the HVPG. Baveno VIII says SSM may improve the classification of CSPH (1.13); its rule-in holds in cACLD of any etiology (1.16c), and its rule-out of screening endoscopy applies to a patient who cannot take a nonselective beta-blocker (NSBB) (1.19). In recompensated cirrhosis, an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa} may rule CSPH out (7.19b). NICER combines LSM and SSM with the platelet count and the BMI (1.14). Older cut-offs, <21 and {fact:stiffness.gt-50-kpa}, came from the 50 Hz probe in viral hepatitis and do not apply to the 100 Hz probe. Drag Fibrosis to move her across the cut-offs.",
    "ask": [
     "Why does SSM stay high in portal vein thrombosis when LSM is normal?",
@@ -247,7 +247,7 @@ const STIFFNESS_DATA: CopiedDeck = {
     "zones": "first-visit",
     "key": [
      {
-      "text": "**Hatched:** can skip EGD",
+      "text": "**Hatched:** off an NSBB, can skip EGD",
       "swatch": "hatch"
      },
      "**Indeterminate:** ANTICIPATE {fact:anticipate.rulein} or SSM {fact:ssm.rulein} = CSPH",
@@ -472,7 +472,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Case 4",
    "site": "sin",
    "title": "Case 4: the BMI decides, not the LSM",
-   "line": "LSM is {lsm}, but the {fact:lsm.cutoff-25-kpa} rule needs a BMI <30. At a BMI of 36, a model that includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}), decides.",
+   "line": "LSM is {lsm}, but the {fact:lsm.cutoff-25-kpa} rule needs a BMI <30. At a BMI of 36, ANTICIPATE-NASH, which includes the BMI, or an SSM {fact:ssm.rulein} ({ssm}) decides.",
    "notes": "Besides MASLD with a BMI <30, the rule-in covers viral and alcohol-associated cirrhosis. The model Baveno VIII uses here is ANTICIPATE-NASH, built on LSM, platelet count and BMI. The LSM is nearly as high as in case 2, so check the etiology and BMI before applying the zones. The BMI limit applies to LSM only: with the 100 Hz probe the SSM rule-in holds at any BMI (1.16c), so his SSM by itself establishes CSPH. If either test establishes CSPH, carvedilol is started, as in case 2. (Baveno VIII 1.14, 1.16.)",
    "ask": [
     "Why does an LSM {fact:lsm.rulein} rule CSPH in for case 2 but not for case 4?",

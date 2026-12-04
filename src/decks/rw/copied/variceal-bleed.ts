@@ -303,7 +303,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "title": "Not recommended in variceal bleeding",
     "short": "Not in AVB",
     "ticks": false,
-    "lead": "Not recommended in acute variceal bleeding.",
+    "lead": "Each is avoided while the varix bleeds.",
     "rule": "Baveno VIII 5.25, 5.26, 5.28",
     "rows": [
      "No **factor VIIa** or **tranexamic acid**",
@@ -314,7 +314,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    },
    "kicker": "Volume",
    "site": "sin",
-   "title": "Standard hemostatic measures have no role in variceal bleeding",
+   "title": "Hemostatic drugs and clips are not first-line in variceal bleeding",
    "line": "Factor VIIa and tranexamic acid are not recommended, anticoagulants are held until the bleeding is controlled, and band ligation comes before clips or hemostatic powder.",
    "notes": "Baveno VIII 5.25 is the statement on recombinant factor VIIa and tranexamic acid in acute variceal bleeding (AVB) (strong recommendation, level 2). Under 5.26 an anticoagulant is restarted when the indication justifies it, with individualized timing. 5.28: hemoclips, over-the-scope clips, topical hemostatic agents and fibrin are not recommended as the first endoscopic treatment. Band ligation is (5.29, for esophageal varices and GOV1). Plasma and platelets are not given routinely either (5.23, 5.24, on the slide before).",
    "ask": [
@@ -490,7 +490,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Failure",
    "site": "sin",
    "title": "In a second patient, band ligation controls the bleed",
-   "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding before day 5 counts as treatment failure.",
+   "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding within {fact:rebleeding.within-5-days} counts as treatment failure.",
    "notes": "The first days after a variceal bleed carry the highest risk of rebleeding. Octreotide is continued for {fact:bleed.vasoactive.days} and ceftriaxone for up to {fact:ceftriaxone.upto-5-days} (AASLD 2024), and an NSBB is started when octreotide is stopped. Iron replacement is considered before discharge for anemia from blood loss (Baveno VIII 5.27). EVL is repeated {fact:bleed.evl.interval} until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Why is rebleeding on day 3 not counted as a new bleed?",
@@ -574,7 +574,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "delta": "controlled",
    "kicker": "Failure",
    "site": "sin",
-   "title": "Failure means uncontrolled bleeding or rebleeding by day 5",
+   "title": "Failure means uncontrolled bleeding or rebleeding within {fact:rebleeding.within-5-days}",
    "line": "Failure means bleeding that drugs and endoscopy do not control, or rebleeding within {fact:rebleeding.within-5-days}. Packed red cells and crystalloid are given: heart rate {hr}, blood pressure {map}.",
    "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death within {fact:interval.within-6-weeks}. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
    "ask": [

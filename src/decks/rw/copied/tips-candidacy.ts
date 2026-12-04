@@ -20,7 +20,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
   ],
   [
    "A woman with refractory ascites has a MELD of 22. Is she a candidate for an elective TIPS?",
-   "A poor one: a MELD ≥18 marks a poor outcome after TIPS. Evaluate her for liver transplant, with LVP and albumin meanwhile."
+   "A poor one: a high MELD argues against an elective TIPS. Evaluate her for liver transplant, with LVP and albumin meanwhile."
   ],
   [
    "In constrictive pericarditis with ascites, the PPG is 11 mmHg and the right atrial pressure 22 mmHg. Why is a TIPS the wrong first move?",
@@ -112,10 +112,10 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Does she get the same TIPS?",
    "tool": {
     "kind": "criteria",
-    "title": "Before a preemptive TIPS",
-    "short": "Also required",
-    "lead": "Beside the Child–Pugh criteria.",
-    "rule": "Baveno VIII 5.31",
+    "title": "Whom the preemptive TIPS trials enrolled",
+    "short": "Trials enrolled",
+    "lead": "Beside the Child–Pugh criteria, not counted as criteria.",
+    "rule": "The trials behind Baveno VIII 5.31",
     "rows": [
      {
       "text": "Age: the trials enrolled patients {fact:tips.preemptive.trial-age}",
@@ -136,7 +136,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Preemptive TIPS weighs kidney and heart, not age alone",
-   "line": "She qualifies on Child–Pugh, kidney and heart. Age alone does not exclude a TIPS, but the trials enrolled patients {fact:tips.preemptive.trial-age}, so for now she has carvedilol and banding. Her PPG is {ppg}.",
+   "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. Age alone does not exclude a TIPS, but the trials enrolled patients {fact:tips.preemptive.trial-age}, so for now she has carvedilol and banding. Her PPG is {ppg}.",
    "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; Baveno VIII sets no age limit (5.31 to 5.33; age above 75 is research question RA5.10). AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The trials' age range belongs to the preemptive TIPS and does not follow her into the next decision.",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
@@ -328,7 +328,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves more sinusoidal flow in a less fibrotic liver",
-     "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A more fibrotic liver keeps less flow."
+     "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
     },
     {
      "label": "This liver",
@@ -350,14 +350,14 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
      },
      "days": 60,
      "title": "The same stent leaves less sinusoidal flow in a more fibrotic liver",
-     "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow."
+     "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
     }
    ],
    "kicker": "The liver",
    "site": "sin",
    "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
-   "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an encephalopathy index of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The encephalopathy index is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide).",
+   "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
+   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide).",
    "ask": [
     "Why does the same stent leave less flow in a more fibrotic liver?",
     "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
@@ -390,7 +390,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "lead": "Each makes a poor result more likely.",
     "rows": [
      {
-      "text": "MELD score ≥18",
+      "text": "A high **MELD score**",
       "note": "MELD 22",
       "met": true,
       "lit": true
@@ -408,9 +408,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "The liver",
    "site": "sin",
-   "title": "For ascites, a MELD ≥18 marks a poor TIPS candidate",
+   "title": "A high MELD argues against an elective TIPS",
    "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his sinusoidal flow is only {liver} of normal.",
-   "notes": "AASLD 2021: patients with high MELD scores, 18 or more, are in general poor candidates for TIPS; advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy; patients with refractory ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria (Baveno VIII 5.33) the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ. Baveno VIII 6.4: TIPS and transplant are discussed together; 6.9: renal function is staged.",
+   "notes": "AASLD 2021: patients with high MELD scores, 18 or more, are in general poor candidates for TIPS (Baveno VIII sets no MELD threshold for TIPS; its only MELD 18 is the risk of post-banding ulcer bleeding, 5.47); advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy; patients with refractory ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria (Baveno VIII 5.33) the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ. Baveno VIII 6.4: TIPS and transplant are discussed together; 6.9: renal function is staged.",
    "ask": [
     "Why can the same MELD allow a preemptive TIPS and argue against an elective one?",
     "In a bleed that meets the criteria the stent saves lives and waiting is worse; in ascites the survival benefit is smaller and not urgent, and a failing liver is harmed by the lost portal perfusion."
@@ -543,7 +543,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Past overt encephalopathy is a reason to prepare, not to refuse",
    "cite": "Baveno VIII 6.14 to 6.16",
-   "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's encephalopathy index with the stent is {he}.",
+   "line": "Baveno VIII asks for her encephalopathy history and medicines to be reviewed, and for rifaximin to be considered before the stent. The model's HE risk with the stent is {he}.",
    "notes": "The review and the rifaximin are Baveno VIII 6.14 and 6.16, for an elective TIPS, and rifaximin is a strong recommendation; 6.15 adds that a past episode is not an absolute contraindication and that the decision is individualized. The card is the rifaximin trial, which enrolled patients scheduled for TIPS for ascites or to prevent rebleeding. A smaller stent also lowers the risk (6.5; AASLD 2021). If encephalopathy returns after the stent despite treatment, reducing or occluding it may be considered (6.17).",
    "ask": [
     "Is a past episode of overt encephalopathy an absolute contraindication to an elective TIPS?",

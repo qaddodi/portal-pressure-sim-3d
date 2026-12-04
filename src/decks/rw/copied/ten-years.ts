@@ -316,7 +316,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 6",
    "site": "sin",
    "title": "Add diuretics and less salt; continue carvedilol",
-   "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc}. Continue carvedilol unless systolic blood pressure stays {fact:carvedilol.hold.sbp} or HRS-AKI develops.",
+   "line": "Diuretics and less sodium reduce the ascites to {asc}. Keep carvedilol unless systolic stays {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI develops.",
    "notes": "Ascites with varices is a reason to keep carvedilol, not to stop it: Baveno VIII 4.4 recommends it to prevent a first bleed and to lower the risk of ascites complications. Carvedilol is also reduced or stopped for a MAP {fact:carvedilol.hold.map}, and restarted when these problems resolve. (Baveno VIII 4.4, 4.6.)",
    "ask": [
     "When is carvedilol reduced or stopped in a man with ascites?",

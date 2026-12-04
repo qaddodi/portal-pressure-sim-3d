@@ -424,7 +424,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      "asc"
     ],
     "keepTiles": true,
-    "title": "PPG and ascites over two months"
+    "title": "PSG and ascites over two months"
    },
    "data": "tiles",
    "tiles": [
