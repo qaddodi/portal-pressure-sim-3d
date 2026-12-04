@@ -26,6 +26,8 @@ export const FROZEN = [
   'tests/dup-blocks-baseline.json',  // lines per file inside a code block that also appears elsewhere under src/ (scripts/dup-blocks.mjs; review 3 Dec, CH-10)
   'scripts/lint-js-baseline.json',   // rule hits and long lines per once-skipped file (.js, .copied., .generated.): scripts/lint-rules.mjs legacyFile (review 3 Dec, CH-01)
   'scripts/lint-instrument-prefix.json', // an instrument's class prefixes in stylesheets outside its folder (rule instrument-prefix; docs/approved/instruments-own-look.md)
+  'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
+  'tests/type-in-code.json',       // off-ladder weights written in code and em font sizes per file (scripts/type-in-code.mjs; review 4 Dec, T-04)
 ];
 
 /** The trailer that lets a frozen file rise. */

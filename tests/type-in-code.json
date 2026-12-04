@@ -1,0 +1,50 @@
+{
+ "src/ui/bigtime/chart-head.css": {
+  "em": 1
+ },
+ "src/ui/charts/charts.css": {
+  "em": 8
+ },
+ "src/ui/charts/looks2d/chart-looks/allp.js": {
+  "weights": 1
+ },
+ "src/ui/charts/looks2d/chart-looks/shift.js": {
+  "weights": 1
+ },
+ "src/ui/charts/looks2d/chart-looks/talk.js": {
+  "weights": 4
+ },
+ "src/ui/charts/looks2d/chart-looks/time.js": {
+  "weights": 5
+ },
+ "src/ui/css3d-over-2d.css": {
+  "em": 2
+ },
+ "src/ui/deck-ui.css": {
+  "em": 1
+ },
+ "src/ui/humanized.css": {
+  "em": 1
+ },
+ "src/ui/shell/BuildPill.tsx": {
+  "weights": 1
+ },
+ "src/ui/styles/app-04-presenter.css": {
+  "em": 8
+ },
+ "src/ui/styles/app-05-presenter-cards.css": {
+  "em": 3
+ },
+ "src/ui/styles/app-06-plate.css": {
+  "em": 3
+ },
+ "src/ui/styles/app-11-deck-visuals.css": {
+  "em": 12
+ },
+ "src/ui/styles/guideline-sides.css": {
+  "em": 1
+ },
+ "src/ui/tests/doppler/doppler-card.css": {
+  "em": 1
+ }
+}

@@ -37,7 +37,7 @@ Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 
 - A second serif size or a serif on buttons, words and numbers.
 
 ## Never
-- Add a stylesheet that the walk in `tests/type-vocabulary.test.ts` skips, or weaken it. It finds every `src/**/*.css` we own (not `styles/`, `*.copied.*`, `*.generated.*`, debug, parity, perf) and the weights and tracking written in TS.
+- Add a stylesheet that the walk in `tests/type-vocabulary.test.ts` skips, or weaken it. It finds every `src/**/*.css` we own (not `styles/`, `*.copied.*`, `*.generated.*`, debug, parity, perf) and the chart weights and tracking written in TS (`weight:`, `ls:`). Weights written any other way in code (an inline font string, a style object's `fontWeight`, a chart look's `font: [w, size]` array in the `.js` looks, CSS in a string) and em font sizes in any stylesheet are counted per file by `scripts/type-in-code.mjs` against `tests/type-in-code.json`, which may only go down (4 Dec review, T-04).
 - Edit the 2D copy (`styles/`) to match: it keeps 2D's own values (700 in places, its trackings, 540 titles).
 - Take away the step numeral's 700, or the deck title's 540.
 
