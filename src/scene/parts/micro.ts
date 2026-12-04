@@ -75,6 +75,12 @@ export const microPart = scenePart<CelScene>()({
       if (this.disposed) return true;
       if (!this.micro) { this.microWhat = this.microSinus ? 'lobule constructor' : 'sinusoid constructor'; if (!this.microSinus) this.makeSinus(); else this.buildMicro(); }   // (one constructor a step)
       else if (!this.micro.sinus.shapeReady) { this.microWhat = 'sinusoid shapes'; this.micro.sinus.prepareShapeStep(); }
+      else if (!this.plateAsked) {
+        // (the first plate, the longest wait of the priming: 20 s or more of the worker's time on a phone, iPhone ?perf at 7c785a55, "micro primed" at 36.6 s for 2.1 s of steps.
+        //  Asked now, for the model as it is, so the worker paints beside the weld plan, the vessels, the tiles and the ink, not after them.
+        //  The tiles' own snap below still runs: a model that moved meanwhile asks its own plate, as ever)
+        this.plateAsked = true; this.microWhat = 'first plate asked'; this.snapMicroToModel(); this.micro.lobule.askFirstPlate();
+      }
       else if (this.micro.lobule.weldsWait) {
         // (the vessels are built once, welded, so they wait for the plan: ask for it if a person is waiting, and stand down; the job is made again when the plan is in,
         // `resumeMicro`. No slice spins on a download.)

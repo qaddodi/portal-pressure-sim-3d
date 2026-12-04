@@ -38,8 +38,14 @@ export function bootLines(d: BootDigest): string[] {
     for (const s of d.slots) by.set(s.tag, [...(by.get(s.tag) ?? []), s]);
     for (const [tag, list] of by) {
       const sum = (f: (s: SlotStat) => number): number => list.reduce((n, s) => n + f(s), 0), worst = list.reduce((w, s) => (s.worstStepMs > w.worstStepMs ? s : w));
+      const at = list.filter((s) => s.firstAt !== undefined);
+      const first = Math.round(Math.min(...at.map((s) => s.firstAt!))), last = Math.round(Math.max(...at.map((s) => s.lastAt!)));
+      const span = at.length ? ` · from ${first} to ${last} ms` : '';
+      const parked = [...new Set(list.flatMap((s) => s.parkedBy ?? []))];
       const jobs = list.length > 1 ? `${list.length} jobs, ` : '';
-      L.push(`  slot:${tag} · ${jobs}${sum((s) => s.slices)} slices, ${sum((s) => s.steps)} steps, ${f1(sum((s) => s.totalMs))} ms in all, worst step ${f1(worst.worstStepMs)} ms${worst.worstLabel ? ` (${worst.worstLabel})` : ''}${list.every((s) => s.done) ? '' : ' · not finished'}`);
+      const total = `${sum((s) => s.slices)} slices, ${sum((s) => s.steps)} steps, ${f1(sum((s) => s.totalMs))} ms in all`;
+      const wait = parked.length ? ` · waited behind ${parked.join(', ')}` : '';
+      L.push(`  slot:${tag} · ${jobs}${total}, worst step ${f1(worst.worstStepMs)} ms${worst.worstLabel ? ` (${worst.worstLabel})` : ''}${span}${wait}${list.every((s) => s.done) ? '' : ' · not finished'}`);
     }
   }
   return L;

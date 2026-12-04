@@ -1015,7 +1015,8 @@ export class Lobule3D {
     this.flat.field.setHome(this.marksMat.uniforms.uStrK!.value > 0.5 ? 0 : this.grow[1]!);
     return moving;
   }
-  private stepPlates(unseen: boolean, dt: number): boolean {
+  /** The plate the model's goal wants: its key, and what the worker is asked to paint (one place for the first ask, `askFirstPlate`, and every frame's). */
+  private plateGoal(): { key: string; s: PlateState; zones: boolean; stain: StainKind | null; strandWant: StainKind } {
     const f = this.flat;
     // (the key comes from the goal through ONE quantiser with hysteresis, plate.ts plateQuantizer: a goal sitting on a step of 1/32, as a live model's does, held one key; with none it flipped
     //  between two and the plate was repainted and crossfaded back and forth, Mohammad 22 Nov: "the fibrosis bands around the portal tract are flashing")
@@ -1024,28 +1025,43 @@ export class Lobule3D {
     // (the stain repaints the tissue: a plate of its own, crossfaded in like any other; the strands' right half is repainted when the stain shown needs other colours, `strandWant`)
     const strandWant: StainKind = stain ?? this.strandStain;
     const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${stainSuffix(stain)}${strandWant !== this.strandStain ? `|s${stainSuffix(strandWant)}` : ''}`;
+    return { key, s, zones, stain, strandWant };
+  }
+  /** Asks the worker for the plate the goal wants, once (a plate already asked, on its way or on screen is not asked again). */
+  private askPlate(g: ReturnType<Lobule3D['plateGoal']>): void {
+    const f = this.flat, { key, s, zones, stain, strandWant } = g;
+    if (key === this.marksKey || !this.plates.available || key === this.askedKey || this.plateReady) return;
+    this.askedKey = key;
+    const look = f.look;
+    // (the strands are painted for a look, and again when the stain's half changes; their times once)
+    const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes;
+    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines: !this.lines }, (bmp, extra?: PlateExtra) => {
+      if (extra?.lines) this.installLines(extra.lines);
+      const first = !this.plateWas;
+      // (no worker after all: the next step paints here)
+      if (!bmp) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
+      // (the times are painted once: a plate no longer wanted still lays them, as before)
+      if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
+      this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null }; this.crossT = 0;
+      if (first) this.onPlateIn?.();
+    });
+  }
+  /**
+   * The first plate is asked of the worker as soon as the views are built and snapped to the model, not at the end of the priming.
+   * iPhone ?perf at 7c785a55: "micro primed" came at 36.6 s while the priming's own steps were 2.1 s of work, because the plate (20 s or more of the worker's
+   * time on a phone) was asked only by the last steps, behind the weld plan, the vessels, the tiles and the ink.
+   * The worker paints beside them. A goal that moves meanwhile is a new key, asked as always.
+   */
+  askFirstPlate(): void { if (!this.plateWas) this.askPlate(this.plateGoal()); }
+  private stepPlates(unseen: boolean, dt: number): boolean {
+    const f = this.flat, g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
     // The FIRST plate too: it brings the collagen, the strands and both sets of arrival times, 10 s of CPU on a laptop and 20 s or more on a phone, which froze the page about 7 s after
     // every load when the priming painted it here (Mohammad, 1 Dec: "it gets stuck for 20-25 seconds"). Only a page with no worker paints here (the old plate dips while the new is painted).
     if (key !== this.marksKey && this.plates.available) {
       // (a plate already crossfading in is finished first, never dropped half way: its fade froze at the middle, the next plate then began from 0 on the old plate's texture, and the stale plate
       //  was kept as the front one under the new key)
-      if (key !== this.askedKey && !this.plateReady) {
-        this.askedKey = key;
-        const look = f.look;
-        // (the strands are painted for a look, and again when the stain's half changes; their times once)
-        const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes;
-        this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines: !this.lines }, (bmp, extra?: PlateExtra) => {
-          if (extra?.lines) this.installLines(extra.lines);
-          const first = !this.plateWas;
-          // (no worker after all: the next step paints here)
-          if (!bmp) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
-          // (the times are painted once: a plate no longer wanted still lays them, as before)
-          if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
-          this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null }; this.crossT = 0;
-          if (first) this.onPlateIn?.();
-        });
-      }
+      this.askPlate(g);
     } else if (key !== this.marksKey) {
       if (this.marksKey !== '' && !unseen && this.marksFade > 0) { this.marksFade = Math.max(0, this.marksFade - dt / MARKS_DIP_MS); this.marksMat.uniforms.opacity!.value = this.marksFade; return true; }
       this.paintMarks(key, s);

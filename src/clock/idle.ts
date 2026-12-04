@@ -36,7 +36,7 @@ export interface QuietOpts {
   maxWaitMs?: number;
 }
 export interface QuietJob { cancel(): void; rush(): void; readonly done: boolean }
-export interface SlotStat { tag: string; slices: number; steps: number; totalMs: number; worstStepMs: number; /** what the job said it was doing in its slowest step (QuietOpts.label), so a long step is named in the report, not guessed */ worstLabel?: string; done: boolean; /** the motion holds the job last waited behind (?perf, the boot digest): a tag here for long is a hold nobody lets go */ parkedBy?: string[] }
+export interface SlotStat { tag: string; slices: number; steps: number; totalMs: number; worstStepMs: number; /** what the job said it was doing in its slowest step (QuietOpts.label), so a long step is named in the report, not guessed */ worstLabel?: string; done: boolean; /** page time (ms) of the job's first and last slice: a job that took 30 s of wall for 2 s of work says where it waited (?perf) */ firstAt?: number; lastAt?: number; /** the motion holds the job last waited behind (?perf, the boot digest): a tag here for long is a hold nobody lets go */ parkedBy?: string[] }
 
 export interface QuietEnv<H = number> {
   now(): number;
@@ -134,7 +134,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
       console.error(`[slot] ${j.tag} threw`, e);
       j.done = true;   // (a job that throws is finished: it is not asked again)
     }
-    j.stat.slices++; j.stat.totalMs += env.now() - t0;
+    j.stat.slices++; j.stat.totalMs += env.now() - t0; j.stat.firstAt ??= t0; j.stat.lastAt = env.now();
     env.sliced?.(j.tag, t0, env.now());
     j.since = env.now();
     if (j.done) { j.stat.done = true; try { env.finished?.(j.stat); } catch { /* (the log must never stop the slot) */ } }

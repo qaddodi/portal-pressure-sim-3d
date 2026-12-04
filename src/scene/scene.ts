@@ -148,6 +148,8 @@ export class CelScene {
   /** the lobule's vessel colours were laid before its first frame (parts/micro.ts: a step of its own) */
   lobuleInked = false;
   primeSnapped = false;
+  /** The first Lobule plate has been asked of the worker (parts/micro.ts microStep). */
+  plateAsked = false;
   primeSinusAt = 0;
   onMicroBuilt: (() => void) | null = null;
   /** Called once the micro views are built AND primed: the page then sends every geometry no frame has drawn yet (the two views, the Circuit's tubes, skins and map) to the GPU, one per idle slice (materials/warm.ts GeometryUploader). */
