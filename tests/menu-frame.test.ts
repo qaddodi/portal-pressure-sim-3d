@@ -19,6 +19,10 @@ const DOTS = [R('propranolol', 15.5, 53.83, 0.528), R('carvedilol', 13.9, 51.63,
 const BASE = { ppg: 17.8, liver: 60.89, shunt: 0.539 };
 const SPEC = { dots: DOTS, base: BASE, baseLabel: 'No treatment' };
 const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'], [532, 'desktop'], [790, 'tablet-portrait']] as const;
+const segDist = (g: readonly number[], x: number, y: number) => {
+  const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+  return Math.hypot(ax + t * dx - x, ay + t * dy - y);
+};
 const hit = (a: number[], b: number[]) => a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
 
 test('every place on the chart is named once, clear of every other name and every dot, inside the plot, at every width and look', () => {
@@ -31,6 +35,8 @@ test('every place on the chart is named once, clear of every other name and ever
     n.placed.forEach((p, i) => {
       for (const q of n.placed.slice(i + 1)) assert.ok(!hit(p.box, q.box), `${at}: "${p.lines[0]!.s}" covers "${q.lines[0]!.s}"`);
       for (const d of dots) assert.ok(!hit(p.box, d), `${at}: "${p.lines[0]!.s}" covers a dot`);
+      // (and its leader runs through no other place's dot: it would read as naming that dot; UI review 4 Dec, B-20, Propranolol through Carvedilol at 532 px)
+      if (p.lead) n.groups.forEach((g, k) => { if (k !== p.i) for (const m of g.ms) assert.ok(segDist(p.lead!, m.x, m.y) >= m.r + 1, `${at}: "${p.lines[0]!.s}"'s leader runs through a dot`); });
       assert.ok(p.box[0] >= n.G.L - 1 && p.box[2] <= n.G.R + 1 && p.box[1] >= n.G.T - 0.6 * c.type.sm - 1 && p.box[3] <= n.G.B + 1, `${at}: "${p.lines[0]!.s}" leaves the plot`);
     });
     judge(menuFrame(SPEC, c).frame, look);

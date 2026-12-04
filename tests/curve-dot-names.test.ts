@@ -25,6 +25,10 @@ const KEY_STILL: Record<string, number[]> = {
   'next-bleed/relation': [300, 350, 370, 532, 790],
   'recompensation/relation': [300, 350, 370],
 };
+const segDist = (g: readonly number[], x: number, y: number) => {
+  const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+  return Math.hypot(ax + t * dx - x, ay + t * dy - y);
+};
 const hit = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
 
 const decks = await allCopiedDecks();
@@ -67,6 +71,8 @@ test('every curve card names each place once, in its column, clear of every othe
         assert.ok(Math.abs(Math.hypot(p.lead[2] - g.x, p.lead[3] - g.y) - (g.r + 2)) < 0.5, `${at}: "${word}"'s leader does not end at its dot's rim`);
         assert.ok(Math.hypot(p.lead[2] - p.lead[0], p.lead[3] - p.lead[1]) <= 10 * f + 0.5, `${at}: "${word}"'s leader is longer than ten lines of type`);
         for (const q of n.placed) if (q !== p) assert.ok(!segCrossesBox(p.lead, q.box), `${at}: "${word}"'s leader runs through "${q.lines[0]!.s}"`);
+        // (nor through another place's dot: it would read as naming that dot; UI review 4 Dec, B-20)
+        n.groups.forEach((o: Any, k: number) => { if (k !== p.i) for (const m of o.ms) assert.ok(segDist(p.lead, m.x, m.y) >= m.r + 1, `${at}: "${word}"'s leader runs through a dot`); });
       }
     });
   }

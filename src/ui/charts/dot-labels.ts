@@ -65,47 +65,97 @@ export function columnLabels(items: readonly LabelIn[], plot: PlotBox, f: number
         x0: side === 'left' ? x - lw : x, x1: side === 'left' ? x : x + lw });
     }
   }
-  // the marks are fixed: a name that would cover one moves off it, up or down, whichever is nearer
-  const fixed = items.map((it) => ({ x0: it.x - it.r - 2, x1: it.x + it.r + 2, c: it.y, h: 2 * it.r + 4 }));
-  const across = (a: { x0: number; x1: number }, b: { x0: number; x1: number }) => !(a.x1 < b.x0 - 3 || b.x1 < a.x0 - 3);
-  ls.sort((a, b) => a.want - b.want || a.i - b.i);   // (on screen the names keep their dots' order)
-  for (let pass = 0; pass < 600; pass++) {
-    let moved = false;
-    for (let a = 0; a < ls.length; a++) for (let b = a + 1; b < ls.length; b++) {
-      const p = ls[a]!, q = ls[b]!;
-      if (!across(p, q)) continue;
-      const need = (p.h + q.h) / 2 + 0.1 * f, gap2 = q.c - p.c;
-      if (gap2 < need - 0.01) { const d = (need - gap2) / 2; p.c -= d; q.c += d; moved = true; }
+  const okWide = ok;
+  // (the layout below runs from each name's wanted height; a leader through another place's mark is undone by swapping the two names' turns and laying out again)
+  const settle = (): boolean => {
+    ok = okWide;
+    for (const l of ls) l.c = l.want;
+    // the marks are fixed: a name that would cover one moves off it, up or down, whichever is nearer
+    const fixed = items.map((it) => ({ x0: it.x - it.r - 2, x1: it.x + it.r + 2, c: it.y, h: 2 * it.r + 4 }));
+    const across = (a: { x0: number; x1: number }, b: { x0: number; x1: number }) => !(a.x1 < b.x0 - 3 || b.x1 < a.x0 - 3);
+    ls.sort((a, b) => a.want - b.want || a.i - b.i);   // (on screen the names keep their dots' order)
+    for (let pass = 0; pass < 600; pass++) {
+      let moved = false;
+      for (let a = 0; a < ls.length; a++) for (let b = a + 1; b < ls.length; b++) {
+        const p = ls[a]!, q = ls[b]!;
+        if (!across(p, q)) continue;
+        const need = (p.h + q.h) / 2 + 0.1 * f, gap2 = q.c - p.c;
+        if (gap2 < need - 0.01) { const d = (need - gap2) / 2; p.c -= d; q.c += d; moved = true; }
+      }
+      for (const l of ls) for (const m of fixed) {
+        if (!across(l, m)) continue;
+        const need = (l.h + m.h) / 2 + 0.15 * f, d = l.c - m.c;
+        if (Math.abs(d) < need - 0.01) { l.c = m.c + (d >= 0 ? need : -need); moved = true; }
+      }
+      for (const l of ls) {
+        const lo = top + l.h / 2, hi = bottom - l.h / 2;
+        if (l.c < lo - 0.01) { l.c = lo; moved = true; } else if (l.c > hi + 0.01) { l.c = hi; moved = true; }
+      }
+      if (!moved) break;
     }
-    for (const l of ls) for (const m of fixed) {
-      if (!across(l, m)) continue;
-      const need = (l.h + m.h) / 2 + 0.15 * f, d = l.c - m.c;
-      if (Math.abs(d) < need - 0.01) { l.c = m.c + (d >= 0 ? need : -need); moved = true; }
+    // (then one sweep down and one up, so the names that share columns end exactly clear of each other even where the spread above stopped short of settling)
+    const need = (a: L, b: L) => (a.h + b.h) / 2 + 0.1 * f;
+    for (let b = 1; b < ls.length; b++) for (let a = 0; a < b; a++) if (across(ls[a]!, ls[b]!) && ls[b]!.c < ls[a]!.c + need(ls[a]!, ls[b]!)) ls[b]!.c = ls[a]!.c + need(ls[a]!, ls[b]!);
+    for (let b = ls.length - 1; b >= 0; b--) {
+      const l = ls[b]!, hi = bottom - l.h / 2;
+      if (l.c > hi) l.c = hi;
+      for (let a = 0; a < b; a++) if (across(ls[a]!, l) && ls[a]!.c > l.c - need(ls[a]!, l)) ls[a]!.c = l.c - need(ls[a]!, l);
     }
     for (const l of ls) {
-      const lo = top + l.h / 2, hi = bottom - l.h / 2;
-      if (l.c < lo - 0.01) { l.c = lo; moved = true; } else if (l.c > hi + 0.01) { l.c = hi; moved = true; }
+      l.top = l.c - l.h / 2;
+      l.box = [l.x0, l.top, l.x1, l.top + l.h];
+      const it = items[l.i]!, lx = l.x + (l.side === 'left' ? 4 : -4);
+      const leadFrom = (y: number): [number, number, number, number] | null => {
+        const dx = it.x - lx, dy = it.y - y, dd = Math.hypot(dx, dy);
+        return dd > it.r + 3 ? [lx, y, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
+      };
+      // (from the name's middle; where that runs through another place's mark, from higher or lower on the name's own edge: UI review 4 Dec, B-20)
+      const clears = (g: readonly number[] | null) => !g || items.every((o, k) => k === l.i || segDisc(g, o.x, o.y) >= o.r + 2);
+      l.lead = [0, 0.25, -0.25, 0.4, -0.4].map((k) => leadFrom(l.c + k * l.h)).find(clears) ?? leadFrom(l.c);
+      if (l.top < top - 0.5 || l.top + l.h > bottom + 0.5) ok = false;
     }
-    if (!moved) break;
+    for (let a = 0; a < ls.length; a++) {
+      for (let b = a + 1; b < ls.length; b++) if (across(ls[a]!, ls[b]!) && Math.abs(ls[a]!.c - ls[b]!.c) < (ls[a]!.h + ls[b]!.h) / 2) ok = false;
+      for (const m of fixed) if (across(ls[a]!, m) && Math.abs(ls[a]!.c - m.c) < (ls[a]!.h + m.h) / 2 - 2) ok = false;
+    }
+    return ok;
+  };
+  settle();
+  // A leader through another place's mark reads as naming that mark (UI review 4 Dec, B-20; Choose a treatment at 532 px: Propranolol's leader ran through Carvedilol's dot, and the check
+  // never looked). The name whose leader runs through a mark and that mark's own name swap turns in their column, the layout runs again, and the swap is kept when fewer leaders do.
+  const through = (): [L, L] | null => {
+    for (const l of ls) {
+      const g = l.lead;
+      if (!g) continue;
+      for (const q of ls) if (q !== l && q.side === l.side && segDisc(g, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1) return [l, q];
+    }
+    return null;
+  };
+  const count = () => ls.filter((l) => l.lead && ls.some((q) => q !== l && segDisc(l.lead!, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1)).length;
+  // (failing a swap, the name steps along its column, half a line at a time, up to two lines either way, where the leader then clears)
+  const tries = (a: L, b: L): (() => void)[] => [() => { const w = a.want; a.want = b.want; b.want = w; },
+    ...[1, -1, 2, -2, 3, -3, 4, -4].map((k) => () => { a.want += k * 0.5 * lh; })];
+  for (let k = 0, bad = count(); bad > 0 && k < ls.length * 2; k++) {
+    const pair = through();
+    if (!pair) break;
+    const [a, b] = pair, wa = a.want, wb = b.want;
+    let better = false;
+    for (const t of tries(a, b)) {
+      t(); settle();
+      const now = count();
+      if (now < bad) { bad = now; better = true; break; }
+      a.want = wa; b.want = wb;
+    }
+    if (!better) { settle(); break; }
   }
-  // (then one sweep down and one up, so the names that share columns end exactly clear of each other even where the spread above stopped short of settling)
-  const need = (a: L, b: L) => (a.h + b.h) / 2 + 0.1 * f;
-  for (let b = 1; b < ls.length; b++) for (let a = 0; a < b; a++) if (across(ls[a]!, ls[b]!) && ls[b]!.c < ls[a]!.c + need(ls[a]!, ls[b]!)) ls[b]!.c = ls[a]!.c + need(ls[a]!, ls[b]!);
-  for (let b = ls.length - 1; b >= 0; b--) {
-    const l = ls[b]!, hi = bottom - l.h / 2;
-    if (l.c > hi) l.c = hi;
-    for (let a = 0; a < b; a++) if (across(ls[a]!, l) && ls[a]!.c > l.c - need(ls[a]!, l)) ls[a]!.c = l.c - need(ls[a]!, l);
-  }
+  // (and a leader still through another place's mark, or across another name or another leader, is not clear)
   for (const l of ls) {
-    l.top = l.c - l.h / 2;
-    l.box = [l.x0, l.top, l.x1, l.top + l.h];
-    const it = items[l.i]!, lx = l.x + (l.side === 'left' ? 4 : -4), dx = it.x - lx, dy = it.y - l.c, dd = Math.hypot(dx, dy);
-    l.lead = dd > it.r + 3 ? [lx, l.c, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
-    if (l.top < top - 0.5 || l.top + l.h > bottom + 0.5) ok = false;
-  }
-  for (let a = 0; a < ls.length; a++) {
-    for (let b = a + 1; b < ls.length; b++) if (across(ls[a]!, ls[b]!) && Math.abs(ls[a]!.c - ls[b]!.c) < (ls[a]!.h + ls[b]!.h) / 2) ok = false;
-    for (const m of fixed) if (across(ls[a]!, m) && Math.abs(ls[a]!.c - m.c) < (ls[a]!.h + m.h) / 2 - 2) ok = false;
+    const g = l.lead;
+    if (!g) continue;
+    for (const q of ls) {
+      if (q === l) continue;
+      if (segDisc(g, items[q.i]!.x, items[q.i]!.y) < items[q.i]!.r + 1 || leadHitsBox(g, q.box) || (q.lead && segsCross(g, q.lead))) ok = false;
+    }
   }
   return { placed: ls.sort((a, b) => a.i - b.i).map(({ i, side, x, anchor, top: t, lh: h, lines, box, lead }) => ({ i, side, x, anchor, top: t, lh: h, lines, box, lead })), ok };
 }
@@ -171,6 +221,8 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
   // (a name stands nearer its own mark than any other, give or take a line: the eye gives a word to the nearest dot, whatever its leader says)
   const gapTo = (b: Box, x: number, y: number) => Math.hypot(Math.max(0, b[0] - x, x - b[2]), Math.max(0, b[1] - y, y - b[3]));
   const nearestTo = (b: Box, i: number) => { const d = gapTo(b, items[i]!.x, items[i]!.y); return items.every((o, j) => j === i || gapTo(b, o.x, o.y) + near1 * f > d); };
+  // (a leader never runs through another place's mark: it reads as naming that mark; UI review 4 Dec, B-20)
+  const throughMark = (lead: readonly number[] | null, i: number) => !!lead && items.some((o, j) => j !== i && segDisc(lead, o.x, o.y) < o.r + 1);
   const MOST = most * f, reach = (l: number[] | null) => (l ? Math.hypot(l[2]! - l[0]!, l[3]! - l[1]!) : 0);
   // (and the columns of the marks just past it on that side, so the names of a close cluster share one column, aligned, their leaders fanning out without crossing)
   const outs = (i: number, side: 'left' | 'right') => {
@@ -194,7 +246,7 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
         if (marks.some((m, j) => j !== i && boxesMeet(m, box))) continue;
         const lx = x + (side === 'left' ? 4 : -4), dx = it.x - lx, dy = it.y - c, dd = Math.hypot(dx, dy);
         const lead: [number, number, number, number] | null = dd > it.r + 3 ? [lx, c, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
-        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0 || throughMark(lead, i)) continue;
         out.push({ i, side, x, anchor: side === 'left' ? 'end' : 'start', top, lh, lines, box, lead, cost: reach(lead) + (side === pref ? 0 : f) + 2 * f * (lines.length - 1) });
       }
     }
@@ -209,7 +261,7 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
         if (marks.some((m, j) => j !== i && boxesMeet(m, box))) continue;
         const ly = side === 'above' ? top + h - 0.1 * size : top + 0.1 * size, lx = Math.max(box[0] + 4, Math.min(box[2] - 4, it.x)), dx = it.x - lx, dy = it.y - ly, dd = Math.hypot(dx, dy);
         const lead: [number, number, number, number] | null = dd > it.r + 0.6 * f ? [lx, ly, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)] : null;
-        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0 || throughMark(lead, i)) continue;
         out.push({ i, side, x, anchor: 'middle', top, lh, lines, box, lead, cost: reach(lead) + f });
         break;
       }
@@ -228,7 +280,7 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
         const dx = it.x - lx, dy = it.y - ly, dd = Math.hypot(dx, dy);
         if (dd <= it.r + 3) continue;
         const lead: [number, number, number, number] = [lx, ly, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)];
-        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0 || throughMark(lead, i)) continue;
         out.push({ i, side, x, anchor: right ? 'start' : left ? 'end' : 'middle', top, lh, lines, box, lead, cost: reach(lead) + 3 * f });
       }
     }
@@ -258,4 +310,11 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
   const ok = order.length > 0 && opts.every((o) => o.length) && go(0);
   const placed: Placed[] = ok ? pick.map((p) => { const { cost: _c, ...q } = p!; return q; }) : [];
   return { placed, ok: ok || !items.length };
+}
+
+/** The distance from a point to segment `g`. */
+function segDisc(g: readonly number[], x: number, y: number): number {
+  const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
+  return Math.hypot(ax + t * dx - x, ay + t * dy - y);
 }
