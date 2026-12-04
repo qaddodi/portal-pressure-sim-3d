@@ -401,18 +401,15 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const measuredNow = needs.every((n) => (plan.docked && n.slot === 'data') || hit(n.slot === 'words' ? wordsKey : dataKey)?.sig === sig);
   const final = settled && fonts && !growing && (measuredNow || late === pagesKey);
   useLayoutEffect(() => { if (final) publishPlan(plan, pos.stop); }, [plan, final, pos.stop, publishPlan]);
-  // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css reads these over free play's --bot-occ; L-04, 4 Dec)
+  // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css shifts free play's note by these; L-04, 4 Dec)
   const note = noteRoom(plan, vp);
   useLayoutEffect(() => {
-    const root = document.documentElement, st = root.style;
-    root.setAttribute('data-talk-notes', '');
-    st.setProperty('--note-foot', `${note.foot}px`); st.setProperty('--note-cx', `${note.cx}px`); st.setProperty('--note-w', `${note.w}px`);
-  }, [note.foot, note.cx, note.w]);
-  useLayoutEffect(() => () => {
-    const root = document.documentElement;
-    root.removeAttribute('data-talk-notes');
-    for (const k of ['--note-foot', '--note-cx', '--note-w']) root.style.removeProperty(k);
-  }, []);
+    const st = document.documentElement.style;
+    st.setProperty('--note-dx', `${Math.round(note.cx - vp.w / 2)}px`);
+    st.setProperty('--note-lift', `calc(${note.foot}px - var(--bot-occ, 0px))`);
+    st.setProperty('--note-w', `${note.w}px`);
+  }, [note.foot, note.cx, note.w, vp.w]);
+  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w']) document.documentElement.style.removeProperty(k); }, []);
 
   // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)
