@@ -162,6 +162,13 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'variceal-bleed/path2-2': 'The algorithm bridges with a covered stent to a TIPS',
 };
 
+/** What a later part shows on the figure that the part before it does not, by "deck/part id" (capture 94f3447 S18, his pick "show the stent": Variceal bleed's two algorithm parts stood on one figure and read as a repeat; the
+ *  second says "a covered esophageal stent as a bridge", so the figure marks the varices it would cover, as the bridge slide marks the tamponade tube). Only fields the figure reads (FIELD_HOME 'figure'); a part's
+ *  figure differs from the one before it wherever this table says so (tests/split-figures.test.ts). */
+export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  'variceal-bleed/path2-2': { mark: { edges: ['C1a', 'C1b'], label: 'Covered esophageal stent (preferred bridge)', kind: 'treat' } },
+};
+
 /** How many slides a talk has more than the 2D deck: every slide that became several adds the rest (the menu's count). */
 export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = SPLIT_PAGES): number =>
   Object.entries(table).reduce((a, [k, n]) => a + (k.startsWith(`${deckId}/`) ? n - 1 : 0), 0);
@@ -213,6 +220,7 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       p.id = partId(s.id, i);
       const own = SPLIT_TITLES[`${c.id}/${p.id}`];
       if (own) p.title = own;
+      Object.assign(p, SPLIT_OWN[`${c.id}/${p.id}`] ?? {});
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
