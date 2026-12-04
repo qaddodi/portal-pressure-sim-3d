@@ -274,21 +274,25 @@ bool skinCutOn() { return dotted < 0.5 && (skinStartCut() >= 0.0 || skinCut.y <=
 float skinWeldAtC() { return (dotted < 0.5 && skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) ? skinWeldC.x : (dotted < 0.5 && skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps()) ? skinWeldC.y : 1.0; }
 float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) ? skinWeld.x : (dotted < 0.5 && skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
 bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) || (skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
-// How far into the skin's side the pixel lies, in u (negative before the cut): the nearest of the active cuts (an end, a hole, the map's end), and whether there is one.
+// How far into the skin's side the pixel lies, in u (negative before the cut): the nearest of one SET of cuts, and whether there is one. Two sets, because two different skins draw them:
+// map 0, the body's (an end, a hole: the Anatomy's skins, skin-set.ts), and map 1, the Circuit's map ends (circuit/skins.ts). Each set's hand-over is counted only as far as its own
+// skin is drawn (main: gSeamP).
 // gCutWeld is that cut's weld (how much of the skin has grown: skin-object.ts setWeld): the share of the cut's pixels the skin really draws, whole at rest.
 float gCutWeld = 1.0;
-float cutDistU() {
+float cutDistU(bool map) {
   float d = -1.0e9;
-  if (dotted < 0.5) {
-    if (skinStartCut() >= 0.0) { float v = skinStartCut() - vUv.x; if (v > d) { d = v; gCutWeld = skinWeld.x; } }
-    if (skinCut.y <= 1.0) { float v = vUv.x - skinCut.y; if (v > d) { d = v; gCutWeld = skinWeld.y; } }
-    if (circT > 0.0) {
-      if (skinCutC.x >= 0.0) { float v = skinCutC.x - vUv.x; if (v > d) { d = v; gCutWeld = skinWeldC.x; } }
-      if (skinCutC.y <= 1.0) { float v = vUv.x - skinCutC.y; if (v > d) { d = v; gCutWeld = skinWeldC.y; } }
+  gCutWeld = 1.0;
+  if (!map) {
+    if (dotted < 0.5) {
+      if (skinStartCut() >= 0.0) { float v = skinStartCut() - vUv.x; if (v > d) { d = v; gCutWeld = skinWeld.x; } }
+      if (skinCut.y <= 1.0) { float v = vUv.x - skinCut.y; if (v > d) { d = v; gCutWeld = skinWeld.y; } }
     }
+    if (skinHole.y > skinHole.x) { float v = min(vUv.x - skinHole.x, skinHole.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
+    if (skinHole2.y > skinHole2.x) { float v = min(vUv.x - skinHole2.x, skinHole2.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
+  } else if (dotted < 0.5 && circT > 0.0) {
+    if (skinCutC.x >= 0.0) { float v = skinCutC.x - vUv.x; if (v > d) { d = v; gCutWeld = skinWeldC.x; } }
+    if (skinCutC.y <= 1.0) { float v = vUv.x - skinCutC.y; if (v > d) { d = v; gCutWeld = skinWeldC.y; } }
   }
-  if (skinHole.y > skinHole.x) { float v = min(vUv.x - skinHole.x, skinHole.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
-  if (skinHole2.y > skinHole2.x) { float v = min(vUv.x - skinHole2.x, skinHole2.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
   return d;
 }
 // The share of the pixel's four samples that lie past the cut (0 away from every cut, 1 where the skin has the whole pixel): sd the signed distance in
@@ -659,8 +663,19 @@ void main() {
   vec3 lightD = celTubeLight(vT);   // (the light this tube is shaded by: the world light, its part square to the axis never under CEL_STYLE.TUBE_LIGHT_MIN, cel-glsl.ts)
   // (the hand-over to a junction skin, counted in samples: the u coordinate's derivative and the cut's, taken here with the others, before any discard)
   gUPx = max(length(vec2(dFdx(vUv.x), dFdy(vUv.x))), 1.0e-9);
-  float sdSeam = cutDistU();
-  gSeamP = seamShare(sdSeam, vec2(dFdx(sdSeam), dFdy(sdSeam))) * clamp(gCutWeld, 0.0, 1.0);
+  // THE SHARE IS GIVEN UP ONLY TO A SKIN THAT IS DRAWN (4 Dec, Mohammad: "circuit view has a lot of seams", thin pale lines across the tubes). ROOT CAUSE: the body's cuts were counted
+  // on the Circuit's map,
+  // where the body's skins are gone (skin/shaders.ts circK, over SKIN_CIRC_SPAN): on a blended tube (the cava's veil, a fading tip) the pixels within the pad before a body cut, whose
+  // samples all lie past it (p 1),
+  // took alpha a (1 - 1) / (1 - a) = 0 and nothing drew them: a one pixel gap across the tube, ILI_IVC_1's at its body seam u 0.75. Each set of cuts now gives up its samples only as
+  // far as its own skin is
+  // drawn: the body's by the twin of its circK (1 - smoothstep(0, SKIN_CIRC_SPAN, share), the cut part's own cutA below), the map's by its own (smoothstep(SKIN_CIRC_IN, 1, share), 1 - keepC below).
+  float sdSeamC = cutDistU(true), wSeamC = gCutWeld;   // (the map set's distance and weld)
+  float sdSeam = cutDistU(false);   // (the body set's; gCutWeld is now its weld)
+  float bodySkinK = 1.0 - smoothstep(0.0, 0.05, circStay < 0.999 ? circT : vCircShare);
+  float mapSkinK = smoothstep(0.98, 1.0, vCircShare) * step(1.0e-6, circT);
+  gSeamP = seamShare(sdSeam, vec2(dFdx(sdSeam), dFdy(sdSeam))) * clamp(gCutWeld, 0.0, 1.0) * bodySkinK;
+  gSeamP = max(gSeamP, seamShare(sdSeamC, vec2(dFdx(sdSeamC), dFdy(sdSeamC))) * clamp(wSeamC, 0.0, 1.0) * mapSkinK);
   float fwSt = fwidth(dot(nD, lightD)), fwPx = fwidth(vUv.x * vArcLen * vU), fwAw = max(fwidth(dot(nD, sideD)), 0.03);
   lensAcrossFw = fwidth(dot(nD, sideD) * 0.5 + 0.5);
   // (the stent crowns, the suture dashes and the smoke below each want one more: the across angle's, the raw across's and the smoke's own, taken here for the same reason)
