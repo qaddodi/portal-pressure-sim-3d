@@ -27,6 +27,9 @@
 /* ── 2 screen: the monitor, dark, the card's full width; its own number stays in its own top line ── */
 .ir-screen { position: relative; flex: 0 1 auto; aspect-ratio: 9 / 4; min-height: 120px; border-radius: var(--r-inner); background: var(--mon-bg); overflow: hidden; }
 /* (the box fills the screen and the tracing fills the box: the monitor draws to any shape, so a short sheet's screen gives height back to the rows, never width; after the box's own rules above) */
+/* (the phone's sheet at Full, data-fill: the monitor grows taller into the room Full gives, pane-need.ts fillsFull; Mohammad, 4 Dec 2026, "the top section should scale up to fill as much as
+   possible". The tracing draws to the screen's shape) */
+.ir-pane[data-fill] .ir-screen { flex-grow: 1; }
 .ir-screen > .hvpg-box { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; --cv-w: 100cqw; --cv-h: 100cqh; --cv-l: 0px; --cv-t: 0px; }
 
 /* ── 3 figures: ruled rows, name left and number right, two columns (Doppler's mock Q); a column where a row carries a rating word on a narrow card ── */

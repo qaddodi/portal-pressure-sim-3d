@@ -260,3 +260,18 @@ function sideFit(
   // (Ascites' belly: as large as its column leaves it, handed to the pane as --ab-sb)
   return pane === 'abdomen' ? { ...out, belly: abSideBelly(cw, room) } : out;
 }
+
+/** Whether the open pane's top instrument fills the room Full gives it (Mohammad, 4 Dec 2026: "When this test card goes from semi to full on phone the top section should scale up to fill as
+ *  much as possible"): on an upright phone's sheet at Full only, so Half, an iPad's sheet, a phone on its side and every side card stand as they did. The pane gets `data-fill` on its root and its
+ *  own sheet grows its picture: Ascites' screen takes the free height and the belly and dial grow in it to the width the centred pair leaves (abdomen.css, abFullBelly); IR's monitor grows
+ *  taller (ir.css). The others already fill: Along the circuit's and the Doppler's charts flex, the scope's disc grows to the sheet's width; FibroScan's map is at the full width already. */
+export const fillsFull = (kind: TestsPlace['kind'], device: DeviceClass, sheetSize: number): boolean => kind === 'sheet' && device === 'phone-portrait' && sheetSize === 1;
+
+/** Ascites' belly at Full on a phone (abdomen.css .ab[data-fill]): the dial (76/128 of the belly) and its 6 px gap beside it, the pair centred with 12 px each side in the instrument's width,
+ *  and the screen's free height (`screenH`, its content box); never under the size it has at Half, never over the cap. */
+export const AB_FILL = { side: 12, gap: 6, max: 340 } as const;
+export function abFullBelly(w: number, screenH: number, halfBelly: number): number {
+  const inst = w - 16 - 2 * 14, byW = (inst - 2 * AB_FILL.side - AB_FILL.gap) * 128 / (128 + 76);
+  return Math.max(halfBelly, Math.min(byW, screenH, AB_FILL.max));
+}
+export { abdomenBody };

@@ -126,7 +126,7 @@ export function IrPane(p: PaneProps) {
   // width (docs/approved/instruments-own-look.md, docs/approved/instrument-layout.md)
   return (
     <div className={host.view} data-pane="hvpg">
-      <div className="ir-pane" data-view={view} data-side={p.side ? '' : undefined}>
+      <div className="ir-pane" data-view={view} data-side={p.side ? '' : undefined} data-fill={p.fill && !p.side ? '' : undefined}>
         <div className="ir-head" data-stent={has ? '1' : '0'}>
           <Seg label="IR view" value={view} className="ir-views"
             options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]!, disabled: !has }]}

@@ -36,6 +36,17 @@
 .ab-gauge { position: relative; flex: none; display: grid; place-items: center; }
 /* (the dial is a model drawn on the GPU, svg-gl: the box keeps the drawing's shape itself. Centred by transform: the figure glide writes its translate and scale, dock/figure-glide.ts) */
 .ab-dial-box { position: absolute; top: 50%; right: calc(100% + var(--sp-1) * 1.5); width: var(--ab-dw); aspect-ratio: 76 / 128; transform: translateY(-50%); }
+/* The phone's sheet at Full (data-fill, pane-need.ts fillsFull; Mohammad, 4 Dec 2026: "When this test card goes from semi to full on phone the top section should scale up to fill as much as
+   possible"): the root takes the pane's height and the screen the room left under the rows, from the height it has at Half; in it the belly and the dial grow to the screen's height or the width the
+   pair leaves (the dial, 76/128 of the belly, and its 6 px gap, the pair centred with 12 px each side), whichever is less (pane-need.ts abFullBelly). The screen is the query container its
+   size is read from; the pair is centred by the dial's room on the belly's left. Half, an iPad's sheet and the side cards are as they were. */
+.ab[data-fill] { flex: 1 0 auto; }
+.ab[data-fill] > .ab-screen { flex: 1 0 auto; container: ab-screen / size; min-height: calc(var(--ab-belly) + 2 * var(--ab-pad)); }
+.ab[data-fill] .ab-gauge {
+  --ab-belly: max(96px, min(calc((100cqw - 2 * var(--sp-3) - var(--sp-1) * 1.5) * 128 / 204), 100cqh, var(--ab-max)));
+  --ab-dw: calc(var(--ab-belly) * 76 / 128);
+  margin-left: calc(var(--ab-dw) + var(--sp-1) * 1.5);
+}
 .ab-belly { position: relative; flex: none; width: var(--ab-belly); height: var(--ab-belly); container-type: inline-size; border-radius: 50% 50% 44% 44%;
   border: 2px solid color-mix(in srgb, var(--text-3) 45%, transparent); overflow: hidden; background: var(--surface); }
 /* (the fluid rises by sliding up inside the belly, instruments.js: no height laid out per frame) */

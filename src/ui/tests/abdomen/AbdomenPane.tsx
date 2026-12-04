@@ -68,7 +68,7 @@ function Fig({ k, n, u, word, sev, title, label }: { k: string; n: string; u: st
 /** The belly: the fluid rises by sliding up inside it (translate, whole percents), the litres, the grade and the daily balance written in it. `size`: a slide's card hands it its side. */
 function Belly({ v, size }: { v: AbView; size?: number }) {
   return (
-    <div className="ab-belly" style={size ? { width: size, height: Math.max(84, size) } : undefined}>
+    <div className="ab-belly" data-figure={size ? undefined : ''} style={size ? { width: size, height: Math.max(84, size) } : undefined}>
       <i className="ab-belly-fill" style={{ translate: riseTxt(v.fill) }} />
       <div className="ab-big">
         <b className="ab-num" data-sev={v.sev} data-tabular=""><span>{v.num}</span><small className="ab-lu">L</small></b>
@@ -86,7 +86,10 @@ function Line({ on, warn = false, children }: { on: boolean; warn?: boolean; chi
 
 /** `noteAside` and `tight`: the Tests sheet's steps where it is short (pane-need.ts): the rows at the tap size and the parts a step closer, then the rows' small lines aside. */
 /** `side` and `sideBelly`: a phone on its side, where the pane stands in two columns and the belly is the size its column leaves (pane-need.ts sideFit). */
-export function AbdomenPane({ square, noteAside = false, tight = false, side = false, sideBelly }: { square?: number; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number }) {
+export function AbdomenPane({ square, noteAside = false, tight = false, side = false, sideBelly, fill = false }: {
+  square?: number; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number;
+  /** the phone's sheet at Full: the screen takes the room Full gives and the belly and dial grow into it (abdomen.css data-fill) */ fill?: boolean;
+}) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
   const [L, setL] = useState(5);
@@ -153,7 +156,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
   // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line. The screen is the belly with the pressure dial hugging its left side (a chart
   // frame, the knob easing round its ring), the belly centred; the abdominal pressure is the dial's, so the figures are the tap's three numbers.
   return (
-    <div className="ab" data-pane="abdomen" data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined} data-side={side ? '' : undefined}
+    <div className="ab" data-pane="abdomen" data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined} data-side={side ? '' : undefined} data-fill={fill && !side ? '' : undefined}
       style={side && sideBelly ? ({ '--ab-sb': `${sideBelly}px` } as CSSProperties) : undefined}>
       <div className="ab-screen" data-part="screen">
         <div className="ab-gauge">
