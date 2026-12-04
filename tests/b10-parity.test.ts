@@ -49,14 +49,14 @@ test('the features this batch landed are in the readiness table, each held to th
   assert.ok(readFileSync('src/ui/cards/CardLayer.tsx', 'utf8').includes('<TilesCard'));
 });
 
-test('the tiles card leaves out what the slide\'s own chart shows (2D ownKeys): a flow-time chart\'s lines on a wide screen unless keepTiles, never on a phone', () => {
+test('the tiles card leaves out what the slide\'s own chart shows (ownKeys): a flow-time chart\'s lines on every screen, keepTiles or not (4 Dec: the chart prints them)', () => {
   const s = { tiles: ['pvFlow', 'lsm'], tool: { kind: 'flowtime', lines: ['pv', 'pvFlow'] } };
   assert.deepEqual(ownKeys(s, false), ['lsm']);
-  assert.deepEqual(ownKeys(s, true), ['pvFlow', 'lsm']);
-  assert.deepEqual(ownKeys({ ...s, tool: { ...s.tool, keepTiles: true } }, false), ['pvFlow', 'lsm']);
+  assert.deepEqual(ownKeys(s, true), ['lsm']);
+  assert.deepEqual(ownKeys({ ...s, tool: { ...s.tool, keepTiles: true } }, false), ['lsm']);
   assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan' } }, true), ['plt']);
   const spec = { deck: 'd', slide: 's', keys: s.tiles, key: [], delta: null, own: { wide: ownKeys(s, false), phone: ownKeys(s, true) } };
   assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, false)).map((r) => r.key), ['lsm']);
-  assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, true)).map((r) => r.key), ['pvFlow', 'lsm']);
+  assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, true)).map((r) => r.key), ['lsm']);
 });
 

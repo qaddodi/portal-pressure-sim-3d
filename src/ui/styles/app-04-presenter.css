@@ -187,7 +187,8 @@
 @media (prefers-reduced-transparency: reduce) { .pz-fk { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 .app.pz-hi .pz-fk { background: color-mix(in srgb, var(--surface) 92%, transparent); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
 /* (A slide with a colour key keeps its words' card to half the screen on a phone: the key is about the figure, so the figure must stay in view; the words fit a little smaller.) */
-.pz-caveat { margin: .5em 0 0; font: 400 var(--s-cap)/1.4 var(--font-ui); color: var(--text-3); text-wrap: pretty; }
+/* (the card's caption words: a caveat, and a time-lapse's "Model, accelerated" line, which takes the caption's type and ink, 4 Dec) */
+.pz-caveat, .pz-lapse .pzl-model { margin: .5em 0 0; font: 400 var(--s-cap)/1.4 var(--font-ui); color: var(--text-3); text-wrap: pretty; }
 .pz-val { display: inline-block; padding: .02em .42em .06em; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 /* Every pill (value or view name) is one box: the same size, line height and padding, so they match in height; slim enough to sit
    inside the line's own 1.4 spacing, so a line holding one is spaced like any other and pills on adjacent lines never touch (M3).
@@ -340,8 +341,9 @@
 .pzl-bar { position: relative; flex: 1 0 2.5em; max-width: 12em; height: .5em; border-radius: .25em; background: var(--border-strong); overflow: hidden; }
 .pzl-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--text); border-radius: inherit; transition: transform var(--d-small) linear /*own pace*/; }
 .pz-lapse.done { color: var(--text); }
-/* (the ruling's one line under the counter, Q10: the days are the model's, run fast; the counter's own type, in the quiet ink, never coloured by .done) */
-.pz-lapse .pzl-model { display: block; color: var(--text-3); }
+/* (the ruling's one line under the counter, Q10: the days are the model's, run fast; plain card words in the caption role, the quiet ink, never coloured by .done.
+   It was set in the counter's own type, on a phone the body size at 600: a second bold line as large as the words, 4 Dec, Portal day 3) */
+.pz-lapse .pzl-model { display: block; margin: 0; }
 /* A compare slide's treatments: a segmented switch on the live model (the pressed one eases to the accent). */
 .pz-ab { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; width: fit-content; max-width: 100%; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-2); pointer-events: auto; }
 /* (In the teaching card the switch sits centred, with no shadow: the card's own layer clipped a shadow to a hard-edged box.) */

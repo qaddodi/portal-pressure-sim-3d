@@ -44,12 +44,18 @@ test('the Sites and causes cards (HVPG and PPG brackets on the chart) have no HV
   }
 });
 
-test('the talk-long Trace and the HVPG tracing leave the HVPG out of their header row; the beat-by-beat record keeps its readings', async () => {
+test('the talk-long Trace and the HVPG tracing leave the HVPG out of their header row; the beat-by-beat record prints its HVPG and PV itself, so its header says neither (4 Dec)', async () => {
   for (const { key, s } of await every()) {
     const k = s.tool?.kind, head = headKeys(s, false) as string[];
     if (k === 'hvpg' || (k === 'trace' && (s.tool as { range?: string }).range !== 'beats')) assert.ok(!head.includes('hvpg'), `${key}: ${head}`);
   }
-  assert.deepEqual(shownBy({ tool: { kind: 'trace', range: 'beats' } }), []);
+  assert.deepEqual(shownBy({ tool: { kind: 'trace', range: 'beats' } }), ['hvpg', 'pv', 'whvp', 'fhvp', 'hr']);
+  // (a two-line chart over time prints both lines' values, on a phone too, whatever keepTiles says)
+  for (const { key, s } of await every()) if (s.tool?.kind === 'flowtime') for (const phone of [false, true]) {
+    const head = headKeys(s, phone) as string[];
+    const lines: string[] = (s.tool as { lines?: string[] }).lines ?? [];
+    assert.ok(!head.some((k) => lines.includes(k)), `${key}: ${head} repeats ${lines}`);
+  }
 });
 
 // The Trace card's header leaves the HVPG out because the chart's readings row prints it, so the row can never be the thing that gives way: the latest state's HVPG is printed on every

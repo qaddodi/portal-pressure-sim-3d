@@ -2,7 +2,7 @@
 // (.pzt-vu > .pzt-v + small), the rating's word (.pzt-r), the line that says where it started (.pzt-d) and the scale bar (.pzt-bar: bands, cut-off ticks and numbers, a ring where it
 // started and a dot where it is). Which tiles, their words and their numbers are tiles-2d.ts, from the slide's own state in the engine; this file only draws them.
 // An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (2D: .pz-data.tool-only .pz-tiles is hidden).
-import { headClass } from './head-class.ts';
+import { headClass, headKind } from './head-class.ts';
 import { fitLabels } from './tile-labels.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { useLayoutEffect, useMemo, useRef, type MouseEvent, type RefObject } from 'react';
@@ -120,7 +120,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
   // (The Gut to Heart card has no title: the chart's own zone words say it (24 Nov, Mohammad: "GUT TO HEART title can drop"). The heading stays in the page for a screen reader but leaves the flow, and the chart
   //  takes the height it held: ProfileCard measures it, `.pz-dh.off`.)
   return (
-    <div ref={row} className={headClass((copied.tool as { kind?: string } | undefined)?.kind, heads.length)}>
+    <div ref={row} className={headClass(headKind(copied.tool as { kind?: string; range?: string } | undefined), heads.length)}>
       <span>{titleUnits(title).map((p, i) => (i % 2 ? <span key={i} className="pz-unit">{p}</span> : p))}</span>
       <span className="pz-hr" data-n={heads.length}>
         {heads.map((x) => (

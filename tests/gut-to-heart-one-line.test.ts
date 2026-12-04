@@ -14,5 +14,7 @@ test('a Gut to Heart card with readings drops the title and keeps them; with non
 test('the Doppler card is as it was, and every other instrument keeps its title', () => {
   assert.equal(headClass('doppler', 1), 'pz-dh dt-off');
   assert.equal(headClass('doppler', 0), 'pz-dh off dt-off');
-  for (const k of ['flows', 'shift', 'air', undefined]) assert.equal(headClass(k, 2), 'pz-dh');
+  for (const k of ['flows', 'shift', 'air', 'trace', undefined]) assert.equal(headClass(k, 2), 'pz-dh');
+  // (4 Dec: the two-line chart over time and the beat-by-beat record name themselves; the title leaves, and the row with it when no reading is left)
+  for (const k of ['flowtime', 'trace:beats']) { assert.equal(headClass(k, 1), 'pz-dh dt-off'); assert.equal(headClass(k, 0), 'pz-dh off dt-off'); }
 });

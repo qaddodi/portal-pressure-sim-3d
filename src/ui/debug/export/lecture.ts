@@ -167,7 +167,9 @@ function controlWords(ctl: Record<string, unknown>, results: TileResults, i: num
         out.push(`  - after "${b.label}" (${why})${says ? `: ${cardWords(b.line, null, slideFp).slice(0, 240)}` : ''}`);
         continue;
       }
-      const t = tilesAt(copiedSlides, liveResults(results, i, b.fp as TileFp), i, false);
+      // (every reading the card shows for this state, on its header or printed by its own picture: a chart that prints a reading keeps it out of the header, 4 Dec, docs/approved/card-headers.md)
+      const whole = copiedSlides.map((x, j) => (j === i ? { ...x, tool: undefined } : x));
+      const t = tilesAt(whole as typeof copiedSlides, liveResults(results, i, b.fp as TileFp), i, false);
       const speaks = cmp.opts.some((o) => o.title || o.line);
       out.push(`  - after "${b.label}"${b.own ? ' (the slide\'s own)' : ''}: ${speaks ? cardWords(b.line, b.fp, slideFp).slice(0, 240) : '(the words stay the slide\'s)'}`);
       if (t?.tiles.length) out.push(`    - tiles: ${tilesLine(t.tiles)}`);

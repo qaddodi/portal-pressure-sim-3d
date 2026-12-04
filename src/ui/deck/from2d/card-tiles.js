@@ -32,13 +32,19 @@ export const shownBy = (s) => {
   if (t.kind === 'curve' && caseCallouts(t).length) return ['hvpg', ...(t.lines.includes('varix') ? ['varix'] : [])];
   // A landmark-trial card with the HVPG scale (`pressure`) prints the fall as "−23%" beside its bar (charts/trial pressureLayout), so its header never says "HVPG fall 23 %" as well.
   if (t.kind === 'trial' && t.pressure) return ['hvpgFall'];
-  // The HVPG tracing prints its HVPG when its script reaches the sum (a finished tracing at once), and the talk-long trace prints the HVPG of every state in its readings row
-  // (the beat-by-beat record, range 'beats', prints no such number).
+  // The HVPG tracing prints its HVPG when its script reaches the sum (a finished tracing at once), and the talk-long trace prints the HVPG of every state in its readings row.
   if (t.kind === 'hvpg') return ['hvpg'];
-  if (t.kind === 'trace' && t.range !== 'beats') return ['hvpg'];
+  // The beat-by-beat record prints the HVPG as its own big reading (beat-hero.ts) and the PV, wedged and free pressures and the heart rate in its key (beat-frame.ts), so its header says none
+  // of them again (Mohammad, 4 Dec 2026, Portal day 5: "HVPG 10.8" twice over the record; "I thought we agreed no redundant headers and wasted space"; "ALL CARDS get this").
+  if (t.kind === 'trace' && t.range === 'beats') return ['hvpg', 'pv', 'whvp', 'fhvp', 'hr'];
+  if (t.kind === 'trace') return ['hvpg'];
+  // A two-line chart over time prints each line's first value at its start and its value at the head ("1.4 L/min", "19.7 mmHg", charts/flowtime/frame.ts), so its header never says them
+  // (4 Dec, Portal day 3: Portal flow and PV pressure stood in the header over the chart's own 1.4 L/min and 19.7 mmHg). A slide's `keepTiles` no longer keeps them: the chart's is the one source.
+  if (t.kind === 'flowtime' && Array.isArray(t.lines)) return [...t.lines];
   return [];
 };
-export const ownKeys = (s, onPhone) => (s.tiles || []).filter((k) => !(s.tool?.kind === 'flowtime' && s.tool.lines?.includes(k) && !onPhone && !s.tool.keepTiles) && !shownBy(s).includes(k));
+// (onPhone is kept for the callers: the rule no longer differs on a phone)
+export const ownKeys = (s, onPhone) => { void onPhone; return (s.tiles || []).filter((k) => !shownBy(s).includes(k)); };
 export const tileKeys = (s, onPhone) => [...ownKeys(s, onPhone), ...(s.scopeTile ? ['scope'] : []), ...(s.hvpgResp && !s.tiles?.includes('hvpgFall') && !shownBy(s).includes('hvpgFall') ? ['hvpgFall'] : [])];
 
 // An instrument card is one card, one fixed size, whatever readings go with it (Mohammad, 7 Nov 2026: "get rid of tucking untucking card").
