@@ -7,7 +7,7 @@ import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
-import { figurePlan, calloutStation } from '../src/ui/deck/figure-plan.ts';
+import { figurePlan, calloutStation, askedVessels } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
@@ -42,11 +42,15 @@ test('every vessel a slide names by its glow or spotlight is called out: its lab
     const p = figurePlan(s), c = figureCalls(p, {}), at = `${d.id}/${s.id}`;
     const carded = new Set(c.cards.flatMap((k) => ('edges' in k.anchor && k.anchor.edges ? k.anchor.edges : 'edge' in k.anchor && k.anchor.edge ? [k.anchor.edge] : []).map(hostOf)));
     const marked = new Set(p.marks.flatMap((m) => m.edges.map(hostOf)));
-    for (const g of c.named) {
+    // (a numbered step calls out every vessel of its entry: figure-calls.ts stands the number at the entry's first vessel, or between a group's)
+    const stepped = new Set((p.steps ?? []).flatMap((st) => st.ids ?? p.glow.filter((g) => g.at === st.at).map((g) => g.id)).map(hostOf));
+    // (the slide's own glow and spotlight: a term's vessels are its term's station's, which the line names)
+    const own = [...askedVessels(s.glow), ...(p.spot?.edges ?? [])];
+    for (const g of c.named.filter((x) => own.includes(x.id))) {
       const h = hostOf(g.id), st = calloutStation(g.id);
-      assert.ok((st && p.labels.includes(st)) || carded.has(h) || marked.has(h), `${at}: ${g.id} is named but nothing calls it out`);
+      assert.ok((st && p.labels.includes(st)) || carded.has(h) || marked.has(h) || stepped.has(h), `${at}: ${g.id} is named but nothing calls it out`);
       called++;
     }
   }
-  assert.ok(called > 150, `${called} vessels called out`);
+  assert.ok(called >= 20, `${called} vessels called out`);
 });

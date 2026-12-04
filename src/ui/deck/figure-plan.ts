@@ -129,6 +129,11 @@ function spotOf(listIn: Json[]): { edges: string[]; organs: OrganPin[]; unknown:
 
 /** What a slide asks the figure to draw. `fp` is not needed here: readings are filled when the slide is on (figure-link.ts). */
 const hostOfEdge = (e: string): string => NETWORK_BY_ID.get(e)?.host ?? e;
+/** The vessels a slide's own `glow` names (a target's own vessels, a set's, a vessel by its id), in order: what ruling Q14 calls out. */
+export function askedVessels(glowField: unknown): string[] {
+  const ids = expandIds(glowField as Json).flatMap((g) => (Array.isArray(g) ? expandIds(g) : [g])).map((g) => (typeof g === 'string' ? g : (g as { id?: string })?.id ?? ''));
+  return ids.flatMap((id) => (TARGETS_FIG[id] ? [...(TARGETS_FIG[id]!.edges ?? [])] : [id])).filter((e) => NETWORK_BY_ID.has(e));
+}
 /** The station label that calls out vessel `e` (owner ruling Q14, 3 Dec 2026, docs/approved/organ-glow.md: a vessel a slide's glow or spotlight names is called out by its label, never lit):
  *  the station on that vein (its own or one of its pieces), else the station of the 2D target that owns the vessel (the splenic vein's, the SMV's, the hepatic artery's, the varices'
  *  point), else null (it gets a name card: figure-calls.ts). */
@@ -235,8 +240,10 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   const lapseGlow: OrganPin[] = expandIds(s.lapseGlow).map((id) => ({ id: typeof id === 'string' ? (TARGETS_FIG[id]?.organ ?? (ORGANS_FIG.includes(id) ? id : '')) : '', tone: '--origin-smv' })).filter((o) => { if (!o.id) { bad('lapseGlow', '?'); return false; } return true; });
   for (const o of lapseGlow) if (!ORGAN_IDS.has(o.id)) bad('lapseGlow organ', o.id);
   // the vessels the glow and the spotlight name are called out, never lit (ruling Q14): their station's label shows; one with no station gets a name card
+  // (only the slide's own glow and spotlight: a term's vessel is called out by its term's station already; a slide with numbered steps calls its vessels out by the numbers)
   const bare: string[] = [];
-  for (const e of new Set([...glow.keys(), ...(sp?.edges ?? [])])) {
+  const asked = s.steps && seq > 0 ? [] : askedVessels(s.glow);
+  for (const e of new Set([...asked, ...(sp?.edges ?? [])])) {
     if (!NETWORK_BY_ID.has(e) || marks.some((m) => m.edges.some((q) => hostOfEdge(q) === hostOfEdge(e)))) continue;   // (a mark already names it)
     const st = calloutStation(e);
     if (st) labelSet.push(st); else if (!bare.some((x) => hostOfEdge(x) === hostOfEdge(e))) bare.push(e);
