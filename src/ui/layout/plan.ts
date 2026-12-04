@@ -404,7 +404,8 @@ export function planLayout(
     free: largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
     overflow, maxH, short, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
 }
-/** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone); on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */
+/** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone);
+ *  on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */
 function withKey(r: Rect, vp: Viewport, reach: number, on: { w: number; h: number } | null = null): Rect {
   const l = layoutOf(vp.w, vp.h);
   // (a sideways phone: the key stands on the pill, right-aligned, joined to its top (key-dock.ts dockKey); the pill and it are one box, L-03)
