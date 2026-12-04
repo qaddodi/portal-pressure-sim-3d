@@ -14,6 +14,8 @@
 export const caseCallouts = (t) => (t?.kind === 'curve' && t.x === 'hvpg' && Array.isArray(t.lines) ? t.lines.filter((k) => k === 'varix' || k === 'wall') : []);
 // (the readings at the Gut to Heart chart's stations: charts/profile layout AT_FP)
 const PROFILE_STATIONS = ['int', 'pv', 'whvp', 'cv', 'fhvp', 'ivc', 'ra'];
+import { toolPlane, readKeys } from '../../charts/plane/model.ts';
+import { eventLines } from '../../charts/evgraph/model.ts';
 export const shownBy = (s) => {
   const t = s?.tool;
   if (!t) return [];
@@ -41,6 +43,13 @@ export const shownBy = (s) => {
   // A two-line chart over time prints each line's first value at its start and its value at the head ("1.4 L/min", "19.7 mmHg", charts/flowtime/frame.ts), so its header never says them
   // (4 Dec, Portal day 3: Portal flow and PV pressure stood in the header over the chart's own 1.4 L/min and 19.7 mmHg). A slide's `keepTiles` no longer keeps them: the chart's is the one source.
   if (t.kind === 'flowtime' && Array.isArray(t.lines)) return [...t.lines];
+  // (4 Dec, the same rule on every card that prints its readings itself, his "ALL CARDS get this"): a plane prints its two readings under its plot (planeReading); the first-visit
+  // path prints the LSM and platelets on its chips, the stop-carvedilol path the LSM and SSM (path/algos); a procedure's graph prints both its lines' values at their heads
+  // (charts/evgraph/frame.ts); a slide's belly prints its litres (AbdomenPane, the slide's screen).
+  if (t.kind === 'plane') { const p = toolPlane(t); return p ? readKeys(p).filter((k) => k === p.x.key || k === p.y.key) : []; }
+  if (t.kind === 'path') return t.of === 'first-visit' ? ['lsm', 'plt'] : t.of === 'stopcarv' ? ['lsm', 'ssm'] : [];
+  if (t.kind === 'evgraph') return eventLines(s) ?? [];
+  if (t.kind === 'abdomen') return ['asc'];
   return [];
 };
 // (onPhone is kept for the callers: the rule no longer differs on a phone)
