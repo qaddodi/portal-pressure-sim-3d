@@ -262,7 +262,12 @@ body[data-card-zoom] .lb-key-layer .lb-key { opacity: 0; }   /* (the key fades i
    (!important: 2D's button rules are more specific and carry a transition list of their own.) While it is hidden it takes no touch, so a tap where it stood reaches the card or the veil, which both put the card home. */
 html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (reduced motion: the glass takes the key in at once; the key's words still fade) */
-@media (prefers-reduced-motion: reduce) { html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive); } }
+/* Reduce Motion: the face still reaches for the key, as a short reveal over --d-small, never a jump in width (his "yes, all four", 4 Dec M-11; lens-key.md); the key's clip goes with it */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--d-small) var(--ease); }
+  html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--d-small) var(--ease); }
+  body { transition: --kg-w var(--d-small) var(--ease), --kg-h var(--d-small) var(--ease); }
+}
 html:not([data-noglass]) .deck-ui .dk-bar > :not(.dk-settings), html:not([data-noglass]) .deck-ui .dk-bar .dk-settings > .ib { transition: opacity var(--d-zoom-out) var(--ease-arrive), scale var(--d-flip) var(--ease) !important; }
 html:not([data-noglass]) body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar::before { opacity: 0; transition-duration: var(--d-zoom-in); }
 html:not([data-noglass]) body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar > :not(.dk-settings),

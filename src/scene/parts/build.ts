@@ -131,7 +131,7 @@ export const buildPart = scenePart<CelScene>()({
     // Reduce Motion, live (4 Dec M-01: it never reached the scene, so the jet and the pool kept moving): the jet holds still and the pool's surface calms, read now and again
     // whenever the system setting changes (`opts.reduceMotion` forces it for a test)
     {
-      const still = (): void => { const r = !!opts.reduceMotion || reduced(); this.disease.bleed.still = r; this.disease.ascites.still = r; };
+      const still = (): void => { const r = !!opts.reduceMotion || reduced(); this.disease.bleed.still = r; this.disease.ascites.still = r; this.calmFlow = r; };
       still();
       const mql = reducedMql(), onChange = (): void => { still(); this.moving = true; clock.invalidate('reduce-motion'); };
       mql?.addEventListener?.('change', onChange);

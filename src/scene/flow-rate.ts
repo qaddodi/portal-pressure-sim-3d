@@ -36,5 +36,9 @@ export class FlowRate {
 /** THE one rate, shared by every view (the Anatomy and Circuit streams, the lobule, the sinusoid and the 3D scenes of both): the scene steps it once a frame, everything that moves with the blood multiplies its advance by `.value`. */
 export const flowRate = new FlowRate();
 
-/** What the rate is easing toward: 1 while the model runs, 0 once Pause has stopped it. Read from the live model's own frame (not the pinned one Compare's Then view shows), as the play button reads it. */
-export function flowTarget(running: boolean | undefined): number { return running === false ? 0 : 1; }
+/** Under Reduce Motion the blood still shows its way, calmly: every mark that rides the blood (chevrons, the Circuit's heads, the lobule's and the sinusoid's traffic) runs at this
+ *  share of its speed, and Pause still stops it (his "yes, all four", 4 Dec M-14: the direction is teaching, so it is never stopped by the setting alone). */
+export const CALM_FLOW = 0.35;
+/** What the rate is easing toward: 1 while the model runs (CALM_FLOW under Reduce Motion), 0 once Pause has stopped it. Read from the live model's own frame (not the pinned one Compare's Then view shows),
+ *  as the play button reads it. */
+export function flowTarget(running: boolean | undefined, calm = false): number { return running === false ? 0 : calm ? CALM_FLOW : 1; }

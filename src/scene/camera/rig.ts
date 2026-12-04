@@ -1,4 +1,4 @@
-import { reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
+import { fadeMs, reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
 import { splashHeld } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
 // (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)
@@ -422,15 +422,16 @@ export class CameraRig {
     if (this.holdChase) { this.chaseT = 0; this.chaseMoving = false; return false; }
     const dt = this.chaseT > 0 ? Math.min(100, Math.max(0, now - this.chaseT)) : 16;
     this.chaseT = now;
-    const instant = this.reduceMotion || reduced();
-    const goal = g ? 1 : 0, kStep = instant ? 1 : dt / CHASE_MS;
+    // (Reduce Motion: the chase keeps a short glide, fadeMs of CHASE_MS (240 to 420 ms), never a landing in one frame: his "yes, all four", 4 Dec F-03)
+    const calm = this.reduceMotion || reduced();
+    const goal = g ? 1 : 0, kStep = dt / (calm ? fadeMs(CHASE_MS, true) : CHASE_MS);
     // (the chase never blends over a move in flight: a move begun with the chase in the picture folded it into its start (absorbChase), and one
     //  asked for with the chase on lands on it (chaseLand). A chase asked for while a move flies that does not land on it waits for the landing)
     const waiting = (goal > this.chaseK && this.active && isDive(this.from, this.to)) || (this.active && this.chaseLand !== null);
     if (!waiting) this.chaseK = goal > this.chaseK ? Math.min(goal, this.chaseK + kStep) : Math.max(goal, this.chaseK - kStep);
     let busy = this.chaseK !== goal;
     if (g) {
-      const k = instant ? 1 : 1 - Math.exp(-dt / CHASE_TAU_MS);
+      const k = 1 - Math.exp(-dt / (calm ? REDUCED_TAU_MS : CHASE_TAU_MS));
       const dy = g.yaw - c.yaw, dp = g.pitch - c.pitch, dd = Math.log(g.dist / c.dist), df = g.fov - c.fov;
       const dx = g.target[0] - c.target[0], dyy = g.target[1] - c.target[1], dz = g.target[2] - c.target[2];
       if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) + Math.abs(df) + Math.hypot(dx, dyy, dz) > 1e-4) {

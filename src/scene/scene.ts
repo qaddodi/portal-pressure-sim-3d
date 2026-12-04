@@ -126,6 +126,8 @@ export class CelScene {
   readonly blood = new BloodField();
   /** The flow's one eased rate (flow-rate.ts): every visible phase that rides the blood's distance advances by it. */
   flowRate!: FlowRate;
+  /** Reduce Motion: the flow runs at CALM_FLOW (flow-rate.ts), set by the build's Reduce Motion watch. */
+  calmFlow = false;
   /** A second figure (the split orbit's healthy liver, scene/twin): it reads its own patient and leaves the page's flow rate to the page's scene. */
   twin!: boolean;
   /** The lobule and sinusoid views (B8), built once, hidden until the view is chosen (setView). */

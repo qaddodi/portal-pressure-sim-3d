@@ -2,7 +2,7 @@
 import { MOTION } from '../../clock/tween.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { D_SMALL, EASE_ARRIVE } from '../../ui/motion.ts';
+import { D_FLIP, D_SMALL, EASE_ARRIVE } from '../../ui/motion.ts';
 import { stillFrames } from '../../ui/a11y/motion.ts';
 /** A number that changes rolls: the old one goes up and out, the new one comes up from below (400 ms, transform and opacity).
  *  Until the two animations have started (a busy frame: a settings sheet or the Tests card opening can hold the first frame for seconds) only the old number is seen, never both
@@ -22,18 +22,16 @@ export function showNumber(r: { cur?: HTMLElement }, next: string, was: string):
   const cur = r.cur!;
   // (a value that comes while a roll runs joins it in place, whatever its size: 4 Dec M-07, a restart put the half-arrived number back at 0 and the old one back at full)
   if (rolling(cur)) { cur.textContent = next; return; }
-  if (rollsFor(next, was)) { roll(r, next, was); return; }
-  rolls.set(cur, (rolls.get(cur) ?? 0) + 1);
-  cur.parentElement?.querySelectorAll('.lb-old').forEach((e) => e.remove());
-  cur.getAnimations?.().forEach((a) => a.cancel());
-  cur.style.opacity = '';
-  cur.textContent = next;
+  // (a flicker under ROLL_MIN cross-fades in place over D_FLIP, no travel: nothing is swapped in one frame, his "yes, all four", 4 Dec M-26; short enough that the two
+  // numbers are never seen stacked, the 19 and 20 Nov play tests)
+  roll(r, next, was, rollsFor(next, was) ? undefined : { ms: D_FLIP, travel: false });
 }
 
 /** A roll is running on this number: its old number is still fading out beside it. */
 const rolling = (cur: HTMLElement): boolean => (cur.parentElement?.querySelectorAll('.lb-old').length ?? 0) > 0;
 
-export function roll(r: { cur?: HTMLElement }, next: string, was: string): void {
+/** `how`: the roll's time and whether it travels (a flicker's cross-fade: D_FLIP, in place); a real change rolls over MOTION.rollMs. */
+export function roll(r: { cur?: HTMLElement }, next: string, was: string, how: { ms: number; travel: boolean } = { ms: MOTION.rollMs, travel: true }): void {
   const cur = r.cur!;
   if (rolling(cur)) { cur.textContent = next; return; }
   const mine = (rolls.get(cur) ?? 0) + 1;
@@ -47,13 +45,14 @@ export function roll(r: { cur?: HTMLElement }, next: string, was: string): void 
   cur.style.opacity = '0';
   const ease = EASE_ARRIVE;
   // (Reduce Motion: the same two fades in place, no travel: stillFrames drops the transform, review A8-09)
-  const out = old.animate(stillFrames([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }]), { duration: MOTION.rollMs, easing: ease, fill: 'both' });
-  const inn = cur.animate(stillFrames([{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }]), { duration: MOTION.rollMs, easing: ease, fill: 'both' });
+  const still = (f: Keyframe[]): Keyframe[] => (how.travel ? stillFrames(f) : f.map(({ transform: _t, ...k }) => k));
+  const out = old.animate(still([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.55em)' }]), { duration: how.ms, easing: ease, fill: 'both' });
+  const inn = cur.animate(still([{ opacity: 0, transform: 'translateY(0.55em)' }, { opacity: 1, transform: 'none' }]), { duration: how.ms, easing: ease, fill: 'both' });
   const doneOut = () => old.remove();
   const doneIn = () => { if (rolls.get(cur) === mine) cur.style.opacity = ''; };   // (a newer roll on this number holds its own)
   out.onfinish = doneOut; out.oncancel = doneOut;
   inn.onfinish = () => { doneIn(); inn.cancel(); }; inn.oncancel = doneIn;
-  clock.after(() => { doneOut(); doneIn(); }, MOTION.rollMs * 4);
+  clock.after(() => { doneOut(); doneIn(); }, how.ms * 4);
 }
 
 

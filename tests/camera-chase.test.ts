@@ -93,3 +93,23 @@ test('the chase fills the same share of every screen\'s room as on the approved 
     assert.ok(s.k <= phone.k * 1.02 && s.k >= phone.k * 0.6, `${name}: the stretch fills ${(s.k * 100).toFixed(0)} % of its room's limiting side, the phone ${(phone.k * 100).toFixed(0)} %`);
   }
 });
+
+test('Reduce Motion: the chase keeps a short glide (240 to 420 ms), never a landing in one frame (his "yes, all four", 4 Dec F-03)', async () => {
+  const { CameraRig, CHASE_MS } = await import('../src/scene/camera/rig.ts');
+  const { fadeMs } = await import('../src/ui/a11y/motion.ts');
+  const ms = fadeMs(CHASE_MS, true);
+  assert.ok(ms >= 240 && ms <= 420);
+  for (const reduce of [true, false]) {
+    const rig = new CameraRig('play', undefined, reduce);
+    rig.setChase(hvpgChase(0.5)!);
+    const k = () => (rig as unknown as { chaseK: number }).chaseK;
+    let t = 1000, frames = 0;
+    rig.update(t);
+    const first = k();
+    while (k() < 1 && frames < 500) { t += 16; rig.update(t); frames++; }
+    assert.ok(first < 0.2, `${reduce}: the first frame is not the landing (${first})`);
+    const took = frames * 16;
+    if (reduce) assert.ok(took >= ms - 32 && took <= ms + 32, `reduced: lands in about ${ms} ms (${took})`);
+    else assert.ok(took >= CHASE_MS - 32, `full: ${took}`);
+  }
+});

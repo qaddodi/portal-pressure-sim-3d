@@ -91,6 +91,8 @@ export class SinusoidView {
   private readonly VW = { vis: [-VIS, VIS] as [number, number] };
   /** How fast the traffic (albumin, the flow's run) goes against 2D's (1); the 3D scene sets its own. */
   trafficSpeed = 1;
+  /** The scene's one eased flow rate (flow-rate.ts), set each frame: Pause stops the traffic and Reduce Motion calms it (CALM_FLOW), as every other mark that rides the blood (4 Dec M-14). */
+  flow = 1;
   /** The host's width and wall functions (Sinusoid3D reads them; tests compare them). */
   readonly g: { halfW(x: number): number; disseW(x: number): number; wallIn(x: number): number; hepIn(x: number): number };
   private readonly traffic: { stepMovers(dt: number): void; sprites(): number; pts: Float32Array; readonly flowX: number; readonly lymX: number; setDt(v: number): void };
@@ -264,9 +266,9 @@ export class SinusoidView {
     const wk = wantWash ? washProgress(now - this.washLand) : 0;
     if (wk !== this.washK) { this.washK = wk; moving = true; }
     if (wantWash && wk < 1) moving = true;
-    const run = this.trafficSpeed > 0, sec = dt / 1000;
-    // (the traffic runs at trafficSpeed: the 3D scene asks for a little more pace, Mohammad 20 Nov 2026 "a little faster")
-    const tsec = sec * this.trafficSpeed;
+    const run = this.trafficSpeed > 0 && this.flow > 0.001, sec = dt / 1000;
+    // (the traffic runs at trafficSpeed: the 3D scene asks for a little more pace, Mohammad 20 Nov 2026 "a little faster"; times the flow's one rate)
+    const tsec = sec * this.trafficSpeed * this.flow;
     this.traffic.setDt(run ? tsec : 0);
     if (run) { this.traffic.stepMovers(tsec); this.lifeT += tsec; moving = true; }
     this.spriteCount = this.traffic.sprites();

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FlowRate, flowRate, flowTarget } from '../src/scene/flow-rate.ts';
+import { FlowRate, flowRate, flowTarget, CALM_FLOW } from '../src/scene/flow-rate.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { SinusoidView } from '../src/scene/sinusoid/view.ts';
 import { Sinusoid3D } from '../src/scene/micro3d/sinusoid3d.ts';
@@ -25,7 +25,7 @@ test('one shared rate, exported from one module, is what the scene steps and eve
   assert.match(fr, /export const flowRate = new FlowRate\(\)/);
   assert.match(sc, /this\.flowRate = this\.twin \? new FlowRate\(\) : flowRate;/, 'the page\'s scene steps the shared instance; only a split-orbit twin has a copy of its own');
   assert.equal((sc.match(/new FlowRate\(/g) ?? []).length, 1);
-  assert.match(sc, /this\.flowRate\.step\(dt \/ 1000, flowTarget\(this\.src\.liveFrame\(\)\?\.running\)\)/, 'the target is the live model\'s own running flag (not a pinned Compare frame)');
+  assert.match(sc, /this\.flowRate\.step\(dt \/ 1000, flowTarget\(this\.src\.liveFrame\(\)\?\.running, this\.calmFlow\)\)/, 'the target is the live model\'s own running flag (not a pinned Compare frame)');
   assert.match(sc, /this\.lobule3d\.update\(this\.micro3d, under, now, this\.flowRate\.value, false, this\.fadeNow\)/);
   assert.match(sc, /this\.sinus3d\.update\(this\.micro3d, this\.flowRate\.value\)/);
   assert.match(sc, /streams\.step\(now, this\.flowRate\.value\)/);
@@ -43,8 +43,10 @@ test('every phase advance multiplies by the rate (grep pins)', () => {
   assert.match(src('scene/blood/streams.ts'), /o\.speed = rate/);
 });
 
-test('flowTarget: running 1, paused 0, no frame yet 1', () => {
+test('flowTarget: running 1 (calm under Reduce Motion), paused 0, no frame yet 1', () => {
   assert.equal(flowTarget(true), 1); assert.equal(flowTarget(false), 0); assert.equal(flowTarget(undefined), 1);
+  // (Reduce Motion: the flow runs calm and Pause still stops it, his "yes, all four", 4 Dec M-14)
+  assert.equal(flowTarget(true, true), CALM_FLOW); assert.equal(CALM_FLOW, 0.35); assert.equal(flowTarget(false, true), 0); assert.equal(flowTarget(undefined, true), CALM_FLOW);
 });
 
 test('the sinusoid traffic: a pause eases its advance per frame down to exactly 0 and a play back up (3D on and off)', () => {

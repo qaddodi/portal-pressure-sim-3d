@@ -64,7 +64,7 @@ export const framePart = scenePart<CelScene>()({
       { id: 'flow', step: (c) => {
         const { now, dt } = c;
         this.blood.shared.projY.value = this.rig.camera.projectionMatrix.elements[5]!;
-        this.flowRate.step(dt / 1000, flowTarget(this.src.liveFrame()?.running));   // (Pause and Play ease the visible flow, 0.5 s each way; the model's own numbers pause at once)
+        this.flowRate.step(dt / 1000, flowTarget(this.src.liveFrame()?.running, this.calmFlow));   // (Pause and Play ease the visible flow, 0.5 s each way; the model's own numbers pause at once)
         // ONE GATE for the flow marks during procedures: while any procedure is on the figure (a catheter's run or its held step, the scope) the chevrons ease out, and back when it ends
         const procQuiet = this.procs.busy || !!this.probes.scope.driven;
         if (procQuiet !== this.procQuietWas) { this.procQuietWas = procQuiet; this.flow.setOptions({ quiet: procQuiet }); }
@@ -102,6 +102,7 @@ export const framePart = scenePart<CelScene>()({
         // at once if nobody has, 218 ms in node, 187 ms in the iPhone's ?perf, a dropped frame in Anatomy)
         const live = this.microLive;
         if (live) this.micro!.sinus.pinTraffic(this.micro3d);
+        this.sinus.flow = this.flowRate.value;
         const lobMoving = this.lobule.update(now), sinMoving = this.sinus.update(now);
         // (the 3D lobule dissolves as the camera goes down onto the sinusoid, and stands aside once landed: its solid tiles and tubes rise above the sinusoid's plane and would cross it in the foreground)
         // (the lobule stays whole under the sinusoid until the sinusoid is whole over it, then stands aside: both dissolving at once let the page show through, docs/decisions.md "Lobule to sinusoid handoff")

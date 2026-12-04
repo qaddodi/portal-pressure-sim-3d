@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { roll } from '../src/scene/labels/roll.ts';
 
-class Anim { onfinish: (() => void) | null = null; oncancel: (() => void) | null = null; cancelled = false; cancel() { this.cancelled = true; this.oncancel?.(); } }
+class Anim { o?: { duration: number }; k?: Keyframe[]; onfinish: (() => void) | null = null; oncancel: (() => void) | null = null; cancelled = false; cancel() { this.cancelled = true; this.oncancel?.(); } }
 class El {
   className = ''; textContent = ''; style: Record<string, string> = {}; children: El[] = []; parentElement: El | null = null; anims: Anim[] = [];
   appendChild(e: El) { this.children.push(e); e.parentElement = this; }
   remove() { if (this.parentElement) { this.parentElement.children = this.parentElement.children.filter((c) => c !== this); this.parentElement = null; } }
   querySelectorAll(sel: string) { return this.children.filter((c) => sel === `.${c.className}`); }
-  animate() { const a = new Anim(); this.anims.push(a); return a; }
+  animate(k?: Keyframe[], o?: { duration: number }) { const a = new Anim(); a.k = k; a.o = o; this.anims.push(a); return a; }
 }
 const timers: (() => void)[] = [];
 (globalThis as unknown as { document: unknown }).document = { createElement: () => new El() };
@@ -64,10 +64,10 @@ test('a second value before the first roll ends joins it (4 Dec M-07): one old n
   assert.equal(cur.style.opacity, '', 'the joined roll lands showing the newest number');
 });
 
-// ── a reading that flickers round a rounding boundary swaps in place and never rolls ──
+// ── a reading that flickers round a rounding boundary never rolls: it cross-fades in place, quickly ──
 import { rollsFor, showNumber } from '../src/scene/labels/roll.ts';
 
-test('a change under half an mmHg is swapped in place, a real change rolls', () => {
+test('a change under half an mmHg does not roll, a real change rolls', () => {
   assert.equal(rollsFor('4.6', '4.5'), false);
   assert.equal(rollsFor('4.5', '4.6'), false);
   assert.equal(rollsFor('5.1', '4.6'), true);
@@ -75,11 +75,18 @@ test('a change under half an mmHg is swapped in place, a real change rolls', () 
   assert.equal(rollsFor('4.6', ''), false);
 });
 
-test('a flicker 4.5 / 4.6 / 4.5 leaves exactly one number and no old one, however often it flips', () => {
+test('a flicker 4.5 / 4.6 / 4.5 cross-fades in place over D_FLIP, never in one frame (4 Dec M-26), and however often it flips one number and at most one old one stand', () => {
   const { box, cur, r } = setup();
-  for (let i = 0; i < 20; i++) showNumber(r, i % 2 ? '4.5' : '4.6', i % 2 ? '4.6' : '4.5');
+  showNumber(r, '4.6', '4.5');
+  assert.equal(cur.anims.length, 1, 'a fade was started');
+  assert.equal(cur.anims[0]!.o!.duration, 120, 'over D_FLIP');
+  assert.ok(cur.anims[0]!.k!.every((f) => !('transform' in f)), 'in place');
+  const old = box.children.find((c) => c.className === 'lb-old')!;
+  for (let i = 0; i < 20; i++) showNumber(r, i % 2 ? '4.6' : '4.5', i % 2 ? '4.5' : '4.6');
+  assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 1);
+  assert.equal(cur.anims.length, 1, 'the flips join the one fade');
+  old.anims[0]!.onfinish!(); cur.anims[0]!.onfinish!();
   assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 0);
-  assert.equal(cur.anims.length, 0, 'no animation was started');
   assert.equal(cur.style.opacity, '');
 });
 

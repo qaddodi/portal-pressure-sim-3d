@@ -158,3 +158,15 @@ test('Reduce Motion: no keyframes travels; each one that moves has a still twin,
   const placed = /@layer x \{ @keyframes r \{[^@]*\}\s*@media \(prefers-reduced-motion: reduce\) \{\s*@keyframes r \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/;
   assert.ok(placed.test(twin), `in the same layer, right after, the fade kept: ${twin}`);
 });
+
+test('Reduce Motion: a sheet\'s own Reduce Motion rule is the word for its selector; the pill\'s glass reaches for the lens key as a short reveal, never a jump (4 Dec M-11)', async () => {
+  const { reduceMirror } = await import('../scripts/reduce-mirror.mjs');
+  const postcss = (await import('postcss')).default;
+  const root = (await postcss([reduceMirror({ hand: new Set() })]).process(readFileSync('src/ui/deck-ui.css', 'utf8'), { from: undefined })).root;
+  const lists = new Map<string, string>();
+  root.walkAtRules('layer', (l) => { if (l.params === 'reduce') l.walkDecls('transition-property', (d) => { lists.set((d.parent as { selector: string }).selector, d.value); }); });
+  const list = (sel: string): string | undefined => lists.get(sel);
+  assert.equal(list('html:not([data-noglass]) .deck-ui .dk-bar::before'), 'opacity, inset');
+  assert.equal(list('html[data-noglass] .deck-ui .dk-bar::before'), 'inset');
+  assert.equal(list('body'), '--kg-w, --kg-h', 'the key\'s clip goes with the glass');
+});

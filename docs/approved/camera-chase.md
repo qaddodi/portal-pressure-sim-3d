@@ -8,7 +8,7 @@ Traits (from the mock's subtitle and captions):
 - It stops framing the wedge with the balloon up: balloon behind the tip, the vein ahead.
 - A pure function of the catheter's advance, so Back runs it backwards.
 
-Rules kept: callouts only once reading and camera settled (the rig counts the chase as moving until its pose lands, so `cameraMoving` holds the tags), zero stalls (a few route samples a frame, no layout reads), eases in and out over 900 ms, Reduce Motion lands it at once.
+Rules kept: callouts only once reading and camera settled (the rig counts the chase as moving until its pose lands, so `cameraMoving` holds the tags), zero stalls (a few route samples a frame, no layout reads), eases in and out over 900 ms; under Reduce Motion it glides over 240 to 420 ms (`fadeMs(CHASE_MS)`), never at once (his "yes, all four" on the Reduce Motion card, 4 Dec 2026; it had landed at once since 24 Nov).
 
 Code: `src/scene/camera/chase.ts` (pose), `rig.ts` (`setChase`, blended in `apply`), `src/ui/deck/scene-link.ts` (drives it). Test: `tests/camera-chase.test.ts`.
 

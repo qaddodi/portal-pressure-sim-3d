@@ -106,6 +106,23 @@ export function stillKeyframes(k) {
   return twin;
 }
 
+/** The transition lists a sheet writes by hand under Reduce Motion, by selector, as written ('all' read as the fade): the Reduce Motion word for that selector. */
+export function handLists(root) {
+  const out = new Map();
+  root.walkRules((rule) => {
+    if (!inReduce(rule)) return;
+    let last = null;
+    rule.each((d) => { if (d.type === 'decl' && (d.prop === 'transition' || d.prop === 'transition-property')) last = d; });
+    if (!last) return;
+    const v = last.value.replace(/\s*!important\s*$/i, '').trim();
+    if (/^(none|initial|inherit|unset|revert|revert-layer)$/i.test(v)) return;
+    const items = splitTop(v, ','), props = last.prop === 'transition' ? items.map(itemProperty) : items.map((x) => (/^var\(/.test(x) ? null : x));
+    if (props.some((x) => x == null)) return;
+    out.set(rule.selector, props.map((x) => (x === 'all' ? 'opacity' : x)).join(', '));
+  });
+  return out;
+}
+
 /** The PostCSS plugin: for each rule that writes a transition, `@layer reduce { @media (prefers-reduced-motion: reduce) { [its own media] { <its selector> {
  *  transition-property: <its list> !important } } } }` at the sheet's end, in the rules' order, so the mirrors win among themselves as the rules they mirror do. */
 export function reduceMirror(opts = {}) {
@@ -122,8 +139,11 @@ export function reduceMirror(opts = {}) {
         media.append(twin);
         k.after(media);
       });
+      // a sheet's own Reduce Motion rule for the same selector is the word on it: its mirror takes that rule's list as written (a resize kept as a short reveal, the pill's
+      // glass reaching for the lens key: his "yes, all four", 4 Dec M-11), never the motion-dropped list
+      const own = handLists(root);
       const jobs = [];
-      root.walkRules((rule) => { const m = mirrorOf(rule); if (m) jobs.push([rule, m]); });
+      root.walkRules((rule) => { const m = mirrorOf(rule); if (m) jobs.push([rule, own.has(m.selector) ? { ...m, list: own.get(m.selector) } : m]); });
       if (!jobs.length) return;
       const layer = new AtRule({ name: 'layer', params: MIRROR_LAYER });
       const media = new AtRule({ name: 'media', params: '(prefers-reduced-motion: reduce)' });
