@@ -5,7 +5,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './doppler-card.css';
 import { I } from '../../shell/icons.tsx';
-import { EDGES } from '../../../engine/hales/portal/topology.js';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { onFrame, latest } from '../../../engine/index.ts';
 import { dopplerRows } from '../readings-rows.ts';
@@ -15,7 +14,7 @@ import type { ChartPainter } from '../../charts/painter.ts';
 import { feed } from '../feed.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report } from './model.ts';
-import { EI, PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
+import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
 import { DOPPLER_MODES } from './copied/doppler-colours.copied.js';
 import { setDopplerProbe, useDopplerProbe, type Gate } from './probe-state.ts';
 import { spectrumUnder } from './spectrum-gl.ts';
@@ -182,10 +181,9 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
   );
   return (
     <div className={`dop instrument-view ${p.slide ? 'dop-slide' : 'dop-tests'}`} data-pane="doppler" data-kind={kind}>
-      {p.tune ? (
-        // a slide card's face names its vessel and nothing else: the display, the flow direction and the window are on its back (rec 13, docs/approved/card-edit.md)
-        <div className="dop-head wg-dop-head"><span className="dop-vname">{EDGES[EI[probe]!].label}</span></div>
-      ) : (
+      {/* A slide's data card has no head: no title, no vessel row, no controls, so the monitor takes the room (Mohammad, 28 Nov: "doesn't need a title tbh just maximize the monitor area";
+          4 Dec: "too much space above it AND control panel"). Its vessel, display, flow and window are on its back (docs/approved/card-edit.md); docs/approved/doppler-card.md. */}
+      {!p.slide && (
         <div className="dop-head">
           {/* the vessel is its full name and a chevron with no box, and its list is the card backs' (cards/back/VesselMenu.tsx: grouped, the chosen one told by weight): one menu on every screen, never the browser's native one (tests/vessel-menu-everywhere.test.ts) */}
           <VesselMenu className="dop-vessel" side="start" value={probe} onPick={setDopplerProbe} />

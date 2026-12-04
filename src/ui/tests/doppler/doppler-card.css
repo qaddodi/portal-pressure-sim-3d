@@ -14,14 +14,11 @@
 /* (a phone's sheet: the monitor runs a little into the card's padding, as it always has) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-view.dop-tests { --dop-bleed: var(--sp-2); }
 
-/* ── 1 head: the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
+/* ── 1 head (the Tests card only; a slide's card has none, DopplerPane): the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
 .dop .dop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
-.dop-slide .dop-head { min-height: var(--hit); }
-.dop-slide .dop-btns { display: none; }
 /* the vessel: the card backs' Vessel menu (cards/back/VesselMenu.tsx), its full name and a chevron, no box; a long name shortens before the display gives way */
 .dop-head > .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--dop-read); }
 .dop-vessel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dop-head > .dop-vname { font: 600 var(--t-lab)/1.2 var(--font-ui); color: var(--text); }
 .dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
 /* the display is the one raised control (surface/Seg.tsx) at today's width: the words at the caption step, the others in the third ink; its height is the Seg's (--hit), stated here for the tap-size reader */
 .dop-btns > .dop-modes { flex: none; }
