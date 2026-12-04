@@ -147,9 +147,11 @@ const ticksOf = (lo, step, n) => Array.from({ length: n }, (_, k) => +(lo + k * 
 export function cutsOf(k) {
   const s = SCALE[k], x = TILE[k]?.x ?? 1;
   if (!s || !RATE[k]) return [];
-  // (A cut-off takes the worse of the two ratings either side of it: 12 mmHg starts the PPG's red, 55 % ends the liver flow's.)
+  // (A cut-off takes the worse of the two ratings either side of it: 12 mmHg starts the PPG's red, 55 % ends the liver flow's. Each side is read past the
+  // printed step, SIDE: a reading is rated as it prints (I-04, 4 Dec), so a hair either side of 5 prints "5.0" on both and would find no line there.)
+  const SIDE = 0.6;
   const rate = (v) => RATE[k](v / x, { asc: 1e9 })[0], worse = (a, b) => (a === 'hi' || b === 'hi' ? 'hi' : a === 'mid' || b === 'mid' ? 'mid' : null);
-  return s[2].map((c) => ({ v: c, rate: worse(rate(c - 1e-6), rate(c + 1e-6)) })).filter((c) => c.rate);
+  return s[2].map((c) => ({ v: c, rate: worse(rate(c - SIDE), rate(c + SIDE)) })).filter((c) => c.rate);
 }
 const PRESSURE = new Set(['ppg', 'pv', 'hvpg', 'whvp', 'fhvp', 'sin', 'ivc', 'ra']);
 /** The first line's scale: a pressure from zero (so a rise keeps its true size), up to a cut-off that lies close above its
