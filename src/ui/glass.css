@@ -57,7 +57,9 @@
   html .app.pz-hi .dk-bar::before { border-color: color-mix(in srgb, var(--text) 32%, transparent); }
   /* the dock holds the view pill, which stands above it: its frost is the .vd-face child, and the dock's own fill goes */
   html:not([data-noglass]) .vdock { isolation: isolate; background: transparent; }
-  .vdock > .vd-face { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+  .vdock > .vd-face { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: var(--shadow-pill-edge); }
+/* (the face is the dock's glass and paints over the dock's own box, so the dock's hairline (--shadow-pill) was hidden under it: the timeline pill had no outline where the view pill above it did.
+   The face wears the one pill outline, as the view pill's face does; Mohammad, 4 Dec 2026: "the timeline pill needs the outline like other UI pills") */
   /* the phone dock: 2D paints its own opaque layers (the 92 % ::before, the tab row's face and its square top) and takes them off only when its GPU glass is on ([data-gl]).
      Here the face is the one glass, so those layers go and only the tab row's hairline stays; blur off ([data-noglass]) keeps them as the solid look. */
   html:not([data-noglass]) .app.thumb .vdock:not(.mini)::before { background: none; box-shadow: none; }

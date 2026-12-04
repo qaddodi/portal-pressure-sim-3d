@@ -85,7 +85,10 @@
   /* the glass cards' drop (teaching card, data card, case card, bars) in the same warm ink as the chrome's shadows, one
      strength for every glass card on the paper; the dark theme sets its own deeper drop per card */
   --glass-drop: rgb(var(--shadow-rgb) / .15);
-  --shadow-pill: calc(1px * var(--light-slant)) 1px 2px rgb(var(--shadow-rgb) / .08), inset 0 0 0 1px var(--hairline);
+  /* the one outline of a UI pill (the view switcher, the timeline pill, the top bar's pills): a 1 px hairline inside the edge. A pill whose glass is a face (.vp-face, .vd-face) draws it on the face,
+     which paints over the pill's own box (Mohammad, 4 Dec 2026: "the timeline pill needs the outline like other UI pills") */
+  --shadow-pill-edge: inset 0 0 0 1px var(--hairline);
+  --shadow-pill: calc(1px * var(--light-slant)) 1px 2px rgb(var(--shadow-rgb) / .08), var(--shadow-pill-edge);
   /* the raised part of a control: the chosen word of a segmented switch, the open tab, the glide's pill (it was typed by hand in 8 sheets, tests/css-shape-ratchet.test.ts) */
   --shadow-raised: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline);
   /* shape: three radii by hierarchy, and a pill for chips */
