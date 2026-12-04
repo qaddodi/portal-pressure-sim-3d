@@ -14,6 +14,7 @@ import { stentStillHeld } from './flow-cuts.js';
 import { LYMPH, tissueP, sinusoidPull, hepLymphOf } from './lymph.js';
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked } from './pressure-cuts.js';
+import { REFILL_TAU_S } from './hb-refill.js';
 
 const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
@@ -195,7 +196,7 @@ const MAP_SET = 93, MAP_DROP = 14;
 //   the tissues (and the kidneys hold salt and water) until the volume is the patient's own again, diluting the red cells left:
 //   the hemoglobin falls over the next 24 to 72 hours. The same exchange takes the plasma of a unit given on top of a full
 //   circulation back out, so a unit raises the hemoglobin by about 1 g/dL once it has settled, not the 0.4 it adds at once.
-//   `refillTau`: seconds, one time constant (about 90 % back by a day);
+//   `refillTau`: seconds, one time constant (about 90 % back by a day; hb-refill.js REFILL_TAU_S, which the app's Hb plot reads too);
 // - the anemia of chronic liver disease (marrow suppression, chronic loss, shortened red cell life, hypersplenism): the
 //   red cell mass the marrow keeps is a share of the healthy one, lower with the cirrhosis and the spleen's size; most
 //   decompensated patients sit near 10 to 11 g/dL, compensated near 13. `marrowDays`: the anemia's own time constant;
@@ -204,7 +205,7 @@ const MAP_SET = 93, MAP_DROP = 14;
 // blood.rbc keeps the red cell mass as a healthy marrow would hold it (mL; the true mass is marrow × rbc, slow.marrow), and blood.own
 // is the mass the marrow restores it to. The chronic anemia is the calibration's own (every preset was tuned at its hematocrit), so
 // the blood's viscosity reads rbc (hctEq): only a change from the patient's own (a bleed refilled, a transfusion) thins or thickens it.
-export const RED = { refillTau: 10 * 3600, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
+export const RED = { refillTau: REFILL_TAU_S, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
 export const PREGNANCY = { spl: 0.25, sys: 0.3, contr: 0.2, hr: 15, stressed: 300, plasma: 1500, rbc: 0.2, iap: 4, tau: 5, mapDrop: 0 };
 // (mapDrop: how far the baroreflex's set point falls with the vasodilation of pregnancy, mmHg, by pregnancyLevel. 0 for now: 8 (Clapp & Capeless, Am J Cardiol 1997) lowered the portal pressure of the pregnancy preset by 0.7 mmHg and took its varices from Large back to Small, so it needs the preset's own retuning with the deck's numbers first, 16 Nov 2026.)
 /** How far pregnancy has changed the circulation, 0..1: fast in the first trimester, complete by about 30 weeks. */

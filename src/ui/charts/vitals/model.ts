@@ -1,11 +1,13 @@
 // The vitals monitor as a frame (2D vitals-monitor.js, vitals-gl.js): a black bedside monitor with the schematic EKG strip across the top and up to three vital signs under it as large
 // numbers (hr, map, co, hb). The numbers are the model's own mean over a breath (or a slide's settled ones); a reading past its cut-off takes the monitor's alarm colour. The pressure is
-// written as at the bedside, 120/80 (93). hold: true adds a rail under the numbers with both carvedilol hold lines of Baveno VIII 4.6 (MAP 65, systolic 90); rail: 'hb' puts a
-// hemoglobin rail under a shown hemoglobin instead, with Baveno VIII 5.4's target 7 to 8 shaded and one word for where the number stands. A pure function of what it is given: the
-// card keeps the eased numbers, the held alarm flags and the strip's points.
+// written as at the bedside, 120/80 (93). hold: true adds a rail under the numbers with both carvedilol hold lines of Baveno VIII 4.6 (MAP 65, systolic 90); rail: 'hb' puts
+// a plot of the hemoglobin over the next 48 hours where the EKG strip was (owner, 4 Dec 2026, his pick 1a, docs/approved/vitals-hb.md): from the reading now to where it settles, on the
+// engine's own refill clock, over Baveno VIII 5.4's target 7 to 8 shaded, both ends numbered. A pure function of what it is given: the card keeps the eased numbers, the held alarm
+// flags and the strip's points.
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
-import { TRANSFUSE, TRANSFUSE_WORDS, transfuseBand } from '../../../engine/hales/portal/transfusion-cuts.js';
-import { VITALS, vitalReading, TO_SHOW } from '../../tests/copied/vital-read.copied.js';
+import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
+import { hbAfter } from '../../../engine/hales/portal/hb-refill.js';
+import { VITALS, vitalReading } from '../../tests/copied/vital-read.copied.js';
 import type { Rgba } from '../colour.ts';
 import { fmt } from '../fmt.ts';
 import { measure } from '../measure.ts';
@@ -15,7 +17,8 @@ import type { Frame, Shape } from '../scene.ts';
 export const VITALS_DEFAULT = ['hr', 'map', 'hb'];
 export const BOX_BELOW = 4, RAIL_GAP = 7;
 export const RAIL_LO = 40, RAIL_HI = 150, RAIL_H = 29;
-export const HB_LO = 4, HB_HI = 14;
+/** The hemoglobin plot: hours shown, the g/dL it always spans (widened to hold a reading outside it), and its hour lines. */
+export const HB_HOURS = 48, HB_LO = 6, HB_HI = 12, HB_TICKS = [24, 48];
 export const SPAN_S = 6;
 export const STRIP_MAX = 110;
 export const PAD = 14;
@@ -23,8 +26,6 @@ export const PAD = 14;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 /** Where a MAP stands on the rail, 0 to 1. */
 export const railAt = (v: number) => clamp((v - RAIL_LO) / (RAIL_HI - RAIL_LO), 0, 1);
-/** Where a hemoglobin stands on its rail, 0 to 1. */
-export const hbAt = (v: number) => clamp((v - HB_LO) / (HB_HI - HB_LO), 0, 1);
 
 /** The vitals a slide asks for: up to three of the four the monitor knows, in the order given; the default otherwise. */
 export function vitalsShown(t: { show?: unknown } | null | undefined): string[] {
@@ -61,7 +62,7 @@ export interface VitalsSpec {
   cells: readonly Cell[];
   hold?: boolean;
   rail?: 'hb' | null;
-  /** where the hemoglobin is heading (a ring on its rail) */
+  /** where the hemoglobin settles once the plasma has refilled (the plot's far end) */
   toHb?: number;
   strip?: Strip | null;
 }
@@ -101,15 +102,21 @@ const tint = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 
 export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
   const cells = spec.cells, hold = spec.hold === true, hbRail = spec.rail === 'hb' && !hold;
-  const railOn = (hold && cells.some((c) => c.id === 'map')) || (hbRail && cells.some((c) => c.id === 'hb'));
+  const hbCell = hbRail ? cells.find((c) => c.id === 'hb') : undefined;
+  const railOn = (hold && cells.some((c) => c.id === 'map')) || !!hbCell;
   const L = vitalsLayout(Math.max(120, Math.round(w)), cells, railOn);
-  const { pad, ew, eh, top, bot, y0, big } = L;
+  // (the hemoglobin plot takes the strip's place and the rail's room above the numbers: the card is as tall as it was with the rail, 4 Dec)
+  const lift = hbCell ? RAIL_H : 0;
+  const { pad, ew, eh, top, bot, big } = L, y0 = L.y0 + lift;
   const bg = pal.tok('mon-bg'), text = pal.tok('mon-text'), bright = pal.tok('mon-bright'), alarm = pal.tok('mon-alarm'), grid = pal.tok('mon-grid'), ecg = pal.tok('mon-ecg'), art = pal.tok('mon-ok');   // (the pressure's ink: the clinical arterial-line red said "worse" beside a healthy MAP of 90, and the sentence's green (albumin 10, 23 Nov review); red here is the alarm alone)
   const shapes: Shape[] = [];
   shapes.push({ k: 'rect', x: 0, y: 0, w: L.w, h: L.h, r: 12, fill: bg, key: 'monitor' });
-  shapes.push({ k: 'rect', x: pad, y: Math.round(bot - 6), w: ew, h: 1, fill: grid, key: 'baseline' });
-  shapes.push({ k: 'text', x: pad, y: top + 11, s: 'EKG', size: 12, weight: 600, color: text, key: 'ekg-name' });
-  const st = spec.strip;
+  if (hbCell) shapes.push(...hbPlot(hbCell.v, spec.toHb ?? NaN, pad, top, pad + ew, bot + lift - 2, pal));
+  else {
+    shapes.push({ k: 'rect', x: pad, y: Math.round(bot - 6), w: ew, h: 1, fill: grid, key: 'baseline' });
+    shapes.push({ k: 'text', x: pad, y: top + 11, s: 'EKG', size: 12, weight: 600, color: text, key: 'ekg-name' });
+  }
+  const st = hbCell ? null : spec.strip;
   if (st && st.x.length > 1) {
     const p: number[] = [];
     for (let i = 0; i < st.x.length; i++) p.push(pad + ((st.x[i]! - (st.x1 - SPAN_S)) / SPAN_S) * ew, bot - 6 - ((st.v[i]! + 0.3) / 1.3) * (eh - 22));
@@ -143,28 +150,56 @@ export function vitalsFrame(spec: VitalsSpec, w: number, pal: Palette): Frame {
     shapes.push({ k: 'text', x: cutX - widthOf(a, 12, 500) - 5, y: ry + 22, s: a, size: 12, weight: 500, color: text, key: 'cut-map-name' });
     shapes.push({ k: 'text', x: sbpX + 5, y: ry + 22, s: b, size: 12, weight: 500, color: text, key: 'cut-sbp-name' });
   }
-  const hi = hbRail ? cells.findIndex((c) => c.id === 'hb') : -1;
-  if (hi >= 0 && L.rail) {
-    const c = cells[hi]!, ry = L.rail, vh = Number.isFinite(c.v) ? Math.round(c.v * 10) / 10 : NaN, col = c.bad ? alarm : bright;
-    const loX = pad + hbAt(TRANSFUSE.lo) * ew, hiX = pad + hbAt(TRANSFUSE.hi) * ew;
-    shapes.push({ k: 'rect', x: pad, y: ry + 4, w: ew, h: 3, r: 1.5, fill: grid, key: 'rail' });
-    shapes.push({ k: 'rect', x: loX, y: ry + 1, w: hiX - loX, h: 9, r: 2, fill: tint(ecg, 0.35), key: 'target' });
-    shapes.push({ k: 'rect', x: loX - 1, y: ry, w: 2, h: 11, r: 1, fill: ecg, key: 'target-lo' });
-    shapes.push({ k: 'rect', x: hiX - 1, y: ry, w: 2, h: 11, r: 1, fill: ecg, key: 'target-hi' });
-    const to = spec.toHb ?? NaN;
-    if (Number.isFinite(to) && Number.isFinite(vh) && Math.abs(to - vh) >= TO_SHOW) {
-      const cx = pad + hbAt(to) * ew;
-      shapes.push({ k: 'rect', x: cx - 5, y: ry + 0.5, w: 10, h: 10, r: 5, fill: col, key: 'heading' });
-      shapes.push({ k: 'rect', x: cx - 3.2, y: ry + 2.3, w: 6.4, h: 6.4, r: 3.2, fill: bg, key: 'heading-hole' });
-    }
-    if (Number.isFinite(vh)) shapes.push({ k: 'rect', x: pad + hbAt(vh) * ew - 5, y: ry + 0.5, w: 10, h: 10, r: 5, fill: col, key: 'rail-dot' });
-    const t7 = String(TRANSFUSE.lo), t8 = String(TRANSFUSE.hi);
-    shapes.push({ k: 'text', x: loX - widthOf(t7, 12, 500) - 4, y: ry + 22, s: t7, size: 12, weight: 500, color: text, key: 'lo' });
-    shapes.push({ k: 'text', x: hiX + 4, y: ry + 22, s: t8, size: 12, weight: 500, color: text, key: 'hi' });
-    if (Number.isFinite(vh)) {
-      const band = transfuseBand(vh) as keyof typeof TRANSFUSE_WORDS, word = TRANSFUSE_WORDS[band];
-      shapes.push({ k: 'text', x: pad + ew - widthOf(word, 12, 600), y: ry + 22, s: word, size: 12, weight: 600, color: band === 'below' ? alarm : band === 'in' ? ecg : text, key: 'word' });
-    }
+  return { w: L.w, h: L.h, shapes, label: vitalsLabel(cells) + (hbCell ? hbPlotLabel(hbCell.v, spec.toHb ?? NaN) : ''), scrolls: true };
+}
+
+const hbWords = (v: number) => fmt(v, 1);
+/** The plot's words for a screen reader. */
+export function hbPlotLabel(now: number, to: number): string {
+  if (!Number.isFinite(now)) return '';
+  const end = Number.isFinite(to) ? to : now;
+  return ` Hemoglobin over the next ${HB_HOURS} hours: ${hbWords(now)} now, ${hbWords(end)} once settled; target ${TRANSFUSE.lo} to ${TRANSFUSE.hi} g/dL.`;
+}
+
+/** The hemoglobin over the next 48 hours (owner, 4 Dec 2026, pick 1a): from the reading now (a dot, numbered) along the engine's refill curve (hb-refill.js) to where it
+ *  settles (numbered at the right), over the 7 to 8 target band (Baveno VIII 5.4), with Now, 24 h and 48 h under it. Drawn in the box x0..x1, y0..y1 on the monitor's black. */
+export function hbPlot(now: number, to: number, x0: number, y0: number, x1: number, y1: number, pal: Palette): Shape[] {
+  const text = pal.tok('mon-text'), bright = pal.tok('mon-bright'), ecg = pal.tok('mon-ecg'), grid = pal.tok('mon-grid');
+  const out: Shape[] = [];
+  out.push({ k: 'text', x: x0, y: y0 + 11, s: `Hb over the next ${HB_HOURS} hours`, size: 12, weight: 600, color: text, key: 'hb-plot-name' });
+  const top = y0 + 22, base = y1 - 18, has = Number.isFinite(now), end = Number.isFinite(to) ? to : now;
+  const lo = Math.min(HB_LO, ...(has ? [Math.floor(Math.min(now, end))] : [])), hi = Math.max(HB_HI, ...(has ? [Math.ceil(Math.max(now, end))] : []));
+  const X = (t: number) => x0 + (t / HB_HOURS) * (x1 - x0), Y = (v: number) => base - ((v - lo) / (hi - lo)) * (base - top);
+  const faint: Rgba = [grid[0], grid[1], grid[2], grid[3] * 0.7];
+  out.push({ k: 'rect', x: x0, y: base, w: x1 - x0, h: 1, fill: grid, key: 'hb-axis' });
+  for (const t of HB_TICKS) out.push({ k: 'rect', x: X(t) - 0.5, y: top, w: 1, h: base - top, fill: faint, key: `hb-tick-${t}` });
+  const bt = Y(TRANSFUSE.hi), bb = Y(TRANSFUSE.lo);
+  out.push({ k: 'rect', x: x0, y: bt, w: x1 - x0, h: bb - bt, fill: tint(ecg, 0.3), key: 'target' });
+  const tw = `Target ${TRANSFUSE.lo} to ${TRANSFUSE.hi}`, twW = widthOf(tw, 12, 600), ty = bb - (bb - bt - 12) / 2 - 2;
+  type Box = { x0: number; x1: number; y0: number; y1: number };
+  const boxOf = (x: number, y: number, s: string): Box => ({ x0: x - 2, x1: x + widthOf(s, 12, 600) + 2, y0: y - 11, y1: y + 3 });
+  const meet = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const taken: Box[] = [];
+  if (has) {
+    const pts: number[] = [];
+    for (let t = 0; t <= HB_HOURS; t += 0.5) pts.push(X(t), Y(hbAfter(now, end, t)));
+    out.push({ k: 'path', pts, pen: { color: bright, w: 2, join: 'round', cap: 'round' }, key: 'hb-curve' });
+    out.push({ k: 'circle', cx: X(0), cy: Y(now), r: 4, fill: bright, key: 'hb-now' });
+    // (the settled number over the curve's right end, under it where the plot's top is too near; the number now beside its dot, above or under it)
+    const es = hbWords(end), ex = x1 - widthOf(es, 12, 600), ey = Y(end) - 7 - 12 < top - 4 ? Y(end) + 16 : Y(end) - 7;
+    taken.push(boxOf(ex, ey, es));
+    const ss = hbWords(now), sx = X(0) + 9;
+    const sy = [Y(now) - 6, Y(now) + 16].find((y) => y - 12 >= y0 + 14 && y <= base - 2 && !taken.some((b) => meet(b, boxOf(sx, y, ss)))) ?? Y(now) - 6;
+    taken.push(boxOf(sx, sy, ss));
+    out.push({ k: 'text', x: sx, y: sy, s: ss, size: 12, weight: 600, color: bright, key: 'hb-start' });
+    out.push({ k: 'text', x: ex, y: ey, s: es, size: 12, weight: 600, color: bright, key: 'hb-end' });
   }
-  return { w: L.w, h: L.h, shapes, label: vitalsLabel(cells), scrolls: true };
+  // (the target's words sit in its band at the right; where a number is there, at the left, then the middle, then just under the band)
+  const spots: [number, number][] = [[x1 - 6 - twW, ty], [x0 + 6, ty], [(x0 + x1) / 2 - twW / 2, ty], [x1 - 6 - twW, bb + 13], [x0 + 6, bb + 13]];
+  const [tx, ty2] = spots.find(([x, y]) => !taken.some((b) => meet(b, boxOf(x, y, tw)))) ?? spots[0]!;
+  out.push({ k: 'text', x: tx, y: ty2, s: tw, size: 12, weight: 600, color: ecg, key: 'target-name' });
+  const ax = (s: string, x: number) => out.push({ k: 'text', x, y: base + 14, s, size: 12, weight: 500, color: text, key: `hb-ax-${s}` });
+  ax('Now', x0);
+  for (const t of HB_TICKS) { const s = `${t} h`, sw = widthOf(s, 12, 500); ax(s, t === HB_HOURS ? x1 - sw : X(t) - sw / 2); }
+  return out;
 }
