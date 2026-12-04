@@ -27,13 +27,15 @@ test('the switch marks itself while a view is on its way out, never under Reduce
   assert.ok(tsx.includes('still() ? 0 : FLY_MS + 40'), 'the old view is unmounted only after its dive has run');
 });
 
-test('the dive: old zooms and softens out, new softens in, the round edge is clipped crisp, on one time', () => {
+test('the blur in place: old softens out, new comes into focus, nothing zooms or scales, the round edge is clipped crisp, on one time', () => {
   assert.equal(decl('.endo-views[data-swap] .endo-disc'), 'border-radius: 50%; overflow: clip;');
   assert.ok(decl('.endo-views[data-swap] .cv').includes('var(--dive, endo-focus-in) var(--d-fly) var(--ease-move) both'));
-  assert.ok(decl('.endo-ghost').includes('--dive: endo-dive-out'), 'the old view takes the way out');
-  const out = decl('@keyframes endo-dive-out'), inn = decl('@keyframes endo-focus-in');
-  for (const bit of ['scale(2.6)', 'blur(12px)', 'opacity: 0']) assert.ok(out.includes(bit), bit);
-  for (const bit of ['blur(8px)', 'opacity: 0', 'blur(0)', 'opacity: 1']) assert.ok(inn.includes(bit), bit);
+  assert.ok(decl('.endo-ghost').includes('--dive: endo-blur-out'), 'the old view takes the way out');
+  const out = decl('@keyframes endo-blur-out'), inn = decl('@keyframes endo-focus-in');
+  for (const bit of ['blur(0)', 'blur(10px)', 'opacity: 0']) assert.ok(out.includes(bit), bit);
+  for (const bit of ['blur(10px)', 'blur(0)']) assert.ok(inn.includes(bit), bit);
+  assert.ok(!/scale|zoom|translate|rotate/.test(out + inn + decl('.endo-views[data-swap] .cv')), 'it never zooms (Mohammad, 4 Dec: "sucks cuz it actually zooms")');
+  assert.ok(!inn.includes('opacity'), 'the new view is whole from the first frame: the card never shows through');
   assert.ok(!/#000|black/.test(out + inn), 'never to black');
 });
 
