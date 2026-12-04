@@ -93,7 +93,8 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     const exp = { ...row, keys: row.keys.filter((k: string) => !gone.includes(k)), head: row.head.filter((k: string) => !gone.includes(k)), tiles: row.tiles.filter((t) => !gone.includes(t.k as string)) };
     const got0 = tilesAt(d.slides, results as never, i, row.phone)!;
     // (a tile the owner added on a slide, 27 Nov 2026 ruling W14, stands beside the 2D tiles; tests/numbers-shown.test.ts pins that the number a slide's words cite is shown)
-    const added = ADDED_TILES[`${d.id}/${row.id}`] ?? [];
+    // (one the slide's picture prints, a criteria row with its gauge, is shown there and not again in the header: bug hunt W1, 4 Dec 2026)
+    const added = (ADDED_TILES[`${d.id}/${row.id}`] ?? []).filter((k: string) => !gone.includes(k));
     for (const k of added) assert.ok(got0.keys.includes(k), `${where}/${row.id}: the added tile ${k} is on the slide`);
     const got = added.length ? { ...got0, keys: got0.keys.filter((k: string) => !added.includes(k)), head: got0.head.filter((k: string) => !added.includes(k)), tiles: got0.tiles.filter((t: { k: string }) => !added.includes(t.k)) } : got0;
     const at = `${where}/${row.id}${row.phone ? ' (phone)' : ''}`;

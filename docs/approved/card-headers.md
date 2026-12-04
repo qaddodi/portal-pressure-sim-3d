@@ -12,3 +12,14 @@ Rules (every talk, every screen):
 
 Commits: 2c4f5e8d (Doppler head), and the push that adds this sheet.
 Tests: `tests/slide-card-no-head.test.ts`, `tests/data-card-no-repeats.test.ts`, `tests/gut-to-heart-one-line.test.ts`, `tests/b10-parity.test.ts`.
+
+## Bug hunt W1 to W8b (4 Dec 2026, under "ALL CARDS get this")
+6. One table says, for every card kind a slide can name, what its picture prints and whether it names itself: `src/ui/cards/picture-prints.ts` (PICTURES). `shownBy` and `headClass` read it; `tests/picture-prints.test.ts` walks every slide of every talk and fails on a kind with no entry, on a header that repeats a printed reading, and on a self-naming card that keeps its title row.
+   - W1: a criteria card prints each keyed row with its gauge, and its zones graph the LSM and platelets.
+   - W2: the Doppler strip prints the probed vessel's velocity (PV, or the TIPS).
+   - W3: the FibroScan screen and the cross-section (its vessel's name in the circle) name themselves; so do curves (their key and axis are the title's words), planes and procedure graphs.
+7. W4: a card's title never repeats its slide's title (Recompensation and Ten years HVPG course cards: "HVPG over two years", "HVPG over ten years").
+8. W5: a card's verdict never re-says the slide's line (`tests/verdict-says-once.test.ts`). Removed: Budd-Chiari ladder, Tipping injury card, TIPS candidacy pre-age, Choose treatment a1. Shortened: Tipping CSPH ("He has CSPH."), TIPS candidacy and TIPS complete "pre" ("He qualifies.").
+9. W6: the Chart's HVPG lane drops its number while the hero shows it (chart-home.md).
+10. W7: the Tests dock title is "Tests"; it no longer names the Doppler vessel.
+11. W8b: the title card drops the "Outline" head under "Outline and objectives" (title-card.md).
