@@ -397,7 +397,7 @@ export function planLayout(
     // THE FIGURE FILLS THE ROOM RIGHT OF THE CARDS (Mohammad, 4 Dec, "Figure fills the free room"; a 1913 x 1019 Mac, Variceal bleed 3): the pill and its lens key stand in that room's
     // lower right corner, and as a blocker they cut the room to one of two rectangles, the column left of the pill (taken by every subject taller than about 1.4 wide) or the band above it, so
     // the subject was centred 300 px left of the room's middle and the right 600 px stood empty. The room is the whole of it now; the pill and key are glass on it, as on a phone on its side,
-    // which the subject's box and every station keep off (glassWide: camera/room.ts glassRoom pans the picture up, then backs off, only as far as they need).
+    // which every labelled station keeps off; the subject stays centred at full size and may pass behind it (his pick 4 Dec: "Centred, full size, behind glass"; glassWide).
     wide = true;
   }
 
@@ -421,11 +421,10 @@ export const GLASS_AIR = { above: 16, side: 40 } as const;
 function glassOf(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number } } {
   return { ...free, glass: { x0: pk.x - GLASS_AIR.side, x1: pk.x + pk.w + GLASS_AIR.side, y0: pk.y - GLASS_AIR.above } };
 }
-/** A wide screen's room (a Mac, an iPad on its side) with its glass: the pill and the lens key beside it with the phone's air (GLASS_AIR), which the subject's box keeps off as well as the
- *  stations (camera/room.ts glassRoom, `box`). */
-function glassWide(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number; box: true } } {
-  const r = glassOf(free, pk);
-  return { ...r, glass: { ...r.glass, box: true } };
+/** A wide screen's room (a Mac, an iPad on its side) with its glass: the pill and the lens key beside it with the phone's air (GLASS_AIR). The subject stands centred at full size and its
+ *  unnamed parts may pass behind the frosted pill; a labelled station never does (camera/room.ts glassRoom, the phone's nudge). Mohammad, 4 Dec: "Centred, full size, behind glass". */
+function glassWide(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number } } {
+  return glassOf(free, pk);
 }
 /** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone);
  *  on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */

@@ -71,13 +71,12 @@ test('every talk slide on a phone on its side: no labelled station under the pil
   assert.ok(smallest > 0.75, 'no slide drawn under 75 % of its size (the mock: 79 to 92 % where it backs off)');
 });
 
-test('an upright phone has no glass, a wide screen\'s keeps the subject\'s box off it too; the rig frames a glass room where glassRoom puts it, and a room change keeps it', () => {
+test('an upright phone has no glass, a wide screen has the phone\'s glass; the rig frames a glass room where glassRoom puts it, and a room change keeps it', () => {
   assert.equal((planLayout({ w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, needs).free as Room).glass, undefined, 'an upright phone: no glass');
   // (a Mac and an iPad on its side: the room is the whole space right of the cards, the pill glass on it, Mohammad 4 Dec "Figure fills the free room"; tests/wide-figure-fills-room.test.ts)
   for (const vp of [{ w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, { w: 1180, h: 820, safe: { top: 24, right: 0, bottom: 20, left: 0 } }]) {
-    assert.equal((planLayout(vp, needs).free as Room).glass?.box, true, `${vp.w}x${vp.h}: the pill is glass the subject keeps off`);
+    assert.ok((planLayout(vp, needs).free as Room).glass, `${vp.w}x${vp.h}: the pill is glass the stations keep off`);
   }
-  for (const vp of SIDE) assert.ok(!(planLayout(vp, needs, 'words', 0, false, undefined, 0, { w: 118, h: 40 }).free as Room).glass?.box, `${vp.name}: stations only, as approved`);
   const vp = SIDE[0], deck = decks.find((d) => d.id === 'varices')!, shot = deck.slides.find((s) => s.id === 'eso')!.scene!.shot;
   const room = planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, shot), 0, { w: 118, h: 40 }).free as Room, want = glassRoom(shot, room, vp.h, vp.w);
   assert.notEqual(want, room, 'Varices 1 has a station under the glass');

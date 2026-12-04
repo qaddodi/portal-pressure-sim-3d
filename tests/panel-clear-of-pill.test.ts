@@ -2,7 +2,7 @@
 // One rule each, held on every screen the owner tests (Mac 1280, 1440, 1512, iPads both ways, iPhone 18 Pro and Pro Max both ways), not the one case a capture showed:
 //   - nothing the planner places stands under the pill or past the screen: a centred panel's foot stays above the pill where its column meets it (P-01), a lone card is held to its room (P-02),
 //     a lone card on a sideways phone stands as tall as the safe band (P-12), a pill on the figure is a blocker of the camera's room (P-15), and a wide pair too tall to fit keeps its margin (P-16);
-//   - the lens key beside a wide screen's pill is one box with it, glass the camera's subject keeps off (P-04; since 4 Dec the room runs beside it, wide-figure-fills-room);
+//   - the lens key beside a wide screen's pill is one box with it, glass the camera's stations keep off (P-04; since 4 Dec the room runs beside it, wide-figure-fills-room);
 //   - the figure's words start where the camera's room starts in a talk, and under the top bar in free play (P-03);
 //   - the phone pill has one width and one Stop cell (P-14, P-20); the thumb dock, the toast and the split's names are claims (P-05, P-13, C-11); the scope lens keeps inside the safe areas (P-08);
 //   - the right column leaves the figure its room after the left card's gap (P-23).
@@ -93,7 +93,7 @@ test('a wide pair too tall rises into its margin only when that makes it fit; pa
   }
 });
 
-test('the lens key beside a wide screen\'s pill is one box with it: the camera\'s subject keeps off it (P-04)', () => {
+test('the lens key beside a wide screen\'s pill is one box with it: the camera\'s stations keep off it (P-04)', () => {
   const m = keyModel('velocity', 'light')!;
   for (const name of ['Mac 1280', 'Mac 1440', 'Mac 1512', 'iPad side']) {
     const vp = SCREENS[name]!, reach = keySizeOf(m, vp, true).w;
@@ -101,8 +101,8 @@ test('the lens key beside a wide screen\'s pill is one box with it: the camera\'
     const key: Rect = { x: plan.bar.rect.x - reach, y: plan.bar.rect.y, w: reach, h: plan.bar.rect.h };
     // (since 4 Dec, "Figure fills the free room", the room is the whole space right of the cards and the pill and key are glass on it, which the subject and its stations keep
     //  off: camera/room.ts glassRoom, tests/wide-figure-fills-room.test.ts)
-    const g = (plan.free as Rect & { glass?: { x0: number; x1: number; y0: number; box?: boolean } }).glass;
-    assert.ok(g?.box && g.x0 <= key.x && g.x1 >= key.x + key.w && g.y0 <= key.y, `${name}: the key ${JSON.stringify(key)} is not inside the room's glass ${JSON.stringify(g)}`);
+    const g = (plan.free as Rect & { glass?: { x0: number; x1: number; y0: number } }).glass;
+    assert.ok(g && g.x0 <= key.x && g.x1 >= key.x + key.w && g.y0 <= key.y, `${name}: the key ${JSON.stringify(key)} is not inside the room's glass ${JSON.stringify(g)}`);
     assert.deepEqual(plan.pillKey, { x: key.x, y: key.y, w: plan.bar.rect.w + reach, h: plan.bar.rect.h });
   }
   // (on a phone the key stands in the words card: the pill alone is the box)

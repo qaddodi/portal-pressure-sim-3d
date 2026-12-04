@@ -9,15 +9,16 @@ On a wide screen the pill and the lens key beside it stand in the lower right co
 
 ## Traits (built)
 - Mac and iPad on its side: the room is the whole space right of the cards, top to foot (`plan.ts` `glassWide`). The pill and lens key are glass on it (GLASS_AIR: 40 px either side, 16 above), as on a phone on its side.
-- The subject is centred across that whole room on every slide (0 px off at every wide size).
-- Its box and every labelled station keep off the glass (`camera/room.ts` `glassRoom`, `box`): the picture pans up first, keeping at least half its air (2 % of the room's height) above the subject, then backs off only as much as clearing the pill takes (to 0.05 %, not the phone's 2 % steps).
-- Nothing cropped: the subject's box stays inside the room.
-- Size against before, 1913 x 1019 with the key: larger on 284 slides (up to 6 %), same on 37, smaller on 193 (median 4 %, at most 9 %; the tall subjects that sat in the column beside the pill, which now give up a little height to stand centred above the pill's corner). Whole range at every wide size in the push report.
-- Phones (iPhone 18 Pro and Pro Max, upright and sideways) unchanged: no box glass, rooms identical on all 514 slides.
+- **His pick 4 Dec, "Centred, full size, behind glass":** the subject stands centred across that whole room at full size; its unnamed parts may pass behind the frosted pill. A labelled station never stands under the pill: the phone's nudge (`camera/room.ts` `glassRoom`) pans the picture up, then backs off, only as far as a station needs.
+- Nothing cropped at the sides: the subject's box stays inside the room across.
+- Size against before (every slide, every wide size, with and without the lens key): never smaller; larger on 142 to 286 of 514 slides by screen, up to 17 % (21:9). 6168 slide views measured: 6103 at full fill, 55 nudged up for a station, none smaller.
+- Phones (iPhone 18 Pro and Pro Max, upright and sideways) unchanged: rooms identical on all 514 slides.
 - The scope inset follows its ring on the figure (placeLens), so it moves with the picture.
 
 ## Pinned
 `tests/wide-figure-fills-room.test.ts` (every slide of every talk, 1440 x 900, 1728 x 1117, 1920 x 1080, 1913 x 1019, 2560 x 1080, iPad 1180 x 820 on its side, with and without the lens key).
 
 ## Rejected
-Nothing yet. Pushed, not yet seen.
+- "Centred, a little smaller" (built first, b5e7e3516): tall subjects shrank up to 9 % so their box cleared the pill.
+- "Full size, off centre": the subject slides left only as far as the pill needs (close to before).
+Pushed, not yet seen.
