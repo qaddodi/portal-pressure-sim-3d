@@ -34,7 +34,7 @@ import { useBlood } from '../../scene/blood/options.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { useTestsRoom } from '../tests/room.ts';
 import { useActionRoom } from '../action/action-room.ts';
-import { probeShift } from '../tests/place.ts';
+import { probePans, probeShift } from '../tests/place.ts';
 import { useProbes } from '../../scene/devices/probes/state.ts';
 import { TestsLayer } from '../tests/TestsLayer.tsx';
 import { useTestsAppClasses } from '../tests/dock/app-classes.ts';
@@ -89,6 +89,8 @@ function useFreeCamera() {
   // (the scope turned back in the stomach is a place the figure pans to: the site it stands at, while the card's own scope is on)
   const scopeSite = (e: { on: boolean; mode: string; place?: boolean; site: string }) => (e.on && e.mode === 'scope' && !e.place ? e.site : '');
   const probe = useProbes((s) => `${s.doppler.on ? `${s.doppler.edge}|${s.doppler.seg}` : ''}/${s.fibro.on ? s.fibro.organ : ''}/${scopeSite(s.endoscope)}`);
+  // (a probe moves the figure only on the body, once landed there: place.ts probePans; in the Lobule and the Sinusoid the figure stays centred)
+  const onBody = useShell((s) => probePans(s.landed));
   const roomNow = () => {
     const base = viewRoom(useShell.getState().view, vp, layoutClass(thumb)), r = figureRoom(base, boxesOf(panels), caseCut), b = bias.current;
     return { base, room: { x: r.x + b.x, y: r.y + b.y, w: r.w, h: r.h } };
@@ -108,7 +110,7 @@ function useFreeCamera() {
     if (mode !== 'free' || vp.w <= 0 || !entered.current) return;
     // once the probe has landed (it waits for the camera and fades in), move the figure so the probe stands in the middle of what the card leaves
     const t = clock.after(() => {
-      const { base } = roomNow(), f = testsPlace ? sceneApi.testFocus() : null, b = bias.current;
+      const { base } = roomNow(), f = testsPlace && onBody ? sceneApi.testFocus() : null, b = bias.current;
       const { x: nx, y: ny } = probeShift(base, testsPlace, f, b);   // (only as far as the probe needs to clear the card: place.ts probeShift)
       if (Math.abs(nx - b.x) < 24 && Math.abs(ny - b.y) < 24 && !(nx === 0 && ny === 0 && (b.x !== 0 || b.y !== 0))) return;
       bias.current = { x: nx, y: ny };
@@ -117,7 +119,7 @@ function useFreeCamera() {
     }, 700);
     return () => clock.cancel(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, vp, testsPlace, probe]);
+  }, [mode, vp, testsPlace, probe, onBody]);
   const seen = useRef(refit);
   useEffect(() => { if (refit !== seen.current) { seen.current = refit; sceneApi.refit(); } }, [refit]);
 }

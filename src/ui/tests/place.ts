@@ -127,6 +127,11 @@ export function panRoom(room: Rect, place: TestsPlace | null): Rect {
  *  an empty middle beside the card): the picture stays where panRoom put it, centred in the free part, and moves only when the probe would stand in the card's edge strip or under it, and then only until it is a margin
  *  (MARGIN of the free part) clear. It is judged where the probe stands with no shift (focus less the shift), so the answer never depends on the earlier one: a probe that is clear needs none, and a stale shift goes. */
 export const PROBE_MARGIN = 0.15, PROBE_SHIFT_MAX = 0.4;
+/** A probe moves the figure only on the body, once the camera has landed there (Mohammad, 4 Dec 2026: "unify it"): in the Lobule and the Sinusoid the camera stands inside the liver and every
+ *  probe's point (the scope's stomach, the Doppler's gate, the FibroScan's tip) is behind it, so a shift read there is nonsense (the stomach landed at x = -51,869 px on a Mac: the 40 % cap, 765 px).
+ *  Off the body the figure stays centred, and a shift brought from the body goes home. `landed`: the store's view the camera has arrived at (null mid-flight). */
+export const probePans = (landed: string | null): boolean => landed === 'anatomic';
+
 export function probeShift(base: Rect, place: TestsPlace | null, focus: { x: number; y: number } | null, shift: { x: number; y: number }): { x: number; y: number } {
   if (!focus || !place) return { x: 0, y: 0 };
   const cut = roomWith(base, place), side = place.kind === 'side';
