@@ -19,7 +19,8 @@ import { useUi } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useLabels } from '../labels/store.ts';
-import { pressureSays } from '../labels/unit-rule.ts';
+import { unitSays } from '../labels/unit-rule.ts';
+import { MICRO_UNIT, microLensOf } from '../lobule/lens-reading.ts';
 import { cel } from '../api.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
 import { CaptionGhosts, CaptionRide, paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
@@ -31,7 +32,7 @@ import { SINUSOID_L } from '../lobule/shots.ts';
 import { type NameKey, type NamePlacement } from './names.ts';
 import { SV_NOTE } from './names.ts';
 import { useFootNote } from '../../ui/shell/foot-note.ts';
-import { buildSinusoidNames, namesFree, namesOn, placeOf, readingOf, readingsSig } from './captions.ts';
+import { capOf, buildSinusoidNames, namesFree, namesOn, placeOf, readingOf, readingsSig } from './captions.ts';
 import { type RNode, dotCss, regionClass, regionTree, treeKey } from './region.ts';
 import { U } from './view.ts';
 import { framePoint } from './portrait.ts';
@@ -187,7 +188,7 @@ export function SinusoidCaptions() {
       const free = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       const solve = () => buildSinusoidNames({
         view: cel.sinus, proj, vp, measure, size, stage: { w: vp.w, h: vp.h }, free, insTop: figureTopNow(), edge: edgeOf(vp), walls: wallsOf(useUi.getState().boxes),
-        model: m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit: pUnit(), explain: st.explain, lit: st.lit,
+        model: m ? capOf(m) : null, pUnit: pUnit(), lens: lensNow(), ref: refNow(), explain: st.explain, lit: st.lit,
       });
       // (a solve that met a size it did not know is solved again once they are all read: the layout is the one the true sizes give, as before)
       let built = solve();
@@ -212,13 +213,16 @@ export function SinusoidCaptions() {
     };
 
     /** the pressures say mmHg unless the key in force (a slide's, or in free play the lens itself) already says it */
-    const pUnit = () => pressureSays({ presenting: useLabels.getState().presenting, key: useLabels.getState().key, lens: cel.lobule.currentLens });
+    // (the sinusoid's own lens, after in-view.ts: its key names that one, and the readings print the quantity it names; the unit is said where that key does not say it)
+    const lensNow = () => microLensOf(cel.sinus.lensShown);
+    const refNow = () => cel.lobule.inkContext()?.ref ?? null;
+    const pUnit = () => unitSays({ presenting: useLabels.getState().presenting, key: useLabels.getState().key, lens: cel.sinus.lensShown }, MICRO_UNIT[lensNow()]);
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no jump): the numbers move with the pulse and the treatments, the places do not. */
     const refreshReadings = () => {
-      const m = readModel(cel.lobule.inkContext()?.model), cm = m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null;
+      const m = readModel(cel.lobule.inkContext()?.model), cm = m ? capOf(m) : null;
       for (const p of placed) {
-        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait, pUnit());
+        const v = readingOf(p.key, cm, cel.sinus.porosity, cel.sinus.isPortrait, pUnit(), lensNow(), refNow());
         if (v === null || v === p.value || !p.value) continue;
         p.value = v;
         const e = els.get(p.key);
@@ -233,7 +237,7 @@ export function SinusoidCaptions() {
       const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
-        Math.round(cel.sinus.porosity * 100), readingsSig(m ? { P1: m.P1, P2: m.P2, P3: m.P3, lymph: m.lymph, lyProt: m.lyProt } : null, pUnit())].join('|');
+        Math.round(cel.sinus.porosity * 100), readingsSig(m ? capOf(m) : null, pUnit(), lensNow(), refNow())].join('|');
     };
     const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: figureTopNow(), x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));

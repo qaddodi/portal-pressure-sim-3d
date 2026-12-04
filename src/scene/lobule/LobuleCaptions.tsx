@@ -20,10 +20,11 @@ import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
-import { lymphSays, pressureSays } from '../labels/unit-rule.ts';
+import { lymphSays, unitSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
 import { type CapMeta, buildLobuleCaptions, lobuleLabelView, readingSig, readingText } from './captions.ts';
+import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
 import { useFootNote } from '../../ui/shell/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
@@ -101,11 +102,16 @@ export function LobuleCaptions() {
 
     /** a slide is on */
     const onSlide = () => useLabels.getState().presenting;
-    /** the key in force: a slide's (none while it leans out for the teaching card), or in free play the lens itself (labels/unit-rule.ts pressureSays) */
+    /** the key in force: a slide's (none while it leans out for the teaching card), or in free play the lens itself (labels/unit-rule.ts unitSays) */
     const unitEnv = () => ({ presenting: onSlide(), key: useLabels.getState().key, lens: cel.lobule.currentLens });
     /** a pressure says mmHg unless the key in force already says it; lymph says mL/day (no key counts in it) */
-    const pUnit = () => pressureSays(unitEnv());
+    const pUnit = () => unitSays(unitEnv(), MICRO_UNIT[lensNow()]);
     const lUnit = () => lymphSays(unitEnv(), LYMPH_UNIT);
+    /** what the three stations print: the quantity the lens in force colours by (lens-reading.ts; his pick 4 Dec, "The drop the key names"), counted from the reference the ink counts from */
+    // (under Oxygen with the Zones layer on, the zones' names carry the saturations the lens colours by: the stations then keep their pressures, as Lobule 2 teaches,
+    //  never a second copy of zone 1's number)
+    const lensNow = () => { const l = microLensOf(cel.lobule.currentLens); return l === 'oxygen' && cel.lobule.currentLayers.zones ? 'pressure' : l; };
+    const refNow = () => cel.lobule.inkContext()?.ref ?? null;
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
       const { vp } = useUi.getState();
@@ -117,7 +123,7 @@ export function LobuleCaptions() {
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const built = buildLobuleCaptions({
         proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
-        unit: lUnit(), pUnit: pUnit(), must: new Set(useFigure.getState().reads),
+        unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads),
       });
       yield;
       const items = level === 'none' ? built.items.filter((it) => it.id.startsWith('z:')) : built.items;
@@ -169,7 +175,7 @@ export function LobuleCaptions() {
           }
           e.root.setAttribute('aria-label', mt.label);
           if (e.val) {
-            const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit()) : '?';
+            const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit(), lensNow(), refNow()) : '?';
             if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
           }
         }
@@ -188,7 +194,7 @@ export function LobuleCaptions() {
         const mt = metas.get(id), e = els.get(id);
         if (!mt || !e?.val) continue;
         const f = mt.forms[Math.min(p.form, mt.forms.length - 1)]!;
-        const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit()) : '?';
+        const v = !f.value ? '' : m ? readingText(mt.read, m, false, lUnit(), pUnit(), lensNow(), refNow()) : '?';
         if (e.valText !== v) { e.valText = v; e.val.textContent = v; }
       }
     };
@@ -200,7 +206,7 @@ export function LobuleCaptions() {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
       return [vp.w, vp.h, L.zones, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
-        readingSig(m, lUnit(), pUnit()), lUnit(), pUnit(), figSig(),
+        readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
     const hand = new HandWatch();

@@ -3,6 +3,7 @@
 // ductule named, and (Lymph layer on) the hepatic lymph. This builds what the one label solver (labels/solver.ts) is given, from the plate as it stands on the canvas. Pure: no DOM, no three.js.
 // Each tract name stands out along the ray from the venule through what it names (the 2D rule, lobule-tract-labels.js: spokes of one hub never cross), so the solver is given that spoke's
 // side first. The zone names rank above the stations (2D places them first: a station gives way to a zone name, not the other way).
+import { MICRO_UNIT, MICRO_WIDEST, microText, type MicroAt, type MicroLens, type MicroModel } from './lens-reading.ts';
 import type { Dir } from '../labels/geometry.ts';
 import type { Form, Item } from '../labels/solver.ts';
 import { type Measure, type Vp, boxSize, nameRun, stationRuns } from '../labels/type.ts';
@@ -47,6 +48,8 @@ export interface CapCtx {
   unit?: boolean;
   /** a pressure carries its unit: a slide is on and the lens key does not already say it (labels/unit-rule.ts); defaults to `unit` */
   pUnit?: boolean;
+  /** what the three stations print, by the lens the view wears (lens-reading.ts; default the pressure) */
+  lens?: MicroLens;
 }
 
 const WORDS: Record<CapKey, { name: string; short: string; pri: number; tone: string; target: string }> = {
@@ -197,7 +200,8 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
     //  the tract the tract names are about is the lowest one in view, and when the framed tract is at the screen's edge (a phone's zoomed shot)
     //  that is another one, whose sinusoid is off the screen: the name was left out, wedge slide on an iPhone, 25 Nov)
     const w = WORDS[k], at = stationAt(ctx.net, k === 'sin' && ctx.must?.has('sin') ? framedTriad(ctx.net.triads) : tri, k), [ax, ay] = ctx.proj(at[0], at[1]);
-    const reads = READ[k] !== null, must = !!ctx.must?.has(k), pressureSample = (ctx.pUnit ?? ctx.unit) ? '00.0 mmHg' : '00.0';
+    const ml = ctx.lens ?? 'pressure';
+    const reads = READ[k] !== null, must = !!ctx.must?.has(k), pressureSample = (ctx.pUnit ?? ctx.unit) ? (ml === 'oxygen' ? OXY_SAMPLE : `${MICRO_WIDEST[ml]} ${MICRO_UNIT[ml]}`) : MICRO_WIDEST[ml];
     const mk = (name: string, v: boolean): Form => { const b = boxSize(stationRuns(name, v, false, ctx.hide ? '?' : k === 'lymph' ? (ctx.unit ? `0,000 ${LYMPH_UNIT}` : '0,000') : pressureSample), vp, measure); return form(name, b.w, b.h); };
     const formsM: { name: string; value: boolean }[] = [{ name: w.name, value: reads }];
     const forms: Form[] = [mk(w.name, reads)];
@@ -216,7 +220,9 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
 }
 
 /** The reading a station carries, as text (the model's own numbers, one place so a test reads what the layer writes). */
-export function readingText(read: CapMeta['read'], m: { P1: number; P2: number; P3: number; lymph: number; oxy?: ArrayLike<number> }, hide: boolean, unit = false, pUnit = unit): string {
+export function readingText(
+  read: CapMeta['read'], m: MicroModel & { lymph: number }, hide: boolean, unit = false, pUnit = unit, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null,
+): string {
   if (!read) return '';
   if (hide) return '?';
   if (read === 'lymph') return unit ? `${lymphText(m.lymph)} ${LYMPH_UNIT}` : lymphText(m.lymph);   // (a slide's label carries its unit, as the pressures beside it do: "Lymph 3,580" had a number and no unit, capture 2a54261a)
@@ -225,18 +231,16 @@ export function readingText(read: CapMeta['read'], m: { P1: number; P2: number; 
     const sat = m.oxy?.[Number(read[1]) - 1];
     return typeof sat === 'number' && Number.isFinite(sat) ? `${Math.round(sat * 100)}% O₂` : '—';
   }
-  const v = m[read as 'P1' | 'P2' | 'P3'];
-  if (!Number.isFinite(v)) return '—';
-  const f = Math.abs(v).toFixed(1);
-  return (v < 0 && Number(f) !== 0 ? '−' : '') + f + (pUnit ? ' mmHg' : '');
+  // (the station's reading under the lens the view wears, lens-reading.ts: the drop, the congestion, the saturation or the flow the key names; `pUnit`: it says that unit)
+  return microText(read as MicroAt, lens, m, ref, pUnit);
 }
 
 /** What a reading changes about where the words may stand: only how wide each prints (its characters), never its value. A pressure that moves by a tenth between two frames must not send the words
  *  through a fade out, a new solve and a fade in (Mohammad, 20 Nov: "the labels in the lobule view are flashing"): the signature the layout is judged by holds these lengths, and the text itself is
  *  written again in place (LobuleCaptions refreshReadings). */
-export function readingSig(m: { P1: number; P2: number; P3: number; lymph: number; oxy?: ArrayLike<number> } | null | undefined, unit = false, pUnit = unit): string {
+export function readingSig(m: (MicroModel & { lymph: number }) | null | undefined, unit = false, pUnit = unit, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): string {
   if (!m) return '-';
-  return (['P1', 'P2', 'P3', 'lymph', 'O1', 'O2', 'O3'] as const).map((k) => readingText(k, m, false, unit, pUnit).length).join(',');
+  return `${lens}:` + (['P1', 'P2', 'P3', 'lymph', 'O1', 'O2', 'O3'] as const).map((k) => readingText(k, m, false, unit, pUnit, lens, ref).length).join(',');
 }
 
 /** The canvas the lobule's names may use: the screen inside its safe areas from the figure's top (`top`, ui/layout/figure-top.ts), down to the foot of the room the lobule is framed in plus 8 px (2D lobule-zoom.js liveFreeInto: the room

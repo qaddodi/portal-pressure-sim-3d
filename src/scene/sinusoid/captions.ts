@@ -2,12 +2,14 @@
 // the model's numbers, the name a tap explained), and the words, lines and sizes of each name. Pure: no DOM, no three.js, so a test reads what the layer writes.
 import { type Measure, type Vp, LS, lineSize, nameRun, valueRun } from '../labels/type.ts';
 import { LYMPH_UNIT, lymphText } from '../../ui/charts/fluid/lymph-day.generated.js';
-import { PRESSURE_UNIT } from '../labels/unit-rule.ts';
+import { microText, type MicroAt, type MicroLens, type MicroModel } from '../lobule/lens-reading.ts';
 import { type NameKey, type NamePlacement, type NamesInput, type Rect, SV_NOTE } from './names.ts';
 import { MARK_GAP, MARK_PX, calloutOf } from './legend.ts';
 
 /** The numbers the names read (the lobule's model: the pressures at the ends and in the sinusoid, the hepatic lymph and its protein). */
-export interface CapModel { P1: number; P2: number; P3: number; lymph: number; lyProt: number }
+export interface CapModel extends MicroModel { lymph: number; lyProt: number }
+/** The numbers the names read, out of the lobule's model (the slide's pressures in place: read-model.ts). */
+export const capOf = (m: CapModel): CapModel => ({ P1: m.P1, P2: m.P2, P3: m.P3, P4: m.P4, oxy: m.oxy, Qs: m.Qs, lymph: m.lymph, lyProt: m.lyProt });
 
 /** What the layer needs of the view: its names layout and where a place of the plane (µm along, µm across with y down as the shader has it) is on the canvas. */
 export interface CapView {
@@ -29,8 +31,11 @@ export interface CapCtx {
   walls?: NamesInput['walls'];
   /** the model, or null before the first frame (the readings read "?") */
   model: CapModel | null;
-  /** the pressures say mmHg (the lens key in force does not) */
+  /** the three readings say their unit (the lens key in force does not) */
   pUnit?: boolean;
+  /** what the three readings print, by the lens the sinusoid wears, and the node pressures Congestion counts from (lobule/lens-reading.ts: one rule with the lobule's names) */
+  lens?: MicroLens;
+  ref?: ArrayLike<number> | null;
   /** A caption's size on the canvas as it is drawn (px), when the layer can measure its own element: the 2D stylesheet sets the type, so its box is the page's. Without it the box is worked out from the label type. */
   size?(key: NameKey, name: string, value: string, note: string | null, inline?: boolean): readonly [number, number];
   /** the name a tap explained (it takes one more line), and the terms a slide lights */
@@ -38,29 +43,28 @@ export interface CapCtx {
   lit?: ReadonlySet<string>;
 }
 
-const fmt1 = (v: number): string => (Number.isFinite(v) ? (v < 0 && Number(Math.abs(v).toFixed(1)) !== 0 ? '−' : '') + Math.abs(v).toFixed(1) : '—');
-
 /** The readings, as 2D writes them (`value~unit`).
  *  `pUnit`: the three pressures say mmHg wherever the lens key in force does not (labels/unit-rule.ts pressureSays;
  *  2 Dec: bare numbers under the velocity lens read as cm/s). */
-export function readings(m: CapModel | null, porosity: number, pUnit = false): NamesInput['text'] {
+export function readings(m: CapModel | null, porosity: number, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): NamesInput['text'] {
   const pct = `${Math.round(Math.min(1, Math.max(0, porosity)) * 100)}%~open`;
   if (!m) return { inValue: '?', outValue: '?', sin: '?', fen: pct, lymph: '?', lymphTall: '?' };
   const lym = `${lymphText(m.lymph)}~${LYMPH_UNIT}`, prot = `Protein ${Math.round(m.lyProt * 100)}%`;
   // (the no-break space before the dot keeps a wide caption on one line; a tall one splits there, the reading under its name)
-  const u = pUnit ? `~${PRESSURE_UNIT}` : '';
-  return { inValue: fmt1(m.P1) + u, outValue: fmt1(m.P3) + u, sin: fmt1(m.P2) + u, fen: pct, lymph: `${lym} · ${prot}`, lymphTall: `${lym} · ${prot}` };
+  // (each end and the sinusoid print the quantity the lens names: the pressure, the drop across the bed, the pressure above healthy, the saturation or the bed's flow; Mohammad, 4 Dec, M4/M5)
+  const r = (at: MicroAt) => microText(at, lens, m, ref, pUnit, '~');
+  return { inValue: r('P1'), outValue: r('P3'), sin: r('P2'), fen: pct, lymph: `${lym} · ${prot}`, lymphTall: `${lym} · ${prot}` };
 }
 
 /** What a reading changes about where the names may stand: only how many characters each prints, never its value (the pulse and a treatment move a pressure by a tenth all the time, and a place
  *  solved again for every tenth made the names jump: the same cause as the lobule names' flash, 20 Nov). The text is written again in place (SinusoidCaptions refreshReadings). */
-export function readingsSig(m: CapModel | null, pUnit = false): string {
-  const t = readings(m, 0.5, pUnit);
-  return [t.inValue, t.outValue, t.sin, t.lymph, t.lymphTall].map((x) => x.length).join(',');
+export function readingsSig(m: CapModel | null, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): string {
+  const t = readings(m, 0.5, pUnit, lens, ref);
+  return [lens, t.inValue, t.outValue, t.sin, t.lymph, t.lymphTall].map((x) => x.length).join(',');
 }
 /** The reading a placed name carries now (empty for a name with none). */
-export function readingOf(key: string, m: CapModel | null, porosity: number, tall: boolean, pUnit = false): string | null {
-  const t = readings(m, porosity, pUnit);
+export function readingOf(key: string, m: CapModel | null, porosity: number, tall: boolean, pUnit = false, lens: MicroLens = 'pressure', ref: ArrayLike<number> | null = null): string | null {
+  const t = readings(m, porosity, pUnit, lens, ref);
   return key === 'in' ? t.inValue : key === 'out' ? t.outValue : key === 'sin' ? t.sin : key === 'fen' ? t.fen : key === 'lymph' ? (tall ? t.lymphTall : t.lymph) : null;
 }
 
@@ -87,7 +91,7 @@ export function buildSinusoidNames(c: CapCtx): NamePlacement[] {
   if (!(k > 0)) return [];
   return c.view.names({
     W: c.stage.w, H: c.stage.h, C: o, k, free: c.free, insTop: c.insTop, edge: c.edge, walls: c.walls,
-    text: readings(c.model, c.view.porosity, c.pUnit), lit: c.lit,
+    text: readings(c.model, c.view.porosity, c.pUnit, c.lens, c.ref ?? null), lit: c.lit,
     measure: (key, name, value, inline) => {
       if (c.size) return c.size(key, name, value, c.explain === key ? SV_NOTE[key] ?? null : null, inline);
       const [w, h] = boxOf(linesOf(name, value, key, c.explain), c.vp, c.measure);

@@ -85,3 +85,6 @@ export const pressureSays = (o: { presenting: boolean; key: string | null | unde
 /** A lymph reading is in mL/day and no lens key counts in that, so it always says its unit. */
 export const lymphSays = (o: { presenting: boolean; key: string | null | undefined; lens: string | null | undefined }, unit: string): boolean =>
   !keyStates(o.presenting ? o.key : o.lens, unit);
+/** Any reading of the lobule or the sinusoid (the quantity its lens names, lobule/lens-reading.ts MICRO_UNIT): bare only where the key in force names its unit (Mohammad, 4 Dec, M4/M5). */
+export const unitSays = (o: { presenting: boolean; key: string | null | undefined; lens: string | null | undefined }, unit: string): boolean =>
+  !keyStates(o.presenting ? o.key : o.lens, unit);

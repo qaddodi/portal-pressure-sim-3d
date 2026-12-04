@@ -3,7 +3,8 @@
 //   pressure lens (and every lens that reads pressure): the number, then the unit ("mmHg") only on a slide or on the selected station, then the change badge "+7.9" where it is asked for;
 //   flow lens: blood entering the station, L/min, and its change as a share ("+31%");
 //   velocity lens: the fastest Doppler velocity in a vessel at the station, cm/s, with "no flow" or "stasis" after it, or "microcirculation" / "collaterals closed" where there is no single velocity;
-//   oxygen lens: the saturation the lens colours by, % O2.
+//   oxygen lens: the saturation the lens colours by, % O2;
+//   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
 import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
 import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
@@ -20,9 +21,42 @@ export const DELTA_MIN = 5;
 export const badgeOn = (cmp: boolean): number => (cmp ? 1 : DELTA_MIN);
 export const badgeOff = (cmp: boolean): number => (cmp ? 0.7 : DELTA_MIN - 1);
 
-/** The lenses that give a station a reading of their own (the rest read pressure). */
-export type ReadingLens = 'pressure' | 'flow' | 'velocity' | 'oxygen';
-export const readingLensOf = (lens: string): ReadingLens => (lens === 'flow' || lens === 'velocity' || lens === 'oxygen' ? lens : 'pressure');
+/** The pressure lost along a station's vessel, end to end (mmHg, never negative; NaN where it has none), as the Pressure drop lens colours that vessel (model.ts computeLens 'drop').
+ *  The Anatomy's labels and the Circuit's read it. */
+export function dropAt(id: string, f: { P: ArrayLike<number>; Pf?: ArrayLike<number>; Q: ArrayLike<number>; Qf?: ArrayLike<number> }, veinShown: (edge: string) => boolean): number {
+  const k = dropVessel(id, f.Qf ?? f.Q, veinShown), Pn = f.Pf ?? f.P, e = k >= 0 ? edges[k]! : null;
+  const a = e ? Pn[NI.get(e.from) ?? -1] : undefined, b = e ? Pn[NI.get(e.to) ?? -1] : undefined;
+  return a != null && b != null && Number.isFinite(a) && Number.isFinite(b) ? Math.abs(a - b) : NaN;
+}
+/** The station's pressure above healthy (mmHg, never below 0; NaN with no pressure), as Congestion colours it (model.ts: max(0, P − ref)): counted from the healthy reading of the very number the
+ *  label prints (`refStation`), else the reference's node pressure; with no reference, 0. */
+export function heatAt(id: string, P: number | null, env: Pick<ReadEnv, 'refStation' | 'refP'>): number {
+  if (P == null || !Number.isFinite(P)) return NaN;
+  const ref = env.refStation?.(id) ?? (env.refP ? env.refP[NI.get(id) ?? -1] : undefined);
+  return Math.max(0, P - (ref != null && Number.isFinite(ref) ? ref : P));
+}
+
+/** The lenses that give a station a reading of their own (the rest read pressure). Pressure drop and Congestion count in mmHg as pressure does, but of another quantity: the drop across the
+ *  station's vessel, and the pressure above healthy (Mohammad, 4 Dec, bug hunt M4, his pick "The drop the key names": the labels under those keys printed the absolute pressure). */
+export type ReadingLens = 'pressure' | 'drop' | 'heat' | 'flow' | 'velocity' | 'oxygen';
+export const readingLensOf = (lens: string): ReadingLens =>
+  (lens === 'drop' || lens === 'heat' || lens === 'flow' || lens === 'velocity' || lens === 'oxygen' ? lens : 'pressure');
+
+/** The vessel whose drop a station prints under the Pressure drop lens (the lens colours each vessel by the pressure lost along it, model.ts): the vessel the station is named for (STATION_VESSEL),
+ *  else the shown vein through the station that carries the most blood, else the liver bed or any vessel at it that carries the most. -1: none. */
+export function dropVessel(id: string, Q: ArrayLike<number>, veinShown: (edge: string) => boolean): number {
+  const own = (STATION_VESSEL as Record<string, string>)[id], ok = own ? EI.get(own) : undefined;
+  if (ok !== undefined && veinShown(own!)) return ok;
+  let best = -1, bestQ = -1, any = -1, anyQ = -1;
+  for (let k = 0; k < edges.length; k++) {
+    const e = edges[k]!;
+    if ((e.from !== id && e.to !== id) || e.kind === 'wedge' || e.kind === 'artery' || e.kind === 'arteriole') continue;
+    const q = Math.abs(Q[k] ?? 0);
+    if (q > anyQ) { anyQ = q; any = k; }
+    if (e.kind !== 'liver' && e.id !== 'TIPS' && e.id !== 'DIPS' && veinShown(e.id) && q > bestQ) { bestQ = q; best = k; }
+  }
+  return best >= 0 ? best : ok ?? any;
+}
 
 export interface FrameIn { P: ArrayLike<number>; Pf?: ArrayLike<number>; Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number> }
 export interface ReadEnv {
@@ -130,6 +164,8 @@ export class StationExtras {
       return { ...NO_EXTRAS, unit: sayOf('mmHg'), delta, up };
     }
     const Q = env.f.Qf ?? env.f.Q;
+    if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
+    if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
     if (lens === 'oxygen') {
       if (!this.oxy || this.oxy.Q !== Q) this.oxy = { Q, res: oxygenSat(Q, env.f.Pf ?? env.f.P) };
       const sat = this.oxy.res.node[NI.get(id) ?? -1] ?? NaN;
@@ -164,9 +200,9 @@ export class StationExtras {
 }
 
 /** The widest a number of this lens ever sets (the box is laid out at it: 2D `pad: 3` on a velocity or saturation, so "9" and "112" keep one box). */
-export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', flow: '0.0', velocity: '000', oxygen: '000' };
+export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', flow: '0.0', velocity: '000', oxygen: '000' };
 /** The widest change badge a lens ever sets (laid out once the badge may appear). */
-export const WIDEST_DELTA: Record<ReadingLens, string> = { pressure: '+00.0', flow: '+000%', velocity: '', oxygen: '' };
+export const WIDEST_DELTA: Record<ReadingLens, string> = { pressure: '+00.0', drop: '', heat: '', flow: '+000%', velocity: '', oxygen: '' };
 /** The change badge as the layout reserves it: the widest number the lens sets, then whatever words follow the number in the badge now. On a slide (or a selected station) the badge says its unit and what it is
  *  against ("+8.3 mmHg vs healthy"); the number alone was reserved, so those words ran past the label's box and off the screen's edge (Next bleed 9 on an iPhone, capture 2c00c0ce). */
 export function reservedDelta(lens: ReadingLens, actual: string): string {

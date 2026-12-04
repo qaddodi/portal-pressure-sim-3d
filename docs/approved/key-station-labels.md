@@ -15,3 +15,22 @@
 - It stays off every other organ, name, card and vessel line. Where no such spot exists (5 phone figures on 4 Dec: variceal-bleed 12 to 15, varices 3) it stays on the heart as before.
 - Heart's name on a line: 143 figures before, 5 after; all organ names on a line 87 to 30 of 836.
 - Code: src/scene/labels/solver.ts (`beside`, `besideSpots`), organ-screen.ts (`STEPS_BESIDE`, `organBox`). Test: tests/heart-name-beside.test.ts.
+
+## A label prints the quantity its key names (M4 and M5, 4 Dec 2026)
+
+Mohammad picked **"The drop the key names"** (bug hunt Q1, 4 Dec, 10:04 PM ET). Under the Pressure drop key and the Congestion key, every station's label printed its absolute pressure. Both keys count in mmHg, but each counts a different quantity.
+
+The rule now holds for every lens, in every view that prints a station's number (Anatomy, Circuit, Lobule, Sinusoid), in free play and on slides:
+
+- **Pressure drop:** the pressure lost along the station's vessel, end to end. This is the number the lens colours that vessel by. The vessel is the one the station is named for (`STATION_VESSEL`). Otherwise it is the shown vein through the station that carries the most blood. In the Lobule and the Sinusoid, the portal venule prints the drop into the sinusoids (P1 − P2), the sinusoids print the drop across them (P2 − P3), and the central vein prints the drop to the hepatic vein (P3 − P4).
+- **Congestion:** the pressure above healthy, never below 0 (max(0, P − healthy)). It is counted from the healthy reading of the very number the label prints.
+- **Oxygen and Flow in the Lobule and the Sinusoid (M5):** the saturation (% O₂) and the bed's flow (L/min). If the Zones layer already shows the saturations in the Lobule, the stations keep their pressures, so zone 1's number is never printed twice (Lobule 2 is unchanged).
+- **Velocity in the Lobule and the Sinusoid:** still the pressure, with its mmHg. The model has no single microvascular velocity.
+- Units follow the one rule. A reading is bare only where the key in force names its unit (`unit-rule.ts` `unitSays`).
+
+Code: `labels/readings.ts` (`dropAt`, `heatAt`, `ReadingLens`), `lobule/lens-reading.ts` (the Lobule and the Sinusoid), and `circuit/CircuitCaptions.tsx` `circuitReading`. Test: `tests/labels-lens-quantity.test.ts`.
+
+**Slides whose teaching changed** (their labels now print the drop or the congestion instead of the pressure):
+
+- Pressure drop: Circuit 2; Circulation 3; HVPG 6, 7, 9, 11; NCPH 2, 5; Same gradient 1, 2; Sites and causes 2 to 8.
+- Congestion: HVPG 12; Outflow 1 to 9; TIPS candidacy 8 to 10; Two lesions 4, 6, 7.

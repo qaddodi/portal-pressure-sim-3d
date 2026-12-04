@@ -14,6 +14,9 @@ import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
+import { dropAt, heatAt } from '../labels/readings.ts';
+import { useLens } from '../lenses/store.ts';
+import { shownLens } from '../lenses/in-view.ts';
 import { useBlood } from '../blood/options.ts';
 import { cel, usePick } from '../api.ts';
 import { rectToBox, leaderGeom, within, hits, crosses, grow, type Box } from '../labels/geometry.ts';
@@ -217,6 +220,14 @@ export function CircuitCaptions() {
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
     let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
+    /** A station's reading under the lens the map wears: under Pressure drop, the pressure lost along its vessel; under Congestion, its pressure above healthy; else its pressure (Mohammad, 4 Dec,
+     *  "The drop the key names": one rule with the Anatomy's labels, labels/readings.ts). The same mmHg and widths, so no box changes. */
+    const circuitReading = (node: string, f: NonNullable<typeof latest.frame>, i: number): string => {
+      const lens = shownLens('circuit', useLens.getState().lens), P = f.Pf[i] ?? null;
+      if (lens === 'drop') { const d = dropAt(node, { P: f.Pf, Q: f.Qf }, () => true); return Number.isFinite(d) ? fmtPressure(d, 1, false) : '—'; }
+      if (lens === 'heat') { const h = heatAt(node, P, { refP: cel.lens.sinceReference }); return Number.isFinite(h) ? fmtPressure(h, 1, false) : '—'; }
+      return fmtPressure(P, 1, false);
+    };
     /** The stations' readings, from the engine's newest frame (written when a number changes, at most four times a second). */
     const writeValues = (force: boolean, now = clock.now()) => {
       if (!force && now - lastValues < VALUE_EVERY_MS) return;
@@ -232,7 +243,7 @@ export function CircuitCaptions() {
         if (!m || m.kind !== 'station') continue;
         const e = els.get(id);
         if (!e?.val) continue;
-        const i = NODE_AT.get(m.node!), v = f && i !== undefined ? fmtPressure(f.Pf[i] ?? null, 1, false) : '';
+        const i = NODE_AT.get(m.node!), v = f && i !== undefined ? circuitReading(m.node!, f, i) : '';
         const show = m.forms[Math.min(p.form, m.forms.length - 1)]!.value && useBlood.getState().chips ? v : '';   // (Pressure values off: the name only, as 2D's `.chips-off .lb-val`)
         if (e.valText !== show) { e.valText = show; e.val.textContent = show; }
       }
