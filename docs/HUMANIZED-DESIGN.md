@@ -89,7 +89,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## 5. The figure
 
-- **Cel shaded:** ink outlines and clean shapes with smooth shading, flat light from the upper left. Never visible tone steps, rings or terraces. Organs keep their original look (3-tone organ bands were
+- **Cel shaded:** ink outlines and clean shapes with smooth shading, flat light from the upper left. Never visible tone steps, rings or terraces. (Ruled 4 Dec 2026, Mohammad: "Keep today's hard step" for the vessels' two-tone step, Organ depth and the pool's bands: the one-pixel antialiased step stays, `docs/approved/cel-tone-steps.md`. This line governs everything else, soft plateaus and rings included.) Organs keep their original look (3-tone organ bands were
   tried and hated). The cirrhotic liver default is cel15: nodular outline, faint soft face, no drawn cells. Lobule fibrosis has no black ink.
 - **Flow marks are chevrons**, never bands or stripes: 130 px pitch, calm and laminar in healthy vessels, turbulence only past a real
   narrowing.

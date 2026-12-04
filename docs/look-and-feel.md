@@ -23,7 +23,7 @@ teaching text as web text over the 3D, on one shared clock.
 
 | Part | Organs | Vessels | Small parts (catheter, balloon, varices) |
 |---|---|---|---|
-| Tone bands | 3 | 2 | 2 |
+| Tone bands | 3 | 2 | 2 (hard step kept, ruled 4 Dec 2026) |
 | Band edge | Soft by one pixel (`fwidth`), never blurry | same | same |
 | Shadow tone | Base colour × 0.62 on Light and Soft, × 0.50 on Dark, Navy and Black, then 8% toward the ink | same | same |
 | Rim light | Thin, lit side only, +0.10 | same | same |
@@ -157,7 +157,7 @@ names the vessel, its pressure and flow, and the gradient with words ("PPG 14 ·
 
 ## 11. Look questions: answers (Mohammad, 19 Nov, 2:23 PM ET)
 
-1. **Bands:** 3 on organs, 2 on vessels, as in the mocks. Decided.
+1. **Bands:** 3 on organs, 2 on vessels, as in the mocks. Decided. Re-ruled 4 Dec 2026 ("Keep today's hard step"): the bands and their one-pixel step stay; `docs/approved/cel-tone-steps.md`.
 2. **Ink weight:** as in section 3. Decided for now; can change later.
 3. **Soft look:** the two deeper vessel tones (`#A8306A` portal, `#3A74B8` systemic) are accepted.
 4. **Flow marks:** option A (Mohammad, 19 Nov, 2:28 PM ET). Final. Options B to D were never kept; Settings offers only the chevrons on every vessel or on the main routes (docs/approved/show-menu.md).
