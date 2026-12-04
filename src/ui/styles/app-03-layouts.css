@@ -108,12 +108,9 @@
 :where(:root[data-layout="phone-side"]) .app.dock-open .panel { width: min(420px, 62vw); }
 :where(:root[data-layout="phone-side"]) .dock-pane .chart-box { height: clamp(200px, 60vh, 300px); }
 
-/* Reduce Motion takes the movement out and keeps the fades (MOTION_HEAT_REVIEW P3): nothing glides, slides, grows or turns,
-   but what appears or leaves still fades over its own short time rather than popping (a change of colour is a crossfade of two
-   layers, so it is an opacity too). Transitions keep only these properties (a move, a size or a turn lands at once); the moving keyframes become fades at the end of this file. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-property: opacity, visibility !important; }
-}
+/* Reduce Motion takes the movement out and keeps the fades (MOTION_HEAT_REVIEW P3): nothing glides, slides, grows or turns, but what appears or leaves still fades over
+   its own short time rather than popping. Each rule's own transition keeps its fades and drops its motion (scripts/reduce-mirror.mjs, at build), and one the build cannot
+   read keeps its opacity alone (a11y/reduced.css); the moving keyframes become fades at the end of this file. */
 @media (pointer: coarse) {
   .ib { min-width: 40px; min-height: 40px; }
   .seg button { min-height: 36px; }

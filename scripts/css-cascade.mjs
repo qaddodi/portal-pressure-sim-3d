@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { layoutsOf } from './layout-prefix.mjs';
 
 /** The cascade's layers, first to last (styles/tokens.css names them; scripts/css-layers.mjs). A later layer wins an ordinary tie, an earlier one an `!important` tie. */
-export const LAYER_ORDER = ['tokens', 'base', 'shell', 'components', 'humanized', 'numbers', 'a11y'];
+export const LAYER_ORDER = ['tokens', 'base', 'shell', 'components', 'humanized', 'numbers', 'reduce', 'a11y'];
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {

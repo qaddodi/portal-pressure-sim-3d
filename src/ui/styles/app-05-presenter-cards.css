@@ -433,9 +433,9 @@
 .pz.stack .pz-data.tool-only { max-height: 64%; }
 .pz.stack .pz-text, .pz.stack .pz-data { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
-  /* Nothing in a slide slides under Reduce Motion, but nothing pops either (owner, 15 Nov 2026): every transition keeps its opacity alone (each
+  /* Nothing in a slide slides under Reduce Motion, but nothing pops either (owner, 15 Nov 2026): every transition keeps its fades alone (each
      element's own length), and the keyframes are the fade-only ones at the end of this file (P3). */
-  .pz *, .pz, .app.presenting #stageView { transition-property: opacity, visibility !important; }
+  /* (each rule's own fades are kept and its motion dropped by scripts/reduce-mirror.mjs, which these hand-written rules outrank by their layer) */
   /* The slide's cards still fade from one slide to the next, only without sliding: a fade is not motion, and a card that pops
      in and out is harder to follow. */
   .pz > :is(.pz-text, .pz-data, .pz-panel), .pz-text > *, .pz-shade { transition: opacity var(--d-small) var(--ease) !important; }

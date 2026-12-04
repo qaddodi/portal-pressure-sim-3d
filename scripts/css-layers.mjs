@@ -1,5 +1,5 @@
 // The cascade's layers (W3, UI production audit, 2 Dec 2026). Which rule wins is decided by its layer, never by load order, specificity or `!important`:
-// `@layer tokens, base, shell, components, humanized, numbers, a11y;` is named once, on the first line of src/ui/styles/tokens.css, and every stylesheet puts ALL its rules in one of them,
+// `@layer tokens, base, shell, components, humanized, numbers, reduce, a11y;` is named once, on the first line of src/ui/styles/tokens.css, and every stylesheet puts ALL its rules in one of them,
 // as its first and last line. This file is what tests/css-layers.test.ts reads with:
 //   sheetLayout(css)      where a sheet's rules sit: the layers it names, and any rule outside them
 //   importantCounts()     `!important` declarations per stylesheet (the ratchet: tests/important-baseline.json, frozen, only down)
@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const LAYERS = ['tokens', 'base', 'shell', 'components', 'humanized', 'numbers', 'a11y'];
+export const LAYERS = ['tokens', 'base', 'shell', 'components', 'humanized', 'numbers', 'reduce', 'a11y'];
 export const BASELINE = 'tests/important-baseline.json';
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));

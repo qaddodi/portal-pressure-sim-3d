@@ -80,27 +80,46 @@ test('a SHOWN faded element never eases its visibility, in any stylesheet, so it
   assert.deepEqual(bad, [], 'a shown faded element would outlive its card\'s hide by its visibility transition');
 });
 
-test('Reduce Motion: the blankets keep `opacity, visibility` and take each element\'s own durations in order, so a shown faded element names visibility second, at 0s', () => {
-  const blankets = rules.filter((r) => r.ctx.includes('prefers-reduced-motion') && r.decls.some((d) => d.prop === 'transition-property' && d.important && /^opacity,\s*visibility$/.test(d.value)));
-  assert.ok(blankets.length >= 2, 'the blankets are where they were (app-03-layouts.css, app-05-presenter-cards.css)');
-  const classes = [...fadeClasses()], bad: string[] = [];
+test('Reduce Motion: each rule\'s transition is mirrored at build with its motion dropped and only its own visibility kept; no blanket times what an element never timed', async () => {
+  const { reducedList, reduceMirror, splitTop, STILL, MIRROR_LAYER, KEEP } = await import('../scripts/reduce-mirror.mjs');
+  const postcss = (await import('postcss')).default;
+  // the build runs it, last (after the .dk-in twins, so they are mirrored too)
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /plugins: \[fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\]/);
+  assert.match(readFileSync('src/ui/styles/tokens.css', 'utf8'), new RegExp(`@layer tokens, base, shell, components, humanized, numbers, ${MIRROR_LAYER}, a11y;`));
+  // every transition in every sheet: the mirror keeps an item's place, keeps visibility exactly where the rule named it, and keeps nothing that moves
+  const unread: string[] = [], wrong: string[] = [];
+  for (const f of walk('src', /\.css$/)) postcss.parse(readFileSync(f, 'utf8')).walkDecls(/^transition(-property)?$/, (d) => {
+    const list = reducedList(d.prop, d.value) as string | null;
+    if (list == null) { unread.push(`${f}: ${d.value}`); return; }
+    if (list === 'none') return;
+    const items = splitTop(d.value.replace(/\s*!important$/, ''), ',') as string[], kept = list.split(', ');
+    if (kept.length !== items.length) wrong.push(`${f}: ${d.value} -> ${list} (places)`);
+    kept.forEach((k, i) => {
+      const named = d.prop === 'transition-property' ? items[i]! : (splitTop(items[i]!, ' ') as string[])[0]!;
+      if (k === 'visibility' && named !== 'visibility') wrong.push(`${f}: ${d.value} -> ${list} (visibility it never named)`);
+      if (k !== STILL && !KEEP.has(k)) wrong.push(`${f}: ${d.value} -> ${list} (keeps ${k})`);
+    });
+  });
+  assert.deepEqual(wrong, []);
+  assert.ok(unread.length <= 1, `transitions the build cannot read (a var() in place of the list; the blanket gives them opacity alone): ${unread.join('; ')}`);
+  // the plugin's output: one reduce layer at the sheet's end, the rule's own media kept, !important
+  const out = (await postcss([reduceMirror()]).process('@layer components { .a { transition: transform 1s, opacity .2s, visibility 0s linear .2s; } @media (min-width: 9px) { .b { transition: color 1s; } } }', { from: undefined })).css;
+  assert.match(out, new RegExp(`@layer ${MIRROR_LAYER} \\{ @media \\(prefers-reduced-motion: reduce\\) \\{ \\.a \\{ transition-property: ${STILL}, opacity, visibility !important; \\}`));
+  assert.match(out, new RegExp(`@media \\(min-width: 9px\\) \\{ \\.b \\{ transition-property: ${STILL} !important; \\}`));
+  // no hand-written Reduce Motion rule lays visibility over every element (the old blankets), and the one blanket is opacity alone, not !important (a mirror outranks it)
   for (const r of rules) {
-    if (r.ctx.includes('prefers-reduced-motion')) continue;
-    const short = r.decls.filter((d) => d.prop === 'transition').at(-1);
-    if (!short) continue;
+    if (!r.ctx.includes('prefers-reduced-motion')) continue;
     for (const one of splitSel(r.sel)) {
-      const s = subject(one);
-      if (/\[data-fade="off"\]/.test(s)) continue;
-      if (r.file.endsWith('fade.css') && (one === 'html [data-fade]' || one === 'html [data-fade-axis]')) continue;   // (the shown rules outrank them: the test above)
-      const items = short.value.split(/,(?![^()]*\))/).map((x) => x.trim());
-      // (a faded element's own fade list: one that names [data-fade], or a faded class whose list names visibility. A list without visibility at all is every transitioning
-      //  element's case under the blanket, not the fade's: reported apart, 4 Dec)
-      const ownFade = /\[data-fade(-axis)?(="on"|="[xy]")?\]/.test(s) || (classes.some((c) => new RegExp(`\\.${c}(?![\\w-])`).test(s)) && items.some((x) => /^visibility\b/.test(x)));
-      if (!ownFade) continue;
-      const second = items[1 % items.length]!.split(/\s+/);
-      const dur = second.find((x) => /^(\d|\.|var\(--d-)/.test(x));
-      if (dur && !/^0m?s$/.test(dur)) bad.push(`${r.file}: ${one} (the blanket's visibility would take "${items[1 % items.length]}")`);
+      if (!/(^|\s)\*/.test(one)) continue;
+      const tp = r.decls.find((d) => d.prop === 'transition-property');
+      if (!tp) continue;
+      assert.ok(!/visibility/.test(tp.value), `${r.file}: ${one} times every element's visibility under Reduce Motion`);
+      assert.ok(!tp.important, `${r.file}: ${one} would outrank each rule's own mirror`);
     }
   }
-  assert.deepEqual(bad, [], 'under Reduce Motion a shown faded element would ease its visibility again');
+  // the shown fade (the vessel card's slider): its mirror keeps visibility at its own 0s
+  const fade = readFileSync('src/ui/fade.css', 'utf8');
+  const on = /html \[data-fade="on"\] \{ transition: ([^;]+); \}/.exec(fade)![1]!;
+  assert.equal(reducedList('transition', on), 'opacity, visibility, display');
+  assert.match(on.split(',')[1]!, /visibility 0s/);
 });

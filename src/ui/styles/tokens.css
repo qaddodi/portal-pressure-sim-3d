@@ -11,8 +11,9 @@
      components  every card, chart, surface, bar and deck: the lifted 2D sheets (styles/app-*.css and the rest) and the 3D sheets of each part.
      humanized   the retired pills, chips and badges taken off, and the one glass (humanized.css, glass.css): wins over every component by its layer, never by `!important`.
      numbers     which digits are tabular and which proportional (numbers.css): wins over every component by its layer; it was a stack of `!important` rules.
+     reduce      Reduce Motion's mirror of each rule's transition, its fades kept and its motion dropped: written by the build only (scripts/reduce-mirror.mjs), no sheet's own.
      a11y        what a person asked of the system: reduced motion, no ring without a keyboard (a11y/*.css, shell/focus-ring.css): wins over everything. */
-@layer tokens, base, shell, components, humanized, numbers, a11y;
+@layer tokens, base, shell, components, humanized, numbers, reduce, a11y;
 
 /* The registered custom properties (`@property`), lifted out of the 2D sheets they were in. They sit in no layer on purpose: a registration is global, not a rule that competes in the cascade,
    and a browser that does not take `@property` inside `@layer` would lose the animated variables below. (The one place outside a layer: tests/css-layers.test.ts.) */

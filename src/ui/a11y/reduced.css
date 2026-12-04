@@ -12,6 +12,11 @@
   .dk-roll-out { animation-name: dk-fade-out-only; }
   @keyframes dk-fade-in-only { from { opacity: 0; } to { opacity: 1; } }
   @keyframes dk-fade-out-only { from { opacity: 1; } to { opacity: 0; } }
+  /* Each rule's own transition is mirrored with its moving properties dropped and its fades, visibility and display steps kept at their own times (scripts/reduce-mirror.mjs, in
+     the reduce layer, !important), so nothing gains a visibility timer it did not have: the ghost slider, 4 Dec, where the old blanket `opacity, visibility` gave every
+     transitioning part of a closing card a timer on the card's inherited hidden. This blanket is for a transition the build cannot read (a var()): its opacity alone.
+     (An inline transition is the code's own: it already asks reduced(), cards/CardFrame.tsx swap.) */
+  *, *::before, *::after { transition-property: opacity; }
   /* (the shell's sheets, menus and toasts lose their travel by the distance tokens in tokens.css; no blanket transition is laid over them, which lagged every opacity the clock writes
      per frame and every JS cross-fade by a CSS fade of its own: review A8-08) */
 }

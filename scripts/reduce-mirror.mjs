@@ -1,0 +1,96 @@
+// Reduce Motion keeps each element's own fades and nothing else (the ghost slider, 4 Dec 2026).
+// Before, two blanket rules (app-03-layouts.css `*`, app-05-presenter-cards.css `.pz *`) set `transition-property: opacity, visibility !important` on every element. A
+// transition-property list takes the element's own durations in order, so every element with any transition (a button's colour, a chevron's turn) was given a
+// visibility timer it never had: when its card hid, that part eased the card's inherited `hidden` and stayed visible inside the hidden card for its duration, and on
+// iOS that last picture of it could stay up. Now each rule that writes a transition gets, under Reduce Motion, its own property list with every moving property
+// swapped for a name that is no property (`still`: a list keeps its places, and a name it does not know starts nothing), at the same place in the list: its fades (opacity), its own visibility and display steps keep their own
+// durations, delays and easings, motion is dropped, and nothing gains a timer it did not have. The mirrors stand in their own layer (MIRROR_LAYER) so a Reduce Motion
+// rule written by hand still wins. The one blanket left (a11y/reduced.css) is `opacity` alone, for an element whose transition is written inline.
+// Built by the PostCSS step (vite.config.ts); tests/closed-card-ghost.test.ts runs it over every stylesheet.
+
+/** What Reduce Motion keeps of a transition: a fade, and the discrete steps that let a fade play out before the box goes. */
+export const KEEP = new Set(['opacity', 'visibility', 'display', 'content-visibility', 'overlay']);
+/** The stand-in for a property Reduce Motion drops: a name that is no property, which the browser keeps in the list and never transitions (css-transitions-1, transition-property). */
+export const STILL = 'still';
+
+const KEYWORDS = new Set(['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out', 'step-start', 'step-end', 'allow-discrete', 'normal', 'initial', 'inherit', 'unset']);
+
+/** A list split at its top-level commas (none inside parentheses). */
+export function splitTop(s, sep) {
+  const out = [];
+  let depth = 0, cur = '';
+  for (const ch of s) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (depth === 0 && (sep === ',' ? ch === ',' : /\s/.test(ch))) { if (cur.trim()) out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+/** The property one item of the `transition` shorthand names ('all' when it names none), or null when it cannot be read (a var() in its place). */
+export function itemProperty(item) {
+  const words = splitTop(item, ' ');
+  if (words.length === 1 && /^var\(/.test(words[0])) return null;
+  for (const w of words) {
+    if (/^-?[a-z][\w-]*$/i.test(w) && !KEYWORDS.has(w.toLowerCase())) return w.toLowerCase();
+    if (/^--[\w-]+$/.test(w)) return w;
+  }
+  return 'all';
+}
+
+/** The Reduce Motion property list for a `transition` (shorthand) or `transition-property` value, or null when the value cannot be read. */
+export function reducedList(prop, value) {
+  const v = value.replace(/\s*!important\s*$/i, '').trim();
+  if (/^(none|initial|inherit|unset|revert|revert-layer)$/i.test(v)) return v.toLowerCase() === 'none' ? 'none' : null;
+  const items = splitTop(v, ',');
+  const props = prop === 'transition' ? items.map(itemProperty) : items.map((x) => (/^var\(/.test(x) ? null : x.toLowerCase()));
+  if (props.some((p) => p == null)) return null;
+  // ('all' is read as the fade only: a visibility it never named is never timed)
+  return props.map((p) => (p === 'all' ? 'opacity' : KEEP.has(p) ? p : STILL)).join(', ');
+}
+
+const reduceCtx = (node) => { for (let p = node.parent; p; p = p.parent) if (p.type === 'atrule' && (/prefers-reduced-motion/.test(p.params) || /keyframes|starting-style|font-face|property/i.test(p.name))) return true; return false; };
+
+/** The mirror for one rule: its selector and its Reduce Motion property list, or null when the rule writes no transition (or one that cannot be read). */
+export function mirrorOf(rule) {
+  if (reduceCtx(rule)) return null;
+  let last = null;
+  rule.each((d) => { if (d.type === 'decl' && (d.prop === 'transition' || d.prop === 'transition-property')) last = d; });
+  if (!last) return null;
+  const list = reducedList(last.prop, last.value);
+  return list == null ? null : { selector: rule.selector, list };
+}
+
+/** The layer the mirrors stand in (styles/tokens.css names it, after numbers and before a11y): for `!important` an earlier layer wins, so a Reduce Motion rule written by
+ *  hand in a sheet's own layer (a slide's cards fading, app-05-presenter-cards.css) still outranks a mirror, and a mirror outranks the inline-transition blanket in a11y. */
+export const MIRROR_LAYER = 'reduce';
+
+/** The at-rules (media, supports, container) a rule sits in, outermost first: its mirror keeps them. */
+const conditions = (rule) => { const out = []; for (let p = rule.parent; p && p.type !== 'root'; p = p.parent) if (p.type === 'atrule' && /^(media|supports|container)$/i.test(p.name)) out.unshift(p); return out; };
+
+/** The PostCSS plugin: for each rule that writes a transition, `@layer reduce { @media (prefers-reduced-motion: reduce) { [its own media] { <its selector> {
+ *  transition-property: <its list> !important } } } }` at the sheet's end, in the rules' order, so the mirrors win among themselves as the rules they mirror do. */
+export function reduceMirror() {
+  return {
+    postcssPlugin: 'reduce-mirror',
+    Once(root, { AtRule, Rule, Declaration }) {
+      const jobs = [];
+      root.walkRules((rule) => { const m = mirrorOf(rule); if (m) jobs.push([rule, m]); });
+      if (!jobs.length) return;
+      const layer = new AtRule({ name: 'layer', params: MIRROR_LAYER });
+      const media = new AtRule({ name: 'media', params: '(prefers-reduced-motion: reduce)' });
+      layer.append(media);
+      for (const [rule, m] of jobs) {
+        const r = new Rule({ selector: m.selector });
+        r.append(new Declaration({ prop: 'transition-property', value: m.list, important: true }));
+        let into = media;
+        for (const c of conditions(rule)) { const w = new AtRule({ name: c.name, params: c.params }); into.append(w); into = w; }
+        into.append(r);
+      }
+      root.append(layer);
+    },
+  };
+}
+reduceMirror.postcss = true;
