@@ -4,7 +4,7 @@
 // units and the series lines. Written by hand from app.css, in the order the cascade picks a winner (specificity, then the file's order);
 // each entry names the lines it replaces. The talk chart (host 'talk'), the flow-time chart ('flowtime') and the curve and course ('curve', time.js) read
 // them; the profile ladder ('prof') reads the grid's numbers and the unit (WP6).
-import { tok, param, mix, px, em, svk, max } from './dsl.js';
+import { tok, param, mix, px, em, svk, max, own } from './dsl.js';
 
 const FITTED = ['talk', 'flowtime', 'curve'];   // (the hosts that set the grid's numbers and the plain gridline in the card's type)
 const ROW = ['wide', 'short', 'low'];   // (.pz:not(.stack): every layout but the stacked ones)
@@ -32,8 +32,8 @@ export const PLOT = {
   },
   // 2960 .ptk-ax, 6178, 6179 (.pz-talk: 1em, .04em)
   'plot.ax': {
-    base: { font: [600, svk(px(13))], letterSpacing: svk(px(0.78)), upper: true, fill: tok('text-3') },
-    when: [[{ host: ['talk', 'flowtime'] }, { size: em(1), letterSpacing: em(0.04) }]],   // (6314-6315 the flow-time chart's too)
+    base: { font: [600, svk(px(13))], letterSpacing: own(0.06), upper: true, fill: tok('text-3') },
+    when: [[{ host: ['talk', 'flowtime'] }, { size: em(1), letterSpacing: own(0.06) }]],   // (6314-6315 the flow-time chart's too)
   },
   // 2961 .ptk-unit, 6178, 7122 (.pz-prof)
   'plot.unit': {

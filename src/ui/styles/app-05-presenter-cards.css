@@ -105,7 +105,7 @@
 .pz.stack .pz-h { font-size: var(--s-val); }
 .pz.stack .pz-line { font-size: var(--s-lab); }
 /* (A phone's lines run the card's full width: balancing and pretty-wrapping shorten lines well before the edge, so the words wrap plainly, first-fit.
-   An upright iPad's wider card wraps them pretty, so its last line never holds one word alone, A11; presenter.js rich() glues a short last word on every screen.) */
+   An upright iPad's wider card wraps them pretty, A11. A title's short last word is glued to the one before it on every screen: title-breaks.ts glueLastWord.) */
 .pz.stack .pz-h, .pz.stack .pz-line { text-wrap: wrap; }
 .pz.stack.tab .pz-line { text-wrap: pretty; }
 .pz.stack .pz-eq math { font-size: calc(var(--s-lab) * 1.1 * var(--eq-k, 1)); }   /* (a phone's equation matches its line to the eye: STIX's letters are about 6 to 15% shorter than the UI font's at one size, so 1.1 times the line's size, not more) */
@@ -490,15 +490,15 @@
    words, the opacity of its strip's name). The strip holds the card's grab bar (::before) and its name (::after, from data-strip); the card's own words and numbers are taken out while it is behind.
    The card coming forward stands above the other for the whole change: .pz-shuf-data (set on the page while the instrument is the one coming or in front) puts it there. */
 .pz.pz-shuf .pz-data::before, .pz-shade.pz-shuf::before { content: ''; position: absolute; left: 50%; top: 5px; width: var(--grab-w); height: var(--grab-h); margin-left: calc(var(--grab-w) / -2); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); pointer-events: none; }
-.pz.pz-shuf .pz-data::after, .pz-shade.pz-shuf::after { content: attr(data-strip); position: absolute; left: var(--pz-cp, 18px); right: 44px; top: 22px; font: var(--caps-w, 700) var(--t-cap)/1 var(--font-ui); letter-spacing: var(--caps-ls, .07em); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
+.pz.pz-shuf .pz-data::after, .pz-shade.pz-shuf::after { content: attr(data-strip); position: absolute; left: var(--pz-cp, 18px); right: 44px; top: 22px; font: var(--caps-w) var(--t-cap)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
 .pz.pz-shuf .pz-text { z-index: 2; }
 .pz.pz-shuf .pz-data { z-index: 1; }   /* (the words' card is 2: over the instrument while it comes, under it once the instrument does) */
 
 /* The quick check, compact and quiet (Mohammad picked D, 28 Nov; docs/approved/quick-check.md). A phone's card is one size smaller all through: title 21, line 13.5, questions 16, answers 14, so all four questions stand on one card. */
-.pz.stack .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
+.pz.stack:not(.tab) .pz-panel[data-visual="check"] .pz-h { font-size: 21px; }
 /* Type-ladder exception (docs/approved/quick-check.md: "the line 13.5"; tests/check-card-compact.test.ts): the owner's 13.5 px line, not the ladder's --t-lab that R5 had mapped it to. */
-.pz.stack .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
-.pz.stack .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
+.pz.stack:not(.tab) .pz-panel[data-visual="check"] .pz-line { font-size: 13.5px; }
+.pz.stack:not(.tab) .pz-panel[data-visual="check"] .pz-check { --pzc-fs: 16px; font-size: var(--pzc-fs); }
 
 /* A long title's one second size (CardFrame fitTitles; owner, 3 Dec 2026, "One second size, reword the rest"): the floor the card measured, over the plan's step and `.long`. */
 .deck-ui .pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h.pz-h[data-fit] { font-size: var(--pz-tfit); }

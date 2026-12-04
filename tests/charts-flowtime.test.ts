@@ -87,7 +87,7 @@ test('the head: its value flips left near the right edge, the first value stands
   assert.equal(headLeft(100, 50, 40, 13, 330, [[110, 150, 30, 60]]), true);
   const s = flowTimeSeries(await trailOf('healthy', 'cirr-decomp', ['pv', 'pvFlow']), 'meal')!;
   const c = ctxOf('light'), early = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, -5, c).frame, late = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, 40, c).frame;
-  const heads = (f: typeof early) => f.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 700 && Math.abs(x.size - 1.1 * c.type.sm) < 1e-9);
+  const heads = (f: typeof early) => f.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * c.type.sm) < 1e-9);
   assert.ok(heads(early).every((t) => t.alpha === 0), 'near the start the head value waits');
   assert.ok(heads(late).every((t) => t.alpha === 1));
   assert.equal(heads(late).length, 2);
@@ -134,7 +134,7 @@ test('a head value never stands on the clock\'s axis (4.0 mmHg struck through by
     for (const look of ['light', 'dark'] as const) for (const [w, d] of [[300, 'phone-portrait'], [330, 'desktop']] as const) {
       const c = ctxOf(look, w, d), f = c.type.sm;
       const { frame, G } = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'ppg'] }, ser.ax.end, c);
-      for (const t of frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 700 && Math.abs(x.size - 1.1 * f) < 1e-9)) {
+      for (const t of frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * f) < 1e-9)) {
         heads++;
         assert.ok(t.y <= G.B - 0.5 * f + 1e-6, `${a}→${b} ${look} ${w}: "${t.s}" stands at ${t.y.toFixed(1)}, the axis is at ${G.B.toFixed(1)}`);
       }
@@ -160,7 +160,7 @@ test('a reference tick draws another state\'s value, in the line\'s units, clear
     const tick = frame.shapes.find((x) => x.k === 'line' && (x as { pen: { dash?: number[] } }).pen.dash && Math.abs((x as { y1: number }).y1 - (word.y - 0.36 * c.type.sm)) <= 4.7 * c.type.sm);
     assert.ok(tick, `${look} ${w}: the dashed tick`);
     // clear of every head value (those stand at the plot's right, bold, 1.1 x type)
-    for (const t of frame.shapes.filter((x): x is TextShape => x.k === 'text' && x !== word && x.weight === 700 && Math.abs(x.size - 1.1 * c.type.sm) < 1e-9)) {
+    for (const t of frame.shapes.filter((x): x is TextShape => x.k === 'text' && x !== word && x.weight === 600 && Math.abs(x.size - 1.1 * c.type.sm) < 1e-9)) {
       const hw = (t.anchor === 'end' ? [t.x - 60, t.x] : [t.x, t.x + 60]), ww = [word.x - 120, word.x];
       const overlapX = hw[0]! < ww[1]! && ww[0]! < hw[1]!, overlapY = Math.abs(t.y - word.y) < 1.1 * c.type.sm;
       assert.ok(!(overlapX && overlapY), `${look} ${w}: "${t.s}" and the reference words meet`);

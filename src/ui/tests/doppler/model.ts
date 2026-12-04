@@ -42,6 +42,8 @@ export const dopplerChartName = (mode: DopMode): string => (mode === 'velocity' 
 type Any = any;
 export const WINDOWS: readonly number[] = SWEEP_SECONDS;
 const KEEP = 16, SETTLE_LAG = 0.16, COL = 2;
+/** The caliper's two speeds: the type floor (docs/approved/type.md, 12 px; they were 11). */
+const CAL_PX = 12;
 /** The longest stretch of whole beats a replay loops (s), and how long a join's leftover step takes to ease out (s): a replay never steps, it re-enters its template where the beat and the breath match and eases what is left. */
 const BEAT_TEMPLATE_S = 6.5, MIN_PINNED_TEMPLATE_S = 3, JOIN_S = 0.5;
 const MINUS = '−';
@@ -894,10 +896,10 @@ export class DopplerModel {
     for (const [a, b, c, d] of ends) shapes.push({ k: 'line', x1: a, y1: b, x2: c, y2: d, pen: pen(dark, 3.5) });
     for (const [a, b, c, d] of ends) shapes.push({ k: 'line', x1: a, y1: b, x2: c, y2: d, pen: pen(dop, 1.5) });
     // the two speeds beside the upright's ends: numbers only, in the bracket's colour, outside their lines (the other side where there is no room)
-    const hiTop = lvHi <= lvLo, room = 11 / 2 + 3, top = padT + 11 / 2, bot = padT + H - 11 / 2;
+    const hiTop = lvHi <= lvLo, room = CAL_PX / 2 + 3, top = padT + CAL_PX / 2, bot = padT + H - CAL_PX / 2;
     const num1 = (v: number, y: number, want: number, key: string) => {
       const fits = (sd: number) => (sd < 0 ? y - room >= top : y + room <= bot), side = fits(want) ? want : fits(-want) ? -want : want;
-      shapes.push({ k: 'text', x: xc + 4 + 3, y: clamp(y + side * room, top, bot), s: num(Math.round(sgn * v * k * gfc)), size: 11, weight: 600, color: dop, baseline: 'middle', halo: { color: dark, w: 3.5 }, key });
+      shapes.push({ k: 'text', x: xc + 4 + 3, y: clamp(y + side * room, top, bot), s: num(Math.round(sgn * v * k * gfc)), size: CAL_PX, weight: 600, color: dop, baseline: 'middle', halo: { color: dark, w: 3.5 }, key });
     };
     num1(cal.hi[1]!, lvHi, hiTop ? -1 : 1, 'cal-hi'); num1(cal.lo[1]!, lvLo, hiTop ? 1 : -1, 'cal-lo');
   }

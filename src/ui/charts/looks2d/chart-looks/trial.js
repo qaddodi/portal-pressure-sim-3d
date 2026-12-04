@@ -22,9 +22,9 @@ export const TRIAL = {
   // An arm's name, its key (the colour of its bar), its share as a large number, and the people in it
   'trial.lab': word('trial.lab', tok('text')),
   'trial.key': { base: { fill: mix('srgb', param('tone'), 72, 'transparent') } },
-  'trial.pct': { base: { weight: TYPE['trial.pct'][0], size: em(TYPE['trial.pct'][1]), fill: tok('text'), letterSpacing: own(-0.03) } },
+  'trial.pct': { base: { weight: TYPE['trial.pct'][0], size: em(TYPE['trial.pct'][1]), fill: tok('text'), letterSpacing: own(-0.015) } },
   // (D1, Mohammad, 3 Dec 2026: "numbers more dramatic") each arm's share, giant, over its heavy bar
-  'trial.big': { base: { weight: TYPE['trial.big'][0], size: em(TYPE['trial.big'][1]), fill: tok('text'), letterSpacing: own(-0.03) } },
+  'trial.big': { base: { weight: TYPE['trial.big'][0], size: em(TYPE['trial.big'][1]), fill: tok('text'), letterSpacing: own(-0.015) } },
   'trial.n': word('trial.n', tok('text-3')),
   // The 0 to 100% track behind an arm's bar, and the bar itself in the arm's colour
   'trial.track': { base: { fill: mix('srgb', tok('text'), 10, 'transparent') } },

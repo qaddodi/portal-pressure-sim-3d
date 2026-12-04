@@ -122,7 +122,7 @@ export const LABEL_NAMES = {
     },
     "VALUE": {
       "size": 14,
-      "weight": 650
+      "weight": 600
     },
     "NAME_TO_VALUE": 4,
     "UNIT": {
@@ -132,12 +132,12 @@ export const LABEL_NAMES = {
     },
     "DELTA": {
       "size": 10.5,
-      "weight": 650,
+      "weight": 600,
       "gap": 6
     },
     "REVERSED": {
       "size": 12,
-      "weight": 650,
+      "weight": 600,
       "gap": 5
     },
     "ORGAN": {

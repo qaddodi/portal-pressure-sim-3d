@@ -76,7 +76,7 @@ test('EUS glue: every step\'s short line is on the card (never behind hover), th
   assert.doesNotMatch(readFileSync('src/ui/cards/ProcRow.tsx', 'utf8'), /s\[8\]/, 'the line is not a tooltip');
 });
 
-test('a long name is never cut off: measured and scaled to fit its room (to 10 px in CSS), wrapped only past that', () => {
+test('a long name is never cut off: measured and scaled to fit its room (to the 12 px floor in CSS), wrapped only past that', () => {
   assert.equal(nameFit(120, 200), 1, 'fits: full size');
   assert.equal(nameFit(200, 200.4), 1, 'a half pixel of rounding fits');
   assert.equal(nameFit(250, 200), 0.8, 'too wide: the scale that fits');
@@ -87,7 +87,7 @@ test('a long name is never cut off: measured and scaled to fit its room (to 10 p
   assert.doesNotMatch(src, /--ch|chars/, 'no character-count guess');
   const css = merged2d('app-04-presenter.css');
   assert.doesNotMatch(css.slice(css.indexOf('.pz-prail {'), css.indexOf('.pz-prail-cap')), /text-overflow: ellipsis|cqi/);
-  assert.match(css, /\.pz-prail-tx \{[^}]*font-size: max\(10px, calc\(1em \* var\(--pr-z, 1\)\)\)/);
+  assert.match(css, /\.pz-prail-tx \{[^}]*font-size: max\(var\(--t-cap\), calc\(1em \* var\(--pr-z, 1\)\)\)/);
   assert.match(css, /\.pz-prail-t\[data-wrap\] > \.pz-prail-tx \{[^}]*white-space: normal/);
 });
 

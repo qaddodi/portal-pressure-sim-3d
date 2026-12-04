@@ -32,7 +32,7 @@ test('the trial card says what the 2D trial table says (a spot check of the numb
   const H = { host: 'trial' };
   assert.equal(look(c, H, 'trial.pct').weight, 600);
   assert.ok(Math.abs(look(c, H, 'trial.pct').size! - 2.5 * c.type.sm) < 1e-9);
-  assert.equal(look(c, H, 'trial.pct').ls, -0.03);
+  assert.equal(look(c, H, 'trial.pct').ls, -0.015);   // (--ls-tight: the ladder's one tight tracking, 4 Dec review T-03; the 2D table had -0.03)
   assert.equal(look(c, H, 'trialfit.x').width, 2);
   const bar = look(c, H, 'trial.bar', {}, { tone: 'ok' }).fill!;
   assert.ok(Math.abs(bar[3] - 0.72) < 1e-6, 'the bar is the arm colour at 72%');

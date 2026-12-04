@@ -167,8 +167,8 @@
 .cath-label[data-at="ahead"].above { translate: -50% calc(-100% - 18px + var(--pre, 0px)); }
 /* (The HVPG catheter's own readings: their side of the point is in their transform, placed and eased with their glass (stage.js
    cathLabels, cath-pill.js), so a flip glides instead of switching here.) */
-.cath-label small { color: var(--c-ink, var(--c)); font-weight: 700; font-size: 12px; letter-spacing: .06em; }
-.cath-label b { font-size: 26px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c-ink, var(--c)); }
+.cath-label small { color: var(--c-ink, var(--c)); font-weight: 600; font-size: 12px; letter-spacing: var(--caps-ls); }
+.cath-label b { font-size: 26px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-ink, var(--c)); }
 .cath-label b + span { color: var(--text-3); font-size: 12px; font-weight: 600; margin-top: -2px; }
 .cath-label.free { --c: var(--tr-hv); --c-ink: var(--tr-hv-ink); }   /* (--c-ink: the colour of the words; --c stays the trace's, for rings and glows) */
 .cath-label.wedge { --c: var(--tr-wedge); --c-ink: var(--tr-wedge-ink); } .cath-label.pv { --c: var(--tr-pv); --c-ink: var(--tr-pv-ink); }   /* (pv: EUS-PPG's portal vein reading) */
@@ -204,7 +204,7 @@
 .cath-label.site.split .sp-pc { color: var(--sp-t); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .cath-label.site.split .sp-w { margin-left: 4px; font-size: 1em; font-weight: 500; color: var(--text-2); -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .cath-label.site.split .sp-cap { display: flex; align-items: baseline; gap: 6px; font-size: 1em; font-weight: 600; }
-.cath-label.site.split .sp-k { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); -webkit-text-stroke: 2px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
+.cath-label.site.split .sp-k { font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); -webkit-text-stroke: 2px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .cath-label.site.split .sp-lt { color: var(--tr-pv-ink); } .cath-label.site.split .sp-st { display: none; }
 .cath-label.site.split .sp-bar { display: flex; gap: 2px; height: 2px; width: 6.4em; margin: 1px 0 0; }
 .cath-label.site.split .sp-bar i { border-radius: 1px; flex-basis: 0; flex-shrink: 1; }

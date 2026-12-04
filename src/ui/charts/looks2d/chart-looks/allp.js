@@ -11,7 +11,7 @@ export const ALLP = {
   // "CSPH" over the line, "No CSPH" under it, each in its rating's colour
   'ap.zone': {
     state: { tc: 'data-tc' },
-    base: { font: [700, em(1)], fill: mix('oklab', tok('danger'), 80, tok('text')), halo: halo(3), letterSpacing: em(0.06) },
+    base: { font: [600, em(1)], fill: mix('oklab', tok('danger'), 80, tok('text')), halo: halo(3), letterSpacing: em(0.06) },
     when: [[{ tc: 'ok' }, { fill: mix('oklab', tok('ok'), 80, tok('text')) }]],
   },
   // the second year the deck has no slide for (the model with year one's pace kept): the patient's colour, as short round dashes

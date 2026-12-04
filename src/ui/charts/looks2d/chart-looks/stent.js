@@ -42,7 +42,7 @@ export const STENT = {
   'stent.gate.band': { base: { fill: mix('srgb', tok('text'), 7, 'transparent') } },
   // the colour key's strip (a gradient of its own)
   'stent.key.bar': { base: { stroke: mix('srgb', tok('text-3'), 50, 'transparent'), width: 0.8 } },
-  'stent.num': { base: { fill: tok('text'), weight: 700, halo, baseline: 'central' } },
+  'stent.num': { base: { fill: tok('text'), weight: 600, halo, baseline: 'central' } },
   'stent.word': { base: { fill: tok('text-2'), weight: 600, halo, baseline: 'central' } },
   'stent.cap': { base: { fill: tok('text-3'), weight: 500, halo, baseline: 'central' } },
   // ── where the pressure goes (stent-drop-pic.js): the staircase, each part's stretch of it in its colour, and the key's dots, words and numbers ──
@@ -60,12 +60,12 @@ export const STENT = {
   'stent.key.dot.jet': dot('ramp-violet'),
   'stent.key.dot.out': { base: { fill: mix('srgb', tok('text-3'), 55, 'transparent'), stroke: mix('srgb', tok('text-3'), 70, 'transparent'), width: 1 } },
   'stent.key.text': { base: { weight: 500, fill: tok('text-2'), halo, baseline: 'central' } },
-  'stent.lab': { base: { weight: 700, fill: tok('text'), halo, baseline: 'central' } },
+  'stent.lab': { base: { weight: 600, fill: tok('text'), halo, baseline: 'central' } },
   'stent.mark.text': { base: { weight: 600, fill: tok('text'), halo, baseline: 'central' } },
   // ── the traces along the stent (stent-trace-pic.js) ──
   // the lumen with its veins, the five sites' dashed lines, a numbered badge on each, a panel's baseline, its area, its line and a dot where each site reads
   'stent.tr.site': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 55, 'transparent'), width: 1, dash: [2.4, 2.8], cap: 'butt' } },
-  'stent.tr.siteNum': { base: { fill: tok('text-2'), weight: 700, halo, baseline: 'central' } },
+  'stent.tr.siteNum': { base: { fill: tok('text-2'), weight: 600, halo, baseline: 'central' } },
   'stent.tr.axis': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 28, 'transparent'), width: 1 } },
   'stent.tr.zero': { base: { fill: 'none', stroke: mix('srgb', tok('text-3'), 70, 'transparent'), width: 1.2 } },
   'stent.tr.title': { base: { fill: tok('text-2'), weight: 600, halo, baseline: 'central' } },

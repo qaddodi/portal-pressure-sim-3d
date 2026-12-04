@@ -407,11 +407,12 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
-/* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the instrument's numbers 28); nothing below 12 px */
+/* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the numbers 26: docs/approved/landscape-phone.md); nothing below 12 px */
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] :is(.pz-text, .pz-panel, .pz-data, .pz-table) {
   --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(20px * var(--pz-tk, 1));
 }
-.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 12.5px; --s-val: 15px; --s-big: 28px; }
+/* (the data card: body at the sideways floor 13 (device.ts FLOORS.body.sideways; it was 12.5) and numbers 26, as landscape-phone.md says (they were 28); 4 Dec review T-13) */
+.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 13px; --s-val: 15px; --s-big: 26px; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text .pz-h { line-height: 1.17; }
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-text :is(.pz-line, p) { line-height: 1.42; }
 /* (the pill on a sideways phone is the phone's own five-cell pill, 44 px tall, docs/approved/slide-pill.md: the rules above. The old 32 px `.pz[data-sideways]` rules matched nothing and are gone, review 3 Dec P-21) */

@@ -34,7 +34,7 @@ export const SHIFT = {
   },
   'shift.lbl.n': {
     state: { dim: 'class:dim' },
-    base: { font: [700, em(1)], fill: tok('text') },
+    base: { font: [600, em(1)], fill: tok('text') },
     when: [[{ dim: true }, { fill: tok('text-3'), weight: 600 }]],
   },
   'shift.lbl.v': {
@@ -46,7 +46,7 @@ export const SHIFT = {
   'shift.stage': {
     state: { now: 'class:now' },
     base: { font: [500, em(0.92)], fill: tok('text-2') },
-    when: [[{ now: true }, { fill: tok('text'), weight: 700 }]],
+    when: [[{ now: true }, { fill: tok('text'), weight: 600 }]],
   },
   // each panel's name, over its axis numbers
   'shift.panel': { base: { font: [600, em(0.92)], fill: tok('text-2') } },

@@ -47,5 +47,5 @@ export const FOREST = {
   'forest.armn': word(500, tok('text-2')),
   'forest.track': { base: { fill: mix('srgb', tok('text'), 9, 'transparent') } },
   'forest.bar': { base: { fill: mix('srgb', param('tone'), 72, 'transparent') } },
-  'forest.pct': { base: { weight: 700, size: em(1), fill: ink, halo } },
+  'forest.pct': { base: { weight: 600, size: em(1), fill: ink, halo } },
 };

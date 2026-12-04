@@ -53,7 +53,7 @@ test('an organ name is uppercase, small, spaced, and centred on its organ with i
 test('the layer carries the 2D sizes, weights, gaps, halo, ring and leader as properties, and the halo grows with the label size', () => {
   const v = typeVars(LAPTOP);
   assert.equal(v['--lb-f-name'], '14px'); assert.equal(v['--lb-f-val'], '22px'); assert.equal(v['--lb-f-organ'], '12px');
-  assert.equal(v['--lb-w-name'], '600'); assert.equal(v['--lb-w-val'], '650');
+  assert.equal(v['--lb-w-name'], '600'); assert.equal(v['--lb-w-val'], '600'); assert.ok(Object.entries(v).filter(([k]) => k.startsWith('--lb-w-')).every(([, w]) => ['400', '500', '600'].includes(w)), 'every label weight is on the ladder (type.md: 400, 500, 600; 4 Dec T-02)');
   assert.equal(haloPx(), Math.max(2, 3 * LS.LABEL_K)); assert.equal(v['--lb-halo-w'], '4.5px');
   assert.equal(v['--lb-ring'], `${Math.round((LS.RING.r * 2 + LS.RING.stroke) * 100) / 100}px`);
   assert.equal(v['--lb-lead-w'], '1px'); assert.equal(v['--lb-g-val'], '6px');

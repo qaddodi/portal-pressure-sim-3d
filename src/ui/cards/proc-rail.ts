@@ -37,7 +37,7 @@ export function railOf(st: Pick<ProcState, 'steps' | 'at' | 'ring' | 'phase' | '
 }
 
 /** The words after the track never cut (22 Nov): measured on one line at full size (`contentW`) against the room the row leaves them (`roomW`), they take the scale that makes them fit
- *  (1 when they already do). The CSS holds the 10 px floor (his "keep shrink", 21 Nov); words that still do not fit at it wrap (ProcRow's fit pass checks that after it sets the scale). */
+ *  (1 when they already do). The CSS holds the 12 px type floor (his "keep shrink", 21 Nov; 12, not 10, since 4 Dec, T-15); words that still do not fit at it wrap (ProcRow's fit pass checks that after it sets the scale). */
 export function nameFit(contentW: number, roomW: number): number {
   if (!(contentW > 0) || contentW <= roomW + 0.5) return 1;
   return Math.max(0.01, Math.floor((roomW / contentW) * 1000) / 1000);

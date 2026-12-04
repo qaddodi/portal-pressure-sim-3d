@@ -28,9 +28,9 @@ export const INST = {
   // 5142-5144 .ab-dial-knob circle, the root's rating: the knob's ring takes the colour of the reading
   'inst.dial.knob.dot': { state: { sev: 'data-rate' }, base: { fill: tok('surface'), stroke: tok('ok'), width: 2.6 }, when: [[{ sev: 'caution' }, { stroke: tok('caution') }], [{ sev: 'danger' }, { stroke: tok('danger') }]] },
   // 5145-5146 .ab-dial-k: IAP (size: fit())
-  'inst.dial.k': { base: { ...MID, weight: 600, fill: tok('text-3'), letterSpacing: own(0.12) } },
+  'inst.dial.k': { base: { ...MID, weight: 600, fill: tok('text-3'), letterSpacing: own(0.06) } },
   // 5145, 5147 .ab-dial-n: the number
-  'inst.dial.n': { base: { ...MID, weight: 600, fill: tok('text'), letterSpacing: own(-0.02), size: 25 } },
+  'inst.dial.n': { base: { ...MID, weight: 600, fill: tok('text'), letterSpacing: own(-0.015), size: 25 } },
   // 5145, 5148 .ab-dial-u: mmHg (size: fit())
   'inst.dial.u': { base: { ...MID, weight: 500, fill: tok('text-3') } },
   // 5145, 5149-5151 .ab-dial-w: the word (size: fit()), in its rating's colour

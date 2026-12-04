@@ -7,7 +7,7 @@
  },
  "src/ui/action/stent/stent-editor.css": {
   "px-size": 6,
-  "fs-token": 7
+  "fs-token": 1
  },
  "src/ui/charts/charts.css": {
   "fs-token": 2
@@ -16,7 +16,7 @@
   "fs-token": 1
  },
  "src/ui/css3d-over-2d.css": {
-  "px-size": 3,
+  "px-size": 2,
   "fs-token": 1,
   "s-token": 6
  },
@@ -47,14 +47,13 @@
  "src/ui/styles/app-05-presenter-cards.css": {
   "px-size": 5,
   "s-token": 47,
-  "tracking": 1,
   "fs-token": 1
  },
  "src/ui/styles/app-06-plate.css": {
   "px-size": 9,
-  "weight": 4,
+  "weight": 1,
   "fs-token": 2,
-  "tracking": 5
+  "tracking": 3
  },
  "src/ui/styles/app-07-floating.css": {
   "px-size": 1,
@@ -81,12 +80,10 @@
   "fs-token": 4
  },
  "src/ui/styles/guideline-sides.css": {
-  "s-token": 6,
-  "tracking": 1
+  "s-token": 6
  },
  "src/ui/styles/slider-row.css": {
-  "px-size": 2,
-  "fs-token": 2
+  "px-size": 2
  },
  "src/ui/surface/button.css": {
   "fs-token": 1

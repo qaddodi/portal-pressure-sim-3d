@@ -23,7 +23,7 @@ export const TIME = {
     when: [[{ ref: true }, { width: 1.5, dash: [3, 4] }], [{ dash: true }, { dash: [3, 9] }]],
   },
   // 2945, 6314, 7197 .pft-key text (a line's name, in its colour)
-  'time.key.text': { base: { font: [700, em(1)], fill: param('c', true) } },
+  'time.key.text': { base: { font: [600, em(1)], fill: param('c', true) } },
   // 6316, 7201 .pft-u: the unit after a name
   'time.key.unit': { base: { weight: 500, fill: tok('text-3') } },
   // (a tspan that only carries its text's look)
@@ -37,7 +37,7 @@ export const TIME = {
 
   // ── The flow-time chart ──
   // 2947-2948, 6314 .pft-t and .pft-t.meal: "Fasting" and "Meal"
-  'ft.t': { state: { meal: 'class:meal' }, base: { font: [600, em(1)], fill: tok('text-2') }, when: [[{ meal: true }, { fill: tok('text'), weight: 700 }]] },
+  'ft.t': { state: { meal: 'class:meal' }, base: { font: [600, em(1)], fill: tok('text-2') }, when: [[{ meal: true }, { fill: tok('text'), weight: 600 }]] },
   // 2950 .pft-meal: the dashed line at the meal
   'ft.meal': { base: { stroke: tok('text-2'), width: 2, dash: [5, 5] } },
   // 2951 .pft-start: the ring where a line starts
@@ -49,7 +49,7 @@ export const TIME = {
   // 2953, 2955, 6315 .pft-v: a line's value at its head; near the start the first value is already there (off)
   'ft.v': {
     state: { off: 'class:off' },
-    base: { font: [700, em(1.1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
+    base: { font: [600, em(1.1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
     when: [[{ off: true }, { opacity: 0 }]],
   },
   // 7169, 7173, 7176 .pft-band: a treatment's thin bar (stronger on a dark card)
@@ -81,7 +81,7 @@ export const TIME = {
   // 7208-7209, 7217 .pcv-v: a ring's value (on its own line the dashes stop round the words: a wider halo)
   'cv.v': {
     state: { off: 'class:off', on: 'class:on' },
-    base: { font: [700, em(1.1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
+    base: { font: [600, em(1.1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
     when: [[{ on: true }, { halo: { width: 8 } }], [{ off: true }, { opacity: 0 }]],
   },
   // 7230 .pcv-sep: the dot between two values of one readout
@@ -91,7 +91,7 @@ export const TIME = {
   // 7211-7212 .pcv-name: a line's name on the drawing
   'cv.name': {
     state: { off: 'class:off' },
-    base: { font: [700, em(1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
+    base: { font: [600, em(1)], fill: param('c', true), halo: halo(4), ease: { opacity: ease('small') } },
     when: [[{ off: true }, { opacity: 0 }]],
   },
   // 7212-7213 .pcv-alt: the key that stands in for the names on a cramped chart
@@ -108,7 +108,7 @@ export const TIME = {
   'cv.dname': {
     state: { off: 'class:off', num: 'class:pcv-dnum' },
     base: { font: [600, em(1)], fill: tok('text-2'), halo: halo(4), ease: { opacity: ease('small') } },
-    when: [[{ num: true }, { weight: 700 }], [{ off: true }, { opacity: 0 }]],
+    when: [[{ num: true }, { weight: 600 }], [{ off: true }, { opacity: 0 }]],
   },
   // 7228-7229 .pcv-lead: the line from a point to its name
   'cv.lead': {
@@ -118,13 +118,13 @@ export const TIME = {
   },
   // 7233 .pcv-sk, 7234 .pcv-sn: the steps' key under the chart, a number bold before its name
   'cv.sk': { base: { font: [600, em(1)], fill: tok('text-2') } },
-  'cv.sn': { base: { weight: 700 } },
+  'cv.sn': { base: { weight: 600 } },
   // 7235 .pcv-kv: the case's value in a key
-  'cv.kv': { base: { weight: 700 } },
+  'cv.kv': { base: { weight: 600 } },
   // 7237-7239 .pcv-tc: a cut-off held as a tick on the left axis (its number bold, in its rating's colour), or a zone's name on the course
   'cv.tc': {
     state: { tc: 'data-tc' },
-    base: { font: [700, em(1)], fill: tok('text-3') },
+    base: { font: [600, em(1)], fill: tok('text-3') },
     when: [[{ tc: 'mid' }, { fill: warn(70) }], [{ tc: 'hi' }, { fill: bad(80) }]],
   },
   // 7240-7242 .pcv-stub: a short stub at the plot's edge, in its rating's colour (amber a little darker, red). The stylesheet's rules for these colours always

@@ -5,7 +5,7 @@ import { D_SURFACE, EASE_ARRIVE } from '../../ui/motion.ts';
 
 export function SplitLabels() {
   const { on, left, right, lx, ly, rx, ry } = useSplitUi();
-  const base = { position: 'absolute', transform: 'translateX(-50%)', opacity: on ? 1 : 0, transition: `opacity ${D_SURFACE}ms ${EASE_ARRIVE}`, pointerEvents: 'none', userSelect: 'none', font: '600 13px/1.2 var(--font-ui)', color: 'var(--text)', whiteSpace: 'nowrap' } as const;
+  const base = { position: 'absolute', transform: 'translateX(-50%)', opacity: on ? 1 : 0, transition: `opacity ${D_SURFACE}ms ${EASE_ARRIVE}`, pointerEvents: 'none', userSelect: 'none', font: '600 var(--t-lab)/1.2 var(--font-ui)', color: 'var(--text)', whiteSpace: 'nowrap' } as const;
   return (
     <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <span style={{ ...base, left: lx, top: ly }}>{left}</span>

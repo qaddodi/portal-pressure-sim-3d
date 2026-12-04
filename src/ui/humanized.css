@@ -44,7 +44,7 @@
 .pz-nm::before { content: "n/a"; }
 /* the key's numbered ring (.pzk-n): the numeral alone */
 
-/* ── numbered step circles (.ms-dot of the HVPG steps, the instrument tabs' order badge): the numeral in the accent's ink, bold where it is the step now ── */
+/* ── numbered step circles (.ms-dot of the HVPG steps, the instrument tabs' order badge): the numeral in the accent's ink at 600 (700 is the step marker's alone, docs/approved/type.md) ── */
 .ms-dot { width: auto; height: auto; border: 0; border-radius: 0; display: inline; font-size: inherit; }
 /* a figure's step marker in the words ({#1}; Mohammad, 23 Nov, option 4 of the step-disc mocks): the numeral alone, bold, in the text colour, on the words' baseline, no disc. docs/approved/step-markers.md */
 .pz-step { display: inline; min-width: 0; height: auto; padding: 0 .08em; margin-block: 0; border-radius: 0; background: none; color: var(--text); font-size: max(12px, .9em); font-weight: 700; font-variant-numeric: proportional-nums lining-nums; }

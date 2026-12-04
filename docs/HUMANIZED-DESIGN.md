@@ -54,7 +54,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
   down to 12 px, then the card pages). Nothing scrolls inside a card; no card is taller than the screen.
 - Slide choice buttons sit on one row and are compact (no chips, section 0).
 - **Procedures use the one-row step rail** (`ProcRow.tsx`, `cards/proc-rail.ts`) for every procedure. Step names are measured and scaled to fit
-  (10 px floor), wrap last, never an ellipsis. A per-step line sits under the rail and crossfades.
+  (the one 12 px type floor, docs/approved/type.md; 4 Dec), wrap last, never an ellipsis. A per-step line sits under the rail and crossfades.
 - **Settings and editors are ruled sheets** (layout M1, owner 22 Nov): plain rows on hairlines (name left, value and small line right, a chevron), no tiles; a row opens in place with its controls indented under it, no band, no margin line, no
   underline. A choice between words is told by weight (the chosen word heavier and darker), never a pill, thumb or underline; Done and status are plain words. The stent card's three settings are one centred row of columns with a small drawing, a kicker name and a big value (owner's T3, 1 Dec 2026, `docs/approved/tips-settings.md`). One shared editor (`src/ui/action/stent/`) serves every stent card;
   `.ac-seg` and the stent chart's switch carry the same choice look. Not a grid of toggles.

@@ -4,7 +4,7 @@
 .cc-layer { z-index: var(--z-tags, 5); }
 .lb.cc-zone .lb-name { font-weight: 600; color: var(--cc-ink); }   /* (2D .lb-zone: --text-3, 650, mixed case, no tracking, no opacity) */
 .lb.cc-lane { align-items: center; }
-.lb.cc-lane .lb-name { font-weight: 500; font-style: italic; color: var(--cc-ink); white-space: pre; line-height: 1.15; text-align: center; }
+.lb.cc-lane .lb-name { font-weight: 500; color: var(--cc-ink); white-space: pre; line-height: 1.15; text-align: center; }
 /* a resistor's reading: its name and ratio on one line, and once, on the outermost, the key under them */
 .lb.cc-res { flex-direction: column; align-items: center; justify-content: center; }
 .lb.cc-res::before { display: none; }

@@ -163,7 +163,7 @@
    tab and the outline and the edge reads the same all the way round.) */
 .pz-shade:is(.stack, .pz-card) { --pz-tab-ro: calc(var(--pz-r) - 1px); }
 .pz-kick[data-site="none"] { color: var(--text-3); }
-.pz-h { margin: 0; font: 540 var(--s-title)/1.06 var(--font-display); letter-spacing: var(--ls-tight); text-wrap: wrap; color: var(--text); }   /* (`wrap`, not `pretty`: Safari and Chrome's `pretty` evens out the rag over a short title's lines, so a 4-line title stood at 76 % of the card with the right side empty, 3 Dec; a title fills the card's text width, as the lines under it do; balanced, a three-line title had kept to the left 60 % of a wide card (Mohammad, 19 Oct); pretty still keeps a lone word off its last line) */
+.pz-h { margin: 0; font: 540 var(--s-title)/1.06 var(--font-display); letter-spacing: var(--ls-tight); text-wrap: wrap; color: var(--text); }   /* (`wrap`, not `pretty`: Safari and Chrome's `pretty` evens out the rag over a short title's lines, so a 4-line title stood at 76 % of the card with the right side empty, 3 Dec; a title fills the card's text width, as the lines under it do; balanced, a three-line title had kept to the left 60 % of a wide card (Mohammad, 19 Oct); a short last word is glued to the one before it in the text itself, title-breaks.ts glueLastWord) */
 /* No rule under the title (17 Oct): its old room stays as space before the body. */
 .pz-text .pz-h, .pz-ph .pz-h { padding-bottom: calc(.3em + 2px); }
 .pz.stack .pz-h { padding-bottom: calc(.22em + 2px); }
@@ -549,7 +549,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table .pz-arr .pz-ag { height: .85em; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc { padding: .3em 6px .3em 2px; font-size: var(--s-cap); line-height: 1.3; white-space: normal; text-align: left; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .ap { display: block; white-space: nowrap; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc small { font-size: .85em; text-transform: uppercase; letter-spacing: 0; color: var(--text-3); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc small { font-size: .85em; font-weight: 600; text-transform: uppercase; letter-spacing: var(--caps-ls); color: var(--text-3); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.asc .sep { display: none; }   /* (no separator between the two stacked lines) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td.note { grid-column: 1 / -1; padding: 0 10px .6em 10px; font-size: var(--s-cap); text-align: left; }   /* (under the name) */
 .pz-table tbody tr.static { cursor: default; }

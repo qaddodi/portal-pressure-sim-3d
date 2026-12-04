@@ -4,7 +4,7 @@ import type { EqPart, Slide } from '../../decks/schema.ts';
 import { eqClassOf } from '../../decks/eq-tone.ts';
 import { Line } from './Line.tsx';
 import { sentences, pageOf } from './pages.ts';
-import { tieAbbreviations } from './title-breaks.ts';
+import { titleText } from './title-breaks.ts';
 import { NameTab, nameTabOf } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
@@ -100,8 +100,8 @@ export function TeachingCard({ slide, deck, read, fp, page, pages, trim = false,
     return typeof from === 'number' ? { ...fp, mapFrom: tileShown('map', from) } : fp;
   }, [deck, slide.id, fp, liveStates]);
   const titles = (Tag: 'h1' | 'h2', style?: CSSProperties) => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{tieAbbreviations(w.title)}</Tag>; })}</div>
-    : <Tag className="pz-h" style={style}>{tieAbbreviations(shown.title)}</Tag>;
+    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title)}</Tag>; })}</div>
+    : <Tag className="pz-h" style={style}>{titleText(shown.title)}</Tag>;
   const lines = () => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : pageOf(sentences(w.line), pages, page).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }, page, pages); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null; })}</div>
     : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;

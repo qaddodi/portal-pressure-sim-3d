@@ -85,8 +85,8 @@ export const linesOf = (word: string): number => (word.match(/\n/g)?.length ?? 0
 /** The halo's width round a letter, px (the 2D stroke: at least 2, else 3 times the label size). */
 export const haloPx = (): number => Math.max(LS.HALO.min, LS.HALO.perK * LS.LABEL_K);
 
-/** The weight of the name of the stent point the Doppler samples (2D velItem: `weight: 750`, class lb-gate). */
-export const GATE_WEIGHT = 750;
+/** The weight of the name of the stent point the Doppler samples (class lb-gate): 600, the ladder's heaviest (docs/approved/type.md weights 400, 500, 600; 2D drew 750; 4 Dec review T-02). */
+export const GATE_WEIGHT = 600;
 
 /** A slide's ring on the figure (2D lobule-zoom-labels.js RING_STROKE): the stroke of its ring and of its leader, px. The one source: the stylesheet reads it as `--co-w` (typeVars), figure-cards.ts as this. */
 export const RING_STROKE = 4;

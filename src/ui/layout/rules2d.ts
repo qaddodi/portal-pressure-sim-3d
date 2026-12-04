@@ -4,6 +4,7 @@
 //   src/ui/card-shuffle.js (the wallet's numbers), styles/app-04-presenter.css (--pz-b, --pz-cm, --pz-cp, --pz-cw), app-05-presenter-cards.css (the stack).
 // tests/ui-parity-2d.test.ts runs these against the 2D modules and the 2D stylesheet's own formulas for every 2D device size.
 // Nothing here reads a page. Where the 3D app does better than the 2D one (the words never take a smaller size; a pair that cannot stack goes beside), it says so.
+import { rolePx } from '../type-roles.ts';
 
 export type Layout = 'wide' | 'short' | 'stack' | 'tab';
 
@@ -84,13 +85,9 @@ type Role = 'cap' | 'lab' | 'body' | 'val' | 'big' | 'title';
 export type Roles = Record<Role, number> & { sm: number; num: number; chCap: number; chLab: number; fs12: number; fs14: number };
 const ROLE: Record<Role, [number, number, number]> = { cap: [12, 1.733, 21], lab: [14, 2.022, 24.5], body: [17, 2.311, 28], val: [20, 3.178, 38.5], big: [28, 4.622, 56], title: [32, 6.356, 77] };
 const NAMES = Object.keys(ROLE) as Role[];
+// (the --t-* clamps, read from the one table, type-roles.ts)
 const T: Record<Role, (m: number) => number> = {
-  cap: () => 12,
-  lab: (m) => Math.min(14, Math.max(12, 12 + (m - 390) * 0.00392)),
-  body: (m) => Math.min(16, Math.max(14, 14 + (m - 390) * 0.00392)),
-  val: (m) => Math.min(22, Math.max(16, 16 + (m - 390) * 0.01176)),
-  big: (m) => Math.min(32, Math.max(20, 20 + (m - 390) * 0.02353)),
-  title: (m) => Math.min(44, Math.max(28, 28 + (m - 390) * 0.03137)),
+  cap: (m) => rolePx('cap', m), lab: (m) => rolePx('lab', m), body: (m) => rolePx('body', m), val: (m) => rolePx('val', m), big: (m) => rolePx('big', m), title: (m) => rolePx('title', m),
 };
 type Rec = Record<Role, number>;
 const wide = (h: number, ts: number, pk = 1, k = 1): Rec => { const o = {} as Rec; for (const n of NAMES) { const [lo, a, hi] = ROLE[n]; o[n] = clamp(a * h, lo, hi) * ts * pk * k; } return o; };

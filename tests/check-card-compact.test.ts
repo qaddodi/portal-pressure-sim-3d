@@ -24,8 +24,8 @@ test('the tap mark is a chevron with no fill and no pill, and it turns when the 
   assert.equal(decl(rule('.pz-check li.open .pzc-hint::before'), 'rotate'), '225deg');
 });
 
-test('a phone\'s check card is compact: title 21, line 13.5, questions 16 (answers 14)', () => {
-  const sel = '.pz.stack .pz-panel[data-visual="check"]';
+test('a phone\'s check card is compact, never the upright iPad\'s tab card (quick-check.md "on a phone"; 4 Dec T-14): title 21, line 13.5, questions 16 (answers 14)', () => {
+  const sel = '.pz.stack:not(.tab) .pz-panel[data-visual="check"]';
   assert.equal(decl(rule(`${sel} .pz-h`), 'font-size'), '21px');
   assert.equal(decl(rule(`${sel} .pz-line`), 'font-size'), '13.5px');
   assert.equal(decl(rule(`${sel} .pz-check`), '--pzc-fs'), '16px');

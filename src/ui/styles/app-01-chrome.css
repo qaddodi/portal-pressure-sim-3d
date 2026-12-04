@@ -227,7 +227,7 @@ html:root .lens-btn[data-plain]::before { display: none; }
   .lg-dots span { gap: 3px; }
   .lg-dots i { width: 9px; height: 3px; }
 }
-.lg-note { color: var(--text-3); font-style: italic; }
+.lg-note { color: var(--text-3); }   /* (no italic: no italic face is shipped, so it was a slanted fake; the third ink marks the note; 4 Dec review T-17) */
 .lg-note :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; }
 
 /* SVG label layer (screen space) */

@@ -47,7 +47,7 @@ export const PROFILE = {
     when: [[CELL, { width: max(px(3), em(0.2)) }]],
   },
   // 7129 .ppf-v: a reading, a halo of the card's colour under it
-  'prof.v': { base: { weight: 700, size: em(1), fill: tok('text'), halo } },
+  'prof.v': { base: { weight: 600, size: em(1), fill: tok('text'), halo } },
   // 7130, 2280 .ppf-axis
   'prof.axis': { base: { stroke: tok('axis'), width: 1 }, when: [[CELL, { width: max(px(1), em(0.075)) }]] },
   // 7133 .ppf-blk: the red block (the hatching is the piece's fill attribute)
@@ -67,17 +67,17 @@ export const PROFILE = {
   // 7141, 7143-7144 .ppf-br text (the size is the bracket's own, an attribute); 7142 .ppf-br text .k keeps its own ink
   'prof.br.text': {
     state: RATE,
-    base: { weight: 700, fill: tok('text'), halo },
+    base: { weight: 600, fill: tok('text'), halo },
     when: rated({ fill: tok('caution-ink') }, { fill: tok('danger-ink') }),
   },
   'prof.br.k': { base: { weight: 600, fill: tok('text-2') } },
   // 7145-7150 .ppf-pill: a reading's pill, tinted as the bracket rates it
   'prof.pill.rect': { state: RATE, base: pillRect('ok'), when: rated(pillRect('caution'), pillRect('danger')) },
-  'prof.pill.text': { state: RATE, base: { weight: 700, size: em(1), ...pillText('ok') }, when: rated(pillText('caution'), pillText('danger')) },
+  'prof.pill.text': { state: RATE, base: { weight: 600, size: em(1), ...pillText('ok') }, when: rated(pillText('caution'), pillText('danger')) },
   'prof.pill.k': { base: { weight: 600 } },
   // .pps-line, .pps-v (the phone grid's strip: a case's line and its readings, outlined in the cell's colour)
   'prof.strip.line': { base: { fill: 'none', width: 4, cap: 'round' } },
-  'prof.strip.v': { base: { weight: 700, size: em(1), fill: tok('text'), halo: { stroke: tok('surface-2'), width: 4, join: 'round' } } },
+  'prof.strip.v': { base: { weight: 600, size: em(1), fill: tok('text'), halo: { stroke: tok('surface-2'), width: 4, join: 'round' } } },
   // a tspan: the look of its text
   'prof.tspan': { base: {} },
 };

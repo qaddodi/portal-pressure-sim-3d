@@ -13,7 +13,7 @@ export const FLOWS = {
   'flows.seg': { base: { fill: mix('srgb', param('tone'), 70, 'transparent') } },
   // 7157-7158 .pfl-lab text, .pfl-lab .v: a part's name and its percent on the bar, a halo in the card's colour
   'flows.lab.n': lab(500),
-  'flows.lab.v': lab(700),
+  'flows.lab.v': lab(600),
   // 7160 .pfl-lead
   'flows.lead': { base: { fill: 'none', stroke: tok('text-3'), width: 1, join: 'round' } },
   // 7161-7162 .pfl-mk: the Healthy line and its words
@@ -21,7 +21,7 @@ export const FLOWS = {
   'flows.mk.text': { base: { weight: 500, size: em(1), fill: tok('text-2'), halo } },
   // 7148-7150, 7159 .ppf-pill.pfl-pill: tinted with the part's colour, its words in the text colour (which reads on every tint)
   'flows.pill.rect': { base: { fill: mix('srgb', param('tone'), 15, tok('surface')), stroke: mix('srgb', param('tone'), 50, 'transparent'), width: 1 } },
-  'flows.pill.text': { base: { weight: 700, size: em(1), fill: tok('text') } },
+  'flows.pill.text': { base: { weight: 600, size: em(1), fill: tok('text') } },
   'flows.pill.k': { base: { weight: 600 } },
   'flows.tspan': { base: {} },
 };

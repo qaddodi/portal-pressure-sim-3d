@@ -38,9 +38,9 @@ export const CARD = {
   'card.root': NONE,
   'card.g': NONE,
   // 2139 .pz-col text: the names, 600 in the quiet ink, .02em apart
-  'card.col.text': { base: { weight: 600, fill: tok('text-3'), letterSpacing: own(0.02) } },
+  'card.col.text': { base: { weight: 600, fill: tok('text-3'), letterSpacing: 0 } },
   // 2140 .c-top: the heading over the column, in the wedge colour, in after 1.9 s
-  'card.col.top': COMES({ weight: 600, fill: tok('tr-wedge-ink'), letterSpacing: own(0.02) }, 1900),
+  'card.col.top': COMES({ weight: 600, fill: tok('tr-wedge-ink'), letterSpacing: 0 }, 1900),
   // 2141 .c-pv: the portal vein's lumen
   'card.col.pv': { base: { fill: mix('srgb', tok('tr-pv'), 60, tok('surface')) } },
   // 2142 .c-flow: the moving blood beyond the narrowing
@@ -70,19 +70,19 @@ export const CARD = {
   // 2155 .c-lead: the red leader line
   'card.col.lead': COMES({ fill: 'none', stroke: tok('danger'), width: 1.4, cap: 'round' }, 1800),
   // 2156, 2139 .c-blkt: the red words
-  'card.col.blkt': COMES({ weight: 600, fill: tok('danger-ink'), letterSpacing: own(0.02) }, 1800),
+  'card.col.blkt': COMES({ weight: 600, fill: tok('danger-ink'), letterSpacing: 0 }, 1800),
 
   // ── the SAAG map (2392-2404) ──
   // 2393-2394 .pzq-q rect: a quadrant's tint
   'card.quad.rect': { state: { q: 'data-q' }, base: { fill: tok('surface-2') }, when: [[{ q: '1' }, { fill: QUAD[0] }], [{ q: '2' }, { fill: QUAD[1] }], [{ q: '3' }, { fill: QUAD[2] }], [{ q: '4' }, { fill: QUAD[3] }]] },
   // 2395 .pzq-n: a quadrant's number
-  'card.quad.n': { base: { weight: 700, fill: tok('text-3') } },
+  'card.quad.n': { base: { weight: 600, fill: tok('text-3') } },
   // 2396 .pzq-cut: the two cut-offs
   'card.quad.cut': { base: { stroke: tok('text-2'), width: 3, dash: [10, 8] } },
   // 2397 .pzq-axis
   'card.quad.axis': { base: { stroke: tok('border-strong'), width: 2 } },
   // 2398-2399 .pzq-t, .pzq-t.on: a tick's number; the cut-off's is bolder and darker
-  'card.quad.t': { state: { on: 'class:on' }, base: { weight: 500, fill: tok('text-3') }, when: [[{ on: true }, { weight: 700, fill: tok('text') }]] },
+  'card.quad.t': { state: { on: 'class:on' }, base: { weight: 500, fill: tok('text-3') }, when: [[{ on: true }, { weight: 600, fill: tok('text') }]] },
   // 2400 .pzq-ax: an axis name
   'card.quad.ax': { base: { weight: 600, fill: tok('text-2') } },
   // 2401-2402 .pzq-pt: a patient's point comes in (a strength and a rise) one after the other
@@ -90,7 +90,7 @@ export const CARD = {
   // 2403 .pzq-pt circle: filled in its site's colour (the group's data-site), ringed in the card's tone
   'card.quad.dot': { state: { site: 'data-site' }, base: { fill: tok('text-3'), stroke: tok('surface'), width: 5 }, when: SITE.map(([c, fill]) => [c, { fill }]) },
   // 2404 .pzq-pt text: a patient's name
-  'card.quad.name': { base: { weight: 700, fill: tok('text') } },
+  'card.quad.name': { base: { weight: 600, fill: tok('text') } },
 
   // ── the two walls (2419-2431) ──
   // 2419 .pzw-l: a band's name

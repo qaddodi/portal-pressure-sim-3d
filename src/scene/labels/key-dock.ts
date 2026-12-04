@@ -17,6 +17,7 @@ import { interWidth } from './inter-width.ts';
 /** A width as the key draws it: Inter, with the tabular digits the label layer sets (labels.css; UI review 4 Dec, B-16). */
 const keyW = (t: string, px: number, weight: 400 | 600 = 400): number => interWidth(t, px, weight, true);
 import { D_SMALL } from '../../ui/motion.ts';
+import { rolePx } from '../../ui/type-roles.ts';
 
 export type KeyForm = 'line' | 'stack';
 
@@ -37,8 +38,8 @@ const K = LABEL_NAMES.LABEL_STYLE.KEY;
 export { PHONE_CELL, phoneCell, phonePillW };
 /** The pill's icons, px: 16, or 14 where the cells are under 36 px. */
 export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 16);
-/** --t-lab (tokens.css): clamp(12px, 12px + (100vmin - 390px) * .00392, 14px). */
-export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => clamp(12 + (Math.min(vp.w, vp.h) - 390) * 0.00392, 12, 14);
+/** --t-lab (tokens.css), from the one role table (type-roles.ts). */
+export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => rolePx('lab', Math.min(vp.w, vp.h));
 
 /** The key's form on a screen: two short lines where it shares a phone's or an upright iPad's row, or stands on a sideways phone's pill; one line elsewhere. */
 export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {

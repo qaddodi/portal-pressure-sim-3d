@@ -109,7 +109,7 @@
 .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: calc(var(--sp-1) * 1.5); margin: 0; }
 .endo-pr { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--sp-1) / 4); min-width: 0; }
 /* (a pressure's name wraps inside its column rather than lying over its neighbour: nowrap in three equal columns did) */
-.endo-pr > dt { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; font: 500 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.endo-pr > dt { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; font: 600 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .endo-pr > dd { margin: 0; white-space: nowrap; font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── The lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone, filling the lens ── */

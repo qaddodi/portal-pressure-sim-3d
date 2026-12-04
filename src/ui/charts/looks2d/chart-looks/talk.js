@@ -20,13 +20,13 @@ export const TALK = {
   'talk.mark.text': {
     state: { now: 'class:now' },
     base: { font: [500, svk(px(15))], fill: tok('text-3') },
-    when: [[{ host: 'talk' }, { size: em(1) }], [{ now: true }, { fill: tok('text'), weight: 700 }]],
+    when: [[{ host: 'talk' }, { size: em(1) }], [{ now: true }, { fill: tok('text'), weight: 600 }]],
   },
   // 2963, 6178, 2964 .ptk-mark text.ptk-ev: what happened there, at 45 degrees
   'talk.mark.ev': {
     state: { now: 'class:now' },
     base: { font: [600, px(16)], fill: tok('text-2') },
-    when: [[{ host: 'talk' }, { size: em(1) }], [{ now: true }, { fill: tok('text'), weight: 700 }]],
+    when: [[{ host: 'talk' }, { size: em(1) }], [{ now: true }, { fill: tok('text'), weight: 600 }]],
   },
   // 2966, 7184 .ptk-line.hv: the HVPG line (the milestones style gives each stretch the colour of its cut-off, data-rate)
   'talk.line.hv': {
@@ -35,7 +35,7 @@ export const TALK = {
     when: [[{ rate: 'mid' }, { stroke: tok('caution') }], [{ rate: 'hi' }, { stroke: tok('danger') }]],
   },
   // 2967, 6178 .ptk-lbl: a line's name at its right end, in the line's colour (data-p-c)
-  'talk.lbl': { base: { font: [700, px(14)], fill: param('c', true) }, when: [[{ host: 'talk' }, { size: em(1) }]] },
+  'talk.lbl': { base: { font: [600, px(14)], fill: param('c', true) }, when: [[{ host: 'talk' }, { size: em(1) }]] },
   // 2968-2969 .ptk-pt: a point, filled in its cut-off's colour
   'talk.pt': {
     state: { rate: 'data-rate' },
@@ -45,7 +45,7 @@ export const TALK = {
   // 2970-2971, 6180 .ptk-v: the last HVPG value
   'talk.value': {
     state: { rate: 'data-rate' },
-    base: { font: [700, px(22)], fill: tok('text') },
+    base: { font: [600, px(22)], fill: tok('text') },
     when: [[{ host: 'talk' }, { size: em(1.5) }], [{ rate: 'mid' }, { fill: tok('caution-ink') }], [{ rate: 'hi' }, { fill: tok('danger-ink') }]],
   },
   // 7182-7183 .pz-talk .ptk-ms: a milestone's name, a halo under it
@@ -74,7 +74,7 @@ export const TALK = {
   // the right column: a swatch, the line's name in the text colour, its last value
   'talk.swatch': { base: { fill: param('c'), stroke: 'none' } },
   'talk.swatch.gap': { base: { fill: param('c'), fillOpacity: 0.6, stroke: 'none' } },
-  'talk.lbl.n': { base: { font: [700, em(1)], fill: tok('text') } },
+  'talk.lbl.n': { base: { font: [600, em(1)], fill: tok('text') } },
   'talk.lbl.v': { base: { font: [500, em(1)], fill: tok('text-2') } },
   // the stage names, level over the plot (the last is "now")
   'talk.stage': {
@@ -90,7 +90,7 @@ export const TALK = {
   },
   'talk.step.n': {
     state: { now: 'class:now' },
-    base: { font: [700, em(1)], fill: tok('text-2') },
+    base: { font: [600, em(1)], fill: tok('text-2') },
     when: [[{ now: true }, { fill: tok('surface-2') }]],
   },
   // the treatments: a thin neutral bar, a dot where it starts, the name over it
@@ -102,14 +102,14 @@ export const TALK = {
   'talk.when': {
     state: { now: 'class:now' },
     base: { font: [500, em(1)], fill: tok('text-2') },
-    when: [[{ now: true }, { fill: tok('text'), weight: 700 }]],
+    when: [[{ now: true }, { fill: tok('text'), weight: 600 }]],
   },
   'talk.span': { base: { font: [500, em(1)], fill: tok('text-3') } },
   // the readings rows under the plot (the HVPG's in its cut-off's colour, data-rate) and their names
   'talk.read': {
     state: { rate: 'data-rate', now: 'class:now' },
-    base: { font: [600, em(1)], fill: tok('text') },
-    when: [[{ rate: 'mid' }, { fill: tok('caution-ink') }], [{ rate: 'hi' }, { fill: tok('danger-ink') }], [{ now: true }, { weight: 700 }]],
+    base: { font: [500, em(1)], fill: tok('text') },   // (500, the now row 600: the ladder's weights, 400 to 600, keep the now row heavier; 4 Dec review T-03)
+    when: [[{ rate: 'mid' }, { fill: tok('caution-ink') }], [{ rate: 'hi' }, { fill: tok('danger-ink') }], [{ now: true }, { weight: 600 }]],
   },
   'talk.read.name': { base: { font: [500, em(1)], fill: tok('text-3') } },
 };

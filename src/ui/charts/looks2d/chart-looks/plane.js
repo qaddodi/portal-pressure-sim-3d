@@ -45,7 +45,7 @@ const zone = {
 // line (pze-onl) have a halo of the zone's own fill so the line hides behind them
 const zt = {
   state: { tone: 'data-tone', onl: 'class:pze-onl', bxw: 'class:pze-bxw', cw: 'class:pze-cwords', axes: 'data-axes' },
-  base: { weight: 700, fill: tok('text-2') },
+  base: { weight: 600, fill: tok('text-2') },
   when: [
     ...TONES.map(([t, c, , , i]) => [{ tone: t }, { fill: inkL(c, i) }]),
     [{ tone: NAMES, dark: true }, { fill: tok('text') }],
@@ -95,7 +95,7 @@ export const PLANE = {
   // 7350 .pze-ln: a cut-off line's own name
   'plane.ln': { base: { weight: 600, fill: tok('text') } },
   // 7352-7353 .pze-t, .pze-t.on: a number on the plot; a cut-off's number full
-  'plane.t': { state: { on: 'class:on' }, base: { fill: tok('text-2'), weight: 600 }, when: [[{ on: true }, { fill: tok('text'), weight: 700 }]] },
+  'plane.t': { state: { on: 'class:on' }, base: { fill: tok('text-2'), weight: 600 }, when: [[{ on: true }, { fill: tok('text'), weight: 600 }]] },
   // 7354 .pze-ax: an axis's name
   'plane.ax': { base: { fill: tok('text-2'), weight: 500 } },
   // 7357 .pze-pt circle: a patient's point, filled in the site's colour, a ring of the card's colour round it
