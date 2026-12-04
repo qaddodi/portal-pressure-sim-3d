@@ -32,8 +32,8 @@ test('the treatment menu offers what the 2D rules offer, and draws one dot for e
   assert.equal(baseName({ drugs: { carvedilol: true } }), 'As now');
   assert.equal(baseName({}), 'No treatment');
   assert.equal(ratingTok(4), 'ok'); assert.equal(ratingTok(9), 'caution');
-  // (no red line before a stent; across one the post-TIPS target: ruling Q11 A)
-  assert.equal(ratingTok(14), 'caution'); assert.equal(ratingTok(11.9, true), 'ok'); assert.equal(ratingTok(12, true), 'danger');
+  // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026))
+  assert.equal(ratingTok(14), 'danger'); assert.equal(ratingTok(9.9), 'caution'); assert.equal(ratingTok(10), 'danger'); assert.equal(ratingTok(11.9, true), 'ok'); assert.equal(ratingTok(12, true), 'danger');
   const dots = menuPoints(opts, opts.map((_, i) => ({ fp: { ppg: 8 + i, liver: 60 - i, shunt: 0.1 } }))) as unknown[];
   assert.equal(dots.length, opts.length);
   assert.equal(menuPoints(opts, [] as never), null, 'a run that came back short draws nothing');

@@ -109,8 +109,8 @@ test('Trials\' parts are the sheet\'s, in order: head (List | Forest), the patie
 test('the patient\'s four facts as figures: HVPG and PPG with their words, then varices and ascites; a stent reads its gradient against the target', () => {
   const m = { varix: { present: true, grade: { label: 'Large' } }, ascites: { grade: 2, volume: 3400 } };
   const [press, body] = figuresOf({ hvpg: 16.4, ppg: 17.8, blocked: false, stented: false, varix: '', ascites: '' }, m);
-  // (the PPG has no red line before a stent, its 12 being the post-TIPS target only: ruling Q11 A, 3 Dec 2026)
-  assert.deepEqual(press.map((r) => [r.name, r.value, r.unit, r.sev]), [['HVPG', '16.4', 'mmHg', 'danger'], ['PPG', '17.8', 'mmHg', 'caution']]);
+  // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026))
+  assert.deepEqual(press.map((r) => [r.name, r.value, r.unit, r.sev]), [['HVPG', '16.4', 'mmHg', 'danger'], ['PPG', '17.8', 'mmHg', 'danger']]);
   assert.equal(press[0]!.word, 'CSPH');
   assert.deepEqual(body.map((r) => [r.name, r.value, r.unit]), [['Varices', 'Large', ''], ['Ascites', '3.4', 'L']]);
   const [st] = figuresOf({ hvpg: null, ppg: 9, blocked: false, stented: true, varix: '', ascites: '' }, { varix: { present: false }, ascites: { grade: 0, volume: 0 } });

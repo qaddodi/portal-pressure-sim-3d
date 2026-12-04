@@ -174,9 +174,9 @@ test('a tile prints, rates and sits on its bar as the 2D tile does', () => {
   assert.equal(tileVal('hvpg', null), '—');
   assert.deepEqual(ratedShown('hvpg', f), ['hi', 'CSPH']);
   assert.equal(tileView('hvpg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid,hi', 'the bands follow the cut-offs 5 and 10');
-  // (his Q11 A, 3 Dec: the 12 line is the post-TIPS target only, never a cut-off before a stent, so the PPG's bar carries the 6 alone)
-  assert.equal(tileView('ppg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid', 'PPG: 6, and no 12 before a stent');
-  assert.deepEqual(tileView('ppg', f).bar!.labels.map((l) => l.text), ['6']);
+  // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026), so the PPG's bar carries 6 and 10, never 12 before a stent)
+  assert.equal(tileView('ppg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid,hi', 'PPG: 6 and 10, and no 12 before a stent');
+  assert.deepEqual(tileView('ppg', f).bar!.labels.map((l) => l.text), ['6', '10']);
   assert.deepEqual(tileView('hvpg', f).bar!.labels.map((l) => l.text), ['5', '10']);
   assert.equal(ratedShown('ppg', f, true)[1], 'Above 12 mmHg', 'after TIPS the PPG is read against the 12 line, in words short enough for one row of a narrow tile');
   const moved = tileView('hvpg', f, { ref: { hvpg: 7.4 } });

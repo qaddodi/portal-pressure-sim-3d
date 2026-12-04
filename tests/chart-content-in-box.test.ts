@@ -98,7 +98,6 @@ const KNOWN_COLLISIONS: string[] = [
   'small/year "Plt" over "142"',
   'small/year "Plt" over "88"',
   'small/year "Plt" over "96"',
-  'stent/side-narrow "Waist 8.0 mm × 3.0 cm" over "5.0 mm"',
   'stent/trace-energy "1" over "2"',
   'stent/trace-pressure "1" over "2"',
   'stent/trace-velocity "1" over "2"',
