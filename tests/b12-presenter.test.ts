@@ -46,7 +46,7 @@ test('a script travels as a link and comes back the same, with any letters (the 
   const s = { id: 'my-1', title: 'Ascítes: “a talk” — 肝', summary: 'x', steps: [{ title: 'Step', preset: 'csph', params: { a: 1.5 }, notes: '' }] };
   assert.deepEqual(dec(enc(s)), s);
   assert.match(enc(s), /^[\w-]+$/, 'url-safe');
-  assert.equal(exportName('My script!'), 'my-script-.pps-script.json');
+  assert.equal(exportName('My script!'), 'my-script.pps-script.json');
 });
 
 test('a script of live states plays as a deck (a slide per step, its patient the slide\'s model); an imported deck keeps its words; neither has a catheter', () => {
