@@ -65,7 +65,8 @@ test('every surface rates the PSG green under 12 and red from 12, and says it wi
     // a History row
     const seg = stateOf({ day: 1, hvpg: 9, ppg: v, pv: 14, ascitesL: 0, shunt: 0, stentCm: 8, clot: null, meds: [], tipsMm: 8 } as never, ['ppg'])[0]!;
     if (want === 'ok') assert.equal(seg.tone, undefined, at('History row'));
-    else { one(seg.tone, want, at('History row')); assert.ok(seg.text.endsWith(`· ${WORD[want].toLowerCase()}`), at(`History row words "${seg.text}"`)); }
+    // (a History row says "high", the word its approved sheet gives a gradient over 12: docs/approved/histories.md)
+    else { one(seg.tone, want, at('History row')); assert.ok(seg.text.endsWith('· high'), at(`History row words "${seg.text}"`)); }
     // the screen-reader caption
     const c = caption({ metrics: { pv: 14, hvpg: 8, ppg: v, tips: { flow: 1 }, vitals: {} } } as never, { scenario: false });
     assert.ok(c.includes(`(${WORD[want].toLowerCase()}, ${PSG.tail})`), at(`caption "${c}"`));

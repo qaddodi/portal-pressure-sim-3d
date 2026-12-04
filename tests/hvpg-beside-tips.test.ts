@@ -77,7 +77,7 @@ test('History rows (the menu): with a TIPS in no HVPG is written, the PSG is, wi
   const now = { day: 1, hvpg: 9.2, ppg: 9.7, pv: 12, ascitesL: 0, shunt: 0, stentCm: 8, clot: null, meds: [] };
   const words = (tipsMm: number | null, ppg = 9.7) => stateOf({ ...now, tipsMm, ppg }, ['tips', 'hvpg', 'ppg']).map((s) => s.text).join(' | ');
   assert.match(words(8), /PSG 9\.7/); assert.doesNotMatch(words(8), /HVPG|PPG/);
-  assert.match(words(8, 12.4), /PSG 12\.4 · above target/);
+  assert.match(words(8, 12.4), /PSG 12\.4 · high/);
   assert.match(words(null), /HVPG 9\.2/); assert.match(words(null), /PPG 9\.7/);
   const stented = HISTORIES.filter((h) => h.state.some((s) => /^TIPS /.test(s.text)));
   assert.ok(stented.length >= 3, `${stented.length} histories end with a TIPS in`);
