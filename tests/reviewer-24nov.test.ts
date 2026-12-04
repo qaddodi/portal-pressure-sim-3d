@@ -168,8 +168,8 @@ test('Ascites 22: the course has no grade bands on its volume axis, and the line
   assert.ok(layout(400, 300, 12, courseOf({ ...s.tool, zones: undefined }), null).zones.length > 1, 'a course that does not ask keeps its bands');
   assert.ok(!/clears it by/.test(at(ASCITES, 'summary').notes)); assert.match(at(ASCITES, 'tips').line, /falls over weeks to \{asc\}/);
 });
-test('TIPS 14: the <12 mmHg target is not a line on the catheter-pressure axis; it stands beside the PSG result (UI review I-03)', () => {
-  const S = scriptById('tips'); assert.ok(S); assert.ok(!S.target && !S.targetWord); assert.match(S.result.word, /PSG \(post-TIPS target <12\)/, 'labelled as the post-TIPS target (ruling Q11 A, 3 Dec 2026)');
+test('TIPS 14: the <12 mmHg target is not a line on the catheter-pressure axis; the PSG result is the gradient only (4 Dec 10:14 AM)', () => {
+  const S = scriptById('tips'); assert.ok(S); assert.ok(!S.target && !S.targetWord); assert.equal(S.result.word, 'PSG', 'the result is the gradient only, no target after it (his 4 Dec 10:14 AM)');
 });
 
 // ---- fourth and fifth reports (build 3252079e): one source for numbers and strips, no volume grades, preferred bridge, decisions on the rows ----

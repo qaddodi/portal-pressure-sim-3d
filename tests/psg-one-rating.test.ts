@@ -38,7 +38,9 @@ test('the one rating is the engine\'s, and its words are one set', () => {
     assert.equal(psgWord(v), WORD[want]);
   }
   assert.equal(PSG.tail, 'post-TIPS target <12');
-  assert.equal(spanTail(PSG.short), `, ${PSG.tail}`);
+  // (a bracket shows gradients only, 4 Dec 10:14 AM: no target after the number, on any bracket)
+  assert.equal(spanTail(PSG.short), '');
+  assert.equal(spanTail('PPG'), '');
 });
 
 test('every surface rates the PSG green under 12 and red from 12, and says it with the one set of words', () => {
@@ -84,7 +86,7 @@ test('the target is said one way wherever a surface says it: "What happened", th
       const texts = f.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
       assert.ok(!texts.includes('PPG '), `${w} at ${v}: the stented figure names no PPG bracket`);
       const i = texts.indexOf('PSG ');
-      assert.ok(i >= 0 && texts[i + 1] === `${v.toFixed(1)}, ${PSG.tail}`, `${w} at ${v}: the bracket reads "PSG ${texts[i + 1]}"`);
+      assert.ok(i >= 0 && texts[i + 1] === v.toFixed(1), `${w} at ${v}: the bracket reads "PSG ${texts[i + 1]}"`);
     }
   }
 });

@@ -14,8 +14,9 @@ const PROFILE_PATHS = [{ id: 'main', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_
  *  (Mohammad, 3 Dec 2026, 8:44 PM, on PPG 13.1 amber beside HVPG 11.2 red: "1", turn the PPG bracket red when the HVPG shows CSPH, so the two brackets agree.) */
 export const spanRate = (key, name, v, hvpg = null) =>
   (name === PSG.short ? psgRate(v) : key === 'ppg' && hvpg != null && Number.isFinite(hvpg) && hvpgRate(hvpg) === 'hi' ? 'hi' : RATE_OF[key](v));
-/** What a bracket's label carries after its value: the PSG's target, said as the post-TIPS target; nothing for the others. */
-export const spanTail = (name) => (name === PSG.short ? `, ${PSG.tail}` : '');
+/** What a bracket's label carries after its value: nothing, on every bracket. The brackets show gradients only (Mohammad, 4 Dec 2026, 10:14 AM:
+ *  "remove this post tips target shit... this remains as ONLY gradients"): "PSG 10.6", as "EUS-PPG 10.2". The target stands in words and tiles, never on a bracket. */
+export const spanTail = (_name) => '';
 const one = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const PATH = PROFILE_PATHS[0];
 export const STATIONS = PATH.nodes;

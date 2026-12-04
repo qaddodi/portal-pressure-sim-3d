@@ -130,7 +130,7 @@ function scripts() {
   };
   ppg.damp = pDamp; ppg.at = at(pLv, pDamp);
 
-  // The gradient through a TIPS (the PSG: UI review I-03, 4 Dec 2026; one name and one target phrase, hv-flag.ts PSG): the catheter through the stent reads
+  // The gradient through a TIPS (the PSG: UI review I-03, 4 Dec 2026; one name; the result word is the name alone: gradients only, his 4 Dec 10:14 AM): the catheter through the stent reads
   // the portal vein, is drawn back (the reading falls with it) and reads the IVC; then the gradient.
   const gc = clockOf([['tipsgrad', G.travel1 + 300, G.back]]), gs = (x) => gc.S('tipsgrad', x);
   const gP0 = gs(G.pull0), gP1 = gs(G.pull1), gK = (t) => easeMove(k01(t, gP0, gP1));
@@ -150,7 +150,7 @@ function scripts() {
     },
     drops: [[gA, 'PV', 'a', 'pv', -1], [gB, 'IVC', 'b', 'ivc', 1]],
     levels: [[gP0, 'a', 'pv', 'PV'], [gG, 'b', 'ivc', 'IVC']],
-    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: `PSG (${PSG.tail})`, sev: psgSev },
+    result: { show: gG - 400, at: gG, lo: 'b', hi: 'a', key: 'g', word: PSG.short, sev: psgSev },
     ticks: [[gP0, 'drawn back']],
     marks: [gA, gB, gG],
   };

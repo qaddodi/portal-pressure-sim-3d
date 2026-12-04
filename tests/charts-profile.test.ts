@@ -316,11 +316,11 @@ test('the registry entry: done, seven specimens, each sound in every look', () =
   const c = ctxOf('light', 330);
   const hl = profOf([12, 8.1, 7.6, 6.9, 5.2, 4.6, 4, 3.5], 2.3, 4.1), p = profOf([21, 17.6, 17.3, 16.2, 6.3, 5.1, 4.6, 4], 11.1, 13);
   assert.ok(profileSpecimen({ p, hl, spans: NO_SPANS }, c).h <= profileSpecimen({ p, hl }, c).h);
-  // the stent's specimen has one bracket, the PSG's, labelled with the post-TIPS target (ruling Q11)
+  // the stent's specimen has one bracket, the PSG's, the gradient only, no target after it (4 Dec 10:14 AM; ruling Q11 keeps its rating)
   const f = profileSpecimen({ p, hl, spans: spansStented(SPANS) }, c);
   const words = f.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s.trim());
   assert.ok(words.includes('PSG') && !words.includes('HVPG') && !words.includes('PPG'), words.join('|'));
-  assert.ok(words.some((w) => w.endsWith(', post-TIPS target <12')), 'the PSG\'s value carries its target');
+  assert.ok(!words.some((w) => /post-TIPS|target/.test(w)), 'the PSG\'s bracket carries no target');
   const g = profileGeo(330, 0, 13, twAt(13), false, SPANS);
   assert.equal(bracketGeom(g, 13, twAt(13), 0, 11).ticks.length, 2);
 });

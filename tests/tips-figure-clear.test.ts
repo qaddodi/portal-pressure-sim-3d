@@ -34,7 +34,7 @@ test('the PSG word and its target stand clear of every rule, guide and the trace
         assert.ok(ppg, `${look} ${w} #${i}: the PSG word`);
         // ("PSG ", its number and its target: UI review I-03, the bracket says the PSG as the pressure chart does)
         const tail = f.shapes[f.shapes.indexOf(ppg) + 1] as TextShape;
-        assert.match(tail.s, /, post-TIPS target <12$/);
+        assert.match(tail.s, /^\d+\.\d$/, 'the bracket reads the gradient only');
         const bx0 = ppg.x - 1, bx1 = tail.x + measure(tail.s, tail.size, tail.weight), by0 = ppg.y - 6, by1 = ppg.y + 6;
         for (const s of f.shapes) {
           if (s.k !== 'path' || !s.pen || (s.pen.color[3] ?? 1) < 0.05) continue;

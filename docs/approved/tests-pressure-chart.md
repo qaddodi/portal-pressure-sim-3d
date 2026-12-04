@@ -21,6 +21,8 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - **4 Dec 2026, 9:46 AM:** "can you mock placing the circuit figure below the graph/x axis?"; 9:52 AM: "below the x axis and the brackets with HVPG PPG etc go between the figure and the x axis"; 9:57 AM picked "1" (the strip under the Gut to RA names).
   Reference pictures of the built order: `tests-pressure-chart-below-mac.png` and `tests-pressure-chart-below-iphone-440.png` (mocks in `/mnt/project-files/reviews/2026-12-04-circuit-below/`).
 
+- **4 Dec 2026, 10:14 AM**, on the PSG bracket reading "PSG 10.6, post-TIPS target <12": "remove this post tips target shit... this remains as ONLY gradients". Every bracket shows its gradient only: "PSG 10.6", as "EUS-PPG 10.2". `spanTail` (layout.generated.js) is empty for every bracket; the IR monitor's PSG result word is "PSG". The PSG is still green under 12 and red from 12 (Q11); the target is said in prose (captions, What happened, trials note, IR target row), never on a bracket.
+
 ## CURRENT ORDER (4 Dec 2026, supersedes the "strip under the band" and "subway band on top" traits below)
 Down the one panel: zone names (PRE, INTRA, POST) at the top; the plot; the HVPG / EUS-PPG / PPG brackets in a strip between the plot's foot and the x axis (HVPG, EUS-PPG, PPG top to bottom, same
 colours and rules); the x axis; the Gut to RA names; the "sinusoidal" bracket; the subway line (unchanged: gut feeders, three liver tracks, round stops, larger RA ring, pressure colours) last, nodes in the names' columns.
@@ -43,7 +45,7 @@ Rejected the same day: option 2 (names under the nodes, the line between the axi
 - The line wears **the chart line's pressure colours** along its length, flat (no lit or shaded side, no outline).
 - The pane's height is unchanged: the band and the strip take their room from the chart.
 - **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
-  green under 12 and red from 12, and its label reads "PSG 9.0, post-TIPS target <12". The same on every surface the slide card's chart and its pills draw
+  green under 12 and red from 12, and its label reads "PSG 9.0" (the target is no longer on the bracket: 4 Dec 10:14 AM). The same on every surface the slide card's chart and its pills draw
   (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's bracket is the PSG too, with the same name, rating and label (UI review I-03, 4 Dec 2026), and every other surface (chart header, play bar, IR, Trials, menu chip, History row, caption) rates it the same way, never amber (I-01).
 - **The PPG is red when it is high** (4 Dec, "PPG should be red here cuz it's high"): green under 6, amber from 6, red from 10 on its own number, as printed, the CSPH line the
   EUS-PPG is already read on. One source: the engine's PPG_CUTS (red 10), read by the bracket, the pill, the chips, the menu dots, the tiles and their scale bars, the tables.

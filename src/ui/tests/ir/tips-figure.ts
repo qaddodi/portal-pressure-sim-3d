@@ -329,7 +329,8 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     bracket('Peak', `${Math.round(mx)} cm/s`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, 'none');
   } else {
     bracket('Across stent', ten(st.dp), L.x0!, L.x1!, Z + 20, 'none');
-    // (the stent is in: the gradient is the PSG, named and rated as the pressure chart's PSG bracket is, green under 12 and red from 12, with its target (ruling Q11; UI review I-03))
+    // (the stent is in: the gradient is the PSG, named and rated as the pressure chart's PSG bracket is, green under 12 and red from 12,
+    // the gradient only with no target after it: ruling Q11; his 4 Dec 10:14 AM)
     bracket(PSG.short, `${ten(st.ppg)}${spanTail(PSG.short)}`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
   }
 }
