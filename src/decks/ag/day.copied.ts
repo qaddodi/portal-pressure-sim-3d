@@ -147,7 +147,8 @@ const DAY_DATA: CopiedDeck = {
    "data": "tiles",
    "tiles": [
     "pv",
-    "hvpg"
+    "hvpg",
+    "pvFlow"
    ],
    "key": [
     "hvpg"

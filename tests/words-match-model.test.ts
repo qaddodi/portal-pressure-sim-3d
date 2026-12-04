@@ -127,7 +127,8 @@ test('Cause treated 10 names the zone the trail ends in, and the HVPG that stays
   const pl = toolPlane(s.tool as never)!, zone = (id: string) => zoneOf(pl, shownReading(pl, fps[slides.findIndex((x) => x.id === id)] as never) as never)?.t;
   assert.equal(zone('high'), 'CSPH', 'the trail starts in the CSPH zone');
   assert.equal(zone('high2-plane'), 'Indeterminate', 'and ends outside it');
-  assert.match((s.title ?? ''), /ends in the indeterminate zone/);
+  // (the title was shortened to two lines, docs/approved/slide-titles.md: "ends indeterminate too, but her HVPG stays ≥10 mmHg"; the line keeps the zone's full name)
+  assert.match((s.title ?? ''), /ends (?:in the )?indeterminate/);
   assert.match((s.line ?? ''), /ends in the indeterminate zone/);
   assert.match((s.line ?? ''), /\{hvpg\}/, 'the HVPG that stays is the slide\'s own reading');
   assert.ok((fps[slides.findIndex((x) => x.id === 'high2-plane')]!.hvpg as number) >= 10, 'and it is 10 mmHg or more, as the words say');
