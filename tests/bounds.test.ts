@@ -128,7 +128,7 @@ const OFF: Record<string, { n: number; why: string }> = {
   'lobule/hepatocytes.ts': { n: 1, why: 'instanced cells placed by their vertex stage' },
   'lobule/mark.ts': { n: 1, why: 'a ribbon laid per mark' },
   'materials/prototypes.ts': { n: 2, why: 'the program prototypes: drawn once so every program compiles, never culled' },
-  'materials/warm.ts': { n: 2, why: 'the warm-up passes: drawn so every program compiles, never culled' },
+  'materials/warm.ts': { n: 3, why: 'the warm-up passes: drawn so every program compiles and every hidden draw state builds its pipeline (PipelineWarmer), never culled' },
   'micro3d/cel3d.ts': { n: 2, why: 'instanced micro parts placed by their vertex stage' },
   'micro3d/lobule3d.ts': { n: 1, why: 'the marks plate' },
   'organs/glow-mask.ts': { n: 1, why: 'the mask reads the organ\'s own window; same geometry, its sphere is the organ\'s' },

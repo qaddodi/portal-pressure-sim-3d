@@ -186,6 +186,69 @@ export class GeometryUploader {
   dispose(): void { this.queue = []; }   // (the material is shared with the warm-up and stays)
 }
 
+// ---- the drawing pipelines' first build ------------------------------------------------------------------------------------------------------------------------------------------------
+// A program is compiled under the splash and a geometry's buffers are sent in the idle slices (above), but a GPU that builds a whole pipeline for each program AND its draw state (Metal,
+// under the iPhone's WebGL: the blending, the depth and stencil tests, the vertex layout, the target's format and samples) builds it at the first DRAW of that combination. iPhone ?perf
+// at 5db72842: the Doppler probe, the EUS and the endoscope coming in drew 13 meshes no frame had drawn (cel ink and toon, transparent), and the vessel pass took 154 ms with no program
+// linked (late programs 0), no geometry made (node: the 13 were in the scene, hidden, their buffers already sent) and no picture sent. `PipelineWarmer` draws each hidden mesh's
+// combination once, with its own material and three of its vertices, into a 1 x 1 target made like the figure's (samples, depth, stencil), one per idle slice: the pipeline is built
+// there, and the mesh's first real frame finds it. Nothing is drawn on screen; the 1 x 1 target is thrown away.
+
+/** What a mesh's draw pipeline is keyed on, as far as three shows it: the program (material kind, name, defines), the draw state and the vertex layout. */
+export function pipelineKey(m: Mesh): string {
+  const x = m.material as Material & { defines?: Record<string, unknown>; vertexColors?: boolean }, g = m.geometry;
+  const attrs = Object.keys(g.attributes).sort().map((k) => `${k}${(g.attributes[k] as { itemSize: number }).itemSize}`).join(',');
+  return [x.type, x.name, JSON.stringify(x.defines ?? {}), x.vertexColors, x.blending, x.blendSrc, x.blendDst, x.blendEquation, x.transparent, x.premultipliedAlpha,
+    x.depthTest, x.depthWrite, x.depthFunc, x.colorWrite, x.stencilWrite, x.stencilFunc, x.stencilZPass, x.stencilFail, x.stencilZFail, x.stencilWriteMask, x.side,
+    attrs, g.index ? 'indexed' : 'arrays'].join('|');
+}
+/** The meshes of `root` no frame has drawn (under a hidden object), one per pipeline key not seen yet; instanced, skinned and morphing meshes are left out (a stand-in would key another program). */
+export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set()): Mesh[] {
+  const out: Mesh[] = [];
+  const walk = (o: Object3D, shown: boolean): void => {
+    const here = shown && o.visible, m = o as Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+    if (m.isMesh && !here && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
+      && !Object.keys(m.geometry.morphAttributes ?? {}).length) {
+      const k = pipelineKey(m);
+      if (!seen.has(k)) { seen.add(k); out.push(m); }
+    }
+    for (const c of o.children) walk(c, here);
+  };
+  walk(root, true);
+  return out;
+}
+export class PipelineWarmer {
+  private queue: Mesh[] = [];
+  private readonly seen = new Set<string>();
+  private readonly scene = new Scene();
+  private readonly proxy = new Mesh();
+  private readonly gl: UploadRenderer;
+  private readonly camera: Camera;
+  private readonly target: unknown;
+  constructor(gl: UploadRenderer, camera: Camera, target: unknown) {
+    this.gl = gl; this.camera = camera; this.target = target;
+    this.proxy.frustumCulled = false; this.proxy.layers.enableAll();
+    this.scene.add(this.proxy);
+  }
+  add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen)); }
+  get pending(): number { return this.queue.length; }
+  /** Draws one combination; true while more are queued. */
+  step(): boolean {
+    const m = this.queue.shift();
+    if (!m) return false;
+    const g = m.geometry, p = this.proxy, range = g.drawRange.count, start = g.drawRange.start;
+    p.geometry = g; p.material = m.material; p.renderOrder = m.renderOrder;
+    // (three vertices: a draw the driver must build the pipeline for, and no vertex work to speak of)
+    g.drawRange.start = 0; g.drawRange.count = 3;
+    const prev = this.gl.getRenderTarget();
+    this.gl.setRenderTarget(this.target);
+    try { this.gl.render(this.scene, this.camera); } finally { this.gl.setRenderTarget(prev); g.drawRange.start = start; g.drawRange.count = range; }
+    return this.queue.length > 0;
+  }
+  /** Lets go of the queue and the 1 x 1 target (the meshes' own geometries and materials stay theirs). */
+  dispose(): void { this.queue = []; this.scene.remove(this.proxy); (this.target as { dispose?: () => void } | null)?.dispose?.(); }
+}
+
 // ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
 // A texture is sent to the GPU by the first draw that samples it, as a geometry is. The Lobule's plate pictures are 2048 px with mipmaps, and its strands 4096 x 2048:
 // their first draw was the Lobule's first frame (iPhone ?perf in a talk, 3 Dec: 153 ms "most in render", with no late program). `TextureUploader` sends each texture
