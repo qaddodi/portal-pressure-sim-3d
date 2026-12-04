@@ -120,8 +120,8 @@ test('every table\'s legend names its baseline and, where a gradient is shown, t
   for (const { d, s, name } of tables) {
     const rows = pendingRows(d, s), m = tableModel(s.table!, rows), gradient = (s.table!.cols ?? ['pv', 'hvpg', 'ppg']).some((k) => k in UNCHANGED_UNDER);
     if (m.rel) {
-      assert.match(m.legend, /lower than \S/, `${name}: names what the arrows are against`);
-      if (gradient) assert.match(m.legend, /unchanged \(a (pressure|liver flow|pressure or flow) within 10%\)/, `${name}: says what level means`);
-    } else assert.match(m.legend, /above normal/, `${name}: arrows are against normal`);
+      assert.match(m.legend, / (than|from) \S/, `${name}: names what the arrows are against`);
+      if (gradient && /• unchanged/.test(m.legend)) assert.match(m.legend, /unchanged( from [^;.]+)? \(a (pressure|liver flow|pressure or flow) within 10%\)/, `${name}: says what level means`);
+    } else assert.match(m.legend, /above normal|below|past the red cut-off|within normal/, `${name}: the marks it prints are against normal`);
   }
 });

@@ -145,7 +145,7 @@ test('a summary table against normal: an arrow past the red cut-off is double an
   assert.match(hv(1).sr, /^well above normal, 16\.0 mmHg$/);
   assert.equal(m.rows[0].cells.at(-1)!.text, 'No ascites', 'no ascites: one cell across SAAG and protein');
   assert.equal(m.rows[1].cells.at(-2)!.k, 'saag'); assert.equal(m.rows[1].cells.at(-2)!.arrow, 1, 'SAAG ≥ the portal cut: up');
-  assert.match(m.legend, /↑ above normal, ↓ below; ↑↑ ↓↓ past the red cut-off/);
+  assert.match(m.legend, /^↑ above normal, ↓ below; ↑↑ past the red cut-off; • within normal/, 'the marks this table prints, no more (↓↓ is in no cell)');
   assert.ok(m.cols.every((c) => c.label === (COLS as Record<string, string>)[c.k] || ['saag', 'tp'].includes(c.k)));
   assert.equal(dirAbs('hvpg', cirrhosis), 2);
   assert.ok(CUT.hvpg, 'a column names its cut-offs (tap a heading)');
@@ -161,7 +161,7 @@ test('a table that compares with the first row: arrows read higher and lower wit
   assert.equal(m.rows[1].cells[2].kind, 'blank');
   assert.equal(m.rows[2].cells[0].kind, 'pend'); assert.equal(m.rows[2].cells[0].sr, 'calculating');
   assert.match(m.legend, /Green better, red worse/);
-  assert.match(m.legend, /^↑ higher, ↓ lower than /);
+  assert.match(m.legend, /^↑ higher, ↓ lower than /, 'a row still waiting for its numbers: the key names every mark');
 });
 
 test('a row\'s arrow can be compared with a named row, and a heading shared with the row above is printed once', () => {

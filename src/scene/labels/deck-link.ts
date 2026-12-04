@@ -16,6 +16,7 @@ import { DEFAULT_LENS, type LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { dataKeys, type DataAt } from '../../ui/cards/keep.ts';
 import { gatedSlide } from '../../ui/cards/proc-gate.ts';
+import { criteriaHasCase } from '../../ui/charts/criteria/rows.ts';
 
 export interface LabelsAt {
   named: Set<string>; shown: Set<string>; tones: Record<string, string>; cath: CathState | null;
@@ -77,6 +78,20 @@ export function keyHomes(i: KeyIn): { card: string | null; dock: string | null }
   if (!lens) return { card: null, dock: null };
   return keyPlace(lens) === 'card' && i.cardStands ? { card: lens, dock: null } : { card: null, dock: lens };
 }
+/** Whether a data card is one that can hold a lens key as its first row (capture 94f3447, S16: Encephalopathy 4 and 5 carried
+ *  "Raw · Clear · HA · Sys" over the West Haven grades and the precipitants, lists of words that read nothing the colours say).
+ *  A criteria card with no live row and no note on the case is a plain list: the key stands where a key with no card to hold it
+ *  stands, on the figure's own pill. Every other card keeps it. */
+export function cardHoldsKey(slide: Slide | null | undefined, copied?: { tool?: unknown } | null): boolean {
+  const tool = (copied?.tool ?? slide?.tool) as { kind?: string; rows?: unknown } | null | undefined;
+  return !(tool?.kind === 'criteria' && !criteriaHasCase(tool));
+}
+/** Whether the data card at a stop can be the home of a stream lens's key: it is the ladder kind and a card that holds a key
+ *  (the callers add their own wait for a procedure's graph, proc-gate.ts). The ONE answer the dock, the card and the labels read. */
+export function keyCardStands(stops: Stop[], deckId: string | undefined, at: DataAt | null | undefined): boolean {
+  const from = at ? stops[at.from] : undefined, slide = from && from.kind === 'slide' ? from.slide : null;
+  return !!at && at.kind === 'ladder' && cardHoldsKey(slide, slide ? copiedSlideOf(deckId, slide) : null);
+}
 /** The lens whose key is the first row of the data card at a stop (null: none). `cardStands`: the data card at this stop is the ladder kind. */
 export function cardKeyAt(stops: Stop[], i: number, pressed: string | null = null, cardStands = true): string | null {
   return keyHomes({ own: ownKeyAt(stops, i), buttons: hasLensButtons(stops, i), pressed, cardStands }).card;
@@ -125,7 +140,7 @@ export function keyOnPillAt(stops: Stop[], i: number, vp: Viewport, cardStands: 
 export function pressLens(lens: string): void {
   const { stops, pos, deck } = useUi.getState();
   const data = deck ? dataKeys(deck, stops)[pos.stop] : null;
-  useLabels.getState().set({ pressed: lens, key: keyHomes({ own: null, buttons: true, pressed: lens, cardStands: data?.kind === 'ladder' }).dock });
+  useLabels.getState().set({ pressed: lens, key: keyHomes({ own: null, buttons: true, pressed: lens, cardStands: keyCardStands(stops, deck?.id, data) }).dock });
 }
 
 /** The copied 2D slide a played slide came from (a talk ported from 2D keeps its words in `copiedOf`). */
@@ -142,7 +157,8 @@ export function labelsAt(stops: Stop[], pos: { stop: number; beat: number }, dec
   if (!v.slide || v.words === 'case') return { ...NONE(), panel: v.words === 'title' };
   const k = keyAtStop(stops, pos.stop, pos.beat), panel = v.words === 'visual';
   // (a stream lens's key stands in its data card when one stands there, else here: keyHomes. `data` is the talk's data cards (keep.ts); without it the card is taken to stand)
-  const key = keyHomes({ own: k, buttons: false, pressed: null, cardStands: (data ? data[pos.stop]?.kind === 'ladder' : true) && !gatedSlide(v.slide, copiedSlideOf(deckId, v.slide)) }).dock;
+  const holds = data ? keyCardStands(stops, deckId, data[pos.stop]) : cardHoldsKey(v.slide, copiedSlideOf(deckId, v.slide));
+  const key = keyHomes({ own: k, buttons: false, pressed: null, cardStands: holds && !gatedSlide(v.slide, copiedSlideOf(deckId, v.slide)) }).dock;
   const copied = copiedSlideOf(deckId, v.slide), controls = controlNamesOf(v.slide);
   if (copied) {
     const p = figurePlan(copied);

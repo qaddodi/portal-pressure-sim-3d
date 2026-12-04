@@ -4,6 +4,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import { measure } from '../measure.ts';
+import { withUnit } from '../fmt.ts';
 import * as C from './course-pure.generated.js';
 import { curveHeight } from './frame.ts';
 import { heldToRoom } from '../profile/model.ts';
@@ -42,7 +43,7 @@ export function flattenPath(d: string, n = 14): number[] {
 }
 
 /** A line's end value as printed on the chart: the number and its unit (liters are "L" here, as the axis says). */
-export const endText = (v: number, unit: string): string => `${v < 0.05 ? '0' : v.toFixed(1)} ${unit}`;
+export const endText = (v: number, unit: string): string => withUnit(v < 0.05 ? '0' : v.toFixed(1), unit);
 
 export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: Any; labels: Any } {
   const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
@@ -131,7 +132,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
       const top = Math.min(...ends.map((e: Any) => e.y as number));
       for (const e of ends) say(e.x - r - 5, e.y + (e.y === top ? -0.7 : 1.35) * f, endText(e.v, ser.unit), lk('cv.dname', {}, e.c), { anchor: 'end' });
     }
-    const fmt = (v: number) => `${v < 0.05 ? '0' : v.toFixed(1)} ${ser.unit === 'L' ? 'liters' : ser.unit}`;
+    const fmt = (v: number) => withUnit(v < 0.05 ? '0' : v.toFixed(1), ser.unit === 'L' ? 'liters' : ser.unit);
     label = `${co.words.label}: ${co.words.before ? `${co.words.before.toLowerCase()}, ` : ''}${fmt(ser.before)}; after the ${co.words.event.toLowerCase()} ${fmt(ser.head[0][1])}, `
       + `${fmt(ser.head.at(-1)[1])} at ${count(ser.wait, 'day')}; ${ser.tails.map((q: Any) => `${q.name} ${fmt(q.pts.at(-1)[1])} at ${count(ser.days, 'day')}`).join('; ')}`;
   }

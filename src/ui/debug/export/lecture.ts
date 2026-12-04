@@ -193,7 +193,7 @@ function cellText(c: Cell): string {
     case 'blank': return '○';
     case 'pend': return '…';
     case 'wave': return '(waveform)';
-    case 'removed': case 'none': return c.text;
+    case 'removed': case 'none': case 'floor': return c.text;
     case 'ref': return c.text;
     default: return `${ARROW[c.arrow] ?? ''} ${c.text}`.trim();
   }

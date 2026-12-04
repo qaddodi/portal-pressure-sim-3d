@@ -4,6 +4,7 @@ import { READING_COLOUR as RC } from '../plot/reading-colours.generated.js';
 import { decOf, pairScales, yOf, niceStep, type Scale, type ScaleOpt } from '../plot/scales.ts';
 import { placeStarts, type Box } from '../plot/labels.ts';
 import { measure } from '../measure.ts';
+import { withUnit as joinUnit } from '../fmt.ts';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -41,7 +42,7 @@ export function refsOf(tool: { lines?: unknown; refs?: unknown } | null | undefi
 const opt = (k: string): LineOpt => LINE[k]?.[5] || {};
 export const modelLines = (lines: readonly string[]) => lines.filter((k) => !opt(k).given);
 export const trailKeys = (tool: { lines?: readonly string[] } | null | undefined) => (tool?.lines ? modelLines(tool.lines) : true);
-export const withUnit = (v: number, d: number, unit: string) => `${v.toFixed(d)}${unit[0] === '%' ? '%' : ` ${unit}`}`;
+export const withUnit = (v: number, d: number, unit: string) => joinUnit(v.toFixed(d), unit, true);
 
 export type Trail = readonly (readonly number[])[];
 export interface FlowSeries {

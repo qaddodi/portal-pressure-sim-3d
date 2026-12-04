@@ -6,6 +6,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
+import { withUnit } from '../fmt.ts';
 import { keyGrid } from '../key-grid.ts';
 import { groupMarks, leadHitsBox, midline, nameLines, segsCross, segsMeet, sideLabels, type Box, type Placed } from '../dot-labels.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
@@ -176,7 +177,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const cutLabs: CutLab[] = [];
   cutVs.forEach((q: Any) => {
     const nm = t.cutNames?.[q.v], vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), isHeld = held(q);
-    const y = YL(q.v), txt = nm ? (isHeld ? nm : `${nm} ≥${vtxt} ${ls[0].unit}`.trim()) : P.cutWords(ls[0].k, q.v) || `${G.ag ? P.readingName(t) : ls[0].name} ${vtxt} ${ls[0].unit}`.trim();
+    const y = YL(q.v), txt = nm ? (isHeld ? nm : `${nm} ≥${withUnit(vtxt, ls[0].unit)}`) : P.cutWords(ls[0].k, q.v) || `${G.ag ? P.readingName(t) : ls[0].name} ${withUnit(vtxt, ls[0].unit)}`;
     cutLabs.push({ txt, rate: q.rate, short: nm ? null : P.cutWords(ls[0].k, q.v) ? txt : vtxt, twS: 1.12 * cw(vtxt, f, true), tw: 1.12 * cw(txt, f, true), lines: cutVs.filter((o: Any) => o !== q && !held(o)).map((o: Any) => ({ y: YL(o.v), x0: L, x1: R })),
       cands: [{ x: R - 3, y: y - 0.35 * f, anchor: 'end' }, { x: L + 3, y: y - 0.35 * f, anchor: 'start' },
         { x: R - 3, y: y + 0.35 * f, anchor: 'end', on: true }, { x: L + 3, y: y + 0.35 * f, anchor: 'start', on: true },
@@ -188,7 +189,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // the x reading's cut-offs, upright and dashed the same way, each named over the plot
   const xCutLabs: { x: number; tw: number; text: string; rate: string }[] = [];
   P.xCutsOf(t).filter((q: Any) => q.v > G.x0 && q.v < G.x1).forEach((q: Any) => {
-    const x = X(q.v), vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), nm = P.xCutName(G.ax.k, q.v), txt = nm ? `${nm} ≥${vtxt}` : `${vtxt} ${ax.unit}`.trim();
+    const x = X(q.v), vtxt = minusFixed(q.v, Number.isInteger(q.v) ? 0 : 1), nm = P.xCutName(G.ax.k, q.v), txt = nm ? `${nm} ≥${vtxt}` : withUnit(vtxt, ax.unit);
     xCutLabs.push({ x, tw: 1.12 * cw(txt, f, true), text: txt, rate: q.rate });
     segs.push(seg([x, T, x, B], 5));
     const g = lk('plot.grid.line', { cut: true, rate: q.rate });
@@ -381,7 +382,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     });
     want.forEach(({ px, py }) => boxes.push([px - ddr, py - ddr, px + ddr, py + ddr]));
     want.forEach(({ j, px, py }) => {
-      const l = ls[j], y = goal!.ys[j] as number, txt = `${minusFixed(y, l.d)}${l.unit.startsWith('%') ? '%' : l.unit ? ` ${l.unit}` : ''}`, tw = 1.1 * cw(txt, f, true);
+      const l = ls[j], y = goal!.ys[j] as number, txt = withUnit(minusFixed(y, l.d), l.unit, true), tw = 1.1 * cw(txt, f, true);
       const cs = [-0.9, -1.8, 1.9, 2.8].flatMap((dy) => [
         { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' }]);
       const pl = P.placeWord(cs, tw, f, obs);

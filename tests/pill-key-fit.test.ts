@@ -14,7 +14,7 @@ import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { barOf, cardColumn } from '../src/ui/layout/plan.ts';
 import { isSideways, layoutOf, pzh, clamp } from '../src/ui/layout/rules2d.ts';
 import { ALL_SCREENS, PHONES, keyFaults, type AnyScreenName } from './key-dock-helpers.ts';
-import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
+import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf, keyCardStands } from '../src/scene/labels/deck-link.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
 import { ALL_TALKS } from './core-walk.ts';
@@ -111,7 +111,7 @@ test('every talk, every slide, every lens it shows, on every iPhone upright and 
     const deck = (await loadBuiltin(id))!, stops = stopsOf(deck), data = dataKeys(deck, stops);
     stops.forEach((s, i) => {
       if (s.kind !== 'slide') return;
-      const cardStands = data[i]?.kind === 'ladder' && !gatedSlide(s.slide, copiedSlideOf(id, s.slide)), controls = controlNamesOf(s.slide);
+      const cardStands = keyCardStands(stops, id, data[i]) && !gatedSlide(s.slide, copiedSlideOf(id, s.slide)), controls = controlNamesOf(s.slide);
       for (const lens of dockLensesAt(stops, i, cardStands)) for (const name of PHONE_NAMES) {
         const rise = keyRiseAt(stops, i, PHONES[name], cardStands);
         for (const look of ['dark', 'light'] as const) { keys++; bad.push(...keyFaults(name, lens, look, controls, rise).map((f) => `${id}#${i} ${lens} ${look} ${name}: ${f}`)); }

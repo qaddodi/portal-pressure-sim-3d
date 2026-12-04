@@ -16,7 +16,7 @@ import { smooth01 } from '../copied/motion.copied.js';
 import { D_SURFACE } from '../copied/motion.copied.js';
 import { hvWaves, spreadLetters, type WavePts } from './waves.ts';
 import { createReading } from './copied/doppler-reading.copied.js';
-import { EI, PROBES, SEGS, SETTINGS, SWEEP_SECONDS, STAT_TITLE, num, PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
+import { EI, PROBES, SEGS, arteryRI, resistive, SETTINGS, SWEEP_SECONDS, STAT_TITLE, num, PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
 import { dopplerColor, shadeColor, THETA } from './copied/doppler-colours.copied.js';
 import type { Frame, Shape } from '../../charts/scene.ts';
 import type { Rgba } from '../../charts/colour.ts';
@@ -561,7 +561,7 @@ export class DopplerModel {
     if (p.kind === 'artery') {
       // the hepatic artery's resistive index, RI = (PSV − EDV) / PSV: the one number the pattern line prints ("Resistive index 0.62", doppler-reading.copied.js) read from the same window,
       // judged against the usual 0.55 to 0.80 (a buffer-dilated artery falls under it; a stiff or obstructed one runs over it)
-      const ri = r.vmax > 0.5 ? (r.vmax - Math.max(0, r.vmin)) / r.vmax : 0, tr = T('RI');
+      const ri = arteryRI(r), tr = T('RI');
       tr.v = it.dir === 'No flow' || !(ri > 0) ? '—' : fmt(ri, 2);
       tr.out = tr.v !== '—' && (ri < HA_RI[0] || ri > HA_RI[1]);
       tr.title = `Resistive index = (peak systolic − end-diastolic velocity) / peak systolic. Usual ${HA_RI[0].toFixed(2)} to ${HA_RI[1].toFixed(2)} in the hepatic artery. Lower: the artery is dilated (the arterial buffer after a fall in portal flow, or an arteriovenous shunt); higher: a stiff graft, a narrowed or obstructed artery.`;
@@ -762,7 +762,8 @@ export class DopplerModel {
 
   /** The calipers' pick for this frame (2D calNow): on a portal vein they stand on the beat the reading's pulsatility and pattern come from. */
   private caliperNow(tNow: number, W: number, rd: Any, kind: string) {
-    const r = rd.reading(), beat = kind === 'portal' && r && r.beatPi >= 0;
+    // (an artery's calipers stand on the reading's beat too: its resistive index is that beat's, whatever the sweep)
+    const r = rd.reading(), beat = (kind === 'portal' || kind === 'artery') && r && r.beatPi >= 0;
     const c = caliperFrame(this.buf, tNow, this.sweep, W, 2, beat ? r.beatB0 : NaN, beat ? r.beatB1 : NaN) as { hi: number[]; lo: number[]; pi: number; gf?: number } | null;
     if (c) c.gf = rd.gateFactor();
     else { this.calMk.hi.on = this.calMk.lo.on = false; }
@@ -773,9 +774,11 @@ export class DopplerModel {
   private riOf(cal: { hi: number[]; lo: number[]; pi: number; gf?: number }, rd: Any): string[] | null {
     if (!this.probe) return null;
     const sg0 = rd.pol() as number, k0 = dopplerK(EDGES[EI[this.probe]!]) as number, gf = cal.gf ?? 1;
-    const a = Math.round(sg0 * cal.hi[1]! * k0 * gf), b = Math.round(sg0 * cal.lo[1]! * k0 * gf);
+    const a0 = sg0 * cal.hi[1]! * k0 * gf, b0 = sg0 * cal.lo[1]! * k0 * gf, a = Math.round(a0), b = Math.round(b0);
     const flip = Math.abs(a) >= Math.abs(b) ? 1 : -1, psv = Math.abs(flip === 1 ? a : b), edv = flip === 1 ? b : a, sg = (flip === 1 ? a : b) < 0 ? -1 : 1;
-    return riForms(psv, sg * edv, Math.round(Math.max(0, cal.pi) * 100) / 100) as string[];
+    // (the index is the marks' own, from their unrounded values: the tile and the pattern line read the same beat, doppler-tables.copied.js arteryRI)
+    const ri = resistive(Math.abs(flip === 1 ? a0 : b0), sg * (flip === 1 ? b0 : a0));
+    return riForms(psv, sg * edv, Math.round(ri * 100) / 100) as string[];
   }
 
   /** The GPU's trace for this frame (2D `lineParams`, doppler.js): every line's numbers by screen column, and the shaders' geometry. A line's jitter and gain follow the lines before it

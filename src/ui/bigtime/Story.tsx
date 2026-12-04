@@ -19,7 +19,7 @@ import { viewDayReadings, type Chapter, type Item, type Moment, type Numbers } f
 import { viewOf, momentKey, type View } from '../timeline/story-view.ts';
 import { STORY } from '../timeline/story-words.ts';
 import { chaptersOf, isHistory } from '../histories/meta.ts';
-import { fmt } from '../charts/fmt.ts';
+import { fmt, unitAfter } from '../charts/fmt.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
@@ -57,7 +57,7 @@ export function Nums({ n }: { n: Numbers }) {
       <span className="hs-nums-w">{n.mode === 'change' ? STORY.before(n.when) : STORY.thatDay}</span>
       <span className="hs-nums-r">
         {n.rows.map((r) => {
-          const v = (x: number) => fmt(x, r.unit === '%' ? 0 : 1), u = r.unit === '%' ? '%' : ` ${r.unit}`;
+          const v = (x: number) => fmt(x, r.unit === '%' ? 0 : 1), u = unitAfter(r.unit);
           return (
             <span key={r.k} className={ROWS_TONE(r)}>
               {r.name} {r.a != null && <><span className="hs-a">{v(r.a)}</span>{' → '}</>}<b>{v(r.b)}</b>{u}

@@ -433,6 +433,7 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) { flex-wrap: wrap; justify-content: space-between; align-items: baseline; text-align: left; gap: 2px 12px; }
 .pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) > span:first-child { flex: 1 1 auto; text-wrap: balance; }
 .pz-hi { display: inline-flex; align-items: baseline; gap: .3em; }
+.pz-hi.pct { column-gap: .06em; }   /* (a percent hugs its number as the tiles' and the words' do: "64%", never "64 %"; the tile's .pzt-vu.pct) */
 .pz-hk { font-size: max(.86em, var(--t-cap));   /* (never under 12 px on the screen: the header's key names were 10.3 px, .86 of a 12 px reading; the tester, 17 Nov 2026) */ font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); }
 .pz-hi > b { font: 600 1.15em/1 var(--font-ui); letter-spacing: 0; color: var(--text); }
 /* (Style A, Mohammad 7 Nov 2026: no rating dot; the number wears its rating's ink and the label look's outline, the theme's --label-halo 3 px under the fill, as the Anatomy and Circuit labels. The GPU words draw it (glWords halo); this is the page's own words once they take over, the same outline, so nothing changes at the hand-over. Where the GPU words are up, app.css .glw-on makes this stroke clear.) */

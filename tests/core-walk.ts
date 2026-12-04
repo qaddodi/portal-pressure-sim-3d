@@ -2,7 +2,7 @@
 // (key-fits-card, card-box-sequences, catheter-ring-turns, core-asks-nothing). Node only; it reads the decks as the app plays them (loadBuiltin), never the 2D copies.
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot, type Stop, type View } from '../src/ui/deck/presenter-machine.ts';
-import { keyAtStop, keyHomes, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
+import { keyAtStop, keyHomes, copiedSlideOf, keyCardStands } from '../src/scene/labels/deck-link.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -31,7 +31,7 @@ export async function coreBeats(ids: readonly string[] = ALL_TALKS): Promise<Bea
         const view = viewAt(stops, { stop, beat }, shot);
         const lens = keyAtStop(stops, stop, beat);
         // (labelsAt's own rule: a stream lens's key is the data card's first row when that card stands there, else the dock's)
-        const cardStands = data[stop]?.kind === 'ladder' && !gatedSlide(view.slide, view.slide ? copiedSlideOf(deck, view.slide) : undefined);
+        const cardStands = keyCardStands(stops, deck, data[stop]) && !gatedSlide(view.slide, view.slide ? copiedSlideOf(deck, view.slide) : undefined);
         const dockLens = view.words === 'case' || !view.slide ? null : keyHomes({ own: lens, buttons: false, pressed: null, cardStands }).dock;
         out.push({ deck, stop, beat, stopOf, view, where: `${deck}#${stop}.${beat}${view.slide ? ` (${view.slide.id})` : ''}`, lens, dockLens });
       }

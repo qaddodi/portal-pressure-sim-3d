@@ -46,7 +46,7 @@ export interface ResolvedRow { spec: TableRowSpec; i: number; f: Fp | null; titl
 export interface Cell {
   /** the column (a tile key, or 'saag' / 'tp') */
   k: string;
-  kind: 'pend' | 'blank' | 'removed' | 'none' | 'ref' | 'dir' | 'wave';
+  kind: 'pend' | 'blank' | 'removed' | 'none' | 'floor' | 'ref' | 'dir' | 'wave';
   /** the number as the column prints it, with its unit for a hint */
   text: string;
   /** -2 to 2: the arrow (0 is the dot: within normal, or unchanged) */
@@ -133,6 +133,10 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, r.f))), sr: text + unitOf(k) };
     const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, r.f), v = text + unitOf(k);
     const calm = (spec.calm ?? []).includes(k) || (r.spec.calm ?? []).includes(k);
+    // (a varix that is only the vein's own caliber is the word "None" in EVERY row that has it, the reference row's included:
+    //  the reference row printed "None" while a row just like it printed the level dash, two marks for one fact, capture 94f3447,
+    //  Varices 14. A row that is higher or lower than the reference keeps its arrow.)
+    if (d === 0 && varixFloorWord(k, fpv(k, r.f))) return { ...base, kind: 'floor', text, sr: `${text.toLowerCase()}, ${(rel ? WORDREL : WORD)[0]}` };
     const miss = (r.spec.miss ?? []).includes(k) ? 'Misses' : (r.spec.missPart ?? []).includes(k) ? 'Misses part' : '';
     return { ...base, text, arrow: d, rate: rel ? null : rateOf(rateAbs(k, d)), eff: rel && !calm ? effOf(k, d) : null, miss,
       sr: `${rel ? WORDREL[d] : WORD[d]}, ${v}${miss ? `, ${miss.toLowerCase()} the resistance` : ''}` };
@@ -173,10 +177,30 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   // (the baseline is named in the legend, or under each row where rows compare with rows of their own; a pressure within UNCHANGED_UNDER of it is the dash, and the legend says so, L6)
   const pr = cols.some((k: string) => k === 'hvpg' || k === 'ppg'), fl = cols.includes('liver');
   const steady = pr || fl ? ` (a ${pr && fl ? 'pressure or flow' : pr ? 'pressure' : 'liver flow'} within ${Math.round(UNCHANGED_UNDER.hvpg! * 100)}%)` : '';
-  const key = rel
-    ? `↑ higher, ↓ lower than ${perRow ? 'the row named under each' : refTitle}; ↑↑ ↓↓ a relative change of ≥40%; • unchanged${steady}`
-      + `${cols.some((k) => k !== 'pvFlow') ? '. Green better, red worse' : ''}`
-    : '↑ above normal, ↓ below; ↑↑ ↓↓ past the red cut-off; • within normal';   // (the level dash is a cell's reading too: a legend that did not name it left the "–" in a row undefined)
+  // The marks the key explains are the marks the table uses, read from the cells, so a mark nobody sees is never explained
+  // and a mark in a cell is never left out, on every table of every talk (capture 94f3447, Varices 14: a key listing
+  // "↓ lower", "↑↑ ↓↓" and the level dash over a table of one-arrow cells and "None").
+  // (While a cell's number is not in yet its mark is not known: the key then names them all, the most it can need, so the card
+  //  is measured at its tallest and never grows when the numbers arrive.)
+  const waiting = rowModels.some((r) => r.cells.some((c) => c.kind === 'pend'));
+  const used = new Set<number>(waiting ? [-2, -1, 0, 1, 2] : []);
+  let withEff = waiting && cols.some((k) => k !== 'pvFlow');
+  for (const r of rowModels) for (const c of r.cells) if (c.kind === 'dir') { used.add(c.arrow); withEff ||= !!c.eff; }
+  const dir = (n: number) => used.has(n), big = [dir(2) ? '↑↑' : '', dir(-2) ? '↓↓' : ''].filter(Boolean).join(' ');
+  const against = perRow ? 'the row named under each' : refTitle;
+  const upDown = (up: string, down: string) => [dir(1) ? up : '', dir(-1) ? down : ''].filter(Boolean).join(', ');
+  // (the baseline is named once, after the first mark the key explains)
+  const clauses = rel
+    ? [[upDown('↑ higher', '↓ lower'), ' than'], [big && `${big} a relative change of ≥40%`, ' from'], [dir(0) ? '• unchanged' : '', ' from']] as const
+    : [[upDown('↑ above normal', '↓ below'), ''], [big && `${big} past the red cut-off`, ''], [dir(0) ? '• within normal' : '', '']] as const;
+  let named = false;
+  const parts = clauses.map(([text, join]) => {
+    if (!text) return '';
+    const t = rel && !named ? `${text}${join} ${against}` : text;
+    named = true;
+    return rel && text.startsWith('•') ? `${t}${steady}` : t;
+  });   // (the level dash is a cell's reading too: a legend that did not name it left the "–" in a row undefined)
+  const key = parts.filter(Boolean).join('; ') + (rel && withEff ? '. Green better, red worse' : '');
   const legend = [key, rows.some((r) => blank(r).length) ? `○ ${NOT_MEASURABLE.toLowerCase()}` : '', cols.includes('hvpg') && rows.some((r, n) => afterTips(r, 'hvpg', n)) ? `○ ${AFTER_TIPS_LEGEND}` : '', units.length && rows.some((r, n) => isRef(r, n)) ? `Units: ${units.join(', ')}` : '', spec.foot || '']
     .filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ') + '.';
   return { cols: colModels, ascCols, rel, rows: rowModels, legend, rowHead: spec.rowHead || 'Level', noteHeads: notes };

@@ -43,8 +43,15 @@ export function shown(key: string, v: number): number {
 /** The unit of a platelet count: thousands, written "K" against its number ("53K"; Mohammad 4 Dec: "just say 53K", over "53K"). */
 export const PLATELET_UNIT = 'K';
 /** A unit that stands on its number with no space ("53K", "12%"); every other unit stands one space after it ("21.3 mmHg"). */
-export const tightUnit = (u: string | null | undefined): boolean => u === '%' || u === PLATELET_UNIT;
+export const tightUnit = (u: string | null | undefined): boolean => !!u && (u[0] === '%' || u === PLATELET_UNIT);
 /** A unit as it follows its number: "K", "%", " mmHg", or nothing. */
 export const unitAfter = (u: string | null | undefined): string => (!u ? '' : tightUnit(u) ? u : ` ${u}`);
+/** A number's text with its unit, the ONE way a printed reading joins them: "64%", "53K", "21.3 mmHg".
+ *  (Capture 94f3447, S11, Two inflows: the header wrote "64 %" over the words' "64%", each place having its own rule for the space.) */
+export const withUnit = (text: string, unit: string | null | undefined, short = false): string => {
+  // (`short`: a mark on a chart that has no room for a unit's explaining words keeps only the percent: "43%", not "43% of rupture threshold")
+  const u = short && tightUnit(unit) ? unit!.split(' ')[0] : unit;
+  return `${text}${unitAfter(u)}`;
+};
 /** A platelet count wherever the app prints one, words, tiles and cards alike: "53K". */
 export const plateletReading = (v: number): string => `${Math.round(v)}${PLATELET_UNIT}`;

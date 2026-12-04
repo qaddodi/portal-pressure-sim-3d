@@ -175,7 +175,7 @@ export const TILE = {
   ssm: { t: 'Spleen stiffness', n: 'SSM', s: 'FibroScan, 100 Hz probe', u: 'kPa', better: -1 },
   clot: { t: 'Portal vein thrombus', n: 'Thrombus', s: 'Lumen occluded', u: '%', x: 100, d: 0, better: -1 },
   ra: { t: 'Right atrial pressure', n: 'RA', s: 'Pressure', u: 'mmHg', better: -1 },
-  salb: { t: 'Serum albumin', n: 'Albumin', s: 'Serum', u: 'g/dL', better: 1 },
+  salb: { t: 'Serum albumin', n: 'Serum albumin', s: 'Serum', u: 'g/dL', better: 1 },
   ivc: { t: 'IVC pressure', n: 'IVC', s: 'Pressure', u: 'mmHg', better: -1 },
   hb: { t: 'Hemoglobin', n: 'Hb', s: 'Blood', u: 'g/dL', better: 1 },
   hbTo: { t: 'Hemoglobin to come', n: 'Hb after equilibration', s: 'After plasma re-equilibration', u: 'g/dL', better: 1 },

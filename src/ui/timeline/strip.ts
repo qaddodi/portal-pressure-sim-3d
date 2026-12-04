@@ -1,6 +1,7 @@
 // History's strip readings and its paced axis (docs/approved/timeline-story.md, option A): the readings a course can be followed by, the days paced as the Over time chart paces them
 // (bigtime/pace.ts: a busy stretch gets room), and a reading at a day. The case bar's rail (case/strip.ts) and the story view read them. The drawn strip itself had no caller and is gone
 // (4 Dec UI review, C-16).
+import { withUnit } from '../charts/fmt.ts';
 import { valueAt, type Series } from '../bigtime/record.ts';
 import { paceOf, type Pace } from '../bigtime/pace.ts';
 import type { Visit } from '../bigtime/reader-types.ts';
@@ -44,5 +45,5 @@ export function stripAxis(keyDays: readonly number[], full: readonly [number, nu
 /** the strip's reading at a day, in its unit ("16.4 mmHg"), or null */
 export function stripReading(series: StripIn['series'], metric: StripMetric, day: number, stentDay: number | null = null): string | null {
   const m = STRIP_METRICS.find((x) => x.id === metric)!, v = m.id === 'hvpg' && stentDay != null && day >= stentDay ? null : valueAt(series[m.id], day);
-  return v == null ? null : `${(v * m.k).toFixed(m.dp)} ${m.unit}`;
+  return v == null ? null : withUnit((v * m.k).toFixed(m.dp), m.unit);
 }

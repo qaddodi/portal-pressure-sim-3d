@@ -106,7 +106,7 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
   if (k === 'hvpgFall') delta = f.respFrom == null ? '' : `from ${fmt(f.respFrom, 1)} mmHg`;
   else if (ok && f[k] != null) {
     const rd = (v: number) => +(v * x).toFixed(dg);
-    delta = Math.abs(rd(f[k]!) - rd(r0!)) < 0.5 * 10 ** -dg ? 'No change' : `from ${fmt(r0! * x, dg)}${T.u === '%' ? '%' : ''}`;
+    delta = Math.abs(rd(f[k]!) - rd(r0!)) < 0.5 * 10 ** -dg ? 'No change' : `from ${fmt(r0! * x, dg)}${T.u === '%' ? T.u : ''}`;
   }
   const rates = bandRates(k, f, tips);
   const bands = bandsOf(k, f) || [];

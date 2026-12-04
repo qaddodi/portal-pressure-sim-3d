@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Fade } from '../fade.tsx';
 import { MomentWords, momentNums } from '../bigtime/Story.tsx';
 import { STORY } from '../timeline/story-words.ts';
-import { fmt } from '../charts/fmt.ts';
+import { fmt, unitAfter } from '../charts/fmt.ts';
 import type { Numbers } from '../timeline/story.ts';
 import { Icon } from '../shell/icons.tsx';
 import { Button } from '../surface/Button.tsx';
@@ -96,7 +96,7 @@ function Rows({ n }: { n: Numbers }) {
     <div className="cs-rows">
       <span className="cs-rows-w">{n.mode === 'change' ? STORY.before(n.when) : STORY.thatDay}</span>
       {n.rows.map((r) => {
-        const v = (x: number) => fmt(x, r.unit === '%' ? 0 : 1), u = r.unit === '%' ? '%' : ` ${r.unit}`, rate = rowRate(r);
+        const v = (x: number) => fmt(x, r.unit === '%' ? 0 : 1), u = unitAfter(r.unit), rate = rowRate(r);
         return (
           <div key={r.k} className="cs-row">
             <span className="cs-rn">{r.name}</span>

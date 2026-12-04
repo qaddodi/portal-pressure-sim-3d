@@ -8,7 +8,7 @@ import { edgeWhy } from '../../engine/hales/portal/explain-ids.js';
 import { PREGNANCY_INFO } from '../../engine/hales/portal/scenario.js';
 import { stentStill } from '../../engine/hales/portal/flow-cuts.js';
 import { flowReversed } from '../../scene/lenses/vel-normal.copied.js';
-import { fmt, plateletReading } from '../charts/fmt.ts';
+import { fmt, plateletReading, withUnit } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
 import * as W from './actions.generated.ts';
 import type { FeatureId } from '../shell/features.ts';
@@ -307,7 +307,7 @@ const lpressure = (key: string, get: (m: { P1: number; P2: number; P3: number })
   const r = ref ? get({ P1: ref[NI.RPV!]!, P2: ref[NI.SIN_R!]!, P3: ref[NI.CV_R!]! }) : null;
   return pressureReading(cellOf(key), x, r, 'mmHg');
 };
-const fixed = (x: number, unit: string) => `${fmt(x, 1)} ${unit}`;
+const fixed = (x: number, unit: string) => withUnit(fmt(x, 1), unit);
 const dayText = (x: number) => `${lymphText(x)} ${LYMPH_UNIT}`;
 const portalPct = (m: LobuleState) => (portalBack(m) ? 'reversed' : pct(Math.max(0, m.portal)));
 const BILE: Reading = { v: 'Bile', u: 'flows out to the triad' };

@@ -7,7 +7,7 @@ import { pulsatility } from '../../copied/doppler-marks.copied.js';
 import { gateFactors } from './gate-factors.copied.js';
 import { clamp } from '../../copied/num.copied.js';
 import { PORTAL_PHASIC_PI } from '../phasic-cut.js';
-import { EI, STENT_OUT, PROBES, RI_TEXT, GATE_KINDS, NOTE_BACK, NOTE_SLOW, NOTE_NOT_EXPECTED, REDUCTION_NOTE, rangeNoteOf, SEGS } from './doppler-tables.copied.js';
+import { EI, STENT_OUT, PROBES, RI_TEXT, arteryRI, GATE_KINDS, NOTE_BACK, NOTE_SLOW, NOTE_NOT_EXPECTED, REDUCTION_NOTE, rangeNoteOf, SEGS } from './doppler-tables.copied.js';
 
 /** The Doppler's reading of the record it is handed. env: { params(): the patient's parameters, dopGate(): 'proximal' | 'mid' | 'distal' | 'site' | null }. The closure state doppler.js keeps (the record, the beat times, the frame, the probe...) is set by sync(). */
 export function createReading(env) {
@@ -210,7 +210,7 @@ export function createReading(env) {
         : 'Flat: reduced hepatic compliance (cirrhosis) or outflow resistance damps the cardiac waveform.';
     } else if (p.kind === 'artery') {
       dir = r.mean < 0 ? 'Reversed' : 'Antegrade'; sev = r.mean < 0 ? 'danger' : 'ok';
-      const ri = r.vmax > 0.5 ? (r.vmax - Math.max(0, r.vmin)) / r.vmax : 0;
+      const ri = arteryRI(r);
       pattern = RI_TEXT[Math.max(0, Math.min(100, Math.round(ri * 100)))];
       note = 'The hepatic artery buffers falling portal inflow by dilating (the hepatic arterial buffer response).';
     } else if (p.kind === 'tips') {

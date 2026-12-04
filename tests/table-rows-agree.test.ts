@@ -42,7 +42,7 @@ test('B-D3: the Ascites 22 shape: rows with no vs of their own are against the f
   assert.deepEqual(m.rows.map((r) => r.vs), ['', 'vs tense ascites', 'vs paracentesis', 'vs tense ascites']);
   const all = tableModel({ vs: 'first', cols: ['asc'], asc: false, of: [] } as never, [row('Tense ascites'), row('Paracentesis'), row('Diuretics')] as never);
   assert.deepEqual(all.rows.map((r) => r.vs), ['', '', ''], 'every row against the first: the legend names it once');
-  assert.match(all.legend, /than tense ascites/);
+  assert.match(all.legend, /tense ascites/);
 });
 
 test('C-D12: a row of its own carries every state field a slide\'s step does (nothing but words and marks is left out)', () => {

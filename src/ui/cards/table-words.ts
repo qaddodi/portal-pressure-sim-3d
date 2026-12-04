@@ -48,7 +48,7 @@ export function colChars(cells: ReadonlyArray<Printed | undefined>): number {
   for (const c of cells) {
     if (!c) continue;
     if (printsValue(c)) m = Math.max(m, ...c.text.split(/\s+/).map((w) => w.length));
-    else if (c.kind === 'removed') m = Math.max(m, c.text.length * 0.85);   // ('none' is drawn at .85em)
+    else if (c.kind === 'removed' || c.kind === 'floor') m = Math.max(m, c.text.length * 0.85);   // ('none' is drawn at .85em)
   }
   return m;
 }

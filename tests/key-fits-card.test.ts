@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
-import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf } from '../src/scene/labels/deck-link.ts';
+import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf, keyCardStands } from '../src/scene/labels/deck-link.ts';
 import { keyModel, KEY_LENSES, keyNameShown } from '../src/scene/labels/key.ts';
 import { keyFormOf, keyLines, keyRoom, keySizeOf, scaleMinW, keyFontPx, keyPadX, scaleRows } from '../src/scene/labels/key-dock.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
@@ -54,7 +54,7 @@ test('every talk, every beat, every lens a slide can show (its own and its butto
     const deck = (await loadBuiltin(id))!, stops = stopsOf(deck), data = dataKeys(deck, stops);
     stops.forEach((s, i) => {
       if (s.kind !== 'slide') return;
-      const cardStands = data[i]?.kind === 'ladder' && !gatedSlide(s.slide, copiedSlideOf(id, s.slide)), controls = controlNamesOf(s.slide);
+      const cardStands = keyCardStands(stops, id, data[i]) && !gatedSlide(s.slide, copiedSlideOf(id, s.slide)), controls = controlNamesOf(s.slide);
       for (const lens of dockLensesAt(stops, i, cardStands)) for (const name of NAMES) {
         const rise = keyRiseAt(stops, i, SCREENS[name], cardStands);
         for (const look of ['dark', 'light'] as const) {

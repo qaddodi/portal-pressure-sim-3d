@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { keyHomes, cardKeyAt, labelsAt } from '../src/scene/labels/deck-link.ts';
+import { keyHomes, cardKeyAt, labelsAt, keyCardStands } from '../src/scene/labels/deck-link.ts';
 import { KEY_LENSES } from '../src/scene/labels/key.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
@@ -37,7 +37,7 @@ test('every slide of every talk, at every beat, in every press of its lens butto
       if (st.kind !== 'slide') return;
       const lensOpts = (st.slide.controls?.compare?.opts ?? []).filter((o) => o.how === 'lens');
       for (const beat of st.slide.vignette || st.slide.question ? [0, 1] : [0]) {
-        const stands = data[i]?.kind === 'ladder', at = labelsAt(stops, { stop: i, beat }, id, data);
+        const stands = keyCardStands(stops, id, data[i]), at = labelsAt(stops, { stop: i, beat }, id, data);
         const card = stands ? cardKeyAt(stops, i, null, true) : null;
         assert.ok(!(at.key && card), `${id}/${st.slide.id}: two keys at rest (${at.key}, ${card})`);
         judged++;
@@ -60,7 +60,7 @@ test('every slide of every talk, at every beat, in every press of its lens butto
 
 test('the layers use it: the card asks keyHomes, a press goes through pressLens, the pressed lens is dropped with every move of the talk', () => {
   const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  assert.match(read('src/ui/cards/CardLayer.tsx'), /cardKeyAt\(stops, pos\.stop, pressedLens, here\?\.kind === 'ladder' && !gated\)/);
+  assert.match(read('src/ui/cards/CardLayer.tsx'), /cardKeyAt\(stops, pos\.stop, pressedLens, keyHome\)/);
   assert.match(read('src/ui/talk/controls-run.ts'), /pressLens\(lens\)/);
   assert.doesNotMatch(read('src/ui/talk/controls-run.ts'), /useLabels\.getState\(\)\.set\(\{ key:/, 'no press writes the dock key on its own');
   assert.match(read('src/scene/labels/deck-link.ts'), /key, pressed: null/);

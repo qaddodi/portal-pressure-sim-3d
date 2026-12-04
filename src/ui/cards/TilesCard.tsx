@@ -2,6 +2,7 @@
 // (.pzt-vu > .pzt-v + small), the rating's word (.pzt-r), the line that says where it started (.pzt-d) and the scale bar (.pzt-bar: bands, cut-off ticks and numbers, a ring where it
 // started and a dot where it is). Which tiles, their words and their numbers are tiles-2d.ts, from the slide's own state in the engine; this file only draws them.
 // An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (2D: .pz-data.tool-only .pz-tiles is hidden).
+import { tightUnit } from '../charts/fmt.ts';
 import { headClass, headKind } from './head-class.ts';
 import { fitLabels } from './tile-labels.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -130,7 +131,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
       <span>{titleUnits(title).map((p, i) => (i % 2 ? <span key={i} className="pz-unit">{p}</span> : p))}</span>
       <span className="pz-hr" data-n={heads.length}>
         {heads.map((x) => (
-          <span key={x.k} className={`pz-hi${x.key ? ' key' : ''}`} data-rate={x.rate} data-measured={['hvpg', 'hvpgFall', 'ppg'].includes(x.k) ? '' : undefined}>
+          <span key={x.k} className={headItemClass(x)} data-rate={x.rate} data-measured={['hvpg', 'hvpgFall', 'ppg'].includes(x.k) ? '' : undefined}>
             <span className="pz-hk">{x.head.name}</span><b {...seriesAttrs(x.k)}><Roll text={x.head.text} still={t?.live} /></b><Fade as="small" on={!!x.head.unit}>{x.head.unit}</Fade>
           </span>
         ))}
@@ -143,6 +144,9 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
     </div>
   );
 }
+
+/** A header reading's classes: the key one, and a unit that hugs its number ("64%", as the words and the tiles write it: fmt.ts tightUnit). */
+const headItemClass = (x: { key?: boolean; head: { unit: string } }) => `pz-hi${x.key ? ' key' : ''}${tightUnit(x.head.unit) ? ' pct' : ''}`;
 
 export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   const b = t.bar;

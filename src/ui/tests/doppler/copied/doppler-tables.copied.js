@@ -45,6 +45,13 @@ for (const st of ['TIPS', 'DIPS']) {
   NOTE_SLOW[st] = `Slower than expected with a ${st}: suggests stent stenosis.`;
   NOTE_NOT_EXPECTED[st] = `With a ${st}, hepatopetal flow here is not expected: suggests stent stenosis.`;
 }
+// The hepatic artery's resistive index, ONE number wherever it is printed (the tile, the pattern line, the calipers' working):
+// RI = (PSV − EDV) / PSV, read from the one whole beat the reading stands on (the median beat of the last 3 s, reading().beatHi
+// and beatLo), never from the strip's visible sweep, which is 3 s on a phone and 6 s on a Mac and a mark's room wide
+// (capture 94f3447, Two inflows: 0.66 on the Mac and 0.67 on the iPhone). Without a whole beat yet it is the 3 s window's
+// extremes, as before. A reversed diastole counts as zero flow.
+export const resistive = (hi, lo) => (hi > 0.5 ? (hi - Math.max(0, lo)) / hi : 0);
+export const arteryRI = (r) => (r.beatPi >= 0 ? resistive(r.beatHi, r.beatLo) : resistive(r.vmax, r.vmin));
 export const RI_TEXT = [];
 for (let i = 0; i <= 100; i++) RI_TEXT.push(`Resistive index ${fmt(i / 100, 2)}`);
 // A stent's name with the gate it samples at, for each gate (the label in the strip), and the strip's settings words for each window.

@@ -28,7 +28,7 @@ import { TeachingCard } from './TeachingCard.tsx';
 import { LadderCard } from './LadderCard.tsx';
 import { TilesCard, TilesHead } from './TilesCard.tsx';
 import { CardKey } from './CardKey.tsx';
-import { cardKeyAt, copiedSlideOf, keyRiseAt, keyReachAt, keyOnPillAt } from '../../scene/labels/deck-link.ts';
+import { cardKeyAt, keyCardStands, copiedSlideOf, keyRiseAt, keyReachAt, keyOnPillAt } from '../../scene/labels/deck-link.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { CheckCard } from './CheckCard.tsx';
 import { nameTabOf } from './NameTab.tsx';
@@ -113,6 +113,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // a procedure slide's graph card waits for its procedure (proc-gate.ts): until it is done the slide has its words card alone and the figure has the rest of the screen
   const atSlide = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { slide: Slide }).slide : null;
   const gated = !!here && here.from === pos.stop && gatedSlide(atSlide, atSlide ? copiedSlideOf(deck.id, atSlide) : null);
+  const keyHome = !gated && keyCardStands(stops, deck.id, here);   // (the data card stands as the key's home: deck-link.ts keyCardStands)
   const procOpen = useProc((p) => !gated || (!!atSlide && procOver(p, `${deck.id}/${atSlide.id}`)));
   const view = useMemo(() => {
     if (!stops.length) return null;
@@ -198,7 +199,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const [wfitMap, setWfitMap] = useState<Record<string, number>>({});
   const wfitK = alone ? undefined : wfitMap[pagesKey];
   // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
-  const keyRiseNow = keyRiseAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
+  const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
   const wordsVars = wfitK != null && wfitK < 1 ? { ...ladVars, '--pz-fit': wfitK } : ladVars;
   const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
   const sig = `${wordsKey}|${pages}|${at}|${vp.w}x${vp.h}|${lad}|${fitK ?? ''}|${tight ? 't' : ''}|${wfitK ?? ''}`;
@@ -216,8 +217,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const subject = asked === undefined ? undefined : typeof asked === 'string' ? SHOTS[asked] : asked;
   const aspect = figureAspect(view?.scene?.view, vp, subject);
   // (the lens key's reach beside a wide screen's pill: the camera's room keeps off it from the slide's first frame, review 3 Dec P-04)
-  const keyReach = keyReachAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated);
-  const keyOn0 = keyOnPillAt(stops, pos.stop, vp, here?.kind === 'ladder' && !gated), keyOnW = keyOn0?.w ?? 0, keyOnH = keyOn0?.h ?? 0;
+  const keyReach = keyReachAt(stops, pos.stop, vp, keyHome);
+  const keyOn0 = keyOnPillAt(stops, pos.stop, vp, keyHome), keyOnW = keyOn0?.w ?? 0, keyOnH = keyOn0?.h ?? 0;
   const keyOn = useMemo(() => (keyOnW || keyOnH ? { w: keyOnW, h: keyOnH } : null), [keyOnW, keyOnH]);
   const plan: Plan = useMemo(() => planLayout(vp, needs, wallet.active, step, docked, aspect, keyReach, keyOn), [vp, aspect, keyReach, keyOn, wallet.active, step, docked, needs.map((n) => `${n.id}:${n.slot}:${n.h}:${n.want ?? ''}:${n.hold ? 'h' : ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -471,7 +472,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const stacked = layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab';
   // each card draws what it was given when it came in, so a card that is leaving keeps its own words while it goes
   const snaps = snapRef.current;
-  const now: Snap = { deck, dkey: cardKeyAt(stops, pos.stop, pressedLens, here?.kind === 'ladder' && !gated), slide: view.slide, dslide: carried ?? view.slide, pages, at, trim, readings };
+  const now: Snap = { deck, dkey: cardKeyAt(stops, pos.stop, pressedLens, keyHome), slide: view.slide, dslide: carried ?? view.slide, pages, at, trim, readings };
   const content = (e: Entry) => {
     // (only the card the view is on takes the view's words: for the render before a slide change reaches the stack, the card still standing is the old slide's, and must keep its own)
     if (e.phase === 'in' && (e.key === wordsKey || e.key === dataKey)) snaps[e.key] = now;

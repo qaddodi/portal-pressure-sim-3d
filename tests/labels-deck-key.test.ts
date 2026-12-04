@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt, lastSlideShot } from '../src/ui/deck/presenter-machine.ts';
-import { keyOfSlide, keyAtStop, cardKeyAt, labelsAt } from '../src/scene/labels/deck-link.ts';
+import { keyOfSlide, keyAtStop, cardKeyAt, cardHoldsKey, copiedSlideOf, labelsAt } from '../src/scene/labels/deck-link.ts';
 import { KEY_LENSES, keyPlace, keyModel, lensColours } from '../src/scene/labels/key.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
@@ -78,10 +78,12 @@ test('the key stands where it reads best and only where it is needed (Mohammad, 
     const stops = stopsOf((await loadBuiltin(id))!);
     stops.forEach((st, i) => {
       const beat = st.kind === 'slide' && (st.slide.vignette || st.slide.question) ? 1 : 0;
-      const l = labelsAt(stops, { stop: i, beat }, id), k = keyAtStop(stops, i, beat), c = cardKeyAt(stops, i, null, true);
+      // (no data cards given: the card is taken to stand where it can hold a key)
+      const holds = st.kind !== 'slide' || cardHoldsKey(st.slide, copiedSlideOf(id, st.slide));
+      const l = labelsAt(stops, { stop: i, beat }, id), k = keyAtStop(stops, i, beat), c = cardKeyAt(stops, i, null, holds);
       assert.ok(!(l.key && c), `${id}/${i}: one key, not two`);
       if (c) { cards++; assert.equal(c, k); assert.equal(keyPlace(c), 'card'); }
-      if (l.key) assert.equal(keyPlace(l.key), 'dock');
+      if (l.key) assert.ok(keyPlace(l.key) === 'dock' || !holds, `${id}/${i}: a stream lens stands on the pill only where its card cannot hold it (a plain list)`);
       if (k) { runs++; const before = i > 0 ? keyAtStop(stops, i - 1) : null; assert.notEqual(before, undefined); }
       // every slide with a figure behind its words shows its key, run or not, pressure included (Mohammad, 26 Nov, captures 36b7deac and 2274649a: "every slide that colours the figure"; the figure is always in some lens)
       if (st.kind === 'slide' && (beat === 0 || !st.slide.vignette)) {
