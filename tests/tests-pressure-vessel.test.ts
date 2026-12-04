@@ -6,8 +6,7 @@ import { NODES } from '../src/engine/hales/portal/topology.js';
 import { ctxOf } from './charts-helpers.ts';
 import { goalOf, profileOf, fitType, spansOf, type Fp, type Span } from '../src/ui/charts/profile/model.ts';
 import { ProfileMotion } from '../src/ui/charts/profile/glide.ts';
-import { planInside, vesselFrame, bandHeight, stripOf } from '../src/ui/charts/profile/inside.ts';
-import { vesselScale, bandNeed, NAME_ROOM } from '../src/ui/charts/profile/vessel.ts';
+import { planBelow, belowFrame, stripHeight, bracketStrip, GAP_BELOW } from '../src/ui/charts/profile/inside.ts';
 import { tessellate } from '../src/ui/charts/geometry.ts';
 import { blend, compatible } from '../src/ui/charts/morph.ts';
 import { frameSvg } from '../src/ui/charts/svg.ts';
@@ -27,58 +26,64 @@ const SIZES = [['mac', 568, 659, 'desktop'], ['iphone-440', 408, 480, 'phone-por
 
 const ALL = spansOf(['hvpg', 'eus', 'ppg']);
 function frameAt(fp: Fp, w: number, h: number, dev: 'desktop' | 'phone-portrait', look: string, spans: Span[] = ALL) {
-  const c = { ...ctxOf(look as never, w, dev), look } as Parameters<typeof vesselFrame>[2];
+  const c = { ...ctxOf(look as never, w, dev), look } as Parameters<typeof belowFrame>[2];
   const p = profileOf(fp)!, hl = profileOf(HEALTHY);
   const goal = { ...goalOf(p, hl, null), whvp: fp.whvp as number, fhvp: fp.fhvp as number };
-  const band = bandHeight(w, h), f = fitType(w, h - band, Math.max(12, c.type.sm));
-  const plan = planInside(w, h - band, f, goal, hl, null, spans, 'Snapshot A', true);
-  assert.ok(plan, `${w} x ${h}: the chart fits under its band`);
+  const plan = planBelow(w, h, Math.max(12, c.type.sm), goal, hl, null, spans, 'Snapshot A');
+  assert.ok(plan, `${w} x ${h}: the chart fits over its strips`);
   const m = new ProfileMotion(); m.reduce = true; m.aim(goal, plan!, 0); m.tick(0);
-  return { fr: vesselFrame(plan!, m.view(0)!, c, band), plan: plan!, band };
+  const fr = belowFrame(plan!, m.view(0)!, c), top = plan!.h + bracketStrip(plan!.f, spans.length) + GAP_BELOW;
+  return { fr, plan: plan!, top, th: stripHeight(w) };
 }
 const circles = (fr: Frame) => fr.shapes.filter((s): s is Extract<Shape, { k: 'circle' }> => s.k === 'circle');
 const grids = (fr: Frame) => fr.shapes.filter((s): s is GridShape => s.k === 'grid');
 const texts = (fr: Frame) => fr.shapes.filter((s): s is Extract<Shape, { k: 'text' }> => s.k === 'text');
 
-test('the pane draws the slide card chart with the subway band on top, as tall as its box, at the Mac and iPhone 440 sizes, in every look', () => {
+test('the pane draws the slide card chart with the subway strip under the names, as tall as its box, at the Mac and iPhone 440 sizes, in every look', () => {
   for (const look of LOOK_IDS) for (const [, w, h, dev] of SIZES) for (const fp of [HEALTHY, CIRR]) {
-    const { fr, band } = frameAt(fp, w, h, dev, look);
+    const { fr, top, th } = frameAt(fp, w, h, dev, look);
     assert.equal(fr.h, h, 'the band and the strip take their room from the chart: the box keeps its height');
-    assert.equal(band, bandNeed(vesselScale(w)));
+    assert.ok(top + th <= h + 0.5, `strip foot ${top + th} within the box ${h}`);
     // three gut tracks, two liver side tracks, the main line; a stop at each of the eight stations
     assert.equal(grids(fr).length, 6);
     assert.equal(circles(fr).length, 8);
     for (const g of grids(fr)) for (let i = 0; i < g.xs.length; i++) {
       assert.ok(g.xs[i]! >= -2 && g.xs[i]! <= w + 0.5, `x ${g.xs[i]} inside the box`);
-      for (let j = 0; j < g.rows; j++) { const y = g.ys[i * g.rows + j]!; assert.ok(y >= NAME_ROOM && y <= band, `y ${y} inside the band, under the names`); }
+      for (let j = 0; j < g.rows; j++) { const y = g.ys[i * g.rows + j]!; assert.ok(y >= top && y <= top + th, `y ${y} inside the strip under the names`); }
     }
-    for (const c of circles(fr)) assert.ok(c.cy - c.r >= NAME_ROOM && c.cy + c.r <= band && c.fill && c.pen, 'a ringed stop inside the band');
+    for (const c of circles(fr)) assert.ok(c.cy - c.r >= top && c.cy + c.r <= top + th && c.fill && c.pen, 'a ringed stop inside the strip');
     // the right atrium is the end of the line: its ring the largest
     const cs = circles(fr);
     assert.ok(cs[7]!.r > cs[0]!.r);
   }
 });
 
-test('no red block; the HVPG, EUS-PPG and PPG brackets stand in a strip right under the band, over the plot, PPG lowest', () => {
+test('no red block; the HVPG, EUS-PPG and PPG brackets stand between the plot and the x axis, PPG lowest; the names and the strip under the axis', () => {
   for (const [, w, h, dev] of SIZES) for (const fp of [HEALTHY, CIRR]) {
-    const { fr, plan, band } = frameAt(fp, w, h, dev, 'black');
+    const { fr, plan, top } = frameAt(fp, w, h, dev, 'black');
     assert.equal(fr.shapes.filter((s) => s.k === 'clip').length, 1, 'one clip, the panel: no hatched block');
-    const strip = stripOf(plan), plotTop = band + strip - (plan as unknown as { lift: number }).lift + plan.G.T;
-    assert.ok(strip > 0);
+    const strip = bracketStrip(plan.f, 3), foot = plan.G.B, axis = foot + strip;
     const ys = ['HVPG ', 'EUS-PPG ', 'PPG '].map((name) => {
       const t = texts(fr).find((s) => s.s === name);
       assert.ok(t, `${name.trim()} is drawn`);
-      assert.ok(t!.y > band && t!.y < band + strip + 2, `${name.trim()} in the strip under the band (${t!.y.toFixed(1)}, band ${band}, strip ${strip})`);
-      assert.ok(t!.y < plotTop, `${name.trim()} over the plot`);
+      assert.ok(t!.y > foot && t!.y < axis, `${name.trim()} between the plot's foot ${foot} and the axis ${axis} (${t!.y.toFixed(1)})`);
       return t!.y;
     });
     assert.ok(ys[0]! < ys[1]! && ys[1]! < ys[2]!, 'HVPG, then EUS-PPG, then PPG');
-    // one panel: the clip and the zones' tints start at the band's top, and the zone names stand in the band
+    // the x axis moved to the strip's foot; the station names under it; the circuit strip under the names
+    const ax = fr.shapes.find((s) => s.k === 'line' && Math.abs(s.y1 - axis) < 0.5);
+    assert.ok(ax, 'the x axis stands under the brackets');
+    const gut = texts(fr).find((s) => s.s === 'Gut')!, ra = texts(fr).find((s) => s.s === 'RA')!;
+    assert.ok(gut.y > axis && ra.y > axis && gut.y < top, 'the names stand under the axis and over the strip');
+    // one panel: the clip and the zones' tints reach from the top to the foot, and the zone names stand at the top
     const clip = fr.shapes.find((s) => s.k === 'clip') as Extract<Shape, { k: 'clip' }>;
     assert.equal(clip.y, 0);
+    assert.equal(clip.y + clip.h, h);
     const zones = texts(fr).filter((s) => /^(PRE|INTRA|POST)/.test(s.s));
     assert.equal(zones.length, 3);
-    for (const z of zones) assert.ok(z.y > 0 && z.y < NAME_ROOM, `${z.s} at ${z.y}`);
+    for (const z of zones) assert.ok(z.y > 0 && z.y < foot - strip, `${z.s} at ${z.y}`);
+    const circ = circles(fr);
+    for (const x of circ) assert.ok(x.cy > gut.y, 'the stops stand under the names');
   }
 });
 

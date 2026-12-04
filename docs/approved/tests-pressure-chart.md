@@ -18,6 +18,15 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - 4 Dec, 7:00 AM, on the NCPH talk's slide 10 (HVPG 3.4, EUS-PPG 15.0 red, PPG 15.7 amber): "We talked about this. PPG should be red here cuz it's high". The PPG is red from 10 on its own number, wherever it is rated (engine PPG_CUTS red 10).
   Everywhere (4 Dec, holistic rule): the patient menu's PPG chip reads the same rule (`spanRate`, umenu-logic.ts chipsOf), red beside an HVPG chip in CSPH, amber past 6 otherwise, never red on its own (Q11).
 
+- **4 Dec 2026, 9:46 AM:** "can you mock placing the circuit figure below the graph/x axis?"; 9:52 AM: "below the x axis and the brackets with HVPG PPG etc go between the figure and the x axis"; 9:57 AM picked "1" (the strip under the Gut to RA names).
+  Reference pictures of the built order: `tests-pressure-chart-below-mac.png` and `tests-pressure-chart-below-iphone-440.png` (mocks in `/mnt/project-files/reviews/2026-12-04-circuit-below/`).
+
+## CURRENT ORDER (4 Dec 2026, supersedes the "strip under the band" and "subway band on top" traits below)
+Down the one panel: zone names (PRE, INTRA, POST) at the top; the plot; the HVPG / EUS-PPG / PPG brackets in a strip between the plot's foot and the x axis (HVPG, EUS-PPG, PPG top to bottom, same
+colours and rules); the x axis; the Gut to RA names; the "sinusoidal" bracket; the subway line (unchanged: gut feeders, three liver tracks, round stops, larger RA ring, pressure colours) last, nodes in the names' columns.
+The zone tints run unbroken from the panel's top to its foot, behind the names and the line. The pane's height is unchanged; the plot is about 25 px taller than with the band on top. Built in `planBelow` / `belowFrame` (src/ui/charts/profile/inside.ts); test `tests/tests-pressure-vessel.test.ts`.
+Rejected the same day: option 2 (names under the nodes, the line between the axis and the names). Replaced: the band on top (eaf36059, round 12 V1, `vesselFrame`).
+
 ## Traits
 - **The chart is the slide card's Gut to Heart chart** (`src/ui/charts/profile/`, its sheet `gut-to-heart.md`): eight stations with whole numbers, PRE / INTRA / POST zones, the
   "sinusoidal" bracket under the names, the healthy line dashed, no "mmHg" axis numbers.

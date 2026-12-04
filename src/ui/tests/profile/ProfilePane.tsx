@@ -1,5 +1,6 @@
 // Tests > Pressure > Along the circuit (Mohammad, 3 Dec 2026: D, then the subway band, round 12 V1, docs/approved/tests-pressure-chart.md): the slide card's Gut to Heart chart,
-// no red block, under the subway band in the same panel with the HVPG, EUS-PPG and PPG brackets right under the band, and one line of note above. The numbers follow the model on the slide card's
+// no red block, with the HVPG, EUS-PPG and PPG brackets between the plot and the x axis and the subway strip under the names (his "1", 4 Dec),
+// one panel, and one line of note above. The numbers follow the model on the slide card's
 // own motion (glide.ts): each new state is aimed at, and the shown numbers, the vessel's colours and the brackets ease to it frame by frame.
 // A box too short for the slide card's chart (a paired pane) keeps the 2D copy's compact chart (model.ts), which also writes the words a screen reader gets.
 import { useEffect, useRef, useState } from 'react';
@@ -20,7 +21,8 @@ import { spansNow } from './spans.ts';
 import { fpFromFrame, profileInputs } from '../../charts/profile/data.ts';
 import { fitType, type Fp, type ProfilePlan } from '../../charts/profile/model.ts';
 import { ProfileMotion } from '../../charts/profile/glide.ts';
-import { planInside, vesselFrame, bandHeight } from '../../charts/profile/inside.ts';
+import { planInside, planBelow, belowFrame } from '../../charts/profile/inside.ts';
+import { profileFrame as chartFrame } from '../../charts/profile/frame.ts';
 
 type M = Record<string, number | undefined>;
 
@@ -60,7 +62,7 @@ export function ProfilePane({ plot }: PaneProps) {
   const lock = useRef(newLock());
   const motion = useRef<ProfileMotion | null>(null);
   if (!motion.current) motion.current = new ProfileMotion();
-  const plan = useRef<{ p: ProfilePlan; band: number } | null>(null), planKey = useRef('');
+  const plan = useRef<{ p: ProfilePlan; below: boolean } | null>(null), planKey = useRef('');
   const loop = useRef<{ off(): void; hold: { release(): void } } | null>(null);
   const last = useRef('');
   const snap = useCompare((s) => s.snap);
@@ -70,7 +72,7 @@ export function ProfilePane({ plot }: PaneProps) {
 
   const frameNow = (c: ChartCtx, now: number): Frame | null => {
     const pl = plan.current, v = motion.current!.view(now);
-    return pl && v ? vesselFrame(pl.p, v, c, pl.band) : null;
+    return pl && v ? (pl.below ? belowFrame(pl.p, v, c) : chartFrame(pl.p, { ...v, blk: v.blk.map(() => 0), pills: null, pillA: 0 }, c)) : null;
   };
   const stop = () => { loop.current?.off(); loop.current?.hold.release(); loop.current = null; };
   const kick = () => {
@@ -91,15 +93,15 @@ export function ProfilePane({ plot }: PaneProps) {
     if (!inp) { plan.current = null; planKey.current = ''; return { frame: { w: c.w, h, shapes: [], label: 'Pressure profile' }, still: true }; }
     const spans = spansNow(hidden), f0 = Math.max(12, c.type.sm), m = motion.current!, now = clock.now();
     m.reduce = !!c.still;
-    let band = bandHeight(c.w, h), f = fitType(c.w, h - band, f0);
+    let below = true, f = f0;
     const key = [c.w, h, spans.map(([k, n]) => k + n).join(), inp.goal.v.join(), inp.goal.hvpg, inp.goal.ppg, inp.goal.top, inp.hl?.v.join() ?? '', inp.bf?.v.join() ?? ''].join('|');
     if (key !== planKey.current) {
-      let p = planInside(c.w, h - band, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME, true);
-      // (no room for the band and the chart: the chart alone; no room for that either: the compact chart)
-      if (!p) { band = 0; f = fitType(c.w, h, f0); p = planInside(c.w, h, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME); }
+      let p = planBelow(c.w, h, f0, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME);
+      // (no room for the strips under the plot: the chart alone; no room for that either: the compact chart)
+      if (!p) { below = false; f = fitType(c.w, h, f0); p = planInside(c.w, h, f, inp.goal, inp.hl, inp.bf, spans, SNAP_NAME); }
       if (!p || !old) { plan.current = null; planKey.current = ''; stop(); return { frame: old ? profileFrame(old, { w: c.w, h, pal: c.pal }, lock.current).frame : { w: c.w, h, shapes: [], label: '' }, still: false }; }
       planKey.current = key;
-      plan.current = { p, band };
+      plan.current = { p, below };
       m.aim(inp.goal, p, now);
       m.tick(now);
       kick();
