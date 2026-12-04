@@ -57,13 +57,16 @@ test('every slide the rule takes over carries the pressure ladder, and no tile t
   for (const key of got) {
     const [d, id] = key.split('/') as [string, string];
     // (the slide before the rule: the copy with the controls' changes laid on, decks/overlay/controls.ts, which come first)
-    const was = amendControls(await rawOf(d)).slides.find((s) => s.id === id)!, now = (await loadSource(d)).slides.find((s) => s.id === id)!;
+    const was = amendControls(await rawOf(d)).slides.find((s) => s.id === id)!, laid = (await loadSource(d)).slides, now = laid.find((s) => s.id === id)!;
+    // (a slide cut in two for its words, SPLIT_PAGES in decks/overlay.ts, says its line across the parts: the parts together are the line it had)
+    const parts = [now, ...laid.filter((s) => new RegExp(`^${id}-\\d+$`).test(s.id))];
     assert.equal(now.tool?.kind, 'profile', `${key}: the ladder`);
     for (const k of (now.tiles as string[] | undefined) ?? []) assert.ok(!PRINTS.includes(k), `${key}: tile ${k} is a reading the ladder prints`);
     // (every tile that is not one the ladder prints stays, in its order: the flow, the sinusoid's own pressure)
     assert.deepEqual(now.tiles ?? [], (was.tiles as string[]).filter((k) => !PRINTS.includes(k)), `${key}: the header keeps the tiles the ladder does not print`);
     // (everything else of the slide is as it was: its words, its camera, its controls, its key readings; a 3D field the slide overlay adds, its frame, stands beside them)
-    for (const [k, v] of Object.entries(was)) if (!['tiles', 'data'].includes(k)) assert.deepEqual((now as Record<string, unknown>)[k], v, `${key}: only its data card changed (${k})`);
+    if (parts.length > 1) assert.equal(parts.map((s) => s.line).join(' '), was.line, `${key}: its parts say its line`);
+    for (const [k, v] of Object.entries(was)) if (!['tiles', 'data', ...(parts.length > 1 ? ['line'] : [])].includes(k)) assert.deepEqual((parts.find((s) => k in s) as Record<string, unknown> | undefined)?.[k], v, `${key}: only its data card changed (${k})`);
     assert.deepEqual(controlsOf(now), controlsOf(was), `${key}: its controls (the what-if slider) are the same`);
   }
 });

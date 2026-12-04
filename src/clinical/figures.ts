@@ -118,14 +118,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥3 mg/dL(?![\\w/])"],
   },
-  "bilirubin.gt-3-mgdl": {
-    text: ">3 mg/dL", value: 3, unit: "mg/dL",
-    means: "Read in the talks as: “protein ascites, and advanced liver failure (Child–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/d”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>3 mg/dL(?![\\w/])"],
-  },
   "bilirubin.lt-1-mgdl": {
     text: "<1 mg/dL", value: 1, unit: "mg/dL",
     means: "Read in the talks as: “creen with EGD at diagnosis unless the SSM is … with a bilirubin <1 mg/dL (8.46, 8.47)., ask: [ LSM 6 kPa with l”.",
@@ -197,22 +189,6 @@ export const FIGURES = {
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥1\\.2 mg/dL(?![\\w/])"],
-  },
-  "creatinine.gt-1p2-mgdl": {
-    text: ">1.2 mg/dL", value: 1.2, unit: "mg/dL",
-    means: "Read in the talks as: “d–Pugh score >9 with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the tria”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>1\\.2 mg/dL(?![\\w/])"],
-  },
-  "bun.gt-25-mgdl": {
-    text: ">25 mg/dL", value: 25, unit: "mg/dL",
-    means: "Read in the talks as: “with bilirubin >3 mg/dL) or impaired renal function (creatinine >1.2 mg/dL, BUN >25 mg/dL or sodium <130 mEq/L); in the trial behind this,”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>25 mg/dL(?![\\w/])"],
   },
   "creatinine.lt-3-mgdl": {
     text: "<3 mg/dL", value: 3, unit: "mg/dL",
@@ -390,15 +366,6 @@ export const FIGURES = {
     note: 'Owner ruling Q12, 3 Dec 2026: the response rule is one shared token, {fact:nsbb.response}. Delete this fact when no talk reads it.',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10%(?![\\w/])"],
-  },
-  "fall.ormore-20-pct": {
-    text: "20%", value: 20, unit: "%",
-    means: "Read in the talks as: “Baveno VIII Table 3); after a bleed, in secondary prophylaxis, the fall must be 20% or more. Carvedilol lies below propranolol all th”.",
-    source: { doc: "Baveno VI", ref: "the HVPG response to an NSBB after a bleed", quote: null },
-    check: 'unchecked',
-    note: 'Owner ruling Q12, 3 Dec 2026: one rule after a bleed too, {fact:nsbb.response}; the 20% rule is no longer taught. Delete this fact when no talk reads it.',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])20% or more\\b"],
   },
   "fall.under-20-pct": {
     text: "20%", value: 20, unit: "%",

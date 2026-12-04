@@ -193,13 +193,15 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
      "label": "Buffer off",
      "params": {
       "habrStrength": 0
-     }
+     },
+     "title": "Without the buffer, hepatic blood flow falls much further",
+     "line": "Hepatic arterial flow adjusts to portal flow, never the reverse. With the buffer switched off, impossible in a patient, sinusoidal flow falls to {liver} of normal."
     }
    ],
    "kicker": "The arterial buffer",
    "site": "pre",
    "title": "Without the buffer, hepatic blood flow falls much further",
-   "line": "Hepatic arterial flow adjusts to portal flow, never the reverse. With the buffer switched off, impossible in a patient, sinusoidal flow falls to about 44% of normal.",
+   "line": "Hepatic arterial flow adjusts to portal flow, never the reverse. With the buffer on, sinusoidal flow is {liver} of normal.",
    "notes": "Portal flow is not regulated by the liver; it is set by the splanchnic (mesenteric and splenic) arterioles. On the figure the hepatic artery and the sinusoids narrow when the buffer is off.",
    "ask": [
     "Why does the same thrombus reduce sinusoidal flow far more with the buffer off?",
@@ -372,7 +374,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "pre",
    "title": "Without the buffer, hepatic blood flow falls below half of normal",
-   "line": "With the portal vein occluded, the buffer maintains {liver} of normal sinusoidal flow. Without it, sinusoidal flow would fall to about 44%, below half of normal.",
+   "line": "With the portal vein occluded, the buffer maintains {liver} of normal sinusoidal flow. Without it, sinusoidal flow would fall below half of normal.",
    "notes": "Each point is a normal liver with thrombus filling more of the portal vein lumen. Both lines barely change until the thrombus fills about half the lumen. With the buffer switched off in the model, the fall is nearly three times as large (20 points against 55). The lines end at the values of the patient on the clot slide, whose collaterals carry a little portal blood; a normal liver with the vein closed would keep 71% and 38%. Because of the buffer, acute portal vein thrombosis rarely causes hepatic infarction, while hepatic artery thrombosis, which nothing buffers, does more harm. (Iranpour 2016: hepatic artery flow and velocity rise when portal flow falls. Baveno VIII, AASLD 2024 and EASL 2025 do not give these numbers.)",
    "ask": [
     "Why is most hepatic blood flow preserved in acute portal vein thrombosis?",

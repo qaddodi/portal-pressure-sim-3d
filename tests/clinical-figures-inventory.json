@@ -440,6 +440,7 @@
    "teaching | fallen from | 18 to 12 mmHg",
    "trial | to about | 2 years",
    "model | diuretics for | 60 days",
+   "model | is at | 60 days",
    "teaching | is at | 60 days",
    "model | carvedilol is | 7 mmHg"
   ],
@@ -512,6 +513,7 @@
    "teaching | HVPG is | 16 mmHg",
    "teaching | rises toward | 16 mmHg",
    "teaching | weak recommendation | 81%",
+   "trial | … BUN | ≥25 mg/dL",
    "trial | year from | 60%",
    "trial | 60% to | 7%"
   ],
@@ -560,19 +562,17 @@
    "teaching | at about | 40%",
    "case | at about | 50%",
    "case | 50%. At | 65%",
-   "teaching | is the | 65%",
+   "model | is the | 65%",
    "case | fallen to | 25 cm/s"
   ],
   "src/decks/rw/copied/treatment.ts": [
    "teaching | only from | 18 to 17.5 mmHg",
-   "teaching | is about | 3%",
+   "teaching | of about | 3%",
    "trial | occurred in | 16%",
    "trial | 16% versus | 27%",
    "model | by about | 2 mmHg",
    "teaching | to about | 2 mmHg",
    "teaching | … in | 24 hours",
-   "model | by about | 13%",
-   "model | by about | 19%",
    "case | falls from | 16.5 to 15.5 mmHg",
    "case | is a | 6%"
   ],
@@ -582,9 +582,7 @@
    "teaching | 88% to | 95%",
    "case | the last | 3 months",
    "teaching | PVT. Is | 6 months",
-   "case | to about | 44%",
    "case | liver transplant | 10 days",
-   "teaching | to about | 44%",
    "case | would keep | 71%",
    "case | 71% and | 38%"
   ],

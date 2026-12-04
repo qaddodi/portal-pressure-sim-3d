@@ -20,7 +20,6 @@ export const printedBy = (tool: { kind?: unknown } | null | undefined): Readonly
 const LADDER: Tool = { kind: 'profile' };
 const FLUID: Tool = { kind: 'fluid', window: true, forces: true };
 const FLOWS: Tool = { kind: 'flows' };
-const STENT_CURVE: Tool = { kind: 'curve', param: 'tips.d', from: 6, to: 12, step: 1, lines: ['ppg', 'liver'] };
 const PREGNANCY_CURVE: Tool = { kind: 'curve', param: 'gestation', from: 0, to: 40, step: 2, lines: ['varix', 'hvpg'] };
 const VARIX_CURVE: Tool = {
   kind: 'curve', x: 'hvpg', xCuts: [10], cuts: 'ticks', patient: { preset: 'healthy' }, param: 'cirrhosis', from: 0.3, to: 1, step: 0.05, days: 365, lines: ['varix', 'wall'],
@@ -38,10 +37,6 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
   'sites/overview': LADDER,
   // HVPG 12, "In Budd–Chiari the catheter often cannot enter the hepatic veins": the ladder with the gradients' brackets and no HVPG to measure (gradients/bc, sites/post).
   'hvpg/bc': { kind: 'profile', spans: ['hvpg', 'eus', 'ppg'] },
-  // Who should get a TIPS 7 and TIPS complete 10, "how much sinusoidal flow a stent leaves depends on how fibrotic the liver is": the stent-width curve (shunts/wide,
-  // tips-complete/diameter) drawn on this liver; the Less and More buttons move the case off it, above and below.
-  'tips-candidacy/reserve': STENT_CURVE,
-  'tips-complete/liver': STENT_CURVE,
   // Who should get a TIPS 10, "a stent sends more blood to a full atrium": the ladder with the state before the stent drawn faint (shunts/heart, the same claim).
   'tips-candidacy/heart-stent': { kind: 'profile', from: 'heart', fromLabel: 'Before' },
   // TIPS complete 11, the same heart: the ladder; its Before and Stent buttons lift the whole floor (shunts/heart).

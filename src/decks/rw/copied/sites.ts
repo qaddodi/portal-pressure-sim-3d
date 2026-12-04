@@ -341,11 +341,11 @@ const SITES_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "In sinusoidal obstruction syndrome (SOS), the HVPG rises",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
-   "line": "Sinusoidal endothelial injury raises resistance in the sinusoids and central veins, between the wedged and free positions, so the HVPG rises.",
+   "line": "Injured endothelium blocks the outflow of the sinusoids into the central veins. That lies between the wedged and free positions, so the HVPG rises.",
    "notes": "Formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. The model shows an early stage, with an HVPG of about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
    "ask": [
     "Why does the HVPG rise in sinusoidal obstruction syndrome but not in schistosomiasis?",
-    "In sinusoidal obstruction syndrome the resistance is in the sinusoids and central veins, between the wedged and free positions; in schistosomiasis it is in the portal tracts, upstream of them."
+    "In sinusoidal obstruction syndrome the block is where the sinusoids drain into the central veins, between the wedged and free positions; in schistosomiasis it is upstream, in the portal tracts."
    ]
   },
   {
@@ -552,6 +552,7 @@ const SITES_DATA: CopiedDeck = {
    "question": "Which of the six raised the HVPG?",
    "kicker": "How to tell them apart",
    "title": "The biggest pressure drop shows where the resistance is",
+   "line": "Read each ladder from gut to heart: the biggest drop marks the resistance. Only a drop between the wedged and free positions raises the HVPG.",
    "notes": "Read each ladder from left to right. Prehepatic and presinusoidal: the pressure drop is upstream of the sinusoids that the WHVP reflects, so the HVPG is normal and only a direct portal pressure (or the PPG) shows it. Sinusoidal and postsinusoidal: the drop lies inside the HVPG bracket, which is what the HVPG measures. Posthepatic: the drop is downstream of the hepatic vein. Cardiac: there is no focal drop; every pressure is high.",
    "ask": [
     "Which two levels raise the HVPG?",
@@ -601,7 +602,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Each site occupies its own region of the HVPG–PPG plane",
    "line": "Portal vein thrombosis and schistosomiasis raise the PPG and leave the HVPG normal. In Budd–Chiari the HVPG cannot be measured, so it has no point on this plane. Cirrhosis and sinusoidal obstruction syndrome raise both. Right heart failure raises neither.",
-   "notes": "Each point is one patient from this talk, plotted with the HVPG on the x-axis and the PPG on the y-axis, with the app's cut-offs (HVPG 5 and 10 mmHg, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the bleeding risk and the post-TIPS reference for variceal bleeding ({fact:ppg.lt-12-mmhg}, AASLD 2024); it is not a CSPH cut-off. Prehepatic and presinusoidal resistance lies upstream of the wedged position; sinusoidal and postsinusoidal resistance lies inside the HVPG bracket. In right heart failure every pressure is high. (AASLD 2024 Table 1; Baveno VIII Table 3; EASL 2025: the HVPG misses the portal hypertension of portal vein thrombosis and PSVD.)",
+   "notes": "Each point is one patient from this talk, plotted with the HVPG on the x-axis and the PPG on the y-axis, with the app's cut-offs (HVPG 5 and 10 mmHg, PPG 6 and 12 mmHg). The HVPG 10 line marks clinically significant portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more, Baveno VIII and AASLD 2024), and an HVPG to its right is CSPH, whatever the PPG. The PPG 12 line marks the bleeding risk and the post-TIPS reference for variceal bleeding ({fact:ppg.lt-12-mmhg}, AASLD 2024); it is not a CSPH cut-off. Prehepatic and presinusoidal resistance lies upstream of the wedged position; sinusoidal and postsinusoidal resistance lies inside the HVPG bracket. In right heart failure every pressure is high. (AASLD 2024 Table 1; an earlier Baveno statement that Baveno VIII leaves standing; EASL 2025: the HVPG misses the portal hypertension of portal vein thrombosis and PSVD.)",
    "ask": [
     "A patient has varices, an HVPG of 3 mmHg and a PPG of 15 mmHg. Which sites fit?",
     "Prehepatic or presinusoidal (portal vein thrombosis, schistosomiasis)."

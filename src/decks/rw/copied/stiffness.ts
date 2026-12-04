@@ -176,13 +176,12 @@ const STIFFNESS_DATA: CopiedDeck = {
    "key": [
     "plt"
    ],
-   "delta": "fibrosis",
    "kicker": "The spleen and the platelets",
    "site": "sin",
    "title": "Splenomegaly sequesters platelets",
    "vignette": "A 63-year-old woman with MASH cirrhosis and a BMI of 28 has had a lower platelet count at each yearly visit. She feels well and has never had ascites or bleeding.",
    "line": "The thin outline is a normal spleen. Her spleen measures {spleen} and sequesters platelets, which have fallen to {plt}.",
-   "notes": "A falling platelet count is often the first laboratory sign. Splenic congestion and hyperplasia cause splenomegaly; a normal spleen sequesters about a third of circulating platelets and an enlarged one up to about 90%, and reduced hepatic thrombopoietin production adds to the thrombocytopenia. A spleen length >12 to 13 cm and platelets <150,000/µL support portal hypertension. Spleen stiffness measurement (SSM), where available, tracks portal pressure more closely than LSM, including in presinusoidal disease. The tile compares her with the patient with compensated cirrhosis on \"Fibrosis stiffens the liver\".",
+   "notes": "A falling platelet count is often the first laboratory sign. Splenic congestion and hyperplasia cause splenomegaly; a normal spleen sequesters about a third of circulating platelets and an enlarged one up to about 90%, and reduced hepatic thrombopoietin production adds to the thrombocytopenia. A spleen length >12 to 13 cm and platelets <150,000/µL support portal hypertension. Spleen stiffness measurement (SSM), where available, tracks portal pressure more closely than LSM, including in presinusoidal disease.",
    "ask": [
     "Give two reasons the platelet count falls in portal hypertension.",
     "Splenic sequestration in a congested, enlarged spleen, and reduced hepatic thrombopoietin production."
@@ -346,12 +345,12 @@ const STIFFNESS_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "plt"
    ],
    "key": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "plt"
    ],
    "vignette": "A 47-year-old man had hepatitis C diagnosed ten years ago and was never treated. He feels well, drinks no alcohol and has had no ascites or bleeding.",
    "caseQ": "Is CSPH ruled out, ruled in or still open?",
@@ -359,7 +358,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Case 1: CSPH is ruled out",
    "line": "LSM is {lsm}, platelets {plt}: LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules CSPH out. No carvedilol and no screening endoscopy; repeat LSM and platelets in {fact:endoscopy.in-12-months}.",
-   "notes": "Of patients who meet this rule-out, {fact:csphmissed.lt-10-pct} have CSPH. Without CSPH an NSBB is not used to prevent decompensation, and screening endoscopy is spared because the LSM is also {fact:lsm.lt-20-kpa} with that platelet count. An LSM of {fact:lsm.range-10-to-15-kpa} still suggests cACLD, so he stays in follow-up, and the hepatitis C is treated. The etiology matters for the next cases, because the rule-in applies to viral and alcohol-associated disease and to MASLD with a BMI <30. His SSM, on the card, is well under the {fact:ssm.under-40-kpa} that spares screening endoscopy. (Baveno VIII 1.9, 1.15, 1.19.)",
+   "notes": "Of patients who meet this rule-out, {fact:csphmissed.lt-10-pct} have CSPH. Without CSPH an NSBB is not used to prevent decompensation, and screening endoscopy is spared because the LSM is also {fact:lsm.lt-20-kpa} with that platelet count. An LSM of {fact:lsm.range-10-to-15-kpa} still suggests cACLD, so he stays in follow-up, and the hepatitis C is treated. The etiology matters for the next cases, because the rule-in applies to viral and alcohol-associated disease and to MASLD with a BMI <30. His SSM, {ssm}, is well under the {fact:ssm.under-40-kpa} that spares screening endoscopy. (Baveno VIII 1.9, 1.15, 1.19.)",
    "ask": [
     "Does he need screening endoscopy or carvedilol?",
     "Neither. CSPH is ruled out, so repeat LSM and platelets in {fact:interval.in-12-months}."
@@ -381,12 +380,11 @@ const STIFFNESS_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "ssm"
    ],
    "key": [
-    "ssm",
-    "hvpg"
+    "lsm"
    ],
    "vignette": "A 58-year-old woman with alcohol-associated cirrhosis, abstinent for 2 years, has never decompensated and has never had an EGD.",
    "caseQ": "Is CSPH ruled in, and does she need screening endoscopy?",
@@ -394,7 +392,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Case 2: CSPH is ruled in",
    "line": "LSM is {lsm}, meeting the {fact:lsm.rulein|pill} rule: CSPH is ruled in without HVPG measurement. She starts carvedilol, and on carvedilol she needs no screening endoscopy.",
-   "notes": "This rule-in holds in viral or alcohol-associated cirrhosis and in MASLD with a BMI <30. Baveno VIII then recommends an NSBB, preferably carvedilol, to prevent decompensation. Screening endoscopy is skipped because its findings would not change treatment. Her SSM, on the card, is also {fact:ssm.rulein}, which alone establishes CSPH with the 100 Hz probe (1.16c). Continued abstinence remains the most effective treatment of the cause. (Baveno VIII 1.16, 3.15, 3.18.)",
+   "notes": "This rule-in holds in viral or alcohol-associated cirrhosis and in MASLD with a BMI <30. Baveno VIII then recommends an NSBB, preferably carvedilol, to prevent decompensation. Screening endoscopy is skipped because its findings would not change treatment. Her SSM, {ssm}, is also {fact:ssm.rulein}, which alone establishes CSPH with the 100 Hz probe (1.16c). Continued abstinence remains the most effective treatment of the cause. (Baveno VIII 1.16, 3.15, 3.18.)",
    "ask": [
     "Does she need a screening EGD before carvedilol?",
     "No. She takes a nonselective beta-blocker for CSPH, so screening endoscopy would not change her treatment."
@@ -417,12 +415,12 @@ const STIFFNESS_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "plt"
    ],
    "key": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "plt"
    ],
    "vignette": "A 61-year-old man with MASH and type 2 diabetes has a BMI of 27 and no ascites or bleeding. Ultrasound shows a nodular liver and splenomegaly.",
    "caseQ": "Which zone is he in, and what comes next?",
@@ -440,7 +438,7 @@ const STIFFNESS_DATA: CopiedDeck = {
      "text": "ANTICIPATE {fact:anticipate.rulein} or an SSM {fact:ssm.rulein} rules CSPH in (1.14, 1.16), and an SSM {fact:ssm.spare} spares the screening endoscopy (1.19). If none of them decides, re-evaluate in {fact:interval.in-12-months} (1.17)."
     }
    ],
-   "notes": "Between 15 and 25 kPa, or with platelets <150,000/µL, Baveno VIII does not decide on LSM alone. He is not obese, so the rules and the model both apply. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (1.17, weak), and sends to screening endoscopy only a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it (1.19). AASLD 2024 reads the same numbers differently: its rule of five lets CSPH be presumed at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150,000/µL (statement 7), an NSBB, preferably carvedilol, is to be considered for CSPH (statements 12, 14), and a patient who takes one needs no screening endoscopy. The model agrees with AASLD here, as his HVPG on the card shows. His SSM, on the card, lies between the two spleen cut-offs: too high to spare endoscopy (1.19) and too low to establish CSPH (1.16c), which is why he remains indeterminate. Most centers do not need HVPG measurement for this decision. (Baveno VIII 1.16, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.)",
+   "notes": "Between 15 and 25 kPa, or with platelets <150,000/µL, Baveno VIII does not decide on LSM alone. He is not obese, so the rules and the model both apply. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (1.17, weak), and sends to screening endoscopy only a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it (1.19). AASLD 2024 reads the same numbers differently: its rule of five lets CSPH be presumed at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150,000/µL (statement 7), an NSBB, preferably carvedilol, is to be considered for CSPH (statements 12, 14), and a patient who takes one needs no screening endoscopy. The model agrees with AASLD here, as his HVPG of {hvpg} shows. His SSM, {ssm}, lies between the two spleen cut-offs: too high to spare endoscopy (1.19) and too low to establish CSPH (1.16c), which is why he remains indeterminate. Most centers do not need HVPG measurement for this decision. (Baveno VIII 1.16, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.)",
    "ask": [
     "An LSM of 21 kPa with platelets of 99,000/µL: what does Baveno VIII do?",
     "He is indeterminate: re-evaluate in {fact:interval.in-12-months} or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG decides (1.17, 1.19). No beta-blocker is indicated until CSPH is shown."
@@ -462,12 +460,12 @@ const STIFFNESS_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "ssm"
    ],
    "key": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "ssm"
    ],
    "vignette": "A 49-year-old man with MASH and type 2 diabetes has a BMI of 36 and no ascites or bleeding. He has had thrombocytopenia for two years, and ultrasound shows a nodular liver.",
    "caseQ": "Does his LSM rule CSPH in?",
@@ -499,13 +497,13 @@ const STIFFNESS_DATA: CopiedDeck = {
    },
    "data": "tiles",
    "tiles": [
-    "ssm",
-    "hvpg",
-    "spleen"
+    "lsm",
+    "spleen",
+    "ssm"
    ],
    "key": [
-    "ssm",
-    "hvpg"
+    "lsm",
+    "spleen"
    ],
    "vignette": "A 41-year-old man from the Nile Delta was treated for schistosomiasis as a boy. He now has splenomegaly, thrombocytopenia and normal liver tests, and an EGD shows large esophageal varices.",
    "caseQ": "Do the zones apply to him?",
@@ -513,7 +511,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Case 5: the rules do not fit a low LSM",
    "line": "LSM is {lsm}, yet the spleen is {spleen} and the varices are large. A low LSM with portal hypertension points to vascular liver disease, so the zones do not apply.",
-   "notes": "The LSM and platelet rules were derived in cACLD, so first ask whether they apply to this patient. The low-LSM threshold is {fact:lsm.lt-10-kpa}, and the vascular liver diseases include portosinusoidal vascular disorder and schistosomiasis. His HVPG is low because the wedged hepatic venous pressure (WHVP) reflects sinusoidal pressure and the resistance lies upstream of the sinusoids. Portal venous Doppler and imaging come next. His SSM, on the card, is high ({fact:ssm.rulein}) while the LSM stays low. (Baveno VIII 1.6.)",
+   "notes": "The LSM and platelet rules were derived in cACLD, so first ask whether they apply to this patient. The low-LSM threshold is {fact:lsm.lt-10-kpa}, and the vascular liver diseases include portosinusoidal vascular disorder and schistosomiasis. His HVPG is low because the wedged hepatic venous pressure (WHVP) reflects sinusoidal pressure and the resistance lies upstream of the sinusoids. Portal venous Doppler and imaging come next. His SSM, {ssm}, is high ({fact:ssm.rulein}) while the LSM stays low. (Baveno VIII 1.6.)",
    "ask": [
     "Why can the HVPG be normal when the resistance lies in the portal venules?",
     "The WHVP reflects sinusoidal pressure, and the resistance lies upstream, in the portal venules."

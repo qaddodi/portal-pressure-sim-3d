@@ -35,12 +35,13 @@ test('the HVPG slide notes carry the scoped rule-in in both generated copies', (
 
 test('the recompensation quick checks match the teaching slide and Baveno VIII 7.4: Child-Pugh A5 or A6, >6 months tied to cause, ascites and HE, bleeding only if it was the event', () => {
   const t = text('src/decks/rw/copied/recompensation.ts');
-  assert.doesNotMatch(t, /liver function back to Child–Pugh A\.|rebleeding for >6/);
-  for (const needle of ['all three for >6 consecutive months', 'if bleeding was the decompensating event', 'Child–Pugh A5 or A6']) {
+  assert.doesNotMatch(t, /liver function back to Child–Pugh A\.|rebleeding for >6|consecutive months/);
+  // (3 Dec, twelve-prong review: all five criteria of 7.4, the interval read from the fact table, src/clinical/facts.ts)
+  for (const needle of ['for >6 months in a row', 'bleeding was the decompensating event', 'Child–Pugh A5 or A6']) {
     assert.ok(t.split(needle).length - 1 >= 2, `${needle} appears in the check answers and the summary`);
   }
   // (the teaching slide's line gives the >6 months and Child-Pugh A; since 1 Dec its note gives only the rest of the criteria, tests/notes-no-repeats.test.ts)
-  const slide = /"line": "[^"]*the cause, the ascites and the HE criteria must each last >6 consecutive months[^"]*"[\s\S]*?Baveno VIII requires all of the criteria:[^"]*/.exec(t)?.[0] ?? '';
+  const slide = /"line": "[^"]*the cause, ascites, HE and bleeding criteria must each last >6 months[^"]*"[\s\S]*?Baveno VIII requires all of the criteria:[^"]*/.exec(t)?.[0] ?? '';
   assert.match(slide, /Child–Pugh A5 or A6/);
   assert.match(slide, /no clinical HE off lactulose, rifaximin or LOLA/);
 });

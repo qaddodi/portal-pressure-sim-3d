@@ -31,7 +31,7 @@ const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\
 export const QUANTITY = new RegExp(
   '(?<![\\w.,])[<>≥≤]?\\d+(?:[.,]\\d+)?(?:\\s?(?:to|–|-)\\s?\\d+(?:[.,]\\d+)?)?\\s?'
   + '(?:mmHg|kPa|mcg|µg|mg(?:/(?:dL|kg|d|day))?|g/(?:dL|kg|L|day)|g|hours?|days?|weeks?|months?|years?|mL|L|cm/s|%|IU|units?)(?![\\w/])', 'gu');
-/** A reading's brace ({hvpg}, {hvpg@d365}, {hvpg:0}) and a fact token say no number of their own. */
+/** A reading's brace ({hvpg}, {hvpg@y2-hvpg}, {hvpg:0}) and a fact token say no number of their own. */
 const READING_OR_FACT = /\{(?:fact:[\w.-]+(?:\|pill)?|[a-z]\w*(?:[:@][\w-]+)?)\}/g;
 
 function listFiles(dir, out = []) {

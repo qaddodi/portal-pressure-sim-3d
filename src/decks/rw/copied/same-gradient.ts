@@ -253,7 +253,8 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    ],
    "kicker": "Side by side",
    "title": "Four patients, one HVPG, four pressure profiles",
-   "notes": "Read each ladder from the gut at the left to the right atrium at the right. The HVPG bracket, the drop between the wedged and the free hepatic vein positions, is the same size in all four. What differs is the pressure upstream of it: highest in the man with resistance in the portal tracts, a little above the reference in the man with a high inflow, and lowest in the man whose portal blood leaves through the shunt.",
+   "line": "The HVPG bracket is the same in all four. Upstream it differs: highest with resistance in the portal tracts, lowest when a shunt drains the blood.",
+   "notes": "Read each ladder from the gut at the left to the right atrium at the right. The HVPG bracket is the drop between the wedged and the free hepatic vein positions. In the man with a high inflow, the pressure upstream of it sits a little above the reference.",
    "ask": [
     "Which part of the ladder does the HVPG read?",
     "Only the drop between the wedged and the free hepatic vein positions, the sinusoids. Everything upstream of the wedge is outside it."

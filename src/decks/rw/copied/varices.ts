@@ -56,7 +56,7 @@ const VARICES_DATA: CopiedDeck = {
   ],
   [
    "On carvedilol the HVPG falls from 11.1 to 8.5 mmHg. Is the bleeding risk gone?",
-   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg} (either meets the Baveno VIII response for primary prophylaxis), a good response, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
+   "Much lower, not gone: the fall is {fact:nsbb.response.primary} and the HVPG is now {fact:nsbb.response.hvpg}: either meets the response rule, {fact:nsbb.response}, a good response, but varices can still bleed at {fact:pressure.lt-12-mmhg}, so the carvedilol is continued."
   ],
   [
    "What prevents a first variceal bleed in a patient with large varices, and what prevents rebleeding?",
@@ -392,7 +392,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "A beta-blocker or band ligation prevents the first bleed",
-   "line": "For medium or large varices, or small varices with red wale marks or Child–Pugh C, carvedilol or another NSBB prevents the first bleed. Endoscopic band ligation is used when an NSBB cannot be given or is not tolerated.",
+   "line": "For large varices, or small ones with red wale marks or Child–Pugh C, carvedilol or another NSBB prevents the first bleed. Band ligation is used when an NSBB is contraindicated or not tolerated.",
    "notes": "Carvedilol is the preferred NSBB (Baveno VIII; AASLD 2024).",
    "ask": [
     "Which treatments prevent the first variceal bleed?",
@@ -421,7 +421,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "After a bleed, an NSBB with band ligation prevents rebleeding",
-   "line": "After a variceal bleed the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
+   "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within {fact:tips.window.max}, ideally 24, is advised (Baveno VIII).",
    "notes": "This is secondary prophylaxis (Baveno VIII; AASLD 2024).",
    "ask": [
     "How is a second variceal bleed prevented?",
@@ -462,7 +462,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "Carvedilol at CSPH prevents decompensation, not only bleeds",
-   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers HVPG from {hvpg@collat} to {hvpg}; in primary prophylaxis a fall of {fact:nsbb.response.primary} is a response.",
+   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers the HVPG to {hvpg}; a response is {fact:nsbb.response}.",
    "notes": "This is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH (3.15), and a patient who takes one needs no screening endoscopy, because what it finds would not change treatment (3.18). Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if the systolic blood pressure stays {fact:pressure.gt-90-mmhg}. Below the CSPH threshold an NSBB has no such benefit and is not used for it. The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate. A beta-blocker does not shrink varices within days, so the varix is not shown here; in the model it follows the pressure at once.",
    "ask": [
     "A man with compensated cirrhosis has CSPH and only small varices. Does he need an NSBB?",
@@ -666,7 +666,7 @@ const VARICES_DATA: CopiedDeck = {
    "notes": "Read from top to bottom. No varices are expected before CSPH, and the first ones are small. In the natural-history studies AASLD 2024 quotes, about 15% of large varices bled within a year. Red wale marks and a higher Child–Pugh class raise the risk further.",
    "ask": [
     "Which varices count as high risk?",
-    "Medium or large varices, and varices of any size with red wale marks or in a patient with Child–Pugh C cirrhosis."
+    "Large varices, and varices of any size with red wale marks or in a patient with Child–Pugh C cirrhosis."
    ]
   }
  ],

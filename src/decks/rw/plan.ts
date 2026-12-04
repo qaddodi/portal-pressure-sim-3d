@@ -37,7 +37,8 @@ export interface RwDeck {
 }
 
 /** Words of a 2D deck that 3D states otherwise, each keyed by the exact 2D text. A test fails when the 2D text changes (so the entry is reviewed and dropped), and nothing else is retyped here.
- *  21 Nov (owner's rule: Baveno VIII only): the NSBB response is a fall of ≥10% or to ≤12 mmHg (Baveno VIII Table 3, as the Next-bleed deck says it); 2D's check read ">10% and to <12". */
+ *  21 Nov (owner's rule: Baveno VIII only): the NSBB response is a fall of ≥10% or to ≤12 mmHg
+ *  (fact nsbb.response: Baveno VI, still valid under Baveno VIII; owner ruling Q12); 2D's check read ">10% and to <12". */
 export const WORD_FIXES: Record<string, string> = {
 };
 const said = (t: string): string => WORD_FIXES[t] ?? t;

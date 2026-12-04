@@ -39,7 +39,7 @@ export const ASKED: Record<string, readonly string[]> = {
   prehepatic: ['cath', 'liver', 'gradients'],
   'same-gradient': ['up', 'flow', 'cost'],
   sites: ['pvt', 'presin', 'cardiac'],
-  'ten-years': ['d365', 'bleed', 'tips-recomp'],
+  'ten-years': ['y2-hvpg', 'bleed', 'tips-recomp'],
   tipping: ['injury', 'infection', 'antibiotic'],
   'tips-doppler': ['before', 'narrow', 'warn'],
   treatment: ['target', 'vs', 'relation'],

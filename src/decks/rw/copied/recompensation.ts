@@ -24,11 +24,11 @@ const RECOMPENSATION_DATA: CopiedDeck = {
   ],
   [
    "When has a patient recompensated under Baveno VIII?",
-   "The cause is removed, controlled or suppressed; there is no ascites on imaging off diuretics and no clinical HE off HE therapy (lactulose, rifaximin or LOLA), all three for >6 consecutive months (diuretics or HE therapy given for another indication do not count against this); if bleeding was the decompensating event, there is no recurrent variceal bleeding (carvedilol or an NSBB may be continued); and liver function is consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
+   "The cause is removed, controlled or suppressed; there is no ascites on imaging off diuretics and no clinical HE off HE therapy (lactulose, rifaximin or LOLA), if bleeding was the decompensating event, there is no recurrent variceal bleeding (carvedilol or an NSBB may be continued); these hold for {fact:interval.gt-6-months} in a row (diuretics or HE therapy given for another indication do not count against this); and liver function is consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
   ],
   [
    "A year after he stops drinking, the HVPG has fallen from 18 to 12 mmHg and the serum albumin has risen. Has he recompensated?",
-   "Not on the numbers alone. The cause must be controlled, and he needs no ascites off diuretics and no clinical HE off HE therapy for >6 consecutive months, no recurrent variceal bleeding if bleeding was a decompensating event, and liver function consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
+   "Not on the numbers alone. The cause must be controlled, and he needs no ascites off diuretics and no clinical HE off HE therapy , no recurrent variceal bleeding if bleeding was a decompensating event, all for {fact:interval.gt-6-months} in a row, and liver function consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
   ]
  ],
  "summary": "One patient over two years: CSPH, the first ascites, diuretics, then removal of the cause and recompensation. The portal pressure falls, but recompensation is not a cure.",
@@ -80,7 +80,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "He is at the second of four stages",
    "line": "An HVPG of {hvpg} is {fact:csph.hvpg|pill}: compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the way back.",
-   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics and no HE off treatment for >6 consecutive months, no rebleeding if bleeding was a decompensating event, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
+   "notes": "Source: Baveno VIII Fig. 2, 3.1 to 3.3, 4.1, 7.4. Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH (3.2). Other markers place a patient in the second stage too: a liver stiffness measurement (LSM) {fact:lsm.ge-25-kpa} (only in viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; the stiffness pathway covers other cases), varices or portosystemic collaterals. The first decompensation is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (3.3); further decompensation, the fourth stage, is a second decompensating event (ascites, bleeding, OHE or jaundice) or, after a first ascites, ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE (4.1). Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics, no HE off treatment and no rebleeding if bleeding was a decompensating event, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6 (7.4). The next slides take him down to the third and back.",
    "ask": [
     "What separates the two stages of compensated cirrhosis?",
     "Whether clinically significant portal hypertension (CSPH) is present: an HVPG {fact:csph.hvpg}, or an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals (Baveno VIII 3.2)."
@@ -168,7 +168,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Sodium restriction and diuretics control the ascites",
    "line": "Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc} in a month.",
-   "notes": "Moderate sodium restriction means about {fact:sodium.dose-2-gday} of sodium ({fact:sodium.dose-5-g} of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of {fact:drug.dose-400-mgday} of spironolactone and {fact:spironolactone.dose-160-mgday} of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or AKI develops, and restarting it when these resolve.",
+   "notes": "Moderate sodium restriction means about {fact:sodium.dose-2-gday} of sodium ({fact:sodium.dose-5-g} of salt), and this regimen treats grade 2 ascites; the doses are increased stepwise to a maximum of {fact:drug.dose-400-mgday} of spironolactone and {fact:spironolactone.dose-160-mgday} of furosemide. Weight loss should not exceed about 0.5 kg/day without peripheral edema. Monitor the serum sodium, potassium and creatinine. An NSBB, preferably carvedilol, is also advised with ascites and varices, but this case leaves it out. Baveno VIII advises dose reduction or discontinuation when the systolic pressure stays {fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or HRS-AKI develops, and restarting it when these resolve.",
    "ask": [
     "What are the maximum daily doses of spironolactone and furosemide?",
     "{fact:furosemide.dose-400-mg} of spironolactone and {fact:spironolactone.dose-160-mg} of furosemide."
@@ -261,7 +261,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Baveno VIII criteria for recompensation",
-   "line": "He is off diuretics, and ascites has not recurred on imaging. With the cause removed and Child–Pugh A5 or A6, the cause, the ascites and the HE criteria must each last >6 consecutive months for recompensation.",
+   "line": "He is off diuretics, and ascites has not recurred on imaging. With the cause removed and Child–Pugh A5 or A6, the cause, ascites, HE and bleeding criteria must each last {fact:interval.gt-6-months} for recompensation.",
    "notes": "Source: Baveno VIII 7.4. Baveno VIII requires all of the criteria: the cause removed, controlled or suppressed; no clinical HE off lactulose, rifaximin or LOLA; and, after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued). Recompensation means the disease behaves as compensated cirrhosis again; it is not a cure. The cirrhosis persists and still needs follow-up every {fact:followup.every-6-months} with hepatocellular carcinoma (HCC) surveillance and, while CSPH persists, the NSBB. If the cause recurs, decompensation can follow.",
    "ask": [
     "After recompensation, does HCC surveillance stop?",
@@ -289,10 +289,10 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Two of three criteria are met: not yet recompensated",
    "line": "He is abstinent and his serum albumin is {salb}. He has been off diuretics for 60 days; once that lasts {fact:interval.gt-6-months}, the card reads Recompensated.",
-   "notes": "Source: Baveno VIII 7.4, Fig. 2. The card groups the 7.4 criteria in three, and all are needed. First, the cause is removed, controlled or suppressed. Second, no ascites on imaging off diuretics, no clinical HE off lactulose, rifaximin or LOLA and, after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued), for >6 consecutive months. Third, liver function back to Child–Pugh A5 or A6. The first and third are met here, and the second is not yet. The model gives the albumin; the Child–Pugh score is the case's. The term applies to a patient who has decompensated (7.1), as he has, and it is not cirrhosis regression (7.2).",
+   "notes": "Source: Baveno VIII 7.4, Fig. 2. All five criteria of 7.4 are needed: the cause removed, controlled or suppressed; no ascites on imaging off diuretics; no clinical HE off lactulose, rifaximin or LOLA; after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued); the first four held for {fact:interval.gt-6-months} in a row; and liver function back to Child–Pugh A5 or A6. Each is met here except the time: he is at 60 days. The model gives the albumin; the Child–Pugh score is the case's. The term applies to a patient who has decompensated (7.1), as he has, and it is not cirrhosis regression (7.2).",
    "ask": [
     "Which criterion is still open for him?",
-    "The duration: no ascites off diuretics, no HE off lactulose or rifaximin and no rebleeding must last >6 consecutive months, and he is at 60 days."
+    "The duration: no ascites off diuretics, no HE off lactulose or rifaximin and no rebleeding must last {fact:interval.gt-6-months} in a row, and he is at 60 days."
    ]
   },
   {
@@ -348,7 +348,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Recompensating, but CSPH has not resolved",
-   "line": "Stopping carvedilol requires confirmed resolution of CSPH. His HVPG is {hvpg} ({fact:csph.hvpg|pill}), and his liver stiffness is {lsm}: CSPH persists, so carvedilol is indicated.",
+   "line": "Stopping carvedilol needs CSPH to have resolved. His HVPG is {hvpg} ({fact:csph.hvpg|pill}): CSPH persists, so carvedilol is indicated. His stiffness of {lsm} makes CSPH likely, not certain.",
    "notes": "Source: Baveno VIII 7.15 to 7.19. CSPH may resolve over time in a recompensated patient (7.15); the rule on stopping carvedilol is 7.18 (weak). Resolution is confirmed by an HVPG {fact:hvpg.lt-10-mmhg} measured off carvedilol (7.16). Noninvasively, an LSM {fact:lsm.lt-10-kpa}, or {fact:lsm.lt-15-kpa} with a spleen stiffness measurement (SSM) {fact:ssm.lt-25-kpa}, may rule CSPH out, and an LSM {fact:lsm.gt-25-kpa} may rule it in (7.19). Varices and collaterals may stay after CSPH resolves, so they prove nothing either way (7.17). He has never taken carvedilol, so his HVPG is already an off-drug reading. Neither test clears him: his spleen stiffness is {ssm}. The chart that follows shows why the pressure stays high.",
    "ask": [
     "An HVPG measured off carvedilol is 7 mmHg. May the drug be stopped?",
@@ -522,8 +522,8 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "line": "Removing the cause lowered the portal pressure more than any drug. CSPH persists, so he starts a beta-blocker now, and HCC surveillance continues.",
    "notes": "The first decompensation is a turning point, but not always an irreversible one. Treat the ascites and the portal pressure, and above all the cause: a patient who becomes abstinent or achieves viral cure can recompensate.",
    "ask": [
-    "Name the three conditions Baveno VIII sets for recompensation.",
-    "The cause is removed, controlled or suppressed; no ascites on imaging off diuretics and no clinical HE off HE therapy, all three for >6 consecutive months; no recurrent variceal bleeding if bleeding was the decompensating event; and liver function consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
+    "Name the five criteria Baveno VIII sets for recompensation.",
+    "The cause is removed, controlled or suppressed; no ascites on imaging off diuretics and no clinical HE off HE therapy; no recurrent variceal bleeding if bleeding was the decompensating event; these hold for {fact:interval.gt-6-months} in a row; and liver function consistent with Child–Pugh A5 or A6 (Baveno VIII 7.4)."
    ]
   }
  ],

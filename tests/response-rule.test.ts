@@ -1,5 +1,7 @@
 // C2 (owner, 27 Nov 2026): the HVPG response is a fall of >=10% in primary prophylaxis (and the acute IV propranolol test) and >=20% (or an HVPG of 12 mmHg or less) after a bleed.
 // Every slide with a response tile says which use it is, so the tile, the slide's words and its chart are one rule. Node only.
+// 3 Dec (owner, Q12 of the twelve-prong review): a fall of >=10% or an HVPG of 12 mmHg or less is one rule in every talk, printed by the fact nsbb.response; a slide that
+// prints it has named its rule whatever the use, as the 10% tile also passes an HVPG of 12 mmHg or less (ui/cards/ratings.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';
@@ -8,6 +10,10 @@ import { RESPONSE_CUT } from '../src/ui/cards/ratings.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
 import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { factText } from '../src/clinical/facts.ts';
+
+const ONE_RULE = factText('nsbb.response');
+const names = (line: string, cut: number): boolean => line.includes(`≥${cut}%`) || (cut === 10 && line.includes(ONE_RULE));
 
 type Slide = { id: string; line: string; hvpgResp?: unknown; hvpgRule?: keyof typeof RESPONSE_CUT; tool?: { zone?: { fall?: number } } };
 const slideOf = async (key: string): Promise<Slide> => {
@@ -36,9 +42,9 @@ test('a slide names the cut its tile applies: "20%" and "12 mmHg" after a bleed 
   for (const [key, rule] of Object.entries(RESPONSE_RULE)) {
     const { line } = await slideOf(key);
     const cut = RESPONSE_CUT[rule];
-    assert.match(line, new RegExp(`≥${cut}%`), `${key} (${rule}) names ≥${cut}%`);
+    assert.ok(names(line, cut), `${key} (${rule}) names ≥${cut}%`);
     if (rule === 'secondary') assert.match(line, /≤12 mmHg|<=12 mmHg/, `${key} names the 12 mmHg alternative`);
-    if (rule === 'primary') assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);
+    if (rule === 'primary' && !line.includes(ONE_RULE)) assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);
     if (rule === 'acute') assert.match(line, /IV propranolol/, `${key} says it is the IV test`);
   }
 });
@@ -55,5 +61,5 @@ test('the treatment talk\'s chart draws the same zone as its tile (a fall of 10%
   const s = await slideOf('treatment/relation');
   assert.equal(s.tool?.zone?.fall, RESPONSE_CUT.primary);
   assert.doesNotMatch(s.line, /both within the response zone/);
-  assert.match(s.line, /≥10%/);
+  assert.ok(names(s.line, 10), 'the line names the rule');
 });

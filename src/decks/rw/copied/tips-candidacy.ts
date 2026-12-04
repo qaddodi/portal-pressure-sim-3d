@@ -84,7 +84,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A high bilirubin and MELD do not rule out a preemptive TIPS",
    "line": "Place a covered TIPS within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his bilirubin and MELD do not exclude it.",
-   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more at the time of the bleed. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). AASLD 2024 (statement 32) gives the same Child–Pugh criteria. Its text adds that mortality after an early TIPS is high when the MELD score is above 19, but still lower than with standard therapy, and that transplant candidacy is assessed promptly.",
+   "notes": "Baveno VIII 5.31 sets the criteria for a preemptive TIPS after esophageal or GOV1 bleeding: Child–Pugh C 10 to 13, or Child–Pugh B above 7 with active bleeding at the first endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more at the time of the bleed. Acute-on-chronic liver failure, overt encephalopathy and severe alcohol-associated hepatitis are not absolute contraindications either (5.33). AASLD 2024 (statement 32) gives the same Child–Pugh criteria. Its text adds that mortality after a preemptive TIPS is high when the MELD score is above 19, but still lower than with standard therapy, and that transplant candidacy is assessed promptly.",
    "ask": [
     "Which findings do not exclude a preemptive TIPS in a patient who meets the criteria?",
     "Acute-on-chronic liver failure, overt encephalopathy, a high bilirubin, the MELD score and severe alcohol-associated hepatitis (Baveno VIII 5.33)."
@@ -118,7 +118,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "rule": "Baveno VIII 5.31",
     "rows": [
      {
-      "text": "Age: the trials enrolled patients <75",
+      "text": "Age: the trials enrolled patients {fact:tips.preemptive.trial-age}",
       "note": "79",
       "lit": true
      },
@@ -137,11 +137,11 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Preemptive TIPS weighs kidney and heart, not age alone",
-   "line": "She qualifies on Child–Pugh, kidney and heart. Age alone does not exclude a TIPS, but the trials enrolled patients <75, so for now she has carvedilol and banding. Her PPG is {ppg}.",
-   "notes": "Figure 3 of Baveno VIII adds three conditions to the preemptive TIPS of statement 5.31: age under 75, creatinine under {fact:creatinine.under-3-mgdl} and no heart failure. AASLD 2024 notes that the trials of early TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The age limit belongs to the preemptive TIPS and does not follow her into the next decision.",
+   "line": "She qualifies on Child–Pugh, kidney and heart. Age alone does not exclude a TIPS, but the trials enrolled patients {fact:tips.preemptive.trial-age}, so for now she has carvedilol and banding. Her PPG is {ppg}.",
+   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; Baveno VIII sets no age limit (5.31 to 5.33; age above 75 is research question RA5.10). AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The trials' age range belongs to the preemptive TIPS and does not follow her into the next decision.",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
-    "Creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients <75 (Baveno VIII Figure 3)."
+    "Creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients {fact:tips.preemptive.trial-age} (Baveno VIII 5.31 to 5.33 set no age limit)."
    ]
   },
   {
@@ -200,7 +200,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
    "line": "On carvedilol with three bands her PPG is {ppg}; bleeding risk is high at {>=12 mmHg}. The bleed returned, and Baveno VIII 4.13 sets no age limit.",
-   "notes": "Baveno VIII 4.13 is a strong recommendation, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours and a rescue TIPS only after prophylaxis has failed, which is why the same woman is turned down for the first and offered the second.",
+   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours and a rescue TIPS only after prophylaxis has failed, which is why the same woman is turned down for the first and offered the second.",
    "ask": [
     "What is the difference between a rescue and a salvage TIPS?",
     "Rescue: a rebleed despite vasoactive drugs and banding. Salvage: bleeding that drugs and banding do not control."
@@ -286,7 +286,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Ascites",
    "site": "sin",
    "title": "The stent reduces the ascites but bypasses the sinusoids",
-   "line": "Two months on, the ascites is {asc} and the PPG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
+   "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
    "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
    "ask": [
     "What does a TIPS give up to clear ascites?",
@@ -304,6 +304,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "label": "Covered stent",
     "kind": "treat"
    },
+   "tool": {"kind": "curve", "param": "cirrhosis", "from": 0.6, "to": 1, "step": 0.05, "days": 60, "lines": ["liver", "he"]},
    "data": "tiles",
    "tiles": [
     "liver",
@@ -452,7 +453,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "A raised right atrial pressure points to the heart",
    "line": "His right atrial pressure is {ra}, and the portal vein pressure is {pv}. The HVPG of {hvpg} and the PPG of {ppg} are measured against the same raised pressure, so they understate it: congestion, not only sinusoidal resistance, drives the ascites.",
-   "notes": "A raised right atrial pressure lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; here the HVPG is still raised, so the liver is diseased as well as the heart. For the PPG the reason is that the IVC rises with the right atrium. The same constriction is the Constrictive pericarditis patient of the model. Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications after TIPS. None of the guidelines here gives a right atrial pressure above which a TIPS is refused; the tile's rating (above {fact:pressure.above-8-mmhg} is high) is the app's own.",
+   "notes": "A raised right atrial pressure lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; here the HVPG is still raised, so the liver is diseased as well as the heart. For the PPG the reason is that the IVC rises with the right atrium. The same constriction is the Constrictive pericarditis patient of the model. Baveno VIII 6.5 names cardiac failure with encephalopathy as the risk of overshunting, and AASLD 2021 lists cardiopulmonary insufficiency among the risks of complications after TIPS. None of the guidelines here gives a right atrial pressure above which a TIPS is refused; the app's rating of it (high above {fact:pressure.above-8-mmhg}) is its own.",
    "ask": [
     "In ascites, which reading beside the gradients tells you the heart is the cause?",
     "The right atrial pressure: it lifts the free and wedged pressures together, so the gradients stay low while the portal pressure is high."
@@ -597,7 +598,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Age and frailty alone neither indicate nor exclude a TIPS",
    "line": "At 72 he is judged case by case, and frailty alone does not decide. What counts is the whole picture, with TIPS and liver transplant discussed together.",
-   "notes": "Baveno VIII 6.8 covers recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak recommendation). 4.19: sarcopenia and frailty can improve after TIPS but also predict poor outcomes, and they are weighed in the work-up. 4.15: a liver tumor is not an absolute contraindication unless it lies along the TIPS tract. The age under 75 of the preemptive TIPS is a separate rule for a different decision.",
+   "notes": "Baveno VIII 6.8 covers recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak recommendation). 4.19: sarcopenia and frailty can improve after TIPS but also predict poor outcomes, and they are weighed in the work-up. 4.15: a liver tumor is not an absolute contraindication unless it lies along the TIPS tract. The preemptive TIPS trials' age range ({fact:tips.preemptive.trial-age}) belongs to a different decision, and Baveno VIII sets no age limit.",
    "ask": [
     "Do an age ≥70 and frailty exclude a TIPS for refractory ascites?",
     "No. Age is judged case by case (6.8) and frailty alone neither indicates nor excludes it (4.19)."

@@ -372,7 +372,6 @@ export const RENAMED = {
   'spironolactone.dose-160-mgday': 'furosemide.max-160-mgday',   // it is the furosemide dose
   'furosemide.dose-400-mg': 'spironolactone.max-400-mg',          // it is the spironolactone dose
   'furosemide.dose-2-gday': 'sodium.restrict-2-gday',             // it is the sodium restriction
-  'creatinine.gt-25-mgdl': 'bun.gt-25-mgdl',                      // it is the BUN
   'protein.range-7-to-9-gdl': 'hemoglobin.range-7-to-9-gdl',      // hemoglobin, not protein
   'protein.transfusionat-7-gdl': 'hemoglobin.transfusionat-7-gdl',
   'protein.below-9-gdl': 'hemoglobin.below-9-gdl',                // the same fact twice: the hemoglobin key stays
