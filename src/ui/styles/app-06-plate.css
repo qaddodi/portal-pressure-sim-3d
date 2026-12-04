@@ -137,21 +137,14 @@
    column in front of the balloon in the wedged pressure's colour. Labels are screen-sized pills at the tip. */
 .cath { pointer-events: none; transition: opacity var(--d-surface) var(--ease); }
 /* While the catheter is in, the figure's own readouts are hidden so its labels read clearly. */
-.stage-view #labels { transition: opacity var(--d-surface) var(--ease); }
-.cath-label { position: absolute; left: 0; top: 0; isolation: isolate; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 16px 8px; border: 2px solid transparent; border-radius: 14px; white-space: nowrap;
-  --c: var(--text); --rg: color-mix(in srgb, var(--c) 70%, transparent); --lo: 1;
-  color: var(--text); font: 500 12px var(--font-ui);
-  translate: -50% calc(-100% - 18px + var(--pre, 0px)); transition: translate var(--d-surface) var(--ease); }   /* (--pre: the arrival's rise, cath-pre, eased by translate on the compositor, not by top) */
+.stage-view #labels { transition: opacity var(--d-surface) var(--ease); }   /* (--pre: the arrival's rise, cath-pre, eased by translate on the compositor, not by top) */
 /* The label's drop shadow is its own layer, so it fades as opacity on the compositor (a box-shadow transition repaints every frame; recs 17,
    8 Nov 2026). It covers the label's border box (its 2 px border is outside the padding box an inset is measured from). It stays a plain shadow of the label's box, behind the glass; the states below set its opacity to 0 where they hid the shadow. */
-.cath-label::before { content: ''; position: absolute; inset: -2px; z-index: -2; border-radius: inherit; box-shadow: var(--glass-shadow); opacity: 1; pointer-events: none; transition: opacity var(--d-surface) var(--ease); }
 /* The body is frosted glass like the panels (the data card's tint and blur), drawn by callout.js as one shape: the card and
    its pointer (down to the tip, or up to the wedged vein, for the reading ahead of it) with its 2 px outline.
    The fades run on the label's children, not the label: a faded ancestor would stop the glass seeing the figure behind it. */
-.cath-label > * { opacity: var(--lo); transition: opacity var(--d-surface) var(--ease); }
 /* The callouts keep no drop (19 Nov 2026, the card shadow is for cards): the one glass's lift (--glass-shadow) is cleared here for the label, its glass and its ::before, so a small
    reading is not smudged by a 24 px lift. Remove this rule to give the callouts the lift too. */
-.cath-label { --glass-shadow: none; }
 /* The printed tag (callout.js): the path is stroked 2 px and clipped to its inside, so 1 px shows; the border
    colour carries a fifth of the reading's colour, enough to tell a free tag from a wedged one at the edge without a ring. */   /* (the one glass's edge, 13 Nov 2026; it had a fifth of the reading's colour) */
 /* (Its blur and tint drawn on the GPU under the callout layers instead, glass-gl.js: the outline above stays the DOM's) */
@@ -163,22 +156,11 @@
 .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl] { background: none; }
 @media (prefers-reduced-transparency: reduce) { .has-plate > .sheet-plate { --gl-glass: 0; } }
 /* (The split readings sheet's two cards likewise, its glass being theirs (presenter.js sheetPanes): their borders, edges and shadows the DOM's.) */
-.cath-label[data-at="ahead"] { translate: -50% calc(18px + var(--pre, 0px)); }
-.cath-label[data-at="ahead"].above { translate: -50% calc(-100% - 18px + var(--pre, 0px)); }
 /* (The HVPG catheter's own readings: their side of the point is in their transform, placed and eased with their glass (stage.js
-   cathLabels, cath-pill.js), so a flip glides instead of switching here.) */
-.cath-label small { color: var(--c-ink, var(--c)); font-weight: 600; font-size: 12px; letter-spacing: var(--caps-ls); }
-.cath-label b { font-size: 26px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-ink, var(--c)); }
-.cath-label b + span { color: var(--text-3); font-size: 12px; font-weight: 600; margin-top: -2px; }
-.cath-label.free { --c: var(--tr-hv); --c-ink: var(--tr-hv-ink); }   /* (--c-ink: the colour of the words; --c stays the trace's, for rings and glows) */
-.cath-label.wedge { --c: var(--tr-wedge); --c-ink: var(--tr-wedge-ink); } .cath-label.pv { --c: var(--tr-pv); --c-ink: var(--tr-pv-ink); }   /* (pv: EUS-PPG's portal vein reading) */
-.cath-label.ivc { --c: var(--tr-ivc); --c-ink: var(--tr-ivc-ink); }   /* (ivc: the TIPS gradient's IVC reading) */
-.cath-label.ghost { --lo: .5; }
+   cathLabels, cath-pill.js), so a flip glides instead of switching here.) */   /* (--c-ink: the colour of the words; --c stays the trace's, for rings and glows) */   /* (pv: EUS-PPG's portal vein reading) */   /* (ivc: the TIPS gradient's IVC reading) */
 /* The presenter's measuring sites (PPG: portal vein and IVC), in the tracing colours; one off the free space waits hidden. */
-.cath-label.site { transition: scale var(--d-surface) var(--ease) .35s, translate var(--d-surface) var(--ease); } .cath-label.site::before, .cath-label.site > * { transition: opacity var(--d-surface) var(--ease) .35s; }
 /* One leaving fades out whole and at once (no entrance pause), its glass and shadow with it; the glass is hidden outright only once
    faded (stage.js siteLeave removes it after). */   /* (a leave takes the step below its entrance, on the leaving curve; stage.js siteLeave waits D_SMALL + slack) */
-.cath-label.site.pv { --c: var(--tr-pv); --c-ink: var(--tr-pv-ink); } .cath-label.site.ivc { --c: var(--tr-ivc); --c-ink: var(--tr-ivc-ink); }
 /* The FibroScan probe on the skin over the liver; its shear wave eases out into the right lobe and fades. */
 .scan-probe { --scan: var(--fibroscan); /* the orange of the FibroScan card's readout (ORANGE in fibroscan.js) */ position: absolute; left: 0; top: 0; width: 220px; height: 96px; translate: 0 -50%; transition: opacity var(--d-surface) var(--ease); pointer-events: none; }
 .scan-probe.off { opacity: 0; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; nothing of it is painted by the page) */   /* (its box, for what keeps clear of it: the baseline at y, centred on x) */   /* (the beam's blur kept as drawn: the waves over it change every frame, it does not) */   /* probe and beam turned 45° about the tip, pointing down-right (steeper beside the screen's left edge: stage.js scanPaint) */   /* the probe's own display: the live stiffness, along its 45° axis */
@@ -187,55 +169,17 @@
 /* Where portal blood goes: the share that bypasses the liver as the headline, over one bar split into the liver's share
    (portal pink) and the shunts' (plain, amber from the shunt tile's moderate cut, red from its large one), each share
    named under its end. Fixed sizes (the headline reserves room for 100 %), so the callout never resizes; it stays stacked on phones. */
-.cath-label.site.split, .app.presenting .cath-label.site.split { --c: var(--tr-pv); --sp-c: var(--text-3); --sp-t: var(--text); --leader: var(--text-2); flex-direction: column; align-items: stretch; gap: 3px; padding: 0; border-radius: 0; }
-.cath-label.site.split[data-rate="mid"] { --sp-c: var(--caution); --sp-t: var(--caution-ink); }
-.cath-label.site.split[data-rate="hi"] { --sp-c: var(--danger); --sp-t: var(--danger-ink); }
 /* No card (Mohammad, 17 Nov 2026, "Build D"): the number, a caption and a hairline bar stand on the figure in its own label look (the theme's
    --label-halo under the words), with a 1 px leader to the vein. Its glass is only that leader (callout.js bare), never frosted (stage.js). */
-.cath-label.site.split::before { display: none; }
-.cath-label.site.split small { display: none; }
-.cath-label.site.split b, .app.presenting .cath-label.site.split b { display: flex; flex-direction: column; gap: 2px; font-size: calc(12px * min(var(--label-scale, 1), 1.7)); line-height: 1.2; color: var(--text); }
-.cath-label.site.split .sp-h { width: 12.6em; font-weight: 700; display: flex; align-items: baseline; }
-.cath-label.site.split em { font-style: normal; }
-.cath-label.site.split .sp-n, .cath-label.site.split .sp-pc { font-size: 1.5em; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
-.cath-label.site.split .sp-n { color: var(--sp-t); transition: none; }
-.cath-label.site.split .sp-pc { color: var(--sp-t); -webkit-text-stroke: 4px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.cath-label.site.split .sp-w { margin-left: 4px; font-size: 1em; font-weight: 500; color: var(--text-2); -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.cath-label.site.split .sp-cap { display: flex; align-items: baseline; gap: 6px; font-size: 1em; font-weight: 600; }
-.cath-label.site.split .sp-k { font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); -webkit-text-stroke: 2px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.cath-label.site.split .sp-lt { color: var(--tr-pv-ink); } .cath-label.site.split .sp-st { display: none; }
-.cath-label.site.split .sp-bar { display: flex; gap: 2px; height: 2px; width: 6.4em; margin: 1px 0 0; }
-.cath-label.site.split .sp-bar i { border-radius: 1px; flex-basis: 0; flex-shrink: 1; }
-.cath-label.site.split .sp-l { flex-grow: var(--sp-lf, .5); min-width: var(--sp-lm, 4px); background: var(--tr-pv); }
-.cath-label.site.split .sp-s { flex-grow: var(--sp-sf, .5); min-width: var(--sp-sm, 4px); background: var(--sp-c); transition: none; }
-.cath-label.site.split b + span { display: none; }
 /* The bare callout's leader (callout.js bare): a child that only carries the line's picture, over nothing: never a .cl-glass, so no tint, fill or
    frost rule of the glass reaches it, and it has no background of its own. It fades with the words (--lo, every callout child's opacity). */
-/* A resistor's reading is a faded figure label, not a callout: its name and the ratio on one line, no box. */
-.cath-label.site.res, .app.presenting .cath-label.site.res { --c: var(--text-2); flex-direction: row; align-items: baseline; gap: 5px; padding: 0; background: none; border: 0; box-shadow: none;
-  translate: -50% calc(-100% - 12px); }   /* (no CSS halo: the figure's words are outlined one way, by the GPU label path; review CSS-16, owner 15 Nov 2026) */
-.app .cath-label.site.res.coll { translate: -50% calc(-200% - 18px + var(--pre, 0px)); }
-.app .cath-label.site.res.gut { translate: -50% calc(-300% - 24px + var(--pre, 0px)); }
+/* A resistor's reading is a faded figure label, not a callout: its name and the ratio on one line, no box. */   /* (no CSS halo: the figure's words are outlined one way, by the GPU label path; review CSS-16, owner 15 Nov 2026) */
 /* Under an upright circuit (a phone) the two readings share one line, without the unit, so both clear the data card. */
-.app .cath-label.site.res.low { translate: calc(-100% - 10px) calc(10px + var(--pre, 0px)); } .app .cath-label.site.res.coll.low { translate: 10px calc(10px + var(--pre, 0px)); } .app .cath-label.site.res.gut.low { translate: -50% calc(100% + 18px + var(--pre, 0px)); }
-.app .cath-label.site.res.low b + span { display: none; }
-
-.cath-label.site.res small, .app.presenting .cath-label.site.res small { color: var(--text-3); font-size: calc(var(--t-cap) * var(--label-scale, 1)); letter-spacing: .02em; font-weight: 600; }
-.cath-label.site.res b, .app.presenting .cath-label.site.res b { color: var(--text); font-size: calc(var(--t-val) * var(--label-scale, 1)); }
-.cath-label.site.res b + span, .app.presenting .cath-label.site.res b + span { color: var(--text-3); font-size: calc(var(--t-cap) * var(--label-scale, 1)); margin: 0; }
-.cath-label.site.res b + span:empty { display: none; }
 /* The resistors' key ("× healthy liver's resistance"), said once for the group (17 Oct design review): above the outermost reading of a
-   level circuit, under the readings of an upright one, centred on the group either way (stage.js calloutBox keeps labels off it). */ .cath-label.site.res::before { display: none; }
-.cath-label.site.off { --lo: 0; } .cath-label.site.off, .cath-label.site.off::before, .cath-label.site.off > * { transition-delay: 0s; transition-duration: var(--d-small); transition-timing-function: var(--ease-in); }
+   level circuit, under the readings of an upright one, centred on the group either way (stage.js calloutBox keeps labels off it). */
 /* (A hidden callout's frosted glass is hidden outright once it has faded, and its shadow fades with it: the shadow left behind
-   drew a ghost rectangle over the figure on a phone.) */
-.cath-label.site.off::before { opacity: 0; }   /* (its shadow goes with it, else the shadow alone drew the ghost) */
-.cath-label.site { padding: 5px 12px 6px; } .cath-label.site b { font-size: 20px; }
+   drew a ghost rectangle over the figure on a phone.) */   /* (its shadow goes with it, else the shadow alone drew the ghost) */
 /* A phone keeps each site to one line (name, value, unit) so two fit in the small figure. */
-@media (max-width: 600px) { .cath-label.site { flex-direction: row; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 11px; } .cath-label.site b { font-size: 16px; } .cath-label.site b + span { margin-top: 0; } }
-.cath-label.result small { color: var(--text-3); letter-spacing: .02em; }
-.cath-label.ok { --c: var(--ok); --c-ink: var(--ok-ink); } .cath-label.caution { --c: var(--caution); --c-ink: var(--caution-ink); } .cath-label.danger { --c: var(--danger); --c-ink: var(--danger-ink); }
-@media (max-width: 600px) { .cath-label { padding: 5px 12px 6px; } .cath-label b { font-size: 21px; } .cath-label small, .cath-label b + span { font-size: 12px; } }
 /* The result: both readings stacked, a bracket joining them and the difference worked out beside it. */   /* (the readings stack in the order of their points: the lower point's reading is the lower row, stage-cath.js) */
 /* A short free band (a phone's, between the cards) keeps each reading to one line (name, value, unit), so the stack fits beside the vein. */
 /* The shadow fades with the body (the label's own shadow is not under the children's fade). */
@@ -244,7 +188,6 @@
 /* The summary after the readings travel in: the bracket and leaders follow, then the HVPG fades and rises in. */
 /* A small rise from just below, never a scale: scale composes with the positioning transform and would slide the box in from the corner. */
 /* The HVPG readings (cath-js) come in with no rise: their place is their transform's alone, so the glass and the shadow drawn on the GPU and the body in the page never differ by an eased translate (a percentage the glass cannot follow). */
-@media (prefers-reduced-motion: reduce) { .cath-label, .cath-label.site { transition-property: opacity; } }
 /* (Tests > IR's own rules, the TIPS view's and the monitor's box included, are in its one sheet, src/ui/tests/ir/ir.css. The readings and steps below are Endoscopy's EUS-PPG's, which still draws them.) */
 .tf { min-width: 0; }
 /* The TIPS and DIPS vessel card (tips-vessel.js): the stent to scale, one line of numbers, the three tiles. An open tile's tray unrolls under them and the

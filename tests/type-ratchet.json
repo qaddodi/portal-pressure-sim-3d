@@ -50,10 +50,7 @@
   "fs-token": 1
  },
  "src/ui/styles/app-06-plate.css": {
-  "px-size": 9,
-  "weight": 1,
-  "fs-token": 2,
-  "tracking": 3
+  "fs-token": 2
  },
  "src/ui/styles/app-07-floating.css": {
   "px-size": 1,

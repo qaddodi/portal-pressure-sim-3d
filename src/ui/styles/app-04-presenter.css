@@ -365,15 +365,6 @@
    list never reflows. On a phone's stacked card it is the one-line row again with the lines hidden, so that card does not grow. */
 .pz-abb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* Projector-size catheter readings. */
-.app.presenting .cath-label { padding: calc(7px * min(var(--label-k, 1), 1.7)) calc(16px * min(var(--label-k, 1), 1.7)) calc(8px * min(var(--label-k, 1), 1.7)); border-radius: calc(14px * min(var(--label-k, 1), 1.7)); }
-.app.presenting .cath-label small, .app.presenting .cath-label b + span { font-size: calc(var(--t-lab) * min(var(--label-scale, 1), 1.7)); }
-.app.presenting .cath-label b { font-size: calc(var(--t-big) * min(var(--label-scale, 1), 1.7)); }
-.app.presenting .cath-label.site { --sk: min(var(--label-k, 1), 1.7); padding: calc(5px * var(--sk)) calc(12px * var(--sk)) calc(6px * var(--sk)); border-radius: calc(12px * var(--sk)); }
-.app.presenting .cath-label.site b { font-size: calc(var(--t-val) * min(var(--label-scale, 1), 1.7)); }
-@media (max-width: 600px) {
-  .app.presenting .cath-label.site { padding: calc(3px * var(--sk)) calc(9px * var(--sk)); border-radius: calc(10px * var(--sk)); }
-  .app.presenting .cath-label.site small, .app.presenting .cath-label.site b + span { font-size: calc(var(--t-cap) * min(var(--label-scale, 1), 1.7)); }
-}
 /* The case card: a new patient's case, centred on the slide in the cards' glass, just big enough for its words (the figure shows above and below).
    It enters and leaves whole (a fade and a short rise), never changing size. */
 .pz-case { position: absolute; inset: 0; margin: auto; width: min(calc(100% - 32px - 2 * max(var(--safe-l), var(--safe-r))), 920px); height: fit-content; max-height: calc(100% - 2 * max(84px, 11vh)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, calc(1.6 * var(--pzh)), 20px); padding: clamp(20px, 4vw, 44px); overflow: hidden; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; cursor: pointer; opacity: 0; translate: 0 14px; }   /* (in and out are written by the frames, presenter.js caseFade: no transition) */
