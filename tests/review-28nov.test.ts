@@ -96,7 +96,7 @@ test('a case card\'s ascitic labs, platelets and stiffness are the model patient
       let m: RegExpExecArray | null;
       if ((m = /SAAG of ([\d.]+)/.exec(txt)) && fp.saag != null) { assert.equal(+m[1]!, +fp.saag.toFixed(1), `${at}: SAAG`); checked++; }
       if ((m = /total protein of ([\d.]+)/.exec(txt)) && fp.tp != null) { assert.equal(+m[1]!, +fp.tp.toFixed(1), `${at}: ascitic protein`); checked++; }
-      if ((m = /platelets? (?:of|are|count of|count is) ([\d,]+)/.exec(txt)) && fp.plt != null) { assert.equal(+m[1]!.replace(/,/g, ''), Math.round(fp.plt) * 1000, `${at}: platelets`); checked++; }
+      if ((m = /platelets? (?:of|are|count of|count is) ([\d,]+)/.exec(txt)) && fp.plt != null) { assert.equal(+m[1]!.replace(/,/g, ''), Math.round(fp.plt), `${at}: platelets (×10³/µL)`); checked++; }
       if ((m = /(?:LSM|stiffness)(?: \(LSM\))? (?:of|is) ([\d.]+) kPa/.exec(txt)) && fp.lsm != null) { assert.equal(+m[1]!, +fp.lsm.toFixed(1), `${at}: LSM`); checked++; }
     });
   }
