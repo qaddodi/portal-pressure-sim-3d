@@ -130,7 +130,7 @@ test('no part of a teaching card repeats another: the columns, the caveat and th
 test('the estimate is the one that caught the 4 Dec card: the old Case 3 columns run under the pill on an iPhone 18 Pro and repeat each other', () => {
   const old: Card = {
     title: 'Case 3: Baveno VIII leaves him indeterminate',
-    line: 'LSM is 21.0 kPa, platelets 100,000/µL. Neither Baveno VIII rule applies, so he is in the indeterminate zone.',
+    line: 'LSM is 21.0 kPa, platelets 100 ×10³/µL. Neither Baveno VIII rule applies, so he is in the indeterminate zone.',
     sides: [
       { who: 'Baveno VIII', text: 'Indeterminate zone: neither rule applies. Re-evaluating in 12 months may be the preferred strategy (1.17), or ANTICIPATE ≥75% or an SSM >55 kPa decides. Endoscopy or an HVPG settles the grey zone; there is no beta-blocker indication until CSPH is shown (1.19).' },
       { who: 'What decides it', text: 'ANTICIPATE ≥75% or an SSM >55 kPa rules CSPH in (1.14, 1.16), and an SSM <40 kPa spares the screening endoscopy (1.19). If none of them decides, re-evaluate in 12 months (1.17).' },

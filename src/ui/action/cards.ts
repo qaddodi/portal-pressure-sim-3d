@@ -8,7 +8,7 @@ import { edgeWhy } from '../../engine/hales/portal/explain-ids.js';
 import { PREGNANCY_INFO } from '../../engine/hales/portal/scenario.js';
 import { stentStill } from '../../engine/hales/portal/flow-cuts.js';
 import { flowReversed } from '../../scene/lenses/vel-normal.copied.js';
-import { fmt } from '../charts/fmt.ts';
+import { fmt, plateletReading } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
 import * as W from './actions.generated.ts';
 import type { FeatureId } from '../shell/features.ts';
@@ -230,7 +230,7 @@ function through(id: string, Q: ArrayLike<number>): number {
 // ── an organ ──
 const SPLEEN_RX = ['Spleen untreated', 'Partial splenic embolization', 'Splenectomy'];
 const REMOVED: Reading = { v: 'Removed', u: '' }, OBLITERATED: Reading = { v: 'Obliterated', u: '' };
-const PLATELETS = (n: number) => `${(Math.round(n) * 1000).toLocaleString('en-US')}/µL`;
+const PLATELETS = plateletReading;
 function liverVerbs(): Verb[] {
   return [
     // (Its inflows: the portal vein's and the hepatic artery's.)

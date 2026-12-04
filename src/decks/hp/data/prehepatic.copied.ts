@@ -359,7 +359,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Liver stiffness (LSM) is {lsm} and the HVPG normal, yet spleen stiffness is {ssm}: varices with normal liver stiffness indicate prehepatic or presinusoidal resistance.",
    "notes": "Source: Baveno VIII 1.6, 9.11. The parenchyma is spared, so albumin and INR are usually normal too, and hepatic decompensation is rare. An LSM {fact:lsm.lt-10-kpa} with signs of portal hypertension should raise suspicion of vascular liver disease (1.6): PVT, schistosomiasis or porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. Spleen stiffness remains elevated because it tracks portal venous pressure. In PVT without cirrhosis, EGD is performed at diagnosis and can be spared only when spleen stiffness is {fact:ssm.spare} (9.11); here it is well above that, so EGD is indicated.",
    "ask": [
-    "Varices, platelets 70,000/µL and an LSM of 5 kPa. Which two causes do you consider first?",
+    "Varices, platelets 70 ×10³/µL and an LSM of 5 kPa. Which two causes do you consider first?",
     "PVT and presinusoidal disease such as schistosomiasis. In PVT, a spleen stiffness {fact:stiffness.ge-40-kpa} means EGD cannot be spared (Baveno VIII 9.11)."
    ]
   },
@@ -385,7 +385,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "PVT in cirrhosis",
    "site": "sin",
    "title": "Cirrhosis predisposes to PVT",
-   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 90,000/µL.",
+   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 90 ×10³/µL.",
    "line": "He has CSPH, with a portal pressure of {pv}. Slow portal vein flow, especially {fact:flow.lt-15-cms}, raises the risk of PVT, and an elevated INR does not protect.",
    "causesHead": "Risk factors for PVT",
    "causes": [
@@ -523,7 +523,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Recent clot over half the lumen: anticoagulate; less: monitor",
    "line": "This thrombus fills more than half the trunk, so anticoagulate at once. A smaller one may be left untreated: repeat imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and anticoagulate if it progresses. Main portal vein thrombosis that does not improve may need TIPS.",
-   "notes": "Baveno VIII 9.22: that surveillance of an untreated PVT in cirrhosis applies especially to patients listed for transplant, and anticoagulation on progression is a weak recommendation. 9.26: TIPS can be considered there in patients with complications of portal hypertension and in transplant candidates. 9.27: with a contraindication to anticoagulation, TIPS may be considered first for those complications (weak). 9.28: after TIPS, routine anticoagulation is not recommended. If an anticoagulant is chosen, 9.25 names no preferred DOAC, and 9.23 says to weigh age, frailty, renal function, decompensation and platelets <50,000/µL case by case. If variceal bleeding occurs with PVT, manage it as in patients without PVT; TIPS with portal vein recanalization is for selected patients with ascites, documented progression or transplant candidacy (5.45).",
+   "notes": "Baveno VIII 9.22: that surveillance of an untreated PVT in cirrhosis applies especially to patients listed for transplant, and anticoagulation on progression is a weak recommendation. 9.26: TIPS can be considered there in patients with complications of portal hypertension and in transplant candidates. 9.27: with a contraindication to anticoagulation, TIPS may be considered first for those complications (weak). 9.28: after TIPS, routine anticoagulation is not recommended. If an anticoagulant is chosen, 9.25 names no preferred DOAC, and 9.23 says to weigh age, frailty, renal function, decompensation and platelets <50 ×10³/µL case by case. If variceal bleeding occurs with PVT, manage it as in patients without PVT; TIPS with portal vein recanalization is for selected patients with ascites, documented progression or transplant candidacy (5.45).",
    "ask": [
     "A patient with cirrhosis has a recent portal trunk thrombus filling more than half the lumen. What is done, and what if it fills less?",
     "Anticoagulate: Baveno VIII advises it for a recent complete or {fact:share.gt-50-pct} trunk thrombus. A smaller thrombus is monitored: imaging within {fact:imaging.within-6-weeks}, then every {fact:imaging.every-3-months}, and anticoagulation if it progresses (9.22)."

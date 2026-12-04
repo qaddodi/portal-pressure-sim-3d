@@ -61,5 +61,5 @@ export default {
   },
   live: true,   // (its patient takes the live model's readings: the card keeps room for every outcome's reading)
   worst: { lsm: 100, plt: 1000, bmi: true, ant: true, ssm: true },
-  notes: 'The first-visit chart of Baveno VIII (Fig. 1) for a patient with suspected compensated advanced chronic liver disease: LSM <10 kPa rules cACLD out (1.3); LSM ≤15 kPa with platelets ≥150,000/µL rules CSPH out (1.15); LSM ≥25 kPa rules CSPH in (1.16); in between, ANTICIPATE ≥75%, NICER ≥75% or SSM >55 kPa rules it in, otherwise repeat the tests in 12 months or add SSM (1.17), and screening endoscopy can be avoided when LSM <20 kPa with platelets ≥150,000/µL or SSM <40 kPa (1.19).',
+  notes: 'The first-visit chart of Baveno VIII (Fig. 1) for a patient with suspected compensated advanced chronic liver disease: LSM <10 kPa rules cACLD out (1.3); LSM ≤15 kPa with platelets ≥150 ×10³/µL rules CSPH out (1.15); LSM ≥25 kPa rules CSPH in (1.16); in between, ANTICIPATE ≥75%, NICER ≥75% or SSM >55 kPa rules it in, otherwise repeat the tests in 12 months or add SSM (1.17), and screening endoscopy can be avoided when LSM <20 kPa with platelets ≥150 ×10³/µL or SSM <40 kPa (1.19).',
 };

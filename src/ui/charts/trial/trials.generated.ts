@@ -484,7 +484,7 @@ export const TRIALS: Record<string, Trial> = {
     "test": null
    },
    {
-    "rule": "Platelets ≥30,000/µL",
+    "rule": "Platelets ≥30 ×10³/µL",
     "test": "platelets_ge",
     "value": 30,
     "minor": true

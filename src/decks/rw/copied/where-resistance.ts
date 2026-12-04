@@ -83,7 +83,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are 90,000/µL, his liver stiffness is 23.7 kPa, and there is no ascites.",
+   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are 90 ×10³/µL, his liver stiffness is 23.7 kPa, and there is no ascites.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 1",
    "site": "sin",
@@ -128,7 +128,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. EGD shows esophageal varices, with splenomegaly, platelets 77,000/µL and normal liver tests.",
+   "vignette": "A 24-year-old woman who had an umbilical vein catheter as a neonate presents with hematemesis. EGD shows esophageal varices, with splenomegaly, platelets 77 ×10³/µL and normal liver tests.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 2",
    "site": "pre",
@@ -245,7 +245,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 33-year-old man who fished in Lake Victoria as a boy presents with hematemesis. EGD shows large esophageal varices, with splenomegaly, platelets 71,000/µL and LSM 6.1 kPa.",
+   "vignette": "A 33-year-old man who fished in Lake Victoria as a boy presents with hematemesis. EGD shows large esophageal varices, with splenomegaly, platelets 71 ×10³/µL and LSM 6.1 kPa.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 5",
    "site": "presin",

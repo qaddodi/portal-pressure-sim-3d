@@ -169,7 +169,8 @@ Left as they are, on purpose:
 - Spaced capitals: the stray caps rules (guideline sides .05em, the split callout kicker 700/.06em, Endoscopy's 500, the shuffle strip's 700/.07em fallbacks, the ascites table's 0 tracking) are 600 with `--caps-ls`. The table group names keep 14 px (owner, 3 Dec).
 - No italics: no italic face is shipped, so the legend note, the circuit lane names and the notes' case line are upright (decided under the overnight rule, T-17).
 - A title's short last word (10 characters or fewer) is glued to the one before it (`title-breaks.ts glueLastWord`; decided, T-05); a title of one or two words is left alone.
-- Not built: T-21 (tabular table figures: `numbers.css` holds `.pz-table td.num` proportional on purpose, the "1 0" gaps he reported in the TIPS Doppler review, item 8); T-08 (the chart's val and name as named roles would move a phone's chart numbers from 23 to 16 px); T-07 (smooth 760 to 960 px) and T-19 (platelets as x10³/µL in words) are their own passes.
+- Not built: T-21 (tabular table figures: `numbers.css` holds `.pz-table td.num` proportional on purpose, the "1 0" gaps he reported in the TIPS Doppler review, item 8); T-08 (the chart's val and name as named roles would move a phone's chart numbers from 23 to 16 px); T-07 (smooth 760 to 960 px) is a mock first.
+- A platelet count reads "79 ×10³/µL" everywhere (T-19, 4 Dec): live words, cards, the talks' typed counts and thresholds, the facts table and the tutorial; one formatter, `charts/fmt.ts plateletReading`; the number and its unit never part (`text/glue.ts`). `tests/platelet-unit.test.ts`.
 
 ## The presenter scale (owner, 3 Dec 2026)
 `--s-*` is the presenter's own named scale (slide cards and the presenter chrome). It is not converted to the `--t-*` ladder: the owner chose "Leave them, name it a scale". The type ratchet keeps counting `--s-*` uses so it only falls.

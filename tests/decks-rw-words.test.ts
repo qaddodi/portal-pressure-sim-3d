@@ -18,7 +18,7 @@ test('a reading prints as its tile prints it: to its decimals with its unit, a t
   assert.equal(valueText('hvpg', { hvpg: 11.14 }), '11.1 mmHg');
   assert.equal(valueText('hvpg', { hvpg: 11.14 }, true), '11 mmHg');
   assert.equal(valueText('hvpg', { hvpg: -0.04 }), '0.0 mmHg');
-  assert.equal(valueText('plt', { plt: 88.2 }), '88,000/µL');
+  assert.equal(valueText('plt', { plt: 88.2 }), '88 ×10³/µL');
   assert.equal(valueText('hvpg', {}), '…');
   assert.equal(valueText('map', { map: 93, sbp: 120, dbp: 80 }), '120/80 (93) mmHg');
   assert.equal(bpText(undefined, undefined, 93), 'MAP 93');

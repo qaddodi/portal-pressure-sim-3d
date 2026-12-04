@@ -39,3 +39,8 @@ export function shown(key: string, v: number): number {
   const T = TILE[key];
   return +(v * (T?.x ?? 1)).toFixed(T?.d ?? 1);
 }
+
+/** The unit of a platelet count, as the tile and Baveno VIII's cut-off (≥150 ×10³/µL) print it. */
+export const PLATELET_UNIT = '×10³/µL';
+/** A platelet count wherever the app prints one, words and tiles alike: "79 ×10³/µL" (4 Dec review T-19; the words said "79,000 per µL" beside a tile in ×10³/µL). */
+export const plateletReading = (v: number): string => `${Math.round(v)} ${PLATELET_UNIT}`;

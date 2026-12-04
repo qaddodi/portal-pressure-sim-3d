@@ -1064,7 +1064,7 @@ export const FIGURES = {
   },
   "lsm.gt-20-kpa": {
     text: ">20 kPa", value: 20, unit: "kPa",
-    means: "Read in the talks as: “15,000/µL. How likely is CSPH?, Likely: in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high pro”.",
+    means: "Read in the talks as: “15 ×10³/µL. How likely is CSPH?, Likely: in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high pro”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.15, 1.16", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -1080,7 +1080,7 @@ export const FIGURES = {
   },
   "lsm.le-15-kpa": {
     text: "≤15 kPa", value: 15, unit: "kPa",
-    means: "Read in the talks as: “es or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150,000/µL rules it out. Sources:”.",
+    means: "Read in the talks as: “es or a BMI ≥30 follow the stiffness pathway (Baveno VIII 1.14 to 1.16); an LSM ≤15 kPa with platelets ≥150 ×10³/µL rules it out. Sources:”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.14, 1.16", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -1128,7 +1128,7 @@ export const FIGURES = {
   },
   "lsm.range-15-to-19p9-kpa": {
     text: "15 to 19.9 kPa", value: [15, 19.9], unit: "kPa",
-    means: "Read in the talks as: “less of the platelet count, at 20 to 24.9 kPa with platelets <150,000/µL, or at 15 to 19.9 kPa with platelets <110,000/µL; it is excluded at an”.",
+    means: "Read in the talks as: “less of the platelet count, at 20 to 24.9 kPa with platelets <150 ×10³/µL, or at 15 to 19.9 kPa with platelets <110 ×10³/µL; it is excluded at an”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -1144,7 +1144,7 @@ export const FIGURES = {
   },
   "lsm.range-20-to-24p9-kpa": {
     text: "20 to 24.9 kPa", value: [20, 24.9], unit: "kPa",
-    means: "Read in the talks as: “PH is presumed at an LSM … regardless of the platelet count, at 20 to 24.9 kPa with platelets <150,000/µL, or at 15 to 19.9 kPa”.",
+    means: "Read in the talks as: “PH is presumed at an LSM … regardless of the platelet count, at 20 to 24.9 kPa with platelets <150 ×10³/µL, or at 15 to 19.9 kPa”.",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.19", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -1946,7 +1946,7 @@ export const FIGURES = {
   },
   "stiffness.range-15-to-20-kpa": {
     text: "15 to 20 kPa", value: [15, 20], unit: "kPa",
-    means: "Read in the talks as: “veno VIII stays indeterminate at 20 to 25 kPa with platelets <150,000/µL and at 15 to 20 kPa with platelets <110,000/µL, and at exactly 15 kPa”.",
+    means: "Read in the talks as: “veno VIII stays indeterminate at 20 to 25 kPa with platelets <150 ×10³/µL and at 15 to 20 kPa with platelets <110 ×10³/µL, and at exactly 15 kPa”.",
     source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',
@@ -1954,7 +1954,7 @@ export const FIGURES = {
   },
   "stiffness.range-20-to-25-kpa": {
     text: "20 to 25 kPa", value: [20, 25], unit: "kPa",
-    means: "Read in the talks as: “VPG can decide. So AASLD presumes CSPH where Baveno VIII stays indeterminate at 20 to 25 kPa with platelets <150,000/µL and at 15 to 20 kPa wi”.",
+    means: "Read in the talks as: “VPG can decide. So AASLD presumes CSPH where Baveno VIII stays indeterminate at 20 to 25 kPa with platelets <150 ×10³/µL and at 15 to 20 kPa wi”.",
     source: { doc: "Baveno VIII", ref: "cited nowhere beside it in the talks", quote: null },
     check: 'unchecked',
     scope: 'words',

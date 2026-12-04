@@ -1649,7 +1649,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "160,000/µL"
+     "shown": "160 ×10³/µL"
     },
     {
      "where": "rise.line",
@@ -1673,7 +1673,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "80,000/µL"
+     "shown": "80 ×10³/µL"
     },
     {
      "where": "rise-path.line",
@@ -2163,7 +2163,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "90,000/µL"
+     "shown": "90 ×10³/µL"
     },
     {
      "where": "before.line",
@@ -2187,7 +2187,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "127,000/µL"
+     "shown": "127 ×10³/µL"
     },
     {
      "where": "year1.line",
@@ -2227,7 +2227,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "145,000/µL"
+     "shown": "145 ×10³/µL"
     },
     {
      "where": "year2-lobule.line",
@@ -2299,7 +2299,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "175,000/µL"
+     "shown": "175 ×10³/µL"
     },
     {
      "where": "alcohol.line",
@@ -4810,7 +4810,7 @@
      "kind": "tile",
      "key": "plt",
      "whole": false,
-     "shown": "87,000/µL"
+     "shown": "87 ×10³/µL"
     },
     {
      "where": "relation.line",

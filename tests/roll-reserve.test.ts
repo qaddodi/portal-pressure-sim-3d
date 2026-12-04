@@ -36,8 +36,8 @@ test('the readings that can go below zero hold a minus slot, shown or not', () =
 test('the blood pressure and the platelets keep three digits', () => {
   assert.equal(reserveOf('98/60 (73) mmHg', 'map'), reserveOf('120/80 (93) mmHg', 'map'));
   assert.equal(reserveOf(VALUE_PENDING, 'map'), reserveOf('120/80 (93) mmHg', 'map'));
-  assert.equal(reserveOf('98,000/µL', 'plt'), reserveOf('150,000/µL', 'plt'));
-  assert.equal(reserveOf(VALUE_PENDING, 'plt'), reserveOf('150,000/µL', 'plt'));
+  assert.equal(reserveOf('98 ×10³/µL', 'plt'), reserveOf('150 ×10³/µL', 'plt'));
+  assert.equal(reserveOf(VALUE_PENDING, 'plt'), reserveOf('150 ×10³/µL', 'plt'));
 });
 
 test('Roll sizes its box to the reserve and the line gives it', () => {
@@ -65,7 +65,7 @@ test('a fibrosis slider holds two digits but no minus slot (Stiffness 3: "6.1 mm
 
 import { nb as nb3 } from '../src/ui/text/glue.ts';
 test('a count per microlitre never breaks after its slash (Stiffness check slide: "180,000/" then "µL")', () => {
-  assert.equal(nb3('are 180,000/µL. Is'), 'are 180,000/⁠µL. Is');
+  assert.equal(nb3('are 180 ×10³/µL. Is'), 'are 180\u00a0×10³/⁠µL. Is');
 });
 
 import { altsOf } from '../src/ui/cards/roll-reserve.ts';
@@ -94,7 +94,7 @@ test('the beta-blocker response slider holds no minus slot, so "12.9 mmHg," clos
 });
 
 test('platelets and blood pressure in a time-lapse hold their own two ends, not a zero-filled reserve (cause treated 11)', () => {
-  assert.deepEqual(printedEnds('plt', [{ plt: 175 }, { plt: 150 }]), ['150,000/µL', '175,000/µL']);
+  assert.deepEqual(printedEnds('plt', [{ plt: 175 }, { plt: 150 }]), ['150 ×10³/µL', '175 ×10³/µL']);
   assert.equal(printedEnds('plt', [{}]), undefined);
   assert.deepEqual(printedEnds('map', [{ map: 90, sbp: 120, dbp: 75 }, { map: 82, sbp: 117, dbp: 69 }])?.length, 2);
 });

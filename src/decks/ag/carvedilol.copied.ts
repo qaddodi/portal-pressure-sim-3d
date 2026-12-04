@@ -16,7 +16,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "Cirrhosis, liver stiffness measurement (LSM) 12 kPa, platelets 160,000/µL. Does she start carvedilol?",
+   "Cirrhosis, liver stiffness measurement (LSM) 12 kPa, platelets 160 ×10³/µL. Does she start carvedilol?",
    "No. CSPH is ruled out, and Baveno VIII advises against a nonselective beta-blocker (NSBB) to prevent decompensation without CSPH. LSM is repeated in {fact:interval.in-12-months}."
   ],
   [
@@ -86,14 +86,14 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "key": [
     "lsm"
    ],
-   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are 161,000/µL.",
+   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are 161 ×10³/µL.",
    "kicker": "First visit",
    "site": "sin",
    "title": "An LSM of 12 kPa with normal platelets: no CSPH to treat",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelet count {plt}, ruling out CSPH. Carvedilol does not prevent decompensation without CSPH, so LSM is repeated in a year.",
    "notes": "Source: Baveno VIII 1.15, 3.16. The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. She has cirrhosis, so the cause is treated: weight loss, glycemic control and ultrasound every {fact:interval.every-6-months} for HCC surveillance. The chart shows the first visit as Baveno VIII draws it, lit for her own LSM and platelet count.",
    "ask": [
-    "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160,000/µL. Does she need carvedilol?",
+    "A woman with compensated cirrhosis has an LSM of 12 kPa and platelets of 160 ×10³/µL. Does she need carvedilol?",
     "No. CSPH is ruled out, and an NSBB does not prevent decompensation without CSPH. Repeat LSM in {fact:interval.in-12-months}."
    ]
   },
@@ -246,7 +246,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "line": "Endoscopy would not change her treatment, as she already takes an NSBB. Only a patient who cannot take one needs endoscopy, unless LSM with platelets, or spleen stiffness, spares it.",
    "notes": "Source: Baveno VIII 3.18, 3.19, 1.19. A patient who cannot take an NSBB, from a contraindication or intolerance, has an endoscopy if CSPH cannot be ruled out, and large varices are banded (3.19). The cut-offs that spare the endoscopy are a liver stiffness {fact:lsm.spare} with a platelet count {fact:lsm.ruleout.platelets}, or a spleen stiffness {fact:ssm.spare} (1.19).",
    "ask": [
-    "A patient with CSPH cannot take an NSBB. His LSM is 18 kPa and his platelet count 170,000/µL. Does he need a screening endoscopy?",
+    "A patient with CSPH cannot take an NSBB. His LSM is 18 kPa and his platelet count 170 ×10³/µL. Does he need a screening endoscopy?",
     "No. LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} makes screening endoscopy unnecessary (Baveno VIII 1.19)."
    ]
   },
