@@ -21,14 +21,15 @@ const out = args.out ?? '/tmp/zoom', port = +(args.port ?? 4447), wanted = args.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const driver = spawn('safaridriver', ['-p', String(port)], { stdio: 'ignore' });
-const wd = async (method, path, body) => {
-  const r = await fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+// (every call has a time limit: a Safari that waits on Allow Remote Automation never answers the new-session call, 4 Dec)
+const wd = async (method, path, body, ms = 120000) => {
+  const r = await fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(ms) });
   const j = await r.json();
   if (j.value && j.value.error) throw new Error(`${j.value.error}: ${j.value.message}`);
   return j.value;
 };
 let sid = null;
-for (let i = 0; i < 40 && !sid; i++) { try { sid = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } })).sessionId; } catch { await sleep(250); } }
+for (let i = 0; i < 8 && !sid; i++) { try { sid = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } }, 30000)).sessionId; } catch { await sleep(250); } }
 if (!sid) { driver.kill(); console.error('safaridriver did not start a session (Safari > Develop > Allow Remote Automation, or `safaridriver --enable`)'); process.exit(2); }
 const js = (src, ...a) => wd('POST', `/session/${sid}/execute/sync`, { script: src, args: a });
 const until = async (src, ms) => { const t = Date.now() + ms; while (Date.now() < t) { if (await js(src)) return true; await sleep(100); } return false; };
