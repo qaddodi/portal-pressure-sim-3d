@@ -239,9 +239,9 @@ test('the frame: every piece in every look, no word under 12 px, nothing outside
   }
 });
 
-// (ruling Q11, 3 Dec 2026: the PPG's 12 mmHg is the post-TIPS target only, never a cut-off before a stent: the PPG is amber from 6 and never red; the PSG beside a stent is
-// green under 12 and red from 12, its label saying the post-TIPS target)
-test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red from 10; PPG amber from 6, red only beside an HVPG in CSPH; the PSG on its post-TIPS target <12', async () => {
+// (ruling Q11, 3 Dec 2026: the PPG's 12 mmHg is the post-TIPS target only, never a cut-off before a stent; the PPG is amber from 6 and red from 10 on its own number
+// (Mohammad, 4 Dec 2026: "PPG should be red here cuz it's high") or beside an HVPG in CSPH; the PSG beside a stent is green under 12 and red from 12, its label saying the post-TIPS target)
+test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red from 10; PPG amber from 6, red from 10 or beside an HVPG in CSPH; the PSG on its post-TIPS target <12', async () => {
   const hl = profOf([12, 8, 7, 7, 5, 4.5, 4, 3.5], 2.3, 4.1);
   const c = ctxOf('light', 400), lk = profileLooks(c, 13);
   const ok = lk('prof.br.path', { rate: 'ok' }).stroke, mid = lk('prof.br.path', { rate: 'mid' }).stroke, hi = lk('prof.br.path', { rate: 'hi' }).stroke;
@@ -254,13 +254,18 @@ test('the brackets and pills are rated on the cut-offs: HVPG amber past 5, red f
   assert.notDeepEqual(calm, sick, 'the brackets change colour with the rating');
   assert.ok(sick.includes(hi!.join()), 'red past the cut-offs');
   assert.deepEqual(pillReadings({ ...profOfFp(11.1, 13) }).map((q) => [q.k, q.v, q.rate]), [['hvpg', '11.1', 'hi'], ['ppg', '13.0', 'hi']]);
-  // (Mohammad, 3 Dec 2026, 8:44 PM: "1", the PPG is red where the HVPG beside it shows CSPH, so the two agree; amber below that, whatever the PPG)
-  assert.deepEqual(pillReadings({ ...profOfFp(9.9, 13) }).map((q) => q.rate), ['mid', 'mid'], 'HVPG under 10: the PPG stays amber');
+  // (Mohammad, 3 Dec 2026, 8:44 PM: "1", the PPG is red where the HVPG beside it shows CSPH, so the two agree; and 4 Dec: red on its own from 10)
+  assert.deepEqual(pillReadings({ ...profOfFp(9.9, 13) }).map((q) => q.rate), ['mid', 'hi'], 'HVPG under 10, PPG 13: the PPG red on its own number');
+  assert.deepEqual(pillReadings({ ...profOfFp(9.9, 9.9) }).map((q) => q.rate), ['mid', 'mid'], 'both under 10: amber');
   assert.deepEqual(pillReadings({ ...profOfFp(10, 7) }).map((q) => q.rate), ['hi', 'hi'], 'HVPG 10: CSPH, the PPG red beside it');
   assert.deepEqual(pillReadings({ ...profOfFp(5, 6) }).map((q) => [q.k, q.v, q.rate]), [['hvpg', '5.0', 'ok'], ['ppg', '6.0', 'mid']]);
   assert.deepEqual(pillReadings({ ...profOfFp(7, 6), tipsFlow: 1.2 }).map((q) => [q.k, q.name, q.rate]), [['ppg', 'PSG', 'ok']], 'a stent in: no HVPG pill, the PSG on target');
   assert.deepEqual(pillReadings({ ...profOfFp(7, 12), tipsFlow: 1.2 }).map((q) => q.rate), ['hi'], 'the PSG at 12: above the post-TIPS target');
-  assert.equal(pillReadings({ ...profOfFp(7, 25) }).find((q) => q.k === 'ppg')!.rate, 'mid', 'beside an HVPG under 10 the PPG is never red, however high (12 is not a cut-off)');
+  assert.equal(pillReadings({ ...profOfFp(3.4, 15.7) }).find((q) => q.k === 'ppg')!.rate, 'hi', 'NCPH slide 10 (HVPG 3.4, PPG 15.7): the PPG red, the HVPG missing the presinusoidal block');
+  assert.equal(pillReadings({ ...profOfFp(7, 9.94) }).find((q) => q.k === 'ppg')!.rate, 'mid', 'PPG 9.9 as printed: amber');
+  assert.equal(pillReadings({ ...profOfFp(7, 9.96) }).find((q) => q.k === 'ppg')!.rate, 'hi', 'PPG 10.0 as printed: red');
+  const ncph = draw(3.4, 15.7);
+  assert.ok(ncph.includes(hi!.join()), 'NCPH slide 10: the PPG bracket is drawn red');
   const both = draw(11.2, 13.1);
   assert.ok(both.includes(hi!.join()) && !both.includes(mid!.join()), 'Portal day slide 4 (HVPG 11.2, PPG 13.1): both brackets red, neither amber');
   assert.deepEqual(pillReadings(null), []);

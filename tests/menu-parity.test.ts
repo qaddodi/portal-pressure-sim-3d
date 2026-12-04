@@ -25,7 +25,7 @@ test('every patient the menu lists has a settled snapshot with a curve of the pa
   for (const id of ids) { assert.ok(SNAP[id], `${id} has a snapshot`); assert.equal(SNAP[id]!.P.length, PATH.length, id); }
 });
 
-test('the chips: HVPG amber past 5, red from 10; PPG amber past 6, red only beside an HVPG in CSPH; PV plain; Hepatofugal only for reversed portal flow', () => {
+test('the chips: HVPG amber past 5, red from 10; PPG amber past 6, red from 10 or beside an HVPG in CSPH; PV plain; Hepatofugal only for reversed portal flow', () => {
   const chip = (s: Partial<Snap>) => chipsOf({ P: [1, 1], hvpg: 0, pv: 8, pvFlow: 1, ascites: 0, ...s });
   assert.deepEqual(chip({ hvpg: 5 }).map((c) => c.cls), ['hp-chip ok', 'hp-chip']);   // 5.0 is not over the line
   assert.equal(chip({ hvpg: 5.1 })[0]!.cls, 'hp-chip low');
@@ -34,10 +34,10 @@ test('the chips: HVPG amber past 5, red from 10; PPG amber past 6, red only besi
   assert.equal(chip({ hvpg: 4.96 })[0]!.cls, 'hp-chip ok', '4.96 prints as 5.0, which is not over 5: the colour answers the figure on the chip');
   const ppg = (v: number) => chip({ fp: { ppg: v } }).find((c) => c.word === 'PPG ')!.cls;
   assert.equal(ppg(5.9), 'hp-chip ok'); assert.equal(ppg(6.1), 'hp-chip low');
-  // (12 is the post-TIPS target only, never a PPG cut-off (ruling Q11 A, 3 Dec); a PPG beside an HVPG in CSPH is red, as the chart's bracket (8:44 PM pick 1))
-  assert.equal(ppg(12), 'hp-chip low');
+  // (12 is the post-TIPS target only, never a PPG cut-off (ruling Q11 A, 3 Dec); the PPG is red from 10 on its own number (4 Dec), and beside an HVPG in CSPH (8:44 PM pick 1))
+  assert.equal(ppg(9.9), 'hp-chip low'); assert.equal(ppg(10), 'hp-chip high'); assert.equal(ppg(12), 'hp-chip high');
   const ppgBeside = (v: number, hvpg: number) => chip({ hvpg, fp: { ppg: v } }).find((c) => c.word === 'PPG ')!.cls;
-  assert.equal(ppgBeside(13.1, 11.2), 'hp-chip high'); assert.equal(ppgBeside(13.1, 9.9), 'hp-chip low');
+  assert.equal(ppgBeside(9.1, 11.2), 'hp-chip high'); assert.equal(ppgBeside(9.1, 9.9), 'hp-chip low'); assert.equal(ppgBeside(15.7, 3.4), 'hp-chip high');
   assert.equal(chip({ hvpg: 3 }).some((c) => c.word === 'PPG '), false, 'no PPG chip without a PPG');
   assert.equal(chip({ pvFlow: -0.04 }).some((c) => c.cls.includes('rev')), false);
   assert.equal(chip({ pvFlow: -0.06 }).at(-1)!.word, 'Hepatofugal');

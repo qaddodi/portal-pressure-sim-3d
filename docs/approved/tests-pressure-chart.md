@@ -15,6 +15,7 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 12 (4:04 PM): "B2 is good but you wanna mock few variations first". Picked (4:13 PM): "V1".
 - Clinical ruling Q11 (5:52 PM, review 2026-12-03-twelve-prong RULINGS.md): A. "The line shows only after a stent, labelled as the post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."
 - 8:44 PM, on Portal day slide 4 (PPG 13.1 amber beside HVPG 11.2 red): "Why is PPG yello not red? It's pretty high"; picked "1": the PPG bracket turns red when the HVPG shows CSPH (10 or more), so both brackets agree.
+- 4 Dec, 7:00 AM, on the NCPH talk's slide 10 (HVPG 3.4, EUS-PPG 15.0 red, PPG 15.7 amber): "We talked about this. PPG should be red here cuz it's high". The PPG is red from 10 on its own number, wherever it is rated (engine PPG_CUTS red 10).
   Everywhere (4 Dec, holistic rule): the patient menu's PPG chip reads the same rule (`spanRate`, umenu-logic.ts chipsOf), red beside an HVPG chip in CSPH, amber past 6 otherwise, never red on its own (Q11).
 
 ## Traits
@@ -35,8 +36,11 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
   green under 12 and red from 12, and its label reads "PSG 9.0, post-TIPS target <12". The same on every surface the slide card's chart and its pills draw
   (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's bracket is the PSG too, with the same name, rating and label (UI review I-03, 4 Dec 2026), and every other surface (chart header, play bar, IR, Trials, menu chip, History row, caption) rates it the same way, never amber (I-01).
-- **The PPG is red beside an HVPG in CSPH** (8:44 PM, his "1"): where the HVPG bracket (or pill) shows 10 mmHg or more, the PPG's is red too; under that the PPG is green
-  under 6 and amber from 6. A PPG with no HVPG beside it (hidden, not measurable) keeps its own rating. The PSG after a stent is unchanged (Q11).
+- **The PPG is red when it is high** (4 Dec, "PPG should be red here cuz it's high"): green under 6, amber from 6, red from 10 on its own number, as printed, the CSPH line the
+  EUS-PPG is already read on. One source: the engine's PPG_CUTS (red 10), read by the bracket, the pill, the chips, the menu dots, the tiles and their scale bars, the tables.
+- **The PPG is red beside an HVPG in CSPH** too (3 Dec 8:44 PM, his "1", c3e12c52): where the HVPG bracket (or pill) shows 10 mmHg or more, the PPG's is red whatever its own
+  number. A PPG with no HVPG beside it (hidden, not measurable) keeps its own rating. The PSG after a stent is unchanged (Q11); 12 is never a PPG line before a stent.
+- **The numbers in the card's words keep their series colour** (L13, one colour per number): the PPG's gold, the HVPG's violet. The rating is the bracket's.
 
 ## Rejected
 - Round 1: A (slide chart under a readings strip), B (readings as a ruled header), C (sums line under the chart): HVPG and PPG must be inside the figure; no red bar.

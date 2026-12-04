@@ -40,7 +40,7 @@ test('the red blocks stand where the pressure falls by more than 4 mmHg from the
 test('the pills read the HVPG and the PPG on the guideline cut-offs, and a stent takes the HVPG away', () => {
   const pl = pillReadings(SIN);
   assert.deepEqual(pl.map((q) => [q.k, q.name, q.v, q.rate]), [['hvpg', 'HVPG', '11.0', hvpgRate(11)], ['ppg', 'PPG', '18.5', 'hi']]);   // (red beside the HVPG's CSPH, Mohammad 3 Dec 8:44 PM)
-  // (ruling Q11, 3 Dec 2026: 12 mmHg is the post-TIPS target only, so before a stent the PPG is never red; beside one the pill is the PSG on that target)
+  // (ruling Q11, 3 Dec 2026: 12 mmHg is the post-TIPS target only, never a PPG cut-off; before a stent the PPG is red from 10 (4 Dec); beside one the pill is the PSG on that target)
   assert.deepEqual(pillReadings({ ...SIN, tipsFlow: 1 }).map((q) => [q.k, q.name, q.rate]), [['ppg', 'PSG', 'hi']]);
   assert.deepEqual(pillReadings({}), []);
   assert.equal(whole(2.5), '3');

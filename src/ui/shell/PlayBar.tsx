@@ -135,7 +135,7 @@ export function Readouts() {
           <span className="ro-cap" aria-hidden="true">Pressure</span>
           <div className="ro-tiles">
             {stented ? <Tile id="ppg" k={PSG.short} value={ppg} from={ivc != null ? pos(ivc) * SCALE_MAX : 0} sev={ppg == null ? 'ok' : psgSev(ppg)} word={ppg == null ? '' : psgWord(ppg)} ticks={[PSG.target]} /> : <Tile id="hvpg" k="HVPG" value={nm ? null : hvpg} from={0} sev={hvpg == null ? 'ok' : (cuts.hvpgSev(hvpg) as string)} word={nm ? NOT_MEASURABLE : hvpg == null ? '' : (cuts.hvpgWord(hvpg) as string)} ticks={[cuts.HVPG_CUTS.amber, cuts.HVPG_CUTS.red]} />}
-            {upright ? <ChartWord /> : stented ? null : <Tile id="ppg" k="PPG" value={ppg} from={ivc != null ? pos(ivc) * SCALE_MAX : 0} sev={ppg == null ? 'ok' : (cuts.ppgSev(ppg) as string)} word={ppg == null ? '' : (cuts.ppgWord(ppg) as string)} ticks={[cuts.PPG_CUTS.amber]} />}
+            {upright ? <ChartWord /> : stented ? null : <Tile id="ppg" k="PPG" value={ppg} from={ivc != null ? pos(ivc) * SCALE_MAX : 0} sev={ppg == null ? 'ok' : (cuts.ppgSev(ppg) as string)} word={ppg == null ? '' : (cuts.ppgWord(ppg) as string)} ticks={[cuts.PPG_CUTS.amber, cuts.PPG_CUTS.red]} />}
           </div>
         </div>
       </div>

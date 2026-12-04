@@ -7,8 +7,9 @@ import { PSG, psgRate } from '../../../engine/hv-flag.ts';
 // (anatomy.js PROFILE_PATHS[0], the stations the Patients chart draws)
 const PROFILE_PATHS = [{ id: 'main', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA'], names: { INT: 'Intestine', CONF: 'Portal vein', RPV: 'Portal venule', SIN_R: 'Sinusoid', CV_R: 'Central vein', RHV: 'Hepatic vein', IVCS: 'IVC', RA: 'RA' }, liver: ['RPV', 'CV_R'] }];
 // (The PPG's 12 mmHg is the post-TIPS target and nothing else (Mohammad, 3 Dec 2026, ruling Q11: "The line shows only after a stent, labelled as the
-// post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."). Before a stent the PPG is rated on its 6 mmHg reference only, so it never
-// turns red at 12; beside a stent the bracket is the PSG, green under 12 and red at 12 or over, and its label says the target.)
+// post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."). Before a stent the PPG is rated on the engine's PPG_CUTS: amber from 6 and red
+// from 10, the CSPH line, on its own number (Mohammad, 4 Dec 2026, NCPH slide 10, PPG 15.7 amber beside HVPG 3.4: "PPG should be red here cuz it's high");
+// beside a stent the bracket is the PSG, green under 12 and red at 12 or over, and its label says the target.)
 /** A bracket's rating: the PSG on its post-TIPS target, every other on RATE_OF; the PPG red where the HVPG shown beside it is (hvpg: that HVPG, or null where none shows).
  *  (Mohammad, 3 Dec 2026, 8:44 PM, on PPG 13.1 amber beside HVPG 11.2 red: "1", turn the PPG bracket red when the HVPG shows CSPH, so the two brackets agree.) */
 export const spanRate = (key, name, v, hvpg = null) =>

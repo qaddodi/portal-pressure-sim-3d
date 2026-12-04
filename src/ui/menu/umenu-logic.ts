@@ -53,8 +53,9 @@ export function chipsOf(s: Snap, hvBlocked = false): Chip[] {
   const out: Chip[] = stent ? [] : [hv];
   const ppg = s.fp?.ppg;
   if (stent && ppg != null) out.push({ cls: 'hp-chip ' + CHIP_OF_RATE[psgRate(ppg)], title: PSG.name, word: `${PSG.short} `, value: one(ppg) });
-  // (the PPG is rated as the pressure chart rates its bracket, spanRate: amber past 6, never red on its own (its 12 is the post-TIPS target only,
-  // ruling Q11 A), and red beside an HVPG chip in CSPH, so the two chips agree (Mohammad, 3 Dec 2026, 8:44 PM, pick 1, docs/approved/tests-pressure-chart.md))
+  // (the PPG is rated as the pressure chart rates its bracket, spanRate: amber from 6, red from 10 on its own number
+  // (4 Dec, "PPG should be red here cuz it's high"; its 12 is the post-TIPS target only, ruling Q11 A), and red beside an HVPG chip in CSPH,
+  // so the two chips agree (Mohammad, 3 Dec 2026, 8:44 PM, pick 1, docs/approved/tests-pressure-chart.md))
   else if (ppg != null) out.push({
     cls: 'hp-chip ' + CHIP_OF_RATE[(spanRate as SpanRate)('ppg', 'PPG', shownOf(ppg), hvBlocked ? null : shownOf(s.hvpg))],
     title: 'Portal pressure gradient (portal vein − IVC)', word: 'PPG ', value: one(ppg) });

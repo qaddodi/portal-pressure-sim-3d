@@ -45,7 +45,7 @@ export function menuPoints(opts, outs) {
     .filter((q) => Number.isFinite(q.ppg) && Number.isFinite(q.liver));
 }
 /** The PPG's rating colour token for a dot ('ok', 'caution', 'danger'), from the app's own cut-offs. Across a stent the gradient is the PSG, on its post-TIPS target (under 12);
- *  before one the PPG has no red line (his ruling Q11 A, 3 Dec 2026), so a dot without a stent is never red. */
+ *  before one the PPG is red from 10 on the engine's PPG_CUTS (4 Dec), never on the 12 (his ruling Q11 A, 3 Dec 2026). */
 export const ratingTok = (ppg, stent = false) => (stent ? psgSev(ppg) : SEV_OF_RATE[RATE.ppg(ppg, {})[0]] || 'ok');
 /** A dot's radius for the share of portal blood that bypasses the liver (0 to 1), in px at type size f. */
 export const dotRadius = (shunt, f) => f * (0.26 + 0.3 * clamp(Number.isFinite(shunt) ? shunt : 0, 0, 1));
