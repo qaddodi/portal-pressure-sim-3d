@@ -152,7 +152,7 @@ test('the sites: a reading on a station is that station\'s label, never a bubble
   assert.deepEqual(['CONF', 'IVCS', 'RA'].filter((n) => !p.labels.includes(n)), [], 'each site on a station names that station\'s label');
   assert.ok(p.tones.IVCS && p.tones.CONF && p.tones.RA, 'and lends it its colour');
   assert.ok(!c.cards.some((k) => (k.kind as string) === 'site'), 'there is no site card kind to build one with');
-  assert.ok(!c.cards.some((k) => k.kind === 'split'), 'the portal blood split is not a card on the figure (Mohammad, 29 Nov: removed)');
+  assert.ok(!c.cards.some((k) => (k.kind as string) === 'split'), 'the portal blood split is not a card on the figure (Mohammad, 29 Nov: removed)');
   assert.deepEqual(c.res, ['rLiver']);
 });
 
@@ -196,6 +196,12 @@ test('no site of any kind that carries the portal blood split puts a card on the
   assert.ok(keys.length > 0, 'the table still names the split site');
   for (const k of keys) {
     const s = { id: 's', line: '', sites: [k] } as unknown as CopiedSlide;
-    assert.ok(!figureCalls(figurePlan(s), { ...reads, fp: { shunt: 0.8 } } as never).cards.some((c) => c.kind === 'split'), k);
+    assert.ok(!figureCalls(figurePlan(s), { ...reads, fp: { shunt: 0.8 } } as never).cards.some((c) => (c.kind as string) === 'split'), k);
   }
+});
+
+test('the shunted-blood callout is gone from the figure layer, not only from the slides (shunt-callout.md: removed 29 Nov; UI review 4 Dec B-21)', async () => {
+  // (CardKind is 'mark' | 'step', so a card of kind 'split' no longer typechecks; this pins that the layer exports nothing of it either)
+  const FC = await import('../src/scene/labels/figure-cards.ts');
+  assert.deepEqual(Object.keys(FC).filter((k) => /split/i.test(k)), []);
 });

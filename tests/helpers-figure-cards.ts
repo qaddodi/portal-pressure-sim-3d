@@ -68,7 +68,7 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
     organEnds: () => false, lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
   };
   const fc = new FigureCards(new El() as unknown as HTMLElement, deps);
-  fc.set(calls.cards.filter((c) => c.kind !== 'split'), opts.calipers ? calls.calipers : [], 0, []);
+  fc.set(calls.cards, opts.calipers ? calls.calipers : [], 0, []);
   const lab = labelsAt(stops, pos, deckId);
   const ldeps = {
     now: () => t, project, cameraMoving: () => false, free: () => rectToBox(plan.free), view: () => view, vp: () => vp, reversed: () => false,
@@ -83,5 +83,5 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   for (let i = 0; i < (last + 1500) / 16; i++) { t += 16; fc.tick(); ctl.tick(); }
   for (let i = 0; i < 1200 / 16; i++) { t += 16; fc.tick(); ctl.tick(); }
   const frames = (n: number, each?: () => void) => { for (let i = 0; i < n; i++) { each?.(); t += 16; fc.tick(); ctl.tick(); } };
-  return { frames, fc, ctl, view, blockers, copied, ids: calls.cards.filter((c) => c.kind !== 'split').map((c) => c.id), cards: calls.cards.filter((c) => c.kind !== 'split'), lines };
+  return { frames, fc, ctl, view, blockers, copied, ids: calls.cards.map((c) => c.id), cards: calls.cards, lines };
 }

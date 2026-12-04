@@ -49,7 +49,6 @@ export async function persistOnce(storage: { persist?: () => Promise<boolean> } 
 }
 const door = (): Pick<Storage, 'getItem' | 'setItem'> | null => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 
-/** The offer: one line at the foot with a Reload button; in a talk it waits and asks again. */
 /** Asks the worker to hold the parts opened later; it answers on the port when it has (the boot timeline's "fill done"). */
 function askFill(sw: ServiceWorker | null): void {
   if (!sw) return;

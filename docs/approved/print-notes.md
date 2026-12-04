@@ -25,9 +25,9 @@ Code: `src/ui/deck/notes-model.ts` (one notes model: blocks, Do lines, sections,
   approved mock and picture are kept in this folder and in `reviews/2026-12-01-print-notes/`). The traits below that name the run sheet or the control are history.
 
 ## Traits (the spec)
-- Print notes opens on the **run sheet**; a raised control of two parts at the top, **Run sheet** and **Full notes**, shows one; Print prints the one showing. A saved file (no
+- (History: the run sheet was removed 1 Dec, above.) Print notes opens on the **run sheet**; a raised control of two parts at the top, **Run sheet** and **Full notes**, shows one; Print prints the one showing. A saved file (no
   working buttons) prints both, the run sheet first.
-- Run sheet: one ruled row a slide, under the talk's outline parts; each row has the number, the minute ("Start", "4 min"), the title in the serif, the say line, a **Do** line when
+- (History, removed 1 Dec.) Run sheet: one ruled row a slide, under the talk's outline parts; each row has the number, the minute ("Start", "4 min"), the title in the serif, the say line, a **Do** line when
   the slide takes more than one Next, and **Ask** on the two or three picked slides. Hairlines and type only, black on white, the app's two fonts. HVPG prints on 2 Letter pages,
   TIPS complete on 3. A part's heading sits in its first row, so it never stands alone at the foot of a page. "To close" names the quick check and points to the full notes.
   Since 1 Dec (his ask: "the slide print outs should have my copyright", "and me as author"): the author, Mohammad Almeqdadi, MD, under the title; on paper the run sheet

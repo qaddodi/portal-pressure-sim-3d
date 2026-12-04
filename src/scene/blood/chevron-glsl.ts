@@ -31,8 +31,8 @@ export const chevAlphaJs = (keep: number): number => { const t = Math.min(1, Mat
 export const chevHalfWidthPx = (R: number): number => Math.min(CHEV.SHARE_MAX * R, Math.max(CHEV.SHARE * R, 0.5 * CHEV.MIN_W_PX));
 /** The finest octave of the lattice (Mohammad, 20 Nov: "too many chevrons when I zoom in and not many when zoomed out, spaced equally no matter what zoom"). The spacing is held in SCREEN px by octaves: the lattice level is lv = log2(PITCH_PX in world units / the base pitch),
  *  its heads stand at base x 2^floor(lv) along the stream (a coarser octave's heads are every other head of the finer one, so a head never moves when the octave changes), and the in-between heads of the finer octave fade out as lv rises through the octave
- *  (chevKeep: the odd heads keep exp2(1 - f) - 1 of themselves, 1 at the octave's start and 0 at its end, which holds the DENSITY at one head per PITCH_PX at every zoom): the full heads are 1 to 2 x PITCH_PX apart (60 to 120 px) and the whole lattice 0.5 to 1 x
- *  (30 to 60 px) at every zoom. No floor short of this many octaves (about 1000x of zoom): there used to be one at -1, past which a zoom-in only stretched the spacing. */
+ *  (chevKeep: the odd heads keep exp2(1 - f) - 1 of themselves, 1 at the octave's start and 0 at its end, which holds the DENSITY at one head per PITCH_PX at every zoom): the full heads are 1 to 2 x PITCH_PX apart (130 to 260 px) and the whole lattice 0.5 to 1 x
+ *  (65 to 130 px) at every zoom. No floor short of this many octaves (about 1000x of zoom): there used to be one at -1, past which a zoom-in only stretched the spacing. */
 export const CHEV_LEVEL_MIN = -10;
 /** The twin of the shaders' level: `ptWorld` the pitch in world units (PITCH_PX x the world units under one CSS px), `baseWorld` the lattice's base pitch (28 figure units; the micro tubes' uFlowPitch). */
 export function chevLevel(ptWorld: number, baseWorld: number): { lv: number; n0: number; f: number; P: number } {

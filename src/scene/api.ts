@@ -90,7 +90,8 @@ export const sceneApi = {
   //  glide with nothing moving, C-15)
   goToSlide(shot: ShotName | Shot, room: Room): number { this.goTo(shot, room, cel.rig.moveMs('guided', shot)); return cel.rig.msLeft; },
   /**
-   * Fly the camera to a named shot, fitted into the room the cards leave free. One straight move from wherever it is (950 ms). `ease`: a curve of its own for a long,
+   * Fly the camera to a named shot, fitted into the room the cards leave free. One straight move from wherever it is,
+   * timed by the one timing table (camera/slide-time.ts) when no `ms` is given. `ease`: a curve of its own for a long,
    * even glide (a time-lapse's slow push, hp/lapse-push.ts); the default is the glide's quintic with the speed carried on.
    */
   goTo(shot: ShotName | Shot, room: Room, ms?: number, ease?: (k: number) => number): void {

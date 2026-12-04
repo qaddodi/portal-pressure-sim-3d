@@ -1,4 +1,4 @@
-// Where the foot note stands (the toast: the first-run hint "Click a vessel or the liver to change it.", a preset's note), measured by the Toast and published for the figure's labels: 2D stands a note
+// Where the foot note stands (the toast: a preset's note, a change's word), measured by the Toast and published for the figure's labels: 2D stands a note
 // above the dock (toast-foot.js) and a name under it is unreadable, so the lobule's and the sinusoid's names keep out of its rectangle while it shows and come back, as the layer settles, when it goes.
 // Set when the note shows, hides or changes size; never per frame.
 import { create } from 'zustand';

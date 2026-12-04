@@ -2,9 +2,10 @@
 // same numbers; the figure draws at 1x, at about 20 frames a second,
 // with no glass blur, no organ shade, no depth of field, tilt, living fluid or device shadows (docs/approved/lite-figure.md). It is chosen by
 // the device when it can tell (boot/webgl.ts softwareRenderer, FrameProbe
-// below) and the person can turn it on or off in Settings > Display; a person's choice is never undone by the device.
+// below), for the visit only and never saved; it has no switch of its own since 1 Dec 2026 (docs/approved/lite-figure.md, Update 1 Dec).
 //
-// The switches it quiets are the person's own choices and are kept as they are: `withLite` is the view the figure reads while lite is on, and turning lite off gives the person's own values back.
+// The switches it quiets are the person's own choices and are kept as they are: `withLite` is the view the figure reads while lite is on, and a switch the person turns on while it
+// stands is drawn (settings.ts set).
 
 /** The figure's switches that lite turns off while it stands (the person's own values are kept underneath). */
 export const LITE_KEYS = ['blur', 'organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceShadow'] as const;

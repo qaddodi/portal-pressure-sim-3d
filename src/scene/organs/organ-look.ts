@@ -44,7 +44,7 @@ export interface OrganState {
 }
 export const PLAIN: OrganState = { sat: 1, dim: 1, ghost: 1, congestion: 0, tint: 0, cirrhosisNod: 0, septum: 0, dead: 0, blood: 0, quiet: 0 };
 
-/** A scarred liver's own colour (the cel mock-ups, liver-texture.ts CELS): at full scarring `a` of it replaces the liver's tone, instead of the pale septa and tawny nodules. Null: the 2D tokens. */
+/** A scarred liver's own colour (liver-texture.ts CEL): at full scarring `a` of it replaces the liver's tone, instead of the pale septa and tawny nodules. Null: the 2D tokens. */
 export let LIVER_TINT: { rgb: RGB; a: number } | null = null;
 export const setLiverTint = (t: { rgb: RGB; a: number } | null): void => { LIVER_TINT = t; };
 

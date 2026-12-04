@@ -51,7 +51,6 @@
 /* ── app-05-presenter-cards.css ── */
 
 /* ── app-06-plate.css ── */
-.cath-label.site.split .sp-lt { color: var(--tr-pv-ink); -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }   /* (a halo like its neighbours': pink over an orange vessel read as nothing; Mohammad, 22 Nov) */ .cath-label.site.split .sp-st { display: none; }
 .tv { display: flex; flex-direction: column; gap: 6px; min-width: 0; container-type: inline-size; }
 .tv-keys { padding: 0 2px; column-gap: 0; justify-content: space-between; overflow: visible; }   /* (the slack goes between the three readings, so the last unit is never cut at the card's edge) */
 .ac-panel:has(> .tv) + .ac-as { transition: opacity var(--d-small) var(--ease); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: stretch; gap: 0 4px; align-content: center; min-height: 48px; border-top: 1px solid var(--hairline); }

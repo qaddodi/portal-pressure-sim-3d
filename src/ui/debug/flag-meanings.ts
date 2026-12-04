@@ -78,9 +78,6 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   capture:
     "One look-board state (the look board's own frame opens it): ?capture&look=dark&preset=cirr-decomp&view=circuit&chevrons=0&orbit=25 applies it in "
     + "memory (nothing saved) and window.__look hands out the canvas (src/debug/look-app.ts).",
-  liver:
-    "The cirrhotic liver's cel mock-ups: ?liver=cel1 to cel15 (src/scene/organs/liver-texture.ts); none shows cel15, the standing surface (cel14 soft "
-    + "light, cel13 cobbled soft, cel7 cobbled); c2b the earlier pale-nodule one.",
   only: "The Phone check or the Sweep: just these journeys or specimens (comma list).",
   steps: "The Phone check: steps=0 leaves out the per-step rows.",
   fresh: "The Phone check: fresh=1 forgets a walk the browser was part way through.",

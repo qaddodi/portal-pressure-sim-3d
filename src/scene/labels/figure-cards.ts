@@ -1,4 +1,4 @@
-// What a slide stands on the figure besides the station names: a mark's words ("Clot", "Covered stent"), the portal blood's split, the numbered steps and the calipers' and
+// What a slide stands on the figure besides the station names: a mark's words ("Clot", "Covered stent"), the numbered steps and the calipers' and
 // brackets' readings. Every reading is a tag (tag-dom.ts): words with the labels' halo, and a leader where they stand away from what they name. There is no card, no glass and no pointer
 // here to draw a speech bubble with (Mohammad, 22 and 23 Nov). The place is named, not projected: a vessel (its middle), a station, a point of the 2D plate, so the layer follows the camera by
 // itself. Layout (`placeCards`) is pure and judged in node; `FigureCards` builds the DOM once and writes only transform and opacity per frame.
@@ -40,10 +40,10 @@ export type Anchor =
 
 /** A bracket on the Circuit between two stations (a slide's `span`): its words, as printed, standing under its middle. */
 export interface FigSpan { id: string; from: string; to: string; text: string }
-export type CardKind = 'mark' | 'step' | 'split';
+export type CardKind = 'mark' | 'step';
 export interface FigCard {
   id: string; kind: CardKind;
-  /** The words (a mark's label, the split's kicker). */
+  /** The words (a mark's label). */
   text: string; value?: string; unit?: string;
   /** The colour token (2D: 'pv', '--tour-sys', 'accent'), or one of the card tones: block (danger), treat (accent), note (the quiet ink). */
   tone: string;
@@ -52,8 +52,6 @@ export interface FigCard {
   below?: boolean;
   /** ms after the slide lands (a glow step). */
   at?: number;
-  /** The portal blood's split: percent to the liver, percent through shunts, the band. */
-  split?: { liver: number; shunt: number; rate: string };
   /** The number in a step's circle. */
   n?: number;
   /** A step: the vessel's half width on screen is read live; a group's number stands between its vessels with a leader to the middle of each (2D stage-label-solve.js, `fans`). */
@@ -110,16 +108,6 @@ export const STEP_LEAD_GAP = 10;
 const normal = (px: number) => px * (0.96875 + 0.2412);
 const ceil2 = (n: number) => Math.ceil(n * 100) / 100;
 
-/** The portal-blood split's widest row, px: the headline's fixed 12.6 em, or the caption row ("PORTAL BLOOD" and "To the liver 100%", 6 px apart, which runs past 12.6 em at every type size: its words stood outside the box
- *  the other labels keep off, so the LIVER name was carried under them). */
-export function splitWidth(c: FigCard, t: TagType, measure: Measure): number {
-  const cap = measure('PORTAL BLOOD', t.name, 700, 0.06 * t.name) + 6 + measure(`To the liver ${c.split?.liver ?? 100}%`, t.name, 600, 0);
-  // the headline as it is set (app-06-plate.css .sp-h: the number and its % at 1.5 em, 4 px, then "bypasses the liver"): its fixed 12.6 em is the 2D width, and a 70 % headline is wider than that at the card's own
-  // type size, so its first digit stood under the card and its words ran past the box the other labels keep off (shunts 2, 23 Nov review). Each row also carries the halo's stroke (3 px) on both sides.
-  const big = t.name * 1.5, head = measure(String(c.split?.shunt ?? 0), big, 600, -0.02 * big) + measure('%', big, 600, -0.02 * big) + 4 + measure('bypasses the liver', t.name, 500, 0);
-  return Math.max(t.name * 12.6, cap, head) + 6;
-}
-
 /** A mark on the figure (a vessel's, an organ's) is a coloured label with a leader; only a slide's lobule pointer (a ring, its own leader) and the other card kinds are not. */
 export const isLabelMark = (c: FigCard): boolean => c.kind === 'mark' && !('lobule' in c.anchor);
 /** The label's weight (labels.css `.cl[data-fig="mark"] .cl-k`), and the air round its words in its box, px. */
@@ -133,11 +121,11 @@ export { boxLeader, leaderToEdge, LEAD_AIR };
 export const cardKeepOut = (blockers: readonly Box[]): Box[] => blockers.map((b) => grow(b, AIR_BLOCKER));
 
 /** A card's size: a mark is one line of words (a vessel's, an organ's, the lobule's ring callout: the station names' look, words with a halo, its box its words and a breath of air); a step's
- *  number is a bold numeral (its box the old disc's size, so it stands where it did); the portal blood's split is its own markup. */
+ *  number is a bold numeral (its box the old disc's size, so it stands where it did). */
 export function cardSize(c: FigCard, t: TagType, measure: Measure): { w: number; h: number } {
   if (c.kind === 'mark') return { w: ceil2(measure(c.text, t.name, MARK_WEIGHT, 0) + 2 * MARK_AIR), h: ceil2(normal(t.name) + 2 * MARK_AIR) };
-  if (c.kind === 'step') { const d = Math.round(t.name * 1.9); return { w: d, h: d }; }
-  return { w: ceil2(splitWidth(c, t, measure) + 8), h: ceil2(t.big * 1.1 + t.name * 3.6 + 6) };
+  const d = Math.round(t.name * 1.9);
+  return { w: d, h: d };
 }
 
 export interface CardIn { id: string; /** the lower of a pair of readings on one sinusoid (pair.ts): its words stand straight below the ring, never moved to clear ground */ pair?: boolean; /** boxes its words keep off (the pair's other ring) */ avoid?: readonly Box[]; /** a slide's ring on the figure (2D's lobule pointer): its radius with its stroke and air, px; the card stands clear of it, the leader runs from its edge */ ring?: number; /** the point it names, canvas px */ x: number; y: number; w: number; h: number; below?: boolean; /** a step's number: how far its edge stands from the point it names, px (2D `near`); it stands off the point, on a leader to it */ near?: number }
@@ -240,7 +228,7 @@ export function placeCards(
   items: readonly CardIn[], view: Box, blockers: readonly Box[], before: readonly Box[] = [], courses: readonly CourseLine[] = [], vessels: readonly CourseLine[] = [],
 ): CardOut[] {
   const placed: Box[] = [...before];
-  // (the body figure's vessels on the screen: a mark's or the split's words keep off them where a place near the point allows, C-D14: "70% bypasses the liver" stood across the paraumbilical vein)
+  // (the body figure's vessels on the screen: a mark's words keep off them where a place near the point allows, C-D14)
   const vgrid = vessels.length ? new LineGrid(vessels.map((l) => [l[0], l[1], l[2], l[3]] as const)) : null;
   const onVessel = (b: Box): number => { let n = 0; vgrid?.some(b.x0, b.y0, b.x1, b.y1, 0, (l) => { if (onLine(l, b, 0)) n++; return false; }); return n; };
   // (the vessels a leader crosses on its way: a vessel line whose segment it properly crosses)
@@ -257,8 +245,7 @@ export function placeCards(
     const g = it.near != null ? stepLeadOf(own, it.x, it.y) : leadOf(own, it.x, it.y);
     if (g) leads.push(g);
   };
-  // The biggest card first (a stable sort: equal areas keep the slide's order). A small mark stood first in the middle of a short view left bands too thin for the portal blood's split, which then stood on
-  // the mark ("94% bypasses the liver" over "Covered stent", Encephalopathy 10 on an iPhone: a 440 x 138 view, a 204 x 73 split and a 93 x 19 mark; 120 of 4480 anchor pairs had no clear place before).
+  // The biggest card first (a stable sort: equal areas keep the slide's order): a small mark that stood first in the middle of a short view left bands too thin for a bigger card.
   const order = items.map((it, i) => ({ it, i })).sort((a, b) => b.it.w * b.it.h - a.it.w * a.it.h || a.i - b.i);
   const out: CardOut[] = [];
   for (const { it } of order) {
@@ -441,7 +428,7 @@ export interface CardDeps {
   lobuleRing(name: string, out: Vector3): Vector3 | null;
   /** The Circuit once it is the figure: pixels one map unit covers, and a map point (units) on the canvas; null while another view is. */
   circuit(): { k: number; project(x: number, y: number, out: { x: number; y: number }): { x: number; y: number } } | null;
-  /** The body figure's vessels on the canvas, when it is the figure (a mark's or the split's words keep off them); none in another view. */
+  /** The body figure's vessels on the canvas, when it is the figure (a mark's words keep off them); none in another view. */
   vessels?(): readonly CourseLine[];
   /** Whether the figure draws a vessel now (network.ts presenceOf). One it does not draw (the sinusoid beds, which the liver's tissue stands for) is a place, not a tube: a leader to it ends in a dot,
    *  as one to an organ does, never on an edge that is not there. Absent: every vessel is drawn. */
@@ -494,7 +481,7 @@ interface Rec extends Riding {
   card: Tag; spec: FigCard; a: number; box: CardOut | null; sig: string;
   /** the colour the card was last written in */
   look?: string;
-  root: HTMLElement; lead?: Lead; co?: Ring; split?: { n: HTMLElement; lt: HTMLElement; l: HTMLElement; s: HTMLElement };
+  root: HTMLElement; lead?: Lead; co?: Ring;
 }
 interface SpanRec extends Riding { root: HTMLElement; segs: HTMLElement[]; tx: string[]; card: Tag; lead: TagLead; spec: FigSpan; a: number; box: CardOut | null }
 interface CalRec extends Riding {
@@ -561,9 +548,8 @@ export class FigureCards {
   }
 
   private make(spec: FigCard): Rec {
-    const split = spec.kind === 'split';
     // a tag is its words (a step's number too: bold, with the words' halo, no face; Mohammad picked option 4, 23 Nov): nothing else is built, so there is nothing to hide
-    const card = makeTag(this.parent, split ? 'cath-label site split' : spec.kind === 'step' ? 'cl cl-step' : 'cl cl-pill cl-fig');
+    const card = makeTag(this.parent, spec.kind === 'step' ? 'cl cl-step' : 'cl cl-pill cl-fig');
     card.root.dataset.fig = spec.kind;
     const rec: Rec = { card, spec, a: 0, box: null, sig: '', root: card.root };
     if (spec.kind === 'mark' && 'lobule' in spec.anchor) {
@@ -579,15 +565,6 @@ export class FigureCards {
       // the leader to the vessel the number names (2D: a dot on the vessel and a thin line to the chip; a group's number a line to each of its vessels)
       const root = document.createElement('div'); root.className = 'cl-lead'; this.parent.appendChild(root);
       rec.lead = { root, lines: [], dots: [], tx: [], k: [], kd: [], at: [], len: [] };
-    }
-    if (split) {
-      // the 2D portal-blood label, its own markup (stage-sites-paint.js SPLIT_B): the number and "bypasses the liver", the caption, the bar split into the liver's and the shunts' share
-      card.k.remove(); card.n.remove(); card.u.remove();
-      const b = document.createElement('b');
-      b.innerHTML = '<span class="sp-h"><em class="sp-n"></em><em class="sp-pc">%</em><span class="sp-w">bypasses the liver</span></span><span class="sp-cap"><em class="sp-k">Portal blood</em><em class="sp-lt"></em><em class="sp-st"></em></span><span class="sp-bar"><i class="sp-l"></i><i class="sp-s"></i></span>';
-      card.root.appendChild(b);
-      card.root.style.setProperty('--lo', '1');
-      rec.split = { n: b.querySelector('.sp-n')!, lt: b.querySelector('.sp-lt')!, l: b.querySelector('.sp-l')!, s: b.querySelector('.sp-s')! };
     }
     return rec;
   }
@@ -994,11 +971,10 @@ export class FigureCards {
 
   private paintCard(r: Rec, t: TagType, a: { x: number; y: number } | undefined): void {
     const c = r.spec, box = r.draw ?? r.box;
-    if (r.a <= 0 || !box || !a) { if (r.lead) r.lead.root.style.opacity = '0'; if (r.co) fadeRing(r.co, 0); if (r.root.hasAttribute('data-on')) { show(r.card, false); if (c.kind === 'split') r.root.style.opacity = '0'; fadeKids(r.card, 0); } return; }
+    if (r.a <= 0 || !box || !a) { if (r.lead) r.lead.root.style.opacity = '0'; if (r.co) fadeRing(r.co, 0); if (r.root.hasAttribute('data-on')) { show(r.card, false); fadeKids(r.card, 0); } return; }
     show(r.card, true);
     // (opacity lives on a card's children, never on the card: a hidden card used to keep a root opacity of 0 for good, so a number that came back after the picture moved stood invisible beside its leader)
-    if (c.kind !== 'split' && r.root.style.opacity !== '') r.root.style.removeProperty('opacity');
-    if (c.kind === 'split') { this.paintSplit(r, box, t); return; }
+    if (r.root.style.opacity !== '') r.root.style.removeProperty('opacity');
     const sz = cardSize(c, t, this.deps.measure);
     const key = `${c.kind}|${c.text}|${c.value ?? ''}|${c.unit ?? ''}|${c.tone}|${sz.w}`;
     if (r.sig !== key) {
@@ -1059,24 +1035,6 @@ export class FigureCards {
     const ltx = `${co.at} scaleX(${round(co.len * co.k)})`;
     if (ltx !== co.ltx) { co.ltx = ltx; co.line.style.transform = ltx; }
     fadeRing(co, r.a);
-  }
-
-  private paintSplit(r: Rec, box: CardOut, t: TagType): void {
-    const c = r.spec, sp = r.split!;
-    // (its words are set in the card's own type size, the one cardSize measured the box in: 2D's CSS sets them at 12 px, which on a phone is wider than the box placed for it, so the words ran past the edge it was kept inside)
-    const k = String(Math.round((t.name / 12) * 1000) / 1000);
-    if (r.root.style.getPropertyValue('--label-scale') !== k) r.root.style.setProperty('--label-scale', k);
-    const key = `${c.split?.liver}|${c.split?.shunt}`;
-    if (r.sig !== key && c.split) {
-      r.sig = key;
-      sp.n.textContent = String(c.split.shunt);
-      sp.lt.textContent = `To the liver ${c.split.liver}%`;
-      r.root.style.setProperty('--sp-lf', String(c.split.liver / 100)); r.root.style.setProperty('--sp-sf', String(c.split.shunt / 100));
-      r.root.style.setProperty('--sp-lm', c.split.liver ? '4px' : '0px'); r.root.style.setProperty('--sp-sm', c.split.shunt ? '4px' : '0px');
-      r.root.dataset.rate = c.split.rate;
-    }
-    r.root.style.transform = `translate3d(${Math.round(box.x0 * 100) / 100}px,${Math.round(box.y0 * 100) / 100}px,0)`;
-    r.root.style.opacity = String(Math.round(r.a * 1000) / 1000);
   }
 
   /** A caliper: its line and the tick at each end (the mark), and its reading as plain words (a tag) standing in line with it, 6 px past its far tick on the side with room, so no leader is

@@ -1,7 +1,6 @@
 // The disease looks of 19 Nov: the kidney's own colour, the pale septa between the liver's nodules, the embolized spleen's dead part, the stomach's pool of blood, the narrowings and
 // their arrowheads, the navel's ring and the flank line, the sinusoids' faint strands and the red wale, and a clot that is never wider than its vein.
-// (the septa tests pin the cobbled cel7 surface: the default cirrhotic liver is now cel12, the subtle one, which has no septa: tests/organ-edge-and-cel-soft.test.ts)
-(globalThis as { location?: unknown }).location = { search: '?liver=cel7', pathname: '/', hostname: 'localhost' };
+// (the cirrhotic liver is cel15, cartoon nodules with nothing drawn between them: tests/organ-edge-and-cel-soft.test.ts)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, BufferGeometry, type BufferAttribute, Vector3 } from 'three';
@@ -10,7 +9,6 @@ import { PALETTES, paletteFor } from '../src/scene/palette.ts';
 import { LOOKS, LOOK_IDS } from '../src/looks/looks.ts';
 import { ORGAN_STYLE, OrganLayer } from '../src/scene/organs/layer.ts';
 import { PLAIN, organColour, rgbOf } from '../src/scene/organs/organ-look.ts';
-import { septumAt } from '../src/scene/organs/liver-shape.ts';
 import { PAINTED, VertexPaint, infarctAt, infarctEdgeY } from '../src/scene/organs/vertex-paint.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
@@ -29,12 +27,6 @@ test('the kidney has its own plum in every look (2D --organ-kidney), not the spl
   assert.equal(ORGAN_STYLE['kidney-l']!.tone, 'kidney');
   assert.equal(LOOKS.light.kidney, '#A27F99'); assert.equal(LOOKS.soft.kidney, '#94718A');   // (Blush, docs/approved/palette-blush.md) assert.equal(LOOKS.dark.kidney, '#A07E8E');
   for (const id of LOOK_IDS) assert.notEqual(PALETTES[id].tones.kidney, PALETTES[id].tones.spleen, id);
-});
-
-test('the septa: a faint crevice between nodules (cel7), not a blur over the liver', () => {
-  let walls = 0, n = 0;
-  for (let x = 300; x < 900; x += 3) for (let y = 150; y < 540; y += 3) { const s = septumAt(x, y); assert.ok(s >= 0 && s <= 1); n++; if (s > 0.05) walls++; }
-  assert.ok(walls / n > 0.1 && walls / n < 0.6, `septa cover ${(100 * walls / n).toFixed(1)}% of the liver`);
 });
 
 test('cirrhosis: a septum is paler than a nodule, which is tawny on pale; no cirrhosis, no difference', () => {
@@ -199,7 +191,7 @@ test('a cirrhotic liver is painted with its septa; a healthy one is one colour',
   assert.ok(hi - lo < 1e-6, 'one colour on the vertices');
   const u = liver.toon.uniforms, sd = u.sepDelta!.value as { x: number; y: number; z: number };
   assert.ok(u.nodAmt!.value as number > 0.5, 'the dome light is on');
-  assert.ok(Math.abs(sd.x) + Math.abs(sd.y) + Math.abs(sd.z) > 0.001, 'the crevice differs from the nodule');
+  assert.equal(Math.abs(sd.x) + Math.abs(sd.y) + Math.abs(sd.z), 0, 'no line is drawn between the nodules (cel15: the outline carries the nodularity)');
   assert.ok((u.nodTex!.value as { image: { width: number } }).image.width > 100, 'the texture is baked once the liver is scarred');
   o.dispose(); s.dispose?.();
 });

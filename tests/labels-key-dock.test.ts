@@ -55,22 +55,6 @@ test('every lens\'s key stays one pill: a name and either a scale or swatches', 
   for (const lens of KEY_LENSES) { const k = keyModel(lens, 'light')!; assert.ok(k.name && (k.scale || k.swatches)); }
 });
 
-test('the portal-blood split card\'s box holds its caption row, so the names that keep off it keep off all of it', async () => {
-  const { splitWidth, cardSize } = await import('../src/scene/labels/figure-cards.ts');
-  const t = { name: 12, num: 18 } as never, measure = (s: string, size: number) => s.length * size * 0.6;
-  const c = { id: 's', kind: 'split', text: '', split: { liver: 100, shunt: 0, rate: 'lo' } } as never;
-  assert.ok(splitWidth(c, t, measure) > 12 * 12.6, 'wider than 12.6 em when the caption is');
-  assert.equal(cardSize(c, t, measure).w, Math.ceil((splitWidth(c, t, measure) + 8) * 100) / 100);
-});
-
-test('the split card\'s box holds its headline too ("70 % bypasses the liver" is wider than 12.6 em at a Mac\'s type)', async () => {
-  const { splitWidth } = await import('../src/scene/labels/figure-cards.ts');
-  const t = { name: 14, num: 18 } as never, measure = (s: string, size: number) => s.length * size * 0.6;   // (a wide face: the caption row is the short one here)
-  const c = { id: 's', kind: 'split', text: '', split: { liver: 30, shunt: 70, rate: 'hi' } } as never;
-  const head = measure('70', 21) + measure('%', 21) + 4 + measure('bypasses the liver', 14);
-  assert.ok(splitWidth(c, t, measure) >= head, `holds ${head.toFixed(0)} px`);
-});
-
 test('Mohammad 23 Nov (option 2), kept by option B (2 Dec): the key beside the pill is at least as tall as the pill, the same row, and the two share one glass with square inner corners', async () => {
   const fs = await import('node:fs');
   for (const vp of Object.values(SCREENS)) { const d = dockKey({ vp, size: { w: 100, h: 20 } }); if (d.at === 'beside-pill') assert.equal(d.minH, pillBox(vp).y1 - pillBox(vp).y0); }

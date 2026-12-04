@@ -307,13 +307,12 @@ interface Cand { dx: number; dy: number; cost: number }
 
 /** The places just outside an organ's box (`Item.beside`), px from the dot: its sides at the middle and both ends, above and below it, at two small gaps, nearest the dot first. */
 function besideSpots(it: Anchored, f: Form): Cand[] {
-  const b = it.beside!, out: Cand[] = [], cx = (b.x0 + b.x1) / 2 - f.w / 2;
+  const b = it.beside!, out: Cand[] = [];
   for (const [gi, g] of BESIDE_GAPS.entries()) {
     const xs = [b.x1 + g, b.x0 - g - f.w], ys = [b.y0 - g - f.h, b.y1 + g];
     // (each side slid along its length, the words' middle from one end of the organ's box to the other)
     for (const x of xs) for (let k = 0; k <= 4; k++) out.push({ dx: x - it.ax, dy: b.y0 + ((b.y1 - b.y0) * k) / 4 - f.h / 2 - it.ay, cost: 0 });
     for (const y of ys) for (let k = 0; k <= 4; k++) out.push({ dx: b.x0 + ((b.x1 - b.x0) * k) / 4 - f.w / 2 - it.ax, dy: y - it.ay, cost: 0 });
-    void cx;
     for (const c of out) if (!c.cost) c.cost = BESIDE_COST + gi * 4 + Math.hypot(c.dx + f.w / 2, c.dy + f.h / 2) * 0.02;
   }
   return out;

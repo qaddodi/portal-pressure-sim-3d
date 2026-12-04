@@ -6,7 +6,7 @@ Plain three.js in one object (`CelScene`), drawn by the one clock. `Stage.tsx` i
 
 ```ts
 import { sceneApi, cel, usePick } from '../scene/api.ts';
-sceneApi.goTo('free', room, ms?)        // fly to a named shot, fitted into the free room (CSS px {x,y,w,h}); straight, 950 ms, ease in-out cubic
+sceneApi.goTo('free', room, ms?)        // fly to a named shot, fitted into the free room (CSS px {x,y,w,h}); straight; with no ms, timed by the one timing table (camera/slide-time.ts, CAM_MS_MIN to CAM_MS_FAR by reach)
 sceneApi.setRoom(room)                  // the cards moved: shift the picture into the new room, same curve
 sceneApi.setCatheter({ advance, balloon })   // 0..1 each; the caller tweens them on the clock (route: advance 0 to 1, wedge: balloon 0 to 1)
 sceneApi.setNamedVessels(['RHV_IVC'])   // edge IDs the slide talks about: flow-mark option A runs chevrons on these and the picked vessel
@@ -17,8 +17,8 @@ sceneApi.flowPulse()                    // option D only
 sceneApi.refit()                        // glide the hand's pan and zoom home to the shot's framing (the Fit button, a second tap on the active view)
 ```
 
-Shots (`camera/shots.ts`): `title`, `route`, `free`, `wedge`, `hvpg`, `play`, `pick`. A shot says what to look at and how much of the body it needs;
-The anatomy is a long lens (FOV 14°) and rests face on (yaw 0, pitch 0 in `title`, `play`, `pick`), so the plate lines up with the 2D app's; only the catheter shots keep a small turn. The room solver (`camera/room.ts`) pulls the camera back when the free room is too small, and shifts the projection into the room's centre.
+Shots (`camera/shots.ts`, `ShotName`): `route`, `free`, `wedge`, `hvpg`, `play`, `pick`. A shot says what to look at and how much of the body it needs;
+The anatomy is a long lens (FOV 14°) and rests face on (yaw 0, pitch 0 in `play` and `pick`), so the plate lines up with the 2D app's; only the catheter shots keep a small turn. The room solver (`camera/room.ts`) pulls the camera back when the free room is too small, and shifts the projection into the room's centre.
 The rig tweens every field straight from the current pose to the next (no fit waypoint), including the room, so a card move and a shot can overlap.
 
 ## Where things live
@@ -70,4 +70,4 @@ Everything else the dive does is a function of the camera's DISTANCE from the li
 
 ## The gentle tilt (depth upgrade 3, 19 Nov 2026)
 
-An owner-approved exception to match-2D: the figure turns at most 3.5° (yaw) and 2.5° (pitch) toward the pointer on a laptop, or with the device's orientation on a phone or tablet (a dead zone, and the held position follows a steady hand over 4 s). It is an offset added to the shot's yaw and pitch in `rig.apply`, never kept in the hand's or the orbit's state, so Fit, Home and refit return to the exact rest view and `rig.fitRect` is measured with it off. Picking and tags use the same `rig.camera`, so they follow the tilted picture. It eases (260 ms in, 140 ms out) inside `rig.update`, so a frame is asked for only while it eases; the listeners (passive, on the window, never touching the gesture controller) wake the clock once per meaningful change. It is square (eased to zero) while a gesture runs, a camera move runs, or the view is not the body; with Reduce Motion or the switch off it is zero with no easing. iOS asks for motion data inside the first tap (never on load); a refusal leaves the pointer as the only input. `tests/scene-tilt.test.ts`.
+An owner-approved exception to match-2D: the figure turns at most TILT_YAW_MAX and TILT_PITCH_MAX (3.5° and 2.5°, `camera/tilt.ts`) toward the pointer on a laptop, or with the device's orientation on a phone or tablet up to DEVICE_CAP_DEG (7.5° each way, 28 Nov; a dead zone of DEVICE_DEAD, and the held position follows a moving hand with DEVICE_BASE_TAU). It is an offset added to the shot's yaw and pitch in `rig.apply`, never kept in the hand's or the orbit's state, so Fit, Home and refit return to the exact rest view and `rig.fitRect` is measured with it off. Picking and tags use the same `rig.camera`, so they follow the tilted picture. It eases (TILT_TAU_IN in, TILT_TAU_OUT out) inside `rig.update`, so a frame is asked for only while it eases; the listeners (passive, on the window, never touching the gesture controller) wake the clock once per meaningful change. It is square (eased to zero) while a gesture runs, a camera move runs, or the view is not the body; with Reduce Motion or the switch off it is zero with no easing. iOS asks for motion data inside the first tap (never on load); a refusal leaves the pointer as the only input. `tests/scene-tilt.test.ts`.

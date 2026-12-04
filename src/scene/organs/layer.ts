@@ -507,7 +507,7 @@ export class OrganLayer {
       if (id === 'spleen') s.ghost = this.ghost.value;
       const st = ORGAN_STYLE[id]!, og = p.organs.tones[st.og];
       const t1 = rgbOf(og[0]), t2 = rgbOf(og[1]), base = mix(t1, t2, 0.5);
-      if (id === 'liver') { const cel = celLook(); setLiverTint(cel ? { rgb: rgbOf(cel.colour), a: cel.a } : null); }
+      if (id === 'liver') { const cel = celLook(); setLiverTint({ rgb: rgbOf(cel.colour), a: cel.a }); }
       const c = organColour(base, s, k);
       this.setColours(id, o, organColour(t1, s, k), organColour(t2, s, k), c, organInk(rgbOf(og[2]), s, k), st.inkA, organLayerAlpha(p, id), page, p.organs, s.dim * s.ghost);
       this.art.setState(id, s, k, p);
@@ -520,8 +520,7 @@ export class OrganLayer {
       if (id === 'liver') {
         // the septum is per pixel: the vertices carry the nodule colour only, the shader adds the wall (sepDelta) and the dome's light and tone (nodAmt)
         let wall = organColour(base, { ...s, septum: 1 }, k);
-        const cel = celLook();
-        if (cel) wall = mix(c, rgbOf(og[2]), 0.8 * s.cirrhosisNod * cel.ink);   // the cel's line is the organ's own ink tone, bold
+        wall = mix(c, rgbOf(og[2]), 0.8 * s.cirrhosisNod * celLook().ink);   // the cel's line is the organ's own ink tone, bold
         (o.toon.uniforms.sepDelta!.value as Vector3).set(wall[0] - c[0], wall[1] - c[1], wall[2] - c[2]);
         o.toon.uniforms.nodAmt!.value = s.cirrhosisNod;
         o.toon.uniforms.shadeK!.value = 1 - s.cirrhosisNod * rawNormalShare();

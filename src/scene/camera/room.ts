@@ -59,7 +59,7 @@ export function keepDistance(shot: Pick<Shot, 'target' | 'keep'> & Partial<Pick<
     if (dx > 0) d = Math.max(d, (dx * perPx) / Math.max(room.w / 2 - KEEP_PX, 1));
     if (dy > 0) d = Math.max(d, (dy * perPx) / Math.max(room.h / 2 - KEEP_PX, 1));
   }
-  // the gentle tilt (tilt.ts; on slides too, 28 Nov) turns the camera about the aim by up to 5 degrees across and 3.5 up and down, which moves a station
+  // the gentle tilt (tilt.ts; on slides too, 28 Nov) turns the camera about the aim by up to FRAMING_TILT_DEG (7.5 degrees, the owner's cap) each way, which moves a station
   // that stands off the aim's depth: the room keeps the air for the worst corner of the tilt
   // (the least distance, found by halving between this one and a quarter further, at which every kept point still stands KEEP_PX inside the room at every corner)
   if (d > 0) {

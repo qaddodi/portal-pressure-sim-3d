@@ -28,7 +28,7 @@ teaching text as web text over the 3D, on one shared clock.
 | Shadow tone | Base colour × 0.62 on Light and Soft, × 0.50 on Dark, Navy and Black, then 8% toward the ink | same | same |
 | Rim light | Thin, lit side only, +0.10 | same | same |
 | Specular | None (organs are matte) | One hard dot, +0.32 (wet look) | One hard dot |
-| Flow marks | n/a | Light bands that scroll along the vessel at the engine's speed; reversed flow scrolls the other way and turns orange | n/a |
+| Flow marks | n/a | Chevrons (option A, section 11) that point and move the way the engine's flow goes; reversed flow turns orange | n/a |
 | Light | One fixed light from upper left front; no cast shadows; no ambient occlusion | | |
 
 **Organ depth and organ fill (Settings > Figure depth, 3D only, a deliberate step beyond 2D).** *Organ depth* adds a baked tuck term (`organs/organ-depth.ts`: one byte per vertex, worked out at load from creases and from where one organ meets another) and a soft light from the screen's upper left to the organ painter, in three soft steps in the look's own `og-dark` and `og-light`; off, the painter is exactly 2D's. *Organ fill* chooses the see-through wash (default, the layer's opacity) or solid (the same colour pre-mixed against the page and laid opaque). They are independent switches; both are uniforms (`depthAmt`, `solid`) eased on the clock (`organs/organ-settings.ts`).
@@ -160,7 +160,7 @@ names the vessel, its pressure and flow, and the gradient with words ("PPG 14 ·
 1. **Bands:** 3 on organs, 2 on vessels, as in the mocks. Decided.
 2. **Ink weight:** as in section 3. Decided for now; can change later.
 3. **Soft look:** the two deeper vessel tones (`#A8306A` portal, `#3A74B8` systemic) are accepted.
-4. **Flow marks:** option A (Mohammad, 19 Nov, 2:28 PM ET). Final. The setting stays so the others can be tried later.
+4. **Flow marks:** option A (Mohammad, 19 Nov, 2:28 PM ET). Final. Options B to D were never kept; Settings offers only the chevrons on every vessel or on the main routes (docs/approved/show-menu.md).
 
 | Option | What it looks like |
 |---|---|

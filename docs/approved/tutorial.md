@@ -24,7 +24,7 @@ Later: "Put the tutorials in the repo obviously to be updated regularly if we ne
 ## Differences from the mocks
 
 - The IR tab is drawn and named "IR" (the app's own tab name), not "IR (HVPG)".
-- The iPhone bar has six tabs, Cards included (as the app has).
+- The iPhone bar has the app's own tabs, read from its bar table (`barControls`, through `tutorial/data.json`, since 4 Dec 2026). History: it had six with Cards until Cards was deleted (2 Dec); the drawing kept the Cards tab until 4 Dec (bug hunt L-1).
 - The CSPH patient's numbers are the menu patient's (HVPG 11.1), read from the model, not the deck's.
 - Step numbers on the page are red, to match the red numbers on the drawings.
 

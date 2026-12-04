@@ -3,7 +3,7 @@
 // The mesh keeps its z; the 2D figure's own rule is that the vessels never move, so the field is gentle (CIRR.field 0.5).
 import { CIRR, liverField, liverSurface } from '../disease/copied/liver-morph.js';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
-import { noduleBumpAt, rimDomeAt, rimScale, surfaceAt } from './liver-texture.ts';
+import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
 import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';
 
 
@@ -12,8 +12,6 @@ import { clock } from '../../clock/frame.ts';
 export const NODULE_HEIGHT = 0.011;
 /** How far a nodule at the liver's rim stands out of its outline at full scarring, scene units (about 4 units of the 2D figure: a scalloped edge, never inward, so the vessels keep their margin). */
 export const RIM_HEIGHT = 0.014;
-/** The pale fibrous septum (0..1) at a point of the 2D plane; the shader draws it per pixel from the baked texture, this is the same number for the tests. */
-export const septumAt = (x: number, y: number): number => surfaceAt(x, y).sep;
 
 /** How much of a nodule's sideways push a vertex takes: 0 where its normal lies in the figure's plane (the rim), 1 where it faces the viewer (|n.z| from 0.3 to 0.75). */
 export function edgeFree(nz: number): number {

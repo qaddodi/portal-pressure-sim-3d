@@ -149,7 +149,7 @@ export const useShell = create<ShellState>((set, get) => ({
   },
   say: (text, tone = 'info', action, sticky = false) => {
     clock.cancel(toastTimer);
-    // (a sticky note, the first-run hint, stays until its owner closes it, as 2D's toast with `sticky`)
+    // (a sticky note stays until its owner closes it, as 2D's toast with `sticky`)
     toastSticky = sticky; toastHeld = false;   // (a new note is timed on its own, even when the pointer still rests where the last one was)
     const ms = action ? ACTION_MS : toastMs(text);
     toastTotal = ms; toastDue = clock.now() + ms;
