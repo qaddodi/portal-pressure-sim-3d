@@ -14,16 +14,15 @@ const CSS = walk('src/ui', /\.css$/).map((f) => ({ f, rules: [...strip(read(f)).
 test('the one close is the icon Button, and every X in the app is drawn by it', () => {
   const parts = read('src/ui/surface/parts.tsx');
   assert.match(parts, /export function CloseX[^]*?<Button kind="icon" icon="close" className=\{`sf-x/);
-  // (the action card's X and the scope lens's text × were their own buttons)
+  // (the action card's X was its own button; the scope lens has no close at all since 4 Dec, tests/scope-lens-no-close.test.ts)
   assert.match(read('src/ui/action/ActionCard.tsx'), /<CloseX className="ac-x"/);
-  assert.match(read('src/ui/scope/ScopeLens.tsx'), /<CloseX className="pz-lens-x"/);
   // (every back is chev-left since the icon fixes, docs/approved/icons.md 6-7)
   assert.match(read('src/ui/action/DetailsFace.tsx'), /<Button kind="icon" icon="chev-left" className="ac-back"/);
   for (const f of walk('src/ui', /\.tsx$/).filter((p) => !p.includes('/debug/'))) assert.doesNotMatch(read(f), /<button[^>]*>\s*[×✕]\s*<\/button>/, `${f} draws a text ×`);
 });
 
 test('a close\'s place sets where it sits, never its size; the closes, the card, menu and sheet controls have no invisible ring', () => {
-  const X = /\.(card-close|sf-x|um-x|pal-x|ac-x|pz-lens-x|ac-back)(?![\w-])(?![^,]*\s)/;
+  const X = /\.(card-close|sf-x|um-x|pal-x|ac-x|ac-back)(?![\w-])(?![^,]*\s)/;
   const sized: string[] = [], ringed: string[] = [];
   // (the two sheet heads keep their 44 px X on every device, as before; the phone's search keeps its 44 px X)
   const KEEP = /^\.menu(\.as-sheet|-page) \.sheet-head :is\(\.ib, \.sf-x\)$|^html\.thumb-ui \.pal-x$/;

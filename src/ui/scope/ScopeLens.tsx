@@ -2,7 +2,8 @@
 // the GPU, in world units: it eases in and out and moves with every zoom, pan and turn); this is its tap and its lens. A tap on the ring opens a round lens in the nearest free space beside it (never over
 // the cards, the bar or the bleed), joined to it by a faint cone, with the existing endoscopic view in it (the Tests card's own scope: its GPU field, its bleed and bands, the slide's own numbers) and a
 // caption of the grade. The lens is kept to its ring: on every frame the layer is moved by one `transform` to the same offset from the ring, so ring and lens move as one, never eased behind the figure. The cone
-// is taken down while the camera moves and laid again once it has held still, when the lens is also looked at once more and glides clear of a card it has gone under. Any tap on the figure shuts it.
+// is taken down while the camera moves and laid again once it has held still, when the lens is also looked at once more and glides clear of a card it has gone under.
+// A tap or click anywhere outside it shuts it, and so does Escape (scope-tap.ts); it has no close button (Mohammad, 4 Dec).
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { latest, onFrame } from '../../engine/index.ts';
@@ -19,7 +20,7 @@ import { scopeOptions } from '../tests/endo/readings.ts';
 import { captionOf } from './scope-caption.ts';
 import { fieldOf } from './scope-field.ts';
 import { D_SMALL } from '../motion.ts';
-import { CloseX } from '../surface/parts.tsx';
+import { tapOutside, scopeLens, LENS_OWN } from './scope-tap.ts';
 
 const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) => ({ default: m.ScopeView })));
 /** How long the camera must hold still before the cone is laid again and the lens is looked at once more, ms (a settle wait, not a move). */
@@ -207,21 +208,23 @@ export function ScopeLens() {
   // ── the caption follows the model while the lens is up ──
   useEffect(() => (placed ? onFrame((f) => setCap((o) => { const c = captionOf(f); return c === o ? o : c; })) : undefined), [placed]);
 
-  // ── any tap on the figure shuts it (a drag that pans it does not) ──
+  // ── a tap or click anywhere outside it shuts it (a drag, pinch or turn of the figure does not): pointer events, as the figure's canvas sends no click on touch (scope-tap.ts) ──
   useEffect(() => {
     if (!placed) return;
-    let down: { x: number; y: number } | null = null;
-    const pd = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
-    const ck = (e: MouseEvent) => {
-      if (!L.open) return;
-      const t = e.target as Element | null;
-      if (t?.closest?.('.dk-card, .pz-bar, .pz-lens-disc, .pz-lens-x, .pz-lens-hit')) return;
-      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
-      close();
-    };
-    window.addEventListener('pointerdown', pd, true); window.addEventListener('click', ck, true);
-    return () => { window.removeEventListener('pointerdown', pd, true); window.removeEventListener('click', ck, true); };
+    const t = tapOutside((el) => !!(el as Element | null)?.closest?.(LENS_OWN));
+    const pd = (e: PointerEvent) => t.down(e);
+    const pu = (e: PointerEvent) => { if (t.up(e) && L.open) close(); };
+    const pc = (e: PointerEvent) => t.cancel(e);
+    const on: [string, (e: PointerEvent) => void][] = [['pointerdown', pd], ['pointerup', pu], ['pointercancel', pc]];
+    for (const [k, f] of on) window.addEventListener(k, f as EventListener, true);
+    return () => { for (const [k, f] of on) window.removeEventListener(k, f as EventListener, true); };
   }, [placed]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Escape shuts it (a talk's Esc order, deck/useDeckInput.ts) ──
+  useEffect(() => {
+    scopeLens.isOpen = () => L.open; scopeLens.close = () => closeRef.current();
+    return () => { scopeLens.isOpen = () => false; scopeLens.close = () => undefined; };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => { if (placed && layer.current) { layer.current.style.transform = ''; } }, [placed]);
 
@@ -240,9 +243,6 @@ export function ScopeLens() {
               <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
             </div>
           </div>
-          {/* (the one close, centred on the disc's upper right edge: its box is --hit, so it is placed by its centre, pz-lens-x) */}
-          <CloseX className="pz-lens-x" label="Close the endoscopic view" title="Close" onClose={close}
-            style={{ left: Math.round(placed.x + placed.r * Math.cos(-Math.PI / 4)), top: Math.round(placed.y + placed.r * Math.sin(-Math.PI / 4)) }} />
           <span className="pz-lens-cap" style={{ left: placed.x, top: placed.y + placed.r - 34, maxWidth: Math.round(placed.r * 1.5) }}>{cap}</span>   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>
       )}

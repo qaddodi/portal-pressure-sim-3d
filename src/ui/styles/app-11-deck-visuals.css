@@ -401,8 +401,8 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="shift"] .pz-shift { height: var(--pz-chart-hh); min-height: 0; }   /* (a phone's: the one chart height, on top of the card) */
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="flowtime"] .pz-flowtime { --ft-h: var(--pz-chart-hh); height: calc(var(--ft-h) + var(--band-room, 0em)); }
 
-/* The scope view on the figure (scope-lens.js, mock C1 6 Nov 2026): the lens beside the varices' ring, the cone to it, its caption and its
-   close. Laid once per opening, at rest; it comes in by its own opacity and a scale from the ring, and follows its ring by a transform of the layer as the figure moves. */
+/* The scope view on the figure (scope-lens.js, mock C1 6 Nov 2026): the lens beside the varices' ring, the cone to it, its caption (no close
+   button: a tap or click outside it shuts it, Mohammad 4 Dec). Laid once per opening, at rest; it comes in by its own opacity and a scale from the ring, and follows its ring by a transform of the layer as the figure moves. */
 .pz-lens { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .pz-lens.on { opacity: 1; }
 .pz-lens.glide { transition: opacity var(--d-small) var(--ease), transform var(--d-surface) var(--ease); }   /* (the lens moved clear of a card once the camera is still: scope-lens.js settle; while the camera moves it follows its ring by the transform alone) */
@@ -411,7 +411,6 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
   transition: transform var(--d-surface) var(--ease-arrive); }
 .pz-lens.on .pz-lens-disc { transform: none; }
 .pz-lens .pz-lens-inst { position: absolute; inset: 0; display: block; margin: 0; padding: 0; border: 0; background: none; }
-.pz-lens-x.pz-lens-x { position: absolute; translate: -50% -50%; border-radius: var(--r-control); pointer-events: auto; color: var(--text); background: var(--surface); border: 1px solid var(--border, currentColor); }   /* (the one close, CloseX, --hit: 36 with a mouse, 44 on touch; on the paper so it reads over the lens, at the buttons' 6 px corner (his pick, 4 Dec), placed by its centre: 3 Dec review 06 B-03, it was a 28 px text ×) */
 .pz-lens-cap { position: absolute; transform: translateX(-50%); white-space: nowrap; font-weight: 600; font-size: var(--t-cap); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text); text-shadow: 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
 /* (The pointer over the scope view's ring, in a talk: a hand, scope-lens.js hover.) */
 

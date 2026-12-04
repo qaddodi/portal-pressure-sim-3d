@@ -123,9 +123,6 @@ Deltas are new minus old at an iPhone 402, iPhone 440, iPad 768 and Mac 900 (sho
 - line 400 `.app.thumb .vdock .readouts:not(.all) .metric .v`: 18px to --t-val (-1.9,-1.4,2.4,4)
 - line 464 `humb):not(.presenting) .vdock .readouts:not(.all) .metric .v`: fs-20 to --t-val (-3.9,-3.4,0.4,2)
 
-#### app-11-deck-visuals.css
-- line 428 `.pz-lens-x`: 17px to --t-name (-2,-1.8,-0.5,0)
-
 #### from-readings.css
 - line 14 `.fr-head`: fs-14 to --t-lab (-2,-1.8,-0.5,0)
 - line 27 `.fr-small`: fs-14 to --t-lab (-2,-1.8,-0.5,0)

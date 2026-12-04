@@ -51,9 +51,9 @@ test('Esc is the talk\'s, in its order, even from a field or a slider (no accide
   assert.deepEqual(clickerKey({ key: 'Escape' }, { ...c0, inField: true }), { type: 'escape' });
   const uk = read('src/ui/keys/useKeys.ts');
   assert.match(uk, /else if \(step === 'talk'\) break;/);
-  assert.doesNotMatch(uk, /stopTalk\(\)/, 'only the talk\'s own Esc (black, then enlarged, then end) ends a talk');
+  assert.doesNotMatch(uk, /stopTalk\(\)/, 'only the talk\'s own Esc (black, then enlarged, then the scope view, then end) ends a talk');
   const di = read('src/ui/deck/useDeckInput.ts');
-  assert.match(di, /case 'escape': if \(ui\.black\) ui\.setBlack\(false\); else if \(cardZoom\.on\) void cardZoom\.close\(\); else stopTalk\(\);/);
+  assert.match(di, /case 'escape': if \(ui\.black\) ui\.setBlack\(false\); else if \(cardZoom\.on\) void cardZoom\.close\(\); else if \(scopeLens\.isOpen\(\)\) scopeLens\.close\(\); else stopTalk\(\);/);
 });
 test('the talk asks the one dialog stack and every popup before it takes a key', () => {
   assert.equal(keyIsAbove('Escape'), false);
