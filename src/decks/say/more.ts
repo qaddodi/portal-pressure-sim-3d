@@ -72,7 +72,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     weeks: 'Drag the weeks. Blood volume rises 30% to 50% and peaks around 32 weeks, and cardiac output climbs with it.',
     inflow: 'A normal liver recruits sinusoids for the extra inflow; a cirrhotic liver cannot. So the pressure rises with the flow, most in the second trimester.',
     scope: 'She had no EGD in the year before conception, so screen in the second trimester. The varix has grown and carries red wale marks.',
-    propranolol: 'Red wale marks flag a high-risk varix. She gets one treatment: propranolol, not carvedilol. It also treats the rising pressure; banding would mean repeated endoscopy.',
+    propranolol: 'Red wale marks flag a high-risk varix, and banding is usually preferred. Here she takes propranolol, not carvedilol, to show the pressure falling.',
     delivery: 'Vaginal delivery, with the second stage shortened by assisted delivery. Repeated Valsalva is thought to raise the bleeding risk.',
     after: 'Blood volume and the portal pressure return to baseline over weeks. Continue propranolol; it is safe while breastfeeding.',
     summary: 'Pregnancy adds inflow against a fixed resistance. Screen in the second trimester, treat high-risk varices, and plan the delivery.',

@@ -41,7 +41,8 @@ export const RESPONSE: Response = expandFactsIn(RESPONSE_DATA);
  *  Every slide with a response tile (`hvpgResp`) is here, and its words name the use (tests/response-rule.test.ts).
  *  The treatment talk's patient has never bled, so its response is the primary one (owner, 28 Nov 2026; before that the patient was judged as after a bleed). */
 export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'secondary'>> = {
-  'next-bleed/nsbb': 'secondary',
+  // one rule before and after a bleed, a fall of ≥10% or an HVPG ≤12 mmHg (his Q12, 3 Dec 2026): the post-bleed slide is judged by it too
+  'next-bleed/nsbb': 'primary',
   'landmark-trials/predesci-test': 'acute',
   'carvedilol/start': 'primary',
   'varices/predesci': 'primary',

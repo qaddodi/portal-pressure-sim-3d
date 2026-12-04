@@ -78,9 +78,10 @@ test('the kidney talk stands on the blood pressure: every slide after the APP sl
   assert.match(obj, /systolic BP/); assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
 });
 
-test('pregnancy keeps propranolol alone and says on the card why banding waits (his Q7)', () => {
+test('pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)', () => {
   const s = decks.find((d) => d.id === 'pregnancy')!.slides.find((x) => x.id === 'propranolol')!;
-  assert.match(s.caveat!, /Banding is deferred/);
+  assert.match(s.caveat!, /banding is usually the choice/);
+  assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /band ligation is usually preferred in pregnancy/);
   for (const d of decks) for (const t of [...d.slides.flatMap((x) => screen(x)), ...screen(d.checks), ...sayOf(d.id)]) assert.doesNotMatch(t, /marks mark/, `${d.id}: "red wale marks mark"`);
 });
 
