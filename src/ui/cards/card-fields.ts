@@ -15,17 +15,18 @@ export interface SiteTag {
 
 /** The level of a slide's block, as the tab in the card's top left corner (2D siteTag): on the slides of a deck that teaches more than one level, so the learner always knows which type of portal
  *  hypertension the slide is about. A deck about cirrhosis alone (every site sinusoidal) carries none, nor does a slide whose rail already marks the block, or a visual; a kicker that already
- *  says the level is not said twice. */
-export function siteTag(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also' | 'rail' | 'visual' | 'kicker'>): SiteTag | null {
+ *  says the level is not said twice. The card shows the title, never the kicker (TeachingCard: 2D's words card has no kicker row): a kicker that named the level took the tab off 13 slides
+ *  and nothing on the card said it (bug hunt 4 Dec, W8c). Only the title, which the card shows, can say it already. */
+export function siteTag(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also' | 'rail' | 'visual' | 'title'>): SiteTag | null {
   if (!s.site || s.rail || s.visual || !deck.slides.some((x) => x.site && x.site !== 'sin')) return null;
   const name = SITE_TAGS[s.site];
-  if (!name || (s.kicker || '').toLowerCase().includes(name.toLowerCase())) return null;
+  if (!name || (s.title || '').toLowerCase().includes(name.toLowerCase())) return null;
   const site = s.site === 'pvt' ? 'pre' : s.site;
   const second = s.also ? SITE_TAGS[s.also] : undefined, also = s.also === 'pvt' ? 'pre' : s.also;
   return second && also && also !== site ? { site, name, also: { site: also, name: second } } : { site, name };
 }
 /** The tab a slide shows: its level tag, or, on a slide with a one-level rail, the rail's level (shown only where the rail is hidden). */
-export function tabOf(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also' | 'rail' | 'visual' | 'kicker'>): SiteTag | null {
+export function tabOf(deck: Pick<Deck, 'slides'>, s: Pick<Slide, 'site' | 'also' | 'rail' | 'visual' | 'title'>): SiteTag | null {
   if (s.visual) return null;
   const tag = siteTag(deck, s);
   if (tag) return tag;

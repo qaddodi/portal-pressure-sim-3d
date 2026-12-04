@@ -75,6 +75,18 @@ test('each slide field the Slide carries is on the Slide, under the property the
   assert.ok(carried > 2500, `fields checked (${carried})`);
 });
 
+test('the level tab is never dropped for a kicker the card does not show (bug hunt 4 Dec, W8c: 11 slides, among them Lobule 4, 6, 8, 10 and Sites 3 to 7, lost it)', () => {
+  let kept = 0;
+  for (const { id, deck, s } of everySlide()) {
+    if (!s.site || s.visual || s.rail || !deck.slides.some((x) => x.site && x.site !== 'sin')) continue;
+    const name = SITE_TAGS[s.site]!.toLowerCase();
+    if (!(s.kicker ?? '').toLowerCase().includes(name) || (s.title ?? '').toLowerCase().includes(name)) continue;
+    assert.ok(tabOf(deck, s), `${id}/${s.id}: its kicker names the level, the card does not show the kicker, so the tab says it`);
+    kept++;
+  }
+  assert.ok(kept >= 11, `tabs kept (${kept})`);
+});
+
 test('the level tab: every slide of a deck that teaches more than one level names its level, in its own colour; a rail slide names it on the tab where the rail is hidden', () => {
   let tabs = 0, rails = 0;
   for (const { id, deck, s } of everySlide()) {
@@ -83,14 +95,14 @@ test('the level tab: every slide of a deck that teaches more than one level name
     const many = deck.slides.some((x) => x.site && x.site !== 'sin'), name = SITE_TAGS[s.site];
     assert.ok(name, `${id}/${s.id}: site "${s.site}" has a name`);
     if (s.rail) { if (s.rail !== 'all' && many) { assert.equal(t?.rail, true); rails++; } continue; }
-    if (!many || s.kicker.toLowerCase().includes(name!.toLowerCase())) { assert.equal(t, null, `${id}/${s.id}`); continue; }
+    if (!many || (s.title ?? '').toLowerCase().includes(name!.toLowerCase())) { assert.equal(t, null, `${id}/${s.id}`); continue; }
     assert.equal(t?.name, name, `${id}/${s.id}`); assert.equal(t?.site, s.site === 'pvt' ? 'pre' : s.site);
     tabs++;
   }
   assert.ok(tabs >= 100, `level tabs (${tabs})`);
   assert.ok(rails >= 1);
   // a deck about cirrhosis alone carries none
-  assert.equal(siteTag({ slides: [{ site: 'sin' }, { site: 'sin' }] as Slide[] }, { site: 'sin', kicker: 'x' }), null);
+  assert.equal(siteTag({ slides: [{ site: 'sin' }, { site: 'sin' }] as Slide[] }, { site: 'sin', title: 'x' }), null);
 });
 
 test('the level tab: a slide about two levels carries a second tab (Prehepatic 13, carvedilol in cirrhosis with a prehepatic clot)', () => {
@@ -100,7 +112,7 @@ test('the level tab: a slide about two levels carries a second tab (Prehepatic 1
   assert.equal(s.site, 'sin');
   assert.deepEqual(tabOf(deck, s), { site: 'sin', name: 'Sinusoidal', also: { site: 'pre', name: 'Prehepatic' } });
   // the same level twice is one tab
-  assert.equal(siteTag({ slides: [{ site: 'pre' }, { site: 'sin' }] as Slide[] }, { site: 'pre', also: 'pvt', kicker: 'x' })?.also, undefined);
+  assert.equal(siteTag({ slides: [{ site: 'pre' }, { site: 'sin' }] as Slide[] }, { site: 'pre', also: 'pvt', title: 'x' })?.also, undefined);
 });
 
 test('the level rail: six levels, the liver\'s three bracketed; `all` names every level and a one-level rail marks the slide\'s own', () => {
