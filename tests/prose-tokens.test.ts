@@ -134,9 +134,10 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       };
       const buttons = await buttonStates(deck, copied, results, eng.sequence, asks);
       deck.slides.forEach((s, i) => {
-        const fp = fps[i] ?? null, cs = copied.slides[i] as { delta?: unknown; preset?: unknown } | undefined;
-        // (the state the slide's change is read against: its delta, else the slide before when the patient is the same one)
-        const before = typeof cs?.delta === 'string' ? fpAt(cs.delta) : i > 0 && !cs?.preset ? fps[i - 1] ?? null : null;
+        const fp = fps[i] ?? null, cs = copied.slides[i] as { delta?: unknown; preset?: unknown; tool?: { delta?: unknown } } | undefined;
+        // (the state the slide's change is read against: its delta or its tool's (TIPS Doppler backup reads against the patent stent, mpv), else the slide before when the patient is the same one)
+        const delta = cs?.delta ?? cs?.tool?.delta;
+        const before = typeof delta === 'string' ? fpAt(delta) : i > 0 && !cs?.preset ? fps[i - 1] ?? null : null;
         for (const [k, t] of [['line', s.line], ['notes', s.notes]] as const) check(`${s.id} ${k}`, t, fp, before);
         for (const [k, t] of [['lineAhead', s.lineAhead], ['caseQ', s.caseQ], ['ask', s.ask?.[0]], ['answer', s.ask?.[1]]] as const) check(`${s.id} ${k}`, t, fp);
         for (const x of s.sides ?? []) check(`${s.id} side ${x.who}`, x.text, fp);
