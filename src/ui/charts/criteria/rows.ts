@@ -105,3 +105,11 @@ export function criteriaCaseHead(rows: readonly Row[]): string {
   const T = keys.length === 1 ? tile(keys[0]!) : undefined, name = T ? (T.n ?? T.t) : '';
   return name && name.length <= 10 ? `${name}, this case` : 'This case';
 }
+
+/** The mark under a note row's words (a row with a note and a verdict of its own): "meets it ✓" in a list of what counts for, "counts against it" (no tick, the caution's colour) in a list of reasons against
+ *  (review 94f3447 S17: a green tick on "MELD 22" read as good where MELD 22 is a reason against an elective TIPS); null where the row has no verdict. */
+export function noteMark(r: Row, against: boolean): { cls: 'y' | 'n' | 'a'; text: string } | null {
+  if (r.met === true) return against ? { cls: 'a', text: 'counts against it' } : { cls: 'y', text: 'meets it ✓' };
+  if (r.met === false) return { cls: 'n', text: against ? 'not present' : 'not met' };
+  return null;
+}

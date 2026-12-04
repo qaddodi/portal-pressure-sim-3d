@@ -67,6 +67,8 @@ const NSBB_FALL = 10, NSBB_HVPG = 12;
 const ERY_MIN = [30, 90] as const;
 /** The upper age the pre-emptive TIPS trials enrolled (not a Baveno VIII limit). */
 const PTIPS_TRIAL_AGE = 75;
+/** The MELD at or above which an elective TIPS (refractory ascites) is a poor choice (AASLD 2021; Baveno VIII sets none). */
+const MELD_POOR = 18;
 /** The covered stent's diameter in mm that the model places unless told otherwise (a new TIPS is 8 mm). */
 const STENT_MM: number = defaultParams().tips.d;
 
@@ -223,6 +225,16 @@ const HAND = {
     // (new 3 Dec 2026: the talks switch their typed words to this token; until they have, the typed forms are counted down in tests/clinical-citations.test.ts)
     guard: [],
     guardedBy: 'tests/clinical-citations.test.ts',
+  },
+
+  'tips.elective.meld': {
+    text: `≥${MELD_POOR}`, value: MELD_POOR, unit: 'MELD points',
+    means: `For an elective TIPS (refractory ascites) a MELD of ${MELD_POOR} or more marks a poor candidate: the result is worse, so transplant evaluation comes first. It is not a bar for a preemptive TIPS after a bleed.`,
+    source: { doc: 'AASLD 2021', ref: 'patients with high MELD scores (18 or more) are in general poor candidates for TIPS', quote: null },
+    check: 'unchecked',
+    note: 'Added 4 Dec 2026 (capture review 94f3447 S17, his pick: show the cut-off) from the number his own speaker note gives. Baveno VIII sets no MELD threshold for TIPS (its only MELD 18 is the post-banding ulcer bleeding risk, 5.47); '
+      + 'name AASLD in the speaker notes only and cite nothing on screen. Not yet read against the guideline.',
+    guard: [`MELD (?:of )?(?:≥|>=) ?${MELD_POOR}`],
   },
 
   // ---- the bleed and its first hour, as src/clinical/source.ts says them (held in the talks' words by tests/clinical-source.test.ts) ----

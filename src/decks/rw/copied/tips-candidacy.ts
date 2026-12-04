@@ -250,9 +250,11 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "title": "Before an elective TIPS",
     "short": "Elective",
     "lead": "Each makes a poor result more likely.",
+    "against": true,
     "rows": [
      {
       "text": "A high **MELD score**",
+      "cut": "{fact:tips.elective.meld}",
       "note": "MELD 22",
       "met": true,
       "lit": true

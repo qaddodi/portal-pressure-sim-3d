@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from 'react';
 import { Chart } from '../Chart.tsx';
-import { criteriaCaseHead, criteriaGauge, criteriaHasCase, criteriaMet, criteriaReading, criteriaRows, cutParts, keyLine, verdictParts, type Row } from './rows.ts';
+import { criteriaCaseHead, criteriaGauge, criteriaHasCase, criteriaMet, criteriaReading, criteriaRows, cutParts, noteMark, keyLine, verdictParts, type Row } from './rows.ts';
 import { ZONES, zonesFrame } from './zones.ts';
 import type { Fingerprint } from '../fmt.ts';
 import { ctxLine, ctxOfFp } from '../stiff/context.ts';
@@ -8,7 +8,7 @@ import { fadeAttrs, useLast } from '../../fade.tsx';
 import '../charts.css';
 
 interface CriteriaTool {
-  rows?: unknown; title?: string; lead?: string; rule?: string; ticks?: boolean; ordered?: boolean; verdict?: string; key?: unknown[]; zones?: keyof typeof ZONES | string;
+  rows?: unknown; title?: string; lead?: string; rule?: string; ticks?: boolean; ordered?: boolean; against?: boolean; verdict?: string; key?: unknown[]; zones?: keyof typeof ZONES | string;
 }
 
 const bold = (parts: string[]) => parts.map((t, i) => (i % 2 ? <b key={i}>{t}</b> : <Fragment key={i}>{t}</Fragment>)).filter((x) => x.key !== null);
@@ -20,13 +20,13 @@ function Cut({ r }: { r: Row }) {
   return <span className="pzc-c" {...(r.and ? {} : { 'aria-hidden': true })}>{c.sign ? <span className="pzc-s">{c.sign}</span> : null}{c.num}{c.unit ? <span className="pzc-u">{c.unit}</span> : null}{r.and ? <span className="pzc-and">+ {r.and}</span> : null}</span>;
 }
 
-function End({ r, ticks, fp }: { r: Row; ticks: boolean; fp: Fingerprint | null | undefined }) {
+function End({ r, ticks, fp, against }: { r: Row; ticks: boolean; fp: Fingerprint | null | undefined; against: boolean }) {
   if (r.key) {
     const t = criteriaReading(r, fp);
     return <span className="pzc-end"><span className="pzc-v">{t}</span>{ticks ? <span className="pzc-m" aria-hidden="true"><i className="y">{r.says ? `${r.says} met ✓` : 'meets it ✓'}</i><i className="n">{r.says ? `${r.says} not met` : 'not met'}</i></span> : null}</span>;
   }
   if (!r.note) return <span className="pzc-end" />;
-  const sub = r.met === true ? <span className="pzc-m"><i className="y">meets it ✓</i></span> : r.met === false ? <span className="pzc-m"><i className="n">not met</i></span> : null;
+  const mark = noteMark(r, against), sub = mark ? <span className="pzc-m"><i className={mark.cls}>{mark.text}</i></span> : null;
   return <span className="pzc-end pzc-note"><span className="pzc-v">{r.note}</span>{sub}</span>;
 }
 
@@ -75,7 +75,7 @@ export function CriteriaCard({ tool, fp }: { tool: CriteriaTool; fp?: Fingerprin
                 {...(r.key ? { 'aria-label': `${r.text}: ${criteriaReading(r, fp)}, ${met == null ? 'no reading' : met ? 'met' : 'not met'}` } : {})}>
                 <Cut r={r} />
                 <span className="pzc-t">{r.bold ? bold(r.bold) : r.text}</span>
-                <End r={r} ticks={ticks} fp={fp} />
+                <End r={r} ticks={ticks} fp={fp} against={!!tool.against} />
                 <Gauge r={r} fp={fp} />
               </li>
             );
