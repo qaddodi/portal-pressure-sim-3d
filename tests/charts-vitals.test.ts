@@ -2,13 +2,15 @@
 // and a slide's tool.show / hold / rail pick what is drawn. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { VITALS_DEFAULT, vitalsShown, vitalsFrame, vitalsLayout, vitalCells, metricsOfFp, printed, railAt, hbAt, RAIL_LO, RAIL_HI, vitalsLabel, type Cell } from '../src/ui/charts/vitals/model.ts';
+import { VITALS_DEFAULT, vitalsShown, vitalsFrame, vitalsLayout, vitalCells, metricsOfFp, printed, railAt, RAIL_LO, RAIL_HI, vitalsLabel, type Cell } from '../src/ui/charts/vitals/model.ts';
 import { vitalsEntry } from '../src/ui/charts/vitals/entry.ts';
 import { CHARTS, chartScore } from '../src/ui/charts/registry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../src/engine/hales/portal/kidney-cuts.js';
 import type { TextShape, RectShape } from '../src/ui/charts/scene.ts';
+import { measure } from '../src/ui/charts/measure.ts';
+const measureText = (s: TextShape) => measure(s.s, s.size, s.weight ?? 500);
 
 const FP = { map: 88, sbp: 118, dbp: 72, hr: 78, co: 6.2, ra: 5, hb: 12.4, hbTo: 12.4 };
 const cellsOf = (ids: string[], fp: Record<string, unknown> = FP, now = 0, running = true) => vitalCells(metricsOfFp(fp), ids, new Map() as never, running, now);
@@ -134,18 +136,59 @@ test('the hold rail: a scale from 40 to 150 mmHg with Baveno VIII 4.6\'s two lin
   assert.ok(!words(plain).includes('MAP <65'));
 });
 
-test('the hemoglobin rail: the 7 to 8 g/dL target of Baveno VIII 5.4 shaded, one word for where the number stands, a ring where it is heading', () => {
+// Owner, 4 Dec 2026 (his pick 1a, docs/approved/vitals-hb.md): the Hb line he could not read ("I don't understand the meaning of the line") is now a plot of the Hb over the next 48 hours.
+test('the hemoglobin plot: where the EKG was, from the reading now (numbered) along the engine\'s refill curve to where it settles (numbered), over the 7 to 8 target, the card as tall as before', () => {
   const pal = paletteOf('light');
-  const spec = (hb: number, to?: number) => vitalsFrame({ ids: ['hr', 'map', 'hb'], cells: cellsOf(['hr', 'map', 'hb'], { ...FP, hb }, 0, false), rail: 'hb', toHb: to, strip: null }, 420, pal);
-  assert.ok(words(spec(6.5)).includes('Below 7'));
-  assert.ok(words(spec(7.5)).includes('In target'));
-  assert.ok(words(spec(10)).includes('Above target'));
-  assert.ok(spec(7.5).shapes.some((s) => (s as RectShape).key === 'target'));
-  assert.ok(spec(9, 6).shapes.some((s) => (s as RectShape).key === 'heading'), 'a ring where it is going once the plasma has refilled');
-  assert.ok(!spec(9, 9.05).shapes.some((s) => (s as RectShape).key === 'heading'), 'none where it is there already');
-  assert.ok(hbAt(7) > 0 && hbAt(7) < hbAt(8));
-  const hold = vitalsFrame({ ids: ['map', 'hb'], cells: cellsOf(['map', 'hb']), hold: true, rail: 'hb', strip: null }, 420, pal);
-  assert.ok(words(hold).includes('MAP <65') && !words(hold).includes('In target'), 'the hold rail wins where a slide sets both');
+  const f = vitalsFrame({ ids: ['hr', 'map', 'hb'], cells: cellsOf(['hr', 'map', 'hb'], { ...FP, hb: 10.8226 }, 0, false), rail: 'hb', toHb: 8.2665, strip: BEAT }, 340, pal);
+  const ws = words(f);
+  assert.ok(ws.includes('Hb over the next 48 hours') && !ws.includes('EKG'), 'the plot takes the strip\'s place');
+  assert.ok(!f.shapes.some((s) => (s as { key?: string }).key === 'ekg-line'), 'no EKG trace');
+  for (const w of ['10.8', '8.3', 'Target 7 to 8', 'Now', '24 h', '48 h']) assert.ok(ws.includes(w), w);
+  for (const gone of ['Above target', 'In target', 'Below 7', '7', '8']) assert.ok(!ws.includes(gone), `the old rail word "${gone}" is gone`);
+  assert.ok(!f.shapes.some((s) => ['heading', 'heading-hole', 'rail-dot', 'rail'].includes((s as { key?: string }).key ?? '')), 'no ring, dot or track');
+  assert.equal(f.h, vitalsLayout(340, cellsOf(['hr', 'map', 'hb']), true).h, 'as tall as the card was with the rail (215 px on iPhone 18 Pro)');
+  assert.equal(f.h, 215);
+  const curve = f.shapes.find((s) => s.k === 'path' && s.key === 'hb-curve') as { pts: readonly number[] };
+  const ys = curve.pts.filter((_, i) => i % 2);
+  assert.ok(ys.every((y, i) => i === 0 || y >= ys[i - 1]! - 1e-9), 'the curve only falls (down the screen) from 10.8 toward 8.3');
+  const sd = vitalsFrame({ ids: ['hb'], cells: cellsOf(['hb'], { ...FP, hb: 8 }, 0, false), rail: 'hb', toHb: 8, strip: null }, 360, pal);
+  assert.ok(words(sd).filter((x) => x === '8.0').length === 3, 'settled already: a flat line, both ends 8.0 (and the big number)');
+  assert.match(f.label, /Hemoglobin over the next 48 hours: 10\.8 now, 8\.3 once settled; target 7 to 8 g\/dL/);
+  const hold = vitalsFrame({ ids: ['map', 'hb'], cells: cellsOf(['map', 'hb']), hold: true, rail: 'hb', strip: BEAT }, 420, pal);
+  assert.ok(words(hold).includes('MAP <65') && !words(hold).includes('Hb over the next 48 hours') && words(hold).includes('EKG'), 'the hold rail wins where a slide sets both');
+});
+
+// The rule across every Hb-plot monitor any deck puts up, every look and width, and Hb readings from very low to high: words never overlap, nothing leaves the box,
+// the two ends print the card's own numbers (the big Hb and the slide's settled Hb: one source), and the card is the rail's height.
+test('every Hb plot in every deck: its words never overlap, it stays in its box, its ends are the card\'s own numbers', async () => {
+  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { loadSource } = await import('../src/decks/source.ts');
+  type Sl = { id: string; tool?: Record<string, unknown> };
+  const plots: { at: string; tool: Record<string, unknown> }[] = [];
+  for (const id of RW_IDS) for (const s of (await loadSource(id)).slides as Sl[]) if (s.tool?.kind === 'vitals' && s.tool.rail === 'hb') plots.push({ at: `${id}/${s.id}`, tool: s.tool });
+  assert.ok(plots.length >= 1, 'the variceal bleed slide has one');
+  const pairs = [[10.8226, 8.2665], [13.5, 13.5], [6.4, 5.2], [7.5, 7.4], [12, 7.1], [9, 11.2], [4.8, 4.1]];
+  for (const p of plots) {
+    const ids = vitalsShown(p.tool as { show?: unknown });
+    eachLook((look) => {
+      for (const w of [340, 378, 440, 484, 640]) for (const [hb, to] of pairs) {
+        const cells = cellsOf(ids, { ...FP, hb }, 0, false);
+        const f = vitalsFrame({ ids, cells, rail: 'hb', toHb: to, strip: BEAT }, w, paletteOf(look));
+        judge(f, look, { onCard: false });
+        assert.equal(f.h, vitalsLayout(w, cells, true).h, `${p.at} ${w}: the rail's height`);
+        const t = f.shapes.filter((s): s is TextShape => s.k === 'text');
+        const box = (s: TextShape) => ({ x0: s.x, x1: s.x + measureText(s), y0: s.y - s.size * 0.75, y1: s.y + s.size * 0.22 });
+        for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+          const a = box(t[i]!), b = box(t[j]!);
+          const hit = a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
+          assert.ok(!hit, `${p.at} ${look} ${w} Hb ${hb}→${to}: "${t[i]!.s}" overlaps "${t[j]!.s}"`);
+        }
+        const key = (k: string) => t.find((s) => s.key === k)!.s;
+        assert.equal(key('hb-start'), printed(cells.find((c) => c.id === 'hb')!).main, 'the start is the big number');
+        assert.equal(key('hb-end'), to.toFixed(1), 'the end is the slide\'s settled Hb');
+      }
+    });
+  }
 });
 
 test('the layout: three numbers fit the width at one size, a phone gets a shorter strip, the card is never taller than the strip, the numbers and the rail', () => {
