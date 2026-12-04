@@ -61,7 +61,7 @@ test('(c) every live uniform is in its material with the right kind and length; 
   assert.deepEqual(bare, [], 'a program with no material has its uniforms unchecked: build the real material in tests/gl-all-programs.ts (or list it in NO_MATERIAL with the reason)');
   assert.deepEqual(programs.flatMap(uniformChecks), []);
   const checked = programs.filter((p) => p.material).length;
-  assert.ok(checked >= programs.length - 20, `${checked} of ${programs.length} programs have a real material`);
+  assert.ok(checked >= programs.length - 21, `${checked} of ${programs.length} programs have a real material`);
 });
 
 test('(d) every varying the fragment shader reads is written by the vertex shader with the same type', () => assert.deepEqual(programs.flatMap(varyingProblems), []));

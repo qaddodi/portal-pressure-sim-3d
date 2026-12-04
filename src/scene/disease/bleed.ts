@@ -12,6 +12,8 @@ import { bleedShapesInto, makeBleedRows } from './copied/bleed-shapes.js';
 import { fitStream, streamDepth } from './stream-fit.ts';
 import { RUN_POINTS, moundHeight, poolSurfaceY } from '../organs/pool-level.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
+import { ORDER, VESSEL_LAYER } from '../compositor.ts';
+import { y3 } from '../frame2d.ts';
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -21,6 +23,14 @@ import { type JetBuffers, type JetParams, RUN, fillJet, jetIndex, jetUv, makeJet
 
 /** The depth the stream is drawn at where no organ lies under it (the fixed plane it used everywhere before); over the organs it rides just in front of their own wall (lumen.ts streamZ). */
 export const STREAM_Z = 0.36;
+// The stream's last stretch drawn again in the vessels' pass, see-through, so a vein crossing the landing shows through the blood
+// and the blood through the vein (Mohammad, 4 Dec, his pick "Vein shows through blood").
+export const GHOST_K = 0.5, GHOST_SPAN = 110;
+export const GHOST_FLAGS = { transparent: true, depthTest: false, depthWrite: false } as const;
+export const GHOST_VS = `uniform float landY, span; varying float vT;
+void main() { vT = (position.y - landY) / span; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+export const GHOST_FS = `uniform vec3 blood; uniform float alpha; varying float vT;
+void main() { float t = clamp(vT, 0.0, 1.0); gl_FragColor = vec4(blood, alpha * (1.0 - t * t * (3.0 - 2.0 * t))); }`;
 export { tearPoint } from './tear.ts';
 export interface BleedState { active: boolean; site: 'VAR' | 'GV'; rate: number; total: number }
 
@@ -67,6 +77,7 @@ export class BleedLayer {
   readonly group = new Group();
   private obj: CelObject | null = null;
   private inkMat: ShaderMaterial | null = null;
+  private ghost: Mesh | null = null;
   private bufs: JetBuffers = makeJetBuffers();
   private geo: BufferGeometry | null = null;
   /** how far the jet has grown out of the tear (0 to 1), and how far it has drained off from its tail (0 to 1) */
@@ -98,7 +109,8 @@ export class BleedLayer {
   still = false;
   constructor(shared: CelShared) { this.shared = shared; this.group.visible = false; }
   /** The body's dissolve (disease/index.ts setFade): the stream is drawn on the anatomy, so it goes with it. */
-  setFade(f: number): void { this.body = f; this.obj?.setFade(f); this.group.visible = this.wanted && f > 0.001; }
+  setFade(f: number): void { this.body = f; this.obj?.setFade(f); this.ghostAlpha(); this.group.visible = this.wanted && f > 0.001; }
+  private ghostAlpha(): void { if (this.ghost) (this.ghost.material as ShaderMaterial).uniforms.alpha!.value = GHOST_K * this.openness * this.body; }
   /** The jet's colours: the one blood, and its ink a deep blood red, never black (the stream is seen through the stomach's wall now, where black read as a hard outline: Mohammad, 4 Dec). */
   private paint(o: CelObject, p: Palette): void {
     const b = bloodColour(); recolour(o, b, p);
@@ -121,7 +133,7 @@ export class BleedLayer {
     this.wanted = this.grow.value > 0.003 && this.drain.value < 0.995 && !!this.last;
     this.group.visible = this.wanted && this.body > 0.001;
     if (!this.wanted) {
-      this.openness = 0;
+      this.openness = 0; this.ghostAlpha();
       if (!live) { this.grow.value = 0; this.drain.value = 0; }   // (nothing is shown: ready for the next one)
       this.time = 0;
       return moving;
@@ -150,6 +162,8 @@ export class BleedLayer {
     const g = this.geo!;
     for (const a of ['position', 'normal', 'tang', 'ik'] as const) (g.getAttribute(a) as BufferAttribute).needsUpdate = true;
     this.run.set(RUN); this.openness = thick;
+    if (this.ghost) { const u = (this.ghost.material as ShaderMaterial).uniforms; u.landY!.value = y3(p.yl); }
+    this.ghostAlpha();
     if (this.inkMat) this.inkMat.uniforms.inkK!.value = smooth(0, 0.45, thick);
     return moving || !this.still;
   }
@@ -175,11 +189,16 @@ export class BleedLayer {
     obj.ink.dispose(); inkMesh.material = mat;
     for (const m of obj.group.children) m.frustumCulled = false;   // (the geometry moves every frame: its bounds are never right)
     this.group.add(obj.group);
+    const gm = new ShaderMaterial({ name: 'bleed jet ghost', vertexShader: GHOST_VS, fragmentShader: GHOST_FS, ...GHOST_FLAGS,
+      uniforms: { blood: obj.toon.uniforms.color!, alpha: { value: 0 }, landY: { value: 0 }, span: { value: GHOST_SPAN / 300 } } });
+    const gh = this.ghost = new Mesh(g, gm);
+    gh.frustumCulled = false; gh.renderOrder = ORDER.thread + 1; gh.layers.set(VESSEL_LAYER);
+    this.group.add(gh);
     obj.setFade(this.body);
     if (this.palette) { obj.applyPalette(this.palette); this.paint(obj, this.palette); }
   }
   /** What the layer draws, for the tests: the vertex count it writes and whether it holds a mesh. */
   get vertexCount(): number { return VERTS; }
   get meshed(): boolean { return !!this.obj; }
-  dispose(): void { this.obj?.dispose(); this.inkMat?.dispose(); this.geo?.dispose(); }
+  dispose(): void { (this.ghost?.material as ShaderMaterial | undefined)?.dispose(); this.obj?.dispose(); this.inkMat?.dispose(); this.geo?.dispose(); }
 }

@@ -24,3 +24,6 @@ Tests: `tests/pool-fade-mound.test.ts`, `tests/bleed-in-lumen.test.ts`.
 - The stream's last 110 units ease onto the wall the pool is painted on (stream-fit.ts `streamDepth` landY), so a turned or tilted camera moves the tip and the mound together.
 - The stream's ink is the blood's red at 0.42, never black (bleed.ts `INK_BLOOD`).
 - Fade stays B (712 to 560, smootherstep), checked beside fade-sheet row B.
+
+## Vein crossing the landing (4 Dec, 5:43 PM, his pick "Vein shows through blood")
+- Every vessel is drawn over the organs, so a vein hid the stream's end. The stream's last 110 units are drawn again in the vessels' pass at half strength (bleed.ts `GHOST_K` 0.5, `GHOST_SPAN`), strongest at the landing, gone by 110 units above it; the vein stays on top but the blood reads through it. Rejected: moving the landing sideways (the splenic vein runs 3 units from it at low fill); blood fully over the vein.

@@ -118,7 +118,7 @@ test('the strand lines\' boot stand-in has the real lines\' program, so the line
 
 /** Every `new ShaderMaterial(` and `new RawShaderMaterial(` in src/scene, by file, and how its programs are compiled under the splash. A new one fails here until it is listed with its answer. */
 const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | 'pass'; why: string }> = {
-  'scene/disease/bleed.ts': { n: 1, how: 'stand-in', why: 'JET_INK_FLAGS' },
+  'scene/disease/bleed.ts': { n: 2, how: 'stand-in', why: 'JET_INK_FLAGS, GHOST_FLAGS' },
   'scene/disease/ascites.ts': { n: 1, how: 'graph', why: 'the pool hulls' },
   'scene/disease/scope-ring.ts': { n: 1, how: 'graph', why: 'the scope ring on the varices is in the disease group from the start (hidden until a slide asks for it)' },
   'scene/disease/embol-marks.ts': { n: 1, how: 'graph', why: 'the ring and X on an embolized vessel: one quad per collateral in the disease group from the start (hidden until a vessel is embolized)' },
@@ -126,7 +126,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/organs/glow-mask.ts': { n: 1, how: 'stand-in', why: 'ORGAN_MASK_FLAGS: an organ\'s glow mask' },
   'scene/glow-fx.ts': { n: 2, how: 'pass', why: 'the glow\'s full-screen blur and lay (a pass, not a scene object): compiled under the splash with passMaterials (materials/warm.ts)' },
   'scene/materials/cel.ts': { n: 2, how: 'graph', why: 'the toon and the ink of every object' },
-  'scene/materials/prototypes.ts': { n: 5, how: 'stand-in', why: 'the stand-ins themselves' },
+  'scene/materials/prototypes.ts': { n: 6, how: 'stand-in', why: 'the stand-ins themselves' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
   'scene/post-aa.ts': { n: 2, how: 'pass', why: 'the anti-aliasing pass\'s copy and FXAA programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },

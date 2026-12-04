@@ -80,3 +80,15 @@ test('the layer lays the pool by the box it draws the stomach in', async () => {
   const src = readFileSync(new URL('../src/scene/organs/layer.ts', import.meta.url), 'utf8');
   assert.ok(src.includes('poolUniforms([b.x, b.y, b.z, b.w], this.pool.value, this.body.bleed)'));
 });
+
+test('the stream\'s last stretch is drawn again in the vessels\' pass, see-through, so a vein crossing the landing shows through the blood (Mohammad\'s pick, 4 Dec)', () => {
+  const b = new BleedLayer(createShared());
+  b.set({ active: true, site: 'VAR', rate: 90, total: 600 }, 0.05, true, 0.6, 1);
+  const ghost = b.group.children.find((c) => (c as { material?: { name?: string } }).material?.name === 'bleed jet ghost') as unknown as { layers: { isEnabled(n: number): boolean }; material: { uniforms: { alpha: { value: number } } } };
+  assert.ok(ghost, 'the ghost is there');
+  assert.ok(ghost.layers.isEnabled(1), 'in the vessels\' pass');
+  assert.ok(ghost.material.uniforms.alpha.value > 0.3 && ghost.material.uniforms.alpha.value < 0.6, 'half see-through while it runs');
+  b.set({ active: false, site: 'VAR', rate: 90, total: 600 }, 0.05, true, 0.6, 0);
+  assert.equal(ghost.material.uniforms.alpha.value, 0, 'gone when the bleed stops');
+  b.dispose();
+});

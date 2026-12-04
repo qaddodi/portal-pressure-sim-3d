@@ -41,6 +41,7 @@ function lateMaterials(scene: CelScene): ShaderMaterial[] {
   const bleed = new BleedLayer(createShared());
   (bleed as unknown as { ensure(): void }).ensure();
   out.push((bleed as unknown as { inkMat: ShaderMaterial }).inkMat);
+  out.push((bleed as unknown as { ghost: { material: ShaderMaterial } }).ghost.material);
   // the strands' thin lines (lobule/strand-lines.ts): the lobule makes its material when the worker's first plate brings the centre lines, with the plate's own uniform objects
   out.push(lineMaterial({ fade: { value: 1 }, opacity: { value: 1 }, uTri: { value: 0 }, uSG: { value: 0 } }, 1, 2048));
   // an organ's glow mask is made from the part's own attributes (organs/glow-mask.ts organMaskVs): every organ's real mask, one per program
