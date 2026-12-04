@@ -586,7 +586,7 @@ export class OrganLayer {
   private paintPool(o: CelObject, c: RGB, bloody: RGB): void {
     const u = o.toon.uniforms, a = u.poolA!.value as Vector4;
     if (this.blood.value <= 0.004 || !this.body) { a.z = 0; return; }
-    const b = u.box!.value as Vector4, q = poolUniforms(unmapBox(planeMap('stomach'), [b.x, b.y, b.z, b.w]), this.pool.value, this.body.bleed);   // (the box where the 2D figure has the stomach: the level and the landing are its; the box's own shares are the same on the moved stomach)
+    const b = u.box!.value as Vector4, q = poolUniforms([b.x, b.y, b.z, b.w], this.pool.value, this.body.bleed);   // (the stomach's box where it is drawn: the stream lands at its scene x, so the mound is laid by the same box; the 2D figure's box put it 16% off)
     a.set(q.level, q.unitsPerBox, this.blood.value, q.flow);
     const pl = u.poolLand!.value as Vector4; pl.x = q.landX; pl.y = q.landHalf;   // (z and w, the ripples, are the clock's: stepRipple)
     (u.poolFade!.value as Vector2).set(...poolFadeBox([b.x, b.y, b.z, b.w]));   // (the pool's fade toward the duodenum, in the box's x: the figure's own x of the funnel's wide end and of the bend)

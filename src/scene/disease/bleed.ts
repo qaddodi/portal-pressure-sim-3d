@@ -56,6 +56,8 @@ void main() {
 export const JET_INK_FLAGS = { side: BackSide } as const;
 
 /** How far the stream runs on under the mound's crest, thinning to nothing (figure units; Mohammad's pick C, 4 Dec). */
+/** How much of the blood's red the stream's ink keeps (0 is black). */
+export const INK_BLOOD = 0.42;
 export const SINK = 14;
 
 /** The balloon is drawn up this far (0..1) when it covers the tear and the stream stops. */
@@ -84,7 +86,7 @@ export class BleedLayer {
   private time = 0;
   private rows = makeBleedRows();
   /** The depth the stream is drawn at over a figure point: the bleeding vein's own surface at the tear, easing to the organ's wall (stream-fit.ts streamDepth). */
-  private zAt = (x: number, y: number): number => streamDepth(this.last?.site ?? 'VAR', x, y);
+  private zAt = (x: number, y: number): number => streamDepth(this.last?.site ?? 'VAR', x, y, this.params.yl);
   private params: JetParams = { x0: 0, y0: 0, xl: 0, yl: 0, r0: 3, brk: 0.7, spurt: 0.5 };
   /** How far the tamponade's gastric balloon is drawn up against the cardia (0..1, the scene sets it each frame): a seated balloon covers the tear, so the jet stops as it comes (its tail drains, easing) and runs again if it is let go. */
   seat = 0;
@@ -97,7 +99,12 @@ export class BleedLayer {
   constructor(shared: CelShared) { this.shared = shared; this.group.visible = false; }
   /** The body's dissolve (disease/index.ts setFade): the stream is drawn on the anatomy, so it goes with it. */
   setFade(f: number): void { this.body = f; this.obj?.setFade(f); this.group.visible = this.wanted && f > 0.001; }
-  applyLook(look: LookId, p: Palette): void { this.look = look; this.palette = p; if (this.obj) recolour(this.obj, bloodColour(), p); }
+  /** The jet's colours: the one blood, and its ink a deep blood red, never black (the stream is seen through the stomach's wall now, where black read as a hard outline: Mohammad, 4 Dec). */
+  private paint(o: CelObject, p: Palette): void {
+    const b = bloodColour(); recolour(o, b, p);
+    (o.ink.uniforms.color!.value as { setRGB(r: number, g: number, b: number): void }).setRGB(b[0] * INK_BLOOD, b[1] * INK_BLOOD, b[2] * INK_BLOOD);
+  }
+  applyLook(look: LookId, p: Palette): void { this.look = look; this.palette = p; if (this.obj) this.paint(this.obj, p); }
   /** True while the jet grows, drains or runs (a running jet asks for a frame after each one: it flows). */
   /** `fill` is how full the stomach's pool stands (the organ layer's eased poolFill): the jet lands on the pool's own surface,
    *  so the two never part. Without it the surface follows the blood lost (the layer used alone). */
@@ -169,7 +176,7 @@ export class BleedLayer {
     for (const m of obj.group.children) m.frustumCulled = false;   // (the geometry moves every frame: its bounds are never right)
     this.group.add(obj.group);
     obj.setFade(this.body);
-    if (this.palette) { obj.applyPalette(this.palette); recolour(obj, bloodColour(), this.palette); }
+    if (this.palette) { obj.applyPalette(this.palette); this.paint(obj, this.palette); }
   }
   /** What the layer draws, for the tests: the vertex count it writes and whether it holds a mesh. */
   get vertexCount(): number { return VERTS; }

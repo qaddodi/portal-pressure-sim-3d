@@ -62,3 +62,21 @@ test('the shader opens the wash along the stream on the screen, with the focus r
   assert.equal(WINDOW_K, 0.88);
   assert.ok(WINDOW_PAD > 0);
 });
+
+test('the mound stands under the stream\'s tip: the landing is laid in the box the stomach is drawn in, never the 2D figure\'s (it was 16% off, so the stream missed its own mound)', async () => {
+  const { poolUniforms } = await import('../src/scene/organs/pool-level.ts');
+  const { fitStream } = await import('../src/scene/disease/stream-fit.ts');
+  const { poolSurfaceY } = await import('../src/scene/organs/pool-level.ts');
+  const box: [number, number, number, number] = [x3(520), y3(250), 0.5, 0.6];
+  for (const site of ['VAR', 'GV'] as const) {
+    const q = poolUniforms(box, 0.6, { site, rate: 90, total: 600 });
+    const tip = fitStream(site, 90, poolSurfaceY(0.6)).xl;
+    assert.ok(Math.abs(box[0] + q.landX * box[2] - x3(tip)) < 1e-9, `${site}: the mound's x is the tip's x in the drawn box`);
+  }
+});
+
+test('the layer lays the pool by the box it draws the stomach in', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/scene/organs/layer.ts', import.meta.url), 'utf8');
+  assert.ok(src.includes('poolUniforms([b.x, b.y, b.z, b.w], this.pool.value, this.body.bleed)'));
+});

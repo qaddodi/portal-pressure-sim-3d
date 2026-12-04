@@ -122,9 +122,9 @@ test('the stream rides just in front of the organ wall under it (leaving the vei
     for (const ring of [0, 12, 24]) {
       let x = 0, y = 0, z = 0;
       for (let j = 0; j < 7; j++) { const i = ring * 8 + j; x += pos.getX(i) / 7; y += pos.getY(i) / 7; z += pos.getZ(i) / 7; }
-      const fx = x2d(x), fy = y2d(y);
-      assert.ok(Math.abs(z - streamDepth(site, fx, fy)) < 0.012, `${site} ring ${ring}: z ${z.toFixed(3)} is the shared depth ${streamDepth(site, fx, fy).toFixed(3)}`);
-      if (ring === 24) assert.ok(Math.abs(z - streamZ(fx, fy)) < 0.012, `${site} at the landing: z ${z.toFixed(3)} is inside the lumen, between the back wall ${backZ(fx, fy).toFixed(3)} and the front ${frontZ(fx, fy).toFixed(3)}`);
+      const fx = x2d(x), fy = y2d(y), yl = (layer as unknown as { params: { yl: number } }).params.yl;
+      assert.ok(Math.abs(z - streamDepth(site, fx, fy, yl)) < 0.012, `${site} ring ${ring}: z ${z.toFixed(3)} is the shared depth ${streamDepth(site, fx, fy, yl).toFixed(3)}`);
+      if (ring === 24) assert.ok(Math.abs(z - (frontZ(fx, fy) - 0.02)) < 0.012 && z > backZ(fx, fy), `${site} at the landing: z ${z.toFixed(3)} rides on the wall the pool is painted on (front ${frontZ(fx, fy).toFixed(3)}), still inside the lumen (back ${backZ(fx, fy).toFixed(3)})`);
     }
     layer.dispose();
   }

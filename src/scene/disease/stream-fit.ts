@@ -8,7 +8,7 @@
 // farther than the organs allow: the landing is the farthest point toward the 2D app's own landing at which every point of the path is `STREAM_MARGIN` clear of the wall and the landing itself is
 // `SPLASH_MARGIN` clear (the splash drops spread about that far). The wall is the real mesh as the screen covers it (lumen.ts), notch beside the esophagus and all.
 import { SITES } from './copied/anatomy-b4.ts';
-import { lumenClearance, streamZ } from './lumen.ts';
+import { frontZ, lumenClearance, streamZ } from './lumen.ts';
 import { pathAt, spurtOf, type JetParams, type PathPoint } from './jet.ts';
 import { PLACED_PATH_2D, PLACED_Z } from '../anatomy/placed-network.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
@@ -100,10 +100,15 @@ const ease01 = (t: number): number => { const c = Math.min(1, Math.max(0, t)); r
 /** The depth the stream is drawn at over the figure's point (x, y): at the tear it is the vein's own near surface (so the blood leaves the vessel from
  *  every camera angle: the 14 degree view turns the 0.2 or so between the vein and the stomach's
  *  front wall into a sideways shift of the tear), and it eases over TEAR_DEPTH_EASE to just in front of the organ's wall, where it rides for the rest of its fall (lumen.ts streamZ). */
-export function streamDepth(site: BleedSite, x: number, y: number): number {
-  const t = tearAt(site), w = 1 - ease01(Math.hypot(x - t.x, y - t.y) / TEAR_DEPTH_EASE), z = streamZ(x, y);
-  return z + (t.z - z) * w;
+export function streamDepth(site: BleedSite, x: number, y: number, landY?: number): number {
+  const t = tearAt(site), w = 1 - ease01(Math.hypot(x - t.x, y - t.y) / TEAR_DEPTH_EASE), z = streamZ(x, y), d = z + (t.z - z) * w;
+  if (landY === undefined) return d;
+  // the last stretch eases onto the wall the pool is painted on (a camera turned or tilted then moves the stream's end and the mound together: Mohammad, 4 Dec, "it's missing the target")
+  const l = ease01(1 - (landY - y) / LAND_DEPTH_EASE);
+  return d + (frontZ(x, y) - LAND_WALL_GAP - d) * l;
 }
+/** How far above the landing (figure units) the stream's depth starts easing onto the wall, and how far in front of the wall's depth it ends (scene z). */
+export const LAND_DEPTH_EASE = 110, LAND_WALL_GAP = 0.02;
 /** Where the 2D app aims the stream's landing, before the organs' walls are asked (copied/bleed-shapes.js: the tear's x plus 62 for the esophageal varix, plus 3 for the gastric). */
 const aimX = (site: BleedSite): number => (site === 'GV' ? SITES.fundus![0]! + 3 : SITES.varix![0]! + 8 + 62);
 
