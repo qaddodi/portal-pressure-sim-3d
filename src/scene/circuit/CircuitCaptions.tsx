@@ -6,7 +6,9 @@ import { useEffect, useRef } from 'react';
 import '../labels/labels.css';
 import './captions.css';
 import { clock, type TimerId } from '../../clock/frame.ts';
-import { latest } from '../../engine/index.ts';
+import { latest, patient, indexOf, hasVessel } from '../../engine/index.ts';
+import { flowReversed } from '../lenses/vel-normal.copied.js';
+import { stationById } from '../labels/stations.ts';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
@@ -81,10 +83,13 @@ export function CircuitCaptions() {
       const name = document.createElement('span'); name.className = 'lb-name';
       let val: HTMLElement | null = null, key: HTMLElement | null = null, lead: HTMLElement | null = null;
       if (kind === 'station' || kind === 'res') { val = document.createElement('span'); val.className = 'lb-val'; }
+      // (the reversal mark, as the Anatomy's labels carry it: shown by data-rev, labels.css)
+      const rev = kind === 'station' || kind === 'lane' ? document.createElement('span') : null;
+      if (rev) { rev.className = 'lb-rev'; rev.textContent = '⟲'; }
       if (kind === 'res') {
         const row = document.createElement('div'); row.className = 'cc-row'; row.append(name, val!); root_.appendChild(row);
         key = document.createElement('span'); key.className = 'cc-key'; root_.appendChild(key);
-      } else { root_.appendChild(name); if (val) root_.appendChild(val); }
+      } else { root_.appendChild(name); if (val) root_.appendChild(val); if (rev) root_.appendChild(rev); }
       if (kind === 'station') { lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead); }
       if (kind === 'zone' && m.link) {
         // the Liver's and the Heart's titles open their cards (2D: there is no organ to click in the Circuit)
@@ -167,6 +172,8 @@ export function CircuitCaptions() {
         must: level === 'none' ? new Set([...must]) : must,
         clear,
         halfW: (id) => halfWidthPx(id, cel.mapScale()),
+        reversed: (id) => { const v = stationById(id)?.vessel; return !!v && reversedNow(v); },
+        laneReversed: reversedNow,
       });
       const shown = level === 'none' ? built.items.filter((it) => !it.id.startsWith('lane:') && (it.id.startsWith('res:') || it.id.startsWith('z:') || must.has(it.id))) : built.items;
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
@@ -193,6 +200,7 @@ export function CircuitCaptions() {
           if (e.text !== f.name || (e.key && e.key.textContent !== keyText)) {
             restyle(e.root, () => { e.text = f.name; e.name!.textContent = f.name; if (e.key) e.key.textContent = keyText; }, e.text ? alpha : 0);   // (a caption with no words yet has nothing to cross over from)
           }
+          if (m.rev) e.root.setAttribute('data-rev', ''); else e.root.removeAttribute('data-rev');
           const size = `${p.w}x${p.h}|${p.form}|${rot ? 'r' : ''}`;
           if (e.size !== size) {
             e.size = size;
@@ -250,13 +258,20 @@ export function CircuitCaptions() {
     };
 
     /** Everything that decides what the words say and where they may stand but the map's place on the screen (a pan only carries them). */
+    /** The blood in a vessel (an edge id) runs backwards now, against the healthy patient's direction (vel-normal flowReversed: the Direction lens's own rule). */
+    const reversedNow = (edge: string): boolean => {
+      const f = latest.frame, ref = patient.reference, k = f && hasVessel(edge) ? indexOf(edge) : -1;
+      return !!f && k >= 0 && flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0);
+    };
     const layoutSig = (): string => {
       const { vp, boxes } = useUi.getState();
+      // (which stations and lanes carry the reversal mark: a vein that turns back gives its name the mark, and the box takes it)
+      const revs = [...Object.keys(CIRCUIT_LABELS).filter((id) => { const v = stationById(id)?.vessel; return !!v && reversedNow(v); }), ...[...COURSES.keys()].filter(reversedNow)].join(',');
       const res = cel.resistorsNow;
       return [vp.w, vp.h, cel.circuit.upright, [...cel.stationsOf.keys()].filter((id) => cel.stationOn(id)).join(','), Object.keys(CIRCUIT_LABELS).length,
         COURSES.size, resSig(res), Math.round(cel.resistors.widthNow('rLiver')), Math.round(cel.resistors.widthNow('rColl')), Math.round(cel.resistors.widthNow('rGut')),
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [...useLabels.getState().named].join(','), usePick.getState().picked, Math.round(cel.handZoom * 20), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'),
-        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current].join('|');
+        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current, revs].join('|');
     };
     const hand = new HandWatch();
     const tick = () => {

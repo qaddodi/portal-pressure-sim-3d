@@ -354,12 +354,16 @@ export class LabelController {
       list.push(m);
     }
     // at the All level each collateral route and surgical shunt the figure draws is named as the Circuit captions its lane (stations.ts ROUTE_STATIONS; 4 Dec bug hunt M2), last to stand
-    if (!st.presenting && d.drawn && (d.level?.() ?? 'key') === 'all') {
+    // (and at every level, a route whose blood has turned back: the Direction lens colours it reversed, so its name stands with the mark, as a flagged station's does: M10)
+    if (!st.presenting && d.drawn) {
+      const all = (d.level?.() ?? 'key') === 'all';
       for (const s of ROUTE_STATIONS) {
         const v = NETWORK_BY_ID.get(s.vessel!);
         if (!v || !d.drawn(v)) continue;
+        const back = d.level?.() !== 'none' && d.reversed(s.vessel!);
+        if (!all && !back) continue;
         const m = this.metaOf(s);
-        m.optional = true;
+        if (!back) m.optional = true;
         list.push(m);
       }
     }

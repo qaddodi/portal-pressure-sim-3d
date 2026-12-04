@@ -6,8 +6,9 @@ import { LABEL_NAMES as N } from './names.copied.ts';
 import { STATIONS } from './stations.ts';
 
 export const KEY_NODES: readonly string[] = ['CONF', 'SIN_R', 'RHV'];
-/** The anatomy's stations on a vein that can reverse: one whose flow has reversed is named (its label carries the mark). */
-export const REV_FLAG: readonly string[] = ['CONF', 'SMV', 'SV', 'LPV', 'RPV', 'RHV', 'MHV', 'LHV', 'IMV', 'LGV', 'IVCI'];
+/** The anatomy's stations on a vein: one whose flow has reversed is named (its label carries the mark). Every station with a vessel, not 2D's eleven: the Direction lens colours every vein that
+ *  turns back, and a reversed vein with no named mark said nothing on the labels (bug hunt 4 Dec, M10). */
+export const REV_FLAG: readonly string[] = STATIONS.filter((s) => s.kind !== 'organ' && !!s.vessel).map((s) => s.id);
 export const CHIP_NODES: readonly string[] = N.CHIP_NODES;
 export const ANAT_EXTRA: readonly string[] = N.ANAT_EXTRA;
 /** Every station the figure has that the chips and the 2D extras leave out (the SVC, the azygos, the iliac and the left renal veins: 4 Dec bug hunt M1, "All" named 18 of 22), after the 2D extras

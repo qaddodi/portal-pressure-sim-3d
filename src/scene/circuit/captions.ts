@@ -4,7 +4,7 @@
 import type { Box, Dir } from '../labels/geometry.ts';
 import { LABEL_NAMES } from '../labels/names.copied.ts';
 import type { Form, Item } from '../labels/solver.ts';
-import { type Measure, type Run, type Vp, boxSize, nameRun, stationRuns, valueRun } from '../labels/type.ts';
+import { type Measure, type Run, type Vp, boxSize, nameRun, revRun, stationRuns, valueRun } from '../labels/type.ts';
 import { CIRCUIT_LABELS, CIRCUIT_ZONES, LANE_CAPTIONS, LIVER_INNER, RES_FULL, RES_LABEL, ZONE_SHORT } from './data.copied.ts';
 import { type ResKey, RES_OUTLINE, resAmp, resText } from './res-model.ts';
 
@@ -25,6 +25,8 @@ export interface CapMeta {
   label?: string;
   /** upright, a zone title or a lane that runs up the screen is written turned to read bottom to top (2D `it.rot`); the placed box is the turned one */
   rot?: boolean;
+  /** a station whose vessel's blood runs backwards: its name carries the reversal mark, as the Anatomy's does (bug hunt 4 Dec, M10) */
+  rev?: boolean;
   /** a zone title that opens an organ's card when tapped (2D: the Liver's and the Heart's, there being no organ to click in the Circuit) */
   link?: string;
 }
@@ -60,6 +62,10 @@ export interface CapCtx {
   must: ReadonlySet<string>;
   /** a box on the canvas that stands in the free room, off the cards, and on no vessel's line but `own`'s: where a lane's caption may go beside its lane (absent: any box) */
   clear?(box: Box, own: string): boolean;
+  /** the blood in a station's vessel runs backwards now (its name carries the mark; absent: none does) */
+  reversed?(id: string): boolean;
+  /** the blood in a lane's vessel (an edge id) runs backwards now: its caption carries the mark after its last line */
+  laneReversed?(id: string): boolean;
   /** half the drawn width (px) of the vessel a station stands on: a name keeps that much further off (2D: `it.vw / 2`). Absent: 5. */
   halfW?(id: string): number;
 }
@@ -206,7 +212,8 @@ export function buildCaptions(ctx: CapCtx): Built {
     if (!at) continue;
     const name = SHORT[id] ?? id, abbr = abbrOf(id);
     const [ax, ay] = ctx.proj(at[0], at[1]);
-    const mk = (n: string, v: boolean): { f: Form; name: string } => { const b = boxSize(stationRuns(n, v, false), vp, measure); return { f: form(n, b.w, b.h), name: n }; };
+    const rev = !!ctx.reversed?.(id);
+    const mk = (n: string, v: boolean): { f: Form; name: string } => { const b = boxSize(stationRuns(n, v, rev), vp, measure); return { f: form(n, b.w, b.h), name: n }; };
     // (The hepatic artery has no number: 2D draws its name alone, and "HA" where it is crowded, stage-label-items.js `id === 'HA' ? null : pressureRuns`. A pressure of 74.9 beside it had made it the
     // widest caption on the map, and it stood on the vessel.)
     const val = id !== 'HA';
@@ -220,7 +227,7 @@ export function buildCaptions(ctx: CapCtx): Built {
     // (The hepatic artery's dot is inside the sinusoid bundle, where a clear route may not exist: its name is never left off, as 2D's never is; it takes the clear spot or leader when there is one and the last resort when not: `must`.)
     // (A reading that would stand on a vessel takes the nearest clear spot, on a short leader, as 2D's does; only with none does it keep the cheapest one with a line under it: `clearLines`.)
     items.push({ id, ax, ay, au: 0.5, forms: forms.map((x) => x.f), pri: ctx.must.has(id) ? 100 : pri[id] ?? CIRCUIT_LABELS[id]!.pri, must: ctx.must.has(id) || id === 'HA', dirs, vw: ctx.halfW?.(id) ?? 5, clearLines: true, reach: CLEAR_REACH + (ctx.halfW?.(id) ?? 5) });
-    meta.set(id, { id, kind: 'station', forms: formMeta, node: readsNode(id) });
+    meta.set(id, { id, kind: 'station', forms: formMeta, node: readsNode(id), ...(rev ? { rev } : {}) });
   }
 
   // ── the lanes' captions, beside their runs (the last to stand) ──
@@ -233,7 +240,8 @@ export function buildCaptions(ctx: CapCtx): Built {
     const zig = id === 'C1b' && ctx.res.rColl != null;
     const cut = !zig ? -1 : cap.includes(' → ') ? cap.indexOf(' → ') : cap.lastIndexOf(' ', cap.length / 2);
     const lines = cut > 0 ? [cap.slice(0, cut), cap.slice(cut + 1)] : [cap];
-    const sizes = lines.map((l) => boxSize([{ ...nameRun(l), size: 10, weight: 500 }], vp, measure));
+    const lrev = !!ctx.laneReversed?.(id);
+    const sizes = lines.map((l, k) => boxSize([{ ...nameRun(l), size: 10, weight: 500 }, ...(lrev && k === lines.length - 1 ? [revRun()] : [])], vp, measure));
     const w = Math.max(...sizes.map((s) => s.w)), h = sizes.reduce((a, s) => a + s.h, 0);
     // The caption stands beside its lane at the first of its spots where no other vessel touches it and it is in the free room (2D laneU / laneAlt: N then S of a run, 3 px and then 12 px off the
     // lane's edge; upright, one that runs up the screen is turned and goes E then W of it); with no such spot it takes the middle's, as before.
@@ -263,7 +271,7 @@ export function buildCaptions(ctx: CapCtx): Built {
     }
     const fw = got.rot ? h : w, fh = got.rot ? w : h;
     items.push({ id: `lane:${id}`, ax: got.cx, ay: got.cy, au: 0.5, forms: [form(cap, fw, fh)], pri: 1, region: true });
-    meta.set(`lane:${id}`, { id: `lane:${id}`, kind: 'lane', forms: [{ name: lines.join('\n'), value: false }], rot: got.rot });
+    meta.set(`lane:${id}`, { id: `lane:${id}`, kind: 'lane', forms: [{ name: lines.join('\n'), value: false }], rot: got.rot, ...(lrev ? { rev: true } : {}) });
   }
   return { items, meta };
 }
