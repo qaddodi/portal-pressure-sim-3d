@@ -180,6 +180,16 @@ export class DeviceObject extends CelObject {
     if (to !== undefined) this.toon.uniforms.tailFade!.value = this.ink.uniforms.tailFade!.value = Math.min(1, Math.max(f, to));
   }
 
+  /** The tube is nothing up to `from` (uv.x) and whole at `to`, a straight ramp, with neither end held to 0..1: a part that lies only partly in the fade
+   *  (the scope's bending section and tip, which wear
+   *  the esophagus's top fade where they are: probes/scope.ts) keeps the ramp's own slope. `to` at or under 0: whole. Fill, outline and shadow alike. */
+  setWayRamp(from: number, to: number): void {
+    const whole = !(to > 0), t = whole ? 0 : Math.max(to, from + 1e-4);
+    this.toon.uniforms.tailFrom!.value = this.ink.uniforms.tailFrom!.value = whole ? 0 : from;
+    this.toon.uniforms.tailLin!.value = this.ink.uniforms.tailLin!.value = 1;
+    this.toon.uniforms.tailFade!.value = this.ink.uniforms.tailFade!.value = t;
+  }
+
   /** A stretch of the device, `u0` to `u1` (uv.x), fades to `1 - amount` of itself over `soft` at both ends (0 amount: whole). Fill and outline alike. */
   setHole(u0: number, u1: number, amount: number, soft = 0.01): void { (this.toon.uniforms.holeU!.value as Vector4).set(u0, u1, Math.min(1, Math.max(0, amount)), soft); }
 

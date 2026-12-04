@@ -8,7 +8,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
 import { x3, y3, len3 } from '../src/scene/frame2d.ts';
 import { EUS_GLUE_STATION, EUS_GLUE_TARGET, EUS_RIGID, pointOn } from '../src/scene/devices/probes/copied/eus-scope.copied.js';
-import { EndoScope, glueScopeWay, scopeWay, workD } from '../src/scene/devices/probes/scope.ts';
+import { EndoScope, glueScopeWay, scopeWay, scopeEntryD, workD } from '../src/scene/devices/probes/scope.ts';
 import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { GlueCast, geoNow, castRange, coilLine, glueTarget3, glueVarix, GLUE_SPREAD } from '../src/scene/devices/glue-cast.ts';
 import { ProcedureLayer, EGD_FILL_MS, EGD_HOLD_MS, EGD_FADE_MS } from '../src/scene/procedures/layer.ts';
@@ -96,8 +96,10 @@ test('a scope the procedure has let go of fades out where it stood (600 ms), nev
   assert.equal(isDrawn(sc.group), false);
   // the plain endoscope works again afterwards, on its own way
   sc.update(16, true, 'scope', 'pv');
-  assert.ok(sc.d > 0);
-  assert.ok(sc.d <= 16 * 0.001 * 170 + 1e-6);
+  // (it comes in out of the esophagus's upper fade, never from off the figure: owner, 4 Dec 2026; tests/scope-enters-at-fade.test.ts)
+  const entry = scopeEntryD(scopeWay());
+  assert.ok(sc.d >= entry - 1e-6);
+  assert.ok(sc.d <= entry + 16 * 0.001 * 170 + 1e-6);
 });
 
 test('the probe layer plays the glue scope from the procedure layer\'s drive and lets it fade when the drive goes', () => {

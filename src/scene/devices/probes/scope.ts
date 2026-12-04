@@ -100,6 +100,12 @@ export function topFadeU(way: ScopeWay): [number, number] {
   }
   return r;
 }
+/** Where the scope comes in (owner, 4 Dec 2026: "the scope shouldn't come from off screen. Should come from the upper fade of the esophagus, that's the highest we can see the scope on the
+ *  anatomy figure"): the length along its way at which the esophagus is gone. From rest the tip is laid here at once, where nothing of it shows, and advances out of the fade; on its way
+ *  back it stops here, faded out, and is put away. No part of it is ever drawn above the fade (every part wears the esophagus's fade: `topK`, `wearFade`). */
+export const scopeEntryD = (way: ScopeWay): number => topFadeU(way)[0];
+/** How much of the scope shows at the length `s` along its way: the esophagus's own fade there (0 above it, 1 below it, a straight ramp between, as the shaft's top wears it). */
+export function topK(way: ScopeWay, s: number): number { const [a, b] = topFadeU(way); return Math.min(1, Math.max(0, (s - a) / (b - a || 1))); }
 
 /** How far down the way the scope's tip goes for a mode and a station (figure units). */
 export function workD(mode: ScopeMode, station: 'pv' | 'hv', way: ScopeWay = scopeWay()): number {
@@ -326,6 +332,8 @@ export class EndoScope {
   private readonly glowMat = new MeshBasicMaterial({ transparent: true, vertexColors: true, depthTest: false, depthWrite: false, side: DoubleSide });
   private readonly glowMesh: Mesh;
   private glow = 0;
+  /** How much of the tip end shows: the esophagus's fade at the tip (topK), worn by the small parts at the tip and its light. */
+  private tipK = 1;
   /** the pace the insertion has now (units a second): it gathers from rest and eases to every stop */
   private spd = 0;
   private readonly g = newTip() as { c1: P2; c2: P2; a1: P2; side: P2; exit: P2; nd: P2; p2: P2; end: P2; p0: P2; len: number; phi: number; d0: number; bend: number };
@@ -338,6 +346,8 @@ export class EndoScope {
   /** The tube's runs of rings, for the room the labels keep clear of (cover.ts ringsClaims): shaft, bending section and rigid tip in order; null while the scope is not out. */
   coverRuns(): { runs: { rings: readonly Ring[]; from: number; to: number }[]; alpha: number; at: Vector3 } | null {
     if (!(this.d > 0.5) && this.gone === 0) return null;
+    // (the tip still in the esophagus's fade claims no room: what cannot be seen claims none)
+    if (this.tipK < SHAFT_SEEN) return null;
     // (the shaft's top is faded out with the esophagus's (frame2d.ts): what cannot be seen claims no room)
     let seen = 0; while (seen < this.shaft.n - 1 && esoFadeAt(y2d(this.shaft.rings[seen]!.c.y)) < SHAFT_SEEN) seen++;
     const runs: { rings: readonly Ring[]; from: number; to: number }[] = [{ rings: this.shaft.rings, from: seen, to: Math.min(this.shaft.n - 1, this.pose.shaftRings + 1) }];
@@ -510,6 +520,15 @@ export class EndoScope {
     v.addScaledVector(dv, -len3(STEP * 1.5));
     for (let i = 0; i < this.tip.n; i++) { const r = this.tip.rings[i]!, u = i / (this.tip.n - 1); r.c.lerpVectors(v, w, u); r.t.copy(dv); r.r = R * TIP_WIDE * tipRadius(u); }   // (the end domed, as a real distal end is, not a box)
     this.tip.commit();
+    // Every part wears the esophagus's top fade where it lies, as the shaft does (owner, 4 Dec 2026: the scope comes out of the upper fade, never from off screen): the bending section and the
+    // tip by their own length along the way, the small parts at the tip end (lens, lights, port, needle) by the tip's own share.
+    {
+      const [fa, fb] = topFadeU(way), ramp = (part: ProbePart, s0: number, L: number): void => { if (L > 1e-6) part.setWayRamp((fa - s0) / L, (fb - s0) / L); };
+      ramp(this.parts_.bend, shaftEnd, bendLen);
+      const t0 = dA - STEP * 1.5; ramp(this.parts_.tip, t0, D - t0);
+      const k = topK(way, D);
+      if (k !== this.tipK) { this.tipK = k; this.wearFade(); }
+    }
     // the tip's face: a forward-viewing endoscope's lens (dead centre, a hair toward the eye), two light guides either side and the working channel behind them; the echoendoscope has its lens alone (its working end is the transducer)
     {
       const nz = FACE_Z.set(0, 0, 1), n1 = FACE_N.set(-dv.y, dv.x, 0), stub = len3(FACE_STUB), fa = FACE_A, fb = FACE_B;
@@ -655,14 +674,20 @@ export class EndoScope {
         : u == null ? workD(this.mode, this.station, this.way) : Math.min(1, Math.max(0, u)) * workD(this.mode, this.station, this.way);
       // (`place`: a slide's procedure stands the scope at its station; it is not yet drawn, so it is laid there at once and its parts fade in (never travelling in along the esophagus: owner, 22 Nov, the scope never moves))
       if (place && on) { if (this.gone > 0) this.restore(); if (this.d < goal - 1e-3) { this.d = goal; this.dirty = true; } }
+      // (it comes in out of the esophagus's top fade and goes back into it (scopeEntryD): from rest the tip is laid at the fade at once, where it cannot be seen, never travelling in from off the
+      //  figure; on its way out it travels up into the fade, then is put away there)
+      const entry = scopeEntryD(this.way);
+      if (on && goal > entry && this.d < entry) { this.d = entry; this.spd = 0; this.dirty = true; }
+      const travelGoal = goal < entry && this.d > entry ? entry : goal;
       const was = this.d;
       // (on every way it gathers its pace from rest and eases to its stops, never halts: its pace falls over the last stretch, as the retroflexed way's always did; review A8-16)
       // (the retroflexed way keeps its own approved pace, eased only at its stops: owner's 3.2 s trip, tests/retro-motion.test.ts)
-      const pace = Math.min(SCOPE_SPEED, Math.max(RETRO_PACE_MIN, Math.abs(goal - this.d) * RETRO_EASE)), retroWay = this.way === this.retroWay;
-      if (Math.abs(goal - this.d) > 1e-3) {
+      const pace = Math.min(SCOPE_SPEED, Math.max(RETRO_PACE_MIN, Math.abs(travelGoal - this.d) * RETRO_EASE)), retroWay = this.way === this.retroWay;
+      if (Math.abs(travelGoal - this.d) > 1e-3) {
         this.spd = retroWay ? pace : Math.min(pace, this.spd + (SCOPE_SPEED / SCOPE_START_S) * dt);
-        this.d += Math.sign(goal - this.d) * Math.min(Math.abs(goal - this.d), snap && plain ? Infinity : this.spd * dt);
+        this.d += Math.sign(travelGoal - this.d) * Math.min(Math.abs(travelGoal - this.d), snap && plain ? Infinity : this.spd * dt);
       } else this.spd = 0;
+      if (travelGoal !== goal && Math.abs(travelGoal - this.d) < 1e-3) this.d = goal;   // (faded out at the fade: put away)
       const there = Math.abs(goal - this.d) < 1e-3 && on;
       const eus = this.mode === 'eus' || this.mode === 'glue', aimGoal = eus && there ? 1 : 0, fanGoal = eus && this.aim > 0.98 ? 1 : 0;
       const needleGoal = needleSet != null ? needleSet : eus && this.fan > 0.98 ? 1 : 0;
@@ -709,7 +734,7 @@ export class EndoScope {
       pos.setXYZ(0, t.x, t.y, z);
       for (let i = 0; i < GLOW_SEGS; i++) { const a = (i / GLOW_SEGS) * Math.PI * 2; pos.setXYZ(i + 1, t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, z); }
       pos.needsUpdate = true; this.glowGeo.computeBoundingSphere();
-      this.glowMat.opacity = ease01(this.glow) * this.gloneK();
+      this.glowMat.opacity = ease01(this.glow) * this.gloneK() * this.tipK;
     }
     if (this.applyDepth()) moving = true;
     this.layRings(now, vis);
@@ -752,8 +777,8 @@ export class EndoScope {
     if (this.d < 0.5 && this.gone === 0) return false;
     this.gone = Math.min(1, this.gone + Math.max(0, dtMs) / 600);
     const k = 1 - ease01(this.gone);
-    for (const o of this.parts) o.setFade(k);
-    this.fanMat.opacity = this.fan * k;
+    this.wearFade();
+    this.fanMat.opacity = this.fan * k * this.tipK;
     if (this.gone < 1) return true;
     this.restore(); this.d = 0; this.aim = 0; this.fan = 0; this.needle = 0; this.retro = 0; this.mode = 'scope'; this.way = this.eusWay;
     this.sector(false, false); this.fanMat.opacity = 0;   // (the sector and the light went with the scope; they sat in the container that used to be switched)
@@ -764,7 +789,13 @@ export class EndoScope {
   }
   /** The light follows the scope's own fade when the glue scope is parked and leaving. */
   private gloneK(): number { return this.gone > 0 ? 1 - ease01(this.gone) : 1; }
-  private restore(): void { this.gone = 0; this.dirty = true; for (const o of this.parts) o.setFade(1); this.fanMat.opacity = this.fan; }
+  private restore(): void { this.gone = 0; this.dirty = true; this.wearFade(); this.fanMat.opacity = this.fan * this.tipK; }
+  /** Each part's own fade: the parked scope's way out (`gone`), and for the parts at the tip end the esophagus's fade there (`tipK`).
+   *  The shaft, the bend and the tip wear that fade along their length. */
+  private wearFade(): void {
+    const k = this.gloneK(), p = this.parts_, tubes = [p.shaft, p.bend, p.tip];
+    for (const o of this.parts) o.setFade(tubes.includes(o) ? k : k * this.tipK);
+  }
   /** The two meshes that are not parts (the sector and the tip's light) are drawn only while their own opacity is above nothing: derived, never a switch of their own. `glow` left out: unchanged. */
   private sector(fan: boolean, glow = this.glowMesh.visible): void { this.fanMesh.visible = fan; this.glowMesh.visible = glow; }
   private bendShown(): boolean { return this.bendOn; }
