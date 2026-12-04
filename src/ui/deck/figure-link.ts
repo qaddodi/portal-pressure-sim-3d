@@ -16,6 +16,7 @@ import { useVariant } from '../talk/variant-words.ts';
 import { shownResult } from '../talk/shown-state.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
 import { figurePlan } from './figure-plan.ts';
+import { marksFollow } from '../../decks/hp/variant-marks.ts';
 import { slideLanded, onLanded } from './landing.ts';
 import { figureCalls, EMPTY_CALLS, type FigureCalls, type Fp, type Reads } from './figure-calls.ts';
 
@@ -48,7 +49,7 @@ export function linkFigure(): () => void {
   let t0 = 0;
   let seq: { named: FigureCalls['named']; shown: number; hold: { release(): void } | null } = { named: [], shown: -1, hold: null };
   // 2D paints a slide's glows and marks after its move has landed (presenter.js paintOverlays: the camera still, the cards in), and clears the old slide's at the press: what the slide asks waits here
-  let pending: FigureCalls | null = null, applied = true;
+  let pending: FigureCalls | null = null, applied = true, lastMarked = '';
   const flush = () => { if (pending && !applied) { applied = true; const c = pending; pending = null; apply(c); } };
 
   const stopSeq = () => { seq.hold?.release(); seq = { named: [], shown: -1, hold: null }; };
@@ -65,6 +66,7 @@ export function linkFigure(): () => void {
     const late = c.named.some((g) => g.at > 0);
     if (late) { seq = { named: c.named, shown: -1, hold: clock.hold('figure-glow-seq') }; clock.invalidate('figure-glow-seq'); } else setLayer('talk', { named: c.named.map((g) => g.id) });
     setLayer('talk', { marked: c.marked });
+    lastMarked = c.marked.join();
     setLayer('talk', { pins: c.pins, normalSpleen: c.normalSpleen, resistors: c.res, caudate: c.caudate, caudateVeins: c.caudateVeins, focus: c.focus });
     t0 = clock.now();
     useFigure.getState().set({ cards: c.cards, calipers: c.calipers, spans: c.spans, reads: c.reads, readsTone: c.readsTone, lit: c.lit, t0 });
@@ -79,8 +81,10 @@ export function linkFigure(): () => void {
       const copied = v.slide && v.words !== 'case' ? copiedSlideOf(deck.id, v.slide) : undefined;
       if (copied) {
         const index = copiedOf(deck.id)!.slides.indexOf(copied);
-        const plan = figurePlan(copied);
         const reads = readsOf(deck.id, index, (copied as { action?: { kind?: string; site?: string } }).action);
+        // (a pressed compare button's state: the marks name the shunts it opened, not the ones it closed, variant-marks.ts)
+        const own = useStates.getState().results[deck.id]?.[index]?.params as Record<string, unknown> | undefined;
+        const plan = figurePlan(marksFollow(copied, own, reads.params as Record<string, unknown> | null));
         calls = figureCalls(plan, reads);
         slideP = reads.fp?.at?.P ?? null;
         slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
@@ -95,7 +99,11 @@ export function linkFigure(): () => void {
     key = next;
     if (sameSlide) {
       // the numbers arrived (the slide's state came in): only the cards' words change, never what is lit
-      if (applied) useFigure.getState().set({ cards: calls.cards, calipers: calls.calipers, spans: calls.spans }); else pending = calls;
+      // (a compare button that opens or closes a shunt moves the slide's marks, variant-marks.ts: what they light goes with them)
+      if (applied) {
+        useFigure.getState().set({ cards: calls.cards, calipers: calls.calipers, spans: calls.spans });
+        if (calls.marked.join() !== lastMarked) { lastMarked = calls.marked.join(); setLayer('talk', { marked: calls.marked }); }
+      } else pending = calls;
     } else {
       // the slide before's marks go at the press; this one's come once it has landed
       apply(EMPTY_CALLS); pending = calls; applied = false;

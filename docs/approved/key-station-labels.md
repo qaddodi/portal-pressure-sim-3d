@@ -16,6 +16,13 @@
 - Heart's name on a line: 143 figures before, 5 after; all organ names on a line 87 to 30 of 836.
 - Code: src/scene/labels/solver.ts (`beside`, `besideSpots`), organ-screen.ts (`STEPS_BESIDE`, `organBox`). Test: tests/heart-name-beside.test.ts.
 
+- Capture 94f3447 item 10 (4 Dec, feb8345bd): a name stepped beside the heart never has another organ between it and the heart (RIGHT ATRIUM had stood on the oesophagus on about 10 iPhone slides). Swept on iPhone 18 Pro, Pro Max and Mac: 212 such figures before, 0 after (solver `bridgeTo`). Where no such spot exists it stays on the heart (11 Pro figures).
+
+## Short names on the Mac (4 Dec 2026)
+
+**Ruling (his pick "Keep short where there's no room", capture 94f3447 item 9):** a vessel's name is written in full on every device where a clear spot off the lines holds it; where none does (the Mac slides with SMV and HA in that capture), the short name stays. No longer leaders or names across vessels to spell it out.
+- Rejected: always spell out with a leader (would put words or leaders across vessels).
+
 ## A label prints the quantity its key names (M4 and M5, 4 Dec 2026)
 
 Mohammad picked **"The drop the key names"** (bug hunt Q1, 4 Dec, 10:04 PM ET). Under the Pressure drop key and the Congestion key, every station's label printed its absolute pressure. Both keys count in mmHg, but each counts a different quantity.
