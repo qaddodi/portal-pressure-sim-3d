@@ -30,7 +30,10 @@
 /* (the phone's sheet at Full, data-fill: the monitor grows taller into the room Full gives, pane-need.ts fillsFull; Mohammad, 4 Dec 2026, "the top section should scale up to fill as much as
    possible". The tracing draws to the screen's shape) */
 .ir-pane[data-fill] .ir-screen { flex-grow: 1; }
-.ir-screen > .hvpg-box { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; --cv-w: 100cqw; --cv-h: 100cqh; --cv-l: 0px; --cv-t: 0px; }
+/* (.chart-box.hvpg-box: it must outrank the Tests card's box height for every chart, `.instrument-workspace .instrument-view .chart-box` (app-06-plate.css, --plot-h, up to 380 px), which
+   held the box at that height inside the 9:4 screen: the tracing was drawn 380 px tall in a 241 px screen and its foot, the 0 and 5 lines, cut off. Mohammad, 4 Dec 2026, "monitor for HVPG
+   isn't correctly zoomed"; tests/ir-screen-fills.test.ts) */
+.ir-screen > .chart-box.hvpg-box[data-fit] { position: absolute; inset: 0; height: auto; min-height: 0; aspect-ratio: auto; max-height: none; --cv-w: 100cqw; --cv-h: 100cqh; --cv-l: 0px; --cv-t: 0px; }
 
 /* ── 3 figures: ruled rows, name left and number right, two columns (Doppler's mock Q); a column where a row carries a rating word on a narrow card ── */
 .ir-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
