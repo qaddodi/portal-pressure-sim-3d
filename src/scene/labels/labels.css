@@ -59,7 +59,7 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .lb-gl { display: flex; align-items: baseline; white-space: nowrap; }
 .lb-gl::before { content: ""; align-self: baseline; display: block; width: 0; height: var(--b, 0px); }
 .lb-gl > span { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.lb-gl .lb-g-name, .lb-gl .lb-g-unit { color: var(--lb-name); }
+.lb-gl .lb-g-name, .lb-gl .lb-g-unit { color: var(--lb-geo-name); }
 .lb-gl .lb-g-val { color: var(--lb-val); }
 .lb[data-tint] .lb-val { color: var(--lb-vtint); }
 .lb[data-gate] .lb-name { font-weight: var(--lb-w-gate); }
