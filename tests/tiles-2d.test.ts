@@ -49,7 +49,8 @@ const ADDED_TILES: Record<string, string[]> = {
 };
 // (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the 2D card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
 // and the review's key rule (a key names a number the slide shows) took the spleen stiffness off masld/bmi's key; tests/hp-talk-words.test.ts and tests/instrument-words.test.ts pin them)
-const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging']);
+// (landmark-trials/earlytips: the card shows the shunted share its line cites, cccb7fdc8, 4 Dec UI review W-07; the 2D card showed liver flow)
+const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging', 'landmark-trials/earlytips']);
 // (ppg: his Q11 A, 3 Dec: 12 is the post-TIPS target only, so before a stent the PPG's bar has no 12 band, where 2D drew one; this file's last tests pin both bars)
 const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus', 'ppg']);
 
