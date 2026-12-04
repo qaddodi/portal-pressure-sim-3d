@@ -2,6 +2,7 @@
 // (Mohammad, 3 Dec 2026: the gauge returns), the tap's three numbers (SAAG, fluid protein, fluid albumin) as figure rows, and what the learner changes: serum albumin, diuretics, and paracentesis
 // (litres, albumin, Drain). Pure here: the view of a frame, the belly's fill and the dial's frame.
 import type { Frame, Shape } from '../../charts/scene.ts';
+import { ascitesTrace } from './shown.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Rgba } from '../../charts/colour.ts';
 import { withAlpha } from '../../charts/colour.ts';
@@ -97,7 +98,7 @@ export function abView(m: M, params: M, held: number | null, course: number | nu
   const b = course != null ? Math.round(course / 100) * 100 || 0 : held;
   const iapN = Math.max(0, Math.round(a.iap) || 0);
   return {
-    num: fmt(a.volume / 1000, 1), grade: a.grade === 0 ? 'No free fluid' : 'Ascites', gradeTip: '',   /* (the volume alone: a clinical grade needs an examination or an ultrasound, which a gauge has not done; reviewer, 24 Nov 2026) */ sev: (SEV as string[])[a.grade] || 'danger',
+    num: fmt(a.volume / 1000, 1), grade: a.grade > 0 ? 'Ascites' : ascitesTrace(a) ? 'Trace fluid' : 'No free fluid', gradeTip: '',   /* (the volume alone: a clinical grade needs an examination or an ultrasound, which a gauge has not done; reviewer, 24 Nov 2026) */ sev: (SEV as string[])[a.grade] || 'danger',
     trend: `${r > 0 ? '+' : ''}${fmt(rk, 0)} mL a day · ${trend}`,
     rate: rateText(b, a.volume / 1000), rateDir: b == null || b === 0 || !(a.volume / 1000 >= REFILL_HIDE_L) ? 'steady' : b > 0 ? 'up' : 'down',
     iap: a.iap, iapNum: `${fmt(iapN, 0)} mmHg`, iapWord: (IAP_SAY as string[])[a.iap >= 20 ? 2 : a.iap >= 12 ? 1 : 0]!, iapSev: sev,
