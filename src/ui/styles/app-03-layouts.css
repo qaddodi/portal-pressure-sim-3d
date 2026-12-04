@@ -165,7 +165,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-nr { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
 .ac-name { display: block; flex: 0 1 auto; min-width: 0; margin: -8px 0; padding: 8px 0; border: 0; background: none; color: var(--text); font: 600 var(--t-name)/1.25 var(--font-ui); letter-spacing: var(--ls-tight); text-align: left; cursor: pointer; }   /* (a long name, a shunt between two named veins, wraps: it is never cut; the 8 px padding the margin takes back keeps its tap as tall as before the type ladder (R5) set the name at --t-name, tests/tap-size.test.ts) */
 .ac-name.plain { cursor: default; }
-.ac-name .ac-chev { display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: -1px; color: var(--text-3); }
+.ac-name .ac-chev { display: inline-block; width: var(--ic-s); height: var(--ic-s); margin-left: 4px; vertical-align: -1px; color: var(--text-3); }
 .ac-nr .ac-state { flex: none; font-size: var(--t-lab); font-weight: 500; color: var(--text-2); white-space: nowrap; }
 .ac-nr .st-word.ok { color: var(--text-2); }
 .ac-nr :is(.st-word.rev, .st-word.bad) { color: var(--danger-ink); }
@@ -458,7 +458,7 @@ button.finding { cursor: pointer; }
 .order-chip[aria-pressed="true"] .oc-dot { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .order-chip[aria-pressed="true"] .oc-dot :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
 @media (hover: hover) { .order-chip:hover:not([aria-pressed="true"]) .oc-dot { box-shadow: inset 0 0 0 1.5px var(--text-3); } }
-.order-chip:disabled, .order-btn:disabled { opacity: .45; cursor: not-allowed; }
+.order-chip:disabled, .order-btn:disabled { opacity: var(--dim-off); cursor: not-allowed; }
 .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 /* Fluids: three equal tiles, the name over what it does; a press tints the tile and it eases back (data-given). */
 .order-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -471,9 +471,9 @@ button.finding { cursor: pointer; }
   .treat-pane > .order-grid.three .order-btn { align-items: center; padding: 6px 10px; }
   .treat-pane > .order-grid.three .ob-t { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 }
-.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: var(--r-inner); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
+.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .order-btn:not(:disabled) { --hv-bg: var(--surface-2); --hv-bd: var(--accent-line); --hv-bw: 1px; } .order-btn:hover:not(:disabled)::before { opacity: 1 } }
-.order-btn:active:not(:disabled) { scale: .98; }
+.order-btn:active:not(:disabled) { scale: var(--press); }
 .order-btn[aria-pressed="true"], .order-btn[data-on], .order-btn[data-given] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
 .order-btn[data-given] { color: var(--text); transition-duration: var(--d-flip); }   /* (in quickly, then back over the longer time) */
 @media (hover: hover) { .order-btn:is([data-on], [data-given]):not(:disabled) { --hv-bg: var(--accent-soft); } .order-btn:is([data-on], [data-given]):hover:not(:disabled)::before { opacity: 1 } }
@@ -545,7 +545,7 @@ button.finding { cursor: pointer; }
 .sv-region-hep { color: var(--sv-hepatocyte); }
 .sv-region-bc { font-size: calc(var(--t-cap) * var(--label-scale, 1)); color: color-mix(in srgb, var(--bile-duct) 80%, var(--text)); } .sv-region-bc > * { opacity: .9; }
 /* The sinusoid view is a focused mode: only the way back to the lobule and the lens key stay (every lens to pick, lenses/in-view.ts; locked: .lens-fixed). The zoom pill keeps its place at the bottom right: its minus and fit step back out to the lobule, its plus rests (there is nothing closer to go to). */
-#zoomPill .ib:disabled { opacity: .35; pointer-events: none; }
+#zoomPill .ib:disabled { opacity: var(--dim-off); pointer-events: none; }
 #app.sin-focus :is(#btnLobuleLayers, #btnBlood, #btnInspector, #btnTreat, #tabInstruments, .top-right .tb-sep) { display: none !important; }   /* (the top bar's own: topbar-motion.js fades each out as a ghost and glides the rest) */
 /* The cards leave by a fade too, never a pop (play-test, Mac, 16 Nov 2026: they came back by a fade and went by an instant display: none). They stay laid out for the
    fade, then drop out of the layout (display is a discrete transition); a browser without it hides them at once as before. */

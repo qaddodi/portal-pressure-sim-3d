@@ -185,7 +185,7 @@ html.fr :is(.lens-btn, .pz-zbtn, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tb
 /* A chip whose menu is open answers it: the chevron turns over (as the patient pill's does) and the chip holds the pressed tint, both easing back as the menu goes. (Read from aria-expanded alone: a class on the root for it, `chip-open`, stayed there after the menu closed. `html:root` keeps the weight the root class gave the rules.) */
 /* (no other lens to pick in this view: the lens button dims as a disabled control does and a press says why; 3 Dec review 06 B-21) */
 .lens-btn > * { transition: opacity var(--d-small) var(--ease); }
-.lens-btn[aria-disabled="true"] > * { opacity: .45; }
+.lens-btn[aria-disabled="true"] > * { opacity: var(--dim-off); }
 html:root :is(.chip-btn, .lens-btn) .chev { transition: rotate var(--d-small) var(--ease-move), opacity var(--d-small) var(--ease); }
 html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] .chev { rotate: 180deg; }
 html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--surface-2); }

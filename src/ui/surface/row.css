@@ -9,7 +9,7 @@
 .rw { position: relative; isolation: isolate; }
 .rw::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--surface-2); opacity: 0; transition: opacity var(--d-flip) var(--ease); pointer-events: none; z-index: -1; }
 @media (hover: hover) { .rw:hover::before { opacity: 1; } }
-.rw:disabled { cursor: default; opacity: .5; }
+.rw:disabled { cursor: default; opacity: var(--dim-off); }
 .rw > .rw-lead { color: var(--text-2); display: grid; place-items: center; }
 .rw > .rw-name { min-width: 0; font-weight: 600; }
 .rw > .rw-line { grid-column: 1 / -1; color: var(--text-2); font-size: var(--t-lab); line-height: 1.3; }
@@ -20,7 +20,7 @@
 /* A pick in a list: the name is quiet until chosen; the chosen one is heavier and darker with a check at its end (owner, 2 Dec). Weight and colour ease; the check fades. */
 .rw[data-end="check"] > .rw-name { font-weight: 500; color: var(--text-2); transition: color var(--d-small) var(--ease-arrive), font-weight var(--d-small) var(--ease-arrive); }
 .rw[data-end="check"][aria-checked="true"] > .rw-name { font-weight: 600; color: var(--text); }
-.rw-check { flex: none; width: 18px; height: 18px; color: var(--text); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.rw-check { flex: none; width: var(--ic-m); height: var(--ic-m); color: var(--text); opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
 .rw[aria-checked="true"] > .rw-check, [aria-current="true"] > .rw-check { opacity: 1; }
 /* A list that keeps its own row (the main menu: a row and its ⓘ, a preview that folds open) marks the one you are on the same way: its words by weight, the check at its end. */
 .rw-cur { transition: font-weight var(--d-small) var(--ease-arrive); }
@@ -58,6 +58,6 @@
 .sw-host { position: relative; display: inline-flex; flex: none; }
 .sw-host > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
 .sw-host > input:disabled { cursor: not-allowed; }
-.sw-host > input:disabled + .sw { opacity: .45; }
+.sw-host > input:disabled + .sw { opacity: var(--dim-off); }
 html[data-kbd] .sw-host > input:focus-visible + .sw { outline: 2px solid var(--focus); outline-offset: 2px; }
 }

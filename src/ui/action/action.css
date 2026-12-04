@@ -109,7 +109,7 @@
 .ac-cs + .ac-as { margin-top: 6px; }
 .ac-body > .ac-as:not(.ac-cs + .ac-as) { margin-top: auto; }
 .ac-btn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 var(--t-lab) / 1.2 var(--ui); white-space: nowrap; transition: scale var(--d-flip) var(--ease-arrive); }
-.ac-btn:active { scale: 0.96; }
+.ac-btn:active { scale: var(--press); }
 .ac-btn .ac-ic { width: var(--ic-m); height: var(--ic-m); color: currentColor; }
 .ac-btn.danger { color: var(--danger); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
 /* The card's actions (Remove, Doppler, Shunt, IR…) are one row of equal columns on every card, side or sheet, each icon attached to its word and centred in its column. A column is never narrower than its icon and word
@@ -123,7 +123,7 @@
 
 /* the Details face (2D: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }
-.ac-name-btn .ac-chev { width: 16px; height: 16px; color: var(--text-3); flex: none; }
+.ac-name-btn .ac-chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); flex: none; }
 @media (hover: hover) { .ac-name-btn:hover .ac-chev { color: var(--text); } }
 .ac-dhead { display: flex; align-items: flex-start; gap: 6px; min-width: 0; padding-right: 30px; }
 /* Back is the icon Button (--hit, no ring; 3 Dec review 06 B-04). Its glyph stays where the 32 px Back put it and the title keeps its place: the box grows about the same centre. */

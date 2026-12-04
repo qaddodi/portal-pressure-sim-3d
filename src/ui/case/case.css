@@ -36,7 +36,7 @@
 .cb-ib .sh-ic, .cb-ib .ic { width: var(--ic-m); height: var(--ic-m); }
 /* (the play key: square, the one ink key of docs/approved/one-play.md, owner's pick A 3 Dec 2026; it was a 50 px slab) */
 .cb-ib.cb-play { background: var(--text); color: var(--surface); }
-.cb-ib:disabled { opacity: 0.35; }
+.cb-ib:disabled { opacity: var(--dim-off); }
 @media (hover: hover) { .cb-ib:not(.cb-play):not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); } }
 .cb-when { flex: none; width: 118px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .cb-when b { font: 600 var(--t-val) / 1.1 var(--ui); letter-spacing: var(--ls-tight); color: var(--text); font-variant-numeric: tabular-nums; }

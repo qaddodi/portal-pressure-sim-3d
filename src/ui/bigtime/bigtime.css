@@ -57,10 +57,12 @@
 .bt-row { display: grid; grid-template-columns: 22px minmax(max-content, 1fr) minmax(0, 118px) 64px; align-items: center; gap: 10px; width: 100%; height: var(--bt-row); min-height: var(--hit); padding: 0; border: 0; border-bottom: 1px solid var(--edge); background: none; font: 600 var(--t-body) / 1.2 var(--ui); text-align: left; transition: color var(--d-small) var(--ease); }
 .bt-row .bt-name { min-width: 0; white-space: nowrap; font: 600 var(--t-body) / 1.2 var(--ui); }   /* (Inter, like every word beside it: Mohammad, 24 Nov) */
 /* the tick circle (docs/approved/timeline-chart.md, option A): filled in the measure's colour with a tick when it is graphed, an empty ring when it is not */
-.bt-tick { position: relative; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--text-3); border-radius: 50%; transition: background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease); }
-.bt-tick::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg) scale(0); transition: transform var(--d-small) var(--ease-arrive); }
+.bt-tick { position: relative; display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--text-3); border-radius: 50%; transition: background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease); }
+/* (the tick is the family's check at the dot's mark size, not a rotated border: docs/approved/icons.md, "ticks inside dots stay 12 px"; 4 Dec UI review K-20) */
+.bt-tick > .bt-tick-ic { width: var(--ic-mark); height: var(--ic-mark); color: var(--surface); opacity: 0; scale: .6;
+  transition: opacity var(--d-small) var(--ease-arrive), scale var(--d-small) var(--ease-arrive); }
 .bt-row[aria-pressed="true"] .bt-tick { background: currentColor; border-color: currentColor; }
-.bt-row[aria-pressed="true"] .bt-tick::after { transform: rotate(45deg) scale(1); }
+.bt-row[aria-pressed="true"] .bt-tick > .bt-tick-ic { opacity: 1; scale: 1; }
 .bt-row .bt-spark { position: relative; height: 28px; transition: opacity var(--d-small) var(--ease); }
 .bt-row .bt-val { text-align: right; color: var(--text); white-space: nowrap; font-weight: 600; }
 .bt-row[data-off] { color: var(--text-3); font-weight: 500; }

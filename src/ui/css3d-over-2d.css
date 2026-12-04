@@ -19,9 +19,8 @@
 .pz-prail-box[data-why] { opacity: .5; }
 .pz-prail-go { appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: var(--pr-b); height: var(--pr-b); padding: 0; border: 0; border-radius: var(--r-inner); background: var(--text); color: var(--surface); cursor: pointer; transition: opacity var(--d-flip) var(--ease), scale var(--d-flip) var(--ease); }
 .pz-prail-go svg { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.pz-prail-go:active:not(:disabled) { scale: .94; }
-@media (prefers-reduced-motion: reduce) { .pz-prail-go:active:not(:disabled) { scale: none; } }   /* (a press scale is a move: not drawn under Reduce Motion, 3 Dec review 06 B-26) */
-.pz-prail-go:disabled { opacity: .4; cursor: default; }
+.pz-prail-go:active:not(:disabled) { scale: var(--press); }
+.pz-prail-go:disabled { opacity: var(--dim-off); cursor: default; }
 .pz-prail-go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* the track: its width is the gaps between the dots; the dots sit at k / n of it, the fill scales from the left, the ring's box spans the track and translates by the ring's share of it */
 .pz-prail-track { position: relative; flex: 0 0 auto; width: calc(var(--n) * var(--pr-gap)); height: 18px; margin-inline: 9px; }

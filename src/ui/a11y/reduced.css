@@ -17,6 +17,9 @@
      transitioning part of a closing card a timer on the card's inherited hidden. This blanket is for a transition the build cannot read (a var()): its opacity alone.
      (An inline transition is the code's own: it already asks reduced(), cards/CardFrame.tsx swap.) */
   *, *::before, *::after { transition-property: opacity; }
+  /* a press scale is a move: one rule drops every one (the buttons' --press; 4 Dec UI review K-09: .ac-btn and .order-btn still sank). A press still shows in colour (surface/button.css).
+     No !important: this layer comes after components, where every press scale is written (styles/tokens.css names the order). */
+  :is(button, [role="button"]):active { scale: none; }
   /* (the shell's sheets, menus and toasts lose their travel by the distance tokens in tokens.css; no blanket transition is laid over them, which lagged every opacity the clock writes
      per frame and every JS cross-fade by a CSS fade of its own: review A8-08) */
 }
