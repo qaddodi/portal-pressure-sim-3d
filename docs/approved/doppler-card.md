@@ -37,4 +37,5 @@ Mohammad, 4 Dec (iPhone, Tests > Doppler showed "Common h..."): "When there is n
 - The button shows the full name when the row leaves it room, else the vessel's one abbreviation (the probe table's `short`, `doppler-tables.copied.js`, which the strip and foot also read). Never an ellipsis, never cut. The open list keeps the full names.
 - The room is the row's width less the display and the two tools (their widths never depend on the name), read before the first paint and on every resize (`VesselMenu.tsx`); the rule is `vesselLabel` in `vessel-groups.ts`.
 - Abbreviations changed with it: the common hepatic artery is CHA (was HA, in the foot too), the paraumbilical vein PUV C3 (was "Paraumb. C3", 100 px, wider than an iPhone 18 Pro leaves).
-- Test: `tests/vessel-label-fits.test.ts`.
+- At the narrowest card (a sideways phone's card dragged to 320 px) not even the abbreviation fits beside the display and tools: the row wraps there, the vessel takes its own line (full name when it fits) and the controls keep the right edge below. At every default device width the row does not wrap.
+- Test: `tests/vessel-label-fits.test.ts` (every vessel at every row width from 296 px, the narrowest card's row, to 1200).

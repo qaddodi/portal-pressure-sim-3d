@@ -21,8 +21,9 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
   usePopupOf(pop, btn);
   // The button's words: the full name when the row leaves it room, else the vessel's abbreviation (CHA, RPV…), never an ellipsis (Mohammad, 4 Dec; vessel-groups.ts vesselLabel). The room is the
-  // row's width less everything else in it (the display and the two tools keep their own widths, so the answer never feeds back into itself); read before the first paint and on every resize.
-  const [room, setRoom] = useState(Infinity), [type, setType] = useState({ size: 16, weight: 600 });
+  // row's width less everything else in it (the display and the two tools keep their own widths, so the answer never feeds back into itself), and the row's whole width for the line of its
+  // own the vessel takes when even the abbreviation has no room beside them; read before the first paint and on every resize.
+  const [room, setRoom] = useState({ beside: Infinity, alone: Infinity }), [type, setType] = useState({ size: 16, weight: 600 });
   useLayoutEffect(() => {
     const b = btn.current, row = b?.parentElement;
     if (!b || !row) return;
@@ -32,7 +33,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
       const others = kids.reduce((a, k) => a + readMetric(k, 'offsetWidth'), 0) + (parseFloat(rs.columnGap) || 0) * kids.length;
       // (the chevron's set width, its gap and the button's own padding)
       const own = (icon ? parseFloat(readStyle(icon).width) || 0 : 0) + (parseFloat(bs.columnGap) || 0) + (parseFloat(bs.paddingLeft) || 0) + (parseFloat(bs.paddingRight) || 0);
-      setRoom(readMetric(row, 'clientWidth') - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0) - others - own);
+      const alone = readMetric(row, 'clientWidth') - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0) - own;
+      setRoom({ beside: alone - others, alone });
       setType({ size: parseFloat(bs.fontSize) || 16, weight: parseFloat(bs.fontWeight) || 600 });
     };
     fit();
@@ -41,7 +43,7 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
     ro.observe(row); for (const k of row.children) if (k !== b) ro.observe(k);
     return () => ro.disconnect();
   }, []);
-  const label = vesselLabel(value, room, type.size, type.weight);
+  const label = vesselLabel(value, room.beside, type.size, type.weight, room.alone);
   useEffect(() => {
     if (!open) return;
     const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])];

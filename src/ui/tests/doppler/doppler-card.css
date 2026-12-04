@@ -15,11 +15,13 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-view.dop-tests { --dop-bleed: var(--sp-2); }
 
 /* ── 1 head (the Tests card only; a slide's card has none, DopplerPane): the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
-.dop .dop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
+.dop .dop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
+/* (the row wraps only when even the vessel's abbreviation has no room beside the display and the tools: a sideways phone's card dragged to its narrowest. The vessel then has a line of its own
+   and the controls keep the right edge below it; at every width it is set whole, never cut, tests/vessel-label-fits.test.ts) */
 /* the vessel: its menu (VesselMenu.tsx beside this sheet), its full name and a chevron, no box; a name with no room is the vessel's abbreviation (CHA, RPV…), set whole, never cut or ellipsed (4 Dec) */
 .dop-head > .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--dop-read); }
 .dop-vessel > span { flex: none; white-space: nowrap; }
-.dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
+.dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; margin-left: auto; }
 /* the display is the one raised control (surface/Seg.tsx) at today's width: the words at the caption step, the others in the third ink; its height is the Seg's (--hit), stated here for the tap-size reader */
 .dop-btns > .dop-modes { flex: none; }
 .ui-seg.dop-modes > button { flex: none; height: var(--hit); padding: 0 var(--sp-2); font-size: var(--dop-cap); }

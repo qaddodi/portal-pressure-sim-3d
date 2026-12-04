@@ -21,20 +21,39 @@ test('every vessel has an abbreviation, and the ones he named are the standard o
   assert.equal(vesselShort('RHV_IVC'), 'RHV'); assert.equal(vesselShort('PV_TRUNK'), 'MPV'); assert.equal(vesselShort('LHV_IVC'), 'LHV');
 });
 
-test('the full name when it fits, else the abbreviation; never an ellipsis, and the words always fit at every room from the least to a Mac', () => {
+test('the full name when it fits, else the abbreviation, on the row with the controls at every room from the iPhone 18 Pro\'s to a Mac\'s; never an ellipsis', () => {
   for (const id of IDS) for (let room = LEAST_ROOM; room <= 400; room += 1) {
     const l = vesselLabel(id, room, SIZE, WEIGHT), full = measure(vesselName(id), SIZE, WEIGHT);
     assert.doesNotMatch(l.text, /…|\.\.\.$/, `${id} at ${room} px`);
+    assert.equal(l.wrap, false, `${id} at ${room} px: the vessel stays on the row with the controls`);
     assert.ok(measure(l.text, SIZE, WEIGHT) <= room + 0.5, `${id} at ${room} px: "${l.text}" is ${measure(l.text, SIZE, WEIGHT).toFixed(1)} px, wider than its room`);
     assert.equal(l.short, full > room + 0.5, `${id} at ${room} px: the full name is shown exactly when it fits`);
   }
-  assert.deepEqual(vesselLabel('A_HEP', 92, SIZE, WEIGHT), { text: 'CHA', short: true }, 'the screenshot\'s case: Common hepatic artery on an iPhone 18 Pro reads CHA');
-  assert.deepEqual(vesselLabel('A_HEP', 300, SIZE, WEIGHT), { text: 'Common hepatic artery', short: false }, 'with room it is the full name');
+  assert.deepEqual(vesselLabel('A_HEP', 92, SIZE, WEIGHT), { text: 'CHA', short: true, wrap: false }, 'the screenshot\'s case: Common hepatic artery on an iPhone 18 Pro reads CHA');
+  assert.deepEqual(vesselLabel('A_HEP', 300, SIZE, WEIGHT), { text: 'Common hepatic artery', short: false, wrap: false }, 'with room it is the full name');
+});
+
+// The narrowest the card can be: a sideways phone's card dragged to its least, 320 px (tests/place.ts sidewaysWidth), 12 px padding all round (app-06-plate.css, phone-side .dock-pane), so a
+// 296 px row. Beside the vessel: the display (its three words at 12 px 600, 4 px padding each side in a narrow card, 2 px gaps, 3 px inset), 4 px, the ⇅ (44), 4 px, the sweep (44), and the row's
+// 4 px gap; the vessel's own chevron is 16 px and its gap 4. These are set from the advance widths, which run wider than the phone draws them, so the room here is the least it can be.
+const MIN_ROW = 320 - 2 * 12, CHEV = 16 + 4;
+const BESIDE = ['Spectrum', 'Color', 'Variance'].reduce((a, w) => a + measure(w, 12, 600) + 8, 0) + 2 * 2 + 2 * 3 + 4 + 44 + 4 + 44 + 4;
+test('at every width from the narrowest card to a Mac\'s, every vessel\'s words are set whole on their line; the row wraps only when even the abbreviation has no room beside the controls', () => {
+  for (const id of IDS) for (let row = MIN_ROW; row <= 1200; row += 1) {
+    const beside = row - BESIDE - CHEV, alone = row - CHEV, l = vesselLabel(id, beside, SIZE, WEIGHT, alone), w = measure(l.text, SIZE, WEIGHT);
+    assert.doesNotMatch(l.text, /…|\.\.\.$/, `${id} at a ${row} px row`);
+    assert.ok(w <= (l.wrap ? alone : beside) + 0.5, `${id} at a ${row} px row: "${l.text}" (${w.toFixed(1)} px) is wider than its line (${(l.wrap ? alone : beside).toFixed(1)} px)`);
+    assert.equal(l.wrap, measure(vesselShort(id), SIZE, WEIGHT) > beside + 0.5, `${id} at a ${row} px row: it wraps exactly when the abbreviation has no room beside the controls`);
+  }
+  const css = readFileSync(`${ROOT}ui/tests/doppler/doppler-card.css`, 'utf8');
+  assert.match(css, /\.dop \.dop-head \{ display: flex; flex-wrap: wrap;/, 'the row may wrap, so a vessel with no room beside the controls takes its own line');
+  assert.match(css, /\.dop-head > \.dop-btns \{[^}]*margin-left: auto;/, 'the controls keep the right edge when they wrap');
+  assert.match(css, /\.dop-vessel > span \{ flex: none; white-space: nowrap; \}/, 'the words are set whole: the button never squeezes them');
 });
 
 test('the button reads the rule, the open list keeps the full names, and no rule cuts or ellipses the words', () => {
   const menu = readFileSync(`${ROOT}ui/tests/doppler/VesselMenu.tsx`, 'utf8');
-  assert.match(menu, /const label = vesselLabel\(value, room, type\.size, type\.weight\)/);
+  assert.match(menu, /const label = vesselLabel\(value, room\.beside, type\.size, type\.weight, room\.alone\)/);
   assert.match(menu, /<span data-short=\{label\.short \|\| undefined\}>\{label\.text\}<\/span>/);
   assert.doesNotMatch(menu, /<span>\{vesselName\(value\)\}<\/span>/);
   for (const g of VESSEL_GROUPS) for (const v of g.vessels) assert.equal(v.name, vesselName(v.id), 'the list names each vessel in full');
