@@ -1,6 +1,7 @@
 # Organ glow on a slide (a slide's `glow: ["liver"]`)
 
 Status: KEPT (Mohammad, 25 Nov 2026, on the capture 52ef8e63 review, Stiffness 7: "A. Keep glow").
+Kept again (Mohammad, 4 Dec 2026, Stiffness "Case 3: Baveno VIII leaves him indeterminate" on iPhone, card question "keep it or remove organ glows everywhere?": "Keep the liver glow").
 
 What it is: the pale bloom just outside a pinned organ's edge, drawn when a slide names the organ in its `glow` list (the liver on Stiffness 7, "LSM and platelets classify most patients at a first visit"). It is a glow by his own word (light outside a shape's edge) and he has chosen to keep it, so it is the one place where a glow outside an edge is approved.
 
