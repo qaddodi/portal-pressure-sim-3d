@@ -313,6 +313,7 @@ const DECK_DATA: CopiedDeck = {
     "hr"
    ],
    "asc": false,
+   "vs": "first",
    "rowHead": "Time",
    "of": [
     {
