@@ -213,11 +213,14 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   // A site that sits on a station (the portal vein, the IVC, the right atrium) is that station's own label, with its reading and colour, like "Portal vein 19.0 mmHg": never a speech-bubble card that
   // points somewhere else (Mohammad, 22 Nov, slide "The PPG detects resistance the HVPG misses": the IVC bubble pointed at the spleen). Only a site that is no station (the portal blood's split) is a card.
   const siteStations = siteKeys.map((k) => SITE_NODE_2D[k]).filter((n): n is string => !!n && STATION_IDS.has(n));
-  const labelSet = [...new Set([...(s.labels ?? []), ...labels, ...siteStations])];
+  // A slide whose KEY READING is a station's number names that station on the figure, with its value (Mohammad, 4 Dec, Portal day 7 "Valsalva": "nothing labels on figure" while the
+  // portal vein's tile climbed; his pick "Yes, name it"). The label reads the same live pressure as the tile (one source), so the figure says where the number is.
+  const keyStations = list(s.key as string[] | undefined).map((k) => TARGETS_FIG[k]?.node).filter((n): n is string => !!n && STATION_IDS.has(n));
+  const labelSet = [...new Set([...(s.labels ?? []), ...labels, ...siteStations, ...keyStations])];
   for (const k of siteKeys) { const n = SITE_NODE_2D[k]; if (n && labelSet.includes(n)) tones[n] ??= labelTone(k, TARGETS_FIG[k]?.tone ?? VAL_TONE_2D[k] ?? 'accent'); }
   // A KEY READING is never the dimmest label on the screen (capture 36b7deac, 25 Nov: Budd-Chiari's RHV 25.0, the number the slide is about, stood at the dim alpha beside the right atrium the
-  // line named). While any station is lit the rest step back, so each station a key reading stands at is lit too, in its own colour. A slide that lights nothing dims nothing and needs none.
-  if (Object.keys(tones).length) for (const k of list(s.key as string[] | undefined)) { const t = TARGETS_FIG[k]; if (t?.node && !tones[t.node]) tones[t.node] = labelTone(k, t.tone); }
+  // line named). Each station a key reading stands at is named and lit, in its own colour (4 Dec: also on a slide that lights nothing else).
+  for (const k of list(s.key as string[] | undefined)) { const t = TARGETS_FIG[k]; if (t?.node && STATION_IDS.has(t.node) && !tones[t.node]) tones[t.node] = labelTone(k, t.tone); }
   for (const id of s.labels ?? []) if (!STATION_IDS.has(id)) bad('label', id);
   for (const id of labels) if (!STATION_IDS.has(id)) bad('term station', id);
   // sites no station label carries

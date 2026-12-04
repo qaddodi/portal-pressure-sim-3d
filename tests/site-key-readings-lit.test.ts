@@ -46,10 +46,12 @@ test('Budd-Chiari: the right hepatic vein (the FHVP, the slide\'s key reading) i
   assert.ok(p.labels.includes('RHV'));
 });
 
-test('a slide that lights nothing lights nothing more (nothing is dimmed there, so nothing needs lighting)', () => {
+// (until 4 Dec a slide that lit nothing else lit nothing for its key reading either; his pick "Yes, name it" names the key reading's station on every slide)
+test('a slide that lights nothing else lights only its key readings\' stations', () => {
   for (const { s, at } of slides) {
     const own = figurePlan({ ...s, key: [] } as never), p = figurePlan(s);
-    if (!Object.keys(own.tones).length) assert.deepEqual(p.tones, own.tones, `${at}`);
+    const keyNodes = new Set(((Array.isArray(s.key) ? s.key : s.key ? [s.key] : []) as string[]).map((k) => TARGETS_FIG[k]?.node).filter(Boolean));
+    if (!Object.keys(own.tones).length) for (const n of Object.keys(p.tones)) assert.ok(keyNodes.has(n), `${at} ${n}`);
   }
 });
 
