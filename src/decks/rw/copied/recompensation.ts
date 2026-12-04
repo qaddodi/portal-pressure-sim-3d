@@ -24,7 +24,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
   ],
   [
    "When has a patient recompensated under Baveno VIII?",
-   "When all five of Baveno VIII 7.4 hold: the cause is removed, controlled or suppressed; no ascites off diuretics and no clinical HE off HE therapy; no recurrent variceal bleeding (carvedilol or another NSBB may continue); these three for {fact:interval.gt-6-months} in a row; and Child–Pugh A5 or A6."
+   "When all five of Baveno VIII 7.4 hold: the cause is removed, controlled or suppressed; no ascites off diuretics and no clinical HE off HE therapy; no recurrent variceal bleeding if bleeding was the decompensating event (carvedilol or another NSBB may continue); these three for {fact:interval.gt-6-months} in a row; and Child–Pugh A5 or A6."
   ],
   [
    "A year after he stops drinking, the HVPG has fallen from 18 to 12 mmHg and the serum albumin has risen. Has he recompensated?",
@@ -261,7 +261,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "kicker": "Recompensation",
    "site": "sin",
    "title": "Baveno VIII criteria for recompensation",
-   "line": "He is off diuretics, and ascites has not recurred on imaging. Recompensation also needs the cause removed, no HE and no rebleeding, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6.",
+   "line": "He is off diuretics, and ascites has not recurred on imaging. Recompensation also needs the cause removed and no HE, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6.",
    "notes": "Source: Baveno VIII 7.4. Baveno VIII requires all of the criteria: the cause removed, controlled or suppressed; no clinical HE off lactulose, rifaximin or LOLA; and, after a variceal bleed, no recurrent variceal bleeding (carvedilol or an NSBB may be continued). Recompensation means the disease behaves as compensated cirrhosis again; it is not a cure. The cirrhosis persists and still needs follow-up every {fact:followup.every-6-months} with hepatocellular carcinoma (HCC) surveillance and, while CSPH persists, the NSBB. If the cause recurs, decompensation can follow.",
    "ask": [
     "After recompensation, does HCC surveillance stop?",

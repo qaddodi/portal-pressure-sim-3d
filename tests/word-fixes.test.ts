@@ -13,7 +13,8 @@ test('every wording fix replaces text the copied decks still hold', () => {
 test('Collaterals and varices, check 4: the NSBB response is ≥10% or to ≤12 mmHg (Baveno VIII)', () => {
   const a = plainText(buildDeck(VARICES).checks[3]!.a, null);
   // (3 Dec, owner Q12: one response rule in every talk, the fact nsbb.response)
-  assert.match(a, /≥10% and the HVPG is now ≤12 mmHg: either meets the response rule, a fall of 10% or more or an HVPG of 12 mmHg or less/);
+  // (4 Dec UI review W-33: the rule is printed once, not its halves and then the whole)
+  assert.match(a, /the fall meets the response rule, a fall of 10% or more or an HVPG of 12 mmHg or less/);
   assert.match(plainText(buildDeck(VARICES).checks[3]!.q, null), /falls from 11\.1 to 8\.5 mmHg/, 'the same patient as slide 6 (11.1 to 8.5), not 16 to 11');
   assert.ok(!a.includes('>10%'));
 });

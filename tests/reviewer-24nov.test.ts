@@ -50,7 +50,7 @@ test('Varix: the headline names the HVPG, not "portal pressure"', () => {
   const s = at(ENDOSCOPY, 'relation'); assert.match(s.title, /HVPG/); assert.ok(!/portal pressure/.test(s.title));
 });
 test('Gastric varices BRTO: the shunt is marked and the anatomy it needs is said', () => {
-  const s = at(GASTRIC_VARICES, 'brto'); assert.deepEqual(s.mark.edges, ['C5']); assert.ok(s.terms.includes('lrv')); assert.match(s.line, /suitable gastrorenal shunt/);
+  const s = at(GASTRIC_VARICES, 'brto'); assert.deepEqual(s.mark.edges, ['C5']); assert.ok(s.terms.includes('lrv')); assert.match(s.line, /When a TIPS is contraindicated and the varix drains through a gastrorenal shunt/);
 });
 test('Recompensation (Baveno VIII 7.4): one row per criterion, the interval on the first four, liver function apart', () => {
   const t = at(RECOMPENSATION, 'recomp').tool; assert.equal(t.rows.length, 5); assert.match(t.lead, /first four each for >6 months/);

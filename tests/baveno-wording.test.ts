@@ -41,7 +41,8 @@ test('the recompensation quick checks match the teaching slide and Baveno VIII 7
     assert.ok(t.split(needle).length - 1 >= 2, `${needle} appears in the check answers and the summary`);
   }
   // (the teaching slide's line gives the >6 months and Child-Pugh A; since 1 Dec its note gives only the rest of the criteria, tests/notes-no-repeats.test.ts)
-  const slide = /"line": "[^"]*the cause, ascites, HE and bleeding criteria must each last >6 months[^"]*"[\s\S]*?Baveno VIII requires all of the criteria:[^"]*/.exec(t)?.[0] ?? '';
+  // (4 Dec UI review W-13: the line names each criterion once; his ascites was the event, so the bleeding criterion is the notes')
+  const slide = /"line": "[^"]*Recompensation also needs the cause removed and no HE, all for >6 months in a row, and Child–Pugh A5 or A6[^"]*"[\s\S]*?Baveno VIII requires all of the criteria:[^"]*/.exec(t)?.[0] ?? '';
   assert.match(slide, /Child–Pugh A5 or A6/);
   assert.match(slide, /no clinical HE off lactulose, rifaximin or LOLA/);
 });
