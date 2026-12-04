@@ -37,5 +37,5 @@ export function toggleKey(cur: ViewId): ViewId | null {
   return null;
 }
 
-/** Zoom in is off inside the sinusoid; its zoom buttons read other words there (the 2D app's ZOOM_TITLES). */
+/** Zoom in is off inside the sinusoid; its Zoom out and Fit read "Back to the lobule" there (words.ts ZOOM_SINUSOID: ZoomGroup.tsx, the phone's Show menu). */
 export const zoomInDisabled = (cur: ViewId): boolean => cur === 'sinusoid';

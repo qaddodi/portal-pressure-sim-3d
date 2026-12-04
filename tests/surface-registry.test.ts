@@ -83,7 +83,7 @@ function stateOf(up: readonly SurfaceId[], newest: SurfaceId | null = null): Esc
 }
 /** The kind the step closes. */
 const KIND_OF_STEP: Record<Exclude<EscStep, null>, SurfaceKind | null> = {
-  dialog: 'dialog', sheet: null, 'tests-focus': 'panel', treat: 'panel', tests: 'panel', selection: 'panel', sinusoid: null, talk: null,
+  dialog: 'dialog', sheet: null, 'tests-focus': 'panel', treat: 'panel', tests: 'panel', selection: 'panel', toast: null, sinusoid: null, talk: null,
 };
 
 test('one Esc closes by the table\'s order: a dialog, then a menu, then a panel, the newest first', () => {

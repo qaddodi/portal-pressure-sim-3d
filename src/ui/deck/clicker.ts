@@ -47,12 +47,16 @@ export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
     if (k === 'Escape' || lk === 'g') return { type: 'jump' };
     return null;   // (Up and Down move the list's focus, Enter and Space press a title, Tab moves as usual: the list's own keys)
   }
+  // (Esc is the talk's even from a field or a slider: black, then enlarged, then end. A popup or a slider's − and + that keep Esc were asked first, useDeckInput)
+  if (k === 'Escape') return { type: 'escape' };
   if (c.inField) return null;
   if (c.controlOwnsEnter && (k === 'Enter' || k === ' ') && !(k === 'Enter' && c.digits)) return null;
   // (a slide number never starts with 0, so a 0 that begins none is free play's 0: the figure comes home to the slide's frame; after a digit it is a digit)
   if (k === '0' && !c.digits) return { type: 'fit' };
   if (/^[0-9]$/.test(k)) return { type: 'digit', digit: k };
   if (k === 'Enter' && c.digits) { const n = Number(c.digits); return n >= 1 ? { type: 'go', stop: n - 1 } : { type: 'swallow', clear: true }; }
+  // (a control that moves with the arrows, a tab strip, a list or a slider the keyboard is on, keeps Left, Right, Home, End and the Page keys: they never turn a slide under it, I-02)
+  if (c.controlOwnsArrows && /^(Arrow(Left|Right)|Home|End|Page(Up|Down))$/.test(k)) return null;
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'next' };
   if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'back' };
   if (k === 'Home') return { type: 'move', to: 'first' };
@@ -64,7 +68,6 @@ export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (lk === 'l') return e.repeat ? { type: 'swallow' } : { type: 'laser' };
   if (lk === 'p') return { type: 'presenter' };
   if (lk === 'n' || lk === 's' || k === 'F5') return { type: 'swallow' };   // (the app's own N and S stay off while presenting; a clicker's "start show" never reloads the page)
-  if (k === 'Escape') return { type: 'escape' };
   return null;
 }
 

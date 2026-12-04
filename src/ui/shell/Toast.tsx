@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
-import { useShell, anyShellPanel } from './store.ts';
+import { useShell } from './store.ts';
 import { setFootNote } from './foot-note.ts';
 import { useActionRoom } from '../action/action-room.ts';
 import { D_SMALL, EASE_ARRIVE } from '../motion.ts';
@@ -51,13 +51,7 @@ export function Toast() {
     anim.current = r.animate(keys, { duration: run.ms, easing: 'linear', fill: 'forwards' });
     at.current = { from: grow ? now : run.from, to: 0 };
   }, [run?.seq, run === null]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // Esc lets the note go (only when no sheet or dialog is open, which Esc closes first)
-  useEffect(() => {
-    if (!t) return;
-    const key = (e: KeyboardEvent) => { const s = useShell.getState(); if (e.key === 'Escape' && !s.sheet && !anyShellPanel(s) && !s.dialog) s.dismissToast(); };
-    addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
-  }, [!!t]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // (Esc lets the note go as one step of the page's Esc order, keys/escape.ts 'toast': one Esc closes one thing, I-20)
   const down = useRef<{ x: number; y: number } | null>(null);
   const cardH = useActionRoom((s) => s.h);   // (the note's rect is measured again when a docked card comes or goes: it stands above it)
   // the note's rect, measured when it shows or changes size (the layout's own place, not the transition's: the note slides 10 px up as it comes in), for the figure's names to keep out of

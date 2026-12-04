@@ -12,32 +12,13 @@ import { keyLabel } from './platform.ts';
 import { canPresenterView } from '../deck/presenter-link.ts';
 import { AUTHOR } from './words.ts';
 import { openTutorial } from './tutorial-link.ts';
-import { HOLD_MS, DOUBLE_TAP_MS } from '../surface/gesture.ts';
+import { TOUCH_GESTURES } from './touch-gestures.ts';
 
 const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'keyboard', Touch: 'touch', 'About the model': 'info', References: 'refs', Privacy: 'lock' };
 const HELP_FEATURE: Record<string, FeatureId> = { 'About the model': 'guide-about', References: 'guide-references', Privacy: 'guide-privacy' };
 
 export { openGuide };
-
-const sec = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
-/**
- * Help > Touch (controls audit, 2 Dec 2026): what a finger does, in one list. The times are the gesture table's (surface/gesture.ts), so the words and the recognisers cannot drift apart;
- * the rest is what scene/gesture/controller.ts, the Play bar, the context menu (docs/approved/context-menu.md) and the slider row (docs/approved/sliders.md) do. tests/help-touch.test.ts.
- */
-export const TOUCH_GESTURES: readonly { how: string; what: string }[] = [
-  { how: 'Tap', what: 'Opens what is under your finger: a vessel, an organ, the belly\u2019s fluid or a label.' },
-  { how: 'Drag', what: 'Turns the figure. It stays where you leave it; Fit brings it home.' },
-  { how: 'Two fingers', what: 'Pinch to zoom, and move the figure with the same two fingers.' },
-  { how: `Double tap (within ${sec(DOUBLE_TAP_MS)})`, what: 'Zooms in on that point.' },
-  { how: 'Double tap, hold, slide', what: 'Zooms with one finger: slide down to zoom in, up to zoom out.' },
-  { how: `Hold still (${sec(HOLD_MS)}), then drag`, what: 'Turns and tilts the camera instead of panning.' },
-  { how: 'Hold Play', what: 'Opens the speed menu.' },
-  { how: 'Hold a vessel or an organ, then lift', what: 'Opens its card on a phone; on an iPad, the list of what you can do with it.' },
-  { how: 'Tap a slider\u2019s number', what: 'Gives \u2212 and + for one step at a time; they fold back after a few seconds.' },
-  { how: 'Swipe sideways on a slide', what: 'Goes on (left) or back (right) while you present.' },
-  { how: 'Hold on the figure while presenting', what: 'Shows the laser pointer on an iPad.' },
-];
 
 /** 2D main.js helpRows(): Guide, Keyboard shortcuts, About the model, References, Privacy, then the author's credit. The rows of the Help menu and of the Help page inside Settings. */
 export function HelpRows() {

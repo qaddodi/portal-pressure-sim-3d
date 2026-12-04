@@ -22,6 +22,7 @@ import { floorOf } from './card-fit.ts';
 import { smallestPx } from './text-floor.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { emptyOnly } from './card-zoom.ts';
 interface Props {
   entry: Entry;
   /** Where the card goes (its height is the one measured; 0 until measured). */
@@ -347,7 +348,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     <div className="dk-pos" data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
-        role="group" aria-label={label} onClick={onTap} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : null), ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
+        role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : null), ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
         {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}

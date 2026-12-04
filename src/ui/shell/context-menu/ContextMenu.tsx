@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useSurfaceMode } from '../../surface/mode.ts';
 import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
+import { holdKeys } from '../../surface/dialog-stack.ts';
 import { sheetRoot } from '../SheetClip.tsx';
 import { stageBottom, stageTop } from '../place.ts';
 import { useShell } from '../store.ts';
@@ -135,12 +136,23 @@ export function ContextMenu() {
       if (sub === 'back') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); leaveSub(); return; }
       if (sub === 'open') { e.preventDefault(); e.stopPropagation(); run(rows[hot]!.id); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); close(); return; }
+      // (Tab takes the focus out of the menu: the menu goes with it, so its arrows and Enter never act on a page the person has moved on to, I-27)
+      if (e.key === 'Tab') { close(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setHot((h) => (h + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length); return; }
       if (e.key === 'Enter' && rows[hot]) { e.preventDefault(); e.stopPropagation(); run(rows[hot]!.id); }
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   });   // (every render: it reads the hot row)
+  // while it is up the menu keeps the keyboard (a talk waits), and focus that leaves it for anything else on the page puts it away
+  useEffect(() => {
+    if (!open) return;
+    const unhold = holdKeys();
+    const out = (e: FocusEvent) => { const to = e.relatedTarget as Node | null; if (to && ref.current && !ref.current.contains(to)) close(); };
+    const el = ref.current;
+    el?.addEventListener('focusout', out);
+    return () => { unhold(); el?.removeEventListener('focusout', out); };
+  }, [open, shown]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) ref.current?.querySelector<HTMLElement>('[data-hot="true"]')?.focus({ preventScroll: true }); }, [open, hot, n]);
   const root = sheetRoot();
   if (!shown || !k || !root) return null;

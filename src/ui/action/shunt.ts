@@ -1,6 +1,7 @@
 // "Add shunt" (the card button, 2D: startShunt in stage-hover.js): from the selected vessel, the vessels it can be joined to light up, and a tap on one makes it
 // (TIPS, DIPS, portocaval, distal splenorenal, mesocaval or a custom shunt between the two stations), says "<name> created." and selects the new vessel. A tap on nothing, Esc or Cancel calls it off
 // ("Shunt canceled."). The card is put away while it waits (2D: a card is not shown while shunting) and comes back when it is called off. No hint card says what to tap (no tutorial popups, owner 22 Nov): the lit vessels are the cue. Registered as the 'shunt' feature by startShunting().
+import { isFinger } from '../surface/gesture.ts';
 import { create } from 'zustand';
 import { clock } from '../../clock/frame.ts';
 import { D_FLIP, EASE_ARRIVE } from '../motion.ts';
@@ -54,7 +55,7 @@ function aim(src: string, targets: ReadonlyMap<string, ShuntRule>): () => void {
   const cs = getComputedStyle(document.documentElement), look = LOOKS[(document.documentElement.dataset.look as LookId) in LOOKS ? (document.documentElement.dataset.look as LookId) : 'light'],   // (a token the page has not set yet falls back to the look's own, never a fixed blue or red)
     accent = cs.getPropertyValue('--accent').trim() || look.accent, danger = cs.getPropertyValue('--danger').trim() || look.danger;
   let at: { x: number; y: number } | null = null, hover: string | null = null, word = '', done = '';
-  const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; at = { x: e.clientX, y: e.clientY }; clock.invalidate('shunt-aim'); };
+  const move = (e: PointerEvent) => { if (isFinger(e.pointerType)) return; at = { x: e.clientX, y: e.clientY }; clock.invalidate('shunt-aim'); };
   const leave = () => { at = null; clock.invalidate('shunt-aim'); };
   window.addEventListener('pointermove', move, true);
   document.documentElement.addEventListener('pointerleave', leave);

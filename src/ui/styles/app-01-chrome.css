@@ -196,6 +196,9 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-inner); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .lens-btn { --hv-bg: var(--surface); --hv-bd: var(--border); --hv-bw: 1px; } .lens-btn:hover::before { opacity: 1 } }
 .lens-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* (a view with one lens: the same pill as a plain label, nothing to press, so no hover face and no pointer, I-21) */
+.lens-btn[data-plain] { cursor: default; }
+html:root .lens-btn[data-plain]::before { display: none; }
 .lens-btn .chev { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--text-3); fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .lens-name { display: none; }
 .chip-btn.icon-only { width: 32px; padding: 0; justify-content: center; }

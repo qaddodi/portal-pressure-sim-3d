@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { escStep } from '../src/ui/keys/escape.ts';
 import { useShell, toastMs, TOAST_MS, TOAST_MAX_MS, TOAST_LINGER_MS, ACTION_MS } from '../src/ui/shell/store.ts';
 import { clock } from '../src/clock/frame.ts';
 import * as W from '../src/ui/shell/words.ts';
@@ -72,7 +73,8 @@ test('P2: the note is a rounded glass box (owner, 22 Nov): the one glass, --r-ca
   assert.match(rule, /\.sh-toast-act \{[^}]*border: 0; background: transparent/);
   assert.match(tsx, /scaleX\(0\)/);
   assert.match(tsx, /dismissToast\(\)/);
-  assert.match(tsx, /'Escape'/);
+  // (Esc lets it go as one step of the page's Esc order, after the panels: keys/escape.ts)
+  assert.equal(escStep({ dialog: false, sheet: false, testsOpen: false, testsFocus: false, treatOpen: false, sinusoid: false, selection: true, talk: false, toast: true }), 'toast');
   const sh = useShell.getState();
   sh.say('Paracentesis: up to 5.0 L drained with albumin.');
   assert.equal(useShell.getState().toastRun?.from, 1);

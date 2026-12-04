@@ -224,3 +224,17 @@ export function useScrub<T extends HTMLElement>(hands: ScrubHands, opts: ScrubOp
     also?.(el);
   }, [also, fingers]);
 }
+
+// ── what a pointer is (07-interactions I-16, owner's ruling: the Apple Pencil acts as a finger everywhere) ──
+/** A finger or an Apple Pencil: the figure pans under it, a hold is the laser in a talk, a swipe is a swipe, the dock follows it. Only a mouse (and a trackpad, which is a mouse) is not. */
+export const isFinger = (pointerType: string | undefined): boolean => pointerType === 'touch' || pointerType === 'pen';
+/** The figure's turn springs home this long after the last finger lifts (owner, 20 Nov; scene/gesture/controller.ts). Help › Touch reads it. */
+export const TURN_HOME_MS = 2000;
+/** A two-finger pinch on the Chart: the spread (at any angle) is read from this floor, so two fingers that come down close together cannot zoom 3x in one move (07-interactions I-13). */
+export const PINCH_FLOOR_PX = 40;
+/** The most one pinch event may zoom by (each way): a jumpy sample is spread over the next events, never a jump. */
+export const PINCH_STEP_MAX = 1.25;
+/** The zoom one pinch event asks for, from the spread before (`d0`) and now (`d`), floored and capped. Pure. */
+export const pinchStep = (d0: number, d: number): number => Math.min(PINCH_STEP_MAX, Math.max(1 / PINCH_STEP_MAX, Math.max(PINCH_FLOOR_PX, d) / Math.max(PINCH_FLOOR_PX, d0)));
+/** How long a mouse's double-click may take (the system's own is about 500 ms): the Chart's zoom from one is one move, and starts from before its first click. */
+export const DOUBLE_CLICK_MS = 600;

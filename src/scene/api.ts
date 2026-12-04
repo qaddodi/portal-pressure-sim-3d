@@ -78,7 +78,11 @@ export const frames = createFrameQueue(() => clock.invalidate('gesture'));
 export const gesturesRef: { current: Gestures | null } = { current: null };
 
 
+/** How many shots have been asked for (a double tap's frame is undone by Fit only while no other shot has come since: Stage.tsx `unframe`). */
+let shotsAsked = 0;
 export const sceneApi = {
+  /** The count of shots asked for so far (`goTo`). */
+  shotCount(): number { return shotsAsked; },
   /** A guided move to a shot (the one timing table's `guided`: 800 to 1400 ms by its reach, a dive at the dive speed), fitted into the room: a slide's framing that is not a view change, a procedure's
    *  step and its end, a time-lapse reached by Back. Returns the time the camera really has left, so what waits for it (a procedure's next step) waits that long. */
   // (what it returns is the camera's real time left, rig.msLeft: under Reduce Motion the rig flies a shortened move, and a held picture flies none, so a procedure's step waited the unreduced
@@ -90,6 +94,7 @@ export const sceneApi = {
    */
   goTo(shot: ShotName | Shot, room: Room, ms?: number, ease?: (k: number) => number): void {
     gesturesRef.current?.handsOff();   // a new shot ends what the hand started: its zoom and pan come home with the move
+    shotsAsked++;
     const ms2 = ms ?? cel.rig.moveMs('hand', shot);
     // (the split orbit: the right half of the room while a twin stands beside it, framed as a half frames its figure, twin/fit.ts)
     const half = splitGoTo(shot, room, ms2);
@@ -191,7 +196,8 @@ export const sceneApi = {
   /** Glide the hand's zoom and pan home to the shot's own framing (a second tap on the active view, a Fit button). */
   refit(): void { gesturesRef.current?.refit(); clock.invalidate('refit'); },
   /** The zoom buttons (+ and − keys): the 2D app's 1.4 about the middle of the room. */
-  zoomStep(factor: number): void { gesturesRef.current?.zoomStep(factor); clock.invalidate('zoom'); },
+  /** A zoom button's or key's step; false when the camera is held (a dive, a chase) and nothing moved, so the caller can say so. */
+  zoomStep(factor: number): boolean { const ok = gesturesRef.current?.zoomStep(factor) ?? false; clock.invalidate('zoom'); return ok; },
   /** Catheter route advance 0..1, balloon 0..1 and the still column's fill 0..1 (default: with the balloon); the caller drives them on the clock (ui/deck/cath-clock.ts). */
   setCatheter(s: CatheterState & { column?: number; read?: boolean }): void { cel.setCatheter(s); clock.invalidate('catheter'); },
   /** The procedures' devices (B5): the 2D app's own choreography (proc-anim.js `procFrame`) drawn on its routes. Every kind of `PROCS`, the measurements and the plugs. */

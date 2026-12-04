@@ -159,7 +159,7 @@ test('Esc, the ✕, Finish and a swipe past the last slide leave through one ani
   assert.match(src('src/ui/deck/useDeckInput.ts'), /else stopTalk\(\); break;/);
   assert.match(src('src/ui/deck/PresenterBar.tsx'), /onClick=\{\(\) => stopTalk\(\)\}/);
   assert.match(src('src/ui/cards/finish.ts'), /stopTalk\(\)/);
-  assert.match(src('src/ui/keys/useKeys.ts'), /step === 'talk'\) stopTalk\(\)/);
+  // (the page's Esc never ends a talk since 3 Dec, I-03: only the talk's own Esc, above, does)
 });
 
 test('a talk opens behind 2D\'s "Preparing the slides" cover, and the cover lifts when the first slide has landed', () => {

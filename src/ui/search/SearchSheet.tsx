@@ -79,6 +79,8 @@ export function SearchSheet() {
     h.c.run(h.num);
   };
   const onKey = (e: React.KeyboardEvent) => {
+    // (the Enter or arrow that ends an input method's composition (Japanese, Chinese, Korean) is the input method's: it never runs a command, I-28)
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setAt((a) => Math.min(hits.length - 1, a + 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setAt((a) => Math.max(0, a - 1)); }
     else if (e.key === 'Enter') { e.preventDefault(); run(at); }

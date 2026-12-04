@@ -50,6 +50,7 @@ import { D_SMALL, EASE_ARRIVE } from '../ui/motion.ts';
 import { K_MAX, zoomLimits } from './gesture/view.ts';
 import { SHOTS } from './camera/shots.ts';
 import { wholeShot } from './camera/whole.ts';
+import type { Shot } from './camera/shots.ts';
 import { circuitShot } from './circuit/shots.ts';
 import { type GestureTarget, createGestures } from './gesture/controller.ts';
 import { type Sel, scenePicksHeld, selectStructure, useSelection } from '../ui/action/selection.ts';
@@ -321,6 +322,9 @@ function SceneBridge() {
       const node = cel.view === 'body' ? labelAt(x, y) : null;
       return (node ? labelHit(node) : null) ?? cel.pickTargetAt(x, y, raycaster.current, touch);
     };
+    // a double tap's frame is a hand's move (07-interactions I-11): it remembers the shot it left, and Fit, 0 or a second tap of the view pill go back there (the whole figure), not to the vessel.
+    // A shot asked for since (a slide, a view, a catheter step) is the new home and the memory is dropped.
+    let framed: { from: Shot; seq: number; view: string } | null = null;
     const g = createGestures(el as unknown as GestureTarget, {
       hand: () => cel.rig.handView,
       setHand: (v) => { cel.rig.setHand(v); clock.invalidate('hand'); },
@@ -355,7 +359,17 @@ function SceneBridge() {
         if (talkOn() || cel.view !== 'body' || scenePicksHeld()) return false;
         const shot = structureShot(hitAt(x, y, touch));
         if (!shot) return false;
+        // (framing a second vessel from a frame still goes back to the shot before the first)
+        const from = framed && framed.seq === sceneApi.shotCount() && framed.view === cel.view ? framed.from : { ...cel.rig.pose.shot };
         sceneApi.goTo(shot, cel.rig.targetRoom);
+        framed = { from, seq: sceneApi.shotCount(), view: cel.view };
+        return true;
+      },
+      unframe: () => {
+        const f = framed;
+        framed = null;
+        if (!f || f.seq !== sceneApi.shotCount() || f.view !== cel.view || talkOn()) return false;
+        sceneApi.goTo(f.from, cel.rig.targetRoom);
         return true;
       },
       picked: () => useSelection.getState().sel,

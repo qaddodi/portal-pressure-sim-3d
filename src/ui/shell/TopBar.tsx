@@ -13,7 +13,7 @@ import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
 import { runFeature, barControls, barControl, type BarControl } from './features.ts';
 import { useLayout } from '../layout/layout-class.ts';
-import { lensFixed, notYet } from './words.ts';
+import { notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
 import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
@@ -84,10 +84,11 @@ function LensButton({ c }: { c: BarControl }) {
   const pickable = lensPickable(view, LENS_IDS);
   const open = useShell((s) => s.sheet === 'lens');
   const name = UI.lenses.find((l) => l.id === lens)?.name ?? '';
+  // a view with one lens shows it as a plain label: no chevron, no hover, nothing to press (07-interactions I-21, Mohammad's ruling: "a control that does nothing should not look live")
+  if (!pickable) return <div className="lens-btn" id="btnLayers" data-plain=""><span className="lens-name" id="colorModeLabel">{name}</span><LensKey /></div>;
   return (
     <>
-      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} aria-disabled={!pickable || undefined} title={c.tip ?? undefined}
-        onClick={() => { if (pickable) useShell.getState().toggle('lens'); else useShell.getState().say(lensFixed(name)); }}>
+      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('lens')}>
         <span className="lens-name" id="colorModeLabel">{name}</span>
         <LensKey />
         <I n={c.icon!} className="chev" />

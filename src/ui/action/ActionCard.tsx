@@ -109,22 +109,28 @@ function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: 
   const inputs = useRef<Map<number, HTMLInputElement>>(new Map());
   const setRef = (i: number, el: HTMLInputElement | null) => { if (el) inputs.current.set(i, el); else inputs.current.delete(i); };
   const verbs = card.verbs;
-  // the number keys: sliders take the focus, switches and buttons are pressed (a link and a segmented choice are not keyed, as in 2D)
+  // the number keys, 1 to 9, key every control the card shows in the order it shows them (Mohammad's ruling on I-24: no marks added): a slider takes the focus, a switch, a button
+  // and a link are pressed, a segmented choice moves to its next option. (Before, links and choices were skipped, so 3 could be the fourth control.)
   useEffect(() => {
     if (!snap) return;
     const list: (() => void)[] = [];
-    verbs.forEach((v, i) => {
-      if (!snap.verbs[i]!.show) return;
+    for (const i of layoutOf(card, snap.verbs, bottom).flatMap((p) => p.verbs)) {
+      const v = verbs[i]!;
+      if (!snap.verbs[i]!.show) continue;
       if (v.type === 'slider') list.push(() => inputs.current.get(i)?.focus());
       else if (v.type === 'toggle') list.push(() => updateParams((p) => { v.set(p, !snap.verbs[i]!.on); return p; }, { label: `${v.hist || v.label} ${snap.verbs[i]!.on ? 'off' : 'on'}` }));
-      else if (v.type === 'button') list.push(() => v.run(appAct));
-    });
+      else if (v.type === 'button' || v.type === 'link') list.push(() => v.run(appAct));
+      else if (v.type === 'seg' && v.options.length) {
+        const opts = v.options, at = opts.findIndex(([val]) => val === snap.verbs[i]!.pick);
+        list.push(() => v.set(appAct, opts[(at + 1) % opts.length]![0], currentParams()));
+      }
+    }
     onKeys(list.slice(0, 9));
     const ri = verbs.findIndex((v, i) => v.type === 'button' && v.id === 'remove' && snap.verbs[i]!.show);
     const rv = ri >= 0 ? verbs[ri]! : null;
     cardKeys.setRemove(rv && rv.type === 'button' ? () => rv.run(appAct) : null);
     return () => { cardKeys.setRemove(null); };
-  }, [snap, verbs, onKeys]);
+  }, [snap, verbs, onKeys, card, bottom]);
   // the figure's menu asks for a slider (Narrow, Clot): the card takes the focus on it, with no scroll, the way a number key does
   const snapReady = !!snap;
   useEffect(() => {

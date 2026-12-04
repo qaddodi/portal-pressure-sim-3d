@@ -4,7 +4,7 @@ import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import type { ViewId } from './views.ts';
 import { toggleKey } from './views.ts';
-import { notYet } from './words.ts';
+import { notYet, SILENT } from './words.ts';
 import { freeRoom, viewRoom } from './room.ts';
 import { cutRoom } from '../tests/room.ts';
 import { sceneApi, sceneBuilt } from '../../scene/api.ts';
@@ -55,10 +55,16 @@ export function refitFigure(): void {
 export const ZOOM_IN = 1.4;
 export function zoomFigure(dir: 'in' | 'out'): void {
   if (dir === 'out' && useShell.getState().view === 'sinusoid') { goToView('lobule'); return; }
-  sceneApi.zoomStep(dir === 'in' ? ZOOM_IN : 1 / ZOOM_IN);
+  if (dir === 'in' && useShell.getState().view === 'sinusoid') { useShell.getState().say(SILENT.sinusoidIn); return; }
+  // (a key or a button that does nothing says why in one short line, as a view that is not ready does: I-23)
+  if (!sceneApi.zoomStep(dir === 'in' ? ZOOM_IN : 1 / ZOOM_IN)) useShell.getState().say(SILENT.held);
 }
 /** The A key. */
-export function flipView(): boolean { const to = toggleKey(useShell.getState().view); return to ? goToView(to) : false; }
+export function flipView(): boolean {
+  const to = toggleKey(useShell.getState().view);
+  if (!to) { useShell.getState().say(SILENT.flip); return false; }
+  return goToView(to);
+}
 
 /** The camera's arrival (owner, 2 Dec 2026: the stain pill "should only appear once we're at the level of the lobule", "once the transition ... is done zooming").
  *  `landed` is null from the moment a view is asked for, so what waits for it leaves with the very first beat of the ask, before the zoom starts.

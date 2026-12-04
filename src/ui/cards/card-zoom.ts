@@ -57,6 +57,13 @@ export function emptyTap(target: EventTarget | null, card: Element): boolean {
   return true;
 }
 
+/** The one gate every tap on a card passes (07-interactions I-01, I-18): the card's own tap (move the talk, zoom it, close its zoom, open the dock, change the column) hears only a tap on the card's
+ *  empty part. A tap on a control (Show answer, a choice, a link, a slider) is that control's alone, so a control does one thing: Show answer moves the talk once, a choice stays to show
+ *  "Right / Not quite", and a zoomed card stays zoomed while its controls are used. */
+export function emptyOnly<E extends { target: EventTarget | null; currentTarget: EventTarget & Element }>(onTap: (e: E) => void): (e: E) => void {
+  return (e) => { if (emptyTap(e.target, e.currentTarget)) onTap(e); };
+}
+
 interface Styled {
   style: { setProperty(n: string, v: string): void; removeProperty(n: string): unknown; getPropertyValue?(n: string): string };
   getBoundingClientRect(): Box;

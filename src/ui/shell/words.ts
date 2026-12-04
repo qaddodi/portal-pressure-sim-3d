@@ -10,7 +10,6 @@ export const SETTLED = 'Settled to equilibrium.';
 export const speedToast = (lapse: boolean, long: string, v: number) => (lapse ? `Time-lapse ${long}` : `Speed ${v}×`);
 /** 2D: src/ui/keyboard.js (L) */
 /** The lens button where the view draws one lens only: the button is dimmed and a press says why (3 Dec review 06 B-21). */
-export const lensFixed = (name: string) => `${name} is the only coloring in this view.`;
 export const lensToast = (name: string, note: string) => `Colored by ${name.charAt(0).toLowerCase()}${name.slice(1)}. ${note}.`;
 /** 2D: src/ui/palette.js */
 export const noMatch = (q: string) => (q ? `Nothing matches “${q}”.` : 'No commands yet.');
@@ -71,6 +70,13 @@ export const PLAY_TITLES = {
 } as const;
 /** 2D: src/ui/main.js ZOOM_TITLES (the sinusoid reads other words) */
 export const ZOOM_TITLES = { in: 'Zoom in (or scroll / pinch)', out: 'Zoom out', fit: 'Fit the figure to the view (0)' } as const;
+/** In the sinusoid, Zoom out and Fit leave for the lobule (view-actions.ts refitFigure, zoomFigure), so they say so (07-interactions I-15) */
+export const SILENT = {
+  flip: 'A switches between Anatomy and Circuit. Use the view pill to leave this view.',
+  sinusoidIn: 'This is as close as the figure goes.',
+  held: 'The camera is moving. Zoom again when it stops.',
+} as const;
+export const ZOOM_SINUSOID = { label: 'Back to the lobule', out: 'Back to the lobule (−)', fit: 'Back to the lobule (0)' } as const;
 
 /** Flow marks A to D (the owner picks one after trying them; the scene reads the setting). 3D only. */
 export const PATIENT_FAILED = 'That patient didn’t load. Try again, or choose another from Patients.';

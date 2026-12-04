@@ -25,7 +25,7 @@ const files = [...graph.keys()].map((f) => relative(root, f).split('\\').join('/
 const chain = (f: string) => { const out: string[] = []; let c: string | null | undefined = resolve(root, f); while (c) { out.push(relative(root, c)); c = graph.get(c); } return out.join(' <- '); };
 
 test('the walk sees the app (it is not vacuous)', () => {
-  for (const f of ['src/App.tsx', 'src/scene/Stage.tsx', 'src/ui/shell/Shell.tsx', 'src/engine/boot.ts', 'src/pwa/register.ts', 'src/ui/shell/DeckUiSlot.tsx', 'src/ui/shell/talk.ts', 'src/ui/shell/SheetsSlot.tsx']) assert.ok(files.includes(f), `${f} is in the boot entry`);
+  for (const f of ['src/App.tsx', 'src/scene/Stage.tsx', 'src/ui/shell/Shell.tsx', 'src/engine/boot.ts', 'src/pwa/register.ts', 'src/ui/shell/DeckUiSlot.tsx', 'src/ui/keys/useKeys.ts', 'src/ui/shell/SheetsSlot.tsx']) assert.ok(files.includes(f), `${f} is in the boot entry`);
 });
 
 test('the boot entry does not statically import the debug pages, the charts gallery or the chart registry', () => {

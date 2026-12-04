@@ -31,7 +31,7 @@ import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { ENDS_AT_NOW, MIN_WIN, SEC, atHead, keyMove, presetView, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
 import { BT } from './words.ts';
-import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, type TrackKey } from '../surface/gesture.ts';
+import { tapSlop, TAP_MAX_MS, DOUBLE_TAP_MS, DOUBLE_TAP_PX, gripReach, useScrub, pinchStep, isFinger, DOUBLE_CLICK_MS, type TrackKey } from '../surface/gesture.ts';
 const PANES: readonly SegOption<Panel>[] = [{ value: 'story', label: BT.story }, { value: 'graph', label: BT.graph }];
 /** a phone's pages (owner, 3 Dec, S1 option A): the Chart, the Story and What to graph each take the whole sheet */
 type Page = 'chart' | Panel;
@@ -95,6 +95,10 @@ export function TimelineCard() {
   const rect = useRef<{ left: number; top: number; w: number } | null>(null);
   const touches = useRef(new Map<number, { x: number; y: number }>()), pinch = useRef<{ d: number; mx: number } | null>(null);
   const tapped = useRef<{ t: number; x: number; y: number } | null>(null), downAt = useRef<{ t: number; x: number; y: number } | null>(null), zoomedAt = useRef(-1e9);
+  // a finger's first tap waiting for a possible second (its pin and ease), and a mouse click's window and pin before it (a double-click's zoom starts there)
+  const tapLater = useRef<TimerId | null>(null), clicked = useRef<{ t: number; win: Win | null; pin: number | null } | null>(null);
+  const tapCancel = () => { clock.cancel(tapLater.current); tapLater.current = null; tapped.current = null; };
+  useEffect(() => () => clock.cancel(tapLater.current), []);
   const dayOf = (clientX: number): number => {
     const g = geo.current;
     if (!g) return w1;
@@ -117,25 +121,34 @@ export function TimelineCard() {
   // a window a hand made: the whole run is "All", anything else is no preset
   const put = (w: readonly [number, number]) => { if (w[1] - w[0] >= full[1] - full[0] - 1e-9) set({ win: null, preset: 'all' }); else hand(w); };
   // a double-tap zooms in 4x at the point; where it cannot zoom in (the window is already as fine as the record is there, or the point is empty) it fits everything recorded instead
+  // (a mouse's double-click: its first click pinned a day and may have begun an ease to a visit; the zoom starts from the window and the pin before that click, so nothing jumps, I-12)
   const zoomAt = (clientX: number) => {
     zoomedAt.current = clock.nowReal();
-    const b = now(), z = zoomBy(b, 4, clientX);
+    const u = clicked.current;
+    clicked.current = null;
+    const before = u && zoomedAt.current - u.t < DOUBLE_CLICK_MS ? u : null;
+    if (before) set({ pin: before.pin });
+    const b = before ? before.win ?? full : now(), z = zoomBy(b, 4, clientX);
     if (z[1] - z[0] >= (b[1] - b[0]) * 0.999) eased(null, 'all'); else eased(z);
   };
   const onEnter = (e: RPointerEvent<HTMLDivElement>) => measureBox(e.currentTarget);
   const onDown = (e: PointerEvent) => {
     measureBox(e.currentTarget as HTMLElement);
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.current.size === 2) { const [a, b] = [...touches.current.values()]; pinch.current = { d: Math.abs(a!.x - b!.x), mx: (a!.x + b!.x) / 2 }; downAt.current = null; return; }
+    if (touches.current.size === 2) {
+      const [a, b] = [...touches.current.values()];
+      pinch.current = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y), mx: (a!.x + b!.x) / 2 }; downAt.current = null; tapCancel(); return;
+    }
     downAt.current = { t: clock.nowReal(), x: e.clientX, y: e.clientY };
     set({ cursor: dayOf(e.clientX) });
   };
   const onMove = (e: PointerEvent) => {
     if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.current.size === 2 && pinch.current) {
-      // two fingers: the spread zooms and the midpoint's move pans, about the day that was under the midpoint
-      const [a, b] = [...touches.current.values()], d = Math.abs(a!.x - b!.x), mx = (a!.x + b!.x) / 2, p = pinch.current;
-      if (p.d > 8 && d > 8) { snapSoon(); put(zoomPaced(now(), full, axis(), d / p.d, dayOf(p.mx), fracOf(mx), floorAt(chartRecord.visits(), dayOf(p.mx)))); }
+      // two fingers: the spread (at any angle: fingers held up and down a phone pinch too) zooms and the midpoint's move pans, about the day that was under the midpoint.
+      // The spread is read from a floor and each event's zoom is capped (the gesture table's pinchStep), so one move never zooms 3x (I-13)
+      const [a, b] = [...touches.current.values()], d = Math.hypot(a!.x - b!.x, a!.y - b!.y), mx = (a!.x + b!.x) / 2, p = pinch.current;
+      snapSoon(); put(zoomPaced(now(), full, axis(), pinchStep(p.d, d), dayOf(p.mx), fracOf(mx), floorAt(chartRecord.visits(), dayOf(p.mx))));
       pinch.current = { d, mx };
       return;
     }
@@ -158,21 +171,32 @@ export function TimelineCard() {
       const near = g.groups.reduce<{ key: string; dx: number } | null>((best, m) => { const dx = Math.abs(m.x - tapX); return dx < 22 && (!best || dx < best.dx) ? { key: m.key, dx } : best; }, null);
       if (near) { setOpen(open === near.key ? null : near.key); set({ cursor: null }); return; }
     }
-    // a second tap near the first (a finger or the pencil) zooms in 4x at the point; the mouse's double-click does the same (onDouble)
-    if (isTap && e.pointerType !== 'mouse') {
-      const p = tapped.current;
-      if (p && t - p.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_TAP_PX) { tapped.current = null; zoomAt(e.clientX); return; }
-      tapped.current = { t, x: e.clientX, y: e.clientY };
-    }
-    const d = dayOf(e.clientX);
-    set(e.pointerType === 'mouse' ? { cursor: d, pin: pin != null && Math.abs(pin - d) < (w1 - w0) / 80 ? null : d } : { pin: d, cursor: null });
-    // a tap on a stretch at the bedside eases to it (unless the window is already about that visit)
+    const d = dayOf(e.clientX), finger = isFinger(e.pointerType);
+    // only a tap pins: a drag, or the finger left after a pinch, reads the crosshair and lets go (the code's own rule above, I-12)
+    if (!isTap) { set(finger ? { cursor: null } : { cursor: d }); return; }
+    // what a tap does: pins the day (a mouse's click on the pinned day lets it go), and on a stretch at the bedside eases to it (unless the window is already about that visit)
     // (a visit thinner than a fingertip on a days window answers about its bead: the frame's own hit room, view.ts beadRoom)
     const lx = e.clientX - (rect.current?.left ?? 0);
-    const v = isTap ? (geo.current?.visits.find((g) => lx >= g.x0 && lx <= g.x1)?.visit ?? visitAt(chartRecord.visits(), d)) : null;
-    if (v && now()[1] - now()[0] > (v.b - v.a) * 1.5) eased(slid(visitWindow(v), full));
+    const act = () => {
+      const p0 = useBig.getState().pin;
+      set(finger ? { pin: d, cursor: null } : { cursor: d, pin: p0 != null && Math.abs(p0 - d) < (w1 - w0) / 80 ? null : d });
+      const v = geo.current?.visits.find((g) => lx >= g.x0 && lx <= g.x1)?.visit ?? visitAt(chartRecord.visits(), d);
+      if (v && now()[1] - now()[0] > (v.b - v.a) * 1.5) eased(slid(visitWindow(v), full));
+    };
+    if (finger) {
+      // a second tap near the first (a finger or the pencil) zooms in 4x at the point; the first tap's pin and ease wait the double tap's time, so a double tap never pins and eases first
+      const p = tapped.current;
+      if (p && t - p.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_TAP_PX) { tapCancel(); set({ cursor: null }); zoomAt(e.clientX); return; }
+      tapCancel();
+      tapped.current = { t, x: e.clientX, y: e.clientY };
+      tapLater.current = clock.after(() => { tapLater.current = null; tapped.current = null; act(); }, DOUBLE_TAP_MS, 'bigtime-tap');
+      return;
+    }
+    // the mouse acts at once (a click is never a pinch); a double-click's zoom then starts from before this click (zoomAt, onDouble)
+    clicked.current = { t, win: useBig.getState().win, pin: useBig.getState().pin };
+    act();
   };
-  const onDouble = (e: React.MouseEvent<HTMLDivElement>) => { if (clock.nowReal() - zoomedAt.current > 600) { if (!rect.current) measureBox(e.currentTarget); zoomAt(e.clientX); } };
+  const onDouble = (e: React.MouseEvent<HTMLDivElement>) => { if (clock.nowReal() - zoomedAt.current > DOUBLE_CLICK_MS) { if (!rect.current) measureBox(e.currentTarget); zoomAt(e.clientX); } };
   const onLeave = (e: RPointerEvent<HTMLDivElement>) => { if (e.pointerType === 'mouse') set({ cursor: null }); };
   // The wheel and the trackpad: a pinch (Ctrl) or the wheel zooms about the pointer; sideways scroll or Shift with the wheel pans.
   // A native listener, not React's (which is passive and cannot hold back the browser's own sideways swipe).
@@ -202,13 +226,19 @@ export function TimelineCard() {
     plot.ref(el);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plot.ref]);
-  // (the plot's keys pan and zoom, keyMove; they are its own, not a slider's)
+  // The plot is the Day slider: Left and Right move the pinned day (the approved sheet, docs/approved/chart-home.md: "a pin the chart makes (a tap ... an arrow key)"),
+  // a fortieth of the window (Shift: a tenth), and the window follows a pin that leaves it. Alt with an arrow pans the window, as the strip's arrows do (07-interactions I-14).
+  // + and - zoom, 0 fits, Home and End go to the ends.
   const onKey = (e: globalThis.KeyboardEvent): boolean => {
     const m = keyMove(e.key, e.shiftKey), base = now(), w = base[1] - base[0];
     if (!m) return false;
     e.stopPropagation();
-    // (Alt with an arrow still moves the pinned day, as the arrows did before they panned)
-    if (e.altKey && m.kind === 'pan') { const at = shown ?? w1, step = Math.max(SEC, w / 40); set({ pin: Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step)) }); return true; }
+    if (m.kind === 'pan' && !e.altKey) {
+      const at = shown ?? w1, step = Math.max(SEC, w / (e.shiftKey ? 10 : 40)), to = Math.max(full[0], Math.min(full[1], at + Math.sign(m.by) * step));
+      set({ pin: to, cursor: null });
+      if (to < base[0] || to > base[1]) put(slid(to < base[0] ? [to, to + w] : [to - w, to], full));
+      return true;
+    }
     if (m.kind === 'pan') put(panPaced(base, full, axis(), m.by));
     else if (m.kind === 'zoom') {
       const ax = axis(), mid = shown ?? ax.day((ax.at(base[0]) + ax.at(base[1])) / 2);

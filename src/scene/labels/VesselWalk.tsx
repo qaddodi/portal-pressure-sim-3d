@@ -1,6 +1,8 @@
 // The keyboard walk over the figure: one real button per drawn vessel, out of sight, in flow order. Tab steps through them (the focused
-// vessel is the one highlighted on the figure, so the focus is always seen); the arrows step through the stations, gut to heart (Right on, Left back),
-// Shift + arrow follows the flow (as in the 2D app); Enter or Space picks the vessel. The words a screen reader hears are made by walk.ts.
+// vessel is lit on the figure, so the focus is always seen); the arrows step through the stations, gut to heart (Right on, Left back),
+// Shift + arrow follows the flow (as in the 2D app); Enter or Space picks the vessel, and its card opens. The words a screen reader hears are made by walk.ts.
+// The focus only LIGHTS a vessel (the figure's `pointed`, as a card's linked word lights one): it never picks, so a step of the walk opens and closes no card, Enter is what opens it,
+// and Tab or a number key leave the card that Enter opened where it is (07-interactions I-08).
 import { useEffect, useRef } from 'react';
 import { latest, indexOf } from '../../engine/index.ts';
 import { NODES } from '../../engine/hales/portal/topology.js';
@@ -11,6 +13,7 @@ import { WALK_ORGANS } from '../../ui/action/walk-organs.ts';
 import { selectStructure, useSelection } from '../../ui/action/selection.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { enterOn, rovingNext } from './walk-focus.ts';
+import { setLayer } from '../intent.ts';
 import { announce } from '../../ui/a11y/announce.ts';
 import { useTalkOn } from '../../state/deck.ts';
 
@@ -32,17 +35,16 @@ export function VesselWalk() {
       button(id)?.setAttribute('aria-label', describe(v, f && n !== undefined ? (f.Pf[n] ?? null) : null, f ? flowOf(id) : null));
     };
     const all = () => [...el.querySelectorAll<HTMLButtonElement>('button[data-id]')];
-    let focusOnly: string | null = null;   // the vessel the focus lit (a highlight only); Enter turns it into a pick, and only a pick is toggled off
+    const light = (ids: readonly string[]) => setLayer('base', { pointed: ids });
     const onFocusIn = (e: FocusEvent) => {
       const b = e.target as HTMLElement, id = b.dataset?.id;
       if (!id) return;
       for (const x of all()) x.tabIndex = x === b ? 0 : -1;   // (one tab stop into the walk, the arrows move inside it)
-      if (!isOrgan(id)) { tell(id); if (usePick.getState().picked !== id) { focusOnly = id; sceneApi.pick(id); } }
+      if (!isOrgan(id)) { tell(id); light([id]); } else light([]);
     };
     const onFocusOut = (e: FocusEvent) => {
-      const id = (e.target as HTMLElement).dataset?.id;
-      // focus moving to another vessel of the walk keeps the highlight moving with it; leaving the walk clears it
-      if (id && !isOrgan(id) && !(e.relatedTarget instanceof HTMLElement && el.contains(e.relatedTarget)) && usePick.getState().picked === id && focusOnly === id) { focusOnly = null; sceneApi.pick(null); }
+      // focus moving to another vessel of the walk moves the light with it (focusin); leaving the walk puts it out, and the pick (the card) stays as it is
+      if (!(e.relatedTarget instanceof HTMLElement && el.contains(e.relatedTarget))) light([]);
     };
     const onKey = (e: KeyboardEvent) => {
       const id = (e.target as HTMLElement).dataset?.id;
@@ -59,8 +61,7 @@ export function VesselWalk() {
         else { const st = stationStep(all().map((b) => b.dataset.id!), id, e.key === 'ArrowRight' ? 1 : -1); if (st) { const b = button(st.item); b?.focus(); announce(`Station ${st.n} of ${st.of}, ${st.name}.`); } }   // the arrows: the stations, gut to heart
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        const next = enterOn(usePick.getState().picked, id, focusOnly === id);
-        focusOnly = null; sceneApi.pick(next);
+        sceneApi.pick(enterOn(usePick.getState().picked, id, false));
       }
     };
     el.addEventListener('focusin', onFocusIn);

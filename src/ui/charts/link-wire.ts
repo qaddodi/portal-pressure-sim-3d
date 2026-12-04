@@ -8,7 +8,7 @@ import { sceneApi, usePick } from '../../scene/api.ts';
 import { NETWORK_BY_ID } from '../../scene/vessels/network.ts';
 import { LINK_ON, LINK_WORD, markedKeys, useLink, vesselsOfKey } from './link.ts';
 import { setLinkMarked } from './text-layer.ts';
-import { HOLD_MS, TAP_SLOP_TOUCH } from '../surface/gesture.ts';
+import { HOLD_MS, TAP_SLOP_TOUCH, isFinger } from '../surface/gesture.ts';
 
 // (a word the text layer writes is marked as it comes in when its vessel is pointed at now)
 setLinkMarked((k) => markedKeys(useLink.getState()).has(k));
@@ -58,7 +58,7 @@ export function startLinks(): () => void {
   const watchGone = () => { clock.cancel(watch); watch = over ? clock.every(gone, 250, 'link-gone') : null; };
   const let_go = () => { clock.cancel(hold); hold = null; down = null; if (over) { over = null; pointCard(null); watchGone(); } };
   on(document, 'pointerover', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (isFinger(e.pointerType)) return;
     const w = wordOf(e.target);
     if (w === over) return;
     over = w;
@@ -66,12 +66,12 @@ export function startLinks(): () => void {
     watchGone();
   });
   on(document, 'pointerout', (e) => {
-    if (e.pointerType === 'touch' || !over) return;
+    if (isFinger(e.pointerType) || !over) return;
     if (wordOf(e.relatedTarget) === over) return;
     over = null; pointCard(null); watchGone();
   });
   on(document, 'pointerdown', (e) => {
-    if (e.pointerType !== 'touch') return;
+    if (!isFinger(e.pointerType)) return;
     let_go();
     const w = wordOf(e.target);
     if (!w) return;
@@ -79,17 +79,17 @@ export function startLinks(): () => void {
     hold = clock.afterReal(() => { hold = null; if (!down || !w.isConnected) return; over = w; pointCard(w.getAttribute('data-link')); watchGone(); }, LINK_HOLD_MS, 'link-hold');
   });
   on(document, 'pointermove', (e) => {
-    if (e.pointerType !== 'touch' || !down || e.pointerId !== down.id) return;
+    if (!isFinger(e.pointerType) || !down || e.pointerId !== down.id) return;
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > LINK_SLOP_PX) let_go();
   });
-  for (const t of ['pointerup', 'pointercancel'] as const) on(document, t, (e) => { if (e.pointerType === 'touch' && down && e.pointerId === down.id) let_go(); });
+  for (const t of ['pointerup', 'pointercancel'] as const) on(document, t, (e) => { if (isFinger(e.pointerType) && down && e.pointerId === down.id) let_go(); });
 
   // ── figure to card (a mouse over the figure: the vessel under it, read once a frame and only while a linked word is on screen) ──
   const words = document.getElementsByClassName(LINK_WORD);
   let at: { x: number; y: number } | null = null, done = '';
   const onFigure = (t: EventTarget | null) => t instanceof HTMLCanvasElement && !!t.closest('.stage-root');
   on(window, 'pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (isFinger(e.pointerType)) return;
     const next = e.buttons === 0 && words.length > 0 && onFigure(e.target) ? { x: e.clientX, y: e.clientY } : null;
     if (!next && !at) return;
     at = next;

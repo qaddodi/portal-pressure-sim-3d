@@ -1,4 +1,5 @@
 import { UI } from '../strings.generated.ts';
+import { ZOOM_SINUSOID } from './words.ts';
 import { useShell } from './store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { Menu } from '../surface/Menu.tsx';
@@ -86,7 +87,7 @@ export function ShowMenu() {
   if (!rows.length && !own) return null;
   return (
     <Menu id="show" label={barControl('show').tip ?? word} title={word} width="m">
-      {own && <Row lead="fit" name={fit.label} onClick={() => { useShell.getState().close(); refitFigure(); }} />}
+      {own && <Row lead="fit" name={view === 'sinusoid' ? ZOOM_SINUSOID.label : fit.label} onClick={() => { useShell.getState().close(); refitFigure(); }} />}
       {own && view === 'circuit' && <Row lead="rotate" name={turn.label} onClick={() => { useShell.getState().close(); runFeature('rotate', turn.label); }} />}
       {own && rows.length ? <div className="sh-sep" /> : null}
       <ShowRows view={view} />

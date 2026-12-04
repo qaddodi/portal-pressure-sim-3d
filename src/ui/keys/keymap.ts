@@ -25,6 +25,8 @@ export interface KeyCtx {
   inSinusoid?: boolean;
   /** a card is open (the number keys run its verbs) */
   cardOpen?: boolean;
+  /** the focus was moved by the keyboard (keys/tab-nav.ts): only then is a focused button's Space its own. Left out, it is (the old rule) */
+  tabbed?: boolean;
 }
 
 export type KeyAction =
@@ -62,7 +64,8 @@ export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   if (e.key === '/') return { type: 'search-open' };
   if (mod && lower === 'z') return { type: e.shiftKey ? 'redo' : 'undo' };
   // A held key is one press (Space does not flicker play and pause, a number does not run its verb twenty times).
-  const spaceIsOurs = e.key === ' ' && !e.altKey && c.target !== 'button' && c.target !== 'figure';
+  // (a button keeps Space only when the keyboard took the focus to it: a clicked button, or one the focus went back to as a dialog closed, is not pressed again, I-07)
+  const spaceIsOurs = e.key === ' ' && !e.altKey && (c.target !== 'button' || c.tabbed === false) && c.target !== 'figure';
   if (e.repeat && !mod) return spaceIsOurs ? { type: 'ignore', prevent: true } : null;
   // [ and ] need Option on a German, French or Spanish layout; AltGr makes other characters, which are not the letter's key.
   const bracket = e.key === '[' || e.key === ']';
@@ -71,12 +74,13 @@ export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   if (/^[1-9]$/.test(e.key) && c.cardOpen) return { type: 'card-verb', n: Number(e.key) };
   if ((e.key === 'Delete' || e.key === 'Backspace') && c.cardOpen) return { type: 'card-remove' };   // the open card's Remove (a shunt or a device), as its button
   if (e.key === '.') return { type: 'step' };
-  if (e.key === '+' || e.key === '=') return c.inSinusoid ? null : { type: 'zoom', dir: 'in' };
+  // (+ in the sinusoid and A outside Anatomy and Circuit do nothing to the figure, but they say why in one line, shell/view-actions.ts: no key is silent, I-23)
+  if (e.key === '+' || e.key === '=') return { type: 'zoom', dir: 'in' };
   if (e.key === '-' || e.key === '_') return { type: 'zoom', dir: 'out' };
   if (e.key === '0') return { type: 'zoom', dir: 'fit' };
   if (bracket) return { type: 'speed', dir: e.key === ']' ? 1 : -1 };
   const k = letterOf(e);
-  if (k === 'a' && !e.shiftKey) return c.inSinusoid ? null : { type: 'view-toggle' };
+  if (k === 'a' && !e.shiftKey) return { type: 'view-toggle' };
   if (k === 'l') return { type: 'lens', dir: e.shiftKey ? -1 : 1 };
   if (e.key === 'C' && e.shiftKey) return { type: 'lens', dir: 1 };   // (2D keyboard.js: Shift C is the lens key too)
   if (k === 'z') return { type: 'settle' };

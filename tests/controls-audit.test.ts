@@ -55,8 +55,10 @@ test('Help > Touch: a row under the keys, a section, and its times are the gestu
   const help = read('src/ui/shell/HelpSheets.tsx');
   assert.match(help, /label === 'Keyboard shortcuts' \? \[<MenuItem key="Touch"/);
   assert.match(help, /data-sec="touch"/);
-  assert.match(help, /\$\{sec\(HOLD_MS\)\}/);
-  assert.match(help, /\$\{sec\(DOUBLE_TAP_MS\)\}/);
+  // (the rows live in touch-gestures.ts since 3 Dec, plain data the Guide renders)
+  const rows = read('src/ui/shell/touch-gestures.ts');
+  assert.match(rows, /\$\{sec\(HOLD_MS\)\}/);
+  assert.match(rows, /\$\{sec\(DOUBLE_TAP_MS\)\}/);
   assert.equal(`${(HOLD_MS / 1000).toFixed(1)} s`, '0.4 s');
   assert.equal(`${(DOUBLE_TAP_MS / 1000).toFixed(1)} s`, '0.3 s');
   assert.match(read('src/ui/shell/store.ts'), /helpSection: 'keys' \| 'touch' \| 'present' \| null/);

@@ -217,7 +217,7 @@ export const UI = {
    "section": "Display",
    "label": "Keyboard shortcuts",
    "kind": "switch",
-   "hint": "Single keys such as Space, A, L and 1 to 9. Off leaves Esc and Ctrl or Cmd with a key"
+   "hint": "Single keys such as Space, A, L and 1 to 9, outside a talk. Off leaves Esc and Ctrl or Cmd with a key"
   },
   {
    "section": "Model",

@@ -6,25 +6,27 @@ import {
   FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
 } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
-import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer } from '../../ui/surface/gesture.ts';
+import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../ui/surface/gesture.ts';
 /** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
 export const FIGURE_CLAIM = 'figure';
 
 // The figure's gestures, on every device. The 2D app's pan and zoom, ported number for number (src/ui/stage-gestures.js there): zoom about the pointer,
 // the soft limits and their spring-back, the rubber band past the figure, the flick, the wheel glide, the trackpad's pinch and two-finger scroll, a double click.
-// What the 3D figure adds is the turn: one finger or the mouse turns it (within ±25°), and the figure follows the hand. The turn stays where the hand left it (owner, 19 Nov, after the
-// independent review: a spring-back undid the angle the viewer chose); it goes home to the shot only on Fit, a second tap on the view pill or the 0 key (refit),
-// and a new shot (a slide, a catheter step, another view) eases it home with the move (camera/rig.ts).
+// What the 3D figure adds is the turn: the mouse turns it (within ±25°), and a finger held still and then dragged turns it; the figure follows the hand. The turn springs home by itself
+// 2 s after the last finger lifts (owner, 20 Nov: HOME_AFTER_MS, critically damped), and at once on Fit, a second tap on the view pill or the 0 key (refit) and with a new shot (a slide,
+// a catheter step, another view), which eases it home with the move (camera/rig.ts). Help › Touch says the same (ui/shell/HelpSheets.tsx, tests/help-touch.test.ts).
 //
-//   one finger / mouse drag        turn the figure (±25°, or all the way round in free exploration; with momentum); Shift, middle button: pan
-//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it
+//   one finger drag                pan the figure (a finger always pans); held still ~0.4 s first, it turns instead
+//   mouse drag                     turn the figure (±25°, or all the way round in free exploration; with momentum); Shift, middle button: pan
+//   an Apple Pencil                is a finger everywhere (owner's ruling, I-16: ui/surface/gesture.ts isFinger)
+//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it (and tilt, where the view allows a free turn)
 //   one finger after a pinch       carries on as a pan (never a tap, never thrown)
 //   trackpad two-finger scroll     pan        trackpad pinch (and Ctrl or ⌘ + wheel)   zoom about the pointer
 //   mouse wheel                    zoom about the pointer, glided      double click   zoom in ×2 (Shift: out) about the point
 //   double tap                     zoom in ×2 about the point; a finger's tap picks after 0.32 s, so a double tap never highlights
 //   double tap or click on a name  frames that vessel or organ as a slide would (free play: the host's `frame`); on empty space the ×2 zoom
 //   double tap, hold, slide        one-finger zoom about the point (down: in, up: out)
-//   one finger held still ~0.4 s   then drag: turns and tilts the camera (like the mouse) instead of panning
+//   one finger held still ~0.4 s   then drag: turns the camera (and tilts it where the view allows a free turn) instead of panning
 //   tap                            pick a vessel, an organ or the belly's fluid
 // Touches that start at the screen's edge are the system's (back swipe, home bar). Cards and the wallet are page elements above the canvas, so a gesture that
 // starts on one never reaches this controller: the figure and the cards never fight over a finger.
@@ -88,6 +90,8 @@ export interface GestureHost {
   /** A double tap or double click (zoom in) at (x, y): the host frames the named vessel or organ there as a slide would and answers true,
    *  or answers false and the ×2 zoom about the point runs. Absent: always the zoom. */
   frame?(x: number, y: number, touch: boolean): boolean;
+  /** Fit after a frame: the host goes back to the shot the frame left (true), or it has none to go back to (false: Fit brings the hand home to the shot as usual). */
+  unframe?(): boolean;
 }
 
 // (the tap, double tap and hold are the gesture table's, ui/surface/gesture.ts, one set for the figure and every other recogniser. HOLD_MS: a finger held this
@@ -118,7 +122,7 @@ export interface Gestures {
   /** Glide the hand's view home to the shot's own framing. */
   refit(): void;
   /** A zoom button: zoom about the middle of the room by `factor` (the 2D app's 1.4), gliding. */
-  zoomStep(factor: number): void;
+  zoomStep(factor: number): boolean;
   /** Glide the hand's view to `to`. */
   animateTo(to: View, ms?: number): void;
   dispose(): void;
@@ -262,7 +266,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   }
 
   // ── the turn comes home by itself (owner, 20 Nov): 2 s after the last finger lifts (and any spin has stopped) the tilt and turn spring back, critically damped (orbitToShot: no overshoot); a new touch restarts the wait
-  const HOME_AFTER_MS = 2000;
   let homeTimer = 0;
   function homeLater() {
     if (host.holdTurn?.()) return;
@@ -341,7 +344,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   on(el, 'gestureend', ge, { passive: false });
   const sawCtrlWheel = (e: { isTrusted?: boolean; ctrlKey: boolean }) => { if (e.isTrusted && e.ctrlKey) gWheel = true; };
   on(el, 'wheel', sawCtrlWheel, { capture: true, passive: true });
-  const touchDown = (e: { pointerType: string; pointerId: number }) => { if (e.pointerType === 'touch') touchesDown.add(e.pointerId); };
+  const touchDown = (e: { pointerType: string; pointerId: number }) => { if (isFinger(e.pointerType)) touchesDown.add(e.pointerId); };
   const touchUp = (e: { pointerId: number }) => { touchesDown.delete(e.pointerId); };
   on(win, 'pointerdown', touchDown, { capture: true, passive: true });
   on(win, 'pointerup', touchUp, { capture: true, passive: true });
@@ -360,7 +363,9 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   }
   /** The one place a drag turns the figure (dragToOrbit): the one finger's or mouse's, or two fingers' middle. */
   const turnBy = (o0: number, dx: number) => host.setOrbit(dragToOrbit(o0, dx));
-  const stillDrag = (ev: PtrEv): Drag => ({ type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: ev.pointerType === 'touch', still: true });
+  const stillDrag = (ev: PtrEv): Drag => ({
+    type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: isFinger(ev.pointerType), still: true,
+  });
   const onDown = (ev: PtrEv) => {
     homeCancel();
     if (isSystemEdge(ev, env.viewport())) return;
@@ -372,7 +377,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     // The context menu is the pick's: a right press, a trackpad's two-finger click, and a Mac's Control-click (a left press with Control,
     // which Mac browsers also send as a context menu). It opens on the press itself, so a browser that is slow to send the contextmenu
     // event, or never sends it, cannot leave a right click doing nothing; the event that follows only keeps the browser's own menu away.
-    if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey && ev.pointerType !== 'touch')) {
+    if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey && !isFinger(ev.pointerType))) {
       drag = { type: 'ignore' };
       menuAt = { x: ev.clientX, y: ev.clientY, t: env.now() };
       host.context(ev.clientX, ev.clientY, false);
@@ -381,14 +386,14 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (env.locked?.()) { if (pointers.size < 2) drag = stillDrag(ev);
       else if (drag && drag.type === 'rotate') drag.moved = true;
       // (a talk: the touch is a tap or nothing; held still it asks for the figure's menu, which holds Copy and Save figure)
-      if (ev.pointerType === 'touch' && pointers.size === 1) {
+      if (isFinger(ev.pointerType) && pointers.size === 1) {
         holdT = env.timer(() => { holdT = 0; if (drag && drag.type === 'rotate' && !drag.moved && pointers.size === 1) drag.held = true; }, HOLD_MS);
       }
       return;
     }
     holdClear();
     if (pointers.size >= 2) { if (pointers.size === 2) { for (const id of pointers.keys()) claimPointer(id, FIGURE_CLAIM); drag = startPinch(); } return; }
-    const touch = ev.pointerType === 'touch';
+    const touch = isFinger(ev.pointerType);
     // a finger that comes down again right after a tap, close to it: the double tap's second touch. Held and slid up or down it zooms about that point; lifted without sliding it is an ordinary tap
     if (touch && lastTap && env.now() - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
       const m = { x: ev.clientX, y: ev.clientY };
@@ -507,26 +512,29 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function tap(ev: PtrEv) {
     const now = env.now();
     // the second click of a double click zooms (and puts back whatever the first click picked); never by touch, where the first tap picks and a second would fight it
-    if (!env.locked?.() && ev.pointerType !== 'touch' && lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
+    if (!env.locked?.() && !isFinger(ev.pointerType) && lastTap && now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < DOUBLE_TAP_PX) {
       const prev = lastTap.sel;
       lastTap = null;
+      // a double click on a named vessel or organ frames it and keeps the card the first click opened (it is that vessel's): no open, close, open flash (I-10). Anywhere else
+      // (or with Shift) it is the zoom, and the first click's pick is put back
+      if (!ev.shiftKey && !env.guided?.() && host.frame?.(ev.clientX, ev.clientY, false)) return;
       host.setPicked(prev);
-      if (ev.shiftKey) animZoomAt(ev.clientX, ev.clientY, 1 / 2); else zoomInAt(ev.clientX, ev.clientY, false);
+      if (ev.shiftKey) animZoomAt(ev.clientX, ev.clientY, 1 / 2); else animZoomAt(ev.clientX, ev.clientY, 2);
       return;
     }
     lastTap = { t: now, x: ev.clientX, y: ev.clientY, sel: host.picked() };
-    if (ev.pointerType === 'touch' && !env.locked?.()) {
+    if (isFinger(ev.pointerType) && !env.locked?.()) {
       // a finger's tap waits for a possible second tap (a double tap zooms and never highlights, not even for a moment); then it picks as before
       const x = ev.clientX, y = ev.clientY;
       if (tapT) env.clearTimer(tapT);
       tapT = env.timer(() => { tapT = 0; host.tap(x, y, true); }, DOUBLE_TAP_MS);
       return;
     }
-    host.tap(ev.clientX, ev.clientY, ev.pointerType === 'touch');
+    host.tap(ev.clientX, ev.clientY, isFinger(ev.pointerType));
   }
   const onContext = (ev: PtrEv) => {
     ev.preventDefault?.();
-    if (ev.pointerType === 'touch') return;
+    if (isFinger(ev.pointerType)) return;
     // (the press that began this context menu has opened it already: the same place, in the last second)
     const m = menuAt;
     menuAt = null;
@@ -547,13 +555,15 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     refit() {
       // Fit on the Circuit toggles (2D stage-fit.js: "Fit's second press toggles the circuit between its map and its close-up"): from the shot's own framing (a slide's close-up of the map) to the whole map,
       // and from the whole map back. Judged from where a glide in progress is going. Everywhere else, and when the shot already is the whole map, Fit goes to the shot's framing.
+      // (after a double tap framed a vessel, the host goes back to the shot it left, and the hand comes home with it: Fit is the whole figure again, I-11)
+      if (host.unframe?.()) { handsOff(); fit = null; animateTo({ ...IDENTITY }, undefined, null); orbitToShot(); return; }
       const whole = host.fitToggles?.() ? homeOf() : null, at = animId && animGoal ? animGoal : { ...host.hand() };
       handsOff(); fit = null;
       const toWhole = !!whole && sameView(at, IDENTITY);
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
-    zoomStep(factor) { if (env.locked?.()) return; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); },
+    zoomStep(factor) { if (env.locked?.()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
     dispose() {
       handsOff(); stopOrbitHome(); holdClear(); if (tapT) env.clearTimer(tapT); tapT = 0;
       for (const off of offs) off();

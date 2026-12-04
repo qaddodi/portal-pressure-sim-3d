@@ -14,8 +14,7 @@ import './laser.css';
 // (which controls keep Enter and the arrows: the gesture table, surface/gesture.ts)
 const OWNERS = `${PRESSES}, [tabindex="0"]`;
 
-// Whether the person is using the keyboard to move about: a press, touch or click turns it off, a Tab turns it on (a clicker's Space after a mouse click is still the talk's).
-let keyboardNav = true;
+// (whether the person is using the keyboard to move about, keys/tab-nav.ts: a press, touch or click turns it off, a Tab turns it on; a clicker's Space after a mouse click is still the talk's)
 
 const toggleFull = () => {
   try { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); } catch { /* refused */ }
@@ -29,15 +28,18 @@ export function useDeckInput() {
     const laser = createLaser({ active: () => { const u = useUi.getState(); return !!u.deck && !u.black; } });
     const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); });
     const clear = () => { digits = ''; clock.cancel(timer); };
+    wireTabNav();
     const down = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') keyboardNav = true;
       const ui = useUi.getState(), sh = useShell.getState();
       if (!ui.deck || !ui.stops.length) return;
       if (e.defaultPrevented) return;
       if (sh.dialog || sh.sheet || anyShellPanel(sh)) return;   // (a dialog or a sheet over the talk keeps its keys: Esc closes it rather than ending the talk)
       if (useDialogOpen()) return;
+      // (the one dialog stack (the case guard, About, Reset) and any popup that keeps this key (the vessel list, the right-click menu, a slider's open − and +) are asked first:
+      // their listeners are added after this one, so without the question the talk heard their keys first, I-02, I-29)
+      if (keyIsAbove(e.key)) return;
       const t = e.target as HTMLElement | null;
-      const ownsEnter = keyboardNav && !!t?.closest?.(OWNERS) && !!t.matches?.(':focus-visible');
+      const ownsEnter = focusByKeyboard() && !!t?.closest?.(OWNERS) && !!t.matches?.(':focus-visible');
       const a = clickerKey(e, {
         digits, jumpOpen: ui.jump, wallet: !!ui.boxes.strip, controlOwnsEnter: ownsEnter, controlOwnsArrows: !!t?.closest?.(ARROW_KEYS),
         inField: keyTarget(t) === 'text' || keyTarget(t) === 'range', stops: ui.stops.length,
@@ -46,16 +48,16 @@ export function useDeckInput() {
       e.preventDefault(); e.stopImmediatePropagation();
       carryOut(a, ui, sh, laser, { digits: () => digits, set: (d) => { digits = d; clock.cancel(timer); if (d) timer = clock.after(clear, DIGIT_MS); }, clear });
     };
-    const mouse = () => { keyboardNav = false; };
     window.addEventListener('keydown', down, true);
-    window.addEventListener('pointerdown', mouse, true);
-    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('pointerdown', mouse, true); clear(); offPos(); laser.dispose(); };
+    return () => { window.removeEventListener('keydown', down, true); clear(); offPos(); laser.dispose(); };
   }, []);
 }
 
 import { useDialogs } from './dialogs.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { PRESSES, ARROW_KEYS, keyTarget } from '../surface/gesture.ts';
+import { keyIsAbove } from '../surface/dialog-stack.ts';
+import { focusByKeyboard, wireTabNav } from '../keys/tab-nav.ts';
 const useDialogOpen = () => !!useDialogs.getState().dialog;
 
 function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, d: { digits(): string; set(v: string): void; clear(): void }): void {

@@ -387,7 +387,9 @@ test('one finger pans in every view, whatever the setting; it never turns the fi
 
 test('a turn springs home by itself 2 s after the last finger lifts; a new touch restarts the wait', async () => {
   const src = (await import('node:fs')).readFileSync('src/scene/gesture/controller.ts', 'utf8');
-  assert.match(src, /HOME_AFTER_MS = 2000/);
+  // (the number is the gesture table's, so Help › Touch reads the same one)
+  assert.equal((await import('../src/ui/surface/gesture.ts')).TURN_HOME_MS, 2000);
+  assert.match(src, /TURN_HOME_MS as HOME_AFTER_MS/);
   assert.match(src, /if \(!pointers\.size\) homeLater\(\);/);
   assert.match(src, /const onDown = \(ev: PtrEv\) => \{\n    homeCancel\(\);/);
 });

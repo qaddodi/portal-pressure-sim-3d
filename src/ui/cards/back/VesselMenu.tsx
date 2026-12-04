@@ -9,7 +9,8 @@ import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import './flip.css';   // (the button and the list are drawn here; Tests > Doppler opens before any card back, so without this its chevron had no size)
-import { CHECK } from '../../surface/Row.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
+import { CHECK } from '../../surface/Row.tsx';
+import { holdKeys } from '../../surface/dialog-stack.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the card backs' button sits at the row's right ('end'), the Tests Doppler's at the left of its head ('start'). */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
@@ -38,10 +39,12 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
     // The menu is laid where the button was when it opened: if the page moves under it (the card moves, the window changes size) it would stand where nothing is, so it closes. A scroll inside
     // the menu's own list is the list's.
     const away = (e: Event) => { if (e.type === 'scroll' && pop.current && e.target instanceof Node && pop.current.contains(e.target)) return; setOpen(false); };
+    // (the list keeps the keyboard while it is up: a talk's Esc, arrows, Home and End wait, I-02)
+    const unhold = holdKeys();
     window.addEventListener('keydown', key, true);
     window.addEventListener('scroll', away, true);
     window.addEventListener('resize', away);
-    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', away); };
+    return () => { unhold(); window.removeEventListener('keydown', key, true); window.removeEventListener('scroll', away, true); window.removeEventListener('resize', away); };
   }, [open]);
   // (the chosen vessel, or the first, takes the focus when the menu opens, so the keys work at once)
   useEffect(() => {

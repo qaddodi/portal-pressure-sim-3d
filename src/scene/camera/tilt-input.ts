@@ -5,6 +5,7 @@
 //   (owner, 28 Nov: "It's annoying the app keeps asking"; `motion`): then it is asked at that tap, and on the first tap of a later visit (iOS forgets
 //   its answer with the page). A refusal leaves the figure still and turns the switch back off.
 //   The device's turn is read as a rotation from the held orientation (tilt.ts), so a phone held upright is as steady as one held flat.
+import { isFinger } from '../../ui/surface/gesture.ts';
 import type { CameraRig } from './rig.ts';
 import { DeviceBase, OneEuro, deviceUnit, pointerUnit, screenTurn, wakeStep } from './tilt.ts';
 
@@ -63,7 +64,7 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
 
   // a laptop: the mouse, trackpad or pen over the page (a finger is a gesture, the controller's, and a phone's tilt comes from the device)
   on<PointerEvent>(win, 'pointermove', (e) => {
-    if (e.pointerType === 'touch' || !live()) return;
+    if (isFinger(e.pointerType) || !live()) return;
     lastMouse = e.timeStamp;
     const s = rig.stageSize;
     put(pointerUnit(e.clientX, e.clientY, s.w, s.h));
@@ -102,7 +103,7 @@ export function installTilt(env: TiltEnv, win: Window = window): () => void {
       );
     };
     on<MouseEvent>(win, 'click', (e) => { if ((e as PointerEvent).pointerType !== 'mouse') request(); });
-    on<PointerEvent>(win, 'pointerup', (e) => { if (e.pointerType === 'touch') request(); });
+    on<PointerEvent>(win, 'pointerup', (e) => { if (isFinger(e.pointerType)) request(); });
     // the switch itself: turning it on is a tap, so the question is asked there and then (again after a refusal: the person asked for it);
     // turning it off stills the figure
     if (env.onMotion) offs.push(env.onMotion((want) => {

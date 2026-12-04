@@ -84,9 +84,12 @@ test('a sheet open: letters are not the page\'s', () => {
   assert.deepEqual(decideKey(k('Escape'), ctx({ sheetOpen: true })), { type: 'close' });
 });
 
-test('the sinusoid view: A and Zoom in do not apply', () => {
-  assert.equal(decideKey(k('a'), ctx({ inSinusoid: true })), null);
-  assert.equal(decideKey(k('+'), ctx({ inSinusoid: true })), null);
+// (07-interactions I-23, Mohammad's ruling: no silent keys. A and + reach the shell there, which moves nothing and says why in one line: shell/view-actions.ts flipView, zoomFigure)
+test('the sinusoid view: A and Zoom in move nothing but are not silent', async () => {
+  assert.deepEqual(decideKey(k('a'), ctx({ inSinusoid: true })), { type: 'view-toggle' });
+  assert.deepEqual(decideKey(k('+'), ctx({ inSinusoid: true })), { type: 'zoom', dir: 'in' });
+  const { SILENT } = await import('../src/ui/shell/words.ts');
+  for (const w of Object.values(SILENT)) assert.ok(w.length > 10 && w.endsWith('.'), w);
 });
 
 test('another layout: the key in the place of A is A', () => {

@@ -126,6 +126,9 @@ export function ScalePill({ slide, deck, i }: { slide: Slide; deck: Deck; i: num
 }
 
 /** The time-lapse's counter under the words: a bar and "Day 12 of 60" (or "from → to"), as the 2D presenter draws it; a lapse that does not play on the figure reads as done. */
+/** Every time-lapse slide says, on its card, that the days are the model's and run fast (Mohammad's ruling Q10, 3 Dec: "time-lapse slides say 'model, accelerated'"; the human range is in
+ *  the notes). One line under the counter, from this one place, in every deck: plain card words in the caption role, no chip or badge. */
+export const LAPSE_MODEL = 'Model, accelerated';
 export function LapseRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   const l = slide.lapse!;
   const mine = useLapse((s) => s.key === `${deck.id}/${slide.id}`), d = useLapse((s) => s.d), done = useLapse((s) => s.done);
@@ -134,7 +137,7 @@ export function LapseRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   return (
     <div className={`pz-lapse${shownDone ? ' done' : ''}`} role="status" style={style}>
       <span className="pzl-bar"><i /></span>
-      <span className="pzl-t"><span className="pzv-t">{lapseText({ lapse: l }, shownD, l.days, shownDone)}</span></span>
+      <span className="pzl-t"><span className="pzv-t">{lapseText({ lapse: l }, shownD, l.days, shownDone)}</span><span className="pzl-model">{LAPSE_MODEL}</span></span>
     </div>
   );
 }

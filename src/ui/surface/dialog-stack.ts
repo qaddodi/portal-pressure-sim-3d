@@ -91,3 +91,18 @@ export function openDialog(d: OpenDialog): () => void {
     if (!stack.length) listen(false);
   };
 }
+
+// ── popups that keep the keyboard (07-interactions I-02, I-03, I-29) ──
+// A popup (the vessel list, the right-click menu) or a slider's open − and + listens on the window in the capture phase like a talk does, but it is added later, so the talk's listener heard
+// its keys first: Esc in the vessel list ended the talk, Home and End turned slides. Now the talk asks here before it takes a key, and a popup that is up keeps the keys it says it keeps.
+type Holder = (key: string) => boolean;
+const holders: Holder[] = [];
+/** A popup came up and keeps the keys `keeps` says (all of them by default). Returns its remover. */
+export function holdKeys(keeps: Holder = () => true): () => void {
+  holders.push(keeps);
+  return () => { const i = holders.indexOf(keeps); if (i >= 0) holders.splice(i, 1); };
+}
+/** Whether an open popup keeps this key (the talk leaves it alone). */
+export const keyHeld = (key: string): boolean => holders.some((h) => h(key));
+/** Whether a dialog is up or a popup keeps the key: the one question the talk asks before it takes a key. */
+export const keyIsAbove = (key: string): boolean => dialogOpen() || keyHeld(key);

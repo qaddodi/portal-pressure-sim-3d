@@ -13,6 +13,7 @@ import { Button } from '../surface/Button.tsx';
 import { keyValue, snap, STEPPER_IDLE_MS, useScrub, type Range, type ScrubHands } from '../surface/gesture.ts';
 import { fingerHands } from './finger-track.ts';
 import { readBox, readStyle } from '../layout-snap.ts';
+import { holdKeys } from '../surface/dialog-stack.ts';
 
 export interface SliderRowProps {
   name: ReactNode;
@@ -126,13 +127,16 @@ export function SliderRow(props: SliderRowProps) {
   const openSteps = () => { if (steps) { fold(); return; } fresh.current = true; setSteps(true); stay(); };
   const stepBy = (by: 1 | -1) => { move(snap(v + by * step, r)); stay(); };
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape' && steps) { fold(); return; }
+    // (Esc folds − and + and does nothing else: no Esc step of the page, no end of a talk, I-03)
+    if (e.key === 'Escape' && steps) { e.stopPropagation(); fold(); return; }
     const to = keyValue(e.key, e.shiftKey, v, r);
     if (to == null) return;
     e.preventDefault();
     if (!e.repeat) fresh.current = true;
     if (to !== v) move(to);
   };
+  // while − and + are open and the slider has the focus, its Esc is the slider's: a talk leaves it alone (the talk listens first, in the capture phase)
+  useEffect(() => (steps ? holdKeys((k) => k === 'Escape' && !!wrap.current?.contains(document.activeElement)) : undefined), [steps]);
   const style = { '--p': frac(v), ...(start != null ? { '--s': frac(start) } : null) } as CSSProperties;
   return (
     <div className={`sl-row${className ? ` ${className}` : ''}`} data-dim={dim || undefined} data-ctl={id}>

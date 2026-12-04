@@ -1,5 +1,5 @@
 import { clock, type Clock, type TimerId } from '../../clock/frame.ts';
-import { HOLD_MS, TAP_SLOP_TOUCH, CONTROLS, ABOVE } from '../surface/gesture.ts';
+import { HOLD_MS, TAP_SLOP_TOUCH, CONTROLS, ABOVE, isFinger } from '../surface/gesture.ts';
 // The laser pointer of a talk (2D ink-gl.js: L switches it on and off; on an iPad, press and hold on the figure). In 2D it is a spotlight: the figure is as it is inside a window round
 // the pointer and steps back under a veil of the stage's own colour outside it ("keep the figure lit as normal, and dim everything not laser", owner, 5 Nov), with a faint thin ring at
 // the window's edge in the pen's colour; no dot and no glow; the mouse arrow is hidden while it is on. It stays on from slide to slide (2D clears only the pen's strokes on a new slide)
@@ -71,7 +71,7 @@ export function createLaser(o: LaserOptions = {}, doc: Document = document, win:
     if (touchSpot) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }   // (the finger that holds the laser moves the laser, not the figure)
   };
   const onDown = (e: PointerEvent) => {
-    if (e.pointerType !== 'touch') return;
+    if (!isFinger(e.pointerType)) return;
     if (e.isPrimary) touches.clear();
     touches.add(e.pointerId);
     unhold();
@@ -83,7 +83,7 @@ export function createLaser(o: LaserOptions = {}, doc: Document = document, win:
       touchSpot = true; x = hx; y = hy; has = true; if (on) place(); else set(true); }, HOLD_MS);
   };
   const onUp = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') touches.delete(e.pointerId);
+    if (isFinger(e.pointerType)) touches.delete(e.pointerId);
     if (e.pointerId === holdId) unhold();
     if (touchSpot && e.pointerId === holdId) release();
   };
