@@ -14,6 +14,7 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 11 (3:44 PM): "Maybe let's put the HVPG and PPG under the subway on top of the graph? Also EUS PPG"; "For EUS PPG I'm ok with PV-HV for this graph no need for branches".
 - Round 12 (4:04 PM): "B2 is good but you wanna mock few variations first". Picked (4:13 PM): "V1".
 - Clinical ruling Q11 (5:52 PM, review 2026-12-03-twelve-prong RULINGS.md): A. "The line shows only after a stent, labelled as the post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."
+- 8:44 PM, on Portal day slide 4 (PPG 13.1 amber beside HVPG 11.2 red): "Why is PPG yello not red? It's pretty high"; picked "1": the PPG bracket turns red when the HVPG shows CSPH (10 or more), so both brackets agree.
 
 ## Traits
 - **The chart is the slide card's Gut to Heart chart** (`src/ui/charts/profile/`, its sheet `gut-to-heart.md`): eight stations with whole numbers, PRE / INTRA / POST zones, the
@@ -33,6 +34,8 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
   green under 12 and red from 12, and its label reads "PSG 9.0, post-TIPS target <12". The same on every surface the slide card's chart and its pills draw
   (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's PPG bracket is rated on the same target.
+- **The PPG is red beside an HVPG in CSPH** (8:44 PM, his "1"): where the HVPG bracket (or pill) shows 10 mmHg or more, the PPG's is red too; under that the PPG is green
+  under 6 and amber from 6. A PPG with no HVPG beside it (hidden, not measurable) keeps its own rating. The PSG after a stent is unchanged (Q11).
 
 ## Rejected
 - Round 1: A (slide chart under a readings strip), B (readings as a ruled header), C (sums line under the chart): HVPG and PPG must be inside the figure; no red bar.

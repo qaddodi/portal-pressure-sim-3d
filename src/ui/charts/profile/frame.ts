@@ -159,8 +159,10 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
 
   // The brackets (HVPG, EUS-PPG, PPG) in their cut-off colours, each label inside its own bracket; held back, they are out.
   const shownOf = sh as unknown as Record<string, number>;
+  // (the HVPG beside the PPG, where its bracket is drawn: a PPG beside an HVPG in CSPH is red too)
+  const hvBeside = spans.some(([k]) => k === 'hvpg') ? shownOf.hvpg! : null;
   if (view.brk >= 0.005) spans.forEach(([key, name], r) => {
-    const v = shownOf[key]!, rate = spanRate(key, name, v), g = bracketGeom(G, f, tw, r, v), bp = lk('prof.br.path', { rate }), bt = lk('prof.br.text', { rate }), bkk = lk('prof.br.k');
+    const v = shownOf[key]!, rate = spanRate(key, name, v, hvBeside), g = bracketGeom(G, f, tw, r, v), bp = lk('prof.br.path', { rate }), bt = lk('prof.br.text', { rate }), bkk = lk('prof.br.k');
     const pen = { color: fade(bp.stroke, view.brk)!, w: bp.width ?? 1.5 };
     for (const t of g.ticks) shapes.push({ k: 'path', pts: t, pen });
     for (const t of g.bar) shapes.push({ k: 'path', pts: t, pen });
@@ -184,7 +186,7 @@ export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { ce
     spans.forEach(([key, name], k) => {
       const at = view.pills![k];
       if (!at) return;
-      const v = shownOf[key]!, rate = spanRate(key, name, v), tk = lk('prof.pill.text', { rate }), kk = lk('prof.pill.k'), bt = lk('prof.br.text', { rate });
+      const v = shownOf[key]!, rate = spanRate(key, name, v, hvBeside), tk = lk('prof.pill.text', { rate }), kk = lk('prof.pill.k'), bt = lk('prof.br.text', { rate });
       const halo = bt.halo ? { color: fade(bt.halo.color, a)!, w: Math.min(bt.halo.w, OUTLINE_W) } : undefined;
       const val = gap1(v) + spanTail(name);
       const nw = measure(`${name} `, f, kk.weight ?? 600), vw = measure(val, f, tk.weight ?? 700), x = at.x + ps.w[k]! / 2 - (nw + vw) / 2, y = at.y + ps.h / 2 + 0.36 * f;

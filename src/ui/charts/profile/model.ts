@@ -24,7 +24,7 @@ export const {
   numberSides(G: Geo, tw: Tw, goal: Goal): Side[]; placePills(G: Geo, tw: Tw, goal: Goal, hl: Prof | null, bf: Prof | null, sides: Side[]): Box[] | null;
   placeLineNames(G: Geo, tw: Tw, goal: Goal, hl: Prof | null, bf: Prof | null, sides: Side[], brk: null, bfName: string, pills: Box[]): LineName[];
   pillSize(G: Geo, tw: Tw): { w: number[]; h: number; pad: number }; LIVER_NAMES: Record<string, string>; SPOKEN: Record<string, string>;
-  RATE_OF: Record<string, (v: number) => Rate>; spanRate(key: string, name: string, v: number): Rate; spanTail(name: string): string; PSG_SPAN: Span;
+  RATE_OF: Record<string, (v: number) => Rate>; spanRate(key: string, name: string, v: number, hvpg?: number | null): Rate; spanTail(name: string): string; PSG_SPAN: Span;
   PATH: { liver: [string, string]; nodes: string[]; names: Record<string, string> };
 };
 
@@ -99,7 +99,9 @@ export function pillReadings(fp: Fp | null | undefined): { k: string; name: stri
   // (a patient whose hepatic vein is blocked has an HVPG pill that says so, in no band: ui/cuts.ts)
   const nm = (k: string) => k === 'hvpg' && hvpgNotMeasurable(fp);
   const shown = (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => nm(k) || Number.isFinite(of(k)));
-  return shown.map(([k, name]) => (nm(k) ? { k, name, v: NOT_MEASURABLE, rate: 'none' as Rate } : { k, name, v: gapText(of(k)), rate: spanRate(k, name, of(k)) }));
+  // (the HVPG pill beside the PPG's, where it shows a number: a PPG beside an HVPG in CSPH is red too, as on the chart)
+  const hv = shown.some(([q]) => q === 'hvpg') && !nm('hvpg') ? p.hvpg : null;
+  return shown.map(([k, name]) => (nm(k) ? { k, name, v: NOT_MEASURABLE, rate: 'none' as Rate } : { k, name, v: gapText(of(k)), rate: spanRate(k, name, of(k), hv) }));
 }
 export const whole0 = (v: number) => { const r = Math.round(v); return r > V_MAX ? V_MAX : r > 0 ? r : 0; };
 export const toneOf = (r: Rate) => (r === 'hi' ? 2 : r === 'mid' ? 1 : 0);

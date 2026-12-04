@@ -11,8 +11,10 @@ const PROFILE_PATHS = [{ id: 'main', nodes: ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_
 // turns red at 12; beside a stent the bracket is the PSG, green under 12 and red at 12 or over, and its label says the target.)
 function ppgRate(v) { return v < PPG_CUTS.amber ? 'ok' : 'mid'; }
 const psgRate = (v) => (Math.round(v * 10) / 10 < PSG.target ? 'ok' : 'hi');
-/** A bracket's rating: the PSG on its post-TIPS target, every other on RATE_OF. */
-export const spanRate = (key, name, v) => (name === PSG.short ? psgRate(v) : RATE_OF[key](v));
+/** A bracket's rating: the PSG on its post-TIPS target, every other on RATE_OF; the PPG red where the HVPG shown beside it is (hvpg: that HVPG, or null where none shows).
+ *  (Mohammad, 3 Dec 2026, 8:44 PM, on PPG 13.1 amber beside HVPG 11.2 red: "1", turn the PPG bracket red when the HVPG shows CSPH, so the two brackets agree.) */
+export const spanRate = (key, name, v, hvpg = null) =>
+  (name === PSG.short ? psgRate(v) : key === 'ppg' && hvpg != null && Number.isFinite(hvpg) && hvpgRate(hvpg) === 'hi' ? 'hi' : RATE_OF[key](v));
 /** What a bracket's label carries after its value: the PSG's target, said as the post-TIPS target; nothing for the others. */
 export const spanTail = (name) => (name === PSG.short ? `, post-TIPS target <${PSG.target}` : '');
 const one = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -469,7 +471,7 @@ export function numberSides(G, tw, goal) {
  *  case's pills tint as the chart's do. [] where the fingerprint has no profile. */
 export function pillReadings(fp) {
   const p = profileOf(fp);
-  return p ? (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => Number.isFinite(p[k])).map(([k, name]) => ({ k, name, v: one(p[k]), rate: spanRate(k, name, p[k]) })) : [];
+  return p ? (hasStent(fp) ? spansStented(SPANS) : SPANS).filter(([k]) => Number.isFinite(p[k])).map(([k, name]) => ({ k, name, v: one(p[k]), rate: spanRate(k, name, p[k], p.hvpg) })) : [];
 }
 /** The two readings as pills in the plot's top right (Mohammad, 22 Oct: "add two pills HVPG and PPG ... on top right for each card"):
  *  "HVPG 4" and "PPG 16", each as wide as its name and the widest value (00), so a number changing never moves an edge. → { w: [HVPG's,
