@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  layoutOf, isSideways, sideColW, isShortSide, pzh, bodyB, margin, padding, cardWidth, cardScale, FIG_MIN, figFloorOf, phonePlan, SHUF, shufCol, shufMaxH, shufTop,
+  layoutOf, isSideways, sideColW, isShortSide, pzh, bodyB, margin, padding, cardWidth, cardScale, scaleAt, bandK, FIG_MIN, figFloorOf, phonePlan, SHUF, shufCol, shufMaxH, shufTop,
   titleFloorK, SHORT_H, SIDEWAYS_MAX_H, GRIP, WIDE, TITLE_RATIO, WALLET_STEPS,
 } from '../src/ui/layout/rules2d.ts';
 
@@ -46,7 +46,7 @@ for (const z of fx.sizes) {
 
     for (const [key, want] of Object.entries(z.roles) as [string, Record<string, number>][]) {
       const [part, kind] = key.split(':');
-      const got = cardScale({ vw: z.w, vh: z.h, layout: z.layout, part: part as 'text', card: kind === 'card' });
+      const got = scaleAt({ vw: z.w, vh: z.h, layout: z.layout, part: part as 'text', card: kind === 'card' });
       for (const [role, v] of Object.entries(want)) near((got as unknown as Record<string, number>)[role], v, `type ${key}.${role}`, 1e-9);
     }
 
@@ -69,4 +69,12 @@ test('a title keeps its floor over its words as the 2D app does', () => {
 
 test('the wallet tries its columns in the 2D order: three usual widths in each of two rooms, then every width in the last room', () => {
   assert.deepEqual(WALLET_STEPS.map((s) => `${s.room}.${s.col}`), ['0.0', '0.1', '0.2', '1.0', '1.1', '1.2', '2.0', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6']);
+});
+
+test('the app departs from the 2D step only inside the 800 to 900 band, and only by a blend of the two 2D sizes (docs/approved/type-smooth.md)', () => {
+  for (const h of [801, 820, 860, 861, 880, 899]) {
+    const k = bandK(1440, h), lay = layoutOf(1440, h);
+    const s = scaleAt({ vw: 1440, vh: h, layout: 'short', part: 'data' }), w = scaleAt({ vw: 1440, vh: h, layout: 'wide', part: 'data' }), got = cardScale({ vw: 1440, vh: h, layout: lay, part: 'data' });
+    for (const r of ['cap', 'lab', 'body', 'val', 'big'] as const) near(got[r], s[r] + (w[r] - s[r]) * k, `${h} ${r}`, 1e-9);
+  }
 });

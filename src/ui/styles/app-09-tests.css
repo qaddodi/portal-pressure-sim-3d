@@ -418,6 +418,14 @@
 .pz.short:not(.stack):not(.low) :is(.pz-data, .pz-panel) { --s-cap: calc(var(--t-cap) * var(--ts, 1)); --s-lab: max(12px, calc(var(--t-lab) * var(--ts, 1))); --s-body: calc(var(--t-body) * var(--ts, 1)); --s-val: calc(var(--t-val) * var(--ts, 1)); --s-big: calc(var(--t-big) * var(--ts, 1)); }
 /* (A full-width slide's words keep the teaching card's size and are never zoomed by its fit: the chart under them is what gives way (17 Nov 2026, Mohammad's rule that the teaching body never shrinks;
    the tester: 15.5 px on HVPG 13 to 15, Shunts 15 and 16, Ascites 8 and Varices 10 and 11 at 1440 x 780, 18 px on a card that is not compact). The role size above stays for the rest of the panel and for the data card.) */
+/* The band (owner, 4 Dec 2026, "B: smooth 800 to 900"; docs/approved/type-smooth.md): between 800 and 900 px tall the data card and an instrument's sizes run in a straight line from the compact ones to the wide ones,
+   --wk 0 to 1 (rules2d.ts bandK, the same line the TypeScript reads), so a window resized across 860 never steps. Under 800 the compact rule above, over 900 the wide one in app-04. */
+.pz.band:not(.stack):not(.low) :is(.pz-data, .pz-panel) {
+  --s-cap: calc((var(--t-cap) * (1 - var(--wk)) + clamp(12px, calc(1.733 * var(--pzh)), 21px) * var(--wk)) * var(--ts, 1));
+  --s-lab: max(12px, calc((var(--t-lab) * (1 - var(--wk)) + clamp(14px, calc(2.022 * var(--pzh)), 24.5px) * var(--wk)) * var(--ts, 1)));
+  --s-body: calc((var(--t-body) * (1 - var(--wk)) + clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--wk)) * var(--ts, 1));
+  --s-val: calc((var(--t-val) * (1 - var(--wk)) + clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--wk)) * var(--ts, 1));
+  --s-big: calc((var(--t-big) * (1 - var(--wk)) + clamp(28px, calc(4.622 * var(--pzh)), 56px) * var(--wk)) * var(--ts, 1)); }
 .pz.short:not(.stack):not(.low) .pz-panel > .pz-ph { --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); zoom: 1; }   /* (an instrument card too tall for its room stands tighter top and bottom too, 19 Nov 2026: 22 px more for the picture; the sides keep the words' card's edge) */
 @container (max-width: 300px) { .pz:not(.stack):not(.low) .pz-data.pz-data.pz-data .pz-tool[data-kind="beats"] .pt-head { grid-template-columns: auto minmax(0, 1fr); } .pz:not(.stack):not(.low) .pz-data.pz-data.pz-data .pz-tool[data-kind="beats"] .pt-sev { grid-column: 1 / -1; justify-self: start; } }   /* (a narrow tracing: its status under the HVPG, not over its unit) */
 /* (The Doppler strip's pattern word gives way first, with an ellipsis, so the strip never shrinks its type below three quarters.) */

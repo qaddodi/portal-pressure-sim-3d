@@ -30,6 +30,7 @@
 | Kicker, group title | Inter 600, caps, `--caps-ls` | `--t-cap` | 12 | 12 | 12 |
 
 ## The card ladder (deck cards, data cards, the comparison table): exactly `typeFor()` in `src/ui/layout/device.ts`
+Between 800 and 900 px tall the data card's sizes blend from the compact to the wide ones (docs/approved/type-smooth.md).
 Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 18.2 / 15.6 / 41.6; iPad landscape 46.3 / 19.3 / 13.7 / 14.5 / 30.4; iPad portrait 29.5 / 19.1 / 17.9 / 19.1 / 30.4; iPhone 23.3 / 17.4 / 13.8 / 17.4 / 20.1; iPhone sideways 20 / 13.5 / 12 / 12 / 26. Floors: body 17 floating, 16 stacked, 13 sideways; title at least 1.4x the body; data at least 12.
 
 ## Rejected
