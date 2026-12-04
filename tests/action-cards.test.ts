@@ -17,6 +17,14 @@ const RENAMED: Record<string, string> = { 'Take down shunt': 'Remove shunt', 'Op
 // (3 Dec 2026, owner picks C1 and C2: one term, red wale marks, and site words without hyphens; 2D's words are the old spellings. Only these exact phrases move.)
 const RESPELT: [string, string][] = [['Red wale signs', 'Red wale marks'], ['pre-sinusoidal', 'presinusoidal'], ['post-sinusoidal', 'postsinusoidal']];
 const fx: J = JSON.parse(RESPELT.reduce((s, [a, b]) => s.split(a).join(b), readFileSync('tests/fixtures/actions-2d.json', 'utf8')));
+// (the icon fixes, docs/approved/icons.md, 3 Dec: card 17, surgical shunts and Add shunt draw `shunt`, a bridge joining two veins,
+// where 2D drew the stent; card 9, the sinusoid verb draws `sinusoid` and `explore` is retired; cards 10-11, endoscopy draws
+// `endoscope` and `scope-ring` is retired; card 14, `ffwd` is `jump`; cards 6-7, `arrow-left` is `chev-left`)
+const ICON_FIXES: Record<string, string> = { explore: 'sinusoid', 'scope-ring': 'endoscope', ffwd: 'jump', 'arrow-left': 'chev-left' };
+for (const c of fx.cards) for (const v of c.verbs ?? []) {
+  if (v.id === 'shunt' && v.icon === 'stent') v.icon = 'shunt';
+  else if (v.icon && ICON_FIXES[v.icon]) v.icon = ICON_FIXES[v.icon];
+}
 // (the 3D app took the Inject dye button out on 24 Nov 2026, docs/approved/dye.md: the 2D catalogue's dye verb is not expected)
 for (const c of fx.cards) if (c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'dye');
 // (2 Dec 2026, the X only closes, the UI audit's W5: a remove verb draws its own remove glyph, never the close X 2D drew; docs/approved/buttons.md)
