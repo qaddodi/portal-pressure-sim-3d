@@ -25,6 +25,11 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
 - The dive from the Anatomy into the Lobule: the room now settles with the place (`rig.ts` diveRoomMove, for dives from or to the body), so a lobule room that sits differently from the Anatomy's (the pill moved it 21 px)
   no longer makes the lobule overshoot and creep back.
 
+- The wait ring (his ask, 4 Dec 2026, 11:16 AM ET: "can we add a little loading thing on the stain pill selected one while it's loading? cuz it switches but nothing changes for a bit"; builder's pick of look,
+  not yet seen): the chosen drop wears the app's own wait ring (the spinner of the wait cue and the cards, 1.5 px, turning once in 1.1 s) round it, in the button's padding and out of the flow, so the pill never changes
+  size. Only while the figure waits for that stain's tissue plate (`stain-wait.ts`, written by `lobule3d.ts` stepStain: a stain asked that nothing on screen shows yet). It fades in 0.15 s after the wait starts (a quick
+  stain shows nothing) and fades out as the figure starts to change; the turn pauses as it fades. Reduce Motion: the ring breathes instead of turning (the app's own `pz-spin` rule). Gross never waits. `tests/stain-wait.test.ts`.
+
 ## Rule note (docs/HUMANIZED-DESIGN.md section 0)
 It is a raised control of four parts, the allowed choice look, with a picture before each word. The ban on a coloured dot before words is about status; the drop is a picture of the stain, picked by him. Words stay, so
 colour never carries the choice alone.

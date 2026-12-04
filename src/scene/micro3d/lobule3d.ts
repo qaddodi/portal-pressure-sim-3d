@@ -31,6 +31,7 @@ import { type InkContext, type Seg, inkAt, inkSignature, laneShares, pickStream,
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, stromaUv, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
+import { stainWaiting, setStainWaiting } from '../lobule/stain-wait.ts';
 import { stainGoal, stainSuffix, stepStainState, stainWeights, mixByStain, hnePalette, wallTissueRgb, type StainKind, type StainWeights } from '../lobule/trichrome.ts';
 import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
@@ -959,6 +960,8 @@ export class Lobule3D {
     // (what the screen shows: the strands laid now, crossing to the plate fading in when that plate brings another stain's)
     const rd = this.plateReady, crossing = !!rd && this.crossing, to = crossing ? rd.strandStain : this.strandStain;
     const w = stainWeights(this.strandStain, to, crossing ? (u.mixB!.value as number) : 0);
+    // (the stain pill's wait mark: a stain asked that nothing on screen shows yet, stain-wait.ts)
+    setStainWaiting(stainWaiting(goal, this.strandStain, crossing ? to : null, unseen));
     u.uTri!.value = e; u.uStainRet!.value = w.reticulin; u.uStainTri!.value = w.trichrome;
     // (the neighbouring lobules' tile is painted for the stain asked for at once, and crosses by the amount or the weights: the lobule and its neighbours move together)
     this.hep?.setStain(e, w); this.flat.field.setStain(e, w); this.flat.setStainShown(goal);
@@ -1528,6 +1531,7 @@ export class Lobule3D {
 
   dispose(): void {
     this.disposed = true;
+    setStainWaiting(null);
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
     this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.plates.dispose(); this.detail?.dispose();
