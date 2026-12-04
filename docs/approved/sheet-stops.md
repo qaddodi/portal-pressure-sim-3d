@@ -43,3 +43,9 @@ Tests: `tests/sheet-one-half.test.ts` (every sheet and size), `tests/sheet-deten
 - L-13 the upright iPad's 70 % column is one number in code (`layout/column.ts` COL_SHARE / COL_INSET), equal to `--col-inset`.
 - K-11 a one-stop sheet (Half is Full) takes no grab tap: nothing would move.
 - Tests: tests/ui-review-4dec-sheets.test.ts.
+
+## Full fills the sheet on a phone (4 Dec 2026)
+- His words (iPhone, Ascites at Full): "When this test card goes from semi to full on phone the top section should scale up to fill as much as possible."
+- On an upright phone's Tests sheet at Full (`pane-need.ts` `fillsFull`), the open pane carries `data-fill`. Ascites: the screen takes the free height and the belly and dial grow in it to the screen's height or the width the centred pair leaves (12 px each side), the pair centred (`abdomen.css`, `abFullBelly`). Model: iPhone 18 Pro belly 123 at Half, 195 at Full; Pro Max 166, 230 (width-bound; the screen keeps the rest). IR: the monitor grows taller. Along the circuit, the Doppler and the scope already flex into Full; FibroScan's map is already at the full width.
+- Half, an iPad's sheet, the Mac's card and a phone on its side are unchanged. The belly glides with the sheet's settle as the dial does (a figure, `figure-glide.ts`).
+- Test: `tests/tests-full-fill.test.ts`.
