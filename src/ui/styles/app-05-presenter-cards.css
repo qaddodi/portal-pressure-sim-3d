@@ -23,9 +23,9 @@
 /* Dark: the slide progress line was a 4 px bar of mid grey, the brightest line on a talk in a dark room; quieter ink keeps it readable without pulling the eye (dark sweep, 1 Nov). */
 :root[data-theme="dark"] .pz-prog i { background: color-mix(in srgb, var(--text) 30%, transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .pz-prog i { background: color-mix(in srgb, var(--text) 30%, transparent); } }
-.pz-bar { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px; max-width: calc(100% - 24px); overflow-x: auto; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
+.pz-bar { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px; max-width: calc(100% - 24px); overflow-x: auto; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: auto; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
 /* The presenter bar is the same frosted glass as the data card: quiet controls, a soft accent on Next, no solid blocks. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-bar { --gl-glass: 0; background: var(--glass-tint); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-bar { background: var(--glass-tint); } }
 @media (prefers-reduced-transparency: reduce) { .pz-bar { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 .app.pz-hi .pz-bar { background: color-mix(in srgb, var(--surface) 92%, transparent); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
 .pz-bar .ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border-radius: var(--r-control); transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
@@ -156,7 +156,7 @@
    under them, the biggest drop shaded. The grid letters at the roles' own size times 1.15, as a phone's data card does, not
    the panel's 1.7: at 1.7 the card zoomed itself to half (the title 13.6 px, the subtitles 10.2 px, the readings 27). */
 :is(.pz.stack, .pz.low) .pz-grid { --pk: 1.15; --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk)); --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk)); gap: 6px; }
-:is(.pz.stack, .pz.low) .pz-cell { display: block; padding: 7px 12px 4px; border-radius: var(--r-inner); line-height: 1.25; --ch-cap: var(--s-cap); --ch-lab: var(--s-lab); }
+:is(.pz.stack, .pz.low) .pz-cell { display: block; padding: 7px 12px 4px; border-radius: var(--r-inner); line-height: 1.25; --ch-cap: var(--s-cap); }
 :is(.pz.stack, .pz.low) .pz-cell .pz-cell-k .pz-kick { font-size: var(--s-cap); letter-spacing: var(--caps-ls); }
 :is(.pz.stack, .pz.low) .pz-cell-t { font: 600 var(--s-lab)/1.25 var(--font-display); color: var(--text-2); }
 /* (A phone's row ends in the case's HVPG and PPG as two pills, tinted as the chart's brackets and pills rate them (Mohammad, 23 Oct: "for the phone
@@ -183,10 +183,10 @@
 @media (max-width: 759px) { .pz.low .pz-grid { --pk: 1.15; gap: 4px; } .pz.low .pz-panel > .pz-grid { zoom: max(var(--pz-fit, 1), .87); } .pz.low .pz-cell { padding: 4px 10px 1px; line-height: 1.15; } .pz.low .pz-grid-head > .pz-pstrip { margin: 0 10px; } .pz.low .pz-cell-t { line-height: 1.15; } }   /* (an SE on its side has room only when the rows may step down too, to the same 12 px floor) */
 /* (A cell that turned strip at a large text size: the rows take the strips' own height instead of the card's, and on a
    narrower screen two to a row, so no reading, fall or bracket runs out of its cell or into its neighbour.) */
-.pz.stack .pz-bar { left: auto; right: 21px; top: auto; bottom: calc(21px + var(--pz-sb)); translate: none; max-width: none; height: 38px; gap: 0; padding: 0; overflow: visible; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); transition: opacity var(--d-small) var(--ease); }
+.pz.stack .pz-bar { left: auto; right: 21px; top: auto; bottom: calc(21px + var(--pz-sb)); translate: none; max-width: none; height: 38px; gap: 0; padding: 0; overflow: visible; --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); transition: opacity var(--d-small) var(--ease); }
 .app.pz-hi .pz.stack .pz-bar { --gl-tint: color-mix(in srgb, var(--surface) 92%, transparent); background: var(--gl-tint); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz.stack .pz-bar { --gl-glass: 0; background: var(--glass-tint); } }
-@media (prefers-reduced-transparency: reduce) { .pz.stack .pz-bar { --gl-glass: 0; background: color-mix(in srgb, var(--surface) 96%, transparent); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz.stack .pz-bar { background: var(--glass-tint); } }
+@media (prefers-reduced-transparency: reduce) { .pz.stack .pz-bar { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
 /* (A phone's controls: a small frosted pill fixed at the lower right, like the timeline's folded pill. Its foot is 4 px up and it is
    44 px tall; the words end that much less a line above the bottom, so only their last line meets it (see clearPill). */   /* (as tall as the pill reaches into the words, so its line is the only one it meets) */   /* (in the card's own px: its contents are zoomed by --pz-fit) */   /* (a box keeps its full width and ends above the pill: 8 px on a tablet, the reach's 3 on a phone (presenter.js clearPill); sweep 03 #23) */
 .pz.stack .pz-bar.idle { opacity: 1; pointer-events: auto; transform: none; }

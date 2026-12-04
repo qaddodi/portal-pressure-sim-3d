@@ -22,7 +22,7 @@ html, body { height: 100%; }
 :root { --safe-top: var(--safe-t);
   /* The phone's teaching card and its controls sit above the bottom safe area; installed to the Home Screen on an iPhone (class `iphone-app`, set in src/ui/main.js)
      the card drops to 8 px above the screen's edge instead, its bottom corners concentric with the screen's (iOS gives pages no corner radius: 55 px is the iPhone 14 Pro to 16 size). */
-  --pz-sb: var(--safe-b); --pz-card-br: 18px; --screen-r: 55px; }
+  --pz-sb: var(--safe-b); --pz-card-br: 18px; }
 /* The presenter sizes its type by the screen height; an upright tablet is tall and narrow, so there it follows the width (as tall as a landscape screen of that width), or the words outgrow their column. A phone (< 700 px) keeps its own stack layout. */
 :root { --pzh: 1vh; }
 @media (orientation: portrait) and (min-width: 700px) { :root { --pzh: min(1vh, .75vw); } }
@@ -64,7 +64,7 @@ html.fr :is(.lens-btn, .pz-zbtn, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tb
    anatomy in the part they leave free (see safeInsets in stage.js). */
 :root { --card-head-pad: 12px 8px 8px 16px; }   /* (every panel's head, in #app or in the shell's root: surface/PanelHead.tsx) */
 .app {
-  --panel-w: 360px; --top-h: 56px; --gap: 12px; --top-safe: 64px; --vdock-h: 120px;
+  --gap: 12px; --top-safe: 64px; --vdock-h: 120px;
   /* Fixed to the viewport, like the start screen: iOS 26 keeps a fixed header sharp under the
      status bar but blurs ordinary page content that sits there. */
   position: fixed; inset: 0;

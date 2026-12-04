@@ -153,7 +153,6 @@
 /* The phone's Details, Treat and Tests sheets: their paper (the plate, sheet-move.js) is frosted GPU glass like every card (main.js sheetGlass;
    Mohammad, 2 Nov 2026, "CARDS ARE GLASS"), cut at the sheet's still foot as the sheet's own clip cuts the page. */
 .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl] { background: none; }
-@media (prefers-reduced-transparency: reduce) { .has-plate > .sheet-plate { --gl-glass: 0; } }
 /* (The split readings sheet's two cards likewise, its glass being theirs (presenter.js sheetPanes): their borders, edges and shadows the DOM's.) */
 /* (The HVPG catheter's own readings: their side of the point is in their transform, placed and eased with their glass (stage.js
    cathLabels, cath-pill.js), so a flip glides instead of switching here.) */   /* (--c-ink: the colour of the words; --c stays the trace's, for rings and glows) */   /* (pv: EUS-PPG's portal vein reading) */   /* (ivc: the TIPS gradient's IVC reading) */
@@ -161,7 +160,7 @@
 /* One leaving fades out whole and at once (no entrance pause), its glass and shadow with it; the glass is hidden outright only once
    faded (stage.js siteLeave removes it after). */   /* (a leave takes the step below its entrance, on the leaving curve; stage.js siteLeave waits D_SMALL + slack) */
 /* The FibroScan probe on the skin over the liver; its shear wave eases out into the right lobe and fades. */
-.scan-probe { --scan: var(--fibroscan); /* the orange of the FibroScan card's readout (ORANGE in fibroscan.js) */ position: absolute; left: 0; top: 0; width: 220px; height: 96px; translate: 0 -50%; transition: opacity var(--d-surface) var(--ease); pointer-events: none; }
+.scan-probe { /* the orange of the FibroScan card's readout (ORANGE in fibroscan.js) */ position: absolute; left: 0; top: 0; width: 220px; height: 96px; translate: 0 -50%; transition: opacity var(--d-surface) var(--ease); pointer-events: none; }
 .scan-probe.off { opacity: 0; }   /* (a model only: drawn on the labels' GPU layer, label-gl.js; nothing of it is painted by the page) */   /* (its box, for what keeps clear of it: the baseline at y, centred on x) */   /* (the beam's blur kept as drawn: the waves over it change every frame, it does not) */   /* probe and beam turned 45° about the tip, pointing down-right (steeper beside the screen's left edge: stage.js scanPaint) */   /* the probe's own display: the live stiffness, along its 45° axis */
 .scan-probe :is(.sp-head, .sp-cable) { transition: opacity var(--d-small) var(--ease); }   /* (a card over the probe's body: its waves stay, no stub pokes out from under the card) */   /* (its softness drawn once into the labels' GPU atlas, label-gl.js; no CSS blur) */   /* (the same tap: turning between the two restarts it without a style read) */   /* only the tip vibrates, a little, along the probe's own 45° axis, once a second */
 /* The Doppler probe (dop-probe.js, stage.js dprobePaint), drawn as a scanner marks it: placed at the sample volume, turned toward the probe; the line of sight, the flow axis, the sample volume's bars and the probe are white-lined on a black rim, so they read on every vessel colour and theme. */

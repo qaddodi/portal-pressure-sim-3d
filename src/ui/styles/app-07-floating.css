@@ -299,7 +299,6 @@
 /* A plate gliding to a new size by transform (plate-glide.js): the box's own glass steps aside for the nine pieces, which carry it. */   /* (kept between glides, plate-glide.js platePieces) */
 /* A pill lent a face for its glide (topbar-motion growPill): its own glass steps aside while the face is its child, and returns when the face goes. */
 :has(> .tb-face-lent) { background: transparent !important; box-shadow: none !important; }
-.why-pop { --pg-bg: var(--surface); --pg-shadow: var(--shadow-3); }
 /* (the words' cut: two opposite translates reveal or hide them as the card's height changes, menu.js pvResize; no clip-path) */
 .um-pv-cut, .um-pv-cutin { position: relative; }
 .um-pv.pv-resizing .um-pv-cut { overflow: hidden; }
@@ -587,7 +586,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 #app.sin-focus .zoom-pill .stage-rotate.ib { width: 0; height: 0; margin: -1px; opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 /* (the pill's glass and its other buttons glide to the new size by transform: plate-glide.js glideOnResize, from main.js) */
-.zoom-pill { --pg-border: 0 solid transparent; --pg-shadow: var(--shadow-pill); }
 /* In the tall Instruments card the trace chips wrap instead of scrolling sideways. */
 
 /* Instrument tabs: one slim segmented bar; the chosen instrument is a raised chip. */

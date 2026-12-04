@@ -231,7 +231,7 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 /* The stent's waist bracket (waist-bracket.ts): one path (a line along the stent's curve and two ticks) in the label ink with the labels' halo, its text rewritten when it moves and its opacity eased; it fades with the waist and leaves the same way (visibility waits for the fade). */
 .wb { transform-origin: 0 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
 .wb[data-on] { transition: opacity var(--d-small) var(--ease-arrive), visibility 0s; }
-.wb { --wb-w: 2px; --wb-a: 0.8; }
+.wb { --wb-w: 2px; }
 /* a quiet dimension line that follows the stent: one path (the bracket and its two ticks) in the label ink, slightly heavier than a hairline (Mohammad, 26 Nov), over a wider soft stroke in the halo colour (the
    labels' halo as an svg stroke, not a filter: a drop-shadow on a tiny svg root clipped the bracket away on Safari, Mohammad 26 Nov "no more bracket on the waist?"). The svg is the layer's size, its paths in screen pixels. */
 .wb-curve { inset: 0; width: 100%; height: 100%; overflow: visible; will-change: opacity; }

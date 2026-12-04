@@ -7,9 +7,8 @@ import { legendFor } from '../src/scene/lenses/legend.ts';
 
 test('top sheets end over the dock, from one variable', () => {
   const shell = readFileSync('src/ui/shell/shell.css', 'utf8');
-  assert.match(shell, /--sh-max-h: calc\(100% - var\(--sh-pad-top\) - var\(--bot-occ, 84px\) - 20px\)/);
   for (const f of ['src/ui/shell/shell.css', 'src/ui/history/history.css', 'src/ui/why/why.css']) {
-    const css = readFileSync(f, 'utf8').replace(/--sh-max-h:[^;]*;/, '');
+    const css = readFileSync(f, 'utf8');
     assert.ok(!/- 92px/.test(css), `${f} has a sheet that ends at a fixed foot`);
   }
   // (History, Compare and Why are panels since 27 Nov: the panel shell places every float panel inside one band that ends over the foot, room.ts footHeight; surface/panel-place.ts)

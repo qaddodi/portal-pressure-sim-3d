@@ -48,7 +48,7 @@
 /* Where the side panel covers most of the figure, a scrim behind it closes it on a tap. */
 /* ── Phone (< 768): the figure takes the screen, the readout row under it; the side panel
    (chart | instruments) slides over from the right when the Chart button opens it ─ */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app { --top-h: 52px; --gap: 8px; }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app { --gap: 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .topbar { padding: calc(var(--safe-top) + 8px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .scenario-v { font-size: var(--t-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .top-right { gap: 0; flex: none; margin-left: 0; }
@@ -93,7 +93,7 @@
   .range-wrap, input[type=range] { height: 32px; }
 }
 /* Phone in landscape: the figure fills the screen; the side panel slides over it */
-:where(:root[data-layout="phone-side"]) .app { --top-h: 46px; --gap: 8px; }
+:where(:root[data-layout="phone-side"]) .app { --gap: 8px; }
 :where(:root[data-layout="phone-side"]) .topbar { padding: calc(var(--safe-top) + 6px) calc(var(--safe-r) + 8px) 0 calc(var(--safe-l) + 8px); gap: 6px; }
 :where(:root[data-layout="phone-side"]) .stage-bar.top { height: 44px; padding: 0 8px; }
 :where(:root[data-layout="phone-side"]) .stage-bar.bottom { height: 52px; padding: 0 8px; grid-template-columns: auto minmax(0, 1fr); }
@@ -143,7 +143,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* (17 Nov 2026, Mohammad: the lobule part's card is no longer a fixed 500 px with blank panel under short words: it is as tall as its tallest words so far, card.js, and grows with the card glide.) */
 /* The card is glass, as every card (the plate is drawn by the figure's GPU glass: main.js sheetGlass), on the shelf and on a phone alike. */
 .action-card.has-plate { background: transparent; box-shadow: none; overflow: visible; isolation: isolate; }
-.action-card.has-plate > .sheet-plate { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--surface); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); pointer-events: none; }
+.action-card.has-plate > .sheet-plate { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --gl-tint: var(--glass-tint); background: var(--surface); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); pointer-events: none; }
 /* Its rows, top to bottom, spread over the card's height: the name, the bar, the readings, the controls, the actions. The last structure's
    words fading out over the new ones (.ac-ghost, card.js) are laid out the same and take no taps. */
 .ac-body, .ac-details { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 16px 18px 14px; min-width: 0; overflow: hidden; }

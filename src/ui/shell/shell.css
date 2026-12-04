@@ -6,7 +6,6 @@
 .sh-root { position: fixed; inset: 0; z-index: var(--z-chrome, 20); pointer-events: none; font-family: var(--ui); color: var(--text);
   --sh-pad-top: calc(var(--safe-t, 0px) + var(--m-top-pad)); --sh-pad-x: var(--m-side-pad);
   /* a top sheet ends over the dock and the view pill (2D's --bot-occ, published on the page), never under them: Compare and the Guide ran down to y 760 on a laptop, under the dock and the zoom pill */
-  --sh-max-h: calc(100% - var(--sh-pad-top) - var(--bot-occ, 84px) - 20px);
   /* the right column's one standard width (surface/panel-place.ts stdWidth: 420 px, 38 % of a narrow screen, never under 290; owner, 27 Nov, section 6 question 3): Treat, History,
      Compare and Why read it; Tests keeps its own wider rule (tests/place.ts) */
   --panel-std: clamp(290px, 38vw, 420px); }
@@ -129,7 +128,6 @@
 
 
 /* ════════ the 2D app's chrome, from its stylesheets (every number is in metrics.ts with the rule it comes from) ════════ */
-.sh-root { --sh-shadow-pill: 1px 1px 2px rgb(var(--shadow-rgb, 0 0 0) / 0.08), inset 0 0 0 1px var(--edge); }
 /* (these two element resets weigh nothing, `:where` over the whole selector: `.sh-root button` weighed more than the 2D one-class rules, so it won every tie and stripped `.tb-act` of its padding 0 11px, border, background and its 600 14px font) */
 :where(.sh-root button:not(#app button)) { border: 0; background: transparent; padding: 0; }   /* (inside #app the buttons are 2D's: it resets none of these, its own rules set what they need and the rest is the browser's: .sheet-grab is padding 1px 6px, a 2px border, cursor default) */
 .sh-root :where(.sh-ic) { flex: none; }

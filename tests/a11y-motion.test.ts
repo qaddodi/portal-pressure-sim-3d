@@ -48,7 +48,7 @@ test('tokens.css holds the one block that removes travel under Reduce Motion, an
   assert.equal(blocks.length, 1, 'one block');
   const at = css.indexOf(blocks[0]!);
   const body = css.slice(at, css.indexOf('}', css.indexOf('}', at) + 1));
-  for (const d of ['--rise', '--drop', '--throw', '--rise-x', '--rise-y', '--sheet-rise', '--panel-in']) assert.ok(new RegExp(`${d}:\\s*0px`).test(body), `${d} goes to 0`);
+  for (const d of ['--rise', '--drop', '--rise-x', '--rise-y', '--sheet-rise', '--panel-in']) assert.ok(new RegExp(`${d}:\\s*0px`).test(body), `${d} goes to 0`);
   assert.ok(!/--d-|duration|transition|opacity/.test(body), 'it removes distance and nothing else: every time and fade stays');
 });
 

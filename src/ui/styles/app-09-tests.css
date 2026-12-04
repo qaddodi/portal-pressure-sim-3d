@@ -227,7 +227,7 @@
 .pz.low.low .pz-data.has-tool.has-tool .pz-tool[data-kind="trace"] .chart-box { height: 104px; }
 /* (A phone's Doppler and FibroScan give way when the card is short, but by their pictures: the instrument is not zoomed, so its words
    are drawn at 12 px or more, and the fit shortens the picture's height.) */
-.pz.stack:not(.low) .pz-data.has-tool.has-tool > .pz-tool:is([data-kind="doppler"], [data-kind="fibroscan"]) { --tz: 1; zoom: 1; }
+.pz.stack:not(.low) .pz-data.has-tool.has-tool > .pz-tool:is([data-kind="doppler"], [data-kind="fibroscan"]) { zoom: 1; }
 /* (An instrument card keeps its title centred like every other card: two spacers share the row's room equally, so a title too
    wide to stay centred gives way at both ends.) */
 .pz:is(.stack, .low) .pz-data.has-tool:not(.tool-only) .pz-dh { position: relative; padding-inline: 0; flex-wrap: nowrap; justify-content: center; text-align: center; }

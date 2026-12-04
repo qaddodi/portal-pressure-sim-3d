@@ -51,7 +51,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 .card-meta, .card-head .workspace-live { flex: 0 1 auto; font: 600 var(--t-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
 .card-head .card-close.card-close { flex: none; margin: calc((var(--sp-8) + var(--sp-1) - var(--hit)) / 2) 0; }   /* (its size is the one close's, --hit; the margin keeps the head's 52 px when it is 44 on touch) */
 
-.panel, .treat-card, .instrument-workspace.float-ui { --card-in: slide-from-edge; --card-out: slide-to-edge; --edge-x: 16px; --edge-o: 0; --card-t: var(--d-small); }
+.panel, .treat-card, .instrument-workspace.float-ui { --card-in: slide-from-edge; --edge-x: 16px; --edge-o: 0; --card-t: var(--d-small); }
 .panel { transform: none; transition: opacity var(--d-surface, .42s) var(--ease); }   /* (it had no transition at all, so it snapped to its dim) */
 .treat-card { animation: var(--card-in) var(--card-t) var(--ease); }
 .instrument-workspace.float-ui.entering, .instrument-workspace.float-ui.side.entering { animation: var(--card-in) var(--card-t) var(--ease); }
@@ -59,11 +59,11 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
    patient-chart cards were painted solid, since their plate (the card's paper, .sheet-plate, sheet-move.js) was shown on a phone only. The box
    wears nothing; its plate is drawn by the figure's GPU glass (main.js sheetGlass) and keeps the paper where the canvas cannot take it. */
 :is(.panel, .treat-card, .instrument-workspace.float-ui).has-plate { background: transparent !important; box-shadow: none !important; overflow: visible; isolation: isolate; }
-:is(.panel, .treat-card, .instrument-workspace.float-ui).has-plate > .sheet-plate { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --gl-glass: 1; --gl-tint: var(--glass-tint); background: var(--surface); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); pointer-events: none; }
+:is(.panel, .treat-card, .instrument-workspace.float-ui).has-plate > .sheet-plate { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --gl-tint: var(--glass-tint); background: var(--surface); box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); pointer-events: none; }
 .instrument-workspace.float-ui.has-plate > .sheet-plate { box-shadow: var(--shadow-menu), inset 0 0 0 1px var(--hairline); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card,
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) { --card-in: slide-from-edge; --card-out: slide-to-edge; --edge-x: 0px; --edge-y: 100%; --edge-o: 1; --card-t: var(--d-small); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.float-ui:not(.side) { --card-in: slide-from-edge; --edge-x: 0px; --edge-y: 100%; --edge-o: 1; --card-t: var(--d-small); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card { transform: none; transition: opacity var(--d-surface, .42s) var(--ease); }
 /* A sheet moved by its content (sheet-move.js): its box stands still and wears nothing; its paper and shadow are its plate, the

@@ -121,10 +121,7 @@
    quiet tiles, the lymph made against what the lymphatics can carry and the pressure across the sinusoid wall, each a number and one thin
    gauge the GPU draws; under them the answer in a sentence and one line on what leaked. Every row is one line, so the card keeps one size.
    The sizes are em, from one text size: the card's 12 px at least, drawn so on the screen (the card is not zoomed by the fit). */
-.pz-tool[data-kind="fluid"] .gf { --gs-fs: var(--fs-12); font-size: var(--gs-fs);
-  --gs-lymph: var(--sv-gl-lymph-hi); --gs-slot: color-mix(in srgb, var(--text) 8%, transparent); --gs-bar: .5em; }
-:root[data-theme="dark"] .pz-tool[data-kind="fluid"] .gf { --gs-lymph: color-mix(in srgb, var(--sv-gl-lymph-hi) 55%, var(--surface)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .pz-tool[data-kind="fluid"] .gf { --gs-lymph: color-mix(in srgb, var(--sv-gl-lymph-hi) 55%, var(--surface)); } }
+.pz-tool[data-kind="fluid"] .gf { --gs-fs: var(--fs-12); font-size: var(--gs-fs); }
 .gs { display: flex; flex-direction: column; gap: .3em; min-width: 0; position: relative; color: var(--text-2); font: 500 var(--gs-fs)/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
 .gs[hidden] { display: none; }
 .gs b { color: var(--text); font-weight: 600; }
@@ -398,7 +395,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 
 /* (Card sizing, short phones: --pz-ph, set by presenter.js layout on the stacked data card, is the share of the card's own height cap a picture may take, so a picture is never taller than the card can hold; each picture's height above is min(its own px height times the fit, that room, never under the picture's own minimum).) */
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool > .pz-tool { --pz-chart-h: clamp(190px, 60cqi, 300px); --pz-chart-hh: min(calc(var(--pz-chart-h) * var(--pz-fit, 1)), max(150px, var(--pz-ph, 9999px))); }   /* (One height for every chart on a stacked data card: --pz-chart-h is 0.6 of the card's width, 190 to 300 px, capped by the card's own room --pz-ph; a new chart's box joins the list below. The year chart had none: its 280 px default was zoomed by the fit twice, a squat strip.) */
-.app.presenting .pz.stack:not(.low) .pz-data.has-tool > .pz-tool[data-kind="talk"] { --tz: 1; zoom: 1; }
+.app.presenting .pz.stack:not(.low) .pz-data.has-tool > .pz-tool[data-kind="talk"] { zoom: 1; }
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="talk"] .pz-talk { height: calc(var(--pz-chart-hh) + var(--band-room, 0px) * var(--pz-fit, 1)); min-height: 0; }
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="fibroscan"] [data-box="fibroscan"], .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool .pz-mon > .chart-box, .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="beats"] .pt-box { height: calc(var(--pz-chart-hh) + var(--dop-free, 0px)); }
 .app.presenting .pz.stack:not(.low) .pz-data.has-tool .pz-tool[data-kind="shift"] .pz-shift { height: var(--pz-chart-hh); min-height: 0; }   /* (a phone's: the one chart height, on top of the card) */
