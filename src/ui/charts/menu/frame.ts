@@ -1,16 +1,18 @@
 // The treatment menu as a frame (2D: tool-menu.js build(); looks: chart-looks/time.js 'cv.*', 'time.*' and plot.js, host 'curve': the menu is the curve's card). Every treatment this
-// patient could get is a dot at the PPG it reaches (up) against the liver blood flow it costs (across), sized by the share of portal blood that bypasses the liver and coloured by the
-// PPG's own rating; the ring is the patient as he stands.
+// patient could get is a dot at the PPG it reaches (up) against the share of portal blood it sends past the liver (across), coloured by the PPG's own rating; the ring is the patient as he
+// stands. Every dot is one size and there is no size key (his pick 1, 4 Dec 2026, on the shunted-share mock: the shunt is the axis now, and the liver's total flow barely moves between
+// treatments, so a size could say nothing new; docs/approved/shunt-axis.md).
 // The words are the owner's pick B, "names on the chart" (treatment card mock, 2 Dec 2026): no numbers and no key under the chart. Each name stands in the empty side of the plot
 // beside its cluster with a leader to its dot (dot-labels.ts); two results on one spot are named once, together; the cut-offs are marked on their own axes, the PPG's 12 among the
-// PPG's numbers and the liver's 55 among the liver's, in the warning colour; the shaded panel holds the plot, its numbers and the axis's name. Every width is measured (measure.ts).
+// PPG's numbers and the shunt's 30 (a large shunt, if it falls in the axis) among the shunt's, in the warning colour; the shaded panel holds the plot, its numbers
+// and the axis's name. Every width is measured (measure.ts).
 // A narrow card that cannot fit the full names uses the short ones ("Embolization · DSRS" on an iPhone, owner's pick on the card, 2 Dec). tests/menu-frame.test.ts.
 import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import { fitHeight, type Shape, type Frame, type TextShape } from '../scene.ts';
 import { cutsOf, fmtTick, leftScale, xAxisRow, xDomain } from '../curve/curve-pure.generated.js';
-import { baseName, dotRadius, ratingTok } from './menu-pure.generated.js';
+import { baseName, ratingTok } from './menu-pure.generated.js';
 import { PSG_TARGET } from '../../../engine/hales/portal/pressure-cuts.js';
 import { curveHeight } from '../curve/frame.ts';
 import { columnLabels, groupMarks, midline, nameLines, type LabelLine, type Placed } from '../dot-labels.ts';
@@ -18,29 +20,34 @@ import { columnLabels, groupMarks, midline, nameLines, type LabelLine, type Plac
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 /** One treatment's dot: the model's reading for it, in shown units (menuPoints). */
-export interface MenuDot { id: string; name: string; short: string; ppg: number; liver: number; shunt?: number; stent?: boolean }
-/** The slide's own reading, the ring: its PPG, the liver's flow and the shunt fraction. */
+export interface MenuDot { id: string; name: string; short: string; ppg: number; shunt: number; liver?: number; stent?: boolean }
+/** The slide's own reading, the ring: its PPG and the shunt fraction (0 to 1); the liver's flow is not drawn. */
 export interface MenuBase { ppg?: number | null; liver?: number | null; shunt?: number | null }
 export interface MenuSpec { dots: readonly MenuDot[]; base: MenuBase | null; baseLabel: string; height?: number }
 
 const H = { host: 'curve' };
+/** every dot's radius, in type sizes (one size; the ring is a little larger, 0.45) */
+const DOT_R = 0.42;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-const SIZE_WORDS = 'Dot size: portosystemic shunt fraction', X_NAME = 'Liver blood flow, % of healthy';
-const X_AX = { name: X_NAME, unit: '%', d: 0, k: 'liver' };
+const X_NAME = 'Shunted share of portal blood, %';
+const X_AX = { name: X_NAME, unit: '%', d: 0, k: 'shunt' };
+/** a shunt fraction as the share shown (the tile's own ×100) */
+const pct = (v: number) => v * 100;
 
 /** The chart's geometry for a card w × h px in type f px: the scales from the dots and the ring, the key row, the plot's box and its foot. */
 export function menuGeo(w: number, h: number, f: number, dots: readonly MenuDot[], base: MenuBase | null) {
-  const ys = [...dots.map((d) => d.ppg), base?.ppg].filter(Number.isFinite) as number[], xs = [...dots.map((d) => d.liver), base?.liver].filter(Number.isFinite) as number[];
-  const [x0, x1] = xDomain(xs) as [number, number];
-  // (the key row: the PPG's name at the left edge, what a dot's size means at the right edge, each on a row of its own when the two do not fit side by side)
-  const readW = measure('PPG', f, 600) + measure(', mmHg', f), sizeW = measure(SIZE_WORDS, f), two = readW + 2 * f + sizeW > w;
-  const rowH = 1.5 * f, keyH = (two ? 2 : 1) * rowH;
+  const ys = [...dots.map((d) => d.ppg), base?.ppg].filter(Number.isFinite) as number[];
+  const xs = [...dots.map((d) => pct(d.shunt)), base?.shunt == null ? null : pct(base.shunt)].filter(Number.isFinite) as number[];
+  // (whole numbers on this axis, d 0: a step of 2.5 printed 73, 75, 78, 80 for 72.5, 75, 77.5, 80)
+  const [x0, x1] = xDomain(xs, null, null, 0) as [number, number];
+  // (the key row: the PPG's name at the left edge; no size key since 4 Dec 2026, every dot is one size)
+  const rowH = 1.5 * f, two = false, keyH = rowH;
   const foot = 3.1 * f, py = keyH + 0.2 * f, T = py + 1.3 * f, B = Math.max(T + 3 * f, h - foot - 0.2 * f);
   const most = clamp(Math.floor((B - T) / (1.6 * f)) + 1, 3, 7), sL = leftScale('ppg', ys, most, [12]) as { min: number; max: number; ticks: number[] };
   // (the 12 is the post-TIPS target, never a cut-off before a stent (ruling Q11 A, 3 Dec 2026): it stands among the PPG's numbers only when a treatment on the chart puts a stent in,
   // whose dot is then read against it, ratingTok; the approved look's place and warning colour, docs/approved/treatment-menu.md)
   const pc = dots.some((d) => d.stent) && PSG_TARGET > sL.min && PSG_TARGET < sL.max ? { v: PSG_TARGET, rate: 'hi' } : null;
-  const lc = (cutsOf('liver') as Any[]).find((q) => q.rate === 'hi' && q.v > x0 && q.v < x1) ?? null;
+  const lc = (cutsOf('shunt') as Any[]).find((q) => q.rate === 'hi' && q.v > x0 && q.v < x1) ?? null;
   const tw = Math.max(...sL.ticks.map((v) => measure(fmtTick(v, 0) as string, f)), pc ? measure(String(pc.v), f, 700) : 0);
   const L = Math.ceil(tw + 14), R = Math.floor(w - 10);
   const { xt } = xAxisRow(x0, x1, L, R, w, f, X_AX, Math.max(2, Math.min(7, Math.floor((w - 4 * f) / (3.2 * f))))) as { xt: number[] };
@@ -58,12 +65,11 @@ function drawOnce(spec: MenuSpec, c: ChartCtx, w: number, h: number, f: number, 
   };
   const X = (v: number) => L + (R - L) * (v - x0) / ((x1 - x0) || 1), Y = (v: number) => B - (B - T) * clamp((v - sL.min) / ((sL.max - sL.min) || 1), 0, 1);
 
-  // the key row: the reading at the left, what a dot's size means at the right (or under it)
-  const keyRow: Shape[] = [], kt = lk('time.key.text', {}, 'text-2'), ku = lk('time.key.unit', {}, 'text-3');
+  // the key row: the reading at the left
+  const keyRow: Shape[] = [], kt = lk('time.key.text', {}, 'text-2');
   const k1 = midline(0.75 * f, f);
   say(keyRow, 0, k1, 'PPG', kt);
   say(keyRow, measure('PPG', f, kt.weight ?? 600), k1, ', mmHg', { ...lk('time.key.unit'), size: f });
-  say(keyRow, G.two ? 0 : w, G.two ? midline(2.25 * f, f) : k1, SIZE_WORDS, ku, { anchor: G.two ? 'start' : 'end' });
 
   // the panel: from under the key row to the card's foot, holding the plot, its numbers and the axis's name
   const ph = h - G.py, pr = Math.max(0, Math.min(10, w / 4, ph / 4));
@@ -97,8 +103,8 @@ function drawOnce(spec: MenuSpec, c: ChartCtx, w: number, h: number, f: number, 
   say(axis, (L + R) / 2, B + 2.6 * f, X_NAME, lk('cv.ax'), { anchor: 'middle' });
 
   // the marks: the dots, the larger under the smaller, then the ring (the patient as he stands)
-  const ring = base && Number.isFinite(base.ppg) && Number.isFinite(base.liver) ? { x: X(base.liver as number), y: Y(base.ppg as number), r: Math.max(5, f * 0.45) } : null;
-  const pts = dots.map((d) => ({ d, x: X(d.liver), y: Y(d.ppg), r: dotRadius(d.shunt, f) as number, c: ratingTok(d.ppg, !!d.stent) as string }));
+  const ring = base && Number.isFinite(base.ppg) && Number.isFinite(base.shunt) ? { x: X(pct(base.shunt as number)), y: Y(base.ppg as number), r: Math.max(5, f * 0.45) } : null;
+  const pts = dots.map((d) => ({ d, x: X(pct(d.shunt)), y: Y(d.ppg), r: DOT_R * f, c: ratingTok(d.ppg, !!d.stent) as string }));
   const dotShapes: Shape[] = [...pts].sort((a, b) => b.r - a.r).map((q) => {
     const dl = lk('cv.dot', {}, q.c);
     return { k: 'circle', cx: q.x, cy: q.y, r: q.r, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } } as Shape;
@@ -120,7 +126,9 @@ function drawOnce(spec: MenuSpec, c: ChartCtx, w: number, h: number, f: number, 
     if (p.lead) leads.push({ k: 'line', x1: p.lead[0], y1: p.lead[1], x2: p.lead[2], y2: p.lead[3], pen: stroke(ll) });
   });
 
-  const label = `Treatment menu: PPG against liver blood flow. ${ring ? `${baseLabel} ${Math.round(base!.ppg as number)} mmHg, ${Math.round(base!.liver as number)}%` : ''}${dots.map((d) => `; ${d.name} ${d.ppg.toFixed(1)} mmHg, ${Math.round(d.liver)}%`).join('')}`;
+  const said = (n: string, ppg: number, shunt: number) => `${n} ${ppg.toFixed(1)} mmHg, ${Math.round(pct(shunt))}%`;
+  const ringSaid = ring ? said(baseLabel, base!.ppg as number, base!.shunt as number) : '';
+  const label = `Treatment menu: PPG against the share of portal blood shunted past the liver. ${ringSaid}${dots.map((d) => `; ${said(d.name, d.ppg, d.shunt)}`).join('')}`;
   const frame: Frame = { w, h, shapes: [...panel, ...grid, ...cutShapes, ...keyRow, ...axis, ...leads, ...dotShapes, ...ringShape, ...names], label };
   return { frame, G, ok, placed, groups };
 }

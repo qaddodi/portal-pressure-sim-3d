@@ -15,7 +15,7 @@ const dots = (params: Record<string, unknown>, rows: string[] | null = null): Me
 const PATIENT = { ppg: 14.8, liver: 62, shunt: 0.08 };
 
 export const menuEntry: ChartKind = {
-  kind: 'menu', what: 'Treatment menu: every option for this patient, PPG against the sinusoidal flow it costs (tool: menu)', slides: 4, status: 'done',
+  kind: 'menu', what: 'Treatment menu: every option for this patient, PPG against the share of portal blood it shunts past the liver (tool: menu)', slides: 4, status: 'done',
   specimens: [
     { id: 'full', label: 'Every option for the patient (specimen numbers)', build: (c) => menuFrame({ dots: dots({}), base: PATIENT, baseLabel: baseName({}) as string }, c).frame },
     { id: 'rows', label: 'A chosen few', build: (c) => menuFrame({ dots: dots({}, ['carvedilol', 'tips8']), base: PATIENT, baseLabel: baseName({}) as string }, c).frame },

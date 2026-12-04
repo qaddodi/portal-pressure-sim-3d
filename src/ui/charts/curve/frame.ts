@@ -85,7 +85,7 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
   let x0: number, x1: number;
   if (xk) {
     const xv = [...(ser ? ser.lx.flat() : []), goal?.x, ...dots.flatMap((d) => ls.map((_: unknown, j: number) => dotXY(t, d, j, ls)?.[0]))];
-    [x0, x1] = P.xDomain(xv, t.xFrom, t.xTo);
+    [x0, x1] = P.xDomain(xv, t.xFrom, t.xTo, ax.d);
   } else { const xs = P.curveXs(t).map((x: number) => x * ax.x); x0 = xs[0]; x1 = xs.at(-1)!; }
   const keyRead = false, kvW = 0;
   const keys0 = keyLs.length < 2 || keyLs.reduce((a: number, l: Any) => a + 22 + cw(l.name, f, 1) + 6 + cw(l.unit, f) + kvW, 0) + 2 * f <= w;
@@ -120,7 +120,7 @@ const seg = (a: number[], w?: number): Seg => Object.assign([...a], w == null ? 
 /** The case's value on each line, as the slide's own state gives it (2D: ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
 
 function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean, last: LastTry | null = null): CurveOut {
-  const t = spec.tool, ser = spec.ser, dots = spec.dots ?? [], goal = spec.goal ?? null;
+  const t = spec.tool, ser = spec.ser, dots = [...(spec.dots ?? []), ...(P.tagDots(t, ser) as Any[])], goal = spec.goal ?? null;
   const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt, !!last);
   const { L, R, T, B, sL, sR, ls, ax, xt } = G;
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tokOf(tone) } : {});

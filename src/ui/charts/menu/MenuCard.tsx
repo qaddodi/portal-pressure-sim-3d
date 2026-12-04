@@ -47,7 +47,7 @@ export function MenuCard({ rows, slide, id, height }: { rows?: readonly string[]
   const [label, setLabel] = useState('Treatment menu');
   return (
     <div className="pz-curve pz-menu">
-      <Chart tag="chart:menu" deps={[work, base?.ppg, base?.liver, height]} label={label} build={(c) => { const o = menuFrame({ dots: work?.dots ?? [], base, baseLabel: name, height }, c); setLabel(o.frame.label); return work ? o.frame : waitingFrame(o.frame, c); }} />
+      <Chart tag="chart:menu" deps={[work, base?.ppg, base?.shunt, height]} label={label} build={(c) => { const o = menuFrame({ dots: work?.dots ?? [], base, baseLabel: name, height }, c); setLabel(o.frame.label); return work ? o.frame : waitingFrame(o.frame, c); }} />
     </div>
   );
 }

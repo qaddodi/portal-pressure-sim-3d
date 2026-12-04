@@ -24,6 +24,8 @@ export const tipsSpecimen = (c: ChartCtx): Frame => {
   return curveFrame({ tool: t, ser, goal: goalOf(t, ser, { fp, params }) }, c).frame;
 };
 
+/** The stent-width talks' curve (circuit tips, encephalopathy relation, tips-complete diameter): the shunted share across, each width named on its dot (docs/approved/shunt-axis.md). */
+export const STENT_TOOL: CurveTool = { ...TIPS_TOOL, x: 'shunt', pointTag: 'mm' };
 export const AGAINST_TOOL: CurveTool = { kind: 'curve', param: 'splanchnicTone', from: 0.6, to: 1.4, step: 0.1, lines: ['hvpg'], against: [{ label: 'Carvedilol', params: { drugs: { carvedilol: true } }, own: 'No drug' }] };
 export const againstSpecimen = (c: ChartCtx): Frame => {
   const t = AGAINST_TOOL, ser = P.curveSeries(t, sweepStates(t, (x, h) => ({ hvpg: 6 + (x - 0.6) * 13 - (h ? 1.6 + (x - 0.6) * 2.4 : 0) })));

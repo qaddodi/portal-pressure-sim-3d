@@ -16,7 +16,7 @@ import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
-import { amendInstruments } from './overlay/instruments.ts';
+import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
 import { amendLobule } from './overlay/lobule.ts';
 import { expandTalksIn } from './talk-links.ts';
 
@@ -72,7 +72,7 @@ export function withOverlay(cIn: CopiedDeck, cut = true): CopiedDeck {
   // (the controls' changes, for every deck: decks/overlay/controls.ts)
   // (and the pressure ladder in place of side-by-side station tiles: decks/overlay/ladder.ts; then a tiles-only card's instrument, by slide: decks/overlay/instruments.ts;
   // then the lobule strip on the slides that cross the lobule: decks/overlay/lobule.ts)
-  const c = amendLobule(amendInstruments(amendLadder(amendControls(c1))));
+  const c = amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1)))));
   const mine = Object.entries(OVERLAY).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return cut ? amendSplitPages(c) : c;
   const ids = new Set(c.slides.map((s) => s.id));

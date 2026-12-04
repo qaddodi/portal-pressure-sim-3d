@@ -131,12 +131,12 @@ export function curveSeries(t, states) {
   if (!xk) return { xs: curveXs(t).map((x) => x * ax.x), ys: yss };
   const xm = lineMeta(xk), own = part(0).map((s) => valOf(s, xm));
   const lxs = yss.map((_, j) => (ags.length ? (j && !ags[j - 1].pair ? part(j).map((s) => valOf(s, xm)) : own) : own));
-  const lx = [], ys = [];
+  const lx = [], ys = [], tags = [], pv = curveXs(t);
   yss.forEach((yv, j) => {
-    const pts = yv.map((y, i) => [lxs[j][i], y]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
-    lx.push(pts.map((p) => p[0])); ys.push(pts.map((p) => p[1]));
+    const pts = yv.map((y, i) => [lxs[j][i], y, pv[i]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
+    lx.push(pts.map((p) => p[0])); ys.push(pts.map((p) => p[1])); tags.push(pts.map((p) => p[2]));
   });
-  return { xs: lx[0], ys, lx };
+  return { xs: lx[0], ys, lx, ...(t.pointTag && !Array.isArray(t.points) ? { tags } : null) };
 }
 
 // ── Scales ──
@@ -204,9 +204,17 @@ export function rightScale(vals, n) {
   }
 }
 /** The x axis's ticks: its two ends and nice steps between, at most `most` of them. */
-export function xTicks(a, b, most = 6) {
+/** A nice step that is a whole number (at least 1), for an axis printed in whole numbers (d 0): the 2.5 step printed 72.5, 75, 77.5, 80 as 73, 75, 78, 80 (4 Dec 2026, the shunted-share axis). */
+/** @param {number} raw @param {number|null} [d] */
+export function wholeStep(raw, d = null) {
+  let s = niceStep(raw);
+  if (d === 0) { s = Math.max(1, s); while (Math.abs(s - Math.round(s)) > 1e-9) s = niceStep(s * 1.01); }
+  return s;
+}
+/** @param {number} a @param {number} b @param {number} [most] @param {number|null} [d] */
+export function xTicks(a, b, most = 6, d = null) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
-  for (let step = niceStep((hi - lo) / Math.max(1, most - 1)); ; step = niceStep(step * 1.01)) {
+  for (let step = wholeStep((hi - lo) / Math.max(1, most - 1), d); ; step = wholeStep(step * 1.01, d)) {
     const t = []; for (let x = Math.ceil(lo / step - 1e-9) * step; x <= hi + 1e-9; x += step) t.push(+x.toPrecision(8));
     if (t.length <= most) return t;
   }
@@ -222,7 +230,7 @@ const holds = (name, unit) => new RegExp(`(^|[^A-Za-z])${unit.replace(/[.*+?^${}
 export const xAxisName = (ax) => (ax.unit && ax.unit !== '×' && !holds(ax.name, ax.unit) ? `${ax.name}, ${ax.unit}` : ax.name);
 /** An axis named by an abbreviation is written out as the app defines it ("HVPG (wedged − free), mmHg"), so the axis reads plainly to
  *  anyone: the x axis's meta with its words spelled out (the same object when there is nothing to add). */
-const X_SPELT = { hvpg: 'HVPG (wedged − free)', ppg: 'PPG (PV − IVC)' };
+const X_SPELT = { hvpg: 'HVPG (wedged − free)', ppg: 'PPG (PV − IVC)', shunt: 'Shunted share of portal blood' };
 export const spellAxis = (ax) => (X_SPELT[ax.k] ? { ...ax, name: X_SPELT[ax.k] } : ax);
 /** The name a cut-off on the x reading goes by on the chart, or '': the HVPG 10 line is the CSPH line ("CSPH ≥10"). */
 /** What an unnamed cut-off line of a reading marks, in the app's own words ("High >10"), or '' for the reading's name and number: the portal vein
@@ -245,7 +253,7 @@ export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false) {
     return best ? (best[0] + best[1]) / 2 : null;
   };
   for (let m = most; m >= 3; m--) {
-    const ts = xTicks(x0, x1, m);
+    const ts = xTicks(x0, x1, m, ax.d);
     if (ts.length < 3) continue;
     const nameAt = nameIn(ts);
     if (nameAt != null) return { xt: ts, nameAt };
@@ -253,7 +261,7 @@ export function xAxisRow(x0, x1, L, R, w, f, ax, most, last = false) {
   // (the last try of a crowded chart, curve/frame.ts LAST_NEAR: the two ends and a whole-number middle, 0, 30, 60, where no nice step leaves the name room)
   const mid = (x0 + x1) / 2, ends = [x0, mid, x1], endsAt = last && Number.isInteger(mid) ? nameIn(ends) : null;
   if (endsAt != null) return { xt: ends, nameAt: endsAt };
-  return { xt: xTicks(x0, x1, most), nameAt: null };
+  return { xt: xTicks(x0, x1, most, ax.d), nameAt: null };
 }
 
 // ── Where words go: clear of the lines, the cut-offs, the axes and each other ──
@@ -461,11 +469,12 @@ export function curveAt(ser, x) {
 
 /** An x axis round a reading's values: nice numbers just outside them, about five steps (from zero for a reading that is never
  *  below it, when zero lies within a third of the range again). from/to (shown units) set either end. */
-export function xDomain(vals, from = null, to = null) {
+/** @param {number[]} vals @param {number|null} [from] @param {number|null} [to] @param {number|null} [d] */
+export function xDomain(vals, from = null, to = null, d = null) {
   const v = vals.filter(Number.isFinite);
   let a = v.length ? Math.min(...v) : 0, b = v.length ? Math.max(...v) : 1;
   if (b - a < 1e-6) { a -= 1; b += 1; }
-  const step = niceStep((b - a) / 5);
+  const step = wholeStep((b - a) / 5, d);
   let lo = Math.floor(a / step + 1e-9) * step, hi = Math.ceil(b / step - 1e-9) * step;
   if (a >= 0 && lo > 0 && lo <= (hi - lo) / 3 + 1e-9) lo = 0;
   return [Number.isFinite(+from) && from !== null ? +from : +lo.toPrecision(8), Number.isFinite(+to) && to !== null ? +to : +hi.toPrecision(8)];
@@ -494,6 +503,18 @@ export function zoneEdge(z, x0, x1) {
   return xs.map((x) => [x, yAt(x)]);
 }
 /** The other states shown as points: each { slide } or { preset, params?, presetDays?, days? } with its name. */
+/** A curve over a setting drawn against a reading (x) that names each step on its own dot ("8 mm"): `pointTag` is the setting's unit. Each is a dot at that step's reading on every
+ *  line, made from the series itself (a step has no state of its own to fetch), so the stent width, off the axis once the shunted share is across, is still read on the chart. */
+export function tagDots(t, ser) {
+  const xk = xKeyOf(t);
+  if (!xk || !t.pointTag || !ser?.tags?.[0]) return [];
+  const ls = curveLines(t).map(lineMeta), xm = lineMeta(xk);
+  return ser.tags[0].map((v, i) => {
+    const fp = { [xk]: ser.lx[0][i] / xm.x };
+    ls.forEach((l, j) => { const k = ser.tags[j].indexOf(v); if (k >= 0) fp[l.k] = ser.ys[j][k] / l.x; });
+    return { name: `${fmt(v, 0)} ${t.pointTag}`, fp, tag: true };
+  });
+}
 export const dotsOf = (t) => (xKeyOf(t) ? [].concat(t.dots || []).filter((d) => d && (typeof d.slide === 'string' || typeof d.preset === 'string')).slice(0, 8) : []);
 /** The dots joined by a faint line, as lists of indices into dotsOf(t), in order: every dot with `walk: true` on the chart, else
  *  the dots that share a `walk` name (each name its own patient's visits). A walk of one dot draws nothing. */

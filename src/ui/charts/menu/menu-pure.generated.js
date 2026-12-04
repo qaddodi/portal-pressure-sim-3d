@@ -37,16 +37,14 @@ export function menuOptions(params, rows = null) {
 export const baseName = (params) => (MENU.some((m) => m.has(params || {})) ? 'As now' : 'No treatment');
 /** The steps for ctx.run: each treatment its own change from the slide's state (every step starts again from it). */
 export const menuSteps = (opts) => opts.map((m) => ({ params: m.patch, restart: true }));
-/** The dots, in shown units, from the run's states: [{ id, name, short, ppg, liver, shunt }] (a treatment the model gave no reading for left out). */
+/** The dots, in shown units, from the run's states: [{ id, name, short, ppg, shunt, liver }] (a treatment the model gave no reading for left out). */
 export function menuPoints(opts, outs) {
   if (!Array.isArray(outs) || outs.length !== opts.length) return null;
   // (stent: the treatment puts in a shunt the gradient is then read across, so its dot is rated on the post-TIPS target: ratingTok)
   return opts.map((m, i) => ({ id: m.id, name: m.name, short: m.short || m.name, ppg: outs[i]?.fp?.ppg, liver: outs[i]?.fp?.liver, shunt: outs[i]?.fp?.shunt, stent: hvpgBesideShunt(m.patch) }))
-    .filter((q) => Number.isFinite(q.ppg) && Number.isFinite(q.liver));
+    .filter((q) => Number.isFinite(q.ppg) && Number.isFinite(q.shunt));
 }
 /** The PPG's rating colour token for a dot ('ok', 'caution', 'danger'), from the app's own cut-offs. Across a stent the gradient is the PSG, on its post-TIPS target (under 12);
  *  before one the PPG is red from 10 on the engine's PPG_CUTS (4 Dec), never on the 12 (his ruling Q11 A, 3 Dec 2026). */
 export const ratingTok = (ppg, stent = false) => (stent ? psgSev(ppg) : SEV_OF_RATE[RATE.ppg(ppg, {})[0]] || 'ok');
-/** A dot's radius for the share of portal blood that bypasses the liver (0 to 1), in px at type size f. */
-export const dotRadius = (shunt, f) => f * (0.26 + 0.3 * clamp(Number.isFinite(shunt) ? shunt : 0, 0, 1));
 // (The chart's geometry and its names are frame.ts's: menuGeo and dot-labels.ts, measured, 2 Dec. The numbered key under the chart is gone: owner's pick B.)

@@ -117,3 +117,12 @@ export function amendInstruments(deck: CopiedDeck): CopiedDeck {
     }),
   };
 }
+
+/** The deck with every curve over a stent's width (`tips.d`, `dips.d`) drawn against the shunted share of portal blood, each width named on its dot
+ *  (Mohammad, 4 Dec 2026, docs/approved/shunt-axis.md). By the tool's own setting,
+ *  so a stent-width curve in any talk gets it, never a list of slides (a copy; the loaded module is never changed; laid on twice it changes nothing). */
+export function amendStentCurves(deck: CopiedDeck): CopiedDeck {
+  const stent = (s: CopiedSlide) => { const t = s.tool as Tool | undefined; return !!t && t.kind === 'curve' && /^(tips|dips)\.d$/.test(String(t.param)) && t.x !== 'shunt'; };
+  if (!deck.slides.some(stent)) return deck;
+  return { ...deck, slides: deck.slides.map((s): CopiedSlide => (stent(s) ? ({ ...s, tool: { ...(s.tool as Tool), x: 'shunt', pointTag: 'mm' } } as CopiedSlide) : s)) };
+}
