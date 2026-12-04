@@ -12,7 +12,7 @@ export const PROFILE_PATHS = [
 export const SHORT = {
   AO: 'Aorta', HA: 'Hepatic artery', INT: 'Bowel', COL: 'Colon', SPL: 'Spleen', STO: 'Stomach', SMV: 'SMV', IMV: 'IMV', SV: 'Splenic vein',
   LGV: 'Left gastric vein', CONF: 'Portal vein', PVH: 'Hilar portal vein', RPV: 'Right portal vein', LPV: 'Left portal vein', VAR: 'Varices', GV: 'Fundal varices',
-  SIN_R: 'Right sinusoids', SIN_L: 'Left sinusoids', CV_R: 'Right central vein', CV_L: 'Left central vein', W_R: 'Right wedge', W_M: 'Middle wedge', W_L: 'Left wedge',
+  SIN_R: 'Sinusoids', SIN_L: 'Sinusoids', CV_R: 'Right central vein', CV_L: 'Left central vein', W_R: 'Right wedge', W_M: 'Middle wedge', W_L: 'Left wedge',
   RHV: 'Right hepatic vein', MHV: 'Middle hepatic vein', LHV: 'Left hepatic vein', IVCI: 'Lower IVC', IVCS: 'IVC', RA: 'Right atrium', SVC: 'SVC', AZY: 'Azygos', UPPV: 'Upper body',
   LOWV: 'Lower body', ILI: 'Iliac vein', EPI: 'Umbilicus', KID_L: 'Left kidney', KID_R: 'Right kidney', LRV: 'Left renal vein', RRV: 'Right renal vein',
 };

@@ -157,6 +157,12 @@ export function bedStats(e: Edge, f: EngineFrame): { q: number; dp: number; r: n
   const k = EI[e.id]!, PF = pf(f), q = Math.abs(qf(f)[k]!) * 0.06, dp = PF[NI[e.from]!]! - PF[NI[e.to]!]!;
   return { q, dp, r: q > 0.005 ? dp / q : null };
 }
+/** The sinusoids as one bed (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure"): both lobes' beds side by side, their flows added and their resistances in parallel. */
+export function sinusoidStats(f: EngineFrame): { q: number; r: number | null } {
+  const beds = [...SIN_EDGES].map((id) => bedStats(edgeAt(id), f)), q = beds.reduce((s, b) => s + b.q, 0);
+  const rs = beds.map((b) => b.r).filter((r): r is number => r != null && r > 0);
+  return { q, r: rs.length ? 1 / rs.reduce((s, r) => s + 1 / r, 0) : null };
+}
 
 // ── the direction word at a card's corner ──
 export const ST = {

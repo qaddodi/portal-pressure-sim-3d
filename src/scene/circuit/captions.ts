@@ -120,7 +120,7 @@ function bandSpan(ctx: CapCtx, x0: number, x1: number): { lo: number; hi: number
 }
 
 
-/** A station's name in its next shorter form when 2D gave it none: its side word as a letter ("Left sinusoids" to "L sinusoids"). */
+/** A station's name in its next shorter form when 2D gave it none: its side word as a letter ("Left central vein" to "L central vein"). */
 export function compactName(name: string): string | null {
   const m = /^(Left|Right|Middle) (.+)$/.exec(name);
   return m ? `${m[1]![0]} ${m[2]}` : null;
@@ -139,7 +139,8 @@ export const LIVER_OPEN_SCALE = 0.7;
 export const liverOpenAt = (scale: number, handZoom: number, pickedLiver: boolean): boolean => scale >= LIVER_OPEN_SCALE || handZoom >= 1.9 || pickedLiver;
 function shows(id: string, ctx: CapCtx): boolean {
   const k = CIRCUIT_LABELS[id];
-  if (!k) return false;
+  // (a station the names table gives no name is never captioned: the left sinusoids are named with the right as one "Sinusoids", Mohammad 4 Dec, "sinusoids are sinusoids for pressure")
+  if (!k || !SHORT[id]) return false;
   if (ctx.must.has(id)) return true;
   if (!ctx.stationOn(id)) return false;
   if (LIVER_INNER.includes(id) && id !== 'HA' && !ctx.liverOpen) return false;
@@ -220,7 +221,7 @@ export function buildCaptions(ctx: CapCtx): Built {
     // widest caption on the map, and it stood on the vessel.)
     const val = id !== 'HA';
     const full = mk(name, val), forms = [full], formMeta = [{ name, value: val }];
-    // (a name with no abbreviation of its own is shortened before it is given up: "Left sinusoids 7.3" beside the right one's on a phone stood as a bare "7.3", Mohammad 20 Nov)
+    // (a name with no abbreviation of its own is shortened before it is given up: a side-named station beside its pair on a phone stood as a bare "7.3", Mohammad 20 Nov)
     const short = abbr && abbr !== name ? abbr : compactName(name);
     if (short && short !== name) { forms.push(mk(short, val)); formMeta.push({ name: short, value: val }); }
     // (No form is a number alone: "5.8" with no name says nothing, and Mohammad had it reported once already, 20 Nov. A station with no room for its shortest name is left to its dot, as 2D leaves it:

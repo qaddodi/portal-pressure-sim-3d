@@ -1310,14 +1310,7 @@ export const UI = {
    },
    {
     "group": "Go to",
-    "title": "Sinusoids (right)",
-    "kw": "select vessel",
-    "num": null,
-    "hint": ""
-   },
-   {
-    "group": "Go to",
-    "title": "Sinusoids (left)",
+    "title": "Sinusoids",
     "kw": "select vessel",
     "num": null,
     "hint": ""

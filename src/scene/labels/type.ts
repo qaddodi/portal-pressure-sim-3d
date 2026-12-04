@@ -74,9 +74,9 @@ export function boxSize(runs: readonly Run[], vp: Vp, measure: Measure, organ = 
 /** Where the baseline stands from the top of a label's box (the 2D app writes text at 0.78 of its line). `above` is the height of the line or lines a two-line name stands on top of (nameAbove): the baseline is the last line's. */
 export const baselineAt = (boxH: number, padY: number, above = 0): number => padY + above + LS.BASELINE * (boxH - padY * 2 - above);
 
-/** Names that may take two lines where one line has no room (Mohammad, 25 Nov, "Yes" to the coordinator's question: the right sinusoids' name, 120 px wide with its dot 90 px from the phone's edge, had no place at a closer Zoom fit). The first line
- *  stands over the second, which carries the reading: "Right" over "sinusoids 7.0". */
-export const TWO_LINES: Readonly<Record<string, string>> = { 'Right sinusoids': 'Right\nsinusoids' };
+/** Names that may take two lines where one line has no room: the first line stands over the second, which carries the reading. Empty since 4 Dec: the one name it held, "Right sinusoids"
+ *  (Mohammad, 25 Nov, "Yes": "Right" over "sinusoids 7.0"), is "Sinusoids" now, one word (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure"; docs/approved/key-station-labels.md). */
+export const TWO_LINES: Readonly<Record<string, string>> = {};
 /** How high the lines above a name's last line stand at this screen (px): one line of the name at the 2D line height for each. */
 export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 1) * fontPx(LS.NAME.size, vp) * LS.LINE_H;
 /** The number of lines a form's words are written on. */

@@ -44,8 +44,8 @@ const BASE_NODES = [
   ['VAR', 'Esophageal varices', 6.5, 0.08, 'eso', 'varix'],
   ['GV', 'Gastric fundal varices', 8.2, 0.08, 'gas', 'varix'],
 
-  ['SIN_R', 'Sinusoids, right lobe (inlet)', 7.0, 6, 'none', 'liver'],
-  ['SIN_L', 'Sinusoids, left lobe (inlet)', 7.0, 4, 'none', 'liver'],
+  ['SIN_R', 'Sinusoids (inlet)', 7.0, 6, 'none', 'liver'],
+  ['SIN_L', 'Sinusoids (inlet)', 7.0, 4, 'none', 'liver'],
   ['CV_R', 'Central veins, right lobe', 4.8, 2, 'none', 'liver'],
   ['CV_L', 'Central veins, left lobe', 4.8, 1.5, 'none', 'liver'],
   ['W_R', 'Wedge compartment (RHV)', 4.9, 0.3, 'none', 'wedge'],
@@ -127,8 +127,8 @@ const BASE_EDGES = [
   // Liver microcirculation
   { id: 'PRE_R', from: 'RPV', to: 'SIN_R', Q: 11.0, kind: 'liver', lobe: 'R', zone: 'pre', d: 6, label: 'Portal venules (right)' },
   { id: 'PRE_L', from: 'LPV', to: 'SIN_L', Q: 7.3, kind: 'liver', lobe: 'L', zone: 'pre', d: 6, label: 'Portal venules (left)' },
-  { id: 'SIN_RR', from: 'SIN_R', to: 'CV_R', Q: 15.0, kind: 'liver', lobe: 'R', zone: 'sin', d: 6, label: 'Sinusoids (right)' },
-  { id: 'SIN_LL', from: 'SIN_L', to: 'CV_L', Q: 10.0, kind: 'liver', lobe: 'L', zone: 'sin', d: 6, label: 'Sinusoids (left)' },
+  { id: 'SIN_RR', from: 'SIN_R', to: 'CV_R', Q: 15.0, kind: 'liver', lobe: 'R', zone: 'sin', d: 6, label: 'Sinusoids' },
+  { id: 'SIN_LL', from: 'SIN_L', to: 'CV_L', Q: 10.0, kind: 'liver', lobe: 'L', zone: 'sin', d: 6, label: 'Sinusoids' },
   { id: 'SIN_RL', from: 'SIN_R', to: 'SIN_L', R: 0.5, kind: 'liver', lobe: 'X', zone: 'inter', d: 3, label: 'Inter-lobar sinusoids' },
   { id: 'POST_R_RHV', from: 'CV_R', to: 'RHV', Q: 9.0, kind: 'liver', lobe: 'R', zone: 'post', d: 6, label: 'Central veins → RHV' },
   { id: 'POST_R_MHV', from: 'CV_R', to: 'MHV', Q: 5.2, kind: 'liver', lobe: 'R', zone: 'post', d: 5, label: 'Central veins → MHV (right)' },

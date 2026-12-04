@@ -518,13 +518,15 @@ test('the station dots are 2D\'s metro stops: a ring in the text\'s colour (ligh
   assert.match(sceneSource(), /this\.mapLayer\.setScale\(this\.mapScale\(\)\)/);
 });
 
-test('a station name with no abbreviation of its own is shortened before its reading stands alone ("Left sinusoids" to "L sinusoids")', async () => {
+test('a station name with no abbreviation of its own is shortened before its reading stands alone ("Left central vein" to "L central vein"); the sinusoids are one "Sinusoids" (4 Dec)', async () => {
   const { compactName } = await import('../src/scene/circuit/captions.ts');
   assert.equal(compactName('Left sinusoids'), 'L sinusoids'); assert.equal(compactName('Right hepatic vein'), 'R hepatic vein'); assert.equal(compactName('Middle hepatic vein'), 'M hepatic vein');
   assert.equal(compactName('Azygos'), null); assert.equal(compactName('Portal vein'), null);
   const b = buildCaptions(fakeCtx({ zoomed: true, liverOpen: true }));
-  const l = b.items.find((i) => i.id === 'SIN_L')!, m = b.meta.get('SIN_L')!;
-  assert.deepEqual(m.forms.map((f) => f.name), ['Left sinusoids', 'L sinusoids'], 'no form is a reading alone (65878f1a: 2D leaves a name with no room to its dot)');
+  assert.ok(!b.meta.has('SIN_L'), 'the left bed has no caption of its own: the sinusoids are named once (Mohammad, 4 Dec)');
+  assert.equal(b.meta.get('SIN_R')!.forms[0]!.name, 'Sinusoids');
+  const l = b.items.find((i) => i.id === 'CV_L')!, m = b.meta.get('CV_L')!;
+  assert.deepEqual(m.forms.map((f) => f.name), ['Left central vein', 'L central vein'], 'no form is a reading alone (65878f1a: 2D leaves a name with no room to its dot)');
   assert.ok(l.forms[1]!.w < l.forms[0]!.w, 'each form is narrower than the last');
   assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], '2D\'s own abbreviation is kept');
 });
@@ -564,5 +566,6 @@ test('the liver opens by the map\'s size on the screen: a Mac or an iPad beside 
   assert.equal(liverOpenAt(0.2, 1, true), true, 'a liver vessel picked');
   assert.ok(LIVER_OPEN_SCALE <= 0.73);
   const open = buildCaptions(fakeCtx({ liverOpen: true }));
-  for (const id of ['SIN_R', 'SIN_L']) assert.ok(open.items.some((it) => it.id === id), id);
+  // (the sinusoids are named once, "Sinusoids", on the right bed's station: Mohammad, 4 Dec)
+  assert.ok(open.items.some((it) => it.id === 'SIN_R'), 'SIN_R'); assert.ok(!open.items.some((it) => it.id === 'SIN_L'), 'no second sinusoids name');
 });

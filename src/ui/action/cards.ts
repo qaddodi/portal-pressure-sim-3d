@@ -16,7 +16,7 @@ import type { ViewId } from '../shell/views.ts';
 import type { Sel } from './selection.ts';
 
 import type { Params } from './params.ts';
-import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, bedStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
+import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
 import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { useScope } from '../tests/endo/scope-state.ts';
@@ -64,7 +64,7 @@ const NODE_SEL: Record<string, [string, string]> = {
   CONF: ['edge', 'PV_TRUNK'], PVH: ['edge', 'PV_TRUNK'], SV: ['edge', 'SV_CONF'], SMV: ['edge', 'SMV_CONF'], IMV: ['edge', 'V_IMV'], LGV: ['edge', 'LGV_CONF'],
   RPV: ['edge', 'PVH_R'], LPV: ['edge', 'PVH_L'], RHV: ['edge', 'RHV_IVC'], MHV: ['edge', 'MHV_IVC'], LHV: ['edge', 'LHV_IVC'], IVCS: ['edge', 'IVCS_RA'], IVCI: ['edge', 'IVC_IS'],
   SVC: ['edge', 'SVC_RA'], AZY: ['edge', 'AZY_SVC'], ILI: ['edge', 'ILI_IVC'], LRV: ['edge', 'LRV_IVC'], KID_L: ['edge', 'V_KID_L'], COL: ['edge', 'V_COL'], INT: ['edge', 'V_INT'],
-  SIN_R: ['edge', 'SIN_RR'], SIN_L: ['edge', 'SIN_LL'], CV_R: ['organ', 'liver'], CV_L: ['organ', 'liver'], HA: ['edge', 'A_HEP'],
+  SIN_R: ['edge', 'SIN_RR'], SIN_L: ['edge', 'SIN_RR'], CV_R: ['organ', 'liver'], CV_L: ['organ', 'liver'], HA: ['edge', 'A_HEP'],
   RA: ['organ', 'heart'], VAR: ['organ', 'varices'], GV: ['organ', 'gastric'], STO: ['organ', 'gastric'], SPL: ['organ', 'spleen'], EPI: ['organ', 'abdomen'],
 };
 const edges = EDGES as Edge[];
@@ -75,6 +75,8 @@ const NORM_EDGE = new Map<string, Sel>();
 for (const e of edges) {
   // A central vein that runs into a hepatic vein is that hepatic vein to the eye; the liver's other micro-vessels are the liver; the drawn sinusoids are a vessel of their own.
   if (POST_TO_HV[e.id]) NORM_EDGE.set(e.id, { type: 'edge', id: POST_TO_HV[e.id]! });
+  // The left lobe's sinusoids are the sinusoids: one card, one reading (Mohammad, 4 Dec).
+  else if (e.id === 'SIN_LL') NORM_EDGE.set(e.id, { type: 'edge', id: 'SIN_RR' });
   // A piece of a split vein is that vein: its card writes the key the engine reads (thrombus, stenosis, stent), so the clot lies along the whole vein.
   else if (partOf(e.id) !== e.id && EI[partOf(e.id)] !== undefined) NORM_EDGE.set(e.id, { type: 'edge', id: partOf(e.id) });
   else if (e.kind === 'liver' && !SIN_EDGES.has(e.id)) NORM_EDGE.set(e.id, { type: 'organ', id: 'liver', lobe: e.lobe === 'L' ? 'L' : e.lobe === 'R' ? 'R' : null, zone: e.zone });
@@ -181,10 +183,11 @@ function edgeCard(e: Edge): Card {
     }
     verbs.push(doppler);
   } else if (SIN_EDGES.has(id)) {
-    // Each side's sinusoids: their own card, read at the station, with the liver's cirrhosis and its lobule.
+    // The sinusoids: one card for both lobes' beds (either bed opens it), read at the station, with the liver's cirrhosis and its lobule; its flow and resistance are the two beds as one
+    // (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure").
     kicker = 'Liver microcirculation';
-    verbs.push(read('L/min', ({ f }) => flowNum(bedStats(e, f).q)));
-    verbs.push(read('mmHg·min/L', ({ f }) => { const r = bedStats(e, f).r; return r == null ? '—' : fmt(r, 1); }));
+    verbs.push(read('L/min', ({ f }) => flowNum(sinusoidStats(f).q)));
+    verbs.push(read('mmHg·min/L', ({ f }) => { const r = sinusoidStats(f).r; return r == null ? '—' : fmt(r, 1); }));
     verbs.push(...liverVerbs());
   } else {
     kicker = portalSide ? 'Vein · portal system' : 'Vein · systemic';

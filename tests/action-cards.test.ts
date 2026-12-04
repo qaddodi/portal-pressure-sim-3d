@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { partOf } from '../src/engine/hales/portal/topology.js';
 import { cardFor, normalizeSel, type Card, type Verb } from '../src/ui/action/cards.ts';
 import type { Env } from '../src/ui/action/read.ts';
-import { EI, SPAN_HVPG } from '../src/ui/action/read.ts';
+import { EI, NI, SPAN_HVPG, flowNum } from '../src/ui/action/read.ts';
+import { fmt } from '../src/ui/charts/fmt.ts';
 import { stentedBy, PSG } from '../src/engine/hv-flag.ts';
 import type { Sel } from '../src/ui/action/selection.ts';
 import { frameByIds } from './frame-by-id.ts';
@@ -56,6 +57,11 @@ const DEPARTED: Record<string, Record<string, string>> = {
   // (C9 now leaves the cava at the table's own node, IVC_C, 0.079 down it: its pressure is read there)
   'edge:C9': { '*': 'starts at its junction node' },
 };
+// 4 Dec 2026 (Mohammad: "sinusoids are sinusoids for pressure"; tests/sinusoids-one-name.test.ts): the two lobes' sinusoids are one card, "Sinusoids". 2D's left-bed card is the right one's now (either
+// bed opens it, as a piece opens its vein), and its flow and resistance are both beds as one: the flows added, the resistances in parallel, worked out below from the recorded frame.
+for (const c of fx.cards) if (c.sel?.type === 'edge' && (c.sel.id === 'SIN_RR' || c.sel.id === 'SIN_LL')) c.title = 'Sinusoids';
+fx.cards = fx.cards.filter((c: J) => !(c.sel?.type === 'edge' && c.sel.id === 'SIN_LL'));
+for (const sets of Object.values<J>(fx.sets)) delete sets['edge:SIN_LL'];
 const keyOf = (s: Sel) => `${s.type}:${(s as J).id ?? (s as J).part ?? (s as J).zone}`;
 const STATIC = ['type', 'id', 'key', 'label', 'short', 'icon', 'min', 'max', 'step', 'def', 'info', 'hist', 'options', 'ticks', 'tickNames', 'danger', 'quiet', 'small', 'unit'];
 const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
@@ -108,6 +114,7 @@ test('a station or a micro-vessel stands for the structure 2D opens', () => {
   assert.deepEqual(normalizeSel({ type: 'node', id: 'W_R' }), { type: 'edge', id: 'RHV_IVC' });
   assert.deepEqual(normalizeSel({ type: 'node', id: 'VAR' }), { type: 'organ', id: 'varices' });
   assert.deepEqual(normalizeSel({ type: 'edge', id: 'POST_R_RHV' }), { type: 'edge', id: 'RHV_IVC' });
+  assert.deepEqual(normalizeSel({ type: 'edge', id: 'SIN_LL' }), { type: 'edge', id: 'SIN_RR' }, 'the left bed opens the one Sinusoids card (4 Dec)');
   assert.equal(normalizeSel({ type: 'edge', id: 'NOT_A_VESSEL' }), null);
   assert.equal(normalizeSel({ type: 'organ', id: 'liver' })?.type, 'organ');
 });
@@ -119,6 +126,13 @@ for (const id of fx.presets as string[]) {
     // the lobule's label prints (tests/reads-one-source.test.ts). The one departure: the golden's lobule cards are read against the instant's pressures, which is all the 2D value was.)
     const instant = { ...shown, f: { ...shown.f, Pf: shown.f.P } };
     const rec = fx.readings[id];
+    // (the sinusoids' two bed readings, both lobes as one: see the 4 Dec note above)
+    const sinBed = (env: Env): [string, string] => {
+      const qf = env.f.Qf ?? env.f.Q, pf = env.f.Pf ?? env.f.P, bed = (e: string, a: string, b: string) => { const q = Math.abs(qf[EI[e]!]!) * 0.06; return { q, r: q > 0.005 ? (pf[NI[a]!]! - pf[NI[b]!]!) / q : null }; };
+      const R = bed('SIN_RR', 'SIN_R', 'CV_R'), L = bed('SIN_LL', 'SIN_L', 'CV_L'), rs = [R.r, L.r].filter((r): r is number => r != null && r > 0);
+      return [flowNum(R.q + L.q), rs.length ? fmt(1 / rs.reduce((t, r) => t + 1 / r, 0), 1) : '—'];
+    };
+    if (rec['edge:SIN_RR']) { const [q, r] = sinBed(shown); rec['edge:SIN_RR'].verbs[0].value = q; rec['edge:SIN_RR'].verbs[1].value = r; }
     for (const c of fx.cards) {
       if (c.none) continue;
       const env = keyOf(c.sel).startsWith('lobule:') ? instant : shown;

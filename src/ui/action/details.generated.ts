@@ -38,7 +38,7 @@ export const ORGAN_ABOUT: Record<string, { kicker: string; title: string; about:
     "title": "Liver",
     "about": "Blood crosses three resistances in series: portal venules (presinusoidal), sinusoids and central veins (postsinusoidal). Cirrhosis raises sinusoidal resistance; schistosomiasis raises it in the portal tracts; sinusoidal obstruction syndrome, in the central veins. The hepatic arterial buffer response offsets falls in portal flow.",
     "stats": [
-      "Sinusoids (R)",
+      "Sinusoids",
       "HVPG",
       "Hepatic perfusion",
       "Hepatic artery flow"
