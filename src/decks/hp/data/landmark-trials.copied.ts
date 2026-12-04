@@ -425,7 +425,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Preemptive TIPS improved survival after a high-risk bleed",
    "cite": "Baveno VIII 5.31",
-   "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
+   "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Shunted portal blood rises from {shunt@who-tips} to {shunt}.",
    "notes": "The 2010 trial, published as the early TIPS trial (García-Pagán, N Engl J Med 2010), randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
     "What did the 2010 preemptive TIPS trial find?",

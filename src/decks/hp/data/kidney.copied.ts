@@ -211,7 +211,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The blood pressure sets when carvedilol is held",
    "cite": "Baveno VIII 4.4, 4.6",
-   "line": "Carvedilol's α1 blockade lowers his MAP to {map}. Reduce or stop it if the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or with HRS-AKI.",
+   "line": "Carvedilol's α1 blockade lowers his MAP to {map:mean}. Reduce or stop it if the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or with HRS-AKI.",
    "notes": "In this case the fall is small; the MAP threshold it stays above is from Baveno VIII 4.6. In a patient with a lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that line. AASLD 2024 adds that a low systolic pressure may attenuate the survival benefit of a nonselective beta-blocker (NSBB), possibly by lowering renal perfusion and raising the risk of HRS-AKI, and suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is the preferred NSBB (Baveno VIII 4.4), so the question is how to use it safely; the {talk:carvedilol} talk walks through when to dose-reduce, stop and restart it (Baveno VIII 4.6, 4.7).",
    "ask": [
     "What does carvedilol do to the blood pressure, and why does that matter for the beta-blocker rule?",

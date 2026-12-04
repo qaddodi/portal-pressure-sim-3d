@@ -1,6 +1,7 @@
 // The presenter's saved scripts (this device's localStorage) and their share-link encoding: the 2D app's script-library.js. A script is `{ id, title, summary, steps }`
 // (a patient and its settings per step, built from the live model) or `{ id, title, summary, deck }` (an imported deck). Nothing here touches the page but storage.
 import { STORAGE_PREFIX } from '../../state/settings.ts';
+import { fileSlug } from '../text/slug.ts';
 
 const KEY = `${STORAGE_PREFIX}scripts`;
 export interface ScriptStep { title: string; preset: string; params?: unknown; view?: string; notes?: string; kicker?: string; line?: string; ask?: [string, string]; [k: string]: unknown }
@@ -18,4 +19,4 @@ export const enc = (o: unknown): string => btoa(unescape(encodeURIComponent(JSON
 export const dec = (s: string): unknown => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
 export const newId = (): string => 'my-' + Date.now().toString(36);
 /** The file name an exported script gets. */
-export const exportName = (title: string): string => `${title.replace(/[^\w-]+/g, '-').toLowerCase()}.pps-script.json`;
+export const exportName = (title: string): string => `${fileSlug(title, 60, 'script')}.pps-script.json`;

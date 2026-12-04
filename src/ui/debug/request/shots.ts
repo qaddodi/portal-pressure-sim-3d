@@ -6,6 +6,7 @@ import { requestFlag } from './address.ts';
 import { idsOf, withIds, type FindingInput, type Severity } from './finding.ts';
 import type { CheckRun, Item, RunInfo, RunResult, State } from './bundle.ts';
 import type { Scope } from './resolve.ts';
+import { fileSlug } from '../../text/slug.ts';
 
 /** One check made of one picture. */
 export interface ShotCheck { check: CheckId; name: string; ok: boolean; detail?: string }
@@ -40,7 +41,7 @@ export function gpuScope(scope: Scope, o: { checks: readonly CheckId[]; slides?:
 }
 
 const SEVERITY: Record<CheckId, Severity> = { layout: 'high', motion: 'high', pictures: 'medium', numbers: 'high', junctions: 'high', perf: 'medium', a11y: 'medium', types: 'high', lint: 'low' };
-const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s: string): string => fileSlug(s, 200, '');
 const again = (s: Shot): string => (s.link ? `open ${s.link}` : `take the picture again: ${s.picture}`);
 const sectionOf = (s: Shot): string => (s.kind === 'slides' ? `deck:${s.deck ?? 'other'}` : `pictures:${s.kind}`);
 const FRAMES = 'pictures:frames';

@@ -17,13 +17,15 @@ import { variantStateOf, replayOf, type Seq, type Picked, type Replay } from '..
 import { bakedById, decodeResults } from '../../charts/baked/store.ts';
 import { TILE } from '../../charts/tiles.generated.ts';
 import { fmt } from '../../charts/fmt.ts';
-import { SITE_TAGS } from '../../cards/card-fields.ts';
+import { SITE_TAGS, listCase } from '../../cards/card-fields.ts';
 import { UI } from '../../strings.generated.ts';
 import type { BakedDeck } from '../../charts/baked/store.ts';
 import type { ViewState } from '../../charts/baked/view.ts';
 import { estimateNeeds, framingOf, type Framing } from './frame.ts';
 import type { Viewport } from '../../layout/device.ts';
 import { surveyOf, wireSvg, type Survey } from './wire.ts';
+import { count } from '../../text/count.ts';
+import { fileSlug } from '../../text/slug.ts';
 
 export interface LectureInput {
   deck: Deck;
@@ -90,7 +92,7 @@ export async function buttonStates(
   return out;
 }
 
-const slug = (s: string) => s.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+const slug = (s: string): string => fileSlug(s, 60, 'slide');
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n');
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
@@ -106,7 +108,7 @@ export function cardWords(text: string, fp: Fp | null, fpAt: (slideId: string) =
       case 'text': return p.text;
       case 'bold': return `**${p.text}**`;
       case 'term': return `${p.label}`;
-      case 'value': return `**${valueText(p.key, p.at ? fpAt(p.at) : fp, p.decimals === 0, 'prose')}**`;
+      case 'value': return `**${valueText(p.key, p.at ? fpAt(p.at) : fp, p.decimals === 0, 'prose', !!p.mean)}**`;
       case 'cutoff': return p.text.replace(/ /g, ' ');
       case 'literal': return p.text;
       case 'step': return `(${p.n})`;
@@ -395,7 +397,8 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     if (s.lineAhead) md.push(`Before the result is on the figure, the words read:`, '', quote(cardWords(s.lineAhead, fp, slideFp)), '');
     if (s.eq) md.push(`Equation: \`${s.eq.map((p) => (p.sub ? `${p.text}[${p.sub}]` : p.text)).join(' ')}\`${s.eqLegend ? ` (${s.eqLegend})` : ''}`, '');
     if (s.sides) md.push(...s.sides.map((x) => `- **${x.who}:** ${cardWords(x.text, fp, slideFp)}`), '');
-    if (s.causes) md.push(`${s.causesHead ?? 'Causes'}: ${s.causes.join('; ')}`, '');
+    // (as the card writes them: one list, lower case after the first, card-fields.ts listCase; review 4 Dec W-44)
+    if (s.causes) md.push(`${s.causesHead ?? 'Causes'}: ${listCase(s.causes)}`, '');
     if (s.caveat) md.push(`Caveat: ${s.caveat}`, '');
     if (s.cite) md.push(`Source line: ${s.cite}`, '');
     md.push('### Card 2: the data', '', ...dataCard(s, c, fps, i, deck, copied, results, inp.baked, slideFp, inp.buttons?.[s.id]), '');
@@ -412,7 +415,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
       const views = s.beats.map((b) => `${b.view}${b.lens !== plan.scene.lens ? `, lens ${b.lens}` : ''}`).join('; ');
       md.push(`- **Then, on each Next:** ${s.beats.length} more view(s) of the figure (${views}); the words and data stay`);
     }
-    const lapseSpan = s.lapse ? (isSecondsLapse(c) ? 'a meal, on the seconds clock' : `${s.lapse.days} days`) : '';
+    const lapseSpan = s.lapse ? (isSecondsLapse(c) ? 'a meal, on the seconds clock' : count(s.lapse.days, 'day')) : '';
     if (s.lapse) md.push(`- **Time-lapse:** ${lapseSpan}${s.lapse.from ? `, "${s.lapse.from}" to "${s.lapse.to}"` : ''}${s.lapse.plays ? ', plays on the figure' : ''}`);
     md.push('');
     if (inp.notes) {

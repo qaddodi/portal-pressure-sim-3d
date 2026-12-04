@@ -16,6 +16,7 @@ import { useTimeline } from './store.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { switchBegins, switchLands } from '../patients/switching.ts';
 import { guarded } from '../case/guard.ts';
+import { count } from '../text/count.ts';
 
 export { fmtClock, captureFrame } from './model.ts';
 export type { Entry, Pinned } from './model.ts';
@@ -98,7 +99,7 @@ timeline.onChange(publish);
 export const JUMP_LONG: Record<number, string> = Object.fromEntries(UI.playbar.jumps.map((j) => [j.days, j.long]));
 /** A jump of the disease clock, recorded in History. `days` is a number of days or 'event' (until something happens). In a case it asks first (case/guard.ts). */
 export const jumpAhead = (days: number | 'event'): void => {
-  const long = days === 'event' ? '' : (JUMP_LONG[days] ?? `${days} days`);
+  const long = days === 'event' ? '' : (JUMP_LONG[days] ?? count(days, 'day'));
   guarded('time', long ? `+${long}` : 'Until the next event', () => { timeline.jump(days, long); });
 };
 

@@ -25,7 +25,30 @@ const STATES = /\b(is|was|are|were|stays|remains)\s*$/i;
 
 /** The readings a sentence can lose to a tile's word: the ones taken through the hepatic vein, and the varices (their floor). A button whose words carry none is not worked out. */
 const ASKS = new Set([...HV_READINGS, 'varix', 'gv']);
-const asks = (line: string): boolean => tokensOf(line).some(({ token }) => token.kind === 'value' && ASKS.has(token.key));
+const asks = (line: string): boolean => tokensOf(line).some(({ token }) => token.kind === 'value' && ASKS.has(token.key)) || FROM_TO.test(line);
+
+/** A verb of change, by its sign: a sentence that says a reading falls must print it lower, and one that says it rises, higher (review 4 Dec W-07: "Sinusoidal flow falls from 71% to 71%"). */
+const DOWN = /\b(falls?|fell|fallen|drops?|dropped|lowers?|lowered|decreases?|decreased|reduces?|reduced|declines?|declined|shrinks?|shrank|eases?)\b/i;
+const UP = /\b(rises?|rose|risen|climbs?|climbed|increases?|increased|lifts?|lifted|raises?|raised|improves?|improved|grows?|grew|enlarges?|enlarged)\b/i;
+const FROM_TO = /from \{[^}]+\} to \{[^}]+\}/;
+/** The number a reading prints (its first number: "107/60 (76) mmHg" is 107, "71%" is 71). */
+const printed = (t: string): number | null => { const m = /−?\d+(?:,\d{3})*(?:\.\d+)?/.exec(t); return m ? Number(m[0].replace('−', '-').replace(/,/g, '')) : null; };
+
+/** Every "VERB … from {a} to {b}" in `text` whose printed numbers do not move the way the verb says, in the state `fp`. */
+export function signFaults(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string[] {
+  const bad: string[] = [];
+  for (const m of text.matchAll(/([^.;:{}]{0,80}?)\bfrom \{([^}]+)\} to \{([^}]+)\}/g)) {
+    const verb = m[1]!, down = DOWN.test(verb), up = UP.test(verb);
+    if (down === up) continue;
+    const [ta, tb] = [m[2]!, m[3]!].map((b) => tokensOf(`{${b}}`)[0]!.token);
+    if (ta!.kind !== 'value' || tb!.kind !== 'value') continue;
+    const at = (t: typeof ta) => (t.kind === 'value' ? valueText(t.key, t.at ? fpAt(t.at) : fp, t.whole, 'prose', !!t.mean) : '');
+    const [a, b] = [printed(at(ta)), printed(at(tb))];
+    if (a == null || b == null) continue;
+    if (a === b || (down && b > a) || (up && b < a)) bad.push(`"${m[0].trim()}" prints ${at(ta)} to ${at(tb)}`);
+  }
+  return bad;
+}
 
 /** The deck's chain results: the baked ones, else the chain worked out here (a fresh container before its bake). */
 async function resultsOf(copied: CopiedDeck): Promise<(StepResult | undefined)[]> {
@@ -90,7 +113,7 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       const fps = results.map((r) => (r?.fp ?? null) as Fp | null);
       const byId = new Map(deck.slides.map((s, i) => [s.id, i]));
       const fpAt = (sid: string): Fp | null => fps[byId.get(sid) ?? -1] ?? null;
-      const check = (where: string, text: string | undefined, fp: Fp | null) => { if (text) for (const b of proseFaults(text, fp, fpAt)) bad.push(`${id}/${where}: ${b}`); };
+      const check = (where: string, text: string | undefined, fp: Fp | null) => { if (text) for (const b of [...proseFaults(text, fp, fpAt), ...signFaults(text, fp, fpAt)]) bad.push(`${id}/${where}: ${b}`); };
       const buttons = await buttonStates(deck, copied, results, eng.sequence, asks);
       deck.slides.forEach((s, i) => {
         const fp = fps[i] ?? null;

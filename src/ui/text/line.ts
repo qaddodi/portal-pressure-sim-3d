@@ -6,7 +6,7 @@ import { parseToken, valueText } from './tokens.ts';
 export type Piece =
   | { t: 'text'; text: string }
   /** A reading of any tile (the 2D app's), now or `at` another slide of the deck; `decimals` 0 prints it whole. */
-  | { t: 'value'; key: string; decimals: number | null; at?: string }
+  | { t: 'value'; key: string; decimals: number | null; at?: string; /** {map:mean}: the MAP alone */ mean?: true }
   /** A number typed in braces (a rule from the literature, not the patient): outlined like a cut-off. */
   | { t: 'literal'; text: string }
   | { t: 'cutoff'; text: string }
@@ -38,7 +38,7 @@ export function parseLine(line: string): Piece[] {
       const body = m[3].trim();
       const tk = parseToken(body);
       if (tk.kind === 'cut') out.push({ t: 'cutoff', text: tk.text.replace(/ /g, '\u00a0') });
-      else if (tk.kind === 'value') out.push({ t: 'value', key: tk.key, decimals: tk.whole ? 0 : null, ...(tk.at ? { at: tk.at } : {}) });
+      else if (tk.kind === 'value') out.push({ t: 'value', key: tk.key, decimals: tk.whole ? 0 : null, ...(tk.at ? { at: tk.at } : {}), ...(tk.mean ? { mean: true as const } : {}) });
       else if (tk.kind === 'step') out.push({ t: 'step', n: tk.n });
       // a typed number or quantity ({6 to 8 g}, {2 to 3 mg/24 h}): a rule, outlined. A bare word is a mistyped reading and stays an error.
       else if (/[\d%]/.test(tk.text)) out.push({ t: 'literal', text: tk.text });

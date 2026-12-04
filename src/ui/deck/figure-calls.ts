@@ -76,7 +76,7 @@ export function liveLabel(label: string, fp: Fp | null | undefined): string {
   return label.replace(/\{([^}]+)\}/g, (m, body: string) => {
     const t = parseToken(body);
     if (t.kind !== 'value') return m;
-    const v = valueText(t.key, fp as never, t.whole);
+    const v = valueText(t.key, fp as never, t.whole, 'tile', !!t.mean);
     return v === VALUE_PENDING ? '…' : v;
   });
 }

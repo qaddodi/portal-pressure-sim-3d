@@ -13,6 +13,7 @@ import { RUNNER_WORDS, type CheckId } from './grammar.ts';
 import { SEVERITIES, type Finding, type Severity } from './finding.ts';
 import type { Scope } from './resolve.ts';
 import type { Comparison } from './compare.ts';
+import { fileSlug } from '../../text/slug.ts';
 
 export const SCHEMA = 1;
 
@@ -58,7 +59,7 @@ export interface RunResult {
 }
 export interface BundleFile { name: string; text: string }
 
-const slug = (s: string): string => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+const slug = (s: string): string => fileSlug(s, 60, 'section');
 /** `sections/NN-<name>.md` for each section, in the order the items first name them, features first, then talks, cases, scene, code. */
 export function sectionNames(items: readonly Item[], titles: Record<string, string> = {}): { section: string; file: string; title: string }[] {
   const rank = (s: string) => ['feature', 'deck', 'case', 'pictures', 'scene', 'code'].indexOf(s.split(':')[0]!);

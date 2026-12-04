@@ -17,6 +17,9 @@ export const W = {
   added: (t: string) => `Added “${t}” to your scripts.`,
   linkUnreadable: 'The shared script couldn’t be read.',
   notFound: 'That presentation isn’t here. Choose one from Present.',
+  /** the notes could not be made: their numbers did not come, or the notes page did not load (a cause and a next step, HUMANIZED §4; review 4 Dec E-09) */
+  notesNumbers: 'The notes couldn’t be made: the model’s numbers for this talk didn’t finish. Try Print notes again in a moment.',
+  notesFailed: 'The notes couldn’t be made: part of the app didn’t load. Check the connection and try Print notes again.',
   yourScripts: 'Your scripts', yourScriptsNew: 'New', yourScriptsImport: 'Import', yourScriptsEmpty: 'Capture states of the model and play them like a presentation.',
   newTitle: 'A new script from the current model', importHint: 'Import a deck file or a script',
   present: 'Present', fromStart: 'From the start', presenterView: 'Presenter view', copyLink: 'Copy link', printNotes: 'Print notes', addState: 'Add current state', shareLink: 'Share link', exportScript: 'Export', del: 'Delete',

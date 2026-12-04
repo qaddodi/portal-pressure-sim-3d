@@ -1237,7 +1237,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
        "C5": true
       }
      },
-     "days": 60,
      "title": "BRTO shrinks the fundal varix but raises the PPG",
      "line": "Occluding the shunt shrinks the fundal varix to {gv}, but the PPG rises to {ppg}, so ascites and esophageal varices can worsen."
     }

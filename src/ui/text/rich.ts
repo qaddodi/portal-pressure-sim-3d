@@ -5,14 +5,15 @@
 // (the retired copy script, scene/labels/figure2d.copied.ts), never retyped.
 import { TARGETS_FIG, VAL_TONE_2D } from '../../scene/labels/figure2d.copied.ts';
 import { labelTone } from './series-tone.ts';
-import { TERMS_2D, KEYWORDS_2D, AUTO_TERMS_2D, BY_RATE_2D, LENS_WORDS_2D, LENS_TONE_2D, DISEASES_2D } from './words2d.copied.ts';
+import { TERMS_2D, KEYWORDS_2D, AUTO_TERMS_2D, BY_RATE_2D, LENS_WORDS_2D, DISEASES_2D } from './words2d.copied.ts';
 
 export type Node =
   | { t: 'text'; s: string }
   | { t: 'term'; s: string; term: string; tone: string; stop?: string }
   | { t: 'bold'; s: string }
   | { t: 'disease'; s: string }
-  | { t: 'lens'; by: string; s: string; tone: string };
+  /** a lens the words name: `lens` is its id, and the card colours it with the figure key's colour (lens-tone.ts) */
+  | { t: 'lens'; by: string; s: string; lens: string };
 
 /** What a slide's line needs besides its words: the 2D `terms` (a list of station ids, or { word: id }), `key` (its highlighted tiles) and `bold` words. */
 export interface RichSlide { terms?: Record<string, string> | readonly string[] | null; key?: readonly string[] | null; bold?: readonly string[] | null }
@@ -68,7 +69,7 @@ export function typesetter(s: RichSlide, spleenTone?: () => string | null) {
         const tk = tword ? tl.find(([x]) => new RegExp(`^(?:${x})$`, 'i').test(tword))?.[1] : null;
         if (tword && (!tk || seenT.has(tk))) continue;
         if (m.index > at) out.push({ t: 'text', s: text.slice(at, m.index) });
-        if (lensW) out.push({ t: 'text', s: lensBy!.replace(/ $/, ' ') }, { t: 'lens', by: lensBy!, s: lensW, tone: LENS_TONE_2D[LENS_WORDS_2D[lensW]!]! });
+        if (lensW) out.push({ t: 'text', s: lensBy!.replace(/ $/, ' ') }, { t: 'lens', by: lensBy!, s: lensW, lens: LENS_WORDS_2D[lensW]! });
         else if (tword) { seenT.add(tk!); out.push({ t: 'term', s: tword, term: tk!, tone: toneOf(tk!) }); }
         else if (dz) out.push({ t: 'disease', s: dz });
         else { seen.add(w!); bold++; out.push({ t: 'bold', s: (key || term)! }); }

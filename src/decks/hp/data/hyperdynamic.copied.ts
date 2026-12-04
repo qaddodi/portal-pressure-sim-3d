@@ -130,7 +130,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A higher cardiac output, a lower systemic vascular resistance",
    "line": "The cardiac output rises to {co}, yet the blood pressure is {map}. A higher flow at a lower pressure means the systemic vascular resistance has fallen by even more.",
-   "notes": "Rearranged, SVR = MAP ÷ CO: {map@rest} ÷ {co@rest} in health, and {map} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off.",
+   "notes": "Rearranged, SVR = MAP ÷ CO: {map:mean@rest} ÷ {co@rest} in health, and {map:mean} ÷ {co} in this case, roughly a third lower. The same pattern marks vasodilation in sepsis or pregnancy, and it is the opposite of heart failure, with its low output and vasoconstriction. Both values can still be within their normal ranges (4 to 8 L/min, and a MAP {fact:map.ge-65-mmhg}): what counts is the change from baseline, not a cut-off.",
    "ask": [
     "A patient with cirrhosis has a MAP of 75 mmHg and a cardiac output of 7 L/min. Is the heart failing?",
     "No. An output above that of health with a low MAP means a low systemic vascular resistance (SVR): the hyperdynamic circulation."

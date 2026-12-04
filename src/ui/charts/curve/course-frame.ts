@@ -7,6 +7,7 @@ import { measure } from '../measure.ts';
 import * as C from './course-pure.generated.js';
 import { curveHeight } from './frame.ts';
 import { heldToRoom } from '../profile/model.ts';
+import { count } from '../../text/count.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -132,7 +133,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     }
     const fmt = (v: number) => `${v < 0.05 ? '0' : v.toFixed(1)} ${ser.unit === 'L' ? 'liters' : ser.unit}`;
     label = `${co.words.label}: ${co.words.before ? `${co.words.before.toLowerCase()}, ` : ''}${fmt(ser.before)}; after the ${co.words.event.toLowerCase()} ${fmt(ser.head[0][1])}, `
-      + `${fmt(ser.head.at(-1)[1])} at ${ser.wait} days; ${ser.tails.map((q: Any) => `${q.name} ${fmt(q.pts.at(-1)[1])} at ${ser.days} days`).join('; ')}`;
+      + `${fmt(ser.head.at(-1)[1])} at ${count(ser.wait, 'day')}; ${ser.tails.map((q: Any) => `${q.name} ${fmt(q.pts.at(-1)[1])} at ${count(ser.days, 'day')}`).join('; ')}`;
   }
   // the bands and the grade words span the whole card; everything on the plot stands gutter px to the right of where the layout put it (the caption row stays at the left)
   if (gutter) for (const sh of shapes as Any[]) {
