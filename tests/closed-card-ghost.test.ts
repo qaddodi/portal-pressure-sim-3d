@@ -81,7 +81,7 @@ test('a SHOWN faded element never eases its visibility, in any stylesheet, so it
 });
 
 test('Reduce Motion: each rule\'s transition is mirrored at build with its motion dropped and only its own visibility kept; no blanket times what an element never timed', async () => {
-  const { reducedList, reduceMirror, splitTop, STILL, MIRROR_LAYER, KEEP } = await import('../scripts/reduce-mirror.mjs');
+  const { reducedList, reduceMirror, splitTop, stillAt, MIRROR_LAYER, KEEP } = await import('../scripts/reduce-mirror.mjs');
   const postcss = (await import('postcss')).default;
   // the build runs it, last (after the .dk-in twins, so they are mirrored too)
   assert.match(readFileSync('vite.config.ts', 'utf8'), /plugins: \[fadeHidden\(\), dkInTwins\(\), reduceMirror\(\)\]/);
@@ -97,15 +97,22 @@ test('Reduce Motion: each rule\'s transition is mirrored at build with its motio
     kept.forEach((k, i) => {
       const named = d.prop === 'transition-property' ? items[i]! : (splitTop(items[i]!, ' ') as string[])[0]!;
       if (k === 'visibility' && named !== 'visibility') wrong.push(`${f}: ${d.value} -> ${list} (visibility it never named)`);
-      if (k !== STILL && !KEEP.has(k)) wrong.push(`${f}: ${d.value} -> ${list} (keeps ${k})`);
+      if (k !== stillAt(i) && !KEEP.has(k)) wrong.push(`${f}: ${d.value} -> ${list} (keeps ${k})`);
     });
   });
   assert.deepEqual(wrong, []);
   assert.ok(unread.length <= 1, `transitions the build cannot read (a var() in place of the list; the blanket gives them opacity alone): ${unread.join('; ')}`);
   // the plugin's output: one reduce layer at the sheet's end, the rule's own media kept, !important
   const out = (await postcss([reduceMirror()]).process('@layer components { .a { transition: transform 1s, opacity .2s, visibility 0s linear .2s; } @media (min-width: 9px) { .b { transition: color 1s; } } }', { from: undefined })).css;
-  assert.match(out, new RegExp(`@layer ${MIRROR_LAYER} \\{ @media \\(prefers-reduced-motion: reduce\\) \\{ \\.a \\{ transition-property: ${STILL}, opacity, visibility !important; \\}`));
-  assert.match(out, new RegExp(`@media \\(min-width: 9px\\) \\{ \\.b \\{ transition-property: ${STILL} !important; \\}`));
+  assert.match(out, new RegExp(`@layer ${MIRROR_LAYER} \\{ @media \\(prefers-reduced-motion: reduce\\) \\{ \\.a \\{ transition-property: ${stillAt(0)}, opacity, visibility !important; \\}`));
+  assert.match(out, new RegExp(`@media \\(min-width: 9px\\) \\{ \\.b \\{ transition-property: ${stillAt(0)} !important; \\}`));
+  // the build's minifier (Lightning CSS, vite 8's) keeps every place of a mirror's list: a repeated name would be folded into one and shift the rest
+  const { transform } = await import('lightningcss');
+  const minify = (css: string): string => new TextDecoder().decode(transform({ filename: 'm.css', code: new TextEncoder().encode(css), minify: true }).code);
+  const min = minify(out);
+  assert.match(min, new RegExp(`transition-property:${stillAt(0)},opacity,visibility!important`));
+  const six = (await postcss([reduceMirror()]).process('.c { transition: transform 1s, scale 1s, opacity .2s, visibility .2s, translate 1s, rotate 1s; }', { from: undefined })).css;
+  assert.match(minify(six), new RegExp(`transition-property:${[0, 1].map(stillAt).join(',')},opacity,visibility,${[4, 5].map(stillAt).join(',')}!important`));
   // no hand-written Reduce Motion rule lays visibility over every element (the old blankets), and the one blanket is opacity alone, not !important (a mirror outranks it)
   for (const r of rules) {
     if (!r.ctx.includes('prefers-reduced-motion')) continue;

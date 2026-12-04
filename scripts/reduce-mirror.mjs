@@ -10,8 +10,11 @@
 
 /** What Reduce Motion keeps of a transition: a fade, and the discrete steps that let a fade play out before the box goes. */
 export const KEEP = new Set(['opacity', 'visibility', 'display', 'content-visibility', 'overlay']);
-/** The stand-in for a property Reduce Motion drops: a name that is no property, which the browser keeps in the list and never transitions (css-transitions-1, transition-property). */
+/** The stand-in for a property Reduce Motion drops: a name that is no property, which the browser keeps in the list and never transitions (css-transitions-1, transition-property).
+ *  Each place has its own name (`still-1`, `still-2`, ...): the build's minifier folds a name that repeats in a list into one, which moved every later item onto
+ *  another item's duration and easing (seen in the first full build, 4 Dec). */
 export const STILL = 'still';
+export const stillAt = (i) => `${STILL}-${i + 1}`;
 
 const KEYWORDS = new Set(['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out', 'step-start', 'step-end', 'allow-discrete', 'normal', 'initial', 'inherit', 'unset']);
 
@@ -48,7 +51,7 @@ export function reducedList(prop, value) {
   const props = prop === 'transition' ? items.map(itemProperty) : items.map((x) => (/^var\(/.test(x) ? null : x.toLowerCase()));
   if (props.some((p) => p == null)) return null;
   // ('all' is read as the fade only: a visibility it never named is never timed)
-  return props.map((p) => (p === 'all' ? 'opacity' : KEEP.has(p) ? p : STILL)).join(', ');
+  return props.map((p, i) => (p === 'all' ? 'opacity' : KEEP.has(p) ? p : stillAt(i))).join(', ');
 }
 
 const reduceCtx = (node) => { for (let p = node.parent; p; p = p.parent) if (p.type === 'atrule' && (/prefers-reduced-motion/.test(p.params) || /keyframes|starting-style|font-face|property/i.test(p.name))) return true; return false; };
