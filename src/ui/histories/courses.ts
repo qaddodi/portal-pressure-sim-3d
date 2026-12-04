@@ -217,7 +217,9 @@ export const COURSES: readonly Course[] = [
   {
     id: 'hist-hcv', name: 'Hepatitis C cured, pressure persists', short: 'HCV cured, PH persists', group: 'Cause removed', where: 'After the cause is treated',
     chapters: [{ label: 'Before treatment' }, { at: 'carvedilol', label: 'On carvedilol' }, { at: 'daa', label: 'Antiviral treatment' }, { at: 'svr', label: 'Cured, the pressure persists' }],
-    preset: 'csph', days: 600, init: { cirrhosis: 0.7, nsbbGain: 0.5 },
+    // (a compensated patient whose liver still makes a normal albumin, 4.0 by hand as the clinic's bloods read and as the course was written: the albumin that
+    // follows a 0.7 disease on its own (3.5, his Q6 A) carries the model past the fluid line in the first days, and this patient stays dry throughout)
+    preset: 'csph', days: 600, init: { cirrhosis: 0.7, nsbbGain: 0.5, albumin: 4 },
     ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.7, b: 0.62 }],
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
