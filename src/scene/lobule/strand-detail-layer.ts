@@ -6,8 +6,13 @@ import type { DetailAsk, DetailTissue } from './strand-detail-worker.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triEase, type StainKind } from './trichrome.ts';
 
-/** The plate shader's window uniforms (plate.ts). */
-export interface DetailUniforms { uStrD: { value: Texture }; uDet: { value: Vector4 }; uDetHalf: { value: number }; mapD: { value: Texture }; uDetT: { value: number } }
+/** The plate shader's window uniforms (plate.ts): the window on top (uStrD, mapD, uDet, uDetT) and the one under it (uStrD0, mapD0, uDet0, uDetT0) that a new window of the same strands
+ *  crosses over, so a pan never takes the fine fibres away and back (Mohammad, 4 Dec 2026: "it happens when i pan to a new location while zoomed in in the lobule; only the perisinusoidal
+ *  fibrosis bands kinda fade out and in again"). uDetHalf is both windows' half (the one under is only ever the same strands as the one on top). */
+export interface DetailUniforms {
+  uStrD: { value: Texture }; uDet: { value: Vector4 }; uDetHalf: { value: number }; mapD: { value: Texture }; uDetT: { value: number };
+  uStrD0: { value: Texture }; uDet0: { value: Vector4 }; mapD0: { value: Texture }; uDetT0: { value: number };
+}
 /** What one frame tells the window about the scene. `calm`: nothing of the plate is changing (no crossfade, the stain at rest, the lobule shown). */
 export interface DetailFrame {
   camera: Camera; plate: Object3D; side: number; devW: number; moving: boolean; calm: boolean; now: number; look: LookId; half: 'look' | 'stain'; stain: StainKind;
@@ -26,11 +31,14 @@ export class StrandDetail {
   private dead = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
   private id = 0;
   private asked: { id: number; key: string; win: DetailWindow } | null = null;
-  /** What is on the GPU now: its window, the strands it holds, how much shows. */
+  /** The window on top: its window, the strands it holds, how much shows (k). */
   private cur: Held | null = null;
-  /** A window painted and waiting for the one on screen to fade out. */
+  /** The window under it: the one a new window of the same strands crosses over (the pan's old view), and how much of it shows (k0). It leaves once the new one is whole. */
+  private under: Held | null = null;
+  /** A window painted and waiting to go on top. */
   private next: Held | null = null;
   private k = 0;
+  private k0 = 0;
   private movedAt = 0;
   private lastNow = -1;
   private readonly u: DetailUniforms;
@@ -41,15 +49,26 @@ export class StrandDetail {
   /** The window's own key: the strands it holds (a window of another look, stain or half is no use). */
   static keyOf(plateKey: string, half: 'look' | 'stain', stain: StainKind): string { return `${plateKey}|${half}|${stain}`; }
 
-  /** One frame. True while the window fades or a new one is being painted (another frame is wanted). */
+  /** One frame. True while a window fades or a new one is being painted (another frame is wanted). */
   step(f: DetailFrame): boolean {
     const dt = this.lastNow < 0 ? 0 : Math.min(100, f.now - this.lastNow); this.lastNow = f.now;
     if (f.moving || this.movedAt === 0) this.movedAt = f.now;
     const key = StrandDetail.keyOf(f.plateKey, f.half, f.stain);
     const rect = f.calm ? visibleUvRect(f.camera, f.plate, f.side) : null;
     const want = rect ? wantWindow(rect, f.devW) : null;
-    // what is shown: the window on screen while it holds what the screen wears; gone for a stain or look in the middle of changing
-    const shows = !!this.cur && this.cur.key === key && f.calm && (this.next === null) && !(rect && !want);
+    // what is shown: the window on screen while it holds what the screen wears; gone for a stain or look in the middle of changing, or a view zoomed back out
+    const fits = f.calm && !(rect && !want);
+    // a new window of the SAME strands (a pan or a zoom has moved the view): it crosses over the one on screen, which stays whole under it until it is whole, so what both windows
+    // cover never drops to the plate's own softer picture in between (it used to fade the old one out to nothing first, then the new one in: the perisinusoidal strokes and the fine
+    // fibres went soft and came back after every pan)
+    // (one crossing at a time: a window that lands while one is still crossing waits on top's whole, a few frames)
+    const top = this.cur, same = !!this.next && this.next.key === key && fits && !!top && top.key === key;
+    if (top && same && this.k > 0 && (this.under === null || this.k >= 1)) {
+      this.drop(this.under); this.under = top; this.k0 = this.k;
+      this.u.uStrD0.value = top.tex; this.u.mapD0.value = top.tissue ?? this.blank; this.u.uDetT0.value = this.u.uDetT.value;
+      this.cur = null; this.k = 0;
+    }
+    const shows = !!this.cur && this.cur.key === key && fits && (this.next === null || (this.next.key === key && this.k > 0));
     this.k = stepDetailFade(this.k, shows ? 1 : 0, dt);
     // a faded-out window is let go (a stale one, or the view zoomed out), a waiting one takes its place
     if (this.k === 0) {
@@ -60,12 +79,19 @@ export class StrandDetail {
       else if (this.next) { this.drop(this.next); this.next = null; }
       if (this.cur && (this.cur.key !== key || (rect && !want))) { this.drop(this.cur); this.cur = null; this.u.uStrD.value = this.blank; this.u.mapD.value = this.blank; this.u.uDetT.value = 0; }
     }
+    // the window under leaves once the one on top is whole (it is held whole until then), or with it when the strands change or the view zooms out
+    const underStays = !!this.under && this.under.key === key && fits && !!this.cur && this.k < 1;
+    if (this.under) {
+      this.k0 = underStays ? this.k0 : stepDetailFade(this.k0, 0, dt);
+      if (this.k0 === 0) { this.drop(this.under); this.under = null; this.u.uStrD0.value = this.blank; this.u.mapD0.value = this.blank; this.u.uDetT0.value = 0; }
+    }
     if (this.cur) {
       const w = this.cur.win;
       this.u.uDetHalf.value = this.cur.key.split('|').slice(-2)[0] === 'stain' ? 1 : 0;
       // (the window's share runs on the stain's own curve, trichrome.ts triEase, with its time)
       this.u.uDet.value.set(w.u, w.v, w.s, triEase(this.k));
     } else this.u.uDet.value.set(0, 0, 1, 0);
+    if (this.under) { const w = this.under.win; this.u.uDet0.value.set(w.u, w.v, w.s, triEase(this.k0)); } else this.u.uDet0.value.set(0, 0, 1, 0);
     // ask for a window once the camera has rested, if none serves what the screen shows
     const rested = f.now - this.movedAt >= DETAIL_REST_MS;
     const serving = (w: DetailWindow | null, k: string): boolean => !!w && k === key && !!rect && windowServes(w, rect, f.devW);
@@ -79,8 +105,8 @@ export class StrandDetail {
     if (ah && aWant && aNeed && !(this.asked && aServed(this.asked.win, this.asked.key))) {
       this.ask(aWant, aKey, { ...f, half: ah.half, stain: ah.stain, tissue: ah.tissue });
     }
-    // (frames are wanted while it fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
-    return this.k !== (shows ? 1 : 0) || (f.calm && !!want && !rested);
+    // (frames are wanted while a window fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
+    return this.k !== (shows ? 1 : 0) || !!this.under || (f.calm && !!want && !rested);
   }
 
   private ask(win: DetailWindow, key: string, f: DetailFrame): void {
@@ -106,8 +132,9 @@ export class StrandDetail {
   private drop(w: Held | null): void { if (!w) return; w.tex.dispose(); w.tissue?.dispose(); }
   /** The scene's pictures are gone (a lost context): the window is painted again when the camera next rests. */
   reset(): void {
-    this.drop(this.cur); this.drop(this.next); this.cur = null; this.next = null; this.k = 0; this.asked = null;
+    this.drop(this.cur); this.drop(this.under); this.drop(this.next); this.cur = null; this.under = null; this.next = null; this.k = 0; this.k0 = 0; this.asked = null;
     this.u.uStrD.value = this.blank; this.u.mapD.value = this.blank; this.u.uDetT.value = 0; this.u.uDet.value.set(0, 0, 1, 0);
+    this.u.uStrD0.value = this.blank; this.u.mapD0.value = this.blank; this.u.uDetT0.value = 0; this.u.uDet0.value.set(0, 0, 1, 0);
   }
   dispose(): void { this.reset(); this.w?.terminate(); this.w = null; }
 }

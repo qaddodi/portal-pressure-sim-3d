@@ -66,7 +66,7 @@ test('the plate shader lays the window over the strands: read before any discard
   const fs = LOBULE_PLATE_FS, at = fs.indexOf('texture2D(uStrD');
   assert.ok(at > 0, 'the window is sampled');
   assert.ok(at < fs.indexOf('if (fadedOut()) discard;'), 'every texture read comes before the dissolve\'s discard (tests/no-derivative-after-discard.test.ts)');
-  assert.ok(fs.includes('mix(mix(sn, st, uTri), sd, kd) * vis'), 'the sharper picture replaces the plate\'s, and the arrival times still gate it');
+  assert.ok(fs.includes('mix(mix(mix(sn, st, uTri), sd0, kd0), sd, kd) * vis') && fs.indexOf('texture2D(uStrD0') < fs.indexOf('if (fadedOut()) discard;'), 'the sharper picture replaces the plate\'s, and the arrival times still gate it');
   assert.ok(fs.includes('mix(1.0 - uTri, uTri, uDetHalf)'), 'a window of the stain\'s half shows with the stain, the look\'s with the look');
   assert.ok(fs.includes('uniform sampler2D uStrD;') && fs.includes('uniform vec4 uDet;'));
 });

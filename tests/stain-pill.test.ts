@@ -191,7 +191,10 @@ test('the fine-fibre window fades on the stain\'s time and curve, starts only wh
   assert.equal(DETAIL_FADE_MS, TRI_EASE_MS, 'the window and the stain take one time');
   const { StrandDetail } = await import('../src/scene/lobule/strand-detail-layer.ts');
   const { Texture, Vector4, Object3D, PerspectiveCamera } = await import('three');
-  const blank = new Texture(), u = { uStrD: { value: blank }, uDet: { value: new Vector4() }, uDetHalf: { value: 0 }, mapD: { value: blank }, uDetT: { value: 0 } };
+  const blank = new Texture(), u = {
+    uStrD: { value: blank }, uDet: { value: new Vector4() }, uDetHalf: { value: 0 }, mapD: { value: blank }, uDetT: { value: 0 },
+    uStrD0: { value: blank }, uDet0: { value: new Vector4() }, mapD0: { value: blank }, uDetT0: { value: 0 },
+  };
   const d = new StrandDetail(u, blank, () => undefined) as unknown as { step(f: unknown): boolean; cur: unknown; dead: boolean };
   const key = StrandDetail.keyOf('plate', 'stain', 'hne');
   d.dead = true; d.cur = { tex: new Texture(), tissue: null, win: { u: 0, v: 0, s: 0.3 }, key };

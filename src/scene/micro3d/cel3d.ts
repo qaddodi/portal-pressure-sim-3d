@@ -33,8 +33,9 @@ export const BEHIND_T_MAX = 0.97, BEHIND_FRONT_H = 0.022;
 
 /** The uniforms the plate shader and the vessels read the strands through: one object each, shared by reference (the plate writes them, the vessels read). */
 export interface BehindUniforms {
-  uStr: { value: Texture }; uStrT: { value: Texture }; uStrD: { value: Texture }; uSG: { value: number }; uTG: { value: number }; uVG: { value: number };
-  uDet: { value: Vector4 }; uDetHalf: { value: number }; uBehindSide: { value: number };
+  uStr: { value: Texture }; uStrT: { value: Texture }; uStrD: { value: Texture }; uStrD0: { value: Texture }; uSG: { value: number }; uTG: { value: number }; uVG: { value: number };
+  /** uDet0: the window under the one on top while a new window crosses over it (lobule/strand-detail-layer.ts). */
+  uDet: { value: Vector4 }; uDet0: { value: Vector4 }; uDetHalf: { value: number }; uBehindSide: { value: number };
   /** The normal stroma (trichrome.ts STROMA_GLSL): the stain's eased amount, the triads' centres and (tract reach, vein radius), in the plate's uv. */
   uStroma: { value: number }; uStromaC: { value: Vector2[] }; uStromaR: { value: Vector2 };
 }
@@ -42,8 +43,8 @@ const clear = (): DataTexture => { const t = new DataTexture(new Uint8Array(4), 
 /** The arrival times' texel for 'never' (255, 128, 0, 0 reads as no strand anywhere). */
 const never = (): DataTexture => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
 export const behindUniforms = (): BehindUniforms => ({
-  uStr: { value: clear() }, uStrT: { value: never() }, uStrD: { value: clear() }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 },
-  uDet: { value: new Vector4(0, 0, 1, 0) }, uDetHalf: { value: 0 }, uBehindSide: { value: 1 },
+  uStr: { value: clear() }, uStrT: { value: never() }, uStrD: { value: clear() }, uStrD0: { value: clear() }, uSG: { value: 0 }, uTG: { value: 0 }, uVG: { value: 0 },
+  uDet: { value: new Vector4(0, 0, 1, 0) }, uDet0: { value: new Vector4(0, 0, 1, 0) }, uDetHalf: { value: 0 }, uBehindSide: { value: 1 },
   uStroma: { value: 0 }, uStromaC: { value: Array.from({ length: STROMA_N }, () => new Vector2(-9, -9)) }, uStromaR: { value: new Vector2() },
 });
 
@@ -53,10 +54,12 @@ export const RET_BEHIND_GLSL = /* glsl */ `
 uniform sampler2D uStr;
 uniform sampler2D uStrT;
 uniform sampler2D uStrD;
+uniform sampler2D uStrD0;
 uniform float uSG;
 uniform float uTG;
 uniform float uVG;
 uniform vec4 uDet;
+uniform vec4 uDet0;
 uniform float uDetHalf;
 uniform float uBehindSide;
 ${STROMA_GLSL}
@@ -69,7 +72,10 @@ vec3 retBehind(vec2 xy, vec3 cyto) {
   vec2 qd = vec2((uv.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uv.y) - uDet.y) / uDet.z);
   vec4 sd = texture2D(uStrD, clamp(qd, 0.0, 1.0));
   float kd = uDet.w * smoothstep(0.0, 0.03, min(min(qd.x, 1.0 - qd.x), min(qd.y, 1.0 - qd.y))) * uDetHalf;
-  vec4 kl = mix(st, sd, kd) * vis;
+  vec2 qd0 = vec2((uv.x - uDet0.x) / uDet0.z, 1.0 - ((1.0 - uv.y) - uDet0.y) / uDet0.z);
+  vec4 sd0 = texture2D(uStrD0, clamp(qd0, 0.0, 1.0));
+  float kd0 = uDet0.w * smoothstep(0.0, 0.03, min(min(qd0.x, 1.0 - qd0.x), min(qd0.y, 1.0 - qd0.y))) * uDetHalf;
+  vec4 kl = mix(mix(st, sd0, kd0), sd, kd) * vis;
   return kl.rgb + cyto * (1.0 - kl.a);
 }`;
 

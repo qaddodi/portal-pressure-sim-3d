@@ -163,6 +163,11 @@ uniform sampler2D uStrD;
 uniform sampler2D mapD;
 uniform float uDetT;
 uniform vec4 uDet;
+// the window under it (strand-detail-layer.ts): the one a new window of the same strands crosses over after a pan, held whole until the new one is whole, so nothing both cover goes soft between
+uniform sampler2D uStrD0;
+uniform sampler2D mapD0;
+uniform float uDetT0;
+uniform vec4 uDet0;
 uniform float uDetHalf;
 uniform float uStrK;
 uniform float uTG;          // the tract rings' growth (strands.ts tractRingG of uP.y and uSG, set each frame)
@@ -182,6 +187,11 @@ vec4 plateAt(vec2 uv, float bias) {
   vec4 a = texture2D(map, uv, bias);
   if (mixB > 0.0) { a = mix(a, texture2D(mapB, uv, bias), mixB); }
   // (the window, where it holds the tissue: the same painting at the zoom's own resolution; its levels follow its own texel size, so the same bias is the same blur in the world)
+  if (uDetT0 > 0.5 && uDet0.w > 0.0) {
+    vec2 q0 = vec2((uv.x - uDet0.x) / uDet0.z, 1.0 - ((1.0 - uv.y) - uDet0.y) / uDet0.z);
+    float kw0 = uDet0.w * smoothstep(0.0, 0.03, min(min(q0.x, 1.0 - q0.x), min(q0.y, 1.0 - q0.y)));
+    a = mix(a, texture2D(mapD0, clamp(q0, 0.0, 1.0), bias), kw0);
+  }
   if (uDetT > 0.5 && uDet.w > 0.0) {
     vec2 q = vec2((uv.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uv.y) - uDet.y) / uDet.z);
     float kw = uDet.w * smoothstep(0.0, 0.03, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
@@ -296,7 +306,11 @@ void main() {
     vec2 qd = vec2((uvC.x - uDet.x) / uDet.z, 1.0 - ((1.0 - uvC.y) - uDet.y) / uDet.z);
     vec4 sd = texture2D(uStrD, clamp(qd, 0.0, 1.0));
     float kd = uDet.w * smoothstep(0.0, 0.03, min(min(qd.x, 1.0 - qd.x), min(qd.y, 1.0 - qd.y))) * mix(1.0 - uTri, uTri, uDetHalf);
-    kl = mix(mix(sn, st, uTri), sd, kd) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
+    // (the window under it, where a new one is crossing over it: the new one is laid on top of it, never on the plate's own picture alone)
+    vec2 qd0 = vec2((uvC.x - uDet0.x) / uDet0.z, 1.0 - ((1.0 - uvC.y) - uDet0.y) / uDet0.z);
+    vec4 sd0 = texture2D(uStrD0, clamp(qd0, 0.0, 1.0));
+    float kd0 = uDet0.w * smoothstep(0.0, 0.03, min(min(qd0.x, 1.0 - qd0.x), min(qd0.y, 1.0 - qd0.y))) * mix(1.0 - uTri, uTri, uDetHalf);
+    kl = mix(mix(mix(sn, st, uTri), sd0, kd0), sd, kd) * vis; cov = kl.a; fr = vec2(0.0); gWs = 1.0;
   }
   vec3 c = p.rgb / max(p.a, 1e-4);
   vec4 m = plateTexLod(vUv, 3.0);
