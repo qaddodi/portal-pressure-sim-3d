@@ -70,7 +70,7 @@ test('an upright iPad: the words card carries the credit row, the pill stands CR
   const vp = SCREENS['ipad-portrait'].vp;
   const w = planLayout(vp, [{ id: 'teach', slot: 'words', h: 230 }]).cards.find((c) => c.slot === 'words')!.rect;
   const b = barOf(vp).rect;
-  assert.equal(b.y + b.h, vp.h - footReserve(vp) - 12 - CRED_ROW, 'the pill clears the row');
+  assert.equal(b.y + b.h, vp.h - footReserve(vp) - PILL_CORNER - CRED_ROW, 'the pill clears the row (one corner inset, L-02)');
   assert.ok(w.y + w.h >= b.y + b.h + CRED_ROW, 'the row is under the pill, inside the card');
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
   assert.match(css, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="phone-side"\], \[data-layout="tablet-tall"\]\) \.dk-card \.pz-cred \{ display: block;/);

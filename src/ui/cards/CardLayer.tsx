@@ -404,10 +404,15 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (a note in a talk stands on the foot of the figure's free room, centred on it: shell.css reads these over free play's --bot-occ; L-04, 4 Dec)
   const note = noteRoom(plan, vp);
   useLayoutEffect(() => {
-    const st = document.documentElement.style;
+    const root = document.documentElement, st = root.style;
+    root.setAttribute('data-talk-notes', '');
     st.setProperty('--note-foot', `${note.foot}px`); st.setProperty('--note-cx', `${note.cx}px`); st.setProperty('--note-w', `${note.w}px`);
   }, [note.foot, note.cx, note.w]);
-  useLayoutEffect(() => () => { const st = document.documentElement.style; for (const k of ['--note-foot', '--note-cx', '--note-w']) st.removeProperty(k); }, []);
+  useLayoutEffect(() => () => {
+    const root = document.documentElement;
+    root.removeAttribute('data-talk-notes');
+    for (const k of ['--note-foot', '--note-cx', '--note-w']) root.style.removeProperty(k);
+  }, []);
 
   // a swipe on the last slide's card ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)

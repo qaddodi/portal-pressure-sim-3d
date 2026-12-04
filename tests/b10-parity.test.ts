@@ -56,7 +56,9 @@ test('the tiles card leaves out what the slide\'s own chart shows (ownKeys): a f
   assert.deepEqual(ownKeys(s, false), ['lsm']);
   assert.deepEqual(ownKeys(s, true), ['lsm']);
   assert.deepEqual(ownKeys({ ...s, tool: { ...s.tool, keepTiles: true } }, false), ['lsm']);
-  assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan' } }, true), ['plt']);
+  // (the FibroScan's liver bar says the platelets when the tiles name them: 4 Dec UI review I-12)
+  assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan' } }, true), []);
+  assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan', bar: false } }, true), ['plt']);
   const spec = { deck: 'd', slide: 's', keys: s.tiles, key: [], delta: null, own: { wide: ownKeys(s, false), phone: ownKeys(s, true) } };
   assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, false)).map((r) => r.key), ['lsm']);
   assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, true)).map((r) => r.key), ['lsm']);
