@@ -135,17 +135,19 @@ function monOn({ ctx, w, h: hh }, S, st) {
   const { ph, t, v } = st;
   ctx.clearRect(0, 0, w, hh);
   rrect(ctx, 0, 0, w, hh, 12); ctx.fillStyle = C.bg; ctx.fill();
-  const x = 12, y = 10, W = w - 24, H = hh - 18;
+  const x = 12, y = 10, W = w - 24, H = hh - 18, AX = monitorAxisX(ctx, w);   // (AX: the y axis, where the header's words start too: Mohammad's pick, 4 Dec 2026)
   const narrow = W < 300, tags = W >= 200;   // (narrow: the words give way; tags: room for each reading's tag at the right end of its line)
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   // (Every word on the monitor at 13 px or more; the header takes the longest form that clears the big reading. Mohammad, 13 Nov 2026: "the fonts are way too small for the size of the monitor".)
   const { big, fs, k: HK } = traceRoom(W, H, 10); FS = fs;
+  // (The header keeps the width it had before its words moved to the axis: it stands above the big number, never beside it, so it may run as far past the number's left as it did; it still ends
+  // well inside the monitor, as AX - x is under the number's width.)
   ctx.font = FONT(700, big); const room = W - ctx.measureText('88.8').width - 12;
   if (ph === 'abort') {
     ctx.fillStyle = C.text; ctx.font = FONT(600, FS);
-    ctx.fillText(fitLine(ctx, S.heads, room), x, y + 15 * HK);
+    ctx.fillText(fitLine(ctx, S.heads, room), AX, y + 15 * HK);
     const [title, line, sub] = S.abort;
-    ctx.font = FONT(600, FS); ctx.fillStyle = C.danger; ctx.fillText('Aborted', x, y + 34 * HK);
+    ctx.font = FONT(600, FS); ctx.fillStyle = C.danger; ctx.fillText('Aborted', AX, y + 34 * HK);
     ctx.textAlign = 'center'; ctx.font = FONT(600, FS); ctx.fillText(narrow ? title : line, w / 2, hh / 2 + 8);
     ctx.fillStyle = C.text; ctx.font = FONT(500, FS); ctx.fillText(sub, w / 2, hh / 2 + 28);
     return;
@@ -170,17 +172,17 @@ function monOn({ ctx, w, h: hh }, S, st) {
   const lw = fading ? lwWas + (lwNow - lwWas) * (lwNow >= lwWas ? kOut : kIn) : lwNow, room1 = room - lw;
   ctx.font = FONT(600, FS); ctx.fillStyle = C.text;
   const head1 = fitLine(ctx, S.heads, room1), sameRow = ctx.measureText(head1).width <= room1;
-  if (sameRow) ctx.fillText(head1, x + lw, y + 15 * HK);
-  else ctx.fillText(fitLine(ctx, S.heads, room), x, y + 34 * HK);
+  if (sameRow) ctx.fillText(head1, AX + lw, y + 15 * HK);
+  else ctx.fillText(fitLine(ctx, S.heads, room), AX, y + 34 * HK);
   if (fading) {
     const colWas = C[PREV.col] || C.text;
     ctx.globalAlpha = 1 - kOut;
-    ctx.font = FONT(700, FS + 2); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; if (kOut < 1) ctx.fillText(PREV.label, x, y + 15 * HK);
+    ctx.font = FONT(700, FS + 2); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; if (kOut < 1) ctx.fillText(PREV.label, AX, y + 15 * HK);
     ctx.globalAlpha = 1 - fadeK;
     if (PREV.num) { ctx.font = FONT(700, big); ctx.fillStyle = PREV.col === 'text' ? C.bright : colWas; ctx.textAlign = 'right'; ctx.fillText(PREV.num, x + W, y + 14 + big); ctx.textAlign = 'left'; }
     ctx.globalAlpha = kIn;
   }
-  ctx.font = FONT(700, FS + 2); ctx.fillStyle = ST.col === 'text' ? C.bright : col; if (!fading || kIn > 0) ctx.fillText(ST.label, x, y + 15 * HK);
+  ctx.font = FONT(700, FS + 2); ctx.fillStyle = ST.col === 'text' ? C.bright : col; if (!fading || kIn > 0) ctx.fillText(ST.label, AX, y + 15 * HK);
   if (fading) ctx.globalAlpha = fadeK;
   // (A reading stands once in a card, rec 76, 1 Dec 2026: the gradient's tag stands on the trace, nearest the picture, so the header gives its number to that tag and keeps the word.)
   const gTag = rs && t >= rs.show && Number.isFinite(v[rs.lo]) && Number.isFinite(v[rs.hi]) && Number.isFinite(v[rs.key]) ? fmt(v[rs.key], 1) : null;
@@ -207,7 +209,6 @@ function monOn({ ctx, w, h: hh }, S, st) {
   // (The y axis: one edge, 4 px past the widest axis number's ink, where every gridline begins and the time runs from, so the trace, its levels, the target and every mark
   // stand right of it and never run through the numbers (Mohammad, 4 Dec 2026: "those monitor data card text and graphs should respect its left y axis").)
   ctx.font = FONT(500, FS);
-  const AX = axisX(ctx, L, ymax);
   const reserve = !tags ? Math.min(STUB_PX + 6, 0.25 * (R - AX)) : Math.min(PW + 26, 0.34 * (R - AX)), tEnd = S.win[1];
   // (the sweep starts SWEEP_AIR right of the axis: the head's dot, 2.6 px round, never crosses it)
   axTop = top; axBot = bot; axMax = ymax; axL = AX + SWEEP_AIR; axR = R; axT0 = S.win[0]; axT1 = tEnd + (tEnd - S.win[0]) * reserve / Math.max(1, R - axL - reserve);
@@ -306,12 +307,17 @@ function monOn({ ctx, w, h: hh }, S, st) {
     }
   }
 }
-/** The monitor's y axis: x of the edge every gridline begins at, 4 px past the widest axis number's ink (the numbers stand at L + 3). The font is the axis numbers'. */
-export function axisX(ctx, L, ymax) {
+/** The monitor's y axis for a monitor w px wide: x of the edge every gridline begins at and the header's words start at, 4 px past the widest two-figure axis number's ink at the
+ *  monitor's word size (the numbers stand at 15 px). Not the numbers of this frame's scale: the edge stays put as the scale changes, and the card's own header (Monitor.tsx) stands on it.
+ *  ctx: any context that measures (it leaves the font set to the axis numbers'). */
+export function monitorAxisX(ctx, w) {
+  const fs = traceRoom(w - 24, 100, 10).fs;
+  ctx.font = FONT(500, fs);
   let wide = 0;
-  for (let p = 0; p <= ymax; p += 5) if (p % 10 === 0 || ymax <= 20) wide = Math.max(wide, Math.ceil(ctx.measureText(tick(p)).width));
-  return L + 3 + wide + 4;
+  for (let i = 0; i < AXIS_WIDEST.length; i++) wide = Math.max(wide, Math.ceil(ctx.measureText(AXIS_WIDEST[i]).width));
+  return 12 + 3 + wide + 4;
 }
+const AXIS_WIDEST = ['10', '15', '20', '25', '30', '35', '40', '45', '50'];
 const SWEEP_AIR = 3;
 const TAKEN = new Float64Array(16);   // (the x-extents of the step words drawn on the time axis this frame: [from, to] pairs)
 const cLv0 = cell(), cLv1 = cell(), cRes = { v: undefined, w: '', s: '' };
