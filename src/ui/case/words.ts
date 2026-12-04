@@ -1,5 +1,7 @@
 // What the case bar, the stop card and the card on the way say (docs/approved/play-the-case.md, the mock's words). Pure: the stops, the day and the story's chapters in, words out.
 import type { Stop, StopShot } from './types.ts';
+import { measure } from '../charts/measure.ts';
+import { COL_INSET, PHONE_EDGE } from '../layout/column.ts';
 
 export const CASE = {
   prev: 'Previous stop',
@@ -53,16 +55,41 @@ export function kickerWords(stops: readonly Stop[], at: number, chapter: string)
 
 /** A stop's name after Continue: today's is "today", the rest their title. */
 const nextName = (s: Stop): string => (s.type === 'today' ? 'today' : s.title);
-/** The most letters the phone's Continue button holds on one line at the card's width (390 pt, 15 pt text with the arrow). */
-export const SHORT_LINE_FITS = 32;
-/** Continue's words at stop `at`: "Continue to Day 73 · TIPS 8 mm" ("Continue to Day 73" where room is short), null at the last stop. */
-export function continueWords(stops: readonly Stop[], at: number, short = false): string | null {
+/** The room Continue's words have, in px: the button is its card's one primary across the card's width (surface/button.css: 16 px each side, a 1 px edge each side, the 16 px chevron
+ *  after an 8 px gap). `inner` is the card's width inside its own padding and edge. */
+export const goRoom = (inner: number): number => inner - 2 * 16 - 2 - 8 - 16;
+/** Continue's words' size, px: --t-body (tokens.css: 14 px at a 390 px short side, growing .00392 px a px, at most 16). */
+export const goPx = (vw: number, vh: number): number => Math.min(16, Math.max(14, 14 + (Math.min(vw, vh) - 390) * 0.00392));
+/** Which card Continue stands in: a Mac's (and a sideways iPad's or phone's) card at the left, its folded card, an upright iPad's sheet, an iPhone's sheet (case.css). */
+export type GoCard = 'card' | 'fold' | 'pad' | 'phone';
+/** The card's width inside its padding and its 1 px edge (case.css: the card 400 px with 18 px sides, folded 16; an upright iPad's sheet the middle 70 % with 24 px sides; an iPhone's sheet
+ *  the screen less the 8 px phone edge and the safe insets, 16 px sides). */
+export function goInner(card: GoCard, vp: { w: number; safe: { left: number; right: number } }): number {
+  if (card === 'card') return 400 - 2 - 2 * 18;
+  if (card === 'fold') return 400 - 2 - 2 * 16;
+  if (card === 'pad') return vp.w * (1 - 2 * COL_INSET) - 2 - 2 * 24;
+  return vp.w - vp.safe.left - vp.safe.right - 2 * PHONE_EDGE - 2 - 2 * 16;
+}
+/** Continue's room at a card on a screen. */
+export const goRoomAt = (card: GoCard, vp: { w: number; h: number; safe: { left: number; right: number } }): { w: number; px: number } => ({ w: goRoom(goInner(card, vp)), px: goPx(vp.w, vp.h) });
+/** An iPhone 18 Pro's sheet, the narrowest screen the case is played on (his target phones, 2 Dec). */
+const PHONE_ROOM = goRoomAt('phone', { w: 402, h: 874, safe: { left: 0, right: 0 } });
+/** How wide Continue's words are set (Inter 600, as .ui-b sets them). */
+export const goWidth = (words: string, px: number): number => measure(words, px, 600);
+/** Continue's words at stop `at`, null at the last stop. The card says as much of the next stop as fits its one line (never cut, never scrolled: rule 12):
+ *  "Continue to Day 73 · TIPS 8 mm", else the moment's standard short name ("Continue to Day 19 · CSPH", the strip's own, SHORT), else its day ("Continue to Day 114 · 18 weeks",
+ *  "Continue to Day 19"). `short` (a phone's sheet and the folded card) says the day only, as it always has. With no room given, the whole words. */
+export function continueWords(stops: readonly Stop[], at: number, short = false, room?: { w: number; px: number }): string | null {
   const n = stops[at + 1];
   if (!n) return null;
-  if (!short) return `Continue to ${dayOf(n)} · ${nextName(n)}`;
-  // (on a phone the course's own clock comes with the day only when the line still fits the button: "Continue to Day 114 · 18 weeks", not "... 10 weeks after delivery")
-  const withWhen = `Continue to ${dayOf(n)}`;
-  return withWhen.length <= SHORT_LINE_FITS ? withWhen : `Continue to ${day(n.day)}`;
+  // (a short name only where the moment has a standard one, CSPH, EVL, Bleed: a title cut at a pause, "Maximum diuretic", says less than the day alone)
+  const known = n.type === 'today' ? 'today' : standardShort(n.title);
+  const tries = [
+    ...(short ? [] : [`Continue to ${dayOf(n)} · ${nextName(n)}`, ...(known ? [`Continue to ${dayOf(n)} · ${known}`, `Continue to ${day(n.day)} · ${known}`] : [])]),
+    `Continue to ${dayOf(n)}`, `Continue to ${day(n.day)}`,
+  ];
+  if (!room) { if (!short) return tries[0]!; room = PHONE_ROOM; }
+  return tries.find((w) => goWidth(w, room.px) <= room.w) ?? tries[tries.length - 1]!;
 }
 
 /** The days left to the next stop, in words ("in 18 days", "in a day", "now"). */
@@ -92,10 +119,12 @@ const CAM_WORDS: Record<string, string> = {
   portal: 'the portal vein', hepatic: 'the hepatic veins', heart: 'the heart', spleen: 'the spleen', liver: 'the liver', 'lobule:sinusoid': 'the sinusoid', lobule: 'the lobule',
 };
 const VIEW_WORDS: Record<string, string> = { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' };
-/** The line under the stop: "The figure: the varices, Anatomy" (a flow lens says so: "the portal vein's flow, Circuit"). */
+/** The line under the stop: "The figure: the varices, Anatomy" (a flow lens says so: "the portal vein's flow, Circuit"); the whole of it "The whole figure, Anatomy". */
 export function shotWords(s: StopShot): string {
   const what = CAM_WORDS[s.cam], view = VIEW_WORDS[s.view] ?? s.view;
   if (!what) return `The figure: ${view}`;
+  // (the whole figure is not one of its parts: "The whole figure, Anatomy", never "The figure: the whole figure, Anatomy", 4 Dec)
+  if (s.cam === 'fit' || s.cam === 'route') return `The whole figure, ${view}`;
   return `The figure: ${s.lens === 'flow' ? `${what}, its flow` : what}, ${view}`;
 }
 
@@ -119,6 +148,8 @@ const SHORT: readonly [RegExp, string][] = [
 ];
 const PAUSE = /\s*[,:;(]\s*|\s+[-\u2013\u2014]\s+|\s+(?:and|after|with|from|shows|before|\+)\s+/i;
 const DANGLING = /^(?:a|an|the|of|to|in|on|at|for|and|or|with|after|before|from|by|than|is|are|\d[\d.,]*|mm|ml|l|cm|%|weeks?|days?)$/i;
+/** A moment's standard short form (CSPH, EVL, Bleed ...), or null where it has none. */
+export const standardShort = (title: string): string | null => SHORT.find(([re]) => re.test(title))?.[1] ?? null;
 export function shortName(s: Pick<Stop, 'type' | 'title'>): string {
   if (s.type === 'start') return 'Start';
   if (s.type === 'today') return 'Today';

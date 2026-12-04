@@ -11,7 +11,7 @@ import { entriesOf } from '../src/ui/histories/entries.ts';
 import { Timeline, type TimelineHost, type Snap } from '../src/ui/timeline/model.ts';
 import { viewOf } from '../src/ui/timeline/story-view.ts';
 import { stopsOf } from '../src/ui/case/stops.ts';
-import { kickerWords, continueWords, chapterAt, travelWords, SHORT_LINE_FITS } from '../src/ui/case/words.ts';
+import { kickerWords, continueWords, chapterAt, travelWords, goRoomAt, goWidth } from '../src/ui/case/words.ts';
 import { whenWords } from '../src/ui/case/when.ts';
 import type { CaseRamp } from '../src/ui/case/types.ts';
 
@@ -88,7 +88,8 @@ test('every stop of a pregnancy says its week, and a course with no such clock s
   assert.equal(kickerWords(stops, egd, chapterAt(v.chapters, stops[egd]!.day)), `Stop ${egd + 1} of ${stops.length} · Day 114 · 18 weeks · Second trimester: scope, propranolol`);
   assert.match(continueWords(stops, egd - 1)!, /^Continue to Day 114 · 18 weeks · Screening endoscopy$/);
   assert.equal(continueWords(stops, egd - 1, true), 'Continue to Day 114 · 18 weeks', 'the phone says the week when the line fits');
-  for (let i = 0; i < stops.length - 1; i++) assert.ok(continueWords(stops, i, true)!.length <= SHORT_LINE_FITS, `stop ${i + 1}: the phone's Continue fits its button`);
+  const room = goRoomAt('phone', { w: 402, h: 874, safe: { left: 0, right: 0 } });
+  for (let i = 0; i < stops.length - 1; i++) assert.ok(goWidth(continueWords(stops, i, true)!, room.px) <= room.w, `stop ${i + 1}: the phone's Continue fits its button`);
   assert.equal(continueWords(stops, stops.length - 2, true), `Continue to Day ${stops[stops.length - 1]!.day}`, 'and drops the week when it would not fit ("10 weeks after delivery")');
   assert.match(travelWords(stops, egd, 100, v.chapters).head, /^Next stop: Day 114 · 18 weeks$/);
   assert.equal(stops[0]!.when, '', 'before the pregnancy there is no week');

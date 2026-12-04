@@ -14,7 +14,7 @@ import { continueCase, endCase } from './run.ts';
 import { showShot } from './shot.ts';
 import { openLook } from './look-pane.ts';
 import { useFigureMoved } from './moved.ts';
-import { CASE, chapterAt, continueWords, kickerWords, lookSide, passedNotes, shotWords, travelWords, type PassNote } from './words.ts';
+import { CASE, chapterAt, continueWords, goRoomAt, type GoCard, kickerWords, lookSide, passedNotes, shotWords, travelWords, type PassNote } from './words.ts';
 import type { CaseView } from './view.ts';
 import type { CaseLook, Stop } from './types.ts';
 import { useUi } from '../ui-store.ts';
@@ -48,7 +48,7 @@ function Look({ items }: { items: readonly CaseLook[] }) {
   );
 }
 
-interface StopShown { at: number; stop: Stop; kicker: string; next: string | null; nextShort: string | null; tone: string }
+interface StopShown { at: number; stop: Stop; stops: readonly Stop[]; kicker: string; tone: string }
 const toneOf = (t: string): string => (t === 'danger' ? 'danger' : t === 'change' ? 'change' : t === 'ok' ? 'ok' : '');
 
 /** What the stop's card shows, for the stop the case is at. */
@@ -56,11 +56,13 @@ export function stopShown(cv: CaseView, stops: readonly Stop[], at: number): Sto
   const stop = stops[at];
   if (!stop) return null;
   const kicker = kickerWords(stops, at, chapterAt(cv.v.chapters, stop.day));
-  return { at, stop, kicker, next: continueWords(stops, at), nextShort: continueWords(stops, at, true), tone: toneOf(cv.tones[at] ?? 'info') };
+  return { at, stop, stops, kicker, tone: toneOf(cv.tones[at] ?? 'info') };
 }
 
-function Go({ s, short, children }: { s: StopShown; short: boolean; children?: React.ReactNode }) {
-  const words = short ? s.nextShort : s.next;
+function Go({ s, card, children }: { s: StopShown; card: GoCard; children?: React.ReactNode }) {
+  const vp = useUi((x) => x.vp);
+  // (as much of the next stop as fits the button's one line at this card on this screen: never cut, never scrolled; words.ts continueWords)
+  const words = useMemo(() => continueWords(s.stops, s.at, card === 'fold' || card === 'phone', goRoomAt(card, vp)), [s, card, vp]);
   return (
     <div className="cs-go">
       {/* (the card's one primary: Continue to the next stop, or Leave the case at the last) */}
@@ -109,7 +111,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
           <h2 className="cs-title">{s.stop.title}</h2>
           <div className="cs-words">{words}</div>
           <Look items={s.stop.look} />
-          <Go s={s} short={false} />
+          <Go s={s} card={sheet ? 'pad' : 'card'} />
           <ShotLine s={s} moved={moved} back={back} />
         </>}
       </section>
@@ -118,7 +120,7 @@ export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: Car
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
             <h2 className="cs-title">{s.stop.title}</h2>
-            <Go s={s} short><Fade on={moved} axis="x"><Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button></Fade></Go>
+            <Go s={s} card="fold"><Fade on={moved} axis="x"><Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button></Fade></Go>
           </>}
         </section>
       )}
@@ -174,7 +176,7 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
         <span className="cs-kick">{s.kicker}</span>
         <h2 ref={title} className="cs-title">{s.stop.title}</h2>
         <div className="cs-words">{m && m.type !== 'quiet' && m.type !== 'trimmed' ? <MomentWords m={m} v={cv.v} say={s.stop.say} /> : null}</div>
-        <Go s={s} short />
+        <Go s={s} card="phone" />
         {n > 0 ? <button type="button" className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
           <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
           : <ShotLine s={s} moved={moved} back={back} />}
