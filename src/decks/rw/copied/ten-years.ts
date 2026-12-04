@@ -662,7 +662,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 10",
    "site": "sin",
    "title": "He ends at the fourth of four stages",
-   "line": "He began at the first of the four stages, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to the fourth, further decompensation, where Baveno VIII recommends transplant evaluation.",
+   "line": "He began at stage 1 of the four, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to stage 4, further decompensation, where Baveno VIII recommends transplant evaluation.",
    "notes": "Source: Baveno VIII Fig. 2, 4.1, 6.1. The same chart as at year 0, with the last stage lit. Further decompensation (4.1) is a second decompensating event (ascites, bleeding, OHE or jaundice); after a first ascites, also ≥3 large-volume paracenteses within {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. It carries a higher mortality than the first decompensation; the transplant evaluation is statement 6.1. Each treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who recompensates can move back (7.4), which this man did not.",
    "ask": [
     "Where does the chart place him at year 10, and what does it advise?",
