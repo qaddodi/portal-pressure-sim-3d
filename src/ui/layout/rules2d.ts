@@ -62,6 +62,12 @@ export function margin(vw: number, vh: number, layout: Layout, ts = 1): number {
   if (isSideways(vw, vh)) return 10;
   return clamp(Math.min(0.026 * vw, 1.8 * bodyB(vw, vh, ts)), 16, 60);
 }
+/** The one left edge of a wide or short screen (Mac, iPad on its side), px from the safe edge.
+ *  Free play's left column (panel-place.ts PANEL_GAP) and a talk's words card both stand here, level with the top bar's mark
+ *  (Mohammad, 4 Dec 2026, review L-18, option B "Talk takes the 12 px", docs/approved/left-edge.md).
+ *  It was `margin()` for a talk (31 to 45 px), so the left column jumped sideways when a talk started. */
+export const WIDE_EDGE = 12;
+export const wideEdge = (safeLeft: number): number => safeLeft + WIDE_EDGE;
 export function padding(vw: number, vh: number, layout: Layout, ts = 1): number {
   if (isSideways(vw, vh)) return 14;
   return clamp(1.4 * bodyB(vw, vh, ts), 18, 40);

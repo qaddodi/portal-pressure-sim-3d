@@ -13,6 +13,7 @@
 // Pure numbers, so node judges every screen (tests/panel-place.test.ts).
 import type { DeviceClass, Rect, Viewport } from '../layout/device.ts';
 import { M } from '../shell/metrics.ts';
+import { WIDE_EDGE } from '../layout/rules2d.ts';
 import { TOP_GAP } from '../layout/column.ts';
 import { footHeight, layoutClass, topBarH } from '../shell/room.ts';
 import { RAIL_W, SIDEWAYS_GAP, testsPlace, type TestsPlace } from '../tests/place.ts';
@@ -23,7 +24,7 @@ export const PANEL_STD = 420;
 /** The narrowest a right-hand panel gets, and the share of the screen it may take where 420 px is too much of it (a phone held sideways). */
 export const PANEL_MIN = 290, PANEL_SHARE = 0.38;
 /** The gap a panel keeps from the screen's edge and from the panel beside it (the 2D --gap). */
-export const PANEL_GAP = 12;
+export const PANEL_GAP = WIDE_EDGE;
 /** The gap under the top bar (layout/column.ts TOP_GAP: 12, like every other gap round a panel; 4 Dec 2026 UI review L-10). */
 export const PANEL_TOP_GAP = TOP_GAP;
 /** How far a panel comes in from its column's edge as it opens (and goes back as it leaves): --panel-in. */

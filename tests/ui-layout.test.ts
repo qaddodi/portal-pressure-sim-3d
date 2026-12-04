@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deviceClass, typeFor, checkTypeScale, type DeviceClass, type Rect } from '../src/ui/layout/device.ts';
 import { planLayout, largestFreeRect, widthOf, stepsFor, barOf, footReserve, PILL_W, BAR_H_PHONE, PILL_CORNER, type Need } from '../src/ui/layout/plan.ts';
-import { pairGap, margin, shufCol, SHUF, layoutOf, isSideways, sideColW } from '../src/ui/layout/rules2d.ts';
+import { pairGap, margin, shufCol, SHUF, layoutOf, isSideways, sideColW, WIDE_EDGE } from '../src/ui/layout/rules2d.ts';
 
 const SCREENS: Record<string, { vp: { w: number; h: number; safe: { top: number; right: number; bottom: number; left: number } }; device: DeviceClass }> = {
   mac: { vp: { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, device: 'desktop' },
@@ -38,14 +38,14 @@ for (const [name, s] of Object.entries(SCREENS)) {
   });
 }
 
-test('Mac and iPad on its side: the data card stands under the words at the same width, 0.6 of the margin below, from the margin in', () => {
+test('Mac and iPad on its side: the data card stands under the words at the same width, 0.6 of the margin below, from the one wide edge in (12 px, as in free play)', () => {
   for (const name of ['mac', 'mac-big', 'ipad-landscape']) {
     const { vp } = SCREENS[name];
     const p = planLayout(vp, needs(260, 200));
     const [w, d] = [p.cards.find((c) => c.slot === 'words')!.rect, p.cards.find((c) => c.slot === 'data')!.rect];
     assert.equal(w.x, d.x, name); assert.equal(w.w, d.w, name);
     assert.equal(d.y, w.y + w.h + pairGap(vp.w, vp.h, layoutOf(vp.w, vp.h)), name);
-    assert.ok(w.x >= margin(vp.w, vp.h, layoutOf(vp.w, vp.h)) - 0.5, name);
+    assert.equal(w.x, vp.safe.left + WIDE_EDGE, name);
     assert.equal(w.w, widthOf(vp), name);
     assert.equal(p.strip, null, name);
   }

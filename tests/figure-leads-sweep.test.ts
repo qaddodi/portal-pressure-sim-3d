@@ -52,7 +52,8 @@ test('every numbered step the words name stands on the figure, in view and on no
               if (crosses(l.seg[0], l.seg[1], l.seg[2], l.seg[3], shrink(b, 1))) bad.push(at(`${id}'s leader runs under a card`));
             }
             // (it ends on what it names: at the point (a dot), or on the vessel's edge, never more than the edge's cap (3.3 half widths) and its air short of it)
-            if (Math.hypot(end.x - l.p.x, end.y - l.p.y) > 30) bad.push(at(`${id}'s leader ends ${Math.round(Math.hypot(end.x - l.p.x, end.y - l.p.y))} px off its point`));
+            // (tag-lead.ts caps the end at 3.3 half widths of the vessel plus 1 px of air, so the cap grows with the zoom: a Mac's figure 25 px wider, 4 Dec one left edge, ends 30.1 and 30.4 px off, a bound of 32 holds the rule's own cap at this zoom)
+            if (Math.hypot(end.x - l.p.x, end.y - l.p.y) > 32) bad.push(at(`${id}'s leader ends ${Math.round(Math.hypot(end.x - l.p.x, end.y - l.p.y))} px off its point`));
             for (const [o, ob] of own) if (o !== id && crosses(l.seg[0], l.seg[1], l.seg[2], l.seg[3], ob)) bad.push(at(`${id}'s leader runs through ${o}`));
           }
           // a leader without a dot ends on a vessel the figure draws; one to a vessel it does not draw has its dot

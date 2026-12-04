@@ -18,7 +18,7 @@ import type { DeviceClass, Rect, Viewport } from './device.ts';
 import { deviceClass } from './device.ts';
 import { NARROW_STAGE, halfFor } from '../../scene/camera/shots.ts';
 import {
-  layoutOf, isSideways, margin, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
+  layoutOf, isSideways, margin, wideEdge, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
 } from './rules2d.ts';
 import { COL_SHARE, PHONE_EDGE } from './column.ts';
 
@@ -360,7 +360,7 @@ export function planLayout(
     // Mac, iPad on its side: words top left, the data card under it at the same width.
     const cm = margin(vp.w, vp.h, layout);
     const w = widthOf(vp);
-    const x = Math.max(cm, safe.left);
+    const x = wideEdge(safe.left);   // (the one left edge of a wide screen, free play's too: rules2d.ts WIDE_EDGE; the top, foot and pair gap keep the margin)
     const top0 = Math.max(cm, safe.top + 8);
     const limit = vp.h - Math.max(cm, safe.bottom);
     const gap = pairGap(vp.w, vp.h, layout);

@@ -59,7 +59,7 @@ test('a Mac beside a pair of cards: the lobule is over 760 px wide, not 511 (the
   const vp = SCREENS[4], needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
   const old = boundsPx(planLayout(vp, needs).free, vp), now = planLayout(vp, needs, 'words', 0, false, figureAspect('lobule', vp));
   const b = boundsPx(now.free, vp);
-  assert.ok(old.w / 2.24 * 2 < 520 && b.w / 2.24 * 2 > 760, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
+  assert.ok(old.w < 0.7 * b.w && b.w / 2.24 * 2 > 760, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
   assert.ok(b.h * 0.866 / 0.98 / 1 / now.free.h > 0.77, 'the hexagon is over 77 % of the free height');
 });
 

@@ -13,4 +13,4 @@
 - Keeping both (the left column jumps 25 px when a talk starts or ends).
 
 ## Status
-Picked, not built. Build touches `rules2d.ts` `margin()` users (`plan.ts` 179 and 347, `pairGap`), and the figure's room beside the card.
+Built (4 Dec 2026): `WIDE_EDGE` and `wideEdge()` in `src/ui/layout/rules2d.ts` are the one source; `PANEL_GAP` reads it, `plan.ts` places the pair at `wideEdge(safe.left)`, and the credit stands under it (`Credit.tsx`). `tests/one-left-edge.test.ts`. Only the cards' x changed (width, top, gap, height as before); the figure's room grew 25 px on the left, so two Mac leaders end 30.1 and 30.4 px off their points (`figure-leads-sweep` bound 30 to 32, the tag-lead cap scales with zoom). Was: touched `rules2d.ts` `margin()` users (`plan.ts` 179 and 347, `pairGap`), and the figure's room beside the card.

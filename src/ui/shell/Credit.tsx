@@ -9,7 +9,7 @@ import { CREDIT } from './words.ts';
 import { M } from './metrics.ts';
 import { useThumb } from './thumb.ts';
 import { CORNERS, freeSpots } from './credit-spots.copied.js';
-import { layoutOf, margin, isSideways } from '../layout/rules2d.ts';
+import { layoutOf, margin, isSideways, wideEdge } from '../layout/rules2d.ts';
 import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome } from './credit-foot.ts';
 import { useShell } from './store.ts';
 import { useCase } from '../case/store.ts';
@@ -122,7 +122,7 @@ export function Credit() {
       // rows that are still moving (Mac, 21 Nov: it sat on figure labels and table rows; the iPhone has its row in the words card's foot for the same reason)
       const lay = layoutOf(vw, vh);
       // (an upright iPad carries its credit in its words card's foot row as the iPhone does: the foot band was free only where no card reached it, and the hunt that stood in for the rest floated it across vessels, af88a9c2 and af1c51a0)
-      const foot = footCredit({ vw, vh, safe: vp.safe, h, margin: margin(vw, vh, lay) });
+      const foot = footCredit({ vw, vh, safe: vp.safe, h, margin: isSideways(vw, vh) ? margin(vw, vh, lay) : wideEdge(vp.safe.left) });
       if (talk && (lay === 'wide' || lay === 'short')) {
         const at = foot;
         clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
