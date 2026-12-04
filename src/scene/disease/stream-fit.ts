@@ -26,7 +26,8 @@ export const marginAt = (y: number): number => {
   const t = Math.min(1, Math.max(0, (y - CARDIA_Y) / MARGIN_RAMP));
   return STREAM_MARGIN + (BODY_MARGIN - STREAM_MARGIN) * t * t * (3 - 2 * t);
 };
-/** The stream leaves the vein at the wall (STREAM_MARGIN) and moves in to BODY_MARGIN over this many figure units below the cardia, so its whole body keeps clear of the wall (the margin had been the centre line's alone). */
+/** The stream leaves the vein at the wall (STREAM_MARGIN) and moves in to BODY_MARGIN over this many figure units below the cardia,
+ *  so its whole body keeps clear of the wall (the margin had been the centre line's alone). */
 export const MARGIN_RAMP = 70;
 /** How far the landing keeps from the wall: the splash's drops spread about this far to each side. */
 export const SPLASH_MARGIN = 14;

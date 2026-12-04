@@ -269,7 +269,9 @@ export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z
   }
   // ── the lens of blood on the surface, rocking a little as the stream lands in it ──
   const lensR = p.r0 * THICKEN * (0.5 + 0.3 * p.spurt);
-  blob(b, zOf(p.xl, yc) - 0.004, p.xl, yc, 1, 0, lensK * landed * lensR * (4.6 + 1.1 * Math.sin(time * 3.1)), lensK * landed * lensR * 0.45, lensK * landed * lensR * 0.9, 0.8);   // (the flat lens lies only where there is no mound: the mound is the surface's own)
+  // (the flat lens lies only where there is no mound: the mound is the surface's own)
+  const lens = lensK * landed * lensR;
+  blob(b, zOf(p.xl, yc) - 0.004, p.xl, yc, 1, 0, lens * (4.6 + 1.1 * Math.sin(time * 3.1)), lens * 0.45, lens * 0.9, 0.8);
   // ── the wet swell at the tear ──
   const swell = thick * p.r0 * THICKEN * (1.25 + 0.1 * Math.sin(time * 2.3));
   blob(b, zOf(p.x0, p.y0) - 0.004, p.x0, p.y0, 1, 0, swell, swell * 0.85, swell * 0.6, 0.9);

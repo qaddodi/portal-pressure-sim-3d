@@ -178,7 +178,8 @@ void main() {
     poolDeep = 1.0 - ${num(DEPTH_DARK)} * smoothstep(0.0, 90.0, dU) * poolBody;   // deeper blood is a little darker, in the same hue
     float lobe = exp(-pow((vBox.x - poolLand.x) / max(poolLand.y, 1e-4), 2.0));   // the jet lands: a lighter, fresher patch on the surface, a little wider than the jet
     float skin = (1.0 - smoothstep(0.0, 6.0, dU)) * smoothstep(-0.5, 2.0, dU);   // the lit skin of the surface: a few units under it
-    float foam = exp(-pow(dxU / ${num(FOAM_HALF)}, 2.0)) * (1.0 - smoothstep(3.0, 9.0, dU)) * smoothstep(-1.0, 1.5, dU) * ${num(FOAM_K)} * clamp(poolLand.z, 0.0, 1.0);   // a pale foam skin on the mound's crest
+    // a pale foam skin on the mound's crest
+    float foam = exp(-pow(dxU / ${num(FOAM_HALF)}, 2.0)) * (1.0 - smoothstep(3.0, 9.0, dU)) * smoothstep(-1.0, 1.5, dU) * ${num(FOAM_K)} * clamp(poolLand.z, 0.0, 1.0);
     poolSkin = clamp((0.07 + poolA.w * lobe * 0.12) * skin * poolZ + foam * poolZ, 0.0, 1.0);
     float band = (1.0 - smoothstep(0.0, 9.0, dU)) * smoothstep(-1.5, 1.0, dU);   // the ripples' light lies in the blood's top few units
     poolRip = clamp(abs(slope) * 0.5, 0.0, 0.2) * band * poolZ;

@@ -41,8 +41,9 @@ export function poolUniforms(box: PoolBox, fill: number, bleed: { site: 'VAR' | 
   return { level: (top - y3(surf)) / h, unitsPerBox: h * UNITS_PER_SCENE, landX: (x3(landing) - box[0]) / w, landHalf: 16 / (w * UNITS_PER_SCENE), flow: row[3]! };
 }
 
-/** The pool fades out toward the duodenum (Mohammad, 4 Dec: "make the end of the blood towards the duodenum fade out", picked B, "eased tail"): the blood's share is 1 up to figure x POOL_FADE_START
- *  (the funnel's wide end) and falls to 0 at POOL_FADE_END along a smootherstep, 152 units, about the duodenal bend. It reads the figure's own x (the shader's box x), never the duodenal tube's arc (that fell over 33 units
+/** The pool fades out toward the duodenum (Mohammad, 4 Dec: "make the end of the blood towards the duodenum fade out"; he picked B, the eased tail).
+ *  The blood's share is 1 up to figure x POOL_FADE_START (the funnel's wide end) and falls to 0 at POOL_FADE_END along a smootherstep:
+ *  152 units, about the duodenal bend. It reads the figure's own x (the shader's box x), never the duodenal tube's arc (that fell over 33 units
  *  and ended the pool at a line, whatever the level). Opacity falls to zero, never to black: past it the wall is the wall. */
 export const POOL_FADE_START = 712, POOL_FADE_END = 560;
 const smoother = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10);
@@ -51,8 +52,9 @@ export const poolFadeShare = (xf: number): number => 1 - smoother(clamp01((POOL_
 /** The fade's two ends as the shader reads them: the box's x (vBox.x) of POOL_FADE_START and POOL_FADE_END. */
 export const poolFadeBox = (box: PoolBox): [number, number] => [(x3(POOL_FADE_START) - box[0]) / Math.max(box[2], 1e-5), (x3(POOL_FADE_END) - box[0]) / Math.max(box[2], 1e-5)];
 
-/** Where the stream lands the surface stands up in a soft mound (Mohammad picked C, "mound", 4 Dec): MOUND figure units high at a fast bleed (half that at an ooze), a gaussian MOUND_HALF wide, eased with the bleed's ripples.
- *  The stream ends in its crest (bleed.ts), and a pale foam skin lies on the crest, FOAM_HALF wide. One height for the shader and the stream. */
+/** Where the stream lands the surface stands up in a soft mound (Mohammad picked C, "mound", 4 Dec): MOUND figure units high at a fast bleed
+ *  (half that at an ooze), a gaussian MOUND_HALF wide, eased with the bleed's ripples. The stream ends in its crest (bleed.ts),
+ *  and a pale foam skin lies on the crest, FOAM_HALF wide. One height for the shader and the stream. */
 export const MOUND = 7, MOUND_HALF = 14, FOAM_HALF = 17, FOAM_K = 0.7;
 export const moundHeight = (flow: number, ease: number): number => MOUND * (0.5 + 0.5 * flow) * clamp01(ease);
 /** How much taller the waterline's ripples stand (they ran 1.6 of the flow; with the mound 2.24, mock C's 1.4x). */

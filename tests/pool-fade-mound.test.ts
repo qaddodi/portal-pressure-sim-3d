@@ -28,12 +28,12 @@ test('the pool fades to nothing toward the duodenum over 152 figure units, eased
 
 test('the shader reads the fade on the box x, in the stomach and in the duodenum alike (no share of the tube in it), and the film goes with the pool', () => {
   const fs = shaderText(ORGAN_FS);
-  assert.match(fs, /float poolZ = poolA\.z \* poolFadeAt\(vBox\.x\);/);
-  assert.match(fs, /uniform vec2 poolFade;/);
-  assert.match(fs, /fill \+= poolDelta \* \(0\.25 \* wet \* clamp\(poolZ, 0\.0, 1\.0\)\);/, 'the wet film is scaled by the pool strength');
+  assert.ok(fs.includes('float poolZ = poolA.z * poolFadeAt(vBox.x);'));
+  assert.ok(fs.includes('uniform vec2 poolFade;'));
+  assert.ok(fs.includes('fill += poolDelta * (0.25 * wet * clamp(poolZ, 0.0, 1.0));'), 'the wet film is scaled by the pool strength');
   const duo = shaderText(gutLook(ORGAN_FS));
-  assert.match(duo, /float poolZ = poolA\.z \* poolFadeAt\(vBoxS\.x\);/, 'the duodenum reads the stomach box x');
-  assert.doesNotMatch(duo, /poolA\.z \* vTos/, 'the old tube-arc gate is gone');
+  assert.ok(duo.includes('float poolZ = poolA.z * poolFadeAt(vBoxS.x);'), 'the duodenum reads the stomach box x');
+  assert.ok(!duo.includes('poolA.z * vTos'), 'the old tube-arc gate is gone');
 });
 
 test('the film and the pool leave together: at a strength near 0 nothing is left as a line or a step', () => {

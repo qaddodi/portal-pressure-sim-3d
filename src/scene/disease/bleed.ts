@@ -129,7 +129,9 @@ export class BleedLayer {
     const p = this.params;
     p.x0 = fit.x0; p.y0 = fit.y0; p.lift = this.lift.value; p.xl = this.land.value; p.yl = this.surf.value; p.r0 = this.radius.value;
     // (with a pool: the surface stands up where the stream lands, by the very height the pool's shader lifts it, and the stream runs on into the crest; alone, it ends at the surface as before)
-    p.mound = fill !== undefined && ripple !== undefined ? moundHeight(this.rows[0]![3]!, ripple) : 0; p.sink = p.mound > 0 ? SINK * Math.min(1, ripple!) : 0; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
+    const mounded = fill !== undefined && ripple !== undefined;
+    p.mound = mounded ? moundHeight(this.rows[0]![3]!, ripple) : 0;
+    p.sink = mounded ? SINK * Math.min(1, ripple) : 0; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
     if (!this.still) this.time += Math.min(dt, 0.05);
     this.ensure();
     const thick = fillJet(this.bufs, p, { grow: this.grow.value, drain: this.drain.value }, this.time, STREAM_Z, this.zAt);
