@@ -4,8 +4,7 @@
 // Bands placed, Cherry spots), action (Band the primary, Measure EUS-PPG a text button beside it). A slide's card is docs/approved/scope-card.md. Its one stylesheet is endo.css.
 // The tab holds the scope's views only (owner, 2 Dec: Wall mechanics is gone; tests/no-wall-mechanics.test.ts).
 // The picture is a frame on the charts' shared GPU drawer (frame.ts, built from the 2D shader's own columns); it eases as the 2D scope does (motion.ts) on the one clock.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { D_SMALL } from '../../motion.ts';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { clock, DOM } from '../../../clock/frame.ts';
 import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { Chart, useLookId, type ChartCtx } from '../../charts/Chart.tsx';
@@ -41,6 +40,8 @@ import { Seg } from '../../surface/Seg.tsx';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const still = reduced;
+/** own pace: the Esophagus | Stomach dive (endo.css --d-fly), longer than a word swap because two different pictures hand over. */
+export const FLY_MS = 640;
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red wale marks as two words in its top corners and nothing else.
 // bare: the lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone. Otherwise the Tests pane's screen, figures and action (EndoPane lays the head over them).
@@ -184,7 +185,7 @@ export function EndoPane({ square, options, side = false }: PaneProps & {
   useLayoutEffect(() => {
     if (was.current === site) return;
     setOut(was.current); was.current = site;
-    const t = clock.after(() => setOut(null), still() ? 0 : D_SMALL + 40);
+    const t = clock.after(() => setOut(null), still() ? 0 : FLY_MS + 40);
     return () => clock.cancel(t);
   }, [site]);
   const pick = (id: ScopeSite) => useScope.getState().askSite(id, siteKey(latest.frame, preset));
@@ -197,7 +198,7 @@ export function EndoPane({ square, options, side = false }: PaneProps & {
         <div className="endo-head">
           <Seg className="inst-seg" label={W.switchAria} value={site} onChange={pick} options={G.choices.map(([id, label]) => ({ value: id, label }))} />
         </div>
-        <div className="endo-views">
+        <div className="endo-views" data-swap={out && !still() ? '' : undefined} style={{ '--d-fly': `${FLY_MS}ms` } as CSSProperties}>
           {/* (the view that was open stays for one fade over the new one, then goes: the swap never pops) */}
           {out === 'eso' && <ScopeView key="scope-out" ghost square={sq} opt={opt} slide={false} />}
           {out === 'gas' && <GastricView key="gas-out" ghost square={sq} />}
