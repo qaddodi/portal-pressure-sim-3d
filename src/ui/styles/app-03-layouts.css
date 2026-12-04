@@ -295,7 +295,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .stage-bar.bottom { display: block; height: 58px; padding: 0 12px; }
 .timeline { height: 100%; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tl-left { display: flex; align-items: center; gap: 4px; flex: none; }
-.timeline .play { width: 36px; height: 36px; border-radius: var(--r-inner); background: var(--text); color: var(--stage-bg); flex: none; }
+.timeline .play { width: 36px; height: 36px; border-radius: var(--r-control); background: var(--text); color: var(--stage-bg); flex: none; }
 @media (hover: hover) { .timeline .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 /* Dark: the play key was a full-cream block, the brightest surface on the dark screen; a step down keeps it the one solid key without glare (dark sweep, 1 Nov). */
 :root[data-theme="dark"] :is(.timeline, .transport) .play { background: color-mix(in srgb, var(--text) 84%, var(--stage-bg)); }
@@ -308,7 +308,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* "Now": a small passive dot on the progress line (it is not a scrubber; the markers are the way back). */   /* (a jump's day count drawn on the GPU over them, timeline.js) */
 .tl-time { flex: none; min-width: 64px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
 .tl-jumps { display: flex; align-items: center; gap: 2px; flex: none; }
-.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-inner); background: transparent; color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; white-space: nowrap; }
+.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: transparent; color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .tl-pin { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .tl-pin:hover::before { opacity: 1 } }
 .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
 /* On a phone the sheet is the scroller and the full width: the list fills it. */
@@ -333,7 +333,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 
 /* ── Shell (Phase D): top bar, Home, palette, chart, instruments ─── */
 .brand { cursor: pointer; }
-.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-inner); background: var(--surface-2); color: var(--text-3); font: 500 var(--t-body) var(--font-ui); cursor: pointer; min-width: 0; }
+.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-2); color: var(--text-3); font: 500 var(--t-body) var(--font-ui); cursor: pointer; min-width: 0; }
 @media (hover: hover) { .pal-btn { --hv-bd: var(--border-strong); --hv-bw: 1px; } .pal-btn:hover::before { opacity: 1 } .pal-btn:hover { color: var(--text-2); } }
 .pal-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
 .pal-btn kbd, .pal kbd { font: 500 var(--t-cap) var(--font-mono); color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-control); padding: 1px 4px; background: var(--surface); }

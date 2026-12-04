@@ -134,15 +134,15 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */
 .deck-ui[data-layout="phone"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-card); }
-/* the phone's pill: 44 px tall, its cells 38 to 40 px wide on his iPhones and its icons 16 px (14 where a cell is under 36 px),
+/* the phone's pill: 44 px tall, its cells 38 to 40 px wide on his iPhones and its icons 20 px, the bar icons' size (his pick 4 Dec; 14 where a cell is under 36 px),
    docs/approved/slide-pill.md, key-dock.ts phoneCell and phoneIcon; every button keeps its 44 px tap box by reaching over its
    neighbours' edges (--tap-ox each side), so a narrower cell is not a smaller target */
 .deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }
+.deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 20px); height: var(--icon, 20px); }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
-   centred in its slot (a 16 px icon, 6 px clear of the end; the 16 px curve is 2.1 px in at the icon's top row) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
+   centred in its slot (a 20 px icon, 4 px clear of the end) and the cell, which reaches out past the pill's end by the same 2 x --tap-ox, is still 44 px wide. */
 .deck-ui[data-layout="phone"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 /* Five even cells (Mohammad, 3 Dec, option B of the slide pill study, docs/approved/slide-pill.md): Back, the count, Next, the gear and Exit take a fifth of the pill each, so their icon centres are evenly spaced
    and the count stands in the middle. A phone's cells are 40 px (the pill 202 px, key-dock.ts phonePillW: each 44 px box reaches 2 px over its neighbours, its tap cell is its 40 px slot, the ends'
@@ -401,7 +401,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-card); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
-.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }
+.deck-ui[data-layout="phone-side"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 20px); height: var(--icon, 20px); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > button.pzb-n { min-width: 44px; width: 44px; margin-inline: calc(-1 * var(--tap-ox)); min-height: 44px; margin-block: 0; padding: 0; font-size: var(--t-lab); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > :is(.ib, button.pzb-n),
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib { pointer-events: none; }

@@ -36,8 +36,8 @@ export interface Dock {
 const K = LABEL_NAMES.LABEL_STYLE.KEY;
 // (the phone pill's cells and width live with the planner, one source: plan.ts phoneCell, phonePillW)
 export { PHONE_CELL, phoneCell, phonePillW };
-/** The pill's icons, px: 16, or 14 where the cells are under 36 px. */
-export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 16);
+/** The pill's icons, px: 20, the bar icons' size (his pick, 4 Dec, K-20: the 38 to 40 px cells of his iPhones hold it), or 14 where the cells are under 36 px (a small phone). */
+export const phoneIcon = (vp: Pick<Viewport, 'w' | 'h'>): number => (phoneCell(vp) < 36 ? 14 : 20);
 /** --t-lab (tokens.css), from the one role table (type-roles.ts). */
 export const tLab = (vp: Pick<Viewport, 'w' | 'h'>): number => rolePx('lab', Math.min(vp.w, vp.h));
 

@@ -77,3 +77,19 @@ test('Compare\'s two state cards carry no filled letter square: A and B are plai
   }
   assert.match(css, /\.cmp-card \{[^}]*border-radius: var\(--r-inner\)/, 'a state card inside the Compare panel wears the inner corner');
 });
+
+test('a bar\'s keys wear the buttons\' one corner, --r-control 6 px, and the phone pill\'s icons are 20 px (his picks of 4 Dec, K-18 and K-20)', () => {
+  const corner: [string, RegExp][] = [
+    ['src/ui/styles/app-07-floating.css', /\.tb-act \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-07-floating.css', /\.menu-btn \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-01-chrome.css', /\.lens-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-01-chrome.css', /\.transport \.play \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-03-layouts.css', /\.timeline \.play \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/styles/app-03-layouts.css', /\.tl-pin \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-03-layouts.css', /\.pal-btn \{[^}]*border-radius: var\(--r-control\)/], ['src/ui/css3d-over-2d.css', /\.pz-prail-go \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/case/case.css', /\.cb-ib \{[^}]*border-radius: var\(--r-control\)/],
+    ['src/ui/styles/app-08-cards.css', /\.tl-split \.ib\.play \{ height: 100%; border-radius: var\(--r-control\)/],
+  ];
+  for (const [f, re] of corner) assert.match(strip(read(f)), re, f);
+  // (no bar key keeps the pill's concentric 12 to 13 px; the view switch, a choice, does)
+  const cards = strip(read('src/ui/styles/app-08-cards.css'));
+  assert.doesNotMatch(cards, /float-pill > \.(?:ib|tb-act|menu-btn|pal-btn)[^{]*\{ border-radius: (?:max|calc)\(/);
+  assert.match(read('src/scene/labels/key-dock.ts'), /phoneCell\(vp\) < 36 \? 14 : 20\)/);
+});
