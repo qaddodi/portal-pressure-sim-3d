@@ -62,8 +62,11 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   // (a compare button that moves the model moves the readings the line prints too (shown-state.ts), so its readings hold room for every button's: `seen` below)
   // (a slider that sets an instrument's option moves no reading, so only a slider on the model counts: `slides`)
   const ctl = slide.controls, moves = !!ctl?.compare?.opts.some(movesModel), slides = movesReadings(ctl?.whatIf), still = !slide.lapse && !slides && !ctl?.strain && !moves;
-  // (capture 94f3447 S14, Meso-Rex 10: where every button has words of its own they stand as separate paragraphs and cross-fade on a press, so a paragraph's readings are fixed to its own button and hold only
-  //  their own width: room kept for the widest reading any OTHER button gives left a gap after "7.0 mmHg" ahead of a 12.1 that this paragraph never shows. A slider, a time-lapse or a strain still hold the widest.)
+  // (capture 94f3447 S14, Meso-Rex 10: where every button has words of its own they stand as
+  //  separate paragraphs and cross-fade on a press, so a paragraph's readings are fixed to its own
+  //  button and hold only their own width: room kept for the widest reading any OTHER button gives
+  //  left a gap after "7.0 mmHg" ahead of a 12.1 that this paragraph never shows. A slider, a
+  //  time-lapse or a strain still hold the widest.)
   const apart = readingsApart({ variants: list.length, lapse: !!slide.lapse, strain: !!ctl?.strain, slider: slides });
   const warm = useWarm((w) => (deck ? w.fps[`${deck.id}/${slide.id}`] : undefined));
   // (roll-reserve.ts: only a slider or a strain can take a reading far from where it stands, so only they hold a minus slot; a time-lapse's readings hold the width of the widest they take on its days, not a padded one)

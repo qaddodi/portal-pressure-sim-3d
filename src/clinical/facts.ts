@@ -229,10 +229,12 @@ const HAND = {
 
   'tips.elective.meld': {
     text: `≥${MELD_POOR}`, value: MELD_POOR, unit: 'MELD points',
-    means: `For an elective TIPS (refractory ascites) a MELD of ${MELD_POOR} or more marks a poor candidate: the result is worse, so transplant evaluation comes first. It is not a bar for a preemptive TIPS after a bleed.`,
+    means: `For an elective TIPS (refractory ascites) a MELD of ${MELD_POOR} or more marks a poor candidate: the result is worse, `
+      + 'so transplant evaluation comes first. It is not a bar for a preemptive TIPS after a bleed.',
     source: { doc: 'AASLD 2021', ref: 'patients with high MELD scores (18 or more) are in general poor candidates for TIPS', quote: null },
     check: 'unchecked',
-    note: 'Added 4 Dec 2026 (capture review 94f3447 S17, his pick: show the cut-off) from the number his own speaker note gives. Baveno VIII sets no MELD threshold for TIPS (its only MELD 18 is the post-banding ulcer bleeding risk, 5.47); '
+    note: 'Added 4 Dec 2026 (capture review 94f3447 S17, his pick: show the cut-off) from the number his own speaker note gives. '
+      + 'Baveno VIII sets no MELD threshold for TIPS (its only MELD 18 is the post-banding ulcer bleeding risk, 5.47); '
       + 'name AASLD in the speaker notes only and cite nothing on screen. Not yet read against the guideline.',
     guard: [`MELD (?:of )?(?:≥|>=) ?${MELD_POOR}`],
   },

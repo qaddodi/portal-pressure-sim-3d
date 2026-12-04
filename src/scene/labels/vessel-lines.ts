@@ -23,8 +23,10 @@ export function vesselLines(project: (p: Vector3, out: { x: number; y: number })
   return lines;
 }
 
-/** The same segments with each vessel's half width on the canvas (its drawn radius times the pixels one scene unit covers at the middle of its course), for what must keep clear of the vessel's WALL and not
- *  only its centreline: a reading tag that stood beside a vein's course still lay over its body (capture 94f3447 S1). x0, y0, x1, y1, half. */
+/** The same segments with each vessel's half width on the canvas (its drawn radius times the
+ *  pixels one scene unit covers at the middle of its course), for what must keep clear of the
+ *  vessel's WALL and not only its centreline: a reading tag that stood beside a vein's course
+ *  still lay over its body (capture 94f3447 S1). x0, y0, x1, y1, half. */
 export function vesselBands(project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, drawn?: (v: NetVessel) => boolean): [number, number, number, number, number][] {
   const bands: [number, number, number, number, number][] = [];
   const a = new Vector3(), b = new Vector3(), o1 = { x: 0, y: 0 }, o2 = { x: 0, y: 0 };

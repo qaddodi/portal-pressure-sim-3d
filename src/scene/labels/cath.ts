@@ -113,7 +113,8 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
   const sides: Side[] = recs.map(() => ({ above: true, dx: 0 }));
   if (items.some((i) => !i.was) || !pillsClear(q)) placePillsInto(q, sides);
   else items.forEach((i, n) => { sides[n].above = i.was!.above; sides[n].dx = i.was!.dx; });
-  // (a tag never stands across a vessel's wall: where the usual place does, it moves to the nearest place clear of every vessel, its leader running on to the point; capture 94f3447 S1, HVPG 3, Mac:
+  // (a tag never stands across a vessel's wall: where the usual place does, it moves to the nearest
+  //  place clear of every vessel, its leader running on to the point; capture 94f3447 S1, HVPG 3, Mac:
   //  "FHVP 5.2 mmHg" straddled the hepatic vein's wall. The pills already placed are kept clear of too.)
   const placed: Box[] = [];
   return items.map((it, n) => {
@@ -134,7 +135,9 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
           const dx = side.dx + sgn * k * 6, c = at(above, dx, ex);
           // (the clamp may have pulled it back onto the place it was asked to leave: that is no place at all)
           if (Math.abs(c.cx - (r.x + dx)) > 0.5 || (ex && Math.abs(c.cy - (above ? r.y - PILL_GAP - ex - r.h : r.y + PILL_GAP + ex)) > 0.5)) continue;
-          if (tagOnVessel(c.rect, bands) || placed.some((b) => boxesMeet(b, c.rect)) || blockers.some((b) => boxesMeet(shiftBox(b, band.x0), { x0: c.rect.x0 - band.x0, y0: c.rect.y0, x1: c.rect.x1 - band.x0, y1: c.rect.y1 }))) continue;
+          const local = { x0: c.rect.x0 - band.x0, y0: c.rect.y0, x1: c.rect.x1 - band.x0, y1: c.rect.y1 };
+          if (tagOnVessel(c.rect, bands) || placed.some((b) => boxesMeet(b, c.rect))) continue;
+          if (blockers.some((b) => boxesMeet(shiftBox(b, band.x0), local))) continue;
           const cost = k * 6 + ex * 1.5 + (above === side.above ? 0 : 40);
           if (!best || cost < best.cost) best = { above, dx, cost, cur: c };
         }

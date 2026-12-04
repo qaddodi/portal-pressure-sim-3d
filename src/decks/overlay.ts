@@ -162,9 +162,12 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'variceal-bleed/path2-2': 'The algorithm bridges with a covered stent to a TIPS',
 };
 
-/** What a later part shows on the figure that the part before it does not, by "deck/part id" (capture 94f3447 S18, his pick "show the stent": Variceal bleed's two algorithm parts stood on one figure and read as a repeat; the
- *  second says "a covered esophageal stent as a bridge", so the figure marks the varices it would cover, as the bridge slide marks the tamponade tube). Only fields the figure reads (FIELD_HOME 'figure'); a part's
- *  figure differs from the one before it wherever this table says so (tests/split-figures.test.ts). */
+/** What a later part shows on the figure that the part before it does not, by "deck/part id"
+ *  (capture 94f3447 S18, his pick "show the stent": Variceal bleed's two algorithm parts stood on
+ *  one figure and read as a repeat; the second says "a covered esophageal stent as a bridge", so
+ *  the figure marks the varices it would cover, as the bridge slide marks the tamponade tube).
+ *  Only fields the figure reads (FIELD_HOME 'figure'); a part's figure differs from the one
+ *  before it wherever this table says so (tests/split-figures.test.ts). */
 export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   'variceal-bleed/path2-2': { mark: { edges: ['C1a', 'C1b'], label: 'Covered esophageal stent (preferred bridge)', kind: 'treat' } },
 };
