@@ -218,7 +218,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
       "note": "1.1, none"
      }
     ],
-    "verdict": "He qualifies. His bilirubin and MELD do not exclude him."
+    "verdict": "He qualifies."
    },
    "kicker": "Choosing the patient",
    "site": "sin",

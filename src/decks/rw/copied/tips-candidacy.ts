@@ -78,7 +78,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
       "note": "not given"
      }
     ],
-    "verdict": "He qualifies. His bilirubin and MELD do not exclude him."
+    "verdict": "He qualifies."
    },
    "kicker": "Bleeding",
    "site": "sin",
@@ -131,8 +131,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
       "text": "No heart failure",
       "note": "none"
      }
-    ],
-    "verdict": "Age alone does not exclude a TIPS; here carvedilol with banding is chosen for now."
+    ]
    },
    "kicker": "Bleeding",
    "site": "sin",

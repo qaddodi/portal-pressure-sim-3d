@@ -309,7 +309,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
       <section ref={cardRef} data-glass className={`t-card dock instrument-workspace float-ui stage-blocker${side ? ' side' : ''}${picking ? ' picking' : ''}${place.kind === 'sheet' && sheetSize === 0 ? ' sheet-half' : ''}`} id="dock" role={PANEL_ROLE} aria-label="Tests" data-state={tstate} data-peek={peeking || undefined} data-safe={side ? 'right' : 'bottom'} inert={!open} style={card} onKeyDown={onCardKey}>
         <SheetGrab className="sheet-grab" label="Resize the Tests card" onGrab={onGrab} />
         <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'} aria-valuemin={dividerMin} aria-valuemax={dividerMax} aria-valuenow={dividerNow} hidden={tstate !== 'open' || (side && device !== 'phone-landscape')}><span /></div>
-        <PanelHead className="dock-head" titleClass={`dock-title${status.vessel ? ' dop-on' : ''}`} title="Tests" sub={status.vessel} yieldTitle
+        <PanelHead className="dock-head" titleClass="dock-title" title="Tests" yieldTitle
           meta={{ text: status.text, className: 'workspace-live', state: status.state, live: 'off' }}
           tabs={{ variant: 'icon', className: 'ws-tabs', label: 'Tests', items: tabItems, value: tab, onPick: (id) => onTab(id as PaneId), onWarm: (id) => { need(id as PaneId); } }}
           closeLabel="Close Tests" closeClass="workspace-close" onClose={close} />

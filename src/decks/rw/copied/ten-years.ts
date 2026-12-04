@@ -675,7 +675,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "tool": {
     "kind": "trace",
     "range": "talk",
-    "title": "Ten years on one chart",
+    "title": "HVPG over ten years",
     "style": "milestones",
     "bands": [
      "carvedilol",

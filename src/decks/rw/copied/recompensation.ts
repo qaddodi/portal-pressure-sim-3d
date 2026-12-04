@@ -396,7 +396,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "tool": {
     "kind": "trace",
     "range": "talk",
-    "title": "Two years on one chart",
+    "title": "HVPG over two years",
     "style": "milestones",
     "bands": [
      "diuretics"

@@ -168,8 +168,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
      "**Recanalization**, with or without a stent",
      "**TIPS**",
      "**Liver transplant**"
-    ],
-    "verdict": "Each step is added only when the previous one is insufficient."
+    ]
    },
    "kicker": "Stepwise management",
    "site": "post",

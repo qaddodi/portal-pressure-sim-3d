@@ -8,7 +8,7 @@ import { testsPlace, sideWidth, sideFixed, sidewaysWidth, sheetStops, sideVars, 
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { appClasses, GRADIENT_PANES } from '../src/ui/tests/dock/app-classes.ts';
-import { statusWords, dopplerVessel } from '../src/ui/tests/dock/status.ts';
+import { statusWords } from '../src/ui/tests/dock/status.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../src/ui/surface/tab-swipe.ts';
 import { attachSheetPull } from '../src/ui/surface/sheet-pull.ts';
 import type { PaneId } from '../src/ui/tests/panes.ts';
@@ -93,19 +93,18 @@ test('.app wears what the card tells it: dock-open, instrument-focus, tests-grad
   assert.ok(layer.includes('publishSideWidth(app, open && !away && side ? place.rect.w : null)'), '--side-ws-w follows the card\'s width');
 });
 
-test('the head\'s status and the Doppler\'s vessel: nothing while it runs, Paused, the day count (2D dayText); the vessel beside the title only when the Doppler is alone', () => {
+test('the head\'s status: nothing while it runs, Paused, the day count (2D dayText); the Doppler\'s vessel is never named beside the title (its menu names it, 4 Dec W7)', () => {
   assert.equal(statusWords(true, 0), ''); assert.equal(statusWords(false, 0), 'Paused'); assert.equal(statusWords(true, 41), 'Day 41'); assert.equal(statusWords(false, 41), 'Paused · Day 41');
-  assert.equal(dopplerVessel('doppler', null, 'PV_TRUNK').length > 0, true);
-  assert.equal(dopplerVessel('doppler', 'hvpg', 'PV_TRUNK'), ''); assert.equal(dopplerVessel('hvpg', null, 'PV_TRUNK'), ''); assert.equal(dopplerVessel('doppler', null, 'NOPE'), '', 'an unknown vessel names nothing');
+  assert.ok(!layer.includes('sub={status.vessel}') && !layer.includes('dop-on'), 'no vessel beside the title');
 });
 
 test('the layer builds the card the 2D dock does: the divider, the grab handle, the title and status, the pick hint, the staged and leaving panes', () => {
   // (the title, its vessel line, the status and the tabs' slot markers are drawn by the one panel head, surface/PanelHead.tsx and Tabs.tsx)
   const head = read('src/ui/surface/PanelHead.tsx'), tabs = read('src/ui/surface/Tabs.tsx');
-  assert.ok(layer.includes("titleClass={`dock-title") && head.includes('className={`card-title${titleClass'), 'the card has dock-title card-title');
+  assert.ok(layer.includes('titleClass="dock-title"') && head.includes('className={`card-title${titleClass'), 'the card has dock-title card-title');
   for (const c of ['dt-l', 'card-meta']) assert.ok(head.includes(c), `the head draws ${c}`);
   assert.ok(tabs.includes('data-slot'), 'the tabs carry data-slot');
-  for (const c of ['workspace-divider', 'role="separator"', 'sheet-grab', 'workspace-live', 'instr-hint', 'dock-pane', 'slot:', 'dop-on', 'picking']) assert.ok(layer.includes(c), `the card has ${c}`);
+  for (const c of ['workspace-divider', 'role="separator"', 'sheet-grab', 'workspace-live', 'instr-hint', 'dock-pane', 'slot:', 'picking']) assert.ok(layer.includes(c), `the card has ${c}`);
   for (const c of ['active staging', 'swipe-peer', "' landed'", 'pane-out']) assert.ok(layer.includes(c), `a pane can be ${c}`);
   assert.ok(layer.includes('usePaneSwap(') && layer.includes('attachTabSwipe(') && layer.includes('attachSheetPull(') && layer.includes('attachDivider(') && layer.includes('runSegGlide()') && layer.includes('handOver('), 'every piece is wired');
   assert.ok(/onWarm: \(id\) => \{ need\(id as PaneId\); \}/.test(layer) && /onPointerEnter=\{warm\} onPointerDown=\{warm\} onFocus=\{warm\}/.test(tabs), 'a tab asks for its instrument as the pointer or a finger arrives, and on focus');

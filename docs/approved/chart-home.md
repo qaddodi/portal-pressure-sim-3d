@@ -51,3 +51,6 @@ His pick on the card "When a chart lane is too short for 'CSPH 10' and 'Bleed ri
 - The cost he accepted: on a phone fewer lanes fit at once, and the ones left out are said under the axis ("N more chosen: no room, turn one off"). On the sideways iPhone 18 Pro the chart shows pressures and the HVPG lane (80 px); before, it showed pressures, a 34 px HVPG lane with no room for its words, and ascites.
 - Rejected: "Short numbers at line end" (10 and 12 alone at each line's end) and "Line alone where no room" (the build in `883e68c1`, where a short lane's dotted lines stood without their words).
 - Tests: `tests/bigtime.test.ts` (every cut-off line keeps its word and none runs through a word, every look, width and height, with and without a crosshair).
+
+## The HVPG lane leaves its number to the header (4 Dec 2026)
+His standing rule that day ("no redundant headers and wasted space", "ALL CARDS get this"; bug hunt W6): with no crosshair down, the lanes read the window's right edge, the header's own moment, and the header's hero already prints the HVPG large. The HVPG lane's title row then says its name alone; with the crosshair on another moment it reads that moment's HVPG as before. Every other line's reading in its title row is unchanged (S3). Code: `bigtime/frame.ts` (the `hv` part). Test: `tests/chart-hvpg-once.test.ts`.

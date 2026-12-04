@@ -2,12 +2,12 @@
 //   off     the whole row leaves the flow (a card with no readings to show and no title to keep)
 //   dt-off  the title leaves the flow and the readings stay (the Doppler's: its monitor takes the height; the Gut to Heart's: "Not measurable" is wider than any number,
 //           so with the title the row wrapped for Budd-Chiari alone and the card grew 19 px on the press, Sites 10, capture 127c8584. The title's drop is his own ruling, 24 Nov.)
-//   The two-line chart over time (flowtime) and the beat-by-beat record (trace:beats) name what they show in their own legend and big reading, so their title leaves too (Mohammad, 4 Dec 2026:
+//   Every picture that names what it shows (picture-prints.ts namesItself: a legend, axis names, its big reading's name, the vessel in it) has no title row (Mohammad, 4 Dec 2026:
 //           "I thought we agreed no redundant headers and wasted space"; "ALL CARDS get this"); with no readings left the row leaves whole and the card is that much shorter.
-const OWN_NAME = new Set(['doppler', 'flowtime', 'trace:beats']);
+import { namesItself } from './picture-prints.ts';
 export function headClass(kind: string | undefined, readings: number): string {
   if (kind === 'profile') return readings ? 'pz-dh dt-off' : 'pz-dh off';
-  if (kind && OWN_NAME.has(kind)) return readings ? 'pz-dh dt-off' : 'pz-dh off dt-off';
+  if (namesItself(kind)) return readings ? 'pz-dh dt-off' : 'pz-dh off dt-off';
   return 'pz-dh';
 }
 

@@ -151,8 +151,7 @@ const TIPPING_DATA: CopiedDeck = {
      "**Acute viral hepatitis** (HEV, HAV, HBV) or an **HBV flare**",
      "**Autoimmune hepatitis**",
      "**Drug-induced** liver injury"
-    ],
-    "verdict": "Each can precipitate decompensation or ACLF."
+    ]
    },
    "data": "tiles",
    "tiles": [
@@ -236,7 +235,7 @@ const TIPPING_DATA: CopiedDeck = {
      ],
      "**Without CSPH**: the effect of infection on the course is unclear"
     ],
-    "verdict": "He has CSPH, so infection can precipitate decompensation."
+    "verdict": "He has CSPH."
    },
    "kicker": "Infection",
    "site": "sin",

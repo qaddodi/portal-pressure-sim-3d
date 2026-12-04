@@ -19,3 +19,6 @@ Reference pictures here: `title-card-mac.jpg`, `title-card-iphone-402.jpg` (Toda
 - Accent hairline, 01 02 accent numerals, tinted objectives box with accent ticks: as of 1b17580b7 (`styles/app-04-presenter.css` `.pz-dtitle::after`, `styles/app-05-presenter-cards.css` `.pzo-obj`, `.pz-outline ol li::before`, `.pz-outline ul li::before`).
 
 Pinned by `tests/title-card-quiet.test.ts` (every stylesheet under `src/`).
+
+## No "Outline" head under "Outline and objectives" (4 Dec 2026)
+His standing rule that day ("no redundant headers and wasted space", "ALL CARDS get this"; bug hunt W8b): the whole card's heading already says "Outline and objectives", so the "Outline" head over the numbered list is gone; "By the end you can" stays over the objectives. Cut in two (a phone on its side), the first part's heading is still "Outline". Code: `TitleCard.tsx`. Test: `tests/no-card-pages.test.ts`.

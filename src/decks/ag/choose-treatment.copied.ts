@@ -103,8 +103,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
       "cut": "{fact:tips.preemptive.hvpg}",
       "note": "not given"
      }
-    ],
-    "verdict": "She does not qualify: carvedilol and banding."
+    ]
    },
    "tiles": [
     "ppg",

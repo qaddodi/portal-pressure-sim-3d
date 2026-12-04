@@ -16,7 +16,7 @@ export function TitleCard({ deck, page, pages }: { deck: Deck; page: number; pag
       <div className="pz-outline">
         {head && (
           <section>
-            {whole && <h2 className="pz-sub">{OUTLINE_HEAD}</h2>}
+            {/* (whole, the card's heading already says "Outline and objectives": no "Outline" head under it, 4 Dec 2026, his "no redundant headers", W8b) */}
             <ol>{outline.map((k) => <li key={k}>{k}</li>)}</ol>
           </section>
         )}

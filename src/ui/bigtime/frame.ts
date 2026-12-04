@@ -539,7 +539,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   for (const g of geoLanes) {
     let x = L + 8;
     const hvAt = readOf('hvpg', inp.hvpg, at);
-    const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
+    // (with no crosshair the moment is the header's, whose hero already says the HVPG large: the lane names it and leaves the number to the hero, 4 Dec 2026, his "no redundant headers", W6)
+    const hv = g.s.zone && !stentAt(at) ? [{ name: HVPG.name, val: hvAt == null || cursor == null ? null : hvAt.toFixed(1).replace('-', '−'), ink: inkOf(pal, HVPG.tok) }] : [];
     const parts: { name: string; val: string | null; ink: Rgba }[] = [...hv, ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], at); return { name: nameAt(m, at, stent0), val: v == null ? null : m.words(v), ink: inkOf(pal, m.tok) }; })];
     // a title is one line: a part goes in only while it (name, and the reading under the crosshair) fits the card with room left for the "+N" that says how many more there are;
     // the rest is the crosshair's dots and the list (the nightly walk's phone finding: SV and SMV ran past the card)
@@ -570,7 +571,8 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     rowSpans.set(g, spans);
     // the moment's readings in the title row beside its line, where no line runs: right of it, or left of it near the card's edge; what does not fit is "+N" (owner, 3 Dec, S3)
     if (!titleVal && at >= x0 && at <= x1) {
-      const ms: Measure[] = [...(g.s.zone && !stentAt(at) && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms];
+      // (the HVPG only under a crosshair: at the header's moment the hero says it, W6 above)
+      const ms: Measure[] = [...(g.s.zone && !stentAt(at) && cursor != null && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms.filter((m) => cursor != null || m.id !== 'hvpg')];
       const ws: { s: string; ink: Rgba }[] = [];
       for (const m of ms) { const v = readOf(m.id, m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], at); if (v != null) ws.push({ s: endWord(m, v, at), ink: inkOf(pal, m.tok) }); }
       const tw = (q: { s: string }) => measure(q.s, fs, 600), GAP = 14, tE = x - 18 + 12;
