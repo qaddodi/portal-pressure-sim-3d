@@ -1,12 +1,12 @@
 // What the lobule's and the sinusoid's three stations print, by the lens the view wears: one rule for both views, and the same quantities the Anatomy's labels print (labels/readings.ts).
 //   Pressure drop: the pressure lost across the bed the station names (the portal venule: the inflow to the sinusoids; the sinusoids: across them; the central vein: the outflow), the number the lens
 //   colours the bed by (ink.ts). Congestion: the pressure above the reference, never below 0, as the lens colours it. Oxygen: the saturation at the station. Flow: the bed's blood flow, L/min.
-//   Every other lens: the station's pressure.
+//   Change and Since: the pressure against the reference, signed (UI review 4 Dec, B-02). Every other lens: the station's pressure.
 // Mohammad, 4 Dec (bug hunt M4, his pick "The drop the key names"): a label under the Pressure drop or Congestion key printed the absolute pressure;
 // M5: Oxygen and Flow printed no number of their own; Velocity (its key "vs normal") printed a pressure: it prints the speed against healthy, "84% of normal".
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { MPS_TO_LPM } from '../lenses/model.ts';
-import { fmtFlow } from '../labels/readings.ts';
+import { fmtChange, fmtFlow } from '../labels/readings.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 /** The three stations: the portal venule (P1), the sinusoids (P2) and the central vein (P3). */
@@ -24,12 +24,12 @@ export interface MicroModel {
   Q0?: { pre: number; sin: number; post: number };
 }
 /** What a lens makes a station print: its quantity and the unit it is in. */
-export type MicroLens = 'pressure' | 'drop' | 'heat' | 'oxygen' | 'flow' | 'velocity';
+export type MicroLens = 'pressure' | 'drop' | 'heat' | 'delta' | 'oxygen' | 'flow' | 'velocity';
 export const microLensOf = (lens: string | null | undefined): MicroLens =>
-  lens === 'drop' || lens === 'heat' || lens === 'oxygen' || lens === 'flow' || lens === 'velocity' ? lens : 'pressure';
-export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: 'mmHg', heat: 'mmHg', oxygen: '% O₂', flow: 'L/min', velocity: '% of normal' };
+  lens === 'since' ? 'delta' : lens === 'drop' || lens === 'heat' || lens === 'delta' || lens === 'oxygen' || lens === 'flow' || lens === 'velocity' ? lens : 'pressure';
+export const MICRO_UNIT: Record<MicroLens, string> = { pressure: 'mmHg', drop: 'mmHg', heat: 'mmHg', delta: 'mmHg', oxygen: '% O₂', flow: 'L/min', velocity: '% of normal' };
 /** The widest each prints, so a caption's box holds as the number moves. */
-export const MICRO_WIDEST: Record<MicroLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', oxygen: '100', flow: '0.0', velocity: '000' };
+export const MICRO_WIDEST: Record<MicroLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', delta: '+00.0', oxygen: '100', flow: '0.0', velocity: '000' };
 
 const fmt1 = (v: number): string => (Number.isFinite(v) ? (v < 0 && Number(Math.abs(v).toFixed(1)) !== 0 ? '−' : '') + Math.abs(v).toFixed(1) : '—');
 
@@ -42,6 +42,10 @@ export function microNumber(at: MicroAt, lens: MicroLens, m: MicroModel, ref: Ar
   if (lens === 'heat') {
     const r = ref ? ref[REF_NODE[at]] : undefined;
     return fmt1(r == null || !Number.isFinite(r) ? 0 : Math.max(0, m[at] - r));
+  }
+  if (lens === 'delta') {   // (Change and Since: the pressure against the reference, signed, as the lens colours it: ink.ts lobuleDelta; UI review 4 Dec, B-02)
+    const r = ref ? ref[REF_NODE[at]] : undefined;
+    return fmtChange(r == null || !Number.isFinite(r) ? 0 : m[at] - r);
   }
   if (lens === 'oxygen') {
     const sat = m.oxy?.[IDX[at]];

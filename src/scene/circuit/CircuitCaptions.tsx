@@ -16,7 +16,7 @@ import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
-import { dropAt, heatAt } from '../labels/readings.ts';
+import { changeAt, dropAt, fmtChange, heatAt } from '../labels/readings.ts';
 import { useLens } from '../lenses/store.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { useBlood } from '../blood/options.ts';
@@ -107,6 +107,8 @@ export function CircuitCaptions() {
 
     const view = (): Box => { const { vp } = useUi.getState(); return { x0: vp.safe.left, y0: figureTopNow(), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }; };
     // the app's own chrome (the floating bars and chips, the Tests card, a playing case's cards and bar) is one list for every writer of words on the figure: labels/chrome-claims.ts
+    /** The widest reading a station's box holds: under Change and Since a signed change, "+12.3", a sign wider than a pressure (UI review 4 Dec, B-02). */
+    const changeWidest = (): string => { const l = shownLens('circuit', useLens.getState().lens); return l === 'delta' || l === 'since' ? '+00.0' : '00.0'; };
     const offChrome = chromeClaims.subscribe(() => { clock.invalidate('circuit-captions'); });
     // (the figure's callouts stand first, at the points a slide names: the captions keep off them as they keep off the cards and bars)
     const blockers = (): Box[] => { return [...talkRects(useUi.getState().boxes).map(rectToBox), ...chromeClaims.boxes, ...calloutClaims.boxes, ...creditClaim.boxes]; };   // (the © line is a wall like the bars: no name or leader stands under it)
@@ -174,6 +176,7 @@ export function CircuitCaptions() {
         halfW: (id) => halfWidthPx(id, cel.mapScale()),
         reversed: (id) => { const v = stationById(id)?.vessel; return !!v && reversedNow(v); },
         laneReversed: reversedNow,
+        valueWidest: changeWidest(),
       });
       const shown = level === 'none' ? built.items.filter((it) => !it.id.startsWith('lane:') && (it.id.startsWith('res:') || it.id.startsWith('z:') || must.has(it.id))) : built.items;
       // (each name that shows weighs where it stands: it moves only for a spot better by STAY, as the Anatomy's names do)
@@ -233,6 +236,7 @@ export function CircuitCaptions() {
     const circuitReading = (node: string, f: NonNullable<typeof latest.frame>, i: number): string => {
       const lens = shownLens('circuit', useLens.getState().lens), P = f.Pf[i] ?? null;
       if (lens === 'drop') { const d = dropAt(node, { P: f.Pf, Q: f.Qf }, () => true); return Number.isFinite(d) ? fmtPressure(d, 1, false) : '—'; }
+      if (lens === 'delta' || lens === 'since') return fmtChange(changeAt(node, P, { refP: cel.lens.sinceReference }));   // (UI review 4 Dec, B-02: the change the key names)
       if (lens === 'heat') { const h = heatAt(node, P, { refP: cel.lens.sinceReference }); return Number.isFinite(h) ? fmtPressure(h, 1, false) : '—'; }
       return fmtPressure(P, 1, false);
     };
@@ -271,7 +275,8 @@ export function CircuitCaptions() {
       return [vp.w, vp.h, cel.circuit.upright, [...cel.stationsOf.keys()].filter((id) => cel.stationOn(id)).join(','), Object.keys(CIRCUIT_LABELS).length,
         COURSES.size, resSig(res), Math.round(cel.resistors.widthNow('rLiver')), Math.round(cel.resistors.widthNow('rColl')), Math.round(cel.resistors.widthNow('rGut')),
         levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [...useLabels.getState().named].join(','), usePick.getState().picked, Math.round(cel.handZoom * 20), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'),
-        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current, revs].join('|');
+        calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), [...COURSES.keys()].filter((id) => cel.vesselDrawn(id)).length, lookRef.current, revs,
+        changeWidest()].join('|');
     };
     const hand = new HandWatch();
     const tick = () => {
@@ -299,12 +304,13 @@ export function CircuitCaptions() {
     // (a store change only asks for a frame: everything these captions depend on is in the layout signature, which is compared at rest. They used to force a new placement on ANY change of the shell
     //  store, and the shell store changes all the time, so the words faded out and in again and again: the flashing. Only what the signature cannot see, a font or a measure, forces one.)
     const offLabels = useLabels.subscribe(() => { clock.invalidate('circuit-captions'); });
+    const offLens = useLens.subscribe(() => { clock.invalidate('circuit-captions'); });   // (a signed change reserves its sign: changeWidest)
     const offPick = usePick.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offShell = useShell.subscribe(() => { clock.invalidate('circuit-captions'); });
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) { clock.invalidate('circuit-captions'); } });
     void document.fonts?.ready.then(() => { measureReset(); });
     const measureReset = () => { gate.invalidate(); clock.invalidate('circuit-captions'); };
-    return () => { off(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
+    return () => { off(); offLens(); offClaims(); offCredit(); offLabels(); offPick(); offShell(); offUi(); offUi2(); offChrome(); hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); } };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

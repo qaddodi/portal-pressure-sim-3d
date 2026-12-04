@@ -36,11 +36,25 @@ export function heatAt(id: string, P: number | null, env: Pick<ReadEnv, 'refStat
   return Math.max(0, P - (ref != null && Number.isFinite(ref) ? ref : P));
 }
 
+/** The station's pressure against the reference (mmHg, signed; NaN with no pressure), as the Change lens colours it (model.ts: P − ref, the same reference Congestion counts from); with no
+ *  reference, 0. UI review 4 Dec, B-02 (decided): under the Change and Since keys (−12 … +12 mmHg) the labels print this, "+7.9", not the absolute pressure. */
+export function changeAt(id: string, P: number | null, env: Pick<ReadEnv, 'refStation' | 'refP'>): number {
+  if (P == null || !Number.isFinite(P)) return NaN;
+  const ref = env.refStation?.(id) ?? (env.refP ? env.refP[NI.get(id) ?? -1] : undefined);
+  return ref != null && Number.isFinite(ref) ? P - ref : 0;
+}
+/** A change as the Change key writes its ends: a true plus or minus, "0.0" with none. */
+export function fmtChange(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  const a = (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
+  return Number(a) === 0 ? '0.0' : `${v > 0 ? '+' : '−'}${a}`;
+}
+
 /** The lenses that give a station a reading of their own (the rest read pressure). Pressure drop and Congestion count in mmHg as pressure does, but of another quantity: the drop across the
  *  station's vessel, and the pressure above healthy (Mohammad, 4 Dec, bug hunt M4, his pick "The drop the key names": the labels under those keys printed the absolute pressure). */
-export type ReadingLens = 'pressure' | 'drop' | 'heat' | 'flow' | 'velocity' | 'oxygen';
+export type ReadingLens = 'pressure' | 'drop' | 'heat' | 'delta' | 'flow' | 'velocity' | 'oxygen';
 export const readingLensOf = (lens: string): ReadingLens =>
-  (lens === 'drop' || lens === 'heat' || lens === 'flow' || lens === 'velocity' || lens === 'oxygen' ? lens : 'pressure');
+  (lens === 'since' ? 'delta' : lens === 'drop' || lens === 'heat' || lens === 'delta' || lens === 'flow' || lens === 'velocity' || lens === 'oxygen' ? lens : 'pressure');
 
 /** The vessel whose drop a station prints under the Pressure drop lens (the lens colours each vessel by the pressure lost along it, model.ts): the vessel the station is named for (STATION_VESSEL),
  *  else the shown vein through the station that carries the most blood, else the liver bed or any vessel at it that carries the most. -1: none. */
@@ -165,6 +179,7 @@ export class StationExtras {
     }
     const Q = env.f.Qf ?? env.f.Q;
     if (lens === 'drop') { const v = dropAt(id, env.f, env.veinShown); return { ...NO_EXTRAS, lens: 'drop', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
+    if (lens === 'delta') return { ...NO_EXTRAS, lens: 'delta', number: fmtChange(changeAt(id, P, env)), unit: sayOf('mmHg') };   // (the change is the number: no badge beside it)
     if (lens === 'heat') { const v = heatAt(id, P, env); return { ...NO_EXTRAS, lens: 'heat', number: Number.isFinite(v) ? fmt1(v) : '—', unit: sayOf('mmHg') }; }
     if (lens === 'oxygen') {
       if (!this.oxy || this.oxy.Q !== Q) this.oxy = { Q, res: oxygenSat(Q, env.f.Pf ?? env.f.P) };
@@ -200,7 +215,7 @@ export class StationExtras {
 }
 
 /** The widest a number of this lens ever sets (the box is laid out at it: 2D `pad: 3` on a velocity or saturation, so "9" and "112" keep one box). */
-export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', flow: '0.0', velocity: '000', oxygen: '000' };
+export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', delta: '+00.0', flow: '0.0', velocity: '000', oxygen: '000' };
 /** The number as the layout reserves it: the lens's widest, or the number itself where it prints wider (a flow under 0.05 L/min writes "< 0.1", a reversed one "−< 0.1", past the '0.0' the
  *  flow lens reserves: the text ran out of its box; UI review 4 Dec, B-09). Character for character, as the box is laid out in the same digits. */
 export function reservedNumber(lens: ReadingLens, number: string): string {
@@ -208,7 +223,7 @@ export function reservedNumber(lens: ReadingLens, number: string): string {
   return number.length > w.length ? number.replace(/\d/g, '0') : w;
 }
 /** The widest change badge a lens ever sets (laid out once the badge may appear). */
-export const WIDEST_DELTA: Record<ReadingLens, string> = { pressure: '+00.0', drop: '', heat: '', flow: '+000%', velocity: '', oxygen: '' };
+export const WIDEST_DELTA: Record<ReadingLens, string> = { pressure: '+00.0', drop: '', heat: '', delta: '', flow: '+000%', velocity: '', oxygen: '' };
 /** The change badge as the layout reserves it: the widest number the lens sets, then whatever words follow the number in the badge now. On a slide (or a selected station) the badge says its unit and what it is
  *  against ("+8.3 mmHg vs healthy"); the number alone was reserved, so those words ran past the label's box and off the screen's edge (Next bleed 9 on an iPhone, capture 2c00c0ce). */
 export function reservedDelta(lens: ReadingLens, actual: string): string {

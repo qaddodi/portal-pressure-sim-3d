@@ -2,7 +2,7 @@
 //   the stent's label says what the stent is (Mohammad, 17 Nov: "show the diameter and the waist and length"): "TIPS 10 mm", under it its waist "6.3 mm × 3.0 cm" and its end stenosis
 //   "distal stenosis 5.0 mm" where it has them, a line each, shortened by whole lines (the end stenosis first, then the waist) and never to nothing;
 //   on a slide that reads the stent at its three Doppler points, three more labels stand in a column beside their dots: "TIPS proximal 99 cm/s", "TIPS mid …", "TIPS distal …" (on a phone
-//   "Prox", "Mid", "Dist"), each number in the velocity lens's colour against the stent's own normal, "No flow" where the stent is occluded (under 2 cm/s), the point the Doppler samples named in bold.
+//   "Proximal", "Mid", "Distal"), each number in the velocity lens's colour against the stent's own normal, "No flow" where the stent is occluded (under 2 cm/s), the point the Doppler samples named in bold.
 // Pure: node judges all of it (tests/labels-stent.test.ts); the label layer feeds it the stent's state, the controller lays the labels out like every station.
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
@@ -22,7 +22,7 @@ export const pointId = (sid: string, pt: StentPoint): string => `${sid}:${pt}`;
 
 /** A phone's three points read short (2D: stageBox().width < 700), so the column fits beside a small stent. */
 export const COMPACT_W = 700;
-export const SHORT: Readonly<Record<StentPoint, string>> = { proximal: 'Prox', mid: 'Mid', distal: 'Dist' };
+export const SHORT: Readonly<Record<StentPoint, string>> = { proximal: 'Proximal', mid: 'Mid', distal: 'Distal' };   // (spelled out, UI review 4 Dec B-14)
 export const pointName = (sid: string, pt: StentPoint, compact: boolean): string => (compact ? SHORT[pt] : `${sid} ${pt}`);
 
 /** What a point's label reads now (the label layer fills it: the velocity rule is the Doppler's). */

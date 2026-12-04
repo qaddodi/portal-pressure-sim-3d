@@ -31,7 +31,8 @@ export const CIRCUIT_LABELS: Readonly<Record<string, { dirs: readonly string[]; 
 /** A zone title's shorter forms, tried in order when the band is too narrow for it. */
 export const ZONE_SHORT: Readonly<Record<string, readonly string[]>> = {"Splanchnic beds":["Splanchnic"],"Liver · sinusoids":["Liver"],"Portal veins":["Portal"],"Hepatic veins · IVC":["Hep. veins · IVC","Outflow"]};
 /** The resistors: their short and full names, the liver's two zigzags (x0, y0, x1, y1 each lobe) and the zigzag's sizes (map units; widths in px). */
-export const RES_LABEL: Readonly<Record<string, string>> = {"rLiver":"R liver","rColl":"R collaterals","rGut":"R splanchnic"};
+// (UI review 4 Dec, B-14: no "R" short form on the figure: "R liver" is "Liver resistance")
+export const RES_LABEL: Readonly<Record<string, string>> = {"rLiver":"Liver resistance","rColl":"Collateral resistance","rGut":"Splanchnic resistance"};
 export const RES_FULL: Readonly<Record<string, string>> = {"rLiver":"Intrahepatic resistance","rColl":"Collateral resistance","rGut":"Splanchnic arteriolar resistance"};
 export const RES_LIVER: readonly number[] = [812,303,888,303,812,387,888,387];
 export const RES_SIZES: Readonly<Record<'amp' | 'teeth' | 'minAmpPx' | 'outline' | 'veil' | 'w0' | 'w1' | 'wk', number>> = {"amp":9,"teeth":6,"minAmpPx":8,"outline":3,"veil":0.4,"w0":2.5,"w1":13,"wk":4.4};

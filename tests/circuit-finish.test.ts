@@ -113,7 +113,7 @@ test('the liver\'s resistor is two zigzags, each led from its sinusoid station t
   }
 });
 test('the resistors\' words and place are the 2D app\'s', () => {
-  assert.deepEqual(RES_LABEL, { rLiver: 'R liver', rColl: 'R collaterals', rGut: 'R splanchnic' });
+  assert.deepEqual(RES_LABEL, { rLiver: 'Liver resistance', rColl: 'Collateral resistance', rGut: 'Splanchnic resistance' });
   assert.deepEqual([...RES_LIVER], [812, 303, 888, 303, 812, 387, 888, 387]);
 });
 

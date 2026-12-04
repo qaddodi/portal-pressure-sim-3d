@@ -104,6 +104,9 @@ export interface SolveInput {
   /** Set (above 0): a label's leader never crosses a vessel line (past the vessel the dot stands on): a name stands beside its vessel or on a leader with a clear route, never on one drawn across the sinusoids
    *  (Circuit, phone and iPad, 20 and 22 Nov: "Middle hepatic vein" hung from a diagonal leader across the ovals). A rule, not a cost: only a `must` label's last resort (relax 2) may cross, at this cost per line, up to four. 0 or absent: none. */
   leaderLineCost?: number;
+  /** With `leaderLineCost`: the lines a leader may cross at any relax, at that cost each, before the rule bans it (the Lobule's dense net: a capped count keeps a name from dropping where no
+   *  clear route exists, and a clear route still wins on cost; UI review 4 Dec, B-07). 0 or absent: none. */
+  leaderLineCap?: number;
   /**
    * The figure's own leaders (a step's number to its vessels, a mark's words to its point: figure-cards.ts, read from callout-claims.ts `leads`), [x0, y0, x1, y1]. They are drawn before the names
    * place, so they are leaders like a name's own: no name's box is ever crossed by one (at any relax: a name struck through gives way instead), and a name's leader never crosses one (but in the
@@ -354,7 +357,7 @@ function withStanding(it: Anchored, fi: number, cands: Cand[], stay: number): Ca
 /** The solve in steps: each `yield` is a place a frame's share of work may end (after the line grid, and after each label's try in every pass).
  *  It makes the answer `solve` makes, so a caller with a busy frame (the Lobule's names on a phone: 17 to 24 ms in one frame, 3 Dec) can spread one solve over a few frames. */
 export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
-  const { view, lines = [], keep = [], leaderLineCost = 0, stay = 0, leads = [] } = input;
+  const { view, lines = [], keep = [], leaderLineCost = 0, leaderLineCap = 0, stay = 0, leads = [] } = input;
   const grid = new LineGrid(lines);
   yield;
   const encircled = input.encircled ?? [];
@@ -446,7 +449,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
               const k = Math.min(1, ((it.vw ?? 0) + 4) / len), from: Seg = [seg[0] + (seg[2] - seg[0]) * k, seg[1] + (seg[3] - seg[1]) * k, seg[2], seg[3]];
               let n = 0;
               grid.some(Math.min(from[0], from[2]), Math.min(from[1], from[3]), Math.max(from[0], from[2]), Math.max(from[1], from[3]), LEADER_AIR, (l) => { if (segsCross(from, [l[0], l[1], l[2], l[3]]) || (l[4] !== undefined && leaderTouches(from, l, it.ax, it.ay))) n++; return false; });
-              if (n > 0 && relax < 2) { if (tally) no(c, 'leaderLine'); continue; }
+              if (n > leaderLineCap && relax < 2) { if (tally) no(c, 'leaderLine'); continue; }
               pen += leaderLineCost * Math.min(n, 4);
               cross = n;
             }

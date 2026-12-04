@@ -17,7 +17,7 @@ import { readings } from '../src/scene/sinusoid/captions.ts';
 
 /** What each key counts, and the unit it names (unit-rule.ts KEY_UNIT; velocity's key says "vs normal", so its labels say cm/s). */
 const QUANTITY: Record<string, { q: string; unit: string }> = {
-  pressure: { q: 'pressure', unit: 'mmHg' }, delta: { q: 'pressure', unit: 'mmHg' }, since: { q: 'pressure', unit: 'mmHg' },
+  pressure: { q: 'pressure', unit: 'mmHg' }, delta: { q: 'delta', unit: 'mmHg' }, since: { q: 'delta', unit: 'mmHg' },   // (UI review 4 Dec, B-02: the signed change)
   drop: { q: 'drop', unit: 'mmHg' }, heat: { q: 'heat', unit: 'mmHg' }, flow: { q: 'flow', unit: 'L/min' }, oxygen: { q: 'oxygen', unit: '%' }, velocity: { q: 'velocity', unit: 'cm/s' },
 };
 const NI = new Map((NODES as { id: string }[]).map((n, i) => [n.id, i]));
@@ -65,6 +65,7 @@ test('the Anatomy: under every lens each station prints the quantity its key nam
         assert.notEqual(ex.number, P.toFixed(1), `${st.id}: not its pressure`);
       }
       if (lens === 'heat') assert.equal(ex.number, '6.0', `${st.id}: 6 above healthy`);
+      if (lens === 'delta' || lens === 'since') assert.equal(ex.number, '+6.0', `${st.id}: the change, signed`);
       if (want === 'pressure') assert.equal(ex.number, null, `${st.id} under ${lens}: its own pressure stands`);
       if (want !== 'pressure' && want !== 'velocity') assert.ok(ex.number != null && ex.number !== '', `${st.id} under ${lens}: a number of its own`);
     }
@@ -86,7 +87,7 @@ test('the Lobule and the Sinusoid: under every lens the three stations print the
   const ref = new Array(NODES.length).fill(0) as number[];
   ref[NI.get('RPV')!] = 7; ref[NI.get('SIN_R')!] = 6; ref[NI.get('CV_R')!] = 6.5;
   const want = {
-    pressure: ['15.2', '13.9', '6.1'], drop: ['1.3', '7.8', '1.1'], heat: ['8.2', '7.9', '0.0'], oxygen: ['82', '74', '58'], flow: ['0.8', '0.8', '1.0'], velocity: ['70', '100', '160'],
+    pressure: ['15.2', '13.9', '6.1'], drop: ['1.3', '7.8', '1.1'], heat: ['8.2', '7.9', '0.0'], delta: ['+8.2', '+7.9', '−0.4'], oxygen: ['82', '74', '58'], flow: ['0.8', '0.8', '1.0'], velocity: ['70', '100', '160'],
   } as const;
   for (const lens of LENS_IDS) {
     const ml = microLensOf(shownLens('lobule', lens));

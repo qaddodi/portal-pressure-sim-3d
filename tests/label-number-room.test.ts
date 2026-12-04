@@ -2,12 +2,12 @@
 // which ran out of its box), for every lens, in Inter's own widths.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WIDEST, fmtFlow, reservedNumber, type ReadingLens } from '../src/scene/labels/readings.ts';
+import { WIDEST, fmtChange, fmtFlow, reservedNumber, type ReadingLens } from '../src/scene/labels/readings.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 
 const fmt1 = (v: number) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 const SAMPLES: Record<ReadingLens, string[]> = {
-  pressure: [-2.4, 0, 4.9, 18.8, 74.9].map(fmt1), drop: [0, 2.1, 14.3].map(fmt1), heat: [0, 6, 19.4].map(fmt1),
+  pressure: [-2.4, 0, 4.9, 18.8, 74.9].map(fmt1), drop: [0, 2.1, 14.3].map(fmt1), heat: [0, 6, 19.4].map(fmt1), delta: [-12.3, -0.04, 0, 7.9, 24.6].map(fmtChange),
   flow: [0, 0.001, 0.04, -0.04, 0.4, 1.2, -1.2, 5.6].map(fmtFlow), velocity: ['0', '9', '112'], oxygen: ['55', '97', '100'],
 };
 

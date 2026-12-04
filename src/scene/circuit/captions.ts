@@ -32,6 +32,8 @@ export interface CapMeta {
 }
 
 export interface CapCtx {
+  /** the widest reading a station's box holds ('00.0'; a signed change '+00.0') */
+  valueWidest?: string;
   /** a map point (units) on the canvas now (turned with the map, through the camera), CSS px */
   proj(x: number, y: number): [number, number];
   upright: boolean;
@@ -213,7 +215,7 @@ export function buildCaptions(ctx: CapCtx): Built {
     const name = SHORT[id] ?? id, abbr = abbrOf(id);
     const [ax, ay] = ctx.proj(at[0], at[1]);
     const rev = !!ctx.reversed?.(id);
-    const mk = (n: string, v: boolean): { f: Form; name: string } => { const b = boxSize(stationRuns(n, v, rev), vp, measure); return { f: form(n, b.w, b.h), name: n }; };
+    const mk = (n: string, v: boolean): { f: Form; name: string } => { const b = boxSize(stationRuns(n, v, rev, ctx.valueWidest), vp, measure); return { f: form(n, b.w, b.h), name: n }; };
     // (The hepatic artery has no number: 2D draws its name alone, and "HA" where it is crowded, stage-label-items.js `id === 'HA' ? null : pressureRuns`. A pressure of 74.9 beside it had made it the
     // widest caption on the map, and it stood on the vessel.)
     const val = id !== 'HA';

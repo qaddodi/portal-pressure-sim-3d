@@ -28,9 +28,11 @@ The rule now holds for every lens, in every view that prints a station's number 
 - **Velocity in the Lobule and the Sinusoid:** the blood's speed against healthy in that bed, as the lens colours it (its key says "vs normal"), for example "84% of normal". No label contradicts its key under any lens.
 - Units follow the one rule. A reading is bare only where the key in force names its unit (`unit-rule.ts` `unitSays`).
 
-Code: `labels/readings.ts` (`dropAt`, `heatAt`, `ReadingLens`), `lobule/lens-reading.ts` (the Lobule and the Sinusoid), and `circuit/CircuitCaptions.tsx` `circuitReading`. Test: `tests/labels-lens-quantity.test.ts`.
+- **Change and Since (UI review 4 Dec, B-02, decided under the overnight rule):** the pressure against the reference the lens colours by (P − reference, the same reference Congestion counts from), signed as the key writes its ends: "+7.9", "−0.4", "0.0". The tiles keep the absolute pressure. The badge beside the number is gone under these keys, since the number is the change.
+Code: `labels/readings.ts` (`dropAt`, `heatAt`, `changeAt`, `fmtChange`, `ReadingLens`), `lobule/lens-reading.ts` (the Lobule and the Sinusoid), and `circuit/CircuitCaptions.tsx` `circuitReading`. Test: `tests/labels-lens-quantity.test.ts`.
 
 **Slides whose teaching changed** (their labels now print the drop or the congestion instead of the pressure):
 
 - Pressure drop: Circuit 2; Circulation 3; HVPG 6, 7, 9, 11; NCPH 2, 5; Same gradient 1, 2; Sites and causes 2 to 8.
 - Congestion: HVPG 12; Outflow 1 to 9; TIPS candidacy 8 to 10; Two lesions 4, 6, 7.
+- Change and Since (B-02): Landmark trials (PREDESCI arms, transfusion arms, early TIPS, covered stents), Cause treated (hepatitis C, year 1), Recompensation (sodium restriction and diuretics), Treatment (propranolol); free play under Change and Compare's Change view.

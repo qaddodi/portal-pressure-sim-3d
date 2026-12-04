@@ -118,8 +118,11 @@ test('a pressure carries its unit only on a slide or when selected, and its chan
   assert.equal(lit.delta, '+8.0 mmHg vs healthy'); assert.equal(lit.up, true);
   assert.equal(ex.read('CONF', 12, renv({ refP: ref, selected: true })).unit, 'mmHg');
   assert.equal(ex.read('CONF', 12, renv({ refP: ref, selected: true })).delta, '+8.0 mmHg vs healthy');
-  assert.equal(ex.read('CONF', 12, renv({ refP: ref, lens: 'delta' })).delta, '+8.0');
-  assert.equal(ex.read('CONF', 1, renv({ refP: ref, cmp: true, lens: 'delta' })).delta, '−3.0', 'a true minus sign');
+  // (UI review 4 Dec, B-02: under the Change lens the change is the number itself, not a badge beside the pressure)
+  const ch = ex.read('CONF', 12, renv({ refP: ref, lens: 'delta' }));
+  assert.deepEqual([ch.number, ch.delta], ['+8.0', '']);
+  assert.equal(ex.read('CONF', 1, renv({ refP: ref, cmp: true, lens: 'delta' })).number, '−3.0', 'a true minus sign');
+  assert.equal(ex.read('CONF', 1, renv({ refP: ref, cmp: true })).delta, '−3.0', 'comparing under Pressure: the badge stays');
 });
 
 test('the change badge comes at 5 mmHg and goes only below 4 (while comparing: 1 and 0.7), so a value at the line does not add and drop it each beat', () => {

@@ -66,8 +66,8 @@ test('the lines survive being written as one string and read back (a crossfade c
 
 test('a phone writes the three points short, a laptop with the stent named', () => {
   assert.equal(pointName('TIPS', 'proximal', false), 'TIPS proximal'); assert.equal(pointName('DIPS', 'distal', false), 'DIPS distal');
-  assert.deepEqual([pointName('TIPS', 'proximal', true), pointName('TIPS', 'mid', true), pointName('TIPS', 'distal', true)], ['Prox', 'Mid', 'Dist']);
-  assert.deepEqual(SHORT, { proximal: 'Prox', mid: 'Mid', distal: 'Dist' });
+  assert.deepEqual([pointName('TIPS', 'proximal', true), pointName('TIPS', 'mid', true), pointName('TIPS', 'distal', true)], ['Proximal', 'Mid', 'Distal']);
+  assert.deepEqual(SHORT, { proximal: 'Proximal', mid: 'Mid', distal: 'Distal' });
 });
 
 test('the stent labels are no station a slide can name: they stand with the stent', () => {
@@ -108,7 +108,7 @@ test('a phone names the points short', () => {
   const w = world(phone, { all: true }, close); w.step();
   const words = ['proximal', 'mid', 'distal'].map((p) => w.byId(`TIPS:${p}`)?.word).filter(Boolean);
   assert.equal(words.length, 3, 'all three stand');
-  assert.ok(words.every((x) => ['Prox', 'Mid', 'Dist'].includes(x!)), words.join());
+  assert.ok(words.every((x) => ['Proximal', 'Mid', 'Distal'].includes(x!)), words.join());
 });
 
 test('a stent whose geometry changes crosses its words over (nothing blinks), and one that goes fades out over D_SMALL, never in one frame', () => {

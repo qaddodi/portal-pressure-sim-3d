@@ -145,6 +145,10 @@ export function framedTriad(triads: Tri): number {
 
 const form = (text: string, w: number, h: number): Form => ({ text, w, h });
 
+/** How the Lobule's leaders keep off the drawn vessels (UI review 4 Dec, B-07, decided: "leaders never cross vessels" holds here too, with a capped count): a clear route wins on cost, and where
+ *  the dense net leaves none a leader may cross up to two lines rather than its name being dropped. */
+export const LOBULE_LEADERS = { leaderLineCost: 9, leaderLineCap: 2 } as const;
+
 /** Everything the lobule says now: the solver's items and what each writes. */
 export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<string, CapMeta>; tri: number; keep: { id: string; x: number; y: number; r: number }[]; lines: [number, number, number, number][] } {
   const items: Item[] = [], meta = new Map<string, CapMeta>(), { vp, measure } = ctx;
