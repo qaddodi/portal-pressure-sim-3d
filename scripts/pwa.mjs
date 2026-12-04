@@ -17,8 +17,8 @@ import { join, relative, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-/** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note the tester guides (two 2.6 MB PDFs testers open from a link: not worth holding offline)
- *  and the About flyer (about/, a 2 MB PDF opened from a link). */
+/** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note, guides/ (the two tester guides, about 1 MB each, and the two tutorial PDFs, about 0.35 MB each,
+ *  opened from a link; offline, Help › Tutorial says so instead of opening a page that cannot load: shell/tutorial-link.ts) and the About flyers (about/, 2 MB and 0.6 MB PDFs opened from a link). */
 export function listFiles(dir) {
   const out = [];
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else out.push(relative(dir, p).split('\\').join('/')); } };

@@ -5,7 +5,7 @@ import { TREAT_WORDS } from './treat.generated.ts';
 
 const OVERRIDES = {
   balloonUp: 'The gastric balloon is already inflated. The esophageal balloon comes next, from the varices card.',
-  brtoNone: 'This patient has no gastrorenal shunt, so there’s nothing for BRTO to occlude. You can add one in Advanced › Anatomical variants.',
+  brtoNone: 'This patient has no gastrorenal shunt, so there’s nothing for BRTO to occlude. Add one in Settings › Advanced physiology › Anatomical variants.',
 } as const;
 
 export const TOAST_WORDS: { readonly [K in keyof typeof TREAT_WORDS.lines.toasts]: string } = { ...TREAT_WORDS.lines.toasts, ...OVERRIDES };

@@ -74,7 +74,9 @@ test('a link that names no talk opens nothing and says so; it never throws', asy
   assert.equal(landOn('hvpg', NaN, 12), 0); assert.equal(landOn('hvpg', 4.9, 12), 4); assert.equal(landOn('hvpg', '7', 12), 7); assert.equal(landOn('hvpg', 5, 0), 0);
   // the link, when the talk is not there, uses 2D's words and leaves the app in free play
   const link = src('src/ui/shell/open-link.ts');
-  assert.match(link, /if \(!startTalk\(l\.script\.id, slide\)\)/); assert.match(link, /const slide = back\?\.talk\?\.id === l\.script\.id \? back\.talk\.slide : l\.script\.slide/); assert.match(link, /W\.notFound/);
+  assert.match(link, /startTalk\(l\.script\.id, slide, slideId \?\? null\);/); assert.match(link, /const mine = back\?\.talk\?\.id === l\.script\.id \? back\.talk : null;/);
+  assert.match(src('src/ui/shell/talk.ts'), /if \(!ok\) talkMissing\(\);/);
+  assert.match(src('src/ui/shell/talk.ts'), /menuTab: 'present'/, 'a missing talk opens the menu at Present (4 Dec review E-12)');
   assert.ok(!/deckOf\(/.test(link), 'the link no longer asks whether the talk is already read');
 });
 
@@ -89,7 +91,7 @@ test('an old id opens the talk that took its slides, at the start, whatever slid
 });
 
 test('everything that opens a talk by id goes through the one path: no caller asks deckOf whether a built-in talk exists', () => {
-  assert.match(src('src/ui/shell/talk.ts'), /return openById\(deckId, at, /);
+  assert.match(src('src/ui/shell/talk.ts'), /const ok = openById\(deckId, at, /);
   const lib = src('src/ui/talk/library.ts');
   assert.ok(!/deckOf\(/.test(lib), 'Present, Print notes and the presenter view ask knownTalk / loadDeck');
   assert.match(lib, /openHandout\(loadDeck\(id\), w\)/, 'Print notes reads a talk that is read on opening');

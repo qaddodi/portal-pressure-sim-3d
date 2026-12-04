@@ -31,7 +31,7 @@ test('the words: offline, a newer build, plain failure, and a pane that threw', 
   assert.ok(p.reload && p.again);
   assert.equal(p.text, 'This pane didn’t load. Try again, or reload.');
   assert.equal(chunkProblem(e(false, false), { online: true, stale: false }, 'The chart').text, 'The chart didn’t load. Try again, or reload.');
-  for (const t of [p.text, n.text]) assert.doesNotMatch(t, /could not|this part/i);
+  for (const t of [p.text, n.text]) assert.ok(!/could not|this part/i.test(t), t);
   assert.deepEqual(chunkProblem(new TypeError('boom'), { online: true }), { text: 'This pane stopped. Try again.', reload: false, again: true });
 });
 

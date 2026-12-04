@@ -6,14 +6,14 @@ import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import { displayLoad } from '../type-faces.ts';
 import { cel } from '../../scene/api.ts';
-import { openById, cancelOpen } from '../deck/deck-of.ts';
+import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { rememberFocus } from './talk-focus.ts';
 import { captureSaved, restoreSaved, type Saved } from '../talk/deck-model.ts';
 import { loadToolCard, toolCardReady } from '../talk/tool-card-load.ts';
 import { loadDeckUi, deckUiReady, deckUiFailure } from './deck-ui-load.ts';
-import { chunkProblem } from '../../boot/lazy-retry.ts';
+import { chunkProblem, LAZY_WORDS } from '../../boot/lazy-retry.ts';
 import { coverUp, coverDown } from './curtain.ts';
 import { dipIn, dipOut } from './figure-dip.ts';
 import { onLanded } from '../deck/landing.ts';
@@ -39,22 +39,33 @@ const fontsIn = (): Promise<unknown> => (typeof document !== 'undefined' && docu
   ? Promise.race([Promise.all(['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined))), waitReal(1500)])
   : Promise.resolve());
 
-/** Opens a talk at a slide (the 2D slide number minus one: 0 is the outline). Returns false, and opens nothing, when there is no such talk. A built-in talk whose data is read
- *  when it opens (its own small chunk) opens as soon as it is in: `openById` is the one path, for the menu, the search, a link on a cold load and the debug page. */
-export function startTalk(deckId: string, at = 0): boolean {
-  return openById(deckId, at, { open: show, fail: () => useShell.getState().say(W.notFound, 'bad') });
+/** A talk that is not there (a mistyped link, a session whose talk was deleted): the menu opens at Present, where the talks are, and says so,
+ *  as a missing patient opens Patients (4 Dec review E-12). */
+export function talkMissing(): void {
+  useShell.setState({ sheet: 'menu', menuTab: 'present' });
+  useShell.getState().say(W.notFound);
 }
-function show(deck: Deck, at: number): void {
+/** Opens a talk at a slide (the 2D slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
+ *  Returns false when there is no such talk, and then the menu opens at Present and says so. A built-in talk whose data is read
+ *  when it opens (its own small chunk) opens as soon as it is in: `openById` is the one path, for the menu, the search, a link on a cold load and the debug page. */
+export function startTalk(deckId: string, at = 0, slideId: string | null = null): boolean {
+  // (an old id opens its new talk at the start: openById; its slide ids are the old talk's, so they name nothing)
+  const named = isAlias(deckId) ? null : slideId;
+  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
+  if (!ok) talkMissing();
+  return ok;
+}
+function show(deck: Deck, at: number, slideId: string | null = null): void {
   // the talk's own UI is a chunk of its own (deck-ui-load.ts; the idle ladder has usually read it in): the talk opens once it is in, so the slot mounts it in the commit that opens the deck. Out of reach after three tries, it says so in words.
-  if (!deckUiReady()) { void loadDeckUi().then((ok) => { if (ok) show(deck, at); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad'); }); return; }
+  if (!deckUiReady()) { void loadDeckUi().then((ok) => { if (ok) show(deck, at, slideId); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad'); }); return; }
   // a talk's charts are their own chunk (ui/talk/ToolCard.tsx): the talk opens once they are in, so no slide's card shows before its chart can draw
   // (asked once: where they cannot be fetched the talk still opens, and a card asks again when it mounts)
-  if (!toolCardReady() && !chartsAsked) { chartsAsked = true; void loadToolCard().then(() => show(deck, at)); return; }
-  void begin(deck, at);
+  if (!toolCardReady() && !chartsAsked) { chartsAsked = true; void loadToolCard().then(() => show(deck, at, slideId)); return; }
+  void begin(deck, at, slideId);
 }
 /** The start is one composed reveal (2D presenter-start.js start): a calm "Preparing the slides" cover fades over the screen, the projector layout, the first patient and the first slide are set
  *  up under it, and it fades away once the first slide has landed (the camera still, its cards in). */
-async function begin(deck: Deck, at: number): Promise<void> {
+async function begin(deck: Deck, at: number, slideId: string | null): Promise<void> {
   const mine = ++startGen;
   await Promise.all([coverUp(deck.title), fontsIn()]);
   if (mine !== startGen) return;
@@ -65,7 +76,7 @@ async function begin(deck: Deck, at: number): Promise<void> {
   // (the cover lifts at the first landing the new talk makes; landing.ts begins it once the talk's stops are in)
   const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); });
   mark('talk:open-deck');
-  useUi.getState().openDeck(deck, at);
+  useUi.getState().openDeck(deck, at, slideId);
   useShell.setState({ view: 'anatomic', sheet: null, dialog: null });
   mark('talk:opened');
 }

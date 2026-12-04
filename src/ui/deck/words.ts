@@ -16,7 +16,7 @@ export const W = {
   importPlaceholder: "export const MY_DECK = {\n  title: 'My talk',\n  slides: [ { title: '…', line: '…' } ],\n};",
   added: (t: string) => `Added “${t}” to your scripts.`,
   linkUnreadable: 'The shared script couldn’t be read.',
-  notFound: 'That presentation couldn’t be found.',
+  notFound: 'That presentation isn’t here. Choose one from Present.',
   yourScripts: 'Your scripts', yourScriptsNew: 'New', yourScriptsImport: 'Import', yourScriptsEmpty: 'Capture states of the model and play them like a presentation.',
   newTitle: 'A new script from the current model', importHint: 'Import a deck file or a script',
   present: 'Present', fromStart: 'From the start', presenterView: 'Presenter view', copyLink: 'Copy link', printNotes: 'Print notes', addState: 'Add current state', shareLink: 'Share link', exportScript: 'Export', del: 'Delete',

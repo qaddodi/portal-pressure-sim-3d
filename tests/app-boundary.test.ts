@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 mkdirSync('node_modules/.cache', { recursive: true });
 const entry = resolve('node_modules/.cache/boundary-entry.ts');
-writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}'; export { BootCrash } from '${resolve('src/ui/shell/BootCrash.tsx')}';`);
+writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}'; export { BootCrash } from '${resolve('src/ui/shell/BootCrash.tsx')}'; export { NoWebGL } from '${resolve('src/ui/shell/NoWebGL.tsx')}';`);
 const outfile = resolve('node_modules/.cache/boundary-test.mjs');
 const res = await build({
   configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [], define: { 'import.meta.env.VITE_BUILD': '"test@abc1234"' },
@@ -19,7 +19,7 @@ const res = await build({
 const first = (Array.isArray(res) ? res[0]! : res) as unknown as { output: { code?: string }[] };
 const out = first.output.find((o) => typeof o.code === 'string') as { code: string };
 writeFileSync(outfile, out.code);
-const m = await import(pathToFileURL(outfile).href) as typeof import('../src/ui/shell/AppBoundary.tsx') & typeof import('../src/ui/shell/LazyBoundary.tsx') & { ChunkError: typeof import('../src/boot/lazy-retry.ts').ChunkError };   // (the bundle's own ChunkError: instanceof needs the same class)
+const m = await import(pathToFileURL(outfile).href) as typeof import('../src/ui/shell/AppBoundary.tsx') & typeof import('../src/ui/shell/LazyBoundary.tsx') & typeof import('../src/ui/shell/BootCrash.tsx') & typeof import('../src/ui/shell/NoWebGL.tsx') & { ChunkError: typeof import('../src/boot/lazy-retry.ts').ChunkError };   // (the bundle's own ChunkError: instanceof needs the same class)
 
 /** A boundary in the state React leaves it in after a child threw `err`. */
 function caught(B: unknown, props: unknown, err: unknown): { state: unknown; render(): unknown } {
@@ -34,7 +34,7 @@ test('figure layer: the fallback says the figure stopped, with Reload and Copy d
   const b = caught(m.AppBoundary, { layer: 'figure', children: 'KID' }, new Error('three exploded'));
   const h = html(b.render());
   assert.match(h, /role="alert"/); assert.match(h, /The figure stopped drawing/);
-  assert.doesNotMatch(h, /three exploded/, 'the raw reason is never printed on the card: it goes out with Copy details (4 Dec review E-06)');
+  assert.ok(!h.includes('three exploded'), 'the raw reason is never printed on the card: it goes out with Copy details (4 Dec review E-06)');
   assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired 2D app (owner, 1 Dec: "Yes remove")');
   assert.ok(!/KID/.test(h), 'the failed child is gone');
 });
@@ -57,7 +57,7 @@ test('Copy details carries the message, the build and the browser', () => {
 test('the lazy boundary: offline says it needs a connection with Try again; a newer build says Reload', async () => {
   const { ChunkError } = m;
   const off = html(caught(m.LazyBoundary, { children: 'KID' }, new ChunkError('x', true, false)).render());
-  assert.match(off, /This pane isn’t saved on this device yet/); assert.match(off, />Try again</); assert.ok(!/>Reload</.test(off));
+  assert.ok(off.includes('This pane isn’t saved on this device yet'), off); assert.match(off, />Try again</); assert.ok(!/>Reload</.test(off));
   const stale = html(caught(m.LazyBoundary, { children: 'KID' }, new ChunkError('x', false, true)).render());
   assert.match(stale, /newer version is out/); assert.match(stale, />Reload</);
 });
@@ -83,7 +83,7 @@ test('the fallbacks fade in (never pop) and respect reduced motion', () => {
 
 test('the engine stopping AFTER the app is up shows the same card with Reload, not a frozen figure (R12)', () => {
   const stopped = html(m.CrashCard({ layer: 'engine', message: 'The simulation did not answer.' }));
-  assert.match(stopped, /The model stopped/); assert.doesNotMatch(stopped, /The simulation did not answer/, 'no raw reason on screen'); assert.match(stopped, />Reload</); assert.match(stopped, /role="alert"/);
+  assert.match(stopped, /The model stopped/); assert.ok(!stopped.includes('The simulation did not answer'), 'no raw reason on screen'); assert.match(stopped, />Reload</); assert.match(stopped, /role="alert"/);
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /status === 'crashed' && <EngineStopped \/>/, 'App shows it when the engine store says crashed');
   assert.ok(!/location\.reload\(\)/.test(app), 'Reload keeps the talk or the patient (boot/reload.ts)');
@@ -91,6 +91,11 @@ test('the engine stopping AFTER the app is up shows the same card with Reload, n
 
 test('one crash surface: the boot crash, like the app card, keeps the reason off the screen and offers Copy details with Reload (4 Dec review E-06)', () => {
   const h = html(m.BootCrash({ reason: 'Worker script failed: engine.worker.js 404' }));
-  assert.doesNotMatch(h, /Worker script failed|404/); assert.match(h, />Copy details</); assert.match(h, />Reload</); assert.match(h, /role="alert"/);
-  assert.doesNotMatch(readFileSync('src/ui/shell/AppBoundary.tsx', 'utf8') + readFileSync('src/ui/shell/BootCrash.tsx', 'utf8'), /sh-nogl-why/);
+  const shows = (s: string) => h.includes(s);
+  assert.ok(!shows('Worker script failed') && !shows('404'), 'the reason is not on the screen');
+  assert.ok(shows('>Copy details<') && shows('>Reload<') && shows('role="alert"'), h);
+});
+test('the no-WebGL page says what to do and offers Reload (4 Dec review E-05)', () => {
+  const h = html(m.NoWebGL());
+  assert.ok(h.includes('Quit and reopen the browser') && h.includes('>Reload<') && h.includes('role="alert"'), h);
 });

@@ -40,3 +40,16 @@ test('a patient of your own is never cut at its first comma when its whole name 
     assert.ok(s.length > 0 && linesOf(s) <= 2, `${n}: "${s}"`);
   }
 });
+
+test('one word longer than the pill\'s two lines is cut by characters with an ellipsis, never printed whole (4 Dec review E-20)', async () => {
+  const { fitTwoLines } = await import('../src/ui/shell/pill-name.ts');
+  const { linesOf, LINE_CHARS } = await import('../src/ui/shell/scenario-names.ts');
+  for (const name of ['Supercalifragilisticexpialidocious-patient-number-two', 'Pneumonoultramicroscopicsilicovolcanoconiosis', 'A Supercalifragilisticexpialidocious-patient']) {
+    const s = fitTwoLines(name);
+    assert.ok(linesOf(s) <= 2, `${name} → ${s}`);
+    assert.ok(s.endsWith('…') && s.length > LINE_CHARS, `${s}: cut, and as much as two lines hold`);
+  }
+  assert.equal(linesOf('x'.repeat(LINE_CHARS)), 1); assert.equal(linesOf('x'.repeat(LINE_CHARS + 1)), 2); assert.equal(linesOf(`ab ${'x'.repeat(LINE_CHARS + 1)}`), 3);
+  const { cleanName, NAME_MAX } = await import('../src/ui/deck/dialogs.ts');
+  assert.equal(cleanName('x'.repeat(300))!.length, NAME_MAX); assert.equal(cleanName('  a   b '), 'a b'); assert.equal(cleanName('   '), null);
+});

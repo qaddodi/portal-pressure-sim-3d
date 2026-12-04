@@ -4,3 +4,4 @@
 Object.assign(window, { ppsBootStarted: true });
 // The class starts the cover's no-script hint's 25 s clock (index.html #boot-late): it speaks of a device slow at drawing, so it counts from here, never from the first byte (4 Dec review E-04).
 document.documentElement.classList.add('pps-started');
+export {};

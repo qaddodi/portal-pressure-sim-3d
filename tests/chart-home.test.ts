@@ -153,7 +153,7 @@ test('the Chart opens with a card up, on a phone and a wide screen alike: it put
   const dead = lazyPart<typeof import('../src/ui/bigtime/open.ts')>(() => Promise.reject(new Error('Failed to fetch dynamically imported module')));
   assert.equal(await pressChart(dead), false);
   assert.equal(useShell.getState().sheet, null, 'no sheet');
-  assert.ok(useShell.getState().toast?.tone === 'bad' && /part|version|connection/.test(useShell.getState().toast!.text), 'a note says the part did not come');
+  assert.ok(useShell.getState().toast?.tone === 'bad' && /^The chart (didn’t load|isn’t saved)|newer version/.test(useShell.getState().toast!.text), 'a note says the part did not come');
   // and the press that can load opens the sheet, on a phone
   const live = lazyPart(() => import('../src/ui/bigtime/open.ts'));
   assert.equal(await pressChart(live), true);

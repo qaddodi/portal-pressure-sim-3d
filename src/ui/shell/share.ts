@@ -12,7 +12,7 @@ import type { ViewId } from './views.ts';
 
 /** What the app shows now, as far as a link carries it. `cam` is null while the camera is at the shot's own framing; `deck.slide` counts from 1. */
 export interface ShareNow {
-  preset: string; params: unknown; view: ViewId; sel: Sel | null; cam: Cam | null; deck: { id: string; slide: number } | null;
+  preset: string; params: unknown; view: ViewId; sel: Sel | null; cam: Cam | null; deck: { id: string; slide: number; slideId?: string | null } | null;
   /** what the figure wears beyond the view: the lens (left out when it is the default), the label level and the figure's switches (chevrons, key chevrons, chips, collaterals, labels, zones, lymph, bile) */
   fig?: FigureExtras;
 }
@@ -45,7 +45,9 @@ export const SHARE_WORDS = {
   unreadOpen: 'This link didn’t open.',
   missing: (id: string) => `This link asks for a patient this version doesn’t have (“${id}”). Its settings are shown on the healthy patient.`,
   fromYours: 'This link was made from someone’s own readings, which stay on their device. You’re seeing its settings on the healthy patient.',
-  clamped: (fields: string) => `A few values in this link were out of range${fields ? ` (${fields})` : ''}, so they’ve been set to the nearest allowed value.`,
+  /** n settings the model held to their range; never their internal names ("tips.d"), which mean nothing on screen (4 Dec review E-14) */
+  clamped: (n: number) => (n === 1 ? 'One setting in this link was out of range, so it’s been set to the nearest allowed value.'
+    : `${n > 1 ? `${n} settings` : 'A few settings'} in this link were out of range, so they’ve been set to the nearest allowed value.`),
 } as const;
 
 const EDGE_IDS = new Set((EDGES as { id: string }[]).map((e) => e.id));
@@ -71,7 +73,11 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
 
 /** The address of the scenario now: in a talk the talk and its slide, otherwise the page's own path with `#s=`. `base` is the page's address without query or hash. */
 export function shareUrl(now: ShareNow, base: string): string {
-  if (now.deck) return `${base}?script=${encodeURIComponent(now.deck.id)}&slide=${Math.max(1, Math.round(now.deck.slide))}`;
+  if (now.deck) {
+    // (the slide by number, as 2D links are, and by id, which wins where the talk still has it: 4 Dec review E-13)
+    const id = now.deck.slideId ? `&slideId=${encodeURIComponent(now.deck.slideId)}` : '';
+    return `${base}?script=${encodeURIComponent(now.deck.id)}&slide=${Math.max(1, Math.round(now.deck.slide))}${id}`;
+  }
   return `${base}#s=${encodeCode(sharePayload(now))}`;
 }
 
@@ -104,14 +110,14 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
   if (!(await d.loadPatient(s.preset))) return false;
-  let clamped = false, repaired = '';
+  let clamped = false, repaired = 0;
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);
   if (s.params) {
     const merged = deepMerge(d.currentParams(), s.params);
     const { params: clean, repairs } = sanitizeParamsReport(merged) as { params: unknown; repairs: { path?: string }[] };
     d.setParams(clean);
-    if (repairs.length) repaired = repairs.slice(0, 3).map((r) => r.path || 'the settings').join(', ') + (repairs.length > 3 ? ` and ${repairs.length - 3} more` : '');
+    repaired = repairs.length;
     if (JSON.stringify(clean) !== JSON.stringify(merged)) clamped = true;   // (the view, selection and camera of the link still apply)
   }
   if (s.fig) d.setFigure?.(s.fig);

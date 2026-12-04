@@ -115,7 +115,7 @@ function strings(o: unknown, out: string[] = []): string[] {
 test('P6: the user-facing word tables speak in the app\'s voice (no "could not", "did not", "is not", "Error")', () => {
   const all = [
     ...strings(W), W.noPatientCalled('x'), W.notYet('The Circuit view'),
-    ...strings({ ...SHARE_WORDS, missing: SHARE_WORDS.missing('x'), clamped: SHARE_WORDS.clamped('a, b') }),
+    ...strings({ ...SHARE_WORDS, missing: SHARE_WORDS.missing('x'), clamped: SHARE_WORDS.clamped(2) }),
     UPDATE_TOAST, ...OVERRIDDEN_TOASTS.map((k) => (TOAST_WORDS as Record<string, string>)[k]!),
   ];
   assert.ok(all.length > 40);

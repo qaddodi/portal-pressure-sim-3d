@@ -5,6 +5,7 @@ import { latest, START_PRESET } from '../../engine/index.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { talkOn, talkId } from '../../state/deck.ts';
 import { useUi } from '../ui-store.ts';
+import { slideIdAt } from '../deck/slide-at.ts';
 import { useShell } from '../shell/store.ts';
 import { onParamsChange } from '../action/params.ts';
 import { timeline } from '../timeline/index.ts';
@@ -42,7 +43,8 @@ export async function writeSession(): Promise<void> {
   running = true;
   try {
     if (!talkOn()) { const k = await captureSession(); if (k) lastFree = toSaved(k); }
-    const talk = talkOn() ? { id: talkId() ?? '', slide: useUi.getState().pos.stop } : null;
+    const u = useUi.getState(), sid = slideIdAt(u.stops, u.pos.stop);
+    const talk = talkOn() ? { id: talkId() ?? '', slide: u.pos.stop, ...(sid ? { slideId: sid } : {}) } : null;
     const rec: SavedSession = { v: 1, free: lastFree, talk: talk?.id ? talk : null };
     if (!rec.free && !rec.talk) return;   // (nothing yet: a record of an earlier page is not replaced by an empty one)
     try { s.setItem(SESSION_KEY, encodeSession(rec)); } catch { /* storage full or blocked: the session is not kept, nothing else is lost */ }

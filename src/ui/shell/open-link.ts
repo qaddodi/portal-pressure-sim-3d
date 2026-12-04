@@ -2,7 +2,6 @@
 // ?home=explore|present the menu at Patients or Present. A mistyped patient never opens another: it says so and opens Patients with the link's first word in the search.
 import { useShell } from './store.ts';
 import { parseDeepLink, queryFromId } from './deep-link.ts';
-import { W } from '../deck/words.ts';
 import { readScriptLink } from '../talk/library.ts';
 import { loadPatient } from '../patients/index.ts';
 import { startTalk } from './talk.ts';
@@ -31,12 +30,14 @@ async function openFromAddress(search: string): Promise<void> {
   if (back?.free && (!l.preset || back.free.presetId === l.preset) && (!l.script || back.talk?.id === l.script.id)) restoreFree(back.free);
   if (l.script) {
     // (2D presenter-start.js: a talk that is not there says so and opens nothing; a slide past the end opens the last one. The talk is read first when it is one read on opening.)
-    const slide = back?.talk?.id === l.script.id ? back.talk.slide : l.script.slide;
-    if (!startTalk(l.script.id, slide)) sh.say(W.notFound, 'bad');
+    const mine = back?.talk?.id === l.script.id ? back.talk : null;
+    const slide = mine ? mine.slide : l.script.slide, slideId = mine ? mine.slideId : l.script.slideId;
+    // (one that is not there opens the menu at Present and says so: talkMissing)
+    startTalk(l.script.id, slide, slideId ?? null);
     return;
   }
   if (back && !l.preset && !l.home) {
-    if (back.talk && !startTalk(back.talk.id, back.talk.slide)) sh.say(W.notFound, 'bad');
+    if (back.talk) startTalk(back.talk.id, back.talk.slide, back.talk.slideId ?? null);
     if (back.free || back.talk) return;
   }
   if (l.preset && back?.free?.presetId === l.preset) return;   // (the session was in this patient: it is back, nothing to load over it)

@@ -1,6 +1,7 @@
 // The share link on the real app: what it reads (the stores, the scene's camera) and what a link acts on (share.ts holds the rules, as the 2D share-flow.js does).
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
+import { slideIdAt } from '../deck/slide-at.ts';
 import { talkOn, talkId } from '../../state/deck.ts';
 import { useEngine } from '../../engine/index.ts';
 import { UI } from '../strings.generated.ts';
@@ -37,7 +38,7 @@ export function shareNow(): ShareNow {
   return {
     preset: shareableId(useEngine.getState().presetId ?? sh.patientId), params: currentParams(), view: sh.view, sel: useSelection.getState().sel,
     cam: moved ? { orbit, k: hand.k, x: hand.x, y: hand.y } : null,
-    deck: deckId ? { id: deckId, slide: useUi.getState().pos.stop + 1 } : null,
+    deck: deckId ? { id: deckId, slide: useUi.getState().pos.stop + 1, slideId: slideIdAt(useUi.getState().stops, useUi.getState().pos.stop) } : null,
     fig: figureNow(),
   };
 }

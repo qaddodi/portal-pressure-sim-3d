@@ -1,6 +1,6 @@
 // The library's dialogs (a name, "Delete this script?", a link to copy by hand, the import box), one at a time, in the dialog shell (surface/Dialog.tsx). Esc and a press outside cancel.
 import { useEffect, useRef, useState } from 'react';
-import { useDialogs, closeDialog, type DeckDialog } from './dialogs.ts';
+import { useDialogs, closeDialog, NAME_MAX, type DeckDialog } from './dialogs.ts';
 import { addText } from '../talk/library.ts';
 import { W } from './words.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
@@ -18,7 +18,7 @@ function Body({ d }: { d: DeckDialog }) {
   switch (d.kind) {
     case 'ask': return (<>
       <h2>{d.title}</h2>
-      <label className="sh-field"><span>{d.label}</span><Field ref={field} variant="boxed" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') d.done(text); }} /></label>
+      <label className="sh-field"><span>{d.label}</span><Field ref={field} variant="boxed" maxLength={NAME_MAX} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') d.done(text); }} /></label>
       <ActionRow><Button kind="secondary" onClick={() => d.done(null)}>{W.cancel}</Button><Button kind="primary" onClick={() => d.done(text)}>{d.yes}</Button></ActionRow>
     </>);
     case 'confirm': return (<>

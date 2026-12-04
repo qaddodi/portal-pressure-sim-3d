@@ -18,7 +18,8 @@ export interface SavedFree {
   base: { id: string; params: unknown } | null;
   days: DayPoint[];
 }
-export interface SavedSession { v: 1; free: SavedFree | null; talk: { id: string; slide: number } | null }
+/** `talk.slide` is the stop it was on; `slideId` names that slide, and wins where the talk still has it (4 Dec review E-13). */
+export interface SavedSession { v: 1; free: SavedFree | null; talk: { id: string; slide: number; slideId?: string } | null }
 
 const size = (v: unknown): number => JSON.stringify(v).length;
 
@@ -64,7 +65,9 @@ export function decodeSession(text: string | null): SavedSession | null {
   if (!isObj(raw) || raw.v !== VERSION) return null;
   let talk: SavedSession['talk'] = null;
   const t = raw.talk;
-  if (isObj(t) && typeof t.id === 'string' && t.id && Number.isInteger(t.slide) && (t.slide as number) >= 0) talk = { id: t.id, slide: t.slide as number };
+  if (isObj(t) && typeof t.id === 'string' && t.id && Number.isInteger(t.slide) && (t.slide as number) >= 0) {
+    talk = typeof t.slideId === 'string' && t.slideId ? { id: t.id, slide: t.slide as number, slideId: t.slideId } : { id: t.id, slide: t.slide as number };
+  }
   let free: SavedFree | null = null;
   const f = raw.free;
   if (isObj(f) && isSnap(f.snap) && typeof f.patientId === 'string') {

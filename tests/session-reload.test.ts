@@ -120,7 +120,7 @@ test('the session is written after anything changes, every few seconds while the
 test('an address that names a patient or a talk wins, except where it names the very one the session was in; a talk\'s own slide beats the one in its link', () => {
   const o = src('ui/shell/open-link.ts');
   assert.match(o, /back\?\.free && \(!l\.preset \|\| back\.free\.presetId === l\.preset\) && \(!l\.script \|\| back\.talk\?\.id === l\.script\.id\)\) restoreFree\(back\.free\)/);
-  assert.match(o, /const slide = back\?\.talk\?\.id === l\.script\.id \? back\.talk\.slide : l\.script\.slide;/);
+  assert.match(o, /const mine = back\?\.talk\?\.id === l\.script\.id \? back\.talk : null;\n\s*const slide = mine \? mine\.slide : l\.script\.slide, slideId = mine \? mine\.slideId : l\.script\.slideId;/);
   assert.match(o, /if \(back && !l\.preset && !l\.home\)/);
   // a share link (#s=) is read before any of it and wins
   assert.ok(o.indexOf('openSharedFromAddress()') < o.indexOf('savedForThisLoad()'));

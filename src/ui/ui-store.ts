@@ -40,9 +40,11 @@ export interface UiState {
   deck: Deck | null;
   /** Where the talk opens, as a 2D slide number minus one (0 = the outline). */
   startAt: number;
+  /** The slide the talk opens on, by id, when a link or a restored session named one; it wins over `startAt` while the talk has it (4 Dec review E-13). */
+  startSlide: string | null;
   /** Rises with every start, so starting the talk already on show (From the start) opens it again. */
   nonce: number;
-  openDeck(deck: Deck | null, at?: number): void;
+  openDeck(deck: Deck | null, at?: number, slideId?: string | null): void;
   /** The black screen (B, . or W) and the slide list (G) are over the talk. */
   black: boolean;
   jump: boolean;
@@ -91,10 +93,12 @@ const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b &&
 export const useUi = create<UiState>((set, get) => ({
   deck: null,
   startAt: 0,
+  startSlide: null,
   nonce: 0,
   // (Leaving a talk (deck null) takes its cards' boxes with it: they are what every label layer keeps its names off, and free play publishes none. Left behind, the last slide's words card went on walling
   //  off a side of the figure for good: after a talk the Circuit had no names left of the cards' place (Mohammad, 20 Nov: "no labels on circuit"), and the Anatomy's and the Lobule's kept off it too.)
-  openDeck: (deck, at = 0) => set({ deck, startAt: at, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
+  openDeck: (deck, at = 0, slideId = null) => set({
+    deck, startAt: at, startSlide: slideId, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
   black: false,
   jump: false,
   setBlack: (on) => set({ black: on ?? !get().black }),

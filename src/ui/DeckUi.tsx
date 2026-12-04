@@ -5,6 +5,7 @@ import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
+import { stopOfSlide } from './deck/slide-at.ts';
 import { layoutClassOf } from './layout/rules2d.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
@@ -44,7 +45,9 @@ export function DeckUi() {
   useEffect(() => {
     if (!deck) return;
     const stops = stopsOf(deck);
-    const at = landOn(deck.id, useUi.getState().startAt, stops.length);   // (a link's slide past the end opens the last one)
+    // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
+    const named = stopOfSlide(stops, useUi.getState().startSlide);
+    const at = named ?? landOn(deck.id, useUi.getState().startAt, stops.length);
     useUi.getState().setStops(stops, at);
     const note = () => { const s = useUi.getState(); noteResume(deck.id, s.pos.stop, s.stops.length); };
     return useUi.subscribe((s, prev) => { if (s.pos.stop !== prev.pos.stop) note(); });

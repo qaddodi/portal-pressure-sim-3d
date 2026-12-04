@@ -31,18 +31,19 @@ export const NO_WEBGL = {
 /** The engine could not start (src/main.tsx, BootCrash.tsx). 2D says "The model stopped. Reload, or restart this patient." once it runs; at start there is no patient to restart. */
 /** Figure menu > Image: the figure as a picture (figure-image-dom.ts). */
 export const FIGURE_IMAGE = { section: 'Image', copy: 'Copy figure', copyHint: 'As a picture, with its labels', save: 'Save figure', saveHint: 'A PNG file', copied: 'Figure copied, labels included.', saved: 'Figure saved', failed: 'Couldn’t make a picture of the figure. Try again in a moment.' } as const;
-/** Settings > Capture screen (ui/capture/capture.ts): one picture of the whole screen, for troubleshooting. */
+/** Settings > Capture screen (ui/capture/capture.ts): one picture of the whole screen, for troubleshooting.
+ *  The notes name the button beside them, never "Tap" or "Click": one sentence for a Mac and a phone (4 Dec review E-17). */
 export const CAPTURE = {
   row: 'Capture screen', hint: 'One picture of everything on screen, with the build, the time and the settings behind it',
   title: 'Portal pressure simulator capture',
   saved: 'Capture saved. Copy link to this view reopens it exactly.', shared: 'Capture shared. Copy link to this view reopens it exactly.',
-  notShared: 'Nothing was sent. Copy link to this view reopens it exactly.', ready: 'Capture ready. Tap Share to send it.',
+  notShared: 'Nothing was sent. Copy link to this view reopens it exactly.', ready: 'Capture ready to share.',
   share: 'Share', copyLink: 'Copy details', linkCopied: 'Copied: what this is and the link that reopens this exact view.', linkFailed: 'Couldn’t copy the link from here.',
   failed: 'Couldn’t capture the screen. Try again in a moment.',
   deckRow: 'Capture this deck', deckHint: 'Every slide of this talk as pictures, with a contact sheet',
-  stop: 'Stop', save: 'Save', deckStart: 'Capturing every slide of this talk. Tap Stop to keep what’s done.', deckStopping: 'Stopping after this slide.',
-  deckProgress: (n: number, total: number) => `Capturing slide ${Math.min(n + 1, total)} of ${total}. Tap Stop to keep what’s done.`,
-  deckDone: (n: number, stopped: boolean) => `${stopped ? 'Stopped. ' : ''}${n} slide${n === 1 ? '' : 's'} captured, with a contact sheet. Tap Save.`,
+  stop: 'Stop', save: 'Save', deckStart: 'Capturing every slide of this talk. Stop keeps what’s done.', deckStopping: 'Stopping after this slide.',
+  deckProgress: (n: number, total: number) => `Capturing slide ${Math.min(n + 1, total)} of ${total}. Stop keeps what’s done.`,
+  deckDone: (n: number, stopped: boolean) => `${stopped ? 'Stopped. ' : ''}${n} slide${n === 1 ? '' : 's'} captured, with a contact sheet, ready to save.`,
 } as const;
 /** Settings > Record window (ui/capture/record.ts): a video of this window, saved when it is stopped. Shown only where the browser can share a window and write video. */
 export const RECORD = {
@@ -86,7 +87,13 @@ export const ZOOM_SINUSOID = { label: 'Back to the lobule', out: 'Back to the lo
 /** Flow marks A to D (the owner picks one after trying them; the scene reads the setting). 3D only. */
 export const PATIENT_FAILED = 'That patient didn’t load. Try again, or choose another from Patients.';
 /** 2D: src/ui/main.js sendFeedback() */
-export const FEEDBACK = { subject: 'Portal Pressure Simulator feedback', ask: 'What happened, and what did you expect to happen?', keep: 'Please keep these details:' } as const;
+export const FEEDBACK = {
+  subject: 'Portal Pressure Simulator feedback', ask: 'What happened, and what did you expect to happen?', keep: 'Please keep these details:',
+  /** after the draft was handed over: the words follow what happened (4 Dec review E-16), never "your email app has it" when none opened */
+  opened: 'Your email app has the short report. Want the full one too?', copyFull: 'Copy full report',
+  noApp: 'No email app opened on this device. Copy the report and the address, then paste them into any email.', copyAll: 'Copy report',
+  copied: 'Full report copied. Paste it below your message.', copiedAll: 'Report copied, with the address to send it to.', copyFailed: 'Couldn’t copy it from here.',
+} as const;
 
 /** The author, as the menu credits him (2D src/version.js) and as the lecture notes name him under each talk's title. */
 export const AUTHOR = 'Mohammad Almeqdadi, MD';

@@ -5,7 +5,7 @@
 //     else its words as far as two lines hold, with an ellipsis. Never a cut at the first comma first:
 //     that turned "Cirrhosis, first bleed" into "Cirrhosis" and a saved "Mr Smith, 54, TIPS" into "Mr Smith".
 // Pure, so a test can hold every name to the rule.
-import { shortName, linesOf } from './scenario-names.ts';
+import { shortName, linesOf, LINE_CHARS } from './scenario-names.ts';
 import { historyName, historyShort } from '../histories/meta.ts';
 import { UI } from '../strings.generated.ts';
 
@@ -16,8 +16,19 @@ export function fitTwoLines(name: string): string {
   const head = full.replace(/\s*\(.*\)$/, '').replace(/,.*$/, '');
   if (head && linesOf(head) <= 2) return head;
   let out = '';
-  for (const w of full.split(' ')) { if (linesOf(`${out} ${w}…`.trim()) > 2) break; out = `${out} ${w}`.trim(); }
-  return `${out || full.split(' ')[0]}…`;
+  for (const w of full.split(' ')) {
+    if (linesOf(`${out} ${w}…`.trim()) <= 2) { out = `${out} ${w}`.trim(); continue; }
+    // (a word longer than a line, "Supercalifragilisticexpialidocious-patient", is cut by characters to fill what is left:
+    // never printed whole past the two lines, never dropped for an ellipsis alone, 4 Dec review E-20)
+    if (w.length > LINE_CHARS || !out) {
+      const cut = (n: number) => `${out} ${w.slice(0, n)}`.trim();
+      let n = w.length;
+      while (n > 1 && linesOf(`${cut(n)}…`) > 2) n--;
+      if (linesOf(`${cut(n)}…`) <= 2) out = cut(n);
+    }
+    break;
+  }
+  return `${out}…`;
 }
 
 export const pillShort = (patient: string, patientId: string | null | undefined): string => {

@@ -7,7 +7,8 @@ import { crashDetails, detailsNow, noteFault } from '../../boot/crash-net.ts';
 
 export { crashDetails };
 
-/** Copy details: the reason, the build and the browser go to the clipboard. The reason is never printed on the card (4 Dec review E-06: no internal details in front of a tester, as the cover folds its own). */
+/** Copy details: the reason, the build and the browser go to the clipboard.
+ *  The reason is never printed on the card (4 Dec review E-06: no internal details in front of a tester, as the cover folds its own). */
 export function CopyDetails({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return <Button kind="text" className="sh-crash-alt" onClick={() => { void navigator.clipboard?.writeText(text).then(() => setDone(true), () => undefined); }}>{done ? APP_CRASH.copied : APP_CRASH.copy}</Button>;

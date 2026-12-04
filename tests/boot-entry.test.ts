@@ -70,7 +70,7 @@ test('a talk\'s charts are a chunk of their own: the card layer mounts a shell, 
   assert.match(shell, /import\('\.\/ToolCardBody\.tsx'\)/);
   assert.doesNotMatch(shell, /^import[^\n]*charts\//m);
   const talk = readFileSync(resolve(root, 'src/ui/shell/talk.ts'), 'utf8');
-  assert.ok(talk.indexOf('loadToolCard().then(() => show(deck, at))') > 0 && talk.indexOf('loadToolCard()') < talk.indexOf('openDeck(deck, at)'), 'the talk opens after its charts are in');
+  assert.ok(talk.indexOf('loadToolCard().then(() => show(deck, at, slideId))') > 0 && talk.indexOf('loadToolCard()') < talk.indexOf('openDeck(deck, at, slideId)'), 'the talk opens after its charts are in');
   assert.match(readFileSync(resolve(root, 'src/boot/warm.ts'), 'utf8'), /loadToolCard\(\)/);
   assert.match(readFileSync(resolve(root, 'src/main.tsx'), 'utf8'), /warmLater\(\);/);
   // the loader: one read however often it is asked, never a rejection, and a failed read is tried again
@@ -89,7 +89,7 @@ test('the talk\'s own UI (DeckUi: the cards, the wallet, the presenter pill) is 
   assert.match(load, /import\('\.\.\/DeckUi\.tsx'\)/);
   assert.doesNotMatch(load, /^import[^\n]*DeckUi/m);
   const talk = readFileSync(resolve(root, 'src/ui/shell/talk.ts'), 'utf8');
-  assert.ok(talk.indexOf('loadDeckUi()') > 0 && talk.indexOf('loadDeckUi()') < talk.indexOf('openDeck(deck, at)'), 'the talk opens after its UI is in');
+  assert.ok(talk.indexOf('loadDeckUi()') > 0 && talk.indexOf('loadDeckUi()') < talk.indexOf('openDeck(deck, at, slideId)'), 'the talk opens after its UI is in');
   assert.match(readFileSync(resolve(root, 'src/boot/warm.ts'), 'utf8'), /loadDeckUi\(\)/);
   const loader = await import('../src/ui/shell/deck-ui-load.ts');
   loader.resetDeckUi();
