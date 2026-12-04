@@ -115,6 +115,8 @@ const MARK_WEIGHT = 650;
 const MARK_AIR = 2;
 
 export { boxLeader, leaderToEdge, LEAD_AIR };
+/** One leader as the figure draws it: its point, its line, whether it ends in a dot, and (to a vessel's wall) how far from the point it may end. */
+export interface LeadSeg { p: { x: number; y: number } | null; seg: [number, number, number, number] | null; dotted: boolean; cap: number | null }
 
 /** The cards (and the key, the bar) a callout keeps off, each grown by the station names' own air (solver.ts AIR_BLOCKER): the keep-out was the card's bare edge, so the gastroesophageal junction's words stood
  *  flush under the patient card, their halo touching it (capture 572259fd, varices 2.2 to 2.4). */
@@ -552,7 +554,7 @@ export class FigureCards {
   markDirty(): void { this.dirty = true; }
   /** Where a card stands now, as solved (its words' or number's own box, not the claim), and the leaders it draws: null until it has a place.
    *  For the node sweeps (tests/figure-leads-sweep.test.ts). */
-  placedOf(id: string): { ok: boolean; box: Box; leads: { p: { x: number; y: number } | null; seg: [number, number, number, number] | null; dotted: boolean }[] } | null {
+  placedOf(id: string): { ok: boolean; box: Box; leads: LeadSeg[] } | null {
     const r = this.recs.get(id), o = r?.draw ?? r?.box;
     if (!r || !o) return null;
     const z = cardSize(r.spec, tagType(this.deps.vp()), this.deps.measure);
@@ -911,7 +913,7 @@ export class FigureCards {
   /** The leader of a step: a dot on each point the number names and a thin line to it from the circle's edge (transform and opacity only). */
   /** A step's or a mark's leaders as they are drawn: for each point it names (a group's member that is not seen has none), the point, the line from the words to it (null: too short to draw)
    *  and whether it ends in a dot. One function for the paint and for the room the names keep off (`leads`). */
-  private leadSegs(c: FigCard, box: { x0: number; y0: number }, dia: number, h = dia): { p: { x: number; y: number } | null; seg: [number, number, number, number] | null; dotted: boolean }[] {
+  private leadSegs(c: FigCard, box: { x0: number; y0: number }, dia: number, h = dia): LeadSeg[] {
     const mark = isLabelMark(c), keys: string[] = [];
     // (a mark's leader runs to the one place it names, whatever that is: a vessel's middle, an organ's point, a node)
     if (mark || 'edge' in c.anchor) keys.push(c.id);
@@ -921,7 +923,8 @@ export class FigureCards {
       const p = this.anchors.get(k) ?? null, reach = this.reach.get(k), dotted = leadHasDot(c.anchor) || !reach;
       let seg = p ? (mark ? boxLeader({ x: box.x0, y: box.y0, w: dia, h }, p) : stepLeader(circle, p)) : null;
       if (seg && !dotted && reach) seg = leaderToEdge(seg, reach.half, { x: reach.tx, y: reach.ty });
-      return { p, seg: seg ? [seg[0], seg[1], seg[2], seg[3]] : null, dotted };
+      // (cap: how far from its point a leader to a vessel's wall may end, the rule's own: 3.3 half widths and the air, tag-lead.ts leaderToEdge)
+      return { p, seg: seg ? [seg[0], seg[1], seg[2], seg[3]] : null, dotted, cap: reach && !dotted ? reach.half * 3.3 + LEAD_AIR : null };
     });
   }
 

@@ -33,7 +33,7 @@ const APPROVED: Record<string, string[]> = {
   'next-bleed': ['Explain why EVL alone fails; add carvedilol after a first bleed', 'Judge the response to a nonselective beta-blocker by the HVPG fall', 'Name when a TIPS follows failed secondary prophylaxis'],
   hyperdynamic: ['Describe hyperdynamic circulation: high output and rate, low pressure', 'Explain how splanchnic vasodilation adds inflow and retains sodium, water', 'Explain how blood loss and overtransfusion move arterial and portal pressure'],
   'meso-rex': ["Explain why a child's HVPG is normal and the PPG high", 'State the meso-Rex bypass requirements; contrast DSRS and mesocaval shunt', 'Name the options when meso-Rex is not feasible'],
-  'landmark-trials': ['For each trial, name the decision it settled and who it applies to', "Test a patient against a trial's rules; say which the model cannot check", 'Say when Baveno VIII accepts an HVPG fall as a surrogate; match trials to statements'],
+  'landmark-trials': ['For each trial, name the decision it settled and who it applies to', "Test a patient against a trial's rules; say which the model cannot check", 'Say what HVPG fall counts as a response; match trials to statements'],
   ascites: ['Explain how sinusoidal pressure and lymph flow produce ascites', 'Read SAAG and ascitic protein: cirrhosis, heart failure or Budd–Chiari', 'Give albumin with large-volume paracentesis; treat recurrent, refractory ascites'],
 };
 
@@ -53,8 +53,8 @@ test('every approved objective takes at most two lines on every screen at the 12
     });
     assert.equal(got.length, list.length);
   }
-  // the ones the owner's drafts could not take to one line without dropping a clause (12.3, 14.3); the list only goes down
-  assert.deepEqual(wide, ['landmark-trials.3', 'ascites.3']);
+  // the one the owner's drafts could not take to one line without dropping a clause (14.3); the list only goes down
+  assert.deepEqual(wide, ['ascites.3']);   // (landmark-trials.3 left the list on 4 Dec 2026: the response objective, rewritten because Baveno VIII does not define a response (a1c4b067a, W-01), fits one line)
 });
 
 test('across every deck: no objective is over two lines on any screen at the 12 px floor, but the decks not yet shortened (the list only goes down)', async () => {
