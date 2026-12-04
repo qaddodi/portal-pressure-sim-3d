@@ -352,7 +352,7 @@
  "src/scene/vessels/tubes.ts": 17,
  "src/scene/vessels/vessel-object.ts": 44,
  "src/scene/vessels/wedge-glsl.ts": 1,
- "src/state/settings.ts": 11,
+ "src/state/settings.ts": 10,
  "src/ui/DeckUi.tsx": 1,
  "src/ui/a11y/describe.ts": 1,
  "src/ui/action/ActionCard.tsx": 10,
