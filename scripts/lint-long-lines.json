@@ -53,7 +53,7 @@
  "src/decks/schema.ts": 4,
  "src/entry.ts": 8,
  "src/looks/follow-device.ts": 2,
- "src/looks/looks.ts": 7,
+ "src/looks/looks.ts": 3,
  "src/main.tsx": 6,
  "src/pwa/register.ts": 1,
  "src/pwa/update-state.ts": 1,

@@ -3,6 +3,7 @@
 // the cards, tags, legends, bars and sheets come out over it in the order the page paints them. Runs on a tap, never in a frame. (figure-image-dom.ts does the same for the label layers only;
 // the two share the painter for boxes, words, shapes and lines.) What a picture cannot carry: a frosted glass's blur and a CSS mask; the glass's colour and its shadow come out.
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { readBox, readStyle, readTextRects } from '../layout-snap.ts';
 import { parseGradient, type Item, type Paint, type Clip } from '../shell/figure-image.ts';
 import { paintItems } from '../shell/figure-image-dom.ts';
@@ -109,7 +110,9 @@ function visitSvg(el: Element, c: Ctx, above: number, clips: ClipRect[], pclip: 
 /** A native slider as a rail and a thumb (the page's own controls are drawn by the browser, which a picture cannot read). */
 function rangeItems(el: HTMLInputElement, r: DOMRect, cs: CSSStyleDeclaration, alpha: number, clips: ClipRect[], out: ScreenItem[]): void {
   const min = num(el.min) || 0, max = el.max === '' ? 100 : num(el.max), at = max > min ? Math.max(0, Math.min(1, (num(el.value) - min) / (max - min))) : 0;
-  const accent = cs.accentColor && cs.accentColor !== 'auto' ? cs.accentColor : readStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6fed';
+  // (a page that has not set the accent yet falls back to its look's own, never a fixed blue: UI review C-15)
+  const look = (document.documentElement.dataset.look as LookId) in LOOKS ? (document.documentElement.dataset.look as LookId) : 'light';
+  const accent = cs.accentColor && cs.accentColor !== 'auto' ? cs.accentColor : readStyle(document.documentElement).getPropertyValue('--accent').trim() || LOOKS[look].accent;
   const cy = r.top + r.height / 2, x0 = r.left + 8, x1 = r.right - 8, tx = x0 + (x1 - x0) * at;
   out.push({ k: 'box', x: x0, y: cy - 2, w: Math.max(0, x1 - x0), h: 4, r: 2, fill: 'rgba(128,128,128,0.35)', bw: 0, bc: '', alpha, clips } as Paintable);
   out.push({ k: 'box', x: x0, y: cy - 2, w: Math.max(0, tx - x0), h: 4, r: 2, fill: accent, bw: 0, bc: '', alpha, clips } as Paintable);

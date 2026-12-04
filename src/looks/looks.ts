@@ -2,7 +2,7 @@
 // UI tokens become CSS custom properties on :root (applyLook); the 3D scene reads the same table through lookTones().
 export type LookId = 'light' | 'soft' | 'dark' | 'navy' | 'black';
 import { pressureViolet, pressureWine } from '../scene/lenses/pressure-ramp.ts';
-import { TOKENS } from '../ui/charts/looks2d/theme-tokens.js';
+import { TOKENS, layOver, tokensOfLook } from '../ui/charts/looks2d/theme-tokens.js';
 export type LookChoice = LookId | 'system';
 export const LOOK_IDS: readonly LookId[] = ['light', 'soft', 'dark', 'navy', 'black'];
 export const LOOK_LABELS: Record<LookChoice, string> = { light: 'Light', soft: 'Soft', dark: 'Dark', navy: 'Navy', black: 'Black', system: 'System' };
@@ -48,7 +48,7 @@ export const BLUSH_ORGANS: Readonly<Record<'light' | 'soft', Readonly<Record<'li
   soft: { liver: '#9B6B5F', spleen: '#857088', kidney: '#94718A', gut: '#BA9284', stomach: '#B28A81', heart: '#A66971' },
 };
 
-for (const look of ['light', 'soft'] as const) Object.assign((TOKENS as Record<string, Record<string, string>>)[look]!, BLUSH_TOKENS[look]);
+for (const look of ['light', 'soft'] as const) layOver(look, BLUSH_TOKENS[look]);
 // (Dark, Navy and Black stack on Light, so the field tones are pinned to their own cell and gap: the neighbours there are painted as before.)
 {
   const T = TOKENS as Record<string, Record<string, string>>;
@@ -59,17 +59,41 @@ for (const look of ['light', 'soft'] as const) Object.assign((TOKENS as Record<s
 }
 
 const darkOrgans = { liver: '#A88C82', spleen: '#93889A', kidney: '#A07E8E', gut: '#AC9289', stomach: '#A99088', heart: '#AE8387', portal: '#E06AA2', systemic: '#79AEEF' };
-const darkSignals = { ok: '#34C38F', caution: '#F0B43C', danger: '#F2634D', onDanger: '#15140F', accent: '#7C9BFF', accentSoft: 'rgba(124,155,255,.13)' };
+/** The two vessel tones of the light looks (Soft's are the proposed deeper ones, accepted by the owner on 19 Nov). */
+const VESSELS: Readonly<Record<'light' | 'soft', { portal: string; systemic: string }>> = { light: { portal: '#B8326F', systemic: '#3F7FCB' }, soft: { portal: '#A8306A', systemic: '#3A74B8' } };
+
+// One palette (4 Dec UI review C-01): the figure's own tones are laid over the look table here, once, so the stylesheet (scripts/gen-theme.mjs prints it), the charts
+// (charts/palette.ts) and the lobule (lz-colours.ts) read the same organ, vessel and pressure-ramp colours as the figure. Before, the table kept the 2D tones under the same names.
+{
+  const organTokens = (o: Readonly<Record<'liver' | 'spleen' | 'kidney' | 'gut' | 'stomach' | 'heart', string>>) => ({
+    'organ-liver': o.liver, 'organ-spleen': o.spleen, 'organ-kidney': o.kidney, 'organ-gut': o.gut, 'organ-stomach': o.stomach, 'organ-heart': o.heart,
+  });
+  for (const look of ['light', 'soft'] as const) {
+    layOver(look, { ...organTokens(BLUSH_ORGANS[look]), 'ramp-violet': pressureViolet(look), 'ramp-wine': pressureWine(look) });
+  }
+  // (Light's vessel tokens are already the figure's, through var(--tour-portal) and var(--tour-sys); Soft's deeper pair is its own)
+  layOver('soft', { 'vein-portal': VESSELS.soft.portal, 'vein-systemic': VESSELS.soft.systemic });
+  layOver('dark', { ...organTokens(darkOrgans), 'ramp-violet': pressureViolet('dark'), 'ramp-wine': pressureWine('dark') });
+  for (const look of ['navy', 'black'] as const) {
+    if (pressureViolet(look) !== pressureViolet('dark') || pressureWine(look) !== pressureWine('dark')) layOver(look, { 'ramp-violet': pressureViolet(look), 'ramp-wine': pressureWine(look) });
+  }
+}
+
+/** A look's UI colours, read from the look table (theme-tokens.js): the page's tokens, the charts and the figure's cards share one value (no second typed copy here). */
+function ui(id: LookId) {
+  const t = tokensOfLook(id) as Record<string, string>;
+  return { bg: t.bg!, card: t.surface!, glass: t.glass!, text: t.text!, text2: t['text-2']!, text3: t['text-3']!, accent: t.accent!, accentSoft: t['accent-soft']!, ok: t.ok!, caution: t.caution!, danger: t.danger!, onAccent: t['on-accent']! };
+}
 
 export const LOOKS: Record<LookId, Look> = {
-  light: { scheme: 'light', bg: '#F1EBE0', card: '#FCF9F3', glass: 'rgba(252,249,243,.92)', text: '#1B1710', text2: '#463F34', text3: '#5A5347', accent: '#2E4BB8', accentSoft: 'rgba(46,75,184,.10)', edge: 'rgba(59,44,34,.12)', sa: 0.16, ok: '#157A58', caution: '#8F6208', danger: '#C23F2A', onAccent: '#FFFFFF', onDanger: '#FFFFFF',
-    plate: '#E8DFD0', ink: '#3B2C22', shadowRgb: '46 22 34', ...BLUSH_ORGANS.light, portal: '#B8326F', systemic: '#3F7FCB', shadeK: 0.62 },
+  light: { scheme: 'light', ...ui('light'), edge: 'rgba(59,44,34,.12)', sa: 0.16, onDanger: '#FFFFFF',
+    plate: '#E8DFD0', ink: '#3B2C22', shadowRgb: '46 22 34', ...BLUSH_ORGANS.light, ...VESSELS.light, shadeK: 0.62 },
   // Soft's two vessel tones are the proposed deeper ones, accepted by the owner on 19 Nov.
-  soft: { scheme: 'light', bg: '#DDD0B9', card: '#F0E9DC', glass: 'rgba(240,233,220,.84)', text: '#1F1A12', text2: '#463E31', text3: '#585043', accent: '#3652B8', accentSoft: 'rgba(54,82,184,.11)', edge: 'rgba(51,37,26,.14)', sa: 0.18, ok: '#0F6B57', caution: '#845200', danger: '#AA3622', onAccent: '#FFFFFF', onDanger: '#FFFFFF',
-    plate: '#CEC6B7', ink: '#33251A', shadowRgb: '46 22 34', ...BLUSH_ORGANS.soft, portal: '#A8306A', systemic: '#3A74B8', shadeK: 0.62 },
-  dark: { scheme: 'dark', bg: '#1A1917', card: '#242321', glass: 'rgba(30,29,27,.95)', text: '#EEEBE5', text2: '#B7B1A8', text3: '#A69E95', ...darkSignals, onAccent: '#15140F', edge: 'rgba(255,255,255,.08)', sa: 0.5, plate: '#262421', ink: '#0E0B09', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
-  navy: { scheme: 'dark', bg: '#0E1422', card: '#161E30', glass: 'rgba(16,23,42,.95)', text: '#E9EDF6', text2: '#A9B2C7', text3: '#8F99B3', ...darkSignals, onAccent: '#0B1120', edge: 'rgba(255,255,255,.08)', sa: 0.5, plate: '#1A2238', ink: '#05080F', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
-  black: { scheme: 'dark', bg: '#000000', card: '#0D0D0E', glass: 'rgba(10,10,11,.95)', text: '#F4F4F5', text2: '#B6B6BC', text3: '#9C9CA4', ...darkSignals, onAccent: '#0A0A0B', edge: 'rgba(255,255,255,.09)', sa: 0.6, plate: '#0F0F11', ink: '#000000', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
+  soft: { scheme: 'light', ...ui('soft'), edge: 'rgba(51,37,26,.14)', sa: 0.18, onDanger: '#FFFFFF',
+    plate: '#CEC6B7', ink: '#33251A', shadowRgb: '46 22 34', ...BLUSH_ORGANS.soft, ...VESSELS.soft, shadeK: 0.62 },
+  dark: { scheme: 'dark', ...ui('dark'), onDanger: '#15140F', edge: 'rgba(255,255,255,.08)', sa: 0.5, plate: '#262421', ink: '#0E0B09', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
+  navy: { scheme: 'dark', ...ui('navy'), onDanger: '#15140F', edge: 'rgba(255,255,255,.08)', sa: 0.5, plate: '#1A2238', ink: '#05080F', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
+  black: { scheme: 'dark', ...ui('black'), onDanger: '#15140F', edge: 'rgba(255,255,255,.09)', sa: 0.6, plate: '#0F0F11', ink: '#000000', shadowRgb: '0 0 0', ...darkOrgans, shadeK: 0.5 },
 };
 
 /** The look a choice means right now ('system' follows the device). */

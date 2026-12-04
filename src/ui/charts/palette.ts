@@ -1,7 +1,9 @@
-// The colours a chart draws with, for one look: the 2D app's chart tokens (copied by the retired copy script), with the tokens the 3D
-// looks table owns taken from it, so a chart and the card it sits on always agree.
+// The colours a chart draws with, for one look: the look table itself (theme-tokens.js with the figure's tones laid over it by looks.ts), every token worked out
+// to a colour here, so a chart and the card it sits on always agree. It once read a baked copy (tokens.generated.ts) that kept Light's old amber in every ink mixed
+// from it (4 Dec UI review C-01); tests/palette-one-source.test.ts fails on a second copy.
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { CHART_TOKENS, TINT_RATIOS } from './tokens.generated.ts';
+import { tokensOfLook } from './looks2d/theme-tokens.js';
+import { parseCssColor } from './looks2d/css-color.js';
 import { mix, parseColour, withAlpha, type Rgba } from './colour.ts';
 import { pressureViolet, pressureWine } from '../../scene/lenses/pressure-ramp.ts';
 
@@ -19,11 +21,48 @@ export interface Palette {
 
 const cache = new Map<LookId, Palette>();
 
+/** How far each tint beside the surface sits from it toward the text, measured once in the 2D app's own table (2D's surface-2 against its surface and text). */
+const TINT_RATIOS: Record<LookId, Record<'surface-2' | 'surface-3' | 'border' | 'border-strong', number>> = {
+  light: { 'surface-2': 0.0428, 'surface-3': 0.1077, border: 0.1756, 'border-strong': 0.3158 },
+  soft: { 'surface-2': 0.0837, 'surface-3': 0.1838, border: 0.2484, 'border-strong': 0.3941 },
+  dark: { 'surface-2': 0.0334, 'surface-3': 0.0735, border: 0.0786, 'border-strong': 0.184 },
+  navy: { 'surface-2': 0.0307, 'surface-3': 0.0776, border: 0.0773, 'border-strong': 0.1775 },
+  black: { 'surface-2': 0.0317, 'surface-3': 0.0678, border: 0.1125, 'border-strong': 0.202 },
+};
+// A token written as another token (var(--x), a color-mix of var()s) is read through the same table, as the page's cascade reads it (the rule of chart-looks/resolve.js
+// withVarsResolved, kept here so the palette does not pull the chart-look tables into whatever imports it).
+const VAR_RE = /var\(\s*--([\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/g;
+function resolved(src: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...src };
+  for (let pass = 0; pass < 8; pass++) {
+    let changed = false;
+    for (const n in out) {
+      const v = out[n];
+      if (typeof v !== 'string' || !v.includes('var(')) continue;
+      const r = v.replace(VAR_RE, (all, name: string, fb?: string) => (name !== n && typeof out[name] === 'string' ? (out[name] as string) : fb != null ? fb.trim() : all));
+      if (r !== v) { out[n] = r; changed = true; }
+    }
+    if (!changed) break;
+  }
+  return out;
+}
+const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+/** Every token of a look that is one colour, as numbers (to 4 places, as the charts have always drawn them). A ramp, a length or a token left with a var() it cannot fill is not a colour. */
+export function chartTokens(id: LookId): Record<string, Rgba> {
+  const out: Record<string, Rgba> = {};
+  for (const [k, v] of Object.entries(resolved(tokensOfLook(id)))) {
+    if (typeof v !== 'string' || v.includes('var(') || k === 'color-scheme') continue;
+    const c = parseCssColor(v) as ArrayLike<number> | null;
+    if (c) out[k] = [r4(c[0]!), r4(c[1]!), r4(c[2]!), r4(c[3]!)];
+  }
+  return out;
+}
+
 export function paletteOf(id: LookId): Palette {
   const hit = cache.get(id);
   if (hit) return hit;
   const l = LOOKS[id];
-  const base = CHART_TOKENS[id];
+  const base = chartTokens(id);
   const own: Record<string, Rgba> = {
     surface: parseColour(l.card), text: parseColour(l.text), 'text-2': parseColour(l.text2), 'text-3': parseColour(l.text3),
     ok: parseColour(l.ok), caution: parseColour(l.caution), danger: parseColour(l.danger), accent: parseColour(l.accent), 'accent-soft': parseColour(l.accentSoft),

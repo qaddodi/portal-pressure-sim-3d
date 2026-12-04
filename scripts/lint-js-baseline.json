@@ -100,7 +100,7 @@
   "long-line": 18
  },
  "src/decks/rw/copied/stiffness.ts": {
-  "long-line": 20
+  "long-line": 19
  },
  "src/decks/rw/copied/ten-years.ts": {
   "long-line": 23
@@ -228,7 +228,7 @@
   "long-line": 3
  },
  "src/scene/procedures/copied/device-tokens.copied.ts": {
-  "long-line": 2
+  "long-line": 1
  },
  "src/scene/procedures/copied/proc-anim.js": {
   "camera-time-copy": 1,
@@ -388,9 +388,6 @@
   "long-line": 2
  },
  "src/ui/charts/tiles.generated.ts": {
-  "long-line": 2
- },
- "src/ui/charts/tokens.generated.ts": {
   "long-line": 2
  },
  "src/ui/charts/trial/trial-fit.generated.js": {

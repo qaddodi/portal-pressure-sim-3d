@@ -69,6 +69,13 @@ for (const f of tracked) if (f.endsWith('.css')) for (const p of textCloud(readF
   if (dup.under.length) console.log(`lint: duplicated code is down in ${dup.under.length} file(s): run node scripts/dup-blocks.mjs --update and commit ${DUP_BASELINE}`);
 }
 
+// One palette (4 Dec UI review C-01): the stylesheet's generated block is printed from the look table (scripts/gen-theme.mjs). A hand edit inside it, or a table change not printed, fails.
+try {
+  const { printedCss } = await import('./gen-theme.mjs');
+  const css = readFileSync(join(root, 'src/ui/styles/tokens.css'), 'utf8');
+  if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/looks2d/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
+} catch (e) { problems.push(`tokens.css generator: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)})`); }
+
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
   const p = `${dir}/${e.name}`;
   // (every code file of the app: .ts/.tsx and, since review 3 Dec CH-01, the owned .js/.mjs too; the vendored engine is each rule's own exemption)

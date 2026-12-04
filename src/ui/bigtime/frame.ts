@@ -79,14 +79,13 @@ export const ROW_H = 17, MED_H = 24, AXIS_H = 24, GAP = 22;
 /** the strip at the top of each lane that holds its title: the lines are drawn below it, so a title never sits on a curve */
 export const TITLE_H = 20;
 
+const OWN_TOKEN: Readonly<Record<string, string>> = { shunt: 'ot-shunt', lsm: 'ot-lsm', asc: 'ot-asc', 'tr-sv': 'origin-spleen', 'tr-smv': 'origin-smv' };
 /** a measure's colour, and its ink for words (the palette's `-ink` twin where it has one; the shunt and the origin colours are the figure's own) */
 export function colourOf(pal: Palette, tok: string): Rgba {
   if (pal.has(tok)) return pal.tok(tok);
-  if (tok === 'shunt') return pal.dark ? [0xf0 / 255, 0x91 / 255, 0x4a / 255, 1] : [0xd9 / 255, 0x73 / 255, 0x1f / 255, 1];
-  if (tok === 'lsm') return pal.dark ? [0xe0 / 255, 0x8a / 255, 0x6a / 255, 1] : [0xa8 / 255, 0x55 / 255, 0x3a / 255, 1];   // (the liver's: the FibroScan liver map's warm brown)
-  if (tok === 'asc') return pal.dark ? [0xa3 / 255, 0xc0 / 255, 0x60 / 255, 1] : [0x7a / 255, 0x93 / 255, 0x3f / 255, 1];
-  if (tok === 'tr-sv') return [0x7d / 255, 0x5c / 255, 0xdb / 255, 1];
-  if (tok === 'tr-smv') return [0xe6 / 255, 0x99 / 255, 0x29 / 255, 1];
+  // (the readings with no trace token of their own wear the look table's Over time colours and the origin lens's; never a colour typed here, UI review C-15)
+  const own = OWN_TOKEN[tok];
+  if (own && pal.has(own)) return pal.tok(own);
   return pal.tok('text-2');
 }
 /** the colour as a word wears it: the palette's `-ink` twin, or the colour drawn toward the text colour just far enough to read on the card (4.5:1) */

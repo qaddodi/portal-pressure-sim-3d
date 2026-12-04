@@ -50,12 +50,9 @@
      their scale. The pressure, flow, velocity, heat and drop ramps differ per look (src/ui/theme-tokens.js, printed below: Linen's paler
      blue end, the dark looks' lifted dark ends); oxygen is the same on every look. */
   --vel-slow: #D8B26A; --vel-normal: #3FA092; --vel-fast: #6E4FB0;
-  --ramp-oxygen: #3A4F8F 0, #6E6A9F .35, #A9578A .65, #D2386F .9, #DC2F5E 1;   /* oxygen saturation 60–100 %: deoxygenated blue to oxygenated cerise */
   --ramp-violet: #925CDD; --ramp-wine: #A4216E;   /* (the pressure ramp's 12 and 20 mmHg stops, as flat colours: the HVPG against PPG plane's violet and wine zones) */
   --lens-flow: #1E6F8C; --lens-heat: #D7263D; --lens-drop: #4F8C3C; --lens-oxygen: #C2387A;   /* a view named in the words: its pill, from its own ramp */
   --delta-low: #2D6CDF; --delta-mid: #9696A0; --delta-high: #D22846;   /* Change lens: lower, same, higher than healthy */
-  /* blood origin lens (both themes): the streams in the vessels, their legend, and the matching traces */
-  --origin-smv: #E69929; --origin-imv: #179E8C; --origin-spleen: #7D5CDB; --origin-artery: #D63347; --origin-systemic: #708FBF;
   /* first pass lens (both themes): gut blood the liver has not cleaned, and gut blood it has */
   --fp-raw: #D9731F; --fp-clear: #2BB5A0;
   /* blood on the GPU (both themes): dye bolus, stream inks on dark and pale lumens, reversed flow, chevrons */
@@ -129,8 +126,8 @@
   --endo-varix-small: rgb(214, 178, 176); --endo-varix: rgb(80, 90, 172); --endo-crest: rgb(30, 26, 18);
   --endo-band-halo: rgb(200, 78, 96); --endo-band: rgb(26, 16, 20); --endo-light-near: rgb(255, 247, 237); --endo-light-far: rgb(255, 179, 153);
   --endo-glint: rgb(255, 250, 242); --endo-lumen: rgb(11, 3, 3);
-  /* colour Doppler (both themes): velocity map toward and away, variance map laminar to turbulent, the spectrum's bright end */
-  --dop-toward: rgb(224, 90, 48); --dop-away: #5072E0; --dop-var-toward: rgb(240, 138, 40); --dop-var-toward-turb: rgb(255, 232, 48);
+  /* colour Doppler (both themes): variance map laminar to turbulent, the spectrum's bright end (toward and away: theme-tokens.js, dop-toward and dop-away) */
+  --dop-var-toward: rgb(240, 138, 40); --dop-var-toward-turb: rgb(255, 232, 48);
   --dop-var-away: rgb(107, 88, 168); --dop-var-away-turb: rgb(46, 154, 92); --dop-bright: rgb(236, 240, 250);
   /* pure inks: shadows, glass edges and sheens take these with an alpha (rgb(var(--black-rgb) / .2)) */
   --white: #FFFFFF; --black: #000000; --white-rgb: 255 255 255; --black-rgb: 0 0 0; --night-rgb: 20 22 30;
@@ -195,7 +192,7 @@
 /* (touch: the one number a finger needs; every control that reads --hit follows, nothing sets it per surface) */
 @media (pointer: coarse) { :root { --hit: 44px; } }
 
-/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/theme-tokens.js, then npm run gen:theme) */
+/* BEGIN generated: theme-tokens.js (do not edit between the markers: edit src/ui/charts/looks2d/theme-tokens.js, or the figure tones in src/looks/looks.ts, then npm run gen:theme) */
 :root {
   --bg: #F1EBE0;
   --stage-bg: #F1EBE0;
@@ -222,7 +219,10 @@
   --accent-line: rgba(46, 75, 184, .34);
   --focus: #2E4BB8;
   --ok: #157A58;
-  --caution: #8F6208;   /* (Light's amber, deepened for text: #B07A0A was 3.55:1 on the card, #8F6208 is 5.1:1 (Opus 5.5 call, Plan 39). Soft keeps its own #845200 and the dark looks their own #F0B43C below; looks.ts holds the same value for the figure, the charts and tests/colour-tokens.test.ts. It lived in css3d-over-2d.css, a layer above the tokens, where it beat Soft's and Dark's own) */
+  --caution: #8F6208;
+  --ot-shunt: #D9731F;
+  --ot-lsm: #A8553A;
+  --ot-asc: #7A933F;
   --danger: #C23F2A;
   --critical: #85190F;
   --info: #2E4BB8;
@@ -263,10 +263,19 @@
   --ramp-flow: #9CC7B5 0, #72BFA4 .25, #3EAA98 .5, #1E6F8C .75, #1B366A 1;
   --ramp-velocity: #C9973F 0, #E2CF9A .2, #5DB4A4 .5, #9A7ED6 .8, #4A2A8C 1;
   --ramp-heat: #B4B8C2 0, #F4D35E .12, #F08A24 .45, #D7263D .75, #6E0B2E 1;
-  --ramp-drop: #DCE6D2 0, #A8C97A .3, #4F8C3C .65, #1D4724 1;
-  --og-liver-1: #e3b8a7;
-  --og-liver-2: #c6826d;
-  --og-liver-3: #97513e;
+  --ramp-oxygen: #3A4F8F 0, #6E6A9F .35, #A9578A .65, #D2386F .9, #DC2F5E 1;
+  --origin-smv: #E69929;
+  --origin-imv: #179E8C;
+  --origin-spleen: #7D5CDB;
+  --origin-artery: #D63347;
+  --origin-systemic: #708FBF;
+  --dop-toward: rgb(224, 90, 48);
+  --dop-away: #5072E0;
+  --shadow-aim: 0 1px 6px rgba(0, 0, 0, .25);
+  --ramp-drop: #E4DBEA 0, #B79ADB .3, #7A4FB5 .65, #3F2A6B 1;
+  --og-liver-1: #F6D0C4;
+  --og-liver-2: #E1A395;
+  --og-liver-3: #B17165;
   --og-stomach-1: #edcec2;
   --og-stomach-2: #d9a08c;
   --og-stomach-3: #a46854;
@@ -307,12 +316,12 @@
   --lv-cong-isl-a: .11;
   --organ-body: #E8DFD0;
   --organ-body-line: #CFC1AA;
-  --organ-liver: #905b49;
-  --organ-spleen: #7a5f78;
-  --organ-gut: #af826e;
-  --organ-stomach: #a67a6c;
-  --organ-heart: #9d575c;
-  --organ-kidney: #895f7a;
+  --organ-liver: #AB7A6E;
+  --organ-spleen: #947E96;
+  --organ-gut: #CBA293;
+  --organ-stomach: #C29A90;
+  --organ-heart: #B67880;
+  --organ-kidney: #A27F99;
   --organ-lung: #AFC0D2;
   --organ-pancreas: #a89567;
   --organ-gb: #79886b;
@@ -465,8 +474,8 @@
   --thrombus-edge: #36101A;
   --gl-in-ink: #FFFFFF;
   --gl-in-edge: rgba(20, 8, 14, .7);
-  --ramp-violet: #925CDD;
-  --ramp-wine: #A4216E;
+  --ramp-violet: #8852E3;
+  --ramp-wine: #920181;
   --pz-hepatocyte: #C58B5C;
   --fibroscan: #f0924a;
   --chart-liver-band: rgba(176, 96, 84, .09);
@@ -486,6 +495,8 @@
   --pze-hvpg-ink: color-mix(in srgb, var(--ramp-violet) 25%, var(--text));
   --pze-both-ink: color-mix(in srgb, var(--ramp-wine) 35%, var(--text));
   color-scheme: light;
+  --og-field-1: #FFD0C0;
+  --og-field-2: #B76C5C;
 }
 :root[data-theme="dark"] {
   --bg: #1A1917;
@@ -522,6 +533,9 @@
   --critical: #FF4747;
   --info: #7C9BFF;
   --disease: #D2A2F2;
+  --ot-shunt: #F0914A;
+  --ot-lsm: #E08A6A;
+  --ot-asc: #A3C060;
   --flow-normal: #2CC5BD;
   --flow-reversed: #FF8C42;
   --flow-reversed-ink: var(--flow-reversed);
@@ -541,7 +555,7 @@
   --ramp-flow: #9CC7B5 0, #72BFA4 .25, #3EAA98 .5, #1E6F8C .75, #3F5C94 1;
   --ramp-velocity: #C9973F 0, #E2CF9A .2, #5DB4A4 .5, #9A7ED6 .8, #684DB1 1;
   --ramp-heat: #B4B8C2 0, #F4D35E .12, #F08A24 .45, #D7263D .75, #9E3D55 1;
-  --ramp-drop: #DCE6D2 0, #A8C97A .3, #4F8C3C .65, #456F4A 1;
+  --ramp-drop: #E4DBEA 0, #B79ADB .3, #7A4FB5 .65, #6D55A6 1;
   --og-liver-1: #885B4C;
   --og-liver-2: #6F3425;
   --og-liver-3: #C1998B;
@@ -586,7 +600,7 @@
   --organ-body-line: #3A3733;
   --organ-liver: #A88C82;
   --organ-spleen: #93889A;
-  --organ-gut: #ac9289;
+  --organ-gut: #AC9289;
   --organ-stomach: #A99088;
   --organ-heart: #AE8387;
   --organ-kidney: #A07E8E;
@@ -745,6 +759,10 @@
   --pze-both-ink: var(--text);
   --gut-a: .55;
   color-scheme: dark;
+  --og-field-1: #885B4C;
+  --og-field-2: #6F3425;
+  --ramp-violet: #BB94FF;
+  --ramp-wine: #D14B97;
 }
 /* Soft light: warm, low-glare paper with frosted cards and softer ink. */
 :root[data-theme="soft"] {
@@ -819,9 +837,9 @@
   --tube-shade: .2;
   --leader: rgba(40, 42, 52, .42);
   --og-dark: rgba(60, 22, 18, .22);
-  --og-liver-1: #bb7c61;
-  --og-liver-2: #9e5331;
-  --og-liver-3: #6b3115;
+  --og-liver-1: #D39987;
+  --og-liver-2: #C27D66;
+  --og-liver-3: #8E5845;
   --og-stomach-1: #b38068;
   --og-stomach-2: #96583b;
   --og-stomach-3: #65351d;
@@ -851,17 +869,23 @@
   --og-ra-3: #68372a;
   --organ-body: #cec6b7;
   --organ-body-line: #b5a791;
-  --organ-liver: #774433;
-  --organ-spleen: #634962;
-  --organ-gut: #956a57;
-  --organ-stomach: #8d6255;
-  --organ-heart: #834046;
-  --organ-kidney: #724963;
+  --organ-liver: #9B6B5F;
+  --organ-spleen: #857088;
+  --organ-gut: #BA9284;
+  --organ-stomach: #B28A81;
+  --organ-heart: #A66971;
+  --organ-kidney: #94718A;
   --organ-pancreas: #8f7c4f;
   --organ-gb: #627054;
   --organ-aorta: #978580;
   --diaphragm: #8E7566;
   --artery: #C8414D;
+  --og-field-1: #E4967C;
+  --og-field-2: #8C3414;
+  --ramp-violet: #7D44D6;
+  --ramp-wine: #850175;
+  --vein-portal: #A8306A;
+  --vein-systemic: #3A74B8;
 }
 /* Circuit view: follows the page theme (the map's own ground in the dark looks). */
 .stage-wrap.cmap {
@@ -991,6 +1015,8 @@
   --grid: #1F2840;
   --axis: #34405E;
   --tr-ra: #A9B2C7;
+  --og-field-1: #85514F;
+  --og-field-2: #5A3440;
 }
 :root[data-theme="dark"][data-palette="navy"] .stage-wrap.cmap {
   --bg: #070B14;
@@ -1045,6 +1071,8 @@
   --grid: #19191C;
   --axis: #3A3A40;
   --tr-ra: #B6B6BC;
+  --og-field-1: #885B4C;
+  --og-field-2: #6F3425;
 }
 :root[data-theme="dark"][data-palette="black"] .stage-wrap.cmap {
   --bg: #000000;

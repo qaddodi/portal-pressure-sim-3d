@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { LOOKS } from '../src/looks/looks.ts';
 
 // R9 (3 Dec, mock A): time and progress are ink, never the accent; accent is for values you set, text actions and focus.
 const rule = (css: string, sel: string) => { const m = css.match(new RegExp(`^${sel.replace(/[.]/g, '\\.')} \\{[^}]*\\}`, 'm')); assert.ok(m, sel); return m![0]; };
@@ -68,7 +69,9 @@ test("Soft's third ink is a visible step from its second, in every copy of the S
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
   assert.ok(ratio('#463E31', '#585043') >= 1.32, 'a visible step from the second ink');
   assert.ok(ratio('#585043', '#F0E9DC') >= 4.5, 'still AA on the card');
-  for (const p of ['../src/looks/looks.ts', '../src/ui/styles/tokens.css', '../src/ui/charts/looks2d/theme-tokens.js', '../src/scene/labels/names.copied.ts', '../index.html']) {
+  assert.equal(LOOKS.soft.text3.toUpperCase(), '#585043', 'the figure\'s cards read the new one');
+  // (looks.ts reads its UI colours from the look table since 4 Dec, and the key's dead copy in names.copied.ts is gone: tests/palette-one-source.test.ts holds every reader to the table)
+  for (const p of ['../src/ui/styles/tokens.css', '../src/ui/charts/looks2d/theme-tokens.js', '../index.html']) {
     const s = readFileSync(new URL(p, import.meta.url), 'utf8');
     assert.ok(!s.includes('514838'), `${p} keeps no old Soft third ink`);
     assert.ok(s.includes('585043'), `${p} has the new one`);

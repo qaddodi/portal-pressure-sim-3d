@@ -1,7 +1,9 @@
-// Copied from the 2D app's src/ui/theme-tokens.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
+// Copied from the 2D app's src/ui/theme-tokens.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly. It is the app's ONE palette source (4 Dec UI review
+// C-01): the stylesheet's block is printed from it (scripts/gen-theme.mjs), the charts, the lens ramps, the device materials and looks.ts's UI colours read it, and
+// tests/palette-one-source.test.ts fails on any second copy.
 // @ts-nocheck
 // Every theme-varying token, per look and per view: the one place a colour that changes with the look is written down.
-// styles/tokens.css is PRINTED from this file (scripts/gen-theme-css.mjs, `npm run gen:theme`; `npm run lint` fails when the two differ), so
+// styles/tokens.css is PRINTED from this file (scripts/gen-theme.mjs, `npm run gen:theme`; `npm run lint` fails when the two differ), so
 // the page's CSS and the charts' own drawing code (src/ui/chart-looks, svg-gl) read one set of values and cannot disagree.
 //
 // Names are the CSS custom properties without the leading "--". Values are CSS text as the stylesheet had them, so var() and color-mix()
@@ -54,7 +56,12 @@ export const TOKENS = {
 
     // status (always paired with a label or icon)
     'ok': '#157A58',
-    'caution': '#B07A0A',
+    // (Light's amber, deepened for text: #B07A0A was 3.55:1 on the card, #8F6208 is 5.1:1 (Opus 5.5 call, Plan 39). Soft keeps its own #845200 and the dark looks their own
+    // #F0B43C below. It once lived in css3d-over-2d.css and stayed #B07A0A here, so every chart ink mixed from it drifted (4 Dec UI review C-01).)
+    'caution': '#8F6208',
+    // Over time's three readings with no trace token of their own (bigtime/frame.ts colourOf): the shunt, the liver stiffness (the FibroScan liver map's warm brown) and ascites.
+    // Typed in frame.ts as Light and Dark pairs until 4 Dec (UI review C-15); Soft takes Light's and Navy and Black take Dark's, as they did.
+    'ot-shunt': '#D9731F', 'ot-lsm': '#A8553A', 'ot-asc': '#7A933F',
     'danger': '#C23F2A',
     'critical': '#85190F',
     'info': '#2E4BB8',
@@ -86,7 +93,16 @@ export const TOKENS = {
     // (velocity against each vessel's normal: sand below it, teal within it, violet above it (thirds of the scale))
     'ramp-velocity': '#C9973F 0, #E2CF9A .2, #5DB4A4 .5, #9A7ED6 .8, #4A2A8C 1',
     'ramp-heat': '#B4B8C2 0, #F4D35E .12, #F08A24 .45, #D7263D .75, #6E0B2E 1',
-    'ramp-drop': '#DCE6D2 0, #A8C97A .3, #4F8C3C .65, #1D4724 1',
+    // oxygen saturation 60–100 %: deoxygenated blue to oxygenated cerise (the same in every look; moved here from tokens.css's hand-written block, 4 Dec, so the lens reads it from the table)
+    'ramp-oxygen': '#3A4F8F 0, #6E6A9F .35, #A9578A .65, #D2386F .9, #DC2F5E 1',
+    // blood origin lens (every look): the streams in the vessels, their legend, and the matching traces (moved here from tokens.css's hand-written block, 4 Dec)
+    'origin-smv': '#E69929', 'origin-imv': '#179E8C', 'origin-spleen': '#7D5CDB', 'origin-artery': '#D63347', 'origin-systemic': '#708FBF',
+    // colour Doppler's velocity map toward and away (every look; moved here from tokens.css's hand-written block, 4 Dec, so the comparison table's waves read it, UI review C-15)
+    'dop-toward': 'rgb(224, 90, 48)', 'dop-away': '#5072E0',
+    // the shadow under the shunt's aiming tip (action/shunt.ts; typed there until 4 Dec, UI review C-15)
+    'shadow-aim': '0 1px 6px rgba(0, 0, 0, .25)',
+    // (Pressure drop is purple, the ramp the vessels and the key wear: the green 2D ramp was a second copy, 22 Nov; key-colours.test.ts)
+    'ramp-drop': '#E4DBEA 0, #B79ADB .3, #7A4FB5 .65, #3F2A6B 1',
     // anatomy plate: tissue tones [light face, shaded face, outline], muted so vessels lead
     'og-liver-1': '#e3b8a7', 'og-liver-2': '#c6826d', 'og-liver-3': '#97513e',
     'og-stomach-1': '#edcec2', 'og-stomach-2': '#d9a08c', 'og-stomach-3': '#a46854',
@@ -311,6 +327,7 @@ export const TOKENS = {
     'text': '#EEEBE5', 'text-2': '#B7B1A8', 'text-3': '#A69E95', 'text-inverse': '#15140F',
     'brand-bg': '#3A342E', 'accent': '#7C9BFF', 'accent-ink': '#A5BAFF', 'accent-soft': 'rgba(124, 155, 255, .13)', 'accent-line': 'rgba(124, 155, 255, .4)', 'focus': '#7C9BFF',
     'ok': '#34C38F', 'caution': '#F0B43C', 'danger': '#F2634D', 'critical': '#FF4747', 'info': '#7C9BFF', 'disease': '#D2A2F2',
+    'ot-shunt': '#F0914A', 'ot-lsm': '#E08A6A', 'ot-asc': '#A3C060',   // (Over time, frame.ts colourOf: the dark looks' shunt, liver stiffness and ascites)
     'flow-normal': '#2CC5BD', 'flow-reversed': '#FF8C42',
     'flow-reversed-ink': 'var(--flow-reversed)',   // (6.8:1 on the dark ground already: the same orange)
     'tr-pv-ink': 'var(--tr-pv)', 'tr-ppg-ink': 'var(--tr-ppg)', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 70%, var(--text))', 'tr-wedge-ink': 'var(--tr-wedge)', 'tr-sin-ink': 'var(--tr-sin)', 'tr-hv-ink': 'var(--tr-hv)', 'tr-ra-ink': 'var(--tr-ra)', 'tr-ivc-ink': 'var(--tr-ivc)', 'tr-var-ink': 'var(--tr-var)', 'tr-cav-ink': 'var(--tr-cav)', 'tr-scler-ink': 'var(--tr-scler)',   // (the dark looks' traces are already light enough to read as words)
@@ -322,7 +339,7 @@ export const TOKENS = {
     'ramp-flow': '#9CC7B5 0, #72BFA4 .25, #3EAA98 .5, #1E6F8C .75, #3F5C94 1',
     'ramp-velocity': '#C9973F 0, #E2CF9A .2, #5DB4A4 .5, #9A7ED6 .8, #684DB1 1',
     'ramp-heat': '#B4B8C2 0, #F4D35E .12, #F08A24 .45, #D7263D .75, #9E3D55 1',
-    'ramp-drop': '#DCE6D2 0, #A8C97A .3, #4F8C3C .65, #456F4A 1',
+    'ramp-drop': '#E4DBEA 0, #B79ADB .3, #7A4FB5 .65, #6D55A6 1',
     // organs lit as the light theme's, two steps darker in OKLab with their hue and chroma kept (looks review L3, 31 Oct), so the liver stays
     // liver-coloured on the dark ground; the outline is the lit face a step lighter, since on a dark ground the line is the light thing
     'og-liver-1': '#885B4C', 'og-liver-2': '#6F3425', 'og-liver-3': '#C1998B',
@@ -483,6 +500,9 @@ export function lookIdOf(ctx) {
   if (t === 'light') return 'light';
   return ctx && ctx.dark ? 'dark' : 'light';
 }
+
+/** Lays values over one look's row (looks.ts: the figure's own tones) and forgets every stacked look, so no reader keeps a table made before the overlay. */
+export function layOver(id, values) { Object.assign(TOKENS[id], values); memo.clear(); }
 
 const chain = (id) => { const c = []; for (let k = id; k; k = PARENT[k]) c.unshift(k); return c; };
 const memo = new Map();

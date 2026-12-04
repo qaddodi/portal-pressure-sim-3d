@@ -8,6 +8,8 @@ import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
 const vendored = (p) => under(p, 'src/engine');
+/** a CSS colour written out: #hex (3, 4, 6 or 8 digits, standing alone or in a style text), or an rgb/rgba/hsl/hsla call with numbers in it */
+const RAW_COLOUR = /(^|[\s:,(])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![0-9a-z_-])|\b(?:rgba?|hsla?)\(\s*[\d.]/i;
 
 /** The surfaces that live outside src/ui/surface/ in one file each (the rest are their own folders: treat, history, compare, why). */
 const SURFACE_FILES = new Set(['src/ui/tests/TestsLayer.tsx', 'src/ui/action/ActionCard.tsx', 'src/ui/menu/UMenu.tsx', 'src/ui/search/SearchSheet.tsx', 'src/ui/shell/Pages.tsx',
@@ -565,6 +567,17 @@ export const RULES = {
       e = unwrap(e);
       return e?.type === 'MemberExpression' && !e.computed && e.property.name === 'length' && callName(e.object) === 'String';
     }),
+  },
+  /** One palette (4 Dec UI review C-01, C-15): a colour the app paints is a look token (theme-tokens.js, read through paletteOf, LOOKS or var(--x)), never typed in UI code. Hits: a string that
+   *  is a CSS colour (#hex, rgb(), rgba(), hsl()) or holds one inside a style text, and a channel typed as `0xNN / 255`. The debug tools (src/ui/debug) draw their own overlays and the copied 2D
+   *  chart looks (looks2d) are judged per file; the .copied. and .generated. files keep their own baseline. Fix: add the colour to theme-tokens.js and read it, or use a token that has it. */
+  'raw-colour': {
+    applies: (p) => under(p, 'src/ui') && /\.tsx?$/.test(p) && !/\.(copied|generated)\./.test(p) && !under(p, 'src/ui/debug', 'src/ui/charts/looks2d'),
+    visit: (n) => {
+      if (n.type === 'Literal' && typeof n.value === 'string') return RAW_COLOUR.test(n.value);
+      if (n.type === 'TemplateElement') return RAW_COLOUR.test(n.value?.cooked ?? '');
+      return n.type === 'BinaryExpression' && n.operator === '/' && numeric(n.right) && unwrap(n.right).value === 255 && /^0x/i.test(unwrap(n.left)?.raw ?? '');
+    },
   },
 };
 

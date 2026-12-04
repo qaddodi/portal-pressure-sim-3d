@@ -91,7 +91,7 @@ test('the legend\'s stops are the ramp as drawn (no transform), the aria names i
 
 test('nothing but the ramp module (and the copies that hold 2D\'s own) reads the 2D velocity ramp', () => {
   const ALLOWED = new Set(['src/scene/lenses/tokens.copied.ts', 'src/scene/lenses/velocity-ramp.ts', 'src/scene/lenses/model.ts', 'src/scene/labels/names.copied.ts', 'src/parity/b3.ts',
-    'src/ui/charts/looks2d/theme-tokens.js', 'src/ui/charts/tokens.generated.ts']);
+    'src/ui/charts/looks2d/theme-tokens.js']);
   const bad: string[] = [];
   const walk = (dir: string) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|js)$/.test(f) && !ALLOWED.has(p)) {
     const t = readFileSync(p, 'utf8');

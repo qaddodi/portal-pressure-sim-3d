@@ -1,11 +1,13 @@
 // The Doppler cell's picture (table-wave.ts has the numbers): toward the probe above the baseline in the Doppler's toward colour, away below it in its away colour (lifted toward the text colour so it reads on a
 // dark card), a 1 px baseline, 2 px lines with round joins, as a frame for the charts' one shared GPU drawer.
-import { mix, parseColour, type Rgba } from '../charts/colour.ts';
+import { mix, type Rgba } from '../charts/colour.ts';
+import { paletteOf } from '../charts/palette.ts';
 import type { Frame, Shape } from '../charts/scene.ts';
 import { pen } from '../charts/scene.ts';
 import { H, MID, wavePoints, type Trace } from './table-wave.ts';
 
-const TOWARD = parseColour('rgb(224, 90, 48)'), AWAY = parseColour('#5072E0');   // (--dop-toward, --dop-away: the same in every look)
+// (--dop-toward, --dop-away: the same in every look, read from the look table, never typed here: UI review C-15)
+const TOWARD = paletteOf('light').tok('dop-toward'), AWAY = paletteOf('light').tok('dop-away');
 
 /** The cell's picture: a box w px wide and h tall. */
 export function waveFrame(trace: Trace, vessel: string, max: number, w: number, h: number, text: Rgba, base: Rgba, words: string): Frame {
