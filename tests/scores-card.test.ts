@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { scoresOf, CP_ZONES } from '../src/ui/charts/scores/model.ts';
 import { SCORES_ON } from '../src/ui/charts/scores/slides.ts';
 import { defaultParams, PRESETS } from '../src/engine/hales/portal/scenario.js';
@@ -9,12 +8,15 @@ import { scoresFrame } from '../src/ui/charts/scores/frame.ts';
 import { CHART_TOOLS } from '../src/decks/charts.ts';
 
 // The liver-function card (Child–Pugh and one MELD): the maths is hales-engine's (its own test holds the textbook cases); here the card, and every slide that shows it.
-const FILE: Record<string, string> = {
-  'tips-candidacy': 'src/decks/rw/copied/tips-candidacy.ts', 'tips-complete': 'src/decks/rw/copied/tips-complete.ts', 'recompensation': 'src/decks/rw/copied/recompensation.ts',
-  'choose-treatment': 'src/decks/ag/choose-treatment.copied.ts',
+// (each deck through its module, as the app reads it: a slide that spreads a shared slide (src/decks/shared-slides.ts, card 17) is not JSON text)
+const DECKS: Record<string, { slides: unknown[] }> = {
+  'tips-candidacy': (await import('../src/decks/rw/copied/tips-candidacy.ts')).TIPS_CANDIDACY,
+  'tips-complete': (await import('../src/decks/rw/copied/tips-complete.ts')).TIPS_COMPLETE,
+  'recompensation': (await import('../src/decks/rw/copied/recompensation.ts')).RECOMPENSATION,
+  'choose-treatment': (await import('../src/decks/ag/choose-treatment.copied.ts')).CHOOSE_TREATMENT,
 };
 interface Slide { id: string; preset?: string; params?: Record<string, unknown>; vignette?: string; line?: string; tool?: { rows?: { text?: string; note?: string }[] } }
-const deckOf = (id: string): { slides: Slide[] } => { const t = readFileSync(FILE[id]!, 'utf8'); return JSON.parse(t.slice(t.indexOf('= {') + 2, t.lastIndexOf('}') + 1)); };
+const deckOf = (id: string): { slides: Slide[] } => DECKS[id] as { slides: Slide[] };
 
 /** The albumin the model holds on a slide: the last preset (or albumin parameter) the deck set up to it. */
 function albuminAt(deck: { slides: Slide[] }, i: number): number {

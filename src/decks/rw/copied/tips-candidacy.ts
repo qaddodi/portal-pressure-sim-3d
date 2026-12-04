@@ -1,6 +1,7 @@
 // Copied from src/ui/decks.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck "tips-candidacy" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { TIPS_ASCITES, TIPS_PRICE, TIPS_RESERVE } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const TIPS_CANDIDACY_DATA: CopiedDeck = {
@@ -206,162 +207,23 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ]
   },
   {
+   ...TIPS_ASCITES,
    "id": "ascites",
-   "preset": "cirr-decomp",
-   "params": {
-    "diuretics": false,
-    "albumin": 2.5
-   },
-   "relax": 200,
-   "cam": "fit",
-   "tool": {
-    "kind": "trial",
-    "id": "covered"
-   },
-   "data": "tiles",
-   "tiles": [
-    "asc",
-    "ppg"
-   ],
-   "key": [
-    "asc"
-   ],
    "vignette": "A 61-year-old woman with alcohol-associated cirrhosis needs a 5 L paracentesis every two weeks on full diuretics. MELD 11, no encephalopathy, normal echocardiogram.",
-   "caseQ": "Is she a candidate for TIPS?",
    "kicker": "Ascites",
-   "site": "sin",
-   "title": "Ascites back after every paracentesis calls for TIPS",
-   "cite": "Baveno VIII 6.3, 6.4",
-   "line": "Her ascites is {asc} with a PPG of {ppg}. Her liver, heart and kidneys pass the checks, so TIPS is considered, and discussed together with liver transplant.",
-   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response.",
-   "ask": [
-    "What does Baveno VIII advise for recurrent ascites, and what is discussed with it?",
-    "Consider TIPS, and discuss TIPS and liver transplant together (6.3, 6.4)."
-   ]
+   "notes": "Baveno VIII 6.3 grades the TIPS recommendation level 1, strong, and the joint discussion with liver transplant is 6.4. Renal function is staged first (6.9). The covered TIPS trial enrolled patients who needed repeated large-volume paracentesis; the card gives its numbers. AASLD 2021 says careful selection is the key to success: the benefit is largest in younger patients with a low MELD score, with a smaller covered stent and a complete response."
   },
   {
+   ...TIPS_PRICE,
    "id": "price",
-   "params": {
-    "tips": {
-     "on": true,
-     "d": 8
-    }
-   },
-   "days": 60,
-   "lapse": {
-    "seconds": 8,
-    "from": "Before the stent",
-    "to": "Two months later"
-   },
-   "lens": "flow",
-   "cam": "liver",
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "flowtime",
-    "clock": "days",
-    "lines": [
-     "asc",
-     "liver"
-    ],
-    "keepTiles": true,
-    "title": "Ascites and sinusoidal flow over two months"
-   },
-   "data": "tiles",
-   "tiles": [
-    "asc",
-    "shunt",
-    "liver",
-    "ppg"
-   ],
-   "key": [
-    "asc"
-   ],
    "kicker": "Ascites",
-   "site": "sin",
-   "title": "The stent reduces the ascites but bypasses the sinusoids",
-   "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
-   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction.",
-   "ask": [
-    "What does a TIPS give up to clear ascites?",
-    "Sinusoidal flow: part of the portal blood bypasses the liver."
-   ]
+   "notes": "The stent gives portal blood a low-resistance path to the right heart. The pressure behind the liver falls, the fluid stops forming and the ascites drains. The model reduces the ascites within weeks, though not to zero. In patients it takes {fact:interval.range-4-to-6-months}, about 80% clear it, and diuretics are used with caution meanwhile (AASLD 2021). A stent of {fact:tips.stent.range} gives less encephalopathy than a wider one without losing control of the ascites (AASLD 2021; Baveno VIII 6.5). The share of portal blood that bypasses the liver is called the shunt fraction."
   },
   {
+   ...TIPS_RESERVE,
    "id": "reserve",
-   "lens": "flow",
-   "cam": "liver",
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {"kind": "curve", "param": "cirrhosis", "from": 0.6, "to": 1, "step": 0.05, "days": 60, "lines": ["liver", "he"]},
-   "data": "tiles",
-   "tiles": [
-    "liver",
-    "he"
-   ],
-   "key": [
-    "liver"
-   ],
-   "compare": [
-    {
-     "label": "Less fibrosis",
-     "short": "Less",
-     "preset": "cirr-decomp",
-     "params": {
-      "diuretics": false,
-      "albumin": 2.5,
-      "cirrhosis": 0.7,
-      "tips": {
-       "on": true,
-       "d": 8
-      }
-     },
-     "days": 60,
-     "title": "The same stent leaves more sinusoidal flow in a less fibrotic liver",
-     "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
-    },
-    {
-     "label": "This liver",
-     "short": "This",
-     "own": true
-    },
-    {
-     "label": "More fibrosis",
-     "short": "More",
-     "preset": "cirr-decomp",
-     "params": {
-      "diuretics": false,
-      "albumin": 2.5,
-      "cirrhosis": 0.95,
-      "tips": {
-       "on": true,
-       "d": 8
-      }
-     },
-     "days": 60,
-     "title": "The same stent leaves less sinusoidal flow in a more fibrotic liver",
-     "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
-    }
-   ],
    "kicker": "The liver",
-   "site": "sin",
-   "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
-   "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
-   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide).",
-   "ask": [
-    "Why does the same stent leave less flow in a more fibrotic liver?",
-    "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
-   ]
+   "notes": "The model has no MELD score or bilirubin, only the fibrosis. The HE risk is the model's own, built from the share of portal blood that bypasses the liver and the flow that still reaches it; it is not a clinical score. AASLD 2021: the survival benefit of TIPS in refractory ascites is largest in patients with a low MELD score, and a high MELD makes a poor candidate (next slide)."
   },
   {
    "id": "meld",

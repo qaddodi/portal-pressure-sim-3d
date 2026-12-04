@@ -202,8 +202,6 @@
    "teaching | falls from | 18 to 13 mmHg",
    "teaching | fell by | 28%",
    "teaching | 5 and | 10 mmHg",
-   "case | HVPG is | 3 mmHg",
-   "case | the EUS-PPG | 15 mmHg",
    "teaching | atrial pressure | 19 mmHg",
    "teaching | lesion HVPG | 1 mmHg",
    "case | 5 and | 10 mmHg",
@@ -299,8 +297,6 @@
    "teaching | stiffness is | 6 kPa",
    "teaching | the HVPG | 4 mmHg",
    "teaching | HVPG is | 3 mmHg",
-   "case | HVPG is | 3 mmHg",
-   "case | the EUS-PPG | 15 mmHg",
    "teaching | ask LSM | 6 kPa",
    "case | stiffness is | 5.6 kPa",
    "case | at exactly | 40 kPa",
@@ -656,6 +652,10 @@
    "teaching | 'At about | 40%",
    "teaching | at about | 50%",
    "case | only about | 44%"
+  ],
+  "src/decks/shared-slides.ts": [
+   "case | HVPG is | 3 mmHg",
+   "case | the EUS-PPG | 15 mmHg"
   ],
   "src/decks/templates.ts": [
    "case | gradient of | 14 mmHg"

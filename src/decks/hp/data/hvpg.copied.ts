@@ -1,6 +1,7 @@
 // Copied from src/ui/decks/*.js of qaddodi/portal-pressure-simulator at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // The 2D deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { EUS_LADDER } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
@@ -270,37 +271,9 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
+   ...EUS_LADDER,
    "id": "eus-ladder",
-   "lens": "drop",
-   "terms": [
-    "lobule:triad"
-   ],
-   "cam": "lobule:triad",
-   "callout": {
-    "at": "triad",
-    "label": "Resistance"
-   },
-   "tool": {
-    "kind": "profile",
-    "spans": [
-     "hvpg",
-     "eus",
-     "ppg"
-    ]
-   },
-   "key": [
-    "hvpg",
-    "eus"
-   ],
-   "kicker": "Where HVPG misleads",
-   "site": "presin",
-   "title": "The EUS-PPG spans the resistance that the HVPG misses",
-   "line": "The HVPG is {hvpg:0}. The EUS-PPG starts in the portal vein, upstream of the resistance, and reads {eus:0}, close to the PPG of {ppg:0}.",
-   "notes": "The same patient, with the three gradients side by side. The HVPG is the wedged minus the free hepatic venous pressure, so it spans the sinusoids only. The EUS-PPG ends in the left hepatic vein, while the PPG runs on to the IVC. Baveno VIII lists the EUS-guided gradient in PSVD and NCPF as a research question (RA8.18, RA8.24), so it is not a standard test.",
-   "ask": [
-    "The HVPG is 3 mmHg and the EUS-PPG 15 mmHg in the same patient. Where does the resistance lie?",
-    "Between the left portal vein and the wedge, in the portal tracts. The EUS-PPG spans it and the HVPG does not."
-   ]
+   "kicker": "Where HVPG misleads"
   },
   {
    "id": "how-ppg",
