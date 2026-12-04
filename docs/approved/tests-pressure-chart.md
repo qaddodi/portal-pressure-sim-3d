@@ -44,7 +44,7 @@ Rejected the same day: option 2 (names under the nodes, the line between the axi
   filled with the card's surface), and the right atrium a larger ring, the end of the line. Sharp 45 degree junctions (V2's rounded ones were not picked).
 - The line wears **the chart line's pressure colours** along its length, flat (no lit or shaded side, no outline).
 - The pane's height is unchanged: the band and the strip take their room from the chart.
-- **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber from 6 and never red; beside a stent the bracket is the **PSG**,
+- **The PPG's 12 mmHg is the post-TIPS target only** (Q11): before a stent the PPG bracket is amber over 5 (his pick 4 Dec 2026, Circuit 2: "Line at PPG 5"; it was 6) and red from 10; beside a stent the bracket is the **PSG**,
   green under 12 and red from 12, and its label reads "PSG 9.0" (the target is no longer on the bracket: 4 Dec 10:14 AM). The same on every surface the slide card's chart and its pills draw
   (`spanRate`, `spanTail`, `PSG_SPAN` in layout.generated.js); the IR TIPS figure's bracket is the PSG too, with the same name, rating and label (UI review I-03, 4 Dec 2026), and every other surface (chart header, play bar, IR, Trials, menu chip, History row, caption) rates it the same way, never amber (I-01).
 - **The PPG is red when it is high** (4 Dec, "PPG should be red here cuz it's high"): green under 6, amber from 6, red from 10 on its own number, as printed, the CSPH line the

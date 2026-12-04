@@ -1246,14 +1246,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥10 mmHg(?![\\w/])"],
   },
-  "ppg.ge-6-mmhg": {
-    text: "≥6 mmHg", value: 6, unit: "mmHg",
-    means: "Read in the talks as: “he PPG does not depend on the sinusoids being the site of the resistance. A PPG ≥6 mmHg is portal hypertension and ≥12 mmHg marks the ris”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])≥6 mmHg(?![\\w/])"],
-  },
   "ppg.le-5-mmhg": {
     text: "≤5 mmHg", value: 5, unit: "mmHg",
     means: "Read in the talks as: “re drop from the portal vein to the IVC, the portal pressure gradient (PPG), is ≤5 mmHg, and the hepatic venous pressure gradient (HVPG),”.",

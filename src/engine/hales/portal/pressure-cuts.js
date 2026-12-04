@@ -9,7 +9,8 @@
 // (below; tests/rating-vocabulary.test.js and scripts/source-shapes/vocab.mjs keep a second copy out).
 //
 // HVPG portal hypertension is a gradient ABOVE 5 mmHg (the conventional normal range, 1 to 5 mmHg: AASLD 2024; no Baveno VIII statement gives it), so 5.0 itself is normal and amber starts past it
-// (`over: true`); CSPH is 10 or more. The PPG has no guideline line of its own: amber from 6 (the model's reference line) and red from the HVPG's CSPH line, 10,
+// (`over: true`); CSPH is 10 or more. The PPG is read on the same lines: amber past 5 (`over: true`; portal hypertension is a gradient above 5 mmHg, the Baveno VIII
+// definition; Mohammad, 4 Dec 2026, Circuit 2: "6 mmHg is not a Baveno VIII cut-off; >5 is", his pick "Line at PPG 5"; it was 6, the model's own line) and red from the HVPG's CSPH line, 10,
 // so a presinusoidal patient whose HVPG reads low but whose true portal gradient is high reads red where the gradient is read. Every reading reaching these is
 // already at one decimal (the difference of the two readings as shown), so the colour and the printed number never disagree.
 //
@@ -18,7 +19,7 @@
 // faint line and named "Bleed risk" on the Over time chart, never as a colour change of its own.
 import { tenth } from '../core/gap.js';
 export const HVPG_CUTS = Object.freeze({ amber: 5, red: 10, bleed: 12, over: true });
-export const PPG_CUTS = Object.freeze({ amber: 6, red: 10 });
+export const PPG_CUTS = Object.freeze({ amber: 5, red: 10, over: true });
 /** The gradient across a stent (the PSG) is aimed under this after a TIPS (Baveno VII 1.23, left standing by Baveno VIII): a target beside a stent, never a PPG cut-off before one
  *  (his ruling Q11 A, 3 Dec 2026). psgSev rates a gradient read beside a stent on it: green under it, red at it or over. */
 export const PSG_TARGET = 12;
@@ -59,7 +60,7 @@ export function hvMeasure(params, vein = 'R') {
 export const hvBlocked = (params) => !hvMeasure(params, 'R').passes;
 
 /** A gradient's status as the colour tokens name it: 'ok' (green), 'caution' (amber), 'danger' (red). */
-/** Past the amber line: above it for a cut-off written "over" (HVPG >5), at or above it otherwise (PPG ≥6). Judged on the number as printed, to a tenth (core/gap.js). */
+/** Past the amber line: above it for a cut-off written "over" (HVPG and PPG >5, portal vein >10), at or above it otherwise. Judged on the number as printed, to a tenth (core/gap.js). */
 export const pastAmber = (cuts, v) => (cuts.over ? tenth(v) > cuts.amber : tenth(v) >= cuts.amber);
 /** A pressure's status, judged on the number as it prints, to a tenth, by the one rounding rule (core/gap.js): a reading of 9.96 prints "10.0" and is CSPH,
  *  5.03 prints "5.0" and is not over 5 (4 Dec UI review, I-04: the raw number was rated, so "10.0" read Mild and "5.0" amber). */
@@ -101,10 +102,10 @@ export const EUS_LINE_NOTE = 'The EUS-PPG is read on the HVPG\'s lines (5 and 10
 // and the LEFT hepatic vein, inside the liver, so it reads the pressure fall along the portal vein and the hepatic vein's step above the IVC that the PPG (portal vein trunk minus IVC) does not.
 // In the model the two differ by 0 to 1.5 mmHg; behind a clot in the portal vein or a block of the hepatic veins the needle no longer sees the pressure the PPG reads.
 export const EUS_SITE_NOTE = 'EUS-PPG is the left portal vein pressure minus the left hepatic vein pressure, both read inside the liver. The PPG is the portal vein minus the IVC, so the two usually differ by about 1 mmHg. Behind a portal vein clot or a hepatic vein block the EUS-PPG reads low and does not reflect the portal pressure.';
-// The PPG's words NAME ITS OWN LINES (6 and 10 mmHg) instead of grading: its amber line sits a point over the HVPG's (6 against 5), so the same patient reads HVPG 9.6 "Mild"
-// beside PPG 9.8 and HVPG 10.9 "CSPH" beside PPG 11.1, and any severity word on the PPG ("High") read as a contradiction of the HVPG's (play-test, Mac, 16 Nov 2026).
+// The PPG's words NAME ITS OWN LINES (5 and 10 mmHg) instead of grading: the same patient reads HVPG 9.6 "Mild" beside PPG 10.1 and HVPG 10.9 "CSPH" beside PPG 9.8
+// (the two gradients differ by the presinusoidal and hepatic vein drops), and any severity word on the PPG ("High") read as a contradiction of the HVPG's (play-test, Mac, 16 Nov 2026).
 // A band named by its numbers cannot disagree with another scale's words, claims no category the guidelines do not give it, and invents no threshold.
-export const PPG_WORDS = Object.freeze({ ok: pair(`Under ${PPG_CUTS.amber}`, `Below the model's PPG reference line of ${PPG_CUTS.amber} mmHg`), caution: pair(`${PPG_CUTS.amber} or more`, `At or above the model's PPG reference line of ${PPG_CUTS.amber} mmHg`),
+export const PPG_WORDS = Object.freeze({ ok: pair(`Up to ${PPG_CUTS.amber}`, `At or under ${PPG_CUTS.amber} mmHg, the HVPG's normal limit read on the PPG`), caution: pair(`Over ${PPG_CUTS.amber}`, `Over ${PPG_CUTS.amber} mmHg, the HVPG's portal hypertension line read on the PPG`),
   danger: pair(`${PPG_CUTS.red} or more`, `At or above ${PPG_CUTS.red} mmHg, the HVPG's CSPH line read on the PPG`) });
 /** The gradient across a stent, by the post-TIPS target (Q11): its words, [short, long]. */
 export const PSG_WORDS = Object.freeze({ ok: pair(`Under ${PSG_TARGET}`, `At the post-TIPS target (under ${PSG_TARGET} mmHg)`), danger: pair(`${PSG_TARGET} or more`, `Above the post-TIPS target (under ${PSG_TARGET} mmHg)`) });

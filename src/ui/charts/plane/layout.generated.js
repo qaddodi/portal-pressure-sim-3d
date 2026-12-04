@@ -22,7 +22,7 @@ export function rangeOf(when, key, min, max) {
 // or less with platelets 150 or more rules CSPH out (1.15); 25 kPa or more rules it in (1.16), but not in obese MASLD, where a model's
 // probability decides.
 // AASLD 2024 uses the same rule-out and rule-in.
-// HVPG against PPG: the app's fixed cut-offs (HVPG 5 and 10, PPG 6 and 12), the words naming the readings only, not a cause.
+// HVPG against PPG: the app's fixed cut-offs (HVPG and PPG over 5; HVPG 10; PPG 5 since 4 Dec 2026, his pick on Circuit 2), the words naming the readings only, not a cause.
 // Only 'Both normal' takes a rating colour (both under their amber cut-offs, as the tiles rate them); the zones where one or
 // both are raised each take a colour of the pressure ramp instead, since a zone spans readings the tiles rate amber and red alike:
 // blue for PPG only, violet for HVPG only, wine for both, so the four zones and their four swatches all differ.
@@ -62,16 +62,16 @@ export const PLANES = {
     x: { key: 'hvpg', min: 0, max: 20, ticks: [HVPG_CUTS.amber, HVPG_CUTS.red], name: 'HVPG (WHVP − FHVP), mmHg', fullFrom: 700, short: 'HVPG, mmHg', abbr: 'HVPG' },
     y: { key: 'ppg', min: 0, max: 28, ticks: [PPG_CUTS.amber], name: 'PPG (PV − IVC), mmHg', fullFrom: 700, short: 'PPG, mmHg', abbr: 'PPG' },
     zones: [
-      { when: [['hvpg', '<=', HVPG_CUTS.amber], ['ppg', '<', PPG_CUTS.amber]], t: 'Both normal', short: 'Both normal', tone: 'ok', note: `HVPG ≤${HVPG_CUTS.amber}, PPG <${PPG_CUTS.amber} mmHg` },
+      { when: [['hvpg', '<=', HVPG_CUTS.amber], ['ppg', '<=', PPG_CUTS.amber]], t: 'Both normal', short: 'Both normal', tone: 'ok', note: `HVPG ≤${HVPG_CUTS.amber}, PPG ≤${PPG_CUTS.amber} mmHg` },
       { when: [['hvpg', '<=', HVPG_CUTS.amber]], t: 'PPG raised, HVPG normal', short: 'PPG only', tone: 'ppg', note: 'WHVP misses presinusoidal resistance' },
-      { when: [['ppg', '<', PPG_CUTS.amber]], t: 'HVPG raised, PPG normal', short: 'HVPG only', tone: 'hvpg', note: `HVPG >${HVPG_CUTS.amber}, PPG <${PPG_CUTS.amber} mmHg` },
-      { t: 'Both raised', short: 'Both raised', tone: 'both', note: `HVPG >${HVPG_CUTS.amber}, PPG ≥${PPG_CUTS.amber} mmHg` },
+      { when: [['ppg', '<=', PPG_CUTS.amber]], t: 'HVPG raised, PPG normal', short: 'HVPG only', tone: 'hvpg', note: `HVPG >${HVPG_CUTS.amber}, PPG ≤${PPG_CUTS.amber} mmHg` },
+      { t: 'Both raised', short: 'Both raised', tone: 'both', note: `HVPG >${HVPG_CUTS.amber}, PPG >${PPG_CUTS.amber} mmHg` },
     ],
     // (No PPG line at 12: that number is the post-TIPS target only, never a cut-off before a stent (Mohammad's ruling Q11, 3 Dec 2026, over C3 of 27 Nov).)
     cuts: { x: [HVPG_CUTS.amber, HVPG_CUTS.red], y: [PPG_CUTS.amber] },
-    // (HVPG 5 and PPG 6 keep their numbers but draw no line: the zone colours already mark them, Mohammad 29 Oct.)
+    // (HVPG 5 and PPG 5 keep their numbers but draw no line: the zone colours already mark them, Mohammad 29 Oct.)
     noLine: { x: [HVPG_CUTS.amber], y: [PPG_CUTS.amber] },
-    // (reserveCuts: the cut-offs' numbers are set down before the points' names and the zones' words, so neither the PPG axis's name at the top left nor a name low in the plot (Heart failure) takes the 5, 10, 6 or 12 away: 2 Nov. A name with no room left beside its point then sits a little way off on a thin line.)
+    // (reserveCuts: the cut-offs' numbers are set down before the points' names and the zones' words, so neither the PPG axis's name at the top left nor a name low in the plot (Heart failure) takes the 5 or 10 away: 2 Nov. A name with no room left beside its point then sits a little way off on a thin line.)
     reserveCuts: true,
     // (nameGap: no two names, zone words, line names, axis names or numbers sit closer than this many px (as the text widths are estimated, 0.62 em a letter, a little over what Inter takes: the gaps drawn are 6 px or more): Mohammad's crowded-names ask, 3 Nov. The names' own boxes are kept this much larger against the names after them, the zones' words keep this far from every box, and the numbers' and axis names' boxes (3 px padded already) are widened to it.)
     nameGap: 4,

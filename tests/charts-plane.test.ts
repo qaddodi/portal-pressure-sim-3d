@@ -22,6 +22,11 @@ for (const k of ['hp', 'flow', 'cardHp']) {
   if (REF[k].lines) REF[k].lines = REF[k].lines.filter((l: Mark) => !/^PPG ≥12/.test(l[0]));
   REF[k].nums = REF[k].nums.filter((n: Mark) => !(n[0] === '12' && n[3] === 'start'));
 }
+// (The PPG's line is 5, read as the HVPG's, not the 2D's 6: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5" (tests/ppg-five-line.test.ts). Its number on the y axis says 5 and sits
+// one mmHg lower; nothing else in either layout moves.)
+for (const [k, y] of [['hp', 207.8], ['cardHp', 169]] as const) {
+  REF[k].nums = REF[k].nums.map((n: Mark) => (n[0] === '6' && n[3] === 'start' ? ['5', n[1], y, 'start'] : n));
+}
 // (the PPG's 12 was the horizontal cut-off of both PPG planes; the HVPG's vertical one stays)
 CUTS.hp = (CUTS.hp as number[][]).filter((c) => c[0] === c[2]); CUTS.flow = [];
 // (and with no line at 12 to step aside from, the flow plane's Cirrhosis name sits beside its dot, with no leader)

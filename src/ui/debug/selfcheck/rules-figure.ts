@@ -10,7 +10,7 @@ registerRule({ id: 'figure-engine', family: 'figure', owner: 'src/engine/boot.ts
     return out;
   } });
 
-registerRule({ id: 'pressure-colour', family: 'pressure', owner: 'src/engine/hales/portal/pressure-cuts.js', why: `A pressure wears the colour its cut-offs give the number shown: HVPG amber over ${HVPG_CUTS.amber}, red ${HVPG_CUTS.red}; PPG amber ${PPG_CUTS.amber}, never red on its own`,
+registerRule({ id: 'pressure-colour', family: 'pressure', owner: 'src/engine/hales/portal/pressure-cuts.js', why: `A pressure wears the colour its cut-offs give the number shown: HVPG amber over ${HVPG_CUTS.amber}, red ${HVPG_CUTS.red}; PPG amber over ${PPG_CUTS.amber}, red ${PPG_CUTS.red}`,
   check: (r: Record<string, any>) => (r.readouts?.items ?? []).flatMap((x: { label: string; value: number | null; sev: string | null }) => {
     if (x.value == null || !x.sev) return [];
     const v = +x.value.toFixed(1);

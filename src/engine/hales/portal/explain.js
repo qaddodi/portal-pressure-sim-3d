@@ -232,7 +232,7 @@ export function formula(eng, id, m = null, h = null) {
     const d = P[ni.SIN_R] - P[ni.RHV];
     return `HVPG = WHVP − FHVP = ${m.whvp.toFixed(1)} − ${m.fhvp.toFixed(1)} = ${m.hvpg.toFixed(1)} mmHg  (normal ≤${HVPG_CUTS.amber})${d - m.hvpg >= 0.2 ? `. The sinusoid label minus the hepatic vein label reads ${d.toFixed(1)}: the wedged catheter also reads the central vein that drains the sinusoids, so with open sinusoids the HVPG sits a little under that difference.` : ''}`;
   }
-  if (m && id === 'ppg') return `PPG = portal vein − IVC = ${m.pv.toFixed(1)} − ${m.ivc.toFixed(1)} = ${m.ppg.toFixed(1)} mmHg  (normal <${PPG_CUTS.amber})`;
+  if (m && id === 'ppg') return `PPG = portal vein − IVC = ${m.pv.toFixed(1)} − ${m.ivc.toFixed(1)} = ${m.ppg.toFixed(1)} mmHg  (normal ≤${PPG_CUTS.amber})`;
   if (id === 'pv' || id === 'hvpg' || id === 'ppg') {
     const q = Q[ei.SIN_RR] + Q[ei.SIN_LL];
     const dp = P[ni.CONF] - P[ni.RHV];

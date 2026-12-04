@@ -139,7 +139,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | Rule | Looks at | Why | Owner file |
 |---|---|---|---|
 | `figure-engine` | the screen now | The model is running: a crashed or silent engine leaves every number on the screen stale | `src/engine/boot.ts` |
-| `pressure-colour` | the screen now | A pressure wears the colour its cut-offs give the number shown: HVPG amber over 5, red 10; PPG amber 6, never red on its own | `src/engine/hales/portal/pressure-cuts.js` |
+| `pressure-colour` | the screen now | A pressure wears the colour its cut-offs give the number shown: HVPG amber over 5, red 10; PPG amber over 5, red 10 | `src/engine/hales/portal/pressure-cuts.js` |
 
 **Everyone can use it** (5)
 

@@ -22,8 +22,8 @@ test('the summary plane is drawn as the plain walk drew it, for every plane at e
     const f = planeFrame({ plane: pl, points: pts, room: 300 }, ctxOf('light', w, dev as never)).frame;
     out.push(k + dev + w + createHash('sha1').update(JSON.stringify(f)).digest('hex').slice(0, 10));
   }
-  // (made with the plain walk, before the search was changed; re-recorded 3 Dec 2026 when the PPG's 12 left the planes (ruling Q11 A: no line before a stent), the search unchanged)
-  assert.equal(createHash('sha1').update(out.join('|')).digest('hex').slice(0, 16), '5003f8d6f297bd6e');
+  // (made with the plain walk, before the search was changed; re-recorded 3 Dec 2026 when the PPG's 12 left the planes (ruling Q11 A: no line before a stent), the search unchanged; and 4 Dec 2026 when the PPG's line moved from 6 to 5, his pick on Circuit 2, the search unchanged)
+  assert.equal(createHash('sha1').update(out.join('|')).digest('hex').slice(0, 16), 'e7b6456a11cc2099');
 });
 
 test('placing the Sites summary judges a small part of the plot (the plain walk judged 1.8 million places)', () => {

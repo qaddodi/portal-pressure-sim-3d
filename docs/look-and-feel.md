@@ -81,7 +81,7 @@ marked * are proposed, slightly deeper for contrast against the Soft ground.
 | Portal veins | `#B8326F` | `#A8306A`* | `#E06AA2` | same | same |
 | Systemic veins | `#3F7FCB` | `#3A74B8`* | `#79AEEF` | same | same |
 
-Pressure colours and cut-offs stay as in the engine (`pressure-cuts`: HVPG amber 5, red 10; PPG amber 6, red 12) and always come with words.
+Pressure colours and cut-offs stay as in the engine (`pressure-cuts`: HVPG and PPG amber over 5, red from 10) and always come with words.
 
 ## 5. Type
 

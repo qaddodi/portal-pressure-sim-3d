@@ -49,7 +49,8 @@ test('the series is in the units the tiles print, and a reading on x is sorted a
 test('the scales and cut-offs are the 2D ones: a pressure from zero up to a cut-off close above it', () => {
   assert.deepEqual(P.cutsOf('hvpg'), [{ v: 5, rate: 'mid' }, { v: 10, rate: 'hi' }]);
   // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026); engine pressure-cuts.js)
-  assert.deepEqual(P.cutsOf('ppg'), [{ v: 6, rate: 'mid' }, { v: 10, rate: 'hi' }]);
+  // (amber past 5, as the HVPG: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5"; it was 6)
+  assert.deepEqual(P.cutsOf('ppg'), [{ v: 5, rate: 'mid' }, { v: 10, rate: 'hi' }]);
   const sc = P.leftScale('hvpg', [3, 22]);
   assert.equal(sc.min, 0);
   assert.equal(sc.max, 25, '0 to 25 for an HVPG of 22, not 0 to 30 (tool-curve.js)');

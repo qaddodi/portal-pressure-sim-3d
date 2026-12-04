@@ -1,4 +1,4 @@
-// The pressure cut-offs and their words, from the engine's one table (never a second copy: HVPG amber 5, red 10; PPG amber 6, red 12).
+// The pressure cut-offs and their words, from the engine's one table (never a second copy: HVPG and PPG amber over 5, red from 10).
 // @ts-ignore the pinned engine copy is plain JS
 import * as cuts from '../engine/hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
