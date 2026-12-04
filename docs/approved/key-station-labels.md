@@ -7,3 +7,11 @@
 - Readings with no single station (HVPG, PPG, MAP, flow, stiffness, platelets) add no name.
 - The label reads the same live pressure as the slide's tile (one source).
 - Code: src/ui/deck/figure-plan.ts (`keyStations`). Test: tests/key-station-named.test.ts.
+
+## The heart's name steps beside the heart (4 Dec 2026)
+
+**Ruling (his pick "Step beside the heart"):** where the heart's veins cross every spot of its name on the heart, the name moves just off the heart onto clear ground (up to 32 px from its edge), on every slide and device. Rejected: "Keep it on the heart" and "Hide it there".
+
+- It stays off every other organ, name, card and vessel line. Where no such spot exists (5 phone figures on 4 Dec: variceal-bleed 12 to 15, varices 3) it stays on the heart as before.
+- Heart's name on a line: 143 figures before, 5 after; all organ names on a line 87 to 30 of 836.
+- Code: src/scene/labels/solver.ts (`beside`, `besideSpots`), organ-screen.ts (`STEPS_BESIDE`, `organBox`). Test: tests/heart-name-beside.test.ts.

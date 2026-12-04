@@ -39,6 +39,9 @@ export interface Item {
    *  its own place is under a vessel; and whether a box lies on another organ, which it keeps off where it can ("organs first where it can be, never left off for it"). */
   spots?: readonly (readonly [number, number])[];
   onOther?: (box: Box) => boolean;
+  /** The organ's own box on the canvas, for a name that steps BESIDE its organ when every spot on it touches a vessel (Mohammad's pick 4 Dec, "Step beside the heart": the heart's veins
+   *  cross every spot of its name on a phone). Tried after every place on the organ, and taken only clear of every line and off every other organ; with none the name stays on the organ. */
+  beside?: Box;
   /** How much of a box (0 to 1) lies on another organ: priced in the last resort, once no spot keeps off them all. */
   otherShare?: (box: Box) => number;
   /** A tract name stands on the side its vessel faces: from the hub (cx, cy; the venule) along the unit spoke (ux, uy). A box whose middle turns more than 60 degrees from it is on the wrong side
@@ -297,8 +300,25 @@ const rank = (a: Item, b: Item) => (Number(!!b.must) - Number(!!a.must)) || (b.p
 
 interface Cand { dx: number; dy: number; cost: number }
 
-function candidates(it: Anchored, f: Form, wide: boolean): Cand[] {
+/** The places just outside an organ's box (`Item.beside`), px from the dot: its sides at the middle and both ends, above and below it, at two small gaps, nearest the dot first. */
+function besideSpots(it: Anchored, f: Form): Cand[] {
+  const b = it.beside!, out: Cand[] = [], cx = (b.x0 + b.x1) / 2 - f.w / 2;
+  for (const [gi, g] of BESIDE_GAPS.entries()) {
+    const xs = [b.x1 + g, b.x0 - g - f.w], ys = [b.y0 - g - f.h, b.y1 + g];
+    // (each side slid along its length, the words' middle from one end of the organ's box to the other)
+    for (const x of xs) for (let k = 0; k <= 4; k++) out.push({ dx: x - it.ax, dy: b.y0 + ((b.y1 - b.y0) * k) / 4 - f.h / 2 - it.ay, cost: 0 });
+    for (const y of ys) for (let k = 0; k <= 4; k++) out.push({ dx: b.x0 + ((b.x1 - b.x0) * k) / 4 - f.w / 2 - it.ax, dy: y - it.ay, cost: 0 });
+    void cx;
+    for (const c of out) if (!c.cost) c.cost = BESIDE_COST + gi * 4 + Math.hypot(c.dx + f.w / 2, c.dy + f.h / 2) * 0.02;
+  }
+  return out;
+}
+const BESIDE_GAPS = [4, 12, 22, 32] as const;
+const BESIDE_COST = 40;
+
+function candidates(it: Anchored, f: Form, wide: boolean, beside = false): Cand[] {
   const out: Cand[] = [];
+  if (beside) return besideSpots(it, f);
   if (it.region) {
     const [dx, dy] = offsetOf('C', f.w, f.h, 0);
     const own: Cand[] = [{ dx, dy, cost: 0 }, ...(it.spots ?? []).map(([cx, cy], i) => ({ dx: cx - f.w / 2, dy: cy - f.h / 2, cost: 1 + i * 0.4 }))];
@@ -362,14 +382,16 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   let dropped: string[] = [];
   let skipped: string[] = [];
 
-  const tryItem = (it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity) => {
+  const tryItem = (it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity, beside = false) => {
     const blockers = relax >= 2 ? blockersRaw : blockersAir;
     // (a ring's room: a wall for the box; for the leader a wall only where the dot is not inside that ring, with its air: a dot at its edge leaves it)
     const rings = relax >= 2 ? encircled : ringsAir;
     const ringsOver = rings.filter((r) => !(it.ax > r.x0 && it.ax < r.x1 && it.ay > r.y0 && it.ay < r.y1));
     let best: { cost: number; form: number; c: Cand; box: Box; leader: boolean; seg: Seg | null; hits: number } | null = null;
     const tally = input.why ? (input.why.get(it.id) ?? (input.why.set(it.id, {}), input.why.get(it.id)!)) : null;
-    const no = (c: Cand, reason: string): void => { if (tally) { const k = (c.cost < NEAR_COST ? '' : c.cost < RING_COST ? 'wide:' : 'ring:') + reason; tally[k] = (tally[k] ?? 0) + 1; } };
+    const no = (c: Cand, reason: string): void => {
+      if (tally) { const k = (beside ? 'beside:' : c.cost < NEAR_COST ? '' : c.cost < RING_COST ? 'wide:' : 'ring:') + reason; tally[k] = (tally[k] ?? 0) + 1; }
+    };
     for (let fi = 0; fi < (nearOnly ? 1 : it.forms.length); fi++) {
       const f = it.forms[fi];
       // (the other dots a box of this form could stand within 9 px of: none further than the widest spot of the search, so the per-spot test asks these few, not every item)
@@ -377,7 +399,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
       // (an organ's anchor is no dot: its name is drawn on the organ with no ring or leader, so nothing marks the point; counting it kept "Left sinusoids" off the one clear spot near the spleen's middle)
       const dots = relax < 2 ? items.filter((o) => o !== it && !o.region && !gone.has(o.id) && Math.abs(o.ax - it.ax) < reach && Math.abs(o.ay - it.ay) < reach) : [];
       {
-        for (const c of withStanding(it, fi, candidates(it, f, !!it.must || relax > 0), stay)) {
+        for (const c of withStanding(it, fi, candidates(it, f, !!it.must || relax > 0, beside), stay)) {
           if (nearOnly && c.cost >= 20) continue;   // (an optional name: the ring beside its vessel only)
           // (a spot whose own cost already reaches the best found cannot beat it: every penalty after this only adds. Skipped at once, not judged; `?capwhy` still judges them all, to count what threw each out)
           const bonus = it.was && stay > 0 && it.was.form === fi && Math.abs(c.dx - it.was.dx) <= STAY_PX && Math.abs(c.dy - it.was.dy) <= STAY_PX ? stay : 0;
@@ -385,7 +407,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           if (best && !tally && fi * FORM_COST + c.cost - bonus >= best.cost) continue;
           const box: Box = { x0: it.ax + c.dx, y0: it.ay + c.dy, x1: it.ax + c.dx + f.w, y1: it.ay + c.dy + f.h };
           if (!within(box, inner)) { if (tally) no(c, 'view'); continue; }
-          if (offOrgans && it.onOther?.(box)) continue;
+          if (offOrgans && it.onOther?.(box)) { if (tally && beside) no(c, 'organ'); continue; }
           let bad = false;
           for (const b of blockers) if (hits(box, b)) { bad = true; break; }
           if (!bad) for (const b of rings) if (hits(box, b)) { bad = true; break; }
@@ -446,6 +468,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           // nearer: every spot past the near ring, the wide gaps as much as the rings, is clear of the lines, and the narrower form is what gives. A callout and a region's name are placed by their own rules.)
           if (c.cost >= NEAR_COST && relax < 2 && lineHits > 0 && !it.region && !it.looseFar) { if (tally) no(c, 'line'); continue; }
           if (it.offVessels && lineHits > 0 && !it.region) { if (tally) no(c, 'line'); continue; }
+          if (beside && lineHits > 0) { if (tally) no(c, 'besideLine'); continue; }
           if (it.face) {
             const vx = (box.x0 + box.x1) / 2 - it.face.cx, vy = (box.y0 + box.y1) / 2 - it.face.cy, l = Math.hypot(vx, vy) || 1;
             if ((vx * it.face.ux + vy * it.face.uy) / l < FACE_COS) pen += FACE_CLASH;
@@ -474,6 +497,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
     if (stay !== Infinity || !it.was) return false;
     if (it.optional) return tryItem(it, 0, false, true, true, true);
     if (tryItem(it, 0, false, false, false, true)) return true;
+    if (it.beside && tryItem(it, 0, true, false, false, true, Infinity, true)) return true;
     return !!it.must && (tryItem(it, 1, false, false, false, true) || tryItem(it, 2, false, false, false, true));
   };
   const pass = function* (order: readonly Anchored[]): Generator<void, void, void> {
@@ -482,6 +506,8 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
       yield;
       if (keeps(it)) { held.add(it.id); continue; }
       if (it.optional) { if (!tryItem(it, 0, false, true, true)) skipped.push(it.id); continue; }
+      // (an organ that may step beside itself: first a spot on it clear of every line, then one beside it clear of every line, and only then the old order, on the organ at a line's cost)
+      if (it.region && it.onOther && it.beside && (tryItem(it, 0, true, true) || tryItem(it, 0, true, false, false, false, Infinity, true))) continue;
       if (it.region && it.onOther) { if (tryItem(it, 0, true) || tryItem(it, 0, false)) continue; dropped.push(it.id); continue; }
       if (it.clearLines && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;
       if (it.must && !it.region && tryItem(it, 0, false, true, false, false, it.clearReach)) continue;

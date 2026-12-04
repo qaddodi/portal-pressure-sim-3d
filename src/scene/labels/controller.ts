@@ -18,7 +18,7 @@ import { type Form, type Item, type Placement, type SolveInput, type Solved, STA
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
 import { vesselLines } from './vessel-lines.ts';
 import { STATIONS, figureCourses, type Station } from './stations.ts';
-import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, type Silhouettes, type To2Screen } from './organ-screen.ts';
+import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../frame2d.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
 import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
@@ -738,6 +738,9 @@ export class LabelController {
         pri: picked ? 300 : isNamed ? 100 + (m.pri ?? m.station.pri) : m.optional ? 1 : m.pri ?? m.station.pri, must: !!picked || isNamed || !!m.must || this.state.shown.has(m.station.id), ...(m.optional ? { optional: true } : {}), ...(!m.stent && !picked && !isNamed && !this.state.shown.has(m.station.id) && m.station.id !== 'HA' ? { offVessels: true } : {}), dirs: m.station.dirs, region: m.station.kind === 'organ', vw,
         ...(organ && s0 ? { spots: spotOffsets(m.station.name, m.station.at2d!, to), onOther: (b: Box) => onOtherOrgan(m.station.name, s0, b), otherShare: (b: Box) => shareOnOther(m.station.name, s0, b) } : {}),
       });
+      // (the heart's name steps beside the heart when its veins cross every spot on it: organ-screen.ts STEPS_BESIDE)
+      const bx = organ && s0 ? organBox(m.station.name, s0) : null;
+      if (bx) items[items.length - 1]!.beside = bx;
     }
     // every vessel the figure draws is a line a name keeps off (the named ones' courses above, the rest here)
     if (d.drawn) {
