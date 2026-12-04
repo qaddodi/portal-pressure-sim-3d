@@ -2,7 +2,7 @@
 // the IR pressures' IVC, portal vein and PPG beside the catheter's tip, the HVPG measurement's FHVP, WHVP and the stack they come together in. The 2D spec says which cards stand now and what they print;
 // this turns that into what the label layer's catheter cards (cath-show.ts) draw, and asks the figure's names to stand aside while the needle works (2D `quiet`). Pure but for the store it writes.
 import { Vector3 } from 'three';
-import { READS, markAt, specOf } from '../procedures/copied/proc-anim.js';
+import { READS, markAt, specOf, procFrame } from '../procedures/copied/proc-anim.js';
 import { sceneApi } from '../api.ts';
 import { useLabels, type ProcCards } from './store.ts';
 import type { CalloutKind } from './cath-show.ts';
@@ -62,17 +62,23 @@ export function resultAt(kind: string): number {
 }
 
 /**
- * The measurements whose readings leave the figure before the catheter starts out (Mohammad, 4 Dec: "Once the HVPG measurement is done before the catheter starts withdrawing just remove the labels
- * and leaders ... they're moving sliding with the catheter"). Their cards are wanted until `clearAt` and then fade to nothing (the cards' own fade, LS.CATH.MS.small, the same under Reduce Motion),
- * gone before the catheter's way out begins (the spec's T.back), in the Tests, Measure and every talk slide (a talk's `keep` does not hold them).
+ * The catheter runs whose readings are never on the figure while their catheter moves. Mohammad, 4 Dec, the HVPG: "Once the HVPG measurement is done
+ * before the catheter starts withdrawing just remove the labels and leaders ... they're moving sliding with the catheter". The same for every catheter
+ * that reads: the IR pressures and the TIPS gradient, whose portal card also rode the pull back to the IVC. A card is wanted only while the catheter
+ * stands and will still stand CLEAR_LEAD_MS from now, so it has faded to nothing (the cards' own fade, LS.CATH.MS.small, the same under Reduce Motion)
+ * before the catheter moves; a talk's `keep` does not hold it. The EUS-PPG's scope keeps its result (his 25 Nov word).
  */
-export const CLEAR_BEFORE_OUT: ReadonlySet<string> = new Set(['hvpgcath']);
-/** How long before the catheter starts out its cards stop being wanted: their fade out and a few frames' slack. */
+export const CATHETER_READS: ReadonlySet<string> = new Set(['hvpgcath', 'irivc', 'irpv', 'tipsgrad']);
+/** How long before the catheter moves its cards stop being wanted: their fade out and a few frames' slack. */
 export const CLEAR_LEAD_MS = LS.CATH.MS.small + 200;
-/** The time from which a run's cards are no longer wanted (Infinity: they follow the 2D spec, and a talk's `keep`). */
-export function clearAt(kind: string): number {
-  const T = (specOf(kind) as { T?: { back?: number } } | null)?.T;
-  return CLEAR_BEFORE_OUT.has(kind) && T?.back != null ? T.back - CLEAR_LEAD_MS : Infinity;
+const U0 = { u: 0 }, U1 = { u: 0 }, U2 = { u: 0 };
+// (the 2D copy's `into = null` default types its record as null: the real one is any object it writes `u` into)
+const uOf = procFrame as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null) => { u: number };
+/** Whether the catheter of a run is moving at `t` or will move within CLEAR_LEAD_MS (read from its own choreography, procFrame). False for a kind not in CATHETER_READS. */
+export function catheterMoving(kind: string, t: number): boolean {
+  if (!CATHETER_READS.has(kind)) return false;
+  const u0 = uOf(kind, t, null, U0).u, u1 = uOf(kind, t + CLEAR_LEAD_MS / 2, null, U1).u, u2 = uOf(kind, t + CLEAR_LEAD_MS, null, U2).u;
+  return Math.abs(u1 - u0) > 1e-9 || Math.abs(u2 - u0) > 1e-9;
 }
 
 /**
@@ -85,7 +91,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
   const spec = specOf(kind) as { labels?(t: number, rd: unknown, f: unknown, out: Card[]): Card[]; capture?(i: number, rd: unknown, f: unknown): void; steps?: unknown[] } | null;
   const rd = (READS as unknown as Record<string, unknown>)[kind];
   const out: Card[] = [];
-  const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), clr = clearAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
+  const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
   let stands = false;   // the result has been read: its cards stand where they were read, whatever the scope or the catheter does next
   // (a kept result points where it was read: the catheter's tip has left by the time the 2D spec would take the cards away, and the cards must not follow it out)
   const points = !o.keep ? liveAt : (tip: Vector3, ahead: Vector3): boolean => {
@@ -109,8 +115,8 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
         for (let i = got + 1; i < spec.steps.length; i++) { if (t >= markAt(kind, i)) { spec.capture(i, rd, f); got = i; } else break; }
       }
       spec.labels(t, rd, f, out);
-      // (a run whose readings leave before the catheter goes out: nothing is wanted from clearAt, whatever `keep` says)
-      const gone = t >= clr;
+      // (a catheter that moves, or is about to, carries no reading: CATHETER_READS, whatever `keep` says)
+      const gone = catheterMoving(kind, t);
       if (gone) out.length = 0;
       if (o.keep && !gone) {
         if (t < res) { stands = false; seat.has = false; }

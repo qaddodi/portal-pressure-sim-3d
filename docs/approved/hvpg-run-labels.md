@@ -8,4 +8,7 @@ Mohammad, 4 Dec, 8:41 AM: "Once the HVPG measurement is done before the catheter
 
 Rejected: the readings riding the catheter out, and staying through the way out on a slide.
 
-Code: `src/scene/labels/proc-cards.ts` (`CLEAR_BEFORE_OUT`, `clearAt`). Test: `tests/hvpg-labels-gone-before-withdraw.test.ts`. Pushed, not yet seen.
+## Same rule for every catheter that reads (4 Dec, root and everywhere)
+The IR pressures (IVC, direct portal) and the TIPS gradient follow the same path: a reading card is wanted only while its catheter stands and will still stand 440 ms ahead, so it has faded before the catheter moves (the way out, and the gradient's pull back from the portal vein to the IVC). The EUS-PPG scope keeps its result on a talk slide (his 25 Nov word).
+
+Code: `src/scene/labels/proc-cards.ts` (`CATHETER_READS`, `catheterMoving`). Test: `tests/catheter-labels-still-only.test.ts`. Pushed, not yet seen.
