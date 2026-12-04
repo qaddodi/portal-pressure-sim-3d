@@ -1,67 +1,61 @@
 {
-  "commit": "e42cf185",
-  "date": "2026-12-03T08:27:33.750Z",
-  "total": 7788,
-  "failing": 9,
-  "minutes": 43,
-  "failuresTotal": 9,
+  "commit": "0dc23dbe",
+  "date": "2026-12-04T08:44:38.498Z",
+  "total": 8130,
+  "failing": 8,
+  "minutes": 54,
+  "failuresTotal": 8,
   "failures": [
     {
-      "file": "tests/acronym-first-use.test.ts",
-      "line": 39,
-      "name": "every talk spells out BRTO, BATO, PARTO and CARTO at first use: on screen, in the speaker notes and in the say lines",
+      "file": "tests/debug-rules.test.ts",
+      "line": 19,
+      "name": "a clean page has no findings",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/ascites-hull.test.ts",
-      "line": 109,
-      "name": "budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallocated",
+      "file": "tests/debug-rules.test.ts",
+      "line": 76,
+      "name": "wording rules read the words on the cards",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/cards-always-up.test.ts",
-      "line": 28,
-      "name": "the tours carry a pair at hundreds of stops (what the sweep stands for)",
+      "file": "tests/debug-rules.test.ts",
+      "line": 84,
+      "name": "the screen report is plain data with the 2D app's parts, a summary text under 2 KB, and a stable form without times or memory",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/controls-effect-a.test.ts",
-      "line": 13,
-      "name": "every deck with a live control is in one share",
+      "file": "tests/hp-talk-words.test.ts",
+      "line": 81,
+      "name": "pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/controls-effect-e.test.ts",
-      "line": 6,
-      "name": "share 5: every button and slider changes what the slide shows (shunts, stiffness, ascites, hyperdynamic, tipping)",
+      "file": "tests/notes-no-repeats.test.ts",
+      "line": 45,
+      "name": "no talk's notes say anything twice within a slide",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/deck-author-guide.test.ts",
-      "line": 104,
-      "name": "the facts the guide states are the code's: the deck count, the display and glue tokens, the stain slides",
+      "file": "tests/shape-pin.test.ts",
+      "line": 159,
+      "name": "a collateral easing open is BLENDED between key frames of its shape, not rebuilt each frame: a handful of builds for a whole growth, the blend itself is checked against a fresh build in the next test",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/histories.test.ts",
-      "line": 18,
-      "name": "the files that ship are what the courses play on the engine pinned here",
+      "file": "tests/tests-pull-claim.test.ts",
+      "line": 25,
+      "name": "a touch-type pointer drag down past Peek (pointerdown, 10 moves, pointerup) closes a sheet at Half in that one pull, marked as pulled shut so it plays no leave of its own",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/micro-step-budget.test.ts",
-      "line": 16,
-      "name": "the hepatocyte cell data is built in many short steps, none over the budget",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/tutorial.test.ts",
-      "line": 90,
-      "name": "the numbers in tutorial/data.json are what the model gives now",
+      "file": "tests/tests-pull-claim.test.ts",
+      "line": 86,
+      "name": "a drag that starts on a tab (a button) pulls the sheet, and the capture handed to the card does not end it",
       "kind": "testCodeFailure"
     }
   ],
-  "skipped": 109,
+  "skipped": 8,
   "skips": [
     {
       "file": "tests/card-zoom-sharp.test.ts",
@@ -79,492 +73,32 @@
       "reason": "no baked weld plan (npm test bakes it)"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-drawn-source.test.ts",
+      "name": "what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)",
+      "reason": "not baked"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (GLOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-tau-baked.test.ts",
+      "name": "the baked file is what the worker would work out (same inputs, same bytes)",
+      "reason": "no baked file (npm run build or node scripts/bake-lobule-tau.mjs)"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (SHADOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-welds-lazy.test.ts",
+      "name": "a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in",
+      "reason": "skipped"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (VEIL) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-welds-lazy.test.ts",
+      "name": "a failed read is not kept: the next ask reads the file again",
+      "reason": "skipped"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY, GLOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "suture:REX:1 · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "organ wash · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "gut-depth · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink (INK_EDGE, INK_SEAT) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "organ wash (VERTEX_INK) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink (INK_EDGE) · back faces · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "gut-depth · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "org-ao (INK_EDGE, INK_SEAT) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "reveal-fill · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "reveal-line (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "scope ring · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "embolized ring · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "pool-hull-back (HULL_BACK) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "pool-hull-front · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink · back faces · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "toon (TUBE_TONES) · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "toon · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #4 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "contact shadow · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink · back faces · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "contact shadow · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "shunt-guide · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule field · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule cells · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW, SWELL) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SWELL, INKR) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (INKR) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW, SWELL, HUG) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SWELL, INKR, HUG) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule plate · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule plate · double-sided · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (SHAPE) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (HOLES, SHAPE, SHAPE2) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (GAPS, RIM_UV, SHAPE) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (SHAPE, SHAPE_AX) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SHAPE, SHAPE_AX) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (RIM_UV, SHAPE) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced+colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · instanced compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · instanced+colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced+colour #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit plate · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit dots · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "glow lay · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit resistors · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask esoA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask cutA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask esoA cutA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "bleed jet ink · back faces · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ halo gut · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ halo stomach · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "bleed jet ink compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/micro-waits-for-welds.test.ts",
+      "name": "the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes",
+      "reason": "skipped"
     }
   ],
-  "unexpectedSkipsTotal": 108,
+  "unexpectedSkipsTotal": 7,
   "unexpectedSkips": [
     {
       "file": "tests/card-zoom-sharp.test.ts",
@@ -577,493 +111,28 @@
       "reason": "no baked weld plan (npm test bakes it)"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-drawn-source.test.ts",
+      "name": "what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)",
+      "reason": "not baked"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (GLOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-tau-baked.test.ts",
+      "name": "the baked file is what the worker would work out (same inputs, same bytes)",
+      "reason": "no baked file (npm run build or node scripts/bake-lobule-tau.mjs)"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (SHADOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-welds-lazy.test.ts",
+      "name": "a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in",
+      "reason": "skipped"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "vessel (VEIL) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
+      "file": "tests/lobule-welds-lazy.test.ts",
+      "name": "a failed read is not kept: the next ask reads the file again",
+      "reason": "skipped"
     },
     {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY) · double-sided · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (SKIN_COPY, GLOW) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "suture:REX:1 · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "organ wash · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "gut-depth · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink (INK_EDGE, INK_SEAT) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "organ wash (VERTEX_INK) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink (INK_EDGE) · back faces · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "gut-depth · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "org-ao (INK_EDGE, INK_SEAT) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "reveal-fill · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "reveal-line (INK_EDGE) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "scope ring · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "embolized ring · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "pool-hull-back (HULL_BACK) · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "pool-hull-front · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink · back faces · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "toon (TUBE_TONES) · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "toon · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon · blended #4 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "contact shadow · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel ink · back faces · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "contact shadow · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "cel toon (TUBE_TONES) · blended #3 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "shunt-guide · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule field · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule cells · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW, SWELL) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SWELL, INKR) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (INKR) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (FLOW, SWELL, HUG) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SWELL, INKR, HUG) · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule plate · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "lobule plate · double-sided · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (SHAPE) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (HOLES, SHAPE, SHAPE2) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (GAPS, RIM_UV, SHAPE) · blended · colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (SHAPE, SHAPE_AX) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink (SHAPE, SHAPE_AX) · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon (RIM_UV, SHAPE) · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced+colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · instanced compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d ink · double-sided · blended · instanced+colour compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "micro3d toon · blended · instanced+colour #2 compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit plate · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit dots · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "glow lay · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "circuit resistors · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask esoA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask cutA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ glow mask esoA cutA · double-sided · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "bleed jet ink · back faces · opaque compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "ink · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ halo gut · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "prototype/organ halo stomach · back faces · blended compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "bleed jet ink compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 0, VDBG, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, SKIN_NOHEADS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_DEBUG) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_NOMARKS) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-compile.test.ts",
-      "name": "skin (copy 1, VDBG, SKIN_NOINK) compiles and links in glslang",
-      "reason": "glslang is not installed (apt-get install glslang-tools, or brew install glslang): the program compile checks did not run"
-    },
-    {
-      "file": "tests/glsl-vessel.test.ts",
-      "name": "the vessel vertex shader compiles",
+      "file": "tests/micro-waits-for-welds.test.ts",
+      "name": "the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes",
       "reason": "skipped"
     }
   ],

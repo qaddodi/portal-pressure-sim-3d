@@ -1,5 +1,100 @@
 [
   {
+    "date": "2026-12-04T08:44:38.498Z",
+    "commit": "0dc23dbe",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 8130,
+    "failing": 8,
+    "minutes": 54,
+    "skipped": 8,
+    "unexpectedSkips": 7,
+    "skipNames": [
+      {
+        "file": "tests/card-zoom-sharp.test.ts",
+        "name": "the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing",
+        "reason": "the swap is off (LAID_ZOOM)"
+      },
+      {
+        "file": "tests/fingerprint.test.ts",
+        "name": "with another engine's sin and cos (one ulp on every result) the baked weld plan is still the plan for this network",
+        "reason": "no baked weld plan (npm test bakes it)"
+      },
+      {
+        "file": "tests/lobule-drawn-source.test.ts",
+        "name": "what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)",
+        "reason": "not baked"
+      },
+      {
+        "file": "tests/lobule-tau-baked.test.ts",
+        "name": "the baked file is what the worker would work out (same inputs, same bytes)",
+        "reason": "no baked file (npm run build or node scripts/bake-lobule-tau.mjs)"
+      },
+      {
+        "file": "tests/lobule-welds-lazy.test.ts",
+        "name": "a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in",
+        "reason": "skipped"
+      },
+      {
+        "file": "tests/lobule-welds-lazy.test.ts",
+        "name": "a failed read is not kept: the next ask reads the file again",
+        "reason": "skipped"
+      },
+      {
+        "file": "tests/micro-waits-for-welds.test.ts",
+        "name": "the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes",
+        "reason": "skipped"
+      }
+    ],
+    "failures": [
+      {
+        "file": "tests/debug-rules.test.ts",
+        "line": 19,
+        "name": "a clean page has no findings"
+      },
+      {
+        "file": "tests/debug-rules.test.ts",
+        "line": 76,
+        "name": "wording rules read the words on the cards"
+      },
+      {
+        "file": "tests/debug-rules.test.ts",
+        "line": 84,
+        "name": "the screen report is plain data with the 2D app's parts, a summary text under 2 KB, and a stable form without times or memory"
+      },
+      {
+        "file": "tests/hp-talk-words.test.ts",
+        "line": 81,
+        "name": "pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)"
+      },
+      {
+        "file": "tests/notes-no-repeats.test.ts",
+        "line": 45,
+        "name": "no talk's notes say anything twice within a slide"
+      },
+      {
+        "file": "tests/shape-pin.test.ts",
+        "line": 159,
+        "name": "a collateral easing open is BLENDED between key frames of its shape, not rebuilt each frame: a handful of builds for a whole growth, the blend itself is checked against a fresh build in the next test"
+      },
+      {
+        "file": "tests/tests-pull-claim.test.ts",
+        "line": 25,
+        "name": "a touch-type pointer drag down past Peek (pointerdown, 10 moves, pointerup) closes a sheet at Half in that one pull, marked as pulled shut so it plays no leave of its own"
+      },
+      {
+        "file": "tests/tests-pull-claim.test.ts",
+        "line": 86,
+        "name": "a drag that starts on a tab (a button) pulls the sheet, and the capture handed to the card does not end it"
+      }
+    ]
+  },
+  {
     "date": "2026-12-03T08:27:33.750Z",
     "commit": "e42cf185",
     "result": "red",
