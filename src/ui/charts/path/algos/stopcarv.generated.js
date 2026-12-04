@@ -1,6 +1,7 @@
 // Copied from the 2D app's src/ui/path-algos/stopcarv.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
-// Can carvedilol be stopped after recompensation? Baveno VIII 7.15 to 7.19. Stop only if CSPH resolution is confirmed: HVPG <10 mmHg off
+// Can carvedilol be stopped once the cause is treated? (Recompensated, or cured and never decompensated: his W-16 ruling, 4 Dec.)
+// Baveno VIII 7.15 to 7.19. Stop only if CSPH resolution is confirmed: HVPG <10 mmHg off
 // carvedilol (7.16), or by stiffness: LSM <10 kPa, or LSM <15 with SSM <25 kPa (7.19). LSM >25 kPa may rule CSPH in. Varices and collaterals
 // can stay after CSPH resolves, so they prove nothing (7.17).
 // Patient { hv: 'none' | 'low' | 'high' (HVPG off carvedilol: not measured, <10, ≥10 mmHg), lsm, ssm } in kPa.
@@ -8,7 +9,7 @@
 import { act, inheritTone, NONE } from './helpers.generated.js';
 
 const tree = inheritTone({
-  id: 'root', t: 'Recompensated, on carvedilol', r: 'Stop only if CSPH has resolved', s: 'Varices and collaterals can persist after CSPH resolves, so they do not show it persists.', stmt: '7.17, 7.18', tone: 'n', kids: [
+  id: 'root', t: 'Cause treated, on carvedilol', r: 'Stop only if CSPH has resolved', s: 'Varices and collaterals can persist after CSPH resolves, so they do not show it persists.', stmt: '7.17, 7.18', tone: 'n', kids: [
     { id: 'res', t: 'Resolution shown', r: 'CSPH has resolved', s: 'HVPG <10 mmHg off carvedilol, or LSM <10 kPa, or LSM <15 with SSM <25 kPa.', stmt: '7.16, 7.19', tone: 'ok', sh: 'Resolved', kids: [act('stop', 'Carvedilol may be stopped', { stmt: '7.18' })] },
     { id: 'open', t: 'Resolution not shown', r: 'CSPH not ruled out', s: 'LSM >25 kPa may rule it in.', stmt: '7.19c', tone: 'warn', sh: 'Not shown', kids: [act('keep', 'Keep carvedilol')] },
   ],
@@ -19,7 +20,7 @@ const resolved = (p) => p.hv !== 'high' && (p.hv === 'low' || p.lsm < 10 || (p.l
 
 export default {
   id: 'stopcarv',
-  label: 'Stopping carvedilol after recompensation',
+  label: 'Stopping carvedilol once the cause is treated',
   kind: 'tree',
   source: 'Baveno VIII',
   cite: '',

@@ -56,7 +56,7 @@ test('the summary table: the untreated row is compared with the paracentesis it 
   assert.equal(at('diuretics', 'asc').eff, 'good');
 });
 
-test('a slide whose words give a pressure plots that pressure: the TIPS slide says PPG, so its chart and tile read the PPG (8.8), not the portal vein pressure', () => {
+test('a slide whose words give a pressure plots that pressure: the TIPS slide says PPG, so its chart and tile read the PPG (8.8), not the portal vein pressure', async () => {
   const t = slide(deck, 'tips');
   assert.deepEqual(t.tool.lines, ['ppg', 'asc']);
   assert.ok(t.tiles.includes('ppg') && !t.tiles.includes('pv'));
@@ -64,8 +64,9 @@ test('a slide whose words give a pressure plots that pressure: the TIPS slide sa
   // the same rule over every ascites-family slide with a flow-time chart: a pressure its line names is a line of its chart
   const dir = new URL('../src/decks/ag/', import.meta.url);
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.copied.ts'))) {
-    const src = readFileSync(new URL(f, dir), 'utf8');
-    const body = JSON.parse(src.slice(src.indexOf('{', src.indexOf('= {')), src.lastIndexOf('};') + 1)) as { id: string; slides: S[] };
+    // (the deck as its module exports it, not its source text parsed as JSON: a deck may split a long string with + to keep under the 200-character line rule, 4 Dec)
+    const mod = await import(new URL(f, dir).href) as Record<string, unknown>;
+    const body = Object.values(mod).find((v): v is { id: string; slides: S[] } => !!v && typeof v === 'object' && Array.isArray((v as { slides?: unknown }).slides))!;
     for (const sl of body.slides) {
       const tool = f === 'ascites.copied.ts' ? slide(deck, sl.id).tool : sl.tool;
       if (tool?.kind !== 'flowtime') continue;
