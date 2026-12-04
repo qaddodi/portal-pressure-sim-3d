@@ -53,6 +53,11 @@ export type PaneFit = {
   /** the body with its picture at the size the pane wants (Ascites: the belly as large as it stood beside the dial), where that is more than its floor: resolveNeed takes the pane's steps to keep it
    *  before the picture gives way, and grows Half to hold it as far as Half may */
   want?: (i: NeedIn) => number;
+  /** the body on a phone held sideways (the Tests card beside the figure, 325 to 363 px tall on an iPhone 18 Pro and Pro Max), where the pane stands in two columns (the picture at the left, the
+   *  figures, rows and action at the right: 4 Dec 2026 bug hunt S6), `cw` the card's width; unset, the pane keeps its one column there */
+  side?: (i: NeedIn, cw: number) => number;
+  /** the sideways layout has no place for the note: it steps aside there by its own fade (IR's line) */
+  sideNoNote?: true;
 } | { kind: 'scrolls'; why: string };
 
 /** The picture's floor in every pane that flexes one: 2D's phone-sheet rule `.chart-box { flex: 1 1 0; min-height: 130px }` (app-08-cards.css, the @container ws block). */
@@ -106,20 +111,43 @@ function abdomenBody(i: NeedIn, belly: number = AB.belly): number {
 
 const scopeBody = (disc: number): number => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + disc + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons;
 
+/** A phone on its side: the Tests card's pane padding (app-06-plate.css, phone-side: --sp-3, 12 px all round) and the gaps of the two-column layouts (the pane sheets' phone-side rules:
+ *  8 px between rows, 16 between the columns). */
+export const SIDE = { padY: 12 + 12, padX: 12, rowGap: 8, colGap: 16 } as const;
+/** One column's width in the two-column layout of a sideways card `cw` px wide. */
+export const sideCol = (cw: number): number => (cw - 2 * SIDE.padX - SIDE.colGap) / 2;
+const G = SIDE.rowGap;
+
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
   profile: { kind: 'fixed', body: () => AROUND.pad + CHART_MIN + ROW.gap + ROW.legend + ROW.gap + ROW.strip },
   // the head, the screen at its floor, the figures, the Watch row and the action, and the line where there is room for it
-  hvpg: { kind: 'fixed', body: (i) => AROUND.pad + IR.head + IR.screen + irFigs(i.w) + IR.row + IR.foot + 4 * IR.gap + (i.note ? IR.gap + IR.line : 0) },
-  doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report },
+  hvpg: { kind: 'fixed', body: (i) => AROUND.pad + IR.head + IR.screen + irFigs(i.w) + IR.row + IR.foot + 4 * IR.gap + (i.note ? IR.gap + IR.line : 0),
+    // sideways: the head and the action across the top, the screen beside the figures (one column of four rows), the Watch row across the foot, no line (ir.css, phone-side)
+    side: () => IR.head + G + Math.max(IR.screen, 4 * IR.fig) + G + IR.row, sideNoNote: true },
+  doppler: { kind: 'fixed', body: () => AROUND.pad + ROW.mode + ROW.gap + CHART_MIN + ROW.gap + ROW.report,
+    // sideways: its own layout since 23 Nov (doppler-card.css, phone-side): the monitor at the left at its floor in a short pane, the figures in a column beside it
+    side: () => ROW.mode + ROW.gap + Math.max(SCOPE_MIN, ROW.report) },
   // the head, the screen with the disc at its floor, the figures, the action (the disc gives way, never the rows: endo.css)
   // on a phone Half grows toward the disc at the sheet's full width (scopeWant), up to Half's cap; the least, and so any scroll, stays the disc's floor
-  endoscopy: { kind: 'fixed', body: () => scopeBody(SCOPE_MIN), want: (i) => (scopeWant(i.w) ? scopeBody(scopeWant(i.w)) : 0) },
+  endoscopy: { kind: 'fixed', body: () => scopeBody(SCOPE_MIN), want: (i) => (scopeWant(i.w) ? scopeBody(scopeWant(i.w)) : 0),
+    // sideways: the head, then the screen with the disc at the left (its grade and red signs on two lines) and the figures (one column of four rows) over the action's two buttons, one above
+    // the other, at the right (endo.css, phone-side)
+    side: () => ROW.scopeHead + Math.max(ROW.scopeScreen + 20 + SCOPE_MIN, 4 * 24 + ROW.partGap + 2 * ROW.buttons + 8) },
   // the belly at its floor, the figures, the four settings rows and Drain; the rows tighten, then their small lines step aside, where the sheet has no room
-  abdomen: { kind: 'fixed', body: (i) => abdomenBody(i), want: (i) => abdomenBody(i, abBellyWant(i.w)) },
+  abdomen: { kind: 'fixed', body: (i) => abdomenBody(i), want: (i) => abdomenBody(i, abBellyWant(i.w)),
+    // (sideways it keeps its one column: its four settings rows and Drain alone are 241 px at the tap size, and a row's stepper needs the card's width, so there is no second column; it takes
+    //  its steps, then scrolls in the card: sideFit)
+  },
   // the map at its floor over the stiffness bar's words (the bar draws no note), and the line under the bar where there is room for it (docs/approved/instrument-layout.md, FibroScan)
-  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) + (i.note ? fibroLineH(i.w, i.organ) : 0) },
+  fibroscan: { kind: 'fixed', body: (i) => sumAround + FIBRO_MAP_MIN + stiffWordsH(i.w, i.h, i.organ, false) + (i.note ? fibroLineH(i.w, i.organ) : 0),
+    // sideways: the head (Liver | Spleen) across the top, then the map at the left and the stiffness bar over its line at the right (fibro.css, phone-side). The bar's and line's widths are
+    // one column's, given here as the screen width the measure takes off its margins (stiffWordsH and fibroLineH take 2 x 8 + 2 x 16 off)
+    side: (i, cw) => {
+      const w = sideCol(cw) + 2 * 8 + 2 * 16;
+      return AROUND.switch + 12 + Math.max(FIBRO_MAP_MIN, stiffWordsH(w, i.h, i.organ, false) + (i.note ? fibroLineH(w, i.organ) : 0));
+    } },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };
@@ -185,10 +213,11 @@ export function sheetHalf(i: Pick<NeedIn, 'w' | 'h'>, half: number, R: number, h
  *  padding) and the pane scrolls inside the card, by 2D's own `.dock-pane { overflow: hidden auto }`, instead of clipping its last rows. 0 when the pane fits. */
 export function fitPlace(
   vp: Viewport, device: DeviceClass, o: PlaceOpts, pane: PaneId, organ: 'liver' | 'spleen',
-): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number } {
+): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number; side?: boolean; over?: number } {
   // (a vessel's card above never moves the sheet's Half: his pick, 4 Dec 2026, bug hunt S3)
   o = { ...o, vesselCard: false };
   const base = testsPlace(vp, device, o);
+  if (base.kind === 'side' && device === 'phone-landscape' && !base.focus) return sideFit(base, vp, pane, organ);
   if (base.kind !== 'sheet' || !base.stops) return { place: base, noteAside: false, tight: false, scrollMin: 0 };
   // (one Half for the sheet, whatever pane or organ is open: sheetHalf; the open pane is held at the step that Half allows)
   const needH = sheetHalf({ w: vp.w, h: vp.h }, base.stops[0], base.stops[1], HEAD_H);
@@ -197,4 +226,18 @@ export function fitPlace(
   // (the pane scrolls only where its least, not the size its picture wants, does not fit: a picture larger than its floor gives way first)
   const short = leastH > place.rect.h && o.sheetSize !== 2;
   return { place, noteAside, tight, scrollMin: short ? leastH - HEAD_H - AROUND.pad : 0 };
+}
+
+/** A phone held sideways (4 Dec 2026 bug hunt S6): the card beside the figure is 325 to 363 px tall, under every tall pane's one-column least, so each tall pane stands in two columns there
+ *  (NEEDS[pane].side) and takes its steps (rows tighten, then the note goes) against the card's own height; only where even its last step does not fit does it keep that least and scroll. */
+function sideFit(place: TestsPlace, vp: Viewport, pane: PaneId, organ: 'liver' | 'spleen'): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number; side: boolean; over: number } {
+  const f = NEEDS[pane];
+  if (f.kind !== 'fixed') return { place, noteAside: false, tight: false, scrollMin: 0, side: false, over: 0 };
+  // (the pane is measured at the card's width: the screen's would read a sideways phone as an iPad's sheet)
+  const cw = place.rect.w, room = place.rect.h - HEAD_H - SIDE.padY, i = { w: Math.round(cw), h: vp.h, organ };
+  const at = (s: { note: boolean; tight: boolean }) => (f.side ? f.side({ ...i, ...s }, cw) : f.body({ ...i, ...s }) - AROUND.pad);
+  const steps = stepsOf(f, i), s = steps.find((x) => at(x) <= room) ?? steps[steps.length - 1]!;
+  // (`side`: the pane stands in its two columns (data-side on its root); `over`: how far its body still runs past the card, where it scrolls in the card by the dock pane's own
+  //  overflow; a side card publishes no floor, scrollMin stays 0: tests/abdomen-own-look.test.ts)
+  return { place, noteAside: !s.note || !!f.sideNoNote, tight: s.tight, scrollMin: 0, side: !!f.side, over: Math.max(0, at(s) - room) };
 }

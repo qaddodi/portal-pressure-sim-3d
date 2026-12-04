@@ -301,6 +301,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] { height: 70px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace[data-state="peek"] .dock-head { height: 70px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-pane { padding: 12px 14px calc(16px + var(--safe-b)); }
+:where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding: var(--sp-3); }   /* (a phone on its side, 325 to 363 px tall: 12 px all round; pane-need.ts SIDE, bug hunt S6) */
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instrument-workspace .instrument-view .chart-box { min-height: 190px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison { gap: 14px; padding: 7px 14px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .workspace-comparison .comparison-label { display: none; }

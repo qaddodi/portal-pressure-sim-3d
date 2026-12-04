@@ -56,7 +56,7 @@ function readingNow(slide = false): Reading {
   };
 }
 
-export function FibroPane({ plot, noteAside = false, slide = false, bar = true, platelets = false }: PaneProps & { /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
+export function FibroPane({ plot, noteAside = false, side = false, slide = false, bar = true, platelets = false }: PaneProps & { /** a slide's data card: the slide's own numbers (slide/pin.ts), no Liver/Spleen switch (2D createFibroScan switcher: false) */ slide?: boolean; /** a slide's tool.bar === false leaves the stiffness bar out; platelets: the slide's tiles name `plt` (the bar then says the platelets too) */ bar?: boolean; platelets?: boolean }) {
   useSlidePin((s) => s.n);
   const testsOrgan = useTests((s) => s.fibro), setFibro = useTests((s) => s.setFibro), organ = testsOrgan;
   // the reading, as text: the pane re-renders only when a number or a word changes
@@ -147,7 +147,7 @@ export function FibroPane({ plot, noteAside = false, slide = false, bar = true, 
         <Seg className="inst-seg fibroscan-organ" label="Organ" value={organ} onChange={(id) => { if (id !== organ) setFibro(id); }}
           options={(ORGAN_WORDS as [OrganId, string][]).map(([id, name]) => ({ value: id, label: name }))} />
       )}
-      <div className={`${host.view} fibroscan-view`} data-pane="fibroscan">
+      <div className={`${host.view} fibroscan-view`} data-pane="fibroscan" data-side={side ? '' : undefined}>
         <div className="chart-box fibroscan-box" data-box="fibroscan" data-organ={organ} style={host.box(h0)}>
           <Cv at={cv.ref}>
             <Chart tag={TAG} deps={[organ, h]} label={label} readings={readingRows} painter={painter}

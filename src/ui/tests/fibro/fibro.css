@@ -23,4 +23,10 @@
 /* the line: one quiet sentence under the bar, 13 px in the third ink (docs/approved/instrument-layout.md, part 5; pane-need.ts FIBRO_LINE counts it at this size);
    it steps aside where the sheet has no room (pane-need.ts resolveNeed), by the one fade */
 .fibroscan-line { --fibroscan-line: 13px; flex: none; margin: 0; font: 400 var(--fibroscan-line) / 1.45 var(--font-ui); color: var(--text-3); }
+
+/* a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt S6; data-side from pane-need.ts sideFit): the head across the top, then two columns:
+   the map at the left, the stiffness bar over its line at the right (the line goes where the card has no room for it). pane-need.ts NEEDS.fibroscan.side counts the same. The host makes
+   the view a grid and places the map (app-08-cards.css, [data-pane="fibroscan"][data-side]); the bar and the line are placed here. */
+.fibroscan-view[data-side] > .fibroscan-bar { grid-area: 1 / 2; }
+.fibroscan-view[data-side] > .fibroscan-line { grid-area: 2 / 2; }
 }

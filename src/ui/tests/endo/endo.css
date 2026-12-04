@@ -48,6 +48,17 @@
 .endo-figs dd { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--endo-reading)/1.2 var(--font-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
 .endo-figs small { margin-left: var(--sp-1); font: 500 var(--endo-caption)/1 var(--font-ui); color: var(--text-3); }
 
+/* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt S6): the head across the top, then the screen with the disc at the left and the
+   figures (one column) over the action at the right, its two buttons one above the other, the primary on top. The disc takes its column's width and the room's height less the screen's own rows. pane-need.ts NEEDS.endoscopy.side counts the same. ── */
+:where(:root[data-layout="phone-side"]) .endo-views { min-height: calc(88px + 100px); }
+:where(:root[data-layout="phone-side"]) .endo-body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); }
+:where(:root[data-layout="phone-side"]) .endo-body > .endo-screen { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+:where(:root[data-layout="phone-side"]) .endo-screen > .endo-disc { --endo-d: max(100px, min(50cqw - var(--sp-2) - 2 * var(--sp-3), 100cqh - 88px)); }
+:where(:root[data-layout="phone-side"]) .endo-body > .endo-figs { grid-area: 1 / 2; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, 24px); }
+:where(:root[data-layout="phone-side"]) .endo-body > .endo-act { grid-area: 2 / 2; align-self: end; flex-direction: column-reverse; align-items: stretch; gap: var(--sp-2); }
+/* (the grade and the red signs take two lines in the narrow screen, never cut: the disc gives the line back) */
+:where(:root[data-layout="phone-side"]) .endo-screen > .endo-top { height: auto; flex-wrap: wrap; row-gap: 0; }
+
 /* ── 6 Action: Band (EVL) or Glue the one primary, Measure EUS-PPG a text button beside it (the action row's own placement: right on a wide card, the primary across a narrow one) ── */
 .endo-act { flex: none; }
 

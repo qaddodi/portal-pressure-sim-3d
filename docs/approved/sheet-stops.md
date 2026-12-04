@@ -20,6 +20,12 @@ Rulings by Mohammad, 4 Dec 2026, on the bug hunt's sizes rows (`/mnt/project-fil
 ## The upright iPad's one column (S5)
 - Every sheet on an upright iPad stands in the one 70 % column, Compare and Why included (they stood full width). One token, `--col-inset: 15%` (tokens.css), read by every sheet, card, dock and menu that stood at 15 %.
 
+## A phone held sideways (S6)
+- The Tests card beside the figure is 325 px tall on an iPhone 18 Pro and 363 on a Pro Max, under every tall pane's one-column least. HVPG, FibroScan and Scope stand in two columns there (the picture at the left; the figures, rows and action at the right), as the Doppler has since 23 Nov; their panes have 12 px padding all round (--sp-3), and each two-column pane carries data-side on its root (pane-need.ts sideFit). The panes take their steps (rows tighten, then notes go) against the card's own height.
+- HVPG: the head and Measure across the top, the screen beside the figures, the Watch row across the foot, no line. FibroScan: the head across the top, the map beside the stiffness bar (its line goes). Scope: the head across the top, the screen beside the figures, Band over Measure EUS-PPG, the grade and red signs on two lines.
+- Ascites keeps one column and scrolls (its four settings rows and Drain alone are taller than the card); the Scope scrolls 21 px on the Pro.
+- Checked in one headless batch (his OK, 4 Dec): /mnt/project-files/reviews/2026-12-04-bughunt/sideways/.
+
 ## A slide's instrument picture height (S4)
 - His pick, "One size rule from height": a slide's instrument picture (Doppler, FibroScan, Ascites) takes its height from the same screen-height table as the data cards' charts (`chartH`, `layout/card-size.ts`), held down by its card's room. The width rule (a third of the screen's width, 150 to 220 px) is gone. The scope keeps its own approved size (`scopeSide`).
 - Numbers: iPhone 18 Pro 192 (was 150), Pro Max 210 (150), iPad Air 260 (220), Mac 1440 x 900 243 (220).

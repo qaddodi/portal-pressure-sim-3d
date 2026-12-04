@@ -129,3 +129,29 @@ test('S5: on an upright iPad every sheet stands in the one 70 % column (tokens.c
   assert.deepEqual(shPad.decls.map((d) => `${d.prop}: ${d.value}`), ['--sh-col-l: var(--col-inset)', '--sh-col-r: var(--col-inset)'], 'Compare and Why stand in the column');
   for (const sel of ['.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"]', '.ac-card[data-bottom][data-device="tablet-portrait"]', '.case-layer[data-thumb] .case-bar', '.cs-card.cs-sheet']) assert.ok(inCol(sel), `${sel} stands in the column`);
 });
+
+test('S6: a phone held sideways stands each tall pane in two columns and takes its steps against the card\'s own height; on the 18 Pro Max nothing scrolls but Ascites', async () => {
+  const SIDEWAYS: Record<string, Viewport> = { 'iPhone 18 Pro': { w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } }, 'iPhone 18 Pro Max': { w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } } };
+  for (const [name, v] of Object.entries(SIDEWAYS)) {
+    assert.equal(deviceClass(v.w, v.h), 'phone-landscape');
+    for (const pane of PANE_ORDER) for (const organ of ['liver', 'spleen'] as const) {
+      const f = fitPlace(v, 'phone-landscape', {}, pane, organ), tag = `${name} sideways ${pane} ${organ}`;
+      assert.equal(f.place.kind, 'side');
+      const n = NEEDS[pane];
+      assert.equal(f.scrollMin, 0, `${tag}: a side card publishes no floor`);
+      if (n.kind === 'scrolls') continue;
+      // (Ascites' four settings rows and Drain are taller than the card alone: it takes every step and scrolls; on the Pro the scope's two buttons are 21 px over)
+      const scrolls = pane === 'abdomen' || (pane === 'endoscopy' && name === 'iPhone 18 Pro');
+      assert.equal(f.over! > 0, scrolls, `${tag}: ${scrolls ? 'scrolls' : 'fits'} (${f.over})`);
+      assert.equal(f.side, !!n.side, `${tag}: two columns where it has them`);
+      if (pane === 'abdomen') assert.ok(f.tight && f.noteAside, `${tag}: its rows tighten and their lines go first`);
+    }
+  }
+  // the panes that stand in two columns say so, and the sideways body is far under the one-column least
+  for (const pane of ['hvpg', 'endoscopy', 'fibroscan', 'doppler'] as const) {
+    const n = NEEDS[pane];
+    assert.ok(n.kind === 'fixed' && n.side, `${pane} has a sideways layout`);
+    const i = { w: 393, h: 402, organ: 'liver' as const, note: false, tight: false };
+    assert.ok(n.kind === 'fixed' && n.side!(i, 393) < n.body(i) - AROUND.pad, `${pane}: two columns are shorter than one`);
+  }
+});

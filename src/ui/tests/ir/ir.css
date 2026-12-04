@@ -119,5 +119,15 @@
 .ir-out { position: absolute; left: 0; right: 0; pointer-events: none; animation: ir-fade-out var(--d-small) var(--ease) both; }
 @keyframes ir-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
+/* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt S6): two columns. The head and the action across the top, the screen at the left beside
+   the figures in one column, the Watch row across the foot; no line. pane-need.ts NEEDS.hvpg.side counts the same rows;
+   data-side is set by pane-need.ts sideFit; the line steps aside there by its own fade (sideNoNote). ── */
+.ir-pane[data-side][data-view="measure"] { display: grid; grid-template: auto minmax(120px, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); }
+.ir-pane[data-side] > .ir-head { grid-area: 1 / 1; }
+.ir-pane[data-side] .ir-foot { grid-area: 1 / 2; align-self: center; margin: 0; }
+.ir-pane[data-side] .ir-screen { grid-area: 2 / 1; aspect-ratio: auto; min-height: 120px; }
+.ir-pane[data-side] .ir-figs { grid-area: 2 / 2; align-self: start; grid-template-columns: minmax(0, 1fr); }
+.ir-pane[data-side] .ir-sets { grid-area: 3 / 1 / 4 / 3; }
+
 /* (its figures are tabular, so a changing digit moves nothing: `data-tnum` on the element, numbers.css's one attribute rule) */
 }
