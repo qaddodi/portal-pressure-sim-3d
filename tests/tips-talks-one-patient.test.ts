@@ -1,5 +1,6 @@
 // One patient reads the same in the two TIPS talks (4 Dec UI review, W-50 and W-09; rule 13: a number that disagrees with itself is a bug).
 // Tips candidacy and Tips complete show the same patients: the stented liver at two months, and the congested heart before and on the stent's first day.
+// (Both talks show the stent's first day as "days": 1 from the heart slide's settled state: Tips candidacy heart-stent and Tips complete "With the stent", variant-state.ts.)
 // Each pair below is worked out in node with the function the page presses with (debug/export/lecture.ts buttonStates, the chain the slides read), and its
 // readings must print the same in both talks, as the tiles print them.
 import { test } from 'node:test';
