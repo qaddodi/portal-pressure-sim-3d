@@ -116,7 +116,8 @@ test('settleByZoom: a ladder cell (a zoom of its own), a carrier it cannot read,
   for (const p of [a, b, c]) assert.equal(p.carrier.style.v.zoom, undefined, 'nothing was changed');
 });
 
-test('the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing', { skip: !LAID_ZOOM && 'the swap is off (LAID_ZOOM)' }, async () => {
+// (LAID_ZOOM is a shelved switch, off until his card 17 date: while it is off the zoom stays a scale all the way and this checks that; a skip here turned the nightly red, 4 Dec)
+test('the card zoom lands laid out at its size with no scale (a scale throughout while LAID_ZOOM is off), and glides home as a scale; the end leaves nothing', async () => {
   let t = 1000, cb: ((t: number) => void) | null = null;
   const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
   const tick = (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); };
@@ -128,9 +129,12 @@ test('the card zoom lands laid out at its size with no scale, and glides home as
   assert.ok(pg.card.style.v.scale, 'a scale while it glides'); assert.equal(pg.carrier.style.v.zoom, undefined);
   for (let i = 0; i < 12; i++) tick(50);
   assert.equal(mark.dataset.cardZoom, 'up');
-  for (const p of [pg, other]) {
+  if (LAID_ZOOM) for (const p of [pg, other]) {
     assert.equal(p.carrier.style.v.zoom, '2.2000', 'the carrier is laid out s times larger');
     assert.equal(p.card.style.v.scale, undefined, 'and the card carries no scale');
+  } else for (const p of [pg, other]) {
+    assert.equal(p.carrier.style.v.zoom, undefined, 'the swap is off: no carrier zoom');
+    assert.ok(p.card.style.v.scale, 'the card stays a scale');
   }
   const back = zoom.close();
   assert.equal(pg.carrier.style.v.zoom, undefined, 'a scale again as it glides home');

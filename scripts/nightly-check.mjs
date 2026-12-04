@@ -4,7 +4,7 @@
 // (scripts/tests-daily.mjs, no browser, no GPU), then records the night, GREEN or RED: tests-status.json (what the release gate reads), tests-record.json (every night) and docs/nightly-record.md (the table).
 // release:check refuses to record a red run; this records both, because "is it green" must always have an answer. A red night exits 1 after it has been committed and pushed.
 //
-//   node scripts/nightly-check.mjs                 run, record, commit, push to the branch you are on
+//   node scripts/nightly-check.mjs                 run, record, commit; push the record to the integration branch
 //   node scripts/nightly-check.mjs --no-push       run, record and commit; push nothing
 //   node scripts/nightly-check.mjs --preflight    check the tools only (node, node_modules, the WebAssembly glslang, git); exit 2 with a line each when one is missing
 //   node scripts/nightly-check.mjs --core-only     the four core checks only, printed; records nothing (for a thread that wants to know now)
@@ -13,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CORE_CHECKS, addRow, renderRecord, rowOf } from './nightly-record.mjs';
 import { preflight } from './nightly-preflight.mjs';
+import { RECORD_BRANCH, pushRecord } from './nightly-push.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
@@ -43,10 +44,11 @@ writeFileSync(`${root}tests-record.json`, `${JSON.stringify(rows, null, 2)}\n`);
 writeFileSync(`${root}docs/nightly-record.md`, renderRecord(rows));
 git('add', 'tests-status.json', 'tests-record.json', 'docs/nightly-record.md');
 git('commit', '-m', `Nightly ${row.result.toUpperCase()}: ${row.failing} failing of ${row.total}, core checks ${CORE_CHECKS.filter((c) => row.core[c.file]).length} of ${CORE_CHECKS.length}, at ${row.commit}`, '--', 'tests-status.json', 'tests-record.json', 'docs/nightly-record.md');
+// (the record goes to the integration branch, laid on its newest commit: the branch the night ran on is never pulled, so it cannot go stale and conflict; nightly-push.mjs)
 if (!args.has('--no-push')) {
-  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-  try { git('pull', '--rebase', 'origin', branch); } catch { /* (a new branch has nothing to pull) */ }
-  git('push', 'origin', branch);
+  const message = `Nightly ${row.result.toUpperCase()}: ${row.failing} failing of ${row.total}, at ${row.commit}`;
+  const pushed = pushRecord({ root, row, statusText: readFileSync(`${root}tests-status.json`, 'utf8'), message });
+  console.log(`record pushed to ${RECORD_BRANCH} as ${pushed.slice(0, 9)}`);
 }
 console.log(`${row.result.toUpperCase()}: ${row.failing} failing of ${row.total} (full suite), core checks ${CORE_CHECKS.filter((c) => row.core[c.file]).length} of ${CORE_CHECKS.length}, at ${row.commit}`);
 process.exit(row.result === 'green' ? 0 : 1);
