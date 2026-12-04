@@ -14,14 +14,10 @@ ensureChartsBaked();
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'], [532, 'desktop'], [790, 'tablet-portrait']] as const;
-// The cards whose dots still carry numbers and a key at a width: four dots in a strip one line tall (outflow), or the narrowest phone cards, too small for
-// long names beside a crossing. Only goes down: a card that names its dots at a width must leave this list (the last test checks).
+// The cards whose dots still carry numbers and a key at a width: too small for long names beside a crossing, even with the frame's last tries
+// (curve/frame.ts LAST_TRIES, 4 Dec 2026). Only goes down: a card that names its dots at a width must leave this list (the last test checks).
 const KEY_STILL: Record<string, number[]> = {
-  'outflow/relation': [300, 350, 370],
-  'cause-treated/relation': [300],
-  'next-bleed/relation': [300, 350],
   'recompensation/relation': [300],
-  'ten-years/relation': [300],
 };
 const hit = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && a[2]! > b[0]! && a[1]! < b[3]! && a[3]! > b[1]!;
 

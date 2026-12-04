@@ -149,12 +149,12 @@ export function leadHitsBox([x1, y1, x2, y2]: readonly number[], b: Box): boolea
  *  names already placed; a straight leader runs from the name to its mark's rim and may not run through another name. A name that finds no clear place on its
  *  own side tries the other. `ok` is false when any name found none. Placed nearest first: the name that can stand closest to its mark takes its place, then the next. */
 type Score = (box: Box, lead: [number, number, number, number] | null, i: number) => number;
-export function sideLabels(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score): { placed: Placed[]; ok: boolean } {
+export function sideLabels(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score, near1 = 1, free = false): { placed: Placed[]; ok: boolean } {
   // (leaders of up to six lines of type first; only a chart with no such way through takes leaders of up to ten)
-  const near = sideLabelsOnce(items, plot, f, size, score, 6);
-  return near.ok ? near : sideLabelsOnce(items, plot, f, size, score, 10);
+  const near = sideLabelsOnce(items, plot, f, size, score, 6, near1, free);
+  return near.ok ? near : sideLabelsOnce(items, plot, f, size, score, 10, near1, free);
 }
-function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score, most: number): { placed: Placed[]; ok: boolean } {
+function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, size: number, score: Score, most: number, near1: number, free: boolean): { placed: Placed[]; ok: boolean } {
   const lh = 1.25 * size, gap = 1.4 * f, midX = (plot.L + plot.R) / 2, step = 0.25 * f, span = plot.B - plot.T;
   // (two names stand at least a third of a line apart, so two one-line names never read as one name of two lines)
   const apart = (a: Box, b: Box) => boxesMeet([a[0] - 0.2 * f, a[1] - 0.25 * f, a[2] + 0.2 * f, a[3] + 0.25 * f], b);
@@ -164,7 +164,7 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
   const OUT = [0, 1, 2, 3, 4.5, 6];
   // (a name stands nearer its own mark than any other, give or take a line: the eye gives a word to the nearest dot, whatever its leader says)
   const gapTo = (b: Box, x: number, y: number) => Math.hypot(Math.max(0, b[0] - x, x - b[2]), Math.max(0, b[1] - y, y - b[3]));
-  const nearestTo = (b: Box, i: number) => { const d = gapTo(b, items[i]!.x, items[i]!.y); return items.every((o, j) => j === i || gapTo(b, o.x, o.y) + f > d); };
+  const nearestTo = (b: Box, i: number) => { const d = gapTo(b, items[i]!.x, items[i]!.y); return items.every((o, j) => j === i || gapTo(b, o.x, o.y) + near1 * f > d); };
   const MOST = most * f, reach = (l: number[] | null) => (l ? Math.hypot(l[2]! - l[0]!, l[3]! - l[1]!) : 0);
   // (and the columns of the marks just past it on that side, so the names of a close cluster share one column, aligned, their leaders fanning out without crossing)
   const outs = (i: number, side: 'left' | 'right') => {
@@ -206,6 +206,24 @@ function sideLabelsOnce(items: readonly LabelIn[], plot: PlotBox, f: number, siz
         if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
         out.push({ i, side, x, anchor: 'middle', top, lh, lines, box, lead, cost: reach(lead) + f });
         break;
+      }
+    }
+    // (free, a crowded chart's last try only: any open spot within reach, the name on one line, its leader from the box's nearest edge to the dot)
+    if (free) {
+      const lines = it.lines(plot.R - plot.L - 4), lw = Math.max(0, ...lines.map((l) => measure(l.s, size, l.weight))), h = lines.length * lh;
+      for (let top = plot.T; top + h <= plot.B; top += 0.5 * f) for (let x0 = plot.L + 2; x0 + lw <= plot.R - 2; x0 += 0.5 * f) {
+        const box: Box = [x0 - 2, top, x0 + lw + 2, top + h];
+        if (boxesMeet(box, marks[i]!) || marks.some((m, j) => j !== i && boxesMeet(m, box))) continue;
+        // (a name to one side stands one dot's width or more off it, as a column name does; one over or under it spans the dot)
+        const right = x0 >= it.x + it.r + 2, left = x0 + lw <= it.x - it.r - 2, spans = x0 <= it.x && it.x <= x0 + lw;
+        if (!right && !left && !spans) continue;
+        const c = top + h / 2, side: Placed['side'] = right ? 'right' : left ? 'left' : it.y < top ? 'below' : 'above';
+        const x = right ? x0 : left ? x0 + lw : x0 + lw / 2, lx = right ? x - 4 : left ? x + 4 : it.x, ly = right || left ? c : side === 'below' ? top + 0.1 * size : top + h - 0.1 * size;
+        const dx = it.x - lx, dy = it.y - ly, dd = Math.hypot(dx, dy);
+        if (dd <= it.r + 3) continue;
+        const lead: [number, number, number, number] = [lx, ly, it.x - (dx / dd) * (it.r + 2), it.y - (dy / dd) * (it.r + 2)];
+        if (reach(lead) > MOST || !nearestTo(box, i) || score(box, lead, i) > 0) continue;
+        out.push({ i, side, x, anchor: right ? 'start' : left ? 'end' : 'middle', top, lh, lines, box, lead, cost: reach(lead) + 3 * f });
       }
     }
     return out.sort((a, b) => a.cost - b.cost);

@@ -77,7 +77,7 @@ function stepKeyOf(t: CurveTool, dots: Any[], w: number, f: number) {
 }
 
 /** The geometry for a chart w × h px in type f px: its scales from the series (or, until it is ready, from the case's own values and the axis's ends). */
-export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal | null, w: number, h: number, f: number, steps = false, alt = false) {
+export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal | null, w: number, h: number, f: number, steps = false, alt = false, last = false) {
   const ls = P.drawnLines(t), ax = P.spellAxis(P.axisMeta(t)), ag = !!P.againstOf(t), xk = P.xKeyOf(t);
   const vals0 = ls.map((_: unknown, j: number) => [...(ser ? ser.ys[j] : [goal?.ys[j]]), ...dots.map((d) => dotXY(t, d, j, ls)?.[1])].filter(Number.isFinite) as number[]);
   const one = ag || (!!t.oneScale && ls.length > 1);
@@ -109,7 +109,7 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
   const tw = (sc: Any) => Math.max(...sc.ticks.map((v: number) => cw(P.fmtTick(v, dec(sc)), f)));
   const most0 = Math.max(2, Math.min(7, Math.floor((w - 4 * f) / (3.2 * f))));
   const L = Math.ceil(tw(sL) + 14), R = Math.floor(w - (sR ? tw(sR) + 14 : 10));
-  const { xt, nameAt } = P.xAxisRow(x0, x1, L, R, w, f, ax, most0);
+  const { xt, nameAt } = P.xAxisRow(x0, x1, L, R, w, f, ax, most0, last);
   const foot = (nameAt == null ? 3.1 : 1.7) * f, T = legH + (P.xCutsOf(t).length ? 2 : 1.4) * f, B = h - foot - 0.2 * f - stepH;
   return { w, h, f, ls, ag, alt, sty, styBelow, one, ax, x0, x1, xt, nameAt, foot, sL, sR, tickCuts, keyRead, stepKey, keys, oneRow, altBelow, altRows, rowH, altFirst, altX, keyH: legH, L, R, T, B: Math.max(T + 3 * f, B), styW };
 }
@@ -119,9 +119,9 @@ const seg = (a: number[], w?: number): Seg => Object.assign([...a], w == null ? 
 
 /** The case's value on each line, as the slide's own state gives it (2D: ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
 
-function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean): CurveOut {
+function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean, last: LastTry | null = null): CurveOut {
   const t = spec.tool, ser = spec.ser, dots = spec.dots ?? [], goal = spec.goal ?? null;
-  const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt);
+  const G = curveGeo(t, ser, dots, goal, w, h, f, steps, alt, !!last);
   const { L, R, T, B, sL, sR, ls, ax, xt } = G;
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tokOf(tone) } : {});
   const X = (x: number) => G.L + (G.R - G.L) * (x - G.x0) / ((G.x1 - G.x0) || 1);
@@ -339,15 +339,16 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const nd = dotPts.filter((d) => d.hasName && d.first), leads: Seg[] = [];
   const dn = lk('cv.dname', { num: !!G.stepKey }), dsz = dn.size ?? f, dw = dn.weight ?? 700;
   const groups = groupMarks(nd.map((d) => ({ x: d.first![0], y: d.first![1], r: dr, txt: d.txt })));
-  const nameOb = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) };
+  // (a last try with `cut` lets a name stand over a cut-off's hairline, never over the axis or a data line)
+  const nameOb = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: last?.cut && q.w === 5 ? 0 : 3 })) };
   // (a leader is judged for crossings from its name to half a line short of its dot: the dot's own line runs by within a pixel or two of the dot's middle,
   // and its walk joins there, so the last bit of every leader meets them, whatever side the name stands on)
   const clear = (l: number[]) => { const dx = l[0]! - l[2]!, dy = l[1]! - l[3]!, d = Math.hypot(dx, dy), k = d > 0.5 * f ? (0.5 * f) / d : 0; return [l[0]!, l[1]!, l[2]! + dx * k, l[3]! + dy * k]; };
   const own = (i: number) => (b: number[]) => groups[i]!.ms.some((m) => m.x >= b[0]! && m.x <= b[2]! && m.y >= b[1]! && m.y <= b[3]!);
   const named2 = sideLabels(groups.map((g) => ({ x: g.x, y: g.y, r: g.r, lines: (room: number) => nameLines(g.ms.map((m) => ({ s: m.txt, weight: dw })), room, dsz) })),
     { L: L + 1, R: R - 1, T: T - 1.3 * f, B: B - 0.15 * f }, f, dsz,
-    (box, lead, i) => P.boxScore(box, nameOb) + (lead ? ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && segsCross(clear(lead), q)).length
-      + boxes.filter((b) => !own(i)(b) && leadHitsBox(lead, b as Box)).length : 0));
+    (box, lead, i) => P.boxScore(box, nameOb) + (lead ? Math.max(0, ob.segs.filter((q: Seg) => (q.w == null || q.w === 2) && segsCross(clear(lead), q)).length - (last?.cross ?? 0))
+      + boxes.filter((b) => !own(i)(b) && leadHitsBox(lead, b as Box)).length : 0), last?.near ?? 1, !!last?.free);
   named2.placed.forEach((p) => {
     p.lines.forEach((ln, j) => say(wordShapes, p.x, midline(p.top + (j + 0.5) * p.lh, dsz), ln.s, { ...dn, weight: ln.weight }, { anchor: p.anchor }));
     if (p.lead) { leadShapes.push({ k: 'line', x1: p.lead[0], y1: p.lead[1], x2: p.lead[2], y2: p.lead[3], pen: stroke(lk('cv.lead')) }); leads.push(seg(p.lead, 2)); }
@@ -438,9 +439,22 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
 
+/** The last tries before a crowded chart's names turn to numbers and a key (4 Dec 2026: the engine's 1f9d207 numbers moved the dots of three relation
+ *  cards into crowds). Each try lets the x axis take three ticks (its ends and a whole-number middle, 0, 30, 60) so its name keeps the tick row and
+ *  the plot its height; a name may stand up to `near` lines nearer another dot than its own (its leader still runs to its own dot); its leader may
+ *  cross `cross` drawn lines; with `cut` the name may stand over a cut-off's hairline; with `free` it may stand in any open spot in reach, not only in
+ *  a column beside its dot. A name never stands on a data line, a dot or another name. Only a chart whose names found no place reaches them, so every
+ *  name that stands today stands where it did (every curve card, size and look, compared frame by frame); the first try that names every dot is taken. */
+type LastTry = { near: number; cross: number; cut?: boolean; free?: boolean };
+const LAST_TRIES: readonly LastTry[] = [
+  { near: 1, cross: 0 }, { near: 2, cross: 0 }, { near: 2, cross: 1 }, { near: 3, cross: 1 },
+  { near: 2, cross: 1, cut: true }, { near: 3, cross: 1, cut: true }, { near: 2, cross: 1, free: true }, { near: 3, cross: 1, cut: true, free: true },
+];
 export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
   const f = c.type.sm, w = Math.max(160, c.w), own = spec.height ?? fitHeight(curveHeight(w, f), c) + (spec.freed ?? 0), h = Math.round(Math.max(8 * f, heldToRoom(own, spec.room, f)!));
   let out = drawOnce(spec, c, w, h, f, false, false);
+  // a crowd of names, before the numbers and key: the last tries (LAST_TRIES). Only a chart whose names found no place reaches them, so every name that stands today stands where it did
+  for (const lt of LAST_TRIES) { if (!out.crowded) break; const l = drawOnce(spec, c, w, h, f, false, false, lt); if (!l.crowded) out = l; }
   // a crowd of names: numbers on the dots and a key under the chart, if the plot keeps its height
   if (out.crowded) { const g2 = drawOnce(spec, c, w, h, f, true, false); if (g2.G.B - g2.G.T >= 5 * f) out = g2; }
   // with against, names that found no clear spot: the key of the lines above the plot, the plot a little shorter
