@@ -54,7 +54,9 @@ test('a body slide\'s room is chosen for its own subject: never smaller than the
   }
   assert.deepEqual(smaller, [], 'no subject is drawn smaller than the plate\'s room drew it');
   assert.deepEqual(underWhole, [], 'no slide draws its subject smaller than the overview');
-  assert.ok(larger > 300, `wide subjects gain on the Mac (${larger} views over 1.1x)`);
+  // (since 4 Dec, "Figure fills the free room", a Mac's or a sideways iPad's room is the whole space right of the cards whatever the subject's shape, so the shape no longer chooses there:
+  //  the gain D2 measured over the plate's column is now the whole room's, pinned by tests/wide-figure-fills-room.test.ts)
+  assert.equal(larger, 0, `the shape chooses no other room on any screen now (${larger} views over 1.1x)`);
 });
 
 test('the lobule, the sinusoid and a slide with no shot keep their own shapes', () => {

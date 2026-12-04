@@ -2,7 +2,7 @@
 // layout's own planner (layout/plan.ts), and a plain perspective projection of any scene point onto the screen. Pure numbers, no DOM and no GPU; the lecture export reads it for the
 // wireframe and for the words about zoom. It is a plan of where things should stand, not a measurement of a rendered frame (the cards' heights are estimated, see estimateNeeds).
 import { FOV, type Shot } from '../../../scene/camera/shots.ts';
-import { effectiveDistance } from '../../../scene/camera/room.ts';
+import { effectiveDistance, glassRoom } from '../../../scene/camera/room.ts';
 import { figureAspect, planLayout, widthOf, type Need, type Plan } from '../../layout/plan.ts';
 import { typeFor } from '../../layout/device.ts';
 import type { Rect, Viewport } from '../../layout/device.ts';
@@ -51,7 +51,8 @@ export function framingOf(shot: Shot, vp: Viewport, needs: Need[], view?: string
   // (the room the app chooses: for the figure's view and, on the body, the shot's own shape (CardLayer, camera audit D2);
   //  `keyReach`, the lens key beside a wide screen's pill (deck-link.ts keyReachAt))
   const plan = planLayout(vp, needs, 'words', 0, false, figureAspect(view, vp, shot), keyReach);
-  const free = plan.free;
+  // (the room the rig really frames: a pill or key glass on it is cleared as the rig clears it, camera/room.ts glassRoom)
+  const free = glassRoom(shot, plan.free, vp.h, vp.w);
   const distance = effectiveDistance(shot, { w: free.w, h: free.h }, vp.h, vp.w);
   const f = vp.h / (2 * Math.tan((FOV * Math.PI) / 360));
   const b = basis(shot.yaw, shot.pitch, shot.roll ?? 0);

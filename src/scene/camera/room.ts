@@ -11,8 +11,9 @@ export interface Room {
    *  `glassRoom` (Mohammad, 4 Dec, mock D "Nudge up"). */
   glass?: Glass;
 }
-/** Where no labelled station may stand: x0 to x1 across, below y0 (screen px). */
-export interface Glass { x0: number; x1: number; y0: number }
+/** Where no labelled station may stand: x0 to x1 across, below y0 (screen px). `box`: the subject's own box keeps off it too (a wide screen's pill and lens key, which stand in the
+ *  corner of the room right of the cards: Mohammad, 4 Dec, "Figure fills the free room"). */
+export interface Glass { x0: number; x1: number; y0: number; box?: boolean }
 
 /** Fraction of the room the subject may fill; the rest is breathing room. */
 export const FILL = 0.92;
@@ -109,6 +110,16 @@ function onScreen(shot: Aimed, p: readonly number[], perPx: number, d: number): 
   return { x: (perPx * (qx * rx + qz * rz)) / Z, y: -(perPx * (qx * ux + qy * uy + qz * uz)) / Z };
 }
 
+/** How much of the room's height a subject box that keeps off the glass keeps above it at least when it is panned up: half the air its fill leaves (FILL 0.92: 4 % each side). */
+export const BOX_TOP_AIR = (1 - FILL) / 4;
+/** The subject's box on screen (its half extents about the room's middle, where the camera puts the shot's aim) at the distance this room fits it at. */
+export function subjectBox(shot: GlassShot, r: Pick<Room, 'x' | 'y' | 'w' | 'h'>, viewportH: number, viewportW = Infinity): { x0: number; x1: number; y0: number; y1: number } {
+  const d = effectiveDistance(shot, r, viewportH, viewportW), k = viewportH / (2 * Math.tan((FOV * Math.PI) / 360)) / d, half = halfFor(shot, r.w);
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2, hx = half[0] * k, hy = half[1] * k;
+  return { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy };
+}
+const boxUnder = (b: { x0: number; x1: number; y1: number }, g: Glass) => b.y1 > g.y0 && b.x1 > g.x0 && b.x0 < g.x1;
+
 /** The most the picture pans up for the glass, as a share of the room's height (half: the aim never leaves the room). */
 const GLASS_PAN_MAX = 0.5;
 /**
@@ -120,19 +131,31 @@ const GLASS_PAN_MAX = 0.5;
 type GlassShot = Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch'>>;
 export function glassRoom(shot: GlassShot, room: Room, viewportH: number, viewportW = Infinity): Room {
   const g = room.glass;
-  if (!g || !shot.keep?.length || !(room.w > 1) || !(room.h > 1)) return room;
-  const perPx = viewportH / (2 * Math.tan((FOV * Math.PI) / 360));
+  if (!g || !(shot.keep?.length || g.box) || !(room.w > 1) || !(room.h > 1)) return room;
+  const perPx = viewportH / (2 * Math.tan((FOV * Math.PI) / 360)), keep = shot.keep ?? [];
   const at = (r: Room) => {
     const d = effectiveDistance(shot, r, viewportH, viewportW), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-    return shot.keep!.map((p) => { const o = onScreen(shot, p, perPx, d); return { x: cx + o.x, y: cy + o.y }; });
+    return keep.map((p) => { const o = onScreen(shot, p, perPx, d); return { x: cx + o.x, y: cy + o.y }; });
   };
-  const under = (r: Room) => at(r).some((p) => p.y > g.y0 && p.x > g.x0 && p.x < g.x1);
+  const under = (r: Room) => at(r).some((p) => p.y > g.y0 && p.x > g.x0 && p.x < g.x1) || (!!g.box && boxUnder(subjectBox(shot, r, viewportH, viewportW), g));
   if (!under(room)) return room;
   // (the pan: up one pixel at a time while a station is under the glass and every station keeps KEEP_PX below the top; then, if one still is, a 2 % back-off about the middle and the pan
-  //  again from there, so the back-off is the least the two together need)
+  //  again from there, so the back-off is the least the two together need. The subject's box, where it keeps off the glass, keeps BOX_TOP_AIR of the room's height above it: it is never
+  //  panned out of the top of the room)
   const top = room.y + KEEP_PX, lowest = room.y + room.h / 2 - room.h * GLASS_PAN_MAX, up1 = (r: Room): Room => ({ ...r, y: r.y - 1 });
-  const pan = (r: Room): Room => { while (under(r) && r.y + r.h / 2 > lowest && at(up1(r)).every((p) => p.y >= top)) r = up1(r); return r; };
+  const boxTop = room.y + BOX_TOP_AIR * room.h;
+  const fits = (r: Room) => at(r).every((p) => p.y >= top) && (!g.box || subjectBox(shot, r, viewportH, viewportW).y0 >= boxTop);
+  const pan = (r: Room): Room => { while (under(r) && r.y + r.h / 2 > lowest && fits(up1(r))) r = up1(r); return r; };
   let out = pan(room);
+  if (g.box && under(out)) {
+    // (a wide screen: the least back-off, to a twentieth of a per cent, about the room's middle and panned again, so the subject gives up no more size than clearing the pill takes;
+    //  the 2 % steps below would give up to 2 % more)
+    const at2 = (f: number): Room => pan({ ...room, x: room.x + (room.w - room.w / f) / 2, y: room.y + (room.h - room.h / f) / 2, w: room.w / f, h: room.h / f });
+    let lo = 1, hi = 1.02;
+    while (under(at2(hi)) && hi < 4) { lo = hi; hi *= 1.02; }
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (under(at2(mid))) lo = mid; else hi = mid; }
+    return at2(hi);
+  }
   for (let i = 0; i < 70 && under(out); i++) {
     const cx = out.x + out.w / 2, cy = out.y + out.h / 2, w = out.w / 1.02, h = out.h / 1.02;
     out = pan({ ...out, x: cx - w / 2, y: cy - h / 2, w, h });

@@ -276,6 +276,7 @@ export function planLayout(
   const maxH: Record<Slot, number> = { words: 0, data: 0 };
   let bounds: Rect;
   const extra: Rect[] = [];
+  let wide = false;
 
   const alone = words && !data ? centredKind(words.id) : null;
   if (alone) {
@@ -393,7 +394,11 @@ export function planLayout(
     if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: Math.round(y1), w, h: wh2 } });
     if (data) placed.push({ id: data.id, slot: 'data', rect: { x, y: Math.round(y1 + wh2 + (words ? gap : 0)), w, h: dh2 } });
     bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: vp.h - talkTop(vp) };
-    extra.push(withKey(bar.rect, vp, keyReach, keyOn));
+    // THE FIGURE FILLS THE ROOM RIGHT OF THE CARDS (Mohammad, 4 Dec, "Figure fills the free room"; a 1913 x 1019 Mac, Variceal bleed 3): the pill and its lens key stand in that room's
+    // lower right corner, and as a blocker they cut the room to one of two rectangles, the column left of the pill (taken by every subject taller than about 1.4 wide) or the band above it, so
+    // the subject was centred 300 px left of the room's middle and the right 600 px stood empty. The room is the whole of it now; the pill and key are glass on it, as on a phone on its side,
+    // which the subject's box and every station keep off (glassWide: camera/room.ts glassRoom pans the picture up, then backs off, only as far as they need).
+    wide = true;
   }
 
   const blockers = placed.map((p) => p.rect).concat(strip ? [strip.rect] : [], extra);
@@ -403,7 +408,8 @@ export function planLayout(
   return { device, layout, sideways, cards: placed, strip, shut: false, docked, tucked, scrolled, scrollDy,
     free: sideways
       ? glassOf(largestFreeRect(bounds, blockers, GAP, aspect), withKey(bar.rect, vp, keyReach, keyOn))
-      : largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
+      : wide ? glassWide(largestFreeRect(bounds, blockers, GAP, aspect), withKey(bar.rect, vp, keyReach, keyOn))
+        : largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
     overflow, maxH, short, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
 }
 
@@ -414,6 +420,12 @@ export const GLASS_AIR = { above: 16, side: 40 } as const;
  *  and the camera pans the picture up only as far as a labelled station under them needs. */
 function glassOf(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number } } {
   return { ...free, glass: { x0: pk.x - GLASS_AIR.side, x1: pk.x + pk.w + GLASS_AIR.side, y0: pk.y - GLASS_AIR.above } };
+}
+/** A wide screen's room (a Mac, an iPad on its side) with its glass: the pill and the lens key beside it with the phone's air (GLASS_AIR), which the subject's box keeps off as well as the
+ *  stations (camera/room.ts glassRoom, `box`). */
+function glassWide(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number; box: true } } {
+  const r = glassOf(free, pk);
+  return { ...r, glass: { ...r.glass, box: true } };
 }
 /** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone);
  *  on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */

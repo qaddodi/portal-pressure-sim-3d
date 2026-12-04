@@ -59,8 +59,10 @@ test('a Mac beside a pair of cards: the lobule is over 760 px wide, not 511 (the
   const vp = SCREENS[4], needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
   const old = boundsPx(planLayout(vp, needs).free, vp), now = planLayout(vp, needs, 'words', 0, false, figureAspect('lobule', vp));
   const b = boundsPx(now.free, vp);
-  assert.ok(old.w < 0.7 * b.w && b.w / 2.24 * 2 > 760, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
-  assert.ok(b.h * 0.866 / 0.98 / 1 / now.free.h > 0.77, 'the hexagon is over 77 % of the free height');
+  // (since 4 Dec, "Figure fills the free room", a wide screen's room is the whole space right of the cards whatever the figure's shape: the plate's aspect gets the same room)
+  assert.ok(old.w <= b.w + 0.5 && b.w / 2.24 * 2 > 760, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
+  // (the free height above the pill: the room now runs down beside it, glass on the picture)
+  assert.ok(b.h * 0.866 / 0.98 / 1 / (now.pillKey.y - now.free.y) > 0.77, 'the hexagon is over 77 % of the free height');
 });
 
 test('every deck: each lobule slide and beat asks the planner for the lobule aspect (and only those)', async () => {
