@@ -60,6 +60,11 @@ export function baseHalf(tablet: boolean, H: number, R: number, vesselCard = fal
 export const fullOf = (tablet: boolean, H: number, R: number): number => (tablet ? Math.round(Math.min(1, (TABLET_FULL * H) / R) * R) : Math.round(R));
 /** The tallest Half may be: FULL_CLEAR under Full, never under the share Half already had. */
 export const halfCap = (half: number, full: number): number => Math.max(half, Math.round(full) - FULL_CLEAR);
+/** How far under Full Half stops when it grows for a picture a pane wants larger than its floor (Mohammad, 4 Dec 2026, his pick on "why are the scope and ascites cards always
+ *  full": "Half stops 100 px under Full"). A pane's least may still take Half up to halfCap (nothing clips); only the picture's want stops here, so Half and Full look like two stops. */
+export const WANT_CLEAR = 100;
+/** The tallest Half grows for a picture's want: WANT_CLEAR under Full, never under the share Half already had. */
+export const wantCap = (half: number, full: number): number => Math.max(half, Math.round(full) - WANT_CLEAR);
 
 /** The one rule: a sheet's Peek, Half and Full. Peek < Half <= Full <= the room. */
 export function sheetStops({ H, R, tablet, fit, vesselCard = false }: StopsIn): Stops {

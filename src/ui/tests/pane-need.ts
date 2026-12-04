@@ -7,7 +7,7 @@ import { stiffLayout, stiffNote } from '../charts/stiff/model.ts';
 import { wrapWords } from '../charts/trial/model.ts';
 import { measure } from '../charts/measure.ts';
 import { toolType } from '../charts/type.ts';
-import { halfCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
+import { halfCap, wantCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
 import type { Viewport, DeviceClass } from '../layout/device.ts';
 import type { PaneId } from './panes.ts';
 
@@ -139,16 +139,20 @@ export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, hal
   if (f.kind !== 'fixed') return { needH: 0, leastH: 0, noteAside: false, tight: false };
   const at = (note: boolean, tight: boolean): number => f.body({ ...i, note, tight });
   const wants = (note: boolean, tight: boolean): number => Math.max(at(note, tight), f.want?.({ ...i, note, tight }) ?? 0);
-  const cap = halfCap(half, R);
+  // (Half holds the pane's least up to its cap, but grows for a larger picture only to WANT_CLEAR under Full, so Half and Full stay clearly two stops: Mohammad, 4 Dec 2026)
+  const cap = halfCap(half, R), capW = wantCap(half, R);
   // (the steps in order; a pane with no rows to tighten, or no note, has that step to skip)
   const full = at(true, false), tight = at(true, true) < full, kept = tight ? at(true, true) : full;
   const steps: { note: boolean; tight: boolean }[] = [{ note: true, tight: false }];
   if (tight) steps.push({ note: true, tight: true });
   if (at(false, tight) < kept) steps.push({ note: false, tight });
-  for (const s of steps) if (headH + wants(s.note, s.tight) <= cap) return { needH: headH + wants(s.note, s.tight), leastH: headH + at(s.note, s.tight), noteAside: !s.note, tight: s.tight };
+  for (const s of steps) {
+    const least = headH + at(s.note, s.tight), want = headH + wants(s.note, s.tight);
+    if (least <= cap && want <= Math.max(capW, least)) return { needH: want, leastH: least, noteAside: !s.note, tight: s.tight };
+  }
   const last = steps[steps.length - 1]!;
   const leastH = headH + at(last.note, last.tight);
-  return { needH: Math.max(leastH, Math.min(cap, headH + wants(last.note, last.tight))), leastH, noteAside: !last.note, tight: last.tight };
+  return { needH: Math.max(leastH, Math.min(capW, headH + wants(last.note, last.tight))), leastH, noteAside: !last.note, tight: last.tight };
 }
 
 /** The Tests card's place with the open pane's least content held: the one composition TestsLayer and the tests read. A side card (no Half) is placed as it is.

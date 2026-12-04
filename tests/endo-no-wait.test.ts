@@ -31,7 +31,7 @@ test('the round picture never waits for the figure\'s scope, in either view', ()
 //     Pro Max's about 315 (173), with and without a case's bar; the least, and so any scroll, is unchanged; an upright iPad keeps its Half.
 test('a phone\'s Half gives the scope its room; nothing scrolls for it and an iPad keeps its Half', async () => {
   const { fitPlace, resolveNeed, scopeWant } = await import('../src/ui/tests/pane-need.ts');
-  const { testsPlace, HEAD_H, FULL_CLEAR } = await import('../src/ui/tests/place.ts');
+  const { testsPlace, HEAD_H, WANT_CLEAR } = await import('../src/ui/tests/place.ts');
   const { useCase, CASE_OFF } = await import('../src/ui/case/store.ts');
   const PHONES = [{ w: 402, h: 874 }, { w: 440, h: 956 }].map((s) => ({ vp: { ...s, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const }));
   for (const phase of ['off', 'stop'] as const) {
@@ -39,8 +39,10 @@ test('a phone\'s Half gives the scope its room; nothing scrolls for it and an iP
     for (const { vp, d } of PHONES) {
       const base = testsPlace(vp, d, { sheetSize: 0 }), got = fitPlace(vp, d, { sheetSize: 0 }, 'endoscopy', 'liver');
       const [half, full] = got.place.stops!;
-      assert.equal(half, Math.min(full - FULL_CLEAR, Math.max(base.stops![0], HEAD_H + 22 + 62 + 68 + scopeWant(vp.w) + 116)), `${phase} ${vp.w}: Half grows toward the full-width disc, to its cap`);
-      assert.ok(half > base.stops![0], `${phase} ${vp.w}: Half is taller than the share it had`);
+      assert.equal(half, Math.max(base.stops![0], Math.min(full - WANT_CLEAR, HEAD_H + 22 + 62 + 68 + scopeWant(vp.w) + 116)), `${phase} ${vp.w}: Half grows toward the full-width disc, to WANT_CLEAR under Full`);
+      assert.ok(half >= base.stops![0], `${phase} ${vp.w}: Half is never under the share it had`);
+      // (Mohammad, 4 Dec 2026: "Half stops 100 px under Full": the scope's Half and Full are clearly two stops)
+      assert.ok(full - half >= WANT_CLEAR || half === base.stops![0], `${phase} ${vp.w}: Half stands at least ${WANT_CLEAR} px under Full (${half} / ${full})`);
       assert.equal(got.scrollMin, 0, 'nothing scrolls');
       const { leastH } = resolveNeed('endoscopy', { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H);
       assert.equal(leastH, HEAD_H + 22 + 62 + 68 + 100 + 116, 'the least is the disc at its floor');

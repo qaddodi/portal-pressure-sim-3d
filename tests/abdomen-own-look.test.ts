@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fitPlace, paneNeed, abBellyWant, NEEDS, AROUND } from '../src/ui/tests/pane-need.ts';
-import { HEAD_H, SIDE_MAX_H } from '../src/ui/tests/place.ts';
+import { HEAD_H, SIDE_MAX_H, WANT_CLEAR } from '../src/ui/tests/place.ts';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
 import { INSTRUMENTS, instrumentPrefixOf } from '../scripts/css-ratchets.mjs';
 
@@ -116,7 +116,7 @@ const PHONES = [
 ];
 const PHASES = ['off', 'stop', 'travel', 'left'] as const;
 
-test('every phone the code runs on holds the pane with no scrolling at Half and Full in every phase of a case, by the sheet\'s steps, taken to keep the belly at its size; the Pro Max keeps the small lines', () => {
+test('every phone the code runs on holds the pane with no scrolling at Half and Full in every phase of a case, by the sheet\'s steps, taken to keep the belly at its size; Half stays clear of Full', () => {
   for (const phase of PHASES) {
     useCase.setState({ ...CASE_OFF, phase });
     for (const p of PHONES) {
@@ -129,20 +129,19 @@ test('every phone the code runs on holds the pane with no scrolling at Half and 
         // (a line steps aside only after the rows have tightened)
         assert.ok(!f.noteAside || f.tight, `${tag}: the rows tighten first`);
       }
-      if (p.w === 440 && p.top === 62) assert.equal(fitPlace(vp, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver').noteAside, false, `${tag}: the Pro Max keeps the lines`);
+      // (Mohammad, 4 Dec 2026, "Half stops 100 px under Full": the belly's want never takes Half nearer Full; only the pane's least may)
+      const h0 = fitPlace(vp, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver'), [half, full] = h0.place.stops!;
+      const least = HEAD_H + paneNeed('abdomen', { w: p.w, h: p.h, organ: 'liver', note: !h0.noteAside, tight: h0.tight });
+      assert.ok(full - half >= WANT_CLEAR || half === least, `${tag}: Half ${half} is ${WANT_CLEAR} px under Full ${full}, or the pane's least`);
     }
   }
-  // with no case every phone 390 px or wider holds the belly at its size beside the dial at Half and Full, by the steps (the Pro's rows tighten; the 393's lines step aside too) and Half grown to it
+  // with no case every phone 390 px or wider holds the belly at its size beside the dial at Full, by the steps; at Half where Half, 100 px under Full, has the room (the Pro Max)
   useCase.setState({ ...CASE_OFF, phase: 'off' });
   for (const p of PHONES) for (const sheetSize of [0, 1] as const) {
+    if (sheetSize === 0 && p.w < 440) continue;
     const f = fitPlace({ w: p.w, h: p.h, safe: { top: p.top, right: 0, bottom: p.bottom, left: 0 } }, 'phone-portrait', { sheetSize }, 'abdomen', 'liver');
     const rows = paneNeed('abdomen', { w: p.w, h: p.h, organ: 'liver', note: !f.noteAside, tight: f.tight }) - 96;
     assert.ok(f.place.rect.h - HEAD_H - rows >= abBellyWant(p.w), `${p.w}x${p.h}/${p.top} size ${sheetSize}: the belly at ${abBellyWant(p.w)} px`);
-  }
-  // the Pro Max and the 430 hold it as built at Half; the 390x844 with no bars too
-  for (const p of PHONES.filter((q) => q.w >= 430 || q.top === 0)) {
-    const f = fitPlace({ w: p.w, h: p.h, safe: { top: p.top, right: 0, bottom: p.bottom, left: 0 } }, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver');
-    assert.deepEqual([f.tight, f.noteAside], [false, false], `${p.w}x${p.h}: as built`);
   }
   // the steps' sums: tight (rows at 44, the Diuretics doses still on two lines, 8 px gaps), then the lines aside (four rows of 44)
   assert.equal(paneNeed('abdomen', { w: 402, h: 874, organ: 'liver', note: true, tight: true }), AROUND.pad + 96 + 16 + 48 + 3 * 44 + 57 + 44 + 3 * 8);
@@ -155,7 +154,7 @@ test('an upright iPad holds the pane at Half with its wider steps (the screen\'s
     for (const [w, h] of [[820, 1180], [1024, 1366]] as const) {
       const f = fitPlace({ w, h, safe: { top: 24, right: 0, bottom: 20, left: 0 } }, 'tablet-portrait', { sheetSize: 0 }, 'abdomen', 'liver');
       assert.equal(paneNeed('abdomen', { w, h, organ: 'liver', note: true }), AROUND.pad + 96 + 32 + 48 + 4 * 54 + 44 + 3 * 12);
-      assert.ok(HEAD_H + paneNeed('abdomen', { w, h, organ: 'liver', note: true }) <= f.place.rect.h && f.scrollMin === 0 && !f.tight, `${phase} ${w}x${h}: Half ${f.place.rect.h}`);
+      assert.ok(HEAD_H + paneNeed('abdomen', { w, h, organ: 'liver', note: true }) <= f.place.rect.h && f.scrollMin === 0, `${phase} ${w}x${h}: Half ${f.place.rect.h}`);
     }
   }
   useCase.setState({ ...CASE_OFF, phase: 'off' });

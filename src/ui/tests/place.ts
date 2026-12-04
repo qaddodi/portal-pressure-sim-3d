@@ -24,7 +24,7 @@ export const RAIL_W = 54, SIDEWAYS_GAP = 8;
 // The sheet's stops are every phone panel's (menu unification, stage 3: surface/sheet-stops.ts, the one function): Half a share of the screen (2D's 520 px at most, held under
 // HALF_SHARE of it; an upright tablet 45 %) grown to hold the open pane's least, never within FULL_CLEAR of Full; Full the room (a tablet 62 % of the screen); Peek the head row,
 // tabs and grab bar (owner, 20 Nov). They were this file's own until 27 Nov and are the same to the pixel (tests/sheet-detents.test.ts, tests/fixtures/tests-sheet-stops.json).
-export { HALF_PX as TESTS_HALF_PX, PEEK_H, HALF_SHARE, FULL_CLEAR, halfCap } from '../surface/sheet-stops.ts';
+export { HALF_PX as TESTS_HALF_PX, PEEK_H, HALF_SHARE, FULL_CLEAR, halfCap, WANT_CLEAR, wantCap } from '../surface/sheet-stops.ts';
 /** Half and Full of the Tests sheet: the one function, for a pane that flexes to the sheet with `needH` (the head and the pane's least body, pane-need.ts) as its least. */
 export function sheetStops(device: DeviceClass, H: number, R: number, vesselCard = false, needH = 0): [number, number] {
   const s = oneStops({ H, R, tablet: device === 'tablet-portrait', fit: { kind: 'flex', least: needH }, vesselCard });
