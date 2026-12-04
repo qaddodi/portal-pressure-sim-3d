@@ -8,7 +8,7 @@
 import { measure } from '../charts/measure.ts';
 import { pen, type Frame, type Shape } from '../charts/scene.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
-import type { Chapter, Tone } from '../timeline/story.ts';
+import { toneTok, type Chapter, type Tone } from '../timeline/story.ts';
 import { stripAxis } from '../timeline/strip.ts';
 import { nearestStop } from './stops.ts';
 import type { Stop } from './types.ts';
@@ -80,6 +80,9 @@ export function stripNames(inp: Pick<CaseStripIn, 'keyDays' | 'full' | 'stops' |
 /** the chapter a day is in (the last that starts on or before it) */
 export const chapterAt = (chapters: readonly { from: number }[], day: number): number => { let k = 0; chapters.forEach((c, i) => { if (day >= c.from) k = i; }); return k; };
 
+/** A stop's notch width: 2 px, 3 px for a danger moment (its shape cue beside its colour). */
+export const notchW = (t: Tone): number => (t === 'danger' ? 3 : 2);
+
 export function caseStripScene(inp: CaseStripIn, c: ChartCtx): Frame {
   const W = c.w, H = inp.h, shapes: Shape[] = [];
   const cur = inp.stops[inp.at], chNow = chapterAt(inp.chapters, cur?.day ?? inp.full[0]);
@@ -96,11 +99,11 @@ export function caseStripScene(inp: CaseStripIn, c: ChartCtx): Frame {
     shapes.push({ k: 'rect', x: xa, y: ry - RAIL / 2, w: Math.max(1, xb - xa), h: RAIL, r: RAIL / 2, fill: faint, key: `r${i}` });
   });
   if (!named.length) shapes.push({ k: 'rect', x: PAD, y: ry - RAIL / 2, w: W - 2 * PAD, h: RAIL, r: RAIL / 2, fill: faint, key: 'r0' });
-  // a notch at each stop, in its moment's colour; the stop the case is at, taller
-  const toneCol = (t: Tone) => (t === 'danger' ? c.pal.tok('danger') : t === 'ok' ? c.pal.tok('ok') : t === 'change' ? c.pal.tok('accent') : t === 'caution' ? c.pal.tok('caution') : t3);
+  // a notch at each stop, in its moment's colour; the stop the case is at, taller; a danger moment's notch is wider too, so the colour is never the only cue (HUMANIZED s4, C-06 4 Dec)
+  const toneCol = (t: Tone) => c.pal.tok(toneTok(t));
   inp.stops.forEach((st, i) => {
-    const x = X(st.day) + dayShift(inp.stops, i), n = i === inp.at ? NOTCH + 4 : NOTCH;
-    shapes.push({ k: 'rect', x: x - 1, y: ry - n / 2, w: 2, h: n, r: 1, fill: c.pal.alpha(toneCol(st.tone), i === inp.at ? 1 : 0.8), key: `s${i}` });
+    const x = X(st.day) + dayShift(inp.stops, i), n = i === inp.at ? NOTCH + 4 : NOTCH, nw = notchW(st.tone);
+    shapes.push({ k: 'rect', x: x - nw / 2, y: ry - n / 2, w: nw, h: n, r: nw / 2, fill: c.pal.alpha(toneCol(st.tone), i === inp.at ? 1 : 0.8), key: `s${i}` });
   });
   // the stops' names over the rail (not on a phone: too many for its width)
   if (inp.names) {

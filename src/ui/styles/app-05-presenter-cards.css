@@ -472,10 +472,8 @@
 :where(:root[data-layout="phone-side"]) .pz-outline ol li { padding: .3em 0; }
 :where(:root[data-layout="phone-side"]) .pz-outline ul li { padding: .3em 0; }
 :where(:root[data-layout="phone-side"]) .pz-outline :is(ol, ul) { line-height: 1.3; }
-.app.pz-hi .pzt-r { align-self: center; padding: .22em .7em; border-radius: var(--r-pill); background: var(--text-2); color: var(--surface); transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease); }
-.app.pz-hi .pz-tile[data-rate="hi"] .pzt-r { background: var(--danger); color: var(--stage-bg); }
-.app.pz-hi .pz-tile[data-rate="mid"] .pzt-r { background: var(--caution); color: var(--on-caution); }
-.app.pz-hi .pz-tile:is([data-rate="ok"], [data-rate="lo"]) .pzt-r { background: var(--ok); color: var(--stage-bg); }
+/* (the rating word of the tile the figure shows: its look, plain words in its rating ink, is humanized.css's; the filled badge's colours were dead under that layer, C-16) */
+.app.pz-hi .pzt-r { align-self: center; padding-block: .22em; transition: color var(--d-small) var(--ease); }
 .app.pz-hi .pz-tile[data-rate="mid"] .pzt-v { color: var(--caution-ink); }
 .app.pz-hi .pz-shade { filter: brightness(.9); }
 /* The pressure route runs from portal (magenta) to systemic (blue), as the vessels do on the figure. Each level of

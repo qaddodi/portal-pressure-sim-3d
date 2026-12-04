@@ -58,13 +58,13 @@
 .ac-state:empty { display: none; }
 /* "Hepatofugal" and "Reversed flow" in the header keep the figure's reversed-flow orange, not the danger red (Mohammad, 25 Nov 2026: "orange is good") */
 .st-word.rev { color: color-mix(in srgb, var(--flow-reversed) 85%, var(--text)); }
-.st-word.bad { color: var(--danger); } .st-word.warn { color: var(--caution); }
+.st-word.bad { color: var(--danger-ink); } .st-word.warn { color: var(--caution-ink); }
 /* the bar: the pressure where the blood comes in and where it leaves, a track in the pressure colours between, and the drop above */
 .ac-sp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 4px; }
 .ac-el { font-size: var(--t-cap); color: var(--text-3); height: 15px; line-height: 15px; letter-spacing: 0; } .ac-el.r { text-align: right; }
 .ac-dv { font-size: var(--t-lab); line-height: 15px; color: var(--text-2); font-weight: 500; text-align: center; white-space: nowrap; }
 .ac-dv b { font-weight: 600; color: var(--text); }
-.ac-dv .ac-cut.ok { color: var(--ok); } .ac-dv .ac-cut.caution { color: var(--caution); } .ac-dv .ac-cut.danger { color: var(--danger); }
+.ac-dv .ac-cut.ok { color: var(--ok-ink); } .ac-dv .ac-cut.caution { color: var(--caution-ink); } .ac-dv .ac-cut.danger { color: var(--danger-ink); }
 .ac-pa, .ac-pb { display: block; font-size: var(--t-val); font-weight: 500; line-height: 1; letter-spacing: var(--ls-tight); white-space: nowrap; font-variant-numeric: tabular-nums; } .ac-pb { text-align: right; }
 .ac-pb u { text-decoration: none; font-size: var(--t-cap); color: var(--text-3); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
 .ac-track { position: relative; height: 8px; min-width: 18px; overflow: hidden; border-radius: 3px 0 0 3px; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%); }
@@ -111,7 +111,7 @@
 .ac-btn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 4px 0; border: 0; background: none; color: var(--accent); font: 500 var(--t-lab) / 1.2 var(--ui); white-space: nowrap; transition: scale var(--d-flip) var(--ease-arrive); }
 .ac-btn:active { scale: 0.96; }
 .ac-btn .ac-ic { width: var(--ic-m); height: var(--ic-m); color: currentColor; }
-.ac-btn.danger { color: var(--danger); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
+.ac-btn.danger { color: var(--danger-ink); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
 /* The card's actions (Remove, Doppler, Shunt, IR…) are one row of equal columns on every card, side or sheet, each icon attached to its word and centred in its column. A column is never narrower than its icon and word
    (min-width: max-content), so when they do not fit one row the last wrap to the next line instead of printing over each other (the Mac's TIPS card, 22 Nov 2026). The row outranks the 2D stent rule's fixed grid
    (app-06-plate.css `.ac-panel:has(> .tv) + .ac-as`, columns that could shrink below their words). */

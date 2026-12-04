@@ -575,20 +575,7 @@ button.finding { cursor: pointer; }
    Battery saver, a card's first frames) writes the same value beside its hairline, so the frame the GPU takes over changes nothing. The callouts keep none
    (below). It replaced "no drop" (his 2 Nov "no shadow bleeds", 13 Nov "same glass"). The GPU draws every glass with these three (glass-gl.js, whatever an element declares) and the page's own border and shadow are taken off
    while it does ([data-gl="edge"], below). Only the system's Reduce transparency keeps its solid fills (an accessibility setting, kept). */
-/* A lobule label or zone name fades in where it comes and out where it goes (lobule-zoom.js fadeIn, fadeOut), never pops (P15). */
-.lz-zone { transition: opacity var(--d-surface) var(--ease); animation: lz-in var(--d-small) var(--ease); }
-@keyframes lz-in { from { opacity: 0; } }   /* (going, it fades on the quicker clock; opacity is first in every list) */
-@media (prefers-reduced-motion: reduce) { .lz-zone { transition-property: opacity; } }   /* (lz-in is a fade: kept) */   /* (placed by translate: lobule-zoom.js put) */
 /* Station cards: the anatomy's label style, as buttons that open the station's card */   /* labels of a hidden or still-diving lobule view are not clickable */   /* (a tapped label's own line, label-explain.js) */   /* (as Anatomy: a hover changes the name's ink only; a focus or selection also takes the accent outline, .lb.node.sel.inline .lb-bg) */
-/* Zone names: no chip, just letters in the band, as the organs are named (small capitals on a soft halo). */
-.lz-zone { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; white-space: nowrap; line-height: 1.15;
-  font: var(--caps-w) calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)) var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: color-mix(in srgb, var(--zc) 55%, var(--text));   /* (the zone's colour, deepened: the pure purple read 2.4:1 on its own pill over the central vein) */
-  --hw: max(1.25px, calc(2px * var(--label-k, 1)));
-  -webkit-text-stroke: calc(var(--hw) * 2) var(--cap-outline); paint-order: stroke fill; stroke-linejoin: round; text-shadow: none; }
-:root[data-theme="dark"] .lz-zone b { font-weight: 600; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .lz-zone b { font-weight: 600; } }   /* (the System-dark twin: LOOK-11) */
-.lz-zone span { font-size: calc(var(--t-cap) * var(--label-scale, 1) * var(--zk, 1)); font-weight: 600; letter-spacing: var(--caps-ls); opacity: .9; }
-.lz-zone.z1 { --zc: var(--zone-1); } .lz-zone.z2 { --zc: var(--zone-2); } .lz-zone.z3 { --zc: var(--zone-3); }
 .stage-view.in-lobule #labels, .stage-view.in-lobule:not(.lz-shared) #veins, .stage-view.in-lobule #overlay { visibility: hidden; }
 /* Phone: snugger cards (labels keep the one size every screen uses) */
 @media (max-width: 720px) {

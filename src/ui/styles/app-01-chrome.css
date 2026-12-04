@@ -402,8 +402,7 @@ html:root .lens-btn[data-plain]::before { display: none; }
 /* A reading not in yet (before the first frame) is blank, never a dash with a unit after it. */
 .metric .v:has(> .val:empty) > .unit { visibility: hidden; }
 .vital b:empty, .metric .val:empty { min-width: var(--vr, 0px); }
-.metric .cmp { font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; transition: none; }   /* (up, down and same trade colours as the change crosses zero) */
-.metric .cmp.up { color: var(--danger-ink); } .metric .cmp.down { color: var(--accent-ink); } .metric .cmp.same { color: var(--text-3); font-weight: 500; }
+.metric .cmp { font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; transition: none; }
 .vital { display: flex; align-items: baseline; gap: 4px; border: 0; background: none; padding: 1px 0; font-size: var(--t-cap); color: var(--text-3); cursor: pointer; text-align: left; white-space: nowrap; }
 div.vital { cursor: default; }
 .vital span { min-width: 22px; }

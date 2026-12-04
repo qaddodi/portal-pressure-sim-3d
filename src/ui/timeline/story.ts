@@ -27,6 +27,9 @@ export interface StoryEntry extends StoryEntryIn {
 }
 
 export type Tone = 'change' | 'danger' | 'ok' | 'caution' | 'info';
+/** The chart token a moment's tone is drawn in, on every chart that marks moments (the case bar, History's strip, a history's course): a change is ink, as time and progress are
+ *  (colour roles round 2, 3 Dec; C-07 4 Dec), a rating keeps its status colour, the rest the second ink. One place, so no chart paints a change in the accent again. */
+export const toneTok = (t: Tone): 'text' | 'danger' | 'ok' | 'caution' | 'text-3' => (t === 'change' ? 'text' : t === 'danger' || t === 'ok' || t === 'caution' ? t : 'text-3');
 /** A line of a card or of a quiet run. `times`: the same event again in the run, said once. */
 export interface Item { i: number; day: number; title: string; also: string[]; detail: string; tone: Tone; go: boolean; times: number; lastDay: number; /** the moment, stay days */ at?: number }
 /** A reading before and after a change ("PPG 18.2 → 9.6 mmHg"), or on the day (`a` absent). Shunt in %, the rest in mmHg or L. */

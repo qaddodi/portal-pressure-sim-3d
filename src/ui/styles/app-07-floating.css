@@ -573,11 +573,9 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (max-width: 720px) {   /* (the lymph a second-tier reading, so the tract's pair fits beside its corner) */
 }
 /* Dark lobule labels: white names, values, units and zones on the anatomy's dark outline. */
-:root[data-theme="dark"] .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d, .lz-zone) { color: var(--white); }
-:root[data-theme="dark"] .lz-zone span { opacity: 1; }
+:root[data-theme="dark"] .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d) { color: var(--white); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="soft"]) .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d, .lz-zone) { color: var(--white); }
-  :root:not([data-theme="light"]):not([data-theme="soft"]) .lz-zone span { opacity: 1; }
+  :root:not([data-theme="light"]):not([data-theme="soft"]) .lz :is(.lz-lab, .lz-lab .n, .lz-lab .v, .lz-lab .v b, .lz-lab small, .lz-lab .d) { color: var(--white); }
 }
 /* Phone: the lobule keeps the zoom controls where the anatomy view has them. */
 @media (max-width: 720px) {

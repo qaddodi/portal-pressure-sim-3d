@@ -23,6 +23,8 @@ export const PLOT = {
       [{ host: 'curve', cut: true, rate: 'mid' }, { stroke: mix('srgb', tok('caution'), 85, tok('text')) }],   // (7214 .pz-curve: the amber cut-off a little darker, 3:1 on the light card)
       [{ host: FITTED, cut: false }, { stroke: mix('srgb', tok('border-strong'), 70, 'transparent') }],   // (7607)
       [{ layout: ROW, in: 'cell' }, { width: max(px(1), em(0.075)) }],
+      // (a high cut-off is heavier than an amber one, so the rating is told by the line's weight as well as its colour: HUMANIZED s4, C-06 4 Dec, colour-blind viewers)
+      [{ cut: true, rate: 'hi' }, { width: max(px(2.25), em(0.15)) }],
     ],
   },
   // 2959 .ptk-grid text, 6178 (.pz-talk: 1em), 7122 (.pz-prof: 1em)

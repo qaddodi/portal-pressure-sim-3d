@@ -215,7 +215,7 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 .vdock .stage-bar.bottom { height: auto; min-height: 60px; }
 .vdock .timeline { height: auto; }
 
-/* Time-lapse mode: the play control turns amber so it is obvious the clock is averaged, not beat-by-beat. */
+/* Time-lapse mode: the play control takes an ink tint and ring so it is obvious the clock is averaged, not beat-by-beat (time is ink: colour roles round 2). */
 .tl-split .ib.play.lapse { background: color-mix(in srgb, var(--lapse) 22%, var(--surface)); color: var(--lapse-ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lapse) 70%, transparent); }
 .tl-split .tl-speed.lapse { color: var(--lapse-ink); font-weight: 600; }
 .tl-split .tl-speed { white-space: nowrap; }

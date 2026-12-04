@@ -5,6 +5,7 @@ import { pen, type Frame, type Shape } from '../charts/scene.ts';
 import { withAlpha } from '../charts/colour.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
 import type { HistoryMeta } from './types.ts';
+import { toneTok } from '../timeline/story.ts';
 
 const FS = 12, ROW = 16, PLOT = 52, PAD = 4;
 
@@ -22,7 +23,7 @@ export function courseScene(h: HistoryMeta, c: ChartCtx): Frame {
   }
   const nRows = Math.max(1, rows.length), top = nRows * ROW + 4, H = top + PLOT + 6, base = top + PLOT;
   const y = (v: number) => base - (Math.max(0, Math.min(h.max, v)) / h.max) * PLOT;
-  const ink = (t: HistoryMeta['marks'][number]['tone']) => c.pal.tok(t === 'danger' ? 'danger' : t === 'ok' ? 'ok' : t === 'caution' ? 'caution' : t === 'change' ? 'accent' : 'text-2');
+  const ink = (t: HistoryMeta['marks'][number]['tone']) => c.pal.tok(t === 'info' ? 'text-2' : toneTok(t));
   shapes.push({ k: 'line', x1: PAD, y1: base, x2: W - PAD, y2: base, pen: pen(c.pal.tok('grid'), 1) });
   for (const p of placed) {
     const col = ink(p.m.tone), lx = x(p.m.day);

@@ -35,10 +35,9 @@ button.rp-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -
 .rp-row[data-sev="caution"] .rp-w { color: var(--caution-ink); }
 .rp-row[data-sev="danger"] .rp-w { color: var(--danger-ink); }
 .rp-row[data-sev="critical"] .rp-w { color: var(--critical-ink); }
-/* (while a moment is pinned: the change from then in place of the word; up, down and same trade colours as the change lines do) */
+/* (while a moment is pinned: the change from then in place of the word; a change is ink, its sign tells the way (colour roles round 2), and "same" is lighter) */
 .rp-cmp { margin-left: var(--sp-2); font: 600 var(--rp-cap) / 1 var(--font-ui); color: var(--text-3); }
-.rp-cmp[data-dir="up"] { color: var(--danger-ink); }
-.rp-cmp[data-dir="down"] { color: var(--accent-ink); }
+.rp-cmp:is([data-dir="up"], [data-dir="down"]) { color: var(--text); }
 .rp-cmp[data-dir="same"] { font-weight: 500; }
 /* (a reading that crosses into a worse band flashes once: a tinted layer of its own under the words, fading by its opacity; two names so a second flash restarts with no reflow) */
 .rp-row[data-sev="ok"] { --rp-sev: var(--ok); }
