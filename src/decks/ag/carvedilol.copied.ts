@@ -451,7 +451,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a bleed, carvedilol and EVL go together",
    "line": "The bleeding source was esophageal varices. Baveno VIII makes carvedilol with endoscopic variceal ligation (EVL) first-line, even if she took carvedilol before. Three sessions shrink the varices to {varix}.",
-   "caveat": "Her systolic pressure is borderline after the bleed; she stays on carvedilol because only a persistent systolic {fact:carvedilol.hold.sbp} holds it, so the dose stays low while her pressure is watched.",
+   "caveat": "Her systolic pressure is borderline. Only a persistent systolic {fact:carvedilol.hold.sbp} holds carvedilol, so she stays on a low dose.",
    "notes": "Source: Baveno VIII 4.8, 4.10; AASLD 2024. This rebleeding prevention is a strong recommendation (4.8). Her ascites is a second decompensating event, so the chart also lights that TIPS and liver transplant may be considered (4.10, weak). EVL obliterates the varix and carvedilol lowers the portal pressure that refills it. A patient who cannot receive one of the two continues the other (4.9).",
    "ask": [
     "A woman on carvedilol bleeds from esophageal varices. Do you stop the carvedilol?",

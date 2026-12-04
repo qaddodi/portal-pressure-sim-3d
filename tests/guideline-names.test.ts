@@ -54,7 +54,9 @@ test('the two stiffness slides that set AASLD against Baveno VIII are Baveno VII
   const a = st.find((s) => s.id === 'aasld')!, c = st.find((s) => s.id === 'a3')!;
   assert.equal(a.tool?.of, 'first-visit');
   assert.ok(a.line.includes('Baveno VIII'));
-  assert.deepEqual(c.sides!.map((s) => s.who), ['Baveno VIII', 'What decides it']);
+  // (4 Dec 2026, his "abbreviated a lot more": one short Baveno VIII line a column, no column named for another guideline; tests/teach-card-room.test.ts)
+  assert.deepEqual(c.sides!.map((s) => s.who), ['Rules CSPH in', 'Otherwise']);
+  assert.ok(!c.sides!.some((s) => /AASLD|EASL/.test(s.who)));
 });
 
 // Owner ruling C6 (27 Nov 2026) made the pre-emptive TIPS criterion ">20 mmHg" on the advice of an earlier external review. It was reversed on 2 Dec 2026 (review finding F-14): Baveno VIII
