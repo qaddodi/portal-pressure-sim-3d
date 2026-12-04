@@ -464,7 +464,8 @@ const DECK_DATA: CopiedDeck = {
    "params": {
     "drugs": {
      "carvedilol": true
-    }
+    },
+    "nsbbGain": 0.8
    },
    "ripple": true,
    "cam": "portal",
