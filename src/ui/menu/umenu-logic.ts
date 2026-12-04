@@ -2,6 +2,7 @@
 // @ts-ignore the pinned engine copy is plain JS
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgAtTarget } from '../../engine/hv-flag.ts';
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
+import { spanRate } from '../charts/profile/layout.generated.js';
 import { fmt } from '../tests/copied/num.copied.js';
 
 /** menu.js GROUP_WHERE: the words beside a patient group's name. */
@@ -42,8 +43,10 @@ export interface Chip { cls: string; title: string; word: string; value: string 
 /** menu.js shownOf: a value as it prints, as a number, so the colour answers the figure on the chip. */
 export const shownOf = (v: number, d = 1): number => (Number.isFinite(v) ? +v.toFixed(d) + 0 : v);
 type Cuts = { sevOfCuts(c: unknown, v: number): 'ok' | 'caution' | 'danger'; HVPG_CUTS: unknown; PPG_CUTS: unknown };
-/** menu.js sev: the standing cut-offs (HVPG amber 5, red 10; PPG amber 6, red 12, from the engine's one table) as the chip classes ok, low, high. */
+/** menu.js sev: the standing cut-offs (HVPG amber 5, red 10, from the engine's one table) as the chip classes ok, low, high. */
 const sev = (c: unknown, v: number): 'ok' | 'low' | 'high' => ({ ok: 'ok', caution: 'low', danger: 'high' } as const)[(cuts as Cuts).sevOfCuts(c, v)];
+type SpanRate = (key: string, name: string, v: number, hvpg: number | null) => 'ok' | 'mid' | 'hi';
+const CHIP_OF_RATE = { ok: 'ok', mid: 'low', hi: 'high' } as const;
 const one = (v: number) => fmt(v, 1) as string;   // (one decimal, as the tiles and the bar print the same gradients: "17.2", never "17")
 
 /** The chips under a patient's curve: HVPG, PPG (when the snapshot has one), PV, and Hepatofugal when the portal flow runs away from the liver. */
@@ -57,7 +60,11 @@ export function chipsOf(s: Snap, hvBlocked = false): Chip[] {
   const out: Chip[] = stent ? [] : [hv];
   const ppg = s.fp?.ppg;
   if (stent && ppg != null) out.push({ cls: 'hp-chip ' + (psgAtTarget(ppg) ? 'ok' : 'high'), title: PSG.name, word: `${PSG.short} `, value: one(ppg) });
-  else if (ppg != null) out.push({ cls: 'hp-chip ' + sev((cuts as Cuts).PPG_CUTS, shownOf(ppg)), title: 'Portal pressure gradient (portal vein − IVC)', word: 'PPG ', value: one(ppg) });
+  // (the PPG is rated as the pressure chart rates its bracket, spanRate: amber past 6, never red on its own (its 12 is the post-TIPS target only,
+  // ruling Q11 A), and red beside an HVPG chip in CSPH, so the two chips agree (Mohammad, 3 Dec 2026, 8:44 PM, pick 1, docs/approved/tests-pressure-chart.md))
+  else if (ppg != null) out.push({
+    cls: 'hp-chip ' + CHIP_OF_RATE[(spanRate as SpanRate)('ppg', 'PPG', shownOf(ppg), hvBlocked ? null : shownOf(s.hvpg))],
+    title: 'Portal pressure gradient (portal vein − IVC)', word: 'PPG ', value: one(ppg) });
   out.push({ cls: 'hp-chip', title: 'Portal vein pressure', word: 'PV ', value: fmt(s.pv, 1) as string });
   if (s.pvFlow < -0.05) out.push({ cls: 'hp-chip rev', title: 'Portal flow is reversed, away from the liver', word: 'Hepatofugal', value: '' });
   return out;

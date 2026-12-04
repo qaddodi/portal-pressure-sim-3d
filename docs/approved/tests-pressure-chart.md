@@ -15,6 +15,7 @@ Reference pictures: `tests-pressure-chart-mac.png` and `tests-pressure-chart-iph
 - Round 12 (4:04 PM): "B2 is good but you wanna mock few variations first". Picked (4:13 PM): "V1".
 - Clinical ruling Q11 (5:52 PM, review 2026-12-03-twelve-prong RULINGS.md): A. "The line shows only after a stent, labelled as the post-TIPS target (<12, Baveno VII 1.23). Never called a cut-off elsewhere."
 - 8:44 PM, on Portal day slide 4 (PPG 13.1 amber beside HVPG 11.2 red): "Why is PPG yello not red? It's pretty high"; picked "1": the PPG bracket turns red when the HVPG shows CSPH (10 or more), so both brackets agree.
+  Everywhere (4 Dec, holistic rule): the patient menu's PPG chip reads the same rule (`spanRate`, umenu-logic.ts chipsOf), red beside an HVPG chip in CSPH, amber past 6 otherwise, never red on its own (Q11).
 
 ## Traits
 - **The chart is the slide card's Gut to Heart chart** (`src/ui/charts/profile/`, its sheet `gut-to-heart.md`): eight stations with whole numbers, PRE / INTRA / POST zones, the
