@@ -9,7 +9,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import { LS, type Vp } from './type.ts';
 import { hvpgSev } from '../../ui/cuts.ts';
 import {
-  tagType, tagSize, placePills, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
+  tagType, tagSize, placePills, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
   type Band, type Measure, type Pt, type Reading, type Side, type SumGeom, type TagType, type Tone,
 } from './cath.ts';
 
@@ -41,6 +41,8 @@ export interface CathIn {
   tones?: { f: Tone; w: Tone };
   /** The result stack stands midway between the two points (2D `mid`: the EUS-PPG's). */
   mid?: boolean;
+  /** The vessels on the canvas (course and half width): a reading's tag stands clear of their walls (vessel-lines.ts vesselBands). Absent: only the cards and the stage's edge. */
+  bands?: readonly VesselBand[];
 }
 
 /** The cards a catheter state shows (hvpg-proc.js): the free reading at the tip; the wedged reading ahead of it with the free one kept where it was taken;
@@ -173,7 +175,7 @@ export class CathShow {
         const r = id === 'f' ? rf : rw, p = id === 'f' ? inp.tip! : inp.ahead!, sz = tagSize(t, blocked ? { ...r, kicker: BLOCKED_SAYS.then } : r, inp.measure);   // (a blocked vein's tag is sized for its longer words, so the one crosses over to the other in place)
         return { id, x: p[0], y: p[1], w: sz.w, h: sz.h, prefer: id === 'f', was: this.sides.get(id) ?? null };
       });
-      const out = placePills(items, inp.band, inp.blockers);
+      const out = placePills(items, inp.band, inp.blockers, inp.bands);
       for (const o of out) {
         const it = items.find((i) => i.id === o.id)!, id = o.id as PillId, r = id === 'f' ? rf : rw;
         this.sides.set(id, o.side);

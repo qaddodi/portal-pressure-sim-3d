@@ -105,7 +105,7 @@ const shiftBox = (b: Box, dx: number): Box => ({ x0: b.x0 - dx, y0: b.y0, x1: b.
 /** The two readings' places, together (cath-pill.js placePillsInto, the 2D app's own): above or below their points and slid sideways so neither stands on a
  *  card, the stage's edge or the other. A reading keeps its place while it stays clear (cath-pill.js pillsClear), and only then; the tag is kept in the band
  *  with its leader on the point (stage-cath.js cathLabels). */
-export function placePills(items: readonly PillIn[], band: Band, blockers: readonly Box[]): PillOut[] {
+export function placePills(items: readonly PillIn[], band: Band, blockers: readonly Box[], bands: readonly VesselBand[] = []): PillOut[] {
   if (!items.length) return [];
   const W = band.x1 - band.x0, top = band.y0 + C.BAND.top, lim = band.y1 - C.BAND.bottom;
   const recs = items.map((i) => ({ x: i.x - band.x0, y: i.y, w: i.w, h: i.h, prefer: i.prefer, was: i.was }));
@@ -113,17 +113,61 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
   const sides: Side[] = recs.map(() => ({ above: true, dx: 0 }));
   if (items.some((i) => !i.was) || !pillsClear(q)) placePillsInto(q, sides);
   else items.forEach((i, n) => { sides[n].above = i.was!.above; sides[n].dx = i.was!.dx; });
+  // (a tag never stands across a vessel's wall: where the usual place does, it moves to the nearest place clear of every vessel, its leader running on to the point; capture 94f3447 S1, HVPG 3, Mac:
+  //  "FHVP 5.2 mmHg" straddled the hepatic vein's wall. The pills already placed are kept clear of too.)
+  const placed: Box[] = [];
   return items.map((it, n) => {
-    const side = sides[n], r = recs[n], half = r.w / 2;
+    const side = { above: sides[n].above, dx: sides[n].dx }, r = recs[n], half = r.w / 2;
     // kept inside the stage: the box moves in and its leader stays on the point; and inside the band the cards leave
     const bTop = band.y0 + C.BAND.top, bBot = Math.max(bTop, band.y1 - C.BAND.bottom - r.h);
-    const cx = clamp(r.x + side.dx, Math.min(half + 8, W / 2), Math.max(W - half - 8, W / 2)), cy = clamp(side.above ? r.y - PILL_GAP - r.h : r.y + PILL_GAP, bTop, bBot);
+    const lo = Math.min(half + 8, W / 2), hi = Math.max(W - half - 8, W / 2);
+    const at = (above: boolean, dx: number, ex = 0) => {
+      const cx = clamp(r.x + dx, lo, hi), cy = clamp(above ? r.y - PILL_GAP - ex - r.h : r.y + PILL_GAP + ex, bTop, bBot);
+      return { cx, cy, rect: { x0: cx - half + band.x0, y0: cy, x1: cx + half + band.x0, y1: cy + r.h } };
+    };
+    let cur = at(side.above, side.dx);
+    if (bands.length && (tagOnVessel(cur.rect, bands) || placed.some((b) => boxesMeet(b, cur.rect)))) {
+      let best: { above: boolean; dx: number; cost: number; cur: ReturnType<typeof at> } | null = null;
+      // (sideways first, then farther from the point along its leader: a wide vein that runs across the tag is cleared by standing further off)
+      for (const above of [side.above, !side.above]) for (const ex of [0, 10, 20, 32, 46, 62]) {
+        for (let k = 0; k <= 40; k++) for (const sgn of k ? [1, -1] : [1]) {
+          const dx = side.dx + sgn * k * 6, c = at(above, dx, ex);
+          // (the clamp may have pulled it back onto the place it was asked to leave: that is no place at all)
+          if (Math.abs(c.cx - (r.x + dx)) > 0.5 || (ex && Math.abs(c.cy - (above ? r.y - PILL_GAP - ex - r.h : r.y + PILL_GAP + ex)) > 0.5)) continue;
+          if (tagOnVessel(c.rect, bands) || placed.some((b) => boxesMeet(b, c.rect)) || blockers.some((b) => boxesMeet(shiftBox(b, band.x0), { x0: c.rect.x0 - band.x0, y0: c.rect.y0, x1: c.rect.x1 - band.x0, y1: c.rect.y1 }))) continue;
+          const cost = k * 6 + ex * 1.5 + (above === side.above ? 0 : 40);
+          if (!best || cost < best.cost) best = { above, dx, cost, cur: c };
+        }
+      }
+      if (best) { side.above = best.above; side.dx = best.dx; cur = best.cur; }
+    }
+    const { cx, cy } = cur;
     const above = cy + r.h / 2 < r.y;
     const x0 = cx - half + band.x0;
     const box = above ? { x0, y0: cy, x1: x0 + r.w, y1: Math.max(r.y, cy + r.h) } : { x0, y0: Math.min(r.y, cy), x1: x0 + r.w, y1: cy + r.h };
+    placed.push(cur.rect);
     return { id: it.id, side: { above: side.above, dx: side.dx }, x0, y0: cy, above, box };
   });
 }
+
+/** A vessel on the canvas as its course and half width: x0, y0, x1, y1 of a segment of the course and the vessel's half width there, px (vessel-lines.ts vesselBands). */
+export type VesselBand = readonly [number, number, number, number, number];
+/** The clear air a tag keeps between its edge and a vessel's wall, px. */
+export const TAG_WALL_AIR = 4;
+/** Whether a tag's box touches a vessel: any point of a course's segment within its half width (and the air) of the box. */
+export function tagOnVessel(r: Box, bands: readonly VesselBand[]): boolean {
+  for (const [ax, ay, bx, by, hw] of bands) {
+    const g = hw + TAG_WALL_AIR;
+    if (Math.max(ax, bx) < r.x0 - g || Math.min(ax, bx) > r.x1 + g || Math.max(ay, by) < r.y0 - g || Math.min(ay, by) > r.y1 + g) continue;
+    const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(len / 3));
+    for (let i = 0; i <= steps; i++) {
+      const x = ax + ((bx - ax) * i) / steps, y = ay + ((by - ay) * i) / steps;
+      if (x > r.x0 - g && x < r.x1 + g && y > r.y0 - g && y < r.y1 + g) return true;
+    }
+  }
+  return false;
+}
+const boxesMeet = (a: Box, b: Box): boolean => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
 /** The stack's rows, whichever order they stand in: the lower point's reading is the lower row (stage-cath.js). A near tie keeps the order it had. */
 export const swapOf = (tipY: number, aheadY: number, was: boolean): boolean => {

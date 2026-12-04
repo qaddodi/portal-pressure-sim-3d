@@ -16,7 +16,7 @@ import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
-import { vesselLines } from './vessel-lines.ts';
+import { vesselBands, vesselLines } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
@@ -587,7 +587,7 @@ export class LabelController {
       const cs = `${this.state.proc?.sig ?? ''}|${this.state.cath ?? ''}|${here ? 1 : 0}|${this.cGot}|${shapeOf(this.cathText())}|${keyBox ? boxKey(keyBox) : '-'}|${boxKey(view)}|${blockers.map(boxKey).join(';')}`;
       if (cs !== this.cardSig) {
         this.cardSig = cs;
-        this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
+        this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, bands: cathNow || procNow ? vesselBands((p, o) => d.project(p, o), d.drawn) : [], tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       }
     }
     if (!hold && resting && (this.dirty || sig !== this.sig || (this.settleSolve && now - this.lastDrift >= FOLLOW_MS))) {
@@ -596,7 +596,7 @@ export class LabelController {
       this.sig = sig; this.dirty = false; this.settleSolve = !still;
       for (const [id, m] of next) this.metas.set(id, m);
       // the catheter's cards stand first (cath.ts: the 2D app's own placing, clear of the cards and the key); the stations keep clear of them
-      this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
+      this.show.solve({ vp: d.vp(), cath: cathNow, measure: d.measure, band: this.cathBand(view), blockers, bands: cathNow || procNow ? vesselBands((p, o) => d.project(p, o), d.drawn) : [], tip: this.cTipPx, ahead: this.cAheadPx, got: this.cGot, text: this.cathText(), ...(procNow ? { kinds: procNow.kinds, kickers: procNow.kickers, tones: procNow.tones, ...(procNow.mid ? { mid: true } : {}) } : {}) });
       // (a placement is a job: it runs on in the next frames when it does not fit this frame's share (deps.solveBudgetMs); a newer one replaces one still running)
       // (the probe's footprint is a room the names' boxes keep out of, and a wall for a leader only from a dot outside it: its gate stands on the very vessel it samples, so that vessel's
       // name reaches in, as

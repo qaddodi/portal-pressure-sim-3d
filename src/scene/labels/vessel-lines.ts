@@ -1,7 +1,7 @@
 // The figure's vessels as screen segments: what a name, a mark or a split reading keeps its words off
 // ("names clear the tube edge", docs/HUMANIZED-DESIGN.md section 6). One reading of the scene's courses,
 // for the label solver and for the figure's cards. Pure but for the projection it is given.
-import type { Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { figureCourses } from './stations.ts';
 import type { NetVessel } from '../vessels/network.ts';
 
@@ -21,4 +21,30 @@ export function vesselLines(project: (p: Vector3, out: { x: number; y: number })
     }
   }
   return lines;
+}
+
+/** The same segments with each vessel's half width on the canvas (its drawn radius times the pixels one scene unit covers at the middle of its course), for what must keep clear of the vessel's WALL and not
+ *  only its centreline: a reading tag that stood beside a vein's course still lay over its body (capture 94f3447 S1). x0, y0, x1, y1, half. */
+export function vesselBands(project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, drawn?: (v: NetVessel) => boolean): [number, number, number, number, number][] {
+  const bands: [number, number, number, number, number][] = [];
+  const a = new Vector3(), b = new Vector3(), o1 = { x: 0, y: 0 }, o2 = { x: 0, y: 0 };
+  for (const c of figureCourses()) {
+    if (drawn ? !drawn(c.v) : c.v.kind === 'collateral' || c.v.kind === 'shunt') continue;
+    const mid = c.pts[Math.floor(c.pts.length / 2)];
+    let half = 2;
+    if (mid) {
+      a.copy(mid); b.copy(mid); b.x += 0.1;
+      const p = project(a, o1), px = p.x, py = p.y, q = project(b, o2);
+      const perUnit = Math.hypot(q.x - px, q.y - py) / 0.1;
+      half = Math.max(2, (c.v.radius ?? 0.06) * perUnit);
+    }
+    let prev: { x: number; y: number } | null = null;
+    for (const q of c.pts) {
+      const r = project(q, { x: 0, y: 0 });
+      const ok = Number.isFinite(r.x) && Number.isFinite(r.y);
+      if (prev && ok) bands.push([prev.x, prev.y, r.x, r.y, half]);
+      prev = ok ? { x: r.x, y: r.y } : null;
+    }
+  }
+  return bands;
 }
