@@ -189,12 +189,29 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
     const red = sh.red || 0, wsp = waistSpan(sh) as { a1: number; b1: number }, wa = x0 + wsp.a1 * span, wb = x0 + wsp.b1 * span, yb = L.brY!;
     const wOn = ex * clamp((red - 0.004) / 0.03, 0, 1);
     p.line([wa, yb + 4, wa, yb, wb, yb, wb, yb + 4], 'stent.dim', wOn);
-    p.text((wa + wb) / 2, L.labY!, waistWord(lumenShown(d * (1 - red)), waistShown(sh.waist)), 'tf.word', W12, 'middle', wOn);
+    // (the two words share one row: each stands over its own bracket, and when they would touch they part about their gap, the waist's left and the stenosis's right, never past the box;
+    //  with no room for both the waist's word loses its "Waist " (4 Dec: "cm5.0 mm" ran together at 340 px). Each word's own fade is unchanged: the parting is scaled by the weaker of the two.)
+    const GAP = 8, EDGE = 4, wordFull = waistWord(lumenShown(d * (1 - red)), waistShown(sh.waist)), eWord = mmWord(lumenShown(d * (1 - s)));
+    const ew = measure(eWord, W12, 500);
+    const esp = endSpan(sh, site) as { a0: number; b0: number }, ea = x0 + esp.a0 * span, eb = x0 + esp.b0 * span, eOn = ex * clamp((s - 0.004) / 0.03, 0, 1);
+    const bothOn = Math.min(wOn, eOn);
+    const wordShort = wordFull.slice(6);
+    const wordW = (w: string) => measure(w, W12, 500);
+    const wWord = wordW(wordFull) + ew + GAP + 2 * EDGE > W ? wordShort : wordFull, ww = wordW(wWord);
+    let wx = (wa + wb) / 2, exx = clamp((ea + eb) / 2, 24, W - 24);
+    const need = wx + ww / 2 + GAP - (exx - ew / 2);
+    if (need > 0 && bothOn > 0) {
+      wx -= (need / 2) * bothOn; exx += (need / 2) * bothOn;
+      const loW = EDGE + ww / 2, hiE = W - EDGE - ew / 2;
+      if (wx < loW) { exx += loW - wx; wx = loW; }
+      if (exx > hiE) { wx -= exx - hiE; exx = hiE; }
+      wx = Math.max(wx, loW);
+    }
+    p.text(wx, L.labY!, wWord, 'tf.word', W12, 'middle', wOn);
     // the end stenosis: its lumen over it
     // (the stenosis is a taper now, so its bracket runs from where it starts to narrow to where it is open again)
-    const esp = endSpan(sh, site) as { a0: number; b0: number }, ea = x0 + esp.a0 * span, eb = x0 + esp.b0 * span, eOn = ex * clamp((s - 0.004) / 0.03, 0, 1);
     p.line([ea, yb + 4, ea, yb, eb, yb, eb, yb + 4], 'stent.dim', eOn);
-    p.text(clamp((ea + eb) / 2, 24, W - 24), L.labY!, mmWord(lumenShown(d * (1 - s))), 'tf.word', W12, 'middle', eOn);
+    p.text(exx, L.labY!, eWord, 'tf.word', W12, 'middle', eOn);
     // the Doppler's three gates: a tick down from the lumen, the number where it is taken (the lens: cm/s, or mmHg at the same three places)
     const ticks: number[][] = [];
     for (let q = 0; q < 3; q++) {

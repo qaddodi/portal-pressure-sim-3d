@@ -100,8 +100,28 @@ export interface ScaleIn {
   vw: number; vh: number; layout: Layout; part: 'text' | 'panel' | 'data' | 'table' | 'grid' | 'cell'; card?: boolean; ts?: number; bk?: number; tk?: number;
 }
 
-/** The card's sizes at this place, px: the same numbers the 2D stylesheet computes (its --s-cap … --s-title). */
+/** The window heights over which the compact (short) type grows into the wide type, so a Mac window resized across 860 px never makes the data card jump
+ *  (owner, 4 Dec 2026, "B: smooth 800 to 900"; docs/approved/type-smooth.md). At or under BAND_FROM the compact sizes, at or over BAND_TO the wide ones, a straight line between. */
+export const BAND_FROM = 800, BAND_TO = 900;
+/** 0 = the compact sizes, 1 = the wide ones; a floating layout only (a stacked phone or iPad, and a phone on its side, are not in the band). */
+export function bandK(vw: number, vh: number): number {
+  const l = layoutOf(vw, vh);
+  if ((l !== 'short' && l !== 'wide') || isSideways(vw, vh)) return l === 'wide' ? 1 : 0;
+  return clamp((vh - BAND_FROM) / (BAND_TO - BAND_FROM), 0, 1);
+}
+
+/** The card's sizes at this place, px: the same numbers the 2D stylesheet computes (its --s-cap … --s-title), with the compact and wide sizes blended across the band (bandK). */
 export function cardScale(inp: ScaleIn): Roles {
+  const k = bandK(inp.vw, inp.vh);
+  if (!(inp.layout === 'short' || inp.layout === 'wide') || k <= 0 || k >= 1) return scaleAt(inp);
+  const a = scaleAt({ ...inp, layout: 'short' }), b = scaleAt({ ...inp, layout: 'wide' });
+  const o = {} as Record<string, number>;
+  for (const key of Object.keys(a) as (keyof Roles)[]) o[key] = a[key] + (b[key] - a[key]) * k;
+  return o as Roles;
+}
+
+/** The 2D app's own sizes, step at 860 and all (the parity test reads them; the app reads cardScale). */
+export function scaleAt(inp: ScaleIn): Roles {
   const { vw, vh, part, layout } = inp;
   const card = inp.card ?? false, ts = inp.ts ?? 1, bk = inp.bk ?? 1, tk = inp.tk ?? 1;
   const h = pzh(vw, vh), m = Math.min(vw, vh);

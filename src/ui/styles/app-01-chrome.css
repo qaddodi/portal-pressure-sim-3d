@@ -194,7 +194,7 @@ html:root :is(.chip-btn, .lens-btn)[aria-expanded="true"] { background: var(--su
 .chip-btn[aria-pressed="true"] :is(svg, .ic) { color: currentColor; }
 
 /* Legend: a horizontal scale that sits in the figure header, never on the anatomy */
-.lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-inner); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
+.lens-btn { position: relative; display: flex; align-items: center; gap: 4px; height: 42px; padding: 0 8px 0 8px; border-radius: var(--r-control); border: 1px solid transparent; cursor: pointer; transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .lens-btn { --hv-bg: var(--surface); --hv-bd: var(--border); --hv-bw: 1px; } .lens-btn:hover::before { opacity: 1 } }
 .lens-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* (a view with one lens: the same pill as a plain label, nothing to press, so no hover face and no pointer, I-21) */
@@ -285,7 +285,7 @@ html:root .lens-btn[data-plain]::before { display: none; }
 
 /* Transport (bottom-left of the figure) */
 .transport { display: flex; align-items: center; gap: 8px; justify-self: start; min-width: 0; }
-.transport .play { width: 36px; height: 36px; border-radius: var(--r-inner); background: var(--text); color: var(--stage-bg); flex: none; }
+.transport .play { width: 36px; height: 36px; border-radius: var(--r-control); background: var(--text); color: var(--stage-bg); flex: none; }
 @media (hover: hover) { .transport .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 .transport .play :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
 /* (Both icons share one cell while the old fades out under the new: RF7.) */

@@ -14,5 +14,8 @@ Status: **ruled by Mohammad, 4 Dec 2026 (11:14 UTC), on the card "Pick the smoot
 ## What he rejected
 Smoothing the step, in the three mocks he was shown (`/mnt/project-files/mocks/2026-12-04-smooth-cel/`): A soft shoulder, B soft ramp (the recommended one), C full gradient.
 
-## How this meets HUMANIZED-DESIGN s5
-Section 5 says "smooth shading, never visible tone steps, rings or terraces". His ruling is newer and wins for the tone step above: the crisp one-pixel antialiased step is the cel look. Everything else in s5 still holds: the ink stays crisp, no rings, no terraces made of soft plateaus, the cirrhotic liver stays cel15, hepatocyte C1 stays flat cel. The review findings F-01 and F-02 (`reviews/2026-12-04-ui`) are ruled as "keep"; do not build them.
+## What cel shading means here
+Mohammad, 4 Dec 2026, 11:31 UTC: "Cel shading does not mean never visible tone steps." The old line in HUMANIZED-DESIGN s5 ("smooth shading, never visible tone steps, rings or terraces") and the project instructions' Cel shaded wording are no longer the definition; s5 now says so. Visible tone steps are allowed where they are built today. The ink stays crisp, the cirrhotic liver stays cel15, hepatocyte C1 stays flat cel. The review findings F-01 and F-02 (`reviews/2026-12-04-ui`) are ruled "keep"; do not build them.
+
+## Not touched
+Same day, same message thread: "Also don't change the pressure colors." This ruling changes no colour; the pressure ramp (`lenses/pressure-ramp.ts`) is as it was, and the colour-status mock M2 must not move it.

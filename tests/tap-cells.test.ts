@@ -55,7 +55,10 @@ test('the ends\' icons clear the pill\'s rounded end: a 14 px icon in a 30 px ce
   const R = 16, icon = 14, slot = 30, rowFromCentre = icon / 2;
   const curveIn = R - Math.sqrt(R ** 2 - rowFromCentre ** 2), iconFromEnd = (slot - icon) / 2;
   assert.ok(curveIn < iconFromEnd - 3, `${curveIn.toFixed(2)} px of curve, ${iconFromEnd} px of room`);
-  assert.ok(deck.includes('.dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 16px); height: var(--icon, 16px); }'));
+  assert.ok(deck.includes('.dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 20px); height: var(--icon, 20px); }'));
+  // (his iPhones, 4 Dec K-20: a 20 px icon in the 38 px cell of the 402 pt phone clears the same curve)
+  const big = 20, cell = 38, curve20 = R - Math.sqrt(R ** 2 - (big / 2) ** 2);
+  assert.ok(curve20 < (cell - big) / 2 - 3, `${curve20.toFixed(2)} px of curve, ${(cell - big) / 2} px of room`);
 });
 test('a wide screen\'s pill and an upright iPad\'s: five cells that take a fifth each (54 px of the 272), the tap cell is the whole cell, nothing reaches over a neighbour', () => {
   assert.ok(deck.includes('.deck-ui .dk-bar.pzb-pill > :is(.ib, button.pzb-n, .dk-settings), .deck-ui[data-layout="tablet-tall"] .dk-bar.phone > :is(.ib, button.pzb-n, .dk-settings) { flex: 1 1 0; width: auto; min-width: 0; margin-inline: 0; }'));

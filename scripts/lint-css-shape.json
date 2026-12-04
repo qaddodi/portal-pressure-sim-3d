@@ -18,7 +18,7 @@
   "border-radius": 1
  },
  "src/ui/case/case.css": {
-  "border-radius": 3,
+  "border-radius": 2,
   "box-shadow": 2
  },
  "src/ui/case/guard.css": {

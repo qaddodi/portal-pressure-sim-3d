@@ -32,7 +32,7 @@ test('each play key has the one shape: no slab width, no round disc', () => {
   assert.ok(tr.some((r) => /width:\s*var\(--hit\)/.test(r.body)), 'the transport key is as wide as the tap floor, not the old 46 px');
   const go = rulesOf(over, /(^|\s)\.pz-prail-go$/)[0]!;
   assert.match(go.body, /width:\s*var\(--pr-b\)/); assert.match(go.body, /height:\s*var\(--pr-b\)/);
-  assert.match(go.body, /border-radius:\s*var\(--r-inner\)/, 'the rail key has the inner corner (the old --r-card, 10 px), not a disc');
+  assert.match(go.body, /border-radius:\s*var\(--r-control\)/, 'the rail key has the buttons\' 6 px corner (his pick, 4 Dec, K-18), not a disc');
   // the transport rule must beat the dark looks' 84 % mix (app-03-layouts.css) and the time-lapse tint (app-08-cards.css): it is written later in the same layer with :root in front
   assert.ok(tr.some((r) => r.sel.startsWith(':root') && /\.lapse/.test(r.sel)), 'the transport key stays ink in time-lapse and in the dark looks');
 });

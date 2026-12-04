@@ -12,7 +12,7 @@ Ask: "I still feel the pill is asymmetrical in all axes. Width. Height. Alignmen
 ## Ruled 3 Dec 2026 (after the key-position mock): the key stays beside the pill on an iPhone
 
 His words: **"I want the locks on the iPhone wtf? My iPhone fits fine there is enough space even in your mocks. Just make icons and spacing smaller to fit"** (the lens key, never above the pill on an upright phone: option A of the key-position mock, `/mnt/project-files/mocks/pill-key-position/`, is rejected). His newest word wins over the 44 px cell width: the phone's cells are narrower where the key needs the room, the tap height stays 44 px (each button's box is still 44 x 44).
-- Upright iPhone cells: 40 px at 428 pt and wider, 38 at 402, 36 at 393, 35 at 390, 32 at 375, 30 at 320; icons 14 px where the cells are under 36 px. Even in every case. A sideways phone keeps 40 (the key stands on its pill there). `key-dock.ts phoneCell`, `phoneIcon`.
+- Upright iPhone cells: 40 px at 428 pt and wider, 38 at 402, 36 at 393, 35 at 390, 32 at 375, 30 at 320; icons 20 px, the bar icons' size (his pick, 4 Dec 2026, "Yes, all three" on the approved-sizes card, K-20: the 38 to 40 px cells hold it; the 16 px icons are replaced), and 14 px where the cells are under 36 px. Even in every case. A sideways phone keeps 40 (the key stands on its pill there). `key-dock.ts phoneCell`, `phoneIcon`.
 - Velocity stands in two lines beside the pill on every iPhone from 375 pt up (320 pt: its words fit, in five lines). Pressure drop and Pressure stand in two.
 
 ## Rejected

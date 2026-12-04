@@ -32,7 +32,7 @@
 .case-bar[data-on="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 /* (the group is the thumb row's 48 px on every screen: the 44 px touch buttons take 2 px of its 3 px padding, so the bar stands as tall as it did and no sheet loses room) */
 .cb-ctl { flex: none; display: flex; align-items: center; gap: 2px; padding: calc((48px - 2px - max(40px, var(--hit))) / 2); border-radius: var(--r-inner); border: 1px solid var(--edge); background: var(--surface); }
-.cb-ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border: 0; border-radius: 8px; display: grid; place-items: center; background: transparent; color: var(--text); padding: 0; transition: background-color var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
+.cb-ib { width: max(40px, var(--hit)); height: max(40px, var(--hit)); border: 0; border-radius: var(--r-control); display: grid; place-items: center; background: transparent; color: var(--text); padding: 0; transition: background-color var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
 .cb-ib .sh-ic, .cb-ib .ic { width: var(--ic-m); height: var(--ic-m); }
 /* (the play key: square, the one ink key of docs/approved/one-play.md, owner's pick A 3 Dec 2026; it was a 50 px slab) */
 .cb-ib.cb-play { background: var(--text); color: var(--surface); }

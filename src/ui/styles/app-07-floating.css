@@ -22,8 +22,8 @@
 .topbar #viewSeg, .topbar .sb-right > .chip-btn, .topbar .lens-btn { box-shadow: var(--shadow-pill); background: var(--glass); }
 .topbar #viewSeg { padding: 3px; border-radius: var(--r-card); }
 .topbar #viewSeg button { padding: 6px 12px; }
-.topbar .sb-right > .chip-btn { border-color: transparent; height: 40px; border-radius: var(--r-card); }
-.topbar .lens-btn { height: 46px; border-radius: var(--r-card); border-color: transparent; padding: 0 10px; }
+.topbar .sb-right > .chip-btn { border-color: transparent; height: 40px; border-radius: var(--r-control); }
+.topbar .lens-btn { height: 46px; border-radius: var(--r-control); border-color: transparent; padding: 0 10px; }
 @media (hover: hover) { .topbar .lens-btn { --hv-bg: var(--surface); } .topbar .lens-btn:hover::before { opacity: 1 } }
 /* Narrower screens: the figure's controls take a row of their own under the pills. */
 @media (max-width: 1599px) {
@@ -35,7 +35,7 @@
   .top-right .pal-btn { width: 38px; padding: 0; justify-content: center; }
 }
 
-.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; white-space: nowrap; }
+.tb-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; min-height: 38px; padding: 0 11px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); cursor: pointer; font: 600 var(--t-body) var(--font-ui); position: relative; white-space: nowrap; }
 @media (hover: hover) { .tb-act { --hv-bg: var(--surface-2); } .tb-act:hover::before { opacity: 1 } .tb-act:hover { color: var(--text); } }
 .tb-act :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
@@ -188,7 +188,7 @@
 .app { --pill-h: 46px; --ctl-h: 40px; }
 
 /* The main menu: the first thing in the top bar, named after the current mode. */
-.menu-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 8px 0 4px; border: 0; border-radius: var(--r-inner); background: transparent; color: var(--text); cursor: pointer; font: inherit; flex: none; }
+.menu-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 8px 0 4px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); cursor: pointer; font: inherit; flex: none; }
 .menu-btn[aria-expanded="true"] { background: var(--surface-2); }
 @media (hover: hover) { .menu-btn { --hv-bg: var(--surface-2); } .menu-btn:hover::before { opacity: 1 } }
 .menu-btn .brand-mark { width: 30px; height: 30px; }
@@ -398,7 +398,7 @@ html.thumb-ui .umenu.sheet { --edge-y: calc(100% + 8px); }   /* (no grabber on a
 .topbar #viewSeg button { height: 36px; }
 .topbar .sb-right { gap: 0; padding: 0 3px; border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-pill); height: var(--pill-h); }
 .topbar .sb-right > .chip-btn, .topbar .sb-right .lens-btn { box-shadow: none; background: transparent; height: var(--ctl-h); }
-.topbar .sb-right > .chip-btn { border-right: 1px solid var(--hairline); border-radius: var(--r-inner) 0 0 var(--r-inner); }
+.topbar .sb-right > .chip-btn { border-right: 1px solid var(--hairline); border-radius: var(--r-control) 0 0 var(--r-control); }
 html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar .sb-right .lens-btn[aria-expanded="true"] { background: var(--surface-2); }   /* (the open chip's tint beats the bar's transparent chips) */
 .top-right.float-pill { padding: 3px; }
 /* One row when it fits (main.js measures it), else the view and the legend take a second row. */

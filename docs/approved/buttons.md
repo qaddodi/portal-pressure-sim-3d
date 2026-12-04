@@ -31,7 +31,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
   (`a11y/reduced.css`) drops every press scale, and every kind still answers a press in colour outside the hover query, so a finger sees it (4 Dec UI review K-08, K-09).
   A disabled button dims by one token, `--dim-off` (.45), on every surface (it was .35, .4, .45 or .5 by surface); the Seg's own dim stays as it is. `tests/button-states.test.ts`.
 - **Corners in cards and menus** (4 Dec UI review K-18): the slide's compare buttons (`.pz-abb`), the build row's Copy, Reset, Treat's procedure and fluid tiles, a change row's go and the Enlarge
-  key take `--r-control`. Bars, the case bar and the One Play keys keep theirs ("Bars are unchanged", one-play.md) until he rules on the bar corners.
+  key take `--r-control`. **Bar keys too** (his pick, 4 Dec 2026, "Yes, all three" on the approved-sizes card, K-18): the top bar's keys, the lens and chip buttons, the search and menu buttons, the zoom pill, the play bar's keys and pin, the case bar's keys and every One Play key wear `--r-control`, 6 px, like every button. Rejected: bars keeping 10 px or the pill's concentric 12 to 16 px. The view switch is a choice and keeps the pill's concentric corner.
 - **A choice is not a button:** words told by weight, or the one raised control of two to four parts, `Seg` (the Tests tab strip's track and lifted part). The
   compare chips of a slide stay chips and are never an action.
 - **The close is the X** (`CloseX`, `surface/parts.tsx`); no surface says "Done" beside it.
@@ -44,7 +44,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 - **Menu and Settings:** rows; a row's status ends in a text action; no tiles.
 - **Slide card:** the action under the words after the choices: centred at its natural width on Mac and iPad, full width on a phone.
 - **A case's stop card:** Continue across the card's width at the foot, "Back to this view" as a text action.
-- **Bars** (top bar, play bar, dock) are unchanged, but for the one play key (`docs/approved/one-play.md`, 3 Dec).
+- **Bars** (top bar, play bar, dock): placement unchanged; their keys take the one 6 px corner (4 Dec, K-18) and the one play key is `docs/approved/one-play.md` (3 Dec).
 
 ## The Chart (first surface moved, 2 Dec 2026; `docs/approved/chart-home.md`)
 

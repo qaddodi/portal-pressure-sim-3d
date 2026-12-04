@@ -4,10 +4,10 @@ Review: UI coherence review of 3 Dec, item R2 ("Six Play controls in five looks"
 He picked A on the card "Pick the one Play control for the bars and the step rail".
 
 ## Traits
-- Play and pause, wherever time or a procedure plays, is **one ink key**: filled with the ink (`--text`), the glyph in the card's colour (`--surface`), square, the card's corner, the glyph 18 px. The same in Light, Soft, Dark, Navy and Black (no 84 % mix in the dark looks).
+- Play and pause, wherever time or a procedure plays, is **one ink key**: filled with the ink (`--text`), the glyph in the card's colour (`--surface`), square, the buttons' 6 px corner (`--r-control`: his pick of 4 Dec, K-18, "bar key corners 6 px like every button"; it was the card's inner 10 px), the glyph 18 px. The same in Light, Soft, Dark, Navy and Black (no 84 % mix in the dark looks).
 - **Transport bar** (`PlayBar.tsx`, `.tl-split .ib.play`): as tall as the split's inside and as wide as the tap floor (`--hit`): 36 x 32 with a mouse, 44 wide on touch. The mock drew it 32 x 32; the tap-size floor (`tests/tap-size.test.ts`) needs the 36, so it is 4 px wider than the mock (it was 46). Time-lapse keeps its glyph (playlapse) and its gold speed word; the key stays ink (no gold tint).
 - **Case bar** (`CaseBar.tsx`, `.cb-play`): square at the group's button size, 40 x 40 with a mouse, 44 x 44 on touch (it was a 50 px wide slab).
-- **Procedure step rail** (`ProcRow.tsx`, `.pz-prail-go`): a square ink key at the rail's size (36, 34 on a phone card) with the card's corner (it was a round disc).
+- **Procedure step rail** (`ProcRow.tsx`, `.pz-prail-go`): a square ink key at the rail's size (36, 34 on a phone card) with the 6 px corner (it was a round disc, then 10 px).
 - No bar, card or row changes height. Track, dots, words and motion are unchanged.
 - **Starting something** (a talk, a case, a procedure from a menu) is the primary `Button` with the play icon; the menu's move onto `Button` is the "Apply approved UI rules everywhere" work.
 
