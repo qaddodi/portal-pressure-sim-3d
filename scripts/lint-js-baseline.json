@@ -550,8 +550,7 @@
   "raw-time": 1
  },
  "src/ui/tests/copied/motion.copied.js": {
-  "camera-time-copy": 1,
-  "reduced-motion-read": 1
+  "camera-time-copy": 1
  },
  "src/ui/tests/copied/trace-room.copied.js": {
   "long-line": 1
