@@ -39,7 +39,11 @@ interface Leaving { t: number; from: CatheterState | null; glue: GlueLast | null
 interface GlueLast { coil: number; column: number; flash: number; opacity: number }
 type Rec = { u: number; balloon: number; column: number; opacity: number; step: number; shot: string; needle: number; wire: number; flash: number; coil?: number; read?: number; [k: string]: unknown };
 /** One move of a procedure on the clock. */
-interface Run { kind: string; t: number; t0: number; from: number; to: number; speed: number; rec: Rec; onEnd?: () => void; onStop?: () => void; onFrame?: (r: Readonly<Rec>) => void; keep: boolean }
+interface Run {
+  kind: string; t: number; t0: number; from: number; to: number; speed: number; rec: Rec; onEnd?: () => void; onStop?: () => void; onFrame?: (r: Readonly<Rec>) => void; keep: boolean;
+  /** held still until then (scene clock, ms): its step's camera is landing */
+  pauseUntil: number;
+}
 
 /** A procedure driven one step at a time (a presentation: Next plays the next step and holds at its stop, Back runs it backwards). */
 interface StepRun { kind: string; clk: StepClock; rec: Rec; arrived: boolean; rewind: boolean; pauseUntil: number; moved: boolean; keep: boolean; onFrame?: (r: Readonly<Rec>) => void; onArrive?: (t: number) => void; onEnd?: (e: { done: boolean; rewound: boolean }) => void; onStop?: () => void }
@@ -319,7 +323,7 @@ export class ProcedureLayer {
     if (!spec) throw new Error(`no procedure ${kind}`);
     const from = o.from ?? 0, to = o.to ?? spec.T.end;
     this.endReplaced();   // (one run on the figure: whatever stood there is stopped first, so its runner gives back the camera, the owner and the marks)
-    this.run = { kind, t: from, t0: now, from, to, speed: o.speed ?? 1, rec: { ...this.frame } as Rec, onEnd: o.onEnd, onStop: o.onStop, onFrame: o.onFrame, keep: !!o.keep };
+    this.run = { kind, t: from, t0: now, from, to, speed: o.speed ?? 1, rec: { ...this.frame } as Rec, onEnd: o.onEnd, onStop: o.onStop, onFrame: o.onFrame, keep: !!o.keep, pauseUntil: 0 };
     this.dirty = true;
   }
 
@@ -344,7 +348,11 @@ export class ProcedureLayer {
     return true;
   }
   /** Hold the driven procedure still until `until` (ms on the scene's clock): the camera is on its way to the step's shot, and no step starts with the camera moving (2D `still`). */
-  pauseUntil(until: number): void { if (this.step) { this.step.pauseUntil = Math.max(this.step.pauseUntil, until); this.dirty = true; } }
+  // (a played run is held the same way: free play's runs (the Tests' Watch row, the PPG by IR, a case's look) wait for their step's shot as a talk's driven step does, ui/deck/step-camera.ts)
+  pauseUntil(until: number): void {
+    if (this.step) { this.step.pauseUntil = Math.max(this.step.pauseUntil, until); this.dirty = true; }
+    else if (this.run) this.run.pauseUntil = Math.max(this.run.pauseUntil, until);
+  }
   /** The driven procedure's time now and the stop it runs to, or null. */
   get driven(): { kind: string; t: number; goal: number; moving: boolean } | null { const s = this.step; return s ? { kind: s.kind, t: s.clk.t, goal: s.clk.goal, moving: !landed(s.clk) } : null; }
 
@@ -439,6 +447,8 @@ export class ProcedureLayer {
     }
     const r = this.run;
     if (r) {
+      // (the camera is landing on the step's shot: the run's time stands where it is, its clock moved on with the page's)
+      if (now < r.pauseUntil) { r.t0 = now - (r.t - r.from) / r.speed; return true; }
       const t = Math.min(r.to, r.from + (now - r.t0) * r.speed);
       r.t = t;
       this.draw(r.kind, this.frameOf(r.kind, t, r.rec), t);

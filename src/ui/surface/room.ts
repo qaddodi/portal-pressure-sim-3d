@@ -66,6 +66,15 @@ export function figureRoom(room: Rect, boxes: readonly PanelBox[], cut: CaseCut 
   return { x: f.x + f.w / 2 - room.w / 2, y: f.y + f.h / 2 - room.h / 2, w: room.w, h: room.h };
 }
 
+/** A clear part smaller than this on either side (px) shows too little of the figure to frame a subject in (a phone's sheet at Full): the subject keeps the figure's room instead. */
+export const CLEAR_MIN = 140;
+/** Where a subject of its own is framed (a procedure step's shot, ui/deck/step-camera.ts): the part no panel or case card covers, at its own size, so nothing of it stands under a sheet or a
+ *  column; the figure's room (figureRoom) when too little is left to frame anything in. The whole figure keeps figureRoom's rule: the room's size, panned. */
+export function clearFigureRoom(room: Rect, boxes: readonly PanelBox[], cut: CaseCut | null = null): Rect {
+  const f = panelFree(room, boxes, cut);
+  return f.w >= CLEAR_MIN && f.h >= CLEAR_MIN ? f : figureRoom(room, boxes, cut);
+}
+
 /** The same, for the panels and cards up now. */
 export const liveFigureRoom = (room: Rect): Rect => figureRoom(room, openBoxes(), useCaseRoom.getState().cut);
 

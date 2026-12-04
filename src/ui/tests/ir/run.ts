@@ -22,7 +22,8 @@ import { goToView } from '../../shell/view-actions.ts';
 import { useUi } from '../../ui-store.ts';
 import { freeRoom } from '../../shell/room.ts';
 import { tipCloseShot } from '../../deck/cath-shot.ts';
-import { cutRoom } from '../room.ts';
+import { clearRoom, cutRoom } from '../room.ts';
+import { newStepCam, stepCamera } from '../../deck/step-camera.ts';
 import { releaseCamera } from '../cam-release.ts';
 import type { MonitorState } from './monitor.ts';
 import { useMeasured } from '../hidden.ts';
@@ -43,7 +44,7 @@ export const R = {
   t0: null as number | null, t: 0, result: null as (Readings & { t?: number; day?: number }) | null, snap: null as Readings | null, blocked: false,
   cam: '' as string, ph: 'idle' as 'idle' | 'enter' | 'free' | 'wedge' | 'result' | 'abort', stage: 'idle|000',
   // a treatment played from the Watch row
-  procKind: '', procStep: -1, procT: 0, procApplied: false, procCam: '', playT: 0,
+  procKind: '', procStep: -1, procT: 0, procApplied: false, playT: 0,
   // the PPG by IR (ir-ppg.js): the kinds' clocks, the step, the phase of the takeover
   ppg: { run: false, kind: '' as '' | 'irivc' | 'irpv', step: -1, done: false, take: 'idle' as 'idle' | 'run' | 'hold', tk: {} as Record<string, number>, mark: -3 },
   wave: newWave(),
@@ -73,15 +74,21 @@ function wake(): void {
 function sleep(): void { off?.(); off = null; hold?.release(); hold = null; }
 
 const room = () => { const { vp, device } = useUi.getState(); return cutRoom(freeRoom(vp, device)); };
-/** The 2D step shots on the 3D camera's: the route down from the neck, the tip close up, home. */
-const SHOT: Record<string, ShotName> = { route: 'route', way: 'route', tip: 'hvpg', fill: 'hvpg', free: 'free', wedge: 'wedge', home: 'play' };
+/** Where a played procedure's step is framed: the part of free play's room the Tests card and the case leave (a step's subject is never under the sheet). */
+const stepRoom = () => { const { vp, device } = useUi.getState(); return clearRoom(freeRoom(vp, device)); };
+/** The step camera of the Watch row's treatments and the PPG by IR: the talk's own (step-camera.ts), each step framed on its own route. */
+const stepCam = newStepCam();
+const procCamera = (shot: string, kind: string): void => stepCamera(shot, kind, stepCam, stepRoom());
+/** The HVPG measurement's own shots (stepHvpg): the route down from the neck, the tip close up, home. A played procedure's steps are framed by the step camera (procCamera), never by these. */
+const SHOT: Record<string, ShotName> = { route: 'route', tip: 'hvpg', home: 'play' };
 /** The readings' close-up is the deck's (cath-shot.ts tipCloseShot): read from the route itself, centred between the tip and the vein ahead of it where the wedged reading hangs, framed so the balloon and
  *  the vein fill the free room. The Tests had a hand-set shot of their own ('hvpg': a fixed 1.7 x 1.4 scene window on the right lobe, two to three times wider than the deck's), so the same measurement was
  *  framed looser here than on its slide (Mohammad, 20 Nov: "fix the camera zoom in HVPG measurement, should be better and zoomed in as we measure"). A blocked vein holds the tip and the ostium it cannot pass. */
 function camTo(name: string): void {
-  const close = name === 'tip' || name === 'fill' ? tipCloseShot(R.blocked ? 'ostium' : 'tip') : null;
+  const close = name === 'tip' ? tipCloseShot(R.blocked ? 'ostium' : 'tip') : null;
   const s = close ?? SHOT[name];
-  if (s) sceneApi.goTo(s, room());
+  // (the close-ups and the route are subjects of their own, framed clear of the sheet as a played step is; home is the whole figure, in the room's own size)
+  if (s) sceneApi.goTo(s, name === 'home' ? room() : stepRoom());
 }
 /** A catheter is drawn on the body, so the view leaves the Circuit, the lobule and the sinusoid first (2D leaveFor). */
 function onBody(): void { if (useShell.getState().view !== 'anatomic') goToView('anatomic'); }
@@ -155,7 +162,7 @@ export function playProc(kind: string): void {
   const q = caseAsk('procedure', T0.label);
   if (q) { void q.then((go) => { if (go) { R.playT = -Infinity; playProc(kind); } }); return; }
   onBody();
-  R.procKind = kind; R.procStep = 0; R.procApplied = false; R.procCam = '';
+  R.procKind = kind; R.procStep = 0; R.procApplied = false; stepCam.name = '';
   let shown = -3;   // (the step whose callout stands on the figure: 2D onMark; a step's word once the step has happened, none while it plays)
   sceneApi.procedure.play(kind, {
     onFrame: (rec) => {
@@ -163,13 +170,12 @@ export function playProc(kind: string): void {
       const mk = rec.step < 0 ? -2 : t >= markAt(kind, rec.step) ? rec.step : -1;
       if (mk !== shown && mk > -2) { shown = mk; setProcMarks(mk >= 0 ? (stepMarks(kind, mk) as ProcMark[]) : []); }
       if (rec.step !== R.procStep && rec.step >= 0) { R.procStep = rec.step; bump(); }
-      const shot = String(rec.shot || '');
-      if (shot && shot !== R.procCam) { R.procCam = shot; camTo(shot); }
+      procCamera(String(rec.shot || ''), kind);
       // the model takes the change as the sequence passes its apply time
       if (!R.procApplied && t >= T0.T.apply) { R.procApplied = true; updateParams((p) => T0.apply(p) as never, { label: T0.label }); }
     },
-    onEnd: () => { setProcMarks([]); R.procKind = ''; R.procStep = -1; camTo('home'); bump(); },
-    onStop: () => { setProcMarks([]); R.procKind = ''; R.procStep = -1; R.procCam = ''; releaseCamera(); bump(); },   // (stopped before its end: the camera and the owner come back too)
+    onEnd: () => { setProcMarks([]); R.procKind = ''; R.procStep = -1; releaseCamera(); bump(); },
+    onStop: () => { setProcMarks([]); R.procKind = ''; R.procStep = -1; stepCam.name = ''; releaseCamera(); bump(); },   // (stopped before its end: the camera and the owner come back too)
   });
   wake(); bump();
 }
@@ -193,7 +199,7 @@ export function closePpg(): void { tk.close(); }
 function beginPpg(kind: 'irivc' | 'irpv'): void {
   const p = R.ppg, rd = (READS as Record<string, Record<string, number>>)[kind];
   if (rd) for (const k in rd) rd[k] = NaN;
-  p.kind = kind; p.step = -1; p.mark = -3;
+  p.kind = kind; p.step = -1; p.mark = -3; stepCam.name = '';   // (the second approach has a route of its own: its way in is glided to afresh)
   const P = specOf(kind) as { capture(i: number, rd: unknown, f: unknown): void; steps: unknown[][] };
   cards?.end(); cards = runCards(kind, { quiet: true });
   sceneApi.procedure.play(kind, {
@@ -205,17 +211,16 @@ function beginPpg(kind: 'irivc' | 'irpv'): void {
       // each reading is taken as its callout comes (2D playProcedure: capture at the step's mark)
       const mk = rec.step < 0 ? -2 : t >= markAt(kind, rec.step) ? rec.step : -1;
       if (mk !== p.mark && mk > -2) { p.mark = mk; if (mk >= 0 && rd) P.capture(mk, rd, readFrame(latest.frame)); }
-      const shot = String(rec.shot || '');
-      if (shot && shot !== R.procCam) { R.procCam = shot; camTo(shot); }
+      procCamera(String(rec.shot || ''), kind);
     },
     onEnd: () => {
       cards?.end(); cards = null;
       if (kind === 'irivc') { beginPpg('irpv'); return; }   // the second approach goes on by itself, from its start
-      p.run = false; p.kind = ''; p.step = -1; p.done = true; camTo('home'); R.procCam = '';
+      p.run = false; p.kind = ''; p.step = -1; p.done = true; releaseCamera();
       tk.finish(true);
       bump();
     },
-    onStop: () => { cards?.end(); cards = null; p.run = false; p.kind = ''; p.step = -1; p.done = false; p.tk = {}; R.procCam = ''; tk.reset(); releaseCamera(); bump(); },
+    onStop: () => { cards?.end(); cards = null; p.run = false; p.kind = ''; p.step = -1; p.done = false; p.tk = {}; stepCam.name = ''; tk.reset(); releaseCamera(); bump(); },
   });
 }
 export function startPpg(): void {
@@ -225,7 +230,7 @@ export function startPpg(): void {
   const why = procBlocked('irivc', params(), metrics()) || procBlocked('irpv', params(), metrics());
   if (why) { say(why); return; }
   onBody();
-  p.tk = {}; p.done = false; p.run = true; R.procCam = '';
+  p.tk = {}; p.done = false; p.run = true; stepCam.name = '';
   tk.start();
   beginPpg('irivc');
   wake(); bump();

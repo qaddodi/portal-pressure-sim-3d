@@ -27,26 +27,21 @@ import { route3d } from '../../scene/procedures/route3d.ts';
 import { CATH_END } from '../../scene/procedures/copied/cath-arrival.js';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { UNITS_PER_SCENE } from '../../scene/frame2d.ts';
-import { Vector3 } from 'three';
 import { ARRIVE_MS } from './scene-link.ts';
+import { stepCamera, type StepCam } from './step-camera.ts';
 import { slideLanded, onLanded } from './landing.ts';
-import { askOf, eusStationOf, layersWant, procKey, specFor, stepsOfPlan, stopOf, tipShot, type ProcCursor, type ProcPhase, type ProcPlan } from './procs-plan.ts';
+import { askOf, eusStationOf, layersWant, procKey, specFor, stepsOfPlan, stopOf, type ProcCursor, type ProcPhase, type ProcPlan } from './procs-plan.ts';
 import { setProcStep } from './proc-step.ts';
 import { runCards, type CardRun } from '../../scene/labels/proc-cards.ts';
 import { clearProc, setAfter, setProc, useProc } from './procs-state.ts';
 import { setSlidePin } from '../tests/slide/pin.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 
-/**
- * The beat after a step's glide lands before the step moves (2D LAND_MS): no step starts with the camera on its way.
- * The glide itself is a guided move, timed by its reach (sceneApi.goToSlide, the one timing table):
- * a fixed 1100 ms gave a nudge of a few millimetres and a long move the same time (camera audit D4, 3 Dec).
- */
-export const LAND_MS = 160;
+/** The beat after a step's glide lands before the step moves, and the step camera itself: one path for every runner (step-camera.ts). */
+export { LAND_MS } from './step-camera.ts';
 /** The three short pushes the catheter makes against a blocked vein (stage-cath.js probe): how long they take, how hard (in catheter widths of the vein) and how far (of the route). */
 export const PROBE_MS = 3600;
 
-const V = new Vector3();
 /** The kinds whose last step stands on the figure until the slide is left (2D holdEnd with a parked device): the glue slide's scope stays over the varix with its coil and cast in it, and fades as the slide moves on; its play ends at its last stop, not on the fade-out leg. */
 export const HOLD_KINDS: ReadonlySet<string> = new Set(['eusglue', 'evl']);   // (the EVL slide's plain scope stands at its station for the whole slide, the scope view open beside it: owner, 22 Nov 2026)
 
@@ -81,7 +76,7 @@ export function linkProcs(): () => void {
   // `ctl` is the run on the figure: its kind, the card's index of its first step, how many steps it has, the step Next or Back has navigated to (`at`, the ring) and whether it is still going to that step's stop.
   // The first Next puts the catheter in (to step 1's stop), each Next after it plays the next step, Back runs the step before it backwards, and the Next after the last moves on. The figure's own clock runs
   // the sequence (scene/procedures/layer.ts drive/aimAt: a time that runs to a stop, turns round without a jump); this link only says which stop.
-  interface Ctl { kind: string; base: number; n: number; at: number; hold: boolean; applied: boolean; last: { name: string; at: number }; snaps: { before: unknown; own: unknown } | null }
+  interface Ctl { kind: string; base: number; n: number; at: number; hold: boolean; applied: boolean; last: StepCam; snaps: { before: unknown; own: unknown } | null }
   let ctl: Ctl | null = null;
   /** The readings on the figure while a measurement plays (the EUS-PPG's PV and HV, the IR pressures, the HVPG's FHVP/WHVP): label tags at the vessels' own points, started with the run and ended with it (scene/labels/proc-cards.ts). */
   let cards: CardRun | null = null;
@@ -110,29 +105,8 @@ export function linkProcs(): () => void {
     useProbes.getState().setEndoscope({ on: false });
   }
 
-  /** The step's shot, glided to once; nothing moves while the camera is on its way (2D `still`: a step starts with its shot landed). */
-  function camera(shot: string, last: { name: string; at: number }, kind: string): void {
-    if (!shot) return;
-    const tip = sceneApi.procedure.tip(V);
-    if (!tip) return;
-    // the way in follows the tip as one smooth glide (the rig eases its aim after the point every frame: scene/camera/rig.ts follow); a stop's shot is one move, taken once
-    if (shot === 'way') {
-      if (last.name !== 'way') {
-        const sh = tipShot(shot, tip, kind);
-        if (!sh) return;
-        last.name = shot; last.at = clock.now();
-        sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
-      }
-      sceneApi.follow([tip.x, tip.y, tip.z]);
-      return;
-    }
-    if (shot === last.name) return;
-    const sh = tipShot(shot, tip, kind);
-    if (!sh) return;
-    sceneApi.follow(null);
-    last.name = shot; last.at = clock.now();
-    sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS);
-  }
+  /** The step's shot, glided to once; nothing moves while the camera is on its way (2D `still`: a step starts with its shot landed). The one step camera: step-camera.ts. */
+  const camera = (shot: string, last: StepCam, kind: string): void => stepCamera(shot, kind, last, room());
 
   /** The card: the step the figure is on (the fill), the step Next navigated to (the ring) and the phase. */
   const paint = (): void => {

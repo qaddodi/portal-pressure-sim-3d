@@ -224,7 +224,7 @@ export const sceneApi = {
     drive(kind: string, o?: DriveOptions): void { cel.procs.drive(kind, clock.now(), o); clock.invalidate('procedure'); },
     /** Run the driven procedure to a stop, ms of its own time (back a little faster than forward; `rush` plays the rest out fast). */
     aim(goal: number, rush = false): boolean { const ok = cel.procs.aimAt(goal, rush); if (ok) clock.invalidate('procedure'); return ok; },
-    /** Hold the driven procedure still for `ms` (the step's camera is on its way). */
+    /** Hold the procedure on the figure (driven or played) still for `ms` (the step's camera is on its way). */
     pause(ms: number): void { cel.procs.pauseUntil(clock.now() + ms); clock.invalidate('procedure'); },
     /** The driven procedure's time, its goal and whether it is moving, or null. */
     get driven(): { kind: string; t: number; goal: number; moving: boolean } | null { return cel.procs.driven; },
