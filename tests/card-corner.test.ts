@@ -78,8 +78,7 @@ test('a block inside a slide card wears --r-inner: no clamp, never a raw corner 
 
 test('the context menu wears the card corner, in every mode (UI review K-19, owner 4 Dec)', () => {
   const css = readFileSync(join(import.meta.dirname, '../src/ui/shell/context-menu/context-menu.css'), 'utf8');
-  const base = css.split('\n').find((l) => l.startsWith('.fcm {') || l.includes('border-radius:') && l.includes('background: var(--glass)')) ?? '';
-  assert.match(css, /\.fcm \{[^}]*|border-radius: var\(--r-card\)/);
-  assert.doesNotMatch(css, /border-radius: var\(--r-inner\)/, 'no context-menu corner is the 10 px block corner');
-  assert.ok(base.length > 0);
+  const base = css.split('\n').find((l) => l.startsWith('.fcm {')) ?? '';
+  assert.ok(base.includes('border-radius: var(--r-card)') || css.split('\n').some((l) => l.includes('background: var(--glass)') && l.includes('border-radius: var(--r-card)')), 'the menu box takes the card corner');
+  assert.ok(!css.includes('border-radius: var(--r-inner)'), 'no context-menu corner is the 10 px block corner');
 });
