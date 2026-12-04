@@ -58,7 +58,7 @@ test('the drops: an ooze sheds few, a fast bleed all; every one stays in its lif
 test('the geometry: the sizes agree, every vertex is finite and lies by the path, and a stopped jet is nothing', () => {
   const idx = jetIndex(); assert.equal(idx.length, TRIS * 3); assert.ok(Math.max(...idx) < VERTS);
   assert.equal(jetUv().length, VERTS * 2);
-  assert.ok(TRIS < 1000, `${TRIS} triangles`);
+  assert.ok(TRIS < 3000, `${TRIS} triangles`);
   const b = makeJetBuffers();
   for (const t of [0, 0.37, 2.9, 41.5]) {
     const thick = fillJet(b, base, { grow: 1, drain: 0 }, t, 0.36);

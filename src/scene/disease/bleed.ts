@@ -187,13 +187,13 @@ export class BleedLayer {
     });
     const inkMesh = obj.group.children[0] as Mesh;
     obj.ink.dispose(); inkMesh.material = mat;
-    for (const m of obj.group.children) m.frustumCulled = false;   // (the geometry moves every frame: its bounds are never right)
     this.group.add(obj.group);
     const gm = new ShaderMaterial({ name: 'bleed jet ghost', vertexShader: GHOST_VS, fragmentShader: GHOST_FS, ...GHOST_FLAGS,
       uniforms: { blood: obj.toon.uniforms.color!, alpha: { value: 0 }, landY: { value: 0 }, span: { value: GHOST_SPAN / 300 } } });
     const gh = this.ghost = new Mesh(g, gm);
-    gh.frustumCulled = false; gh.renderOrder = ORDER.thread + 1; gh.layers.set(VESSEL_LAYER);
+    gh.renderOrder = ORDER.thread + 1; gh.layers.set(VESSEL_LAYER);
     this.group.add(gh);
+    for (const m of [...obj.group.children, gh]) m.frustumCulled = false;   // (the geometry moves every frame: its bounds are never right)
     obj.setFade(this.body);
     if (this.palette) { obj.applyPalette(this.palette); this.paint(obj, this.palette); }
   }

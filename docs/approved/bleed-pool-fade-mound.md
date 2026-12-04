@@ -27,3 +27,6 @@ Tests: `tests/pool-fade-mound.test.ts`, `tests/bleed-in-lumen.test.ts`.
 
 ## Vein crossing the landing (4 Dec, 5:43 PM, his pick "Vein shows through blood")
 - Every vessel is drawn over the organs, so a vein hid the stream's end. The stream's last 110 units are drawn again in the vessels' pass at half strength (bleed.ts `GHOST_K` 0.5, `GHOST_SPAN`), strongest at the landing, gone by 110 units above it; the vein stays on top but the blood reads through it. Rejected: moving the landing sideways (the splenic vein runs 3 units from it at low fill); blood fully over the vein.
+
+## Round stream (4 Dec, capture review of 94f3447, item 5)
+- The stream's section had 7 sides and a drop had two rings, so the stream read as a faceted rod, its drops as square chips and its start as a hexagonal cap. Now 14 sides (jet.ts JET_RAD), drops 14 round with 4 rings (BLOB_LON, BLOB_RINGS). Path, width, colours and ink unchanged. The triangle budget is 3000 (about 2700 now).

@@ -10,18 +10,19 @@
 import { x3, y3 } from '../frame2d.ts';
 
 export const JET_SEG = 24;                       // rings along the stream (25 rings)
-export const JET_RAD = 7;                        // sides of the stream
+export const JET_RAD = 14;                       // sides of the stream (7 read as a faceted rod with a hexagonal cap: capture review of 94f3447)
 export const N_SPRAY = 10;                       // drops shed from the stream's lower half
 export const N_SPLASH = 6;                       // drops thrown up where it lands
 /** Blobs: the spray, the splash, the lens of blood on the pool's surface, the wet swell at the tear. */
 export const N_BLOB = N_SPRAY + N_SPLASH + 2;
-export const BLOB_LON = 8;                       // sides of a drop (two rings between its poles)
+export const BLOB_LON = 14;                      // sides of a drop
+export const BLOB_RINGS = 4;                     // rings of a drop between its poles (two made a square chip)
 export const TUBE_RINGS = JET_SEG + 1;
 export const TUBE_VERTS = TUBE_RINGS * (JET_RAD + 1) + 2;
-export const BLOB_VERTS = 2 + 2 * BLOB_LON;
+export const BLOB_VERTS = 2 + BLOB_RINGS * BLOB_LON;
 export const VERTS = TUBE_VERTS + N_BLOB * BLOB_VERTS;
 export const TUBE_TRIS = JET_SEG * JET_RAD * 2 + 2 * JET_RAD;
-export const BLOB_TRIS = BLOB_LON * 4;
+export const BLOB_TRIS = BLOB_LON * 2 * BLOB_RINGS;
 export const TRIS = TUBE_TRIS + N_BLOB * BLOB_TRIS;
 
 /** How much thicker the 3D stream is than the 2D thread (the 2D's is a pixel-fine line; this has a body and an outline to carry). */
@@ -156,8 +157,7 @@ function blob(b: JetBuffers, z: number, cx: number, cy: number, ax: number, ay: 
     }
   };
   put(b, X + tx * A, Y + ty * A, z, tx, ty, 0, tx, ty, dead ? 0 : ik);
-  ring(0.7);    // (40 degrees toward the nose, then as far toward the tail)
-  ring(-0.7);
+  for (let r = 0; r < BLOB_RINGS; r++) ring(1.15 - (2.3 * r) / (BLOB_RINGS - 1));   // (from 66 degrees toward the nose to as far toward the tail)
   put(b, X - tx * A, Y - ty * A, z, -tx, -ty, 0, tx, ty, dead ? 0 : ik);
 }
 
@@ -173,12 +173,12 @@ export function jetIndex(): Uint16Array {
   for (let j = 0; j < JET_RAD; j++) idx.push(tail, j + 1, j);
   for (let j = 0; j < JET_RAD; j++) idx.push(head, (JET_SEG * stride) + j, (JET_SEG * stride) + j + 1);
   for (let n = 0; n < N_BLOB; n++) {
-    const o = TUBE_VERTS + n * BLOB_VERTS, nose = o, r1 = o + 1, r2 = o + 1 + BLOB_LON, back = o + 1 + 2 * BLOB_LON;
+    const o = TUBE_VERTS + n * BLOB_VERTS, nose = o, back = o + 1 + BLOB_RINGS * BLOB_LON, last = o + 1 + (BLOB_RINGS - 1) * BLOB_LON;
     for (let j = 0; j < BLOB_LON; j++) {
       const j1 = (j + 1) % BLOB_LON;
-      idx.push(nose, r1 + j, r1 + j1);
-      idx.push(r1 + j, r2 + j, r1 + j1, r1 + j1, r2 + j, r2 + j1);
-      idx.push(back, r2 + j1, r2 + j);
+      idx.push(nose, o + 1 + j, o + 1 + j1);
+      for (let r = 0; r < BLOB_RINGS - 1; r++) { const r1 = o + 1 + r * BLOB_LON, r2 = r1 + BLOB_LON; idx.push(r1 + j, r2 + j, r1 + j1, r1 + j1, r2 + j, r2 + j1); }
+      idx.push(back, last + j1, last + j);
     }
   }
   return Uint16Array.from(idx);

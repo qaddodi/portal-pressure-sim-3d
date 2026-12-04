@@ -11,7 +11,7 @@ import { BACK_Z_ROWS, FRONT_Z_ROWS, LUMEN_MASK_ROWS } from '../src/scene/disease
 import { rasterBack, rasterFront, rasterMask } from '../src/scene/disease/lumen-raster.ts';
 import { backZ, frontZ, insideLumen, lumenClearance, streamZ } from '../src/scene/disease/lumen.ts';
 import { fitStream, streamDepth, marginAt, CARDIA_Y, BODY_MARGIN, SPLASH_MARGIN, STREAM_MARGIN, tearOf, FIT_STEPS, type BleedSite } from '../src/scene/disease/stream-fit.ts';
-import { N_BLOB, N_SPLASH, N_SPRAY, BLOB_VERTS, TUBE_VERTS, pathAt, spurtOf, type JetParams } from '../src/scene/disease/jet.ts';
+import { JET_RAD, N_BLOB, N_SPLASH, N_SPRAY, BLOB_VERTS, TUBE_VERTS, pathAt, spurtOf, type JetParams } from '../src/scene/disease/jet.ts';
 import { BleedLayer } from '../src/scene/disease/bleed.ts';
 import { poolSurfaceY, poolUniforms } from '../src/scene/organs/pool-level.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
@@ -121,7 +121,7 @@ test('the stream rides just in front of the organ wall under it (leaving the vei
     // (ring 0 is at the tear and the last ring at the landing: each ring's mean z is the depth at its centre)
     for (const ring of [0, 12, 24]) {
       let x = 0, y = 0, z = 0;
-      for (let j = 0; j < 7; j++) { const i = ring * 8 + j; x += pos.getX(i) / 7; y += pos.getY(i) / 7; z += pos.getZ(i) / 7; }
+      for (let j = 0; j < JET_RAD; j++) { const i = ring * (JET_RAD + 1) + j; x += pos.getX(i) / JET_RAD; y += pos.getY(i) / JET_RAD; z += pos.getZ(i) / JET_RAD; }
       const fx = x2d(x), fy = y2d(y), yl = (layer as unknown as { params: { yl: number } }).params.yl;
       assert.ok(Math.abs(z - streamDepth(site, fx, fy, yl)) < 0.012, `${site} ring ${ring}: z ${z.toFixed(3)} is the shared depth ${streamDepth(site, fx, fy, yl).toFixed(3)}`);
       if (ring === 24) assert.ok(Math.abs(z - (frontZ(fx, fy) - 0.02)) < 0.012 && z > backZ(fx, fy), `${site} at the landing: z ${z.toFixed(3)} rides on the wall the pool is painted on (front ${frontZ(fx, fy).toFixed(3)}), still inside the lumen (back ${backZ(fx, fy).toFixed(3)})`);
