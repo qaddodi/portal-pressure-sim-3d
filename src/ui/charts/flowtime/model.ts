@@ -102,12 +102,22 @@ export function flowTimeHeight(w: number, f: number, keys: readonly string[] = M
   const legend = legendOf(keys, f), rows = legend[0]!.w + legend[1]!.w + 2 * f <= w ? 1 : 2, bands = bandEm * f;
   return { min: (rows * 1.5 + 1.9 + 1.7 + 6) * f + bands, preferred: Math.max(0.6 * w, 15 * f) + bands };
 }
+/** The smallest gap between two ticks of the pressure axis, px: closer than this a label touches the curve beside it
+ *  (capture 94f3447 S5, Albumin 4 on the iPhone: five ticks 18 px apart, "0.3 L" on the line). */
+export const TICK_PITCH_MIN = 22;
+/** The height at which an axis of `ticks` ticks keeps TICK_PITCH_MIN between them: the frame's fixed rows (legend, clock,
+ *  treatment bars, the inset) plus the gaps. A phone's one height is never under it, so a chart with more ticks is given
+ *  more height, not a cramped axis. */
+export const tickRoom = (w: number, f: number, keys: readonly string[], bandEm: number, ticks: number): number => {
+  const legend = legendOf(keys, f), rows = legend[0]!.w + legend[1]!.w + 2 * f <= w ? 1 : 2;
+  return (rows * 1.5 + 1.9 + 1.7 + 0.55) * f + bandEm * f + (ticks - 1) * TICK_PITCH_MIN;
+};
 /** The height the chart is drawn at: what it wants, held to the room its card leaves it (2D presenter-zoom.js fitFlowTime: `room >= min ? min(preferred, room) : keep it`) and, on a phone's stacked card,
  *  to 2D's one height for it (`.pz.stack.stack .pz-flowtime { --ft-h: min(43cqi, 144px) }`, never under what its words need). The card's box takes THIS height (charts.css), so the picture is never taller than the box it stands in. */
-export function flowTimeFit(w: number, f: number, keys: readonly string[] = MEAL_LINES, bandEm = 0, room = 0, cap = 0): number {
+export function flowTimeFit(w: number, f: number, keys: readonly string[] = MEAL_LINES, bandEm = 0, room = 0, cap = 0, ticks = 0): number {
   const { min, preferred } = flowTimeHeight(w, f, keys, bandEm), bands = bandEm * f;
   let h = preferred;
-  if (cap > 0) h = Math.min(h, Math.max(min, cap + bands));
+  if (cap > 0) h = Math.min(h, Math.max(min, cap + bands, ticks > 1 ? tickRoom(w, f, keys, bandEm, ticks) : 0));
   if (room >= min) h = Math.min(h, room);
   return h;
 }

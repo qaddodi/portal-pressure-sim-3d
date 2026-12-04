@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { flowTimeFit, flowTimeHeight, MEAL_LINES } from '../src/ui/charts/flowtime/model.ts';
+import { flowTimeFit, flowTimeHeight, tickRoom, MEAL_LINES } from '../src/ui/charts/flowtime/model.ts';
 import { flowTimeFrame } from '../src/ui/charts/flowtime/frame.ts';
 import { flowTimeSeries } from '../src/ui/charts/flowtime/model.ts';
 import { ctxOf } from './charts-helpers.ts';
@@ -40,7 +40,8 @@ test('the frame takes the room and the cap: the height it draws at is the height
   const tight = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'asc'], rx: [], room }, ser.ax.end, c).frame;
   assert.equal(tight.h, room, 'the chart is drawn to the room, not past it');
   const phone = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'asc'], rx: [], cap: 144 }, ser.ax.end, c).frame;
-  assert.equal(phone.h, Math.max(Math.round(want.min), 144));
+  // (a phone's one height, and never under what its axis needs for its ticks: S5, tests/flowtime-tick-pitch.test.ts)
+  assert.equal(phone.h, Math.round(Math.max(want.min, 144, tickRoom(410, c.type.sm, ['hvpg', 'asc'], 0, ser.pScale.ticks.length))));
 });
 
 test('FlowTimeCard hands the chart its room and a phone\'s height, and redraws when they change', () => {

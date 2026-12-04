@@ -200,7 +200,6 @@
 :where(:root[data-layout="tablet-tall"]) .pz-table thead th.num { font-size: var(--s-cap); letter-spacing: 0; }
 :where(:root[data-layout="tablet-tall"]) .pz-table thead th:first-child { padding-left: 14px; }
 :where(:root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-left: 14px; }
-:where(:root[data-layout="tablet-tall"]) .pz-table .tn { font-size: var(--s-body); }
 :where(:root[data-layout="tablet-tall"]) .pz-table .vs { font-size: var(--s-cap); }
 :where(:root[data-layout="tablet-tall"]) .pz-table td.num { font-size: var(--s-val); }
 :where(:root[data-layout="tablet-tall"]) .pz-table td.asc { font-size: var(--s-lab); }
