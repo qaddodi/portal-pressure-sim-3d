@@ -185,7 +185,8 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 
 
 /* The endoscopic inset's caption stands inside the inset's foot, centred and allowed to wrap, never past the lens where a card covers it (Resuscitating an acute variceal bleed 8, reviewer 24 Nov 2026). */
-.pz-lens-cap { white-space: normal; text-align: center; line-height: 1.25; }
+/* (the caption's lines are laid in node, scope-caption.ts placeCaption: one line, or two broken at its " · "; the browser never breaks them itself) */
+.pz-lens-cap { white-space: pre; text-align: center; line-height: 1.25; }
 
 /* The Gut to Heart card drops its title (24 Nov): out of the flow and unseen; the chart is as much taller as the title and its gap were (ProfileCard). */
 .pz.pz.pz .pz-data .pz-dh.off.off { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }

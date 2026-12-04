@@ -17,8 +17,8 @@ import { useScopeWant } from './scope-want.ts';
 import { scopeClaims, circleBox, unionBox } from '../../scene/labels/scope-claims.ts';
 import { newGate, stepGate, type Gate } from './scope-gate.ts';
 import { scopeOptions } from '../tests/endo/readings.ts';
-import { captionOf } from './scope-caption.ts';
-import { lookVars, typeVars } from '../../scene/labels/type.ts';
+import { captionOf, placeCaption } from './scope-caption.ts';
+import { LS, fontPx, haloPx, lookVars, typeVars } from '../../scene/labels/type.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import '../../scene/labels/labels.css';
 import { fieldOf } from './scope-field.ts';
@@ -256,7 +256,9 @@ export function ScopeLens() {
               <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
             </div>
           </div>
-          <span className="pz-lens-cap lb-word" style={{ ...capType, left: placed.x, top: placed.y + placed.r - 34, maxWidth: Math.round(placed.r * 1.5) }}>{cap}</span>   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
+          {(() => { const cp = placeCaption(cap, placed.r, fontPx(LS.NAME.size, vp), haloPx()); return (
+            <span className="pz-lens-cap lb-word" data-under={cp.inside ? undefined : ''} style={{ ...capType, left: placed.x, top: Math.round(placed.y + cp.top) }}>{cp.lines.join('\n')}</span>
+          ); })()}   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>
       )}
       <button ref={hit} type="button" className="pz-lens-hit" hidden aria-label="Open the endoscopic view of the esophagus" onClick={() => (L.open ? close() : open())} />

@@ -593,7 +593,7 @@
  "src/ui/perf/mount.ts": 3,
  "src/ui/perf/report.ts": 5,
  "src/ui/readings/dom2d.ts": 1,
- "src/ui/scope/ScopeLens.tsx": 10,
+ "src/ui/scope/ScopeLens.tsx": 9,
  "src/ui/scope/scope-want.ts": 3,
  "src/ui/search/SearchSheet.tsx": 6,
  "src/ui/search/commands.ts": 6,
