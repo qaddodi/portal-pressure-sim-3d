@@ -32,3 +32,9 @@ hemmed in at both sides. The cut-off tags (CSPH ≥10, the kPa cut-offs) are unc
 Numbers and a key below stay as the last resort, only where no clear place exists: outflow up to 370 px (four dots in a strip one line tall), next-bleed on phones,
 and three cards on the narrowest phone (300 px). `tests/curve-dot-names.test.ts` walks every curve slide of every talk that names its dots at 300, 350, 370, 532
 and 790 px in every look, and pins that list (it only goes down).
+
+**4 Dec 2026, Mohammad's pick on the card "Curve card names: with no clean spot, show numbers and a key?": "Numbers and key there".** The engine's 1f9d207 numbers
+crowded the dots of next-bleed, recompensation and cause-treated. A crowded chart first takes the last tries (curve/frame.ts LAST_TRIES: a three-tick x axis so its
+name keeps the tick row, a little more nearest-dot slack, any open spot in reach), which keep every rule above: no name on a line, no leader across or touching a
+curve. Where none is clean, the key: next-bleed at every width, recompensation up to 440 px, cause-treated up to 350 px, outflow at 370 px. Every name the placer
+stood before is unchanged (1,120 frames compared; /mnt/project-files/reviews/2026-12-04-curve-names/). Rejected: a leader that crosses a curve (ef2fc8849, replaced by 5b88ce6f5).
