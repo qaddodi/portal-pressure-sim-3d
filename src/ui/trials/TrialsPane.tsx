@@ -9,7 +9,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { Choice } from '../surface/Choice.tsx';
 import { Row } from '../surface/Row.tsx';
 import { Seg } from '../surface/Seg.tsx';
-import { useEngine, latest, patient } from '../../engine/index.ts';
+import { useEngine, latest, patient, useShownKey, tenthOf, type EngineFrame } from '../../engine/index.ts';
+import { useParamsTick } from '../../engine/store.ts';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { TrialCard } from '../charts/trial/TrialCard.tsx';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
@@ -161,9 +162,18 @@ function Figures({ cols }: { cols: [Figure[], Figure[]] }) {
   );
 }
 
+/** What the pane prints and sorts by, as a string: a change to any of it draws the pane again. */
+export function trialsKey(f: EngineFrame | null): string {
+  const m = (f?.metrics ?? null) as Record<string, any> | null;
+  if (!m) return '';
+  const vx = m.varix, a = m.ascites;
+  return [tenthOf(m.hvpg), tenthOf(m.ppg), tenthOf(m.map), tenthOf(m.hr), m.bleeding ? 1 : 0, vx?.present ? 1 : 0, vx?.grade?.label ?? '', a?.grade ?? '', tenthOf((a?.volume ?? 0) / 1000)].join(',');
+}
+
 export function TrialsPane() {
-  // (the pane reads again when the patient's numbers change: the HVPG, the preset)
-  useEngine((s) => s.hvpg);
+  // (the pane reads again when anything it prints or sorts by changes: the gradients, the varices, the ascites, the vitals, a bleed, the patient's settings; bug hunt S-2)
+  useShownKey(trialsKey);
+  useParamsTick((s) => s.tick);
   const presetId = useEngine((s) => s.presetId);
   const [mode, setMode] = useState<'list' | 'forest'>('list');
   const [openId, setOpenId] = useState<string | null>(null);

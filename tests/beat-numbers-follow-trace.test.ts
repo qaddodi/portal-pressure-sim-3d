@@ -9,7 +9,7 @@ import { SampleFeed, CHANNELS } from '../src/ui/tests/feed.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { beatFrame, traceEnd } from '../src/ui/tests/slide/beat-frame.ts';
 import { fmt } from '../src/ui/charts/fmt.ts';
-import { setSlidePin, setSlideLive, slideLive, slideFp, pinnedAt, pinnedStiff } from '../src/ui/tests/slide/pin.ts';
+import { setSlidePin, setSlideLive, slideFp, pinnedAt, pinnedStiff } from '../src/ui/tests/slide/pin.ts';
 import { readFrame } from '../src/ui/tests/slide/reads.ts';
 import type { Shape, TextShape } from '../src/ui/charts/scene.ts';
 
@@ -68,42 +68,20 @@ test('traceEnd is where the drawn line ends: its last tenth of a second up to "n
   assert.ok(Number.isNaN(traceEnd({ t: [], ch: {}, beats: [] } as never, 'whvp', 1)));
 });
 
-test('while a strain plays the model away from the slide (setSlideLive), every reading through the pin reads the live model, and the slide\'s own numbers come back after', () => {
+test('while a strain plays the model away from the slide (setSlideLive, slide-live.ts), every reading through the pin reads the live model, and the slide\'s own numbers come back after', () => {
   const fp = { pv: 17.7, whvp: 16.3, fhvp: 5.5, hvpg: 10.8, lsm: 22, at: { P: [17.7, 5.5], Q: [1, 1] } };
   const frame = { P: [25, 9], Pf: [24.4, 8.8], Q: [1, 1], Qf: [1, 1], metrics: { pv: 24.4 } };
   setSlidePin(fp);
   assert.equal(readFrame(frame)!.P[0], 17.7);
   assert.equal(pinnedStiff('liver'), 22);
-  setSlideLive(true);
+  setSlideLive('day/strain');
   assert.equal(slideFp(), null);
   assert.equal(pinnedAt(), null);
   assert.equal(pinnedStiff('liver'), null);
   assert.equal(readFrame(frame)!.P[0], 24.4, 'the live shown pressure');
-  setSlideLive(false);
+  setSlideLive(null);
   assert.equal(readFrame(frame)!.P[0], 17.7);
   setSlidePin(null);
-});
-
-test('the strain makes the cards live, they stay live while the model recovers, and read the slide again once it rests on the slide\'s state; the slide leaving ends it at once', async () => {
-  const { strainLiveOn, strainLiveRelease, strainLiveOff } = await import('../src/ui/talk/strain-live.ts');
-  const { setShownFp } = await import('../src/scene/labels/settled.ts');
-  const { adoptFrame } = await import('../src/engine/store.ts');
-  const fp = { pv: 17.7, at: { P: [17.7, 5.5], Q: [1, 1] } };
-  setShownFp(fp);
-  const frame = (P: number[]) => ({ P, Pf: P, Q: [1, 1], Qf: [1, 1], D: [], metrics: { hvpg: 10, whvp: 16, fhvp: 6 } }) as never;
-  strainLiveOn();
-  assert.equal(slideLive(), true, 'pressed: live');
-  strainLiveRelease();
-  adoptFrame(frame([24.4, 9]));
-  assert.equal(slideLive(), true, 'let go, the model still up: live');
-  adoptFrame(frame([17.8, 5.5]));
-  assert.equal(slideLive(), false, 'back at rest on the slide: the slide\'s numbers');
-  strainLiveOn();
-  strainLiveOff();
-  assert.equal(slideLive(), false, 'the slide leaving ends it');
-  adoptFrame(frame([24.4, 9]));
-  assert.equal(slideLive(), false, 'and nothing turns it back on');
-  setShownFp(null);
 });
 
 test('the Valsalva slide names the portal vein on the figure, so its pressure is seen rising with the strain (Portal day 7: "nothing labels on figure")', async () => {

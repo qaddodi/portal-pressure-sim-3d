@@ -70,12 +70,14 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   return out;
 }
 
-/** The interventions treatCount counts, besides any drug (chart.js). */
-const TREATMENT_KEYS = new Set(['anticoag', 'diuretics', 'tips', 'dips', 'balloonEso', 'balloonGas', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'occ:C5', 'splenicRx']);
-/** How many treatments are running now (drugs, shunts, balloons, BRTO). */
+/** The interventions treatCount counts, besides any drug (chart.js). The esophageal balloon is not one of its own: it sits on the gastric balloon's tube, one treatment (below). */
+const TREATMENT_KEYS = new Set(['anticoag', 'diuretics', 'tips', 'dips', 'balloonGas', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'occ:C5', 'splenicRx']);
+/** How many treatments are running now (drugs, shunts, the balloon tube, BRTO): the Treat card's "N running", which is the sum of its tabs' badges (orders.ts ranOn).
+ *  One balloon tube is one treatment whether one balloon or both are up, as the Procedures tab counts it (bug hunt 4 Dec, S-4: "2 running" over badges adding to 1; the 2D chart.js
+ *  counted the two balloons as two orders, the decided fix counts the tube once). */
 export function treatCount(p: Params | null | undefined): number {
   let n = 0;
-  for (const c of activeInterventions(p)) if (c.key.startsWith('drug:') || TREATMENT_KEYS.has(c.key)) n++;
+  for (const c of activeInterventions(p)) if (c.key.startsWith('drug:') || TREATMENT_KEYS.has(c.key) || (c.key === 'balloonEso' && !p?.balloonGas)) n++;
   return n;
 }
 

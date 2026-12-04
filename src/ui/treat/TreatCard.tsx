@@ -27,7 +27,7 @@ import { usePanelShell } from '../surface/wire.ts';
 import { TABS, drugChips, fluids, giveFluid, procedures, pressChip, ranOn, type TabId } from './orders.ts';
 import { appEnv } from './env.ts';
 import { TREAT_WORDS } from './treat.generated.ts';
-import { activeInterventions, factTarget, treatCount } from '../action/changes.ts';
+import { activeInterventions, factTarget } from '../action/changes.ts';
 import { currentParams, presetBase, updateParams, useParamsTick, type Params } from '../action/params.ts';
 import { selectStructure } from '../action/selection.ts';
 import { glideHeight } from '../surface/height-glide.ts';
@@ -136,7 +136,8 @@ export function TreatCard() {
   const [mounted, setMounted] = useState(false), [top, setTop] = useState(0);
   const push = useRef<Push | null>(null), glides = useRef<Animation[]>([]), closing = useRef(false);
   const pending = useRef<{ h0: number; parts: () => GlideParts } | null>(null);
-  const n = p ? treatCount(p) : 0;
+  // (the header's "N running" is the sum of the tabs' badges, one count: bug hunt S-4; treatCount is the same number, tests/treat-count-badges.test.ts)
+  const n = p ? TABS.reduce((sum, [id]) => sum + ranOn(id, p), 0) : 0;
   const foot = thumb;   // (a sheet over the dock stands on its foot: its plate scales about the foot and the words ride, card-glide.js)
 
   type GlideParts = { ride?: (Element | null)[]; cut?: (Element | null)[]; free?: (Element | null)[] };

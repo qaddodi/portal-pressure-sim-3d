@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { UI } from '../strings.generated.ts';
-import { useEngine } from '../../engine/index.ts';
+import { useEngine, useShownKey } from '../../engine/index.ts';
 import { useShell } from './store.ts';
 import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
@@ -93,9 +93,13 @@ export function lobuleFlowPct(): { 'lz-sin': number; 'lz-pv': number } | null {
   return { 'lz-sin': (m.flow) * 100, 'lz-pv': (m.portal) * 100 };
 }
 
+/** The lobule's two flows at the whole percent the tiles print. */
+const lobuleKey = (): string => { const v = lobuleFlowPct(); return v ? `${Math.round(v['lz-sin'])},${Math.round(v['lz-pv'])}` : ''; };
+
 function LobuleReadouts() {
   const upright = useUi((s) => s.device) === 'phone-portrait';   // (a phone held upright keeps the first flow and gives the second one's place to the Chart button)
-  useEngine((s) => s.hvpg);   // (a new frame: the reading is worked out from the engine's newest, as the cards are)
+  // (drawn again when a flow it prints moves at its whole percent, whatever the HVPG does: bug hunt S-2)
+  useShownKey(lobuleKey);
   const v = lobuleFlowPct();
   return (
     <section className="readouts lob" id="strip" aria-label="Clinical readouts" data-lobule="">

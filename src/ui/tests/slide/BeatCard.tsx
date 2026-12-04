@@ -77,7 +77,7 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
   // the header, as strings: a re-render only when a word changes
-  const strained = useSlidePin((p) => p.live);
+  const strained = useSlidePin((p) => p.live !== null);
   const pinned = useMemo(() => (fp && !strained ? beatReadings(fp) : null), [fp, strained]);
   // (withheld, the header says what stands in the HVPG's place, beat-hero.ts, and the plot leaves the wedged and free pressures out)
   const heroJson = useEngine((s) => {

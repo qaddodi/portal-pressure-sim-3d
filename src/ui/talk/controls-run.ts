@@ -20,7 +20,6 @@ import { useUi } from '../ui-store.ts';
 import { pressLens } from '../../scene/labels/deck-link.ts';
 import { useToolPatch } from './tool-options.ts';
 import { useDopplerProbe, type Gate } from '../tests/doppler/probe-state.ts';
-import { strainLiveOn, strainLiveRelease, strainLiveOff } from './strain-live.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { copiedOf } from '../../decks/hp/deck.ts';
 
@@ -140,6 +139,8 @@ export const toolOptionStart = (deck: Deck, i: number, name: string, min: number
  *  settled model worked out off screen, so a drag asks for the last one only. At the slide's own value the slide's own state is back. */
 const SLIDER_REST_MS = 250;
 let dragTimer: TimerId | null = null, dragN = 0, dragDone: (() => void) | null = null;
+/** A slider is being dragged and its state not yet worked out: a state pressed before it no longer stands for the model (slide-live.ts). */
+export const sliderMoving = (): boolean => dragDone !== null;
 const dragRelease = (): void => { const d = dragDone; dragDone = null; d?.(); };
 export function dragWhatIf(deck: Deck, i: number, paths: readonly string[], x: number): void {
   sendParams(patchOf(paths, x), { settle: false, ease: SLIDER_EASE_MS });
@@ -176,23 +177,13 @@ export function pickScale(deck: Deck, i: number, scale: Scale, land?: string): v
 // ── the hold-to-strain button (2D presenter-lapse.js strainHold): the engine's Valsalva, on only while it is held ──
 let strainHeld = false;
 /** Press (true) or let go (false). A treatment button's rule: two clocks must not drive the model, so a time-lapse or a procedure in play ends first. The engine lets go by itself after 30 s.
- *  While it is held, and after it is let go until the live model is back at rest on the slide's own state, the slide's data cards follow the live model (pin.ts setSlideLive). */
+ *  While the model is away from the slide's state, the slide's data cards follow it (slide-live.ts, judged from the frame: no flag of the button's own). */
 export function strainHold(on: boolean): void {
   if (on === strainHeld) return;
   strainHeld = on;
-  if (!on) {
-    engine().send({ type: 'action', action: { kind: 'strain', on: false } });
-    strainLiveRelease();
-    return;
-  }
+  if (!on) { engine().send({ type: 'action', action: { kind: 'strain', on: false } }); return; }
   stopLapse();
   sceneApi.procedure.stop();
-  strainLiveOn();
   engine().send({ type: 'run', running: true, clock: 'hemo', speed: 1 });
   engine().send({ type: 'action', action: { kind: 'strain', on: true } });
-}
-/** The slide with the button leaves: the strain is let go and the cards read the slide's numbers at once (the next slide's cards land on their own numbers, never a recovering model's). */
-export function strainLeave(): void {
-  strainHold(false);
-  strainLiveOff();
 }

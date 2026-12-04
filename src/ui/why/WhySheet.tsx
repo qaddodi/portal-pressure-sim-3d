@@ -5,12 +5,12 @@ import './why.css';
 
 /** Why? a number is what it is (2D why.js): the sentence, the contribution bars and the formula; waiting lines while the model calculates. */
 export function WhySheet() {
-  const { state, result } = useWhy();
+  const { state, result, stale } = useWhy();
   const ready = state === 'ready' && result;
   const rows = ready ? waterfall(result) : [];
   return (
     <ShellPanel id="why" label={WHY.title} head={ready ? result.label : WHY.title}>
-      <div className="why-body" data-state={state}>
+      <div className="why-body" data-state={state} data-stale={stale ? '' : undefined}>
         {state === 'loading' && <><p className="why-sub">{WHY.calculating}</p><i className="why-skel" style={{ width: '90%' }} /><i className="why-skel" style={{ width: '70%' }} /><i className="why-skel" style={{ width: '80%' }} /></>}
         {state === 'failed' && <p className="why-sub">{WHY.failed}</p>}
         {ready && (

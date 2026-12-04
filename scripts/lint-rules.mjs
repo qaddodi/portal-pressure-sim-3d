@@ -375,6 +375,17 @@ export const RULES = {
   },
   /** One place decides "this patient's HVPG is not measurable" (27 Nov 2026, review 3531bdfa W1): src/engine/hv-flag.ts (hvpgBlockedBy for params, hvpgNotMeasurable for a fingerprint). No file imports the engine's `hvBlocked`
    *  itself, or a surface decides for itself, and the next one (a tile, a table, a chart) prints a number the others call "Not measurable". (The 2D copies keep theirs: `.copied.` files and copied/ folders.) */
+  /** One gap helper (bug hunt 4 Dec, S-5): a gradient the screen prints (the PPG or PSG, portal vein minus the IVC; the HVPG, wedged minus free) is the difference of the two readings at a tenth
+   *  each (text/line.ts tenthGap), so it never differs by a tenth from the two numbers printed beside it. A raw `pv - ivc` in the UI (the Chart's TIPS row printed 4.5 where its pin line said 4.4)
+   *  is caught: a subtraction whose right side reads the IVC or the free hepatic pressure and whose left side does not read the same one (`now.fhvp - was.fhvp` is a change, not a gradient). */
+  'raw-gap': {
+    applies: (p) => under(p, 'src/ui') && !under(p, 'src/ui/debug'),
+    visit: (n, text) => {
+      if (n.type !== 'BinaryExpression' || n.operator !== '-') return false;
+      const r = /\b(ivc|fhvp)\b/i.exec(text.slice(n.right.start, n.right.end));
+      return !!r && !new RegExp(`\\b${r[1]}\\b`, 'i').test(text.slice(n.left.start, n.left.end));
+    },
+  },
   'hv-blocked-direct': {
     applies: (p) => !vendored(p) && under(p, 'src'),
     visit: (n) => n.type === 'ImportDeclaration' && /pressure-cuts(\.js)?$/.test(String(n.source?.value))

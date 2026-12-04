@@ -46,10 +46,10 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   // not the state the slide opened on (Tips-complete 13: PPG 18.5 and liver flow 61% over a graph ending at 10.2 and 32%)
   const afterFp = useAfter((a) => (a.key === `${deckId}/${slideId}` ? a.fp : null)), procDone = useProc((p) => p.key === `${deckId}/${slideId}` && p.phase === 'done');
   const after = procDone && afterFp && gatedSlide(slideOf(copied, slideId) as Slide | null, slideOf(copied, slideId)) ? afterFp : null;
-  // while the live model is played away from the slide's state with no settled state of its own (a held strain and its recovery, pin.ts setSlideLive),
+  // while a control plays the live model away from this slide's state with no state of its own to show (a held strain, a slider mid-drag: ui/talk/slide-live.ts),
   // the tiles follow it as the figure does; the card is drawn again only when a number it can show moves
-  // (Portal day 7: the strain raised the figure, the tiles stood at 17.7)
-  const strained = useSlidePin((p) => p.live);
+  // (Portal day 7: the strain raised the figure, the tiles stood at 17.7; bug hunt S-1: the same mid-drag on 19 slider slides)
+  const strained = useSlidePin((p) => p.live === `${deckId}/${slideId}`);
   const liveKey = useLiveFpKey(strained);
   return useMemo(() => {
     if (!copied) return null;

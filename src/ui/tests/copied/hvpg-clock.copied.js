@@ -168,7 +168,7 @@ export function syncWave(w, f, t, now) {
 }
 
 /** The HVPG catheter's mean level at tt: the free level, then, as the balloon fills, climbing in step with it to the wedged level. */
-export const levelAt = (tt, v) => v.fhvp + (v.whvp - v.fhvp) * balloonAt(tt);
+export const levelAt = (tt, v) => { const b = balloonAt(tt); return v.whvp * b + v.fhvp * (1 - b); };
 /** How much of its cardiac pulse the HVPG catheter's trace has lost at tt: none while free, WEDGE_DAMP once the balloon is up. */
 export const dampAt = (tt) => WEDGE_DAMP * balloonAt(tt);
 /** The catheter pressure at time tt on the procedure's own clock (no model): the level with its beat and breath. A recorded trace

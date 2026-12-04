@@ -1,6 +1,9 @@
 @layer components {
 /* Why? (2D app-02-controls.css .why-pop, .waterfall, .wf-*), in the 3D shell's tokens. */
 .why-body { padding: 4px 12px 14px; }
+.why-body > * { transition: opacity var(--d-small) var(--ease); }
+/* (the patient has moved since this answer: it stays, faded, until the new one lands, bug hunt S-3) */
+.why-body[data-stale] > * { opacity: 0.5; }
 .why-sub { margin: 0 0 10px; font: 400 var(--t-body) / 1.5 var(--ui); color: var(--text-2); }
 .why-skel { display: block; height: 12px; margin: 8px 0; border-radius: var(--r-control); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .why-sentence { margin: 0; font: 400 var(--t-body) / 1.6 var(--ui); color: var(--text); }

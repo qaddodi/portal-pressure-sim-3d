@@ -3,7 +3,8 @@
 import { fmt } from '../charts/fmt.ts';
 import { NOT_MEASURABLE, HV_STENTED, PSG, psgAtTarget } from '../../engine/hv-flag.ts';
 import { hvpgWordOf, sevTok } from '../charts/trace-shared.ts';
-import type { RecordReader } from '../record/index.ts';
+import type { RecordReader, TraceKey } from '../record/index.ts';
+import { tenthGap } from '../text/line.ts';
 import { SEC, type Win } from './presets.ts';
 import { spanWord } from './words.ts';
 
@@ -41,8 +42,8 @@ export function overWords(win: Win, atNow: boolean): string {
   return atNow ? `over the last ${spanWord(w)}` : `over ${spanWord(w)}`;
 }
 
-const mean = (r: RecordReader, a: number, b: number): number | null => {
-  const band = r.band('hvpg', a, b, Math.max(SEC / 2, (b - a) / 60));
+const mean = (r: RecordReader, a: number, b: number, key: TraceKey = 'hvpg'): number | null => {
+  const band = r.band(key, a, b, Math.max(SEC / 2, (b - a) / 60));
   let s = 0, n = 0;
   for (let i = 0; i < band.n; i++) { const m = band.mean[i]!; if (m === m) { s += m; n++; } }
   return n ? s / n : null;
@@ -53,4 +54,19 @@ export function hvpgOver(r: Pick<RecordReader, 'band'>, win: Win, atNow: boolean
   const [a, b] = win, w = b - a, edge = Math.max(SEC, w * 0.03);
   const rec = r as RecordReader, first = mean(rec, a, a + edge), last = mean(rec, b - edge, b);
   return { at: last, change: { d: first != null && last != null ? last - first : null, over: overWords(win, atNow) } };
+}
+
+/** The gradient across the liver at the window's right edge, from the record (the portal vein and the IVC over the last 3% of the window, their difference at a tenth each: text/line.ts tenthGap),
+ *  for a window in the past: the PSG of THAT moment, not of now (bug hunt 4 Dec, S-7). Null where the record holds nothing there. */
+export function psgAt(r: Pick<RecordReader, 'band'>, win: Win): number | null {
+  const [a, b] = win, edge = Math.max(SEC, (b - a) * 0.03), rec = r as RecordReader;
+  const pv = mean(rec, b - edge, b, 'CONF'), ivc = mean(rec, b - edge, b, 'IVCS');
+  return pv == null || ivc == null ? null : tenthGap(pv, ivc);
+}
+
+/** The parameters the patient had at a moment of the stay: those the last History entry at or before it left them with (an entry without `at` is at its day), or null before any. */
+export function paramsAt(entries: readonly { day: number; at?: number; params?: unknown }[], t: number): unknown {
+  let best: { a: number; p: unknown } | null = null;
+  for (const e of entries) { const a = e.at ?? e.day; if (e.params != null && a <= t + 1e-9 && (best == null || a >= best.a)) best = { a, p: e.params }; }
+  return best?.p ?? null;
 }

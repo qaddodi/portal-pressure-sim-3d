@@ -53,6 +53,15 @@ export const staleParams = (f: { paramsRev?: number }): boolean => f.paramsRev !
 
 /** Listeners handed every adopted frame (not just the newest): a trace that records the model's samples must see each frame once. Returns the remover. */
 const taps = new Set<(f: EngineFrame) => void>();
+/** A component that prints fields of the shown frame re-renders when what it prints changes: `read` turns the newest frame into the string of what it shows (its numbers at their printed
+ *  precision), and the component is drawn again only when that string changes. One field's subscription (`useEngine((s) => s.hvpg)`) left a pane printing the PPG, the varices and the
+ *  ascites stale whenever the HVPG held still (bug hunt 4 Dec, S-2: a portal vein clot or a paracentesis moves those and not the HVPG). */
+export function useShownKey(read: (f: EngineFrame | null) => string): string {
+  return useEngine((s) => { void s.frames; return read(latest.frame); });
+}
+/** A number at a tenth, or '' (for a `useShownKey` reader). */
+export const tenthOf = (v: unknown): string => (typeof v === 'number' && Number.isFinite(v) ? String(Math.round(v * 10)) : '');
+
 export function onFrame(fn: (f: EngineFrame) => void): () => void { taps.add(fn); return () => { taps.delete(fn); }; }
 
 /** The newest frame the engine made, whatever the page shows (the shown one is `latest`: Compare's Then view holds a pinned frame there, see `holdFrame`). */

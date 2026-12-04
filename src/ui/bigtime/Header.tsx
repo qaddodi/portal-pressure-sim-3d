@@ -5,8 +5,11 @@ import { useMemo, type ReactNode } from 'react';
 import { latest, useEngine } from '../../engine/index.ts';
 import { chartRecord } from '../record/index.ts';
 import { metricsOf } from '../tests/frame.ts';
-import { useHidden, useMeasured } from '../tests/hidden.ts';
-import { heroOf, hvpgOver, type Hero } from './hero.ts';
+import { hiddenOf, useHidden, useMeasured } from '../tests/hidden.ts';
+import { heroOf, hvpgOver, psgAt, paramsAt, type Hero } from './hero.ts';
+import { timeline } from '../timeline/index.ts';
+import { useTimeline } from '../timeline/store.ts';
+import { talkOn } from '../../state/deck.ts';
 import { meanChoice } from './lod.ts';
 import { SEC, presetRow, type Preset, type Win } from './presets.ts';
 import { useBig } from './store.ts';
@@ -23,12 +26,18 @@ export function useHero(win: Win, atNow: boolean): Hero {
   const live = useEngine((s) => { void s.frames; const m = metricsOf(latest.frame); return m ? `${Math.round(m.hvpg * 10)}|${m.ppg == null ? '' : Math.round(m.ppg * 10)}` : ''; });
   const q = Math.max(SEC / 2, (win[1] - win[0]) / 400), ver = chartRecord.version;
   const k0 = Math.round(win[0] / q), k1 = Math.round(win[1] / q);
+  const hist = useTimeline((s) => s.rev);
   return useMemo(() => {
     const [h, p] = live.split('|'), hv = h ? +h / 10 : NaN, ppg = p ? +p / 10 : null;
-    const over = hvpgOver(chartRecord, [k0 * q, k1 * q], atNow);
-    return heroOf(!atNow && over.at != null ? over.at : hv, hid, measured, ppg, over.change);
+    const w: Win = [k0 * q, k1 * q], over = hvpgOver(chartRecord, w, atNow);
+    if (atNow) return heroOf(hv, hid, measured, ppg, over.change);
+    // (a window in the past reads that moment, every branch: whether a stent was in then (the patient's settings at the window's edge, the one hidden rule), and the PSG then,
+    //  from the record; it read the stent and the PSG of now: bug hunt S-7)
+    const then = paramsAt(timeline.entries(), w[1]);
+    const hidThen = then == null ? hid : hiddenOf({ presenting: talkOn(), measured: useMeasured.getState().hvpgMeasured, params: then });
+    return heroOf(over.at != null ? over.at : hv, hidThen, measured, psgAt(chartRecord, w), over.change);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, hid, measured, atNow, k0, k1, q, ver]);
+  }, [live, hid, measured, atNow, k0, k1, q, ver, hist]);
 }
 
 export interface HeadProps {

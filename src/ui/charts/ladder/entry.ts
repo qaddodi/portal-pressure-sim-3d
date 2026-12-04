@@ -1,4 +1,5 @@
 // The registry entry of the ladder chart: the six ladders (2D visual: 'ladders'), here the phone's grid of cases (each case's pressures on one line with the red blocks, the
+import { tenthGap } from '../../text/line.ts';
 // stations named once over them). The wide cell's chart is the profile chart. Specimens are made-up pressures, not patients.
 import type { ChartKind } from '../registry.ts';
 import { ladderColumnFrame, namesFrame, stripFrame } from './frame.ts';
@@ -10,7 +11,7 @@ const NI = Object.fromEntries(NODES.map((n: { id: string }, i: number) => [n.id,
 export const caseFp = (int: number, pv: number, rpv: number, whvp: number, cv: number, fhvp: number, ivc: number, ra: number): Fp => {
   const P = new Float32Array(NODES.length);
   P[NI.RPV!] = rpv;
-  return { int, pv, whvp, cv, fhvp, ivc, ra, hvpg: whvp - fhvp, ppg: pv - ivc, at: { P } };
+  return { int, pv, whvp, cv, fhvp, ivc, ra, hvpg: tenthGap(whvp, fhvp)!, ppg: tenthGap(pv, ivc)!, at: { P } };
 };
 const fp = caseFp;
 const HEALTHY = fp(11, 8, 7, 6, 4, 3.5, 3.4, 2);

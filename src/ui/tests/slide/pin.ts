@@ -8,24 +8,26 @@ const VAR = (NODES as { id: string }[]).findIndex((n) => n.id === 'VAR');
 export type Fp = Record<string, unknown> | null | undefined;
 const num = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : NaN);
 
-interface SlidePin { fp: Fp; n: number; live: boolean }
-export const useSlidePin = create<SlidePin>(() => ({ fp: null, n: 0, live: false }));
+interface SlidePin { fp: Fp; n: number; /** the slide (deck/slide) whose cards follow the live model now, or null: slide-live.ts */ live: string | null }
+export const useSlidePin = create<SlidePin>(() => ({ fp: null, n: 0, live: null }));
 
 /** The slide's state (a fingerprint), or null when the card leaves. */
 export function setSlidePin(fp: Fp): void {
   useSlidePin.setState((s) => ({ fp: fp ?? null, n: s.n + 1 }));
 }
 /** The slide's numbers, or null while the live model is played away from them (`live`: a held strain and its recovery): a reading then follows the live model, as the figure does. */
-export const slideFp = (): Fp => { const s = useSlidePin.getState(); return s.live ? null : s.fp; };
+export const slideFp = (): Fp => { const s = useSlidePin.getState(); return s.live !== null ? null : s.fp; };
 
-/** The live model is played away from the slide's own state by something that has no settled state of its own (the hold-to-strain button, controls-run.ts strainHold): every data card on the
- *  slide (its tiles and header, a beat card, an instrument's readings) follows the live model until it is back at rest on the slide's state, then reads the slide's own numbers again.
- *  (Portal day 7, 4 Dec 2026: the figure rose with the strain while the cards stood at 17.7 and 113/72: they read only the pinned state.) */
-export function setSlideLive(on: boolean): void {
-  if (useSlidePin.getState().live === on) return;
-  useSlidePin.setState((s) => ({ live: on, n: s.n + 1 }));
+/** The slide whose cards follow the live model, or null (ui/talk/slide-live.ts judges it from the live frame on every frame: the model is away from the slide's own state, by a held strain,
+ *  a slider being dragged, or anything else a control plays on it, with no pressed state to show instead). Every data card on that slide (its tiles and header, a beat card, an instrument's
+ *  readings, the words' numbers) then reads the live model; the moment the slide changes it is null again, so another slide's card can never read it.
+ *  (Portal day 7, 4 Dec 2026: the figure rose with the strain while the cards stood at 17.7 and 113/72; bug hunt S-1: the same on the 19 what-if slider slides mid-drag.) */
+export function setSlideLive(key: string | null): void {
+  if (useSlidePin.getState().live === key) return;
+  useSlidePin.setState((s) => ({ live: key, n: s.n + 1 }));
 }
-export const slideLive = (): boolean => useSlidePin.getState().live;
+/** Whether a slide's cards follow the live model now (`key` the deck/slide; without it, whichever slide is on show). */
+export const slideLive = (key?: string): boolean => { const l = useSlidePin.getState().live; return key === undefined ? l !== null : l === key; };
 
 /** The slide's varix: its size at rest and the pressure in it (2D createEndoscopy pin: fp.varix and the varix node's pressure of the slide's own state), or null off a slide. */
 export function pinnedVarix(): { d: number; ptm: number } | null {

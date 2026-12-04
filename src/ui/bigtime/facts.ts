@@ -27,7 +27,8 @@ export const isTips = (keys: readonly string[] | undefined, p: unknown): boolean
 export function tipsFacts(p: Params, day: number, end: number, ser: { shunt?: Series | undefined; pv?: Series | undefined; ivc?: Series | undefined; hvpg?: Series | null; asc?: Series | undefined }): [string, string][] {
   const after = Math.min(end, day + SETTLE_DAYS), d = p.tips?.d ?? 8, len = p.stentGeom?.TIPS?.len ?? 8;
   const pair = (s: Series | null | undefined, w: (v: number) => string): string | null => { const a = before(s, day), b = valueAt(s, after); return a == null || b == null ? null : `${w(a)} → ${w(b)}`; };
-  const ppg = ser.pv && ser.ivc ? { x: ser.pv.x, y: ser.pv.y.map((v, i) => v - (valueAt(ser.ivc, ser.pv!.x[i]!) ?? 0)) } : null;
+  // (the gradient as the pin line and the dock print it: the difference of the two readings at a tenth each, text/line.ts tenthGap; bug hunt S-5: the raw difference printed 4.5 beside 4.4)
+  const ppg = ser.pv && ser.ivc ? { x: ser.pv.x, y: ser.pv.y.map((v, i) => tenthGap(v, valueAt(ser.ivc, ser.pv!.x[i]!) ?? NaN) ?? NaN) } : null;
   const rows: [string, string | null][] = [
     [BT.route, BT.tipsRoute],
     [BT.stent, `${d} mm × ${len} cm`],

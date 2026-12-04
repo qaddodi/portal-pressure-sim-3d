@@ -1,7 +1,10 @@
 // A talk whose numbers come from each slide's own state (`numbers: 'states'`): the readings the cards print are the state of the slide on show (and of the slides its
 // `{key@slide}` words name), and the figure eases to that slide's state in the live engine. The states are computed off screen (calc.ts), so a slide never shows a half-made one.
 import { sendEngine } from '../../engine/boot.ts';
-import { useEngine } from '../../engine/store.ts';
+import { useEngine, onFrame } from '../../engine/store.ts';
+import { setLiveSlide } from '../../ui/talk/slide-live.ts';
+import { useSlidePin } from '../../ui/tests/slide/pin.ts';
+import { liveFp, tenthsKey } from './figure-engine.ts';
 import { useUi, type Readings } from '../../ui/ui-store.ts';
 import { tokensOf } from '../../ui/text/tokens.ts';
 import type { Deck } from '../schema.ts';
@@ -78,6 +81,8 @@ export function linkStates(deck: Deck): () => void {
     // (a press belongs to the slide it was made on; the words and the figure's callouts print the state the slide stands at now: its own, or the one a pressed control made, shown-state.ts)
     releaseVariantOff(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
     const shown = withVariant(deck.id, mergeStates(deck.id, res));
+    // (the slide on show, for the one rule that has its cards follow the live model while a control plays it away from the slide's state: ui/talk/slide-live.ts)
+    setLiveSlide(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
     // (the figure's station labels print this state's pressures and flows while the model rests on it, or a control of the slide is pressed: scene/labels/settled.ts)
     setShownFp(stop.kind === 'slide' ? (shown?.[i]?.fp as Record<string, unknown> | undefined) : null, stop.kind === 'slide' && useVariant.getState().key === `${deck.id}/${ids[i]}`);
     const r: Readings = readingsOf(shown?.[i]?.fp, live);
@@ -141,5 +146,15 @@ export function linkStates(deck: Deck): () => void {
   const offStates = useStates.subscribe((s, p) => { if (s.results[deck.id] !== p.results[deck.id]) sync(); });
   const offVariant = useVariant.subscribe((s, p) => { if (s.state !== p.state || s.key !== p.key) sync(); });
   const offLanded = onLanded(tryRun);
-  return () => { setFigurePending(false); setShownFp(null); offUi(); offStates(); offVariant(); offLanded(); waiting = null; stopLapse(); };
+  // While the slide's cards follow the live model (slide-live.ts), the words' readings do too, as the tiles and the figure's labels do: set again only when a number they can print moves.
+  // When it ends, the slide's own readings come back (sync).
+  let liveSig = '';
+  const offLive = onFrame(() => {
+    if (!useSlidePin.getState().live) { if (liveSig) { liveSig = ''; sync(); } return; }
+    const fp = liveFp(), sig = tenthsKey(fp);
+    if (!fp || sig === liveSig) return;
+    liveSig = sig;
+    useUi.getState().setReadings({ ...useUi.getState().readings, ...readingsOf(fp, useEngine.getState()) });
+  });
+  return () => { setFigurePending(false); setShownFp(null); setLiveSlide(null); offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse(); };
 }

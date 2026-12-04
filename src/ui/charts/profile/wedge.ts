@@ -20,5 +20,5 @@ const one = (v: number): string => fmt(v, 1);
 /** The HVPG's sentence for a screen reader, from the two measured pressures (null when either is not measured). */
 export function hvpgSentence(whvp: number | null | undefined, fhvp: number | null | undefined, name = 'HVPG'): string | null {
   if (whvp == null || fhvp == null || !Number.isFinite(whvp) || !Number.isFinite(fhvp)) return null;
-  return `${name} ${one(tenthGap(whvp, fhvp, whvp - fhvp)!)}: wedged hepatic venous pressure ${one(whvp)} minus free hepatic venous pressure ${one(fhvp)}, measured at the catheter, not the sinusoid's own pressure`;
+  return `${name} ${one(tenthGap(whvp, fhvp) ?? NaN)}: wedged hepatic venous pressure ${one(whvp)} minus free hepatic venous pressure ${one(fhvp)}, measured at the catheter, not the sinusoid's own pressure`;
 }
