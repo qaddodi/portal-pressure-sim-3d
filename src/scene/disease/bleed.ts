@@ -10,14 +10,14 @@ import { BackSide, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mes
 import { SITES } from './copied/anatomy-b4.ts';
 import { bleedShapesInto, makeBleedRows } from './copied/bleed-shapes.js';
 import { fitStream, streamDepth } from './stream-fit.ts';
-import { moundHeight, poolSurfaceY } from '../organs/pool-level.ts';
+import { RUN_POINTS, moundHeight, poolSurfaceY } from '../organs/pool-level.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { Eased } from './follow.ts';
 import { bloodColour, recolour } from './paint.ts';
-import { type JetBuffers, type JetParams, fillJet, jetIndex, jetUv, makeJetBuffers, smooth, spurtOf, VERTS } from './jet.ts';
+import { type JetBuffers, type JetParams, RUN, fillJet, jetIndex, jetUv, makeJetBuffers, smooth, spurtOf, VERTS } from './jet.ts';
 
 /** The depth the stream is drawn at where no organ lies under it (the fixed plane it used everywhere before); over the organs it rides just in front of their own wall (lumen.ts streamZ). */
 export const STREAM_Z = 0.36;
@@ -88,6 +88,10 @@ export class BleedLayer {
   private params: JetParams = { x0: 0, y0: 0, xl: 0, yl: 0, r0: 3, brk: 0.7, spurt: 0.5 };
   /** How far the tamponade's gastric balloon is drawn up against the cardia (0..1, the scene sets it each frame): a seated balloon covers the tear, so the jet stops as it comes (its tail drains, easing) and runs again if it is let go. */
   seat = 0;
+  /** The stream's run (RUN_POINTS rings: x, y, radius in figure units, and scene depth z) and how much of it shows (0..1): the organ layer opens the
+   *  stomach's wash along it, since the stream runs inside the stomach. */
+  readonly run = new Float32Array(RUN_POINTS * 4);
+  openness = 0;
   /** Reduce Motion: the jet holds still (it still grows out and drains off, easing). */
   still = false;
   constructor(shared: CelShared) { this.shared = shared; this.group.visible = false; }
@@ -110,6 +114,7 @@ export class BleedLayer {
     this.wanted = this.grow.value > 0.003 && this.drain.value < 0.995 && !!this.last;
     this.group.visible = this.wanted && this.body > 0.001;
     if (!this.wanted) {
+      this.openness = 0;
       if (!live) { this.grow.value = 0; this.drain.value = 0; }   // (nothing is shown: ready for the next one)
       this.time = 0;
       return moving;
@@ -137,6 +142,7 @@ export class BleedLayer {
     const thick = fillJet(this.bufs, p, { grow: this.grow.value, drain: this.drain.value }, this.time, STREAM_Z, this.zAt);
     const g = this.geo!;
     for (const a of ['position', 'normal', 'tang', 'ik'] as const) (g.getAttribute(a) as BufferAttribute).needsUpdate = true;
+    this.run.set(RUN); this.openness = thick;
     if (this.inkMat) this.inkMat.uniforms.inkK!.value = smooth(0, 0.45, thick);
     return moving || !this.still;
   }

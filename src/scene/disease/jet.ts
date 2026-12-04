@@ -121,6 +121,9 @@ export function radiusAt(p: JetParams, s: number, len: number, time: number): nu
 }
 
 const P: PathPoint = { x: 0, y: 0, tx: 0, ty: 0 };
+/** The stream as the last fillJet drew it: for each ring its centre (figure units), its radius and its depth (scene z), x y r z. The stomach's wash
+ *  is opened along exactly this silhouette (organ-shader.ts poolRun). */
+export const RUN = new Float32Array(TUBE_RINGS * 4);
 const R_AT = new Float64Array(TUBE_RINGS);
 const L_AT = new Float64Array(TUBE_RINGS);
 
@@ -241,6 +244,7 @@ export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z
     const slope = (R_AT[i1]! - R_AT[i0]!) / Math.max(1e-6, L_AT[i1]! - L_AT[i0]! || 1e-6);   // (how fast the radius changes along the stream: it tilts the shading normal)
     const T3x = P.tx, T3y = -P.ty, Nx = -T3y, Ny = T3x;   // (scene axes: y up)
     const X = x3(P.x), Y = y3(P.y), r = R_AT[i]! / 300, ik = inkAlong(s) * tailK(s, at), zr = zOf(P.x, P.y);
+    RUN[i * 4] = P.x; RUN[i * 4 + 1] = P.y; RUN[i * 4 + 2] = thick > 0.01 ? R_AT[i]! : 0; RUN[i * 4 + 3] = zr;
     for (let j = 0; j <= JET_RAD; j++) {
       const th = (j / JET_RAD) * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th);
       const nx = Nx * c - T3x * slope, ny = Ny * c - T3y * slope, nz = sn, n = Math.hypot(nx, ny, nz) || 1;

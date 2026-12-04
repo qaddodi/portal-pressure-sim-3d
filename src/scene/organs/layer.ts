@@ -4,7 +4,7 @@
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
 import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
-import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Camera, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
@@ -25,7 +25,7 @@ import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
 import { PAINTED, VertexPaint } from './vertex-paint.ts';
-import { RIPPLE_HZ, poolFadeBox, poolUniforms } from './pool-level.ts';
+import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
@@ -104,6 +104,8 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     // (the stomach's pool, per pixel: pool-level.ts; z 0 = none, nothing runs)
     poolA: { value: new Vector4() }, poolLand: { value: new Vector4() }, poolDelta: { value: new Vector3() },
     poolBlood: { value: new Vector3() }, poolShadeC: { value: new Vector3() }, poolFade: { value: new Vector2(1, 0) },
+    poolRun: { value: Array.from({ length: RUN_POINTS }, () => new Vector4()) },
+    poolWin: { value: new Vector2(0, 0) },
     rimP0: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(0, 4) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimP1: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(4, 8) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimW: { value: g.userData.rimProfile ? 1 : 0 },
     shadeK: { value: SMOOTH_SHADE.has(id) ? 1 : 0 }, nodTex: { value: NO_TEX }, nodAmt: { value: 0 }, sepDelta: { value: new Vector3() }, nodK: { value: new Vector2() },
     // the organ veil (organ-veil/config.ts): the mask of the organs behind and the strength, shared; this organ lets them show only if it is one of the organs in front of them
@@ -374,6 +376,36 @@ export class OrganLayer {
   private bloodRGB: RGB | null = null;
   /** How full the pool stands (poolFill, eased): the jet lands on the level this gives, so the stream never lands above or below the pool's own surface. */
   get poolShown(): number { return this.pool.value; }
+  /** The stream's run through the stomach (jet.ts RUN: each ring's x, y, radius and depth) and how much of it shows (0..1). The stomach's wash is
+   *  opened along its silhouette on the screen (organ-shader.ts),
+   *  so the stream, which runs inside, is seen through the wall from every camera: `writeStreamWindow` projects it at draw time. */
+  setStreamRun(run: ArrayLike<number>, open: number): void {
+    for (let i = 0; i < RUN_POINTS * 4; i++) this.streamRun[i] = run[i]!;
+    this.streamOpen = open;
+  }
+  private readonly streamRun = new Float32Array(RUN_POINTS * 4);
+  private streamOpen = 0;
+  private readonly _w = new Vector3();
+  /** Puts the stream's run in the stomach's uniforms as pixels of the figure target (`tw` x `th`) seen by `cam`, `share` of it shown (the organs' own fade). */
+  writeStreamWindow(cam: Camera, tw: number, th: number, share: number): void {
+    const st = this.byId.get('stomach');
+    if (!st) return;
+    const u = st.toon.uniforms, pts = u.poolRun!.value as Vector4[], win = u.poolWin!.value as Vector2, k = this.streamOpen * share, v = this._w;
+    if (!(k > 0.001)) { win.y = 0; return; }
+    const right = new Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize(), c = new Vector3(), o = new Vector3();
+    let unit = 0;
+    for (let i = 0; i < RUN_POINTS; i++) {
+      const x = this.streamRun[i * 4]!, y = this.streamRun[i * 4 + 1]!, r = this.streamRun[i * 4 + 2]!, z = this.streamRun[i * 4 + 3]!;
+      c.set(x3(x), y3(y), z).project(cam);
+      v.set(x3(x), y3(y), z).addScaledVector(right, 1 / 300).project(cam);   // (one figure unit to the camera's right)
+      const px = Math.hypot((v.x - c.x) * 0.5 * tw, (v.y - c.y) * 0.5 * th);
+      if (!(c.z < 1) || !Number.isFinite(px)) { win.y = 0; return; }
+      unit = px;
+      pts[i]!.set((c.x * 0.5 + 0.5) * tw, (c.y * 0.5 + 0.5) * th, r * px, 0);
+    }
+    o.set(0, 0, 0);
+    win.set(unit, k);
+  }
   /** How far the bleed's ripples and the mound where the stream lands stand (0..1, eased with the bleed): the stream's end reads the same number as the shader's mound. */
   get rippleShown(): number { return this.ripple.value; }
   /** The organ outline is in the figure's units (ORGAN_INK_VS), so it needs no phone trim: keep 2D's 1.1 (kidney 1.4) on every device. */

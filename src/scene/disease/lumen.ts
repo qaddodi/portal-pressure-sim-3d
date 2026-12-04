@@ -1,7 +1,7 @@
 // How far a point of the figure is from the edge of the stomach-and-esophagus (as the mesh covers the screen: lumen-raster.ts, lumen-mask.generated.ts).
 // One distance map, made the first time it is asked for
 // (a two-pass chamfer over the mask's cells, about 25 thousand), read by the bleeding stream (stream-fit.ts) so it can never leave the organs it is drawn in. Pure; figure units (x right, y down).
-import { FRONT_Z_ROWS, LUMEN_MASK_ROWS } from './lumen-mask.generated.ts';
+import { BACK_Z_ROWS, FRONT_Z_ROWS, LUMEN_MASK_ROWS } from './lumen-mask.generated.ts';
 import { FRONT_CELL, FRONT_H, FRONT_NONE, FRONT_W, MASK_CELL, MASK_H, MASK_W, MASK_X0, MASK_Y0, frontZOf } from './lumen-raster.ts';
 
 let dist: Float32Array | null = null;
@@ -55,13 +55,11 @@ export function lumenClearance(x: number, y: number): number {
 /** Is (x, y) inside the stomach and esophagus, `margin` figure units clear of their wall? */
 export const insideLumen = (x: number, y: number, margin = 0): boolean => { const c = lumenClearance(x, y); return c >= margin && c > 0; };
 
-/** How far in front of the front wall the stream rides (scene units): a little more than its own thickest radius (about 6 figure units = 0.02), so it is never sunk into the wall. */
-export const STREAM_STANDOFF = 0.03;
 /**
- * The front wall's depth (scene z) over the figure's point (x, y): the largest of the cell and its eight neighbours (the wall is smooth, and a long lens
- * must not let the stream sink at a rim), then, off the mesh, the nearest cell that has one.
+ * A wall's depth (scene z) over the figure's point (x, y): the largest (front, `pick` 1) or the smallest (back, -1) of the cell and its eight neighbours (the wall is smooth,
+ * and a long lens must not let the stream sink at a rim), then, off the mesh, the nearest cell that has one.
  */
-export function frontZ(x: number, y: number): number {
+function wallZ(rows: readonly string[], x: number, y: number, pick: 1 | -1): number {
   const c = Math.floor((x - MASK_X0) / FRONT_CELL), r = Math.floor((y - MASK_Y0) / FRONT_CELL);
   for (let reach = 1; reach <= 8; reach++) {
     let best = -Infinity;
@@ -69,15 +67,19 @@ export function frontZ(x: number, y: number): number {
       if (reach > 1 && Math.max(Math.abs(dr), Math.abs(dc)) < reach) continue;
       const rr = r + dr, cc = c + dc;
       if (rr < 0 || cc < 0 || rr >= FRONT_H || cc >= FRONT_W) continue;
-      const code = FRONT_Z_ROWS[rr]!.slice(cc * 2, cc * 2 + 2);
-      if (code !== FRONT_NONE) best = Math.max(best, frontZOf(code));
+      const code = rows[rr]!.slice(cc * 2, cc * 2 + 2);
+      if (code !== FRONT_NONE) best = Math.max(best, pick * frontZOf(code));
     }
-    if (best > -Infinity) return best;
+    if (best > -Infinity) return pick * best;
   }
   return 0;
 }
+/** The front wall's depth (scene z) over the figure's point (x, y): the nearest wall to a viewer in front. */
+export const frontZ = (x: number, y: number): number => wallZ(FRONT_Z_ROWS, x, y, 1);
+/** The back wall's depth over the point: the far wall of the lumen. */
+export const backZ = (x: number, y: number): number => wallZ(BACK_Z_ROWS, x, y, -1);
 /**
- * The depth the stream is drawn at over (x, y): just in front of the organ's own wall there, so the stream and the splash stay on the organ for any
- * camera (the old fixed depth of 0.36 slid them off it when the view was turned or tilted).
+ * The depth the stream is drawn at over (x, y): INSIDE the lumen, midway between the front and the back wall (Mohammad, 4 Dec: "Draw it INSIDE!!!!"). It was drawn just in front of
+ * the front wall, so from any turned camera it floated over the stomach. Now the front wall lies over it, as it lies over the pool, and the stream shows through the wall's wash.
  */
-export const streamZ = (x: number, y: number): number => frontZ(x, y) + STREAM_STANDOFF;
+export const streamZ = (x: number, y: number): number => { const f = frontZ(x, y), b = backZ(x, y); return b < f ? (f + b) / 2 : f - 0.02; };

@@ -4,7 +4,7 @@
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RIM_SPECK } from './rim-profile.ts';
-import { DEPTH_DARK, FOAM_HALF, FOAM_K, MOUND, MOUND_HALF, POOL_BANDS, RIPPLE_AMP } from './pool-level.ts';
+import { DEPTH_DARK, FOAM_HALF, FOAM_K, MOUND, MOUND_HALF, POOL_BANDS, RIPPLE_AMP, RUN_POINTS, WINDOW_K, WINDOW_PAD, WINDOW_SOFT } from './pool-level.ts';
 import { SEE_DECL } from '../organ-veil/glsl.ts';
 import { FOCUS_REVEAL_DECL } from '../focus-reveal/glsl.ts';
 
@@ -91,6 +91,10 @@ uniform vec4 poolLand;
 uniform vec3 poolDelta;
 // where the pool fades out toward the duodenum: x the box's x (vBox.x) where it starts to fall, y where it is gone (pool-level.ts POOL_FADE_START / POOL_FADE_END, as the box's shares)
 uniform vec2 poolFade;
+// the stream's run through the stomach: each ring's centre in the figure target's pixels (x, y) and its radius in pixels (z); poolWin.x one figure
+// unit in pixels, poolWin.y how much of the stream shows (0 none); the rings' z is their radius in pixels
+uniform vec4 poolRun[${RUN_POINTS}];
+uniform vec2 poolWin;
 // the blood itself, as the bleeding jet wears it (disease/paint.ts recolour): its lit colour and its shade, lit in three cel bands by the world light and laid over the wash below the surface
 uniform vec3 poolBlood;
 uniform vec3 poolShadeC;
@@ -238,6 +242,18 @@ void main() {
     cel = mix(cel, ogLight.rgb, poolSkin);
     cel = mix(cel, poolSlope > 0.0 ? ogLight.rgb : ogDark.rgb, poolRip);
     fill = mix(fill, cel, poolBody);
+  }
+  // the stream runs inside the stomach, behind its front wall: the wall's wash is opened along its own silhouette on the screen, so it is seen through the wall (pool-level.ts WINDOW_K).
+  // The rings are in the figure target's pixels (OrganLayer.writeStreamWindow); frvC carries this target's pixels to them, as the focus reveal's does.
+  if (poolWin.y > 0.001) {
+    vec2 pp = gl_FragCoord.xy * frvC.xy * frvC.zw;
+    float dmin = 1e5;
+    for (int i = 0; i < ${RUN_POINTS - 1}; i++) {
+      vec2 a = poolRun[i].xy, ab = poolRun[i + 1].xy - a;
+      float t = clamp(dot(pp - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+      dmin = min(dmin, length(pp - a - ab * t) - mix(poolRun[i].z, poolRun[i + 1].z, t));
+    }
+    lay *= 1.0 - ${num(WINDOW_K)} * poolWin.y * (1.0 - smoothstep(${num(WINDOW_PAD)} * poolWin.x, ${num(WINDOW_PAD + WINDOW_SOFT)} * poolWin.x, dmin));
   }
   lay *= 1.0 - seeAmount(gl_FragCoord.xy);
   // the focus reveal (focus-reveal/config.ts): an organ that hides what the camera is looking at (the liver's tip over the GE junction) lets it show, its fill taken down round it (its line stays)

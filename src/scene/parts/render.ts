@@ -65,6 +65,7 @@ export const renderPart = scenePart<CelScene>()({
       // (their own fade) and, as the veil, never in the split orbit or the depth-of-field pass.
       const fr = this.focusReveal;
       fr.write(cam, tw, th, !this.split && !dof ? veilShare(this.fadeNow, this.lastFade) : 0);
+      this.disease.organs.writeStreamWindow(cam, tw, th, !this.split && !dof ? 1 : 0);   // (the stream inside the stomach is seen through its wall: organs/layer.ts)
       this.disease.organs.setFocusReveal(FOCUS_REVEAL_U.frvP.value.x > 0 && fr.active ? fr.active.id : null);
       if (vk > 0 || sk > 0) {
         fr.drawingInto(Math.max(2, Math.ceil(tw / 2)), Math.max(2, Math.ceil(th / 2)));   // (the map's size: organ-map.ts ensure)

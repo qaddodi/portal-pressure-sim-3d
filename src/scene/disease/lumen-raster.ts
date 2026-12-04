@@ -57,6 +57,14 @@ export const frontZOf = (code: string): number => (parseInt(code, 16) - 50) / 10
 
 /** The front wall's depth at each coarse cell: the largest z any triangle has there (the one nearest a viewer in front), as rows of FRONT_W two-digit codes. */
 export function rasterFront(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number): string[] {
+  return rasterDepth(pos, idx, x2d, y2d, 1);
+}
+/** The back wall's depth at each coarse cell: the smallest z any triangle has there (the far wall seen through the lumen), same grid and codes as the front. */
+export function rasterBack(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number): string[] {
+  return rasterDepth(pos, idx, x2d, y2d, -1);
+}
+/** `sign` 1 keeps the largest z of each cell (the front), -1 the smallest (the back). */
+function rasterDepth(pos: Positions & { getZ(i: number): number }, idx: Indices | null, x2d: (x: number) => number, y2d: (y: number) => number, sign: 1 | -1): string[] {
   const best = new Float64Array(FRONT_W * FRONT_H).fill(-Infinity);
   const tris = idx ? idx.count / 3 : pos.count / 3;
   for (let t = 0; t < tris; t++) {
@@ -70,11 +78,11 @@ export function rasterFront(pos: Positions & { getZ(i: number): number }, idx: I
       const px = MASK_X0 + (c + 0.5) * FRONT_CELL, py = MASK_Y0 + (r + 0.5) * FRONT_CELL;
       const a = ((Y[1]! - Y[2]!) * (px - X[2]!) + (X[2]! - X[1]!) * (py - Y[2]!)) / den, b = ((Y[2]! - Y[0]!) * (px - X[2]!) + (X[0]! - X[2]!) * (py - Y[2]!)) / den, g = 1 - a - b;
       if (a < 0 || b < 0 || g < 0) continue;
-      const z = a * Z[0]! + b * Z[1]! + g * Z[2]!;
+      const z = sign * (a * Z[0]! + b * Z[1]! + g * Z[2]!);
       if (z > best[r * FRONT_W + c]!) best[r * FRONT_W + c] = z;
     }
   }
   const rows: string[] = [];
-  for (let r = 0; r < FRONT_H; r++) { let s = ''; for (let c = 0; c < FRONT_W; c++) { const z = best[r * FRONT_W + c]!; s += z === -Infinity ? FRONT_NONE : frontCode(z); } rows.push(s); }
+  for (let r = 0; r < FRONT_H; r++) { let s = ''; for (let c = 0; c < FRONT_W; c++) { const z = best[r * FRONT_W + c]!; s += z === -Infinity ? FRONT_NONE : frontCode(sign * z); } rows.push(s); }
   return rows;
 }

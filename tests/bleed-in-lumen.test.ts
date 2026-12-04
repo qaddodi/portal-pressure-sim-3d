@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 import type { BufferAttribute } from 'three';
 import { x2d, y2d, x3, y3 } from '../src/scene/frame2d.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
-import { FRONT_Z_ROWS, LUMEN_MASK_ROWS } from '../src/scene/disease/lumen-mask.generated.ts';
-import { rasterFront, rasterMask } from '../src/scene/disease/lumen-raster.ts';
-import { frontZ, insideLumen, lumenClearance, streamZ, STREAM_STANDOFF } from '../src/scene/disease/lumen.ts';
+import { BACK_Z_ROWS, FRONT_Z_ROWS, LUMEN_MASK_ROWS } from '../src/scene/disease/lumen-mask.generated.ts';
+import { rasterBack, rasterFront, rasterMask } from '../src/scene/disease/lumen-raster.ts';
+import { backZ, frontZ, insideLumen, lumenClearance, streamZ } from '../src/scene/disease/lumen.ts';
 import { fitStream, streamDepth, marginAt, CARDIA_Y, BODY_MARGIN, SPLASH_MARGIN, STREAM_MARGIN, tearOf, FIT_STEPS, type BleedSite } from '../src/scene/disease/stream-fit.ts';
 import { N_BLOB, N_SPLASH, N_SPRAY, BLOB_VERTS, TUBE_VERTS, pathAt, spurtOf, type JetParams } from '../src/scene/disease/jet.ts';
 import { BleedLayer } from '../src/scene/disease/bleed.ts';
@@ -28,6 +28,7 @@ test('the table the stream is judged against is the real stomach-and-esophagus m
   const pos = stomach.getAttribute('position'), idx = stomach.getIndex();
   assert.deepEqual(rasterMask(pos, idx, x2d, y2d), LUMEN_MASK_ROWS.map((r) => r.map((p) => [...p])), 'lumen-mask.generated.ts is the mesh (run scripts/gen-lumen-mask.mjs after the organs move)');
   assert.deepEqual(rasterFront(pos, idx, x2d, y2d), [...FRONT_Z_ROWS], 'and so is its front wall depth');
+  assert.deepEqual(rasterBack(pos, idx, x2d, y2d), [...BACK_Z_ROWS], 'and its back wall depth');
 });
 
 test('the notch beside the esophagus is outside, the esophagus and the stomach are inside', () => {
@@ -123,8 +124,19 @@ test('the stream rides just in front of the organ wall under it (leaving the vei
       for (let j = 0; j < 7; j++) { const i = ring * 8 + j; x += pos.getX(i) / 7; y += pos.getY(i) / 7; z += pos.getZ(i) / 7; }
       const fx = x2d(x), fy = y2d(y);
       assert.ok(Math.abs(z - streamDepth(site, fx, fy)) < 0.012, `${site} ring ${ring}: z ${z.toFixed(3)} is the shared depth ${streamDepth(site, fx, fy).toFixed(3)}`);
-      if (ring === 24) assert.ok(Math.abs(z - streamZ(fx, fy)) < 0.012, `${site} at the landing: z ${z.toFixed(3)} is the wall's ${frontZ(fx, fy).toFixed(3)} + ${STREAM_STANDOFF}`);
+      if (ring === 24) assert.ok(Math.abs(z - streamZ(fx, fy)) < 0.012, `${site} at the landing: z ${z.toFixed(3)} is inside the lumen, between the back wall ${backZ(fx, fy).toFixed(3)} and the front ${frontZ(fx, fy).toFixed(3)}`);
     }
     layer.dispose();
+  }
+});
+
+test('the stream runs INSIDE the lumen: between the back wall and the front wall, over every point of its path, at every site, rate and fill (Mohammad, 4 Dec: "Draw it INSIDE!!!!")', () => {
+  for (const site of SITES) for (const rate of RATES) for (const fill of [0.12, 0.5, 1]) {
+    const { pts } = pathOf(site, rate, fill);
+    for (const [x, y] of pts) {
+      if (lumenClearance(x, y) < 3) continue;
+      const z = streamZ(x, y), f = frontZ(x, y), b = backZ(x, y);
+      assert.ok(z < f - 0.01 && z > b + 0.01, `${site} rate ${rate} fill ${fill}: (${x.toFixed(0)}, ${y.toFixed(0)}) z ${z.toFixed(3)} is not between the back ${b.toFixed(3)} and the front ${f.toFixed(3)}`);
+    }
   }
 });

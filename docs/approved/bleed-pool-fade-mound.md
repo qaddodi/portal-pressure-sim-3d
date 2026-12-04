@@ -13,3 +13,8 @@ Traits (keep every one):
 Rejected: fade A (112 units) and C (slanted); stream A (plunge and one ring) and B (three rings).
 Replaced: the funnel's pool share `stomachShare` (33 units of the tube's arc) as the pool's gate; the flat lens.
 Tests: `tests/pool-fade-mound.test.ts`, `tests/bleed-in-lumen.test.ts`.
+
+## Inside the stomach (4 Dec, 4:54 PM, his words: "Draw it INSIDE!!!!")
+- The stream and the pool are seen THROUGH the stomach wall, never in front of it. The stream's depth is the lumen's middle (lumen.ts `streamZ`, between the back and front wall), it is drawn before the stomach's fills, and the wall's wash is opened along the stream's own screen silhouette (jet.ts `RUN`, organ-shader.ts `poolRun`/`poolWin`, window constants in pool-level.ts).
+- Rejected: stream drawn in front of the wall plus a standoff (floated over the stomach when the camera turned); opening the wash in the wall's own coordinates (misaligned under yaw).
+- Test: tests/stream-inside.test.ts, tests/bleed-in-lumen.test.ts.

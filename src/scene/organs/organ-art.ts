@@ -92,7 +92,7 @@ export interface PatchOpts { art: boolean; eso: ArtData['eso'] | null; /** the o
 /** The patched shaders of an organ: its fill (vertex and fragment), and for the esophagus the ink's. Pure strings (tests read them). */
 /** The tones of the organ painter (organ-shader.ts ORGAN_FS) the gut's look blend carries from the stomach into the duodenum's funnel: every one the fill is made of, so by the cut the funnel draws the stomach's own fill. */
 /** The stomach's pool of blood, as the organ shader reads it (organ-shader.ts): the duodenum's funnel shares these with the stomach. */
-export const POOL_UNIFORMS = ['poolA', 'poolLand', 'poolDelta', 'poolBlood', 'poolShadeC', 'poolFade'] as const;
+export const POOL_UNIFORMS = ['poolA', 'poolLand', 'poolDelta', 'poolBlood', 'poolShadeC', 'poolFade', 'poolRun', 'poolWin'] as const;
 export const GUT_LOOK = ['o1', 'o2', 'ogLight', 'ogDark', 'volLight', 'volShade', 'volGeo', 'volShadeAt', 'shadeSteps', 'rimK', 'layer'] as const;
 /** The organ painter's fill with the stomach's look laid in as the vertex's `tos` says: each tone of GUT_LOOK read as mix(u, uS, vTos) (the `uS` uniforms ARE the stomach's: OrganArt.shareGutLook), and the box the
  *  gradient and the volume are measured in mixed toward the stomach's (vBoxS). At tos 1 the funnel computes what the stomach computes at that point, term by term: one surface, no step at the cut (the mock's round 13,

@@ -6,6 +6,7 @@ import { bleedShapesInto, makeBleedRows } from '../disease/copied/bleed-shapes.j
 import { lumenSurface } from '../disease/copied/stomach-lumen.js';
 import { PUDDLE_FILL } from '../disease/targets.ts';
 import { fitStream } from '../disease/stream-fit.ts';
+import { TUBE_RINGS } from '../disease/jet.ts';
 import { UNITS_PER_SCENE, x3, y3 } from '../frame2d.ts';
 
 /** An organ's box as the shader has it: (min x, max y, width, height) in scene units (`box`). */
@@ -57,6 +58,11 @@ export const poolFadeBox = (box: PoolBox): [number, number] => [(x3(POOL_FADE_ST
  *  and a pale foam skin lies on the crest, FOAM_HALF wide. One height for the shader and the stream. */
 export const MOUND = 7, MOUND_HALF = 14, FOAM_HALF = 17, FOAM_K = 0.7;
 export const moundHeight = (flow: number, ease: number): number => MOUND * (0.5 + 0.5 * flow) * clamp01(ease);
+/** The stream runs inside the stomach, behind its front wall (lumen.ts streamZ), and the wall's wash lies over it as it lies over the pool. So the
+ *  stream shows through, the wash is opened along the stream's own silhouette
+ *  (its RUN_POINTS rings, each with its radius: jet.ts RUN): WINDOW_PAD figure units past the stream (its ink), WINDOW_SOFT of soft edge, WINDOW_K of
+  *  the wash taken away at full. Seen through the wall, never in front of it. */
+export const RUN_POINTS = TUBE_RINGS, WINDOW_PAD = 1.5, WINDOW_SOFT = 1.5, WINDOW_K = 0.88;
 /** How much taller the waterline's ripples stand (they ran 1.6 of the flow; with the mound 2.24, mock C's 1.4x). */
 export const RIPPLE_AMP = 2.24;
 
