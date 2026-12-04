@@ -31,7 +31,7 @@ test('a non-scaling stroke is its stated width on the screen, whatever the matri
   assert.equal(strokeWidthIn(1.6, 'non-scaling-stroke', { a: 6, b: 0 }).toFixed(3), '0.267');
   assert.equal(strokeWidthIn(1.6, 'none', { a: 6, b: 0 }), 1.6, 'an ordinary stroke scales with its drawing');
   assert.equal(strokeWidthIn(1.6, 'non-scaling-stroke', { a: 0, b: 0 }), 1.6, 'a degenerate matrix leaves it');
-  for (const f of ['capture/capture-dom.ts', 'shell/figure-image-dom.ts']) assert.match(readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8'), /strokeWidthIn\(num\(cs\.strokeWidth\), cs\.vectorEffect, m\)/, f);
+  for (const f of ['capture/capture-dom.ts']) assert.match(readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8'), /strokeWidthIn\(num\(cs\.strokeWidth\), cs\.vectorEffect, m\)/, f);
 });
 
 // Capture af1c51a0, the gut-to-heart chart on every device: "mmHg" showed twice, one turned up the edge and one upright on the same centre. Root: the glow pass of a word with a text-shadow

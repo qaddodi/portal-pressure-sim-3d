@@ -29,8 +29,6 @@ export const NO_WEBGL = {
   reload: 'Reload',
 } as const;
 /** The engine could not start (src/main.tsx, BootCrash.tsx). 2D says "The model stopped. Reload, or restart this patient." once it runs; at start there is no patient to restart. */
-/** Figure menu > Image: the figure as a picture (figure-image-dom.ts). */
-export const FIGURE_IMAGE = { section: 'Image', copy: 'Copy figure', copyHint: 'As a picture, with its labels', save: 'Save figure', saveHint: 'A PNG file', copied: 'Figure copied, labels included.', saved: 'Figure saved', failed: 'Couldn’t make a picture of the figure. Try again in a moment.' } as const;
 /** Settings > Capture screen (ui/capture/capture.ts): one picture of the whole screen, for troubleshooting.
  *  The notes name the button beside them, never "Tap" or "Click": one sentence for a Mac and a phone (4 Dec review E-17). */
 export const CAPTURE = {

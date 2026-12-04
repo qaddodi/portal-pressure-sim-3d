@@ -127,7 +127,7 @@ const paper = (S: string): string => `
   ${S} .foot { margin-top: 4mm; font-size: 7pt; }`;
 
 /** A printed sheet (notes-pages.ts): a whole page, its margins as padding (the box is set by the notes tab: --sheet-w, --sheet-h, --sheet-pad), a running head from page 2,
- *  the full notes' two columns or the run sheet's one, of fixed height, and a foot with the copyright line and the page number. A block cut between columns drops its top
+ *  the full notes' two columns, of fixed height, and a foot with the copyright line and the page number. A block cut between columns drops its top
  *  space where it goes on and its rule where it stops. On screen the page is outlined by a shadow, never a border, so its box is the same size there as on paper. */
 const SHEETS = `
 .paged .sheet { box-sizing: border-box; display: flex; flex-direction: column; width: var(--sheet-w); height: var(--sheet-h); padding: var(--sheet-pad); background: var(--paper); }
@@ -321,7 +321,7 @@ ${b.sources.length ? `<p class="src">${NW.sources}: ${esc(b.sources.join('; '))}
 </section>`;
 }
 
-/** The notes for a deck as one standalone HTML page, in its two layouts (the run sheet, then the full notes; the page's control shows one, and Print prints the one showing);
+/** The notes for a deck as one standalone HTML page: the full notes (the run sheet is gone; Print prints the page);
  *  fps: the numbers at each slide (what the model reads there); app: the app's own address, for its fonts (none without it); charts: each slide's own chart pictures, by slide id
  *  (notes-charts.ts deckCharts). */
 export function handoutHTML(d: Deck, fps: Fp[] = [], app = '', charts?: ReadonlyMap<string, readonly string[]>): string {

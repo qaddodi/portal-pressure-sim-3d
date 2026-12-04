@@ -47,10 +47,9 @@ test('the file is named for what it shows', () => {
   assert.equal(figureFileName('Circuit view', null), 'portal-pressure-circuit-view.png');
 });
 
-test('wired: Save figure (no menu holds it now, 1 Dec; the code stays; the Copy figure function is gone, 3 Dec); the stage is drawn at 2x in the one task and put back; the key, cards and probes are all read; nothing runs per frame', () => {
+// (Save figure and its reader are gone, review 4 Dec E-24; the capture is the one picture of the figure and draws the stage the same way)
+test('wired: the stage is drawn at a larger size in the one task and put back; nothing runs per frame', () => {
   const dom = readFileSync('src/ui/shell/figure-image-dom.ts', 'utf8');
-  assert.match(dom, /PICTURE_SCALE = 2/);
-  assert.match(dom, /querySelectorAll\('\.lb-layer'\)/, 'every label layer: names, probes, the key (the cards are in the first)');
   assert.ok(!/preserveDrawingBuffer|requestAnimationFrame/.test(dom));
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
   assert.match(stage, /gl\.setPixelRatio\(s\); cel\.render\(gl\);/);

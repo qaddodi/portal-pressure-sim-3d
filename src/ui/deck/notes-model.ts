@@ -1,4 +1,4 @@
-// One notes model for every slide of a talk, read by the printed notes (handout.ts: the run sheet and the full notes) and by the Presenter view (presenter-link.ts), so the two
+// One notes model for every slide of a talk, read by the printed notes (handout.ts: the full notes) and by the Presenter view (presenter-link.ts), so the two
 // cannot say different things (owner, 1 Dec 2026: print notes recommendations 1 to 4, all A; docs/approved/print-notes.md). A slide cut into several cards (overlay.ts SPLIT_PAGES)
 // is one block, its note and question once. Per block: where it falls (number, minute, the outline part it is in), the title, the say line, the background (the note without the
 // sentences that only name sources), the sources, the question for the room (asked aloud on the two or three picked slides of a talk, src/decks/say/asked.ts; the others are
@@ -14,7 +14,6 @@ import { ASKED } from '../../decks/say/asked.ts';
 /** The labels both the paper and the Presenter view print (one place, so they never drift: "Discussion question" was the Presenter view's own word for "Ask the room"). */
 export const NOTE_WORDS = {
   say: 'Say', background: 'Background', notes: 'Notes', do: 'Do', ask: 'Ask the room', later: 'Questions you may get', sources: 'Sources',
-  runSheet: 'Run sheet', fullNotes: 'Full notes',
 } as const;
 
 /** The slides of a deck as the notes print them: one block per slide the author wrote, a slide that was cut into several cards (its parts `<id>-2`, `<id>-3`) gathered back into one. */

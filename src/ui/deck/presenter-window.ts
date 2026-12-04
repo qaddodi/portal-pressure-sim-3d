@@ -37,7 +37,7 @@ export function forwards(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'me
 
 const W_GONE = 'Not connected to the talk. Keep the main window open, or press P there again.';
 
-/** How the talk stands against its planned length (deck.minutes shared evenly over the stops after the outline, as the run sheet's minutes are, notes-model.ts minuteAt): "On time",
+/** How the talk stands against its planned length (deck.minutes shared evenly over the stops after the outline, notes-model.ts minuteAt): "On time",
  *  "1 min behind", "2 min ahead". Under a minute either way is on time. Null when the talk has no length. `i` is the stop on show, `n` the stops (the outline, the slides, the quick check). */
 export function paceOf(ms: number, i: number, n: number, minutes: number): string | null {
   if (!(minutes > 0) || n < 3) return null;

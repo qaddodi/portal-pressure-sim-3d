@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fold, filterRows, emptyNote, stepRow, wordsOf, GROUP_WHERE } from '../src/ui/menu/umenu-logic.ts';
+import { fold, filterRows, emptyNoteOf, stepRow, wordsOf, GROUP_WHERE } from '../src/ui/menu/umenu-logic.ts';
+// (the two-list emptyNote is gone, review 4 Dec E-33: the menu's one note is emptyNoteOf; a two-list case is three lists with no histories)
+const emptyNote = (tab: 'present' | 'patients', here: number, there: number, q: string) => {
+  const { show, text, other } = emptyNoteOf(tab, tab === 'present' ? { present: here, patients: there, histories: 0 } : { present: there, patients: here, histories: 0 }, q);
+  return { show, text, other };
+};
 
 const src = (p: string) => readFileSync(p, 'utf8');
 

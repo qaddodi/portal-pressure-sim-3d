@@ -14,7 +14,7 @@ import { actionLabel } from '../src/ui/action/action-label.ts';
 import { actionLabel as sent } from '../src/ui/action/send.ts';
 import { marksOf, type EntryIn } from '../src/ui/bigtime/marks.ts';
 import { tipsFacts, isTips } from '../src/ui/bigtime/facts.ts';
-import { MENU_TABS, stepTab, emptyNoteOf, emptyNote, filterRows, fold } from '../src/ui/menu/umenu-logic.ts';
+import { MENU_TABS, stepTab, emptyNoteOf, filterRows, fold } from '../src/ui/menu/umenu-logic.ts';
 
 const metrics = (hvpg: number) => ({ hvpg, pv: 18, whvp: 14, fhvp: 3, ra: 5, ivc: 4, sv: 17, ascites: { volume: 500 }, shuntFraction: 0.2, co: 6, ppg: 12 });
 const frame = (day: number, o: Partial<FeedFrame> = {}): FeedFrame => ({ jump: false, clock: 'disease', day, metrics: metrics(10 + day / 100), gen: 1, params: {}, bands: 0, ...o });
@@ -129,7 +129,7 @@ test('the search finds a history by its name, its path, its state and its story,
   assert.equal(emptyNoteOf('present', { present: 0, patients: 0, histories: 1 }, 'x').other, '1 history matches');
   assert.equal(emptyNoteOf('histories', { present: 0, patients: 0, histories: 0 }, 'x').text, 'No history matches.');
   assert.equal(emptyNoteOf('histories', { present: 0, patients: 0, histories: 0 }, '').show, false);
-  assert.equal(emptyNoteOf('present', { present: 0, patients: 2, histories: 0 }, 'x').text, emptyNote('present', 0, 2, 'x').text, 'the same words as the two-list note');
+  assert.equal(emptyNoteOf('present', { present: 0, patients: 2, histories: 0 }, 'x').text, 'No presentation matches.', 'the same words as the two-list note');
 });
 
 test('a model patient is known by its id: its name for the bar and History, the preset a shared link carries', () => {

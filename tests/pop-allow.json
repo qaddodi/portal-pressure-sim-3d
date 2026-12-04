@@ -21,7 +21,6 @@
   "ui/menu/UMenu.tsx": 3,
   "ui/scope/ScopeLens.tsx": 2,
   "ui/shell/curtain.ts": 1,
-  "ui/shell/figure-image-dom.ts": 1,
   "ui/shell/pill-fold.ts": 4,
   "ui/shell/topbar-motion-deps.ts": 1,
   "ui/shell/wait-cue.ts": 1,

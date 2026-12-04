@@ -25,13 +25,6 @@ export function filterRows<T extends Findable>(rows: T[], query: string): Set<T>
   return new Set(rows.filter((r) => matches(r.find + (deep ? ' ' + r.more : ''), words)));
 }
 
-/** The words of the "nothing here" note: how many rows match on the other tab (menu.js filter). */
-export function emptyNote(tab: 'present' | 'patients', here: number, there: number, query: string): { show: boolean; text: string; other: string } {
-  const other = tab === 'present' ? 'patients' : 'present';
-  const word = other === 'patients' ? (there === 1 ? 'patient matches' : 'patients match') : (there === 1 ? 'presentation matches' : 'presentations match');
-  return { show: !!wordsOf(query).length && here === 0, text: tab === 'present' ? 'No presentation matches.' : 'No patient matches.', other: there ? `${there} ${word}` : '' };
-}
-
 /** menu.js stepping with the arrow keys over the visible rows: the next index, or -1 for "back to the search field". */
 export const stepRow = (i: number, dir: 1 | -1, n: number): number => (dir === -1 && i === 0 ? -1 : Math.max(0, Math.min(n - 1, i + dir)));
 
@@ -78,7 +71,7 @@ export const stepTab = (tab: MenuTabId, dir: 1 | -1): MenuTabId => MENU_TABS[(ME
 
 const NONE_HERE: Record<MenuTabId, string> = { present: 'No presentation matches.', patients: 'No patient matches.', histories: 'No history matches.' };
 const MATCH_WORD: Record<MenuTabId, [string, string]> = { present: ['presentation matches', 'presentations match'], patients: ['patient matches', 'patients match'], histories: ['history matches', 'histories match'] };
-/** The "nothing here" note for three lists: which other list has the most matches (the first of them when equal) and how many (menu.js filter, as emptyNote words it for two). */
+/** The "nothing here" note for three lists: which other list has the most matches (the first of them when equal) and how many (menu.js filter). */
 export function emptyNoteOf(tab: MenuTabId, counts: Record<MenuTabId, number>, query: string): { show: boolean; text: string; other: string; otherTab: MenuTabId | null } {
   let best: MenuTabId | null = null;
   for (const t of MENU_TABS) if (t !== tab && counts[t] > 0 && (best == null || counts[t] > counts[best])) best = t;
