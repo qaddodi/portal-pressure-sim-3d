@@ -40,3 +40,6 @@ From the 4 Dec UI review (C-02, C-05, C-07, C-08, C-11, C-16, I-08). Rules, now 
 7. **Colour is never alone** (HUMANIZED s4, C-06): a high cut-off line is heavier than an amber one (2.25 px against 1.5), and a danger moment's notch on the case bar is wider (3 px against 2).
 8. Words on glass: see `glass.md` (C-05).
 Kept: the Ascites card's "Filling" / "Draining" rate keeps its colours (a rating with its word and arrow, not a number's change). Not changed here: the hues themselves (C-04, C-06 hues, C-12: the palette thread and its mock).
+
+## Pressure colours stay (Mohammad, 4 Dec 2026, answering the status-colour mock: "Also don't change the pressure colors.")
+Ruling: no pressure or series hue changes (PPG, WHVP, varix, PV and every other `--tr-*`). Rejected: moving PPG off the amber, moving Dark WHVP, and the full 15 ΔE floor (review C-04). Nothing that moves a hue is built from the status-colour mock (`/mnt/project-files/mocks/2026-12-04-status-colours/`). Status hues (C-06: deeper red, retiring `--critical`) were not picked either and stay as they are until he rules; the heavier-mark shape cue is a separate defect fix and is not a hue change.
