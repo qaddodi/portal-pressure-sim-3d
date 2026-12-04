@@ -149,7 +149,7 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     off = start;
     run = glide({ ms: D_SMALL, curve, tag, apply: (k) => { off = start * (1 - k); w(off); }, done: () => { run = null; off = 0; pos.style.translate = ''; tail(pos, 0); } });
   };
-  // (The click a drag's release makes is not a tap: swallowed if it comes within 350 ms.)
+  // (The click a drag's release makes is not a tap: swallowed if it comes within CLICK_SWALLOW_MS, 400 ms, surface/gesture.ts.)
   const onClick = (e: MouseEvent) => { if (clock.now() < swallow) { swallow = 0; e.stopPropagation(); e.preventDefault(); } };
   card.addEventListener('pointerdown', onDown);
   card.addEventListener('pointermove', onMove);
