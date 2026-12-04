@@ -34,3 +34,17 @@ test('the lobule tiles hold every reading the model prints in one width: the pil
   const p = new Set<number>(); for (let d = 0; d < 1000; d++) p.add(shownWidth(d / 10, 1, 2));
   assert.deepEqual([...p], [3]);
 });
+
+// The coordinator, 4 Dec 2026: "reversed" still let the pill grow. A tile whose words can change keeps the room of its longest words from the first frame (the words sit over a hidden copy, app-11-deck-visuals.css).
+import { unitRoomOf, unitWordsOf } from '../src/ui/shell/lobule-strip.ts';
+test('a lobule tile\'s words never outgrow the room it keeps from its first frame', () => {
+  for (const t of LOBULE_TILES) {
+    const words = new Set<string>([unitWordsOf(t, null)]);
+    for (let v = -99; v <= 999; v++) words.add(unitWordsOf(t, v));
+    const room = unitRoomOf(t);
+    if (words.size === 1) { assert.equal(room, undefined, `${t.k}: one set of words, no room needed`); continue; }
+    assert.ok(room, `${t.k}: its words change, so it keeps a room`);
+    for (const w of words) assert.ok(room.startsWith(w) || w.length <= room.length, `${t.k}: "${w}" fits the room "${room}"`);
+    assert.equal(room.length, Math.max(...[...words].map((w) => w.length)), `${t.k}: the room is its longest words`);
+  }
+});
