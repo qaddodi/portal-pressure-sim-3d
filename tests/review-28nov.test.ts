@@ -1,3 +1,4 @@
+import { factText } from '../src/clinical/facts.ts';
 // The 28 Nov 2026 all-decks review, section 1 (clear defects) and the owner's section 3 rulings, pinned across EVERY deck rather than the slide the reviewer saw.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -114,7 +115,9 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // 3: primary prophylaxis response is a fall of 10% or an HVPG of 12 or less, in the treatment deck of a never-bled patient
   const tr = JSON.stringify((await loadSource('treatment')).slides.map((s) => [s.line, s.lineAhead, s.ask]));
   assert.ok(!/decompensated patient a (?:response|fall)|≥20%/.test(tr), 'a never-bled patient is judged on the primary prophylaxis rule');
-  assert.match(tr, /primary prophylaxis is a fall of ≥10%/);
+  // (since his Q12 ruling, 3 Dec: one response rule for primary and secondary prophylaxis, the shared token nsbb.response)
+  assert.equal(factText('nsbb.response'), 'a fall of 10% or more or an HVPG of 12 mmHg or less');
+  assert.ok(tr.includes(factText('nsbb.response')), 'the treatment talk says the one response rule');
   // 4 and 5: PSVD is diagnosed by VALDIG criteria, and the stiffness rule that spares an endoscopy is gone
   const nc = await text('ncph');
   assert.ok(!/score of 5|scoring 3|<40 kPa\}/.test(nc.replace(/\{ssm\}/g, '')) && /VALDIG/.test(nc));

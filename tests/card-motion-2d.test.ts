@@ -59,7 +59,7 @@ test('a sheet pulled shut closes with nothing of its own to play (2D sheet-hold)
 test('an instrument\'s data card has 2D\'s corner Enlarge button, on a wide screen where the card has room to grow; Show and the lip are not drawn by 2D at the pin, so they are not here', () => {
   const tiles = read('src/ui/cards/TilesCard.tsx');
   assert.match(tiles, /className="pz-zbtn" aria-label=\{zoomed \? 'Shrink this card' : 'Enlarge this card'\} aria-expanded=\{zoomed\}\s+title=\{zoomed \? 'Shrink' : 'Enlarge'\}/, '2D presenter-start.js zbtn, named by what a press does next (3 Dec review 06 B-29)');
-  assert.match(tiles, /<I n="fullscreen" \/><I n="shrink" \/>/);
+  assert.match(tiles, /<I n="enlarge" \/><I n="shrink" \/>/, 'one glyph per meaning (docs/approved/icons.md, 3 Dec)');
   const layer = read('src/ui/cards/CardLayer.tsx');
   assert.match(layer, /onZoom=\{sn\.dslide\.tool \? zoomButton : undefined\}/, 'an instrument card only (2D: its header is hidden on a tiles-only card)');
   assert.match(layer, /zoomPlan\(\{ left: dataBox\.x/, '`pz-zoomable` when the card would grow by at least ZOOM_MIN (2D zoom.plan() is not null)');

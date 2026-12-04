@@ -33,6 +33,6 @@ test('#11 on touch every card surface reads --hit 44, the flip button and the wo
   assert.match(flipCss, /\.wg-flip \{[^}]*width: var\(--hit, 36px\); height: var\(--hit, 36px\)/);
   const fl = read('src/ui/cards/back/Flip.tsx');
   assert.doesNotMatch(fl, /M4 12a8 8 0 0 1 13\.5/, 'the refresh arrows are gone');
-  assert.match(fl, /<Icon n=\{face === 'front' \? 'sliders' : 'arrow-left'\} \/>/, 'the app\'s own Settings sliders on the face, its left arrow on the back');
+  assert.match(fl, /<Icon n=\{face === 'front' \? 'sliders' : 'chev-left'\} \/>/, 'the app\'s own Settings sliders on the face, its back chevron on the back (every back is chev-left, docs/approved/icons.md 6-7)');
   assert.match(fl, /aria-label=\{face === 'front' \? 'Card settings' : 'Back to the card'\}/);
 });

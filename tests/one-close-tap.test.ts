@@ -17,7 +17,8 @@ test('the one close is the icon Button, and every X in the app is drawn by it', 
   // (the action card's X and the scope lens's text × were their own buttons)
   assert.match(read('src/ui/action/ActionCard.tsx'), /<CloseX className="ac-x"/);
   assert.match(read('src/ui/scope/ScopeLens.tsx'), /<CloseX className="pz-lens-x"/);
-  assert.match(read('src/ui/action/DetailsFace.tsx'), /<Button kind="icon" icon="arrow-left" className="ac-back"/);
+  // (every back is chev-left since the icon fixes, docs/approved/icons.md 6-7)
+  assert.match(read('src/ui/action/DetailsFace.tsx'), /<Button kind="icon" icon="chev-left" className="ac-back"/);
   for (const f of walk('src/ui', /\.tsx$/).filter((p) => !p.includes('/debug/'))) assert.doesNotMatch(read(f), /<button[^>]*>\s*[×✕]\s*<\/button>/, `${f} draws a text ×`);
 });
 

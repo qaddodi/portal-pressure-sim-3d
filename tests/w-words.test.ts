@@ -139,7 +139,7 @@ test('W5: a line that sets a reading against "the healthy" one names the healthy
   // the live value: 16 cm/s is well below the healthy 27 (59%), as the line says
   const d = deckOf('doppler'), st = await statesOf('doppler'), a3 = d.slides.findIndex((s) => s.id === 'a3'), normal = d.slides.findIndex((s) => s.id === 'normal');
   const text = plainText(d.slides[a3]!.line!, st[a3]!.fp, (id) => st[d.slides.findIndex((s) => s.id === id)]!.fp);
-  assert.match(text, /falls to 16 cm\/s, well below the healthy 27 cm\/s,/);
+  assert.match(text, /falls to 16 cm\/s, from the healthy 27 cm\/s,/);
   assert.ok(st[a3]!.fp.pvVel! < 0.65 * st[normal]!.fp.pvVel!, '"well below" holds');
 });
 

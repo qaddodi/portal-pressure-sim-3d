@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
 
+// (baked before the test starts, as every other reader of the baked decks does: a cold bake in a busy container took the test past its own timeout, 3 Dec 2026)
+ensureChartsBaked();
+
 test("no two words of a procedure graph overlap, for every graph of every talk at every width", { timeout: 600_000 }, async () => {
-  ensureChartsBaked();
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false } });
   try {
     const reg = await server.ssrLoadModule('/src/decks/registry.ts');

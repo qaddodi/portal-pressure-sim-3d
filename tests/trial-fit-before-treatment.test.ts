@@ -4,7 +4,8 @@
 // treatment moves (a beta-blocker or a stent moves the HVPG, the varices and the ascites; albumin moves the serum albumin), the state the card judges carries none of that treatment.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { chartsFile } from '../src/ui/charts/baked/store.ts';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
 import { TRIALS } from '../src/ui/charts/trial/trials.generated.ts';
 import { fitTrial, metricsOfFp, fitWords } from '../src/ui/charts/trial/model.ts';
@@ -28,10 +29,11 @@ const TREATMENT: Record<string, typeof NSBB | typeof TIPS | typeof ALBUMIN | nul
 };
 
 const baked = (id: string): State[] => {
-  // (charts-<key>-<sig>-<deck>.json: the deck id whole, so "varices" never reads gastric-varices)
-  const f = readdirSync(new URL('../public/baked/', import.meta.url)).find((x) => /^charts-[^-]+-[^-]+-(.+)\.json$/.exec(x)?.[1] === id);
-  assert.ok(f, `no baked numbers for ${id}`);
-  return JSON.parse(readFileSync(new URL(`../public/baked/${f}`, import.meta.url), 'utf8')).states as State[];
+  // (the file the page itself reads, baked/store.ts chartsFile: charts-<key>-<deck>.json with the deck id whole. A pattern over the names read "charts-<key>-gastric-varices" as
+  // the deck "varices" and found no file for a deck id without a hyphen, such as albumin)
+  const f = new URL(`../public/${chartsFile(id)}`, import.meta.url);
+  assert.ok(existsSync(f), `no baked numbers for ${id}`);
+  return JSON.parse(readFileSync(f, 'utf8')).states as State[];
 };
 
 test('every trial card judges its patient before the trial\'s own treatment, in every talk', async () => {
