@@ -454,16 +454,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
   {
    "id": "liver",
    "lens": "flow",
-   "preset": "cirr-decomp",
-   "params": {
-    "diuretics": false,
-    "albumin": 2.5,
-    "tips": {
-     "on": true,
-     "d": 8
-    }
-   },
-   "days": 60,
    "cam": "liver",
    "tool": {"kind": "curve", "param": "cirrhosis", "from": 0.6, "to": 1, "step": 0.05, "days": 60, "lines": ["liver", "he"]},
    "mark": {
