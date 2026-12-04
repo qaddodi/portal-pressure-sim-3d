@@ -75,11 +75,13 @@ export interface FigurePlan {
   glowSeq: number;
   /** The `since` lens: the slide whose state it counts from ('previous' = the slide before; 'lapse' = the lapse's own start). */
   since: { from: string | 'previous' | 'lapse'; label: string | null } | null;
+  /** The vessels the slide's glow or spotlight names that no station label can call out (owner ruling Q14, 3 Dec: a slide's vessel is called out, never lit): each gets a name card. */
+  bare: string[];
   /** Every id the slide names that the 3D figure cannot place (a test asserts none). */
   unresolved: string[];
 }
 
-export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null, sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, steps: null, glowSeq: 0, since: null, unresolved: [] };
+export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null, sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, steps: null, glowSeq: 0, since: null, bare: [], unresolved: [] };
 
 // ── the words of a slide that point at the figure (presenter-words.js termList / slideTargets) ──
 const AUTO_TERMS = ['cavernoma'];
@@ -126,6 +128,21 @@ function spotOf(listIn: Json[]): { edges: string[]; organs: OrganPin[]; unknown:
 
 
 /** What a slide asks the figure to draw. `fp` is not needed here: readings are filled when the slide is on (figure-link.ts). */
+const hostOfEdge = (e: string): string => NETWORK_BY_ID.get(e)?.host ?? e;
+/** The station label that calls out vessel `e` (owner ruling Q14, 3 Dec 2026, docs/approved/organ-glow.md: a vessel a slide's glow or spotlight names is called out by its label, never lit):
+ *  the station on that vein (its own or one of its pieces), else the station of the 2D target that owns the vessel (the splenic vein's, the SMV's, the hepatic artery's, the varices'
+ *  point), else null (it gets a name card: figure-calls.ts). */
+export function calloutStation(e: string): string | null {
+  const h = hostOfEdge(e);
+  const own = STATIONS.find((st) => (st.vessel && hostOfEdge(st.vessel) === h) || (st.pieces ?? []).some((q) => hostOfEdge(q) === h));
+  if (own) return own.id;
+  for (const k of Object.keys(TARGETS_FIG).sort((x, y) => Number(y === y.toUpperCase()) - Number(x === x.toUpperCase()))) {
+    const t = TARGETS_FIG[k]!;
+    if (t.node && STATION_IDS.has(t.node) && (t.edges ?? []).some((q) => hostOfEdge(q) === h)) return t.node;
+  }
+  return null;
+}
+
 export function figurePlan(s: CopiedSlide): FigurePlan {
   const unresolved: string[] = [];
   const bad = (what: string, id: string) => unresolved.push(`${what} "${id}"`);
@@ -217,6 +234,13 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   const normalOutline = expandIds(s.normalOutline).filter((id): id is string => id === 'spleen');
   const lapseGlow: OrganPin[] = expandIds(s.lapseGlow).map((id) => ({ id: typeof id === 'string' ? (TARGETS_FIG[id]?.organ ?? (ORGANS_FIG.includes(id) ? id : '')) : '', tone: '--origin-smv' })).filter((o) => { if (!o.id) { bad('lapseGlow', '?'); return false; } return true; });
   for (const o of lapseGlow) if (!ORGAN_IDS.has(o.id)) bad('lapseGlow organ', o.id);
+  // the vessels the glow and the spotlight name are called out, never lit (ruling Q14): their station's label shows; one with no station gets a name card
+  const bare: string[] = [];
+  for (const e of new Set([...glow.keys(), ...(sp?.edges ?? [])])) {
+    if (!NETWORK_BY_ID.has(e) || marks.some((m) => m.edges.some((q) => hostOfEdge(q) === hostOfEdge(e)))) continue;   // (a mark already names it)
+    const st = calloutStation(e);
+    if (st) labelSet.push(st); else if (!bare.some((x) => hostOfEdge(x) === hostOfEdge(e))) bare.push(e);
+  }
 
   // calipers (callout-math.js caliperOf)
   const calipers: CaliperItem[] = [...new Set(list(s.calipers as string[] | undefined).filter((x): x is string => typeof x === 'string'))].map((id) =>
@@ -251,6 +275,6 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   return {
     labels: [...new Set(labelSet)], tones, glow: [...glow.values()], organs: pins, res: [...res.keys()], lit: [...lit], marks, caudate: pins.some((o) => o.id === 'caudate' || o.id === 'caudate-lobe'), caudateVeins: pins.some((o) => o.id === 'caudate'),
     callout, sites, calipers, spans, spot: sp ? { edges: sp.edges, organs: sp.organs } : null, normalOutline, lapseGlow,
-    ripple: s.ripple === true ? true : typeof s.ripple === 'string' ? s.ripple : null, steps, glowSeq: seq, since, unresolved,
+    ripple: s.ripple === true ? true : typeof s.ripple === 'string' ? s.ripple : null, steps, glowSeq: seq, since, bare, unresolved,
   };
 }

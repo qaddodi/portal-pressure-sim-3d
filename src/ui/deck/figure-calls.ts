@@ -161,6 +161,16 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
     cards.push({ id: `step:${s.n}`, kind: 'step', text: String(s.n), n: s.n, tone: 'note', anchor, at: s.at });
   }
 
+  // a vessel the glow or the spotlight names that has no station label is called out by a name card (owner ruling Q14, 3 Dec: a slide's vessel glow became a callout), unless a card
+  // (a step number, a mark) already stands on it
+  const hostOf = (e: string): string => NETWORK_BY_ID.get(e)?.host ?? e;
+  for (const e of plan.bare) {
+    const h = hostOf(e);
+    if (cards.some((k) => ('edge' in k.anchor && k.anchor.edge && hostOf(k.anchor.edge) === h) || ('edges' in k.anchor && k.anchor.edges?.some((q) => hostOf(q) === h)))) continue;
+    const text = NETWORK_BY_ID.get(e)?.label;
+    if (text) cards.push({ id: `name:${h}`, kind: 'mark', text, tone: 'note', anchor: { edge: e } });
+  }
+
   // calipers: the spleen's axis, a line across a vessel, with the reading
   const calipers: FigCaliper[] = [];
   for (const c of plan.calipers) {

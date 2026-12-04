@@ -7,7 +7,7 @@ import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
-import { figurePlan } from '../src/ui/deck/figure-plan.ts';
+import { figurePlan, calloutStation } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { ORGAN_STYLE } from '../src/scene/organs/layer.ts';
@@ -31,4 +31,22 @@ test('no slide of any talk lights a vessel with the glow; the vessels it names a
     if (named.size) namedSlides++;
   }
   assert.ok(slides > 500 && namedSlides > 80, `${slides} slides, ${namedSlides} name vessels`);
+});
+
+// ...and each vessel a slide used to light is called out instead (the coordinator's check of ruling Q14, 4 Dec): its station's label shows, or a card (a mark, a step number,
+// a name card) stands on it.
+test('every vessel a slide names by its glow or spotlight is called out: its label shows or a card stands on it', () => {
+  const hostOf = (e: string): string => NETWORK_BY_ID.get(e)?.host ?? e;
+  let called = 0;
+  for (const d of decks) for (const s of d.slides) {
+    const p = figurePlan(s), c = figureCalls(p, {}), at = `${d.id}/${s.id}`;
+    const carded = new Set(c.cards.flatMap((k) => ('edges' in k.anchor && k.anchor.edges ? k.anchor.edges : 'edge' in k.anchor && k.anchor.edge ? [k.anchor.edge] : []).map(hostOf)));
+    const marked = new Set(p.marks.flatMap((m) => m.edges.map(hostOf)));
+    for (const g of c.named) {
+      const h = hostOf(g.id), st = calloutStation(g.id);
+      assert.ok((st && p.labels.includes(st)) || carded.has(h) || marked.has(h), `${at}: ${g.id} is named but nothing calls it out`);
+      called++;
+    }
+  }
+  assert.ok(called > 150, `${called} vessels called out`);
 });
