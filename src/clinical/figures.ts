@@ -2098,8 +2098,8 @@ export const FIGURES = {
   },
   "velocity.lt-5-cms": {
     text: "<5 cm/s", value: 5, unit: "cm/s",
-    means: "The model's stasis cut (engine FLOW_CUTS.stasis): a main portal vein under it reads Stasis and the warning appears; "
-      + "from it to 15 cm/s it reads Slow (Mohammad, 4 Dec 2026).",
+    means: "The model's stasis cut (engine FLOW_CUTS.stasis): a main portal vein under 5 cm/s reads Stasis and the warning appears; "
+      + "from 5 to 15 cm/s it reads Slow (Mohammad, 4 Dec 2026).",
     source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.13", quote: null },
     check: 'unchecked',
     scope: 'words',

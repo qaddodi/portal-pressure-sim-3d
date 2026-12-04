@@ -285,7 +285,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "Intrahepatic · sinusoidal",
    "site": "sin",
    "title": "Cirrhosis: sinusoidal resistance raises the wedged pressure",
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on diuretics and could not take a beta-blocker. His albumin is 2.3 g/dL, his platelets are 53K, and EGD shows large esophageal varices.",
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on diuretics and couldn’t take a beta-blocker. His albumin is 2.3 g/dL, his platelets are 53K, and EGD shows large esophageal varices.",
    "line": "Fibrosis, regenerative nodules and stellate cell contraction narrow the sinusoids. The wedged pressure reflects sinusoidal pressure, so the HVPG rises with portal pressure.",
    "notes": "A capillarized endothelium adds to the resistance, and the stellate cell contraction is the dynamic part that drugs can relax. Splanchnic vasodilation then raises portal inflow and sustains the pressure. The HVPG estimates the portal pressure gradient: {fact:gradient.ge-10-mmhg} is clinically significant portal hypertension (CSPH), and the risk of variceal bleeding rises from about {fact:pressure.fromabout-12-mmhg}. In MASLD cirrhosis the WHVP can underestimate the portal pressure, so an HVPG below that threshold does not exclude CSPH. On the profile the pressure drop now lies between the sinusoids and the hepatic vein, inside the HVPG bracket. The usual causes are alcohol-associated liver disease, MASLD, hepatitis B and C, and autoimmune, cholestatic and metabolic liver disease.",
    "ask": [
