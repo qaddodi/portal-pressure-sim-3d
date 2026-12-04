@@ -36,7 +36,7 @@ test('the words Mohammad approved on 2 Dec stand on the key', () => {
   assert.deepEqual([k('velocity').unit, k('velocity').scale!.lo, k('velocity').scale!.mid, k('velocity').scale!.hi], ['vs normal', 'Slow', 'Normal', 'Fast']);
   assert.deepEqual(k('direction').swatches!.map((s) => s.label), ['Physiological', 'Reversed']);
   assert.equal(k('firstpass').name, 'First pass, not ammonia');
-  assert.deepEqual(k('origin').swatches!.map((s) => s.label), ['SMV', 'IMV', 'SV', 'Sys', 'HA']);
+  assert.deepEqual(k('origin').swatches!.map((s) => s.label), ['SMV', 'IMV', 'SV', 'Systemic', 'HA']);
   assert.equal(k('heat').unit, 'mmHg above healthy');
 });
 

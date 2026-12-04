@@ -90,10 +90,10 @@ export function legendFor(lens: LensId, look: LookId, ref = 'healthy'): LegendSp
       return { lens, name: lensTitle('direction'), dots: [{ colour: flowDot(LENS_TOKENS[look].flowNormal), name: 'Physiological', title: '' }, { colour: flowDot(LENS_TOKENS[look].flowReversed), name: 'Reversed', title: '' }],
         aria: 'Legend: teal is physiological flow direction, orange is reversed' };
     case 'origin': {
-      const names: [string, string][] = [['SMV', 'Superior mesenteric vein (and the coronary vein)'], ['IMV', 'Inferior mesenteric vein'], ['SV', 'Splenic venous blood'], ['HA', 'Hepatic arterial blood'], ['Sys', 'Systemic venous blood']];
+      const names: [string, string][] = [['SMV', 'Superior mesenteric vein (and the coronary vein)'], ['IMV', 'Inferior mesenteric vein'], ['SV', 'Splenic venous blood'], ['HA', 'Hepatic arterial blood'], ['Systemic', 'Systemic venous blood']];
       const order = [0, 1, 2, 4, 3];
       return { lens, name: lensTitle('origin'), dots: order.map((i) => ({ colour: dot(LENS_SHARED.origin[i]!), name: names[i]![0], title: names[i]![1] })),
-        aria: 'Legend: blood colored by where it comes from, as streams side by side: amber SMV (with the coronary vein), teal IMV, violet SV (splenic vein), slate blue Sys (systemic), crimson HA (hepatic artery)' };
+        aria: 'Legend: blood colored by where it comes from, as streams side by side: amber SMV (with the coronary vein), teal IMV, violet SV (splenic vein), slate blue Systemic, crimson HA (hepatic artery)' };
     }
     case 'firstpass':
       return { lens, name: lensTitle('firstpass'), dotsTitle: 'Splanchnic blood by its route: Raw has not passed the sinusoids, Clear has. Not an ammonia level',

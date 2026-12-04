@@ -40,7 +40,7 @@ test('every key takes the legend\'s colours: velocity\'s bar is its legend\'s ba
     ss.forEach((x, i) => { assert.equal(x.colour.toUpperCase(), sysDots[i]!.colour.toUpperCase(), `system ${look} ${i}`); assert.equal(x.label, sysDots[i]!.name); });
     assert.deepEqual(hexes(keyModel('since', look)!.scale!.gradient), hexes(keyModel('delta', look)!.scale!.gradient), `since wears Change's colours (${look})`);
     const org = legendFor('origin', look).dots!, os = keyModel('origin', look)!.swatches!;
-    // (one set of words since 2 Dec: the key lists the legend's own, in its order: SMV, IMV, SV, Sys, HA)
+    // (one set of words since 2 Dec: the key lists the legend's own, in its order: SMV, IMV, SV, Systemic, HA)
     os.forEach((x, i) => { assert.equal(x.colour.toUpperCase(), org[i]!.colour.toUpperCase(), `origin ${look} ${i}`); assert.equal(x.label, org[i]!.name); });
   }
 });
