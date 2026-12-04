@@ -160,7 +160,8 @@ const DECK_DATA: CopiedDeck = {
     "varix"
    ],
    "tool": {
-    "kind": "scope"
+    "kind": "scope",
+    "red": true
    },
    "data": "tiles",
    "tiles": [
