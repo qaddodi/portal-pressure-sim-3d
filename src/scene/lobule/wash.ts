@@ -7,9 +7,8 @@
 /** Ms after the view lands before the wash begins (the eye finds the vessel first), and how long it takes to run its length. */
 export const WASH_DELAY_MS = 700, WASH_MS = 3400;
 
-/** How far the wash has come, 0..1 (eased), `elapsed` ms after the view landed; reduced motion: the finished wash at once. */
-export function washProgress(elapsed: number, reduced = false): number {
-  if (reduced) return 1;
+/** How far the wash has come, 0..1 (eased), `elapsed` ms after the view landed. Reduce Motion runs it too: a fill is a change of look, never a jump (4 Dec M-02). */
+export function washProgress(elapsed: number): number {
   const k = Math.min(1, Math.max(0, (elapsed - WASH_DELAY_MS) / WASH_MS));
   return k * k * (3 - 2 * k);
 }

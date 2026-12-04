@@ -98,7 +98,6 @@ test('the wash waits for the eye, then runs its length, eased; reduced motion sh
   assert.equal(washProgress(0), 0); assert.equal(washProgress(WASH_DELAY_MS), 0);
   assert.equal(washProgress(WASH_DELAY_MS + WASH_MS), 1); assert.equal(washProgress(1e6), 1);
   assert.ok(Math.abs(washProgress(WASH_DELAY_MS + WASH_MS / 2) - 0.5) < 1e-9);
-  assert.equal(washProgress(0, true), 1);
   assert.equal(washAmount(0), 0); assert.ok(washAmount(0.05) > 0.84);
 });
 

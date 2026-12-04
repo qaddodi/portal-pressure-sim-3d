@@ -82,6 +82,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['reduced-motion-skip', 'src/ui/cards/X.tsx',
     "function f(card) { if (typeof card.animate !== 'function' || reduced()) return; glide(card); }",
     "function f(card) { const m = motionFor('resize', 420); if (typeof card.animate !== 'function') return; glide(card, m.ms); if (reduced()) { const g = () => { return 1; }; g(); } }"],
+  ['reduced-motion-skip', 'src/scene/lobule/X.ts',
+    "class V { reduce = false; step(dt: number) { const k = this.reduce ? 1 : dt / 300; return k; } }",
+    "class V { step(dt: number) { const k = dt / motionFor('fade', 300).ms; const on = reduced() ? 'calm' : 'live'; return [k, on]; } }"],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
@@ -92,7 +95,7 @@ for (const [rule, path, bad, good] of CASES) {
 }
 
 test('every rule has a case here, and the exempt places stay exempt', () => {
-  assert.deepEqual(CASES.map((c) => c[0]).sort(), Object.keys(RULES).sort());
+  assert.deepEqual([...new Set(CASES.map((c) => c[0]))].sort(), Object.keys(RULES).sort());
   assert.deepEqual(lint('src/clock/frame.ts', 'requestAnimationFrame(f)'), [], 'the clock owns the animation frame');
   assert.deepEqual(lint('src/clock/frame.ts', 'performance.now()'), [], 'the clock owns time');
   assert.deepEqual(lint('src/clock/idle.ts', 'requestIdleCallback(f)'), [], 'the slot owns idle time');

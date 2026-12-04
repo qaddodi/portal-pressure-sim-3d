@@ -48,6 +48,23 @@ const LAYOUT_PROP = /^(offset|client|scroll)(Width|Height|Left|Top)$/;
 
 /** the calls that answer "is Reduce Motion on" */
 const REDUCED_ASKS = new Set(['reduced', 'reduceMotion', 'reducedMotion', 'lensMotionReduced']);
+/** A test that asks whether motion is reduced: a call of one of REDUCED_ASKS, or a flag named for it (`reduce`, `this.reduceMotion`). */
+const readsReduce = (x) => REDUCED_ASKS.has(callName(x)) || x.type === 'Identifier' && /^(reduce|reduced|reduceMotion|reducedMotion)$/.test(x.name)
+  || x.type === 'MemberExpression' && !x.computed && /^(reduce|reduced|reduceMotion|reducedMotion)$/.test(x.property?.name ?? '');
+/** The Reduce Motion branch of a ternary lands the change at once: a step's whole dt (1e6), a whole fraction (1) where the other branch is a step, or 0 ms where the other is a time.
+ *  (A 0 that stands for no carry, no slope or no swing is not a jump and is left alone.) */
+const valueOf = (n) => { n = unwrap(n); return n.type === 'Literal' ? n.value : n.type === 'UnaryExpression' ? -valueOf(n.argument) : NaN; };
+const TIME_NAME = /(^ms$|Ms$|MS$|_MS$|^dur$|Dur$|duration)/;
+const landsAtOnce = (c, alt) => {
+  if (!numeric(c)) return false;
+  const v = Math.abs(valueOf(c));
+  if (v === 1e6) return true;
+  if (v === 1) return !numeric(alt);
+  const top = unwrap(alt), name = (x) => (x.type === 'Identifier' ? x.name : x.type === 'MemberExpression' && !x.computed ? x.property?.name ?? '' : '');
+  // (the other branch is itself a time: a name or a call named for one, `ZOOM_MS`, `this.changeMs(to)`, or one times such a name)
+  const timed = (x) => TIME_NAME.test(name(x)) || x.type === 'CallExpression' && TIME_NAME.test(callName(x) ?? '') || x.type === 'BinaryExpression' && (timed(unwrap(x.left)) || timed(unwrap(x.right)));
+  return v === 0 && timed(top);
+};
 /** whether `node` or a node under it passes `pred` (not looking inside a node `stop` passes: a function defined in the branch is not the branch) */
 const has = (node, pred, stop = () => false) => {
   if (!node || typeof node !== 'object') return false;
@@ -152,7 +169,9 @@ export const RULES = {
   'reduced-motion-skip': {
     applies: (p) => !vendored(p) && !under(p, 'src/ui/a11y') && !/\.(copied|generated)\./.test(p) && !/\/copied\//.test(p),
     visit: (n) => n.type === 'IfStatement' && has(n.test, (x) => REDUCED_ASKS.has(callName(x))) && has(n.consequent, (x) => x.type === 'ReturnStatement'
-      || ['snap', 'setHand'].includes(callName(x)) || callName(x) === 'apply' && numeric(x.arguments?.[0]) && x.arguments[0].value === 1, (x) => /Function|ArrowFunction/.test(x.type)),
+      || ['snap', 'setHand'].includes(callName(x)) || callName(x) === 'apply' && numeric(x.arguments?.[0]) && x.arguments[0].value === 1, (x) => /Function|ArrowFunction/.test(x.type))
+      // (and the ternary form, review 4 Dec M-02: `reduce ? 1e6 : dt`, `reduced() ? 1 : k`, `this.reduceMotion ? 0 : ms` land a change in one frame)
+      || n.type === 'ConditionalExpression' && has(n.test, readsReduce) && landsAtOnce(n.consequent, n.alternate),
   },
   /** No new `as never` / `as unknown as`: a cast that hides a type error hides the next one too. */
   'unsafe-cast': {

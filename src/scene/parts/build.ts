@@ -36,6 +36,7 @@ import { useUi } from '../../ui/ui-store.ts';
 import { organsReady } from '../organs/meshes.ts';
 import { artReady } from '../organs/organ-art.ts';
 import { clock } from '../../clock/frame.ts';
+import { reduced, reducedMql } from '../../ui/a11y/motion.ts';
 import { noteSpan, span } from '../../boot/spans.ts';
 import { fadeRate } from '../../clock/ease.ts';
 import { COURSES } from '../circuit/course.ts';
@@ -127,8 +128,16 @@ export const buildPart = scenePart<CelScene>()({
     this.buildWhat = 'disease';
     this.disease = new DiseaseLayer(this.shared, this.vessels);
     this.body.add(this.disease.group);
-    this.disease.bleed.still = !!opts.reduceMotion;   // (the jet holds still under Reduce Motion)
-    this.disease.ascites.still = !!opts.reduceMotion;   // (so does the pool's surface: no ripple, no slosh)
+    // Reduce Motion, live (4 Dec M-01: it never reached the scene, so the jet and the pool kept moving): the jet holds still and the pool's surface calms, read now and again
+    // whenever the system setting changes (`opts.reduceMotion` forces it for a test)
+    {
+      const still = (): void => { const r = !!opts.reduceMotion || reduced(); this.disease.bleed.still = r; this.disease.ascites.still = r; };
+      still();
+      const mql = reducedMql(), onChange = (): void => { still(); this.moving = true; clock.invalidate('reduce-motion'); };
+      mql?.addEventListener?.('change', onChange);
+      const before = this.unJoins;
+      this.unJoins = () => { before(); mql?.removeEventListener?.('change', onChange); };
+    }
     this.disease.ascites.setLiving(useSettings.getState().fluidSurface, true);   // (Settings > Figure depth > Living fluid: read at boot, then glided)
     // The organs' vertex data is a static file (src/scene/organs/meshes.ts): the organ layer builds them when it is in, in the patient's state, and asks for a frame.
     // (the promise settles once the organs are built, or failed: the warm-up under the splash waits for it so the organs' programs are compiled with the rest, Stage.tsx)
@@ -170,7 +179,7 @@ export const buildPart = scenePart<CelScene>()({
         size: () => this.rig.stageSize,
         cards: () => probeCards(),
         avoid: () => probeAvoid(),
-        reduceMotion: () => !!opts.reduceMotion,
+        reduceMotion: () => !!opts.reduceMotion || reduced(),
         moving: () => this.rig.isMoving,
         presenting: () => useUi.getState().deck != null,
       },
@@ -199,7 +208,7 @@ export const buildPart = scenePart<CelScene>()({
     this.shapes.setPins(this.skins?.pins() ?? new Map());   // (the skins were built first, when the page had its baked file already: their seams stand still while the collaterals coil)
     this.shapes.onReshaped = (id) => this.skins?.markDirty(id);   // (an arm's course changed: the skin on it is rebuilt in the render phase, skins.step below)
     this.lens.setContext({ healthy: null, ref: null });
-    const vo = { look: this.look, phone: this.phone, flowMode: opts.flowMode ?? DEFAULT_FLOW_MODE, reduceMotion: opts.reduceMotion };
+    const vo = { look: this.look, phone: this.phone, flowMode: opts.flowMode ?? DEFAULT_FLOW_MODE };
     yield;
     this.buildWhat = 'lobule network';
     const lobuleNet = yield* buildLobuleSteps();   // (the Lobule's network, a bend pass a step)

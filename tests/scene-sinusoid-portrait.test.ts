@@ -198,9 +198,7 @@ test('the end arrows follow their names (a presenter slide that is not about an 
   assert.equal(v.washProgress, 1, 'whole once its time has run');
   v.stopWash(); v.update(9000);
   assert.equal(v.washProgress, 0);
-  const r = open(new SinusoidView(createShared(), { reduceMotion: true }));
-  r.startWash(0); r.update(16);
-  assert.equal(r.washProgress, 1, 'Reduce Motion shows it finished');
+  // (Reduce Motion runs the wash too: a fill is a change of look, never a jump, 4 Dec M-02; washProgress has no skip, scene-lobule-view.test.ts)
   const src = readFileSync(new URL('../src/scene/micro3d/sinusoid3d.ts', import.meta.url), 'utf8');
   assert.match(src, /this\.trough\.setWash\(wk > 0 \? 1 : 0, E\[0\], E\[1\], wk, W\)/, 'the 3D lumen draws the wash from the host\'s progress and ends');
 });

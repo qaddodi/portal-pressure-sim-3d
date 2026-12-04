@@ -1,4 +1,4 @@
-import { reduced, reducedMs } from '../../ui/a11y/motion.ts';
+import { reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
 import { splashHeld } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { easeInOutCubic, smootherstep } from '../../clock/tween.ts';
@@ -20,6 +20,9 @@ export const LENS_SWELL = false;
 export const LONG_ARC = false;
 /** How quickly the aim eases after a followed point (ms): about a third of a second, so a moving tip is followed as one smooth glide, never in steps. */
 export const FOLLOW_TAU_MS = 350;
+/** A camera approach (the inspector's turn, the follow of a point) under Reduce Motion: a tenth of REDUCED_MOVE_MS,
+ *  so the approach (ten time constants to its last 1e-4 of a half turn) lands inside the short form. */
+export const REDUCED_TAU_MS = REDUCED_MOVE_MS / 10;
 /** The chase camera (chase.ts) comes in and goes out over this long (ms), eased; its pose follows the catheter with a short lag (CHASE_TAU_MS) so a bend never jerks it. */
 export const CHASE_MS = 900, CHASE_TAU_MS = 180;
 
@@ -477,7 +480,8 @@ export class CameraRig {
   private stepInspect(now: number): boolean {
     const g = this.inspectGoal;
     if (!g) { this.inspectT = 0; return false; }
-    const dt = this.inspectT > 0 ? Math.min(100, Math.max(0, now - this.inspectT)) : 16, k = this.reduceMotion || reduced() ? 1 : 1 - Math.exp(-dt / 120);
+    // (Reduce Motion: the turn keeps its short form, a quicker approach that lands within REDUCED_MOVE_MS, never a one-frame jump: 4 Dec M-02)
+    const dt = this.inspectT > 0 ? Math.min(100, Math.max(0, now - this.inspectT)) : 16, k = 1 - Math.exp(-dt / (this.reduceMotion || reduced() ? REDUCED_TAU_MS : 120));
     this.inspectT = now;
     this.inspectYaw += (g.yaw - this.inspectYaw) * k; this.inspectPitch += (g.pitch - this.inspectPitch) * k;
     this.dirty = true;
@@ -983,7 +987,9 @@ export class CameraRig {
       const f = this.followAt;
       if (this.active) { this.to.shot.target[0] = f[0]; this.to.shot.target[1] = f[1]; this.to.shot.target[2] = f[2]; moving = true; }
       else {
-        const dt = this.followT > 0 ? Math.min(100, Math.max(0, now - this.followT)) : 16, k = this.reduceMotion || reduced() ? 1 : 1 - Math.exp(-dt / FOLLOW_TAU_MS), t = this.cur.shot.target;
+        // (Reduce Motion: the camera's short form, a quicker approach, never a jump to the point each frame: 4 Dec M-02)
+        const dt = this.followT > 0 ? Math.min(100, Math.max(0, now - this.followT)) : 16, t = this.cur.shot.target;
+        const k = 1 - Math.exp(-dt / (this.reduceMotion || reduced() ? REDUCED_TAU_MS : FOLLOW_TAU_MS));
         const dx = f[0] - t[0], dy = f[1] - t[1], dz = f[2] - t[2];
         if (Math.hypot(dx, dy, dz) > 1e-5) { t[0] += dx * k; t[1] += dy * k; t[2] += dz * k; this.dirty = true; moving = true; }
       }

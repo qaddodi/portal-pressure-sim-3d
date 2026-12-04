@@ -39,7 +39,7 @@ const END_DEFAULT: readonly [number, number, number] = [-46, 46, 3.5];
 /** The most of the sinusoid the traffic runs over (µm each way): the fenestrae are laid out that far (2D: geo.x0..x1). */
 const REACH = 130;
 
-export interface SinusoidViewOptions { look?: LookId; phone?: boolean; flowMode?: FlowMarkMode; reduceMotion?: boolean }
+export interface SinusoidViewOptions { look?: LookId; phone?: boolean; flowMode?: FlowMarkMode }
 
 interface Cur { por: number; col: number; bm: number; mv: number; act: number; lum: number; pinch: number; v: number; filt: number; prot: number; hct: number }
 const REST: Cur = { por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, hct: HCT_HEALTHY };
@@ -72,7 +72,6 @@ export class SinusoidView {
   private visible = false;
   private lastNow = -1;
   private look: LookId;
-  private reduce: boolean;
   private dirty = true;
   private washAt = -1;
   private washOn = false;
@@ -99,7 +98,6 @@ export class SinusoidView {
 
   constructor(shared: CelShared, opts: SinusoidViewOptions = {}) {
     this.look = opts.look ?? 'light';
-    this.reduce = !!opts.reduceMotion;
     void (opts.flowMode ?? DEFAULT_FLOW_MODE);
     void shared;
 
@@ -249,23 +247,24 @@ export class SinusoidView {
   get washProgress(): number { return this.washK; }
   swap(name: SinusoidPartName, node: Parameters<PartSet<SinusoidPartName>['swap']>[1], keepPlaceholder = false): void { this.set.swap(name, node, keepPlaceholder); this.dirty = true; }
 
-  /** One step: eases the state, runs the albumin, writes every uniform. True while anything moves (the blood always does while the view is up, unless motion is reduced). */
+  /** One step: eases the state, runs the albumin, writes every uniform. True while anything moves
+   *  (the blood always does while the view is up; how flow marks run under Reduce Motion waits on his ruling, review 4 Dec M-14). */
   update(now: number): boolean {
     if (!this.visible) { this.lastNow = -1; return false; }
     const dt = this.lastNow < 0 ? 16 : Math.min(100, now - this.lastNow);
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;
-    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, this.reduce ? 1e6 : dt)) moving = true;
-    if (easeToward(this.run, this.runGoal, this.reduce ? 1e6 : dt)) moving = true;
+    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
+    if (easeToward(this.run, this.runGoal, dt)) moving = true;
     if (this.stepLens(now)) moving = true;
     // the wedged column's wash (2D: only while a slide asks for it, and once the view has landed; it begins afresh each time it lands)
     const wantWash = this.washOn && this.dive == null;
     if (!wantWash) this.washLand = -1; else if (this.washLand < 0) this.washLand = Math.max(now, this.washAt);
-    const wk = wantWash ? washProgress(now - this.washLand, this.reduce) : 0;
+    const wk = wantWash ? washProgress(now - this.washLand) : 0;
     if (wk !== this.washK) { this.washK = wk; moving = true; }
     if (wantWash && wk < 1) moving = true;
-    const run = !this.reduce && this.trafficSpeed > 0, sec = dt / 1000;
+    const run = this.trafficSpeed > 0, sec = dt / 1000;
     // (the traffic runs at trafficSpeed: the 3D scene asks for a little more pace, Mohammad 20 Nov 2026 "a little faster")
     const tsec = sec * this.trafficSpeed;
     this.traffic.setDt(run ? tsec : 0);
@@ -310,7 +309,7 @@ export class SinusoidView {
   get state(): Readonly<Cur> { return this.cur; }
   /** How far the blood has run (µm, the traffic's clock). */
   get flowRun(): number { return this.traffic.flowX; }
-  /** The cells' own slow life (seconds, run at the traffic's pace: it eases to a stop with pause and stands still with reduced motion): the Kupffer cell's arms and the microvilli sway on it. */
+  /** The cells' own slow life (seconds, run at the traffic's pace: it eases to a stop with pause): the Kupffer cell's arms and the microvilli sway on it. */
   get lifeTime(): number { return this.lifeT; }
   private lifeT = 0;
   /** The albumin out now: x, y (µm, y down), radius, alpha, kind for each of `spriteCount`. */

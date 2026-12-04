@@ -58,15 +58,30 @@ test('the factor is the plan\'s from open() (before any frame) to the end of the
   off();
 });
 
-test('a reduced-motion zoom is up at once; a card that would not grow tells nobody', () => {
-  const { zoom } = world();
+test('Reduce Motion: a zoom fades out where the card stands and in where it lands, never a leap, both ways (4 Dec M-04); a card that would not grow tells nobody', async () => {
+  const { zoom, tick } = world();
   const mark = { dataset: {} as Record<string, string | undefined> };
   let told = 0; const off = onZoomK(() => { told++; });
   assert.equal(zoom.open({ focus: [stub(box(0, 0, 1100, 700))], others: [], area, layout: 'short', mark }), false);
   assert.equal(told, 0);
-  assert.equal(zoom.open({ focus: [stub(box(40, 60, 405, 300))], others: [], area, layout: 'short', mark, reduce: true }), true);
-  assert.equal(mark.dataset.cardZoom, 'up'); assert.equal(told, 1);
-  zoom.reset(); assert.equal(told, 2);
+  const card = stub(box(40, 60, 405, 300));
+  assert.equal(zoom.open({ focus: [card], others: [], area, layout: 'short', mark, reduce: true }), true);
+  assert.equal(told, 1); assert.equal(mark.dataset.cardZoom, '', 'it takes time: not up at once');
+  // each frame: either at home or at the zoomed place, never between, and faded at the swap
+  const seen: { op: number; s: string | undefined }[] = [];
+  const look = () => seen.push({ op: card.v.opacity == null ? 1 : Number(card.v.opacity), s: card.v.scale });
+  for (let i = 0; i < 20; i++) { tick(25); look(); }
+  assert.equal(mark.dataset.cardZoom, 'up');
+  assert.ok(seen.some((x) => x.op < 0.2), 'it fades nearly out');
+  for (const x of seen) assert.ok(x.s == null || x.s === '2.2' || /^2\.2/.test(x.s) || x.op < 1, `no scale between home and zoomed while seen whole (${x.s})`);
+  assert.equal(seen.at(-1)!.op, 1, 'whole again where it landed');
+  assert.ok(seen.findIndex((x) => x.s != null) > 0, 'it stayed home for the fade out');
+  const back = zoom.close({ reduce: true });
+  assert.equal(mark.dataset.cardZoom, 'back');
+  tick(25); assert.ok(card.v.scale != null, 'still where it was as the fade home starts');
+  for (let i = 0; i < 20; i++) tick(25);
+  await back;
+  assert.equal(card.v.opacity, undefined); assert.equal(card.v.scale, undefined); assert.equal(told, 2);
   off();
 });
 

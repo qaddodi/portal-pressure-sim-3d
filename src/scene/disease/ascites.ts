@@ -8,6 +8,7 @@
 //     richer amber, the surface sloshes while the level moves.
 // ONE BELLY: the hull's middle plane is the gut's (HULL.MID), also the flank line's (landmarks.ts) and the tap's. Everything is a number the clock eases: nothing pops, and nothing is re-meshed per frame (a relayout only when the level moved 0.25 units).
 import { ORDER } from '../compositor.ts';
+import { D_SMALL } from '../../ui/motion.ts';
 import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Raycaster } from 'three';
 import { fluidBase, fluidLevel, poolFade } from './copied/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';
@@ -51,8 +52,10 @@ export class AscitesLayer {
   private dim = 1;
   /** The pool's level in 2D units at the middle of the belly (x 712), for the tests and the labels; null while there is no pool. */
   surface: number | null = null;
-  /** Reduce Motion: the surface holds still (no ripple, no slosh); the soft edges are still. */
+  /** Reduce Motion: the surface holds still (no ripple, no slosh); the soft edges are still. Read live (parts/build.ts); the ripple and the swing ease out over D_SMALL, never stop in one frame. */
   still = false;
+  /** How far the surface has calmed, 0..1 (NaN until the first step, which takes `still` as it is). */
+  private stillK = NaN;
   private livingGoal = 1; private phase = 0;
   private readonly swing: Slosh = { x: 0, v: 0 };
   private levelNow = 0; private levelWas = NaN; private amp = 0;
@@ -128,16 +131,24 @@ export class AscitesLayer {
     if (!shown) { this.levelWas = NaN; return moving; }
     const sh = this.shared;
     if (sh) { this.localEye.copy(sh.restEye.value); this.group.worldToLocal(this.localEye); u.uRestEye.value.copy(this.localEye); u.uOff.value = sh.offRest.value; }
+    // (Reduce Motion: the ripple's height and the swing ease out over D_SMALL and back in, 4 Dec M-01)
+    const calmGoal = this.still ? 1 : 0;
+    if (Number.isNaN(this.stillK)) this.stillK = calmGoal;
+    else if (this.stillK !== calmGoal) {
+      const s = dt / (D_SMALL / 1000), gap = calmGoal - this.stillK;
+      this.stillK = Math.abs(gap) <= s ? calmGoal : this.stillK + Math.sign(gap) * s;
+      moving = true;
+    }
     const calm = this.still;
     // the ripple: 2D's phase, advanced by the eased flow rate (a pause settles it over the flow's own half second)
     let rippling = false;
     if (!calm && flowRate > 0.001) { this.phase = (this.phase + (dt / RIPPLE_PERIOD) * flowRate) % RIPPLE_WRAP; moving = true; rippling = true; }
     u.uPhase.value = this.phase;
-    u.uAmp.value = calm ? 0 : this.amp;
+    u.uAmp.value = this.amp * (1 - this.stillK);
     // the slosh: the level's speed (2D units/s) swings the surface; scaled by the pool's depth so a first film does not tilt
     const rise = Number.isFinite(this.levelWas) && dt > 0 ? (this.levelWas - this.levelNow) / dt : 0;
     this.levelWas = this.levelNow;
-    if (calm) { this.swing.x = this.swing.v = 0; }
+    if (calm) { this.swing.v = 0; this.swing.x = this.stillK >= 1 ? 0 : this.swing.x * (1 - this.stillK); if (this.swing.x !== 0) moving = true; }
     else { sloshStep(this.swing, rise, dt, Math.min(1, this.levelH / 60)); if (this.swing.x !== 0 || this.swing.v !== 0) moving = true; }
     u.uSlosh.value = this.swing.x;
     // (the ripple going round at a steady rate is ambient motion; the Living fluid switch, the slosh and a Pause's ease are changes the eye follows)

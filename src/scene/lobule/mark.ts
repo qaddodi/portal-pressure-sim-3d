@@ -110,8 +110,8 @@ export class LobuleMark {
     this.amount = this.shown ? this.amount : 0;
   }
   /** Steps the fade; true while it moves. */
-  step(dtMs: number, instant: boolean): boolean {
-    const k = instant ? 1 : Math.min(1, dtMs / MARK_FADE_MS);
+  step(dtMs: number): boolean {
+    const k = Math.min(1, dtMs / MARK_FADE_MS);
     if (this.amount !== this.want) this.amount = Math.abs(this.want - this.amount) <= k ? this.want : this.amount + Math.sign(this.want - this.amount) * k;
     this.mat.opacity = this.amount; this.shown = this.amount > 0; this.mesh.visible = this.amount > 0.001;
     return this.amount !== this.want;

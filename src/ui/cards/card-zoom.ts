@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
+import { fadeMs } from '../a11y/motion.ts';
 import type { Layout } from '../layout/rules2d.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS } from '../surface/gesture.ts';
@@ -75,17 +76,19 @@ interface Attr { setAttribute(n: string, v: string): void; removeAttribute(n: st
 interface Rider { els: Styled[]; rest: Box; focus: boolean; unit: number; sig: Sig | null }
 /** A carrier written flat while the zoom is up (?zoom2d=1): what it held, and what the zoom wrote. */
 interface Flat { el: Styled; was: string; now: string }
-interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => void; into: boolean }
+/** `fade`: Reduce Motion's form (4 Dec M-04): the cards fade out where they are and fade in where they go, never a leap of up to ZOOM_MAX in one frame. */
+interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => void; into: boolean; fade: boolean }
 type Mark = { dataset: Record<string, string | undefined> };
 
 export function createCardZoom(clock: Clock = theClock) {
   let st: { riders: Rider[]; plan: Cur; cur: Cur; cx: number; cy: number; run: Run | null; closing: Promise<void> | null; veil: { classList: { add(c: string): void; remove(c: string): void } } | null; mark: Mark | null; cell: { cell: Attr; card: Attr | null } | null; held: ZoomHolder; flat: Flat[]; laid: Settled | null } | null = null;
   let hold: Hold | null = null, off: (() => void) | null = null;
   const lerp = (r: Run, e: number): Cur => ({ dx: r.from.dx + (r.to.dx - r.from.dx) * e, dy: r.from.dy + (r.to.dy - r.from.dy) * e, s: r.from.s + (r.to.s - r.from.s) * e });
-  const paint = () => {
+  const paint = (alpha = 1) => {
     if (!st) return;
     const c = st.cur, rest = c.s === 1 && c.dx === 0 && c.dy === 0;
     for (const r of st.riders) for (const el of r.els) {
+      if (alpha < 1) el.style.setProperty('opacity', alpha.toFixed(3)); else el.style.removeProperty('opacity');
       if (rest) { el.style.removeProperty('translate'); el.style.removeProperty('scale'); }
       // (lengths in a zoomed ancestor (a ladder grid's `--pz-fit`) are that many times larger on the screen: `unit` brings the screen pixels back to the element's own)
       else { el.style.setProperty('translate', `${(c.dx / r.unit).toFixed(2)}px ${(c.dy / r.unit).toFixed(2)}px`); el.style.setProperty('scale', c.s.toFixed(4)); }
@@ -96,8 +99,9 @@ export function createCardZoom(clock: Clock = theClock) {
     if (!st || !m) return;
     m.elapsed += f.motionDt;   // (the clock's one stall rule: a stalled frame counts at most MOTION_HITCH_MS, so the glide goes on from where it was, never jumps)
     const p = Math.min(1, Math.max(0, m.elapsed / m.ms));
-    st.cur = lerp(m, easeArrive(p));
-    paint();
+    // (Reduce Motion: out where it stood over the first half, in where it goes over the second; it travels nowhere)
+    if (m.fade) { st.cur = { ...(p < 0.5 ? m.from : m.to) }; paint(p >= 1 ? 1 : easeArrive(Math.abs(1 - 2 * p))); }
+    else { st.cur = lerp(m, easeArrive(p)); paint(); }
     if (p >= 1) { st.run = null; if (m.into) landed(); sleep(); m.done(); }
   }
   const wake = () => { if (!off) off = clock.on('tween', step, 30, { name: 'card-zoom' }); if (!hold) hold = clock.hold('card-zoom', DOM); };
@@ -123,12 +127,12 @@ export function createCardZoom(clock: Clock = theClock) {
     st = z;
     paint();
   }
-  function drive(to: Cur, ms: number, into = false): Promise<void> {
+  function drive(to: Cur, ms: number, into = false, fade = false): Promise<void> {
     return new Promise((done) => {
       if (!st) { done(); return; }
       st.run?.done();
       if (!(ms > 0)) { st.cur = { ...to }; st.run = null; paint(); if (into) landed(); sleep(); done(); return; }
-      st.run = { from: { ...st.cur }, to, ms, elapsed: 0, done, into };
+      st.run = { from: { ...st.cur }, to, ms, elapsed: 0, done, into, fade };
       wake();
     });
   }
@@ -138,7 +142,7 @@ export function createCardZoom(clock: Clock = theClock) {
     liftOff(s);
     st = null;
     s.run?.done(); sleep();
-    for (const r of s.riders) for (const el of r.els) { el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); }
+    for (const r of s.riders) for (const el of r.els) for (const p of ['translate', 'scale', 'transform-origin', 'opacity']) el.style.removeProperty(p);
     s.veil?.classList.remove('on');
     // (a carrier the zoom wrote flat goes back to the spelling it had, unless the layout has written it again since)
     for (const f of s.flat) if (f.el.style.getPropertyValue?.('transform') === f.now) f.el.style.setProperty('transform', f.was);
@@ -180,7 +184,7 @@ export function createCardZoom(clock: Clock = theClock) {
       st.veil?.classList.add('on');
       // (the charts are told first, before the glide's first frame: they draw at the zoomed size, then show large)
       zoomKHold(held);
-      void drive(plan, o.reduce ? 0 : ZOOM_MS, true);
+      void drive(plan, o.reduce ? fadeMs(ZOOM_MS, true) : ZOOM_MS, true, !!o.reduce);
       return true;
     },
     /** Glides back (at once with `instant`). Resolves when the cards are where they were. */
@@ -192,10 +196,11 @@ export function createCardZoom(clock: Clock = theClock) {
       s.veil?.classList.remove('on');
       if (s.mark) s.mark.dataset.cardZoom = 'back';   // (gliding home: the slide pill and the veil come back now, not after the glide: deck-ui.css)
       s.cell?.card?.setAttribute('data-cell-zoom', 'back');   // (the other panels come back up while it glides home: deck-ui.css)
-      if (o.instant || o.reduce) { end(); return Promise.resolve(); }
-      const ms = reverseMs(SHUT_MS, s.cur.s, s.plan.s);
+      if (o.instant) { end(); return Promise.resolve(); }
+      // (Reduce Motion: a fade out where it stands and in at home, over the fade time, 4 Dec M-04)
+      const ms = o.reduce ? fadeMs(SHUT_MS, true) : reverseMs(SHUT_MS, s.cur.s, s.plan.s);
       // (page time: the glide it is raced against is the page's own tween)
-      s.closing = Promise.race([drive({ dx: 0, dy: 0, s: 1 }, ms), new Promise<void>((r) => clock.after(r, ms + 200))]).then(() => { if (st === s) end(); });
+      s.closing = Promise.race([drive({ dx: 0, dy: 0, s: 1 }, ms, false, !!o.reduce), new Promise<void>((r) => clock.after(r, ms + 200))]).then(() => { if (st === s) end(); });
       return s.closing;
     },
     /** Everything put back at once (a slide or a resize comes first). */

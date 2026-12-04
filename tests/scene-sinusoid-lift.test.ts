@@ -41,11 +41,7 @@ test('the blood runs (about 24 µm/s at flow 1, every look) and the albumin ride
   const n = v.spriteCount, p = v.albumin;
   assert.ok(n > 20 && n <= 1400, `albumin is out (${n})`);
   for (let i = 0; i < n; i++) assert.ok(p[i * 5 + 3]! > 0 && p[i * 5 + 3]! <= 1, 'alpha in (0, 1]');
-  const r = new SinusoidView(createShared(), { reduceMotion: true });
-  r.setVisible(true); r.snapTargets(targets()); r.update(0); r.update(16);
-  const f = r.flowRun; r.update(500);
-  assert.equal(r.flowRun, f);
-  assert.equal(r.update(1000), false);
+  // (whether the traffic slows or stands under Reduce Motion is his ruling, review 4 Dec M-14: the dormant flag that stood it still is gone with the other dead skips, M-02)
 });
 
 test('closed pores turn the albumin back at the wall instead of letting it cross', () => {

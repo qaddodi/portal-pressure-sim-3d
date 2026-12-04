@@ -46,7 +46,7 @@ const BILE_ID = 2_000_000;
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
 export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean }
-export interface LobuleViewOptions { look?: LookId; reduceMotion?: boolean; canvas?: MakeCanvas }
+export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
 
@@ -90,7 +90,6 @@ export class LobuleView {
   private visible = false;
   private lastNow = -1;
   look: LookId;
-  private reduce: boolean;
   private washAt = -1;
   private washOn = false;
   private washK = 0;
@@ -99,7 +98,6 @@ export class LobuleView {
   constructor(_shared: CelShared, opts: LobuleViewOptions = {}, net: LobuleNet = buildLobule()) {
     this.net = net;
     this.look = opts.look ?? 'light';
-    this.reduce = !!opts.reduceMotion;
     const mk = opts.canvas ?? defaultCanvas;
     this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; });
     this.field.mesh.name = 'lobule/field';
@@ -173,17 +171,17 @@ export class LobuleView {
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;
-    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, this.reduce ? 1e6 : dt)) moving = true;
-    // the layers fade in and out (the ducts shrink to nothing, never pop)
-    const k = this.reduce ? 1 : Math.min(1, dt / FLOW_FADE_MS);
+    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
+    // the layers fade in and out (the ducts shrink to nothing, never pop). Reduce Motion keeps every one of these times: they are fades and fills, not travel (a11y/motion.ts, 4 Dec M-02)
+    const k = Math.min(1, dt / FLOW_FADE_MS);
     const step = (v: number, goal: number) => (Math.abs(goal - v) <= k ? goal : v + Math.sign(goal - v) * k);
     const ly = this.layers.lymph ? 1 : 0, bi = this.layers.bile ? 1 : 0, zo = this.layers.zones ? 1 : 0;
     if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
-    if (this.mark.step(dt, this.reduce)) moving = true;
+    if (this.mark.step(dt)) moving = true;
     this.wantTissue();
     const gGoal = this.greyGoal();
-    if (this.greyK !== gGoal) { const gk = this.reduce ? 1 : dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
-    if (this.washOn) { const kk = washProgress(now - this.washAt, this.reduce); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }
+    if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
+    if (this.washOn) { const kk = washProgress(now - this.washAt); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }
     return moving;
   }
 

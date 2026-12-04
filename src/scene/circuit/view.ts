@@ -3,6 +3,7 @@
 //   t   the change's eased share, 0 the body, 1 the map (a tween from where it stands to the end asked for, the camera's own ease and length: they land together)
 //   rr  the turn's eased share, 0 the wide map, 1 upright (flow bottom to top); it is part of the map course, never of the world, so nothing pops at either end
 import { Ease } from '../../clock/ease.ts';
+import { reducedMs } from '../../ui/a11y/motion.ts';
 import { easeInOutCubic } from '../../clock/tween.ts';
 import { COURSES, N_TRACK } from './course.ts';
 import { MAP_CENTRE, turnAngle } from './map.ts';
@@ -47,9 +48,6 @@ export class CircuitView {
   private lastKey = '';
   private trackOn = false;
   private lenKey = -1;
-  /** reduced motion: no glide, the change and the turn land at once */
-  reduceMotion = false;
-
   constructor() {
     MAPPED.forEach((v, k) => this.rows.set(v.id, 2 * k));
     this.shared = createCircuitShared(2 * MAPPED.length);
@@ -74,12 +72,13 @@ export class CircuitView {
   /** Turn the figure toward the map (true) or back to the body (false). The camera is asked for the same length by the caller (`changeMs`). */
   go(circuit: boolean, now: number): void {
     const to = circuit ? 1 : 0;
-    this.change.aim(to, now, this.reduceMotion ? 0 : this.changeMs(to));
+    this.change.aim(to, now, this.changeMs(to));
   }
-  /** How long the change takes from where it stands to `to` (the 2D app's viewXfLeftMs: the share still to go on its one clock). */
-  changeMs(to = this.change.target): number { return this.reduceMotion ? 0 : Math.abs(to - this.change.value) * VIEW_CHANGE_MS; }
+  /** How long the change takes from where it stands to `to` (the 2D app's viewXfLeftMs: the share still to go on its one clock). Reduce Motion: the camera's short form, which the camera
+   *  is asked for with this same number, so the map and the camera land together; never 0 (4 Dec M-03: it was 0 under the flag and kept 1300 ms while the camera took 300). */
+  changeMs(to = this.change.target): number { return reducedMs(Math.abs(to - this.change.value) * VIEW_CHANGE_MS); }
   /** Stand the map upright (flow bottom to top) or lay it wide again. */
-  setUpright(on: boolean, now: number): void { this.turn.aim(on ? 1 : 0, now, this.reduceMotion ? 0 : TURN_MS * Math.abs((on ? 1 : 0) - this.turn.value)); }
+  setUpright(on: boolean, now: number): void { this.turn.aim(on ? 1 : 0, now, reducedMs(TURN_MS * Math.abs((on ? 1 : 0) - this.turn.value))); }
   /** Lay the turn at once (the map is not showing, so nothing is seen to move). */
   snapTurn(upright: boolean): void { this.turn.set(upright ? 1 : 0); this.lastKey = ''; }
   /** Both at once, with nothing moving (a deep link, the first frame). */
