@@ -21,7 +21,14 @@ const SCREENS = {
   'ipad-portrait': { w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } },
   'iphone-portrait': { w: 393, h: 852, safe: { top: 59, right: 0, bottom: 34, left: 0 } },
   'iphone-landscape': { w: 852, h: 393, safe: { top: 0, right: 59, bottom: 21, left: 59 } },
+  // (his phones, the iPhone 18 Pro and Pro Max, upright and sideways: UI review 4 Dec, B-11)
+  'iphone-pro': { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  'iphone-pro-max': { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } },
+  'iphone-pro-landscape': { w: 874, h: 402, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
+  'iphone-pro-max-landscape': { w: 956, h: 440, safe: { top: 0, right: 62, bottom: 21, left: 62 } },
 } as const;
+/** A phone held sideways (a 150 px band beside the wallet's card). */
+const sideways = (name: string): boolean => name.startsWith('iphone') && name.endsWith('landscape');
 
 const stops = stopsOf(HVPG_DECK);
 /** What a slide's own `labels` add to the stations its words light: the slide shows these too (2D presentLabels). A slide shows only these and the stations it lights, never the free-play set. */
@@ -79,8 +86,9 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
       // Under the HVPG catheter the figure's names are hidden, as in 2D (`cath-on`): its cards stand alone.
       if (h.lab.cath) assert.equal(h.ctl.out.filter((d) => d.kind === 'station').length, 0, 'the names are hidden under the catheter');
       else {
-        if (name !== 'iphone-landscape') assert.deepEqual(h.ctl.dropped.filter((d) => never.has(d)), [], `a named station or the portal vein was dropped (${h.ctl.dropped})`);
-        assert.ok(h.ctl.out.length >= (name === 'iphone-landscape' ? 2 : 3), `only ${h.ctl.out.length} labels shown`);
+        // (every screen, the sideways phones too: UI review 4 Dec, B-12, the sideways phone had been exempt)
+        assert.deepEqual(h.ctl.dropped.filter((d) => never.has(d)), [], `a named station or the portal vein was dropped (${h.ctl.dropped})`);
+        assert.ok(h.ctl.out.length >= (sideways(name) ? 2 : 3), `only ${h.ctl.out.length} labels shown`);
       }
       const boxes = h.ctl.out.map((d) => ({ id: d.id, box: { x0: d.x, y0: d.y, x1: d.x + d.w, y1: d.y + d.h } as Box }));
       for (const { id, box } of boxes) {
@@ -103,7 +111,7 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
         assert.ok(c.x0 >= view.x0 - 0.01 && c.y0 >= view.y0 - 0.01 && c.x1 <= view.x1 + 0.01 && c.y1 <= view.y1 + 0.01, `cath card ${n} left the view`);
         for (let m = n + 1; m < cards.length; m++) assert.ok(!hits(c, grow(cards[m], 2)), `cath card ${n} overlaps ${m}`);
         const under = h.blockers.some((b) => hits(c, b));
-        if (name === 'iphone-landscape') {
+        if (sideways(name)) {
           // beside the centred wallet card the strips can be narrower than a card: the 2D app then stands it where it covers least, and so do we (never dropped)
           const strip = Math.max(Math.min(...h.blockers.map((b) => b.x0)) - view.x0, view.x1 - Math.max(...h.blockers.map((b) => b.x1)));
           assert.ok(!under || strip < c.x1 - c.x0, `cath card ${n} stands under a card although a strip of ${Math.round(strip)} px is wide enough`);
