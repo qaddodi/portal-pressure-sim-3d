@@ -42,7 +42,7 @@ test('where the browser has no WebGL 2 the page says so in plain words and sends
   assert.equal(hasWebGL2(() => ({ getContext: () => null })), false);
   assert.equal(hasWebGL2(() => ({ getContext: () => { throw new Error('no'); } })), false);
   assert.equal(hasWebGL2(() => ({ getContext: (id) => (id === 'webgl2' ? {} : null) })), true);
-  assert.deepEqual(Object.keys(NO_WEBGL), ['title', 'body']);
+  assert.deepEqual(Object.keys(NO_WEBGL), ['title', 'body', 'reload']);
   assert.doesNotMatch(JSON.stringify(NO_WEBGL), /2D|http/);
   assert.ok(!('CRASH_2D_HREF' in WORDS), 'no link to the retired 2D app anywhere (owner, 1 Dec: "Yes remove")');
 });
