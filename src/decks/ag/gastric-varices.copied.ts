@@ -108,7 +108,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "Where they lie",
    "site": "sin",
    "title": "Fundal varices drain through a gastrorenal shunt",
-   "line": "Most fundal varices drain through a gastrorenal shunt into the [left renal vein](lrv). The shunt diverts portal flow from the cirrhotic liver, whose sinusoidal flow is {liver} of normal.",
+   "line": "Most fundal varices drain through a gastrorenal shunt into the [left renal vein](lrv). The shunt diverts portal flow from the cirrhotic liver, whose blood flow is {liver} of normal.",
    "notes": "Source: AASLD 2024. The short and posterior gastric veins feed these varices, and the spontaneous shunt often runs by way of the left inferior phrenic vein. AASLD notes that gastric varices form and bleed at a lower portal pressure than esophageal varices, and that this system competes with the portal vein for blood. The wide varix has a high wall stress even at a modest gradient. Diverting that flow raises the risk of hepatic encephalopathy (HE). The shunt is the route BRTO uses, later in this talk.",
    "ask": [
     "Into which vein does a gastrorenal shunt drain?",

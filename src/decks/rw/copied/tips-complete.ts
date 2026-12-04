@@ -510,7 +510,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "procedure": "tips",
    "tool": {
     "kind": "evgraph",
-    "title": "PSG and sinusoidal flow after TIPS"
+    "title": "PSG and liver blood flow after TIPS"
    },
    "data": "tiles",
    "tiles": [
@@ -602,7 +602,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "Placing the stent",
    "site": "sin",
    "title": "Dilate the stent only as far as the ascites requires",
-   "line": "At 12 mm the PSG is {ppg} and sinusoidal flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
+   "line": "At 12 mm the PSG is {ppg} and liver blood flow is {liver} of normal, with diminishing returns per millimeter. Baveno VIII advises stepwise dilation only if ascites persists.",
    "notes": "Post-TIPS hepatic encephalopathy is more common with larger stents, older age and prior encephalopathy; liver failure is the feared complication when hepatic reserve is poor, as is heart failure. Baveno VIII aims for the smallest diameter that gives an adequate response (6.5); the stepwise dilation is 6.6. AASLD 2021 prefers a small-diameter covered stent, under 10 mm, because stents of {fact:tips.stent.range} gave less encephalopathy without losing control of the ascites. Persistent hepatic encephalopathy can be treated by TIPS reduction. On the figure, colored by flow, the stent carries far more blood than the sinusoids. (Baveno VIII 6.5, 6.6.)",
    "ask": [
     "Why are TIPS stents often left at {fact:tips.stent.range}?",
@@ -626,9 +626,9 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Placing the stent",
    "site": "sin",
-   "title": "Every shunt trades a lower gradient for less sinusoidal flow",
-   "line": "From {ppg}, a drug lowers the PPG slightly and preserves sinusoidal flow. Each shunt lowers the gradient further and diverts more of that flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line with sinusoidal flow {fact:flow.lt-55-pct} of normal and almost all portal flow bypassing the liver. A larger stent lies further down and to the left than a smaller one. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
+   "title": "Every shunt trades a lower gradient for portal blood that bypasses the liver",
+   "line": "From {ppg}, a drug lowers the PPG slightly, and liver blood flow with it. Each shunt lowers it further and sends portal blood around the liver; the artery holds the flow.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line with liver blood flow close to where it started, held up by the hepatic artery, and most portal flow bypassing the liver. A larger stent lies further down than a smaller one, at about the same liver blood flow. Dot size reflects the share of portal flow that bypasses the liver. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
    "ask": [
     "Which treatment on the chart lowers the gradient the most, and what does it cost?",
     "The portocaval shunt: it lowers the gradient the most, and all portal flow bypasses the liver."
@@ -949,7 +949,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
       }
      },
      "title": "Before the reduction the stent is open at 10 mm",
-     "line": "The open 10 mm stent lets {shunt} of the portal blood bypass the liver, and sinusoidal flow is {liver} of normal, with a PSG of {ppg}."
+     "line": "The open 10 mm stent lets {shunt} of the portal blood bypass the liver, and liver blood flow is {liver} of normal, with a PSG of {ppg}."
     },
     {
      "label": "Reduced to 6 mm",
@@ -977,7 +977,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "kicker": "After the stent",
    "site": "sin",
    "title": "When HE persists, a smaller stent returns blood to the liver",
-   "line": "A 6 mm waist inside the 10 mm stent lifts sinusoidal flow to {liver} of normal, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
+   "line": "A 6 mm waist returns portal blood and the artery gives back as much: liver blood flow holds near {liver}, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [
     "What does reducing the stent cost?",
@@ -1136,7 +1136,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "A stent lowers the PSG but costs sinusoidal flow",
+   "title": "A stent lowers the PSG but sends portal blood around the liver",
    "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced one gives flow back and the PSG rises.",
    "notes": "Four states of decompensated cirrhosis, each from its slide. In the table an 8 mm stent takes the PSG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [

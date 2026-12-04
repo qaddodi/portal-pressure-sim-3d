@@ -418,7 +418,7 @@ const CIRCUIT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "TIPS lowers the gradient by bypassing the liver",
    "line": "A covered stent in parallel with the sinusoids has far lower resistance than they or any collateral, so it carries most portal flow: the gradient falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.",
-   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PSG and the sinusoidal flow at each stent width, and the ring is this stent: the wider the stent, the lower the PSG and the less blood the liver receives. Drag Stent width and the ring follows.",
+   "notes": "Covered stents are {fact:tips.stent.range} wide. The gradient falls to {fact:gradient.lt-12-mmhg}; the cost is reduced hepatic portal perfusion and a risk of hepatic encephalopathy. An 8 mm stent balances the two. The chart draws the PSG and the liver blood flow at each stent width, and the ring is this stent: the wider the stent, the lower the PSG and the more portal blood bypasses the liver, while liver blood flow barely moves because the hepatic artery makes up the difference. Drag Stent width and the ring follows.",
    "ask": [
     "What is the cost of TIPS to the liver?",
     "Most of its portal perfusion; splanchnic blood and its ammonia now bypass hepatic clearance and reach the systemic circulation."

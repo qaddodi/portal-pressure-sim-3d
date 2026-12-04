@@ -158,7 +158,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      "liver"
     ],
     "keepTiles": true,
-    "title": "Ascites and sinusoidal flow over four weeks"
+    "title": "Ascites and liver blood flow over four weeks"
    },
    "data": "tiles",
    "tiles": [
@@ -173,7 +173,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Ascites",
    "site": "sin",
    "title": "Ascites that returns despite full-dose diuretics",
-   "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate and has a covered TIPS. Over four weeks the ascites falls to {asc}; sinusoidal flow is {liver} of normal.",
+   "line": "He has no hepatic encephalopathy and a low bilirubin, so he is a TIPS candidate and has a covered TIPS. Over four weeks the ascites falls to {asc}; liver blood flow is {liver} of normal.",
    "caveat": "The model runs him with diuretics off, so the fall in ascites is the TIPS alone; in practice his diuretics continue at first.",
    "notes": "Refractory ascites recurs within {fact:recurs.within-4-weeks} despite maximum diuretic doses and dietary sodium restriction, or diuretics cannot be tolerated. Large-volume paracentesis (LVP) with albumin, {fact:albumin.lvp.dose} per liter of ascites removed, treats it but must be repeated, because the fluid comes from the sinusoids and only a lower sinusoidal pressure stops it at its source. Baveno VIII: patients with recurrent or refractory ascites should be considered for a TIPS, discussed together with liver transplant. The stent may be dilated to the smallest diameter that controls the ascites, to lower the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or pulmonary hypertension weigh against TIPS. (Baveno VIII 6.3 to 6.5.)",
    "ask": [
@@ -463,12 +463,12 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Each treatment against the sinusoidal flow it costs",
-   "line": "From {ppg}, the drugs preserve most sinusoidal flow, carvedilol lowering the PPG most. A TIPS or surgical shunt lowers it further but diverts the most flow.",
-   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol spares flow because it also lowers intrahepatic resistance. Propranolol lowers the gradient less and reduces flow more. The shunts are therefore reserved for patients whom drugs and banding cannot control. Dot size increases with the fraction of portal blood that bypasses the liver.",
+   "title": "Each treatment against the liver blood flow it leaves",
+   "line": "From {ppg}, the drugs lower the PPG a little and liver blood flow with it, carvedilol the PPG most. A TIPS or shunt lowers the PPG further and diverts the most portal blood.",
+   "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current state. Carvedilol lowers the gradient most because it also lowers intrahepatic resistance. Beta-blockers work by cutting splanchnic inflow, so the liver receives less portal blood too. The shunts are therefore reserved for patients whom drugs and banding cannot control. Dot size increases with the fraction of portal blood that bypasses the liver.",
    "ask": [
     "Why is carvedilol the first choice among the drugs here?",
-    "Of the drugs it lowers the PPG the most and preserves the most sinusoidal flow."
+    "Of the drugs it lowers the PPG the most, as it also lowers intrahepatic resistance."
    ]
   },
   {

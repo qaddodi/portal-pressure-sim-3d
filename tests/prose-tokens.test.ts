@@ -25,18 +25,34 @@ const STATES = /\b(is|was|are|were|stays|remains)\s*$/i;
 
 /** The readings a sentence can lose to a tile's word: the ones taken through the hepatic vein, and the varices (their floor). A button whose words carry none is not worked out. */
 const ASKS = new Set([...HV_READINGS, 'varix', 'gv']);
-const asks = (line: string): boolean => tokensOf(line).some(({ token }) => token.kind === 'value' && ASKS.has(token.key)) || FROM_TO.test(line);
+const asks = (line: string): boolean => tokensOf(line).some(({ token }) => token.kind === 'value' && ASKS.has(token.key)) || FROM_TO.test(line) || MOVES_TO.test(line);
 
 /** A verb of change, by its sign: a sentence that says a reading falls must print it lower, and one that says it rises, higher (review 4 Dec W-07: "Sinusoidal flow falls from 71% to 71%"). */
 const DOWN = /\b(falls?|fell|fallen|drops?|dropped|lowers?|lowered|decreases?|decreased|reduces?|reduced|declines?|declined|shrinks?|shrank|eases?)\b/i;
 const UP = /\b(rises?|rose|risen|climbs?|climbed|increases?|increased|lifts?|lifted|raises?|raised|improves?|improved|grows?|grew|enlarges?|enlarged)\b/i;
 const FROM_TO = /from \{[^}]+\} to \{[^}]+\}/;
+/** The readings a bare "falls to {x}" is held to: the liver's blood flow and the shunted share, whose words the 4 Dec liver-flow ruling rewrote (total flow; the artery buffers). Other
+ *  readings' "to {x}" compare with a state other than the slide before (health, a slide further back) and are left to the "from {a} to {b}" check. */
+const MOVES_KEYS = new Set(['liver', 'shunt']);
+/** A verb of change and the reading it moves to in one clause: "falls to {liver}". */
+const MOVES_TO = new RegExp(`(?:${DOWN.source}|${UP.source})[^.;:{}]{0,60}?\\b(?:to|by) \\{`, 'i');
 /** The number a reading prints (its first number: "107/60 (76) mmHg" is 107, "71%" is 71). */
 const printed = (t: string): number | null => { const m = /−?\d+(?:,\d{3})*(?:\.\d+)?/.exec(t); return m ? Number(m[0].replace('−', '-').replace(/,/g, '')) : null; };
 
 /** Every "VERB … from {a} to {b}" in `text` whose printed numbers do not move the way the verb says, in the state `fp`. */
-export function signFaults(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null): string[] {
+export function signFaults(text: string, fp: Fp | null, fpAt: (id: string) => Fp | null, before: Fp | null = null): string[] {
   const bad: string[] = [];
+  // "VERB to {x}" with no "from": the reading moves from the state shown before (the slide's delta, the slide before, or for a button the slide it is pressed on; review 4 Dec W-08, W-45:
+  // "sinusoidal flow falls to 69%" where the total liver flow held)
+  if (before) for (const m of text.matchAll(/([^.;:{}]{0,60}?)\b(?:only |slightly |further |back )?(?:to|by) \{([^}@]+)\}/g)) {
+    const verb = m[1]!, down = DOWN.test(verb), up = UP.test(verb);
+    if (down === up || /\bfrom \{/.test(verb)) continue;
+    const t = tokensOf(`{${m[2]}}`)[0]?.token;
+    if (!t || t.kind !== 'value' || !MOVES_KEYS.has(t.key)) continue;
+    const [a, b] = [printed(valueText(t.key, before, t.whole, 'prose', !!t.mean)), printed(valueText(t.key, fp, t.whole, 'prose', !!t.mean))];
+    if (a == null || b == null) continue;
+    if (a === b || (down && b > a) || (up && b < a)) bad.push(`"${m[0].trim()}" moves ${a} to ${b}`);
+  }
   for (const m of text.matchAll(/([^.;:{}]{0,80}?)\bfrom \{([^}]+)\} to \{([^}]+)\}/g)) {
     const verb = m[1]!, down = DOWN.test(verb), up = UP.test(verb);
     if (down === up) continue;
@@ -113,13 +129,18 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       const fps = results.map((r) => (r?.fp ?? null) as Fp | null);
       const byId = new Map(deck.slides.map((s, i) => [s.id, i]));
       const fpAt = (sid: string): Fp | null => fps[byId.get(sid) ?? -1] ?? null;
-      const check = (where: string, text: string | undefined, fp: Fp | null) => { if (text) for (const b of [...proseFaults(text, fp, fpAt), ...signFaults(text, fp, fpAt)]) bad.push(`${id}/${where}: ${b}`); };
+      const check = (where: string, text: string | undefined, fp: Fp | null, before: Fp | null = null) => {
+        if (text) for (const b of [...proseFaults(text, fp, fpAt), ...signFaults(text, fp, fpAt, before)]) bad.push(`${id}/${where}: ${b}`);
+      };
       const buttons = await buttonStates(deck, copied, results, eng.sequence, asks);
       deck.slides.forEach((s, i) => {
-        const fp = fps[i] ?? null;
-        for (const [k, t] of [['line', s.line], ['lineAhead', s.lineAhead], ['notes', s.notes], ['caseQ', s.caseQ], ['ask', s.ask?.[0]], ['answer', s.ask?.[1]]] as const) check(`${s.id} ${k}`, t, fp);
+        const fp = fps[i] ?? null, cs = copied.slides[i] as { delta?: unknown; preset?: unknown } | undefined;
+        // (the state the slide's change is read against: its delta, else the slide before when the patient is the same one)
+        const before = typeof cs?.delta === 'string' ? fpAt(cs.delta) : i > 0 && !cs?.preset ? fps[i - 1] ?? null : null;
+        for (const [k, t] of [['line', s.line], ['notes', s.notes]] as const) check(`${s.id} ${k}`, t, fp, before);
+        for (const [k, t] of [['lineAhead', s.lineAhead], ['caseQ', s.caseQ], ['ask', s.ask?.[0]], ['answer', s.ask?.[1]]] as const) check(`${s.id} ${k}`, t, fp);
         for (const x of s.sides ?? []) check(`${s.id} side ${x.who}`, x.text, fp);
-        for (const b of buttons[s.id] ?? []) if (b.fp) check(`${s.id} after "${b.label}"`, b.line, b.fp);
+        for (const b of buttons[s.id] ?? []) if (b.fp) check(`${s.id} after "${b.label}"`, b.line, b.fp, before);
       });
       const last = fps[fps.length - 1] ?? null;
       deck.checks.forEach(([q, a], n) => { check(`check ${n + 1}`, q, last); check(`check ${n + 1} answer`, a, last); });

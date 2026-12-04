@@ -461,7 +461,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 9: rebleeding despite carvedilol and banding",
    "line": "Nine months later he rebleeds on carvedilol, from varices that have recurred to {varix} since banding eradicated them.",
-   "notes": "TIPS is the next step: note the HVPG and the sinusoidal flow. Rebleeding makes this further decompensation. Carvedilol and banding have been given appropriately and have failed, so continuing them alone is unlikely to help. The question is what lowers portal pressure further, and Baveno VIII answers it: consider TIPS for bleeding despite secondary prophylaxis.",
+   "notes": "TIPS is the next step: note the HVPG and the liver blood flow. Rebleeding makes this further decompensation. Carvedilol and banding have been given appropriately and have failed, so continuing them alone is unlikely to help. The question is what lowers portal pressure further, and Baveno VIII answers it: consider TIPS for bleeding despite secondary prophylaxis.",
    "ask": [
     "A man rebleeds on carvedilol and repeat banding. Is TIPS considered?",
     "Yes. Baveno VIII 4.13 says to consider a TIPS when bleeding continues despite secondary prophylaxis."
@@ -481,7 +481,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "cam": "liver",
    "tool": {
     "kind": "evgraph",
-    "title": "PSG and sinusoidal flow after TIPS"
+    "title": "PSG and liver blood flow after TIPS"
    },
    "data": "tiles",
    "tiles": [
@@ -495,13 +495,13 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 9",
    "site": "sin",
    "title": "TIPS when secondary prophylaxis fails",
-   "line": "A covered TIPS lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. The cost is portal perfusion: sinusoidal flow falls to {liver} of normal, now mostly arterial.",
+   "line": "A covered TIPS lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. The cost: most portal blood now bypasses the liver, and liver blood flow, {liver}, is mostly arterial.",
    "notes": "Baveno VIII advises considering a TIPS for bleeding despite secondary prophylaxis with carvedilol and banding (4.13). The stent creates a channel from the portal vein to a hepatic vein, so the gradient falls below the level at which varices bleed. The portal blood that bypasses the liver also carries a risk of hepatic encephalopathy.",
    "ask": [
     "What does a TIPS cost the liver?",
     "Most of its portal perfusion, which now bypasses the liver through the stent. The hepatic arterial buffer response makes up part of the loss."
    ],
-   "lineAhead": "A covered TIPS will lower the gradient. The cost is portal perfusion: sinusoidal flow will fall, and most of it will come from the hepatic artery."
+   "lineAhead": "A covered TIPS will lower the gradient. The cost is portal perfusion: most portal blood will bypass the liver, and most of the liver's blood will come from the hepatic artery."
   },
   {
    "id": "he",

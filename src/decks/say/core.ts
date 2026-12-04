@@ -119,7 +119,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     'pre-age': 'She qualifies on Child–Pugh, kidneys and heart. Baveno VIII sets no age limit, so she gets the preemptive TIPS, though the trials enrolled patients {fact:tips.preemptive.trial-age}.',
     rescue: 'He bled short of the preemptive criteria and rebleeds on carvedilol and banding. That is a rescue TIPS indication.',
     ascites: 'Recurrent ascites, MELD 11, normal echo, no encephalopathy. She passes the checks, so TIPS is considered, together with transplant.',
-    price: 'The ascites clears, but read the cost on the card: most portal blood now bypasses the liver, and little sinusoidal flow is left.',
+    price: 'The ascites clears, but read the cost on the card: most portal blood now bypasses the liver, and the hepatic artery now carries most of the liver blood flow.',
     reserve: 'How much flow the stent leaves depends on the liver behind it. A more fibrotic liver keeps less.',
     meld: 'A MELD of 22 does not stop a preemptive TIPS for bleeding, but for elective ascites it marks a poor candidate.',
     heart: 'Ask whether a TIPS will clear it. A high right atrial pressure says congestion is driving his ascites, not only the sinusoids.',
@@ -142,8 +142,8 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     brain: 'One past episode of HE calls for an individualized decision. Review the history and drugs, and consider rifaximin before the stent.',
     play: 'Right internal jugular access to the right hepatic vein, a needle through the parenchyma into the right portal vein, and a covered stent along the tract.',
     gradient: 'After a TIPS the gradient is the PPG, portal vein minus IVC, read through the stent. For a variceal indication the target is {fact:pressure.lt-12-mmhg}.',
-    diameter: 'Dilate only as far as the ascites needs. Each extra millimeter buys less pressure and costs more sinusoidal flow.',
-    cost: 'Every option on this plane trades a lower PPG for less sinusoidal flow. A drug barely moves either; each shunt moves both.',
+    diameter: 'Dilate only as far as the ascites needs. Each extra millimeter buys less pressure and sends more portal blood around the liver.',
+    cost: 'A drug lowers the PPG a little and liver blood flow with it. Each shunt lowers the PPG further and sends portal blood around the liver, while the artery holds the flow.',
     tube: 'The pressure drop along the stent is not the PPG. The card shows where it is lost and the peak velocity Doppler would read.',
     waist: 'Same narrowest diameter, different waist length. Compare the buttons: the longer waist resists more.',
     he: 'Ask whether to narrow the stent. Not yet: treat the precipitant with lactulose, add rifaximin after a recurrence, and reduce the stent only if HE persists.',
@@ -151,7 +151,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     dips: 'No usable hepatic vein, so no TIPS. A DIPS runs from the IVC through the caudate to the portal vein.',
     gastric: 'Glue controls the gastric bleed. Then TIPS lowers the pressure, while'
       + ' balloon-occluded retrograde transvenous obliteration (BRTO) closes the gastrorenal shunt and raises it; liver function, HE and ascites decide.',
-    summary: 'A stent trades PPG for sinusoidal flow, and every later decision, wider or reduced, moves one against the other.',
+    summary: 'A stent trades PPG for portal blood that bypasses the liver, and every later decision, wider or reduced, moves one against the other.',
   },
   ascites: {
     start: 'She is well, with CSPH and small varices. Ascites begins in the sinusoids: pressure pushes plasma into the space of Disse, and the lymphatics carry it away.',

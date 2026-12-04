@@ -73,10 +73,10 @@ export const TIPS_ASCITES: Partial<CopiedSlide> = {
 /** tips-candidacy price, tips-complete price */
 export const TIPS_PRICE: Partial<CopiedSlide> = {
  "title": "The stent reduces the ascites but bypasses the sinusoids",
- "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of portal blood bypasses the liver, and sinusoidal flow has fallen to {liver} of normal.",
+ "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of portal blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
  "ask": [
   "What does a TIPS give up to clear ascites?",
-  "Sinusoidal flow: part of the portal blood bypasses the liver."
+  "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up the liver's blood flow."
  ],
  "site": "sin",
  "cam": "liver",
@@ -118,14 +118,14 @@ export const TIPS_PRICE: Partial<CopiedSlide> = {
    "liver"
   ],
   "keepTiles": true,
-  "title": "Ascites and sinusoidal flow over two months"
+  "title": "Ascites and liver blood flow over two months"
  }
 };
 
 /** tips-candidacy reserve, tips-complete liver */
 export const TIPS_RESERVE: Partial<CopiedSlide> = {
- "title": "Fibrosis decides how much sinusoidal flow a stent leaves",
- "line": "In this liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
+ "title": "Fibrosis decides how much liver blood flow a stent leaves",
+ "line": "In this liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow, a more fibrotic one keeps less.",
  "ask": [
   "Why does the same stent leave less flow in a more fibrotic liver?",
   "The fibrotic liver offers more resistance, so more of the portal blood takes the stent and less is left for the sinusoids."
@@ -147,8 +147,8 @@ export const TIPS_RESERVE: Partial<CopiedSlide> = {
     }
    },
    "days": 60,
-   "title": "The same stent leaves more sinusoidal flow in a less fibrotic liver",
-   "line": "In a less fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
+   "title": "The same stent leaves more liver blood flow in a less fibrotic liver",
+   "line": "In a less fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A more fibrotic liver keeps less flow."
   },
   {
    "label": "This liver",
@@ -169,8 +169,8 @@ export const TIPS_RESERVE: Partial<CopiedSlide> = {
     }
    },
    "days": 60,
-   "title": "The same stent leaves less sinusoidal flow in a more fibrotic liver",
-   "line": "In a more fibrotic liver the stent leaves {liver} of normal sinusoidal flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
+   "title": "The same stent leaves less liver blood flow in a more fibrotic liver",
+   "line": "In a more fibrotic liver the stent leaves {liver} of normal liver blood flow and an HE risk of {he}. A less fibrotic liver keeps more flow."
   }
  ],
  "data": "tiles",

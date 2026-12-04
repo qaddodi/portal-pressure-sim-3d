@@ -402,14 +402,6 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<15 cm/s(?![\\w/])"],
   },
-  "flow.lt-55-pct": {
-    text: "<55%", value: 55, unit: "%",
-    means: "Read in the talks as: “r a portocaval shunt, he lands well below the 12 mmHg line with sinusoidal flow <55% of normal and almost all portal flow bypassing th”.",
-    source: { doc: "the talks", ref: "cited nowhere beside it in the talks", quote: null },
-    check: 'unchecked',
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])<55%(?![\\w/])"],
-  },
   "flow.range-20-to-40-cms": {
     text: "20 to 40 cm/s", value: [20, 40], unit: "cm/s",
     means: "Read in the talks as: “portal flow is continuous (monophasic) with mild respiratory phasicity, usually 20 to 40 cm/s, as this monitor reads it. In health the portal f”.",

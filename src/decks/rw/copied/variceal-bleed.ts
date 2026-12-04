@@ -699,7 +699,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Salvage TIPS",
    "site": "sin",
    "title": "A salvage TIPS decompresses the varix",
-   "line": "A covered TIPS lowers the PSG to {ppg}, {fact:ppg.lt-12-mmhg|pill}, and the bleeding stops. Sinusoidal flow falls to {liver} of normal, now mostly hepatic arterial.",
+   "line": "A covered TIPS lowers the PSG to {ppg}, {fact:ppg.lt-12-mmhg|pill}, and the bleeding stops. Liver blood flow holds at {liver} of normal, now mostly hepatic arterial.",
    "notes": "Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and AASLD 2024 calls it a rescue TIPS when the bleed returns despite vasoactive therapy and banding. The covered stent creates a channel from the portal vein to a hepatic vein, so most portal flow bypasses the liver, and the balloon can be removed. Baveno VIII 5.37 says a salvage TIPS should be considered in every patient with refractory variceal bleeding, whatever the age, Child–Pugh class or MELD score, decided case by case; transplant candidacy is assessed at once. Hepatic encephalopathy is the main risk afterward, and many centers give lactulose or rifaximin from the start. (Baveno VIII 5.36, 5.37; AASLD 2024 35.)",
    "ask": [
     "What does a salvage TIPS change that a stent or balloon tamponade does not?",

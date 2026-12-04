@@ -271,7 +271,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "The liver",
    "site": "sin",
    "title": "A high MELD argues against an elective TIPS",
-   "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his sinusoidal flow is only {liver} of normal.",
+   "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his liver blood flow is only {liver} of normal.",
    "notes": "AASLD 2021: patients with high MELD scores, 18 or more, are in general poor candidates for TIPS (Baveno VIII sets no MELD threshold for TIPS; its only MELD 18 is the risk of post-banding ulcer bleeding, 5.47); advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy; patients with refractory ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria (Baveno VIII 5.33) the stent is lifesaving and the alternative is worse: the stakes, not the MELD, differ. Baveno VIII 6.4: TIPS and transplant are discussed together; 6.9: renal function is staged.",
    "ask": [
     "Why can the same MELD allow a preemptive TIPS and argue against an elective one?",
@@ -518,7 +518,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The indication, liver, heart and brain decide",
    "line": "The indication comes first; hepatic, cardiac, renal and neurologic status then decide whether the benefit outweighs the risk.",
-   "notes": "Six states of the model against a healthy reference. Each stent trades a lower PPG for sinusoidal flow and a heavier right heart. A failing liver cannot spare the flow and a congested heart cannot take the blood, so an elective TIPS for ascites is weighed against both; a preemptive or rescue TIPS for a bleed goes ahead more readily. An old episode of encephalopathy, age and frailty are weighed with the rest and decide alone only when the guideline says so.",
+   "notes": "Six states of the model against a healthy reference. Each stent trades a lower PPG for portal blood that bypasses the liver and a heavier right heart. A failing liver cannot spare the portal blood and a congested heart cannot take the blood, so an elective TIPS for ascites is weighed against both; a preemptive or rescue TIPS for a bleed goes ahead more readily. An old episode of encephalopathy, age and frailty are weighed with the rest and decide alone only when the guideline says so.",
    "ask": [
     "Which two organs does an elective TIPS for ascites ask the most of?",
     "The liver, which loses portal perfusion, and the heart, which receives the shunted blood as added preload."
