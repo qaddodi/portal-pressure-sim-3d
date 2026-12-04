@@ -13,7 +13,8 @@ import { useLapse } from '../../decks/hp/lapse.ts';
 import type { Slide } from '../../decks/schema.ts';
 import { useAfter, useProc } from '../deck/procs-state.ts';
 import { gatedSlide } from './proc-gate.ts';
-import { liveFp } from '../../decks/hp/figure-engine.ts';
+import { liveFp, useLiveFpKey } from '../../decks/hp/figure-engine.ts';
+import { useSlidePin } from '../tests/slide/pin.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { layoutOf, isShortSide } from '../layout/rules2d.ts';
@@ -45,14 +46,19 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   // not the state the slide opened on (Tips-complete 13: PPG 18.5 and liver flow 61% over a graph ending at 10.2 and 32%)
   const afterFp = useAfter((a) => (a.key === `${deckId}/${slideId}` ? a.fp : null)), procDone = useProc((p) => p.key === `${deckId}/${slideId}` && p.phase === 'done');
   const after = procDone && afterFp && gatedSlide(slideOf(copied, slideId) as Slide | null, slideOf(copied, slideId)) ? afterFp : null;
+  // while the live model is played away from the slide's state with no settled state of its own (a held strain and its recovery, pin.ts setSlideLive),
+  // the tiles follow it as the figure does; the card is drawn again only when a number it can show moves
+  // (Portal day 7: the strain raised the figure, the tiles stood at 17.7)
+  const strained = useSlidePin((p) => p.live);
+  const liveKey = useLiveFpKey(strained);
   return useMemo(() => {
     if (!copied) return null;
     const lay = layoutOf(vp.w, vp.h), slides = copied.slides as CopiedSlide[], i = slides.findIndex((x) => x.id === slideId);
-    const fp = after ? after : lap > 0 ? liveFp() : lap === 0 ? startOf(results, i) : null;
+    const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? startOf(results, i) : null;
     const live = fp ? liveResults(results, i, fp) : null;
     const t = tilesAt(slides, (live ?? results) as never, i, lay === 'stack' || lay === 'tab');
     return t && live ? { ...t, live: true } : t;
-  }, [copied, results, slideId, vp.w, vp.h, lap, after]);
+  }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]);
 }
 
 /** Where a slide's days begin: the state the engine made them from (its `start`), else the slide before's. */

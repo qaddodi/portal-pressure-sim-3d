@@ -219,6 +219,9 @@ const DAY_DATA: CopiedDeck = {
    "params": {},
    "cam": "fit",
    "strain": true,
+   "terms": [
+    "pv"
+   ],
    "data": "tiles",
    "tiles": [
     "pv",

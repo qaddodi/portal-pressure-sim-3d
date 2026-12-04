@@ -1,6 +1,6 @@
 // What the deck's figure link reads from the engine client: a node's pressure from the newest frame, and a vessel's texel. The talk's own folder (src/ui/deck) never imports the engine
 // (tests/ui-text-deck.test.ts); the readings come through here.
-import { latest, indexOf, patient, engine, onFrame } from '../../engine/index.ts';
+import { latest, indexOf, patient, engine, onFrame, useEngine } from '../../engine/index.ts';
 import { fingerprintOf } from '../../engine/hales/portal/fingerprint.js';
 import { flagFp } from '../../engine/hv-flag.ts';
 import { NODES, EDGES } from '../../engine/hales/portal/topology.js';
@@ -22,6 +22,13 @@ export const latestMetrics = (): unknown => latest.frame?.metrics ?? null;
 export function liveFp(): Record<string, number | null | undefined> | null {
   return frameFp(latest.frame, patient.params);
 }
+
+/** A state's numbers at the tenth, as one string: what a card can print of it. */
+export const tenthsKey = (fp: Readonly<Record<string, unknown>> | null): string =>
+  (fp ? Object.keys(fp).sort().map((k) => { const v = fp[k]; return typeof v === 'number' && Number.isFinite(v) ? `${k}:${Math.round(v * 10)}` : ''; }).join(',') : '');
+/** While `on`, the live model's numbers at the tenth (tenthsKey of liveFp), new with each engine frame; '' while off. A card that follows the live model (a held strain, pin.ts setSlideLive)
+ *  takes this as its selector, so it is drawn again only when a number it can print moves, never on every frame. */
+export const useLiveFpKey = (on: boolean): string => useEngine((s) => { void s.frames; return on ? tenthsKey(liveFp()) : ''; });
 
 /** Any frame of the model in the fingerprint's terms, with the parameters it was made with (a moment Compare pinned: its frame and its settings). One function with liveFp. */
 function frameFp(f: typeof latest.frame | undefined, params: unknown): Record<string, number | null | undefined> | null {

@@ -5,7 +5,7 @@ import { fitChoiceRow, labelPxOf } from './ab-short.ts';
 import { useUi } from '../ui-store.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { useLapse, lapseText } from '../../decks/hp/lapse.ts';
-import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOptionStart, strainHold } from '../talk/controls-run.ts';
+import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOptionStart, strainHold, strainLeave } from '../talk/controls-run.ts';
 import { useVariant } from '../talk/variant-words.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
@@ -99,7 +99,7 @@ function Strain({ label, slideKey }: { label: string; slideKey: string }) {
   useEffect(() => {
     const hidden = () => { if (document.hidden) release(); };
     document.addEventListener('visibilitychange', hidden);
-    return () => { document.removeEventListener('visibilitychange', hidden); strainHold(false); };
+    return () => { document.removeEventListener('visibilitychange', hidden); strainLeave(); };
   }, [slideKey]);
   return (
     <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">

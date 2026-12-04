@@ -13,6 +13,7 @@ import { hiddenNow, useMeasured } from '../hidden.ts';
 import { beatHero } from './beat-hero.ts';
 import { beatFrame, beatReadings, BEAT_CARD_S, type BeatReadings } from './beat-frame.ts';
 import { setBeatCard } from './beat-agree.ts';
+import { slideLive, useSlidePin } from './pin.ts';
 
 type Fp = Record<string, unknown> | null;
 
@@ -52,7 +53,8 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
 
   const frame = (c: ChartCtx) => {
     const f = rec0 ? null : latest.frame, s = inp.current, live = beatReadings(metricsOf(f));
-    const pin = s.fp ? beatReadings(s.fp) : null;
+    // (while the live model is played away from the slide's state, a held strain, the card reads the live model: pin.ts setSlideLive)
+    const pin = s.fp && !slideLive() ? beatReadings(s.fp) : null;
     // (A slide's numbers are its settled state's; a number it does not give is the live one's.)
     const now: BeatReadings = pin ? { whvp: Number.isFinite(pin.whvp) ? pin.whvp : live.whvp, fhvp: Number.isFinite(pin.fhvp) ? pin.fhvp : live.fhvp, pv: Number.isFinite(pin.pv) ? pin.pv : live.pv, hr: Number.isFinite(pin.hr) ? pin.hr : live.hr, hvpg: Number.isFinite(pin.hvpg) ? pin.hvpg : live.hvpg, sbp: Number.isFinite(pin.sbp) ? pin.sbp : live.sbp, dbp: Number.isFinite(pin.dbp) ? pin.dbp : live.dbp } : live;
     const head = rec0 ? rec0.head : feed.headNow(f, wall.current, clock.now());   // (the trace's own clock, forward only: never the model's, which runs backwards while a slide eases in)
@@ -75,15 +77,16 @@ export function BeatCard({ fp, before = null, deltaLabel, ekg = true, bp = false
     return () => { off(); tick(); want(); hold.current?.release(); hold.current = null; setBeatCard(me, true); };
   }, [h]);  // eslint-disable-line react-hooks/exhaustive-deps
   // the header, as strings: a re-render only when a word changes
-  const pinned = useMemo(() => (fp ? beatReadings(fp) : null), [fp]);
+  const strained = useSlidePin((p) => p.live);
+  const pinned = useMemo(() => (fp && !strained ? beatReadings(fp) : null), [fp, strained]);
   // (withheld, the header says what stands in the HVPG's place, beat-hero.ts, and the plot leaves the wedged and free pressures out)
   const heroJson = useEngine((s) => {
     void s.frames;
-    const m = metricsOf(latest.frame), v = pinned && Number.isFinite(pinned.hvpg) ? pinned.hvpg : (m?.hvpg as number), ppg = (fp?.ppg ?? m?.ppg ?? null) as number | null;
+    const m = metricsOf(latest.frame), v = pinned && Number.isFinite(pinned.hvpg) ? pinned.hvpg : (m?.hvpg as number), ppg = ((strained ? null : fp?.ppg) ?? m?.ppg ?? null) as number | null;
     return JSON.stringify(beatHero(v, ppg, hiddenNow(), useMeasured.getState().lastHVPG?.hvpg ?? null));
   });
   const { hero: { k, num, word, sev }, withheld } = JSON.parse(heroJson) as ReturnType<typeof beatHero>;
-  useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h, withheld]);
+  useEffect(() => { dirty.current = true; clock.invalidate('beat-card', DOM); }, [fp, before, deltaLabel, ekg, bp, h, withheld, strained]);
 
   return (
     <div className="pt" data-slide="beats">

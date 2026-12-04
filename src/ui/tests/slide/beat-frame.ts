@@ -51,6 +51,20 @@ export function beatReadings(m: Record<string, unknown> | null | undefined): Bea
   return { whvp, fhvp, pv: g('pv'), hr: g('hr'), sbp: g('sbp'), dbp: g('dbp'), hvpg: finite(whvp) && finite(fhvp) ? (tenthGap(whvp, fhvp, g('hvpg')) as number) : g('hvpg') };
 }
 
+/** A line's value at "now" as the card prints it beside the line's end and spans with the caliper: the line's own record over its last tenth of a second up to `head` (or the record's end, if
+ *  earlier), so the number and the caliper stand where the drawn line ends and swing with the breath as it does. NaN when the record holds nothing there.
+ *  (Portal day 5, 4 Dec 2026: the lines swung with deep breathing while their end numbers and the caliper stood at the slide's means, 17.7, 16.3 and 5.5: they read the readings, never the line.
+ *  A mean over the last beat was tried first: it lags the line by half a beat, so at the top of a breath the number stood 0.4 mmHg under the line's end.) */
+export const TRACE_END_S = 0.1;
+export function traceEnd(rec: Record_, key: 'whvp' | 'RHV' | 'CONF', head: number): number {
+  const t = rec.t, v = rec.ch[key], n = t.length;
+  if (!v || !n) return NaN;
+  const end = Math.min(head, t[n - 1]!), from = end - TRACE_END_S;
+  let s = 0, k = 0;
+  for (let i = n - 1; i >= 0 && t[i]! >= from; i--) { if (t[i]! > end) continue; const x = v[i]!; if (Number.isFinite(x)) { s += x; k++; } }
+  return k ? s / k : NaN;
+}
+
 /** One frame of the card in a w × h box. */
 export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: number } {
   const { w, h, pal } = box;
@@ -66,15 +80,20 @@ export function beatFrame(inp: BeatIn, box: BeatBox): { frame: Frame; hvpg: numb
   const px = Math.round(plotW);
   const none: Series = { x: [], mid: [] };
   const sw = noHvpg ? none : seriesOf(rec, 'whvp', x0, x1, px), sf = noHvpg ? none : seriesOf(rec, 'RHV', x0, x1, px), sp = seriesOf(rec, 'CONF', x0, x1, px);
-  const wNow = noHvpg ? NaN : now.whvp, fNow = noHvpg ? NaN : now.fhvp, pvNow = now.pv, hv = noHvpg ? NaN : now.hvpg;
   const hr = finite(now.hr) ? now.hr : NaN;
+  // The HVPG stays the measured one (the mean over a stable stretch, the number reported: the header's, the column's, the gap's name);
+  // each line's own number and the caliper read the line itself at "now" (traceEnd), falling back to the reading while the record holds nothing there.
+  // `wMean`/`fMean` (the readings) judge whether the old gap is drawn, so it does not blink with a breath.
+  const end = (key: 'whvp' | 'RHV' | 'CONF', fallback: number): number => { const x = traceEnd(rec, key, head); return finite(x) ? x : fallback; };
+  const wMean = noHvpg ? NaN : now.whvp, fMean = noHvpg ? NaN : now.fhvp, hv = noHvpg ? NaN : now.hvpg;
+  const wNow = noHvpg ? NaN : end('whvp', now.whvp), fNow = noHvpg ? NaN : end('RHV', now.fhvp), pvNow = noPv ? now.pv : end('CONF', now.pv);
   const was = noHvpg ? undefined : inp.before?.r;
   const wWas = was?.whvp, fWas = was?.fhvp;
-  const showWas = finite(wWas) && finite(fWas) && (Math.abs(wWas - wNow) >= 0.3 || Math.abs(fWas - fNow) >= 0.3);
+  const showWas = finite(wWas) && finite(fWas) && (Math.abs(wWas - wMean) >= 0.3 || Math.abs(fWas - fMean) >= 0.3);
   // the scale's top: a multiple of 5 over every value shown (now and before)
   let mx = -Infinity;
   for (const s of noPv ? [sw] : [sw, sp]) for (let i = 0; i < s.mid.length; i++) if (s.mid[i]! > mx) mx = s.mid[i]!;
-  const hi = beatTop([mx, wNow, noPv ? NaN : pvNow, showWas ? wWas : NaN]) as number;
+  const hi = beatTop([mx, wMean, noPv ? NaN : now.pv, showWas ? wWas : NaN]) as number;
   const sq = (bot - top) / hi;
   const YB = (v: number) => bot - v * sq;
   const T = (x: number, y: number, s: string, size: number, weight: number, color: Rgba, o: Partial<Extract<Shape, { k: 'text' }>> = {}) => shapes.push({ k: 'text', x, y, s, size: size * 13 / 12, weight, color, baseline: 'middle', ...o });
