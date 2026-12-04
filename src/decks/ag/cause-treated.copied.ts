@@ -215,7 +215,8 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
     {
      "label": "Before the cure",
      "short": "Before",
-     "preset": "csph"
+     "preset": "csph",
+     "line": "Before the cure the fibrous septa are wide, and the HVPG is {hvpg}. Cirrhosis is present, so HCC surveillance applies."
     }
    ]
   },

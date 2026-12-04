@@ -10,7 +10,8 @@ export type Seq = (steps: unknown[], base?: unknown) => Promise<{ fp?: unknown; 
 export interface Own { fp?: unknown; snap?: unknown; params?: unknown; base?: unknown }
 export interface Picked { /** the model the figure eases to (a snapshot); absent for a parameter change, which the live model takes itself */ snap?: unknown; /** what the charts of the slide read; null: the slide's own */ state: VariantState | null }
 
-const asState = (r: { fp?: unknown; params?: unknown } | undefined): VariantState | null => (r?.fp ? { fp: r.fp as VariantState['fp'], params: r.params } : null);
+const asState = (r: { fp?: unknown; params?: unknown; trail?: unknown } | undefined): VariantState | null =>
+  (r?.fp ? { fp: r.fp as VariantState['fp'], params: r.params, ...(r.trail ? { trail: r.trail } : {}) } : null);
 
 /** A patient button's key: the preset with the params, days and relax a button gives it (2D xKey). */
 export const patientKey = (o: { preset: string; params?: unknown; days?: number }): string => o.preset + (o.params || o.days ? JSON.stringify([o.params, o.days]) : '');
@@ -55,8 +56,9 @@ export function variantStateOf(
     //  review 4 Dec W-09. Only a button without days of its own makes its choice where the slide's days begin.)
     if (ctx.replay && !o.days) {
       if (o.own) return Promise.resolve({ snap: own?.snap, state: null });
-      // (the days' chart is the slide's own: the replay needs only where they end)
-      const { step: { trail: _trail, ...step }, base } = ctx.replay;
+      // (the days are lived again WITH their trail, so the slide's time-lapse chart draws the button's run: "No albumin" said 2.7 g/dL and 1.2 L over a chart that still drew
+      //  long-term albumin's 3.6 g/dL and 0.5 L, capture 94f3447, Albumin 4)
+      const { step, base } = ctx.replay;
       const params = deepMerge((step.params ?? {}) as Record<string, unknown>, (o.params ?? {}) as Record<string, unknown>);
       return keep(`replay|${ctx.slideKey}|${JSON.stringify(o.params ?? {})}`, () => seq([{ ...step, params }], base).then((r) => ({ snap: r[0]?.snap, state: asState(r[0]) })));
     }

@@ -5,7 +5,9 @@ import type { VariantWords } from '../../decks/controls.ts';
 
 /** The state a compare button put the model in (its fingerprint and parameters, worked out off screen): every chart of the slide reads THIS patient, not the slide's own, so a chart never
  *  shows the other patient while the figure and the card show this one (Mohammad, 21 Nov: "normal heart yet the ladder continues to read bad heart"). */
-export interface VariantState { fp: Record<string, number | null>; params?: unknown }
+export interface VariantState { fp: Record<string, number | null>; params?: unknown;
+  /** the days the button's patient lived, as the slide's time-lapse chart reads them (a replayed slide that lives days): the chart draws THIS run, never the slide's own under the button's numbers */
+  trail?: unknown }
 interface Variant { key: string | null; words: VariantWords | null; state: VariantState | null; set(key: string, words: VariantWords | null, state?: VariantState | null): void }
 export const useVariant = create<Variant>((set) => ({ key: null, words: null, state: null, set: (key, words, state = null) => set({ key, words, state }) }));
 /** The words this slide shows now: the pressed button's, or null for the slide's own. */

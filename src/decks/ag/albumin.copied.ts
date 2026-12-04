@@ -170,7 +170,8 @@ const ALBUMIN_DATA: CopiedDeck = {
      "short": "None",
      "params": {
       "albumin": 2.7
-     }
+     },
+     "line": "Suppose his ascites keeps recurring and he cannot have a TIPS. Without albumin his serum albumin stays at {salb} and the ascites stabilizes at {asc}."
     },
     {
      "label": "Long-term albumin",

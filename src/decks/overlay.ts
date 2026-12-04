@@ -117,7 +117,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
  *  tips-candidacy/heart (3 Dec): its case and words filled an iPhone's card and left the route's veins 7.2 px (framing rule S6, tests/camera-framing-rules.test.ts), as treatment/prop did. */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
-  'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2,
+  'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
   'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
   'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
   'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
@@ -141,6 +141,8 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'kidney/carv-2': 'When to reduce or stop carvedilol',
   'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
   'landmark-trials/transfusion-arms': 'Two more units raise his portal pressure',
+  'landmark-trials/summary': 'What propranolol and transfusion moved, and what each trial counted',
+  'landmark-trials/summary-2': 'What a covered TIPS moved, and what each trial counted',
   'masld/bmi': 'Her liver stiffness and platelets are the starting point',
   'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',
   'prehepatic/carv-2': 'Choose the anticoagulant by liver function',

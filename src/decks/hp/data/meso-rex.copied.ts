@@ -365,7 +365,9 @@ const DECK_DATA: CopiedDeck = {
      "params": {
       "dsrs": false,
       "rex": true
-     }
+     },
+     "title": "Where the left portal vein is patent, a meso-Rex bypass restores liver inflow",
+     "line": "A meso-Rex bypass carries mesenteric blood into the left portal vein: the PPG falls to {ppg}, from {ppg@child}, and only {shunt} of portal flow bypasses the liver."
     }
    ],
    "kicker": "When meso-Rex is not feasible",

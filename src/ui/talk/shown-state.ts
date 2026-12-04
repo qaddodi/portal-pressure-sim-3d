@@ -23,7 +23,7 @@ export function withVariant<T extends Res>(deckId: string, results: readonly (T 
   const at = variantAt(deckId, v), r = at ? results?.[at.i] : undefined;
   if (!at || !r || !results) return results;
   const out = results.slice();
-  out[at.i] = { ...r, fp: at.state.fp, params: at.state.params ?? r.params };
+  out[at.i] = { ...r, fp: at.state.fp, params: at.state.params ?? r.params, ...(at.state.trail ? { trail: at.state.trail } : {}) };
   return out;
 }
 

@@ -263,7 +263,8 @@ const DECK_DATA: CopiedDeck = {
        "carvedilol": false,
        "terlipressin": false
       }
-     }
+     },
+     "line": "Without terlipressin his blood pressure stays at {map}. Terlipressin with albumin is considered for HRS-AKI."
     }
    ],
    "kicker": "HRS-AKI",

@@ -395,7 +395,8 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
        "on": true,
        "d": 10
       }
-     }
+     },
+     "line": "A 10 mm stent lowers the portosystemic gradient (PSG) to {ppg}, and liver blood flow is {liver} of normal: more portal blood bypasses the liver."
     }
    ],
    "data": "tiles",

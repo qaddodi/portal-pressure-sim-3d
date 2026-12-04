@@ -66,5 +66,6 @@ test('a compare button that switches the patient hands its state to the charts o
   // (through the one shown state every reader of the slide on show takes, 26 Nov: shown-state.ts withVariant)
   assert.match(body, /const st = useShown\(deck\.id, results\)\?\.\[i\]/);
   const shown = readFileSync('src/ui/talk/shown-state.ts', 'utf8');
-  assert.match(shown, /out\[at\.i\] = \{ \.\.\.r, fp: at\.state\.fp, params: at\.state\.params \?\? r\.params \}/);
+  // (and the days the button lived, for the slide's time-lapse chart: capture 94f3447, Albumin 4)
+  assert.match(shown, /out\[at\.i\] = \{ \.\.\.r, fp: at\.state\.fp, params: at\.state\.params \?\? r\.params, \.\.\.\(at\.state\.trail \? \{ trail: at\.state\.trail \} : \{\}\) \}/);
 });

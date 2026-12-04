@@ -223,7 +223,8 @@ const TREATMENT_DATA: CopiedDeck = {
        "propranolol": true,
        "carvedilol": false
       }
-     }
+     },
+     "line": "Propranolol has no α1 blockade, so the HVPG falls less, from {hvpg@target} to {hvpg}. A response is {fact:nsbb.response}."
     },
     {
      "label": "Carvedilol",

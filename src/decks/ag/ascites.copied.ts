@@ -585,7 +585,8 @@ const ASCITES_DATA: CopiedDeck = {
      "label": "No diuretics",
      "params": {
       "diuretics": false
-     }
+     },
+     "line": "Without diuretics the kidneys keep retaining sodium and water, and the ascites stands at {asc}."
     },
     {
      "label": "Diuretics",

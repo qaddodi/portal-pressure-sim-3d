@@ -9,6 +9,7 @@ import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOp
 import { useVariant } from '../talk/variant-words.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
+import { midSentence } from './what-if-name.ts';
 
 /** 2D shows no scale pill (Anatomy, Lobule, Sinusoid) in a talk; kept off here the same. */
 export const SCALE_PILL = false;
@@ -85,7 +86,7 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   const shown = (x: number) => (w.unit ? `${x.toFixed(w.step >= 1 ? 0 : 1)}${bare ? '' : ` ${w.unit}`}` : '');
   return (
     <div className="pz-wi" role="group" aria-label={`What if: ${w.label}`}>
-      <SliderRow name={<><span className="sl-k">What if</span> {w.label}</>} label={`What if: ${w.label}`} min={w.min} max={w.max} step={w.step} value={v} start={v0}
+      <SliderRow name={<><span className="sl-k">What if</span> {midSentence(w.label)}</>} label={`What if: ${w.label}`} min={w.min} max={w.max} step={w.step} value={v} start={v0}
         show={shown} blurOnLetGo onValue={(x) => { setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }} />
     </div>
   );
