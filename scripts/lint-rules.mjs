@@ -258,6 +258,89 @@ export const RULES = {
       return out;
     },
   },
+  /** A block never calls one of its own functions before a `const` or `let` that function reads has run (4 Dec: the Sinusoid's captions' effect called `putVars()`, which cleared
+   *  `sizes`, 75 lines above `const sizes`: "Cannot access 'sizes' before initialization" on every mount, and the crash net round the label layers dropped every figure name in the app).
+   *  The typecheck cannot see it, the read is inside a closure. Hit: a call at a block's top level (not inside a closure of its own) to a function of that block whose body reads, itself
+   *  or through another function of the block it calls, a name declared by a later `const`/`let` of the same block. */
+  'use-before-declare': {
+    applies: (p) => !vendored(p),
+    visit: (n) => {
+      const body = n.type === 'BlockStatement' || n.type === 'Program' ? n.body : null;
+      if (!body) return null;
+      const lexAt = new Map(), fns = new Map();
+      body.forEach((st, i) => {
+        const d0 = st.type === 'ExportNamedDeclaration' ? st.declaration : st;
+        if (d0?.type === 'VariableDeclaration' && (d0.kind === 'const' || d0.kind === 'let')) {
+          for (const d of d0.declarations) {
+            if (d.id?.type !== 'Identifier') continue;
+            if (!lexAt.has(d.id.name)) lexAt.set(d.id.name, i);
+            const init = unwrap(d.init);
+            if (init && (init.type === 'ArrowFunctionExpression' || init.type === 'FunctionExpression')) fns.set(d.id.name, init);
+          }
+        } else if (d0?.type === 'FunctionDeclaration' && d0.id) fns.set(d0.id.name, d0);
+      });
+      if (!fns.size) return null;
+      const readsOf = (root) => {
+        const out = new Set();
+        const go = (x, parent, key) => {
+          if (!x || typeof x.type !== 'string' || x.type.startsWith('TS')) return;
+          if (x.type === 'Identifier') {
+            const prop = parent && ((parent.type === 'MemberExpression' && key === 'property' && !parent.computed) || (parent.type === 'Property' && key === 'key' && !parent.computed && !parent.shorthand));
+            if (!prop) out.add(x.name);
+          }
+          for (const k in x) { if (k === 'typeAnnotation' || k === 'returnType' || k === 'typeParameters') continue; const v = x[k]; if (Array.isArray(v)) { for (const c of v) go(c, x, k); } else if (v && typeof v.type === 'string') go(v, x, k); }
+        };
+        go(root, null, '');
+        // (a name the function binds itself, a parameter or a local of its own anywhere inside it, is not the block's later name)
+        const own = new Set();
+        const bind = (pat) => {
+          if (!pat) return;
+          if (pat.type === 'Identifier') own.add(pat.name);
+          else if (pat.type === 'ObjectPattern') for (const q of pat.properties) bind(q.type === 'RestElement' ? q.argument : q.value);
+          else if (pat.type === 'ArrayPattern') for (const q of pat.elements) bind(q);
+          else if (pat.type === 'AssignmentPattern') bind(pat.left);
+          else if (pat.type === 'RestElement') bind(pat.argument);
+        };
+        const binds = (x) => {
+          if (!x || typeof x.type !== 'string' || x.type.startsWith('TS')) return;
+          if (x.type === 'VariableDeclarator') bind(x.id);
+          if (x.type === 'FunctionDeclaration' && x.id) own.add(x.id.name);
+          if ((x.type === 'ArrowFunctionExpression' || x.type === 'FunctionExpression' || x.type === 'FunctionDeclaration')) for (const q of x.params) bind(q);
+          if (x.type === 'CatchClause') bind(x.param);
+          for (const k in x) { const v = x[k]; if (Array.isArray(v)) { for (const c of v) binds(c); } else if (v && typeof v.type === 'string') binds(v); }
+        };
+        binds(root);
+        for (const o of own) out.delete(o);
+        return out;
+      };
+      const memo = new Map();
+      const deep = (name, seen = new Set()) => {
+        if (memo.has(name)) return memo.get(name);
+        const out = new Set();
+        if (seen.has(name)) return out;
+        seen.add(name);
+        for (const r of readsOf(fns.get(name))) { out.add(r); if (fns.has(r) && r !== name) for (const x of deep(r, seen)) out.add(x); }
+        memo.set(name, out);
+        return out;
+      };
+      const hits = [];
+      body.forEach((st, i) => {
+        const calls = [];
+        // (a nested block that declares a function of the same name calls its own, not the outer one)
+        const declaredIn = (b) => new Set(b.body.flatMap((q) => q.type === 'VariableDeclaration' ? q.declarations.map((d) => d.id?.name).filter(Boolean) : q.type === 'FunctionDeclaration' && q.id ? [q.id.name] : []));
+        const find = (x, shadow) => {
+          if (!x || typeof x.type !== 'string') return;
+          if (['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration', 'ClassDeclaration', 'ClassExpression'].includes(x.type)) return;
+          if (x.type === 'BlockStatement') shadow = new Set([...shadow, ...declaredIn(x)]);
+          if (x.type === 'CallExpression') { const c = unwrap(x.callee); if (c?.type === 'Identifier' && fns.has(c.name) && !shadow.has(c.name)) calls.push(c.name); }
+          for (const k in x) { const v = x[k]; if (Array.isArray(v)) { for (const c of v) find(c, shadow); } else if (v && typeof v.type === 'string') find(v, shadow); }
+        };
+        find(st, new Set());
+        if (calls.some((c) => [...deep(c)].some((r) => (lexAt.get(r) ?? -1) > i))) hits.push(st);
+      });
+      return hits;
+    },
+  },
   /** An R3F <Canvas> never runs its own loop: frameloop="never" and the clock's bridge inside it. */
   'canvas-own-loop': {
     applies: (p) => !vendored(p) && p.endsWith('.tsx'),

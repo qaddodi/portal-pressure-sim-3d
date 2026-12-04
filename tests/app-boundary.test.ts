@@ -66,7 +66,8 @@ test('wiring: App wraps only the Stage in the figure layer (the shell stays outs
   assert.match(app, /<AppBoundary layer="figure"><Stage \/><\/AppBoundary>/);
   const figure = app.indexOf('</AppBoundary>');
   assert.ok(app.indexOf('<Shell />') > figure, 'the Shell is outside the figure boundary');
-  assert.match(app, /<CardBoundary[^>]*>\s*<LabelLayer \/>[\s\S]*<SinusoidCaptions \/>\s*<\/CardBoundary>/, 'the overlay layers have their own quiet boundary');
+  // (each label layer in a net of its own: one that throws never takes the others' names, 4 Dec: the Sinusoid's captions threw on mount and every figure name went)
+  for (const layer of ['LabelLayer', 'CircuitCaptions', 'LobuleCaptions', 'SinusoidCaptions']) assert.match(app, new RegExp(`<CardBoundary[^>]*>\\s*<${layer} \\/>\\s*<\\/CardBoundary>`), `${layer} has a quiet boundary of its own`);
   const main = readFileSync('src/main.tsx', 'utf8');
   const apps = main.match(/<App\s*\/>/g) ?? [];
   assert.equal(apps.length, 1);

@@ -22,12 +22,12 @@ export function App() {
     <>
       {/* two safety nets (P0-1): the figure's own (the shell keeps working), and the overlays' (a caption that throws is dropped, the figure and the controls stay); main.tsx puts the root one around the whole app */}
       <AppBoundary layer="figure"><Stage /></AppBoundary>
-      <CardBoundary resetKey={view}>
-        <LabelLayer />
-        <CircuitCaptions />
-        <LobuleCaptions />
-        <SinusoidCaptions />
-      </CardBoundary>
+      {/* each label layer has a net of its own: one that throws is dropped alone (4 Dec: the Sinusoid's captions threw on mount,
+          and the one shared net took the Anatomy's, the Circuit's and the Lobule's names with it) */}
+      <CardBoundary resetKey={view}><LabelLayer /></CardBoundary>
+      <CardBoundary resetKey={view}><CircuitCaptions /></CardBoundary>
+      <CardBoundary resetKey={view}><LobuleCaptions /></CardBoundary>
+      <CardBoundary resetKey={view}><SinusoidCaptions /></CardBoundary>
       <ContextNote />
       <ErrorNote />
       <Shell />

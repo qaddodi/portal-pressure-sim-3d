@@ -62,6 +62,9 @@ export function SinusoidCaptions() {
     let placed: NamePlacement[] = [], alpha = 0, last = -1, hold: { release(): void } | null = null;
     const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), hand = new HandWatch(), corners = REF_UM.map(() => ({ x: 0, y: 0 }));
 
+    // (the caption sizes kept by what each caption says, P10-10 below: declared before putVars, which clears them on its first call. Declared after it, the first call read it
+    //  before its line ran and threw, and the one crash net round the label layers took every figure name down with it, 4 Dec)
+    const sizes = new Map<string, readonly [number, number]>();
     const putVars = () => {
       const { vp } = useUi.getState();
       for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
@@ -142,7 +145,6 @@ export function SinusoidCaptions() {
     // written, one caption at a time inside the tags phase, so every caption forced a layout of its own. Now each size is kept by what the caption says (its words, its arrow, one line or two)
     // until the
     // type changes, and the ones a solve has not seen are written into measuring copies all at once and read all at once: one layout for the lot (`solveNow`), none when every size is known.
-    const sizes = new Map<string, readonly [number, number]>();
     const wanted = new Map<string, { key: NameKey; name: string; value: string; note: string | null; inline: boolean }>();
     const sizeKey = (key: NameKey, name: string, value: string, note: string | null, inline: boolean): string => {
       const co = calloutOf(key), arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
