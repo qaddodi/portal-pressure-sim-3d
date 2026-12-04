@@ -79,3 +79,6 @@ export function emptyNoteOf(tab: MenuTabId, counts: Record<MenuTabId, number>, q
   const n = best ? counts[best] : 0;
   return { show: !!wordsOf(query).length && counts[tab] === 0, text: NONE_HERE[tab], other: best ? `${n} ${MATCH_WORD[best][n === 1 ? 0 : 1]}` : '', otherTab: best };
 }
+
+/** A talk left part way, in its row's one column (Mohammad's pick 1, 4 Dec 2026: "5 of 11" alone was vague): the slide it stopped on, in words. `at` is the 0-based stop. */
+export const startedWord = (at: number, n: number): string => `Slide ${at + 1} of ${n}`;

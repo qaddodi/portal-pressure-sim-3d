@@ -275,7 +275,7 @@
 /* (From readings' rewind is an open stroke glyph: the play rows' fill drew it as a broken wedge, 3 Dec review 06 B-06) */
 .um-play.um-frg { fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--t-cap); color: var(--text-3); font-variant-numeric: tabular-nums; }
-.um-m.um-res { color: var(--text-2); }   /* (a deck left part way: its row resumes there, "3 of 11" in ink: progress is ink, colour roles 3 Dec) */
+.um-m.um-res { color: var(--text); }   /* (a deck left part way: its row resumes there, "Slide 5 of 11" in full ink: progress is ink, colour roles 3 Dec; his pick 1, 4 Dec) */
 /* The Present list (pick C, 4 Dec 2026, docs/approved/talks-menu.md): a talk's row is its name at the label size and one column, the minutes or how far it was left; no play mark, no level word. */
 .um-col[data-col="present"] .um-row { gap: var(--sp-2); font-size: var(--t-lab); }
 .um-check { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--accent); stroke-width: var(--ic-stroke); fill: none; }

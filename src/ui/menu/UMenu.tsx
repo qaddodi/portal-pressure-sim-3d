@@ -39,7 +39,7 @@ import { UI } from '../strings.generated.ts';
 import { presentTopics, patientGroups, LEVELS, slideCount, type DeckMeta } from './library.ts';
 import { loadPatient } from '../patients/index.ts';
 import { openFromReadings } from '../readings/FromReadings.tsx';
-import { GROUP_WHERE, MENU_TABS, fold, filterRows, emptyNoteOf, stepRow, stepTab, wordsOf, chipsOf, type Snap } from './umenu-logic.ts';
+import { GROUP_WHERE, MENU_TABS, startedWord, fold, filterRows, emptyNoteOf, stepRow, stepTab, wordsOf, chipsOf, type Snap } from './umenu-logic.ts';
 import { HISTORIES } from '../histories/index.generated.ts';
 import { HistoryPv, openFromMenu } from '../histories/HistoryPv.tsx';
 import { stateLine } from '../histories/state-words.ts';
@@ -377,7 +377,7 @@ export function UMenu() {
     return (
       <Item key={k} k={k} row={rowOf(k)} filtered={!shownP.has(k)} current={now === d.id} info={name} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)} onPress={() => startDeck(d.id, r?.at ?? 0)}
         text={name}
-        metas={r ? <span className="um-m um-res">{`${r.at + 1} of ${r.n}`}</span> : <span className="um-m">{d.minutes} min</span>}
+        metas={r ? <span className="um-m um-res">{startedWord(r.at, r.n)}</span> : <span className="um-m">{d.minutes} min</span>}
         pv={<DeckPv d={d} close={close} />} />
     );
   };
