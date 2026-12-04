@@ -61,9 +61,10 @@ Object.assign(FRAME_FIXES, {
   'tipping/injury-card': { was: 'fit', cam: 'liver', floor: 0 },
   // Sites 2 names four stations (the confluence, the sinusoids, the hepatic vein, the atrium) and now carries the ladder: framed whole they stand in a 243 px band on a phone and their names cross
   'sites/overview': { was: 'fit', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
-  // Outflow 6 (pulse): its key reads the right atrium, its words name the portal vein and the three hepatic veins; framing the atrium too on a phone left the hepatic veins' leaders no way
-  // but across the cava (4 Dec, bug hunt M6). The portal frame stays; the atrium's reading is on the tiles.
-  'outflow/pulse': { was: 'portal', cam: 'portal', floor: 0, keyOut: true },
+  // Outflow 6 (pulse): the slide teaches the right atrium's pressure carried back through the cava, the hepatic veins and the sinusoids to the portal vein (its glow runs heart to portal vein),
+  // and it names every station on that way. The portal frame left the atrium, the upper IVC, the three hepatic veins and the left sinusoids under the cards on a phone (4 Dec, bug hunt M6,
+  // six names never drawn). Framed as the route to its stations, portal vein to atrium, as the other route slides are (S6): every name it asks stands, phone and Mac.
+  'outflow/pulse': { was: 'portal', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
 } satisfies Record<string, FrameFix>);
 const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
 for (const k of ROUTE_SLIDES) FRAME_FIXES[k] = { was: 'route', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR };
