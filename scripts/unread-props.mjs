@@ -8,6 +8,7 @@ const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/
 /** Set on purpose with no reader in the sheets, each with its reason. */
 export const KEEP = {
   '--delta-low': 'the lens table\'s twin (LENS_SHARED), held equal by tests/palette-one-source.test.ts',
+  '--delta-high': 'the lens table\'s twin (LENS_SHARED), held equal by tests/palette-one-source.test.ts',
   '--delta-mid': 'the lens table\'s twin (LENS_SHARED), held equal by tests/palette-one-source.test.ts',
   '--lens-neutral': 'the lens table\'s twin (LENS_SHARED), held equal by tests/palette-one-source.test.ts',
   '--blood-chevron': 'the lens table\'s twin (LENS_SHARED), held equal by tests/palette-one-source.test.ts',

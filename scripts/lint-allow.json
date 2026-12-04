@@ -6,7 +6,7 @@
   "raw-time": 19,
   "camera-time-copy": 0,
   "page-ask-without-dom": 0,
-  "layout-read": 256,
+  "layout-read": 252,
   "layout-read-in-frame": 0,
   "reduced-motion-read": 0,
   "reduced-motion-skip": 5,
@@ -40,5 +40,5 @@
   "over-time-pane": 0,
   "label-number-raw": 0,
   "guessed-text-width": 0,
-  "raw-colour": 29
+  "raw-colour": 28
 }
