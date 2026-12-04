@@ -27,7 +27,16 @@ import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
-import { restyle } from '../labels/roll.ts';
+import { restyle, showNumber } from '../labels/roll.ts';
+
+/** A caption's number, as the Anatomy's labels write theirs (LabelLayer showNumber): a real change rolls, a flicker is swapped in place, the first number and a blank are put in. */
+function writeVal(e: { cur: HTMLElement | null; valText: string }, v: string): void {
+  const was = e.valText;
+  e.valText = v;
+  if (!e.cur) return;
+  if (!was || !v) { e.cur.textContent = v; return; }
+  showNumber({ cur: e.cur }, v, was);
+}
 import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { COURSES } from './course.ts';
 import { type CapMeta, ZONE_PX, buildCaptions, liverOpenAt } from './captions.ts';
@@ -46,7 +55,7 @@ const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[]).m
 const LEADER_LINE_COST = 10;
 const VALUE_EVERY_MS = 250;
 
-interface El { root: HTMLElement; name: HTMLElement | null; val: HTMLElement | null; key: HTMLElement | null; lead: HTMLElement | null; ring: null; tx: string; ringTx: string; text: string; valText: string; form: number; size: string }
+interface El { root: HTMLElement; name: HTMLElement | null; val: HTMLElement | null; cur: HTMLElement | null; key: HTMLElement | null; lead: HTMLElement | null; ring: null; tx: string; ringTx: string; text: string; valText: string; form: number; size: string }
 const NO_WAS: ReadonlyMap<string, Placement> = new Map();
 
 export function CircuitCaptions() {
@@ -82,7 +91,13 @@ export function CircuitCaptions() {
       root_.className = `lb cc cc-${kind}`;
       const name = document.createElement('span'); name.className = 'lb-name';
       let val: HTMLElement | null = null, key: HTMLElement | null = null, lead: HTMLElement | null = null;
-      if (kind === 'station' || kind === 'res') { val = document.createElement('span'); val.className = 'lb-val'; }
+      // (the number sits in the Anatomy's own roll box, labels.css .lb-roll: a station's reading rolls when it changes, never jumps, 4 Dec M-08)
+      let cur: HTMLElement | null = null;
+      if (kind === 'station' || kind === 'res') {
+        val = document.createElement('span'); val.className = 'lb-val';
+        const box = document.createElement('span'); box.className = 'lb-roll'; val.appendChild(box);
+        cur = document.createElement('span'); cur.className = 'lb-cur'; box.appendChild(cur);
+      }
       // (the reversal mark, as the Anatomy's labels carry it: shown by data-rev, labels.css)
       const rev = kind === 'station' || kind === 'lane' ? document.createElement('span') : null;
       if (rev) { rev.className = 'lb-rev'; rev.textContent = '⟲'; }
@@ -100,7 +115,7 @@ export function CircuitCaptions() {
         root_.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectStructure({ type: 'organ', id: organ }); } });
       }
       root.appendChild(root_);
-      const e: El = { root: root_, name, val, key, lead, ring: null, tx: '', ringTx: '', text: '', valText: '', form: -1, size: '' };
+      const e: El = { root: root_, name, val, cur, key, lead, ring: null, tx: '', ringTx: '', text: '', valText: '', form: -1, size: '' };
       els.set(id, e);
       return e;
     };
@@ -218,7 +233,7 @@ export function CircuitCaptions() {
           }
           if (m.kind === 'res') {
             const v = resText(cel.resistorsNow[m.res!] ?? 1);
-            if (e.valText !== v) { e.valText = v; e.val!.textContent = v; }
+            if (e.valText !== v) writeVal(e, v);
             e.root.setAttribute('aria-label', m.label ?? '');
           }
         }
@@ -249,7 +264,7 @@ export function CircuitCaptions() {
         const m = metas.get(id);
         if (m?.kind === 'res') {   // (a resistor's ratio eases: its reading is written in place, the layout signature holds only its width, resSig)
           const e = els.get(id), v = resText(cel.resistorsNow[m.res!] ?? 1);
-          if (e?.val && e.valText !== v) { e.valText = v; e.val.textContent = v; }
+          if (e?.val && e.valText !== v) writeVal(e, v);
           continue;
         }
         if (!m || m.kind !== 'station') continue;
@@ -257,7 +272,7 @@ export function CircuitCaptions() {
         if (!e?.val) continue;
         const i = NODE_AT.get(m.node!), v = f && i !== undefined ? circuitReading(m.node!, f, i) : '';
         const show = m.forms[Math.min(p.form, m.forms.length - 1)]!.value && useBlood.getState().chips ? v : '';   // (Pressure values off: the name only, as 2D's `.chips-off .lb-val`)
-        if (e.valText !== show) { e.valText = show; e.val.textContent = show; }
+        if (e.valText !== show) writeVal(e, show);
       }
     };
 

@@ -1,6 +1,8 @@
 import { reduced, reducedMs, REDUCED_MOVE_MS } from '../../ui/a11y/motion.ts';
 import { splashHeld } from '../../boot/ready.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
+// (scratch vectors for the fit's corners and every projection: no allocation per frame, 4 Dec F-16)
+const CORNER = new Vector3(), PROJECTED = new Vector3();
 import { easeInOutCubic, smootherstep } from '../../clock/tween.ts';
 import { FIGURE_Z, PLATE_BOUNDS } from '../anatomy/placeholder.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
@@ -829,7 +831,7 @@ export class CameraRig {
     const corners: readonly Vec3[] = this.subject ?? ([[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]] as const).map(([x, y]) => [x, y, b.z] as Vec3);
     const rect: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
     for (const [x, y, z] of corners) {
-      const p = this.project(new Vector3(x, y, z));
+      const p = this.project(CORNER.set(x, y, z));
       rect.x0 = Math.min(rect.x0, p.x); rect.x1 = Math.max(rect.x1, p.x); rect.y0 = Math.min(rect.y0, p.y); rect.y1 = Math.max(rect.y1, p.y);
     }
     this.hand.k = keep.k; this.hand.x = keep.x; this.hand.y = keep.y;
@@ -1053,7 +1055,7 @@ export class CameraRig {
 
   /** Where a scene point lands on the canvas now, in CSS pixels (for tags). Valid after `update`. */
   project(p: Vector3, out = { x: 0, y: 0 }): { x: number; y: number } {
-    const v = p.clone().project(this.camera);
+    const v = PROJECTED.copy(p).project(this.camera);
     out.x = (v.x * 0.5 + 0.5) * this.width;
     out.y = (-v.y * 0.5 + 0.5) * this.height;
     return out;

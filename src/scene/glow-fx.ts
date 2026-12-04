@@ -91,6 +91,9 @@ export class GlowFx {
   }
 
   /** Whether the device can draw into half-float textures (a soft tail needs more than 8 bits); otherwise bytes, with the noise to hide the steps. */
+  /** The renderer's clear colour kept across the passes (one object, never one a frame: 4 Dec F-16). */
+  private readonly clearKeep = new Color();
+
   private pickType(gl: WebGLRenderer): void {
     if (this.typeChecked) return;
     this.typeChecked = true;
@@ -102,15 +105,20 @@ export class GlowFx {
     this.pickType(gl);
     gl.getDrawingBufferSize(this.size);
     const w = Math.max(1, Math.floor(this.size.x)), h = Math.max(1, Math.floor(this.size.y)), hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
-    const make = (x: number, y: number): WebGLRenderTarget => new WebGLRenderTarget(x, y, { depthBuffer: false, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: this.type });
-    if (!this.mask || this.mask.width !== w || this.mask.height !== h) { this.mask?.dispose(); this.a?.dispose(); this.b?.dispose(); this.mask = make(w, h); this.a = make(hw, hh); this.b = make(hw, hh); }
+    const make = (x: number, y: number, type = this.type): WebGLRenderTarget =>
+      new WebGLRenderTarget(x, y, { depthBuffer: false, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type });
+    // (the mask is the glowing meshes' coverage, 0 or 1 with an antialiased edge: bytes hold it exactly, half the memory of half-float at full size, 4 Dec F-08; the soft tail is the blur's, which keeps the finer type)
+    if (!this.mask || this.mask.width !== w || this.mask.height !== h) {
+      this.mask?.dispose(); this.a?.dispose(); this.b?.dispose();
+      this.mask = make(w, h, UnsignedByteType); this.a = make(hw, hh); this.b = make(hw, hh);
+    }
   }
 
   /** The mask and the blur (steps 1 and 2): after it, `blurred` and `masked` hold the glow. The renderer's state (target, clear colour, auto clear, the camera's layers, the figure's background) is put back. */
   prepare(gl: WebGLRenderer, cam: Camera, figure: Scene, dpr: number): void {
     this.ensure(gl);
     const mask = this.mask!, a = this.a!, b = this.b!;
-    const target = gl.getRenderTarget(), clear = gl.getClearColor(new Color()), clearA = gl.getClearAlpha(), ac = gl.autoClear, layers = cam.layers.mask;
+    const target = gl.getRenderTarget(), clear = gl.getClearColor(this.clearKeep), clearA = gl.getClearAlpha(), ac = gl.autoClear, layers = cam.layers.mask;
     gl.autoClear = false;
     // 1. the mask
     gl.setRenderTarget(mask); gl.setClearColor(0x000000, 0); gl.clear(true, false, false);

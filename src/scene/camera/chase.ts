@@ -4,6 +4,8 @@
 // The numbers are the approved mock's own (/mnt/project-files/camera-move-mocks-24nov/move4-A-camera-values.md, rendered from the real scene): distance in scene units from the aim, yaw and pitch of the rig's own
 // orbit formula (negative yaw puts the camera toward the viewer's left), lens 20, the aim on the vein's centreline 0.015 of the way ahead of the tip. The mock's five frames are its keyframes, but from the second on pulled well back (final 2.4) (Mohammad, 24 Nov, twice: "zoomed out a bit", then "we agreed to make this view zoomed out"): the wedge frame holds the balloon behind the tip AND the vein ahead where the WHVP reading is taken (its leader ran to a dot off the left edge when the camera was at 0.75 to 1.0: the point 6.4 radii ahead of the tip was out of the picture), with the vein and liver round it.
 import { Vector3 } from 'three';
+// (the aim's scratch point: read into the pose at once, never kept; no allocation per frame, 4 Dec F-16)
+const AIM = new Vector3();
 import { route3d, type Route3D } from '../procedures/route3d.ts';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 
@@ -54,7 +56,7 @@ export function chaseAt(r: ChaseRoute, u: number, out?: ChasePose): ChasePose {
   const w = ((x) => x * x * (3 - 2 * x))(Math.min(1, Math.max(0, (s - 0.82) / 0.18)));
   const R = r.lumen ? r.lumen(tipD) * UNITS_PER_SCENE : 0;
   const mid = (CHASE_AHEAD_RADII - CHASE_BEHIND_RADII) / 2 * R;
-  const a = r.point(Math.min(r.tipD(1), tipD + CHASE_AHEAD * (r.tipD(1) - r.tipD(0)) * (1 - w) + mid * w), new Vector3());
+  const a = r.point(Math.min(r.tipD(1), tipD + CHASE_AHEAD * (r.tipD(1) - r.tipD(0)) * (1 - w) + mid * w), AIM);
   const o = out ?? { yaw: 0, pitch: 0, dist: 0, fov: 0, target: [0, 0, 0] };
   o.yaw = CHASE_TILT ? through(s, (k) => k.yaw) : 0; o.pitch = CHASE_TILT ? through(s, (k) => k.pitch) : 0; o.dist = Math.exp(through(s, (k) => Math.log(k.d))); o.fov = CHASE_FOV;
   o.target[0] = a.x; o.target[1] = a.y; o.target[2] = a.z;

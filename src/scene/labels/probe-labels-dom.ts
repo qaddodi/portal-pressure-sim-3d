@@ -1,5 +1,6 @@
 // The Tests devices' readings on the figure, written to the label layer's DOM (probe-labels.ts decides, this writes): the FibroScan probe's screen number. Built once;
 // each frame writes transform and opacity only (a number's words are written when they change, as the station labels' are, never in a frame of motion).
+import { showNumber } from './roll.ts';
 import { DOP_LINE_PX, DOP_RIM_STROKE_PX, probeLabel, scanText, scanTransform, strokeTransform } from './probe-labels.ts';
 
 /** How long a reading takes to leave or come back with the picture's settling (ms). */
@@ -10,6 +11,8 @@ export function buildProbeLabels(root: HTMLElement): ProbeLabelsDom {
   const mk = (tag: string, cls: string, parent: HTMLElement): HTMLElement => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
   // the FibroScan probe's screen: "5.0 kPa"
   const scan = mk('div', 'pl pl-scan', root), sv = mk('span', 'pl-scan-val', scan), su = mk('span', 'pl-scan-unit', scan);
+  // (the number in the labels' own roll box, labels.css .lb-roll: a new stiffness rolls as a station's reading does, never jumps, 4 Dec M-08)
+  const sCur = mk('span', 'lb-cur', mk('span', 'lb-roll', sv));
   su.textContent = 'kPa';
   let sTx = '', sOp = '', sTxt = '';
   // the Doppler's marks: four strokes, each a black rim under a white line, thin and over the figure (the beam is the figure's, 3D)
@@ -29,7 +32,7 @@ export function buildProbeLabels(root: HTMLElement): ProbeLabelsDom {
       const s = probeLabel.scan, sa = s.on ? s.alpha * gate : 0;
       if (sa > 0.002) {
         const t = scanText(s.k);
-        if (t !== sTxt) { sTxt = t; sv.textContent = t; }
+        if (t !== sTxt) { const was = sTxt; sTxt = t; if (was) showNumber({ cur: sCur }, t, was); else sCur.textContent = t; }
         const tx = scanTransform(s.x, s.y, s.turn);
         if (tx !== sTx) { sTx = tx; scan.style.transform = tx; }
         show(scan, true);

@@ -580,6 +580,18 @@ export const RULES = {
   },
   /** A chart word's width is measured, never guessed (treatment card review, 2 Dec): `String(t).length * f * 0.56` planned the key's columns, the dots' names and the cut-off tags
    *  narrower or wider than Inter draws them, so gaps went ragged and words landed off their planned spots. Plan with measure() (src/ui/charts/measure.ts, Inter's own advances). */
+  /** A label's number goes through the roll (4 Dec UI review M-08): the Circuit's captions and the probe's screen wrote their readings straight into the box, so a new number jumped while
+   *  the Anatomy's labels rolled theirs. Hits: `<x>.val.textContent = …` or `sv.textContent = …` in the label and caption code. Fix: put the number in a `.lb-roll > .lb-cur` and write it with
+   *  showNumber (labels/roll.ts), or crossfade it with restyle. */
+  'label-number-raw': {
+    applies: (p) => under(p, 'src/scene/labels', 'src/scene/circuit') && /\.tsx?$/.test(p) && !/\.(copied|generated)\./.test(p),
+    visit: (n) => {
+      if (n.type !== 'AssignmentExpression' || n.left?.type !== 'MemberExpression' || n.left.computed || n.left.property?.name !== 'textContent') return false;
+      const o = unwrap(n.left.object);
+      const name = o?.type === 'Identifier' ? o.name : o?.type === 'MemberExpression' && !o.computed ? o.property?.name : '';
+      return name === 'val' || name === 'sv';
+    },
+  },
   'guessed-text-width': {
     applies: (p) => under(p, 'src/ui'),
     visit: (n) => n.type === 'BinaryExpression' && n.operator === '*' && [n.left, n.right].some((e) => {
