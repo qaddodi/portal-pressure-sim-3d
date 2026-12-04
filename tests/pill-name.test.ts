@@ -53,3 +53,9 @@ test('one word longer than the pill\'s two lines is cut by characters with an el
   const { cleanName, NAME_MAX } = await import('../src/ui/deck/dialogs.ts');
   assert.equal(cleanName('x'.repeat(300))!.length, NAME_MAX); assert.equal(cleanName('  a   b '), 'a b'); assert.equal(cleanName('   '), null);
 });
+
+test('in the two-line pill a word longer than a line breaks inside the box, never runs off its edge (4 Dec review E-20)', async () => {
+  const css = (await import('node:fs')).readFileSync('src/ui/styles/app-01-chrome.css', 'utf8');
+  const rule = css.split('\n').find((l) => l.startsWith('.scenario-v {'))!;
+  assert.ok(rule.includes('overflow-wrap: break-word'), rule);
+});

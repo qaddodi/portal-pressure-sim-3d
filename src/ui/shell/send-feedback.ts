@@ -23,7 +23,8 @@ export async function sendFeedback(email: string): Promise<void> {
   const full = fb?.full, sh = useShell.getState(), copy = (text: string, done: string) => {
     navigator.clipboard?.writeText(text).then(() => useShell.getState().say(done), () => useShell.getState().say(FEEDBACK.copyFailed, 'bad'));
   };
-  // (the page cannot see the mail app; it sees the page lose focus or go to the back when one opens, which is how a missing mail app is told apart: 4 Dec review E-16)
+  // (the page cannot see the mail app; it sees the page lose focus or go to the back when one opens. Losing it is sure; keeping it is not (a mail app can open without taking focus),
+  // so then the note claims nothing and only offers the way to send without one: 4 Dec review E-16)
   if (await opened) { if (full) sh.say(FEEDBACK.opened, 'info', { label: FEEDBACK.copyFull, run: () => copy(full, FEEDBACK.copied) }); return; }
   const all = `To: ${email}\nSubject: ${FEEDBACK.subject}\n\n${feedbackBase(ctx)}${full || fb?.short ? `\n\n${full ?? fb?.short}` : ''}`;
   sh.say(FEEDBACK.noApp, 'info', { label: FEEDBACK.copyAll, run: () => copy(all, FEEDBACK.copiedAll) });

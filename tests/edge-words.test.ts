@@ -53,7 +53,7 @@ test('E-16: Send feedback says the email app has the report only when one opened
   (clock as unknown as { afterReal: unknown }).afterReal = (f: () => void, m: number) => { fire = f; ms = m; return real.call(clock, () => undefined, 0); };
   try { const p2 = mailOpened(w2 as never, d2 as never); assert.equal(ms, MAIL_OPEN_MS); fire!(); assert.equal(await p2, false, 'the page kept focus: no mail app'); }
   finally { (clock as unknown as { afterReal: unknown }).afterReal = real; }
-  assert.ok(FEEDBACK.noApp.startsWith('No email app opened'));
+  assert.ok(FEEDBACK.noApp.startsWith('No email draft?'), 'the fallback claims nothing about the mail app');
 });
 
 // ---- the voice of every edge note (feature 6 of the review): what happened, then what to do; no "could not"; no internal parameter path; "Tap" never in a note a Mac shows; every Settings path real ----

@@ -91,7 +91,8 @@ export const FEEDBACK = {
   subject: 'Portal Pressure Simulator feedback', ask: 'What happened, and what did you expect to happen?', keep: 'Please keep these details:',
   /** after the draft was handed over: the words follow what happened (4 Dec review E-16), never "your email app has it" when none opened */
   opened: 'Your email app has the short report. Want the full one too?', copyFull: 'Copy full report',
-  noApp: 'No email app opened on this device. Copy the report and the address, then paste them into any email.', copyAll: 'Copy report',
+  /** when the page kept focus: no claim either way (a mail app can open without taking focus), only the way to send it without one */
+  noApp: 'No email draft? Copy the report and the address, then paste them into any email.', copyAll: 'Copy report',
   copied: 'Full report copied. Paste it below your message.', copiedAll: 'Report copied, with the address to send it to.', copyFailed: 'Couldn’t copy it from here.',
 } as const;
 

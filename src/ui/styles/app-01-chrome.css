@@ -98,7 +98,8 @@ html.fr :is(.lens-btn, .pz-zbtn, .pz-abb, .pzc-q, .chg-go, .nb-tab, .pz-table tb
 .modes button[aria-selected="true"] { color: var(--text); }
 .modes button[aria-selected="true"]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--text); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.scenario-v { font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; }
+/* (break-word: in the two-line forms a word longer than a line breaks inside itself and stays in the box, never runs off its edge; it changes no min-content width, so the bar's fit is as before: 4 Dec review E-20) */
+.scenario-v { font-size: var(--t-body); font-weight: 600; white-space: nowrap; overflow: hidden; overflow-wrap: break-word; }
 /* The name's form, picked by main.js (fitScenarioName) as the first that fits whole: never cut with "…". */
 .scenario-v .sn-s, .scenario-v .sn-c { display: none; }
 .scenario-v:is([data-form="s"], [data-form="s2"], [data-form="c2"]) .sn-l { display: none; }
