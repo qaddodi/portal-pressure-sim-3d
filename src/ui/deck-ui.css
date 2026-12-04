@@ -287,9 +287,13 @@ html[data-noglass] .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opac
 
 /* A card hangs from the edge that stays where it is when its height changes (CardFrame.tsx: the foot of a phone's words card, the middle of a centred card): the place `.dk-pos` is at is that
    edge, a zero-height box, and the card grows from it by itself in the frame its words change. (After the 2D reset rules above: the same specificity, so it has to come last.) */
-.deck-ui.pz .dk-pos[data-anchor] > .dk-card[data-card] { position: absolute; left: 0; right: 0; width: auto; margin: 0; }
-.deck-ui.pz .dk-pos[data-anchor="foot"] > .dk-card[data-card] { top: auto; bottom: 0; }
-.deck-ui.pz .dk-pos[data-anchor="mid"] > .dk-card[data-card] { bottom: auto; }   /* (its top is half its height above the middle: written with its height) */
+/* (the card stands in its glide windows, card-window.ts: the outer window is what hangs from the edge, and the card fills it) */
+.deck-ui.pz .dk-pos[data-anchor] > .dk-win { position: absolute; left: 0; right: 0; width: auto; margin: 0; }
+.deck-ui.pz .dk-pos[data-anchor="foot"] > .dk-win { top: auto; bottom: 0; }
+.deck-ui.pz .dk-pos[data-anchor="mid"] > .dk-win { bottom: auto; }   /* (its top is half its height above the middle: written with its height) */
+/* the height glide's two windows (card-window.ts, P10-12, owner's pick 4 Dec): they cut the drawn box only while a glide runs, with the card's own corners; at rest they are plain boxes, so nothing
+   the card lets stand outside itself (a cell zoom) is cut */
+.dk-win[data-gliding], .dk-win[data-gliding] > .dk-win-b { overflow: hidden; border-radius: var(--dk-win-r); }
 .dk-pos[data-anchor="foot"] > .dk-plate { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; }
 
 /* ── the corner button that enlarges an instrument's card (2D app-09-tests.css .pz-zoomable > .pz-dh > .pz-zbtn): the rules are 2D's, with the header one box deeper (the words sit in .dk-in here);

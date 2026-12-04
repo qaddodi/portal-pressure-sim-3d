@@ -17,3 +17,10 @@ export function visibleSpan(top: number, height: number, clipPath: string | null
   const [t, , b] = clipInset(clipPath);
   return [top + t, Math.max(0, height - t - b)];
 }
+
+/** [top, height] of what is drawn when the glide is the card's two sliding windows (card-window.ts, 4 Dec): the card's box cut by each window's box (each read with its translate). */
+export function windowSpan(top: number, height: number, windows: readonly { top: number; height: number }[]): [number, number] {
+  let t = top, b = top + height;
+  for (const w of windows) { t = Math.max(t, w.top); b = Math.min(b, w.top + w.height); }
+  return [t, Math.max(0, b - t)];
+}

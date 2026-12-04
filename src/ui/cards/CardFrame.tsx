@@ -16,6 +16,7 @@ import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
 import { CONTENT_RESIZED } from './content-resized.ts';
+import { windowsOf, slideWindows, unclipWindows, sinkSpan, revealSpan } from './card-window.ts';
 import { beginSink, beginReveal, finishSink, finishReveal, settle, committed, shiftWords, type GlideHost } from './card-glide.ts';
 import { waitsForCharts, boxOf, noteGrew, freezeOf, tellsLayer, BOX_START, type Frozen } from './box-lock.ts';
 import { floorOf } from './card-fit.ts';
@@ -120,6 +121,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
+  // the glide's two windows (card-window.ts): A carries the drawn top edge, B the drawn foot, C puts the card back where it stands, so a glide is three translates and the card never repaints
+  const winA = useRef<HTMLDivElement>(null), winB = useRef<HTMLDivElement>(null), winC = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);          // the card has landed: from now on a move of its place glides
   const shownH = useRef<number | null>(null);        // the height the card is drawn at (for the glide)
   const anims = useRef<Animation[]>([]);
@@ -148,7 +151,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     if (!card || !plate || prev == null || !n.landed || n.out || n.overflow || h <= prev + 1 || typeof card.animate !== 'function') return;
     shownH.current = h;
     card.style.height = `${h}px`; plate.style.height = `${h}px`;
-    if (n.anchor === 'mid') card.style.top = `${-h / 2}px`;
+    if (n.anchor === 'mid' && winA.current) winA.current.style.top = `${-h / 2}px`;
     reveal(prev, h);
   };
   // the same for a card that gets shorter (an answer shuts): it is its new height at once for the words (they take their final places: the top padding stands in for the height it has lost),
@@ -161,7 +164,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   };
   // the glide's one owner (card-glide.ts): every start, cancel and finish lets go of the held height and the words' shift together, so a glide cut short can never leave either behind
   const host: GlideHost = {
-    cancelAnims: () => { anims.current.forEach((x) => x.cancel()); anims.current = []; },
+    cancelAnims: () => { anims.current.forEach((x) => x.cancel()); anims.current = []; unclipWindows(winA.current); },
     setAnimH: (h) => setAnimH(h),
     shiftWords: (px) => shiftWords(innerRef.current, px),
   };
@@ -170,12 +173,15 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     if (!card || !plate) return;
     const m = glideMotion(), o = opts ?? m.o, d = prev - next, a = now.current.anchor, rr = now.current.rr, org = ORIGIN[a];
     // (the frame is still its old height, so the words are moved down by what the frame's top has still to lose: onto each child, never a transform on the inner, which would carry the name tab onto the title)
+    const wins = windowsOf(winA.current, winB.current, winC.current);
+    if (!wins) return;
     beginSink(host, prev, next, a);
-    const clip: Keyframe[] = [{ clipPath: `inset(0 0 0 0 round ${rr})` }, { clipPath: a === 'foot' ? `inset(${d}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${d / 2}px 0 ${d / 2}px 0 round ${rr})` : `inset(0 0 ${d}px 0 round ${rr})` }];
-    // (Reduce Motion: a clip-only reveal, the plate clipped with the card rather than scaled: a11y/motion.ts motionFor('resize'))
+    const plateClip: Keyframe[] = [{ clipPath: `inset(0 0 0 0 round ${rr})` }, { clipPath: a === 'foot' ? `inset(${d}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${d / 2}px 0 ${d / 2}px 0 round ${rr})` : `inset(0 0 ${d}px 0 round ${rr})` }];
+    // (Reduce Motion: the same reveal over D_SMALL, the plate cut with the card rather than scaled: a11y/motion.ts motionFor('resize');
+    //  the plate is the shadow alone, so its clip repaints no words or glass)
     anims.current = [
-      card.animate(clip, o),
-      plate.animate(m.travel ? [{ transform: 'scaleY(1)', transformOrigin: org }, { transform: `scaleY(${next / prev})`, transformOrigin: org }] : clip, o),
+      ...slideWindows(wins, prev, [0, prev], sinkSpan(a, prev, d), rr, o),
+      plate.animate(m.travel ? [{ transform: 'scaleY(1)', transformOrigin: org }, { transform: `scaleY(${next / prev})`, transformOrigin: org }] : plateClip, o),
     ];
     anims.current[0].onfinish = () => finishSink(host);
   };
@@ -183,12 +189,16 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const card = cardRef.current, plate = plateRef.current;
     if (!card || !plate) return;
     const m = glideMotion(), o = opts ?? m.o;
-    beginReveal(host, next);
     const a = now.current.anchor, rr = now.current.rr, org = ORIGIN[a], g = next - prev;
-    const clip: Keyframe[] = [{ clipPath: a === 'foot' ? `inset(${g}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${g / 2}px 0 ${g / 2}px 0 round ${rr})` : `inset(0 0 ${g}px 0 round ${rr})` }, { clipPath: `inset(0 0 0 0 round ${rr})` }];
+    const wins = windowsOf(winA.current, winB.current, winC.current);
+    if (!wins) return;
+    beginReveal(host, next);
+    // (Reduce Motion: the plate is cut with the card rather than scaled, a11y/motion.ts motionFor('resize');
+    //  the plate is the shadow alone, so its clip repaints no words or glass)
+    const plateClip: Keyframe[] = [{ clipPath: a === 'foot' ? `inset(${g}px 0 0 0 round ${rr})` : a === 'mid' ? `inset(${g / 2}px 0 ${g / 2}px 0 round ${rr})` : `inset(0 0 ${g}px 0 round ${rr})` }, { clipPath: `inset(0 0 0 0 round ${rr})` }];
     anims.current = [
-      card.animate(clip, o),
-      plate.animate(m.travel ? [{ transform: `scaleY(${prev / next})`, transformOrigin: org }, { transform: 'scaleY(1)', transformOrigin: org }] : clip, o),
+      ...slideWindows(wins, next, revealSpan(a, next, g), [0, next], rr, o),
+      plate.animate(m.travel ? [{ transform: `scaleY(${prev / next})`, transformOrigin: org }, { transform: 'scaleY(1)', transformOrigin: org }] : plateClip, o),
     ];
     anims.current[0].onfinish = () => finishReveal(host);
   };
@@ -291,7 +301,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     fz.current = freezeOf(fz.current, fkey, rect.h, box.current.key === lockKey ? box.current.h : null);
     hOn = fz.current!.h;
   }
-  // A change of height after landing glides, by clip-path on the card and a scaled shadow plate (compositor work, no layout per frame):
+  // A change of height after landing glides, by the card's two sliding windows (card-window.ts: translates only, so nothing repaints per frame; P10-12, owner's pick 4 Dec) and a scaled shadow plate:
   // growing, the card is its new height at once and is revealed down to it; shrinking, it stays its old height, is clipped up to the new
   // one, and takes the new height only when the glide has finished.
   const [animH, setAnimH] = useState<number | null>(null);
@@ -353,8 +363,10 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   return (
     <div className="dk-pos" data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
+      {/* the glide's windows (card-window.ts): plain boxes at rest (no clip, no transform), so the card inside lays out and paints as it did without them */}
+      <div ref={winA} className="dk-win" style={anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : undefined}><div ref={winB} className="dk-win-b"><div ref={winC} className="dk-win-c">
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
-        role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(anchor === 'mid' && ready ? { top: -(animH ?? hOn) / 2 } : null), ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
+        role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
         {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}
@@ -362,6 +374,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         {!data && (lay === 'stack' || lay === 'tab' ? surface.startsWith('pz-shade') && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (surface.startsWith('pz-shade') || surface.startsWith('pz-panel'))) && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
         {(entry.id === 'ladder' || entry.id === 'table') && lay !== 'wide' && lay !== 'short' && <span className="pz-grip" aria-hidden="true" />}
       </div>
+      </div></div></div>
     </div>
   );
 }

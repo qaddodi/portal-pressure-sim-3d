@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { plateOf } from './card-window.ts';
 import { caseOf, type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
@@ -353,7 +354,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const zoomOpen = (card: HTMLElement) => {
     const live = [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')];
     if (live.some((c) => c.getAttribute('data-phase') === 'wait')) return;
-    const els = (c: HTMLElement) => [c, ...(c.previousElementSibling?.classList.contains('dk-plate') ? [c.previousElementSibling as HTMLElement] : [])];
+    const els = (c: HTMLElement) => { const p = plateOf(c); return p ? [c, p] : [c]; };
     cardZoom.open({
       focus: els(card), others: live.filter((c) => c !== card).map(els), reduce: reduceMotion(), veil: zveilRef.current, mark: document.body,
       area: zoomArea(), layout: plan.layout, flat: flatCarriers(live),
@@ -444,7 +445,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     },
     can: (dx) => !cardZoom.on && (pages > 1 || (dx < 0 && atEnd(useUi.getState())) || !samePos(apply(stops, pos, dx < 0 ? 'next' : 'back'), pos)),
     width: vp.w,
-    cards: () => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')].map((card) => ({ els: [card, ...(card.previousElementSibling?.classList.contains('dk-plate') ? [card.previousElementSibling as HTMLElement] : [])], data: card.getAttribute('data-card') === 'ladder' || card.getAttribute('data-card') === 'table' })),
+    cards: () => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')].map((card) => ({ els: [card, ...(plateOf(card) ? [plateOf(card)!] : [])], data: card.getAttribute('data-card') === 'ladder' || card.getAttribute('data-card') === 'table' })),
   });
 
   if (!view) return null;

@@ -13,7 +13,7 @@ test('CardFrame never writes a transform or translate on the card\'s inner, and 
   assert.doesNotMatch(src, /innerRef\.current[?!]?\.style\.(transform|translate)/, 'the inner takes no transform: the words are shifted child by child (card-glide.ts shiftWords)');
   assert.doesNotMatch(src, /innerRef\.current[?!]?\.style\.setProperty\(\s*['"](transform|translate)/);
   assert.equal((src.match(/\.cancel\(\)/g) ?? []).length, 1, 'one cancel, inside the host\'s cancelAnims; every other path goes through settle()');
-  assert.match(src, /cancelAnims: \(\) => \{ anims\.current\.forEach\(\(x\) => x\.cancel\(\)\); anims\.current = \[\]; \}/);
+  assert.match(src, /cancelAnims: \(\) => \{ anims\.current\.forEach\(\(x\) => x\.cancel\(\)\); anims\.current = \[\]; unclipWindows\(winA\.current\); \}/);
   assert.doesNotMatch(src, /anims\.current\.forEach\([^)]*=>\s*[a-z]\.cancel\(\)\)\s*;\s*(?!anims)/m, 'no bare cancel loop');
   // the glide helpers are the only way in
   for (const f of ['beginSink', 'beginReveal', 'finishSink', 'finishReveal', 'settle', 'committed']) assert.match(src, new RegExp(`\\b${f}\\(`), `${f} is used`);

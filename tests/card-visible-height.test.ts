@@ -36,5 +36,5 @@ test('the judge: a glide of the drawn height is no snap, the layout box jumping 
 
 test('the recorder reads the drawn height, not the layout box', () => {
   const src = readFileSync('src/ui/debug/watch/sources.ts', 'utf8');
-  assert.match(src, /visibleSpan\(b\.top, b\.height, win\.getComputedStyle\(el\)\.clipPath\)/);
+  assert.match(src, /windowSpan\(b\.top, b\.height, \[readBox\(wa\)/, 'the glide is the card\'s sliding windows now (card-window.ts): their boxes cut the card\'s');
 });

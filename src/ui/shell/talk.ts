@@ -1,5 +1,6 @@
 // Starting and leaving a talk. The talk's own UI (src/ui/DeckUi.tsx) opens its deck when it mounts; leaving takes the deck out of `useUi`: that is the whole of "a talk is on" (state/deck.ts).
 // A talk is a built-in deck (src/decks/registry.ts) or one of your own (a script or an imported deck kept on this device, ui/deck/script-library.ts).
+import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
@@ -102,7 +103,7 @@ export function stopTalk(): void {
       const cards = [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')];
       const reduce = reduced();
       for (const c of cards) {
-        const plate = c.previousElementSibling?.classList.contains('dk-plate') ? (c.previousElementSibling as HTMLElement) : null;
+        const plate = plateOf(c);
         rail.leave(plate ? [c, plate] : [c], { dir: 1, par: 1, reduce });
       }
       // the presenter's bar and what else floats over the talk fade with them (2D fades the cards and their glass, then chrome comes back in)
