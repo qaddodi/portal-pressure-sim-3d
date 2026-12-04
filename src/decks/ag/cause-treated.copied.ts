@@ -11,7 +11,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
  "summary": "Four patients whose cause is treated: hepatitis C cured early, hepatitis C cured with CSPH that persists, MASH cirrhosis with weight loss, and alcohol-associated cirrhosis after abstinence. After a cure, the HVPG off carvedilol shows whether CSPH has resolved.",
  "objectives": [
   "Explain why treating the cause lowers portal pressure over months to years",
-  "Know that after a cure the HVPG off carvedilol, not stiffness, shows whether CSPH has resolved, and that it can persist",
+  "After a cure, the HVPG off carvedilol, not stiffness, shows whether CSPH persists",
   "Interpret LSM in MASLD with obesity, and the effect of weight loss on it"
  ],
  "checks": [
