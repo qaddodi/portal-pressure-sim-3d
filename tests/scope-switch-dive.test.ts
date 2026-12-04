@@ -33,7 +33,7 @@ test('both views mark their disc data-soften while on their way out', () => {
 });
 
 test('the blur in place: the old picture fades out, a backdrop blur inside the ring passes and clears, nothing zooms, the ring is never blurred', () => {
-  assert.ok(decl('.endo-ghost .cv').includes('endo-fade-out var(--d-fly) var(--ease-move) both'));
+  assert.ok(decl('.endo-ghost .cv').includes('endo-fade-out var(--d-fly) linear both'));
   const at = glassCss.indexOf('html:not([data-noglass]) [data-soften]::after {');
   assert.ok(at >= 0, 'the blur layer is in glass.css, off with Blur effect off');
   const soft = glassCss.slice(at, glassCss.indexOf('}', at));
@@ -41,6 +41,9 @@ test('the blur in place: the old picture fades out, a backdrop blur inside the r
   assert.ok(soft.includes('backdrop-filter: blur(0)') && soft.includes('-webkit-backdrop-filter: blur(0)') && soft.includes('soften-pass var(--d-fly)'));
   const mid = glassCss.slice(glassCss.indexOf('@keyframes soften-pass'), glassCss.indexOf('\n', glassCss.indexOf('@keyframes soften-pass')));
   const out = decl('@keyframes endo-fade-out');
+  assert.ok(decl('.endo-ghost .cv').includes('linear'), 'the swap is quick and sits inside the blur\'s peak (45 to 55 %)');
+  assert.ok(out.includes('0%, 45% { opacity: 1; }') && out.includes('55%, 100% { opacity: 0; }'));
+  assert.equal(decl('.endo-ghost .endo-screen'), 'background: transparent;', 'the old pane\'s opaque panel would hide the new picture under it until the old view is unmounted (a pop): the new pane\'s own identical panel stands under it');
   assert.ok(out.includes('opacity: 0') && mid.includes('blur(9px)'));
   assert.ok(mid.includes('0%, 100%') && mid.includes('blur(0)'), 'it clears again: the new picture ends sharp');
   assert.ok(!/scale|zoom|translate|rotate/.test(out + mid + soft + decl('.endo-ghost .cv')), 'it never zooms (Mohammad, 4 Dec: "sucks cuz it actually zooms")');

@@ -22,15 +22,16 @@
 .endo-body { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; animation: crossfade var(--d-small) var(--ease); }
 .endo-ghost { position: relative; z-index: 1; pointer-events: none; animation: crossfade-out var(--d-small) var(--ease) forwards; --words: crossfade-out; }
 
-/* ── the switch is a blur in place (Mohammad, 4 Dec 2026: "Blur in place please"; docs/approved/scope-switch.md): the old picture fades out where it stands over the new one, and a soft blur passes
-   over the round picture and clears. Nothing zooms or scales. Blur is a soft falloff INSIDE the shape; the outer edge stays crisp (his word): the bezel ring is part of the canvas, so the blur is a
+/* ── the switch is a blur in place (Mohammad, 4 Dec 2026: "Blur in place please"; docs/approved/scope-switch.md): only the render inside the ring changes (Mohammad, 4 Dec, 13:38: "the screen shouldn't fade, just the render inside it blurs and switches"): it blurs, swaps from the old view's picture to the new one at the
+   blur's peak, and sharpens. The screen panel, the ring and the card stay fully on (the old pane's own panel goes transparent so the new pane's identical one stands under it all through). Nothing zooms or scales. Blur is a soft falloff INSIDE the shape; the outer edge stays crisp (his word): the bezel ring is part of the canvas, so the blur is a
    backdrop blur (glass.css, where every backdrop blur lives; off with Blur effect off) on a layer clipped to the circle INSIDE the ring (3.5 px in from the lumen's edge = the ring's inner edge, the light look's 7 px ring; the dark look's is 6) and the ring is never in it.
    Own pace (--d-fly, EndoPane FLY_MS): a hand-over of two different pictures is longer than a word swap. Only while a switch is under way (data-swap; never with Reduce Motion, which takes the plain fade
    above). The old pane's words fade in --d-small as before, and the new pane's screen no longer fades with them (both fading let the card show through: the dark screen turned grey at the halfway frame). ── */
 .endo-views[data-swap] .endo-body { animation: none; }
 .endo-views[data-swap] :is(.endo-top, .endo-pos, .endo-figs, .endo-act) { animation: var(--words, crossfade) var(--d-small) var(--ease) both; }
-.endo-ghost .cv { animation: endo-fade-out var(--d-fly) var(--ease-move) both; }
-@keyframes endo-fade-out { 0% { opacity: 1; } 35% { opacity: 1; } 100% { opacity: 0; } }
+.endo-ghost .cv { animation: endo-fade-out var(--d-fly) linear both; }
+.endo-ghost .endo-screen { background: transparent; }
+@keyframes endo-fade-out { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
 
 /* ── 2 Screen: dark in both looks, the card's full width; the grade (left) and the red signs (right) above the disc, the position line under it ── */
 .endo-screen { --endo-ink: color-mix(in srgb, var(--light-ink) 92%, transparent); --endo-ink-3: color-mix(in srgb, var(--light-ink) 55%, transparent);
