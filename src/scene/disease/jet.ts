@@ -37,6 +37,10 @@ export interface JetParams {
   spurt: number;
   /** how far it is thrown up before it falls (2D units); absent, jetLift's own (the fit, stream-fit.ts, sets a shallow one) */
   lift?: number;
+  /** how high the pool's surface stands up where the stream lands (figure units, pool-level.ts moundHeight; absent 0): the stream ends in the crest, not the flat level */
+  mound?: number;
+  /** how far the stream runs on under the crest, thinning to nothing (figure units; absent 0: it ends at the landing, as the stream used to) */
+  sink?: number;
 }
 /** The eased state of the stream: how far it has grown out (0 nothing, 1 landed) and how far it has drained off from its tail (0 none, 1 gone). */
 export interface JetEase { grow: number; drain: number }
@@ -69,7 +73,11 @@ export function reachOf(e: JetEase): Reach {
 /** The stream's path: a parabola through the tear and the landing (thrown a little up first, so it arcs), s from 0 at the tear to 1 at the landing. Writes the 2D point and unit tangent. */
 export interface PathPoint { x: number; y: number; tx: number; ty: number }
 export function jetLift(p: JetParams): number { return p.lift ?? Math.min(16, 0.2 * Math.abs(p.xl - p.x0) + 3) * (0.35 + 0.65 * p.spurt); }
-export function jetDrop(p: JetParams): number { return Math.max(14, p.yl - p.y0); }
+/** The surface the stream meets (figure y): the pool's level less the mound where it lands. */
+export const crestY = (p: JetParams): number => p.yl - (p.mound ?? 0);
+/** The stream's end (figure y): the crest, and the `sink` it runs on beneath it. */
+export const jetEndY = (p: JetParams): number => crestY(p) + (p.sink ?? 0);
+export function jetDrop(p: JetParams): number { return Math.max(14, jetEndY(p) - p.y0); }
 export function pathAt(p: JetParams, s: number, out: PathPoint): PathPoint {
   const H = jetDrop(p), lift = jetLift(p), dx = p.xl - p.x0;
   out.x = p.x0 + dx * s;
@@ -78,6 +86,17 @@ export function pathAt(p: JetParams, s: number, out: PathPoint): PathPoint {
   out.tx = dx / n; out.ty = dy / n;
   return out;
 }
+/** Where along the path (0..1) the stream meets the crest: 1 when it ends there (no sink). */
+export function crestAt(p: JetParams): number {
+  if (!(p.sink! > 0)) return 1;
+  const yc = crestY(p), H = jetDrop(p), lift = jetLift(p), y = (s: number): number => p.y0 - lift * s + (H + lift) * s * s;
+  let lo = 0, hi = 1;
+  if (y(lo) >= yc) return 0;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (y(m) < yc) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+/** How much of the stream's body is left at s: whole down to the crest, then it thins to nothing over its sink (a taper, never a cut). */
+export const tailK = (s: number, at: number): number => at >= 1 ? 1 : 1 - smooth(at, 1, s);
 /** A rough length of the whole path (2D units): the beads are spaced along it. */
 export function pathLength(p: JetParams): number {
   const a = { x: 0, y: 0, tx: 0, ty: 0 }, b = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -207,12 +226,12 @@ export function splashDrop(p: JetParams, j: number, time: number, gate: number):
 export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z: number, zAt?: (x: number, y: number) => number): number {
   const zOf = (x: number, y: number): number => (zAt ? zAt(x, y) : z);
   const { lo, hi, thick } = reachOf(e);
-  const len = pathLength(p);
+  const len = pathLength(p), at = crestAt(p), yc = crestY(p), lensK = 1 - smooth(0, 2, p.mound ?? 0);
   vi = 0;
   // ── the stream: its rings, each carried by the path's tangent and the plane's normal (the path lies in the plane, so no twisting) ──
   for (let i = 0; i < TUBE_RINGS; i++) {
     const s = lo + (hi - lo) * (i / JET_SEG);
-    R_AT[i] = Math.max(1e-3, radiusAt(p, s, len, time) * thick);
+    R_AT[i] = Math.max(1e-3, radiusAt(p, s, len, time) * thick * tailK(s, at));
     L_AT[i] = s * len;
   }
   for (let i = 0; i < TUBE_RINGS; i++) {
@@ -221,7 +240,7 @@ export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z
     const i0 = Math.max(0, i - 1), i1 = Math.min(TUBE_RINGS - 1, i + 1);
     const slope = (R_AT[i1]! - R_AT[i0]!) / Math.max(1e-6, L_AT[i1]! - L_AT[i0]! || 1e-6);   // (how fast the radius changes along the stream: it tilts the shading normal)
     const T3x = P.tx, T3y = -P.ty, Nx = -T3y, Ny = T3x;   // (scene axes: y up)
-    const X = x3(P.x), Y = y3(P.y), r = R_AT[i]! / 300, ik = inkAlong(s), zr = zOf(P.x, P.y);
+    const X = x3(P.x), Y = y3(P.y), r = R_AT[i]! / 300, ik = inkAlong(s) * tailK(s, at), zr = zOf(P.x, P.y);
     for (let j = 0; j <= JET_RAD; j++) {
       const th = (j / JET_RAD) * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th);
       const nx = Nx * c - T3x * slope, ny = Ny * c - T3y * slope, nz = sn, n = Math.hypot(nx, ny, nz) || 1;
@@ -237,20 +256,20 @@ export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z
   }
   // ── the spray: drops shed from the lower half, strung out along the arc and drifting off it ──
   for (let j = 0; j < N_SPRAY; j++) {
-    const d = sprayDrop(p, j, time, hi, thick);
+    const d = sprayDrop(p, j, time, hi, thick), kk = tailK(clamp(d.s, 0, 1), at);
     pathAt(p, clamp(d.s, 0, 1), P);
     const nx = -P.ty, ny = P.tx;   // (2D normal)
-    blob(b, zOf(P.x, P.y) + d.offZ / 300, P.x + nx * d.off, P.y + ny * d.off, P.tx, P.ty, d.r * d.stretch, d.r, d.r, 0.85);
+    blob(b, zOf(P.x, P.y) + d.offZ / 300, P.x + nx * d.off, P.y + ny * d.off, P.tx, P.ty, d.r * d.stretch * kk, d.r * kk, d.r * kk, 0.85);
   }
   // ── the splash: where the stream meets the surface, drops thrown up and falling back ──
   const landed = smooth(0.9, 1, hi) * (1 - smooth(0.6, 0.98, lo)) * thick;
   for (let j = 0; j < N_SPLASH; j++) {
     const d = splashDrop(p, j, time, landed), sp = Math.hypot(d.vx, d.vy) || 1;
-    blob(b, zOf(p.xl, p.yl) + 0.004, p.xl + d.dx, p.yl + d.dy, d.vx / sp, d.vy / sp, d.r * 1.3, d.r, d.r, 0.8);
+    blob(b, zOf(p.xl, yc) + 0.004, p.xl + d.dx, yc + d.dy, d.vx / sp, d.vy / sp, d.r * 1.3, d.r, d.r, 0.8);
   }
   // ── the lens of blood on the surface, rocking a little as the stream lands in it ──
   const lensR = p.r0 * THICKEN * (0.5 + 0.3 * p.spurt);
-  blob(b, zOf(p.xl, p.yl) - 0.004, p.xl, p.yl, 1, 0, landed * lensR * (4.6 + 1.1 * Math.sin(time * 3.1)), landed * lensR * 0.45, landed * lensR * 0.9, 0.8);
+  blob(b, zOf(p.xl, yc) - 0.004, p.xl, yc, 1, 0, lensK * landed * lensR * (4.6 + 1.1 * Math.sin(time * 3.1)), lensK * landed * lensR * 0.45, lensK * landed * lensR * 0.9, 0.8);   // (the flat lens lies only where there is no mound: the mound is the surface's own)
   // ── the wet swell at the tear ──
   const swell = thick * p.r0 * THICKEN * (1.25 + 0.1 * Math.sin(time * 2.3));
   blob(b, zOf(p.x0, p.y0) - 0.004, p.x0, p.y0, 1, 0, swell, swell * 0.85, swell * 0.6, 0.9);

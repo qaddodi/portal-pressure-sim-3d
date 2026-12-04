@@ -126,7 +126,7 @@ export class DiseaseLayer {
       // the red wale: on the pressure lens only (the other lenses' colours are data), by the wall-stress ratio and the varix's size (stage-tubes.js)
       wale: this.lensGrey ? 0 : varixWale(!!(m.varix as { redWale?: boolean } | undefined)?.redWale, ((m.varix as { ratioMean?: number; ratio?: number } | undefined)?.ratioMean ?? (m.varix as { ratio?: number } | undefined)?.ratio) as number, t.varix.VAR),
     }, dt * 1000, inst) || moving;
-    moving = this.bleed.set(t.bleed, dt, inst, this.organs.poolShown) || moving;
+    moving = this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) || moving;
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
     this.scopeRing.setCentre(t.bleed.active && t.bleed.site === 'VAR' ? tearPoint('VAR') : null);
     this.ambientOnly = !moving && rippling && this.ascites.rippleOnly;

@@ -16,15 +16,20 @@ import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
 export type BleedSite = 'VAR' | 'GV';
 
 /** How far the stream's centre line keeps from the wall in the esophagus (figure units: the tube is only about 17 wide, and the stream's own half width with its ink is up to about 5). */
-export const STREAM_MARGIN = 5;
+export const STREAM_MARGIN = 7;
 /** And in the stomach below the cardia, where there is room: the liver lies over the stomach's left edge, so a stream that hugs it reads as outside the stomach. */
-export const BODY_MARGIN = 9;
+export const BODY_MARGIN = 14;
 /** The height (figure units) where the esophagus opens into the stomach: the notch beside the tube has closed (tests/bleed-in-lumen.test.ts pins it against the mesh). */
 export const CARDIA_Y = 254;
 /** The room the stream's centre line must keep from the wall at height `y`. */
-export const marginAt = (y: number): number => (y < CARDIA_Y ? STREAM_MARGIN : BODY_MARGIN);
+export const marginAt = (y: number): number => {
+  const t = Math.min(1, Math.max(0, (y - CARDIA_Y) / MARGIN_RAMP));
+  return STREAM_MARGIN + (BODY_MARGIN - STREAM_MARGIN) * t * t * (3 - 2 * t);
+};
+/** The stream leaves the vein at the wall (STREAM_MARGIN) and moves in to BODY_MARGIN over this many figure units below the cardia, so its whole body keeps clear of the wall (the margin had been the centre line's alone). */
+export const MARGIN_RAMP = 70;
 /** How far the landing keeps from the wall: the splash's drops spread about this far to each side. */
-export const SPLASH_MARGIN = 10;
+export const SPLASH_MARGIN = 14;
 /** How many points of the path are judged. */
 export const FIT_STEPS = 64;
 /** The tear's height at the esophageal varix (figure units): the 2D app's (the varix site's y plus 12, and one more for the thread's first row), where the varix meets the cardia. */

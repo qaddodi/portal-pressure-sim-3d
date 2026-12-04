@@ -4,7 +4,7 @@
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RIM_SPECK } from './rim-profile.ts';
-import { DEPTH_DARK, POOL_BANDS } from './pool-level.ts';
+import { DEPTH_DARK, FOAM_HALF, FOAM_K, MOUND, MOUND_HALF, POOL_BANDS, RIPPLE_AMP } from './pool-level.ts';
 import { SEE_DECL } from '../organ-veil/glsl.ts';
 import { FOCUS_REVEAL_DECL } from '../focus-reveal/glsl.ts';
 
@@ -89,6 +89,8 @@ varying vec2 vRest;
 uniform vec4 poolA;
 uniform vec4 poolLand;
 uniform vec3 poolDelta;
+// where the pool fades out toward the duodenum: x the box's x (vBox.x) where it starts to fall, y where it is gone (pool-level.ts POOL_FADE_START / POOL_FADE_END, as the box's shares)
+uniform vec2 poolFade;
 // the blood itself, as the bleeding jet wears it (disease/paint.ts recolour): its lit colour and its shade, lit in three cel bands by the world light and laid over the wash below the surface
 uniform vec3 poolBlood;
 uniform vec3 poolShadeC;
@@ -121,6 +123,11 @@ vec3 rimShadeNormal(vec3 n) {
   vec2 dir = hl > 1e-4 ? n.xy / hl : vec2(0.0);
   return normalize(mix(n, vec3(dir * sqrt(max(0.0, 1.0 - nzP * nzP)), nzP), k));
 }
+// the pool's share along the box's x: 1 up to the fade's start, a smootherstep down to 0 at its end (pool-level.ts poolFadeShare)
+float poolFadeAt(float bx) {
+  float t = clamp((poolFade.x - bx) / max(poolFade.x - poolFade.y, 1e-4), 0.0, 1.0);
+  return 1.0 - t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
 const vec3 LIGHT = vec3(${ORGAN_LIGHT.map((v) => num(v)).join(', ')});   // (normalized here, not by a constant expression in GLSL: one less thing a phone's compiler can refuse)
 void main() {
   // (the derivatives first, before the window's discard: a quad whose other pixels were dropped gives a garbage fwidth on a device that drops the lane, tests/no-derivative-after-discard.test.ts)
@@ -144,8 +151,8 @@ void main() {
   fill += (vInk - color) * inkAmount;
 #endif
   float lay = layer;
-  // (the funnel of the duodenum, the antrum up to the pylorus and a little over the bulb, shares the stomach's pool: gutLook gates poolZ by the funnel's share of the stomach's look)
-  float poolZ = poolA.z;
+  // (the funnel of the duodenum, the antrum and the bend share the stomach's pool, and it fades out along the figure's x: poolFadeAt; the duodenum reads the stomach's box x, gutLook)
+  float poolZ = poolA.z * poolFadeAt(vBox.x);
   float poolBody = 0.0, poolSkin = 0.0, poolRip = 0.0, poolDeep = 1.0, poolSlope = 0.0;
   if (poolZ > 0.004) {
     // the pool: a level in the figure (a line across the stomach, per pixel, never per vertex), mirrored by poolShade in pool-level.ts (which the node render and the tests run).
@@ -156,20 +163,23 @@ void main() {
     float ad = abs(dxU);
     float env = (1.0 - exp(-ad / 4.0)) * exp(-ad / 70.0);
     float th = 6.2831853 * ad / 24.0 - poolLand.w;
-    float amp = poolLand.z * (0.5 + 0.5 * poolA.w) * 1.6;
+    float amp = poolLand.z * (0.5 + 0.5 * poolA.w) * ${num(RIPPLE_AMP)};
     float rise = amp * env * sin(th);
     float slope = amp * env * cos(th) * (6.2831853 / 24.0) * sign(dxU);
-    float dU = (vBox.y - poolA.x) * poolA.y - rise;
+    // the mound: where the stream lands the surface stands up in a soft crest (pool-level.ts moundHeight), eased with the ripples
+    float mound = ${num(MOUND)} * (0.5 + 0.5 * poolA.w) * clamp(poolLand.z, 0.0, 1.0) * exp(-pow(dxU / ${num(MOUND_HALF)}, 2.0));
+    float dU = (vBox.y - poolA.x) * poolA.y - rise + mound;
     float aa = max(fwPool, 1.5);   // the waterline is a soft blend a few units wide (colours blend, never step), and never narrower than a pixel
     float body = smoothstep(-aa, aa, dU);
     float wet = smoothstep(-3.5, -aa, dU) * (1.0 - body);   // the meniscus: the wall just above the surface is wet, a faint film that climbs a few units and fades
-    fill += poolDelta * (0.25 * wet);
+    fill += poolDelta * (0.25 * wet * clamp(poolZ, 0.0, 1.0));   // (the film goes with the pool's strength: it never stops as a line past the fade)
     // below the surface the blood is drawn at the end (the cel bands below): its depth, the jet's lit skin on the surface and the ripples' crests are kept here
     poolBody = body * poolZ;
     poolDeep = 1.0 - ${num(DEPTH_DARK)} * smoothstep(0.0, 90.0, dU) * poolBody;   // deeper blood is a little darker, in the same hue
     float lobe = exp(-pow((vBox.x - poolLand.x) / max(poolLand.y, 1e-4), 2.0));   // the jet lands: a lighter, fresher patch on the surface, a little wider than the jet
     float skin = (1.0 - smoothstep(0.0, 6.0, dU)) * smoothstep(-0.5, 2.0, dU);   // the lit skin of the surface: a few units under it
-    poolSkin = clamp((0.07 + poolA.w * lobe * 0.12) * skin * poolZ, 0.0, 1.0);
+    float foam = exp(-pow(dxU / ${num(FOAM_HALF)}, 2.0)) * (1.0 - smoothstep(3.0, 9.0, dU)) * smoothstep(-1.0, 1.5, dU) * ${num(FOAM_K)} * clamp(poolLand.z, 0.0, 1.0);   // a pale foam skin on the mound's crest
+    poolSkin = clamp((0.07 + poolA.w * lobe * 0.12) * skin * poolZ + foam * poolZ, 0.0, 1.0);
     float band = (1.0 - smoothstep(0.0, 9.0, dU)) * smoothstep(-1.5, 1.0, dU);   // the ripples' light lies in the blood's top few units
     poolRip = clamp(abs(slope) * 0.5, 0.0, 0.2) * band * poolZ;
     poolSlope = slope;

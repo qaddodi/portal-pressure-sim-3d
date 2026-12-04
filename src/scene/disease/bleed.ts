@@ -10,7 +10,7 @@ import { BackSide, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mes
 import { SITES } from './copied/anatomy-b4.ts';
 import { bleedShapesInto, makeBleedRows } from './copied/bleed-shapes.js';
 import { fitStream, streamDepth } from './stream-fit.ts';
-import { poolSurfaceY } from '../organs/pool-level.ts';
+import { moundHeight, poolSurfaceY } from '../organs/pool-level.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import { FADE_GLSL, INK_RIM_GLSL } from '../materials/shaders.ts';
 import type { Palette } from '../palette.ts';
@@ -55,6 +55,9 @@ void main() {
 /** What the jet's ink material is built with besides its shaders (the program stand-in, materials/prototypes.ts, wears the same). */
 export const JET_INK_FLAGS = { side: BackSide } as const;
 
+/** How far the stream runs on under the mound's crest, thinning to nothing (figure units; Mohammad's pick C, 4 Dec). */
+export const SINK = 14;
+
 /** The balloon is drawn up this far (0..1) when it covers the tear and the stream stops. */
 export const SEAT_STOPS_JET = 0.35;
 
@@ -94,7 +97,7 @@ export class BleedLayer {
   /** True while the jet grows, drains or runs (a running jet asks for a frame after each one: it flows). */
   /** `fill` is how full the stomach's pool stands (the organ layer's eased poolFill): the jet lands on the pool's own surface,
    *  so the two never part. Without it the surface follows the blood lost (the layer used alone). */
-  set(b: BleedState, dt: number, instant = false, fill?: number): boolean {
+  set(b: BleedState, dt: number, instant = false, fill?: number, ripple?: number): boolean {
     if (b.active) this.last = { ...b };
     const live = b.active && this.seat < SEAT_STOPS_JET;
     let moving = false;
@@ -124,7 +127,9 @@ export class BleedLayer {
     if (fill !== undefined) this.surf.value = ly; else moving = this.surf.to(ly, dt, instant || first) || moving;
     moving = this.radius.to(st[4]!, dt, instant || first) || moving;
     const p = this.params;
-    p.x0 = fit.x0; p.y0 = fit.y0; p.lift = this.lift.value; p.xl = this.land.value; p.yl = this.surf.value; p.r0 = this.radius.value; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
+    p.x0 = fit.x0; p.y0 = fit.y0; p.lift = this.lift.value; p.xl = this.land.value; p.yl = this.surf.value; p.r0 = this.radius.value;
+    // (with a pool: the surface stands up where the stream lands, by the very height the pool's shader lifts it, and the stream runs on into the crest; alone, it ends at the surface as before)
+    p.mound = fill !== undefined && ripple !== undefined ? moundHeight(this.rows[0]![3]!, ripple) : 0; p.sink = p.mound > 0 ? SINK * Math.min(1, ripple!) : 0; p.brk = st[5]!; p.spurt = spurtOf(s.rate);
     if (!this.still) this.time += Math.min(dt, 0.05);
     this.ensure();
     const thick = fillJet(this.bufs, p, { grow: this.grow.value, drain: this.drain.value }, this.time, STREAM_Z, this.zAt);

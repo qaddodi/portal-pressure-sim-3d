@@ -25,7 +25,7 @@ import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
 import { PAINTED, VertexPaint } from './vertex-paint.ts';
-import { RIPPLE_HZ, poolUniforms } from './pool-level.ts';
+import { RIPPLE_HZ, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
@@ -103,7 +103,7 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     box: { value: new Vector4(b.min.x, b.max.y, b.max.x - b.min.x, b.max.y - b.min.y) },
     // (the stomach's pool, per pixel: pool-level.ts; z 0 = none, nothing runs)
     poolA: { value: new Vector4() }, poolLand: { value: new Vector4() }, poolDelta: { value: new Vector3() },
-    poolBlood: { value: new Vector3() }, poolShadeC: { value: new Vector3() },
+    poolBlood: { value: new Vector3() }, poolShadeC: { value: new Vector3() }, poolFade: { value: new Vector2(1, 0) },
     rimP0: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(0, 4) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimP1: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(4, 8) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimW: { value: g.userData.rimProfile ? 1 : 0 },
     shadeK: { value: SMOOTH_SHADE.has(id) ? 1 : 0 }, nodTex: { value: NO_TEX }, nodAmt: { value: 0 }, sepDelta: { value: new Vector3() }, nodK: { value: new Vector2() },
     // the organ veil (organ-veil/config.ts): the mask of the organs behind and the strength, shared; this organ lets them show only if it is one of the organs in front of them
@@ -374,6 +374,8 @@ export class OrganLayer {
   private bloodRGB: RGB | null = null;
   /** How full the pool stands (poolFill, eased): the jet lands on the level this gives, so the stream never lands above or below the pool's own surface. */
   get poolShown(): number { return this.pool.value; }
+  /** How far the bleed's ripples and the mound where the stream lands stand (0..1, eased with the bleed): the stream's end reads the same number as the shader's mound. */
+  get rippleShown(): number { return this.ripple.value; }
   /** The organ outline is in the figure's units (ORGAN_INK_VS), so it needs no phone trim: keep 2D's 1.1 (kidney 1.4) on every device. */
   setPhone(phone: boolean): void { this.phone = phone; for (const [id, o] of this.byId) { o.setPhone(phone); o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px; } }
   /** The organs' dim besides the lens's, 0..1: its goal (eased by the clock in `update`), and the eased value the ascites' pool reads. */
@@ -555,6 +557,7 @@ export class OrganLayer {
     const b = u.box!.value as Vector4, q = poolUniforms(unmapBox(planeMap('stomach'), [b.x, b.y, b.z, b.w]), this.pool.value, this.body.bleed);   // (the box where the 2D figure has the stomach: the level and the landing are its; the box's own shares are the same on the moved stomach)
     a.set(q.level, q.unitsPerBox, this.blood.value, q.flow);
     const pl = u.poolLand!.value as Vector4; pl.x = q.landX; pl.y = q.landHalf;   // (z and w, the ripples, are the clock's: stepRipple)
+    (u.poolFade!.value as Vector2).set(...poolFadeBox([b.x, b.y, b.z, b.w]));   // (the pool's fade toward the duodenum, in the box's x: the figure's own x of the funnel's wide end and of the bend)
     (u.poolDelta!.value as Vector3).set(bloody[0] - c[0], bloody[1] - c[1], bloody[2] - c[2]);
     // the blood as the jet is drawn (disease/paint.ts recolour): its colour and its shade (colour x the look's shade, 8% toward the ink)
     const p = this.palette!, ink = rgbOf(p.ink), sh = (v: number, i: number): number => v * p.shade * 0.92 + ink[i]! * 0.08;
