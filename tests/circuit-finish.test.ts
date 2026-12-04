@@ -518,15 +518,16 @@ test('the station dots are 2D\'s metro stops: a ring in the text\'s colour (ligh
   assert.match(sceneSource(), /this\.mapLayer\.setScale\(this\.mapScale\(\)\)/);
 });
 
-test('a station name with no abbreviation of its own is shortened before its reading stands alone ("Left central vein" to "L central vein"); the sinusoids are one "Sinusoids" (4 Dec)', async () => {
+test('a station name with no abbreviation of its own is shortened before its reading stands alone ("Left kidney" to "L kidney"); the sinusoids and the central veins are named once (4 Dec)', async () => {
   const { compactName } = await import('../src/scene/circuit/captions.ts');
   assert.equal(compactName('Left sinusoids'), 'L sinusoids'); assert.equal(compactName('Right hepatic vein'), 'R hepatic vein'); assert.equal(compactName('Middle hepatic vein'), 'M hepatic vein');
   assert.equal(compactName('Azygos'), null); assert.equal(compactName('Portal vein'), null);
   const b = buildCaptions(fakeCtx({ zoomed: true, liverOpen: true }));
   assert.ok(!b.meta.has('SIN_L'), 'the left bed has no caption of its own: the sinusoids are named once (Mohammad, 4 Dec)');
   assert.equal(b.meta.get('SIN_R')!.forms[0]!.name, 'Sinusoids');
-  const l = b.items.find((i) => i.id === 'CV_L')!, m = b.meta.get('CV_L')!;
-  assert.deepEqual(m.forms.map((f) => f.name), ['Left central vein', 'L central vein'], 'no form is a reading alone (65878f1a: 2D leaves a name with no room to its dot)');
+  assert.ok(!b.meta.has('CV_L'), 'nor the left central veins'); assert.equal(b.meta.get('CV_R')!.forms[0]!.name, 'Central veins');
+  const l = b.items.find((i) => i.id === 'KID_L')!, m = b.meta.get('KID_L')!;
+  assert.deepEqual(m.forms.map((f) => f.name), ['Left kidney', 'L kidney'], 'no form is a reading alone (65878f1a: 2D leaves a name with no room to its dot)');
   assert.ok(l.forms[1]!.w < l.forms[0]!.w, 'each form is narrower than the last');
   assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], '2D\'s own abbreviation is kept');
 });

@@ -1,4 +1,4 @@
-// The sinusoids are "Sinusoids" (Mohammad, 4 Dec 2026: "no need to say 'right sinusoids' and 'left sinusoids'.. for all intents and purposes, sinusoids are sinusoids for
+// The sinusoids are "Sinusoids" and the central veins "Central veins" (his pick on the same terms, 4 Dec, "Yes, one Central veins name") (Mohammad, 4 Dec 2026: "no need to say 'right sinusoids' and 'left sinusoids'.. for all intents and purposes, sinusoids are sinusoids for
 // pressure; ONLY if we're making a distinction for some reason we should call by laterality"; docs/approved/key-station-labels.md). Two checks:
 //  1. No text the app shows names the sinusoids by side: every string literal in src (the vendored engine too), every JSON and Markdown file there, and the tutorial's words.
 //     Comments are history and are not read. A slide that truly teaches a left-versus-right sinusoidal difference goes in ALLOWED with its reason.
@@ -10,7 +10,7 @@ import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 /** Side-named sinusoids, every way the app has written them: "Right sinusoids", "Sinusoids (left)", "Sinusoids (R)", "Sinusoids, right lobe". */
-export const SIDED = /\b(right|left)\s+(lobe\s+)?sinusoids?\b|\bsinusoids?\s*\(\s*(right|left|r|l)\s*\)|\bsinusoids?,\s*(right|left)\s+lobe\b/i;
+export const SIDED = /\b(right|left)\s+(lobe\s+)?(sinusoids?|central\s+veins?)\b|\b(sinusoids?|central\s+veins?)\b[^"'`\n]{0,12}\(\s*(right|left|r|l)\s*\)|\b(sinusoids?|central\s+veins?),\s*(right|left)\s+lobe\b/i;
 /** Files allowed to name the sinusoids by side, each with the slide's reason (a segmental or lobar process that compares the two). None today. */
 const ALLOWED: Readonly<Record<string, string>> = {};
 
@@ -84,6 +84,7 @@ test('the scanner reads strings and template text, never comments', () => {
   const s = stringsOf("// Right sinusoids\nconst a = 'Left sinusoids', r = /it's/, b = `x ${a} Sinusoids (right) ${`in`} y`; /* Sinusoids (L) */");
   assert.ok(s.some((t) => t === 'Left sinusoids') && s.some((t) => t.includes('Sinusoids (right)')));
   assert.ok(!s.some((t) => t.includes('Right sinusoids') || t.includes('(L)')));
+  assert.ok(SIDED.test('Left central vein') && SIDED.test('Central veins → MHV (right)') && SIDED.test('Central veins, left lobe'));
   assert.ok(SIDED.test('Sinusoids (R)') && SIDED.test('Sinusoids, right lobe (inlet)') && !SIDED.test('With normal sinusoids, right atrial pressure'));
 });
 
@@ -94,6 +95,12 @@ test('one name, one place: the figure has one Sinusoids station, Search one row,
   const { EDGES, NODES } = await import('../src/engine/hales/portal/topology.js') as unknown as { EDGES: { id: string; label?: string }[]; NODES: { id: string; label: string }[] };
   assert.deepEqual(EDGES.filter((e) => e.id === 'SIN_RR' || e.id === 'SIN_LL').map((e) => e.label), ['Sinusoids', 'Sinusoids']);
   assert.ok(NODES.filter((n) => n.id === 'SIN_R' || n.id === 'SIN_L').every((n) => n.label === 'Sinusoids (inlet)'));
+  // (the central veins on the same terms, his pick 4 Dec: "Yes, one Central veins name")
+  const { LABEL_NAMES } = await import('../src/scene/labels/names.copied.ts');
+  const short = LABEL_NAMES.SHORT as Record<string, string>;
+  assert.equal(short.CV_R, 'Central veins'); assert.equal(short.CV_L, undefined, 'the Circuit names the central veins once');
+  assert.ok(NODES.filter((n) => n.id === 'CV_R' || n.id === 'CV_L').every((n) => n.label === 'Central veins'));
+  assert.deepEqual(EDGES.filter((e) => e.id === 'POST_R_MHV' || e.id === 'POST_L_MHV').map((e) => e.label), ['Central veins → MHV', 'Central veins → MHV']);
   const { GO_TO } = await import('../src/ui/search/goto.ts');
   assert.deepEqual([...GO_TO.keys()].filter((k) => /sinusoid/i.test(k)), ['Sinusoids']);
   const { UI } = await import('../src/ui/strings.generated.ts');

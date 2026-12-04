@@ -1324,7 +1324,7 @@ export const UI = {
    },
    {
     "group": "Go to",
-    "title": "Central veins → MHV (right)",
+    "title": "Central veins → MHV",
     "kw": "select vessel",
     "num": null,
     "hint": ""
@@ -1332,13 +1332,6 @@ export const UI = {
    {
     "group": "Go to",
     "title": "Central veins → LHV",
-    "kw": "select vessel",
-    "num": null,
-    "hint": ""
-   },
-   {
-    "group": "Go to",
-    "title": "Central veins → MHV (left)",
     "kw": "select vessel",
     "num": null,
     "hint": ""

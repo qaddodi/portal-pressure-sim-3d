@@ -46,8 +46,8 @@ const BASE_NODES = [
 
   ['SIN_R', 'Sinusoids (inlet)', 7.0, 6, 'none', 'liver'],
   ['SIN_L', 'Sinusoids (inlet)', 7.0, 4, 'none', 'liver'],
-  ['CV_R', 'Central veins, right lobe', 4.8, 2, 'none', 'liver'],
-  ['CV_L', 'Central veins, left lobe', 4.8, 1.5, 'none', 'liver'],
+  ['CV_R', 'Central veins', 4.8, 2, 'none', 'liver'],
+  ['CV_L', 'Central veins', 4.8, 1.5, 'none', 'liver'],
   ['W_R', 'Wedge compartment (RHV)', 4.9, 0.3, 'none', 'wedge'],
   ['W_M', 'Wedge compartment (MHV)', 4.9, 0.3, 'none', 'wedge'],
   ['W_L', 'Wedge compartment (LHV)', 4.9, 0.3, 'none', 'wedge'],
@@ -131,9 +131,9 @@ const BASE_EDGES = [
   { id: 'SIN_LL', from: 'SIN_L', to: 'CV_L', Q: 10.0, kind: 'liver', lobe: 'L', zone: 'sin', d: 6, label: 'Sinusoids' },
   { id: 'SIN_RL', from: 'SIN_R', to: 'SIN_L', R: 0.5, kind: 'liver', lobe: 'X', zone: 'inter', d: 3, label: 'Inter-lobar sinusoids' },
   { id: 'POST_R_RHV', from: 'CV_R', to: 'RHV', Q: 9.0, kind: 'liver', lobe: 'R', zone: 'post', d: 6, label: 'Central veins → RHV' },
-  { id: 'POST_R_MHV', from: 'CV_R', to: 'MHV', Q: 5.2, kind: 'liver', lobe: 'R', zone: 'post', d: 5, label: 'Central veins → MHV (right)' },
+  { id: 'POST_R_MHV', from: 'CV_R', to: 'MHV', Q: 5.2, kind: 'liver', lobe: 'R', zone: 'post', d: 5, label: 'Central veins → MHV' },
   { id: 'POST_L_LHV', from: 'CV_L', to: 'LHV', Q: 7.0, kind: 'liver', lobe: 'L', zone: 'post', d: 5, label: 'Central veins → LHV' },
-  { id: 'POST_L_MHV', from: 'CV_L', to: 'MHV', Q: 3.0, kind: 'liver', lobe: 'L', zone: 'post', d: 4, label: 'Central veins → MHV (left)' },
+  { id: 'POST_L_MHV', from: 'CV_L', to: 'MHV', Q: 3.0, kind: 'liver', lobe: 'L', zone: 'post', d: 4, label: 'Central veins → MHV' },
   { id: 'CAUD', from: 'CV_R', to: 'IVCS', Q: 0.8, kind: 'vein', d: 3, label: 'Caudate lobe veins' },
 
   // Wedge compartments (§7.2): stagnant column to sinusoid inlet, leak to central veins, outflow to HV

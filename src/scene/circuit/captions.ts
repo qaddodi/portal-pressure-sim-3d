@@ -120,7 +120,7 @@ function bandSpan(ctx: CapCtx, x0: number, x1: number): { lo: number; hi: number
 }
 
 
-/** A station's name in its next shorter form when 2D gave it none: its side word as a letter ("Left central vein" to "L central vein"). */
+/** A station's name in its next shorter form when 2D gave it none: its side word as a letter ("Left kidney" to "L kidney"). */
 export function compactName(name: string): string | null {
   const m = /^(Left|Right|Middle) (.+)$/.exec(name);
   return m ? `${m[1]![0]} ${m[2]}` : null;

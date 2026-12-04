@@ -11,3 +11,12 @@
 - Engine: `qaddodi/hales-engine` b01f0a2 (`SIN_RR`/`SIN_LL` label "Sinusoids", nodes "Sinusoids (inlet)"). Names only; no number moved (`npm run gen:departures` changed only the pin).
 - Code: `src/scene/labels/names.copied.ts` (SHORT, ANAT_EXTRA, ANAT_PRI, CIRCUIT_PRI), `src/scene/circuit/captions.ts` (`shows`), `src/ui/action/cards.ts` (`NORM_EDGE`, `NODE_SEL`), `src/ui/action/read.ts` (`sinusoidStats`), `src/ui/strings.generated.ts`, `src/ui/action/details.generated.ts`, `src/ui/tests/profile/copied/anatomy.copied.js`.
 - Test: `tests/sinusoids-one-name.test.ts` (every string in src and the tutorial; one station, one Search row, one card).
+
+## The central veins are "Central veins" (4 Dec 2026)
+
+**Ruling (his pick "Yes, one Central veins name"):** the central veins on the same terms as the sinusoids. Never "Right central vein", "Left central vein", "Central veins, right lobe" or "Central veins → MHV (right)".
+
+- The Circuit names them once, "Central veins", on `CV_R`; `CV_L` has no caption. The profile chart says "Central veins".
+- Search lists one "Central veins → MHV" row (it opens the middle hepatic vein's card, as both routes always did).
+- Engine: `qaddodi/hales-engine` dbf89e0 (nodes `CV_R`/`CV_L` "Central veins"; `POST_R_MHV`/`POST_L_MHV` "Central veins → MHV"). Names only.
+- Side allowed only on a slide that compares the two lobes; none does today. Same test.
