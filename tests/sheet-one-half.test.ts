@@ -172,12 +172,12 @@ test('the view switch (Circuit, Anatomy, Lobule, Sinusoid) stands left of the si
   assert.ok(cmpSpec(spec(card), spec(pair)) > 0 && pick(card).layer === pick(pair).layer, 'the card rule outranks the pair');
   assert.ok(cmpSpec(spec(`${card} > .nb-views`), spec(`${pair} > .nb-views`)) > 0, 'the pill rule outranks the pair\'s');
   const decl = (s: string, p: string) => pick(s).decls.find((d) => d.prop === p)?.value;
-  assert.equal(decl(card, 'left'), 'calc(var(--safe-l) + 6px)');
+  assert.equal(decl(card, 'left'), 'calc(var(--safe-l) + var(--edge-phone))');
   assert.equal(decl(`${card} > .nb-views`, 'max-width'), '100%', 'the pill never runs past the bar');
   assert.equal(decl(`${card} > .nb-views:not(.nb-stain)`, 'bottom'), 'calc(100% + 8px)', 'over the bar, not beside it');
   // the bar's room left of the card holds the pill (four names at 12 px Inter and 9 px padding a side: about 262 px) on both his phones
   for (const [name, v] of Object.entries(SIDEWAYS)) {
-    const r = testsPlace(v, 'phone-landscape', {}).rect, room = r.x - 6 - (v.safe.left + 6);
+    const r = testsPlace(v, 'phone-landscape', {}).rect, room = r.x - 6 - (v.safe.left + 8);
     assert.ok(room >= 270, `${name}: ${Math.round(room)} px left of the card`);
   }
 });

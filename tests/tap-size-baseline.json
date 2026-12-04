@@ -448,9 +448,6 @@
   "ipad": 22.5,
   "mouse": 14.5
  },
- ".reset-btn": {
-  "mouse": 18
- },
  ".seg button": {
   "phone": 8,
   "ipad": 8,
@@ -578,20 +575,9 @@
   "phone": 8,
   "ipad": 8
  },
- ".um-g li > .um-info": {
-  "phone": 8,
-  "ipad": 8
- },
  ".um-g li > .um-li-in > .um-info": {
   "phone": 8,
   "ipad": 8
- },
- ".um-info": {
-  "phone": 8,
-  "ipad": 8
- },
- ".um-row": {
-  "mouse": 8
  },
  ".vdock .tl-left .tl-split .tl-speed": {
   "phone": 29,
@@ -631,9 +617,6 @@
   "phone": 27,
   "ipad": 27,
   "mouse": 19
- },
- ".wg-tabs .instr-tab": {
-  "mouse": 6
  },
  ".zoom .ib": {
   "phone": 4,

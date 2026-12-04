@@ -20,6 +20,7 @@ import { NARROW_STAGE, halfFor } from '../../scene/camera/shots.ts';
 import {
   layoutOf, isSideways, margin, cardWidth, sideColW, pairGap, FIG_MIN, figFloorOf, phonePlan, GRIP, type Layout,
 } from './rules2d.ts';
+import { COL_SHARE, PHONE_EDGE } from './column.ts';
 
 export type CardId = 'title' | 'case' | 'teach' | 'ladder' | 'table' | 'check' | 'visual';
 /** `words` is the left or top card (title, case, teaching line, quick check); `data` is the card of numbers. */
@@ -155,8 +156,8 @@ export function loneCap(vp: Viewport): { room: number; top: number } {
 
 /** The words card's column on a phone and an upright iPad, where the pill stands in the card's foot: its left edge and width (an upright iPad's card is 70% of the screen, centred). */
 export function cardColumn(vp: Viewport): { left: number; w: number } {
-  const tab = layoutOf(vp.w, vp.h) === 'tab', w = Math.round(vp.w * (tab ? 0.7 : 1) - (tab ? 0 : 16));
-  return { left: tab ? Math.round((vp.w - w) / 2) : Math.max(8, vp.safe.left), w };
+  const tab = layoutOf(vp.w, vp.h) === 'tab', w = Math.round(vp.w * (tab ? COL_SHARE : 1) - (tab ? 0 : 2 * PHONE_EDGE));
+  return { left: tab ? Math.round((vp.w - w) / 2) : Math.max(PHONE_EDGE, vp.safe.left), w };
 }
 /** Where the pill stands: lower right of a wide screen (2D `pzb-pill`), at the lower right of the words' card on a phone and an upright iPad,
  *  at the foot of the figure's column on a sideways phone. */
@@ -208,18 +209,21 @@ export function centredBox(vp: Viewport, kind: CentredKind, visual = 'outline'):
     return { w: b.w, maxH: room, top, room, foot: top + room };
   }
   if (kind === 'case') {
-    const w = Math.round(layout === 'tab' ? 0.7 * vp.w : Math.min(vp.w - 32 - 2 * Math.max(safe.left, safe.right), 920)), edge = Math.max(84, 0.11 * vp.h);
+    // (a phone's case card stands at the one phone edge, as every other card there: 4 Dec 2026 UI review L-05; it stood 16 px in)
+    const side = layout === 'stack' ? 2 * PHONE_EDGE : 32;
+    const w = Math.round(layout === 'tab' ? COL_SHARE * vp.w : Math.min(vp.w - side - 2 * Math.max(safe.left, safe.right), 920)), edge = Math.max(84, 0.11 * vp.h);
     // (a case is centred on the screen; where its column meets the pill its foot stays above it, as a panel's does)
     const foot = stack ? Math.round(vp.h - edge) : Math.round(wideFoot(vp, w, vp.h - edge));
     return { w, maxH: Math.min(Math.round(vp.h - 2 * edge), Math.round(foot - edge)), top: 0, room: vp.h, foot };
   }
   if (stack) {
-    // a phone's panel: 8 px from the top, 64 px (and the home bar) clear at the foot, centred between; an upright iPad's is 70% wide
+    // a phone's panel: under the safe top (topEdge, 8 px where there is none; 4 Dec UI review L-01: it stood 8 px from the screen's top, 54 px under the island of an iPhone 18 Pro), 64 px (and the
+    // home bar) clear at the foot, centred between; an upright iPad's is 70% wide
     // (and never past the pill: it stands at the screen's foot over the panel's room, so a screen with no home-bar inset, whose 72 px left the card's foot 22 px under the pill, gets the room above the pill instead:
     //  Circuit 11 on a 390 x 844 capture. A phone with the inset keeps its 72 + inset, which already ends above the pill: the same number as before.)
-    const sb = Math.max(safe.bottom, 0), w = layout === 'tab' ? 0.7 * vp.w : vp.w - 16;
-    const room = Math.min(vp.h - 72 - sb, Math.round(barOf(vp).rect.y - PANEL_PILL_CLEAR - 8));
-    return { w: Math.round(w), maxH: room, top: 8, room, foot: 8 + room };
+    const sb = Math.max(safe.bottom, 0), w = layout === 'tab' ? COL_SHARE * vp.w : vp.w - 2 * PHONE_EDGE;
+    const top = topEdge(vp, 8), room = Math.min(vp.h - top - 64 - sb, Math.round(barOf(vp).rect.y - PANEL_PILL_CLEAR - top));
+    return { w: Math.round(w), maxH: room, top, room, foot: top + room };
   }
   const m = clampN(4 * pzh, 16, 56);
   let w = Math.min(1560, vp.w - 2 * Math.max(clampN(0.03 * vp.w, 16, 64), safe.left, safe.right));

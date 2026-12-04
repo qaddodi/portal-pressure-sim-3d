@@ -33,7 +33,7 @@ import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { swipeOn } from './store.ts';
 import { attachDivider, removeGuide, RATIO_MIN, RATIO_MAX } from './dock/resize.ts';
 import { attachSheetPull, easeBack } from '../surface/sheet-pull.ts';
-import { grabStep, type Detent } from '../surface/sheet-stops.ts';
+import { grabStep, oneStop, type Detent } from '../surface/sheet-stops.ts';
 import { SheetGrab } from '../surface/parts.tsx';
 import { PANEL_ROLE } from '../surface/kinds.ts';
 import { glideFigures } from './dock/figure-glide.ts';
@@ -253,7 +253,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     const g = live.current, pos = posRef.current;
     if (!g.thumb || !g.open || g.kind !== 'sheet' || !g.stops || !pos) return;
     // (Half to Full and back; from Peek the grab bar brings it up to Half: surface/sheet-stops.ts grabStep)
-    const n = SIZE_OF[grabStep(DETENT_OF[g.sheetSize])] as 0 | 1, h0 = g.h;
+    const n = SIZE_OF[grabStep(DETENT_OF[g.sheetSize], { half: g.stops[0], full: g.stops[1] })] as 0 | 1, h0 = g.h;
     glideFigures(cardRef.current, () => flushSync(() => useTests.getState().setSheetSize(n)));
     easeBack(pos, g.stops[n] - h0, 'tests-pull');
   };
@@ -311,7 +311,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   return (
     <SheetClip id="tests"><div ref={posRef} className="t-pos" data-open={open} data-cold={open && swap.cold ? "true" : undefined} data-live={open} data-narrow={narrow} data-kind={place.kind} data-thumb={thumb} data-device={device} data-away={away || undefined} style={style}>
       <section ref={cardRef} data-glass className={`t-card dock instrument-workspace float-ui stage-blocker${side ? ' side' : ''}${picking ? ' picking' : ''}${place.kind === 'sheet' && sheetSize === 0 ? ' sheet-half' : ''}`} id="dock" role={PANEL_ROLE} aria-label="Tests" data-state={tstate} data-peek={peeking || undefined} data-safe={side ? 'right' : 'bottom'} inert={!open} style={card} onKeyDown={onCardKey}>
-        <SheetGrab className="sheet-grab" label="Resize the Tests card" onGrab={onGrab} />
+        <SheetGrab className="sheet-grab" label="Resize the Tests card" onGrab={onGrab} one={place.kind === 'sheet' && !!place.stops && oneStop({ half: place.stops[0], full: place.stops[1] })} />
         <div ref={dividerRef} className="workspace-divider" role="separator" tabIndex={0} aria-label="Instruments size" aria-orientation={side ? 'vertical' : 'horizontal'} aria-valuemin={dividerMin} aria-valuemax={dividerMax} aria-valuenow={dividerNow} hidden={tstate !== 'open' || (side && device !== 'phone-landscape')}><span /></div>
         <PanelHead className="dock-head" titleClass="dock-title" title="Tests" yieldTitle
           meta={{ text: status.text, className: 'workspace-live', state: status.state, live: 'off' }}

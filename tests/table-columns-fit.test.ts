@@ -51,7 +51,8 @@ test('a phone\'s panel never stands under the pill, with or without a home-bar i
     assert.ok(c.top + c.maxH <= barOf(vp).rect.y - 4, `${w}x${h} inset ${b}: the card's foot ${c.top + c.maxH} is past the pill's top ${barOf(vp).rect.y}`);
     assert.equal(c.room, c.maxH);
   }
-  assert.equal(centredBox(phone(393, 852, 34), 'panel').maxH, 852 - 72 - 34, 'a phone with the inset keeps the room it had');
+  // (the room starts under the safe top since the 4 Dec UI review, L-01: topEdge, 8 px where there is none)
+  { const vp = phone(393, 852, 34); assert.equal(centredBox(vp, 'panel').maxH, 852 - Math.max(8, vp.safe.top) - 64 - 34, 'a phone with the inset: the room under its safe top'); }
 });
 
 test('the table judges its heads again when the fonts arrive, before the card measures', () => {

@@ -80,8 +80,14 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     if (run) { run.stop(); run = null; }
     st = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: clock.now(), moved: false, dy: 0, h, sc, scTop: sc ? sc.scrollTop : 0, trail: [], m: null, carry };
   };
-  // A pull down from anywhere on the sheet, its content at the top, is claimed by the touch's first move, before 6 px: iOS hands a pull on scrollable content to the page and cancels the
-  // touch before then, and the sheet would never follow. Once the sheet follows the finger the page never scrolls under it. (2D dock-sheet.js touchmove.)
+  // (the room the sheet may follow the finger up: to Full, from wherever it stands)
+  const upRoom = (h: H) => (h.at === 'full' ? 0 : Math.max(0, h.full - h.h0));
+  // Whether a vertical first move is the sheet's: down with the content at its top, up while the sheet has room to rise (below Full, a one-stop sheet's Half being its Full); else the content
+  // scrolls. The touch's claim and the pointer's follow read this one rule (4 Dec 2026 UI review K-13: the touch claimed only a pull down, so iOS took an upward pull from Half on scrollable
+  // content and cancelled the pointer the sheet was following).
+  const sheetsMove = (s: St, dy: number) => !(s.sc && (s.scTop > 0 || (dy < 0 && upRoom(s.h) <= 0)));
+  // A pull from anywhere on the sheet is claimed by the touch's first move, before 6 px: iOS hands a pull on scrollable content to the page and cancels the touch before then, and the sheet
+  // would never follow. Once the sheet follows the finger the page never scrolls under it. (2D dock-sheet.js touchmove.)
   const onTouchMove = (e: TouchEvent) => {
     const s = st;
     if (!s || !e.cancelable) return;
@@ -89,10 +95,8 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
     const t = e.touches[0];
     if (!t) return;
     const dx = t.clientX - s.x, dy = t.clientY - s.y;
-    if (dy > 0 && dy > Math.abs(dx) && !(s.sc && s.scTop > 0)) e.preventDefault();   // (a drag at 45° or flatter is the tabs': the one axis rule)
+    if (Math.abs(dy) > Math.abs(dx) && sheetsMove(s, dy)) e.preventDefault();   // (a drag at 45° or flatter is the tabs': the one axis rule)
   };
-  // (the room the sheet may follow the finger up: to Full, from wherever it stands)
-  const upRoom = (h: H) => (h.at === 'full' ? 0 : Math.max(0, h.full - h.h0));
   const onMove = (e: PointerEvent) => {
     const s = st;
     if (!s || e.pointerId !== s.id) return;
@@ -103,8 +107,8 @@ export function attachSheetPull(card: HTMLElement, pos: HTMLElement, api: PullAp
       if (!axis) return;
       // (sideways: the swipe between the tabs; the one axis rule, so every angle is the pull's or the tabs')
       if (axis === 'x') { st = null; return; }
-      // (the content scrolls: scrolled away from its top, or up at Full)
-      if (s.sc && (s.scTop > 0 || (dy < 0 && s.h.at === 'full'))) { st = null; return; }
+      // (the content scrolls: scrolled away from its top, or up with no room left to rise)
+      if (!sheetsMove(s, dy)) { st = null; return; }
       s.moved = true; s.m = follow(ty(pos), tag);
       tail(pos, upRoom(s.h) + RUBBER - Math.min(0, s.carry));
       try { card.setPointerCapture(e.pointerId); } catch { /* (a pointer that is not down: nothing to capture) */ }

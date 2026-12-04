@@ -28,6 +28,7 @@ import { Row } from '../surface/Row.tsx';
 // (press and hold Play for the speed menu: the gesture table's hold, surface/gesture.ts)
 import { HOLD_MS } from '../surface/gesture.ts';
 import { tenthGap } from '../text/line.ts';
+import { holdArms } from './play-hold.ts';
 const pb = UI.playbar;
 
 function SpeedMenu() {
@@ -161,7 +162,7 @@ export function Timeline({ phone }: { phone: boolean }) {
             <SpeedMenu />
           </Menu>
           <button type="button" className={`ib play${lapse && !running ? ' lapse' : ''}`} aria-label={running ? 'Pause' : 'Play'} title={PLAY_TITLES.playPause}
-            onPointerDown={() => { hold.current.held = false; clock.cancel(hold.current.t); hold.current.t = clock.after(() => { hold.current.held = true; useShell.getState().open('speed'); }, HOLD_MS); }}
+            onPointerDown={(e) => { hold.current.held = false; clock.cancel(hold.current.t); if (!holdArms(e)) return; hold.current.t = clock.after(() => { hold.current.held = true; useShell.getState().open('speed'); }, HOLD_MS); }}
             onPointerUp={() => clock.cancel(hold.current.t)} onPointerLeave={() => clock.cancel(hold.current.t)} onPointerCancel={() => clock.cancel(hold.current.t)} onContextMenu={(e) => e.preventDefault()}
             onClick={() => { if (hold.current.held) { hold.current.held = false; return; } togglePlay(); }}>
             <I n={running ? 'pause' : lapse ? 'playlapse' : 'play'} />

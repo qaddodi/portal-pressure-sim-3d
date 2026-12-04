@@ -155,7 +155,8 @@ test('Esc, the ✕, Finish and a swipe past the last slide leave through one ani
   assert.match(t, /export function stopTalk\(\): void/);
   assert.match(t, /rail\.leave\(/);
   assert.match(t, /dipIn\(who\)/);
-  assert.match(t, /searchParams\.delete\('script'\); u\.searchParams\.delete\('slide'\)/);
+  // (the address is cleaned by the talk's one history entry, shell/talk-history.ts, 4 Dec UI review K-21)
+  assert.match(src('src/ui/shell/talk-history.ts'), /searchParams\.delete\('script'\); u\.searchParams\.delete\('slide'\)/);
   assert.match(src('src/ui/deck/useDeckInput.ts'), /else stopTalk\(\); break;/);
   assert.match(src('src/ui/deck/PresenterBar.tsx'), /onClick=\{\(\) => stopTalk\(\)\}/);
   assert.match(src('src/ui/cards/finish.ts'), /stopTalk\(\)/);

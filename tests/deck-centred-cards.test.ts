@@ -35,9 +35,10 @@ test('the outline is 2D\'s panel: on a Mac its reading width (50 body sizes, 82%
   assert.equal(centredBox(side, 'panel', 'outline').w, sideColW(852), 'a phone on its side: a card standing alone is the one card column, never a wide panel (docs/approved/landscape-phone.md: every slide uses the column)');
   assert.equal(centredBox(side, 'case').w, sideColW(852));
   const ph = centredBox(phone, 'panel');
-  assert.equal(ph.w, 393 - 16); assert.equal(ph.maxH, 852 - 72 - 34);
+  // (the room starts under the safe top, 59 here, never 8 px from the screen's top under the island: 4 Dec UI review L-01)
+  assert.equal(ph.w, 393 - 16); assert.equal(ph.top, 59); assert.equal(ph.maxH, 852 - 59 - 64 - 34);
   const q = planLayout(phone, need('title', 500)).cards[0]!.rect;
-  assert.equal(q.x, 8); assert.equal(q.w, 377); assert.equal(q.y, Math.round(8 + (ph.maxH - 500) / 2), 'centred between 8 px from the top and the pill\'s foot');
+  assert.equal(q.x, 8); assert.equal(q.w, 377); assert.equal(q.y, Math.round(59 + (ph.maxH - 500) / 2), 'centred between the safe top and the pill\'s foot');
   assert.equal(centredBox(ipad, 'panel').w, Math.round(0.7 * 820), 'an upright iPad\'s is 70% wide');
 });
 
@@ -52,9 +53,9 @@ test('a summary table or a chart slide is one centred panel (2D visual): no word
   assert.match(t, /TeachingCard panel/); assert.match(t, /TableCard/); assert.match(t, /ToolCard/);
 });
 
-test('the case is 2D\'s big centred card: 920 px at most (the width less 32 px on a phone), 70% on an upright iPad, centred both ways, never left (a phone on its side: the card column, centred down)', () => {
+test('the case is 2D\'s big centred card: 920 px at most (on a phone the one 8 px phone edge a side, 4 Dec UI review L-05), 70% on an upright iPad, centred both ways, never left (a phone on its side: the card column, centred down)', () => {
   assert.equal(centredBox(mac, 'case').w, 920);
-  assert.equal(centredBox(phone, 'case').w, 393 - 32);
+  assert.equal(centredBox(phone, 'case').w, 393 - 16);
   assert.equal(centredBox(ipad, 'case').w, Math.round(0.7 * 820));
   for (const vp of [mac, phone, ipad, side]) {
     const r = planLayout(vp, need('case', 300)).cards[0]!.rect;

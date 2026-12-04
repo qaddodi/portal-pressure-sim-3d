@@ -165,5 +165,8 @@ export function releaseTo(r: Release): Detent | 'close' {
   return from;
 }
 
-/** The grab bar's tap (Tests' onGrab, now every sheet's): Half to Full and back; from Peek up to Half. */
-export const grabStep = (at: Detent): Detent => (at === 'half' ? 'full' : 'half');
+/** The grab bar's tap (Tests' onGrab, now every sheet's): Half to Full and back; from Peek up to Half. A one-stop sheet (Half is Full, sheetStops) stays where it is: the tap would only swap
+ *  the stop's name and nothing would move (4 Dec 2026 UI review K-11); its grab bar takes no tap (oneStop). */
+export const grabStep = (at: Detent, s?: Pick<Stops, 'half' | 'full'>): Detent => (s && oneStop(s) && at !== 'peek' ? at : at === 'half' ? 'full' : 'half');
+/** Whether a sheet has one stop above Peek (its Half is its Full). */
+export const oneStop = (s: Pick<Stops, 'half' | 'full'>): boolean => s.half >= s.full;

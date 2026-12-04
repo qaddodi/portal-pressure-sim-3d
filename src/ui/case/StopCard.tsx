@@ -169,7 +169,7 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
     <section ref={card} data-glass className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined}
         aria-hidden={!on} inert={!on}
       style={{ ['--cs-hide' as string]: `${Math.round(hide)}px` }}>
-      <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab}><i /></button>
+      <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></button>
       {s && <>
         <span className="cs-kick">{s.kicker}</span>
         <h2 ref={title} className="cs-title">{s.stop.title}</h2>

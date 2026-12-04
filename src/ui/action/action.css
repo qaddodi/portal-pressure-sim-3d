@@ -17,8 +17,8 @@
 .ac-card[data-open="true"] > * { opacity: 1; }
 :where(.ac-card button) { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ac-card :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-/* a phone or an upright iPad: a sheet above the view switch, the screen's width less 12 px each side (an upright iPad: the middle 70 %) */
-.ac-card[data-bottom] { left: calc(var(--safe-l, 0px) + 12px); right: calc(var(--safe-r, 0px) + 12px); top: auto; width: auto; max-height: calc(100% - var(--sh-pad-top, 8px) - 52px - 120px); transform: translateY(16px); }
+/* a phone or an upright iPad: a sheet above the view switch, the one phone edge in from each side, in line with the dock under it (an upright iPad: the middle 70 %) */
+.ac-card[data-bottom] { left: calc(var(--safe-l, 0px) + var(--edge-phone)); right: calc(var(--safe-r, 0px) + var(--edge-phone)); top: auto; width: auto; max-height: calc(100% - var(--sh-pad-top, 8px) - 52px - 120px); transform: translateY(16px); }
 .ac-card[data-bottom][data-open="true"] { transform: none; }
 .ac-card[data-bottom][data-device="tablet-portrait"] { left: var(--col-inset); right: var(--col-inset); }
 /* Peek, Half and Full (surface/sheet-stops.ts, approved decision 4): as tall as its words up to the stop; at Peek its name shows and what is under it fades at the sheet's foot.

@@ -8,6 +8,7 @@ import './chrome-3d.css';
 import './menu-motion.css';
 import './tap-cells.css';
 import { restoreFocus } from './talk-focus.ts';
+import { wireTalkHistory } from './talk-history.ts';
 import { DeckUiSlot } from './DeckUiSlot.tsx';
 import { useUi } from '../ui-store.ts';
 import { useShell, LENS_IDS, anyShellPanel } from './store.ts';
@@ -171,6 +172,8 @@ export function Shell() {
   useKeys();
   useFreeCamera();
   useEffect(() => syncTransport(), []);
+  // (a talk's Back in the browser's history, a Safari tab's edge swipe: one slide back, never out of the app; talk.ts wireTalkHistory)
+  useEffect(() => wireTalkHistory(), []);
   useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory(), watchLanding()]; return () => offs.forEach((o) => o()); }, []);
   useEffect(() => startActions(), []);
   useEffect(() => {

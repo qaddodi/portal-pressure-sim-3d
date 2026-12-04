@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { attachSheetPull, easeBack } from './sheet-pull.ts';
-import { grabStep, PANEL_FITS, stopsFor, stopVars, type Detent, type SheetPanel, type Stops } from './sheet-stops.ts';
+import { grabStep, oneStop, PANEL_FITS, stopsFor, stopVars, type Detent, type SheetPanel, type Stops } from './sheet-stops.ts';
 import { useSurfaceMode } from './mode.ts';
 import { useUi } from '../ui-store.ts';
 import { useCaseBarUp } from '../case/room.ts';
@@ -36,6 +36,8 @@ export interface SheetCtl {
   set(d: Detent): void;
   /** the grab bar's tap */
   grab(): void;
+  /** one stop above Peek (Half is Full): the grab bar takes no tap (sheet-stops.ts oneStop) */
+  one: boolean;
 }
 
 export function usePanelSheet(o: SheetOpts): SheetCtl {
@@ -67,11 +69,11 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
     const g = live.current, pos = (g.pos ?? g.ref).current;
     if (!g.on || !pos) return;
     const h0 = height();
-    flushSync(() => setAt(grabStep(g.at)));
+    flushSync(() => setAt(grabStep(g.at, g.stops)));
     // (Reduce Motion too: a settle in its short form, menu/motion.ts glide)
     if (!g.ownEase) easeBack(pos, height() - h0, g.tag);
   };
-  return { at, set: setAt, grab };
+  return { at, set: setAt, grab, one: oneStop(o.stops) };
 }
 
 /**

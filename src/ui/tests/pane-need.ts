@@ -10,6 +10,7 @@ import { toolType } from '../charts/type.ts';
 import { wantCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
 import type { Viewport, DeviceClass } from '../layout/device.ts';
 import type { PaneId } from './panes.ts';
+import { COL_SHARE } from '../layout/column.ts';
 
 /** An instrument's Seg on touch, where every sheet is: --hit (44) and its 3 px padding over and under (surface/button.css .ui-seg). The pane's rows are counted at it, never at the old
  *  30 px switch and 34 px mode row (4 Dec bug hunt S7: the least was 8 to 20 px short on touch, so a picture stood under its floor at Half). */
@@ -100,7 +101,7 @@ const AB = { belly: 96, figs: 48, hit: 44, gap: 12, tightGap: 8 } as const;
  *  Mohammad, 3 Dec 2026: "need it bigger, it looked better earlier with the gauge for IAP"), capped at 250 px on an iPad's sheet (640 px or wider) and 340 below. The instrument is the sheet's width
  *  (the screen less its 8 px margins on a phone, 70 % of an upright iPad) less the dock pane's 14 px sides. */
 export function abBellyWant(w: number): number {
-  const sheet = w > 600 ? Math.round(w * 0.7) : w - 16, inst = sheet - 2 * 14;
+  const sheet = w > 600 ? Math.round(w * COL_SHARE) : w - 16, inst = sheet - 2 * 14;
   return Math.max(AB.belly, Math.min(inst >= 640 ? 250 : 340, Math.floor(0.455 * inst - 14)));
 }
 function abdomenBody(i: NeedIn, belly: number = AB.belly): number {

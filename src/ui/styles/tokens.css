@@ -158,6 +158,7 @@
   /* the upright iPad's one column (70 % of the screen) that every sheet, card, dock and menu over the foot stands in: its inset each side (tests/place.ts and layout/rules2d.ts read the same
      15 %; 4 Dec 2026 bug hunt S5: Compare and Why stood full width). tests/sheet-one-half.test.ts */
   --col-inset: 15%;
+  --edge-phone: var(--sp-2);   /* one phone edge from the safe inset (4 Dec 2026 UI review L-05): the dock, every sheet, the action card, the case sheet and the context sheet; layout/column.ts PHONE_EDGE */
   --hit: 36px; /* a control's visible short side: 36 px on a mouse screen, 44 px on touch (below); tests/tap-size.test.ts */
   --font-ui: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-num: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;

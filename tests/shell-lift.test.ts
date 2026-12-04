@@ -90,11 +90,11 @@ test('the numbers main.js publishes on .app (--top-safe, --vdock-h, --bot-occ…
   assert.ok(footHeight(layoutClass(true)) > footHeight(layoutClass(false)), 'the thumb layout keeps its tab row too');
 });
 
-test('the Tests card stands 4 px under the top bar as 2D\'s does (top-safe + 4, measured: 60 px on an iPad at 1024 wide), not 8 under a fixed 64 (20 Nov play-test: 12 px lower than 2D)', async () => {
+test('the Tests card stands the panels\' 12 px under the top bar (4 Dec UI review L-10; it stood 4 px under, as 2D\'s did), from the bar\'s real height, not a fixed 64', async () => {
   const { testsPlace } = await import('../src/ui/tests/place.ts');
   const { deviceClass } = await import('../src/ui/layout/device.ts');
   const vp = { w: 1024, h: 768, safe: { top: 0, right: 0, bottom: 0, left: 0 } };
-  assert.equal(testsPlace(vp, deviceClass(vp.w, vp.h)).rect.y, 60);
+  assert.equal(testsPlace(vp, deviceClass(vp.w, vp.h)).rect.y, 56 + 12);
   const ph = { w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } };
   assert.equal(topBarH(ph, 'phone-portrait'), 50);
   assert.equal(topBarH(vp, 'desktop'), 56);

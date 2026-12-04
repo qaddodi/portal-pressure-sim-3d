@@ -35,3 +35,11 @@ Rulings by Mohammad, 4 Dec 2026, on the bug hunt's sizes rows (`/mnt/project-fil
 
 Built: `src/ui/surface/sheet-stops.ts` (`sheetStops`), `src/ui/tests/pane-need.ts` (`resolveNeed`, `sheetHalf`, `stepAt`, `SEG_H`), `src/ui/case/StopCard.tsx`, `src/ui/layout/card-size.ts` (`slidePlot`), `src/ui/styles/tokens.css` (`--col-inset`), `src/ui/shell/shell.css`.
 Tests: `tests/sheet-one-half.test.ts` (every sheet and size), `tests/sheet-detents.test.ts` with `tests/fixtures/tests-sheet-stops.json`, `tests/sheet-content-fits.test.ts`, `tests/picture-size.test.ts`.
+
+## 4 Dec UI review (reviews/2026-12-04-ui/RECS.md, this sheet's rows)
+- Decided under his overnight rule (say the word to undo): L-05 one phone edge, 8 px from the safe inset (`--edge-phone`, `layout/column.ts` PHONE_EDGE) for the dock, every sheet, the action card (was 12), the case sheet and a phone's case card (was 16), the context sheet and the menus as sheets (were 6). L-10 panels and the Tests card on a wide screen stand 12 px under the top bar (`TOP_GAP`, was 4), like every other gap round a panel.
+- L-01 a talk's stacked panel (outline, quick check, a visual) starts under the safe top (it stood 8 px from the screen's top, under the island), the pill clearance unchanged.
+- L-06 the touch context sheet on an iPad on its side or a sideways phone stands 8 px over the home bar, with no empty band inside.
+- L-13 the upright iPad's 70 % column is one number in code (`layout/column.ts` COL_SHARE / COL_INSET), equal to `--col-inset`.
+- K-11 a one-stop sheet (Half is Full) takes no grab tap: nothing would move.
+- Tests: tests/ui-review-4dec-sheets.test.ts.

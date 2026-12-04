@@ -19,10 +19,11 @@ export function GrabBar() {
 /** The one grab bar of a panel's sheet with its button (stage 3, Tests' onGrab for every sheet): a tap takes Half to Full and back, and Peek up to Half (sheet-stops.ts grabStep).
  *  `className` keeps the class a lifted 2D stylesheet places it by (Tests' `sheet-grab`). */
 // (`bar`: draw the bar; the action card draws its own in its flow)
-export function SheetGrab({ label, onGrab, className, bar = true }: { label: string; onGrab(): void; className?: string; bar?: boolean }) {
+// (`one`: the sheet has one stop above Peek, so a tap would move nothing: the button is off, 4 Dec 2026 UI review K-11)
+export function SheetGrab({ label, onGrab, className, bar = true, one = false }: { label: string; onGrab(): void; className?: string; bar?: boolean; one?: boolean }) {
   return (
     <>
-      <button type="button" className={`sf-grab${className ? ` ${className}` : ''}`} aria-label={label} onClick={onGrab} />
+      <button type="button" className={`sf-grab${className ? ` ${className}` : ''}`} aria-label={label} onClick={onGrab} disabled={one} />
       {bar && <GrabBar />}
     </>
   );

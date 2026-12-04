@@ -9,6 +9,7 @@ import { M } from '../shell/metrics.ts';
 import { clamp } from './copied/num.copied.js';
 import { sheetDockVars } from './copied/dock-vars.copied.js';
 import { sheetStops as oneStops, sheetRoom, PEEK_H } from '../surface/sheet-stops.ts';
+import { COL_SHARE, COL_INSET, PHONE_EDGE, TOP_GAP } from '../layout/column.ts';
 
 export const SIDE_W = 500, SIDE_W_WIDE = 600;
 /** The side card's width on a screen W px wide (dock.js sideFixed): the fixed width, growing with a very large window. */
@@ -70,7 +71,8 @@ export interface PlaceOpts {
 }
 
 export function testsPlace(vp: Viewport, device: DeviceClass, o: PlaceOpts = {}): TestsPlace {
-  const barH = topBarH(vp, device), top = vp.safe.top + barH + 4;
+  // (the panels' one gap under the top bar, layout/column.ts TOP_GAP: the card stands in their column)
+  const barH = topBarH(vp, device), top = vp.safe.top + barH + TOP_GAP;
   // (a phone held sideways has the laptop's bars, compacted, so its foot is the laptop's: shell.ts layoutClass(thumb) says the same to the figure)
   const bottom = vp.safe.bottom + footHeight(device === 'phone-landscape' ? 'desktop' : device);
   const room = Math.max(0, vp.h - top - bottom);
@@ -103,7 +105,7 @@ export function testsPlace(vp: Viewport, device: DeviceClass, o: PlaceOpts = {})
   // (its foot is the dock's top edge plus the one sheet gap, sheetFoot(), 2D's --thumb-occ: the view pill over the dock goes with the card, so the sheet does not stand above the room it leaves, a 50 px gap over the dock, 20 Nov play-test)
   // (an upright iPad, 700 to 1100 px wide: 2D app-10-thumb-dock.css:175 sets the dock and the sheet to `left: 15%; right: 15%`, the 70 % column the cards of a talk keep; the tab row fits that width, so it
   //  shows the short names, where a full-width sheet cut "Endoscopy" to "Endosc…", 20 Nov play-test)
-  const tab = device === 'tablet-portrait', margin = 8, w = tab ? Math.round(vp.w * 0.7) : vp.w - vp.safe.left - vp.safe.right - 2 * margin, x = tab ? Math.round(vp.w * 0.15) : vp.safe.left + margin, foot = vp.safe.bottom + sheetFoot(device);
+  const tab = device === 'tablet-portrait', margin = PHONE_EDGE, w = tab ? Math.round(vp.w * COL_SHARE) : vp.w - vp.safe.left - vp.safe.right - 2 * margin, x = tab ? Math.round(vp.w * COL_INSET) : vp.safe.left + margin, foot = vp.safe.bottom + sheetFoot(device);
   // (the room every phone panel's sheet may fill: from under the top bar to its foot, less 22 px)
   const R = sheetRoom(vp, device);
   const stops = sheetStops(device, vp.h, R, !!o.vesselCard, o.needH ?? 0);

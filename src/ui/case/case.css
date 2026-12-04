@@ -129,7 +129,7 @@
 @keyframes cs-pass-in { from { opacity: 0; } }
 
 /* ── a phone and an upright iPad: the stop is a sheet over the foot of the figure, resting one gap over the case bar ── */
-.cs-card.cs-sheet { left: calc(var(--safe-l, 0px) + 8px); right: calc(var(--safe-r, 0px) + 8px); width: auto; top: auto; bottom: var(--nb-occ, 180px);
+.cs-card.cs-sheet { left: calc(var(--safe-l, 0px) + var(--edge-phone)); right: calc(var(--safe-r, 0px) + var(--edge-phone)); width: auto; top: auto; bottom: var(--nb-occ, 180px);
   max-height: calc(100% - var(--top-safe, 56px) - var(--nb-occ, 180px) - 12px); transform: translateY(16px); }
 .cs-card.cs-sheet[data-on="true"] { transform: none; }
 :where(:root[data-layout="tablet-tall"]) .cs-card.cs-sheet { left: var(--col-inset); right: var(--col-inset); padding: 18px 24px 16px; }

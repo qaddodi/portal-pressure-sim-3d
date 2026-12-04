@@ -244,7 +244,7 @@ export function ActionCard() {
       style={style} aria-label="Actions" inert={!open}>
       <i ref={plate} className="ac-plate" data-glass aria-hidden="true" />
       <div className="ac-grab" aria-hidden="true"><i /></div>
-      <SheetGrab label="Resize the card" onGrab={sheet.grab} bar={false} />
+      <SheetGrab label="Resize the card" onGrab={sheet.grab} bar={false} one={sheet.one} />
       {shown && (face === 'details' && card && sel ? <DetailsFace key={`d-${shown.key}`} sel={sel} onBack={() => setFace('card')} />
         : <Face key={shown.key} card={shown} bottom={bottom} onKeys={onKeys} onDetails={card && hasDetails ? () => setFace('details') : null} />)}
       <CloseX className="ac-x" onClose={() => void close()} />

@@ -146,7 +146,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar #viewSeg button { padding: 6px 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { height: 40px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right > .chip-btn { height: 40px; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .readouts { padding-bottom: 0; border-top: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-fit { right: 8px; } :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-rotate { right: 8px; }
@@ -264,7 +264,7 @@
 .um-gacts { margin-left: auto; display: flex; gap: 4px; }
 .um-g ul { list-style: none; margin: 0; padding: 0; }
 .um-g li { position: relative; display: flex; flex-wrap: wrap; align-items: center; scroll-margin: 28px 0 36px; }   /* (scrollIntoView on an opened preview clears the sticking heading above and the fade and footer below) */
-.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer; transition: none; }
+.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: var(--hit); padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer; transition: none; }
 .um-row.pv-on { background: var(--surface-2); }
 @media (hover: hover) { .um-row { --hv-bg: var(--surface-2); } .um-row:hover::before { opacity: 1 } }
 .um-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -278,7 +278,7 @@
 .um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--t-cap); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .um-m.um-res { color: var(--accent); }   /* (a deck left part way: its row resumes there) */
 .um-check { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--accent); stroke-width: var(--ic-stroke); fill: none; }
-.um-info { display: none; flex: none; width: 36px; height: 36px; align-items: center; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-3); cursor: pointer; }
+.um-info { display: none; flex: none; width: var(--hit); height: var(--hit); align-items: center; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-3); cursor: pointer; }
 .um-info :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
 .um-info[aria-expanded="true"] { color: var(--accent); }
 .um-link { display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); font: inherit; font-size: var(--t-body); cursor: pointer; }
@@ -331,7 +331,7 @@
   .um-info { display: inline-flex; }
   /* The ⓘ shares its row's highlight, so a highlighted row sits evenly inside the menu: one band, the column's 8 px either side. */
   .um-row:has(+ .um-info) { border-radius: var(--r-control) 0 0 var(--r-control); }
-  .um-g li > .um-info { align-self: stretch; height: auto; min-height: 36px; border-radius: 0 var(--r-control) var(--r-control) 0; }
+  .um-g li > .um-info { align-self: stretch; height: auto; min-height: var(--hit); border-radius: 0 var(--r-control) var(--r-control) 0; }
   @media (hover: hover) { .um-row:hover + .um-info { background: var(--surface-2); } }
   .um-row.pv-on + .um-info { background: var(--surface-2); }
   .um-kb { display: none; }
@@ -355,7 +355,7 @@
 /* (4 Nov, Mohammad: "when I slide the menu down it still goes on top of everything".) Over the thumb dock the main menu rests on the dock's top,
    8 px clear, inset and round like every other sheet there (--thumb-occ), and stops under the top bar; the keyboard, when up, lifts it higher.
    It used to rest on the screen's foot, over the play bar, the timeline and the tabs, and slid down over them with no cut. */
-html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + 6px) !important; right: calc(var(--safe-r) + 6px); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-card); padding-bottom: 6px; }
+html.thumb-ui .umenu.sheet { left: calc(var(--safe-l) + var(--edge-phone)) !important; right: calc(var(--safe-r) + var(--edge-phone)); bottom: max(var(--menu-kb, 0px), var(--thumb-occ, 0px)); height: min(var(--menu-h, 88dvh), calc(100dvh - var(--thumb-occ, 0px) - max(72px, var(--thumb-top, 0px) + 8px))); border-radius: var(--r-card); padding-bottom: 6px; }
 /* (The sheet is also held to the box it stands in: .sheet-layer, the same fixed frame the dock stands in. 100dvh is the screen's own height, which on iOS Safari can differ from that frame while the toolbar moves, so the foot rests on the dock and the top stays under the top bar by the frame's own height, never by a second unit.) */
 html.thumb-ui .umenu.sheet { max-height: calc(100% - max(var(--menu-kb, 0px), var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px)); }
 /* (13 Nov 2026, iPhone: "menus cannot be flying on top of" the timeline and the tab row) Over the thumb dock the sheet rests 8 px above the dock's

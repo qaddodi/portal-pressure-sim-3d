@@ -57,7 +57,7 @@ export function ShellPanel({ id, label, head, children }: { id: 'compare' | 'why
   useSheetSwipe(ref, close, sheetMode, !sheet);
   return (
     <Panel ref={ref} id={id} open={open} className="sh-sheet" data-kind={id} data-place="top" data-sheet={sheet?.data} style={sheet?.style} aria-label={label}>
-      {sheet ? <SheetGrab label={`Resize ${label}`} onGrab={sheet.grab} /> : <GrabBar />}
+      {sheet ? <SheetGrab label={`Resize ${label}`} onGrab={sheet.grab} one={sheet.one} /> : <GrabBar />}
       <PanelHead title={head ?? label} closeLabel={`Close ${label}`} onClose={close} />
       <div className={`sh-sheet-body${sheet ? ' sf-body' : ''}`}>{children}</div>
     </Panel>

@@ -10,6 +10,7 @@ import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { rememberFocus } from './talk-focus.ts';
+import { cleanAddress } from './talk-history.ts';
 import { captureSaved, restoreSaved, type Saved } from '../talk/deck-model.ts';
 import { loadToolCard, toolCardReady } from '../talk/tool-card-load.ts';
 import { loadDeckUi, deckUiReady, deckUiFailure } from './deck-ui-load.ts';
@@ -81,15 +82,7 @@ async function begin(deck: Deck, at: number, slideId: string | null): Promise<vo
   mark('talk:opened');
 }
 
-/** The address of a talk that has ended carries no talk (2D stop: a reload, or a tab the phone discarded and brings back, must not start it again from the link that opened it). */
-export function cleanAddress(): void {
-  try {
-    const u = new URL(location.href);
-    if (!u.searchParams.has('script')) return;
-    u.searchParams.delete('script'); u.searchParams.delete('slide');
-    history.replaceState(null, '', u.pathname + u.search + u.hash);
-  } catch { /* no history here */ }
-}
+export { cleanAddress } from './talk-history.ts';
 
 /** The ONE place a talk ends: the deck goes (a talk is on while `useUi.deck` is set, state/deck.ts), its cards' boxes with it, and the sheet over it closes. */
 function closeTalk(): void { useUi.getState().openDeck(null); useShell.setState({ sheet: null }); }
@@ -137,3 +130,4 @@ export function stopTalk(): void {
     } finally { stopping = false; }
   })();
 }
+

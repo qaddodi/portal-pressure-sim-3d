@@ -9,7 +9,7 @@
    (app-11-deck-visuals.css: the bar's left at 50% - 99 px, the pill at its right). With the card up the bar's right edge stops at the card, so that left squeezed the bar to about 75 px and
    the pill stood in the card. With the card up, the bar runs from the left edge to the card and the view pill stands centred over it, as on every
    other screen; written to outrank the pair. */
-:where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(var(--safe-l) + 6px); }
+:where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(var(--safe-l) + var(--edge-phone)); }
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: 0; right: 0; margin: 0 auto; max-width: 100%; }
 /* (the stain pill keeps its own height, one pill above: shell.css .nb-stain) */
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views:not(.nb-stain) { bottom: calc(100% + 8px); }

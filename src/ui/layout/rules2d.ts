@@ -5,6 +5,7 @@
 // tests/ui-parity-2d.test.ts runs these against the 2D modules and the 2D stylesheet's own formulas for every 2D device size.
 // Nothing here reads a page. Where the 3D app does better than the 2D one (the words never take a smaller size; a pair that cannot stack goes beside), it says so.
 import { rolePx } from '../type-roles.ts';
+import { COL_SHARE } from './column.ts';
 
 export type Layout = 'wide' | 'short' | 'stack' | 'tab';
 
@@ -71,7 +72,7 @@ export const sideColW = (vw: number): number => clamp(Math.round(0.38 * vw), 290
 /** One card width: about 40 characters of body text (--pz-cw); a phone on its side, its side column (sideColW); stacked, the screen less its margins (an upright iPad, 70 %). */
 export function cardWidth(vw: number, vh: number, layout: Layout, ts = 1): number {
   if (layout === 'stack') return vw - 16;
-  if (layout === 'tab') return vw * 0.7;
+  if (layout === 'tab') return vw * COL_SHARE;
   if (isSideways(vw, vh)) return sideColW(vw);
   return Math.min(clamp(Math.min(0.38 * vw, 23.5 * bodyB(vw, vh, ts)), 340, 640), 0.42 * vw);
 }

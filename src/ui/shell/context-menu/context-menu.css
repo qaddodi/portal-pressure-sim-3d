@@ -48,7 +48,7 @@
 html.thumb-ui .sh-clip-in > .fcm[data-mode="sheet"] { z-index: var(--z-sheet-phone); }
 /* Over the thumb dock the sheet rests where every menu sheet rests (app-10-thumb-dock.css `.menu.as-sheet`): one gap above the dock and its view switch (--thumb-occ), 6 px in from the sides, and held to the room
    between that and the top bar, scrolling past it. Resting at the screen's foot put its last rows under the view switch and the timeline bar (owner's iPhone, 1 Dec: "Open the lobule" cut off by the switcher). */
-html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); left: calc(var(--safe-l) + 6px); right: calc(var(--safe-r) + 6px); bottom: var(--thumb-bot); padding-bottom: 0;
+html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); bottom: var(--thumb-bot); padding-bottom: 0;
   max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); border-radius: var(--r-card); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); }
 .fcm[data-mode="sheet"].leaving { opacity: 1; animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }
 .fcm[data-mode="sheet"] .fcm-head { padding: 6px 14px 10px; }
@@ -58,7 +58,9 @@ html.thumb-ui .fcm[data-mode="sheet"] { --thumb-bot: max(var(--thumb-occ, 0px), 
 .fcm[data-mode="sheet"] .fcm-title { font-size: var(--t-cap); }
 .fcm[data-mode="sheet"] .fcm-row { height: 44px; font-size: var(--t-name); }
 .fcm-grab { display: block; width: var(--grab-w); height: var(--grab-h); border-radius: calc(var(--grab-h) / 2); background: var(--grab-ink); margin: 8px auto 0; }
-/* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred */
-:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0; bottom: 8px; border-radius: var(--r-card); animation: fcm-in var(--d-small) var(--ease-arrive); }
+/* a finger on a wide screen (an iPad on its side): no dock to rest on, so the sheet stands at the foot as a card, centred, 8 px over the home bar with no empty band inside it
+   (4 Dec UI review L-06: it stood 8 px from the screen's foot, over the home bar, and kept the base sheet's safe-b padding) */
+:where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"] { left: 50%; right: auto; width: min(440px, calc(100vw - 16px)); translate: -50% 0;
+  bottom: calc(var(--safe-b, 0px) + var(--sp-2)); padding-bottom: 0; border-radius: var(--r-card); animation: fcm-in var(--d-small) var(--ease-arrive); }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .fcm[data-mode="sheet"].leaving { animation: none; opacity: 0; transition: opacity var(--d-flip) var(--ease-in); }
 }
