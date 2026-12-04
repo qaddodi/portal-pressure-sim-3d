@@ -37,6 +37,13 @@
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   }
+  /* The scope card's Esophagus | Stomach switch (docs/approved/scope-switch.md, 4 Dec 2026): a soft blur passes over the round picture and clears, clipped to the circle INSIDE the bezel ring (the lumen is 4 px in
+     from the box, the ring 7 px wide, 6 dark, about it) so the ring stays razor sharp (his word: blur is a soft falloff inside the shape, the outer edge stays crisp). On the fading old view's disc only (it says data-soften), and gone with Blur effect off. */
+  html:not([data-noglass]) [data-soften]::after {
+    content: ''; position: absolute; inset: 0; clip-path: circle(calc(50% - 4px - 3.5px)); pointer-events: none;
+    -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); animation: soften-pass var(--d-fly) var(--ease-move) both;
+  }
+  @keyframes soften-pass { 0%, 100% { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } 50% { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); } }
   /* the presenter pill holds the Settings sheet, a glass of its own: its frost is a face behind its words, not the pill itself */
   /* (Blur effect off too: the face is the pill's one surface either way, so it can grow to take the lens key in, deck-ui.css --dk-face; only its blur is the glass's) */
   html .dk-bar { isolation: isolate; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: transparent; box-shadow: none; }

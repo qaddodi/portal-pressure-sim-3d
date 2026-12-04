@@ -95,7 +95,7 @@ export function GastricView({ square, ghost = false }: { square: number; /** on 
           <span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span>
           <span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span>
         </div>
-        <div className="endo-disc" data-figure="">
+        <div className="endo-disc" data-figure="" data-soften={ghost ? '' : undefined}>
           <Cv at={cv.ref}>
             <Chart tag="endo-scope" painter={painter} deps={[square, look]} label={rd.label} build={(c) => { ctx.current = c; return build(c); }} />
           </Cv>

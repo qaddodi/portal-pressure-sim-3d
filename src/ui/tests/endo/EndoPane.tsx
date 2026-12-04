@@ -148,7 +148,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     <div className={'endo-body' + (ghost ? ' endo-ghost' : '')} aria-hidden={ghost || undefined}>
       <div className="endo-screen">
         <div className="endo-top"><span className="endo-grade" data-sev={rd.sev} title={W.gradeTip}>{gradeWord}</span><span className="endo-red" data-sev={rd.redOn ? 'danger' : 'ok'} title={W.redTip}>{redWord}</span></div>
-        <div className="endo-disc" data-figure=""><Cv at={cv.ref}>{chart}</Cv></div>
+        <div className="endo-disc" data-figure="" data-soften={ghost ? '' : undefined}><Cv at={cv.ref}>{chart}</Cv></div>
         <span className="endo-pos">{W.position}</span>
         {ghost ? null : <EusPpg width={cv.w || square} />}
       </div>
