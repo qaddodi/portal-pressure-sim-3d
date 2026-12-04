@@ -197,8 +197,6 @@ export const TOKENS = {
     'albumin': '#E39A1E',
     // guided tour: portal and systemic sides
     'tour-portal': '#B8326F', 'tour-sys': '#3F7FCB',
-    // timeline time-lapse, and a wrong answer in the exam review
-    'lapse-ink': '#8a5200',
     // lobule art (canvas): tract, congestion, nutmeg, acinar zone fills, cells, lymph, albumin beads, collagen
     'collagen': 'rgb(237, 222, 186)', 'lz-field-sin-pale': 'var(--collagen)',
     // the lobule's fibrous bands, tracts and cuffs: a deeper tan in light and Soft so they read on the pale cells (dark: the collagen)
@@ -247,7 +245,7 @@ export const TOKENS = {
     'tr-pv-ink': 'color-mix(in srgb, var(--tr-pv) 55%, var(--text))', 'tr-ppg-ink': 'color-mix(in srgb, var(--tr-ppg) 55%, var(--text))', 'tr-hvpg-ink': 'color-mix(in srgb, var(--tr-hvpg) 55%, var(--text))', 'tr-wedge-ink': 'color-mix(in srgb, var(--tr-wedge) 55%, var(--text))', 'tr-sin-ink': 'color-mix(in srgb, var(--tr-sin) 55%, var(--text))', 'tr-hv-ink': 'color-mix(in srgb, var(--tr-hv) 55%, var(--text))', 'tr-ra-ink': 'color-mix(in srgb, var(--tr-ra) 55%, var(--text))', 'tr-ivc-ink': 'color-mix(in srgb, var(--tr-ivc) 55%, var(--text))', 'tr-var-ink': 'color-mix(in srgb, var(--tr-var) 55%, var(--text))', 'tr-cav-ink': 'color-mix(in srgb, var(--tr-cav) 55%, var(--text))', 'tr-scler-ink': 'color-mix(in srgb, var(--tr-scler) 55%, var(--text))',   // (Oat's cards are darker: a step more toward the text)
     // (ST-5: Oat is the weakest look for coloured text. The ink forms take 20 % of the text colour, not 12, so they hold 4.5:1 on its darkest card, surface-3; white on the amber fill, 6.6:1, for the dark ink's 2.8:1; the day counter's amber a step deeper)
     'ok-ink': 'color-mix(in srgb, var(--ok) 80%, var(--text))', 'danger-ink': 'color-mix(in srgb, var(--danger) 80%, var(--text))', 'critical-ink': 'color-mix(in srgb, var(--critical) 80%, var(--text))',
-    'on-caution': '#FFFFFF', 'lapse-ink': '#744500',
+    'on-caution': '#FFFFFF',
     'stage-bg': '#DDD0B9',
     'vg-keep': '80%', 'vg-tint': '#5A3C19',
     'surface': '#F0E9DC',
@@ -373,7 +371,7 @@ export const TOKENS = {
     'lv-sep': '#E8C4AE', 'lv-nod': '#6E4428',
     'zone-1': 'rgb(246, 140, 120)', 'zone-2': 'rgb(232, 186, 112)', 'zone-3': 'rgb(170, 150, 246)',
     'sv-lumen-hidden': '#58607A', 'sv-fenestra': '#B8C6E2', 'sv-disse': '#B5D3A3', 'sv-hsc': '#D9B092', 'sv-kupffer': '#D6C6F2', 'sv-hepatocyte': '#E3B2A9',
-    'tour-portal': '#E06AA2', 'tour-sys': '#79AEEF', 'lapse-ink': '#f2b45a',
+    'tour-portal': '#E06AA2', 'tour-sys': '#79AEEF',
     'collagen': 'rgb(199, 186, 153)', 'lz-field-sin-pale': '#2E1A26', 'lz-septum': 'rgb(199, 186, 153)', 'lz-zone-line': 'rgba(255, 255, 255, .3)', 'lz-nodule-ink': 'rgba(30, 14, 28, .22)', 'lz-nodule-shadow': 'rgba(0, 0, 0, .5)', 'lz-plate-line': 'rgba(255, 255, 255, .1)',
     'lz-duct-cell': '#8E9150', 'lz-duct-edge': 'rgba(36, 38, 16, .55)', 'lz-duct-nucleus': '#3E4120', 'lz-duct-lumen': '#2C2F16',
     'lz-lymph': 'rgba(214, 236, 204, .42)', 'lz-albumin-ring': 'rgba(20, 14, 4, .9)', 'lz-collagen': '#E8C48C', 'lz-rbc': 'rgba(255, 120, 140, .9)',
