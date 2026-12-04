@@ -146,11 +146,11 @@ import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
 import { courseOf, layout } from '../src/ui/charts/curve/course-pure.generated.js';
 import { scriptById } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
 
-test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of portal blood that bypasses the liver is shown', () => {
+test('TIPS follow-up 7 and candidacy: "reduces", not "clears", and the share of the blood that bypasses the liver is shown', () => {
   for (const d of [TIPS_COMPLETE, TIPS_CANDIDACY]) {
     const s = at(d, 'price');
     assert.match(s.title, /reduces the ascites/); assert.ok(!/clears/.test(s.title) && !/clears the ascites/.test(s.notes));
-    assert.match(s.line, /\{shunt\} of portal blood bypasses the liver/); assert.ok(s.tiles.includes('shunt'));
+    assert.match(s.line, /\{shunt\} of the blood bypasses the liver/); assert.ok(s.tiles.includes('shunt'));
     // (the line gives {shunt}; the note names it without repeating it, 1 Dec: tests/notes-no-repeats.test.ts)
     assert.match(s.notes, /shunt fraction/);
   }

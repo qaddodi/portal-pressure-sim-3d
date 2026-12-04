@@ -1,5 +1,5 @@
 // The shunted share across (Mohammad, 4 Dec 2026: "Plot the shunted share across", then option 1 on the mock, "Every dot one size"; docs/approved/shunt-axis.md).
-// The treatment menu and every stent-width curve (a curve over tips.d in any talk) draw the share of portal blood shunted past the liver across; the menu's dots are one size with no size
+// The treatment menu and every stent-width curve (a curve over tips.d in any talk) draw the share of the blood shunted past the liver across ("of the blood": his pick 4 Dec, docs/approved/flows-bar.md); the menu's dots are one size with no size
 // key; each stent width is named on its dot ("8 mm") since it left the axis; and an axis printed in whole numbers has whole-number steps (the 2.5 step printed 73, 75, 78, 80).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('the menu puts the shunted share across, every dot one size, no size key, i
     const at = `${look} ${w}`, c = ctxOf(look, w, dev), o = menuFrame(SPEC, c), f = o.frame;
     const texts = f.shapes.filter((s): s is TextShape => s.k === 'text'), circles = f.shapes.filter((s): s is CircleShape => s.k === 'circle');
     assert.ok(!texts.some((t) => /dot size|fraction/i.test(t.s)), `${at}: a size key is back`);
-    assert.ok(texts.some((t) => t.s.startsWith('Shunted share of portal blood')), `${at}: the axis is not named for the shunted share`);
+    assert.ok(texts.some((t) => t.s.startsWith('Shunted share of the blood')), `${at}: the axis is not named for the shunted share`);
     const radii = new Set(circles.map((q) => +q.r.toFixed(3)));
     assert.ok(radii.size <= 2, `${at}: dots are not one size (${[...radii]}); one for the dots, one for the ring`);
     assert.equal(circles.length, DOTS.length + 1, `${at}: a dot for each treatment and the ring`);
@@ -92,7 +92,7 @@ test('the stent-width curve names every width, whole-number ticks, the case on t
     // (named on the chart, or, where no clear place exists, numbered with a key naming them: dot-labels' last resort)
     const named = xs.every((x) => words.includes(`${x} mm`)), keyed = o.G.stepKey?.items?.length === xs.length || o.crowded;
     assert.ok(named || keyed, `${at}: the widths are neither named nor keyed (${words.join(' | ')})`);
-    assert.ok(words.some((s) => /^Shunted share of portal blood/.test(s)), `${at}: the axis name`);
+    assert.ok(words.some((s) => /^Shunted share of the blood/.test(s)), `${at}: the axis name`);
     for (const v of o.G.xt as number[]) assert.ok(Math.abs(v - Math.round(v)) < 1e-9, `${at}: tick ${v} prints rounded`);
     judge(o.frame, look);
   }

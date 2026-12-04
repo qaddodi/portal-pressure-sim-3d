@@ -90,7 +90,7 @@ test('the shaded panel holds the plot, the axis, its numbers and its name (it en
     const c = ctxOf('dark', w, dev), f = menuFrame(SPEC, c).frame;
     const panel = f.shapes.find((s): s is RectShape => s.k === 'rect')!, bottom = panel.y + panel.h;
     const axis = f.shapes.filter((s): s is LineShape => s.k === 'line').reduce((a, l) => Math.max(a, l.y1, l.y2), 0);
-    const name = f.shapes.find((s): s is TextShape => s.k === 'text' && s.s.startsWith('Shunted share of portal blood'))!;
+    const name = f.shapes.find((s): s is TextShape => s.k === 'text' && s.s.startsWith('Shunted share of the blood'))!;
     assert.ok(axis <= bottom && name.y <= bottom, `${w}: the panel ends at ${bottom}, the axis at ${axis}, its name at ${name.y}`);
     assert.equal(f.shapes.filter((s): s is CircleShape => s.k === 'circle').length, DOTS.length + 1, 'a dot for each treatment and the ring, nothing else round');
   }
