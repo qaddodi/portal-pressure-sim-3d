@@ -50,7 +50,11 @@ const FIT_HALF_NARROW: [number, number] = [LOBULE_R * 1.05 * FILL, LOBULE_R * 1.
 /** The whole-lobule shot ('lobule' / 'lobule:fit') frames the lobule's own bounds (24 Nov, Mohammad: "could be more zoomed in so the entire lobule fits the available space"): the hexagon's corners and the glow of the
  *  portal tracts on them reach 1.12 R either side and 0.98 R up and down (measured on the shipped picture), so the free room is fitted to that box on every screen, not to 2D's 1.52 R of room for labels
  *  (the labels sit over the figure on leaders). A narrow stage keeps its own box, which is already the lobule's width. The stations (triad, sinusoid, central) keep 2D's box (FIT_HALF, twice its zoom), exactly as before: they are not part of the whole-lobule fit. */
-const FIT_BOUNDS: [number, number] = [LOBULE_R * 1.12 * FILL, LOBULE_R * 0.98 * FILL];
+// (4 Dec, his pick "4 % air", review F-06: the bounds were made FILL of themselves and the solver keeps FILL of the room, so the corners and the glow touched the room's edge, zero air. Now the
+//  bounds fill LOBULE_SHARE of the room's limiting side, 2 % of air each side: the lobule about 4 % smaller. FIT_HALF and FIT_HALF_NARROW above are times FILL on purpose, to land 2D's `k`)
+/** The share of the free room's limiting side the whole lobule's bounds fill (Mohammad, 4 Dec: "4 % air"). */
+export const LOBULE_SHARE = 0.96;
+const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (LOBULE_R * 0.98 * FILL) / LOBULE_SHARE];
 
 /** The shot for a lobule camera name (world units: inside the liver). */
 export function lobuleShot(cam: LobuleCam): Shot {

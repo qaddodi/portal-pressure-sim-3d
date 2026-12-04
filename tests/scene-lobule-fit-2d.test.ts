@@ -6,7 +6,7 @@ import { FOV, NARROW_ROOM } from '../src/scene/camera/shots.ts';
 import { FILL, effectiveDistance } from '../src/scene/camera/room.ts';
 import { blendPose } from '../src/scene/camera/rig.ts';
 import { LOBULE_SCALE } from '../src/scene/lobule/frames.ts';
-import { LOBULE_R, lobuleShot } from '../src/scene/lobule/shots.ts';
+import { LOBULE_R, LOBULE_SHARE, lobuleShot } from '../src/scene/lobule/shots.ts';
 import { RS0, SIN_NARROW } from '../src/scene/lobule/geometry.ts';
 import { RS_N, disseRadius, sinRadius } from '../src/scene/lobule/widths.ts';
 import { lobuleRoom } from '../src/ui/shell/room.ts';
@@ -23,9 +23,9 @@ const roomOf = (W: number, H: number) => lobuleRoom({ w: W, h: H, safe: { top: 4
 test('on a phone held upright the whole hexagon is about 2D\'s share of the free room\'s width, never the central vein alone', () => {
   const room = roomOf(390, 844), h = hexOn(390, 844, room);
   // 2D's phone box is 1.05 R a side (the hexagon 95 % of the room), but the corners' dots and the tract glow reach 1.12 R and were cut at the screen's edge (capture af1c51a0, 25 Nov): the box is the lobule's own
-  // bounds, k = room.w / (2.24 R), the hexagon (2 R wide) 2 / 2.24 = 89 % of the room
-  assert.ok(Math.abs(h.shareW - 2 / 2.24) < 0.005, `phone hexagon ${(h.shareW * 100).toFixed(1)} % of the room's width`);
-  assert.ok(h.shareW * 1.12 <= 1.0001, 'the corners\' dots and glow (1.12 R each side) are inside the room');
+  // bounds, k = room.w / (2.24 R), the hexagon (2 R wide) 2 / 2.24 = 89 % of the room; 4 Dec ("4 % air"): the bounds fill LOBULE_SHARE of it, 86 %
+  assert.ok(Math.abs(h.shareW - (2 / 2.24) * LOBULE_SHARE) < 0.005, `phone hexagon ${(h.shareW * 100).toFixed(1)} % of the room's width`);
+  assert.ok(h.shareW * 1.12 <= LOBULE_SHARE + 1e-4, 'the corners\' dots and glow (1.12 R each side) are inside the room, with 2 % of air each side');
   assert.ok(h.shareH < 1, 'and fits the room\'s height');
 });
 
@@ -34,7 +34,7 @@ test('on a laptop or an iPad the whole lobule (corners and tract glow: 1.12 R by
   for (const [W, H] of [[1440, 900], [1024, 768], [844, 390], [1180, 820]] as const) {
     const room = roomOf(W, H), h = hexOn(W, H, room);
     assert.ok(room.w >= NARROW_ROOM);
-    const k = Math.min(room.w / (2 * 1.12), room.h / (2 * 0.98));   // px per R, the lobule's own bounds fitted whole
+    const k = Math.min(room.w / (2 * 1.12), room.h / (2 * 0.98)) * LOBULE_SHARE;   // px per R, the lobule's own bounds fitted whole with 4 % of air (4 Dec)
     const want = 2 * k;   // the hexagon is 2 R wide
     assert.ok(Math.abs(h.w - want) / want < 0.005, `${W}x${H}: hexagon ${h.w.toFixed(0)} px wide, the fit's ${want.toFixed(0)}`);
     assert.ok(h.w < room.w && h.h < room.h, `${W}x${H} whole in the room`);
@@ -46,9 +46,9 @@ test('the deck and free-play cameras are one shot; the central vein station stay
   assert.deepEqual(lobuleShot('lobule:fit'), fit);
   assert.ok(fit.halfNarrow && cv.halfNarrow);
   assert.ok(Math.abs(cv.halfNarrow[0] * 2 - LOBULE_R * 1.05 * FILL * LOBULE_SCALE) < 1e-15, 'the central vein station keeps 2D\'s phone box at twice the zoom');
-  assert.ok(Math.abs(fit.halfNarrow[0] - LOBULE_R * 1.12 * FILL * LOBULE_SCALE) < 1e-15, 'the whole lobule on a phone is the lobule\'s own bounds wide');
+  assert.ok(Math.abs(fit.halfNarrow[0] - (LOBULE_R * 1.12 * FILL * LOBULE_SCALE) / LOBULE_SHARE) < 1e-15, 'the whole lobule on a phone is the lobule\'s own bounds wide');
   // FILL is the room solver's share; the shot's extents are 2D's frame box times it
-  assert.ok(Math.abs(fit.half[1] - LOBULE_R * 0.98 * FILL * LOBULE_SCALE) < 1e-15);
+  assert.ok(Math.abs(fit.half[1] - (LOBULE_R * 0.98 * FILL * LOBULE_SCALE) / LOBULE_SHARE) < 1e-15);
 });
 
 test('a blend of two poses keeps a narrow extent that only one of them has', () => {

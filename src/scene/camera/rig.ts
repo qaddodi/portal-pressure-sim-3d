@@ -8,7 +8,7 @@ import { FIGURE_Z, PLATE_BOUNDS } from '../anatomy/placeholder.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { type View, lerpView } from '../gesture/ease.ts';
 import type { Rect } from '../gesture/view.ts';
-import { type Room, effectiveDistance, viewOffset } from './room.ts';
+import { type Room, effectiveDistance, glassRoom, viewOffset } from './room.ts';
 import { DIVE_FOV, PLUNGE_RATIO, diveMsOfZoom, dollyDistance, fovAt, fovBump } from './dive.ts';
 import { Tilt } from './tilt.ts';
 import { LongPath } from './arc.ts';
@@ -566,8 +566,10 @@ export class CameraRig {
   get targetRoom(): Readonly<Room> { return this.to.room.w > 1 ? this.to.room : { x: 0, y: 0, w: this.width, h: this.height }; }
 
   /** Fly to a shot (and a room) in one straight move. Called again mid-flight, the new move starts from where the camera is now. */
-  goTo(shot: ShotName | Shot, room: Room, now: number, msIn?: number, keepHand = false, ease: ((k: number) => number) | null = null): void {
+  goTo(shot: ShotName | Shot, roomIn: Room, now: number, msIn?: number, keepHand = false, ease: ((k: number) => number) | null = null): void {
     let s = typeof shot === 'string' ? SHOTS[shot] : shot;
+    // (a sideways phone's glass: the stations the shot keeps are cleared of it, room.ts glassRoom)
+    const room = this.glassed(roomIn, s);
     if (!keepHand) this.followAt = null;   // a new shot ends a follow (the caller that wants one asks again after it)
     // The first shot with a real room is where the camera starts, not somewhere it flies to: until then it has no pose worth showing (the constructor's
     // title shot filling a canvas that has no size yet), so it is put there at once and nothing is drawn before. (Mohammad, 19 Nov: the figure started at the
@@ -700,7 +702,10 @@ export class CameraRig {
   }
 
   /** The cards changed room (a card opened, the phone turned): move the room alone, same curve; the hand's zoom and the viewer's turn stay (cards opening keep both). `homeTurn`: a guided step brings the turn home with the move. */
-  setRoom(room: Room, now: number, ms?: number, homeTurn = false, refit = false, ease: ((k: number) => number) | null = null): void {
+  /** The room the camera frames `shot` in: the room the cards leave, cleared of a sideways phone's glass for the stations the shot keeps (room.ts glassRoom; Mohammad, 4 Dec, mock D). */
+  glassed(room: Room, shot: Shot = this.to.shot): Room { return glassRoom(shot, room, this.height, this.width); }
+  setRoom(roomIn: Room, now: number, ms?: number, homeTurn = false, refit = false, ease: ((k: number) => number) | null = null): void {
+    const room = this.glassed(roomIn);
     // a card opening in the middle of a dive keeps the dive's own time: it lands when it was going to, in the new room (not a fresh 950 ms from a standstill)
     // a move in flight whose room alone changes (a card opening or closing): the same move, the same clock and the same curve, with only its destination room swapped, so the picture never stops or restarts
     const scaleWas = { ...this.scaleNow };

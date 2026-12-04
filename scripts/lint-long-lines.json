@@ -63,7 +63,7 @@
  "src/scene/anatomy/placed-bounds.ts": 6,
  "src/scene/anatomy/placed-network.ts": 84,
  "src/scene/anatomy/source.ts": 2,
- "src/scene/api.ts": 10,
+ "src/scene/api.ts": 9,
  "src/scene/blood/chain.ts": 1,
  "src/scene/blood/chevron-glsl.ts": 19,
  "src/scene/blood/field.ts": 1,

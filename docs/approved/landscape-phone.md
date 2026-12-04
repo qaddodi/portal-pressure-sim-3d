@@ -27,3 +27,4 @@ A summary table or chart slide (`visual: 'table'`) no longer stands alone in the
 ## 4 Dec UI review (L-03, L-11)
 - The pill is centred on the figure's room (the column's edge plus the planner's 16 px gap), not on the key's reach; it had stood 3 px left of that middle.
 - The lens key standing on the pill is one keep-out box with it (plan.ts withKey), so nothing written on the figure stands under the key.
+- His pick 4 Dec "D. Nudge up" (review F-05): names on the figure never stand under the pill and key; the picture pans up about 30 px as needed (docs/approved/framing-rules.md, 4 Dec).

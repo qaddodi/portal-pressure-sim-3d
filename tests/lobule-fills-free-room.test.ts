@@ -55,12 +55,12 @@ test('on every screen, with the card up and tucked, the lobule fills the best fr
   assert.ok(checked >= 18);
 });
 
-test('a Mac beside a pair of cards: the lobule is 800 px wide, not 511 (the column was chosen for the body)', () => {
+test('a Mac beside a pair of cards: the lobule is over 760 px wide, not 511 (the column was chosen for the body; 4 % air since 4 Dec)', () => {
   const vp = SCREENS[4], needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
   const old = boundsPx(planLayout(vp, needs).free, vp), now = planLayout(vp, needs, 'words', 0, false, figureAspect('lobule', vp));
   const b = boundsPx(now.free, vp);
-  assert.ok(old.w / 2.24 * 2 < 520 && b.w / 2.24 * 2 > 780, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
-  assert.ok(b.h * 0.866 / 0.98 / 1 / now.free.h > 0.8, 'the hexagon is over 80 % of the free height');
+  assert.ok(old.w / 2.24 * 2 < 520 && b.w / 2.24 * 2 > 760, `hexagon ${(old.w / 1.12).toFixed(0)} -> ${(b.w / 1.12).toFixed(0)} px`);
+  assert.ok(b.h * 0.866 / 0.98 / 1 / now.free.h > 0.77, 'the hexagon is over 77 % of the free height');
 });
 
 test('every deck: each lobule slide and beat asks the planner for the lobule aspect (and only those)', async () => {
@@ -89,5 +89,15 @@ test('F7: the phone box only in a phone\'s room, upright or on its side, card up
     const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
     const room = planLayout(vp, needs, 'words', 0, dock, figureAspect(view, vp)).free, shot = lobuleShot('lobule:triad');
     assert.equal(halfFor(shot, room.w) === shot.halfNarrow, vp.name.startsWith('iPhone'), `${vp.name}${dock ? ' tucked' : ''} ${view}: a ${room.w.toFixed(0)} px room`);
+  }
+});
+
+// Mohammad, 4 Dec ("4 % air", review F-06): the whole lobule's corners and tract glow (1.12 R by 0.98 R) stand 2 % of the room or more inside its limiting side, never on its edge, on every screen.
+test('4 % air: the whole lobule\'s bounds fill 96 % of the room\'s limiting side, card up and tucked, every screen', () => {
+  for (const vp of SCREENS) for (const dock of [false, true]) {
+    const needs = [{ id: 'teach' as CardId, slot: 'words' as const, h: 300 }, { id: 'ladder' as CardId, slot: 'data' as const, h: 240 }];
+    const room = planLayout(vp, needs, 'words', 0, dock, figureAspect('lobule', vp)).free, b = boundsPx(room, vp);
+    const fill = Math.max(b.w / room.w, b.h / room.h);
+    assert.ok(Math.abs(fill - 0.96) < 0.002, `${vp.name}${dock ? ' tucked' : ''}: the bounds fill ${(fill * 100).toFixed(1)} % of the limiting side`);
   }
 });

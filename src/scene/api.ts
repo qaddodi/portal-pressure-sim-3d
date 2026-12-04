@@ -183,7 +183,10 @@ export const sceneApi = {
   /** Where the probe now up (the Doppler's gate, the FibroScan's tip) stands on the screen, CSS px; null with none. */
   testFocus(out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } | null { return cel.testFocus(out); },
   /** Whether the camera is already in (or on its way to) this room: a card that lands where its glide already sent the camera asks for nothing. */
-  roomIs(roomIn: Room): boolean { const room = splitMainRoom(roomIn), t = cel.rig.targetRoom; return Math.abs(t.x - room.x) < 0.5 && Math.abs(t.y - room.y) < 0.5 && Math.abs(t.w - room.w) < 0.5 && Math.abs(t.h - room.h) < 0.5; },
+  roomIs(roomIn: Room): boolean {
+    const room = cel.rig.glassed(splitMainRoom(roomIn)), t = cel.rig.targetRoom;
+    return Math.abs(t.x - room.x) < 0.5 && Math.abs(t.y - room.y) < 0.5 && Math.abs(t.w - room.w) < 0.5 && Math.abs(t.h - room.h) < 0.5;
+  },
   /** `refit`: the screen itself changed (a resize, the phone turned): the zoom is fitted again. Otherwise a room change only pans. */
   setRoom(roomIn: Room, ms?: number, homeTurn = false, refit = false, ease?: (k: number) => number): void {
     const room = splitSetRoom(roomIn, ms, ease);   // (the split orbit: the right half while a twin stands beside it)

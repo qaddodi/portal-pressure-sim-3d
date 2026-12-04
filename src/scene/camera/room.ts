@@ -5,7 +5,14 @@ import { FRAMING_TILT_RAD } from './tilt.ts';
 // by shifting the projection centre. The art is never squeezed and the camera never fights the cards.
 
 /** A rectangle in CSS pixels of the canvas: the free room the cards leave. */
-export interface Room { x: number; y: number; w: number; h: number }
+export interface Room {
+  x: number; y: number; w: number; h: number;
+  /** The glass over the figure's foot on a sideways phone (the pill and the lens key on it, ui/layout/plan.ts glassOf), screen px: a labelled station that would stand in it is cleared by
+   *  `glassRoom` (Mohammad, 4 Dec, mock D "Nudge up"). */
+  glass?: Glass;
+}
+/** Where no labelled station may stand: x0 to x1 across, below y0 (screen px). */
+export interface Glass { x0: number; x1: number; y0: number }
 
 /** Fraction of the room the subject may fill; the rest is breathing room. */
 export const FILL = 0.92;
@@ -89,4 +96,46 @@ export function effectiveDistance(
 /** The projection shift (pixels) that moves the picture's centre from the middle of the canvas to the middle of the room. */
 export function viewOffset(room: Room, width: number, height: number): { x: number; y: number } {
   return { x: width / 2 - (room.x + room.w / 2), y: height / 2 - (room.y + room.h / 2) };
+}
+
+/** Where a point stands on screen (px from the room's middle, y down) with the shot fitted at distance `d`: the pinhole projection, the point at its own depth. */
+function onScreen(shot: Aimed, p: readonly number[], perPx: number, d: number): { x: number; y: number } {
+  const yaw = shot.yaw ?? 0, pitch = shot.pitch ?? 0, cp = Math.cos(pitch), t = shot.target;
+  const ex = t[0] + Math.sin(yaw) * cp * d, ey = t[1] + Math.sin(pitch) * d, ez = t[2] + Math.cos(yaw) * cp * d;
+  const fx = (t[0] - ex) / d, fy = (t[1] - ey) / d, fz = (t[2] - ez) / d, rl = Math.hypot(fz, fx) || 1, rx = -fz / rl, rz = fx / rl;
+  const ux = -rz * fy, uy = rz * fx - rx * fz, uz = rx * fy;
+  const qx = p[0]! - ex, qy = p[1]! - ey, qz = (p[2] ?? KEEP_DEPTH) - ez;
+  const Z = qx * fx + qy * fy + qz * fz || 1e-9;
+  return { x: (perPx * (qx * rx + qz * rz)) / Z, y: -(perPx * (qx * ux + qy * uy + qz * uz)) / Z };
+}
+
+/** The most the picture pans up for the glass, as a share of the room's height (half: the aim never leaves the room). */
+const GLASS_PAN_MAX = 0.5;
+/**
+ * THE NUDGE (Mohammad, 4 Dec, mock D "Nudge up", /mnt/project-files/mocks/2026-12-04-sideways-glass/): on a phone on its side the pill and the lens key stand over the figure's foot, glass on the
+ * picture. A labelled station (a point the shot keeps) that would stand under that glass is cleared by panning the picture up, 1 px at a time and only as far as the lowest one needs, never so far
+ * that a station at the top comes within KEEP_PX of the room's top; only if that is not enough does the camera back off, in steps of 2 %, about the panned middle. The room is what moves: up by the
+ * pan, and smaller about its middle for a back-off, so the rig glides to it as to any room. A room with no glass, or a shot with no stations under it, is returned as it is.
+ */
+type GlassShot = Pick<Shot, 'r' | 'half' | 'halfNarrow' | 'target' | 'keep' | 'fill'> & Partial<Pick<Shot, 'yaw' | 'pitch'>>;
+export function glassRoom(shot: GlassShot, room: Room, viewportH: number, viewportW = Infinity): Room {
+  const g = room.glass;
+  if (!g || !shot.keep?.length || !(room.w > 1) || !(room.h > 1)) return room;
+  const perPx = viewportH / (2 * Math.tan((FOV * Math.PI) / 360));
+  const at = (r: Room) => {
+    const d = effectiveDistance(shot, r, viewportH, viewportW), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    return shot.keep!.map((p) => { const o = onScreen(shot, p, perPx, d); return { x: cx + o.x, y: cy + o.y }; });
+  };
+  const under = (r: Room) => at(r).some((p) => p.y > g.y0 && p.x > g.x0 && p.x < g.x1);
+  if (!under(room)) return room;
+  // (the pan: up one pixel at a time while a station is under the glass and every station keeps KEEP_PX below the top; then, if one still is, a 2 % back-off about the middle and the pan
+  //  again from there, so the back-off is the least the two together need)
+  const top = room.y + KEEP_PX, lowest = room.y + room.h / 2 - room.h * GLASS_PAN_MAX, up1 = (r: Room): Room => ({ ...r, y: r.y - 1 });
+  const pan = (r: Room): Room => { while (under(r) && r.y + r.h / 2 > lowest && at(up1(r)).every((p) => p.y >= top)) r = up1(r); return r; };
+  let out = pan(room);
+  for (let i = 0; i < 70 && under(out); i++) {
+    const cx = out.x + out.w / 2, cy = out.y + out.h / 2, w = out.w / 1.02, h = out.h / 1.02;
+    out = pan({ ...out, x: cx - w / 2, y: cy - h / 2, w, h });
+  }
+  return out;
 }

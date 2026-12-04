@@ -289,7 +289,7 @@ export function planLayout(
     bounds = { x: safe.left, y: safe.top, w: vp.w - safe.left - safe.right, h: vp.h - safe.top - safe.bottom };
     if (sideways) bar = sideBar(vp);
     return { device, layout, sideways, cards: placed, strip: null, shut: false, docked: false, tucked: null, scrolled: false, scrollDy: 0,
-      free: sideways ? largestFreeRect(bounds, placed.map((q) => q.rect), GAP, aspect) : bounds,
+      free: sideways ? glassOf(largestFreeRect(bounds, placed.map((q) => q.rect), GAP, aspect), withKey(bar.rect, vp, keyReach, keyOn)) : bounds,
       overflow: words!.h > c.maxH + 0.5 ? [words!.id] : [], maxH, short: false, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
   } else if (sideways) {
     // One card column at the left (docs/approved/landscape-phone.md, Mohammad 23 Nov: "yes, good. let's do it"): the words centred top to bottom, the instrument under it and bleeding off the foot; the reader's swipe
@@ -401,8 +401,19 @@ export function planLayout(
   const need = (p: Placed) => needs.find((n) => n.slot === p.slot)?.h ?? p.rect.h;
   const overflow = placed.filter((p) => need(p) > maxH[p.slot] + 0.5).map((p) => p.id);
   return { device, layout, sideways, cards: placed, strip, shut: false, docked, tucked, scrolled, scrollDy,
-    free: largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
+    free: sideways
+      ? glassOf(largestFreeRect(bounds, blockers, GAP, aspect), withKey(bar.rect, vp, keyReach, keyOn))
+      : largestFreeRect(bounds, blockers, layout === 'stack' || layout === 'tab' ? 4 : GAP, aspect),
     overflow, maxH, short, bar, pillKey: withKey(bar.rect, vp, keyReach, keyOn) };
+}
+
+/** How far above the pill and its key a labelled station stands at least, and how far either side of them the glass reaches, px (the approved mock's numbers). */
+export const GLASS_AIR = { above: 16, side: 40 } as const;
+/** A sideways phone's room with its glass (Mohammad, 4 Dec, mock D "Nudge up", /mnt/project-files/mocks/2026-12-04-sideways-glass/; camera/room.ts glassRoom): the pill and the lens key
+ *  on it (`pillKey`) stand over the figure's foot, glass on the picture (docs/approved/landscape-phone.md: the figure keeps the screen's whole height beside the column), so the room stays whole
+ *  and the camera pans the picture up only as far as a labelled station under them needs. */
+function glassOf(free: Rect, pk: Rect): Rect & { glass: { x0: number; x1: number; y0: number } } {
+  return { ...free, glass: { x0: pk.x - GLASS_AIR.side, x1: pk.x + pk.w + GLASS_AIR.side, y0: pk.y - GLASS_AIR.above } };
 }
 /** The pill with the lens key's reach to its left (a wide screen), or the key standing on it (a sideways phone);
  *  on a phone or an upright iPad the key stands in the words card and the pill alone is the box. */
