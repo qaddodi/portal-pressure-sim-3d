@@ -24,7 +24,7 @@ const ASKED_ON_VESSEL_MAX = 60;
 // 3 Dec: an organ's name may take a small nudge along its own organ off each of its places (solver REGION_NUDGES) before it lies on a line: 621 to 185 over 834 figures.
 // 4 Dec: a figure the stop before drew to the pixel (a split part, a beat that moves nothing) counts its organ names once: 186 to 87 over 836 (the split of Tips candidacy's heart slide had
 // repeated the one stomach name on a line, 185 to 186, with no placement changed).
-const ORGAN_ON_VESSEL_PER_SLIDE = 90 / 836;   // 87 / 836 until 4 Dec: every slide names its key reading's station (his pick "Yes, name it"), and on the phone the right atrium's name now stands where the heart's name stood on albumin#12, carvedilol#8 and landmark-trials#6 and #9, so the heart's name meets a line there; hyperdynamic#7 and stiffness#15 stopped meeting one: net +3. 185 / 834 counting repeats; 602 / 846 before; 630 / 898 until the 2 Dec review retired two talks and six slides (tests/retired-2d.ts): the count fell 632 to 602, the figures 902 to 846, and the slides that left had fewer names on a line than most. 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
+const ORGAN_ON_VESSEL_PER_SLIDE = 87 / 836;   // 185 / 834 counting repeats; 602 / 846 before; 630 / 898 until the 2 Dec review retired two talks and six slides (tests/retired-2d.ts): the count fell 632 to 602, the figures 902 to 846, and the slides that left had fewer names on a line than most. 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
 
 interface Sweep { slides: number; labels: number; twice: string[]; nowhere: string[]; problems: string[]; askedOn: string[]; organOn: number; unasked: string[]; mixed: string[]; noLeader: string[] }
 
@@ -41,8 +41,8 @@ function sweep(unit?: string): Sweep {
         const at = `${id}#${i} ${sc}`;
         const out = f.ctl.out.filter((d) => (d.kind === 'station') && !d.ghost && d.alpha > 0.5);
         const boxes = out.map((d) => ({ d, b: { x0: d.x, y0: d.y, x1: d.x + d.w, y1: d.y + d.h } }));
-        // (a figure the stop before already drew to the pixel on this screen, as a split part repeats its slide's figure, is the same placement: its organ names are counted once)
-        const sig = `${f.lines.length}|${out.map((d) => `${d.id}@${Math.round(d.x)},${Math.round(d.y)}`).join(';')}`, again = seen.get(`${id} ${sc}`) === sig;
+        // (a figure the stop before already drew to the pixel on this screen, as a split part repeats its slide's figure, is the same placement: its organ names are counted once. The signature is the organ names' own places: a station label the next slide adds (4 Dec, key stations named) leaves them where they stood and counted them again)
+        const sig = `${f.lines.length}|${out.filter((d) => isOrgan(d.id)).map((d) => `${d.id}@${Math.round(d.x)},${Math.round(d.y)}`).join(';')}`, again = seen.get(`${id} ${sc}`) === sig;
         seen.set(`${id} ${sc}`, sig);
         let withUnit = 0, bare = 0;
         const shown = f.shown;
