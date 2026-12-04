@@ -27,7 +27,11 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 | danger | the warning colour as a fill | a step that cannot be undone | never beside a primary |
 
 - **One height:** `--hit`, 36 px with a mouse, 44 px on touch, visible (no invisible ring). **One radius:** `--r-control`, 6 px, the icon buttons' corner, for every kind, text buttons included (his pick on the card "Which corner does a button take?", 4 Dec 2026: "6 px"; it was `--r-inner`, 10 px, rejected; the Seg's track and a field keep `--r-inner`). **One type:** Inter 600 at the body size.
-- **Moves:** colour and a small press scale on the shared tokens; nothing pops.
+- **Moves:** colour and a small press scale on the shared tokens; nothing pops. The press scale is one token, `--press` (.97), on every button that sinks; under Reduce Motion one rule
+  (`a11y/reduced.css`) drops every press scale, and every kind still answers a press in colour outside the hover query, so a finger sees it (4 Dec UI review K-08, K-09).
+  A disabled button dims by one token, `--dim-off` (.45), on every surface (it was .35, .4, .45 or .5 by surface); the Seg's own dim stays as it is. `tests/button-states.test.ts`.
+- **Corners in cards and menus** (4 Dec UI review K-18): the slide's compare buttons (`.pz-abb`), the build row's Copy, Reset, Treat's procedure and fluid tiles, a change row's go and the Enlarge
+  key take `--r-control`. Bars, the case bar and the One Play keys keep theirs ("Bars are unchanged", one-play.md) until he rules on the bar corners.
 - **A choice is not a button:** words told by weight, or the one raised control of two to four parts, `Seg` (the Tests tab strip's track and lifted part). The
   compare chips of a slide stay chips and are never an action.
 - **The close is the X** (`CloseX`, `surface/parts.tsx`); no surface says "Done" beside it.
@@ -82,5 +86,5 @@ anywhere else.
 
 ## Still to move onto it
 
-The stent card's Done, the remaining hand-drawn buttons the lint rule raw-button counts (its allowance
+The remaining hand-drawn buttons the lint rule raw-button counts (its allowance
 falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).

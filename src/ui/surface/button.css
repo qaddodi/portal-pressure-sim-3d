@@ -10,19 +10,21 @@
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease),
     border-color var(--d-small) var(--ease), opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 .ui-b .ui-b-ic { flex: none; width: 16px; height: 16px; }
-.ui-b:not(:disabled):active { scale: .97; }
-/* (the press scale is a move: under Reduce Motion it is not drawn at all, rather than snapping, as .ib's; 3 Dec review 06 B-26) */
-@media (prefers-reduced-motion: reduce) { .ui-b:not(:disabled):active { scale: none; } }
+.ui-b:not(:disabled):active { scale: var(--press); }
+/* (the press scale is a move: under Reduce Motion it is not drawn at all, rather than snapping: a11y/reduced.css drops every press scale in one rule; 3 Dec review 06 B-26) */
 .ui-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.ui-b:disabled { opacity: .45; cursor: default; }
+.ui-b:disabled { opacity: var(--dim-off); cursor: default; }
 .ui-b-wide { flex: 1 1 0; }
 
 /* primary: the ink, its words in the card's colour (look B) */
 .ui-b-primary { background: var(--text); color: var(--surface); }
 @media (hover: hover) { .ui-b.ui-b-primary:not(:disabled):hover { background: color-mix(in srgb, var(--text) 84%, var(--surface)); } }
+/* (a press shows in colour on every kind, outside the hover query: on touch, and under Reduce Motion where the scale is not drawn, the colour is the press; 4 Dec UI review K-08) */
+.ui-b.ui-b-primary:not(:disabled):active { background: color-mix(in srgb, var(--text) 84%, var(--surface)); }
 /* secondary: the raised fill with a hairline */
 .ui-b-secondary { background: var(--surface-2); border-color: var(--edge); }
 @media (hover: hover) { .ui-b.ui-b-secondary:not(:disabled):hover { background: var(--surface-3); } }
+.ui-b.ui-b-secondary:not(:disabled):active { background: var(--surface-3); }
 /* text: accent words; the box shows on hover and press */
 .ui-b-text { padding: 0 8px; color: var(--accent); }
 .ui-b-text.ui-b-quiet { color: var(--text-2); }
@@ -40,6 +42,7 @@
 /* danger: a step that cannot be undone */
 .ui-b-danger { background: var(--danger); color: var(--on-danger, var(--surface)); }
 @media (hover: hover) { .ui-b.ui-b-danger:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); } }
+.ui-b.ui-b-danger:not(:disabled):active { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
 
 /* the action row: at the right on a wide surface; in a column 400 px or narrower (a side card, a phone) its buttons share the width */
 .ui-actions { container-type: inline-size; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }

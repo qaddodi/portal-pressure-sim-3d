@@ -28,7 +28,7 @@
 .dop-tint { position: relative; display: inline-flex; align-items: center; gap: var(--sp-1); height: var(--hit); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
   color: var(--text-3); font: 500 var(--dop-cap) var(--font-ui); white-space: nowrap; cursor: pointer; transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
 .dop-tint[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-.dop-tint:disabled { opacity: .4; cursor: default; }
+.dop-tint:disabled { opacity: var(--dim-off); cursor: default; }
 .dop-btns > .dop-inv { width: var(--hit); height: var(--hit); justify-content: center; }
 .dop-inv > i { font-style: normal; font-size: 1.25em; line-height: 1; }
 .dop-inv > .dop-lbl { display: none; }

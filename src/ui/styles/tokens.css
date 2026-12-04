@@ -86,6 +86,9 @@
   --shadow-raised: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline);
   /* shape: three radii by hierarchy, and a pill for chips */
   --r-control: 6px; --r-inner: 10px; --r-card: 16px; --r-pill: 999px;
+  /* a button's press and its off state, one of each for every button (docs/approved/buttons.md "Moves"; 4 Dec UI review K-08, K-09):
+     the press scale (dropped under Reduce Motion, a11y/reduced.css) and the dim of a disabled button */
+  --press: .97; --dim-off: .45;
   /* type: five sizes for the interface (12 small labels · 14 body and buttons · 16 titles · 20 key
      numbers · 28 big readouts), and two display sizes for the Home and presenter titles only.
      Weights: 400 · 500 · 600. Small labels are sentence case, never spaced capitals.

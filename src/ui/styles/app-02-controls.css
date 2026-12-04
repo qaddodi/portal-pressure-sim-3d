@@ -5,7 +5,7 @@
   background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
 }
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
-.ib:disabled { opacity: .35; cursor: default; background: transparent; }
+.ib:disabled { opacity: var(--dim-off); cursor: default; background: transparent; }
 .ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 .ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; font-size: inherit; cursor: pointer; }
@@ -43,12 +43,11 @@
 }
 /* A press sinks the control a touch and lets it go on the same step (--d-flip), on a mouse and under a finger alike. The scale
    property, not transform, so it composes with any positioning transform; nothing on the figure moves. */
-.ib:not(:disabled):active { scale: .92; --hv-bg: var(--surface-3); color: var(--text); } .ib:not(:disabled):active::before { opacity: 1 }
+.ib:not(:disabled):active { scale: var(--press); --hv-bg: var(--surface-3); color: var(--text); } .ib:not(:disabled):active::before { opacity: 1 }
 .ib[aria-pressed="true"]:not(:disabled):active { background: var(--accent-soft); color: var(--accent); }
 .seg button:not([aria-pressed="true"]):not([aria-selected="true"]):active { background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); }
 .menu-item:active { --hv-bg: var(--surface-3); } .menu-item:active::before { opacity: 1 }
-.nb-tab:active { scale: .97; }   /* (the press every other button takes, menu recs C12) */
-@media (prefers-reduced-motion: reduce) { .ib:active, .nb-tab:active { scale: none; } }
+.nb-tab:active { scale: var(--press); }   /* (the press every other button takes, menu recs C12) */
 /* Press and hover for the rest of the controls (?pressfx=0 leaves it all off; main.js sets html.press-fx). Before, the bar and dock
    buttons, the menu's own rows and most chips changed colour the instant a mouse reached them, and many had no press at all, so a
    finger on an iPad or iPhone (which has no hover) saw nothing. Now each one eases its tint on --d-flip, and a press gives the
@@ -155,7 +154,7 @@
 .ac-info p { margin: 0; padding: 4px 0 2px; font-size: var(--t-cap); line-height: 1.4; color: var(--text-2); }
 .info-open > .ac-info { grid-template-rows: 1fr; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ac-info { transition: none; } }
-.reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: var(--r-control); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .ctl.changed .reset-btn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 /* (The info button's invisible ring reaches 14 px, over the left 10 px of Reset, so a tap on Reset's left half opened the explanation: Reset starts clear of the ring and has a ring of its own.) */
@@ -196,7 +195,7 @@ input[type=range]:active::-moz-range-thumb, input[type=range].held::-moz-range-t
   input[type=range]::-webkit-slider-thumb { transition: none; }
   input[type=range]::-moz-range-thumb { transition: none; }
 }
-input[type=range]:disabled { cursor: not-allowed; opacity: .45; }
+input[type=range]:disabled { cursor: not-allowed; opacity: var(--dim-off); }
 input[type=range]:focus-visible { outline: none; }
 input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 2px var(--focus); }
 input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 2px var(--focus); }
@@ -216,7 +215,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .drug[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
 .drug[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); }
 .drug[aria-pressed="true"] .dot :is(svg, .ic) { opacity: 1; }
-.drug:disabled { opacity: .45; cursor: not-allowed; }
+.drug:disabled { opacity: var(--dim-off); cursor: not-allowed; }
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--surface-2); color: var(--text-2); }
 .pill.rev { background: color-mix(in srgb, var(--flow-reversed) 14%, transparent); color: var(--flow-reversed-ink); }
 .pill.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: color-mix(in srgb, var(--ok) 80%, var(--text)); }
@@ -265,7 +264,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-item.menu-static::before { display: none; }
 .build-row .bt-text { flex: 1; min-width: 0; }
 .build-row .bt-acts { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
-.build-row .bt-act { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; padding: 0 8px; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }
+.build-row .bt-act { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; min-width: 32px; padding: 0 8px; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--d-flip) var(--ease), color var(--d-flip) var(--ease); }
 .build-row .bt-act :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; }
 .build-row .bt-act:active { background: var(--surface-3); }
 @media (hover: hover) { .build-row .bt-act:hover { background: var(--surface-2); } }

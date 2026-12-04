@@ -13,6 +13,7 @@ import { useBig } from './store.ts';
 import { liveReading } from './view.ts';
 import { chartRecord } from '../record/index.ts';
 import { BT } from './words.ts';
+import { Icon } from '../shell/icons.tsx';
 import { useLookId } from '../charts/Chart.tsx';
 
 function Spark({ s, m, off }: { s: Series; m: Measure; off: boolean }) {
@@ -65,7 +66,7 @@ export function Chooser({ data }: { data: Data }) {
               const v = liveReading(chartRecord, chartRecord.visits(), m.id, data.series[m.id], data.full[1], { hvpgTo: data.stentAt ?? data.stentDay }, data.now), off = !on[m.id];
               return (
                 <button key={m.id} type="button" className="bt-row" aria-pressed={!off} data-off={off || undefined} style={off ? undefined : { color: css(m) }} onClick={() => toggle(m.id)}>
-                  <span className="bt-tick" aria-hidden="true" />
+                  <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                   <span className="bt-name">{nameAt(m, data.full[1], data.stentAt ?? data.stentDay, false)}</span>
                   <Spark s={data.series[m.id]!} m={m} off={off} />
                   <span className="bt-val">{v == null ? '—' : (m.row ?? m.words)(v)}</span>

@@ -17,6 +17,7 @@
 ### "1.8 stroke" on screen (option A)
 - The 1.8 is grid units on the 24 grid, as the sheet was drawn: it scales with the icon. Icons stand only at 16 px (`--ic-s`, a 1.2 px line, beside text), 20 px (`--ic-m`, 1.5 px, buttons and bars) and 24 px (`--ic-l`, 1.8 px, touch). Ticks inside dots stay 12 px (`--ic-mark`).
 - Moved to the ladder: every 18 px icon to 20 (case bar, card flip, card bar, menu Back, deck settings, step rail, action card buttons, every icon Button); 15 and 14 px to 16 (stop card shot line and Pull up, Enlarge card, Doppler sweep, stent summary).
+- 4 Dec UI review K-20: the row check (`.rw-check`) is 20, the action card's chevron (`.ac-chev`) 16 everywhere it stands, and the Chart's tick circle draws the family's `check` at the mark size (12) where it was a rotated border. `tests/button-states.test.ts` fails any icon a stylesheet sizes off 12/16/20/24.
 - Rejected: B, a true 1.8 px line at every size (small icons turn heavier than their text); C, leave the seven sizes.
 
 ### Glyphs (cards 1 to 19)
