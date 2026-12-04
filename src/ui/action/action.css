@@ -96,7 +96,7 @@
 .ac-card [data-key]::after { display: none; }   /* (2D hides the number-key mark under .action-card; this card is .ac-card, so the global `[data-key]::after` printed the id, "o:liver") */
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform-origin: 0 50%; }
-.ac-toggle { padding: 0; border: 0; background: none; text-align: left; } .ac-toggle .ctl-top { height: 18px; }
+.ac-toggle { padding: 0; border: 0; background: none; text-align: left; } .ac-toggle .ctl-top { height: var(--hit); }
 /* A two-way (or three-way) choice is told by weight, not by a pill (layout M1, owner 22 Nov 2026; docs/HUMANIZED-DESIGN.md): plain words, the chosen one heavier and darker, the others quiet. The heavy word's width is kept
    by both (data-t), so choosing moves nothing. The same look serves the stent editor's choice (stent/stent-editor.css) and the stent chart's switch (charts/stent/stent.css). */
 .ac-seg { display: flex; flex-wrap: wrap; gap: 0 16px; }

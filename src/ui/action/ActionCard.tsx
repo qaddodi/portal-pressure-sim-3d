@@ -80,7 +80,7 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
     case 'toggle':
       return (
         <button type="button" className="ac-c ac-toggle" role="switch" aria-checked={!!vs.on} aria-label={v.label ?? ''} onClick={() => updateParams((p) => { v.set(p, !vs.on); return p; }, { label: `${v.hist || v.label} ${vs.on ? 'off' : 'on'}` })}>
-          <span className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{v.short || v.label}</span><Switch on={!!vs.on} size="s" className="ac-sw" /></span>
+          <span className="ctl-top">{v.icon && <OrderIcon n={v.icon} className="ac-ic" />}<span className="ctl-name">{v.short || v.label}</span><Switch on={!!vs.on} className="ac-sw" /></span>
         </button>
       );
     case 'seg':

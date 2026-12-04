@@ -99,7 +99,7 @@ function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
         {mine.map((a) => <Row key={`mine:${a.label}`} a={a} undo />)}
       </div>
       <Fade as="p" axis="y" className="fd-empty" on={mine.length === 0}><b>{L.nothing[0]}</b>{L.nothing[1]}</Fade>
-      <Fade as="button" axis="y" type="button" className="link chg-clear" on={mine.length > 0} onClick={clearAll}>{L.clear}</Fade>
+      <Fade as="button" axis="y" type="button" className="link chg-clear" on={mine.length > 0} onClick={clearAll}><span className="chg-clear-w">{L.clear}</span></Fade>
     </>
   );
 }

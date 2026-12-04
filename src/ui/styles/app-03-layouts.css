@@ -220,7 +220,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); }
 .ac-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ac-toggle .ctl-top { height: 18px; }
+.ac-toggle .ctl-top { height: var(--hit); }   /* (the switch row is --hit tall with the normal Switch: 4 Dec UI review K-02) */
 .ac-seg button { padding: 4px 8px; font-size: var(--t-cap); }
 .ac-seg.small button { padding: 4px 8px; font-size: var(--t-cap); }
 /* The actions: the app's icon and one word, in the accent; taking a device out (Remove) in red at the right. */
@@ -444,7 +444,7 @@ button.finding { cursor: pointer; }
 /* Drugs: a plain two-column list, name on the left and a check on the right when it runs; no chips with a radio circle
    (design giveaway DG5, 17 Oct). Three rows, as the chips were, so the Treat card keeps its height. */
 .order-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-.order-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 38px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; cursor: pointer; text-align: left; font: 500 var(--t-body) var(--font-ui); color: var(--text-2); }   /* (the weight is set at once: a weight ease re-laid the chip's words every frame, Holding 120 Hz §3.11) */
+.order-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: var(--hit); padding: 0 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; cursor: pointer; text-align: left; font: 500 var(--t-body) var(--font-ui); color: var(--text-2); }   /* (the weight is set at once: a weight ease re-laid the chip's words every frame, Holding 120 Hz §3.11) */
 /* (The brighter colour is a copy of the words in var(--text) laid over them (.oc-t::before, from data-t) and faded in by its opacity, which
    the compositor eases; an eased text colour repainted the chip every frame, Holding 120 Hz.) */
 .order-chip .oc-t { min-width: 0; position: relative; }
@@ -471,7 +471,7 @@ button.finding { cursor: pointer; }
   .treat-pane > .order-grid.three .order-btn { align-items: center; padding: 6px 10px; }
   .treat-pane > .order-grid.three .ob-t { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 }
-.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
+.order-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 6px 8px; border-radius: var(--r-control); border: 1px solid var(--border); background: var(--surface); cursor: pointer; text-align: left; color: var(--text); transition: scale var(--d-flip) var(--ease); }
 @media (hover: hover) { .order-btn:not(:disabled) { --hv-bg: var(--surface-2); --hv-bd: var(--accent-line); --hv-bw: 1px; } .order-btn:hover:not(:disabled)::before { opacity: 1 } }
 .order-btn:active:not(:disabled) { scale: var(--press); }
 .order-btn[aria-pressed="true"], .order-btn[data-on], .order-btn[data-given] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }

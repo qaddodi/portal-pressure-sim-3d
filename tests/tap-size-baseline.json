@@ -97,19 +97,9 @@
   "ipad": 16.5,
   "mouse": 8.5
  },
- ".bt-strip": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
  ".build-row .bt-act": {
   "phone": 4,
   "ipad": 4,
-  "mouse": 4
- },
- ".chg .chg-go": {
-  "phone": 12,
-  "ipad": 12,
   "mouse": 4
  },
  ".chg-clear": {
@@ -130,15 +120,6 @@
  ".cmap .zoom-pill .stage-rotate.ib": {
   "phone": 4,
   "ipad": 4
- },
- ".cs-grab": {
-  "phone": 22,
-  "ipad": 22,
-  "mouse": 14
- },
- ".cs-pull": {
-  "phone": 8,
-  "ipad": 8
  },
  ".deck-ui.pz .dk-card.pz-case": {
   "phone": 24.5,
@@ -315,18 +296,6 @@
   "ipad": 26.5,
   "mouse": 18.5
  },
- ".order-btn": {
-  "phone": 8,
-  "ipad": 8
- },
- ".order-chip": {
-  "phone": 6,
-  "ipad": 6
- },
- ".order-grid.three .order-btn": {
-  "phone": 8,
-  "ipad": 8
- },
  ".pal-btn": {
   "phone": 10,
   "ipad": 10
@@ -339,10 +308,6 @@
  ".pz .pz-table.dk-pztable thead tr.th-st th.num": {
   "phone": 6,
   "ipad": 6
- },
- ".pz-abb": {
-  "phone": 4,
-  "ipad": 4
  },
  ".pz-bar.pzb-pill .pzb-n": {
   "phone": 26.5,
@@ -404,24 +369,10 @@
   "ipad": 20.2,
   "mouse": 12.2
  },
- ".pz.low .pz-abb": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
- },
- ".pz.pz .pz-ab[data-tight] > .pz-abb": {
-  "phone": 4,
-  "ipad": 4
- },
  ".pz.pz-wide .pz-lip": {
   "phone": 20,
   "ipad": 20,
   "mouse": 12
- },
- ".pz.stack .pz-abb": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
  },
  ".pz.stack .pz-bar > :is(.ib, button.pzb-n": {
   "phone": 24.5,
@@ -461,11 +412,6 @@
  ".sh-toast": {
   "phone": 4.5,
   "ipad": 4.5
- },
- ".sh-toast-act": {
-  "phone": 10,
-  "ipad": 10,
-  "mouse": 2
  },
  ".stage-fit": {
   "mouse": 4
@@ -570,10 +516,6 @@
  ".transport .play": {
   "phone": 4,
   "ipad": 4
- },
- ".treat-pane > .order-grid.three .order-btn": {
-  "phone": 8,
-  "ipad": 8
  },
  ".um-g li > .um-li-in > .um-info": {
   "phone": 8,

@@ -161,10 +161,7 @@
   .reset-btn { width: var(--hit); height: var(--hit); margin: calc(var(--sp-1) * 2.25 - var(--hit) / 2); }   /* (half its 18 px glyph box less half the box) */
   @media (hover: hover) { .reset-btn:hover { background: var(--hairline); } }
 }
-@media (pointer: coarse) {
-  .reset-btn { margin-left: 10px; }
-  .reset-btn::before { content: ''; position: absolute; inset: -13px -10px -13px -4px; }
-}
+/* (on touch it is a --hit box with a 24 px glyph: styles/tap-size.css; no ring, 4 Dec UI review K-23) */
 /* Every slider is the data tiles' scale bar made draggable (Mohammad's pick B, 17 Oct): the same 6 px track, a solid dot for
    now and, on a slide's what-if, a ring where the slide started. The wrapper draws the track and the fill from --p (0 to 1, set
    with the value) and the input on top keeps a clear track, so the drawing and the thumb line up: the thumb's centre runs

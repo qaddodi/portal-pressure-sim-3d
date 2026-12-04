@@ -134,6 +134,6 @@ test('the feedback draft lists recent errors only when there are some; the note 
   assert.match(feedbackBase({ ...c, errors: '[x] boom' }), /Recent errors:\n\[x\] boom$/);
   assert.equal(typeof faultsText, 'function');
   const note = readFileSync('src/ui/shell/ErrorNote.tsx', 'utf8');
-  assert.match(note, /email \? <button[^]*?>\{ERROR_NOTE\.send\}/);
+  assert.match(note, /email \? <Button[^]*?>\{ERROR_NOTE\.send\}/);
   assert.match(readFileSync('src/ui/shell/send-feedback.ts', 'utf8'), /errors: faultsText\(DRAFT_ERRORS\)/);
 });

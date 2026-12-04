@@ -142,6 +142,9 @@
     #boot .boot-msg .boot-det { display: block; margin: 0 0 10px; padding: 0; border: 0; background: none; color: var(--bt3); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
     #boot .boot-msg a { display: inline-block; margin: 4px 8px 0 0; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); border-color: color-mix(in srgb, var(--bt) 22%, transparent); color: inherit; text-decoration: none; }
     #boot .boot-msg button { margin: 4px 8px 0 0; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); border-color: color-mix(in srgb, var(--bt) 22%, transparent); background: rgba(0,0,0,.05); background: color-mix(in srgb, var(--bt) 7%, transparent); color: inherit; font: inherit; cursor: pointer; }
+    /* (each of the note's actions is a full tap: 36 px with a mouse, 44 on touch, the 6 px corner, as the app's Button; 4 Dec UI review E-07) */
+    #boot .boot-msg :is(a, button, .boot-det) { box-sizing: border-box; min-height: 36px; display: inline-flex; align-items: center; vertical-align: middle; } #boot .boot-msg :is(a, button) { border-radius: 6px; } #boot .boot-msg .boot-det { display: flex; }
+    @media (pointer: coarse) { #boot .boot-msg :is(a, button, .boot-det) { min-height: 44px; } }
     @keyframes boot-creep { to { transform: scaleX(.3); } }
     @keyframes boot-det-in { from { opacity: 0; } }
     @keyframes boot-bar-in { to { opacity: 1; } }

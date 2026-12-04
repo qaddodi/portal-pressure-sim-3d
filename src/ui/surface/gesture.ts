@@ -123,8 +123,8 @@ export function trackKey(key: string, shift = false): TrackKey {
 export const GROW_STEPS = 10;
 /** A slider's − and + (tap its value, owner's pick A, 2 Dec 2026) fold back into the track after this long untouched (ms). */
 export const STEPPER_IDLE_MS = 4000;
-/** How far either side of a drawn grip a press takes it (px): half the tap size, so a finger has 44 px and a mouse 24. */
-export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 12 : 22);
+/** How far either side of a drawn grip a press takes it (px): half the tap size (--hit), so a finger has 44 px and a mouse 36 (4 Dec UI review K-17). */
+export const gripReach = (pointerType: string | undefined): number => (pointerType === 'mouse' ? 18 : 22);
 
 /** Where a finger at `x` puts a slider (07 interactions I-05, 3 Dec: the whole 44 px row is the slider's to press, docs/approved/sliders.md): the browser places the dot's
  *  centre from half the thumb's width (`thumb`, the CSS --tw) to the far end less half of it, so a finger maps back the same way, on a step and inside the range. */

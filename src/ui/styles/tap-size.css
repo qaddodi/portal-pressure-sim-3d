@@ -7,10 +7,9 @@
 /* The Mac top bar's tools stood at 34 px (the search button's height, the icon buttons' box): the mouse floor is 36. Looks are kept: the glyphs, the corners and the quiet fill stay, 2 px more room. */
 @media (pointer: fine) { :root .pal-btn, :root .top-right .ib, :root .top-right .pal-btn { min-width: var(--hit); min-height: var(--hit); } }
 @media (pointer: coarse) {
-  :root .instr-tab, :root .instr-tab[aria-selected="true"] { min-height: 44px; }
-  :root .reset-btn, :root .info-i { width: 44px; height: 44px; }
+  :root .instr-tab, :root .instr-tab[aria-selected="true"] { min-height: var(--hit); }
+  :root .reset-btn, :root .info-i { width: var(--hit); height: var(--hit); }
   :root .reset-btn { margin-left: 0; }
-  :root .reset-btn::before, :root .info-i::before { display: none; }
   :root .reset-btn :is(svg, .ic), :root .info-i :is(svg, .ic) { width: 24px; height: 24px; }
 }
 }

@@ -91,8 +91,6 @@
 .cmp-banner, .sh-waitcue, .sh-glnote { border-radius: var(--r-card); text-align: center; justify-content: center; }
 .sh-waitcue { background: var(--glass-tint); box-shadow: var(--glass-shadow); }   /* (the glass's fill without its blur: nothing blurs over the moving figure) */
 .sh-glnote { box-shadow: var(--glass-shadow); }
-.sh-glnote button, .sh-glnote .sh-glnote-alt { background: none; border: 0; border-radius: 0; padding-inline: 8px; min-height: 44px; color: var(--accent-ink, var(--accent)); font-weight: 600; }
-.sh-glnote .sh-glnote-alt { color: var(--text-2); font-weight: 500; }
 
 /* ── one colour per number (owner, 27 Nov 2026, L13): a number on the data card, in a tile or its header, wears its series colour (--vc, set from text/series-tone.ts), the one its chart, its words and the figure's label wear.
    Its rating is told by the rating's word and the bar, not by the number's colour. A reading with no series colour (no data-series) keeps its rating's ink. ── */

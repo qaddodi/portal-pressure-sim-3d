@@ -70,7 +70,8 @@ test('P2: the note is a rounded glass box (owner, 22 Nov): the one glass, --r-ca
   assert.match(rule, /\.sh-toast \{[^}]*text-align: center/);
   assert.match(rule, /\.sh-toast \{[^}]*justify-content: center/);
   assert.match(rule, /\.sh-toast-time \{[^}]*transform-origin: left center/);
-  assert.match(rule, /\.sh-toast-act \{[^}]*border: 0; background: transparent/);
+  // (its action is the text Button, no box at rest, --hit tall: 4 Dec UI review K-07)
+  assert.match(tsx, /<Button kind="text" className="sh-toast-act"/);
   assert.match(tsx, /scaleX\(0\)/);
   assert.match(tsx, /dismissToast\(\)/);
   // (Esc lets it go as one step of the page's Esc order, after the panels: keys/escape.ts)

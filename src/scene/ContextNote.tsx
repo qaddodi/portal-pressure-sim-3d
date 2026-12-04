@@ -2,6 +2,7 @@ import { useGlLoss } from './gl-loss.ts';
 import { useFileLoss } from './file-loss.ts';
 import { reloadKeepingState } from '../boot/reload.ts';
 import { FILE_LOSS, GL_LOSS } from './../ui/shell/words.ts';
+import { Button } from '../ui/surface/Button.tsx';
 import '../ui/shell/shell.css';
 
 /**
@@ -20,7 +21,7 @@ export function ContextNote() {
   return (
     <div className="sh-glnote" data-glass role="status" aria-live="polite" aria-hidden={!on} inert={!on} style={{ opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none' }}>
       <span>{words}</span>
-      {reload && <button type="button" onClick={() => { void reloadKeepingState(); }}>{GL_LOSS.reload}</button>}
+      {reload && <Button kind="text" onClick={() => { void reloadKeepingState(); }}>{GL_LOSS.reload}</Button>}
     </div>
   );
 }

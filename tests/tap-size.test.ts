@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { measure, under, shortSide, offenders, judgeTaps, lowered, DEVICES, TOUCH_MIN, MOUSE_MIN, type Control, type Size, type Shortfall } from './tap-size-helpers.ts';
+import { measure, under, shortSide, offenders, judgeTaps, lowered, tappableClasses, DEVICES, TOUCH_MIN, MOUSE_MIN, type Control, type Size, type Shortfall } from './tap-size-helpers.ts';
+import { stylesheets, parseCss } from './css-parse.ts';
 
 const BASELINE = new URL('./tap-size-baseline.json', import.meta.url);
 
@@ -47,7 +48,8 @@ test('tap sizes: the controls under 44 touch / 36 mouse may only be the ones in 
   const { fresh, worse, stale } = judgeTaps(now, baseline);
   assert.deepEqual(fresh, [], `a control under its floor that the baseline does not list: give it --hit (44 on touch, 36 with a mouse), or move it onto a control that has it; the baseline is frozen and never grows`);
   assert.deepEqual(worse, [], 'a control got shorter than the baseline allows');
-  if (stale.length) console.log(`tap sizes: ${stale.length} control(s) grew or went since the baseline was written: run TAP_UPDATE=1 node --test tests/tap-size.test.ts and commit tests/tap-size-baseline.json`);
+  // (a control that grew or went fails too, until the baseline is lowered in the same push: the list is always the truth; 4 Dec UI review K-23)
+  assert.deepEqual(stale, [], 'controls grew or went since the baseline was written: run TAP_UPDATE=1 node --test tests/tap-size.test.ts and commit tests/tap-size-baseline.json');
 });
 
 test('the tap-size ratchet judges: a new offender and a shorter one fail, a grown one is stale', () => {
@@ -60,4 +62,29 @@ test('the tap-size ratchet judges: a new offender and a shorter one fail, a grow
   const grown = judgeTaps(offenders([c('.a', 44), c('.c', 36)]), base);
   assert.deepEqual([grown.fresh, grown.worse, grown.stale], [[], [], ['.a']], 'a control that cleared its floor leaves the list');
   assert.deepEqual(lowered(offenders([c('.a', 42), c('.c', 36), c('.new', 30)]), base), { '.a': { phone: 2, ipad: 2 }, '.c': { phone: 8, ipad: 8 } }, 'lowered never adds and never raises');
+});
+
+// An invisible ring never counts (tap-size.md, HUMANIZED 3a; 4 Dec UI review K-23): no ::before or ::after on a control may reach past it, by a negative inset or side, or a
+// 44 px box laid over it. The only rings left are the bar keys his card on the bars decides (K-03, K-06): this list only shrinks.
+const BAR_RINGS = new Set([
+  '.app.thumb .vdock .readouts .rd-chart::after', '.zoom-pill .ib::after', '.zoom-pill .stage-fit::after', '.zoom-pill .stage-rotate::after', '.tl-split .ib.play::after',
+  '.vdock :is(.tl-ff, .tl-pin)::after', 'html.thumb-ui :is(.tl-split .ib.play, .tl-ff, .lens-btn)::after',
+]);
+test('no control wears an invisible ring: a ::before or ::after that reaches past it is not a tap size', () => {
+  const tap = tappableClasses();
+  const rings: string[] = [];
+  for (const [f, css] of stylesheets()) for (const r of parseCss(f, css)) for (const raw of r.sel.split(/,(?![^()]*\))/)) {
+    const sel = raw.trim(), m = /::?(?:before|after)$/.exec(sel);
+    if (!m) continue;
+    const last = sel.slice(0, m.index).split(/[\s>+~]+/).pop() ?? '';
+    if (![...last.matchAll(/\.([\w-]+)/g)].some((x) => tap.has(x[1]!))) continue;
+    const reach = r.decls.some((d) => (d.prop === 'inset' && /(^|\s)-\d/.test(d.value)) || (/^(width|height)$/.test(d.prop) && /max\(100%,\s*(44px|var\(--hit\))\)/.test(d.value)));
+    const empty = r.decls.some((d) => d.prop === 'content' && /^(''|"")$/.test(d.value));
+    if (reach && empty && !BAR_RINGS.has(sel)) rings.push(`${f}: ${sel}`);
+  }
+  assert.deepEqual(rings, [], 'make the control --hit itself (44 on touch, 36 with a mouse) instead of a ring');
+  // the rule's own cases: K-02's switch-row ring and K-10's old grab are what it catches
+  const seen = (css: string): boolean => parseCss('x.css', css).some((r) => r.decls.some((d) => d.prop === 'inset' && /-\d/.test(d.value)));
+  assert.ok(seen(".ac-toggle::before { content: ''; position: absolute; inset: -4px -2px; }"));
+  assert.ok(!seen(".ac-toggle::before { content: ''; position: absolute; inset: 0; }"));
 });

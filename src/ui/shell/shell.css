@@ -79,7 +79,8 @@
 .sh-toast[data-swap] > span { opacity: 0; }   /* a second note's words: the old fade out, then the new fade in (Toast.tsx) */
 .sh-toast[data-tone="bad"] b { color: var(--danger-ink); }   /* red only when it failed and you must act */
 .sh-toast-time { position: absolute; left: var(--r-card); right: var(--r-card); bottom: 0; height: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); transform-origin: left center; pointer-events: none; }
-.sh-toast-act { flex: none; font: inherit; font-weight: 600; color: var(--accent); min-height: 34px; margin: -8px 0; padding: 0 2px 0 12px; border: 0; background: transparent; cursor: pointer; white-space: nowrap; }
+/* (the action is the text Button at --hit, 4 Dec UI review K-07; its box hangs above and below the words' row, so the note keeps its height) */
+.sh-toast .sh-toast-act { min-height: var(--hit); font-size: inherit; margin: calc(var(--sp-1) * 4.5 - var(--hit) / 2) calc(var(--sp-1) * -1.5) calc(var(--sp-1) * 4.5 - var(--hit) / 2) var(--sp-1); }
 
 /* a Reset dialog (where it stands and how it comes and goes are the dialog shell's: surface/dialog.css) */
 .sh-dialog { padding: 22px; border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--surface);
@@ -162,10 +163,9 @@ html.thumb-ui:has(.sh-toast[data-on="true"]) .stage-credit { opacity: 0; pointer
 /* (Reduce Motion: the ring stands still; the place's fade stays, a fade is not travel: review A8-07) */
 @media (prefers-reduced-motion: reduce) { .sh-waitcue i { animation-play-state: paused; } }
 .sh-glnote { position: fixed; left: 50%; bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--safe-b)); translate: -50% 0; width: max-content; max-width: min(calc(100vw - 32px), 420px); margin: 0 0 var(--note-lift) var(--note-dx); max-inline-size: min(var(--note-w, 100vw), 420px); box-sizing: border-box; z-index: var(--z-chrome, 20); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 10px 16px; border-radius: var(--r-card); background: var(--glass-tint); box-shadow: var(--glass-shadow); border: 1px solid var(--edge); color: var(--text); font: 600 var(--t-body) / 1.2 var(--ui); transition: opacity var(--d-small) var(--ease-arrive); }
-.sh-glnote button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--t-body) / 1 var(--ui); cursor: pointer; }
+/* (a note's actions are text Buttons at --hit: Reload in the accent, the others quiet; 4 Dec UI review E-07) */
 /* (above the figure's note, so the two never overlap) */
 .sh-errnote { bottom: calc(var(--bot-occ, 0px) + var(--sheet-gap) + var(--sh-h) + var(--sheet-gap) + var(--safe-b)); }
-.sh-glnote .sh-glnote-alt { background: transparent; color: var(--accent); border: 1px solid var(--edge); }
 
 /* The stain pill (docs/approved/stain-pill.md, mock A) is a second view pill: `.nb-views.nb-stain` with a face and a `.seg` (#stainSeg), so its glass (glass.css), its gliding choice (seg-glide),
    its sheet-stepping and case rules and its button look (app-10-thumb-dock.css names both ids) are the view pill's own. Only what is the stain's own is here: where it stands, a tile before
