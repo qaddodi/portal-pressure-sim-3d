@@ -8,6 +8,7 @@ import { useLabels, type ProcCards } from './store.ts';
 import type { CalloutKind } from './cath-show.ts';
 import type { Tone } from './cath.ts';
 import { readFrame } from '../../ui/tests/slide/reads.ts';
+import { LS } from './type.ts';
 
 /** The 2D card record (proc-anim.js): key 'f' stands at the tip, 'w' ahead of it, 'g' is the IR gradient (at the tip), 's' the stack with its rows and its result. */
 interface Card { mid?: boolean; key?: string; at?: string; kicker?: string; text?: string; unit?: string; cls?: string; rows?: Card[]; calc?: Card }
@@ -61,6 +62,20 @@ export function resultAt(kind: string): number {
 }
 
 /**
+ * The measurements whose readings leave the figure before the catheter starts out (Mohammad, 4 Dec: "Once the HVPG measurement is done before the catheter starts withdrawing just remove the labels
+ * and leaders ... they're moving sliding with the catheter"). Their cards are wanted until `clearAt` and then fade to nothing (the cards' own fade, LS.CATH.MS.small, the same under Reduce Motion),
+ * gone before the catheter's way out begins (the spec's T.back), in the Tests, Measure and every talk slide (a talk's `keep` does not hold them).
+ */
+export const CLEAR_BEFORE_OUT: ReadonlySet<string> = new Set(['hvpgcath']);
+/** How long before the catheter starts out its cards stop being wanted: their fade out and a few frames' slack. */
+export const CLEAR_LEAD_MS = LS.CATH.MS.small + 200;
+/** The time from which a run's cards are no longer wanted (Infinity: they follow the 2D spec, and a talk's `keep`). */
+export function clearAt(kind: string): number {
+  const T = (specOf(kind) as { T?: { back?: number } } | null)?.T;
+  return CLEAR_BEFORE_OUT.has(kind) && T?.back != null ? T.back - CLEAR_LEAD_MS : Infinity;
+}
+
+/**
  * Starts a measurement's cards. `quiet`: the figure's names stand aside for the run (2D: the EUS-PPG's and the IR pressures'). `capture`: the run takes its own readings at the marks (the HVPG's; the
  * EUS-PPG's and the IR pressures' are taken by their panes, which also say the numbers). `keep`: the result, once read, stays where it was read when the 2D spec would take it away with the scope or
  * the catheter (a talk slide: Mohammad, 25 Nov, "the PPG-EUS calculation stays on the screen until we go to the next slide"); a time before the result (Back) takes it away as ever. Call
@@ -70,7 +85,7 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
   const spec = specOf(kind) as { labels?(t: number, rd: unknown, f: unknown, out: Card[]): Card[]; capture?(i: number, rd: unknown, f: unknown): void; steps?: unknown[] } | null;
   const rd = (READS as unknown as Record<string, unknown>)[kind];
   const out: Card[] = [];
-  const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
+  const liveAt = o.points ?? pointsOf(kind), res = resultAt(kind), clr = clearAt(kind), seat = { tip: new Vector3(), ahead: new Vector3(), has: false };
   let stands = false;   // the result has been read: its cards stand where they were read, whatever the scope or the catheter does next
   // (a kept result points where it was read: the catheter's tip has left by the time the 2D spec would take the cards away, and the cards must not follow it out)
   const points = !o.keep ? liveAt : (tip: Vector3, ahead: Vector3): boolean => {
@@ -94,7 +109,10 @@ export function runCards(kind: string, o: { quiet?: boolean; capture?: boolean; 
         for (let i = got + 1; i < spec.steps.length; i++) { if (t >= markAt(kind, i)) { spec.capture(i, rd, f); got = i; } else break; }
       }
       spec.labels(t, rd, f, out);
-      if (o.keep) {
+      // (a run whose readings leave before the catheter goes out: nothing is wanted from clearAt, whatever `keep` says)
+      const gone = t >= clr;
+      if (gone) out.length = 0;
+      if (o.keep && !gone) {
         if (t < res) { stands = false; seat.has = false; }
         else if (out.length || into.kinds.length) {
           // the result's own frame: where it is read is where it stands; what the 2D spec shows after it (nothing: it goes as the scope does) does not take it away

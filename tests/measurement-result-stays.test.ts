@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { READS, specOf } from '../src/scene/procedures/copied/proc-anim.js';
-import { resultAt, runCards } from '../src/scene/labels/proc-cards.ts';
+import { CLEAR_BEFORE_OUT, resultAt, runCards } from '../src/scene/labels/proc-cards.ts';
 import { useLabels } from '../src/scene/labels/store.ts';
 import { resultStays, talkCardOptions } from '../src/ui/deck/procs-link.ts';
 
@@ -32,7 +32,8 @@ function play(kind: string, keep: boolean, until?: number) {
 for (const kind of KINDS) {
   test(`${kind}: every measurement is a kind the talk holds the result of`, () => assert.ok((specOf(kind) as Spec).measure));
 
-  test(`${kind}: the result read stays on the figure, where it was read, to the end of the run`, () => {
+  // (the HVPG's readings leave before its catheter goes out: Mohammad, 4 Dec; pinned by tests/hvpg-labels-gone-before-withdraw.test.ts)
+  if (!CLEAR_BEFORE_OUT.has(kind)) test(`${kind}: the result read stays on the figure, where it was read, to the end of the run`, () => {
     useLabels.getState().set({ proc: null, quiet: false });
     const { run, atResult } = play(kind, true);
     const p = useLabels.getState().proc;
