@@ -32,7 +32,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "Frailty or sarcopenia (4.19), an age ≥70 in refractory ascites (judged case by case, 6.8), a liver tumor off the stent tract (4.15) and an old episode of encephalopathy (6.15)."
   ]
  ],
- "summary": "Seven patients, one decision each, ending on a table of what the stent did and what was decided.",
+ "summary": "Eight patients, one decision each, ending on a table of what the stent did and what was decided.",
  "slides": [
   {
    "id": "pre",
@@ -136,9 +136,9 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "Preemptive TIPS weighs kidney and heart, not age alone",
-   "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. Age alone does not exclude a TIPS, but the trials enrolled patients {fact:tips.preemptive.trial-age}, so for now she has carvedilol and banding. Her PPG is {ppg}.",
-   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; Baveno VIII sets no age limit (5.31 to 5.33; age above 75 is research question RA5.10). AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. Secondary prophylaxis prefers carvedilol among the beta-blockers, and TIPS is considered if she rebleeds (Baveno VIII 4.8, 4.13). The trials' age range belongs to the preemptive TIPS and does not follow her into the next decision.",
+   "title": "Age alone does not rule out a preemptive TIPS",
+   "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. Baveno VIII sets no age limit, so she gets the covered TIPS within {fact:tips.window.max}, though the trials enrolled patients {fact:tips.preemptive.trial-age}. Her PPG is {ppg}.",
+   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; statements 5.31 to 5.33 name no age, and age above 75 is research question RA5.10. AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. She meets 5.31, so she receives the preemptive TIPS; the trials' age range is part of the discussion with her, not a reason to withhold it.",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
     "Creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients {fact:tips.preemptive.trial-age} (Baveno VIII 5.31 to 5.33 set no age limit)."
@@ -146,7 +146,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
   },
   {
    "id": "rescue",
-   "question": "She rebleeds on carvedilol and banding. Is her age still a barrier?",
+   "question": "A man bled at Child–Pugh B 8 with no active bleeding at endoscopy, short of the preemptive criteria. He rebleeds on carvedilol and banding. What now?",
    "params": {
     "drugs": {
      "carvedilol": true
@@ -194,13 +194,13 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
       "note": "not this"
      }
     ],
-    "verdict": "She rebled on both: a rescue TIPS is considered."
+    "verdict": "He rebled on both: a rescue TIPS is considered."
    },
    "kicker": "Bleeding",
    "site": "sin",
    "title": "Rebleeding despite carvedilol and banding calls for a rescue TIPS",
-   "line": "On carvedilol with three bands her PPG is {ppg}. The bleed returned, and Baveno VIII 4.13 sets no age limit.",
-   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours and a rescue TIPS only after prophylaxis has failed, which is why the same woman is turned down for the first and offered the second.",
+   "line": "On carvedilol with three bands his PPG is {ppg}. The bleed has returned despite both (Baveno VIII 4.13).",
+   "notes": "Baveno VIII 4.13 says a TIPS should be considered for bleeding despite secondary prophylaxis, and the prophylaxis it names is carvedilol or a nonselective beta-blocker plus banding. AASLD 2024 calls this a rescue TIPS and calls a TIPS for bleeding that drugs and banding do not control a salvage TIPS (statement 35); Baveno VIII 5.36 and 5.37 would place a salvage TIPS regardless of age, Child–Pugh class or MELD score, case by case. A preemptive TIPS is decided in the first 72 hours, on the criteria of 5.31; a rescue TIPS comes after prophylaxis has failed, in a patient who did not meet them.",
    "ask": [
     "What is the difference between a rescue and a salvage TIPS?",
     "Rescue: a rebleed despite vasoactive drugs and banding. Salvage: bleeding that drugs and banding do not control."

@@ -645,8 +645,9 @@ const CARVEDILOL_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "One drug, from CSPH to recompensation",
-   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a persistent systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map} or HRS-AKI; stop it once CSPH has resolved.",
-   "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the portosystemic gradient (PSG) to {fact:psg.target} can replace it. After recompensation it stops only when an HVPG {fact:hvpg.lt-10-mmhg} off the drug, or a low LSM, shows that CSPH has resolved.",
+   "line": "Start carvedilol at CSPH and continue it through ascites and varices. Hold it for a persistent systolic {fact:carvedilol.hold.sbp}, " +
+    "MAP {fact:carvedilol.hold.map} or HRS-AKI; after recompensation, stop it once CSPH has resolved.",
+   "notes": "Carvedilol is not started before CSPH is demonstrated. It replaces screening endoscopy, is combined with EVL after a bleed, and is restarted after a hold. A TIPS that brings the portosystemic gradient (PSG) to {fact:psg.target} can replace it. The proof of resolution is an HVPG {fact:hvpg.lt-10-mmhg} off the drug (7.16) or, less surely, a low LSM (7.19).",
    "ask": [
     "Which three findings hold carvedilol in decompensated cirrhosis?",
     "A systolic pressure {fact:carvedilol.hold.sbp}, a MAP {fact:carvedilol.hold.map}, or HRS-AKI. Any one is enough."

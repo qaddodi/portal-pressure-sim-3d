@@ -116,8 +116,8 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   },
   'tips-candidacy': {
     pre: 'Ask first: is he too sick for a TIPS? No. Child–Pugh C 12 qualifies him, and his bilirubin and MELD do not exclude it.',
-    'pre-age': 'She qualifies on Child–Pugh, kidneys and heart. The trials enrolled patients under 75, so for now she gets carvedilol and banding.',
-    rescue: 'She rebleeds on carvedilol and banding. That is a rescue TIPS indication, and Baveno VIII sets no age limit.',
+    'pre-age': 'She qualifies on Child–Pugh, kidneys and heart. Baveno VIII sets no age limit, so she gets the preemptive TIPS, though the trials enrolled patients {fact:tips.preemptive.trial-age}.',
+    rescue: 'He bled short of the preemptive criteria and rebleeds on carvedilol and banding. That is a rescue TIPS indication.',
     ascites: 'Recurrent ascites, MELD 11, normal echo, no encephalopathy. She passes the checks, so TIPS is considered, together with transplant.',
     price: 'The ascites clears, but read the cost on the card: most portal blood now bypasses the liver, and little sinusoidal flow is left.',
     reserve: 'How much flow the stent leaves depends on the liver behind it. A more fibrotic liver keeps less.',

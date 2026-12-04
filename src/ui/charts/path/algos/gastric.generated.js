@@ -1,14 +1,14 @@
 // Copied from the 2D app's src/ui/path-algos/gastric.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 // @ts-nocheck
 // Gastric variceal bleeding (GOV2 or IGV1): Baveno VIII Fig. 3 and 5.38 to 5.41. Two phases at once: stop the bleeding, then the definitive
-// treatment, TIPS ± embolisation as soon as possible (Child–Pugh C <14, age <75, creatinine <3 mg/dL, no heart failure), else other options
+// treatment, TIPS ± embolisation as soon as possible (Child–Pugh C <14, creatinine <3 mg/dL, no heart failure; no age limit), else other options
 // after a team discussion. Patient { src: 'gv', cp, fit }. Lit exactly as litBleed does for src 'gv' in path-data.js.
 import { inheritTone, cpClass } from './helpers.generated.js';
 
 const tree = inheritTone({
   id: 'root', t: 'Suspected variceal bleeding', r: 'GOV2 or IGV1', s: 'High risk. Two phases, started together or in close succession.', stmt: '5.39', tone: 'bad', kids: [
     { id: 'acute', t: 'Acute phase', r: 'Stop the bleeding', s: 'EUS-guided coil + cyanoacrylate in experienced centers. Otherwise cyanoacrylate injection.', stmt: '5.40', tone: 'warn', sh: 'Stop bleeding' },
-    { id: 'tipsg', t: 'Definitive phase, TIPS suitable', r: 'TIPS ± embolization', s: 'As soon as possible. Child–Pugh C <14, age <75, creatinine <3, no heart failure.', stmt: '5.41', tone: 'bad', sh: 'TIPS' },
+    { id: 'tipsg', t: 'Definitive phase, TIPS suitable', r: 'TIPS ± embolization', s: 'As soon as possible. Child–Pugh C <14, creatinine <3, no heart failure.', stmt: '5.41', tone: 'bad', sh: 'TIPS' },
     { id: 'mdt', t: 'Definitive phase, TIPS not possible', r: 'Other definitive options', s: 'Transvenous obliteration, endoscopic (also EUS-guided) or surgical, after MDT discussion.', stmt: '5.41', tone: 'warn', sh: 'MDT' },
   ],
 }, 'n');
@@ -46,5 +46,5 @@ export default {
     return base;
   },
   worst: { src: 'gv', cp: 13, fit: false },
-  notes: 'A bleed from a gastric varix of type GOV2 or IGV1 is a high-risk event that needs rapid, structured team management (5.39). Treatment has two phases that may start in parallel; if they are staged, the gap between them should be as short as possible. The acute phase is hemostasis, with conventional cyanoacrylate injection or, where available in experienced centers, EUS-guided coil plus cyanoacrylate (5.40, weak). The definitive phase is TIPS, with or without variceal embolization, as soon as possible (5.41). Figure 3 limits it to Child–Pugh C <14 (so A and B too), age <75 years, creatinine <3 mg/dL and no heart failure. When TIPS is contraindicated, other definitive options after a team discussion are transvenous obliteration and endoscopic (including EUS-guided) or surgical approaches.',
+  notes: 'A bleed from a gastric varix of type GOV2 or IGV1 is a high-risk event that needs rapid, structured team management (5.39). Treatment has two phases that may start in parallel; if they are staged, the gap between them should be as short as possible. The acute phase is hemostasis, with conventional cyanoacrylate injection or, where available in experienced centers, EUS-guided coil plus cyanoacrylate (5.40, weak). The definitive phase is TIPS, with or without variceal embolization, as soon as possible (5.41). Figure 3 limits it to Child–Pugh C <14 (so A and B too), creatinine <3 mg/dL and no heart failure; Baveno VIII sets no age limit. When TIPS is contraindicated, other definitive options after a team discussion are transvenous obliteration and endoscopic (including EUS-guided) or surgical approaches.',
 };

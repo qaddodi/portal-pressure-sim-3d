@@ -126,9 +126,11 @@ test('the owner\'s rulings of 28 Nov are in the words', async () => {
   // 6: not both a beta-blocker and banding in primary prophylaxis
   assert.match(await text('pregnancy'), /not both/);
   // 7: the rule that rules CSPH out after cure. The 28 Nov wording (LSM <12 kPa with platelets >150,000/µL) is Baveno VII 3.7; the 3 Dec 12-prong review
-  // (verified 01-clinical C21, L7; BUILDERS section 2) moved it to Baveno VIII 7.19: an LSM <10 kPa, or <15 kPa with an SSM <25 kPa
+  // (verified 01-clinical C21, L7; BUILDERS section 2) moved it to Baveno VIII 7.19; his W-16 ruling of 4 Dec: 7.16 to 7.19 are written for recompensated patients, so
+  // for the cured man who never decompensated Baveno VIII gives no non-invasive rule after cure and the HVPG off carvedilol decides
   const ct = JSON.stringify((await loadSource('cause-treated')).checks);
-  assert.match(ct, /LSM <10 kPa, or an LSM <15 kPa with an SSM <25 kPa \(Baveno VIII 7\.19\)/);
+  assert.match(ct, /no non-invasive rule after cure/);
+  assert.match(ct, /HVPG <10 mmHg measured off carvedilol/);
   assert.ok(!/12 kPa with platelets/.test(ct), 'the Baveno VII post-cure rule is gone');
   // 10: primary SBP prophylaxis
   assert.match(await text('tipping'), /Child–Pugh ≥9\*\* and \*\*bilirubin ≥3 mg\/dL/);

@@ -14,10 +14,10 @@
 //                a patient who cannot take a beta-blocker has the screening scope unless LSM <20 kPa with platelets ≥150, or SSM <40 kPa.
 //   acute bleed  Fig. 3 and 5.4, 5.16, 5.18, 5.20, 5.31, 5.35 to 5.37, 5.39 to 5.41: a bleed from an oesophageal varix or GOV1 is banded;
 //                controlled, a preemptive TIPS within 72 h (ideally 24) for Child–Pugh C 10–13, or B 8–9 with active bleeding at endoscopy,
-//                or HVPG ≥20 mmHg, with age <75, creatinine <3 mg/dL and no heart failure; otherwise carvedilol with banding every 2–4
+//                or HVPG ≥20 mmHg, with creatinine <3 mg/dL and no heart failure (no age limit); otherwise carvedilol with banding every 2–4
 //                weeks. Not controlled: a covered stent as a bridge, then salvage TIPS. GOV2 or IGV1: two phases in parallel, the acute one
 //                (EUS-guided coil with cyanoacrylate, else cyanoacrylate) and the definitive one, TIPS ± embolisation as soon as possible
-//                for Child–Pugh C <14 with the same age, creatinine and heart conditions, else other options after a team discussion.
+//                for Child–Pugh C <14 with the same creatinine and heart conditions, else other options after a team discussion.
 // Not in the model, so a slide states them as the case's own facts: the ANTICIPATE probability, a BMI, the Child–Pugh score, active
 // bleeding at endoscopy, whether banding controlled the bleed, and fitness for TIPS.
 

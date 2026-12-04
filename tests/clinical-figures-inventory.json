@@ -98,8 +98,6 @@
    "teaching | year1 name | 1 year",
    "model | LSM is | 12 kPa",
    "model | his SSM | 30 kPa",
-   "case | stopped No | 12 kPa",
-   "case | SSM of | 30 kPa",
    "case | title A | 12%",
    "case | LSM of | 15 kPa",
    "case | line A | 12%",

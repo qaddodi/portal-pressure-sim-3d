@@ -77,7 +77,9 @@ const CEILING: { what: string; re: RegExp; max: number }[] = [
   { what: 'a pre-emptive TIPS age limit (Baveno VIII 5.31 to 5.33 set none; RA5.10)', re: /past the age limit|Fig(?:ure|\.) 3(?: of Baveno VIII)? adds|figure sets the limits as[^.]*age <75|patients <75 \(Baveno VIII Figure 3\)/g, max: 0 },
   { what: 'the post-cure LSM <12 kPa rule (Baveno VII 3.7; Baveno VIII 7.19 is LSM <10, or <15 with SSM <25)', re: /\{fact:lsm\.lt-12-kpa\}|LSM <12 kPa/g, max: 0 },
   { what: 'erythromycin minutes typed, not {fact:erythromycin.before-endoscopy} (Baveno VIII 5.20: 30 to 90)', re: /30 to (?:90|120) minutes before (?:the )?endoscopy/g, max: 0 },
-  { what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|age) (?:<|under )75\b/g, max: 1 },
+  { what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|aged?) (?:<|under )75\b/g, max: 0 },
+  { what: 'the 79-year-old turned down for a preemptive TIPS by age (owner ruling W-26, 4 Dec: she receives it)', re: /for now she (?:has|gets) carvedilol and banding|Is her age still a barrier/g, max: 0 },
+  { what: 'the 7.19 stiffness rule applied after cure in a patient who never decompensated (owner ruling W-16, 4 Dec)', re: /rules CSPH out after cure|by Baveno VIII 7\.19|The same 7\.19 cut-offs rule CSPH out after cure/g, max: 0 },
   { what: '"4.13 is a strong recommendation" (4.13 reads "should be considered")', re: /4\.13 is a strong recommendation/g, max: 0 },
   { what: 'a PPG of 12 mmHg as a bleeding cut-off, as a token or as an outlined pill (Q11: it is the post-TIPS target only; UI review W-17)', re: /\{fact:ppg\.ge-12-mmhg\}|\{(?:>=|≥)12 mmHg\}/g, max: 0 },
   { what: 'the 20% secondary-prophylaxis response (Q12: one rule, {fact:nsbb.response})', re: /\{fact:(?:fall\.ormore-20-pct|fall\.under-20-pct|nsbb\.response\.secondary|share\.ge-20-pct|hvpgfall\.ge-10-pct)\}/g, max: 0 },
@@ -94,4 +96,21 @@ test('the words that cite what the source does not say only go down', (t) => {
     else if (max > 0) t.diagnostic(`fixed everywhere, lower its ceiling to 0: ${what}`);
   }
   assert.deepEqual(over, []);
+});
+
+// The owner's rulings of 4 Dec on the UI review's cards, in the words of every slide that teaches them (the path charts too, which srcFiles leaves out).
+test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decompensated patient; no age limit for a preemptive TIPS', async () => {
+  const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.copied.ts');
+  const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/copied/tips-candidacy.ts');
+  const words = (d: { slides: unknown[]; checks?: unknown }) => JSON.stringify([d.slides, d.checks]);
+  const cause = words(ct as never);
+  assert.ok(!/7\.19\)?[^"]{0,40}rules? CSPH out|that rules CSPH out after cure/.test(cause), 'cause-treated: 7.19 is not applied to the cured man');
+  assert.match(cause, /no non-invasive rule after cure/);
+  const cand = tc as unknown as { slides: { id: string; line?: string; question?: string }[] };
+  const preAge = cand.slides.find((s) => s.id === 'pre-age')!;
+  assert.match(preAge.line!, /she gets the covered TIPS/);
+  assert.ok(!/she\b/i.test(cand.slides.find((s) => s.id === 'rescue')!.question!), 'the rescue patient is not the 79-year-old, who had her preemptive TIPS');
+  for (const f of ['src/ui/charts/path/algos/bleed.generated.js', 'src/ui/charts/path/algos/gastric.generated.js', 'src/ui/charts/path/path-data.generated.js']) {
+    assert.ok(!/\bage <75|aged <75|same age, creatinine/.test(readFileSync(new URL(f, root), 'utf8')), `${f}: no age limit for a TIPS`);
+  }
 });
