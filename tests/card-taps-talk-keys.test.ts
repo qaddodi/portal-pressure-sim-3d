@@ -67,7 +67,7 @@ test('the talk asks the one dialog stack and every popup before it takes a key',
   assert.equal(keyIsAbove('Escape'), false);
   assert.match(read('src/ui/deck/useDeckInput.ts'), /if \(keyIsAbove\(e\.key\)\) return;/);
   // every popup that listens on the window in the capture phase says it keeps the keys
-  for (const f of ['src/ui/cards/back/VesselMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/controls/SliderRow.tsx']) assert.match(read(f), /holdKeys\(/, f);
+  for (const f of ['src/ui/tests/doppler/VesselMenu.tsx', 'src/ui/shell/context-menu/ContextMenu.tsx', 'src/ui/controls/SliderRow.tsx']) assert.match(read(f), /holdKeys\(/, f);
   assert.match(read('src/ui/controls/SliderRow.tsx'), /if \(e\.key === 'Escape' && steps\) \{ e\.stopPropagation\(\); fold\(\); return; \}/);
 });
 

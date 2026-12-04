@@ -134,7 +134,6 @@
   "ui/styles/app-11-deck-visuals.css | .pz-int-said[aria-hidden=\"true\"]",
   "ui/styles/app-11-deck-visuals.css | .pz.stack .pz-hr:is([data-n=\"3\"], [data-n=\"4\"]) .pz-hi > small",
   "ui/surface/panel-head.css | .card-head.tabbed[data-yield]:has(> .instr-tabs:not([hidden])) > :is(.card-title, .card-meta)",
-  "ui/talk/slide-flip.css | .pz-tool[data-flip][data-face=\"back\"] > :not(.wg-back):not(.wg-flip)",
   "ui/tests/tests.css | .t-card [hidden]",
   "ui/tests/tests.css | .t-pos[data-away=\"true\"]"
  ],

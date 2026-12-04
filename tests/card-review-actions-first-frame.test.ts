@@ -14,15 +14,15 @@ const SLIDE = read('src/ui/styles/app-05-presenter-cards.css');
 
 // the selectors of the rule that hides the tool's controls in a slide's box
 const hideRule = (): string[] => {
-  const m = SLIDE.match(/(\.pz-tool select:not[\s\S]*?)\{ display: none; \}/)!;
+  const m = SLIDE.match(/(\.pz-tool select,[\s\S]*?)\{ display: none; \}/)!;
   return m[1]!.split(/,\s*\n/).map((s) => s.trim()).filter(Boolean);
 };
 
-test('#1: the slide box hide rule never reaches a card\'s settings back, and adds no weight', () => {
+test('#1: the slide box hide rule hides the tool\'s own controls in a slide\'s box (its settings back is gone, 4 Dec)', () => {
   const sels = hideRule();
   // (three since the instruments own their look: the Doppler's .dop-btns and Ascites' .ab-ctl left this host rule for their own sheets, 3 Dec 2026)
   assert.ok(sels.length >= 3, `the rule's selectors: ${sels.join(' | ')}`);
-  for (const s of sels) assert.ok(s.endsWith(':not(:where(.wg-back *))'), `${s}: exempts the card's own back through :where`);
+  for (const s of sels) assert.ok(!/wg-/.test(s), `${s}: names no part of the deleted backs`);
 });
 
 test('#7: a chart waiting for its numbers says so, at the size it will fill, and is marked pending', () => {

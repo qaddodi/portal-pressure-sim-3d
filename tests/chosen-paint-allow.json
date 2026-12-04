@@ -4,7 +4,6 @@
  "src/ui/action/stent/stent-editor.css": 1,
  "src/ui/bigtime/bigtime.css": 1,
  "src/ui/bigtime/chart-head.css": 2,
- "src/ui/cards/back/flip.css": 6,
  "src/ui/charts/stent/stent.css": 1,
  "src/ui/compare/compare.css": 1,
  "src/ui/css3d-over-2d.css": 2,
@@ -20,5 +19,5 @@
  "src/ui/styles/app-10-thumb-dock.css": 4,
  "src/ui/styles/app-11-deck-visuals.css": 4,
  "src/ui/styles/from-readings.css": 1,
- "src/ui/tests/doppler/doppler-card.css": 3
+ "src/ui/tests/doppler/doppler-card.css": 4
 }

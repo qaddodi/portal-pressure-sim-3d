@@ -58,7 +58,8 @@ test('the three type steps are set once, on the root; the sheet\'s words read th
   for (const v of ['--dop-read', '--dop-label', '--dop-cap']) assert.match(root, new RegExp(`${v}: var\\(--fs-\\d+\\)`), `${v} on the root`);
   assert.match(root, /container: dop \/ inline-size/, 'the root is the container its compact head asks');
   for (const [, prop, value] of css.matchAll(/(?:^|[;{\s])(font-size|font):\s*([^;}]+)/g)) {
-    assert.match(value!, /var\(--dop-(read|label|cap|big)\)|var\(--t-lab\)|\d?\.?\d+em\b|inherit/, `${prop}: ${value} is not one of the steps`);
+    // (the vessel list is drawn on the body, outside the root, so it reads the app's caption size: var(--t-cap))
+    assert.match(value!, /var\(--dop-(read|label|cap|big)\)|var\(--t-(lab|cap)\)|\d?\.?\d+em\b|inherit/, `${prop}: ${value} is not one of the steps`);
   }
 });
 
@@ -70,7 +71,7 @@ test('the parts stand in the approved order, head, screen, figures, line, in the
   const css = readFileSync(SHEET, 'utf8');
   const heads = ['── 1 head', '── 2 screen', '── 3 figures', '── 5 line'].map((h) => { const i = css.indexOf(h); assert.ok(i > 0, h); return i; });
   assert.deepEqual([...heads].sort((a, b) => a - b), heads, 'the sheet\'s sections in order');
-  // the head is the surface's parts: the card backs' Vessel menu and the one Seg
+  // the head is the surface's parts: the Vessel menu and the one Seg
   assert.match(pane, /<VesselMenu className="dop-vessel"/);
   assert.match(pane, /<Seg className="dop-modes"/);
 });

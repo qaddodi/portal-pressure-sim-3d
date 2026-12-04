@@ -56,7 +56,7 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
     + 'L10.12 3.2L13.88 3.2L13.95 5.69L15.08 6.16L16.9 4.45L19.55 7.1L17.84 8.92zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   // Search
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.2-4.2',
-  // Card settings, figure presets, Advanced physiology
+  // Figure presets, Advanced physiology
   sliders: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1M15 5v4M9 10v4M17 15v4',
   // Chart
   chart: 'M4 4v16h16M8 15l3.5-4 3 2.5L19 8',
@@ -118,7 +118,7 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   'chev-right': 'M9 6l6 6-6 6',
   // Pull up: look closer here
   'chev-up': 'M6 15l6-6 6 6',
-  // Previous, and every back: a menu or Treat page, a card's back face, Back to this view, Back to the case
+  // Previous, and every back: a menu or Treat page, Back to this view, Back to the case
   'chev-left': 'M15 6l-6 6 6 6',
   // Menu
   menu: 'M4 7h16M4 12h16M4 17h16',

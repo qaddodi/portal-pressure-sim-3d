@@ -1,6 +1,5 @@
 {
  "_note": "Raw width, height and orientation media queries per file (scripts/raw-media.mjs). Frozen: only goes down. Ask data-layout instead (src/ui/layout/layout-class.ts).",
- "src/ui/cards/back/flip.css": 1,
  "src/ui/compare/compare.css": 1,
  "src/ui/css3d-over-2d.css": 2,
  "src/ui/deck-ui.css": 1,

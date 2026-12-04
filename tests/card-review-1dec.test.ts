@@ -19,20 +19,3 @@ test('#8 the Doppler chart is named for the display on screen, on the card, the 
   }
 });
 
-test('#11 on touch every card surface reads --hit 44, the flip button and the words reach 44 px, and the flip says settings or back, not refresh', () => {
-  const tap = noComments(read('src/ui/styles/tap-size.css'));
-  const coarse = tap.slice(tap.indexOf('@media (pointer: coarse)'));
-  // (since W4, 2 Dec: --hit is one number in tokens.css, 44 on touch for every control that reads it; no surface sets it for itself)
-  const tokens = noComments(read('src/ui/styles/tokens.css'));
-  assert.match(tokens, /@media \(pointer: coarse\) \{ :root \{ --hit: 44px; \} \}/, 'touch reads 44 everywhere');
-  assert.doesNotMatch(coarse, /--hit:/, 'no surface lifts --hit for itself');
-  assert.match(coarse, /\.wg-words button[^{]*\{ min-width: 44px/);
-  assert.match(coarse, /\.wg-flip \{ margin-block: -12px/, 'the flip button\'s extra height comes out of its margin, so the head keeps its line and no card grows');
-  // every card control sized by --hit has the 36 px mouse floor and no fixed smaller touch size
-  const flipCss = noComments(read('src/ui/cards/back/flip.css'));
-  assert.match(flipCss, /\.wg-flip \{[^}]*width: var\(--hit, 36px\); height: var\(--hit, 36px\)/);
-  const fl = read('src/ui/cards/back/Flip.tsx');
-  assert.doesNotMatch(fl, /M4 12a8 8 0 0 1 13\.5/, 'the refresh arrows are gone');
-  assert.match(fl, /<Icon n=\{face === 'front' \? 'sliders' : 'chev-left'\} \/>/, 'the app\'s own Settings sliders on the face, its back chevron on the back (every back is chev-left, docs/approved/icons.md 6-7)');
-  assert.match(fl, /aria-label=\{face === 'front' \? 'Card settings' : 'Back to the card'\}/);
-});

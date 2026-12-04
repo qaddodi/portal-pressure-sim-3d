@@ -15,7 +15,7 @@ const SITES: readonly [cls: string, file: string][] = [
   ['sheet-plate', 'src/ui/treat/TreatCard.tsx'], ['ac-plate', 'src/ui/action/ActionCard.tsx'], ['t-card', 'src/ui/tests/TestsLayer.tsx'], ['cmp-banner', 'src/ui/compare/CompareUi.tsx'],
   ['dk-card', 'src/ui/cards/CardFrame.tsx'], ['dk-strip', 'src/ui/wallet/Strip.tsx'],
   ['case-bar', 'src/ui/case/CaseBar.tsx'], ['cs-card', 'src/ui/case/StopCard.tsx'], ['cs-pass', 'src/ui/case/StopCard.tsx'], ['cs-own', 'src/ui/case/CaseGuard.tsx'], ['thumb-bar', 'src/ui/shell/ThumbBar.tsx'],
-  ['sh-waitcue', 'src/ui/shell/wait-cue.ts'], ['wg-vmenu', 'src/ui/cards/back/VesselMenu.tsx'],
+  ['sh-waitcue', 'src/ui/shell/wait-cue.ts'], ['dop-vmenu', 'src/ui/tests/doppler/VesselMenu.tsx'],
 ];
 /** the shells' own boxes */
 const SHELLS: readonly [string, string, RegExp][] = [
@@ -181,9 +181,9 @@ test('blur off keeps the tint, never an opaque slab: every surface that says dat
   assert.match(bare, /@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-noglass\] :where\(\[data-glass\]\) \{ background: var\(--surface\); \}/);
 });
 
-// Fable rec 22: a card back's Vessel list has no lifted sheet's solid fill of its own, so its own sheet gives it the solid surface (a browser with no backdrop blur keeps it); the one glass paints its frost
+// Fable rec 22: the Doppler's Vessel list has no lifted sheet's solid fill of its own, so its own sheet gives it the solid surface (a browser with no backdrop blur keeps it); the one glass paints its frost
 // over that by layer, and reduced transparency gives the same surface by the one reduced-transparency rule, so the list needs no rule of its own in glass.css.
-test('the card back\'s Vessel list wears the solid surface under the glass, and glass.css has no rule of its own for it', () => {
-  assert.match(readFileSync('src/ui/cards/back/flip.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /\.wg-vmenu \{[^}]*background: var\(--surface\)/);
-  assert.ok(!bare.includes('wg-vmenu'), 'the vessel list is not named in glass.css');
+test('the Doppler\'s Vessel list wears the solid surface under the glass, and glass.css has no rule of its own for it', () => {
+  assert.match(readFileSync('src/ui/tests/doppler/doppler-card.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /\.dop-vmenu \{[^}]*background: var\(--surface\)/);
+  assert.ok(!bare.includes('dop-vmenu'), 'the vessel list is not named in glass.css');
 });

@@ -347,11 +347,10 @@
 .pz:not(.stack) .pz-data.col > .pz-tool[data-kind="scope"] { width: 100%; }   /* (the card's full width: the row of readings needs it, and the view is sized on its own below) */
 .pz-tool .pz-inst { display: flex; flex-direction: column; gap: 10px; padding: 0; overflow: visible; }
 .pz-tool .pz-inst > *, .pz-tool .chart-box { flex: none; }
-/* A slide drives its 2D tool, so the tool's own controls are hidden in its box. A card's settings back is the card's, never the tool's: the rule never reaches it
-   (external card review #1, 1 Dec 2026; :where adds no weight, so every rule that showed a control before still does). */
-.pz-tool select:not(:where(.wg-back *)),
-.pz-tool :is(.chart-side > .ui-b, .tests-owner .ui-b):not(:where(.wg-back *)),
-.pz-tool .ctl-sub:not(:where(.wg-back *)) { display: none; }
+/* A slide drives its 2D tool, so the tool's own controls are hidden in its box. */
+.pz-tool select,
+.pz-tool :is(.chart-side > .ui-b, .tests-owner .ui-b),
+.pz-tool .ctl-sub { display: none; }
 /* The Doppler monitor fills its card's width with rounded corners; a tight card shortens it (--pz-dk), never narrows it. */
 /* (On a slide the monitor sits in a frosted-glass card: its box is kept on a layer of its own, so a frame of the trace repaints the
    box alone and not the card, its words and its glass round it. Nothing moves; the same pixels.) */

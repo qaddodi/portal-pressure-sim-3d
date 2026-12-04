@@ -1,6 +1,6 @@
 // The widget card system is gone (owner, 2 Dec 2026: "delete it yes"): the Cards gallery, the Mac pinned column, the phone Cards sheet, Readings pins, the Cards switch in
-// Settings > Diagnostics and the C key. This pins the general rule, not one file: nothing in src or tests may bring any of it back or name it, and the pieces a slide's card
-// needs (the flip backs, the tune type) live under src/ui/cards/back, owned by the slide cards. Node only.
+// Settings > Diagnostics and the C key; and on 4 Dec the flip backs the slide cards had kept from them ("Delete. Every. Single shred of evidence that that existed."). This pins
+// the general rule, not one file: nothing in src or tests may bring any of it back or name it. Node only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -35,8 +35,13 @@ test('the C key is nobody\'s and Settings keeps no Cards switch', () => {
   assert.doesNotMatch(readFileSync('src/ui/settings/depth-rows.ts', 'utf8'), /Cards/);
 });
 
-test('the slide cards\' flip backs are kept, under cards/back', () => {
-  for (const f of ['Flip.tsx', 'flip.css', 'controls.css', 'tunes.ts', 'VesselMenu.tsx']) assert.ok(existsSync(`src/ui/cards/back/${f}`), f);
+test('every trace of the widgets is gone, the flip backs on a slide\'s card too (owner, 4 Dec 2026: "Delete. Every. Single shred of evidence that that existed.")', () => {
+  for (const p of ['src/ui/cards/back', 'src/ui/talk/SlideFlip.tsx', 'src/ui/talk/slide-tune.ts', 'src/ui/talk/slide-flip.css']) assert.equal(existsSync(p), false, `${p} must not exist`);
+  // the flip button, the back, its rows and words, the kept settings and their store, the face/back attributes and the classes of every one of them
+  const BACK = /\bwg-[a-z]|\bSlideFlip\b|\bFlipButton\b|\bCardBack\b|\buseFlip\b|\buseSlideTune|\bslideOffers\b|\bSLIDE_BACK\b|\bBACKS\b|\bDopTune\b|\bapplyTune\b|\bonTune\b|\buseTuneOf\b|data-flip|data-face|\bbanded\?:|Card settings|cards\/back\//;
+  for (const f of SRC) assert.doesNotMatch(readFileSync(f, 'utf8'), BACK, `${f} names a piece of the widgets' flip backs`);
+  const tests = walk('tests').filter((x) => x !== SELF && x.endsWith('.ts'));
+  for (const f of tests) assert.doesNotMatch(readFileSync(f, 'utf8'), /cards\/back\/|SlideFlip|slide-tune|\bwg-v|\bwg-flip|\bwg-back/, `${f} still tests a piece of the widgets`);
 });
 
 test('the widget cards\' saved pins are taken off a device once, with every other retired key', async () => {

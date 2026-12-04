@@ -1,5 +1,5 @@
-// The one Vessel row of the card backs (docs/approved/card-edit.md, Fable rec 14): the Doppler's and the cross-section's, the vessel's full name, the list grouped (Portal, Hepatic veins and IVC,
-// Arteries, Shunts and collaterals) in a glass menu that stands over the card (a portal on the body, so a turning card never carries it). The chosen vessel is told by weight.
+// The Doppler's vessel on the Tests card (M5, 2 Dec): the vessel's full name and a chevron, the list grouped (Portal, Hepatic veins and IVC, Arteries, Shunts and collaterals) in a glass menu
+// that stands over the card (a portal on the body). The chosen vessel is told by weight. Its look is the Doppler's own sheet, doppler-card.css.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselName } from './vessel-groups.ts';
@@ -8,11 +8,10 @@ import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox } from '../../layout-snap.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
-import './flip.css';   // (the button and the list are drawn here; Tests > Doppler opens before any card back, so without this its chevron had no size)
 import { CHECK } from '../../surface/Row.tsx';
 import { holdKeys } from '../../surface/dialog-stack.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
-/** `side` is the edge of the button the list lines up with: the card backs' button sits at the row's right ('end'), the Tests Doppler's at the left of its head ('start'). */
+/** `side` is the edge of the button the list lines up with: the Tests Doppler's sits at the left of its head ('start'); 'end' lines it up with a right-hand button. */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState<{ top: number; right?: number; left?: number; maxH: number }>({ top: 0, right: 0, maxH: 320 });
@@ -65,17 +64,17 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   };
   return (
     <>
-      <button ref={btn} type="button" className={className ? `wg-vbtn ${className}` : 'wg-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel" onClick={toggle}>
+      <button ref={btn} type="button" className={className ? `dop-vbtn ${className}` : 'dop-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel" onClick={toggle}>
         <span>{vesselName(value)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS['chev-down']} /></svg>
       </button>
       {p.shown ? createPortal(
-        <div ref={pop} data-popup data-glass className={`wg-vmenu${p.leaving ? ' leaving' : ''}`}
+        <div ref={pop} data-popup data-glass className={`dop-vmenu${p.leaving ? ' leaving' : ''}`}
           role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
           {VESSEL_GROUPS.map((g) => (
             <div key={g.group} role="group" aria-label={g.group}>
-              <div className="wg-vg">{g.group}</div>
+              <div className="dop-vg">{g.group}</div>
               {g.vessels.map((v) => (
-                <button key={v.id} type="button" role="option" className="wg-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
+                <button key={v.id} type="button" role="option" className="dop-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
                   onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</button>
               ))}
             </div>

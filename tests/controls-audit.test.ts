@@ -22,11 +22,10 @@ test('the drain and the serum albumin steppers are two icon Buttons at --hit (44
   assert.ok(!/grid-template-areas/.test(css), 'never stacked');
 });
 
-test('the vessel picker loads its own look: VesselMenu imports flip.css, so Tests > Doppler never draws it bare', () => {
-  assert.match(read('src/ui/cards/back/VesselMenu.tsx'), /import '\.\/flip\.css';/);
-  const css = read('src/ui/cards/back/flip.css');
-  assert.match(css, /\.wg-vbtn svg \{ width: 16px; height: 16px;/);
-  assert.match(css, /\.wg-vbtn \{[^}]*border: 0; background: none/);
+test('the vessel picker\'s look is the Doppler\'s own sheet, so Tests > Doppler never draws it bare', () => {
+  const css = read('src/ui/tests/doppler/doppler-card.css');
+  assert.match(css, /\.dop-vbtn svg \{ width: var\(--ic-s\); height: var\(--ic-s\);/);
+  assert.match(css, /\.dop-vbtn \{[^}]*border: 0; background: none/);
 });
 
 test('Figure detail is the one Seg of the three steps, in every place Settings draws it', () => {
@@ -46,7 +45,7 @@ test('one text field: no source file types into a bare <input type="text|search"
 });
 
 test('the chosen vessel carries the one check (aria-current), as every list', () => {
-  const v = read('src/ui/cards/back/VesselMenu.tsx');
+  const v = read('src/ui/tests/doppler/VesselMenu.tsx');
   assert.match(v, /aria-current=\{v\.id === value \? 'true' : undefined\}/);
   assert.ok(v.includes('{CHECK}') && v.includes("from '../../surface/Row.tsx'"));
 });

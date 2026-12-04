@@ -55,8 +55,8 @@ test('the controls in cards, menus and sheets stand at --hit, the tap token, on 
   assert.match(read('src/ui/styles/tokens.css'), /--hit: 36px;[^]*@media \(pointer: coarse\) \{ :root \{ --hit: 44px; \} \}/);
 });
 
-test('a hover that is not inside a hover query never sticks on a finger: the close, Back, the flip button, the name\'s chevron', () => {
-  for (const f of ['src/ui/action/action.css', 'src/ui/cards/back/flip.css']) {
+test('a hover that is not inside a hover query never sticks on a finger: the close, Back, the name\'s chevron, the Doppler\'s vessel', () => {
+  for (const f of ['src/ui/action/action.css', 'src/ui/tests/doppler/doppler-card.css']) {
     const css = strip(read(f));
     // (a :hover rule at the top level of the sheet's layer, outside any @media (hover: hover))
     const top = css.replace(/@media \(hover: hover\) \{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, '');

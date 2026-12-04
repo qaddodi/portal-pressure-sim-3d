@@ -10,8 +10,6 @@ import { useScope } from '../src/ui/tests/endo/scope-state.ts';
 import { INSTRUMENT_TOOLS } from '../src/decks/charts.ts';
 import { INSTRUMENTS, planOf } from '../src/ui/talk/instruments.ts';
 import { paneOf } from '../src/ui/talk/pane-load.ts';
-import { SLIDE_BACK } from '../src/ui/talk/slide-tune.ts';
-import { BACKS } from '../src/ui/cards/back/tunes.ts';
 import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
 import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
 
@@ -37,12 +35,11 @@ test('the view, its model, its geometry and its test are gone', () => {
   }
 });
 
-test('no slide, back or title opens it: the wall is not an instrument a deck can name', async () => {
+test('no slide or title opens it: the wall is not an instrument a deck can name', async () => {
   assert.equal((INSTRUMENT_TOOLS as readonly string[]).includes('wall'), false);
   assert.equal(INSTRUMENTS.some((i) => (i.kind as string) === 'wall'), false);
   assert.equal('view' in planOf('scope', {}), false, 'a scope slide sets no view');
   assert.equal(paneOf('wall'), null);
-  assert.equal('wall' in SLIDE_BACK || 'endoscopy' in BACKS, false, 'the scope\'s card has no back to choose a view on');
   assert.equal('wall' in TITLE, false);
   // every deck, every slide: no tool of kind 'wall'
   const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');

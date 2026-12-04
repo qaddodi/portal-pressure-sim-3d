@@ -9,9 +9,6 @@
   "px-size": 6,
   "fs-token": 7
  },
- "src/ui/cards/back/flip.css": {
-  "s-token": 1
- },
  "src/ui/charts/charts.css": {
   "fs-token": 2
  },

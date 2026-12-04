@@ -102,8 +102,8 @@ test('(c) a 3D-owned state rule that changes colour, fill, opacity or shadow is 
 });
 
 test('a place in the markup is not a state: `:not(:where(.x *))` is exempt, every other negation, attribute and pseudo-class still counts', () => {
-  assert.equal(isState('.pz-tool select:not(:where(.wg-back *))'), false);
-  assert.equal(isState('.pz-tool .btn:not(:where(.wg-back *)):not(.on)'), true, 'a state beside the place still counts');
+  assert.equal(isState('.pz-tool select:not(:where(.x-place *))'), false);
+  assert.equal(isState('.pz-tool .btn:not(:where(.x-place *)):not(.on)'), true, 'a state beside the place still counts');
   assert.equal(isState('.a:not(.on)'), true);
   assert.equal(isState('.a:not(:where(.x, .y))'), true, 'a list is not "inside one thing"');
   assert.equal(isState('.a[data-face="back"]'), true);

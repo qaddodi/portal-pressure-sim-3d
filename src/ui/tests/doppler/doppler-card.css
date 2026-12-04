@@ -16,7 +16,7 @@
 
 /* ── 1 head (the Tests card only; a slide's card has none, DopplerPane): the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
 .dop .dop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
-/* the vessel: the card backs' Vessel menu (cards/back/VesselMenu.tsx), its full name and a chevron, no box; a long name shortens before the display gives way */
+/* the vessel: its menu (VesselMenu.tsx beside this sheet), its full name and a chevron, no box; a long name shortens before the display gives way */
 .dop-head > .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--dop-read); }
 .dop-vessel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
@@ -35,6 +35,21 @@
 .dop-btns > .dop-sweep { justify-content: flex-start; width: 68px; height: var(--hit); flex: 0 0 68px; }
 .dop-sweep > .ic { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .dop-sweep > .dop-sweep-label { flex: 0 0 24px; text-align: left; }
+/* the vessel's button and its grouped glass list over the card (VesselMenu.tsx). The list is drawn on the body, outside the root, so it reads the app's label and caption sizes, not the root's steps */
+.dop-vbtn { display: inline-flex; align-items: center; gap: var(--sp-1); min-width: var(--hit); min-height: var(--hit); padding: 0; border: 0; background: none; font: 600 var(--t-lab) var(--ui); color: var(--text); cursor: pointer; text-align: right; }
+.dop-vbtn svg { width: var(--ic-s); height: var(--ic-s); flex: none; fill: none; stroke: var(--text-3); stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.dop-vmenu {
+  position: fixed; z-index: var(--z-popover); box-sizing: border-box; width: min(260px, calc(100vw - var(--sp-4))); overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-1) 0;
+  border-radius: var(--r-card); background: var(--surface);   /* (where there is no backdrop blur it stays the solid surface; the one glass, glass.css, paints its frost over this by layer, data-glass) */
+  box-shadow: var(--shadow-3), var(--shadow-1);
+  --rise-y: var(--sp-2); animation: fade-rise var(--d-small) var(--ease-arrive) both; -webkit-user-select: none; user-select: none;
+}
+.dop-vmenu.leaving { animation: fade-rise-out var(--d-flip) var(--ease-in) both; pointer-events: none; }
+.dop-vg { padding: var(--sp-3) var(--sp-4) var(--sp-1); font: var(--caps-w) var(--t-cap)/1.2 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.dop-vi { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; min-height: var(--hit); padding: 0 var(--sp-4); border: 0; border-top: 1px solid var(--hairline); background: none;
+  font: 500 var(--t-lab) var(--ui); color: var(--text); text-align: left; cursor: pointer; }
+.dop-vg + .dop-vi { border-top: 0; }
+.dop-vi[aria-selected="true"] { font-weight: 600; }
 /* a narrow instrument (a phone's sheet, a phone on its side): the head draws closer */
 @container dop (max-width: 420px) {
   .dop .dop-head { gap: var(--sp-1); }

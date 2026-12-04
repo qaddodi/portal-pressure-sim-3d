@@ -20,10 +20,6 @@
  "src/ui/bigtime/chart-head.css": {
   "border-radius": 2
  },
- "src/ui/cards/back/flip.css": {
-  "border-radius": 3,
-  "box-shadow": 1
- },
  "src/ui/case/case.css": {
   "border-radius": 3,
   "box-shadow": 2

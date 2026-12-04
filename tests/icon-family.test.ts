@@ -64,7 +64,7 @@ test('one line weight: no bar, menu or card overrides the icon stroke; every ico
   const tokens = read('src/ui/styles/tokens.css');
   assert.match(tokens, new RegExp(`--ic-stroke: ${ICON_STROKE};`), '--ic-stroke is the family stroke');
   assert.ok(!/--ic-w-[ms]\b/.test(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n')), 'the old per-bar weights are gone');
-  const icon = /\.ic\b|\.sh-ic\b|\.chev\b|-ic\b|\.um-(?:hi|check)\b|\.wg-vbtn svg|\.dk-settings svg|:is\(svg, \.ic\)/;
+  const icon = /\.ic\b|\.sh-ic\b|\.chev\b|-ic\b|\.um-(?:hi|check)\b|\.dop-vbtn svg|\.dk-settings svg|:is\(svg, \.ic\)/;
   const off: string[] = [];
   for (const p of SRC.filter((x) => x.endsWith('.css'))) {
     for (const m of read(p).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
