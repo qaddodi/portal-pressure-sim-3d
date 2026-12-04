@@ -7,6 +7,7 @@ import { usePresence } from '../../surface/presence.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox, readMetric, readStyle } from '../../layout-snap.ts';
+import { observeThenFit } from '../../layout/fit-later.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import { CHECK } from '../../surface/Row.tsx';
 import { holdKeys } from '../../surface/dialog-stack.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
@@ -38,10 +39,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
       setType({ size: parseFloat(bs.fontSize) || 16, weight: parseFloat(bs.fontWeight) || 600 });
     };
     fit();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(fit);
-    ro.observe(row); for (const k of row.children) if (k !== b) ro.observe(k);
-    return () => ro.disconnect();
+    // (later resizes through the shared observer: the pass runs after the delivery, layout/fit-later.ts)
+    return observeThenFit([row, ...[...row.children].filter((k) => k !== b)], fit);
   }, []);
   const label = vesselLabel(value, room.beside, type.size, type.weight, room.alone);
   useEffect(() => {
