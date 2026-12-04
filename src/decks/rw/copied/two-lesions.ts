@@ -24,7 +24,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
   ],
   [
    "A man with cirrhosis has an HVPG of 4 mmHg and a PPG of 13 mmHg. Which two lesions do you look for?",
-   "A portal vein clot, which raises the PPG, and a raised right atrial pressure, which lowers both gradients."
+   "A portal vein clot, which raises the PPG, and a raised right atrial pressure, which in this patient lowers both gradients."
   ],
   [
    "Which two pressures are added to the FHVP and WHVP?",
@@ -431,7 +431,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "Two lesions move the gradients apart and hide cirrhosis",
-   "line": "The clot raises the PPG and lowers the HVPG. Congestion lowers both. Together, the gradients mislead and the absolute pressures do not.",
+   "line": "The clot raises the PPG and lowers the HVPG. In this patient, congestion lowers both too: it lifts the free hepatic and IVC pressures with the wedged one.",
    "notes": "Four states of the same man, each against the first row. The clot is upstream of the liver and congestion is downstream, and the portal vein pressure and the ascites climb with each. A gradient measures the difference across the liver; it does not say how high the whole circuit sits.",
    "ask": [
     "Which reading rises with both lesions and with either: the HVPG, the PPG or the portal vein pressure?",
