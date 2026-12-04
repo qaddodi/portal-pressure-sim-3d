@@ -103,9 +103,9 @@ test('the parts stand in the approved order: head, screen, figures, settings, li
   assert.ok(!/kind="primary"/.test(ro), 'Readouts: its one action is secondary');
 });
 
-test('IR fits its card with no scroll on the phones it is built for, its line where the sheet says (aside on an iPhone 18 Pro, shown on a Pro Max)', () => {
+test('IR fits its card with no scroll on the phones it is built for, its line where the sheet says (aside on an iPhone 18 Pro and a Pro Max: it steps aside before Half comes within 100 px of Full, bug hunt S2)', () => {
   const PRO = { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, MAX = { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } };
-  for (const [vp, aside] of [[PRO, true], [MAX, false]] as const) for (const sheetSize of [0, 1] as const) {
+  for (const [vp, aside] of [[PRO, true], [MAX, true]] as const) for (const sheetSize of [0, 1] as const) {
     const f = fitPlace(vp, 'phone-portrait', { sheetSize }, 'hvpg', 'liver');
     assert.equal(f.scrollMin, 0, `${vp.w}x${vp.h} ${sheetSize ? 'Full' : 'Half'}: no scroll`);
     assert.equal(f.noteAside, aside, `${vp.w}x${vp.h}: the line ${aside ? 'steps aside' : 'stays'}`);

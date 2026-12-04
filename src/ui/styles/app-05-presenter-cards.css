@@ -129,11 +129,11 @@
 /* (A tall card with its deck's tab starts 13 px down, not 8: the tab's name stays clear of the preview badge, Where is the resistance 15.) */
 .pz.stack .pz-panel.tabbed { top: 13px; max-height: calc(100% - 77px - var(--pz-sb)); }
 /* An upright tablet uses the phone layout, its cards 70% of the width and centred (the phone's own sizes are untouched). */
-.pz-shade.stack.tab { left: 15%; right: 15%; }
-.pz.stack.tab .pz-text { left: calc(15% + 13px); right: calc(15% + 13px); }
-.pz.stack.tab .pz-data { left: 15%; right: 15%; }
+.pz-shade.stack.tab { left: var(--col-inset); right: var(--col-inset); }
+.pz.stack.tab .pz-text { left: calc(var(--col-inset) + 13px); right: calc(var(--col-inset) + 13px); }
+.pz.stack.tab .pz-data { left: var(--col-inset); right: var(--col-inset); }
 .pz.stack.tab .pz-panel { width: 70%; }
-.pz.stack.tab .pz-bar { right: calc(15% + 13px); }   /* (the pill sits inside the teaching card, at its lower right corner) */
+.pz.stack.tab .pz-bar { right: calc(var(--col-inset) + 13px); }   /* (the pill sits inside the teaching card, at its lower right corner) */
 /* (An upright tablet's teaching card stands 12 px clear of the progress line at the screen's foot: card, words and pill 8 px higher than a phone's.) */
 .pz-shade.stack.tab { bottom: calc(16px + var(--pz-sb)); }
 /* An iPhone's credit is not on the figure (no bare spot at 12 px on most slides, 15 Oct): it is one 12 px line at the foot of the

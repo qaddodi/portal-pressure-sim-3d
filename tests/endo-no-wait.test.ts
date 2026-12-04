@@ -33,16 +33,18 @@ test('a phone\'s Half gives the scope its room; nothing scrolls for it and an iP
   const { fitPlace, resolveNeed, scopeWant } = await import('../src/ui/tests/pane-need.ts');
   const { testsPlace, HEAD_H, WANT_CLEAR } = await import('../src/ui/tests/place.ts');
   const { useCase, CASE_OFF } = await import('../src/ui/case/store.ts');
+  const { liftedBy } = await import('./sheet-half-rule.ts');
   const PHONES = [{ w: 402, h: 874 }, { w: 440, h: 956 }].map((s) => ({ vp: { ...s, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const }));
   for (const phase of ['off', 'stop'] as const) {
     useCase.setState({ ...CASE_OFF, phase });
     for (const { vp, d } of PHONES) {
       const base = testsPlace(vp, d, { sheetSize: 0 }), got = fitPlace(vp, d, { sheetSize: 0 }, 'endoscopy', 'liver');
       const [half, full] = got.place.stops!;
-      assert.equal(half, Math.max(base.stops![0], Math.min(full - WANT_CLEAR, HEAD_H + 22 + 62 + 68 + scopeWant(vp.w) + 116)), `${phase} ${vp.w}: Half grows toward the full-width disc, to WANT_CLEAR under Full`);
+      // (the sheet's one Half, the tallest pane's: his pick, 4 Dec 2026, bug hunt S3; it holds the scope's disc at least as large as the scope alone grew it)
+      assert.ok(half >= Math.max(base.stops![0], Math.min(full - WANT_CLEAR, HEAD_H + 22 + 62 + 68 + scopeWant(vp.w) + 116)), `${phase} ${vp.w}: Half grows toward the full-width disc, to WANT_CLEAR under Full`);
       assert.ok(half >= base.stops![0], `${phase} ${vp.w}: Half is never under the share it had`);
-      // (Mohammad, 4 Dec 2026: "Half stops 100 px under Full": the scope's Half and Full are clearly two stops)
-      assert.ok(full - half >= WANT_CLEAR || half === base.stops![0], `${phase} ${vp.w}: Half stands at least ${WANT_CLEAR} px under Full (${half} / ${full})`);
+      // (Mohammad, 4 Dec 2026: "Half stops 100 px under Full": the scope's Half and Full are clearly two stops, or a pane's least lifts the sheet's one Half: his pick, 4 Dec 2026, tests/sheet-half-rule.ts)
+      assert.ok(full - half >= WANT_CLEAR || half === base.stops![0] || half === liftedBy(vp.w, vp.h, base.stops![0], base.stops![1]), `${phase} ${vp.w}: Half stands at least ${WANT_CLEAR} px under Full (${half} / ${full})`);
       assert.equal(got.scrollMin, 0, 'nothing scrolls');
       const { leastH } = resolveNeed('endoscopy', { w: vp.w, h: vp.h, organ: 'liver' }, base.stops![0], base.stops![1], HEAD_H);
       assert.equal(leastH, HEAD_H + 22 + 62 + 68 + 100 + 116, 'the least is the disc at its floor');

@@ -1,11 +1,11 @@
 // Every panel's phone sheet stops at Peek, Half and Full from ONE function (menu unification, stage 3: surface/sheet-stops.ts sheetStops; approved decision 4), with
-// Peek < Half <= Full <= the room; the Tests sheet's stops are the ones it had to the pixel (tests/fixtures/tests-sheet-stops.json, recorded from tests/place.ts before it
-// moved onto the one function); and one release rule (surface/sheet-stops.ts releaseTo) settles every sheet, with a pull past Peek closing it.
+// Peek < Half <= Full <= the room; the Tests sheet's stops are pinned to the pixel (tests/fixtures/tests-sheet-stops.json, recorded from tests/place.ts before it
+// moved onto the one function, and again on 4 Dec 2026 for the sheet's one Half, 100 px under Full: bug hunt S1, S2, S3, S7); and one release rule (surface/sheet-stops.ts releaseTo) settles every sheet, with a pull past Peek closing it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sheetStops, stopsFor, sheetRoom, baseHalf, fullOf, halfCap, releaseTo, grabStep, closeDistance, PEEK_H, FULL_CLEAR, PANEL_FITS } from '../src/ui/surface/sheet-stops.ts';
-import { fitPlace, resolveNeed } from '../src/ui/tests/pane-need.ts';
+import { sheetStops, stopsFor, sheetRoom, baseHalf, fullOf, wantCap, releaseTo, grabStep, closeDistance, PEEK_H, WANT_CLEAR, PANEL_FITS } from '../src/ui/surface/sheet-stops.ts';
+import { fitPlace, sheetHalf } from '../src/ui/tests/pane-need.ts';
 import { testsPlace, HEAD_H } from '../src/ui/tests/place.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
@@ -23,7 +23,7 @@ interface Row { screen: string; device: string; caseBar: boolean; pane: PaneId; 
 const FIXTURE = JSON.parse(read('tests/fixtures/tests-sheet-stops.json')) as Row[];
 const inCase = (bar: boolean) => useCase.setState({ ...CASE_OFF, phase: bar ? 'stop' : 'off' });
 
-test('the Tests sheet stands where it stood, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full', () => {
+test('the Tests sheet stands where it is pinned, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full', () => {
   assert.ok(FIXTURE.length >= 380, 'the fixture covers 390x844, 375x667, 820x1180, 1024x1366, both case states, every pane');
   for (const r of FIXTURE) {
     inCase(r.caseBar);
@@ -37,7 +37,7 @@ test('the Tests sheet stands where it stood, to the pixel, on every phone and up
     assert.equal(got.scrollMin, r.scrollMin, `${tag}: the scroll floor`);
     // and the one function gives the same stops from the same inputs (the pane's least is its Half's fit)
     const base = testsPlace(vp, d, {});
-    const { needH } = resolveNeed(r.pane, { w: vp.w, h: vp.h, organ: r.organ }, base.stops![0], base.stops![1], HEAD_H);
+    const needH = sheetHalf({ w: vp.w, h: vp.h }, base.stops![0], base.stops![1], HEAD_H);
     const one = stopsFor(vp, d, { kind: 'flex', least: needH });
     assert.deepEqual([one.half, one.full], r.stops, `${tag}: sheetStops`);
     assert.equal(one.peek, PEEK_H, `${tag}: Peek`);
@@ -48,7 +48,7 @@ test('the Tests sheet stands where it stood, to the pixel, on every phone and up
 // every phone panel and what it holds (surface/sheet-stops.ts PANEL_FITS: the stops a stylesheet sizes it by are the caps, words of unmeasured height)
 const PANELS = PANEL_FITS;
 
-test('every phone panel\'s Peek, Half and Full come from the one function: Peek < Half <= Full <= the room, Half under Full by FULL_CLEAR where the words reach it', () => {
+test('every phone panel\'s Peek, Half and Full come from the one function: Peek < Half <= Full <= the room, Half at least WANT_CLEAR under Full where the words reach it', () => {
   for (const bar of [false, true]) {
     inCase(bar);
     for (const [id, vp] of Object.entries(SCREENS)) {
@@ -58,15 +58,22 @@ test('every phone panel\'s Peek, Half and Full come from the one function: Peek 
         assert.ok(s.peek < s.half, `${tag}: Peek ${s.peek} < Half ${s.half}`);
         assert.ok(s.half <= s.full, `${tag}: Half ${s.half} <= Full ${s.full}`);
         assert.ok(s.full <= Math.round(R), `${tag}: Full ${s.full} <= the room ${R}`);
-        assert.ok(s.half <= s.full - FULL_CLEAR, `${tag}: Half and Full are two stops`);
+        // (Mohammad, 4 Dec 2026: "Half stops 100 px under Full", every sheet: bug hunt S1)
+        assert.ok(s.half <= s.full - WANT_CLEAR, `${tag}: Half ${s.half} at least ${WANT_CLEAR} under Full ${s.full}`);
       }
       // a short card of words: as tall as its words at Half and Full, so it never stands taller than what it holds
       const short = stopsFor(vp, d, { kind: 'words', h: 210 });
       assert.deepEqual([short.half, short.full], [210, 210], `${id}: words of 210 px`);
       assert.ok(short.peek < short.half);
-      // a long one: Half capped under Full, Full at the room
+      // a long one: Half WANT_CLEAR under Full, Full at the room
       const long = stopsFor(vp, d, { kind: 'words', h: 5000 }), full = fullOf(d === 'tablet-portrait', vp.h, R);
-      assert.equal(long.full, full); assert.equal(long.half, halfCap(baseHalf(d === 'tablet-portrait', vp.h, R), full));
+      assert.equal(long.full, full); assert.equal(long.half, full - WANT_CLEAR);
+      // and words of every height: one stop where they fit WANT_CLEAR under Full, else two stops WANT_CLEAR apart, never nearer
+      for (let h = 100; h <= 1400; h += 7) {
+        const w = stopsFor(vp, d, { kind: 'words', h });
+        assert.ok(w.half === w.full || w.full - w.half >= WANT_CLEAR, `${id} words ${h}: Half ${w.half} / Full ${w.full}`);
+        assert.ok(w.half <= wantCap(baseHalf(d === 'tablet-portrait', vp.h, R), full), `${id} words ${h}: Half under the want cap`);
+      }
     }
   }
   inCase(false);

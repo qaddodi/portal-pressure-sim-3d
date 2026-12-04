@@ -58,7 +58,7 @@
   bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset, 6px) + var(--m-phone-tabs-pad-top, 3px) + var(--m-phone-tab-h, 48px) + var(--m-phone-tabs-pad-bottom, 4px));
   border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; clip-path: inset(-40px -40px 0 -40px);
 }
-:where(:root[data-layout="tablet-tall"]) .case-layer[data-thumb] .case-bar { left: 15%; right: 15%; }
+:where(:root[data-layout="tablet-tall"]) .case-layer[data-thumb] .case-bar { left: var(--col-inset); right: var(--col-inset); }
 /* (the tab row under it: square at the top, its own shadow cut at its top line, so the two read as one card) */
 .app.thumb.case-on .vdock:not(.mini) > .thumb-bar { border-top-left-radius: 0; border-top-right-radius: 0; }
 .app.thumb.case-on .vdock:not(.mini) > .thumb-bar::after { clip-path: inset(0 -40px -40px -40px); }
@@ -132,7 +132,7 @@
 .cs-card.cs-sheet { left: calc(var(--safe-l, 0px) + 8px); right: calc(var(--safe-r, 0px) + 8px); width: auto; top: auto; bottom: var(--nb-occ, 180px);
   max-height: calc(100% - var(--top-safe, 56px) - var(--nb-occ, 180px) - 12px); transform: translateY(16px); }
 .cs-card.cs-sheet[data-on="true"] { transform: none; }
-:where(:root[data-layout="tablet-tall"]) .cs-card.cs-sheet { left: 15%; right: 15%; padding: 18px 24px 16px; }
+:where(:root[data-layout="tablet-tall"]) .cs-card.cs-sheet { left: var(--col-inset); right: var(--col-inset); padding: 18px 24px 16px; }
 .cs-card.cs-travel.cs-sheet { padding: 11px 14px; }
 .cs-title.cs-small { font-size: var(--t-name); }
 /* (the newest note on the way, on an iPhone: two lines kept for it, so a long one wraps and the card does not grow and shrink as the notes pass) */

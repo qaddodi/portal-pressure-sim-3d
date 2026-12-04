@@ -20,7 +20,7 @@
 /* a phone or an upright iPad: a sheet above the view switch, the screen's width less 12 px each side (an upright iPad: the middle 70 %) */
 .ac-card[data-bottom] { left: calc(var(--safe-l, 0px) + 12px); right: calc(var(--safe-r, 0px) + 12px); top: auto; width: auto; max-height: calc(100% - var(--sh-pad-top, 8px) - 52px - 120px); transform: translateY(16px); }
 .ac-card[data-bottom][data-open="true"] { transform: none; }
-.ac-card[data-bottom][data-device="tablet-portrait"] { left: 15%; right: 15%; }
+.ac-card[data-bottom][data-device="tablet-portrait"] { left: var(--col-inset); right: var(--col-inset); }
 /* Peek, Half and Full (surface/sheet-stops.ts, approved decision 4): as tall as its words up to the stop; at Peek its name shows and what is under it fades at the sheet's foot.
    The stops arrive as --sf-* (ActionCard.tsx). The sheet's tail (surface/sheet-pull.ts) is the card's own shadow, a copy of its box drawn under its foot while a pull lifts it:
    an element's own shadow is not cut by its overflow, as its plate would be. */

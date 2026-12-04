@@ -54,7 +54,8 @@ test('the swipe moves the sheet by `translate` and makes the stylesheet give its
 test('a phone\'s shell sheet is laid like 2D\'s thumb sheets (inset 6 px, rounded all round) and its close button has a 44 px target', () => {
   const css = read('src/ui/shell/shell.css');
   const rule = /\.sh-root\[data-bottom="true"\]\[data-mode="free"\] \.sh-sheet \{([^}]*)\}/.exec(css)![1]!;
-  assert.match(rule, /left: calc\(var\(--safe-l, 0px\) \+ 6px\) !important; right: calc\(var\(--safe-r, 0px\) \+ 6px\) !important/);
+  // (an upright iPad sets --sh-col-l / --sh-col-r to its 70 % column, docs/approved/sheet-stops.md, bug hunt S5; a phone keeps the 6 px)
+  assert.match(rule, /left: var\(--sh-col-l, calc\(var\(--safe-l, 0px\) \+ 6px\)\) !important; right: var\(--sh-col-r, calc\(var\(--safe-r, 0px\) \+ 6px\)\) !important/);
   assert.match(rule, /border-radius: var\(--r-card\)/);
   // (its X is the one panel head's CloseX, the icon Button, 44 px visible on touch by --hit: tests/one-close-tap.test.ts)
   assert.match(read('src/ui/surface/Panel.tsx'), /export function ShellPanel[\s\S]*?<PanelHead /);

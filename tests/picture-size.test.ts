@@ -3,15 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { slidePlot, scopeSide } from '../src/ui/layout/card-size.ts';
+import { slidePlot, scopeSide, chartH } from '../src/ui/layout/card-size.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const SIZES = [[2560, 1440], [1728, 1117], [1512, 982], [1440, 900], [1280, 720], [1366, 1024], [1180, 820], [820, 1180], [430, 932], [390, 844], [375, 667]] as const;
+const SIZES = [[402, 874], [440, 956], [744, 1133], [1032, 1376], [2560, 1440], [1728, 1117], [1512, 982], [1440, 900], [1280, 720], [1366, 1024], [1180, 820], [820, 1180], [430, 932], [390, 844], [375, 667]] as const;
 
-test('a slide\'s picture keeps the size its own line gave it before', () => {
+test('a slide\'s instrument picture is the one table\'s, chartH, from the screen\'s height, on every size; the scope keeps its own', () => {
   for (const [w, h] of SIZES) {
-    // the slide's instrument card (ToolCardBody Instrument, before: `Math.round(Math.min(220, Math.max(150, w * 0.32)))`, the scope `scopeSide(w, vh)`)
-    assert.equal(slidePlot(w, h), Math.round(Math.min(220, Math.max(150, w * 0.32))), `${w}x${h} slide`);
+    // the slide's instrument card (ToolCardBody Instrument; before 4 Dec 2026: `Math.round(Math.min(220, Math.max(150, w * 0.32)))`), the scope `scopeSide(w, vh)`
+    assert.equal(slidePlot(w, h), chartH(w, h), `${w}x${h} slide: the one table from the screen's height (his pick, 4 Dec 2026, bug hunt S4)`);
     assert.equal(slidePlot(w, h, true), scopeSide(w, h), `${w}x${h} scope`);
   }
 });

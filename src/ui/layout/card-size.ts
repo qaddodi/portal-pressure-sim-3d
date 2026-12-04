@@ -24,9 +24,11 @@ export const scopeSide = (screenW: number, screenH: number): number => Math.max(
 
 // ── An instrument picture's size on a slide's card (unified cards plan step 2, owner 1 Dec 2026). The Tests card keeps its own (tests/pane-need.ts, sideVars). ──
 
-/** The picture's height a slide's instrument card asks for, before its room holds it down (useRoomFit): a third of the screen's width, 150 to 220 px. The scope is one size on a screen. */
+/** The picture's height a slide's instrument card asks for, before its room holds it down (useRoomFit): the one table above, chartH, from the screen's height, the same as every data card's
+ *  chart on the slide (Mohammad, 4 Dec 2026, his pick "One size rule from height", bug hunt S4: it was a third of the screen's WIDTH, 150 to 220 px, so every iPhone got 150 whatever its
+ *  height, and a slide's instrument and chart stood at two sizes). The scope keeps its own approved size (scopeSide, 28 Nov and 3 Dec). */
 export function slidePlot(vw: number, vh: number, scope = false): number {
-  return scope ? scopeFit(vw, vh).side : Math.round(Math.min(220, Math.max(150, vw * 0.32)));
+  return scope ? scopeFit(vw, vh).side : chartH(vw, vh);
 }
 
 /** The scope card's words stand beside the disc, not over it (owner, 1 Dec 3:11 PM on the Endoscopy card: "lots of wasted space"; he took "Words beside the picture"): when a slide card's

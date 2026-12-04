@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { testsPlace, sideWidth, sideFixed, sidewaysWidth, sheetStops, sideVars, SIDE_MAX_H, TESTS_HALF_PX, HALF_SHARE } from '../src/ui/tests/place.ts';
+import { testsPlace, sideWidth, sideFixed, sidewaysWidth, sheetStops, sideVars, SIDE_MAX_H, TESTS_HALF_PX, HALF_SHARE, WANT_CLEAR } from '../src/ui/tests/place.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { appClasses, GRADIENT_PANES } from '../src/ui/tests/dock/app-classes.ts';
@@ -47,8 +47,10 @@ test('placement numbers: the fixed side width, the sideways phone\'s remembered 
   assert.ok(Math.abs(testsPlace(ls, dl).rect.w - 379.8) < 1e-9); assert.equal(testsPlace(ls, dl, { widthPx: 430 }).rect.w, 430, 'the divider\'s width is kept');
   assert.ok(testsPlace(ls, dl).rect.h > 150, 'a phone held sideways has the laptop\'s foot, not the thumb dock\'s (the card was 134 px tall)');
   assert.deepEqual(sheetStops('phone-portrait', 844, 600), [Math.round(HALF_SHARE * 844), 600], 'Half is 2D\'s 520 px, held under HALF_SHARE of the screen');
-  assert.deepEqual(sheetStops('phone-portrait', 1200, 600), [TESTS_HALF_PX, 600]);
-  assert.deepEqual(sheetStops('phone-portrait', 844, 400), [360, 400], 'Half is 90 % of the room at most');
+  // (and never nearer Full than WANT_CLEAR, the share included: Mohammad, 4 Dec 2026, "Half stops 100 px under Full", bug hunt S1)
+  assert.deepEqual(sheetStops('phone-portrait', 1200, 600), [600 - WANT_CLEAR, 600]);
+  assert.deepEqual(sheetStops('phone-portrait', 1200, 800), [TESTS_HALF_PX, 800]);
+  assert.deepEqual(sheetStops('phone-portrait', 844, 400), [400 - WANT_CLEAR, 400], 'Half is 90 % of the room at most, and WANT_CLEAR under Full');
   assert.deepEqual(sheetStops('tablet-portrait', 1180, 900), [531, 732]);
   assert.equal(testsHalfPx(600, 520, true), 600 - 200 - 56 - 6, 'the vessel card above takes its strip, the figure keeps its band');
   const phone = { w: 390, h: 844, safe: { top: 47, right: 0, bottom: 34, left: 0 } }, dp = deviceClass(phone.w, phone.h);

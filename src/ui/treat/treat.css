@@ -29,7 +29,7 @@ html .treat-card.tr-card.has-plate { clip-path: none !important; }
   width: auto; top: auto; border-radius: var(--r-card); padding-bottom: 0; max-height: var(--tr-full); transform: translateY(var(--sheet-rise, 24px));
 }
 .treat-card.tr-card[data-bottom="true"][data-open="true"] { transform: none; }
-.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"] { left: 15%; right: 15%; --tr-full: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
+.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"] { left: var(--col-inset); right: var(--col-inset); --tr-full: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
 /* Peek, Half and Full (surface/sheet-stops.ts, approved decision 4): as tall as its words up to Half's cap or Full's, or only its head at Peek; the stops arrive as --sf-* (TreatCard.tsx) */
 .treat-card.tr-card[data-bottom="true"][data-sheet] { max-height: var(--sf-half, var(--tr-full)); }
 .treat-card.tr-card[data-bottom="true"][data-sheet="full"] { max-height: var(--sf-full, var(--tr-full)); }

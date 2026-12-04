@@ -2,9 +2,9 @@
 // phone panel). ONE pure function for every panel sheet (Tests, Treat, History, Compare, Why, the action card, the case's stop card): before it, Tests had its own stops
 // (tests/place.ts sheetStops) and Treat a copy of 2D's sheetHeight (treat/sheet-height.copied.ts), both from 2D dock-sheet.js, and History stood at a fixed 78 %.
 //   Peek  the head row, the tabs and the grab bar only: the figure is seen over the sheet, which is brought back with a pull up or the grab bar.
-//   Half  "as tall as the words, capped": a sheet of words is as tall as its words up to the cap; a sheet whose pane flexes to it (Tests) stands at a share of the screen
-//         (2D's 520 px at most, held under HALF_SHARE of it) grown to hold the pane's least; a list that scrolls by its nature stands at that share. The cap keeps
-//         Half at least FULL_CLEAR under Full, so the two are two stops.
+//   Half  "as tall as the words, capped": a sheet of words is as tall as its words while they fit WANT_CLEAR under Full, else it stops WANT_CLEAR under Full; a sheet whose
+//         pane flexes to it (Tests) stands at a share of the screen (2D's 520 px at most, held under HALF_SHARE of it) grown to hold its tallest pane (tests/pane-need.ts
+//         sheetHalf), WANT_CLEAR under Full, a pane's least alone reaching FULL_CLEAR under it (nothing scrolls, his pick 4 Dec 2026); a list that scrolls by its nature stands at that share.
 //   Full  the room: from under the top bar to the sheet's foot (an upright tablet: 62 % of the screen at most); a sheet of words is never taller than its words.
 // Pure (no DOM): node tests load it (tests/sheet-detents.test.ts holds every panel's three stops and Tests' to the pixel of the stops it had).
 import type { DeviceClass, Viewport } from '../layout/device.ts';
@@ -68,17 +68,29 @@ export const wantCap = (half: number, full: number): number => Math.max(half, Ma
 
 /** The one rule: a sheet's Peek, Half and Full. Peek < Half <= Full <= the room. */
 export function sheetStops({ H, R, tablet, fit, vesselCard = false }: StopsIn): Stops {
-  const room = fullOf(tablet, H, R), base = baseHalf(tablet, H, R, vesselCard), cap = halfCap(base, room);
+  // (Half never stands nearer Full than WANT_CLEAR, on every sheet, whatever it holds, the share it starts at included: Mohammad, 4 Dec 2026, "Half stops 100 px under Full"; bug hunt S1, S3.
+  //  A case's bar shortens the room, and the share alone stood 79 px under Full on a 390 x 844)
+  const room = fullOf(tablet, H, R), top = Math.max(PEEK_H + 1, room - WANT_CLEAR), base = Math.min(baseHalf(tablet, H, R, vesselCard), top);
   let half: number, full = room;
-  if (fit.kind === 'flex') half = Math.min(Math.max(base, fit.least), cap);
+  // (a flexing pane's least alone may lift Half past that, FULL_CLEAR under Full at most, so nothing scrolls: his pick "Nothing scrolls, smaller gap", 4 Dec 2026)
+  if (fit.kind === 'flex') half = Math.min(Math.max(base, fit.least), halfCap(base, room));
   else if (fit.kind === 'list') half = base;
   else {
     // (words: as tall as they are, up to the cap; and never under Peek's own height and the gap, so a short card still has two stops)
+    //  Words taller than Half's want cap stop at Half at least WANT_CLEAR under Full, as every sheet does (Mohammad, 4 Dec 2026: "Half stops 100 px under Full"; the 4 Dec bug hunt
+    //  S1: Treat, Compare, Why, the action card and the stop card stood 24 px apart, one look at Half and Full). Words that fit under that cap stand at their own height, one stop.
     const w = Math.ceil(Math.max(fit.h, PEEK_H + FULL_CLEAR));
-    half = Math.min(w, cap);
     full = Math.min(w, room);
+    half = full <= top ? full : Math.max(PEEK_H + 1, full - WANT_CLEAR);
   }
   return { peek: Math.min(PEEK_H, half - 1), half, full };
+}
+
+/** The case's stop card's three stops from its two measures (StopCard.tsx): `whole` its whole card's words, `main` the words above Look closer. Half is the words above Look closer, or the whole
+ *  card where Look closer is shorter than WANT_CLEAR, so Half and Full are one stop or at least WANT_CLEAR apart (4 Dec 2026 bug hunt S1); Peek its head (`headH`, 0 until measured). */
+export function stopCardStops(whole: Stops, main: Stops, headH: number): Stops {
+  const half = whole.full - main.half < WANT_CLEAR ? whole.full : main.half;
+  return { full: whole.full, half, peek: Math.min(headH || main.peek, half - 1) };
 }
 
 /** What each phone panel holds, so its stops follow (approved decision 4: Peek, Half and Full for every phone panel). The timeline chart is the one full-width panel and keeps its own raise. */

@@ -165,14 +165,14 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    scaled down the teaching cards on ipad": the bar, the cards over it and the menu sheets take the deck cards' 70 % of the width,
    centred. Heights: "proportional to the ipad proportions vertically ... and not fill the whole screen ever": a card's Full
    stops at 62 % of the screen (main.js sheetBehaviour: Half 45 %, an iPhone's share), the figure in view above it. */
-:where(:root[data-layout="tablet-tall"]) .app.thumb .vdock:not(.mini) { left: 15%; right: 15%; }
-:where(:root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: 15% !important; right: 15% !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
-:where(:root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { left: 15% !important; right: 15%; }
-:where(:root[data-layout="tablet-tall"]) .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: 15% !important; right: 15%; }   /* (over the Tests card: the same 70 %, not the whole width) */
-html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: 15% !important; right: 15%; height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
-html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: 15% !important; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
-html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15% !important; right: 15%; max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
-:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: 15%; right: 15%; max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
+:where(:root[data-layout="tablet-tall"]) .app.thumb .vdock:not(.mini) { left: var(--col-inset); right: var(--col-inset); }
+:where(:root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: var(--col-inset) !important; right: var(--col-inset) !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
+:where(:root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { left: var(--col-inset) !important; right: var(--col-inset); }
+:where(:root[data-layout="tablet-tall"]) .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: var(--col-inset) !important; right: var(--col-inset); }   /* (over the Tests card: the same 70 %, not the whole width) */
+html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: var(--col-inset) !important; right: var(--col-inset); height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
+html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: var(--col-inset) !important; right: var(--col-inset); max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
+html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: var(--col-inset) !important; right: var(--col-inset); max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
+:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: var(--col-inset); right: var(--col-inset); max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
 
 /* ── History beside Treat and Tests (15 Oct) ───────────────────────
    History left the play bar: on a Mac, an iPad held sideways and a phone held sideways it is a top-bar button
@@ -207,7 +207,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: 15
    one line or two (Mohammad, 17 Oct: a two-line key stood taller and higher than the pill). A key with more than fits that height
    takes its own row above (presenter.js fitKey). */
 .pz.pz.stack .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-card); }
-.pz.stack.tab .pz-fk { left: calc(15% + 13px); }
+.pz.stack.tab .pz-fk { left: calc(var(--col-inset) + 13px); }
 /* (An upright tablet's pill stands 29 px up, 13 px inside the card's foot, so its key, the pill's twin, stands level with it: at the phone's 21 px it
    sat 8 px below the pill and 5 px from the card's edge, against it (iPad portrait, Varices 4, 1 Nov). Kept on its own row above the pill, it rises with it.) */
 .pz.pz.stack.tab .pz-fk { bottom: calc(29px + var(--pz-sb)); }

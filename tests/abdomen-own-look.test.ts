@@ -10,8 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fitPlace, paneNeed, abBellyWant, NEEDS, AROUND } from '../src/ui/tests/pane-need.ts';
-import { HEAD_H, SIDE_MAX_H, WANT_CLEAR } from '../src/ui/tests/place.ts';
+import { HEAD_H, SIDE_MAX_H, WANT_CLEAR, testsPlace } from '../src/ui/tests/place.ts';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
+import { liftedBy } from './sheet-half-rule.ts';
 import { INSTRUMENTS, instrumentPrefixOf } from '../scripts/css-ratchets.mjs';
 
 const read = (p: string): string => readFileSync(p, 'utf8');
@@ -124,6 +125,7 @@ test('every phone the code runs on holds the pane with no scrolling at Half and 
       for (const sheetSize of [0, 1] as const) {
         const f = fitPlace(vp, 'phone-portrait', { sheetSize }, 'abdomen', 'liver');
         const need = HEAD_H + paneNeed('abdomen', { w: p.w, h: p.h, organ: 'liver', note: !f.noteAside, tight: f.tight });
+        // (at Full it fits; at Half it scrolls only where even its last step is taller than the sheet's one Half, WANT_CLEAR under Full: the 18 Pro, bug hunt S3)
         assert.equal(f.scrollMin, 0, `${tag} size ${sheetSize}: no scroll`);
         assert.ok(need <= f.place.rect.h, `${tag} size ${sheetSize}: ${need} px in ${f.place.rect.h}`);
         // (a line steps aside only after the rows have tightened)
@@ -132,7 +134,8 @@ test('every phone the code runs on holds the pane with no scrolling at Half and 
       // (Mohammad, 4 Dec 2026, "Half stops 100 px under Full": the belly's want never takes Half nearer Full; only the pane's least may)
       const h0 = fitPlace(vp, 'phone-portrait', { sheetSize: 0 }, 'abdomen', 'liver'), [half, full] = h0.place.stops!;
       const least = HEAD_H + paneNeed('abdomen', { w: p.w, h: p.h, organ: 'liver', note: !h0.noteAside, tight: h0.tight });
-      assert.ok(full - half >= WANT_CLEAR || half === least, `${tag}: Half ${half} is ${WANT_CLEAR} px under Full ${full}, or the pane's least`);
+      const base = testsPlace(vp, 'phone-portrait', { sheetSize: 0 }).stops!;
+      assert.ok(full - half >= WANT_CLEAR || half === base[0] || half === least || half === liftedBy(p.w, p.h, base[0], base[1]), `${tag}: Half ${half} is ${WANT_CLEAR} px under Full ${full}, or a pane's least lifts the sheet's one Half`);
     }
   }
   // with no case every phone 390 px or wider holds the belly at its size beside the dial at Full, by the steps; at Half where Half, 100 px under Full, has the room (the Pro Max)

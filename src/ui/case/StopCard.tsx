@@ -20,7 +20,7 @@ import type { CaseLook, Stop } from './types.ts';
 import { useUi } from '../ui-store.ts';
 import { useCaseBarUp } from './room.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
-import { stopsFor, type Detent } from '../surface/sheet-stops.ts';
+import { stopsFor, stopCardStops, type Detent } from '../surface/sheet-stops.ts';
 import { readPlace } from '../layout-snap.ts';
 
 const LOOK_ICON: Record<string, string> = { circuit: 'circuit-map', lobule: 'lobule-hex', sinusoid: 'sinusoid', anatomic: 'body-fig', endoscopy: 'endoscope' };
@@ -150,7 +150,8 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
   const stops = useMemo(() => {
     const whole = stopsFor(vp, device, { kind: 'words', h: cardH || Infinity });
     const main = stopsFor(vp, device, { kind: 'words', h: Math.max(0, cardH - moreH) || Infinity });
-    return { full: whole.full, half: Math.min(main.half, whole.full), peek: Math.min(headH || main.peek, main.half - 1) };
+    // (Half stops at least WANT_CLEAR under Full, as every sheet does: where Look closer is shorter than that, the card is one stop, its whole words at Half; 4 Dec bug hunt S1)
+    return stopCardStops(whole, main, headH);
   }, [vp, device, caseUp, cardH, moreH, headH]);  // eslint-disable-line react-hooks/exhaustive-deps
   const shownH = (at: Detent) => (at === 'full' ? stops.full : at === 'peek' ? stops.peek : stops.half);
   const live = useRef({ stops, at: 'half' as Detent });

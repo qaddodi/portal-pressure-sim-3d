@@ -1,0 +1,28 @@
+# Sheet stops and the picture size (4 Dec 2026)
+
+Rulings by Mohammad, 4 Dec 2026, on the bug hunt's sizes rows (`/mnt/project-files/reviews/2026-12-04-bughunt/RECS.md`, S1 to S7).
+
+## Half and Full on every sheet (S1, S2)
+- His words: "Half stops 100 px under Full" (first said of the scope and Ascites cards, his pick A; now every sheet).
+- Every sheet of words (Treat, Compare, Why, the action card, the case's stop card) stops at Half at least 100 px (`WANT_CLEAR`) under Full, or, where its words fit under that, is one stop at its words' height. They stood 24 px apart and looked the same at Half and Full.
+- The share a sheet opens at is held 100 px under Full too (a case's bar shortens the room: a 390 x 844 stood 79 px apart).
+- The case's stop card: Half is its words above Look closer; where Look closer is shorter than 100 px, the card is one stop (its whole words at Half).
+- A Tests pane's note (the IR line, FibroScan's line, Ascites' small lines) steps aside before the pane lifts Half past 100 px under Full (the IR pane kept its note and stood 51 px under Full on a Pro Max).
+
+## One Half for the Tests sheet (S3)
+- His pick, "One Half for the sheet": the Tests sheet on iPhone keeps one Half, the tallest tab's, 100 px under Full, so switching tabs, switching Liver / Spleen or tapping a vessel never resizes the open sheet.
+- His pick, "Nothing scrolls, smaller gap": a pane's least alone may lift that one Half past 100 px under Full (never nearer than 24 px), so no pane scrolls on his phones. On the iPhone 18 Pro the IR pane lifts it: every tab's Half is 509 / Full 581 (509 / 533 while a case's bar is up). Rejected: Half 100 px under Full with the IR and Ascites panes scrolling at Half.
+- Numbers (Half / Full, no case): iPhone 18 Pro 509 / 581 (words sheets 481 / 581); Pro Max 563 / 663 (case 515 / 615); iPad Air 632 / 732; iPad Pro 13 704 / 847.
+
+## Rows counted as they stand (S7)
+- A pane's rows are counted at the touch Seg (`--hit` + 6 = 50 px), not the old 30 px switch and 34 px mode row, so a picture is never under its floor at Half.
+
+## The upright iPad's one column (S5)
+- Every sheet on an upright iPad stands in the one 70 % column, Compare and Why included (they stood full width). One token, `--col-inset: 15%` (tokens.css), read by every sheet, card, dock and menu that stood at 15 %.
+
+## A slide's instrument picture height (S4)
+- His pick, "One size rule from height": a slide's instrument picture (Doppler, FibroScan, Ascites) takes its height from the same screen-height table as the data cards' charts (`chartH`, `layout/card-size.ts`), held down by its card's room. The width rule (a third of the screen's width, 150 to 220 px) is gone. The scope keeps its own approved size (`scopeSide`).
+- Numbers: iPhone 18 Pro 192 (was 150), Pro Max 210 (150), iPad Air 260 (220), Mac 1440 x 900 243 (220).
+
+Built: `src/ui/surface/sheet-stops.ts` (`sheetStops`), `src/ui/tests/pane-need.ts` (`resolveNeed`, `sheetHalf`, `stepAt`, `SEG_H`), `src/ui/case/StopCard.tsx`, `src/ui/layout/card-size.ts` (`slidePlot`), `src/ui/styles/tokens.css` (`--col-inset`), `src/ui/shell/shell.css`.
+Tests: `tests/sheet-one-half.test.ts` (every sheet and size), `tests/sheet-detents.test.ts` with `tests/fixtures/tests-sheet-stops.json`, `tests/sheet-content-fits.test.ts`, `tests/picture-size.test.ts`.

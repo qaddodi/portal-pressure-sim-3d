@@ -7,14 +7,17 @@ import { stiffLayout, stiffNote } from '../charts/stiff/model.ts';
 import { wrapWords } from '../charts/trial/model.ts';
 import { measure } from '../charts/measure.ts';
 import { toolType } from '../charts/type.ts';
-import { halfCap, wantCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
+import { wantCap, testsPlace, HEAD_H, type PlaceOpts, type TestsPlace } from './place.ts';
 import type { Viewport, DeviceClass } from '../layout/device.ts';
 import type { PaneId } from './panes.ts';
 
+/** An instrument's Seg on touch, where every sheet is: --hit (44) and its 3 px padding over and under (surface/button.css .ui-seg). The pane's rows are counted at it, never at the old
+ *  30 px switch and 34 px mode row (4 Dec bug hunt S7: the least was 8 to 20 px short on touch, so a picture stood under its floor at Half). */
+export const SEG_H = 44 + 6;
 /** What stands round a pane's picture in the sheet's body (2D's stylesheets, as measured on the iPhone capture 0bc14020): the dock pane's
- *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (30 px high) and the view's 8 px gap over the bar. The bar has no margin of its own since the
+ *  10 px over and 12 px under, its 10 px gap under the Liver / Spleen switch (a Seg, SEG_H) and the view's 8 px gap over the bar. The bar has no margin of its own since the
  *  one instrument layout (docs/approved/instrument-layout.md, 3 Dec 2026: the bar straight under the screen). */
-export const AROUND = { pad: 10 + 12, switch: 30, paneGap: 10, viewGap: 8, barMargin: 0 } as const;
+export const AROUND = { pad: 10 + 12, switch: SEG_H, paneGap: 10, viewGap: 8, barMargin: 0 } as const;
 export interface NeedIn {
   w: number; h: number; organ: 'liver' | 'spleen'; /** the optional note under the pane's chart is shown */ note: boolean;
   /** the pane's rows stand at the tap size and its parts a spacing step closer (a pane with settings rows: Ascites); unset, as built */ tight?: boolean;
@@ -62,18 +65,13 @@ export const scopeWant = (w: number): number => (w > 600 ? 0 : Math.max(SCOPE_MI
 /** The rows that stand round a picture, in px, from 2D's own rules (font size x line height, button and chip heights) and checked
  *  against the rows of the iPhone capture 0bc14020 (390 x 844, Half 439): a row that wraps is counted at the lines it has at 375 px. */
 const ROW = {
-  /** the switch under the head (Liver / Spleen, Measure / TIPS, Esophagus / Stomach):
-   *  the figure the captures were checked against (the Seg is --hit + 6, 42 on a mouse, 50 on touch: the chart box under it takes the difference), and the dock pane's 10 px gap under it */
-  switch: 30 + 10,
   /** the view's gap between its parts (.instrument-view { gap: 8px }) */
   gap: 8,
   /** Pressure: the legend row (12 px type, one line) and the strip of three readings (label 12/1.3, value 24/1.15, note 15 + two 1 px gaps) */
   legend: 18, strip: 16 + 28 + 15 + 2,
-  /** Doppler: the mode row (34), and the report under the spectrum: direction and pattern, the speed row, three rows of numbers (24 each).
-   *  As the switch above: the figure the captures were checked against. The head is now the display's Seg (--hit + 6, 50 on touch) and the figures 8 + 3 x 24 = 80 (the strip stands in the
-   *  monitor), 8 px more than these in all: the spectrum under it takes the difference (its floor is 100 px in a short pane, app-09-tests.css), so the sheet's stops do not move
-   *  (instrument-layout.md: the Doppler is unchanged; tests/sheet-detents.test.ts). */
-  mode: 34, report: 88,
+  /** Doppler: the head row, the display's Seg (SEG_H), and the figures under the spectrum, 8 + 3 x 24 (the strip stands in the monitor). Counted as they stand since the 4 Dec bug hunt S7
+   *  (they were the old 34 px mode row and an 88 px report). */
+  mode: SEG_H, report: 8 + 3 * 24,
   /** Scope (docs/approved/instrument-layout.md, endo.css --endo-chrome): its head (the Seg, 44 + 6 on touch, and the 12 px gap under it), the screen round the disc (8, the grade line 20,
    *  8 | 8, the position line 16, 8), the 12 px part gap, the two 24 px figure rows, 12, the action row (44) */
   scopeHead: 50 + 12, scopeScreen: 68, partGap: 12, figures: 48, buttons: 44,
@@ -129,30 +127,57 @@ export const NEEDS: Record<PaneId, PaneFit> = {
 /** The least body height of a pane, or 0 when it scrolls. */
 export const paneNeed = (pane: PaneId, i: NeedIn): number => { const f = NEEDS[pane]; return f.kind === 'fixed' ? f.body(i) : 0; };
 
-/** The need to give the sheet, and the steps the pane takes to meet it, in order, each only while Half, grown as far as it may, cannot hold the pane as it is: its rows tighten to the tap size
- *  (`tight`, a pane with settings rows), then its optional note or small lines step aside (`noteAside`). The pane is held at the first that fits, or at the last. `headH` is the card's head row.
- *  A pane that wants its picture larger than its floor (`want`, Ascites' belly) is judged by that: the steps are taken to keep the picture at its size before it gives way, and Half grows to hold
- *  it as far as its cap allows (never under the pane's least at the step it is held at). Judged against Half's cap, never the stop the sheet is at, so nothing comes or goes as the sheet is dragged
- *  between Half and Full. */
-export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, half: number, R: number, headH: number): { needH: number; leastH: number; noteAside: boolean; tight: boolean } {
-  const f = NEEDS[pane];
-  if (f.kind !== 'fixed') return { needH: 0, leastH: 0, noteAside: false, tight: false };
+/** The steps a pane takes to meet the sheet, in order: as built, its rows tightened to the tap size (`tight`, a pane with settings rows), then its optional note or small lines aside
+ *  (`noteAside`). A pane with no rows to tighten, or no note, has that step to skip. */
+function stepsOf(f: Extract<PaneFit, { kind: 'fixed' }>, i: Omit<NeedIn, 'note' | 'tight'>): { note: boolean; tight: boolean }[] {
   const at = (note: boolean, tight: boolean): number => f.body({ ...i, note, tight });
-  const wants = (note: boolean, tight: boolean): number => Math.max(at(note, tight), f.want?.({ ...i, note, tight }) ?? 0);
-  // (Half holds the pane's least up to its cap, but grows for a larger picture only to WANT_CLEAR under Full, so Half and Full stay clearly two stops: Mohammad, 4 Dec 2026)
-  const cap = halfCap(half, R), capW = wantCap(half, R);
-  // (the steps in order; a pane with no rows to tighten, or no note, has that step to skip)
   const full = at(true, false), tight = at(true, true) < full, kept = tight ? at(true, true) : full;
   const steps: { note: boolean; tight: boolean }[] = [{ note: true, tight: false }];
   if (tight) steps.push({ note: true, tight: true });
   if (at(false, tight) < kept) steps.push({ note: false, tight });
-  for (const s of steps) {
-    const least = headH + at(s.note, s.tight), want = headH + wants(s.note, s.tight);
-    if (least <= cap && want <= Math.max(capW, least)) return { needH: want, leastH: least, noteAside: !s.note, tight: s.tight };
-  }
+  return steps;
+}
+
+/** The Half one pane asks of the sheet, and the step it is held at. Half grows to hold the pane, but only to WANT_CLEAR under Full (Mohammad, 4 Dec 2026: "Half stops 100 px under
+ *  Full"), the pane taking its steps first (4 Dec bug hunt S2: the IR pane kept its note and stood Half 51 px under Full): the first step whose least, and whose picture's want, fit WANT_CLEAR
+ *  under Full is taken; else the pane is held at its last step, its picture as large as the want cap lets it (Ascites' belly), and only its least may lift Half past the want cap, so
+ *  nothing scrolls (his pick, 4 Dec 2026: "Nothing scrolls, smaller gap"). Judged against Half's caps, never the stop the sheet is at, so nothing comes or goes as the sheet
+ *  is dragged between Half and Full. `headH` is the card's head row. */
+export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, half: number, R: number, headH: number): { needH: number; leastH: number; noteAside: boolean; tight: boolean } {
+  const f = NEEDS[pane];
+  if (f.kind !== 'fixed') return { needH: 0, leastH: 0, noteAside: false, tight: false };
+  const at = (s: { note: boolean; tight: boolean }): number => headH + f.body({ ...i, ...s });
+  const wants = (s: { note: boolean; tight: boolean }): number => Math.max(at(s), headH + (f.want?.({ ...i, ...s }) ?? 0));
+  const capW = wantCap(half, R), steps = stepsOf(f, i);
+  const held = (s: { note: boolean; tight: boolean }, needH: number) => ({ needH, leastH: at(s), noteAside: !s.note, tight: s.tight });
+  for (const s of steps) if (at(s) <= capW && wants(s) <= capW) return held(s, wants(s));
+  // (no step holds the pane, its picture at its want, WANT_CLEAR under Full: every step is taken, so the picture is as large as the want cap lets it and Half no higher than the pane's least
+  //  needs. That least alone may lift Half past the want cap, toward FULL_CLEAR under Full, so nothing scrolls: Mohammad, 4 Dec 2026, his pick "Nothing scrolls, smaller gap" (the IR pane on
+  //  an iPhone 18 Pro); testsPlace holds it FULL_CLEAR under Full, and only past that does the pane scroll)
   const last = steps[steps.length - 1]!;
-  const leastH = headH + at(last.note, last.tight);
-  return { needH: Math.max(leastH, Math.min(capW, headH + wants(last.note, last.tight))), leastH, noteAside: !last.note, tight: last.tight };
+  return held(last, Math.max(at(last), Math.min(capW, wants(last))));
+}
+
+/** The step a pane is held at in a sheet whose Half is `halfH` (the sheet's one Half, sheetHalf): the first that holds the pane with its picture at its want, else the last, which gives the
+ *  picture all the room there is (and scrolls, only where even its least does not fit). */
+export function stepAt(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, halfH: number, headH: number): { leastH: number; noteAside: boolean; tight: boolean } {
+  const f = NEEDS[pane];
+  if (f.kind !== 'fixed') return { leastH: 0, noteAside: false, tight: false };
+  const at = (s: { note: boolean; tight: boolean }): number => headH + f.body({ ...i, ...s });
+  const wants = (s: { note: boolean; tight: boolean }): number => Math.max(at(s), headH + (f.want?.({ ...i, ...s }) ?? 0));
+  const steps = stepsOf(f, i);
+  const s = steps.find((x) => wants(x) <= halfH) ?? steps[steps.length - 1]!;
+  return { leastH: at(s), noteAside: !s.note, tight: s.tight };
+}
+
+/** The organs a pane is asked with (only FibroScan's least differs between them). */
+const ORGANS = ['liver', 'spleen'] as const;
+/** The Tests sheet's one Half on this screen (Mohammad, 4 Dec 2026, his pick "One Half for the sheet", bug hunt S3: "the Tests sheet keeps one Half height, the tallest tab's, 100 px under
+ *  Full, so switching tabs or tapping a vessel never resizes the open sheet"): the tallest Half any pane asks, for either organ (resolveNeed). `half` and `R` are the sheet's base Half and Full. */
+export function sheetHalf(i: Pick<NeedIn, 'w' | 'h'>, half: number, R: number, headH: number): number {
+  let need = 0;
+  for (const pane of Object.keys(NEEDS) as PaneId[]) for (const organ of ORGANS) need = Math.max(need, resolveNeed(pane, { ...i, organ }, half, R, headH).needH);
+  return need;
 }
 
 /** The Tests card's place with the open pane's least content held: the one composition TestsLayer and the tests read. A side card (no Half) is placed as it is.
@@ -161,10 +186,14 @@ export function resolveNeed(pane: PaneId, i: Omit<NeedIn, 'note' | 'tight'>, hal
 export function fitPlace(
   vp: Viewport, device: DeviceClass, o: PlaceOpts, pane: PaneId, organ: 'liver' | 'spleen',
 ): { place: TestsPlace; noteAside: boolean; tight: boolean; scrollMin: number } {
+  // (a vessel's card above never moves the sheet's Half: his pick, 4 Dec 2026, bug hunt S3)
+  o = { ...o, vesselCard: false };
   const base = testsPlace(vp, device, o);
   if (base.kind !== 'sheet' || !base.stops) return { place: base, noteAside: false, tight: false, scrollMin: 0 };
-  const { needH, leastH, noteAside, tight } = resolveNeed(pane, { w: vp.w, h: vp.h, organ }, base.stops[0], base.stops[1], HEAD_H);
+  // (one Half for the sheet, whatever pane or organ is open: sheetHalf; the open pane is held at the step that Half allows)
+  const needH = sheetHalf({ w: vp.w, h: vp.h }, base.stops[0], base.stops[1], HEAD_H);
   const place = needH ? testsPlace(vp, device, { ...o, needH }) : base;
+  const { leastH, noteAside, tight } = stepAt(pane, { w: vp.w, h: vp.h, organ }, place.stops![0], HEAD_H);
   // (the pane scrolls only where its least, not the size its picture wants, does not fit: a picture larger than its floor gives way first)
   const short = leastH > place.rect.h && o.sheetSize !== 2;
   return { place, noteAside, tight, scrollMin: short ? leastH - HEAD_H - AROUND.pad : 0 };
