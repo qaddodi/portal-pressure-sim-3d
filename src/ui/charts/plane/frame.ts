@@ -202,7 +202,9 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       y += 4;
       const rl = wrapWords(reading, W, fs, 400, measure, 3);
       rl.forEach((t, i) => say(W / 2, y + fs * (1 + i * 1.3), t, { fill: text2, weight: 400 } as Look, { anchor: 'middle' }));
-      y += rl.length * fs * 1.3;
+      // (the reading holds the rows of the longest one this patient's numbers can print, the rules on or off, so the card is one height whichever it says: a card never grows)
+      const rows = Math.max(...([null, 'congested', 'vascular'] as const).map((c) => wrapWords(planeReading(pl, spec.ring!, c), W, fs, 400, measure, 3).length), rl.length);
+      y += rows * fs * 1.3;
     }
   } else if (pl.noWords) { ckey(); source(); }
   else if (pl.key === 'never') source();

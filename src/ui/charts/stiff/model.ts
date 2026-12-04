@@ -2,7 +2,7 @@
 // The cut-offs come from the engine copy (lsm-cuts.js, ssm-cuts.js), the words from the 2D file, the layout is its layout with every word at 12 px or more.
 import { LSM_CUTS, LSM_STEPS, csphVerdict } from '../../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS, SSM_STEPS, ssmZone } from '../../../engine/hales/portal/ssm-cuts.js';
-import { TILE } from '../tiles.generated.ts';
+import { plateletReading } from '../fmt.ts';
 import { wrapWords } from '../trial/model.ts';
 import type { Measure } from '../flows/layout.ts';
 import { factText } from '../../../clinical/facts.ts';
@@ -61,7 +61,7 @@ export function verdictOf(lsm: number, plt: number, ctx: Context = null): Verdic
   return v == null ? null : v === 'open' && lsm > LSM_CUTS.likely ? VERDICT.between! : VERDICT[v]!;
 }
 export const spleenVerdictOf = (ssm: number | null, ctx: Context = null): Verdict | null => (!Number.isFinite(ssm) ? null : ctxFor('spleen', ctx) ? VERDICT.congested! : ssmZone(ssm!) === 'in' ? VERDICT.in! : SPLEEN_NOT_IN);
-export const plateletWords = (plt: number) => `Platelets ${Math.round(plt)} ${TILE.plt!.u}, ${plt < LSM_CUTS.ruleOutPlt ? `under ${LSM_CUTS.ruleOutPlt}` : `${LSM_CUTS.ruleOutPlt} or more`}`;
+export const plateletWords = (plt: number) => `Platelets ${plateletReading(plt)}, ${plt < LSM_CUTS.ruleOutPlt ? `under ${LSM_CUTS.ruleOutPlt}` : `${LSM_CUTS.ruleOutPlt} or more`}`;
 
 export function stiffWords(lsm: number | null, plt: number | null, organ: Organ = 'liver', ctx0: Context = null): string {
   const B = BARS[organ] ?? BARS.liver, spleen = B === BARS.spleen;

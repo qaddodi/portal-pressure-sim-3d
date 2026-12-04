@@ -71,7 +71,7 @@ test('a summary lays out its names, zones, lines and numbers where the 2D draw()
 test('the data card lays out its dot and every zone\'s words as the 2D card does, and reads the case as the tiles print it', () => {
   assert.deepEqual(cardOf('csph', { lsm: 22.4, plt: 118 }, 330, 152, 13), REF.cardCsph);
   assert.deepEqual(cardOf('hvpg-ppg', { hvpg: 12.04, ppg: 14.96 }, 330, 218, 13), REF.cardHp);
-  assert.equal(planeReading(planeOf('csph')!, { lsm: 24.96, plt: 120 }), 'Stiffness 25.0 kPa · Platelets 120 ×10³/µL · CSPH');
+  assert.equal(planeReading(planeOf('csph')!, { lsm: 24.96, plt: 120 }), 'Stiffness 25.0 kPa · Platelets 120K · CSPH');
   assert.equal(planeReading(planeOf('csph')!, { lsm: null }), '');
 });
 
@@ -118,7 +118,7 @@ test('every specimen frame and every plane: words at least 12 px, nothing outsid
   for (const s of planeEntry.specimens) eachLook((look) => judge(s.build(ctxOf(look, 330)), look, { onCard: false }));
   const o = planeFrame({ plane: PLANES.csph!, points: pts.csph }, ctxOf('light', 330));
   assert.equal(o.frame.w, 330);
-  assert.match(o.frame.label, /^Platelets, ×10³\/µL against Liver stiffness, kPa: Healthy, 8\.5 and 215, No CSPH; Cirrhosis, 21\.0 and 112, Indeterminate/);
+  assert.match(o.frame.label, /^Platelets, K\/µL against Liver stiffness, kPa: Healthy, 8\.5 and 215, No CSPH; Cirrhosis, 21\.0 and 112, Indeterminate/);
 });
 
 test('the rows of a plane: names from the slide, readings from its state or the engine, a patient worked out once', async () => {

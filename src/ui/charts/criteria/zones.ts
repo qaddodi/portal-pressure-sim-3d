@@ -1,5 +1,5 @@
 // The Baveno VIII stiffness × platelet zones, drawn once for every chart that shows them (ported from the 2D app's baveno-zones.js and the zones
-// graph of tool-criteria.js). One geometry (Baveno VIII 1.15, 1.16, 1.19): CSPH is ruled out at LSM ≤15 kPa with platelets ≥150 ×10³/µL, ruled in
+// graph of tool-criteria.js). One geometry (Baveno VIII 1.15, 1.16, 1.19): CSPH is ruled out at LSM ≤15 kPa with platelets ≥150K, ruled in
 // at ≥25 kPa, the rest is indeterminate; a patient who cannot take an NSBB can skip the screening EGD at LSM <20 kPa with platelets ≥150 (the hatch).
 import { ctxLine } from '../stiff/context.ts';
 import type { ChartCtx } from '../Chart.tsx';
@@ -7,7 +7,7 @@ import { linear } from '../axes.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
 
-/** The cut-offs, in kPa and ×10³/µL. */
+/** The cut-offs, in kPa and K/µL. */
 export const BAVENO = { out: 15, in: 25, egd: 20, plt: 150 } as const;
 /** The axis writing both charts share: the ranges (so 15 kPa stands at the same place on both), the numbers along the foot, the one up the left, the two names. */
 export const BAVENO_AXES = { x: [5, 35] as [number, number], y: [50, 250] as [number, number], xTicks: [15, 20, 25], yTick: [BAVENO.plt, '150K'] as [number, string], xName: 'LSM, kPa', yName: 'PLT' };
@@ -112,7 +112,7 @@ export function zonesFrame(fig: ZonesFig, c: ChartCtx, label: string, patient: {
   return { w: W, h: ph, shapes, label };
 }
 
-/** Where a patient's LSM (kPa) and platelets (x10^3/uL) stand in a plot W x ph px; null without both. A reading past the axes stands on the edge, never outside the plot. */
+/** Where a patient's LSM (kPa) and platelets (K/µL) stand in a plot W x ph px; null without both. A reading past the axes stands on the edge, never outside the plot. */
 export function patientDot(fig: ZonesFig, patient: { lsm?: number | null; plt?: number | null } | null, W: number, ph: number): { x: number; y: number } | null {
   const lsm = patient?.lsm, plt = patient?.plt;
   if (typeof lsm !== 'number' || typeof plt !== 'number' || !Number.isFinite(lsm) || !Number.isFinite(plt)) return null;

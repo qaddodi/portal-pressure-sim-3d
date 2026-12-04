@@ -6,7 +6,7 @@ import { NO_ASC, cutDp, tileOf, tileShown, tipsGoal } from '../deck/from2d/table
 import { RESPONSE_CUT, bandsOf, rateOf, scaleOf, type ResponseRule } from './ratings.ts';
 import { headKeys, tileKeys, toolOnly } from '../deck/from2d/card-tiles.js';
 import { bpText } from '../tests/copied/vital-read.copied.js';
-import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
+import { fmt, NOT_SHOWN, tightUnit } from '../charts/fmt.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, varixFloorWord } from '../cuts.ts';
@@ -118,7 +118,7 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
     was: ok ? at(k, r0!, f) : null,
   } : null;
   return {
-    k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u, pct: T.u === '%', text, none: none || nm || st,
+    k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : T.u, pct: tightUnit(T.u), text, none: none || nm || st,
     rate: nm || st ? 'none' : cls || (none ? 'none' : 'plain'),
     word: nm ? NOT_MEASURABLE : st ? PSG.instead : word, key: !!o.key, bar: st ? null : bar, delta: st ? '' : delta,
     head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || varixFloorWord(k, f[k]) ? '' : headUnit(k, T.u) },

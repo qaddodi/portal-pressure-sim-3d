@@ -19,7 +19,7 @@
  "outflow/relation | 20 kPa": "curve",
  "outflow/relation | 25 kPa": "curve",
  "stiffness/a1 | 40 kPa": "guideline",
- "stiffness/aasld | 100 ×10³/µL": "setting",
+ "stiffness/aasld | 100K": "setting",
  "stiffness/relation | 10 mmHg": "guideline",
  "stiffness/ssm | 10 mmHg": "guideline",
  "stiffness/ssm | 17 kPa": "normal",

@@ -86,7 +86,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 0: cirrhosis, but not yet CSPH",
    "cite": "Baveno VIII 3.16",
-   "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 161 ×10³/µL.",
+   "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are 161K.",
    "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma every {fact:surveillance.every-6-months}.",
    "notes": "In compensated cirrhosis without clinically significant portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). His liver stiffness (LSM) and platelets are in the indeterminate zone, shown as the ring on the plane in the data card, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:hvpg.gt-5-mmhg} is portal hypertension; {fact:hvpg.ge-10-mmhg} is clinically significant (CSPH), where varices and decompensation become possible, and the risk rises with the gradient. HVPG measurement is the reference standard but invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. The weight-loss target is {fact:share.ge-7-to-10-pct}, with control of lipids and alcohol abstinence as well. HCC surveillance, with or without AFP, begins at the diagnosis of cirrhosis and continues indefinitely. In this case the injury is never removed, so every later step over the next ten years can be shown in the same man. Fibrosis advances steadily in the model; nothing else changes until carvedilol.",
    "ask": [
@@ -151,7 +151,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
    "notes": "That rule (Baveno VIII 1.16b) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls CSPH present when a validated model (ANTICIPATE, or ANTICIPATE-NASH in MASLD, built on LSM, platelet count and BMI) puts its probability at {fact:anticipate.ge-75-pct} (1.16a), or when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. In the simulation, the HVPG has risen above {fact:hvpg.above-12-mmhg} over two years. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG measurements. (Baveno VIII 1.15, 1.16.)",
    "ask": [
-    "LSM 21 kPa and platelets 115 ×10³/µL. How likely is CSPH?",
+    "LSM 21 kPa and platelets 115K. How likely is CSPH?",
     "Likely, not yet ruled in: an LSM {fact:lsm.gt-20-kpa} with thrombocytopenia carries a high risk of CSPH, but ANTICIPATE stays under its rule-in line. An SSM {fact:ssm.rulein} (100 Hz probe) would rule it in."
    ]
   },

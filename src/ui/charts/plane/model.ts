@@ -12,7 +12,7 @@ import { tileShown } from './shim.ts';
 import { fullIsoNames } from './iso-names.ts';
 import { leadTogether } from './close-leads.ts';
 import { TILE } from '../tiles.generated.ts';
-import { fmt } from '../fmt.ts';
+import { fmt, unitAfter } from '../fmt.ts';
 import { ctxLine, ctxOfFp, ctxShort } from '../stiff/context.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';
 
@@ -69,12 +69,12 @@ const word = (a: Axis) => (a.short || a.name || a.key).split(',')[0]!;
 export function planeReading(pl: PlaneDef, fp: Fp | null | undefined, ctx: string | null = null): string {
   // (a case whose HVPG cannot be measured has no point on a plane that plots it: its other reading is still told, the HVPG says why it is not drawn)
   if (fp && hvpgGone(fp) && (pl.x.key === 'hvpg' || pl.y.key === 'hvpg')) {
-    const one = (a: Axis) => (a.key === 'hvpg' ? hvpgGoneWord(fp)! : `${valOf(a.key, fp[a.key])}${unitOf(a.key) ? ` ${unitOf(a.key)}` : ''}`);
+    const one = (a: Axis) => (a.key === 'hvpg' ? hvpgGoneWord(fp)! : `${valOf(a.key, fp[a.key])}${unitAfter(unitOf(a.key))}`);
     return `${word(pl.x)} ${one(pl.x)} · ${word(pl.y)} ${one(pl.y)}`;
   }
   if (!fp || !Number.isFinite(fp[pl.x.key]) || !Number.isFinite(fp[pl.y.key])) return '';
   // (The zone of the numbers printed beside it, as the tiles print them: "25.0 kPa" never reads "Indeterminate".)
-  const f = shownReading(pl, fp), z = zoneOf(pl, f), u = (k: string) => (unitOf(k) ? ` ${unitOf(k)}` : '');
+  const f = shownReading(pl, fp), z = zoneOf(pl, f), u = (k: string) => unitAfter(unitOf(k));
   const tail = ctx ? ` · ${ctxShort(ctx)}` : pl.zoneNote ? ` · ${pl.zoneNote}` : z ? ` · ${z.t}` : '';
   return `${word(pl.x)} ${valOf(pl.x.key, f[pl.x.key])}${u(pl.x.key)} · ${word(pl.y)} ${valOf(pl.y.key, f[pl.y.key])}${u(pl.y.key)}${tail}`;
 }
@@ -96,7 +96,7 @@ export function planeWords(pl: PlaneDef, pts0: readonly { f: Fp; name: string }[
   const caseZone = ctx ? ctxLine(ctx) : (rg ? zoneOf(pl, rg)?.t : '') || '';
   return `${pl.y.name} against ${pl.x.name}` + (pts.length ? ': ' + pts.filter((p) => Number.isFinite(p.f?.[pl.x.key]) && Number.isFinite(p.f?.[pl.y.key])).map((p) => { const f = shownReading(pl, p.f); return `${p.name}, ${valOf(pl.x.key, f[pl.x.key])} and ${valOf(pl.y.key, f[pl.y.key])}, ${zoneOf(pl, f)?.t || ''}`; }).join('; ') : '')
     + (rg && Number.isFinite(rg[pl.x.key]) && Number.isFinite(rg[pl.y.key])
-      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])} ${unitOf(pl.x.key)} and ${valOf(pl.y.key, rg[pl.y.key])} ${unitOf(pl.y.key)}, ${caseZone}` : '')
+      ? `; this case ${valOf(pl.x.key, rg[pl.x.key])}${unitAfter(unitOf(pl.x.key))} and ${valOf(pl.y.key, rg[pl.y.key])}${unitAfter(unitOf(pl.y.key))}, ${caseZone}` : '')
     + (left.length ? `; ${left.join(', ')}: HVPG ${(hvpgGoneWord(pts0.find((p) => p.name === left[0])?.f) ?? '').toLowerCase()}, so not plotted` : '');
 }
 

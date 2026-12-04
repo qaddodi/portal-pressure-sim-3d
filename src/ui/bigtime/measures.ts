@@ -98,7 +98,7 @@ export const GROUPS: readonly { id: GroupId; name: string; unit: string }[] = [
   { id: 'liverflow', name: 'Liver blood flow', unit: 'L/min · % of healthy' },
   { id: 'heart', name: 'Heart', unit: 'L/min' },
   { id: 'bp', name: 'Pressure and pulse', unit: 'mmHg · bpm' },
-  { id: 'blood', name: 'Spleen and platelets', unit: 'cm · ×10⁹/L' },
+  { id: 'blood', name: 'Spleen and platelets', unit: 'cm · K/µL' },
   { id: 'varix', name: 'Varices', unit: 'mm' },
   { id: 'brain', name: 'Encephalopathy', unit: 'risk index, 0 to 1' },
   { id: 'artery', name: 'Hepatic artery', unit: '× its resting flow' },

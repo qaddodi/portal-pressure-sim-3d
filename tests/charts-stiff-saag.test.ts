@@ -32,7 +32,7 @@ test('the spleen rules CSPH in above 55 kPa and never rules it out; a congested 
   assert.equal(spleenVerdictOf(20)![0], 'CSPH not ruled in');
   assert.equal(spleenVerdictOf(null), null);
   assert.equal(spleenVerdictOf(80, 'congested')![0], VERDICT.congested![0]);
-  assert.match(plateletWords(128), /^Platelets 128 .+, under 150$/);
+  assert.match(plateletWords(128), /^Platelets 128K, under 150$/);
 });
 
 test('the mark stands where the reading is on the axis, the zones tile the bar, and every word is at least 12 px in every look at every width', () => {

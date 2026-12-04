@@ -3,7 +3,7 @@
 //   {map:mean}  the mean arterial pressure alone ("76 mmHg"), where the words say MAP; {map} is the blood pressure with its mean in brackets
 //   {>=10 mmHg}  a cut-off, its sign kept                         {2 to 3 mg/24 h}  a typed number (a rule, not the patient)      {#2}  a figure's step marker
 import { TILE } from '../charts/tiles.generated.ts';
-import { fmt, NOT_SHOWN, plateletReading } from '../charts/fmt.ts';
+import { fmt, NOT_SHOWN, plateletReading, unitAfter } from '../charts/fmt.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
@@ -44,7 +44,7 @@ export function valueText(key: string, fp: Fp | null | undefined, whole = false,
   if (key === 'plt') return plateletReading(v);
   if (key === 'map' && mean) return `${Math.round(meanOf(fp!.sbp as number, fp!.dbp as number, v))} ${T.u}`;
   if (key === 'map') return `${bp(fp!.sbp as number, fp!.dbp as number, v)} ${T.u}`;
-  return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${T.u === '%' ? '%' : T.u ? ` ${T.u}` : ''}`;
+  return `${fmt(v * (T.x ?? 1), whole ? 0 : T.d ?? 1)}${unitAfter(T.u)}`;
 }
 
 export type Token =

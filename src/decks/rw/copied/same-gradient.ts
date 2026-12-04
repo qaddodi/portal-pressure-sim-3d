@@ -60,7 +60,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 84 ×10³/µL and no ascites.",
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 84K and no ascites.",
    "kicker": "Reference",
    "site": "sin",
    "title": "With purely sinusoidal resistance the PPG is close to the HVPG",
@@ -97,7 +97,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "ppg"
    ],
    "delta": "ref",
-   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 73 ×10³/µL. No ascites.",
+   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 73K. No ascites.",
    "caseQ": "His HVPG matches the first man's. Will his PPG?",
    "kicker": "Upstream resistance",
    "site": "sin",
@@ -134,7 +134,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "pvFlow"
    ],
    "delta": "ref",
-   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 73 ×10³/µL.",
+   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 73K.",
    "caseQ": "Same HVPG. Will his portal flow match?",
    "kicker": "Portal flow",
    "site": "sin",
@@ -188,7 +188,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "pvFlow"
    ],
    "delta": "ref",
-   "vignette": "A 63-year-old man with cirrhosis on diuretics has had two admissions for overt hepatic encephalopathy. Platelets are 143 ×10³/µL and EGD shows no large varices.",
+   "vignette": "A 63-year-old man with cirrhosis on diuretics has had two admissions for overt hepatic encephalopathy. Platelets are 143K and EGD shows no large varices.",
    "caseQ": "His HVPG is the same. What will his PPG be?",
    "kicker": "Collaterals",
    "site": "sin",
@@ -225,7 +225,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "line": "The varices are {varix} and the platelets {plt}, better than in the first man. The liver gets {liver} of its normal flow, and the model's HE risk (0 to 1) is in its high range.",
    "notes": "In the model the shunt lowers the portal vein pressure, so the spleen is smaller. Those are the markers a clinic watches, and here they flatter him. The model's HE risk, built from the shunt fraction and the hepatic blood flow, is the highest of the four: it is the model's index, not a clinical score. The overt encephalopathy in the case is the clue that a catheter reading would not give.",
    "ask": [
-    "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140 ×10³/µL and recurrent encephalopathy. Is that reassuring?",
+    "A man with an HVPG of 12 mmHg has small varices, a platelet count of 140K and recurrent encephalopathy. Is that reassuring?",
     "No. The same gradient can hide a shunt that spares the varices and the platelets while hepatic portal perfusion falls."
    ]
   },

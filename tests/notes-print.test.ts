@@ -17,7 +17,7 @@ const count = (s: string, sub: string) => s.split(sub).length - 1;
 const part = (html: string, id: string) => html.slice(html.indexOf(`id="${id}"`), id === 'run' ? html.indexOf('id="full"') : undefined);
 
 test('a reading prints in its own unit, as its tile prints it, never as mmHg when it is not a pressure (the old page printed "4800.0 mmHg" for 4.8 L of ascites)', () => {
-  assert.equal(lineText('ascites {asc}, platelets {plt}, HVPG {hvpg}', { asc: 4800, plt: 80, hvpg: 11.12 }), 'ascites 4.8\u00a0L, platelets 80\u00a0×10³/µL, HVPG 11.1\u00a0mmHg');
+  assert.equal(lineText('ascites {asc}, platelets {plt}, HVPG {hvpg}', { asc: 4800, plt: 80, hvpg: 11.12 }), 'ascites 4.8\u00a0L, platelets 80K, HVPG 11.1\u00a0mmHg');
   assert.equal(lineText('PV {pv:0}', {}), 'PV —', 'a reading not known is a dash');
   assert.equal(lineText('was {hvpg@a}', { hvpg: 1 }, (id) => (id === 'a' ? { hvpg: 14.04 } : null)), 'was 14.0\u00a0mmHg', 'a reading at another slide');
 });

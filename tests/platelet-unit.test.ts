@@ -1,22 +1,37 @@
-// A platelet count reads one way everywhere (4 Dec review T-19): "79 ×10³/µL", as the tile's unit and Baveno VIII's cut-off (≥150 ×10³/µL) print it, in the live words, the
-// cards, the talks' typed words and the tutorial. The words said "79,000 per µL" beside a tile in ×10³/µL.
+// A platelet count reads "53K" everywhere (Mohammad, 4 Dec: "just say 53K or something", over "53 ×10³/µL"): the live words, the cards and tiles, the talks' typed
+// words, facts, figures, the lecture export and the tutorial. A unit standing alone (an axis, a legend) reads "K/µL". One formatter: charts/fmt.ts plateletReading.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { plateletReading } from '../src/ui/charts/fmt.ts';
-import { valueText } from '../src/ui/text/tokens.ts';
-import { nb } from '../src/ui/text/glue.ts';
+import { plateletReading, reading, unitAfter } from '../src/ui/charts/fmt.ts';
+import { valueText, VALUE_PENDING } from '../src/ui/text/tokens.ts';
+import { reserveOf } from '../src/ui/cards/roll-reserve.ts';
+import { TILE } from '../src/ui/charts/tiles.generated.ts';
 
-const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|js|json)$/.test(n) ? [p] : []; });
+const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|js|mjs|json|css|html|md)$/.test(n) ? [p] : []; });
+// every source the app, its decks, the lecture export and the tutorial print from (the vendored engine included: its chips print on the readings screen)
+const SOURCES = [...walk('src'), ...walk('scripts'), 'tutorial/content.json', 'index.html'];
 
-test('the live reading is "N ×10³/µL", and the words never part it from its number or after its slash', () => {
-  assert.equal(plateletReading(79.4), '79 ×10³/µL');
-  assert.equal(valueText('plt', { plt: 88.2 }), '88 ×10³/µL');
-  assert.equal(nb('platelets <150 ×10³/µL'), 'platelets <150 ×10³/⁠µL');
+test('the live reading is "NK", in the words, the tile and the card alike', () => {
+  assert.equal(plateletReading(53.4), '53K');
+  assert.equal(plateletReading(149.6), '150K');
+  assert.equal(valueText('plt', { plt: 88.2 }), '88K');
+  assert.equal(reading('plt', { plt: 88.2 }), '88K');
+  assert.equal(TILE.plt!.u, 'K');
+  assert.equal(unitAfter('K'), 'K');
+  assert.equal(unitAfter('mmHg'), ' mmHg');
+  assert.equal(reserveOf(VALUE_PENDING, 'plt'), '000K');
+  assert.equal(reserveOf('53K', 'plt'), '000K');
 });
 
-test('no typed "N,000/µL" is left in the app or the tutorial', () => {
-  const hits = [...walk('src'), 'tutorial/content.json'].filter((f) => /\d,000\/⁠?µL/.test(readFileSync(f, 'utf8')));
+test('no "×10³" or "×10⁹" count is left anywhere the app prints from', () => {
+  const ten = /×\s?10[³⁹]|x\s?10\^[39]|\\u00d7\s?10/;
+  const hits = SOURCES.filter((f) => ten.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(hits, []);
+});
+
+test('no typed "N,000/µL" or "N ×10…" count either: a typed platelet count is "NK"', () => {
+  const hits = SOURCES.filter((f) => /\d,000\s?(?:\/|per )⁠?µL/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(hits, []);
 });

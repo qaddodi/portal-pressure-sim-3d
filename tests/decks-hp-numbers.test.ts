@@ -70,7 +70,7 @@ test('a reading prints with its tile\'s unit and decimals; whole on request; a r
   assert.equal(valueText('hvpg', { hvpg: 11.1 }), '11.1 mmHg');
   assert.equal(valueText('hvpg', { hvpg: 11.1 }, true), '11 mmHg');
   assert.equal(valueText('hvpg', {}), '…');
-  assert.equal(valueText('plt', { plt: 90.1 }), '90 ×10³/µL');
+  assert.equal(valueText('plt', { plt: 90.1 }), '90K');
   assert.equal(plainText('{>=10 mmHg} and {2 to 3 mg/24 h}', null), '≥10 mmHg and 2 to 3 mg/24 h');
 });
 

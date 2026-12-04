@@ -29,7 +29,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "A high LSM often overestimates portal pressure in obesity, so ANTICIPATE-NASH, which adds the BMI, is used instead."
   ],
   [
-   "Two years after hepatitis C cure, his LSM has fallen from 15 to 9 kPa and his platelets have risen to 180 ×10³/µL. " +
+   "Two years after hepatitis C cure, his LSM has fallen from 15 to 9 kPa and his platelets have risen to 180K. " +
     "He never decompensated. Has CSPH resolved, and what continues?",
    "Stiffness cannot say: Baveno VIII gives no non-invasive rule after cure in a patient who never decompensated " +
     "(its 7.19 cut-offs are for recompensated patients), so the HVPG off carvedilol decides. " +
@@ -433,7 +433,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "MASLD",
    "site": "sin",
    "title": "A 12% weight loss lowers her LSM",
-   "vignette": "A 54-year-old woman with MASH cirrhosis and a BMI of 34 has an LSM of 15 kPa by VCTE. Her platelets are 138 ×10³/µL, and she has never had ascites or bleeding.",
+   "vignette": "A 54-year-old woman with MASH cirrhosis and a BMI of 34 has an LSM of 15 kPa by VCTE. Her platelets are 138K, and she has never had ascites or bleeding.",
    "line": "A 12% weight loss over a year lowers her LSM from the indeterminate zone to {lsm} and raises her platelets to {plt}, which now rules CSPH out.",
    "notes": "At a BMI ≥30 an LSM {fact:lsm.rulein} no longer rules CSPH in, because it often overestimates portal pressure in obesity. Baveno VIII then uses ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of {fact:anticipate.ormore-75-pct} or more. In MASLD-related cACLD, Baveno VIII (2.13) links a weight loss of {fact:weightloss.ge-10-pct} with a fall in LSM of {fact:lsmfall.ge-30-pct}. A confirmed change of {fact:share.ge-30-pct} goes with a meaningful change in the risk of liver-related events, particularly when the LSM crosses {fact:lsm.crosses-15-kpa} (2.9). Diet and exercise come first; GLP-1-based therapies can be used for their approved indications, obesity included, and bariatric surgery suits selected patients without CSPH, and patients with CSPH only at expert centers. The rule-out thresholds, an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}, hold whatever the etiology. Note: the model has no steatosis or body weight. On the chart, body weight falls from 100% to 88%, spread evenly over the year with fibrosis regressing in step, and the LSM line comes from the model.",
    "ask": [
@@ -535,7 +535,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "line": "Two years on, the woman who started at {hvpg@high} is still {fact:csph.hvpg|pill}. The man with alcohol-associated cirrhosis, one year in, sits at {hvpg@alcohol}, on the line.",
    "chartFoot": [
     "* Dotted: the second year, projected by the model at the first year’s rate; no slide shows it.",
-    "LSM is liver stiffness in kPa, Plt platelets in ×10³/µL. All four are off carvedilol."
+    "LSM is liver stiffness in kPa, Plt platelets in K/µL. All four are off carvedilol."
    ],
    "notes": "The four patients on one chart, the HVPG over two years against the CSPH line. The 1 and 2 year values stand on the lines, and the key gives the HVPG, the LSM and the platelet count before treatment, at 1 year and at 2 years, the patient with the highest pressure first. The hepatitis C patients are the deck’s own slides. The MASLD and alcohol patients have one year in the deck; their second year is the model with fibrosis regressing at the same pace as in the first. Patients vary far more than the model does, and the pressure can stop falling. The patient who starts highest continues carvedilol.",
    "ask": [

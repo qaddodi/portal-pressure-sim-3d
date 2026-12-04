@@ -24,7 +24,7 @@ export const OVER_RAW: ReadonlySet<string> = new Set(['fhvp', 'ivc', 'ra']);
 const PLAIN_WORD: Readonly<Record<string, string>> = { ok: 'Normal', mid: 'High', hi: 'Very high' };
 /** Where a portal flow is judged, in L/min (the summary table's own: ↓ under 0.9, ↑ over 1.3, the fasting range between; table-marks.js dirAbs). */
 export const FLOW_NORMAL = [0.9, 1.3] as const;
-/** The one platelet line Baveno VIII draws: ≥150 ×10³/µL is half of the CSPH rule-out (with an LSM ≤15 kPa). */
+/** The one platelet line Baveno VIII draws: ≥150K is half of the CSPH rule-out (with an LSM ≤15 kPa). */
 export const PLT_RULE_OUT = 150;
 /** The HVPG fall that marks a response: one rule before and after a bleed (owner ruling Q12, 3 Dec 2026; fact nsbb.response), named by use only so a slide says which it is. */
 export const RESPONSE_CUT = { primary: factValue('nsbb.response.primary'), acute: factValue('nsbb.response.primary') } as const;

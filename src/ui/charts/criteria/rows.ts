@@ -1,6 +1,6 @@
 // The criteria card's rule list as data (ported from the 2D app's tool-criteria.js): a row as written is read into one shape, a live row is judged
 // against the model's reading as its tile prints it, a cut-off and a verdict are split into the parts the card sets in different type.
-import { fmt, shown, tile, NOT_SHOWN, type Fingerprint } from '../fmt.ts';
+import { fmt, shown, tile, unitAfter, NOT_SHOWN, type Fingerprint } from '../fmt.ts';
 import { scaleOf } from '../../cards/ratings.ts';
 
 export const CRITERIA_MAX = 4;
@@ -46,7 +46,7 @@ export function criteriaReading(row: Row, fp: Fingerprint | null | undefined): s
   const v = row.key ? fp?.[row.key] : null;
   if (v == null || !Number.isFinite(v)) return NOT_SHOWN;
   const T = tile(row.key!);
-  return `${fmt(v * (T?.x ?? 1), T?.d ?? 1)}${T?.u ? ` ${T.u}` : ''}`;
+  return `${fmt(v * (T?.x ?? 1), T?.d ?? 1)}${unitAfter(T?.u)}`;
 }
 
 /** A live row's gauge (R2, owner 27 Nov: "a criterion with a number draws its line on that reading's gauge"): the reading's own scale (its tile's, `scaleOf`), the row's cut-off as a

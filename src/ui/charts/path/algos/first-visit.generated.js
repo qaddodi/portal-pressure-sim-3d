@@ -24,7 +24,7 @@ export default {
     b1: ['LSM', '<10'], b2: ['LSM ≤15', 'PLT ≥150'], b3: ['Indeterminate', 'zone'], b4: ['LSM', '≥25'], g1: ['Model or', 'SSM'], g2: ['Neither'],
     a1: ['Repeat', 'NITs'], a2: ['Repeat LSM', '12 months'], a3: ['Start', 'carvedilol'], a4: ['Repeat or', 'add SSM'], a6: ['Start', 'carvedilol'],
   },
-  /** The nodes lit for a first-visit patient { lsm, plt, bmi, ant, ssm }: lsm in kPa, plt in ×10⁹/L, ant: ANTICIPATE (or -NASH) ≥75%, ssm: spleen stiffness >55 kPa, bmi: BMI ≥30. */
+  /** The nodes lit for a first-visit patient { lsm, plt, bmi, ant, ssm }: lsm in kPa, plt in K/µL, ant: ANTICIPATE (or -NASH) ≥75%, ssm: spleen stiffness >55 kPa, bmi: BMI ≥30. */
   lit(p) {
     const L = new Set(['root']);
     // (a congested or a vascular liver: Baveno VIII's stiffness rules are for cACLD and do not apply, so no branch is lit; p.ctx comes from the one source, charts/stiff/context.ts, rec 71)
@@ -61,5 +61,5 @@ export default {
   },
   live: true,   // (its patient takes the live model's readings: the card keeps room for every outcome's reading)
   worst: { lsm: 100, plt: 1000, bmi: true, ant: true, ssm: true },
-  notes: 'The first-visit chart of Baveno VIII (Fig. 1) for a patient with suspected compensated advanced chronic liver disease: LSM <10 kPa rules cACLD out (1.3); LSM ≤15 kPa with platelets ≥150 ×10³/µL rules CSPH out (1.15); LSM ≥25 kPa rules CSPH in (1.16); in between, ANTICIPATE ≥75%, NICER ≥75% or SSM >55 kPa rules it in, otherwise repeat the tests in 12 months or add SSM (1.17), and screening endoscopy can be avoided when LSM <20 kPa with platelets ≥150 ×10³/µL or SSM <40 kPa (1.19).',
+  notes: 'The first-visit chart of Baveno VIII (Fig. 1) for a patient with suspected compensated advanced chronic liver disease: LSM <10 kPa rules cACLD out (1.3); LSM ≤15 kPa with platelets ≥150K rules CSPH out (1.15); LSM ≥25 kPa rules CSPH in (1.16); in between, ANTICIPATE ≥75%, NICER ≥75% or SSM >55 kPa rules it in, otherwise repeat the tests in 12 months or add SSM (1.17), and screening endoscopy can be avoided when LSM <20 kPa with platelets ≥150K or SSM <40 kPa (1.19).',
 };

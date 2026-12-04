@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "dbf89e0b4feb88a98ca967c3d77024310539d038"
+    "commit": "c7ff6bdcd82c626f2f5963c60e84dfb139184052"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -27,12 +27,12 @@
     "hales/portal/inverse-library.js": "57a5fca03ed93327e0737c0f2196ec1ed9c394e99e4b7ac85911821aabbc9fd8",
     "hales/portal/inverse-run.js": "338cf98fd3ebc2bb3e512ca37101f3b5ea4078c1ff8d148a833e424a31dc2263",
     "hales/portal/inverse-try-cases.js": "75596a3892d6f9f548b16e2f75c2ff3b8e1e4c8b02b8d926620386c10ce7b9c0",
-    "hales/portal/inverse.js": "9b707e7ab7993abb9edd87429b6f8fc121c1fa11d3405dc5e2c3e4dbd1906bec",
+    "hales/portal/inverse.js": "4bfc11c9711e4ba7ee390c220b5b28d226beed5a87bcfa410779651da59578c6",
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
     "hales/portal/junctions.js": "339fca05f250fbd1bb3a8a757d03d349d9f148f8ef280507560471933faaeeef",
     "hales/portal/kidney-cuts.js": "e0534d1944cc3987d4ad4290eb493755b218094e52e9c6ecb201f49cbd819e29",
     "hales/portal/lc-first.js": "9afb5c1db2a77b6747ec7e4ffb9612d40814222e8ad008a8c76f620a839a5e71",
-    "hales/portal/lsm-cuts.js": "adbce3e9e085d2cad89d37306da502f5978d5559c87312469beb4e14d7418811",
+    "hales/portal/lsm-cuts.js": "10cd399101f9938bbca6d79a92e4df34b967bad2a3f68ee98b1bb0650440c8a6",
     "hales/portal/lymph.js": "e6bb115903b5ae7c8e28b58c4653fd0e2d1b97c106ffc5a56b47ce0cbc381e3c",
     "hales/portal/metrics.js": "397638dd1f0a63f45a23a720c065a115cf0536a1c09fc31d0102bdfa7717f1ce",
     "hales/portal/pressure-cuts.js": "73ceea4ae4591ab16e526fb0d84a2198830b092f4171245e428a239851cded42",

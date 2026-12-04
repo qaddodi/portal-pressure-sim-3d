@@ -72,7 +72,7 @@ const DECK_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of 82 ×10³/µL. No ascites; she has never bled.",
+   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of 82K. No ascites; she has never bled.",
    "caseQ": "Will her HVPG reflect the full portal pressure gradient?",
    "kicker": "The two gradients",
    "site": "sin",
@@ -217,7 +217,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "plt"
    ],
-   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of 13.6 kPa and platelets of 152 ×10³/µL. He has never had ascites or bleeding, and begins a diet and exercise program.",
+   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of 13.6 kPa and platelets of 152K. He has never had ascites or bleeding, and begins a diet and exercise program.",
    "kicker": "Liver stiffness and weight",
    "site": "sin",
    "title": "Without CSPH, a falling LSM can be followed",

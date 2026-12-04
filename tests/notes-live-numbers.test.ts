@@ -17,7 +17,7 @@ import { plainText, tokensOf, VALUE_PENDING, type Fp } from '../src/ui/text/toke
 ensureChartsBaked();
 
 /** A quantity of the model: a number with one of these units, or a platelet count (a thousands group). */
-const QUANTITY = /(?<![\d.,])([−-]?\d[\d,]*(?:\.\d+)?)\s?(mmHg|L\/min|cm\/s|kPa|mm|L)(?![\w/])|(?<![\d.,])(\d{1,3}(?:,\d{3})+)(?:\/µL)?|(?<![\d.,])\d{1,3} ×10³\/µL/g;   // (a platelet count reads "90 ×10³/µL" since 4 Dec, T-19)
+const QUANTITY = /(?<![\d.,])([−-]?\d[\d,]*(?:\.\d+)?)\s?(mmHg|L\/min|cm\/s|kPa|mm|L)(?![\w/])|(?<![\d.,])(\d{1,3}(?:,\d{3})+)(?:\/µL)?|(?<![\d.,])\d{1,3}K(?![\w/])/g;   // (a platelet count reads "90K" since 4 Dec)
 /** What stands before a threshold: a comparison, "from", "above", "up to", the first of a range, "between 5 and", "the line at". */
 const BEFORE = /(?:under|below|above|over|from|beyond|exceed(?:s|ed)?|reach(?:es|ed)?|crosses?|passes|at or above|at least|more than|less than|up to|than|[<>≥≤]|\d(?:[\d.,]*) (?:to|and|or)|between [\d.,]+|(?:line|threshold|cut-?offs?|reference|rule|limit|criterion|criteria) (?:at|of)|exactly|within)\s+(?:about |around |roughly |near )?$|[<>≥≤]$/i;
 /** What follows one: "or more", the start of a range, a rule word, a device size ("an 8 mm stent"). */

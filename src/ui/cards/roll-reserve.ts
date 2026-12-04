@@ -2,14 +2,14 @@
 // not the shown one: every digit is a zero (the digits are tabular: one width each), a whole part under two digits gets a second, a value that can be negative has a minus slot, and a reading
 // not yet known ("…") reserves a typical value and its unit. Pure; tests/roll-reserve.test.ts pins it.
 import { TILE } from '../charts/tiles.generated.ts';
-import { PLATELET_UNIT } from '../charts/fmt.ts';
+import { PLATELET_UNIT, unitAfter } from '../charts/fmt.ts';
 import { VALUE_PENDING, valueText } from '../text/tokens.ts';
 import { NOT_MEASURABLE } from '../cuts.ts';
 
 /** The readings that can come out below zero (a difference of two pressures): they hold a minus sign's room. */
 export const SIGNED: ReadonlySet<string> = new Set(['dipsDp', 'eus', 'hvpg', 'ppg', 'rpp']);
 const MINUS = '−';
-/** The least digits in a whole part: a blood pressure reads three ("120/80 (93)"), the platelets' thousands three ("150 ×10³/µL"), every other reading two. */
+/** The least digits in a whole part: a blood pressure reads three ("120/80 (93)"), the platelets' thousands three ("150K"), every other reading two. */
 const leastDigits = (key?: string): number => (key === 'map' || key === 'plt' ? 3 : 2);
 
 /** What else a reading's box has to hold on this slide.
@@ -34,13 +34,12 @@ export function reserveOf(text: string, key?: string, whole = false, still = fal
   const unit = key ? (TILE as Record<string, { u?: string } | undefined>)[key]?.u ?? '' : '';
   const slot = opts.minus === false || opts.raises ? '' : key && SIGNED.has(key) ? MINUS : '';
   if (text === VALUE_PENDING) {
-    if (key === 'plt') return `000 ${PLATELET_UNIT}`;
+    if (key === 'plt') return `000${PLATELET_UNIT}`;
     if (key === 'map') return `000/000 (000) ${unit}`;
     const d = (TILE as Record<string, { d?: number } | undefined>)[key ?? '']?.d, dot = d === 0 || whole ? '' : '.0';
-    return `${slot}${'0'.repeat(leastDigits(key))}${dot}${unit === '%' ? '%' : unit ? ` ${unit}` : ''}`;
+    return `${slot}${'0'.repeat(leastDigits(key))}${dot}${unitAfter(unit)}`;
   }
-  // (the digits of a count's own unit, the 10 and the ³ of ×10³/µL, are the unit's: they stay)
-  const zeros = (t: string) => (t.endsWith(` ${PLATELET_UNIT}`) ? `${t.slice(0, -PLATELET_UNIT.length - 1).replace(/\d/g, '0')} ${PLATELET_UNIT}` : t.replace(/\d/g, '0'));
+  const zeros = (t: string) => t.replace(/\d/g, '0');
   // (the widest text the reading takes on the slide, digits as zeros: every digit is one width)
   if (opts.seen?.length) return [text, ...opts.seen].map(zeros).reduce((a, b) => (b.length > a.length ? b : a));
   // (an index out of 1 never has a second whole digit: a padded one stood after "0.80 /1." as a gap, tips-complete 10, audit f9a5d2e0)
@@ -48,7 +47,7 @@ export function reserveOf(text: string, key?: string, whole = false, still = fal
   //  "9.0 mmHg,   but" closes up; a slider or strain (`minus` not false) can reach 10, so it holds the second digit; an index out of 1 never has one)
   const least = key === 'he' || (opts.minus === false && leastDigits(key) === 2) ? 1 : leastDigits(key);
   // a whole part (a digit run not after a decimal point) is padded to the least; a decimal part keeps the digits its tile prints; a grouped number's later groups are three digits already
-  if (text.endsWith(` ${PLATELET_UNIT}`)) return `${'0'.repeat(Math.max(least, text.length - PLATELET_UNIT.length - 1))} ${PLATELET_UNIT}`;
+  if (key === 'plt' && text.endsWith(PLATELET_UNIT)) return `${'0'.repeat(Math.max(least, text.length - PLATELET_UNIT.length))}${PLATELET_UNIT}`;
   const body = text.replace(/[-−]/g, '').replace(/(^|[^\d.,])(\d+)/g, (_m, pre: string, d: string) => `${pre}${'0'.repeat(Math.max(least, d.length))}`).replace(/\d/g, '0');
   return `${/^[-−]/.test(text) ? MINUS : slot}${body}`;
 }
@@ -63,7 +62,7 @@ export function altsOf(text: string, still = false, opts: ReserveOpts = {}): str
 }
 
 /** The two ends of a reading that prints from its whole fingerprint (the blood pressure with its two numbers, the platelets in thousands), as the card prints them: its lowest and its highest.
- *  They stand as `seen`, so "175 ×10³/µL" and "117/69 (82)" hold their own width and no gap stands after them (cause treated 11, capture 49141fb9). */
+ *  They stand as `seen`, so "175K" and "117/69 (82)" hold their own width and no gap stands after them (cause treated 11, capture 49141fb9). */
 export function printedEnds(key: string, fps: readonly Readonly<Record<string, number | null | undefined>>[], whole = false): readonly string[] | undefined {
   const have = fps.filter((f) => typeof f[key] === 'number' && Number.isFinite(f[key]));
   if (!have.length) return undefined;

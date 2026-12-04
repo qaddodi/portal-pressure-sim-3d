@@ -10,7 +10,7 @@ import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
-import { fmt } from '../charts/fmt.ts';
+import { fmt, unitAfter } from '../charts/fmt.ts';
 import { gapText, stationText } from '../charts/readings.ts';
 import { HEADING as WAVE_HEADING, CUT as WAVE_CUT, waveVessel, waveScale, waveWords, type Trace } from './table-wave.ts';
 
@@ -64,10 +64,10 @@ export interface TableModel { cols: ColModel[]; ascCols: boolean; rel: boolean; 
 
 const WORD: Record<string, string> = { 2: 'well above normal', 1: 'above normal', 0: 'normal', '-1': 'below normal', '-2': 'well below normal' };
 const WORDREL: Record<string, string> = { 2: 'much higher', 1: 'higher', 0: 'unchanged', '-1': 'lower', '-2': 'much lower' };
-const UNIT_WORDS: Record<string, string> = { press: 'pressures in mmHg', varix: 'esophageal varix diameter in mm (about 2 mm is the normal vein\'s own caliber, not a varix)', gv: 'fundal varix diameter in mm (about 2 mm is the normal vein\'s own caliber)', asc: 'ascites in liters', liver: 'hepatic blood flow in % of normal', shunt: 'shunted blood in %', plt: 'platelets × 10³/µL',
+const UNIT_WORDS: Record<string, string> = { press: 'pressures in mmHg', varix: 'esophageal varix diameter in mm (about 2 mm is the normal vein\'s own caliber, not a varix)', gv: 'fundal varix diameter in mm (about 2 mm is the normal vein\'s own caliber)', asc: 'ascites in liters', liver: 'hepatic blood flow in % of normal', shunt: 'shunted blood in %', plt: 'platelets in K/µL',
   lsm: 'liver stiffness in kPa', ssm: 'spleen stiffness in kPa', hr: 'heart rate in beats/min', pvFlow: 'portal flow in L/min', pvVel: 'portal vein velocity in cm/s', res: 'intrahepatic resistance in mmHg per L/min', spleen: 'spleen length in cm', co: 'cardiac output in L/min', bv: 'blood volume in L', he: 'HE risk is the model\'s own index, 0 to 1, not a probability' };
 const UNIT_BOTH_VARICES = 'fundal and esophageal varix diameter in mm (normal vein: about 2 mm)';
-export const unitOf = (k: string): string => (k === 'varix' || k === 'gv' ? ' mm' : k === 'asc' ? ' L' : k === 'liver' || k === 'shunt' ? '%' : k === 'hr' ? '/min' : k === 'res' ? ' mmHg per L/min' : PRESS.has(k) ? ' mmHg' : tileOf(k)?.u ? ` ${tileOf(k).u}` : '');
+export const unitOf = (k: string): string => (k === 'varix' || k === 'gv' ? ' mm' : k === 'asc' ? ' L' : k === 'liver' || k === 'shunt' ? '%' : k === 'hr' ? '/min' : k === 'res' ? ' mmHg per L/min' : PRESS.has(k) ? ' mmHg' : unitAfter(tileOf(k)?.u));
 
 /** A blood pressure as the vitals print it: 117/69 (85), the mean worked from the two numbers as printed. */
 export function bpText(sbp: number | null | undefined, dbp: number | null | undefined, map: number): string {

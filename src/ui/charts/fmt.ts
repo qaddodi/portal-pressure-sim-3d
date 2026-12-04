@@ -31,7 +31,7 @@ export function reading(key: string, fp: Fingerprint | null | undefined, withUni
   const v = fp?.[key];
   if (v == null || !Number.isFinite(v)) return NOT_SHOWN;
   const T = TILE[key];
-  return `${fmt(v * (T?.x ?? 1), T?.d ?? 1)}${withUnit && T?.u ? ` ${T.u}` : ''}`;
+  return `${fmt(v * (T?.x ?? 1), T?.d ?? 1)}${withUnit ? unitAfter(T?.u) : ''}`;
 }
 
 /** A value as its tile prints it, as a number (what a criteria row is judged by: the figure on the screen, not the model's digits). */
@@ -40,7 +40,11 @@ export function shown(key: string, v: number): number {
   return +(v * (T?.x ?? 1)).toFixed(T?.d ?? 1);
 }
 
-/** The unit of a platelet count, as the tile and Baveno VIII's cut-off (≥150 ×10³/µL) print it. */
-export const PLATELET_UNIT = '×10³/µL';
-/** A platelet count wherever the app prints one, words and tiles alike: "79 ×10³/µL" (4 Dec review T-19; the words said "79,000 per µL" beside a tile in ×10³/µL). */
-export const plateletReading = (v: number): string => `${Math.round(v)} ${PLATELET_UNIT}`;
+/** The unit of a platelet count: thousands, written "K" against its number ("53K"; Mohammad 4 Dec: "just say 53K", over "53K"). */
+export const PLATELET_UNIT = 'K';
+/** A unit that stands on its number with no space ("53K", "12%"); every other unit stands one space after it ("21.3 mmHg"). */
+export const tightUnit = (u: string | null | undefined): boolean => u === '%' || u === PLATELET_UNIT;
+/** A unit as it follows its number: "K", "%", " mmHg", or nothing. */
+export const unitAfter = (u: string | null | undefined): string => (!u ? '' : tightUnit(u) ? u : ` ${u}`);
+/** A platelet count wherever the app prints one, words, tiles and cards alike: "53K". */
+export const plateletReading = (v: number): string => `${Math.round(v)}${PLATELET_UNIT}`;

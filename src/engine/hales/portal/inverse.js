@@ -26,7 +26,7 @@ export const READINGS = Object.freeze({
   lsm: { label: 'Liver stiffness (LSM)', short: 'LSM', unit: 'kPa', kind: 'log', sigma: 0.18, floor: 1, min: 1, max: 75 },
   ssm: { label: 'Spleen stiffness (SSM)', short: 'SSM', unit: 'kPa', kind: 'log', sigma: 0.15, floor: 3, min: 5, max: 100 },
   spleen: { label: 'Spleen length', short: 'Spleen', unit: 'cm', kind: 'abs', sigma: 1.5, min: 5, max: 30 },
-  plt: { label: 'Platelets', short: 'Platelets', unit: '×10⁹/L', kind: 'log', sigma: 0.18, floor: 10, min: 10, max: 600 },
+  plt: { label: 'Platelets', short: 'Platelets', unit: 'K/µL', kind: 'log', sigma: 0.18, floor: 10, min: 10, max: 600 },
   pvVel: { label: 'Portal vein velocity', short: 'PV velocity', unit: 'cm/s', kind: 'abs', sigma: 6, min: -40, max: 80, note: '0 is no flow; negative is hepatofugal.' },
   saag: { label: 'SAAG', short: 'SAAG', unit: 'g/dL', kind: 'abs', sigma: 0.3, min: 0, max: 5 },
   asctp: { label: 'Ascitic total protein', short: 'Ascitic protein', unit: 'g/dL', kind: 'abs', sigma: 0.5, min: 0, max: 8 },
@@ -323,7 +323,7 @@ export function readingText(key, v) {
 }
 
 /** A reading the person entered, as a chip prints it: the number as typed (no trailing zero, at most one decimal) and its unit, always ("24 mmHg",
- *  "1.9 g/dL", "60 ×10⁹/L"); a grade is its word. One rule for every chip, so units and precision never differ from chip to chip. */
+ *  "1.9 g/dL", "60 K/µL"); a grade is its word. One rule for every chip, so units and precision never differ from chip to chip. */
 export function chipText(key, v) {
   const r = READINGS[key];
   if (v == null || !Number.isFinite(+v)) return r.kind === 'grade' ? readingText(key, v) : 'none';

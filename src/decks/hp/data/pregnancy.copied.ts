@@ -46,7 +46,7 @@ const DECK_DATA: CopiedDeck = {
    "labels": [
     "VAR"
    ],
-   "vignette": "A 31-year-old woman with cirrhosis from autoimmune hepatitis wants to become pregnant. Her platelets are 82 ×10³/µL, and her last EGD, 3 years ago, showed small varices.",
+   "vignette": "A 31-year-old woman with cirrhosis from autoimmune hepatitis wants to become pregnant. Her platelets are 82K, and her last EGD, 3 years ago, showed small varices.",
    "caseQ": "What will pregnancy do to her varices?",
    "data": "tiles",
    "tiles": [
@@ -252,7 +252,7 @@ const DECK_DATA: CopiedDeck = {
      "**Propranolol** continues",
      "**Vaginal** delivery is preferred to **cesarean**",
      [
-      "**Platelets** >20 ×10³/µL",
+      "**Platelets** >20K",
       "plt",
       ">",
       20
@@ -263,7 +263,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Vaginal delivery with a shortened second stage",
    "line": "Repeated Valsalva in the second stage is thought to raise the risk of variceal bleeding, so the second stage is shortened. At 38 weeks her HVPG is {hvpg}.",
-   "notes": "The second stage is usually shortened by assisted delivery with forceps or vacuum. The model does not show this risk: a sustained Valsalva lowers the transmural variceal pressure here. The delivery advice, vaginal delivery in preference to cesarean when there is no obstetric contraindication and the platelet count is >20 ×10³/µL, is AASLD guidance on pregnancy and liver disease, not a Baveno VIII statement. Baveno VIII 8.18 continues propranolol; it is written for vascular liver disease, and this talk applies it to cirrhosis. Cesarean delivery transects abdominal wall collaterals, which can bleed, so it is reserved for obstetric indications. If a varix bleeds, AASLD 2024 advises somatostatin or octreotide rather than terlipressin, which stimulates uterine contraction, and reports band ligation in case series. EASL 2025 gives the platelet thresholds for anesthesia: above 75 ×10³/µL is safe for an epidural and above 50 ×10³/µL for spinal anesthesia, so her platelets of about {plt} clear both. None of the guidance cited here gives the advice on forceps or vacuum: it is standard obstetric practice.",
+   "notes": "The second stage is usually shortened by assisted delivery with forceps or vacuum. The model does not show this risk: a sustained Valsalva lowers the transmural variceal pressure here. The delivery advice, vaginal delivery in preference to cesarean when there is no obstetric contraindication and the platelet count is >20K, is AASLD guidance on pregnancy and liver disease, not a Baveno VIII statement. Baveno VIII 8.18 continues propranolol; it is written for vascular liver disease, and this talk applies it to cirrhosis. Cesarean delivery transects abdominal wall collaterals, which can bleed, so it is reserved for obstetric indications. If a varix bleeds, AASLD 2024 advises somatostatin or octreotide rather than terlipressin, which stimulates uterine contraction, and reports band ligation in case series. EASL 2025 gives the platelet thresholds for anesthesia: above 75K is safe for an epidural and above 50K for spinal anesthesia, so her platelets of about {plt} clear both. None of the guidance cited here gives the advice on forceps or vacuum: it is standard obstetric practice.",
    "ask": [
     "Why is the second stage of labor shortened?",
     "Repeated Valsalva is thought to raise the risk of variceal bleeding."

@@ -99,7 +99,7 @@ export function parseWords(line: string): Piece[] {
 /** Every value token of a text, as { key, at? } (what the numbers must supply). */
 export const valueTokens = (pieces: readonly Piece[]) => pieces.filter((p): p is Extract<Piece, { t: 'value' }> => p.t === 'value');
 
-/** A platelet count in running text, in the tiles' own form ("88 ×10³/µL"; charts/fmt.ts plateletReading, 4 Dec review T-19). */
+/** A platelet count in running text, in the tiles' own form ("88K"; charts/fmt.ts plateletReading, 4 Dec review T-19). */
 export { plateletReading as plateletText } from '../../ui/charts/fmt.ts';
 /** The blood pressure as the bedside writes it, "120/80 (93)"; with no systolic or diastolic, "MAP 93". */
 export function bpText(sbp: number | null | undefined, dbp: number | null | undefined, map: number): string {

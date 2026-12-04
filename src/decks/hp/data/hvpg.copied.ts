@@ -76,7 +76,7 @@ const DECK_DATA: CopiedDeck = {
    "cath": "route",
    "kicker": "Measuring portal pressure",
    "title": "Access through the right internal jugular vein",
-   "vignette": "A 57-year-old man with alcohol-associated cirrhosis has platelets of 90 ×10³/µL and a liver stiffness measurement (LSM) of 24 kPa. He has never had ascites or variceal bleeding, and he is referred for HVPG measurement.",
+   "vignette": "A 57-year-old man with alcohol-associated cirrhosis has platelets of 90K and a liver stiffness measurement (LSM) of 24 kPa. He has never had ascites or variceal bleeding, and he is referred for HVPG measurement.",
    "terms": {
     "right atrium": "ra",
     "IVC": "ivc",

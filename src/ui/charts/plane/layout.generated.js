@@ -36,7 +36,7 @@ export const PLANES = {
     // writing of baveno-zones.js. look: 'guide' draws the zones as the muted non-overlapping tints, no dashed lines, the words in the outlined type;
     // the axes are written as the guideline card writes them, 15 20 25 along the foot, 150K up the left, LSM kPa and PLT (only: the one form).)
     x: { key: 'lsm', min: BAVENO_AXES.x[0], max: BAVENO_AXES.x[1], ticks: BAVENO_AXES.xTicks, name: 'Liver stiffness, kPa', short: 'Stiffness, kPa', abbr: BAVENO_AXES.xName, only: 'abbr' },
-    y: { key: 'plt', min: BAVENO_AXES.y[0], max: BAVENO_AXES.y[1], ticks: [BAVENO_AXES.yTick[0]], name: 'Platelets, ×10³/µL', short: 'Platelets', abbr: BAVENO_AXES.yName, only: 'abbr' },
+    y: { key: 'plt', min: BAVENO_AXES.y[0], max: BAVENO_AXES.y[1], ticks: [BAVENO_AXES.yTick[0]], name: 'Platelets, K/µL', short: 'Platelets', abbr: BAVENO_AXES.yName, only: 'abbr' },
     look: 'guide',
     tickText: { [BAVENO_AXES.yTick[0]]: BAVENO_AXES.yTick[1] },
     // (12 Nov 2026, Mohammad: "the same Baveno chart, the smaller one, just plot on it ... one unified size": the ranges, the proportions and the hatch of the guideline card's graph.)
