@@ -79,3 +79,8 @@ export function seenAcross(key: string, fps: readonly Readonly<Record<string, nu
   const t = [...new Set(fps.map((f) => valueText(key, f, whole, 'prose')))].filter((x) => x !== VALUE_PENDING);
   return t.length ? t : undefined;
 }
+
+/** Whether a slide's readings hold only their own width (no room for what another button gives): every compare button has words of its own, so each stands as its own paragraph and the press cross-fades them,
+ *  and nothing on the slide (a time-lapse, a strain, a what-if slider on the model) takes a reading far from its button's number. Capture 94f3447 S14, Meso-Rex 10: "7.0 mmHg   , from" held the room of a 12.1
+ *  that only another button's paragraph shows. tests/roll-reserve.test.ts. */
+export const readingsApart = (own: { variants: number; lapse: boolean; strain: boolean; slider: boolean }): boolean => own.variants > 1 && !own.lapse && !own.strain && !own.slider;

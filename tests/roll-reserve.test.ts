@@ -99,3 +99,12 @@ test('platelets and blood pressure in a time-lapse hold their own two ends, not 
   assert.equal(printedEnds('plt', [{}]), undefined);
   assert.deepEqual(printedEnds('map', [{ map: 90, sbp: 120, dbp: 75 }, { map: 82, sbp: 117, dbp: 69 }])?.length, 2);
 });
+
+test('readings hold only their own width where every button has its own paragraph (Meso-Rex 10, capture 94f3447 S14), and the widest where one paragraph or a slider can take them far', async () => {
+  const { readingsApart } = await import('../src/ui/cards/roll-reserve.ts');
+  assert.equal(readingsApart({ variants: 3, lapse: false, strain: false, slider: false }), true);
+  assert.equal(readingsApart({ variants: 1, lapse: false, strain: false, slider: false }), false, 'one paragraph rolls between the buttons: it keeps the widest');
+  assert.equal(readingsApart({ variants: 3, lapse: true, strain: false, slider: false }), false);
+  assert.equal(readingsApart({ variants: 3, lapse: false, strain: true, slider: false }), false);
+  assert.equal(readingsApart({ variants: 3, lapse: false, strain: false, slider: true }), false);
+});
