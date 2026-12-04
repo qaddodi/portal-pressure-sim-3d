@@ -14,6 +14,8 @@ import { LABEL_NAMES } from './names.copied.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';
+/** A width as the key draws it: Inter, with the tabular digits the label layer sets (labels.css; UI review 4 Dec, B-16). */
+const keyW = (t: string, px: number, weight: 400 | 600 = 400): number => interWidth(t, px, weight, true);
 import { D_SMALL } from '../../ui/motion.ts';
 
 export type KeyForm = 'line' | 'stack';
@@ -166,8 +168,8 @@ export interface SwatchGrid { at: 'top' | 'cell'; cols: number; rows: number; w:
 export function swatchGrid(m: KeyWords, vp: Viewport, named: boolean, room: number | null): SwatchGrid | null {
   if (!m.swatches || keyFormOf(vp) !== 'stack') return null;
   const px = keyFontPx(vp, false), em = (n: number) => n * px;
-  const sw = m.swatches.map((s) => em(K.SWATCH.w) + em(0.35) + interWidth(s.short ?? s.label, px));
-  const name = named ? interWidth(m.name, px, 600) : 0, inner = room == null ? Infinity : room - keyPadX(vp) - 2 - FIT_SLACK;
+  const sw = m.swatches.map((s) => em(K.SWATCH.w) + em(0.35) + keyW(s.short ?? s.label, px));
+  const name = named ? keyW(m.name, px, 600) : 0, inner = room == null ? Infinity : room - keyPadX(vp) - 2 - FIT_SLACK;
   // (the widest grid of these cells that fits: columns as wide as their widest cell)
   const fit = (cells: number[]): { cols: number; w: number } => {
     for (let c = cells.length; c >= 1; c--) {
@@ -190,19 +192,19 @@ export function swatchGrid(m: KeyWords, vp: Viewport, named: boolean, room: numb
 export function unitOwnLine(m: KeyWords, vp: Viewport, named: boolean, room: number | null): boolean {
   if (!named || !m.unit || room == null || keyFormOf(vp) !== 'stack') return false;
   const px = keyFontPx(vp, !!m.scale), inner = room - keyPadX(vp) - 2 - FIT_SLACK;
-  return interWidth(m.name, px, 600) + px * SPACE[600] + interWidth(m.unit, px) + px * UNIT_GAP > inner;
+  return keyW(m.name, px, 600) + px * SPACE[600] + keyW(m.unit, px) + px * UNIT_GAP > inner;
 }
 
 /** The head's lines and its widest line, px, in the two-line form. */
 function headOf(m: KeyWords, vp: Viewport, named: boolean, room: number): { lines: number; w: number } {
   const px = keyFontPx(vp, !!m.scale), em = (n: number) => n * px, inner = room - keyPadX(vp) - 2 - FIT_SLACK;
   if (!named && !m.unit) return { lines: 0, w: 0 };
-  const unitW = m.unit ? interWidth(m.unit, px) + em(UNIT_GAP) : 0;
+  const unitW = m.unit ? keyW(m.unit, px) + em(UNIT_GAP) : 0;
   if (unitOwnLine(m, vp, named, room)) {
-    const nameL = packW(m.name.split(' ').map((w) => interWidth(w, px, 600)), em(SPACE[600]), inner);
+    const nameL = packW(m.name.split(' ').map((w) => keyW(w, px, 600)), em(SPACE[600]), inner);
     return { lines: nameL.length + 1, w: Math.max(...nameL, unitW) };
   }
-  const head = [...(named ? m.name.split(' ').map((w) => interWidth(w, px, 600)) : []), ...(m.unit ? [unitW] : [])];
+  const head = [...(named ? m.name.split(' ').map((w) => keyW(w, px, 600)) : []), ...(m.unit ? [unitW] : [])];
   const l = packW(head, em(SPACE[600]), inner);
   return { lines: l.length, w: Math.max(...l) };
 }
@@ -226,7 +228,7 @@ export function scaleRows(m: KeyWords, vp: Viewport, room: number | null): 1 | 2
   if (!m.scale || room == null || keyFormOf(vp) !== 'stack') return 1;
   const px = keyFontPx(vp, true), inner = room - keyPadX(vp) - 2;
   if (scaleMinW(m, px) + UNDER_SLACK <= inner) return 1;
-  const s = m.scale, mid = s.mid ? interWidth(s.mid, px) : 0, ends = Math.max(interWidth(s.lo, px), interWidth(s.hi, px));
+  const s = m.scale, mid = s.mid ? keyW(s.mid, px) : 0, ends = Math.max(keyW(s.lo, px), keyW(s.hi, px));
   return 2 * ends + mid + px + UNDER_SLACK <= inner ? 2 : 3;
 }
 const UNDER_SLACK = 3;
@@ -244,7 +246,7 @@ export const KEY_RISE_FREE = 10;
 export function scaleMinW(m: KeyWords, px: number): number {
   const s = m.scale;
   if (!s) return 0;
-  return interWidth(s.lo, px) + interWidth(s.hi, px) + (s.mid ? interWidth(s.mid, px) + 2 * ROW_GAP * px : 0) + 2 * ROW_GAP * px + 2 * px;
+  return keyW(s.lo, px) + keyW(s.hi, px) + (s.mid ? keyW(s.mid, px) + 2 * ROW_GAP * px : 0) + 2 * ROW_GAP * px + 2 * px;
 }
 
 /**
@@ -265,8 +267,8 @@ export function keyRise(m: KeyWords, vp: Viewport, named: boolean): number {
  */
 export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): { w: number; h: number } {
   const grad = !!m.scale, px = keyFontPx(vp, grad), em = (n: number) => n * px, pad = keyPadX(vp) + 2;
-  const head = (named ? interWidth(m.name, px, 600) : 0) + (named && m.unit ? em(SPACE[600]) : 0) + (m.unit ? interWidth(m.unit, px) + em(UNIT_GAP) : 0);
-  const sw = (m.swatches ?? []).map((s, i, all) => em(K.SWATCH.w) + em(0.35) + interWidth(keyFormOf(vp) === 'stack' ? s.short ?? s.label : s.label, px) + (i < all.length - 1 ? em(SW_GAP) : 0));
+  const head = (named ? keyW(m.name, px, 600) : 0) + (named && m.unit ? em(SPACE[600]) : 0) + (m.unit ? keyW(m.unit, px) + em(UNIT_GAP) : 0);
+  const sw = (m.swatches ?? []).map((s, i, all) => em(K.SWATCH.w) + em(0.35) + keyW(keyFormOf(vp) === 'stack' ? s.short ?? s.label : s.label, px) + (i < all.length - 1 ? em(SW_GAP) : 0));
   // (a scale's row: its words and gaps, and its bar at full length, K.GRAD.barW: two halves of half that around a middle word)
   const row = m.scale ? scaleMinW(m, px) - 2 * px + em(K.GRAD.barW) : sw.reduce((a, b) => a + b, 0);
   if (keyFormOf(vp) === 'line') {

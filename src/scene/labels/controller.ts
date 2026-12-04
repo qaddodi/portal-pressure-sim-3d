@@ -11,7 +11,7 @@ import { anyMoving } from '../any-moving.ts';
 import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
 import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, flaggedStations, freeSet, keepExtras, type LabelLevel } from './free-set.ts';
-import { NO_EXTRAS, WIDEST, reservedDelta, readingLensOf, type Extras } from './readings.ts';
+import { NO_EXTRAS, reservedDelta, reservedNumber, type Extras } from './readings.ts';
 import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
@@ -215,7 +215,7 @@ export const GHOST = '~old';
 function sayOf(ex: Extras): Say {
   if (ex.note) return { note: ex.note };
   const say: Say = {};
-  if (ex.number != null) say.value = ex.number === '—' ? '—' : WIDEST[ex.lens];
+  if (ex.number != null) say.value = ex.number === '—' ? '—' : reservedNumber(ex.lens, ex.number);
   if (ex.unit) say.unit = ex.unit;
   if (ex.delta || false) say.delta = reservedDelta(ex.lens, ex.delta);
   if (ex.alert) say.alert = ex.alert;

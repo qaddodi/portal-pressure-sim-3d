@@ -106,6 +106,7 @@ const WRITERS: [string, number, boolean][] = [
   ['src/scene/labels/LabelLayer.tsx', 2, true],
   ['src/scene/circuit/CircuitCaptions.tsx', 1, true],
   ['src/scene/lobule/LobuleCaptions.tsx', 1, true],
+  ['src/scene/sinusoid/SinusoidCaptions.tsx', 1, true],   // (UI review 4 Dec, B-10: the Sinusoid's names kept off the cards only)
   ['src/scene/devices/probes/cards.ts', 1, false],
 ];
 for (const [file, lists, listens] of WRITERS) {

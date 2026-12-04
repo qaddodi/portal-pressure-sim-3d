@@ -17,10 +17,14 @@ const W600 = [
 ];
 const table = (w: readonly number[]) => new Map([...CHARS].map((c, i) => [c, w[i]!] as const));
 const T400 = table(W400), T600 = table(W600);
-/** A text's width in px at a type size, in Inter at weight 400 or 600 (a character the table lacks counts as 0.6 em). */
-export const interWidth = (text: string, px: number, weight: 400 | 600 = 400): number => {
+/** Tabular figures (`font-variant-numeric: tabular-nums`, which the label layer and the key set): every digit stands as wide as the widest, so a number is laid out at that width
+ *  (UI review 4 Dec, B-16: the key's "12" was measured in proportional digits, its "1" 0.41 em, and drawn tabular, wider). */
+const TNUM = { 400: Math.max(...W400.slice(16, 26)), 600: Math.max(...W600.slice(16, 26)) } as const;
+const DIGIT = /[0-9]/;
+/** A text's width in px at a type size, in Inter at weight 400 or 600 (a character the table lacks counts as 0.6 em); `tnum`: its digits are tabular, as the label layer draws them. */
+export const interWidth = (text: string, px: number, weight: 400 | 600 = 400, tnum = false): number => {
   const t = weight === 600 ? T600 : T400;
   let n = 0;
-  for (const c of text) n += t.get(c) ?? 600;
+  for (const c of text) n += tnum && DIGIT.test(c) ? TNUM[weight] : t.get(c) ?? 600;
   return (n / 1000) * px;
 };

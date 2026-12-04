@@ -36,7 +36,7 @@ test('a tap on an organ or a lobule part opens the card 2D opens', () => {
 });
 
 test('the keyboard walk ends on the organs 2D\'s does, and the number keys are the open card\'s', () => {
-  assert.deepEqual(WALK_ORGANS.map((o) => o.name), ['Right heart', 'Liver', 'Spleen']);
+  assert.deepEqual(WALK_ORGANS.map((o) => o.name), ['Right atrium', 'Liver', 'Spleen']);
   for (const o of WALK_ORGANS) assert.ok(cardFor(o.sel), o.id);
   const ctx = { target: 'page', searchOpen: false, sheetOpen: false, talk: false, keysOn: true } as const;
   assert.deepEqual(decideKey({ key: '3' }, { ...ctx, cardOpen: true }), { type: 'card-verb', n: 3 });

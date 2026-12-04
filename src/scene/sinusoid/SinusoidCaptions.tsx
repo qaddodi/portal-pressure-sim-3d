@@ -32,6 +32,9 @@ import { SINUSOID_L } from '../lobule/shots.ts';
 import { type NameKey, type NamePlacement } from './names.ts';
 import { SV_NOTE } from './names.ts';
 import { useFootNote } from '../../ui/shell/foot-note.ts';
+import { chromeClaims } from '../labels/chrome-claims.ts';
+import { creditClaim } from '../labels/credit-claim.ts';
+import { calloutClaims } from '../labels/callout-claims.ts';
 import { capOf, buildSinusoidNames, namesFree, namesOn, placeOf, readingOf, readingsSig } from './captions.ts';
 import { type RNode, dotCss, regionClass, regionTree, treeKey } from './region.ts';
 import { U } from './view.ts';
@@ -88,7 +91,11 @@ export function SinusoidCaptions() {
     const key = (p: NamePlacement) => p.key;
     /** the screen's visible sides, and the boxes drawn over the figure: the cards and the presenter bar (the ends' names stand between them along the vessel's band) */
     const edgeOf = (v: { w: number; safe: { left: number; right: number } }) => ({ l: v.safe.left, r: v.w - v.safe.right });
-    const wallsOf = (b: { words: Rect | null; data: Rect | null; strip: Rect | null; bars: Rect[] }): Rect[] => [b.words, b.data, b.strip, ...b.bars].filter((r): r is Rect => !!r);
+    // (and the room the app's chrome, the credit line and the slide's callouts take: chrome-claims.ts is the ONE list every writer on the figure keeps off, as the Anatomy's, the Circuit's and the
+    //  Lobule's names do; UI review 4 Dec, B-10)
+    const claimRects = (): Rect[] => [...chromeClaims.boxes, ...creditClaim.boxes, ...calloutClaims.boxes].map((c) => ({ x: c.x0, y: c.y0, w: c.x1 - c.x0, h: c.y1 - c.y0 }));
+    const wallsOf = (b: { words: Rect | null; data: Rect | null; strip: Rect | null; bars: Rect[] }): Rect[] =>
+      [...[b.words, b.data, b.strip, ...b.bars].filter((r): r is Rect => !!r), ...claimRects()];
     /** an end's arrow, pointing toward its vessel off the view on the screen as it stands (the portal venule's back upstream, the central vein's on downstream) */
     const endArrow = (k: 'in' | 'out'): 'l' | 'r' | 'u' | 'd' => {
       const a = proj(0, 0), b = proj(1, 0), d = k === 'in' ? -1 : 1, dx = (b[0] - a[0]) * d, dy = (b[1] - a[1]) * d;
@@ -280,13 +287,14 @@ export function SinusoidCaptions() {
     const offShell = useShell.subscribe(wake);
     const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
     const offFoot = useFootNote.subscribe(wake);
+    const offChrome = chromeClaims.subscribe(wake), offCredit = creditClaim.subscribe(wake), offCallouts = calloutClaims.subscribe(wake);
     // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
     const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
     const offEx = useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) wake(); });
     void document.fonts?.ready.then(refont);
     void DIM_ALPHA; void SINUSOID_L;
     return () => {
-      off(); offShell(); offLab(); offFoot(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
+      off(); offShell(); offLab(); offFoot(); offChrome(); offCredit(); offCallouts(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
       for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
       // (the rulers go with the layer itself)
     };

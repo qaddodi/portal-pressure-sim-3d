@@ -201,6 +201,12 @@ export class StationExtras {
 
 /** The widest a number of this lens ever sets (the box is laid out at it: 2D `pad: 3` on a velocity or saturation, so "9" and "112" keep one box). */
 export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', flow: '0.0', velocity: '000', oxygen: '000' };
+/** The number as the layout reserves it: the lens's widest, or the number itself where it prints wider (a flow under 0.05 L/min writes "< 0.1", a reversed one "−< 0.1", past the '0.0' the
+ *  flow lens reserves: the text ran out of its box; UI review 4 Dec, B-09). Character for character, as the box is laid out in the same digits. */
+export function reservedNumber(lens: ReadingLens, number: string): string {
+  const w = WIDEST[lens];
+  return number.length > w.length ? number.replace(/\d/g, '0') : w;
+}
 /** The widest change badge a lens ever sets (laid out once the badge may appear). */
 export const WIDEST_DELTA: Record<ReadingLens, string> = { pressure: '+00.0', drop: '', heat: '', flow: '+000%', velocity: '', oxygen: '' };
 /** The change badge as the layout reserves it: the widest number the lens sets, then whatever words follow the number in the badge now. On a slide (or a selected station) the badge says its unit and what it is
