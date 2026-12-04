@@ -19,7 +19,7 @@ test('hidden while the zoom is going in or up, back as soon as it goes home ("ba
   assert.match(parts, /opacity: 0 !important/); assert.match(parts, /var\(--d-zoom-in\) var\(--ease-arrive\)/);
   assert.match(deck, new RegExp(`${UP} \\.deck-ui \\.dk-bar > :not\\(\\.dk-settings\\),\\s*html:not\\(\\[data-noglass\\]\\) ${UP} \\.deck-ui \\.dk-bar \\.dk-settings > \\.ib`));
   // the way back is the veil's (.pz-zveil: --d-zoom-out, --ease-arrive)
-  assert.match(deck, /html:not\(\[data-noglass\]\) \.deck-ui \.dk-bar::before \{ transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\); \}/);
+  assert.match(deck, /html:not\(\[data-noglass\]\) \.deck-ui \.dk-bar::before \{ transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\), inset var\(--d-small\) var\(--ease\); \}/);
   assert.match(deck, /\.dk-bar > :not\(\.dk-settings\), html:not\(\[data-noglass\]\) \.deck-ui \.dk-bar \.dk-settings > \.ib \{ transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\)/);
   assert.match(deck, /\.pz-zveil \{[^}]*transition: opacity var\(--d-zoom-out\) var\(--ease-arrive\)/); assert.match(deck, /\.pz-zveil\.on \{[^}]*transition-duration: var\(--d-zoom-in\)/);
 });

@@ -8,7 +8,7 @@
   "scene/labels/clamp-marks.ts": 2,
   "scene/labels/figure-cards.ts": 7,
   "scene/labels/probe-labels-dom.ts": 3,
-  "scene/labels/roll.ts": 4,
+  "scene/labels/roll.ts": 3,
   "scene/labels/waist-bracket.ts": 1,
   "scene/lobule/LobuleCaptions.tsx": 3,
   "scene/sinusoid/SinusoidCaptions.tsx": 3,
