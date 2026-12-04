@@ -3,7 +3,7 @@
    under it, plain rows on hairlines under small headings. Words only: no icons, pills, dots or underlines. The chosen row is told by the accent wash, as in the mock. It fades in over
    --d-small and out over --d-flip; a sheet rises as every phone sheet does (menu-motion.css). The only shadow is the card's soft lift. */
 .fcm { position: absolute; left: 0; top: 0; z-index: var(--z-popover); width: 236px; max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--top-safe, 64px) - 16px); overflow: hidden; display: flex; flex-direction: column;
-  border-radius: var(--r-inner); background: var(--glass); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); font: 400 var(--t-lab)/1.2 var(--font-ui); color: var(--text);
+  border-radius: var(--r-card); background: var(--glass); box-shadow: 0 8px 24px var(--glass-drop), inset 0 0 0 1px var(--hairline); font: 400 var(--t-lab)/1.2 var(--font-ui); color: var(--text);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; animation: fcm-in var(--d-small) var(--ease-arrive); transition: opacity var(--d-flip) var(--ease-in); }
 .fcm.leaving { opacity: 0; pointer-events: none; }
 /* The menu itself is never a scroller: a glass that is its own scroll container is drawn with no blur (owner, 1 Dec: "right click menu should be glass/blur too", an unblurred panel

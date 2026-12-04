@@ -29,7 +29,7 @@ He approved all eight recommendations of `/mnt/project-files/reviews/2026-12-01-
 - Rejected in the same review: adding the wedge pressure to a hepatic vein's head (the approved head stays).
 
 ## Traits (the target)
-- Ruled list on the app's glass (`glass.css`, `.cm`), 236 px wide, 10 px corners, the card's soft lift as the only shadow. Display face 17 px for the name, 12 px readings under it (value in ink, unit in grey): `16 mmHg · 1.0 L/min · 12 mm`.
+- Ruled list on the app's glass (`glass.css`, `.cm`), 236 px wide, 16 px corners (the card corner, `--r-card`; owner 4 Dec, UI review K-19: it was 10), the card's soft lift as the only shadow. Display face 17 px for the name, 12 px readings under it (value in ink, unit in grey): `16 mmHg · 1.0 L/min · 12 mm`.
 - Rows 36 px (mouse) on hairlines, 14 px; small uppercase headings 12 px. Words only: no icons, pills, dots, chips, badges or underlines. The hot row (first row at the start, then the pointer or the arrow keys) is the accent wash (`--accent-soft`).
 - Order: Open card (hint "click" on a mouse, no hint on a finger), CHANGE (Narrow ›, Clot ›, Add shunt from here), LOOK (Doppler), GO (Test in IR, Open the lobule). (FIGURE, with Copy figure and Save figure, was removed 1 Dec 1:27 PM.) A group with no rows is not drawn. Rows come only from the card's own verbs (Narrow and Clot where the card has the Stenosis and Thrombus sliders; Add shunt where the vessel can start one; Test in IR on a TIPS or DIPS; Open the lobule on liver vessels and on the liver; in the lobule, Open the sinusoid).
 - An organ or a lobule part shows Open card, what it has, and Figure. Empty figure shows Figure and a LAYERS row to the Blood or Layers menu (panel D).

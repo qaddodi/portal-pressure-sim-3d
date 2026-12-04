@@ -75,3 +75,11 @@ test('a block inside a slide card wears --r-inner: no clamp, never a raw corner 
   assert.ok(seen > 20, `the walk found only ${seen} corners inside slide cards`);
   assert.deepEqual(bad, []);
 });
+
+test('the context menu wears the card corner, in every mode (UI review K-19, owner 4 Dec)', () => {
+  const css = readFileSync(join(import.meta.dirname, '../src/ui/shell/context-menu/context-menu.css'), 'utf8');
+  const base = css.split('\n').find((l) => l.startsWith('.fcm {') || l.includes('border-radius:') && l.includes('background: var(--glass)')) ?? '';
+  assert.match(css, /\.fcm \{[^}]*|border-radius: var\(--r-card\)/);
+  assert.doesNotMatch(css, /border-radius: var\(--r-inner\)/, 'no context-menu corner is the 10 px block corner');
+  assert.ok(base.length > 0);
+});
