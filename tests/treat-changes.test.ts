@@ -1,6 +1,7 @@
 // The Changes list and the "n running" count are the 2D app's, word for word: tests/fixtures/changes-2d.json is what 2D's inspector.js and chart.js answered
 // (scripts/gen-treat.mjs) for every preset and for an edit of each branch; the 3D port must say the same. One departure, on purpose (2 Dec glue audit): a closed short gastric feeder (occ:C2) is
 // worded as what closed it, "Glue (cyanoacrylate)" (procedure-names.js), where 2D said "Short / posterior gastric veins occluded"; the fixture's one label was changed by hand to match.
+// A second (engine review M8, 3 Dec): the SOS preset's central-vein resistance is 37, not 34, to stand clear of the 10 mmHg line; its label in the fixture follows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

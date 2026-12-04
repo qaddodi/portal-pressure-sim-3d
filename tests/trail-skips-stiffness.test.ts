@@ -34,8 +34,9 @@ test('metrics with noLsm are the metrics but for the stiffness, and ask the twin
     assert.equal(twin, 0, 'the lean metrics settle nothing');
   } finally { Engine.prototype.settle = settle; }
   const full = JSON.parse(JSON.stringify(computeMetrics(onCarvedilol()))), lean = JSON.parse(JSON.stringify(computeMetrics(onCarvedilol(), null, { noLsm: true })));
-  assert.ok(Number.isFinite(full.lsm) && lean.lsm === undefined);
-  delete full.lsm; assert.deepEqual(lean, full);
+  // (hvCongest belongs with the stiffness: read from the twin without the beta-blocker, so the lean record leaves it out too, engine ec58f79)
+  assert.ok(Number.isFinite(full.lsm) && lean.lsm === undefined && Number.isFinite(full.hvCongest) && lean.hvCongest === undefined);
+  delete full.lsm; delete full.hvCongest; assert.deepEqual(lean, full);
 });
 
 const trailOf = async (trail: true | string[], days: number) => {

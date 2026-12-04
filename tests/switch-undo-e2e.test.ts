@@ -48,7 +48,9 @@ test('a patient switch is undone: the first session comes back with its History,
     assert.equal(before.preset, 'cirr-decomp-tips');
     assert.equal(before.albumin, 2.1);
 
-    // another patient: the session is kept, with the note and its Undo
+    // another patient: the session is kept, with the note and its Undo. (What comes back is the History as it stood at the switch: the model runs on meanwhile and may add
+    // an event of its own after the moments above, as this patient with an albumin of 2.1 does (Hyperdynamic circulation, Ascites forming), so it is read at the switch.)
+    before.labels = timeline.entries().map((e) => e.label);
     assert.equal(await loadPatient('healthy'), true);
     assert.equal(useEngine.getState().presetId, 'healthy');
     assert.equal(timeline.count(), 0, 'the new patient starts a new History');
@@ -72,12 +74,14 @@ test('a patient switch is undone: the first session comes back with its History,
 
     // Restart: the same
     await wait(1000);
+    const atRestart = timeline.entries().map((e) => e.label);
     assert.equal(await restartPatient(), true);
     assert.equal(timeline.count(), 0);
     assert.match(useShell.getState().toast?.text ?? '', /^Restarted: .+\. Your changes are kept\.$/);
     assert.equal(useShell.getState().toast?.action?.label, 'Undo');
     useShell.getState().toast?.action?.run();
-    await until(() => timeline.entries().length === before.labels.length, 'History back after Restart');
+    await until(() => timeline.entries().length === atRestart.length, 'History back after Restart');
+    assert.deepEqual(timeline.entries().map((e) => e.label).slice(0, atRestart.length), atRestart);
     assert.equal((patient.params as { albumin: number }).albumin, 2.1);
   } finally { stop(); w.terminate?.(); }
 });

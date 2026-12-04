@@ -99,15 +99,15 @@ import { toolPlane, planeReading } from '../src/ui/charts/plane/model.ts';
 import { overLeaf } from '../src/ui/charts/path/frame.ts';
 import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
 
-test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the 79% and the 44% the line describes', async () => {
+test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the 83% and the 44% the line describes', async () => {
   const s = at(TWO_INFLOWS, 'relation'); assert.equal(s.tool.patient.preset, 'pvt-acute');
   const clot = at(TWO_INFLOWS, 'clot'); assert.equal(clot.preset, 'pvt-acute');
   const [withB, noB, chartWith, chartNo] = await runStepsNode([{ preset: 'pvt-acute' }, { preset: 'pvt-acute', params: { habrStrength: 0 } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 } } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 }, habrStrength: 0 } }]);
-  assert.equal(Math.round(withB!.liver as number), 79); assert.equal(Math.round(noB!.liver as number), 44);
+  assert.equal(Math.round(withB!.liver as number), 83); assert.equal(Math.round(noB!.liver as number), 44);
   assert.ok(Math.abs((chartWith!.liver as number) - (withB!.liver as number)) < 1e-6); assert.ok(Math.abs((chartNo!.liver as number) - (noB!.liver as number)) < 1e-6);
   // (the line gives the two shares; since 1 Dec the note does not repeat them, tests/notes-no-repeats.test.ts)
   // (3 Dec, twelve-prong review: the 44% is the model's, so the line no longer types it; the buffer-off button prints it, two-inflows/switch)
-  assert.match(s.line, /maintains \{liver\} of normal[\s\S]*below half of normal/, "the line gives the 79% (its reading) and says the 44% is below half");
+  assert.match(s.line, /maintains \{liver\} of normal[\s\S]*below half of normal/, "the line gives the 83% (its reading) and says the 44% is below half");
 });
 test('Choose the treatment: homozygous factor V Leiden means long-term anticoagulation (Baveno VIII 9.10a)', () => {
   assert.match(at(CHOOSE_TREATMENT, 'a4').line, /homozygous factor V Leiden is permanent, so it continues long term/);

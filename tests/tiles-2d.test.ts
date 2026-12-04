@@ -50,7 +50,8 @@ const ADDED_TILES: Record<string, string[]> = {
 // (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the 2D card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
 // and the review's key rule (a key names a number the slide shows) took the spleen stiffness off masld/bmi's key; tests/hp-talk-words.test.ts and tests/instrument-words.test.ts pin them)
 const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging']);
-const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus']);
+// (ppg: his Q11 A, 3 Dec: 12 is the post-TIPS target only, so before a stent the PPG's bar has no 12 band, where 2D drew one; this file's last tests pin both bars)
+const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus', 'ppg']);
 
 /** Equal, but for the positions on a bar (percent of its width): the fixture keeps the 2D numbers to six digits, so a position may differ in the fourth decimal. */
 function same(a: unknown, b: unknown, at: string): void {
@@ -171,8 +172,9 @@ test('a tile prints, rates and sits on its bar as the 2D tile does', () => {
   assert.equal(tileVal('hvpg', null), '—');
   assert.deepEqual(ratedShown('hvpg', f), ['hi', 'CSPH']);
   assert.equal(tileView('hvpg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid,hi', 'the bands follow the cut-offs 5 and 10');
-  assert.equal(tileView('ppg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid,hi', 'PPG: 6 and 12');
-  assert.deepEqual(tileView('ppg', f).bar!.labels.map((l) => l.text), ['6', '12']);
+  // (his Q11 A, 3 Dec: the 12 line is the post-TIPS target only, never a cut-off before a stent, so the PPG's bar carries the 6 alone)
+  assert.equal(tileView('ppg', f).bar!.zones.map((z) => z.rate).join(), 'ok,mid', 'PPG: 6, and no 12 before a stent');
+  assert.deepEqual(tileView('ppg', f).bar!.labels.map((l) => l.text), ['6']);
   assert.deepEqual(tileView('hvpg', f).bar!.labels.map((l) => l.text), ['5', '10']);
   assert.equal(ratedShown('ppg', f, true)[1], 'Above 12 mmHg', 'after TIPS the PPG is read against the 12 line, in words short enough for one row of a narrow tile');
   const moved = tileView('hvpg', f, { ref: { hvpg: 7.4 } });

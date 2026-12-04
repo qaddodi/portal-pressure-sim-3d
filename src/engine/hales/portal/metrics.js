@@ -172,8 +172,9 @@ export function computeMetrics(eng, out = null, opts = null) {
   // (opts.noLsm: a reader that never looks at the stiffness leaves it out: with a beta-blocker on, it costs a whole settle of a twin model, and a time-lapse's trail read it on every one of its days)
   // (hvCongest: the free hepatic vein pressure the liver's congestion is read from, the one the stiffness's congestion term reads and the stiffness card's context (lsm-cuts.js lsmContext):
   // the FHVP, but with a made shunt in, the lower of it and the FHVP the liver has without the shunt, so a TIPS never reads as a congested liver (engine review H5, 3 Dec 2026).)
+  // (It belongs with the stiffness: read from the same twin without the beta-blocker, so the lean reading leaves it out too, rather than give the treated FHVP under its name
+  // (carvedilol now lowers the cardiac output and with it the FHVP, his Q1 A); a state without it reads the FHVP, lsm-cuts.js.)
   if (!opts?.noLsm) { const hl = eng.hvNoBlocker ? eng.hvNoBlocker(hv) : hv; r.lsm = hold(eng, 'lsm', lsmOf(hl, eng.params.cirrhosis)); r.hvCongest = hl.fhvp; }
-  else r.hvCongest = hv.fhvp;
   r.scar = eng.params.cirrhosis;   // (the liver's sinusoidal scar, 0 to 1: lsm-cuts.js lsmContext tells a vascular liver from a fibrotic one by it)
   // Spleen stiffness (the 100 Hz spleen probe, kPa), an estimate from the model (ssm-cuts.js): the red pulp's transmural pressure
   // (its pressure less the abdomen's) and the spleen's size. Unlike the liver's, it follows the pressure as it stands, beta-blocker
