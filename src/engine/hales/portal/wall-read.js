@@ -47,7 +47,5 @@ export const redWaleCleared = (share) => share < RED_WALE_OFF;
  *  post-hepatic patient whose varix is as stressed hears the same warning although the HVPG reads normal. On at BLEED_WALL_ON, off below BLEED_WALL_OFF. */
 export const BLEED_WALL_ON = 0.4, BLEED_WALL_OFF = 0.35;
 
-/** The wall stress's bands in words, one table (B7, play-test 16 Nov 2026: "143% of rupture threshold / Rupture risk" in a patient who never bleeds). Past 100% the model's tear point is passed; whether the varix then tears is a separate switch. */
-export const WALL_WORDS = Object.freeze({ ok: 'Low', caution: 'High', danger: 'Near rupture threshold', critical: 'Past rupture threshold' });
 /** What a share over 100% means, said once for the tile's tooltip, the card's note and the explainer. */
 export const WALL_MEANING = 'Above 100% the varix is past the stress at which this model can tear it. The model tears a varix only when spontaneous bleeding is switched on (off by default), so a patient above 100% with it off stays intact: read it as risk, never as a bleed.';

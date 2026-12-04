@@ -116,7 +116,6 @@ const SIDES = [
   { id: 'tone', label: 'Splanchnic arteriolar tone', lo: 0.5, hi: 2, probe: 0.2, round: 0.01, applies: (a) => a.length > 0, def: () => 1, text: (v) => `${v} (1 is normal)` },
 ];
 export const SIDE = Object.freeze(Object.fromEntries(SIDES.map((x) => [x.id, x])));
-export const SIDE_IDS = SIDES.map((x) => x.id);
 const LESION_VOLUME = Object.fromEntries(LESIONS.map((l) => [l.id, l.volume]));
 /** The side settings family axes `axes` has, with the value each takes when the search leaves it alone (a function of the lesions' severities in `p`). */
 export const sidesOf = (axes) => SIDES.filter((x) => x.applies(axes));
@@ -186,7 +185,6 @@ const NONE = { id: 'none', short: 'No lesion', label: 'No lesion', sub: 'Every s
 export const FAMILIES = [NONE, ...familiesOf()];
 export const AXES = AX;
 export const FAMILY = Object.freeze(Object.fromEntries(FAMILIES.map((f) => [f.id, f])));
-export const FAMILY_IDS = FAMILIES.map((f) => f.id);
 
 /** The span every severity is searched over (the same for every lesion). A fit range as wide as this is not set by the readings. */
 export const spanOf = (f, axis) => (FAMILY[f] && FAMILY[f].axes.includes(axis) ? [U_MIN, U_MAX] : [0, 0]);

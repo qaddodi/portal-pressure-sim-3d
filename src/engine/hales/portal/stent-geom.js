@@ -74,7 +74,6 @@ const KIND = {
 };
 export const STENT_KINDS = Object.keys(KIND);
 export const kindOf = (e) => (e && KIND[e.shunt] ? e.shunt : null);
-export const tractOf = (kind) => KIND[kind]?.tract ?? 0;
 
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
@@ -302,8 +301,6 @@ export function stentBand(d, ref, out = null) {
   else { o[0] = ref[0]; o[1] = Math.round(ref[1] * (STENT_BAND_D[0] / d) ** 2); }
   return o;
 }
-/** Whether the band at diameter d is the reference band (no scaling): true for 8 to 10 mm and for a stent not in. */
-export const stentBandIsRef = (d) => !(d > 0) || (d >= STENT_BAND_D[0] && d <= STENT_BAND_D[1]);
 /** The card's setters (17 Nov 2026): the end stenosis and the waist are two controls, and neither moves the other. withWaist sets stent `id`'s
  *  waist field `f` ('red', 'waist' or 'trans') to v; withEnd moves the stenosis to `site` ('proximal' or 'distal'). Both write into and return
  *  `p` (a copy the caller made); the stent's other numbers are left as they are. */
