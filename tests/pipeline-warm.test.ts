@@ -33,6 +33,7 @@ test('each hidden draw state is drawn once, with its own material, three vertice
   w.add(root); w.add(root);   // (twice: a state already queued is not queued again)
   assert.equal(w.pending, 2, 'two states among the hidden plain meshes; the instanced one and the shown one are left out');
   while (w.step()) { /* (one a slice) */ }
+  assert.match(w.what, /^MeshBasicMaterial, \d attributes$/, 'the last step is named for ?perf');
   assert.equal(log.length, 2);
   assert.deepEqual(log.map((l) => l.mat), [a.material, c.material]);
   assert.ok(log.every((l) => l.count === 3 && l.target === target));

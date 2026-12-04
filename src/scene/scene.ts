@@ -143,6 +143,8 @@ export class CelScene {
   microPrimed2 = false;
   /** the lobule's first frame was primed (parts/micro.ts: a step of its own, after the tiles) */
   lobuleFramed = false;
+  /** the lobule's vessel colours were laid before its first frame (parts/micro.ts: a step of its own) */
+  lobuleInked = false;
   primeSnapped = false;
   primeSinusAt = 0;
   onMicroBuilt: (() => void) | null = null;

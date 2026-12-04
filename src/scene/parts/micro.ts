@@ -88,6 +88,10 @@ export const microPart = scenePart<CelScene>()({
         // (the first frame is a step of its own: with the last tiles it was one 30 to 35 ms step on an iPhone, ?perf 3 Dec)
         if (this.micro.lobule.primeCells()) { this.microPrimed = true; return false; }
       }
+      else if (!this.lobuleInked) {
+        // (the vessels' colours for the lens, a step of their own: they were 13 of the first frame's 24 ms on an iPhone, ?perf at 2bf4d9eb, "most in ink")
+        this.microWhat = 'lobule ink'; if (this.micro.lobule.primeInk()) this.lobuleInked = true;
+      }
       else if (!this.lobuleFramed) {
         this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);
         this.micro.lobule.timeParts = false; this.microWhat = `lobule first frame, most in ${this.micro.lobule.costliest()}`;

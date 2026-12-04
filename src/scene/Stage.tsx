@@ -211,21 +211,29 @@ function SceneBridge() {
         for (const r of cel.uploadRoots) up.add(r);
         spanAsync('upload:geometries', () => Promise.resolve()).catch(() => undefined);
         // (one geometry per step in the background slot, as many as fit its budget: never while anything moves)
-        whenQuiet(() => { let more = false; try { more = up.step(); } catch { /* a geometry the driver refuses is left to its own first frame */ } if (!more) up.dispose(); return !more; }, { tag: 'upload' });
-        // (and each hidden mesh's draw state, drawn once into a 1 x 1 target made like the figure's: the GPU's pipeline for it is built here, not in the frame that first shows it.
-        // iPhone ?perf at 5db72842: the Doppler, EUS-PPG and the endoscope coming in held the vessel pass 154 ms with no program, geometry or picture made, materials/warm.ts)
-        const post = cel.post.target(gl);
-        if (post) {
-          const pipe = new PipelineWarmer(ugl, cel.rig.camera,
-            new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples }));
-          for (const r of cel.uploadRoots) pipe.add(r);
-          whenQuiet(() => {
-            let more = false;
-            try { more = pipe.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
-            if (!more) pipe.dispose();
-            return !more;
-          }, { tag: 'warm-pipelines' });
-        }
+        // (the draw states after the geometries: a warm draw of a mesh whose buffers were not sent yet would send them in the same step)
+        const warmPipes = (): void => {
+          // (and each hidden mesh's draw state, drawn once into a 1 x 1 target made like the figure's: the GPU's pipeline for it is built here, not in the frame that first shows it.
+          // iPhone ?perf at 5db72842: the Doppler, EUS-PPG and the endoscope coming in held the vessel pass 154 ms with no program, geometry or picture made, materials/warm.ts)
+          const post = cel.post.target(gl);
+          if (post) {
+            const pipe = new PipelineWarmer(ugl, cel.rig.camera,
+              new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples }));
+            for (const r of cel.uploadRoots) pipe.add(r);
+            whenQuiet(() => {
+              let more = false;
+              try { more = pipe.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
+              if (!more) pipe.dispose();
+              return !more;
+            }, { tag: 'warm-pipelines', budgetMs: 0, label: () => pipe.what });
+          }
+        };
+        whenQuiet(() => {
+          let more = false;
+          try { more = up.step(); } catch { /* a geometry the driver refuses is left to its own first frame */ }
+          if (!more) { up.dispose(); warmPipes(); }
+          return !more;
+        }, { tag: 'upload' });
         // then the hidden views' pictures, ONE texture (or one band of rows of a large bitmap, warm.ts) a slice (budget 0: the slot takes one step and rests), largest first:
         // the Lobule's 2048 px plates were uploaded by its first frame (153 ms on an iPhone, 3 Dec).
         // The slot times each step itself: a step over 16 ms is named in ?perf's "slow background steps".

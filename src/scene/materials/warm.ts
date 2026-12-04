@@ -232,10 +232,14 @@ export class PipelineWarmer {
   }
   add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen)); }
   get pending(): number { return this.queue.length; }
+  /** What the last step drew, in words for ?perf's slow background steps ("ShaderMaterial vessel toon, PV_TRUNK, 4 attributes"): a step of 145 ms at 2bf4d9eb said only the slot. */
+  what = '';
   /** Draws one combination; true while more are queued. */
   step(): boolean {
     const m = this.queue.shift();
     if (!m) return false;
+    const x = m.material as Material;
+    this.what = `${x.type}${x.name ? ' ' + x.name : ''}${m.name ? ', ' + m.name : ''}, ${Object.keys(m.geometry.attributes).length} attributes`;
     const g = m.geometry, p = this.proxy, range = g.drawRange.count, start = g.drawRange.start;
     p.geometry = g; p.material = m.material; p.renderOrder = m.renderOrder;
     // (three vertices: a draw the driver must build the pipeline for, and no vertex work to speak of)

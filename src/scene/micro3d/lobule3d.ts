@@ -204,6 +204,8 @@ export const groundStays = (body: number): number => {
 };
 
 /** Whether two colour arrays hold the same floats. */
+/** The priming's ink steps end every this many vertices plus one (8192 vertices; a step was 7 ms at most in node under Blood origin). */
+const INK_YIELD = 8191;
 function sameFloats(a: Float32Array, b: Float32Array): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
@@ -642,6 +644,29 @@ export class Lobule3D {
   /** The lens's colours along the vessels (2D's inkOf: the portal venule's at the edge to the central vein's) and, under Blood origin and First pass, across them (the streams side by
    *  side, each vertex at its place across): lobule/ink.ts inkAcross, the one rule. Rewritten whenever a colour would change (inkSignature: the colours
    *  themselves, never a hand-kept list of inputs). */
+  /** The vessels' colours laid ahead of the first frame, in steps of the micro priming (the look, then one coloured part a step, then the colours shown): what that frame's
+   *  stepInk would do, so it finds them laid. False while there is more. (Laid whole they were 13 of the first frame's 24 ms on an iPhone, ?perf at 2bf4d9eb; 18 to 29 ms in node.) */
+  primeInk(): boolean {
+    this.inkPrime ??= this.inkPrimeSteps();
+    if (!this.inkPrime.next().done) return false;
+    this.inkPrime = null;
+    return true;
+  }
+  private inkPrime: Generator<void, void, void> | null = null;
+  private *inkPrimeSteps(): Generator<void, void, void> {
+    // (the look first, as the frame lays it: a new look sets every vessel's casing and asks for the colours again)
+    const look = this.flat.look;
+    if (look !== this.lookKey) { this.lookKey = look; this.applyLook(look); yield; }
+    const ctx = this.flat.inkContext();
+    if (!ctx) return;
+    // (a lens already showing is the frame's to fade: the priming lays only colours nobody sees change)
+    if (this.inkLens != null && ctx.lens !== this.inkLens && this.inkKey !== '') return;
+    const key = inkSignature(ctx);
+    if (key === this.inkKey) return;
+    yield* this.inkSteps(ctx);
+    this.inkLens = ctx.lens; this.inkKey = key;
+    this.showInk(this.inkFade.step(clock.now()));
+  }
   private stepInk(now: number): boolean {
     const ctx = this.flat.inkContext();
     if (!ctx) return false;
@@ -661,7 +686,11 @@ export class Lobule3D {
     const key = inkSignature(ctx), keyChanged = key !== this.inkKey;
     if (keyChanged) { this.inkKey = key; this.writeInk(ctx); }
     if (!keyChanged && !lensChanged && !this.inkFade.moving) return false;
-    const k = this.inkFade.step(now);
+    this.showInk(this.inkFade.step(now));
+    return this.inkFade.moving;
+  }
+  /** The colours on the vertices: each part's `to`, faded in from `from` at `k` while a lens change fades. */
+  private showInk(k: number): void {
     for (const e of this.coloured) {
       const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
       if (!col || !e.to) continue;
@@ -672,13 +701,14 @@ export class Lobule3D {
       else arr.set(to);
       col.needsUpdate = true;
     }
-    return this.inkFade.moving;
   }
   private inkLens: LensId | null = null;
   private readonly inkFade = new LensFade();
 
   /** The lens's colours for every coloured vertex now, into each part's `to` (stepInk shows them, faded in from `from` across a lens change). */
-  private writeInk(ctx: InkContext): void {
+  private writeInk(ctx: InkContext): void { for (const _ of this.inkSteps(ctx)) { /* (whole, in the frame that asks) */ } }
+  /** The lens colours, one coloured part a step (writeInk takes them all at once). */
+  private *inkSteps(ctx: InkContext): Generator<void, void, void> {
     const lanes = ctx.lens === 'origin' || ctx.lens === 'firstpass';
     const N = 64, tmp: [number, number, number] = [0, 0, 0], tmp2: [number, number, number] = [0, 0, 0];
     // per segment and place along: the colour (every lens) and the sources' shares (the stream lenses), read once, not per vertex
@@ -716,6 +746,7 @@ export class Lobule3D {
           for (let q = 0; q < 3; q++) arr[v * 3 + q] = lerp(tmp[q]!, tmp2[q]!, t) * k;
         } else if (e.seg) { colourAt(e.seg, e.w[v]!, across, tmp); arr[v * 3] = tmp[0] * k; arr[v * 3 + 1] = tmp[1] * k; arr[v * 3 + 2] = tmp[2] * k; }
         else { arr[v * 3] = k; arr[v * 3 + 1] = k; arr[v * 3 + 2] = k; }
+        if ((v & INK_YIELD) === INK_YIELD) yield;
       }
       // a junction under the stream lenses: each arm's streams, at the vertex's place across THAT arm, blended by the skin's weights, so every stream runs on into the junction from each side and
       // they meet in it (one place across for the whole skin, the host's, left the other arms' half to one stream: the plain blocks at the joints, 26 Nov)
@@ -730,6 +761,7 @@ export class Lobule3D {
         }
         if (tot > 0) { arr[v * 3] = (r / tot) * k; arr[v * 3 + 1] = (g / tot) * k; arr[v * 3 + 2] = (b / tot) * k; }
       }
+      yield;
     }
   }
 
