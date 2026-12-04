@@ -100,15 +100,18 @@ const Then = ({ t, from }: { t: Item; from?: number }) => {
 
 /** What a moment says under its title: its detail (or a course's own line, `say`), what else that day, what followed, the smaller changes and the numbers.
  *  History's card and the case's stop card both. */
-export function MomentWords({ m, v, say = null }: { m: Extract<Moment, { type: 'start' | 'key' | 'today' }>; v: View; say?: string | null }) {
-  const head = m.head, nums = m.type === 'key' ? m.nums : viewDayReadings(v, m.day);
+/** A moment's readings: a key moment's before and after, else the readings of its day (one source for History's card and the case's stop card). */
+export const momentNums = (m: Extract<Moment, { type: 'start' | 'key' | 'today' }>, v: View): Numbers => (m.type === 'key' ? m.nums : viewDayReadings(v, m.day));
+/** `nums` false: the words only (the case's stop card rules its readings itself, case/StopCard.tsx). */
+export function MomentWords({ m, v, say = null, nums: withNums = true }: { m: Extract<Moment, { type: 'start' | 'key' | 'today' }>; v: View; say?: string | null; nums?: boolean }) {
+  const head = m.head, nums = momentNums(m, v);
   return (
     <>
       {say ? <p>{say}</p> : head?.detail ? <p>{head.detail}</p> : null}
       {head && head.also.length > 0 && <p className="hs-also">{head.also.join(' · ')}</p>}
       {m.type === 'key' && m.then.length > 0 && <ol className="hs-then">{m.then.map((t) => <Then key={t.i} t={t} {...(m.at != null ? { from: m.at } : {})} />)}</ol>}
       {m.type === 'key' && m.minor > 0 && <p className="hs-minor">{STORY.smaller(m.minor)}</p>}
-      <Nums n={nums} />
+      {withNums && <Nums n={nums} />}
     </>
   );
 }

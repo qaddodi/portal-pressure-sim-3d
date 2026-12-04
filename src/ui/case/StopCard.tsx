@@ -1,11 +1,15 @@
-// The stop's card and the card on the way (docs/approved/play-the-case.md, "The three states"). At a stop: the kicker, the title, what followed and the numbers before and after (History's
-// own moment words, bigtime/Story.tsx MomentWords), "Look closer here", Continue to the next stop, and a line on what the figure shows, with Back to this view once it is moved.
+// The stop's card and the card on the way (docs/approved/play-the-case.md, "The three states"; the stop card is his pick 1 of 4 Dec 2026, docs/approved/case-stop-card.md). At a stop:
+// the kicker (the day and the chapter), the title, what followed (History's own moment words, bigtime/Story.tsx MomentWords), the readings as ruled rows with their Baveno VIII word,
+// "Look closer here", the next stop named in full over Continue, and Back to this view beside Continue once the figure is moved.
 // Exploring (a Tests card open at the stop): the card folds to its title and Continue. On the way: the next stop and the days to it, and the smaller events passing as quiet notes.
 // Mac: a card at the left. An upright iPad and an iPhone: a sheet over the foot of the figure; on the iPhone it shows the title, the numbers and Continue (Half), pulled up for the rest
 // (Full) and down to its title (Peek).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Fade } from '../fade.tsx';
-import { MomentWords } from '../bigtime/Story.tsx';
+import { MomentWords, momentNums } from '../bigtime/Story.tsx';
+import { STORY } from '../timeline/story-words.ts';
+import { fmt } from '../charts/fmt.ts';
+import type { Numbers } from '../timeline/story.ts';
 import { Icon } from '../shell/icons.tsx';
 import { Button } from '../surface/Button.tsx';
 import { useShell } from '../shell/store.ts';
@@ -14,7 +18,8 @@ import { continueCase, endCase } from './run.ts';
 import { showShot } from './shot.ts';
 import { openLook } from './look-pane.ts';
 import { useFigureMoved } from './moved.ts';
-import { CASE, chapterAt, continueWords, goRoomAt, type GoCard, kickerWords, lookSide, passedNotes, shotWords, travelWords, type PassNote } from './words.ts';
+import { CASE, CONTINUE, NEXT_STOP, chapterAt, continueWords, goRoomAt, type GoCard, kickerWords, lookSide, nextStopWords } from './words.ts';
+import { passedNotes, rowRate, stopTitle, travelWords, type PassNote } from './words.ts';
 import type { CaseView } from './view.ts';
 import type { CaseLook, Stop } from './types.ts';
 import { useUi } from '../ui-store.ts';
@@ -59,29 +64,56 @@ export function stopShown(cv: CaseView, stops: readonly Stop[], at: number): Sto
   return { at, stop, stops, kicker, tone: toneOf(cv.tones[at] ?? 'info') };
 }
 
+/** The card's foot (his pick 1, 4 Dec 2026, docs/approved/case-stop-card.md): the next stop named in full over the one primary, which says only Continue (Leave the case at the last).
+ *  The folded card has no room for the name: its Continue says the day, as much as fits its line (words.ts continueWords). Back to this view eases in beside the button once the figure is
+ *  moved, in the same row, so the card never changes height. */
 function Go({ s, card, children }: { s: StopShown; card: GoCard; children?: React.ReactNode }) {
   const vp = useUi((x) => x.vp);
-  // (as much of the next stop as fits the button's one line at this card on this screen: never cut, never scrolled; words.ts continueWords)
-  const words = useMemo(() => continueWords(s.stops, s.at, card === 'fold' || card === 'phone', goRoomAt(card, vp)), [s, card, vp]);
+  const fold = card === 'fold';
+  const next = fold ? null : nextStopWords(s.stops, s.at);
+  const words = useMemo(() => (fold ? continueWords(s.stops, s.at, true, goRoomAt(card, vp)) : nextStopWords(s.stops, s.at) ? CONTINUE : null), [s, card, vp, fold]);
   return (
-    <div className="cs-go">
-      {/* (the card's one primary: Continue to the next stop, or Leave the case at the last) */}
-      <Button kind="primary" wide {...(words ? { iconEnd: 'chev-right' } : {})} onClick={() => { if (words) continueCase(); else endCase(); }}>{words || CASE.leave}</Button>
-      {children}
+    <div className="cs-foot">
+      {next && <p className="cs-next"><span>{NEXT_STOP}</span>{next}</p>}
+      <div className="cs-go">
+        {/* (the card's one primary: Continue to the next stop, or Leave the case at the last) */}
+        <Button kind="primary" wide {...(words ? { iconEnd: 'chev-right' } : {})} onClick={() => { if (words) continueCase(); else endCase(); }}>{words || CASE.leave}</Button>
+        {children}
+      </div>
     </div>
   );
 }
 
-function ShotLine({ s, moved, back }: { s: StopShown; moved: boolean; back(): void }) {
-  const ready = useShell((x) => x.ready);
+/** Back to this view, once the figure is moved: a text button that eases in beside Continue. */
+function Back({ moved, back }: { moved: boolean; back(): void }) {
+  return <Fade on={moved} axis="x"><Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button></Fade>;
+}
+
+/** The readings as ruled rows (his pick 1): the name, the value (before → after on a change), and the Baveno VIII word of a gradient it rates (words.ts rowRate). */
+function Rows({ n }: { n: Numbers }) {
+  if (!n.rows.length) return null;
   return (
-    <p className="cs-shot">
-      <Icon n="view" />
-      {/* (the words cross in by a fade, the Back link fades in and out: no swap in one frame, review A8-05) */}
-      <span key={moved ? 'moved' : 'shot'} data-fade="on">{moved ? CASE.moved : shotWords(shotNow(s.stop, ready))}</span>
-      <Fade on={moved} axis="x"><Button kind="text" className="cs-link" onClick={back}>{CASE.back}</Button></Fade>
-    </p>
+    <div className="cs-rows">
+      <span className="cs-rows-w">{n.mode === 'change' ? STORY.before(n.when) : STORY.thatDay}</span>
+      {n.rows.map((r) => {
+        const v = (x: number) => fmt(x, r.unit === '%' ? 0 : 1), u = r.unit === '%' ? '%' : ` ${r.unit}`, rate = rowRate(r);
+        return (
+          <div key={r.k} className="cs-row">
+            <span className="cs-rn">{r.name}</span>
+            <span className="cs-rv">{r.a != null && <span className="hs-a">{`${v(r.a)} → `}</span>}<b>{v(r.b)}</b>{u}</span>
+            <span className="cs-rr" data-sev={rate?.sev}>{rate?.word ?? ''}</span>
+          </div>
+        );
+      })}
+    </div>
   );
+}
+
+/** A stop's words and its ruled readings (the moment's own, History's: bigtime/Story.tsx). */
+function StopBody({ cv, s }: { cv: CaseView; s: StopShown }) {
+  const m = cv.moments[s.at];
+  if (!m || m.type === 'quiet' || m.type === 'trimmed') return <div className="cs-words" />;
+  return <><div className="cs-words"><MomentWords m={m} v={cv.v} say={s.stop.say} nums={false} /></div><Rows n={momentNums(m, cv.v)} /></>;
 }
 
 /** An element's height as the browser lays it out (a resize observer: no layout read), told to `cb` when it changes. */
@@ -98,29 +130,26 @@ function useHeight(ref: React.RefObject<HTMLElement | null>, cb: (h: number) => 
 /** The stop's full card (a Mac's at the left, an upright iPad's sheet), and its folded one while a Tests card is open. */
 interface CardsIn { cv: CaseView; s: StopShown | null; on: boolean; fold: boolean; moved: boolean; back(): void; sheet: boolean; onHeight(h: number): void }
 export function StopCards({ cv, s, on, fold, moved, back, sheet, onHeight }: CardsIn) {
-  const m = s ? cv.moments[s.at] : null;
   const full = useRef<HTMLElement>(null);
   useHeight(full, onHeight);
-  const words = m && m.type !== 'quiet' && m.type !== 'trimmed' ? <MomentWords m={m} v={cv.v} say={s?.stop.say ?? null} /> : null;
   return (
     <>
       <section ref={full} data-glass className={`cs-card cs-full${sheet ? ' cs-sheet' : ''} stage-blocker`} data-on={on && !fold} data-tone={s?.tone || undefined}
         aria-hidden={!(on && !fold)} inert={!(on && !fold)}>
         {s && <>
           <span className="cs-kick">{s.kicker}</span>
-          <h2 className="cs-title">{s.stop.title}</h2>
-          <div className="cs-words">{words}</div>
+          <h2 className="cs-title">{stopTitle(s.stop)}</h2>
+          <StopBody cv={cv} s={s} />
           <Look items={s.stop.look} />
-          <Go s={s} card={sheet ? 'pad' : 'card'} />
-          <ShotLine s={s} moved={moved} back={back} />
+          <Go s={s} card={sheet ? 'pad' : 'card'}><Back moved={moved} back={back} /></Go>
         </>}
       </section>
       {!sheet && (
         <section data-glass className="cs-card cs-fold stage-blocker" data-on={on && fold} data-tone={s?.tone || undefined} aria-hidden={!(on && fold)} inert={!(on && fold)}>
           {s && <>
             <span className="cs-kick">{s.kicker}</span>
-            <h2 className="cs-title">{s.stop.title}</h2>
-            <Go s={s} card="fold"><Fade on={moved} axis="x"><Button kind="text" icon="chev-left" onClick={back}>{CASE.back}</Button></Fade></Go>
+            <h2 className="cs-title">{stopTitle(s.stop)}</h2>
+            <Go s={s} card="fold"><Back moved={moved} back={back} /></Go>
           </>}
         </section>
       )}
@@ -165,7 +194,6 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
   const up = sheet.at === 'full';
   const hide = cardH ? Math.max(0, cardH - Math.min(cardH, shownH(sheet.at))) : 0;
   useEffect(() => { onHeight(Math.max(0, cardH - hide)); }, [cardH, hide, onHeight]);
-  const m = s ? cv.moments[s.at] : null;
   const n = s?.stop.look.length ?? 0;
   return (
     <section ref={card} data-glass className="cs-card cs-sheet cs-phone stage-blocker" data-on={on} data-up={up || undefined} data-sheet={sheet.at} data-tone={s?.tone || undefined}
@@ -174,15 +202,15 @@ export function PhoneStopSheet({ cv, s, on, moved, back, onHeight }: { cv: CaseV
       <button type="button" className="cs-grab" aria-label={up ? CASE.pullDown : CASE.pullUp(n)} aria-expanded={up} onClick={sheet.grab} disabled={sheet.one}><i /></button>
       {s && <>
         <span className="cs-kick">{s.kicker}</span>
-        <h2 ref={title} className="cs-title">{s.stop.title}</h2>
-        <div className="cs-words">{m && m.type !== 'quiet' && m.type !== 'trimmed' ? <MomentWords m={m} v={cv.v} say={s.stop.say} /> : null}</div>
-        <Go s={s} card="phone" />
+        <h2 ref={title} className="cs-title">{stopTitle(s.stop)}</h2>
+        <StopBody cv={cv} s={s} />
+        <Go s={s} card="phone"><Back moved={moved} back={back} /></Go>
         {n > 0 ? <button type="button" className="cs-pull" onClick={() => setAt(up ? 'half' : 'full')}>
           <Icon n={up ? 'chev-down' : 'chev-up'} /><span>{up ? CASE.pullDown : CASE.pullUp(n)}</span></button>
-          : <ShotLine s={s} moved={moved} back={back} />}
+          : null}
       </>}
       <div ref={more} className="cs-more" data-up={up || undefined}>
-        {s && n > 0 && <><Look items={s.stop.look} /><ShotLine s={s} moved={moved} back={back} /></>}
+        {s && n > 0 && <Look items={s.stop.look} />}
       </div>
     </section>
   );

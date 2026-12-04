@@ -1,7 +1,8 @@
 // What the case bar, the stop card and the card on the way say (docs/approved/play-the-case.md, the mock's words). Pure: the stops, the day and the story's chapters in, words out.
-import type { Stop, StopShot } from './types.ts';
+import type { Stop } from './types.ts';
 import { measure } from '../charts/measure.ts';
 import { COL_INSET, PHONE_EDGE } from '../layout/column.ts';
+import { HVPG_WORDS, PSG_WORDS, hvpgSev, psgSev } from '../../engine/hales/portal/pressure-cuts.js';
 
 export const CASE = {
   prev: 'Previous stop',
@@ -12,7 +13,6 @@ export const CASE = {
   leaveShort: 'Leave',
   look: 'Look closer here',
   back: 'Back to this view',
-  moved: 'You moved the figure.',
   waits: 'The case waits',
   onTheWay: 'On the way',
   end: 'The end of the case',
@@ -46,11 +46,29 @@ export function dragWords(d: number, stops: readonly Stop[], i: number): { day: 
   return { day: day(d), small: `Stop ${i + 1} of ${stops.length}` };
 }
 
-/** The stop card's kicker: "Stop 6 of 8 · Day 70 · The bleed" (the chapter the stop is in, when one is named; a pregnancy says its week after the day: "Day 114 · 18 weeks"). */
+/** The stop card's kicker: "Day 70 · The bleed" (the chapter the stop is in, when one is named; a pregnancy says its week after the day: "Day 114 · 18 weeks"). The stop's count is
+ *  the case bar's to say ("Stop 6 of 9"), never the card's too (his pick 1, 4 Dec 2026, docs/approved/case-stop-card.md). */
 export function kickerWords(stops: readonly Stop[], at: number, chapter: string): string {
   const s = stops[at];
   if (!s) return '';
-  return [`Stop ${at + 1} of ${stops.length}`, dayOf(s), chapter].filter(Boolean).join(' · ');
+  return [dayOf(s), chapter].filter(Boolean).join(' · ');
+}
+/** The stop card's title: the first stop says where the case starts, never the case's name again (the case pill says it over the card). */
+export const START_TITLE = 'Where the case starts';
+export const stopTitle = (s: Pick<Stop, 'type' | 'title'>): string => (s.type === 'start' ? START_TITLE : s.title);
+/** The next stop, named in full over Continue: "Day 19 · Clinically significant portal hypertension" (it wraps; the button only says Continue), null at the last stop. */
+export function nextStopWords(stops: readonly Stop[], at: number): string | null {
+  const n = stops[at + 1];
+  return n ? `${dayOf(n)} · ${nextName(n)}` : null;
+}
+export const NEXT_STOP = 'Next stop';
+export const CONTINUE = 'Continue';
+/** A reading's Baveno VIII word on the card's ruled row (the engine's own words, pressure-cuts.js): the HVPG's level, the PSG beside a stent against its target; other readings have none.
+ *  The word carries the rating, never the number's colour (L13). */
+export function rowRate(r: { k: string; name: string; b: number }): { word: string; sev: string } | null {
+  if (r.k === 'hvpg') { const sev = hvpgSev(r.b); return { word: HVPG_WORDS[sev][1], sev }; }
+  if (r.k === 'ppg' && r.name === 'PSG') { const sev = psgSev(r.b); return { word: PSG_WORDS[sev][1], sev }; }
+  return null;
 }
 
 /** A stop's name after Continue: today's is "today", the rest their title. */
@@ -113,21 +131,8 @@ export function travelWords(stops: readonly Stop[], to: number, d: number, chapt
   };
 }
 
-/** What a named camera shows, in words (decks/hp/cams.ts names; a camera not listed says its view only). */
-const CAM_WORDS: Record<string, string> = {
-  fit: 'the whole figure', route: 'the whole figure', bleed: 'the bleeding varix', fundus: 'the gastric varices', varices: 'the varices', tips: 'the stent',
-  portal: 'the portal vein', hepatic: 'the hepatic veins', heart: 'the heart', spleen: 'the spleen', liver: 'the liver', 'lobule:sinusoid': 'the sinusoid', lobule: 'the lobule',
-};
+/** A view's name, in words. */
 const VIEW_WORDS: Record<string, string> = { anatomic: 'Anatomy', circuit: 'Circuit', lobule: 'Lobule', sinusoid: 'Sinusoid' };
-/** The line under the stop: "The figure: the varices, Anatomy" (a flow lens says so: "the portal vein's flow, Circuit"); the whole of it "The whole figure, Anatomy". */
-export function shotWords(s: StopShot): string {
-  const what = CAM_WORDS[s.cam], view = VIEW_WORDS[s.view] ?? s.view;
-  if (!what) return `The figure: ${view}`;
-  // (the whole figure is not one of its parts: "The whole figure, Anatomy", never "The figure: the whole figure, Anatomy", 4 Dec)
-  if (s.cam === 'fit' || s.cam === 'route') return `The whole figure, ${view}`;
-  return `The figure: ${s.lens === 'flow' ? `${what}, its flow` : what}, ${view}`;
-}
-
 /** A Look closer item's word at the right: a view's name, or "Tests" for a Tests card. */
 export const lookSide = (tool: string): string => (tool === 'chart' ? 'Chart' : VIEW_WORDS[tool] ?? CASE.tests);
 

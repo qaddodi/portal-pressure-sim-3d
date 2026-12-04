@@ -15,7 +15,7 @@ import { fillTransform, headTransform, playedFrac } from '../src/ui/case/played.
 import { parseCss } from './css-parse.ts';
 import { caseLiftFor, caseRoom, CASE_BAR_H, CASE_BAR_ROWS, CASE_BAR_THUMB_H, CASE_STRIP_H } from '../src/ui/case/room.ts';
 import { M } from '../src/ui/shell/metrics.ts';
-import { barWords, chapterAt, continueWords, dragWords, inDays, kickerWords, passedNotes, shortName, SHORT_MAX, shotWords, travelWords, lookSide } from '../src/ui/case/words.ts';
+import { barWords, chapterAt, continueWords, dragWords, inDays, kickerWords, passedNotes, shortName, SHORT_MAX, travelWords, lookSide } from '../src/ui/case/words.ts';
 
 const host = (): TimelineHost => ({
   snapshot: async () => ({ t: 0, day: 0, params: {} }), restore: (_s: Snap) => undefined,
@@ -42,17 +42,13 @@ test('the bar says the day and where the case is: the stop at a stop, the next s
 
 test('the stop card: its kicker names the stop, its day and its chapter; Continue names the next stop; the line under it says what the figure shows', async () => {
   const { v, stops } = await bleed();
-  assert.equal(kickerWords(stops, 5, chapterAt(v.chapters, 70)), 'Stop 6 of 9 · Day 70 · The bleed');
+  assert.equal(kickerWords(stops, 5, chapterAt(v.chapters, 70)), 'Day 70 · The bleed', 'the stop\'s count is the bar\'s to say (his pick 1, 4 Dec)');
   // (the bleed is two stops on its day: the bleeding, then what is done about it)
   assert.equal(continueWords(stops, 5), 'Continue to Day 70 · Band (EVL)');
   assert.equal(continueWords(stops, 6), 'Continue to Day 73 · TIPS 8 mm');
   assert.equal(continueWords(stops, 6, true), 'Continue to Day 73');
   assert.equal(continueWords(stops, 7), 'Continue to Day 120 · today');
   assert.equal(continueWords(stops, 8), null, 'the last stop has no Continue');
-  assert.equal(shotWords(stops[5]!.shot), 'The figure: the bleeding varix, Anatomy');
-  assert.equal(shotWords(stops[7]!.shot), 'The figure: the stent, Circuit');
-  assert.equal(shotWords(stops[2]!.shot), 'The figure: the portal vein, its flow, Circuit');
-  assert.equal(shotWords({ view: 'anatomic', cam: 'nowhere' }), 'The figure: Anatomy', 'a camera with no words says its view');
   assert.equal(lookSide('lobule'), 'Lobule');
   assert.equal(lookSide('endoscopy'), 'Tests');
 });
