@@ -106,7 +106,7 @@
 .sh-nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font-family: var(--ui); z-index: var(--z-chrome, 20); }
 .sh-nogl div { max-width: 420px; } .sh-nogl h1 { font: 600 var(--t-big) / 1.2 var(--display); margin: 0 0 10px; } .sh-nogl p { margin: 0 0 18px; color: var(--text-2); font-size: var(--t-body); line-height: 1.45; }
 /* (its actions are the one Button: Reload the ink primary, Copy details a text button, in one row under the words: 3 Dec review 06 B-10; it was an accent pill, a third primary look) */
-.sh-nogl .sh-crash-acts { justify-content: flex-start; } .sh-nogl p.sh-nogl-why { font-size: var(--t-lab); color: var(--text-3); overflow-wrap: anywhere; }
+.sh-nogl .sh-crash-acts { justify-content: flex-start; }
 
 /* Reduce Motion: src/ui/a11y/reduced.css */
 

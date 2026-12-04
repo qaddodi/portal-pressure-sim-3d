@@ -15,7 +15,7 @@ export const chartDoor: LazyPart<Door> = lazyPart(() => import('../bigtime/open.
 export function pressChart(door: LazyPart<Door> = chartDoor): Promise<boolean> {
   return door.load().then((ok) => {
     if (ok) door.get()!.toggleChart();
-    else useShell.getState().say(chunkProblem(door.failure()).text, 'bad');
+    else useShell.getState().say(chunkProblem(door.failure(), {}, 'The chart').text, 'bad');
     return ok;
   });
 }

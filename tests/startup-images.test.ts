@@ -75,3 +75,10 @@ test('every launch image has the empty wait-bar track at the cover\'s offset: 17
     assert.ok(Math.abs(y - im.h / 2) < im.h / 4, `${l.file}: near the middle of the screen, under the name`);
   }
 });
+
+test('every iPad size the layout tests name has its launch image, upright and sideways (4 Dec review E-03: iPad mini had none)', () => {
+  const screens = readFileSync('tests/layout-class.test.ts', 'utf8');
+  const pads = [...screens.matchAll(/\['iPad [^',]*(?:upright|sideways)', (\d+), (\d+), '[^']+'\]/g)].map((m) => [+m[1]!, +m[2]!]);
+  assert.ok(pads.length >= 6, `iPad rows found (${pads.length})`);
+  for (const [w, h] of pads) assert.ok(links.some((l) => l.w === w && l.h === h), `a launch image for ${w} x ${h}`);
+});

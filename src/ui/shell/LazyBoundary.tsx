@@ -1,6 +1,6 @@
 import { Component, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
 import './shell.css';
-import { chunkProblem, retryFailedChunks } from '../../boot/lazy-retry.ts';
+import { chunkProblem, retryFailedChunks, LAZY_WORDS } from '../../boot/lazy-retry.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { noteFault } from '../../boot/crash-net.ts';
 import { APP_CRASH } from './words.ts';
@@ -35,7 +35,7 @@ export class LazyBoundary extends Component<{ children: ReactNode; resetKey?: st
     return (
       <div className="sh-lazyfail" role="alert">
         <span>{p.text}</span>
-        {p.again && <Button kind="text" onClick={this.again}>Try again</Button>}
+        {p.again && <Button kind="text" onClick={this.again}>{LAZY_WORDS.again}</Button>}
         {p.reload && <Button kind="primary" onClick={() => { void reloadKeepingState(); }}>{APP_CRASH.reload}</Button>}
       </div>
     );

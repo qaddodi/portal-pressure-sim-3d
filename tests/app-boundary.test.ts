@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 mkdirSync('node_modules/.cache', { recursive: true });
 const entry = resolve('node_modules/.cache/boundary-entry.ts');
-writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}';`);
+writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}'; export { BootCrash } from '${resolve('src/ui/shell/BootCrash.tsx')}';`);
 const outfile = resolve('node_modules/.cache/boundary-test.mjs');
 const res = await build({
   configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [], define: { 'import.meta.env.VITE_BUILD': '"test@abc1234"' },
@@ -33,7 +33,8 @@ const html = (n: unknown) => renderToStaticMarkup(n as never);
 test('figure layer: the fallback says the figure stopped, with Reload and Copy details, and no 2D link', () => {
   const b = caught(m.AppBoundary, { layer: 'figure', children: 'KID' }, new Error('three exploded'));
   const h = html(b.render());
-  assert.match(h, /role="alert"/); assert.match(h, /The figure stopped drawing/); assert.match(h, /three exploded/);
+  assert.match(h, /role="alert"/); assert.match(h, /The figure stopped drawing/);
+  assert.doesNotMatch(h, /three exploded/, 'the raw reason is never printed on the card: it goes out with Copy details (4 Dec review E-06)');
   assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired 2D app (owner, 1 Dec: "Yes remove")');
   assert.ok(!/KID/.test(h), 'the failed child is gone');
 });
@@ -56,7 +57,7 @@ test('Copy details carries the message, the build and the browser', () => {
 test('the lazy boundary: offline says it needs a connection with Try again; a newer build says Reload', async () => {
   const { ChunkError } = m;
   const off = html(caught(m.LazyBoundary, { children: 'KID' }, new ChunkError('x', true, false)).render());
-  assert.match(off, /This part needs a connection/); assert.match(off, />Try again</); assert.ok(!/>Reload</.test(off));
+  assert.match(off, /This pane isn’t saved on this device yet/); assert.match(off, />Try again</); assert.ok(!/>Reload</.test(off));
   const stale = html(caught(m.LazyBoundary, { children: 'KID' }, new ChunkError('x', false, true)).render());
   assert.match(stale, /newer version is out/); assert.match(stale, />Reload</);
 });
@@ -82,8 +83,14 @@ test('the fallbacks fade in (never pop) and respect reduced motion', () => {
 
 test('the engine stopping AFTER the app is up shows the same card with Reload, not a frozen figure (R12)', () => {
   const stopped = html(m.CrashCard({ layer: 'engine', message: 'The simulation did not answer.' }));
-  assert.match(stopped, /The model stopped/); assert.match(stopped, /The simulation did not answer\./); assert.match(stopped, />Reload</); assert.match(stopped, /role="alert"/);
+  assert.match(stopped, /The model stopped/); assert.doesNotMatch(stopped, /The simulation did not answer/, 'no raw reason on screen'); assert.match(stopped, />Reload</); assert.match(stopped, /role="alert"/);
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /status === 'crashed' && <EngineStopped \/>/, 'App shows it when the engine store says crashed');
   assert.ok(!/location\.reload\(\)/.test(app), 'Reload keeps the talk or the patient (boot/reload.ts)');
+});
+
+test('one crash surface: the boot crash, like the app card, keeps the reason off the screen and offers Copy details with Reload (4 Dec review E-06)', () => {
+  const h = html(m.BootCrash({ reason: 'Worker script failed: engine.worker.js 404' }));
+  assert.doesNotMatch(h, /Worker script failed|404/); assert.match(h, />Copy details</); assert.match(h, />Reload</); assert.match(h, /role="alert"/);
+  assert.doesNotMatch(readFileSync('src/ui/shell/AppBoundary.tsx', 'utf8') + readFileSync('src/ui/shell/BootCrash.tsx', 'utf8'), /sh-nogl-why/);
 });

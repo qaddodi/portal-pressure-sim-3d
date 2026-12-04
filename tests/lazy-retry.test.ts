@@ -23,13 +23,16 @@ test('a ChunkError from an inner retry is not retried again by an outer one (no 
 });
 test('the words: offline, a newer build, plain failure, and a pane that threw', () => {
   const e = (offline: boolean, stale: boolean) => new ChunkError('x', offline, stale);
-  assert.deepEqual(chunkProblem(e(false, false), { online: false, stale: false }), { text: 'This part needs a connection.', reload: false, again: true });
-  assert.deepEqual(chunkProblem(e(true, false), { online: true, stale: false }), { text: 'This part needs a connection.', reload: false, again: true });
+  assert.deepEqual(chunkProblem(e(false, false), { online: false, stale: false }), { text: 'This pane isn’t saved on this device yet. Connect to the internet, then try again.', reload: false, again: true });
+  assert.deepEqual(chunkProblem(e(true, false), { online: true, stale: false }), { text: 'This pane isn’t saved on this device yet. Connect to the internet, then try again.', reload: false, again: true });
   const n = chunkProblem(e(false, false), { online: true, stale: true });
   assert.ok(n.reload && !n.again && /newer version/.test(n.text));
   const p = chunkProblem(e(false, false), { online: true, stale: false });
   assert.ok(p.reload && p.again);
-  assert.deepEqual(chunkProblem(new TypeError('boom'), { online: true }), { text: 'This part stopped. Try again.', reload: false, again: true });
+  assert.equal(p.text, 'This pane didn’t load. Try again, or reload.');
+  assert.equal(chunkProblem(e(false, false), { online: true, stale: false }, 'The chart').text, 'The chart didn’t load. Try again, or reload.');
+  for (const t of [p.text, n.text]) assert.doesNotMatch(t, /could not|this part/i);
+  assert.deepEqual(chunkProblem(new TypeError('boom'), { online: true }), { text: 'This pane stopped. Try again.', reload: false, again: true });
 });
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });

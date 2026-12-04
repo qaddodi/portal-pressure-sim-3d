@@ -22,7 +22,12 @@ export const RESET = { title: 'Reset everything?', body: 'This clears the timeli
 // ---- the 3D app's own lines -------------------------------------------------------------------------------------------------
 /** A view or feature the 3D app does not have yet (the control is there, as in the 2D app; it says so when tapped). */
 export const notYet = (what: string) => `${what} isn’t in the 3D version yet.`;
-export const NO_WEBGL = { title: 'This browser can’t draw the figure', body: 'The simulator needs a browser with WebGL 2. Try a recent Safari, Chrome, Edge or Firefox, or another device.' } as const;
+/** No WebGL 2 (NoWebGL.tsx). A browser whose graphics were switched off after a driver fault gets them back on restart, so that comes first, with Reload (4 Dec review E-05). */
+export const NO_WEBGL = {
+  title: 'This browser can’t draw the figure',
+  body: 'The simulator needs WebGL 2. Quit and reopen the browser, then reload. If that doesn’t help, open it in a current Safari, Chrome, Edge or Firefox, or on another device.',
+  reload: 'Reload',
+} as const;
 /** The engine could not start (src/main.tsx, BootCrash.tsx). 2D says "The model stopped. Reload, or restart this patient." once it runs; at start there is no patient to restart. */
 /** Figure menu > Image: the figure as a picture (figure-image-dom.ts). */
 export const FIGURE_IMAGE = { section: 'Image', copy: 'Copy figure', copyHint: 'As a picture, with its labels', save: 'Save figure', saveHint: 'A PNG file', copied: 'Figure copied, labels included.', saved: 'Figure saved', failed: 'Couldn’t make a picture of the figure. Try again in a moment.' } as const;

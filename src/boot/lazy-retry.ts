@@ -46,11 +46,19 @@ export function lazyRetry<C extends ComponentType<any>>(load: () => Promise<{ de
 export function retryFailedChunks(): void { for (const r of resets) r(); }
 
 export interface ChunkProblem { text: string; /** a newer build may be out: Reload is the way */ reload: boolean; /** asking again may work now */ again: boolean }
-/** What to tell the person when a part failed: `err` is what the boundary caught. */
-export function chunkProblem(err: unknown, env: { online?: boolean; stale?: boolean } = {}): ChunkProblem {
+/** The words of a part that did not arrive (4 Dec review E-08): what did not load, by name, then what to do; never "could not", never a note with no next step. */
+export const LAZY_WORDS = {
+  stopped: (what: string) => `${what} stopped. Try again.`,
+  offline: (what: string) => `${what} isn’t saved on this device yet. Connect to the internet, then try again.`,
+  newer: 'A newer version is out. Reload to get it.',
+  failed: (what: string) => `${what} didn’t load. Try again, or reload.`,
+  again: 'Try again',
+} as const;
+/** What to tell the person when a part failed: `err` is what the boundary caught; `what` names the part ("This pane", "The chart", "This talk"). */
+export function chunkProblem(err: unknown, env: { online?: boolean; stale?: boolean } = {}, what = 'This pane'): ChunkProblem {
   const online = env.online ?? !offlineNow(), isNew = env.stale ?? stale;
-  if (!(err instanceof ChunkError)) return { text: 'This part stopped. Try again.', reload: false, again: true };
-  if (!online || err.offline) return { text: 'This part needs a connection.', reload: false, again: true };
-  if (isNew || err.stale) return { text: 'A newer version is out. Reload to get this part.', reload: true, again: false };
-  return { text: 'This part could not load.', reload: true, again: true };
+  if (!(err instanceof ChunkError)) return { text: LAZY_WORDS.stopped(what), reload: false, again: true };
+  if (!online || err.offline) return { text: LAZY_WORDS.offline(what), reload: false, again: true };
+  if (isNew || err.stale) return { text: LAZY_WORDS.newer, reload: true, again: false };
+  return { text: LAZY_WORDS.failed(what), reload: true, again: true };
 }
