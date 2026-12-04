@@ -574,7 +574,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "delta": "controlled",
    "kicker": "Failure",
    "site": "sin",
-   "title": "Failure means uncontrolled bleeding or rebleeding within {fact:rebleeding.within-5-days}",
+   "title": "Treatment fails if bleeding persists or recurs within {fact:rebleeding.within-5-days}",
    "line": "Failure means bleeding that drugs and endoscopy do not control, or rebleeding within {fact:rebleeding.within-5-days}. Packed red cells and crystalloid are given: heart rate {hr}, blood pressure {map}.",
    "notes": "Failure, Child–Pugh class C and a high MELD score are the main risk factors for death within {fact:interval.within-6-weeks}. Give enough volume to maintain organ perfusion and transfuse to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. The model's bands always control an esophageal bleed, so this slide omits the repeat banding to show ongoing bleeding. (Baveno VIII 5.16, 5.17.)",
    "ask": [

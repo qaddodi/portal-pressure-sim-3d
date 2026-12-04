@@ -29,7 +29,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
   ],
   [
    "Without an HVPG, what is accepted as enough to diagnose CSPH?",
-   "Clinical decompensation, gastroesophageal varices on endoscopy, or portosystemic collaterals or hepatofugal flow on imaging; in compensated disease also an LSM {fact:lsm.rulein} (viral, alcohol-associated or non-obese MASLD), an SSM {fact:ssm.rulein} or ANTICIPATE {fact:anticipate.rulein} (Baveno VIII 1.16)."
+   "Decompensation, varices, collaterals or hepatofugal flow; when compensated, also LSM {fact:lsm.rulein} (not in obese MASLD), SSM {fact:ssm.rulein} or ANTICIPATE {fact:anticipate.rulein} (1.16)."
   ]
  ],
  "slides": [

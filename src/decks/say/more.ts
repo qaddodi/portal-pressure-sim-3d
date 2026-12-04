@@ -260,7 +260,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     eusglue: 'EUS-guided coils and cyanoacrylate obliterate the bleeding varix. Step through it with Next; the splenic vein is still blocked.',
     splenectomy: 'Glue treated the varix, not the cause. Splenectomy or partial splenic embolization decompresses the splenic bed, and the platelets rise.',
     relation: 'With the gastrorenal shunt open, the fundal varix grows with the HVPG. Close the shunt and the esophageal varix grows instead.',
-    summary: 'The class of the varix and the anatomy of its shunt decide the treatment. Glue stops the bleed; a TIPS prevents the next one, or BRTO when a TIPS is contraindicated; in splenic vein thrombosis, treat the spleen.',
+    summary: 'The class of the varix and the anatomy of its shunt decide the treatment. Glue stops the bleed;'
+      + ' a TIPS prevents the next one, or BRTO when a TIPS is contraindicated; in splenic vein thrombosis, treat the spleen.',
   },
   sites: {
     overview: 'Follow the numbers from the splanchnic veins to the right atrium. Portal hypertension is named for where along that route the resistance sits.',

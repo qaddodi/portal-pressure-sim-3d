@@ -80,7 +80,7 @@ test('the kidney talk stands on the blood pressure: every slide after the APP sl
 
 test('pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)', () => {
   const s = decks.find((d) => d.id === 'pregnancy')!.slides.find((x) => x.id === 'propranolol')!;
-  assert.match(s.caveat!, /banding is usually the choice/);
+  assert.match(s.line!, /banding is usually preferred/); assert.match(s.caveat!, /propranolol to show the pressure/);
   assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /band ligation is usually preferred in pregnancy/);
   for (const d of decks) for (const t of [...d.slides.flatMap((x) => screen(x)), ...screen(d.checks), ...sayOf(d.id)]) assert.doesNotMatch(t, /marks mark/, `${d.id}: "red wale marks mark"`);
 });

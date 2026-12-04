@@ -272,7 +272,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Varices",
    "site": "sin",
-   "title": "GOV1 follow the esophageal varices; fundal varices drain elsewhere",
+   "title": "Fundal varices are not managed like esophageal ones",
    "line": "Gastric varices continue the esophageal ones down the lesser curve (GOV1) or reach the fundus (GOV2 and IGV1); IGV2 lie elsewhere in the stomach. Fundal varices drain through a gastrorenal shunt to the left renal vein.",
    "notes": "GOV1 are managed like esophageal varices. A bleeding fundal varix is treated with cyanoacrylate, then a TIPS, with or without embolization, as soon as possible; balloon-occluded retrograde transvenous obliteration (BRTO) is an alternative when a TIPS is contraindicated (Baveno VIII 5.41). AASLD 2024 adds that fundal varices bleed less often than esophageal ones but more severely.",
    "ask": [
