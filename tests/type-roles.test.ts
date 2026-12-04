@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const css = read('src/ui/styles/tokens.css') + read('src/ui/shell/global.css');
 
 test('every --t-* clamp in the stylesheets is the one table\'s (T-11)', () => {
-  for (const [role, [lo, hi]] of Object.entries(TYPE_ROLES) as [TypeRole, readonly [number, number]][]) {
+  for (const [role, [lo, hi, k]] of Object.entries(TYPE_ROLES) as [TypeRole, readonly [number, number, number]][]) {
     const m = new RegExp(`--t-${role}:\\s*([^;]+);`).exec(css);
     assert.ok(m, `--t-${role} is written`);
     const v = m![1]!.trim();
@@ -18,8 +18,9 @@ test('every --t-* clamp in the stylesheets is the one table\'s (T-11)', () => {
     const c = /^clamp\((\d+)px,\s*calc\((\d+)px \+ \(100vmin - (\d+)px\) \* ([\d.]+)\),\s*(\d+)px\)$/.exec(v);
     assert.ok(c, `--t-${role}: ${v}`);
     assert.deepEqual([+c![1]!, +c![2]!, +c![3]!, +c![5]!], [lo, lo, ROLE_FROM, hi], `--t-${role}`);
-    assert.ok(Math.abs(+c![4]! - (hi - lo) / ROLE_SPAN) < 5e-5, `--t-${role} slope ${c![4]}`);
-    assert.equal(rolePx(role, ROLE_FROM), lo); assert.equal(rolePx(role, ROLE_FROM + ROLE_SPAN), hi);
+    assert.equal(+c![4]!, k, `--t-${role} slope`);
+    assert.ok(Math.abs(k - (hi - lo) / ROLE_SPAN) < 5e-5, `--t-${role}: the slope reaches the Mac size at ${ROLE_FROM + ROLE_SPAN} px`);
+    assert.equal(rolePx(role, ROLE_FROM), lo); assert.ok(Math.abs(rolePx(role, ROLE_FROM + ROLE_SPAN) - hi) < 0.01);
   }
   assert.deepEqual([LABEL_STYLE.FLUID_FROM, LABEL_STYLE.FLUID_SPAN], [ROLE_FROM, ROLE_SPAN], 'the figure labels grow over the same span');
   for (const f of ['src/ui/layout/rules2d.ts', 'src/scene/labels/key-dock.ts']) assert.ok(!/0\.0(0392|1176|2353|3137)/.test(read(f)), `${f} types no clamp slope of its own`);

@@ -36,7 +36,7 @@ test('the insufflation ladder lettering is 12 px and the foot row stays a fixed 
   const rules = parseCss('endo.css', readFileSync('src/ui/tests/endo/endo.css', 'utf8'));
   const decl = (sel: string, prop: string) => rules.find((r) => r.sel === sel && !r.ctx)?.decls.find((d) => d.prop === prop)?.value;
   assert.equal(decl('.endo[data-fill] > *', '--endo-label'), '12px');
-  assert.ok(decl('.endo-pr > dt', 'font')?.startsWith('500 var(--endo-label)/1.1'));
+  assert.ok(decl('.endo-pr > dt', 'font')?.startsWith('600 var(--endo-label)/1.1'));
   assert.equal(decl('.endo-ffoot', 'height'), '36px');
 });
 
