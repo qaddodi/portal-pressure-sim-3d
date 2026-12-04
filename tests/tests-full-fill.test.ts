@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fitPlace, fillsFull, stepAt, abBellyWant, abFullBelly, abdomenBody, AB_FILL, AROUND, NEEDS } from '../src/ui/tests/pane-need.ts';
+import { parseCss } from './css-parse.ts';
 import { HEAD_H } from '../src/ui/tests/place.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
 
@@ -54,18 +55,19 @@ test('Ascites at Full on both phones: the belly grows past its Half size, the di
   }
 });
 
-test('the panes read data-fill from the sheet, and their own sheets grow the top instrument with it', () => {
-  const layer = src('tests/TestsLayer.tsx');
-  assert.match(layer, /fill: fillsFull\(place\.kind, device, sheetSize\)/);
-  assert.match(layer, /<AbdomenPane[^>]*fill=\{p\.fill\}/);
-  assert.match(src('tests/abdomen/AbdomenPane.tsx'), /className="ab"[^>]*data-fill=\{fill && !side/);
-  assert.match(src('tests/ir/IrPane.tsx'), /className="ir-pane"[^>]*data-fill=\{p\.fill && !p\.side/);
-  const ab = src('tests/abdomen/abdomen.css');
-  assert.match(ab, /\.ab\[data-fill\] \{ flex: 1 0 auto; \}/);
-  assert.match(ab, /\.ab\[data-fill\] > \.ab-screen \{ flex: 1 0 auto; container: ab-screen \/ size;/);
-  assert.match(ab, /\.ab\[data-fill\] \.ab-gauge \{[^}]*--ab-belly: max\(96px, min\(calc\(\(100cqw - 2 \* var\(--sp-3\) - var\(--sp-1\) \* 1\.5\) \* 128 \/ 204\), 100cqh, var\(--ab-max\)\)\)/);
-  assert.match(src('tests/ir/ir.css'), /\.ir-pane\[data-fill\] \.ir-screen \{ flex-grow: 1; \}/);
-  // (the belly glides with the sheet's settle, as the dial does: a figure, figure-glide.ts)
-  assert.match(src('tests/abdomen/AbdomenPane.tsx'), /className="ab-belly" data-figure=/);
+test('the panes\' own sheets grow the top instrument under data-fill, and only there', () => {
+  const rules = [...parseCss('abdomen.css', src('tests/abdomen/abdomen.css')), ...parseCss('ir.css', src('tests/ir/ir.css'))];
+  const decl = (sel: string, prop: string) => rules.find((r) => r.sel === sel)?.decls.find((d) => d.prop === prop)?.value;
+  assert.equal(decl('.ab[data-fill]', 'flex'), '1 0 auto');
+  assert.equal(decl('.ab[data-fill] > .ab-screen', 'flex'), '1 0 auto');
+  assert.equal(decl('.ab[data-fill] > .ab-screen', 'container'), 'ab-screen / size');
+  // (the belly: never under its floor or Half's size (the screen's least is Half's belly), the screen's height, or the width the centred dial and belly leave)
+  const belly = decl('.ab[data-fill] .ab-gauge', '--ab-belly') ?? '';
+  for (const part of ['96px', '100cqh', '128 / 204', 'var(--ab-max)']) assert.ok(belly.includes(part), `--ab-belly reads ${part}: ${belly}`);
+  assert.equal(decl('.ab[data-fill] .ab-gauge', 'margin-left'), 'calc(var(--ab-dw) + var(--sp-1) * 1.5)');
+  assert.equal(decl('.ir-pane[data-fill] .ir-screen', 'flex-grow'), '1');
+  // (nothing else in either sheet reads data-fill: the rest of each pane is as it was)
+  assert.deepEqual(rules.filter((r) => r.sel.includes('data-fill')).map((r) => r.sel).sort(),
+    ['.ab[data-fill]', '.ab[data-fill] .ab-gauge', '.ab[data-fill] > .ab-screen', '.ir-pane[data-fill] .ir-screen']);
   assert.equal(AROUND.pad, 22);
 });

@@ -288,7 +288,8 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     const body = BUILT[id];
     // (no element between the pane and its view: 2D's child rules, .dock-pane > .instrument-view, reach it; the provider says this is the dock, where the 2D stylesheet sizes every box)
     if (!body) return <p className="t-note t-pane">{notYet(PANES[id].name)}</p>;
-    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly, fill: fillsFull(place.kind, device, sheetSize) })}</PaneHost.Provider>;
+    const fill = fillsFull(place.kind, device, sheetSize);
+    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly, fill })}</PaneHost.Provider>;
   };
 
   const style = {
