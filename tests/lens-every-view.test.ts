@@ -10,8 +10,8 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { type LensId, computeLens } from '../src/scene/lenses/model.ts';
 import { LENS_VIEWS, lensesFor, shownLens } from '../src/scene/lenses/in-view.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
-import { hexToRgb01, type Rgb } from '../src/scene/lenses/oklab.ts';
-import { type InkContext, type Seg, clearing, inkAcross, inkAt, inkSignature, laneColours, laneShares, streamsOf } from '../src/scene/lobule/ink.ts';
+import { hexToRgb01, toOklab, type Rgb } from '../src/scene/lenses/oklab.ts';
+import { type InkContext, type Seg, clearing, inkAcross, inkAt, inkSignature, laneColours, laneShares, pickStream, streamsOf } from '../src/scene/lobule/ink.ts';
 import { lobuleModel, type LobuleModel } from '../src/scene/lobule/model.ts';
 import { sinusoidCellSources, sinusoidLumen } from '../src/scene/sinusoid/lens.ts';
 
@@ -22,6 +22,11 @@ const c = await frameFor('cirr-decomp');
 const real = (f: typeof h): LobuleModel => lobuleModel({ P: f.frame.Pf ?? f.frame.P, Q: f.frame.Qf ?? f.frame.Q, metrics: f.frame.metrics } as never, h.healthy as never);
 const ctxOf = (m: LobuleModel, lens: LensId, o: Partial<InkContext> = {}): InkContext => ({ lens: shownLens('lobule', lens), look: 'light', model: m, ref: Float32Array.from(h.healthy.P), fibSin: 0, ...o });
 const key = (x: Rgb) => x.map((v) => Math.round(v * 255)).join(',');
+// (the streams melt into each other, docs/approved/origin-blend.md: a colour "is there" when some place across the vessel is within `d` of it in OKLab)
+const near = (set: Set<string>, k: string, d: number): boolean => {
+  const o = (s: string) => toOklab(s.split(',').map((v) => Number(v) / 255) as Rgb), t = o(k);
+  return [...set].some((c) => { const x = o(c); return Math.hypot(x[0] - t[0], x[1] - t[1], x[2] - t[2]) < d; });
+};
 const ACROSS = Array.from({ length: 41 }, (_, i) => -1 + i / 20);
 const SEGS: Seg[] = ['in', 'sin', 'cv'];
 
@@ -44,7 +49,14 @@ test('Lobule: every menu lens colours the vessels; the stream lenses lay their s
       const across = new Set(ACROSS.map((a) => key(inkAcross(ctx, seg, 0.5, a, [0, 0, 0]))));
       if (STREAMS.has(lens)) {
         const allowed = new Set(streamsOf(lens as 'origin', laneShares(ctx, seg, 0.5, []), { cols: [], w: [] }).cols.map(key));
-        for (const k of across) assert.ok(allowed.has(k), `${lens} ${seg}: ${k} is a source's colour`);
+        // (the streams melt into each other now, docs/approved/origin-blend.md: not every colour across is a source's, but the widest stream's own colour stands at the middle of its lane)
+        const st = streamsOf(lens as 'origin', laneShares(ctx, seg, 0.5, []), { cols: [], w: [] });
+        let wide = 0; for (let i = 1; i < st.w.length; i++) if (st.w[i]! > st.w[wide]!) wide = i;
+        if (st.w[wide]! >= 0.5) {
+          const before = st.w.slice(0, wide).reduce((x, y) => x + y, 0), tot = st.w.reduce((x, y) => x + y, 0), mid = (before + st.w[wide]! / 2) / tot * 2 - 1;
+          assert.equal(key(pickStream(st, mid, [0, 0, 0])), key(st.cols[wide]!), `${lens} ${seg}: the widest stream is itself at the middle of its lane`);
+        }
+        assert.ok(allowed.size >= 2 || across.size >= 1);
         // (Blood origin: every bed carries several sources; First pass: the sinusoids, halfway through clearing, carry raw and clear side by side, the inlet only raw)
         if (lens === 'origin' || seg === 'sin') assert.ok(across.size >= 2, `${lens} ${seg}: more than one stream across the vessel (was one grey)`);
         const grey = key(inkAt(ctx, seg, 0.5, [0, 0, 0]));
@@ -109,20 +121,20 @@ test('First pass: the gut blood is one stream that turns smoothly from raw at th
     const st = streamsOf('firstpass', f, { cols: [], w: [] });
     assert.equal(key(st.cols[0]!), key(clearing(k)));
     const across = new Set(ACROSS.map((a) => key(inkAcross(ctx, 'sin', w, a, [0, 0, 0]))));
-    assert.ok(across.has(ha), `the hepatic artery's blood runs beside it at w ${w}`);
-    assert.ok(across.has(key(clearing(k))), `one gut stream at w ${w}, never a raw lane beside a clear one`);
+    assert.ok(near(across, ha, 0.12), `the hepatic artery's blood runs beside it at w ${w}`);
+    assert.ok(near(across, key(clearing(k)), 0.06), `one gut stream at w ${w}, never a raw lane beside a clear one`);
     if (k > 0.02 && k < 0.98) assert.ok(!across.has(raw) && !across.has(clear), `halfway it is between the two, not either (w ${w})`);
   }
   const pv = new Set(ACROSS.map((a) => key(inkAcross(ctx, 'pv', 0, a, [0, 0, 0])))), cv = new Set(ACROSS.map((a) => key(inkAcross(ctx, 'cv', 1, a, [0, 0, 0]))));
-  assert.ok(pv.has(raw) && !pv.has(ha), 'the portal venule: raw gut blood, no arterial yet');
-  assert.ok(cv.has(clear) && cv.has(ha), 'the central vein: cleared gut blood mixed with the arterial');
+  assert.ok(near(pv, raw, 0.03) && !near(pv, ha, 0.1), 'the portal venule: raw gut blood, no arterial yet');
+  assert.ok(near(cv, clear, 0.06) && near(cv, ha, 0.12), 'the central vein: cleared gut blood mixed with the arterial');
 });
 
 test('the big vessels take the stream lenses too: the portal venule portal, the arteriole the hepatic artery\'s, the central vein mixed', () => {
   const m = real(h), ctx = ctxOf(m, 'origin'), cols = laneColours('origin');
   const pv = new Set(ACROSS.map((a) => key(inkAcross(ctx, 'pv', 0, a, [0, 0, 0])))), cv = new Set(ACROSS.map((a) => key(inkAcross(ctx, 'cv', 1, a, [0, 0, 0]))));
-  assert.ok(pv.size >= 2 && !pv.has(key(cols[3]!)), 'the portal venule: the portal sources side by side');
-  assert.ok(cv.size >= 3 && cv.has(key(cols[3]!)), 'the central vein: every source mixed, the arterial among them');
+  assert.ok(pv.size >= 2 && !near(pv, key(cols[3]!), 0.1), 'the portal venule: the portal sources side by side');
+  assert.ok(cv.size >= 3 && near(cv, key(cols[3]!), 0.12), 'the central vein: every source mixed, the arterial among them');
   assert.equal(key(inkAt(ctx, 'art', 0.5, [0, 0, 0])), key(cols[3]!), 'an arteriole under Blood origin is the hepatic artery\'s blood');
   assert.notEqual(key(inkAt(ctxOf(m, 'pressure'), 'art', 0.5, [0, 0, 0])), key(cols[3]!), 'under the other lenses it keeps the artery\'s tone');
 });
