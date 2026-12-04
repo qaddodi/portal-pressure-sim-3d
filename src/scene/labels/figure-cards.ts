@@ -520,6 +520,8 @@ export class FigureCards {
   private readonly spanRecs = new Map<string, SpanRec>();
   private t0 = 0;
   private lastMove = -1e9;
+  /** When a named place last jumped alone (its key, a span's without its end), ms: its own tag waits FADE.settleMs, as every tag does after a cut. */
+  private readonly jumpAt = new Map<string, number>();
   /** When a point last drifted (a glide, a tilt, a follow, the hand): the tags ride it and are placed again FOLLOW_MS after. */
   private lastFollow = -1e9;
   private readonly hand = new HandWatch();
@@ -639,13 +641,14 @@ export class FigureCards {
     // where each named place stands now. A place that drifted (a glide, a tilt, a follow, the hand) carries its tag; one that jumped (a cut) hides the tags until the picture is still;
     // one that comes in is placed once the picture is still, and cuts nothing (the controller's rules for the station names, controller.ts tick)
     const camMoving = d.cameraMoving(), byHand = this.hand.step(d.hand?.(), camMoving);
-    let moved = false, following = camMoving;
-    const anchors = new Map<string, { x: number; y: number }>();
+    let moved = false, following = camMoving, known = 0;
+    const anchors = new Map<string, { x: number; y: number }>(), jumps: string[] = [];
     const put = (key: string, a: { x: number; y: number }) => {
       anchors.set(key, a);
       const was = this.anchors.get(key);
-      if (!was) this.dirty = true;
-      else if (isCut(Math.hypot(was.x - a.x, was.y - a.y), FOLLOW_JUMP, byHand)) moved = true;
+      if (!was) { this.dirty = true; return; }
+      known++;
+      if (isCut(Math.hypot(was.x - a.x, was.y - a.y), FOLLOW_JUMP, byHand)) jumps.push(key);
       else if (Math.abs(was.x - a.x) > 0.35 || Math.abs(was.y - a.y) > 0.35) following = true;
     };
     // (what a card points at must be seen: a point under a card or past the view's edge slides along its vessel to the nearest place in view, as a station's dot does, solver rule 6)
@@ -719,9 +722,16 @@ export class FigureCards {
     }
     this.anchors = anchors;
     // (a place that jumped is placed again once the picture is still; one that drifted is carried, and placed again once it has been still for FOLLOW_MS: the boxes were solved for where it stood)
+    // A cut is the picture jumping: most of the named places jump at once. One place that jumps alone (a step's point re-seated along its vessel as it reaches the view's edge, a follow
+    // on a wide screen) hides only its own tag until it is still, and the others ride on (C-01: none fades while its carried place stands clear)
+    if (jumps.length) {
+      if (jumps.length * 2 >= known) moved = true;
+      else { for (const k of jumps) this.jumpAt.set(k.replace(/^span:(.*):[mab]$/, 'span:$1').replace(/#[rs]$/, ''), now); this.dirty = true; }
+    }
     if (moved) { this.lastMove = now; this.dirty = true; }
     if (following) { this.lastFollow = now; this.dirty = true; }
-    const hold = now - this.lastMove < FADE.settleMs, resting = now - this.lastFollow >= FADE.followMs;
+    const lone = (key: string) => now - (this.jumpAt.get(key) ?? -1e9) < FADE.settleMs;
+    const hold = now - this.lastMove < FADE.settleMs, resting = now - this.lastFollow >= FADE.followMs && ![...this.jumpAt.keys()].some(lone);
 
     // solve once the picture is still and something changed
     const blockers = cardKeepOut(d.blockers());
@@ -802,7 +812,7 @@ export class FigureCards {
     const roomView = view, roomBlk = blockers;
     for (const [id, r] of this.recs) {
       const clear = this.ride(r, anchors.get(id), roomView, roomBlk, cardSize(r.spec, t, d.measure));
-      const live = want.has(id) && !!r.box?.ok && !r.next && clear && !hold && anchors.has(id) && age >= (r.spec.at ?? 0) && !isPending(r.spec.value);
+      const live = want.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone(id) && anchors.has(id) && age >= (r.spec.at ?? 0) && !isPending(r.spec.value);
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;
@@ -811,7 +821,7 @@ export class FigureCards {
     }
     for (const [id, r] of this.cals) {
       const clear = this.ride(r, anchors.get('cal:' + id), roomView, roomBlk, this.textSize(r.spec.text, t));
-      const live = wantCal.has(id) && !!r.box?.ok && !r.next && clear && !hold && ends.has(id) && !isPending(r.spec.text);
+      const live = wantCal.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone('cal:' + id) && ends.has(id) && !isPending(r.spec.text);
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;
@@ -820,7 +830,7 @@ export class FigureCards {
     }
     for (const [id, r] of this.spanRecs) {
       const clear = this.ride(r, anchors.get(`span:${id}:m`), roomView, roomBlk, this.textSize(r.spec.text, t));
-      const live = wantSpan.has(id) && !!r.box?.ok && !r.next && clear && !hold && strokes.has(id) && !isPending(r.spec.text);
+      const live = wantSpan.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone(`span:${id}`) && strokes.has(id) && !isPending(r.spec.text);
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;

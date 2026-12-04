@@ -1,11 +1,13 @@
 // C-01 (3 Dec review, verified/03-camera.md; Mohammad 30 Nov: "the labels should be unified across the app and act similar way", and 20 Nov on tags "flashing in and out of existence"):
 // the figure's own tags (a mark's words, a step's number, a varix's "7.3 mm") ride the picture as the station names do. A slide's glide, a tilt and a follow carry them with the point they name;
 // none fades while its carried place stays in the view and off every card, and the placement at rest that follows keeps each one where it stands. Judged on every slide of every talk that stands a
-// tag on the body figure, on an iPhone 18 Pro and a Mac. A cut (a point that jumps more than FOLLOW_JUMP px in a frame) still takes them out: tests/figure-cards-return.test.ts.
+// tag on the body figure, on an iPhone 18 Pro and a Mac. A cut (a point that jumps more than FOLLOW_JUMP px in a frame) still takes them out: tests/figure-cards-return.test.ts. One point
+// that jumps alone (re-seated at the view's edge) takes out its own tag only, never the others (4 Dec, seen once the Mac's figure stood centred in the whole room).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { grow, hits, within, type Box } from '../src/scene/labels/geometry.ts';
 import { AIR_BLOCKER } from '../src/scene/labels/solver.ts';
+import { FOLLOW_JUMP } from '../src/scene/labels/ride.ts';
 import { loadDecks } from './helpers-slide-labels.ts';
 import { cardsFigure, DEVICES, type Drift } from './helpers-figure-cards.ts';
 
@@ -40,10 +42,14 @@ test('the figure\'s tags ride a glide, a tilt and a follow: none fades while it 
           const was = new Map(ids.map((id) => [id, f.fc.shownOf(id)!]));
           // (a tag whose carried place ever left the view or went under a card may fade and be placed again: it is never seen cut)
           const free = new Set(ids);
+          // (a tag whose own point jumps (re-seated along its vessel at the view's edge) is cut, alone: it may fade and be placed again)
+          const last = new Map(ids.map((id) => [id, f.fc.shownOf(id)!.p]));
           let k = 0;
           const judge = () => {
             for (const id of ids) {
-              const w = was.get(id)!, o = f.fc.shownOf(id)!;
+              const w = was.get(id)!, o = f.fc.shownOf(id)!, lp = last.get(id);
+              last.set(id, o.p);
+              if (lp && o.p && Math.hypot(o.p.x - lp.x, o.p.y - lp.y) > FOLLOW_JUMP) free.delete(id);
               if (!free.has(id) || !w.at || !w.p || !o.p) continue;
               const dx = o.p.x - w.p.x, dy = o.p.y - w.p.y, carried: Box = { x0: w.at.x0 + dx, y0: w.at.y0 + dy, x1: w.at.x1 + dx, y1: w.at.y1 + dy };
               if (!clear(carried)) { free.delete(id); continue; }
