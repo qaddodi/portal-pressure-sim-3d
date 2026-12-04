@@ -6,7 +6,8 @@ import { latest, useEngine } from '../../engine/index.ts';
 import { chartRecord } from '../record/index.ts';
 import { metricsOf } from '../tests/frame.ts';
 import { hiddenOf, useHidden, useMeasured } from '../tests/hidden.ts';
-import { heroOf, hvpgOver, psgAt, paramsAt, type Hero } from './hero.ts';
+import { heroOf, hvpgOver, psgAt, paramsAt, NOT_SHOWN, type Hero } from './hero.ts';
+import { Seg } from '../surface/Seg.tsx';
 import { timeline } from '../timeline/index.ts';
 import { useTimeline } from '../timeline/store.ts';
 import { talkOn } from '../../state/deck.ts';
@@ -89,20 +90,20 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
       </div>
       <div className="ch-more" data-shut={bare || undefined} inert={bare}><div>
       {compact && words}
-      <p className="ch-hero" data-sev={hero.sev}>
+      <div className="ch-hero" data-sev={hero.sev}>
         <span className="ch-k">{hero.k}</span>
-        <b className="ch-num">{hero.num}</b><small>mmHg</small>
+        {/* (no unit after the dash: "HVPG — Not measurable", the unit fading out and back, its room kept so nothing moves; I-09 4 Dec) */}
+        <b className="ch-num">{hero.num}</b><small data-off={hero.num === NOT_SHOWN || undefined} aria-hidden={hero.num === NOT_SHOWN || undefined}>mmHg</small>
         <span className="ch-word">{hero.word}</span>
         <span className="ch-delta" data-dir={hero.dir}>{hero.delta}</span>
         {compact && state}
         {/* the lines as the beats they are, or their mean: a choice only for a window of 2 min or less (lod.ts meanChoice) */}
         {meanChoice(win[1] - win[0]) && (
-          <span className="ch-beats" role="group" aria-label={BT.beatsOrMean}>
-            <button type="button" aria-pressed={!mean} onClick={() => set({ mean: false })}>{BT.beats}</button>
-            <button type="button" aria-pressed={mean} onClick={() => set({ mean: true })}>{BT.meanWord}</button>
-          </span>
+          // (the one raised control, Seg: HUMANIZED s3, I-10 4 Dec; it was a control of its own with a raw corner)
+          <Seg className="ch-beats" label={BT.beatsOrMean} value={mean ? 'mean' : 'beats'} onChange={(v) => set({ mean: v === 'mean' })}
+            options={[{ value: 'beats', label: BT.beats }, { value: 'mean', label: BT.meanWord }]} />
         )}
-      </p>
+      </div>
       </div></div>
     </header>
   );

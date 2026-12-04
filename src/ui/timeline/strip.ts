@@ -9,15 +9,16 @@ import { paceOf, type Pace } from '../bigtime/pace.ts';
 import type { Visit } from '../bigtime/reader-types.ts';
 import { colourOf, inkOf } from '../bigtime/frame.ts';
 import type { MedBar } from '../bigtime/marks.ts';
-import type { Chapter, Tone } from './story.ts';
+import { MEASURE_OF } from '../bigtime/measures.ts';
+import { toneTok, type Chapter, type Tone } from './story.ts';
 import { PSG } from '../../engine/hv-flag.ts';
 
-/** the readings the strip can draw: id (the measure's), name, unit, colour token, scale to the unit, decimals, and the line a gradient is judged by */
+/** the readings the strip can draw: id (the measure's), name, unit, colour token (the Chart's measure's, so READING_COLOUR's), scale to the unit, decimals, and the line a gradient is judged by */
 export const STRIP_METRICS = [
-  { id: 'ppg', name: 'PPG', unit: 'mmHg', tok: 'tr-ppg', k: 1, dp: 1, ref: 12 },
-  { id: 'hvpg', name: 'HVPG', unit: 'mmHg', tok: 'tr-hvpg', k: 1, dp: 1, ref: 12 },
-  { id: 'asc', name: 'Ascites', unit: 'L', tok: 'asc', k: 1, dp: 1, ref: null },
-  { id: 'shunt', name: 'Shunt', unit: '%', tok: 'shunt', k: 100, dp: 0, ref: null },
+  { id: 'ppg', name: 'PPG', unit: 'mmHg', tok: MEASURE_OF.ppg!.tok, k: 1, dp: 1, ref: 12 },
+  { id: 'hvpg', name: 'HVPG', unit: 'mmHg', tok: MEASURE_OF.hvpg!.tok, k: 1, dp: 1, ref: 12 },
+  { id: 'asc', name: 'Ascites', unit: 'L', tok: MEASURE_OF.asc!.tok, k: 1, dp: 1, ref: null },
+  { id: 'shunt', name: 'Shunt', unit: '%', tok: MEASURE_OF.shunt!.tok, k: 100, dp: 0, ref: null },
 ] as const;
 export type StripMetric = (typeof STRIP_METRICS)[number]['id'];
 
@@ -73,7 +74,7 @@ export function stripScene(inp: StripIn, c: ChartCtx): Frame {
     shapes.push({ k: 'text', x: L + 2, y: y - 4, s: refWord, size: FS, weight: 600, color: inkOf(c.pal, 'danger'), halo: { color: surface, w: 3 } });
   }
   // the key moments, behind the line
-  const toneCol = (t: Tone) => (t === 'danger' ? c.pal.tok('danger') : t === 'ok' ? c.pal.tok('ok') : t === 'change' ? c.pal.tok('accent') : t === 'caution' ? c.pal.tok('caution') : t3);
+  const toneCol = (t: Tone) => c.pal.tok(toneTok(t));
   for (const k of inp.marks) shapes.push({ k: 'line', x1: X(k.day), y1: TOP, x2: X(k.day), y2: base, pen: pen(c.pal.alpha(toneCol(k.tone), 0.5), k.tone === 'change' ? 1.5 : 1) });
   // the line (an area under it for a volume), each point where the paced axis puts its day
   const col = colourOf(c.pal, m.tok);

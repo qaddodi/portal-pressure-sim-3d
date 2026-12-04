@@ -100,3 +100,9 @@ Defects found in the promotion pictures (build 8aa43d3d), all in the app's chart
 - **Phone plot squashed**: a label with no free lift took any lift it needed, so the label band reached 44% of the box and the lanes were left 44 to 88 px. Now the band is capped at 28% of the box; labels that do not fit fold into the "+N" tick (a lone one reads "+1"; tap opens it, as before).
 - **"N more chosen: no room, turn one off"** printed over the last lane; it now has its own line under the axis words.
 - **Last axis number clipped** ("600" at the phone's right edge): axis numbers are kept wholly inside the box.
+
+## One colour per number, no tone steps (4 Dec 2026, UI review I-05 to I-11)
+- Each measure wears its reading's colour from the charts' one table (READING_COLOUR, L13), as its number does in the words, the tiles and every other chart: the ascites, the shunt, the platelets, the spleen, the portal flow, the liver perfusion, the MAP, the varix size and the HE risk changed colour on this chart only. Three keep their own, each named in `bigtime/measures.ts LANE_OWN`: the cardiac output (its lane partner the portal flow wears the flows' blue), and the LSM and SSM (this sheet's Stiffness colours; the table gives both one brown). The splenic vein and SMV read the figure's origin colours in every look.
+- The HVPG zone wash (green to red), the ascites area and a running medicine's fade are each one smooth blend on the GPU, never bands or terraces; the CSPH cut line at 10 marks the edge. A high cut-off line is heavier than an amber one.
+- The lane panels take the inner corner, 10 px. The header prints no unit after the dash; Beats | Mean is the one raised control (Seg); the HVPG change is ink, its arrow telling the way.
+- Tests: `tests/bigtime.test.ts` (the last two), `tests/chart-head-rules-4dec.test.ts`.

@@ -3,6 +3,11 @@
 import { fmt } from '../charts/fmt.ts';
 import type { TraceKey } from './reader-types.ts';
 import { PSG } from '../../engine/hv-flag.ts';
+import { READING_COLOUR } from '../charts/plot/reading-colours.generated.js';
+
+/** A reading's series token from the charts' one table (READING_COLOUR), without its dashes: one colour per number (L13), so a measure on the Chart wears what its number wears
+ *  in the words, on the tiles and on every other chart (I-05, C-03 4 Dec). */
+const rc = (k: string): { tok: string; reading: string } => ({ tok: (READING_COLOUR as Record<string, string>)[k]!.replace(/^--/, ''), reading: k });
 
 /** the encephalopathy risk index's words (metrics.js heRisk: Low under 0.2, Moderate under 0.45, else High; the engine keeps the cuts inline, tests/bigtime.test.ts pins these to its label) */
 export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
@@ -20,8 +25,10 @@ export interface Measure {
   short: string;
   group: GroupId;
   lane: LaneId;
-  /** the chart colour token of the measure ('tr-pv'); `ink` is its text twin where the palette has one */
+  /** the chart colour token of the measure ('tr-pv'): READING_COLOUR's for its `reading`; its own only where the table has no such reading or a lane partner already wears it (LANE_OWN) */
   tok: string;
+  /** the reading's key in READING_COLOUR whose colour this measure wears, where the table has one */
+  reading?: string;
   /** the reading as a number the lane draws (the record's own value to the lane's unit) */
   scale: (v: number) => number;
   /** the reading in words, in the lane's unit */
@@ -38,36 +45,46 @@ const same = (v: number) => v;
 const mm = (v: number) => fmt(v, 1);
 
 export const MEASURES: readonly Measure[] = [
-  { id: 'pv', key: 'CONF', name: 'Portal vein', short: 'PV', group: 'pressures', lane: 'p', tok: 'tr-pv', scale: same, words: mm, hide: 'pv', on: true },
-  { id: 'wedge', key: 'whvp', name: 'Wedged hepatic', short: 'WHVP', group: 'pressures', lane: 'p', tok: 'tr-wedge', scale: same, words: mm, hide: 'trueHVPG', on: true },
-  { id: 'hv', key: 'RHV', name: 'Free hepatic', short: 'FHVP', group: 'pressures', lane: 'p', tok: 'tr-hv', scale: same, words: mm, hide: 'trueHVPG', on: true },
-  { id: 'ivc', key: 'IVCS', name: 'IVC', short: 'IVC', group: 'pressures', lane: 'p', tok: 'tr-ivc', scale: same, words: mm, hide: 'ra', on: true },
-  { id: 'ra', key: 'RA', name: 'Right atrium', short: 'RA', group: 'pressures', lane: 'p', tok: 'tr-ra', scale: same, words: mm, hide: 'ra', on: false },
-  { id: 'var', key: 'var', name: 'Esophageal varix', short: 'Varix', group: 'pressures', lane: 'p', tok: 'tr-var', scale: same, words: mm, hide: 'pv', on: false },
+  { id: 'pv', key: 'CONF', name: 'Portal vein', short: 'PV', group: 'pressures', lane: 'p', ...rc('pv'), scale: same, words: mm, hide: 'pv', on: true },
+  { id: 'wedge', key: 'whvp', name: 'Wedged hepatic', short: 'WHVP', group: 'pressures', lane: 'p', ...rc('whvp'), scale: same, words: mm, hide: 'trueHVPG', on: true },
+  { id: 'hv', key: 'RHV', name: 'Free hepatic', short: 'FHVP', group: 'pressures', lane: 'p', ...rc('fhvp'), scale: same, words: mm, hide: 'trueHVPG', on: true },
+  { id: 'ivc', key: 'IVCS', name: 'IVC', short: 'IVC', group: 'pressures', lane: 'p', ...rc('ivc'), scale: same, words: mm, hide: 'ra', on: true },
+  { id: 'ra', key: 'RA', name: 'Right atrium', short: 'RA', group: 'pressures', lane: 'p', ...rc('ra'), scale: same, words: mm, hide: 'ra', on: false },
+  { id: 'var', key: 'var', name: 'Esophageal varix', short: 'Varix', group: 'pressures', lane: 'p', ...rc('varix'), scale: same, words: mm, hide: 'pv', on: false },
   { id: 'sv', key: 'SV', name: 'Splenic', short: 'SV', group: 'pressures', lane: 'p', tok: 'tr-sv', scale: same, words: mm, hide: 'pv', on: false },
   { id: 'smv', key: 'smv', name: 'SMV', short: 'SMV', group: 'pressures', lane: 'p', tok: 'tr-smv', scale: same, words: mm, hide: 'pv', on: false },
   // the gradients (one lane, the headline: the HVPG's zones when it is on): each its own series, read from the same shown pressures as the HVPG deck's catheter and needle (reads.ts)
-  { id: 'hvpg', key: 'hvpg', name: 'HVPG', short: 'HVPG', group: 'gradients', lane: 'hvpg', tok: 'tr-hvpg', scale: same, words: mm, hide: 'trueHVPG', on: true },
-  { id: 'ppg', key: 'ppg', name: 'PPG', short: 'PPG', group: 'gradients', lane: 'hvpg', tok: 'tr-ppg', scale: same, words: mm, hide: 'pv', on: false },
+  { id: 'hvpg', key: 'hvpg', name: 'HVPG', short: 'HVPG', group: 'gradients', lane: 'hvpg', ...rc('hvpg'), scale: same, words: mm, hide: 'trueHVPG', on: true },
+  { id: 'ppg', key: 'ppg', name: 'PPG', short: 'PPG', group: 'gradients', lane: 'hvpg', ...rc('ppg'), scale: same, words: mm, hide: 'pv', on: false },
   { id: 'eus', key: 'eus', name: 'EUS-PPG', short: 'EUS-PPG', group: 'gradients', lane: 'hvpg', tok: 'tr-hv', scale: same, words: mm, hide: 'pv', on: false },
   // the elastography readings (the model's metrics.lsm and metrics.ssm, kPa): one lane, the same unit; off until chosen
   { id: 'lsm', key: 'lsm', name: 'Liver stiffness', short: 'LSM', group: 'stiffness', lane: 'stiff', tok: 'lsm', scale: same, words: (v) => `${fmt(v, 1)} kPa`, row: (v) => fmt(v, 1), on: false },
   { id: 'ssm', key: 'ssm', name: 'Spleen stiffness', short: 'SSM', group: 'stiffness', lane: 'stiff', tok: 'tr-sv', scale: same, words: (v) => `${fmt(v, 1)} kPa`, row: (v) => fmt(v, 1), on: false },
-  { id: 'asc', key: 'asc', name: 'Ascites volume', short: 'Ascites', group: 'volume', lane: 'asc', tok: 'asc', scale: same, words: (v) => `${fmt(v, 1)} L`, row: (v) => fmt(v, 1), on: true },
-  { id: 'shunt', key: 'shunt', name: 'Shunt fraction', short: 'Shunt fraction', group: 'shunt', lane: 'shunt', tok: 'shunt', scale: (v) => v * 100, words: (v) => `${Math.round(v * 100)}%`, on: true },
+  { id: 'asc', key: 'asc', name: 'Ascites volume', short: 'Ascites', group: 'volume', lane: 'asc', ...rc('asc'), scale: same, words: (v) => `${fmt(v, 1)} L`, row: (v) => fmt(v, 1), on: true },
+  { id: 'shunt', key: 'shunt', name: 'Shunt fraction', short: 'Shunt fraction', group: 'shunt', lane: 'shunt', ...rc('shunt'), scale: (v) => v * 100,
+    words: (v) => `${Math.round(v * 100)}%`, on: true },
   { id: 'co', key: 'co', name: 'Cardiac output', short: 'Cardiac output', group: 'heart', lane: 'co', tok: 'tr-ra', scale: same, words: (v) => `${fmt(v, 1)} L/min`, row: (v) => fmt(v, 1), on: false },
   // what the model also computes (metrics.js): the spleen and platelets, the liver's blood flow, the pressure and pulse, the varix, the encephalopathy risk and the hepatic artery's response; all off until chosen
-  { id: 'spl', key: 'spl', name: 'Spleen size', short: 'Spleen', group: 'blood', lane: 'spl', tok: 'tr-sv', scale: same, words: (v) => `${fmt(v, 1)} cm`, row: (v) => fmt(v, 1), on: false },
-  { id: 'plt', key: 'plt', name: 'Platelets', short: 'Platelets', group: 'blood', lane: 'plt', tok: 'tr-sin', scale: same, words: (v) => `${Math.round(v)}`, row: (v) => String(Math.round(v)), on: false },
-  { id: 'pflow', key: 'pflow', name: 'Portal flow', short: 'Portal flow', group: 'liverflow', lane: 'co', tok: 'tr-pv', scale: same, words: (v) => `${fmt(v, 2)} L/min`, row: (v) => fmt(v, 2), on: false },
-  { id: 'perf', key: 'perf', name: 'Liver perfusion', short: 'Liver perfusion', group: 'liverflow', lane: 'shunt', tok: 'tr-hv', scale: same, words: (v) => `${Math.round(v)}%`, row: (v) => `${Math.round(v)}%`, on: false },
-  { id: 'map', key: 'map', name: 'Arterial pressure', short: 'MAP', group: 'bp', lane: 'bp', tok: 'tr-ivc', scale: same, words: (v) => `${Math.round(v)} mmHg`, row: (v) => String(Math.round(v)), on: false },
+  { id: 'spl', key: 'spl', name: 'Spleen size', short: 'Spleen', group: 'blood', lane: 'spl', ...rc('spleen'), scale: same, words: (v) => `${fmt(v, 1)} cm`, row: (v) => fmt(v, 1), on: false },
+  { id: 'plt', key: 'plt', name: 'Platelets', short: 'Platelets', group: 'blood', lane: 'plt', ...rc('plt'), scale: same,
+    words: (v) => `${Math.round(v)}`, row: (v) => String(Math.round(v)), on: false },
+  { id: 'pflow', key: 'pflow', name: 'Portal flow', short: 'Portal flow', group: 'liverflow', lane: 'co', ...rc('pvFlow'), scale: same, words: (v) => `${fmt(v, 2)} L/min`, row: (v) => fmt(v, 2), on: false },
+  { id: 'perf', key: 'perf', name: 'Liver perfusion', short: 'Liver perfusion', group: 'liverflow', lane: 'shunt', ...rc('liver'), scale: same, words: (v) => `${Math.round(v)}%`, row: (v) => `${Math.round(v)}%`, on: false },
+  { id: 'map', key: 'map', name: 'Arterial pressure', short: 'MAP', group: 'bp', lane: 'bp', ...rc('map'), scale: same, words: (v) => `${Math.round(v)} mmHg`, row: (v) => String(Math.round(v)), on: false },
   { id: 'app', key: 'app', name: 'Perfusion pressure', short: 'APP', group: 'bp', lane: 'bp', tok: 'tr-ra', scale: same, words: (v) => `${Math.round(v)} mmHg`, row: (v) => String(Math.round(v)), on: false },
   { id: 'hr', key: 'hr', name: 'Heart rate', short: 'Heart rate', group: 'bp', lane: 'hr', tok: 'tr-var', scale: same, words: (v) => `${Math.round(v)} bpm`, row: (v) => String(Math.round(v)), on: false },
-  { id: 'vx', key: 'vx', name: 'Varix size', short: 'Varix', group: 'varix', lane: 'vx', tok: 'tr-scler', scale: same, words: (v) => `${fmt(v, 1)} mm`, row: (v) => fmt(v, 1), on: false },
-  { id: 'he', key: 'he', name: 'HE risk (model)', short: 'HE risk (model)', group: 'brain', lane: 'he', tok: 'tr-hvpg', scale: same, words: (v) => `${fmt(v, 2)} ${heWord(v)}`, row: (v) => heWord(v), on: false },
+  { id: 'vx', key: 'vx', name: 'Varix size', short: 'Varix', group: 'varix', lane: 'vx', ...rc('varix'), scale: same, words: (v) => `${fmt(v, 1)} mm`, row: (v) => fmt(v, 1), on: false },
+  { id: 'he', key: 'he', name: 'HE risk (model)', short: 'HE risk (model)', group: 'brain', lane: 'he', ...rc('he'), scale: same, words: (v) => `${fmt(v, 2)} ${heWord(v)}`, row: (v) => heWord(v), on: false },
   { id: 'habr', key: 'habr', name: 'Artery response', short: 'Artery', group: 'artery', lane: 'habr', tok: 'tr-wedge', scale: same, words: (v) => `${fmt(v, 2)}×`, row: (v) => `${fmt(v, 2)}×`, on: false },
 ];
+/** The measures that keep a colour of their own although READING_COLOUR has their reading, each with its reason (the test holds this list; it may only shrink):
+ *  the cardiac output shares its lane with the portal flow, and the table gives both the flows' blue, so it keeps the right atrium's grey there (as the change chart gives a partner a free token);
+ *  the two stiffnesses share one lane, the table gives both the sclerosant brown, and the approved sheet names their colours (timeline-chart.md, Stiffness rows: SSM the spleen violet, LSM the FibroScan liver's brown). */
+export const LANE_OWN: Readonly<Record<string, string>> = {
+  co: 'its lane partner, the portal flow, wears the flows\' blue (READING_COLOUR co and pvFlow are one token)',
+  lsm: 'shares the stiffness lane with the SSM; READING_COLOUR gives both tr-scler; timeline-chart.md names the liver brown',
+  ssm: 'shares the stiffness lane with the LSM; READING_COLOUR gives both tr-scler; timeline-chart.md names the spleen violet',
+};
 export const MEASURE_OF: Readonly<Record<string, Measure>> = Object.fromEntries(MEASURES.map((m) => [m.id, m]));
 /** the HVPG lane is always the headline (the mocks): its own key and word */
 export const HVPG = { key: 'hvpg', name: 'HVPG', tok: 'tr-hvpg' } as const;

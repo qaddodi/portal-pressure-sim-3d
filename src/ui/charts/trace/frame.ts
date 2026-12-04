@@ -6,6 +6,7 @@ import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
 import { bandKeys, bandRuns } from '../plot/rx-bands.generated.js';
 import { hvpgRate } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
+import { HVPG_C } from './model.ts';
 import { LINES, WEDGE_C, daysOf, f1, keepClear, layoutMiles, layoutTalk, milesHeight, rowPlaces, spanWords, talkHeight, textW, tokName, type Layout, type Run, type TalkPoint } from './model.ts';
 
 const rate = hvpgRate as (v: number) => 'ok' | 'mid' | 'hi';
@@ -75,7 +76,7 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   const flat = (a: readonly (readonly [number, number])[]) => a.flatMap(([x, y]) => [x, y]);
   // the two bands: the HVPG under, the gap before the sinusoids over it, each named once inside
   if (n > 1) {
-    shapes.push({ k: 'band', top: flat(wh), bottom: flat(fh), fill: fillOf(lk('talk.gap.hv', {}, tokName(WEDGE_C)))! });
+    shapes.push({ k: 'band', top: flat(wh), bottom: flat(fh), fill: fillOf(lk('talk.gap.hv', {}, tokName(HVPG_C)))! });
     shapes.push({ k: 'band', top: flat(pv), bottom: flat(wh), fill: fillOf(lk('talk.gap', {}, 'tr-pv'))! });
   }
   const bandName = (upper: typeof pv, lower: typeof pv, text: string) => {
@@ -147,7 +148,7 @@ function fullFrame(pts: readonly TalkPoint[], runs: readonly Run[], gapName: str
   });
   const sw = (y: number, tone: string) => shapes.push({ k: 'rect', x: sx, y: y - 0.7 * fs, w: 8, h: 8, r: 2, fill: fillOf(lk('talk.swatch.gap', {}, tone)) });
   if (gapY != null && showGap) { sw(gapY, 'tr-pv'); say(tx, gapY, rowName, lk('talk.read.name')); }
-  if (hvY != null) { sw(hvY, tokName(WEDGE_C)); say(tx, hvY, 'HVPG', lk('talk.read.name')); }
+  if (hvY != null) { sw(hvY, tokName(HVPG_C)); say(tx, hvY, 'HVPG', lk('talk.read.name')); }
   // The stage names, then the treatments.
   if (mode === 'names') {
     pts.forEach((_, i) => {

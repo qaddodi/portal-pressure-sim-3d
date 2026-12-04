@@ -508,7 +508,7 @@ test('each lane sits on its own darker rounded panel with no outline (owner, 24 
   const at = src.indexOf('a darker rounded panel behind each lane');
   assert.ok(at > 0, 'the panels are drawn');
   const line = src.slice(at, src.indexOf('// zones, grids', at));
-  assert.ok(/k: 'rect'[^}]*r: 14[^}]*fill: panel/.test(line) && !/stroke|pen\(/.test(line), 'a rounded fill, no outline');
+  assert.ok(/k: 'rect'[^}]*r: SHELL\.rInner[^}]*fill: panel/.test(line) && !/stroke|pen\(/.test(line), 'a rounded fill, no outline');
 });
 
 test('a group has its own control (owner, 24 Nov; a word since 2 Dec): All draws the group, None clears it when all of it is drawn; the two panels are one raised control', () => {
@@ -665,4 +665,53 @@ test('a cut-off lane is only as tall as its words need at every text size (an up
     const need = cutsNeed({ max, cuts: [{ v: 12, word: 'Bleed risk 12', ink: 'danger' }, { v: 10, word: 'CSPH 10', ink: 'danger', below: true }] }, fs);
     assert.ok(need <= TITLE_H + 6 * fs, `HVPG lane to ${max} mmHg, ${fs} px words: ${need} px`);
   }
+});
+
+// I-07 (4 Dec UI review): no visible tone steps on the Chart (rule 5, HUMANIZED s5): the HVPG zone wash, the ascites area and a running medicine's fade are each one smooth blend (a grid the GPU
+// blends), never a stack of same-colour rects or bands stepping their alpha. I-11: the lane panels take the inner corner (corners are 6, 10 and 16).
+test('the Chart draws no tone steps: no run of three or more same-colour rects or bands, the washes are smooth grids; lane panels use the 10 px corner', () => {
+  for (const id of ['light', 'dark'] as const) for (const w of [380, 760, 1200]) {
+    const f = bigFrame(inp({ on: ['pv', 'hvpg', 'asc', 'shunt'] }), ctxOf(id, w)).frame;
+    // (a step is a fill of the same colour touching or over the one before it: the 40 abutting wash bands, the 6 stacked area bands, the 24 fade slices; lanes' panels stand apart)
+    type S = (typeof f.shapes)[number];
+    const box = (s: S): [number, number, number, number] | null => {
+      if (s.k === 'rect' && s.fill) return [s.x, s.y, s.x + s.w, s.y + s.h];
+      if (s.k === 'band') { const xs = s.top.filter((_, i) => i % 2 === 0), ys = [...s.top, ...s.bottom].filter((_, i) => i % 2 === 1); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+      return null;
+    };
+    const rgb = (s: S): string | null => ((s.k === 'rect' || s.k === 'band') && s.fill ? s.fill.slice(0, 3).map((v) => v.toFixed(3)).join(',') : null);
+    const touch = (a: S, b: S): boolean => { const p = box(a), q = box(b); return !!p && !!q && p[0] <= q[2] + 0.5 && q[0] <= p[2] + 0.5 && p[1] <= q[3] + 0.5 && q[1] <= p[3] + 0.5; };
+    let run = 1, worst = 1;
+    for (let i = 1; i < f.shapes.length; i++) { const a = f.shapes[i - 1]!, b = f.shapes[i]!; run = rgb(a) && rgb(a) === rgb(b) && touch(a, b) ? run + 1 : 1; worst = Math.max(worst, run); }
+    assert.ok(worst < 3, `${id} ${w}: ${worst} same-colour fills in a row`);
+    const grids = f.shapes.filter((s) => s.k === 'grid');
+    assert.ok(grids.length >= 3, `${id} ${w}: the zone wash, the ascites area and the medicine's fade are grids (${grids.length})`);
+    for (const s of f.shapes) if (s.k === 'rect' && s.r != null && s.r > 4 && s.x === 0) assert.ok([6, 10, 16].includes(s.r), `${id} ${w}: a lane panel's corner ${s.r}`);
+  }
+});
+
+// I-05, C-03, I-06 (4 Dec): one colour per number (L13) on the Chart: a measure wears READING_COLOUR's colour for its reading; the few that keep their own say why (LANE_OWN), and no two
+// measures of one lane share a colour; every token is the palette's (no hard-coded colour but the LSM's brown).
+test('every Chart measure wears its reading\'s one colour, lane partners differ, and the palette has every token', async () => {
+  const { READING_COLOUR } = await import('../src/ui/charts/plot/reading-colours.generated.js');
+  const { LANE_OWN } = await import('../src/ui/bigtime/measures.ts');
+  const RC = READING_COLOUR as Record<string, string>;
+  const ALIAS: Record<string, string> = { wedge: 'whvp', hv: 'fhvp', var: 'varix', spl: 'spleen', pflow: 'pvFlow', perf: 'liver', vx: 'varix' };
+  for (const m of MEASURES) {
+    const r = ALIAS[m.id] ?? m.id;
+    if (!RC[r]) continue;
+    if (LANE_OWN[m.id]) { assert.notEqual(`--${m.tok}`, RC[r], `${m.id} is listed as its own but wears the table's`); continue; }
+    assert.equal(`--${m.tok}`, RC[r], `${m.id} wears ${m.tok}, its number elsewhere ${RC[r]}`);
+  }
+  assert.deepEqual(Object.keys(LANE_OWN).sort(), ['co', 'lsm', 'ssm'], 'the list only shrinks');
+  for (const lane of new Set(MEASURES.map((m) => m.lane))) {
+    const toks = MEASURES.filter((m) => m.lane === lane).map((m) => m.tok);
+    assert.equal(new Set(toks).size, toks.length, `lane ${lane}: ${toks.join(', ')}`);
+  }
+  const { paletteOf } = await import('../src/ui/charts/palette.ts');
+  const { LOOK_IDS } = await import('../src/looks/looks.ts');
+  for (const id of LOOK_IDS) for (const m of MEASURES) if (m.tok !== 'lsm') assert.ok(paletteOf(id).has(m.tok), `${id}: ${m.tok}`);
+  // (no hard-coded series colour: every token but the LSM's resolves in the palette, so colourOf never reaches its fallback for them)
+  const { colourOf } = await import('../src/ui/bigtime/frame.ts');
+  for (const id of LOOK_IDS) for (const m of MEASURES) if (m.tok !== 'lsm') assert.deepEqual(colourOf(paletteOf(id), m.tok), paletteOf(id).tok(m.tok), `${id} ${m.id}`);
 });

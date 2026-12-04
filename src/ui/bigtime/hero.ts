@@ -8,7 +8,8 @@ import { tenthGap } from '../text/line.ts';
 import { SEC, type Win } from './presets.ts';
 import { spanWord } from './words.ts';
 
-const NOT_SHOWN = '—';
+/** the dash where the number would be: no unit after it (I-09) */
+export const NOT_SHOWN = '—';
 
 /** how much a reading moved over a stretch: `d` (null: not known) and the words for the stretch ("over the last 2 min") */
 export interface HeroChange { d: number | null; over: string }
