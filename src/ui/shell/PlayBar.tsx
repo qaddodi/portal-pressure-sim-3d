@@ -65,7 +65,7 @@ const MMHG: Scale = { lo: 0, hi: SCALE_MAX };
 const posIn = (sc: Scale, v: number) => Math.min(1, Math.max(0, (v - sc.lo) / (sc.hi - sc.lo)));
 
 /** One headline reading, as 2D's tile-el.js builds it: .metric.primary.inert > .k, .v (.val, .unit), .rb (.rb-fill, .rb-tick), .s (.status). */
-function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg', unitWords = '', fixed = 1 }: { id: string; k: string; value: number | null; from: number; sev: string; word: string; ticks: number[]; scale?: Scale; unit?: string; unitWords?: string; fixed?: number }) {
+function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg', unitWords = '', fixed = 1, whole = 2 }: { id: string; k: string; value: number | null; from: number; sev: string; word: string; ticks: number[]; scale?: Scale; unit?: string; unitWords?: string; fixed?: number; whole?: number }) {
   const shown = value == null ? null : value.toFixed(fixed);
   const switching = useSwitching((s) => s.on);   // (a new patient: the number rolls to the new one; live ticks stay plain)
   const pos = (v: number) => posIn(scale, v);
@@ -73,7 +73,7 @@ function Tile({ id, k, value, from, sev, word, ticks, scale = MMHG, unit = 'mmHg
     <div className={`metric inert primary${value == null ? ' hidden-val' : ''}`} data-id={id} data-sev={value == null ? 'none' : sev} role="group"
       aria-label={value == null ? k : `${k}: ${shown} ${unit}${unitWords}, ${word}`} title={k}>
       <span className="k">{k}</span>
-      <span className="v"><span className="val" style={{ ['--vr' as string]: roomFor(fixed) }}>{switching && shown != null ? <Roll text={shown} /> : (shown ?? '—')}</span><span className={unit === '%' ? 'unit pct' : 'unit'}>{unit}{unitWords ? <span className="u-x">{unitWords}</span> : null}</span><span className="tr" aria-hidden="true" /></span>
+      <span className="v"><span className="val" style={{ ['--vr' as string]: roomFor(fixed, whole) }}>{switching && shown != null ? <Roll text={shown} /> : (shown ?? '—')}</span><span className={unit === '%' ? 'unit pct' : 'unit'}>{unit}{unitWords ? <span className="u-x">{unitWords}</span> : null}</span><span className="tr" aria-hidden="true" /></span>
       <span className="rb" aria-hidden="true"><i className="rb-fill" style={{ ['--fl' as string]: pos(from), ['--fw' as string]: value == null ? 0 : pos(value) - pos(from) }} />{ticks.map((t) => <i key={t} className="rb-tick" style={{ left: `${pos(t) * 100}%` }} />)}</span>
       <span className="s"><span className="status">{word}</span><span className="cmp" /></span>
     </div>
@@ -110,7 +110,7 @@ function LobuleReadouts() {
           <div className="ro-tiles">
             {LOBULE_TILES.slice(0, upright ? 1 : LOBULE_TILES.length).map((t) => {
               const x = v ? v[t.id] : null;
-              return <Tile key={t.id} id={t.id} k={t.k} value={x} from={0} sev={x == null ? 'ok' : t.sev(x)} word={x == null ? '' : t.word(x)} ticks={[...t.ticks]} scale={t.scale} unit="%" unitWords={t.reversible && x != null && x < -2 ? ' of healthy, reversed' : ' of healthy'} fixed={0} />;
+              return <Tile key={t.id} id={t.id} k={t.k} value={x} from={0} sev={x == null ? 'ok' : t.sev(x)} word={x == null ? '' : t.word(x)} ticks={[...t.ticks]} scale={t.scale} unit="%" unitWords={t.reversible && x != null && x < -2 ? ' of healthy, reversed' : ' of healthy'} fixed={0} whole={t.whole} />;
             })}
             {upright && <ChartWord />}
           </div>

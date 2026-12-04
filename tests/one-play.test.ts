@@ -36,3 +36,20 @@ test('each play key has the one shape: no slab width, no round disc', () => {
   // the transport rule must beat the dark looks' 84 % mix (app-03-layouts.css) and the time-lapse tint (app-08-cards.css): it is written later in the same layer with :root in front
   assert.ok(tr.some((r) => r.sel.startsWith(':root') && /\.lapse/.test(r.sel)), 'the transport key stays ink in time-lapse and in the dark looks');
 });
+
+// Mohammad, 4 Dec 2026: "the play pause button when highlighted basically looks disappeared". The buttons' shared hover and press tint (.ib::before, --hv-bg) lay over the ink key,
+// under its card-coloured glyph: dark on dark. The key paints no tint in any state; every rule that sets the tint on a plain .ib is outweighed by the key's own.
+test('the transport key shows its glyph on hover and press: no button tint lies over its ink', () => {
+  const over = strip('src/ui/css3d-over-2d.css');
+  const own = rulesOf(over, /\.tl-split \.ib\.play\b/).filter((r) => /--hv-bg/.test(r.body));
+  assert.ok(own.length, 'the key sets its own tint');
+  for (const r of own) assert.match(r.body, /--hv-bg:\s*transparent/, `${r.sel}: no tint over the ink`);
+  const sels = own.flatMap((r) => r.sel.split(/,(?![^(]*\))/).map((x) => x.trim()));
+  assert.ok(sels.some((x) => /:hover/.test(x)) && sels.some((x) => /:active/.test(x)) && sels.some((x) => !/:hover|:active/.test(x)), 'at rest, on hover and on press');
+  // (the plain .ib's own tint rules, app-02-controls.css: `.ib` on hover, `.ib:not(:disabled):active` on press, three classes at most; the key's own start at five)
+  const ctl = strip('src/ui/styles/app-02-controls.css');
+  const tint = rulesOf(ctl, /(^|[\s,])\.ib\b/).filter((r) => /--hv-bg/.test(r.body));
+  const weight = (sel: string) => (sel.match(/\.[\w-]+|:(?!is\(|not\(|where\()[\w-]+|\[[^\]]+\]/g) ?? []).length;
+  const most = Math.max(...tint.flatMap((r) => r.sel.split(/,(?![^(]*\))/)).filter((x) => /\.ib\b/.test(x) && !/\.pz|\.pzb/.test(x)).map(weight));
+  for (const x of sels) assert.ok(weight(x) > most, `${x} outweighs the plain button's tint (${most})`);
+});

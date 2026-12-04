@@ -217,4 +217,8 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    The selector outweighs the dark looks' 84 % mix (app-03-layouts.css), so the key is the same ink in every look. tests/one-play.test.ts holds the three to it. */
 :root :is(.timeline, .vdock) .tl-split .ib.play, :root :is(.timeline, .vdock) .tl-split .ib.play.lapse { background: var(--text); color: var(--surface); box-shadow: none; }
 .timeline .tl-split .ib.play, .vdock .tl-split .ib.play { width: var(--hit); }
+/* The key keeps its ink on hover and press: the buttons' shared tint (.ib::before, --hv-bg surface-3, app-02-controls.css) lay over the ink, under the glyph in the card's colour, so in the dark
+   looks the key went dark on dark and the glyph all but vanished (Mohammad, 4 Dec 2026: "the play pause button when highlighted basically looks disappeared"). Its hover is its own .88 fade
+   (app-03-layouts.css), its press the shared sink. tests/one-play.test.ts holds it. */
+:root :is(.timeline, .vdock) .tl-split .ib.play, :root :is(.timeline, .vdock) .tl-split .ib.play:not(:disabled):is(:hover, :active) { --hv-bg: transparent; }
 }
