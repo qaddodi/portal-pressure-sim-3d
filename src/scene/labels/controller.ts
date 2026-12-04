@@ -288,6 +288,8 @@ export class LabelController {
   hiddenIds: string[] = [];
   /** Optional names (shown only where they fit) the last solve left out. */
   skipped: string[] = [];
+  /** The names whose leader crosses a vessel (a slide-named name's last resort; UI review 4 Dec, B-06). */
+  crossed: string[] = [];
 
   private readonly deps: LabelDeps;
   constructor(deps: LabelDeps) { this.deps = deps; }
@@ -789,7 +791,7 @@ export class LabelController {
     if (why) for (const p of res.placed) if (p.leader) console.info('[anatomy-labels]', p.id, 'form', p.form, 'dx,dy', Math.round(p.dx), Math.round(p.dy), 'near spots lost to', JSON.stringify(why.get(p.id) ?? {}));
     this.dropped = res.dropped; this.hiddenIds = res.hidden;
     const wants = new Map<string, Want>();
-    this.skipped = res.skipped;
+    this.skipped = res.skipped; this.crossed = res.crossed;
     // (a placement's `form` indexes the forms of the items it was solved from: the unit rule solves again with only
     //  the bare or only the whole forms, so the index is read there, never in the meta's full list)
     const solved = new Map(this.solvedFrom?.items.map((it) => [it.id, it.forms] as const));

@@ -136,6 +136,8 @@ export interface Solved {
   hidden: string[];
   /** Optional items that found no clear spot beside their vessel (not an error). */
   skipped: string[];
+  /** Items whose leader crosses a vessel line (a `must` name's last resort, relax 2), reported so a sweep can count them (UI review 4 Dec, B-06: they were never reported). */
+  crossed: string[];
 }
 
 // Tuning (px). One place, so a change is one change.
@@ -592,7 +594,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
     }
   }
   const at = new Map(byRank.map((o, i) => [o.id, i]));
-  return { placed: [...bestSol.placed].sort((a, b) => at.get(a.id)! - at.get(b.id)!), dropped: bestSol.dropped, hidden, skipped: bestSol.skipped };
+  return { placed: [...bestSol.placed].sort((a, b) => at.get(a.id)! - at.get(b.id)!), dropped: bestSol.dropped, hidden, skipped: bestSol.skipped, crossed: [...bestSol.crossed] };
 }
 
 export function solve(input: SolveInput): Solved {
