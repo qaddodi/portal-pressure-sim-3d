@@ -14,6 +14,7 @@ import { planWelds } from '../src/scene/lobule/welds.ts';
 import { clearing, laneColours } from '../src/scene/lobule/ink.ts';
 import type { LobuleModel } from '../src/scene/lobule/model.ts';
 import type { LensId } from '../src/scene/lenses/model.ts';
+import { toOklab } from '../src/scene/lenses/oklab.ts';
 
 const R = 3, HEIGHTS = { R, over: OVER_Z, tube: LZ.tube, bile: LZ.cellTop + 0.001 }, SEGS = { vessel: TUBE_SEG, bile: 6 };
 const shared = createShared();
@@ -36,6 +37,9 @@ const model = (): LobuleModel => ({
 type Entry = { part: { name?: string; geometry: { getAttribute(k: string): { array: Float32Array } } }; seg: string | null; k: Float32Array; ac?: Float32Array; skins?: { v0: number; n: number }[] };
 const key = (a: ArrayLike<number>, i: number, k: number) => [0, 1, 2].map((c) => Math.round((a[i * 3 + c]! / Math.max(k, 1e-6)) * 255)).join(',');
 const ckey = (c: readonly number[]) => c.map((v) => Math.round(v * 255)).join(',');
+// (the streams melt into each other, docs/approved/origin-blend.md: a colour "is there" when some vertex is within `d` of it in OKLab)
+const lab = (k: string) => toOklab(k.split(',').map((v) => Number(v) / 255) as [number, number, number]);
+const near = (set: Set<string>, k: string, d: number): boolean => { const t = lab(k); return [...set].some((c) => { const x = lab(c); return Math.hypot(x[0] - t[0], x[1] - t[1], x[2] - t[2]) < d; }); };
 
 function drawn(lens: LensId) {
   const l3 = new Lobule3D(flat, shared);
@@ -63,8 +67,8 @@ test('every lens-coloured vessel carries its place across on every vertex, and t
 test('Blood origin: the portal venule shows the portal sources, the central vein every source mixed, the arterioles the hepatic artery\'s blood', () => {
   const d = drawn('origin'), cols = laneColours('origin').map(ckey);
   const pv = coloursOf(d.pv), cv = coloursOf(d.cv), ha = coloursOf(d.ha), tw = coloursOf(d.twigs);
-  assert.ok(pv.size >= 3, `the portal venule has its streams (${pv.size})`); assert.ok(!pv.has(cols[3]!), 'no arterial blood in the portal venule');
-  assert.ok(cv.size >= 4 && cv.has(cols[3]!), `the central vein is mixed blood, the arterial among it (${cv.size})`);
+  assert.ok(pv.size >= 3, `the portal venule has its streams (${pv.size})`); assert.ok(!near(pv, cols[3]!, 0.1), 'no arterial blood in the portal venule');
+  assert.ok(cv.size >= 4 && near(cv, cols[3]!, 0.15), `the central vein is mixed blood, the arterial among it (${cv.size})`);
   assert.deepEqual([...ha], [cols[3]], 'the arteriole is the hepatic artery\'s blood'); assert.deepEqual([...tw], [cols[3]]);
 });
 
@@ -83,8 +87,8 @@ test('First pass: the central vein is cleared gut blood with the arterial, the p
   const d = drawn('firstpass'), cols = laneColours('firstpass').map(ckey);
   const raw = cols[0]!, clear = cols[1]!, ha = cols[3]!;
   const cv = coloursOf(d.cv), pv = coloursOf(d.pv);
-  assert.ok(cv.has(ckey(clearing(1))) && cv.has(ha) && !cv.has(raw), 'the central vein: clear and arterial, no raw');
-  assert.ok(pv.has(raw) && !pv.has(ha), 'the portal venule: raw only');
+  assert.ok(near(cv, ckey(clearing(1)), 0.06) && near(cv, ha, 0.15) && !near(cv, raw, 0.03), 'the central vein: clear and arterial, no raw');
+  assert.ok(near(pv, raw, 0.03) && !near(pv, ha, 0.1), 'the portal venule: raw only');
   for (const e of d.s) { const c = coloursOf(e); assert.ok(!(c.has(raw) && c.has(clear) && c.size === 3), 'a sinusoid turns raw to clear along its length, not in two lanes'); }
   const mids = coloursOf(d.s[2]!);
   assert.ok(mids.size > 6, `the turn is smooth: many shades along the sinusoids (${mids.size})`);
