@@ -222,7 +222,7 @@ test('the Presenter view is Macs only: a desktop Mac has it, an iPhone, an iPad 
 
 test('the menu entry, the P key and the library call all check the Mac gate', () => {
   const rd = (f: string) => readFileSync(join(import.meta.dirname, '..', f), 'utf8');
-  assert.match(rd('src/ui/menu/UMenu.tsx'), /canPresenterView\(\) \? <Btn icon="projector"/);
+  assert.match(rd('src/ui/menu/UMenu.tsx'), /canPresenterView\(\) \? <Button kind="icon" icon="projector"/);
   assert.match(rd('src/ui/deck/useDeckInput.ts'), /case 'presenter': if \(canPresenterView\(\)/);
   assert.match(rd('src/ui/talk/library.ts'), /if \(!canPresenterView\(\)\) return;/);
 });

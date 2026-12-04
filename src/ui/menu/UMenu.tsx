@@ -65,23 +65,28 @@ const Btn = ({ icon, label, primary, ghost = true, title, onClick }: { icon?: st
   <Button kind={primary ? 'primary' : ghost ? 'text' : 'secondary'} quiet={!primary && ghost} icon={icon} title={title} onClick={onClick}>{label}</Button>
 );
 
+/** A talk's preview (Mohammad's pick C, 4 Dec 2026, docs/approved/talks-menu.md): its level, slides and minutes over its name, with Presenter view, Copy link and Print notes as small icon
+ *  buttons on the name's line; the summary; then Resume (when the talk was left part way) and Restart, or Present, on one row. The objectives are not shown here (the title card carries them). */
 function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
-  const [, loaded] = useState(0);
-  useEffect(() => { if (!builtinDeck(d.id)) void loadBuiltin(d.id).then(() => loaded((n) => n + 1)); }, [d.id]);   // (a talk read when it is opened: its objectives come in a moment)
-  const deck = builtinDeck(d.id), n = slideCount(d.id), r = resumeFor(d.id, n);
+  const n = slideCount(d.id), r = resumeFor(d.id, n);
   const go = (at?: number) => { close(); present(d.id, at); };
   return (
-    <div className="um-pv-in pt">
-      <span className="um-pv-meta">{[LEVELS[d.level ?? ''] ?? '', `${n} slides`, d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · ')}</span>
-      <h3>{d.title}</h3>
+    <div className="um-pv-in pt um-pv-talk">
+      <div className="um-pv-h">
+        <div className="um-pv-hl">
+          <span className="um-pv-meta">{[LEVELS[d.level ?? ''] ?? '', `${n} slides`, d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · ')}</span>
+          <h3>{d.title}</h3>
+        </div>
+        <div className="um-pv-tools">
+          {canPresenterView() ? <Button kind="icon" icon="projector" aria-label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} /> : null}
+          <Button kind="icon" icon="share" aria-label={W.copyLink} title={W.copyLink} onClick={() => shareDeck(d.id)} />
+          <Button kind="icon" icon="print" aria-label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
+        </div>
+      </div>
       {d.summary ? <p>{d.summary}</p> : null}
-      {deck?.objectives.length ? <ul>{deck.objectives.map((o) => <li key={o}>{o}</li>)}</ul> : null}
-      <div className="um-acts">
-        {r ? <Btn primary icon="play" label={`Resume ${r.at + 1} / ${r.n}`} onClick={() => go(r.at)} /> : null}
-        <Btn primary={!r} ghost={false} icon="play" label={r ? W.fromStart : W.present} onClick={() => go()} />
-        {canPresenterView() ? <Btn icon="projector" label={W.presenterView} title={W.presenterViewTitle} onClick={() => { presenterView(d.id, r?.at ?? 0); close(); }} /> : null}
-        <Btn icon="share" label={W.copyLink} onClick={() => shareDeck(d.id)} />
-        <Btn icon="print" label={W.printNotes} title={W.printNotesTitle} onClick={() => notes(d.id)} />
+      <div className="um-acts um-pv-go">
+        {r ? <Btn primary icon="play" label={W.resumeAt(r.at + 1, r.n)} onClick={() => go(r.at)} /> : <Btn primary icon="play" label={W.present} onClick={() => go()} />}
+        {r ? <Btn ghost={false} label={W.restart} onClick={() => go()} /> : null}
       </div>
     </div>
   );
@@ -90,7 +95,7 @@ function DeckPv({ d, close }: { d: DeckMeta; close(): void }) {
 function ScriptPv({ s, close }: { s: Script; close(): void }) {
   const deck = deckOf(s.id);
   return (
-    <div className="um-pv-in">
+    <div className="um-pv-in pt um-pv-talk">
       <span className="um-pv-meta">{`${s.deck ? W.yourDeck : W.yourScript} · ${W.slides(deck ? deck.slides.length : 0)}`}</span>
       <h3>{s.title}</h3>
       {s.summary ? <p>{s.summary}</p> : null}
@@ -371,8 +376,8 @@ export function UMenu() {
     const k = 'd:' + d.id, r = now === d.id ? null : resumeFor(d.id, slideCount(d.id)), name = d.short || d.title;
     return (
       <Item key={k} k={k} row={rowOf(k)} filtered={!shownP.has(k)} current={now === d.id} info={name} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)} onPress={() => startDeck(d.id, r?.at ?? 0)}
-        lead={<I n="play" className="um-play" />} text={name}
-        metas={<><span className="um-m um-lv">{LEVELS[d.level ?? ''] ?? ''}</span>{r ? <span className="um-m um-res">{`Resume ${r.at + 1} / ${r.n}`}</span> : <span className="um-m">{d.minutes} min</span>}</>}
+        text={name}
+        metas={r ? <span className="um-m um-res">{`${r.at + 1} of ${r.n}`}</span> : <span className="um-m">{d.minutes} min</span>}
         pv={<DeckPv d={d} close={close} />} />
     );
   };
@@ -380,7 +385,7 @@ export function UMenu() {
     const k = 's:' + s.id;
     return (
       <Item key={k} k={k} row={rowOf(k)} filtered={!shownP.has(k)} current={now === s.id} info={s.title} open={openRow === k} onInfo={() => toggleInfo(k)} onHover={onHover(k)} onPress={() => startDeck(s.id, 0)}
-        lead={<I n="play" className="um-play" />} text={s.title} metas={<span className="um-m">{W.slides(s.steps ? s.steps.length + 2 : deckOf(s.id)?.slides.length ?? 0)}</span>}
+        text={s.title} metas={<span className="um-m">{W.slides(s.steps ? s.steps.length + 2 : deckOf(s.id)?.slides.length ?? 0)}</span>}
         pv={<ScriptPv s={s} close={close} />} />
     );
   };
@@ -391,7 +396,7 @@ export function UMenu() {
   if (hovered) pvLast.current = hovered;
   const field = (
     <label className="um-search"><I n="search" />
-      <Field className="um-q" type="search" placeholder="Find a presentation, patient or history" aria-label="Find a presentation, patient or history"
+      <Field className="um-q" type="search" placeholder="Find a talk, patient or history" aria-label="Find a talk, patient or history"
         value={query} onChange={(e) => setQuery(e.target.value)} /><kbd className="um-kb">/</kbd>
     </label>
   );
@@ -468,7 +473,7 @@ export function UMenu() {
         <Fade as="button" type="button" className="um-link um-other" on={!!empty.other} onClick={() => empty.otherTab && setTab(empty.otherTab, true)}>
           <span>{empty.other}</span><I n="chev-right" /></Fade></Fade>
       <footer className="um-foot">
-        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.long}</span></button>
+        <button type="button" className="um-link" onClick={() => { close(); shareView(patientId); }}><I n="share" /><span>{ACTION_NAMES.copyLink.short}</span></button>
         <button type="button" className="um-link" onClick={() => useShell.setState({ sheet: 'help' })}><I n="help" /><span>Help</span></button>
         <span className="um-esc">Esc closes</span>
       </footer>
@@ -477,7 +482,7 @@ export function UMenu() {
 }
 
 interface Old { id: number; node: ReactNode }
-const PV_W = 360;   // 2D .um-pv width
+const PV_W = 360;   // the widest preview (a patient's; a talk's is 340, pick C): the room check beside the panel
 
 /**
  * menu.js showPreview / placePreview / pvResize / hidePreview: the preview beside the panel (over its right edge when there is no room), 40 px above the row, kept inside the screen. It is one

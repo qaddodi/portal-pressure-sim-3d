@@ -115,7 +115,7 @@ test('the third list: the tabs are Present, Patients and Histories in that order
   const src = readFileSync('src/ui/menu/UMenu.tsx', 'utf8');
   assert.match(src, /id: 'histories', label: 'Histories'/);
   assert.match(src, /data-col="histories"/);
-  assert.match(src, /Find a presentation, patient or history/);
+  assert.match(src, /Find a talk, patient or history/);
 });
 
 test('the search finds a history by its name, its path, its state and its story, and the note names the list that has the matches', () => {

@@ -586,7 +586,7 @@
  "src/ui/layout/device.ts": 5,
  "src/ui/layout/plan.ts": 19,
  "src/ui/layout/rules2d.ts": 4,
- "src/ui/menu/UMenu.tsx": 16,
+ "src/ui/menu/UMenu.tsx": 15,
  "src/ui/menu/profile-frame.ts": 1,
  "src/ui/menu/umenu-logic.ts": 1,
  "src/ui/patients/SwitchNum.tsx": 1,

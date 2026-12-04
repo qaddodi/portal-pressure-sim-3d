@@ -200,7 +200,7 @@
 /* The one menu (menu.js): search, Present and Patients side by side, footer. A popover under the menu
    button from 768 px; a bottom sheet on a phone. */
 .umenu {
-  position: fixed; left: 0; top: 0; /* (placed by translate: menu.js place) */ z-index: var(--z-popover); display: flex; flex-direction: column; width: min(460px, calc(100vw - 24px));
+  position: fixed; left: 0; top: 0; /* (placed by translate: menu.js place) */ z-index: var(--z-popover); display: flex; flex-direction: column; width: min(380px, calc(100vw - 24px));   /* (380, Mohammad's pick C, 4 Dec 2026: the compact menu; it was 460) */
   height: min(640px, calc(100dvh - 76px), calc(100dvh - var(--fs-b, 0px) - var(--fs-t, 56px) - 8px)); background: var(--surface); border-radius: var(--r-inner);   /* (the last term: the free stage's foot (free-stage.js), so the menu ends above the bottom bar and the view switch: it ran over the view switch at 1024 x 768) */ box-shadow: var(--shadow-menu), 0 0 0 1px var(--hairline);
   overflow: hidden; animation: slide-from-edge var(--d-small) var(--ease); transform-origin: top left;   /* (menu recs C11: the menus' arrival) */
 }
@@ -259,7 +259,7 @@
    every frame of the ease. A menu's veils still ease, by their own opacity, the compositor's.) */
 .um-hi { width: var(--ic-s); height: var(--ic-s); color: var(--text-2); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .um-g { margin-top: 4px; }
-.um-gl { display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 2px; font-size: var(--t-cap); color: var(--text-3); }
+.um-gl { display: flex; align-items: baseline; gap: 6px; padding: 6px 8px 0; font-size: var(--t-cap); color: var(--text-3); }
 .um-gl b { font-weight: 600; color: var(--text-2); }
 .um-gacts { margin-left: auto; display: flex; gap: 4px; }
 .um-g ul { list-style: none; margin: 0; padding: 0; }
@@ -274,9 +274,10 @@
 @media (hover: hover) { .um-row:hover .um-play { color: var(--accent); } }
 /* (From readings' rewind is an open stroke glyph: the play rows' fill drew it as a broken wedge, 3 Dec review 06 B-06) */
 .um-play.um-frg { fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.um-row .um-lv { min-width: 0; text-align: right; }
 .um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--t-cap); color: var(--text-3); font-variant-numeric: tabular-nums; }
-.um-m.um-res { color: var(--accent); }   /* (a deck left part way: its row resumes there) */
+.um-m.um-res { color: var(--text-2); }   /* (a deck left part way: its row resumes there, "3 of 11" in ink: progress is ink, colour roles 3 Dec) */
+/* The Present list (pick C, 4 Dec 2026, docs/approved/talks-menu.md): a talk's row is its name at the label size and one column, the minutes or how far it was left; no play mark, no level word. */
+.um-col[data-col="present"] .um-row { gap: var(--sp-2); font-size: var(--t-lab); }
 .um-check { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--accent); stroke-width: var(--ic-stroke); fill: none; }
 .um-info { display: none; flex: none; width: var(--hit); height: var(--hit); align-items: center; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-3); cursor: pointer; }
 .um-info :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }
@@ -320,6 +321,15 @@
 .um-pv-in .hp-prof { width: calc(100% - 28px); margin: 4px 14px 8px; }
 .um-pv-in .hp-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 14px 8px; }
 .um-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 0; }
+/* A talk's preview (pick C, 4 Dec 2026): 340 wide beside the panel; the name with its three icon tools on one line, the summary at the label size, Resume and Restart on one row
+   (the card's own .pt, h3, p and .um-acts insets: the space scale) */
+.um-pv:has(.um-pv-talk) { width: 340px; }
+.um-pv-h { display: flex; align-items: flex-start; gap: var(--sp-1); padding-right: var(--sp-1); }
+.um-pv-hl { flex: 1; min-width: 0; }
+.um-pv-talk .um-pv-h + p { font-size: var(--t-lab); }
+.um-pv-tools { display: flex; flex: none; }
+.um-pv-go { flex-wrap: nowrap; gap: var(--sp-2); }
+.um-inline .um-pv-talk .um-pv-h { padding-top: var(--sp-2); }
 .um-inline { flex: 1 1 100%; display: grid; grid-template-rows: 0fr; overflow: hidden; transition: opacity var(--d-small) var(--ease); opacity: 0; }   /* (opens and shuts by transform: menu.js toggleInline, fold-slide.js) */
 .um-inline.on { grid-template-rows: 1fr; opacity: 1; }
 .um-inline > div { overflow: hidden; min-height: 0; }

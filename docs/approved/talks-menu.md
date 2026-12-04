@@ -30,3 +30,12 @@ Traits in his words: "Sites is a core important one"; core first (28 Nov ruling 
   - Not chosen: 11, 12, 13. The rename for 11 applies to Two lesions alone.
 - **Renames (Q4, "Rename all four")**: Endoscopy → Reading varices at endoscopy; Two lesions, one circulation → When the HVPG misleads; What precipitates decompensation in compensated cirrhosis → What tips compensated cirrhosis over; After the sinusoids: central veins and the heart → Congestion: SOS, the heart and the IVC.
 - **New talks (Q5)**: "None for now". None of 20–25 is built.
+
+## The look (Mohammad, 4 Dec 2026, 9:15 AM ET: "C perfect build it")
+Reference: mock C in /mnt/project-files/reviews/2026-12-04-talk-menu/talk-menu-mocks.html (drawn by tools/mock.mjs there from the app's stylesheets; findings in RECS.md). Code: `DeckPv` and `deckItem` in `src/ui/menu/UMenu.tsx`, the `.um-pv-talk` and Present-row rules in `src/ui/styles/app-07-floating.css`.
+Traits, his word "way more compact":
+- The menu is 380 px wide (it was 460); a heading sits on its first row with no gap under it. Built on the space scale, so it differs from the mock by 2 px in places: groups 4 px apart (mock 2), the card's top inset 12 (10), name 4 px lower, Resume row 2 px lower, summary 8 px over the buttons (10).
+- A talk's row: its name at the label size and one right column, the minutes, or how far it was left as "3 of 11" in ink. No play mark, no level word (the heading says it). Rows keep the tap floor (36 px mouse, 44 px touch).
+- The preview (beside the panel on a Mac, under the row after the ⓘ on touch) is 340 px wide: the level, slides and minutes over the name, with Presenter view (Mac only), Copy link and Print notes as icon buttons on the name's line; the summary at the label size; then Resume 3 of 11 (primary) and Restart on one row, or Present alone for a talk not begun. No objectives (the title card carries them).
+- Search reads "Find a talk, patient or history"; the footer's link reads "Copy link".
+Rejected the same morning: A Tidy and B Path ("no they all suck; need to be way more compact"), and D (no card, the talk in the panel's foot) was not picked.

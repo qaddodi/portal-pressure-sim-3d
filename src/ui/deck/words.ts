@@ -22,7 +22,7 @@ export const W = {
   notesFailed: 'The notes couldn’t be made: part of the app didn’t load. Check the connection and try Print notes again.',
   yourScripts: 'Your scripts', yourScriptsNew: 'New', yourScriptsImport: 'Import', yourScriptsEmpty: 'Capture states of the model and play them like a presentation.',
   newTitle: 'A new script from the current model', importHint: 'Import a deck file or a script',
-  present: 'Present', fromStart: 'From the start', presenterView: 'Presenter view', copyLink: 'Copy link', printNotes: 'Print notes', addState: 'Add current state', shareLink: 'Share link', exportScript: 'Export', del: 'Delete',
+  present: 'Present', fromStart: 'From the start', restart: 'Restart', resumeAt: (at: number, n: number) => `Resume ${at} of ${n}`, presenterView: 'Presenter view', copyLink: 'Copy link', printNotes: 'Print notes', addState: 'Add current state', shareLink: 'Share link', exportScript: 'Export', del: 'Delete',
   presenterViewTitle: 'Present with the line to say, the next slide and the clock in a second window (P while presenting)',
   printNotesTitle: 'Lecture notes to follow along: each slide with its chart, its key points and questions with answers',
   yourDeck: 'Your deck', yourScript: 'Your script', slides: (n: number) => `${n} slides`,
