@@ -140,7 +140,11 @@ export function clearing(k: number): Rgb {
 export function inkAcross(c: InkContext, seg: Seg, w: number, across: number, out: Rgb, shares?: ArrayLike<number>): Rgb {
   const lens = c.lens;
   if ((lens !== 'origin' && lens !== 'firstpass') || seg === 'art') return inkAt(c, seg, w, out);
-  const st = streamsOf(lens, shares ?? laneShares(c, seg, w, []), STREAMS);
+  return pickStream(streamsOf(lens, shares ?? laneShares(c, seg, w, []), STREAMS), across, out);
+}
+/** The stream at `across` (-1 .. 1) of a set laid side by side, each as wide as its weight: its colour into `out`. inkAcross's own pick, for a caller that keeps a place's streams
+ *  (lobule3d.ts writeInk keeps them per place along a vessel: worked out again for every vertex, they were most of a 45 to 87 ms frame on a lens change, node). */
+export function pickStream(st: { cols: readonly Rgb[]; w: readonly number[] }, across: number, out: Rgb): Rgb {
   let sum = 0; for (const v of st.w) sum += v;
   const a = Number.isFinite(across) && Math.abs(across) <= 1 ? across : 0, t = (a + 1) / 2 * sum;
   let acc = 0, pick = st.w.length - 1;

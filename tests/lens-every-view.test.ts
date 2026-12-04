@@ -91,7 +91,8 @@ test('Sinusoid: every menu lens paints the lumen or, for the streams, the red ce
 test('the 3D lobule colours every vertex by the one rule and redraws by the colours, not a hand-kept key', () => {
   const src = readFileSync(new URL('../src/scene/micro3d/lobule3d.ts', import.meta.url), 'utf8');
   assert.match(src, /const key = inkSignature\(ctx\), keyChanged = key !== this\.inkKey;/);
-  assert.match(src, /inkAcross\(ctx, seg, j \/ N, across, out/);
+  // (inkAcross's own pick from the streams it works out, kept once per place along the vessel: ink.ts pickStream)
+  assert.match(src, /streamsOf\(ctx\.lens as 'origin' \| 'firstpass', l\.sh\.subarray\(i \* 5, i \* 5 \+ 5\)[\s\S]{0,800}return pickStream\(l\.st\[j\]!, across, out\);/);
   assert.match(src, /const ac = lanes \? e\.ac : undefined;/, 'the streams are laid by each vertex\'s place across');
   assert.match(src, /for \(const sk of e\.skins\)/, 'a junction blends each arm\'s streams');
   assert.doesNotMatch(src, /m\.P1\.toFixed\(1\)/, 'the hand-kept key is gone');

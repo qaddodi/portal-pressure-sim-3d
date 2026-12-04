@@ -27,7 +27,7 @@ const BILE_BC_R = 0.0036;
 import { CASING } from '../vessels/cel-ink.ts';
 import { LensFade } from '../lenses/fade.ts';
 import type { LensId } from '../lenses/model.ts';
-import { type InkContext, type Seg, inkAcross, inkAt, inkSignature, laneShares, sinW } from '../lobule/ink.ts';
+import { type InkContext, type Seg, inkAt, inkSignature, laneShares, pickStream, sinW, streamsOf } from '../lobule/ink.ts';
 import { lookColours } from '../lobule/lz-colours.ts';
 import { TRI_EASE_MS, stromaUv, triEase, triPalette } from '../lobule/trichrome.ts';
 import { RET_LINE_CSS, retPalette } from '../lobule/trichrome.ts';
@@ -712,15 +712,19 @@ export class Lobule3D {
     const lanes = ctx.lens === 'origin' || ctx.lens === 'firstpass';
     const N = 64, tmp: [number, number, number] = [0, 0, 0], tmp2: [number, number, number] = [0, 0, 0];
     // per segment and place along: the colour (every lens) and the sources' shares (the stream lenses), read once, not per vertex
-    const luts = new Map<Seg, { col: Float32Array; sh: Float32Array }>();
+    const luts = new Map<Seg, { col: Float32Array; sh: Float32Array; st: ReturnType<typeof streamsOf>[] }>();
     const lutOf = (seg: Seg) => {
       let l = luts.get(seg);
       if (l) return l;
-      l = { col: new Float32Array((N + 1) * 3), sh: new Float32Array((N + 1) * 5) };
+      l = { col: new Float32Array((N + 1) * 3), sh: new Float32Array((N + 1) * 5), st: [] };
       const f: number[] = [];
       for (let i = 0; i <= N; i++) {
         inkAt(ctx, seg, i / N, tmp); l.col[i * 3] = tmp[0]; l.col[i * 3 + 1] = tmp[1]; l.col[i * 3 + 2] = tmp[2];
-        if (lanes && seg !== 'art') { laneShares(ctx, seg, i / N, f); l.sh.set(f, i * 5); }
+        // (the streams at this place, from the shares as kept: what inkAcross works out from them for each vertex, once)
+        if (lanes && seg !== 'art') {
+          laneShares(ctx, seg, i / N, f); l.sh.set(f, i * 5);
+          l.st.push(streamsOf(ctx.lens as 'origin' | 'firstpass', l.sh.subarray(i * 5, i * 5 + 5), { cols: [], w: [] }));
+        }
       }
       luts.set(seg, l);
       return l;
@@ -728,7 +732,7 @@ export class Lobule3D {
     const colourAt = (seg: Seg, w: number, across: number, out: [number, number, number]) => {
       const l = lutOf(seg), j = Math.round(clamp(w, 0, 1) * N);
       if (!lanes || seg === 'art') { out[0] = l.col[j * 3]!; out[1] = l.col[j * 3 + 1]!; out[2] = l.col[j * 3 + 2]!; return out; }
-      return inkAcross(ctx, seg, j / N, across, out, l.sh.subarray(j * 5, j * 5 + 5));
+      return pickStream(l.st[j]!, across, out);
     };
     for (const e of this.coloured) {
       const col = e.part.geometry.getAttribute('color') as BufferAttribute | undefined;
