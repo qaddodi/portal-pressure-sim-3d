@@ -33,6 +33,9 @@ export const CONTEXT_FLOOR = 0.45;
  *  and the hepatic veins' mouths (to y 1.23) stay in. Same size as `hepatic`, so the two talks frame the veins alike (F10). */
 const HV_CAUDATE: [number, number, number, number] = [410, 100, 800, 400];
 const LPV_STENT: CopiedSlide['cam'] = { on: ['lpv', 'TIPS'] };
+/** Outflow 6's way back from the heart: the right atrium (2D y 127) down to the portal confluence (y 462), framed to the cava's and the hepatic veins' width (x 430 to 850) so the nine names it
+ *  asks have the room's whole height (the route's own width, 380 to 900, left the middle hepatic vein's name no spot but across the cava on a 390 px phone). */
+const PULSE_ROUTE: [number, number, number, number] = [430, 127, 850, 462];
 export const FRAME_FIXES: Record<string, FrameFix> = {
   // Budd-Chiari: the hepatic veins and the caudate lobe (the liver frame was the whole liver; 0.86 x 0.60 half against 0.45 floor, 1.3 times closer on a Mac)
   'budd-chiari/dx': { was: 'liver', cam: HV_CAUDATE, floor: CONTEXT_FLOOR },
@@ -64,7 +67,7 @@ Object.assign(FRAME_FIXES, {
   // Outflow 6 (pulse): the slide teaches the right atrium's pressure carried back through the cava, the hepatic veins and the sinusoids to the portal vein (its glow runs heart to portal vein),
   // and it names every station on that way. The portal frame left the atrium, the upper IVC, the three hepatic veins and the left sinusoids under the cards on a phone (4 Dec, bug hunt M6,
   // six names never drawn). Framed as the route to its stations, portal vein to atrium, as the other route slides are (S6): every name it asks stands, phone and Mac.
-  'outflow/pulse': { was: 'portal', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR },
+  'outflow/pulse': { was: 'portal', cam: PULSE_ROUTE, floor: CONTEXT_FLOOR },
 } satisfies Record<string, FrameFix>);
 const ROUTE_SLIDES = ['circulation/ladder', 'circulation/define', 'circulation/path-ladder', 'circulation/relation', 'doppler/a4', 'hvpg/where', 'masld/under', 'masld/parts', 'prehepatic/gradients', 'same-gradient/ref', 'same-gradient/up', 'same-gradient/cost', 'sites/healthy', 'tips-candidacy/heart-stent', 'tips-complete/heart', 'two-lesions/together', 'two-lesions/measure'];
 for (const k of ROUTE_SLIDES) FRAME_FIXES[k] = { was: 'route', cam: ROUTE_TO_STATIONS, floor: CONTEXT_FLOOR };

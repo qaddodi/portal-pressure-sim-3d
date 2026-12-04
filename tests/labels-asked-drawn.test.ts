@@ -39,13 +39,13 @@ test('every station a slide names is drawn, phone and Mac, every slide of every 
   assert.ok(lost.length <= CROWDED_MAX, `${lost.length} asked names not drawn (budget ${CROWDED_MAX}): ${lost.join('; ')}`);
 });
 
-test('Outflow 6 (the right atrium\'s pressure carried back to the portal vein) draws every name it asks, with no leader across a vein, on his iPhone 18 Pro and Pro Max', async () => {
+test('Outflow 6 (the right atrium\'s pressure carried back to the portal vein) draws every name it asks, with no leader across a vein, on every phone size (390 px, his iPhone 18 Pro and Pro Max)', async () => {
   const { segsCross, nearestOn } = await import('../src/scene/labels/geometry.ts');
   const stops = new Map(await loadDecks()).get('outflow')!;
   const i = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === 'pulse');
   const was = SCREENS.phone;
   try {
-    for (const [w, h] of [[402, 874], [440, 956]] as const) {
+    for (const [w, h] of [[390, 844], [402, 874], [440, 956]] as const) {
       (SCREENS as { phone: unknown }).phone = { ...was, w, h };
       const f = slideFigure('outflow', stops, i, 'phone')!;
       f.settle();

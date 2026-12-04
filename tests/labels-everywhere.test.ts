@@ -21,9 +21,6 @@ const isOrgan = (id: string) => id.startsWith('organ:');
 /** Budgets (the count today; they only go down). */
 // 61 since 4 Dec: Outflow 6 is framed as the route to its stations (overlay/frames.ts), so the six names its phone frame hid stand now, and its middle hepatic vein's name meets a vein there.
 const ASKED_ON_VESSEL_MAX = 61;
-/** The one leader that crosses a vein, on the 390 px test phone only: Outflow 6 names nine stations of the route in a room 243 px tall, and the middle hepatic vein's leader crosses the
- *  cava to its name. On his phones (iPhone 18 Pro, 402 x 874, and Pro Max, 440 x 956) every name stands with no leader across a vein (tests/labels-asked-drawn.test.ts). */
-const LEADER_ON_390_ONLY = new Set(['outflow#6 phone MHV crosses a vessel']);
 /** Organ names on a vessel line, per slide figure judged (28 Nov: 626 over 898; the budget is a rate because a deck that splits a paged slide into two adds figures, not worse placement). It only goes down. */
 // 3 Dec: an organ's name may take a small nudge along its own organ off each of its places (solver REGION_NUDGES) before it lies on a line: 621 to 185 over 834 figures.
 // 4 Dec: a figure the stop before drew to the pixel (a split part, a beat that moves nothing) counts its organ names once: 186 to 87 over 836 (the split of Tips candidacy's heart slide had
@@ -165,5 +162,5 @@ test('no leader crosses another leader, another label, or a vessel, on any slide
     }
   }
   assert.ok(leaders > 60, `${leaders} leaders judged`);
-  assert.deepEqual(bad.filter((b) => !LEADER_ON_390_ONLY.has(b)), []);
+  assert.deepEqual(bad, []);
 });

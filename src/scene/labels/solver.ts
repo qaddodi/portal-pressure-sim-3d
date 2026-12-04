@@ -145,6 +145,8 @@ const SLIDE_INSET = 18;
 const SHORT_LEAD = 45, LONG_LEAD = 60;
 const WIDE_GAPS = [40, 58, 76, 96, 120];
 const FORM_COST = 50;
+/** At most this many names whose leader crosses a vessel are each tried first in a pass of their own (the crossing passes, at rest). */
+const CROSS_TRIES = 3;
 /** Spots this near (px, dx and dy) to where a label stands are its standing spot: a readout's width ticking by a few px does not make a new spot. */
 export const STAY_PX = 8;
 /** The worth of standing where it is at rest: one long leader (LONG_LEAD), so a real need to move (a spot worth a leader's length less) still wins, and no flicker of a few cost units does. */
@@ -381,6 +383,8 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   let placed: Placement[] = [];
   let dropped: string[] = [];
   let skipped: string[] = [];
+  /** the names whose leader crosses a vessel (a `must` name's last resort): placed first in a later pass, where a clear spot may still be theirs */
+  let crossed: string[] = [];
 
   const tryItem = (
     it: Anchored, relax: 0 | 1 | 2, offOrgans = false, strictLines = false, nearOnly = false, standOnly = false, maxLead = it.offVessels ? NAME_LEAD_MAX : Infinity,
@@ -390,7 +394,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
     // (a ring's room: a wall for the box; for the leader a wall only where the dot is not inside that ring, with its air: a dot at its edge leaves it)
     const rings = relax >= 2 ? encircled : ringsAir;
     const ringsOver = rings.filter((r) => !(it.ax > r.x0 && it.ax < r.x1 && it.ay > r.y0 && it.ay < r.y1));
-    let best: { cost: number; form: number; c: Cand; box: Box; leader: boolean; seg: Seg | null; hits: number } | null = null;
+    let best: { cost: number; form: number; c: Cand; box: Box; leader: boolean; seg: Seg | null; hits: number; cross: number } | null = null;
     const tally = input.why ? (input.why.get(it.id) ?? (input.why.set(it.id, {}), input.why.get(it.id)!)) : null;
     const no = (c: Cand, reason: string): void => {
       if (tally) { const k = (beside ? 'beside:' : c.cost < NEAR_COST ? '' : c.cost < RING_COST ? 'wide:' : 'ring:') + reason; tally[k] = (tally[k] ?? 0) + 1; }
@@ -430,7 +434,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           const leader = !it.region && gap > LEAD_ON;
           if (nearOnly && leader) continue;
           let seg: Seg | null = null;
-          let pen = 0;
+          let pen = 0, cross = 0;
           if (leader) {
             const [px, py] = nearestOn(it.pad ? { x0: box.x0 + it.pad.x, y0: box.y0 + it.pad.y, x1: box.x1 - it.pad.x, y1: box.y1 - it.pad.y } : box, it.ax, it.ay);
             seg = [it.ax, it.ay, px, py];
@@ -444,6 +448,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
               grid.some(Math.min(from[0], from[2]), Math.min(from[1], from[3]), Math.max(from[0], from[2]), Math.max(from[1], from[3]), LEADER_AIR, (l) => { if (segsCross(from, [l[0], l[1], l[2], l[3]]) || (l[4] !== undefined && leaderTouches(from, l, it.ax, it.ay))) n++; return false; });
               if (n > 0 && relax < 2) { if (tally) no(c, 'leaderLine'); continue; }
               pen += leaderLineCost * Math.min(n, 4);
+              cross = n;
             }
             for (const b of blockers) if (crosses(seg[0], seg[1], seg[2], seg[3], b)) { bad = true; if (tally) no(c, 'leaderCard'); break; }
             if (!bad) for (const b of ringsOver) if (crosses(seg[0], seg[1], seg[2], seg[3], b)) { bad = true; if (tally) no(c, 'leaderCard'); break; }
@@ -478,7 +483,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           }
           if (!offOrgans && it.otherShare) pen += OTHER_COST * it.otherShare(box);
           const cost = fi * FORM_COST + c.cost - bonus + pen + Math.min(lineHits, it.lineCap ?? Infinity) * (it.region ? REGION_LINE_COST : LINE_COST);
-          if (!best || cost < best.cost) best = { cost, form: fi, c, box, leader, seg, hits: lineHits };
+          if (!best || cost < best.cost) best = { cost, form: fi, c, box, leader, seg, hits: lineHits, cross };
         }
       }
     }
@@ -486,6 +491,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
     if (tally) { tally['@relax'] = relax; tally['@form'] = best.form; tally['@lineHits'] = best.hits; tally['@spotCost'] = Math.round(best.c.cost); }
     placedBoxes.push({ id: it.id, box: best.box, air: grow(best.box, AIR_LABEL), near: grow(best.box, 1) });
     if (best.seg) leaders.push({ id: it.id, seg: best.seg });
+    if (best.cross > 0) crossed.push(it.id);
     placed.push({ id: it.id, form: best.form, dx: best.c.dx, dy: best.c.dy, w: it.forms[best.form].w, h: it.forms[best.form].h, leader: best.leader, au: it.au });
     return true;
   };
@@ -504,7 +510,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
     return !!it.must && (tryItem(it, 1, false, false, false, true) || tryItem(it, 2, false, false, false, true));
   };
   const pass = function* (order: readonly Anchored[]): Generator<void, void, void> {
-    placedBoxes = []; leaders = []; placed = []; dropped = []; skipped = []; held = new Set();
+    placedBoxes = []; leaders = []; placed = []; dropped = []; skipped = []; crossed = []; held = new Set();
     for (const it of order) {
       yield;
       if (keeps(it)) { held.add(it.id); continue; }
@@ -526,14 +532,14 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   const lost = (d: readonly string[]) => d.reduce((n, id) => { const it = items.find((o) => o.id === id)!; return n + (it.must ? 1e4 : 0) + it.pri; }, 0);
   // (While the picture moves, the names that kept their standing spot keep it ahead of the ones tried first: a name left out never comes back by pushing a name off a spot that is still legal, which moved
   //  the right sinusoids' name across the liver mid-flick for the right portal vein's.)
-  let bestSol = { placed, dropped, boxes: placedBoxes, skipped };
+  let bestSol = { placed, dropped, boxes: placedBoxes, skipped, crossed };
   const standing = held;
   let order = byRank;
   for (let round = 0; round < DROP_ROUNDS && bestSol.dropped.length; round++) {
     const first = new Set(bestSol.dropped);
     order = [...order.filter((o) => standing.has(o.id)), ...items.filter((o) => first.has(o.id)).sort(rank), ...order.filter((o) => !first.has(o.id) && !standing.has(o.id))];
     yield* pass(order);
-    if (lost(dropped) < lost(bestSol.dropped)) bestSol = { placed, dropped, boxes: placedBoxes, skipped }; else break;
+    if (lost(dropped) < lost(bestSol.dropped)) bestSol = { placed, dropped, boxes: placedBoxes, skipped, crossed }; else break;
   }
   // A name left out because a lower ranked one holds the only clear spot near it: the lower one gives way instead (owner, 25 Nov: "a name never stands on vessels"; on a small figure the names with
   // no clear spot give way, lowest rank first, and the name he would look for first still shows wherever a clear place for it exists). The lowest ranked placed name that ranks under the left-out one
@@ -564,10 +570,23 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           yield* pass(byRank.filter((o) => o !== p));
           gone = new Set();
           dropped.push(p.id);
-          if (lost(dropped) < lost(bestSol.dropped)) { bestSol = { placed, dropped, boxes: placedBoxes, skipped }; again = true; break; }
+          if (lost(dropped) < lost(bestSol.dropped)) { bestSol = { placed, dropped, boxes: placedBoxes, skipped, crossed }; again = true; break; }
         }
         if (again || tries >= YIELD_TRIES) break;
       }
+    }
+  }
+  // A name whose only place left was across a vessel (a `must` name's last resort, its leader over the figure's veins) is placed first in a pass of its own: on a crowded phone figure the
+  // names placed before it had taken every clear spot round its dot, and one of them had others to go to (Outflow 6 on a 390 px phone, 4 Dec: the middle hepatic vein's leader crossed the
+  // cava). Each such name first alone, then all of them first; the answer is kept when it leaves out no more and fewer leaders cross (HUMANIZED-DESIGN section 6: leaders never cross).
+  // At rest only, as the give-way passes.
+  if (stay !== Infinity && bestSol.crossed.length) {
+    const was = bestSol;
+    for (const ids of [...was.crossed.slice(0, CROSS_TRIES).map((id) => [id]), was.crossed]) {
+      const first = new Set(ids);
+      yield* pass([...items.filter((o) => first.has(o.id)).sort(rank), ...byRank.filter((o) => !first.has(o.id))]);
+      if (lost(dropped) <= lost(was.dropped) && crossed.length < bestSol.crossed.length) bestSol = { placed, dropped, boxes: placedBoxes, skipped, crossed };
+      if (!bestSol.crossed.length) break;
     }
   }
   const at = new Map(byRank.map((o, i) => [o.id, i]));
