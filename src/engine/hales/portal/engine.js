@@ -93,6 +93,10 @@ const missingAs = (path, k) => {
   return kind ? geomDefault(kind, GEOM_D)[k] ?? 0 : 0;
 };
 /** The hepatic arterial buffer's extra answer to a portal inflow wholly lost (see the buffer, step): times the habr, at a full loss, over the linear term. */
+// A quiet step's conductances are taken again at the halfway pressures while its solved pressures move by more than PICARD_TOL mmHg, PICARD_MAX solves at most (stepOnce).
+const PICARD_TOL = 0.01, PICARD_MAX = 6;
+// A step is a swing when its pressures' change points back along the step before's: their cosine below -SWING_COS.
+const SWING_COS = 0.5;
 export const HABR_FULL = 1.5;
 /** The share of the way a first-order lag of time constant tau closes in t (the exact exponential, never the Euler step min(1, t / tau)): so a long step and many short ones
  *  agree, on every slow process of the disease clock (engine review L2, 3 Dec 2026: eight of them stepped by Euler, the rest exactly). */
@@ -821,7 +825,8 @@ export class Engine {
     G0.set(this.G);
     for (const k of this.diodes) shut[k] = P[this.edgeF[k]] < P[this.edgeT[k]] ? 1 : 0;
     const P0 = this._P0 || (this._P0 = new Float64Array(N)), Pit = this._Pit || (this._Pit = new Float64Array(N));
-    for (let pass = 0; ; pass++) {
+    let dpass = 0, pic = 0;
+    for (;;) {
       A.fill(0);
       for (let i = 0; i < N; i++) {
         const [Pk, Ps] = this.nodeK[i];
@@ -856,21 +861,50 @@ export class Engine {
       b[UP] += inf;
 
       solve(A, b, N);
-      if (pass === 2) break;
       let flip = false;
-      for (const k of this.diodes) {
+      if (dpass < 2) for (const k of this.diodes) {
         const s = b[this.edgeF[k]] < b[this.edgeT[k]] ? 1 : 0;
         if (s !== shut[k]) { shut[k] = s; flip = true; }
       }
-      if (!flip) break;
-      // Re-linearize the vessel conductances about the solved pressures for the next solve.
-      Pit.set(b); this.computeG(Pit); G0.set(this.G);
+      if (flip) {
+        dpass++;
+        // Re-linearize the vessel conductances about the solved pressures for the next solve.
+        Pit.set(b); this.computeG(Pit); G0.set(this.G);
+        continue;
+      }
+      // A quiet step is long (up to 10 s) beside a vein's own time constant (a few ms), and its conductances are taken at the pressures it starts from. Where
+      // a vein's conductance turns steeply with its pressure (near its collapse point, under a tense belly) the solved pressures give conductances that
+      // send the next step back where this one started: a cycle of two steps that never settles, the flows swinging by a third and blood lost at the junction
+      // between them (the sos patient: IVC_IS 30% between alternate half-second steps, RHV_T losing blood at an outflow resistance of 40; 4 Dec 2026). So a quiet
+      // step whose pressures moved takes its conductances again at the halfway pressures, damped, and is solved again until the solved pressures stop moving
+      // (PICARD_TOL mmHg, PICARD_MAX solves at most): it ends at the model's fixed point, not one side of a swing. A step whose pressures did not move is solved
+      // once, as before, so a steady state is the same steady state.
+      // (Only a step that turns back the way the step before came is solved again: a swing reverses the pressures' change every step, a settling
+      // transient keeps its direction, so the steps that are fine stay one solve each and a load costs what it did.)
+      if (!this.quiet || pic >= PICARD_MAX) break;
+      const Pe = this._Pe || (this._Pe = new Float64Array(N)), Pb = this._Pb || (this._Pb = new Float64Array(N));
+      if (pic === 0) {
+        const dp = this._dPrev, dt0 = this._dPrevDt;
+        if (!dp || dt0 !== dt) break;
+        let dot = 0, n1 = 0, n2 = 0;
+        for (let i = 0; i < N; i++) { const d = b[i] - P[i]; dot += d * dp[i]; n1 += d * d; n2 += dp[i] * dp[i]; }
+        if (!(dot < -SWING_COS * Math.sqrt(n1 * n2)) || Math.sqrt(n1) < PICARD_TOL) break;
+      } else {
+        let dmax = 0;
+        for (let i = 0; i < N; i++) dmax = Math.max(dmax, Math.abs(b[i] - Pb[i]));
+        if (dmax < PICARD_TOL) break;
+      }
+      for (let i = 0; i < N; i++) Pe[i] = 0.5 * ((pic === 0 ? P[i] : Pe[i]) + b[i]);
+      Pb.set(b);
+      this.computeG(Pe); G0.set(this.G); pic++;
     }
     // A long quiet step (settling, 5 to 10 s) that carries a vein across its collapse point, the downstream end falling
     // below or rising above the pressure outside it, can overshoot the far side and flip back on the next step: a
     // cycle that never settles (a tense belly, from ascites or late pregnancy, holds the hepatic veins at that edge).
     // When the solved step sends a vein back to the state it had the step before, the step is taken again as half-second
     // steps, which follow the vein across. (The pregnancy volume step above stands for the whole step.)
+    if (this.quiet) { const dp = this._dPrev || (this._dPrev = new Float64Array(N)); for (let i = 0; i < N; i++) dp[i] = b[i] - P[i]; this._dPrevDt = dt; }
+    else this._dPrevDt = -1;
     const flips = this.quiet && dt > 0.5 && !this._sub && this.collapseFlips(b);
     this.wfPrev.set(this.wf);
     if (flips) {

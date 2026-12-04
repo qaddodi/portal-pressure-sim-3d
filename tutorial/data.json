@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "ec58f79a6bdea773d7839a7325fe03916f648488",
+ "engine": "4af48eaf4cb60f6ff94cf8d312c26a3c0a07b75b",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -187,14 +187,14 @@
   "sos": {
    "pv": 16.3,
    "whvp": 15.4,
-   "fhvp": 5.1,
-   "hvpg": 10.3,
-   "ppg": 12.9,
+   "fhvp": 5.2,
+   "hvpg": 10.2,
+   "ppg": 12.8,
    "ra": 3,
-   "ivc": 3.4,
-   "map": 86.9,
+   "ivc": 3.5,
+   "map": 87,
    "lsm": 21,
-   "pvVel": 22.4
+   "pvVel": 22.6
   },
   "budd-chiari": {
    "pv": 25.7,

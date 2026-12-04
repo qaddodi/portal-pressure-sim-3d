@@ -22,7 +22,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    11.9, 12.2, 12.7, 13.3, 13.9, 14.5, 15.2, 14.8, 15.2, 15.9, 16.7, 17.4, 18.2, 19, 19.9, 20.8,
-   21.7, 22.5, 23.3, 23.8, 23.9, 23.8, 23.8, 23.6, 18.8, 22.5, 18, 17.7, 17.4, 17, 16.7, 16.4,
+   21.7, 22.5, 23.3, 23.8, 23.8, 23.8, 23.8, 23.6, 18.9, 22.5, 18, 17.7, 17.3, 17.1, 16.7, 16.4,
    16.2, 15.9, 15.7, 15.6, 15.4, 15.3, 15.2, 15.1, 15, 14.9, 14.9
   ],
   "days": 120,
@@ -154,8 +154,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Diuretics from the start, raised to the maximum by Day 21, and the fluid still came back within four weeks of each large tap with albumin: Day 35, 65 and 95. A TIPS on Day 110.",
   "path": "Diuretics, paracentesis, TIPS",
   "pv": [
-   25.3, 25.3, 25.3, 25.3, 25.4, 25.3, 25.3, 25.3, 25.4, 25.4, 24.6, 25, 25.1, 25.2, 25.1, 25.2,
-   25.1, 23.9, 24.4, 24.8, 24.9, 24.9, 24.9, 24.8, 24.8, 23.8, 24.3, 24.6, 24.6, 18.2, 17.7, 17,
+   25.5, 25.5, 25.5, 25.5, 25.5, 25.5, 25.5, 25.5, 25.5, 25.5, 24.6, 25.1, 25.2, 25.3, 25.3, 25.1,
+   25.2, 24, 24.5, 24.8, 24.9, 24.8, 24.8, 24.7, 24.7, 23.8, 24.3, 24.5, 24.6, 18.2, 17.6, 17,
    16.4, 15.9, 15.7, 15.4, 15.2, 15, 14.8, 14.8
   ],
   "days": 150,
@@ -388,7 +388,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "path": "Anticoagulation, angioplasty",
   "pv": [
    25.5, 25.6, 25.7, 25.8, 25.9, 25.9, 26, 26.1, 26.1, 26, 25.9, 25.7, 25.3, 24.8, 24.2, 23.7,
-   17.7, 16.7, 15.6, 14.6, 13.7, 13.3, 13, 12.3, 11.5, 10.9, 10.4, 10, 9.6, 9.4, 9.2, 9.1,
+   17.7, 16.7, 15.6, 14.6, 13.7, 13.3, 13, 13, 11.5, 10.9, 10.4, 10, 9.6, 9.4, 9.2, 9,
    8.9, 8.8, 8.6, 8.5, 8.4, 8.3, 8.3
   ],
   "days": 150,
@@ -515,12 +515,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A TIPS on Day 10 for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day 140.",
   "path": "TIPS, then the stent narrows",
   "pv": [
-   23.9, 23.9, 23.9, 17.8, 17, 16.3, 15.6, 15.3, 15, 14.8, 14.6, 14.4, 14.3, 14.2, 14, 13.9,
-   13.9, 13.8, 13.8, 13.8, 13.8, 13.9, 13.9, 14.1, 14.3, 14.5, 14.9, 15.4, 15.9, 16.5, 17.1, 17.8,
-   18.5, 19.4, 20.2, 19.4, 19.6, 20, 20.2, 20.2
+   24.1, 24.1, 24.1, 17.9, 17.1, 16.3, 15.7, 15.4, 15.1, 14.8, 14.6, 14.4, 14.3, 14.2, 14.1, 14,
+   13.9, 13.8, 13.8, 13.8, 13.8, 13.9, 13.9, 14.1, 14.3, 14.6, 15, 15.4, 15.9, 16.5, 17.1, 17.8,
+   18.6, 19.4, 20.3, 19.4, 19.6, 20, 20.2, 20.2
   ],
   "days": 190,
-  "max": 24,
+  "max": 28,
   "marks": [
    {
     "day": 10,
@@ -1170,7 +1170,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fundal varix bleeds on Day 20. A vasoactive drug and antibiotics, EUS-guided coils and glue the same day, then BRTO on Day 23. The shunt that fed it is closed, the portal pressure rises, and new esophageal varices need carvedilol from Day 40 and bands to Day 103.",
   "path": "Bleed, BRTO, then the esophageal varices",
   "pv": [
-   23.4, 23.4, 23.4, 23.4, 23.1, 24.9, 24.5, 24.1, 20.7, 20.4, 20.3, 20.1, 19.9, 19.8, 19.8, 19.8,
+   23.4, 23.4, 23.4, 23.4, 23.2, 24.9, 24.5, 24.1, 20.7, 20.4, 20.3, 20.1, 19.9, 19.8, 19.8, 19.8,
    19.7, 19.6, 19.6, 19.7, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6,
    19.6, 19.6, 19.6, 19.7, 19.7, 19.7, 19.7, 19.7, 19.8, 19.8, 19.8
   ],

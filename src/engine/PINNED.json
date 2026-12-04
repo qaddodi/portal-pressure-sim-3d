@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "ec58f79a6bdea773d7839a7325fe03916f648488"
+    "commit": "4af48eaf4cb60f6ff94cf8d312c26a3c0a07b75b"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -17,7 +17,7 @@
     "hales/portal/bedside-rest.js": "45b9506665e806cfca8bab3cbb73b6832c724337219ec06de490e7a39b8113df",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "d9690d218616b2d6aad5c4b69343ba413e1063becdda5871adc2a869e406849e",
+    "hales/portal/engine.js": "bee76f0cdac7375d86f37fa4fc59f57b0f4f8b555205150b36b38d0e994c49ba",
     "hales/portal/events.js": "de28f8449d3e19fc4440157fa8825df14ffd19e295a563b16f20654f8f790e27",
     "hales/portal/explain-ids.js": "326c21384fb0757403a9fb924d7aff0395e970dbb09a11d2aff3f5c5c09a70d4",
     "hales/portal/explain.js": "ca99bc376533a82db087b0a85a4807fe89e288c34becb08abaed7d37552312c5",
