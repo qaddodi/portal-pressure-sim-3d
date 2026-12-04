@@ -407,7 +407,7 @@ const TIPPING_DATA: CopiedDeck = {
       "value": 1.5
      },
      "with **Child–Pugh ≥9** and **bilirubin {fact:bilirubin.ge-3-mgdl}**",
-     "or **creatinine {fact:creatinine.ge-1p2-mgdl}**, **BUN ≥25 mg/dL** or **sodium ≤130 mEq/L**"
+     "or **creatinine {fact:creatinine.ge-1p2-mgdl}**, **BUN ≥25** or **Na ≤130**"
     ],
     "verdict": "Two questions: decompensation (4.12), and a first SBP."
    },
