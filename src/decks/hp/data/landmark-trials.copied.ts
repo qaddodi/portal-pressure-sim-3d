@@ -214,7 +214,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Timolol prevented neither varices nor bleeding",
    "cite": "Baveno VIII 3.16",
-   "line": "In another patient, the HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In patients without varices, timolol did not prevent varices or bleeding, and serious adverse events were more common.",
+   "line": "Another patient's HVPG is {hvpg}: portal hypertension, but {fact:hvpg.lt-10-mmhg|pill}. In the trial, timolol prevented nothing and added serious adverse events.",
    "notes": "The timolol trial (Groszmann, N Engl J Med 2005) randomized 213 patients with cirrhosis, an HVPG {fact:hvpg.ge-6-mmhg} and no varices to timolol or placebo. Varices formed less often when the baseline HVPG was {fact:hvpg.lt-10-mmhg}. Read beside PREDESCI, it is why the line is CSPH: below it there is little for a beta-blocker to prevent. The model lowers the HVPG by about the same share at any HVPG, so it does not show the drug working less here; what differs is how far she is from the pressure at which varices and ascites form. Baveno VIII 3.16: without CSPH, NSBBs should not be used to prevent decompensation or death.",
    "ask": [
     "What did the 2005 timolol trial find in patients without varices?",
@@ -425,7 +425,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Preemptive TIPS improved survival after a high-risk bleed",
    "cite": "Baveno VIII 5.31",
-   "line": "The stent drops his gradient from a PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} target after a TIPS for bleeding. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
+   "line": "The stent drops his PPG of {ppg@who-tips} to a portosystemic gradient (PSG) of {ppg}, under the {12 mmHg} post-TIPS target. Sinusoidal flow falls from {liver@who-tips} to {liver}.",
    "notes": "The 2010 trial, published as the early TIPS trial (García-Pagán, N Engl J Med 2010), randomized 63 high-risk patients, Child–Pugh C or B with active bleeding, within {fact:interval.within-24-hours} of admission, after vasoactive drugs and endoscopic therapy: a covered TIPS within {fact:trial.early-tips.window}, or continued drugs with EVL. Rebleeding or failure to control bleeding fell from 14 of 31 to 1 of 32, and 1-year survival was 86% against 61%. AASLD 2024 needs no beta-blocker after a TIPS under that reference (stated for gastric varices); the lost portal perfusion of the sinusoids is the reason the stent is kept for high-risk patients.",
    "ask": [
     "What did the 2010 preemptive TIPS trial find?",
