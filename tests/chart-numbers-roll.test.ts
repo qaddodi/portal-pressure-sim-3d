@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { blend } from '../src/ui/charts/morph.ts';
 import { changeOf, ends, TextLayer, wordWidth } from '../src/ui/charts/text-layer.ts';
 import { MOTION } from '../src/clock/tween.ts';
+import { D_SMALL } from '../src/ui/a11y/motion.ts';
 import type { Frame, Shape, TextShape } from '../src/ui/charts/scene.ts';
 
 const word = (s: string, extra: Partial<TextShape> = {}): TextShape => ({ k: 'text', s, x: 10, y: 20, size: 13, color: [1, 1, 1, 1], ...extra });
@@ -123,13 +124,13 @@ test('a card number\'s box eases from the width it showed to its new width over 
   const had = g.getComputedStyle;
   g.getComputedStyle = () => ({ getPropertyValue: () => '' });
   try {
-    const runs: { k: Record<string, string>[]; cancelled?: boolean; cancel(): void }[] = [];
+    const runs: { k: Record<string, string>[]; o?: { duration: number }; cancelled?: boolean; cancel(): void }[] = [];
     let widths: number[] = [30];
     const box = {
       ownerDocument: { body: null }, parentElement: null, style: { getPropertyValue: () => '' },
       getBoundingClientRect: () => ({ width: widths.length > 1 ? widths.shift()! : widths[0]! }),
       getAnimations: () => runs.filter((r) => !r.cancelled),
-      animate(k: Record<string, string>[]) { const r = { k, cancelled: false, cancel() { r.cancelled = true; } } as (typeof runs)[number]; runs.push(r); return r; },
+      animate(k: Record<string, string>[], o?: { duration: number }) { const r = { k, o, cancelled: false, cancel() { r.cancelled = true; } } as (typeof runs)[number]; runs.push(r); return r; },
     };
     const el = box as unknown as HTMLElement;
     let w = easeWidth(el, 0, false);
@@ -144,10 +145,14 @@ test('a card number\'s box eases from the width it showed to its new width over 
     easeWidth(el, w, false);
     assert.equal(runs[0]!.cancelled, true, 'the running ease is let go');
     assert.deepEqual(runs[1]!.k, [{ width: '26px' }, { width: '40px' }], 'and the next starts where the box stood');
+    // (Reduce Motion, 4 Dec M-25: a resize is the same reveal over D_SMALL, never a step of the words beside it)
+    runs.forEach((r) => r.cancel());
     widths = [12];
     const n = runs.length;
     easeWidth(el, 40, true);
-    assert.equal(runs.length, n, 'reduced motion: set at once');
+    assert.equal(runs.length, n + 1, 'reduced motion still eases');
+    assert.deepEqual(runs[n]!.k, [{ width: '40px' }, { width: '12px' }]);
+    assert.equal(runs[n]!.o!.duration, D_SMALL);
   } finally { g.getComputedStyle = had; }
 });
 

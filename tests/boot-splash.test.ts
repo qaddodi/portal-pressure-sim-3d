@@ -114,7 +114,8 @@ test('plan 49: the percent is never below the creep, never goes down, and is 100
 test('plan 49: the bar, its words and the creep are in the static HTML and CSS, with no delay and no wait for the script (compositor-only creep)', () => {
   const css = (sel: RegExp) => { const m = HTML.match(sel); assert.ok(m, String(sel)); return m![0]; };
   const bar = css(/#boot \.boot-bar \{[^}]*\}/);
-  assert.match(bar, /animation: boot-bar-in 240ms ease forwards;/);
+  // (the empty track is drawn from the first paint, as the launch image has it: 4 Dec E-02)
+  assert.doesNotMatch(bar, /opacity: 0|animation:/);
   assert.doesNotMatch(bar, /1\.2s/, 'no 1.2 s delay');
   assert.doesNotMatch(HTML, /BAR_AFTER_MS/); assert.doesNotMatch(HTML, /boot-slide/); assert.doesNotMatch(HTML, /\.boot-bar i/);
   const row = css(/#boot \.boot-row \{[^}]*\}/); assert.match(row, /animation: boot-bar-in 240ms ease forwards/); assert.match(row, /opacity: 0/);

@@ -14,9 +14,17 @@
    motion the track stays and the two cross-fade. */
 .fcm-track { display: flex; align-items: flex-start; transition: transform var(--d-small) var(--ease-move); }
 .fcm-track[data-sub] { transform: translateX(-100%); }
-.fcm-pane { flex: 0 0 100%; min-width: 0; transition: opacity var(--d-small) var(--ease); }
+.fcm-pane { flex: 0 0 100%; min-width: 0; transition: opacity var(--d-small) var(--ease), display var(--d-small) allow-discrete; }
 .fcm-pane[inert] { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .fcm-track { transition: transform 0s; } }
+/* Reduce Motion (context-menu.md: "stops the slide and keeps the cross-fade"; 4 Dec M-05: the track had jumped a whole pane, so the old pane went in one frame): the track
+   stays home and the panes take turns in its one place. The pane leaving fades out over the first half and then leaves the layout; the pane coming takes its place and fades
+   in over the second half. One pane stands at a time, so the list's height is the one pane's and glides with it, and nothing is ever seen to jump. */
+@media (prefers-reduced-motion: reduce) {
+  .fcm-track, .fcm-track[data-sub] { transform: none; }
+  .fcm-pane { transition: opacity calc(var(--d-small) / 2) var(--ease) calc(var(--d-small) / 2), display calc(var(--d-small) / 2) allow-discrete calc(var(--d-small) / 2); }
+  .fcm-pane[inert] { display: none; transition: opacity calc(var(--d-small) / 2) var(--ease), display calc(var(--d-small) / 2) allow-discrete; }
+  @starting-style { .fcm-pane:not([inert]) { opacity: 0; } }
+}
 .fcm-head, .fcm-grab { flex: none; }
 /* (no fill after the entrance, as the other menus' slide-from-edge: an opacity animation held in effect keeps the glass on its own opacity layer, and its blur must see the figure) */
 @keyframes fcm-in { from { opacity: 0; } }

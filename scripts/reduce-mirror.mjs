@@ -6,6 +6,7 @@
 // swapped for a name that is no property (`still`: a list keeps its places, and a name it does not know starts nothing), at the same place in the list: its fades (opacity), its own visibility and display steps keep their own
 // durations, delays and easings, motion is dropped, and nothing gains a timer it did not have. The mirrors stand in their own layer (MIRROR_LAYER) so a Reduce Motion
 // rule written by hand still wins. The one blanket left (a11y/reduced.css) is `opacity` alone, for an element whose transition is written inline.
+// Keyframes the same (4 Dec M-20): each @keyframes that moves gets a twin under Reduce Motion with its transform family taken out, so a pane fades in place.
 // Built by the PostCSS step (vite.config.ts); tests/closed-card-ghost.test.ts runs it over every stylesheet.
 
 /** What Reduce Motion keeps of a transition: a fade, and the discrete steps that let a fade play out before the box goes. */
@@ -73,12 +74,54 @@ export const MIRROR_LAYER = 'reduce';
 /** The at-rules (media, supports, container) a rule sits in, outermost first: its mirror keeps them. */
 const conditions = (rule) => { const out = []; for (let p = rule.parent; p && p.type !== 'root'; p = p.parent) if (p.type === 'atrule' && /^(media|supports|container)$/i.test(p.name)) out.unshift(p); return out; };
 
+/** What a keyframe may not move under Reduce Motion: the transform family. A keyframe's fade (opacity) and colour are kept. */
+export const MOVES = new Set(['transform', 'translate', 'scale', 'rotate']);
+const inReduce = (node) => { for (let p = node.parent; p; p = p.parent) if (p.type === 'atrule' && /prefers-reduced-motion/.test(p.params)) return true; return false; };
+/** The names of the keyframes a sheet already writes again by hand under Reduce Motion (a pulse in place of a spin): their own twin stands, no mirror is made. */
+export function handKeyframes(root) { const out = new Set(); root.walkAtRules(/keyframes$/i, (k) => { if (inReduce(k)) out.add(k.params.trim()); }); return out; }
+let srcHand = null;
+/** The hand-written Reduce Motion keyframes across every stylesheet under src/ (a twin may sit in another sheet than its keyframes, app-10-thumb-dock.css). */
+export async function srcHandKeyframes(dir = 'src') {
+  if (srcHand) return srcHand;
+  const { readdirSync, readFileSync } = await import('node:fs'), { join } = await import('node:path'), postcss = (await import('postcss')).default;
+  const out = new Set();
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.css')) for (const n of handKeyframes(postcss.parse(readFileSync(p, 'utf8')))) out.add(n);
+    }
+  };
+  walk(dir);
+  return (srcHand = out);
+}
+/** The Reduce Motion twin of a keyframes rule that moves (4 Dec M-20: the Tests pane still rose 6 px): the same frames with every moving declaration taken out, or null when it moves nothing. */
+export function stillKeyframes(k) {
+  if (inReduce(k)) return null;
+  let moves = false;
+  k.walkDecls((d) => { if (MOVES.has(d.prop)) moves = true; });
+  if (!moves) return null;
+  const twin = k.clone();
+  twin.walkDecls((d) => { if (MOVES.has(d.prop)) d.remove(); });
+  return twin;
+}
+
 /** The PostCSS plugin: for each rule that writes a transition, `@layer reduce { @media (prefers-reduced-motion: reduce) { [its own media] { <its selector> {
  *  transition-property: <its list> !important } } } }` at the sheet's end, in the rules' order, so the mirrors win among themselves as the rules they mirror do. */
-export function reduceMirror() {
+export function reduceMirror(opts = {}) {
   return {
     postcssPlugin: 'reduce-mirror',
-    Once(root, { AtRule, Rule, Declaration }) {
+    async Once(root, { AtRule, Rule, Declaration }) {
+      // every keyframes that moves gets its still twin right after it, in its own layer, unless a sheet writes one by hand
+      const hand = new Set([...(opts.hand ?? (await srcHandKeyframes())), ...handKeyframes(root)]);
+      root.walkAtRules(/keyframes$/i, (k) => {
+        if (hand.has(k.params.trim())) return;
+        const twin = stillKeyframes(k);
+        if (!twin) return;
+        const media = new AtRule({ name: 'media', params: '(prefers-reduced-motion: reduce)' });
+        media.append(twin);
+        k.after(media);
+      });
       const jobs = [];
       root.walkRules((rule) => { const m = mirrorOf(rule); if (m) jobs.push([rule, m]); });
       if (!jobs.length) return;

@@ -2,6 +2,7 @@ import type { Frame } from './scene.ts';
 import { readStyle } from '../layout-snap.ts';
 import type { Palette } from './palette.ts';
 import { ROLL_GLIDE } from '../../clock/tween.ts';
+import { motionFor } from '../a11y/motion.ts';
 // The zoom a chart's box lives under (the card's fit), so a chart sizes itself in its own pixels, not the screen's.
 
 /** The zoom a box lives under: the product of its ancestors' CSS `zoom` (the card's fit puts `zoom: var(--pz-fit)` on the card's contents, and a ladder grid its own), 1 when there is none.
@@ -110,8 +111,9 @@ export function easeWidth(box: HTMLElement, last: number, reduce: boolean): numb
   const from = running.length ? ownWidth(box) : last;
   running.forEach((a) => a.cancel());
   const to = ownWidth(box);
-  if (!reduce && from > 0 && Math.abs(from - to) > 0.5 && typeof box.animate === 'function') {
-    const a = box.animate([{ width: `${from}px` }, { width: `${to}px` }], ROLL_GLIDE);
+  // (Reduce Motion: a resize is the same reveal over D_SMALL, never a step of the words beside it, a11y/motion.ts 'resize', 4 Dec M-25)
+  if (from > 0 && Math.abs(from - to) > 0.5 && typeof box.animate === 'function') {
+    const a = box.animate([{ width: `${from}px` }, { width: `${to}px` }], { ...ROLL_GLIDE, duration: motionFor('resize', ROLL_GLIDE.duration, reduce).ms });
     (a as Animation & { id?: string }).id = 'roll-width';
   }
   return to;

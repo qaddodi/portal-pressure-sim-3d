@@ -19,8 +19,10 @@ export const rollsFor = (next: string, was: string): boolean => Math.abs(num(nex
 
 /** Show a new number: a real change rolls, a flicker is swapped in place (and clears a roll that is still running, so no old number is left behind). */
 export function showNumber(r: { cur?: HTMLElement }, next: string, was: string): void {
-  if (rollsFor(next, was)) { roll(r, next, was); return; }
   const cur = r.cur!;
+  // (a value that comes while a roll runs joins it in place, whatever its size: 4 Dec M-07, a restart put the half-arrived number back at 0 and the old one back at full)
+  if (rolling(cur)) { cur.textContent = next; return; }
+  if (rollsFor(next, was)) { roll(r, next, was); return; }
   rolls.set(cur, (rolls.get(cur) ?? 0) + 1);
   cur.parentElement?.querySelectorAll('.lb-old').forEach((e) => e.remove());
   cur.getAnimations?.().forEach((a) => a.cancel());
@@ -28,8 +30,12 @@ export function showNumber(r: { cur?: HTMLElement }, next: string, was: string):
   cur.textContent = next;
 }
 
+/** A roll is running on this number: its old number is still fading out beside it. */
+const rolling = (cur: HTMLElement): boolean => (cur.parentElement?.querySelectorAll('.lb-old').length ?? 0) > 0;
+
 export function roll(r: { cur?: HTMLElement }, next: string, was: string): void {
   const cur = r.cur!;
+  if (rolling(cur)) { cur.textContent = next; return; }
   const mine = (rolls.get(cur) ?? 0) + 1;
   rolls.set(cur, mine);
   const box = cur.parentElement!;

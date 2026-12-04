@@ -130,3 +130,31 @@ test('Reduce Motion: each rule\'s transition is mirrored at build with its motio
   assert.equal(reducedList('transition', on), 'opacity, visibility, display');
   assert.match(on.split(',')[1]!, /visibility 0s/);
 });
+
+test('Reduce Motion: no keyframes travels; each one that moves has a still twin, built or by hand (4 Dec M-20: the Tests pane rose 6 px)', async () => {
+  const { reduceMirror, srcHandKeyframes, MOVES } = await import('../scripts/reduce-mirror.mjs');
+  const postcss = (await import('postcss')).default;
+  const hand = await srcHandKeyframes() as Set<string>;
+  const moving: string[] = [], still: string[] = [];
+  for (const f of walk('src', /\.css$/)) {
+    const out = (await postcss([reduceMirror({ hand })]).process(readFileSync(f, 'utf8'), { from: f })).root;
+    // (a name's last Reduce Motion definition is the one a reduced screen runs)
+    const last = new Map<string, boolean>();
+    out.walkAtRules(/keyframes$/i, (k) => {
+      let red = false;
+      for (let p: { type: string; params?: string; parent?: unknown } | undefined = k.parent; p; p = p.parent as typeof p) if (p.type === 'atrule' && /prefers-reduced-motion/.test(p.params ?? '')) red = true;
+      let moves = false;
+      k.walkDecls((d) => { if (MOVES.has(d.prop)) moves = true; });
+      if (!red && moves) moving.push(k.params);
+      if (red) last.set(k.params, moves);
+    });
+    for (const [n, m] of last) if (!m) still.push(n);
+  }
+  const bare = moving.filter((n) => !still.includes(n) && !hand.has(n));
+  assert.deepEqual(bare, [], 'keyframes that would still travel under Reduce Motion');
+  assert.ok(moving.includes('t-pane') && still.includes('t-pane'), 'the Tests pane fades in place');
+  const twin = (await postcss([reduceMirror({ hand: new Set() })]).process('@layer x { @keyframes r { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } } }', { from: undefined })).css;
+  // (the subject is the plugin's output, not source text)
+  const placed = /@layer x \{ @keyframes r \{[^@]*\}\s*@media \(prefers-reduced-motion: reduce\) \{\s*@keyframes r \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/;
+  assert.ok(placed.test(twin), `in the same layer, right after, the fade kept: ${twin}`);
+});

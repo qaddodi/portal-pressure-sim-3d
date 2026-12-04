@@ -28,7 +28,7 @@ test('the vessel card draws the stent figure with its brackets and numbers, with
 
 test('the vessel card\'s actions are one row of equal columns with their icons attached, and its figure has its height from the first paint', () => {
   assert.match(plate, /\.ac-panel:has\(> \.tv\) \+ \.ac-as \{[^}]*grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\)/);
-  assert.match(plate, /\.tv \.tf-card \{[^}]*height: calc\(27px \+ 12\.264cqi\)/);
+  assert.match(plate, /\.tv \.tf-card \{[^}]*height: calc\(41px \+ 12\.264cqi\)/);
   assert.match(plate, /\.tv \{[^}]*container-type: inline-size/);
 });
 test('the reserved figure height is the card figure\'s own: 20 + hvH + 13 + 8 = 41 px + a hepatic vein\'s 13 mm at the width\'s scale', () => {
@@ -52,11 +52,11 @@ test('an open action card sheet keeps its height for the pill and the note, and 
   assert.doesNotMatch(readFileSync(new URL('../src/ui/surface/room.ts', import.meta.url), 'utf8'), /roomAbove\(/);
 });
 
-test('the bracket row eases the card figure\'s height and slides the picture with it, and the readings sit above it', () => {
-  assert.match(plate, /\.tv \.tf-card\[data-row="true"\] \{ height: calc\(41px \+ 12\.264cqi\); \}/);
-  assert.match(plate, /\.tv \.tf-card > \.tf-in \{ transform: translateY\(-14px\); transition: transform var\(--d-surface\)/);
-  assert.match(plate, /\.tv \.tf-card \{[^}]*transition: height var\(--d-surface\)/);
-  assert.match(panel, /data-row=\{open\}/);
+test('the bracket row has its room from the first paint: the card figure never changes height after it lands, and nothing in it slides (4 Dec M-13)', () => {
+  assert.doesNotMatch(plate, /\.tf-card\[data-row/);
+  assert.doesNotMatch(plate, /\.tf-card[^{]*\{[^}]*transition/);
+  assert.doesNotMatch(plate, /\.tf-in \{[^}]*transform/);
+  assert.doesNotMatch(panel, /tf-card" data-row/);
 });
 
 // The card's figure is drawn code that must run on a phone: render it at several widths, looks and states and judge the frames (words 12 px or more, inside the box, no NaN anywhere).

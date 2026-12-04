@@ -22,14 +22,23 @@ test('the slide, the height glide and the fade each have a transition on the sha
   assert.ok(rule('.fcm-list').includes('transition: height var(--d-small) var(--ease)'), 'the list glides between the two heights');
   assert.ok(rule('.fcm-pane').includes('transition: opacity var(--d-small) var(--ease)'));
   assert.ok(rule('.fcm-pane[inert]').includes('opacity: 0'), 'the pane waiting is faded, not hidden or removed');
-  assert.ok(!/\.fcm-(pane|track|list)[^{]*\{[^}]*(display: none|visibility: hidden)/.test(css), 'no pane is ever shown or hidden by display or visibility');
+  const moving = css.slice(0, css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .fcm-track'));
+  assert.ok(!/\.fcm-(pane|track|list)[^{]*\{[^}]*(display: none|visibility: hidden)/.test(moving), 'no pane is ever shown or hidden by display or visibility');
 });
 
-test('reduced motion stops the slide but keeps the cross-fade, so even then nothing pops', () => {
-  const m = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce) { .fcm-track'));
-  const block = m.slice(0, m.indexOf('}') + 1);
-  assert.ok(block.includes('.fcm-track { transition: transform 0s; }'), 'only the travel is cut (MOT-02: no `transition: none` under Reduce Motion)');
-  assert.ok(!block.includes('.fcm-pane'), 'the pane\'s opacity transition stays');
+test('reduced motion stops the slide but keeps the cross-fade, so even then nothing pops (4 Dec M-05: the track had jumped a whole pane)', async () => {
+  const at = css.indexOf('@media (prefers-reduced-motion: reduce) {\n  .fcm-track');
+  assert.ok(at > 0);
+  const block = css.slice(at, css.indexOf('\n}', at) + 2);
+  assert.ok(block.includes('.fcm-track, .fcm-track[data-sub] { transform: none; }'), 'the track stays home');
+  // the leaving pane fades out over the first half, then leaves the layout; the coming one appears at the half and fades in from 0
+  assert.ok(block.includes('.fcm-pane[inert] { display: none; transition: opacity calc(var(--d-small) / 2) var(--ease), display calc(var(--d-small) / 2) allow-discrete; }'));
+  assert.ok(block.includes('.fcm-pane { transition: opacity calc(var(--d-small) / 2) var(--ease) calc(var(--d-small) / 2), display calc(var(--d-small) / 2) allow-discrete calc(var(--d-small) / 2); }'));
+  assert.ok(block.includes('@starting-style { .fcm-pane:not([inert]) { opacity: 0; } }'));
+  // the build's Reduce Motion mirror keeps both the fade and the display step on the pane (scripts/reduce-mirror.mjs): neither is dropped
+  const { reducedList } = await import('../scripts/reduce-mirror.mjs');
+  const base = /\n\.fcm-pane \{[^}]*transition: ([^;]+);/.exec(css)![1]!;
+  assert.equal(reducedList('transition', base), 'opacity, display');
 });
 
 test('both panes are always drawn, so opening and Back are never a mount or an unmount', () => {

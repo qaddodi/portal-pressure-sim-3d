@@ -56,7 +56,7 @@ test('the step moves Treat by the panel shell\'s translate, which glides, never 
   assert.match(card, /const shell = usePanelShell\('treat', open, ref, true\);/, 'Treat is a panel of the shell');
   assert.match(card, /'--instr-occ': '0px', \.\.\.\(thumb \? stopVars\(stops\) : shell\.vars\)/, 'the shell\'s place and step, and 2D\'s own step at 0');
   assert.match(pcss, /translate: calc\(-1 \* var\(--pl-step, 0px\)\) 0 !important;/);
-  assert.match(pcss, /transition: transform var\(--pl-leave\) var\(--ease-arrive\), translate var\(--pl-leave\)/, 'the step glides');
+  assert.match(pcss, /transition: transform var\(--pl-leave\) var\(--ease-in\), translate var\(--pl-leave\) var\(--ease-arrive\)[\s\S]*transition: transform var\(--d-surface\) var\(--ease-arrive\), translate var\(--pl-leave\) var\(--ease-arrive\)/, 'the step glides, open and leaving');
   assert.match(readFileSync('src/ui/tests/TestsLayer.tsx', 'utf8'), /steppedPlace\(fitted\.place, step\)/);
   assert.match(readFileSync('src/ui/tests/tests.css', 'utf8'), /\.t-pos\[data-live="true"\]:not\(\[data-kind="sheet"\]\) \{ transition: transform/);
 });

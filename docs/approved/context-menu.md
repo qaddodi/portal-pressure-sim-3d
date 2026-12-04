@@ -63,7 +63,7 @@ Root: the rule "a chevron is only on a row SUBMENUS can open, with rows to show"
 
 ### Submenus never pop (his 2 Dec 2026: "submenus should always be a transition NEVER pop")
 The list and the submenu are two panes side by side on one track, both always in the page. Opening slides the track one pane left, Back slides it home (`--d-small`, `--ease-move`); the list glides to the
-height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade. Float and touch sheet
+height of the pane showing (`--d-small`, `--ease`); the pane waiting is `inert` and fades (opacity), so neither ever mounts or unmounts. Reduced motion stops the slide and keeps the cross-fade (4 Dec: the track stays home, the leaving pane fades out over the first half of `--d-small` and the coming one fades in over the second, one pane in its place at a time). Float and touch sheet
 are the same code (`ContextMenu.tsx`, `context-menu.css` `.fcm-track`, `.fcm-pane`). Every future submenu (an entry in `SUBMENUS`) gets it. Pinned by `tests/context-menu-submenu-motion.test.ts`. No entry added to `tests/pop-allow.json`.
 
 ### A switch is drawn, on and off (his 2 Dec 2026, 2:56 PM ET "off doesn't show", then 3:00 PM "Yeah switch is better")

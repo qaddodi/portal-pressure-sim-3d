@@ -11,7 +11,7 @@
 .t-pos[data-kind="sheet"] { --t-x: 0px; --t-y: var(--sheet-rise, 24px); --t-o: 0; }   /* (a phone's Tests sheet is the one phone-sheet motion: fade and a short rise, menu-motion.css) */
 .t-pos[data-kind="sheet"][data-thumb="true"] { --t-out: var(--d-small); }
 /* (a side card is a panel of the right column: the panel shell's one motion, in from the column's edge by --panel-in and out the same way over a panel's leave time, surface/panel.css) */
-.t-pos[data-kind="side"] { --t-x: var(--panel-in, 12px); --t-out: var(--d-small); }
+.t-pos[data-kind="side"] { --t-x: var(--panel-in, 12px); --t-out: var(--d-small); --t-in: var(--d-surface); }
 .t-pos[data-kind="side"][data-open="false"] .t-card { transition-timing-function: var(--ease-arrive); }
 #app .t-pos[data-kind="sheet"][data-thumb="true"] > .t-card.instrument-workspace.float-ui, .t-pos[data-kind="sheet"][data-thumb="true"] > .t-card { transition-timing-function: var(--sheet-ease, var(--ease-arrive)); }
 @media (prefers-reduced-motion: reduce) { .t-pos, .t-pos[data-kind="sheet"] { --t-x: 0px; --t-y: 0px; --t-o: 0; --t-out: var(--d-flip); } }
@@ -35,7 +35,7 @@
   max-height: none !important; translate: none !important; clip-path: none !important; animation: none; z-index: auto; display: flex; flex-direction: column; padding-bottom: var(--sheet-tail, 0px);
   transition: opacity var(--t-out) var(--ease-in), transform var(--t-out) var(--ease-in), visibility 0s linear var(--t-out);
 }
-#app .t-pos[data-open="true"] > .t-card.instrument-workspace.float-ui { transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), visibility 0s; }
+#app .t-pos[data-open="true"] > .t-card.instrument-workspace.float-ui { transition: opacity var(--t-in, var(--d-small)) var(--ease-arrive), transform var(--t-in, var(--d-small)) var(--ease-arrive), visibility 0s; }
 #app .t-pos[data-open="false"][data-swiped] > .t-card.instrument-workspace.float-ui { transition: none; }   /* (pulled shut: already out of sight, nothing to play) */
 .t-card .dock-body { flex: 1 1 auto; min-height: 0; }
 .t-card .dock-pane { flex-direction: column; }

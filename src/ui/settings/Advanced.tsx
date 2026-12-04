@@ -14,6 +14,7 @@ import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button } from '../surface/Button.tsx';
 import './advanced.css';
 import { Switch } from '../surface/Row.tsx';
+import { Fade } from '../fade.tsx';
 
 
 /** the word of an action row's button */
@@ -32,7 +33,8 @@ function Info({ text, open, onToggle }: { text: string; open: boolean; onToggle:
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></button>
   );
 }
-const InfoText = ({ text }: { text: string }) => <div className="ac-info"><div><p>{text}</p></div></div>;
+// (it opens and shuts as the one fade that gives its room back, fade.tsx; never mounted in one frame, 4 Dec M-06)
+const InfoText = ({ text, on }: { text: string; on: boolean }) => <Fade on={on} as="div" axis="y" className="ac-info"><p>{text}</p></Fade>;
 
 function Slider({ c }: { c: AdvSlider }) {
   useParamsTick((s) => s.tick);
@@ -50,7 +52,7 @@ function Slider({ c }: { c: AdvSlider }) {
           </span>
         </div>} />
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}
-      {c.info && info ? <InfoText text={c.info} /> : null}
+      {c.info ? <InfoText text={c.info} on={info} /> : null}
     </div>
   );
 }
@@ -67,7 +69,7 @@ function Toggle({ c }: { c: AdvControl }) {
         <span className="sw-host"><input type="checkbox" role="switch" aria-label={c.label} checked={on} onChange={(e) => { const val = e.target.checked; updateParams((q) => { advSet(c, q, val); return q; }, { label: advLabel(c, val) }); }} /><Switch on={on} /></span>
       </label>
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}
-      {c.info && info ? <InfoText text={c.info} /> : null}
+      {c.info ? <InfoText text={c.info} on={info} /> : null}
     </div>
   );
 }

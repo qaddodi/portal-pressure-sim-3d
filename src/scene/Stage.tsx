@@ -81,7 +81,7 @@ export function wireScene(): void {
   }, 0, { name: 'vessel data' }));
   unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
   unwire.push(clock.on('camera', (f) => {
-    const moved = cel.update(f.time);
+    const moved = cel.update(f.time, f.motionDt);
     // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
     clock.noteParts('camera', 'scene', partsSince(cel.systemMs, sceneLaps));
     if (moved) clock.invalidate(cel.ambientOnly ? 'scene-ambient' : 'scene', { ambient: cel.ambientOnly });

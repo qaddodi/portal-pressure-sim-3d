@@ -8,7 +8,7 @@ import { quietOf } from '../camera/quiet.ts';
 import { glowGate } from '../highlight.ts';
 import { lookOf } from '../focus-reveal/reveal.ts';
 import { VESSEL_LAYER } from '../compositor.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { smoothstep01, LOBULE_UNDER_FROM } from './shared.ts';
@@ -18,8 +18,9 @@ export const framePart = scenePart<CelScene>()({
   setSlideFocus(ids: readonly string[]): void { this.focusReveal.setAbout(ids); this.moving = true; },
   /** The ids of the frame's systems in the order they run (a test pins this list; ?perf and the audit name a lagging system by one of these). */
   get systemIds(): readonly string[] { return (this.systems ??= this.makeSystems()).map((s) => s.id); },
-  update(now: number): boolean {
-    const dt = this.lastNow < 0 ? 16 : Math.min(100, now - this.lastNow);
+  /** `motionDt`: the clock's frame motion (f.motionDt, the ONE stall rule); a hand-turned or twin update without it is held to the same MOTION_HITCH_MS (4 Dec M-09: it had its own 100 ms clamp). */
+  update(now: number, motionDt?: number): boolean {
+    const dt = motionDt ?? (this.lastNow < 0 ? 16 : Math.max(0, Math.min(MOTION_HITCH_MS, now - this.lastNow)));
     this.lastNow = now;
     this.shared.time.value = (now / 1000) % 1000;
     for (const e of this.eases) e.step(now);   // (the clock steps them in its tween phase; this is the same step at the same time, which changes nothing, and lets a hand-turned update(now) drive them)

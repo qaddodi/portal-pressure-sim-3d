@@ -51,14 +51,17 @@ test('a cancelled animation leaves nothing behind either, and a roll whose anima
   assert.equal(b.cur.style.opacity, '');
 });
 
-test('a second roll before the first ends leaves one old number and holds the new one; the first roll\'s end does not let it show early', () => {
+test('a second value before the first roll ends joins it (4 Dec M-07): one old number fading, the coming number takes the newest text, no restart and no flicker', () => {
   const { box, cur, r } = setup();
   roll(r, '4.6', '4.5');
-  const firstIn = cur.anims[0]!;
+  const firstIn = cur.anims[0]!, old = box.children.find((c) => c.className === 'lb-old')!;
   roll(r, '4.7', '4.6');
   assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 1);
+  assert.equal(cur.anims.length, 1, 'no second animation: the running one carries the newest text');
+  assert.equal(old.textContent, '4.5', 'the leaver is the first old number, never the half-arrived one at full opacity');
+  assert.equal(cur.textContent, '4.7');
   firstIn.onfinish!();
-  assert.equal(cur.style.opacity, '0', 'the first roll finishing does not reveal the second\'s number before its animation starts');
+  assert.equal(cur.style.opacity, '', 'the joined roll lands showing the newest number');
 });
 
 // ── a reading that flickers round a rounding boundary swaps in place and never rolls ──
@@ -80,12 +83,25 @@ test('a flicker 4.5 / 4.6 / 4.5 leaves exactly one number and no old one, howeve
   assert.equal(cur.style.opacity, '');
 });
 
-test('a flicker that comes while a real roll is running clears it: the old number is not left under the new one', () => {
+test('a flicker that comes while a real roll is running joins it: the old number fades out as it was going to, never cut in one frame, and the new text stands (4 Dec M-07)', () => {
   const { box, cur, r } = setup();
   showNumber(r, '5.6', '4.5');
-  assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 1);
+  const old = box.children.find((c) => c.className === 'lb-old')!;
   showNumber(r, '5.5', '5.6');
-  assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 0);
   assert.equal(cur.textContent, '5.5');
+  assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 1, 'still fading');
+  old.anims[0]!.onfinish!(); cur.anims[0]!.onfinish!();
+  assert.equal(box.children.filter((c) => c.className === 'lb-old').length, 0, 'and then gone');
   assert.equal(cur.style.opacity, '');
+});
+
+test('a card\'s Roll joins a value that comes mid-roll the same way: the leaver stays the first old number and the roll is not restarted (4 Dec M-07)', async () => {
+  const { rollNext } = await import('../src/ui/cards/roll-next.ts');
+  let s = { cur: '4.5', prev: null as string | null, n: 0 };
+  s = rollNext(s, '4.6');
+  assert.deepEqual(s, { cur: '4.6', prev: '4.5', n: 1 });
+  s = rollNext(s, '4.7');
+  assert.deepEqual(s, { cur: '4.7', prev: '4.5', n: 1 }, 'same n: neither span is remounted');
+  s = rollNext({ ...s, prev: null }, '4.8');
+  assert.deepEqual(s, { cur: '4.8', prev: '4.7', n: 2 }, 'once landed, the next change rolls again');
 });

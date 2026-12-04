@@ -148,12 +148,9 @@
   @media (hover: hover) { .info-i:hover { background: var(--hairline); } }
 }
 .info-open .info-i { color: var(--accent-ink); }
-/* The tap-opened explanation under a slider row eases open and shut. */
-.ac-info { display: grid; grid-template-rows: 0fr; overflow: hidden; opacity: 0; transition: opacity var(--d-small) var(--ease); grid-column: 1 / -1; }   /* (opens and shuts by transform: util.js foldInfo, fold-slide.js) */
-.ac-info > div { overflow: hidden; min-height: 0; }
+/* The tap-opened explanation under a slider row: the one fade that gives its room back (<Fade axis="y">, fade.css), so it eases open and shut, and under Reduce Motion it fades. */
+.ac-info { grid-column: 1 / -1; }
 .ac-info p { margin: 0; padding: 4px 0 2px; font-size: var(--t-cap); line-height: 1.4; color: var(--text-2); }
-.info-open > .ac-info { grid-template-rows: 1fr; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .ac-info { transition: none; } }
 .reset-btn { width: 18px; height: 18px; border: 0; background: transparent; padding: 0; cursor: pointer; color: var(--accent); display: grid; place-items: center; border-radius: var(--r-control); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .reset-btn :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .ctl.changed .reset-btn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
@@ -349,7 +346,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* A name is never cut with an ellipsis (its words would live only in a tooltip a finger cannot show, and a larger text size cut the desktop's too): a long one ("Chronic splanchnic vasodilation") takes a second line. */
 /* A phone's Why? is 334 px of room inside its padding, 126 px of it for the name at the full 132 px bar: the bar and the number take less. */
 /* (The sheen is a band of its own sliding by transform, the compositor's: no background position is animated.) */
-@keyframes shimmer { to { transform: translateX(-100%); } }
 
 .modal-back { position: fixed; inset: var(--modal-top, 0px) 0 var(--modal-kb, 0px) 0; z-index: var(--z-dialog); display: none; place-items: center; padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
 .modal-back.show { display: grid; animation: crossfade var(--d-small) var(--ease); }
