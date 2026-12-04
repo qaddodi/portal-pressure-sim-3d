@@ -13,6 +13,8 @@ export const probeName = (p, gate = '') => (gate ? p.byGate[gate] : p.name);   /
 // The trace is drawn as the scanner shows it, relative to the transducer: flow toward the probe
 // above the baseline. Hepatic veins and the IVC drain away from a subcostal or intercostal probe,
 // so their forward flow is below the baseline (away) and the a-wave reversal above it.
+// `short` is the vessel's one abbreviation (CHA, RPV, RHV…): the strip and foot name the vessel by it, and the Tests vessel menu shows it when the full name has no room
+// (vessel-groups.ts vesselLabel; Mohammad, 4 Dec: "When there is no space for the name of the vessel in the drop down selector it should use abbreviated name").
 export const PROBES = [
   { id: 'PV_TRUNK', short: 'MPV', kind: 'portal', normal: PROBE_NORMAL.PV_TRUNK },
   { id: 'PVH_R', short: 'RPV', kind: 'portal', normal: PROBE_NORMAL.PVH_R },
@@ -25,13 +27,13 @@ export const PROBES = [
   { id: 'MHV_IVC', short: 'MHV', kind: 'hepatic', normal: PROBE_NORMAL.MHV_IVC, away: true },
   { id: 'LHV_IVC', short: 'LHV', kind: 'hepatic', normal: PROBE_NORMAL.LHV_IVC, away: true },
   { id: 'IVCS_RA', short: 'IVC', kind: 'ivc', normal: PROBE_NORMAL.IVCS_RA, away: true },
-  { id: 'A_HEP', short: 'HA', kind: 'artery', normal: PROBE_NORMAL.A_HEP },
+  { id: 'A_HEP', short: 'CHA', kind: 'artery', normal: PROBE_NORMAL.A_HEP },
   { id: 'A_HR', short: 'RHA', kind: 'artery', normal: PROBE_NORMAL.A_HR },
   { id: 'A_HL', short: 'LHA', kind: 'artery', normal: PROBE_NORMAL.A_HL },
   { id: 'TIPS', short: 'TIPS', kind: 'tips', normal: PROBE_NORMAL.TIPS },
   { id: 'DIPS', short: 'DIPS', kind: 'tips', normal: PROBE_NORMAL.DIPS },
   { id: 'C1b', short: 'Varix C1', kind: 'collateral', normal: null },
-  { id: 'C3', short: 'Paraumb. C3', kind: 'collateral', normal: null },
+  { id: 'C3', short: 'PUV C3', kind: 'collateral', normal: null },
   { id: 'C2', short: 'Varix C2', kind: 'collateral', normal: null },   // (the EUS coils and glue slide reads the fundal varix's feeder, 10 Nov 2026; it falls to "No flow" when the model closes it)
 ];
 for (const p of PROBES) p.name = p.kind === 'tips' ? `${p.short} ${stentCourse(EDGES[EI[p.id]])}` : p.short;

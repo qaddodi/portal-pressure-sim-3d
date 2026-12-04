@@ -16,9 +16,9 @@
 
 /* ── 1 head (the Tests card only; a slide's card has none, DopplerPane): the vessel (its name and a chevron), the display (Seg), and two quiet tools ── */
 .dop .dop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex: none; min-width: 0; }
-/* the vessel: its menu (VesselMenu.tsx beside this sheet), its full name and a chevron, no box; a long name shortens before the display gives way */
+/* the vessel: its menu (VesselMenu.tsx beside this sheet), its full name and a chevron, no box; a name with no room is the vessel's abbreviation (CHA, RPV…), set whole, never cut or ellipsed (4 Dec) */
 .dop-head > .dop-vessel { flex: 0 1 auto; min-width: 0; max-width: 100%; justify-content: flex-start; text-align: left; font-size: var(--dop-read); }
-.dop-vessel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dop-vessel > span { flex: none; white-space: nowrap; }
 .dop-head > .dop-btns { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
 /* the display is the one raised control (surface/Seg.tsx) at today's width: the words at the caption step, the others in the third ink; its height is the Seg's (--hit), stated here for the tap-size reader */
 .dop-btns > .dop-modes { flex: none; }
