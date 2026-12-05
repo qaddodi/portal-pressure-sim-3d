@@ -57,7 +57,7 @@ export interface Item {
   /** A name never stands on vessels (owner, 25 Nov, after 2D's rule of 4 Nov: "when there is no room we shouldn't have labels covering the portal vein and structures completely"): no spot of a station's
    *  name, near or far, last resort or not, has a vessel line under it; where none is clear it gives way (it is left out and fades as names do), and a lower ranked name gives way for it first when
    *  that lets it in (see the yield passes in `solve`). The near ring had still taken a spot over the lines at a cost of 8 a line, whatever their number: on the phone "Right hepatic vein" stood over 113
-   *  line pieces of the hepatic vein knot, with strokes through "SMV" too. The reader's own choices (the picked vessel, what a slide names or shows), a stent's labels and the hepatic artery keep the old rule. */
+   *  line pieces of the hepatic vein knot, with strokes through "SMV" too. The reader's own choices (the picked vessel, what a slide names or shows), and a stent's labels keep the old rule; no station is exempt by its id (5 Dec). */
   offVessels?: boolean;
   /** A name whose figure fills the view with vessels (the lobule's net): a far spot with a vessel under it is allowed, at its line cost, before the name is given up, as 2D's lobule orders
    *  append the unclear spots after the clear ones (stage-label-solve.js `{ gap: near, leader: false }, { gap: far, leader: true }`). The Anatomy and Circuit "every far spot is clear" rule (5316a81e) does not apply to it. */
