@@ -233,7 +233,7 @@ export const CIRC_WIDTH_OF_GLSL = /* glsl */ `float circWidthOf(float d, float k
 
 /** The tie's pinch of a divided vein's stump: the share of its width the tie takes off, and the Gaussian's width (figure units). One source for the shader and divide.ts. */
 export const PINCH_K = 0.28, PINCH_W = 3.2;
-/** The stump of a divided vein as a share of the radius at arc `a` (units from the start), `R` the radius there. Reads: stump. Spliced exactly where it stood in vessels/shaders.ts. */
+/** The stump of a divided vein as a share of the radius at arc `a` (units from its cut end, stump.w), `R` the radius there. Reads: stump. Spliced exactly where it stood in vessels/shaders.ts. */
 export const STUMP_K_GLSL = /* glsl */ `float stumpK(float a, float R) {
   float q = clamp((a - stump.x) / max(R, 1e-3), 0.0, 1.0);
   float pq = (a - stump.y) / ${F(PINCH_W)};
@@ -340,7 +340,7 @@ export const PROCEDURE_MARKS_GLSL = /* glsl */ `  ${THREAD_GLSL}   // (a pale su
   // the tie on a divided vein's stump: a ligature of two fine turns a hair apart, leaning a little across the front of the vein (never a stripe round it), and the knot where the ends meet, in the one thread colour (THREAD, a pale suture, never orange)
   // with a faint dark edge. It lies on the pinch the tie makes (stumpK), and not past the vein's own outline.
   if (stump.z > 0.001 && circT < 0.001) {
-    float aF = vUv.x * len * vU, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
+    float aF = mix(vUv.x, 1.0 - vUv.x, stump.w) * len * vU, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int j = 0; j < 2; j++) {
       float dd = abs(aF - (stump.y + (float(j) - 0.5) * 1.5 + 0.3 * aa));
       tw = max(tw, threadCore(dd));
@@ -380,7 +380,7 @@ export const FADE_ALPHA_GLSL = /* glsl */ `  if (fadeMode > 2.5) {
     fa = mix(fa, mapFa, circT);
   }
   // the fade zone (a tip into its organ, a bed through the lobe, a vein into the cava): the tube keeps its full width and fades by opacity, body and outline together (vFade, 1 outside a fade zone: opaque)
-  if (stump.x > 0.0 && circShare < 0.001) fa *= step(stump.x, uv.x * len * vU);   // (the divided stretch is not there: body and outline)
+  if (stump.x > 0.0 && circShare < 0.001) fa *= step(stump.x, mix(uv.x, 1.0 - uv.x, stump.w) * len * vU);   // (the divided stretch at the cut end is not there: body and outline)
   if (cavaEnd.x > 0.0) fa *= mix(mix(1.0, cavaEnd.y, smoothstep(1.0 - cavaEnd.x, 1.0, uv.x)), 1.0, circT);`;
 
 /** How much of the picked vessel's line shows at `uv.x` along it (`vHi`): the highlight's own distance rule. Reads: hiOn, hiDir, hiOffset, hiAhead, hiBehind, hiEnds, hiFade, len. Spliced exactly where it stood in vessels/shaders.ts. */

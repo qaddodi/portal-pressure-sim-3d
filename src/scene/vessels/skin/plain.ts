@@ -37,9 +37,13 @@ export function partOf(plan: Pick<SkinPlan, 'junction' | 'cuts'> & { hidden?: re
 
 /** The fewest arms of a part that has a divided vein left out: the through run that is left, the vein's other half and the shunt that stands for the rest of it (the splenic vein into the Warren shunt: two arms). */
 export const LEAVE_MIN_ARMS = 2;
-/** The arms (indices) of the skin that LEAVE it when the growers `there` are in: the start of a divided vein whose shunt is one of them (types.ts `leaves`). */
+/** Whether an arm's divider is a vessel ELSEWHERE, no arm of this skin (the Warren shunt for the coronary vein's end at PVT_L): such an arm leaves whatever growers are there, while its vein is
+ *  divided. */
+export const leavesForOutside = (j: Pick<SkinJunction, 'arms'>, a: Pick<SkinJunction['arms'][number], 'leaves'>): boolean => !!a.leaves && !j.arms.some((x) => x.vesselId === a.leaves);
+/** The arms (indices) of the skin that LEAVE it when the growers `there` are in and the veins are divided: the cut end of a divided vein whose shunt is one of them, or whose shunt is no arm of
+ *  this skin (types.ts `leaves`). */
 export function leavingOf(j: Pick<SkinJunction, 'arms'>, there: readonly number[]): number[] {
-  return j.arms.map((a, i) => (a.leaves && there.some((g) => j.arms[g]?.vesselId === a.leaves) ? i : -1)).filter((i) => i >= 0);
+  return j.arms.map((a, i) => (a.leaves && (leavesForOutside(j, a) || there.some((g) => j.arms[g]?.vesselId === a.leaves)) ? i : -1)).filter((i) => i >= 0);
 }
 
 /** The plain trunk of a plan, or null when the plan has no growing arm or fewer than PLAIN_MIN_ARMS arms stay (then the tubes' own cut ends carry the weld: skin-set.ts). */
@@ -56,11 +60,12 @@ export function partSets(plan: Pick<SkinPlan, 'junction'>): number[][] {
 export const partKey = (there: readonly number[]): string => there.join('.');
 /** A part is the skin of the arms that stay with a set of growers there (`there`), and, when `leave`, without the divided vein's start that those growers cut (types.ts `leaves`): its key in a baked file and in the set's maps ends in `L`. */
 export interface PartSpec { key: string; there: number[]; leave: boolean }
-/** Every part a plan has: the proper sets of growers (as `partSets`), and for each set of growers (the whole set too) that holds the shunt of a divided vein, the same without that vein's start. */
+/** Every part a plan has: the proper sets of growers (as `partSets`), and for each set of growers (the whole set too, and none: a skin with no grower at all) with a divided vein's cut end that
+ *  leaves then, the same without it. */
 export function partSpecs(plan: Pick<SkinPlan, 'junction'>): PartSpec[] {
   const out: PartSpec[] = partSets(plan).map((there) => ({ key: partKey(there), there, leave: false }));
   const g = plan.junction.arms.map((a, i) => (a.grow ? i : -1)).filter((i) => i >= 0);
-  for (let m = 1; m < (1 << g.length); m++) {
+  for (let m = 0; m < (1 << g.length); m++) {
     const there = g.filter((_, k) => m & (1 << k));
     if (leavingOf(plan.junction, there).length) out.push({ key: `${partKey(there)}L`, there, leave: true });
   }

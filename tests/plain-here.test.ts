@@ -10,7 +10,7 @@ const fn = (): string => { const i = VESSEL_FS.indexOf('bool plainHere('); asser
 
 test('plainHere() names every reason the hull is legitimately wider than the circle', () => {
   const f = fn();
-  for (const r of ['circT', 'vHi', 'stump.x', 'dotted', 'inflate', 'nbrOn', 'cavaCut', 'vNbr.y', 'buryK', 'mate0', 'mate1', 'skinStartCut()', 'skinCut.y', 'skinHole.', 'skinHole2.']) assert.ok(f.includes(r), `plainHere() is missing: ${r}`);
+  for (const r of ['circT', 'vHi', 'stump.x', 'dotted', 'inflate', 'nbrOn', 'cavaCut', 'vNbr.y', 'buryK', 'mate0', 'mate1', 'skinStartCut()', 'skinEndCut()', 'skinHole.', 'skinHole2.']) assert.ok(f.includes(r), `plainHere() is missing: ${r}`);
   assert.ok(PLAIN_EDGE_PX >= 3.5, 'the end reach must cover the skin seam pad (1.5 px) and the 2 px of the plan');
 });
 

@@ -38,12 +38,12 @@ function built(divided: (s: string) => boolean): { scene: CelScene; set: SkinSet
 const done = (b: { scene: CelScene; was: boolean }) => { b.scene.dispose(); setSmoothJoins(b.was); };
 const show = (b: { scene: CelScene; set: SkinSet }, id: string, reveal = 1): void => { const o = b.scene.vesselObject(id) as VesselObject; o.group.visible = true; o.setReveal(reveal); o.setDotted(false); };
 
-test('the divided vein\'s start is an arm that LEAVES: SV_MID at SVD for S_DSR, PV_TRUNK_1 at CONF for S_PC, and no other arm of the figure does', () => {
+test('the divided vein\'s CUT END is an arm that LEAVES: SV_MID\'s start at SVD for S_DSR, PV_TRUNK_1\'s at CONF for S_PC, the coronary vein\'s far end at PVT_L for S_DSR, and no other arm of the figure does', () => {
   on(() => {
     const out: string[] = [];
     for (const j of findSkinJunctions()) for (const a of j.arms) if (a.leaves) out.push(`${j.node}:${a.vesselId}@${a.end}->${a.leaves}`);
-    assert.deepEqual(out.sort(), ['CONF:PV_TRUNK_1@0->S_PC', 'SVD:SV_MID@0->S_DSR']);
-    for (const [shunt, vein] of DIVIDED) assert.ok(out.some((o) => o.includes(`:${vein}@0->${shunt}`)), `${vein} leaves for ${shunt}`);
+    assert.deepEqual(out.sort(), ['CONF:PV_TRUNK_1@0->S_PC', 'PVT_L:LGV_CONF@1->S_DSR', 'SVD:SV_MID@0->S_DSR']);
+    for (const [shunt, vein, end] of DIVIDED) assert.ok(out.some((o) => o.includes(`:${vein}@${end}->${shunt}`)), `${vein} leaves for ${shunt} at its cut end`);
     // one leaver a junction: a part with the leaving arms out is then the same for any set of growers that holds the shunt
     for (const j of findSkinJunctions()) assert.ok(j.arms.filter((a) => a.leaves).length <= 1, j.node);
   });
@@ -141,7 +141,36 @@ test('the skin that is DRAWN follows the vein: with the shunt in and the vein di
   } finally { done(b); }
 });
 
-test('no arm of the skin that is drawn has a seam alpha of 0 while its tube is drawn: every shunt state, at SVD and CONF', () => {
+// The coronary vein a Warren shunt ties (Mohammad, 5 Dec: option A, "cut and tie"): it is cut at its FAR end, where it joins the portal trunk at PVT_L, a skin with no growing arm and a shunt that is no arm of it.
+// The same rule as the splenic vein's: while the vein is divided the skin drawn is the one without that arm (the trunk's two pieces alone), and the vein's tube keeps its own tied, round end.
+test('PVT_L follows the coronary vein: the whole junction while the Warren shunt is out, the trunk alone (part L) while it divides the vein, and the vein\'s end is its own', () => {
+  const flags: Record<string, boolean> = { S_DSR: false };
+  const b = built((s) => !!flags[s]);
+  try {
+    const key = skinKey(b.set.nodes, 'PVT_L')!, parts = b.set.partsOf(key);
+    assert.ok(!b.set.partFailed.some((m) => m.startsWith(`${key}:`)), `the part built (${b.set.partFailed.join('; ')})`);
+    assert.deepEqual([...parts.keys()], ['L'], 'one part: the skin without the coronary vein');
+    assert.deepEqual(b.set.armIdsOf(parts.get('L')!.draw), ['PV_TRUNK_1', 'PV_TRUNK'], 'the trunk\'s two pieces, through');
+    const lp = parts.get('L')!, ax = b.axes.get(lp.draw as SkinObject)!;
+    assert.equal(foldedTriangles(lp.mesh.position, lp.mesh.normal, lp.mesh.index).length, 0, 'no folded triangle');
+    assert.ok(ax[0]!.mate === 1 && ax[1]!.mate === 0, 'the trunk runs through: one capsule from seam to seam');
+    const welded = (): SkinObject => b.set.liveDraws().find((d) => (d as SkinObject).mesh.name === `skin:${key}`) as SkinObject;
+    const lgv = b.scene.vesselObject('LGV_CONF') as VesselObject;
+    b.set.sync();
+    assert.deepEqual(welded().weldOf!(), [-1, 0], 'not divided: the whole junction is drawn, every pixel');
+    assert.deepEqual((lp.draw as SkinObject).weldOf!(), [1, 0], 'and the part is not');
+    assert.equal(lgv.skinWeld(1), 1, 'the coronary vein\'s end is the skin\'s');
+    flags.S_DSR = true; b.set.sync();
+    assert.deepEqual(welded().weldOf!(), [1, 0], 'divided: the whole junction is not drawn');
+    assert.deepEqual((lp.draw as SkinObject).weldOf!(), [-1, 0], 'the trunk alone is');
+    assert.equal(lgv.skinWeld(1), 0, 'the coronary vein\'s cut end is its own (the tied, round stump)');
+    flags.S_DSR = false; b.set.sync();
+    assert.deepEqual(welded().weldOf!(), [-1, 0], 'and back, whole');
+    assert.equal(lgv.skinWeld(1), 1);
+  } finally { done(b); }
+});
+
+test('no arm of the skin that is drawn has a seam alpha of 0 while its tube is drawn: every shunt state, at SVD, CONF and PVT_L', () => {
   const flags: Record<string, boolean> = { S_DSR: true, S_PC: true };
   const b = built((s) => !!flags[s]);
   try {
@@ -150,14 +179,15 @@ test('no arm of the skin that is drawn has a seam alpha of 0 while its tube is d
       (b.scene.vesselObject('C2') as VesselObject).group.visible = false;
       for (const [id, on] of [['S_DSR', dsr], ['S_PC', pc]] as const) { const o = b.scene.vesselObject(id) as VesselObject; o.group.visible = on; o.setReveal(1); o.setDotted(false); }
       // the stump is cut where the divide says: the tube's own fade at the divided vein's start is 0 (arm-twins liveFadeAt), which the skin must never carry
-      for (const [shunt, vein] of DIVIDED) { const o = b.scene.vesselObject(vein) as VesselObject, on = shunt === 'S_DSR' ? dsr : pc; const [cut, tie, k] = stumpOf(shunt, vein, on && div ? 1 : 0, false); o.setStump(cut, tie, k); }
+      for (const [shunt, vein] of DIVIDED) { const o = b.scene.vesselObject(vein) as VesselObject, on = shunt === 'S_DSR' ? dsr : pc; const [cut, tie, k, end] = stumpOf(shunt, vein, on && div ? 1 : 0, false); o.setStump(cut, tie, k, end); }
       b.set.sync();
-      for (const node of ['SVD', 'CONF']) {
+      for (const node of ['SVD', 'CONF', 'PVT_L']) {
         const key = skinKey(b.set.nodes, node)!;   // (the skin the node is part of)
         const ids = new Set(b.set.liveDraws().filter((d) => (d as SkinObject).mesh.name === `skin:${key}`).flatMap((d) => b.set.armIdsOf(d)));
         const seams = b.set.seamsOf(ids);
         const parts = [...b.set.partsOf(key).values()].map((p) => p.draw as SkinObject), welded = b.set.liveDraws().find((d) => (d as SkinObject).mesh.name === `skin:${key}`) as SkinObject;
-        const inDraw = [welded, ...parts].find((d) => d.weldOf!()[0] === 1 && d.weldOf!()[1] > 0);
+        // (a skin with growers: the welded form in, +1 above 0; one with none (PVT_L): the one drawn whole, -1 at 0, or the welded skin untouched, 0)
+        const inDraw = [welded, ...parts].find((d) => (d.weldOf!()[0] === 1 && d.weldOf!()[1] > 0) || (d.weldOf!()[0] === -1 && d.weldOf!()[1] === 0) || d.weldOf!()[0] === 0);
         if (!inDraw) continue;
         for (const a of seams) if (membersOf(key).includes(a.node) && b.set.armIdsOf(inDraw).includes(a.vesselId)) assert.ok(a.fade > 0 || a.presence === 0, `${node} dsr ${dsr} pc ${pc} divided ${div}: ${a.vesselId} is an arm of the skin drawn and its seam alpha is ${a.fade}`);
       }
@@ -188,6 +218,15 @@ test('partOf / partSpecs: the leave part takes the leaving arms out and nothing 
   assert.equal(partOf(plan, [2], true)!.junction.node, 'N~with2~leave');
   const flat = { junction: { node: 'M', arms: [arm('A', false), arm('B', false), arm('G', true)] }, cuts: [] } as never as Parameters<typeof partOf>[0];
   assert.deepEqual(partSpecs(flat), []);
+  // a leaver whose shunt is NO arm of the skin (the coronary vein at PVT_L, cut by the Warren shunt elsewhere): it leaves with any set of growers, none too, so a skin with no grower has its one part, 'L'
+  const far = { junction: { node: 'P', arms: [arm('T1', false), arm('T2', false), arm('C', false, 'X')] }, cuts: [0, 1, 2].map((i) => ({ i })) } as never as Parameters<typeof partOf>[0];
+  assert.deepEqual(leavingOf(far.junction, []), [2]);
+  assert.deepEqual(partSpecs(far).map((p) => p.key), ['L']);
+  assert.deepEqual(partOf(far, [], true)!.keep, [0, 1]);
+  assert.equal(partOf(far, [], true)!.junction.node, 'P~plain~leave');
+  const farG = { junction: { node: 'Q', arms: [arm('T1', false), arm('T2', false), arm('C', false, 'X'), arm('G', true)] }, cuts: [0, 1, 2, 3].map((i) => ({ i })) } as never as Parameters<typeof partOf>[0];
+  assert.deepEqual(partSpecs(farG).map((p) => p.key), ['L', '3L'], 'with a grower: the leave part for none and for it');
+  assert.deepEqual(partOf(farG, [3], true)!.keep, [0, 1, 3]);
 });
 
 test('the stump lies inside the tube\'s own stretch: its round end and its tie end before the far skin\'s seam, so the skin\'s open ring is never the end (27 Nov: the tied-off splenic vein ended in a flat disc)', () => {
@@ -199,10 +238,12 @@ test('the stump lies inside the tube\'s own stretch: its round end and its tie e
   // the figure: the divided vein's far seam, where the skin takes the vein over, is past the fitted stump (the cap is one radius past the cut, the tie past the cap and the pinch)
   const b = built(() => false);
   try {
-    for (const [shunt, vein] of DIVIDED) {
+    for (const [shunt, vein, end] of DIVIDED) {
       const v = NETWORK_BY_ID.get(vein)!, R = v.radius * UNITS_PER_SCENE, d = divideOf(shunt, vein)!;
       let seam = Infinity;
-      for (const j of findSkinJunctions()) for (const a of j.arms) if (a.vesselId === vein && a.end === 1) { const m = b.set.skinOf(skinKey(b.set.nodes, j.node) ?? j.node); const k = m?.cuts.find((q) => q.vesselId === vein && q.end === 1); if (k) seam = k.u; }
+      // (the seam at the vein's OTHER end, in units from the cut end: a vein cut at its far end reads its start's seam from there)
+      const other = end ? 0 : 1;
+      for (const j of findSkinJunctions()) for (const a of j.arms) if (a.vesselId === vein && a.end === other) { const m = b.set.skinOf(skinKey(b.set.nodes, j.node) ?? j.node); const k = m?.cuts.find((q) => q.vesselId === vein && q.end === other); if (k) seam = end ? 1 - k.u : k.u; }
       const len = (b.scene.vesselObject(vein) as VesselObject).toon.uniforms.len!.value as number * UNITS_PER_SCENE;
       const [cut, tie] = Number.isFinite(seam) ? fitStump(d.cut, d.tie, seam * len) : [d.cut, d.tie];
       if (Number.isFinite(seam)) assert.ok(tie + PINCH_W <= seam * len + 1e-6, `${vein}: the tie's pinch ends at ${(tie + PINCH_W).toFixed(1)}, the skin's seam is at ${(seam * len).toFixed(1)}`);

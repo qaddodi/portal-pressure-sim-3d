@@ -63,7 +63,7 @@ uniform vec2 cavaEnd;    // a hepatic vein: the share of its length at the cava 
 uniform vec4 fadeLine;   // modes 3 and 4: a line across the figure, scene (x1, y1, x2, y2); fadeA is then (offset, -, alpha at the start, alpha at the end)
 uniform float fadeKeep;
 uniform vec3 mapFade;   // the Circuit's own fade of an artery's end: (from, to) along the map course, 1 in z if on (fades.ts MAP_ART_FADE); 0: none, the map holds every fade off
-uniform vec3 stump;   // a vein divided at surgery (2D divideLen / stumpPinch): x the divided stretch's length from its start (figure units, 0: whole), y where the tie pinches it (units from the start), z the pinch's share
+uniform vec4 stump;   // a vein divided at surgery (2D divideLen / stumpPinch): x the divided stretch's length from its cut end (figure units, 0: whole), y where the tie pinches it (units from the cut end), z the pinch's share, w the cut end (0 the start, 1 the far end)
 varying float vFade;
 varying float vCircShare;   // this vertex's own share of the change (the flow peel on its rank): the map's cut takes the tube's end away as THIS point lands, not as the whole change ends
 varying vec3 vNbr;
@@ -236,7 +236,8 @@ float circSwell() {
   wc = max(wc, circW.w * circPerPx);
   return 0.5 * wc * CIRC_MAPK / max(radius, 1e-6);
 }
-// The stump of a divided vein: the first stump.x of it is not drawn, its end is round (a quarter circle over one radius) and it narrows a little at its tie (stage-tubes.js tubeRadius stumpPinch: 1 - 0.2 exp(-((a - tie) / 5.5)^2)).
+// The stump of a divided vein: the stump.x of it at its cut end (stump.w: 0 the start, 1 the far end; every arc below is measured from that end) is not drawn, its end is round (a quarter
+// circle over one radius) and it narrows a little at its tie (stage-tubes.js tubeRadius stumpPinch: 1 - 0.2 exp(-((a - tie) / 5.5)^2)).
 float stumpK(float a, float R) {
   float q = clamp((a - stump.x) / max(R, 1e-3), 0.0, 1.0);
   float pq = (a - stump.y) / 3.2;
@@ -262,9 +263,10 @@ void main() {
   // smooth joins: where this vessel carries on into another, both ease to the mean of their two live widths over the same stretch the tube's own taper takes (tubes.ts factorAt: the first and
   // last 30 %), so the ring they share has one radius and no step or seam shows when the engine widens one of them and not the other (smooth-joins.ts joinSwell)
   if (mate0.x >= 0.0) {
-    float k0 = (1.0 - smoothstep(mateCut.x, mateCut.x + 0.3, uv.x)) * (1.0 - stump.z) * mateK.x;   // (a divided vein's cut start carries on into nothing: it eases to its own width as the cut opens)
+    // (a divided vein's cut end carries on into nothing: it eases to its own width as the cut opens)
+    float k0 = (1.0 - smoothstep(mateCut.x, mateCut.x + 0.3, uv.x)) * (1.0 - stump.z * (1.0 - stump.w)) * mateK.x;
     if (k0 > 0.0) swell += k0 * (0.5 * (swell + swellOf(mate0.x, mate0.y, mate0.z)) - swell); }
-  if (mate1.x >= 0.0) { float k1 = smoothstep(mateCut.y - 0.3, mateCut.y, uv.x) * mateK.y; if (k1 > 0.0) swell += k1 * (0.5 * (swell + swellOf(mate1.x, mate1.y, mate1.z)) - swell); }
+  if (mate1.x >= 0.0) { float k1 = smoothstep(mateCut.y - 0.3, mateCut.y, uv.x) * (1.0 - stump.z * stump.w) * mateK.y; if (k1 > 0.0) swell += k1 * (0.5 * (swell + swellOf(mate1.x, mate1.y, mate1.z)) - swell); }
   if (circShare > 0.0) swell = mix(swell, circSwell(), circShare);
   swell *= liveW;
   vCircShare = circShare;
@@ -273,7 +275,7 @@ void main() {
   vSkew = 0.0;
   // THE STUMP'S ROUND END: the cut and one radius past it narrow as a quarter circle (stumpK), from the rings the tube has there. A divided vein is built with rings a twelfth of the usual distance apart (shape.ts tubularOf), so the quarter circle has
   // a dozen of them. (Laying the stretch's rings over the cap along each ring's own tangent was tried: on the vein's bend every ring went off its path and the end was a skewed spike; Mohammad, 22 Nov: "tied off the portal vein looks bad")
-  if (stump.x > 0.0 && circShare < 0.001) swell *= stumpK(uv.x * len * vU, radius * swell * vU);
+  if (stump.x > 0.0 && circShare < 0.001) swell *= stumpK(mix(uv.x, 1.0 - uv.x, stump.w) * len * vU, radius * swell * vU);
   float fa = 1.0;
   // the Circuit lets an artery's end go the same way (mapFade: from, to along the map course, on): it eases to nothing before it reaches the lane tip, never a blunt end; every other fade is off on the map
   float mapFa = mapFade.z > 0.5 ? 1.0 - smoothstep(mapFade.x, mapFade.y, uv.x) : 1.0;
@@ -296,7 +298,7 @@ void main() {
     fa = mix(fa, mapFa, circT);
   }
   // the fade zone (a tip into its organ, a bed through the lobe, a vein into the cava): the tube keeps its full width and fades by opacity, body and outline together (vFade, 1 outside a fade zone: opaque)
-  if (stump.x > 0.0 && circShare < 0.001) fa *= step(stump.x, uv.x * len * vU);   // (the divided stretch is not there: body and outline)
+  if (stump.x > 0.0 && circShare < 0.001) fa *= step(stump.x, mix(uv.x, 1.0 - uv.x, stump.w) * len * vU);   // (the divided stretch at the cut end is not there: body and outline)
   if (cavaEnd.x > 0.0) fa *= mix(mix(1.0, cavaEnd.y, smoothstep(1.0 - cavaEnd.x, 1.0, uv.x)), 1.0, circT);
   fa *= 1.0 - tipK;   // (a fan's free tip eases to transparent: body and outline together)
   vFade = fa;

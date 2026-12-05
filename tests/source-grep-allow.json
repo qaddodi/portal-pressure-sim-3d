@@ -379,7 +379,7 @@
   "tests/step-markers.test.ts": 15,
   "tests/stiffness-context-everywhere.test.ts": 10,
   "tests/strands.test.ts": 1,
-  "tests/stump-cap.test.ts": 10,
+  "tests/stump-cap.test.ts": 8,
   "tests/suture.test.ts": 13,
   "tests/swipe-keeps.test.ts": 2,
   "tests/swipe-own.test.ts": 11,
