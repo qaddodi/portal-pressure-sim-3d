@@ -81,10 +81,11 @@ export async function stage(id: string): Promise<StageResult> {
         const { startTalk } = await import('../ui/shell/talk.ts');
         const { talkId } = await import('../state/deck.ts');
         const { useUi } = await import('../ui/ui-store.ts');
-        const deck = 'variceal-bleed';
+        // (Circuit 4: a words card and a chart card over the Circuit, all still. Variceal bleed 13 bled and beat on every picture: 2 % of the screen moved between two takes)
+        const deck = 'circuit';
         startTalk(deck, 0);
         await until(() => talkId() === deck && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]'), 120000);
-        note = (await standAt(deck, 13, () => false)) ?? '';
+        note = (await standAt(deck, 3, () => false)) ?? '';
         k = deckKit;
         break;
       }
