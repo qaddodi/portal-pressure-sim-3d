@@ -1294,7 +1294,8 @@ export class Lobule3D {
   private strandTimesTexture(img: Pic | HTMLCanvasElement): Texture {
     const isCanvas = typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement;
     // (the worker's times are bytes, already in the GPU's row order: a DataTexture, sent in bands like the plate, materials/warm.ts)
-    const t = isCanvas ? new CanvasTexture(img) : hasBytes(img as Pic) ? bytesTexture(img as Pic) : new Texture(img);
+    const bytes = !isCanvas && hasBytes(img as Pic), t = isCanvas ? new CanvasTexture(img) : bytes ? bytesTexture(img as Pic) : new Texture(img);
+    if (bytes) layIn(t, img as Pic);
     t.name = 'lobule strand times'; t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
     return t;
   }

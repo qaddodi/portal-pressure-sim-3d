@@ -155,12 +155,13 @@ test('no repaint: easing the model from healthy to cirrhosis 100 % and fibrosis,
   const a = l3 as unknown as { plates: unknown; grow: number[] };
   a.plates = { available: true, ask: () => { asked++; }, dispose() {} };
   const before = l3.paints, realNow = performance.now.bind(performance); let fake = realNow(), t = 1000;
-  performance.now = () => (fake += 16);
-  const run = (n: number) => { for (let i = 0; i < n; i++) { t += 16; flat.update(t); l3.update(true, 0, t, 1, false); } };
+  // (the clock moves a frame's 16 ms each frame, however often a frame reads it: the lobule's update reads it for every part it times, parts/frame.ts names them in ?perf)
+  performance.now = () => fake;
+  const run = (n: number) => { for (let i = 0; i < n; i++) { t += 16; fake += 16; flat.update(t); l3.update(true, 0, t, 1, false); } };
   try {
     run(10);
     flat.setModel(model({ s: 1, septU: 1, fibPre: 1, fibPost: 1 }));
-    run(6);   // (a test frame reads the fake clock three times: about 48 ms of it: 6 frames are 0.3 s, a whole change takes 0.6)
+    run(6);   // (6 frames are about 0.1 s; a whole change takes 0.6)
     const mid = [...a.grow];
     assert.ok(mid.every((v) => v > 0 && v < 1), `growing, not jumped (${mid.map((v) => v.toFixed(2))})`);
     run(200);

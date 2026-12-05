@@ -78,3 +78,10 @@ test('a byte picture is laid in a texture of bytes: its levels are its mipmaps i
   lob.retire(again);
   assert.notEqual(lob.newPlateTexture('lobule strands', new FakeBitmap(4096, 2048)), t);
 });
+
+test('the strands\' arrival times from the worker are bytes laid in as they came: no levels, a linear filter, the picture as the image', () => {
+  const p = { ...bytePic(2048, 2048), levels: null };
+  const t = (lob as unknown as { strandTimesTexture(p: unknown): Tex & { isDataTexture?: boolean } }).strandTimesTexture(p);
+  assert.equal(t.isDataTexture, true); assert.equal(t.image, p); assert.equal(t.mipmaps.length, 0);
+  assert.equal(t.generateMipmaps, false); assert.equal(t.flipY, false); assert.equal(t.version > 0, true);
+});
