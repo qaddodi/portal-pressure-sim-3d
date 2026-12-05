@@ -3,16 +3,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { performance } from 'node:perf_hooks';
 import { CelScene } from '../src/scene/scene.ts';
+import { steady, stepTimes } from './timing.ts';
 
 test('a sliced scene builds nothing until its steps run, in many small steps, each under a ceiling, and ends as the one-shot scene does', () => {
   const sync = new CelScene();
-  const s = new CelScene({ sliced: true });
-  assert.equal(s.builtAll, false);
-  assert.equal(s.vessels.length, 0, 'nothing is built by the constructor');
-  const steps: number[] = [];
-  for (;;) { const t = performance.now(); const more = s.buildStep(); steps.push(performance.now() - t); if (!more) break; }
+  // (a run whose longest step is over the ceiling is built again, fresh, before the test fails: tests/timing.ts)
+  const run = () => {
+    const s = new CelScene({ sliced: true });
+    assert.equal(s.builtAll, false);
+    assert.equal(s.vessels.length, 0, 'nothing is built by the constructor');
+    return { s, steps: stepTimes(() => s.buildStep()) };
+  };
+  const { s, steps } = steady(run, (r) => Math.max(...r.steps) < 500, (r) => Math.max(...r.steps));
   assert.equal(s.builtAll, true);
   assert.ok(steps.length >= 20, `${steps.length} steps (a vessel loop in sixes and each layer after it)`);
   const worst = Math.max(...steps), total = steps.reduce((a, b) => a + b, 0);

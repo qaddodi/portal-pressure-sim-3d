@@ -305,7 +305,7 @@
  "src/scene/vessels/centreline.ts": 3,
  "src/scene/vessels/coil.ts": 19,
  "src/scene/vessels/debug-view.ts": 4,
- "src/scene/vessels/divide.ts": 2,
+ "src/scene/vessels/divide.ts": 1,
  "src/scene/vessels/fade-alpha.ts": 1,
  "src/scene/vessels/fades.ts": 31,
  "src/scene/vessels/feeder-fan.ts": 6,
