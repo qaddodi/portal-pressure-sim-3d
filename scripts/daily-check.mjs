@@ -88,7 +88,7 @@ async function capture(dir, url, only, devices, looks) {
           try { await open(); r = await stage(); r.note = [r.note, 'taken after the page was opened again'].filter(Boolean).join('; '); }
           catch (e2) { r = { ok: false, moving: '', note: String(e2).split('\n')[0].slice(0, 200) }; }
         }
-        await p.screenshot({ path: `${dir}/${id}.png` });
+        try { await p.screenshot({ path: `${dir}/${id}.png` }); } catch (e) { r = { ...r, ok: false, note: [r.note, `no picture: ${String(e).split('\n')[0].slice(0, 160)}`].filter(Boolean).join('; ') }; }
         notes[id] = { ...r, secs: Math.round((Date.now() - t1) / 100) / 10, errors: errs.splice(0) };
         console.log(`${id}: ${r.ok ? 'ok' : 'NOT STILL'} ${notes[id].secs} s${r.note ? ` (${r.note})` : ''}${r.moving ? ` [moving: ${r.moving}]` : ''}`);
       }
@@ -135,6 +135,7 @@ function sheet(run, rows) {
 
 function summary(run, dir) {
   const c = run.comparison, lines = [`# Daily pictures, ${run.date}`, '', `Build ${run.build?.commit ?? '?'}, taken ${run.eastern ?? ''}.`, ''];
+  if (run.build?.changedTo) lines.push(`A new build (${run.build.changedTo}) was deployed during the run: pictures taken after it may be of that build or of a page that lost its parts. Treat changes with care.`, '');
   if (!c.against) lines.push(`No approved set yet. All ${c.of} pictures are the baseline to approve: \`node scripts/daily-check.mjs approve ${run.date}\`.`);
   else if (!c.changed.length && !c.new.length) lines.push(`Nothing changed since the set approved on ${c.against.date} (build ${c.against.commit}).`);
   else {
@@ -164,7 +165,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const build = buildInfo(url);
     console.log(`daily pictures: ${url} build ${build.commit ?? '?'} into ${dir}`);
     const notes = await capture(dir, url, only, devices, looks);
-    const done = new Date();
+    const done = new Date(), after = buildInfo(url);
+    // (a deploy that lands during the run swaps the page's files: the pictures after it may be of the new build, or of a page whose parts failed to load)
+    if (after.commit && build.commit && after.commit !== build.commit) build.changedTo = after.commit;
     writeFileSync(`${dir}/run.json`, JSON.stringify({ date, url, build, startedAt: now.toISOString(), endedAt: done.toISOString(), eastern: eastern(now), minutes: Math.round((done - now) / 6000) / 10, notes }, null, 1));
     compare(date);
     console.log(readFileSync(`${dir}/SUMMARY.md`, 'utf8'));
