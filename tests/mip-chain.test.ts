@@ -21,7 +21,7 @@ const reference = (src: Uint8Array, w: number, h: number): { w: number; h: numbe
 test('every level is the plain 2 x 2 mean of the one above, to 1 x 1, for the plate\'s shape and the strands\'', () => {
   for (const [w, h] of [[64, 64], [128, 64], [16, 4], [8, 1], [1, 8]] as const) {
     const d0 = rnd(w * h * 4, w * 31 + h), chain = mipChain(d0, w, h);
-    let src = d0, sw = w, sh = h, n = 0;
+    let src: Uint8Array = d0, sw: number = w, sh: number = h, n = 0;
     while (sw > 1 || sh > 1) {
       const want = reference(src, sw, sh), got = chain[n]!;
       assert.equal(got.w, want.w); assert.equal(got.h, want.h);

@@ -100,8 +100,9 @@ test('the Lobule paints ahead only at rest, keeps no stale picture, lets go with
   // only when nothing wants the worker or the picture
   for (const c of ['!this.group.visible', '!this.plateWas', 'this.plateReady', 'this.crossing', '!this.strTimes', '!this.lines', 'this.plates.aheadBusy', 'clock.moving > 0']) has(lob, c, c);
   // a click takes a picture painted ahead (asked as the worker would be, then laid in as its answer), and a stale one is dropped
-  has(lob, 'this.ahead.dropStale(base);');
-  has(lob, 'this.ahead.take(aheadKey(base, zones, stain, strandWant))');
+  has(lob, 'noteDropped(this.ahead.dropStale(base));');
+  has(lob, 'this.ahead.take(akey)');
+  has(lob, 'const akey = stain ? aheadKey(base, zones, stain, strandWant) : \'\';');
   has(lob, "markSwitch('painted', true);");
   // the state moving on while a stain is painted: it is closed
   has(lob, 'aheadBase(plateKey(cur.s, look), cur.zones) !== base) { bmp.close(); extra?.strands?.close(); return; }');
