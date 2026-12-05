@@ -467,7 +467,7 @@ let paceOff: (() => void) | null = null;
 export function bindAheadRenderer(gl: TextureRenderer | null): void {
   aheadGl = gl;
   paceOff?.(); paceOff = null;
-  if (gl) paceOff = clock.on('engine', (f) => uploadPace.begin(f.frame, f.time, f.pace), -1e6, { name: 'upload-pace' });
+  if (gl) paceOff = clock.on('engine', (f) => uploadPace.begin(f.frame, f.time, f.pace, f.prevMs), -1e6, { name: 'upload-pace' });
 }
 /**
  * Sends these textures to the GPU a step at a time (a band of a large byte picture, or one small picture, a step); the caller takes a frame's share of steps (lobule3d.ts stepUpload) and
@@ -488,8 +488,12 @@ export function sendAhead(ts: readonly Texture[]): TextureUploader | null {
 // without a stall. Every picture sent ahead in a frame draws on the one share.
 /** The share a page starts with, its floor and its ceiling (bytes a frame). */
 export const PACE_START_BYTES = 2 << 20, PACE_MIN_BYTES = 1 << 18, PACE_MAX_BYTES = 32 << 20;
-/** A gap after a frame that sent (ms, beyond the clock's own cadence): over SLOW the share is cut to the rate shown, under FAST it may grow; TARGET is what a frame's sending may cost the GPU. */
-export const PACE_SLOW_MS = 34, PACE_FAST_MS = 24, PACE_TARGET_MS = 12;
+/**
+ * The wait after a frame that sent (ms: its gap to the next, less the frame's own work and the cadence the clock chose itself): over SLOW the share is cut to the rate shown, under FAST
+ * (the next display tick) it may grow; TARGET is what a frame's sending may cost the GPU. The frame's own work is not the GPU's: iPhone ?perf at e405279b, a painted-ahead H&E waited
+ * 414 ms for its fade (the others 85 to 160) after the share was cut for a gap that was the frame's own labels.
+ */
+export const PACE_SLOW_MS = 30, PACE_FAST_MS = 17, PACE_TARGET_MS = 12;
 export class UploadPace {
   /** The bytes a frame may send now. */
   share = PACE_START_BYTES;
@@ -497,11 +501,14 @@ export class UploadPace {
   private at = 0;
   private sent = 0;
   private spent = 0;
-  /** A frame begins (its number, its start and the gap the clock chose itself, FrameInfo): the frame before's sending is judged by the gap to this one, when this one is the next. */
-  begin(frame: number, at: number, pace = 0): void {
+  /**
+   * A frame begins (its number, its start, the gap the clock chose itself and the frame before's own work, FrameInfo): the frame before's sending is judged by the wait between its
+   * work and this frame, when this one is the next.
+   */
+  begin(frame: number, at: number, pace = 0, prevWork = 0): void {
     if (frame === this.frame) return;
     if (this.sent > 0 && frame === this.frame + 1) {
-      const gap = Math.max(0, at - this.at - pace);
+      const gap = Math.max(0, at - this.at - pace - prevWork);
       if (gap > PACE_SLOW_MS) this.share = Math.min(PACE_MAX_BYTES, Math.max(PACE_MIN_BYTES, Math.round(this.sent * PACE_TARGET_MS / gap)));
       else if (gap < PACE_FAST_MS && this.sent >= this.share * 0.75) this.share = Math.min(PACE_MAX_BYTES, Math.round(this.share * 1.5));
     }

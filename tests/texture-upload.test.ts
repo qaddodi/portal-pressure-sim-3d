@@ -209,6 +209,10 @@ test('the frame\'s share of bytes follows the gap after a frame that sent: cut t
   const was2 = p.share; p.spend(1); p.begin(4, 452); assert.equal(p.share, was2);
   // (the clock's own cadence, ambient frames 42 ms apart, is no slowness)
   const was3 = p.share; p.spend(p.left); p.begin(5, 494, 42); assert.equal(p.share, Math.round(was3 * 1.5));
+  // (a frame's own work is not the GPU's: a 60 ms gap after 52 ms of labels in the frame that sent, iPhone ?perf at e405279b, cut the share and an H&E waited 414 ms)
+  const was5 = p.share; p.spend(p.left); p.begin(6, 494 + 60, 0, 52); assert.equal(p.share, Math.round(was5 * 1.5), 'the wait after its work was a display tick');
+  p.spend(p.left); p.begin(7, 554 + 120, 0, 52); assert.ok(p.share < was5, 'a long wait after the work still cuts it');
+  p.share = was5;
   // (a frame that is not the next one: the gap is the page resting, not the GPU)
   const was4 = p.share; p.spend(p.left); p.begin(9, 5000); assert.equal(p.share, was4);
   // (once the sending is over, the next gap is not judged)
