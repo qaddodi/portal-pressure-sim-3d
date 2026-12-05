@@ -766,7 +766,7 @@ export class LabelController {
       // (a name nobody asked for never stands on a vessel, `offVessels`; a stent's labels stand with the stent a procedure put in, as the reader's own choice, and keep the old rule)
       items.push({
         id: m.id, ax: a.x, ay: a.y, au: m.station.u0, path: path.length ? path : undefined, ...(m.station.rests ? { rests: m.station.rests } : {}), ...(m.station.kind !== 'organ' ? { pad: LS.PAD } : {}), forms: m.optional ? m.forms.slice(0, 1) : m.forms,
-        pri: picked ? 300 : isNamed ? 100 + (m.pri ?? m.station.pri) : m.optional ? 1 : m.pri ?? m.station.pri, must: !!picked || isNamed || !!m.must || this.state.shown.has(m.station.id), ...(m.optional ? { optional: true } : {}), ...(!m.stent && !picked && !isNamed && !this.state.shown.has(m.station.id) && m.station.id !== 'HA' ? { offVessels: true } : {}), dirs: m.station.dirs, region: m.station.kind === 'organ', vw,
+        pri: picked ? 300 : isNamed ? 100 + (m.pri ?? m.station.pri) : m.optional ? 1 : m.pri ?? m.station.pri, must: !!picked || isNamed || !!m.must || this.state.shown.has(m.station.id), ...(m.optional ? { optional: true } : {}), ...(!m.stent && !picked && !isNamed && !this.state.shown.has(m.station.id) ? { offVessels: true } : {}), dirs: m.station.dirs, region: m.station.kind === 'organ', vw,
         ...(organ && s0 ? { spots: spotOffsets(m.station.name, m.station.at2d!, to), onOther: (b: Box) => onOtherOrgan(m.station.name, s0, b), otherShare: (b: Box) => shareOnOther(m.station.name, s0, b) } : {}),
       });
       // (the heart's name steps beside the heart when its veins cross every spot on it: organ-screen.ts STEPS_BESIDE)

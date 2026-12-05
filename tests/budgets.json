@@ -24,7 +24,7 @@
   "tests/hv-junction-smooth.test.ts": { "MERGE_MAX_DEG": 60 },
   "tests/hv-ostia.test.ts": { "TRUNK_MAX_R": 3.5 },
   "tests/labels-asked-drawn.test.ts": { "CROWDED_MAX": 9 },
-  "tests/labels-everywhere.test.ts": { "ASKED_ON_VESSEL_MAX": 61, "ORGAN_ON_VESSEL_PER_SLIDE": 0 },
+  "tests/labels-everywhere.test.ts": { "ASKED_ON_VESSEL_MAX": 57, "ORGAN_ON_VESSEL_PER_SLIDE": 0 },
   "tests/labels-leaders-last-resort.test.ts": { "CROSSED_MAX": 0 },
   "tests/lobule-labels-near-subject.test.ts": { "LEAD_MAX": { "cv": 110, "sin": 110, "default": 140 } },
   "tests/micro-step-budget.test.ts": { "STEP_CEILING_MS": 30 },

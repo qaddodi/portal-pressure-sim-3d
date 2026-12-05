@@ -151,14 +151,38 @@ export function treePlace(tree: Node, boxes: Map<string, Box>, heights: Map<stri
 export function mapPlace(tree: Node, W: number, k = 1, oy = 0, wordsOf: (id: string) => string[] | null = () => null, tight = false) {
   const { at, n, maxd } = slots(tree), pad = W < 330 ? 34 : 38, nodes = new Map<string, { x: number; y: number; words: string[] | null }>(), paths = new Map<string, number[]>();
   const unit = tight && k === 1 ? 50 : maxd >= 3 && k === 1 ? 56 : MAP_UNIT;
-  const X = (id: string) => (n > 1 ? pad + ((at.get(id)!.x - 0.5) / (n - 1)) * (W - 2 * pad) : W / 2), Y = (id: string) => oy + 12 + at.get(id)!.d * unit;
-  for (const { n: node } of flat(tree)) nodes.set(node.id, { x: X(node.id), y: Y(node.id), words: wordsOf(node.id) });
+  const X = (id: string) => (n > 1 ? pad + ((at.get(id)!.x - 0.5) / (n - 1)) * (W - 2 * pad) : W / 2);
+  // Each node's short words keep to the room between it and its neighbours of the same row, as mapPlaceWords' do: a line wider than that room breaks between its words, and
+  // a row with more lines stands that much taller (root-cause audit 5 Dec 2026: on a 280 to 300 px card "Repeat LSM" stood on "Model or" and on "Repeat", First visit).
+  const all = flat(tree), byDepth = new Map<number, string[]>(), extra: number[] = [];
+  for (const { n: nd, d } of all) byDepth.set(d, [...(byDepth.get(d) || []), nd.id]);
+  const fits = (s: string, room: number) => textWidth(s, { weight: 600, size: 12 * k }) <= room;
+  const linesIn = (words: string[] | null, room: number): string[] | null => {
+    if (!words) return null;
+    const out: string[] = [];
+    for (const ln of words) {
+      if (fits(ln, room)) { out.push(ln); continue; }
+      let cur = '';
+      for (const wd of ln.split(' ')) { const t = cur ? `${cur} ${wd}` : wd; if (cur && !fits(t, room)) { out.push(cur); cur = wd; } else cur = t; }
+      if (cur) out.push(cur);
+    }
+    return out;
+  };
+  for (const { n: node, d } of all) {
+    const x = X(node.id), room = Math.min(...byDepth.get(d)!.filter((id) => id !== node.id).map((id) => Math.abs(X(id) - x)), 170) - 6;
+    const words = linesIn(wordsOf(node.id), room), base = wordsOf(node.id)?.length ?? 0;
+    nodes.set(node.id, { x, y: 0, words });
+    extra[d] = Math.max(extra[d] ?? 0, (words?.length ?? 0) - base);
+  }
+  let yAt = oy + 12; const rowY: number[] = [];
+  for (let d = 0; d <= maxd; d++) { rowY[d] = yAt; yAt += unit + (extra[d] ?? 0) * 12.5 * k; }
+  for (const { n: node, d } of all) nodes.get(node.id)!.y = rowY[d]!;
   for (const e of edgesOf(tree)) {
     const a = nodes.get(e.from)!, b = nodes.get(e.to)!;
     const y0 = a.y + (a.words ? (8 + a.words.length * 12.5) * k : 0);
     paths.set(e.to, [a.x, y0, a.x, y0 + 12, b.x, y0 + 12, b.x, b.y]);
   }
-  return { nodes, paths, H: 12 + maxd * unit + 44 * k };
+  return { nodes, paths, H: 12 + (rowY[maxd]! - (oy + 12)) + 44 * k + (extra[maxd] ?? 0) * 12.5 * k };
 }
 
 /** The small map with each node's real words under its dot (owner, 30 Nov 2026, V2 of the path-card variations: docs/approved/path-card.md). A condition says its own words, an end-point its action,
