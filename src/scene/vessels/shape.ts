@@ -82,7 +82,7 @@ export const strandOpen = (i: number, n: number, spr: number): number => {
 const strandLive = (banded: boolean, open: number, i: number, bands: number, cord = BANDED_CORD): number => (banded ? Math.max(cord, Math.min(1, Math.max(0, i + 1 - bands)) * open) : 1);
 /** whether a vessel beads (varix-bead.js BEAD_SITE): its strands do, and the gastrorenal shunt itself does */
 export const beadsOn = (id: string): boolean => !!(BEAD_SITE as Record<string, string>)[id];
-import { type AlongTaper, type Buried, type Course, type DenseRings, radiusAtU, ringsForBends, sewnAt, tubularFor } from './tubes.ts';
+import { type AlongTaper, type Buried, type Course, type DenseRings, MAX_TRUNK_RING_TURN_DEG, radiusAtU, ringsForBends, sewnAt, tubularFor } from './tubes.ts';
 import { hostOf, piecesOf } from '../anatomy/whole-pieces.ts';
 
 export interface ShapeState { wig: number; spr: number; /** how far the varix's pressure has thickened its strands, 0 to 1 (varixPressRamp, eased) */ prs: number; /** how far the collaterals are recruited, 0 to 1 (the cavernoma's channels grow with it) */ rec: number; /** the varix's beading, 0 to 0.35 (varix-bead.js) */ bead: number; /** the bands on the esophageal varices, eased (band-ease.js) */ bands: number; /** strands drawn (a closed, dotted collateral has none) */ strandsOn: boolean; /** a feeder group's 0 to 1 live share */ live: number; /** the stretch at each end (share of the course, from its start and from its end) that stays as at rest, because a junction skin stands on it: coil.ts `pinCourse`; absent: none */ pin?: Pin }
@@ -521,15 +521,16 @@ export function tubularOf(v: NetVessel, minFirst = 0): number[] {
 /**
  * The rings the body tubes of a vessel are built with (the scene, shape-track.ts, the Circuit's map): `tubularOf`, and more on a strand.
  * A tight bend of a strand gets the rings that round it (tubes.ts ringsForBends), and a beaded one BEAD_RINGS to each bead
- * (a bead had 4 to 6 rings and its flank stood in one: tests/catheter-ring-turns.test.ts). The trunk keeps its count: a junction skin is meshed on it.
+ * (a bead had 4 to 6 rings and its flank stood in one: tests/catheter-ring-turns.test.ts). The trunk keeps its count, as a junction skin is meshed on it, unless a bend of it
+ * would show a corner (tubes.ts MAX_TRUNK_RING_TURN_DEG).
  * A skin's strand arms (braid-arm.ts) keep `tubularOf`'s counts, as a ring count that moves a skin is a skin that no longer welds.
  */
 export function bodyTubularOf(v: NetVessel, minFirst = 0): number[] {
   const base = tubularOf(v, minFirst);
-  if (base.length < 2) return base;
-  const rest = coursesOf(v, REST), beaded = beadsOn(v.id) ? coursesOf(v, { ...REST, bead: BEAD_MAX }) : null;
+  const rest = coursesOf(v, REST), beaded = base.length > 1 && beadsOn(v.id) ? coursesOf(v, { ...REST, bead: BEAD_MAX }) : null;
   return base.map((n, i) => {
-    if (i === 0) return n;
+    // (the trunk: its own count, unless a bend would show a corner, MAX_TRUNK_RING_TURN_DEG)
+    if (i === 0) return ringsForBends(rest[0]!.pts, rest[0]!.radius, n, MAX_TRUNK_RING_TURN_DEG);
     const bd = beaded?.[i]?.bead;
     return ringsForBends(rest[i]!.pts, rest[i]!.radius, bd ? Math.max(n, Math.ceil((bd.len / bd.lambda) * BEAD_RINGS)) : n);
   });
