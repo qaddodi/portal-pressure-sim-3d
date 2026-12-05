@@ -19,7 +19,8 @@ type Response = Readonly<Record<string, { gains: readonly [number, number, numbe
 const RESPONSE_DATA: Response = {
   'landmark-trials/predesci-test': {
     // (propranolol's fall with no portal effect at all, gain 0, is already 4.5% here: its heart-rate part)
-    gains: [0, 1.55, 4.75],
+    // (4.25, was 4.75: re-solved on engine 9292fb6, F-11, where 4.75 gave 27.7%)
+    gains: [0, 1.55, 4.25],
     lines: [
       'As a non-responder, propranolol lowers his HVPG only from {hvpg@predesci} to {hvpg}, less than 10%. In PREDESCI he would have been given carvedilol.',
       null,
@@ -28,7 +29,9 @@ const RESPONSE_DATA: Response = {
   },
   'carvedilol/start': {
     // (1.7, was 1.3: since ruling Q1 A (3 Dec 2026) a strong responder's answer is portal only, the blood pressure falling no further than the usual responder's)
-    gains: [0.3, 0.82, 1.7],
+    // ([0, 0.61, 1.4], were [0.3, 0.82, 1.7]: re-solved on engine 9292fb6, F-11, where they gave 8.2, 17.2 and 28.4%. Her ascites drains a little on carvedilol, and that now lowers
+    // the HVPG too (concession carv-3mo-ceiling, the gut-inflow thread). A non-responder's 5% is now carvedilol's heart and vessel part alone, with no portal gain.)
+    gains: [0, 0.61, 1.4],
     lines: [
       'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of a response, {fact:nsbb.response}. '
         + 'It is started without an HVPG, so she stays on it.',

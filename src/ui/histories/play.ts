@@ -61,8 +61,14 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
   const unseen = new Map<string, { title: string; detail?: string | null; severity: string }>();
   const moments = new Map<number, Snap>();
   let baseline = labelsOf(e.params);
+  // (A day's record reads the model as a restore of that moment reads it: the readings' dead band (engine holdShown) started over. The bedside dead band holds the
+  // portal and the caval readings each up to a printed step behind, so the PPG, their difference, could sit two steps from what the same moment restored reads
+  // (hist-psvd Day 48: 11.7 recorded, 11.9 restored, 5 Dec 2026; tests/timeline-moments.test.ts). The band the page runs on is the engine's, kept as it was.)
   const note = () => {
+    const held = e._held;
+    e._held = null;
     const m = computeMetrics(e);
+    e._held = held;
     feed.adopt({ jump: false, clock: 'disease', day: e.day, metrics: m as Record<string, unknown>, params: e.params, bands: e.bands, Pf: e.Pf ?? e.P }, 0);
   };
   const drain = () => {

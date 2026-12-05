@@ -58,11 +58,15 @@ test('a growing arm that is not there leaves no hole in its host: every skin, at
 test('the test bites: with each arm held out on its own (the rule until 22 Nov) the cava wall skin of the Budd-Chiari patient (S_PC out, the lumbar vein there) has pixels unpainted (1 to 2 percent at this zoom, none with the rule)', async () => {
   const g = gateSkins();
   try {
-    const s = cavaWall(g.skins), arms = s.mesh.junction.arms, fr = await frameOf('budd-chiari');
+    const s = cavaWall(g.skins), arms = s.mesh.junction.arms, own = await frameOf('budd-chiari'), fr = { ...own, D: Float32Array.from(own.D) };
+    // (This is a test of the skin's drawing rule, so its arms are pinned as the Budd-Chiari junction stood when the rule was written: the lumbar vein open at 4.2 mm.
+    // Since F-11 (engine 9292fb6, 5 Dec 2026) that patient keeps the lumbar vein shut (concession bcs-lumbar-caudate; it belongs to a caval block), and the IVC web
+    // patient, whose lumbar vein is open, opens it too little here to bite (0.6 %).)
+    const c9 = arms.find((a) => a.vesselId === 'C9')!;
+    fr.D[c9.dataIndex] = Math.max(fr.D[c9.dataIndex]!, 4.24);
     const swell = arms.map((a) => swellOf(fr.D[a.dataIndex]!, a.baseD, a.widthKind));
-    const keep = arms.map((a) => (a.grow ? collateralOpen(a.vesselId, fr) : true));
+    const keep = arms.map((a) => (a.vesselId === 'C9' ? true : a.grow ? collateralOpen(a.vesselId, fr) : true));
     assert.equal(keep[arms.findIndex((a) => a.vesselId === 'S_PC')], false, 'S_PC collapsed');
-    assert.equal(keep[arms.findIndex((a) => a.vesselId === 'C9')], true, 'the lumbar vein open');
     const cam = closeCamera(g.scene, SCREEN.w, SCREEN.h, s.mesh.junction.J, SCREEN.pxPerUnit, { yaw: 0.3 });
     const old = rasterLive(s, cam, SCREEN.w, SCREEN.h, SCREEN.dpr, { swell, keep }, { absoluteHold: true, noRescue: true, ramp: OLD_RAMP }), now = rasterLive(s, cam, SCREEN.w, SCREEN.h, SCREEN.dpr, { swell, keep });
     assert.ok(old.hole / old.covered > 0.01, `${(100 * old.hole / old.covered).toFixed(1)} % without the fix`);
