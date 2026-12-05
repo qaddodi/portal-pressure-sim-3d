@@ -141,6 +141,7 @@ function sheet(run, rows) {
 
 function summary(run, dir) {
   const c = run.comparison, lines = [`# Daily pictures, ${run.date}`, '', `Build ${run.build?.commit ?? '?'}, taken ${run.eastern ?? ''}.`, ''];
+  for (const r of run.retakes ?? []) lines.push(`Taken again ${r.at} on build ${r.build}: ${r.states.join(', ')}.`, '');
   if (run.build?.changedTo) lines.push(`A new build (${run.build.changedTo}) was deployed during the run: pictures taken after it may be of that build or of a page that lost its parts. Treat changes with care.`, '');
   if (!c.against) lines.push(`No approved set yet. All ${c.of} pictures are the baseline to approve: \`node scripts/daily-check.mjs approve ${run.date}\`.`);
   else if (!c.changed.length && !c.new.length) lines.push(`Nothing changed in the ${c.of} pictures taken, since the set approved on ${c.against.date} (build ${c.against.commit}).`);
@@ -177,7 +178,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const done = new Date(), after = buildInfo(url);
     // (a deploy that lands during the run swaps the page's files: the pictures after it may be of the new build, or of a page whose parts failed to load)
     if (after.commit && build.commit && after.commit !== build.commit) build.changedTo = after.commit;
-    writeFileSync(`${dir}/run.json`, JSON.stringify({ date, url, build, startedAt: now.toISOString(), endedAt: done.toISOString(), eastern: eastern(now), minutes: Math.round((done - now) / 6000) / 10, notes }, null, 1));
+    const fresh = { date, url, build, startedAt: now.toISOString(), endedAt: done.toISOString(), eastern: eastern(now), minutes: Math.round((done - now) / 6000) / 10, notes };
+    // (a retake of some states (--only) into a day's folder keeps the rest of that day's run, and says what was taken again, on which build)
+    const was = only && existsSync(`${dir}/run.json`) ? JSON.parse(readFileSync(`${dir}/run.json`, 'utf8')) : null;
+    const record = was ? { ...was, notes: { ...was.notes, ...notes }, retakes: [...(was.retakes ?? []), { at: eastern(now), build: build.commit, states: Object.keys(notes) }] } : fresh;
+    writeFileSync(`${dir}/run.json`, JSON.stringify(record, null, 1));
     compare(date);
     console.log(readFileSync(`${dir}/SUMMARY.md`, 'utf8'));
   }
