@@ -80,6 +80,8 @@ class Drawer {
   private vao: WebGLVertexArrayObject | null = null;
   private uSize: WebGLUniformLocation | null = null;
   lost = false;
+  /** whether the last paint had to give the surface a new size (its buffers made again: the shared surface takes each chart's size in turn) */
+  resized = false;
   /** counts the times the context was made (a restored context has none of an `Under`'s programs) */
   gen = 0;
 
@@ -122,7 +124,8 @@ class Drawer {
     const gl = this.gl;
     if (!gl || !this.ok) return false;
     const s = this.surface;
-    if (s.width !== pw || s.height !== ph) { s.width = pw; s.height = ph; }
+    this.resized = s.width !== pw || s.height !== ph;
+    if (this.resized) { s.width = pw; s.height = ph; }
     gl.viewport(0, 0, pw, ph);
     gl.clearColor(0, 0, 0, 0); gl.clearStencil(0);
     gl.disable(gl.STENCIL_TEST);
@@ -232,7 +235,11 @@ export class ChartGL {
 
   /** The last draw's hand-over to the canvas (ms): the bitmap taken from the shared context, which waits for the GPU to finish what was queued before it (painter.ts names it in ?perf). */
   handMs = 0;
-  draw(mesh: Mesh) { this.last = mesh; this.handMs = 0; this.paint(mesh); }
+  /** What was new about the last hand-over ('new size': the shared surface took this chart's size and made its buffers again; 'first picture': this canvas's first), '' when nothing was:
+   *  ?perf names the hand-over with it, so a slow one says which (iPhone ?perf at e8291866, #762: the IR chart's 50 ms hand-over as its card swiped in, with nothing to tell why). */
+  handWhy = '';
+  private shown = false;
+  draw(mesh: Mesh) { this.last = mesh; this.handMs = 0; this.handWhy = ''; this.paint(mesh); }
   redraw() { if (this.last) this.paint(this.last); }
 
   private paint(mesh: Mesh) {
@@ -242,9 +249,11 @@ export class ChartGL {
       if (!d || !d.paint(mesh, this.w, this.h, pw, ph, this.under)) return;
       // (the canvas's own pixel size is the picture's, set in this task right before the picture is handed over: a bitmap renderer keeps the 300 x 150 it was made with, and the browser then fits the picture to it)
       if (this.canvas.width !== pw || this.canvas.height !== ph) { this.canvas.width = pw; this.canvas.height = ph; }
-      const t0 = clock.now();
+      const t0 = clock.now(), first = !this.shown;
       this.show.transferFromImageBitmap((d.surface as OffscreenCanvas).transferToImageBitmap());
       this.handMs = clock.now() - t0;
+      this.shown = true;
+      this.handWhy = [d.resized ? 'new size' : '', first ? 'first picture' : ''].filter(Boolean).join(', ');
     } else { this.handMs = 0; this.own?.paint(mesh, this.w, this.h, pw, ph, this.under); }
   }
 

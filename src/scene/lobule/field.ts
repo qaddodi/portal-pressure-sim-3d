@@ -66,19 +66,21 @@ const stainOf = (s: StainKind | boolean | null): StainKind | null => (s === true
 const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
 /** Paints 2D's tile for a look and state into a canvas made by mk(w, h) (null in node: the tile's size is still worked out). Returns the canvas. */
-export function paintFieldTile(
-  look: LookId, fs: FieldState, mk: (w: number, h: number) => HTMLCanvasElement | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null,
-): { cv: HTMLCanvasElement | null; tw: number; th: number } {
+/** A canvas the tile is painted on: the page's, or an OffscreenCanvas in the field worker. */
+export interface TileCanvas { width: number; height: number; getContext(id: '2d', o?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null }
+export function paintFieldTile<C extends TileCanvas>(
+  look: LookId, fs: FieldState, mk: (w: number, h: number) => C | null, R = FIELD_TILE_R, stain: StainKind | boolean | null = null,
+): { cv: C | null; tw: number; th: number; pixels: ImageData | null } {
   const kind = stainOf(stain), L = lookColours(look), T = kind === 'trichrome' ? triPalette(L.dark) : null, Rt = kind === 'reticulin' ? retPalette() : null;
   const Hn = kind === 'hne' ? hnePalette() : null;
   useTokens((n: string, a?: number | string) => L.tk(n, a));   // (the bands' fibroblast nuclei read --lz-shade through the painter's own reader)
-  let cv: HTMLCanvasElement | null = null;
+  let cv: C | null = null;
   const drawTile = makeDrawTile({
     tk: (n: string, a?: number | string) => L.tk(n, a),
     // (the Trichrome stain: the tile's collagen tract in the stain's blue; its plates and bands below in the stain's pink and pale blue)
     // (the Reticulin: the collagen pale mauve-grey, the cords pale pink, the strokes between them the blurred black lattice, reticulin.ts)
     cssRGB01: (n: string) => (n !== '--lz-septum' ? L.rgb01(n) : T ? T.collagen : Rt ? Rt.collM : Hn ? Hn.collD : L.rgb01(n)),
-    recordPaint: (w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) => {
+    recordPaint: (w: number, h: number, paint: (c: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) => void) => {
       cv = mk(w, h);
       const ctx = cv?.getContext('2d', READ_BACK);
       if (ctx) paint(ctx);
@@ -95,14 +97,16 @@ export function paintFieldTile(
   const V = stainVessels(kind, { cv: L.text('--vein-systemic'), pv: L.text('--vein-portal'), art: L.text('--artery'), duct: L.text('--bile-duct') });
   drawTile(t, { cell, gap, cvc: V.cv, pvc: V.pv, art: V.art, duct: V.duct, dark: L.dark, fs });
   // 2D's quiet copy's blur (a Gaussian of neighbourBlur(R) tile pixels, wrapping round the repeat so it shows no seam)
-  const c = cv as HTMLCanvasElement | null;
+  const c = cv as C | null;
   const ctx = c?.getContext('2d', READ_BACK);   // (the same context: the attributes of the first getContext call stand)
+  let pixels: ImageData | null = null;
   if (c && ctx) {
     const img = ctx.getImageData(0, 0, c.width, c.height);
     img.data.set(blurWrapped(img.data, c.width, c.height, neighbourBlur(R)));
     ctx.putImageData(img, 0, 0);
+    pixels = img;
   }
-  return { cv: c, tw: t.tw ?? 0, th: t.th ?? 0 };
+  return { cv: c, tw: t.tw ?? 0, th: t.th ?? 0, pixels };
 }
 
 /** One texel that is "never" in every channel (arrival time 255): before the plate's times are in, no tract collagen has arrived anywhere. */
@@ -194,15 +198,68 @@ void main() {
   gl_FragColor = vec4(col, a * fade);   // (the neighbours' plate is the lobule's too: it goes with the tiles and the vessels, never before or after them)
 }`;
 
+// ---- the field worker's page side (field-worker.ts) ----
+// The tile is painted, read back and blurred in a worker: on the page it was one block of the frame every time the state moved a step (iPhone ?perf at e8291866, frame #1782: "micro flat
+// lobule and sinusoid" 48 ms on the FibroScan, a new patient's state). Its bytes come back moved, not copied. Without a worker (node, an old browser, a failed one) the page paints as before.
+/** One tile to paint. */
+export interface FieldAsk { id: number; look: LookId; fs: FieldState; stain: StainKind | null }
+/** The worker's answer: the blurred tile's bytes (straight alpha, top row first, as a canvas reads back), or what went wrong. */
+export interface FieldReply { id: number; w?: number; h?: number; data?: Uint8ClampedArray; error?: string }
+export interface FieldWorkerLike { onmessage: ((e: MessageEvent<FieldReply>) => void) | null; onerror: ((e: ErrorEvent) => void) | null; postMessage(m: unknown): void; terminate(): void }
+/** The tile as the page holds it from the worker. */
+export interface TileBytes { width: number; height: number; data: Uint8Array }
+export class FieldClient {
+  private readonly make: () => FieldWorkerLike;
+  private dead: boolean;
+  private w: FieldWorkerLike | null = null;
+  private id = 0;
+  private pending: { id: number; done: (t: TileBytes | null) => void; ask: Omit<FieldAsk, 'id'>; retried: boolean } | null = null;
+  /** `make` makes the worker (a test's stand-in); left out, the real field worker, where the browser has one with an OffscreenCanvas. */
+  constructor(make?: () => FieldWorkerLike) {
+    this.make = make ?? (() => new Worker(new URL('./field-worker.ts', import.meta.url), { type: 'module' }));
+    this.dead = make ? false : typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined';
+  }
+  get available(): boolean { return !this.dead; }
+  /** Paints one tile; only the newest ask is answered (an older one still in flight is dropped when it lands). `done` gets null when the worker cannot paint (the caller paints itself). */
+  ask(a: Omit<FieldAsk, 'id'>, done: (t: TileBytes | null) => void): void {
+    if (this.dead) { done(null); return; }
+    try {
+      if (!this.w) {
+        const w = this.w = this.make();
+        w.onmessage = (e) => this.reply(e.data);
+        w.onerror = () => { this.dead = true; const p = this.pending; this.pending = null; p?.done(null); };
+      }
+      this.pending = { id: ++this.id, done, ask: a, retried: false };
+      this.w.postMessage({ ...a, id: this.id });
+    } catch { this.dead = true; this.pending = null; done(null); }
+  }
+  private reply(d: FieldReply): void {
+    const p = this.pending;
+    if (!p || d.id !== p.id) return;
+    if (!d.data || !d.w || !d.h) {
+      // (a painting that failed is asked once more; a second failure ends the worker's use and the page paints for itself)
+      if (!p.retried && this.w) { p.retried = true; try { this.w.postMessage({ ...p.ask, id: p.id }); return; } catch { /* (gone: the failure stands) */ } }
+      this.pending = null; this.dead = true; p.done(null); return;
+    }
+    this.pending = null;
+    p.done({ width: d.w, height: d.h, data: new Uint8Array(d.data.buffer, d.data.byteOffset, d.data.byteLength) });
+  }
+  dispose(): void { this.w?.terminate(); this.w = null; this.pending = null; }
+}
+
 export class NeighbourField {
   readonly mesh: Mesh;
   private readonly mat: ShaderMaterial;
-  private tex: CanvasTexture | null = null;
+  private tex: Texture | null = null;
   private key = '';
   paints = 0;
   private readonly mk: (w: number, h: number) => HTMLCanvasElement | null;
-  constructor(mk: (w: number, h: number) => HTMLCanvasElement | null) {
+  /** The worker the tile is painted in (null: on the page), and what to call when a tile it painted is laid (the Lobule asks for a frame). */
+  private readonly client: FieldClient | null;
+  onTile: (() => void) | null = null;
+  constructor(mk: (w: number, h: number) => HTMLCanvasElement | null, client: FieldClient | null = null) {
     this.mk = mk;
+    this.client = client?.available ? client : null;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
       uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 } },
@@ -218,7 +275,7 @@ export class NeighbourField {
   /** The stain the tile is painted in, and whether the old tile is the other stain's (a straight switch: it crosses by the Reticulin's share, not by the amount). */
   private kind: StainKind | null = null;
   private swap = false;
-  private prev: CanvasTexture | null = null;
+  private prev: Texture | null = null;
   /** The stain's amount now, 0 to 1: the ONE eased value (lobule3d.ts stepStain), the same the cells and the collagen of the lobule in focus read, so the lobule and its neighbours go in
    *  and out together, and `w` each stain's share of it (a straight switch from one stain to another crosses by them, with the lobule in focus).
    *  The quiet copy keeps its colour as the stain comes in (uTri), and the tile painted for the other state shows as much as the stain has yet to move (uXf). */
@@ -243,9 +300,27 @@ export class NeighbourField {
     (this.mat.uniforms.bg!.value as Color).setRGB(bg[0], bg[1], bg[2]);
     const gp = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2'); (this.mat.uniforms.gapCol!.value as Color).setRGB(gp[0], gp[1], gp[2]);
     this.paints++;
+    if (this.client) {
+      // (painted in the worker and laid when it lands: the tile shown stays until then, as a painting on the page also held it, only off this thread)
+      this.client.ask({ look, fs, stain: kind }, (t) => {
+        if (this.key !== k) return;
+        if (t) this.lay(t, stainChanged, swap); else this.layCanvas(look, fs, kind, stainChanged, swap);
+        this.onTile?.();
+      });
+      return true;
+    }
+    this.layCanvas(look, fs, kind, stainChanged, swap);
+    return true;
+  }
+  /** Paints the tile on the page and lays it (no worker). */
+  private layCanvas(look: LookId, fs: FieldState, kind: StainKind | null, stainChanged: boolean, swap: boolean): void {
     const { cv } = paintFieldTile(look, fs, this.mk, FIELD_TILE_R, kind);
-    if (!cv) return true;
-    if (this.tex && this.tex.image === cv) this.tex.needsUpdate = true;
+    if (cv) this.lay(cv, stainChanged, swap);
+  }
+  /** Lays a painted tile in: the same picture again is sent again; a new one is a new texture, crossfaded from the old by the stain's own share when the stain changed (setStain). */
+  private lay(img: HTMLCanvasElement | TileBytes, stainChanged: boolean, swap: boolean): void {
+    const bytes = !(typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) && 'data' in img;
+    if (this.tex && this.tex.image === img) this.tex.needsUpdate = true;
     else {
       // (a change of the stain crossfades the old tile out; any other change swaps the tile as it always has)
       this.prev?.dispose(); this.prev = null;
@@ -253,12 +328,13 @@ export class NeighbourField {
         this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev; this.swap = swap;
         this.mat.uniforms.uXf!.value = this.triOn ? 1 : 0;   // (the old tile shows as much as the stain has yet to move, setStain)
       } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
-      const t = (this.tex = new CanvasTexture(cv));
+      // (the worker's bytes are the canvas's own read back, top row first and straight alpha: as a DataTexture with the same settings they are the same picture)
+      const t: Texture = (this.tex = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement));
       t.name = 'lobule field tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
+      t.needsUpdate = true;
       this.mat.uniforms.tile!.value = t;
     }
     this.mat.uniforms.ready!.value = 1;
-    return true;
   }
 
   /** The surround's grey in a lens other than Pressure, k 0 (as drawn) … 1 (the lens's grey liver): 2D's surroundGrade. */
