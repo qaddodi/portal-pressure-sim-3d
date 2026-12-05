@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes } from '../scripts/pwa.mjs';
-import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS } from '../src/pwa/register.ts';
+import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
 import { cachePrefix } from '../src/ui/shell/build-pill.ts';
 import { hasWebGL2 } from '../src/boot/webgl.ts';
@@ -86,7 +86,7 @@ test('the files are held in the order the app needs them: the page, what it load
 });
 
 /** Runs the written worker against a fake cache store and returns its listeners. */
-function runSw(sw: string, names: string[], o: { navigator?: unknown; fetch?: (u: string, init?: RequestInit) => Promise<unknown>; setTimeout?: (fn: () => void, ms: number) => unknown } = {}) {
+function runSw(sw: string, names: string[], o: { tabs?: { build: string | null }[]; navigator?: unknown; fetch?: (u: string, init?: RequestInit) => Promise<unknown>; setTimeout?: (fn: () => void, ms: number) => unknown } = {}) {
   const store = new Map<string, Map<string, unknown>>(names.map((n) => [n, new Map()]));
   const caches = {
     keys: async () => [...store.keys()],
@@ -94,7 +94,9 @@ function runSw(sw: string, names: string[], o: { navigator?: unknown; fetch?: (u
     delete: async (n: string) => store.delete(n),
   };
   const on: Record<string, (e: { waitUntil(p: Promise<unknown>): void; [k: string]: unknown }) => void> = {};
-  const self = { navigator: o.navigator, registration: { scope: 'https://x.test/app/' }, addEventListener: (t: string, f: (typeof on)[string]) => { on[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
+  const self = { navigator: o.navigator, registration: { scope: 'https://x.test/app/' }, addEventListener: (t: string, f: (typeof on)[string]) => { on[t] = f; }, skipWaiting: async () => undefined, clients: { claim: async () => undefined,
+    // open tabs: each answers the worker's 'pps:build' question on the port with the build it runs (null: a tab from before the question existed, which never answers)
+    matchAll: async () => (o.tabs ?? []).map((t) => ({ postMessage: (m: unknown, ports: MessagePort[]) => { if (m === 'pps:build' && t.build !== null) ports[0]!.postMessage(t.build); } })) } };
   const fetched: string[] = [], inits: (RequestInit | undefined)[] = [];
   const fetch = async (u: string, init?: RequestInit) => { fetched.push(String(u)); inits.push(init); return o.fetch ? o.fetch(u, init) : { status: 200, type: 'basic', clone() { return this; } }; };
   new Function('self', 'caches', 'fetch', 'setTimeout', sw)(self, caches, fetch, o.setTimeout ?? setTimeout);
@@ -112,6 +114,65 @@ test('an update keeps the build before it by the order the caches were made in, 
   assert.deepEqual([...w.store.keys()].sort(), ['pps3d@/app/preview/@0000000', `${pre}5555555`, `${pre}aaaaaaa`, 'pps@/portal-pressure-simulator/@x'].sort(),
     'the build before this one (aaaaaaa, made last) is kept; the oldest goes; other copies and other apps are untouched');
   assert.doesNotMatch(sw, /\.sort\(\)/, 'cache names are never sorted');
+});
+
+test('three builds in a row: a tab left open on the first keeps its cache; the build nobody runs goes', async () => {
+  const pre = 'pps3d@/app/@';
+  const files = { files: ['index.html'], boot: ['index.html'], later: [] };
+  // build 1 is open in a tab (and was put up in front of an audience); builds 2 and 3 were deployed after it, 4 is activating now
+  const w4 = runSw(buildSw({ build: 'build4', ...files }), [`${pre}build1`, `${pre}build2`, `${pre}build3`], { tabs: [{ build: 'build1' }] });
+  await w4.fire('install'); await w4.fire('activate');
+  assert.deepEqual([...w4.store.keys()].sort(), [`${pre}build1`, `${pre}build3`, `${pre}build4`].sort(), 'build1 (a tab runs it) and build3 (the build before) stay; build2 goes');
+  // the same with the tab on build 2 and another on build 3
+  const w = runSw(buildSw({ build: 'build4', ...files }), [`${pre}build1`, `${pre}build2`, `${pre}build3`], { tabs: [{ build: 'build2' }, { build: 'build3' }] });
+  await w.fire('install'); await w.fire('activate');
+  assert.deepEqual([...w.store.keys()].sort(), [`${pre}build2`, `${pre}build3`, `${pre}build4`].sort(), 'build1 goes: no tab runs it');
+  // no tab open: only the newest older one stays, as before
+  const w0 = runSw(buildSw({ build: 'build4', ...files }), [`${pre}build1`, `${pre}build2`, `${pre}build3`]);
+  await w0.fire('install'); await w0.fire('activate');
+  assert.deepEqual([...w0.store.keys()].sort(), [`${pre}build3`, `${pre}build4`].sort());
+});
+
+test('a tab that does not answer the question (one from before it was asked) costs nothing: no cache is dropped on a guess', async () => {
+  const pre = 'pps3d@/app/@';
+  let fire: () => void = () => undefined;
+  const w = runSw(buildSw({ build: 'build4', files: ['index.html'], boot: ['index.html'], later: [] }), [`${pre}build1`, `${pre}build2`, `${pre}build3`], { tabs: [{ build: 'build3' }, { build: null }], setTimeout: (f: () => void) => { fire = f; return 0; } });
+  await w.fire('install');
+  const done = w.fire('activate');
+  await new Promise((r) => setImmediate(r));
+  fire();
+  await done;
+  assert.deepEqual([...w.store.keys()].sort(), [`${pre}build1`, `${pre}build2`, `${pre}build3`, `${pre}build4`].sort());
+});
+
+test('the page answers the worker\'s question with its own build; nothing else is answered', () => {
+  const sent: unknown[] = [], port = { postMessage: (m: unknown) => { sent.push(m); } };
+  assert.equal(answerBuild({ data: BUILD_ASK, ports: [port] }, 'abc1234'), true);
+  assert.deepEqual(sent, ['abc1234']);
+  assert.equal(answerBuild({ data: 'other', ports: [port] }, 'abc1234'), false);
+  assert.equal(answerBuild({ data: BUILD_ASK, ports: [] }, 'abc1234'), false);
+  let heard: ((e: unknown) => void) | undefined;
+  listenForBuildAsk({ addEventListener: (_t, f) => { heard = f as (e: unknown) => void; } }, 'zzz');
+  heard!({ data: BUILD_ASK, ports: [port] });
+  assert.equal(sent.at(-1), 'zzz', 'the page listens on the service worker container');
+  assert.ok(buildSw({ build: 'x', files: [] }).includes(`'${BUILD_ASK}'`), 'the worker asks with the same word');
+});
+
+test('the page never asks the host for a newer worker while a talk plays', () => {
+  const ok = { now: 100_000, last: 0, hidden: false, talk: false };
+  assert.equal(mayCheck(ok), true);
+  assert.equal(mayCheck({ ...ok, talk: true }), false, 'a talk is on');
+  assert.equal(mayCheck({ ...ok, hidden: true }), false);
+  assert.equal(mayCheck({ ...ok, now: CHECK_GAP_MS - 1 }), false);
+  // the one place a page asks for a newer worker
+  let n = 0, talk = true, now = Date.now();
+  const ask = makeAsk(async () => { n++; }, () => ({ now, hidden: false, talk }));
+  now += 60_000; ask(); ask();
+  assert.equal(n, 0, 'a talk is on: no ask, however often the tab is brought forward');
+  talk = false; ask();
+  assert.equal(n, 1, 'the talk ended: the next tick asks');
+  ask();
+  assert.equal(n, 1, 'and not twice in a breath');
 });
 
 test('install holds the boot files in order and skips what an earlier attempt already holds; the fill holds the rest', async () => {
