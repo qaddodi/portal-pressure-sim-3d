@@ -114,6 +114,9 @@ export const framePart = scenePart<CelScene>()({
         const lob3 = live && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
         lap('lobule 3d update');
         if (live) clock.noteParts('camera', 'scene micro lobule 3d update', this.lobule3d.laps);
+        // (pictures laid while the Lobule was not drawn go up in bands now, not whole in its first frame: lobule3d.ts stepAway)
+        const away = live && this.lobule3d.stepAway();
+        lap('lobule pictures sent ahead');
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
         const det3 = live && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
         lap('strand detail');
@@ -124,7 +127,7 @@ export const framePart = scenePart<CelScene>()({
         if (live) this.micro!.sinus.holdScale(this.rig.camera.position);
         lap('sinusoid 3d update');
         clock.noteParts('camera', 'scene micro', laps);
-        return anyMoving(lob3, det3, sin3, lobMoving, sinMoving);
+        return anyMoving(lob3, det3, sin3, lobMoving, sinMoving, away);
       } },
       { id: 'procedures', step: ({ now }) => {
         const procMoving = this.procs.update(now);

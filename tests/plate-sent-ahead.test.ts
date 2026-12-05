@@ -69,3 +69,31 @@ test('the strands\' arrival times that come with a plate are sent ahead with it,
     assert.equal(sent.length, 3, 'the plate, the strands and the times, each once');
   } finally { bindAheadRenderer(null); setUploadFrameMs(4); }
 });
+
+// Mac ?perf at a6b0d498, frame #551: the first visit to the Lobule took 59 ms, its first frame sending the first plate, the strands and their times whole. They had been laid while
+// the Lobule was not drawn (the priming) and left to the idle slot, which motion parks; they were not sent by then. Now they go up in bands every frame from the next one on.
+test('pictures laid while the Lobule is not drawn are sent ahead every frame wherever the camera is, before any frame draws them', () => {
+  const sc = new CelScene();
+  const lob = new Lobule3D(sc.lobule, sc.shared);
+  const l3 = lob as unknown as { plates: unknown; group: { visible: boolean } };
+  const got: { cb: ((bmp: unknown, extra?: unknown) => void) | null } = { cb: null };
+  const bmp = (w: number, h: number) => ({ width: w, height: h, close() { /* */ } });
+  l3.plates = { available: true, ask: (_r: unknown, cb: (bmp: unknown, extra?: unknown) => void) => { got.cb = cb; }, dispose() { /* */ } };
+  const sent: Texture[] = [];
+  bindAheadRenderer({ initTexture: (t) => { sent.push(t); } });
+  setUploadFrameMs(0);
+  try {
+    sc.lobule.setVisible(true);
+    // (the priming: the Lobule is built and its first plate laid, nothing drawn)
+    lob.update(true, 0, 0, 1, true);
+    assert.ok(got.cb, 'the first plate was asked');
+    got.cb(bmp(2048, 2048), { strands: bmp(4096, 2048), strandTimes: bmp(2048, 2048) });
+    lob.update(true, 0, 16, 1, true);
+    assert.equal(l3.group.visible, false, 'not drawn');
+    assert.equal(sent.length, 0, 'nothing sent in the frame it was laid');
+    let frames = 0; while (lob.stepAway() && frames < 20) frames++;
+    assert.equal(sent.length, 3, 'the plate, the strands and their times, each once, a step a frame');
+    assert.ok(frames >= 2, 'over several frames, not in one');
+    assert.equal(lob.stepAway(), false, 'and then nothing more');
+  } finally { bindAheadRenderer(null); setUploadFrameMs(4); }
+});

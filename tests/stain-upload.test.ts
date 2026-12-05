@@ -159,7 +159,9 @@ test('a stain kept without strands (painted while the strands wore its stain) is
   }
   const asks = log.filter((l) => l.startsWith('ASK') && l !== 'ASK null');
   assert.deepEqual(asks, [], `no switch went to the worker:\n${log.join('\n')}`);
-  assert.ok(log.some((l) => l === 'pre trichrome strands'), 'the Trichrome was painted again with its strands');
+  assert.ok(log.some((l) => l === 'pre trichrome strands'), 'the Trichrome was painted with its strands');
+  // (Mac ?perf at a6b0d498: a Trichrome kept "tissue only" was of no use once the H&E switch changed the strands; every stain is now painted ahead with them)
+  assert.deepEqual(log.filter((l) => l.startsWith('pre') && l.endsWith('tissue')), [], 'no stain is painted ahead without its strands');
 });
 
 test('the tap halo\'s empty geometry carries the layout it is filled with, so the warm-up compiles the program it will draw with', async () => {
