@@ -52,8 +52,8 @@ test('every chart specimen keeps its shapes and words inside its box at every de
   for (const dev of DEVICES) for (const w of WIDTHS[dev]!) for (const k of CHARTS) for (const sp of k.specimens) {
     for (const why of outside(sp.build(ctxOf('light', w, dev as 'desktop')))) { const key = `${k.kind}/${sp.id}: ${why.replace(/[\d.]+ px outside the [\d.]+ x [\d.]+/, 'outside')}`; if (!bad.has(key)) bad.set(key, `${dev} ${w}: ${why}`); }
   }
-  // known, not yet fixed: the path grid's third column at 280 px (its columns are 2D's, laid out from an estimate); the list only shrinks
-  const KNOWN_OUTSIDE = ['path/grid: "Permanent," is outside box'];
+  // (empty since 5 Dec 2026: the path grid turns when a word cannot fit its column, path-cards drawGrid; the list only shrinks)
+  const KNOWN_OUTSIDE: string[] = [];
   assert.deepEqual([...bad].filter(([k]) => !KNOWN_OUTSIDE.includes(k)).map(([, v]) => v), [], 'content outside its chart box');
 });
 

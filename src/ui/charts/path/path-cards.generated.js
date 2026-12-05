@@ -201,9 +201,31 @@ function roundedPath(P, rad) {
   return `${d}Z`;
 }
 
-function drawGrid(spec, W, compact, p, H) {
+/** The grid's measures at a width: the row names' column, the gap, the columns' width and the pads inside a cell. */
+const gridDims = (spec, W, compact) => {
+  const hdrW = compact ? 76 : 100, g = compact ? 4 : 6;
+  return { hdrW, g, ins: g / 2, cw: (W - hdrW) / spec.colsH.length, padX: compact ? 6 : 10, padY: compact ? 8 : 10, minH: compact ? 64 : 58, cFace: compact ? 'ctc' : 'ct' };
+};
+/** True when every word of the grid fits the place it is written in (words break at spaces only, never inside a word, and the type never shrinks). */
+function gridFits(spec, W, compact, H) {
+  const { hdrW, ins, cw, padX, cFace } = gridDims(spec, W, compact);
+  const fit = (t, face, width) => !t || t.split(' ').every((w) => wOf(H, face, w) <= width);
+  return spec.colsH.every((c) => fit(c[1], 'gh', cw - 2 * ins - 4) && fit(c[2], 'gs', cw - 2 * ins - 4))
+    && spec.rowsH.every((r) => fit(r[1], 'gr', hdrW - 6) && fit(r[2], 'gs', hdrW - 6))
+    && Object.values(spec.cells).every((ce) => fit(ce[0], cFace, cw - 2 * ins - 2 * padX) && fit(ce[1], compact ? 'csc' : 'cs', cw - 2 * ins - 2 * padX));
+}
+/** The grid turned a quarter: its questions swap sides (the rows become the columns), each cell keeps its answer. */
+const turnGrid = (spec) => ({
+  ...spec, rowsH: spec.colsH, colsH: spec.rowsH,
+  cells: Object.fromEntries(Object.entries(spec.cells).map(([k, v]) => { const [r, c] = k.split('|'); return [`${c}|${r}`, v]; })),
+});
+// A grid whose columns cannot hold a word at this width is turned, so the question with the fewer answers runs across (the root fix for the pathway grid at
+// 280 px, root-cause audit 5 Dec 2026: "Permanent," overran its column; the type never shrinks and a word never breaks inside, the layout reflows instead).
+function drawGrid(spec0, W, compact, p0, H) {
+  const turned = !gridFits(spec0, W, compact, H) && gridFits(turnGrid(spec0), W, compact, H);
+  const spec = turned ? turnGrid(spec0) : spec0, p = turned ? { ...p0, r: p0.c, c: p0.r } : p0;
   const ops = [], nc = spec.colsH.length;
-  const hdrW = compact ? 76 : 100, g = compact ? 4 : 6, ins = g / 2, cw = (W - hdrW) / nc, padX = compact ? 6 : 10, padY = compact ? 8 : 10, minH = compact ? 64 : 58, cFace = compact ? 'ctc' : 'ct';
+  const { hdrW, g, ins, cw, padX, padY, minH, cFace } = gridDims(spec, W, compact);
   const xs = [...spec.colsH, null].map((_, i) => hdrW + g / 2 + i * cw);   // the lines between the columns (a shape is pulled in by half a gap from each, so the last ends at W)
   const groups = gridGroups(spec);
   // a grid's words break at spaces only ("long-term" stays whole), each line its own paragraph, centred
@@ -223,7 +245,7 @@ function drawGrid(spec, W, compact, p, H) {
   const putIn = (items, ox, oy, on, tone, box) => { const n = ops.length; put(ops, items, ox, oy, on, tone); for (let i = n; i < ops.length; i++) ops[i].box = box; };
   let y = 0;
   // the column headers, centred over their columns, standing on the shapes (as tall as the tallest); lit on the patient's answer
-  const hd = spec.colsH.map((c) => block([[c[1], 'gh']], cw - 2 * ins - 4)), hh = Math.max(...hd.map((f) => f.h));
+  const hd = spec.colsH.map((c) => block([[c[1], 'gh'], [c[2], 'gs']], cw - 2 * ins - 4)), hh = Math.max(...hd.map((f) => f.h));
   hd.forEach((f, i) => putIn(f.items, xs[i] + ins + 2, y + hh - f.h, spec.colsH[i][0] === p.c, pTone, [xs[i] + ins, xs[i + 1] - ins, y, y + hh]));
   y += hh + 6;
   // the rows' heights: each row holds its name and the words of every shape that sits in that row alone; words over two rows or more share them
@@ -255,7 +277,7 @@ function drawGrid(spec, W, compact, p, H) {
   });
   y = ys[ys.length - 1];
   // the reading: the cell's words, why, and what it needs
-  const r = spec.reading(`${p.r}|${p.c}`, p);
+  const r = spec0.reading(`${p0.r}|${p0.c}`, p0);
   y += 12;
   ops.push(line('path.rule', 0, y + 0.5, W, y + 0.5));
   y += 1 + 12;
