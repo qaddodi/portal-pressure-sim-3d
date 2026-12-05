@@ -25,9 +25,3 @@ export function advSet(c: AdvControl, p: Params, v: number | boolean): void {
 export const advChanged = (c: AdvSlider, v: number): boolean => c.def != null && Math.abs(v - c.def) > 1e-9;
 /** The History label of a change, as the 2D inspector words it. */
 export const advLabel = (c: AdvControl, v: number | boolean, reset = false): string => (c.type === 'toggle' ? `${c.label} ${v ? 'on' : 'off'}` : reset ? `Reset ${c.label}` : c.label);
-/** Where the green normal band sits on the track, on the thumb's own scale (2D inspector.js slider). */
-export function normalBand(c: AdvSlider): { left: string; width: string } | null {
-  if (!c.normal) return null;
-  const span = c.max - c.min;
-  return { left: `calc(var(--tw) / 2 + (100% - var(--tw)) * ${(c.normal[0] - c.min) / span})`, width: `calc((100% - var(--tw)) * ${(c.normal[1] - c.normal[0]) / span})` };
-}

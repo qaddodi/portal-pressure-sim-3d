@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
-import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, normalBand, type AdvSlider } from '../src/ui/settings/advanced.ts';
+import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, type AdvSlider } from '../src/ui/settings/advanced.ts';
 import { actionLabel } from '../src/ui/action/send.ts';
 
 import { runAdvanced } from './advanced-run.ts';
@@ -48,8 +48,6 @@ test('a control reads the default patient as 2D does, and writes one leaf of the
   assert.equal(advGet(ADV_CONTROLS.srShunt, { spontaneous: {} }), false);
   assert.equal(advLabel(ADV_CONTROLS.pulsatile, true), 'Pulsatile (beat-to-beat) on');
   assert.equal(advLabel(ADV_CONTROLS.habr, 1, true), 'Reset Hepatic arterial buffer');
-  assert.equal(normalBand(ADV_CONTROLS.habr as AdvSlider), null);
-  assert.match(normalBand(ADV_CONTROLS.splanchnicTone as AdvSlider)!.left, /^calc\(var\(--tw\) \/ 2 \+ \(100% - var\(--tw\)\) \* 0\.21/);
 });
 
 test('the engine\'s numbers after each control is moved equal the recorded ones (the 2D app\'s, except where this engine has moved on)', async () => {

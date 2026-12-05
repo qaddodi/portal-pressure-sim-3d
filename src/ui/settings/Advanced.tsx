@@ -9,7 +9,7 @@ import { I } from '../shell/icons.tsx';
 import { currentParams, updateParams, useParamsTick } from '../action/params.ts';
 import { sendAction } from '../action/send.ts';
 import { prefs } from '../readings/dom2d.ts';
-import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, normalBand, type AdvControl, type AdvSlider } from './advanced.ts';
+import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, type AdvControl, type AdvSlider } from './advanced.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
 import { Button } from '../surface/Button.tsx';
 import './advanced.css';
@@ -41,10 +41,9 @@ function Slider({ c }: { c: AdvSlider }) {
   const [info, setInfo] = useState(false);
   const p = currentParams();
   const v = p ? (advGet(c, p) as number) : c.def ?? c.min;
-  const band = normalBand(c);
   return (
     <div className={`ctl${advChanged(c, v) ? ' changed' : ''}${info ? ' info-open' : ''}`}>
-      <SliderRow name={c.label} label={c.label} min={c.min} max={c.max} step={c.step} value={v} show={(x) => c.format(x)} band={band ?? undefined}
+      <SliderRow name={c.label} label={c.label} min={c.min} max={c.max} step={c.step} value={v} show={(x) => c.format(x)} normal={c.normal}
         onValue={(x, first) => updateParams((q) => { advSet(c, q, x); return q; }, { label: advLabel(c, x), history: first })}
         after={<div className="ctl-top">
           <span className="ctl-label">{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
