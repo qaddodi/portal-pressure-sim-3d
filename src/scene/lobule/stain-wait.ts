@@ -1,7 +1,8 @@
 // The stain asked for that the figure is still getting ready (Mohammad, 4 Dec 2026: "a little loading thing ... while it's loading, cuz it switches but nothing changes for a bit"; 5 Dec:
 // "the loading for every stain while it loads instead of being in the pill, make it similar to the loading lobule pill"). The figure waits for the tissue plate painted in that stain's
 // colours (a worker, 100 to 300 ms on a phone, longer the first time). The wait is shown by the app's one wait cue (ui/shell/wait-cue.ts, the "Preparing the lobule..." note), never inside
-// the stain pill, and the same for every stain: this file is the one place that begins and ends it. The Lobule (lobule3d.ts stepStain) is the one writer. Written only when it changes, never per frame.
+// the stain pill, and the same for every stain: this file is the one place that begins and ends it.
+// The Lobule (lobule3d.ts stepStain) is the one writer. Written only when it changes, never per frame.
 import { create } from 'zustand';
 import { waitCue, type Cue } from '../../ui/shell/wait-cue.ts';
 import type { StainKind } from './trichrome.ts';
