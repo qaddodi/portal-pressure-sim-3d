@@ -57,13 +57,15 @@ export function selectTests(changed, tests, read, graph = null) {
 }
 
 /**
- * Which of the selected tests run now. The near ones (ALWAYS_DEPTH or closer) always run; the deeper ones run nearest first while their own estimated wall time
+ * Which of the selected tests run now. The near ones (ALWAYS_DEPTH or closer) always run; then the area sweeps in `first` (tests/area-sweeps.json), then the other deeper ones nearest first, while their own estimated wall time
  * (sum of seconds over the cores) stays inside `budget`; the rest are returned as `left` so the push can say so out loud, never silently.
  * @param depths  Map<test name, distance> from selectWithDepth
  */
-export function withinBudget(depths, timings, lanes, budget = DEEP_BUDGET_SECONDS) {
+export function withinBudget(depths, timings, lanes, budget = DEEP_BUDGET_SECONDS, first = new Set()) {
   const sec = (f) => timings[f] ?? SECONDS_UNKNOWN;
-  const order = [...depths].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
+  // the near ones, then the area sweeps (`first`: what the change can affect), then the rest nearest first
+  const tier = ([f, d]) => (d <= ALWAYS_DEPTH ? 0 : first.has(f) ? 1 : 2);
+  const order = [...depths].sort((a, b) => tier(a) - tier(b) || a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
   const run = [], left = [];
   let deep = 0, total = 0;   // (the near tests are not counted against the budget: they run whatever they cost)
   for (const [f, d] of order) {
@@ -77,4 +79,66 @@ export function withinBudget(depths, timings, lanes, budget = DEEP_BUDGET_SECOND
 export function longestFirst(files, timings) {
   const sec = (f) => timings[f] ?? SECONDS_UNKNOWN;
   return [...files].sort((a, b) => sec(b) - sec(a) || (a < b ? -1 : 1));
+}
+
+/**
+ * The tests a change runs by WHAT IT CAN AFFECT (tests/area-sweeps.json, 5 Dec): a sweep walks every slide of every talk, or every sheet, through one helper, so it reaches a deck, camera or label file only
+ * 3 to 5 files deep and the depth budget above left it to the nightly (7 of 7 recorded nights red; on 5 Dec a deck wording change broke title-two-lines and notes-live-numbers, a camera change the label
+ * sweeps, and the pre-push ran none of them). A changed file under a sweep's `when` prefix runs every test that names one of its `anchors` directly (an edge in the import graph, so a new sweep test joins by
+ * importing the helper; a changed anchor itself runs its tests through the graph already).
+ * @param changed  repo-relative paths that differ from the base
+ * @param tests    the names of the files in tests/
+ * @param {Map<string, Set<string>>} graph  the import graph (`buildGraph`)
+ * @param {{ sweeps: { name: string, when: string[], anchors: string[] }[] }} config  tests/area-sweeps.json
+ * @returns Map<test file name, the names of the sweeps it runs for>
+ */
+export function areaSweeps(changed, tests, graph, config) {
+  const out = new Map(), have = new Set(tests);
+  for (const s of config.sweeps) {
+    if (!changed.some((f) => s.when.some((w) => f.startsWith(w)))) continue;
+    for (const [from, deps] of graph) {
+      const m = /^tests\/([^/]+\.test\.ts)$/.exec(from);
+      if (!m || !have.has(m[1]) || !s.anchors.some((a) => deps.has(a))) continue;
+      if (!out.has(m[1])) out.set(m[1], []);
+      out.get(m[1]).push(s.name);
+    }
+  }
+  return out;
+}
+
+/**
+ * Adds the area sweeps to the selection, AHEAD of the other deep tests: `first` goes to `withinBudget`, so the sweeps take the deep budget's seconds before the tests that only happen to import
+ * the change from far off (the push costs what it cost; it spends the time on the tests most likely to break). A member over `maxSeconds` alone (tests/timings.json) is returned in `slow` so the
+ * push names it (the nightly still runs it; make it faster and it runs here again). A member the graph puts at distance 0 or 1 is left as it is: it runs whatever it costs, as before.
+ * @param depths  Map<test, distance> from selectWithDepth (changed in place: a member the graph does not reach is added at distance ALWAYS_DEPTH + 1)
+ * @param sweeps  Map<test, sweep names> from areaSweeps
+ * @returns {{ first: Set<string>, slow: string[] }}
+ */
+export function addSweeps(depths, sweeps, timings, maxSeconds) {
+  const first = new Set(), slow = [];
+  for (const t of [...sweeps.keys()].sort()) {
+    if ((depths.get(t) ?? Infinity) <= ALWAYS_DEPTH) continue;
+    if ((timings[t] ?? SECONDS_UNKNOWN) > maxSeconds) { slow.push(t); depths.delete(t); continue; }
+    if (!depths.has(t)) depths.set(t, ALWAYS_DEPTH + 1);
+    first.add(t);
+  }
+  return { first, slow };
+}
+
+/** The test files of the triggered sweeps that may run in shared processes: every sweep that selected the file says `shared` (tests/area-sweeps.json). */
+export function sharedSweeps(sweeps, config) {
+  const shared = new Set(config.sweeps.filter((s) => s.shared).map((s) => s.name));
+  return new Set([...sweeps].filter(([, names]) => names.every((n) => shared.has(n))).map(([t]) => t));
+}
+
+/**
+ * Splits test files into `lanes` groups of about equal seconds (the longest first, each into the lightest group), for running each group in ONE process (`--experimental-test-isolation=none`): the
+ * decks, the slide figures and the scene a sweep builds are then built once per group, not once per file (the 10 label sweeps, 5 Dec: 130 s of CPU one per process, 64 s in one shared process; the
+ * deck walks only 128 s to 103 s, and two of them read state another left behind, so only a sweep marked `shared` runs this way).
+ * @returns string[][] (no empty groups)
+ */
+export function shareGroups(files, timings, lanes) {
+  const groups = Array.from({ length: Math.max(1, lanes) }, () => ({ s: 0, files: [] }));
+  for (const f of longestFirst(files, timings)) { const g = groups.reduce((a, b) => (b.s < a.s ? b : a)); g.files.push(f); g.s += timings[f] ?? SECONDS_UNKNOWN; }
+  return groups.filter((g) => g.files.length).map((g) => g.files);
 }

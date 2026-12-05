@@ -1,0 +1,49 @@
+{
+  "_note": "The sweeps a change runs by WHAT IT CAN AFFECT, not by what imports it (scripts/pre-push-select.mjs, areaSweeps). A sweep walks every slide of every talk (or every sheet) through one helper, so its tests reach any deck, camera or label file only 3 to 5 files deep, and the import-depth budget left them to the nightly: 5 Dec, a deck wording change broke title-two-lines and notes-live-numbers and a camera change broke the label sweeps, and the pre-push ran none of them. A changed file under any `when` prefix runs every test that names one of the sweep's `anchors` (found through the import graph, so a new sweep test joins by importing the helper). The sweeps take the deep budget's seconds BEFORE the tests that only import the change from far off, so the push costs what it did and spends it on what is most likely to break. A sweep marked `shared` runs in shared processes (one per core) so the decks and the slide figures are built once per process, not once per file (the label sweeps: 130 s of CPU alone, 64 s shared); the deck walks are not shared (128 s to 103 s only, and two of them read state another file left behind). A member over `maxSeconds` alone (tests/timings.json) is named and left to the nightly: make it faster (build once, share the scene), then it runs again.",
+  "sweeps": [
+    {
+      "name": "deck walks",
+      "when": [
+        "src/decks/",
+        "src/clinical/"
+      ],
+      "anchors": [
+        "tests/core-walk.ts",
+        "tests/helpers-deck-chain.ts",
+        "tests/chart-core-walk.ts",
+        "tests/baked-decks.ts",
+        "tests/helpers-slide-labels.ts"
+      ]
+    },
+    {
+      "name": "label sweeps",
+      "when": [
+        "src/scene/camera/",
+        "src/scene/labels/",
+        "src/ui/layout/"
+      ],
+      "anchors": [
+        "tests/helpers-slide-labels.ts",
+        "tests/helpers-figure-cards.ts"
+      ],
+      "shared": true
+    },
+    {
+      "name": "sheet sweeps",
+      "when": [
+        "src/scene/camera/",
+        "src/scene/labels/",
+        "src/ui/layout/",
+        "src/decks/",
+        "src/clinical/"
+      ],
+      "anchors": [
+        "src/ui/surface/sheet-stops.ts",
+        "src/ui/tests/pane-need.ts",
+        "tests/sheet-half-rule.ts"
+      ],
+      "why": "the sheets lay out the talks' and the facts' words: on 5 Dec a clinical wording change (platelets read 53K) broke sheet-content-fits and sheet-detents; the whole sweep is under 10 s"
+    }
+  ],
+  "maxSeconds": 30
+}
