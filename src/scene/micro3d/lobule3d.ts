@@ -155,6 +155,17 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
+/** The most a frame spends sending a new picture to the GPU, in bands (page ms): as many bands as fit, at least one. One band a frame took 30 steps at the ambient 30 frames a second, a second
+ *  and more from the picture ready to the fade (5 Dec ?perf, Mac Safari: ready at 230 ms, fade at 1150). A slow device sends fewer in the time, so it adapts. */
+let uploadFrameMs = 4;
+/** Sets the frame's share (the tests ask for the old one-step-a-frame with 0). */
+export const setUploadFrameMs = (ms: number): void => { uploadFrameMs = ms; };
+/** Takes the upload's steps for this frame: until it is done (false) or the frame's share is spent (true: more to send next frame). */
+export function stepUpload(up: { step(): boolean }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs): boolean {
+  const t0 = now();
+  do { if (!up.step()) return false; } while (now() - t0 < budgetMs);
+  return true;
+}
 /** How long the Lobule must rest before the other stains are painted ahead, and between one and the next (page ms). */
 const AHEAD_AFTER_MS = 1500;
 /** The reticulin line's thickening with the sinusoids' fibrosis (not a stain change: it keeps the time it always had, 600 ms). */
@@ -1036,7 +1047,9 @@ export class Lobule3D {
     const zones = f.layers.zones, stain = this.stainShown;
     // (the stain repaints the tissue: a plate of its own, crossfaded in like any other; the strands' right half is repainted when the stain shown needs other colours, `strandWant`)
     const strandWant: StainKind = stain ?? this.strandStain;
-    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${stainSuffix(stain)}${strandWant !== this.strandStain ? `|s${stainSuffix(strandWant)}` : ''}`;
+    // (the key names the tissue plate alone: the stain it wears and nothing of the strands. It once carried `|s<stain>` while the strands' stain half was still to change, and that
+    //  suffix was gone the moment the strands had changed, so the plate just laid in no longer matched the goal's key and was painted a second time, the same picture, 5 Dec ?perf)
+    const key = `${plateKey(s, f.look)}|${zones ? 'z' : ''}${stainSuffix(stain)}`;
     return { key, s, zones, stain, strandWant };
   }
   /** Asks the worker for the plate the goal wants, once (a plate already asked, on its way or on screen is not asked again). */
@@ -1086,7 +1099,9 @@ export class Lobule3D {
     if (g.key !== this.marksKey) return;
     const look = this.flat.look, base = aheadBase(plateKey(g.s, look), g.zones);
     this.ahead.dropStale(base);
-    const cap = aheadCap(isPhone(deviceClass(innerWidth, innerHeight)), (navigator as { deviceMemory?: number }).deviceMemory);
+    // (no window: node, where a desktop's size stands in)
+    const vw = typeof innerWidth === 'number' ? innerWidth : 1280, vh = typeof innerHeight === 'number' ? innerHeight : 800;
+    const cap = aheadCap(isPhone(deviceClass(vw, vh)), typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory);
     const want = stainsAhead(g.stain, cap).find((x) => !this.ahead.has(aheadKey(base, g.zones, x, x)));
     if (!want) return;
     // (the strands' stain half is painted too unless the strands on screen already wear this stain)
@@ -1141,7 +1156,7 @@ export class Lobule3D {
           const ahead = [plate, ...(strands ? [strands] : []), ...(times ? [times] : [])];
           rd.tex = { plate, strands, times, up: unseen || !this.group.visible ? null : sendAhead(ahead) };
         }
-        if (rd.tex.up) { if (rd.tex.up.step()) return true; rd.tex.up = null; }
+        if (rd.tex.up) { if (stepUpload(rd.tex.up)) return true; rd.tex.up = null; }
         if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
         const t = this.texSpare = rd.tex.plate;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;

@@ -31,6 +31,12 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
   it (`wait-cue.ts`, the "Preparing the lobule…" note): "Preparing the H&E stain…", "…the trichrome stain…", "…the reticulin stain…". It is the same component, look and timing as every other wait
   (nothing for the first 300 ms, so a quick stain shows nothing; eased in and out over the figure). `setStainWaiting` is the one place that begins and ends it. Gross never waits. `tests/stain-wait.test.ts`.
 
+- Speed (5 Dec 2026, "why do the stains take a long time to load?"; his Mac Safari ?perf at 53f37c43: picture ready at about 230 ms, fade at about 1150 ms): three roots. (1) The plate's key carried a `|s<stain>`
+  suffix that was gone once the strands had changed, so after every switch the same tissue picture was painted, sent and faded a second time (and paint-ahead, which waits for key = goal, never ran); the key now
+  names the tissue alone. (2) A new picture went to the GPU one band a frame at the ambient 30 frames a second (about 28 steps, 900 ms); a frame now sends as many bands as fit 4 ms, all bands cut at the start
+  (`stepUpload`, `warm.ts`). (3) The other stains are painted ahead once the Lobule rests (`stain-ahead.ts`, two kept on a phone). `?perf` lists each switch's marks and each painting ahead (`stain-timing.ts`).
+  Still one frame of about 95 ms per switch: the 13 levels of the strands' picture made by the GPU after its last band (not yet moved off the page).
+
 ## Rule note (docs/HUMANIZED-DESIGN.md section 0)
 It is a raised control of four parts, the allowed choice look, with a picture before each word. The ban on a coloured dot before words is about status; the drop is a picture of the stain, picked by him. Words stay, so
 colour never carries the choice alone.

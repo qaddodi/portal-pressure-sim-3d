@@ -312,8 +312,9 @@ export const BAND_TEXELS = 1 << 20;
 /** three's own record of a texture and of its source (WebGLTextures.js): the GL texture, and the version last sent. */
 interface Props { __webglTexture?: unknown; __version?: number }
 interface Banded {
-  t: Texture; bands: { y: number; h: number; bmp: Promise<ImageBitmap> }[]; next: number; tex: unknown;
-  src: number; ver: number; onUpdate: Texture['onUpdate']; got: ImageBitmap | null; failed: boolean;
+  /** `ready`: the band's picture once it is cut (every band is cut at the start, so a step never waits a frame for one) */
+  t: Texture; bands: { y: number; h: number; bmp: Promise<ImageBitmap>; ready: ImageBitmap | null }[]; next: number; tex: unknown;
+  src: number; ver: number; onUpdate: Texture['onUpdate']; failed: boolean;
 }
 
 /**
@@ -373,7 +374,7 @@ export class TextureUploader {
     if (typeof ImageBitmap === 'undefined' || !(img instanceof ImageBitmap) || texels(t) <= 2 * this.bandTexels || t.mipmaps.length > 0) return false;
     if (t.format !== RGBAFormat || t.type !== UnsignedByteType || t.version === 0) return false;
     const rows = Math.max(1, Math.floor(this.bandTexels / img.width)), bands: Banded['bands'] = [];
-    for (let y = 0; y < img.height; y += rows) { const h = Math.min(rows, img.height - y); bands.push({ y, h, bmp: this.crop(img, y, h) }); }
+    for (let y = 0; y < img.height; y += rows) { const h = Math.min(rows, img.height - y); bands.push({ y, h, bmp: this.crop(img, y, h), ready: null }); }
     const onUpdate = t.onUpdate, src = t.source as { dataReady: boolean };
     // (three's own allocation: the room and the sampling, nothing sent, no levels made; onUpdate, which lets the bitmap go, waits for the last band)
     const auto = t.mipmapsAutoUpdate;
@@ -383,8 +384,9 @@ export class TextureUploader {
     if (!tex) return false;
     // (marked again: a draw before the last band sends the whole picture, as it always did)
     t.needsUpdate = true;
-    const b: Banded = { t, bands, next: 0, tex, src: t.source.version, ver: t.version, onUpdate, got: null, failed: false };
-    for (const x of bands) x.bmp.catch(() => { b.failed = true; });
+    const b: Banded = { t, bands, next: 0, tex, src: t.source.version, ver: t.version, onUpdate, failed: false };
+    // (each band is kept as it is cut, so one step can send several in a frame; one that is cut after the picture is done with is let go)
+    for (const x of bands) x.bmp.then((r) => { if (this.band === b && b.bands[b.next] !== undefined && !x.ready) x.ready = r; else r.close?.(); }, () => { b.failed = true; });
     this.band = b;
     return true;
   }
@@ -393,9 +395,10 @@ export class TextureUploader {
     const b = this.band!, g = this.gl, cx = g.getContext!();
     // (the picture was changed, sent whole by a draw, or let go: nothing more to send)
     if (b.failed || b.t.version !== b.ver || b.t.source.version !== b.src || (g.properties!.get(b.t.source) as Props).__version === b.src || b.t.image == null) { this.endBands(false); return; }
-    const band = b.bands[b.next]!;
-    if (!b.got) { void band.bmp.then((x) => { if (this.band === b && b.bands[b.next] === band) b.got = x; else x.close?.(); }, () => undefined); return; }
-    const bmp = b.got; b.got = null;
+    const band = b.bands[b.next]!, bmp = band.ready;
+    // (not cut yet: the next step, a frame later, finds it)
+    if (!bmp) return;
+    band.ready = null;
     this.what = `band ${b.next + 1} of ${b.bands.length}, ${pictureWords(b.t)}${b.next + 1 === b.bands.length && b.t.generateMipmaps ? ' and its levels' : ''}`;
     g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
     g.state!.texSubImage2D(cx.TEXTURE_2D, 0, 0, band.y, cx.RGBA, cx.UNSIGNED_BYTE, bmp);
@@ -408,8 +411,7 @@ export class TextureUploader {
     const b = this.band!;
     this.band = null;
     // (the bands not sent are let go)
-    for (let i = b.next; i < b.bands.length; i++) void b.bands[i]!.bmp.then((x) => x.close?.(), () => undefined);
-    if (b.got) { b.got.close?.(); b.got = null; }
+    for (let i = b.next; i < b.bands.length; i++) { const x = b.bands[i]!; x.ready?.close?.(); x.ready = null; void x.bmp.then((r) => r.close?.(), () => undefined); }
     if (!sent) return;
     // (three now takes the picture as sent: its versions are the ones it would have written after a whole upload)
     (this.gl.properties!.get(b.t.source) as Props).__version = b.src;

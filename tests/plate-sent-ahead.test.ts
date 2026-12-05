@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
-import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
+import { Lobule3D, setUploadFrameMs } from '../src/scene/micro3d/lobule3d.ts';
 import { bindAheadRenderer } from '../src/scene/materials/warm.ts';
 
 test('a plate that comes while the Lobule is on screen crosses over only once its pictures are on the GPU, one picture a frame', () => {
@@ -17,6 +17,8 @@ test('a plate that comes while the Lobule is on screen crosses over only once it
   l3.plates = { available: true, ask: (_r: unknown, cb: (bmp: unknown, extra?: unknown) => void) => { got.cb = cb; }, dispose() { /* */ } };
   const sent: Texture[] = [];
   bindAheadRenderer({ initTexture: (t) => { sent.push(t); } });
+  // (one step a frame, whatever the clock: the real budget is judged by tests/stain-upload.test.ts)
+  setUploadFrameMs(0);
   try {
     sc.lobule.setVisible(true);
     let now = 0;
@@ -35,7 +37,7 @@ test('a plate that comes while the Lobule is on screen crosses over only once it
     assert.equal(sent.length, 2, 'the plate and its strands, each sent ahead once');
     assert.ok(perFrame.every((n) => n <= 1), `one picture a frame at most: ${perFrame.join(',')}`);
     assert.ok(sent.includes(l3.marksMat.uniforms.mapB!.value as Texture), 'the plate crossing in is the one sent');
-  } finally { bindAheadRenderer(null); }
+  } finally { bindAheadRenderer(null); setUploadFrameMs(4); }
 });
 
 // iPhone ?perf at c54bbe78: a 186 ms frame, "7 new textures uploaded", on coming back to the Lobule after its rasters were let go: the strands' arrival times (2048 px) came with the
@@ -49,6 +51,8 @@ test('the strands\' arrival times that come with a plate are sent ahead with it,
   l3.plates = { available: true, ask: (_r: unknown, cb: (bmp: unknown, extra?: unknown) => void) => { got.cb = cb; }, dispose() { /* */ } };
   const sent: Texture[] = [];
   bindAheadRenderer({ initTexture: (t) => { sent.push(t); } });
+  // (one step a frame, whatever the clock: the real budget is judged by tests/stain-upload.test.ts)
+  setUploadFrameMs(0);
   try {
     sc.lobule.setVisible(true);
     let now = 0;
@@ -63,5 +67,5 @@ test('the strands\' arrival times that come with a plate are sent ahead with it,
     assert.equal(laid.image, times, 'laid once sent');
     assert.ok(sent.includes(laid), 'the times were sent ahead');
     assert.equal(sent.length, 3, 'the plate, the strands and the times, each once');
-  } finally { bindAheadRenderer(null); }
+  } finally { bindAheadRenderer(null); setUploadFrameMs(4); }
 });
