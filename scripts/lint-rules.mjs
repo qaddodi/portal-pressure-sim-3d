@@ -781,6 +781,22 @@ export function borderChevronHits(text) {
   }
   return out;
 }
+/** Rule `rating-word-own-rate` (strict, no allowance; UI critique 5 Dec, item 3): a data tile's rating word (`.pzt-r`) wears the colour of its OWN `data-rate`, which the tile swaps under
+ *  one fade together with the word (surface/use-swapped.ts). A rule that colours it through an ancestor's `[data-rate]` (`.pz-tile[data-rate="hi"] .pzt-r`) turns the word's colour in the frame the
+ *  rating changes, before its words have faded. Returns one description per offending selector. */
+export function ratingWordRateHits(text) {
+  const out = [];
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+    for (const sel of m[1].split(',').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean)) {
+      const parts = sel.split(/\s*[ >+~]\s*/).filter(Boolean);
+      const last = parts.at(-1) ?? '';
+      if (!/\.pzt-r(?![\w-])/.test(last)) continue;
+      if (parts.slice(0, -1).some((p) => /\[data-rate/.test(p))) out.push(sel);
+    }
+  }
+  return out;
+}
 export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
 export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
 /** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */

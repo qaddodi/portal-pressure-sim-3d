@@ -510,8 +510,8 @@
 .pz .pz-data .pz-tiles .pz-tile.scaled:is([data-rate="ok"], [data-rate="lo"]) .pzt-v { color: var(--ok-ink); }
 .pz .pz-data .pz-tiles .pz-tile.scaled[data-rate="mid"] .pzt-v { color: var(--caution-ink); }
 .pz .pz-data .pz-tiles .pz-tile.scaled[data-rate="hi"] .pzt-v { color: var(--danger-ink); }
-.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile[data-rate="mid"] .pzt-r { color: var(--caution-ink); }
-.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile[data-rate="hi"] .pzt-r { color: var(--danger-ink); }
+.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile .pzt-r[data-rate="mid"] { color: var(--caution-ink); }
+.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
 .pz .pz-data .pz-tiles .pzt-d, .pz .pz-data .pz-tiles .pzt-d[data-way] { color: var(--text-3); }
 /* (Where the bar's ring marks where the value started, the "from" words fold away: the bar takes the place of the change
    line, so a tile is no taller than it was before the bar and the data card never grows for it.) */

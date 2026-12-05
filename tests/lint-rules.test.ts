@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, textCloud } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, textCloud } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -278,6 +278,18 @@ test('css-chevron: no stylesheet in src draws a chevron from borders (strict, no
   const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkCss(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
   const hits = walkCss('src').flatMap((f) => borderChevronHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`));
   assert.deepEqual(hits, [], 'a chevron is the family icon (<I n="chev-down" className="chev" />), never two turned borders');
+});
+
+test('rating-word-own-rate: a tile word coloured through the tile\'s [data-rate] fails; its own [data-rate] passes (UI critique 5 Dec, item 3)', () => {
+  assert.equal(ratingWordRateHits('.pz-tile[data-rate="hi"] .pzt-r { color: red; }').length, 1);
+  assert.equal(ratingWordRateHits('.app.pz-hi .pz-tile:is([data-rate="ok"], [data-rate="lo"]) .pzt-r { color: green; }').length, 1);
+  assert.equal(ratingWordRateHits('.a, .pz-tile[data-rate="mid"] > .pzt-r::before { color: red; }').length, 1);
+  assert.deepEqual(ratingWordRateHits('.pz-tile .pzt-r[data-rate="hi"] { color: red; } .pz-tile[data-rate="hi"] .pzt-v { color: red; } .pz-tile .pzt-r { opacity: 1; } /* .pz-tile[data-rate="hi"] .pzt-r { color: red } */'), []);
+});
+
+test('rating-word-own-rate: no stylesheet in src colours a tile word through the tile\'s rating (strict, no allowance)', () => {
+  const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkCss(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
+  assert.deepEqual(walkCss('src').flatMap((f) => ratingWordRateHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`)), []);
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

@@ -24,6 +24,7 @@ import { useUi } from '../ui-store.ts';
 import { tilesAt, tileView, liveResults, type Fp, type SlideTiles, type TileView } from './tiles-2d.ts';
 import { shownBy } from '../deck/from2d/card-tiles.js';
 import { Roll } from './Roll.tsx';
+import { useSwapped } from '../surface/use-swapped.ts';
 import { I } from '../shell/icons.tsx';
 import { useCardZoomOn } from './card-zoom.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
@@ -150,11 +151,14 @@ const headItemClass = (x: { key?: boolean; head: { unit: string } }) => `pz-hi${
 
 export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   const b = t.bar;
+  // (the rating word and its colour change together under one fade, never in a frame: the word's own data-rate, not the tile's, colours it; surface/use-swapped.ts)
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const [rate, word] = useSwapped(`${t.rate}\u0000${t.word}`, wordRef, false).split('\u0000');
   return (
     <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate}>
       <span className="pzt-k" data-s={t.short ?? undefined}>{t.name}</span>
       <span className={`pzt-vu${t.pct ? ' pct' : ''}`}><span className="pzt-v" {...seriesAttrs(t.k)}><Roll text={t.text} still={live} /></span><Fade as="small" on={!!t.unit}>{t.unit}</Fade></span>
-      <span className="pzt-r">{t.word}</span>
+      <span ref={wordRef} className="pzt-r" data-rate={rate}>{word}</span>
       <span className="pzt-d">{t.delta}</span>
       <span className={`pzt-bar${b ? '' : ' empty'}`} aria-hidden="true">
         <span className="pzb-track">

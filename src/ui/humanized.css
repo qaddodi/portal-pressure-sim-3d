@@ -71,9 +71,9 @@
 /* a value the table does not have: an em-space, then "missing" in the faint ink */
 /* the tile whose value the figure is showing: its rating word in bold in its tone (it was a filled capsule) */
 .app.pz-hi .pzt-r { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; color: var(--text); font-weight: 600; }
-.app.pz-hi .pz-tile[data-rate="hi"] .pzt-r { background: none; color: var(--danger-ink); }
-.app.pz-hi .pz-tile[data-rate="mid"] .pzt-r { background: none; color: var(--caution-ink); }
-.app.pz-hi .pz-tile:is([data-rate="ok"], [data-rate="lo"]) .pzt-r { background: none; color: var(--ok-ink); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="hi"] { background: none; color: var(--danger-ink); }
+.app.pz-hi .pz-tile .pzt-r[data-rate="mid"] { background: none; color: var(--caution-ink); }
+.app.pz-hi .pz-tile .pzt-r:is([data-rate="ok"], [data-rate="lo"]) { background: none; color: var(--ok-ink); }
 
 /* ── choices: plain words, the chosen one --text at 600, the others --text-2 at 500; the change eases (colour, and weight where the font allows); no fill, ring or underline; the hit area stays 44 px ── */
 .cmp-seg { padding: 0; border-radius: 0; background: none; gap: 4px; }

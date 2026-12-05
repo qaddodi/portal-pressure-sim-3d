@@ -13,7 +13,8 @@ import { openWhy } from '../why/store.ts';
 import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';
-import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from './copied/motion.copied.js';
+import { D_SMALL, EASE_ARRIVE } from './copied/motion.copied.js';
+import { useSwapped } from '../surface/use-swapped.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { Button, ActionRow } from '../surface/Button.tsx';
@@ -44,23 +45,6 @@ function Num({ out, cls, nref }: { out: Out; cls?: string; nref?: RefObject<HTML
         : out.text}
     </span>
   );
-}
-
-/** A value that changes under a fade (swapFade): the old fades out (exit curve), the new is put in, and it fades in; `instant` puts it in at once. */
-function useSwapped<T>(target: T, ref: RefObject<HTMLElement | null>, instant: boolean): T {
-  const [shown, setShown] = useState(target);
-  const latest = useRef(target); latest.current = target;
-  const pend = useRef(false);
-  useLayoutEffect(() => {
-    if (Object.is(shown, target) || pend.current) return;
-    const el = ref.current;
-    if (instant || !el || !el.animate || !el.isConnected) { setShown(target); return; }
-    pend.current = true;
-    const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D_FLIP, easing: EASE_IN, fill: 'forwards' });
-    const done = () => { pend.current = false; setShown(latest.current); a.cancel(); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D_SMALL, easing: EASE_ARRIVE }); };
-    void a.finished.then(done, done);
-  }, [target, shown, instant, ref]);
-  return shown;
 }
 
 /** One reading, a ruled row: the name at the left, the number with its unit and its rating word (or, while a moment is pinned, its change) at the right. */

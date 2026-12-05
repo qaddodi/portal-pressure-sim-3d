@@ -299,9 +299,9 @@
 .pzt-v:empty::before { content: '\200b'; }
 .pzt-vu small { font: 500 var(--s-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
 .pzt-r { display: inline-flex; align-items: center; justify-content: center; gap: .45em; font: 600 var(--s-cap)/1.2 var(--font-ui); color: var(--text-2); }
-.pz-tile[data-rate="hi"] .pzt-v, .pz-tile[data-rate="hi"] .pzt-r { color: var(--danger-ink); }
+.pz-tile[data-rate="hi"] .pzt-v, .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
 .pz-tile[data-rate="mid"] .pzt-v { color: var(--caution-ink); }
-.pz-tile[data-rate="mid"] .pzt-r { color: var(--caution-ink); }
+.pz-tile .pzt-r[data-rate="mid"] { color: var(--caution-ink); }
 .pz-tile[data-rate="none"] .pzt-v { color: var(--text-3); }
 /* Tiles alone (no ladder), bigger; a tile's change from an earlier slide; the time-lapse counter. */
 .pz-data.tiles-only .pz-tiles { grid-template-columns: minmax(0, 1fr); }
