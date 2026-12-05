@@ -227,6 +227,13 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
                 } : undefined}><span className="hd">{c.label}</span></th>
             ))}
           </tr>
+          {model.cols.some((c) => c.unit) ? (
+            // (each column's unit under its head, where the reference row prints numbers: the legend no longer carries a "Units:" sentence; owner, 5 Dec 2026)
+            <tr className="th-unit" aria-hidden="true">
+              <th />
+              {model.cols.map((c) => <th key={c.k} className="num u">{c.unit}</th>)}
+            </tr>
+          ) : null}
         </thead>
         <tbody ref={body}>
           {shown.map((r, k) => {

@@ -60,15 +60,20 @@ export interface Cell {
   wave?: { vessel: string; max: number; trace: Trace | null; pending: boolean; title: string };
 }
 export interface RowModel { key: string; i: number; head: string; site: string; title: string; vs: string; cont: boolean; focus: boolean; ref: boolean; cells: Cell[]; notes: string[] }
-/** `group`: the heading a column stands under when its heads are staggered (the pressure columns, the ascites pair), '' for none. */
-export interface ColModel { k: string; label: string; cut: string; group: string }
+/** `group`: the heading a column stands under when its heads are staggered (the pressure columns, the ascites pair), '' for none.
+ *  `unit`: the unit of the numbers the column prints, written under its head ('' where it prints none: no row prints numbers, or a trace). */
+export interface ColModel { k: string; label: string; cut: string; group: string; unit: string }
 export interface TableModel { cols: ColModel[]; ascCols: boolean; rel: boolean; rows: RowModel[]; legend: string; rowHead: string; noteHeads: string[] }
 
 const WORD: Record<string, string> = { 2: 'well above normal', 1: 'above normal', 0: 'normal', '-1': 'below normal', '-2': 'well below normal' };
 const WORDREL: Record<string, string> = { 2: 'much higher', 1: 'higher', 0: 'unchanged', '-1': 'lower', '-2': 'much lower' };
-const UNIT_WORDS: Record<string, string> = { press: 'pressures in mmHg', varix: 'esophageal varix diameter in mm (about 2 mm is the normal vein\'s own caliber, not a varix)', gv: 'fundal varix diameter in mm (about 2 mm is the normal vein\'s own caliber)', asc: 'ascites in liters', liver: 'hepatic blood flow in % of normal', shunt: 'shunted blood in %', plt: 'platelets in K/µL',
-  lsm: 'liver stiffness in kPa', ssm: 'spleen stiffness in kPa', hr: 'heart rate in beats/min', pvFlow: 'portal flow in L/min', pvVel: 'portal vein velocity in cm/s', res: 'intrahepatic resistance in mmHg per L/min', spleen: 'spleen length in cm', co: 'cardiac output in L/min', bv: 'blood volume in L', he: 'HE risk is the model\'s own index, 0 to 1, not a probability' };
-const UNIT_BOTH_VARICES = 'fundal and esophageal varix diameter in mm (normal vein: about 2 mm)';
+// The units stand under the column heads, one short unit a column, and leave the legend (owner, 5 Dec 2026, his pick "Both": a legend's "Units:" sentence ran four
+// summary tables past their card on a Mac). What a unit alone cannot say stays in the legend as a note (the varix's normal caliber, what the HE index is).
+export const UNIT_SHORT: Readonly<Record<string, string>> = { press: 'mmHg', varix: 'mm', gv: 'mm', asc: 'L', liver: '% of normal', shunt: '%', plt: 'K/µL', lsm: 'kPa', ssm: 'kPa', hr: '/min',
+  pvFlow: 'L/min', pvVel: 'cm/s', res: 'mmHg per L/min', spleen: 'cm', co: 'L/min', bv: 'L', he: 'index', saag: 'g/dL', tp: 'g/dL' };
+const UNIT_NOTES: Record<string, string> = { varix: 'Esophageal varix: about 2 mm is the normal vein\'s own caliber, not a varix', gv: 'Fundal varix: about 2 mm is the normal vein\'s own caliber',
+  he: 'HE risk is the model\'s own index, 0 to 1, not a probability' };
+const UNIT_NOTE_BOTH_VARICES = 'Fundal and esophageal varix: the normal vein is about 2 mm';
 export const unitOf = (k: string): string => (k === 'varix' || k === 'gv' ? ' mm' : k === 'asc' ? ' L' : k === 'liver' || k === 'shunt' ? '%' : k === 'hr' ? '/min' : k === 'res' ? ' mmHg per L/min' : PRESS.has(k) ? ' mmHg' : unitAfter(tileOf(k)?.u));
 
 /** A blood pressure as the vitals print it: 117/69 (85), the mean worked from the two numbers as printed. */
@@ -155,8 +160,13 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
       { k: 'tp', kind: 'dir', text: fmt(r.f.tp, 1), arrow: hiP ? 1 : -1, rate: rateP, eff: null, miss: '', sr: `protein ${hiP ? `${TP_HIGH} or more` : `under ${TP_HIGH}`}, ${fmt(r.f.tp, 1)} g/dL` },
     ];
   };
-  const colModels: ColModel[] = [...cols.map((k) => (k === 'wave' ? { k, label: WAVE_HEADING, cut: WAVE_CUT, group: '' } : { k, label: COLNAMES[k] || k, cut: CUTS[k] ?? '', group: groupOf(k) })),
-    ...(ascCols ? [{ k: 'saag', label: 'SAAG', cut: CUTS.saag ?? '', group: groupOf('saag') }, { k: 'tp', label: 'Prot.', cut: CUTS.tp ?? '', group: groupOf('tp') }] : [])];
+  // (a unit names the numbers a row prints: only the reference row prints them, so a table where no row does has no units to give)
+  const printsNumbers = rows.some((r, n) => isRef(r, n));
+  const unitFor = (k: string) => (printsNumbers ? UNIT_SHORT[PRESS.has(k) ? 'press' : k] ?? '' : '');
+  const colModels: ColModel[] = [...cols.map((k) => (k === 'wave'
+    ? { k, label: WAVE_HEADING, cut: WAVE_CUT, group: '', unit: '' }
+    : { k, label: COLNAMES[k] || k, cut: CUTS[k] ?? '', group: groupOf(k), unit: unitFor(k) })),
+    ...(ascCols ? [{ k: 'saag', label: 'SAAG', cut: CUTS.saag ?? '', group: groupOf('saag'), unit: unitFor('saag') }, { k: 'tp', label: 'Prot.', cut: CUTS.tp ?? '', group: groupOf('tp'), unit: unitFor('tp') }] : [])];
   const headRows = rows.map((r) => ({ kicker: r.kicker, site: r.spec.site }));
   const rowModels = rows.map((r, n): RowModel => ({
     key: r.spec.key ?? r.spec.id ?? `r${n}`, i: r.i, head: headOf(headRows[n]), site: r.spec.site ?? 'none', title: r.title,
@@ -170,9 +180,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   // One legend, built from the table itself: what the arrows compare with, the reference row's units, the ring.
   // A table of both varix columns names their one unit once, the normal caliber said once (the legend stands on every page of a paged table).
   const bothVarix = cols.includes('gv') && cols.includes('varix');
-  const unitKeys = [...new Set(cols.map((k: string) => (PRESS.has(k) ? 'press' : k)).filter((k: string) => UNIT_WORDS[k]))];
-  const units = unitKeys.filter((k) => !(bothVarix && k === 'varix')).map((k) => (bothVarix && k === 'gv' ? UNIT_BOTH_VARICES : UNIT_WORDS[k as string]));
-  if (ascCols) units.push('SAAG and protein in g/dL');
+  const unitNotes = printsNumbers ? cols.filter((k: string) => UNIT_NOTES[k] && !(bothVarix && k === 'varix')).map((k: string) => (bothVarix && k === 'gv' ? UNIT_NOTE_BOTH_VARICES : UNIT_NOTES[k]!)) : [];
   const refTitle = first ? lcFirst(rows[0].title) : 'the baseline';
   // (the baseline is named in the legend, or under each row where rows compare with rows of their own; a pressure within UNCHANGED_UNDER of it is the dash, and the legend says so, L6)
   const pr = cols.some((k: string) => k === 'hvpg' || k === 'ppg'), fl = cols.includes('liver');
@@ -201,7 +209,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     return rel && text.startsWith('•') ? `${t}${steady}` : t;
   });   // (the level dash is a cell's reading too: a legend that did not name it left the "–" in a row undefined)
   const key = parts.filter(Boolean).join('; ') + (rel && withEff ? '. Green better, red worse' : '');
-  const legend = [key, rows.some((r) => blank(r).length) ? `○ ${NOT_MEASURABLE.toLowerCase()}` : '', cols.includes('hvpg') && rows.some((r, n) => afterTips(r, 'hvpg', n)) ? `○ ${AFTER_TIPS_LEGEND}` : '', units.length && rows.some((r, n) => isRef(r, n)) ? `Units: ${units.join(', ')}` : '', spec.foot || '']
+  const legend = [key, rows.some((r) => blank(r).length) ? `○ ${NOT_MEASURABLE.toLowerCase()}` : '', cols.includes('hvpg') && rows.some((r, n) => afterTips(r, 'hvpg', n)) ? `○ ${AFTER_TIPS_LEGEND}` : '', ...unitNotes, spec.foot || '']
     .filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ') + '.';
   return { cols: colModels, ascCols, rel, rows: rowModels, legend, rowHead: spec.rowHead || 'Level', noteHeads: notes };
 }
