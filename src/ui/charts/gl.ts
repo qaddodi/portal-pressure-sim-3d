@@ -7,6 +7,7 @@
 // every chart draws its last mesh again once it is back.
 import { FLOATS, type Mesh } from './geometry.ts';
 import { zoomKOf } from '../cards/zoom-k.ts';
+import { clock } from '../../clock/frame.ts';
 
 const VS = `#version 300 es
 in vec2 a_pos; in vec4 a_col; uniform vec2 u_size; out vec4 v_col;
@@ -229,7 +230,9 @@ export class ChartGL {
     return true;
   }
 
-  draw(mesh: Mesh) { this.last = mesh; this.paint(mesh); }
+  /** The last draw's hand-over to the canvas (ms): the bitmap taken from the shared context, which waits for the GPU to finish what was queued before it (painter.ts names it in ?perf). */
+  handMs = 0;
+  draw(mesh: Mesh) { this.last = mesh; this.handMs = 0; this.paint(mesh); }
   redraw() { if (this.last) this.paint(this.last); }
 
   private paint(mesh: Mesh) {
@@ -239,8 +242,10 @@ export class ChartGL {
       if (!d || !d.paint(mesh, this.w, this.h, pw, ph, this.under)) return;
       // (the canvas's own pixel size is the picture's, set in this task right before the picture is handed over: a bitmap renderer keeps the 300 x 150 it was made with, and the browser then fits the picture to it)
       if (this.canvas.width !== pw || this.canvas.height !== ph) { this.canvas.width = pw; this.canvas.height = ph; }
+      const t0 = clock.now();
       this.show.transferFromImageBitmap((d.surface as OffscreenCanvas).transferToImageBitmap());
-    } else this.own?.paint(mesh, this.w, this.h, pw, ph, this.under);
+      this.handMs = clock.now() - t0;
+    } else { this.handMs = 0; this.own?.paint(mesh, this.w, this.h, pw, ph, this.under); }
   }
 
   dispose() {

@@ -4,14 +4,14 @@
 // for a frame when the canvas is resized or its context comes back. While the context is lost (scene/context-loss.ts) the render phase draws nothing; the other phases go on, so the figure is where it should be when it returns.
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { clock } from './frame.ts';
+import { clock, RENDER_ORDER } from './frame.ts';
 import { glLost } from '../scene/gl-loss.ts';
 
 export function ClockBridge() {
   const advance = useThree((s) => s.advance);
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
-  useEffect(() => clock.on('render', (f) => { if (clock.figureFrame && !glLost()) advance(f.time / 1000); }, 0, { name: 'r3f', gated: true }), [advance]);
+  useEffect(() => clock.on('render', (f) => { if (clock.figureFrame && !glLost()) advance(f.time / 1000); }, RENDER_ORDER.figure, { name: 'r3f', gated: true }), [advance]);
   useEffect(() => { clock.invalidate('resize'); }, [size.width, size.height]);
   useEffect(() => {
     const el = gl.domElement;

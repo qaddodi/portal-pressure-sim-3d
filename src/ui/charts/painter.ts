@@ -1,6 +1,6 @@
 // One chart on screen: a canvas (the shapes) and a text layer (the words) in a box, drawn by the one clock. `show(frame)` glides from the frame now
 // drawn to the new one (blend, CHART_BLEND_MS, the app's arrive curve) or sets it at once; a still chart costs nothing (no frame is asked for).
-import { clock, DOM } from '../../clock/frame.ts';
+import { clock, DOM, RENDER_ORDER } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { D_SMALL } from '../motion.ts';
 import { ChartGL, type Under } from './gl.ts';
@@ -51,8 +51,8 @@ export class ChartPainter {
     this.gl.onRestored = () => this.draw();
     this.text = new TextLayer(doc);
     this.box.append(canvas, this.text.root);
-    // drawing happens in the clock's render phase, once per frame that asked
-    this.offRender = clock.on('render', (f) => this.frame(f.time), 5, { name: 'painter' });
+    // drawing happens in the clock's render phase, once per frame that asked, before the 3D figure is drawn (RENDER_ORDER: the hand-over would wait for the figure's frame on the GPU)
+    this.offRender = clock.on('render', (f) => this.frame(f.time), RENDER_ORDER.charts, { name: 'painter' });
     // a card zoom opening or gone home (Plan 43): the canvas takes the pixels of the size it is shown at, and the picture is drawn again in the next render phase (the size changes inside that draw, so no blank frame)
     this.offZoom = onZoomK(() => { if (this.gl.rescale()) this.redraw(); });
   }
@@ -118,7 +118,9 @@ export class ChartPainter {
     this.gl.draw(mesh);
     const t2 = clock.now();
     this.text.sync(f.shapes);
-    clock.noteParts('render', `painter ${this.tag}`, [['shapes', t1 - t0], ['gpu', t2 - t1], ['words', clock.now() - t2]]);
+    // ('gpu' is the calls; 'hand over' the bitmap handed to the canvas, which waits for the GPU: the two apart say whether a chart's own drawing or a wait costs)
+    const hand = this.gl.handMs;
+    clock.noteParts('render', `painter ${this.tag}`, [['shapes', t1 - t0], ['gpu', t2 - t1 - hand], ['hand over', hand], ['words', clock.now() - t2]]);
   }
 
   dispose() { this.offRender(); this.offZoom(); this.off?.(); this.stopHold(); this.gl.dispose(); this.text.dispose(); this.box.remove(); }
