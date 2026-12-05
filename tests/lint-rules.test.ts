@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, textCloud } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -278,6 +278,30 @@ test('css-chevron: no stylesheet in src draws a chevron from borders (strict, no
   const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkCss(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
   const hits = walkCss('src').flatMap((f) => borderChevronHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`));
   assert.deepEqual(hits, [], 'a chevron is the family icon (<I n="chev-down" className="chev" />), never two turned borders');
+});
+
+test('rating-word-own-rate: a tile word coloured through the tile\'s [data-rate] fails; its own [data-rate] passes (UI critique 5 Dec, item 3)', () => {
+  assert.equal(ratingWordRateHits('.pz-tile[data-rate="hi"] .pzt-r { color: red; }').length, 1);
+  assert.equal(ratingWordRateHits('.app.pz-hi .pz-tile:is([data-rate="ok"], [data-rate="lo"]) .pzt-r { color: green; }').length, 1);
+  assert.equal(ratingWordRateHits('.a, .pz-tile[data-rate="mid"] > .pzt-r::before { color: red; }').length, 1);
+  assert.deepEqual(ratingWordRateHits('.pz-tile .pzt-r[data-rate="hi"] { color: red; } .pz-tile[data-rate="hi"] .pzt-v { color: red; } .pz-tile .pzt-r { opacity: 1; } /* .pz-tile[data-rate="hi"] .pzt-r { color: red } */'), []);
+});
+
+test('rating-word-own-rate: no stylesheet in src colours a tile word through the tile\'s rating (strict, no allowance)', () => {
+  const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkCss(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
+  assert.deepEqual(walkCss('src').flatMap((f) => ratingWordRateHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`)), []);
+});
+
+test('rating-ink: a rating below the high cut-off coloured in a status hue fails; ink, red past the cut-off, and a band\'s fill pass (5 Dec picks 1 and 2)', () => {
+  assert.equal(ratingInkHits('.rp-row[data-sev="ok"] .rp-w { color: var(--ok-ink); }').length, 1);
+  assert.equal(ratingInkHits('.pz-tile .pzt-r[data-rate="mid"] { font-weight: 600; color: color-mix(in srgb, var(--caution) 55%, white); }').length, 1);
+  assert.equal(ratingInkHits('.a[data-tone=ok] h4 { color: var(--ok) }').length, 1);
+  assert.deepEqual(ratingInkHits('.rp-row[data-sev="ok"] .rp-w { color: var(--text-3); } .x[data-sev="danger"] { color: var(--danger-ink); } .pzb-z[data-rate="ok"] { background: var(--ok); } .y[data-rate="mid"] { border-color: var(--caution); }'), []);
+});
+
+test('rating-ink: no stylesheet in src colours a rating below the high cut-off in a status hue (strict, no allowance)', () => {
+  const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'css2d' ? [] : walkCss(`${d}/${e.name}`)) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
+  assert.deepEqual(walkCss('src').flatMap((f) => ratingInkHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`)), []);
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

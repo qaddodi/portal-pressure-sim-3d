@@ -10,7 +10,7 @@ import { checkDup, BASELINE as DUP_BASELINE } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, textCloud } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -109,6 +109,12 @@ const shape = judgeCssShape(shapeCounts, shapeAllow);
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.endsWith('ui/styles/tokens.css'))) for (const h of focusRingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`focus-ring: ${f}: \`${h}\` (a ring is \`var(--focus)\`, the one token)`);
 // One chevron (rule css-chevron, strict: no allowance): a chevron is the family icon, never two rotated borders of a box (see borderChevronHits).
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of borderChevronHits(readFileSync(join(root, f), 'utf8'))) problems.push(`css-chevron: ${f}: ${h} (draw a chevron with the family icon: <I n="chev-down" className="chev" />, docs/approved/icons.md)`);
+
+// A tile's rating word is coloured by its own swapped rating (rule rating-word-own-rate, strict: no allowance; see ratingWordRateHits).
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of ratingWordRateHits(readFileSync(join(root, f), 'utf8'))) problems.push(`rating-word-own-rate: ${f}: ${h} (colour .pzt-r by its own [data-rate], which Tile swaps under a fade with the word: surface/use-swapped.ts)`);
+
+// A rating below the high cut-off is told in ink, never a status hue (rule rating-ink, strict: no allowance; see ratingInkHits).
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.includes('/css2d/'))) for (const h of ratingInkHits(readFileSync(join(root, f), 'utf8'))) problems.push(`rating-ink: ${f}: ${h} (a normal rating is var(--text-3), a departure var(--text) at 600; red only past the high cut-off: docs/HUMANIZED-DESIGN.md, Colour roles)`);
 
 // The stylesheet ratchets (rules raw-space, type-ladder, instrument-prefix; scripts/css-ratchets.mjs): per-stylesheet counts that may only go down, in frozen files. `--update` lowers them (a missing file is written first).
 const ratchetIn = ratchetCounts(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));

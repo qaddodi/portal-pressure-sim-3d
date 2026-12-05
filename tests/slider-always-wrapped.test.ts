@@ -32,7 +32,7 @@ test('a SliderRow mounts: name, one wrapped range input with --p, value; a start
   assert.match(html, /<span class="sl-n">Diameter<\/span><div class="sl-t"><div class="range-wrap" style="--p:0.3"[^>]*><input[^>]*type="range"/);
   assert.match(html, /class="ui-b ui-b-text sl-v"[^>]*><span class="ui-b-w">7.8 mm<\/span><\/button>/, 'the value is a text Button showing the value');
   assert.doesNotMatch(html, /sl-start|class="normal"/);
-  const wi = renderToStaticMarkup(createElement(SliderRow, { name: 'x', label: 'x', min: 0, max: 1, step: 0.01, value: 0.5, start: 0.25, show: () => 'y', onValue: () => {}, band: { left: '10px', width: '20px' } }));
+  const wi = renderToStaticMarkup(createElement(SliderRow, { name: 'x', label: 'x', min: 0, max: 1, step: 0.01, value: 0.5, start: 0.25, show: () => 'y', onValue: () => {}, normal: [0.1, 0.3] }));
   assert.match(wi, /--s:0.25/); assert.match(wi, /sl-start/); assert.match(wi, /class="normal"/);
   } finally { await server.close(); }
 });

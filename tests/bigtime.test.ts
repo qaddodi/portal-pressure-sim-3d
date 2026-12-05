@@ -272,7 +272,6 @@ test('the chart is one tap from the timeline bar: a Chart button beside Compare,
   assert.ok(bar.indexOf('tl-pin tl-chart') < bar.indexOf('className="tl-pin" aria-pressed={comparing}'), 'it sits before Compare');
   assert.ok(/className="rd-chart"[^\n]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
   assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
-  assert.ok(/LOBULE_TILES\.slice\(0, upright \? 1 : LOBULE_TILES\.length\)/.test(bar) && /\{upright && <ChartWord \/>\}/.test(bar), 'upright in the lobule: Sinusoids stays, Portal in gives its place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');
   const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
   assert.ok(/max-width: 599px\) and \(orientation: portrait\) \{ \.vdock \.tl-pin\.tl-chart \{ display: none/.test(css), 'the bar pin is hidden only on a phone held upright');
@@ -714,4 +713,11 @@ test('every Chart measure wears its reading\'s one colour, lane partners differ,
   // (no hard-coded series colour: every token but the LSM's resolves in the palette, so colourOf never reaches its fallback for them)
   const { colourOf } = await import('../src/ui/bigtime/frame.ts');
   for (const id of LOOK_IDS) for (const m of MEASURES) if (m.tok !== 'lsm') assert.deepEqual(colourOf(paletteOf(id), m.tok), paletteOf(id).tok(m.tok), `${id} ${m.id}`);
+});
+
+test('the timeline pill reads HVPG and PPG in every view: Lobule and Sinusoid have no % sinusoidal / % portal tiles (Mohammad, 5 Dec 2026)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bar = readFileSync(new URL('../src/ui/shell/PlayBar.tsx', import.meta.url), 'utf8');
+  assert.ok(!/LobuleReadouts|LOBULE_TILES|lobuleFlowPct/.test(bar), 'the bar has no lobule-flow readouts');
+  assert.ok(!/view === 'lobule'|view === 'sinusoid'/.test(bar.slice(bar.indexOf('export function Readouts'), bar.indexOf('export function Timeline'))), 'Readouts does not branch on the view');
 });

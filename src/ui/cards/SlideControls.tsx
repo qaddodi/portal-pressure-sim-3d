@@ -1,5 +1,6 @@
 // The live controls of a teaching card, as the 2D presenter's DOM and classes draw them (pz-ab / pz-abb buttons, pz-wi slider, the scale pill): compare buttons that switch the live
 // model (treatments, a patient, another slide's state, the vessel lens), the beta-blocker response, a what-if slider, and the Anatomy / Lobule / Sinusoid pill.
+import { normalOf } from '../controls/normal-band.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fitChoiceRow, labelPxOf } from './ab-short.ts';
 import { useUi } from '../ui-store.ts';
@@ -87,7 +88,7 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
   return (
     <div className="pz-wi" role="group" aria-label={`What if: ${w.label}`}>
       <SliderRow name={<><span className="sl-k">What if</span> {midSentence(w.label)}</>} label={`What if: ${w.label}`} min={w.min} max={w.max} step={w.step} value={v} start={v0}
-        show={shown} blurOnLetGo onValue={(x) => { setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }} />
+        normal={w.tool ? null : normalOf(w.paths[0])} show={shown} blurOnLetGo onValue={(x) => { setV(x); if (w.tool) dragToolOption(deck, i, w.tool, x); else dragWhatIf(deck, i, w.paths, x); }} />
     </div>
   );
 }

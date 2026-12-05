@@ -781,6 +781,35 @@ export function borderChevronHits(text) {
   }
   return out;
 }
+/** Rule `rating-word-own-rate` (strict, no allowance; UI critique 5 Dec, item 3): a data tile's rating word (`.pzt-r`) wears the colour of its OWN `data-rate`, which the tile swaps under
+ *  one fade together with the word (surface/use-swapped.ts). A rule that colours it through an ancestor's `[data-rate]` (`.pz-tile[data-rate="hi"] .pzt-r`) turns the word's colour in the frame the
+ *  rating changes, before its words have faded. Returns one description per offending selector. */
+export function ratingWordRateHits(text) {
+  const out = [];
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+    for (const sel of m[1].split(',').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean)) {
+      const parts = sel.split(/\s*[ >+~]\s*/).filter(Boolean);
+      const last = parts.at(-1) ?? '';
+      if (!/\.pzt-r(?![\w-])/.test(last)) continue;
+      if (parts.slice(0, -1).some((p) => /\[data-rate/.test(p))) out.push(sel);
+    }
+  }
+  return out;
+}
+/** Rule `rating-ink` (strict, no allowance; owner's picks 1 and 2 of the 5 Dec UI critique): hue tells identity (a vessel, a reading's series), never a rating. A word or number
+ *  keyed on a rating below the high cut-off (`[data-rate|sev|tone="ok"|"lo"|"mid"|"caution"]`) takes its colour from the inks: normal is the quiet third ink, a departure is the ink at 600,
+ *  and red (danger, critical) stays for past the high cut-off. Bands, bars, dots and fills keep the status hues: a band is a place on a scale, not a word. Returns the selector and value. */
+export function ratingInkHits(text) {
+  const out = [];
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const ATTR = /\[data-(?:rate|sev|tone)="?(?:ok|lo|mid|caution)"?\]/;
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!ATTR.test(m[1])) continue;
+    for (const d of m[2].matchAll(/(?:^|;)\s*color\s*:\s*([^;]+)/g)) if (/var\(--(?:ok|caution)(?:-ink)?\)/.test(d[1])) out.push(`${m[1].trim().replace(/\s+/g, ' ')} { color: ${d[1].trim()} }`);
+  }
+  return out;
+}
 export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
 export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
 /** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */

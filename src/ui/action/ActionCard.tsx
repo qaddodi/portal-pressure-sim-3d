@@ -2,6 +2,7 @@
 // actions of what is selected on the figure, from the card catalogue (cards.ts). On a laptop or an iPad on its side it stands at the left under the top bar (M.sideCardW, 340 px); on a phone or an upright
 // iPad it is a sheet above the view switch. Always in the page, faded in and out; the numbers on it re-render only when what they print changes (snap.ts). Number keys 1 to 9 run its
 // first nine controls. Text never shrinks to fit and nothing scrolls inside it (but the Details face's own words, as 2D's .ad-scroll: its head stays and what is under it scrolls only where it is taller than the card's room).
+import { normalOf } from '../controls/normal-band.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { usePanelSheet } from '../surface/use-sheet.ts';
 import { PANEL_FITS, stopsFor, stopVars } from '../surface/sheet-stops.ts';
@@ -58,7 +59,7 @@ function SpanBar({ card, snap }: { card: Card; snap: Snap }) {
 
 function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>; vs: VerbSnap; index: number; setRef: (i: number, el: HTMLInputElement | null) => void }) {
   return (
-    <SliderRow name={v.short || v.label} label={v.label ?? ''} description={v.tickNames} min={v.min} max={v.max} step={v.step} value={vs.num!}
+    <SliderRow name={v.short || v.label} label={v.label ?? ''} description={v.tickNames} min={v.min} max={v.max} step={v.step} value={vs.num!} normal={normalOf(v.key)}
       show={(x) => <SwitchNum text={v.format(x)} />} inputRef={(el) => setRef(index, el)}
       onValue={(x, first) => updateParams((p) => { v.set(p, x); return p; }, { label: v.hist, history: first })} />
   );

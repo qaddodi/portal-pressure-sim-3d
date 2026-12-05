@@ -17,8 +17,7 @@ import { CMP } from '../compare/words.ts';
 import { envNow } from '../action/env.ts';
 import { Roll } from '../cards/Roll.tsx';
 import { useSwitching } from '../patients/switching.ts';
-import { lobuleOf } from '../action/read.ts';
-import { LOBULE_TILES, roomFor, unitRoomOf, unitWordsOf, type Scale } from './lobule-strip.ts';
+import { roomFor, type Scale } from './lobule-strip.ts';
 // @ts-ignore the pinned engine copy is plain JS
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { NOT_MEASURABLE, PSG, psgSev, psgWord } from '../../engine/hv-flag.ts';
@@ -86,45 +85,10 @@ function ChartWord() {
   return <button type="button" className="rd-chart" aria-pressed={charting} aria-haspopup={OPENER_POPUP} aria-label={BT.title} title={PLAY_TITLES.chart} onClick={() => runFeature('chart', BT.title)}><I n="chart" className="mi-ic" /><span>Chart</span></button>;
 }
 
-/** The lobule's flows against the healthy patient's, in percent (2D lobuleFlows × 100): the sinusoids' and the portal venule's; null before the model has run. */
-export function lobuleFlowPct(): { 'lz-sin': number; 'lz-pv': number } | null {
-  const env = envNow();
-  if (!env) return null;
-  const m = lobuleOf(env);
-  return { 'lz-sin': (m.flow) * 100, 'lz-pv': (m.portal) * 100 };
-}
-
-/** The lobule's two flows at the whole percent the tiles print. */
-const lobuleKey = (): string => { const v = lobuleFlowPct(); return v ? `${Math.round(v['lz-sin'])},${Math.round(v['lz-pv'])}` : ''; };
-
-function LobuleReadouts() {
-  const upright = useUi((s) => s.device) === 'phone-portrait';   // (a phone held upright keeps the first flow and gives the second one's place to the Chart button)
-  // (drawn again when a flow it prints moves at its whole percent, whatever the HVPG does: bug hunt S-2)
-  useShownKey(lobuleKey);
-  const v = lobuleFlowPct();
-  return (
-    <section className="readouts lob" id="strip" aria-label="Clinical readouts" data-lobule="">
-      <div className="ro-row">
-        <div className="ro-group" data-group="lobule" role="group" aria-label="Lobule, % of normal" style={{ ['--n' as string]: LOBULE_TILES.length }}>
-          <span className="ro-cap" aria-hidden="true">Lobule, % of normal</span>
-          <div className="ro-tiles">
-            {LOBULE_TILES.slice(0, upright ? 1 : LOBULE_TILES.length).map((t) => {
-              const x = v ? v[t.id] : null;
-              return <Tile key={t.id} id={t.id} k={t.k} value={x} from={0} sev={x == null ? 'ok' : t.sev(x)} word={x == null ? '' : t.word(x)} ticks={[...t.ticks]} scale={t.scale} unit="%" unitWords={unitWordsOf(t, x)} fixed={0} whole={t.whole} unitRoom={unitRoomOf(t)} />;
-            })}
-            {upright && <ChartWord />}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** The dock's readout strip: HVPG and PPG (2D dock.js PRIMARY); the lobule's two key flows in the Lobule and Sinusoid views (2D LOBULE_PRIMARY). */
+/** The dock's readout strip: HVPG and PPG (2D dock.js PRIMARY), in every view. Mohammad, 5 Dec 2026: the Lobule and Sinusoid views keep HVPG and PPG too (no % sinusoidal / % portal tiles). */
 export function Readouts() {
-  const view = useShell((s) => s.view), upright = useUi((s) => s.device) === 'phone-portrait';
+  const upright = useUi((s) => s.device) === 'phone-portrait';
   const hvpg = useEngine((s) => s.hvpg), pv = useEngine((s) => s.pv), ivc = useEngine((s) => s.ivc), nm = useEngine((s) => s.hvBlocked), stented = useEngine((s) => s.stented);
-  if (view === 'lobule' || view === 'sinusoid') return <LobuleReadouts />;
   const pos = (v: number) => posIn(MMHG, v);
   // (the gradient as the screen shows it, the difference of the two readings at a tenth each: the model's own PPG and the Chart's header say the same; text/line.ts tenthGap)
   const ppg = pv != null && ivc != null ? tenthGap(pv, ivc) : null;

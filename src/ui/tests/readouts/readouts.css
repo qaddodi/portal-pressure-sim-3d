@@ -31,8 +31,8 @@ button.rp-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -
 .rp-w { margin-left: var(--sp-2); font: 600 var(--rp-cap) / 1 var(--font-ui); color: var(--text-3); }
 .rp-w:empty { margin-left: 0; }
 .rp-w[data-unmeas] { font-weight: 500; }
-.rp-row[data-sev="ok"] .rp-w { color: var(--ok-ink); }
-.rp-row[data-sev="caution"] .rp-w { color: var(--caution-ink); }
+.rp-row[data-sev="ok"] .rp-w { color: var(--text-3); font-weight: 400; }
+.rp-row[data-sev="caution"] .rp-w { color: var(--text); font-weight: 600; }
 .rp-row[data-sev="danger"] .rp-w { color: var(--danger-ink); }
 .rp-row[data-sev="critical"] .rp-w { color: var(--critical-ink); }
 /* (while a moment is pinned: the change from then in place of the word; a change is ink, its sign tells the way (colour roles round 2), and "same" is lighter) */

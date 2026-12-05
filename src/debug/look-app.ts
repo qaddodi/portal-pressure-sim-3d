@@ -16,6 +16,8 @@ export interface LookApi {
   apply(s: Partial<LookState> & { chevrons?: boolean }): Promise<{ settled: boolean; ms: number }>;
   capture(): Promise<{ blob: Blob; info: CaptureInfo }>;
   ready: Promise<{ settled: boolean; ms: number }>;
+  /** The daily picture check (daily-states.ts): puts the page into one named scene in place and waits until it is still (daily-stage.ts). */
+  stage(scene: string): Promise<import('./daily-stage.ts').StageResult>;
 }
 
 const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
@@ -76,5 +78,5 @@ export function mountLookCapture(search: string): void {
   const st = parseState(search);
   if (!st) return;
   const ready = apply(st);
-  (window as unknown as { __look: LookApi }).__look = { apply, capture, ready };
+  (window as unknown as { __look: LookApi }).__look = { apply, capture, ready, stage: async (scene) => (await import('./daily-stage.ts')).stage(scene) };
 }

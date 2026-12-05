@@ -5,6 +5,7 @@
 // reader, shows it is held (.held: iOS gives a range no :active), moves ten steps on Shift with an arrow, and on a tap of the value lays − and + over the
 // track for a step at a time (the owner's pick A), folding back after STEPPER_IDLE_MS untouched. Before it each of the five sites wrote its own half of that.
 // The track, fill, dot and ring are the shared `.range-wrap` (app-02-controls.css); the row's own look is slider-row.css.
+import { bandStyle } from './normal-band.ts';
 import { isValidElement, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
@@ -32,8 +33,8 @@ export interface SliderRowProps {
   onValue: (v: number, first: boolean) => void;
   /** A slide's what-if: where it started (a value), drawn as a ring on the track. */
   start?: number;
-  /** A normal range drawn as a green band on the track (its left and width), and no fill. */
-  band?: CSSProperties;
+  /** The normal range of what the slider sets (controls/normal-band.ts normalOf), drawn as a green band on the track with no fill; none where the setting has no normal. */
+  normal?: readonly [number, number] | null;
   /** Extra words a screen reader reads after the value (the ticks' names). */
   description?: string;
   /** Let go of focus when a pointer lets go, so the deck's arrows turn slides again (a slide's What if). */
@@ -62,7 +63,8 @@ export function textOf(n: ReactNode): string {
 }
 
 export function SliderRow(props: SliderRowProps) {
-  const { name, label, min, max, step, value, show, say, onValue, start, band, description, blurOnLetGo, inputRef, after, className, dim, id } = props;
+  const { name, label, min, max, step, value, show, say, onValue, start, normal, description, blurOnLetGo, inputRef, after, className, dim, id } = props;
+  const band = bandStyle(min, max, normal);
   const r: Range = { min, max, step };
   const [held, setHeld] = useState<number | null>(null);   // the value under the finger, the key or the − and +, until the gesture ends
   const [pressed, setPressed] = useState(false);

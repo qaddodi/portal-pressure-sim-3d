@@ -438,7 +438,7 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-hi > b { font: 600 1.15em/1 var(--font-ui); letter-spacing: 0; color: var(--text); }
 /* (Style A, Mohammad 7 Nov 2026: no rating dot; the number wears its rating's ink and the label look's outline, the theme's --label-halo 3 px under the fill, as the Anatomy and Circuit labels. The GPU words draw it (glWords halo); this is the page's own words once they take over, the same outline, so nothing changes at the hand-over. Where the GPU words are up, app.css .glw-on makes this stroke clear.) */
 .pz-hi > b { -webkit-text-stroke: 3px var(--label-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.pz-hi[data-rate="mid"] > b { color: var(--caution-ink); }
+.pz-hi[data-rate="mid"] > b { color: var(--text); }
 .pz-hi[data-rate="hi"] > b { color: var(--danger-ink); }
 .pz-hi[data-rate="none"] > b { color: var(--text-3); }
 .pz-hi > small { font-size: max(.86em, var(--t-cap)); font-weight: 500; color: var(--text-3); }
