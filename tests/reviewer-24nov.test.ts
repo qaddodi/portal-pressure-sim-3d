@@ -29,7 +29,9 @@ test('the contact sheet header says "1 slide" and wraps a long title inside the 
 test('the table legend names the units for the whole table and says what the double arrows are', () => {
   const m = tableModel({ cols: ['he', 'ppg'], asc: false, vs: 'first' } as never, [{ spec: { ref: true }, f: null, i: 0, title: 'Healthy', kicker: 'Reference' }] as never);
   assert.match(m.legend, /relative change of ≥40%/); assert.ok(!/Top row/.test(m.legend));
-  assert.match(m.legend, /Units: .*HE risk is the model's own index, 0 to 1, not a probability/);
+  // (the units stand under the heads since 5 Dec 2026, his pick; what the HE index is stays in the legend)
+  assert.ok(m.legend.includes("HE risk is the model's own index, 0 to 1, not a probability") && !m.legend.includes('Units:'), m.legend);
+  assert.deepEqual(m.cols.map((c) => c.unit), ['index', 'mmHg']);
 });
 
 test('SOS: the ascites shrinks, it does not "resolve", and mild SOS is not left to watch', () => {
@@ -212,7 +214,7 @@ test('Gastric varices 13: each treatment is compared with its own scenario, name
   assert.equal(by('tips').vs, 'classes'); assert.equal(by('brto').vs, 'classes'); assert.equal(by('eusglue').vs, 'svt'); assert.equal(s.of.at(-1).vs, 'svt');
   assert.match(by('classes').note, /acute hemostasis/); assert.match(by('tips').note, /Definitive/);
   const m = tableModel({ cols: ['gv', 'varix'], asc: false } as never, [{ spec: { ref: true }, f: { gv: 2, varix: 2 }, i: 0, title: 'Healthy', kicker: '' }] as never);
-  assert.deepEqual(m.cols.map((c) => c.label), ['Fundal varix', 'Esophageal varix']); assert.match(m.legend, /varix diameter in mm \(normal vein: about 2 mm\)/);
+  assert.deepEqual(m.cols.map((c) => c.label), ['Fundal varix', 'Esophageal varix']); assert.ok(m.legend.includes('Fundal and esophageal varix: the normal vein is about 2 mm'), m.legend); assert.deepEqual(m.cols.map((c) => c.unit), ['mm', 'mm']);
 });
 test('Albumin 3 and Ascites 6, 7: the dose rule apart from the serum albumin; combined lymph and a balance that holds; both albumins of the SAAG', () => {
   assert.match(at(ALBUMIN, 'tap').line, /more than 5 L, albumin is recommended at \{6 to 8 g\} per liter removed\. His serum albumin \(\{salb\}\) is a separate reading/);

@@ -108,12 +108,16 @@ test('arrows only (owner, 27 Nov 2026): a compared cell prints no number in any 
 test('the legend still reads right with arrows only: the arrow key is as it was, and the units line (the reference row\'s numbers) stays only where a reference row prints numbers', () => {
   for (const { d, s, name } of tables) {
     const rows = pendingRows(d, s), m = tableModel(s.table!, rows);
-    if (!m.rows.some((r) => r.ref)) assert.doesNotMatch(m.legend, /Units:/, `${name}: no row prints a number, so there are no units to give`);
+    // (the units stand under the heads since 5 Dec 2026, his pick "Both"; the legend has no "Units:" sentence)
+    assert.ok(!m.legend.includes('Units:'), `${name}: the units are under the heads`);
+    if (!m.rows.some((r) => r.ref)) assert.ok(m.cols.every((c) => !c.unit), `${name}: no row prints a number, so there are no units to give`);
     assert.doesNotMatch(m.legend, /value in|each cell prints/i, `${name}: the legend promises no number in a cell`);
   }
   const t = tables.find((x) => /^The HVPG rises only with sinusoidal/.test(x.s.title ?? ''));
   assert.ok(t, 'the Sites and causes summary table (the one Mohammad captured)');
-  assert.match(tableModel(t.s.table!, pendingRows(t.d, t.s)).legend, /past the red cut-off; • within normal(\. ○ [^.]+)?\. Units: pressures in mmHg/);
+  const sites = tableModel(t.s.table!, pendingRows(t.d, t.s));
+  assert.match(sites.legend, /past the red cut-off; • within normal(\. ○ [^.]+)?\.$/);
+  assert.deepEqual(sites.cols.map((c) => c.unit), [...sites.cols.filter((c) => !/^(saag|tp)$/.test(c.k)).map(() => 'mmHg'), ...sites.cols.filter((c) => /^(saag|tp)$/.test(c.k)).map(() => 'g/dL')], 'its pressures say mmHg, the SAAG and protein g/dL, under their heads');
 });
 
 test('every table\'s legend names its baseline and, where a gradient is shown, the 10% rule', () => {

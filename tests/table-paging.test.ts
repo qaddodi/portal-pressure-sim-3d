@@ -81,15 +81,17 @@ test('the card code shows a slide\'s window of the whole table\'s grid, and no c
   assert.doesNotMatch(vis, /pageno|of \$\{pages\}/);
   assert.doesNotMatch(table, /pageSpan|pages > 1/);
 });
-test('a legend names each unit once: a table with both varix columns says "varix diameter in mm" once, with the normal caliber, and keeps every other unit (Gastric varices 12)', async () => {
+test('each unit stands once, under its own head; a table with both varix columns says the normal caliber once, and keeps every other unit (Gastric varices 12; units under the heads, his pick 5 Dec)', async () => {
   const t = (await tables()).find((x) => x.deck === 'gastric-varices' && x.id === 'summary')!;
-  const legend = t.model.legend;
-  assert.equal(legend.match(/diameter in mm/g)?.length, 1, legend);
-  assert.match(legend, /fundal and esophageal varix diameter in mm \(normal vein: about 2 mm\)/);
-  for (const u of ['pressures in mmHg', 'hepatic blood flow in % of normal', "HE risk is the model's own index, 0 to 1, not a probability", 'platelets in K/µL']) assert.ok(legend.includes(u), `${u} is still defined`);
+  const legend = t.model.legend, unit = (k: string) => t.model.cols.find((c) => c.k === k)?.unit;
+  assert.equal(legend.match(/about 2 mm/g)?.length, 1, legend);
+  assert.ok(legend.includes('Fundal and esophageal varix: the normal vein is about 2 mm') && !legend.includes('Units:'), legend);
+  assert.ok(legend.includes("HE risk is the model's own index, 0 to 1, not a probability"), 'what the HE index is stays in the legend');
+  for (const [k, u] of [['gv', 'mm'], ['varix', 'mm'], ['liver', '% of normal'], ['plt', 'K/µL']] as const) if (unit(k) !== undefined) assert.equal(unit(k), u, k);
+  assert.ok(t.model.cols.filter((c) => /^(pv|hvpg|ppg|whvp|fhvp|sin|ivc|ra)$/.test(c.k)).every((c) => c.unit === 'mmHg'));
   // (368: "a pressure or flow within 10%" since liver flow took the level rule, his pick 4 Dec)
   assert.ok(legend.length <= 368, `${legend.length} characters (it was 428)`);
-  // a table with one varix column keeps its own definition
-  const one = (await tables()).find((x) => x.deck === 'recompensation' && x.model.legend.includes('esophageal varix diameter'))!;
-  assert.match(one.model.legend, /esophageal varix diameter in mm \(about 2 mm is the normal vein's own caliber, not a varix\)/);
+  // a table with one varix column keeps its own note
+  const one = (await tables()).find((x) => x.deck === 'recompensation' && x.model.cols.some((c) => c.k === 'varix'))!;
+  assert.ok(one.model.legend.includes("Esophageal varix: about 2 mm is the normal vein's own caliber, not a varix"), one.model.legend);
 });
