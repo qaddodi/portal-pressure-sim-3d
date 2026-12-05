@@ -116,11 +116,14 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 /** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900).
  *  tips-candidacy/heart (3 Dec): its case and words filled an iPhone's card and left the route's veins 7.2 px (framing rule S6, tests/camera-framing-rules.test.ts), as treatment/prop did. */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
-  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 3,
+  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 4,
   'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
   'masld/bmi': 2, 'prehepatic/path-pvtdur': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
   'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
   'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
+  // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices went from three slides to four
+  // when every part came to show the rows its arrows read against, so no part shows more rows than the three it was measured at: tests/table-parts.test.ts)
+  'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
@@ -135,8 +138,9 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
   'gastric-varices/brto-2': 'After BRTO, esophageal varices can grow',
   'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
-  'gastric-varices/summary-2': 'Gastric varices: BRTO, and a splenic vein thrombosis',
-  'gastric-varices/summary-3': 'Gastric varices: coils with cyanoacrylate, and splenectomy',
+  'gastric-varices/summary-2': 'Gastric varices: BRTO, if a TIPS is contraindicated',
+  'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',
+  'gastric-varices/summary-4': 'Splenic vein thrombosis: splenectomy cures it',
   'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
   'kidney/carv-2': 'When to reduce or stop carvedilol',
   'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
@@ -146,6 +150,15 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'masld/bmi': 'Her liver stiffness and platelets are the starting point',
   'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',
   'prehepatic/carv-2': 'Choose the anticoagulant by liver function',
+  'prehepatic/summary': 'PVT raises the PPG and not the HVPG: occlusion and cavernoma',
+  'prehepatic/summary-2': 'PVT raises the PPG and not the HVPG: in cirrhosis',
+  'carvedilol/summary': 'One drug, from CSPH to a bleed',
+  'carvedilol/summary-2': 'One drug, from the bleed to recompensation',
+  'cause-treated/summary-2': 'Treating the cause: weight loss and abstinence',
+  'variceal-bleed/summary': 'Vital signs and portal pressure: rupture to the second unit',
+  'variceal-bleed/summary-2': 'Vital signs and portal pressure: banding, TIPS and the rebleed',
+  'same-gradient/summary': 'One HVPG: sinusoidal and MASLD cirrhosis',
+  'same-gradient/summary-2': 'One HVPG: high inflow and a splenorenal shunt',
   'stiffness/ssm-2': 'Spleen stiffness can rule CSPH in or spare an endoscopy',
   'ten-years/he-answer': 'Treat the precipitant and give lactulose together',
   'ten-years/he-answer-2': 'Reduce the stent only if HE persists or recurs',
@@ -229,9 +242,8 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
       if (i < n - 1) for (const k of LAST) delete p[k];
       if (rows) {
-        // (a summary table: the words stand on every slide, the rows are shared out)
-        const w = pageSpan(rows, n, i);
-        p.window = [w.from, w.to];
+        // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
+        p.window = tableCuts(rowRefs((s as Loose).of as RowLike[], (s as Loose).vs), n)[i] ?? [rows, rows];
       } else {
         if (typeof s.line === 'string') p.line = share(s.line, n, i);
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
@@ -261,4 +273,59 @@ export function pageSpan(len: number, n: number, page: number): { from: number; 
 export function pageOf<T>(list: readonly T[], n: number, page: number): T[] {
   const { from, to } = pageSpan(list.length, n, page);
   return list.slice(from, to);
+}
+
+// ---- a summary table cut into parts: every part shows the rows its arrows read against (root-cause audit, 5 Dec 2026) ----------------------------------------------
+// A part of a table cut by rows printed "vs before the bleed" or arrows read against a first row that stood on another slide (Gastric varices' coils and splenectomy read
+// against a splenic vein thrombosis two slides back). One rule for every table: a part shows its own rows and, above them in table order, every row they read against
+// (and the rows those read against), so no arrow is ever read against a row that is not on the screen. The cut itself is chosen so the tallest part is as short as it can be.
+
+/** A row of a table as the deck writes it: a slide id, or a row of its own. */
+type RowLike = string | { id?: string; key?: string; vs?: string; ref?: boolean };
+
+/** The row each row of a table reads its arrows against (an index into `of`), or null: a reference row, the first row of a table read against its first row, a row of a
+ *  table read against a normal liver, or a row read against a slide the table does not list. The same rule as the table's own (ui/talk/table-model.ts: isRef, refOfRow). */
+export function rowRefs(of: readonly RowLike[], vs?: string): (number | null)[] {
+  const sp = of.map((o) => (typeof o === 'string' ? { id: o } : o));
+  const rel = vs === 'first' || sp.some((r) => r.vs);
+  return sp.map((r, n) => {
+    if (!rel || r.ref) return null;
+    if (r.vs) {
+      const j = sp.findIndex((x) => x.key === r.vs || (!!x.id && x.id === r.vs));
+      return j >= 0 && j !== n ? j : null;
+    }
+    return n === 0 ? null : 0;
+  });
+}
+
+/** The rows a part shows, by index into `of`: its own share [from, to) and every row they read against, in table order. */
+export function partRowsOf(refs: readonly (number | null)[], win: readonly [number, number]): number[] {
+  const want = new Set<number>();
+  for (let i = win[0]; i < win[1]; i++) want.add(i);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const i of [...want]) { const r = refs[i]; if (r != null && !want.has(r)) { want.add(r); grew = true; } }
+  }
+  return [...want].sort((a, b) => a - b);
+}
+
+/** Where a table of `refs.length` rows is cut into `n` parts, as [from, to) each: the cut whose tallest part (its rows and the rows they read against) is shortest, then the one that
+ *  repeats the fewest rows, then the most even (in rows shown, then in its own rows); earlier parts take the extra row, as pageSpan does. */
+export function tableCuts(refs: readonly (number | null)[], n: number): Array<[number, number]> {
+  const len = refs.length, parts = Math.max(1, Math.min(n, len));
+  let best: Array<[number, number]> = [], score: number[] = [];
+  const walk = (from: number, left: number, acc: Array<[number, number]>): void => {
+    if (left === 1) {
+      const cut = [...acc, [from, len] as [number, number]];
+      const shown = cut.map((w) => partRowsOf(refs, w).length);
+      // (tallest part, rows shown twice, the spread of the parts, the spread of their own rows, then earlier parts larger: the first cut found keeps a tie, tried largest first part first)
+      const s = [Math.max(...shown), shown.reduce((a, b) => a + b, 0) - len, shown.reduce((a, b) => a + b * b, 0), cut.reduce((a, [f, t]) => a + (t - f) ** 2, 0)];
+      const k = s.findIndex((v, j) => v !== score[j]);
+      if (!score.length || (k >= 0 && s[k]! < score[k]!)) { best = cut; score = s; }
+      return;
+    }
+    for (let to = len - (left - 1); to > from; to--) walk(to, left - 1, [...acc, [from, to]]);
+  };
+  walk(0, parts, []);
+  return best;
 }

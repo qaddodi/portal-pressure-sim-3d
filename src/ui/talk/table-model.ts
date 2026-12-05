@@ -3,6 +3,7 @@
 // Only the reference row prints its reading (`printsValue`, table-words.ts); a cell's `text` is the hover and the screen reader's.
 // The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
+import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
 import { COLS, CUT, PRESS, TILE, NO_ASC, atShown, dirAbs, dirRel, rateAbs, effOf, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { varixFloorWord } from '../cuts.ts';
@@ -102,6 +103,13 @@ const AFTER_TIPS_LEGEND = 'HVPG not read after a TIPS (the PPG is)';
 
 /** The heading a column stands under: the pressures in mmHg together, the two ascitic readings together, any other column alone. */
 export const groupOf = (k: string): string => (PRESS.has(k) ? 'Pressures' : k === 'saag' || k === 'tp' ? 'Ascites' : '');
+
+/** The rows a slide of a table shows, each with its place in the whole table: every row, or the slide's share (`window`, decks/overlay.ts) with the rows its rows read
+ *  against above them (partRowsOf), so a part never reads an arrow against a row it does not show. The card and the lecture export both read the rows here. */
+export function shownRows<R>(spec: TableSpec, rows: readonly R[]): Array<{ r: R; n: number }> {
+  const at = spec.window ? partRowsOf(rowRefs(spec.of, spec.vs), spec.window) : rows.map((_, n) => n);
+  return at.filter((n) => n < rows.length).map((n) => ({ r: rows[n]!, n }));
+}
 
 export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: string) => Fp | null = () => null): TableModel {
   const cols = spec.cols ?? DEFAULT_COLS, ascCols = spec.asc ?? !spec.cols;

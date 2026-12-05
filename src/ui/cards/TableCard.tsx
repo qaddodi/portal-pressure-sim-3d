@@ -6,7 +6,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
-import { tableModel, type Cell } from '../talk/table-model.ts';
+import { tableModel, shownRows, type Cell } from '../talk/table-model.ts';
 import { resolveTable, useTables, fpOfSlide, pendingRows } from '../talk/table-rows.ts';
 import { CUT } from '../deck/from2d/table-marks.js';
 import { missWords, longestWord, twoLineWidest, colChars, gridOf, waveMaxH, pastEdge } from './table-words.ts';
@@ -80,7 +80,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
   // its Doppler's height, its class `long`) is read from ALL its rows below,
   // so no slide has a different grid from another and a change of slide never moves a column.
   const win = spec.window, from = win ? win[0] : 0;
-  const shown = win ? model.rows.slice(win[0], win[1]) : model.rows;
+  const shown = shownRows(spec, model.rows);
   const body = useRef<HTMLTableSectionElement>(null);
   const runs = useMemo(() => groupRuns(model.cols.map((c) => c.group)), [model.cols]), groups = showGroups(runs);
   // (and each value column never narrower than what its cells print: "0.50" ran to the table's edge and "113/72 (86)" stood on three lines when every column was an equal share of what the name left, capture f23a4c59)
@@ -236,8 +236,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
           ) : null}
         </thead>
         <tbody ref={body}>
-          {shown.map((r, k) => {
-            const n = from + k;
+          {shown.map(({ r, n }) => {
             const go = r.i >= 0 ? () => useUi.getState().go(r.i) : undefined;
             return (
               <Fragment key={`${r.key}:${n}`}>
