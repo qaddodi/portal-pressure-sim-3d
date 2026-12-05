@@ -133,7 +133,7 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
       <span className="pz-hr" data-n={heads.length}>
         {heads.map((x) => (
           <span key={x.k} className={headItemClass(x)} data-rate={x.rate} data-measured={['hvpg', 'hvpgFall', 'ppg'].includes(x.k) ? '' : undefined}>
-            <span className="pz-hk">{x.head.name}</span><b {...seriesAttrs(x.k)}><Roll text={x.head.text} still={t?.live} /></b><Fade as="small" on={!!x.head.unit}>{x.head.unit}</Fade>
+            <span className="pz-hk">{x.head.name}</span><b {...seriesAttrs(x.k)}><Roll text={x.head.text} still={t?.live} at={x.k} /></b><Fade as="small" on={!!x.head.unit}>{x.head.unit}</Fade>
           </span>
         ))}
         {gone.map((x) => (
@@ -157,7 +157,9 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   return (
     <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate}>
       <span className="pzt-k" data-s={t.short ?? undefined}>{t.name}</span>
-      <span className={`pzt-vu${t.pct ? ' pct' : ''}`}><span className="pzt-v" {...seriesAttrs(t.k)}><Roll text={t.text} still={live} /></span><Fade as="small" on={!!t.unit}>{t.unit}</Fade></span>
+      <span className={`pzt-vu${t.pct ? ' pct' : ''}`}><span className="pzt-v" {...seriesAttrs(t.k)}>
+        <Roll text={t.text} still={live} at={t.k} />
+      </span><Fade as="small" on={!!t.unit}>{t.unit}</Fade></span>
       <span ref={wordRef} className="pzt-r" data-rate={rate}>{word}</span>
       <span className="pzt-d">{t.delta}</span>
       <span className={`pzt-bar${b ? '' : ' empty'}`} aria-hidden="true">

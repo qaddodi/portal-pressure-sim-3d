@@ -9,6 +9,7 @@
      deliberately their own pace (tokens.css: a scene that teaches has its own pace and says so), each used by more than one rule and named once. tests/ui-vocabulary.test.ts holds this. */
   --d-card-in: 520ms;   /* a card arriving or moving to its new place: the owner's 340/520 card time (HUMANIZED-DESIGN §2; ui/motion.ts CARD_IN_MS) */
   --d-roll: 400ms;      /* own pace: a number rolling to its new value (tween.ts MOTION.rollMs) */
+  --roll-delay: 0ms;    /* own pace: when a number starts its roll; a number's box sets its own step from the site of the change (cards/roll-next.ts queueRoll) */
   --d-look: 320ms;      /* own pace: a change of look cross-fading the whole page */
   --d-spin: 1.1s;       /* own pace: a waiting spinner's one turn (2D's 1.1 s: the dock's, the card cover's, the look tiles', Endoscopy's) */
   --d-breathe: 1.6s;    /* own pace: Reduce Motion's spinner, a slow dim and brighten in place of the turn */

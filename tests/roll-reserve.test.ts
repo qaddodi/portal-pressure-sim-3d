@@ -43,7 +43,7 @@ test('the blood pressure and the platelets keep three digits', () => {
 test('Roll sizes its box to the reserve and the line gives it', () => {
   assert.match(readFileSync('src/ui/cards/Roll.tsx', 'utf8'), /\{reserve \?\? latest\.cur\}/);
   // (seenHere: the slider's reserve, none for a reading taken at another slide (p.at), each value's mean part for a mean token: Line.tsx)
-  assert.match(readFileSync('src/ui/cards/Line.tsx', 'utf8'), /seenAll = p\.at \? undefined : seen\?\.\(p\.key, p\.decimals === 0\), seenHere = [\s\S]*<Roll text=\{text\} reserve=\{reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere, minus, raises \}\)\} alts=\{altsOf\(text, stillHere, \{ seen: seenHere \}\)\} fit after=\{stop\} \/>/);
+  assert.match(readFileSync('src/ui/cards/Line.tsx', 'utf8'), /seenAll = p\.at \? undefined : seen\?\.\(p\.key, p\.decimals === 0\), seenHere = [\s\S]*<Roll text=\{text\}(?: at=\{p\.key\})? reserve=\{reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere, minus, raises \}\)\} alts=\{altsOf\(text, stillHere, \{ seen: seenHere \}\)\} fit after=\{stop\} \/>/);
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-num \{[^}]*font-variant-numeric: tabular-nums/);
 });
 
