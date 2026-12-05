@@ -48,7 +48,7 @@ import type { Camera } from 'three';
 import { easeGrow, growGoal } from '../lobule/growth.ts';
 import { CV_FILL, CV_MESH_IN, CV_WALL, cvScarGrowth } from '../lobule/cv-intima.ts';
 import { cvGeom } from '../lobule/cv-band.ts';
-import { CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
+import { CellClient, CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
 import { LINE_MIN_HALF_PX, lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
 import type { LineBuffers } from '../lobule/strand-lines.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
@@ -64,7 +64,6 @@ import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
 import { sendAhead, uploadPace, type TextureUploader, type UploadPace } from '../materials/warm.ts';
-import { CellClient } from '../lobule/cell-client.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -466,7 +465,7 @@ export class Lobule3D {
     this.texFront = this.tex;
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
-    // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: cell-client.ts)
+    // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: hepatocytes.ts CellClient)
     this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004, new CellClient()) : null;
     if (this.hep) this.hep.onLanded = () => { clock.invalidate('lobule-cells'); this.onCellsIn?.(); };
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }

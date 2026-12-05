@@ -1,11 +1,10 @@
 // iPhone ?perf at 1286beef: "camera: scene micro lobule 3d update hepatocytes" was 2.7 ms of a typical frame's 6 while the Lobule was shown: the cirrhosis morph's maps were built on
 // the page, a slice every frame, and the frames were held at full rate for it. And the Lobule's first frame (#710) took 124 ms sending the cell plate's map grid (1536 x 2048) and
-// distance field (1024 x 1024) whole. Now the data, the morph with it, is built in a worker (cell-client.ts, cell-worker.ts) and the pictures go to the GPU ahead, in bands.
+// distance field (1024 x 1024) whole. Now the data, the morph with it, is built in a worker (hepatocytes.ts CellClient, cell-worker.ts) and the pictures go to the GPU ahead, in bands.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Texture } from 'three';
-import { CellPlate, MORPH_FRAMES, cellDataSteps, type CellData } from '../src/scene/lobule/hepatocytes.ts';
-import { CellClient, cellDataBuffers, type CellReply, type CellWorkerLike } from '../src/scene/lobule/cell-client.ts';
+import { CellClient, CellPlate, MORPH_FRAMES, cellDataBuffers, cellDataSteps, type CellData, type CellReply, type CellWorkerLike } from '../src/scene/lobule/hepatocytes.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 
 const net = buildLobule();
@@ -73,7 +72,7 @@ test('the Lobule sends the cell plate\'s pictures ahead, wherever the camera is,
     // (the plate stands, laid in the priming while the Lobule is not drawn)
     let t = 0; while (!lob.primeCells()) t++;
     assert.ok(hep.ready);
-    assert.deepEqual(sent, [], 'nothing sent inside the priming\'s step');
+    assert.equal(sent.length, 0, 'nothing sent inside the priming\'s step');
     const pics = hep.pictures;
     let frames = 0; while (lob.stepAway() && frames < 50) frames++;
     for (const p of pics) assert.ok(sent.includes(p), `${p.image ? 'a picture' : '?'} sent ahead`);

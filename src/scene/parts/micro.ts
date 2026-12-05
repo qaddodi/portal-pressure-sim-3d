@@ -90,7 +90,7 @@ export const microPart = scenePart<CelScene>()({
       }
       else if ((this.microWhat = 'lobule vessels', this.micro.lobule.prepareVessels())) { /* (the lobule's vessel meshes, a slice of their own) */ }
       else if (!this.microPrimed && this.micro.lobule.cellsWait()) {
-        // (the cell plate's data is built in its worker (cell-client.ts): the priming stands down, and is made again when it is in, `onCellsIn`. No slice spins on it)
+        // (the cell plate's data is built in its worker (hepatocytes.ts CellClient): the priming stands down, and is made again when it is in, `onCellsIn`. No slice spins on it)
         this.microWhat = 'lobule cells (worker)'; this.microJob = null; return true;
       }
       else if (!this.microPrimed) {   // (what the lobule's first shown frame would build: built now, hidden; the tiles in steps of their own, then the rest of the frame)
