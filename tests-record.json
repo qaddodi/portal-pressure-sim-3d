@@ -1,5 +1,74 @@
 [
   {
+    "date": "2026-12-05T08:26:34.423Z",
+    "commit": "8fbd9a72",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 8499,
+    "failing": 10,
+    "minutes": 38,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/figure-leads-sweep.test.ts",
+        "line": 20,
+        "name": "every numbered step the words name stands on the figure, in view and on no card; every leader runs between seen points, to what it names; no name, number or mark is crossed by one"
+      },
+      {
+        "file": "tests/heart-name-beside.test.ts",
+        "line": 16,
+        "name": "the heart's name steps off the vessel lines beside the heart, with no other organ between, on every slide, iPhone and Mac"
+      },
+      {
+        "file": "tests/labels-asked-drawn.test.ts",
+        "line": 45,
+        "name": "Outflow 6 (the right atrium's pressure carried back to the portal vein) draws every name it asks, with no leader across a vein, on every phone size (390 px, his iPhone 18 Pro and Pro Max)"
+      },
+      {
+        "file": "tests/labels-everywhere.test.ts",
+        "line": 98,
+        "name": "organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)"
+      },
+      {
+        "file": "tests/labels-everywhere.test.ts",
+        "line": 127,
+        "name": "a label more than 24 px from the point it names has a leader, on every slide"
+      },
+      {
+        "file": "tests/notes-live-numbers.test.ts",
+        "line": 49,
+        "name": "a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason"
+      },
+      {
+        "file": "tests/scene-audit.test.ts",
+        "line": 25,
+        "name": "the scene warms the sewn ends' seam curves in its constructor, so the first frame's update does not pay 32 ms for them (scene-audit \"boot\")"
+      },
+      {
+        "file": "tests/sheet-content-fits.test.ts",
+        "line": 129,
+        "name": "no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap"
+      },
+      {
+        "file": "tests/sheet-detents.test.ts",
+        "line": 26,
+        "name": "the Tests sheet stands where it is pinned, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full"
+      },
+      {
+        "file": "tests/title-two-lines.test.ts",
+        "line": 34,
+        "name": "every title of the 40 talks sets in two lines or fewer at the second size on every screen"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04T08:44:38.498Z",
     "commit": "0dc23dbe",
     "result": "red",

@@ -2,10 +2,11 @@
 
 One line a night from `npm run nightly` (node only: the four core checks, then the whole suite). Green means the four checks passed (every talk since 1 Dec: the core twelve and the other thirty), the full suite had 0 failing and no test skipped that `tests/may-skip.json` does not allow. A red night is one thread. Times are Eastern.
 
-**Latest: RED** at 0dc23dbe, 4 Dec 3:44 AM.
+**Latest: RED** at 8fbd9a72, 5 Dec 3:26 AM.
 
 | Night | Commit | Result | No size change | Nothing outside its card | Every tube smooth | Nothing asks unprompted | Full suite | Skips |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 Dec 3:26 AM | 8fbd9a72 | RED | pass | pass | pass | pass | 10 failing of 8499 (38 min) | 1 |
 | 4 Dec 3:44 AM | 0dc23dbe | RED | pass | pass | pass | pass | 8 failing of 8130 (54 min) | 8 (7 UNEXPECTED) |
 | 3 Dec 3:27 AM | e42cf185 | RED | pass | pass | pass | pass | 9 failing of 7788 (43 min) | 109 (108 UNEXPECTED) |
 | 2 Dec 3:21 AM | 552adb28 | RED | pass | pass | pass | pass | 8 failing of 7306 (33 min) | not recorded |
@@ -13,23 +14,15 @@ One line a night from `npm run nightly` (node only: the four core checks, then t
 | 30 Nov 3:17 AM | fe6dc465 | RED | pass | pass | pass | pass | 8 failing of 6865 (30 min) | not recorded |
 | 29 Nov 3:17 AM | 3826d00c | RED | pass | pass | pass | pass | 13 failing of 6805 (30 min) | not recorded |
 
-## Failing in the latest night (8)
+## Failing in the latest night (10)
 
-- `tests/debug-rules.test.ts:19`  a clean page has no findings
-- `tests/debug-rules.test.ts:76`  wording rules read the words on the cards
-- `tests/debug-rules.test.ts:84`  the screen report is plain data with the 2D app's parts, a summary text under 2 KB, and a stable form without times or memory
-- `tests/hp-talk-words.test.ts:81`  pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)
-- `tests/notes-no-repeats.test.ts:45`  no talk's notes say anything twice within a slide
-- `tests/shape-pin.test.ts:159`  a collateral easing open is BLENDED between key frames of its shape, not rebuilt each frame: a handful of builds for a whole growth, the blend itself is checked against a fresh build in the next test
-- `tests/tests-pull-claim.test.ts:25`  a touch-type pointer drag down past Peek (pointerdown, 10 moves, pointerup) closes a sheet at Half in that one pull, marked as pulled shut so it plays no leave of its own
-- `tests/tests-pull-claim.test.ts:86`  a drag that starts on a tab (a button) pulls the sheet, and the capture handed to the card does not end it
-
-## Skipped in the latest night, and not allowed to (7)
-
-- `tests/card-zoom-sharp.test.ts`  the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing  (the swap is off (LAID_ZOOM))
-- `tests/fingerprint.test.ts`  with another engine's sin and cos (one ulp on every result) the baked weld plan is still the plan for this network  (no baked weld plan (npm test bakes it))
-- `tests/lobule-drawn-source.test.ts`  what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)  (not baked)
-- `tests/lobule-tau-baked.test.ts`  the baked file is what the worker would work out (same inputs, same bytes)  (no baked file (npm run build or node scripts/bake-lobule-tau.mjs))
-- `tests/lobule-welds-lazy.test.ts`  a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in  (skipped)
-- `tests/lobule-welds-lazy.test.ts`  a failed read is not kept: the next ask reads the file again  (skipped)
-- `tests/micro-waits-for-welds.test.ts`  the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes  (skipped)
+- `tests/figure-leads-sweep.test.ts:20`  every numbered step the words name stands on the figure, in view and on no card; every leader runs between seen points, to what it names; no name, number or mark is crossed by one
+- `tests/heart-name-beside.test.ts:16`  the heart's name steps off the vessel lines beside the heart, with no other organ between, on every slide, iPhone and Mac
+- `tests/labels-asked-drawn.test.ts:45`  Outflow 6 (the right atrium's pressure carried back to the portal vein) draws every name it asks, with no leader across a vein, on every phone size (390 px, his iPhone 18 Pro and Pro Max)
+- `tests/labels-everywhere.test.ts:98`  organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)
+- `tests/labels-everywhere.test.ts:127`  a label more than 24 px from the point it names has a leader, on every slide
+- `tests/notes-live-numbers.test.ts:49`  a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason
+- `tests/scene-audit.test.ts:25`  the scene warms the sewn ends' seam curves in its constructor, so the first frame's update does not pay 32 ms for them (scene-audit "boot")
+- `tests/sheet-content-fits.test.ts:129`  no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap
+- `tests/sheet-detents.test.ts:26`  the Tests sheet stands where it is pinned, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full
+- `tests/title-two-lines.test.ts:34`  every title of the 40 talks sets in two lines or fewer at the second size on every screen

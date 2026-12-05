@@ -1,141 +1,82 @@
 {
-  "commit": "0dc23dbe",
-  "date": "2026-12-04T08:44:38.498Z",
-  "total": 8130,
-  "failing": 8,
-  "minutes": 54,
-  "failuresTotal": 8,
+  "commit": "8fbd9a72",
+  "date": "2026-12-05T08:26:34.423Z",
+  "total": 8499,
+  "failing": 10,
+  "minutes": 38,
+  "failuresTotal": 10,
   "failures": [
     {
-      "file": "tests/debug-rules.test.ts",
-      "line": 19,
-      "name": "a clean page has no findings",
+      "file": "tests/figure-leads-sweep.test.ts",
+      "line": 20,
+      "name": "every numbered step the words name stands on the figure, in view and on no card; every leader runs between seen points, to what it names; no name, number or mark is crossed by one",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/debug-rules.test.ts",
-      "line": 76,
-      "name": "wording rules read the words on the cards",
+      "file": "tests/heart-name-beside.test.ts",
+      "line": 16,
+      "name": "the heart's name steps off the vessel lines beside the heart, with no other organ between, on every slide, iPhone and Mac",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/debug-rules.test.ts",
-      "line": 84,
-      "name": "the screen report is plain data with the 2D app's parts, a summary text under 2 KB, and a stable form without times or memory",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/hp-talk-words.test.ts",
-      "line": 81,
-      "name": "pregnancy: with red wale marks banding is usually preferred, and the card says why the case takes propranolol (his pick of the six wordings, 4 Dec, which supersedes Q7)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/notes-no-repeats.test.ts",
+      "file": "tests/labels-asked-drawn.test.ts",
       "line": 45,
-      "name": "no talk's notes say anything twice within a slide",
+      "name": "Outflow 6 (the right atrium's pressure carried back to the portal vein) draws every name it asks, with no leader across a vein, on every phone size (390 px, his iPhone 18 Pro and Pro Max)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/shape-pin.test.ts",
-      "line": 159,
-      "name": "a collateral easing open is BLENDED between key frames of its shape, not rebuilt each frame: a handful of builds for a whole growth, the blend itself is checked against a fresh build in the next test",
+      "file": "tests/labels-everywhere.test.ts",
+      "line": 98,
+      "name": "organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/tests-pull-claim.test.ts",
+      "file": "tests/labels-everywhere.test.ts",
+      "line": 127,
+      "name": "a label more than 24 px from the point it names has a leader, on every slide",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/notes-live-numbers.test.ts",
+      "line": 49,
+      "name": "a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/scene-audit.test.ts",
       "line": 25,
-      "name": "a touch-type pointer drag down past Peek (pointerdown, 10 moves, pointerup) closes a sheet at Half in that one pull, marked as pulled shut so it plays no leave of its own",
+      "name": "the scene warms the sewn ends' seam curves in its constructor, so the first frame's update does not pay 32 ms for them (scene-audit \"boot\")",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/tests-pull-claim.test.ts",
-      "line": 86,
-      "name": "a drag that starts on a tab (a button) pulls the sheet, and the capture handed to the card does not end it",
+      "file": "tests/sheet-content-fits.test.ts",
+      "line": 129,
+      "name": "no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/sheet-detents.test.ts",
+      "line": 26,
+      "name": "the Tests sheet stands where it is pinned, to the pixel, on every phone and upright iPad, with and without a case bar, for every pane and organ at Peek, Half and Full",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/title-two-lines.test.ts",
+      "line": 34,
+      "name": "every title of the 40 talks sets in two lines or fewer at the second size on every screen",
       "kind": "testCodeFailure"
     }
   ],
-  "skipped": 8,
+  "skipped": 1,
   "skips": [
-    {
-      "file": "tests/card-zoom-sharp.test.ts",
-      "name": "the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing",
-      "reason": "the swap is off (LAID_ZOOM)"
-    },
     {
       "file": "tests/csp.test.ts",
       "name": "a built page (when dist exists) carries the policy, the hash of its inline script and a meta that comes first",
       "reason": "skipped"
-    },
-    {
-      "file": "tests/fingerprint.test.ts",
-      "name": "with another engine's sin and cos (one ulp on every result) the baked weld plan is still the plan for this network",
-      "reason": "no baked weld plan (npm test bakes it)"
-    },
-    {
-      "file": "tests/lobule-drawn-source.test.ts",
-      "name": "what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)",
-      "reason": "not baked"
-    },
-    {
-      "file": "tests/lobule-tau-baked.test.ts",
-      "name": "the baked file is what the worker would work out (same inputs, same bytes)",
-      "reason": "no baked file (npm run build or node scripts/bake-lobule-tau.mjs)"
-    },
-    {
-      "file": "tests/lobule-welds-lazy.test.ts",
-      "name": "a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in",
-      "reason": "skipped"
-    },
-    {
-      "file": "tests/lobule-welds-lazy.test.ts",
-      "name": "a failed read is not kept: the next ask reads the file again",
-      "reason": "skipped"
-    },
-    {
-      "file": "tests/micro-waits-for-welds.test.ts",
-      "name": "the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes",
-      "reason": "skipped"
     }
   ],
-  "unexpectedSkipsTotal": 7,
-  "unexpectedSkips": [
-    {
-      "file": "tests/card-zoom-sharp.test.ts",
-      "name": "the card zoom lands laid out at its size with no scale, and glides home as a scale; the end leaves nothing",
-      "reason": "the swap is off (LAID_ZOOM)"
-    },
-    {
-      "file": "tests/fingerprint.test.ts",
-      "name": "with another engine's sin and cos (one ulp on every result) the baked weld plan is still the plan for this network",
-      "reason": "no baked weld plan (npm test bakes it)"
-    },
-    {
-      "file": "tests/lobule-drawn-source.test.ts",
-      "name": "what is drawn lies on the network: every sample of the baked weld plan's blood courses is on the matching net course (skipped when the plan is not baked or is for other numbers)",
-      "reason": "not baked"
-    },
-    {
-      "file": "tests/lobule-tau-baked.test.ts",
-      "name": "the baked file is what the worker would work out (same inputs, same bytes)",
-      "reason": "no baked file (npm run build or node scripts/bake-lobule-tau.mjs)"
-    },
-    {
-      "file": "tests/lobule-welds-lazy.test.ts",
-      "name": "a Lobule built on a page asks for nothing and waits; asked, it reads the file, reports how far it came, and lets the preparation go on when the plan is in",
-      "reason": "skipped"
-    },
-    {
-      "file": "tests/lobule-welds-lazy.test.ts",
-      "name": "a failed read is not kept: the next ask reads the file again",
-      "reason": "skipped"
-    },
-    {
-      "file": "tests/micro-waits-for-welds.test.ts",
-      "name": "the preparation stands down at the Lobule's vessels until the weld plan is in, then goes on and primes",
-      "reason": "skipped"
-    }
-  ],
+  "unexpectedSkipsTotal": 0,
+  "unexpectedSkips": [],
   "core": {
     "tests/card-box-sequences.test.ts": true,
     "tests/key-fits-card.test.ts": true,
