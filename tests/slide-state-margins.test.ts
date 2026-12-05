@@ -19,7 +19,8 @@ function nearLines(fp: Fp, shows: (k: 'hvpg' | 'ppg') => boolean = () => true): 
     if (typeof v === 'number' && Number.isFinite(v) && Math.abs(v - line) < MARGIN - 1e-9) out.push(`${name} ${v} is within ${MARGIN} of ${line}`);
   };
   if (!stent && fp.hvBlocked !== 1 && shows('hvpg')) for (const c of [HVPG_CUTS.amber, HVPG_CUTS.red, HVPG_CUTS.bleed]) near('HVPG', fp.hvpg, c);
-  // (the PPG's red line at 10 too, 4 Dec: the PVT anticoagulation slides sat at 10.2 and were moved to 10.7, his pick)
+  // (the PPG's red line at 10 too, 4 Dec. The PVT anticoagulation slides sat at 10.2; 5 Dec, his pick A: their patient is a weaker beta-blocker responder, set where he is
+  // introduced and told on screen (tests/patient-traits-named.test.ts), so they end at 11.0, never moved by a hidden setting.)
   if (shows('ppg')) for (const c of stent ? [PSG_TARGET] : [PPG_CUTS.amber, PPG_CUTS.red]) near(stent ? 'PSG' : 'PPG', fp.ppg, c);
   return out;
 }
