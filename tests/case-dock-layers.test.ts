@@ -1,6 +1,6 @@
 // While a case plays on the thumb dock, nothing the dock paints over its play row may show under the case bar (5 Dec 2026, iPhone case-stop picture: the dock's frosted face stood under the bar's 66 % glass
-// as a second rounded outline in the strip row; it had left by a fade that a slow frame could stall half way). The rule: each such layer is gone in the frame the case starts (opacity 0, visibility hidden,
-// transition none), so there is no half-way to be caught in. A layer added to the dock must be listed here AND in case.css, or this fails.
+// as a second rounded outline in the strip row, caught half faded). The rule: each such layer fades out on the one duration with no delay (so nothing pops, tests/no-pop.test.ts), and the case bar waits
+// that duration before it fades in, so the bar and a half-gone layer are never on screen together. A layer added to the dock must be listed here AND in case.css, or this fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,21 +11,25 @@ const rules = parseCss('case.css', css);
 const decl = (r: { decls: { prop: string; value: string }[] } | undefined) => new Map(r?.decls.map((d) => [d.prop, d.value]));
 
 /** The dock's own layers: the classes Dock.tsx draws as its direct children. The tab row keeps its card under the bar; everything else leaves. */
+const FADE = 'opacity var(--d-small) var(--ease) 0s', FADE_VIS = `${FADE}, visibility 0s linear var(--d-small)`;
 const LEAVES = ['.vd-face', '.stage-bar.bottom', '.readouts', '.nb-views'];
 const KEEPS = ['.thumb-bar'];
 /** Inside a layer above, taken with it by `.nb-views > *`. */
 const INSIDE = ['vp-face'];
 
-test('every layer the dock draws leaves in the frame a case starts: no fade, no delay', () => {
+test('every layer the dock draws fades out together with no delay, and the case bar comes in only after that fade', () => {
   const dock = '.app.thumb.case-on .vdock:not(.mini)';
   const gone = rules.find((r) => r.sel.startsWith(`${dock} > :is(`) && LEAVES.every((c) => r.sel.includes(c)));
   assert.ok(gone, `one rule names every layer: ${LEAVES.join(', ')}`);
   const m = decl(gone);
-  assert.equal(m.get('opacity'), '0'); assert.equal(m.get('visibility'), 'hidden'); assert.equal(m.get('transition'), 'none', 'no fade to stall half way');
+  assert.equal(m.get('opacity'), '0'); assert.equal(m.get('visibility'), 'hidden'); assert.equal(m.get('transition'), FADE_VIS, 'one duration, no delay, hidden once it is over');
   const face = decl(rules.find((r) => r.sel === `${dock}::before`));
-  assert.equal(face.get('opacity'), '0'); assert.equal(face.get('transition'), 'none', 'the dock\'s own ::before');
+  assert.equal(face.get('opacity'), '0'); assert.equal(face.get('transition'), FADE, 'the dock\'s own ::before');
   const kids = decl(rules.find((r) => r.sel.endsWith(`${dock} > .nb-views > *`)));
-  assert.equal(kids.get('opacity'), '0'); assert.equal(kids.get('visibility'), 'hidden'); assert.equal(kids.get('transition'), 'none', 'the view pill\'s face and buttons');
+  assert.equal(kids.get('opacity'), '0'); assert.equal(kids.get('transition'), FADE, 'the view pill\'s face and buttons: no 0.3 s wait of their own');
+  // the bar waits out that fade, so it is never over a layer half gone
+  const wait = decl(rules.find((r) => r.sel === '.case-layer[data-thumb] .case-bar[data-on="true"]'));
+  assert.equal(wait.get('transition-delay'), 'var(--d-small), var(--d-small), 0s', 'opacity and transform wait one --d-small, visibility none');
 });
 
 test('the dock draws nothing that this rule does not name', () => {
