@@ -10,7 +10,7 @@ import { leaveTalk } from '../../shell/talk.ts';
 import { clock } from '../../../clock/frame.ts';
 import { readPlace } from '../../layout-snap.ts';
 import { loadAllDecks, liveCatalog, openEntry } from '../page/live.ts';
-import { stillPage, until, sleep, deckKit, type SettleKit } from '../audit/capture-settle.ts';
+import { stillPage, until, sleep, deckKit, MENU_ROWS, type SettleKit } from '../audit/capture-settle.ts';
 import { drawShot } from '../audit/capture-shot.ts';
 import { cardBoxes } from '../audit/card-boxes.ts';
 import { stepToEnd, needsBackJump } from '../audit/capture-jump.ts';
@@ -101,7 +101,7 @@ export async function standAt(deck: string, from: number, stop: () => boolean): 
 
 /** The menu opening over the free figure. */
 export const menuKit: SettleKit = {
-  cardUp: () => !!document.querySelector('.menu-group, .menu-item'),
+  cardUp: () => !!document.querySelector(MENU_ROWS),
   extra: () => (useShell.getState().sheet === 'menu' ? '' : 'the menu has not opened yet'),
 };
 /** A sheet standing over the figure. */
