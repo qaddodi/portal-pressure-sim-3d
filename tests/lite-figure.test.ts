@@ -114,7 +114,7 @@ test('the Lite figure switch is gone: a save that had lite on (by the person or 
 });
 
 test('the pieces are wired: boot decides on a software renderer, Stage times the first frames and paces the clock, Settings has no row', () => {
-  assert.match(src('../src/main.tsx'), /liteBy === null && softwareRenderer\(\)\) useSettings\.getState\(\)\.setLite\(true, 'device'\)/);
+  assert.match(src('../src/main.tsx'), /bootLite\(\{ capture: capturing, software: !capturing && softwareRenderer\(\), liteBy: useSettings\.getState\(\)\.liteBy \}\);\n\s*if \(liteNow === 'lite'\) useSettings\.getState\(\)\.setLite\(true, 'device'\)/);
   const stage = src('../src/scene/Stage.tsx');
   assert.match(stage, /new FrameProbe\(\)/); assert.match(stage, /clock\.setFrameFloor\(was \? LITE_FRAME_MS : 0\)/);
   assert.match(stage, /st\.lite, stagePixels\(\), applied\)/, 'the pixel ratio follows lite');
@@ -138,4 +138,15 @@ test('a preset keeps working under lite: it is read back from the person\'s own 
   assert.equal(presetOf(ownSettings(st())), 'cool');
   st().setLite(false, 'device');
   assert.equal(presetOf(st()), 'cool', 'and it is what comes back');
+});
+
+// A capture page (?capture: the look board, the daily pictures) is the full figure on a software renderer too, and decided so nothing overrules it later (owner, 5 Dec 2026:
+// "the BLUR is not showing in your snapshots"); a page that is not a capture keeps the device's fallback; a choice already made is never overruled.
+test('a capture page draws the full figure, even on a software renderer', async () => {
+  const { bootLite } = await import('../src/state/lite.ts');
+  assert.equal(bootLite({ capture: true, software: true, liteBy: null }), 'full');
+  assert.equal(bootLite({ capture: true, software: false, liteBy: null }), 'full');
+  assert.equal(bootLite({ capture: false, software: true, liteBy: null }), 'lite');
+  assert.equal(bootLite({ capture: false, software: false, liteBy: null }), null);
+  assert.equal(bootLite({ capture: true, software: true, liteBy: 'device' }), null);
 });
