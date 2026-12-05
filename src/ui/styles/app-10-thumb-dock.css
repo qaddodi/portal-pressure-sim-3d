@@ -9,7 +9,7 @@
 .app.thumb .vdock:not(.mini) { grid-template-areas: "st st" "tl ro" "nb nb"; }
 .nb-tab { position: relative; flex: 1 1 0; min-width: 0; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: calc(var(--r-card) - 6px); background: none; color: var(--text-2); font: 600 var(--t-cap)/1 var(--font-ui); cursor: pointer; transition: scale var(--d-flip) var(--ease); -webkit-tap-highlight-color: transparent; }
 .nb-tab > :is(svg, .ic) { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.nb-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
+.nb-l { max-width: 100%; overflow: hidden; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
 @media (hover: hover) { .nb-tab:hover { color: var(--text); } }
 .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--text); background: var(--surface-2); }
 .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > svg { stroke: var(--accent); }

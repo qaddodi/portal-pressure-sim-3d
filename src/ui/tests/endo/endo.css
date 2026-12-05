@@ -52,12 +52,12 @@
    scope to be in position to render the image"; the loader of 2 Dec is gone) */
 .endo-disc { position: relative; flex: none; }
 .endo-disc > .cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.endo-pos { flex: none; max-width: 100%; height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--endo-caption)/1.3 var(--font-ui); color: var(--endo-ink-3, var(--text-3)); }
+.endo-pos { flex: none; max-width: 100%; height: 16px; overflow: hidden; white-space: nowrap; font: 500 var(--endo-caption)/1.3 var(--font-ui); color: var(--endo-ink-3, var(--text-3)); }
 
 /* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, the name left, the number right with its unit, two columns of two 24 px rows ── */
 .endo-figs { flex: none; display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, 24px); column-gap: var(--sp-6); margin: 0; }
 .endo-figs > div { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); min-width: 0; border-top: 1px solid var(--hairline); }
-.endo-figs dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--endo-label)/1.2 var(--font-ui); color: var(--text-3); }
+.endo-figs dt { min-width: 0; overflow: hidden; white-space: nowrap; font: 500 var(--endo-label)/1.2 var(--font-ui); color: var(--text-3); }
 .endo-figs dd { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--endo-reading)/1.2 var(--font-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
 .endo-figs small { margin-left: var(--sp-1); font: 500 var(--endo-caption)/1 var(--font-ui); color: var(--text-3); }
 
@@ -122,7 +122,7 @@
 .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: calc(var(--sp-1) * 1.5); margin: 0; }
 .endo-pr { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--sp-1) / 4); min-width: 0; }
 /* (a pressure's name wraps inside its column rather than lying over its neighbour: nowrap in three equal columns did) */
-.endo-pr > dt { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; font: 600 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
+.endo-pr > dt { max-width: 100%; white-space: normal; text-align: center; font: 600 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .endo-pr > dd { margin: 0; white-space: nowrap; font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── The lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone, filling the lens ── */

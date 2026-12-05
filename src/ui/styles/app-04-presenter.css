@@ -291,7 +291,7 @@
    (A ring read as "selected", a top accent line as stock generated design, greying the others he did not like.) */
 .pz-tile .pzt-r { transition: none; }
 .pz-tile .pzt-bar { transition: opacity var(--d-surface) var(--ease); }
-.pzt-k { font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); overflow-wrap: break-word; }
+.pzt-k { font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-2); }
 /* The number shrinks with its tile (30cqi) and the unit drops under it rather than leave the box. */
 .pzt-vu { display: flex; flex-wrap: nowrap; align-items: baseline; justify-content: center; gap: 0 .3em; min-width: 0; }
 .pzt-v { font: 600 min(var(--s-big), 24cqi)/1.05 var(--font-ui); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-tight); color: var(--text); transition: none; }
@@ -336,7 +336,7 @@
    an iPhone's card with the bar squeezed to nothing. The hidden widest copy (.pzv-s) wraps the same way in the same cell, so the row's height still never changes as the live words do.
    The bar keeps 2.5 em; the words take what is left.) */
 .pz-lapse .pzl-t { min-width: 0; }
-.pz-lapse .pzl-t > :is(.pzv-t) { white-space: normal; overflow-wrap: break-word; }
+.pz-lapse .pzl-t > :is(.pzv-t) { white-space: normal; }
 .pzl-bar { position: relative; flex: 1 0 2.5em; max-width: 12em; height: .5em; border-radius: .25em; background: var(--border-strong); overflow: hidden; }
 .pzl-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--text); border-radius: inherit; transition: transform var(--d-small) linear /*own pace*/; }
 .pz-lapse.done { color: var(--text); }

@@ -11,7 +11,7 @@
 .sl-t > * { grid-area: 1 / 1; }
 .sl-row .range-wrap, .sl-row input[type=range] { height: 44px; }
 .sl-steps { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
-.sl-n { font: 500 var(--t-cap) / 16px var(--font-ui); color: var(--text-2); min-width: 0; overflow-wrap: break-word; }
+.sl-n { font: 500 var(--t-cap) / 16px var(--font-ui); color: var(--text-2); min-width: 0; }
 .sl-k { color: var(--text-3); }   /* (a slide's "What if", the word before the name) */
 /* the value is a text Button (a tap shows − and +) that keeps the value's look: the ink, right-aligned; its box shows on hover and press like any text action */
 /* Type-ladder exception (docs/approved/sliders.md: "the value at the right (14 px, 600, tabular)"): 14 px on every screen, so a slide tool's own --fs-14 (app-05 .pz-tool) no longer turns it into 17.5 on a Mac; 4 Dec review T-12. */

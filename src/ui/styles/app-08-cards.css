@@ -46,7 +46,7 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
    from the right on wider screens, up from the bottom edge as a phone sheet; closing reverses it. */
 .card-head.card-head { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: none; height: auto !important; min-height: 52px; padding: var(--card-head-pad) !important; border: 0; background: transparent; flex-wrap: nowrap !important; }
 .card-head .card-title { margin: 0; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; font: 600 var(--t-name)/1.2 var(--font-ui) !important; color: var(--text); white-space: nowrap; overflow: hidden; cursor: default; padding: 0 !important; }
-.card-head .card-title .dt-l { font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.card-head .card-title .dt-l { font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); overflow: hidden; }
 .card-title .dt-l:empty { display: none; }
 .card-meta, .card-head .workspace-live { flex: 0 1 auto; font: 600 var(--t-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
 .card-head .card-close.card-close { flex: none; margin: calc((var(--sp-8) + var(--sp-1) - var(--hit)) / 2) 0; }   /* (its size is the one close's, --hit; the margin keeps the head's 52 px when it is 44 on touch) */
@@ -283,7 +283,7 @@ canvas.wgl.wgl { position: absolute; left: calc(-1 * var(--wgl-pad, 0px)); top: 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-close.card-close { position: absolute; right: 0; top: 50%; margin: 0; transform: translateY(-50%); z-index: 1; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-close :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .card-meta,
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .workspace-live { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); max-width: calc(50% - 90px); overflow: hidden; text-overflow: ellipsis; font-size: var(--t-cap); }
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .card-head .workspace-live { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); max-width: calc(50% - 90px); overflow: hidden; font-size: var(--t-cap); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instr-tabs { margin: 0 10px 6px; padding: 2px; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instr-tab,
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .instr-tab[aria-selected="true"] { flex-direction: row; gap: 4px; height: 28px; padding: 0 8px; font-size: var(--t-cap); }

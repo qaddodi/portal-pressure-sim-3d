@@ -491,7 +491,8 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "The wedge reads portal pressure only for sinusoidal or later block",
-   "line": "On the dashed line the wedged pressure equals the portal pressure. Below it, the resistance is prehepatic or presinusoidal, and the wedged pressure misses it.",
+   "line": "On the dashed line the wedged pressure equals the portal pressure, as in cirrhosis and right heart failure (Rt HF). " +
+    "Below it, the resistance is prehepatic or presinusoidal, as in portal vein thrombosis (PVT), and the wedged pressure misses it.",
    "notes": "Each disease is a point: portal vein pressure on the x-axis, wedged pressure on the y-axis. Cirrhosis and sinusoidal obstruction syndrome lie on the line, because the resistance is in or downstream of the sinusoids and the WHVP reflects the pressure upstream of it. Right heart failure lies on it as well, with every pressure high and no gradient. Schistosomiasis and portal vein thrombosis fall far below it, with near-normal sinusoids and a normal HVPG. Only a direct portal pressure measurement, or the PPG, shows them. (AASLD 2024 Table 1 and p. 1181; an earlier Baveno statement that Baveno VIII leaves standing: the right atrial pressure measured to rule out a posthepatic component. That result is the model's own, from the site of the resistance.)",
    "ask": [
     "A patient has varices, a portal vein pressure of 20 mmHg and a wedged pressure of 8 mmHg. Where is the resistance?",

@@ -147,7 +147,7 @@
 .cs-card.cs-travel.cs-sheet { padding: 11px 14px; }
 .cs-title.cs-small { font-size: var(--t-name); }
 /* (the newest note on the way, on an iPhone: two lines kept for it, so a long one wraps and the card does not grow and shrink as the notes pass) */
-.cs-note1 { line-height: 1.35; min-height: 2.7em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cs-note1 { line-height: 1.35; min-height: 2.7em; overflow: hidden; }
 /* (the iPhone's stop sheet: pulled down, the part under Continue is clipped off and the sheet stands that much lower, both on one ease, so its foot never moves) */
 .cs-card.cs-phone { padding: 6px 16px 12px; overflow: visible; clip-path: inset(0 0 var(--cs-hide, 0px) 0 round var(--r-card)); transform: translateY(calc(var(--cs-hide, 0px) + 16px));
   transition: opacity var(--d-small) var(--ease-arrive), transform var(--d-small) var(--ease-arrive), clip-path var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
