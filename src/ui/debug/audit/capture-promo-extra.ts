@@ -13,7 +13,7 @@ import { openHistory } from '../../histories/open.ts';
 import { useCase } from '../../case/store.ts';
 import { talkOn } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
-import { sleep, until, stillPage, showLanded, startCaptureClock, RELEASED, type SettleKit } from './capture-settle.ts';
+import { sleep, until, stillPage, showLanded, startCaptureClock, RELEASED, MENU_ROWS, type SettleKit } from './capture-settle.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { caseUp, modelDay, stopKit } from './capture-cases.ts';
@@ -36,7 +36,7 @@ export interface ExtraResult { files: ZipFile[]; notes: string[]; shots: number;
 const metaOf = (id: string) => HISTORIES.find((h) => h.id === id);
 /** Still, for the menu: it stands open on the tab asked for with its rows in. */
 const menuKit = (tab: MenuTab): SettleKit => ({
-  cardUp: () => !!document.querySelector('.menu-group, .menu-item'),
+  cardUp: () => !!document.querySelector(MENU_ROWS),
   extra: () => { const s = useShell.getState(); return s.sheet === 'menu' && s.menuTab === tab ? '' : 'the menu has not opened on its tab yet'; },
 });
 
@@ -138,7 +138,7 @@ export async function capturePromoExtras(ui: ExtraUi): Promise<ExtraResult> {
       ui.status(`the menu on its ${t.tab} tab`);
       useShell.setState({ menuTab: t.tab, menuQuery: '' });
       useShell.getState().open('menu');
-      await until(() => !!document.querySelector('.menu-group, .menu-item'), real(8000));
+      await until(() => !!document.querySelector(MENU_ROWS), real(8000));
       await take(key, `Menu, ${t.tab}`, menuKit(t.tab), { menuTab: t.tab });
       await flush();
     }

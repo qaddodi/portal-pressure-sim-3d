@@ -48,6 +48,7 @@ export interface SettleKit {
   /** a reason it is not yet still that only this pass knows (empty when still) */
   extra?(): string;
 }
+export { MENU_ROWS } from '../../menu/menu-rows.ts';
 export const deckKit: SettleKit = { cardUp: () => !!document.querySelector('.dk-card[data-phase="in"], .dk-plate[data-phase="in"]') };
 export function arriving(clockToo = true, stripsToo = true, frames = 99, kit: SettleKit = deckKit): string {
   try {
