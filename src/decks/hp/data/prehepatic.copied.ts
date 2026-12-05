@@ -367,6 +367,9 @@ const DECK_DATA: CopiedDeck = {
    "id": "base",
    "tick": "Before PVT",
    "preset": "csph",
+   "params": {
+    "nsbbGain": 0.7
+   },
    "cam": "portal",
    "terms": [
     "pv"
@@ -393,7 +396,7 @@ const DECK_DATA: CopiedDeck = {
     "More advanced liver disease",
     "Abdominal surgery, especially splenectomy"
    ],
-   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow is the strongest. The INR reflects only the fall in procoagulant factors; synthesis of protein C and antithrombin falls too, so hemostasis is rebalanced. Abdominal surgery, especially splenectomy, adds to the risk. Many thrombi are partial and found incidentally on surveillance imaging.",
+   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow is the strongest. The INR reflects only the fall in procoagulant factors; synthesis of protein C and antithrombin falls too, so hemostasis is rebalanced. Abdominal surgery, especially splenectomy, adds to the risk. Many thrombi are partial and found incidentally on surveillance imaging. In the model he responds to a beta-blocker less than most patients do, which the Carvedilol slide shows.",
    "ask": [
     "Does an elevated INR protect a patient with cirrhosis from PVT?",
     "No: the natural anticoagulants (protein C, antithrombin) fall too, so hemostasis is rebalanced."
@@ -464,8 +467,7 @@ const DECK_DATA: CopiedDeck = {
    "params": {
     "drugs": {
      "carvedilol": true
-    },
-    "nsbbGain": 0.8
+    }
    },
    "ripple": true,
    "cam": "portal",
@@ -484,7 +486,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before anticoagulation",
    "site": "sin",
    "title": "Carvedilol, then anticoagulation without delay",
-   "line": "Carvedilol lowers portal pressure from {pv@gradients} to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child–Pugh A and with caution in B, not in C.",
+   "line": "He responds to carvedilol less than most patients, but it still lowers portal pressure from {pv@gradients} to {pv} and prevents first variceal bleeding, so anticoagulation can be started without waiting for a course of band ligation. Choose the anticoagulant by liver function: low-molecular-weight heparin or a vitamin K antagonist, or a DOAC in Child–Pugh A and with caution in B, not in C.",
    "notes": "Source: Baveno VIII 3.15 and 3.18 for the NSBB, 8.10 for not delaying anticoagulation for band ligation. In vascular liver disease, recanalization follows early anticoagulation (9.6). In cirrhosis with clinically significant portal hypertension (CSPH), Baveno VIII recommends an NSBB, preferably carvedilol, regardless of varices, and a patient on one needs no screening EGD. EVL, for a patient who cannot take an NSBB, takes several sessions and leaves post-banding ulcers that can bleed on anticoagulation.",
    "ask": [
     "Which variceal prophylaxis suits a patient about to start anticoagulation?",
