@@ -15,16 +15,19 @@
 // <root> is /mnt/project-files/captures/daily when that folder's parent exists, else look/daily (ignored by git):
 //   <root>/<date>/<state>.png         the run's pictures (date in Eastern time)
 //   <root>/<date>/diff/<state>.png    where each moved (red)
-//   <root>/<date>/index.html          the contact sheet: approved | this run | difference, the changed ones first
+//   <root>/<date>/index.html          the contact sheet: approved | this run | difference, the changed ones first; the pictures are inside it (small PNGs), so it opens on its own
 //   <root>/<date>/run.json            the commit and build time served, when it ran (UTC and Eastern), each state's notes, and the comparison
 //   <root>/<date>/SUMMARY.md          what to post: the changed pictures, with the commit and time in Eastern
 //   <root>/approved/                  the set the owner approved last, with approved.json (which run, which commit)
 // A changed picture is a question for the owner, never a failure: the script exits 0 whenever the run itself worked.
+// Known cloud-render artefacts (owner, 5 Dec: not on his devices): the frosted sheets (Chart, the Dark menu) let the figure's labels through, and an empty white panel stands under a
+// talk's words card. They are the same every night, so they are never "changed"; never report them as findings.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, copyFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { compareFolders } from './look-diff.mjs';
+import { decodePng, encodePng } from './png-lite.mjs';
 import { verdict } from '../src/debug/look-diff.ts';
 
 /** Above this share of moved pixels a picture is "changed" (a question for the owner). The look board's 0.05% is for the figure's canvas alone with the model at one moment; a whole screen of
@@ -121,19 +124,34 @@ function compare(date) {
 
 const titleOf = (state) => { const [scene, look, dev] = state.split('.'); return `${sceneOf(scene)?.title ?? scene} · ${look === 'dark' ? 'Dark' : 'Light'} · ${DAILY_DEVICES.find((d) => d.id === dev)?.label ?? dev}`; };
 
+/** A picture as a data: URL, shrunk by a whole factor to at most THUMB_W pixels wide (box average, node only): about 100 to 400 kB a picture. */
+const THUMB_W = 720;
+export function thumb(path) {
+  const img = decodePng(readFileSync(path)), k = Math.max(1, Math.ceil(img.w / THUMB_W)), w = Math.floor(img.w / k), h = Math.floor(img.h / k);
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) { const i = ((y * k + dy) * img.w + x * k + dx) * 4; r += img.data[i]; g += img.data[i + 1]; b += img.data[i + 2]; }
+    const o = (y * w + x) * 4, n = k * k; out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255;
+  }
+  return `data:image/png;base64,${Buffer.from(encodePng(w, h, out)).toString('base64')}`;
+}
+
 function sheet(run, rows) {
   const rank = (r) => (moved(r.diff) ? 0 : !r.diff ? 1 : 2);
   const sorted = [...rows].sort((x, y) => rank(x) - rank(y) || x.file.localeCompare(y.file));
-  const cell = (src, label) => `<figure><img loading="lazy" src="${src}" alt=""><figcaption>${label}</figcaption></figure>`;
+  // (the pictures are IN the page, as small PNGs: a contact sheet opened on its own, from the Library or a download, has no folder beside it to read them from, 5 Dec)
+  const cell = (path, label) => (existsSync(path) ? `<figure><img src="${thumb(path)}" alt=""><figcaption>${label}</figcaption></figure>` : '');
   const body = sorted.map((r) => {
     const id = r.file.replace(/\.png$/, ''), n = run.notes?.[id];
     const flag = n && !n.ok ? ` <em>${esc(n.note || `not still: ${n.moving}`)}</em>` : '';
     return `<section${moved(r.diff) ? ' class="moved"' : ''}><h3>${esc(titleOf(id))} <span>${esc(id)} · ${esc(verdict(r.diff))}</span>${flag}</h3><div>`
-      + `${r.diff ? cell(`../approved/${r.file}`, 'approved') : ''}${cell(r.file, 'this run')}${r.diff?.size && !r.diff.same ? cell(`diff/${r.file}`, 'difference') : ''}</div></section>`;
+      + `${r.diff ? cell(`${APPROVED}/${r.file}`, 'approved') : ''}${cell(`${ROOT}/${run.date}/${r.file}`, 'this run')}`
+      + `${r.diff?.size && !r.diff.same ? cell(`${ROOT}/${run.date}/diff/${r.file}`, 'difference') : ''}</div></section>`;
   }).join('\n');
   const c = run.comparison;
   return `<!doctype html><meta charset="utf-8"><title>Daily pictures ${esc(run.date)}</title><style>body{font:14px system-ui;margin:16px;background:#f2f1ee;color:#1b1b1d}`
-    + 'section>div{display:flex;gap:8px;align-items:flex-start}figure{margin:0;flex:1;min-width:0;max-width:480px}img{width:100%;display:block;background:#ddd}h3 span{font-weight:400;opacity:.7}'
+    + 'section>div{display:flex;gap:8px;align-items:flex-start}figure{margin:0;flex:1;min-width:0;max-width:720px}img{width:100%;display:block;background:#ddd}h3 span{font-weight:400;opacity:.7}'
     + 'h3 em{color:#a05a00;font-weight:400}.moved h3{color:#c8282e}figcaption{font-size:11px;opacity:.7}</style>'
     + `<h1>Daily pictures, ${esc(run.date)}</h1><p>Build ${esc(run.build?.commit ?? '?')} (built ${esc(run.build?.built ?? '?')}), taken ${esc(run.eastern ?? '')}. `
     + `${c.against ? `Compared with the set approved on ${esc(c.against.date)} (build ${esc(c.against.commit)}): ${c.changed.length} changed, ${c.new.length} new, ${c.same} the same, of ${c.of}.` : `No approved set yet: this run is the baseline to approve (${c.of} pictures).`}</p>\n${body}`;
