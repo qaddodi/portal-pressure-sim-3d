@@ -71,5 +71,6 @@ test('a budget a file does not hold throws instead of reading as undefined, and 
   assert.throws(() => budgets(import.meta.url).NOT_THERE, /no entry for tests\/budgets-not-inline\.test\.ts/);
   assert.throws(() => budgets(new URL('./heart-name-beside.test.ts', import.meta.url).href).NOT_THERE, /has no number NOT_THERE/);
   assert.throws(() => budgetTable(new URL('./heart-name-beside.test.ts', import.meta.url).href, 'ON_LINE_MAX'), /has no table/);
-  assert.equal(budgets(new URL('./labels-everywhere.test.ts', import.meta.url).href).ORGAN_ON_VESSEL_PER_SLIDE, 116 / 836, 'the budget file holds 116 / 836 exactly');
+  // (116 / 836 until 5 Dec, when organ names nobody asked for gave way to the vessel lines, his pick: 0)
+  assert.equal(budgets(new URL('./labels-everywhere.test.ts', import.meta.url).href).ORGAN_ON_VESSEL_PER_SLIDE, 0, 'the budget file holds 0 exactly');
 });

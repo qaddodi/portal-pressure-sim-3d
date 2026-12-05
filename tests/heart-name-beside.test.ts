@@ -6,6 +6,7 @@
 // and read as the esophagus's name): solver.ts bridgeTo.
 // 5 Dec: 18 (the 22e12b4a6 phone torso frame, capture review S4, draws the figure larger and the heart at the top edge of it: carvedilol 6-10 and pregnancy 2 and 7 on the Pro Max join the Pro's 11, each
 // with every spot beside the heart taken or off the view).
+// 5 Dec: 0 (his pick on the phone organ-name pictures: an organ's name nobody asked for never stands on a vessel line; where no spot on or beside the heart is clear it hides).
 const ON_LINE_MAX = budgets(import.meta.url).ON_LINE_MAX;
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

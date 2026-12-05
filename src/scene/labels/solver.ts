@@ -492,7 +492,10 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           // (A line cost of 8 against a form's 50 had Lower IVC's wide form, with its change chip, 97 px up a leader on the varices' line in Compare on a phone, when its shorter form stood clear
           // nearer: every spot past the near ring, the wide gaps as much as the rings, is clear of the lines, and the narrower form is what gives. A callout and a region's name are placed by their own rules.)
           if (c.cost >= NEAR_COST && relax < 2 && lineHits > 0 && !it.region && !it.looseFar) { if (tally) no(c, 'line'); continue; }
-          if (it.offVessels && lineHits > 0 && !it.region) { if (tally) no(c, 'line'); continue; }
+          // (an organ's name too: on the 22e12b4a6 phone torso frame the stomach's and bowel's names lay on vessel lines on 116 phone figures,
+          //  at a region's line cost. Asked for by nobody, it moves to a clear spot on its organ, the heart's beside it, or it gives way and
+          //  fades as other names do; one the slide asks for keeps its place on its organ)
+          if (it.offVessels && lineHits > 0) { if (tally) no(c, 'line'); continue; }
           if (beside && lineHits > 0) { if (tally) no(c, 'besideLine'); continue; }
           if (it.face) {
             const vx = (box.x0 + box.x1) / 2 - it.face.cx, vy = (box.y0 + box.y1) / 2 - it.face.cy, l = Math.hypot(vx, vy) || 1;

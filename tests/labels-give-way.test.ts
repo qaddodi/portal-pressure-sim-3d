@@ -46,7 +46,7 @@ test('on a phone, an iPad and a Mac, in two widths of type, no name nobody asked
     const byId = new Map(input.items.map((i) => [i.id, i]));
     for (const p of res.placed) {
       const it = byId.get(p.id)!;
-      if (!it.offVessels || it.region) continue;
+      if (!it.offVessels) continue;
       const box = { x0: it.ax + p.dx, y0: it.ay + p.dy, x1: it.ax + p.dx + p.w, y1: it.ay + p.dy + p.h };
       assert.ok(!lines.some((l) => onLine(l, box, 0)), `${name}, ${tname}: ${p.id} stands on a vessel`);
     }
