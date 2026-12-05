@@ -58,7 +58,10 @@ test('L-05: one phone edge, 8 px from the safe inset, for the dock, every sheet,
     const l = declOf(sel, 'left', layout) ?? '';
     assert.match(l, /var\(--edge-phone\)/, `${sel}: left ${l}`);
   };
-  edge('.vdock', 'phone');
+  // (the dock's sides are tokens.css --dock-l and --dock-r, which are the phone edge from the safe inset: tests/dock-sides-one.test.ts)
+  assert.equal(declOf('.vdock', 'left', 'phone'), 'var(--dock-l)');
+  assert.match(declOf(':root', '--dock-l') ?? '', /var\(--edge-phone\)/);
+  assert.match(declOf(':root', '--dock-r') ?? '', /var\(--edge-phone\)/);
   edge('.ac-card[data-bottom]');
   edge('.cs-card.cs-sheet');
   edge('html.thumb-ui .fcm[data-mode="sheet"]');

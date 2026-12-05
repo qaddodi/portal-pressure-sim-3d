@@ -125,12 +125,14 @@ test('S5: on an upright iPad every sheet stands in the one 70 % column (tokens.c
   // no rule sets its own 15 % inset any more: every one reads the token
   for (const r of rules) for (const d of r.decls) if (/^(left|right)$/.test(d.prop)) assert.ok(!/(^|\(|\s)15%/.test(d.value), `${r.file} ${r.sel}: ${d.prop}: ${d.value} reads --col-inset, never its own 15 %`);
   const inCol = (sel: string) => rules.some((r) => r.sel === sel && ['left', 'right'].every((p) => r.decls.some((d) => d.prop === p && d.value === 'var(--col-inset)')));
-  // (Compare and Why: the phone's rule reads its two insets through --sh-col-l / --sh-col-r, which an upright iPad sets to the column)
+  // (Compare and Why: the phone's rule reads its two insets through --sh-col-l / --sh-col-r, which an upright iPad sets to the column through --dock-col-l and --dock-col-r)
   const shPhone = rules.find((r) => r.sel === '.sh-root[data-bottom="true"][data-mode="free"] .sh-sheet' && r.decls.some((d) => d.prop === 'left'))!;
   assert.match(shPhone.decls.find((d) => d.prop === 'left')!.value, /^var\(--sh-col-l,/); assert.match(shPhone.decls.find((d) => d.prop === 'right')!.value, /^var\(--sh-col-r,/);
   const shPad = rules.find((r) => r.sel === '.sh-root[data-bottom="true"][data-mode="free"][data-device="tablet-portrait"] .sh-sheet')!;
   assert.deepEqual(shPad.decls.map((d) => `${d.prop}: ${d.value}`), ['--sh-col-l: var(--col-inset)', '--sh-col-r: var(--col-inset)'], 'Compare and Why stand in the column');
-  for (const sel of ['.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"]', '.ac-card[data-bottom][data-device="tablet-portrait"]', '.case-layer[data-thumb] .case-bar', '.cs-card.cs-sheet']) assert.ok(inCol(sel), `${sel} stands in the column`);
+  // (the case bar and the dock stand in it through --dock-l and --dock-r, which an upright iPad sets to the column through --dock-col-l and --dock-col-r: tokens.css, tests/dock-sides-one.test.ts)
+  assert.ok(rules.some((r) => r.file === 'ui/styles/tokens.css' && r.layouts?.join() === 'tablet-tall' && ['--dock-col-l', '--dock-col-r'].every((p) => r.decls.some((d) => d.prop === p && d.value === 'var(--col-inset)'))), 'the dock\'s sides are the column on an upright iPad');
+  for (const sel of ['.treat-card.tr-card[data-bottom="true"][data-device="tablet-portrait"]', '.ac-card[data-bottom][data-device="tablet-portrait"]', '.cs-card.cs-sheet']) assert.ok(inCol(sel), `${sel} stands in the column`);
 });
 
 test('S6: a phone held sideways stands each tall pane in two columns and takes its steps against the card\'s own height; nothing scrolls on the 18 Pro or the Pro Max', async () => {

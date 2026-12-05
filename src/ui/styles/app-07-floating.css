@@ -146,7 +146,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar #viewSeg button { padding: 6px 8px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .lens-btn { height: 40px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .topbar .sb-right > .chip-btn { height: 40px; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
+:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock { left: var(--dock-l); right: var(--dock-r); width: auto; transform: none; bottom: calc(var(--safe-b) + 6px); border-radius: var(--r-card); }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .vdock .stage-bar.bottom { height: 52px; padding: 0 6px; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .readouts { padding-bottom: 0; border-top: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-fit { right: 8px; } :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .stage-rotate { right: 8px; }
