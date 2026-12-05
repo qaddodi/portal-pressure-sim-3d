@@ -215,6 +215,7 @@ export const buildPart = scenePart<CelScene>()({
     yield;
     this.buildWhat = 'lobule and sinusoid views';
     this.lobule = new LobuleView(this.shared, vo, lobuleNet);
+    this.lobule.onTile = () => clock.invalidate('lobule-field');   // (a neighbours' tile from its worker: drawn in the next frame)
     yield;
     this.sinus = new SinusoidView(this.shared, vo);
     yield;

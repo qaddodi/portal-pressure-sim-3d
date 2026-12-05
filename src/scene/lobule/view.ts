@@ -26,7 +26,7 @@ import { LobuleMark } from './mark.ts';
 import { lobuleWorld } from './frames.ts';
 import type { InkContext } from './ink.ts';
 import { washProgress } from './wash.ts';
-import { NeighbourField, fieldQuantizer } from './field.ts';
+import { FieldClient, NeighbourField, fieldQuantizer } from './field.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
 import { endTaper } from './lymph.ts';
 import { defaultCanvas, type MakeCanvas } from './plate.ts';
@@ -94,12 +94,16 @@ export class LobuleView {
   private washOn = false;
   private washK = 0;
   dirty = true;
+  /** A tile painted in the field's worker was laid: the scene asks for a frame (the view is not stepped while nothing moves). */
+  onTile: (() => void) | null = null;
 
   constructor(_shared: CelShared, opts: LobuleViewOptions = {}, net: LobuleNet = buildLobule()) {
     this.net = net;
     this.look = opts.look ?? 'light';
     const mk = opts.canvas ?? defaultCanvas;
-    this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; });
+    // (the tile is painted in a worker where there is one, field.ts FieldClient: a tile laid from it asks for a frame through the view's own dirty flag and the scene's next update)
+    this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; }, opts.canvas ? null : new FieldClient());
+    this.field.onTile = () => { this.dirty = true; this.onTile?.(); };
     this.field.mesh.name = 'lobule/field';
     this.group.add(this.field.mesh);
     for (const c of buildBile(net)) this.bilePick.push({ id: BILE_ID + this.bilePick.length, kind: c.kind, pts: c.pts, ...(c.tri != null ? { tri: c.tri } : {}) });

@@ -119,8 +119,8 @@ export class ChartPainter {
     const t2 = clock.now();
     this.text.sync(f.shapes);
     // ('gpu' is the calls; 'hand over' the bitmap handed to the canvas, which waits for the GPU: the two apart say whether a chart's own drawing or a wait costs)
-    const hand = this.gl.handMs;
-    clock.noteParts('render', `painter ${this.tag}`, [['shapes', t1 - t0], ['gpu', t2 - t1 - hand], ['hand over', hand], ['words', clock.now() - t2]]);
+    const hand = this.gl.handMs, why = this.gl.handWhy;
+    clock.noteParts('render', `painter ${this.tag}`, [['shapes', t1 - t0], ['gpu', t2 - t1 - hand], [why ? `hand over (${why})` : 'hand over', hand], ['words', clock.now() - t2]]);
   }
 
   dispose() { this.offRender(); this.offZoom(); this.off?.(); this.stopHold(); this.gl.dispose(); this.text.dispose(); this.box.remove(); }

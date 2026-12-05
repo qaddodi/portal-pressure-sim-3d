@@ -113,3 +113,13 @@ test('the shared vertex buffer is made once and written into on each paint, neve
   charts[0]!.draw(big); charts[1]!.draw(big);
   assert.equal(world.calls.get('bufferData'), 2, 'grown once for the bigger mesh');
 });
+
+// iPhone ?perf at e8291866, #762: the IR chart's hand-over took 50 ms as its card swiped in, and the paste could not say why. A hand-over now says what was new about it.
+test('a chart\'s hand-over says when the shared surface took a new size or the canvas showed its first picture', () => {
+  const a = new ChartGL(new FakeCanvas() as unknown as HTMLCanvasElement), b = new ChartGL(new FakeCanvas() as unknown as HTMLCanvasElement);
+  a.size(200, 80, 2); b.size(100, 50, 2);
+  a.draw(mesh); assert.equal(a.handWhy, 'new size, first picture');
+  a.draw(mesh); assert.equal(a.handWhy, '', 'the same size again, an old canvas: nothing new');
+  b.draw(mesh); assert.equal(b.handWhy, 'new size, first picture');
+  a.draw(mesh); assert.equal(a.handWhy, 'new size', 'each chart of another size makes the shared surface\'s buffers again');
+});
