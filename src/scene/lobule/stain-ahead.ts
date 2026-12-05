@@ -3,9 +3,14 @@
 // bitmaps here; a click then takes the one it needs and only has to send it to the GPU and fade it in. Painting ahead changes no picture: the same worker paints the same ask.
 // What is kept is bounded (a phone keeps two), dropped whole when the state it was painted for moves on (a slider, a look) and when the rasters are let go. Pure bookkeeping: no browser needed.
 import { STAIN_KINDS, stainSuffix, type StainKind } from './trichrome.ts';
+import type { MipLevel } from './mip-chain.ts';
 
 /** A finished picture kept for a stain: the tissue, and the strands when their stain half had to change for it. Closed when dropped. */
-export interface AheadEntry<B extends { close(): void } = ImageBitmap> { key: string; stain: StainKind; bmp: B; strands: B | null; ms: number }
+export interface AheadEntry<B extends { close(): void } = ImageBitmap> {
+  key: string; stain: StainKind; bmp: B; strands: B | null; ms: number;
+  /** the pictures' lower levels, made in the worker (mip-chain.ts), sent with them */
+  levels?: MipLevel[]; strandLevels?: MipLevel[];
+}
 
 /** The most stains kept ahead: a phone two (each is a 2048 px tissue picture and, for a stain the strands do not wear yet, a 4096 x 2048 strands picture, about 50 MB held), anything else all three;
  *  a device that says it has 2 GB or less of memory keeps one. */
@@ -28,13 +33,19 @@ export class StainAhead<B extends { close(): void } = ImageBitmap> {
   private readonly kept = new Map<string, AheadEntry<B>>();
   get size(): number { return this.kept.size; }
   has(key: string): boolean { return this.kept.has(key); }
+  /** Whether the picture kept for a key carries the strands (a stain whose strands were not asked for cannot take them later). */
+  hasStrands(key: string): boolean { return !!this.kept.get(key)?.strands; }
   keys(): string[] { return [...this.kept.keys()]; }
   /** Keeps a finished picture; one already kept for the key is closed in its place. */
   put(e: AheadEntry<B>): void { const was = this.kept.get(e.key); if (was) this.close(was); this.kept.set(e.key, e); }
   /** Hands over the picture for a key (the caller now owns it and closes it), or null. */
   take(key: string): AheadEntry<B> | null { const e = this.kept.get(key) ?? null; if (e) this.kept.delete(key); return e; }
   /** Closes every picture not painted for this tissue state (its `base`, aheadBase): the state moved on, and a stale picture is never laid in. */
-  dropStale(base: string): void { for (const [k, e] of this.kept) if (!k.startsWith(`${base}|`)) { this.close(e); this.kept.delete(k); } }
+  dropStale(base: string): number {
+    let n = 0;
+    for (const [k, e] of this.kept) if (!k.startsWith(`${base}|`)) { this.close(e); this.kept.delete(k); n++; }
+    return n;
+  }
   /** Closes every picture, and the oldest beyond `cap`. */
   trim(cap: number): void { for (const [k, e] of this.kept) { if (this.kept.size <= cap) break; this.close(e); this.kept.delete(k); } }
   clear(): void { for (const e of this.kept.values()) this.close(e); this.kept.clear(); }

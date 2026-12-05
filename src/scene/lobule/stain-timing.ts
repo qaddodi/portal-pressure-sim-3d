@@ -6,12 +6,14 @@ import { clock } from '../../clock/frame.ts';
 import type { StainKind } from './trichrome.ts';
 
 export type SwitchMark = 'asked' | 'painted' | 'fading' | 'done';
-export interface SwitchRow { stain: StainKind; ahead: boolean; at: number; marks: Partial<Record<SwitchMark, number>> }
+export interface SwitchRow { stain: StainKind; ahead: boolean; at: number; marks: Partial<Record<SwitchMark, number>>; /** why the picture was not already painted, when it was not */ why?: string }
 export interface AheadRow { stain: StainKind; ms: number; strands: boolean }
 const KEEP = 8;
 let switches: SwitchRow[] = [];
 let aheads: AheadRow[] = [];
 let open: SwitchRow | null = null;
+/** Kept pictures closed because the model or look moved on, in all (each is a painting wasted). */
+let dropped = 0;
 
 /** A stain is asked for (the click): a new row, from now. */
 export function beginSwitch(stain: StainKind): void {
@@ -27,7 +29,11 @@ export function markSwitch(m: SwitchMark, ahead?: boolean): void {
 }
 /** One stain painted ahead in the background: the worker's time from ask to answer. */
 export function noteAhead(stain: StainKind, ms: number, strands: boolean): void { aheads = [...aheads.slice(-(KEEP - 1)), { stain, ms: Math.round(ms), strands }]; }
-export function resetStainTiming(): void { switches = []; aheads = []; open = null; }
+/** Says why the switch now open found no picture painted ahead. */
+export function whySwitch(why: string): void { if (open) open.why = why; }
+/** Pictures closed as stale. */
+export function noteDropped(n: number): void { dropped += n; }
+export function resetStainTiming(): void { switches = []; aheads = []; open = null; dropped = 0; }
 export const stainSwitchRows = (): readonly SwitchRow[] => switches;
 
 const NAME: Record<StainKind, string> = { hne: 'H&E', trichrome: 'Trichrome', reticulin: 'Reticulin' };
@@ -36,9 +42,12 @@ const at = (v: number | undefined): string => (v === undefined ? '-' : `${v}`);
 export function stainTimingLines(rows: readonly SwitchRow[] = switches, painted: readonly AheadRow[] = aheads): string[] {
   if (!rows.length && !painted.length) return [];
   const out = ['stain switches (ms from the click: asked the worker / picture ready / fade starts / fade done):'];
-  for (const r of rows) out.push(`  ${NAME[r.stain]}${r.ahead ? ' (painted ahead)' : ''}: ${at(r.marks.asked)} / ${at(r.marks.painted)} / ${at(r.marks.fading)} / ${at(r.marks.done)}`);
-  if (painted.length) {
-    out.push('stains painted ahead in idle time (worker ms, ask to answer):');
+  for (const r of rows) {
+    const m = r.marks, why = r.why ? ` [${r.why}]` : '';
+    out.push(`  ${NAME[r.stain]}${r.ahead ? ' (painted ahead)' : ''}: ${at(m.asked)} / ${at(m.painted)} / ${at(m.fading)} / ${at(m.done)}${why}`);
+  }
+  if (painted.length || dropped) {
+    out.push(`stains painted ahead in idle time (worker ms, ask to answer; ${dropped} kept pictures closed as stale):`);
     for (const p of painted) out.push(`  ${NAME[p.stain]}: ${p.ms}${p.strands ? ' with strands' : ' tissue only'}`);
   }
   return out;

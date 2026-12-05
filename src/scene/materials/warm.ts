@@ -11,6 +11,7 @@ import {
 } from 'three';
 import type { BufferGeometry, Camera, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import { organMapMaterial } from '../organ-veil/organ-map.ts';
+import type { MipLevel } from '../lobule/mip-chain.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -263,8 +264,11 @@ export class PipelineWarmer {
 export interface TextureRenderer {
   initTexture(t: Texture): void;
   properties?: { get(o: object): unknown };
-  state?: { bindTexture(type: number, tex: unknown, slot?: number): void; texSubImage2D(...a: unknown[]): void };
-  getContext?(): { TEXTURE_2D: number; RGBA: number; UNSIGNED_BYTE: number; generateMipmap(t: number): void; texSubImage2D?: unknown; texStorage2D?: unknown };
+  state?: { bindTexture(type: number, tex: unknown, slot?: number): void; texSubImage2D(...a: unknown[]): void; pixelStorei?(name: number, value: number | boolean): void };
+  getContext?(): {
+    TEXTURE_2D: number; RGBA: number; UNSIGNED_BYTE: number; generateMipmap(t: number): void; texSubImage2D?: unknown; texStorage2D?: unknown;
+    UNPACK_FLIP_Y_WEBGL?: number; UNPACK_PREMULTIPLY_ALPHA_WEBGL?: number; UNPACK_ALIGNMENT?: number;
+  };
 }
 /** The materials under `root`, each once (a material shared by many meshes is read once). */
 export function materialsUnder(root: Object3D, seen: Set<Material> = new Set()): Material[] {
@@ -315,6 +319,8 @@ interface Banded {
   /** `ready`: the band's picture once it is cut (every band is cut at the start, so a step never waits a frame for one) */
   t: Texture; bands: { y: number; h: number; bmp: Promise<ImageBitmap>; ready: ImageBitmap | null }[]; next: number; tex: unknown;
   src: number; ver: number; onUpdate: Texture['onUpdate']; failed: boolean;
+  /** the lower levels made elsewhere (mip-chain.ts), sent a level a step after the last band, and the next to send: the page never makes them */
+  lvl?: MipLevel[]; lnext?: number;
 }
 
 /**
@@ -395,6 +401,8 @@ export class TextureUploader {
     const b = this.band!, g = this.gl, cx = g.getContext!();
     // (the picture was changed, sent whole by a draw, or let go: nothing more to send)
     if (b.failed || b.t.version !== b.ver || b.t.source.version !== b.src || (g.properties!.get(b.t.source) as Props).__version === b.src || b.t.image == null) { this.endBands(false); return; }
+    // (every band is in: the lower levels made in the worker go a level a step, in the picture's own order and values; nothing is made on the page)
+    if (b.lvl) { this.stepLevel(b); return; }
     const band = b.bands[b.next]!, bmp = band.ready;
     // (not cut yet: the next step, a frame later, finds it)
     if (!bmp) return;
@@ -404,12 +412,31 @@ export class TextureUploader {
     g.state!.texSubImage2D(cx.TEXTURE_2D, 0, 0, band.y, cx.RGBA, cx.UNSIGNED_BYTE, bmp);
     bmp.close?.();
     if (++b.next < b.bands.length) return;
-    if (b.t.generateMipmaps && b.t.minFilter !== NearestFilter && b.t.minFilter !== LinearFilter) cx.generateMipmap(cx.TEXTURE_2D);
+    const mips = b.t.generateMipmaps && b.t.minFilter !== NearestFilter && b.t.minFilter !== LinearFilter, made = b.t.userData.levels as MipLevel[] | undefined;
+    // (levels brought with the picture: sent a step each; otherwise the GPU makes them, one blocking call, 100 ms and more for the strands on a Mac)
+    if (mips && made?.length) { b.lvl = made; b.lnext = 0; return; }
+    if (mips) cx.generateMipmap(cx.TEXTURE_2D);
+    this.endBands(true);
+  }
+  /** Sends the next lower level (made in the worker, mip-chain.ts); the bookkeeping after the last. */
+  private stepLevel(b: Banded): void {
+    const g = this.gl, cx = g.getContext!(), lv = b.lvl!, k = b.lnext!, L = lv[k]!;
+    this.what = `level ${k + 1} of ${lv.length}, ${pictureWords(b.t)}`;
+    g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
+    // (a typed array is read as the unpack state says: whole, not flipped and not premultiplied again, rows packed)
+    g.state!.pixelStorei?.(cx.UNPACK_FLIP_Y_WEBGL ?? 0x9240, false);
+    g.state!.pixelStorei?.(cx.UNPACK_PREMULTIPLY_ALPHA_WEBGL ?? 0x9241, false);
+    g.state!.pixelStorei?.(cx.UNPACK_ALIGNMENT ?? 0x0cf5, 4);
+    g.state!.texSubImage2D(cx.TEXTURE_2D, k + 1, 0, 0, L.w, L.h, cx.RGBA, cx.UNSIGNED_BYTE, L.data);
+    b.lnext = k + 1;
+    if (b.lnext < lv.length) return;
+    b.t.userData.levels = null;
     this.endBands(true);
   }
   private endBands(sent: boolean): void {
     const b = this.band!;
     this.band = null;
+    b.t.userData.levels = null;
     // (the bands not sent are let go)
     for (let i = b.next; i < b.bands.length; i++) { const x = b.bands[i]!; x.ready?.close?.(); x.ready = null; void x.bmp.then((r) => r.close?.(), () => undefined); }
     if (!sent) return;

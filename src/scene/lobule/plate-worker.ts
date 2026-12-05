@@ -6,6 +6,7 @@ import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape, 
 import { lookColours } from './lz-colours.ts';
 import { paintStrands, paintStrandTimes, strandLines } from './strands.ts';
 import { packStrandLines, type LineBuffers } from './strand-lines.ts';
+import { levelsOfCanvas, type MipLevel } from './mip-chain.ts';
 import { sinRadius } from './widths.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { StainKind } from './trichrome.ts';
@@ -15,7 +16,8 @@ export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: bool
   /** also paint the strands (the look, or the stain their right half wears, changed: strandStain) */ strands?: boolean;
   /** the stain the strands' right half is painted in (the Trichrome's unless the Reticulin is shown) */ strandStain?: StainKind;
   /** also give the strands' arrival times (the first painting, or after the lobule's rasters were let go) */ times?: boolean;
-  /** also give the thin lines' centre lines (strand-lines.ts), once */ lines?: boolean }
+  /** also give the thin lines' centre lines (strand-lines.ts), once */ lines?: boolean;
+  /** also give the pictures' lower levels (mip-chain.ts), so the page never makes them */ levels?: boolean }
 
 const net = buildLobule();
 const shape = { ...plateShape(net), cells: [] };
@@ -24,7 +26,7 @@ let canvas: OffscreenCanvas | null = null;
 const ctxOf = (c: OffscreenCanvas) => c.getContext('2d') as unknown as CanvasRenderingContext2D;
 
 self.onmessage = async (e: MessageEvent<PlateAsk>) => {
-  const { id, look, s, zones, skip, cvR, times, lines, stain, strands, strandStain } = e.data;
+  const { id, look, s, zones, skip, cvR, times, lines, stain, strands, strandStain, levels } = e.data;
   const post = (m: unknown, t?: Transferable[]) => (self as unknown as { postMessage(m: unknown, t?: Transferable[]): void }).postMessage(m, t);
   try {
     canvas ??= new OffscreenCanvas(PLATE_PX, PLATE_PX);
@@ -43,12 +45,18 @@ self.onmessage = async (e: MessageEvent<PlateAsk>) => {
     const B = PLATE_BOX * PLATE_S, sc = PLATE_PX / (2 * B);
     paintPlateWorld(wrapped, PLATE_PX, sc, -B, -B, { ...plateInput(shape, sins, cvR, s, look, stain ?? null), zonesOn: zones });
     const bmp = await createImageBitmap(canvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
-    const out: { id: number; bmp: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers } = { id, bmp }, tr: Transferable[] = [bmp];
+    const out: { id: number; bmp: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers; lv?: MipLevel[]; slv?: MipLevel[] } = { id, bmp }, tr: Transferable[] = [bmp];
+    // (the lower levels of the tissue picture, from the pixels just painted)
+    const hand = (ls: MipLevel[]): MipLevel[] => { for (const l of ls) tr.push(l.data.buffer as ArrayBuffer); return ls; };
+    if (levels) out.lv = hand(levelsOfCanvas(ctx.getImageData(0, 0, PLATE_PX, PLATE_PX).data, PLATE_PX, PLATE_PX));
     if (strands) {
       // the strands (strands.ts): the look's colours and the stain's, two plates wide
       let sCanvas: OffscreenCanvas | null = new OffscreenCanvas(PLATE_PX * 2, PLATE_PX);
       paintStrands(ctxOf(sCanvas), PLATE_PX, sc, B, shape, cvR * PLATE_S, L.dark, strandStain ?? 'trichrome');
-      try { out.sbmp = await createImageBitmap(sCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.sbmp); }
+      try {
+        out.sbmp = await createImageBitmap(sCanvas, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' }); tr.push(out.sbmp);
+        if (levels) out.slv = hand(levelsOfCanvas(ctxOf(sCanvas).getImageData(0, 0, PLATE_PX * 2, PLATE_PX).data, PLATE_PX * 2, PLATE_PX));
+      }
       finally { sCanvas.width = 1; sCanvas.height = 1; sCanvas = null; }
     }
     if (times) {

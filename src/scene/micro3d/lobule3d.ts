@@ -37,8 +37,9 @@ import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
-import { StainAhead, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
-import { beginSwitch, markSwitch, noteAhead } from '../lobule/stain-timing.ts';
+import type { MipLevel } from '../lobule/mip-chain.ts';
+import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
+import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
 import { deviceClass, isPhone } from '../../ui/layout/device.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
@@ -167,7 +168,11 @@ export function stepUpload(up: { step(): boolean }, now: () => number = () => cl
   return true;
 }
 /** How long the Lobule must rest before the other stains are painted ahead, and between one and the next (page ms). */
-const AHEAD_AFTER_MS = 1500;
+let aheadAfterMs = 1500;
+/** The wait between one stain painted ahead and the next. */
+const AHEAD_GAP_MS = 250;
+/** Sets the rest before painting ahead (the tests ask for a short one). */
+export const setAheadAfterMs = (ms: number): void => { aheadAfterMs = ms; };
 /** The reticulin line's thickening with the sinusoids' fibrosis (not a stain change: it keeps the time it always had, 600 ms). */
 const RET_WIDTH_MS = 600;
 /** How long the lobule must be out of sight before its rasters are let go (ms of page time): long enough that a talk's next slide on it finds them still there. */
@@ -256,11 +261,15 @@ export class Lobule3D {
   /** The other stains' pictures painted ahead in the worker while the Lobule rests (stain-ahead.ts), and the timer that asks for the next. */
   private readonly ahead = new StainAhead();
   private aheadTimer: ReturnType<typeof clock.after> | null = null;
+  /** The stain being painted ahead now (for ?perf: a click on it says it was still being painted). */
+  private aheadNow: StainKind | null = null;
   /** The stain asked for the last time one was timed for ?perf (stain-timing.ts). */
   private timedGoal: StainKind | null = null;
   private readonly plateQ = plateQuantizer();
   private plateReady: {
     key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue;
+    /** the pictures' lower levels, made in the worker (lobule/mip-chain.ts): sent with them, so the GPU's own blocking mip call is never made */
+    levels?: MipLevel[]; strandLevels?: MipLevel[];
     /** the strands' arrival times when the worker painted them with this plate (the first plate, and the first after the rasters were let go): sent ahead with it, then laid */
     times: ImageBitmap | null;
     /** its textures, made once, and their sending to the GPU a band a frame while the Lobule is on screen (materials/warm.ts sendAhead); null once sent, or when nothing sends ahead */
@@ -1063,16 +1072,25 @@ export class Lobule3D {
     markSwitch('asked');
     // (a stain painted ahead while the Lobule rested is laid in as if the worker had just answered; a picture painted for another state is closed)
     const base = aheadBase(plateKey(s, look), zones);
-    this.ahead.dropStale(base);
-    const kept = stain && !times && !lines ? this.ahead.take(aheadKey(base, zones, stain, strandWant)) : null;
+    noteDropped(this.ahead.dropStale(base));
+    const akey = stain ? aheadKey(base, zones, stain, strandWant) : '';
+    // (?perf says why a switch found nothing painted: nothing kept, the worker still painting it, kept without the strands it now needs, or no stain at all)
+    if (!stain) whySwitch('no stain');
+    else if (times || lines) whySwitch('first plate not all in');
+    else if (!this.ahead.has(akey)) whySwitch(this.aheadNow === stain ? 'still being painted ahead' : 'not painted ahead yet');
+    else if (strands && !this.ahead.hasStrands(akey)) whySwitch('kept without the strands it now needs');
+    const kept = stain && !times && !lines ? this.ahead.take(akey) : null;
     if (kept && !(strands && !kept.strands)) {
       if (!strands) kept.strands?.close();
-      this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null }; this.crossT = 0;
+      this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null };
+      if (kept.levels) this.plateReady.levels = kept.levels;
+      if (strands && kept.strandLevels) this.plateReady.strandLevels = kept.strandLevels;
+      this.crossT = 0;
       markSwitch('painted', true);
       return;
     }
     if (kept) { kept.bmp.close(); kept.strands?.close(); }
-    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines }, (bmp, extra?: PlateExtra) => {
+    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines, levels: true }, (bmp, extra?: PlateExtra) => {
       if (extra?.lines) this.installLines(extra.lines);
       const first = !this.plateWas;
       // (no worker after all: the next step paints here)
@@ -1080,14 +1098,17 @@ export class Lobule3D {
       // (the times are painted once: a plate no longer wanted still lays them, as before)
       if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
       markSwitch('painted');
-      this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null }; this.crossT = 0;
+      this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null };
+      if (extra?.plateLevels) this.plateReady.levels = extra.plateLevels;
+      if (extra?.strandLevels) this.plateReady.strandLevels = extra.strandLevels;
+      this.crossT = 0;
       if (first) this.onPlateIn?.();
     });
   }
   /** Asks for the next stain to be painted ahead a moment after the Lobule is at rest (a timer holds no frames); each answer asks for the one after. */
-  private scheduleAhead(): void {
+  private scheduleAhead(delayMs?: number): void {
     if (this.aheadTimer !== null || this.disposed || !this.plates.available) return;
-    this.aheadTimer = clock.after(() => { this.aheadTimer = null; this.paintAhead(); }, AHEAD_AFTER_MS, 'stain-ahead');
+    this.aheadTimer = clock.after(() => { this.aheadTimer = null; this.paintAhead(); }, delayMs ?? aheadAfterMs, 'stain-ahead');
   }
   /** Paints one more stain ahead, in the worker, when nothing else wants it: the Lobule is on screen and still, its plate and times and lines are in, nothing is on its way, and the
    *  model has not moved (a stale picture is never kept). A phone keeps two, anything else all three (aheadCap). */
@@ -1098,26 +1119,33 @@ export class Lobule3D {
     const g = this.plateGoal();
     if (g.key !== this.marksKey) return;
     const look = this.flat.look, base = aheadBase(plateKey(g.s, look), g.zones);
-    this.ahead.dropStale(base);
+    noteDropped(this.ahead.dropStale(base));
     // (no window: node, where a desktop's size stands in)
     const vw = typeof innerWidth === 'number' ? innerWidth : 1280, vh = typeof innerHeight === 'number' ? innerHeight : 800;
     const cap = aheadCap(isPhone(deviceClass(vw, vh)), typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory);
-    const want = stainsAhead(g.stain, cap).find((x) => !this.ahead.has(aheadKey(base, g.zones, x, x)));
+    // (what the strands on screen wear decides whether a stain needs its own strands when it is asked for: one kept without them, once they wear another stain, is painted again with them)
+    const strandsFor = (x: StainKind): boolean => !(this.strNow && this.strLook === look && this.strandStain === x);
+    const want = stainsAhead(g.stain, cap).find((x) => { const k = aheadKey(base, g.zones, x, x); return !this.ahead.has(k) || (strandsFor(x) && !this.ahead.hasStrands(k)); });
     if (!want) return;
-    // (the strands' stain half is painted too unless the strands on screen already wear this stain)
-    const strands = !(this.strNow && this.strLook === look && this.strandStain === want), t0 = clock.now();
-    const started = this.plates.prefetch({ look, s: quant(g.s), zones: g.zones, stain: want, strands, strandStain: want, skip: 2, cvR: DISC_R.cv }, (bmp, extra?: PlateExtra) => {
+    const strands = strandsFor(want), t0 = clock.now();
+    this.aheadNow = want;
+    const started = this.plates.prefetch({ look, s: quant(g.s), zones: g.zones, stain: want, strands, strandStain: want, skip: 2, cvR: DISC_R.cv, levels: true }, (bmp, extra?: PlateExtra) => {
+      this.aheadNow = null;
       if (!bmp) { extra?.strands?.close(); return; }
       const ms = clock.now() - t0;
       noteAhead(want, ms, !!extra?.strands);
       // (the state moved on while it was painted: it is of no use)
       const cur = this.plateGoal();
       if (this.disposed || aheadBase(plateKey(cur.s, look), cur.zones) !== base) { bmp.close(); extra?.strands?.close(); return; }
-      this.ahead.put({ key: aheadKey(base, g.zones, want, want), stain: want, bmp, strands: extra?.strands ?? null, ms });
-      this.scheduleAhead();
+      const entry: AheadEntry = { key: aheadKey(base, g.zones, want, want), stain: want, bmp, strands: extra?.strands ?? null, ms };
+      if (extra?.plateLevels) entry.levels = extra.plateLevels;
+      if (extra?.strandLevels) entry.strandLevels = extra.strandLevels;
+      this.ahead.put(entry);
+      // (the next soon: it is the same rest, and a click may be near; the long wait is only before the first)
+      this.scheduleAhead(AHEAD_GAP_MS);
     });
     // (not started: the worker is busy with an earlier one or has none; the answer, or the next rest, asks again)
-    void started;
+    if (!started) this.aheadNow = null;
   }
   /**
    * The first plate is asked of the worker as soon as the views are built and snapped to the model, not at the end of the priming.
@@ -1143,9 +1171,9 @@ export class Lobule3D {
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
         if (!rd.tex) {
-          const plate = this.newPlateTexture('lobule plate', rd.bmp); plate.image = rd.bmp; plate.needsUpdate = true;
+          const plate = this.newPlateTexture('lobule plate', rd.bmp); plate.image = rd.bmp; plate.userData.levels = rd.levels ?? null; plate.needsUpdate = true;
           const strands = rd.strands ? this.newPlateTexture('lobule strands', rd.strands) : null;
-          if (strands) { strands.image = rd.strands; strands.needsUpdate = true; }
+          if (strands) { strands.image = rd.strands; strands.userData.levels = rd.strandLevels ?? null; strands.needsUpdate = true; }
           // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
           //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
           // (the strands' arrival times too: a 2048 px picture laid straight into the shader was sent whole by the next frame that drew the Lobule, iPhone ?perf at c54bbe78, a 186 ms

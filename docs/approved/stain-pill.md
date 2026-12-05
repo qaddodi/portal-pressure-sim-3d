@@ -35,7 +35,10 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
   suffix that was gone once the strands had changed, so after every switch the same tissue picture was painted, sent and faded a second time (and paint-ahead, which waits for key = goal, never ran); the key now
   names the tissue alone. (2) A new picture went to the GPU one band a frame at the ambient 30 frames a second (about 28 steps, 900 ms); a frame now sends as many bands as fit 4 ms, all bands cut at the start
   (`stepUpload`, `warm.ts`). (3) The other stains are painted ahead once the Lobule rests (`stain-ahead.ts`, two kept on a phone). `?perf` lists each switch's marks and each painting ahead (`stain-timing.ts`).
-  Still one frame of about 95 ms per switch: the 13 levels of the strands' picture made by the GPU after its last band (not yet moved off the page).
+  Round 3 (his ?perf at 51fc894e: fade done about 760 ms, only the Trichrome ever painted ahead, a 107 to 148 ms frame a switch, one late program): the pictures' lower levels are made in the worker and sent a
+  level a step (`mip-chain.ts`; the GPU's own blocking `generateMipmap` was that frame); a stain kept without its strands is painted again with them once the strands wear another stain; the next stain is painted
+  250 ms after the last, not after the long rest; ?perf says why a switch found nothing painted; the tap halo's empty geometry has the layout it is filled with (a position of 3, a colour of 4) so its
+  program is warmed, not built at the first tap.
 
 ## Rule note (docs/HUMANIZED-DESIGN.md section 0)
 It is a raised control of four parts, the allowed choice look, with a picture before each word. The ban on a coloured dot before words is about status; the drop is a picture of the stain, picked by him. Words stay, so

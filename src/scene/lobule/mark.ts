@@ -91,7 +91,12 @@ export class LobuleMark {
   private shown = false;
   private readonly mat = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0 });
   constructor(parent: Group) {
-    this.mesh = new Mesh(new BufferGeometry(), this.mat);
+    // (empty, but with the layout it is filled with: a position of three and a colour of FOUR. three keys a program on whether the geometry has a position and on whether its colours carry an
+    //  alpha, so an empty one with neither was warmed under the splash as another program, and the halo's real one linked at the first tap, "late programs ... lobule · 1 new: program", 5 Dec ?perf)
+    const empty = new BufferGeometry();
+    empty.setAttribute('position', new Float32BufferAttribute(new Float32Array(0), 3));
+    empty.setAttribute('color', new Float32BufferAttribute(new Float32Array(0), 4));
+    this.mesh = new Mesh(empty, this.mat);
     this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.name = 'lobule/mark'; this.mesh.renderOrder = ORDER.lobuleMark;
     parent.add(this.mesh);
   }
