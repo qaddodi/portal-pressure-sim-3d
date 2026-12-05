@@ -88,8 +88,8 @@ test('the worker has its own place for painting ahead: one at a time, and only o
   assert.equal(c.prefetch({ look: 'ink' as never, s: { congU: 0, septU: 0, fibSin: 0, act: 0, fibPre: 0, fibPost: 0 }, zones: false, skip: 2, cvR: 1 }, () => undefined), false);
   assert.equal(c.aheadBusy, false);
   const client = src('src/scene/lobule/plate-client.ts');
-  has(client, 'private ahead: { id: number; done: Done } | null = null;');
-  has(client, 'const a = this.ahead, p = a && e.data.id === a.id ? a : this.pending;');
+  has(client, 'private ahead: Flight | null = null;');
+  has(client, 'const d = e.data, a = this.ahead, p = a && d.id === a.id ? a : this.pending;');
   has(client, 'if (this.dead || this.ahead) return false;');
 });
 
