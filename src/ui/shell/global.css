@@ -66,4 +66,17 @@ html::view-transition-old(root), html::view-transition-new(root) { animation-dur
 /* First load (owner, 20 Nov): the splash lifts only when the figure and its labels are all in, and the figure settles in as it fades: the camera's own glide from a little closer than rest (boot/ready.ts, scene.playReveal),
    drawn crisp each frame with the labels following by projection. No CSS scale of the canvas (22 Nov, splash plan A2). */
 
+/* ── a number rolling (400 ms, transform and opacity): Roll.tsx, used by cards and by the boot surfaces (the bar's HVPG and PPG, a patient switch), so its rules are here and never in a sheet a chunk brings ── */
+/* (the roll is clipped top and bottom only: a wider old number leaving while the box eases to a narrower new one shows whole, never cut at the side; a browser without `clip` keeps hidden) */
+.dk-roll { position: relative; display: inline-block; box-sizing: border-box; overflow: hidden; overflow: visible clip; vertical-align: bottom; line-height: inherit; }
+.dk-roll-sizer { visibility: hidden; display: block; height: 0; overflow: hidden; }
+.dk-roll-alts { display: grid; }
+.dk-roll-alts > span { grid-area: 1 / 1; white-space: nowrap; }
+.dk-roll-in, .dk-roll-now { display: inline-block; }
+.dk-roll-out { position: absolute; left: 0; right: 0; top: 0; text-align: inherit; }
+.dk-roll-in { animation: dk-roll-in var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
+.dk-roll-out { animation: dk-roll-out var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
+@keyframes dk-roll-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes dk-roll-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
+.dk-roll-stop { color: var(--text-2); font-weight: 400; }
 }

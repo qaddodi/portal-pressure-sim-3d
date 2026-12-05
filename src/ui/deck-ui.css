@@ -166,18 +166,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 
 /* Reduce Motion: src/ui/a11y/reduced.css (nothing travels, nothing pops: everything cross-fades) */
 
-/* ── a number rolling (400 ms, transform and opacity) ── */
-/* (the roll is clipped top and bottom only: a wider old number leaving while the box eases to a narrower new one shows whole, never cut at the side; a browser without `clip` keeps hidden) */
-.dk-roll { position: relative; display: inline-block; box-sizing: border-box; overflow: hidden; overflow: visible clip; vertical-align: bottom; line-height: inherit; }
-.dk-roll-sizer { visibility: hidden; display: block; height: 0; overflow: hidden; }
-.dk-roll-alts { display: grid; }
-.dk-roll-alts > span { grid-area: 1 / 1; white-space: nowrap; }
-.dk-roll-in, .dk-roll-now { display: inline-block; }
-.dk-roll-out { position: absolute; left: 0; right: 0; top: 0; text-align: inherit; }
-.dk-roll-in { animation: dk-roll-in var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
-.dk-roll-out { animation: dk-roll-out var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
-@keyframes dk-roll-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
-@keyframes dk-roll-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
+/* ── a number rolling: its rules are in shell/global.css, the boot sheet, because the bar and the patient switch roll numbers before this sheet is read (tests/boot-css.test.ts) ── */
 
 /* ── the name tab is 2D's `.pz-tabname` (src/ui/styles/app-04-presenter.css), unchanged; only the half tab of air under it is here ── */
 /* half a tab's height of air between the tab strip and the title (2D `.pz-tabgap`) */
@@ -339,7 +328,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 .pz-stop > :is(.pz-val, .pz-term) { padding-inline-end: 0; margin-inline-end: 0; }
 .pz-open > :is(.pz-val, .pz-term), .pz-open > .pz-nw > .pz-val { padding-inline-start: 0; }
 /* (23 Nov: the pills are gone, so there is no pill padding to give up: the .2em left here read "central veins ," and "( 59.4 kPa". A reading's stop is set inside its Roll box, Roll.tsx `after`.) */
-.dk-roll-stop { color: var(--text-2); font-weight: 400; }
+/* (.dk-roll-stop, the stop after a reading, is with the roll in shell/global.css) */
 
 /* Words that are "not yet" or "earlier" are dimmed by COLOUR, never by opacity (22 Nov, the Mac audit): the HVPG tracing's reading steps (FHVP, WHVP, HVPG and their 1 2 3 dots) stood at 55% opacity, 3.24:1 on the card;
    the ghost reading beside a live one at 70%. Opacity thins the ink toward the paper, so no token could pass; a text token on its surface always does (--text-3 is 4.8:1 or more in every look,
