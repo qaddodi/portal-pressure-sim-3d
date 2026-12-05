@@ -168,7 +168,7 @@ uniform vec3 shadowCol;   // its tone
 uniform vec2 shadowEnd;   // the radii over which it fades out at each end that joins another vessel (0: a free end)
 uniform float glowK;   // the glow's strength (1; a shunt's target under the pointer more: highlight.ts HOVER_GLOW)
 uniform float inkOn;
-uniform vec3 stump;   // (the vertex stage's: a divided vein's stump and its tie)
+uniform vec4 stump;   // (the vertex stage's: a divided vein's stump, its tie and its cut end)
 uniform vec4 seamA[2];   // a surgical shunt's stitches, its start's then its end's (seams.ts): the seam's distance in from the end as a quartic in the place across (c0..c3 here, c0 = 0: none)
 uniform vec4 seamB[2];   // (c4, how many dashes (0: three ticks), one dash's share of the seam, one dash and its gap's share)
 uniform vec4 stentWire;   // the stent's wire in the Circuit: rgb the Anatomy stent's own wire colour, a its strength (stent-look.ts, one source for both views)
@@ -250,7 +250,9 @@ varying vec2 vLensR;
 
 // junction skins (skin/types.ts): the tube has a seam at either end
 // (a divided vein's start is its tied, round end: no skin joins it there, so the tube is not cut at its start seam: the skin arm there is absent, arm-twins.ts liveFadeAt)
-float skinStartCut() { return stump.x > 0.0 ? -1.0 : skinCut.x; }
+// (a divided vein's cut end is its own tied round end: the skin's seam at that end does not cut it; the arm has left that skin, skin/plain.ts leave)
+float skinStartCut() { return stump.x > 0.0 && stump.w < 0.5 ? -1.0 : skinCut.x; }
+float skinEndCut() { return stump.x > 0.0 && stump.w > 0.5 ? 2.0 : skinCut.y; }
 // THE HAND-OVER FROM THE TUBE TO A JUNCTION SKIN IS COUNTED IN SAMPLES (2 Dec, Mohammad: dotted seams across the vessels, after the 4x multisampled target; the IVC and the hepatic veins most).
 // ROOT CAUSE: a discard drops the WHOLE fragment, decided from the pixel's centre, but a multisampled pixel on the cut holds samples on both sides of
 // it. Cut at the seam, the pixels whose centre is past it
@@ -270,10 +272,10 @@ bool inSkinHole(vec2 h) { return h.y > h.x && vUv.x > h.x + cutEps() && vUv.x < 
 // (a dotted thread, a closed potential collateral, is never cut: it runs on into the trunk's wall, and the skin there is a plain trunk, its growth 0:
 // skin-set.ts sync, spec 10.2. A hole is the host's own and is never a dotted thread's)
 bool skinPastC() { return circT > 0.0 && dotted < 0.5 && ((skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) || (skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps())); }
-bool skinCutOn() { return dotted < 0.5 && (skinStartCut() >= 0.0 || skinCut.y <= 1.0) || skinHole.y > skinHole.x || skinHole2.y > skinHole2.x; }
+bool skinCutOn() { return dotted < 0.5 && (skinStartCut() >= 0.0 || skinEndCut() <= 1.0) || skinHole.y > skinHole.x || skinHole2.y > skinHole2.x; }
 float skinWeldAtC() { return (dotted < 0.5 && skinCutC.x >= 0.0 && vUv.x < skinCutC.x - cutEps()) ? skinWeldC.x : (dotted < 0.5 && skinCutC.y <= 1.0 && vUv.x > skinCutC.y + cutEps()) ? skinWeldC.y : 1.0; }
-float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) ? skinWeld.x : (dotted < 0.5 && skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
-bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) || (skinCut.y <= 1.0 && vUv.x > skinCut.y + cutEps()))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
+float skinWeldAt() { return (dotted < 0.5 && skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) ? skinWeld.x : (dotted < 0.5 && skinEndCut() <= 1.0 && vUv.x > skinEndCut() + cutEps()) ? skinWeld.y : (inSkinHole(skinHole) || inSkinHole(skinHole2)) ? skinWeld.z : 1.0; }
+bool skinPast() { return (dotted < 0.5 && ((skinStartCut() >= 0.0 && vUv.x < skinStartCut() - cutEps()) || (skinEndCut() <= 1.0 && vUv.x > skinEndCut() + cutEps()))) || inSkinHole(skinHole) || inSkinHole(skinHole2); }
 // How far into the skin's side the pixel lies, in u (negative before the cut): the nearest of one SET of cuts, and whether there is one. Two sets, because two different skins draw them:
 // map 0, the body's (an end, a hole: the Anatomy's skins, skin-set.ts), and map 1, the Circuit's map ends (circuit/skins.ts). Each set's hand-over is counted only as far as its own
 // skin is drawn (main: gSeamP).
@@ -285,7 +287,7 @@ float cutDistU(bool map) {
   if (!map) {
     if (dotted < 0.5) {
       if (skinStartCut() >= 0.0) { float v = skinStartCut() - vUv.x; if (v > d) { d = v; gCutWeld = skinWeld.x; } }
-      if (skinCut.y <= 1.0) { float v = vUv.x - skinCut.y; if (v > d) { d = v; gCutWeld = skinWeld.y; } }
+      if (skinEndCut() <= 1.0) { float v = vUv.x - skinEndCut(); if (v > d) { d = v; gCutWeld = skinWeld.y; } }
     }
     if (skinHole.y > skinHole.x) { float v = min(vUv.x - skinHole.x, skinHole.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
     if (skinHole2.y > skinHole2.x) { float v = min(vUv.x - skinHole2.x, skinHole2.y - vUv.x); if (v > d) { d = v; gCutWeld = skinWeld.z; } }
@@ -326,7 +328,7 @@ bool plainHere(float wpc0) {
   float edgePx = 6.0;   // a joined or cut end's reach, CSS px
   if ((mate0.x >= 0.0 && vUv.x * arcPx < edgePx) || (mate1.x >= 0.0 && (1.0 - vUv.x) * arcPx < edgePx)) return false;
   if (skinStartCut() >= 0.0 && abs(vUv.x - skinStartCut()) * arcPx < edgePx) return false;
-  if (skinCut.y <= 1.0 && abs(vUv.x - skinCut.y) * arcPx < edgePx) return false;
+  if (skinEndCut() <= 1.0 && abs(vUv.x - skinEndCut()) * arcPx < edgePx) return false;
   if (skinHole.y > skinHole.x && (abs(vUv.x - skinHole.x) * arcPx < edgePx || abs(vUv.x - skinHole.y) * arcPx < edgePx)) return false;
   if (skinHole2.y > skinHole2.x && (abs(vUv.x - skinHole2.x) * arcPx < edgePx || abs(vUv.x - skinHole2.y) * arcPx < edgePx)) return false;
   return true;
@@ -829,7 +831,7 @@ void main() {
   c = dbgBody(c, base, n);   // (the inspector's shade mode: debug-view.ts)
 #endif
   // the blind end of a divided vein's stump (between its round end and its tie, and a head's length past the tie) holds no flow: no chevron, and so none half cut off by the cap or standing past the tie (Mohammad, 22 Nov); it eases in with the cut
-  float sD = vUv.x * len * vU;
+  float sD = mix(vUv.x, 1.0 - vUv.x, stump.w) * len * vU;   // (from the cut end)
   float stumpMk = (stump.x > 0.0 && circT < 0.001) ? mix(1.0, smoothstep(stump.y + 2.5, stump.y + 2.5 + 1.6 * vR, sD), stump.z) : 1.0;
 
   float vel = 0.0;
@@ -953,7 +955,7 @@ void main() {
   // the tie on a divided vein's stump: a ligature of two fine turns a hair apart, leaning a little across the front of the vein (never a stripe round it), and the knot where the ends meet, in the one thread colour (THREAD, a pale suture, never orange)
   // with a faint dark edge. It lies on the pinch the tie makes (stumpK), and not past the vein's own outline.
   if (stump.z > 0.001 && circT < 0.001) {
-    float aF = vUv.x * len * vU, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
+    float aF = mix(vUv.x, 1.0 - vUv.x, stump.w) * len * vU, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int j = 0; j < 2; j++) {
       float dd = abs(aF - (stump.y + (float(j) - 0.5) * 1.5 + 0.3 * aa));
       tw = max(tw, threadCore(dd));
