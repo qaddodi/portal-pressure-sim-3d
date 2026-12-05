@@ -38,11 +38,8 @@ async function load(id: string) {
 const ids = (PRESETS as { id: string }[]).map((p) => p.id);
 /** A collateral the spec draws open that the engine leaves shut, by the owner's ruling, until a named follow-up lands: preset:collateral to the concession's id (the engine's
  *  validation/concessions.json). Asserted SHUT, so the day it opens this check fails and the entry comes out with the concession closed. */
-const CONCEDED_SHUT: Record<string, string> = {
-  // concession: bcs-lumbar-caudate (Mohammad's card, 5 Dec 2026 22:03 UTC: F-11's ascites balance settles Budd-Chiari at 7.25 L, the IVC is pressed about 1 mmHg less and the
-  // lumbar-azygos route stays at its resting width until the enlarged caudate's squeeze on the IVC is modelled, thread "Model caudate narrowing the IVC in Budd-Chiari")
-  'budd-chiari:C9': 'bcs-lumbar-caudate',
-};
+// (Empty since 5 Dec 2026: Budd-Chiari's C9, conceded shut here under bcs-lumbar-caudate, is now drawn closed by the spec itself, on the evidence; docs/pathology-spec.md decision 5.)
+const CONCEDED_SHUT: Record<string, string> = {};
 
 test('every preset has a row, and no row is for a preset that is gone', () => {
   assert.deepEqual(ids.filter((i) => !spec.presets[i]), [], 'presets with no row in docs/pathology-spec.md');

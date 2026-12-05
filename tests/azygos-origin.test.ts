@@ -123,10 +123,9 @@ test('the arch\'s start is solid as far as the lumbar vein is drawn, and never s
 test('nothing else of the engine moves: the lumbar vein is the same collateral at the same flow (engine numbers are the 2D app\'s)', async () => {
   // (the change is only in the drawing: collateralOpen reads the engine frame)
   const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));
-  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: 'budd-chiari', reqId: 1 });
+  // (The IVC web: a caval block, the patient whose lumbar vein is open. Budd-Chiari's stays shut on the evidence since 5 Dec 2026, docs/pathology-spec.md decision 5.)
+  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: 'ivc-web', reqId: 1 });
   const fr = out.filter((m) => m.type === 'frame').at(-1) as never;
   core.dispose();
-  // concession: bcs-lumbar-caudate (Mohammad's card, 5 Dec 2026: the lumbar vein stays shut in Budd-Chiari until the caudate's squeeze on the IVC is modelled; tests/pathology-spec.test.ts
-  // CONCEDED_SHUT). Asserted shut, so the day it opens this fails: put back `true` and close the concession.
-  assert.equal(collateralOpen('C9', fr), false, 'the lumbar vein is shut in Budd-Chiari under concession bcs-lumbar-caudate: if it opens, close the concession');
+  assert.equal(collateralOpen('C9', fr), true, 'the lumbar vein is open with an IVC web');
 });

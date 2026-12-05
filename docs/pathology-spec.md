@@ -47,7 +47,7 @@ Cirrhosis means complete bridging septa around nodules at every stage: the septa
 | Preset | Clot / lesion | Fibrosis | Congestion | Liver | Ascites | Collaterals | Must not show |
 |---|---|---|---|---|---|---|---|
 | sos | none (sinusoidal lining, zone 3) | CV ring leads [CV 0.82] | yes [0.73] | enlarged [1.02] | yes [2.3 L] | small | clot in any vein |
-| budd-chiari | RHV_IVC, MHV_IVC, LHV_IVC at the **ostium** (proximal main trunk), occlusive, growing upstream [today in the outer half: RHV 0.18-0.56, MHV 0.15-0.23, LHV 0.18-0.45 of the vein from the periphery] | none or CV (decision below) | yes [1.0] | enlarged [1.03]; **caudate enlarged with its veins draining** [drawn only on a slide] | massive [8 L] | C9 lumbar-azygos | clot in the IVC; clot in distal HV branches |
+| budd-chiari | RHV_IVC, MHV_IVC, LHV_IVC at the **ostium** (proximal main trunk), occlusive, growing upstream [today in the outer half: RHV 0.18-0.56, MHV 0.15-0.23, LHV 0.18-0.45 of the vein from the periphery] | none or CV (decision below) | yes [1.0] | enlarged [1.03]; **caudate enlarged with its veins draining** [drawn only on a slide] | massive [7.25 L] | none: C9 (lumbar-azygos) stays shut (decision 5) | clot in the IVC; clot in distal HV branches; C9 drawn open |
 | ivc-web | IVCS_RA narrowed (web) at the HV ostia level, no clot | none | yes [0.70] | enlarged | yes [3.4 L] | C9 | clot anywhere |
 
 ## Cardiac
@@ -71,6 +71,12 @@ Cirrhosis means complete bridging septa around nodules at every stage: the septa
 | TR / Pericardial / Contractility | IVC and HVs dilate, liver dusk, ascites | zone-3 sinusoids widen |
 | Albumin | ascites | lymph protein |
 
+**Budd-Chiari: the lumbar-azygos route stays shut (decision 5).** With the hepatic veins alone blocked the cava is patent: its pressure is 4 to 12 mmHg and the enlarged
+caudate's compression of it is of no haemodynamic relevance unless it closes more than 75 % of the diameter (Tilanus, Br J Surg 1995;82:1023); in Orloff's 51 such patients the IVC
+was 62 to 160 mm saline (4.6 to 11.8 mmHg), "moderately compressed" by the caudate, "usually not clinically significant". The lumbar-azygos route belongs to a caval block (the IVC
+web, a caval clot). The engine grows the caudate and lets it dent the retrohepatic cava (hales-engine CAUDATE, test/caudate-ivc.mjs: 2.3 times its own at the preset, 45 % of the
+diameter, C9 shut; at 90 % C9 opens).
+
 **IVC web: no caudate.** The web sits above the caudate veins' entry into the cava, so their outflow is blocked too: their flow does not rise, the lobe does not enlarge, and the figure draws none (caudateShown false, pinned by the gate).
 
 ## Decisions (Mohammad, 22 Nov 2026, 6:21 PM ET)
@@ -78,6 +84,9 @@ Cirrhosis means complete bridging septa around nodules at every stage: the septa
 2. **Cardiac lobule (rhf, constrictive):** congestion only, no ring.
 3. **Budd-Chiari clot end:** the clot stops a vein width before the IVC's wall and before the trunk's (25 Nov, `docs/approved/budd-chiari-clot.md`).
 4. **Liver size:** keep today's (2D's 2.4 % cirrhotic shrink; congested livers grow 2 to 3 %).
+5. **Budd-Chiari lumbar-azygos route (5 Dec 2026):** shut, on the evidence above (card "Should the Budd-Chiari preset still require the lumbar-azygos collateral open?": "No: model
+   caudate, fix the spec"; his words: "whatever we think is closest to physiology and good papers/evidence that supports it"). It was drawn open until then.
+   Concession bcs-lumbar-caudate (engine validation/concessions.json) is closed with it.
 
 ```json pathology-spec
 {
@@ -99,7 +108,7 @@ Cirrhosis means complete bridging septa around nodules at every stage: the septa
     "gastric-varix":    { "thrombus": [], "lead": "septa", "open": ["C2", "C5"], "closed": ["C1a", "C1b"], "varix": { "GV": [0.8, 1], "VAR": [0, 0] } },
     "pregnancy":        { "thrombus": [], "lead": "septa" },
     "sos":              { "thrombus": [], "lead": "cv", "congestionMin": 0.4 },
-    "budd-chiari":      { "thrombus": ["RHV_IVC", "MHV_IVC", "LHV_IVC"], "lead": "none", "congestionMin": 0.4, "caudateShown": true, "open": ["C9"] },
+    "budd-chiari":      { "thrombus": ["RHV_IVC", "MHV_IVC", "LHV_IVC"], "lead": "none", "congestionMin": 0.4, "caudateShown": true, "closed": ["C9"] },
     "ivc-web":          { "thrombus": [], "stenosis": ["IVCS_RA"], "lead": "none", "congestionMin": 0.4, "caudateShown": false },
     "rhf":              { "thrombus": [], "lead": "none", "congestionMin": 0.4 },
     "constrictive":     { "thrombus": [], "lead": "none", "congestionMin": 0.4 }

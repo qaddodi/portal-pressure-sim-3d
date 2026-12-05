@@ -60,7 +60,7 @@ test('the test bites: with each arm held out on its own (the rule until 22 Nov) 
   try {
     const s = cavaWall(g.skins), arms = s.mesh.junction.arms, own = await frameOf('budd-chiari'), fr = { ...own, D: Float32Array.from(own.D) };
     // (This is a test of the skin's drawing rule, so its arms are pinned as the Budd-Chiari junction stood when the rule was written: the lumbar vein open at 4.2 mm.
-    // Since F-11 (engine 9292fb6, 5 Dec 2026) that patient keeps the lumbar vein shut (concession bcs-lumbar-caudate; it belongs to a caval block), and the IVC web
+    // Since 5 Dec 2026 that patient keeps the lumbar vein shut (it belongs to a caval block: docs/pathology-spec.md decision 5), and the IVC web
     // patient, whose lumbar vein is open, opens it too little here to bite (0.6 %).)
     const c9 = arms.find((a) => a.vesselId === 'C9')!;
     fr.D[c9.dataIndex] = Math.max(fr.D[c9.dataIndex]!, 4.24);
