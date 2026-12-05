@@ -160,7 +160,7 @@ export const UI = {
   ]
  },
  "guide": {
-  "lede": "A living model of the portal circulation. Every pressure, flow, collateral and varix comes out of one model of the portal circulation. Nothing is scripted: change a resistance and watch what follows.",
+  "lede": "A living model of the portal circulation. One model solves every pressure and flow, and nothing is keyed to a slide: change a resistance and watch what follows.",
   "entries": [
    {
     "title": "Act on the anatomy",

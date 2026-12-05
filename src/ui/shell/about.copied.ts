@@ -49,7 +49,24 @@ const ABOUT_DATA: Page = {
    {
     "t": "p",
     "k": [
-     "A lumped-parameter hemodynamic network of the splanchnic, portal, hepatic and systemic veins with the heart, arterial inflow and the hepatic arterial buffer; collateral recruitment and remodeling on a disease clock; Starling filtration and lymph for ascites; Laplace wall stress for varices; blood volume, bleeding and transfusion. Every number on screen comes out of it; nothing is scripted."
+     "A lumped-parameter hemodynamic network of the splanchnic, portal, hepatic and systemic veins with the heart, arterial inflow and the hepatic arterial buffer; collateral recruitment and remodeling on a disease clock; Starling filtration and lymph for ascites; Laplace wall stress for varices; blood volume, bleeding and transfusion. One model solves the pressures and flows, and nothing is keyed to a slide or a screen."
+    ]
+   },
+   {
+    "t": "h3",
+    "k": [
+     "Limits"
+    ]
+   },
+   {
+    "t": "p",
+    "k": [
+     "This is a teaching model, not a predictor for a patient. ",
+     "The network solves the pressures and flows, but several readings are fitted formulas of that solution (platelets, liver and spleen stiffness, ",
+     "the encephalopathy index, stent Doppler speed, the scores), ",
+     "and some rates, such as albumin, ascites refill and collateral remodeling, are model choices without a published source. ",
+     "Bleeding and rupture hazards run on a compressed clock so a lesson fits in minutes, so they are not clinical rates. ",
+     "The model does not stop at states no patient would survive, so a reading on screen can be one that could not occur in life."
     ]
    },
    {

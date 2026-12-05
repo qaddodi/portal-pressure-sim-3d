@@ -1,7 +1,7 @@
 {
   "title": "Learning the Portal Pressure Simulator",
   "subtitle": "A first afternoon at the model, for hepatologists",
-  "lede": "The simulator is one lumped-parameter hemodynamic model of the portal circulation, from the splanchnic bed to the right atrium. Every pressure, flow, collateral and varix on screen comes out of it, and nothing is scripted: narrow a vein, place a TIPS or jump six months ahead, and every number follows. Each chapter has you do a few things at the app, tells you the numbers you should see so you know you are in the right place, and then says what the result teaches. The thresholds are Baveno VIII’s. It is a teaching model: its values are illustrative, and it is not for diagnosis or treatment decisions.",
+  "lede": "The simulator is one lumped-parameter hemodynamic model of the portal circulation, from the splanchnic bed to the right atrium. One model solves every pressure and flow on screen, and nothing is keyed to a slide: narrow a vein, place a TIPS or jump six months ahead, and the numbers follow. Each chapter has you do a few things at the app, tells you the numbers you should see so you know you are in the right place, and then says what the result teaches. The thresholds are Baveno VIII’s. It is a teaching model: its values are illustrative, and it is not for diagnosis or treatment decisions.",
   "phoneLede": "Start with Part 1. It takes fifteen minutes, and after it you can find anything else in the app yourself.",
   "scenarios": {
     "csph-carvedilol": {
