@@ -52,13 +52,12 @@
 .cb-leave { flex: none; }
 /* (the thumb dock, a phone and an upright iPad (owner, 26 Nov: "still not 100% the bottom portion"): the bar stands flush on the tab row, at its width, the two one dock: one glass,
    round only at the dock's top, one hairline between the rows, one shadow round the whole (each part's shadow cut where they meet). Its height and pads are the one sum, set inline
-   from case/room.ts (CASE_BAR_THUMB_H), so the strip and its names stay inside it. Its sides are the dock's: the phone's inset, an upright iPad's 70 %.) */
+   from case/room.ts (CASE_BAR_THUMB_H), so the strip and its names stay inside it. Its sides ARE the dock's (--dock-l, --dock-r, tokens.css: the phone's 8 px edge, an upright iPad's 70 %), the one pair the dock reads too; it once took the 6 px bottom inset for its sides and stood 2 px wider each side.) */
 .case-layer[data-thumb] .case-bar {
-  left: calc(var(--safe-l, 0px) + var(--m-phone-inset, 6px)); right: calc(var(--safe-r, 0px) + var(--m-phone-inset, 6px)); gap: 14px;
+  left: var(--dock-l); right: var(--dock-r); gap: 14px;
   bottom: calc(var(--safe-b, 0px) + var(--m-phone-inset, 6px) + var(--m-phone-tabs-pad-top, 3px) + var(--m-phone-tab-h, 48px) + var(--m-phone-tabs-pad-bottom, 4px));
   border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; clip-path: inset(-40px -40px 0 -40px);
 }
-:where(:root[data-layout="tablet-tall"]) .case-layer[data-thumb] .case-bar { left: var(--col-inset); right: var(--col-inset); }
 /* (the tab row under it: square at the top, its own shadow cut at its top line, so the two read as one card) */
 .app.thumb.case-on .vdock:not(.mini) > .thumb-bar { border-top-left-radius: 0; border-top-right-radius: 0; }
 .app.thumb.case-on .vdock:not(.mini) > .thumb-bar::after { clip-path: inset(0 -40px -40px -40px); }
