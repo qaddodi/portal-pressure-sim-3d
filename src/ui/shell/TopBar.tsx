@@ -29,7 +29,6 @@ import { fadeAttrs } from '../fade.tsx';
 import { useUi } from '../ui-store.ts';
 import { STAIN_ID, setStainPick, stainOfFigure, DROPS, DROP_PATH, DROP_GLOSS, type StainPick } from './figure-switch.ts';
 import { stainPillOn } from './room.ts';
-import { useStainWait } from '../../scene/lobule/stain-wait.ts';
 import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
@@ -202,11 +201,10 @@ export { notYet };
 // It sets the same pick as Show > Stain (figure-switch.ts setStainPick), so the two never disagree. (One file with the view pill: the boot entry's file ceiling.)
 /** A stain's drop (figure-switch.ts DROPS): a wash from the light colour to the deep one, a highlight, a hairline edge, and for reticulin its net of fibres. Gross is the empty drop.
  *  Decoration: the word beside it says it. The gradient ids are per stain, so one pill is the only place they live. */
-export function StainTile({ kind, wait }: { kind: StainPick; /** room for the wait ring (the stain pill's; it shows while its button says data-wait) */ wait?: boolean }) {
+export function StainTile({ kind }: { kind: StainPick }) {
   const d = DROPS[kind];
   return (
     <span className="ns-drop" aria-hidden="true">
-      {wait && <span className="ns-wait"><i /></span>}
       <svg viewBox="0 0 100 100" focusable="false">
         <defs>
           <linearGradient id={`ns-wash-${kind}`} x1=".4" y1="0" x2=".6" y2="1"><stop offset="0" stopColor={d.from} /><stop offset="1" stopColor={d.to} /></linearGradient>
@@ -230,8 +228,6 @@ export function StainTile({ kind, wait }: { kind: StainPick; /** room for the wa
 export function StainPill() {
   const landed = useShell((s) => s.landed), h = useUi((s) => s.vp.h);
   const at = useShell((s) => stainOfFigure(s.figure));
-  // (the chosen stain the figure is still getting ready: its drop wears the app's wait ring until the figure starts to change, stain-wait.ts; never the other three)
-  const waiting = useStainWait((s) => s.waiting);
   // (the face and the choices fade, not the box: a faded whole loses its glass's blur for the fade; as the view pill's parts do, chrome-3d.css)
   const fade = fadeAttrs(stainPillOn(landed, h));
   return (
@@ -240,10 +236,9 @@ export function StainPill() {
       <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fade}>
         {UI.menus.stain.map((r) => {
           const id = STAIN_ID[r.label]!;
-          const wait = at === id && waiting === id;
           return (
-            <button key={id} type="button" data-stain={id} aria-pressed={at === id} aria-busy={wait || undefined} data-wait={wait ? '' : undefined} title={r.hint} onClick={() => setStainPick(id)}>
-              <StainTile kind={id} wait />{r.label}
+            <button key={id} type="button" data-stain={id} aria-pressed={at === id} title={r.hint} onClick={() => setStainPick(id)}>
+              <StainTile kind={id} />{r.label}
             </button>
           );
         })}
