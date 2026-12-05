@@ -37,6 +37,21 @@ export interface Course {
   /** a junction skin stands on this course's end(s) and the course is coiling (coil.ts pinCourse): `len` the course's length at rest, `a` and `b` the share of it, from its start and from its end, held as at rest. The rings there sit at the same distances from the end whatever the length now is
    *  (the rings are spaced along the arc, so a longer course would slide the skin's seam ring along its axis), and the varix's bead is not applied there; both ease in over PIN_RAMP of the course after it. */
   hold?: { len: number; a: number; b: number; /** the course's radius at rest (no bands): held inside the held stretch, easing to `radius` past the ramp, so a band thins the tube but never the seam */ r0?: number };
+  /** DENSE RINGS AT ONE END (a divided vein's stump, divide.ts): the share `d` of the course at `end` holds `n` of its segments, the rest of the course the others. Each ring's uv.x is its true
+   *  share of the course,
+   *  so everything that reads uv (the shaders, the skins' cuts, the Circuit's map) finds the ring where it is. Absent: rings evenly spaced, as every other course. */
+  dense?: DenseRings;
+}
+
+/** A course's rings packed at one end (Course `dense`): `n` of the segments over the share `d` at `end`. */
+export interface DenseRings { end: 0 | 1; d: number; n: number }
+/** The share of the course ring index `t * seg` sits at (t from 0 to 1, continuous): evenly spaced without `dense`; with it, `n` segments over the share `d` at its end and the rest over the
+ *  remainder. */
+export function ringShare(t: number, seg: number, dense?: DenseRings): number {
+  if (!dense || !(dense.n > 0) || dense.n >= seg || !(dense.d > 0) || dense.d >= 1) return t;
+  const k = (dense.end ? 1 - t : t) * seg, n = dense.n, d = dense.d;
+  const a = k <= n ? (k / n) * d : d + ((k - n) / (seg - n)) * (1 - d);
+  return dense.end ? 1 - a : a;
 }
 /** A branch end buried in its trunk (smooth-joins.ts): `max` the radius its end ring and cap may take, held for `d0` of course from the end and easing back by `d1`; `ceil` the most its collar may reach anywhere (never wider than the trunk). */
 export interface Buried { max: number; d0: number; d1: number; ceil?: number }
@@ -186,6 +201,8 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     const curve = new HeldCurve(c.pts.map((p) => new Vector3(p[0], p[1], p[2])));
     if (i === 0) length = curve.getLength();
     if (c.hold) curve.at = heldArc(c.hold, curve.getLength());
+    // (dense rings: ring k sits at its packed share, then through the held remap when there is one)
+    if (c.dense) { const held = curve.at, dn = c.dense, n = tubular[i]!; curve.at = (t) => held(ringShare(t, n, dn)); }
     const seg = tubular[i]!;
     // (A course of no radius, a strand a band has closed or a channel not yet grown, is built at a hair's width and marked rk 0, which the vertex shader keeps off the screen. Built at 0 its collar
     // share `flare / radius` and the Circuit's `offset / radius` are NaN, and a NaN position on a real GPU draws as a black blob or a long black spindle across its neighbours: Mohammad's iPhone, 19 Nov 2026.)
@@ -197,7 +214,8 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     const clen = curve.getLength();
     const P = new Vector3(), pos = tube.attributes.position as Float32BufferAttribute;
     for (let k = 0; k <= seg; k++) {
-      const u = k / seg, ua = curve.at(u);   // (ua: the share of the arc the ring sits at: its distances to the ends are ua * clen)
+      // (u: the ring's share of the course, its uv.x; ua: the share of the arc it sits at, through a held remap: its distances to the ends are ua * clen)
+      const u = ringShare(k / seg, seg, c.dense), ua = curve.at(k / seg);
       const rr = open && c.hold?.r0 != null ? (c.hold.r0 + (c.radius - c.hold.r0) * holdWeight(c.hold, u)) / c.radius : 1;
       let f = (open ? (withAlong(c, c.taper && c.taperSpan ? factorSpan(c.taper, c.taperSpan, u) : factorAt(c.taper, u), u) + (collar(0, ua * clen) + collar(1, (1 - ua) * clen)) / c.radius) * (c.bead && c.bead.b > 0 ? (1 + ((beadRadius(1, c.bead.b, u, c.bead.len, c.bead.ph, c.bead.u0, c.bead.lambda) as number) - 1) * (c.hold ? holdWeight(c.hold, u) : 1)) : 1) : 1) * rr;
       curve.getPointAt(k / seg, P);
@@ -226,6 +244,11 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
         rkcs.push(open ? Math.min(1, c.radius / radius0) : 0);
         tks.push(tipK(c.tipFade, u));
       }
+    }
+    // (a dense course's uv.x is each ring's true share, never its index share: the shaders measure the stump along uv.x)
+    if (c.dense) {
+      const uvA = tube.attributes.uv as Float32BufferAttribute;
+      for (let k = 0; k <= seg; k++) { const u = ringShare(k / seg, seg, c.dense); for (let j = 0; j <= RADIAL; j++) uvA.setX(k * (RADIAL + 1) + j, u); }
     }
     tube.setAttribute('rk', new Float32BufferAttribute(rks, 1));
     // (`lensR`: from and span of the ramp stretch this course wears; (0, 0) = the vessel's own)

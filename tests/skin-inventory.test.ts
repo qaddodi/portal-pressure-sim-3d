@@ -9,7 +9,7 @@ import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes, TUBE_RADIAL } from '../src/scene/vessels/tubes.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { PERMANENT_KINDS, SKIN_REACH, isLiverBranch, armReach, nodesBeyondReach, armsShareTier, findSkinJunctions as findAllJunctions, isPermanent, pointAtShare, skinNodesForPhase, tierSpread, withoutGrowers } from '../src/scene/vessels/skin/inventory.ts';
-import { CAPSULE_R, CLEAR_K, CLEAR_R, CUT_SKIN_K, MAX_TRIES, MIN_RINGS_BETWEEN, SEAM_MAX_SHARE, SEAM_MIN_R, chooseCuts, mergedNode, planSkins, type ArmTube } from '../src/scene/vessels/skin/cuts.ts';
+import { CAPSULE_R, CLEAR_K, CLEAR_R, CUT_SKIN_K, MAX_TRIES, MIN_RINGS_BETWEEN, SEAM_MAX_SHARE, SEAM_MIN_R, chooseCuts, mergedNode, ringUOf, planSkins, type ArmTube } from '../src/scene/vessels/skin/cuts.ts';
 import { SkinBuildError, type SkinCut, type SkinJunction } from '../src/scene/vessels/skin/types.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
 
@@ -126,7 +126,7 @@ const accept = () => true;
 /** Where the cut rules succeed on the real tubes today. Under the relaxed clearance (k + 0.5 R, 20 Nov) every phase node cuts, the portal bifurcation PVH included; only SIN_L (phase 3: its 85 % bound is reached before a clear ring) has no seam, a named SkinBuildError, so the scene keeps today's method there. Pinned so a change either way is seen. */
 const CUTTABLE = PHASE_2, UNCUTTABLE: string[] = [];   // (the liver beds SIN_R and SIN_L are cuttable since the hepatic arteries run on to them, starts.ts alongVein: before, the arteriole ended 20 radii from J)
 
-test('a cut is one of the tube\'s own rings, at the right end, with u = ring / tubular, at least 1.5 radii from J, and clear of the blend', () => {
+test('a cut is one of the tube\'s own rings, at the right end, with u the ring\'s own share, at least 1.5 radii from J, and clear of the blend', () => {
   on(() => {
     for (const j of findSkinJunctions()) {
       if (!CUTTABLE.includes(j.node)) continue;
@@ -136,7 +136,7 @@ test('a cut is one of the tube\'s own rings, at the right end, with u = ring / t
         const a = j.arms[i]!, t = tubes.get(a.vesselId)!;
         assert.equal(c.vesselId, a.vesselId); assert.equal(c.end, a.end);
         assert.ok(Number.isInteger(c.ring) && c.ring >= 0 && c.ring <= t.tubular, `${j.node}/${a.vesselId} ring ${c.ring}`);
-        assert.equal(c.u, c.ring / t.tubular);
+        assert.equal(c.u, ringUOf(t, c.ring));   // (ring / tubular, or a divided vein's packed share)
         const centre = [0, 1, 2].map((d) => ringVerts(t, c.ring).reduce((s, p) => s + p[d]!, 0) / TUBE_RADIAL);
         assert.ok(Math.hypot(centre[0]! - j.J[0], centre[1]! - j.J[1], centre[2]! - j.J[2]) >= SEAM_MIN_R * a.restR - 1e-9, `${j.node}/${a.vesselId} too near J`);
         // counted from the node: end 1 ring k is `tubular - k` rings out, end 0 ring k is `k` out

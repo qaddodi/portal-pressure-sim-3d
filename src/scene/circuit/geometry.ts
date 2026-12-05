@@ -56,17 +56,20 @@ export function attachRuns(g: BufferGeometry, runs: readonly TubeRun[], course: 
   const tmpA = course.curveA.getPointAt(0), tmpC = course.curveC.getPointAt(0), tmpT = course.curveC.getTangentAt(0);
   for (const run of runs) {
     const { curve, tubular, radial } = run;
-    const at = (s: number) => {
-      tmpA.copy(curve.getPointAt(s)); tmpC.copy(course.curveC.getPointAt(s)); tmpT.copy(course.curveC.getTangentAt(s));
+    const at = (s: number, sm = s) => {
+      tmpA.copy(curve.getPointAt(s)); tmpC.copy(course.curveC.getPointAt(sm)); tmpT.copy(course.curveC.getTangentAt(sm));
       return peelRank(sceneToMap(tmpC.x, tmpC.y)[0]);
     };
     // the map course's heading turned so far, radians, counter-clockwise in the map's plane, from the vessel's start (the stent's cells keep their size round a corner: see headings / skewOf)
-    const turns = headings(Array.from({ length: run.tubular + 1 }, (_, i) => { const t = course.curveC.getTangentAt(i / run.tubular); return [t.x, t.y] as [number, number]; }));
+    // (ring i's share of the course is its own uv.x: a divided vein's rings are packed at its stump, vessels/tubes.ts `dense`. The body curve takes the ring's index share (its remap
+    // places it); the map's curve, the share)
+    const uvA = g.getAttribute('uv'), shareOf = (i: number): number => (uvA ? uvA.getX(run.tubeStart + i * (radial + 1)) : i / tubular);
+    const turns = headings(Array.from({ length: run.tubular + 1 }, (_, i) => { const t = course.curveC.getTangentAt(shareOf(i)); return [t.x, t.y] as [number, number]; }));
     for (let i = 0; i <= tubular; i++) {
-      const s = i / tubular, rank = at(s);
+      const s = i / tubular, sm = shareOf(i), rank = at(s, sm);
       for (let j = 0; j <= radial; j++) {
         const v = run.tubeStart + i * (radial + 1) + j;
-        write(v, s, tmpA, [tan.getX(v), tan.getY(v), tan.getZ(v)], tmpC, tmpT, rank, turns[i]!);
+        write(v, sm, tmpA, [tan.getX(v), tan.getY(v), tan.getZ(v)], tmpC, tmpT, rank, turns[i]!);
       }
     }
     for (let cap = 0; cap < 2; cap++) {

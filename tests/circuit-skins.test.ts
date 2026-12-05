@@ -21,6 +21,7 @@ import { NODE_CIRCUIT } from '../src/scene/circuit/data.copied.ts';
 import { foldedTriangles } from '../src/scene/vessels/skin/mesh.ts';
 import { weldOf } from '../src/scene/vessels/skin/plain.ts';
 import { armPresenceAt } from '../src/scene/vessels/skin/arm-twins.ts';
+import { ringUOf } from '../src/scene/vessels/skin/cuts.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { MAP_DROPPED } from '../src/scene/circuit/map-sewn.ts';
 import { circuitWidthMap } from '../src/scene/circuit/width.ts';
@@ -115,7 +116,8 @@ test('circuitTube: ring k of the map tube is a ring round the map course\'s cent
     const t = circuitTube(id), c = COURSES.get(id)!, R = circuitRadius(NETWORK_BY_ID.get(id)!), pos = t.geometry.getAttribute('position');
     assert.equal(t.radius, R);
     for (const k of [0, Math.floor(t.tubular / 3), Math.floor(t.tubular / 2), t.tubular]) {
-      const want = c.curveC.getPointAt(k / t.tubular), tan = c.curveC.getTangentAt(k / t.tubular);
+      // (ring k's share is its own: k / tubular, or a divided vein's packed share at its stump, skin/cuts.ts ringUOf)
+      const want = c.curveC.getPointAt(ringUOf(t, k)), tan = c.curveC.getTangentAt(ringUOf(t, k));
       let cx = 0, cy = 0, cz = 0;
       for (let j = 0; j < TUBE_RADIAL; j++) { const i = k * (TUBE_RADIAL + 1) + j; cx += pos.getX(i); cy += pos.getY(i); cz += pos.getZ(i); }
       const centre = new Vector3(cx / TUBE_RADIAL, cy / TUBE_RADIAL, cz / TUBE_RADIAL);
@@ -161,7 +163,7 @@ test('a build welds the sixteen skins with no fall back and no growing arm dropp
         m.seamVerts[i]!.forEach((v, q) => {
           for (let a = 0; a < 3; a++) assert.equal(m.position[3 * v + a], ring.pos[3 * q + a], `${node} ${cut.vesselId} seam vertex ${q}`);
         });
-        assert.equal(cut.u, cut.ring / tube.tubular);
+        assert.equal(cut.u, ringUOf(tube, cut.ring));   // (ring / tubular, or a divided vein's packed share)
         assert.ok(cut.u > 0 && cut.u < 1, `${node} ${cut.vesselId}: the cut is inside the vessel`);
         // the tube is cut AT that share on the map and nowhere else
         const c = set.cutOf(cut.vesselId);
