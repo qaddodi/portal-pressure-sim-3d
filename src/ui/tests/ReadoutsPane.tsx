@@ -14,7 +14,7 @@ import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';
 import { D_SMALL, EASE_ARRIVE } from './copied/motion.copied.js';
-import { useSwapped } from '../surface/use-swapped.ts';
+import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { Button, ActionRow } from '../surface/Button.tsx';
@@ -56,7 +56,7 @@ function Reading({ s }: { s: Static }) {
   const show = useTests((x) => x.show);
   const valRef = useRef<HTMLSpanElement>(null), statusRef = useRef<HTMLSpanElement>(null);
   const sev = useSwapped(out.sev, valRef, !out.bandFade);
-  const ws = useSwapped(`${out.unmeas ? '1' : ''}${out.word}`, statusRef, false);
+  const [unmeas, word] = swapParts(useSwapped(swapKey(out.unmeas ? 'unmeasured' : '', out.word), statusRef, false));
   const interactive = !!(s.why || s.pane);
   const go = () => {
     if (s.pane) { show(s.pane as never); return; }
@@ -71,7 +71,7 @@ function Reading({ s }: { s: Static }) {
         {s.bp ? <><span className="rp-n">{out.pre}</span><span className="rp-map"><span className="rp-n">{out.pre ? ' (' : ''}</span><Num out={out} nref={valRef} /><span className="rp-n">{out.pre ? ')' : ''}</span></span></>
           : <Num out={out} nref={valRef} />}
         <span className="rp-u">{s.u}{s.ux ? <span className="rp-ux">{s.ux}</span> : null}</span>
-        {out.cmp ? <span className="rp-cmp" data-dir={out.cmp.dir}>{out.cmp.text}</span> : <span ref={statusRef} className="rp-w" data-unmeas={ws.startsWith('1') ? '' : undefined}>{ws.replace(/^1/, '')}</span>}
+        {out.cmp ? <span className="rp-cmp" data-dir={out.cmp.dir}>{out.cmp.text}</span> : <span ref={statusRef} className="rp-w" data-unmeas={unmeas ? '' : undefined}>{word}</span>}
       </span>
     </>
   );
