@@ -12,34 +12,58 @@ export interface PlateExtra {
   plateLevels?: MipLevel[]; strandLevels?: MipLevel[];
 }
 type Done = (b: ImageBitmap | null, extra?: PlateExtra) => void;
+type Reply = { id: number; bmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers; lv?: MipLevel[]; slv?: MipLevel[]; error?: string };
+/** The worker as the client uses it (a test hands in a stand-in). */
+export interface PlateWorkerLike { onmessage: ((e: MessageEvent<Reply>) => void) | null; onerror: ((e: ErrorEvent) => void) | null; postMessage(m: unknown): void; terminate(): void }
+/** One ask on its way: kept whole, so a painting that failed can be sent once more. */
+interface Flight { id: number; done: Done; ask: PlateAskIn; retried: boolean }
 
 export class PlateClient {
-  private w: Worker | null = null;
-  private dead = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
+  private w: PlateWorkerLike | null = null;
+  private dead: boolean;
   private id = 0;
-  private pending: { id: number; done: Done } | null = null;
+  private pending: Flight | null = null;
   /** The one painting ahead (prefetch): its own place, so a stain asked for meanwhile is not taken for it, and its answer is kept, never dropped. */
-  private ahead: { id: number; done: Done } | null = null;
+  private ahead: Flight | null = null;
+  private readonly make: () => PlateWorkerLike;
+  /** `make` makes the worker (a test's stand-in); left out, it is the real plate worker, where the browser has one. */
+  constructor(make?: () => PlateWorkerLike) {
+    this.make = make ?? (() => new Worker(new URL('./plate-worker.ts', import.meta.url), { type: 'module' }));
+    this.dead = make ? false : typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
+  }
   get available(): boolean { return !this.dead; }
+  private reply = (e: MessageEvent<Reply>): void => {
+    const d = e.data, a = this.ahead, p = a && d.id === a.id ? a : this.pending;
+    if (!p || d.id !== p.id) { d.bmp?.close(); d.sbmp?.close(); d.stbmp?.close(); return; }
+    if (!d.bmp) {
+      // A painting that failed is sent once more (a busy phone can fail one and not the next); only the second failure ends the worker's use, and the page paints for itself as before.
+      if (!p.retried && this.w) {
+        p.retried = true;
+        try { this.w.postMessage({ ...p.ask, id: p.id }); return; } catch { /* (the worker is gone: the failure below stands) */ }
+      }
+      if (p === a) this.ahead = null; else this.pending = null;
+      this.dead = true; p.done(null); return;
+    }
+    if (p === a) this.ahead = null; else this.pending = null;
+    const extra: PlateExtra = { ...(d.sbmp ? { strands: d.sbmp } : {}), ...(d.stbmp ? { strandTimes: d.stbmp } : {}), ...(d.lines ? { lines: d.lines } : {}) };
+    if (d.lv) extra.plateLevels = d.lv;
+    if (d.slv) extra.strandLevels = d.slv;
+    p.done(d.bmp, extra);
+  };
+  private worker(): PlateWorkerLike {
+    if (!this.w) {
+      this.w = this.make();
+      this.w.onmessage = this.reply;
+      this.w.onerror = () => { this.dead = true; const p = this.pending, b = this.ahead; this.pending = this.ahead = null; p?.done(null); b?.done(null); };
+    }
+    return this.w;
+  }
   ask(a: PlateAskIn, done: Done): void {
     if (this.dead) { done(null); return; }
     try {
-      if (!this.w) {
-        this.w = new Worker(new URL('./plate-worker.ts', import.meta.url), { type: 'module' });
-        this.w.onmessage = (e: MessageEvent<{ id: number; bmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers; lv?: MipLevel[]; slv?: MipLevel[]; error?: string }>) => {
-          const a = this.ahead, p = a && e.data.id === a.id ? a : this.pending;
-          if (!p || e.data.id !== p.id) { e.data.bmp?.close(); e.data.sbmp?.close(); e.data.stbmp?.close(); return; }
-          if (p === a) this.ahead = null; else this.pending = null;
-          const d = e.data;
-          const extra: PlateExtra = { ...(d.sbmp ? { strands: d.sbmp } : {}), ...(d.stbmp ? { strandTimes: d.stbmp } : {}), ...(d.lines ? { lines: d.lines } : {}) };
-          if (d.lv) extra.plateLevels = d.lv;
-          if (d.slv) extra.strandLevels = d.slv;
-          if (d.bmp) p.done(d.bmp, extra); else { this.dead = true; p.done(null); }
-        };
-        this.w.onerror = () => { this.dead = true; const p = this.pending, b = this.ahead; this.pending = this.ahead = null; p?.done(null); b?.done(null); };
-      }
-      this.pending = { id: ++this.id, done };
-      this.w.postMessage({ ...a, id: this.id });
+      const w = this.worker();
+      this.pending = { id: ++this.id, done, ask: a, retried: false };
+      w.postMessage({ ...a, id: this.id });
     } catch { this.dead = true; this.pending = null; done(null); }
   }
   /** Paints a state ahead, in the background (stain-ahead.ts): one at a time (false when one is still on its way), answered like `ask` but never dropped for a newer ask. */
@@ -48,7 +72,7 @@ export class PlateClient {
     try {
       // (the worker is made by the first ask: nothing is painted ahead before the first plate)
       if (!this.w) return false;
-      this.ahead = { id: ++this.id, done };
+      this.ahead = { id: ++this.id, done, ask: a, retried: false };
       this.w.postMessage({ ...a, id: this.id });
       return true;
     } catch { this.ahead = null; return false; }

@@ -54,9 +54,10 @@ test('the rows are in the bitmap\'s order (flipY: the canvas\'s last row first),
 });
 
 test('the worker asks for the levels with every painting and hands the buffers over (nothing is copied)', () => {
-  const w = readFileSync('src/scene/lobule/plate-worker.ts', 'utf8');
-  assert.ok(w.includes('levelsOfCanvas(ctx.getImageData(0, 0, PLATE_PX, PLATE_PX).data, PLATE_PX, PLATE_PX)'));
-  assert.ok(w.includes('levelsOfCanvas(ctxOf(sCanvas).getImageData(0, 0, PLATE_PX * 2, PLATE_PX).data, PLATE_PX * 2, PLATE_PX)'));
+  // (the worker's painting steps are plate-worker.ts; the order they run in, and the levels, are plate-runner.ts: tests/plate-runner.test.ts)
+  const w = readFileSync('src/scene/lobule/plate-runner.ts', 'utf8');
+  assert.ok(w.includes('levelsOfCanvas(pix, px, px)'));
+  assert.ok(w.includes('levelsOfCanvas(spix, px * 2, px)'));
   assert.ok(w.includes('tr.push(l.data.buffer as ArrayBuffer)'));
   const lob = readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8');
   assert.equal((lob.match(/levels: true/g) ?? []).length, 2, 'the plate on screen and the painting ahead both ask for them');
