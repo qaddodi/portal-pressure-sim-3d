@@ -69,6 +69,10 @@ const swing = (b: number[][], s: number): number => {
   const mean = w.reduce((a, x) => a + x, 0) / w.length;
   return (Math.max(...w) - Math.min(...w)) / Math.max(Math.abs(mean), 1);
 };
+/** The replay's swing over one whole loop of its template (at least 3 s): the breath brings and takes the atrial reversal, so a window shorter than the loop reads a different size at each
+ *  point of the breath (constrictive pericarditis' hepatic vein, 4.3 s loop: 5.7 to 8.9 over 3 s windows of one steady replay, 5 Dec 2026). */
+const loopS = (m: DopplerModel): number => Math.max(3, (m as unknown as { tpl: { L: number } | null }).tpl?.L ?? 3);
+const loopSwing = (m: DopplerModel): number => swing(m.buf, loopS(m));
 
 /** Every Doppler slide with a what-if slider, in every deck (found, not listed): the slide, its slider's parameter and ends, the vessel and sample spot its instrument is set to. */
 const sliders = async () => {
@@ -109,7 +113,7 @@ for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/
   m.ingest(frame(), feed);
   for (let f = 0; f < 500; f++) { now += 16; m.ingest(frame(), feed); }
   assert.ok(m.pinned && (m as unknown as { synth: unknown }).synth, 'the replay stands');
-  const before = swing(m.buf, 3);
+  const before = loopSwing(m);
   // the slider is moved to None: the pin follows at once, the live model lays the new patient's record (settling for its first moment), and the card's frames go on
   setSlidePin(none.fp as never);
   const t0 = feed.last + 0.02;
@@ -130,7 +134,7 @@ for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/
     for (let j = Math.max(1, m.buf.length - 40); j < m.buf.length; j++) { if (m.buf[j]![0]! <= seen) continue; worst = Math.max(worst, Math.abs(m.buf[j]![1]! - m.buf[j - 1]![1]!)); }
     seen = m.buf[m.buf.length - 1]![0]!;
   }
-  const after = swing(m.buf, 3);
+  const after = loopSwing(m);
   if (differ) assert.ok(Math.abs(after - before) > 0.3 * Math.abs(rawSev - rawNone), `the trace's swing moved with the slider: ${before.toFixed(1)} at the high end, ${after.toFixed(1)} at the low (the engine's own: ${rawSev.toFixed(1)}, ${rawNone.toFixed(1)})`);
   assert.ok(Math.abs(after - rawNone) <= Math.max(1.5, rawNone * 0.5), `the low end's shape (${after.toFixed(1)} against the engine's ${rawNone.toFixed(1)})`);
   const meanNow = m.buf.slice(-150).reduce((a, q) => a + q[1]!, 0) / 150;
@@ -141,7 +145,7 @@ for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/
   const back = slice(recSev, 0, recSev.t.length, feed.last + 0.02 - recSev.t[0]!);
   for (let i = 0; i < back.t.length; i += per) { give(slice(back, i, i + per, 0)); for (let f = 0; f < 31; f++) { now += 16; m.ingest(frame(i === 0), feed); } }
   for (let f = 0; f < 700; f++) { now += 16; m.ingest(frame(), feed); }
-  assert.ok(Math.abs(swing(m.buf, 3) - rawSev) <= Math.max(1.5, rawSev * 0.5), `and back at the high end it is that shape (${swing(m.buf, 3).toFixed(1)} against ${rawSev.toFixed(1)})`);
+  assert.ok(Math.abs(loopSwing(m) - rawSev) <= Math.max(1.5, rawSev * 0.5), `and back at the high end it is that shape (${loopSwing(m).toFixed(1)} against ${rawSev.toFixed(1)})`);
   setSlidePin(null);
 });
 
@@ -182,21 +186,23 @@ for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/
   m.ingest(frame(), feed);
   for (let f = 0; f < 500; f++) { now += 16; m.ingest(frame(), feed); }
   assert.ok(m.pinned && (m as unknown as { synth: unknown }).synth, 'the replay stands');
-  const before = swing(m.buf, 3);
+  const before = loopSwing(m);
   // the drag: the slider goes from the high end to the low in 40 frames, then rests; nothing else changes (no new pin, the record the same)
   let worst = 0, seen = m.buf[m.buf.length - 1]![0]!;
   const lap = (n: number, f: (i: number) => void) => { for (let i = 0; i < n; i++) { f(i); now += 16; m.ingest(frame(), feed); for (let j = Math.max(1, m.buf.length - 40); j < m.buf.length; j++) { if (m.buf[j]![0]! <= seen) continue; worst = Math.max(worst, Math.abs(m.buf[j]![1]! - m.buf[j - 1]![1]!)); } seen = m.buf[m.buf.length - 1]![0]!; } };
   lap(40, (i) => useSliderAt.setState({ key, x: me.hi + (me.lo - me.hi) * (i / 39) }));
-  lap(250, () => {});
-  const down = swing(m.buf, 3);
+  lap(Math.ceil((loopS(m) + 1) / 0.016), () => {});
+  const down = loopSwing(m);
   // (what the bank can carry is the beat's shape by phase; a change that is the breath's alone is the settled record's to bring, so the expectation is the mean beats' own difference at the two ends)
   const range = (x: number) => { const b = bank.at(x)!; return Math.max(...b) - Math.min(...b); };
   const meanNow = Math.max(1, Math.abs(m.buf.slice(-150).reduce((a, q) => a + q[1]!, 0) / 150));
   const expected = (range(me.lo) - range(me.hi)) * (meanNow / Math.max(1, Math.abs(recHi.vel.reduce((a, x) => a + x, 0) / recHi.vel.length))) / meanNow;
-  if (Math.abs(expected) > 0.15) assert.ok((down - before) * Math.sign(expected) >= 0.4 * Math.abs(expected), `the swing followed the slider within seconds: ${before.toFixed(1)} at the high end, ${down.toFixed(1)} dragged to the low (the mean beats say ${expected.toFixed(2)} more; the engine's own swings ${rawHi.toFixed(1)}, ${rawLo.toFixed(1)})`);
+  // (the mean beats' difference predicts the whole loop's swing only when it is large beside what the breath does to the beats: a slider of the breath alone (outflow/constrict, the breath's depth)
+  // moves the mean beat by 0.27 of a loop whose breath swings it 5.5, and adding that small beat-shaped difference to the loop's extreme beats can raise its range as well as lower it, 5 Dec 2026)
+  if (Math.abs(expected) > Math.max(0.15, 0.1 * before)) assert.ok((down - before) * Math.sign(expected) >= 0.4 * Math.abs(expected), `the swing followed the slider within seconds: ${before.toFixed(1)} at the high end, ${down.toFixed(1)} dragged to the low (the mean beats say ${expected.toFixed(2)} more; the engine's own swings ${rawHi.toFixed(1)}, ${rawLo.toFixed(1)})`);
   lap(40, (i) => useSliderAt.setState({ key, x: me.lo + (me.hi - me.lo) * (i / 39) }));
-  lap(250, () => {});
-  const up = swing(m.buf, 3);
+  lap(Math.ceil((loopS(m) + 1) / 0.016), () => {});
+  const up = loopSwing(m);
   assert.ok(Math.abs(up - before) <= Math.max(1.2, 0.35 * Math.abs(rawHi - rawLo), 0.5 * Math.abs(down - before)), `and back at the high end the shape is back: ${before.toFixed(1)}, ${up.toFixed(1)}`);
   const ownMax = Math.max(...[recHi, recLo].map((r) => r.vel.reduce((a, v, i) => (i ? Math.max(a, Math.abs(v - r.vel[i - 1]!)) : 0), 0)));
   // (+1 to +1.5 cm/s on 28 Nov: with the decompensated patient's Grade 2 ascites the steepest step is 5.04 against 5.0, a beat's step of the engine itself, not a jump)

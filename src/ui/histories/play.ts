@@ -61,16 +61,24 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
   const unseen = new Map<string, { title: string; detail?: string | null; severity: string }>();
   const moments = new Map<number, Snap>();
   let baseline = labelsOf(e.params);
+  // (A day's record reads the model as a restore of that moment reads it: the readings' dead band (engine holdShown) started over. The bedside dead band holds the
+  // portal and the caval readings each up to a printed step behind, so the PPG, their difference, could sit two steps from what the same moment restored reads
+  // (hist-psvd Day 48: 11.7 recorded, 11.9 restored, 5 Dec 2026; tests/timeline-moments.test.ts). The band the page runs on is the engine's, kept as it was.)
   const note = () => {
+    const held = e._held;
+    e._held = null;
     const m = computeMetrics(e);
+    e._held = held;
     feed.adopt({ jump: false, clock: 'disease', day: e.day, metrics: m as Record<string, unknown>, params: e.params, bands: e.bands, Pf: e.Pf ?? e.P }, 0);
   };
   const drain = () => {
     for (const ev of e.newEvents.splice(0)) {
+      // (what only a scope sees is held for the next scope whenever it formed, the settling days too: varices that were large before the course began are found at its first
+      // scope, as in life, not lost because the model raised them before Day 3. The repeat filter is the scope's: each scope tells what still holds, scope() below.)
+      if ((ENDOSCOPIC as readonly string[]).includes(ev.id)) { unseen.set(ev.id, ev); continue; }
       if (settled && ev.day < (c.settle ?? SETTLING_DAYS)) continue;
       const was = lastEv.get(ev.id);
       if (was != null && e.day - was < REPEAT_DAYS && ev.severity !== 'critical') continue;
-      if ((ENDOSCOPIC as readonly string[]).includes(ev.id)) { unseen.set(ev.id, ev); continue; }
       lastEv.set(ev.id, e.day);
       entries.push({ kind: 'event', label: ev.title, day: ev.day, t: round(ev.t, 2), ...(ev.detail ? { detail: ev.detail } : {}), sev: ev.severity, evId: ev.id });
     }
