@@ -11,7 +11,7 @@ import { REGIONS_HP as REGIONS, CIRC_REGIONS_HP as CIRC_REGIONS, box2Of, centreO
 import { camProblems as onProblems, box3Of, placedFitBox, wholeShot } from '../rw/cams.ts';   // (the by-name camera { on: [names], near }: one implementation, shared by every deck)
 import type { CopiedSlide } from './types.ts';
 import { ROUTE_TO_STATIONS, resolvedCam, type FrameTurn } from '../overlay/frames.ts';
-import { SHOT_MARGIN, viewAxes, viewOffsetOf, viewReach } from '../../scene/camera/shots.ts';
+import { SHOT_MARGIN, torsoHalf, viewAxes, viewOffsetOf, viewReach } from '../../scene/camera/shots.ts';
 import { KEEP_DEPTH } from '../../scene/camera/room.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
@@ -101,7 +101,7 @@ let talkWhole: Shot | null = null;
  *  One shot, the same object, for the title stop (decks/hvpg.ts titleShot), every `fit` slide and every summary table: the title kept the 2D plate's old aim and margins (SHOTS.title, gone), so a talk
  *  opened on one whole figure and moved to another at its first `fit` slide. */
 export function talkWholeShot(): Shot {
-  if (!talkWhole) { const b = placedFitBox(); talkWhole = { ...wholeShot(box3ToShot(b)), fitBox: b }; }
+  if (!talkWhole) { const b = placedFitBox(); const w = wholeShot(box3ToShot(b)); talkWhole = { ...w, fitBox: b, halfNarrow: torsoHalf(w) }; }
   return talkWhole;
 }
 

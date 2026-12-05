@@ -150,6 +150,18 @@ function wholeFigureShot(s: Shot, names: readonly string[], extra: Box3 | null =
   const target: Vec3 = [c[0], c[1], c[2]], reach = viewReach(now, { ...s, target });
   return { ...s, target, half: [reach[0] + WHOLE_MARGIN, reach[1] + WHOLE_MARGIN], fill: WHOLE_FILL };
 }
+/** The organs the portal talks are about, as a phone frames the whole figure (capture review 94f3447 S4, his pick "frame the
+ *  slide's organ"; framing rule F7, a phone-only variant for a tall subject): the whole figure runs from the heart to the colon,
+ *  0.6 wide for its height, and the free band a phone's cards leave is wider than that, so it was drawn about 220 px wide with empty sides. */
+export const TORSO_NAMES: readonly string[] = ['liver', 'stomach', 'spleen', 'kidney-l', 'duodenum'];
+/** The half extents that hold the torso organs (and `extra`, the ascites' water) about `target` plus WHOLE_MARGIN, never more
+ *  than the whole figure's own `half`: what a whole-figure frame shows on a narrow room. */
+export function torsoHalf(shot: Pick<Shot, 'yaw' | 'pitch' | 'target' | 'half'>, extra: Box3 | null = null): [number, number] {
+  const drawn = boxOfNames(TORSO_NAMES, true).box;
+  if (!drawn) throw new Error('the torso names nothing placed');
+  const now: Box3 = extra ? unionBox3([drawn, extra])! : drawn, reach = viewReach(now, shot);
+  return [Math.min(shot.half[0], reach[0] + WHOLE_MARGIN), Math.min(shot.half[1], reach[1] + WHOLE_MARGIN)];
+}
 /** The whole figure's shot with something more drawn in it (the ascites' water, camera/whole.ts): the free play frame grown to hold it, centred on the lot. `base`: another whole-figure
  *  shot (a talk's overview, its turn, its fill and its kept points) framed the same way (C-18: one whole-figure frame, the water with the same margin and the same reach across the view). */
 export const wholeFigureWith = (extra: Box3, base: Shot = TODAY_SHOTS.play): Shot => {

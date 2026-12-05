@@ -6,7 +6,7 @@ import { x3, y3 } from '../frame2d.ts';
 import { poolFade, fluidLevel, fluidBase } from '../disease/copied/fluid-step.js';
 import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 import { HULL } from '../disease/ascites-hull.ts';
-import { SHOTS, wholeFigureWith, type Shot } from './shots.ts';
+import { SHOTS, torsoHalf, wholeFigureWith, type Shot } from './shots.ts';
 
 /** The water's box in scene units at `ml` (the part of the cavity under the surface, the surface where it meets the walls included), or null with no pool drawn. */
 export function ascitesBox(ml: number): Box3 | null {
@@ -54,7 +54,9 @@ export function fitWith(shot: Shot, ml: number): Shot {
     if (!w) s = shot;
     else {
       const g = wholeFigureWith(w, shot);
-      s = { ...g, half: [Math.max(shot.half[0], g.half[0]), Math.max(shot.half[1], g.half[1])] };
+      const half: [number, number] = [Math.max(shot.half[0], g.half[0]), Math.max(shot.half[1], g.half[1])];
+      // (a narrow room's frame holds the torso organs and the water too, about the new middle: the water is not cut off by the phone's crop)
+      s = { ...g, half, ...(shot.halfNarrow ? { halfNarrow: torsoHalf({ ...g, half }, w) } : {}) };
     }
     m.set(key, s);
   }

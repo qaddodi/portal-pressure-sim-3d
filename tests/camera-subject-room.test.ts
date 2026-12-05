@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
-import { FOV, SHOTS, type Shot } from '../src/scene/camera/shots.ts';
-import { effectiveDistance } from '../src/scene/camera/room.ts';
+import { FOV, SHOTS, DECK_WHOLE_FILL, halfFor, type Shot } from '../src/scene/camera/shots.ts';
+import { effectiveDistance, FILL } from '../src/scene/camera/room.ts';
 import { planLayout, figureAspect, FIGURE_ASPECT, type Need } from '../src/ui/layout/plan.ts';
 import { camPlan } from '../src/decks/hp/cams.ts';
 
@@ -50,7 +50,10 @@ test('a body slide\'s room is chosen for its own subject: never smaller than the
     const k = pxPerUnit(v.shot, now, vp) / pxPerUnit(v.shot, before, vp);
     if (k < 0.999) smaller.push(`${v.at} ${vp.name} ${k.toFixed(2)}x`);
     if (k > 1.1) larger++;
-    if (!isWhole(v.shot) && pxPerUnit(v.shot, now, vp) < pxPerUnit(whole, planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, whole)).free, vp) * 0.999) underWhole.push(`${v.at} ${vp.name}`);
+    // (a subject that stands inside the overview's frame is drawn at least as large as the overview: on a phone the overview frames the torso organs (S4, shots.ts torsoHalf), so a subject taller
+    //  than that, the heart to the liver, is not held to the torso's scale; and a part keeps the ordinary share of its room, FILL 0.92, where the overview takes 0.96; and a slide that labels stations keeps each 40 px inside its room, F3, which pulls it back past the overview's frame)
+    const mine = halfFor(v.shot, now.w), its = halfFor(whole, now.w), inside = mine[0] <= its[0] + 1e-9 && mine[1] <= its[1] + 1e-9, kept = !!v.shot.keep?.length;
+    if (inside && !kept && !isWhole(v.shot) && pxPerUnit(v.shot, now, vp) < pxPerUnit(whole, planLayout(vp, needs, 'words', 0, false, figureAspect('body', vp, whole)).free, vp) * (FILL / DECK_WHOLE_FILL) * 0.999) underWhole.push(`${v.at} ${vp.name}`);
   }
   assert.deepEqual(smaller, [], 'no subject is drawn smaller than the plate\'s room drew it');
   assert.deepEqual(underWhole, [], 'no slide draws its subject smaller than the overview');

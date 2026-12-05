@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { SHOTS, WHOLE_FILL, DECK_WHOLE_FILL, WHOLE_MARGIN, SHOT_MARGIN, viewReach, FOV } from '../src/scene/camera/shots.ts';
+import { SHOTS, WHOLE_FILL, DECK_WHOLE_FILL, WHOLE_MARGIN, SHOT_MARGIN, NARROW_ROOM, TORSO_NAMES, viewReach, FOV } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, FILL, fullRoom } from '../src/scene/camera/room.ts';
 import { camPlan } from '../src/decks/hp/cams.ts';
 import { boxOfNames, FIGURE_NAMES, VISIBLE_FIGURE_NAMES, placedBoxOfName, RECTUM_SEEN_Y } from '../src/scene/anatomy/source.ts';
@@ -23,9 +23,13 @@ test('every whole-figure frame carries the whole figure\'s share of the room and
     assert.equal(shot.fill, fill, `${name} fill`);
     const reach = viewReach(box, shot);
     assert.ok(shot.half[1] - reach[1] <= WHOLE_MARGIN + 1e-9, `${name}: ${(shot.half[1] - reach[1]).toFixed(3)} of margin, not more than ${WHOLE_MARGIN}`);
+    // (S4, 5 Dec: on a narrow room (a phone) a talk's whole figure frames the torso organs, the liver to the duodenum, so it is not drawn small in the band the cards leave: shots.ts torsoHalf)
+    const torso = boxOfNames(TORSO_NAMES, true).box!, treach = viewReach(torso, shot);
+    if (name === 'hp fit') assert.ok(shot.halfNarrow && shot.halfNarrow[1] - treach[1] <= WHOLE_MARGIN + 1e-9 && shot.halfNarrow[1] < shot.half[1], `${name}: a phone's frame is the torso's`);
     for (const sc of SCREENS) {
+      const narrow = name === 'hp fit' && sc.room.w < NARROW_ROOM, held = narrow ? treach : reach;
       const d = effectiveDistance(shot, sc.room, sc.h, sc.w), pxu = sc.h / (2 * TAN) / d;
-      const gap = Math.min(sc.room.h / 2 - reach[1] * pxu, sc.room.w / 2 - reach[0] * pxu);
+      const gap = Math.min(sc.room.h / 2 - held[1] * pxu, sc.room.w / 2 - held[0] * pxu);
       assert.ok(gap >= -1, `${name} ${sc.name}: the figure stays in the room (${gap.toFixed(0)} px)`);
       assert.ok(gap / sc.room.h <= 0.07, `${name} ${sc.name}: ${gap.toFixed(0)} px between the figure's end and the room's edge (${((gap / sc.room.h) * 100).toFixed(1)} % of the room)`);
     }
