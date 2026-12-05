@@ -455,7 +455,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "HVPG stays near its baseline while the PPG rises",
    "line": "Thrombus fills over half the lumen. The WHVP reflects the sinusoids downstream, so the HVPG stays near {hvpg} and the PPG rises to {ppg}.",
-   "notes": "On ultrasound a partial thrombus is echogenic material in the lumen, with color flow around it and a higher velocity through the narrowed segment (the portal vein velocity tile reads it); an occlusive thrombus shows no flow. Contrast CT or MRI follows: first to exclude tumor thrombus from HCC, which enhances in the arterial phase and expands the vein, then to map extension into the splenic and superior mesenteric veins, which guides treatment. PVT adds a second, prehepatic site of resistance to the sinusoidal one, and only direct portal pressure measurement detects it, so the HVPG underestimates portal pressure, and a TIPS gradient is measured from the portal vein itself. Tap Pressure drop: a second large drop appears at the thrombus, in addition to the sinusoidal one. The varices enlarge as the pressure upstream of the thrombus rises.",
+   "notes": "On ultrasound a partial thrombus is echogenic material in the lumen, with color flow around it and a higher velocity through the narrowed segment (the portal vein velocity tile reads it); an occlusive thrombus shows no flow. Contrast CT or MRI follows: first to exclude tumor thrombus from HCC, which enhances in the arterial phase and expands the vein, then to map extension into the splenic and superior mesenteric veins, which guides treatment. PVT adds a second, prehepatic site of resistance to the sinusoidal one, and only direct portal pressure measurement detects it, so the HVPG underestimates portal pressure, and a TIPS gradient is measured from the portal vein itself. Tap Pressure drop: a second, smaller drop appears at the thrombus, beside the larger sinusoidal one. The varices enlarge as the pressure upstream of the thrombus rises.",
    "ask": [
     "A patient with cirrhosis has partial PVT and an unchanged HVPG. Does that exclude the thrombus?",
     "No: the thrombus is prehepatic, so the HVPG cannot detect it. The PPG, from direct portal pressure measurement, does."
@@ -673,7 +673,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "pre",
    "title": "PVT raises the PPG, not the HVPG",
-   "line": "Once thrombus fills more than half the lumen, the PPG climbs steeply, to {ppg} at complete occlusion. The HVPG stays normal throughout, and is {hvpg} at occlusion.",
+   "line": "The PPG barely moves until thrombus fills half the lumen, then climbs steeply, to {ppg} at complete occlusion. The HVPG stays normal throughout, and is {hvpg} at occlusion.",
    "notes": "Each point is a normal liver with thrombus filling more of the portal vein lumen, the PPG and the HVPG on the same scale. A smaller thrombus barely changes the gradient; a larger one accounts for most of the pressure drop, and complete occlusion raises the PPG about sevenfold. The WHVP reflects sinusoidal pressure, downstream of the thrombus. Baveno VIII considers anticoagulation for recent partial ({fact:share.lt-50-pct} remnant lumen) or complete thrombosis of the main portal vein (9.19). The model has no collaterals yet at this point, as in recent PVT. (Baveno VIII 9.19; AASLD 2024 Table 1 puts portal vein thrombosis at the prehepatic level.)",
    "ask": [
     "A patient with PVT has an HVPG of 3 mmHg. Does that rule out portal hypertension?",

@@ -3,7 +3,7 @@
 
 import { NODES, EDGES, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf } from './topology.js';
 import {
-  clamp, tubeResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, stenosisFactor,
+  clamp, tubeResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
 import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease } from './scenario.js';
@@ -735,7 +735,7 @@ export class Engine {
           // The Meso-Rex graft: a vein of 8 mm (Poiseuille: the Warren shunt's resistance at 9 mm, scaled by (9/8)^4).
           else if (e.shunt === 'rex' && p.rex) g = 1 / (0.128 * visc);
           else if (e.shunt === 'custom' && p.customShunts?.[e.id]) g = stentConductance('custom', p.customShunts[e.id], this.Q[k], visc, occ, p, e.id);
-          if (g > 0 && !stent) g /= Math.min(1e9, stenosisFactor(occ));
+          if (g > 0 && !stent) g /= Math.min(1e9, this.lumenFactor(e.id));
           // (a surgical shunt being put in or taken out: the share of the way it is open, easeParams)
           if (g > 0 && this._open?.[e.shunt] != null) g *= this._open[e.shunt];
           this.G[k] = g;
@@ -746,7 +746,7 @@ export class Engine {
       // A clot or a narrowing of a vein cut by junctions sits on the one piece its table rows name (`clotOn`, junctions.js: the piece marked `clot`) and adds the whole vein's
       // resistance there: the other pieces stay open (the portal trunk's clot lies past the coronary vein's mouth, so the way out to the varices stays open; a hepatic
       // vein's lies at its ostium, past the TIPS's outlet).
-      const sf = e.part && !e.clot ? 1 : stenosisFactor(this.occlusion(e.id));
+      const sf = e.part && !e.clot ? 1 : this.lumenFactor(e.id);
       if (sf === Infinity) { this.G[k] = 0; continue; }
       if (sf !== 1) R += (sf - 1) * R * (this.hostR[k] / this.Rbase[k]);
       // Surgical ligations implied by shunt procedures
@@ -769,6 +769,12 @@ export class Engine {
     const v = partOf(id);   // (a vein cut in pieces by junctions: its clot and its narrowing are the vein's, whichever piece they sit on)
     const s1 = this.params.stenosis[v] || 0, s2 = this.params.thrombus[v] || 0;
     return 1 - (1 - s1) * (1 - s2);
+  }
+  /** How many times the open vessel's resistance its narrowing and its clot give (core/physiology.js lumenFactor: a clot lies on the wall and leaves a segment open, a
+   *  narrowing is a ring; 5 Dec 2026). occlusion() stays the share shut, read by the events, the bypass veins' opening and a clotted shunt. */
+  lumenFactor(id) {
+    const v = partOf(id);
+    return lumenFactor(this.params.stenosis[v] || 0, this.params.thrombus[v] || 0);
   }
 
   // ───────────────────────── integration ─────────────────────────

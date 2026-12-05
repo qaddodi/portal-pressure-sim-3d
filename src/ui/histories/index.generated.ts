@@ -270,7 +270,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "Clot 38% left"
    },
    {
-    "text": "PPG 5.8"
+    "text": "PPG 4.7"
    },
    {
     "text": "on anticoagulation"
@@ -279,9 +279,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fresh clot in the main portal vein. Anticoagulation from Day 1; the clot slowly clears and the pressure comes down.",
   "path": "Anticoagulation, the clot clears",
   "pv": [
-   31.2, 31.6, 32.1, 32.5, 29.3, 27.3, 26, 25.2, 24.6, 24, 23.5, 23, 22.6, 22.2, 21.7, 21.3,
-   20.8, 20.2, 19.6, 19.2, 18.7, 18.2, 17.7, 17.2, 16.6, 16.1, 15.5, 15, 14.5, 14, 13.5, 13.1,
-   12.7, 12.4, 12, 11.8, 11.6
+   31.2, 31.6, 32.1, 32.5, 29.3, 27.2, 25.8, 24.8, 23.8, 22.5, 21.7, 20.9, 20, 19.3, 18.6, 17.8,
+   17.1, 16.4, 15.7, 15.1, 14.5, 13.9, 13.4, 13, 12.6, 12.2, 11.9, 11.6, 11.3, 11.1, 10.9, 10.7,
+   10.6, 10.4, 10.3, 10.2, 10.2
   ],
   "days": 105,
   "max": 36,
@@ -375,10 +375,10 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 5,
   "state": [
    {
-    "text": "ascites 0.4 L"
+    "text": "ascites 0.2 L"
    },
    {
-    "text": "PPG 4.5"
+    "text": "PPG 4.4"
    },
    {
     "text": "on anticoagulation"
@@ -387,9 +387,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "All three hepatic veins blocked. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 60.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   25.5, 25.6, 25.7, 25.8, 25.9, 25.9, 26, 26.1, 26.1, 26, 25.9, 25.7, 25.3, 24.8, 24.2, 23.7,
-   17.7, 16.7, 15.6, 14.6, 13.7, 13.3, 13, 13, 11.5, 10.9, 10.4, 10, 9.6, 9.4, 9.2, 9,
-   8.9, 8.8, 8.6, 8.5, 8.4, 8.3, 8.3
+   25.5, 25.6, 25.7, 25.8, 25.9, 25.8, 25.7, 25.2, 24.8, 24.2, 23.5, 22.8, 21.9, 20.7, 19.3, 17.9,
+   14.4, 14, 13.7, 12.1, 11.4, 10.9, 10.4, 10, 9.7, 9.4, 9.2, 9, 8.8, 8.7, 8.6, 8.5,
+   8.4, 8.3, 8.3, 8.2, 8.1, 8.1, 8.1
   ],
   "days": 150,
   "max": 28,

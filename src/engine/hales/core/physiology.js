@@ -45,6 +45,44 @@ export function stenosisFactor(s) {
   return base * turb;
 }
 
+// A wall clot's viscous resistance, as a multiple of the open vein's (5 Dec 2026, Mohammad's "Fix" on the PVT senior review). A clot is not a ring narrowing: it lies on one
+// wall and rises to a height t of the diameter (the lumen picture draws it so, and at t 0.5 it fills half the lumen, Baveno VIII's line), leaving a circular segment open.
+// It was read as a ring narrowing of the diameter by t, 1/(1-t)^4: 39 times at t 0.6 where the segment left open (37 % of the lumen) resists about 10.5 times, so a partial
+// clot raised the portal pressure about 4 times too much for its size. These are Poiseuille flow through that segment (lap w = -1 on it, w = 0 on its edge), solved on
+// 300 and 600 cell grids and extrapolated (test/clot-resistance.mjs solves it again: the half circle gives 5.28, its exact value); from 0.9 the gap is thin and the
+// lubrication integral (Q = ∫ g^3/12 dx) agrees within 4 % and carries the last points. Read between the points on log R, which is smooth in t.
+const CLOT_T = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.97, 0.98, 0.99];
+const CLOT_R = [1, 1.044, 1.134, 1.265, 1.445, 1.687, 2.013, 2.459, 3.080, 3.967, 5.279, 7.295, 10.554, 16.168, 26.671, 48.631, 102.42, 270.58, 1079.4, 11692, 69646, 287400, 3246100];
+const CLOT_LN = CLOT_R.map(Math.log);
+/** The open share of the lumen a wall clot of height t (share of the diameter) leaves: the circular segment above it. */
+export function clotOpenArea(t) {
+  if (t <= 0) return 1;
+  if (t >= 1) return 0;
+  const th = 2 * Math.acos(1 - 2 * (1 - t));
+  return (th - Math.sin(th)) / (2 * Math.PI);
+}
+/** A wall clot's viscous multiplier at height t (0..1), CLOT_R read on log R. */
+export function clotViscous(t) {
+  if (t <= 0) return 1;
+  if (t >= 0.995) return Infinity;
+  const last = CLOT_T.length - 1;
+  if (t >= CLOT_T[last]) return Math.exp(CLOT_LN[last] + (CLOT_LN[last] - CLOT_LN[last - 1]) * (t - CLOT_T[last]) / (CLOT_T[last] - CLOT_T[last - 1]));
+  let i = 1;
+  while (CLOT_T[i] < t) i++;
+  const u = (t - CLOT_T[i - 1]) / (CLOT_T[i] - CLOT_T[i - 1]);
+  return Math.exp(CLOT_LN[i - 1] + (CLOT_LN[i] - CLOT_LN[i - 1]) * u);
+}
+/** A vessel's resistance multiplier for a ring narrowing s (share of the diameter) with a wall clot t in what it leaves open (share of that lumen's diameter): the viscous
+ *  parts multiply (the clot's segment is the same shape in a narrower vein), and the jet loss is stenosisFactor's own, read on the open area that both leave (a ring narrowing
+ *  of s leaves (1-s)^2 of it), so a narrowing alone is exactly stenosisFactor and a clot of the same open area loses as much at its ends. */
+export function lumenFactor(s = 0, t = 0) {
+  if (s >= 0.995 || t >= 0.995) return Infinity;
+  if (t <= 0) return stenosisFactor(s);
+  const open = Math.pow(1 - Math.max(0, s), 2) * clotOpenArea(t), sEq = 1 - Math.sqrt(open);
+  const turb = sEq > 0.7 ? 1 + 3 * (sEq - 0.7) / 0.3 : 1;
+  return (s > 0 ? 1 / Math.pow(1 - s, 4) : 1) * clotViscous(t) * turb;
+}
+
 /** Frank–Starling venous-return pump: flow (mL/s) and its derivative vs RA transmural pressure. */
 export const HEART = { Qmax: 200, s: 2.5, P50: 0, Pc: 1.2, sc: 0.3 };
 {
