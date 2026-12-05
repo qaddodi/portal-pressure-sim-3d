@@ -55,7 +55,7 @@ test('the right heart failure, SOS and the others read one way on every chip, la
 
 // A cause's abbreviation is spelled out where its talk first uses it ("Sinusoidal obstruction syndrome (SOS)"). Three talks print an abbreviation first on a chip or a table row with no sentence naming it before;
 // those are listed, and the list only shrinks (a talk that now defines it must come off).
-const KNOWN_UNPLACED = ['choose-treatment:PVT', 'lobule:PVT', 'lobule:Rt HF'];
+const KNOWN_UNPLACED: string[] = [];   // (empty since 5 Dec 2026: Choose treatment's title and Lobule's last line spell them out, his OK)
 test('a cause abbreviation is spelled out before its first use, in every talk', () => {
   const unplaced = decks.flatMap((d) => defineFirst(structuredClone(d)).map((u: unknown[]) => `${d.id}:${String(u[0])}`));
   assert.deepEqual(unplaced.sort(), [...KNOWN_UNPLACED].sort(), 'the unplaced list only shrinks: take a talk off it when it is fixed, never put one on');

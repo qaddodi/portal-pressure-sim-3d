@@ -58,7 +58,8 @@ test('a pressure\'s name on the scope card wraps inside its column rather than l
   const rules = parseCss('endo.css', readFileSync(new URL('../src/ui/tests/endo/endo.css', import.meta.url), 'utf8'));
   const decls = (sel: string) => Object.fromEntries(rules.find((r) => r.sel === sel && !r.ctx)!.decls.map((d) => [d.prop, d.value]));
   const dt = decls('.endo-pr > dt'), col = decls('.endo-pr');
-  assert.deepEqual([dt['max-width'], dt['white-space'], dt['overflow-wrap']], ['100%', 'normal', 'anywhere']);
+  // (it wraps between words, never inside one: one text rule everywhere, root-cause audit 5 Dec 2026)
+  assert.deepEqual([dt['max-width'], dt['white-space'], dt['overflow-wrap']], ['100%', 'normal', undefined]);
   assert.deepEqual([col.flex, col['min-width']], ['1 1 0', '0'], 'three equal columns that may be narrower than a word');
 });
 

@@ -268,7 +268,7 @@
 .um-row.pv-on { background: var(--surface-2); }
 @media (hover: hover) { .um-row { --hv-bg: var(--surface-2); } .um-row:hover::before { opacity: 1 } }
 .um-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.um-t { flex: 1; min-width: 0; line-height: 1.25; overflow-wrap: break-word; }   /* (a long title wraps to a second line, whole, never cut with "…": sweep, 16 Oct; the row grows to hold it) */
+.um-t { flex: 1; min-width: 0; line-height: 1.25; }   /* (a long title wraps to a second line, whole, never cut with "…": sweep, 16 Oct; the row grows to hold it) */
 .um-play { width: var(--ic-s); height: var(--ic-s); margin: 0 -2px; flex: none; color: var(--text-3); fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; transition: none; }
 .um-row.pv-on .um-play { color: var(--accent); }
 @media (hover: hover) { .um-row:hover .um-play { color: var(--accent); } }
@@ -486,7 +486,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .app.instrument-focus .instrument-workspace.float-ui { left: calc(var(--safe-l) + var(--gap)) !important; right: calc(var(--safe-r) + var(--gap)) !important; width: auto; top: calc(var(--top-safe) + 4px); bottom: calc(var(--vdock-h) + var(--gap) + 8px); height: auto; }
 .instrument-workspace .dock-head { flex-direction: column; align-items: stretch; height: auto !important; padding: var(--card-head-pad) !important; gap: 0; flex-wrap: nowrap !important; }
 .instrument-workspace .dock-title { display: flex; align-items: center; gap: 8px; margin: -4px 0; padding: 4px 0; min-width: 0; font: 600 var(--t-name)/1.2 var(--font-ui); color: var(--text); cursor: default; flex: 0 1 auto; }   /* (4 px padding the margin takes back: the title keeps the tap height it had at 16 px, tests/tap-size.test.ts) */
-.instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
+.instrument-workspace .dock-title .dt-l { white-space: nowrap; overflow: hidden; max-width: none; }
 .instrument-workspace .dock-head .ib { width: 32px; height: 32px; }
 .instr-hint { margin: -4px 12px 10px; padding: 6px 10px; border-radius: var(--r-inner); background: var(--accent-soft); color: var(--accent-ink); font-size: var(--t-cap); }
 .instrument-workspace .dock-body { border-top: 1px solid var(--hairline); }
@@ -605,7 +605,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 @media (hover: hover) { .instr-tab:hover { color: var(--text); } }
 .instr-tab > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .it-t { display: flex; min-width: 0; }
-.it-t b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
+.it-t b { font-weight: inherit; overflow: hidden; }
 .instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
 .instr-tab[aria-selected="true"] > :is(svg, .ic) { stroke: var(--accent); }
 .instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }

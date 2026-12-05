@@ -6,8 +6,8 @@
 .cmp-card .ck { display: flex; align-items: center; gap: 8px; font-size: var(--t-cap); font-weight: 600; color: var(--text-3); }
 .cmp-card .ck i { width: 18px; height: 18px; border-radius: var(--r-control); display: grid; place-items: center; font-style: normal; font-size: var(--t-cap); font-weight: 600; letter-spacing: 0; background: var(--text); color: var(--stage-bg); }
 .cmp-card.a .ck i { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.cmp-card .cn { font-size: var(--t-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.cmp-card .cd { font-size: var(--t-cap); color: var(--text-2); line-height: 1.45; overflow-wrap: anywhere; }
+.cmp-card .cn { font-size: var(--t-body); font-weight: 600; line-height: 1.35; }
+.cmp-card .cd { font-size: var(--t-cap); color: var(--text-2); line-height: 1.45; }
 .cmp-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); }
 .cmp-table th { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); text-align: right; padding: 0 0 8px 14px; }
 .cmp-table th:first-child { text-align: left; padding-left: 0; }
@@ -411,7 +411,7 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .pal-t b { color: var(--accent-ink); font-weight: 600; }
 .pal-h { grid-column: 2; font-size: var(--t-cap); color: var(--text-3); }
 .pal-empty { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; color: var(--text-3); font-size: var(--t-lab); line-height: 1.45; }
-.pal-empty b { color: var(--text-2); font-weight: 600; overflow-wrap: anywhere; }
+.pal-empty b { color: var(--text-2); font-weight: 600; }
 /* The list fades into the card at its foot while it scrolls on, and the key hints sit under it (a touch screen has no keys: hidden there). */
 .pal-list.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .pal-foot { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-top: 1px solid var(--hairline); font-size: var(--t-cap); color: var(--text-3); }

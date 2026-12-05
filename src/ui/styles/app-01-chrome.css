@@ -350,7 +350,7 @@ html:root .lens-btn[data-plain]::before { display: none; }
 @media (hover: hover) { .metric { --hv-bg: var(--surface-2); } .metric:hover::before { opacity: 1 } }
 .metric.inert { cursor: default; }
 @media (hover: hover) { .metric.inert { --hv-bg: transparent; } .metric.inert:hover::before { opacity: 1 } }
-.metric .k { font-size: var(--t-cap); font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+.metric .k { font-size: var(--t-cap); font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; line-height: 1.4; }
 .metric .v { font-size: var(--t-val); font-weight: 600; letter-spacing: var(--ls-tight); white-space: nowrap; display: flex; align-items: baseline; line-height: 1.25; min-width: 0; overflow: hidden; }
 .metric .v .unit { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); margin-left: 3px; letter-spacing: 0; }
 .metric .tr { font-size: var(--t-cap); margin-left: 4px; color: var(--text-3); flex: none; }
@@ -381,7 +381,7 @@ html:root .lens-btn[data-plain]::before { display: none; }
 }
 .cut-h[data-sev="ok"] { color: var(--text-3); font-weight: 400; } .cut-h[data-sev="caution"] { color: var(--text); font-weight: 600; } .cut-h[data-sev="danger"] { color: var(--danger-ink); } .cut-h[data-sev="critical"] { color: var(--critical-ink); }
 .metric .s { display: flex; align-items: center; gap: 4px; font-size: var(--t-cap); color: var(--text-3); white-space: nowrap; overflow: hidden; line-height: 1.35; }
-.metric .status { overflow: hidden; text-overflow: ellipsis; }
+.metric .status { overflow: hidden; }
 .status { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
 .metric[data-sev="ok"] { --sev: var(--ok); } .metric[data-sev="caution"] { --sev: var(--caution); }
 .metric[data-sev="danger"] { --sev: var(--danger); } .metric[data-sev="critical"] { --sev: var(--critical); } .metric[data-sev="none"] { --sev: var(--border-strong); }

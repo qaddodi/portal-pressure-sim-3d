@@ -91,7 +91,8 @@ test('A-D6: a row wider than its box is found (a cell pushed past the table\'s e
   assert.match(tsx, /box\.classList\.toggle\('dk-fitw', over\);\s*setTight\(over\);/, 'written on the page when judged, and kept in state so a render does not wipe it');
   assert.match(tsx, /\$\{tight \? ' dk-fitw' : ''\}/);
   assert.match(css, /\.pz-table\.dk-pztable\.dk-fitw \{ --dk-name-fit: max\(var\(--dk-hl, 0px\), calc\(100% - var\(--dk-colsx, var\(--dk-cols, 0px\)\)\)\); \}/, 'the name takes what the value columns leave');
-  assert.match(css, /\.dk-fitw \.tn \{ overflow-wrap: anywhere;/, 'its longest word may break: the last resort');
+  // (its longest word no longer breaks inside itself: one text rule everywhere, root-cause audit 5 Dec 2026, tests/no-cut-words-css.test.ts)
+  assert.ok(!css.includes('.dk-fitw .tn {'), 'the name wraps between words, never inside one');
 });
 
 // A-D15: the finding line under a name is the approved look ("every case carries its finding line"). These tables have none yet (the words are Mohammad's to approve): the list only shrinks.

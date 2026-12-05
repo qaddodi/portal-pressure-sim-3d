@@ -113,8 +113,8 @@
 @media (hover: hover) { .workspace-divider:hover span { scale: 1.5238 1; background: var(--accent); } }
 .instrument-workspace .dock-head { height: 48px; flex: none; padding: 0 12px; gap: 8px; }
 .instrument-workspace .dock-title { min-width: 0; font-size: var(--t-body); flex: none; }
-.instrument-workspace .dock-title .dt-l { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
-.workspace-live { flex: 1; min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); display: inline-flex; align-items: center; gap: 6px; }
+.instrument-workspace .dock-title .dt-l { max-width: 210px; overflow: hidden; }
+.workspace-live { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font: 500 var(--t-cap) var(--font-ui); color: var(--text-3); display: inline-flex; align-items: center; gap: 6px; }
 .workspace-live[data-state="summary"] { color: var(--text-2); }
 /* Run and Compare repeat the play bar right above; they are only needed when the instrument
    has the whole screen. */
