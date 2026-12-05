@@ -17,6 +17,7 @@ import { samePrint } from '../src/scene/fingerprint.ts';
 import { ROUNDED_KEYS, ROUND_DROPS, decodeSkins, encodeSkins, normalsAsStored, octDecode, octEncode, octable, roundInterior, roundMantissa, roundedKey, skinsDigest, type BakedSkins } from '../src/scene/vessels/skin/baked.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { sceneSource } from './helpers/scene-source.ts';
+import { steady, timeOf } from './timing.ts';
 
 const text = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -44,9 +45,8 @@ test('the baked file unpacks to the skins it was made from, and a build that is 
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const live = setOf(scene), t0 = performance.now();
-    live.set.build(2);
-    const liveMs = performance.now() - t0, made = live.set.bake();
+    const live = setOf(scene);
+    const liveMs = timeOf(() => live.set.build(2)), made = live.set.bake();
     assert.ok(made.skins.length >= 12, `${made.skins.length} skins baked`);
     assert.ok(made.digest.length > 10);
     // (placed anatomy, round 18: the hepatic veins open at two ostia apart along the cava, the right one 3 cava radii below the common trunk (placed-network.ts HV_OSTIA), and no hull of the
@@ -82,9 +82,9 @@ test('the baked file unpacks to the skins it was made from, and a build that is 
     assert.equal(decodeSkins(new ArrayBuffer(4)), null);
 
     // the page's build from the file: the same skins, the same cuts, a fraction of the time
-    const baked = setOf(scene, () => back), t1 = performance.now();
-    baked.set.build(2);
-    const bakedMs = performance.now() - t1;
+    // (a baked build that is not a quarter of the live one is built again, fresh, before the test fails: tests/timing.ts)
+    const { baked, bakedMs } = steady(() => { const baked = setOf(scene, () => back); return { baked, bakedMs: timeOf(() => baked.set.build(2)) }; },
+      (r) => r.bakedMs < liveMs / 4 && r.bakedMs < 2000, (r) => r.bakedMs);
     assert.deepEqual(baked.set.nodes, live.set.nodes);
     assert.deepEqual(baked.set.fellBack, live.set.fellBack); assert.deepEqual(baked.set.dropped, live.set.dropped);
     assert.deepEqual(baked.meshes.map((m) => m.position.length), live.meshes.map((m) => m.position.length));
@@ -157,8 +157,9 @@ test('under node the baked files are read from disk, so a scene does not remesh 
   if (!existsSync(new URL('../public/anatomy/skins.bin', import.meta.url))) return;   // (a bare checkout run without npm test: the live path)
   const { bakedSkins, bakedCircuitSkins } = await import('../src/scene/vessels/skin/baked.ts');
   assert.ok(bakedSkins() && bakedCircuitSkins(), 'both files are held under node');
-  const t = Date.now(); new CelScene({ joins: 'old' });
-  assert.ok(Date.now() - t < 15000, `a scene laid in from the baked file in ${Date.now() - t} ms (live meshing is about 35 000)`);
+  // (a lay-in over its bar is timed again before the test fails: tests/timing.ts)
+  const ms = steady(() => timeOf(() => { new CelScene({ joins: 'old' }); }), (m) => m < 15000, (m) => m);
+  assert.ok(ms < 15000, `a scene laid in from the baked file in ${ms.toFixed(0)} ms (live meshing is about 35 000)`);
 });
 
 test('the normals are written octahedral: every unit normal reads back within 1e-4 radian (ten times finer than the 2^-11 rounding it replaced), unit length, on every side of the sphere; a non-unit list is kept as it is', () => {

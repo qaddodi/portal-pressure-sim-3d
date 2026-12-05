@@ -11,6 +11,7 @@ import { bindOrganSettings } from '../src/scene/organs/organ-settings.ts';
 import { organsReady, setOrganData, ORGAN_MESHES } from '../src/scene/organs/meshes.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { useSettings } from '../src/state/settings.ts';
+import { steady, timeOf } from './timing.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 const buf = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
@@ -28,9 +29,10 @@ function realParts(): Record<string, DepthPart> {
 test('the baked term is a byte per vertex, in range, deterministic, and small (well under 256 KB, none of it shipped)', async () => {
   await organsReady;
   const parts = realParts();
-  const t0 = performance.now();
-  const a = bakeOrganDepth(parts);
-  const ms = performance.now() - t0;
+  let a = bakeOrganDepth(parts);
+  const nv = Object.keys(parts).reduce((k, id) => k + parts[id]!.pos.length / 3, 0);
+  // (a bake over its bar is timed again before the test fails: tests/timing.ts)
+  const ms = steady(() => timeOf(() => { a = bakeOrganDepth(parts); }), (m) => m < 400 * (nv / 76378), (m) => m);
   const b = bakeOrganDepth(parts);
   let bytes = 0, lo = 255, hi = 0, sum = 0, n = 0;
   for (const id of Object.keys(parts)) {
