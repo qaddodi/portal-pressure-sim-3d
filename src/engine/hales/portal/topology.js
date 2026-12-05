@@ -13,7 +13,7 @@ import { JUNCTION_ROWS, cutGraph } from './junctions.js';
 //   gas  – abdominal + gastric lumen (balloon)
 //   none – not affected
 
-/** A node of the network: id, label, resting pressure (mmHg), compliance, what presses on it from outside ('none', 'abd', 'thor', 'gas', 'eso', 'hep' ...) and its kind. */
+/** A node of the network: id, label, resting pressure (mmHg), compliance, what presses on it from outside ('none', 'abd', 'liv', 'dia', 'thor', 'gas', 'eso', 'hep' ...) and its kind. */
 /** @typedef {{ id: string, label: string, P: number, C: number, ext: string, kind: string, junction?: string }} NetNode */
 /** @type {NetNode[]} */
 const BASE_NODES = [
@@ -44,16 +44,16 @@ const BASE_NODES = [
   ['VAR', 'Esophageal varices', 6.5, 0.08, 'eso', 'varix'],
   ['GV', 'Gastric fundal varices', 8.2, 0.08, 'gas', 'varix'],
 
-  ['SIN_R', 'Sinusoids (inlet)', 7.0, 6, 'none', 'liver'],
-  ['SIN_L', 'Sinusoids (inlet)', 7.0, 4, 'none', 'liver'],
-  ['CV_R', 'Central veins', 4.8, 2, 'none', 'liver'],
-  ['CV_L', 'Central veins', 4.8, 1.5, 'none', 'liver'],
-  ['W_R', 'Wedge compartment (RHV)', 4.9, 0.3, 'none', 'wedge'],
-  ['W_M', 'Wedge compartment (MHV)', 4.9, 0.3, 'none', 'wedge'],
-  ['W_L', 'Wedge compartment (LHV)', 4.9, 0.3, 'none', 'wedge'],
-  ['RHV', 'Right hepatic vein', 4.1, 1, 'abd', 'hepvein'],
-  ['MHV', 'Middle hepatic vein', 4.1, 0.8, 'abd', 'hepvein'],
-  ['LHV', 'Left hepatic vein', 4.1, 0.8, 'abd', 'hepvein'],
+  ['SIN_R', 'Sinusoids (inlet)', 7.0, 6, 'liv', 'liver'],
+  ['SIN_L', 'Sinusoids (inlet)', 7.0, 4, 'liv', 'liver'],
+  ['CV_R', 'Central veins', 4.8, 2, 'liv', 'liver'],
+  ['CV_L', 'Central veins', 4.8, 1.5, 'liv', 'liver'],
+  ['W_R', 'Wedge compartment (RHV)', 4.9, 0.3, 'liv', 'wedge'],
+  ['W_M', 'Wedge compartment (MHV)', 4.9, 0.3, 'liv', 'wedge'],
+  ['W_L', 'Wedge compartment (LHV)', 4.9, 0.3, 'liv', 'wedge'],
+  ['RHV', 'Right hepatic vein', 4.1, 1, 'dia', 'hepvein'],
+  ['MHV', 'Middle hepatic vein', 4.1, 0.8, 'dia', 'hepvein'],
+  ['LHV', 'Left hepatic vein', 4.1, 0.8, 'dia', 'hepvein'],
 
   ['IVCI', 'IVC', 4.5, 10, 'abd', 'vein'],
   ['IVCS', 'IVC (suprahepatic)', 3.5, 3, 'thor', 'vein'],

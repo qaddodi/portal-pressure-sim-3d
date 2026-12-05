@@ -18,7 +18,7 @@
 //   reserve); it remodels toward chronic demand (the duct and the hilar lymphatics dilate) by `adaptFrac` of the demand beyond it, over
 //   two to three weeks (`adapt` per day), and levels off at `max` (about 14 L/day). What the lymphatics carry is the lymph made up to that
 //   capacity; the rest is ascites.
-export const LYMPH = { hepBase: 0.5, hepOffset: 0.75, kfHep: 0.9, kfSpl: 0.25, iapShare: 0.4, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
+export const LYMPH = { hepBase: 0.5, hepOffset: 0.75, kfHep: 1.15, kfSpl: 0.25, iapShare: 0, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
 /** The tissue pressure the sinusoidal and gut filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, less the part of
  *  its rise the sinusoids already take (LYMPH.iapShare, up to iapGap mmHg). Continuous, and never below 5 + (1 − iapShare) of the rise. */
 export const tissueP = (iap) => { const d = (iap ?? 5) - 5; return 5 + d - Math.min(LYMPH.iapShare * Math.max(0, d), LYMPH.iapGap); };

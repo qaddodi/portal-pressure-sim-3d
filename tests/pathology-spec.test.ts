@@ -36,6 +36,13 @@ async function load(id: string) {
   return { frame, params, h, healthy: { P: h.P, Q: h.Q, hepLymph: h.metrics.ascites.hepLymph } as HealthyRef };
 }
 const ids = (PRESETS as { id: string }[]).map((p) => p.id);
+/** A collateral the spec draws open that the engine leaves shut, by the owner's ruling, until a named follow-up lands: preset:collateral to the concession's id (the engine's
+ *  validation/concessions.json). Asserted SHUT, so the day it opens this check fails and the entry comes out with the concession closed. */
+const CONCEDED_SHUT: Record<string, string> = {
+  // concession: bcs-lumbar-caudate (Mohammad's card, 5 Dec 2026 22:03 UTC: F-11's ascites balance settles Budd-Chiari at 7.25 L, the IVC is pressed about 1 mmHg less and the
+  // lumbar-azygos route stays at its resting width until the enlarged caudate's squeeze on the IVC is modelled, thread "Model caudate narrowing the IVC in Budd-Chiari")
+  'budd-chiari:C9': 'bcs-lumbar-caudate',
+};
 
 test('every preset has a row, and no row is for a preset that is gone', () => {
   assert.deepEqual(ids.filter((i) => !spec.presets[i]), [], 'presets with no row in docs/pathology-spec.md');
@@ -67,7 +74,11 @@ for (const id of ids) {
     else if (row.lead === 'cv') assert.ok(cv > Math.max(sep, tract), why(`CV leads: ${note}`));
     else assert.ok(Math.max(sep, tract, cv) < 0.05, why(`no fibrosis: ${note}`));
     // collaterals open and closed (the figure's own rule)
-    for (const c of row.open ?? []) assert.ok(collateralOpen(c, frame), why(`${c} drawn open`));
+    for (const c of row.open ?? []) {
+      const conceded = CONCEDED_SHUT[`${id}:${c}`];
+      if (conceded) assert.ok(!collateralOpen(c, frame), why(`${c} now opens: close concession ${conceded} (engine validation/concessions.json) and take its entry out of CONCEDED_SHUT`));
+      else assert.ok(collateralOpen(c, frame), why(`${c} drawn open`));
+    }
     for (const c of row.closed ?? []) assert.ok(!collateralOpen(c, frame), why(`${c} drawn closed`));
     // the cavernoma's extra channels (growth over 0.05)
     const channels = CAV.filter((_, i) => cavGrowth(i, recruitFrac('C8', frame)) > 0.05).length;

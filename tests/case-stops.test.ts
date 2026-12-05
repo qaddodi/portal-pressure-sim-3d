@@ -64,8 +64,9 @@ test('the first bleed stops where the mock does, each on the shot its moment cal
   const b = await LOAD['hist-bleed']!();
   const stops = stopsFor(b, opened(b, 'Cirrhosis, first bleed'));
   const shot = (day: number) => { const s = stops.find((x) => x.day === day)!.shot; return [s.view, s.cam, s.lens ?? ''].join(' '); };
-  // (Day 33: the HVPG reaches 12 a day later than it did (Day 32) since carvedilol lowers the cardiac output as its pharmacology does (his ruling Q1 A, 3 Dec 2026))
-  assert.deepEqual(stops.map((s) => s.day), [0, 19, 20, 33, 42, 70, 70, 73, 120], 'the bleed is two stops on its day: the bleeding, then the band');
+  // (Day 33: the HVPG reaches 12 a day later than it did (Day 32) since carvedilol lowers the cardiac output as its pharmacology does (his ruling Q1 A, 3 Dec 2026).
+  // Day 32 again since F-11 (engine 9292fb6, 5 Dec 2026): the belly's standing pressure reaches the liver's vessels and the small ascites of these weeks lifts the HVPG to 12.0 that day)
+  assert.deepEqual(stops.map((s) => s.day), [0, 19, 20, 32, 42, 70, 70, 73, 120], 'the bleed is two stops on its day: the bleeding, then the band');
   assert.equal(shot(19), 'lobule lobule:sinusoid ', 'portal hypertension clinically significant: the sinusoid, where the resistance is');
   assert.equal(shot(20), 'circuit portal flow', 'a medicine: the portal flow on the Circuit');
   assert.equal(shot(42), 'anatomic varices ', 'red wale marks: the varices');
@@ -83,9 +84,9 @@ test('a course changes a stop\'s shot, drops one, or adds a look closer; the sta
   const tl = opened(b, 'x');
   const stops = stopsFor(b, tl, [
     { day: 70, cam: 'varices', look: [{ tool: 'endoscope', label: 'Endoscopy' }, { tool: 'a', label: 'a' }, { tool: 'b', label: 'b' }, { tool: 'c', label: 'c' }], say: 'The varix bled.' },
-    { day: 33, drop: true }, { day: 0, drop: true }, { day: 20, lens: 'pressure' },
+    { day: 32, drop: true }, { day: 0, drop: true }, { day: 20, lens: 'pressure' },
   ]);
-  assert.deepEqual(stops.map((s) => s.day), [0, 19, 20, 42, 70, 70, 73, 120], 'Day 33 dropped; the start cannot be');
+  assert.deepEqual(stops.map((s) => s.day), [0, 19, 20, 42, 70, 70, 73, 120], 'Day 32 dropped; the start cannot be');
   // (a course's word on a day is on the day's last stop, what is done about the bleed; the bleeding itself keeps its own)
   assert.equal(stops[4]!.shot.cam, 'bleed');
   const bleed = stops[5]!;

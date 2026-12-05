@@ -60,21 +60,37 @@ export function defaultParams() {
 export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 
 export const DRUGS = {
-  propranolol: { label: 'Propranolol', hr: 0.8, contr: 0.92, spl: 1.3, sys: 1.0, sin: 1.0, baroHr: 0.4,
+  // (`spl` multiplies the gut arterioles' resistance and, by HA_TONE.share as a power, the hepatic artery's (engine.js). Re-fitted on 5 Dec 2026 when the
+  // hepatic artery began to take its share: propranolol, carvedilol and octreotide to the HVPG falls they gave before; terlipressin to Narahara 2005,
+  // HVPG -19 % with the portal flow -32 % in decompensated cirrhosis.)
+  propranolol: { label: 'Propranolol', hr: 0.8, contr: 0.92, spl: 1.2, sys: 1.0, sin: 1.0, baroHr: 0.4,
     info: 'Nonselective beta-blocker. β1 lowers cardiac output; β2 blockade leaves α-constriction unopposed in splanchnic arterioles, so portal inflow falls.' },
-  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.25, sys: 0.68, sin: 0.9, baroHr: 0.4, gainMax: 2,
+  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.17, sys: 0.68, sin: 0.9, baroHr: 0.4, gainMax: 2,
     info: 'NSBB with α1 blockade: also lowers intrahepatic (sinusoidal) tone, so HVPG falls more than with propranolol, at the cost of lower MAP.' },
   // (gainMax: the responder's gain past which carvedilol's portal answer grows no more. Its sinusoidal part lowers the liver's resistance, and past about 2 the output
   // rose over the untreated patient's (ruling Q1 A); propranolol, with no sinusoidal part, scales on to the gate's 5 (the PREDESCI test's strong responder needs 4.75).)
   // (3 Dec 2026, his ruling Q1 A: a beta-blocker never raises the cardiac output. Carvedilol's `sys` 0.58 and `contr` 0.92 lowered the afterload so far that the
   // output rose 3 % at the usual dose; `contr` 0.82 and `sys` 0.68 keep the 28 Nov fall in mean arterial pressure (C8: 5.9 mmHg, was 6.5) and the HVPG falls, and the output falls a little.)
   // (The baroreflex gives back most of a systemic vasoconstrictor's rise, so `sys` is well above the rise it yields: 5 to 10 mmHg
-  // in cirrhosis, a rise of at least 5 mmHg by day 3 marking a response (Nazar 2010, Hepatology 51:219). `spl` keeps the HVPG
-  // fall near 15 %, and `baroSlow` the slowing of the heart under 20 beats/min in decompensated cirrhosis (89 to 72).)
-  terlipressin: { label: 'Terlipressin', hr: 0.95, contr: 1.0, spl: 2.4, sys: 1.9, sin: 1.0, baroHr: 1, baroSlow: 0.5,
+  // in cirrhosis, a rise of at least 5 mmHg by day 3 marking a response (Nazar 2010, Hepatology 51:219). `spl` sets the HVPG
+  // fall near 19 % (Narahara 2005, above), and `baroSlow` the slowing of the heart under 20 beats/min in decompensated cirrhosis (89 to 72).)
+  terlipressin: { label: 'Terlipressin', hr: 0.95, contr: 1.0, spl: 2.2, sys: 1.9, sin: 1.0, baroHr: 1, baroSlow: 0.5,
     info: 'Vasopressin analog: strong splanchnic vasoconstriction lowers portal inflow and variceal pressure. Raises systemic resistance, so the mean arterial pressure rises by about 5 to 10 mmHg.' },
-  octreotide: { label: 'Octreotide', hr: 1.0, contr: 1.0, spl: 1.35, sys: 1.0, sin: 1.0, baroHr: 1,
-    info: 'Somatostatin analog: inhibits vasodilatory splanchnic peptides, causing splanchnic vasoconstriction.' },
+  octreotide: { label: 'Octreotide', hr: 1.0, contr: 1.0, spl: 1.25, sys: 1.0, sin: 1.0, baroHr: 1,
+    fade: { tauS: 150, keep: 0, recoverS: 3600 },
+    info: 'Somatostatin analog: inhibits vasodilatory splanchnic peptides, causing splanchnic vasoconstriction. The fall in portal pressure is brief: it fades within minutes (desensitization), and a continuous infusion does not hold it.' },
+  // (`fade`, any drug may declare one: the drug's effect wears off while it is still given (desensitization, tachyphylaxis), engine.js drugCourse. Its whole effect, every
+  // multiplier's step away from 1, is scaled by keep + (1 - keep) * exp(-t / tauS) for t seconds on the drug; stopped, the tolerance goes with recoverS.
+  // Octreotide (Escorsell 2001, Gastroenterology 120:161, read in full; 6 to 9 per arm, grade C): a 50 ug bolus then 50 ug/h, n 8 (Table 3), HVPG 17.9 to 9.0 at 1 min (-50 %),
+  // 16.1 at 5 min (-10 %), 16.9 at 15 and 30 min, 18.2 at 60 min; the bolus alone (Table 2) -54 % at 1 min, -11 % at 5 min; the infusion alone, n 7 (Table 5), no fall at 30, 60, 90 min.
+  // tauS: in the two arms above the HVPG fall shrinks about 5-fold from 1 to 5 min, 4 min / ln 5 = 2.5 min. UNCERTAIN (grade C): across the paper's seven arms the 5-min/1-min ratio
+  // runs 0.20 to 0.40 (median 0.21), a tau of 2.5 to 4.3 min; the 15 to 30 min tail (-5 %, not significant) is slower than one exponential. And the readings fade at different
+  // rates: the WHVP is back above baseline by 5 min, the 5-min HVPG fall is all a still-raised FHVP, and the azygos flow is still 21 to 35 % down at 5 min (a tau of 7 to 24 min).
+  // The engine's octreotide acts through splanchnic tone alone (spl), so one tau stands for all of them; its 1-min fall (about -6 %) is far short of the paper's -50 % because the
+  // bolus's systemic part (FHVP up 30 to 60 %, MAP up about 20, HR down about 15) is not modelled, not only because spl is small: raising spl to -50 % would drop the WHVP 3 to 5 times
+  // more than published. keep 0: no fall left at 60 min (Table 3) or at 30 to 90 min (Table 5); Perez-Campuzano 2025 (grade B,
+  // n 12) found -4.9 % at 120 min, not significant (P 0.08), which would be keep about 0.1 of a -50 % peak. recoverS: no source (grade E): a second bolus 30 min after the first gave
+  // about 40 % of the first's fall (Escorsell 2001 Table 4), with the drug still in the blood; one hour is a placeholder.)
 };
 
 /** What the pregnancy setting (gestation) does, for its controls' info. */

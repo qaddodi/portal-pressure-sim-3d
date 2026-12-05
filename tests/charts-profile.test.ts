@@ -22,7 +22,8 @@ test('the stations and the profile the engine gives: the same eight pressures an
   const csph = profileOf(await fpOf('csph'))!;
   // (INT 20.7 and IVCS 4.5 since the engine's junction table: 20.8 and 4.6 before; the csph fingerprint is re-recorded with the pin.
   // INT 20.8 and RHV 5.0 since the albumin follows the disease (his Q6 A, engine 1f9d207): CSPH's albumin is 3.8, not 4.0)
-  assert.deepEqual(csph.v.map(r1), [20.8, 17.6, 17.3, 16.2, 6.3, 5, 4.5, 4]);
+  // (WHVP 16.3 and FHVP 5.1 since F-11, engine 9292fb6: the belly's standing pressure reaches the liver's vessels, and CSPH's 0.07 L of ascites lifts both by a tenth; the HVPG stays 11.2)
+  assert.deepEqual(csph.v.map(r1), [20.8, 17.6, 17.3, 16.3, 6.3, 5.1, 4.5, 4]);
   assert.deepEqual([r1(csph.hvpg), r1(csph.eus), r1(csph.ppg)], [11.2, 12.2, 13.1]);
   // the sinusoid's reading is the wedged pressure (the tiles' own number), the central vein's the node's
   const fp = await fpOf('csph');

@@ -453,8 +453,10 @@ export class DopplerModel {
   }
   /** Where the replay enters its template: at the same point of the beat as it is now (`phase`, 0 to 1; the template's beat starts are tp.mk), at the position whose value and slope are nearest the sample just drawn
    *  (`last`, `prev` 0.1 s before it, both from the card's buffer; NaN when there is nothing to match). The step left over is kept in o1 and o2 and eases out over JOIN_S: the trace is level where the replay
-   *  loops or begins, never a step, whatever part of the breath the end of the template is at. */
-  private enter(phase: number, last: number, prev: number): number {
+   *  loops or begins, never a step, whatever part of the breath the end of the template is at. `loop`: the replay has run to its template's end and goes round again. Then only the first beat is
+   *  a candidate: the template's start was chosen to meet its end (makeTemplate), and re-entering at a later beat that happened to match better looped the last beats alone, so the beats where
+   *  the breath brings the atrial reversal were never drawn again (5 Dec 2026: constrictive pericarditis' hepatic vein read 6 to 47 cm/s, its reversal gone, after its slider went back). */
+  private enter(phase: number, last: number, prev: number, loop = false): number {
     const sy = this.synth!, tp = this.tpl!, L = tp.L;
     const unit = (o: number) => (Math.abs(tp.mean) > 2 ? o * tp.mean / sy.mean : o - sy.mean + tp.mean);   // (the output back to the template's own scale)
     const can = Number.isFinite(last) && Math.abs(sy.mean) > 1e-6 && sy.amp > 0.05;
@@ -463,7 +465,7 @@ export class DopplerModel {
     // (candidates: each beat's own point of the beat, and a little either side of it: a beat starts a few hundredths of a second early or late with the breath, nothing in its waves)
     const at: { x: number; pen: number }[] = [];
     if (tp.mk.length >= 2) {
-      for (let i = 0; i < tp.mk.length - 1; i++) {
+      for (let i = 0; i < (loop ? 1 : tp.mk.length - 1); i++) {
         const x0 = tp.mk[i]! + phase * (tp.mk[i + 1]! - tp.mk[i]!);
         for (let d = -0.06; d <= 0.0601; d += 0.01) if (x0 + d >= 0) at.push({ x: x0 + d, pen: 8 * Math.abs(d) });
       }
@@ -500,7 +502,7 @@ export class DopplerModel {
         const b = this.buf, e = b[b.length - 1]!;
         let j = b.length - 1; while (j > 0 && e[0]! - b[j]![0]! < 0.1) j--;
         const over = sy.x == null ? 0 : sy.x - tp.L;
-        sy.x = this.enter(sy.x == null ? tp.live : 0, e[1]!, b[j]![1]!) + over;
+        sy.x = this.enter(sy.x == null ? tp.live : 0, e[1]!, b[j]![1]!, sy.x != null) + over;
       }
       sy.x += h; sy.age += h;
       this.buf.push([sy.t, this.replayAt(sy.x, 1), tp.hasPair ? this.replayAt(sy.x, 2) : NaN]);

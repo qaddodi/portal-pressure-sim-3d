@@ -67,10 +67,12 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
   };
   const drain = () => {
     for (const ev of e.newEvents.splice(0)) {
+      // (what only a scope sees is held for the next scope whenever it formed, the settling days too: varices that were large before the course began are found at its first
+      // scope, as in life, not lost because the model raised them before Day 3. The repeat filter is the scope's: each scope tells what still holds, scope() below.)
+      if ((ENDOSCOPIC as readonly string[]).includes(ev.id)) { unseen.set(ev.id, ev); continue; }
       if (settled && ev.day < (c.settle ?? SETTLING_DAYS)) continue;
       const was = lastEv.get(ev.id);
       if (was != null && e.day - was < REPEAT_DAYS && ev.severity !== 'critical') continue;
-      if ((ENDOSCOPIC as readonly string[]).includes(ev.id)) { unseen.set(ev.id, ev); continue; }
       lastEv.set(ev.id, e.day);
       entries.push({ kind: 'event', label: ev.title, day: ev.day, t: round(ev.t, 2), ...(ev.detail ? { detail: ev.detail } : {}), sev: ev.severity, evId: ev.id });
     }

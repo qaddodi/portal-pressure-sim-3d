@@ -126,5 +126,7 @@ test('nothing else of the engine moves: the lumbar vein is the same collateral a
   await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: 'budd-chiari', reqId: 1 });
   const fr = out.filter((m) => m.type === 'frame').at(-1) as never;
   core.dispose();
-  assert.equal(collateralOpen('C9', fr), true, 'the lumbar vein is open in Budd-Chiari');
+  // concession: bcs-lumbar-caudate (Mohammad's card, 5 Dec 2026: the lumbar vein stays shut in Budd-Chiari until the caudate's squeeze on the IVC is modelled; tests/pathology-spec.test.ts
+  // CONCEDED_SHUT). Asserted shut, so the day it opens this fails: put back `true` and close the concession.
+  assert.equal(collateralOpen('C9', fr), false, 'the lumbar vein is shut in Budd-Chiari under concession bcs-lumbar-caudate: if it opens, close the concession');
 });

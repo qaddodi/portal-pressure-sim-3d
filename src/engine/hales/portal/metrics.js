@@ -69,7 +69,7 @@ const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the
 // The healthy liver's flow as the bedside SHOWS it (the mean over beats and breaths) over the quiet settle's steady flow the reference is taken from: the beat is not linear, so the shown mean
 // is lower. Without it a healthy liver read 99% of healthy, and 98 to 99 by the read time (3 Dec 2026, capture review). Measured once, offline: the shown mean over 1,000 s of bedside steps
 // (test/liver-reference.mjs recomputes it and fails when the engine moves it).
-export const SHOWN_OVER_SETTLED = 0.9916;
+export const SHOWN_OVER_SETTLED = 0.9904;
 export function computeMetrics(eng, out = null, opts = null) {
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
   if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;
@@ -184,7 +184,8 @@ export function computeMetrics(eng, out = null, opts = null) {
   r.ssm = eng.params.splenicRx === 2 ? null : hold(eng, 'ssm', ssmOf(P[ni.SPL] - (X ? X[ni.SPL] : 0), sp.length));
   r.measured = measured;
   // (The portal and IVC pressures through the dead band at one decimal, as the wedged and free ones: the PPG is their difference as printed.)
-  const pv = hold(eng, 'pv', P[ni.CONF]), ivc = hold(eng, 'ivc', P[ni.IVCS]);
+  // (The IVC at the hepatic veins' mouths, not the suprahepatic node: Engine.ivcAtHepaticVeins.)
+  const pv = hold(eng, 'pv', P[ni.CONF]), ivc = hold(eng, 'ivc', eng.ivcAtHepaticVeins ? eng.ivcAtHepaticVeins(P) : P[ni.IVCS]);
   r.ppg = tenthGap(pv, ivc, pv - ivc);
   r.pv = pv; r.pvh = P[ni.PVH]; r.sv = P[ni.SV]; r.ra = hold(eng, 'ra', ra); r.ivc = ivc;
   r.pvFlow = qf(eng, 'PV_TRUNK') * 0.06; r.pvVel = eng.dopplerVelocity('PV_TRUNK');
