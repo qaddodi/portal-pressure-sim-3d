@@ -2,7 +2,7 @@
 // slider that sets that model setting (Settings > Advanced, a slide's What if, the organ and vessel cards) through controls/normal-band.ts; a setting with no normal draws no band.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalOf, bandStyle } from '../src/ui/controls/normal-band.ts';
+import { normalOf, bandStyle, OWN_NORMAL } from '../src/ui/controls/normal-band.ts';
 import { ADV_CONTROLS, type AdvSlider } from '../src/ui/settings/advanced.generated.ts';
 
 test('every Advanced slider with a normal range gives it through normalOf, by its setting\'s path; one with none gives null', () => {
@@ -14,6 +14,14 @@ test('every Advanced slider with a normal range gives it through normalOf, by it
   assert.deepEqual(normalOf('splanchnicTone'), [0.85, 1.15]);
   assert.equal(normalOf('cirrhosis'), null);
   assert.equal(normalOf(null), null);
+});
+
+test('a setting outside the Advanced controls gives the owner\'s own normal: Contractility 0.85 to 1.15, around its normal of 1', () => {
+  assert.deepEqual(normalOf('contractility'), [0.85, 1.15]);
+  for (const [k, n] of Object.entries(OWN_NORMAL)) {
+    assert.ok(n[0] < n[1], k);
+    assert.ok(!Object.values(ADV_CONTROLS).some((c) => c.type === 'slider' && (c as AdvSlider).path.join('.') === k), `${k} is in the Advanced table: keep one source`);
+  }
 });
 
 test('the band sits on the thumb\'s own scale, clipped to the track; none when the range misses the track or there is no range', () => {
