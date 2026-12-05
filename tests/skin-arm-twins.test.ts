@@ -35,6 +35,11 @@ test('no fade is 1; a hepatic vein\'s cava end and a divided vein\'s stump scale
   assert.ok(Math.abs(liveFadeAt({ ...none, cavaEnd: [0.4, 0.45] }, 1, 0, 0) - 0.45) < 1e-12, 'the cava\'s alpha at its end');
   assert.equal(liveFadeAt({ ...none, stumpCut: 300 }, 0.4, 0, 0), 0, '0.4 x 2 x 300 = 240 figure units: inside the divided stretch');
   assert.equal(liveFadeAt({ ...none, stumpCut: 300 }, 0.6, 0, 0), 1, '360: past it');
+  // a far-end cut (stump.w 1): the same rule read from the far end
+  assert.equal(liveFadeAt({ ...none, stumpCut: 300, stumpEnd: 1 }, 0.6, 0, 0), 0, 'far end: 0.4 x 2 x 300 = 240 from the far end, inside the divided stretch');
+  assert.equal(liveFadeAt({ ...none, stumpCut: 300, stumpEnd: 1 }, 0.4, 0, 0), 1, 'far end: 360 from it, past the cut');
+  assert.equal(liveFadeAt({ ...none, stumpCut: 100, stumpEnd: 1 }, 0.6, 0, 0), 0, 'the far-end arm of a vein cut there is never drawn');
+  assert.equal(liveFadeAt({ ...none, stumpCut: 100, stumpEnd: 1 }, 0.4, 0, 0), 1, 'and its start arm stays');
   assert.equal(liveFadeAt({ ...none, stumpCut: 100 }, 0.4, 0, 0), 0, 'the divided vein\'s START arm is never drawn, even when its seam lies past the cut (the skin drew the divided stretch back as a bulge between the stump and the shunt)');
 });
 

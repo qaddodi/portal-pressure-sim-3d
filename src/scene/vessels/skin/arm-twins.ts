@@ -18,8 +18,10 @@ export interface FadeState {
   line: readonly [number, number, number, number];
   /** (the share of its length at the cava end that eases to this alpha, that alpha), as `cavaEnd` */
   cavaEnd: readonly [number, number];
-  /** the divided stretch's length from the start in figure units (0: whole), as `stump.x` */
+  /** the divided stretch's length from its cut end in figure units (0: whole), as `stump.x` */
   stumpCut: number;
+  /** that cut end (0 the start, 1 the far end), as `stump.w`; absent: the start */
+  stumpEnd?: 0 | 1;
   /** the vessel's length in scene units (`len`) and the figure's units in a scene unit (300) */
   len: number; units: number;
 }
@@ -43,8 +45,8 @@ export function liveFadeAt(f: FadeState, u: number, x: number, y: number): numbe
     const fs = f.mode < 1.5 ? u : y;
     fa = mix(f.a[2], f.a[3], clamp01((fs - f.a[0]) / (Math.abs(f.a[1] - f.a[0]) < 1e-5 ? 1e-5 : f.a[1] - f.a[0])));
   }
-  // (a divided vein's START is its cut end, tied and round: no junction skin joins it there, whatever lies between its seam and its cut, or the skin would draw the divided stretch back as a bulge; its far end's arm stays)
-  if (f.stumpCut > 0) fa *= u < 0.5 ? 0 : (u * f.len * f.units >= f.stumpCut ? 1 : 0);
+  // (a divided vein's CUT END (its start, or its far end: `stumpEnd`) is tied and round: no junction skin joins it there, whatever lies between its seam and its cut, or the skin would draw the divided stretch back as a bulge; its other end's arm stays)
+  if (f.stumpCut > 0) { const a = f.stumpEnd ? 1 - u : u; fa *= a < 0.5 ? 0 : (a * f.len * f.units >= f.stumpCut ? 1 : 0); }
   if (f.cavaEnd[0] > 0) fa *= mix(1, f.cavaEnd[1], sstep(1 - f.cavaEnd[0], 1, u));
   return fa;
 }

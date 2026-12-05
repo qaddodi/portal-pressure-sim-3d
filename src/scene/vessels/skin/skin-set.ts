@@ -138,7 +138,7 @@ export function seamRingOf(ax: ArmAxis): SeamRing {
 export interface ArmSeam { vesselId: string; end: 0 | 1; node: string; ring: SeamRing; /** the tube's alpha at the seam (arm-twins.ts liveFadeAt), 1 before the first handover */ fade: number; /** how much of the tube is there at the seam (armPresenceAt) */ presence: number; /** the share of the cut end the welded skin has (1: the tube's cut end is wholly gone); a growing arm's is the node's weld, any other arm's 1 */ weld: number; obj: VesselObject; /** the seam ring's first vertex in the tube's geometry (the waist is read there) */ vi: number }
 
 /** One arm as the per-frame handover reads it: its tube, the seam's place along it and in the figure. */
-interface ArmLink { /** the vessel this arm runs THROUGH the node with (through.ts): its mate at this end, whose live width the skin shares with it */ through?: string; /** the shunt that divides this arm's vein (types.ts `leaves`), when this is the divided vein's start */ leaves?: string; /** the weights are shared among the arms that are there: a growing arm that is not holds none (skin-object.ts setKeep); last written */ keep?: boolean; /** the u-fade last written (arm-twins.ts uFadeOf; NaN before the first, -1 for none) */ fk: number[]; /** a growing arm is there now (not dotted, presence above 0): only such an arm holds the node's weld */ here?: boolean; /** the arm is a growing one (a collateral or a shunt): its growth drives the weld (it is whole in the skin, which is static) */ grow: boolean; /** the arm's place in the plain trunk (-1: not in it) */ pi: number; /** the tube's cut end at this arm is dithered with the weld (a growing arm's, a divided vein's start, and every arm's when there is no plain trunk to stand in) */ weld: boolean; /** the seam ring's first vertex in the tube's geometry (`narrow` is read there) */ vi: number; obj: VesselObject; id: string; end: 0 | 1; u: number; x: number; y: number; span: readonly [number, number]; last: number[]; /** the wedge field last written (distance, amount, behind, front, frontSoft; NaN before the first) */ wedge: number[]; /** the copy shares last written (front, solid, veil), NaN before the first */ cp: number[]; /** the clot's uniforms last written, as a key */ clot?: string; /** the seam ring as the skin's axis has it (seamOf): its centre, the unit heading away from the node into the tube, and the ring's mean rest radius */ seam: SeamRing }
+interface ArmLink { /** the vessel this arm runs THROUGH the node with (through.ts): its mate at this end, whose live width the skin shares with it */ through?: string; /** the shunt that divides this arm's vein (types.ts `leaves`), when this is the divided vein's cut end */ leaves?: string; /** the weights are shared among the arms that are there: a growing arm that is not holds none (skin-object.ts setKeep); last written */ keep?: boolean; /** the u-fade last written (arm-twins.ts uFadeOf; NaN before the first, -1 for none) */ fk: number[]; /** a growing arm is there now (not dotted, presence above 0): only such an arm holds the node's weld */ here?: boolean; /** the arm is a growing one (a collateral or a shunt): its growth drives the weld (it is whole in the skin, which is static) */ grow: boolean; /** the arm's place in the plain trunk (-1: not in it) */ pi: number; /** the tube's cut end at this arm is dithered with the weld (a growing arm's, a divided vein's start, and every arm's when there is no plain trunk to stand in) */ weld: boolean; /** the seam ring's first vertex in the tube's geometry (`narrow` is read there) */ vi: number; obj: VesselObject; id: string; end: 0 | 1; u: number; x: number; y: number; span: readonly [number, number]; last: number[]; /** the wedge field last written (distance, amount, behind, front, frontSoft; NaN before the first) */ wedge: number[]; /** the copy shares last written (front, solid, veil), NaN before the first */ cp: number[]; /** the clot's uniforms last written, as a key */ clot?: string; /** the seam ring as the skin's axis has it (seamOf): its centre, the unit heading away from the node into the tube, and the ring's mean rest radius */ seam: SeamRing }
 /** One skin of the set. `draw` is null for a node that fell back at a rebuild (today's joins there): it stays listed so a later change of an arm tries it again. */
 /** The plain trunk of a skin with growing arms (plain.ts): the arms that stay, as a static skin of their own. */
 interface PlainBuilt { mesh: SkinMesh; draw: SkinDraw; keep: number[]; bake: PlainBake }
@@ -655,7 +655,8 @@ export class SkinSet {
     // a skin with more than one growing arm is also built for each set of them that is THERE (Plan 16): with one open and the other collapsed the welded skin carries the absent one's whole stub beside the open one, and no per-pixel rule moves the surface
     // a pixel lies on. Each part has the same seam rings and cuts and the arms' axes as the welded skin chose them; a part whose grower's neck bulges is tried at the other widenings, as the welded skin is.
     const parts = new Map<string, PlainBuilt>(), partBake: Record<string, PlainBake | null> = {};
-    for (const spec of growing ? partSpecs(plan) : []) {
+    // (a skin with no grower has parts too when a divided vein's cut end leaves it: PVT_L without the coronary vein)
+    for (const spec of growing || j.arms.some((a) => a.leaves) ? partSpecs(plan) : []) {
       const pq = partOf(plan, spec.there, spec.leave);
       if (!pq) continue;
       const key = spec.key, node = pq.junction.node, baked = ready?.parts?.[key];
@@ -701,13 +702,14 @@ export class SkinSet {
     if (growing && !plain && plan.hidden.length) throw new SkinBuildError(j.node, 'a growing arm on a skin that hides a vessel whole, and no plain trunk to weld from');
     if (plain) plain.draw = this.deps.make(plain.mesh, plain.bake.axes, pp!.keep.map((i) => objs[i]!) as VesselObject[]);
     const draw = this.deps.make(mesh, axes, objs as VesselObject[]);
+    if (!growing) for (const p of parts.values()) p.draw.setWeld?.(1, 0);   // (a part of a skin with no grower is not drawn until its vein is divided: sync)
     // (a wall skin's host is cut by a HOLE, the stretch between its two seams: the host's own ends belong to the skins at them, so this skin never writes their weld; takeCuts leaves them alone for the same reason)
     const holes = holesOf(plan.cuts);
     const arms: ArmLink[] = j.arms.map((a, i) => {
       const cut = plan.cuts[i]!, ring = pos[i]!;
       let x = 0, y = 0;
       for (let v = 0; v < TUBE_RADIAL; v++) { x += ring[v * 3]!; y += ring[v * 3 + 1]!; }
-      return { fk: [NaN, NaN, NaN, NaN], seam: seamRingOf(axes[i]!), ...(a.leaves ? { leaves: a.leaves } : {}), grow: !!a.grow, pi: plain ? plain.keep.indexOf(i) : -1, weld: growing && (!!a.grow || !plain || !!a.leaves) && !holes.some((h) => h.id === a.vesselId), vi: cut.ring * (TUBE_RADIAL + 1), obj: objs[i]!, id: a.vesselId, end: a.end, u: cut.u, x: x / TUBE_RADIAL, y: y / TUBE_RADIAL, span: NETWORK_BY_ID.get(a.vesselId)!.lensSpan ?? [0, 1], last: [], wedge: [NaN, NaN, NaN, NaN, NaN], cp: [NaN, NaN, NaN] };
+      return { fk: [NaN, NaN, NaN, NaN], seam: seamRingOf(axes[i]!), ...(a.leaves ? { leaves: a.leaves } : {}), grow: !!a.grow, pi: plain ? plain.keep.indexOf(i) : -1, weld: (growing && (!!a.grow || !plain || !!a.leaves) || !!a.leaves) && !holes.some((h) => h.id === a.vesselId), vi: cut.ring * (TUBE_RADIAL + 1), obj: objs[i]!, id: a.vesselId, end: a.end, u: cut.u, x: x / TUBE_RADIAL, y: y / TUBE_RADIAL, span: NETWORK_BY_ID.get(a.vesselId)!.lensSpan ?? [0, 1], last: [], wedge: [NaN, NaN, NaN, NaN, NaN], cp: [NaN, NaN, NaN] };
     });
     arms.forEach((l, i) => { const m = axes[i]?.mate; if (m != null && m >= 0 && j.arms[m]) l.through = j.arms[m]!.vesselId; });
     const sources = plan.merged ?? [j.node];
@@ -1058,7 +1060,7 @@ export class SkinSet {
       b.arms.forEach((a, i) => {
         const both = (fn: (d: SkinDraw, k: number) => void): void => { fn(b.draw, i); if (b.plain && a.pi >= 0) fn(b.plain.draw, a.pi); for (const p of b.parts.values()) { const k = p.keep.indexOf(i); if (k >= 0) fn(p.draw, k); } };
         const u = a.obj.toon.uniforms, v = (k: string) => u[k]!.value as { x: number; y: number; z: number; w: number };
-        const fade: FadeState = { mode: u.fadeMode!.value as number, a: [v('fadeA').x, v('fadeA').y, v('fadeA').z, v('fadeA').w], line: [v('fadeLine').x, v('fadeLine').y, v('fadeLine').z, v('fadeLine').w], cavaEnd: [v('cavaEnd').x, v('cavaEnd').y], stumpCut: v('stump').x, len: u.len!.value as number, units: 300 };
+        const fade: FadeState = { mode: u.fadeMode!.value as number, a: [v('fadeA').x, v('fadeA').y, v('fadeA').z, v('fadeA').w], line: [v('fadeLine').x, v('fadeLine').y, v('fadeLine').z, v('fadeLine').w], cavaEnd: [v('cavaEnd').x, v('cavaEnd').y], stumpCut: v('stump').x, stumpEnd: v('stump').w > 0.5 ? 1 : 0, len: u.len!.value as number, units: 300 };
         const hi: HiState = { on: u.hiOn!.value as number, dir: u.hiDir!.value as number, offset: u.hiOffset!.value as number, ahead: u.hiAhead!.value as number, behind: u.hiBehind!.value as number, ends: [v('hiEnds').x, v('hiEnds').y], fade: u.hiFade!.value as number, len: u.len!.value as number };
         // (an embolized arm is faded by its own share: the skin takes the arm's alpha with it, but not its weld, so the join stays whole: embolized.ts embolFactorOf)
         const emb = embolFactorOf(a.id);
@@ -1108,25 +1110,40 @@ export class SkinSet {
       // the pair that stands for the weld (Plan 16): `in` is the skin of the growers that are THERE (the welded skin when every one is, a part when some are, none when none are), `out` the skin without the one whose weld is lowest (the one coming or going: the plain trunk
       // when it is the only one there, as before). Every other skin of the node is not drawn. A part that could not be built falls back to the welded skin (with its keep flags) for `in` and to the plain trunk for `out`, today's behaviour.
       const gi = b.arms.map((a, i) => (a.grow ? i : -1)).filter((i) => i >= 0), there = gi.filter((i) => b.arms[i]!.here);
-      // a shunt that divides its vein (a growing arm some arm `leaves` for) is the vein's continuation when it is drawn: with it there and the vein divided now, the skin is the part WITHOUT the vein's start (plain.ts `leave`, key + 'L'),
+      // a shunt that divides its vein (a growing arm some arm `leaves` for) is the vein's continuation when it is drawn: with it there and the vein divided now, the skin is the part
+      // WITHOUT the vein's cut end (plain.ts `leave`, key + 'L'),
       // never the one that carries it at alpha 0 (the lump in the splenic vein and the fade cut over the shunt, 23 Nov). A part that failed to build falls back to the welded skin, named in `partFailed`.
+      // An arm whose divider is no arm of this skin (the coronary vein's end at PVT_L, cut by the Warren shunt: plain.ts leavesForOutside) leaves whatever growers are there, while its
+      // vein is divided.
       const divides = (i: number): boolean => b.arms.some((x) => x.leaves === b.arms[i]!.id) && !!this.deps.divided?.(b.arms[i]!.id);
+      const outside = b.arms.some((x) => x.leaves !== undefined && !b.arms.some((y) => y.id === x.leaves) && !!this.deps.divided?.(x.leaves));
+      const leaving = (set: readonly number[]): boolean => outside || set.some(divides);
       const skinOf = (set: readonly number[]): SkinDraw | null => {
-        const lp = set.some(divides) ? b.parts.get(`${partKey(set)}L`) : undefined;
+        const lp = leaving(set) ? b.parts.get(`${partKey(set)}L`) : undefined;
         return lp ? lp.draw : set.length === gi.length ? b.draw : set.length === 0 ? b.plain?.draw ?? null : b.parts.get(partKey(set))?.draw ?? null;
       };
       const inD = there.length ? skinOf(there) ?? b.draw : null, outD = there.length ? skinOf(there.filter((i) => i !== coming)) ?? b.plain?.draw ?? null : b.plain?.draw ?? null;
-      const lvIn = there.some(divides) && b.parts.has(`${partKey(there)}L`);   // (the skin drawn for the growers that are there is the one without the divided vein's start)
-      const sel = `${weld}|${there.join('.')}|${coming}|${lvIn ? 1 : 0}${gi.filter(divides).join('.')}`;
+      const lvIn = leaving(there) && b.parts.has(`${partKey(there)}L`);   // (the skin drawn for the growers that are there is the one without the divided vein's cut end)
+      // (this arm has left the skin drawn now: its shunt is a grower that is there, or a vessel elsewhere)
+      const leftNow = (a: ArmLink): boolean => lvIn && a.leaves !== undefined && (there.some((g) => b.arms[g]!.id === a.leaves) || (outside && !b.arms.some((y) => y.id === a.leaves)));
+      const sel = `${weld}|${there.join('.')}|${coming}|${lvIn ? 1 : 0}${gi.filter(divides).join('.')}|${outside ? 1 : 0}`;
       if (gi.length && (b.w !== weld || b.sel !== sel)) {
         // the weld: the skin `in` keeps the pixels whose screen pattern is under `weld`, the skin `out` the rest, and a tube's cut end the pixels neither of them draws (no pixel is two skins; at 1 the cut is whole, at 0 the skin is not drawn)
         b.w = weld; b.sel = sel; any = true;
         for (const d of [b.draw, ...[...b.parts.values()].map((p) => p.draw)]) if (d !== inD && d !== outD) d.setWeld?.(1, 0);   // (not drawn: the welded form before its weld begins)
         if (b.plain && b.plain.draw !== outD) b.plain.draw.setWeld?.(-1, 1);   // (the plain trunk once the weld is whole)
         inD?.setWeld?.(1, weld); outD?.setWeld?.(-1, weld);
-        // (an absent growing arm's own thread keeps its end; so does a divided vein's start while its shunt's skin is the one without it: the stump's round end is the tube's own)
-        for (const a of b.arms) if (a.weld) a.obj.setSkinWeld(a.end, a.grow && !a.here ? 0 : lvIn && a.leaves !== undefined && there.some((g) => b.arms[g]!.id === a.leaves) ? 0 : b.plain && !a.grow ? 1 : weld);
+        // (an absent growing arm's own thread keeps its end; so does a divided vein's cut end while the skin drawn is the one without it: the stump's round end is the tube's own)
+        for (const a of b.arms) if (a.weld) a.obj.setSkinWeld(a.end, a.grow && !a.here ? 0 : leftNow(a) ? 0 : b.plain && !a.grow ? 1 : weld);
         if (!b.plain) for (const h of b.holes) this.deps.vessel(h.id)?.setSkinWeld(2, weld);   // (a host's hole is dithered back with the weld when no plain trunk stands in for it)
+      } else if (!gi.length && b.parts.size && b.sel !== sel) {
+        // a skin with no grower and a divided vein's cut end (PVT_L): the whole skin, or once the vein is divided the part without that arm, and the arm's tube keeps its own (tied, round) end
+        b.sel = sel; any = true;
+        const lp = lvIn ? b.parts.get('L')! : null;
+        // (+1 at 0: not drawn; -1 at 0: drawn whole, every pixel)
+        b.draw.setWeld?.(lp ? 1 : -1, 0);
+        for (const p of b.parts.values()) p.draw.setWeld?.(p === lp ? -1 : 1, 0);
+        for (const a of b.arms) if (a.weld) a.obj.setSkinWeld(a.end, leftNow(a) ? 0 : 1);
       }
       if (any) changed = true;
       b.draw.setTransparent(blend); b.plain?.draw.setTransparent(blend); for (const p of b.parts.values()) p.draw.setTransparent(blend);

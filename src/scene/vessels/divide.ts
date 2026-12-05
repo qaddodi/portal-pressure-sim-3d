@@ -1,16 +1,29 @@
-// A vein divided at surgery (2D stage-geo.js divideLen, suture-marks.js stumpCentre / clearArc): the Warren shunt divides the splenic vein, a portocaval shunt the portal trunk at the confluence.
-// The vein's first stretch is not drawn, so the shunt and the tied-off stump stand apart with a clear gap, the stump ending round and narrowing a little at its tie. The stretch opens and
+// A vein divided at surgery (2D stage-geo.js divideLen, suture-marks.js stumpCentre / clearArc): the Warren shunt divides the splenic vein, a portocaval shunt the portal trunk at the confluence,
+// and the Warren operation also cuts and ties the coronary (left gastric) vein where it joins the portal trunk (Mohammad, 5 Dec: option A, "cut and tie", the splenic stump's own drawing).
+// A vein is cut at EITHER end (`end`: 0 its start, 1 its far end; every length below is measured from that end). The vein's cut stretch is not drawn, so the shunt and the tied-off stump stand
+// apart with a clear gap, the stump ending round and narrowing a little at its tie. The stretch opens and
 // closes with the shunt's drawing on and off (nothing pops); a side-to-side portocaval shunt keeps the trunk whole. Pure: lengths in the 2D figure's units.
 import { EDGE_PATH_2D } from '../anatomy/source.ts';
 import { NETWORK_BY_ID } from './network.ts';
-import { firstPiece } from '../procedures/copied/part-names.js';
+import { firstPiece, piecesOf } from '../procedures/copied/part-names.js';
 import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { PINCH_K, PINCH_W } from './glsl-shared.ts';
 
 /** The portal trunk's first stretch, at the confluence (the trunk is cut where the coronary vein joins it). */
 export const PV_START: string = firstPiece('PV_TRUNK') as string;
-/** [shunt, the vein it divides] (2D LIGATED). */
-export const DIVIDED: readonly (readonly [string, string])[] = [['S_DSR', 'SV_MID'], ['S_PC', PV_START]];
+/** One divided vein: [the shunt whose drawing opens the cut, the vein, the end it is cut at (0 its start, 1 its far end), the vessels the cut must clear (default: the shunt)]. */
+export type Divided = readonly [shunt: string, vein: string, end: 0 | 1, clear?: readonly string[]];
+/** Every divided vein (2D LIGATED, and the coronary vein a Warren shunt ties: engine topology.js tiedOff). The coronary vein is cut at its far end, where it joins the portal trunk
+ *  (the junction PVT_L, between the trunk's two pieces), and the cut clears the trunk there. */
+export const DIVIDED: readonly Divided[] = [
+  ['S_DSR', 'SV_MID', 0],
+  ['S_PC', PV_START, 0],
+  ['S_DSR', 'LGV_CONF', 1, piecesOf('PV_TRUNK') as string[]],
+];
+/** The entry of a divided vein, by its shunt and vein. */
+export const dividedOf = (shunt: string, vein: string): Divided | undefined => DIVIDED.find(([s, v]) => s === shunt && v === vein);
+/** The end a divided vein is cut at (0 when it is not divided: its start). */
+export const cutEndOf = (shunt: string, vein: string): 0 | 1 => dividedOf(shunt, vein)?.[2] ?? 0;
 /** The tie's pinch (suture-marks.js PINCH_K, PINCH_W) and where the tie sits on a stump cut `cut` long on a vein `len` long (stumpCentre). */
 export { PINCH_K, PINCH_W };
 export const stumpCentre = (cut: number, len: number): number => Math.min(cut + 5, len * 0.6) + 4;
@@ -26,7 +39,7 @@ const distToLine = (cur: readonly Pt[], x: number, y: number): number => {
   }
   return m;
 };
-/** How far along `vcur` the vein still lies within `need` of the shunt's course (suture-marks.js clearArc): the stretch the cut must clear. */
+/** How far along `vcur` (from its first point) the vein still lies within `need` of the shunt's course (suture-marks.js clearArc): the stretch the cut must clear. */
 export function clearArc(vcur: readonly Pt[], scur: readonly Pt[], need: number): number {
   let s = 0, last = 0;
   for (let i = 0; i < vcur.length; i++) {
@@ -39,16 +52,21 @@ const lengthOf = (c: readonly Pt[]): number => { let s = 0; for (let i = 1; i < 
 
 export interface Divide { /** the divided stretch, 2D units, whole */ cut: number; /** the tie's place from the vein's start */ tie: number }
 const memo = new Map<string, Divide | null>();
-/** The cut a vein takes when its shunt is wholly drawn: as long as the vein is wide (2.2 widths and the outline), and at least the stretch where it still lies against the shunt (2D: but never over 4.8 widths or 0.45 of the vein). */
+/** The cut a vein takes when its shunt is wholly drawn: as long as the vein is wide (2.2 widths and the outline), and at least the stretch where it still lies against what it is cut from (the
+ *  shunt, or the
+ *  entry's `clear` vessels: 2D: but never over 4.8 widths or 0.45 of the vein). Both lengths are measured from the cut end (`end`), so a vein cut at its far end reads its course backwards. */
 export function divideOf(shunt: string, vein: string): Divide | null {
   const key = `${shunt}/${vein}`;
   if (memo.has(key)) return memo.get(key)!;
-  const v = NETWORK_BY_ID.get(vein), x = NETWORK_BY_ID.get(shunt), a = EDGE_PATH_2D[vein] as readonly Pt[] | undefined, b = EDGE_PATH_2D[shunt] as readonly Pt[] | undefined;
+  const e = dividedOf(shunt, vein), clearIds = e?.[3] ?? [shunt];
+  const v = NETWORK_BY_ID.get(vein), x = NETWORK_BY_ID.get(shunt), a0 = EDGE_PATH_2D[vein] as readonly Pt[] | undefined;
+  const a = a0 && e?.[2] === 1 ? [...a0].reverse() : a0;
+  const others = clearIds.map((id) => ({ v: NETWORK_BY_ID.get(id), c: EDGE_PATH_2D[id] as readonly Pt[] | undefined }));
   let out: Divide | null = null;
-  if (v && x && a && b) {
-    const vw = 2 * v.radius * UNITS_PER_SCENE, xw = 2 * x.radius * UNITS_PER_SCENE, len = lengthOf(a);
-    const need = (vw + xw) / 2 + 2 * WALL + 0.35 * vw;
-    const clear = Math.min(clearArc(a, b, need), vw * 4.8, len * 0.45);
+  if (v && x && a && others.every((o) => o.v && o.c)) {
+    const vw = 2 * v.radius * UNITS_PER_SCENE, len = lengthOf(a);
+    const clearOf = (o: (typeof others)[number]): number => clearArc(a, o.c!, (vw + 2 * o.v!.radius * UNITS_PER_SCENE) / 2 + 2 * WALL + 0.35 * vw);
+    const clear = Math.min(Math.max(...others.map(clearOf)), vw * 4.8, len * 0.45);
     const cut = Math.max(vw * 2.2 + 2 * WALL, clear);
     // the tie sits on the stump's straight wall, never on its round end (the end is a quarter circle over one radius from the cut, and the pinch is PINCH_W wide each side of the tie: the portal trunk's 0.6-of-its-length clamp put the tie 6.7 units past a 7.8 cap, so the pale
     // turns of the tie crossed the cap, 23 Nov): at least the cap, and the pinch's two widths, past the cut, and still inside the vein
@@ -60,15 +78,17 @@ export function divideOf(shunt: string, vein: string): Divide | null {
 /** A divided vein is built with rings this many times closer than the usual (shape.ts tubularOf): its round end is the quarter circle over one radius, and it takes its shape from the rings that lie in it, so it needs a dozen of them. The rings stay on the vein's own
  *  path: laying the stretch's rings over the cap along each ring's tangent put them off it on the portal trunk's bend, and the end came out a skewed spike. */
 export const DIVIDED_RING_K = 12;
-/** What the shader gets for one divided vein: the cut and the tie in units, the pinch share; `amount` is the shunt's drawing (0..1), `keepWhole` a side-to-side portocaval shunt. */
-export function stumpOf(shunt: string, vein: string, amount: number, keepWhole: boolean): [number, number, number] {
-  const d = divideOf(shunt, vein);
-  if (!d || keepWhole || !(amount > 0.001)) return [0, 0, 0];
+/** What the shader gets for one divided vein: the cut and the tie in units from the cut end, the pinch share and that end (0 the start, 1 the far end); `amount` is the shunt's drawing (0..1),
+ *  `keepWhole` a side-to-side portocaval shunt. */
+export function stumpOf(shunt: string, vein: string, amount: number, keepWhole: boolean): [number, number, number, 0 | 1] {
+  const d = divideOf(shunt, vein), end = cutEndOf(shunt, vein);
+  if (!d || keepWhole || !(amount > 0.001)) return [0, 0, 0, end];
   const k = amount * amount * (3 - 2 * amount);   // (the 2D easeInOut)
-  return [k * d.cut, d.tie, k];
+  return [k * d.cut, d.tie, k, end];
 }
 
-/** A stump that lies inside the tube's own stretch (27 Nov: "the proximal end of the splenic vein that is tied off ... not just disappear like this").
+/** A stump that lies inside the tube's own stretch (every length here from the cut end: for a vein cut at its far end the "far seam" is its START's, units from the far end) (27 Nov: "the
+ *  proximal end of the splenic vein that is tied off ... not just disappear like this").
  *  The cut and the tie come from the 2D figure's clearance, but the junction skin takes over the vein at its far seam
  *  (`seam`, units from the vein's start: skinCut.y times its length; Infinity when no skin does), and the tube is not drawn past it.
  *  On the placed arrangement the SV_MID stump's cut lay PAST that seam (cut 45.3, seam 43.1 of 63): the round end and the tie were

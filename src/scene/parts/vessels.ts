@@ -35,26 +35,28 @@ export const vesselsPart = scenePart<CelScene>()({
       if (o && o.setMateK(Math.max(...originsOf(v.id).map((c) => this.presence.solidAmountOf(c))), 1)) this.moving = true;
     }
   },
-  /** Whether the vein `shunt` divides is divided now (a drawn shunt, and not a side-to-side portocaval): the junction skin of that state is the one without the vein's start (skin/plain.ts `leave`). */
+  /** Whether a vein `shunt` divides is divided now (a drawn shunt, and not a side-to-side portocaval): the junction skin of that state is the one without the vein's cut end (skin/plain.ts
+   *  `leave`). One shunt may divide two veins
+   *  (the Warren shunt: the splenic vein and the coronary vein), each cut by the same drawing. */
   dividedNow(shunt: string): boolean {
-    const d = DIVIDED.find(([s]) => s === shunt);
-    if (!d) return false;
     const presence = this.presence as PresenceTracks | undefined;   // (the skins are first built in the constructor, before the presence tracks are: nothing is drawn yet)
     if (!presence) return false;
     const side = !!(this.src.shown() as { portocavalSide?: boolean } | null)?.portocavalSide;
-    return stumpOf(shunt, d[1], presence.amountOf(shunt), d[1] === PV_START && side)[2] > 0;
+    return DIVIDED.some(([s, vein]) => s === shunt && stumpOf(shunt, vein, presence.amountOf(shunt), vein === PV_START && side)[2] > 0);
   },
   syncStumps(): void {
     const side = !!(this.src.shown() as { portocavalSide?: boolean } | null)?.portocavalSide;
     for (const [shunt, vein] of DIVIDED) {
       const o = this.byEdge.get(vein) as VesselObject | undefined;
       if (!o) continue;
-      const [cut0, tie0, k] = stumpOf(shunt, vein, this.presence.amountOf(shunt), vein === PV_START && side);
-      // (the stump stays inside the tube's own stretch: the skin at the vein's far seam draws the rest, divide.ts fitStump)
-      const sc = o.toon.uniforms.skinCut!.value as { y: number }, len = o.toon.uniforms.len!.value as number;
+      const [cut0, tie0, k, end] = stumpOf(shunt, vein, this.presence.amountOf(shunt), vein === PV_START && side);
+      // (the stump stays inside the tube's own stretch: the skin at the vein's OTHER end draws the rest, divide.ts fitStump; lengths from the cut end, so a far-end cut reads the start's
+      // seam from the far end)
+      const sc = o.toon.uniforms.skinCut!.value as { x: number; y: number }, len = o.toon.uniforms.len!.value as number;
+      const seamU = end ? (sc.x >= 0 ? 1 - sc.x : 2) : sc.y;
       let cut = cut0, tie = tie0;
-      if (k > 0 && sc.y <= 1) { const f = fitStump(cut0 / k, tie0, sc.y * len * UNITS_PER_SCENE); cut = f[0] * k; tie = f[1]; }
-      if (o.setStump(cut, tie, k)) this.moving = true;
+      if (k > 0 && seamU <= 1) { const f = fitStump(cut0 / k, tie0, seamU * len * UNITS_PER_SCENE); cut = f[0] * k; tie = f[1]; }
+      if (o.setStump(cut, tie, k, end)) this.moving = true;
     }
     // the stitch rings at a surgical shunt's sewn ends: where the shunt is drawn at all (they ease with its drawing on, as the tube does)
     for (const id of SEWN_IDS) {

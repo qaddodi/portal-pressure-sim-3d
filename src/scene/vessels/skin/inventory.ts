@@ -170,8 +170,8 @@ export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state
     const sorted = ends.map((e, i) => ({ ...e, i })).sort((a, b) => b.v.radius - a.v.radius || a.i - b.i);
     // the permanent arms first, widest first (J is the widest's end), then the growing ones, widest first
     const arms: SkinArm[] = [...sorted.map((e) => armOf(e, false)), ...grow.map((e) => armOf(e, true))].map((a) => {
-      // a divided vein's START ends at the node where its shunt lands: that arm leaves the skin while the shunt is in (types.ts `leaves`)
-      const d = a.grow || a.end !== 0 ? undefined : DIVIDED.find(([sh, vein]) => vein === a.vesselId && grow.some((g) => g.v.id === sh));
+      // a divided vein's CUT END (its start where its shunt lands, or the coronary vein's far end at the portal trunk): that arm leaves the skin while the vein is divided (types.ts `leaves`)
+      const d = a.grow ? undefined : DIVIDED.find(([, vein, end]) => vein === a.vesselId && end === a.end);
       return d ? { ...a, leaves: d[0] } : a;
     });
     const widest = sorted[0]!;
