@@ -1,7 +1,7 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
-import { NODES, EDGES, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf } from './topology.js';
+import { NODES, EDGES, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt } from './topology.js';
 import {
   clamp, tubeResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
@@ -13,7 +13,7 @@ import { stentParts, geomOf, geomDefault, kindOf, benchFlow, BENCH_DP, endSiteOf
 import { stentStillHeld } from './flow-cuts.js';
 import { LYMPH, tissueP, sinusoidPull, hepLymphOf } from './lymph.js';
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
-import { hvBlocked } from './pressure-cuts.js';
+import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
 
 const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
@@ -1223,7 +1223,7 @@ export class Engine {
     } else if (p.bleeding) {
       for (const site of ['VAR', 'GV']) {
         const x = this.varix(site).ratio;
-        if (x <= 1) continue;
+        if (x <= 1 || this.shuntProtects(site)) continue;
         if (p.deterministicRupture) { this.rupture(site, 0.6); break; }
         const hDay = ruptureHazardPerDay(x);
         if (this.rng() < hDay * dt / 86400) { this.rupture(site, 0.4 + 0.5 * this.rng()); break; }
@@ -1362,11 +1362,31 @@ export class Engine {
     return out;
   }
 
+  /** Whether a stent or a total shunt holds the portal pressure gradient at the post-TIPS target, so that no varix ruptures whatever its wall
+   *  (Mohammad's ruling, 5 Dec 2026, "protect at target"; engine review F-12a). The varix wall shrinks over days to weeks after a TIPS
+   *  (VARIX.tauFall), so read alone it kept the pre-TIPS radius and tore at once in decompensated cirrhosis for every stent from 6 to 12 mm, PPG
+   *  7 to 11; in patients no one rebled with the PPG under 12 after a TIPS (Casado 1998, 25 of 25 rebleeders over 12; García-Pagán 2010, 1 of 32
+   *  in a year). The rule reads the PPG (portal vein less the IVC) as the tile shows it, over the breath and beat (Pf: the instant's swings
+   *  past 12 with every beat at a mean of 10.6), against PSG_TARGET by the tile's own rule (psgSev: 'ok' under 12), and only
+   *  with a shunt in that the HVPG cannot be read beside (topology.js PSG_SHUNTS: TIPS, DIPS, portocaval, mesocaval, stent-tool stents into a
+   *  hepatic vein or the cava). A stent that narrows or closes lets the PPG climb past the target and the wall decides again; without a stent
+   *  the wall alone decides, as before (his ruling Q3). Both the stochastic hazard and deterministicRupture read it.
+   *  A distal splenorenal (Warren) shunt protects as well, once it is in (Mohammad, 5 Dec 2026: "the procedure also ties off the coronary vein and so
+   *  it protects"): it leaves the portal pressure high on purpose, so no PPG judges it. The esophageal varices lose their feeder with the coronary vein's
+   *  tie (varixCut), which holds even if the shunt clots; the gastric fundus drains through the short gastric veins into the shunt, so the gastric varices
+   *  are protected only while the shunt is open. */
+  shuntProtects(site = 'VAR', P = this.Pf || this.P) {
+    const p = this.params;
+    if (p.dsrs && (this._open?.dsrs ?? 1) >= 1 && (site === 'VAR' || this.occlusion('S_DSR') < 0.995)) return true;
+    if (!hvpgBesideShunt(p)) return false;
+    return psgSev(P[this.ni.CONF] - P[this.ni.IVCS]) === 'ok';
+  }
+
   rollRupture(days, out) {
     if (!this.params.bleeding || this.bleed.active) return;
     for (const site of ['VAR', 'GV']) {
       const x = this.varix(site).ratio;
-      if (x <= 1) continue;
+      if (x <= 1 || this.shuntProtects(site)) continue;
       const hDay = this.params.deterministicRupture ? Infinity : ruptureHazardPerDay(x);
       if (this.rng() < 1 - Math.exp(-hDay * days)) { this.rupture(site, 0.4 + 0.5 * this.rng()); out.ruptured = true; break; }
     }
