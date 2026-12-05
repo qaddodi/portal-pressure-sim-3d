@@ -25,11 +25,13 @@ Pictures and the script that drew them: project files `mocks/stain-switcher/` (s
 - The dive from the Anatomy into the Lobule: the room now settles with the place (`rig.ts` diveRoomMove, for dives from or to the body), so a lobule room that sits differently from the Anatomy's (the pill moved it 21 px)
   no longer makes the lobule overshoot and creep back.
 
-- The wait (his ask, 4 Dec 2026, 11:16 AM ET: "can we add a little loading thing on the stain pill selected one while it's loading? cuz it switches but nothing changes for a bit"; changed 5 Dec 2026:
-  "the loading for every stain while it loads instead of being in the pill, make it similar to the loading lobule pill"): the first build put a wait ring round the chosen drop. It is gone; the pill carries
-  no wait of its own. While the figure waits for a stain's tissue plate (`stain-wait.ts`, written by `lobule3d.ts` stepStain: a stain asked that nothing on screen shows yet) the app's one wait cue shows
-  it (`wait-cue.ts`, the "Preparing the lobule…" note): "Preparing the H&E stain…", "…the trichrome stain…", "…the reticulin stain…". It is the same component, look and timing as every other wait
-  (nothing for the first 300 ms, so a quick stain shows nothing; eased in and out over the figure). `setStainWaiting` is the one place that begins and ends it. Gross never waits. `tests/stain-wait.test.ts`.
+- 5 Dec 2026: the ring was tried as the app's one wait note ("Preparing the H&E stain…", the lobule's own) instead, then he moved it back (11:25 UTC: "can you move the loading back to the pill ... like at the selector level"):
+  the ring on the chosen drop is the stain's loading again, and the centred note is gone. Root cause found meanwhile: the wait is written only by `stepStain`, which does not run while the Lobule is not drawn, so a wait
+  left standing when the camera left (a stain asked, the plate not yet in) was never cleared; it showed as the note over the Anatomy. The Lobule now clears it whenever it is not shown (`lobule3d.ts` update).
+- The wait ring (his ask, 4 Dec 2026, 11:16 AM ET: "can we add a little loading thing on the stain pill selected one while it's loading? cuz it switches but nothing changes for a bit"; builder's pick of look,
+  not yet seen): the chosen drop wears the app's own wait ring (the spinner of the wait cue and the cards, 1.5 px, turning once in 1.1 s) round it, in the button's padding and out of the flow, so the pill never changes
+  size. Only while the figure waits for that stain's tissue plate (`stain-wait.ts`, written by `lobule3d.ts` stepStain: a stain asked that nothing on screen shows yet). It fades in 0.15 s after the wait starts (a quick
+  stain shows nothing) and fades out as the figure starts to change; the turn pauses as it fades. Reduce Motion: the ring breathes instead of turning (the app's own `pz-spin` rule). Gross never waits. `tests/stain-wait.test.ts`.
 
 - Speed (5 Dec 2026, "why do the stains take a long time to load?"; his Mac Safari ?perf at 53f37c43: picture ready at about 230 ms, fade at about 1150 ms): three roots. (1) The plate's key carried a `|s<stain>`
   suffix that was gone once the strands had changed, so after every switch the same tissue picture was painted, sent and faded a second time (and paint-ahead, which waits for key = goal, never ran); the key now

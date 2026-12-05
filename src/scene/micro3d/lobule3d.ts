@@ -551,6 +551,9 @@ export class Lobule3D {
     const hide = on && under >= 1 && f.isVisible;
     if (hide !== this.hidLobule) { this.hidLobule = hide; f.group.visible = !hide && f.isVisible; }
     // (unseen, a lens change is not faded: the lobule comes back in the lens on now, as the sinusoid does)
+    // (nothing is waited for while the Lobule is not drawn: stepStain, the one writer of the wait, does not run then, so a wait left standing
+    //  when the camera left (a stain asked, the plate not yet in) was never cleared and showed again, 5 Dec: a "Preparing the H&E stain" note over the Anatomy)
+    if (hide || !shown) setStainWaiting(null);
     if (hide || !shown) { this.inkLens = null; this.awayFromView(); return changed; }
     if (this.awayTimer) { clock.cancel(this.awayTimer); this.awayTimer = null; }
     const look = f.look, c = f.cur;
