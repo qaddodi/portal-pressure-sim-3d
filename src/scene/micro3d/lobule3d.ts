@@ -37,6 +37,9 @@ import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
+import { StainAhead, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
+import { beginSwitch, markSwitch, noteAhead } from '../lobule/stain-timing.ts';
+import { deviceClass, isPhone } from '../../ui/layout/device.ts';
 import type { StrandDetail } from '../lobule/strand-detail-layer.ts';
 import type { DetailTissue } from '../lobule/strand-detail-worker.ts';
 import type { Camera } from 'three';
@@ -152,6 +155,8 @@ const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.rou
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
+/** How long the Lobule must rest before the other stains are painted ahead, and between one and the next (page ms). */
+const AHEAD_AFTER_MS = 1500;
 /** The reticulin line's thickening with the sinusoids' fibrosis (not a stain change: it keeps the time it always had, 600 ms). */
 const RET_WIDTH_MS = 600;
 /** How long the lobule must be out of sight before its rasters are let go (ms of page time): long enough that a talk's next slide on it finds them still there. */
@@ -237,6 +242,11 @@ export class Lobule3D {
   private texFront: Texture | null = null;
   private texSpare: Texture | null = null;
   private askedKey = '';
+  /** The other stains' pictures painted ahead in the worker while the Lobule rests (stain-ahead.ts), and the timer that asks for the next. */
+  private readonly ahead = new StainAhead();
+  private aheadTimer: ReturnType<typeof clock.after> | null = null;
+  /** The stain asked for the last time one was timed for ?perf (stain-timing.ts). */
+  private timedGoal: StainKind | null = null;
   private readonly plateQ = plateQuantizer();
   private plateReady: {
     key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue;
@@ -960,6 +970,8 @@ export class Lobule3D {
     // (what the screen shows: the strands laid now, crossing to the plate fading in when that plate brings another stain's)
     const rd = this.plateReady, crossing = !!rd && this.crossing, to = crossing ? rd.strandStain : this.strandStain;
     const w = stainWeights(this.strandStain, to, crossing ? (u.mixB!.value as number) : 0);
+    // (?perf times each switch from the click: stain-timing.ts)
+    if (!unseen && goal !== this.timedGoal) { this.timedGoal = goal; if (goal) beginSwitch(goal); }
     // (the stain pill's wait mark: a stain asked that nothing on screen shows yet, stain-wait.ts)
     setStainWaiting(stainWaiting(goal, this.strandStain, crossing ? to : null, unseen));
     u.uTri!.value = e; u.uStainRet!.value = w.reticulin; u.uStainTri!.value = w.trichrome;
@@ -1034,17 +1046,63 @@ export class Lobule3D {
     this.askedKey = key;
     const look = f.look;
     // (the strands are painted for a look, and again when the stain's half changes; their times once)
-    const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes;
-    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines: !this.lines }, (bmp, extra?: PlateExtra) => {
+    const strands = !this.strNow || this.strLook !== look || strandWant !== this.strandStain, times = !this.strTimes, lines = !this.lines;
+    markSwitch('asked');
+    // (a stain painted ahead while the Lobule rested is laid in as if the worker had just answered; a picture painted for another state is closed)
+    const base = aheadBase(plateKey(s, look), zones);
+    this.ahead.dropStale(base);
+    const kept = stain && !times && !lines ? this.ahead.take(aheadKey(base, zones, stain, strandWant)) : null;
+    if (kept && !(strands && !kept.strands)) {
+      if (!strands) kept.strands?.close();
+      this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null }; this.crossT = 0;
+      markSwitch('painted', true);
+      return;
+    }
+    if (kept) { kept.bmp.close(); kept.strands?.close(); }
+    this.plates.ask({ look, s: quant(s), zones, stain, strands, strandStain: strandWant, skip: 2, cvR: DISC_R.cv, times, lines }, (bmp, extra?: PlateExtra) => {
       if (extra?.lines) this.installLines(extra.lines);
       const first = !this.plateWas;
       // (no worker after all: the next step paints here)
       if (!bmp) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); this.askedKey = ''; if (first) this.onPlateIn?.(); return; }
       // (the times are painted once: a plate no longer wanted still lays them, as before)
       if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
+      markSwitch('painted');
       this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null }; this.crossT = 0;
       if (first) this.onPlateIn?.();
     });
+  }
+  /** Asks for the next stain to be painted ahead a moment after the Lobule is at rest (a timer holds no frames); each answer asks for the one after. */
+  private scheduleAhead(): void {
+    if (this.aheadTimer !== null || this.disposed || !this.plates.available) return;
+    this.aheadTimer = clock.after(() => { this.aheadTimer = null; this.paintAhead(); }, AHEAD_AFTER_MS, 'stain-ahead');
+  }
+  /** Paints one more stain ahead, in the worker, when nothing else wants it: the Lobule is on screen and still, its plate and times and lines are in, nothing is on its way, and the
+   *  model has not moved (a stale picture is never kept). A phone keeps two, anything else all three (aheadCap). */
+  private paintAhead(): void {
+    if (this.disposed || !this.group.visible || !this.plateWas || this.marksKey === '' || this.plateReady || this.crossing || !this.strTimes || !this.lines || this.plates.aheadBusy) return;
+    if (this.askedKey !== '' && this.askedKey !== this.marksKey) return;
+    if (clock.moving > 0) { this.scheduleAhead(); return; }
+    const g = this.plateGoal();
+    if (g.key !== this.marksKey) return;
+    const look = this.flat.look, base = aheadBase(plateKey(g.s, look), g.zones);
+    this.ahead.dropStale(base);
+    const cap = aheadCap(isPhone(deviceClass(innerWidth, innerHeight)), (navigator as { deviceMemory?: number }).deviceMemory);
+    const want = stainsAhead(g.stain, cap).find((x) => !this.ahead.has(aheadKey(base, g.zones, x, x)));
+    if (!want) return;
+    // (the strands' stain half is painted too unless the strands on screen already wear this stain)
+    const strands = !(this.strNow && this.strLook === look && this.strandStain === want), t0 = clock.now();
+    const started = this.plates.prefetch({ look, s: quant(g.s), zones: g.zones, stain: want, strands, strandStain: want, skip: 2, cvR: DISC_R.cv }, (bmp, extra?: PlateExtra) => {
+      if (!bmp) { extra?.strands?.close(); return; }
+      const ms = clock.now() - t0;
+      noteAhead(want, ms, !!extra?.strands);
+      // (the state moved on while it was painted: it is of no use)
+      const cur = this.plateGoal();
+      if (this.disposed || aheadBase(plateKey(cur.s, look), cur.zones) !== base) { bmp.close(); extra?.strands?.close(); return; }
+      this.ahead.put({ key: aheadKey(base, g.zones, want, want), stain: want, bmp, strands: extra?.strands ?? null, ms });
+      this.scheduleAhead();
+    });
+    // (not started: the worker is busy with an earlier one or has none; the answer, or the next rest, asks again)
+    void started;
   }
   /**
    * The first plate is asked of the worker as soon as the views are built and snapped to the model, not at the end of the priming.
@@ -1087,6 +1145,7 @@ export class Lobule3D {
         if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
         const t = this.texSpare = rd.tex.plate;
         this.marksMat.uniforms.mapB!.value = t; this.crossing = true;
+        markSwitch('fading');
         if (rd.tex.strands) {
           const st = rd.tex.strands;
           // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
@@ -1115,12 +1174,15 @@ export class Lobule3D {
         this.strLook = rd.look;
         this.syncColl();
         this.marksKey = rd.key; this.plateWas = true; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
+        markSwitch('done');
         return key !== rd.key;   // (the goal moved on while it faded in: the next plate is asked next frame)
       }
       return true;
     }
     if (key !== this.marksKey && this.askedKey === key) return true;   // (the worker is painting)
     if (this.marksFade < 1) { this.marksFade = unseen ? 1 : Math.min(1, this.marksFade + dt / (MARKS_DIP_MS * 2)); this.marksMat.uniforms.opacity!.value = this.marksFade; return this.marksFade < 1; }
+    // (at rest: the other stains are painted ahead, stain-ahead.ts)
+    this.scheduleAhead();
     return false;
   }
   /** The lobule is out of sight: once it has been for LOBULE_RELEASE_MS its rasters are let go (GFX-04). Idle timers hold no frames, so a view left standing still releases too. */
@@ -1134,6 +1196,8 @@ export class Lobule3D {
     if (!this.plates.available || this.group.visible) return;
     const u = this.marksMat.uniforms;
     this.askedKey = '';
+    // (the stains painted ahead go with the rest: about 50 MB each held)
+    this.ahead.clear(); if (this.aheadTimer !== null) { clock.cancel(this.aheadTimer); this.aheadTimer = null; }
     const rd = this.plateReady;
     // (a plate still being sent ahead: its textures, never shown, go with it)
     if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
@@ -1577,6 +1641,7 @@ export class Lobule3D {
     this.hep?.dispose();
     this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);
+    this.ahead.clear(); if (this.aheadTimer !== null) clock.cancel(this.aheadTimer);
     this.plateReady?.bmp.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
   }
 }

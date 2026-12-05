@@ -22,7 +22,9 @@ const glLine = (g: unknown): string => {
 };
 
 export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean };
-  figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest }): string {
+  figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest;
+  /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
+  stains?: readonly string[] }): string {
   const lines = [
     `Portal Pressure 3D ?perf · ${ctx.hash}`,
     ...(ctx.shaders ? [`!! ${ctx.shaders} (the device's driver refused a program; those parts are drawn plain; open ?gl for the log)`] : []),
@@ -47,6 +49,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top} · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${glLine(f.gl)}`);
   }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
+  if (ctx.stains?.length) lines.push(...ctx.stains);
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }
   return lines.join('\n');
 }

@@ -13,6 +13,8 @@ export class PlateClient {
   private dead = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
   private id = 0;
   private pending: { id: number; done: Done } | null = null;
+  /** The one painting ahead (prefetch): its own place, so a stain asked for meanwhile is not taken for it, and its answer is kept, never dropped. */
+  private ahead: { id: number; done: Done } | null = null;
   get available(): boolean { return !this.dead; }
   ask(a: PlateAskIn, done: Done): void {
     if (this.dead) { done(null); return; }
@@ -20,18 +22,30 @@ export class PlateClient {
       if (!this.w) {
         this.w = new Worker(new URL('./plate-worker.ts', import.meta.url), { type: 'module' });
         this.w.onmessage = (e: MessageEvent<{ id: number; bmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers; error?: string }>) => {
-          const p = this.pending;
+          const a = this.ahead, p = a && e.data.id === a.id ? a : this.pending;
           if (!p || e.data.id !== p.id) { e.data.bmp?.close(); e.data.sbmp?.close(); e.data.stbmp?.close(); return; }
-          this.pending = null;
+          if (p === a) this.ahead = null; else this.pending = null;
           const d = e.data;
           const extra: PlateExtra = { ...(d.sbmp ? { strands: d.sbmp } : {}), ...(d.stbmp ? { strandTimes: d.stbmp } : {}), ...(d.lines ? { lines: d.lines } : {}) };
           if (d.bmp) p.done(d.bmp, extra); else { this.dead = true; p.done(null); }
         };
-        this.w.onerror = () => { this.dead = true; const p = this.pending; this.pending = null; p?.done(null); };
+        this.w.onerror = () => { this.dead = true; const p = this.pending, b = this.ahead; this.pending = this.ahead = null; p?.done(null); b?.done(null); };
       }
       this.pending = { id: ++this.id, done };
       this.w.postMessage({ ...a, id: this.id });
     } catch { this.dead = true; this.pending = null; done(null); }
   }
-  dispose(): void { this.w?.terminate(); this.w = null; this.pending = null; }
+  /** Paints a state ahead, in the background (stain-ahead.ts): one at a time (false when one is still on its way), answered like `ask` but never dropped for a newer ask. */
+  prefetch(a: PlateAskIn, done: Done): boolean {
+    if (this.dead || this.ahead) return false;
+    try {
+      // (the worker is made by the first ask: nothing is painted ahead before the first plate)
+      if (!this.w) return false;
+      this.ahead = { id: ++this.id, done };
+      this.w.postMessage({ ...a, id: this.id });
+      return true;
+    } catch { this.ahead = null; return false; }
+  }
+  get aheadBusy(): boolean { return this.ahead !== null; }
+  dispose(): void { this.w?.terminate(); this.w = null; this.pending = null; this.ahead = null; }
 }
