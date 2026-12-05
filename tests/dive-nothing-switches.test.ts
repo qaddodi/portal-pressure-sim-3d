@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Vector3, type Object3D } from 'three';
 import { FIGURE_FRONT_Z } from '../src/scene/parts/shared.ts';
+import { budgets } from './budgets.ts';
 
 type Scene = {
   resize(w: number, h: number): void; setView(v: string, now: number): void; goTo(shot: unknown, room: unknown, now: number, ms?: number): void; update(now: number): boolean;
@@ -28,7 +29,7 @@ type Scene = {
 };
 const FRAME = 1000 / 60;
 /** The biggest step a frame of anything the move fades (a share 0..1): about 6 frames for the whole way at the steepest, never one. */
-const MAX_STEP = 0.2;
+const MAX_STEP = budgets(import.meta.url).MAX_STEP;
 
 interface Frame { veil: number; see: number; ground: number; detail: number; dive: boolean; body: number; camZ: number }
 const read = (s: Scene): Frame => {

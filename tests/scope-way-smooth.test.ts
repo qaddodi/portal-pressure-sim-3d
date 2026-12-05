@@ -7,14 +7,17 @@ import { readFileSync } from 'node:fs';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { scopeWay, glueScopeWay, scopeZ, wayShift } from '../src/scene/devices/probes/scope.ts';
 import { x3, y3 } from '../src/scene/frame2d.ts';
+import { budgets } from './budgets.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
 
 /** The most the way may turn between one sample and the next (degrees; samples are 0.004 apart) and the tightest bend radius it may have (scene units; the old way turned 15 degrees in one step, radius 0.015). */
-const MAX_TURN_DEG = 2.5, MIN_RADIUS = 0.09;
+const MAX_TURN_DEG = budgets(import.meta.url).MAX_TURN_DEG;
+const MIN_RADIUS = 0.09;
 /** The whole way is allowed a little more below the oesophagus: the cardia and the stomach turn for real (the 2D way's own Gaussian-eased bend, unchanged), which the upper oesophagus never does. */
-const MAX_TURN_ALL = 3, MIN_RADIUS_ALL = 0.09;
+const MAX_TURN_ALL = budgets(import.meta.url).MAX_TURN_ALL;
+const MIN_RADIUS_ALL = 0.09;
 const UPPER_Y = 1.45;   // (the upper oesophagus: from the lead-in down to here, above the cardia's own bend)
 
 for (const [name, way] of [['the echoendoscope\'s way', () => scopeWay()], ['the glue slide\'s way', () => glueScopeWay()]] as const) {

@@ -171,6 +171,7 @@ test('a straight switch keeps the stain on every frame, and every part lands on 
 // ---- every pair of stains, Gross included, crosses smoothly in the lobule and its neighbours (Mohammad, 1 Dec 4:11 PM: "going from trichrome to H&E the background lobules are not
 //      transitioning gracefully") ----
 import { NeighbourField } from '../src/scene/lobule/field.ts';
+import { budgets } from './budgets.ts';
 
 const fakeCanvas = (w: number, h: number): HTMLCanvasElement => {
   const store: Record<string, unknown> = { canvas: { width: w, height: h }, getImageData: (_x: number, _y: number, W: number, H: number) => ({ data: new Uint8ClampedArray(W * H * 4), width: W, height: H }) };
@@ -190,7 +191,8 @@ test('H&E: eosin pink cells and paler pink collagen, haematoxylin nuclei; the ve
 
 test('the neighbours\' tile crosses smoothly between every pair of picks: never a step of more than an eased frame, and it ends on the new pick\'s tile', () => {
   // (frames of 16 ms, a 60 Hz screen's: the stain crosses over the pill highlight's 240 ms, so a coarser frame is a coarser step, not a rougher curve)
-  const dk = 16 / TRI_EASE_MS, MAX = 0.14;
+  const dk = 16 / TRI_EASE_MS;
+  const TILE_STEP_MAX = budgets(import.meta.url).TILE_STEP_MAX;
   for (const a of PICKS) for (const b of PICKS) {
     if (a === b) continue;
     const f = new NeighbourField(fakeCanvas), u = (f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
@@ -214,7 +216,7 @@ test('the neighbours\' tile crosses smoothly between every pair of picks: never 
       const w = stainWeights(strands, crossing ? b! : strands, crossing ? triEase(p) : 0);
       f.want('dark', fs, b); f.setStain(triEase(s.k), w);
       const now = show();
-      assert.ok(now.every((v, j) => Math.abs(v - last[j]!) <= MAX), `${name(a)} to ${name(b)}, frame ${i}: the tile jumped ${last} to ${now}`);
+      assert.ok(now.every((v, j) => Math.abs(v - last[j]!) <= TILE_STEP_MAX), `${name(a)} to ${name(b)}, frame ${i}: the tile jumped ${last} to ${now}`);
       last = now;
     }
     assert.equal(u.uXf!.value, 0, `${name(a)} to ${name(b)}: the old tile has gone`);

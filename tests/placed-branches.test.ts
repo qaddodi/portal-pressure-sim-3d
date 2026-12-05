@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { budgets } from './budgets.ts';
 
 const { PLACED_SPLIT, PLACED_EDGE_3D } = await import('../src/scene/anatomy/placed-network.ts');
 const { PLACED_COURSES } = await import('../src/scene/anatomy/placement.generated.ts');
@@ -43,9 +44,10 @@ function insideLiver(p: V): boolean {
 /** The least the anterior tip is in front of the split, and the posterior tip behind it. */
 const DEPTH_APART = 0.05;
 /** The front-view angle between the two right portal branches over their first stretch: a Y, never a T. */
-const Y_MIN = 30, Y_MAX = 75, FIRST = 0.05;
+const Y_MIN = 30, FIRST = 0.05;
+const Y_MAX = budgets(import.meta.url).Y_MAX;
 /** The most any point of a right hepatic branch may be above its split. */
-const RISE_MAX = 0.01;
+const RISE_MAX = budgets(import.meta.url).RISE_MAX;
 /** The least the posterior right portal branch ends below its split (down toward segments 6 and 7). */
 const POST_DROP = 0.04;
 

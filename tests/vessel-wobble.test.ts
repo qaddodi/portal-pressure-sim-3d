@@ -11,15 +11,16 @@ import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { slicesFor } from '../src/scene/circuit/geometry.ts';
 import { meanderWanted, hostsLanding, calibreOf, MEANDER_KEPT } from '../scripts/meander-rule.mjs';
 import { EDGES, dMinOf } from '../src/engine/hales/portal/topology.js';
+import { budgets } from './budgets.ts';
 
 /** The pieces of the cava column the owner looked at (the right atrium's IVC, SVC and the stretch above it), that must run straight and meet at one width. */
 const COLUMN = ['IVCS_RA', 'SVC_RA_1', 'SVC_RA', 'V_UP'] as const;
 /** How far a calm trunk's wall may stray from its own chord, in its radii. */
-const LATERAL_MAX_R = 0.15;
+const LATERAL_MAX_R = budgets(import.meta.url).LATERAL_MAX_R;
 /** The most one ring's chord may turn from the next (degrees): a wall that steps turns by more, a wave of 0.3 radii over 20 radii turns by about 3. */
-const TURN_MAX_DEG = 1.5;
+const TURN_MAX_DEG = budgets(import.meta.url).TURN_MAX_DEG;
 /** The most the tube's radius may change from one ring to the next (share of its radius): a step in width. */
-const RADIUS_STEP_MAX = 0.04;
+const RADIUS_STEP_MAX = budgets(import.meta.url).RADIUS_STEP_MAX;
 
 setSmoothJoins(true);
 // (the tube is built with the rings the app builds it with, scene.ts reshape: tubularOf(def, slicesFor(id)); built with the 2D rule's count alone it had 16 rings where the app has 21, and the cava's run-on taper to the atrium

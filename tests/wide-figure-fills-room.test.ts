@@ -14,6 +14,7 @@ import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { FOV, SHOTS, halfFor, type Shot } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, fitDistance, glassRoom, subjectBox, FILL, type Room } from '../src/scene/camera/room.ts';
 import { planLayout, figureAspect, type Need } from '../src/ui/layout/plan.ts';
+import { budgets } from './budgets.ts';
 
 const Z = { top: 0, right: 0, bottom: 0, left: 0 };
 const WIDE = [
@@ -31,7 +32,7 @@ const PHONES = [
 /** The lens key's reach left of the pill (the widest key, "Pressure mmHg 0 to 30", about 270 px; none). */
 const REACHES = [0, 270];
 /** The most a station under the pill may take off the subject's size against the whole room's fit (the nudge pans first; measured 4 Dec, see the test's message). */
-const GLASS_SHRINK_MAX = 0.1;
+const GLASS_SHRINK_MAX = budgets(import.meta.url).GLASS_SHRINK_MAX;
 const GAP = 16;
 
 const views: { at: string; view: string; shot: Shot; data: boolean }[] = [];

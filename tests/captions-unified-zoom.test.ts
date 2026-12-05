@@ -11,10 +11,11 @@ import { buildLobuleCaptions } from '../src/scene/lobule/captions.ts';
 import { STAY, solve, type Placement } from '../src/scene/labels/solver.ts';
 import { CaptionRide, type CaptionDraw, type Spot } from '../src/scene/labels/ride.ts';
 import { FADE } from '../src/scene/labels/alpha.ts';
+import { budgetTable } from './budgets.ts';
 
 const net = buildLobule();
 const SIZES: [string, number, number][] = [['iPhone 375', 375, 667], ['iPhone 393', 393, 852], ['iPhone landscape', 852, 393], ['iPad portrait', 820, 1180], ['iPad landscape', 1180, 820], ['Mac', 1440, 900], ['Mac capture', 2000, 1125]];
-const LEAD_MAX: Record<string, number> = { cv: 110, sin: 110 };
+const LEAD_MAX = budgetTable(import.meta.url, 'LEAD_MAX');
 /** A camera path: zoom (1 = the plate's framing) and pan (px), frame by frame, with a rest after each move. */
 const MOVES: { k: number; x: number; y: number }[] = [{ k: 1.6, x: 0, y: 0 }, { k: 2.6, x: 60, y: -40 }, { k: 2.6, x: -140, y: 30 }, { k: 1.25, x: 0, y: 0 }, { k: 0.8, x: 30, y: 10 }];
 const FRAME = 16;
@@ -64,7 +65,7 @@ function checkRest(g: ReturnType<typeof run>, tag: string) {
     assert.ok(Math.abs(d.ax - p.ax) < 0.01 && Math.abs(d.ay - p.ay) < 0.01 && Math.abs(d.p.dx - p.p.dx) <= FADE.movePx + 0.01 && Math.abs(d.p.dy - p.p.dy) <= FADE.movePx + 0.01, `${tag}: ${d.id} drawn where it was not placed`);   // (a step of FADE.movePx or less is no move: fade.ts samePlace)
     const bx1 = d.bx + d.p.w, by1 = d.by + d.p.h;
     const gap = Math.hypot(Math.max(d.bx - d.ax, 0, d.ax - bx1), Math.max(d.by - d.ay, 0, d.ay - by1));
-    assert.ok(gap <= (LEAD_MAX[d.id] ?? 140) + 40, `${tag}: ${d.id} stands ${Math.round(gap)} px from its dot`);
+    assert.ok(gap <= (LEAD_MAX[d.id] ?? LEAD_MAX.default!) + 40, `${tag}: ${d.id} stands ${Math.round(gap)} px from its dot`);
     assert.ok(d.bx >= g.vw.x0 - 0.5 && d.by >= g.vw.y0 - 0.5 && bx1 <= g.vw.x1 + 0.5 && by1 <= g.vw.y1 + 0.5, `${tag}: ${d.id} clipped by the view`);
   }
   for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {

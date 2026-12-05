@@ -3,6 +3,7 @@
 // than the merge angle the skin welds as one vessel (60 degrees, MERGE_MAX in placed-network.ts); the trunk is 2 to 3.5 radii long.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { budgets } from './budgets.ts';
 
 const { PLACED_EDGE_3D, PLACED_HV_TRUNK, FAIR_TURN } = await import('../src/scene/anatomy/placed-network.ts');
 
@@ -19,7 +20,7 @@ function worstTurn(c: readonly V[], step = 0.01): number {
   for (let d = step; d < L - step; d += 0.002) worst = Math.max(worst, ang(sub(at(d), at(d - step)), sub(at(d + step), at(d))));
   return worst;
 }
-const MERGE_MAX_DEG = 60;
+const MERGE_MAX_DEG = budgets(import.meta.url).MERGE_MAX_DEG;
 
 for (const id of ['RHV_IVC', 'MHV_IVC', 'LHV_IVC']) {
   test(`${id}: no kink into its mouth (turns at most ${FAIR_TURN} degrees per 0.01 of arc)`, () => {

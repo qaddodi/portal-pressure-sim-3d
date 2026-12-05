@@ -9,6 +9,7 @@ import { collateralOpen } from '../src/scene/vessels/network.ts';
 import { gateSkins } from './skin-gate-lib.ts';
 import { closeCamera, rasterLive, swellOf } from './skin-live-lib.ts';
 import { skinKeysWithArm } from './skin-names-lib.ts';
+import { budgets } from './budgets.ts';
 
 /** The lower cava's wall skin: the skin the portocaval shunt and the lumbar vein both land on, found by its arms (it is the cluster of the table's take-offs along the cava, keyed by their nodes: never typed here). */
 const cavaWall = <T extends { node: string; mesh: Parameters<typeof skinKeysWithArm>[0][number]['mesh'] }>(skins: readonly T[]): T => {
@@ -21,7 +22,7 @@ const SCREEN = { w: 393, h: 852, dpr: 2, pxPerUnit: 500 } as const;
  *  sooner and these bites are fewer, so they ask for the ramp they bite on. */
 const OLD_RAMP = [0.25, 1] as const;
 /** The skin's pixels the live union calls vessel and no fragment is kept at, past what the skin has with every arm there (a sliver of the mesh's outer edge, by design). */
-const EXTRA_HOLE_MAX = 0.02;
+const EXTRA_HOLE_MAX = budgets(import.meta.url).EXTRA_HOLE_MAX;
 
 async function frameOf(preset: string): Promise<{ D: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> }> {
   const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));

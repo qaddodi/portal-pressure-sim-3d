@@ -9,6 +9,7 @@ import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts
 import { SkinSet, type SkinAnswer, type SkinAsk, type SkinDraw } from '../src/scene/vessels/skin/skin-set.ts';
 import { REST, type ShapeState } from '../src/scene/vessels/shape.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
+import { budgets } from './budgets.ts';
 
 class Rec implements SkinDraw {
   readonly object = { name: 'rec' } as unknown as Object3D;
@@ -18,7 +19,7 @@ class Rec implements SkinDraw {
 }
 
 /** The frame's budget for the skins' step on the page's thread (ms, node): what is left of a 16 ms frame on the iPhone Pro Max with the rest of the frame's work. */
-const STEP_BUDGET_MS = 6;
+const STEP_BUDGET_MS = budgets(import.meta.url).STEP_BUDGET_MS;
 
 function rig(withAside: boolean) {
   const was = smoothJoinsOn(); setSmoothJoins(true);

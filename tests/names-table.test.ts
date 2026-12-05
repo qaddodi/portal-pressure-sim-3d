@@ -10,6 +10,7 @@ import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { causeNames, defineFirst, leaves, wordRe } from './names-rules.mjs';
 import { loadSource } from '../src/decks/source.ts';
+import { budgetTable } from './budgets.ts';
 
 type Deck = { id: string; slides: Record<string, unknown>[] };
 const decks: Deck[] = [];
@@ -71,7 +72,7 @@ const WORDS: Record<string, RegExp> = {
   WHVP: /wedged hepatic venous pressure|wedged pressure/i, FHVP: /free hepatic venous pressure|free pressure/i, SAAG: /serum.{0,3}ascites albumin gradient/i,
   CSPH: /clinically significant portal hypertension/i, TIPS: /transjugular intrahepatic portosystemic shunt/i, PSVD: /porto-?sinusoidal vascular disorder/i, LSM: /liver stiffness measurement/i,
 };
-const LATE_BASELINE: Record<string, number> = { PV: 0, RHV: 0, IVC: 15, RA: 0, HVPG: 33, PPG: 20, WHVP: 9, FHVP: 6, SAAG: 3, CSPH: 17, TIPS: 27, PSVD: 1, LSM: 10 };
+const LATE_BASELINE = budgetTable(import.meta.url, 'LATE_BASELINE');
 test('abbreviations used before any words for them: the count of talks per abbreviation only falls', () => {
   const late: Record<string, number> = {};
   for (const a of Object.keys(WORDS)) late[a] = 0;

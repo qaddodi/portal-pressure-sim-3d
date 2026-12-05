@@ -15,12 +15,13 @@ import { legendFor } from '../src/scene/lenses/legend.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
 import { onLine } from '../src/scene/labels/solver.ts';
 import { hits, segsCross, crosses, nearestOn } from '../src/scene/labels/geometry.ts';
+import { budgets } from './budgets.ts';
 
 const decks = await loadDecks();
 const isOrgan = (id: string) => id.startsWith('organ:');
 /** Budgets (the count today; they only go down). */
 // 61 since 4 Dec: Outflow 6 is framed as the route to its stations (overlay/frames.ts), so the six names its phone frame hid stand now, and its middle hepatic vein's name meets a vein there.
-const ASKED_ON_VESSEL_MAX = 61;
+const ASKED_ON_VESSEL_MAX = budgets(import.meta.url).ASKED_ON_VESSEL_MAX;
 /** Organ names on a vessel line, per slide figure judged (28 Nov: 626 over 898; the budget is a rate because a deck that splits a paged slide into two adds figures, not worse placement). It only goes down. */
 // 3 Dec: an organ's name may take a small nudge along its own organ off each of its places (solver REGION_NUDGES) before it lies on a line: 621 to 185 over 834 figures.
 // 4 Dec: a figure the stop before drew to the pixel (a split part, a beat that moves nothing) counts its organ names once: 186 to 87 over 836 (the split of Tips candidacy's heart slide had
@@ -34,7 +35,7 @@ const ASKED_ON_VESSEL_MAX = 61;
 // stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
 // 5 Dec: 116 / 836 since 22e12b4a6 (capture review S4, his pick "frame the slide's organ"): a phone's whole figure is framed on the torso organs and drawn about 1.35 times larger, so more of the
 // organs' names meet a vessel line (all on this 390 px phone). Counted by the sweep; a question for Mohammad whether they should give way.
-const ORGAN_ON_VESSEL_PER_SLIDE = 116 / 836;
+const ORGAN_ON_VESSEL_PER_SLIDE = budgets(import.meta.url).ORGAN_ON_VESSEL_PER_SLIDE;
 
 interface Sweep { slides: number; labels: number; twice: string[]; nowhere: string[]; problems: string[]; askedOn: string[]; organOn: number; unasked: string[]; mixed: string[]; noLeader: string[] }
 

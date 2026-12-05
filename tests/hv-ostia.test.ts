@@ -3,6 +3,7 @@
 // common trunk, short of the middle one's mouth, and the middle one's at its own mouth on the trunk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { budgets } from './budgets.ts';
 
 const { PLACED_EDGE_3D, PLACED_NODE_3D, PLACED_HV_TRUNK, HV_TRUNK_R } = await import('../src/scene/anatomy/placed-network.ts');
 const { NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
@@ -32,7 +33,8 @@ const SAME_LEVEL_R = 1;
 /** How near a hepatic vein may come to the cava's axis (in its radii) before its own ostium, and how much of its course before its end counts as the ostium (in the cava's radii: the arrival through the wall at an angle). */
 const AXIS_CLEAR_R = 2, OSTIUM_REACH_R = 3;
 /** The common trunk's length, in the left hepatic vein's radii (the anatomy's 1 to 1.5 cm; HV_TRUNK_R aims at 3). */
-const TRUNK_MIN_R = 2, TRUNK_MAX_R = 3.5;
+const TRUNK_MIN_R = 2;
+const TRUNK_MAX_R = budgets(import.meta.url).TRUNK_MAX_R;
 
 test('two mouths at the same level: the right hepatic vein opens on its own from the right, the common trunk on its own from the left, within one cava radius of each other along the cava; the cava\'s node at the trunk\'s', () => {
   const r = nearest(CAVA, end('RHV_IVC')), l = nearest(CAVA, end('LHV_IVC'));

@@ -11,11 +11,13 @@ import { SkinObject } from '../src/scene/vessels/skin/skin-object.ts';
 import { sdUnionGrad, skinKOf, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 import { skinNormalTwin, skinNormalGlsl, skinShadeK, SKIN_SHADE_FLOOR_PX, SKIN_SHADE_K, SKIN_RING_W_FROM, type TwinArm } from '../src/scene/vessels/skin/exact-normal.ts';
 import { SKIN_ARM_ABSENT, SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
+import { budgets } from './budgets.ts';
 
 /** The twin as the nearest segment alone, which is the CPU's gradient (sdf.ts): what the chain rule through the union is pinned against. The shipped twin blends neighbouring segments (SKIN_AXIS_BLEND), pinned by tests/skin-normal-continuity.test.ts. */
 const exactTwin = (arms: readonly TwinArm[], k: number, x: number, y: number, z: number, absentFrom: number): [number, number, number] => skinNormalTwin(arms, k, x, y, z, absentFrom, [0, 0, 1], undefined, false);
 /** The far view the continuity check samples at: scene units to one CSS pixel (the whole figure on a phone) and the bound on how far a drawn normal may stray from its neighbours' chord at one sample per pixel. */
-const REF_SCENE_PER_PX = 0.006, CONT_MAX_DEG = 12;
+const REF_SCENE_PER_PX = 0.006;
+const CONT_MAX_DEG = budgets(import.meta.url).CONT_MAX_DEG;
 const deg = (a: readonly number[], b: readonly number[]): number => Math.acos(Math.max(-1, Math.min(1, a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!))) * 180 / Math.PI;
 
 /** An arm drawn under a pixel across is a tube, not a blend ridge: its own normal turns through half a turn inside one pixel, which no sampling at one sample per pixel can follow, and the shade's floor cannot make it round. So the continuity check below

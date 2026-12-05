@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { cellDataSteps, stepsFor, type CellData } from '../src/scene/lobule/hepatocytes.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
+import { budgets } from './budgets.ts';
 
 /** The longest one step of the cell data's build may take in node. The monolithic morph search it replaces took 37 ms; the cut steps are 8 to 17 ms. */
-const STEP_CEILING_MS = 30;
+const STEP_CEILING_MS = budgets(import.meta.url).STEP_CEILING_MS;
 /** Fewest steps the build is cut into (it was 414 with the searches whole; the cut ones add about 70; 3 Dec, the passes that still ran 9 to 14 ms in one step cut finer: about 920). */
 const MIN_STEPS = 880;
 

@@ -1,9 +1,10 @@
 // UI review 4 Dec, B-06: at the last resort (relax 2) a name the slide asks for may stand on a leader that crosses vessels, and the solver never said so: a sweep could not count it. It is reported
 // now (Solved.crossed, LabelController.crossed), and this counts it over every slide of every talk on the phone and the Mac. HUMANIZED-DESIGN section 6: leaders never cross. A ratchet: only down.
-const CROSSED_MAX = 0;
+const CROSSED_MAX = budgets(import.meta.url).CROSSED_MAX;
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadDecks, slideFigure, SCREENS, type ScreenName } from './helpers-slide-labels.ts';
+import { budgets } from './budgets.ts';
 
 test(`a name's leader crosses a vessel on no more than ${CROSSED_MAX} slide figures (the last resort, counted)`, async () => {
   const hit: string[] = []; let seen = 0;
