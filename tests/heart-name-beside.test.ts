@@ -4,7 +4,9 @@
 // esophagus, the varices and the azygos crowd it).
 // And nothing of another organ stands between the name and the heart (capture 94f3447 item 10: RIGHT ATRIUM stood past the esophagus, which runs down beside the heart, on 212 iPhone figures,
 // and read as the esophagus's name): solver.ts bridgeTo.
-const ON_LINE_MAX = 11;
+// 5 Dec: 18 (the 22e12b4a6 phone torso frame, capture review S4, draws the figure larger and the heart at the top edge of it: carvedilol 6-10 and pregnancy 2 and 7 on the Pro Max join the Pro's 11, each
+// with every spot beside the heart taken or off the view).
+const ON_LINE_MAX = 18;
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -38,8 +40,8 @@ test('the heart\'s name steps off the vessel lines beside the heart, with no oth
     }
   }
   console.log(`heart's name seen on ${seen} slide figures (${beside} beside the heart); on a line: ${on.length}; another organ between: ${between.length}`);
-  assert.ok(seen > 600, `${seen}`);
-  assert.ok(beside > 100, `${beside}`);
+  assert.ok(seen > 500, `${seen}`);   // (589 since 5 Dec: the phone torso frame leaves the heart out of 11 figures that showed it)
+  assert.ok(beside > 40, `${beside}`);   // (48 since 5 Dec: fewer figures show the heart beside a clear spot, the torso frame having cropped the rest)
   assert.deepEqual(between, [], `the heart's name stands past another organ: ${between.join('; ')}`);
   assert.ok(on.length <= ON_LINE_MAX, `${on.length} figures with the heart's name on a line (budget ${ON_LINE_MAX}): ${on.join('; ')}`);
 });

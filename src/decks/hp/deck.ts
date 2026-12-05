@@ -170,7 +170,9 @@ export function holdNearFrames(slides: Slide[]): Slide[] {
   const near = (sc: SlideScene): SlideScene => {
     if (sc.view !== 'body') { prev = null; return sc; }
     // (a turned view (a depth turn) is never held onto a face-on one, nor the other way: the turn is the slide's subject)
-    if (prev && sc.shot !== prev.shot && sc.shot.yaw === prev.shot.yaw && sc.shot.pitch === prev.shot.pitch && frameReach(prev.shot, sc.shot) < HOLD_REACH) {
+    // (nor a phone's torso frame onto a whole-figure one: its mark's organ would stand under a card, 5 Dec nightly, Landmark trials 13 and Tips complete 2)
+    const sameTorso = !!prev && !prev.shot.halfNarrow === !sc.shot.halfNarrow;
+    if (prev && sc.shot !== prev.shot && sc.shot.yaw === prev.shot.yaw && sc.shot.pitch === prev.shot.pitch && sameTorso && frameReach(prev.shot, sc.shot) < HOLD_REACH) {
       const keep = [...(prev.shot.keep ?? [])];
       for (const k of sc.shot.keep ?? []) if (!keep.some((q) => q[0] === k[0] && q[1] === k[1])) keep.push(k);
       const held: SlideScene = { ...sc, shot: { ...prev.shot, ...(keep.length ? { keep } : {}) } };

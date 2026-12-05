@@ -1,7 +1,7 @@
 // A copied 2D slide, planned for the 3D app: its camera shot, its view, its colour lens, the stations its words name, and what it needs from other batches.
 // Nothing here is typed per slide: every field is derived from the 2D deck's own fields (src/decks/hp/data/*.copied.ts), so a deck changed in 2D and copied
 // again is planned again, and a slide that asks for something this file cannot place fails a test instead of being dropped.
-import type { Shot } from '../../scene/camera/shots.ts';
+import { TORSO_NAMES, type Shot } from '../../scene/camera/shots.ts';
 import type { LobuleCam } from '../../scene/lobule/shots.ts';
 import { DEFAULT_LENS, LENS_IDS, type LensId } from '../../scene/lenses/model.ts';
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
@@ -77,6 +77,15 @@ export function caudateOf(s: CopiedSlide): boolean {
   return marks.some((m) => !!m && typeof m === 'object' && named((m as { organ?: unknown }).organ));
 }
 
+/** Whether a slide's mark names an organ that a phone's torso frame (shots.ts TORSO_NAMES) leaves out. */
+export function marksNameOffTorso(s: CopiedSlide): boolean {
+  const marks = ([] as unknown[]).concat((s.marks ?? s.mark ?? []) as unknown[]);
+  return marks.some((m) => {
+    const o = m && typeof m === 'object' ? (m as { organ?: unknown }).organ : null;
+    return typeof o === 'string' && !TORSO_NAMES.includes(o === 'kidney' ? 'kidney-l' : o);
+  });
+}
+
 /** A slide's camera and the shot it lands on: the one pipeline every slide frame goes through (its own `frame` fix or HOLD, the stations it labels, its floor, its depth turn). The time-lapse's push
  *  end (lapse-cam.ts) goes through it too, so a push is framed by the same rules as a slide and compared with the shot the slide really shows (C-05). */
 export function slideShot(s: CopiedSlide, camOver?: CopiedSlide['cam']): { cam: CamPlan; shot: Shot; labels: string[] } {
@@ -91,7 +100,10 @@ export function slideShot(s: CopiedSlide, camOver?: CopiedSlide['cam']): { cam: 
   const fit = camPlan("fit");
   const shot0: Shot = cam.kind === "circuit" ? (fit as Extract<CamPlan, { kind: "body" }>).shot : cam.shot;
   // (a depth turn, overlay/frames.ts FrameTurn: the camera turned about the slide's subject and framed on it)
-  const shot = turn && cam.kind === 'body' ? turnedShot(shot0, own.cam, turn) : shot0;   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
+  let shot = turn && cam.kind === 'body' ? turnedShot(shot0, own.cam, turn) : shot0;
+  // (a phone's whole-figure frame holds the torso organs only (shots.ts torsoHalf); a slide whose mark names an organ outside them (the belly's water, the heart,
+  //  the colon) is framed on the whole figure, or its mark's point stands under the lower card: 5 Dec nightly, Ascites 3, Landmark trials 13 and Tips complete 2 on the iPhones)
+  if (shot.halfNarrow && marksNameOffTorso(s)) { shot = { ...shot }; delete shot.halfNarrow; }   // (the Circuit view is batch B7's: until it lands the figure stays on the body)
   return { cam, shot, labels };
 }
 

@@ -121,8 +121,7 @@
    "case | has had | 4 days",
    "case | the last | 3 months",
    "teaching | placed to | 2 months",
-   "case | syndrome for | 2 months",
-   "teaching | 10 PPG | 5 mmHg"
+   "case | syndrome for | 2 months"
   ],
   "src/decks/ag/circuit.copied.ts": [
    "teaching | is about | 90 mmHg",
@@ -203,7 +202,6 @@
    "teaching | atrial pressure | 19 mmHg",
    "teaching | lesion HVPG | 1 mmHg",
    "case | 5 and | 10 mmHg",
-   "teaching | mmHg PPG | 5 mmHg",
    "case | HVPG of | 3 mmHg"
   ],
   "src/decks/hp/data/hyperdynamic.copied.ts": [
@@ -447,7 +445,6 @@
    "teaching | protein of | 4.5 g/dL",
    "teaching | of about | 20 mmHg",
    "case | 5 and | 10 mmHg",
-   "teaching | mmHg PPG | 5 mmHg",
    "case | HVPG of | 3 mmHg",
    "case | PPG of | 15 mmHg",
    "case | SAAG of | 1.6 g/dL",

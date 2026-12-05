@@ -412,7 +412,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "cite": "Baveno VIII 6.14 to 6.16",
    "kicker": "After TIPS",
    "site": "sin",
-   "title": "The 8 mm stent lowers the PSG, and portal blood bypasses the liver",
+   "title": "The 8 mm stent lowers the PSG, and blood bypasses the liver",
    "vignette": "A 70-year-old man with alcohol-associated cirrhosis, abstinent for 2 years, has recurrent variceal bleeding despite EVL and carvedilol and is scheduled for TIPS. He has no history of hepatic encephalopathy.",
    "line": "The 8 mm stent lowers the portosystemic gradient (PSG) to {ppg}, under its target ({fact:psg.target|pill}), and liver blood flow holds at {liver} of normal, now mostly arterial.",
    "notes": "The model's encephalopathy risk tile is High at both diameters and rises with the stent diameter; the wider stent also sends more portal blood around the liver. Overt HE follows a TIPS in about a third of patients; older age, prior HE, a wider stent and poorer liver function raise the risk. In a randomized trial, 8 mm stents caused less HE than 10 mm stents without more rebleeding, so the narrowest stent that controls the bleeding or the ascites is preferred (Baveno VIII 6.5). In another trial (Bureau, Ann Intern Med 2021, 197 patients), rifaximin started 14 days before a TIPS lowered the incidence of overt HE within {fact:tips.within-168-days} from 53% to 34%, and Baveno VIII advises considering it before an elective TIPS (6.16). Before the TIPS, the history of overt HE and its treatment are carefully assessed (6.14); a prior episode is not an absolute contraindication, and the decision is individualized (6.15). In the US rifaximin is available as {fact:rifaximin.dose-550-mg}, and this use is off-label.",
@@ -477,7 +477,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "site": "sin",
-   "title": "Every option lowers the PPG; the shunts send portal blood around the liver",
+   "title": "Every option lowers the PPG; shunts bypass the liver",
    "line": "The drugs lower the PPG a little and liver blood flow with it. The stents and shunts lower the PPG further and send portal blood around the liver; the artery holds the flow.",
    "notes": "Each dot is the same patient after one treatment, calculated by the model from the state on screen; the ring is his current state. Portal blood bypassing the liver is the link to HE: the more of it, the more of what the intestine absorbs reaches the brain without first-pass clearance. The 10 mm stent's dot sits lower and further right than the 8 mm stent's, which is why the narrowest stent that controls the indication is chosen. The chart puts the shunted share of the blood across.",
    "ask": [
@@ -586,7 +586,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
     }
    ],
    "kicker": "Summary",
-   "title": "In these patients each shunt trades gradient for portal blood that bypasses the liver",
+   "title": "In these patients each shunt trades gradient for liver bypass",
    "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it come from three patients with cirrhosis, so their differences are the shunt and the disease together.",
    "notes": "Spontaneous and placed shunts make the same trade. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [

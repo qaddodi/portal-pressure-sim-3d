@@ -32,7 +32,9 @@ const ASKED_ON_VESSEL_MAX = 61;
 // the heart"); 185 / 834 counting repeats; 602 / 846 before; 630 / 898 until the 2 Dec review retired two talks and six slides (tests/retired-2d.ts): the count fell 632 to 602, the
 // figures 902 to 846, and the slides that left had fewer names on a line than most. 626 until the camera pass a24ec7f7 (1 Dec: ten core slides framed on their subject) moved varices#1 and
 // stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
-const ORGAN_ON_VESSEL_PER_SLIDE = 41 / 836;
+// 5 Dec: 116 / 836 since 22e12b4a6 (capture review S4, his pick "frame the slide's organ"): a phone's whole figure is framed on the torso organs and drawn about 1.35 times larger, so more of the
+// organs' names meet a vessel line (all on this 390 px phone). Counted by the sweep; a question for Mohammad whether they should give way.
+const ORGAN_ON_VESSEL_PER_SLIDE = 116 / 836;
 
 interface Sweep { slides: number; labels: number; twice: string[]; nowhere: string[]; problems: string[]; askedOn: string[]; organOn: number; unasked: string[]; mixed: string[]; noLeader: string[] }
 
@@ -66,7 +68,10 @@ function sweep(unit?: string): Sweep {
           }
           if (!isOrgan(d.id) && d.anchor) {
             const g = Math.hypot(Math.max(b.x0 - d.anchor.x, 0, d.anchor.x - b.x1), Math.max(b.y0 - d.anchor.y, 0, d.anchor.y - b.y1));
-            if (g > 24 && !d.dot) r.noLeader.push(`${at} ${d.id} ${Math.round(g)} px`);
+            // (the 24 px counts from the edge of the vessel the point stands on: its drawn half width is part of the way from its middle, and a label touching a wide cava on a big Mac figure stands 28 px from the
+            //  dot with no leader to draw: the solver's own rule, solver.ts LEAD_ON, counts the gap from the vessel's edge. Wide-room figures since his pick 4 Dec "Figure fills the free room".)
+            const half = d.vw ?? 0;
+            if (g - half > 24 && !d.dot) r.noLeader.push(`${at} ${d.id} ${Math.round(g)} px (a vessel ${Math.round(half)} px wide to each side)`);
           }
           if (!isOrgan(d.id) && d.value) {
             if (d.unit) withUnit++; else bare++;

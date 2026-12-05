@@ -164,6 +164,8 @@ export interface Draw {
   dot: { x: number; y: number } | null;
   /** Where the named point stands on the screen, always (null only for the key): the dot's place whether or not a ring is drawn there. A name beside its vessel has no ring and no leader (plan 21), so `dot` is null while the point is still where the name points; anything that asks "where is this label's point" reads this. */
   anchor: { x: number; y: number } | null;
+  /** The vessel's drawn half width at the named point (px; a station's own, 0 for an organ or the key): what the solver takes off a label's gap before it asks whether a leader is needed (solver.ts LEAD_ON). */
+  vw?: number;
   /** The station's blood runs backwards now (the reversal mark shows after its reading). */
   rev: boolean;
   /** The unit after the reading, the change badge ("+7.9") and which way it went, an alert ("no flow", "stasis"), and words standing in for the number ("microcirculation"): readings.ts, as 2D says them. */
@@ -273,6 +275,8 @@ export class LabelController {
   /** Each station ring's presence (0..1): a ring stands on its vessel only while a leader runs from it to the words; a name beside its vessel names it by standing there and needs no dot (plan 21), so
    *  the ring eases out over FADE.outMs when its leader goes and back when it returns (never switched off). */
   private readonly ringK = new Map<string, number>();
+  /** each station's drawn half width at its dot (px), as the solver was given it: the figure's size makes it, so a sweep can count a label's gap from the vessel's edge */
+  private readonly halfWidths = new Map<string, number>();
   /** The boxes of the names drawn so far this frame (see step 4 of tick). */
   private readonly taken: Box[] = [];
   /** The last change badge each station showed: the one a badge that has just gone is crossed out with, and what the layer writes while the box still has its room. */
@@ -664,7 +668,8 @@ export class LabelController {
       const say = this.live(m, snap);
       this.out.push({
         id, kind: m.kind, alpha, mix: s.mix, ringAlpha: alpha * rk, x: box.x0, y: box.y0, w: s.p.w, h: s.p.h, form: s.p.form, word: snap?.word ?? form?.text ?? '',
-        value: this.valueOf(m), tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y }, rev: snap ? snap.rev : !!m.rev, pad, ...say,
+        value: this.valueOf(m), tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y },
+        vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say,
         leader,
       });
       if (s.from) {
@@ -752,6 +757,7 @@ export class LabelController {
         for (let i = 1; i < path.length; i++) lines.push([path[i - 1][0], path[i - 1][1], path[i][0], path[i][1]]);
         vw = vesselHalfWidthPx(m.station, d, this.tmp, this.tmp2);
       }
+      this.halfWidths.set(m.id, vw);
       const picked = this.state.picked && m.station.vessel === this.state.picked;
       const isNamed = named.has(m.station.id);
       const organ = m.station.kind === 'organ' && !!m.station.at2d;

@@ -25,7 +25,7 @@ test('the scene audit runs in node, reports its steps in one shape, and notices 
 test('the scene warms the sewn ends\' seam curves in its constructor, so the first frame\'s update does not pay 32 ms for them (scene-audit "boot")', () => {
   const src = sceneSource();
   assert.match(src, /for \(const id of SEWN_IDS\) seamsFor\(id, false\);/);
-  const ctor = src.indexOf('for (const id of SEWN_IDS) seamsFor(id, false);'), update = src.indexOf('  update(now: number): boolean {');
+  const ctor = src.indexOf('for (const id of SEWN_IDS) seamsFor(id, false);'), update = src.indexOf('  update(now: number, motionDt?: number): boolean {');
   assert.ok(ctor > 0 && ctor < update, 'before the per-frame update');
 });
 

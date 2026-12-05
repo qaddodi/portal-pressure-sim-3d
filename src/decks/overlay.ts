@@ -141,7 +141,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'kidney/carv-2': 'When to reduce or stop carvedilol',
   'landmark-trials/predesci-arms': 'On propranolol, his HVPG falls',
   'landmark-trials/transfusion-arms': 'Two more units raise his portal pressure',
-  'landmark-trials/summary': 'What propranolol and transfusion moved, and what each trial counted',
+  'landmark-trials/summary': 'What propranolol and transfusion moved, and what trials counted',
   'landmark-trials/summary-2': 'What a covered TIPS moved, and what each trial counted',
   'masld/bmi': 'Her liver stiffness and platelets are the starting point',
   'prehepatic/path-pvtdur': 'Anticoagulate at once, and look for her risk factors',

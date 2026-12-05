@@ -626,7 +626,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ],
    "kicker": "Placing the stent",
    "site": "sin",
-   "title": "Every shunt trades a lower gradient for portal blood that bypasses the liver",
+   "title": "Each shunt trades gradient for blood that bypasses the liver",
    "line": "From {ppg}, a drug lowers the PPG slightly, and liver blood flow with it. Each shunt lowers it further and sends portal blood around the liver; the artery holds the flow.",
    "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The chart puts the shunted share of the blood across. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
    "ask": [

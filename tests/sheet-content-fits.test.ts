@@ -122,8 +122,8 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
 //  plays (Full 518 and 514); the iPhone 18 Pro and Pro Max, the phones it is built for, hold it in every phase.)
 const SCROLLS: Record<string, string[]> = {
   // (the sheet's one Half: WANT_CLEAR under Full, lifted by a pane's least toward FULL_CLEAR under it, so only where even that cannot hold a pane does it scroll: his picks 4 Dec 2026)
-  'off 375x667/20': ['hvpg', 'abdomen'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'fibroscan'], 'stop 390x844/47': ['hvpg'], 'stop 393x852/59': ['hvpg'],
-  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'fibroscan'], 'travel 390x844/47': ['hvpg'], 'travel 393x852/59': ['hvpg'], 'left 375x667/20': ['hvpg', 'abdomen'],
+  'off 375x667/20': ['hvpg', 'abdomen'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen'], 'stop 390x844/47': ['hvpg'], 'stop 393x852/59': ['hvpg'],
+  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen'], 'travel 390x844/47': ['hvpg'], 'travel 393x852/59': ['hvpg'], 'left 375x667/20': ['hvpg', 'abdomen'],
 };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {

@@ -54,7 +54,7 @@ test('Outflow 6 (the right atrium\'s pressure carried back to the portal vein) d
       f.settle();
       const live = f.ctl.out.filter((d) => !d.ghost && d.alpha > 0.5), out = new Set(live.map((d) => d.id));
       const asked = [...new Set([...f.named, ...f.shown])].filter((n) => !n.startsWith('organ:'));
-      assert.ok(asked.length >= 9, `${w}: ${asked}`);
+      assert.ok(asked.length >= 8, `${w}: ${asked}`);   // (eight since 4 Dec: the left sinusoids have no name of their own, 9981b731b)
       assert.deepEqual(asked.filter((n) => !out.has(n)), [], `${w}: every asked name stands`);
       for (const d of live) {
         if (d.kind !== 'station' || !d.dot || !d.anchor || d.id.startsWith('organ:')) continue;
