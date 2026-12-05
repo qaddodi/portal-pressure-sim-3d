@@ -12,6 +12,8 @@ import {
   CustomBlending, DataTexture, DoubleSide, LinearFilter, Mesh, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector2, Vector3,
 } from 'three';
 import type { LobuleNet } from './geometry.ts';
+import type { CellClient } from './cell-client.ts';
+import type { Texture } from 'three';
 import { hexFrac } from './geometry.ts';
 import { DISC_R, LT_R, congShare, sinRadius } from './widths.ts';
 import { DUCT_R } from './sizes.ts';
@@ -753,7 +755,13 @@ export class CellPlate {
   private readonly box: { data?: CellData; lazy?: Generator<void> } = {};
   private look = '';
   ready = false;
-  constructor(net: LobuleNet, side: number, fade: { value: number }, z: number) {
+  /** The worker that builds the data off the page (cell-client.ts), or null: the page builds it in steps. */
+  private readonly client: CellClient | null;
+  private readonly net: LobuleNet;
+  private asked = false;
+  /** Called once the worker's data is in (the Lobule asks for a frame, and the priming that stood down for it goes on). */
+  onLanded: (() => void) | null = null;
+  constructor(net: LobuleNet, side: number, fade: { value: number }, z: number, client: CellClient | null = null) {
     const blank = dataTex(new Uint8Array(4), 1, 1, false);
     this.mat = new ShaderMaterial({ name: 'lobule cells',
       vertexShader: CELLS_VS, fragmentShader: CELLS_FS,
@@ -768,7 +776,8 @@ export class CellPlate {
     });
     this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
     this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false;
-    this.gen = cellDataSteps(net, this.box, false);
+    this.net = net; this.client = client?.available ? client : null;
+    this.gen = this.client ? null : cellDataSteps(net, this.box, false);
     const cv = net.courses.find((c) => c.kind === 'cv');
     this.cvAt = cv ? toPx(discCentre(cv)[0], discCentre(cv)[1]) : [PX / 2, PX / 2];
   }
@@ -778,9 +787,22 @@ export class CellPlate {
   /** The longest step of the build seen so far (stepsFor), and which of the finishing steps is next. */
   private readonly seen = { longest: 0 };
   private finishAt = 0;
-  /** A few ms of the data's build; true once it stands (the textures are sent then). */
+  /** Asks the worker for the data (once; nothing without a worker). */
+  start(): void {
+    if (this.asked || !this.client) return;
+    this.asked = true;
+    this.client.ask((d) => {
+      // (no data: the page builds it in steps after all, as with no worker)
+      if (d) this.box.data = d; else this.gen = cellDataSteps(this.net, this.box, false);
+      this.onLanded?.();
+    });
+  }
+  /** Whether the data is being built in the worker: nothing for the page to do meanwhile, and nothing on screen moves for it. */
+  get waiting(): boolean { return !this.ready && !this.box.data && !this.gen; }
+  /** A few ms of the data's build (or of laying the worker's in); true once it stands (the textures are sent then). */
   step(budgetMs: number, now: () => number): boolean {
     if (this.ready) return true;
+    if (this.waiting) { this.start(); return false; }
     if (this.gen) { if (stepsFor(this.gen, budgetMs, now, this.seen)) this.gen = null; return false; }
     // (then the textures and the seed table, a step each: together they were one 14 ms step in node, the 12 MB map grid's clearing most of it)
     const d = this.box.data!, u = this.mat.uniforms;
@@ -791,6 +813,8 @@ export class CellPlate {
       this.finishAt = 1; return false;
     }
     if (this.finishAt === 1) { this.putMap(0, d.healthy.ids); this.putMap(8, d.cirrhosis.ids); this.finishAt = 2; return false; }
+    // (the worker's data comes with the morph's maps: laid in the grid now, a step of their own, so the grid goes to the GPU once with them all)
+    if (this.finishAt === 2 && d.morph?.done) { this.stepMorphMaps(); this.finishAt = 3; return false; }
     u.uIds!.value = dataTex(this.idGrid!, ID_N * 3, ID_N * 4, false);
     this.seedBytes = seedTable(d);
     this.laidT = -1;
@@ -860,11 +884,21 @@ export class CellPlate {
     if (lazy) {
       if (stepsFor(lazy, budgetMs, now, this.seen)) this.box.lazy = undefined;
     }
-    const fr = d.morph?.frames ?? [];
+    if (this.stepMorphMaps()) (this.mat.uniforms.uIds!.value as DataTexture).needsUpdate = true;
+    return !this.box.lazy && this.framesPut >= MORPH_FRAMES + 1;
+  }
+  /** Lays the morph's keyframes built so far in the map grid; true when any was laid. */
+  private stepMorphMaps(): boolean {
+    const fr = this.box.data?.morph?.frames ?? [];
     let put = false;
     while (this.framesPut < fr.length) { const k = this.framesPut++; if (k < MORPH_FRAMES) { this.putMap(k === 0 ? 9 : k, fr[k]!); put = true; } }
-    if (put) (this.mat.uniforms.uIds!.value as DataTexture).needsUpdate = true;
-    return !this.box.lazy && this.framesPut >= MORPH_FRAMES + 1;
+    return put;
+  }
+  /** The plate's pictures (the distance field, the map grid, the seed table): sent to the GPU ahead of the first frame that draws them (lobule3d.ts). Empty before `ready`. */
+  get pictures(): Texture[] {
+    if (!this.ready) return [];
+    const u = this.mat.uniforms;
+    return [u.uIds!.value as Texture, u.uSd!.value as Texture, u.uSeeds!.value as Texture];
   }
   private finishMorph(): void { while (!this.stepMorph(1e9, () => 0)) { /* the rest at once */ } }
   private seedBytes: Uint8Array | null = null;   // (the morph block of the seed table)

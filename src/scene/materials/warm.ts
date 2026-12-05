@@ -317,7 +317,7 @@ interface Level { width: number; height: number; data: ArrayBufferView | null }
 /** One band: rows y to y + h of a level. */
 interface Piece { level: number; y: number; h: number }
 interface Banded {
-  t: Texture; levels: Level[]; pieces: Piece[]; next: number; tex: unknown; src: number; ver: number; onUpdate: Texture['onUpdate'];
+  t: Texture; levels: Level[]; level: number; y: number; sent: number; tex: unknown; src: number; ver: number; onUpdate: Texture['onUpdate'];
 }
 
 /** The levels a byte picture sends: its own mipmaps when it has them (level 0 first), else its image alone. Null for a picture not held as bytes, or one with a level that has no bytes. */
@@ -327,21 +327,15 @@ export function byteLevels(t: Texture): Level[] | null {
   if (!ls.length || ls.some((l) => !l || !l.data || !ArrayBuffer.isView(l.data) || !(l.width > 0) || !(l.height > 0))) return null;
   return ls as Level[];
 }
-/** A byte picture's bands: each level cut into row ranges of at most `bandTexels` (one row at least), level 0 first, top to bottom. Pure. */
-export function bandsOf(levels: readonly { width: number; height: number }[], bandTexels: number): Piece[] {
-  const out: Piece[] = [];
-  levels.forEach((l, level) => {
-    const rows = Math.max(1, Math.floor(bandTexels / l.width));
-    for (let y = 0; y < l.height; y += rows) out.push({ level, y, h: Math.min(rows, l.height - y) });
-  });
-  return out;
-}
 
 /**
  * How many materials one step of the texture job reads for pictures. The scene has about 850 (a vessel's toon is its own, with 150 uniforms): read all at once,
  * in the step the micro views were primed in, they were 6 to 8 ms in node (iPhone ?perf, 3 Dec: a 27 ms "lobule plate" step).
  */
 export const MATERIALS_A_STEP = 64;
+
+/** The pictures some uploader is sending in bands now: another (the idle slot's, a view's own) leaves them to it, so no picture's room is made twice. */
+const banding = new WeakSet<Texture>();
 
 export class TextureUploader {
   private queue: Texture[] = [];
@@ -360,23 +354,29 @@ export class TextureUploader {
   get pending(): number { return this.mats.length + this.queue.length + (this.band ? 1 : 0); }
   /** What the last step did, in words (the slot names its slowest step with it in ?perf: a picture sent whole, its kind, size and levels, or a band of one). */
   what = '';
-  /** Uploads one texture, or one band of a large one (the largest first: they are the ones a first frame would wait for); true while more are queued. */
-  step(): boolean {
+  /** The bytes the last step sent (a band's rows, or a whole picture's level 0 and levels); 0 when it sent none. */
+  sentBytes = 0;
+  /**
+   * Uploads one texture, or one band of a large one (the largest first: they are the ones a first frame would wait for); true while more are queued.
+   * `maxBytes`: the most this step may send of a band (a frame's share left, UploadPace); one row at least. A picture that goes whole goes whole.
+   */
+  step(maxBytes = Infinity): boolean {
+    this.sentBytes = 0;
     if (this.mats.length) {
       this.what = 'materials read';
       for (const m of this.mats.splice(0, MATERIALS_A_STEP)) texturesOf(m, this.done, this.queue);
       return this.pending > 0;
     }
-    if (this.band) { this.stepBand(); return this.pending > 0; }
+    if (this.band) { this.stepBand(maxBytes); return this.pending > 0; }
     if (!this.queue.length) return false;
     let k = 0;
     for (let i = 1; i < this.queue.length; i++) if (texels(this.queue[i]!) > texels(this.queue[k]!)) k = i;
     const [t] = this.queue.splice(k, 1);
     // (a texture disposed meanwhile, or one whose picture went, is left alone; one a draw has already sent is too: taken as new, a large picture was sent a second time
     //  and marked for update, so a draw of it before the last band sent it whole inside that frame, iPhone ?perf at 7ea7faee)
-    if (!t || t.image == null || this.sent(t)) { this.what = 'nothing to send'; return this.pending > 0; }
+    if (!t || t.image == null || this.sent(t) || banding.has(t)) { this.what = 'nothing to send'; return this.pending > 0; }
     if (this.startBands(t)) this.what = `room for ${pictureWords(t)}`;
-    else { this.what = `${pictureWords(t)} whole`; this.gl.initTexture(t); }
+    else { this.what = `${pictureWords(t)} whole`; this.gl.initTexture(t); this.sentBytes = pictureBytes(t); }
     return this.pending > 0;
   }
   dispose(): void { this.queue = []; this.mats = []; if (this.band) this.endBands(false); }
@@ -392,7 +392,8 @@ export class TextureUploader {
     if (!g.properties || !g.state || !cx || typeof cx.texStorage2D !== 'function') return false;
     if (t.format !== RGBAFormat || t.type !== UnsignedByteType || t.version === 0) return false;
     const levels = byteLevels(t);
-    if (!levels || levels.reduce((n, l) => n + l.width * l.height, 0) <= 2 * this.bandTexels) return false;
+    // (a byte picture larger than one band goes in bands: the cell plate's 1024 px distance field, 4 MB, went whole inside the Lobule's first frame, ?perf at 1286beef)
+    if (!levels || levels.reduce((n, l) => n + l.width * l.height, 0) <= this.bandTexels) return false;
     const onUpdate = t.onUpdate, src = t.source as { dataReady: boolean };
     // (three's own allocation: the room and the sampling, nothing sent; onUpdate waits for the last band. Nothing that three keys its GL texture on is touched (mipmapsAutoUpdate,
     //  generateMipmaps): to three a changed key is another GL texture, so the next draw's own call would make a new one and its room again, a second texStorage2D)
@@ -402,17 +403,20 @@ export class TextureUploader {
     if (!tex) return false;
     // (marked again: a draw before the last band sends the whole picture, as it always did)
     t.needsUpdate = true;
-    this.band = { t, levels, pieces: bandsOf(levels, this.bandTexels), next: 0, tex, src: t.source.version, ver: t.version, onUpdate };
+    this.band = { t, levels, level: 0, y: 0, sent: 0, tex, src: t.source.version, ver: t.version, onUpdate };
+    banding.add(t);
     return true;
   }
-  /** Sends the next band, a row range of one level's bytes as they stand; the bookkeeping after the last. */
-  private stepBand(): void {
+  /** Sends the next band, a row range of one level's bytes as they stand (at most `bandTexels`, and at most `maxBytes`, one row at least); the bookkeeping after the last. */
+  private stepBand(maxBytes: number): void {
     const b = this.band!, g = this.gl, cx = g.getContext!();
     // (the picture was changed, sent whole by a draw, or let go: nothing more to send)
     if (b.t.version !== b.ver || b.t.source.version !== b.src || (g.properties!.get(b.t.source) as Props).__version === b.src || b.t.image == null) { this.endBands(false); return; }
-    const p = b.pieces[b.next]!, L = b.levels[p.level]!, data = L.data;
+    const L = b.levels[b.level]!, data = L.data;
     if (!data) { this.endBands(false); return; }
-    this.what = `band ${b.next + 1} of ${b.pieces.length}, ${pictureWords(b.t)}`;
+    const rows = Math.max(1, Math.min(Math.floor(this.bandTexels / L.width), Math.floor(maxBytes / (L.width * 4)), L.height - b.y));
+    const p: Piece = { level: b.level, y: b.y, h: rows };
+    this.what = `band ${++b.sent}, rows ${p.y} to ${p.y + p.h} of ${L.height} at level ${p.level}, ${pictureWords(b.t)}`;
     g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
     // (a typed array is read as the unpack state says: whole rows, not flipped and not premultiplied again; the bytes are already the GPU's)
     g.state!.pixelStorei?.(cx.UNPACK_FLIP_Y_WEBGL ?? 0x9240, false);
@@ -420,12 +424,15 @@ export class TextureUploader {
     g.state!.pixelStorei?.(cx.UNPACK_ALIGNMENT ?? 0x0cf5, b.t.unpackAlignment);
     const bpr = L.width * 4, u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     g.state!.texSubImage2D(cx.TEXTURE_2D, p.level, 0, p.y, L.width, p.h, cx.RGBA, cx.UNSIGNED_BYTE, u8.subarray(p.y * bpr, (p.y + p.h) * bpr));
-    if (++b.next < b.pieces.length) return;
+    this.sentBytes = p.h * bpr;
+    b.y += p.h;
+    if (b.y >= L.height) { b.level++; b.y = 0; }
+    if (b.level < b.levels.length) return;
     this.endBands(true);
   }
   private endBands(sent: boolean): void {
     const b = this.band!;
-    this.band = null;
+    this.band = null; banding.delete(b.t);
     if (!sent) return;
     // (three now takes the picture as sent: its versions are the ones it would have written after a whole upload)
     (this.gl.properties!.get(b.t.source) as Props).__version = b.src;
@@ -442,6 +449,11 @@ export function pictureWords(t: Texture): string {
   return `${t.name || 'unnamed'}, ${kind} ${i?.width ?? '?'} x ${i?.height ?? '?'}${levels}`;
 }
 const texels = (t: Texture): number => { const i = t.image as { width?: number; height?: number } | null; return (i?.width ?? 1) * (i?.height ?? 1); };
+/** What a whole upload of the picture sends, in bytes: four a texel, its levels too (a third more when the GPU makes them). */
+function pictureBytes(t: Texture): number {
+  const n = texels(t) * 4;
+  return t.mipmaps.length > 1 || (t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter) ? Math.round(n * 4 / 3) : n;
+}
 
 // ---- a picture for a view on screen -------------------------------------------------------------------------------------------------------------------------------------------------
 // A new plate for the Lobule on screen (a stain, a fibrosis step, a look: the worker paints it and hands over a 2048 px plate and 4096 x 2048 strands) was sent whole by the first frame
@@ -450,15 +462,57 @@ const texels = (t: Texture): number => { const i = t.image as { width?: number; 
 /** The most texels a frame sends of a picture for a view on screen: 512 x 1024 (2 MB). */
 export const AHEAD_BAND_TEXELS = 1 << 19;
 let aheadGl: TextureRenderer | null = null;
-/** The page's renderer for sendAhead (Stage, once). */
-export function bindAheadRenderer(gl: TextureRenderer | null): void { aheadGl = gl; }
+let paceOff: (() => void) | null = null;
+/** The page's renderer for sendAhead (Stage, once); the frame's share of bytes (uploadPace) is judged at the start of every frame from then on. */
+export function bindAheadRenderer(gl: TextureRenderer | null): void {
+  aheadGl = gl;
+  paceOff?.(); paceOff = null;
+  if (gl) paceOff = clock.on('engine', (f) => uploadPace.begin(f.frame, f.time, f.pace), -1e6, { name: 'upload-pace' });
+}
 /**
- * Sends these textures to the GPU a step at a time (a band of a large bitmap, or one small picture, a step); the caller takes one step a frame and shows them once `step` says false.
- * Null where no renderer is bound (node): the first draw sends them, as it always did.
+ * Sends these textures to the GPU a step at a time (a band of a large byte picture, or one small picture, a step); the caller takes a frame's share of steps (lobule3d.ts stepUpload) and
+ * shows them once `step` says false. Null where no renderer is bound (node): the first draw sends them, as it always did.
  */
-export function sendAhead(ts: readonly Texture[]): { step(): boolean; dispose(): void } | null {
+export function sendAhead(ts: readonly Texture[]): TextureUploader | null {
   if (!aheadGl) return null;
   const up = new TextureUploader(aheadGl, AHEAD_BAND_TEXELS);
   for (const t of ts) up.addTexture(t);
   return up;
 }
+
+// ---- a frame's share of the bytes sent ---------------------------------------------------------------------------------------------------------------------------------------------
+// The page's own time cannot see what an upload costs. texSubImage2D hands the bytes over in a millisecond or two and the GPU's process copies them after the frame, so a frame that
+// sent 16 MB inside its 4 ms of page time was followed by a 420 ms gap, and the next by 384 (iPhone ?perf at 1286beef, frames #822 and #823: eight 2 MB bands each). The share is
+// counted in BYTES and set by the gap that follows: after a frame that sent, a gap over PACE_SLOW_MS (beyond the cadence the clock chose itself) sets the share to what the GPU carried
+// in PACE_TARGET_MS at the rate that gap showed; a quick gap after a share used up lets it grow by half. A Mac soon sends tens of megabytes a frame; a phone settles at what it carries
+// without a stall. Every picture sent ahead in a frame draws on the one share.
+/** The share a page starts with, its floor and its ceiling (bytes a frame). */
+export const PACE_START_BYTES = 2 << 20, PACE_MIN_BYTES = 1 << 18, PACE_MAX_BYTES = 32 << 20;
+/** A gap after a frame that sent (ms, beyond the clock's own cadence): over SLOW the share is cut to the rate shown, under FAST it may grow; TARGET is what a frame's sending may cost the GPU. */
+export const PACE_SLOW_MS = 34, PACE_FAST_MS = 24, PACE_TARGET_MS = 12;
+export class UploadPace {
+  /** The bytes a frame may send now. */
+  share = PACE_START_BYTES;
+  private frame = -2;
+  private at = 0;
+  private sent = 0;
+  private spent = 0;
+  /** A frame begins (its number, its start and the gap the clock chose itself, FrameInfo): the frame before's sending is judged by the gap to this one, when this one is the next. */
+  begin(frame: number, at: number, pace = 0): void {
+    if (frame === this.frame) return;
+    if (this.sent > 0 && frame === this.frame + 1) {
+      const gap = Math.max(0, at - this.at - pace);
+      if (gap > PACE_SLOW_MS) this.share = Math.min(PACE_MAX_BYTES, Math.max(PACE_MIN_BYTES, Math.round(this.sent * PACE_TARGET_MS / gap)));
+      else if (gap < PACE_FAST_MS && this.sent >= this.share * 0.75) this.share = Math.min(PACE_MAX_BYTES, Math.round(this.share * 1.5));
+    }
+    this.frame = frame; this.at = at; this.sent = 0; this.spent = 0;
+  }
+  /** What this frame may still send (bytes). */
+  get left(): number { return Math.max(0, this.share - this.spent); }
+  /** Bytes sent in this frame. */
+  spend(bytes: number): void { this.sent += bytes; this.spent += bytes; }
+  /** The sending is over: the next gap is the page's own, not the GPU's work (nothing judged). */
+  rest(): void { this.sent = 0; }
+}
+/** The page's one share: every picture sent ahead in a frame draws on it. */
+export const uploadPace = new UploadPace();

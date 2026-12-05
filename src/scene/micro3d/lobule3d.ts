@@ -63,7 +63,8 @@ import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
-import { sendAhead } from '../materials/warm.ts';
+import { sendAhead, uploadPace, type TextureUploader, type UploadPace } from '../materials/warm.ts';
+import { CellClient } from '../lobule/cell-client.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -179,15 +180,26 @@ function layIn(t: Texture, p: Pic): void {
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
-/** The most a frame spends sending a new picture to the GPU, in bands (page ms): as many bands as fit, at least one. One band a frame took 30 steps at the ambient 30 frames a second, a second
- *  and more from the picture ready to the fade (5 Dec ?perf, Mac Safari: ready at 230 ms, fade at 1150). A slow device sends fewer in the time, so it adapts. */
+/** The most page time a frame spends sending a new picture to the GPU (ms): as many bands as fit, at least one. One band a frame took 30 steps at the ambient 30 frames a second, a second
+ *  and more from the picture ready to the fade (5 Dec ?perf, Mac Safari: ready at 230 ms, fade at 1150). The GPU's own cost is bounded by the frame's share of BYTES (warm.ts UploadPace). */
 let uploadFrameMs = 4;
 /** Sets the frame's share (the tests ask for the old one-step-a-frame with 0). */
 export const setUploadFrameMs = (ms: number): void => { uploadFrameMs = ms; };
-/** Takes the upload's steps for this frame: until it is done (false) or the frame's share is spent (true: more to send next frame). */
-export function stepUpload(up: { step(): boolean }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs): boolean {
+/** The most steps one frame takes (a step that sends nothing, reading materials or skipping a picture, still counts). */
+const UPLOAD_STEPS_A_FRAME = 64;
+/**
+ * Takes the upload's steps for this frame: until it is done (false), or the frame's share of bytes (`pace`, from the gaps after the frames that sent) or of page time is spent (true:
+ * more to send next frame). One step at least: a picture must go.
+ */
+export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: number }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs,
+  pace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = uploadPace): boolean {
   const t0 = now();
-  do { if (!up.step()) return false; } while (now() - t0 < budgetMs);
+  for (let k = 0; k < UPLOAD_STEPS_A_FRAME; k++) {
+    const more = up.step(Math.max(1, pace.left));
+    pace.spend(up.sentBytes ?? 0);
+    if (!more) { pace.rest(); return false; }
+    if (pace.left <= 0 || now() - t0 >= budgetMs) return true;
+  }
   return true;
 }
 /**
@@ -385,6 +397,10 @@ export class Lobule3D {
   get plateIn(): boolean { return this.plateWas; }
   /** Called when the worker's first plate has come back (or the worker failed and the page must paint it): the priming that stood down for it goes on (parts/micro.ts). */
   onPlateIn: (() => void) | null = null;
+  /** The cell plate's data came back from its worker (the priming that stood down for it goes on: parts/micro.ts). */
+  onCellsIn: (() => void) | null = null;
+  /** Whether the cell plate's data is being built in its worker (asked now if it was not yet): the priming stands down until `onCellsIn`. */
+  cellsWait(): boolean { if (!this.hep?.waiting) return false; this.hep.start(); return this.hep.waiting; }
   /** The hepatocytes, look V1 (lobule/hepatocytes.ts), when HEPATOCYTE_LOOK has it; null with 'tiles'. The tiles stay built under it (picking and tests read them) and hide once it is whole. */
   readonly hep: CellPlate | null;
   private hepAt = -1;
@@ -450,7 +466,9 @@ export class Lobule3D {
     this.texFront = this.tex;
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
     //  in the idle priming with the tiles, primeCells, so the lobule's first shown frame already has them: the tiles are hidden from then on)
-    this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004) : null;
+    // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: cell-client.ts)
+    this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004, new CellClient()) : null;
+    if (this.hep) this.hep.onLanded = () => { clock.invalidate('lobule-cells'); this.onCellsIn?.(); };
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
     this.ground.renderOrder = ORDER.lobuleGround; this.cells.renderOrder = ORDER.lobuleCells; this.nuclei.renderOrder = ORDER.lobuleCells;
@@ -837,6 +855,7 @@ export class Lobule3D {
   private primeAt = 0;
   primeCells(): boolean {
     if (this.hep && !this.hep.step(6, () => clock.now())) return false;
+    this.sendHep();
     const look = this.flat.look, goal = this.flat.goalState;
     if (look === this.cellLook) return true;
     this.cellPrime ??= this.cellSteps(look, goal.congU, goal.septU);
@@ -859,7 +878,10 @@ export class Lobule3D {
   private stepHep(look: LookId, unseen: boolean, now: number, force: boolean): boolean {
     const h = this.hep;
     if (!h) return false;
-    if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.now())) return true;
+    // (while its worker builds the data nothing here moves: the frame it lands in is asked for, `onLanded`)
+    if (!h.ready && !h.step(unseen || force ? 10 : 4, () => clock.now())) return !h.waiting;
+    this.sendHep();
+    if (this.hepSending && !unseen && h.opacity < 1) return true;
     const f = this.flat, c = f.cur;
     const dt = this.hepAt < 0 ? 0 : Math.max(0, now - this.hepAt);
     this.hepAt = now;
@@ -1178,7 +1200,7 @@ export class Lobule3D {
    * time on a phone) was asked only by the last steps, behind the weld plan, the vessels, the tiles and the ink.
    * The worker paints beside them. A goal that moves meanwhile is a new key, asked as always.
    */
-  askFirstPlate(): void { if (!this.plateWas) this.askPlate(this.plateGoal()); }
+  askFirstPlate(): void { this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
   private stepPlates(unseen: boolean, dt: number): boolean {
     const f = this.flat, g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
@@ -1210,7 +1232,7 @@ export class Lobule3D {
           rd.tex = { plate, strands, times, up: away ? null : sendAhead(ahead) };
           // (laid unseen, the pictures still go up in bands, a few ms of every frame from the next one on, wherever the camera is (stepAway): left to the idle slot, which motion
           //  parks, they were not sent by the first visit, and that first Lobule frame sent all of them whole: 59 ms on a Mac, Mac ?perf at a6b0d498, frame #551)
-          if (away) { this.awayUp?.dispose(); this.awayUp = sendAhead(ahead); }
+          if (away) this.sendAway(ahead);
         }
         if (rd.tex.up) { if (stepUpload(rd.tex.up)) return true; rd.tex.up = null; }
         if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
@@ -1257,13 +1279,28 @@ export class Lobule3D {
     return false;
   }
   /** The upload of pictures laid while the Lobule was not drawn (stepPlates), stepped by `stepAway` every frame; null when there is none. */
-  private awayUp: { step(): boolean; dispose(): void } | null = null;
+  private awayUp: TextureUploader | null = null;
   /** One frame's share of that upload, wherever the camera is (parts/frame.ts calls it each frame the micro parts are live). True while more is to send. */
   stepAway(): boolean {
     if (!this.awayUp) return false;
     if (stepUpload(this.awayUp)) return true;
-    this.awayUp = null;
+    this.awayUp = null; this.hepUp = false;
     return false;
+  }
+  /**
+   * The cell plate's pictures, once it stands, go to the GPU ahead, in bands, from the next frame on, wherever the camera is: sent whole, the map grid and the distance field were
+   * 17 MB in the Lobule's first frame, 124 ms on an iPhone (?perf at 1286beef, frame #710). Shown before they are all in, the cells wait over the tiles (`hepSending`).
+   */
+  private hepSent = false;
+  private sendHep(): void { if (this.hepSent || !this.hep?.ready) return; this.hepSent = true; this.hepUp = this.sendAway(this.hep.pictures); }
+  /** Whether the cell plate's pictures were added to the upload (stepAway); `hepSending` while it still runs: the cells are not faded in over the tiles before. */
+  private hepUp = false;
+  private get hepSending(): boolean { return this.hepUp && this.awayUp !== null; }
+  /** Adds pictures to the upload stepped by `stepAway` (a new one when there is none); true when any is to be sent (false in node: no renderer, the first draw sends them). */
+  private sendAway(ts: readonly Texture[]): boolean {
+    if (this.awayUp) { for (const t of ts) this.awayUp.addTexture(t); return true; }
+    this.awayUp = sendAhead(ts);
+    return this.awayUp !== null;
   }
   /** The lobule is out of sight: once it has been for LOBULE_RELEASE_MS its rasters are let go (GFX-04). Idle timers hold no frames, so a view left standing still releases too. */
   private awayFromView(): void {

@@ -31,6 +31,7 @@ export const microPart = scenePart<CelScene>()({
     lobule.onWeldProgress = (k) => { if (lobule.weldsWait) this.holdCue?.progress?.(k); };
     lobule.onWeldsSettled = () => { this.holdCue?.progress?.(null); this.resumeMicro(); };
     lobule.onLines = (mesh) => this.onLateProgram?.(mesh);
+    lobule.onCellsIn = () => this.resumeMicro();   // (the cell plate's data came back from its worker: the priming goes on)
     lobule.onPlateIn = () => this.resumeMicro();   // (the worker's first plate came back: the priming that stood down for it goes on)
     if (this.weldsWanted) lobule.wantWelds();
     if (this.microDpr) lobule.setDpr(this.microDpr);
@@ -88,6 +89,10 @@ export const microPart = scenePart<CelScene>()({
         this.microJob = null; return true;
       }
       else if ((this.microWhat = 'lobule vessels', this.micro.lobule.prepareVessels())) { /* (the lobule's vessel meshes, a slice of their own) */ }
+      else if (!this.microPrimed && this.micro.lobule.cellsWait()) {
+        // (the cell plate's data is built in its worker (cell-client.ts): the priming stands down, and is made again when it is in, `onCellsIn`. No slice spins on it)
+        this.microWhat = 'lobule cells (worker)'; this.microJob = null; return true;
+      }
       else if (!this.microPrimed) {   // (what the lobule's first shown frame would build: built now, hidden; the tiles in steps of their own, then the rest of the frame)
         this.microWhat = 'lobule tiles';
         if (!this.primeSnapped) { this.primeSnapped = true; this.microWhat = 'snap to the model'; this.snapMicroToModel(); this.microWhat = 'lobule tiles'; }

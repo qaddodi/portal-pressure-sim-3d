@@ -181,3 +181,51 @@ test('a large picture already on the GPU is not sent again: no room, no band, no
   assert.deepEqual(f.log, [], 'nothing sent'); assert.equal(f.bands.length, 0, 'no band sent');
   assert.equal(t.version, v, 'not marked for update'); assert.equal(f.drawWouldUpload(t), false, 'the next draw sends nothing');
 });
+
+// 5 Dec, iPhone ?perf at 1286beef: frames #822 and #823 each sent eight 2 MB bands inside the frame's 4 ms of page time, and each was followed by a gap of about 400 ms. The page's
+// time cannot see the GPU's copy; the frame's share is counted in bytes (warm.ts UploadPace), set by the gap after a frame that sent, and a band is cut to the share left.
+test('a band is cut to the bytes the frame has left (one row at least), and the rows still follow on to the last', () => {
+  const f = fakeRenderer(), t = bytes('strands', 4096, 2048, false);
+  const root = new Group(); root.add(new Mesh(new PlaneGeometry(), new ShaderMaterial({ uniforms: { uStr: { value: t } } })));
+  const up = new TextureUploader(f.r); up.add(root);
+  up.step(); up.step();   // (the materials, then the room)
+  assert.equal(up.step(4096 * 4 * 10), true); assert.equal(f.bands.at(-1)!.h, 10, 'ten rows for ten rows\' bytes'); assert.equal(up.sentBytes, 4096 * 4 * 10, 'and it says what it sent');
+  up.step(1); assert.equal(f.bands.at(-1)!.h, 1, 'a share smaller than a row still sends one row');
+  while (up.step(1 << 20)) { /* the rest */ }
+  assert.equal(f.bands.reduce((n, b) => n + b.h, 0), 2048, 'every row once'); assert.equal(f.drawWouldUpload(t), false);
+});
+
+test('the frame\'s share of bytes follows the gap after a frame that sent: cut to the rate a slow gap shows, grown after a quick one, never judged across a frame that did not follow', async () => {
+  const { UploadPace, PACE_START_BYTES, PACE_MIN_BYTES, PACE_MAX_BYTES, PACE_TARGET_MS } = await import('../src/scene/materials/warm.ts');
+  const MB = 1 << 20;
+  const p = new UploadPace();
+  p.begin(1, 0); assert.equal(p.left, PACE_START_BYTES);
+  p.spend(16 * MB); p.begin(2, 420);
+  assert.equal(p.share, Math.round(16 * MB * PACE_TARGET_MS / 420), 'the iPhone\'s 16 MB then 420 ms: the share is what the GPU carried in the target');
+  assert.ok(p.share < MB, 'well under one old 2 MB band');
+  // (a quick gap after a share used up: half again)
+  const was = p.share; p.spend(p.left); p.begin(3, 436); assert.equal(p.share, Math.round(was * 1.5));
+  // (a share not used up is not grown on a quick gap)
+  const was2 = p.share; p.spend(1); p.begin(4, 452); assert.equal(p.share, was2);
+  // (the clock's own cadence, ambient frames 42 ms apart, is no slowness)
+  const was3 = p.share; p.spend(p.left); p.begin(5, 494, 42); assert.equal(p.share, Math.round(was3 * 1.5));
+  // (a frame that is not the next one: the gap is the page resting, not the GPU)
+  const was4 = p.share; p.spend(p.left); p.begin(9, 5000); assert.equal(p.share, was4);
+  // (once the sending is over, the next gap is not judged)
+  p.spend(MB); p.rest(); p.begin(10, 6000); assert.equal(p.share, was4);
+  // (bounds)
+  p.spend(1); p.begin(11, 1e6); assert.equal(p.share, PACE_MIN_BYTES);
+  for (let k = 12; k < 40; k++) { p.spend(p.left); p.begin(k, 1e6 + k * 16); }
+  assert.equal(p.share, PACE_MAX_BYTES);
+});
+
+test('a frame sends pictures until its share of bytes is spent, one step at least', async () => {
+  const { UploadPace } = await import('../src/scene/materials/warm.ts');
+  const { stepUpload } = await import('../src/scene/micro3d/lobule3d.ts');
+  const MB = 1 << 20, p = new UploadPace(); p.share = 5 * MB; p.begin(1, 0);
+  let steps = 0;
+  const up = { sentBytes: 0, step(max = Infinity) { steps++; this.sentBytes = Math.min(2 * MB, max); return true; } };
+  assert.equal(stepUpload(up, () => 0, 1e9, p), true);
+  assert.equal(steps, 3, '2 + 2 + the 1 MB left'); assert.equal(p.left, 0);
+  steps = 0; assert.equal(stepUpload(up, () => 0, 1e9, p), true); assert.equal(steps, 1, 'a share spent still sends one step');
+});
