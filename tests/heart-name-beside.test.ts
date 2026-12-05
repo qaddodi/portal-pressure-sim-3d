@@ -6,7 +6,7 @@
 // and read as the esophagus's name): solver.ts bridgeTo.
 // 5 Dec: 18 (the 22e12b4a6 phone torso frame, capture review S4, draws the figure larger and the heart at the top edge of it: carvedilol 6-10 and pregnancy 2 and 7 on the Pro Max join the Pro's 11, each
 // with every spot beside the heart taken or off the view).
-const ON_LINE_MAX = 18;
+const ON_LINE_MAX = budgets(import.meta.url).ON_LINE_MAX;
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -14,6 +14,7 @@ import { loadDecks, slideFigure, TARGET_SCREENS } from './helpers-slide-labels.t
 import { onLine, bridgeTo } from '../src/scene/labels/solver.ts';
 import { x3, y3 } from '../src/scene/frame2d.ts';
 import { silhouettes, onOtherOrgan } from '../src/scene/labels/organ-screen.ts';
+import { budgets } from './budgets.ts';
 
 test('the heart\'s name steps off the vessel lines beside the heart, with no other organ between, on every slide, iPhone and Mac', async () => {
   const on: string[] = [], between: string[] = []; let seen = 0, beside = 0;

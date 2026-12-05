@@ -104,15 +104,15 @@ test('the parts stand in the approved order: head, screen, figures, settings, li
 });
 
 test('IR fits its card with no scroll on the phones it is built for, its line where the sheet says (aside on an iPhone 18 Pro and a Pro Max: it steps aside before Half comes within 100 px of Full, bug hunt S2)', () => {
-  const PRO = { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, MAX = { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } };
-  for (const [vp, aside] of [[PRO, true], [MAX, true]] as const) for (const sheetSize of [0, 1] as const) {
+  const PRO = { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, PROMAX_PHONE = { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } };
+  for (const [vp, aside] of [[PRO, true], [PROMAX_PHONE, true]] as const) for (const sheetSize of [0, 1] as const) {
     const f = fitPlace(vp, 'phone-portrait', { sheetSize }, 'hvpg', 'liver');
     assert.equal(f.scrollMin, 0, `${vp.w}x${vp.h} ${sheetSize ? 'Full' : 'Half'}: no scroll`);
     assert.equal(f.noteAside, aside, `${vp.w}x${vp.h}: the line ${aside ? 'steps aside' : 'stays'}`);
   }
   // Full on the Pro and Pro Max is the sheet's 581 and 663 px
   assert.equal(fitPlace(PRO, 'phone-portrait', { sheetSize: 1 }, 'hvpg', 'liver').place.rect.h, 581);
-  assert.equal(fitPlace(MAX, 'phone-portrait', { sheetSize: 1 }, 'hvpg', 'liver').place.rect.h, 663);
+  assert.equal(fitPlace(PROMAX_PHONE, 'phone-portrait', { sheetSize: 1 }, 'hvpg', 'liver').place.rect.h, 663);
 });
 
 test('IR\'s figures and line: FHVP, WHVP | HVPG with its rating word, Usual HVPG quiet; the step as the line', () => {

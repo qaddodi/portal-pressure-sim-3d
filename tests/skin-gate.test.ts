@@ -9,13 +9,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
 import { gateSkins, rasterSkins } from './skin-gate-lib.ts';
+import { budgets } from './budgets.ts';
 
 const SCREENS = [{ name: 'iPhone', w: 393, h: 852, dpr: 2 }, { name: 'laptop', w: 1440, h: 900, dpr: 2 }] as const;
 /** The least share of a skin's pixels that must be lumen (the line is a band round it: a vessel a few px wide is about half line, a broken joint is all of it), for a skin big enough on the screen to judge. */
 const LUMEN_MIN = 0.3, JUDGED_PIXELS = 100;
 /** The share of a skin's pixels the shader may drop for lying past the line's band. */
-const HELD_MAX = 0.04;
-const DROPPED_MAX = 0.08;   // (a skin whose arms really lie at other depths, a wall skin or the renal vein under the cava, drops the pixels of the arm out of reach by design: 5 % at most at a laptop)
+const HELD_MAX = budgets(import.meta.url).HELD_MAX;
+const DROPPED_MAX = budgets(import.meta.url).DROPPED_MAX;   // (a skin whose arms really lie at other depths, a wall skin or the renal vein under the cava, drops the pixels of the arm out of reach by design: 5 % at most at a laptop)
 
 test('the depth hold-out is judged in 3D: the pixel\'s own place in the figure against the arm\'s capsule, not the axis depth at the nearest screen point', () => {
   assert.match(SKIN_FS, /float gap = skinArmSd3\(fragP, arm, 1\.0, g3, r3\) \/ max\(/);
@@ -27,7 +28,7 @@ test('the depth hold-out is judged in 3D: the pixel\'s own place in the figure a
 /** The figure turned a quarter and a half turn each way, as a hand turns it (Mohammad, 22 Nov: holes in the junctions "turning around from all directions"). */
 const TURNS = [{ yaw: 1.05 }, { yaw: 1.57, pitch: 0.3 }, { yaw: -1.05 }, { yaw: 2.4, pitch: -0.3 }] as const;
 /** At most this share of a skin's pixels may be dropped. The hold-out drops none; what is left (measured 1.4 % at most) is a one-pixel sliver of the mesh's OUTER edge where an arm is seen end on and the mesh, stood out by the line, lies a pixel past the outline's band: past the vessel, not in it. Holes were 5 to 50 %. */
-const TURNED_DROP_MAX = 0.02;
+const TURNED_DROP_MAX = budgets(import.meta.url).TURNED_DROP_MAX;
 
 test('the gate bites: with the hold-out judged at the nearest screen point (until 22 Nov) a turned figure loses a fifth of its junctions\' pixels', () => {
   const g = gateSkins();

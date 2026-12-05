@@ -1,0 +1,42 @@
+{
+  "_note": "FROZEN (scripts/frozen.mjs): every ceiling a test tolerates, in one file, so a number can only go DOWN. A test reads its own entry with budgets(import.meta.url) from tests/budgets.ts and never declares a ceiling inline (tests/budgets-not-inline.test.ts fails on that). Only ceilings (MAX, CEILING, CAP, BUDGET, LIMIT, PER_SLIDE and the late-baseline table) live here; a floor (MIN_...) stays in its test. A ceiling that has to rise needs the commit trailer 'Allowance-Raise: tests/budgets.json <who decided, why>'; a ceiling for a new test is a new key, so it needs the trailer too. Moved here on 5 Dec with every number as it was (the daab307cf raise of three of them to get green is what this file stops).",
+  "tests/boot-entry.test.ts": { "BOOT_FILES_CEILING": 989 },
+  "tests/captions-unified-zoom.test.ts": { "LEAD_MAX": { "cv": 110, "sin": 110, "default": 140 } },
+  "tests/catheter-ring-turns.test.ts": { "HVPG_MAX": 16, "ANY_MAX": 26, "TURN_MAX": 16 },
+  "tests/charts-gl.test.ts": { "CONTEXT_CAP": 16 },
+  "tests/clinical-citations.test.ts": {
+    "CEILING": {
+      "table-3": 0,
+      "preemptive-tips-age-limit": 0,
+      "post-cure-lsm-12": 0,
+      "erythromycin-minutes-typed": 0,
+      "trial-age-typed": 0,
+      "age-79-turned-down": 0,
+      "stiffness-rule-after-cure": 0,
+      "4-13-strong-recommendation": 0,
+      "ppg-12-bleeding-cutoff": 0,
+      "response-20-pct-secondary": 0
+    }
+  },
+  "tests/dive-nothing-switches.test.ts": { "MAX_STEP": 0.2 },
+  "tests/heart-name-beside.test.ts": { "ON_LINE_MAX": 18 },
+  "tests/histories-ra.test.ts": { "RA_RISE_MAX": 4 },
+  "tests/hv-junction-smooth.test.ts": { "MERGE_MAX_DEG": 60 },
+  "tests/hv-ostia.test.ts": { "TRUNK_MAX_R": 3.5 },
+  "tests/labels-asked-drawn.test.ts": { "CROWDED_MAX": 9 },
+  "tests/labels-everywhere.test.ts": { "ASKED_ON_VESSEL_MAX": 61, "ORGAN_ON_VESSEL_PER_SLIDE": 0.13875598086124402 },
+  "tests/labels-leaders-last-resort.test.ts": { "CROSSED_MAX": 0 },
+  "tests/lobule-labels-near-subject.test.ts": { "LEAD_MAX": { "cv": 110, "sin": 110, "default": 140 } },
+  "tests/micro-step-budget.test.ts": { "STEP_CEILING_MS": 30 },
+  "tests/names-table.test.ts": { "LATE_BASELINE": { "PV": 0, "RHV": 0, "IVC": 15, "RA": 0, "HVPG": 33, "PPG": 20, "WHVP": 9, "FHVP": 6, "SAAG": 3, "CSPH": 17, "TIPS": 27, "PSVD": 1, "LSM": 10 } },
+  "tests/placed-branches.test.ts": { "Y_MAX": 75, "RISE_MAX": 0.01 },
+  "tests/reticulin.test.ts": { "TILE_STEP_MAX": 0.14 },
+  "tests/scope-way-smooth.test.ts": { "MAX_TURN_DEG": 2.5, "MAX_TURN_ALL": 3 },
+  "tests/skin-aside.test.ts": { "STEP_BUDGET_MS": 6 },
+  "tests/skin-exact-normal.test.ts": { "CONT_MAX_DEG": 12 },
+  "tests/skin-gate.test.ts": { "HELD_MAX": 0.04, "DROPPED_MAX": 0.08, "TURNED_DROP_MAX": 0.02 },
+  "tests/skin-live-holes.test.ts": { "EXTRA_HOLE_MAX": 0.02 },
+  "tests/smooth-calibre.test.ts": { "SLOPE_MAX": 0.25 },
+  "tests/vessel-wobble.test.ts": { "LATERAL_MAX_R": 0.15, "TURN_MAX_DEG": 1.5, "RADIUS_STEP_MAX": 0.04 },
+  "tests/wide-figure-fills-room.test.ts": { "GLASS_SHRINK_MAX": 0.1 }
+}

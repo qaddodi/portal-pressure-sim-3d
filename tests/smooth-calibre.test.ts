@@ -10,9 +10,10 @@ import { radiusAtU } from '../src/scene/vessels/tubes.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { CAVA_RECEDE, cavaEndSpan, opensIntoCava } from '../src/scene/vessels/fades.ts';
 import { CelScene } from '../src/scene/scene.ts';
+import { budgets } from './budgets.ts';
 
 /** The steepest a drawn vessel's radius may change along its own length (radius per unit run): about 14 degrees. 2D's SVC step made 0.40. */
-const SLOPE_MAX = 0.25;
+const SLOPE_MAX = budgets(import.meta.url).SLOPE_MAX;
 
 test('the pieces of a split vein share one calibre', () => {
   for (const [host, pieces] of Object.entries(JUNCTION_PIECES as Record<string, string[]>)) {

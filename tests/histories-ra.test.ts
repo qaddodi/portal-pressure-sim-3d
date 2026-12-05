@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import type { Baked } from '../src/ui/histories/types.ts';
+import { budgets } from './budgets.ts';
 
-const RA_RISE_MAX = 4;
+const RA_RISE_MAX = budgets(import.meta.url).RA_RISE_MAX;
 const played = await Promise.all(COURSES.map(async (c) => ({ c, b: (await import(`../src/ui/histories/baked/${c.id}.generated.ts`)).baked as Baked })));
 
 test('no course drifts its right atrial pressure: at most 4 mmHg over Day 0, on every day', () => {

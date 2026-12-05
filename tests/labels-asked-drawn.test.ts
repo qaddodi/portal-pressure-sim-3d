@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { labelsAt } from '../src/scene/labels/deck-link.ts';
 import { loadDecks, slideFigure, SCREENS, type ScreenName } from './helpers-slide-labels.ts';
+import { budgets } from './budgets.ts';
 
 /** 4 Dec, the names that still give way (the count only goes down). Outflow 6 (pulse) is framed as the route to its stations now (overlay/frames.ts) and names all it asks. On a phone:
  *  HVPG 12's and Sites 8's right sinusoids and Sites 8's lower IVC, which their words name in a frame their `labels` set; Stiffness 14's and 17's spleen. On a Mac: NCPH 9's
@@ -13,7 +14,7 @@ import { loadDecks, slideFigure, SCREENS, type ScreenName } from './helpers-slid
  *  4 Dec, later: the helper planned the Mac's room for the whole plate's shape while the app plans it for the slide's shot (camera audit D2), so it judged a narrower, zoomed-out room than
  *  the app shows. Since "Figure fills the free room" a wide screen has one room for every shape and the helper sees the app's picture: three more Mac names that the app already lost
  *  (their organ or dot stands past the screen's right edge in the 923 px room the app gave them before this change too): Sites 8's lower IVC, Stiffness 14's and 17's spleen. */
-const CROWDED_MAX = 9;
+const CROWDED_MAX = budgets(import.meta.url).CROWDED_MAX;
 
 test('every station a slide names is drawn, phone and Mac, every slide of every talk', async () => {
   const lost: string[] = []; let asked = 0;

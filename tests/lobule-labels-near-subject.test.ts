@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { buildLobuleCaptions } from '../src/scene/lobule/captions.ts';
 import { solve } from '../src/scene/labels/solver.ts';
+import { budgetTable } from './budgets.ts';
 
 const net = buildLobule();
 const SIZES: [string, number, number][] = [['iPhone 393', 393, 852], ['iPhone 375', 375, 667], ['iPhone Plus 430', 430, 932], ['iPad portrait', 820, 1180], ['iPad landscape', 1180, 820], ['Mac', 1440, 900]];
 const FILLS = [0.46, 0.4, 0.3];   // the hexagon's corner-to-centre as a share of the shorter side's width: zoomed out to full width, and wider views
-const LEAD_MAX: Record<string, number> = { cv: 110, sin: 110 };   // px from the dot to the box: the central vein and the sinusoids stand close; the tract names reach as far as 2D's (LOBULE_REACH 140)
+const LEAD_MAX = budgetTable(import.meta.url, 'LEAD_MAX');   // px from the dot to the box: the central vein and the sinusoids stand close; the tract names reach as far as 2D's (LOBULE_REACH 140)
 
 test('every name stands within a short leader of its dot, at every size, zoom, layer and slide request', () => {
   for (const [nm, w, h] of SIZES) for (const fill of FILLS) for (const lymph of [false, true]) for (const must of [undefined, new Set(['sin']), new Set(['cv', 'triad'])]) {
@@ -23,7 +24,7 @@ test('every name stands within a short leader of its dot, at every size, zoom, l
       const it = c.items.find((x) => x.id === p.id)!, vw = it.vw ?? 0;
       const bx0 = it.ax + p.dx, by0 = it.ay + p.dy, bx1 = bx0 + p.w, by1 = by0 + p.h;
       const gap = Math.hypot(Math.max(bx0 - it.ax, 0, it.ax - bx1), Math.max(by0 - it.ay, 0, it.ay - by1)) - vw;
-      assert.ok(gap <= (LEAD_MAX[p.id] ?? 140), `${nm} fill ${fill} lymph ${lymph} must ${must ? [...must] : '-'}: ${p.id} stands ${Math.round(gap)} px from its dot`);
+      assert.ok(gap <= (LEAD_MAX[p.id] ?? LEAD_MAX.default!), `${nm} fill ${fill} lymph ${lymph} must ${must ? [...must] : '-'}: ${p.id} stands ${Math.round(gap)} px from its dot`);
     }
   }
 });
@@ -41,7 +42,7 @@ test('desktop: every name is placed, none lies on another, each stands near its 
     assert.deepEqual(c.items.filter((i) => !out.placed.some((p) => p.id === i.id)).map((i) => i.id), [], `${tag}: names missing`);
     const bx = out.placed.map((p) => { const i = c.items.find((x) => x.id === p.id)!; return { id: p.id, x0: i.ax + p.dx, y0: i.ay + p.dy, x1: i.ax + p.dx + p.w, y1: i.ay + p.dy + p.h, gap: Math.hypot(Math.max(i.ax + p.dx - i.ax, 0, i.ax - (i.ax + p.dx + p.w)), Math.max(p.dy, 0, -(p.dy + p.h))) - (i.vw ?? 0) }; });
     for (let i = 0; i < bx.length; i++) {
-      assert.ok(bx[i]!.gap <= (LEAD_MAX[bx[i]!.id] ?? 140), `${tag}: ${bx[i]!.id} stands ${Math.round(bx[i]!.gap)} px away`);
+      assert.ok(bx[i]!.gap <= (LEAD_MAX[bx[i]!.id] ?? LEAD_MAX.default!), `${tag}: ${bx[i]!.id} stands ${Math.round(bx[i]!.gap)} px away`);
       for (let j = i + 1; j < bx.length; j++) { const a = bx[i]!, b = bx[j]!; assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, `${tag}: ${a.id} and ${b.id} overlap`); }
     }
   }

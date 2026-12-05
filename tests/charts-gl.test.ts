@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { ChartGL, resetSharedGL, sharedClients } from '../src/ui/charts/gl.ts';
 import { tessellate } from '../src/ui/charts/geometry.ts';
 import type { Frame } from '../src/ui/charts/scene.ts';
+import { budgets } from './budgets.ts';
 
-const CONTEXT_CAP = 16;
+const CONTEXT_CAP = budgets(import.meta.url).CONTEXT_CAP;
 interface World { webgl: number; drawn: Map<unknown, number>; lostDedicated: number; offscreen: FakeOffscreen | null; calls: Map<string, number> }
 let world: World;
 

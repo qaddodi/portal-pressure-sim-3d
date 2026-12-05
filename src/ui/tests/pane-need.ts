@@ -261,17 +261,23 @@ function sideFit(
   return pane === 'abdomen' ? { ...out, belly: abSideBelly(cw, room) } : out;
 }
 
-/** Whether the open pane's top instrument fills the room Full gives it (Mohammad, 4 Dec 2026: "When this test card goes from semi to full on phone the top section should scale up to fill as
- *  much as possible"): on an upright phone's sheet at Full only, so Half, an iPad's sheet, a phone on its side and every side card stand as they did. The pane gets `data-fill` on its root and its
- *  own sheet grows its picture: Ascites' screen takes the free height and the belly and dial grow in it to the width the centred pair leaves (abdomen.css, abFullBelly); IR's monitor grows
- *  taller (ir.css). The others already fill: Along the circuit's and the Doppler's charts flex, the scope's disc grows to the sheet's width; FibroScan's map is at the full width already. */
-export const fillsFull = (kind: TestsPlace['kind'], device: DeviceClass, sheetSize: number): boolean => kind === 'sheet' && device === 'phone-portrait' && sheetSize === 1;
+/** Whether the open pane's top instrument fills the room its card has over the pane's own least.
+ *  Mohammad, 4 Dec 2026: "When this test card goes from semi to full on phone the top section should scale up to fill as much as possible".
+ *  Mohammad, 5 Dec 2026, the same on a Mac: the Ascites card on a Mac's side card left the instrument at its Half size, an empty band under Drain.
+ *  The root cause was a gate that named one place (an upright phone's sheet at Full) for a rule that is general: a card's height is the content's only at
+ *  Half (and Peek shows no body), so wherever the card is taller than that (a sheet at Full on any device, and every side card, whose height is the room
+ *  the screen gives it) the picture takes the free room. The pane gets `data-fill` on its root and its own sheet grows its picture: Ascites' screen takes
+ *  the free height and the belly and dial grow in it to the width the centred pair leaves (abdomen.css, abFullBelly); IR's monitor grows taller (ir.css).
+ *  The others already fill: Along the circuit's and the Doppler's charts flex, the scope's disc grows to the card's width; FibroScan's map is at the
+ *  full width already. A pane in two columns (`side`) never fills. */
+export const fillsRoom = (kind: TestsPlace['kind'], sheetSize: number): boolean => kind === 'side' || sheetSize === 1;
 
-/** Ascites' belly at Full on a phone (abdomen.css .ab[data-fill]): the dial (76/128 of the belly) and its 6 px gap beside it, the pair centred with 12 px each side in the instrument's width,
- *  and the screen's free height (`screenH`, its content box); never under the size it has at Half, never over the cap. */
+/** Ascites' belly where the card has free room (abdomen.css .ab[data-fill]): the dial (76/128 of the belly) and its 6 px gap beside it, the pair centred with
+ *  12 px each side in the instrument's width (`inst`: a phone's sheet, the screen less its 16 px and the pane's 2 x 14; a Mac's card, the card less the pane's
+ *  2 x 20), and the screen's free height (`screenH`, its content box); never under the size it has at Half, never over the cap. */
 export const AB_FILL = { side: 12, gap: 6, max: 340 } as const;
-export function abFullBelly(w: number, screenH: number, halfBelly: number): number {
-  const inst = w - 16 - 2 * 14, byW = (inst - 2 * AB_FILL.side - AB_FILL.gap) * 128 / (128 + 76);
+export function abFullBelly(inst: number, screenH: number, halfBelly: number): number {
+  const byW = (inst - 2 * AB_FILL.side - AB_FILL.gap) * 128 / (128 + 76);
   return Math.max(halfBelly, Math.min(byW, screenH, AB_FILL.max));
 }
 export { abdomenBody };

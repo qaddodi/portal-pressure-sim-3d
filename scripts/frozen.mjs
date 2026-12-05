@@ -27,6 +27,7 @@ export const FROZEN = [
   'scripts/lint-js-baseline.json',   // rule hits and long lines per once-skipped file (.js, .copied., .generated.): scripts/lint-rules.mjs legacyFile (review 3 Dec, CH-01)
   'scripts/lint-instrument-prefix.json', // an instrument's class prefixes in stylesheets outside its folder (rule instrument-prefix; docs/approved/instruments-own-look.md)
   'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
+  'tests/budgets.json',            // every ceiling a test tolerates (counts, shares, ms, files, degrees), read by tests through tests/budgets.ts; tests/budgets-not-inline.test.ts fails on one declared inline (review 5 Dec, daab307cf raised three to get green)
   'tests/type-in-code.json',       // off-ladder weights written in code and em font sizes per file (scripts/type-in-code.mjs; review 4 Dec, T-04)
 ];
 

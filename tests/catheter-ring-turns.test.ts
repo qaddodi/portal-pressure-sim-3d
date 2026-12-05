@@ -19,12 +19,14 @@ import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { frameFor } from './b3-frames.ts';
+import { budgets } from './budgets.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
 
 /** The most the shaft may turn between two rings (degrees), as proc-catheter.ts lays them (a ring every 2.4 route units, about one shaft radius): the HVPG catheter, and every other route. */
-const HVPG_MAX = 16, ANY_MAX = 26;
+const HVPG_MAX = budgets(import.meta.url).HVPG_MAX;
+const ANY_MAX = budgets(import.meta.url).ANY_MAX;
 
 /** The turn between consecutive ring chords along the way the shaft is drawn, as the catheter builds its rings. */
 function ringTurns(kind: string, hepaticD: number | null): { worst: number; at: number; of: number } {
@@ -65,7 +67,7 @@ test('the cava and the hepatic vein both narrowed (a collapsed cava) leave no el
 // ---- every tube: the one measure -------------------------------------------------------------------------------------------------------------------------------
 
 /** The most a tube may turn between two neighbouring rings (degrees): the HVPG catheter's own bound, for every tube you can see. */
-const TURN_MAX = 16;
+const TURN_MAX = budgets(import.meta.url).TURN_MAX;
 /** A width STEP is a change of a third of the width or more between two neighbouring rings (STEP_REL) that is also steep: the wall leaning more than 30 degrees off the axis over the distance between the rings (STEP_LEAN, tan 30).
  *  Either alone is no step: a free tip that narrows to a point over one long ring changes its width wholly but gently, and a bead's flank is steep but changes the width by a fifth or less in a ring. */
 const STEP_REL = 0.3, STEP_LEAN = Math.tan((30 * Math.PI) / 180);
