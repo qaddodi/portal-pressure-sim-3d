@@ -21,12 +21,13 @@ export const DAILY_SCENES: readonly DailyScene[] = Object.freeze([
   { id: 'talk-two-cards', title: 'A talk slide with its two cards (The circuit, slide 4 of 12: a meal)', preset: 'healthy' },
   { id: 'tests-half', title: 'Tests open at Half (Pressures), decompensated cirrhosis', preset: 'cirr-decomp' },
   { id: 'treat', title: 'Treat open, decompensated cirrhosis', preset: 'cirr-decomp' },
-  { id: 'lobule-stain', title: 'The Lobule stained with Trichrome, decompensated cirrhosis', preset: 'cirr-decomp' },
   { id: 'case-stop', title: 'A case at a stop with its card (Ascites case, stop 4)', preset: 'healthy' },
   { id: 'menu', title: 'The menu on Present', preset: 'healthy' },
   { id: 'settings', title: 'Settings', preset: 'healthy' },
   { id: 'chart', title: 'A chart (Ascites case, See as a chart)', preset: 'healthy' },
   { id: 'gastric', title: 'Tests, Endoscopy, the stomach retroflexed (gastric varix)', preset: 'gastric-varix' },
+  // (last: the Lobule is made once a page and takes up to 15 minutes on a software GPU (an upright iPad at 2x, 5 Dec); it starts with the first scene and has the others' time)
+  { id: 'lobule-stain', title: 'The Lobule stained with Trichrome, decompensated cirrhosis', preset: 'cirr-decomp' },
 ]);
 
 export interface DailyDevice { id: string; label: string; w: number; h: number; dpr: number; touch: boolean; phone: boolean }
