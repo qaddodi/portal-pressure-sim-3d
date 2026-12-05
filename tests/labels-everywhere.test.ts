@@ -35,6 +35,8 @@ const ASKED_ON_VESSEL_MAX = budgets(import.meta.url).ASKED_ON_VESSEL_MAX;
 // stiffness#15 phone figures so 5 organ names meet a line and carvedilol#5 stopped meeting one: net +4
 // 5 Dec: 116 / 836 since 22e12b4a6 (capture review S4, his pick "frame the slide's organ"): a phone's whole figure is framed on the torso organs and drawn about 1.35 times larger, so more of the
 // organs' names meet a vessel line (all on this 390 px phone). Counted by the sweep; a question for Mohammad whether they should give way.
+// 5 Dec (his pick on the phone organ-name pictures): an organ's name nobody asked for gives way to a vessel line like every other such name (solver `offVessels`, no longer waived for a region):
+// it takes a clear spot on its organ, the heart's steps beside it, or it hides. 116 to 0 here (and 126 to 0 on the iPhone 18 Pro and Pro Max); the bowel's name hides on most 390 px torso frames.
 const ORGAN_ON_VESSEL_PER_SLIDE = budgets(import.meta.url).ORGAN_ON_VESSEL_PER_SLIDE;
 
 interface Sweep { slides: number; labels: number; twice: string[]; nowhere: string[]; problems: string[]; askedOn: string[]; organOn: number; unasked: string[]; mixed: string[]; noLeader: string[] }
@@ -63,7 +65,9 @@ function sweep(unit?: string): Sweep {
           for (const c of f.blockers) if (hits(b, c)) r.problems.push(`${at} ${d.id} stands under a card`);
           const onN = f.lines.filter((l) => onLine(l, b, 0)).length;
           if (onN > 0) {
-            if (isOrgan(d.id)) { if (!again) r.organOn++; }
+            // (an organ's name the slide did not ask for gives way like any name nobody asked for: it moves to a clear spot on its organ, steps beside the heart, or hides; one the slide asked for keeps the ratchet)
+            if (isOrgan(d.id) && !f.named.has(d.id) && !shown.has(d.id)) r.unasked.push(`${at} ${d.id}`);
+            else if (isOrgan(d.id)) { if (!again) r.organOn++; }
             else if (d.id === 'HA') { /* the hepatic artery keeps the old rule (its name alone) */ } else if (f.named.has(d.id) || shown.has(d.id)) r.askedOn.push(`${at} ${d.id}`);
             else r.unasked.push(`${at} ${d.id}`);
           }
@@ -104,6 +108,21 @@ test('a name nobody asked for never stands on a vessel; the slide\'s own names s
 test('organ names on a vessel line: the count of the approved placement may only go down (a question for Mohammad whether they give way)', () => {
   const budget = Math.floor(ORGAN_ON_VESSEL_PER_SLIDE * mm.slides + 1e-6);
   assert.ok(mm.organOn <= budget, `${mm.organOn} organ names on a vessel line over ${mm.slides} slide figures (budget ${budget}: ${ORGAN_ON_VESSEL_PER_SLIDE.toFixed(4)} a figure)`);
+});
+
+test('on the target iPhones (18 Pro and Pro Max) too, an organ\'s name nobody asked for never stands on a vessel line', () => {
+  const bad: string[] = [];
+  for (const [id, stops] of decks) for (let i = 0; i < stops.length; i++) for (const sc of ['pro', 'max'] as const) {
+    const f = slideFigure(id, stops, i, sc, { unit: 'mmHg' });
+    if (!f || f.panel) continue;
+    f.settle(800);
+    for (const d of f.ctl.out) {
+      if (d.kind !== 'station' || d.ghost || d.alpha <= 0.5 || !isOrgan(d.id) || f.named.has(d.id) || f.shown.has(d.id)) continue;
+      const b = { x0: d.x, y0: d.y, x1: d.x + d.w, y1: d.y + d.h };
+      if (f.lines.some((l) => onLine(l, b, 0))) bad.push(`${id}#${i} ${sc} ${d.id}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
 
 test('units are consistent per figure: every reading label says its unit or none does (mmHg and L/min)', () => {
@@ -174,6 +193,6 @@ test('no leader crosses another leader, another label, or a vessel, on any slide
       }
     }
   }
-  assert.ok(leaders > 60, `${leaders} leaders judged`);
+  assert.ok(leaders > 55, `${leaders} leaders judged`);   // (60 since 5 Dec: with the organ names off the lines one station's name stands at its vessel, no leader)
   assert.deepEqual(bad, []);
 });
