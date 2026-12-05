@@ -126,10 +126,9 @@ const STATES: [string, ShapeState][] = [
   ['rest', REST], ['small varix', { ...REST, spr: 0.55 }], ['pressure', { ...REST, prs: 1 }], ['beaded', { ...REST, bead: 0.35 }], ['beaded under pressure', { ...REST, bead: 0.35, prs: 1 }],
   ['banded twice', { ...REST, bands: 2 }], ['banded four times', { ...REST, bands: 4, bead: 0.35 }], ['collaterals not recruited', { ...REST, rec: 0 }], ['wobbling', { ...REST, wig: 1 }],
 ];
-/** Turns still over TURN_MAX that are known and named (a ratchet: it only shrinks). EPI_ILI c0 has 141 points on 25 rings, 16.27 degrees at its worst (ringsForBends would add rings: its radius is over MIN_BEND_RADIUS).
- *  The cause is proved: it is an arm of a junction skin, whose seam rings lie where the tube's rings do (tubes.ts, "BUILT BUT NOT WIRED":
- *  more rings on them moves the skin's mesh, 15 skin tests); the strands, which no skin is meshed on, were given their rings on 28 Nov (shape.ts bodyTubularOf). */
-const KNOWN_TURNS = new Set(['EPI_ILI c0']);
+/** Turns still over TURN_MAX that are known and named (a ratchet: it only shrinks). Empty since 5 Dec: EPI_ILI c0 turned 16.27 degrees on its 25 rings, a junction's trunk that kept its
+ *  length's count because skins are meshed on it; a trunk now takes the rings that round a bend past tubes.ts MAX_TRUNK_RING_TURN_DEG (shape.ts bodyTubularOf), so no trunk can. */
+const KNOWN_TURNS = new Set<string>([]);
 
 test('every vessel, collateral, shunt and varix strand, in every shape the talks put it in: no turn over 16 degrees between two rings, and no width step', () => {
   setSmoothJoins(true);

@@ -114,6 +114,10 @@ export const tubularFor = (len: number, room = 1.6): number => Math.max(16, Math
 export const MAX_RING_TURN_DEG = 6;
 export const MAX_RING_GROWTH = 2.5;
 export const MIN_BEND_RADIUS = 0.008;
+/** A junction's trunk (course 0, the one its skins are meshed on) takes more rings only past this turn: under it the skins keep the rings they weld to; over it a corner shows
+ *  (16 degrees, tests/catheter-ring-turns.test.ts), so the trunk is given the least count that rounds it, whatever skin it carries (root-cause audit, 5 Dec 2026: EPI_ILI turned 16.3
+ *  degrees on 25 rings, kept as a known turn since 28 Nov; with this rule no trunk can). Rounding every trunk to MAX_RING_TURN_DEG still waits on the skins' rings being decoupled. */
+export const MAX_TRUNK_RING_TURN_DEG = 15;
 /** The most the axis of `pts` turns, in degrees, between two neighbouring of `rings` evenly spaced rings (the first and last three are left out: they lie inside the junctions they end on). */
 export function worstRingTurn(pts: readonly Vec3[], rings: number): number {
   const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(p[0], p[1], p[2])));
@@ -130,16 +134,16 @@ export function worstRingTurn(pts: readonly Vec3[], rings: number): number {
   }
   return worst;
 }
-/** The ring count for a course that has `base` (its own length's count): `base` unless its bends are tight and wide enough to show (see above), then the least count under MAX_RING_GROWTH x base that keeps every turn under MAX_RING_TURN_DEG (or that cap). */
-export function ringsForBends(pts: readonly Vec3[], radius: number, base: number): number {
+/** The ring count for a course that has `base` (its own length's count): `base` unless its bends are tight and wide enough to show (see above), then the least count under MAX_RING_GROWTH x base that keeps every turn under `maxTurn` (MAX_RING_TURN_DEG; a trunk's MAX_TRUNK_RING_TURN_DEG), or that cap. */
+export function ringsForBends(pts: readonly Vec3[], radius: number, base: number, maxTurn: number = MAX_RING_TURN_DEG): number {
   if (!(radius >= MIN_BEND_RADIUS) || pts.length < 3) return base;
   // (counted at every build of a vessel's tubes, its skins and its blood, always on the same rest course: measured once)
-  const key = `${radius}|${base}|${pts.length}|${pts[0]!.join()}|${pts[pts.length >> 1]!.join()}|${pts[pts.length - 1]!.join()}`;
+  const key = `${maxTurn}|${radius}|${base}|${pts.length}|${pts[0]!.join()}|${pts[pts.length >> 1]!.join()}|${pts[pts.length - 1]!.join()}`;
   const known = BEND_RINGS.get(key);
   if (known !== undefined) return known;
   const cap = Math.ceil(base * MAX_RING_GROWTH);
   let n = base;
-  while (n < cap && worstRingTurn(pts, n) > MAX_RING_TURN_DEG) n = Math.min(cap, Math.ceil(n * 1.2));
+  while (n < cap && worstRingTurn(pts, n) > maxTurn) n = Math.min(cap, Math.ceil(n * 1.2));
   BEND_RINGS.set(key, n);
   return n;
 }
