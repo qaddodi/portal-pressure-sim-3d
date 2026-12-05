@@ -20,3 +20,14 @@ test('the parallel pass leaves the lane out, the lane runs one at a time, and ev
   assert.deepEqual([...par.files, ...ser.files].sort(), [...all].sort());
   assert.equal(testPasses(all, lane, 1)[0]!.concurrency, 2, 'a one-core machine still runs two at a time');
 });
+
+// (root-cause audit, 5 Dec 2026: lane files still failed in pre-push and passed alone, because a cloud container shares its host's CPU. A lane file judges its
+// time through tests/timing.ts, which measures a run over its budget again, fresh, before failing. The files below still time by hand; the list only shrinks.)
+const TIMES_BY_HAND = ['tests/ascites-hull.test.ts', 'tests/boot-work-budget.test.ts', 'tests/labels-solve-sliced.test.ts', 'tests/liver-nod-texture-sliced.test.ts',
+  'tests/lobule-ease-no-rebuild.test.ts', 'tests/lobule-first-plate-off-page.test.ts', 'tests/micro-not-in-frame.test.ts', 'tests/organ-depth.test.ts', 'tests/skin-mesh.test.ts',
+  'tests/slide-change-repeat-step.test.ts', 'tests/tamponade-soft-balloon.test.ts', 'tests/skin-baked.test.ts'];
+test('every file in the serial lane times through tests/timing.ts, beyond the ones still to move', () => {
+  const by = lane.filter((f) => !readFileSync(f, 'utf8').includes("from './timing.ts'"));
+  assert.deepEqual(by.filter((f) => !TIMES_BY_HAND.includes(f)), [], 'a timed test measures through tests/timing.ts (steady), so a stalled CPU is measured again before it fails');
+  assert.deepEqual(TIMES_BY_HAND.filter((f) => !by.includes(f)), [], 'a file now times through tests/timing.ts: take it off the list');
+});
