@@ -13,6 +13,7 @@ import { leaveTalk } from '../ui/shell/talk.ts';
 import { setStainPick } from '../ui/shell/figure-switch.ts';
 import { sceneOf } from './daily-states.ts';
 import { cel, sceneApi } from '../scene/api.ts';
+import { useUpdate } from '../pwa/update-state.ts';
 import { stillPage, until, sleep, MENU_ROWS, type SettleKit } from '../ui/debug/audit/capture-settle.ts';
 
 export interface StageResult { scene: string; ok: boolean; moving: string; note: string; preset: string; view: string }
@@ -34,6 +35,15 @@ async function clear(): Promise<void> {
   setStainPick('gross');
   if (useShell.getState().view !== 'anatomic') { const { goToView } = await import('../ui/shell/view-actions.ts'); goToView('anatomic'); }
   await sleep(200);
+}
+
+/** What changes from one day to the next without the app changing, kept out of the picture (memory and this page only): the build's own commit in Settings' first row, the row's
+ *  "Update now" and the "A new version is ready" toast (both say a deploy landed, which the run's summary says instead). Otherwise every Settings picture would be "changed" every day. */
+function quietTheDay(): void {
+  if (useUpdate.getState().commit !== null) useUpdate.setState({ commit: null });
+  if (useShell.getState().toast) useShell.getState().dismissToast();
+  const commit = document.querySelector<HTMLElement>('#settings-build .bt-text');
+  if (commit) commit.style.visibility = 'hidden';
 }
 
 async function patient(id: string): Promise<void> {
@@ -94,8 +104,8 @@ export async function stage(id: string): Promise<StageResult> {
         await until(() => useShell.getState().view === 'lobule', 8000);
         setStainPick('trichrome');
         // (the lobule is made on first visit: "Preparing the lobule…" stands for minutes on a software GPU)
-        await until(() => cel.microPrimedNow && !document.querySelector('.sh-waitcue'), 300000);
-        if (!cel.microPrimedNow) note = `the lobule was still being made after 5 minutes (${microNow()})`;
+        await until(() => cel.microPrimedNow && !document.querySelector('.sh-waitcue'), 600000);
+        if (!cel.microPrimedNow) note = `the lobule was still being made after 10 minutes (${microNow()})`;
         break;
       }
       case 'case-stop': {
@@ -130,6 +140,7 @@ export async function stage(id: string): Promise<StageResult> {
   let r = await stillPage(real, false, false, k);
   if (r.moving) r = await stillPage(real, false, false, k);
   play(false);   // (a talk or a case sets the model going: it stands still for the picture, as the look board's states do)
+  quietTheDay();
   await sleep(400);
   return out(!note && !r.moving, r.moving, [note, r.perpetual].filter(Boolean).join('; '));
 }

@@ -6,8 +6,9 @@
 //   node scripts/daily-check.mjs approve <date>      the owner said a run looks right: its pictures become the ones later runs are compared with
 //   node scripts/daily-check.mjs compare <date>      compare a saved run again (no browser)
 //
-// The states are src/debug/daily-states.ts (ten scenes x three sizes x Light and Dark). Each size and look is one page load of the live preview with the look board's address
-// (`?capture&look=<look>&preset=healthy&chevrons=0`: the model paused, the chevrons off), then `window.__look.stage(scene)` (src/debug/daily-stage.ts) walks the scenes in place and
+// The states are src/debug/daily-states.ts (ten scenes x three sizes x Light and Dark). Each size is one page load of the live preview with the look board's address
+// (`?capture&look=<look>&preset=healthy&chevrons=0`: the model paused, the chevrons off; Dark is the same page with its look changed in place),
+// then `window.__look.stage(scene)` (src/debug/daily-stage.ts) walks the scenes in place and
 // the whole screen is taken (the figure and every card, menu and sheet over it). The comparison is the look board's (scripts/look-diff.mjs compareFolders, src/debug/look-diff.ts:
 // a pixel moved by more than 12 levels counts; a picture with more than 0.05% of its pixels moved is "changed").
 //
@@ -50,47 +51,46 @@ function buildInfo(url) {
 async function capture(dir, url, only, devices, looks) {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const notes = {};
+  const scenes = DAILY_SCENES.filter((x) => !only || only.includes(x.id));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   try {
-    for (const dev of DAILY_DEVICES.filter((d) => devices.includes(d.id))) for (const look of looks) {
+    // (one page load per size: Light and Dark are the same page with its look changed in place (look-app.ts apply), so the Lobule, which takes minutes to make on a software GPU, is made once a size)
+    for (const dev of DAILY_DEVICES.filter((d) => devices.includes(d.id))) {
       const ctx = await b.newContext({
-        viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, isMobile: dev.touch, hasTouch: dev.touch, colorScheme: look === 'dark' ? 'dark' : 'light',
+        viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, isMobile: dev.touch, hasTouch: dev.touch,
         ...(dev.touch ? { userAgent: dev.phone
           ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
           : 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' } : {}),
-        reducedMotion: 'no-preference',
       });
       const p = await ctx.newPage();
       const errs = [];
       p.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
-      const t0 = Date.now();
-      const address = `${url}?capture&look=${look}&preset=healthy&chevrons=0`;
-      // (one page load per size and look; opened again when the page went away under a scene, an update's reload for one)
-      const open = async () => {
-        await p.goto(address, { waitUntil: 'load', timeout: 180000 });
+      // (opened again, on the look being taken, when the page went away under a scene: an update's reload, say)
+      const open = async (look) => {
+        await p.goto(`${url}?capture&look=${look}&preset=healthy&chevrons=0`, { waitUntil: 'load', timeout: 180000 });
         await p.waitForFunction(() => !!window.__look, null, { timeout: 180000 });
         await p.evaluate(() => window.__look.ready);
       };
-      try {
-        await open();
-        console.log(`${dev.id} ${look}: ready in ${Math.round((Date.now() - t0) / 1000)} s`);
-      } catch (e) {
-        for (const s of DAILY_SCENES.filter((x) => !only || only.includes(x.id))) notes[dailyId(s.id, look, dev.id)] = { ok: false, note: `the page did not open: ${String(e).slice(0, 200)}` };
+      const t0 = Date.now();
+      try { await open(looks[0]); console.log(`${dev.id}: ready in ${Math.round((Date.now() - t0) / 1000)} s`); } catch (e) {
+        for (const look of looks) for (const s of scenes) notes[dailyId(s.id, look, dev.id)] = { ok: false, note: `the page did not open: ${String(e).split('\n')[0].slice(0, 200)}` };
         await ctx.close(); continue;
       }
-      for (const s of DAILY_SCENES.filter((x) => !only || only.includes(x.id))) {
-        const id = dailyId(s.id, look, dev.id), t1 = Date.now();
-        let r;
-        const stage = () => p.evaluate((sc) => window.__look.stage(sc), s.id);
-        try { r = await stage(); } catch (e) {
-          // (the page reloaded or lost its context under the scene: open it again and try the scene once more)
-          console.log(`${id}: the page went away (${String(e).split('\n')[0].slice(0, 120)}); opening it again`);
-          try { await open(); r = await stage(); r.note = [r.note, 'taken after the page was opened again'].filter(Boolean).join('; '); }
-          catch (e2) { r = { ok: false, moving: '', note: String(e2).split('\n')[0].slice(0, 200) }; }
+      for (const [li, look] of looks.entries()) {
+        if (li > 0) { try { await p.evaluate((l) => window.__look.apply({ look: l }), look); } catch { await open(look).catch(() => undefined); } }
+        for (const s of scenes) {
+          const id = dailyId(s.id, look, dev.id), t1 = Date.now();
+          let r;
+          const stage = () => p.evaluate((sc) => window.__look.stage(sc), s.id);
+          try { r = await stage(); } catch (e) {
+            console.log(`${id}: the page went away (${String(e).split('\n')[0].slice(0, 120)}); opening it again`);
+            try { await open(look); r = await stage(); r.note = [r.note, 'taken after the page was opened again'].filter(Boolean).join('; '); }
+            catch (e2) { r = { ok: false, moving: '', note: String(e2).split('\n')[0].slice(0, 200) }; }
+          }
+          try { await p.screenshot({ path: `${dir}/${id}.png` }); } catch (e) { r = { ...r, ok: false, note: [r.note, `no picture: ${String(e).split('\n')[0].slice(0, 160)}`].filter(Boolean).join('; ') }; }
+          notes[id] = { ...r, secs: Math.round((Date.now() - t1) / 100) / 10, errors: errs.splice(0) };
+          console.log(`${id}: ${r.ok ? 'ok' : 'NOT STILL'} ${notes[id].secs} s${r.note ? ` (${r.note})` : ''}${r.moving ? ` [moving: ${r.moving}]` : ''}`);
         }
-        try { await p.screenshot({ path: `${dir}/${id}.png` }); } catch (e) { r = { ...r, ok: false, note: [r.note, `no picture: ${String(e).split('\n')[0].slice(0, 160)}`].filter(Boolean).join('; ') }; }
-        notes[id] = { ...r, secs: Math.round((Date.now() - t1) / 100) / 10, errors: errs.splice(0) };
-        console.log(`${id}: ${r.ok ? 'ok' : 'NOT STILL'} ${notes[id].secs} s${r.note ? ` (${r.note})` : ''}${r.moving ? ` [moving: ${r.moving}]` : ''}`);
       }
       await ctx.close();
     }
