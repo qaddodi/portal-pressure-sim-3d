@@ -18,7 +18,7 @@ export interface DailyScene {
 
 export const DAILY_SCENES: readonly DailyScene[] = Object.freeze([
   { id: 'free-healthy', title: 'Free play, Healthy, nothing open', preset: 'healthy' },
-  { id: 'talk-two-cards', title: 'A talk slide with its two cards (Variceal bleed 13)', preset: 'healthy' },
+  { id: 'talk-two-cards', title: 'A talk slide with its two cards (The circuit, slide 4 of 12: a meal)', preset: 'healthy' },
   { id: 'tests-half', title: 'Tests open at Half (Pressures), decompensated cirrhosis', preset: 'cirr-decomp' },
   { id: 'treat', title: 'Treat open, decompensated cirrhosis', preset: 'cirr-decomp' },
   { id: 'lobule-stain', title: 'The Lobule stained with Trichrome, decompensated cirrhosis', preset: 'cirr-decomp' },

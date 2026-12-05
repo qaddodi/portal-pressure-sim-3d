@@ -10,7 +10,7 @@
 // (`?capture&look=<look>&preset=healthy&chevrons=0`: the model paused, the chevrons off; Dark is the same page with its look changed in place),
 // then `window.__look.stage(scene)` (src/debug/daily-stage.ts) walks the scenes in place and
 // the whole screen is taken (the figure and every card, menu and sheet over it). The comparison is the look board's (scripts/look-diff.mjs compareFolders, src/debug/look-diff.ts:
-// a pixel moved by more than 12 levels counts; a picture with more than 0.05% of its pixels moved is "changed").
+// a pixel moved by more than 12 levels counts; a picture with more than DAILY_PERCENT (1%) of its pixels moved is "changed").
 //
 // <root> is /mnt/project-files/captures/daily when that folder's parent exists, else look/daily (ignored by git):
 //   <root>/<date>/<state>.png         the run's pictures (date in Eastern time)
@@ -25,7 +25,13 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, copyFi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { compareFolders } from './look-diff.mjs';
-import { verdict, moved } from '../src/debug/look-diff.ts';
+import { verdict } from '../src/debug/look-diff.ts';
+
+/** Above this share of moved pixels a picture is "changed" (a question for the owner). The look board's 0.05% is for the figure's canvas alone with the model at one moment; a whole screen of
+ *  the running app moves 0.3 to 0.8% between two page loads of ONE build (measured 5 Dec, build 1196b50d: the live numbers on the labels, the model's clock, a label a pixel over), so below 1% is
+ *  noise until the captures hold the model at one fixed moment. A card, a sheet, a colour or a layout change moves more than this. */
+export const DAILY_PERCENT = 1;
+const moved = (d) => !!d && (!d.size || d.percent > DAILY_PERCENT);
 import { DAILY_SCENES, DAILY_DEVICES, DAILY_LOOKS, dailyId, sceneOf } from '../src/debug/daily-states.ts';
 
 export const PREVIEW_URL = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/';
@@ -137,12 +143,15 @@ function summary(run, dir) {
   const c = run.comparison, lines = [`# Daily pictures, ${run.date}`, '', `Build ${run.build?.commit ?? '?'}, taken ${run.eastern ?? ''}.`, ''];
   if (run.build?.changedTo) lines.push(`A new build (${run.build.changedTo}) was deployed during the run: pictures taken after it may be of that build or of a page that lost its parts. Treat changes with care.`, '');
   if (!c.against) lines.push(`No approved set yet. All ${c.of} pictures are the baseline to approve: \`node scripts/daily-check.mjs approve ${run.date}\`.`);
-  else if (!c.changed.length && !c.new.length) lines.push(`Nothing changed since the set approved on ${c.against.date} (build ${c.against.commit}).`);
+  else if (!c.changed.length && !c.new.length) lines.push(`Nothing changed in the ${c.of} pictures taken, since the set approved on ${c.against.date} (build ${c.against.commit}).`);
   else {
     lines.push(`${c.changed.length} of ${c.of} changed since the set approved on ${c.against.date} (build ${c.against.commit}):`, '');
     for (const id of c.changed) lines.push(`- ${titleOf(id)}: ${c.percent[id] === 'size' ? 'size differs' : `${c.percent[id]}% of pixels`} (${dir}/${id}.png, difference ${dir}/diff/${id}.png)`);
     for (const id of c.new) lines.push(`- ${titleOf(id)}: new, no approved picture yet (${dir}/${id}.png)`);
   }
+  // (a state with no picture is never "nothing changed": it is said first, with why)
+  const missing = Object.keys(run.notes ?? {}).filter((id) => !existsSync(`${dir}/${id}.png`));
+  if (missing.length) lines.splice(4, 0, `${missing.length} of ${Object.keys(run.notes).length} pictures could not be taken (listed below); they are not compared.`, '');
   const bad = Object.entries(run.notes ?? {}).filter(([, n]) => !n.ok);
   if (bad.length) { lines.push('', 'Not taken cleanly (the picture is what the page showed):'); for (const [id, n] of bad) lines.push(`- ${titleOf(id)}: ${n.note || `still moving: ${n.moving}`}`); }
   return `${lines.join('\n')}\n`;
