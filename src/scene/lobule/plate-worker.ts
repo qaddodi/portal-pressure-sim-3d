@@ -1,4 +1,4 @@
-// The marks plate's painter in a worker (plate-client.ts): 2D's own painter (lobule-paint.js) draws one state of the tissue into an OffscreenCanvas and hands the page the finished bitmap, so the 2048 px repaint
+// The marks plate's painter in a worker (plate-client.ts): 2D's own painter (lobule-paint.js) draws one state of the tissue into an OffscreenCanvas and hands the page the finished picture's bytes (mip-chain.ts PicturePixels), so the 2048 px repaint
 // (100 to 300 ms on a phone) never runs on the page's own thread. Pure: the painter reads no page, and the look's colours are a table (lz-colours.ts).
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { buildLobule } from './geometry.ts';
@@ -50,7 +50,6 @@ const painter: PlatePainter<OffscreenCanvas> = {
   },
   // (the thin lines' centre lines, once: the shader draws them at the screen's resolution, strand-lines.ts)
   lines: (a: PlateAsk) => packStrandLines(strandLines(shape, PLATE_PX, sc, B, a.cvR * PLATE_S)),
-  bitmap: (c, _w, _h, premultiply) => createImageBitmap(c, { imageOrientation: 'flipY', premultiplyAlpha: premultiply ? 'premultiply' : 'none' }),
   pixels: (c, w, h) => ctxOf(c).getImageData(0, 0, w, h).data,
   release(c) { if (c !== canvas) { c.width = 1; c.height = 1; } },
 };

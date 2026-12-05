@@ -45,3 +45,21 @@ export function levelsOfCanvas(straight: Uint8ClampedArray | Uint8Array, w: numb
   premultiplyInPlace(straight);
   return mipChain(flipRows(straight, w, h), w, h);
 }
+
+/**
+ * A finished picture as the GPU will hold it, in bytes: level 0 (rows last-first, as a 'flipY' bitmap holds them; premultiplied when asked) and, when asked, every level below it.
+ * The worker hands these over instead of a bitmap (iPhone ?perf at 00e43f8b, 5 Dec 2026: 170 to 250 ms frames in "lobule 3d update" on each stain switch). A bitmap could only go to the GPU
+ * in bands by cutting each band out of it on the page (createImageBitmap with a crop), and WebKit makes each cut a copy of the picture on the page's own thread: 16 cuts of the
+ * 4096 x 2048 strands at the start of every upload. Bytes go in bands as they are (a row range of one array, materials/warm.ts), with nothing cut and nothing made on the page.
+ */
+export interface PicturePixels { width: number; height: number; data: Uint8Array; levels: MipLevel[] | null }
+
+/**
+ * What the worker makes of a painted canvas's pixels (`straight`, as getImageData gives them, changed in place): the picture's bytes in the GPU's row order,
+ * premultiplied or not, with its levels or not.
+ */
+export function pictureOfCanvas(straight: Uint8ClampedArray | Uint8Array, w: number, h: number, premultiply: boolean, levels: boolean): PicturePixels {
+  if (premultiply) premultiplyInPlace(straight);
+  const data = flipRows(straight, w, h);
+  return { width: w, height: h, data, levels: levels ? mipChain(data, w, h) : null };
+}

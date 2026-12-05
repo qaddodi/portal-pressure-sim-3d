@@ -15,6 +15,7 @@
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
 import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
+import type { CompressedTextureMipmap } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -152,6 +153,28 @@ interface Coloured {
 
 const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32; return { congU: q(s.congU), septU: q(s.septU), fibSin: q(s.fibSin), act: q(s.act), fibPre: q(s.fibPre), fibPost: q(s.fibPost) }; };
 
+/** A picture the worker painted (plate-client.ts PlatePic: its bytes in the GPU's order and its lower levels), or a stand-in with no bytes (a test's): what the plate's textures are made from. */
+type Pic = { width: number; height: number; close(): void; data?: Uint8Array; levels?: MipLevel[] | null };
+/** Whether a picture is held as bytes (the worker's), not a bitmap or a stand-in. */
+const hasBytes = (p: Pic): boolean => !!p.data && ArrayBuffer.isView(p.data) && p.data.length > 0;
+/** What a kept texture's GPU room fits: the picture's size, and whether it is bytes with levels (three keys its GL texture on how it is filled: one never takes the other's room). */
+const roomOf = (p: Pic): string => `${p.width} x ${p.height}${hasBytes(p) ? (p.levels?.length ? ' bytes, levels' : ' bytes') : ''}`;
+/** A texture for a picture held as bytes: no flip and no premultiplying on the way (the bytes are the GPU's already), its levels laid in as they came (never made on the page). */
+function bytesTexture(p: Pic): DataTexture {
+  const t = new DataTexture(null, p.width, p.height);
+  t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = false; t.unpackAlignment = 4;
+  t.minFilter = p.levels?.length ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter;
+  return t;
+}
+/** Lays a picture in a plate texture: bytes as its image and its levels as the mipmaps (level 0 first); a bitmap or a stand-in as the image. */
+function layIn(t: Texture, p: Pic): void {
+  t.image = p;
+  // (three reads a level as { data, width, height }: the worker's are { data, w, h })
+  const lower = hasBytes(p) && p.levels?.length ? p.levels.map((l) => ({ data: l.data, width: l.w, height: l.h })) : null;
+  const ms: CompressedTextureMipmap[] = lower ? [{ data: p.data!, width: p.width, height: p.height }, ...lower] : [];
+  t.mipmaps = ms;
+  t.needsUpdate = true;
+}
 /** How long the tiles take to ease from one build to the next (ms). */
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
@@ -167,10 +190,14 @@ export function stepUpload(up: { step(): boolean }, now: () => number = () => cl
   do { if (!up.step()) return false; } while (now() - t0 < budgetMs);
   return true;
 }
-/** How long the Lobule must rest before the other stains are painted ahead, and between one and the next (page ms). */
-let aheadAfterMs = 1500;
+/**
+ * How long the Lobule must rest before the other stains are painted ahead (page ms). iPhone ?perf at 00e43f8b: four of five switches found nothing painted ahead: a click came
+ * before the rest (1.5 s), the first painting (0.5 to 0.9 s on a phone) and the second were done. Painting ahead is the worker's time, and its answer is bytes handed over (no copy):
+ * nothing of it lands on the page's frames, so it starts as soon as the switch has landed.
+ */
+let aheadAfterMs = 300;
 /** The wait between one stain painted ahead and the next. */
-const AHEAD_GAP_MS = 250;
+const AHEAD_GAP_MS = 50;
 /** Sets the rest before painting ahead (the tests ask for a short one). */
 export const setAheadAfterMs = (ms: number): void => { aheadAfterMs = ms; };
 /** The reticulin line's thickening with the sinusoids' fibrosis (not a stain change: it keeps the time it always had, 600 ms). */
@@ -267,11 +294,10 @@ export class Lobule3D {
   private timedGoal: StainKind | null = null;
   private readonly plateQ = plateQuantizer();
   private plateReady: {
-    key: string; bmp: ImageBitmap; look: string; strands: ImageBitmap | null; strandStain: StainKind; tissue: DetailTissue;
-    /** the pictures' lower levels, made in the worker (lobule/mip-chain.ts): sent with them, so the GPU's own blocking mip call is never made */
-    levels?: MipLevel[]; strandLevels?: MipLevel[];
+    /** the pictures, each with its lower levels made in the worker (lobule/mip-chain.ts): sent with them, so the GPU's own blocking mip call is never made */
+    key: string; bmp: Pic; look: string; strands: Pic | null; strandStain: StainKind; tissue: DetailTissue;
     /** the strands' arrival times when the worker painted them with this plate (the first plate, and the first after the rasters were let go): sent ahead with it, then laid */
-    times: ImageBitmap | null;
+    times: Pic | null;
     /** its textures, made once, and their sending to the GPU a band a frame while the Lobule is on screen (materials/warm.ts sendAhead); null once sent, or when nothing sends ahead */
     tex?: { plate: Texture; strands: Texture | null; times: Texture | null; up: { step(): boolean; dispose(): void } | null };
   } | null = null;
@@ -516,9 +542,10 @@ export class Lobule3D {
   /** What the last update's time went to, ms by part (a background step that runs one names its costliest in ?perf: `costliest`). */
   readonly laps = new Map<string, number>();
   private lapAt = 0;
-  /** Laps are read only while a background step asks (micro.ts sets it around its update): a frame's own update reads no extra time. */
+  /** Set by micro.ts around a background step's update (kept for it; the laps are read every frame now, and ?perf names the parts of a slow one: parts/frame.ts). */
   timeParts = false;
-  private lap(part: string): void { if (!this.timeParts) return; const t = clock.now(); this.laps.set(part, t - this.lapAt); this.lapAt = t; }
+  // (every frame, not only the priming's: a slow frame in ?perf names the lobule's own part, iPhone ?perf at 00e43f8b said only "lobule 3d update"; ten reads of the clock a frame)
+  private lap(part: string): void { const t = clock.now(); this.laps.set(part, t - this.lapAt); this.lapAt = t; }
   /** The last update's costliest part, in words ("welds 80 ms"). */
   costliest(): string {
     let k = '', v = -1;
@@ -526,7 +553,7 @@ export class Lobule3D {
     return v < 0 ? '' : `${k} ${Math.round(v)} ms`;
   }
   update(on: boolean, under = 0, now = 0, rate = 1, force = false, body = 0): boolean {
-    this.laps.clear(); if (this.timeParts) this.lapAt = clock.now();
+    this.laps.clear(); this.lapAt = clock.now();
     if (!this.vesselsBuilt) this.buildVessels();
     if (!this.weldsAsked && on && this.flat.isVisible) this.askWelds();   // (the Lobule is wanted and nobody has asked yet: ask now)
     if (this.pendingWelds && (!this.group.visible || this.fade.value <= WELD_SWAP_FADE)) this.layWelds();
@@ -1086,8 +1113,6 @@ export class Lobule3D {
     if (kept && !(strands && !kept.strands)) {
       if (!strands) kept.strands?.close();
       this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null };
-      if (kept.levels) this.plateReady.levels = kept.levels;
-      if (strands && kept.strandLevels) this.plateReady.strandLevels = kept.strandLevels;
       this.crossT = 0;
       markSwitch('painted', true);
       return;
@@ -1102,8 +1127,6 @@ export class Lobule3D {
       if (this.askedKey !== key) { if (extra?.strandTimes) this.installStrandTimes(extra.strandTimes); bmp.close(); extra?.strands?.close(); return; }
       markSwitch('painted');
       this.plateReady = { key, bmp, look, strands: extra?.strands ?? null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: extra?.strandTimes ?? null };
-      if (extra?.plateLevels) this.plateReady.levels = extra.plateLevels;
-      if (extra?.strandLevels) this.plateReady.strandLevels = extra.strandLevels;
       this.crossT = 0;
       if (first) this.onPlateIn?.();
     });
@@ -1141,8 +1164,6 @@ export class Lobule3D {
       const cur = this.plateGoal();
       if (this.disposed || aheadBase(plateKey(cur.s, look), cur.zones) !== base) { bmp.close(); extra?.strands?.close(); return; }
       const entry: AheadEntry = { key: aheadKey(base, g.zones, want, want), stain: want, bmp, strands: extra?.strands ?? null, ms };
-      if (extra?.plateLevels) entry.levels = extra.plateLevels;
-      if (extra?.strandLevels) entry.strandLevels = extra.strandLevels;
       this.ahead.put(entry);
       // (the next soon: it is the same rest, and a click may be near; the long wait is only before the first)
       this.scheduleAhead(AHEAD_GAP_MS);
@@ -1174,9 +1195,8 @@ export class Lobule3D {
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
         if (!rd.tex) {
-          const plate = this.newPlateTexture('lobule plate', rd.bmp); plate.image = rd.bmp; plate.userData.levels = rd.levels ?? null; plate.needsUpdate = true;
+          const plate = this.newPlateTexture('lobule plate', rd.bmp);
           const strands = rd.strands ? this.newPlateTexture('lobule strands', rd.strands) : null;
-          if (strands) { strands.image = rd.strands; strands.userData.levels = rd.strandLevels ?? null; strands.needsUpdate = true; }
           // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
           //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
           // (the strands' arrival times too: a 2048 px picture laid straight into the shader was sent whole by the next frame that drew the Lobule, iPhone ?perf at c54bbe78, a 186 ms
@@ -1264,45 +1284,49 @@ export class Lobule3D {
     if (!t) return;
     t.dispose();
     const img = t.image as { close?: () => void } | null;
-    if (t !== this.tex && img && typeof img.close === 'function') { img.close(); t.image = null; }
+    if (t !== this.tex && img && typeof img.close === 'function') { img.close(); t.image = null; t.mipmaps = []; }
   }
   /** The strands' arrival times (strands.ts), once: no mips, a linear filter (as the collagen's own times). */
-  private installStrandTimes(img: ImageBitmap | HTMLCanvasElement): void {
+  private installStrandTimes(img: Pic | HTMLCanvasElement): void {
     if (this.strTimes) { if ('close' in img) img.close(); return; }
     this.strTimes = this.strandTimesTexture(img); this.syncColl();
   }
-  private strandTimesTexture(img: ImageBitmap | HTMLCanvasElement): Texture {
+  private strandTimesTexture(img: Pic | HTMLCanvasElement): Texture {
     const isCanvas = typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement;
-    const t = isCanvas ? new CanvasTexture(img) : new Texture(img);
+    // (the worker's times are bytes, already in the GPU's row order: a DataTexture, sent in bands like the plate, materials/warm.ts)
+    const t = isCanvas ? new CanvasTexture(img) : hasBytes(img as Pic) ? bytesTexture(img as Pic) : new Texture(img);
     t.name = 'lobule strand times'; t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
     return t;
   }
   /**
-   * Retired plate and strand textures, one each, their GPU storage kept (GFX-04 let them go: the next plate's room,
-   * texStorage2D 4096 x 2048 with its levels, was 126 ms on an iPhone, ?perf at 7c785a55).
+   * Retired plate and strand textures, one each, their GPU storage kept (GFX-04 let them go: the next plate's room, texStorage2D 4096 x 2048 with its levels, made again each time).
    */
   private readonly pool = new Map<string, Texture>();
   /**
-   * A plate or strands texture no longer shown: its picture is closed but its GPU storage stays, for the next picture of the same size. Three allocates only for a source it has not
-   * sent before (WebGLTextures allocateMemory), so a new bitmap laid in the same texture is sent by bands into the room that is there and the room costs nothing. About 65 MB held
-   * while the Lobule is up (his 4 Dec "do all 3", overriding the 3 Dec room decision); `releaseRasters` lets them go with the rest. A texture that is not a bitmap's goes as before.
+   * A plate or strands texture no longer shown: its picture is closed but its GPU storage stays, for the next picture of the same size and kind. Three allocates only for a source it has not
+   * sent before (WebGLTextures allocateMemory), so a new picture laid in the same texture is sent by bands into the room that is there and the room costs nothing. About 65 MB held
+   * while the Lobule is up (his 4 Dec "do all 3", overriding the 3 Dec room decision); `releaseRasters` lets them go with the rest. A texture whose picture is not one to close goes as before.
    */
   private retire(t: Texture | null): void {
     if (!t) return;
-    const img = t.image as ImageBitmap | null, bmp = typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap;
-    if (t === this.tex || !bmp || !img || (t.name !== 'lobule plate' && t.name !== 'lobule strands')) { this.letGo(t); return; }
+    const img = t.image as Pic | null;
+    if (t === this.tex || !img || typeof img.close !== 'function' || (t.name !== 'lobule plate' && t.name !== 'lobule strands')) { this.letGo(t); return; }
     const was = this.pool.get(t.name);
     if (was && was !== t) this.letGo(was);
-    t.userData.room = `${img.width} x ${img.height}`;
-    img.close(); t.image = null;
+    t.userData.room = roomOf(img);
+    img.close(); t.image = null; t.mipmaps = [];
     this.pool.set(t.name, t);
   }
   private emptyPool(): void { for (const t of this.pool.values()) t.dispose(); this.pool.clear(); }
-  private newPlateTexture(name: string, pic?: { width: number; height: number }): Texture {
+  /** The texture a plate or strands picture is laid in, and the picture laid in it: a kept one of the same size and kind when there is one (its GPU room is there), else a new one. */
+  private newPlateTexture(name: string, pic?: Pic): Texture {
     const kept = this.pool.get(name);
-    if (kept && pic && kept.userData.room === `${pic.width} x ${pic.height}`) { this.pool.delete(name); return kept; }
-    const t = new Texture(); t.name = name;
-    t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
+    let t: Texture;
+    if (kept && pic && kept.userData.room === roomOf(pic)) { this.pool.delete(name); t = kept; }
+    else if (pic && hasBytes(pic)) t = bytesTexture(pic);
+    else { t = new Texture(); t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; }
+    t.name = name; t.flipY = false; t.premultiplyAlpha = false; t.magFilter = LinearFilter; t.anisotropy = 4;
+    if (pic) layIn(t, pic);
     return t;
   }
   private paintMarks(key: string, s: PlateState): void {

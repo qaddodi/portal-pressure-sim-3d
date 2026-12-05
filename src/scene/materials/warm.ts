@@ -11,7 +11,6 @@ import {
 } from 'three';
 import type { BufferGeometry, Camera, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import { organMapMaterial } from '../organ-veil/organ-map.ts';
-import type { MipLevel } from '../lobule/mip-chain.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -302,25 +301,40 @@ export function texturesUnder(root: Object3D, seen: WeakSet<Texture> = new WeakS
   return out;
 }
 
-/** A band of a picture as its own picture: rows y to y + h, the full width (createImageBitmap on the page). */
-export type Crop = (src: ImageBitmap, y: number, h: number) => Promise<ImageBitmap>;
-const pageCrop: Crop | null = typeof createImageBitmap === 'function' ? (src, y, h) => createImageBitmap(src, 0, y, src.width, h) : null;
-
 // A large picture in bands (iPhone ?perf, 3 Dec: one step of the slot took 83 ms, a 4096 x 2048 or 2048 px picture sent in one call). The GPU's room for it is made first, empty
-// (three's own allocation with the source not ready: texStorage2D and nothing sent), then one band of rows a slice (BAND_TEXELS: about 4 MB), then its levels once. Only an ImageBitmap
-// goes in bands: a bitmap is uploaded as it is (flip and premultiply play no part), so a band of it lands exactly as its rows of the whole did; a canvas is still sent whole.
+// (three's own allocation with the source not ready: texStorage2D and nothing sent), then a band of rows a step, level by level, each band at most `bandTexels`.
+// Only a picture held as BYTES goes in bands (a DataTexture: the Lobule's plates, strands and times, as the plate worker makes them, mip-chain.ts PicturePixels): a band is a row range of
+// its array, sent as it is. A bitmap is never cut on the page (iPhone ?perf at 00e43f8b, 5 Dec: 170 to 250 ms frames at the start of every stain's upload: WebKit makes each
+// createImageBitmap crop a copy of the whole picture on the page's thread, and the strands were cut into 16); a bitmap, a canvas or an image goes whole, in one step, as three sends it.
 // A draw that needs the picture before the last band (the view shown early) uploads it whole as before: the texture is left marked for update until the last band is in.
 /** The most texels one slice sends: 1024 x 1024 (4 MB). */
 export const BAND_TEXELS = 1 << 20;
 
-/** three's own record of a texture and of its source (WebGLTextures.js): the GL texture, and the version last sent. */
+/** three's record of a texture and of its source (WebGLTextures.js): the GL texture, and the version last sent. */
 interface Props { __webglTexture?: unknown; __version?: number }
+/** One level of a picture held as bytes (a DataTexture's image, or one of its mipmaps). */
+interface Level { width: number; height: number; data: ArrayBufferView | null }
+/** One band: rows y to y + h of a level. */
+interface Piece { level: number; y: number; h: number }
 interface Banded {
-  /** `ready`: the band's picture once it is cut (every band is cut at the start, so a step never waits a frame for one) */
-  t: Texture; bands: { y: number; h: number; bmp: Promise<ImageBitmap>; ready: ImageBitmap | null }[]; next: number; tex: unknown;
-  src: number; ver: number; onUpdate: Texture['onUpdate']; failed: boolean;
-  /** the lower levels made elsewhere (mip-chain.ts), sent a level a step after the last band, and the next to send: the page never makes them */
-  lvl?: MipLevel[]; lnext?: number;
+  t: Texture; levels: Level[]; pieces: Piece[]; next: number; tex: unknown; src: number; ver: number; onUpdate: Texture['onUpdate'];
+}
+
+/** The levels a byte picture sends: its own mipmaps when it has them (level 0 first), else its image alone. Null for a picture not held as bytes, or one with a level that has no bytes. */
+export function byteLevels(t: Texture): Level[] | null {
+  if (!(t as { isDataTexture?: boolean }).isDataTexture) return null;
+  const ls = (t.mipmaps.length ? t.mipmaps : [t.image]) as (Level | null)[];
+  if (!ls.length || ls.some((l) => !l || !l.data || !ArrayBuffer.isView(l.data) || !(l.width > 0) || !(l.height > 0))) return null;
+  return ls as Level[];
+}
+/** A byte picture's bands: each level cut into row ranges of at most `bandTexels` (one row at least), level 0 first, top to bottom. Pure. */
+export function bandsOf(levels: readonly { width: number; height: number }[], bandTexels: number): Piece[] {
+  const out: Piece[] = [];
+  levels.forEach((l, level) => {
+    const rows = Math.max(1, Math.floor(bandTexels / l.width));
+    for (let y = 0; y < l.height; y += rows) out.push({ level, y, h: Math.min(rows, l.height - y) });
+  });
+  return out;
 }
 
 /**
@@ -335,11 +349,10 @@ export class TextureUploader {
   private mats: Material[] = [];
   private readonly matsSeen = new Set<Material>();
   private readonly gl: TextureRenderer;
-  private readonly crop: Crop | null;
   private band: Banded | null = null;
   private readonly bandTexels: number;
-  /** `bandTexels`: the most texels a step sends of a large bitmap (BAND_TEXELS in the idle slot; a frame's share is smaller, AHEAD_BAND_TEXELS). */
-  constructor(gl: TextureRenderer, crop: Crop | null = pageCrop, bandTexels = BAND_TEXELS) { this.gl = gl; this.crop = crop; this.bandTexels = bandTexels; }
+  /** `bandTexels`: the most texels a step sends of a large picture (BAND_TEXELS in the idle slot; a frame's share is smaller, AHEAD_BAND_TEXELS). */
+  constructor(gl: TextureRenderer, bandTexels = BAND_TEXELS) { this.gl = gl; this.bandTexels = bandTexels; }
   /** Adds the textures under `root` not yet queued: their materials are read by the job's first steps, MATERIALS_A_STEP a step. */
   add(root: Object3D): void { this.mats.push(...materialsUnder(root, this.matsSeen)); }
   /** Adds one texture (a picture made for a view on screen: sendAhead). */
@@ -359,7 +372,7 @@ export class TextureUploader {
     let k = 0;
     for (let i = 1; i < this.queue.length; i++) if (texels(this.queue[i]!) > texels(this.queue[k]!)) k = i;
     const [t] = this.queue.splice(k, 1);
-    // (a texture disposed meanwhile, or one whose picture went, is left alone; one a draw has already sent is too: taken as new, a large bitmap was sent a second time
+    // (a texture disposed meanwhile, or one whose picture went, is left alone; one a draw has already sent is too: taken as new, a large picture was sent a second time
     //  and marked for update, so a draw of it before the last band sent it whole inside that frame, iPhone ?perf at 7ea7faee)
     if (!t || t.image == null || this.sent(t)) { this.what = 'nothing to send'; return this.pending > 0; }
     if (this.startBands(t)) this.what = `room for ${pictureWords(t)}`;
@@ -373,72 +386,46 @@ export class TextureUploader {
     const p = this.gl.properties?.get(t) as Props | undefined;
     return !!p?.__webglTexture && p.__version === t.version;
   }
-  /** Makes the picture's room on the GPU, empty, and starts cutting its bands; false: it goes whole. */
+  /** Makes the picture's room on the GPU, empty, and lists its bands; false: it goes whole. */
   private startBands(t: Texture): boolean {
-    const g = this.gl, cx = g.getContext?.(), img = t.image as ImageBitmap;
-    if (!this.crop || !g.properties || !g.state || !cx || typeof cx.texStorage2D !== 'function') return false;
-    if (typeof ImageBitmap === 'undefined' || !(img instanceof ImageBitmap) || texels(t) <= 2 * this.bandTexels || t.mipmaps.length > 0) return false;
+    const g = this.gl, cx = g.getContext?.();
+    if (!g.properties || !g.state || !cx || typeof cx.texStorage2D !== 'function') return false;
     if (t.format !== RGBAFormat || t.type !== UnsignedByteType || t.version === 0) return false;
-    const rows = Math.max(1, Math.floor(this.bandTexels / img.width)), bands: Banded['bands'] = [];
-    for (let y = 0; y < img.height; y += rows) { const h = Math.min(rows, img.height - y); bands.push({ y, h, bmp: this.crop(img, y, h), ready: null }); }
+    const levels = byteLevels(t);
+    if (!levels || levels.reduce((n, l) => n + l.width * l.height, 0) <= 2 * this.bandTexels) return false;
     const onUpdate = t.onUpdate, src = t.source as { dataReady: boolean };
-    // (three's own allocation: the room and the sampling, nothing sent, no levels made; onUpdate, which lets the bitmap go, waits for the last band)
-    const auto = t.mipmapsAutoUpdate;
-    t.onUpdate = null; src.dataReady = false; t.mipmapsAutoUpdate = false;
-    try { g.initTexture(t); } finally { src.dataReady = true; t.onUpdate = onUpdate; t.mipmapsAutoUpdate = auto; }
+    // (three's own allocation: the room and the sampling, nothing sent; onUpdate waits for the last band. Nothing that three keys its GL texture on is touched (mipmapsAutoUpdate,
+    //  generateMipmaps): to three a changed key is another GL texture, so the next draw's own call would make a new one and its room again, a second texStorage2D)
+    t.onUpdate = null; src.dataReady = false;
+    try { g.initTexture(t); } finally { src.dataReady = true; t.onUpdate = onUpdate; }
     const tex = (g.properties.get(t) as Props).__webglTexture;
     if (!tex) return false;
     // (marked again: a draw before the last band sends the whole picture, as it always did)
     t.needsUpdate = true;
-    const b: Banded = { t, bands, next: 0, tex, src: t.source.version, ver: t.version, onUpdate, failed: false };
-    // (each band is kept as it is cut, so one step can send several in a frame; one that is cut after the picture is done with is let go)
-    for (const x of bands) x.bmp.then((r) => { if (this.band === b && b.bands[b.next] !== undefined && !x.ready) x.ready = r; else r.close?.(); }, () => { b.failed = true; });
-    this.band = b;
+    this.band = { t, levels, pieces: bandsOf(levels, this.bandTexels), next: 0, tex, src: t.source.version, ver: t.version, onUpdate };
     return true;
   }
-  /** Sends the next band once it is cut; the levels and the bookkeeping after the last. */
+  /** Sends the next band, a row range of one level's bytes as they stand; the bookkeeping after the last. */
   private stepBand(): void {
     const b = this.band!, g = this.gl, cx = g.getContext!();
     // (the picture was changed, sent whole by a draw, or let go: nothing more to send)
-    if (b.failed || b.t.version !== b.ver || b.t.source.version !== b.src || (g.properties!.get(b.t.source) as Props).__version === b.src || b.t.image == null) { this.endBands(false); return; }
-    // (every band is in: the lower levels made in the worker go a level a step, in the picture's own order and values; nothing is made on the page)
-    if (b.lvl) { this.stepLevel(b); return; }
-    const band = b.bands[b.next]!, bmp = band.ready;
-    // (not cut yet: the next step, a frame later, finds it)
-    if (!bmp) return;
-    band.ready = null;
-    this.what = `band ${b.next + 1} of ${b.bands.length}, ${pictureWords(b.t)}${b.next + 1 === b.bands.length && b.t.generateMipmaps ? ' and its levels' : ''}`;
+    if (b.t.version !== b.ver || b.t.source.version !== b.src || (g.properties!.get(b.t.source) as Props).__version === b.src || b.t.image == null) { this.endBands(false); return; }
+    const p = b.pieces[b.next]!, L = b.levels[p.level]!, data = L.data;
+    if (!data) { this.endBands(false); return; }
+    this.what = `band ${b.next + 1} of ${b.pieces.length}, ${pictureWords(b.t)}`;
     g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
-    g.state!.texSubImage2D(cx.TEXTURE_2D, 0, 0, band.y, cx.RGBA, cx.UNSIGNED_BYTE, bmp);
-    bmp.close?.();
-    if (++b.next < b.bands.length) return;
-    const mips = b.t.generateMipmaps && b.t.minFilter !== NearestFilter && b.t.minFilter !== LinearFilter, made = b.t.userData.levels as MipLevel[] | undefined;
-    // (levels brought with the picture: sent a step each; otherwise the GPU makes them, one blocking call, 100 ms and more for the strands on a Mac)
-    if (mips && made?.length) { b.lvl = made; b.lnext = 0; return; }
-    if (mips) cx.generateMipmap(cx.TEXTURE_2D);
-    this.endBands(true);
-  }
-  /** Sends the next lower level (made in the worker, mip-chain.ts); the bookkeeping after the last. */
-  private stepLevel(b: Banded): void {
-    const g = this.gl, cx = g.getContext!(), lv = b.lvl!, k = b.lnext!, L = lv[k]!;
-    this.what = `level ${k + 1} of ${lv.length}, ${pictureWords(b.t)}`;
-    g.state!.bindTexture(cx.TEXTURE_2D, b.tex);
-    // (a typed array is read as the unpack state says: whole, not flipped and not premultiplied again, rows packed)
+    // (a typed array is read as the unpack state says: whole rows, not flipped and not premultiplied again; the bytes are already the GPU's)
     g.state!.pixelStorei?.(cx.UNPACK_FLIP_Y_WEBGL ?? 0x9240, false);
     g.state!.pixelStorei?.(cx.UNPACK_PREMULTIPLY_ALPHA_WEBGL ?? 0x9241, false);
-    g.state!.pixelStorei?.(cx.UNPACK_ALIGNMENT ?? 0x0cf5, 4);
-    g.state!.texSubImage2D(cx.TEXTURE_2D, k + 1, 0, 0, L.w, L.h, cx.RGBA, cx.UNSIGNED_BYTE, L.data);
-    b.lnext = k + 1;
-    if (b.lnext < lv.length) return;
-    b.t.userData.levels = null;
+    g.state!.pixelStorei?.(cx.UNPACK_ALIGNMENT ?? 0x0cf5, b.t.unpackAlignment);
+    const bpr = L.width * 4, u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    g.state!.texSubImage2D(cx.TEXTURE_2D, p.level, 0, p.y, L.width, p.h, cx.RGBA, cx.UNSIGNED_BYTE, u8.subarray(p.y * bpr, (p.y + p.h) * bpr));
+    if (++b.next < b.pieces.length) return;
     this.endBands(true);
   }
   private endBands(sent: boolean): void {
     const b = this.band!;
     this.band = null;
-    b.t.userData.levels = null;
-    // (the bands not sent are let go)
-    for (let i = b.next; i < b.bands.length; i++) { const x = b.bands[i]!; x.ready?.close?.(); x.ready = null; void x.bmp.then((r) => r.close?.(), () => undefined); }
     if (!sent) return;
     // (three now takes the picture as sent: its versions are the ones it would have written after a whole upload)
     (this.gl.properties!.get(b.t.source) as Props).__version = b.src;
@@ -451,7 +438,7 @@ export function pictureWords(t: Texture): string {
   const i = t.image as { width?: number; height?: number; constructor?: { name?: string } } | null;
   const kind = (t as { isDataTexture?: boolean }).isDataTexture ? 'data' : typeof ImageBitmap !== 'undefined' && i instanceof ImageBitmap ? 'bitmap'
     : typeof HTMLCanvasElement !== 'undefined' && i instanceof HTMLCanvasElement ? 'canvas' : typeof OffscreenCanvas !== 'undefined' && i instanceof OffscreenCanvas ? 'offscreen canvas' : 'image';
-  const levels = t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter ? ', levels' : '';
+  const levels = t.mipmaps.length > 1 || (t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter) ? ', levels' : '';
   return `${t.name || 'unnamed'}, ${kind} ${i?.width ?? '?'} x ${i?.height ?? '?'}${levels}`;
 }
 const texels = (t: Texture): number => { const i = t.image as { width?: number; height?: number } | null; return (i?.width ?? 1) * (i?.height ?? 1); };
@@ -471,7 +458,7 @@ export function bindAheadRenderer(gl: TextureRenderer | null): void { aheadGl = 
  */
 export function sendAhead(ts: readonly Texture[]): { step(): boolean; dispose(): void } | null {
   if (!aheadGl) return null;
-  const up = new TextureUploader(aheadGl, pageCrop, AHEAD_BAND_TEXELS);
+  const up = new TextureUploader(aheadGl, AHEAD_BAND_TEXELS);
   for (const t of ts) up.addTexture(t);
   return up;
 }

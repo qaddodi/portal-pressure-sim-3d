@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { levelsOfCanvas, mipChain, flipRows, premultiplyInPlace } from '../src/scene/lobule/mip-chain.ts';
+import { levelsOfCanvas, mipChain, flipRows, premultiplyInPlace, pictureOfCanvas } from '../src/scene/lobule/mip-chain.ts';
 
 // The strands' and the plate's lower levels are made in the worker instead of by the GPU's blocking `generateMipmap` (107 to 148 ms a stain switch on a Mac, 5 Dec 2026).
 // They must be the levels the GPU would have made: a plain 2 x 2 mean of the stored bytes, rounded half up, in the bitmap's own row order. This is the pixel comparison.
@@ -55,10 +55,12 @@ test('the rows are in the bitmap\'s order (flipY: the canvas\'s last row first),
 
 test('the worker asks for the levels with every painting and hands the buffers over (nothing is copied)', () => {
   // (the worker's painting steps are plate-worker.ts; the order they run in, and the levels, are plate-runner.ts: tests/plate-runner.test.ts)
-  const w = readFileSync('src/scene/lobule/plate-runner.ts', 'utf8');
-  assert.ok(w.includes('levelsOfCanvas(pix, px, px)'));
-  assert.ok(w.includes('levelsOfCanvas(spix, px * 2, px)'));
-  assert.ok(w.includes('tr.push(l.data.buffer as ArrayBuffer)'));
+  // (the picture the worker hands over, pictureOfCanvas, is level 0 and the same levels levelsOfCanvas makes; that each buffer is handed over is checked on the runner itself)
+  const w = 8, h = 4, straight = Uint8Array.from({ length: w * h * 4 }, (_, i) => (i * 7) % 256);
+  const pic = pictureOfCanvas(Uint8Array.from(straight), w, h, true, true), pm = Uint8Array.from(straight); premultiplyInPlace(pm);
+  assert.deepEqual([...pic.data], [...flipRows(pm, w, h)], 'level 0: flipped and premultiplied');
+  assert.deepEqual(pic.levels!.map((l) => [...l.data]), levelsOfCanvas(Uint8Array.from(straight), w, h).map((l) => [...l.data]), 'the levels: the same as before');
+  assert.equal(pictureOfCanvas(Uint8Array.from(straight), w, h, false, false).levels, null);
   const lob = readFileSync('src/scene/micro3d/lobule3d.ts', 'utf8');
   assert.equal((lob.match(/levels: true/g) ?? []).length, 2, 'the plate on screen and the painting ahead both ask for them');
 });

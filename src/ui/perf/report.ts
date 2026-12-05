@@ -1,11 +1,11 @@
 // ?perf's text: pure, so a test can read it. The same text is what Copy puts on the clipboard (paste it into a thread).
 import type { SlowFrame } from '../../clock/frame.ts';
-import { SLOW_MS } from '../../clock/frame.ts';
+import { SLOW_MS, TYPICAL_FRAMES } from '../../clock/frame.ts';
 import type { RenderStats } from '../../clock/render-stats.ts';
 import type { Span } from '../../boot/spans.ts';
 import { bootLines, type BootDigest } from '../../boot/boot-lines.ts';
 
-export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
+export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; typical?: [string, number][]; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
 
 /** Which scene system still asks for frames (a figure that never rests is found by name: the review's D1 was the `disease` system, then the bleed jet inside it). */
 const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awake: boolean): string => {
@@ -40,6 +40,8 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(ctx.gl ? [`renderer, last frame: ${ctx.gl.calls} draw calls · ${ctx.gl.triangles} triangles · ${ctx.gl.lines} lines · ${ctx.gl.programs} programs · ${ctx.gl.geometries} geometries · ${ctx.gl.textures} textures`] : []),
     ...(ctx.skin ? [`junction skins: ${ctx.skin.rebuilds} rebuilds so far, worst ${f1(ctx.skin.worstMs)} ms`] : []),
     ...(s.boundCpu || s.boundGpu ? [`slow frames waited on: scripts ${s.boundCpu ?? 0}, GPU or compositor ${s.boundGpu ?? 0} (a long gap after short work is the GPU or the glass blur, not the scripts)`] : []),
+    // (an ordinary frame's work by system and part: a nested name counts inside its owner too, "camera: scene micro" inside "camera: scene")
+    ...(s.typical?.length ? [`a typical frame's work (mean of about the last ${TYPICAL_FRAMES}, ms): ${s.typical.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}`] : []),
     `frames over ${SLOW_MS} ms or after a gap over 50 ms: ${s.slow.length ? '' : 'none'}`,
   ];
   for (const f of s.slow.slice(0, 12)) {

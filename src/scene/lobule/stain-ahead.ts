@@ -1,15 +1,13 @@
 // The other stains' pictures, painted ahead (Mohammad, 5 Dec 2026: "why do the stains take a long time to load?" ... "do 1 and 3"). A stain switch repaints the whole tissue picture (and the strands'
 // stain half) in the worker, so the click waited for it. Once the Lobule has been still a moment, the worker paints the stains not shown, one at a time, and the lobule keeps the finished
-// bitmaps here; a click then takes the one it needs and only has to send it to the GPU and fade it in. Painting ahead changes no picture: the same worker paints the same ask.
+// pictures here; a click then takes the one it needs and only has to send it to the GPU and fade it in. Painting ahead changes no picture: the same worker paints the same ask.
 // What is kept is bounded (a phone keeps two), dropped whole when the state it was painted for moves on (a slider, a look) and when the rasters are let go. Pure bookkeeping: no browser needed.
 import { STAIN_KINDS, stainSuffix, type StainKind } from './trichrome.ts';
-import type { MipLevel } from './mip-chain.ts';
+import type { PlatePic } from './plate-client.ts';
 
-/** A finished picture kept for a stain: the tissue, and the strands when their stain half had to change for it. Closed when dropped. */
-export interface AheadEntry<B extends { close(): void } = ImageBitmap> {
+/** A finished picture kept for a stain: the tissue, and the strands when their stain half had to change for it (each with its lower levels, plate-client.ts PlatePic). Closed when dropped. */
+export interface AheadEntry<B extends { close(): void } = PlatePic> {
   key: string; stain: StainKind; bmp: B; strands: B | null; ms: number;
-  /** the pictures' lower levels, made in the worker (mip-chain.ts), sent with them */
-  levels?: MipLevel[]; strandLevels?: MipLevel[];
 }
 
 /** The most stains kept ahead: a phone two (each is a 2048 px tissue picture and, for a stain the strands do not wear yet, a 4096 x 2048 strands picture, about 50 MB held), anything else all three;
@@ -29,7 +27,7 @@ export const aheadKey = (base: string, zones: boolean, stain: StainKind, strandW
 /** The part of a key that says which tissue state it is for (the plate key and zones), so a state that moved on is told from a stain that changed. */
 export const aheadBase = (base: string, zones: boolean): string => `${base}|${zones ? 'z' : ''}`;
 
-export class StainAhead<B extends { close(): void } = ImageBitmap> {
+export class StainAhead<B extends { close(): void } = PlatePic> {
   private readonly kept = new Map<string, AheadEntry<B>>();
   get size(): number { return this.kept.size; }
   has(key: string): boolean { return this.kept.has(key); }

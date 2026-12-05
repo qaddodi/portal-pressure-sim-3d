@@ -113,6 +113,7 @@ export const framePart = scenePart<CelScene>()({
         const dv = this.sinus.diveShareNow, under = !this.sinus.isVisible ? 0 : dv == null ? 1 : smoothstep01(LOBULE_UNDER_FROM, LOBULE_UNDER_FROM + 0.04, dv);
         const lob3 = live && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
         lap('lobule 3d update');
+        if (live) clock.noteParts('camera', 'scene micro lobule 3d update', this.lobule3d.laps);
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
         const det3 = live && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
         lap('strand detail');

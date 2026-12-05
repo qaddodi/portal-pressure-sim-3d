@@ -116,8 +116,16 @@ function worstPhase(ph: Record<Phase, number>): number {
   for (let i = 1; i < PHASES.length; i++) if (ph[PHASES[i]!] > ph[PHASES[w]!]) w = i;
   return w;
 }
-const TOP_KEEP = 4;    // systems named per slow frame
+const TOP_KEEP = 5;    // systems named per slow frame (a system's own parts are nested names: five reach the leaf, `camera: scene micro lobule 3d update plate`)
 const TOP_MIN_MS = 1;  // (a system under this is not named)
+/** About how many frames the typical frame's means cover, and the share of each new frame in them. */
+export const TYPICAL_FRAMES = 240;
+const TYPICAL_K = 1 / TYPICAL_FRAMES;
+/** The typical frame's costliest systems and parts, ms a frame, most first (the means are scaled up while fewer frames than they cover have run). Pure. */
+export function typicalNow(m: ReadonlyMap<string, number>, frames: number, keep = 10): [string, number][] {
+  const norm = 1 - Math.pow(1 - TYPICAL_K, Math.max(1, frames));
+  return [...m].map(([k, v]) => [k, v / norm] as [string, number]).filter(([, v]) => v >= 0.1).sort((a, b) => b[1] - a[1]).slice(0, keep);
+}
 export const SLOW_MS = 20;   // done bar: no frame over 20 ms in a 10 s run of the deck
 
 let faultSink: ((phase: string, err: unknown) => void) | null = null;
@@ -179,6 +187,9 @@ export function createClock(env: Env) {
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
   let boundCpu = 0, boundGpu = 0;           // (frames that waited on the scripts / on the GPU or compositor, since the last reset)
+  // (where an ordinary frame's work goes, by system and part: each one's mean over about the last TYPICAL_FRAMES frames. ?perf listed only the slow frames, so a median of 12 ms on an
+  //  iPhone, 5 Dec at 00e43f8b, could not be told apart; a few dozen keys, decayed once a frame)
+  const typical = new Map<string, number>();
   const listeners = new Set<(awake: boolean) => void>();
   const calmListeners = new Set<() => void>();   // (told when the last hold lets go: the background-work slot, clock/idle.ts, waits on it)
 
@@ -260,6 +271,8 @@ export function createClock(env: Env) {
       phases[p] = now() - t0;
     }
     inFrame = false;
+    for (const [k, v] of typical) typical.set(k, v * (1 - TYPICAL_K));
+    for (const [k, v] of cost) typical.set(k, (typical.get(k) ?? 0) + v * TYPICAL_K);
     if (frameFig) figureDraws++; else domFrames++;
     const ms = now() - start;
     lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
@@ -406,9 +419,10 @@ export function createClock(env: Env) {
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
         figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
+        typical: typicalNow(typical, drawn),
       };
     },
-    resetStats() { figureDraws = 0; domFrames = 0; deferred = 0; ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0; },
+    resetStats() { typical.clear(); figureDraws = 0; domFrames = 0; deferred = 0; ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0; },
     /**
      * One drawn frame in this many ms of real time at the most (0: every frame the display gives, the default). The lite figure sets it (state/lite.ts
      * LITE_FRAME_MS): the same frames, further apart, so a machine that cannot keep up has room.

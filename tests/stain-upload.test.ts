@@ -29,11 +29,9 @@ test('a frame sends as many bands as fit its share, at least one, and stops when
   let slow = 0; assert.equal(stepUpload({ step: () => { slow++; t += 9; return true; } }, now, 4), true); assert.equal(slow, 1);
 });
 
-test('the bands are all cut at the start and kept, so a step never waits a frame for one', () => {
+test('a band is never waited for: it is a row range of bytes already on the page, so every step sends one', () => {
   const warm = src('src/scene/materials/warm.ts');
-  assert.ok(warm.includes('ready: ImageBitmap | null'));
-  assert.ok(warm.includes('x.bmp.then((r) => { if (this.band === b && b.bands[b.next] !== undefined && !x.ready) x.ready = r; else r.close?.(); }'));
-  assert.ok(!warm.includes('b.got'), 'no more a band fetched on demand, a frame late');
+  assert.ok(!/\.then\(|await /.test(warm.slice(warm.indexOf('export class TextureUploader'), warm.indexOf('export function pictureWords'))), 'nothing in the uploader waits');
 });
 
 test('a stain switch paints the tissue once: the plate laid in is the goal, nothing is asked again, and the next stain is then painted ahead', async () => {
@@ -82,14 +80,10 @@ test('the plate key names the tissue alone: no strands suffix', () => {
   assert.equal(new Set(STAIN_KINDS.map((s) => `k|${s}`)).size, STAIN_KINDS.length);
 });
 
-// ---- the lower levels come from the worker: no `generateMipmap`, each level sent in a step, in its own size ----
-import { Texture, LinearMipmapLinearFilter } from 'three';
+// ---- the lower levels come from the worker: no `generateMipmap`, each level sent in bands in its own size ----
+import { DataTexture, LinearMipmapLinearFilter } from 'three';
 import { TextureUploader, type TextureRenderer } from '../src/scene/materials/warm.ts';
 import { mipChain } from '../src/scene/lobule/mip-chain.ts';
-
-class Bmp { closed = false; width: number; height: number; constructor(w: number, h: number) { this.width = w; this.height = h; } close(): void { this.closed = true; } }
-(globalThis as { ImageBitmap?: unknown }).ImageBitmap ??= Bmp;
-const BmpC = (globalThis as unknown as { ImageBitmap: typeof Bmp }).ImageBitmap;
 
 function levelsRenderer() {
   const props = new Map<object, Record<string, unknown>>(), get = (o: object) => { let r = props.get(o); if (!r) props.set(o, r = {}); return r; };
@@ -106,42 +100,34 @@ function levelsRenderer() {
     state: {
       bindTexture: () => undefined,
       pixelStorei: (n, v) => { store.push([n, v]); },
-      texSubImage2D: (...a: unknown[]) => { if (a.length === 9) sent.push({ level: a[1] as number, w: a[4] as number, h: a[5] as number, typed: ArrayBuffer.isView(a[8]) }); else sent.push({ level: 0, w: 0, h: 0, typed: false }); },
+      texSubImage2D: (...a: unknown[]) => { sent.push({ level: a[1] as number, w: a[4] as number, h: a[5] as number, typed: ArrayBuffer.isView(a[8]) }); },
     },
     getContext: () => ({ TEXTURE_2D: 1, RGBA: 2, UNSIGNED_BYTE: 3, texStorage2D: () => undefined, texSubImage2D: () => undefined, generateMipmap: () => { generated++; }, UNPACK_FLIP_Y_WEBGL: 10, UNPACK_PREMULTIPLY_ALPHA_WEBGL: 11, UNPACK_ALIGNMENT: 12 }),
   };
   return { r, sent, store, generated: () => generated };
 }
-const strandsTexture = (levels: boolean): Texture => {
-  const t = new Texture(new BmpC(4096, 2048) as never); t.name = 'lobule strands'; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.needsUpdate = true;
-  if (levels) t.userData.levels = mipChain(new Uint8Array(4096 * 2048 * 4), 4096, 2048);
+/** The strands as the lobule lays them in (lobule3d.ts bytesTexture and layIn): bytes, level 0 and the worker's levels as the mipmaps. */
+const strandsTexture = (): DataTexture => {
+  const d0 = new Uint8Array(4096 * 2048 * 4), t = new DataTexture(null, 4096, 2048); t.name = 'lobule strands';
+  t.image = { data: d0, width: 4096, height: 2048 } as never;
+  t.mipmaps = [t.image, ...mipChain(d0, 4096, 2048).map((l) => ({ data: l.data, width: l.w, height: l.h }))] as never;
+  t.generateMipmaps = false; t.minFilter = LinearMipmapLinearFilter; t.needsUpdate = true;
   return t;
 };
-const crop = (src: ImageBitmap, _y: number, h: number) => Promise.resolve(new BmpC(src.width, h) as unknown as ImageBitmap);
-const tick = () => new Promise<void>((res) => { setImmediate(res); });
 
-test('a picture that brings its levels sends them, a level a step, in their own sizes, and never asks the GPU to make them', async () => {
-  const f = levelsRenderer(), t = strandsTexture(true);
+test('a picture that brings its levels sends them in their own sizes, typed, unflipped, and never asks the GPU to make them', () => {
+  const f = levelsRenderer(), t = strandsTexture();
   let updated = 0; t.onUpdate = () => { updated++; };
-  const up = new TextureUploader(f.r, crop, 1 << 19); up.addTexture(t);
-  let steps = 0; while (up.step()) { steps++; await tick(); }
-  const levels = f.sent.filter((x) => x.typed);
-  assert.equal(levels.length, 12, 'the 12 levels below the first, 2048 x 1024 down to 1 x 1');
-  assert.deepEqual(levels.map((x) => x.level), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.deepEqual([levels[0]!.w, levels[0]!.h], [2048, 1024]); assert.deepEqual([levels[11]!.w, levels[11]!.h], [1, 1]);
+  const up = new TextureUploader(f.r, 1 << 19); up.addTexture(t);
+  while (up.step());
+  assert.ok(f.sent.every((x) => x.typed), 'every band is bytes');
+  assert.deepEqual([...new Set(f.sent.map((x) => x.level))], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'level 0 and the 12 below it, 2048 x 1024 down to 1 x 1');
+  const one = f.sent.find((x) => x.level === 1)!, last = f.sent.find((x) => x.level === 12)!;
+  assert.equal(one.w, 2048); assert.deepEqual([last.w, last.h], [1, 1]);
   assert.equal(f.generated(), 0, 'the GPU made none (its call blocked the page for 100 ms and more)');
   assert.equal(updated, 1, 'done once, after the last level');
-  assert.equal(t.userData.levels, null, 'the arrays are let go');
   // a typed array is read as it stands: not flipped, not premultiplied again
   assert.ok(f.store.some(([n, v]) => n === 10 && v === false) && f.store.some(([n, v]) => n === 11 && v === false));
-  void steps;
-});
-
-test('a picture that brings none still has them made by the GPU, once, after the last band (the old way)', async () => {
-  const f = levelsRenderer(), t = strandsTexture(false);
-  const up = new TextureUploader(f.r, crop, 1 << 19); up.addTexture(t);
-  while (up.step()) await tick();
-  assert.equal(f.generated(), 1); assert.equal(f.sent.filter((x) => x.typed).length, 0);
 });
 
 test('a stain kept without strands (painted while the strands wore its stain) is painted again with them once they wear another, so no switch asks the worker', async () => {

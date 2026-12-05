@@ -1,18 +1,24 @@
-// The page's side of the plate worker (plate-worker.ts). `ask` sends one state to paint and calls back with the finished bitmap (flipped and premultiplied, ready to be a texture's image), or null when there is no
+// The page's side of the plate worker (plate-worker.ts). `ask` sends one state to paint and calls back with the finished picture (its bytes, flipped and premultiplied, with its levels: PlatePic), or null when there is no
 // worker to paint in (node, an old browser, a failed worker): the caller then paints on the page, as before. Only the newest ask is answered; an older one still in flight is dropped when it lands.
 import type { PlateAsk } from './plate-worker.ts';
 import type { LineBuffers } from './strand-lines.ts';
-import type { MipLevel } from './mip-chain.ts';
+import type { PicturePixels } from './mip-chain.ts';
+import type { PlateReply } from './plate-runner.ts';
 
 export type PlateAskIn = Omit<PlateAsk, 'id'>;
-/** What a painting brings besides the tissue bitmap: the strands (when asked for) and their arrival times (when asked for). */
-export interface PlateExtra {
-  strands?: ImageBitmap; strandTimes?: ImageBitmap; lines?: LineBuffers;
-  /** the tissue picture's lower levels, made in the worker (mip-chain.ts), and the strands' */
-  plateLevels?: MipLevel[]; strandLevels?: MipLevel[];
+/** A finished picture on the page: its bytes and levels as the worker made them (mip-chain.ts PicturePixels), and `close`, which lets them go (whoever holds it closes it, as a bitmap was). */
+export interface PlatePic extends PicturePixels { close(): void }
+const NONE = new Uint8Array(0);
+/** The worker's picture as the page holds it. */
+export function platePic(p: PicturePixels): PlatePic {
+  const q = p as PlatePic;
+  q.close = () => { q.data = NONE; q.levels = null; };
+  return q;
 }
-type Done = (b: ImageBitmap | null, extra?: PlateExtra) => void;
-type Reply = { id: number; bmp?: ImageBitmap; sbmp?: ImageBitmap; stbmp?: ImageBitmap; lines?: LineBuffers; lv?: MipLevel[]; slv?: MipLevel[]; error?: string };
+/** What a painting brings besides the tissue picture: the strands (when asked for) and their arrival times (when asked for). */
+export interface PlateExtra { strands?: PlatePic; strandTimes?: PlatePic; lines?: LineBuffers }
+type Done = (b: PlatePic | null, extra?: PlateExtra) => void;
+type Reply = PlateReply;
 /** The worker as the client uses it (a test hands in a stand-in). */
 export interface PlateWorkerLike { onmessage: ((e: MessageEvent<Reply>) => void) | null; onerror: ((e: ErrorEvent) => void) | null; postMessage(m: unknown): void; terminate(): void }
 /** One ask on its way: kept whole, so a painting that failed can be sent once more. */
@@ -29,13 +35,14 @@ export class PlateClient {
   /** `make` makes the worker (a test's stand-in); left out, it is the real plate worker, where the browser has one. */
   constructor(make?: () => PlateWorkerLike) {
     this.make = make ?? (() => new Worker(new URL('./plate-worker.ts', import.meta.url), { type: 'module' }));
-    this.dead = make ? false : typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
+    this.dead = make ? false : typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined';
   }
   get available(): boolean { return !this.dead; }
   private reply = (e: MessageEvent<Reply>): void => {
     const d = e.data, a = this.ahead, p = a && d.id === a.id ? a : this.pending;
-    if (!p || d.id !== p.id) { d.bmp?.close(); d.sbmp?.close(); d.stbmp?.close(); return; }
-    if (!d.bmp) {
+    // (an answer nobody waits for: its buffers are simply dropped)
+    if (!p || d.id !== p.id) return;
+    if (!d.pic) {
       // A painting that failed is sent once more (a busy phone can fail one and not the next); only the second failure ends the worker's use, and the page paints for itself as before.
       if (!p.retried && this.w) {
         p.retried = true;
@@ -45,10 +52,8 @@ export class PlateClient {
       this.dead = true; p.done(null); return;
     }
     if (p === a) this.ahead = null; else this.pending = null;
-    const extra: PlateExtra = { ...(d.sbmp ? { strands: d.sbmp } : {}), ...(d.stbmp ? { strandTimes: d.stbmp } : {}), ...(d.lines ? { lines: d.lines } : {}) };
-    if (d.lv) extra.plateLevels = d.lv;
-    if (d.slv) extra.strandLevels = d.slv;
-    p.done(d.bmp, extra);
+    const extra: PlateExtra = { ...(d.spic ? { strands: platePic(d.spic) } : {}), ...(d.stpic ? { strandTimes: platePic(d.stpic) } : {}), ...(d.lines ? { lines: d.lines } : {}) };
+    p.done(platePic(d.pic), extra);
   };
   private worker(): PlateWorkerLike {
     if (!this.w) {

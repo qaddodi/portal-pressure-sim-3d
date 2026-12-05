@@ -112,7 +112,14 @@ export class ChartPainter {
   }
 
   private draw() { if (this.shown) this.drawFrame(this.shown); }
-  private drawFrame(f: Frame) { this.gl.draw(tessellate(f)); this.text.sync(f.shapes); }
+  // (a slow frame in ?perf names the chart and the part, iPhone ?perf at 00e43f8b: one frame of 124 ms said only "render: painter")
+  private drawFrame(f: Frame) {
+    const t0 = clock.now(), mesh = tessellate(f), t1 = clock.now();
+    this.gl.draw(mesh);
+    const t2 = clock.now();
+    this.text.sync(f.shapes);
+    clock.noteParts('render', `painter ${this.tag}`, [['shapes', t1 - t0], ['gpu', t2 - t1], ['words', clock.now() - t2]]);
+  }
 
   dispose() { this.offRender(); this.offZoom(); this.off?.(); this.stopHold(); this.gl.dispose(); this.text.dispose(); this.box.remove(); }
 }
