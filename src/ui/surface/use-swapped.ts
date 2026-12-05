@@ -19,3 +19,10 @@ export function useSwapped<T>(target: T, ref: RefObject<HTMLElement | null>, ins
   }, [target, shown, instant, ref]);
   return shown;
 }
+
+/** Several strings that change together under one fade (a rating word and its rate, a word and its "not measured" mark), as one value useSwapped can compare, and back.
+ *  The parts are joined by a character no word holds, so a part keeps every character it has: a flag written as a leading "1" ate the "1" of "10 or more" (5 Dec capture, PPG). */
+const SEP = '\u0000';
+export const swapKey = (...parts: readonly string[]): string => parts.join(SEP);
+export const swapParts = (key: string): string[] => key.split(SEP);
+

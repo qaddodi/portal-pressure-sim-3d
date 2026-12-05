@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const ui = new URL('../src/ui/', import.meta.url);
-const files = ['humanized.css', 'deck-ui.css', 'css3d-over-2d.css', ...readdirSync(new URL('styles/', ui)).filter((f) => f.endsWith('.css')).map((f) => `styles/${f}`)];
+const files = ['humanized.css', 'deck-ui.css', 'shell/global.css', 'css3d-over-2d.css', ...readdirSync(new URL('styles/', ui)).filter((f) => f.endsWith('.css')).map((f) => `styles/${f}`)];
 const rules = files.flatMap((f) => [...readFileSync(new URL(f, ui), 'utf8').matchAll(/([^{}\n][^{}]*)\{([^{}]*)\}/g)].map((m) => ({ f, sel: m[1]!.trim(), body: m[2]! })));
 const onReading = (sel: string) => sel.split(',').some((s) => /\.pz-hi\b(?!\w)[^,]*>\s*b\b/.test(s) && !/\.app\.pz-hi|\.app:not/.test(s.trim().split('>')[0]!) || /\.pz-hr\b.*\b(b|\.dk-roll)\b/.test(s));
 
@@ -27,7 +27,7 @@ test('a rolled number on a data card has no text shadow: the card\'s halo, cut f
   assert.match(r.body, /text-shadow:\s*none\s*;/); assert.doesNotMatch(r.body, /!important/);
   // the halo that rule answered was the card's own 10 px cloud, now gone (owner ruling Q13, 3 Dec, docs/approved/unasked-glows.md); the clearing rule stays as the guard. The Roll box is the one that clipped it
   assert.ok(!rules.some((q) => /\.pz-(data|text)\b/.test(q.sel) && /text-shadow:\s*0 0 10px/.test(q.body)), 'the card\'s soft cloud is back');
-  assert.ok(rules.some((q) => q.f === 'deck-ui.css' && /\.dk-roll\s*$/.test(q.sel) && /overflow:\s*visible clip/.test(q.body)));
+  assert.ok(rules.some((q) => q.f === 'shell/global.css' && /\.dk-roll\s*$/.test(q.sel) && /overflow:\s*visible clip/.test(q.body)));
   // nothing in any sheet puts a shadow or a stroke back on the reading, in a layer that would win over the clearing one
   const back = rules.filter((q) => /\.pz-(hr|hi)\b|\.dk-roll\b/.test(q.sel) && /(text-shadow|-webkit-text-stroke)\s*:\s*(?!none|0\s*;|0\s*$)/.test(q.body) && !/^\.app /.test(q.sel.trim()) && q.f !== 'humanized.css');
   assert.deepEqual(back.map((q) => `${q.f}: ${q.sel.split('\n').pop()}`), ['styles/app-11-deck-visuals.css: .pz-hi > b']);
