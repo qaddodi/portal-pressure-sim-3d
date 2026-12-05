@@ -43,3 +43,15 @@ Kept: the Ascites card's "Filling" / "Draining" rate keeps its colours (a rating
 
 ## Pressure colours stay (Mohammad, 4 Dec 2026, answering the status-colour mock: "Also don't change the pressure colors.")
 Ruling: no pressure or series hue changes (PPG, WHVP, varix, PV and every other `--tr-*`). Rejected: moving PPG off the amber, moving Dark WHVP, and the full 15 ΔE floor (review C-04). Nothing that moves a hue is built from the status-colour mock (`/mnt/project-files/mocks/2026-12-04-status-colours/`). Status hues (C-06: deeper red, retiring `--critical`) were not picked either and stay as they are until he rules; the heavier-mark shape cue is a separate defect fix and is not a hue change.
+
+## Round 4: hue is identity, a rating is ink (Mohammad, 5 Dec 2026)
+
+UI critique of 5 Dec (artifact "UI critique, 5 Dec", mocks `/mnt/project-files/mocks/ui-critique-5dec/1-colour-jobs.png`, `2-quiet-normal.png`). He picked "Yes, as in sheet 1" (item 1) and "Yes, quiet everywhere" (item 2).
+
+Traits:
+1. A rating word or number below the high cut-off never wears `--ok` or `--caution`: normal is `--text-3` at 400 (words) or `--text` (numbers); a departure is `--text` at 600; past the high cut-off stays `--danger-ink` (`--critical-ink`). On the scope's screen the same with `--endo-ink` and `--endo-ink-3`.
+2. Bars, bands, dots, notches and fills keep the status hues.
+3. Series and vessel hues are unchanged.
+4. Held by lint rule `rating-ink` (strict, every stylesheet), with its pass/fail pair in `tests/lint-rules.test.ts`.
+
+Why: the series hues for WHVP and PPG stood 4 to 8 CIEDE2000 from the caution amber, so a normal PPG read as a warning; no free hue was left for them, so the rating gives up hue instead.

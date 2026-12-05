@@ -160,4 +160,6 @@ Every slider is the one row of `src/ui/controls/SliderRow.tsx`: name, a 140 px t
 - **A chart series** wears its reading's colour (READING_COLOUR), never the accent.
 - **Red**: failure only (a blocked level is a neutral ink hatch, 4 Dec). Words wear a status colour's `-ink` twin. The rules are checked over every stylesheet and chart look: `tests/colour-roles-everywhere.test.ts`.
 
+- **Hue is identity; a rating is ink** (Mohammad, 5 Dec 2026, UI critique picks 1 and 2): a hue says which vessel or which reading (a series), never how good or bad. A rating below the high cut-off is told by its word and its place on the bar: a normal word is the quiet third ink at 400, a departure is `--text` at 600, and red (`--danger-ink`, `--critical-ink`) is kept for past the high cut-off. Bars, bands and dots keep the status hues (a band is a place on a scale). Lint rule `rating-ink` (strict) fails a rating-keyed colour in `--ok` or `--caution`; a tile's word swaps with its own rating under one fade (`surface/use-swapped.ts`, rule `rating-word-own-rate`).
+
 Reference and rejected options: `docs/approved/colour-roles.md`.

@@ -507,10 +507,10 @@
 .pz .pz-data .pz-tiles .pz-tile[data-rate] .pzt-v { color: var(--text); }
 .pz .pz-data .pz-tiles .pz-tile[data-rate="none"] .pzt-v { color: var(--text-3); }
 /* A tile with a scale bar colours its number by the band the value is in, as the bar's marker is (the status word beside it says the same). */
-.pz .pz-data .pz-tiles .pz-tile.scaled:is([data-rate="ok"], [data-rate="lo"]) .pzt-v { color: var(--ok-ink); }
-.pz .pz-data .pz-tiles .pz-tile.scaled[data-rate="mid"] .pzt-v { color: var(--caution-ink); }
+.pz .pz-data .pz-tiles .pz-tile.scaled:is([data-rate="ok"], [data-rate="lo"]) .pzt-v { color: var(--text); }
+.pz .pz-data .pz-tiles .pz-tile.scaled[data-rate="mid"] .pzt-v { color: var(--text); }
 .pz .pz-data .pz-tiles .pz-tile.scaled[data-rate="hi"] .pzt-v { color: var(--danger-ink); }
-.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile .pzt-r[data-rate="mid"] { color: var(--caution-ink); }
+.app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile .pzt-r[data-rate="mid"] { color: var(--text); font-weight: 600; }
 .app:not(.pz-hi) .pz .pz-data .pz-tiles .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
 .pz .pz-data .pz-tiles .pzt-d, .pz .pz-data .pz-tiles .pzt-d[data-way] { color: var(--text-3); }
 /* (Where the bar's ring marks where the value started, the "from" words fold away: the bar takes the place of the change
