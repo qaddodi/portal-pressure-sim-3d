@@ -24,7 +24,7 @@ import { useUi } from '../ui-store.ts';
 import { tilesAt, tileView, liveResults, type Fp, type SlideTiles, type TileView } from './tiles-2d.ts';
 import { shownBy } from '../deck/from2d/card-tiles.js';
 import { Roll } from './Roll.tsx';
-import { useSwapped } from '../surface/use-swapped.ts';
+import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 import { I } from '../shell/icons.tsx';
 import { useCardZoomOn } from './card-zoom.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
@@ -153,7 +153,7 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   const b = t.bar;
   // (the rating word and its colour change together under one fade, never in a frame: the word's own data-rate, not the tile's, colours it; surface/use-swapped.ts)
   const wordRef = useRef<HTMLSpanElement>(null);
-  const [rate, word] = useSwapped(`${t.rate}\u0000${t.word}`, wordRef, false).split('\u0000');
+  const [rate, word] = swapParts(useSwapped(swapKey(t.rate, t.word), wordRef, false));
   return (
     <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate}>
       <span className="pzt-k" data-s={t.short ?? undefined}>{t.name}</span>
