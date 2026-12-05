@@ -68,7 +68,7 @@ function sweep(unit?: string): Sweep {
             // (an organ's name the slide did not ask for gives way like any name nobody asked for: it moves to a clear spot on its organ, steps beside the heart, or hides; one the slide asked for keeps the ratchet)
             if (isOrgan(d.id) && !f.named.has(d.id) && !shown.has(d.id)) r.unasked.push(`${at} ${d.id}`);
             else if (isOrgan(d.id)) { if (!again) r.organOn++; }
-            else if (d.id === 'HA') { /* the hepatic artery keeps the old rule (its name alone) */ } else if (f.named.has(d.id) || shown.has(d.id)) r.askedOn.push(`${at} ${d.id}`);
+            else if (f.named.has(d.id) || shown.has(d.id)) r.askedOn.push(`${at} ${d.id}`);
             else r.unasked.push(`${at} ${d.id}`);
           }
           if (!isOrgan(d.id) && d.anchor) {

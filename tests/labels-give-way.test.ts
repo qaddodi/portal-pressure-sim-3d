@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { LabelController, NO_STATE, REST_PX, type LabelDeps } from '../src/scene/labels/controller.ts';
-import { solve, onLine, type Item, type Line } from '../src/scene/labels/solver.ts';
+import { solve, onLine, pointAlong, type Item, type Line } from '../src/scene/labels/solver.ts';
 import { offsetOf } from '../src/scene/labels/geometry.ts';
 import { roomWith } from '../src/ui/tests/place.ts';
 import { freeRoom, layoutClass } from '../src/ui/shell/room.ts';
@@ -47,7 +47,10 @@ test('on a phone, an iPad and a Mac, in two widths of type, no name nobody asked
     for (const p of res.placed) {
       const it = byId.get(p.id)!;
       if (!it.offVessels) continue;
-      const box = { x0: it.ax + p.dx, y0: it.ay + p.dy, x1: it.ax + p.dx + p.w, y1: it.ay + p.dy + p.h };
+      // (the box hangs from the dot where it stands: a dot slid along its own vessel, `au`, carries its box with it; root-cause audit 5 Dec 2026: the hepatic artery's dot slides, and
+      //  read from its unslid place its box seemed to lie on 15 lines that the solver, rightly, saw clear)
+      const [ax, ay] = it.path && p.au != null && p.au !== it.au ? pointAlong(it.path, p.au) : [it.ax, it.ay];
+      const box = { x0: ax + p.dx, y0: ay + p.dy, x1: ax + p.dx + p.w, y1: ay + p.dy + p.h };
       assert.ok(!lines.some((l) => onLine(l, box, 0)), `${name}, ${tname}: ${p.id} stands on a vessel`);
     }
     const out = res.dropped.filter((id) => byId.get(id)!.offVessels);
