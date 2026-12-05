@@ -451,30 +451,10 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
    an error or a card with buttons still comes down from the top bars. The GPU draws it (toast-gl.js layoutToast, note); these words stay for the page and the reader. */
 
 /* U2 (13 Nov 2026): with Tests on a pane that shows the HVPG and the PPG (Over time, HVPG, Readouts: dock.js GRADIENT_PANES), the play bar
-   drops its two readings, so a reading is in one place at a time. The bar is the play controls alone, in the width it has. (The Lobule's own
-   flows stay: they are not on those panes.) The one-column areas ("st" "tl") are for a bar with no readings; with the Lobule's two there the bar keeps
-   its areas ("tl ro"), or the readings, named for an area the grid no longer had, fell into an implicit row under the play controls (Mohammad, 16 Nov 2026,
-   "the timeline looks glitched"). */
-.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) .readouts:not(.lob) { display: none; }
-.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini):not(:has(.readouts.lob)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
-.app.thumb.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini):not(:has(.readouts.lob)) { grid-template-areas: "st" "tl" "nb"; }
-
-/* Lobule readings on the play bar: the % stays after the number, on the phone's slim bar too ("Sinusoids 58%", not "58"). */
-.app .vdock .readouts.lob .metric .v .unit.pct { display: inline; }
-/* (And what the % is of: "Sinusoids 93% of healthy", "Portal in −21% of healthy, reversed"; the bar's other tiles hide it for room, the lobule's two have it.) */
-.app .vdock .readouts.lob .metric .v .u-x { display: inline; }
-/* (A flow that can reverse keeps the room of its longest words, "of healthy, reversed", from its first frame: the words sit over a hidden copy of the longest, so the pill never
-   grows as the portal inflow turns back or forward; Mohammad, 4 Dec 2026, no card or pill grows. Spare room falls after the words.) */
-.app .vdock .readouts.lob .metric .v .u-x[data-room] { display: inline-grid; white-space: pre; }
-.app .vdock .readouts.lob .metric .v .u-x[data-room] > span, .app .vdock .readouts.lob .metric .v .u-x[data-room]::before { grid-area: 1 / 1; }
-/* (the hidden copy is always hidden, not a state: its selector leaves [data-room] out, so a tile without the attribute holds an empty copy that takes no room) */
-.app .vdock .readouts.lob .metric .v .u-x::before { content: attr(data-room); visibility: hidden; }
-/* (A phone's slim bar, about 73 px a reading, has no room for "of healthy" beside the number: at 390 the four readings ran 67 px past the bar, the last cut off (play-test T02, 16 Nov 2026).
-   The words are left to the reading's title and its spoken form; only a reversed flow still says so, in the unit's small type, as the unmeasured HVPG does.) */
-@media (max-width: 480px) {
-  .app.thumb .vdock .readouts.lob .metric .v .u-x { font-size: 0; margin: 0; }
-  .app.thumb .vdock .readouts.lob .metric .v .u-x[data-rev]::after { content: 'reversed'; font-size: var(--t-cap); margin-left: 3px; color: var(--text-3); }
-}
+   drops its two readings, so a reading is in one place at a time. The bar is the play controls alone, in the width it has. */
+.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) .readouts { display: none; }
+.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
+.app.thumb.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock:not(.mini) { grid-template-areas: "st" "tl" "nb"; }
 
 /* A phone held sideways (U4, 13 Nov 2026): the toolbar (Treat, Tests, History, Settings, Search) stands in one narrow glass rail at the trailing edge,
    icons only, so the top bar is one row (the patient and the colour key) and the figure has the height the second row took. The rail is at

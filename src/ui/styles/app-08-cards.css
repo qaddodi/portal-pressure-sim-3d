@@ -138,11 +138,6 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 
 .chip-btn[hidden] { display: none; }
 
-/* The Lobule view's readouts (the strip's lobule group): the lobule's flows replace the key readouts. */
-.readouts:not(.lob) .ro-group[data-group="lobule"] { display: none; }
-.readouts.lob:not(.all) .ro-group[data-group="lobule"] { --n: 4; }
-.readouts.lob.all .ro-group[data-group="lobule"] { order: -1; }
-
 /* Lobule station labels share a centred anchor; leaders terminate behind the text. */
 
 /* Labels participate in the figure's gestures without text selection or native touch scrolling. */
@@ -176,9 +171,6 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]),
 @media (pointer: coarse) {
   .zoom-pill .ib::after, .zoom-pill .stage-fit::after, .zoom-pill .stage-rotate::after { content: ''; position: absolute; inset: -2px; }
 }
-/* The lobule group is hidden outside the lobule view; the group after it must not draw a divider above itself. */
-.readouts:not(.lob) .ro-group[data-group="lobule"] + .ro-group { border-top: 0 !important; }
-.topbar #viewSeg { --inset: 4px; }
 
 /* Play/speed split: the play button is an inset rounded rectangle, concentric with its container
    (container radius - padding - border), not a fill clipped to the edge. */

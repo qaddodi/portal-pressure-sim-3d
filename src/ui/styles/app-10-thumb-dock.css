@@ -243,7 +243,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
    an iPad held sideways it is the whole bar. The colour of a number still says normal, raised or high. */
 .app.thumb .vdock .stage-bar.bottom { height: 48px; min-height: 48px; }
 .app.thumb .vdock .readouts:not(.all) .ro-group { padding: 0 2px; justify-content: center; }
-.app.thumb .vdock .readouts:not(.all) .metric { flex-direction: row; flex-wrap: nowrap; align-items: baseline; justify-content: flex-end; gap: 0 5px; padding: 0 6px; }
+.app.thumb .vdock .readouts:not(.all) .metric { flex-direction: row; flex-wrap: nowrap; align-items: baseline; align-self: center; justify-content: flex-end; gap: 0 5px; padding: 0 6px; }   /* (align-self: a baseline row sits at the top of a stretched box, so the number rode 4 px above the play row's middle; the tile hugs its content and is centred, 5 Dec 2026) */
 .app.thumb .vdock .readouts:not(.all) .metric :is(.rb, .s, .tr) { display: none; }
 .app.thumb .vdock .readouts:not(.all) .metric .k { flex: 0 1 auto; min-width: 0; }
 .app.thumb .vdock .readouts:not(.all) .metric .v { flex: none; font-size: var(--t-val); }
@@ -283,12 +283,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app.thumb .vdock .readouts:not(.all) .metric .k { font-size: var(--t-cap); line-height: 14px; letter-spacing: 0; }
   .app.thumb .vdock .readouts:not(.all) .metric .v { line-height: 18px; }
 }
-@media (min-width: 360px) and (max-width: 400px) {
-  .app.thumb .vdock .readouts.lob:not(.all) .metric { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
-  .app.thumb .vdock .readouts.lob:not(.all) .metric .k { font-size: var(--t-cap); line-height: 14px; letter-spacing: 0; }
-  .app.thumb .vdock .readouts.lob:not(.all) .metric .v { line-height: 20px; }
-  .app.thumb .vdock .readouts.lob:not(.all) .metric { position: relative; top: 1px; }   /* (centred on play by the letters' ink) */
-}
 /* The readings share the room right of the play row evenly (16 Oct: it had piled up past the last reading, and the tiles
    crowded each other): the gap before the first, between them and after the last is the same, measured from the jump
    icon's ink (its button has room of its own, so the row starts under the button's spare edge; only the tiles take taps). */
@@ -306,9 +300,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
 :where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .ro-tiles { justify-content: space-evenly; margin-right: -3px; }
 :where(:root[data-layout="phone-side"]) .vdock:not(.mini) .readouts:not(.all) .metric.primary { flex: none; width: max-content; }
 .app:not(.presenting) .vdock .readouts:not(.all) .metric .val { display: inline-block; min-width: var(--vr, 0px); text-align: left; font-variant-numeric: tabular-nums; }   /* (room for the tile's usual reading, set per tile in dock.js, so a reading keeps its width as it changes; the spare room falls after the value) */
-/* (The lobule's flows run 99 to 100 and back as the model breathes: their room is three digits (lobule-strip.ts roomFor), and the spare room falls before the number, so the % stays beside it
-   and nothing after it steps. Mohammad, 4 Dec 2026: "keeps jumping changing size of the entire timeline pill".) */
-.app:not(.presenting) .vdock .readouts.lob:not(.all) .metric .val { text-align: right; }
 @media (min-width: 1000px), (orientation: landscape) and (max-height: 500px) {   /* (a Mac, where the unit shows: the room is kept after "mmHg" instead, so the unit stays beside its value) */
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric:is([data-id="hvpg"], [data-id="ppg"]) .val { min-width: var(--vr, 0px); text-align: right; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric:is([data-id="hvpg"], [data-id="ppg"]) .v { display: inline-block; }   /* (3 Nov 2026, "it's hidden then appears and jumbles around": the value's box is the same wide whether it shows a dash, "4.5" or "16.5", flush to its right, so the unit never moves) */
@@ -327,7 +318,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app:not(.thumb):not(.presenting) .vdock .timeline .tl-jumps { margin-left: 0; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) { width: auto; padding: 0 0 0 6px; container-type: normal; }   /* (no right padding: the last reading's own room keeps it as far from the bar's end as play is from its start) */
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .ro-group { padding: 0 2px; justify-content: center; flex: none; }
-  .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric { flex: none; flex-direction: row; align-items: baseline; gap: 0 6px; padding: 4px 10px; }
+  .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric { flex: none; flex-direction: row; align-items: baseline; align-self: center; gap: 0 6px; padding: 4px 10px; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.rb, .s, .tr) { display: none; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .ro-tiles { gap: 6px; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric .k { font-weight: 600; }

@@ -92,7 +92,6 @@
   "ui/styles/app-08-cards.css | .instrument-view[data-pane=\"fibroscan\"] > .ctl-sub",
   "ui/styles/app-08-cards.css | .instrument-workspace .dock-body.pair .dock-pane[data-pane=\"profile\"] .chart-side .sub",
   "ui/styles/app-08-cards.css | .readouts:not(.all) .ro-group[data-group=\"flow\"]",
-  "ui/styles/app-08-cards.css | .readouts:not(.lob) .ro-group[data-group=\"lobule\"]",
   "ui/styles/app-08-cards.css | .topbar .scenario-v:not([data-form]) .sn-l",
   "ui/styles/app-08-cards.css | .topbar:not(.two-rows)[data-fit=\"2\"] .scenario-v .sn-l",
   "ui/styles/app-08-cards.css | .topbar:not(.two-rows)[data-fit=\"3\"] .scenario-v .sn-l",
