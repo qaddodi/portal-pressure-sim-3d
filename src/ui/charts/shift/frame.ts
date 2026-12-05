@@ -3,6 +3,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
+import { tickStride } from '../axes.ts';
 import type { Frame, Shape } from '../scene.ts';
 import {
   SHIFT_KEYS, SHIFT_LINE, SHIFT_LOW, SHIFT_TOP, SHIFT_MIN, endsLapse, fmtV, keepClear, lapseHead, lapsePts, litOf, monotone, pinStage, rowVals, shiftColour, shiftGeo, shiftScales, shiftY,
@@ -47,7 +48,10 @@ export function shiftFrame(spec: ShiftSpec, c: ChartCtx): ShiftOut {
   const panel = (y0: number, y1: number) => { const hh = y1 - y0 + 12; shapes.push({ k: 'rect', x: 0, y: y0 - 6, w: G.w, h: hh, r: plotR(G.w, hh), fill: lk('plot.bg').fill }); };
   panel(G.T1, G.B1); panel(G.T2, G.B2);
   const yTop = (v: number) => G.B1 - (G.B1 - G.T1) * (v - S.top.min) / (S.top.max - S.top.min);
-  const showTick = (sc: { ticks: number[] }, Y: (v: number) => number, j: number) => j === 0 || j === sc.ticks.length - 1 || (Y(sc.ticks[0]!) - Y(sc.ticks[1]!)) >= 1.15 * f;
+  // (a label every tick where they keep TICK_PITCH_MIN apart, else every second or third, counted from the tick at `from`: the upper panel's from its 100% line; the one tick rule, axes.ts)
+  const showTick = (sc: { ticks: number[] }, Y: (v: number) => number, j: number, from = 0) =>
+    sc.ticks.length < 2 || (j - from) % tickStride(Y(sc.ticks[0]!) - Y(sc.ticks[1]!)) === 0;
+  const at100 = Math.max(0, S.top.ticks.indexOf(100));
   const lowY = (sc: { min: number; max: number }) => (v: number) => G.B2 - (G.B2 - G.T2) * (v - sc.min) / (sc.max - sc.min);
   const pvY = lowY(S.pvs), splY = lowY(S.spls);
   // The upper panel's grid, its numbers on the left, the 100% line dashed, the panel's name over its numbers.
@@ -56,7 +60,7 @@ export function shiftFrame(spec: ShiftSpec, c: ChartCtx): ShiftOut {
     const y = yTop(v);
     if (v === 100) shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: y, y2: y, pen: { color: ref100.stroke!, w: ref100.width!, dash: ref100.dash } });
     else shapes.push({ k: 'line', x1: G.L, x2: G.R, y1: y, y2: y, pen: { color: grid.stroke!, w: grid.width! } });
-    if (showTick(S.top, yTop, j) || v === 100) say(G.L - 6, y + 0.35 * f, String(v), lk('plot.grid.text'), { anchor: 'end' });
+    if (showTick(S.top, yTop, j, at100)) say(G.L - 6, y + 0.35 * f, String(v), lk('plot.grid.text'), { anchor: 'end' });
   });
   say(4, G.T1 - 10, '% of healthy', lk('shift.panel'));
   // The lower panel: the gridlines of the portal pressure's axis, its numbers on the left in its colour, the inflow's on the right in its own.

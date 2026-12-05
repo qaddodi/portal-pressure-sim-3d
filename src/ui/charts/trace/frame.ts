@@ -180,9 +180,11 @@ function milesFrame(pts: readonly TalkPoint[], runs: readonly Run[], W: number, 
   const k = kit(c), { shapes, lk, say, rule } = k;
   k.panel(T0 - 6, W, HT - 1.5 - (T0 - 6));
   const gt = lk('plot.grid.text');
-  for (const v of ticks) {
+  // (a line at every labelled tick and at the two cut-offs, 5 and 10 mmHg, labelled or not: a label closer than TICK_PITCH_MIN is left off, never the cut-off's line)
+  for (const v of [...new Set([...ticks, 5, 10])].filter((x) => x <= gMax).sort((a, b) => a - b)) {
     const cut = v === 5 || v === 10, l = lk('plot.grid.line', { cut, rate: v === 10 ? 'hi' : v === 5 ? 'mid' : undefined });
-    rule(L, Y(v), R, Y(v), l); say(L - 8, Y(v) + 0.35 * fs, String(v), gt, { anchor: 'end' });
+    rule(L, Y(v), R, Y(v), l);
+    if (ticks.includes(v)) say(L - 8, Y(v) + 0.35 * fs, String(v), gt, { anchor: 'end' });
   }
   say(Math.max(L - 8, Lo.unitW), T - 0.6 * fs - 2, 'mmHg', lk('plot.unit'), { anchor: 'end' });
   say(L, T - 0.6 * fs - 2, 'HVPG', lk('plot.ax'));
@@ -200,7 +202,6 @@ function milesFrame(pts: readonly TalkPoint[], runs: readonly Run[], W: number, 
   pts.slice(1).forEach((p, q) => { if (gone(p) || gone(pts[q]!)) return; const l = lk('talk.line.hv', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'path', pts: [X(q), Y(pts[q]!.fp.hvpg || 0), X(q + 1), Y(p.fp.hvpg || 0)], pen: { color: l.stroke!, w: l.width!, cap: l.cap, join: l.join } }); });
   pts.forEach((p, i) => { if (gone(p)) return; const l = lk('talk.pt', { rate: rate(p.fp.hvpg as number) }); shapes.push({ k: 'circle', cx: X(i), cy: Y(p.fp.hvpg || 0), r: i === last ? 6 : 4, fill: l.fill, pen: { color: l.stroke!, w: l.width! } }); });
   if (pts.length && !gone(pts[last]!)) { const v = lk('talk.value', { rate: rate(pts[last]!.fp.hvpg as number) }); say(R + 10, Y(pts[last]!.fp.hvpg || 0) + 0.35 * vfs, f1(pts[last]!.fp.hvpg), v, { size: Math.max(v.size ?? vfs, vfs) }); }
-  void gMax;
   const label = 'HVPG over the talk so far: ' + pts.map((p) => `${p.when || `slide ${p.n}`}${p.mile ? `, ${p.mile}` : ''}, ${gone(p) ? `no HVPG beside the stent, ${PSG.short} ${f1(p.fp.ppg)}` : f1(p.fp.hvpg)}`).join('; ') + runs.map((r) => `. ${r.name} from ${pts[r.i0]!.when || `slide ${pts[r.i0]!.n}`}`).join('');
   return { w: W, h: HT, shapes, label };
 }

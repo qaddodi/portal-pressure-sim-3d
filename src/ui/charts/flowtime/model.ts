@@ -4,6 +4,7 @@ import { READING_COLOUR as RC } from '../plot/reading-colours.generated.js';
 import { decOf, pairScales, yOf, niceStep, type Scale, type ScaleOpt } from '../plot/scales.ts';
 import { placeStarts, type Box } from '../plot/labels.ts';
 import { measure } from '../measure.ts';
+import { TICK_PITCH_MIN } from '../axes.ts';
 import { withUnit as joinUnit } from '../fmt.ts';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -102,9 +103,8 @@ export function flowTimeHeight(w: number, f: number, keys: readonly string[] = M
   const legend = legendOf(keys, f), rows = legend[0]!.w + legend[1]!.w + 2 * f <= w ? 1 : 2, bands = bandEm * f;
   return { min: (rows * 1.5 + 1.9 + 1.7 + 6) * f + bands, preferred: Math.max(0.6 * w, 15 * f) + bands };
 }
-/** The smallest gap between two ticks of the pressure axis, px: closer than this a label touches the curve beside it
- *  (capture 94f3447 S5, Albumin 4 on the iPhone: five ticks 18 px apart, "0.3 L" on the line). */
-export const TICK_PITCH_MIN = 22;
+/** The smallest gap between two ticks of the pressure axis, px: the one every chart keeps (axes.ts). */
+export { TICK_PITCH_MIN };
 /** The height at which an axis of `ticks` ticks keeps TICK_PITCH_MIN between them: the frame's fixed rows (legend, clock,
  *  treatment bars, the inset) plus the gaps. A phone's one height is never under it, so a chart with more ticks is given
  *  more height, not a cramped axis. */

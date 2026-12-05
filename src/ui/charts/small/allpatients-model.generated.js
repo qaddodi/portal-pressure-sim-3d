@@ -11,6 +11,7 @@
 // from 0.35 to 0.25). That year is the model's, not a slide's, and the chart draws it dotted.
 import { clamp } from '../looks2d/num.js';
 import { TILE } from '../tiles.generated.ts';
+import { tickStep } from '../axes.ts';
 
 export const KEYS = ['hvpg', 'lsm', 'plt'];
 const FIELDS = ['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'];
@@ -162,8 +163,9 @@ export function layout(W, ser, foot = [], need = null) {
   const end = ser ? Math.max(...ser.map((p) => p.pts.at(-1).m)) : 24;
   const lead = 1.1 * f, right = 3.4 * f, span = R - L - lead - right;
   const X = (m) => L + lead + (m / 24) * span, Y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
-  const ticks = [];
-  for (let v = Math.ceil(lo / 2) * 2; v <= hi; v += 2) if (v !== CUT && Y(v) > T - 1 && B - Y(v) > 0.6 * f) ticks.push(v);
+  // (every 2 mmHg where the labels keep TICK_PITCH_MIN apart, else every 5 or 10, so the cut-off's own label stays on the step: the one tick rule, axes.ts)
+  const ticks = [], tStep = tickStep((B - T) / (hi - lo), [2, 5, 10]);
+  for (let v = Math.ceil(lo / tStep) * tStep; v <= hi; v += tStep) if (v !== CUT && Y(v) > T - 1 && B - Y(v) > 0.6 * f) ticks.push(v);
   const xt = [[0, 'Before'], [6, '6 mo'], [12, '1 year'], [18, '18 mo'], [24, '2 years']].filter(([m]) => m <= end);
   const G = { phone, W, H, f, lh, r, cap, foot: foot_h, note, py, B, T, L, R, plotW, chartH, lo, hi, X, Y, ticks, xt, end, blockH, lead, span };
   if (!ser) return G;
