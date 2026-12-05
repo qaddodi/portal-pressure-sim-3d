@@ -272,6 +272,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "he"
    ],
    "asc": false,
+   "vs": "first",
    "note": "What the HVPG leaves out",
    "rowHead": "Patient",
    "of": [

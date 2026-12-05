@@ -47,3 +47,19 @@ test('the heart\'s name steps off the vessel lines beside the heart, with no oth
   assert.deepEqual(between, [], `the heart's name stands past another organ: ${between.join('; ')}`);
   assert.ok(on.length <= ON_LINE_MAX, `${on.length} figures with the heart's name on a line (budget ${ON_LINE_MAX}): ${on.join('; ')}`);
 });
+
+// Root-cause audit, 5 Dec 2026: the heart's rule is every organ's. Where an organ's vessels cross every spot of its name on it, the name steps just off the organ onto clear ground before it
+// gives way (organ-screen.ts organBox gives every organ on screen its box; the solver's beside spots keep off every line and every other organ, as they did for the heart). Across every slide
+// on the iPhones and the Mac, the names of an organ that another organ crowds ("another organ between", read from the silhouettes' boxes) fell from 301 figures to 162 with it.
+import { organBox } from '../src/scene/labels/organ-screen.ts';
+import { NAME_ORGAN } from '../src/scene/labels/organ2d/organ-names.copied.js';
+test('every organ on the screen, not the heart alone, has a box its name may step beside', async () => {
+  const [id, stops] = [...(await loadDecks())][0]!;
+  const v = new Vector3(), seen = new Set<string>();
+  for (let i = 0; i < stops.length && seen.size < 4; i++) {
+    const f = slideFigure(id, stops, i, 'mac'); if (!f) continue;
+    const sil = silhouettes((x, y, z) => { const p = f.project(v.set(x3(x), y3(y), z)); return [p.x, p.y]; });
+    for (const name of Object.keys(NAME_ORGAN)) if (sil.bounds.get((NAME_ORGAN as Record<string, string>)[name]!)?.length && organBox(name, sil)) seen.add(name);
+  }
+  assert.ok(seen.size >= 4 && [...seen].some((n) => n !== 'Right atrium'), `organs with a beside box: ${[...seen].join(', ')}`);
+});

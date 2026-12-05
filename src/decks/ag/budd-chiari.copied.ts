@@ -541,6 +541,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
     "asc"
    ],
    "asc": false,
+   "vs": "first",
    "rowHead": "Step",
    "of": [
     {

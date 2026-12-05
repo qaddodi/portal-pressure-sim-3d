@@ -145,10 +145,13 @@ test('a two-line name: the sinusoids are one word on one line now; the two-line 
   assert.match(css, /\.lb \.lb-name\[data-above\]::before \{ content: attr\(data-above\)/, 'the stylesheet writes the first line over the name');
 });
 
-test('a stent label says its name and size in the full text ink, not the second ink that read grey on the grey liver (capture 94f3447 S8), in every look', () => {
+test('a label with no reading wears its name in the full ink, in every look: one rule for every such name (organs, the hepatic artery, a stent\'s own label, the numbers off)', () => {
+  // (capture 94f3447 S8 gave the stent's label the full ink alone; the root-cause audit of 5 Dec 2026 made it the rule for every label that is its name alone)
   for (const look of Object.keys(LS.LOOKS)) {
     const v = lookVars(look, LAPTOP);
-    assert.equal(v['--lb-geo-name'], v['--lb-val'], look);
-    assert.notEqual(v['--lb-geo-name'], v['--lb-name'], `${look}: not the second ink`);
+    assert.notEqual(v['--lb-val'], v['--lb-name'], `${look}: the full ink and the second ink differ, so the rule is seen`);
   }
+  const css = readFileSync(new URL('../src/scene/labels/labels.css', import.meta.url), 'utf8');
+  const at = css.indexOf('.lb[data-bare] .lb-name'), rule = css.slice(at, css.indexOf('}', at));
+  assert.ok(at >= 0 && rule.includes('.lb-gl .lb-g-name') && rule.includes('color: var(--lb-val)'), 'a bare name and the stent label\'s words share the full-ink rule');
 });

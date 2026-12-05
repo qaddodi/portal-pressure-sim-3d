@@ -594,6 +594,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
     "varix"
    ],
    "asc": false,
+   "vs": "first",
    "rowHead": "Stage",
    "of": [
     {

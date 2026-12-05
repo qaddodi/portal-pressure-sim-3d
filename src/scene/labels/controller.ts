@@ -172,6 +172,8 @@ export interface Draw {
   unit: string; delta: string; up: boolean; alert: string; note: string;
   /** A stent point's number colour (the velocity lens's, toward the text) and whether the Doppler samples it (named in bold); the stent's own label (a few lines: its `word` is encodeGeo's). */
   tint?: string; gate?: boolean; geo?: boolean;
+  /** The label is its name alone, with no reading (an organ, the hepatic artery, a stent's own label, every name while the numbers are off): its name is the lead and wears the full ink. */
+  bare?: boolean;
   /** This picture's share of the label's opacity (1 standing still; while the label crosses to a new spot or new words, the new picture's smootherstep share and the old picture's rest). */
   mix: number;
   /** The old picture a label is leaving (drawn as its own element, fading out where it stood): its dot is not drawn, the ring is the label's. */
@@ -669,7 +671,7 @@ export class LabelController {
       this.out.push({
         id, kind: m.kind, alpha, mix: s.mix, ringAlpha: alpha * rk, x: box.x0, y: box.y0, w: s.p.w, h: s.p.h, form: s.p.form, word: snap?.word ?? form?.text ?? '',
         value: this.valueOf(m), tone: snap ? snap.tone : this.state.tones[m.station.id] ?? null, dot: ringed ? { x: ring.x, y: ring.y } : null, anchor: { x: ring.x, y: ring.y },
-        vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say,
+        vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say, bare: m.station.kind === 'organ' || !this.hasNumber(m.station),
         leader,
       });
       if (s.from) {
@@ -769,7 +771,7 @@ export class LabelController {
         pri: picked ? 300 : isNamed ? 100 + (m.pri ?? m.station.pri) : m.optional ? 1 : m.pri ?? m.station.pri, must: !!picked || isNamed || !!m.must || this.state.shown.has(m.station.id), ...(m.optional ? { optional: true } : {}), ...(!m.stent && !picked && !isNamed && !this.state.shown.has(m.station.id) ? { offVessels: true } : {}), dirs: m.station.dirs, region: m.station.kind === 'organ', vw,
         ...(organ && s0 ? { spots: spotOffsets(m.station.name, m.station.at2d!, to), onOther: (b: Box) => onOtherOrgan(m.station.name, s0, b), otherShare: (b: Box) => shareOnOther(m.station.name, s0, b) } : {}),
       });
-      // (the heart's name steps beside the heart when its veins cross every spot on it: organ-screen.ts STEPS_BESIDE)
+      // (an organ's name steps beside its organ when its vessels cross every spot on it, before it gives way: organ-screen.ts organBox)
       const bx = organ && s0 ? organBox(m.station.name, s0) : null;
       if (bx) items[items.length - 1]!.beside = bx;
     }

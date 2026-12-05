@@ -391,6 +391,7 @@ const DECK_DATA: CopiedDeck = {
     "plt"
    ],
    "asc": false,
+   "vs": "first",
    "rowHead": "Child",
    "of": [
     {

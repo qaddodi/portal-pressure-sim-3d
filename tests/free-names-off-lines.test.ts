@@ -23,7 +23,7 @@ const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => [...t].reduce(
 const BASE = (v: NetVessel) => v.kind !== 'collateral' && v.kind !== 'shunt';
 const ALL = () => true;
 
-function freePlay(screen: keyof typeof SCREENS, level: Level, zoom: number, drawn: (v: NetVessel) => boolean) {
+function freePlay(screen: keyof typeof SCREENS, level: Level, zoom: number, drawn: (v: NetVessel) => boolean, chips = true, organNames = false) {
   const vp = SCREENS[screen], plan = planLayout(vp, [], 'words');
   const rig = new CameraRig(SHOTS.free, plan.free); rig.resize(vp.w, vp.h); rig.update(0);
   let t = 1000;
@@ -31,10 +31,10 @@ function freePlay(screen: keyof typeof SCREENS, level: Level, zoom: number, draw
     now: () => t, project: (p, o) => rig.project(p, o), cameraMoving: () => rig.isMoving,
     free: () => rectToBox(plan.free), view: () => ({ x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom }),
     vp: () => vp, reversed: () => false, words: () => null, blockers: () => [], measure,
-    pressure: () => 5, reading: () => null, cathere: () => 0, drawn: (v) => drawn(v as NetVessel), level: () => level, zoom: () => zoom,
+    pressure: () => 5, reading: () => null, cathere: () => 0, drawn: (v) => drawn(v as NetVessel), level: () => level, zoom: () => zoom, chips: () => chips,
   };
   const ctl = new LabelController(deps);
-  ctl.setState({ ...NO_STATE });
+  ctl.setState({ ...NO_STATE, organNames });
   for (let i = 0; i < 400; i++) { t += 16.67; rig.update(t); ctl.tick(); }
   return { ctl, lines: vesselLines((p, o) => rig.project(p, o), (v) => drawn(v as NetVessel)) };
 }
@@ -52,4 +52,15 @@ test('free play: no station name stands on a vessel line, at every screen, level
   }
   assert.ok(judged > 200, `${judged} names judged`);
   assert.deepEqual(on, []);
+});
+
+test('a label is marked bare (its name alone, the lead, in the full ink) exactly when it has no reading: organs and the hepatic artery always, every name with the numbers off', () => {
+  const { ctl } = freePlay('mac', 'all', 1, BASE, true, true);
+  const st = ctl.out.filter((d) => d.kind === 'station' && !d.ghost);
+  assert.ok(st.some((d) => d.id === 'HA' && d.bare), 'the hepatic artery is its name alone');
+  assert.ok(st.some((d) => d.id.startsWith('organ:') && d.bare), 'an organ is its name alone');
+  const numbered = st.filter((d) => !d.id.startsWith('organ:') && d.id !== 'HA' && !d.geo);
+  assert.ok(numbered.length > 5 && numbered.every((d) => !d.bare && d.value !== ''), 'a station with a reading is not bare');
+  const off = freePlay('mac', 'all', 1, BASE, false).ctl.out.filter((d) => d.kind === 'station' && !d.ghost);
+  assert.ok(off.length > 5 && off.every((d) => d.bare), 'with the numbers off every name is bare');
 });

@@ -120,12 +120,10 @@ export function spotOffsets(name: string, anchor2d: readonly [number, number], t
 }
 export { OFF_NEAR };
 
-/** The organs whose name steps beside them when every spot on them touches a vessel (Mohammad's pick 4 Dec, "Step beside the heart"). */
-export const STEPS_BESIDE: ReadonlySet<string> = new Set(['heart']);
-/** An organ's box on the canvas now (its silhouette's rings together), for a name that may step beside it; null for an organ with no silhouette or none on screen. */
+/** An organ's box on the canvas now (its silhouette's rings together), for its name to step beside it when every spot on it touches a vessel; null for an organ with no silhouette or none on screen.
+ *  Every organ (Mohammad's pick 4 Dec, "Step beside the heart", made the rule for every organ by the root-cause audit of 5 Dec 2026: the heart's name stepped beside, every other organ's hid). */
 export function organBox(name: string, sil: Silhouettes): Box | null {
   const id = organOfName(name);
-  if (!STEPS_BESIDE.has(famOf(id))) return null;
   const bs = sil.bounds.get(id) ?? [];
   const b: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const q of bs) { b.x0 = Math.min(b.x0, q.x0); b.y0 = Math.min(b.y0, q.y0); b.x1 = Math.max(b.x1, q.x1); b.y1 = Math.max(b.y1, q.y1); }

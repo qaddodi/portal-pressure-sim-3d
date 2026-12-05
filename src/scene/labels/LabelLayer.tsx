@@ -393,6 +393,8 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
       const cut = word.lastIndexOf('\n');
       r.name.textContent = cut < 0 ? word : word.slice(cut + 1);   // (an empty name takes no room: labels.css `.lb-name:empty`)
       if (cut < 0) r.name.removeAttribute('data-above'); else r.name.setAttribute('data-above', word.slice(0, cut));
+      // (a name with no reading is the label's lead: full ink, as a reading is; one rule for every such name, labels.css [data-bare]; root-cause audit 5 Dec 2026)
+      if (d.bare) el.setAttribute('data-bare', ''); else el.removeAttribute('data-bare');
       el.dataset.form = word ? '0' : '2';   // ('2' is the number alone, whatever index the form has: the solver's third form is the full name with its reading bare, whose gap was zeroed here: "Left portal vein22.4", capture 572259fd)
       if (d.rev) el.setAttribute('data-rev', ''); else el.removeAttribute('data-rev');
       el.style.setProperty('--b', `${px(baselineAt(d.h, d.pad.y, nameAbove(linesOf(word), useUi.getState().vp)))}px`);

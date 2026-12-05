@@ -116,8 +116,6 @@ export function lookVars(look: string, vp: Vp): Record<string, string> {
   return {
     '--lb-halo': t['label-halo'], '--lb-leader': t['leader'], '--lb-rev': t['flow-reversed'], '--lb-ring-fill': t['stage-bg'],
     '--lb-name': t['text-2'], '--lb-val': t['text'], '--lb-alert': t['danger'], '--lb-accent': t['accent-ink'],
-    // (a stent's own label says its name and size in the full text ink: the second ink read grey on the grey liver, capture 94f3447 S8, TIPS Doppler 8, Mac)
-    '--lb-geo-name': t['text'],
     // (on a phone the organ captions step back in ink, so they and the names share the 12 px floor: looks review L8)
     '--lb-organ': vp.w <= LS.ORGAN_PHONE.maxWidth ? `color-mix(in srgb, ${t['text-3']} ${LS.ORGAN_PHONE.mixPercent}%, ${t['stage-bg']})` : t['text-3'],
   };

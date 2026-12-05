@@ -59,7 +59,9 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .lb-gl { display: flex; align-items: baseline; white-space: nowrap; }
 .lb-gl::before { content: ""; align-self: baseline; display: block; width: 0; height: var(--b, 0px); }
 .lb-gl > span { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
-.lb-gl .lb-g-name, .lb-gl .lb-g-unit { color: var(--lb-geo-name); }
+/* A label that is its name alone (an organ, the hepatic artery, a stent's own label, every name while the numbers are off) has no reading to lead it: the name is the lead and wears the full
+   ink, as a reading does. One rule (root-cause audit 5 Dec 2026): it began as the stent's alone (capture 94f3447 S8, the second ink read grey on the grey liver). */
+.lb[data-bare] .lb-name, .lb-gl .lb-g-name, .lb-gl .lb-g-unit { color: var(--lb-val); }
 .lb-gl .lb-g-val { color: var(--lb-val); }
 .lb[data-tint] .lb-val { color: var(--lb-vtint); }
 .lb[data-gate] .lb-name { font-weight: var(--lb-w-gate); }
