@@ -44,8 +44,8 @@
 .ir-v { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--ir-read) / 1.2 var(--font-ui); color: var(--text); }
 .ir-u { margin-left: var(--sp-1); font: 500 var(--ir-cap) / 1 var(--font-ui); color: var(--text-3); }
 .ir-w { margin-left: var(--sp-2); font: 600 var(--ir-cap) / 1 var(--font-ui); font-style: normal; }
-.ir-w[data-sev="ok"] { color: var(--ok-ink); }
-.ir-w[data-sev="caution"] { color: var(--caution-ink); }
+.ir-w[data-sev="ok"] { color: var(--text-3); font-weight: 400; }
+.ir-w[data-sev="caution"] { color: var(--text); font-weight: 600; }
 .ir-w[data-sev="danger"] { color: var(--danger-ink); }
 .ir-q { font: 500 var(--ir-label) / 1.25 var(--font-ui); color: var(--text-3); }
 /* (a vein that cannot be catheterized, Budd–Chiari: the reading says "Not measurable" in the small grey word, never a dash) */
@@ -76,7 +76,7 @@
 .ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--ir-read) var(--font-ui); }
 .ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ir-status { display: inline-flex; align-items: center; gap: calc(var(--sp-1) * 1.5); font: 500 var(--ir-cap) var(--font-ui); color: var(--text-2); white-space: nowrap; }
-.ir-status[data-sev="caution"] { color: var(--caution-ink); }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
+.ir-status[data-sev="caution"] { color: var(--text); font-weight: 600; }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
 .ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
 .ir-tips:not([data-sub="inside"]) .ir-lens { opacity: 0; pointer-events: none; }   /* (it colours the stent: no stent drawn, no switch; faded, never popped) */
 .ir-more { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: var(--r-control); background: none; color: var(--text-2); cursor: pointer; }

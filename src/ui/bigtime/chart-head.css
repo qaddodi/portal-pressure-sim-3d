@@ -38,9 +38,9 @@
 .ch-hero small { margin-left: -4px; color: var(--text-3); font-weight: 500; transition: opacity var(--d-small) var(--ease); }
 .ch-hero small[data-off] { opacity: 0; }
 .ch-word { font-weight: 600; }
-.ch-hero[data-sev="caution"] .ch-word { color: var(--caution-ink); }
+.ch-hero[data-sev="caution"] .ch-word { color: var(--text); font-weight: 600; }
 .ch-hero[data-sev="danger"] .ch-word { color: var(--danger-ink); }
-.ch-hero[data-sev="ok"] .ch-word { color: var(--ok-ink); }
+.ch-hero[data-sev="ok"] .ch-word { color: var(--text-3); font-weight: 400; }
 .ch-delta { min-height: 1.2em; min-width: min-content; color: var(--text-3); font-variant-numeric: tabular-nums; }
 /* (a change is ink for a rise and a fall, the arrow tells the way: colour roles round 2, I-08 4 Dec) */
 .ch-delta:is([data-dir="up"], [data-dir="down"]) { color: var(--text); }

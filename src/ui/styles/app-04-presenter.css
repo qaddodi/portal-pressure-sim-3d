@@ -215,7 +215,7 @@
 /* A filled pill rated as its tile is (data-rate: ok, mid, hi) is tinted in its tile bar's colour, the number a little deeper so it
    reads on both themes. */
 .pz-val.tone[data-rate] { color: color-mix(in srgb, var(--tone) 82%, var(--text)); }
-.pz-val.tone[data-rate="ok"] { color: var(--ok-ink); } .pz-val.tone[data-rate="mid"] { color: var(--caution-ink); } .pz-val.tone[data-rate="hi"] { color: var(--danger-ink); }   /* (a rated pill's number is its status ink, the one red, amber and green every tile, label and chart takes) */
+.pz-val.tone[data-rate="ok"] { color: var(--text); } .pz-val.tone[data-rate="mid"] { color: var(--text); } .pz-val.tone[data-rate="hi"] { color: var(--danger-ink); }   /* (a rated pill's number is its status ink, the one red, amber and green every tile, label and chart takes) */
 .pz-term { border-radius: var(--r-pill); font-weight: 600; white-space: nowrap; }
 /* A word that points at the figure ([portal vein](pv)) is not a pill: coloured text in its station's colour, no underline
    (Mohammad, 17 Oct: "Underline terms", then "Remove the underlining please"). Pills stay for numbers and view names; disease
@@ -300,8 +300,8 @@
 .pzt-vu small { font: 500 var(--s-cap) var(--font-ui); color: var(--text-3); white-space: nowrap; }
 .pzt-r { display: inline-flex; align-items: center; justify-content: center; gap: .45em; font: 600 var(--s-cap)/1.2 var(--font-ui); color: var(--text-2); }
 .pz-tile[data-rate="hi"] .pzt-v, .pz-tile .pzt-r[data-rate="hi"] { color: var(--danger-ink); }
-.pz-tile[data-rate="mid"] .pzt-v { color: var(--caution-ink); }
-.pz-tile .pzt-r[data-rate="mid"] { color: var(--caution-ink); }
+.pz-tile[data-rate="mid"] .pzt-v { color: var(--text); }
+.pz-tile .pzt-r[data-rate="mid"] { color: var(--text); font-weight: 600; }
 .pz-tile[data-rate="none"] .pzt-v { color: var(--text-3); }
 /* Tiles alone (no ladder), bigger; a tile's change from an earlier slide; the time-lapse counter. */
 .pz-data.tiles-only .pz-tiles { grid-template-columns: minmax(0, 1fr); }
@@ -462,7 +462,7 @@ html.thumb-ui :is(.pz-act, .pz-int-go) { align-self: stretch; }
 .pz-table tbody th .pz-kick { font-size: var(--s-cap); }
 .pz-table .tn { display: block; margin-top: .15em; font: 600 1em/1.2 var(--font-display); color: var(--text); }
 .pz-table td[data-rate="hi"] { color: var(--danger-ink); font-weight: 600; }
-.pz-table td[data-rate="mid"] { color: var(--caution-ink); font-weight: 600; }
+.pz-table td[data-rate="mid"] { color: var(--text); font-weight: 600; }
 .pz-table .asc { white-space: nowrap; color: var(--text-3); }
 .pz-table .asc b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .pz-table .asc b[data-rate="hi"] { color: var(--danger-ink); }

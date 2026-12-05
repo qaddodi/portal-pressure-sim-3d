@@ -63,7 +63,7 @@
 .readouts:not(.all) .u-x { display: none; }
 .readouts:not(.all) .metric .v { font-size: var(--t-val); }
 @container (max-width: 720px) { .readouts:not(.all) .metric .v { font-size: var(--t-name); } }
-.metric[data-sev="caution"] .val { color: var(--caution-ink); }
+.metric[data-sev="caution"] .val { color: var(--text); }
 .metric[data-sev="danger"] .val { color: var(--danger-ink); } .metric[data-sev="critical"] .val { color: var(--critical-ink); }
 .metric:is(.flash, .flash2) { position: relative; isolation: isolate; }
 /* (The flash is a tinted layer of its own fading by its opacity, under the words: no background is eased.) */

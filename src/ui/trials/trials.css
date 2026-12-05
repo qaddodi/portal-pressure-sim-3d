@@ -23,8 +23,8 @@
 .trials-fig > dd[data-quiet] { font-size: var(--trials-label); font-weight: 500; color: var(--text-3); }
 .trials-fig small { margin-left: var(--sp-1); font: 500 var(--trials-caption)/1 var(--ui); color: var(--text-3); }
 .trials-fig em { margin-left: var(--sp-2); font: 600 var(--trials-caption)/1 var(--ui); font-style: normal; }
-.trials-fig em[data-sev="ok"] { color: var(--ok-ink); }
-.trials-fig em[data-sev="caution"] { color: var(--caution-ink); }
+.trials-fig em[data-sev="ok"] { color: var(--text-3); font-weight: 400; }
+.trials-fig em[data-sev="caution"] { color: var(--text); font-weight: 600; }
 .trials-fig em[data-sev="danger"] { color: var(--danger-ink); }
 .trials-fig em[data-sev="critical"] { color: var(--critical-ink); }
 
@@ -65,7 +65,7 @@
 .trials-model-k { font: 600 var(--trials-caption)/1.3 var(--ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 .trials-model-v { font: 600 var(--trials-reading)/1.35 var(--ui); color: var(--text); }
 .trials-model-v > s { text-decoration: none; color: var(--text-3); }
-.trials-model-v > b[data-sev="caution"] { color: var(--caution-ink); }
+.trials-model-v > b[data-sev="caution"] { color: var(--text); }
 .trials-model-v > b[data-sev="danger"] { color: var(--danger-ink); }
 .trials-model-s { font: 400 var(--trials-caption)/1.4 var(--ui); color: var(--text-2); }
 .trials-bav { display: flex; flex-direction: column; gap: var(--sp-1); font: 400 var(--trials-caption)/1.45 var(--ui); color: var(--text-2); }

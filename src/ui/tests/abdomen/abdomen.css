@@ -91,7 +91,7 @@
 .ab-v { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--ab-read)/1.2 var(--ui); color: var(--text); }
 .ab-u { margin-left: var(--sp-1); font: 500 var(--ab-cap)/1 var(--ui); color: var(--text-3); }
 .ab-w { margin-left: var(--sp-2); font: 600 var(--ab-cap)/1 var(--ui); font-style: normal; transition: none; }
-.ab-w[data-sev="caution"] { color: var(--caution-ink); }
+.ab-w[data-sev="caution"] { color: var(--text); font-weight: 600; }
 .ab-w[data-sev="danger"] { color: var(--danger-ink); }
 
 /* ── 4 the settings: ruled rows, the name and its small line at the left, the control at the right ── */

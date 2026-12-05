@@ -376,17 +376,17 @@ html:root .lens-btn[data-plain]::before { display: none; }
   .cut-table td[data-label] { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); column-gap: 12px; }
   .cut-table td[data-label]::before { content: attr(data-label); font-size: var(--t-cap); font-weight: 600; line-height: 1.7; }
   .cut-table td.none { display: none; }
-  .cut-table td[data-sev="ok"]::before { color: var(--ok-ink); } .cut-table td[data-sev="caution"]::before { color: var(--caution-ink); }
+  .cut-table td[data-sev="ok"]::before { color: var(--text-3); font-weight: 400; } .cut-table td[data-sev="caution"]::before { color: var(--text); font-weight: 600; }
   .cut-table td[data-sev="danger"]::before { color: var(--danger-ink); } .cut-table td[data-sev="critical"]::before { color: var(--critical-ink); }
 }
-.cut-h[data-sev="ok"] { color: var(--ok-ink); } .cut-h[data-sev="caution"] { color: var(--caution-ink); } .cut-h[data-sev="danger"] { color: var(--danger-ink); } .cut-h[data-sev="critical"] { color: var(--critical-ink); }
+.cut-h[data-sev="ok"] { color: var(--text-3); font-weight: 400; } .cut-h[data-sev="caution"] { color: var(--text); font-weight: 600; } .cut-h[data-sev="danger"] { color: var(--danger-ink); } .cut-h[data-sev="critical"] { color: var(--critical-ink); }
 .metric .s { display: flex; align-items: center; gap: 4px; font-size: var(--t-cap); color: var(--text-3); white-space: nowrap; overflow: hidden; line-height: 1.35; }
 .metric .status { overflow: hidden; text-overflow: ellipsis; }
 .status { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
 .metric[data-sev="ok"] { --sev: var(--ok); } .metric[data-sev="caution"] { --sev: var(--caution); }
 .metric[data-sev="danger"] { --sev: var(--danger); } .metric[data-sev="critical"] { --sev: var(--critical); } .metric[data-sev="none"] { --sev: var(--border-strong); }
 .metric[data-sev="danger"] .status { color: var(--danger-ink); font-weight: 600; } .metric[data-sev="critical"] .status { color: var(--critical-ink); font-weight: 600; }   /* (a reading's text colour is its status ink, tokens.css: one red for the tile, the play bar and the chart) */
-.metric[data-sev="caution"] .status { color: var(--caution-ink); }
+.metric[data-sev="caution"] .status { color: var(--text); font-weight: 600; }
 .metric[data-sev="ok"] .rb-fill { opacity: .55; }
 .metric.hidden-val .v { color: var(--text-3); }
 /* A reading not in yet (before the first frame) is blank, never a dash with a unit after it. */

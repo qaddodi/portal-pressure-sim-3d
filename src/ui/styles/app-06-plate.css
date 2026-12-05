@@ -258,7 +258,7 @@
 .pt-num { font-size: var(--fs-28); font-weight: 600; letter-spacing: var(--ls-tight); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .pt-v small { font-size: var(--t-cap); color: var(--text-3); font-weight: 500; }
 .pt-sev { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); }
-.pt-sev[data-sev="caution"] { color: var(--caution-ink); }
+.pt-sev[data-sev="caution"] { color: var(--text); font-weight: 600; }
 .pt-sev[data-sev="danger"] { color: var(--danger-ink); }
 .pt-box canvas { touch-action: pan-y; cursor: crosshair; }
 /* (.ac-toggle and .ac-btn are --hit tall themselves, no ring: 3 Dec review 06 F2, 4 Dec UI review K-02) */

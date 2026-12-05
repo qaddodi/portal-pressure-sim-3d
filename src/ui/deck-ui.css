@@ -393,7 +393,7 @@ body[data-card-zoom] .pz-lens-cone g { opacity: 0; transition-timing-function: v
 .pz-tabname:has(~ .pz-sitetab:not([data-rail])) { display: none; }
 .pz-shade.stack .pz-tabname:has(~ .pz-sitetab[data-rail]) { display: none; }
 /* The summary table's legend arrows wear the colour their cells do (TableCard withArrows `rated`): one arrow past normal amber, two past the red cut-off red; below and level stay quiet. */
-.pz-table .pz-foot .pz-lg[data-rate="mid"] { color: var(--caution-ink); }
+.pz-table .pz-foot .pz-lg[data-rate="mid"] { color: var(--text); font-weight: 600; }
 .pz-table .pz-foot .pz-lg[data-rate="hi"] { color: var(--danger-ink); }
 
 /* ═══ A phone held sideways (Mohammad, 23 Nov 2026: "yes, good. let's do it", docs/approved/landscape-phone.md) ═══

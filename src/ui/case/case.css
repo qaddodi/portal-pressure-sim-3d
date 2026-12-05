@@ -89,7 +89,7 @@
 .cs-title { margin: 3px 0 0; font: 600 var(--t-val) / 1.2 var(--display); letter-spacing: var(--ls-tight); color: var(--text); }
 .cs-card[data-tone="danger"] :is(.cs-kick, .cs-title) { color: var(--danger-ink); }
 .cs-card[data-tone="change"] .cs-kick { color: var(--text); }
-.cs-card[data-tone="ok"] :is(.cs-kick, .cs-title) { color: var(--ok-ink); }
+.cs-card[data-tone="ok"] :is(.cs-kick, .cs-title) { color: var(--text); }
 .cs-sub { margin: 3px 0 0; font: 400 var(--t-body) / 1.4 var(--ui); color: var(--text-2); }
 .cs-sub b { font-weight: 600; color: var(--text); margin-right: 4px; }
 /* (the moment's own words, History's: the same lines and numbers, sized for the card) */
@@ -110,8 +110,8 @@
 .cs-row { display: grid; grid-template-columns: 4.6em auto 1fr; align-items: baseline; gap: var(--sp-3); padding: 6px 0; border-bottom: 1px solid var(--hairline); font: 500 var(--t-body) / 1.3 var(--ui); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .cs-row b { font-weight: 600; color: var(--text); }
 .cs-rr { justify-self: end; text-align: right; font: 500 var(--t-cap) / 1.3 var(--ui); color: var(--text-3); }
-.cs-rr[data-sev="ok"] { color: var(--ok-ink); }
-.cs-rr[data-sev="caution"] { color: var(--caution-ink); }
+.cs-rr[data-sev="ok"] { color: var(--text-3); font-weight: 400; }
+.cs-rr[data-sev="caution"] { color: var(--text); font-weight: 600; }
 .cs-rr[data-sev="danger"] { color: var(--danger-ink); }
 /* (the foot: the next stop named in full, then Continue, which says only Continue; Back to this view eases in beside it) */
 .cs-foot { margin-top: var(--sp-4); }
