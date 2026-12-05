@@ -58,25 +58,35 @@ test('migration: params saved with a piece key load under the vein (the larger v
   assert.equal(migratePieceKeys(same), same);
 });
 
-test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces (12.0 mm to 8.1 and under 9), and its clot runs the whole vein across both pieces with no step', async () => {
+test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces by its share (the drawn width times sqrt(1 - 0.9 x 0.66), give or take the tube\'s distension), and its clot runs the whole vein across both pieces with no step', async () => {
   const st = await presetState('healthy');
   const p: J = structuredClone(st.params);
   sliderOf('PV_TRUNK_1', 'thrombus').set(p, 0.66);
   assert.equal(p.thrombus.PV_TRUNK, 0.66);
   assert.equal(p.thrombus.PV_TRUNK_1, undefined);
-  const out: J[] = [];
-  const core = createCore((m: never) => out.push(m));
-  await core.handle({ type: 'init' });
-  await core.handle({ type: 'run', running: false });
-  await core.handle({ type: 'preset', id: 'healthy', reqId: 1 });
-  await core.handle({ type: 'setParams', params: p, settle: true });
-  core.dispose();
-  const frame = out.filter((m) => m.type === 'frame').pop() as J;
+  const settled = async (params: J): Promise<J> => {
+    const out: J[] = [];
+    const core = createCore((m: never) => out.push(m));
+    await core.handle({ type: 'init' });
+    await core.handle({ type: 'run', running: false });
+    await core.handle({ type: 'preset', id: 'healthy', reqId: 1 });
+    await core.handle({ type: 'setParams', params, settle: true });
+    core.dispose();
+    return out.filter((m) => m.type === 'frame').pop() as J;
+  };
+  const frame = await settled(p), open = await settled(st.params);
   const { EDGES } = await import('../src/engine/hales/portal/topology.js');
-  const D = (id: string) => frame.D[(EDGES as J[]).findIndex((e) => e.id === id)];
-  assert.ok(Math.abs(D('PV_TRUNK') - 8.1) < 0.05, `PV_TRUNK ${D('PV_TRUNK')}`);
-  // (the clot narrows every piece by the same factor, but the piece before the coronary vein's mouth is upstream of the clot's low pressure and its tube distends more, 8.6 mm at 18.4 mmHg: the engine's own physiology since the junction table, 4f4e49f)
-  assert.ok(D('PV_TRUNK_1') < 9 && D('PV_TRUNK_1') >= D('PV_TRUNK') - 0.05, `PV_TRUNK_1 ${D('PV_TRUNK_1')}`);
+  const at = (f: J, id: string) => f.D[(EDGES as J[]).findIndex((e) => e.id === id)] as number;
+  const D = (id: string) => at(frame, id);
+  // The clot narrows each piece's drawn width by its share, sqrt(1 - 0.9 x 0.66) = 0.636 of the open vein, and the tube distends with the pressure the clot leaves behind it,
+  // so the ratio is held to that share within the distension (it read 0.675 with the ring-law clot, 0.650 since engine d08b71d's wall clot: 5 Dec 2026, not a pinned millimetre,
+  // which the engine's physiology moves). The piece before the coronary vein's mouth sits upstream of the clot and distends at least as much.
+  const share = Math.sqrt(1 - 0.9 * 0.66);
+  for (const id of ['PV_TRUNK', 'PV_TRUNK_1']) {
+    const r = D(id) / at(open, id);
+    assert.ok(r > share * 0.97 && r < share * 1.12, `${id}: ${D(id).toFixed(2)} mm of ${at(open, id).toFixed(2)} open, ratio ${r.toFixed(3)}, the share is ${share.toFixed(3)}`);
+  }
+  assert.ok(D('PV_TRUNK_1') >= D('PV_TRUNK') - 0.05, `PV_TRUNK_1 ${D('PV_TRUNK_1')} distends at least as the trunk's ${D('PV_TRUNK')}`);
   const h = drawnHost('PV_TRUNK')!, sw = swellsOf(h, frame.D), us = clotUniforms(h, 0.66, sw.cava ?? 1, 'PV_TRUNK');
   assert.equal(us.length, h.pieces.length, 'every piece of the vein carries the clot');
   // the clot's span across all the pieces is 2D's clotSpan(0.66) of the whole vein: share f runs 0 at 0.2548 and 1 at 0.7452 of the vein (plan 26)
