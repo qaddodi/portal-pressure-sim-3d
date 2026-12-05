@@ -2,15 +2,20 @@
 // the cover's bar cannot move through. The numbers below are work counts, not clock readings (a clock on a shared runner judges nothing), plus one generous wall-time ceiling that only an order-of-magnitude regression reaches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { performance } from 'node:perf_hooks';
 import { CelScene } from '../src/scene/scene.ts';
 import { touchWork } from '../src/scene/lobule/weld-nodes.ts';
+import { steady, timeOf } from './timing.ts';
 
 test('the scene\'s constructor measures the Lobule\'s junctions with boxes, not against every segment (work budget)', () => {
-  touchWork.segments = 0;
-  const t0 = performance.now(), s = new CelScene(), ms = performance.now() - t0;
-  const segments = touchWork.segments;
-  s.dispose?.();
+  // (a constructor over its ceiling is timed again, fresh, before the test fails: tests/timing.ts)
+  const { ms, segments } = steady(() => {
+    touchWork.segments = 0;
+    let s: CelScene | undefined;
+    const ms = timeOf(() => { s = new CelScene(); });
+    const segments = touchWork.segments;
+    s?.dispose?.();
+    return { ms, segments };
+  }, (r) => r.ms < 6000, (r) => r.ms);
   // the plain loop did ~12 million segment distances a pass, three passes; the boxed one does a thousand or two
   assert.ok(segments < 20_000, `${segments} segment distances in the constructor (the plain loop: tens of millions)`);
   // (a ceiling for the whole constructor, about four times what a laptop takes cold: it fails on a loop that went quadratic again, never on a slow runner)

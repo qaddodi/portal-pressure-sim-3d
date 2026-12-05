@@ -7,6 +7,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 import type { LobuleModel } from '../src/scene/lobule/model.ts';
+import { timeOf } from './timing.ts';
 
 const model = (o: Partial<LobuleModel> = {}): LobuleModel => ({
   zone: { pre: 1, sin: 1, post: 1 }, Qs: { pre: 18, sin: 9, post: 18 }, Q0: { pre: 18, sin: 9, post: 18 }, oxy: [0.85, 0.85, 0.75], P1: 11, P2: 8, P3: 5, P4: 4, flow: 1, portal: 1, art: 1, rev: { pre: false, sin: false, post: false },
@@ -28,7 +29,7 @@ test('an eased patient change builds the tiles once, and no frame of it takes mo
   const times: number[] = []; let t = 1000;
   for (let i = 0; i < 400; i++) {
     t += 16; flat.update(t);
-    const t0 = performance.now(); l3.update(true, 0, t, 1, true); times.push(performance.now() - t0);
+    times.push(timeOf(() => l3.update(true, 0, t, 1, true)));
   }
   assert.equal(gens.n, 1, 'one build for the whole ease, not one per step');
   assert.ok(l3.paints - before <= 1, `the plate is painted once (${l3.paints - before})`);

@@ -27,3 +27,15 @@ export function stepTimes(step: () => boolean): number[] {
 export function timeOf(fn: () => void): number {
   const t = performance.now(); fn(); return performance.now() - t;
 }
+
+/** `steady` for a measurement that awaits. */
+export async function steadyAsync<T>(measure: () => Promise<T>, ok: (t: T) => boolean, score: (t: T) => number, tries = 3): Promise<T> {
+  let best: T | undefined, bestScore = Infinity;
+  for (let i = 0; i < tries; i++) {
+    const t = await measure();
+    if (ok(t)) return t;
+    const s = score(t);
+    if (s < bestScore) { best = t; bestScore = s; }
+  }
+  return best as T;
+}
