@@ -4,9 +4,14 @@
 import type { CSSProperties } from 'react';
 import { ADV_CONTROLS, type AdvSlider } from '../settings/advanced.generated.ts';
 
-const BY_KEY: ReadonlyMap<string, readonly [number, number]> = new Map(
-  Object.values(ADV_CONTROLS).flatMap((c) => (c.type === 'slider' && (c as AdvSlider).normal ? [[(c as AdvSlider).path.join('.'), (c as AdvSlider).normal!] as const] : [])),
-);
+/** Normal ranges of settings the Advanced controls do not carry, each the owner's word. Contractility is a multiple of normal (1 = normal, the card's 0.15 to 1.6), so its band is
+ *  the same ±15% as the arteriolar tones (Mohammad, 5 Dec 2026: "add a Contractility normal band of 0.85 to 1.15"). */
+export const OWN_NORMAL: Readonly<Record<string, readonly [number, number]>> = { contractility: [0.85, 1.15] };
+
+const BY_KEY: ReadonlyMap<string, readonly [number, number]> = new Map([
+  ...Object.values(ADV_CONTROLS).flatMap((c) => (c.type === 'slider' && (c as AdvSlider).normal ? [[(c as AdvSlider).path.join('.'), (c as AdvSlider).normal!] as const] : [])),
+  ...Object.entries(OWN_NORMAL),
+]);
 
 /** The normal range of the model setting at `key` (a dotted path, or a top-level key), or null where the table has none. */
 export const normalOf = (key: string | null | undefined): readonly [number, number] | null => (key ? BY_KEY.get(key) ?? null : null);

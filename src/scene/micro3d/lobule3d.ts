@@ -1149,11 +1149,12 @@ export class Lobule3D {
     // (no window: node, where a desktop's size stands in)
     const vw = typeof innerWidth === 'number' ? innerWidth : 1280, vh = typeof innerHeight === 'number' ? innerHeight : 800;
     const cap = aheadCap(isPhone(deviceClass(vw, vh)), typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory);
-    // (what the strands on screen wear decides whether a stain needs its own strands when it is asked for: one kept without them, once they wear another stain, is painted again with them)
-    const strandsFor = (x: StainKind): boolean => !(this.strNow && this.strLook === look && this.strandStain === x);
-    const want = stainsAhead(g.stain, cap).find((x) => { const k = aheadKey(base, g.zones, x, x); return !this.ahead.has(k) || (strandsFor(x) && !this.ahead.hasStrands(k)); });
+    // (every stain is painted ahead WITH its strands, whatever the strands on screen wear now: a picture kept is then right for any click. Mac ?perf at a6b0d498: the Trichrome was
+    //  kept without them while the strands wore its stain, the H&E switch then changed the strands, and the Trichrome click found a picture it could not use and waited 450 ms.
+    //  The strands are let go when a click does not need them, askPlate)
+    const want = stainsAhead(g.stain, cap).find((x) => !this.ahead.hasStrands(aheadKey(base, g.zones, x, x)));
     if (!want) return;
-    const strands = strandsFor(want), t0 = clock.now();
+    const strands = true, t0 = clock.now();
     this.aheadNow = want;
     const started = this.plates.prefetch({ look, s: quant(g.s), zones: g.zones, stain: want, strands, strandStain: want, skip: 2, cvR: DISC_R.cv, levels: true }, (bmp, extra?: PlateExtra) => {
       this.aheadNow = null;
@@ -1205,7 +1206,11 @@ export class Lobule3D {
           if (rd.times && !times) rd.times.close();
           rd.times = null;
           const ahead = [plate, ...(strands ? [strands] : []), ...(times ? [times] : [])];
-          rd.tex = { plate, strands, times, up: unseen || !this.group.visible ? null : sendAhead(ahead) };
+          const away = unseen || !this.group.visible;
+          rd.tex = { plate, strands, times, up: away ? null : sendAhead(ahead) };
+          // (laid unseen, the pictures still go up in bands, a few ms of every frame from the next one on, wherever the camera is (stepAway): left to the idle slot, which motion
+          //  parks, they were not sent by the first visit, and that first Lobule frame sent all of them whole: 59 ms on a Mac, Mac ?perf at a6b0d498, frame #551)
+          if (away) { this.awayUp?.dispose(); this.awayUp = sendAhead(ahead); }
         }
         if (rd.tex.up) { if (stepUpload(rd.tex.up)) return true; rd.tex.up = null; }
         if (rd.tex.times) { this.strTimes = rd.tex.times; rd.tex.times = null; this.syncColl(); }
@@ -1251,6 +1256,15 @@ export class Lobule3D {
     this.scheduleAhead();
     return false;
   }
+  /** The upload of pictures laid while the Lobule was not drawn (stepPlates), stepped by `stepAway` every frame; null when there is none. */
+  private awayUp: { step(): boolean; dispose(): void } | null = null;
+  /** One frame's share of that upload, wherever the camera is (parts/frame.ts calls it each frame the micro parts are live). True while more is to send. */
+  stepAway(): boolean {
+    if (!this.awayUp) return false;
+    if (stepUpload(this.awayUp)) return true;
+    this.awayUp = null;
+    return false;
+  }
   /** The lobule is out of sight: once it has been for LOBULE_RELEASE_MS its rasters are let go (GFX-04). Idle timers hold no frames, so a view left standing still releases too. */
   private awayFromView(): void {
     if (this.awayTimer || !this.plates.available) return;
@@ -1264,6 +1278,7 @@ export class Lobule3D {
     this.askedKey = '';
     // (the stains painted ahead go with the rest: about 50 MB each held)
     this.ahead.clear(); if (this.aheadTimer !== null) { clock.cancel(this.aheadTimer); this.aheadTimer = null; }
+    this.awayUp?.dispose(); this.awayUp = null;
     const rd = this.plateReady;
     // (a plate still being sent ahead: its textures, never shown, go with it)
     if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
@@ -1710,6 +1725,7 @@ export class Lobule3D {
     setStainWaiting(null);
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
+    this.awayUp?.dispose(); this.awayUp = null;
     this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);
     this.ahead.clear(); if (this.aheadTimer !== null) clock.cancel(this.aheadTimer);

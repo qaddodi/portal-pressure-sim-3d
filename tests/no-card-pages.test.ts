@@ -102,6 +102,6 @@ test('laying the cut on twice changes nothing, a key that names no slide is an e
   const d = (await loadSource('variceal-bleed')) as CopiedDeck;
   assert.deepEqual(amendSplitPages(d).slides.map((s) => s.id), d.slides.map((s) => s.id));
   assert.throws(() => amendSplitPages(d, { 'variceal-bleed/nope': 2 }), /no such slide/);
-  assert.equal(splitExtra('variceal-bleed'), 2);   // (path, path2: bridge folded back 3 Dec 2026)
-  assert.equal(splitExtra('gastric-varices'), 3);   // (brto 1, summary 2)
+  assert.equal(splitExtra('variceal-bleed'), 3);   // (path, path2, summary: bridge folded back 3 Dec 2026, the summary cut 5 Dec)
+  assert.equal(splitExtra('gastric-varices'), 4);   // (brto 1, summary 3: each part shows the rows it reads against, tests/table-parts.test.ts)
 });

@@ -4,7 +4,7 @@
 // Node only: a fake worker client and a fake page canvas (so the page's own painters WOULD run, and be slow, if they were called).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { performance } from 'node:perf_hooks';
+import { timeOf } from './timing.ts';
 
 const { CelScene } = await import('../src/scene/scene.ts');
 const { PLATE_PX } = await import('../src/scene/lobule/plate.ts');
@@ -33,7 +33,7 @@ test('with a plate worker the priming never paints the Lobule on the page, stand
   let resumed = 0;
   s.buildMicroIdle = () => { resumed++; };   // (the slot is driven by hand)
   let longest = 0, guard = 0, parked = false;
-  while (!parked && guard++ < 200000) { const t0 = performance.now(); parked = s.microStep(); longest = Math.max(longest, performance.now() - t0); }
+  while (!parked && guard++ < 200000) longest = Math.max(longest, timeOf(() => { parked = s.microStep(); }));
   assert.ok(parked, 'the priming stood down');
   assert.equal(s.microPrimedNow, false, 'not primed without the first plate');
   assert.equal(lob.paints, 0, 'nothing was painted on the page');

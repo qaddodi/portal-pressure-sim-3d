@@ -4,6 +4,7 @@
 // (the HVPG alone). Pure layout lifted from talk-trace.js (milePlaces, wrapName, visitsOf, visitUnits, daysOf, spanWords, rxBars, keepClear, layoutTalk) and talk-chain.js (talkChain);
 // a word's width comes from the Inter advances (measure.ts), as 2D's glyph-measure does.
 import { measure } from '../measure.ts';
+import { tickStep } from '../axes.ts';
 import { traceWhen } from '../../tests/copied/trace-labels.copied.js';
 import { READING_COLOUR } from '../plot/reading-colours.generated.js';
 
@@ -172,7 +173,7 @@ export function layoutTalk({ pts, W, HT, fs, runs = [], gapName = 'PV − WHVP',
   const ty = B + fs + 10, r1 = ty + fs + 10, r2 = r1 + fs + 7;
   const rowDefs: [string, number][] = rows === 2 ? [['gap', r1], ['hv', r2]] : rows === 1 ? [['hv', r1]] : [];
   const Y = (v: number) => B - ((B - T) * clamp(v, 0, pMax)) / pMax;
-  const gStep = (B - T) / (pMax / 5) >= 1.5 * fs ? 5 : 10;
+  const gStep = tickStep((B - T) / pMax, [5, 10, 20, 25, 50]);   // (the one tick rule, axes.ts: every 5 mmHg where the labels keep TICK_PITCH_MIN apart)
   // The lines' names at the right end, top to bottom, never touching, held inside the plot whatever the values.
   const ends = n ? LINES.map(([k, a, c]) => ({ a, c: c as string, v: f1(pts[last]!.fp[k]), y: Y(pts[last]!.fp[k] || 0) })).sort((p, q) => p.y - q.y) : [];
   ends.forEach((e, k) => { if (k) e.y = Math.max(e.y, ends[k - 1]!.y + 1.25 * fs); });
@@ -213,7 +214,8 @@ export function layoutMiles({ pts, W, HT, fs, runs = [], tw = textW }: LayoutIn)
   const rowH = fs + 8, nameY = (r: number) => 4 + fs + (rows - 1 - r) * rowH, T0 = 4 + rows * rowH + Math.ceil(0.6 * fs);
   const T = T0 + bRows * (fs + 10) + 0.6 * fs + 6, B = HT - fs - 16;
   const gMax = Math.max(15, Math.ceil(Math.max(0, ...pts.map((p) => p.fp.hvpg || 0)) / 5) * 5), Y = (v: number) => B - ((B - T) * clamp(v, 0, gMax)) / gMax;
-  const ticks = Array.from({ length: gMax / 5 + 1 }, (_, k) => k * 5).filter((v, _k, a) => (B - T) / a.length >= 1.2 * fs || v % 10 === 0 || v === 5);
+  // (every 5 mmHg where the labels keep TICK_PITCH_MIN apart, else every 10 or more: the one tick rule, axes.ts; the cut-offs' lines at 5 and 10 are drawn either way, frame.ts)
+  const tStep = tickStep((B - T) / gMax, [5, 10, 20, 25, 50]), ticks = Array.from({ length: Math.floor(gMax / tStep) + 1 }, (_, k) => k * tStep);
   // (The time under the line: at each milestone and the last point, where it keeps clear of its neighbour.)
   const whenW = (p: TalkPoint) => tw(p.when || String(p.n), fs, 500), named = new Set<number>();
   const list = [...new Set([...mi, last])].filter((i) => i >= 0).sort((a, b) => a - b);

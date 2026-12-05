@@ -33,6 +33,18 @@ export const LITE_DPR = 1;
 const SOFTWARE_NAMES = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render|microsoft basic|warp\b|mesa offscreen|gdi generic/i;
 export const isSoftwareRenderer = (name: string | null | undefined): boolean => typeof name === 'string' && SOFTWARE_NAMES.test(name);
 
+/**
+ * What the boot does about lite (main.tsx). A capture page (`?capture`: the look board and the daily picture check) draws the full figure a person's GPU draws, glass blur and all,
+ * and nothing decides lite for it later either (`liteBy` 'person' stops Stage's FrameProbe): its pictures are of the app as it is seen, never of the software renderer's fallback
+ * (owner, 5 Dec 2026: "the BLUR is not showing in your snapshots"; the daily pictures on SwiftShader had no blur, no organ shade, no depth of field, at 1x).
+ *   'full'  the full figure, decided now ('person' so no probe overrules it)   'lite'  the device's fallback   null  leave it to the first frames (Stage)
+ */
+export function bootLite(o: { capture: boolean; software: boolean; liteBy: LiteBy }): 'full' | 'lite' | null {
+  if (o.liteBy !== null) return null;
+  if (o.capture) return 'full';
+  return o.software ? 'lite' : null;
+}
+
 /** The first frames of the first figure: when the first five average over this many ms, the machine cannot keep up and the device picks lite (a laptop with a GPU draws these in 16 to 40 ms). */
 export const SLOW_FIRST_MS = 250;
 /** Five frames, timed from the one before each (so the first frame is the starting line). */

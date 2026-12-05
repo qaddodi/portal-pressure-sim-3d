@@ -14,6 +14,7 @@ import { stepOf } from '../src/decks/hp/numbers.ts';
 import { pendingRows } from '../src/ui/talk/table-rows.ts';
 import { tableModel } from '../src/ui/talk/table-model.ts';
 import { NOT_STATE, STATE_KEYS, ownStepOf } from '../src/ui/talk/table-own.ts';
+import { partBaseOf } from '../src/decks/overlay.ts';
 import { pastEdge } from '../src/ui/cards/table-words.ts';
 import type { Slide } from '../src/decks/schema.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
@@ -98,14 +99,15 @@ test('A-D6: a row wider than its box is found (a cell pushed past the table\'s e
 // A-D15: the finding line under a name is the approved look ("every case carries its finding line"). These tables have none yet (the words are Mohammad's to approve): the list only shrinks.
 const WITHOUT_FINDING: readonly string[] = [
   'albumin/summary', 'ascites/summary', 'budd-chiari/summary', 'carvedilol/summary', 'cause-treated/summary', 'circuit/summary', 'day/summary', 'encephalopathy/summary', 'hyperdynamic/summary', 'kidney/summary',
-  'landmark-trials/summary', 'landmark-trials/summary-2', 'masld/summary', 'meso-rex/summary', 'ncph/summary', 'next-bleed/summary', 'outflow/summary', 'pregnancy/summary', 'recompensation/summary', 'sites/summary',
-  'gastric-varices/summary', 'gastric-varices/summary-2', 'gastric-varices/summary-3', 'tips-candidacy/summary', 'ten-years/summary', 'tipping/summary', 'tips-complete/summary', 'two-inflows/summary', 'two-lesions/summary', 'variceal-bleed/summary', 'where-resistance/summary',
+  'landmark-trials/summary', 'masld/summary', 'meso-rex/summary', 'ncph/summary', 'next-bleed/summary', 'outflow/summary', 'pregnancy/summary', 'recompensation/summary', 'sites/summary',
+  'gastric-varices/summary', 'tips-candidacy/summary', 'ten-years/summary', 'tipping/summary', 'tips-complete/summary', 'two-inflows/summary', 'two-lesions/summary', 'variceal-bleed/summary', 'where-resistance/summary',
 ];
 test('A-D15: every comparison table has a finding line under each case, except the listed ones (which may only shrink)', () => {
   const lacking = tables.filter(({ s }) => {
     const notes = s.table!.of.map((sp) => (typeof sp === 'string' ? undefined : sp.note));
     return notes.some((n) => !n || (Array.isArray(n) && !n.length));
-  }).map((t) => t.name).sort();
+  // (a table cut into slides is one table: its parts are listed under the slide they were cut from, decks/overlay.ts partBaseOf)
+  }).map((t) => `${t.d.id}/${partBaseOf(t.d.id, t.s.id) ?? t.s.id}`).filter((n, i, a) => a.indexOf(n) === i).sort();
   const extra = lacking.filter((n) => !WITHOUT_FINDING.includes(n)), healed = WITHOUT_FINDING.filter((n) => !lacking.includes(n));
   assert.deepEqual(extra, [], 'a new table without finding lines');
   assert.deepEqual(healed, [], 'these tables now have their finding lines: take them off the list');

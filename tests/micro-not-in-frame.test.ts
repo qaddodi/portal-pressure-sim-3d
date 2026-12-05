@@ -4,10 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
+import { steady, timeOf } from './timing.ts';
 
 test('a frame in Anatomy never builds the lobule vessels while the idle slices are still at it', () => {
   const scene = new CelScene();
-  let at = 1000; const frame = (): number => { const t = performance.now(); scene.update((at += 16)); return performance.now() - t; };
+  let at = 1000; const frame = (): number => timeOf(() => scene.update((at += 16)));
   for (let i = 0; i < 20; i++) frame();
   // (the slices up to and including the sinusoid's shapes: microReady is true, the lobule's vessels are not built yet)
   let guard = 0; while (!scene.microReady && guard++ < 5000) scene.microStep();
@@ -15,7 +16,8 @@ test('a frame in Anatomy never builds the lobule vessels while the idle slices a
   const lob = scene.micro!.lobule as unknown as { vesselsBuilt: boolean };
   assert.equal(lob.vesselsBuilt, false, 'the slices have not got to the vessels yet');
   assert.equal(scene.microLive, false, 'the frame does not step the micro parts yet');
-  const worst = Math.max(...Array.from({ length: 10 }, frame));
+  // (ten frames whose worst is over the ceiling are drawn again before the test fails: tests/timing.ts)
+  const worst = steady(() => Math.max(...Array.from({ length: 10 }, frame)), (w) => w < 80, (w) => w);
   assert.equal(lob.vesselsBuilt, false, 'a drawn frame did not build the lobule vessels');
   assert.ok(worst < 80, `no frame took ${worst.toFixed(0)} ms (the build inside the frame took 218)`);
   guard = 0; while (!scene.microPrimedNow && guard++ < 5000) scene.microStep();

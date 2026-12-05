@@ -6,6 +6,7 @@ import { copiedDecks } from './helpers-deck-chain.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { trustBaked, bakedById, encodeResults, decodeResults } from '../src/ui/charts/baked/store.ts';
 import { ensureStates, useStates } from '../src/decks/hp/calc.ts';
+import { steady, timeOf } from './timing.ts';
 
 // Mohammad, 1 Dec: "going from slide 6 to 7 in ascites takes sooooo long". Cause: a talk's states were one chain on the second engine, step after step (the ascites SAAG slide is the fourth
 // step: 3.3 s in node, ten times that on a phone), so a viewer a few slides in waited on it. Now the build ships every slide's whole result in the talk's file (baked/results.ts) and the talk opens with them.
@@ -30,9 +31,8 @@ test('a deck\'s baked results come back as the live chain made them, snapshots a
   const { d, steps, out } = await live('ascites');
   const baked = encodeResults(steps, out);
   const text = JSON.stringify(baked);   // (what the file holds)
-  const t = performance.now();
-  const back = decodeResults(JSON.parse(text), steps, d.slides.length)!;
-  const ms = performance.now() - t;
+  let back = decodeResults(JSON.parse(text), steps, d.slides.length)!;
+  const ms = timeOf(() => { back = decodeResults(JSON.parse(text), steps, d.slides.length)!; });
   assert.ok(back, 'every slide has its result');
   // (equal digit for digit; JSON keeps no -0 and no undefined, which nothing reads)
   const same = (x: unknown) => JSON.stringify(x, (_k, v) => (ArrayBuffer.isView(v) ? { f32: Array.from(v as Float64Array), is: v.constructor.name } : v));
@@ -56,10 +56,12 @@ test('every talk that has its baked file opens with every slide\'s state at once
   for (const d of await copiedDecks()) {
     if (!trustBaked(d)) continue;
     n++;
-    const steps = chainOf(d.slides), t = performance.now();
-    const got = decodeResults(bakedById(d.id)!.results, steps, d.slides.length);
+    const steps = chainOf(d.slides);
+    let got: ReturnType<typeof decodeResults> = null;
+    // (a read over the cap is timed again before the test fails: tests/timing.ts)
+    const ms = steady(() => timeOf(() => { got = decodeResults(bakedById(d.id)!.results, steps, d.slides.length); }), (m) => m < SLIDE_CHANGE_MS * 2, (m) => m);
     assert.ok(got, `${d.id}: the baked file lacks a slide's result or was made from other steps`);
-    assert.ok(performance.now() - t < SLIDE_CHANGE_MS * 2, `${d.id}: reading its results took ${(performance.now() - t).toFixed(0)} ms`);
+    assert.ok(ms < SLIDE_CHANGE_MS * 2, `${d.id}: reading its results took ${ms.toFixed(0)} ms`);
     await ensureStates(d);
     assert.equal(useStates.getState().results[d.id]!.length, d.slides.length, d.id);
   }

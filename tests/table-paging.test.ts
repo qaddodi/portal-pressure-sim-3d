@@ -72,11 +72,11 @@ test('every table of every deck: its rows are all in the model, a table cut over
 
 test('the card code shows a slide\'s window of the whole table\'s grid, and no card says "n of N" for a table', () => {
   const table = src('src/ui/cards/TableCard.tsx'), vis = src('src/ui/cards/VisualCard.tsx');
-  assert.match(table, /const shown = win \? model\.rows\.slice\(win\[0\], win\[1\]\) : model\.rows;/);
+  assert.match(table, /const shown = shownRows\(spec, model\.rows\);/, 'the rows a slide shows come from the one helper the lecture export reads too');
   assert.match(table, /chars = useMemo\(\(\) => model\.cols\.map\(\(c, j\) => colChars\(model\.rows\.map\(\(r\) => r\.cells\[j\]\)\)\)/, 'the grid is read from every row');
   assert.match(table, /const longest = useMemo\(\(\) => longestWord\(model\.rows\.map/);
   assert.match(table, /waveMaxH\(model\.rows\.length\)/);
-  assert.match(table, /\{shown\.map\(\(r, k\) => \{/);
+  assert.match(table, /\{shown\.map\(\(\{ r, n \}\) => \{/);
   assert.match(table, /<p className="pz-foot dk-tfoot">\{withArrows\(model\.legend/, 'the legend stands under every slide');
   assert.doesNotMatch(vis, /pageno|of \$\{pages\}/);
   assert.doesNotMatch(table, /pageSpan|pages > 1/);

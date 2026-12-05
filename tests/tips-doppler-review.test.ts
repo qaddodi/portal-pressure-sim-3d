@@ -41,7 +41,8 @@ test('the stenosed row of the summary table is compared with the patent stent: w
   assert.equal(stenosed!.cells[1]!.arrow < 0 && stenosed!.cells[1]!.eff, 'bad', 'the portal vein velocity is lower than the patent stent: worse');
   assert.match(stenosed!.vs, /vs patent TIPS/i);
   assert.equal(stenosed!.cells[2]!.kind, 'wave');
-  assert.match(m.legend, /pressures in mmHg, portal vein velocity in cm\/s/, 'the legend gives the velocity column its own unit');
+  // (each column's unit stands under its head, his pick 5 Dec: the velocity column its own)
+  assert.deepEqual(m.cols.filter((c) => c.k !== 'wave').map((c) => [c.k, c.unit]), [['ppg', 'mmHg'], ['pvVel', 'cm/s']], 'the velocity column gives its own unit');
 });
 
 test('the pressure-versus-stenosis curve runs the patent stent slide\'s own patient, so 0% is the 36 cm/s and 9.7 mmHg of slide 5', () => {

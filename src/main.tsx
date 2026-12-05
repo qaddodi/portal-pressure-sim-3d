@@ -21,6 +21,7 @@ import { applyLook, resolveLook } from './looks/looks.ts';
 import { lookGlide } from './looks/glide.ts';
 import { followDevice } from './looks/follow-device.ts';
 import { useSettings, applyGlass } from './state/settings.ts';
+import { bootLite } from './state/lite.ts';
 import { fontsReady } from './boot/fonts.ts';
 import { appStylesReady } from './boot/styles.ts';
 import { useEngine } from './engine/index.ts';
@@ -87,7 +88,11 @@ async function start() {
   if (!noGpu && !hasWebGL2()) { await styles; createRoot(document.getElementById('root')!).render(<StrictMode><NoWebGL /></StrictMode>); return; }
   // A software renderer (no GPU behind WebGL) takes the lite figure before anything is drawn; a person who has already chosen, either way, is never
   // overruled (state/lite.ts). Slow first frames decide later, in Stage.
-  if (!noGpu && useSettings.getState().liteBy === null && softwareRenderer()) useSettings.getState().setLite(true, 'device');
+  // A capture page (the look board, the daily pictures) is the full figure even there: its pictures are of the app as a person's GPU draws it (state/lite.ts bootLite).
+  const capturing = DEBUG && isPreview() && flagOn('capture');
+  const liteNow = noGpu ? null : bootLite({ capture: capturing, software: !capturing && softwareRenderer(), liteBy: useSettings.getState().liteBy });
+  if (liteNow === 'lite') useSettings.getState().setLite(true, 'device');
+  else if (liteNow === 'full') useSettings.setState({ liteBy: 'person' });
   // The scene is built a step per task while the worker computes the first patient and the fonts and the baked files arrive: no one task is the whole scene, so the cover's bar and the browser's input run between the steps.
   const sceneBuilt = buildSceneSliced(nextTask).then(wireScene);
   // (each wait is a startup span, `wait:<name>` until it settled: ?perf then says which of them held "engine ready" back)
