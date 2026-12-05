@@ -5,8 +5,9 @@
 // statically, the style sheets, the engine's worker, the fonts, the organ data), then the parts opened later (lazy chunks). Install is the first list only, file by
 // file, each asked again on a failed answer and skipped when already held, so an install cut short goes on from where it stopped and a worker that is active can
 // always start the app offline. The second list is filled once the page is quiet ('pps:fill', src/pwa/register.ts), and any of it asked for before then is kept as it is served.
-// A new build installs its cache, takes over, and drops the older ones except the newest of them (a tab still open on it keeps finding its own files). "Newest" is the
-// order the caches were made in (caches.keys() lists them so), never the order of their names: a name ends in a commit hash, and hashes do not sort by date.
+// A new build installs its cache, takes over, and drops the older ones, except the newest of them and every one an open tab still runs (a tab left open through three deploys keeps finding its own
+// files: on activate the worker asks each open tab its build, 'pps:build', src/pwa/register.ts; a tab that does not answer in time, one from before this question existed, keeps them all until it is closed).
+// "Newest" is the order the caches were made in (caches.keys() lists them so), never the order of their names: a name ends in a commit hash, and hashes do not sort by date.
 // The build pill (src/ui/shell/BuildPill.tsx) drops this copy's worker and caches to load the newest build at once. Pages (navigations) are network first
 // (a new build shows when online) and fall back to this build's page when offline, or when the network says nothing for 1.5 s and a copy is held (NAV_WAIT_MS: a bad signal does not keep a
 // phone on the splash; with no copy held the page waits for the network). The fill of the parts opened later is skipped on Save-Data or a 2g link (fetched on use and kept, as before).
@@ -113,11 +114,25 @@ const holdAll = async (list, must) => { const c = await caches.open(NAME); let i
 
 self.addEventListener('install', (e) => { e.waitUntil(holdAll(BOOT, true).then(() => self.skipWaiting())); });
 
+// The builds the open tabs of this scope run, each asked on its own port; null when a tab does not answer in time (one that predates the question: nothing is dropped on that guess).
+const ASK_MS = 1500;
+const runningBuilds = async () => {
+  let tabs;
+  try { tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); } catch { return null; }
+  const answers = await Promise.all(tabs.map((t) => new Promise((res) => {
+    const ch = new MessageChannel(), timer = setTimeout(() => res(null), ASK_MS);
+    ch.port1.onmessage = (m) => { clearTimeout(timer); ch.port1.close(); res(String(m.data)); };
+    try { t.postMessage('pps:build', [ch.port2]); } catch { clearTimeout(timer); ch.port1.close(); res(null); }
+  })));
+  return answers.includes(null) ? null : new Set(answers);
+};
+
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // keys() lists caches in the order they were made: the last of the older ones is the build before this (a tab still open on it); the rest go
+    // keys() lists caches in the order they were made: the last of the older ones is the build before this (a tab still open on it), and every build an open tab says it runs stays; the rest go
     const older = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== NAME);
-    await Promise.all(older.slice(0, -1).map((k) => caches.delete(k)));
+    const running = await runningBuilds();
+    await Promise.all(older.slice(0, -1).filter((k) => running && !running.has(k.slice(PREFIX.length))).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
