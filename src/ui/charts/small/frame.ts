@@ -16,7 +16,7 @@ export interface AllPatientsOut { frame: Frame; G: Geo }
 /** The chart for a card c.w px wide. ser: the four patients' series, or null for the frame alone (the numbers are still being worked out). foot: the small print under the chart. */
 export function allPatientsFrame(ser: Series | null, foot: readonly string[], c: ChartCtx): AllPatientsOut {
   const W = Math.max(200, Math.round(c.w));
-  const G = layout(W, ser, [...foot]);
+  const G = layout(W, ser, [...foot], ser ? (f) => keyNeed(ser, f, c) : null);
   const { f, r, X, Y, B, T, L, R, plotW, py } = G;
   const H = { host: 'curve', px: f };   // (the type the layout was made for is the base an em is in: 2D gl.setCtx({ px: G.f }))
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
@@ -106,3 +106,21 @@ function keyShapes(G: Geo, ser: Series, say: (l: Look, s: string, x: number, y: 
   }
 }
 const FMT_OF = (k: string) => fmtOf(k);
+/** What one key block's words take at type size f, px (keyShapes' places): `pitch`, the least step between the three value columns (the widest value and a gap,
+ *  never wider than the 2D layout's 4.1 f), and `w(step)`, the block's least width at a step: each reading's name, a gap and its "before" value left of the first
+ *  column's right edge (two steps from the block's right), and the patient's name beside its verdict. The layout stands two blocks a row only where each holds it. */
+function keyNeed(ser: Series, f: number, c: ChartCtx): { w: (pitch: number) => number; pitch: number } {
+  const H = { host: 'curve', px: f }, gap = 0.5 * f;
+  const wOf = (key: string, s: string, tone?: string) => { const l = look(c, H, key, {}, tone ? { c: tone } : {}); return measure(s, l.size ?? f, l.weight ?? 500); };
+  const valW = (k: string, v: number) => wOf(k === 'hvpg' ? 'time.key.text' : 'time.grid.text', FMT_OF(k)(v));
+  let widest = 0;
+  for (const p of ser) for (const k of KEYS) for (const m of [12, 24]) { const v = at(p, m, k); if (v != null) widest = Math.max(widest, valW(k, v)); }
+  const pitch = Math.min(4.1 * f, widest + 1.0 * f);
+  let named = 0, row = 0;
+  for (const p of ser) {
+    named = Math.max(named, 1.15 * f + wOf('time.key.text', p.name + (p.pace ? '*' : '')) + gap + wOf('time.key.text', verdictOf(p).text));
+    for (const k of KEYS) { const v = at(p, 0, k); if (v != null) row = Math.max(row, 1.15 * f + wOf('time.tk', LABEL_OF[k] ?? k) + gap + valW(k, v)); }
+  }
+  return { w: (step) => Math.max(named, row + 2 * step), pitch };
+}
+const LABEL_OF: Record<string, string> = { hvpg: 'HVPG', lsm: 'LSM', plt: 'Plt' };

@@ -130,16 +130,22 @@ const LO = 2, HI = 16;
 
 /** The geometry for a card W px wide (the height follows from it): the chart's frame and scales, the words on it, and the key. Units are px; f is the type size.
  *  ser: the series, or null (the frame alone). foot: the small print, a list of sentences, under the chart (a phone: under the key). */
-export function layout(W, ser, foot = []) {
+export function layout(W, ser, foot = [], need = null) {
   const phone = W < PHONE_W;
   const f = phone ? 12 : clamp(Math.round(W / 66 * 2) / 2, 12, 15.5), lh = 1.34 * f;
   const cap = 1.7 * f, foot_h = 2.1 * f, r = Math.max(3.5, 0.3 * f);
   const blockH = (phone ? 3.05 : 1.75) * f + 3 * lh;
+  // A phone's key stands two blocks side by side only where each block holds its words (`need(f)`: the reading names, the three columns of values a measured pitch
+  // apart, the name and its verdict, measured by the frame); else one block a row, full width (root-cause audit 5 Dec 2026: at 300 to 330 px "HVPG" stood on "17.8", 14 to 27 px).
+  // (the 2D step of 4.1 f where two blocks hold it; else the measured step; else one block a row at the 2D step)
+  const kn = phone && need ? need(f) : null, half = (W - 1.0 * f) / 2, wide = 4.1 * f;
+  const pitch = !kn || half >= kn.w(wide) || half < kn.w(kn.pitch) ? wide : kn.pitch;
+  const kcols = kn && half < kn.w(pitch) ? 1 : 2, krows = Math.ceil(4 / kcols);
   let plotW, chartH, H, note;
   const noteLines = (px) => foot.flatMap((t) => wrap(t, px, f)), nlh = 1.3 * f;
   if (phone) {
     plotW = W; chartH = clamp(Math.round(0.74 * W), 230, 310);
-    const lines = noteLines(W - 0.4 * f), y0 = chartH + 1.0 * f + 2 * blockH + 0.9 * f + 0.5 * f;
+    const lines = noteLines(W - 0.4 * f), y0 = chartH + 1.0 * f + krows * blockH + (krows - 1) * 0.9 * f + 0.5 * f;
     note = { x: 0.2 * f, y: y0, lines, lh: nlh };
     H = Math.round(y0 + lines.length * nlh + 0.3 * f);
   } else {
@@ -171,8 +177,8 @@ export function layout(W, ser, foot = []) {
   const head = (colR, y) => ({ y, colR, texts: phone ? ['Before', '1 yr', '2 yr'] : ['Before', '1 year', '2 years'] });
   const mk = (p, x, y, w, colR) => ({ p, x, y, w, colR, nameY: y + 0.8 * f, headY: y + 2.3 * f, rows: KEYS.map((k, j) => ({ k, label: LABEL[k], y: y + (phone ? 3.05 : 1.75) * f + (j + 0.5) * lh })) });
   if (phone) {
-    const bw = (W - 1.0 * f) / 2, y0 = chartH + 1.0 * f, colR = (x) => [x + bw - 8.2 * f, x + bw - 4.1 * f, x + bw];
-    G.key = { head: null, blocks: order.map((p, i) => { const x = (i % 2) * (bw + 1.0 * f), y = y0 + Math.floor(i / 2) * (bh + 0.9 * f); return { ...mk(p, x, y, bw, colR(x)), head: head(colR(x), y + 2.3 * f) }; }) };
+    const bw = kcols === 2 ? (W - 1.0 * f) / 2 : W, y0 = chartH + 1.0 * f, colR = (x) => [x + bw - 2 * pitch, x + bw - pitch, x + bw];
+    G.key = { head: null, blocks: order.map((p, i) => { const x = (i % kcols) * (bw + 1.0 * f), y = y0 + Math.floor(i / kcols) * (bh + 0.9 * f); return { ...mk(p, x, y, bw, colR(x)), head: head(colR(x), y + 2.3 * f) }; }) };
   } else {
     const x0 = plotW + 1.6 * f, bw = 17.4 * f, colR = [x0 + 9.2 * f, x0 + 13.3 * f, x0 + 17.4 * f];
     const bgap = Math.max(0.4 * f, (H - 0.4 * f - py - 4 * bh) / 3);

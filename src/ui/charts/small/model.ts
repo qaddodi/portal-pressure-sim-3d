@@ -38,7 +38,9 @@ export const fmtOf = M.fmtOf as (k: string) => (v: number) => string;
 export const dodge = M.dodge as <T extends { y: number }>(items: T[], gap: number, lo?: number, hi?: number) => (T & { ly: number })[];
 export const wrap = M.wrap as (text: string, px: number, f: number) => string[];
 /** The geometry for a card W px wide (2D layout()). ser null: the frame alone (no words, no key). */
-export const layout = M.layout as (W: number, ser: Series | null, foot?: string[]) => Geo;
+/** need: what one key block's words take at type size f, px (the frame measures them: its least width and the step between its value columns);
+ *  a phone's key stands two blocks a row only where each holds it. */
+export const layout = M.layout as (W: number, ser: Series | null, foot?: string[], need?: ((f: number) => { w: (pitch: number) => number; pitch: number }) | null) => Geo;
 
 /** smoothPath's path string flattened to a polyline [x0, y0, x1, y1, …]: each cubic cut into chords of about `step` px. */
 export function flatten(d: string, step = 3): number[] {

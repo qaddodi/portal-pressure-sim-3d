@@ -68,40 +68,10 @@ export function collisions(f: Frame): string[] {
   return out;
 }
 
-/** Collisions that are known and not yet fixed, by chart and words (`kind/specimen "a" "b"`). The list only shrinks: a collision fixed is taken off it (the test says so), a new one fails. */
-// Not yet fixed, all at the narrowest widths (a Mac card of 300 px, an iPhone SE sideways at 280) except the 3 px of the profile's unit and its top reading on the clot slide at 330:
-// the all-patients key's label column (small), the path chart's step names, the saag plane's two labels, the stent's markers and waist label, the flow-time head readings.
-const KNOWN_COLLISIONS: string[] = [
-  'path/first-visit "Repeat LSM" over "Model or"',
-  'path/first-visit "Repeat" over "Repeat LSM"',
-  'small/four "HVPG" over "11.2"',
-  'small/four "HVPG" over "12.6"',
-  'small/four "HVPG" over "14.9"',
-  'small/four "HVPG" over "17.8"',
-  'small/four "LSM" over "18.5"',
-  'small/four "LSM" over "21.0"',
-  'small/four "LSM" over "26.0"',
-  'small/four "LSM" over "34.0"',
-  'small/four "Plt" over "128"',
-  'small/four "Plt" over "142"',
-  'small/four "Plt" over "88"',
-  'small/four "Plt" over "96"',
-  'small/year "HVPG" over "11.2"',
-  'small/year "HVPG" over "12.6"',
-  'small/year "HVPG" over "14.9"',
-  'small/year "HVPG" over "17.8"',
-  'small/year "LSM" over "18.5"',
-  'small/year "LSM" over "21.0"',
-  'small/year "LSM" over "26.0"',
-  'small/year "LSM" over "34.0"',
-  'small/year "Plt" over "128"',
-  'small/year "Plt" over "142"',
-  'small/year "Plt" over "88"',
-  'small/year "Plt" over "96"',
-  'stent/trace-energy "1" over "2"',
-  'stent/trace-pressure "1" over "2"',
-  'stent/trace-velocity "1" over "2"',
-];
+/** Collisions that are known and not yet fixed, by chart and words (`kind/specimen "a" "b"`). The list only shrinks: a collision fixed is taken off it (the test says so), a new one fails.
+ *  Empty since the root-cause audit of 5 Dec 2026: the all-patients key stands two blocks a row only where each holds its words (else one a row), the stent's site numbers keep a digit
+ *  apart, and the path map's short words break between words to the room between their neighbours. Words over words is now a rule for every chart, device and width, with no exception. */
+const KNOWN_COLLISIONS: string[] = [];
 
 test('no chart sets words over other words, at every device and width', () => {
   const found = new Map<string, string>();

@@ -4,6 +4,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import { look, type Look } from '../looks.ts';
 import type { Rgba } from '../colour.ts';
 import type { Frame, Shape, TextShape } from '../scene.ts';
+import { measure } from '../measure.ts';
 import {
   COLS, DROP, DROP_NAMES, KEY, PANELS, TITLES, TR, VW, dropIn, dropLayout, keyCols, smooth01, stentSpan, ten, traceFit, traceFor, traceIn, traceLayout, xAt, type Panel, type StentState, type TraceIn,
 } from './model.ts';
@@ -44,6 +45,13 @@ class Pic {
     this.shapes.push(t);
   }
 }
+/** Points along a line kept at least `gap` apart, each moved as little as it can and none past [lo, hi] (sorted in, sorted out): a push to the right, then one back from the right end. */
+export function apart(xs: readonly number[], gap: number, lo: number, hi: number): number[] {
+  const out = xs.map((x) => Math.min(hi, Math.max(lo, x)));
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i]!, out[i - 1]! + gap);
+  for (let i = out.length - 1; i >= 0; i--) out[i] = Math.min(out[i]!, i === out.length - 1 ? hi : out[i + 1]! - gap);
+  return out;
+}
 const frameOf = (p: Pic, hUnits: number, label: string): Frame => ({ w: Math.max(200, p.c.w), h: Math.ceil(hUnits * p.k), shapes: p.shapes, label });
 const NO_STENT = 'No stent';
 /** a picture with no stent in: the word, centred */
@@ -64,7 +72,11 @@ export function traceFrame(st: StentState, c: ChartCtx, o: TraceOpts = {}): Fram
   const T = tOf(st), R = traceFit(T, st.ivc), len = T.sh.len, o2 = traceFor(T), [px0, px1] = stentSpan(), X = (cm: number) => xAt(cm, len, px0, px1, G.X0);
   const N = o2.x.length - 1, bot = G.base;
   for (let t = 0; t < 3; t++) { const y = G.base - (TR.ph * t) / 2; p.line([G.X0, y, TR.x1, y], 'stent.tr.axis'); }
-  for (let k = 0; k < 5; k++) { const x = X(o2.sites[k]!); p.line([x, G.top, x, bot], 'stent.tr.site'); p.text(x, G.digits, `${k + 1}`, 'stent.tr.siteNum', fs, 'middle'); }
+  // (each site's line at its own place; its number kept a digit and a gap from the next: the type keeps its 12 px floor while the places scale with the card, so on a
+  //  300 px Mac card or a 326 px phone "1" stood on "2"; root-cause audit 5 Dec 2026)
+  const siteX = Array.from({ length: 5 }, (_, k) => X(o2.sites[k]!));
+  const numAt = apart(siteX, (measure('8', Math.max(12, fs * p.k), p.lk('stent.tr.siteNum').weight ?? 600) + 3) / p.k, G.X0, TR.x1);
+  for (let k = 0; k < 5; k++) { p.line([siteX[k]!, G.top, siteX[k]!, bot], 'stent.tr.site'); p.text(numAt[k]!, G.digits, `${k + 1}`, 'stent.tr.siteNum', fs, 'middle'); }
   const name = pick;
   let lo = 0, hi = R.pHi, ys: ArrayLike<number> = o2.loss, off = 0;
   if (name === 'pressure') { lo = R.pLo; hi = R.pHi; ys = o2.P; off = st.ivc; } else if (name === 'velocity') { lo = 0; hi = R.vHi; ys = o2.v; }
