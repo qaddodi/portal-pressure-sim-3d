@@ -4,7 +4,8 @@
 //
 //   dailyId(scene, look, device)   'tests-half.dark.iphone'  (also the PNG's name)
 //
-// The page opens once per size and look (`?capture&look=<look>&preset=healthy&chevrons=0`: the look board's own address, the model paused, the chevrons off) and walks the
+// The page opens once per size (Dark is the same page with its look changed in place)
+// (`?capture&look=<look>&preset=healthy&chevrons=0`: the look board's own address, the model paused, the chevrons off) and walks the
 // scenes in place, in this order, through `window.__look.stage(scene)`.
 
 export interface DailyScene {
