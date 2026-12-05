@@ -17,10 +17,10 @@ import { ATTACH_REACH, BURY, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-j
 import { PLACED_LIVER_FADE_HOST, fadeOf, hostRanges } from './fades.ts';
 import { PHASE_2_NODES } from './skin/nodes.ts';
 import { endShare, shuntEnds } from './shunt-ends.ts';
-import { DIVIDED, DIVIDED_RING_K } from './divide.ts';
+import { DIVIDED, PINCH_W, divideOf } from './divide.ts';
+import { UNITS_PER_SCENE } from '../frame2d.ts';
 import { fanEnd, fanOrder, leaveAsBundle } from './strand-fan.ts';
 import { blendLead, fairBends, smoothRun } from './bend.ts';
-const DIVIDED_IDS: ReadonlySet<string> = new Set(DIVIDED.map(([, v]) => v));
 
 const len2d = (pts: readonly (readonly [number, number])[]): number => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]); return l; };
 /** the vessels the bands strangle (topology code C1: the coronary vein to the varices, and the varices to the azygos) */
@@ -82,7 +82,7 @@ export const strandOpen = (i: number, n: number, spr: number): number => {
 const strandLive = (banded: boolean, open: number, i: number, bands: number, cord = BANDED_CORD): number => (banded ? Math.max(cord, Math.min(1, Math.max(0, i + 1 - bands)) * open) : 1);
 /** whether a vessel beads (varix-bead.js BEAD_SITE): its strands do, and the gastrorenal shunt itself does */
 export const beadsOn = (id: string): boolean => !!(BEAD_SITE as Record<string, string>)[id];
-import { type AlongTaper, type Buried, type Course, radiusAtU, ringsForBends, sewnAt, tubularFor } from './tubes.ts';
+import { type AlongTaper, type Buried, type Course, type DenseRings, radiusAtU, ringsForBends, sewnAt, tubularFor } from './tubes.ts';
 import { hostOf, piecesOf } from '../anatomy/whole-pieces.ts';
 
 export interface ShapeState { wig: number; spr: number; /** how far the varix's pressure has thickened its strands, 0 to 1 (varixPressRamp, eased) */ prs: number; /** how far the collaterals are recruited, 0 to 1 (the cavernoma's channels grow with it) */ rec: number; /** the varix's beading, 0 to 0.35 (varix-bead.js) */ bead: number; /** the bands on the esophageal varices, eased (band-ease.js) */ bands: number; /** strands drawn (a closed, dotted collateral has none) */ strandsOn: boolean; /** a feeder group's 0 to 1 live share */ live: number; /** the stretch at each end (share of the course, from its start and from its end) that stays as at rest, because a junction skin stands on it: coil.ts `pinCourse`; absent: none */ pin?: Pin }
@@ -316,8 +316,39 @@ function fairMain(v: NetVessel, m: Vec3[], coils: boolean): Vec3[] {
   return dl && dl.n === m.length ? m.map((q, i): Vec3 => [q[0] + dl!.d[i]![0], q[1] + dl!.d[i]![1], q[2] + dl!.d[i]![2]]) : m;
 }
 
-/** The courses (the vessel's own first) at `s`. */
+/** The courses (the vessel's own first) at `s`; a divided vein's own course carries its dense rings at the cut end (`denseRingsOf`). */
 export function coursesOf(v: NetVessel, s: ShapeState): Course[] {
+  const cs = coursesOfRaw(v, s), dn = denseRingsOf(v);
+  return dn && cs.length ? [{ ...cs[0]!, dense: dn }, ...cs.slice(1)] : cs;
+}
+
+/** How far apart (figure units) the rings of a divided vein's stump stand: the splenic stump's spacing since 22 Nov (twelve to each of a coil's usual rings, tubularFor's 30 a scene unit at room
+ *  1: 0.83 units, seven over
+  *  its round end). Only the stump's stretch is built that dense (Mohammad, 5 Dec: "dense rings only near the tie"): the coronary vein, a long thin coil, at that spacing end to end was 427
+  *  rings and a 6 ms reshape. */
+export const STUMP_RING_STEP = UNITS_PER_SCENE / (30 * 12);
+const denseMemo = new Map<string, DenseRings | null>();
+/** The dense rings of a divided vein's own course (tubes.ts `dense`): from its cut end, the stretch to a pinch and a width past its tie (divide.ts divideOf), at STUMP_RING_STEP; null for any
+ *  other vessel.
+ *  Read on its course at rest, so the rings never move with a coil. */
+export function denseRingsOf(v: NetVessel): DenseRings | null {
+  if (denseMemo.has(v.id)) return denseMemo.get(v.id)!;
+  const e = DIVIDED.find(([, vein]) => vein === v.id), dv = e ? divideOf(e[0], v.id) : null;
+  let out: DenseRings | null = null;
+  if (e && dv) {
+    const was = smoothJoinsOn();
+    setSmoothJoins(false);
+    const c = (() => { try { return coursesOfRaw(v, REST)[0]; } finally { setSmoothJoins(was); } })();
+    let len = 0;
+    if (c) for (let i = 1; i < c.pts.length; i++) len += Math.hypot(c.pts[i]![0] - c.pts[i - 1]![0], c.pts[i]![1] - c.pts[i - 1]![1], c.pts[i]![2] - c.pts[i - 1]![2]);
+    const units = len * UNITS_PER_SCENE, D = Math.min(units, dv.tie + 2 * PINCH_W + 2 * v.radius * UNITS_PER_SCENE);
+    if (units > 0) out = { end: e[2], d: D / units, n: Math.ceil(D / STUMP_RING_STEP) };
+  }
+  denseMemo.set(v.id, out);
+  return out;
+}
+
+function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
   const plan = v.plan!, z = TIER_Z[v.tier];
   if (plan.kind === 'coil') {
     // the bands: each one closes a channel of the varices' plexus (strand i is live while the count is under i + 1) and the rest shrink (stage-tubes.js widthWrites: 0.14 a band, to four)
@@ -481,10 +512,10 @@ export function tubularOf(v: NetVessel, minFirst = 0): number[] {
   return rest.map((c, i) => {
     let len = 0;
     for (let i = 1; i < c.pts.length; i++) len += Math.hypot(c.pts[i]![0] - c.pts[i - 1]![0], c.pts[i]![1] - c.pts[i - 1]![1], c.pts[i]![2] - c.pts[i - 1]![2]);
-    return Math.max(
-      i === 0 ? minFirst : Math.min(STRAND_RINGS_MAX, Math.ceil(minFirst * STRAND_RING_K)),
-      tubularFor(len, (plan.kind === 'coil' && !(plan.coils || plan.strands) ? 1 : 2) * (DIVIDED_IDS.has(v.id) ? DIVIDED_RING_K : 1)),
-    );   // (a divided vein's round stump is built from rings a twelfth as far apart: vessels/divide.ts)
+    const room = plan.kind === 'coil' && !(plan.coils || plan.strands) ? 1 : 2, dn = i === 0 ? c.dense : undefined;
+    // (a divided vein's stump stretch is built dense, the rest of it at the usual spacing: denseRingsOf)
+    const own = dn ? dn.n + (dn.d < 1 ? Math.max(4, Math.round(len * (1 - dn.d) * 30 * room)) : 0) : tubularFor(len, room);
+    return Math.max(i === 0 ? minFirst : Math.min(STRAND_RINGS_MAX, Math.ceil(minFirst * STRAND_RING_K)), own);
   });
 }
 /**

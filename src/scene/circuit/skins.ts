@@ -185,6 +185,10 @@ export function circuitTube(id: string): ArmTube & { radius: number } {
   geometry.setAttribute('position', new (cC.constructor as new (a: Float32Array, n: number) => typeof cC)(position, 3));
   geometry.setAttribute('normal', new (cC.constructor as new (a: Float32Array, n: number) => typeof cC)(normal, 3));
   geometry.setAttribute('rk', new (cC.constructor as new (a: Float32Array, n: number) => typeof cC)(rk, 1));
+  // (each ring's share of its course, the body tube's own: a divided vein's rings are packed at its stump, tubes.ts `dense`, and the cuts read u from here, skin/cuts.ts ringUOf)
+  const uvB = g.getAttribute('uv'), uv = new Float32Array(n * 2);
+  for (let v = 0; v < n; v++) { uv[2 * v] = uvB.getX(v); uv[2 * v + 1] = uvB.getY(v); }
+  geometry.setAttribute('uv', new (cC.constructor as new (a: Float32Array, n: number) => typeof cC)(uv, 2));
   g.dispose();
   return { geometry, tubular: run.tubular, radius: R, input: [coursesOf(def, REST), circ.mapPts] };
 }

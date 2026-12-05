@@ -46,6 +46,14 @@ const RADIAL = TUBE_RADIAL;
 interface Ring { k: number; centre: Vec3; r: number; verts: Float32Array }
 interface Capsule { pts: Vec3[]; rad: number[] }
 
+/** The share of its course ring k of a tube sits at: the ring's own uv.x (a divided vein's rings are packed at its stump, tubes.ts `dense`, so k / tubular is not where it is), k / tubular for a
+ *  tube that carries no uv. */
+export function ringUOf(t: ArmTube, k: number): number {
+  const uv = t.geometry.getAttribute('uv'), even = k / t.tubular;
+  // (an evenly spaced ring keeps its exact share: the attribute holds it to float precision only)
+  const u = uv ? uv.getX(k * (RADIAL + 1)) : even;
+  return Math.abs(u - even) < 1e-6 ? even : u;
+}
 /** Ring k of a tube: its 14 vertices (the 15th repeats the first), their mean and mean distance from it. */
 function ringAt(t: ArmTube, k: number): Ring {
   const pos = t.geometry.getAttribute('position'), verts = new Float32Array(RADIAL * 3);
@@ -138,7 +146,7 @@ export function chooseCuts(j: SkinJunction, tubes: ReadonlyMap<string, ArmTube>,
     throw new SkinBuildError(j.node, `${vesselId} has no ring that clears the blend within 85 % of its length (rings refused: ${refused})`, { reason: 'no-ring', vesselId });
   };
   const at = j.arms.map((_, i) => next(i, 0));
-  const cutsOf = (): SkinCut[] => j.arms.map((a, i) => { const ring = rings[i]![at[i]!]!.k, tubular = tubes.get(a.vesselId)!.tubular; return { vesselId: a.vesselId, end: a.end, ring, u: ring / tubular, ...(a.side ? { side: a.side.dir } : {}), ...(used[i]! < 1 ? { slack: used[i]! } : {}) }; });
+  const cutsOf = (): SkinCut[] => j.arms.map((a, i) => { const ring = rings[i]![at[i]!]!.k; return { vesselId: a.vesselId, end: a.end, ring, u: ringUOf(tubes.get(a.vesselId)!, ring), ...(a.side ? { side: a.side.dir } : {}), ...(used[i]! < 1 ? { slack: used[i]! } : {}) }; });
   for (let tries = 0; tries < MAX_TRIES; tries++) {
     const cuts = cutsOf();
     if (hullOk(cuts)) return cuts;

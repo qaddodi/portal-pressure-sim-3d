@@ -2,7 +2,9 @@
 // and no flow mark stands in the blind end. Node only.  Run: node --test tests/stump-cap.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DIVIDED, DIVIDED_RING_K, divideOf } from '../src/scene/vessels/divide.ts';
+import { DIVIDED, PINCH_W, divideOf } from '../src/scene/vessels/divide.ts';
+import { REST, STUMP_RING_STEP, bodyTubularOf, coursesOf, denseRingsOf } from '../src/scene/vessels/shape.ts';
+import { buildTubes, ringShare } from '../src/scene/vessels/tubes.ts';
 import { EDGE_PATH_2D } from '../src/scene/vessels/paths.copied.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { tubularFor } from '../src/scene/vessels/tubes.ts';
@@ -17,16 +19,40 @@ test('the vertex stage shapes the cap from the vein\'s own rings, which stay on 
   assert.doesNotMatch(VESSEL_VS, /#define uv uvS/);
 });
 
-// (the round end needs rings as close on the screen as a stump's are: a dozen over the splenic vein's radius, half a figure unit apart at most. A thinner vein (the coronary, a radius of 3 units) has the same spacing and so fewer, never fewer than 6)
-test('a real divided vein has its rings at most half a figure unit apart, six or more in its round end (it was 2: a flat cut)', () => {
-  for (const [shunt, vein] of DIVIDED) {
-    const v = NETWORK_BY_ID.get(vein)!, path = EDGE_PATH_2D[vein]!, d = divideOf(shunt, vein)!;
-    let len = 0; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i]![0] - path[i - 1]![0], path[i]![1] - path[i - 1]![1]);
-    const rings = tubularFor(len / UNITS_PER_SCENE, 2 * DIVIDED_RING_K), perUnit = rings / len, R = v.radius * UNITS_PER_SCENE;
-    assert.ok(perUnit >= 2 && R * perUnit >= 6, `${vein}: ${perUnit.toFixed(2)} rings a unit, ${(R * perUnit).toFixed(1)} in the round end`);
-    if (R >= 5) assert.ok(R * perUnit >= 12, `${vein}: a dozen rings in a wide stump's end`);
-    assert.ok(d.cut + R < len, `${vein}: the cap lies inside the vein`);
+// (Mohammad, 5 Dec: "dense rings only near the tie". The round end and the tie need rings as close as the splenic stump's, a dozen over its radius; only that stretch is built so: the rest of the vein keeps its usual spacing, so the long coronary
+//  vein is not 427 rings end to end)
+test('a divided vein is built with dense rings over its stump (round end, tie and a pinch past it) and its usual spacing elsewhere, each ring\'s uv its true share', () => {
+  for (const [shunt, vein, end] of DIVIDED) {
+    const v = NETWORK_BY_ID.get(vein)!, d = divideOf(shunt, vein)!, dn = denseRingsOf(v)!, R = v.radius * UNITS_PER_SCENE;
+    assert.ok(dn && dn.end === end, `${vein}: dense at its cut end`);
+    const b = buildTubes(coursesOf(v, REST), bodyTubularOf(v), v.radius), run = b.runs[0]!, uv = b.geometry.getAttribute('uv'), units = b.length * UNITS_PER_SCENE;
+    // the rings' shares, from the cut end, in figure units
+    const at = Array.from({ length: run.tubular + 1 }, (_, k) => uv.getX(k * 15)).map((u) => (end ? 1 - u : u) * units).sort((a, c) => a - c);
+    for (let k = 1; k < at.length; k++) {
+      if (at[k]! > d.tie + PINCH_W) break;
+      assert.ok(at[k]! - at[k - 1]! <= STUMP_RING_STEP * 1.05, `${vein}: rings ${(at[k]! - at[k - 1]!).toFixed(2)} apart at ${at[k]!.toFixed(1)} from the cut end`);
+    }
+    assert.ok(R / STUMP_RING_STEP >= 3.5, `${vein}: ${(R / STUMP_RING_STEP).toFixed(1)} rings over the round end (the coronary vein's 3.6, the splenic vein's 7)`);
+    assert.ok(d.cut + R < units, `${vein}: the cap lies inside the vein`);
+    // the rest keeps the usual spacing: never more rings than the dense stretch and the usual count
+    const usual = Math.round(b.length * 30 * 2);   // (room 2, the most any course takes)
+    assert.ok(run.tubular <= dn.n + usual, `${vein}: ${run.tubular} rings (dense ${dn.n}, usual ${usual})`);
+    // uv.x is the ring's share (monotone, 0 to 1), and the shader's arc is read along it
+    for (let k = 1; k <= run.tubular; k++) assert.ok(uv.getX(k * 15) > uv.getX((k - 1) * 15), `${vein}: uv rises`);
+    assert.equal(uv.getX(0), 0); assert.ok(Math.abs(uv.getX(run.tubular * 15) - 1) < 1e-6);
   }
+  // the coronary vein, long and thin: its stump is dense and the rest is not (5 Dec mock: 427 rings end to end, about 80 this way)
+  const lgv = bodyTubularOf(NETWORK_BY_ID.get('LGV_CONF')!)[0]!;
+  assert.ok(lgv < 100, `LGV_CONF: ${lgv} rings`);
+});
+
+test('ringShare packs n segments over the share d at its end and spreads the rest; evenly spaced without it', () => {
+  assert.equal(ringShare(0.3, 10), 0.3);
+  const dn = { end: 1 as const, d: 0.1, n: 8 };
+  assert.equal(ringShare(0, 10, dn), 0); assert.equal(ringShare(1, 10, dn), 1);
+  assert.ok(Math.abs(ringShare(0.2, 10, dn) - 0.9) < 1e-12, 'the last 8 of 10 segments hold the last tenth');
+  assert.ok(Math.abs(ringShare(0.1, 10, dn) - 0.45) < 1e-12);
+  assert.ok(Math.abs(ringShare(0.8, 10, { ...dn, end: 0 }) - 0.1) < 1e-12, 'mirrored at the start');
 });
 
 test('the tie and the running stitch are a pale suture with a dark edge, never orange', () => {

@@ -60,7 +60,7 @@ export interface SkinJunction {
 export interface SkinCut {
   vesselId: string; end: 0 | 1;
   ring: number;              // tube ring index k (0..tubular) that is the seam
-  u: number;                 // uv.x of that ring = k / tubular
+  u: number;                 // uv.x of that ring (k / tubular for evenly spaced rings; a divided vein's are packed at its stump: cuts.ts ringUOf)
   /** the arm is a side-wall arm of its vessel (types.ts SkinArm.side): its dir. Two of one vessel are a HOLE, not two cuts. */
   side?: -1 | 1;
   /** Set only when this seam stands inside rule 1's full clearance: the share kept (cuts.ts CLEAR_SLACK, 0.8 or 0.6). Absent: the full clearance held. The bake prints it (J6). */

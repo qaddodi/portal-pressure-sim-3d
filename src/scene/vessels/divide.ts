@@ -75,9 +75,7 @@ export function divideOf(shunt: string, vein: string): Divide | null {
   memo.set(key, out);
   return out;
 }
-/** A divided vein is built with rings this many times closer than the usual (shape.ts tubularOf): its round end is the quarter circle over one radius, and it takes its shape from the rings that lie in it, so it needs a dozen of them. The rings stay on the vein's own
- *  path: laying the stretch's rings over the cap along each ring's tangent put them off it on the portal trunk's bend, and the end came out a skewed spike. */
-export const DIVIDED_RING_K = 12;
+// (a divided vein's stump stretch is built with dense rings, the rest of it at the usual spacing: shape.ts denseRingsOf, tubes.ts `dense`)
 /** What the shader gets for one divided vein: the cut and the tie in units from the cut end, the pinch share and that end (0 the start, 1 the far end); `amount` is the shunt's drawing (0..1),
  *  `keepWhole` a side-to-side portocaval shunt. */
 export function stumpOf(shunt: string, vein: string, amount: number, keepWhole: boolean): [number, number, number, 0 | 1] {
