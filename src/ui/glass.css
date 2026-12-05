@@ -13,12 +13,10 @@
    there is one rule per state below (blur, reduced transparency, blur off, both) and each reads the attribute, so a new surface is frosted in all four by wearing it. tests/glass.test.ts holds the sites and these rules.
    Why :where( and not :is(: a glass weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins, even a class-only one (the callout cards' fill; plan 21, 22 Nov: the old list held `.topbar #viewSeg` and :is() weighed its id, (1,2,1)). */
 :root { --glass-blur: 22px; --glass-sat: 1.15; }
-/* A phone (a touch screen no wider, or held sideways no taller, than 500 px: every iPhone, no iPad) draws a lighter glass: 12 px of blur and no saturation pass (owner's choice, 5 Dec 2026,
+/* A phone (the root's one layout class, upright or sideways: every iPhone, no iPad) draws a lighter glass: 12 px of blur and no saturation pass (owner's choice, 5 Dec 2026,
    "Lighter blur on phones"). The figure behind the glass is drawn again every frame, so the browser blurs it again every frame: on an iPhone's Tests screens the glass was about half the
    slow frames (?perf at 2cb2d38a: p95 25 ms with it, 13 ms with Blur effect off). The tint is the same, so the words read the same. */
-@media (hover: none) and (pointer: coarse) and (max-width: 500px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
-  :root { --glass-blur: 12px; --glass-sat: 1; }
-}
+:root:is([data-layout="phone"], [data-layout="phone-side"]) { --glass-blur: 12px; --glass-sat: 1; }
 /* Words on glass (C-05, 4 Dec, his overnight rule A: deepen the word inks on glass only, the glass itself unchanged, glass.md): the third ink on a frosted box over the figure is drawn a fifth
    of the way to the text ink in the dark looks (Dark, Navy, Black), the least that keeps 4.5 : 1 over the darkest organ under the frost (Dark 4.0 to 4.8, Navy 4.0 to 4.8); the light looks'
    frost is pale and their third ink already dark, so they keep it. Declared at the root, where the look's inks are, and worn by every glass box and the slide pill's face (its words sit on that face); nothing else changes, and the reduced-transparency solid card keeps it too (a deeper ink only gains). */

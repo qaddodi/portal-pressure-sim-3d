@@ -189,11 +189,13 @@ test('the Doppler\'s Vessel list wears the solid surface under the glass, and gl
 });
 
 // Owner's choice, 5 Dec 2026 ("Lighter blur on phones"): on an iPhone the glass was about half the slow frames on the Tests screens (?perf at 2cb2d38a, p95 25 ms on, 13 ms off).
-test('a phone draws a lighter glass (less blur, no saturation pass) with the same tint; a tablet and a Mac keep 2D\'s', () => {
-  const m = bare.match(/@media \(hover: none\) and \(pointer: coarse\) and \(max-width: (\d+)px\), \(hover: none\) and \(pointer: coarse\) and \(max-height: (\d+)px\) \{\s*:root \{ --glass-blur: (\d+)px; --glass-sat: ([\d.]+); \}/);
-  assert.ok(m, 'the phone query sets the two glass numbers');
-  const [, w, h, blur, sat] = m!.map(Number);
-  assert.ok(w! < 744 && h! < 744, 'no iPad (744 px its shortest side) is a phone here');
-  assert.ok(w! >= 440 && h! >= 440, 'every iPhone is (440 px its widest side upright)');
+test('a phone draws a lighter glass (less blur, no saturation pass) with the same tint; a tablet and a Mac keep 2D\'s', async () => {
+  const m = bare.match(/:root:is\(\[data-layout="phone"\], \[data-layout="phone-side"\]\) \{ --glass-blur: (\d+)px; --glass-sat: ([\d.]+); \}/);
+  assert.ok(m, 'the phone layouts set the two glass numbers');
+  const [, blur, sat] = m!.map(Number);
   assert.ok(blur! < 22 && blur! > 0, 'less blur than 2D\'s 22 px, and still glass'); assert.equal(sat, 1, 'no saturation pass');
+  // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/rules2d.ts)
+  const { layoutClassOf } = await import('../src/ui/layout/rules2d.ts');
+  for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
+  for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
 });
