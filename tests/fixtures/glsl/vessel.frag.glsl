@@ -349,10 +349,12 @@ float chevD(float u, float ay, float hw) {
   float rear = back + notch * (1.0 - clamp(ay / hw, 0.0, 1.0)) - u;
   return max(max(side, rear), ay - hw);
 }
-vec2 chevHead(float u, float ay, float hw, float px, float rev) {
+// the outline's width: RING_CSS CSS px (wpc the units under one), never under RING_MIN_DEV device px (px the units under one): the same weight on a 1x, a 2x and a 3x screen
+float chevRing(float wpc, float px) { return max(0.5 * wpc, 1.0 * px); }
+vec2 chevHead(float u, float ay, float hw, float px, float ring, float rev) {
   float d = chevD(u, ay, hw);
   float c = 1.0 - smoothstep(-0.35 * px, 0.35 * px, d);   // (an edge ramp of EDGE_PX px: crisp)
-  float rw = 1.0 * px;   // the head's ring: a hard-edged outline this wide at most, never a halo
+  float rw = ring;   // the head's ring: a hard-edged outline this wide (chevRing), never a halo
   float rim = 1.0 - smoothstep(rw - 0.35 * px, rw + 0.35 * px, d);
   if (rev > 0.0) {
     float d2 = 0.6 * chevD((u + 1.904 * hw) / 0.6, ay / 0.6, hw);
@@ -366,7 +368,7 @@ float chevKeep(float j, float n0, float lv) {
   float m = 0.0, q = abs(j);
   for (int i = 0; i < 10; i++) { if (q < 0.5 || mod(q, 2.0) > 0.5) break; q *= 0.5; m += 1.0; }
   if (q < 0.5) m = 10.0;
-  return clamp(exp2(1.0 - (lv - n0 - m)) - 1.0, 0.0, 1.0);
+  return 1.0 - smoothstep(0.42, 0.58, lv - n0 - m);
 }
 // the in-between heads of the finer octave leave by SHRINKING (chevSize: from whole to SIZE_MIN of themselves) and vanish in the last of their keep (chevAlpha), never by turning translucent: a half-faded head is a pale ghost
 // chevron beside the dark ones (Mohammad, 20 Nov: "pale slabs"), a smaller one in the same ink is not
@@ -381,13 +383,9 @@ float chevCreamSoft(vec3 drawn) { return 1.0 - smoothstep(0.240, 0.280, chevLum(
 vec3 chevInk(float cream, vec3 markDark, vec3 markLight) {
   return mix(markDark * 0.5, markLight, cream);
 }
-vec2 chevLattice(float arc, float across, float pitch, float px, float dir) {
-  float hw = pitch / 5.5;
-  float x = mod(arc + 0.5 * pitch, pitch) - 0.5 * pitch;
-  return chevHead(dir * x, abs(across) * hw / 0.55, hw, px, 0.0);
-}
 
 // (chevKeep, the lattice's keep, is in the one chevron chunk above: blood/chevron-glsl.ts)
+float chevOwn(float sc) { return 1.0; }
 // One vessel's heads placed by a stream's pattern (veins-gl.js chevOne): se = A + B s is the vessel's arc along that stream (B = 1, se = s for its own), Dm the stream's distance. The
 // spacing is the zoom's, by the arc a head takes here (B), so a parcel that slows on entering a vessel bunches up as the blood does. ends: the weights of a link at the vessel's from and
 // to end (above 0: a chained end, through which the heads run on instead of fading). Returns the head's coverage and its rim, already faded by its place and its lattice.
@@ -401,12 +399,16 @@ vec2 chevOne(float s, float Lw, float se, float Bm, float Dm, float vd, float rv
   float kp = chevKeep(j, n0, lv);
   float hw = chevHw(R, wpc) * chevSize(kp), L = 2.8 * hw;   // (a head is 6 CSS px tall from a tube 6 px across, as tall as the tube on a narrower one)
   if (abs(x) > (0.6 + 0.4 * rv) * L + 0.15 * hw + 4.0 * px) return vec2(0.0);
+  // WHO MAY DRAW THIS HEAD (chevOwn: 1 on a plain tube; a junction skin's arm gives the share of the head's centre the arm wins, 0 at a tie): a head no arm owns shrinks and goes like a head
+  // leaving the lattice, never a half-strength copy
+  float own = chevOwn(sc);
+  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = 2.8 * hw; }
   float lo = 0.6 * L, ramp = max(2.0 * L, 0.12 * Pt);
   float a0 = sc < lo ? 0.0 : smoothstep(lo, lo + ramp, sc), a1 = Lw - sc < lo ? 0.0 : smoothstep(lo, lo + ramp, Lw - sc);
   float fade = min(mix(a0, 1.0, clamp(ends.x, 0.0, 1.0)), mix(a1, 1.0, clamp(ends.y, 0.0, 1.0))) * chevAlpha(kp);
   if (fade <= 0.0) return vec2(0.0);
   float dir = vd != 0.0 ? sign(vd) : (rv > 0.5 ? -1.0 : 1.0);
-  return chevHead(dir * x, abs(across) * R, hw, px, rv) * fade;
+  return chevHead(dir * x, abs(across) * R, hw, px, chevRing(wpc, px), rv) * fade;
 }
 float chevOrange(vec3 c) {
   return smoothstep(0.35, 0.55, c.r - c.b) * smoothstep(0.65, 0.8, c.r) * smoothstep(0.25, 0.35, c.g) * (1.0 - smoothstep(0.62, 0.78, c.g));

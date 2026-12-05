@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHEVRON_GLSL } from '../src/scene/blood/chevron-glsl.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
+import { CHEV_ONE_GLSL } from '../src/scene/vessels/glsl-shared.ts';
+import { shaderText } from './shader-text.ts';
 import { MICRO_FS, microMaterials } from '../src/scene/micro3d/cel3d.ts';
 import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
 import { Vector2 } from 'three';
@@ -20,7 +22,7 @@ test('the Anatomy\'s vessels and the 3D lobule and sinusoid include the one chev
   assert.equal(VESSEL_FS.split('float chevD(').length - 1, 1);
   assert.equal(MICRO_FS.split('float chevD(').length - 1, 1);
   // the cel3d marks are the shared head, not a stripe
-  assert.match(MICRO_FS, /return chevHead\(\(uFlowDir < 0\.0 \? -x : x\), abs\(vAcross\) \* R, hw, pxA, 0\.0\) \* k;/);
+  assert.match(MICRO_FS, /return chevHead\(\(uFlowDir < 0\.0 \? -x : x\), abs\(vAcross\) \* R, hw, pxA, chevRing\(wpc, pxA\), 0\.0\) \* k;/);
   assert.doesNotMatch(MICRO_FS, /float chev = smoothstep\(0\.0, wa, f\)/, 'no stripe chevron left');
 });
 
@@ -38,7 +40,9 @@ test('the blood chevron is black like the Anatomy\'s: the look\'s chevron ink on
 });
 
 test('chevrons stay in the lumen: the head is confined to the middle 0.55 of the face (its half width is the lattice\'s hw at |across| 0.55)', () => {
-  assert.match(CHEVRON_GLSL, /return chevHead\(dir \* x, abs\(across\) \* hw \/ 0\.55, hw, px, 0\.0\);/);
+  // (the Anatomy's heads: the place across is the face's across times the lumen's radius R, the half width 55 percent of R at most 60: chevHw)
+  assert.match(shaderText(CHEV_ONE_GLSL), /return chevHead\(dir \* x, abs\(across\) \* R, hw, px, chevRing\(wpc, px\), rv\) \* fade;/);
+  assert.match(shaderText(CHEVRON_GLSL), /float chevHw\(float R, float wpc\) \{ return min\(0\.6 \* R, max\(0\.55 \* R, 2\.0 \* wpc\)\); \}/);
   // (the lobule's tubes: the Anatomy's own rule, CHEV: chevHw, 55 percent of the lumen, 60 at most)
   assert.match(MICRO_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\);/);
 });

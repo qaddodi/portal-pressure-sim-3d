@@ -104,7 +104,19 @@ export const SKIN_HEAD_LAT_TO = 1.7;
 export const SKIN_HEAD_TUBE_SIDE = 0.8;
 /** FLICKER AT JOINS (Mohammad, 24 Nov: chevrons flicker as they move toward or through joins). Root cause: a head's ownership was cut by step(0.5, ...) of a share that eased over only 0.04..0.12 of the arms' weights (a few px of travel), so a whole
  *  head went from full to nothing between two frames as its centre crossed the line; with heads streaming that is a pop per head per pass. Ownership now eases over a wide band (TIE..WIN) so a head fades out on one arm and in on the next over a quarter second or so. */
-export const SKIN_HEAD_SHARP = 16;   // exp(-16 d / k): the softmax shares to the fourth power, still smooth and summing to 1
+export const SKIN_HEAD_SHARP = 3;   // exp(-3 d / k): the softmax shares, each over the sum (they add to 1), soft enough that a head's share moves over a few px of its travel, not one
+/** A HEAD NO ARM CLEARLY OWNS IS NOT DRAWN (4 Dec, Mohammad's 2 Dec capture: a faint ghost star at the node of every fork). Root cause: an arm drew a head at its SHARE of the head's centre
+ *  (softmax over the sum, 1/n at a tie), so at a tie two or three arms each drew
+ *   half or a third of a head, pointing along their own axes: a pale star. An arm now owns a head by its share beating a tie: 0 at a share of SKIN_HEAD_OWN_FROM (a half: a two-way tie, and
+ *  under it for any arm with company), 1 from SKIN_HEAD_OWN_TO. Two arms cannot both be over a half,
+ *   so at most ONE arm draws a head, whole to the winner; as the winner's lead falls the head shrinks and goes by chevSize and chevAlpha, the rule of a head leaving the lattice (never a
+ *  translucent copy), and where nobody wins there is none. */
+export const SKIN_HEAD_OWN_FROM = 0.5, SKIN_HEAD_OWN_TO = 0.8;
+/** The twin of chevOwn's mapping: how much of a head an arm keeps, given its share (0 to 1) of the head's centre. */
+export function skinHeadKeepJs(share: number): number {
+  const t = Math.min(1, Math.max(0, (share - SKIN_HEAD_OWN_FROM) / (SKIN_HEAD_OWN_TO - SKIN_HEAD_OWN_FROM)));
+  return t * t * (3 - 2 * t);
+}
 export const SKIN_HEAD_GATE_FROM = 0.75, SKIN_HEAD_GATE_TO = 1.0;
 
 /** The weighted sum of a per-arm float uniform array over all the arms (`wAt` and `wAtF` read the two weight attributes). */
@@ -355,6 +367,9 @@ float fadeOf(int i) { float v = i < 4 ? vFadeA[i] : vFadeB[i - 4]; return v >= 0
 float swAt(int i) { return i < 4 ? vSwell[i] : vSwell2[i - 4]; }
 ${LENS_OF_AT_GLSL}
 ${CHEVRON_GLSL}
+// the arm whose heads main is drawing (set before each arm's flowHeads), for chevOwn: its share of a head's centre decides whether a head is this arm's (defined after skinOwner)
+bool gOwnOn = false; int gOwnArm = 0; vec3 gOwnSeam = vec3(0.0); vec3 gOwnDir = vec3(1.0, 0.0, 0.0); vec2 gOwnArc = vec2(0.0, 1.0); float gOwnR = 1.0, gOwnK = 1.0;
+float chevOwn(float sc);
 ${CHEV_ONE_GLSL}
 ${CHEV_CREAM_GLSL}
 ${FLOW_MARKS_GLSL}
@@ -498,6 +513,18 @@ float skinOwner(int arm, vec3 centre, float kPx) {
     if (k == arm) mine = w;
   }
   return mine / max(sum, 1e-6);
+}
+// How much of the head whose centre stands at arc sc the arm being drawn (the g-Own globals) keeps. A head whose centre is still on the TUBE'S SIDE of the seam is the tube's, and the skin
+// finishes it whole whoever owns the place its centre would be in the skin (the tube has drawn
+// its pixels up to the seam: at a vein's mouth that place is as near the trunk's wall as the vein's own, so the head was cut at the seam or drawn a ghost: 24 Nov, the left gastric vein's
+// mouth). Further in, the head goes by the winner rule (SKIN_HEAD_OWN_FROM, SKIN_HEAD_OWN_TO).
+float chevOwn(float sc) {
+  if (!gOwnOn) return 1.0;
+  float aIn = (sc - gOwnArc.x) * gOwnArc.y / max(gOwnR, 1e-4);
+  float tubeSide = 1.0 - smoothstep(${F(SKIN_HEAD_TUBE_SIDE)}, ${F(SKIN_HEAD_TUBE_SIDE + 0.3)}, aIn);
+  if (tubeSide >= 1.0) return 1.0;
+  float share = skinOwner(gOwnArm, gOwnSeam + gOwnDir * ((sc - gOwnArc.x) / (gOwnArc.y * SKIN_U)), gOwnK);
+  return max(smoothstep(${F(SKIN_HEAD_OWN_FROM)}, ${F(SKIN_HEAD_OWN_TO)}, share), tubeSide);
 }
 void main() {
   { float kept = 0.0; for (int i = 0; i < ${SKIN_ARMS}; i++) kept += rawW(i) * keepOf(i); gWKeep = armFlow[1].w > exp2(float(${SKIN_ARMS})) - 1.5 ? 1.0 : 1.0 / max(kept, 1.0e-4); }   // (every arm kept: the weights as they are)
@@ -688,22 +715,16 @@ void main() {
       // (and its place across is the pixel's lateral from the arm's live axis, which is the tube's own across wherever the pixel lies: the normal-based one is true only inside the arm's cylinder, so a head carried past the seam into the
       // trunk beside it was sheared and cut to a crescent at a vein's mouth: Mohammad, 24 Nov, the left gastric vein)
       float latH = latA[i];
+      // (who owns a head is decided INSIDE the head, by chevOwn, from the arm set here: a head no arm clearly owns shrinks and goes there, so no arm ever draws a translucent share of one)
+      gOwnOn = abs(armArc[i].y) > 0.5; gOwnArm = i; gOwnSeam = armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz; gOwnDir = tJA[i]; gOwnArc = armArc[i].xy; gOwnR = rOwn; gOwnK = kPx;
       vec4 hI = flowHeads(clamp(latH, -1.0, 1.0), awLat[i], sHa[i], Lw, vRH, wpcM, pxH[i], lensI, armFlowAt(i), endA[i], laArm[i], lbArm[i], armColor[i].rgb, base);
+      gOwnOn = false;
       if (hI.a > 0.002) {
-        vec3 seamP = armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz;
         // (the pixel's lateral from the arm's LIVE axis, the bent chain J - start - seam - far the mesh itself is built on, in lumen units: skinArmLat. It was the distance to the straight line through the seam, which a bending vessel
         // leaves within a radius or two, so on a curved trunk the gate closed on a head standing mid-lumen and drew it a ghost, or not at all: Mohammad, 24 Nov, chevrons hidden under the joins in every lens)
         float latK = abs(latH);
         float gate = 1.0 - smoothstep(${F(SKIN_HEAD_GATE_FROM)}, ${F(SKIN_HEAD_GATE_TO)}, latK);
-        if (gate > 0.0 && abs(armArc[i].y) > 0.5) {
-          // A HEAD WHOSE CENTRE IS STILL ON THE TUBE'S SIDE of the seam is the TUBE's: the tube has drawn its pixels up to the seam and the skin must finish it, whoever owns the place its
-          // centre would be in the skin. Asked of the owner rule, a head at the mouth of a side vein (whose centre lies where the trunk's wall is as near as its own) was drawn by the tube up to the seam and dropped past it: half a chevron
-          // under the join (Mohammad, 24 Nov, the left gastric vein's mouth, the portal vein under the bifurcation). Further in, the skin owns it whole by the winner rule, and the tube has no pixel of it.
-          float aIn = (chevCentreArc - armArc[i].x) * armArc[i].y / max(rOwn, 1e-4);
-          float tubeSide = 1.0 - smoothstep(${F(SKIN_HEAD_TUBE_SIDE)}, ${F(SKIN_HEAD_TUBE_SIDE + 0.3)}, aIn);
-          float ownH = max(skinOwner(i, seamP + tJA[i] * ((chevCentreArc - armArc[i].x) / (armArc[i].y * SKIN_U)), kPx), tubeSide);
-          hI *= gate * ownH;   // (the owner share eases in and out as the head's centre travels: never a cut, so a head never pops at a join)
-        }
+        if (gate > 0.0 && abs(armArc[i].y) > 0.5) hI *= gate;
         else hI = vec4(0.0);
       }
       headAcc += hI;

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, textCloud } from '../scripts/lint-rules.mjs';
+import { legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, lowerCssShape, focusRingHits, borderChevronHits, textCloud } from '../scripts/lint-rules.mjs';
 
 type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
@@ -256,6 +256,28 @@ test('focus-ring: an outline that draws a ring is var(--focus), never --accent o
   assert.deepEqual(focusRingHits('.a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .b { outline: none; } .c { outline: 0; } @media (forced-colors: active) { .d { outline: 2px solid Highlight; } } /* outline: 2px solid red; */'), []);
   assert.equal(focusRingHits('.a { outline: 2px solid var(--accent); }').length, 1);
   assert.equal(focusRingHits('.a { outline: 2px solid #3155D1; } .b { outline-color: var(--accent, currentColor); }').length, 2);
+});
+
+test('css-chevron: a chevron drawn as two rotated borders fails; the family icon, a rule, a box, or a corner that is not turned passes (5 Dec)', () => {
+  // the quick-check hint as it was drawn until 4 Dec, and each way of writing the same corner
+  assert.equal(borderChevronHits('.h::before { content: \'\'; width: .5em; height: .5em; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }').length, 1);
+  assert.equal(borderChevronHits('.a { border-right: 2px solid red; border-bottom: 2px solid red; transform: rotate(45deg); }').length, 1);
+  assert.equal(borderChevronHits('.a { border-left: 2px solid red; border-top: 2px solid red; transform: translate(1px) rotate(-45deg); }').length, 1);
+  assert.equal(borderChevronHits('.a { border-style: solid; border-width: 2px 2px 0 0; rotate: 135deg; }').length, 1);
+  assert.equal(borderChevronHits('.a { border: 2px solid red; border-top-width: 0; border-left-width: 0; rotate: 225deg; }').length, 1);
+  assert.equal(borderChevronHits('@media (hover: hover) { .a { border-width: 0 2px 2px 0; border-style: solid; rotate: -135deg; } }').length, 1);
+  // not a chevron: a rule line, a box, a bracket (opposite sides), a turn that is not a diagonal, a corner that is not turned, nothing drawn
+  assert.deepEqual(borderChevronHits('.a { border-top: 1px solid var(--hairline); } .b { border: 1px solid red; } .c { border: 0; rotate: 45deg; }'), []);
+  assert.deepEqual(borderChevronHits('.a { border-top: 1px solid red; border-bottom: 1px solid red; rotate: 45deg; } .b { border-left: 2px solid red; border-right: 2px solid red; rotate: 45deg; }'), []);
+  assert.deepEqual(borderChevronHits('.a { border-width: 0 2px 2px 0; border-style: solid; rotate: 90deg; } .b { border-right: 2px solid red; border-bottom: 2px solid red; }'), []);
+  assert.deepEqual(borderChevronHits('.a { border: 2px solid red; rotate: 45deg; } /* .b { border-width: 0 2px 2px 0; border-style: solid; rotate: 45deg; } */'), []);
+  assert.deepEqual(borderChevronHits('.a { rotate: 45deg; } .a::before { border-style: solid; border-width: 0 2px 2px 0; }'), []);
+});
+
+test('css-chevron: no stylesheet in src draws a chevron from borders (strict, no allowance)', () => {
+  const walkCss = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walkCss(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []);
+  const hits = walkCss('src').flatMap((f) => borderChevronHits(readFileSync(f, 'utf8')).map((h) => `${f}: ${h}`));
+  assert.deepEqual(hits, [], 'a chevron is the family icon (<I n="chev-down" className="chev" />), never two turned borders');
 });
 
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {

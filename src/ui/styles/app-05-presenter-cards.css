@@ -253,8 +253,9 @@
 .pzc-q::before { content: counter(pzc, decimal-leading-zero); font: 600 .74em/1 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: var(--caps-ls); color: var(--accent); }
 @media (hover: hover) { .pzc-q { --hv-bg: var(--hairline); } .pzc-q:hover::after { opacity: 1 } }
 .pzc-q:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.pzc-hint { font-size: 0; line-height: 0; color: var(--accent-ink, var(--accent)); white-space: nowrap; width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (a chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
-.pz-check li.open .pzc-hint::before { rotate: 225deg; }
+.pzc-hint { color: var(--accent-ink, var(--accent)); width: calc(1.9 * var(--s-cap)); height: calc(1.35 * var(--pzc-fs, var(--s-body))); padding: 0; display: grid; place-items: center; align-self: start; transition: none; }   /* (the family's chevron on every screen, no pill behind it: D of the 28 Nov quick-check mocks) */
+.pzc-hint .chev { width: var(--ic-s); height: var(--ic-s); transition: rotate var(--d-small) var(--ease); }   /* (the app's one chevron, 16 px on the icon ladder; it turns about its own centre, the art being centred in its 24 grid) */
+.pz-check li.open .pzc-hint .chev { rotate: 180deg; }
 /* (A closed answer is a zero-height row, hidden from readers and the controls; tapping its question eases the row open (and shut on a
    second tap). The card's text is sized once with every answer open, pzc-all while presenter.js fits it (pzc-still: no easing while it
    does), so revealing answers grows the list, never shrinks the words.) */
@@ -273,11 +274,8 @@
 .pz-check .pzc-gstack > .pzc-a { grid-area: 1 / 1; grid-template-rows: 1fr; opacity: 1; visibility: hidden; transition: none; }
 .pz-check .pzc-gstack > .pzc-a > p { padding-bottom: .7em; }
 .pz-check li.leaving .pzc-a { position: absolute; inset-inline: 0; grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: none; transition: none; }
-/* (A phone keeps the tap hint, shrunk to a chevron: "Show answer" does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
+/* (A phone keeps the tap hint, a chevron: "Show answer" does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
    The answer's left edge is the question words' own, 1.8em + .8em + .2em on a phone, so the revealed answer is as wide as its question.) */
-.pzc-hint::before { content: ''; width: .5em; height: .5em; border: solid currentColor; border-width: 0 2px 2px 0; font-size: var(--s-cap);
-  /* the turn is about the chevron's own centre: the corner square's L (its right and bottom edges) has its middle at 75% 75%, so that point is the pivot and is set on the box's centre (translate); the 45deg lays the corner down, 225deg turns it up, easing on the one rotate */
-  transform-origin: 75% 75%; translate: -.125em -.125em; rotate: 45deg; transition: rotate var(--d-small) var(--ease); }
 @media (prefers-reduced-motion: reduce) { .pzc-a, .pzc-a > p { transition-property: opacity; } }
 .pz.stack .pz-ab { gap: 6px; padding: 3px; justify-content: center; flex-wrap: wrap; }/* A title that would run past two lines in the side pane steps down a size. */
 .pz:not(.stack) .pz-text .pz-h.long { font-size: var(--s-big); }

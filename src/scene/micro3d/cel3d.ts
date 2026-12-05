@@ -280,7 +280,7 @@ vec2 flowHeads() {
   if (abs(x) > 2.0 * hw + 4.0 * pxA) return vec2(0.0);
   // (the head's point leads the way the blood goes: against the path's own direction its point is turned round, and it fades out over the turn, so it never flips in sight)
   float k = chevAlpha(kp) * smoothstep(${F(CHEV.MIN_R_PX)} * wpc, ${F(CHEV.MIN_R_PX + 0.6)} * wpc, R) * smoothstep(0.25, 1.0, abs(uFlowDir));
-  return chevHead((uFlowDir < 0.0 ? -x : x), abs(vAcross) * R, hw, pxA, 0.0) * k;
+  return chevHead((uFlowDir < 0.0 ? -x : x), abs(vAcross) * R, hw, pxA, chevRing(wpc, pxA), 0.0) * k;
 }
 #endif
 #if defined(GAPS) || defined(HOLES)

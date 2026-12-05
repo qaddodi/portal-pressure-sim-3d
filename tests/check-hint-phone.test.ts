@@ -1,6 +1,6 @@
 // A phone's quick check keeps its tap hint (capture 36b7deac, slide 14: the answer rows had no hint at all and read as plain text). Root cause: the 2D rule `.pz.stack .pzc-hint { display: none }`
-// took the hint away on every stacked layout. It is a chevron now: the hint's own box is sized from the caption size (never from its own em, which is 0 while its words are hidden),
-// the question row keeps a column for it, and the revealed answer starts where the question's words do.
+// took the hint away on every stacked layout. It is the app's one chevron now (4 Dec: the family's `chev-down` icon, the same 1.8 stroke and round caps as every other chevron, not a CSS
+// border corner): the hint's own box is sized from the caption size, the question row keeps a column for it, and the revealed answer starts where the question's words do.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -11,11 +11,10 @@ const rule = (sel: string): string => { const m = new RegExp(`(?:^|\\n)${sel.rep
 test('on a phone the quick check keeps a tap hint, drawn as a chevron with a real size', () => {
   const hint = rule('.pzc-hint');
   assert.doesNotMatch(hint, /display:\s*none/, 'the hint is not taken away');
-  assert.match(hint, /font-size:\s*0/, 'its words are hidden (the chevron is its mark)');
-  // (a width in em would be 0 beside a font-size of 0)
+  assert.doesNotMatch(hint, /font-size:\s*0/, 'no hidden words: the mark is an icon');
   assert.doesNotMatch(hint, /(width|height):\s*[\d.]+em/, 'sized from the caption size, not from its own em');
   assert.match(hint, /width:\s*calc\([\d.]+ \* var\(--s-cap\)\)/);
-  assert.match(rule('.pzc-hint::before'), /border-width:\s*0 2px 2px 0/, 'the chevron');
+  assert.equal(css.includes('.pzc-hint::before'), false, 'no drawn corner: the chevron is the family icon');
   assert.match(rule('.pzc-q'), /grid-template-columns:\s*1\.8em minmax\(0, 1fr\) auto/, 'the row keeps a column for it');
 });
 
@@ -28,15 +27,18 @@ test('the revealed answer starts where the question\'s words do', () => {
 // question, so a two-line question put its chevron between the lines. Declarations are read as name/value pairs and compared as values.
 const decls = (sel: string): Record<string, string> => Object.fromEntries(rule(sel).split(';').map((d) => d.trim()).filter(Boolean).map((d) => { const k = d.indexOf(':'); return [d.slice(0, k).trim(), d.slice(k + 1).trim().replace(/\s+/g, ' ')]; }));
 
-test('the chevron turns about its own centre, easing, and the turn is on the chevron itself', () => {
-  const ch = decls('.pzc-hint::before');
-  assert.equal(ch['transform-origin'], '75% 75%', 'the pivot is the middle of the drawn L, not a corner or the box');
-  assert.equal(ch['translate'], '-.125em -.125em', 'that pivot sits on the box centre: 25% of the .5em square');
-  assert.equal(ch['rotate'], '45deg');
+test('the chevron is the family icon in its ladder size, turns about its own centre, easing, and the turn is on the icon itself', () => {
+  const ch = decls('.pzc-hint .chev');
+  assert.equal(ch['width'], 'var(--ic-s)', 'a size on the 16/20/24 ladder');
+  assert.equal(ch['height'], 'var(--ic-s)');
   assert.equal(ch['transition'], 'rotate var(--d-small) var(--ease)', 'it eases');
-  assert.equal('margin-top' in ch, false, 'no nudge that moves the visible centre off the pivot');
-  assert.equal(decls('.pz-check li.open .pzc-hint::before')['rotate'], '225deg', 'open turns it half a turn');
+  for (const k of ['transform-origin', 'translate', 'margin-top', 'border-width', 'border']) assert.equal(k in ch, false, `no ${k}: the art is centred in its own 24 grid, so it turns about its centre by default`);
+  assert.equal(decls('.pz-check li.open .pzc-hint .chev')['rotate'], '180deg', 'open turns it half a turn, to point up');
   assert.equal('rotate' in decls('.pzc-hint'), false, 'the box itself is not turned');
+  const src = readFileSync(new URL('../src/ui/cards/CheckCard.tsx', import.meta.url), 'utf8');
+  const hints = [...src.matchAll(/<span className="pzc-hint"[^>]*>([^<]*(?:<[^/][^>]*\/>)?[^<]*)<\/span>/g)];
+  assert.equal(hints.length, 2, 'the row and its sizing ghost');
+  for (const h of hints) assert.match(h[1]!, /<I n="chev-down" className="chev" \/>/, 'the family chev-down, drawn by the shared icon component');
 });
 
 test('every row\'s chevron is centred on the first line of its question, at every size the list is set in', () => {

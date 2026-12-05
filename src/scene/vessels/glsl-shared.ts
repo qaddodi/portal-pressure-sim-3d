@@ -154,7 +154,12 @@ export const wpcGlsl = (w: string, projY: string, scale: string): string => `${w
 export const VANISH_BELOW = 0.05;
 export const HEAD_FORE_MIN = 0.25, HEAD_FORE_FROM = 0.12, HEAD_FORE_TO = 0.3;
 
-/** chevOne (one vessel's heads placed by a stream's pattern) and chevOrange: the tube's rule, written once so the skin's per-arm heads are the tube's own. Reads: chevKeep, chevHw, chevSize, chevAlpha, chevHead (CHEVRON_GLSL). */
+/** A plain tube owns every head it draws: chevOwn(sc) is 1 for the head whose centre stands at arc `sc`. A junction skin defines its own (skin/shaders.ts), the arm's share of the head's
+ *  centre, before CHEV_ONE_GLSL. */
+export const CHEV_OWN_PLAIN_GLSL = /* glsl */ `float chevOwn(float sc) { return 1.0; }`;
+
+/** chevOne (one vessel's heads placed by a stream's pattern) and chevOrange: the tube's rule, written once so the skin's per-arm heads are the tube's own. Reads: chevKeep, chevHw,
+ *  chevSize, chevAlpha, chevRing, chevHead (CHEVRON_GLSL) and chevOwn (the program defines it before this chunk: a tube's is 1, a skin's is its arm's share of the head's centre). */
 export const CHEV_ONE_GLSL = /* glsl */ `// One vessel's heads placed by a stream's pattern (veins-gl.js chevOne): se = A + B s is the vessel's arc along that stream (B = 1, se = s for its own), Dm the stream's distance. The
 // spacing is the zoom's, by the arc a head takes here (B), so a parcel that slows on entering a vessel bunches up as the blood does. ends: the weights of a link at the vessel's from and
 // to end (above 0: a chained end, through which the heads run on instead of fading). Returns the head's coverage and its rim, already faded by its place and its lattice.
@@ -168,12 +173,16 @@ vec2 chevOne(float s, float Lw, float se, float Bm, float Dm, float vd, float rv
   float kp = chevKeep(j, n0, lv);
   float hw = chevHw(R, wpc) * chevSize(kp), L = ${(2 * CHEV.LEN_OF_W).toFixed(1)} * hw;   // (a head is 6 CSS px tall from a tube 6 px across, as tall as the tube on a narrower one)
   if (abs(x) > (0.6 + 0.4 * rv) * L + 0.15 * hw + 4.0 * px) return vec2(0.0);
+  // WHO MAY DRAW THIS HEAD (chevOwn: 1 on a plain tube; a junction skin's arm gives the share of the head's centre the arm wins, 0 at a tie): a head no arm owns shrinks and goes like a head
+  // leaving the lattice, never a half-strength copy
+  float own = chevOwn(sc);
+  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = ${(2 * CHEV.LEN_OF_W).toFixed(1)} * hw; }
   float lo = 0.6 * L, ramp = max(2.0 * L, 0.12 * Pt);
   float a0 = sc < lo ? 0.0 : smoothstep(lo, lo + ramp, sc), a1 = Lw - sc < lo ? 0.0 : smoothstep(lo, lo + ramp, Lw - sc);
   float fade = min(mix(a0, 1.0, clamp(ends.x, 0.0, 1.0)), mix(a1, 1.0, clamp(ends.y, 0.0, 1.0))) * chevAlpha(kp);
   if (fade <= 0.0) return vec2(0.0);
   float dir = vd != 0.0 ? sign(vd) : (rv > 0.5 ? -1.0 : 1.0);
-  return chevHead(dir * x, abs(across) * R, hw, px, rv) * fade;
+  return chevHead(dir * x, abs(across) * R, hw, px, chevRing(wpc, px), rv) * fade;
 }
 float chevOrange(vec3 c) {
   return smoothstep(0.35, 0.55, c.r - c.b) * smoothstep(0.65, 0.8, c.r) * smoothstep(0.25, 0.35, c.g) * (1.0 - smoothstep(0.62, 0.78, c.g));

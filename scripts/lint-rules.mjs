@@ -747,6 +747,40 @@ export function focusRingHits(text) {
   }
   return out;
 }
+/** Rule `css-chevron` (strict, no allowance; 5 Dec, chevron diagnosis): a chevron is the family's icon (`chev-down`, `chev-right`, ... drawn by `<I n=...>`/`<Icon n=...>`: the 24 grid, 1.8 stroke, round caps), never a corner of a CSS box.
+ *  A rule that gives a box exactly two ADJACENT drawn borders (`border-width: 0 2px 2px 0`, or `border-right` with `border-bottom`) and also turns it to a diagonal, an odd multiple of 45 degrees (`rotate: 45deg`, `transform: rotate(-135deg)`),
+ *  is that corner chevron: it has square ends, a different weight on a 2x and a 3x screen, and a pivot that had to be nudged by hand (the quick-check hint, 4 Dec). Returns one description per offending rule. */
+export function borderChevronHits(text) {
+  const out = [];
+  const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const SIDE = { top: 0, right: 1, bottom: 2, left: 3, 'block-start': 0, 'inline-end': 1, 'block-end': 2, 'inline-start': 3 };
+  // 1 to 4 values as top, right, bottom, left (the CSS box shorthand)
+  const box = (v) => { const a = v.trim().split(/\s+/); return [a[0], a[1] ?? a[0], a[2] ?? a[0], a[3] ?? a[1] ?? a[0]]; };
+  const off = (v) => /^(0|0px|0em|0rem|none|hidden)$/.test(v);
+  const hasZeroWidth = (v) => v.split(/\s+/).some((w) => /^0(px|em|rem)?$/.test(w));
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const style = [false, false, false, false], width = [true, true, true, true];
+    let turn = null;
+    for (const d of m[2].split(';')) {
+      const k = d.indexOf(':');
+      if (k < 0) continue;
+      const name = d.slice(0, k).trim().toLowerCase(), value = d.slice(k + 1).replace(/!important\s*$/i, '').trim();
+      if (name === 'border') { const on = !off(value) && !/\bnone\b|\bhidden\b/.test(value); for (let i = 0; i < 4; i++) { style[i] = on; width[i] = !hasZeroWidth(value); } }
+      else if (name === 'border-style') box(value).forEach((v, i) => { style[i] = !off(v); });
+      else if (name === 'border-width') box(value).forEach((v, i) => { width[i] = !off(v); });
+      else if (/^border-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$/.test(name)) { const i = SIDE[name.slice(7)]; style[i] = !off(value) && !/\bnone\b|\bhidden\b/.test(value); width[i] = !hasZeroWidth(value); }
+      else if (/^border-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)-width$/.test(name)) width[SIDE[name.slice(7, -6)]] = !off(value);
+      else if (/^border-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)-style$/.test(name)) style[SIDE[name.slice(7, -6)]] = !off(value);
+      else if (name === 'rotate' || name === 'transform') {
+        for (const r of value.matchAll(/(?:^|[\s(])(-?\d*\.?\d+)deg\b/g)) { const a = ((parseFloat(r[1]) % 90) + 90) % 90; if (a === 45) turn = parseFloat(r[1]); }
+      }
+    }
+    const on = [0, 1, 2, 3].filter((i) => style[i] && width[i]);
+    const adjacent = on.length === 2 && (on[1] - on[0] === 1 || (on[0] === 0 && on[1] === 3));
+    if (adjacent && turn !== null) out.push(`${m[1].trim().replace(/\s+/g, ' ')} { two adjacent borders, turned ${turn}deg }`);
+  }
+  return out;
+}
 export const CSS_SHAPE_KINDS = ['border-radius', 'box-shadow'];
 export const cssShapeExempt = (p) => vendored(p) || /\.copied\./.test(p) || p.endsWith('ui/styles/tokens.css');
 /** the raw hits of one stylesheet's text: { 'border-radius': n, 'box-shadow': n } (a kind with no hit is absent) */
