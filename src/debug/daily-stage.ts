@@ -12,6 +12,7 @@ import { talkOn } from '../state/deck.ts';
 import { leaveTalk } from '../ui/shell/talk.ts';
 import { setStainPick } from '../ui/shell/figure-switch.ts';
 import { sceneOf } from './daily-states.ts';
+import { cel, sceneApi } from '../scene/api.ts';
 import { stillPage, until, sleep, MENU_ROWS, type SettleKit } from '../ui/debug/audit/capture-settle.ts';
 
 export interface StageResult { scene: string; ok: boolean; moving: string; note: string; preset: string; view: string }
@@ -43,6 +44,12 @@ async function patient(id: string): Promise<void> {
   await until(() => useEngine.getState().frames >= f0 + 3, 15000);
 }
 
+/** The Lobule is made once per page and on a software GPU that takes minutes (the weld plan read in, the first plate painted in the worker): it is asked for when the page's first
+ *  scene is staged, so it is ready by the time its scene comes, as the quiet ladder would ask on a person's fast link. Once per page. */
+let microAsked = false;
+/** What the Lobule's preparation is on, for a picture taken while it was still being made. */
+const microNow = (): string => (cel.microPrimedNow ? 'ready' : cel.microWhat || 'not started');
+
 /** Puts the page into `scene` and waits until it is still. Never throws: a scene that cannot be reached says why in `note` and is taken as it stands. */
 export async function stage(id: string): Promise<StageResult> {
   const scene = sceneOf(id);
@@ -50,6 +57,7 @@ export async function stage(id: string): Promise<StageResult> {
   if (!scene) return out(false, '', `no scene called ${id}`);
   const { play } = await import('../ui/shell/transport.ts');
   let note = '', k: SettleKit = nothingKit;
+  if (!microAsked) { microAsked = true; sceneApi.prepareMicro(); }
   try {
     await clear();
     await patient(scene.preset);
@@ -85,8 +93,9 @@ export async function stage(id: string): Promise<StageResult> {
         goToView('lobule');
         await until(() => useShell.getState().view === 'lobule', 8000);
         setStainPick('trichrome');
-        // (the lobule is made on first visit: "Preparing the lobule…" stands for a long while on a software GPU)
-        await until(() => !document.querySelector('.sh-waitcue'), 120000);
+        // (the lobule is made on first visit: "Preparing the lobule…" stands for minutes on a software GPU)
+        await until(() => cel.microPrimedNow && !document.querySelector('.sh-waitcue'), 300000);
+        if (!cel.microPrimedNow) note = `the lobule was still being made after 5 minutes (${microNow()})`;
         break;
       }
       case 'case-stop': {
