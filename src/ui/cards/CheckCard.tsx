@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Deck } from '../../decks/schema.ts';
-import { CHECK_HINT, CHECK_LINE, CHECK_TITLE } from '../../decks/check.ts';
+import { CHECK_LINE, CHECK_TITLE } from '../../decks/check.ts';
 import { useUi } from '../ui-store.ts';
 import { NameTab } from './NameTab.tsx';
 import { Line } from './Line.tsx';
+import { I } from '../shell/icons.tsx';
 import { pageOf } from './pages.ts';
 import { GLIDE_MS } from './rail.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
@@ -85,7 +86,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
         {shown.map(([q, a], j) => { const k = first + j; return (
           <li key={k} className={open.has(k) ? 'open' : shut(k) ? 'leaving' : undefined} style={{ gridRow: j + 1 }}>
             <button type="button" className="pzc-q" data-audit-select="" aria-expanded={open.has(k)} aria-controls={`pzc-a${k}`} onClick={() => toggle(k)}>
-              <span><Line text={q} read={read} /></span><span className="pzc-hint" aria-hidden="true">{CHECK_HINT}</span>
+              <span><Line text={q} read={read} /></span><span className="pzc-hint" aria-hidden="true"><I n="chev-down" className="chev" /></span>
             </button>
             {(open.has(k) || leaving.has(k)) && (
               <div className={shut(k) ? 'pzc-a leaving' : 'pzc-a'} id={`pzc-a${k}`} aria-hidden={shut(k) ? true : undefined}><p><Line text={a} read={read} /></p></div>
@@ -93,7 +94,11 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
           </li>
         ); })}
         <li className="pzc-ghost" aria-hidden="true">
-          {shown.map(([q], j) => (<div key={`q${j}`} className="pzc-gq"><div className="pzc-q"><span><Line text={q} read={read} /></span><span className="pzc-hint">{CHECK_HINT}</span></div></div>))}
+          {shown.map(([q], j) => (
+            <div key={`q${j}`} className="pzc-gq">
+              <div className="pzc-q"><span><Line text={q} read={read} /></span><span className="pzc-hint"><I n="chev-down" className="chev" /></span></div>
+            </div>
+          ))}
           <div className="pzc-gstack">{shown.map(([, a], j) => (<div key={`a${j}`} className="pzc-a"><p><Line text={a} read={read} /></p></div>))}</div>
         </li>
       </ol>

@@ -20,8 +20,8 @@ test('every row of the check list, the ghost included, stands in column 1', () =
 test('the tap mark is a chevron with no fill and no pill, and it turns when the answer is open', () => {
   const h = rule('.pzc-hint');
   assert.ok(!has(h, 'border-radius') && !has(h, 'background'));
-  assert.equal(parseFloat(decl(h, 'font-size')!), 0);
-  assert.equal(decl(rule('.pz-check li.open .pzc-hint::before'), 'rotate'), '225deg');
+  assert.ok(!has(h, 'font-size'), 'no words to hide: the mark is the family icon');
+  assert.equal(decl(rule('.pz-check li.open .pzc-hint .chev'), 'rotate'), '180deg');
 });
 
 test('a phone\'s check card is compact, never the upright iPad\'s tab card (quick-check.md "on a phone"; 4 Dec T-14): title 21, line 13.5, questions 16 (answers 14)', () => {

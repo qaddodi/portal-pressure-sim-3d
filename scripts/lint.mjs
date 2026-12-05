@@ -10,7 +10,7 @@ import { checkDup, BASELINE as DUP_BASELINE } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countAll, judgeGreps, readAllowance } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, lowerRatchet, sortedCounts, RATCHET_FILES, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, textCloud } from './lint-rules.mjs';
+import { legacyFile, legacyCounts, judgeLegacy, lowerLegacy, LEGACY_BASELINE, lintFiles, judge, RULES, conflictMarkers, cssProblems, longLines, judgeLongLines, LONG_LINE, cssShape, judgeCssShape, lowerCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, textCloud } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -107,6 +107,8 @@ const shapeAllow = existsSync(shapePath) ? JSON.parse(readFileSync(shapePath, 'u
 const shapeCounts = cssShape(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));
 const shape = judgeCssShape(shapeCounts, shapeAllow);
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/') && !x.endsWith('ui/styles/tokens.css'))) for (const h of focusRingHits(readFileSync(join(root, f), 'utf8'))) problems.push(`focus-ring: ${f}: \`${h}\` (a ring is \`var(--focus)\`, the one token)`);
+// One chevron (rule css-chevron, strict: no allowance): a chevron is the family icon, never two rotated borders of a box (see borderChevronHits).
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of borderChevronHits(readFileSync(join(root, f), 'utf8'))) problems.push(`css-chevron: ${f}: ${h} (draw a chevron with the family icon: <I n="chev-down" className="chev" />, docs/approved/icons.md)`);
 
 // The stylesheet ratchets (rules raw-space, type-ladder, instrument-prefix; scripts/css-ratchets.mjs): per-stylesheet counts that may only go down, in frozen files. `--update` lowers them (a missing file is written first).
 const ratchetIn = ratchetCounts(tracked.filter((f) => f.endsWith('.css') && f.startsWith('src/')).map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') })));

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { FLOW_MARKS_GLSL, CHEV_ONE_GLSL } from '../src/scene/vessels/glsl-shared.ts';
+import { block, shaderText } from './shader-text.ts';
 
 const body = (src: string, name: string): string => {
   const at = src.indexOf(name);
@@ -32,7 +33,9 @@ test('flowHeads hands back the centre arc of the head it drew (blended with the 
 
 test('a skin draws every head whole by the owner of its centre, inside the arm\'s cylinder, and never weights it by the pixel\'s own weight', () => {
   const main = body(SKIN_FS, 'void main(');
-  assert.match(main, /skinOwner\(i, seamP \+ tJA\[i\] \* \(\(chevCentreArc - armArc\[i\]\.x\) \/ \(armArc\[i\]\.y \* SKIN_U\)\), kPx\)/);
+  // (the owner is asked inside the head, by chevOwn, from the arm main sets: the arm's seam, its direction, its arc and radius, and the skin's k)
+  assert.match(main, /gOwnOn = abs\(armArc\[i\]\.y\) > 0\.5; gOwnArm = i; gOwnSeam = armAxisP\[i \* [0-9]+ \+ 2\]\.xyz; gOwnDir = tJA\[i\]; gOwnArc = armArc\[i\]\.xy; gOwnR = rOwn; gOwnK = kPx;/);
+  assert.match(block(shaderText(SKIN_FS), 'float chevOwn(float sc) {'), /skinOwner\(gOwnArm, gOwnSeam \+ gOwnDir \* \(\(sc - gOwnArc\.x\) \/ \(gOwnArc\.y \* SKIN_U\)\), gOwnK\)/);
   assert.match(main, /1\.0 - smoothstep\([0-9.]+, [0-9.]+, latK\)/);
   assert.ok(!/headAcc \+= wI \*/.test(main), 'no head is scaled by its pixel\'s weight any more (that is what sliced it)');
   // an arm is not skipped for a small weight before its heads: an arm that owns a head's centre still draws it
@@ -56,7 +59,9 @@ test('a head is whole or gone: its owner share is sharpened (the two arms still 
   const m = await import('../src/scene/vessels/skin/shaders.ts');
   assert.ok(m.SKIN_HEAD_GATE_TO <= 1.0 && m.SKIN_HEAD_GATE_TO < m.SKIN_HEAD_LAT_FROM, 'no head past the wall of its own cylinder');
   const main = body(m.SKIN_FS, 'void main(');
-  assert.match(main, /max\(skinOwner\(i, seamP/);
+  assert.match(block(shaderText(m.SKIN_FS), 'float chevOwn(float sc) {'), /return max\(smoothstep\([0-9.]+, [0-9.]+, share\), tubeSide\);/);
+  assert.ok(!/ownH|hI \*= gate \*/.test(main), 'a head is never multiplied by a share any more');
+  assert.match(block(shaderText(m.SKIN_FS), 'void main('), /if \(gate > 0\.0 && abs\(armArc\[i\]\.y\) > 0\.5\) hI \*= gate;/);
 });
 
 // Mohammad, 24 Nov: "chevrons hide under the joins, in every lens". Rendered (software GL, Pressure lens, the portal confluence): with the skins on, the heads along the bent trunks were pale ghosts; with ?joins=old they were whole.
@@ -78,11 +83,12 @@ test('a head\'s place across is measured from the SAME straight axis as its arc 
 test('a head centred on the tube\'s side of the seam is finished by the skin whoever owns the place; only a head well inside the skin goes by the owner', async () => {
   const m = await import('../src/scene/vessels/skin/shaders.ts');
   const main = body(m.SKIN_FS, 'void main(');
-  assert.match(main, /float aIn = \(chevCentreArc - armArc\[i\]\.x\) \* armArc\[i\]\.y \/ max\(rOwn, 1e-4\);/);
-  assert.match(main, /float ownH = max\(skinOwner\(/);
-  assert.match(main, /, tubeSide\);/);
+  const own = block(shaderText(m.SKIN_FS), 'float chevOwn(float sc) {');
+  assert.match(own, /float aIn = \(sc - gOwnArc\.x\) \* gOwnArc\.y \/ max\(gOwnR, 1e-4\);/);
+  assert.match(own, /if \(tubeSide >= 1\.0\) return 1\.0;/);
+  assert.match(own, /, tubeSide\);/);
   assert.ok(m.SKIN_HEAD_TUBE_SIDE > 0 && m.SKIN_HEAD_TUBE_SIDE <= 1.0, 'the tube\'s side ends where a head\'s tail stops reaching the tube (about 0.7 radii past the seam): further in, two arms\' heads would pile up at a node');
-  assert.ok(m.SKIN_HEAD_SHARP > 4, 'sharpened shares');
+  assert.ok(m.SKIN_HEAD_SHARP >= 2 && m.SKIN_HEAD_SHARP <= 8, 'soft enough that a head\'s share moves over a few px of its travel');
   assert.ok(!/step\(0\.5, smoothstep/.test(main) && !/ownH = max\(step\(/.test(main), 'no hard cut of a head\'s ownership: it flickered at every join');
 });
 
@@ -110,4 +116,52 @@ test('the arms\' head ownership weights sum to 1 at every distance, and change s
   }
   assert.ok(worst < 1e-9, 'sum is 1');
   assert.ok(jump < 0.2, 'no jump per step: ' + jump);
+});
+
+// Mohammad's 2 Dec capture (4 Dec review, item 2): a faint ghost star at the node of every fork. Root cause: an arm drew a head at its SHARE of the head's centre (softmax over the sum: 1/n at a tie), so at a tie two or three arms each drew half or a third of a head along their own
+// axes, a pale star. The general rule, over every set of arm distances: at most ONE arm draws a head, a head nobody clearly wins is drawn by nobody, and the winner's head leaves the way a head leaves the lattice (shrinking, never a translucent copy).
+import { SKIN_HEAD_OWN_FROM, SKIN_HEAD_OWN_TO, SKIN_HEAD_SHARP, skinHeadKeepJs } from '../src/scene/vessels/skin/shaders.ts';
+const shares = (d: number[], k: number): number[] => { const lo = Math.min(...d), w = d.map((v) => Math.exp(-SKIN_HEAD_SHARP * (v - lo) / k)), S = w.reduce((a, b) => a + b, 0); return w.map((v) => v / S); };
+
+test('at most one arm draws a head, whole to the winner, and nobody draws one where no arm wins (no half or third of a head from each arm)', () => {
+  assert.ok(SKIN_HEAD_OWN_FROM >= 0.5, 'two arms cannot both be over a half: a head has one owner at most');
+  let seed = 7; const rnd = (): number => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let t = 0; t < 4000; t++) {
+    const n = 2 + Math.floor(rnd() * 4), k = 4 + rnd() * 60;
+    const d = Array.from({ length: n }, () => (rnd() - 0.4) * 3 * k);
+    const keeps = shares(d, k).map(skinHeadKeepJs);
+    assert.ok(keeps.filter((v) => v > 0).length <= 1, `arms ${d.map((v) => v.toFixed(1))}: two arms draw a head`);
+    assert.ok(keeps.reduce((a, b) => a + b, 0) <= 1 + 1e-12, 'the arms keep at most one head between them');
+  }
+  // a tie of two arms, or of three: nobody draws it (the faint star was every arm's half or third of the head)
+  for (const n of [2, 3, 4]) assert.deepEqual(shares(Array(n).fill(-9), 20).map(skinHeadKeepJs), Array(n).fill(0), `${n} arms tied`);
+  // a clear winner draws it whole; deep inside one arm nothing else is near
+  assert.equal(skinHeadKeepJs(1), 1); assert.equal(skinHeadKeepJs(SKIN_HEAD_OWN_TO), 1); assert.equal(skinHeadKeepJs(SKIN_HEAD_OWN_FROM), 0); assert.equal(skinHeadKeepJs(1 / 3), 0);
+  assert.ok(shares([-16, 14], 12).map(skinHeadKeepJs)[0] === 1, 'a head well inside one arm, a radius from the other, is whole');
+});
+
+test('a head carried across a fork shrinks away and a new one grows in beyond, smoothly: no jump per device pixel, and no pixel where two arms draw one', () => {
+  const k = 12;   // (the skin's blend width in device px at a vein of 8 css px radius on a 2x screen, about)
+  let prev = NaN, jump = 0, gap = 0;
+  for (let x = -60; x <= 60; x += 0.25) {
+    // the head's centre moves along the trunk's axis: its distance to the trunk's own tube stays -R, the branch's grows from -R at the node to +60 px away
+    const dTrunk = -16, dBranch = -16 + Math.max(0, x) * 0.7 + Math.max(0, -x) * 0.7;
+    const [a, b] = shares([dTrunk, dBranch], k).map(skinHeadKeepJs);
+    assert.ok(a === 0 || b === 0, `x ${x}: both arms draw`);
+    if (a === 0 && b === 0) gap += 0.25;
+    if (!Number.isNaN(prev)) jump = Math.max(jump, Math.abs(a - prev));
+    prev = a;
+  }
+  assert.ok(jump < 0.35, `the trunk's head changes by ${jump.toFixed(2)} per quarter device px`);
+  assert.ok(gap <= 8, `no head for ${gap} px of the trunk at the node: a head's length at most`);
+});
+
+test('a head no arm owns is shrunk by the rule of a head leaving the lattice (chevSize and chevAlpha over the owner share), never multiplied into a translucent copy', async () => {
+  const { CHEV_ONE_GLSL: one } = await import('../src/scene/vessels/glsl-shared.ts');
+  assert.match(block(shaderText(one), 'vec2 chevOne('), /float own = chevOwn\(sc\);\s*if \(own < 1\.0\) \{ kp = min\(kp, own\); hw = chevHw\(R, wpc\) \* chevSize\(kp\);/);
+  assert.match(block(shaderText(one), 'vec2 chevOne('), /\* chevAlpha\(kp\);/, 'the head\'s opacity is chevAlpha of the same keep: opaque until the last of it');
+  // a plain tube owns every head it draws: the stub is 1, so a tube's heads are the pixels they were
+  const { CHEV_OWN_PLAIN_GLSL } = await import('../src/scene/vessels/glsl-shared.ts');
+  assert.match(CHEV_OWN_PLAIN_GLSL, /return 1\.0;/);
+  assert.ok(VESSEL_FS.includes(CHEV_OWN_PLAIN_GLSL) && !SKIN_FS.includes(CHEV_OWN_PLAIN_GLSL), 'the tube has the stub, the skin its own chevOwn');
 });

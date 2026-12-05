@@ -36,6 +36,7 @@
 17. Surgical shunts and Add shunt are `shunt`, a short bridge joining two veins; `stent` keeps TIPS, DIPS, Stent open and Diameter.
 18. Show frame breakdown is `breakdown`, stacked bars; frame rate keeps `frames`.
 19. Every chevron draws the family's: the presenter bar and the vessel menu read `ICON_PATHS`, From readings' CSS border chevrons are `chev-right` (turned for down and up), and the search's "N match ›" is words then `chev-right`. The right-click menu's approved ‹ › stay text.
+20. The quick-check card's tap mark (the last CSS border chevron, a rotated corner with a hand-set pivot) is `chev-down` through the shared `.chev` class, 16 px on the ladder, turning 180 degrees about its own centre when the answer opens. A stylesheet may not draw a chevron from two turned borders: lint rule `css-chevron` (strict; `tests/lint-rules.test.ts`).
 - Kept as they were: plus and minus ("one more", "one less"), chev-right ("go there"), info (About, more about a row).
 - Cards 2 (From readings row drew rewind filled) and 3 (Touch row drew Info) were bugs, fixed by "Fix close buttons and 44 px controls".
 

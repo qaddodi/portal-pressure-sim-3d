@@ -91,8 +91,15 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 - **Cel shaded:** ink outlines and clean shapes, flat light from the upper left. Mohammad, 4 Dec 2026: "Cel shading does not mean never visible tone steps." A crisp one-pixel antialiased tone step is part of the look (vessels' two tones, Organ depth, the pool's bands: "Keep today's hard step", `docs/approved/cel-tone-steps.md`). Do not smooth it. Organs keep their original look (3-tone organ bands were
   tried and hated). The cirrhotic liver default is cel15: nodular outline, faint soft face, no drawn cells. Lobule fibrosis has no black ink.
-- **Flow marks are chevrons**, never bands or stripes: 130 px pitch, calm and laminar in healthy vessels, turbulence only past a real
-  narrowing.
+- **Flow marks are chevrons**, never bands or stripes: calm and laminar in healthy vessels, turbulence only past a real
+  narrowing. A vessel shows ONE size of head at one zoom, whole heads standing 92 to 184 px apart (the lattice halves or doubles inside
+  the zoom, 130 px at its middle): the in-between heads leave by shrinking in a narrow band of the zoom, never half-size for the whole
+  octave (5 Dec, `src/scene/blood/chevron-glsl.ts` `chevKeep`; `tests/chevron-octaves.test.ts`). At a junction one arm owns a head and an
+  unowned head shrinks away, so no head is ever drawn twice as a pale star (`chevOwn`, `tests/skin-head-owner.test.ts`). The outline is
+  the same weight in CSS px on a 2x and a 3x screen (`chevRing`, `tests/chevron-ring.test.ts`).
+- **A chevron in the interface is the family's icon** (`chev-down` and kin, drawn by `<I n="chev-down" className="chev" />`), never two
+  turned borders of a box: the lint rule `css-chevron` (strict, no allowance) fails a stylesheet that draws one. The quick-check tap mark
+  was the last (5 Dec).
 - **Vessels:** connected, smooth tapers, proper junctions, no gaps, stubs, necks or flat ends. A vessel merging into a faded one fades
   on approach so both share the fade at the junction; open ends just fade, no cap.
 - **Highlight is a glow**, in the item's own colour, fading toward both ends. No thicker outline, no recolour.

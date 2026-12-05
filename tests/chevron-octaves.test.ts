@@ -1,8 +1,8 @@
 // The chevrons are spaced the same on the SCREEN at every zoom (Mohammad, 20 Nov: "too many chevrons when I zoom in and not many when zoomed out, spaced equally no matter what zoom"): the lattice is chosen by octaves of the
-// pitch in screen px (CHEV.PITCH_PX), a coarser octave's heads are every other head of the finer one (a head never moves when the octave changes), and the in-between heads fade over the octave (chevKeep).
+// pitch in screen px (CHEV.PITCH_PX), a coarser octave's heads are every other head of the finer one (a head never moves when the octave changes), and the in-between heads leave across a narrow band of the octave (chevKeep).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHEV, CHEV_LEVEL_MIN, chevKeepJs, chevLevel } from '../src/scene/blood/chevron-glsl.ts';
+import { CHEV, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
 
@@ -12,21 +12,42 @@ const ZOOMS = [0.25, 0.35, 0.5, 0.71, 1, 1.41, 2, 2.83, 4, 5.66, 8];
 /** CSS px to a figure unit at the default fit (1 scene unit = 300 figure units; the fit is min(w / 2.64, h / 3.88) px to a scene unit) times the zoom. */
 const pxPerUnit = (w: number, h: number, z: number): number => Math.min(w / (2 * 1.32), h / (2 * 1.94)) / 300 * z;
 
-test('at 0.25x to 8x of the default fit the full heads are 1 to 2 pitches apart, the whole lattice 0.5 to 1 pitch, and the density is one head per PITCH_PX exactly', () => {
+test('at 0.25x to 8x of the default fit the lattice is 0.5 to 1 pitch and the heads on show stand 0.7 to 1.4 pitches apart (92 to 184 px), the pitch the geometric middle', () => {
+  const lo = CHEV.PITCH_PX * Math.pow(2, -CHEV.LEAVE_AT), hi = CHEV.PITCH_PX * Math.pow(2, CHEV.LEAVE_AT);
   for (const [name, w, h] of FITS) for (const z of ZOOMS) {
     const ppu = pxPerUnit(w, h, z), lvl = chevLevel(CHEV.PITCH_PX / ppu, BASE);
-    const coarse = 2 * lvl.P * ppu, fine = lvl.P * ppu;
-    assert.ok(coarse >= CHEV.PITCH_PX - 1e-6 && coarse <= 2 * CHEV.PITCH_PX + 1e-6, `${name} ${z}x: full heads ${coarse.toFixed(1)} px apart`);
+    const fine = lvl.P * ppu;
     assert.ok(fine >= CHEV.PITCH_PX / 2 - 1e-6 && fine <= CHEV.PITCH_PX + 1e-6, `${name} ${z}x: the lattice ${fine.toFixed(1)} px`);
-    // the density: the even heads whole, the odd ones at their keep: heads per px = 1 / PITCH_PX at every zoom
-    let sum = 0; const N = 256;
-    for (let j = -N; j < N; j++) sum += chevKeepJs(j, lvl.n0, lvl.lv);
-    const perPx = sum / (2 * N * fine);
-    assert.ok(Math.abs(perPx * CHEV.PITCH_PX - 1) < 1e-6, `${name} ${z}x: one head per ${(1 / perPx).toFixed(2)} px`);
+    // the heads on show (keep over a half): every head of the lattice until the odd ones have left, every other head after
+    const shown: number[] = [];
+    for (let j = -64; j <= 64; j++) if (chevKeepJs(j, lvl.n0, lvl.lv) >= 0.5) shown.push(j);
+    const gap = shown.length > 1 ? (shown[1]! - shown[0]!) * fine : Infinity;
+    assert.ok(gap >= lo - 1e-6 && gap <= hi + 1e-6, `${name} ${z}x: heads ${gap.toFixed(1)} px apart (${lo.toFixed(0)} to ${hi.toFixed(0)})`);
   }
 });
 
-test('the two weights across an octave sum to 1 where they trade (the odd heads keep exp2(1 - f) - 1, the even ones whole) and each head stands still when the octave changes', () => {
+// Mohammad's 2 Dec capture (4 Dec review): the heads of ONE vessel came in two sizes, big and small in turn, at most zooms. Root cause: the in-between heads of the finer octave shrank across the WHOLE octave (keep exp2(1 - f) - 1), so a head was
+// not whole for most of the zoom range and every vessel read big, small, big, small. They now leave across a narrow band (CHEV.LEAVE_BAND of the octave) and are whole outside it. This is the general rule, over every head and every phase of the octave.
+test('every head is whole (one size, fully inked) at every zoom except inside the narrow band where the in-between heads leave', () => {
+  const STEP = 0.001;
+  let notWhole = 0, phases = 0;
+  for (let f = 0; f < 1 - 1e-9; f += STEP) {
+    phases++;
+    const sizes = new Set<string>();
+    for (let j = -32; j <= 32; j++) {
+      const keep = chevKeepJs(j, 0, f);
+      if (keep > 0) sizes.add(`${chevSizeJs(keep).toFixed(4)}:${chevAlphaJs(keep).toFixed(4)}`);
+    }
+    const inBand = f > CHEV_LEAVE_FROM - 1e-9 && f < CHEV_LEAVE_TO + 1e-9;
+    if (sizes.size > 1) notWhole++;
+    if (!inBand) assert.equal(sizes.size, 1, `phase ${f.toFixed(3)} of the octave: the heads on show are not all one size (${[...sizes].join(' ')})`);
+  }
+  assert.ok(notWhole / phases <= CHEV.LEAVE_BAND + 2 * STEP, `${(100 * notWhole / phases).toFixed(1)}% of the octave has two sizes`);
+  assert.ok(CHEV.LEAVE_BAND <= 0.2 && CHEV.LEAVE_BAND >= 0.1, 'narrow, yet wide enough that a head shrinks over a few px of zoom and never pops');
+  assert.ok(Math.abs(CHEV.LEAVE_AT - 0.5) < 1e-9, 'centred, so the spacing swings the same either side of the pitch');
+});
+
+test('a head that leaves does so smoothly, and each head stands still when the octave changes', () => {
   for (let n = -4; n <= 4; n++) {
     const eps = 1e-7, below = chevLevel(BASE * Math.pow(2, n + 1) * (1 - eps), BASE), above = chevLevel(BASE * Math.pow(2, n + 1) * (1 + eps), BASE);
     assert.equal(below.n0, n); assert.equal(above.n0, n + 1);
@@ -36,13 +57,15 @@ test('the two weights across an octave sum to 1 where they trade (the odd heads 
     for (const [pos, wgt] of b) { if (Math.abs(pos) > 60 * BASE * Math.pow(2, n)) continue; assert.ok(a.has(pos), `octave ${n}: a head at ${pos} appears from nowhere`); assert.ok(Math.abs(a.get(pos)! - wgt) < 1e-3, `octave ${n}: head ${pos} weight ${a.get(pos)} to ${wgt}`); }
     for (const [pos, wgt] of a) { if (Math.abs(pos) > 60 * BASE * Math.pow(2, n)) continue; assert.ok(b.has(pos) || wgt < 1e-3, `octave ${n}: a head at ${pos} vanishes`); }
   }
-  for (let f = 0; f <= 1; f += 0.05) {
-    const odd = chevKeepJs(1, 0, f), even = chevKeepJs(2, 0, f);
-    assert.equal(even, 1, 'the heads of the next octave are whole');
-    assert.ok(odd >= 0 && odd <= 1);
-    assert.ok(Math.abs((odd + (1 - odd)) - 1) < 1e-12);
-  }
-  assert.equal(chevKeepJs(1, 0, 0), 1); assert.ok(chevKeepJs(1, 0, 1) < 1e-12);
+  let prev = chevKeepJs(1, 0, 0), jump = 0;
+  for (let f = 0.001; f <= 1; f += 0.001) { const k = chevKeepJs(1, 0, f); jump = Math.max(jump, Math.abs(k - prev)); prev = k; assert.ok(k >= 0 && k <= 1); }
+  assert.ok(jump < 0.06, `no jump per 0.001 of an octave: ${jump.toFixed(3)}`);
+  for (let f = 0; f <= 1; f += 0.05) assert.equal(chevKeepJs(2, 0, f), 1, 'the heads of the next octave are whole');
+  assert.equal(chevKeepJs(1, 0, 0), 1); assert.equal(chevKeepJs(1, 0, CHEV_LEAVE_FROM), 1); assert.equal(chevKeepJs(1, 0, CHEV_LEAVE_TO), 0); assert.equal(chevKeepJs(1, 0, 1), 0);
+});
+
+test('the shader\'s keep is the twin\'s: the same band, from the same two numbers', () => {
+  assert.match(CHEVRON_GLSL, new RegExp(`return 1\\.0 - smoothstep\\(${CHEV_LEAVE_FROM}, ${CHEV_LEAVE_TO}, lv - n0 - m\\);`));
 });
 
 test('the shaders choose the octave from the screen px with no floor short of CHEV_LEVEL_MIN, and the lattice stands on the stream\'s distance (the flow phase carries over)', () => {
