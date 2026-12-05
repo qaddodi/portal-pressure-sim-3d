@@ -174,8 +174,8 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .dk-roll-alts > span { grid-area: 1 / 1; white-space: nowrap; }
 .dk-roll-in, .dk-roll-now { display: inline-block; }
 .dk-roll-out { position: absolute; left: 0; right: 0; top: 0; text-align: inherit; }
-.dk-roll-in { animation: dk-roll-in var(--d-roll) var(--ease-arrive) both; }
-.dk-roll-out { animation: dk-roll-out var(--d-roll) var(--ease-arrive) both; }
+.dk-roll-in { animation: dk-roll-in var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
+.dk-roll-out { animation: dk-roll-out var(--d-roll) var(--ease-arrive) var(--roll-delay) both; }
 @keyframes dk-roll-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
 @keyframes dk-roll-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
 
