@@ -20,8 +20,8 @@ const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'
 // 1f9d207 re-pin moved their dots into crowds (bisected: e4a7953d7); Mohammad's pick, 4 Dec 1:51 AM: "Numbers and key there" (no clean spot, the key,
 // never a leader across a curve). outflow 300 and 350 and ten-years left it.
 const KEY_STILL: Record<string, number[]> = {
-  // (engine cc0898f, 6 Dec: outflow and ten-years crowd at 300 and 350 again; next-bleed names its dots from 350 up: eleven widths down to ten)
-  'outflow/relation': [300, 350],
+  // (engines cc0898f and 7433c24, 6 Dec: outflow crowds at 300, ten-years at 300 and 350; next-bleed names its dots from 350 up: eleven widths down to nine)
+  'outflow/relation': [300],
   'ten-years/relation': [300, 350],
   'cause-treated/relation': [300, 350],
   'next-bleed/relation': [300],

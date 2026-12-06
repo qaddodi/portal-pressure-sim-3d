@@ -64,17 +64,21 @@ test('every table in every deck: a HVPG or PPG cell is level exactly when it mov
   assert.ok(level >= 1, `${level} level cells (07.11's 15.3 among them)`);
 });
 
-test('07.11: the EVL row\'s 16.4 to 15.3 is level, not a green "better" against the words', () => {
+test('07.11: the EVL row, 10 months on EVL alone, is level against the bleed, not a green "better" against the words ("the HVPG stays high")', () => {
   const t = tables.find((x) => x.name === 'next-bleed/summary')!;
-  const m = tableModel(t.s.table!, pendingRows(t.d, t.s));
-  const hv = m.rows.map((r) => r.cells.find((c) => c.k === 'hvpg')!);
-  assert.equal(hv[0]!.text, '16.7');
-  const at = m.rows.findIndex((r) => /^EVL, 10 months later/.test(r.title));   // (15.2, then 15.3, then 15.5 as the engine moved on 28 Nov; the row is found by its title, not its number)
+  const rows = pendingRows(t.d, t.s), m = tableModel(t.s.table!, rows);
+  // the row is found by its title and its numbers are the slide's own readings, never typed here (16.4 to 15.2, 15.3, 15.5 as the engine moved on)
+  const at = m.rows.findIndex((r) => /^EVL, 10 months later/.test(r.title));
   assert.ok(at > 0, 'the EVL row is still in the table');
-  const evl = hv[at]!;
-  assert.equal(evl.text, '15.5');
-  assert.equal(evl.arrow, 0);
-  assert.equal(evl.eff, null, 'no green "better" on a drift');
+  const base = baseOf(rows, at)!;
+  assert.equal(base, rows[0], 'the EVL row is compared with the bleed it follows');
+  const a = atShown('hvpg', fpv('hvpg', rows[at]!.f!))!, b = atShown('hvpg', fpv('hvpg', base.f!))!;
+  const hv = m.rows.map((r) => r.cells.find((c) => c.k === 'hvpg')!);
+  assert.equal(hv[0]!.kind, 'ref', 'the bleed is the reference row');
+  const moved = Math.abs(a - b) / b;
+  assert.ok(moved < UNCHANGED_UNDER.hvpg!, `EVL alone leaves the portal pressure where it was, yet the model reads ${b} to ${a} mmHg (${(moved * 100).toFixed(1)}%)`);
+  assert.equal(hv[at]!.arrow, 0);
+  assert.equal(hv[at]!.eff, null, 'no green "better" on a drift');
 });
 
 test('arrows only (owner, 27 Nov 2026): a compared cell prints no number in any table of any deck; the reference row keeps its numbers; the number stays in the hover and for a screen reader', () => {

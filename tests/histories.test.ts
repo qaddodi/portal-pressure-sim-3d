@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { COURSES, storyOf } from '../src/ui/histories/courses.ts';
 import { playCourse, metaOf } from '../src/ui/histories/play.ts';
 import { render } from '../src/ui/histories/render.ts';
+import { CLOT_LYSIS } from '../src/engine/hales/portal/engine.js';
 import { stateOf, stateLine, lengthWords } from '../src/ui/histories/state-words.ts';
 import type { Baked, EntryOut } from '../src/ui/histories/types.ts';
 
@@ -72,12 +73,16 @@ test('Refractory ascites: diuretics from the start, three large taps with albumi
   assert.ok(at(b, tips.day - 1).asc > 2.0, 'the fluid had come back by the time of the TIPS');
 });
 
-test('Acute portal vein thrombosis: anticoagulation at once, and the clot clears under it', () => {
+test('Acute portal vein thrombosis: anticoagulation at once, and the clot partly clears under it', () => {
   const b = by('hist-pvt');
   const a = find(b, (e) => e.step === 'anticoag')!;
   assert.ok(a.day <= 2, 'at once');
   assert.deepEqual(a.keys, ['anticoag']);
-  assert.ok(b.now.clot! < 0.6 && b.now.clot! > 0, `the clot is partly cleared (${b.now.clot})`);
+  // (Anticoagulation clears only the clot still fresh, since hales-engine 7433c24 (#28, CLOT_LYSIS): started at once, a total portal clot keeps about the lumen Plessier 2010's
+  // early-treated cohort reached (38 % recanalized), less what organized in the days before the start. Read from the engine's own figures, not typed: 0.64 here, started on Day 1.)
+  const left = 1 - CLOT_LYSIS.share * Math.exp(-a.day / CLOT_LYSIS.organizeDays);
+  assert.ok(b.now.clot! > 0 && b.now.clot! < 1, `the clot is partly cleared (${b.now.clot})`);
+  assert.ok(Math.abs(b.now.clot! - left) < 0.01, `as an early start clears it: ${b.now.clot} left, ${left.toFixed(3)} by the engine's rule`);
   assert.ok(b.now.meds.includes('Anticoagulation'));
   assert.ok(at(b, b.snap.day).ppg < at(b, 1).ppg / 2, 'the gradient came down with it');
   assert.ok(!b.entries.some((e) => e.params && (e.params as { tips: { on: boolean } }).tips.on), 'no TIPS: it is not first line');

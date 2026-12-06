@@ -1,7 +1,7 @@
 // The Changes list and the "n running" count are the 2D app's, word for word: tests/fixtures/changes-2d.json is what 2D's inspector.js and chart.js answered
 // (scripts/gen-treat.mjs) for every preset and for an edit of each branch; the 3D port must say the same. One departure, on purpose (2 Dec glue audit): a closed short gastric feeder (occ:C2) is
 // worded as what closed it, "Glue (cyanoacrylate)" (procedure-names.js), where 2D said "Short / posterior gastric veins occluded"; the fixture's one label was changed by hand to match.
-// The engine's presets move on from the ones 2D answered for (MOVED below): each such preset's expected list is the 2D answer with the move read from the engine's own preset,
+// The engine's presets move on from the ones 2D answered for (MOVED and ON_THERAPY below): each such preset's expected list is the 2D answer with the move read from the engine's own preset,
 // worded as 2D words it, never typed here, and each entry fails the day its preset no longer departs. The fixture itself stays the 2D app's record.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,24 +25,38 @@ const withDiuretics = (c: Case): Expect => {
   return { changes, count: c.count + 1 };
 };
 const fibPost = (c: Case) => Number(/×([\d.]+)$/.exec(c.changes.find((x) => x.key === 'fib:post')!.label)![1]);
-/** Presets the engine moved on from the 2D app's, by what moved: departs reads the engine's preset against 2D's answer, expect is 2D's answer with the move laid on. */
-const MOVED: Record<string, { why: string; departs: (c: Case, p: Engine) => boolean; expect: (c: Case, p: Engine) => Expect }> = {
+/** A move the engine made from the 2D app's presets: departs reads the engine's preset against 2D's answer, expect is 2D's answer with the move laid on. */
+interface Move { why: string; departs: (c: Case, p: Engine) => boolean; expect: (c: Case, p: Engine) => Expect }
+/** Presets the engine moved on from by hand-set values (each entry fails the day its preset no longer departs). */
+const MOVED: Record<string, Move> = {
   // engine review M8 (3 Dec) and the re-anchors since (1f9d207, 1b14727, 524bb5c): the central-vein resistance is the engine's, not 2D's
   sos: {
     why: 'central-vein resistance re-anchored by the engine',
     departs: (c, p) => fibPost(c) !== p.fibrosis.R.post,
     expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'fib:post' ? { ...x, label: x.label.replace(/×[\d.]+$/, `×${p.fibrosis.R.post}`) } : x) }),
   },
-  // engine PR #25 (8a81a12): Budd-Chiari and the IVC web are past diagnosis, so their ascites is treated (EASL 2016; Baveno VIII 8.31 to 8.35): diuretics run
-  'budd-chiari': { why: 'on ascites therapy (engine #25)', departs: (c, p) => !!p.diuretics && !c.changes.some((x) => x.key === 'diuretics'), expect: withDiuretics },
-  'ivc-web': { why: 'on ascites therapy (engine #25)', departs: (c, p) => !!p.diuretics && !c.changes.some((x) => x.key === 'diuretics'), expect: withDiuretics },
+};
+// Every preset past diagnosis is treated (engine #25: Budd-Chiari and the IVC web, Baveno VIII 8.31 to 8.35; #26: the cardiac presets, owner's ruling 6 Dec), so the engine puts
+// presets on diuretics that 2D left untreated. Which ones is read from the engine's own presets, never listed here: a preset the engine runs on diuretics and
+// 2D answered without them gains 2D's own Diuretics entry. The other way (2D treated, the engine not) is not a move and still fails.
+const ON_THERAPY: Move = {
+  why: 'on ascites therapy past diagnosis (engine #25, #26)',
+  departs: (c, p) => !!p.diuretics && !c.changes.some((x) => x.key === 'diuretics'),
+  expect: withDiuretics,
 };
 const expected = (c: Case): Expect => {
-  const moved = c.edit ? undefined : MOVED[c.preset];
-  if (!moved) return c;
-  assert.ok(moved.departs(c, paramsOf(c) as Engine), `${c.name}: the engine's preset no longer departs from 2D's (${moved.why}); take its MOVED entry out`);
-  return moved.expect(c, paramsOf(c) as Engine);
+  if (c.edit) return c;
+  const p = paramsOf(c) as Engine;
+  const moved = MOVED[c.preset];
+  if (moved) assert.ok(moved.departs(c, p), `${c.name}: the engine's preset no longer departs from 2D's (${moved.why}); take its MOVED entry out`);
+  const handMoved = moved ? moved.expect(c, p) : c;
+  return ON_THERAPY.departs(c, p) ? ON_THERAPY.expect({ ...c, ...handMoved }, p) : handMoved;
 };
+
+test('the engine still moves some presets onto therapy 2D left untreated (the ON_THERAPY rule is not idle)', () => {
+  const moved = fx.cases.filter((c) => !c.edit && ON_THERAPY.departs(c, paramsOf(c) as Engine)).map((c) => c.preset);
+  assert.ok(moved.length > 0, 'no preset departs on diuretics any more: take ON_THERAPY out');
+});
 
 test('the Changes list reads the same as the 2D app for every preset and every branch', () => {
   assert.ok(fx.cases.length >= 40);

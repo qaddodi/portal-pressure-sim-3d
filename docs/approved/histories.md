@@ -12,7 +12,7 @@
 ## The five patients (each played on the real engine; every number, event and day is the model's)
 1. Cirrhosis, first bleed: carvedilol once portal hypertension is clinically significant; a bleed on it; a vasoactive drug and a band the same day; a pre-emptive TIPS within 72 hours; PPG under 12 after.
 2. Refractory ascites: on diuretics, three large taps with albumin as the fluid comes back, then a TIPS.
-3. Acute portal vein thrombosis: anticoagulation at once; the clot clears under it and the gradient comes down.
+3. Acute portal vein thrombosis: anticoagulation at once; the fresh clot partly clears under it and the gradient comes down.
 4. Budd-Chiari syndrome: anticoagulation, then an angioplasty of a hepatic vein; the ascites clears and no TIPS is needed.
 5. A TIPS that has narrowed: a TIPS for ascites, then months of stenosis; the gradient is over 12 again, the fluid is back, and Doppler picks it up.
 

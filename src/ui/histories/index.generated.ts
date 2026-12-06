@@ -276,8 +276,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "on anticoagulation"
    }
   ],
-  "story": "A fresh clot in the main portal vein. Anticoagulation from Day 1; the clot slowly clears and the pressure comes down.",
-  "path": "Anticoagulation, the clot clears",
+  "story": "A fresh clot in the main portal vein. Anticoagulation from Day 1; the fresh clot partly clears and the pressure comes down.",
+  "path": "Anticoagulation, the clot partly clears",
   "pv": [
    32.7, 33, 33, 29.5, 25, 21.9, 20, 18.9, 18.1, 17.5, 17, 16.7, 16.4, 16.1, 15.9, 15.8,
    15.6, 15.5, 15.4, 15.4, 15.3, 15.2, 15.2, 15.1, 15.1, 15, 15, 15, 15, 14.9, 14.9, 14.9,
@@ -304,7 +304,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    },
    {
     "from": 1,
-    "label": "On anticoagulation, the clot clears"
+    "label": "On anticoagulation, the clot partly clears"
    }
   ],
   "play": {
@@ -1405,12 +1405,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Years of right heart failure and tricuspid regurgitation have congested the liver. Diuretics from Day 20, a tricuspid repair on Day 120. The HVPG stays normal throughout: both wedged and free pressures are high.",
   "path": "Diuretics, then the valve is repaired",
   "pv": [
-   22, 22.8, 22.9, 22.8, 22.7, 22.7, 22.6, 22.6, 22.6, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22,
+   27.4, 28.1, 28, 26.7, 23.9, 23.2, 22.7, 22.4, 22.4, 22.4, 22.4, 22.5, 22.5, 22.5, 22.5, 22.5,
    20.9, 20.9, 20.9, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
    21, 21, 21, 21, 21, 21, 21
   ],
   "days": 300,
-  "max": 24,
+  "max": 32,
   "marks": [
    {
     "day": 120,
@@ -1499,7 +1499,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 2,
+   "events": 5,
    "medicines": 1
   }
  }

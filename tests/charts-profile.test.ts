@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import {
   STATIONS, SPANS, NO_SPANS, blocksOf, profileOf, spansFor, spansOf, spansStented, hasStent, goalOf, planProfile, profOf, smooth, cutRuns, bracePts, braceD, hatchLines, gridOf, holesOf,
@@ -16,20 +17,23 @@ import type { TextShape } from '../src/ui/charts/scene.ts';
 const memo = new Map<string, Promise<Fp>>();
 const fpOf = (id: string) => { if (!memo.has(id)) memo.set(id, csphFingerprint(id) as Promise<Fp>); return memo.get(id)!; };
 const r1 = (v: number) => +v.toFixed(1);
+const CSPH_RECORDED = JSON.parse(readFileSync('tests/fixtures/csph-fingerprint.json', 'utf8')) as Fp;
 
 test('the stations and the profile the engine gives: the same eight pressures and gradients the 2D tool reads', async () => {
   assert.deepEqual(STATIONS, ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA']);
   const csph = profileOf(await fpOf('csph'))!;
-  // (INT 20.7 and IVCS 4.5 since the engine's junction table: 20.8 and 4.6 before; the csph fingerprint is re-recorded with the pin.
-  // INT 20.8 and RHV 5.0 since the albumin follows the disease (his Q6 A, engine 1f9d207): CSPH's albumin is 3.8, not 4.0)
-  // (Engine 6abeae3, 6 Dec 2026: the caval gap lifts the IVC territory 1.5 mmHg over the right atrium (FHVP − RA 2.6, as the cohorts), and the gut inflow held steady
-  // lifts the portal side: CONF 22.5, WHVP 17.9, FHVP 6.8, IVCS 6.2, RA 4.2; the HVPG 11.1. Engine 7011389 (the reflex): the central vein 8.1, IVCS 6.3)
-  assert.deepEqual(csph.v.map(r1), [22.5, 19.3, 19, 17.9, 8.1, 6.8, 6.3, 4.2]);
-  assert.deepEqual([r1(csph.hvpg), r1(csph.eus), r1(csph.ppg)], [11.1, 12.2, 13]);
+  // The numbers are the recorded csph fingerprint's (tests/fixtures/csph-fingerprint.json, re-recorded with every pin move), never typed here:
+  // the profile the live engine gives is the recorded one's, station by station, and the pressure falls from the gut to the heart.
+  const recorded = profileOf(CSPH_RECORDED)!;
+  assert.deepEqual(csph.v.map(r1), recorded.v.map(r1));
+  assert.deepEqual([r1(csph.hvpg), r1(csph.eus), r1(csph.ppg)], [r1(recorded.hvpg), r1(recorded.eus), r1(recorded.ppg)]);
+  csph.v.forEach((v, i) => { if (i) assert.ok(v <= csph.v[i - 1]!, `${STATIONS[i]} ${r1(v)} is not above ${STATIONS[i - 1]} ${r1(csph.v[i - 1]!)}`); });
   // the sinusoid's reading is the wedged pressure (the tiles' own number), the central vein's the node's
   const fp = await fpOf('csph');
   assert.equal(csph.v[3], fp.whvp);
   assert.equal(csph.v[5], fp.fhvp);
+  assert.equal(r1(csph.v[1]!), r1(fp.pv as number), 'the confluence reads the portal vein');
+  assert.equal(r1(csph.v[7]!), r1(fp.ra as number), 'the last station is the right atrium');
   assert.equal(profileOf(null), null);
   assert.equal(profileOf({ ...fp, at: null, pv: undefined } as Fp), null, 'a station with no number: no profile');
 });

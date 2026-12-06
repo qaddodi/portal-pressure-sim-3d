@@ -143,7 +143,14 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
       if (s.scope) addNote(s);
       if (s.scope || s.act === 'band') scope();
       if (s.act) act(s);
-      if (s.set) { e.setParams(deepMerge(e.params, s.set)); e.settle(); change(s); }
+      if (s.set) {
+        // (a step sets something the patient does not already have: a step that changes nothing (the preset already carries it) is a "Change" that moves nothing on its card.
+        // A step on the day a ramp begins names what the ramp starts (the pregnancy's first gestation), so it may find it already set.)
+        const was = JSON.stringify(e.params), ramped = (c.ramps ?? []).some((r) => r.from === d);
+        e.setParams(deepMerge(e.params, s.set));
+        if (JSON.stringify(e.params) === was && !ramped) throw new Error(`${c.id}: the step of Day ${d}${s.id ? ` (${s.id})` : ''} changes nothing: the patient already has it`);
+        e.settle(); change(s);
+      }
       // (a bleed ends by the model's own rule: a band, the glue's seal (the engine's setParams), the balloon, or the clot; the days list carries the engine's words)
       if (!s.scope) addNote(s);
       note();   // (the same day again: a change is a step in the days list)

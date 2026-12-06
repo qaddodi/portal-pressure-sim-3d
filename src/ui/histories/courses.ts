@@ -114,17 +114,18 @@ export const COURSES: readonly Course[] = [
   },
   {
     id: 'hist-pvt', name: 'Acute portal vein thrombosis', group: 'Clots and outflow', where: 'Portal vein and hepatic veins',
-    chapters: [{ label: 'A fresh clot' }, { at: 'anticoag', label: 'On anticoagulation, the clot clears' }],
+    chapters: [{ label: 'A fresh clot' }, { at: 'anticoag', label: 'On anticoagulation, the clot partly clears' }],
     preset: 'pvt-acute', days: 105,
     quiet: ['thr:'],
     steps: [
-      { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once, and kept up while the clot clears.' },
+      { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once, while the clot is fresh, and kept up.' },
       { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale marks.', sev: 'danger' } },
     ],
-    story: 'A fresh clot in the main portal vein. Anticoagulation from Day {anticoag}; the clot slowly clears and the pressure comes down.',
-    path: 'Anticoagulation, the clot clears',
+    story: 'A fresh clot in the main portal vein. Anticoagulation from Day {anticoag}; the fresh clot partly clears and the pressure comes down.',
+    path: 'Anticoagulation, the clot partly clears',
     state: ['clot', 'ppg', 'meds'],
-    // (the clot is in the main portal vein: the case looks at it from the start, through the anticoagulation, to today, when it has cleared)
+    // (the clot is in the main portal vein: the case looks at it from the start, through the anticoagulation, to today, when it has partly cleared:
+    // since hales-engine #28 anticoagulation clears only fresh clot, to about the lumen an early-treated cohort reaches, Plessier 2010)
     play: { stops: [
       { at: { day: 0 }, cam: 'portal', look: [L.dopplerPv] },
       { at: 'anticoag', cam: 'portal', look: [L.dopplerPv] },
@@ -371,6 +372,10 @@ export const COURSES: readonly Course[] = [
     id: 'hist-cardiac', name: 'Cardiac cirrhosis', group: 'Clots and outflow', where: 'Portal vein and hepatic veins',
     chapters: [{ label: 'Congestion from the right heart' }, { at: 'diur', label: 'On diuretics' }, { at: 'hf', label: 'After the tricuspid repair' }],
     preset: 'rhf', days: 300, init: { cirrhosis: 0.2 },
+    // (The patient comes in untreated and the course starts the diuretics on Day 20. Since hales-engine #26 the rhf preset is a patient past diagnosis, already on them
+    // (Mohammad, 6 Dec 2026), so the Day 20 step set what was already set: a change of nothing, read as "Change", with no effect on the fluid. This patient is the preset's
+    // years of congestion without the diuretics; play.ts now refuses a step that changes nothing, for every course.)
+    start: { patch: { diuretics: false } },
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
       { day: 20, id: 'diur', set: { diuretics: true }, detail: 'A loop diuretic with spironolactone for the fluid. The liver is congested by the failing right heart, not obstructed.' },
