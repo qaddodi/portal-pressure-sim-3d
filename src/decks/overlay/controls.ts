@@ -1,20 +1,25 @@
 // The 3D app's changes to slide CONTROLS (owner, 26 Nov, after the controls audit: reports/slide-controls-audit.md). The copy stays the 2D deck character for character; these are laid on
 // when a deck loads (decks/overlay.ts withOverlay), by "deck/slide", and tests/controls-amend.test.ts fails if a re-copy moves what they anchor on.
 //   1. The beta-blocker response buttons stand for HVPG falls of about 5%, 15% and 25% (Mohammad: "sure"). A slide's patient answers a gain in its own way (propranolol only scales
-//      the splanchnic part, carvedilol the sinusoidal part too), so each slide carries the three gains solved on its own patient (RESPONSE_FALLS; tests/controls-amend.test.ts re-solves
+//      the splanchnic part, carvedilol the sinusoidal part too), so each slide carries the three gains solved on its own patient (RESPONSE_USUAL, RESPONSE_CUTS; tests/controls-amend.test.ts re-solves
 //      them on the engine), and the slide's own state is the usual responder's.
 //   2. Each responder button brings its own line (Mohammad: "sure"); the usual responder keeps the slide's.
 //   3. Partial splenic embolization is shown at 4 weeks: the infarct takes weeks in the model (engine SPLEEN_INFARCT, tau 14 days), and pressed on the slide's own day it showed nothing.
 //   4. "Fenestrae open" (Lobule 4) is taken off: it redrew the pores and moved no number (Mohammad: "remove it unless it adds something").
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
+import { fact } from '../../clinical/facts.ts';
 
 type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** The HVPG falls the None, Usual and Strong buttons stand for (percent, from the slide `hvpgResp` names). */
-export const RESPONSE_FALLS = [5, 15, 25] as const;
+/** The HVPG falls the None, Usual and Strong buttons stand for (percent, from the slide `hvpgResp` names): the usual responder's, about 15%; and the cut-offs the
+ *  None and Strong buttons are judged by (Mohammad, 6 Dec 2026, "judge by the response cut-offs"): None under the response rule's fall (fact nsbb.response.primary,
+ *  10%), Strong at least twice it. They were 5% and 25% exactly until engine 6abeae3, where propranolol's heart part alone lowers the PREDESCI patient's HVPG 8.9%
+ *  and carvedilol's portal answer tops out at 22%: what the buttons teach is no response and a strong one, not a number. */
+export const RESPONSE_USUAL = 15;
+export const RESPONSE_CUTS = { none: fact('nsbb.response.primary').value as number, strong: 2 * (fact('nsbb.response.primary').value as number) } as const;
 
-/** Each response slide's three gains (engine `nsbbGain`) for RESPONSE_FALLS, and the lines its None and Strong buttons bring. */
+/** Each response slide's three gains (engine `nsbbGain`): None none at all (the drug's heart and vessel part alone), Usual for RESPONSE_USUAL, Strong well past RESPONSE_CUTS.strong; and the lines its None and Strong buttons bring. */
 type Response = Readonly<Record<string, { gains: readonly [number, number, number]; lines: readonly [string, null, string] }>>;
 const RESPONSE_DATA: Response = {
   'landmark-trials/predesci-test': {
@@ -31,12 +36,13 @@ const RESPONSE_DATA: Response = {
     // (1.7, was 1.3: since ruling Q1 A (3 Dec 2026) a strong responder's answer is portal only, the blood pressure falling no further than the usual responder's)
     // ([0, 0.61, 1.4], were [0.3, 0.82, 1.7]: re-solved on engine 9292fb6, F-11, where they gave 8.2, 17.2 and 28.4%. Her ascites drains a little on carvedilol, and that now lowers
     // the HVPG too (concession carv-3mo-ceiling, the gut-inflow thread). A non-responder's 5% is now carvedilol's heart and vessel part alone, with no portal gain.)
-    gains: [0, 0.61, 1.4],
+    // (Re-solved on engine 6abeae3, 6 Dec 2026: none 5.3%, usual 15.3%; her portal answer tops out at 22% whatever the gain, so the strong responder is 2.3, past 20%)
+    gains: [0, 0.87, 2.3],
     lines: [
       'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of a response, {fact:nsbb.response}. '
         + 'It is started without an HVPG, so she stays on it.',
       null,
-      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, about a quarter. That is a response: {fact:nsbb.response}.',
+      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, more than a fifth. That is a response: {fact:nsbb.response}.',
     ],
   },
 };
@@ -69,7 +75,7 @@ export const NO_COMPARE: readonly string[] = ['lobule/cirr'];
 const NOTES: Readonly<Record<string, { from: string; to: string }>> = {
   'carvedilol/start': {
     from: 'with a non-responder the HVPG falls about 7%, with a usual responder about 19% and with a strong responder about 27% (model values on a decompensated patient)',
-    to: 'with a non-responder the HVPG falls about 5%, with a usual responder about 15% and with a strong responder about 25% (model values)',
+    to: 'with a non-responder the HVPG falls about 5%, with a usual responder about 15% and with a strong responder about 22% (model values)',
   },
 };
 

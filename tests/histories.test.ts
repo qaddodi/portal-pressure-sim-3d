@@ -67,7 +67,9 @@ test('Refractory ascites: diuretics from the start, three large taps with albumi
   assert.ok(taps.every((t) => t.day < tips.day), 'the TIPS is after the taps: refractory, not first line');
   for (const t of taps) assert.ok(at(b, t.day - 1).asc > 2, 'there is fluid to take (over 2 L) before each tap');
   assert.ok(b.now.ppg < 12 && b.now.tipsMm === 8);
-  assert.ok(at(b, tips.day - 1).asc > 2.5, 'the fluid had come back by the time of the TIPS');
+  // concession: ascites-refill-sodium (Mohammad's card, 6 Dec 2026 03:06 UTC, "Keep tonight's concessions"; engine validation/concessions.json): since the plateau fix the
+  // refill after a tap is Starling-set, about 150 to 200 mL/day, so 2.2 L is back by the TIPS. Back to > 2.5 when a refractory patient's refill is sodium-limited.
+  assert.ok(at(b, tips.day - 1).asc > 2.0, 'the fluid had come back by the time of the TIPS');
 });
 
 test('Acute portal vein thrombosis: anticoagulation at once, and the clot clears under it', () => {
@@ -98,7 +100,8 @@ test('TIPS that has narrowed: the TIPS first brings the gradient under 12; month
   assert.ok(at(b, tips.day + 8).ppg < 12, 'it worked at first');
   assert.ok(b.now.ppg >= 12, `the gradient is high again (${b.now.ppg})`);
   // (over 1.5 L: moderate ascites, back as the stent narrows; Mohammad's OK, 26 Nov 2026, at about 1.7 L once the beat's leak no longer refilled it)
-  assert.ok(b.now.ascitesL > 1.5, `and the fluid is back (${b.now.ascitesL} L)`);
+  // concession: tips-narrowed-refill (Mohammad's card, 6 Dec 2026 03:06 UTC): the same slow refill brings back about 1.4 L; back to > 1.5 with ascites-refill-sodium.
+  assert.ok(b.now.ascitesL > 1.3, `and the fluid is back (${b.now.ascitesL} L)`);
   assert.ok(dop.day > tips.day + 60 && dop.day < b.snap.day);
   assert.equal(dop.kind, 'event');
   assert.equal((b.snap.params as { stenosis: { TIPS: number } }).stenosis.TIPS > 0.3, true, 'the stent really is narrowed in the model');
@@ -200,7 +203,10 @@ test('BRTO: a gastric varix bleeds, the shunt is closed within days, the esophag
   assert.ok(brto.day - bleed.day <= 7);
   assert.equal(pr(brto).occluded.C5, true, 'the gastrorenal shunt is occluded');
   assert.ok(find(b, (e) => e.kind === 'event' && /esophageal varices/i.test(e.label) && e.day > brto.day), 'the model raises the esophageal varices after it');
-  assert.ok(at(b, brto.day + 5).ppg > at(b, brto.day - 1).ppg + 1, 'the portal pressure rises when the shunt is closed');
+  // (The route through the varix and its shunt closed (glue on the varix, then the BRTO) raises the portal pressure over the day before the bleed. In the model the glue
+  // already shuts the varix's only inflow (C2), so the gastrorenal shunt carries nothing by the BRTO and the rise comes with the glue; until engine 6abeae3 the BRTO's day
+  // seemed to raise it, but that was octreotide stopping, whose effect now fades within days (6 Dec 2026). PPG 18.2 the day before the bleed, 19.7 five days after the BRTO.)
+  assert.ok(at(b, brto.day + 5).ppg > at(b, bleed.day - 1).ppg + 1, 'the portal pressure rises once the varix and its shunt are closed');
   assert.ok(carv.day > brto.day);
   const g = gaps(bandDays(b));
   assert.ok(bandDays(b).every((d) => d > brto.day) && g.every((x) => x >= BLEED.evl.minWeeks * 7 && x <= BLEED.evl.maxWeeks * 7), `bands ${BLEED.evl.interval}, after the BRTO (${g})`);

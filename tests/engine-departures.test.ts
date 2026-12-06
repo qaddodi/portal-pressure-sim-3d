@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { CAVAL_GAP } from '../src/engine/hales/portal/topology.js';
 import { departures, hpNumbers, inPlayDecks, advancedNumbers, advancedRecord, advancedKey, type HpRow, type AdvancedFx } from './engine-departures.ts';
 
 const json = (u: string) => JSON.parse(readFileSync(new URL(u, import.meta.url), 'utf8'));
@@ -63,12 +64,22 @@ test('the Advanced physiology table: a recorded row is a row of the 2D table tha
   const keys = Object.keys(two.base);
   // The one named exception to the 10% bound (engine 4f4e49f, junction table): with the spontaneous splenorenal shunt open the portal flow is small (0.24 to 0.29 mL/s),
   // so moving the shunt's take-off to where it is drawn moves pvFlow and pvVel by 0.05 mL/s, 20 to 30 percent of a small number.
-  const ALLOWED_SHIFT: Readonly<Record<string, number>> = { 'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3 };
+  // And (engine 7011389, the reflex in decompensated cirrhosis, "Fix blood pressure control after TIPS and taps", 6 Dec 2026, Mohammad: "just merge"): the baroreflex now
+  // answers the systemic tone, so at tone 0.4 the heart rate is 87 (2D 102, -15%) with the output kept up, the FHVP and the IVC 0.46 and 0.47 mmHg over the 2D values beyond
+  // the caval gap (11, 13%); at tone 2.5 the heart rate is 62 (2D 56, +10%) and the varix 6.3 mm (2D 5.5, +14%). Each is its own named key, never a wider default.
+  const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
+    'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3,
+    'systemicTone=0.4 fhvp': 0.15, 'systemicTone=0.4 ivc': 0.15, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
+  };
+  // The engine's named level shift (hales-engine 6abeae3, "Fix resting liver pressures", 6 Dec 2026): every node that drains through the IVC rests CAVAL_GAP mmHg higher
+  // than the 2D app had it, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
+  // taking that level off; the gradients (HVPG, PPG) and the atrium do not carry it. Anything left over 10% is still a model change to look at.
+  const LIFTED: ReadonlySet<string> = new Set(['whvp', 'fhvp', 'pv', 'ivc']);
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
     assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the 2D numbers are the truth`);
     for (const k of keys) {
-      const share = ALLOWED_SHIFT[`${where} ${k}`] ?? 0.1;
-      assert.ok(Math.abs(a[k]! - b[k]!) <= Math.max(share * Math.abs(b[k]!), 0.05), `${where} ${k}: ${b[k]} became ${a[k]}, over a ${share * 100}% shift: a model change to look at, not to record`);
+      const share = ALLOWED_SHIFT[`${where} ${k}`] ?? 0.1, lift = LIFTED.has(k) ? CAVAL_GAP : 0;
+      assert.ok(Math.abs(a[k]! - lift - b[k]!) <= Math.max(share * Math.abs(b[k]!), 0.05), `${where} ${k}: ${b[k]} became ${a[k]} (${lift} of it the caval gap), over a ${share * 100}% shift: a model change to look at, not to record`);
     }
   };
   if (rec.base) small(rec.base, two.base, 'base');

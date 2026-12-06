@@ -95,7 +95,11 @@ export const DRUGS = {
   // (The baroreflex gives back most of a systemic vasoconstrictor's rise, so `sys` is well above the rise it yields: 5 to 10 mmHg
   // in cirrhosis, a rise of at least 5 mmHg by day 3 marking a response (Nazar 2010, Hepatology 51:219). `spl` sets the HVPG
   // fall near 19 % (Narahara 2005, above), and `baroSlow` the slowing of the heart under 20 beats/min in decompensated cirrhosis (89 to 72).)
-  terlipressin: { label: 'Terlipressin', hr: 0.95, contr: 1.0, spl: 2.2, sys: 1.9, sin: 1.0, baroHr: 1, baroSlow: 0.5,
+  // (6 Dec 2026: `baroSlow` 0.5 was terlipressin's own stand-in for the weak cardiac baroreflex of decompensated cirrhosis; the engine's general
+  // arm now carries that (REFLEX.cardiac), and with both the output fell 2 % where the cohorts measured 14. `baroSlow` is 1, and the drug's own
+  // action on the heart, the vasopressin analogues' bradycardia and coronary constriction, is `hr` 0.92 and `contr` 0.82: FITTED to Perez-Campuzano
+  // 2025, HR -12.5 % and CO -14.3 % at 30 min (model -11.6 and -12.2), which keeps Narahara's HVPG -19 % (-19.4) and portal flow -32 % (-33).)
+  terlipressin: { label: 'Terlipressin', hr: 0.92, contr: 0.82, spl: 2.2, sys: 1.9, sin: 1.0, baroHr: 1, baroSlow: 1,
     info: 'Vasopressin analog: strong splanchnic vasoconstriction lowers portal inflow and variceal pressure. Raises systemic resistance, so the mean arterial pressure rises by about 5 to 10 mmHg.' },
   octreotide: { label: 'Octreotide', hr: 1.0, contr: 1.0, spl: 1.25, sys: 1.0, sin: 1.0, baroHr: 1,
     fade: { tauS: 150, keep: 0, recoverS: 3600 },

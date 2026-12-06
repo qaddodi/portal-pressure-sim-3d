@@ -337,8 +337,10 @@ export const SPLANCHNIC_ARTERIES = ['A_SMA', 'A_IMA', 'A_SPL', 'A_LGA'];
 // stent, where the peak is only 1.1 to 1.3 times the mean, so the rest is the scanner's peak systolic reading in a narrower real lumen. Patent 8 and 10 mm stents in compensated and decompensated cirrhosis read about 105–190 cm/s, as patent stents read on
 // follow-up scans (Mitchell et al., Abdom Radiol 2025: 141–185 cm/s at 8 mm, 141–149 at 10 mm). (It was 3.4 until 5 Dec 2026, fitted while the
 // stent carried a fifth too little flow: its lumped tract term, stent-geom.js. With the flow right, the factor came back to the physical one and the
-// readings stayed where they were: an 8 mm stent in decompensated cirrhosis 198 then, 187 now.)
-export const STENT_DOPPLER_K = 2.6;
+// readings stayed where they were: an 8 mm stent in decompensated cirrhosis 198 then, 187 now. 2.5 since 6 Dec 2026: the reflex's arm on the heart
+// fades in decompensated cirrhosis (engine.js REFLEX), so a TIPS raises the output 23 % (Colombato 1996: 32 %) and the stent carries 4 % more; at 2.6 the
+// 8 mm stent read 194, over Mitchell's 185.)
+export const STENT_DOPPLER_K = 2.5;
 export const dopplerK = (e) => (e?.kind !== 'shunt' ? 1 / 0.57 : isStent(e) ? STENT_DOPPLER_K : 2);
 // Stents: the TIPS, the DIPS and the shunts drawn with the stent tool. Each is sampled by Doppler at its portal end
 // (proximal), its middle and its systemic end (distal). A stent may hold two narrowings (stent-geom.js): an end stenosis, a short

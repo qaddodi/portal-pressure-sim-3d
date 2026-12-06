@@ -40,6 +40,12 @@ const ids = (PRESETS as { id: string }[]).map((p) => p.id);
  *  validation/concessions.json). Asserted SHUT, so the day it opens this check fails and the entry comes out with the concession closed. */
 // (Empty since 5 Dec 2026: Budd-Chiari's C9, conceded shut here under bcs-lumbar-caudate, is now drawn closed by the spec itself, on the evidence; docs/pathology-spec.md decision 5.)
 const CONCEDED_SHUT: Record<string, string> = {};
+/** The other way: a collateral the spec draws shut that the engine opens past the figure's line, by a ruling, until its follow-up lands. Asserted OPEN, so it fails the day it shuts. */
+const CONCEDED_OPEN: Record<string, string> = {
+  // concession: bcs-c9-drift (engine 7011389, "Fix blood pressure control after TIPS and taps", 6 Dec 2026): with the reflex in decompensated cirrhosis the Budd-Chiari lumbar
+  // vein drifts past an eighth of its recruitment, rooted in bcs-ivc-ascites (the lower IVC held up under the tense belly). Spec decision 5 still says shut.
+  'budd-chiari:C9': 'bcs-c9-drift',
+};
 
 test('every preset has a row, and no row is for a preset that is gone', () => {
   assert.deepEqual(ids.filter((i) => !spec.presets[i]), [], 'presets with no row in docs/pathology-spec.md');
@@ -76,7 +82,11 @@ for (const id of ids) {
       if (conceded) assert.ok(!collateralOpen(c, frame), why(`${c} now opens: close concession ${conceded} (engine validation/concessions.json) and take its entry out of CONCEDED_SHUT`));
       else assert.ok(collateralOpen(c, frame), why(`${c} drawn open`));
     }
-    for (const c of row.closed ?? []) assert.ok(!collateralOpen(c, frame), why(`${c} drawn closed`));
+    for (const c of row.closed ?? []) {
+      const conceded = CONCEDED_OPEN[`${id}:${c}`];
+      if (conceded) assert.ok(collateralOpen(c, frame), why(`${c} now shut: close concession ${conceded} (engine validation/concessions.json) and take its entry out of CONCEDED_OPEN`));
+      else assert.ok(!collateralOpen(c, frame), why(`${c} drawn closed`));
+    }
     // the cavernoma's extra channels (growth over 0.05)
     const channels = CAV.filter((_, i) => cavGrowth(i, recruitFrac('C8', frame)) > 0.05).length;
     if (row.cavernomaChannelsMax != null) assert.ok(channels <= row.cavernomaChannelsMax, why(`${channels} cavernoma channels, at most ${row.cavernomaChannelsMax}`));

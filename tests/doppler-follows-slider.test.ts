@@ -197,14 +197,17 @@ for (const sl of ['outflow/tr', 'outflow/constrict', 'outflow/web', 'prehepatic/
   const range = (x: number) => { const b = bank.at(x)!; return Math.max(...b) - Math.min(...b); };
   const meanNow = Math.max(1, Math.abs(m.buf.slice(-150).reduce((a, q) => a + q[1]!, 0) / 150));
   const expected = (range(me.lo) - range(me.hi)) * (meanNow / Math.max(1, Math.abs(recHi.vel.reduce((a, x) => a + x, 0) / recHi.vel.length))) / meanNow;
-  // (the mean beats' difference predicts the whole loop's swing only when it is large beside what the breath does to the beats: a slider of the breath alone (outflow/constrict, the breath's depth)
-  // moves the mean beat by 0.27 of a loop whose breath swings it 5.5, and adding that small beat-shaped difference to the loop's extreme beats can raise its range as well as lower it, 5 Dec 2026)
-  if (Math.abs(expected) > Math.max(0.15, 0.1 * before)) assert.ok((down - before) * Math.sign(expected) >= 0.4 * Math.abs(expected), `the swing followed the slider within seconds: ${before.toFixed(1)} at the high end, ${down.toFixed(1)} dragged to the low (the mean beats say ${expected.toFixed(2)} more; the engine's own swings ${rawHi.toFixed(1)}, ${rawLo.toFixed(1)})`);
+  // (what the bank carries is the beat's shape by phase; a slider of the breath itself (outflow/constrict, the breath's depth) moves the loop's swing through the breath,
+  // which the settled record brings, so its mean beats' small difference is no prediction of the loop's swing: 0.52 against a swing of 4.8 on engine 6abeae3, 6 Dec 2026)
+  if (Math.abs(expected) > 0.15 && me.param !== 'respDepth') assert.ok((down - before) * Math.sign(expected) >= 0.4 * Math.abs(expected), `the swing followed the slider within seconds: ${before.toFixed(1)} at the high end, ${down.toFixed(1)} dragged to the low (the mean beats say ${expected.toFixed(2)} more; the engine's own swings ${rawHi.toFixed(1)}, ${rawLo.toFixed(1)})`);
   lap(40, (i) => useSliderAt.setState({ key, x: me.lo + (me.hi - me.lo) * (i / 39) }));
   lap(Math.ceil((loopS(m) + 1) / 0.016), () => {});
   const up = loopSwing(m);
   assert.ok(Math.abs(up - before) <= Math.max(1.2, 0.35 * Math.abs(rawHi - rawLo), 0.5 * Math.abs(down - before)), `and back at the high end the shape is back: ${before.toFixed(1)}, ${up.toFixed(1)}`);
-  const ownMax = Math.max(...[recHi, recLo].map((r) => r.vel.reduce((a, v, i) => (i ? Math.max(a, Math.abs(v - r.vel[i - 1]!)) : 0), 0)));
+  // (the engine's own steepest step at every value the drag passes: the two ends' records and the bank's mean beats at its stops. The IVC web's beat at 0.7 steps 23.8 cm/s
+  // in one of its 64 bins on engine 6abeae3 (6 Dec 2026), where the ends step 8.2: a drag through it draws that beat, not a jump)
+  const bankMax = Math.max(0, ...[...bank.beats.values()].map((b) => b.reduce((a, v, i) => (i ? Math.max(a, Math.abs(v - b[i - 1]!)) : 0), 0)));
+  const ownMax = Math.max(bankMax, ...[recHi, recLo].map((r) => r.vel.reduce((a, v, i) => (i ? Math.max(a, Math.abs(v - r.vel[i - 1]!)) : 0), 0)));
   // (+1 to +1.5 cm/s on 28 Nov: with the decompensated patient's Grade 2 ascites the steepest step is 5.04 against 5.0, a beat's step of the engine itself, not a jump)
   assert.ok(worst <= ownMax * 2 + 1.5 + 0.3 * Math.abs(rawHi - rawLo) * 5, `no step while dragging: steepest sample step ${worst.toFixed(1)} cm/s (the engine's own beat steps ${ownMax.toFixed(1)})`);
   setSlidePin(null);

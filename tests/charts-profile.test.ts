@@ -22,9 +22,10 @@ test('the stations and the profile the engine gives: the same eight pressures an
   const csph = profileOf(await fpOf('csph'))!;
   // (INT 20.7 and IVCS 4.5 since the engine's junction table: 20.8 and 4.6 before; the csph fingerprint is re-recorded with the pin.
   // INT 20.8 and RHV 5.0 since the albumin follows the disease (his Q6 A, engine 1f9d207): CSPH's albumin is 3.8, not 4.0)
-  // (WHVP 16.3 and FHVP 5.1 since F-11, engine 9292fb6: the belly's standing pressure reaches the liver's vessels, and CSPH's 0.07 L of ascites lifts both by a tenth; the HVPG stays 11.2)
-  assert.deepEqual(csph.v.map(r1), [20.8, 17.6, 17.3, 16.3, 6.3, 5.1, 4.5, 4]);
-  assert.deepEqual([r1(csph.hvpg), r1(csph.eus), r1(csph.ppg)], [11.2, 12.2, 13.1]);
+  // (Engine 6abeae3, 6 Dec 2026: the caval gap lifts the IVC territory 1.5 mmHg over the right atrium (FHVP − RA 2.6, as the cohorts), and the gut inflow held steady
+  // lifts the portal side: CONF 22.5, WHVP 17.9, FHVP 6.8, IVCS 6.2, RA 4.2; the HVPG 11.1. Engine 7011389 (the reflex): the central vein 8.1, IVCS 6.3)
+  assert.deepEqual(csph.v.map(r1), [22.5, 19.3, 19, 17.9, 8.1, 6.8, 6.3, 4.2]);
+  assert.deepEqual([r1(csph.hvpg), r1(csph.eus), r1(csph.ppg)], [11.1, 12.2, 13]);
   // the sinusoid's reading is the wedged pressure (the tiles' own number), the central vein's the node's
   const fp = await fpOf('csph');
   assert.equal(csph.v[3], fp.whvp);
@@ -39,7 +40,9 @@ test('the red blocks stand where the pressure falls by more than 4 mmHg, or on t
   assert.deepEqual(blocksOf(healthy, healthy), []);
   assert.deepEqual(blocksOf(await of('csph'), healthy), [3], 'the fall at the sinusoid marks the venule/sinusoid column');
   assert.deepEqual(blocksOf(await of('pvt-chronic'), healthy), [1], 'a clot: the fall from the portal vein marks the portal vein');
-  assert.deepEqual(blocksOf(await of('budd-chiari'), healthy), [5], 'a block after the liver: the fall to the IVC marks the hepatic vein');
+  // concession: bcs-ivc-ascites (Mohammad's card in "Model caudate narrowing the IVC in Budd-Chiari", 5 Dec 2026): the Budd-Chiari IVC reads high under its tense belly
+  // (9.8 at the hepatic veins against the right atrium's 4.6), so its fall to the heart marks a second block. When the concession closes this is [5] again.
+  assert.deepEqual(blocksOf(await of('budd-chiari'), healthy), [5, 6], 'a block after the liver: the fall to the IVC marks the hepatic vein (and the IVC held up, concession bcs-ivc-ascites)');
   assert.deepEqual(blocksOf(null, healthy), []);
   const held = profOf([8, 7, 6.5, 6, 5.9, 5.8, 5.7, 12], 1, 1);
   assert.deepEqual(blocksOf(held, healthy), [7], 'the pressure held up by the heart: the right atrium has the block');

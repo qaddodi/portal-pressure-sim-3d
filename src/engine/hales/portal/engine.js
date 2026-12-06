@@ -35,6 +35,40 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // an HVPG of 18.9 (Luca 20.0) and a free pressure of 11.4 (12.1), and an 8 L tap with albumin lowers the HVPG 13.3 % (Luca 10 %, CI 3 to 18)
 // and the free pressure 3.9 (6.5); 0.9 let the PPG dip as the belly filled (test/ascites-hvpg-rule.mjs).
 export const DIA = { share: 0.75 };
+// The reflex in decompensated cirrhosis. Three parts; only the first is scaled by the chronic vasodilation (`vaso`, 0 healthy to 1 at a
+// splanchnic tone of 0.55, as mapSetOf and RESERVOIR.chrono):
+// - `cardiac`: the arterial baroreflex's arm on the heart (its rate and force) weakens, to 1 - cardiac of healthy at full vasodilation.
+//   Baroreflex sensitivity is a quarter of healthy controls' in cirrhosis (Møller 2007, Am J Physiol Heart 292:H2966, n 105: median 3.7
+//   against 14.3 ms/mmHg), lower with the disease; as a fraction of the rate (RR about 700 ms at 85 bpm against 950 ms at 63) that is
+//   about 0.37 of control for the whole cohort, less for Child C, so a decompensated arm of 0.1 to 0.25 (cardiac 0.75 to 0.9). With the
+//   full arm a tap slowed the heart 2 bpm and a TIPS 5.7 (patients: -1, Luca 1994, Ruiz-del-Arbol 1997; +9.5, Huonker 1999, +2,
+//   Colombato 1996), and any fall in the systemic resistance came back as output. The arm on the vessels is kept
+//   whole: the forearm's answer to noradrenaline is normal in cirrhosis (Helmy 2000, Gastroenterology 118:565; its lower-body suction
+//   response is smaller with refractory ascites, so this is a simplification). 0.9: 0.8 and 0.9 give the same rows within a few tenths,
+//   and 0.9 keeps propranolol's portal fall inside its band. The cohort is alcoholic (autonomic neuropathy confounds it), and the scaling
+//   by `vaso` carries it to non-cirrhotic portal hypertension without data of its own.
+// - `iap`: a belly over intra-abdominal hypertension (`iapFrom`, 12 mmHg, the WSACS threshold, Kirkpatrick 2013, Intensive Care Med
+//   39:1190: a definition only) drives the renin-angiotensin and sympathetic systems through the kidney's compressed veins and parenchyma,
+//   as a fall in pressure does, by `iap` of the drive per mmHg above it, up to `iapCap` mmHg above it. In dogs a raised belly pressure
+//   raises renin and aldosterone (Bloomfield 1997, J Trauma 42:997) and, held, the systemic pressure (Bloomfield 2000, Int J Obes 24:819).
+//   In tense ascites renin and noradrenaline fall within the hour a tap takes the belly's pressure off (Luca 1994, Hepatology 20:30: PRA 19
+//   to 6.8, noradrenaline 1749 to 1034, MAP 79 to 74, the output up 11 %, the rate unchanged); with a girdle holding the belly's pressure a
+//   tap changes nothing and the resistance falls when the girdle is let down (Cabrera 2001, Gut 48:384), so the fall follows the pressure,
+//   not the fluid. (Kravetz 1997, n 12, saw no significant change in MAP: the evidence on its size is split.) Ruiz-del-Arbol 1997 found the same fall in
+//   pressure and resistance (1195 to 995) with no change in renin, aldosterone or noradrenaline at 1 h, and an arteriolar dilation they
+//   could not explain by them; so this term is a lumped stand-in for two mechanisms, the hormones' withdrawal and that dilation. Unscaled by `vaso`: the link is seen outside cirrhosis.
+//   Renin and the sympathetic drive saturate, so the excess is capped (`iapCap`, 8 mmHg, at a belly pressure of 20: with no cap 12 L of
+//   ascites sat at a MAP of 101 and a tap took 12.6 off). FITTED to the three tap cohorts together, not one (0.04: -5.5 at 9 L; Luca -5 +/- 3,
+//   n 10, Ruiz-del-Arbol -8, n 22, Kravetz not significant, n 12: weighted by n, with Kravetz's as 0, -5.1).
+// - `stretch`: a stretched right atrium speeds the heart (the Bainbridge reflex, beats/min per mmHg of the atrium's transmural pressure above
+//   the patient's own at rest, blood.fillRef), which in humans offsets the baroreflex's slowing when the central veins fill (Cui 2013, Am J
+//   Physiol Heart 305:H378, indirect). After a TIPS the MAP rises and the rate does not fall: +9.5 with RA +5.9 at 5 min (Huonker), +2 with
+//   +3.7 (Colombato), unchanged at 1 week (Busk 2018, n 25). The cohorts disagree on the rise. It is the heart's answer to a drive to speed it, so cirrhosis blunts it as it does the reflex's
+//   (RESERVOIR.chrono), and the response is small and saturates (it is smallest when the rate is already high): at most `stretchCap` beats.
+//   Gain set with the blunting so the rate does not fall after a TIPS (+0.8, inside the three cohorts' spread; not fitted to Huonker
+//   alone); applies in every patient. Its reference is set when a preset is done
+//   (blood.fillRef): an engine with no preset, or a snapshot from before it, has none and no stretch term.
+export const REFLEX = { cardiac: 0.9, iap: 0.04, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
 // The hepatic artery takes a share of a drug's splanchnic vasoconstriction (HA_TONE.share, as a power of the drug's factor on the gut arterioles):
 // the adenosine of the hepatic arterial buffer, washed out less as the portal flow falls, blunts the hepatic artery's answer to a constrictor
 // (Lautt, Am J Physiol 1985 and later), so it constricts, but less than the mesenteric arterioles. With none (the buffer alone, before 5 Dec 2026)
@@ -617,7 +651,7 @@ export class Engine {
     // Day steps relax only roughly; start from a true equilibrium so a before/after comparison
     // (e.g. closing a shunt) shows the intervention, not leftover relaxation.
     this.settle();
-    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused;
+    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.raFill();
     // (A preset is a patient at rest: the kidney holds back no more than the pressure makes now, so its ascites is as the preset left it, and only a change made from here is lagged: ASC_HOLD.)
     this.slow.ascHold = 0; this._exM = null; this.slow.ascHold = this.overflowAtBalance(); this.slow.ascExS = this.slow.ascHold;
     this.restartClock();
@@ -742,23 +776,30 @@ export class Engine {
     const d = this._drug, p = this.params, b = this.baro;
     // Chronic sympathetic drive in cirrhosis (tracks the splanchnic vasodilation): a resting heart rate
     // in the 70s to 80s in decompensated disease, as at the bedside. It sets the rate only, not the
-    // pump capacity, so pressures and flows are unchanged.
-    const symp = 1 + 1.4 * (1 - this.slow.splTone);
+    // pump capacity, so pressures and flows are unchanged. (1.0 per unit of the tone's fall, from 1.4 with the reflex's arm on the heart (REFLEX.cardiac):
+    // the full arm took about 6 beats off the decompensated patient's rate at rest, whose arterial pressure sits above the reflex's set point, and 1.4
+    // had been tuned with that taken off. FITTED to rest.hr.bosch, 82.6 +/- 2.9 SEM, and the CSPH cohorts' 72 to 73.)
+    const symp = 1 + 1.0 * (1 - this.slow.splTone);
     // Volume afferent (see RESERVOIR): the heart rate climbs with the fraction lost before the mean pressure falls.
     const vol = RESERVOIR.afferent * this.volumeDeficit() / (this.blood.ref || BLOOD_BASE);
     // A reflex speeding the heart adds beats to the resting rate rather than scaling it, and cirrhosis blunts it (lower
     // baroreflex sensitivity and chronotropic incompetence, Møller & Henriksen 2010, Heart 96:1088), by up to `chrono`
     // with the vasodilation; slowing (a high pressure) scales the rate as before.
-    // (A drug can blunt the slowing alone, `baroSlow`: terlipressin's rise in pressure slows the heart less than the reflex would.)
-    const reflex0 = 0.9 * (b - 1) + vol, reflex = reflex0 * d.baroHr * (reflex0 < 0 ? d.baroSlow : 1);
-    const blunt = 1 - RESERVOIR.chrono * clamp((1 - this.slow.splTone) / 0.45, 0, 1);
+    // (A drug can blunt the slowing alone, `baroSlow`. None does now: terlipressin's 0.5 was a stand-in for the weak arm below, REFLEX.cardiac.)
+    // (The arterial baroreflex's own arm on the heart weakens with the disease, REFLEX.cardiac: `arm`. The blunting by `chrono` is the heart's
+    // own answer to any drive to speed it, so it takes the volume afferent's as well.)
+    const vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1), arm = 1 - REFLEX.cardiac * vaso;
+    const reflex0 = 0.9 * (b - 1) * arm + vol, reflex = reflex0 * d.baroHr * (reflex0 < 0 ? d.baroSlow : 1);
+    const blunt = 1 - RESERVOIR.chrono * vaso;
+    // The stretched atrium's own push on the rate (REFLEX.stretch), on top of the reflex's.
+    const ref = this.blood.fillRef, stretch = ref == null ? 0 : blunt * Math.min(REFLEX.stretchCap, REFLEX.stretch * Math.max(0, this.raFill() - ref));
     // Pregnancy adds beats to the resting rate and strengthens the heart; like the chronic drive, the beats it adds do not
     // add pump capacity. (At 0 weeks `rest` is the rate as before: HR_REST · symp.)
     const pg = pregnancyLevel(p.gestation), add = PREGNANCY.hr * pg, rest = HR_REST * symp + add;
-    const hr = clamp(HR_REST * d.hr * (reflex > 0 ? symp + reflex * blunt : symp * (1 + reflex)) + d.hr * add * (reflex > 0 ? 1 : 1 + reflex), 38, 170);
+    const hr = clamp(d.hr * stretch + HR_REST * d.hr * (reflex > 0 ? symp + reflex * blunt : symp * (1 + reflex)) + d.hr * add * (reflex > 0 ? 1 : 1 + reflex), 38, 170);
     // (The reflex's inotropic arm is sympathetic, through β1 alone, so a beta-blocker takes it off as far as it blocks β1: `baroContr`, scenario.js BETA1. Unblocked,
     // it gave back a third of propranolol's fall in force as the pressure dipped, and the output fell 7 % where the cohorts measured 17 to 23 %.)
-    const contr = p.contractility * (1 + PREGNANCY.contr * pg) * d.contr * clamp(1 + 0.35 * (b - 1) * d.baroContr, 0.6, 1.6);
+    const contr = p.contractility * (1 + PREGNANCY.contr * pg) * d.contr * clamp(1 + 0.35 * (b - 1) * arm * d.baroContr, 0.6, 1.6);
     const cap = contr * Math.pow(hr / rest, 0.6) * (1 - 0.3 * p.tr) * (1 - PERICARDIAL_FILL * p.pericardial);
     return { hr, cap };
   }
@@ -1389,7 +1430,10 @@ export class Engine {
     else for (let i = 0; i < vNow.length; i++) { this.vitM1[i] += (vNow[i] - this.vitM1[i]) * av4; this.vitM[i] += (this.vitM1[i] - this.vitM[i]) * av4; }
     const def = this.volumeDeficit();
     const mapSet = this.mapSetOf();
-    const bt = clamp(1 + 4 * (mapSet - this.MAPf) / mapSet, 0.5, 2.5);
+    // (and the belly's pressure over intra-abdominal hypertension, REFLEX.iap: the standing pressure only, not a breath's or a strain's)
+    const iah = REFLEX.iap * clamp((this._iapStillDev ?? 0) + 5 - REFLEX.iapFrom, 0, REFLEX.iapCap);
+    // (`_baroHeld`, a check's hook: the drive held where it is, to measure what the reflex takes back, test/reflex-cirrhosis.mjs.)
+    const bt = this._baroHeld ?? clamp(1 + 4 * (mapSet - this.MAPf) / mapSet + iah, 0.5, 2.5);
     this.baro += (bt - this.baro) * Math.min(0.25, dt / (15 + dt));
     // The buffer response answers the portal inflow averaged over several breaths (two 5 s stages, qpm), not each instant's: the liver's
     // inlet flow swings by about half its mean with every beat and breath, and a deficit read beat by beat (and floored at zero, as a
@@ -1427,6 +1471,8 @@ export class Engine {
 
   /** Blood volume missing against the patient's own (mL, never negative): what the bleeding reflexes respond to. */
   volumeDeficit() { return Math.max(0, (this.blood.ref ?? BLOOD_BASE) - this.bloodVolume()); }
+  /** The right atrium's transmural pressure, mmHg, as the vitals' mean reads it (two breaths), less the calm chest's and pericardium's (REFLEX.stretch). */
+  raFill() { const i = this.ni.RA, w = this._swing; return (this.vitM?.[3] ?? this.P[i]) - (this.ext[i] - (w ? w.ppl + w.ra : 0)); }
 
   portalInflow() {
     return Math.max(0, this.Q[this.ei.PRE_R]) + Math.max(0, this.Q[this.ei.PRE_L]);
