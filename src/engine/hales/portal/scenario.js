@@ -1,5 +1,6 @@
 // Scenario parameters, presets and drug effects (blueprint §8.4, §10.1, §10.2).
 
+import { deepFreeze } from '../core/physiology.js';
 import { EDGES } from './topology.js';
 import { GEOM_RANGE, geomFix, kindOf } from './stent-geom.js';
 
@@ -441,3 +442,5 @@ export function deepMerge(base, patch) {
   return out;
 }
 
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [BETA1, DRUGS]) deepFreeze(t);

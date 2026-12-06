@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/physiology.js';
 import { CAVAL_GAP } from './topology.js';
 // The liver's and the gut's lymph: how fast it forms, the tissue pressure it meets and what the lymphatics can carry (engine.js starling,
 // slowProcesses). One copy, read by the engine and by the fluid card's forces (tool-fluid.js), so the two cannot drift apart.
@@ -52,3 +53,6 @@ export const sinusoidPull = (alb, sigH) => { const pic = 25 * (alb / 4); return 
 export const hepLymphOf = (out, pull) => LYMPH.hepBase + LYMPH.kfHep * Math.max(0, out - pull - LYMPH.hepOffset);
 /** The push back out of a liver lymph rate: the inverse of hepLymphOf (null at its floor, where the lymph does not tell the push). */
 export const pushOfHepLymph = (hep, pull) => (hep > LYMPH.hepBase + 1e-9 ? (hep - LYMPH.hepBase) / LYMPH.kfHep + pull + LYMPH.hepOffset : null);
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [LYMPH]) deepFreeze(t);

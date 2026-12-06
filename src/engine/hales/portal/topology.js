@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/physiology.js';
 import { profileAt, gateInvSq, geomOf, geomFix, kindOf, endOf, endSiteOf } from './stent-geom.js';
 import { JUNCTION_ROWS, cutGraph } from './junctions.js';
 //
@@ -431,3 +432,10 @@ const READS_GEOM = { len: 0, waist: 0, trans: 0, red: 0 };   // alloc-rare: made
 let BY_ID = null;
 /** An edge by its id (a map made on the first ask, once every edge, the drawn stents' included, is in EDGES). */
 export const edgeById = (id) => (BY_ID || (BY_ID = new Map(EDGES.map((e) => [e.id, e])))).get(id);   // alloc-rare: made once
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [
+  CAUDATE_ON_IVC, EDGES, JUNCTION_CHAINS, JUNCTION_HOST_ENDS, JUNCTION_PIECES, LIVER_STENT_FROM, LIVER_STENT_TO, NODES,
+  PART_OF, PORTOSYSTEMIC_EDGES, SHUNT_PORTAL, SHUNT_PORTAL_VEINS, SHUNT_SYSTEMIC, SPLANCHNIC_ARTERIES, STENT_GRADIENT, STENT_SITES,
+  STENT_SPANS, TARGETS,
+]) deepFreeze(t);

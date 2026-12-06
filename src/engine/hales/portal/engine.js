@@ -1,6 +1,7 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
+import { deepFreeze } from '../core/physiology.js';
 import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
@@ -32,11 +33,10 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // with the volume and rose after a tap; with none (share 0) the free pressure did not follow the belly at all. In Luca 1994 (Hepatology
 // 20:30, n = 10, 8.7 L drained) the free pressure fell 12.1 to 5.6 mmHg as the belly's pressure fell by about 8.5 (a tense belly is
 // 18.5 mmHg, IQR 18 to 22, and 10 after a tap: PMC12147347, n = 18), about three quarters. share is FITTED to Luca's free pressures and the
-// HVPG's fall with the tap (rows tap.hvpg, rest.fhvp.tense, tap.fhvp: calibration, not validation). Refitted with the IVC-to-atrium gap
-// (topology.js CAVAL_GAP), which lifts the hepatic veins 1.5 mmHg further above their collapse point, so a share of the belly that once closed
-// them no longer did: 0.6 then gave a fall of 17.8 % with an 8 L tap. 0.75, Luca's own three quarters, gives at 9 L in the decompensated patient
-// an HVPG of 18.9 (Luca 20.0) and a free pressure of 11.4 (12.1), and an 8 L tap with albumin lowers the HVPG 13.3 % (Luca 10 %, CI 3 to 18)
-// and the free pressure 3.9 (6.5); 0.9 let the PPG dip as the belly filled (test/ascites-hvpg-rule.mjs).
+// HVPG's fall with the tap (rows tap.hvpg, rest.fhvp.tense, tap.fhvp: calibration, not validation; validation/parameters.json DIA.share). With the
+// IVC-to-atrium gap (topology.js CAVAL_GAP) the veins' collapse point is read in the frame this was fitted in (computeG, liftE), so the 0.6 fit stands.
+// The model's numbers for those rows (and rest.hvpg.tense, tap.co) are validation/REPORT.md's, never typed here. (0.75, Luca's own three quarters,
+// fitted the free pressure better but let the HVPG fall as the belly filled once the collapse point was read in that frame: independent review, 6 Dec 2026.)
 export const DIA = { share: 0.6 };
 // The hepatic veins a catheter reads (hvpgTrue): each vein's free node, its wedge compartment's stagnant column and leak (topology.js WC_x, WL_x) and the
 // piece of vein at its ostium whose occlusion decides whether a catheter can reach it from the cava. HV_ACCESS: shut, an ostium this occluded cannot be
@@ -416,6 +416,19 @@ export const pregnancyLevel = (weeks) => { const x = clamp((weeks || 0) / 30, 0,
 /** The uterus's share of the late rise in intra-abdominal pressure, 0 until 20 weeks, 1 at 40. */
 const uterusLevel = (weeks) => Math.pow(clamp(((weeks || 0) - 20) / 20, 0, 1), 1.5);
 
+// The constant tables an engine can be given its own values of (constructor `constants`): each is read inside the class as this.K.<name>,
+// never as the module's table, so the override reaches every read. To make another table tunable, add it here and route its reads the same
+// way. (Code review item 4, 6 Dec 2026: tests had varied REFLEX, CAUDATE and DRUGS by overwriting the shared tables, which every engine in
+// the process then read; the tables are frozen now, core/physiology.js deepFreeze.)
+export const TUNABLE = Object.freeze({ REFLEX, CAUDATE, DRUGS, ASC_HOLD });
+const MODULE_K = Object.freeze({ ...TUNABLE });
+function constantsOf(patch) {
+  if (patch == null) return MODULE_K;
+  const bad = Object.keys(patch).filter((k) => !Object.hasOwn(TUNABLE, k));
+  if (bad.length) throw new Error(`Engine constants: ${bad.join(', ')} cannot be set per engine (tunable: ${Object.keys(TUNABLE).join(', ')})`);
+  return Object.freeze(Object.fromEntries(Object.entries(TUNABLE).map(([k, t]) => [k, patch[k] ? deepFreeze(deepMerge(t, patch[k])) : t])));
+}
+
 export class Engine {
   // (Declared for the type checker, never reset: the hidden copy relaxHidden() settles and the unbanded twin of the bands' ratio are made on first use and kept
   // across a reset; _paramsOf and _V0 live on that copy: the params it was last set to, and its volumes before a relax.)
@@ -425,8 +438,12 @@ export class Engine {
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
 
-  /** @param {{ params?: object, seed?: number }} [opts] */
-  constructor({ params, seed } = {}) {
+  /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
+   *  deep-merged over the module's frozen table), for a counterfactual in a test, a spike or a sensitivity run; every other engine keeps the
+   *  module's. The hidden copy and the twins this engine makes take the same. A table not in TUNABLE throws (it would be ignored). */
+  constructor({ params, seed, constants } = {}) {
+    this.constantsPatch = constants ?? null;
+    this.K = constantsOf(constants);
     this.nodes = NODES;
     this.edges = EDGES;
     this.N = NODES.length;
@@ -492,7 +509,7 @@ export class Engine {
         const over = Math.max(0, Math.min(b, CAUDATE_ON_IVC.to) - Math.max(a, CAUDATE_ON_IVC.from));
         this.caudOn[k] = over / (b - a);
         const L = (over / span) * CAUDATE_ON_IVC.cm / 100, r = EDGES[k].d / 2000;   // (m)
-        this.caudRp[k] = (8 * CAUDATE.mu * L) / (Math.PI * r ** 4) * 1e-6 / 133.322;   // (Pa.s/m^3 to mmHg.s/mL)
+        this.caudRp[k] = (8 * this.K.CAUDATE.mu * L) / (Math.PI * r ** 4) * 1e-6 / 133.322;   // (Pa.s/m^3 to mmHg.s/mL)
       } }
     // (The liver's tissue is its nodes of kind 'liver', the sinusoids and central veins; every vessel with one end there carries blood into or out of it, and
     // caudEdge holds +1 where its flow leaves the tissue forward (to the hepatic veins, the caudate veins), -1 where it leaves only by running backward (the
@@ -763,8 +780,8 @@ export class Engine {
   drugEffects() {
     const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1 };
     for (const [k, on] of Object.entries(this.params.drugs)) {
-      if (!on || !DRUGS[k]) continue;
-      const d0 = DRUGS[k], g = (k === 'propranolol' || k === 'carvedilol') ? Math.min(this.params.nsbbGain ?? 1, d0.gainMax ?? Infinity) : 1;
+      if (!on || !this.K.DRUGS[k]) continue;
+      const d0 = this.K.DRUGS[k], g = (k === 'propranolol' || k === 'carvedilol') ? Math.min(this.params.nsbbGain ?? 1, d0.gainMax ?? Infinity) : 1;
       // (nsbbGain: a stronger or weaker responder to a beta-blocker, the portal side of its effect scaled; 1 leaves it as it was)
       // (28 Nov 2026: carvedilol's systemic vasodilation, `sys`, scales with the responder too: a non-responder gains no blood pressure fall and no HVPG fall from it, which the
       // retune to a 6 mmHg fall of the mean arterial pressure (C8) would otherwise have given them: their HVPG fell 14% instead of 5%.)
@@ -782,7 +799,7 @@ export class Engine {
 
   /** The share of drug k's effect it has now, 0 to 1: 1 for a drug that does not fade, else keep + (1 - keep) * (1 - D), D its tolerance (drugCourse). */
   drugShare(k) {
-    const fd = DRUGS[k]?.fade;
+    const fd = this.K.DRUGS[k]?.fade;
     if (!fd) return 1;
     const D = clamp(this.slow.drugD?.[k] ?? 0, 0, 1);
     return fd.keep + (1 - fd.keep) * (1 - D);
@@ -884,11 +901,11 @@ export class Engine {
     // (A drug can blunt the slowing alone, `baroSlow`. None does now: terlipressin's 0.5 was a stand-in for the weak arm below, REFLEX.cardiac.)
     // (The arterial baroreflex's own arm on the heart weakens with the disease, REFLEX.cardiac: `arm`. The blunting by `chrono` is the heart's
     // own answer to any drive to speed it, so it takes the volume afferent's as well.)
-    const vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1), arm = 1 - REFLEX.cardiac * vaso;
+    const vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1), arm = 1 - this.K.REFLEX.cardiac * vaso;
     const reflex0 = 0.9 * (b - 1) * arm + vol, reflex = reflex0 * d.baroHr * (reflex0 < 0 ? d.baroSlow : 1);
     const blunt = 1 - RESERVOIR.chrono * vaso;
     // The stretched atrium's own push on the rate (REFLEX.stretch), on top of the reflex's.
-    const ref = this.blood.fillRef, stretch = ref == null ? 0 : blunt * Math.min(REFLEX.stretchCap, REFLEX.stretch * Math.max(0, this.raFill() - ref));
+    const ref = this.blood.fillRef, stretch = ref == null ? 0 : blunt * Math.min(this.K.REFLEX.stretchCap, this.K.REFLEX.stretch * Math.max(0, this.raFill() - ref));
     // Pregnancy adds beats to the resting rate and strengthens the heart; like the chronic drive, the beats it adds do not
     // add pump capacity. (At 0 weeks `rest` is the rate as before: HR_REST · symp.)
     const pg = pregnancyLevel(p.gestation), add = PREGNANCY.hr * pg, rest = HR_REST * symp + add;
@@ -1088,7 +1105,7 @@ export class Engine {
           // Collaterals cross compartments (e.g. the diaphragm): each end sees its own surroundings.
           const lf = this.liftN[f], lt = this.liftN[t];   // (in the frame the law was set in: liftE)
           R = e.Ropen * Math.pow(e.dMax / dd, 4) * tubeResistanceFactor(P[f] - lf - this.ext[f], P[t] - lt - this.ext[t], (this.refP ? this.refP[f] : this.Pbase[f]) - lf, (this.refP ? this.refP[t] : this.Pbase[t]) - lt, KD.collateral);
-          if (e.code === 'C1' && this.bands > 0) R /= Math.max(0.02, 1 - this.bands / 4);
+          R /= this.patency(e);
           break;
         }
         case 'shunt': {
@@ -1141,7 +1158,7 @@ export class Engine {
   /** The share of the cava's front-to-back diameter the caudate lobe takes (0 at its own size; CAUDATE.squeeze at full growth, with the lobe's thickness). */
   caudateSqueeze() {
     const v = this.slow.caudate ?? 1;
-    return v <= 1 ? 0 : clamp(CAUDATE.squeeze * (Math.cbrt(v) - 1) / (Math.cbrt(1 + CAUDATE.grow) - 1), 0, 0.98);
+    return v <= 1 ? 0 : clamp(this.K.CAUDATE.squeeze * (Math.cbrt(v) - 1) / (Math.cbrt(1 + this.K.CAUDATE.grow) - 1), 0, 0.98);
   }
 
   /** The caudate lobe's target volume (times its own) from its share of the liver's venous outflow now (CAUDATE). */
@@ -1153,7 +1170,7 @@ export class Engine {
     for (let i = 0; i < this.N; i++) if (net[i] > 0) tot += net[i];
     const qc = Math.max(0, Math.min(Q[this.caudK], net[this.edgeT[this.caudK]]));
     const sh = tot > 1e-6 ? qc / tot : this.caudS0;
-    return 1 + CAUDATE.grow * clamp((sh - this.caudS0) / (1 - this.caudS0), 0, 1);
+    return 1 + this.K.CAUDATE.grow * clamp((sh - this.caudS0) / (1 - this.caudS0), 0, 1);
   }
 
   occlusion(id) {
@@ -1598,7 +1615,7 @@ export class Engine {
     const def = this.volumeDeficit();
     const mapSet = this.mapSetOf();
     // (and the belly's pressure over intra-abdominal hypertension, REFLEX.iap: the standing pressure only, not a breath's or a strain's)
-    const iah = REFLEX.iap * clamp((this._iapStillDev ?? 0) + 5 - REFLEX.iapFrom, 0, REFLEX.iapCap);
+    const iah = this.K.REFLEX.iap * clamp((this._iapStillDev ?? 0) + 5 - this.K.REFLEX.iapFrom, 0, this.K.REFLEX.iapCap);
     // (`_baroHeld`, a check's hook: the drive held where it is, to measure what the reflex takes back, test/reflex-cirrhosis.mjs.)
     const bt = this._baroHeld ?? clamp(1 + 4 * (mapSet - this.MAPf) / mapSet + iah, 0.5, 2.5);
     this.baro += (bt - this.baro) * Math.min(0.25, dt / (15 + dt));
@@ -1658,7 +1675,7 @@ export class Engine {
     this.plasmaRefill(dt);
     // Ascites (mL/min → per dt)
     const as = this.starling();
-    this._exM = this._exM == null ? as.excess : this._exM + (as.excess - this._exM) * Math.min(1, dt / ASC_HOLD.meanS);   // (the overflow the held one is judged against)
+    this._exM = this._exM == null ? as.excess : this._exM + (as.excess - this._exM) * Math.min(1, dt / this.K.ASC_HOLD.meanS);   // (the overflow the held one is judged against)
     this.ascitesProtein(as, dt / 60);
     this.slow.ascites = Math.max(0, this.slow.ascites + (as.net * dt) / 60);
     // Bleeding / clot
@@ -1759,7 +1776,7 @@ export class Engine {
   relaxHidden() {
     let h = this._hidden;
     if (!this._hiddenOn) {
-      h = this._hidden ??= Object.assign(new Engine({ params: this.params }), { _hiddenCopy: true });
+      h = this._hidden ??= Object.assign(new Engine({ params: this.params, constants: this.constantsPatch }), { _hiddenCopy: true });
       h.restore(this.snapshot());
       // (Restoring starts the copy's averages over from this instant of the beat: it takes this model's own instead.)
       h.Pf = Float64Array.from(this.Pf || this.P); h.Qf = Float64Array.from(this.Qf || this.Q);
@@ -1920,8 +1937,9 @@ export class Engine {
     const advCol = clamp((p.cirrhosis - RELAX.advLow) / (RELAX.advHigh - RELAX.advLow), 0, 1);
     for (const k of this.collaterals) {
       const e = EDGES[k];
-      let driver = this.routeExcess(e.route);
-      if (isOccluded(p, e.id)) driver = 0;
+      // (A collateral grows with the blood it carries. Its route's excess gradient stands for that flow only while it is open: banded, it carries a
+      // share of it (patency) however high the gradient behind the bands, as an occluded one carries none.)
+      const driver = this.routeExcess(e.route) * this.patency(e);
       const dMin = dMinOf(e);
       const frac = clamp((driver - (e.open ?? COLLATERAL.open)) / COLLATERAL.span, 0, 1);
       const target = dMin + (e.dMax - dMin) * Math.sqrt(frac);
@@ -1930,7 +1948,7 @@ export class Engine {
       s.d[e.id] = clamp(d + (target - d) * lag(days, tau), dMin, e.dMax);
     }
     // The caudate lobe grows toward the size its share of the outflow sets, and shrinks back more slowly (CAUDATE).
-    { const t = this.caudateTarget(), c = s.caudate ?? 1; s.caudate = c + (t - c) * lag(days, t > c ? CAUDATE.tauGrow : CAUDATE.tauRegress); }
+    { const t = this.caudateTarget(), c = s.caudate ?? 1; s.caudate = c + (t - c) * lag(days, t > c ? this.K.CAUDATE.tauGrow : this.K.CAUDATE.tauRegress); }
     // Varix size rises with the portosystemic gradient at once and falls from it over weeks (VARIX.tauFall; see varixTarget).
     for (const site of ['VAR', 'GV']) {
       const raw = this.varixGrown(site), h = s.vRest[site];
@@ -1987,10 +2005,10 @@ export class Engine {
       // a patient tapped every two weeks, the hold fell to a third of the overflow, and a TIPS then cleared tense ascites in a week, against Quiroga
       // 1995's one to three months (independent review, 5 Dec 2026). No gate now: the balance volume's overflow carries neither error.)
       const ex = this.overflowAtBalance();
-      const sm = s.ascExS == null ? ex : s.ascExS + (ex - s.ascExS) * (lag(days, ASC_HOLD.smoothDays));
+      const sm = s.ascExS == null ? ex : s.ascExS + (ex - s.ascExS) * (lag(days, this.K.ASC_HOLD.smoothDays));
       s.ascExS = sm;
       const h = s.ascHold ?? 0;
-      s.ascHold = sm >= h ? sm : sm + (h - sm) * Math.exp(-days / ASC_HOLD.tauDays);
+      s.ascHold = sm >= h ? sm : sm + (h - sm) * Math.exp(-days / this.K.ASC_HOLD.tauDays);
     }
     // A day's step can carry the fluid past the volume where it balances (the net turns with the volume and the belly's
     // pressure: drained by diuretics, refilled when nearly empty), and the next step back past it, so the volume would
@@ -2036,6 +2054,13 @@ export class Engine {
       if (left > 0) { if (f1 > 1e-9) fresh[id] = f1; else delete fresh[id]; seen[id] = left; } else { delete fresh[id]; delete seen[id]; }
     }
     if (changed) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
+  }
+
+  /** The share of a collateral's lumen open to flow: none where it is occluded (a clot, glue, a coil, BRTO), what the bands leave of the
+   *  esophageal varices' columns (C1a, C1b) while they hold, all of it otherwise. Its conductance and its remodeling both read it (computeG, slowStep). */
+  patency(e) {
+    if (isOccluded(this.params, e.id)) return 0;
+    return e.code === 'C1' && this.bands > 0 ? Math.max(0.02, 1 - this.bands / 4) : 1;
   }
 
   /**
@@ -2102,7 +2127,7 @@ export class Engine {
     const water = p.diuretics && V > 0 ? Math.min(PERIT.waterMax, V * PERIT.waterL) : 0;
     const reabs = bulk + water;
     // What the kidney still holds back: the overflow the pressure made a while ago, less what it makes now (ASC_HOLD).
-    const extra = this._presetRun ? 0 : Math.max(0, (this.slow.ascHold ?? 0) - ASC_HOLD.band - (this._exM ?? excess)), held = extra;
+    const extra = this._presetRun ? 0 : Math.max(0, (this.slow.ascHold ?? 0) - this.K.ASC_HOLD.band - (this._exM ?? excess)), held = extra;
     const fill = excess + extra - reabs, fillMax = ascitesFillMax(V);
     const net = Math.min(fill, fillMax), saltBound = fill > fillMax;   // (a belly fills no faster than the salt the body keeps allows: ASC_FILL)
     // Protein: what crosses each bed (sieving by the wall's reflection coefficient, more complete the faster
@@ -2556,7 +2581,7 @@ export class Engine {
       Math.round(s.spleen * 10), this.bands > 0, this.iap != null ? Math.round(this.iap * 10) : null]);
     const nb = this[slot];
     if (!nb || (nb.key !== key && (!this._ease || this.t - nb.t >= 0.5 || this.t < nb.t))) {
-      const h = this[twinSlot] ??= new Engine({ params: this.params });
+      const h = this[twinSlot] ??= new Engine({ params: this.params, constants: this.constantsPatch });
       h.restore(this.snapshot());
       h.setParams(patch(h.params));
       h.bleed = { ...h.bleed, active: false }; h.infusions = [];
@@ -2668,3 +2693,10 @@ function offShunts(p) {
   for (const id of Object.keys(cs)) if (!PORTAL_CUSTOM.has(id)) delete cs[id];
   return { ...p, tips: { ...p.tips, on: false }, dips: { ...p.dips, on: false }, portocaval: false, mesocaval: false, dsrs: false, customShunts: cs };
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [
+  KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
+  VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
+  CLOT_LYSIS,
+]) deepFreeze(t);

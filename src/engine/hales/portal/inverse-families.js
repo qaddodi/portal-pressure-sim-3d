@@ -11,6 +11,7 @@
 // A virtual patient is { f: family id, p: { lesion: u } }, and patientOf() gives what the engine needs for it: a params patch, the days the disease
 // clock runs, and the volume a failing or constricted heart keeps. No imports: the page, the worker and the generator all read it.
 
+import { deepFreeze } from '../core/physiology.js';
 import { albuminOfDisease } from './scenario.js';
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -206,3 +207,6 @@ export function settingText(axis, v) {
   if (axis === 'sinus') return pctText(LES_SET.sinus(v).scar);
   return severityWord(v);
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [AXES, FAMILIES, FAMILY, LESION, LESION_IDS, SIDE]) deepFreeze(t);

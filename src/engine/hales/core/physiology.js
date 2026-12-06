@@ -1,5 +1,17 @@
 // Constitutive laws (blueprint §7.3). Pure functions, no state.
 
+// A constant table is frozen all the way down, so nothing that imports it (a test, a spike, a script, the app) can change it for every
+// engine in the process: one that wants other constants for one engine says so to that engine. test/frozen-constants.mjs fails on an
+// exported table that is not frozen. Typed arrays, Maps and Sets cannot be frozen and are left as they are; functions are not entered.
+export function deepFreeze(o) {
+  if (o === null || typeof o !== 'object' || Object.isFrozen(o) && !hasOpenChild(o)) return o;
+  if (ArrayBuffer.isView(o) || o instanceof Map || o instanceof Set) return o;
+  Object.freeze(o);
+  for (const v of Object.values(o)) deepFreeze(v);
+  return o;
+}
+const hasOpenChild = (o) => Object.values(o).some((v) => v !== null && typeof v === 'object' && !ArrayBuffer.isView(v) && !(v instanceof Map) && !(v instanceof Set) && !Object.isFrozen(v));
+
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const sig = (x) => 1 / (1 + Math.exp(-x));
 
@@ -322,3 +334,6 @@ export function makeRng(seed) {
   rng.setState = (s) => { a = s >>> 0; };
   return rng;
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [HEART, ARTERY]) deepFreeze(t);

@@ -32,7 +32,7 @@
 //
 // Units: pressure mmHg; flow mL/s; resistance PRU (mmHg·s/mL); diameters mm; lengths cm; visc relative to blood at a hematocrit of 0.42.
 
-import { clamp } from '../core/physiology.js';
+import { clamp, deepFreeze } from '../core/physiology.js';
 
 /** Distributed friction, PRU per cm of stent at 10 mm and viscosity 1. */
 export const C_WALL = 0.005;
@@ -335,3 +335,6 @@ export function reductionJet(peaks, kinds, hi) {
   for (let i = 0; i < 3; i++) if (peaks[i] > hi) { if (kinds[i] !== 'reduction') return false; over = true; }
   return over;
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [GEOM_RANGE, STENT_KINDS]) deepFreeze(t);

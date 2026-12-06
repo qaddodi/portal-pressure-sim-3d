@@ -7,6 +7,7 @@
 // Unknown readings are not scored and not guessed. A scenario fits when its predictions sit inside each reading's allowed error (sigma);
 // two scenarios whose scores are within TIE of each other are shown as a tie, never as a first and a second.
 
+import { deepFreeze } from '../core/physiology.js';
 import { HVPG_CUTS } from './pressure-cuts.js';
 import { LSM_CUTS, CONGESTION_FHVP } from './lsm-cuts.js';
 import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './grades.js';
@@ -554,3 +555,6 @@ export function bandsOf(pred, fam = null) {
   }
   return out;
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [NATURAL_TIES, READINGS]) deepFreeze(t);

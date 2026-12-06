@@ -101,6 +101,10 @@ export const EUS_LINE_NOTE = 'The EUS-PPG is read on the HVPG\'s lines (5 and 10
 // The EUS-PPG's sites, said once (play-test, 16 Nov 2026: the needle read 7.7 and 5.2 where the figure's portal vein read 8.1 and the PPG 4.2): the needle takes the LEFT portal vein
 // and the LEFT hepatic vein, inside the liver, so it reads the pressure fall along the portal vein and the hepatic vein's step above the IVC that the PPG (portal vein trunk minus IVC) does not.
 // In the model the two differ by 0 to 1.5 mmHg; behind a clot in the portal vein or a block of the hepatic veins the needle no longer sees the pressure the PPG reads.
+// Where the EUS needle reads, the one definition the engine's gradient (metrics gradients.eus) and the on-screen reading (fingerprint eus) both
+// take: the left portal vein (node LPV) and the left hepatic vein (vein 'L', node LHV), as EUS_SITE_NOTE says (owner, 6 Dec 2026: "Left HV, since
+// that's what we're showing on screen"; the metrics gradient had read the portal trunk less the middle hepatic vein).
+export const EUS_SITES = Object.freeze({ portal: 'LPV', vein: 'L', hepatic: 'LHV' });
 export const EUS_SITE_NOTE = 'EUS-PPG is the left portal vein pressure minus the left hepatic vein pressure, both read inside the liver. The PPG is the portal vein minus the IVC, so the two usually differ by about 1 mmHg. Behind a portal vein clot or a hepatic vein block the EUS-PPG reads low and does not reflect the portal pressure.';
 // The PPG's words NAME ITS OWN LINES (5 and 10 mmHg) instead of grading: the same patient reads HVPG 9.6 "Mild" beside PPG 10.1 and HVPG 10.9 "CSPH" beside PPG 9.8
 // (the two gradients differ by the presinusoidal and hepatic vein drops), and any severity word on the PPG ("High") read as a contradiction of the HVPG's (play-test, Mac, 16 Nov 2026).

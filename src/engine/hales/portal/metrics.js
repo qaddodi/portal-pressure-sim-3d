@@ -4,6 +4,7 @@ import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn
 import { clamp } from '../core/physiology.js';
 import { shuntShareOf } from './shunt-share.js';
 import { tenthGap } from '../core/gap.js';
+import { EUS_SITES } from './pressure-cuts.js';
 import { ssmOf } from './ssm-cuts.js';
 import { bedsideMean } from './bedside-mean.js';
 import { isRedWale, redWaleFlag } from './wall-read.js';
@@ -161,7 +162,7 @@ export function computeMetrics(eng, out = null, opts = null) {
   // borrows another's reference:
   //   portocaval  r.ppg: the portal vein less the IVC at the hepatic veins' ostia (Baveno VII's IVC reference)
   //   portoatrial the portal vein less the right atrium (the reference of the older TIPS series, e.g. Huonker 1999)
-  //   eus         the portal vein less the middle hepatic vein's free pressure (EUS-guided PPG: a needle in each), null when that vein is shut
+  //   eus         the left portal vein less the left hepatic vein's free pressure (EUS-guided PPG: a needle in each, EUS_SITES), null when that vein is shut
   //   shunt       per open portosystemic shunt, the portal vein less the solved node the shunt drains into (TIPS: the hepatic vein piece it enters;
   //               DIPS, portocaval and mesocaval shunts: the infrahepatic IVC): the direct portal-to-outflow gradient across the shunt's course
   //   device      per stent, the drop across the device alone (its portal end less its systemic end, stentState dp)
@@ -169,8 +170,8 @@ export function computeMetrics(eng, out = null, opts = null) {
   //               the belly's pressure, engine ivcAtHepaticVeins): a reference that is not a solved node is flagged, not hidden.
   const gr = part(r, 'gradients'), gsh = part(gr, 'shunt'), gdev = part(gr, 'device');
   gr.portocaval = r.ppg; gr.portoatrial = tenthGap(pv, r.ra, pv - r.ra);
-  const mI = eng.hepaticVein ? eng.hepaticVein('M', P) : null;
-  gr.eus = mI && mI.accessible ? tenthGap(pv, hold(eng, 'mhv', mI.fhvp), pv - mI.fhvp) : null;
+  const eI = eng.hepaticVein ? eng.hepaticVein(EUS_SITES.vein, P) : null, lpv = P[ni[EUS_SITES.portal]];
+  gr.eus = eI && eI.accessible ? tenthGap(lpv, eI.fhvp, lpv - eI.fhvp) : null;
   gr.ivcSolved = P[ni.IVCS]; gr.ivcOffset = ivc - P[ni.IVCS];
   for (const k in gsh) gsh[k] = null;
   for (const k in gdev) gdev[k] = null;

@@ -2,6 +2,7 @@
 // Each factor that differs from the healthy state is reverted in isolation on a scratch engine;
 // its contribution is (current − reverted). Contributions are approximate: they need not sum exactly.
 
+import { deepFreeze } from '../core/physiology.js';
 import { lcFirst } from './lc-first.js';
 import { HVPG_CUTS, PPG_CUTS } from './pressure-cuts.js';
 import { Engine } from './engine.js';
@@ -263,3 +264,6 @@ export function formula(eng, id, m = null, h = null) {
   if (id === 'shunt' || id === 'pvFlow' || id === 'liverPerf' || id === 'sinFlow' || id === 'portalIn') return 'Parallel paths: flow divides in inverse proportion to resistance (liver vs. collaterals/shunts).';
   return '';
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [METRICS]) deepFreeze(t);

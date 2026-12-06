@@ -1,3 +1,4 @@
+import { deepFreeze } from '../core/physiology.js';
 // The junction table: where a shunt, a collateral or a tributary meets a host vein part-way along it, and how the engine cuts the graph there.
 //
 // (15 Nov 2026, Mohammad: "the TIPS starts in the middle of the right portal vein and ends in the middle of the right hepatic vein, but the blood behaves as if it
@@ -106,3 +107,6 @@ export function cutGraph(baseNodes, baseEdges, rows) {
   }
   return { nodes, edges, pieces, partOf, hostEnds, chains, listedEnds };
 }
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [JUNCTION_ROWS]) deepFreeze(t);

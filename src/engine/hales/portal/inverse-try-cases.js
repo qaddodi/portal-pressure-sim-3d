@@ -4,6 +4,7 @@
 // listed in `keys` and rounding them as a clinician would write them. So the readings move with the engine and always belong to the case's own
 // lesion; they are never typed by hand (until 6 Dec they were, fitted to an old engine, and three cases came to lead with another lesion).
 // `leads` is what the search must list first (test/inverse-try-cases.mjs ranks them), `note` the one thing the case teaches.
+import { deepFreeze } from '../core/physiology.js';
 import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './metrics.js';
 import { TRY_READINGS } from './inverse-try-readings.js';
 
@@ -39,3 +40,6 @@ export const caseReadings = (c, r) => Object.fromEntries(c.keys.filter((k) => r[
 
 /** What the screen loads: { id, label, f, p, leads, note, readings }. */
 export const TRY_CASES = Object.freeze(CASES.map(({ keys, ...c }) => Object.freeze({ ...c, readings: Object.freeze({ ...(TRY_READINGS[c.id] || {}) }) })));
+
+// Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
+for (const t of [CASES, TRY_CASES]) deepFreeze(t);

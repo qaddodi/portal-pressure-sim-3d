@@ -12,6 +12,7 @@ import { healthyAtBedside, restingEngine } from '../portal/bedside-rest.js';
 import { deepMerge, acceptParams, acceptSnapshot, acceptRampReport, rampAt, PRESETS } from '../portal/scenario.js';
 const acceptRamp = (ramp, base) => (ramp ? acceptRampReport(ramp, base).ramp : ramp);
 import { EDGES } from '../portal/topology.js';
+import { deepFreeze } from '../core/physiology.js';
 import { setYours } from '../portal/yours.js';
 import { calmTrail } from '../portal/trail-calm.js';
 
@@ -99,7 +100,7 @@ const KEPT_MAX = 24;
 // moving 0.1 to 0.4 mmHg for the next 40 s, and across a cut-off on three slides, ENG-1 of 19 Nov 2026). The first 24 s in 20 ms steps with the beat on, which land
 // within 0.01 mmHg of the 4 ms clock for the pressures and cost a quarter of the steps; the last 16 s in the 8 ms steps of the 4x clock, which flush the vitals'
 // two 4 s filters of the systolic peak the coarse steps under-read by 1 to 2 mmHg (an 8 ms run reads 0.5 under the 1x clock's 4 ms, hemoStep).
-export const WARM_RUNS = Object.freeze([[0.02, 1200], [0.008, 2000]]);
+export const WARM_RUNS = deepFreeze([[0.02, 1200], [0.008, 2000]]);
 export const WARM_STEPS = WARM_RUNS.reduce((n, r) => n + r[1], 0), WARM_SECS = WARM_RUNS.reduce((t, r) => t + r[0] * r[1], 0);
 /** The run-in as a generator that yields every `every` steps, for a job that must not hold the worker (the live load); atBedside runs it through. */
 export function* bedsideRun(e, every = 250) {
