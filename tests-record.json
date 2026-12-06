@@ -1,5 +1,64 @@
 [
   {
+    "date": "2026-12-06T08:37:05.775Z",
+    "commit": "399c94d9",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 8674,
+    "failing": 8,
+    "minutes": 40,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/boot-entry.test.ts",
+        "line": 139,
+        "name": "the boot entry stays within its file budget (what a normal load parses and runs before the first picture)"
+      },
+      {
+        "file": "tests/doppler-hv-waves.test.ts",
+        "line": 71,
+        "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one"
+      },
+      {
+        "file": "tests/doppler-wave-letters.test.ts",
+        "line": 83,
+        "name": "on a hepatic vein slide the letters a, S, v, D never touch, at every card width"
+      },
+      {
+        "file": "tests/from-readings.test.ts",
+        "line": 34,
+        "name": "the search on the page (no worker) leads each textbook case with its own lesion"
+      },
+      {
+        "file": "tests/learner-words.test.ts",
+        "line": 19,
+        "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)"
+      },
+      {
+        "file": "tests/skin-parts.test.ts",
+        "line": 47,
+        "name": "G1: the mesh drawn at a patient is the union of the arms that are there: every part stands within a pixel (p95) and two (max, three at the cava until the unequal swells are projected) of the live union, at 700 px a unit"
+      },
+      {
+        "file": "tests/slide-state-margins.test.ts",
+        "line": 50,
+        "name": "every recorded slide state of every talk stands clear of every line it is coloured by"
+      },
+      {
+        "file": "tests/table-arrows-unchanged.test.ts",
+        "line": 67,
+        "name": "07.11: the EVL row, 10 months on EVL alone, is level against the bleed, not a green \"better\" against the words (\"the HVPG stays high\")"
+      }
+    ]
+  },
+  {
     "date": "2026-12-05T08:26:34.423Z",
     "commit": "8fbd9a72",
     "result": "red",
