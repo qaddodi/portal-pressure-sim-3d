@@ -84,6 +84,22 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ],
    "stops": [
     {
+     "day": 18,
+     "look": [
+      {
+       "tool": "hvpg",
+       "label": "HVPG",
+       "pane": {
+        "measure": true
+       }
+      },
+      {
+       "tool": "fibroscan",
+       "label": "Liver stiffness"
+      }
+     ]
+    },
+    {
      "day": 42,
      "step": "egd",
      "look": [
@@ -362,18 +378,15 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "no ascites"
    },
    {
-    "text": "PPG 4.3"
-   },
-   {
     "text": "on diuretics and anticoagulation"
    }
   ],
-  "story": "All three hepatic veins blocked. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 60.",
+  "story": "All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 30.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   28, 28.1, 28.2, 28.3, 28.4, 28.3, 28.2, 27.8, 27.5, 27.1, 26.8, 25, 22.7, 21.1, 19.8, 18.4,
-   14.8, 13.9, 13, 12.5, 12.1, 11.8, 11.5, 11.2, 11, 10.8, 10.6, 10.4, 10.3, 10.2, 10.1, 9.9,
-   9.9, 9.8, 9.7, 9.6, 9.6, 9.5, 9.5
+   28, 28.1, 28.2, 28.3, 28.4, 28.3, 28.2, 27.8, 19.6, 17.5, 16.2, 15.2, 14.2, 13.3, 12.8, 12.5,
+   12.1, 11.8, 11.5, 11.3, 11, 10.8, 10.6, 10.5, 10.3, 10.2, 10.1, 10, 9.9, 9.8, 9.7, 9.7,
+   9.6, 9.6, 9.5, 9.5, 9.4, 9.4, 9.4
   ],
   "days": 150,
   "max": 32,
@@ -384,7 +397,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "tone": "change"
    },
    {
-    "day": 60,
+    "day": 30,
     "word": "Angioplasty",
     "tone": "change"
    }
@@ -399,7 +412,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "label": "On anticoagulation"
    },
    {
-    "from": 60,
+    "from": 30,
     "label": "After the angioplasty"
    }
   ],
@@ -437,7 +450,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
      ]
     },
     {
-     "day": 60,
+     "day": 30,
      "step": "angioplasty",
      "look": [
       {

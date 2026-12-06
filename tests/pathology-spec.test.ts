@@ -41,11 +41,9 @@ const ids = (PRESETS as { id: string }[]).map((p) => p.id);
 // (Empty since 5 Dec 2026: Budd-Chiari's C9, conceded shut here under bcs-lumbar-caudate, is now drawn closed by the spec itself, on the evidence; docs/pathology-spec.md decision 5.)
 const CONCEDED_SHUT: Record<string, string> = {};
 /** The other way: a collateral the spec draws shut that the engine opens past the figure's line, by a ruling, until its follow-up lands. Asserted OPEN, so it fails the day it shuts. */
-const CONCEDED_OPEN: Record<string, string> = {
-  // concession: bcs-c9-drift (engine 7011389, "Fix blood pressure control after TIPS and taps", 6 Dec 2026): with the reflex in decompensated cirrhosis the Budd-Chiari lumbar
-  // vein drifts past an eighth of its recruitment, rooted in bcs-ivc-ascites (the lower IVC held up under the tense belly). Spec decision 5 still says shut.
-  'budd-chiari:C9': 'bcs-c9-drift',
-};
+// (Empty since 6 Dec 2026: Budd-Chiari's C9, conceded open under bcs-c9-drift, is shut again with the preset on ascites therapy;
+// the engine closed the concession in 8a81a12, merged as cc0898f.)
+const CONCEDED_OPEN: Record<string, string> = {};
 
 test('every preset has a row, and no row is for a preset that is gone', () => {
   assert.deepEqual(ids.filter((i) => !spec.presets[i]), [], 'presets with no row in docs/pathology-spec.md');

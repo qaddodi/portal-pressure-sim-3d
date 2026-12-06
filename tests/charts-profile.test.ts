@@ -40,9 +40,10 @@ test('the red blocks stand where the pressure falls by more than 4 mmHg, or on t
   assert.deepEqual(blocksOf(healthy, healthy), []);
   assert.deepEqual(blocksOf(await of('csph'), healthy), [3], 'the fall at the sinusoid marks the venule/sinusoid column');
   assert.deepEqual(blocksOf(await of('pvt-chronic'), healthy), [1], 'a clot: the fall from the portal vein marks the portal vein');
-  // concession: bcs-ivc-ascites (Mohammad's card in "Model caudate narrowing the IVC in Budd-Chiari", 5 Dec 2026): the Budd-Chiari IVC reads high under its tense belly
-  // (9.8 at the hepatic veins against the right atrium's 4.6), so its fall to the heart marks a second block. When the concession closes this is [5] again.
-  assert.deepEqual(blocksOf(await of('budd-chiari'), healthy), [5, 6], 'a block after the liver: the fall to the IVC marks the hepatic vein (and the IVC held up, concession bcs-ivc-ascites)');
+  // (Engine cc0898f, PR #25: the Budd-Chiari patient is on ascites therapy, 7.7 L where it carried 8.9, so the IVC under its belly no longer holds the heart's end up:
+  // IVCS 8.2 against the right atrium's 4.6, under the 4 mmHg fall, and the one block is the hepatic vein's, as the disease has it. On engine 7011389 the
+  // tense belly, concession bcs-ivc-ascites (still open for the lower IVC), marked a second block at the IVC.)
+  assert.deepEqual(blocksOf(await of('budd-chiari'), healthy), [5], 'a block after the liver: the fall to the IVC marks the hepatic vein');
   assert.deepEqual(blocksOf(null, healthy), []);
   const held = profOf([8, 7, 6.5, 6, 5.9, 5.8, 5.7, 12], 1, 1);
   assert.deepEqual(blocksOf(held, healthy), [7], 'the pressure held up by the heart: the right atrium has the block');

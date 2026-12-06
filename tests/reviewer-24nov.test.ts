@@ -101,11 +101,13 @@ import { toolPlane, planeReading } from '../src/ui/charts/plane/model.ts';
 import { overLeaf } from '../src/ui/charts/path/frame.ts';
 import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
 
-test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the 83% and the 44% the line describes', async () => {
+test('Dual blood supply: the chart is the clot slide\'s own patient, so its end points are the share the line prints and the one it says is below half', async () => {
   const s = at(TWO_INFLOWS, 'relation'); assert.equal(s.tool.patient.preset, 'pvt-acute');
   const clot = at(TWO_INFLOWS, 'clot'); assert.equal(clot.preset, 'pvt-acute');
   const [withB, noB, chartWith, chartNo] = await runStepsNode([{ preset: 'pvt-acute' }, { preset: 'pvt-acute', params: { habrStrength: 0 } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 } } }, { preset: s.tool.patient.preset, params: { thrombus: { PV_TRUNK: 1 }, habrStrength: 0 } }]);
-  assert.equal(Math.round(withB!.liver as number), 83); assert.equal(Math.round(noB!.liver as number), 44);
+  // (the shares are the engine's, read here, never typed: 83% and 44% on 24 Nov, 84% and 45% on engine cc0898f; the line prints {liver} and words the other)
+  assert.ok(Math.round(withB!.liver as number) >= 50, `with the buffer the liver keeps over half its flow: ${withB!.liver}`);
+  assert.ok(Math.round(noB!.liver as number) < 50, `without it, below half of normal, as the line says: ${noB!.liver}`);
   assert.ok(Math.abs((chartWith!.liver as number) - (withB!.liver as number)) < 1e-6); assert.ok(Math.abs((chartNo!.liver as number) - (noB!.liver as number)) < 1e-6);
   // (the line gives the two shares; since 1 Dec the note does not repeat them, tests/notes-no-repeats.test.ts)
   // (3 Dec, twelve-prong review: the 44% is the model's, so the line no longer types it; the buffer-off button prints it, two-inflows/switch)

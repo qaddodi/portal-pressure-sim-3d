@@ -1,7 +1,8 @@
 // The Changes list and the "n running" count are the 2D app's, word for word: tests/fixtures/changes-2d.json is what 2D's inspector.js and chart.js answered
 // (scripts/gen-treat.mjs) for every preset and for an edit of each branch; the 3D port must say the same. One departure, on purpose (2 Dec glue audit): a closed short gastric feeder (occ:C2) is
 // worded as what closed it, "Glue (cyanoacrylate)" (procedure-names.js), where 2D said "Short / posterior gastric veins occluded"; the fixture's one label was changed by hand to match.
-// A second (engine review M8, 3 Dec): the SOS preset's central-vein resistance is 37, not 34, to stand clear of the 10 mmHg line; its label in the fixture follows.
+// The engine's presets move on from the ones 2D answered for (MOVED below): each such preset's expected list is the 2D answer with the move read from the engine's own preset,
+// worded as 2D words it, never typed here, and each entry fails the day its preset no longer departs. The fixture itself stays the 2D app's record.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,16 +13,47 @@ interface Case { name: string; preset: string; edit: Record<string, unknown> | n
 const fx = JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { cases: Case[] };
 const paramsOf = (c: Case) => { const base = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === c.preset)!.apply(defaultParams()); return c.edit ? deepMerge(base, c.edit) : base; };
 
+type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean };
+type Expect = Pick<Case, 'changes' | 'count'>;
+/** 2D's own word for diuretics and where its list puts them (after the procedures and the patient's numbers, before anticoagulation and the collateral notes). */
+const DIURETICS = fx.cases.find((c) => c.name === 'edit:diuretics_anticoag')!.changes.find((x) => x.key === 'diuretics')!;
+const AFTER_DIURETICS = new Set(['anticoag', 'C5', 'C6']);
+const withDiuretics = (c: Case): Expect => {
+  const at = c.changes.findIndex((x) => AFTER_DIURETICS.has(x.key));
+  const changes = [...c.changes];
+  changes.splice(at < 0 ? changes.length : at, 0, DIURETICS);
+  return { changes, count: c.count + 1 };
+};
+const fibPost = (c: Case) => Number(/×([\d.]+)$/.exec(c.changes.find((x) => x.key === 'fib:post')!.label)![1]);
+/** Presets the engine moved on from the 2D app's, by what moved: departs reads the engine's preset against 2D's answer, expect is 2D's answer with the move laid on. */
+const MOVED: Record<string, { why: string; departs: (c: Case, p: Engine) => boolean; expect: (c: Case, p: Engine) => Expect }> = {
+  // engine review M8 (3 Dec) and the re-anchors since (1f9d207, 1b14727, 524bb5c): the central-vein resistance is the engine's, not 2D's
+  sos: {
+    why: 'central-vein resistance re-anchored by the engine',
+    departs: (c, p) => fibPost(c) !== p.fibrosis.R.post,
+    expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'fib:post' ? { ...x, label: x.label.replace(/×[\d.]+$/, `×${p.fibrosis.R.post}`) } : x) }),
+  },
+  // engine PR #25 (8a81a12): Budd-Chiari and the IVC web are past diagnosis, so their ascites is treated (EASL 2016; Baveno VIII 8.31 to 8.35): diuretics run
+  'budd-chiari': { why: 'on ascites therapy (engine #25)', departs: (c, p) => !!p.diuretics && !c.changes.some((x) => x.key === 'diuretics'), expect: withDiuretics },
+  'ivc-web': { why: 'on ascites therapy (engine #25)', departs: (c, p) => !!p.diuretics && !c.changes.some((x) => x.key === 'diuretics'), expect: withDiuretics },
+};
+const expected = (c: Case): Expect => {
+  const moved = c.edit ? undefined : MOVED[c.preset];
+  if (!moved) return c;
+  assert.ok(moved.departs(c, paramsOf(c) as Engine), `${c.name}: the engine's preset no longer departs from 2D's (${moved.why}); take its MOVED entry out`);
+  return moved.expect(c, paramsOf(c) as Engine);
+};
+
 test('the Changes list reads the same as the 2D app for every preset and every branch', () => {
   assert.ok(fx.cases.length >= 40);
   for (const c of fx.cases) {
     const got = activeInterventions(paramsOf(c)).map((a) => ({ key: a.key, label: a.label }));
-    assert.deepEqual(got, c.changes, c.name);
+    assert.deepEqual(got, expected(c).changes, c.name);
   }
 });
 
 test('the count of treatments running is the 2D app\'s', () => {
-  for (const c of fx.cases) assert.equal(treatCount(paramsOf(c)), c.count, c.name);
+  for (const c of fx.cases) assert.equal(treatCount(paramsOf(c)), expected(c).count, c.name);
 });
 
 test('every change takes itself back: removing it leaves it out of the list', () => {

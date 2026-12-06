@@ -86,12 +86,19 @@ test('the six-case table reads each cause from the same state as its own slide',
   }
 });
 
-test('no reading is nudged to close a sum: schistosomiasis\' wedge is its own 8.79 on every surface, and a gradient is its own number', async () => {
+test('no reading is nudged to close a sum: schistosomiasis\' wedge is its own reading on every surface, and a gradient is its own number', async () => {
   const { rows, healthy } = await causes();
-  const s = rows.find((r) => r.id === 'presin')!.fp;
-  assert.equal(stationText(s.whvp as number), '9');
-  const strip = words(stripFrame(s, healthy, ctxOf('light', 390, 'phone-portrait'))!);
-  assert.equal(strip[STATIONS.indexOf('SIN_R')], '9');
+  const s = rows.find((r) => r.id === 'presin')!.fp, c = ctxOf('light', 390, 'phone-portrait');
+  const wedge = (fp: Fp) => words(stripFrame(fp, healthy, c)!)[STATIONS.indexOf('SIN_R')];
+  // (the wedge read from the engine, never typed: it was 8.79, printed 8 by a strip that closed the HVPG sum where the chart printed 9; it moves with the engine)
+  assert.equal(wedge(s), stationText(s.whvp as number));
+  // the same patient with both hepatic readings moved together until the whole-mmHg stations no longer add up to the gradient: the wedge still prints as itself
+  const opens = (fp: Fp) => Math.round(fp.whvp as number) - Math.round(fp.fhvp as number) !== Math.round(fp.hvpg as number);
+  const shifts = Array.from({ length: 20 }, (_, i) => i / 20);
+  const shift = shifts.find((d) => opens({ ...s, whvp: (s.whvp as number) - d, fhvp: (s.fhvp as number) - d }));
+  assert.ok(shift != null, 'some shift leaves the rounded stations off the gradient');
+  const off = { ...s, whvp: (s.whvp as number) - shift, fhvp: (s.fhvp as number) - shift };
+  assert.equal(wedge(off), stationText(off.whvp));
   const sos = rows.find((r) => r.id === 'postsin')!.fp;
   assert.equal(gapText(sos.ppg as number), pillReadings(sos).find((q) => q.k === 'ppg')!.v);
 });

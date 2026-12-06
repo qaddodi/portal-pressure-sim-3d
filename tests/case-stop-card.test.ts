@@ -76,7 +76,9 @@ test('every stop: the next stop is named in full, the kicker leaves the count to
 
 test('the screenshot\'s case: stop 1 names CSPH in full; the HVPG and the PSG beside a stent carry Baveno VIII\'s words, other readings none', async () => {
   const stops = await stopsOfCase('hist-bleed');
-  assert.equal(nextStopWords(stops, 0), 'Day 19 · Clinically significant portal hypertension');
+  // (the day is the model's crossing, pinned in tests/case-stops.test.ts; Day 18 since engine 6abeae3): read here from the stop, the words are this test's
+  assert.equal(stops[1]!.title, 'Clinically significant portal hypertension');
+  assert.equal(nextStopWords(stops, 0), `Day ${stops[1]!.day} · Clinically significant portal hypertension`);
   assert.equal(kickerWords(stops, 0, chapterAt(stops.chapters, 0)), 'Day 0 · Before treatment');
   assert.deepEqual(rowRate({ k: 'hvpg', name: 'HVPG', b: 6.4 }), { word: 'Mild portal hypertension', sev: 'caution' });
   assert.deepEqual(rowRate({ k: 'hvpg', name: 'HVPG', b: 10.2 }), { word: 'Clinically significant portal hypertension (CSPH)', sev: 'danger' });

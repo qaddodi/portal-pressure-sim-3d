@@ -308,7 +308,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     meet: 'A portal venule and a hepatic arteriole drain into the same sinusoids in zone 1. Press Oxygen: portal blood is only slightly darker.',
     clot: 'Acute PVT. Hepatic arterial flow about doubles, the hepatic arterial buffer response, so liver blood flow falls only partway.',
     'path-pvtgrid': 'The artery keeps the liver perfused; it does not treat the clot. His myeloproliferative neoplasm means long-term anticoagulation.',
-    switch: 'Switch the buffer off, which no patient can do, and only about 44% of the liver blood flow is left. The artery adjusts to the portal vein, never the reverse.',
+    switch: 'Switch the buffer off, which no patient can do, and less than half of the liver blood flow is left. The artery adjusts to the portal vein, never the reverse.',
     artery: 'Ten days after a transplant, AST and ALT rise overnight. Hepatic artery thrombosis: portal flow does not compensate, and the bile ducts lose their only supply.',
     cirr: 'In cirrhosis collaterals divert portal flow, and the artery dilates and supplies a larger share. Total liver blood flow still falls.',
     tips: 'Ask the room which vessel supplies most of the liver after a TIPS. The artery: intrahepatic portal flow turns toward the stent.',

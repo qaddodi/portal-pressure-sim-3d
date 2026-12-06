@@ -70,7 +70,7 @@ export const COURSES: readonly Course[] = [
     state: ['tips', 'ppg', 'meds'],
     // (the case: an HVPG and a stiffness for the gradient crossing 10, the scope for the varices and the bleed, the pressure along the circuit and the stent's Doppler at the TIPS)
     play: { stops: [
-      { at: { day: 19 }, look: [L.hvpg, L.stiffness] },
+      { at: { event: 'CSPH' }, look: [L.hvpg, L.stiffness] },
       { at: 'egd', look: [L.endoscopy] },
       { at: 'tips', look: [L.along, L.dopplerStent] },
     ] },
@@ -80,7 +80,8 @@ export const COURSES: readonly Course[] = [
     chapters: [{ label: 'On diuretics' }, { at: 'tap1', label: 'Taps, and the fluid returns' }, { at: 'tips', label: 'After the TIPS' }],
     preset: 'cirr-decomp', days: 150,
     // (REFRACTORY, as the ascites talk defines it: the fluid recurs within 4 weeks of a large tap despite MAXIMUM diuretic doses. The ladder (clinical/source.ts DIURETICS) is climbed in words
-    // before the first tap, on the engine's steady belly (its diuretic switch is the titrated, full effect); the taps then follow at 30 days, and the model's belly is full again 20 days after each.
+    // before the first tap, on the engine's steady belly (its diuretic switch is the titrated, full effect); the taps then follow at 30 days, and the model's belly is back to
+    // Grade 2 within a week of each (3 L by 4 weeks since engine 6abeae3).
     // The fluid is the problem, the liver still works: severity 90%, albumin 2.2, four litres of fluid on full diuretics, and a liver a TIPS can still be put in.
     // 2.2, not 2.7, since hales-engine 0b4a34b: without the beat's leak and the taps' lasting albumin the fluid at 2.7 was 1.7 L and each tap took less; Mohammad, 26 Nov 2026)
     start: { patch: { cirrhosis: 0.9, albumin: 2.2 } },
@@ -139,11 +140,18 @@ export const COURSES: readonly Course[] = [
     settle: 14,
     steps: [
       { day: 2, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once.' },
-      { day: 60, id: 'angioplasty', set: { thrombus: { RHV_IVC: 0 } }, label: 'Angioplasty, right hepatic vein', detail: 'A short block opened with a balloon; the other two hepatic veins stay blocked.' },
+      // (Day 30, not 60, since hales-engine cc0898f put the preset on diuretics (EASL 2016, Baveno VIII 8.31 to 8.35: medical therapy first): the engine's anticoagulation lyses
+      // the clot a little each day, and on diuretics the belly follows it, so by Day 60 the fluid had fallen from 7.7 to 3.1 L before any angioplasty, and anticoagulation alone
+      // cleared it by Day 150. After four weeks the fluid has not given way to medical therapy (7.6 L): the angioplasty, not the lysis, is what clears it)
+      {
+        day: 30, id: 'angioplasty', set: { thrombus: { RHV_IVC: 0 } }, label: 'Angioplasty, right hepatic vein',
+        detail: 'The fluid has not given way on anticoagulation and diuretics. A short block opened with a balloon; the other two hepatic veins stay blocked.',
+      },
     ],
-    story: 'All three hepatic veins blocked. Anticoagulation from Day {anticoag}, then an angioplasty of the right hepatic vein on Day {angioplasty}.',
+    story: 'All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day {anticoag}, then an angioplasty of the right hepatic vein on Day {angioplasty}.',
     path: 'Anticoagulation, angioplasty',
-    state: ['ascites', 'ppg', 'meds'],
+    // (no PPG: the preset's diuretics, kept on, and the anticoagulation are the row's one line on a phone)
+    state: ['ascites', 'meds'],
     // (the block is in the hepatic veins: the case looks at them, not at the portal flow, from the start to today)
     play: { stops: [
       { at: { day: 0 }, cam: 'hepatic', look: [L.dopplerHv, L.ascites] },
@@ -315,7 +323,6 @@ export const COURSES: readonly Course[] = [
     // fundus, where the esophageal scope has nothing to see, and the glue that stops it is watched on the figure: case/looks.ts GLUE_LOOK, the stops' default for a fundal bleed)
     play: { stops: [
       { at: 'brto', look: [L.along, L.endoscopy] },
-      { at: { day: 29 }, look: [L.endoscopy] },
       { at: 'carvedilol', look: [L.endoscopy] },
     ] },
   },

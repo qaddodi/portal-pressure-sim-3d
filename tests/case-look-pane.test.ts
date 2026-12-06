@@ -48,6 +48,11 @@ test('a look that names a site or a mode opens in it: the stent, the vessel, the
 test('the course table and the baked stops agree on every look\'s state', () => {
   const baked = new Map(looks().map(({ at, l }) => [`${at}|${l.label}`, JSON.stringify(l.pane ?? null)]));
   assert.ok(baked.size > 0);
+  // (every stop a course names is baked: a stop on a typed day the engine moved is let go by the generator with only a word, so anchor an event's stop to the event, { event })
+  for (const c of COURSES) {
+    const n = HISTORIES.find((h) => h.id === c.id)?.play?.stops?.length ?? 0;
+    assert.equal(n, c.play?.stops?.length ?? 0, `${c.id}: every case stop the course names is baked (the generator's warning names the one let go)`);
+  }
   for (const c of COURSES) for (const o of c.play?.stops ?? []) for (const l of o.look ?? []) {
     const hit = [...baked].find(([k]) => k.startsWith(`${c.id} `) && k.endsWith(`|${l.label}`));
     assert.ok(hit, `${c.id}: "${l.label}" is baked`);

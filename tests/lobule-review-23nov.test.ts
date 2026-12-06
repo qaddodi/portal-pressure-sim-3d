@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { NODES } from '../src/engine/hales/portal/topology.js';
+import { PPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
 import { readModel, setSlidePressures } from '../src/scene/lobule/read-model.ts';
 import { readingText } from '../src/scene/lobule/captions.ts';
 import { tableModel, valueText } from '../src/ui/talk/table-model.ts';
@@ -61,7 +62,9 @@ test('the schistosomiasis slide\'s title does not say "normal" over a gauge that
   assert.ok((f.sin as number) >= 9, 'its sinusoidal pressure is past the gauge\'s amber (9 mmHg, table-marks RATE.sin)');
   assert.doesNotMatch((slide.title ?? ''), /normal/i);
   assert.match((slide.title ?? ''), /well below (the )?portal pressure/);
-  assert.ok((f.pv as number) > 2 * (f.sin as number), 'which is true: the portal pressure is more than twice it');
+  // (which is true: the fall from the portal vein to the sinusoids alone reaches the gradients' red line, CSPH's 10 mmHg (pressure-cuts.js), read from the engine's scale,
+  // never a typed ratio: "more than twice" stood at 22.16 against 11.08 on engine d447680 and 22.09 against 11.10 since 7011389, about twice, well below as the title says)
+  assert.ok((f.pv as number) - (f.sin as number) >= PPG_CUTS.red, `which is true: the portal pressure ${f.pv} is ${PPG_CUTS.red} mmHg or more above it`);
   assert.match((slide.line ?? ''), /\{sin\}/); assert.match((slide.line ?? ''), /\{pv\}/);
 });
 

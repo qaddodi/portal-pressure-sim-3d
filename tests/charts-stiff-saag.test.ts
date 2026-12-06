@@ -18,7 +18,8 @@ test('the verdict is the guideline function as the bar prints it, for every pres
   for (const id of PRESETS) {
     const fp: any = await csphFingerprint(id);
     const lsm = Math.round(fp.lsm * 10) / 10, plt = Math.round(fp.plt);
-    const ctx = lsmContext({ fhvp: fp.fhvp, scar: fp.scar, ppg: fp.ppg, lsm: fp.lsm }) as 'congested' | 'vascular' | null;
+    // (hvCongest too, as the engine reads it: a TIPS lifts the FHVP with the cava, not the liver's congestion; lsm-cuts.js)
+    const ctx = lsmContext({ hvCongest: fp.hvCongest, fhvp: fp.fhvp, scar: fp.scar, ppg: fp.ppg, lsm: fp.lsm }) as 'congested' | 'vascular' | null;
     const v = verdictOf(lsm, plt, ctx);
     const g = (csphVerdict as (a: number, b: number, c: unknown) => string | null)(lsm, plt, ctx);
     assert.equal(v?.[0], g == null ? undefined : g === 'open' && lsm > 15 ? VERDICT.between![0] : VERDICT[g]![0], id);

@@ -211,11 +211,13 @@ export function chaptersOf(c: Course): { from: number; label: string }[] {
 export function playOf(c: Course, b: Baked): { play?: NonNullable<HistoryMeta['play']> } {
   const keyDays = new Set([0, b.snap.day, ...b.entries.filter((e) => isKeyEntry(e)).map((e) => e.day)]);
   const stops = (c.play?.stops ?? []).flatMap(({ at, ...rest }) => {
-    const day = typeof at === 'string' ? c.steps.find((s) => s.id === at)?.day : at.day;
+    // (an event's stop is on the first day the story headlines it: the engine's day, read from the course as played, never typed)
+    const day = typeof at === 'string' ? c.steps.find((s) => s.id === at)?.day
+      : 'event' in at ? b.entries.find((e) => e.evId === at.event && isKeyEntry(e))?.day : at.day;
     if (day == null) throw new Error(`${c.id}: a case stop is anchored to ${JSON.stringify(at)}, which the course does not have`);
     if (keyDays.has(day)) return [{ day, ...(typeof at === 'string' ? { step: at } : {}), ...rest }];
-    // (a stop anchored to a day the engine raised something on: an engine re-sync can move that day. The stop is let go with a word, never put on a day with no kept model; a step's own
-    // day never moves, so a stop anchored to a step that does not headline is an error)
+    // (a stop anchored to a typed day the engine raised something on: an engine re-sync can move that day. The stop is let go with a word, never put on a day with no kept model
+    // (anchor such a stop to its event, { event }, which moves with the engine); a step's own day never moves, so a stop anchored to a step that does not headline is an error)
     if (typeof at === 'string') throw new Error(`${c.id}: a case stop on Day ${day}, a day the story does not headline (add a step with a note there)`);
     console.warn(`${c.id}: the case stop on Day ${day} is let go: the story no longer headlines that day (the engine's events moved; anchor it again in courses.ts)`);
     return [];

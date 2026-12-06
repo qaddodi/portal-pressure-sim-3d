@@ -139,7 +139,9 @@ test('W5: a line that sets a reading against "the healthy" one names the healthy
   // the live value: 16 cm/s is well below the healthy 27 (59%), as the line says (14 cm/s on engine 9292fb6 alone; 16 again with the plateau, caval gap and reflex, 7011389)
   const d = deckOf('doppler'), st = await statesOf('doppler'), a3 = d.slides.findIndex((s) => s.id === 'a3'), normal = d.slides.findIndex((s) => s.id === 'normal');
   const text = plainText(d.slides[a3]!.line!, st[a3]!.fp, (id) => st[d.slides.findIndex((s) => s.id === id)]!.fp);
-  assert.match(text, /falls to 16 cm\/s, from the healthy 27 cm\/s,/);
+  // (the numbers are the model's, read from both slides: the claim pinned is that the line names the healthy slide's reading beside its own)
+  const cm = (fp: Record<string, unknown>) => Math.round(fp.pvVel as number);
+  assert.match(text, new RegExp(`falls to ${cm(st[a3]!.fp)} cm/s, from the healthy ${cm(st[normal]!.fp)} cm/s,`));
   assert.ok(st[a3]!.fp.pvVel! < 0.65 * st[normal]!.fp.pvVel!, '"well below" holds');
 });
 

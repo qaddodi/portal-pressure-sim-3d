@@ -21,7 +21,9 @@ import { ctxOf as chartCtx } from './charts-helpers.ts';
 const ids: string[] = (PRESETS as { id: string }[]).map((p) => p.id);
 const fps = new Map<string, Fingerprint>();
 const fpOf = async (id: string) => { if (!fps.has(id)) fps.set(id, (await csphFingerprint(id)) as Fingerprint); return fps.get(id)!; };
-const trueCtx = (f: Fingerprint) => lsmContext({ fhvp: f.fhvp, scar: f.scar, ppg: f.ppg, lsm: f.lsm }) as 'congested' | 'vascular' | null;
+// (every field the engine's lsmContext reads, hvCongest too: a TIPS lifts the FHVP with the cava, not the liver's congestion, so the post-TIPS cirrhotic, whose FHVP
+// crossed the congestion line on engine cc0898f, stays in the rules' context; lsm-cuts.js)
+const trueCtx = (f: Fingerprint) => lsmContext({ hvCongest: f.hvCongest, fhvp: f.fhvp, scar: f.scar, ppg: f.ppg, lsm: f.lsm }) as 'congested' | 'vascular' | null;
 
 test('one source: the context every card reads is the engine\'s own, from the fingerprint, for every preset', async () => {
   const seen = { congested: 0, vascular: 0, none: 0 };

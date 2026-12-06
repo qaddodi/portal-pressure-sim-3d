@@ -89,6 +89,8 @@ test('Budd-Chiari: anticoagulation, then an angioplasty of a hepatic vein; the a
   assert.ok(a.day < p.day, 'anticoagulation first');
   assert.equal(p.label, 'Angioplasty, right hepatic vein');
   assert.ok(at(b, p.day - 1).asc > 5, 'massive ascites before');
+  // (medical therapy first (Baveno VIII), and it has not cleared the fluid: the angioplasty is what does, not the anticoagulation's lysis on the way to it)
+  assert.ok(at(b, p.day - 1).asc > 0.9 * at(b, a.day).asc, `the fluid has not given way on medical therapy (${at(b, a.day).asc} L, then ${at(b, p.day - 1).asc} L)`);
   assert.ok(b.now.ascitesL < 1, `a residual under a litre after (${b.now.ascitesL}): the model clears the fluid over weeks, not at once`);
   assert.ok(b.now.ascitesL < at(b, p.day - 1).asc / 5, 'a fifth or less of what it was');
   assert.equal(b.now.tipsMm, null);

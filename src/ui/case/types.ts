@@ -26,10 +26,12 @@ export interface CaseLook {
 /** Where the camera goes at a stop: a view, a slide's named camera in it ('bleed', 'tips', 'lobule:sinusoid' ... decks/hp/cams.ts), the lens, the stations it labels. */
 export interface StopShot { view: ViewId; cam: string; lens?: string; labels?: string[] }
 
-/** A course's own word on one of its stops (courses.ts `play.stops`), where the default is not right: anchored as a chapter is, to a step's id or to a day the story headlines.
+/** A course's own word on one of its stops (courses.ts `play.stops`), where the default is not right: anchored as a chapter is, to a step's id or to a day the story headlines,
+ *  or to an event the engine raises.
  *  `drop` takes the stop out; the rest replaces the default's fields. A stop where nothing happens is added as a course step with a `note` (a key moment of its own, so it keeps the model). */
 export interface CaseStopIn {
-  at: string | { day: number };
+  /** a step's id, a day, or an event the engine raises (its first key entry: the day moves with the engine, a typed day would be let go when it does) */
+  at: string | { day: number } | { event: string };
   drop?: boolean;
   view?: ViewId; cam?: string; lens?: string; labels?: string[];
   look?: CaseLook[];

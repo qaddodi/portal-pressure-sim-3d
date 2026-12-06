@@ -14,6 +14,7 @@ import { expandFactText } from '../src/clinical/expand.ts';
 const readWords = (p: string): string => expandFactText(readFileSync(p, 'utf8'));
 import { join } from 'node:path';
 import { PTIPS_HVPG } from '../src/engine/hales/portal/pressure-cuts.js';
+import { ascitesGrade } from '../src/engine/hales/portal/metrics.js';
 import { PTIPS, BLEED, ANTIBIOTIC_LINE, DIURETICS, DIURETICS_PANE, diureticRung, ptipsByHvpg } from '../src/clinical/source.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import { LOAD } from '../src/ui/histories/index.generated.ts';
@@ -137,14 +138,19 @@ test('F-16: any history that says "refractory" has climbed to the maximum dose b
     assert.ok(top!.day < taps[0]!.day, `${c.id}: the maximum dose is reached before the first tap`);
     const rungs = DIURETICS.ladder.map((_, i) => c.steps.find((s) => s.note?.detail.toLowerCase().includes(diureticRung(i))));
     assert.ok(rungs.every(Boolean) && rungs.every((r, i) => i === 0 || r!.day > rungs[i - 1]!.day), `${c.id}: every rung of the ladder is climbed in order`);
-    // (the model's belly, as the chart draws it: within 4 weeks of a tap, and before anything else is done to it (a TIPS), it is back to most of what it was before the tap)
+    // (the model's belly, as the chart draws it: within 4 weeks of a tap, and before anything else is done to it (a TIPS), the fluid recurs as the definition says, Grade 2 or 3 again,
+    // and at least the grade it had before the tap, on the engine's own grading (metrics.js ascitesGrade, the Ascites card's word). Not a share of the litres before the tap: since
+    // engine 6abeae3 the belly refills more slowly (4.1 L before, 3.0 L four weeks after), and the definition is the grade that recurs, not the volume that returns)
     const b: Baked = await LOAD[c.id]!();
     const asc = (d: number) => b.days.filter((x) => x.day <= d).pop()!.v.asc as number;
+    const grade = (litres: number) => ascitesGrade(litres * 1000).grade;
     const nextDo = (day: number) => Math.min(...c.steps.filter((s) => s.day > day && (s.set || s.act)).map((s) => s.day), Infinity);
     for (const t of taps) {
       const before = asc(t.day - 1), until = Math.min(t.day + DIURETICS.refractoryWeeks * 7, nextDo(t.day) - 1);
       const back = Math.max(...Array.from({ length: until - t.day }, (_, i) => asc(t.day + 1 + i)));
-      assert.ok(before > 1 && back >= 0.8 * before, `${c.id}: Day ${t.day}, ${before} L before the tap and at most ${back} L after, to Day ${until}`);
+      const w = `${c.id}: Day ${t.day}, ${before} L (Grade ${grade(before)}) before the tap and at most ${back} L (Grade ${grade(back)}) after, to Day ${until}`;
+      assert.ok(before > 1 && asc(t.day) < 0.5 * before, `${w}: a large-volume tap`);
+      assert.ok(grade(back) >= Math.max(2, grade(before)), `${w}: the fluid recurs, Grade 2 or 3, within ${DIURETICS.refractoryWeeks} weeks`);
     }
   }
 });

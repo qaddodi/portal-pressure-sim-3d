@@ -121,7 +121,8 @@ export function routeLayout(parts: readonly Part[], w: number, hh: number, f: nu
   let use = [...parts], lay = routeOnce(use, w, hh, f, measure, hParts, prev);
   while (!lay.ok) {
     const routes = barOrder(use).filter((p) => p.id !== 'liver' && p.id !== 'other');
-    if (routes.length < 2) break;
+    // (the last named route folds too: on a narrow card a long name that cannot stand as a pill on any row joins "Other" rather than leave the bar unlaid, circuit/parallel at 260, 6 Dec)
+    if (routes.length < 1) break;
     const small = routes.at(-1)!, o = use.find((p) => p.id === 'other');
     use = [...use.filter((p) => p !== small && p !== o), { id: OTHER[0], name: OTHER[1], tone: OTHER[2], pct: (o?.pct || 0) + small.pct }];
     lay = routeOnce(use, w, hh, f, measure, hParts, prev);

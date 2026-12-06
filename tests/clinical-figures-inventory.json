@@ -645,8 +645,7 @@
    "teaching | for every | 1 mmHg",
    "teaching | HVPG about | 2 mmHg",
    "teaching | 'At about | 40%",
-   "teaching | at about | 50%",
-   "case | only about | 44%"
+   "teaching | at about | 50%"
   ],
   "src/decks/shared-slides.ts": [
    "case | HVPG is | 3 mmHg",

@@ -18,6 +18,7 @@ import { bakedById } from '../src/ui/charts/baked/store.ts';
 import { RW_IDS } from '../src/decks/rw/copied/index.ts';
 import { printedBy } from '../src/decks/overlay/instruments.ts';
 import { hvpgBesideStent } from '../src/engine/hv-flag.ts';
+import { SAY } from '../src/decks/say/index.ts';
 import type { Fp } from '../src/ui/text/tokens.ts';
 
 ensureChartsBaked();
@@ -113,5 +114,7 @@ test('the typed model numbers the review found stay out of the words', () => {
   const bad: string[] = [];
   const typed = [/about 44%/, /by about 13%/, /by about 19%/];
   for (const d of decks) for (const s of d.slides as Slide[]) for (const w of words(s)) for (const r of typed) if (r.test(w.text)) bad.push(`${d.id}/${w.at}: ${r}`);
+  // (the say lines too: the speaker's "only about 44%" outlived the slide's own on the buffer-off slide, and the engine moved it to 45% on cc0898f)
+  for (const d of decks) for (const [id, line] of Object.entries(SAY[d.id] ?? {})) for (const r of typed) if (r.test(line)) bad.push(`${d.id}/${id}.say: ${r}`);
   assert.deepEqual(bad, []);
 });
