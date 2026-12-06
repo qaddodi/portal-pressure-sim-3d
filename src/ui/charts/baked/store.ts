@@ -49,23 +49,40 @@ export function setBaked(id: string, b: BakedDeck | null): boolean {
   fetched.delete(id);
   return false;
 }
-export const forgetBaked = () => { held.clear(); fetched.clear(); loading.clear(); };
+export const forgetBaked = () => { held.clear(); fetched.clear(); loading.clear(); waiting.clear(); };
 
-/** Fetches a deck's file once (bounded). Resolves, never rejects, when it is in or known to be missing: a deck then opens with its charts' data, or works it out live as before. */
+/** Fetches a deck's file once. The talk waits for it at most CHARTS_FETCH_MS and then opens; the transfer is never cut. A file that comes after the wait is laid in when it comes, the deck's
+ *  words are matched with it again (trustBaked) and `onBakedLate` hears it, so the talk's states switch from the live chain to the file. Before (6 Dec), the wait aborted the transfer: a file
+ *  that came behind a busy boot (a phone still building its figure, a talk resumed at load) was thrown away and the whole talk was worked out live for the session. Sites 10 to 11 waited on
+ *  that chain on an iPhone, and a headless run logged "signal is aborted" with the file 94 kB and 0.3 s away. */
 export function loadBakedDeck(id: string): Promise<void> {
   let p = loading.get(id);
-  if (!p) { p = browser ? fetchDeck(id) : Promise.resolve(); loading.set(id, p); }
+  if (!p) { p = browser ? waitFor(fetchDeck(id), CHARTS_FETCH_MS) : Promise.resolve(); loading.set(id, p); }
   return p;
 }
+/** `p`, or nothing once `ms` of real time have gone (p goes on). */
+export function waitFor(p: Promise<void>, ms: number): Promise<void> {
+  return new Promise<void>((done) => { const t = clock.afterReal(() => done(), ms); void p.finally(() => { clock.cancel(t); done(); }); });
+}
 async function fetchDeck(id: string): Promise<void> {
-  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const t = ctl ? clock.afterReal(() => ctl.abort(), CHARTS_FETCH_MS) : null;
   try {
     const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-    const r = await fetch(`${env?.BASE_URL ?? '/'}${chartsFile(id)}`, ctl ? { signal: ctl.signal } : undefined);
-    if (r.ok) setBaked(id, (await r.json()) as BakedDeck);
+    const r = await fetch(`${env?.BASE_URL ?? '/'}${chartsFile(id)}`);
+    if (r.ok) layIn(id, (await r.json()) as BakedDeck);
   } catch (e) { console.warn(`[talk] baked chart data for ${id} unavailable, working it out live:`, e instanceof Error ? e.message : e); }
-  finally { if (t) clock.cancel(t); }
+}
+// (the decks whose words were matched while their file was still on its way: matched again when it comes)
+const waiting = new Map<string, { id: string; slides: readonly unknown[] }>();
+const late = new Set<(id: string) => void>();
+/** Hears a deck's file that came after its talk opened and now matches the deck (calc.ts adopts its states). Returns the remover. */
+export function onBakedLate(fn: (id: string) => void): () => void { late.add(fn); return () => late.delete(fn); }
+/** A deck's file as it arrives: laid in, and when its talk opened before it came, matched with the deck again and announced (onBakedLate). */
+export function layIn(id: string, b: BakedDeck): void {
+  if (!setBaked(id, b)) return;
+  const deck = waiting.get(id);
+  if (!deck) return;
+  waiting.delete(id);
+  if (trustBaked(deck)) for (const fn of late) fn(id);
 }
 
 /** Under node (a test, a script) a deck's file is read from disk when it is there. `PPS_NO_BAKED=1` skips it (the maker, a test of the live path). */
@@ -82,8 +99,9 @@ function readDiskDeck(id: string): void {
 export function trustBaked(deck: { id: string; slides: readonly unknown[] }): boolean {
   readDiskDeck(deck.id);
   const b = fetched.get(deck.id);
-  if (b && b.sig === deckSig(deck)) { held.set(deck.id, b); return true; }
+  if (b && b.sig === deckSig(deck)) { held.set(deck.id, b); waiting.delete(deck.id); return true; }
   held.delete(deck.id);
+  if (!b) waiting.set(deck.id, deck);   // (no file yet: it may still come, lateIn)
   return false;
 }
 /** A trusted deck's baked data, by the deck's id (null: none, or not for these words). */

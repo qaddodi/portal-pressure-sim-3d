@@ -2,8 +2,8 @@
 // (scripts/bake-charts.mjs, notes-make.ts) from each slide's own state on the engine: the Doppler's record of its vessel, the beat card's pressures, a procedure graph's line. One file for each
 // deck, apart from the charts file, so a talk opens exactly as before and the notes fetch theirs only when Print notes is pressed (nothing here is in the
 // first load). Under node (a test) it is read from disk.
-import { clock } from '../../../clock/frame.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
+import { waitFor } from './store.ts';
 
 /** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...). */
 export const NOTES_VERSION = 3;
@@ -37,18 +37,16 @@ export function setNotes(id: string, n: NotesDeck | null): boolean {
 /** Fetches a deck's notes file once (bounded). Resolves, never rejects: a missing file only leaves those cards off the notes, as before. */
 export function loadNotesDeck(id: string): Promise<void> {
   let p = loading.get(id);
-  if (!p) { p = browser ? fetchDeck(id) : Promise.resolve(); loading.set(id, p); }
+  // (waited for at most FETCH_MS, never cut: a file that comes later is laid in for the next print; the same rule as the charts' file, store.ts loadBakedDeck)
+  if (!p) { p = browser ? waitFor(fetchDeck(id), FETCH_MS) : Promise.resolve(); loading.set(id, p); }
   return p;
 }
 async function fetchDeck(id: string): Promise<void> {
-  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const t = ctl ? clock.afterReal(() => ctl.abort(), FETCH_MS) : null;
   try {
     const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-    const r = await fetch(`${env?.BASE_URL ?? '/'}${notesFile(id)}`, ctl ? { signal: ctl.signal } : undefined);
+    const r = await fetch(`${env?.BASE_URL ?? '/'}${notesFile(id)}`);
     if (r.ok) setNotes(id, (await r.json()) as NotesDeck);
   } catch { /* none: those cards stay off the paper */ }
-  finally { if (t) clock.cancel(t); }
 }
 
 function readDisk(id: string): void {
