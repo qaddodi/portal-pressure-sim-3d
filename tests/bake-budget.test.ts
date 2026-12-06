@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAKE_BUDGET_S, LONGEST_DECK_S } from '../scripts/bake-budget.mjs';
 import { chartsLeft, parseBuildInfo } from '../scripts/preview-live.mjs';
+import { engineKeyOf } from '../src/ui/charts/baked/key.ts';
 
 // (the rest of the deploy job besides the bake, from the 6 Dec run of 0e86e581: checkout, caches and setup 15 s, vite, css, hashes and the boot check 15 s, the artifact and the deploy 30 s; doubled)
 const aroundBakeS = 2 * (15 + 15 + 30);
@@ -23,4 +24,11 @@ test('a build that left decks says so in build-info.txt, and the check after a p
   assert.equal(chartsLeft(parseBuildInfo('commit 99ee7a1b\ncharts_left 12\n')), 12);
   assert.equal(chartsLeft(parseBuildInfo('commit 99ee7a1b\ncharts_left 0\n')), 0);
   assert.equal(chartsLeft(parseBuildInfo('commit 99ee7a1b\n')), 0, 'a build from before the budget left nothing to say');
+});
+
+test('a re-pin to another commit with the same engine files bakes nothing again; a changed file does', () => {
+  const files = { 'hales/portal/metrics.js': 'aa', 'hales/portal/grades.js': 'bb' };
+  const a = engineKeyOf({ engine: { commit: '49828f3' }, files }), b = engineKeyOf({ engine: { commit: '4cc5171' }, files });
+  assert.equal(a, b, 'the same code under a merge commit on main');
+  assert.notEqual(a, engineKeyOf({ engine: { commit: '4cc5171' }, files: { ...files, 'hales/portal/grades.js': 'cc' } }));
 });
