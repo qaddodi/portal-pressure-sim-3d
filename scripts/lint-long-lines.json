@@ -444,7 +444,7 @@
  "src/ui/charts/forest/ForestCard.tsx": 2,
  "src/ui/charts/forest/frame.ts": 1,
  "src/ui/charts/forest/model.ts": 1,
- "src/ui/charts/gl.ts": 7,
+ "src/ui/charts/gl.ts": 6,
  "src/ui/charts/ink.ts": 1,
  "src/ui/charts/kinds.ts": 1,
  "src/ui/charts/ladder/LaddersCard.tsx": 4,

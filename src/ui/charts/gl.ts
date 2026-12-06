@@ -1,13 +1,21 @@
 // The charts' GPU drawer: a triangle list in CSS px, antialiased by the canvas (MSAA), clipped by the stencil buffer.
 //
 // ONE WebGL context draws every chart. A browser keeps about 16 live contexts (a phone fewer) and silently drops the oldest when more are made, so a context per chart
-// left the first charts of a page blank while their words, which are DOM, still showed (the ?charts gallery, 19 Nov 2026). Now one OffscreenCanvas context draws
-// a chart's mesh, hands the picture over as an ImageBitmap, and the chart's own canvas (a bitmaprenderer, no context of its own) shows it. A browser without
-// WebGL2 on an OffscreenCanvas falls back to a context per canvas, as before. The drawer draws only when asked (the clock) and, when the shared context is lost,
-// every chart draws its last mesh again once it is back.
+// left the first charts of a page blank while their words, which are DOM, still showed (the ?charts gallery, 19 Nov 2026). A browser without WebGL2 on an
+// OffscreenCanvas falls back to a context per canvas, as before. The drawer draws only when asked (the clock) and, when the shared context is lost, every chart draws
+// its last mesh again once it is back.
+//
+// ONE HAND-OVER A FRAME. A chart asks to be drawn (draw: its mesh is queued); after every painter of the frame has asked (RENDER_ORDER.chartsHandOver, before the figure),
+// all the charts asked for are drawn side by side on the one shared surface (planAtlas: each in its own piece, viewport and scissor), the surface is handed over ONCE as
+// an ImageBitmap, and each chart's canvas (a 2D canvas) copies its own piece out of it. The surface keeps its size from frame to frame (it grows when a frame needs more and
+// gives the room back only after SHRINK_MS without needing it).
+// Until 6 Dec every chart drew alone on the shared surface, set to its own size, and handed it over to its canvas (a bitmap renderer) on its own: each hand-over waited
+// for the GPU, and each chart of another size made the surface's buffers again. The time line card's forty sparklines, its strip and its chart, drawn together on every
+// new reading, paid forty waits and three remakes a frame (iPhone ?perf at e1326940: "painter bigtime-spark hand over" 11 to 23 ms, "bigtime-strip hand over (new size)"
+// 3 to 11 ms, frames of 20 to 34 ms of work).
 import { FLOATS, type Mesh } from './geometry.ts';
 import { zoomKOf } from '../cards/zoom-k.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, RENDER_ORDER } from '../../clock/frame.ts';
 
 const VS = `#version 300 es
 in vec2 a_pos; in vec4 a_col; uniform vec2 u_size; out vec4 v_col;
@@ -80,8 +88,6 @@ class Drawer {
   private vao: WebGLVertexArrayObject | null = null;
   private uSize: WebGLUniformLocation | null = null;
   lost = false;
-  /** whether the last paint had to give the surface a new size (its buffers made again: the shared surface takes each chart's size in turn) */
-  resized = false;
   /** counts the times the context was made (a restored context has none of an `Under`'s programs) */
   gen = 0;
 
@@ -119,21 +125,32 @@ class Drawer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  /** Draw `mesh` (CSS px, a box w × h) into a buffer of pw × ph pixels. */
-  paint(mesh: Mesh, w: number, h: number, pw: number, ph: number, under: Under | null = null) {
+  /** Make the surface w × h device pixels (when it is not) and clear all of it: the start of one hand-over's worth of charts. True when its size changed (its buffers made again). */
+  begin(w: number, h: number): boolean {
     const gl = this.gl;
     if (!gl || !this.ok) return false;
-    const s = this.surface;
-    this.resized = s.width !== pw || s.height !== ph;
-    if (this.resized) { s.width = pw; s.height = ph; }
-    gl.viewport(0, 0, pw, ph);
+    const s = this.surface, resized = s.width !== w || s.height !== h;
+    if (resized) { s.width = w; s.height = h; }
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.STENCIL_TEST);
+    gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0); gl.clearStencil(0);
-    gl.disable(gl.STENCIL_TEST);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    return resized;
+  }
+
+  /** Draw `mesh` (CSS px, a box w × h) into the piece of the surface at (x, y) (GL pixels: y from the bottom), pw × ph pixels. Nothing outside the piece is touched (the scissor: a clip's
+   *  stencil clear and a picture under the shapes included). A picture under the shapes is drawn with the piece at the surface's corner only (planAtlas puts it there): it sets its own
+   *  viewport from (0, 0). */
+  paintAt(mesh: Mesh, w: number, h: number, x: number, y: number, pw: number, ph: number, under: Under | null = null) {
+    const gl = this.gl;
+    if (!gl || !this.ok) return false;
+    const piece = () => { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, pw, ph); gl.viewport(x, y, pw, ph); };
+    piece();
+    gl.disable(gl.STENCIL_TEST);
     if (under) {
       under(gl, pw, ph, this.gen);
       // (what the picture may have changed, put back for the shapes)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pw, ph);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); piece();
       gl.activeTexture(gl.TEXTURE0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
     gl.useProgram(this.prog);
@@ -162,6 +179,105 @@ class Drawer {
   dispose() { try { (this.gl?.getExtension('WEBGL_lose_context') as { loseContext(): void } | null)?.loseContext(); } catch { /* already gone */ } this.gl = null; }
 }
 
+// ── the frame's pieces ──
+
+/** The most device pixels one hand-over's surface holds before a frame's charts are handed over in two goes instead (a chart larger than this alone still gets the room it needs).
+ *  About the size of the largest chart on a phone with the time line's strip and sparklines beside it; the surface's buffers (with the edges' samples) cost memory the whole time. */
+export const ATLAS_PX = 2048 * 1024;
+/** How long the surface keeps room no frame has needed before it gives it back (ms): long enough that a chart drawn every few seconds never makes it again. */
+export const SHRINK_MS = 10_000;
+
+/** One chart to place: its picture's size in device pixels, and whether it has a picture under its shapes (that one must sit at the surface's corner). */
+export interface AtlasItem { pw: number; ph: number; under: boolean }
+/** Where item `i` is drawn: x from the left, y from the BOTTOM (GL's pixels). */
+export interface AtlasSlot { i: number; x: number; y: number }
+/** The surface's size for the frame and its hand-overs, each a list of pieces that do not overlap (one hand-over in the usual frame). */
+export interface AtlasPlan { w: number; h: number; passes: AtlasSlot[][] }
+
+/**
+ * Lay a frame's charts out side by side on one surface (shelves, tallest first). The surface is at least `cur` (so a frame like the last one keeps its size: no buffers made again) and wide
+ * enough for the widest chart; a frame whose charts need more than `cap` pixels is split into hand-overs of at most that many, never one chart split. A chart with a picture under its shapes
+ * is put at (0, 0), one to a hand-over (its picture sets its own viewport from the corner).
+ */
+export function planAtlas(items: readonly AtlasItem[], cur: { w: number; h: number }, cap = ATLAS_PX): AtlasPlan {
+  if (!items.length) return { w: cur.w, h: cur.h, passes: [] };
+  let wide = 0, tall = 0;
+  for (const it of items) { wide = Math.max(wide, it.pw); tall = Math.max(tall, it.ph); }
+  const W = Math.max(cur.w, wide), H = Math.max(cur.h, tall, Math.min(MAX_SIDE, Math.floor(cap / W)));
+  const unders: number[] = [], rest: number[] = [];
+  items.forEach((it, i) => (it.under ? unders : rest).push(i));
+  rest.sort((a, b) => items[b]!.ph - items[a]!.ph || items[b]!.pw - items[a]!.pw || a - b);
+  const passes: AtlasSlot[][] = [];
+  let used = 0, ui = 0;
+  while (ui < unders.length || rest.length) {
+    const pass: AtlasSlot[] = [];
+    let x = 0, y = 0, shelf = 0;
+    if (ui < unders.length) { const i = unders[ui++]!; pass.push({ i, x: 0, y: 0 }); x = items[i]!.pw; shelf = items[i]!.ph; }
+    // (each chart on the shelf when it fits, on a new shelf when that fits, otherwise left for the next hand-over; a smaller one after it may still fit)
+    const left: number[] = [];
+    for (const i of rest) {
+      const it = items[i]!;
+      if (x + it.pw <= W && y + it.ph <= H) { pass.push({ i, x, y }); x += it.pw; shelf = Math.max(shelf, it.ph); continue; }
+      if (pass.length && y + shelf + it.ph <= H) { y += shelf; pass.push({ i, x: 0, y }); x = it.pw; shelf = it.ph; continue; }
+      left.push(i);
+    }
+    rest.splice(0, rest.length, ...left);
+    used = Math.max(used, y + shelf);
+    passes.push(pass);
+  }
+  return { w: W, h: Math.max(cur.h, used), passes };
+}
+
+interface Job { gl: ChartGL; mesh: Mesh; w: number; h: number; pw: number; ph: number; under: Under | null }
+/** The charts asked for since the last hand-over, in the order they asked (one entry a chart: a chart asked twice draws its newest). */
+const queue = new Map<ChartGL, Job>();
+let microAsked = false, hooked: (() => void) | null = null;
+/** what ?perf says about the surface: its size, how many times it was made again, and the last frame's charts and hand-overs */
+const stats = { w: 0, h: 0, resizes: 0, charts: 0, passes: 0 };
+let roomNeededAt = 0;
+
+function ask(job: Job) {
+  queue.set(job.gl, job);
+  // (the clock's hand-over runs after every painter of a frame; a draw asked outside a frame (a context come back) is handed over at the end of its task)
+  hooked ??= clock.on('render', () => flushCharts(), RENDER_ORDER.chartsHandOver, { name: 'charts' });
+  if (!microAsked) { microAsked = true; queueMicrotask(() => { microAsked = false; flushCharts(); }); }
+}
+
+/** Draw every chart asked for since the last time on the shared surface, hand it over once per AtlasPlan pass, and give each chart's canvas its piece. Runs in each frame's render
+ *  phase after the painters (RENDER_ORDER.chartsHandOver); tests call it to see a frame through. */
+export function flushCharts(): void {
+  if (!queue.size) return;
+  const jobs = [...queue.values()];
+  queue.clear();
+  const d = shared;
+  if (!d || !d.ok) return;   // (lost: every chart draws again when it is back)
+  const s = d.surface as OffscreenCanvas, now = clock.now(), items = jobs.map((j) => ({ pw: j.pw, ph: j.ph, under: !!j.under }));
+  // (room no frame has needed for SHRINK_MS is given back: a frame that needs at least half the surface keeps all of it)
+  const need = planAtlas(items, { w: 0, h: 0 });
+  if (need.w * need.h * 2 >= s.width * s.height) roomNeededAt = now;
+  const shrink = now - roomNeededAt > SHRINK_MS;
+  if (shrink) roomNeededAt = now;   // (the size given back is the one kept: the next frames measure from it, never each from its own need)
+  const plan = shrink ? need : planAtlas(items, { w: s.width, h: s.height });
+  let drawMs = 0, handMs = 0, copyMs = 0, resized = false;
+  for (const pass of plan.passes) {
+    const t0 = clock.now();
+    if (d.begin(plan.w, plan.h)) { resized = true; stats.resizes++; }
+    for (const sl of pass) { const j = jobs[sl.i]!; d.paintAt(j.mesh, j.w, j.h, sl.x, sl.y, j.pw, j.ph, j.under); }
+    const t1 = clock.now();
+    const bmp = s.transferToImageBitmap();
+    const t2 = clock.now();
+    for (const sl of pass) { const j = jobs[sl.i]!; j.gl.take(bmp, sl.x, plan.h - sl.y - j.ph, j.pw, j.ph); }
+    bmp.close?.();
+    drawMs += t1 - t0; handMs += t2 - t1; copyMs += clock.now() - t2;
+  }
+  Object.assign(stats, { w: plan.w, h: plan.h, charts: jobs.length, passes: plan.passes.length });
+  // (?perf: the GL calls, the one wait for the GPU (the surface made again, when it was), the copies into the charts' canvases)
+  clock.noteParts('render', 'charts', [['draw', drawMs], [resized ? 'hand over (new size)' : 'hand over', handMs], ['copy', copyMs]]);
+}
+
+/** The shared surface for ?perf: its size, the times it was made again so far, and how many charts the last hand-over drew in how many goes. */
+export const chartSurfaceStats = (): Readonly<typeof stats> => ({ ...stats });
+
 // ── the shared context ──
 const clients = new Set<ChartGL>();
 let shared: Drawer | null = null;
@@ -185,14 +301,15 @@ export function sharedContext(): { gl: WebGL2RenderingContext; gen: number } | n
   return d && gl ? { gl, gen: d.gen } : null;
 }
 /** For tests: forget the shared drawer (a new test world). */
-export function resetSharedGL() { shared = null; sharedFailed = false; clients.clear(); }
+export function resetSharedGL() { shared = null; sharedFailed = false; clients.clear(); queue.clear(); roomNeededAt = 0; Object.assign(stats, { w: 0, h: 0, resizes: 0, charts: 0, passes: 0 }); }
 /** How many charts are drawing through the shared context (tests, ?perf). */
 export const sharedClients = () => clients.size;
 
 export class ChartGL {
   readonly canvas: HTMLCanvasElement;
   private own: Drawer | null = null;
-  private show: ImageBitmapRenderingContext | null = null;
+  /** the canvas's 2D context: it copies the chart's piece out of the frame's one hand-over */
+  private show: CanvasRenderingContext2D | null = null;
   private w = 0; private h = 0; private dev = typeof devicePixelRatio === 'number' ? devicePixelRatio : 1; private dpr = Math.min(MAX_DPR, Math.max(1, this.dev));
   private last: Mesh | null = null;
   /** Called after the context came back and the last picture was drawn again. */
@@ -203,7 +320,7 @@ export class ChartGL {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     if (sharedDrawer()) {
-      const r = canvas.getContext('bitmaprenderer');
+      const r = canvas.getContext('2d');
       if (r) { this.show = r; clients.add(this); return; }
     }
     // no shared drawer here: a context of the chart's own
@@ -233,32 +350,28 @@ export class ChartGL {
     return true;
   }
 
-  /** The last draw's hand-over to the canvas (ms): the bitmap taken from the shared context, which waits for the GPU to finish what was queued before it (painter.ts names it in ?perf). */
-  handMs = 0;
-  /** What was new about the last hand-over ('new size': the shared surface took this chart's size and made its buffers again; 'first picture': this canvas's first), '' when nothing was:
-   *  ?perf names the hand-over with it, so a slow one says which (iPhone ?perf at e8291866, #762: the IR chart's 50 ms hand-over as its card swiped in, with nothing to tell why). */
-  handWhy = '';
-  private shown = false;
-  draw(mesh: Mesh) { this.last = mesh; this.handMs = 0; this.handWhy = ''; this.paint(mesh); }
+  draw(mesh: Mesh) { this.last = mesh; this.paint(mesh); }
   redraw() { if (this.last) this.paint(this.last); }
 
   private paint(mesh: Mesh) {
     const pw = Math.max(1, Math.round(this.w * this.dpr)), ph = Math.max(1, Math.round(this.h * this.dpr));
-    if (this.show) {
-      const d = sharedDrawer();
-      if (!d || !d.paint(mesh, this.w, this.h, pw, ph, this.under)) return;
-      // (the canvas's own pixel size is the picture's, set in this task right before the picture is handed over: a bitmap renderer keeps the 300 x 150 it was made with, and the browser then fits the picture to it)
-      if (this.canvas.width !== pw || this.canvas.height !== ph) { this.canvas.width = pw; this.canvas.height = ph; }
-      const t0 = clock.now(), first = !this.shown;
-      this.show.transferFromImageBitmap((d.surface as OffscreenCanvas).transferToImageBitmap());
-      this.handMs = clock.now() - t0;
-      this.shown = true;
-      this.handWhy = [d.resized ? 'new size' : '', first ? 'first picture' : ''].filter(Boolean).join(', ');
-    } else { this.handMs = 0; this.own?.paint(mesh, this.w, this.h, pw, ph, this.under); }
+    if (this.show) { if (sharedDrawer()) ask({ gl: this, mesh, w: this.w, h: this.h, pw, ph, under: this.under }); return; }
+    const o = this.own;
+    if (o?.ok) { o.begin(pw, ph); o.paintAt(mesh, this.w, this.h, 0, 0, pw, ph, this.under); }
+  }
+
+  /** The chart's piece of the frame's hand-over (sx, sy from the TOP left, pw × ph device pixels), copied pixel for pixel into its canvas. The canvas's size is set here, right before the copy, in
+   *  the same task (a canvas resized earlier would show blank until then); it is exactly the picture's, and its box in CSS px exactly the chart's (size): nothing is stretched. */
+  take(bmp: ImageBitmap, sx: number, sy: number, pw: number, ph: number) {
+    const g = this.show, c = this.canvas;
+    if (!g) return;
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; } else g.clearRect(0, 0, pw, ph);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(bmp, sx, sy, pw, ph, 0, 0, pw, ph);
   }
 
   dispose() {
-    clients.delete(this);
+    clients.delete(this); queue.delete(this);
     this.own?.dispose();
     this.own = null; this.show = null; this.last = null;
   }
