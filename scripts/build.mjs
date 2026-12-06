@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
+import { BAKE_BUDGET_S } from './bake-budget.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sh = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
@@ -22,9 +23,11 @@ const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 // and the page then does that work live as before; on main (the shipped site) nothing is allowed to fail quietly.
 const onMain = branch === 'main';
 const failed = [];
-const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url))], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
+const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
 const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
+// (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
+const chartArgs = onMain ? [] : ['--budget', String(BAKE_BUDGET_S)];
 const [weldCode, skinCode, organCode, chartCode, tauCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
@@ -65,7 +68,9 @@ if (hd.status !== 0) process.exit(hd.status ?? 1);
 // Every name a page, style sheet or script gives must be a file the build wrote (scripts/dist-refs.mjs): a dangling name is a 404 for every visitor, so it stops the build on a branch as well as on main.
 const dr = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-refs.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (dr.status !== 0) process.exit(dr.status ?? 1);
-writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${[checks, ...(failed.includes('css prune') ? ['css prune failed'] : [])].filter(Boolean).join(', ') || 'ok'}\n`);
+// (the decks whose chart numbers a branch build's budget left for the next build: scripts/bake-budget.mjs; preview-live.mjs starts that build)
+const leftFile = `${root}public/baked/LEFT`, chartsLeft = existsSync(leftFile) ? readFileSync(leftFile, 'utf8').split('\n').filter(Boolean).length : 0;
+writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${[checks, ...(failed.includes('css prune') ? ['css prune failed'] : [])].filter(Boolean).join(', ') || 'ok'}\ncharts_left ${chartsLeft}\n`);
 const pw = spawnSync(process.execPath, [fileURLToPath(new URL('./pwa.mjs', import.meta.url)), `${root}dist`, `${commit}`], { cwd: root, stdio: 'inherit' });
 if (pw.status !== 0) process.exit(pw.status ?? 1);
 // What a first visit downloads before the app is usable (scripts/boot-bytes.mjs, the budget in scripts/boot-budget.json): printed, written to build-info.txt, and a build over the budget fails on main and says so on a branch.

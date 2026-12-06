@@ -50,6 +50,15 @@ function kick(want) {
   return ok ? `no deploy started for ${want} after ${KICK_AFTER_S} s: started one (workflow_dispatch on ${PREVIEW_BRANCH})` : `no deploy started for ${want}, and starting one failed`;
 }
 
+/** What a live build says it left: its chart numbers for `charts_left` decks ran past the bake's budget (scripts/bake-budget.mjs). Then the next build bakes them, and this starts it. */
+export const chartsLeft = (info) => { const n = Number(info?.['charts_left']); return Number.isFinite(n) && n > 0 ? n : 0; };
+function bakeRest(info) {
+  const n = chartsLeft(info);
+  if (!n) return null;
+  const ok = gh('api', '-X', 'POST', `repos/${REPO}/actions/workflows/pages.yml/dispatches`, '-f', `ref=${PREVIEW_BRANCH}`) != null;
+  return ok ? `the build left ${n} talk(s)' chart numbers to bake: started the next build (they are worked out live until it lands)` : `the build left ${n} talk(s)' chart numbers to bake, and starting the next build failed`;
+}
+
 const fetchInfo = (url) => {
   try { return execFileSync('curl', ['-fsS', '--max-time', '15', '-H', 'Cache-Control: no-cache', `${url}${url.includes('?') ? '&' : '?'}t=${process.hrtime.bigint()}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
 };
@@ -77,5 +86,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const v = verdict(info, want, Math.round(elapsedS() / 60), !namesCommit(info.commit, want) && containedIn(want, info.commit, info.branch));
   console.log(v.line);
+  if (v.live && !process.env.PREVIEW_INFO_URL) { const said = bakeRest(info); if (said) console.log(said); }
   process.exit(v.live ? 0 : 1);
 }

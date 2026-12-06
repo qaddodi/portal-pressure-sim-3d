@@ -48,8 +48,9 @@ test('the deploy caches node_modules and the baked files, never waits on a fixed
   assert.ok(install, 'the preview installs with npm ci');
   assert.equal(install.if, "steps.modules.outputs.cache-hit != 'true'", 'only without a cached node_modules');
   const bakes = withOf(stepNamed('deploy', 'Restore the baked files'));
-  assert.equal(bakes.key, 'bakes-${{ github.sha }}');
-  assert.equal(bakes['restore-keys'], 'bakes-');
+  // (each run its own key: a second build of a commit, baking what the first one's budget left (scripts/bake-budget.mjs), saves what it adds; the same commit's newest first, then any)
+  assert.equal(bakes.key, 'bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}');
+  assert.deepEqual(lines(bakes['restore-keys']), ['bakes-${{ github.sha }}-', 'bakes-']);
   const paths = lines(bakes.path);
   for (const f of ['preview/public/baked', 'preview/public/lobule', 'skins.bin', 'skins.bin.sig', 'circuit-skins.bin', 'circuit-skins.bin.sig', 'organs-baked.bin', 'organs-baked.bin.sig']) assert.ok(paths.some((p) => p.endsWith(f)), `${f} is cached`);
   // (a restore must never replace a checked-in source file)

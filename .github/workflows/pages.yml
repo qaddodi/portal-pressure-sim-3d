@@ -88,8 +88,11 @@ jobs:
             preview/public/anatomy/circuit-skins.bin.sig
             preview/public/anatomy/organs-baked.bin
             preview/public/anatomy/organs-baked.bin.sig
-          key: bakes-${{ github.sha }}
-          restore-keys: bakes-
+          key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # (each run saves under its own key: a second build of the same commit, started to bake what the first one's budget left (scripts/build.mjs BAKE_BUDGET_S), must be able to save what it adds)
+          restore-keys: |
+            bakes-${{ github.sha }}-
+            bakes-
       - name: Install packages (only without a cached node_modules)
         if: steps.modules.outputs.cache-hit != 'true'
         working-directory: preview
@@ -123,7 +126,7 @@ jobs:
             preview/public/anatomy/circuit-skins.bin.sig
             preview/public/anatomy/organs-baked.bin
             preview/public/anatomy/organs-baked.bin.sig
-          key: bakes-${{ github.sha }}
+          key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Build the live site (main) into site/
         env:
           VITE_FEEDBACK_EMAIL: ${{ secrets.FEEDBACK_EMAIL }}
