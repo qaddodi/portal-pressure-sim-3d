@@ -11,6 +11,15 @@ import { fmt } from '../src/ui/charts/fmt.ts';
 import { stentedBy, PSG } from '../src/engine/hv-flag.ts';
 import type { Sel } from '../src/ui/action/selection.ts';
 import { frameByIds } from './frame-by-id.ts';
+import { Engine } from '../src/engine/hales/portal/engine.js';
+import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
+
+// (the recorded frames predate the engine's HVPG verdict (hales-engine PR 35): it is the engine's, for the patient's own parameters, laid on the recorded metrics; never the page's guess)
+const VERDICT = ['hvpgValid', 'hvpgReason', 'hvpgCaveat', 'hvpgVein'] as const;
+function verdictOf(params: unknown): Record<string, unknown> {
+  const m = computeMetrics(new Engine({ params } as never)) as Record<string, unknown>;
+  return Object.fromEntries(VERDICT.map((k) => [k, m[k]]));
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type J = any;
@@ -86,7 +95,8 @@ const near = (a: unknown, b: unknown, what: string) => {
 function patient(id: string): Env & { P: J } {
   // (the recorded frame is arrays in the engine's order before the junction table: laid out again by id, and what it cannot have comes from the engine's own frame, scripts/gen-actions-fresh.mjs)
   const r = fx.patients[id], fr = frameByIds(r.frame, r.fresh);
-  const f = { ...fr, P: Float32Array.from(fr.P), Pf: Float32Array.from(fr.Pf), Q: Float32Array.from(fr.Q), Qf: Float32Array.from(fr.Qf), D: Float32Array.from(fr.D) };
+  const metrics = { ...fr.metrics, ...verdictOf(r.params) };
+  const f = { ...fr, metrics, P: Float32Array.from(fr.P), Pf: Float32Array.from(fr.Pf), Q: Float32Array.from(fr.Q), Qf: Float32Array.from(fr.Qf), D: Float32Array.from(fr.D) };
   return { f, p: r.params, ref: frameByIds(r.healthy, { P: r.fresh.hP, Pf: r.fresh.hP, Q: r.fresh.hQ, Qf: r.fresh.hQ, D: r.fresh.D }), P: r.params };
 }
 

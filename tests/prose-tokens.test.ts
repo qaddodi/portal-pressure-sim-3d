@@ -104,7 +104,7 @@ import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
 test('a reading in prose never prints a tile\'s word; a tile still does', () => {
-  const stent = { hvpg: 9, ppg: 8, tipsFlow: 1.2 }, blocked = { hvpg: 0.3, hvBlocked: 1 };
+  const stent = { hvpg: 9, ppg: 8, tipsFlow: 1.2 }, blocked = { hvpg: 0.3, hvpgValid: false };
   assert.equal(valueText('hvpg', stent), readingGoneWord('hvpg', stent));
   assert.equal(valueText('hvpg', stent), PSG.instead);
   for (const f of [stent, blocked]) {
