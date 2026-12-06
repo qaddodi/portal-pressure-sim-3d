@@ -14,7 +14,10 @@ export function fnv(s: string): string {
 // (2: a summary table's Doppler traces, `waves`; 3: a summary table's own rows take the slide's `relax`; 4: a state whose hepatic vein is blocked carries `hvBlocked`, engine/hv-flag.ts
 // 5: `results`, each slide's whole chain result with its snapshots, store.ts; 6: the engine's own hvpgValid, hvpgReason, hvpgCaveat and hvpgVein replace `hvBlocked`)
 export const BAKE_VERSION = 6;
-export const engineKey = (): string => fnv(JSON.stringify([BAKE_VERSION, pinned.engine, pinned.files, WAVE_SECS]));
+// (the engine's files, by hash, and not its commit: a re-pin to another commit with the same code, a merge landing on main, re-baked all 40 decks for nothing, about 8.5 minutes of a 10-minute deploy;
+//  6 Dec. The files are what the numbers are made from; tests/bake-budget.test.ts)
+export const engineKeyOf = (pin: { engine?: unknown; files: Record<string, string> }): string => fnv(JSON.stringify([BAKE_VERSION, pin.files, WAVE_SECS]));
+export const engineKey = (): string => engineKeyOf(pinned);
 
 const sigs = new WeakMap<object, string>();
 /** A deck's signature: every slide as written (the steps, the tools, the cohorts, the rows). A deck whose words changed has another one. */
