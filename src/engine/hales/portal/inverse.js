@@ -9,7 +9,7 @@
 
 import { HVPG_CUTS } from './pressure-cuts.js';
 import { LSM_CUTS, CONGESTION_FHVP } from './lsm-cuts.js';
-import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './metrics.js';
+import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './grades.js';
 import { tenth } from '../core/gap.js';
 import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX } from './inverse-families.js';
 

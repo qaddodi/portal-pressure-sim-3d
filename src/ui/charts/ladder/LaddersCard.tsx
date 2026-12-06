@@ -9,7 +9,8 @@ import { ensureStates } from '../../../decks/hp/calc.ts';
 import { fitLadderChart, readLadderFit, writeLadderFit } from './cell-fit.ts';
 import { bakedLadders, ladderData, type LadderData } from './data.ts';
 import { namesFrame, stripFrame } from './frame.ts';
-import { causeFit, headOf, causeSizeOf, headsStack, HEADS_EVENT, pillReadings, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
+import { causeFit, headOf, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
+import { useUi } from '../../ui-store.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { readMetric } from '../../layout-snap.ts';
@@ -156,17 +157,26 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
     return () => { live = false; };
   }, [slide, deck, given, run, baked]);
   const data = given !== undefined ? given : baked ?? got;
-  // On paper the page is a wide one, so each cell holds its profile chart. The phone's one-line strip and the stations line over the six are the phone's alone (hidden on a wide
-  // screen: app-11-deck-visuals.css .pz-pstrip, app-04 .pz-grid-head), so the notes don't print them: each patient once (owner, 1 Dec 2026, notes PDF layout rec 5).
+  // On paper the page is a wide one, so each cell holds its profile chart. The phone's one-line strip and the stations line over the six are the phone's alone, so the notes don't
+  // print them: each patient once (owner, 1 Dec 2026, notes PDF layout rec 5). On screen only the form the stylesheet shows is mounted (model.ts ladderForms): read from the root the
+  // grid stands under, before the first paint, and again when the screen's layout changes (a turned iPad).
   const paper = !!useContext(ChartEnv)?.print;
+  const grid = useRef<HTMLDivElement>(null);
+  const [strip, setStrip] = useState<boolean | null>(null);
+  const vp = useUi((s) => s.vp);
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (el) setStrip(!!el.closest(STRIP_ROOTS));
+  }, [vp.w, vp.h]);
+  const forms = ladderForms(strip, paper);
   return (
-    <div className="pz-grid">
-      {paper ? null : <div className="pz-grid-head" aria-hidden="true"><LadderNames /><LadderNames /></div>}
+    <div ref={grid} className="pz-grid">
+      {forms.names ? <div className="pz-grid-head" aria-hidden="true"><LadderNames /></div> : null}
       {(data?.rows ?? []).map((r, i) => (
         <div className="pz-cell" key={`${r.id ?? r.name}-${i}`}>
           <CellHead r={r} />
-          <LadderChart r={r} healthy={data!.healthy} chart={chart} />
-          {paper ? null : <LadderStrip fp={r.f} healthy={data!.healthy} id={`${r.id ?? r.name}`} />}
+          {forms.cell ? <LadderChart r={r} healthy={data!.healthy} chart={chart} /> : null}
+          {forms.strip ? <LadderStrip fp={r.f} healthy={data!.healthy} id={`${r.id ?? r.name}`} /> : null}
         </div>
       ))}
     </div>

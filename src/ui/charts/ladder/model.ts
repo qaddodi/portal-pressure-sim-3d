@@ -115,3 +115,14 @@ export const headsStack = (natural: readonly boolean[]): boolean => natural.some
 export const causeSizeOf = (own: number, others: readonly number[]): number => Math.min(own, ...others.filter((n) => n > 0));
 /** What a cell's head tells its grid when the grid's verdict changes, so the cells that measured before it measure once more. */
 export const HEADS_EVENT = 'pz-heads';
+
+/** The card layer's roots under which a case is drawn as a one-line strip (a phone, an upright iPad: app-04-presenter.css hides the profile chart there and shows the strip). */
+export const STRIP_ROOTS = '.pz.stack, .pz.low';
+/** Which forms of a case a ladders grid mounts: only the one the stylesheet shows (Mohammad, iPhone, 6 Dec: Sites 11 took seconds to come in). Both forms were mounted and the
+ *  stylesheet hid one, so a phone built six profile charts it never showed and a wide screen seven strips. strip: the grid stands under a STRIP_ROOTS root; paper: the notes,
+ *  which print each case's profile chart once. null: not yet known (the first render, before the grid is in the page): no chart is mounted until it is. */
+export function ladderForms(strip: boolean | null, paper: boolean): { cell: boolean; strip: boolean; names: number } {
+  if (paper) return { cell: true, strip: false, names: 0 };
+  if (strip === null) return { cell: false, strip: false, names: 0 };
+  return strip ? { cell: false, strip: true, names: 1 } : { cell: true, strip: false, names: 0 };
+}

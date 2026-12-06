@@ -3,43 +3,19 @@
 import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn, CAVAL_GAP } from './topology.js';
 import { clamp } from '../core/physiology.js';
 import { shuntShareOf } from './shunt-share.js';
-import { tenthGap, tenths, tenth } from '../core/gap.js';
+import { tenthGap } from '../core/gap.js';
 import { ssmOf } from './ssm-cuts.js';
 import { bedsideMean } from './bedside-mean.js';
 import { isRedWale, redWaleFlag } from './wall-read.js';
+// (The grades and their cut-offs live in grades.js, a leaf a page can import without the metrics and all they read; re-exported for every reader that has them from here.)
+import { VARIX_NONE_MM, VARIX_LARGE_MM, varixGrade, ASCITES_CUTS, ascitesGrade } from './grades.js';
 
 const SHARE = { shunted: 0, stentQ: 0, sinusoid: 0, share: 0 };   // alloc-rare: made once (computeMetrics reads its share at once)
 
-// The grades judge the number every readout prints (a diameter to 0.1 mm, a volume to 0.1 L), so "5.0 mm" is never Small
-// and "5.0 L" never Grade 2.
-// (tenths and tenth: the one rounding rule, core/gap.js.)
-// A varix is graded by its size alone: None under 2.5 mm, Small under 5 mm, Large from 5 mm. There are no F-codes: they
-// describe shape and red signs as well as size, and the model reads size only.
-export const VARIX_NONE_MM = 2.5;
-export const VARIX_LARGE_MM = 5;
-// (The grades are three shared, frozen records: nothing writes to one, and each reader copies what it keeps.)
-const VARIX_NONE = Object.freeze({ label: 'None' }), VARIX_SMALL = Object.freeze({ label: 'Small' }), VARIX_LARGE = Object.freeze({ label: 'Large' });
-export function varixGrade(d0) {
-  const d = Number.isFinite(d0) ? tenth(d0) : d0;
-  if (d < VARIX_NONE_MM) return VARIX_NONE;
-  if (d < VARIX_LARGE_MM) return VARIX_SMALL;
-  return VARIX_LARGE;
-}
+export { VARIX_NONE_MM, VARIX_LARGE_MM, varixGrade, ASCITES_CUTS, ascitesGrade };
 // Whether there are varices to look at: the diameter reaches the "none" cut-off, or banded columns are still on the wall
 // (esophageal only; bands shrink a varix under the cut-off for weeks). The one answer every view reads (store.varicesPresent).
 const varixPresent = (d, banded) => d >= VARIX_NONE_MM || banded;
-
-const ASC_0 = Object.freeze({ grade: 0, label: 'None' }), ASC_1 = Object.freeze({ grade: 1, label: 'Grade 1 (ultrasound only)' });
-const ASC_2 = Object.freeze({ grade: 2, label: 'Grade 2 (moderate)' }), ASC_3 = Object.freeze({ grade: 3, label: 'Grade 3 (tense)' });
-// (The grades' volume cut-offs in mL, one list: Grade 1 from 150, Grade 2 from 1,500, Grade 3 from 5,000; the Work-backward search reads the same ones.)
-export const ASCITES_CUTS = Object.freeze([150, 1500, 5000]);
-export function ascitesGrade(V0) {
-  const V = Number.isFinite(V0) ? tenths(V0 / 1000) * 100 : V0;
-  if (V < ASCITES_CUTS[0]) return ASC_0;
-  if (V < ASCITES_CUTS[1]) return ASC_1;
-  if (V < ASCITES_CUTS[2]) return ASC_2;
-  return ASC_3;
-}
 
 // (The catheter's vein → its hepatic vein node and its wedged node, read for every frame: no object or string built to look them up.)
 const HV_NODE = { R: 'RHV', M: 'MHV', L: 'LHV' }, WEDGE_NODE = { R: 'W_R', M: 'W_M', L: 'W_L' };

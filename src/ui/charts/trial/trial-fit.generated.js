@@ -49,7 +49,7 @@
 
 // (the one place that decides "not measurable" and its word: engine/hv-flag.ts; review 3 Dec, CH-01)
 import { hvpgBlockedBy, NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
-import { varixGrade, ascitesGrade, VARIX_NONE_MM } from '../../../engine/hales/portal/metrics.js';
+import { varixGrade, ascitesGrade, VARIX_NONE_MM } from '../../../engine/hales/portal/grades.js';
 
 export const NOT_IN_MODEL = 'Not in the model';
 const one = (v) => (Math.round(v * 10) / 10).toFixed(1);

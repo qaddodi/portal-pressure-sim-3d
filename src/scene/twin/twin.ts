@@ -9,7 +9,7 @@ import { fixedSource } from '../model-source.ts';
 import { CelScene } from '../scene.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Region } from './region.ts';
-import { VARIX_NONE_MM } from '../../engine/hales/portal/metrics.js';
+import { VARIX_NONE_MM } from '../../engine/hales/portal/grades.js';
 
 /** What the engine's `healthyProfile` answers: the healthy patient at rest. */
 export interface HealthyProfile { P: ArrayLike<number>; Q: ArrayLike<number>; D: ArrayLike<number>; metrics?: unknown }

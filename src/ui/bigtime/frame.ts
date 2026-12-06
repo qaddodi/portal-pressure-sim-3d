@@ -8,7 +8,7 @@ import { M as SHELL } from '../shell/metrics.ts';
 import type { Palette } from '../charts/palette.ts';
 import { HVPG_CUTS } from '../../engine/hales/portal/pressure-cuts.js';
 import { PSG } from '../../engine/hv-flag.ts';
-import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../../engine/hales/portal/metrics.js';
+import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../../engine/hales/portal/grades.js';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 import { LSM_CUTS } from '../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS } from '../../engine/hales/portal/ssm-cuts.js';
