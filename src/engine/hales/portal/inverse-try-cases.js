@@ -1,21 +1,41 @@
-// "Try a case" (review T1, 15 Nov 2026): readings a learner can load into From readings to see the search recover a known patient. Each is a textbook set of
-// readings (not the model's own output) that the search puts among its leaders with all of them entered; the same numbers are cases C01 to C19 of
-// scripts/inverse-cases.mjs, and tests/inverse-cases.test.js ranks them. `leads` is what the search lists first, `note` the one thing the case teaches.
-export const TRY_CASES = Object.freeze([
-  { id: 'normal', label: 'Normal liver', leads: ['none'], note: 'Every reading is normal, so no lesion is needed.',
-    readings: { whvp: 7, fhvp: 4, ra: 3, lsm: 4.5, plt: 260, spleen: 10, asc: 0, varix: 0 } },
-  { id: 'compensated', label: 'Compensated cirrhosis with portal hypertension', leads: ['sinus'], note: 'A raised WHVP with a normal FHVP places the resistance in the sinusoids.',
-    readings: { whvp: 18, fhvp: 6, ra: 5, lsm: 28, plt: 95, spleen: 14, varix: 1 } },
-  { id: 'decompensated', label: 'Decompensated cirrhosis', leads: ['sinus'], note: 'Ascites with a high SAAG, splenomegaly and a high WHVP: one lesion explains all of it.',
-    readings: { whvp: 24, fhvp: 7, ra: 6, lsm: 45, plt: 60, spleen: 16, asc: 2, saag: 1.9, varix: 2 } },
-  { id: 'psvd', label: 'Porto-sinusoidal vascular disorder', leads: ['presin'], note: 'A near-normal HVPG and LSM with a large spleen and a high SSM point to presinusoidal resistance.',
-    readings: { whvp: 9, fhvp: 5, ra: 4, lsm: 7, ssm: 55, spleen: 18, plt: 70, varix: 2 } },
-  { id: 'pvt', label: 'Chronic portal vein thrombosis', leads: ['pvt'], note: 'No flow in the portal vein, with normal hepatic venous pressures and a normal LSM.',
-    readings: { whvp: 8, fhvp: 5, lsm: 5.5, spleen: 15, plt: 100, pvVel: 0, varix: 2 } },
-  { id: 'ivcweb', label: 'IVC web', leads: ['ivcweb'], note: 'The hepatic venous pressures are high because the suprahepatic IVC is stenosed; the RA pressure is normal.',
-    readings: { whvp: 20, fhvp: 18, ivc: 17, ra: 4, asc: 2, lsm: 30 } },
-  { id: 'rhf', label: 'Right heart failure', leads: ['rhf', 'constr'], note: 'The FHVP rises with the RA pressure. The model cannot separate heart failure from constriction.',
-    readings: { whvp: 21, fhvp: 18, ra: 18, lsm: 25, asc: 3, saag: 1.5, plt: 180, spleen: 12 } },
-  { id: 'cirrhosis-rhf', label: 'Cirrhosis with right heart failure', leads: ['sinus+rhf'], note: 'A WHVP far above the FHVP, and both high: two lesions are needed.',
-    readings: { whvp: 28, fhvp: 15, ra: 14, lsm: 50, plt: 80, spleen: 15, asc: 2 } },
+// "Try a case" (review T1, 15 Nov 2026): readings a learner can load into From readings to see the search recover a known patient.
+// Each case names its own textbook patient in the search's terms (a family `f` of inverse-families.js at severities `p` on the library's grid), and its
+// readings are that patient run through the engine (inverse-try-readings.js, written by scripts/gen-inverse-library.mjs), keeping only the readings
+// listed in `keys` and rounding them as a clinician would write them. So the readings move with the engine and always belong to the case's own
+// lesion; they are never typed by hand (until 6 Dec they were, fitted to an old engine, and three cases came to lead with another lesion).
+// `leads` is what the search must list first (test/inverse-try-cases.mjs ranks them), `note` the one thing the case teaches.
+import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './metrics.js';
+import { TRY_READINGS } from './inverse-try-readings.js';
+
+export const CASES = Object.freeze([
+  { id: 'normal', label: 'Normal liver', f: 'none', p: {}, leads: ['none'], note: 'Every reading is normal, so no lesion is needed.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'asc', 'varix'] },
+  { id: 'compensated', label: 'Compensated cirrhosis with portal hypertension', f: 'sinus', p: { sinus: 0.55 }, leads: ['sinus'], note: 'A raised WHVP with a normal FHVP places the resistance in the sinusoids.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'varix'] },
+  { id: 'decompensated', label: 'Decompensated cirrhosis', f: 'sinus', p: { sinus: 1 }, leads: ['sinus'], note: 'Ascites with a high SAAG, splenomegaly and a high WHVP: one lesion explains all of it.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'asc', 'saag', 'varix'] },
+  { id: 'psvd', label: 'Porto-sinusoidal vascular disorder', f: 'presin', p: { presin: 0.75 }, leads: ['presin'], note: 'A near-normal HVPG and LSM with a large spleen and a high SSM point to presinusoidal resistance.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'ssm', 'spleen', 'plt', 'varix'] },
+  { id: 'pvt', label: 'Chronic portal vein thrombosis', f: 'pvt', p: { pvt: 1 }, leads: ['pvt'], note: 'Almost no flow in the portal vein, with normal hepatic venous pressures and a normal LSM.',
+    keys: ['whvp', 'fhvp', 'lsm', 'spleen', 'plt', 'pvVel', 'varix'] },
+  { id: 'ivcweb', label: 'IVC web', f: 'ivcweb', p: { ivcweb: 0.55 }, leads: ['ivcweb'], note: 'The hepatic venous pressures are high because the suprahepatic IVC is stenosed; the RA pressure is normal.',
+    keys: ['whvp', 'fhvp', 'ivc', 'ra', 'asc', 'lsm'] },
+  { id: 'rhf', label: 'Right heart failure', f: 'rhf', p: { rhf: 0.65 }, leads: ['rhf', 'constr'], note: 'The FHVP rises with the RA pressure. The model cannot separate heart failure from constriction.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'asc', 'saag', 'plt', 'spleen'] },
+  { id: 'cirrhosis-rhf', label: 'Cirrhosis with right heart failure', f: 'sinus+rhf', p: { sinus: 0.6, rhf: 0.4 }, leads: ['sinus+rhf'], note: 'A WHVP far above the FHVP, and both high: two lesions are needed.',
+    keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'asc'] },
 ]);
+
+const gradeOf = (v, cuts) => cuts.filter((c) => v >= c).length;
+// How each reading is written down: pressures in whole mmHg, a stiffness to a tenth under 10 kPa and whole above, the spleen in whole cm, platelets to
+// the nearest 5, the SAAG and ascitic protein to a tenth, the velocity whole, ascites and varices as the grade a person would choose.
+const WRITE = {
+  lsm: (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)), ssm: Math.round, spleen: Math.round, plt: (v) => Math.round(v / 5) * 5,
+  saag: (v) => Math.round(v * 10) / 10, asctp: (v) => Math.round(v * 10) / 10, pvVel: Math.round,
+  asc: (v) => gradeOf(v, ASCITES_CUTS), varix: (v) => gradeOf(v, [VARIX_NONE_MM, VARIX_LARGE_MM]),
+};
+/** Case `c`'s readings from the engine's readings `r` of its patient (inverse-run.js readingsOf): its keys only, written down. */
+export const caseReadings = (c, r) => Object.fromEntries(c.keys.filter((k) => r[k] != null).map((k) => [k, (WRITE[k] || Math.round)(r[k])]));
+
+/** What the screen loads: { id, label, f, p, leads, note, readings }. */
+export const TRY_CASES = Object.freeze(CASES.map(({ keys, ...c }) => Object.freeze({ ...c, readings: Object.freeze({ ...(TRY_READINGS[c.id] || {}) }) })));

@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "d0475e784fb4566f5977ab4aa8cd054fe0f94c9a"
+    "commit": "49828f31bf90503e90192dd793ba90c8680d8998"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -26,9 +26,10 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "d3f5c0b9546cfa29506d8150c2dd4312f084fd450c7a7f42bd0d94c38b042017",
-    "hales/portal/inverse-library.js": "dca8d5eea866c744f79cc19d7d3db51fceb734c1553b6dc36b3980df918a5b8b",
+    "hales/portal/inverse-library.js": "3231eef8f007cc60e3ca0d3771fdb955901a1269e2ddc15dc5049714e0b36054",
     "hales/portal/inverse-run.js": "338cf98fd3ebc2bb3e512ca37101f3b5ea4078c1ff8d148a833e424a31dc2263",
-    "hales/portal/inverse-try-cases.js": "75596a3892d6f9f548b16e2f75c2ff3b8e1e4c8b02b8d926620386c10ce7b9c0",
+    "hales/portal/inverse-try-cases.js": "5334381ec28bc10d660320322e95439ca06e009ef201706e0ae22a9aba9a0c73",
+    "hales/portal/inverse-try-readings.js": "2e8e54e03b4daab8c37319fa34912d3ffb43563cf4779e7e66c96d66fc42a7d0",
     "hales/portal/inverse.js": "a2c1efc4fde2f7dbaf96d618c55a3f2584b548eb148915882f7a99e1beb2a88f",
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
     "hales/portal/junctions.js": "339fca05f250fbd1bb3a8a757d03d349d9f148f8ef280507560471933faaeeef",
