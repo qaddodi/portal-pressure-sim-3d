@@ -82,7 +82,7 @@ export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 //   Gain set with the blunting so the rate does not fall after a TIPS (+0.8, inside the three cohorts' spread; not fitted to Huonker
 //   alone); applies in every patient. Its reference is set when a preset is done
 //   (blood.fillRef): an engine with no preset, or a snapshot from before it, has none and no stretch term.
-export const REFLEX = { cardiac: 0.9, iap: 0.04, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
+export const REFLEX = { cardiac: 0.9, iap: 0.06, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
 // The hepatic artery takes a share of a drug's splanchnic vasoconstriction (HA_TONE.share, as a power of the drug's factor on the gut arterioles):
 // the adenosine of the hepatic arterial buffer, washed out less as the portal flow falls, blunts the hepatic artery's answer to a constrictor
 // (Lautt, Am J Physiol 1985 and later), so it constricts, but less than the mesenteric arterioles. With none (the buffer alone, before 5 Dec 2026)
@@ -109,6 +109,15 @@ export const HA_TONE = { share: 0.5 };
 // the free pressure's with a tap, pooled by patients from the two studies that measured both, Luca 1994 (8.5 / 6.5 = 1.31, n 10) and Ruiz-del-Arbol
 // 1997 (7.5 / 7.5 = 1.00, n 22): (10 x 1.31 + 22 x 1.00) / 32 = 1.10. Not fitted to the rule. It starts at about 5.5 to 7 L, so moderate ascites is as before. Not the kidney's or
 // the limbs' arterioles (tone 'systemic'): a tense belly lowers the renal flow, and a tap restores it (Luca 1994: creatinine 1.0 to 0.8 within the hour).
+// The belly's standing pressure reaches the chest (one belly-to-chest frame, step 1; design spike 6 Dec 2026, spike/DESIGN.md): the calm pleural
+// pressure rises by `share` of the belly's standing pressure above rest (5 mmHg), so a tense belly raises the right atrium's absolute pressure while
+// it lowers its transmural one (less filling), and a tap does the reverse. Ruiz-del-Arbol 1997 (n 22, 8 L tap): RA 5.7 to 4.0 and wedge 7.7 to 5.8 at
+// 1 h, which the authors put on "a decrease in intrathoracic pressure"; cardiac output +7.7 % (Luca 1994: +11 %). ICU series put abdomino-thoracic
+// transmission at 20 to 80 % (WSACS, Kirkpatrick 2013; not yet in the literature folder), so 0.15 sits below that range: test/ascites-hvpg-rule bounds it
+// (more share lowers the decompensated HVPG as the belly fills, against Luca 1994), and the full re-base revisits it. FITTED jointly with REFLEX.iap
+// to the tap rows (tap.ra.1h.ruiz, tap.co, tap.map): 0.25 overshot the tense RA (7.1 against Ruiz's 5.7). Mohammad, 6 Dec 2026: "ok do that" (build
+// the chest share at 0.15, refitted jointly with the reflex constant; the full belly re-base waits for the joint calibration).
+export const THORAX = { share: 0.15 };
 export const BELLY_LIFT = { wedge: 1.10, tau: 30 };
 
 // The drugs that lower the portal pressure within seconds (holdVarices: they do not regrade a varix until it has remodelled).
@@ -930,7 +939,11 @@ export class Engine {
     if (t < this.valsalva.until && !this.quiet) vals = 30 * this.strainLevel(t);
     this.iap = iapFromAscites(this.slow.ascites) + PREGNANCY.iap * uterusLevel(p.gestation) + iapResp + vals;
     const iapDev = this.iap - 5;
-    const pplDev = ppl + vals;
+    // The chest takes THORAX.share of the belly's standing pressure above rest through the diaphragm (no breath's or strain's share: those reach the
+    // chest on their own, ppl and vals), so the calm pleural pressure, the atrium's outside pressure and the chest veins' rise as the belly fills.
+    const standing = iapFromAscites(this.slow.ascites) + PREGNANCY.iap * uterusLevel(p.gestation) - 5;
+    const chest = this._chestCalm = standing > 0 ? THORAX.share * standing : 0;
+    const pplDev = ppl + vals + chest;
     // (The belly's standing pressure above rest, without the breath's share and a strain's: the liver's tissue ('liv') takes it whole and the hepatic
     // veins ('dia') DIA.share of it. A breath and a strain move them as they moved before the belly's pressure reached them: the hepatic veins with the
     // belly's swing, the sinusoids with none. With the breath shared too, the healthy portal vein's beat pulsatility fell from 0.31 to 0.16 and it read
@@ -946,7 +959,7 @@ export class Engine {
       const ext = NODES[i].ext;
       this.ext[i] = ext === 'abd' ? iapDev
         : ext === 'liv' ? still
-        : ext === 'dia' ? iapDev - (1 - DIA.share) * still
+        : ext === 'dia' ? this.diaExt(iapDev, still)
         : ext === 'thor' ? pplDev
         : ext === 'eso' ? pplDev + (gastricUp(p) ? 40 : 0)   // (the first step: the gastric balloon, drawn up against the cardia, presses on the veins there; the esophageal balloon, the second, presses on the varices themselves)
         : ext === 'gas' ? iapDev + (gastricUp(p) ? 45 : 0)
@@ -963,9 +976,13 @@ export class Engine {
   extFor(kind, ext = this.ext, iap = this.iap) {
     const iapDev = iap - 5;
     const still = iap === this.iap ? this._iapStillDev ?? iapDev : iapDev;
-    return kind === 'abd' ? iapDev : kind === 'liv' ? still : kind === 'dia' ? iapDev - (1 - DIA.share) * still : kind === 'thor' ? ext[this.ni.SVC] : kind === 'eso' ? ext[this.ni.VAR]
+    return kind === 'abd' ? iapDev : kind === 'liv' ? still : kind === 'dia' ? this.diaExt(iapDev, still) : kind === 'thor' ? ext[this.ni.SVC] : kind === 'eso' ? ext[this.ni.VAR]
       : kind === 'gas' ? ext[this.ni.GV] : 0;
   }
+  /** The outside pressure of the vessels at the diaphragm ('dia': the hepatic veins' outlets, the caudate veins), mmHg above rest: DIA.share of the
+   *  belly's standing pressure and the rest of the calm chest's (THORAX), with the belly's breath and strain (iapDev − still). The one formula for it:
+   *  ivcAtHepaticVeins reads the same blend, so the PPG's and HVPG's reference and the veins' own outside pressure cannot part as the chest rises. */
+  diaExt(iapDev, still) { return iapDev - (1 - DIA.share) * (still - (this._chestCalm || 0)); }
   /** The outside pressures without this moment's breath and beat (computeExt's swing taken off): where the shown readings start. */
   calmExt(out) {
     const w = this._swing || { ppl: 0, iap: 0, ra: 0 };
@@ -1002,7 +1019,7 @@ export class Engine {
     const cath = p.catheter;
     // (The caudate lobe flattens the cava behind it: the share of each piece that lies there takes flattenedR's resistance, CAUDATE.)
     const caudSq = this.caudateSqueeze(), caudR = caudSq > 0 ? flattenedR(1 - caudSq) : 1;   // (the dented stretch's resistance over its round own)
-    const extE = { abd: this.iap - 5, thor: this.ext[this.ni.SVC], liv: this._iapStillDev ?? this.iap - 5, dia: this.iap - 5 - (1 - DIA.share) * (this._iapStillDev ?? this.iap - 5), eso: this.ext[this.ni.VAR], gas: this.ext[this.ni.GV], none: 0 };
+    const extE = { abd: this.iap - 5, thor: this.ext[this.ni.SVC], liv: this._iapStillDev ?? this.iap - 5, dia: this.diaExt(this.iap - 5, this._iapStillDev ?? this.iap - 5), eso: this.ext[this.ni.VAR], gas: this.ext[this.ni.GV], none: 0 };
 
     const lift = this.bellyLift(P);
     this.wf.fill(0);
@@ -2698,5 +2715,5 @@ function offShunts(p) {
 for (const t of [
   KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
   VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
-  CLOT_LYSIS,
+  CLOT_LYSIS, THORAX,
 ]) deepFreeze(t);

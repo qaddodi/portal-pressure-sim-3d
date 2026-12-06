@@ -244,7 +244,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Sinusoidal",
    "site": "sin",
    "title": "Cirrhosis narrows the sinusoid",
-   "vignette": "A 61-year-old woman with MASH cirrhosis has ascites controlled on spironolactone and furosemide. Her albumin is 2.3 g/dL, and her platelets are 52K.",
+   "vignette": "A 61-year-old woman with MASH cirrhosis has ascites controlled on spironolactone and furosemide. Her albumin is 2.3 g/dL, and her platelets are 54K.",
    "line": "Collagen fills the space of Disse, the fenestrae close, and stellate cells contract around the sinusoid.",
    "notes": "The collagen comes from activated stellate cells, and the endothelium gains a basement membrane (capillarization). Fibrosis and regenerative nodules distort and compress the sinusoids. This structural component accounts for about three quarters of the increased resistance. The rest is dynamic tone: reduced intrahepatic nitric oxide and stellate cell contraction, which is why carvedilol can lower it. With the sinusoidal wall capillarized, protein no longer crosses freely, so cirrhotic ascites is low in protein.",
    "ask": [

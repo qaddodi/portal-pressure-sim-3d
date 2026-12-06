@@ -206,7 +206,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of 1.5 g/dL and a total protein of 4.2 g/dL.",
+   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of 1.4 g/dL and a total protein of 4.2 g/dL.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 4",
    "site": "postsin",
