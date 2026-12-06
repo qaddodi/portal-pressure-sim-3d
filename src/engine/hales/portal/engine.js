@@ -235,6 +235,17 @@ const missingAs = (path, k) => {
 /** The hepatic arterial buffer's extra answer to a portal inflow wholly lost (see the buffer, step): times the habr, at a full loss, over the linear term. */
 // A quiet step's conductances are taken again at the halfway pressures while its solved pressures move by more than PICARD_TOL mmHg, PICARD_MAX solves at most (stepOnce).
 const PICARD_TOL = 0.01, PICARD_MAX = 6;
+// The IVC-to-atrium gap (topology.js CAVAL_GAP) is a drop the cohorts measured as a MEAN: FHVP − RA, each read as a pressure averaged over beats and breaths.
+// Lumped into the cava's resistance it held the mean but tripled the resistance between the atrium and the hepatic veins (IVCS_RA 0.008 → 0.034 mmHg·s/mL),
+// and with the suprahepatic cava's compliance that is a low-pass of time constant 0.1 s, longer than the atrial kick: the healthy right hepatic vein lost its
+// a-wave reversal (min velocity −7.6 → −0.2 cm/s, S 40 → 28) and read biphasic where every healthy liver reads triphasic (Mohammad, 6 Dec 2026, "Restore the
+// triphasic hepatic vein Doppler"). So the gap rides the mean flow: on a live step an edge that carries it drops gapR × the flow averaged over GAP_TAU seconds
+// (a few beats, so the beat and most of the breath pass through it), and its lumen alone carries the instant's flow. On a quiet step the flow is its own mean and
+// the gap is the resistance it was, so every settled reading is what it was. test/caval-gap.mjs (the mean gap), test/hv-triphasic.mjs (the a wave).
+// (It is a mean-flow drop, not a lumen: within a beat the cava's flow can turn back toward the liver while the cava's pressure still sits above the atrium's by
+// less than the gap, as it does at the a wave (about 14 % of the healthy beat). Read the instant's drive across such an edge as ΔP − gapOff, gapGl its
+// conductance, never ΔP alone. In circuit terms the gap is its resistance with a compliance of GAP_TAU / gapR in parallel: passive, and stable.)
+export const GAP_TAU = 3;
 // (A solve whose pressures moved more than PICARD_SHRINK of the solve before's halves its damping, down to PICARD_ALPHA_MIN of the way.)
 const PICARD_SHRINK = 0.7, PICARD_ALPHA_MIN = 1 / 16;
 // A step is a swing when its pressures' change points back along the step before's: their cosine below -SWING_COS.
@@ -450,6 +461,10 @@ export class Engine {
     // (An edge that carries the IVC-to-atrium gap, topology.js CAVAL_LIFT: its lumen's own resistance is the drop less the gap, so a web narrows that much alone.)
     this.hostR = Float64Array.from(EDGES, (e, k) => (e.part ? hostSum.get(e.part)
       : e.Q && CAVAL_LIFT[e.from] > CAVAL_LIFT[e.to] ? this.Rbase[k] - (CAVAL_LIFT[e.from] - CAVAL_LIFT[e.to]) / e.Q : this.Rbase[k]));
+    // (The gap's share of such an edge's resistance, which rides the mean flow on a live step, GAP_TAU: gapR its resistance now (computeG), gapQ the flow's mean.)
+    this.gapShare = Float64Array.from(EDGES, (e, k) => (!e.part && this.hostR[k] < this.Rbase[k] ? 1 - this.hostR[k] / this.Rbase[k] : 0));
+    this.gapEdges = EDGES.map((_, k) => (this.gapShare[k] > 0 ? k : -1)).filter((k) => k >= 0);
+    this.gapR = new Float64Array(EDGES.length); this.gapGl = new Float64Array(EDGES.length); this.gapOff = new Float64Array(EDGES.length); this.gapQ = null;
     // The caudate lobe (CAUDATE): each piece of the cava's share that lies behind it (caudOn), the vessels the liver's blood leaves its tissue by (caudEdge;
     // the caudate veins, caudK, are one) and the caudate veins' share of that outflow at rest, from the topology's flows (caudS0).
     // (The host's pieces in order from its `from` end, JUNCTION_PIECES, each its `share` of the vein's length; a host not cut is one piece.)
@@ -530,7 +545,7 @@ export class Engine {
     this.rng = makeRng(seed);
     this.baro = 1; this.MAPf = 93; this.habr = 1;
     // Display filters start over from the new state (a non-finite run must not leak into the next patient).
-    this.Pf = this.Qf = this.extf = null; this.iapf = undefined; this._held = null; this.COf = this.pvQm = this.pvVm = undefined; this.vitM = null; this.qpm = null;
+    this.Pf = this.Qf = this.extf = null; this.iapf = undefined; this._held = null; this.COf = this.pvQm = this.pvVm = undefined; this.vitM = null; this.qpm = null; this.gapQ = null;
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;
     this.hr = HR_REST;
     this.slow = {
@@ -1082,6 +1097,7 @@ export class Engine {
         }
       }
       R *= visc;
+      if (this.gapShare[k] > 0) this.gapR[k] = this.wf[k] ? 0 : R * this.gapShare[k];   // (the gap's share, GAP_TAU; not while the edge is a waterfall: there it stays in the resistance)
       // A clot or a narrowing of a vein cut by junctions sits on the one piece its table rows name (`clotOn`, junctions.js: the piece marked `clot`) and adds the whole vein's
       // resistance there: the other pieces stay open (the portal trunk's clot lies past the coronary vein's mouth, so the way out to the varices stays open; a hepatic
       // vein's lies at its ostium, past the TIPS's outlet).
@@ -1190,8 +1206,12 @@ export class Engine {
     for (const k of this.diodes) shut[k] = P[this.edgeF[k]] < P[this.edgeT[k]] ? 1 : 0;
     const P0 = this._P0 || (this._P0 = new Float64Array(N)), Pit = this._Pit || (this._Pit = new Float64Array(N));
     let dpass = 0, pic = 0, alpha = 0.5, dLast = Infinity;
+    // (The IVC-to-atrium gap rides the mean flow on a live step, GAP_TAU: its mean starts from the shown flows, the mean over the last breath and beat.)
+    const gapLive = !this.quiet && this.gapEdges.length > 0;
+    if (gapLive && !this.gapQ) this.gapQ = Float64Array.from(this.Qf?.length === this.E ? this.Qf : this.Q);
     for (;;) {
       A.fill(0);
+      for (const k of this.gapEdges) this.gapGl[k] = 0;   // (set again below for each gap edge this pass assembles: one shut or skipped carries none from an earlier step)
       for (let i = 0; i < N; i++) {
         const [Pk, Ps] = this.nodeK[i];
         const C = this.nodeC[i] * this.liverStiff(i);
@@ -1208,6 +1228,15 @@ export class Engine {
         const f = this.edgeF[k], t = this.edgeT[k];
         if (shut[k]) g *= 0.002;
         this.G[k] = g;
+        // (An edge carrying the IVC-to-atrium gap, on a live step: its lumen's conductance on the drop less the gap's share at the mean flow, GAP_TAU.)
+        if (gapLive && this.gapR[k] > 0 && !this.wf[k]) {
+          const gl = 1 / (1 / g - this.gapR[k]), off = this.gapR[k] * this.gapQ[k];
+          this.gapGl[k] = gl; this.gapOff[k] = off;
+          A[f * N + f] += gl; A[t * N + t] += gl;
+          A[f * N + t] -= gl; A[t * N + f] -= gl;
+          b[f] += gl * off; b[t] -= gl * off;
+          continue;
+        }
         if (this.wf[k]) {
           const up = this.wf[k] > 0 ? f : t, dn = up === f ? t : f, x = this.wfx[k], w = this.wfw[k], gc = g * w, go = g * (1 - w) * this.wfo[k];
           A[up * N + up] += gc; b[up] += gc * x;
@@ -1297,9 +1326,15 @@ export class Engine {
         const w = this.wfw[k];
         q = (this.wf[k] > 0 ? g * (Pn[f] - this.wfx[k]) : -g * (Pn[t] - this.wfx[k])) * w;
         if (w < 1) q += g * (1 - w) * this.wfo[k] * (Pn[f] - Pn[t]);
-      } else q = g * (Pn[f] - Pn[t]);
+      } else if (g > 0 && this.gapGl[k] > 0) q = this.gapGl[k] * (Pn[f] - Pn[t] - this.gapOff[k]);   // (the gap at the mean flow, GAP_TAU)
+      else q = g * (Pn[f] - Pn[t]);
       this.Q[k] = q;
       net[f] -= q; net[t] += q;
+    }
+    // (The mean the gap rides, GAP_TAU: on a quiet step the flow is its own mean.)
+    if (this.gapQ) {
+      const a = this.quiet ? 1 : 1 - Math.exp(-dt / GAP_TAU);
+      for (const k of this.gapEdges) this.gapQ[k] += (this.Q[k] - this.gapQ[k]) * a;
     }
     const qh = a0 + dQh * Pn[RA];
     this.Qheart = qh;
@@ -1716,6 +1751,7 @@ export class Engine {
     this.qpm = h.qpm && [...h.qpm];
     if (this.Pf) this.Pf.set(h.Pf);
     if (this.Qf) this.Qf.set(h.Qf);
+    if (h.gapQ) this.gapQ = Float64Array.from(h.gapQ);   // (the mean flow the IVC-to-atrium gap rides, GAP_TAU: the relaxed state's, as the shown flows are)
     if (h.vitM) { this.vitM = [...h.vitM]; this.vitM1 = [...h.vitM1]; }
   }
   relaxDone() { this._hiddenOn = false; }
@@ -2474,6 +2510,7 @@ export class Engine {
       vitM: this.vitM ? [...this.vitM] : null, vitM1: this.vitM1 ? [...this.vitM1] : null, pvQm: this.pvQm, pvVm: this.pvVm,
       // (the part day the sub-day clock has run, the Doppler's pulsatility index as it stands, and how often the engine has changed its own params: a restored moment carries all three, engine review L7, 3 Dec 2026)
       dayFrac: this.dayFrac || 0, pi: this.pi, paramsSelfRev: this.paramsSelfRev || 0,
+      gapQ: this.gapQ ? Array.from(this.gapQ) : null,   // (the mean flow the IVC-to-atrium gap rides, GAP_TAU)
       // (and the patient's references, the healthy state reset() settles to: the varices, the collaterals and the buffer read against them. Settled again
       // in a new engine from that engine's own last state they land a little elsewhere (the unstressed volumes 1e-3 mL apart), so a restored patient
       // read 1e-4 mmHg off the one saved, test/belly-lift-rest.mjs.)
@@ -2512,6 +2549,7 @@ export class Engine {
     if (!this.slow.drugD) { this.slow.drugD = {}; this.drugCourse(Infinity); }   // (a snapshot from before the drugs' time course: its patient at rest, a fading drug faded)
     this.Pf = Float64Array.from(c.Pf?.length === this.N ? c.Pf : this.P);
     this.Qf = Float64Array.from(c.Qf?.length === this.E ? c.Qf : this.Q);
+    this.gapQ = fin(c.gapQ, this.E) ? Float64Array.from(c.gapQ) : null;   // (one from before it was kept: from the shown flows on the next live step, GAP_TAU)
     this.iapf = Number.isFinite(c.iapf) && c.Pf?.length === this.N ? c.iapf : undefined;
     this._held = null;   // (the readings' dead band, holdShown, starts over with the shown means)
     this.pvQm = Number.isFinite(c.pvQm) ? c.pvQm : undefined; this.pvVm = Number.isFinite(c.pvVm) ? c.pvVm : undefined;

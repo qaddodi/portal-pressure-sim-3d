@@ -642,8 +642,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A first variceal bleed, Child–Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day 10, a covered TIPS on Day 11. Confusion on Day 45 cleared with lactulose.",
   "path": "Bleed, band, TIPS the next day",
   "pv": [
-   22.7, 22.7, 22.7, 17.9, 15.7, 15.7, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
-   15.6, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
+   22.7, 22.7, 22.7, 17.9, 15.7, 15.7, 15.7, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
+   15.6, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
    15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6
   ],
   "days": 150,
@@ -730,7 +730,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 20,
   "state": [
    {
-    "text": "HVPG 10.5 · high",
+    "text": "HVPG 10.6 · high",
     "tone": "danger"
    },
    {
@@ -1002,7 +1002,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 2,
+   "events": 4,
    "medicines": 2
   }
  },
@@ -1242,7 +1242,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 8,
+   "events": 9,
    "medicines": 3
   }
  },
