@@ -1,3 +1,4 @@
+import { CAVAL_GAP } from './topology.js';
 // The liver's and the gut's lymph: how fast it forms, the tissue pressure it meets and what the lymphatics can carry (engine.js starling,
 // slowProcesses). One copy, read by the engine and by the fluid card's forces (tool-fluid.js), so the two cannot drift apart.
 
@@ -18,7 +19,11 @@
 //   reserve); it remodels toward chronic demand (the duct and the hilar lymphatics dilate) by `adaptFrac` of the demand beyond it, over
 //   two to three weeks (`adapt` per day), and levels off at `max` (about 14 L/day). What the lymphatics carry is the lymph made up to that
 //   capacity; the rest is ascites.
-export const LYMPH = { hepBase: 0.5, hepOffset: 0.75, kfHep: 0.9, kfSpl: 0.25, iapShare: 0.4, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
+// (hepOffset and splOffset follow the IVC-to-atrium gap: the healthy sinusoids and gut capillaries rest CAVAL_GAP higher (topology.js), and the offsets are the healthy
+// liver's and gut's, so the lymph made at each disease stage is unchanged by it: without them a CSPH liver formed ascites, 5 Dec 2026. The gap is a resistance, so it
+// lifts a hyperdynamic cirrhotic liver's sinusoids about 0.4 more than a healthy one's; the liver's offset takes that too, FITTED to the presets' ascites as they were
+// before the gap (CSPH 0.07 → 0.01 L, decompensated 3.13 → 3.14 L), the way the lymph's constants were fitted first.)
+export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 1.15, kfSpl: 0.25, iapShare: 0, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
 /** The tissue pressure the sinusoidal and gut filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, less the part of
  *  its rise the sinusoids already take (LYMPH.iapShare, up to iapGap mmHg). Continuous, and never below 5 + (1 − iapShare) of the rise. */
 export const tissueP = (iap) => { const d = (iap ?? 5) - 5; return 5 + d - Math.min(LYMPH.iapShare * Math.max(0, d), LYMPH.iapGap); };

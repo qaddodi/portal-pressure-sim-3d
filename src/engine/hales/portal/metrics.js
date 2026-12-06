@@ -1,13 +1,14 @@
 // Clinical readouts derived from engine state (blueprint §9.1).
 
-import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn } from './topology.js';
+import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn, CAVAL_GAP } from './topology.js';
 import { clamp } from '../core/physiology.js';
+import { shuntShareOf } from './shunt-share.js';
 import { tenthGap, tenths, tenth } from '../core/gap.js';
 import { ssmOf } from './ssm-cuts.js';
 import { bedsideMean } from './bedside-mean.js';
 import { isRedWale, redWaleFlag } from './wall-read.js';
 
-const STENTS = new Set(['TIPS', 'DIPS']);   // the stents from the portal side: their flow is part arterial (see computeMetrics)
+const SHARE = { shunted: 0, stentQ: 0, sinusoid: 0, share: 0 };   // alloc-rare: made once (computeMetrics reads its share at once)
 
 // The grades judge the number every readout prints (a diameter to 0.1 mm, a volume to 0.1 L), so "5.0 mm" is never Small
 // and "5.0 L" never Grade 2.
@@ -54,7 +55,7 @@ const fibLsm = (c) => {
   for (let i = 1; i < FIB_LSM.length; i++) if (c <= FIB_LSM[i][0]) { const [x0, y0] = FIB_LSM[i - 1], [x1, y1] = FIB_LSM[i]; return y0 + ((y1 - y0) * (c - x0)) / (x1 - x0); }
   return FIB_LSM[FIB_LSM.length - 1][1];
 };
-const lsmOf = (hv, scar) => Math.max(5 + 2.2 * Math.max(0, Math.min(hv.hvpg, 12) - 3) + 0.8 * Math.max(0, hv.hvpg - 12), fibLsm(scar)) + 2 * Math.max(0, hv.fhvp - 6);
+const lsmOf = (hv, scar) => Math.max(5 + 2.2 * Math.max(0, Math.min(hv.hvpg, 12) - 3) + 0.8 * Math.max(0, hv.hvpg - 12), fibLsm(scar)) + 2 * Math.max(0, hv.fhvp - 6 - CAVAL_GAP);   // (congestion: 2 above the hepatic vein's normal, 4 + CAVAL_GAP, topology.js)
 
 // (The tick's record: computeMetrics(eng, out) writes into the `out` it is given, and the records inside it, in place, so a frame makes none
 // of them; the frame is posted (cloned) before the next tick writes it again. With no `out` a call makes a record of its own, for the readers
@@ -69,7 +70,7 @@ const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the
 // The healthy liver's flow as the bedside SHOWS it (the mean over beats and breaths) over the quiet settle's steady flow the reference is taken from: the beat is not linear, so the shown mean
 // is lower. Without it a healthy liver read 99% of healthy, and 98 to 99 by the read time (3 Dec 2026, capture review). Measured once, offline: the shown mean over 1,000 s of bedside steps
 // (test/liver-reference.mjs recomputes it and fails when the engine moves it).
-export const SHOWN_OVER_SETTLED = 0.9916;
+export const SHOWN_OVER_SETTLED = 0.9896;
 export function computeMetrics(eng, out = null, opts = null) {
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
   if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;
@@ -80,25 +81,14 @@ export function computeMetrics(eng, out = null, opts = null) {
   hv.whvp = hold(eng, 'whvp', hv.whvp); hv.fhvp = hold(eng, 'fhvp', hv.fhvp); hv.hvpg = hv.whvp - hv.fhvp;
   let splIn = 0;
   for (let i = 0; i < SPLANCHNIC_ARTERIES.length; i++) splIn += qf(eng, SPLANCHNIC_ARTERIES[i]);
-  let shunted = 0;
   const r = out || {};   // alloc-rare: a reader that gives no record to write into gets one of its own; the tick always gives its kept record
   const collateralFlows = part(r, 'collateralFlows');
   const portalIn = Math.max(0, qf(eng, 'PRE_R')) + Math.max(0, qf(eng, 'PRE_L'));
-  let stentQ = 0;
-  for (const id of PORTOSYSTEMIC_EDGES) {
-    const v = qf(eng, id);
-    if (STENTS.has(id)) stentQ += Math.max(0, v); else shunted += Math.max(0, v);
-    collateralFlows[id] = v;
-  }
-  // A stent (TIPS or DIPS) counts in full: all the blood that goes through it leaves the liver's circuit, so a wider stent always reads higher
-  // (28 Nov 2026, his ruling). Part of it is arterial blood that recirculated through the sinusoids; it is blood that skipped the liver's work all the same.
-  shunted += stentQ;
-  // Custom shunts the learner has made carry portal blood to systemic veins as well (one between two portal veins keeps its blood in the portal system).
-  for (const e of EDGES) if (e.shunt === 'custom' && !e.portal && eng.params.customShunts?.[e.id]) shunted += Math.max(0, qf(eng, e.id));
+  for (const id of PORTOSYSTEMIC_EDGES) collateralFlows[id] = qf(eng, id);
   for (const e of EDGES) if (e.kind === 'collateral') collateralFlows[e.id] = qf(eng, e.id);
-  // Shunted share = blood through every shunt (collaterals and stents, in full) over that plus the blood through the sinusoids: the share of the
-  // liver-bound blood that bypasses the liver. (It used to be taken over the splanchnic inflow, and a wider stent then read the same or lower.)
-  const shuntFraction = clamp(shunted / Math.max(1e-6, shunted + Math.max(0, qf(eng, 'SIN_RR')) + Math.max(0, qf(eng, 'SIN_LL'))), 0, 1);
+  // Shunted share: the share of the liver-bound blood that bypasses the liver (shunt-share.js, the one definition the hyperdynamic drive reads too).
+  // (It used to be taken over the splanchnic inflow, and a wider stent then read the same or lower.)
+  const shuntFraction = shuntShareOf(eng.Qf || eng.Q, ei, eng.params, SHARE).share;
 
   const hepFlow = qf(eng, 'SIN_RR') + qf(eng, 'SIN_LL');
   const arterialIn = qf(eng, 'A_HR') + qf(eng, 'A_HL');
@@ -184,7 +174,8 @@ export function computeMetrics(eng, out = null, opts = null) {
   r.ssm = eng.params.splenicRx === 2 ? null : hold(eng, 'ssm', ssmOf(P[ni.SPL] - (X ? X[ni.SPL] : 0), sp.length));
   r.measured = measured;
   // (The portal and IVC pressures through the dead band at one decimal, as the wedged and free ones: the PPG is their difference as printed.)
-  const pv = hold(eng, 'pv', P[ni.CONF]), ivc = hold(eng, 'ivc', P[ni.IVCS]);
+  // (The IVC at the hepatic veins' mouths, not the suprahepatic node: Engine.ivcAtHepaticVeins.)
+  const pv = hold(eng, 'pv', P[ni.CONF]), ivc = hold(eng, 'ivc', eng.ivcAtHepaticVeins ? eng.ivcAtHepaticVeins(P) : P[ni.IVCS]);
   r.ppg = tenthGap(pv, ivc, pv - ivc);
   r.pv = pv; r.pvh = P[ni.PVH]; r.sv = P[ni.SV]; r.ra = hold(eng, 'ra', ra); r.ivc = ivc;
   r.pvFlow = qf(eng, 'PV_TRUNK') * 0.06; r.pvVel = eng.dopplerVelocity('PV_TRUNK');

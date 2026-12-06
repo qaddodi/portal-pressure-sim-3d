@@ -95,6 +95,8 @@ function factors(eng, metricId) {
   if (collOpen) add('Collaterals', 'the collaterals', (e) => {
     for (const x of EDGES) if (x.kind === 'collateral') e.slow.d[x.id] = dMinOf(x);
   }, 'slow');
+  // (The enlarged caudate lobe denting the cava behind it, engine.js CAUDATE: reverted to its own size. Only when it is visibly enlarged, a quarter or more.)
+  if ((s.caudate ?? 1) > 1.25) add('Enlarged caudate lobe', 'the enlarged caudate lobe pressing on the IVC', (e) => { e.slow.caudate = 1; }, 'slow');
   if (s.ascites > 200) add(`Ascites ${(s.ascites / 1000).toFixed(1)} L`, 'the intra-abdominal pressure from the ascites', (e) => { e.slow.ascites = 0; }, 'slow');
   const dv = eng.bloodVolume() - 5000 - (eng.blood.preg || 0);   // (the pregnancy's own volume goes with the pregnancy)
   // Hemoglobin is red cells over blood volume, so for it the red cells lost or given and the plasma that followed are one

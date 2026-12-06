@@ -47,10 +47,16 @@ export type NetEdge = {
     clot?: boolean;
     junction?: string;
 };
+/** The pressure (mmHg) the IVC at the hepatic veins sits above the right atrium at resting flow, beyond the old frictional gap: the pooled FHVP − RA gap (Mohammad, 5 Dec 2026). */
+export declare const CAVAL_GAP: number;
+/** How far each node rests above its listed pressure by the IVC-to-atrium gap (CAVAL_GAP below the cava's way to the atrium, 0 above it). */
+export declare const CAVAL_LIFT: Readonly<Record<string, number>>;
 export declare const NODES: NetNode[];
 export declare const EDGES: NetEdge[];
 /** The junction table: one row per node a shunt, collateral or tributary meets a host vein at (junctions.js). */
 export declare const JUNCTION_ROWS: readonly JunctionRow[];
+/** Where the caudate lobe lies on the cava: the share of the IVC (host IVC_IS, 0 at the renal veins to 1 at the hepatic veins' ostia) behind it, and that stretch's length (cm). */
+export declare const CAUDATE_ON_IVC: { readonly host: string; readonly from: number; readonly to: number; readonly cm: number };
 /** The ids of the pieces a host is cut into, from its `from` end, for each host that is cut (a vein that is whole is not a key). */
 export declare const JUNCTION_PIECES: Record<string, string[]>;
 /** For a piece: its host's id (a vein cut in pieces is one vein: a name given to it reaches every piece, and its clot or narrowing is read on it). */
@@ -106,7 +112,7 @@ export declare const tiedOff: (p: any, id: string) => boolean;
 export declare const PORTAL_TERRITORY: Set<string>;
 export declare const PORTOSYSTEMIC_EDGES: string[];
 export declare const SPLANCHNIC_ARTERIES: string[];
-export declare const STENT_DOPPLER_K = 3.4;
+export declare const STENT_DOPPLER_K = 2.6;
 export declare const dopplerK: (e: EdgeLike | undefined) => number;
 export declare const STENT_SITES: {
     proximal: number;

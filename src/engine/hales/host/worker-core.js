@@ -53,7 +53,7 @@ const WAVE_DT = 0.004, WAVE_EVERY = 5, WAVE_RUNIN = 1;
 function* waveAt(snap, vessel, secs = 3) {
   const w = new Engine();
   w.restore(snap);
-  w.beat = true;
+  w.beat = true; w.courseHeld = true;   // (a replay of the slide's beat: its drugs stand where they are, engine drugCourse)
   const t = [], v = [], n = Math.round((WAVE_RUNIN + secs) / WAVE_DT), n0 = Math.round(WAVE_RUNIN / WAVE_DT);
   for (let i = 0; i <= n; i++) {
     if (i >= n0 && (i - n0) % WAVE_EVERY === 0) { t.push(+((i - n0) * WAVE_DT).toFixed(3)); v.push(w.dopplerVelocity(vessel)); }
@@ -92,13 +92,14 @@ export const WARM_STEPS = WARM_RUNS.reduce((n, r) => n + r[1], 0), WARM_SECS = W
 export function* bedsideRun(e, every = 250) {
   e.beat = true;
   let k = 0;
-  for (const [dt, n] of WARM_RUNS) for (let i = 0; i < n; i++) { e.step(dt); if (++k % every === 0) yield; }
+  // (The run-in is not the patient's time: a drug that fades, octreotide, stands where it was, engine drugCourse. Its 40 s took a slide's octreotide to 77 % of its fall.)
+  const held = e.courseHeld; e.courseHeld = true;
+  try { for (const [dt, n] of WARM_RUNS) for (let i = 0; i < n; i++) { e.step(dt); if (++k % every === 0) yield; } } finally { e.courseHeld = held; }
 }
 /** A settled model run at the bedside for WARM_SECS (40 s): its beat and breath on, so the readings it gives are the shown means the live
  *  figure holds. The quiet settle has neither, and its numbers sit 0.1 to 0.6 mmHg off (HVPG, PPG), MAP about 1: a slide's words said 7.7 where the live card
  *  settled at 7.5 or 8.0 after about 20 s (play-test B12, 16 Nov 2026). Every state the page is handed (a slide's, a patient menu's) is read from here. */
 export function atBedside(e) { const g = bedsideRun(e); while (!g.next().done); }
-const REFS = ['refP', 'refQ', 'Vbase'];
 /** The patient in snap settled as it is (base) and settled with one change (rx), each on a copy; its hemodynamics only: the copies run no disease days. */
 function whatIfFrom(snapIn, patch) {
   const snap = acceptSnapshot(snapIn);
@@ -110,15 +111,13 @@ function whatIfFrom(snapIn, patch) {
 function* loadPresetKept(e, kept, id, opts) {
   const key = `${id}|${opts.days ?? ''}|${e.params.seed}`, k = kept.get(key);
   if (k) {
-    e.restore(k.snap);
-    for (const r of REFS) e[r] = Float64Array.from(k[r]);
-    e.Qpref = k.Qpref;
+    e.restore(k.snap);   // (the snapshot carries the patient's references: Engine.snapshot)
     e.eventLog = []; e.newEvents = []; e.eventCount = 0;
     return e.params;
   }
   const params = yield* e.loadPresetSteps(id, opts);
   if (kept.size >= KEPT_MAX) kept.delete(kept.keys().next().value);
-  kept.set(key, { snap: e.snapshot(), Qpref: e.Qpref, ...Object.fromEntries(REFS.map((r) => [r, Float64Array.from(e[r])])) });
+  kept.set(key, { snap: e.snapshot() });
   return params;
 }
 
@@ -262,7 +261,7 @@ export function createCore(post) {
     // (What restore() starts over and the copy must have as the live model has it: relaxHidden.)
     Object.assign(c, { COf: eng.COf, pvQm: eng.pvQm, pvVm: eng.pvVm, vitM: eng.vitM && [...eng.vitM], vitM1: eng.vitM1 && [...eng.vitM1] });
     c.Pf = Float64Array.from(eng.Pf || eng.P); c.Qf = Float64Array.from(eng.Qf || eng.Q);
-    c.beat = true; c.quiet = false;
+    c.beat = true; c.quiet = false; c.courseHeld = true;   // (the copy replays the seconds up to now: the drugs stand where they are now, engine drugCourse)
     c.bleed = { ...c.bleed, active: false }; c.infusions = []; c.valsalva = { until: -1, start: -1 };
     c.t = T % 4;
     c.cyc = cycT - D * (eng.hr || 70) / 60;

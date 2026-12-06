@@ -16,6 +16,15 @@ export function tubeResistanceFactor(ptmFrom, ptmTo, refFrom, refTo, kd) {
   return Math.min(2500, 0.5 * (a1 * a1 + a2 * a2));
 }
 
+/** Resistance multiplier of a tethered vessel (the liver's sinusoids and central veins, held open by the tissue round them) from both ends'
+ *  transmural pressures, relative to reference: it widens with the pressure across its wall as tubeArea does, but never collapses, so a
+ *  pressure across the wall near 0 (just upstream of the hepatic veins' waterfall in tense ascites) narrows it only by its compliance. */
+export function tetheredResistanceFactor(ptmFrom, ptmTo, refFrom, refTo, kd) {
+  const a = (p) => 1 + kd * Math.max(0, p);
+  const a1 = a(refFrom) / a(ptmFrom), a2 = a(refTo) / a(ptmTo);
+  return 0.5 * (a1 * a1 + a2 * a2);
+}
+
 /** Stressed volume vs transmural pressure: linear to the knee, then stiffening (log). */
 export function volumeOf(ptm, C, Pk, Ps) {
   if (ptm <= Pk) return C * ptm;
@@ -148,10 +157,12 @@ export function pulseOf(map, sv, hr, C, G, Zc = ARTERY.Zc, out = PULSE_OUT) {
 /** RA external-pressure modulation (x descent, a wave). */
 export const raWave = (ph) => -2.5 * Math.exp(-(((ph - 0.2) / 0.07) ** 2)) + 2.5 * Math.exp(-(((ph - 0.88) / 0.04) ** 2));
 
-/** Intra-abdominal pressure from ascites volume (mL). */
+/** Intra-abdominal pressure from ascites volume (mL). The term past 5 L was 0.8 (21 mmHg at 8.7 L, 34 at 12 L); 0.35 puts a tense belly
+ *  of about 8.7 L (Luca 1994's mean drained) at 18 mmHg, as measured before paracentesis (median 18.5, IQR 18 to 22, n = 18, PMC12147347;
+ *  grade C: small, partly ACLF in ICU), and 12 L at 26. Engine review F-11, 5 Dec 2026. */
 export function iapFromAscites(V) {
   const L = Math.max(0, V) / 1000;
-  return 5 + 1.2 * L + 0.8 * Math.pow(Math.max(0, L - 5), 1.5);
+  return 5 + 1.2 * L + 0.35 * Math.pow(Math.max(0, L - 5), 1.5);
 }
 
 /** Seeded RNG (mulberry32). */
