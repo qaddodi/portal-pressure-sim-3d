@@ -59,7 +59,7 @@ test('G1: the mesh drawn at a patient is the union of the arms that are there: e
     assert.equal(g.partsOf(AZY).length, 0, `${AZY}: one grower, no parts`);
     for (const s of g.skins) if (s.mesh.junction.arms.filter((a) => a.grow).length === 1 && !s.mesh.junction.arms.some((a) => a.leaves)) assert.equal(g.partsOf(s.node).length, 0, `${s.node}: one grower, no parts`);
     let parts = 0; const seen: string[] = []; let bite = 0;
-    for (const preset of ['schisto', 'csph', 'budd-chiari', 'cirr-decomp', 'cirr-comp', 'ncph']) {
+    for (const preset of ['schisto', 'csph', 'budd-chiari', 'cirr-decomp', 'cirr-comp', 'ncph', 'ivc-web']) {
       const fr = await frameOf(preset);
       for (const d of drawnSkins(g, fr)) {
         if (d.kind !== 'part') continue;
@@ -75,7 +75,8 @@ test('G1: the mesh drawn at a patient is the union of the arms that are there: e
       }
     }
     assert.ok(bite > 10, `the welded skins were at most ${bite.toFixed(1)} px off at p95 (the test bites)`);
-    assert.ok(seen.includes(`budd-chiari:${CAVA}`), seen.join(' '));
+    // (the lower cava's part is judged on the IVC web: since 5 Dec 2026 Budd-Chiari keeps the lumbar vein and the portocaval shunt shut (docs/pathology-spec.md decision 5), so its cava skin is whole; the web is the patient whose cava keeps one of them)
+    assert.ok(seen.includes(`ivc-web:${CAVA}`), seen.join(' '));
     assert.ok(parts >= 1, `${parts} part cases judged`);
   } finally { g.done(); }
 });
