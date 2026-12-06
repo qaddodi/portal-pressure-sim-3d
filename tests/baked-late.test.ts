@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 import { bakedById, forgetBaked, layIn, onBakedLate, trustBaked, waitFor } from '../src/ui/charts/baked/store.ts';
 import { BAKE_VERSION, deckSig, engineKey } from '../src/ui/charts/baked/key.ts';
 import { clock } from '../src/clock/frame.ts';
+import { ensureChartsBaked } from './baked-decks.ts';
+
+// (made-up decks below; the call keeps the rule every reader of baked data follows, tests/baked-decks.test.ts)
+ensureChartsBaked();
 
 test('the wait for a file ends on time, and the transfer it waited for goes on', async () => {
   let landed = false;
