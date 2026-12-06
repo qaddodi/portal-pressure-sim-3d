@@ -325,7 +325,32 @@ export const ascitesFillMax = (V) => sodiumFillPerDay() / 1440 + ASC_FILL.fastRa
 // the gut capillary's, high (0.9). Tuned so the textbook taps come out: PS (diffusive leak, mL/min), the
 // gut's basal lymph, the share of hepatic lymph that weeps off the liver into the peritoneum, and how much
 // protein the diuretic-driven peritoneal reabsorption holds back.
-const PROT = { sigHep0: 0.15, sigHepCirr: 0.45, sigGlob: 0.1, sigGut: 0.9, psHep: 0.8, psGut: 0.3, gutBase: 1, hepWeep: 0.25, sigPerit: 0.3 };
+// sigPerit is that hold-back where the plasma-ascites oncotic gap is wide, as in cirrhosis (ascitic albumin about a quarter of plasma's, so
+// the gap is about 0.75 of plasma's albumin); it was tuned there. The water a diuretic draws through the peritoneal capillaries, protein held
+// back, is pulled by that gap; where the ascites is nearly as rich as plasma (congested, uncapillarized sinusoids: Budd-Chiari, an IVC web,
+// the heart, SOS) the pull is weak and the draw leaves with its protein, by the lymphatics. So the hold-back falls in proportion from
+// `oncoFull` of plasma's albumin to none at `oncoNone`, where the plasma's pull no longer beats the peritoneal capillaries' own pressure
+// (oncoNone a model choice: no source gives it; it keeps a congested liver's SAAG near its untreated value on diuretics, as Runyon's
+// accuracy needs). With it fixed, diuretics concentrated a posthepatic ascites until its albumin nearly met plasma's and
+// the SAAG fell under 1.1 (IVC web 1.0, Budd-Chiari 1.09; thread "Restore SAAG in posthepatic presets", 6 Dec 2026), where diuresis raises
+// ascitic protein (Hoefs, Hepatology 1981) but the SAAG still reads portal hypertension (AASLD 2021 Table 4: about 97 % accurate). Cirrhosis,
+// whose gap is past oncoFull, is unchanged. Only the protein moves: the volume drawn is the kidney's, as before.
+const PROT = { sigHep0: 0.15, sigHepCirr: 0.45, sigGlob: 0.1, sigGut: 0.9, psHep: 0.8, psGut: 0.3, gutBase: 1, hepWeep: 0.25, sigPerit: 0.3, oncoFull: 0.75, oncoNone: 0.25 };
+/** How much the peritoneum concentrates the inflow's protein at a steady volume: C / C_in, with an inflow q (mL/min) of albumin `rho` of plasma's
+ *  and the diuretic draw `water`. The hold-back σ is PROT.sigPerit while the plasma-ascites gap (1 − u, u = C/plasma) is at least g1 = oncoFull,
+ *  none at or below g0 = oncoNone, and sigPerit·(1 − u − g0)/(g1 − g0) between, so the steady u solves u·(1 − b·(1 − g0 − u)) = rho,
+ *  b = sigPerit·water/((g1 − g0)·q): its one positive root (rationalized, so b = 0 gives rho). Solved for the steady state, not read from the fluid's lagging protein: read lagged, the one-day step
+ *  overshot and flipped day by day where the draw was several times the inflow (review, 6 Dec 2026). At most 4× (q − σ·water ≥ q/4, as before). */
+const concAt = (q, water, rho) => {
+  // (No inflow: the draw concentrates what is there until the gap closes to oncoNone, at most 4×. It went to 4× whatever the gap, so a relieved
+  // block or a TIPS left on diuretics took the ascitic albumin to 0.95 of plasma's, a SAAG of 0.2: review, 6 Dec 2026.)
+  if (!(q > 0)) return Math.max(1, Math.min(4, (1 - PROT.oncoNone) / rho));
+  const full = q / Math.max(q - PROT.sigPerit * water, 0.25 * q), g0 = PROT.oncoNone, g1 = PROT.oncoFull;
+  if (1 - rho * full >= g1) return full;
+  if (1 - rho <= g0) return 1;
+  const b = PROT.sigPerit * water / ((g1 - g0) * q), c = 1 - b * (1 - g0), u = 2 * rho / (c + Math.sqrt(c * c + 4 * b * rho));
+  return Math.min(u / rho, 4);
+};
 /** Filtrate-to-plasma ratio across a membrane at steady state: (1 − σ) / (1 − σ·e^(−Pe)), Pe = Jv(1 − σ)/PS. */
 const sieve = (sig, jv, ps) => (1 - sig) / (1 - sig * Math.exp(-Math.max(0, jv) * (1 - sig) / ps));
 
@@ -2036,12 +2061,13 @@ export class Engine {
    * Peritoneal protein balance over dtMin minutes. Overflow lymph brings protein in; the peritoneal
    * lymphatics take fluid back whole (no change in concentration), while diuretic-driven reabsorption takes
    * mostly water. At a steady volume that settles at C = C_in · inflow / (inflow − σ·water); the fluid
-   * relaxes toward it as fast as it turns over (stable on the one-day clock too).
+   * relaxes toward it as fast as it turns over (stable on the one-day clock too). σ is PROT.sigPerit where the plasma-ascites albumin gap is wide,
+   * less in proportion as it narrows below PROT.oncoFull (PROT's note, concAt), so protein-rich ascites is not concentrated past what the gap can hold.
    */
   ascitesProtein(st, dtMin) {
     const s = this.slow, V = s.ascites, { excess: q, water, prot } = st;
     if (V + q * dtMin < 1) { s.ascAlb = s.ascGlob = null; return; }
-    const conc = q > 0 ? q / Math.max(q - PROT.sigPerit * water, 0.25 * q) : 1 / 0.25;
+    const conc = concAt(q, water, prot.inAlb / prot.alb);
     const k = V < 1 ? 1 : Math.min(1, ((q + st.bulk + water) * dtMin) / V);
     const relax = (c, cin, cap) => { const t = Math.min(cap, cin * conc); return c == null ? t : c + (t - c) * k; };
     s.ascAlb = relax(s.ascAlb, prot.inAlb, 0.95 * prot.alb);
