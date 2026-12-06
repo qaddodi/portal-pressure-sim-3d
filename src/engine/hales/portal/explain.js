@@ -154,11 +154,10 @@ export function explain(eng, metricId) {
   }
   const live = isLive(eng), hv = healthyOf(live);
   const snap = eng.snapshot();
-  const scratch = new Engine({ params: snap.params });
+  const scratch = new Engine({ params: snap.params, constants: eng.constantsPatch });
   const at = (mutate) => {
     scratch.restore(snap);
     scratch.bleed.active = false; // attribution in quasi-steady state
-    scratch.slow.ascHold = 0;     // (and without the kidney's lagged holding of ascites after a fall in pressure: ASC_HOLD)
     scratch.params.catheter = { vein: null, wedged: false };
     if (mutate) mutate(scratch);
     scratch.settleQuick(); scratch.settleQuick();

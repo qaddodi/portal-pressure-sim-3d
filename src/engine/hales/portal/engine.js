@@ -17,6 +17,8 @@ import { LYMPH, tissueP, gutTissueP, sinusoidPull, hepLymphOf } from './lymph.js
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
+import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused } from './kidney.js';
+import { ALB, albuminStep } from './albumin.js';
 
 const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
@@ -207,12 +209,9 @@ const CARRY_S = 0.033;
 // (which counts the store) read nothing wrong. A history's daily live look paused the beat once a day: the right atrium of a portal vein
 // thrombosis climbed from 2.7 to 11 mmHg in two months, with the ascites it pushed out (Mohammad, 26 Nov 2026; test/beat-pause.mjs).
 const BEAT_GAP_S = 0.5;
-// Albumin given (an infusion, or with a large tap) raises the serum albumin, and the rise wears off as the albumin is catabolized: a half-life of about
-// 19 days (Peters, All About Albumin, 1996), so an e-folding of 27 days on the disease clock (slow.albGiven, the g/dL still on; giveAlbumin). It was
-// permanent: each 5 L tap's 0.3 g/dL stayed for good, so three taps raised a refractory patient's albumin from 2.2 to about 2.8 and every refill came
-// back smaller (4.2, 3.6, 2.4 L; Mohammad, 26 Nov 2026). A change to the albumin from outside (a slider, a course's setting) is the new level: nothing
-// given is left to wear off.
-const ALB_GIVEN = { tauDays: 27 };
+// Albumin given (an infusion, with a large tap) is grams added to the plasma (albumin.js), and it wears off as the albumin is catabolized there: the
+// pool's fractional catabolism gives the half-life of about 19 days (Peters, All About Albumin, 1996). It replaces the g/dL rule that wore off on its
+// own clock (ALB_GIVEN, 26 Nov 2026), retired with the kidney's landing.
 // Anticoagulation does not dissolve a clot: it lets the body's own fibrinolysis clear what is still fresh (and stops a clot extending, which the engine does not
 // model: no clot here grows by itself). A clot organizes (fibroblasts and collagen grow into it over weeks), and an organized clot is a scar that neither
 // heparin nor warfarin removes (Orloff 2000, Budd-Chiari: "There is no evidence that the use of either heparin or warfarin produces dissolution of established
@@ -308,8 +307,7 @@ export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5
 // portal pressure alone. So after a TIPS the platelets rise only modestly over months, and the heart rate and cardiac output do not drop
 // to a healthy patient's within weeks (they did: 70 to 56 beats/min and 6.7 to 5.1 L/min in 60 days in ten-years). The fall's time
 // constant is `base + advanced * extra`. These are model choices with no source figure, tuned to relax plausibly. Only the tone is
-// held: the plasma volume (slow.volExtra) still follows the pressure at the base pace, because holding it too would keep the flow
-// through a TIPS stent above the 190 cm/s that the TIPS Doppler talk calls a working stent (tests/tips-doppler.test.js).
+// held here: the plasma volume is the kidney's (kidney.js), which keeps or lets go of sodium on its own lagged drive.
 // Partial splenic artery embolization infarcts a share of the spleen's tissue (about 50 to 70 % of its volume is the usual aim) and the dead tissue is absorbed over weeks:
 // the length shrinks by the cube root of what is left and the platelets, which the spleen was pooling, climb with it (play-test, 16 Nov 2026: "embolization does not
 // change the spleen"). It moves on the disease clock like every other change of an organ's size, so it shows in a time-lapse, not in the first minute at the bedside.
@@ -331,70 +329,25 @@ export const RELAX = { spleenBase: 45, spleenExtra: 165, toneBase: 30, toneExtra
 // as the first liters spread over it (`bulkL` per mL), and more as the belly's pressure rises (`kIap` per mmHg above rest), which drives
 // that uptake. With diuretics the kidneys draw more back (`water`, up to `waterMax`). Tense ascites settles where the take-back meets
 // the overflow.
-const PERIT = { bulk: 0.6, bulkL: 1 / 2000, kIap: 0.16, waterMax: 0.9, waterL: 1 / 1500 };
-// The kidney keeps holding salt and water for weeks after the pressure behind it has fallen (a TIPS, a cured cause, an albumin course):
-// the renin, aldosterone and noradrenaline of a decompensated patient fall over one to three months, and natriuresis follows them. The belly
-// is refilled at that held rate while the peritoneum takes the fluid back, so the ascites clears gradually, not within a day. Quiroga 1995
-// (Hepatology 21:986, PMID 7705810): of patients with tense ascites before TIPS, 56 % had mild or none at 1 month and 66 % at 3 to 6 months;
-// sodium excretion rose and renin and aldosterone fell, and diuretic and paracentesis needs fell but did not end. `ASC_HOLD.tauDays` is the
-// time constant, in days of the disease clock, of the FALL of that held overflow (slow.ascHold, in mL/min, like `excess`); a rise is at once,
-// so the steady state, the pressures and every other number are as they were. A model choice tuned to those figures.
-export const ASC_HOLD = { tauDays: 45, meanS: 20, band: 0.1, smoothDays: 3 };
-// (smoothDays: the overflow the disease clock reads is a snapshot of the settled pressures, and those depend a little on what the live steps did
-// before (the baroreflex and the venous reservoirs end each settle in a slightly different place), so day to day the overflow wanders by about 0.4 mL/min.
-// The held overflow ratcheted to the highest of those readings and kept it for 45 days, which after a tap refilled the belly past its old volume (4.4 L
-// before the tap, 6.7 L three days later). It now follows the overflow smoothed over `smoothDays` days, and `band` (mL/min) is the wander left over.)
-// The belly's refill is limited by the salt the body can retain, not by how fast lymph overflows (Mohammad's OK, 26 Nov 2026). Fluid cannot enter the
-// belly faster than the kidney lets salt and water in: "fluid loss and weight change are directly related to sodium balance" (Runyon, AASLD 2009,
-// Hepatology 49:2087, PMID 19475696), so the most it can gain is the sodium kept, (intake - urinary - non-urinary losses) / plasma sodium. Intake
-// 88 mmol/day is the 2 g sodium diet (AASLD; the ICA criteria ask for under 90 mmol/day, EASL 2010 J Hepatol 53:397 Table 3). Non-urinary losses are
-// `naLoss` 10 mmol/day: "total nonurinary sodium excretion is less than 10 mmol/day in afebrile patients with cirrhosis without diarrhea", which is why
-// the AASLD target is a urinary sodium over 78 (= 88 - 10) mmol/day (fact-check, 26 Nov 2026: the first version left them out and filled 17 % too fast).
-// Urinary sodium of 20 mmol/day is the cut-off of the recurrent tense ascites patients of Bruno 1992 (BMJ 304:1655, PMID 1633517; a measured
-// inclusion threshold, not a mean), the refractory patient (EASL 2010 stops diuretics below 30 mmol/day on them). So (88 - 20 - 10) / 140, about
-// 0.41 L a day: a 5 L tap back in about twelve days, inside the ICA's "reappearance of grade 2 or 3 ascites within 4 weeks"; two to three large taps a
-// month, the usual TIPS trigger, is the same 0.3 to 0.5 L a day. The first litre or so comes back faster, from the tissue around the belly
-// (Shear 1970, NEJM 282:1391, PMID 4910836: the largest absorption was 930 mL/24 h, and after a tap the fluid re-formed at up to 3.5 times that,
-// mostly a shift of fluid from outside the belly, at a falling rate for three to four days): `fastRate` mL/min more, falling to nothing over `fastL`
-// mL of fluid. The urinary sodium and the size of the fast share are model choices; no source gives a refill rate in mL/day.
-export const ASC_FILL = { naIn: 88, naOut: 20, naLoss: 10, naPlasma: 140, fastRate: 1.6, fastL: 1000 };
-/** The fluid the sodium balance lets the body keep, mL/day, with `naOut` mmol/day in the urine: (intake - urine - non-urinary losses) / plasma sodium, none when the kidney excretes the rest. */
-export const sodiumFillPerDay = (naOut = ASC_FILL.naOut) => Math.max(0, ASC_FILL.naIn - naOut - ASC_FILL.naLoss) / ASC_FILL.naPlasma * 1000;
-/** The most the belly can fill (mL/min) with `V` mL of fluid in it: the sodium the body retains, and a fast share while it is nearly empty. */
-export const ascitesFillMax = (V) => sodiumFillPerDay() / 1440 + ASC_FILL.fastRate * Math.max(0, 1 - V / ASC_FILL.fastL);
-// (band: mL/min the overflow must fall below the held one before any is held, so the shown means and the instant's beat, which differ by a hair from the settled ones, hold nothing at rest. meanS: seconds over which the live overflow is averaged before it is compared with the held one, so a beat's swing in it does not read as a hold.)
+// ceil (mL/min, with the kidney): the peritoneum takes back no more than Shear 1970 measured at most, 930 mL in 24 h (NEJM 282:1391, PMID 4910836:
+// the largest absorption in patients with ascites); the take-back saturates toward it (ceil·tanh(raw/ceil)). Without it the take-back ran 1.7 L/day at
+// 3 L and 4.0 at 9 L, and with the kidney's books closed a TIPS emptied the belly in a week (kidney spike, 6 Dec 2026). Exported for the joint fit.
+// Diuretics act on the kidney (kidney.js), not on the peritoneum: the peritoneum's own diuretic draw (PERIT.water, up to 0.9 mL/min) is retired with
+// the kidney's landing (6 Dec 2026), as are the fixed urinary sodium that capped the refill (ASC_FILL) and the 45-day hold of the overflow (ASC_HOLD,
+// now the kidney's lagged drive, KID.tauH). The belly fills by the Starling balance; the water and sodium it takes come out of the plasma and the
+// interstitium (kidney.js kidneyDay), and the kidney decides how much the body keeps.
+/** The most a day's sub-step of the belly may move, mL (slowStep: a numerical device, not a ceiling on the fill). */
+export const ASC_SUB_ML = 250;
+// (Refit with the lymph layer, 6 Dec 2026: bulk 0.6 to 0.3 and kIap 0.16 to 0.24, fitted with the lymph constants under Shear 1970's ceiling; spikes/ascites.)
+export const PERIT = { bulk: 0.3, bulkL: 1 / 2000, kIap: 0.24, ceil: 930 / 1440 };
 // Protein in lymph and ascites (Kedem–Katchalsky sieving per bed, then a peritoneal mass balance).
 // From the literature: the sinusoidal reflection coefficient for albumin, low in a fenestrated liver (lymph
 // about 85 % of plasma) and about 0.55 once cirrhosis capillarizes it (lymph about 52 %, PMID 1214504);
 // the gut capillary's, high (0.9). Tuned so the textbook taps come out: PS (diffusive leak, mL/min), the
 // gut's basal lymph, the share of hepatic lymph that weeps off the liver into the peritoneum, and how much
 // protein the diuretic-driven peritoneal reabsorption holds back.
-// sigPerit is that hold-back where the plasma-ascites oncotic gap is wide, as in cirrhosis (ascitic albumin about a quarter of plasma's, so
-// the gap is about 0.75 of plasma's albumin); it was tuned there. The water a diuretic draws through the peritoneal capillaries, protein held
-// back, is pulled by that gap; where the ascites is nearly as rich as plasma (congested, uncapillarized sinusoids: Budd-Chiari, an IVC web,
-// the heart, SOS) the pull is weak and the draw leaves with its protein, by the lymphatics. So the hold-back falls in proportion from
-// `oncoFull` of plasma's albumin to none at `oncoNone`, where the plasma's pull no longer beats the peritoneal capillaries' own pressure
-// (oncoNone a model choice: no source gives it; it keeps a congested liver's SAAG near its untreated value on diuretics, as Runyon's
-// accuracy needs). With it fixed, diuretics concentrated a posthepatic ascites until its albumin nearly met plasma's and
-// the SAAG fell under 1.1 (IVC web 1.0, Budd-Chiari 1.09; thread "Restore SAAG in posthepatic presets", 6 Dec 2026), where diuresis raises
-// ascitic protein (Hoefs, Hepatology 1981) but the SAAG still reads portal hypertension (AASLD 2021 Table 4: about 97 % accurate). Cirrhosis,
-// whose gap is past oncoFull, is unchanged. Only the protein moves: the volume drawn is the kidney's, as before.
-const PROT = { sigHep0: 0.15, sigHepCirr: 0.45, sigGlob: 0.1, sigGut: 0.9, psHep: 0.8, psGut: 0.3, gutBase: 1, hepWeep: 0.25, sigPerit: 0.3, oncoFull: 0.75, oncoNone: 0.25 };
-/** How much the peritoneum concentrates the inflow's protein at a steady volume: C / C_in, with an inflow q (mL/min) of albumin `rho` of plasma's
- *  and the diuretic draw `water`. The hold-back σ is PROT.sigPerit while the plasma-ascites gap (1 − u, u = C/plasma) is at least g1 = oncoFull,
- *  none at or below g0 = oncoNone, and sigPerit·(1 − u − g0)/(g1 − g0) between, so the steady u solves u·(1 − b·(1 − g0 − u)) = rho,
- *  b = sigPerit·water/((g1 − g0)·q): its one positive root (rationalized, so b = 0 gives rho). Solved for the steady state, not read from the fluid's lagging protein: read lagged, the one-day step
- *  overshot and flipped day by day where the draw was several times the inflow (review, 6 Dec 2026). At most 4× (q − σ·water ≥ q/4, as before). */
-const concAt = (q, water, rho) => {
-  // (No inflow: the draw concentrates what is there until the gap closes to oncoNone, at most 4×. It went to 4× whatever the gap, so a relieved
-  // block or a TIPS left on diuretics took the ascitic albumin to 0.95 of plasma's, a SAAG of 0.2: review, 6 Dec 2026.)
-  if (!(q > 0)) return Math.max(1, Math.min(4, (1 - PROT.oncoNone) / rho));
-  const full = q / Math.max(q - PROT.sigPerit * water, 0.25 * q), g0 = PROT.oncoNone, g1 = PROT.oncoFull;
-  if (1 - rho * full >= g1) return full;
-  if (1 - rho <= g0) return 1;
-  const b = PROT.sigPerit * water / ((g1 - g0) * q), c = 1 - b * (1 - g0), u = 2 * rho / (c + Math.sqrt(c * c + 4 * b * rho));
-  return Math.min(u / rho, 4);
-};
+// sigPerit: the peritoneal capillaries' reflection coefficient for albumin (albumin.js keeps the ascitic protein as grams and holds a copy).
+const PROT = { sigHep0: 0.15, sigHepCirr: 0.45, sigGlob: 0.1, sigGut: 0.9, psHep: 0.8, psGut: 0.3, gutBase: 1, hepWeep: 0.25, sigPerit: 0.3 };
 /** Filtrate-to-plasma ratio across a membrane at steady state: (1 − σ) / (1 − σ·e^(−Pe)), Pe = Jv(1 − σ)/PS. */
 const sieve = (sig, jv, ps) => (1 - sig) / (1 - sig * Math.exp(-Math.max(0, jv) * (1 - sig) / ps));
 
@@ -439,7 +392,7 @@ const uterusLevel = (weeks) => Math.pow(clamp(((weeks || 0) - 20) / 20, 0, 1), 1
 // never as the module's table, so the override reaches every read. To make another table tunable, add it here and route its reads the same
 // way. (Code review item 4, 6 Dec 2026: tests had varied REFLEX, CAUDATE and DRUGS by overwriting the shared tables, which every engine in
 // the process then read; the tables are frozen now, core/physiology.js deepFreeze.)
-export const TUNABLE = Object.freeze({ REFLEX, CAUDATE, DRUGS, ASC_HOLD });
+export const TUNABLE = Object.freeze({ REFLEX, CAUDATE, DRUGS, KID, ALB, PERIT });
 const MODULE_K = Object.freeze({ ...TUNABLE });
 function constantsOf(patch) {
   if (patch == null) return MODULE_K;
@@ -624,7 +577,7 @@ export class Engine {
     this.day = 0;
     this.daysS = 0;
     this.rng = makeRng(seed);
-    this.baro = 1; this.MAPf = 93; this.habr = 1;
+    this.baro = 1; this.baroMap = 1; this.MAPf = 93; this.habr = 1;
     // Display filters start over from the new state (a non-finite run must not leak into the next patient).
     this.Pf = this.Qf = this.extf = null; this.iapf = undefined; this._held = null; this.COf = this.pvQm = this.pvVm = undefined; this.vitM = null; this.qpm = null; this.gapQ = null;
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;
@@ -638,12 +591,9 @@ export class Engine {
       drugD: {},   // (each fading drug's tolerance, 0 none to 1 full: drugCourse)
       spleen: 11,
       splTone: 1,
-      volExtra: 0,
       marrow: 1,   // (the share of the healthy red cell mass the marrow keeps, see RED)
       lymphCap: LYMPH.base,
       ascites: 0,
-      ascHold: 0,   // (the lymph overflow the kidney's salt and water holding still sustains after the pressure fell, mL/min: ASC_HOLD)
-      ascExS: null,   // (the overflow smoothed over ASC_HOLD.smoothDays, mL/min; null until the first day step)
       ascAlb: null, ascGlob: null,   // ascitic albumin and globulin, g/dL (null: no fluid yet)
       caudate: 1,   // (the caudate lobe's volume, times its own: CAUDATE)
       clotFresh: {}, clotSeen: {},   // (each clot's still-fresh share and the clot as the last day step left it, occlusion 0 to 1: CLOT_LYSIS, clotStep)
@@ -651,9 +601,8 @@ export class Engine {
     // ref: the patient's own blood volume (the reflexes measure a loss against it), inf0: infused when it was set,
     // shift: blood the venous reservoir has moved into the circulation (counted out of bloodVolume, which is the
     // whole volume).
-    // refill: plasma the tissues moved in since (out, below zero), held: volume taken that the tissues do not give back (a
-    // paracentesis's circulatory dysfunction is underfilling, not a loss to refill).
-    this.blood = { rbc: BLOOD_BASE * HCT_BASE, lost: 0, infused: 0, ref: BLOOD_BASE, inf0: 0, shift: 0, refill: 0, held: 0, own: BLOOD_BASE * HCT_BASE };
+    // refill: plasma the tissues moved in since (out, below zero). (A paracentesis's underfilling is the kidney's, kidney.js: no held volume here.)
+    this.blood = { rbc: BLOOD_BASE * HCT_BASE, lost: 0, infused: 0, ref: BLOOD_BASE, inf0: 0, shift: 0, refill: 0, own: BLOOD_BASE * HCT_BASE };
     this.bleed = { active: false, site: null, G: 0, clot: 0, total: 0 };
     this.infusions = [];
     this.valsalva = { until: -1, start: -1 };
@@ -697,8 +646,8 @@ export class Engine {
     this.params = structuredClone(p);
     // (One beta-blocker at a time, whatever path the params came by: scenario.js oneBetaBlocker. A switch the engine turned off is posted back like any param it changes.)
     if (oneBetaBlocker(this.params, prev)) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
-    // (The albumin follows the disease unless set by hand: scenario.js followAlbumin; what an infusion still adds rides on the disease's own.)
-    if (prev && !this.params.albuminSet) { const given = this.slow?.albGiven || 0; followAlbumin(this.params, prev, given); if (!this.params.albuminSet && this.slow) this.slow.albAt = this.params.albumin; }
+    // (The albumin follows the disease unless set by hand: scenario.js followAlbumin. Albumin given is grams in the kidney's pools: albumin.js.)
+    if (prev && !this.params.albuminSet) { followAlbumin(this.params, prev); if (!this.params.albuminSet && this.slow) this.slow.albAt = this.params.albumin; }
     this._ease = null; this._open = null;
     if (prev.seed !== p.seed) this.rng = makeRng(p.seed);
     // Glue stops a fundal bleed as it goes in, as a band stops an esophageal one (band()): cyanoacrylate polymerizes within seconds and the varix is cast (Baveno VIII 5.40; owner, 2 Dec 2026).
@@ -801,9 +750,11 @@ export class Engine {
     // (A preset's extra volume, a failing heart's salt and water, is the patient's own: the tissues do not refill it away over its days.)
     if (pr.volume) this.addVolume(pr.volume, 0.35, true);
     this.settle();
+    // The kidney keeps the books from the patient's first day: the years of disease a preset runs are where the plasma expansion, the ascites and the
+    // albumin pools come from (kidney.js), not targets set on the way.
+    kidneyStart(this);
     const n = days ?? pr.days;
-    this._presetRun = true;   // (the years a preset has run are its own: the kidney's holding of ascites, ASC_HOLD, begins when it is done)
-    try { if (n > 0) yield* this.advanceDaySteps(n, { noRupture: true, silent: true }); } finally { this._presetRun = false; }
+    if (n > 0) yield* this.advanceDaySteps(n, { noRupture: true, silent: true });
     // What the patient has now, after the years of disease (a pregnancy): set once the disease clock has run.
     if (pr.now) Object.assign(params, deepMerge(params, pr.now));
     // (Years of disease: the anemia of liver disease is complete, and the red cell mass sits at the marrow's set point.)
@@ -814,8 +765,6 @@ export class Engine {
     // (e.g. closing a shunt) shows the intervention, not leftover relaxation.
     this.settle();
     this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.raFill();
-    // (A preset is a patient at rest: the kidney holds back no more than the pressure makes now, so its ascites is as the preset left it, and only a change made from here is lagged: ASC_HOLD.)
-    this.slow.ascHold = 0; this._exM = null; this.slow.ascHold = this.overflowAtBalance(); this.slow.ascExS = this.slow.ascHold;
     this.restartClock();
     this.eventLog = [];
     this.newEvents = [];
@@ -906,7 +855,7 @@ export class Engine {
     for (let i = 0; i < this.N; i++) s += this.V[i] - this.Vbase[i];
     // (The lungs' and the ventricle's share of the beat, lvStep: blood out of the nodes, a few mL either way.)
     if (this.lv) s += this.lv.vp + this.lv.vv;
-    return BLOOD_BASE + s - (this.blood.shift || 0);
+    return BLOOD_BASE + s - (this.blood.shift || 0) + (this.blood.pool || 0);   // (SPIKE kidney.js: the splanchnic pool's blood, fork G)
   }
   viscosity() { return clamp(1 + 1.6 * (this.hctEq() - HCT_BASE), 0.5, 1.6); }
   marrow() { return this.slow.marrow ?? 1; }
@@ -917,9 +866,9 @@ export class Engine {
   }
   /** The red cell mass the marrow restores (blood.own, in rbc's units): the healthy one, with the red cells of the body's own volume
    *  added since (addVolume's silent plasma: the chronic plasma expansion, a pregnancy, a preset's retained volume). */
-  ownRbc() { return this.blood.own ?? BLOOD_BASE * HCT_BASE + ((this.slow.volExtra || 0) + (this.blood.preg || 0)) * HCT_BASE * 0.7; }
+  ownRbc() { return this.blood.own ?? BLOOD_BASE * HCT_BASE + (this.blood.preg || 0) * HCT_BASE * 0.7; }
   /** The volume the tissues refill toward (mL, as bloodVolume counts it). */
-  refillTarget() { return (this.blood.ref ?? BLOOD_BASE) - (this.blood.held || 0); }
+  refillTarget() { return this.blood.ref ?? BLOOD_BASE; }
   /** Hemoglobin (g/dL) once the plasma has refilled (or the extra left) at the red cells there are now: where the reading is heading. */
   hbSettled() {
     const u = this.pregnancyPlasma();
@@ -930,8 +879,11 @@ export class Engine {
     const def = this.refillTarget() - this.bloodVolume();
     if (!(Math.abs(def) > 0.05) || !(sec > 0)) return;
     const mv = def * (1 - Math.exp(-sec / RED.refillTau));
+    const v0 = this.slow.kid ? this.bloodVolume() : 0;
     for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, mv / 2);
     this.blood.refill = (this.blood.refill || 0) + mv;
+    // (The plasma that refills comes out of the interstitium (kidney.js), not from nowhere: +909 mL within a day of a 1 L bleed before this.)
+    if (this.slow.kid) kidneyTransfer(this, this.bloodVolume() - v0);
   }
 
   heartState() {
@@ -1476,7 +1428,7 @@ export class Engine {
     // Blood accounting
     // (In rbc's units, RED: whole blood leaves at the healthy-marrow hematocrit, and a unit's cells count over the marrow's share.)
     const hct = this.hctEq();
-    if (qb > 0) { this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; }
+    if (qb > 0) { this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; if (this.slow.kid) kidneyBleed(this, qb * dt, qb * dt * (1 - hct)); }
     for (const f of this.infusions) {
       const v = f.dv;   // (the amount the vessels took above, net[UP])
       delete f.dv;
@@ -1484,6 +1436,7 @@ export class Engine {
       f.remaining -= v;
       this.blood.rbc += v * f.hct / this.marrow();
       this.blood.infused += v;
+      if (this.slow.kid) kidneyInfused(this, f, v);   // (what ran in is booked as fluid given, with its albumin)
     }
     if (sources) this.infusions = this.infusions.filter((f) => f.remaining > 1e-6);
 
@@ -1704,8 +1657,11 @@ export class Engine {
     // (and the belly's pressure over intra-abdominal hypertension, REFLEX.iap: the standing pressure only, not a breath's or a strain's)
     const iah = this.K.REFLEX.iap * clamp((this._iapStillDev ?? 0) + 5 - this.K.REFLEX.iapFrom, 0, this.K.REFLEX.iapCap);
     // (`_baroHeld`, a check's hook: the drive held where it is, to measure what the reflex takes back, test/reflex-cirrhosis.mjs.)
-    const bt = this._baroHeld ?? clamp(1 + 4 * (mapSet - this.MAPf) / mapSet + iah, 0.5, 2.5);
-    this.baro += (bt - this.baro) * Math.min(0.25, dt / (15 + dt));
+    const btMap = this._baroHeld ?? clamp(1 + 4 * (mapSet - this.MAPf) / mapSet, 0.5, 2.5), bt = this._baroHeld ?? clamp(1 + 4 * (mapSet - this.MAPf) / mapSet + iah, 0.5, 2.5);
+    const aBaro = Math.min(0.25, dt / (15 + dt));
+    this.baro += (bt - this.baro) * aBaro;
+    // (`baroMap`: the same drive without the belly's own term (iah). The kidney reads this one: the belly reaches it once, through the renal perfusion pressure, kidney.js.)
+    this.baroMap += (btMap - this.baroMap) * aBaro;
     // The buffer response answers the portal inflow averaged over several breaths (two 5 s stages, qpm), not each instant's: the liver's
     // inlet flow swings by about half its mean with every beat and breath, and a deficit read beat by beat (and floored at zero, as a
     // surplus does not constrict) dilated the artery on the ripple alone, with the mean portal flow normal (healthy with the heartbeat
@@ -1736,7 +1692,9 @@ export class Engine {
     const want = PREGNANCY.stressed * pregnancyLevel(this.params.gestation), now = this.blood.preg || 0;
     if (want === now) return;
     const dv = Math.abs(want - now) < 0.01 ? want - now : (want - now) * Math.min(1, dt / PREGNANCY.tau);
+    const v0 = this.slow.kid ? this.bloodVolume() : 0;
     this.addVolume(dv, HCT_BASE * 0.7, true);
+    if (this.slow.kid) kidneyTransfer(this, this.bloodVolume() - v0);   // (the plasma a pregnancy adds is the interstitium's: a transfer)
     this.blood.preg = now + dv;
   }
 
@@ -1762,7 +1720,6 @@ export class Engine {
     this.plasmaRefill(dt);
     // Ascites (mL/min → per dt)
     const as = this.starling();
-    this._exM = this._exM == null ? as.excess : this._exM + (as.excess - this._exM) * Math.min(1, dt / this.K.ASC_HOLD.meanS);   // (the overflow the held one is judged against)
     this.ascitesProtein(as, dt / 60);
     this.slow.ascites = Math.max(0, this.slow.ascites + (as.net * dt) / 60);
     // Bleeding / clot
@@ -1890,7 +1847,7 @@ export class Engine {
     c.left = CARRY_S;
     // (The venous reservoir and a pregnancy moved blood in the copy: those volumes come across with the rest, their accounts here.)
     for (const k of ['shift', 'preg', 'ref', 'rbc', 'own']) if (h.blood[k] !== undefined) this.blood[k] = h.blood[k];
-    for (const k of ['baro', 'habr', 'MAPf', 'COf', 'pvQm', 'pvVm']) this[k] = h[k];
+    for (const k of ['baro', 'baroMap', 'habr', 'MAPf', 'COf', 'pvQm', 'pvVm']) this[k] = h[k];
     this.qpm = h.qpm && [...h.qpm];
     if (this.Pf) this.Pf.set(h.Pf);
     if (this.Qf) this.Qf.set(h.Qf);
@@ -2068,9 +2025,7 @@ export class Engine {
     const x = Math.max(clamp((ppg - 6) / 14, 0, 1), clamp((shuntShareOf(this.Q, this.ei, p, SHARE_E).share - HYPERDYNAMIC.shareFrom) / (1 - HYPERDYNAMIC.shareFrom), 0, 1));
     const toneT = 1 - 0.45 * x;
     s.splTone += (toneT - s.splTone) * (toneT > s.splTone ? lag(days, RELAX.toneBase + RELAX.toneExtra * advanced) : lag(days, RELAX.toneBase));
-    const volT = 700 * x;
-    const dv = (volT - s.volExtra) * lag(days, RELAX.toneBase);
-    if (Math.abs(dv) > 0.01) { s.volExtra += dv; this.addVolume(dv, HCT_BASE * 0.7, true); }
+    // (The plasma expansion of the hyperdynamic circulation is the kidney's: the sodium it keeps on the vasodilation's drive, kidney.js. It was a target here, 700 mL × x.)
     // Red cells (RED): the anemia of liver disease follows the disease, and the red cell mass follows the marrow's set point
     // (a loss made up over weeks, transfused cells cleared as they age); the plasma refills over the day.
     s.marrow = this.marrow() + (this.marrowTarget() - this.marrow()) * lag(days, RED.marrowDays);
@@ -2078,46 +2033,35 @@ export class Engine {
     if (b.rbc !== own) b.rbc += (own - b.rbc) * lag(days, own > b.rbc ? RED.upDays * (1 + p.cirrhosis) : RED.downDays);
     this.plasmaRefill(days * 86400);
     // The lymphatics remodel toward (but never fully match) the chronic demand, and level off at their most (LYMPH).
-    this._exM = null;   // (a day's step judges the held overflow against the settled one)
     const st = this.starling();
     const capT = Math.min(LYMPH.max, LYMPH.base + LYMPH.adaptFrac * Math.max(0, st.made - LYMPH.base));
     s.lymphCap += (capT - s.lymphCap) * lag(days, 1 / LYMPH.adapt);
-    this.ascitesProtein(st, 1440 * days);
-    {
-      // (the overflow, smoothed over ASC_HOLD.smoothDays, then the held one: up at once with it, down with the kidney's time constant; both by the exact exponential)
-      // (What the kidney is charged on is the overflow the vessels' pressures make with the belly where it balances against the peritoneum's own take-back
-      // (overflowAtBalance), not at the volume it holds today. A tap empties the belly, its pressure comes off the liver and the gut and the overflow
-      // surges; a diuretic drains it and the overflow rises as the belly's brake comes off. Neither is a pressure the kidney answers, and read at the
-      // balance volume neither is there. The hold charged on the tap's surge (2.4 mL/min against a settled 1.7, fact-check 26 Nov 2026) and refilled the
-      // belly 1 to 1.3 L past its volume before the tap; gated instead (no rise while the belly filled), the smoothed overflow became a running minimum in
-      // a patient tapped every two weeks, the hold fell to a third of the overflow, and a TIPS then cleared tense ascites in a week, against Quiroga
-      // 1995's one to three months (independent review, 5 Dec 2026). No gate now: the balance volume's overflow carries neither error.)
-      const ex = this.overflowAtBalance();
-      const sm = s.ascExS == null ? ex : s.ascExS + (ex - s.ascExS) * (lag(days, this.K.ASC_HOLD.smoothDays));
-      s.ascExS = sm;
-      const h = s.ascHold ?? 0;
-      s.ascHold = sm >= h ? sm : sm + (h - sm) * Math.exp(-days / this.K.ASC_HOLD.tauDays);
-    }
     // A day's step can carry the fluid past the volume where it balances (the net turns with the volume and the belly's
     // pressure: drained by diuretics, refilled when nearly empty), and the next step back past it, so the volume would
     // swing every day. A step that crosses the balance is taken implicitly instead (the volume whose own net, over the
     // day, leads back to where it started), which settles without swinging.
-    const a0 = s.ascites, iap0 = this.iap ?? 5, ia0 = iapFromAscites(a0), dt = 1440 * days;
-    const netAt = (a) => { s.ascites = a; this.iap = iap0 + iapFromAscites(a) - ia0; return this.starling().net; };
-    // (Also taken implicitly when the net changes by a tenth of the step's own change on the way, as in the fast first litre of a refill (ASC_FILL),
-    // where the net at the start would otherwise fill the belly for the whole day.)
-    const a1 = clamp(a0 + st.net * dt, 0, 18000);
-    const n1 = a1 !== a0 ? netAt(a1) : st.net;
-    if (a1 !== a0 && (n1 * st.net < 0 || Math.abs(n1 - st.net) * dt > 0.1 * Math.abs(a1 - a0))) {
-      let lo = Math.min(a0, a1), hi = Math.max(a0, a1);
-      for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (m - a0 - netAt(m) * dt < 0) lo = m; else hi = m; }
-      s.ascites = (lo + hi) / 2;
-    } else s.ascites = a1;
-    this.iap = iap0;
-    // Albumin given wears off (ALB_GIVEN); a level set from outside since keeps nothing to wear off.
-    if (s.albGiven > 0) {
-      if (s.albAt !== p.albumin) s.albGiven = 0;
-      else { const off = s.albGiven * (lag(days, ALB_GIVEN.tauDays)); s.albGiven -= off; p.albumin -= off; s.albAt = p.albumin; if (off !== 0) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1; }
+    // (The fluid the belly takes comes out of the plasma and interstitium (kidneyDay), and the vessels' pressures that drive the overflow fall with it.
+    // With the fixed salt ceiling retired (ASC_FILL), a day whose overflow is large is taken in sub-steps of at most ASC_SUB_ML each, the vessels
+    // relaxed between them, so the belly cannot take a day's overflow from a plasma that would have stopped giving it within hours (a Budd-Chiari
+    // patient's first day took 7.5 L at once and emptied the circulation). A numerical device: a quiet day is one step, as before.)
+    const nSub = Math.min(48, Math.max(1, Math.ceil(Math.abs(st.net) * 1440 * days / ASC_SUB_ML)));
+    for (let j = 0; j < nSub; j++) {
+      const sj = j === 0 ? st : this.starling(), dd = days / nSub;
+      this.ascitesProtein(sj, 1440 * dd);
+      const a0 = s.ascites, iap0 = this.iap ?? 5, ia0 = iapFromAscites(a0), dt = 1440 * dd;
+      const netAt = (a) => { s.ascites = a; this.iap = iap0 + iapFromAscites(a) - ia0; return this.starling().net; };
+      // (Also taken implicitly when the net changes by a tenth of the step's own change on the way, as in the fast first litre of a refill, where the
+      // net at the start would otherwise fill the belly for the whole day.)
+      const a1 = clamp(a0 + sj.net * dt, 0, 18000);
+      const n1 = a1 !== a0 ? netAt(a1) : sj.net;
+      if (a1 !== a0 && (n1 * sj.net < 0 || Math.abs(n1 - sj.net) * dt > 0.1 * Math.abs(a1 - a0))) {
+        let lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+        for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (m - a0 - netAt(m) * dt < 0) lo = m; else hi = m; }
+        s.ascites = (lo + hi) / 2;
+      } else s.ascites = a1;
+      this.iap = iap0;
+      kidneyEnsure(this); kidneyDay(this, dd);   // (the sodium, water and albumin books: what the belly took comes out of the plasma and interstitium, the kidney keeps or excretes)
+      if (j < nSub - 1) this.settleQuick();
     }
     this.clotStep(days);
   }
@@ -2216,17 +2160,18 @@ export class Engine {
     const pT = tissueP(iap);
     // Formation (LYMPH): the liver's from the sinusoids' net filtration pressure, never below its healthy rate; the gut's beyond its basal lymph.
     const pull = sinusoidPull(p.albumin, sigH), splOf = (t) => LYMPH.kfSpl * Math.max(0, (P[this.ni.INT] - t - LYMPH.splOffset) - 0.9 * (pic - 10));
-    const hep = hepLymphOf(pMid - pT, pull), spl = splOf(gutTissueP(iap));
+    const hep = hepLymphOf(pMid - pT, pull, shut), spl = splOf(gutTissueP(iap));
     const cap = this.slow.lymphCap, made = hep + spl, carried = Math.min(made, cap);
     const excess = made - carried;
     const V = this.slow.ascites;
-    const bulk = V > 0 ? Math.min(PERIT.bulk, V * PERIT.bulkL) + PERIT.kIap * (iapFromAscites(V) - 5) : 0;
-    const water = p.diuretics && V > 0 ? Math.min(PERIT.waterMax, V * PERIT.waterL) : 0;
-    const reabs = bulk + water;
-    // What the kidney still holds back: the overflow the pressure made a while ago, less what it makes now (ASC_HOLD).
-    const extra = this._presetRun ? 0 : Math.max(0, (this.slow.ascHold ?? 0) - this.K.ASC_HOLD.band - (this._exM ?? excess)), held = extra;
-    const fill = excess + extra - reabs, fillMax = ascitesFillMax(V);
-    const net = Math.min(fill, fillMax), saltBound = fill > fillMax;   // (a belly fills no faster than the salt the body keeps allows: ASC_FILL)
+    // The peritoneum's take-back (lymphatics and capillaries), saturating at Shear's ceiling (PERIT.ceil). Diuretics act on the kidney (kidney.js), and
+    // the kidney decides how much of what the belly forms the body can spare, so the belly fills by the Starling balance alone.
+    const PT = this.K.PERIT, bulkRaw = V > 0 ? Math.min(PT.bulk, V * PT.bulkL) + PT.kIap * (iapFromAscites(V) - 5) : 0;
+    const bulk = bulkRaw > 0 ? PT.ceil * Math.tanh(bulkRaw / PT.ceil) : bulkRaw;
+    const reabs = bulk, net = excess - reabs;
+    // (Kept for the readers of the fluid card (fingerprint.js, the app): the peritoneal diuretic draw, the kidney's held overflow and the salt cap are
+    // retired with the kidney's landing, so they read none.)
+    const water = 0, extra = 0, held = 0, saltBound = false;
     // Protein: what crosses each bed (sieving by the wall's reflection coefficient, more complete the faster
     // the filtration), then the overflow's mix of liver and gut lymph.
     const alb = p.albumin, glob = 3 + 0.8 * s;          // plasma, g/dL (globulins rise in cirrhosis)
@@ -2241,43 +2186,15 @@ export class Engine {
     return { hep, spl, made, carried, cap, net, excess, saltBound, held, extra, bulk, water, prot, ascAlb, ascTP, saag: alb - ascAlb, highProtein: ascTP >= 2.5 };
   }
 
-  /** The lymph overflow (mL/min) the vessels' pressures of this moment make with the belly at the volume where it balances: where the overflow meets what
-   *  the peritoneum takes back by itself (a diuretic's extra take-back and the kidney's held overflow, ASC_HOLD, left out, so that neither moves it).
-   *  The belly's pressure is changed with the volume as the day step changes it; the vessels' pressures are this moment's. 0 to 18 L. */
-  overflowAtBalance() {
-    const s = this.slow, a0 = s.ascites, iap0 = this.iap ?? 5, ia0 = iapFromAscites(a0);
-    const gap = (a) => { s.ascites = a; this.iap = iap0 + iapFromAscites(a) - ia0; const st = this.starling(); return [st.excess - st.bulk, st.excess]; };
-    let out;
-    const [g0, e0] = gap(0);
-    if (g0 <= 0) out = e0;
-    else {
-      const [gM, eM] = gap(18000);
-      if (gM >= 0) out = eM;
-      else {
-        let lo = 0, hi = 18000;
-        for (let i = 0; i < 24; i++) { const m = 0.5 * (lo + hi); if (gap(m)[0] > 0) lo = m; else hi = m; }
-        out = gap(0.5 * (lo + hi))[1];
-      }
-    }
-    s.ascites = a0; this.iap = iap0; this.starling();
-    return out;
-  }
-
   /**
    * Peritoneal protein balance over dtMin minutes. Overflow lymph brings protein in; the peritoneal
    * lymphatics take fluid back whole (no change in concentration), while diuretic-driven reabsorption takes
    * mostly water. At a steady volume that settles at C = C_in · inflow / (inflow − σ·water); the fluid
-   * relaxes toward it as fast as it turns over (stable on the one-day clock too). σ is PROT.sigPerit where the plasma-ascites albumin gap is wide,
-   * less in proportion as it narrows below PROT.oncoFull (PROT's note, concAt), so protein-rich ascites is not concentrated past what the gap can hold.
+   * relaxes toward it as fast as it turns over (stable on the one-day clock too). The grams are albumin.js's (albuminStep).
    */
   ascitesProtein(st, dtMin) {
-    const s = this.slow, V = s.ascites, { excess: q, water, prot } = st;
-    if (V + q * dtMin < 1) { s.ascAlb = s.ascGlob = null; return; }
-    const conc = concAt(q, water, prot.inAlb / prot.alb);
-    const k = V < 1 ? 1 : Math.min(1, ((q + st.bulk + water) * dtMin) / V);
-    const relax = (c, cin, cap) => { const t = Math.min(cap, cin * conc); return c == null ? t : c + (t - c) * k; };
-    s.ascAlb = relax(s.ascAlb, prot.inAlb, 0.95 * prot.alb);
-    s.ascGlob = relax(s.ascGlob, prot.inGlob, 0.95 * prot.glob);
+    kidneyEnsure(this);   // (an engine that never loaded a preset starts its books at its first step)
+    albuminStep(this, st, dtMin);   // (albumin.js: the ascitic protein is grams in a conserved balance)
   }
 
   // ───────────────────────── actions ─────────────────────────
@@ -2295,14 +2212,14 @@ export class Engine {
 
   infuse(kind) {
     const spec = {
-      crystalloid: { vol: 250, hct: 0, dur: 900 },   // 1 L, ~25 % stays intravascular
-      prbc: { vol: 300, hct: 0.6, dur: 600 },
-      albumin: { vol: 400, hct: 0, dur: 900 },
-      plasma: { vol: 250, hct: 0, dur: 900 },
+      crystalloid: { vol: 250, hct: 0, dur: 900, ecf: 4 * 154 / 140 },   // 1 L of saline (154 mmol/L), ~25 % stays intravascular: the 250 mL the vessels take stand for 1,100 mL of extracellular fluid
+      prbc: { vol: 300, hct: 0.6, dur: 600, ecf: 1 },   // (the blood pool is red cells and plasma together)
+      albumin: { vol: 400, hct: 0, dur: 900, ecf: 1 },
+      plasma: { vol: 250, hct: 0, dur: 900, ecf: 1, alb: 0.04 },   // (plasma's albumin, 4 g/dL: 10 g in the unit)
     }[kind];
     if (!spec) return;
-    this.infusions.push({ kind, rate: spec.vol / spec.dur, remaining: spec.vol, hct: spec.hct });
-    if (kind === 'albumin') this.giveAlbumin(0.25);
+    this.infusions.push({ kind, rate: spec.vol / spec.dur, remaining: spec.vol, hct: spec.hct, ecf: spec.ecf, alb: spec.alb });
+    if (kind === 'albumin') { kidneyEnsure(this); kidneyAlbumin(this, this.K.KID.gInfusion); }   // (400 mL of 5 % albumin is 20 g: KID.gInfusion)
   }
 
   hemorrhage(mL) {
@@ -2317,6 +2234,7 @@ export class Engine {
     }
     this.blood.rbc -= mL * hct;
     this.blood.lost += mL;
+    if (this.slow.kid) kidneyBleed(this, mL, mL * (1 - hct));   // (the plasma that left, with its albumin)
   }
 
   rupture(site, tear = 0.6) {
@@ -2338,30 +2256,20 @@ export class Engine {
   }
 
   paracentesis(mL, albumin) {
+    kidneyEnsure(this);
     const removed = Math.min(mL, this.slow.ascites);
+    const v0 = this.slow.ascites, alb0 = this.slow.ascAlb;
     this.slow.ascites -= removed;
-    if (albumin) this.giveAlbumin(0.3 * removed / 5000);
-    else if (removed > 5000) {
-      // Post-paracentesis circulatory dysfunction: effective hypovolemia. A tap drains ascitic fluid, never red cells: the underfilling is plasma
-      // (6 Dec 2026, external review item 4: it was taken as whole blood, 444 mL with its red cells for an 8.7 L tap). test/blood-ledger.mjs.
-      this.underfill(0.12 * (removed - 5000));
-      this.pushEvent({ id: 'PICD', severity: 'caution', title: 'Post-paracentesis circulatory dysfunction', anchor: 'PERITONEUM' });
-    }
+    // The fluid and its albumin leave the body (kidney.js kidneyTap); with albumin, KID.gTap grams per litre are given. Post-paracentesis circulatory
+    // dysfunction is not a rule here: the fluid re-forms from the plasma and the interstitium through the Starling balance, and the kidney's renin
+    // drive answers the fall in arterial filling (Mohammad, 6 Dec 2026: "Renin activation via the kidney").
+    kidneyTap(this, removed, alb0, v0, albumin);
     return removed;
   }
-  /** Albumin given raises the serum albumin by `g` g/dL (to 4.5 at most), the rise wearing off over the disease clock's days (ALB_GIVEN). */
+  /** Albumin given, `g` g/dL of the present plasma (kept as an entry point for slides and tests): booked as grams (kidney.js, albumin.js). */
   giveAlbumin(g) {
-    const s = this.slow, p = this.params, was = p.albumin;
-    if (s.albAt !== was) s.albGiven = 0;   // (set from outside since: that level is the patient's own)
-    p.albumin = Math.min(4.5, was + g);
-    s.albGiven = (s.albGiven || 0) + (p.albumin - was); s.albAt = p.albumin;
-    this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;   // (the engine changed its own params: the host posts them, worker-core.js)
-  }
-  /** Effective hypovolemia: `mL` of plasma leaves the circulating volume, the red cells stay, nothing is counted as lost, and the tissues do not refill it
-   *  (blood.held: refillTarget). */
-  underfill(mL) {
-    for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, -mL / 2);
-    this.blood.held = (this.blood.held || 0) + mL;
+    kidneyEnsure(this);
+    kidneyAlbumin(this, g * this.bloodVolume() * (1 - this.hctEq()) / 100);
   }
 
   startValsalva(sec = 10) { this.valsalva = { start: this.t, until: this.t + sec }; }
@@ -2583,7 +2491,7 @@ export class Engine {
   }
 
   /** The arterial pressure the baroreflex defends in this patient: 93 mmHg, less the reset of the hyperdynamic circulation and of pregnancy (tone: the first only, which sets the gut's tone). */
-  mapSetOf(tone = false) { return MAP_SET - MAP_DROP * clamp((1 - this.slow.splTone) / 0.45, 0, 1) - (tone ? 0 : PREGNANCY.mapDrop * pregnancyLevel(this.params.gestation)); }
+  mapSetOf(tone = false) { if (!tone && this.slow?.kid?.mapSet != null) return this.slow.kid.mapSet; return MAP_SET - MAP_DROP * clamp((1 - this.slow.splTone) / 0.45, 0, 1) - (tone ? 0 : PREGNANCY.mapDrop * pregnancyLevel(this.params.gestation)); }
 
   /** How far the channel feeding a varix has remodeled (0 at the onset of a block, 1 once established). */
   varixMature(site) {
@@ -2674,7 +2582,7 @@ export class Engine {
   _twinRead(hv, slot, twinSlot, patch) {
     const to = this._ease?.to ?? this.params, s = this.slow;
     const key = JSON.stringify([{ ...patch(to), seed: 0 }, this.day,
-      Math.round(this.bloodVolume() / 10), Math.round(s.splTone * 1e3), Math.round(s.volExtra), Math.round(s.ascites / 50),
+      Math.round(this.bloodVolume() / 10), Math.round(s.splTone * 1e3), Math.round(s.ascites / 50),
       Math.round(s.spleen * 10), this.bands > 0, this.iap != null ? Math.round(this.iap * 10) : null]);
     const nb = this[slot];
     if (!nb || (nb.key !== key && (!this._ease || this.t - nb.t >= 0.5 || this.t < nb.t))) {
@@ -2695,7 +2603,7 @@ export class Engine {
   snapshot({ rest = false } = {}) {
     return structuredClone({
       params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
-      baro: this.baro, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
+      baro: this.baro, baroMap: this.baroMap, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
       cyc: this.cyc || 0, COf: this.COf, qpm: this.qpm,   // (qpm: the buffer response's averaged portal inflow, portalInflowMean) (EXT-ENG-1: the beat's phase and the cardiac-output filter belong to the moment too)
       lv: this.lv,   // (the lungs' and ventricle's share of the beat, lvStep)
       bleed: this.bleed, infusions: this.infusions, bands: this.bands, rng: this.rng.state(), iap: this.iap,
@@ -2724,7 +2632,7 @@ export class Engine {
     if (fin(c.ref?.P, this.N) && fin(c.ref.Q, this.E) && fin(c.ref.Vbase, this.N) && c.ref.Qpref > 0) {   // (one from before they were kept, or not whole: this engine's own)
       this.refP = Float64Array.from(c.ref.P); this.refQ = Float64Array.from(c.ref.Q); this.Vbase = Float64Array.from(c.ref.Vbase); this.Qpref = c.ref.Qpref;
     }
-    Object.assign(this, { t: c.t, day: c.day, baro: c.baro, MAPf: c.MAPf, habr: c.habr, hr: c.hr, slow: c.slow, blood: c.blood,
+    Object.assign(this, { t: c.t, day: c.day, baro: c.baro, baroMap: c.baroMap ?? c.baro, MAPf: c.MAPf, habr: c.habr, hr: c.hr, slow: c.slow, blood: c.blood,
       bleed: c.bleed, infusions: c.infusions, bands: c.bands, iap: c.iap, valsalva: c.valsalva || { until: -1, start: -1 }, evState: c.evState || {} });
     // (A state saved before the clot's fresh share was kept (CLOT_LYSIS) has a clot of unknown age: it is taken as established, which anticoagulation leaves.)
     if (this.slow && !this.slow.clotSeen) { this.slow.clotSeen = { ...this.params.thrombus }; this.slow.clotFresh = {}; }
@@ -2759,6 +2667,11 @@ export class Engine {
     this._drug = this.drugEffects();
     this.computeExt(this.t);
     this.computeG(this.P);
+    // (A snapshot from before the kidney was the only path: its retired state (the plasma expansion's target, the overflow's hold, the albumin
+    // given's decaying level, the paracentesis' held blood) is dropped, and its books start here, from the moment saved: kidneyStart.)
+    for (const k of ['volExtra', 'volExtraT', 'ascHold', 'ascExS', 'albGiven']) delete this.slow[k];
+    if (this.blood) delete this.blood.held;
+    kidneyEnsure(this);
   }
 }
 
@@ -2795,5 +2708,5 @@ function offShunts(p) {
 for (const t of [
   KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
   VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
-  CLOT_LYSIS, THORAX,
+  CLOT_LYSIS, THORAX, PERIT,
 ]) deepFreeze(t);

@@ -145,7 +145,7 @@ export function oneBetaBlocker(q, prev) {
 }
 function markAlbumin(patch) { return isObj(patch) && Object.hasOwn(patch, 'albumin') && !Object.hasOwn(patch, 'albuminSet') ? { ...patch, albuminSet: true } : patch; }
 /** The params `q` (written in place) with the albumin following the disease: kept when it was set by hand, marked as set when it differs from `prev`'s (a whole record whose
- *  albumin a slider moved), else the disease's own plus what an infusion still adds (`given`, the engine's slow.albGiven). Returns q. */
+ *  albumin a slider moved), else the disease's own plus `given` (0 from the engine: albumin given is grams in its pools, albumin.js). Returns q. */
 export function followAlbumin(q, prev, given = 0) {
   if (!q || q.albuminSet === true) return q;
   if (prev && Number.isFinite(prev.albumin) && q.albumin !== prev.albumin) { q.albuminSet = true; return q; }
@@ -231,7 +231,9 @@ export const PRESETS = [
   // belly, swung at the TIPS junction and test/junction-table.mjs failed, until the solver's damping (4 Dec 2026); at 43 it held on 6 Dec, before the caval gap.)
   // (35 from 6 Dec 2026: with the liver's lymph refitted (lymph.js iapShare 0.6, kfHep 0.775) 37 left SOS 6.7 L of ascites and an HVPG of 13.6, where it had 4.0 L and 12.8;
   // 35 gives 4.0 L, 12.5 and a PPG of 14.5, the reading it had. An acute, healthy liver's ascites rides on the lymph threshold: 34 gives 3.8 L and 12.3, 36 gives 6.0 L and 13.3.)
-  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 35 }, L: { post: 35 } } }), days: 21,
+  // (38 from 6 Dec 2026, kidney thread lane 1: with the ascites layer refitted under Shear's ceiling and the liver's tissue at the belly's whole pressure (lymph.js),
+  // 35 read an HVPG of 11.8, within 0.3 of the red line at 12, and 3.4 L; 38 gives 12.4, a PPG of 14.8 and 4.2 L, the readings it had (12.5, 14.5, 4.0 L).)
+  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 38 }, L: { post: 38 } } }), days: 21,
     summary: 'Central-vein resistance: high WHVP and HVPG, hepatomegaly, ascites.',
     note: 'Resistance at the central veins. High WHVP and HVPG, hepatomegaly, ascites.' },
   // Budd-Chiari, the hepatic veins' or the IVC's (Baveno VIII 8.22: any hepatic venous outflow obstruction), is past its diagnosis at the preset's day, so
