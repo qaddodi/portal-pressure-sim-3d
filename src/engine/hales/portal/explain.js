@@ -141,6 +141,16 @@ const pressOf = (en, n) => (en.Pf ?? en.P)[en.ni[n.id]];
 export function explain(eng, metricId) {
   const def = metricOf(metricId);
   if (!def) return null;
+  // (An HVPG no catheter can take, every hepatic vein shut at its ostium (Budd–Chiari: engine hvpgTrue), is not explained as a number: its "contributions"
+  // were the catheter moving to whichever vein a reverted clot reopened, not causes of a gradient (measurements thread, 6 Dec 2026).)
+  if (metricId === 'hvpg') {
+    const m = computeMetrics(eng);
+    if (m.hvpgValid === false) {
+      const why = m.hvpgReason === 'vein-occluded' ? 'the hepatic vein the catheter is in is shut at its ostium' : 'every hepatic vein is shut at its ostium, so there is no vein to wedge';
+      return { metricId, label: def.label, unit: def.unit, digits: def.digits, current: m.hvpg, base: null, total: null, contributions: [], valid: false,
+        sentence: `The HVPG cannot be measured: ${why}. Read the portal pressure and the gradients to the cava instead.`, formula: '' };
+    }
+  }
   const live = isLive(eng), hv = healthyOf(live);
   const snap = eng.snapshot();
   const scratch = new Engine({ params: snap.params });

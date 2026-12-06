@@ -46,6 +46,13 @@ export type ToWorker =
 /** The numbers a card or a tag reads. Everything the engine's `computeMetrics` returns is here; these are the ones the app names. */
 export interface Metrics {
   hvpg: number; whvp: number; fhvp: number;
+  /** The hepatic vein the WHVP and FHVP pair was read in ('R', 'M', 'L': the catheter's, or the first reachable). hvpgValid false: no catheter can take it
+   *  (hvpgReason 'vein-occluded' or 'no-accessible-hepatic-vein', e.g. Budd–Chiari): do not show hvpg as a number. hvpgCaveat 'ostial-narrowing': read with care. */
+  hvpgVein?: 'R' | 'M' | 'L'; hvpgValid?: boolean; hvpgReason?: string | null; hvpgCaveat?: string | null;
+  /** Each portal gradient at its own sampling sites, mmHg: portocaval (= ppg, to the IVC at the ostia), portoatrial (to the right atrium), eus (to the middle
+   *  hepatic vein; null when it is shut), shunt[id] (to the solved node that shunt drains into), device[id] (the stent's own drop), ivcSolved (the suprahepatic
+   *  IVC node) and ivcOffset (the ostial reference's lift above it). */
+  gradients?: { portocaval: number; portoatrial: number; eus: number | null; ivcSolved: number; ivcOffset: number; shunt: Record<string, number | null>; device: Record<string, number | null> };
   /** L/min through every shunt the HVPG is not read beside (topology.js PSG_SHUNTS); null when none is in */
   stentFlow?: number | null;
   /** % of a healthy liver's: the flow through the sinusoids (liverPerfPct is the inflow, hepatic artery and portal vein, as imaging reads it) */

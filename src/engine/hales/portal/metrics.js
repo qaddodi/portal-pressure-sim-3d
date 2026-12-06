@@ -130,6 +130,9 @@ export function computeMetrics(eng, out = null, opts = null) {
   // (The gradients are the difference of the two readings as every screen shows them, at one decimal: WHVP 16.6 and
   // FHVP 4.9 read HVPG 11.7 in Tests, Over time, the figure's bracket and the bottom bar alike, never 11.6.)
   r.hvpg = tenthGap(hv.whvp, hv.fhvp, hv.hvpg); r.whvp = hv.whvp; r.fhvp = hv.fhvp;
+  // (Which hepatic vein the pair was read in, and whether it could be read at all: engine hvpgTrue. With every hepatic vein shut (Budd–Chiari) the HVPG is
+  // not measurable and a page must not show the number as one; hvpgReason says why, hvpgCaveat flags a vein narrowed at its ostium.)
+  r.hvpgVein = hv.vein ?? 'R'; r.hvpgValid = hv.valid !== false; r.hvpgReason = hv.reason ?? null; r.hvpgCaveat = hv.caveat ?? null;
   // Liver stiffness (transient elastography, kPa), an estimate from the model. It rises with the sinusoidal
   // gradient (about 20 kPa at an HVPG of 10), flattens above an HVPG of 12 where fibrosis is already
   // advanced, and with congestion at about 2 kPa per mmHg of free hepatic vein pressure above normal
@@ -154,6 +157,28 @@ export function computeMetrics(eng, out = null, opts = null) {
   const pv = hold(eng, 'pv', P[ni.CONF]), ivc = hold(eng, 'ivc', eng.ivcAtHepaticVeins ? eng.ivcAtHepaticVeins(P) : P[ni.IVCS]);
   r.ppg = tenthGap(pv, ivc, pv - ivc);
   r.pv = pv; r.pvh = P[ni.PVH]; r.sv = P[ni.SV]; r.ra = hold(eng, 'ra', ra); r.ivc = ivc;
+  // The gradients a clinician can mean by "the portal gradient", each at its own sampling sites (external review item 2, 6 Dec 2026), so no reading
+  // borrows another's reference:
+  //   portocaval  r.ppg: the portal vein less the IVC at the hepatic veins' ostia (Baveno VII's IVC reference)
+  //   portoatrial the portal vein less the right atrium (the reference of the older TIPS series, e.g. Huonker 1999)
+  //   eus         the portal vein less the middle hepatic vein's free pressure (EUS-guided PPG: a needle in each), null when that vein is shut
+  //   shunt       per open portosystemic shunt, the portal vein less the solved node the shunt drains into (TIPS: the hepatic vein piece it enters;
+  //               DIPS, portocaval and mesocaval shunts: the infrahepatic IVC): the direct portal-to-outflow gradient across the shunt's course
+  //   device      per stent, the drop across the device alone (its portal end less its systemic end, stentState dp)
+  //   ivcSolved   the suprahepatic IVC node the hepatic veins drain into, and ivcOffset the ostial reference's lift above it (the diaphragm's share of
+  //               the belly's pressure, engine ivcAtHepaticVeins): a reference that is not a solved node is flagged, not hidden.
+  const gr = part(r, 'gradients'), gsh = part(gr, 'shunt'), gdev = part(gr, 'device');
+  gr.portocaval = r.ppg; gr.portoatrial = tenthGap(pv, r.ra, pv - r.ra);
+  const mI = eng.hepaticVein ? eng.hepaticVein('M', P) : null;
+  gr.eus = mI && mI.accessible ? tenthGap(pv, hold(eng, 'mhv', mI.fhvp), pv - mI.fhvp) : null;
+  gr.ivcSolved = P[ni.IVCS]; gr.ivcOffset = ivc - P[ni.IVCS];
+  for (const k in gsh) gsh[k] = null;
+  for (const k in gdev) gdev[k] = null;
+  for (let i = 0; i < PSG_SHUNTS.length; i++) {
+    const id = PSG_SHUNTS[i], k = ei[id];
+    if (k == null || !psgShuntOn(p, id)) continue;
+    gsh[id] = pv - P[eng.edgeT[k]];
+  }
   r.pvFlow = qf(eng, 'PV_TRUNK') * 0.06; r.pvVel = eng.dopplerVelocity('PV_TRUNK');
   // Portal flow is the blood the portal system brings to the liver. With the trunk thrombosed, that is what the cavernoma, the periportal collaterals (C8), carries round the clot: about a litre a minute months after the clot (chronic PVT: hepatopetal),
   // little in the first days, before it has formed (acute: the two-lesions deck's clot carries none); the trunk's own flow and Doppler velocity stay zero (pvVelMean), as the main portal vein shows on ultrasound (16 Nov 2026: "0.0 L/min, Stasis" beside a cavernoma).
@@ -172,6 +197,7 @@ export function computeMetrics(eng, out = null, opts = null) {
   // which is the portal vein less the IVC, and never an HVPG.
   r.tips = eng.stentState ? eng.stentState('TIPS', r.tips || undefined) : null;
   r.dips = eng.stentState ? eng.stentState('DIPS', r.dips || undefined) : null;
+  if (r.gradients) { r.gradients.device.TIPS = r.tips ? r.tips.dp : null; r.gradients.device.DIPS = r.dips ? r.dips.dp : null; }
   // (stentFlow: the flow (L/min) through every shunt the HVPG cannot be read beside (topology.js PSG_SHUNTS: the TIPS, the DIPS, the portocaval and mesocaval shunts and the
   // stent-tool stents into a hepatic vein or the cava), null when none is in: the one field a page asks "hide the HVPG, show the PSG" of (engine review H2, his ruling Q2 B, 3 Dec 2026).)
   let sf = null;

@@ -38,6 +38,17 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // an HVPG of 18.9 (Luca 20.0) and a free pressure of 11.4 (12.1), and an 8 L tap with albumin lowers the HVPG 13.3 % (Luca 10 %, CI 3 to 18)
 // and the free pressure 3.9 (6.5); 0.9 let the PPG dip as the belly filled (test/ascites-hvpg-rule.mjs).
 export const DIA = { share: 0.6 };
+// The hepatic veins a catheter reads (hvpgTrue): each vein's free node, its wedge compartment's stagnant column and leak (topology.js WC_x, WL_x) and the
+// piece of vein at its ostium whose occlusion decides whether a catheter can reach it from the cava. HV_ACCESS: shut, an ostium this occluded cannot be
+// entered (the reading is unavailable); narrow, one this occluded is read with a caveat (the free pressure then sits upstream of the narrowing). Model
+// choices: no source gives a cut-off for an ostium a catheter can pass.
+export const HV_WEDGE = Object.freeze({
+  R: { hv: 'RHV', col: 'WC_R', leak: 'WL_R', ostium: 'RHV_IVC' },
+  M: { hv: 'MHV', col: 'WC_M', leak: 'WL_M', ostium: 'MHV_IVC' },
+  L: { hv: 'LHV', col: 'WC_L', leak: 'WL_L', ostium: 'LHV_IVC' },
+});
+export const HV_ORDER = Object.freeze(['R', 'M', 'L']);
+export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 // The reflex in decompensated cirrhosis. Three parts; only the first is scaled by the chronic vasodilation (`vaso`, 0 healthy to 1 at a
 // splanchnic tone of 0.55, as mapSetOf and RESERVOIR.chrono):
 // - `cardiac`: the arterial baroreflex's arm on the heart (its rate and force) weakens, to 1 - cardiac of healthy at full vasodilation.
@@ -2478,10 +2489,30 @@ export class Engine {
     return Array.from({ length: n }, (_, a) => 2 * this.varix(site, P, a, r0, ext).r);
   }
 
+  /** One hepatic vein as a catheter finds it (v: 'R', 'M' or 'L'): its free pressure (the vein's own node), its wedged pressure (the pressure its wedge
+   *  compartment settles to with the balloon up: the weighted mean of the sinusoids and central veins its stagnant column and leak join, the
+   *  compartment's outflow shut) and whether a catheter can reach it from the cava (its ostium less than HV_ACCESS.shut occluded). The wedged and free
+   *  pressures are always the SAME vein's (Baveno VII: WHVP and FHVP in one hepatic vein); a vein narrowed at its ostium (HV_ACCESS.narrow) is read
+   *  but carries a caveat: the free pressure is then upstream of the narrowing, not the cava's. */
+  hepaticVein(v, P = this.P) {
+    const ei = this.ei, k = HV_WEDGE[v], lc = this.G[ei[k.col]], ll = this.G[ei[k.leak]];
+    const sc = this.ni[EDGES[ei[k.col]].from], sl = this.ni[EDGES[ei[k.leak]].from];
+    const whvp = lc + ll > 0 ? (lc * P[sc] + ll * P[sl]) / (lc + ll) : P[sc], fhvp = P[this.ni[k.hv]], occ = this.occlusion(k.ostium);
+    return { vein: v, whvp, fhvp, hvpg: whvp - fhvp, occlusion: occ, accessible: occ < HV_ACCESS.shut, narrowed: occ >= HV_ACCESS.narrow && occ < HV_ACCESS.shut };
+  }
+  /** The HVPG as a catheter would read it: WHVP and FHVP in the same hepatic vein. The vein is the catheter's (params.catheter.vein) when one is
+   *  placed, otherwise the first a catheter can reach of the right, middle and left (the right is the usual one). valid is false, with a reason, when
+   *  no reading can be taken: the chosen vein is shut at its ostium ('vein-occluded') or every hepatic vein is ('no-accessible-hepatic-vein', a
+   *  Budd–Chiari with all three veins blocked, where the HVPG is not measurable and a number would mislead). The numbers are still given (the right
+   *  vein's, or the catheter's vein's) so a reader that only plots keeps working; a reader that shows them must check valid. caveat: 'ostial-narrowing'
+   *  when the vein read is narrowed at its ostium (its free pressure then sits above the cava's, so the gradient understates the liver's). */
   hvpgTrue(P = this.P) {
-    const lc = this.G[this.ei.WC_R], ll = this.G[this.ei.WL_R];
-    const wh = (lc * P[this.ni.SIN_R] + ll * P[this.ni.CV_R]) / (lc + ll);
-    return { whvp: wh, fhvp: P[this.ni.RHV], hvpg: wh - P[this.ni.RHV] };
+    const want = this.params.catheter?.vein;
+    let v = want && HV_WEDGE[want] ? want : null, valid = true, reason = null;
+    if (!v) { v = HV_ORDER.find((x) => this.occlusion(HV_WEDGE[x].ostium) < HV_ACCESS.shut) ?? null; if (!v) { v = 'R'; valid = false; reason = 'no-accessible-hepatic-vein'; } }
+    const r = this.hepaticVein(v, P);
+    if (valid && !r.accessible) { valid = false; reason = 'vein-occluded'; }
+    return { whvp: r.whvp, fhvp: r.fhvp, hvpg: r.hvpg, vein: v, valid, reason, caveat: valid && r.narrowed ? 'ostial-narrowing' : null };
   }
 
   /** The HVPG and free hepatic vein pressure this liver would read without its beta-blocker, for the stiffness (metrics.lsm).
