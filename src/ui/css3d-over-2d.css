@@ -159,9 +159,8 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
    the last group's name ends at the table's edge, never past it. */
 /* (the units row: each column's unit under its head, in the caption type; a long one wraps between its words, never inside one) */
 .pz .pz-table.dk-pztable thead tr.th-unit > th { align-self: start; padding-block: 0 .3em; font: 500 var(--t-cap)/1.2 var(--font-ui); color: var(--text-3); white-space: normal; text-wrap: balance; text-align: center; text-transform: none; letter-spacing: 0; overflow-wrap: normal; }   /* (a unit is written as it is: the heads' capitals made "mmHg" read "MMHG" and "g/dL" "G/D") */
-/* A unit shared by neighbouring columns (and one group) is written once across them where one column cannot hold it (TableCard `dk-um`, table-heads.ts unitRuns): the first of the run spans it, the rest stand aside. */
-.pz-table.dk-pztable.dk-um thead tr.th-unit th.u { grid-column: span var(--us, 1); }
-.pz-table.dk-pztable.dk-um thead tr.th-unit th.u[data-cont] { display: none; }
+/* A unit shared by neighbouring columns of one group is written once, across them (table-heads.ts unitRuns: the cell is rendered once per run, `--us` columns wide), the same at every width. */
+.pz-table.dk-pztable thead tr.th-unit th.u { grid-column: span var(--us, 1); }
 .pz-table.dk-pztable thead tr.th-grp { display: grid; grid-template-columns: var(--dk-gridx, var(--dk-grid)); align-items: end; }
 .pz-table.dk-pztable thead tr.th-grp th.num.g { grid-column: span var(--gs, 1); padding: .3em 0 .15em; font-size: 14px; font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; }   /* (the group names carry the table: bigger and in the heads' own ink, owner 3 Dec; the 12 px floor holds) */
 .pz-table.dk-pztable thead tr.th-grp th.g > span { display: flex; justify-content: center; padding-bottom: .2em; border-bottom: 2px solid var(--text-2); color: var(--text); margin-inline: 2px; white-space: nowrap; }   /* (centred over its columns, the last group too: it was pushed to the right edge) */

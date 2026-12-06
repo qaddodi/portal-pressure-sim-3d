@@ -158,29 +158,24 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
       box.style.setProperty('--dk-gridx', g.grid); box.style.setProperty('--dk-colsx', g.need);
     };
     // The bands over and under the heads (table-heads.ts "The bands"): the group names and the units. Each is judged by its text against the columns it stands over
-    // (a unit may break between its words, a group name never); where one is wider, a unit shared by neighbouring columns is written once across them (`dk-um`),
-    // then the columns are made wider (the name giving way), and where the name cannot give more a group name stands wider than its columns,
+    // (a unit may break between its words, a group name never; a unit shared by neighbouring columns is one band across them, in every way and at every width).
+    // Where one is wider, the columns are made wider (the name giving way), and where the name cannot give more a group name stands wider than its columns,
     // never cut and never smaller (`dk-gt`, css3d-over-2d.css).
-    const bandCells = () => Array.from(box.querySelectorAll<HTMLElement>('thead tr.th-grp th.g, thead tr.th-unit th.u'))
-      .filter((th) => !(th.hasAttribute('data-cont') && box.classList.contains('dk-um')));
-    /** One band: its text node, the room it has, the widest it needs (a unit: its widest word; a group: all of it) and the columns it stands over. */
+    const bandCells = () => Array.from(box.querySelectorAll<HTMLElement>('thead tr.th-grp th.g, thead tr.th-unit th.u'));
+    /** One band: the room it has, the widest it needs (a unit: its widest word; a group: all of it) and the columns it stands over. */
     const bandOf = (th: HTMLElement) => {
       const grp = th.classList.contains('g'), host = grp ? th.querySelector<HTMLElement>('span') : th, n = host?.firstChild;
       if (!host || !(n instanceof Text) || !n.data.trim()) return null;
       let px = 0, at = 0;
       for (const w of grp ? [n.data] : n.data.split(' ')) { px = Math.max(px, widthOf(host, at, at + w.length)); at += w.length + 1; }
-      const cs = readStyle(host), avail = grp ? readMetric(host, 'clientWidth') : readMetric(host, 'clientWidth') - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-      const merged = box.classList.contains('dk-um') || grp;
-      return { px, avail, span: merged ? Number(th.dataset.span) || 1 : 1, from: Number(th.dataset.from) || 0 };
+      const cs = readStyle(host), pad = grp ? 0 : (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      return { px, avail: readMetric(host, 'clientWidth') - pad, span: Number(th.dataset.span) || 1, from: Number(th.dataset.from) || 0 };
     };
     const bandsOver = () => bandCells().some((th) => { const b = bandOf(th); return b !== null && !bandFits(b.px, b.avail); });
     const bandsFit = (plainNames: number) => {
-      box.classList.remove('dk-um', 'dk-gt');
+      box.classList.remove('dk-gt');
       if (!bandsOver()) return;
-      box.classList.add('dk-um');
-      if (!bandsOver()) return;
-      const base = held;
-      const need = bandNeeds(bandCells().map(bandOf).filter((b): b is NonNullable<typeof b> => b !== null), cells().length);
+      const base = held, need = bandNeeds(bandCells().map(bandOf).filter((b): b is NonNullable<typeof b> => b !== null), cells().length);
       room(need.map((x, j) => Math.max(x, base?.[j] ?? 0)));
       if (!bandsOver() && roomFits(nameLines(), plainNames, past())) return;
       room(base);
@@ -269,10 +264,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
             // (each column's unit under its head, where the reference row prints numbers: the legend no longer carries a "Units:" sentence; owner, 5 Dec 2026)
             <tr className="th-unit" aria-hidden="true">
               <th />
-              {model.cols.map((c, j) => {
-                const u = uruns.find((r) => r.from === j);
-                return <th key={c.k} className="num u" data-from={j} data-span={u ? u.span : 1} data-cont={u ? undefined : ''} style={u ? { ['--us' as string]: u.span } : undefined}>{c.unit}</th>;
-              })}
+              {uruns.map((u) => <th key={u.from} className="num u" data-from={u.from} data-span={u.span} style={{ ['--us' as string]: u.span }}>{u.unit}</th>)}
             </tr>
           ) : null}
         </thead>

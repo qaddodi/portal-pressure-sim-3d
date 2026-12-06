@@ -13,6 +13,7 @@ import { tableModel } from '../src/ui/talk/table-model.ts';
 import { unitRuns, bandNeeds, bandFits } from '../src/ui/cards/table-heads.ts';
 import type { Slide } from '../src/decks/schema.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
+import { parseCss } from './css-parse.ts';
 
 ensureChartsBaked();
 const decks = await Promise.all(UI.decks.map(async ({ id }) => (await loadBuiltin(id))!));
@@ -55,27 +56,29 @@ test('Sites and causes 13: six pressures share "mmHg" and the ascites pair share
   assert.deepEqual(runs.map((r) => [r.unit, r.span]), [['mmHg', 6], ['g/dL', 2]]);
 });
 
-test('the units row is not set in capitals, and the bands are never cut by the table', () => {
-  const unitRule = /thead tr\.th-unit > th \{([^}]*)\}/.exec(css)![1]!;
-  assert.match(unitRule, /text-transform:\s*none/, 'a unit is written as it is (mmHg, g/dL)');
-  assert.match(css, /dk-um thead tr\.th-unit th\.u \{ grid-column: span var\(--us, 1\); \}/);
-  assert.match(css, /dk-um thead tr\.th-unit th\.u\[data-cont\] \{ display: none; \}/);
+const rules = parseCss('src/ui/css3d-over-2d.css', css);
+const decl = (sel: string, prop: string): string | undefined => rules.find((r) => r.sel === sel && r.decls.some((d) => d.prop === prop))?.decls.find((d) => d.prop === prop)?.value;
+
+test('the units row is not set in capitals, one unit stands across its run, and the group names are never cut or shrunk', () => {
+  assert.equal(decl('.pz .pz-table.dk-pztable thead tr.th-unit > th', 'text-transform'), 'none', 'a unit is written as it is (mmHg, g/dL)');
+  assert.equal(decl('.pz-table.dk-pztable thead tr.th-unit th.u', 'grid-column'), 'span var(--us, 1)');
   // the last resort keeps the size and the group's name whole: wider than its columns, the last group's ending at the table's edge
-  const gt = css.split('\n').filter((l) => /\.dk-gt thead tr\.th-grp/.test(l)).join('\n');
-  assert.match(gt, /th\.num\.g:last-child \{ justify-content: flex-end; \}/);
-  assert.doesNotMatch(gt, /font-size/, 'text never shrinks to fit');
-  assert.doesNotMatch(gt, /overflow:\s*(hidden|clip)/);
+  const gt = rules.filter((r) => r.sel.includes('.dk-gt'));
+  assert.ok(gt.length >= 3, 'the last resort is written');
+  assert.equal(gt.find((r) => r.sel.endsWith('th.num.g:last-child'))?.decls.find((d) => d.prop === 'justify-content')?.value, 'flex-end');
+  for (const r of gt) for (const d of r.decls) {
+    assert.ok(!['font-size', 'letter-spacing', 'transform', 'scale', 'zoom'].includes(d.prop), `text never shrinks to fit (${r.sel} sets ${d.prop})`);
+    assert.ok(!(d.prop === 'overflow' && d.value !== 'visible'), `${r.sel}: a group name is never cut`);
+    assert.ok(!(d.prop === 'display' && d.value === 'none'), `${r.sel}: nothing pops out`);
+  }
 });
 
 test('the fit pass judges the bands before the table is measured for its edge, in every way the heads stand', () => {
-  const fit = /const fit = \(\) => \{([\s\S]*?)\n    \};/.exec(tsx)![1]!;
-  assert.match(fit, /bandsFit\(plainNames\)/);
-  assert.ok(fit.indexOf('bandsFit(') < fit.indexOf("if (next === 'slant') slant()"), 'the slant reads the columns as the bands left them');
-  assert.ok(fit.indexOf('bandsFit(') < fit.indexOf('const over = past()'), 'a column made wider for a band is part of the edge check');
-  assert.ok(fit.indexOf('bandsFit(') > fit.indexOf('setHeads(tr, box, next)'), 'one judgement for every mode, after the heads are written');
-  const bands = /const bandsFit = \(plainNames: number\) => \{([\s\S]*?)\n    \};/.exec(tsx)![1]!;
-  assert.match(bands, /dk-um[\s\S]*bandNeeds[\s\S]*roomFits[\s\S]*dk-gt/, 'order: one unit across a run, then room for the columns, then the group name stands wider');
-  // the cells carry what the pass reads, every unit and every group name
-  assert.match(tsx, /className="num u" data-from=\{j\} data-span=/);
-  assert.match(tsx, /className="num g" data-from=/);
+  const fit = /const fit = \(\) => \{([\s\S]*?)\n    \};/.exec(tsx)?.[1] ?? '';
+  const at = (t: string): number => fit.indexOf(t);
+  assert.ok(at('bandsFit(plainNames)') > at('setHeads(tr, box, next)'), 'one judgement for every mode, after the heads are written');
+  assert.ok(at('bandsFit(plainNames)') < at("if (next === 'slant') slant()"), 'the slant reads the columns as the bands left them');
+  assert.ok(at('bandsFit(plainNames)') < at('const over = past()'), 'a column made wider for a band is part of the edge check');
+  const from = tsx.indexOf('const bandsFit = '), room = tsx.indexOf('bandNeeds(', from), then = tsx.indexOf('roomFits(', room), last = tsx.indexOf("classList.add('dk-gt')", then);
+  assert.ok(from > 0 && room > from && then > room && last > then, 'order: room for the columns (the name giving way), then the group name stands wider');
 });
