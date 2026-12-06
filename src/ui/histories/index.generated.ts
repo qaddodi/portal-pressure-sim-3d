@@ -267,10 +267,10 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 3,
   "state": [
    {
-    "text": "Clot 38% left"
+    "text": "Clot 64% left"
    },
    {
-    "text": "PPG 4.7"
+    "text": "PPG 8.1"
    },
    {
     "text": "on anticoagulation"
@@ -279,9 +279,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fresh clot in the main portal vein. Anticoagulation from Day 1; the clot slowly clears and the pressure comes down.",
   "path": "Anticoagulation, the clot clears",
   "pv": [
-   32.7, 33, 33.6, 34, 30.7, 28.7, 27.4, 26.4, 25.5, 24.3, 23.5, 22.7, 21.8, 21.1, 20.3, 19.6,
-   18.9, 18.2, 17.5, 16.8, 16.2, 15.6, 15.1, 14.6, 14.2, 13.8, 13.5, 13.2, 12.9, 12.7, 12.5, 12.3,
-   12.1, 12, 11.8, 11.7, 11.7
+   32.7, 33, 33, 29.5, 25, 21.9, 20, 18.9, 18.1, 17.5, 17, 16.7, 16.4, 16.1, 15.9, 15.8,
+   15.6, 15.5, 15.4, 15.4, 15.3, 15.2, 15.2, 15.1, 15.1, 15, 15, 15, 15, 14.9, 14.9, 14.9,
+   14.9, 14.9, 14.9, 14.9, 14.9
   ],
   "days": 105,
   "max": 36,
@@ -362,7 +362,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 8,
+   "events": 6,
    "medicines": 1
   }
  },
@@ -384,9 +384,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 30.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   27.3, 27.4, 27.6, 27.7, 27.8, 27.8, 27.6, 27.2, 19.2, 17.2, 16, 14.9, 13.9, 13.2, 12.8, 12.4,
-   12.1, 11.8, 11.5, 11.2, 11, 10.8, 10.6, 10.5, 10.3, 10.2, 10.1, 10, 9.9, 9.8, 9.7, 9.7,
-   9.6, 9.6, 9.5, 9.5, 9.4, 9.4, 9.4
+   27.3, 27.4, 27.6, 27.7, 27.8, 27.9, 28, 28, 19.6, 17.5, 16.3, 15.3, 14.3, 13.6, 13.2, 12.9,
+   12.7, 12.4, 12.2, 12.1, 11.9, 11.7, 11.6, 11.5, 11.4, 11.3, 11.3, 11.2, 11.2, 11.1, 11.1, 11,
+   11, 11, 11, 10.9, 10.9, 10.9, 10.9
   ],
   "days": 150,
   "max": 28,

@@ -180,6 +180,28 @@ const BEAT_GAP_S = 0.5;
 // back smaller (4.2, 3.6, 2.4 L; Mohammad, 26 Nov 2026). A change to the albumin from outside (a slider, a course's setting) is the new level: nothing
 // given is left to wear off.
 const ALB_GIVEN = { tauDays: 27 };
+// Anticoagulation does not dissolve a clot: it lets the body's own fibrinolysis clear what is still fresh (and stops a clot extending, which the engine does not
+// model: no clot here grows by itself). A clot organizes (fibroblasts and collagen grow into it over weeks), and an organized clot is a scar that neither
+// heparin nor warfarin removes (Orloff 2000, Budd-Chiari: "There is no evidence that the use of either heparin or warfarin produces dissolution of established
+// thrombosis"). So the engine keeps, for every clot, the share of it still fresh (slow.clotFresh, in the clot's own units of occlusion, 0 to 1). Clot laid
+// down since the last day step (the clot parameter rose: a preset's clot, one drawn or added at the bedside) is fresh; the fresh part organizes with the
+// e-folding `organizeDays`, on anticoagulation or off; on anticoagulation the fresh part is also cleared at the vein's own rate, k = share / (1 − share) / τ,
+// so a clot anticoagulated from its first day (a preset's day 0 is the day of diagnosis) loses `share` of itself and then no more. Plessier 2010 (acute
+// non-cirrhotic PVT, anticoagulated at diagnosis, p 213): recanalized at a year, the portal vein or both its branches 38 % (none after the sixth month on
+// treatment), the splenic vein 54 %, the superior mesenteric vein 61 % (`shareAt`); none of the four started 34 to 76 days after diagnosis recanalized
+// the portal vein; Baveno VIII 9.6, "recanalisation correlates with early initiation of anticoagulation". A vein without its own figure (the hepatic veins, a
+// stent) takes the portal vein's. The model is one typical patient, so a fresh total portal clot falls to the cohort's mean lumen, 1 − 0.38 = 0.62 occlusion,
+// in about two months (the fresh part's e-folding, 1 / (k + 1/τ), 13 days), and a clot a preset has carried for 60 days or more (Budd-Chiari, chronic PVT,
+// splenic vein thrombosis) has under 6 % of itself fresh and loses under 3 % of its occlusion. It was 0.006 a day off every clot, fresh or old: all three
+// hepatic veins of the Budd-Chiari preset reopened in 167 days and its 7.5 L of ascites went (Mohammad, 6 Dec 2026; test/anticoag-clot.mjs).
+// (organizeDays 21: a model choice inside the evidence: venous thrombus organizes over 2 to 4 weeks, and Plessier's late starters (34 to 76 days after diagnosis)
+// recanalized none: started on day 34 a total portal clot loses 0.08 of its occlusion, on day 76 0.01; at 30 days the day-34 start lost 0.12. What it leaves
+// out (concession clot-lysis-scope): Plessier found no difference between heparin started 7 or 7 to 30 days after the first symptoms (before the model's
+// day 0); the splenic and mesenteric veins went on recanalizing after six months; in cirrhosis recanalization is more frequent and a partial clot can clear
+// without anticoagulation.)
+export const CLOT_LYSIS = Object.freeze({ organizeDays: 21, share: 0.38, shareAt: Object.freeze({ SV_CONF: 0.54, SV_MID: 0.54, SMV_CONF: 0.61 }) });
+/** The rate (per day) anticoagulation clears vein `id`'s fresh clot at: the one that clears its `share` of a clot treated from its first day (CLOT_LYSIS). */
+export const clotLysisPerDay = (id) => { const sh = CLOT_LYSIS.shareAt[id] ?? CLOT_LYSIS.share; return sh / (1 - sh) / CLOT_LYSIS.organizeDays; };
 // A vein whose flow its upstream pressure alone sets (past its choke, or collapsed at its outlet: physiology.js veinFlow) is solved as a waterfall, its
 // flow drawn from the upstream node against the pressure outside, while its inlet is more than WF_INLET mmHg above that pressure. Below it the inlet is
 // itself closing and the flow is small: the vein is solved as a conductance across both ends that carries the same flow.
@@ -503,6 +525,7 @@ export class Engine {
       ascExS: null,   // (the overflow smoothed over ASC_HOLD.smoothDays, mL/min; null until the first day step)
       ascAlb: null, ascGlob: null,   // ascitic albumin and globulin, g/dL (null: no fluid yet)
       caudate: 1,   // (the caudate lobe's volume, times its own: CAUDATE)
+      clotFresh: {}, clotSeen: {},   // (each clot's still-fresh share and the clot as the last day step left it, occlusion 0 to 1: CLOT_LYSIS, clotStep)
     };
     // ref: the patient's own blood volume (the reflexes measure a loss against it), inf0: infused when it was set,
     // shift: blood the venous reservoir has moved into the circulation (counted out of bloodVolume, which is the
@@ -1881,15 +1904,29 @@ export class Engine {
       if (s.albAt !== p.albumin) s.albGiven = 0;
       else { const off = s.albGiven * (lag(days, ALB_GIVEN.tauDays)); s.albGiven -= off; p.albumin -= off; s.albAt = p.albumin; if (off !== 0) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1; }
     }
-    // Anticoagulation slowly lyses thrombus
-    if (p.anticoag) {
-      const had = Object.keys(p.thrombus).length > 0;
-      for (const k of Object.keys(p.thrombus)) {
-        p.thrombus[k] = Math.max(0, p.thrombus[k] - 0.006 * days);
-        if (p.thrombus[k] === 0) delete p.thrombus[k];
-      }
-      if (had && days > 0) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
+    this.clotStep(days);
+  }
+
+  /** A clot's fresh share organizes, and anticoagulation clears only that share (CLOT_LYSIS). Exact for any step: the fresh part f decays as
+   *  exp(-(k·a + 1/τ)·days) (a: 1 on anticoagulation, 0 off) and the clot loses k·a·∫f, so a year in one step or in 365 lands on the same clot. */
+  clotStep(days) {
+    if (!(days > 0)) return;
+    const p = this.params, s = this.slow, th = p.thrombus || {};
+    const fresh = (s.clotFresh ??= {}), seen = (s.clotSeen ??= {});
+    let changed = false;
+    for (const id of new Set([...Object.keys(th), ...Object.keys(fresh), ...Object.keys(seen)])) {
+      const c = Math.max(0, +th[id] || 0);
+      // (Clot laid down since the last step is fresh. A clot cut down from outside keeps no more fresh clot than it has left: which part a slider takes
+      // away is not known, so the fresh part is only capped.)
+      const f0 = Math.min(c, (fresh[id] || 0) + Math.max(0, c - (seen[id] || 0)));
+      const k = p.anticoag ? clotLysisPerDay(id) : 0, rate = k + 1 / CLOT_LYSIS.organizeDays, decay = Math.exp(-rate * days);
+      const lysed = k > 0 ? Math.min(c, f0 * (1 - decay) * k / rate) : 0, c1 = c - lysed;
+      if (lysed > 1e-12) { changed = true; if (c1 > 1e-6) th[id] = c1; else delete th[id]; }
+      const left = th[id] || 0, f1 = Math.min(left, f0 * decay);
+      // (A fresh part under 1e-9 is all organized: dropped, so an anticoagulated old clot stops changing the params, and the page is no longer sent them every day.)
+      if (left > 0) { if (f1 > 1e-9) fresh[id] = f1; else delete fresh[id]; seen[id] = left; } else { delete fresh[id]; delete seen[id]; }
     }
+    if (changed) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
   }
 
   /**
@@ -2429,6 +2466,8 @@ export class Engine {
     }
     Object.assign(this, { t: c.t, day: c.day, baro: c.baro, MAPf: c.MAPf, habr: c.habr, hr: c.hr, slow: c.slow, blood: c.blood,
       bleed: c.bleed, infusions: c.infusions, bands: c.bands, iap: c.iap, valsalva: c.valsalva || { until: -1, start: -1 }, evState: c.evState || {} });
+    // (A state saved before the clot's fresh share was kept (CLOT_LYSIS) has a clot of unknown age: it is taken as established, which anticoagulation leaves.)
+    if (this.slow && !this.slow.clotSeen) { this.slow.clotSeen = { ...this.params.thrombus }; this.slow.clotFresh = {}; }
     // EXT-ENG-1: the moment's own beat phase and cardiac-output filter. A snapshot made before they were kept has neither: the beat then starts
     // at phase 0 and the filter at the first step's output, not the later moment's values this engine happened to hold.
     // (The stay clock is the moment's own. A snapshot from before it was kept: its day counter's seconds on top of its bedside seconds.)
