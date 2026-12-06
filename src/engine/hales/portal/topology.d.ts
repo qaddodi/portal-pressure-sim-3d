@@ -50,6 +50,8 @@ export type NetEdge = {
 };
 /** The pressure (mmHg) the IVC at the hepatic veins sits above the right atrium at resting flow, beyond the old frictional gap: the pooled FHVP − RA gap (Mohammad, 5 Dec 2026). */
 export declare const CAVAL_GAP: number;
+/** The one belly-to-chest pressure frame: resting outside pressures (mmHg absolute) and the diaphragm crossing's collapse point above the belly's pressure. */
+export declare const FRAME: Readonly<{ REST: Readonly<Record<'abd' | 'liv' | 'dia' | 'gas' | 'thor' | 'eso' | 'none', number>>; pcrit: number }>;
 /** How far each node rests above its listed pressure by the IVC-to-atrium gap (CAVAL_GAP below the cava's way to the atrium, 0 above it). */
 export declare const CAVAL_LIFT: Readonly<Record<string, number>>;
 export declare const NODES: NetNode[];

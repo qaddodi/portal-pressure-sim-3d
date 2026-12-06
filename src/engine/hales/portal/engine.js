@@ -1,9 +1,8 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
-import { FRAME } from './frame.js';
 import { deepFreeze } from '../core/physiology.js';
-import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
+import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
@@ -40,7 +39,7 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // IVC-to-atrium gap (topology.js CAVAL_GAP) the veins' collapse point is read in the frame this was fitted in (computeG, liftE), so the 0.6 fit stands.
 // The model's numbers for those rows (and rest.hvpg.tense, tap.co) are validation/REPORT.md's, never typed here. (0.75, Luca's own three quarters,
 // fitted the free pressure better but let the HVPG fall as the belly filled once the collapse point was read in that frame: independent review, 6 Dec 2026.)
-// In the one belly-to-chest frame (frame.js) the share is the hiatus's: the crossing's outside pressure between belly and chest. Refitted
+// In the one belly-to-chest frame (topology.js FRAME) the share is the hiatus's: the crossing's outside pressure between belly and chest. Refitted
 // jointly with the frame (re-base variant B, 6 Dec 2026, with FRAME.pcrit -2.5 and THORAX.share 0.2): 0.6, read by the veins' outlets ('dia') and the
 // hiatus through one formula (diaExt). 0.45 let the caudate grow as test/caudate-ivc.mjs asks but held the decompensated tense output
 // up so a tap lowered it, and the ostial reference fell onto the solved cava (test/chest-share.mjs, test/sampling-sites.mjs). The caudate's root was
@@ -514,7 +513,7 @@ export class Engine {
       : e.Q && CAVAL_LIFT[e.from] > CAVAL_LIFT[e.to] ? this.Rbase[k] - (CAVAL_LIFT[e.from] - CAVAL_LIFT[e.to]) / e.Q : this.Rbase[k]));
     // (The gap's share of such an edge's resistance, which rides the mean flow on a live step, GAP_TAU: gapR its resistance now (computeG), gapQ the flow's mean.)
     this.gapShare = Float64Array.from(EDGES, (e, k) => (!e.part && this.hostR[k] < this.Rbase[k] ? 1 - this.hostR[k] / this.Rbase[k] : 0));
-    // (frame.js step 3: the veins and collaterals that leave the belly for the chest (crossE); each is a Starling resistor against the
+    // (topology.js FRAME step 3: the veins and collaterals that leave the belly for the chest (crossE); each is a Starling resistor against the
     // belly's absolute pressure, its collapse point REST.abd + pcrit above the belly's rise (liftE), its tube law referenced to its absolute
     // transmural pressure at rest; the caval gap is the waterfall's step, no longer a share of any edge's resistance.)
     const BELLY = new Set(['abd', 'liv', 'dia', 'gas']), CHEST = new Set(['thor', 'eso']);
@@ -1020,7 +1019,7 @@ export class Engine {
     return kind === 'abd' ? iapDev : kind === 'liv' ? still : kind === 'dia' ? this.diaExt(iapDev, still) : kind === 'hiatus' ? this.diaExt(iapDev, still) : kind === 'thor' ? ext[this.ni.SVC] : kind === 'eso' ? ext[this.ni.VAR]
       : kind === 'gas' ? ext[this.ni.GV] : 0;
   }
-  /** A node's outside pressure, mmHg absolute (frame.js step 1): the deviation the tube laws read (ext) plus its compartment's resting pressure. */
+  /** A node's outside pressure, mmHg absolute (topology.js FRAME step 1): the deviation the tube laws read (ext) plus its compartment's resting pressure. */
   outsideAbs(i, ext = this.ext) { return ext[i] + (FRAME.REST[NODES[i].ext] ?? 0); }
   /** The outside pressure of the vessels at the diaphragm ('dia': the hepatic veins' outlets, the caudate veins), mmHg above rest: DIA.share of the
    *  belly's standing pressure and the rest of the calm chest's (THORAX), with the belly's breath and strain (iapDev − still). The one formula for it:
@@ -1115,7 +1114,7 @@ export class Engine {
             // which the caudate's dent and the venules add in series as they did to the two-end law's.
             const kd = KD[e.kind] ?? 0.03, u = P[up] - x, dd = P[dn] - x;
             if (this.tetherE[k] && u > 0) {   // (held open while its belly end is above the hiatus's pressure; below it, the vein's own collapse law)
-              // (frame.js step 3: the crossing runs through the caval foramen of the central tendon, which the cava is fixed to and which holds it open:
+              // (topology.js FRAME step 3: the crossing runs through the caval foramen of the central tendon, which the cava is fixed to and which holds it open:
               // it keeps its resting resistance, and once its chest end falls below the hiatus's pressure it drains to that pressure (a waterfall), so
               // the step to the chest is its resistance's at the flow (it grows with the output, as the cohorts' gap does: Bosch 1984 on propranolol,
               // RA +1.8, FHVP +1.3) plus the belly's waterfall's.)
@@ -1175,7 +1174,7 @@ export class Engine {
           const lf = this.liftN[f], lt = this.liftN[t];   // (in the frame the law was set in: liftE)
           R = e.Ropen * Math.pow(e.dMax / dd, 4) * tubeResistanceFactor(P[f] - lf - this.ext[f], P[t] - lt - this.ext[t], (this.refP ? this.refP[f] : this.Pbase[f]) - lf, (this.refP ? this.refP[t] : this.Pbase[t]) - lt, KD.collateral);
           R /= this.patency(e);
-          // (frame.js step 3: a collateral that leaves the belly for the chest cannot drain below the belly's absolute pressure at the diaphragm.)
+          // (topology.js FRAME step 3: a collateral that leaves the belly for the chest cannot drain below the belly's absolute pressure at the diaphragm.)
           if (this.crossE[k]) {
             const xa = extE[this.edgeExt[k]] + FRAME.REST.abd + FRAME.pcrit;
             if (P[f] > xa && P[t] < xa) { this.wf[k] = 1; this.wfx[k] = xa; this.wfw[k] = 1; this.wfo[k] = 0; }
@@ -1986,7 +1985,7 @@ export class Engine {
    *  is an inadequate reference, the agreement poorest with a raised abdominal pressure (Mohammad, 5 Dec 2026: "so it reflects real life"). At rest and in
    *  moderate ascites nothing changes. `iap` is the breath's mean, as P is. */
   ivcAtHepaticVeins(P = this.Pf || this.P, iap = this.iapf ?? this.iap ?? 5) {
-    return Math.max(P[this.ni.IVCS], FRAME.REST.abd + FRAME.pcrit + this.diaExt(iap - 5, iap === (this.iapf ?? this.iap) ? (this._iapStillDev ?? iap - 5) : iap - 5));   // (frame.js step 3: the cava at the ostia is held at the hiatus's absolute pressure)
+    return Math.max(P[this.ni.IVCS], FRAME.REST.abd + FRAME.pcrit + this.diaExt(iap - 5, iap === (this.iapf ?? this.iap) ? (this._iapStillDev ?? iap - 5) : iap - 5));   // (topology.js FRAME step 3: the cava at the ostia is held at the hiatus's absolute pressure)
   }
 
   rollRupture(days, out) {
@@ -2189,7 +2188,7 @@ export class Engine {
   /** The excess gradient that remodels collateral k (slowStep) and opens it at once behind a clot (collateralD): a crossing at the diaphragm reads it
    *  against the hiatus's absolute pressure (routeExcessCrossing), the rest against their route's own ends (routeExcess). One reading for both. */
   collateralDrive(k, P = this.P) { const e = EDGES[k]; return this.crossE[k] ? this.routeExcessCrossing(e.route, P) : this.routeExcess(e.route, P); }
-  /** routeExcess for a route that crosses the diaphragm (frame.js step 3): its chest end drains no lower than the belly's absolute pressure, now and in
+  /** routeExcess for a route that crosses the diaphragm (topology.js FRAME step 3): its chest end drains no lower than the belly's absolute pressure, now and in
    *  the healthy reference (5 mmHg), so a cava the belly squeezes does not read as a blocked one (concession bcs-c9-belly). */
   routeExcessCrossing([a, b], P = this.P) {
     const i = this.ni[a], j = this.ni[b], st = this._iapStillDev ?? 0, pab = this.diaExt(st, st) + FRAME.REST.abd + FRAME.pcrit;
