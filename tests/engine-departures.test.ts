@@ -69,10 +69,13 @@ test('the Advanced physiology table: a recorded row is a row of the 2D table tha
   // the caval gap (11, 13%); at tone 2.5 the heart rate is 62 (2D 56, +10%) and the varix 6.3 mm (2D 5.5, +14%). Each is its own named key, never a wider default.
   // And (hales-engine d5c3ec3, the kidney: sodium and water balance, 6 Dec 2026, Mohammad: "Yes accept"): the kidney now holds the volume the dilated
   // circulation keeps, so at splanchnic tone 0.4 the FHVP is 6.9 mmHg (2D 4.9; 0.52 over it beyond the caval gap, 11%), inside the usual 5 to 10.
+  // Same cause, Mohammad's card "Accept all five" (6 Dec 2026): splanchnic tone 0.4, IVC 6.0 (2D 4.0, 12%) and heart rate 78 (2D 87, -10%);
+  // systemic tone 0.4, IVC 5.8 (2D 3.7, 16%) and RA 3.6 (2D 3.1, 14%); systemic tone 2.5, output 5.5 (2D 4.9, 11%).
   const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
-    'splanchnicTone=0.4 fhvp': 0.15,
+    'splanchnicTone=0.4 fhvp': 0.15, 'splanchnicTone=0.4 ivc': 0.15, 'splanchnicTone=0.4 hr': 0.15,
+    'systemicTone=0.4 ra': 0.2, 'systemicTone=2.5 co': 0.15,
     'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3,
-    'systemicTone=0.4 fhvp': 0.15, 'systemicTone=0.4 ivc': 0.15, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
+    'systemicTone=0.4 fhvp': 0.15, 'systemicTone=0.4 ivc': 0.2, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
   };
   // The engine's named level shift (hales-engine 6abeae3, "Fix resting liver pressures", 6 Dec 2026): every node that drains through the IVC rests CAVAL_GAP mmHg higher
   // than the 2D app had it, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
