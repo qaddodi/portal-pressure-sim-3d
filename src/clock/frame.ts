@@ -61,6 +61,12 @@ export type Draws = 'figure' | 'dom';
  * stall pauses a glide and the glide goes on from where it was.
  */
 export const MOTION_HITCH_MS = 50;
+/**
+ * The order of the draws in the render phase. The charts draw BEFORE the 3D figure: a chart is drawn on the shared chart context and handed to its canvas as a bitmap
+ * (ui/charts/gl.ts), and the hand-over waits until the GPU has done everything queued before it. Drawn after the figure, every chart waited for the figure's whole frame on the GPU
+ * (iPhone ?perf at e405279b, the endoscope over the body: "painter endo-scope gpu" 15 ms a typical frame and up to 75; the beat card paid it, 21 ms, in the frames it drew first).
+ */
+export const RENDER_ORDER = { charts: -5, figure: 0 } as const;
 /** The ask options of a frame that moves only the page around the figure: `clock.hold(tag, DOM)`, `clock.invalidate(tag, DOM)`. */
 export const DOM = { draws: 'dom' } as const;
 

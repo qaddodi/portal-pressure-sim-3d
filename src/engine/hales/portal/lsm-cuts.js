@@ -4,6 +4,7 @@
 // - each further 5 kPa from 10 to 25 carries a higher risk of decompensation (1.8, the rule of 5);
 // - ≤15 with platelets ≥150K rules CSPH out (1.15); ≥25 rules CSPH in (1.16 b; BMI <30 for MASLD).
 import { PPG_CUTS, pastAmber } from './pressure-cuts.js';
+import { CAVAL_GAP } from './topology.js';
 export const LSM_CUTS = Object.freeze({ unlikely: 10, likely: 15, ruleIn: 25, ruleOutPlt: 150 });
 /** The steps of the rule of five the bar prints a tick at. */
 export const LSM_STEPS = Object.freeze([5, 10, 15, 20, 25]);
@@ -11,11 +12,11 @@ export const LSM_STEPS = Object.freeze([5, 10, 15, 20, 25]);
 /** Where Baveno VIII's stiffness rules for CSPH (1.15 to 1.17, 1.19) can be read: they are written for compensated advanced chronic liver disease, a liver stiff from scar.
  *  Two states are outside them, told from the model's own state, never from a patient's name (so every preset and every patient built by hand is judged alike):
  *  - 'congested': a liver stiff from the pressure in its veins (right heart failure, constrictive pericarditis, an IVC web, Budd–Chiari). The free hepatic vein
- *    pressure (mmHg, as printed) is CONGESTION_FHVP or more: 4 mmHg above the hepatic vein's normal 4 (engine.js CONGESTED_FROM), where the sinusoids stop dilating
- *    and stiffness climbs (metrics.js lsmOf adds 2 kPa per mmHg from 6);
+ *    pressure (mmHg, as printed) is CONGESTION_FHVP or more: 4 mmHg above the hepatic vein's normal (engine.js CONGESTED_FROM), where the sinusoids stop dilating
+ *    and stiffness climbs (metrics.js lsmOf adds 2 kPa per mmHg from 2 above it). The normal is 4 plus the IVC-to-atrium gap (topology.js CAVAL_GAP), 5.5;
  *  - 'vascular': portal hypertension or a raised stiffness with no sinusoidal scar (the model's cirrhosis slider under SCAR_MIN): sinusoidal obstruction syndrome,
  *    portal vein thrombosis, schistosomiasis, porto-sinusoidal vascular disease. A normal stiffness does not exclude portal hypertension there, and a raised one is not fibrosis. */
-export const CONGESTION_FHVP = 8;
+export const CONGESTION_FHVP = 8 + CAVAL_GAP;
 export const SCAR_MIN = 0.3;
 /** Portal hypertension without a scar: a portal pressure gradient past the amber PPG line, above 5 mmHg (pressure-cuts.js PPG_CUTS, pastAmber). */
 /** The context of a state's stiffness: 'congested', 'vascular' or null (the rules apply, or there is no liver disease to apply them to). Takes the fingerprint's or the metrics' own

@@ -14,10 +14,13 @@ import { stainTimingLines } from '../../scene/lobule/stain-timing.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
+// and whether the frosted glass is drawn (Settings > Blur effect, html[data-noglass]): a paste must say it, so two runs with it on and off can be told apart (5 Dec: a paste asked for
+// with the glass off could not show whether it was)
+const glassWord = (): string => (document.documentElement.hasAttribute('data-noglass') ? 'glass: blur off' : 'glass: blur on');
 const figureLine = (): string => {
   const d = cel.post.describe(), w = innerWidth || 1;
-  if (!d.width) return `figure: no pass target yet · edges: ${d.aa}`;
-  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa}`;
+  if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()}`;
+  return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()}`;
 };
 export const perfText = (): string => perfReport(clock.stats(), {
   ua: navigator.userAgent,

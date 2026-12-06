@@ -14,8 +14,8 @@
 //
 // The pressure across it, ΔP = R_lin·Q + B·Q|Q| (the engine solves it as a conductance with B lagged on |Q|), is made of five parts, each
 // counted once and each with its reference velocity named:
-//   tract    a fixed series term for the vein ends of the circuit (TIPS 0.156, DIPS 0.07, a drawn stent none), PRU × viscosity. It does not
-//            follow the stent's length: it is what makes wide stents plateau, not the stent's lumen.
+//   tract    a fixed series term, PRU × viscosity: none for every kind since 5 Dec 2026 (the vein ends it stood for are real pieces of the
+//            circuit; KIND). Kept as a part so the cards and the trace read the same record. Wide stents plateau on the veins around them.
 //   wall     distributed friction, C_WALL·visc·∫(10/D(x))⁴dx (D in mm, x in cm): the open stent, the waist and both cones, integrated in
 //            closed form. C_WALL is 0.005 PRU per cm at 10 mm, about 4.7 times ideal Poiseuille for blood at 3.5 cP: an effective value,
 //            calibrated to the stent's Doppler and gradient (the flow is still developing along the whole stent; its entrance length,
@@ -68,8 +68,8 @@ export const GEOM_RANGE = { len: [4, 10], waist: [0, 6], trans: [0, 2], red: [0,
 export const WAIST_MAX = 0.8;
 // The fixed series term (PRU) and whether the device has its own entrance and exit loss, by kind of stent.
 const KIND = {
-  tips: { tract: 0.156, entry: true, len: 8 },   // (0.12 until 17 Nov 2026, 0.18 from then until 27 Nov: the TIPS's outlet stretch of right hepatic vein stood inside this term while the engine joined it to the cava. The stretch is a real piece now (topology.js JUNCTION_ROWS, RHV_T), so the term is refitted down to keep the tuned post-TIPS gradients: the post-TIPS patient (cirr-decomp-tips) reads PPG 10.0 and decompensated cirrhosis + TIPS 8 mm 9.3, as before; the app's docs/tips-stent-model.md)
-  dips: { tract: 0.07, entry: true, len: 8 },   // (its shorter caudate tract is in `tract`; its wall keeps the 8 cm it always had: plan, decision D3)
+  tips: { tract: 0, entry: true, len: 8 },   // (No lumped term since 5 Dec 2026, TIPS root-cause fix: 0.12 until 17 Nov, 0.18 to 27 Nov, then 0.156, each fitted to an unsourced post-TIPS PPG of about 10. Both ends of the stent are real pieces of the circuit now, the right portal vein before it and the right hepatic vein stretch RHV_T after it (topology.js), so the term counted vessels the solver already has; at an 8 mm stent in decompensated cirrhosis it was 4.5 of the stent's 9.3 mmHg. Without it the PPG after an 8 mm TIPS is 8.2 against 8.6 ± 2.7 measured (Casado 1998, n 122) and 6.2 ± 3 (García-Pagán 2010, n 31), and the portal vein flow after a 10 mm one 1.73 L/min against 1.73 (Lafortune 1995).)
+  dips: { tract: 0, entry: true, len: 8 },   // (The same device as the TIPS, joining the portal vein to the intrahepatic cava, both real pieces: no lumped term either (it was 0.07, said to stand for its shorter caudate tract, which a shorter tract cannot add). Its wall keeps the 8 cm it always had: plan, decision D3.)
   custom: { tract: 0, entry: false, len: 10 },  // (a drawn stent: 0.05·(10/d)⁴ as it always was, the same 0.005 per cm over 10 cm)
 };
 export const STENT_KINDS = Object.keys(KIND);

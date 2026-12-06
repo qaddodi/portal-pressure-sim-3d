@@ -100,7 +100,6 @@ export function* bedsideRun(e, every = 250) {
  *  figure holds. The quiet settle has neither, and its numbers sit 0.1 to 0.6 mmHg off (HVPG, PPG), MAP about 1: a slide's words said 7.7 where the live card
  *  settled at 7.5 or 8.0 after about 20 s (play-test B12, 16 Nov 2026). Every state the page is handed (a slide's, a patient menu's) is read from here. */
 export function atBedside(e) { const g = bedsideRun(e); while (!g.next().done); }
-const REFS = ['refP', 'refQ', 'Vbase'];
 /** The patient in snap settled as it is (base) and settled with one change (rx), each on a copy; its hemodynamics only: the copies run no disease days. */
 function whatIfFrom(snapIn, patch) {
   const snap = acceptSnapshot(snapIn);
@@ -112,15 +111,13 @@ function whatIfFrom(snapIn, patch) {
 function* loadPresetKept(e, kept, id, opts) {
   const key = `${id}|${opts.days ?? ''}|${e.params.seed}`, k = kept.get(key);
   if (k) {
-    e.restore(k.snap);
-    for (const r of REFS) e[r] = Float64Array.from(k[r]);
-    e.Qpref = k.Qpref;
+    e.restore(k.snap);   // (the snapshot carries the patient's references: Engine.snapshot)
     e.eventLog = []; e.newEvents = []; e.eventCount = 0;
     return e.params;
   }
   const params = yield* e.loadPresetSteps(id, opts);
   if (kept.size >= KEPT_MAX) kept.delete(kept.keys().next().value);
-  kept.set(key, { snap: e.snapshot(), Qpref: e.Qpref, ...Object.fromEntries(REFS.map((r) => [r, Float64Array.from(e[r])])) });
+  kept.set(key, { snap: e.snapshot() });
   return params;
 }
 

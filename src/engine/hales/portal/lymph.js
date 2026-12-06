@@ -1,3 +1,4 @@
+import { CAVAL_GAP } from './topology.js';
 // The liver's and the gut's lymph: how fast it forms, the tissue pressure it meets and what the lymphatics can carry (engine.js starling,
 // slowProcesses). One copy, read by the engine and by the fluid card's forces (tool-fluid.js), so the two cannot drift apart.
 
@@ -8,20 +9,43 @@
 // - Formation, per bed, by Starling: the liver's hepBase (its healthy rate) plus kfHep for each mmHg of net filtration pressure beyond the
 //   healthy liver's offset (`hepOffset`), so it rises with the sinusoidal pressure without limit and never falls below hepBase; the gut's
 //   likewise from its capillary pressure (kfSpl, beyond its basal lymph, PROT.gutBase).
-// - The back-pressure the filtrate meets is the liver tissue's (`tissueP`), which the belly's pressure presses on. The model's sinusoids
-//   take only part of a rise in the belly's pressure (about a third, through the portal vein; their nodes are not themselves in the belly),
-//   though in life the liver and its sinusoids are pressed together. So the tissue's pressure leaves out `iapShare` of the rise, up to
-//   `iapGap` mmHg (reached at 20 mmHg, tense ascites), and takes the whole of any rise beyond that. Up to tense ascites the belly's
-//   pressure is then a small brake (about 0.3 mmHg of filtration pressure per mmHg) and the lymph stays many times its usual flow; past
-//   it the brake is whole, so more ascites, a higher pressure and more lymph can never feed on each other (the ascites cannot run away).
+// - The back-pressure the filtrate meets is the liver tissue's (`tissueP`), which the belly's pressure presses on. The liver's interstitium is a
+//   compartment of its own: the filtrate enters it from the sinusoids and leaves by the hilar lymphatics (to the thoracic duct, in the chest)
+//   and through the capsule into the belly, so it takes only part of a rise in the belly's pressure, and the liver's leak is affected little
+//   by it (Levitt 2012, BMC Gastroenterol 12:26: "PA should have only a small to negligible effect" on it). So the tissue's pressure leaves out
+//   `iapShare` of the rise, up to `iapGap` mmHg (reached at 15 mmHg, tense ascites), and takes the whole of any rise beyond that. Up to tense
+//   ascites the belly's pressure is then a part brake on the liver's lymph and what limits the volume is mainly the peritoneum's take-back,
+//   which rises with the belly's pressure (Levitt 2012: homeostasis "when the rising ascitic pressure increases the rate of peritoneal lymph";
+//   engine.js PERIT); past it the brake is whole, so more ascites, a higher pressure and more lymph can never feed on each other (the ascites
+//   cannot run away). The hepatic veins' outlets, which follow the belly only once it closes them (engine.js DIA), do not lift the sinusoids
+//   enough below that to stand in for it: with the whole rise on the tissue (iapShare 0, 5 Dec 2026, F-11) the liver's lymph was braked one
+//   for one from the first litre and an untreated decompensated patient stopped at 4.3 L at 120 days (4.5 L and a belly pressure of 10.4 mmHg at 240), where untreated,
+//   sodium-retaining cirrhosis fills on to tense ascites (8 to 15 L drained at large-volume taps, Gines 1987; 15 to 25 mmHg before a tap).
+//   iapShare is FITTED to that (0.6: 7.0 L and 14.4 mmHg at 120 days, where it levels off; albumin 1.8 g/dL, 7.8 L and 16.1 mmHg, tense) and
+//   kfHep with it to the decompensated preset's volume on diuretics (3.15 L, on the caval gap's offsets), which also leaves the compensated and CSPH patients dry
+//   (F-11's 1.15 gave CSPH 0.07 L before the caval gap, and the app's compensated HCV course 0.61 L). The gut is not the liver: its wall lies in the ascites and its filtrate meets the belly's whole pressure
+//   (gutTissueP). The hepatic veins' share of the belly (engine.js DIA, 0.75 from the caval gap) is not the lever: at 0.9 the tense free hepatic pressure
+//   nears Ruiz-del-Arbol 1997 (14.5 mmHg), but at high volumes the gut's inflow then falls and the HVPG with it, against the no-fall rule
+//   (test/ascites-hvpg-rule.mjs), so it waits on that gap (tap-map-fall). The sinusoid nodes' outside pressure ('liv', the belly's whole) and
+//   their interstitium's (tissueP, part of it) differ on purpose: the first sets the tethered sinusoids' width, which the belly barely changes,
+//   the second the filtrate's back-pressure. Thread "Raise the untreated ascites plateau", 5 and 6 Dec 2026; test/ascites-untreated.mjs.
 // - Capacity (slow.lymphCap): `base` in a healthy adult (about 7.2 L/day, several times what a healthy liver and gut make: the lymphatics'
 //   reserve); it remodels toward chronic demand (the duct and the hilar lymphatics dilate) by `adaptFrac` of the demand beyond it, over
 //   two to three weeks (`adapt` per day), and levels off at `max` (about 14 L/day). What the lymphatics carry is the lymph made up to that
 //   capacity; the rest is ascites.
-export const LYMPH = { hepBase: 0.5, hepOffset: 0.75, kfHep: 1.15, kfSpl: 0.25, iapShare: 0, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
-/** The tissue pressure the sinusoidal and gut filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, less the part of
- *  its rise the sinusoids already take (LYMPH.iapShare, up to iapGap mmHg). Continuous, and never below 5 + (1 − iapShare) of the rise. */
+// (hepOffset and splOffset follow the IVC-to-atrium gap: the healthy sinusoids and gut capillaries rest CAVAL_GAP higher (topology.js), and the offsets are the healthy
+// liver's and gut's, so the lymph made at each disease stage is unchanged by it: without them a CSPH liver formed ascites, 5 Dec 2026. The gap is a resistance, so it
+// lifts a hyperdynamic cirrhotic liver's sinusoids about 0.4 more than a healthy one's; the liver's offset takes that too, FITTED to the presets' ascites as they were
+// before the gap (CSPH 0.07 → 0.01 L, decompensated 3.13 → 3.14 L), the way the lymph's constants were fitted first. That fit was made with kfHep 1.15 and iapShare 0;
+// the +0.4 was kept as it was through the refit to 0.775 and 0.6 (6 Dec 2026), and it no longer is what keeps CSPH dry: at 0.775 it is worth about 0.3 mL/min.)
+export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 0.775, kfSpl: 0.25, iapShare: 0.6, iapGap: 6, base: 5, max: 10, adapt: 0.06, adaptFrac: 0.55 };
+/** The tissue pressure the liver's sinusoidal filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, less the part of
+ *  its rise the liver's interstitium does not take (LYMPH.iapShare, up to iapGap mmHg). Continuous, and never below 5 + (1 − iapShare) of the rise. */
 export const tissueP = (iap) => { const d = (iap ?? 5) - 5; return 5 + d - Math.min(LYMPH.iapShare * Math.max(0, d), LYMPH.iapGap); };
+/** The tissue pressure the gut's capillary filtrate meets (mmHg): the belly's own. The bowel wall lies in the ascites, its interstitium against the
+ *  peritoneal fluid (Levitt 2012: the intestine's filtration is near zero at steady state, PI ≈ PA), so the liver's partial share (tissueP)
+ *  is not the gut's. (Until 6 Dec 2026 the gut read tissueP: with iapShare 0.5 its lymph rose as the belly filled, a small runaway; independent review.) */
+export const gutTissueP = (iap) => iap ?? 5;
 /** The oncotic pull across the sinusoid wall (mmHg) at serum albumin `alb` (g/dL) and wall reflection coefficient `sigH`. */
 export const sinusoidPull = (alb, sigH) => { const pic = 25 * (alb / 4); return sigH * (pic - pic * (1 - sigH) * 0.9); };
 /** The liver's lymph (mL/min) for a push `out` (mmHg: the mid-sinusoidal pressure less the tissue's) against a pull `pull`. */

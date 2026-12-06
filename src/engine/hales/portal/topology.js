@@ -16,6 +16,16 @@ import { JUNCTION_ROWS, cutGraph } from './junctions.js';
 /** A node of the network: id, label, resting pressure (mmHg), compliance, what presses on it from outside ('none', 'abd', 'liv', 'dia', 'thor', 'gas', 'eso', 'hep' ...) and its kind. */
 /** @typedef {{ id: string, label: string, P: number, C: number, ext: string, kind: string, junction?: string }} NetNode */
 /** @type {NetNode[]} */
+// The IVC-to-atrium gap (Mohammad, 5 Dec 2026, card "Match the FHVP-RA gap (pooled)"). The free hepatic vein pressure is the IVC's at the hepatic veins (within 1 to
+// 2 mmHg: Groszmann 2004, Baveno VII 1.8), and every cohort read it well above the right atrium: FHVP − RA 2.0 (Bosch 1984), 2.7 (Bañares 2002), 3.3 and 3.9
+// (Villanueva 2016), 3.9 (Bañares 1999), against the model's 1.1 in every stage. Their absolute FHVP spreads 5.7 to 9.6 with each cohort's filling pressures, so
+// the gap is what binds, not the level. Every node that drains through the IVC rests CAVAL_GAP higher than its listed pressure; the nodes above the cava (the
+// arteries, the atrium, the upper body's veins, the azygos) do not move, so the gap sits on the IVC-to-atrium segment (IVCS_RA) as a resistance (calibration by
+// construction, R = ΔP / Q). Being a resistance it shrinks when the output falls, as the cohorts saw on propranolol (Bosch: RA +1.8, FHVP +1.3). 1.5 gives
+// FHVP − RA 2.6 to 2.7 in every stage (test/caval-gap.mjs); 2.0 (3.1) put the healthy portal vein on its 10 mmHg line. What was fitted to the old resting
+// pressures follows it: the lymph's healthy offset (lymph.js) and the varix's tear point (engine.js VARIX.Tcrit).
+export const CAVAL_GAP = 1.5;
+const CAVAL_ABOVE = new Set(['AO', 'HA', 'RA', 'SVC', 'AZY', 'UPPV']);
 const BASE_NODES = [
   // id, label, P, C, ext, kind
   ['AO', 'Aorta', 93, 1.8, 'none', 'artery'],   // (arterial compliance, physiology.js ARTERY)
@@ -69,6 +79,7 @@ const BASE_NODES = [
   ['LRV', 'Left renal vein', 6.0, 1, 'abd', 'vein'],
   ['RRV', 'Right renal vein', 6.0, 1, 'abd', 'vein'],
 ].map((/** @type {[string, string, number, number, string, string]} */ [id, label, P, C, ext, kind]) => ({ id, label, P, C, ext, kind }));
+const LIFTED_NODES = BASE_NODES.map((n) => ({ ...n, P: n.P + (CAVAL_ABOVE.has(n.id) ? 0 : CAVAL_GAP) }));
 
 // Edge kinds:
 //   arteriole – fixed-geometry resistance with vasomotor tone (group)
@@ -134,7 +145,7 @@ const BASE_EDGES = [
   { id: 'POST_R_MHV', from: 'CV_R', to: 'MHV', Q: 5.2, kind: 'liver', lobe: 'R', zone: 'post', d: 5, label: 'Central veins → MHV' },
   { id: 'POST_L_LHV', from: 'CV_L', to: 'LHV', Q: 7.0, kind: 'liver', lobe: 'L', zone: 'post', d: 5, label: 'Central veins → LHV' },
   { id: 'POST_L_MHV', from: 'CV_L', to: 'MHV', Q: 3.0, kind: 'liver', lobe: 'L', zone: 'post', d: 4, label: 'Central veins → MHV' },
-  { id: 'CAUD', from: 'CV_R', to: 'IVCS', Q: 0.8, kind: 'vein', d: 3, label: 'Caudate lobe veins' },
+  { id: 'CAUD', from: 'CV_R', to: 'IVCS', Q: 0.8, kind: 'vein', d: 3, venules: 'POST_R_RHV', label: 'Caudate lobe veins' },
 
   // Wedge compartments (§7.2): stagnant column to sinusoid inlet, leak to central veins, outflow to HV
   { id: 'WC_R', from: 'SIN_R', to: 'W_R', G: 0.02, kind: 'wedge', role: 'col', w: 'R' },
@@ -202,9 +213,20 @@ const BASE_EDGES = [
   { id: 'REX', from: 'SMV', to: 'LPV', kind: 'shunt', shunt: 'rex', d: 8, label: 'Meso-Rex bypass' },
 ];
 
+/** Where the caudate lobe lies on the cava: the share of the IVC (IVC_IS, from the renal veins at 0 to the hepatic veins' ostia at 1) that runs behind it, the
+ *  retrohepatic IVC in the caudate's groove (Couinaud's segment I lies in front of the cava from the ostia down; the retrohepatic cava is about half the
+ *  renal-to-atrial course). A model choice from anatomy, not a measurement; the DIPS, which passes through the caudate into the cava, joins it inside this span
+ *  (test/caudate-ivc.mjs). cm: that stretch's length, the retrohepatic IVC's (about 7 cm; a model choice from anatomy). The engine dents it as the lobe
+ *  enlarges (engine.js CAUDATE). */
+export const CAUDATE_ON_IVC = { host: 'IVC_IS', from: 0.5, to: 1, cm: 7 };
+
 // ── Junctions: the table is junctions.js (JUNCTION_ROWS); the graph below is the base graph cut at its rows, built once ──────────────────────────────────────────
 export { JUNCTION_ROWS };
-const cut = cutGraph(BASE_NODES, BASE_EDGES, JUNCTION_ROWS);
+const cut = cutGraph(LIFTED_NODES, BASE_EDGES.map((e) => (e.bedP != null ? { ...e, bedP: e.bedP + CAVAL_GAP } : e)), JUNCTION_ROWS);
+const unlifted = new Map(cutGraph(BASE_NODES, BASE_EDGES, JUNCTION_ROWS).nodes.map((n) => [n.id, n.P]));
+/** How far each node (junction nodes too) rests above its listed pressure by the IVC-to-atrium gap: CAVAL_GAP below the cava's way to the atrium, 0 above it. An edge
+ *  whose ends differ by it (the cava into the atrium) carries the gap as part of its resistance, which is not its lumen's: a narrowing of it (an IVC web) narrows the lumen only (engine.js hostR). */
+export const CAVAL_LIFT = Object.freeze(Object.fromEntries(cut.nodes.map((n) => [n.id, Math.round((n.P - unlifted.get(n.id)) * 1e9) / 1e9])));
 export const NODES = cut.nodes;
 export const EDGES = cut.edges;
 /** The ids of the pieces a host is cut into, from its `from` end, for each host that is cut (a vein that is whole is not a key). */
@@ -311,9 +333,12 @@ export const SPLANCHNIC_ARTERIES = ['A_SMA', 'A_IMA', 'A_SPL', 'A_LGA'];
 // A stent (TIPS, DIPS, a drawn stent) is read higher again (app review H4, 5 Nov 2026: open 8 and 10 mm stents read 60–100 cm/s at K 2,
 // "Low velocity: suggests stenosis"): the scanner takes the spectrum's peak systolic velocity at an angle-corrected gate, in a lumen that the
 // pseudointima, an underdilated covered stent and its curve leave narrower than the stent's nominal diameter, where the model's velocity is the
-// time-mean flow over the nominal lumen. STENT_DOPPLER_K = 3.4 brings patent 8 and 10 mm stents in compensated and decompensated cirrhosis
-// to about 105–180 cm/s, as patent stents read on follow-up scans (Mitchell et al., Abdom Radiol 2025: 141–185 cm/s at 8 mm, 141–149 at 10 mm).
-export const STENT_DOPPLER_K = 3.4;
+// time-mean flow over the nominal lumen. STENT_DOPPLER_K = 2.6 is fitted (validation/parameters.json): the flow is still developing along the
+// stent, where the peak is only 1.1 to 1.3 times the mean, so the rest is the scanner's peak systolic reading in a narrower real lumen. Patent 8 and 10 mm stents in compensated and decompensated cirrhosis read about 105–190 cm/s, as patent stents read on
+// follow-up scans (Mitchell et al., Abdom Radiol 2025: 141–185 cm/s at 8 mm, 141–149 at 10 mm). (It was 3.4 until 5 Dec 2026, fitted while the
+// stent carried a fifth too little flow: its lumped tract term, stent-geom.js. With the flow right, the factor came back to the physical one and the
+// readings stayed where they were: an 8 mm stent in decompensated cirrhosis 198 then, 187 now.)
+export const STENT_DOPPLER_K = 2.6;
 export const dopplerK = (e) => (e?.kind !== 'shunt' ? 1 / 0.57 : isStent(e) ? STENT_DOPPLER_K : 2);
 // Stents: the TIPS, the DIPS and the shunts drawn with the stent tool. Each is sampled by Doppler at its portal end
 // (proximal), its middle and its systemic end (distal). A stent may hold two narrowings (stent-geom.js): an end stenosis, a short

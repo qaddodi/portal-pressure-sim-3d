@@ -1,4 +1,4 @@
-// The dock's strip and the hint in the Lobule and Sinusoid views, derived from the real sources the app mounts (the components are .tsx, which node cannot import, so this reads
+// The dock's strip in every view and the hint, derived from the real sources the app mounts (the components are .tsx, which node cannot import, so this reads
 // them and the stylesheets they depend on): the Mac play-test (20 Nov) showed no readouts in the Sinusoid because 2D's CSS hides the lobule group unless the strip carries `lob`,
 // and the hint note sat under the view pill because the toast stood at a fixed 84 px from the foot instead of above the dock.
 import { test } from 'node:test';
@@ -9,19 +9,11 @@ import { layoutVars, layoutClass } from '../src/ui/shell/room.ts';
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const bar = read('src/ui/shell/PlayBar.tsx'), css = read('src/ui/styles/app-08-cards.css'), shell = read('src/ui/shell/shell.css'), sh = read('src/ui/shell/Shell.tsx');
 
-test('2D\'s stylesheet hides the lobule group unless the strip has `lob`; the lobule strip carries it, and carries the group the CSS names', () => {
-  assert.match(css, /\.readouts:not\(\.lob\) \.ro-group\[data-group="lobule"\] \{ display: none; \}/);
-  const strip = bar.slice(bar.indexOf('function LobuleReadouts'), bar.indexOf('/** The dock\'s readout strip'));
-  assert.match(strip, /className="readouts lob"/);
-  assert.match(strip, /data-group="lobule"/);
-  assert.match(strip, /className="metric|<Tile /, 'tiles are drawn');
-});
-
-test('the strip swaps to the lobule flows in the Lobule view and in the Sinusoid view, and back elsewhere', () => {
+test('the strip reads HVPG and PPG in every view, Lobule and Sinusoid included: no lobule-flow group in the bar or the sheets (Mohammad, 5 Dec 2026; the 20 Nov `lob` strip is retired)', () => {
   const ro = bar.slice(bar.indexOf('export function Readouts'));
-  assert.match(ro, /view === 'lobule' \|\| view === 'sinusoid'\) return <LobuleReadouts \/>/);
-  assert.match(ro, /data-group="pressure"/, 'HVPG and PPG in the other views');
-  assert.match(bar, /useShell\(\(s\) => s\.view\)/, 'read from the shell store, as the view pills set it');
+  assert.match(ro, /data-group="pressure"/, 'HVPG and PPG');
+  assert.ok(!/data-group="lobule"|className="readouts lob"/.test(bar), 'no lobule group in the bar');
+  assert.ok(!/ro-group\[data-group="lobule"\]|\.readouts:not\(\.lob\)/.test(css), 'no sheet rule for the retired lobule group');
 });
 
 test('the tile reads as 2D\'s: "%" with " of healthy" in .u-x', () => {

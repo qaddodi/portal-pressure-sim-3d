@@ -59,18 +59,39 @@ export function defaultParams() {
 /** The tube's gastric balloon is up: filled on its own, or carried by the esophageal balloon, which goes on a tube already anchored in the stomach. */
 export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 
+// ── β1 blockade: one degree per drug, from which the heart's whole answer follows ─────────────────────────────────────────────────────────────────────────────────────
+// A beta-blocker takes the sympathetic drive off the heart through one receptor, so the rate, the force of each beat and the baroreflex's two arms on the heart move
+// together, by how far the drug blocks β1 (`b1`: 1 is the blockade the trials titrate to, a resting heart rate down by about a quarter in Bosch 1984). Before
+// 5 Dec 2026 the rate and the force were set apart and the reflex's inotropy was not blocked at all: the force fell 8 % and the reflex gave a third of it back as
+// the pressure dipped, so propranolol cut the output 7 % where five cohorts measured 17 to 23 % (Bosch 1984 -23 %, Bañares 1999 -22 %, Bañares 2002 -22 %,
+// Villanueva 2016 -20 % and -17 %), with the right atrium rising a third of what they saw. Bosch's patients show the force falling too: the output fell
+// 23 % while the rate fell 14 %, so the stroke volume fell 10 % although the right atrial and wedge pressures rose 1.8 and 3.6 mmHg.
+//   rate     the resting rate's fall at full blockade (Bosch 1984 -14 %, Bañares 1999 -17 %, Villanueva 2016 -17 %)
+//   ino      the force's fall at full blockade, at the same filling (fitted to the propranolol output falls above)
+//   reflexHr the share of the baroreflex's rate answer that β1 carries (the rest is vagal and stays: the 0.4 the drugs had)
+//   (the reflex's inotropic arm is all β1, so it is blocked in full: baroContr 1 - b1)
+export const BETA1 = { rate: 0.2, ino: 0.3, reflexHr: 0.6 };
+const beta1 = (b1) => ({ b1, hr: 1 - BETA1.rate * b1, contr: 1 - BETA1.ino * b1, baroHr: 1 - BETA1.reflexHr * b1, baroContr: 1 - b1 });
+
 export const DRUGS = {
+  // (The β1 change of 5 Dec 2026 moved part of each beta-blocker's portal answer onto the heart: a fall in output now lowers the splanchnic inflow too, so
+  // `spl` came down to keep the HVPG falls (propranolol 1.2 to 1.15, carvedilol 1.17 to 1.0), and carvedilol's `sys` rose 0.68 to 0.78 to keep C8's 5 to 8 mmHg
+  // fall in mean arterial pressure now that its output falls 12 to 15 %. Carvedilol's β1 degree is 0.95: its rate falls less than propranolol's in the same trials
+  // (Bañares 1999: -10.5 % against -16.7 %), part of that the reflex answering its lower pressure. Propranolol's `sys` 1.2 is its β2 blockade in the systemic
+  // arterioles, α-tone left unopposed: Bosch 1984 measured the systemic resistance up 25 % with the mean arterial pressure held; at 1.0 the pressure fell
+  // 5 % once the output fell as measured.)
   // (`spl` multiplies the gut arterioles' resistance and, by HA_TONE.share as a power, the hepatic artery's (engine.js). Re-fitted on 5 Dec 2026 when the
   // hepatic artery began to take its share: propranolol, carvedilol and octreotide to the HVPG falls they gave before; terlipressin to Narahara 2005,
   // HVPG -19 % with the portal flow -32 % in decompensated cirrhosis.)
-  propranolol: { label: 'Propranolol', hr: 0.8, contr: 0.92, spl: 1.2, sys: 1.0, sin: 1.0, baroHr: 0.4,
+  propranolol: { label: 'Propranolol', ...beta1(1), spl: 1.15, sys: 1.2, sin: 1.0,
     info: 'Nonselective beta-blocker. β1 lowers cardiac output; β2 blockade leaves α-constriction unopposed in splanchnic arterioles, so portal inflow falls.' },
-  carvedilol: { label: 'Carvedilol', hr: 0.82, contr: 0.82, spl: 1.17, sys: 0.68, sin: 0.9, baroHr: 0.4, gainMax: 2,
+  carvedilol: { label: 'Carvedilol', ...beta1(0.95), spl: 1.0, sys: 0.78, sin: 0.9, gainMax: 2,
     info: 'NSBB with α1 blockade: also lowers intrahepatic (sinusoidal) tone, so HVPG falls more than with propranolol, at the cost of lower MAP.' },
   // (gainMax: the responder's gain past which carvedilol's portal answer grows no more. Its sinusoidal part lowers the liver's resistance, and past about 2 the output
   // rose over the untreated patient's (ruling Q1 A); propranolol, with no sinusoidal part, scales on to the gate's 5 (the PREDESCI test's strong responder needs 4.75).)
   // (3 Dec 2026, his ruling Q1 A: a beta-blocker never raises the cardiac output. Carvedilol's `sys` 0.58 and `contr` 0.92 lowered the afterload so far that the
   // output rose 3 % at the usual dose; `contr` 0.82 and `sys` 0.68 keep the 28 Nov fall in mean arterial pressure (C8: 5.9 mmHg, was 6.5) and the HVPG falls, and the output falls a little.)
+  // (Since 5 Dec 2026 `contr` comes from BETA1 with the rate; the output now falls 11 to 13 % on carvedilol, the Q1 A rule held with room.)
   // (The baroreflex gives back most of a systemic vasoconstrictor's rise, so `sys` is well above the rise it yields: 5 to 10 mmHg
   // in cirrhosis, a rise of at least 5 mmHg by day 3 marking a response (Nazar 2010, Hepatology 51:219). `spl` sets the HVPG
   // fall near 19 % (Narahara 2005, above), and `baroSlow` the slowing of the heart under 20 beats/min in decompensated cirrhosis (89 to 72).)
@@ -101,9 +122,10 @@ const P = (patch) => (p) => deepMerge(p, markAlbumin(patch));
 // ── Albumin follows the disease unless set by hand (his ruling Q6 A, 3 Dec 2026) ─────────────────────────────────────────────────────────────────────────────────────
 // At the default albumin of 4, the ascites FELL as the cirrhosis slider went from 85 to 100 % (0.19 L to 0.00): the sinusoid's reflection rises with the scar and nothing took the
 // albumin down with it. A falling albumin is the textbook path to ascites, so a patient whose albumin nobody has set has the disease's own: 4 g/dL to 55 % scar, then falling to
-// 2.6 at 95 % (the Work-backward search's same curve, inverse-families.js). A slider, a preset or a slide that names an albumin sets it, and it then stays as set.
+// 2.6 at 95 % and on at the same slope to 2.4 at 100 % (the Work-backward search's same curve, inverse-families.js). (It stopped at 2.6 from 95 %, and once the belly's
+// pressure no longer braked the liver's lymph one for one (lymph.js iapShare, 6 Dec 2026) the ascites fell again from 95 to 100 % scar, 5.42 to 5.32 L, as the reflection rose alone.) A slider, a preset or a slide that names an albumin sets it, and it then stays as set.
 /** The serum albumin (g/dL) of a liver with cirrhosis slider `c` (0 to 1), when nobody has set it. */
-export const albuminOfDisease = (c) => 4 - 1.4 * Math.min(1, Math.max(0, ((Number.isFinite(c) ? c : 0) - 0.55) / 0.4));
+export const albuminOfDisease = (c) => 4 - 3.5 * Math.min(0.45, Math.max(0, (Number.isFinite(c) ? c : 0) - 0.55));
 /** A patch that names an albumin sets it by hand (unless it says otherwise). */
 function markAlbumin(patch) { return isObj(patch) && Object.hasOwn(patch, 'albumin') && !Object.hasOwn(patch, 'albuminSet') ? { ...patch, albuminSet: true } : patch; }
 /** The params `q` (written in place) with the albumin following the disease: kept when it was set by hand, marked as set when it differs from `prev`'s (a whole record whose
@@ -189,9 +211,11 @@ export const PRESETS = [
     summary: 'Compensated cirrhosis at 24 weeks of pregnancy. A larger blood volume, a higher cardiac output and splanchnic vasodilation raise portal inflow, so small varices grow large. Move the weeks on the heart card.',
     note: 'Compensated cirrhosis at 24 weeks. Higher blood volume and portal inflow enlarge small varices.' },
   // (Central-vein resistance 37: at 32 (15 Nov, ENG-5) and at 34 (3 Dec, engine review M2) SOS rested on the CSPH line at 10, and its HVPG read amber or red with the last tenth.
-  // No preset rests within 0.3 of a line it is coloured by: test/steady-readings.mjs. Not higher: past 37 the settled state's right hepatic vein, squeezed by the larger
-  // belly, still swings at the TIPS junction and test/junction-table.mjs fails.)
-  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 37 }, L: { post: 37 } } }), days: 21,
+  // No preset rests within 0.3 of a line it is coloured by: test/steady-readings.mjs. Past 37 the settled state's right hepatic vein, squeezed by the larger
+  // belly, swung at the TIPS junction and test/junction-table.mjs failed, until the solver's damping (4 Dec 2026); at 43 it held on 6 Dec, before the caval gap.)
+  // (35 from 6 Dec 2026: with the liver's lymph refitted (lymph.js iapShare 0.6, kfHep 0.775) 37 left SOS 6.7 L of ascites and an HVPG of 13.6, where it had 4.0 L and 12.8;
+  // 35 gives 4.0 L, 12.5 and a PPG of 14.5, the reading it had. An acute, healthy liver's ascites rides on the lymph threshold: 34 gives 3.8 L and 12.3, 36 gives 6.0 L and 13.3.)
+  { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 35 }, L: { post: 35 } } }), days: 21,
     summary: 'Central-vein resistance: high WHVP and HVPG, hepatomegaly, ascites.',
     note: 'Resistance at the central veins. High WHVP and HVPG, hepatomegaly, ascites.' },
   { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } }), days: 60,

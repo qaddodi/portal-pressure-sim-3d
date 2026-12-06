@@ -8,7 +8,7 @@
 // two scenarios whose scores are within TIE of each other are shown as a tie, never as a first and a second.
 
 import { HVPG_CUTS } from './pressure-cuts.js';
-import { LSM_CUTS } from './lsm-cuts.js';
+import { LSM_CUTS, CONGESTION_FHVP } from './lsm-cuts.js';
 import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './metrics.js';
 import { tenth } from '../core/gap.js';
 import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX } from './inverse-families.js';
@@ -504,9 +504,9 @@ export function reasonsFor(fam, readings, best) {
   const out = [], has = (id) => fam.parts.includes(id), after = has('rhf') || has('constr') || has('bcs') || has('ivcweb');
   const hvpg = 'whvp' in readings && 'fhvp' in readings ? readings.whvp - readings.fhvp : readings.hvpg;
   const f1 = (v) => tenth(v).toString();
-  if ('fhvp' in readings && readings.fhvp >= 8 && after) out.push(`FHVP ${f1(readings.fhvp)} mmHg is raised: the pressure downstream of the sinusoids is high, which only a posthepatic block or a cardiac cause produces.`);
+  if ('fhvp' in readings && readings.fhvp >= CONGESTION_FHVP && after) out.push(`FHVP ${f1(readings.fhvp)} mmHg is raised: the pressure downstream of the sinusoids is high, which only a posthepatic block or a cardiac cause produces.`);
   if ('ra' in readings && readings.ra >= 10 && (has('rhf') || has('constr'))) out.push(`RA ${f1(readings.ra)} mmHg places the cause in the heart; the pressure is transmitted back through the IVC and hepatic veins to the liver.`);
-  if ('ra' in readings && readings.ra <= 6 && 'fhvp' in readings && readings.fhvp >= 8 && (has('ivcweb') || has('bcs'))) out.push(`RA ${f1(readings.ra)} mmHg is normal, so the obstruction lies between the liver and the right atrium (hepatic veins or IVC), not in the heart.`);
+  if ('ra' in readings && readings.ra <= 6 && 'fhvp' in readings && readings.fhvp >= CONGESTION_FHVP && (has('ivcweb') || has('bcs'))) out.push(`RA ${f1(readings.ra)} mmHg is normal, so the obstruction lies between the liver and the right atrium (hepatic veins or IVC), not in the heart.`);
   if (hvpg != null && hvpg >= HVPG_CUTS.amber && (has('sinus') || has('presin') || has('post'))) {
     const st = has('sinus') && best ? pctText(LESION.sinus.set(best.p.sinus).scar) : null;
     out.push(`HVPG ${f1(hvpg)} mmHg requires intrahepatic resistance${st && hvpg < HVPG_CUTS.red ? `; the cirrhosis slider at ${st} produces it` : ''}.`);

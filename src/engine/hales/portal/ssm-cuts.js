@@ -26,9 +26,10 @@
 // - normal: a healthy spleen's reading on the 100 Hz probe, about 15 to 20 kPa in published controls (not a guideline number); the model's is 17.
 export const SSM_CUTS = Object.freeze({ ruleIn: 55, spareScope: 40, resolved: 25, resolvedLsm: 15, normal: 17, max: 100 });
 
-/** The model's coefficients (metrics.js ssmOf): kPa per mmHg of pulp pressure above normal (and a small square term: a
+/** The model's coefficients (metrics.js ssmOf): kPa per mmHg of pulp pressure above normal (pulp0: the healthy red pulp's 12 plus the IVC-to-atrium gap,
+ *  topology.js CAVAL_GAP, written out since this file has no imports; test/caval-gap.mjs holds the two together) (and a small square term: a
  *  capsule stiffens faster as it fills), and kPa per cm of spleen above normal. */
-export const SSM_MODEL = Object.freeze({ base: 17, pulp0: 12, perMmHg: 2.0, perMmHg2: 0.04, len0: 11, perCm: 2.6 });
+export const SSM_MODEL = Object.freeze({ base: 17, pulp0: 13.5, perMmHg: 2.0, perMmHg2: 0.04, len0: 11, perCm: 2.6 });
 
 /** The reading for a pulp transmural pressure (mmHg) and a spleen length (cm); null without a spleen (splenectomy). */
 export function ssmOf(pulpTm, lengthCm) {
