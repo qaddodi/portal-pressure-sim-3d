@@ -66,7 +66,7 @@ const ABOUT_DATA: Page = {
      "the encephalopathy index, stent Doppler speed, the scores), ",
      "and some rates, such as albumin, ascites refill and collateral remodeling, are model choices without a published source. ",
      "Bleeding and rupture hazards run on a compressed clock so a lesson fits in minutes, so they are not clinical rates. ",
-     "The model does not stop at states no patient would survive, so a reading on screen can be one that could not occur in life."
+     "The model does not stop at states no patient would survive, so a reading on screen can be one that cannot occur in life."
     ]
    },
    {
