@@ -86,7 +86,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "key": [
     "lsm"
    ],
-   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are 158K.",
+   "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are 159K.",
    "kicker": "First visit",
    "site": "sin",
    "title": "An LSM of 12 kPa with normal platelets: no CSPH to treat",

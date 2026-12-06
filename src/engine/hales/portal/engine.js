@@ -34,7 +34,7 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // them no longer did: 0.6 then gave a fall of 17.8 % with an 8 L tap. 0.75, Luca's own three quarters, gives at 9 L in the decompensated patient
 // an HVPG of 18.9 (Luca 20.0) and a free pressure of 11.4 (12.1), and an 8 L tap with albumin lowers the HVPG 13.3 % (Luca 10 %, CI 3 to 18)
 // and the free pressure 3.9 (6.5); 0.9 let the PPG dip as the belly filled (test/ascites-hvpg-rule.mjs).
-export const DIA = { share: 0.75 };
+export const DIA = { share: 0.6 };
 // The reflex in decompensated cirrhosis. Three parts; only the first is scaled by the chronic vasodilation (`vaso`, 0 healthy to 1 at a
 // splanchnic tone of 0.55, as mapSetOf and RESERVOIR.chrono):
 // - `cardiac`: the arterial baroreflex's arm on the heart (its rate and force) weakens, to 1 - cardiac of healthy at full vasodilation.
@@ -374,6 +374,9 @@ export class Engine {
     this.wfw = new Float64Array(this.E); // near the collapse point: the collapsed share of the flow (see computeG)
     this.wfo = new Float64Array(this.E); // and the open vein's conductance over the collapsed one's
     this.vx = new Float64Array(this.E);  // a vein's external pressure (set by computeG)
+    this.liftN = Float64Array.from(NODES, (n) => CAVAL_LIFT[n.id] ?? 0);
+    this.liftE = Float64Array.from(EDGES, (e) => Math.min(CAVAL_LIFT[e.from] ?? 0, CAVAL_LIFT[e.to] ?? 0));
+    this.PbL = new Float64Array(NODES.length); this._PbLift = NaN;
     this.wfPrev = new Int8Array(this.E); // the waterfall state of the step before
 
     // Static node constants
@@ -929,7 +932,8 @@ export class Engine {
           // over the vein's state, max(0, caudR - t): the narrower of the two governs, the lobe's dent or the vein's own collapse under the outside pressure
           // (tube factor t), so a vein the belly has already flattened past the dent is not narrowed again by it. 0 off the cava.)
           const rp = caudR > 1 ? this.caudRp[k] : 0, dent = (t) => (rp > 0 ? rp * Math.max(0, caudR - t) : 0);
-          const x = extE[this.edgeExt[k]];
+          const lf = this.liftE[k], x = extE[this.edgeExt[k]] + lf, Pb = this.PbL;   // (the collapse point in the frame the vein's mechanics were set in: liftE)
+          if (lf !== this._PbLift) { for (let i = 0; i < this.N; i++) Pb[i] = this.Pbase[i] - lf; this._PbLift = lf; }
           this.vx[k] = x;
           const up = P[f] >= P[t] ? f : t, dn = up === f ? t : f;
           // Starling resistor: downstream end collapsed → flow set by upstream − external pressure. (Not a hepatic vein's ostium while a covered stent
@@ -953,7 +957,7 @@ export class Engine {
             // which the caudate's dent and the venules add in series as they did to the two-end law's.
             const kd = KD[e.kind] ?? 0.03, u = P[up] - x, dd = P[dn] - x;
             if (this.waterfallOf(k, up, dn, u, dd, kd)) {
-              const tv = (u - dd) / veinFlow(u, dd, this.Pbase[up], this.Pbase[dn], kd, this._choke, this._choke2);
+              const tv = (u - dd) / veinFlow(u, dd, Pb[up], Pb[dn], kd, this._choke, this._choke2);
               if (u > WF_INLET && dd < 0) {
                 // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
                 // the venules add to it there. (Added against the drop, they shrank in proportion as the outlet fell below the outside pressure: the
@@ -966,7 +970,7 @@ export class Engine {
                 this.wfo[k] = 0;
               } else R = R * tv + dent(tv) + rv;
             } else {
-              const fo = tubeResistanceFactor(P[f] - x, P[t] - x, this.Pbase[f], this.Pbase[t], kd);
+              const fo = tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd);
               R = R * fo + dent(fo) + rv;
             }
           }
@@ -984,7 +988,8 @@ export class Engine {
             const kd = 0.08 * (1 - s);
             if (kd > 0) {
               const hv = this.ni.IVCS, rise = congestedRise(P[hv] - this.Pbase[hv]) * Math.min(1, s / SCARRED_FROM);
-              R *= tetheredResistanceFactor(P[f] - this.ext[f] - rise, P[t] - this.ext[t] - rise, this.Pbase[f], this.Pbase[t], kd);
+              const lf = this.liftN[f], lt = this.liftN[t];   // (in the frame the law was set in: liftE)
+              R *= tetheredResistanceFactor(P[f] - lf - this.ext[f] - rise, P[t] - lt - this.ext[t] - rise, this.Pbase[f] - lf, this.Pbase[t] - lt, kd);
             }
           }
           break;
@@ -1000,7 +1005,8 @@ export class Engine {
           if (!present || isOccluded(p, e.id)) { this.G[k] = 0; continue; }
           const dd = this.collateralD(e);
           // Collaterals cross compartments (e.g. the diaphragm): each end sees its own surroundings.
-          R = e.Ropen * Math.pow(e.dMax / dd, 4) * tubeResistanceFactor(P[f] - this.ext[f], P[t] - this.ext[t], this.refP ? this.refP[f] : this.Pbase[f], this.refP ? this.refP[t] : this.Pbase[t], KD.collateral);
+          const lf = this.liftN[f], lt = this.liftN[t];   // (in the frame the law was set in: liftE)
+          R = e.Ropen * Math.pow(e.dMax / dd, 4) * tubeResistanceFactor(P[f] - lf - this.ext[f], P[t] - lt - this.ext[t], (this.refP ? this.refP[f] : this.Pbase[f]) - lf, (this.refP ? this.refP[t] : this.Pbase[t]) - lt, KD.collateral);
           if (e.code === 'C1' && this.bands > 0) R /= Math.max(0.02, 1 - this.bands / 4);
           break;
         }
@@ -1291,8 +1297,8 @@ export class Engine {
     const s = this.params.cirrhosis, kd = 0.08 * (1 - s);
     let m = this.zoneMult(lobe, 'post');
     if (kd > 0) {
-      const hv = this.ni.IVCS, rise = congestedRise(P[hv] - this.Pbase[hv]) * Math.min(1, s / SCARRED_FROM), p = P[i] - this.ext[i] - rise;
-      m *= tetheredResistanceFactor(p, p, this.Pbase[i], this.Pbase[i], kd);
+      const hv = this.ni.IVCS, rise = congestedRise(P[hv] - this.Pbase[hv]) * Math.min(1, s / SCARRED_FROM), li = this.liftN[i], p = P[i] - li - this.ext[i] - rise;
+      m *= tetheredResistanceFactor(p, p, this.Pbase[i] - li, this.Pbase[i] - li, kd);   // (in the frame the law was set in: liftE)
     }
     return m;
   }
@@ -1301,7 +1307,7 @@ export class Engine {
    *  inlet. 1 or 0; the chokes are left in this._choke and this._choke2 (physiology.js chokePtm, each side of the bend). u and dd: the upstream and downstream transmural pressures (u >= dd). */
   waterfallOf(k, up, dn, u, dd, kd) {
     const j = 2 * k + (up === this.edgeF[k] ? 0 : 1);
-    const tab = this.chokes[j] || (this.chokes[j] = chokeTable(this.Pbase[up], this.Pbase[dn], kd));
+    const lf = this.liftE[k], tab = this.chokes[j] || (this.chokes[j] = chokeTable(this.Pbase[up] - lf, this.Pbase[dn] - lf, kd));   // (in the frame the law was set in: liftE)
     const c = (this._choke = tab.chokeAt(u, dd));
     this._choke2 = dd < 0 ? tab.chokeAt(u, dd, 'down') : -Infinity;   // (the peak below the tube law's bend, which only an outlet below it can pass)
     return dd < c || (dd < 0 && u > 0) ? 1 : 0;
@@ -1744,7 +1750,7 @@ export class Engine {
    *  moderate ascites nothing changes. `iap` is the breath's mean, as P is. */
   ivcAtHepaticVeins(P = this.Pf || this.P, iap = this.iapf ?? this.iap ?? 5) {
     const thor = this.ext[this.ni.SVC] - (this._swing?.ppl || 0);
-    return Math.max(P[this.ni.IVCS], thor + DIA.share * (iap - 5 - thor));
+    return Math.max(P[this.ni.IVCS], CAVAL_LIFT.IVCS + thor + DIA.share * (iap - 5 - thor));
   }
 
   rollRupture(days, out) {
@@ -2116,7 +2122,8 @@ export class Engine {
     const k = this.ei[id], e = EDGES[k];
     if (e.kind === 'collateral') {
       const f = this.edgeF[k], t = this.edgeT[k];
-      const a = 0.5 * (tubeArea(P[f] - ext[f], 0.08) / tubeArea(this.refP[f], 0.08) + tubeArea(P[t] - ext[t], 0.08) / tubeArea(this.refP[t], 0.08));
+      const lf = this.liftN[f], lt = this.liftN[t];
+      const a = 0.5 * (tubeArea(P[f] - lf - ext[f], 0.08) / tubeArea(this.refP[f] - lf, 0.08) + tubeArea(P[t] - lt - ext[t], 0.08) / tubeArea(this.refP[t] - lt, 0.08));
       const present = edgePresent(e, this.params);
       return present && !isOccluded(this.params, e.id) ? this.collateralD(e, P) * Math.sqrt(a) : 0;
     }
@@ -2129,8 +2136,8 @@ export class Engine {
     const base = e.d || 3;
     if (e.kind !== 'vein' && e.kind !== 'diode') return base;
     const f = this.edgeF[k], t = this.edgeT[k];
-    const x = this.extFor(this.edgeExt[k], ext, iap);
-    const a = 0.5 * (tubeArea(P[f] - x) / tubeArea(this.Pbase[f]) + tubeArea(P[t] - x) / tubeArea(this.Pbase[t]));
+    const lift = this.liftE[k], x = this.extFor(this.edgeExt[k], ext, iap) + lift;   // (the collapse point as computeG has it: liftE)
+    const a = 0.5 * (tubeArea(P[f] - x) / tubeArea(this.Pbase[f] - lift) + tubeArea(P[t] - x) / tubeArea(this.Pbase[t] - lift));
     return base * Math.sqrt(a) * Math.sqrt(1 - this.occlusion(id) * 0.9);
   }
 

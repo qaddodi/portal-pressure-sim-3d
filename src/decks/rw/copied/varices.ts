@@ -161,7 +161,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Collaterals",
    "site": "sin",
    "title": "Collaterals open where portal and systemic veins meet",
-   "vignette": "A 59-year-old man with alcohol-associated cirrhosis continues to drink. His platelet count is 88K, and EGD shows small esophageal varices.",
+   "vignette": "A 59-year-old man with alcohol-associated cirrhosis continues to drink. His platelet count is 89K, and EGD shows small esophageal varices.",
    "line": "Collaterals open at the gastroesophageal junction, the umbilicus, the rectum and the retroperitoneum, some by recanalization of existing channels and some by neoangiogenesis.",
    "notes": "The vessels are the left gastric and short gastric veins to the azygos at the gastroesophageal junction, the paraumbilical veins, the superior to middle and inferior rectal veins, and the retroperitoneal veins of Retzius, with splenorenal and gastrorenal shunts as well. The portal pressure gradient drives their formation. Even large collaterals do not relieve portal hypertension, because splanchnic inflow rises to fill them. On the flow view, vessels that carry little blood in health fill as the collaterals open.",
    "ask": [

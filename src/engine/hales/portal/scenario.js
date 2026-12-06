@@ -235,11 +235,14 @@ export const PRESETS = [
   { id: 'ivc-web', group: 'Post-hepatic', label: 'IVC web', apply: P({ stenosis: { IVCS_RA: 0.6 }, diuretics: true }), days: 90, volume: 800,
     summary: 'Suprahepatic IVC stenosis: Budd–Chiari physiology plus lower-body venous congestion.',
     note: 'Suprahepatic IVC stenosis. Budd–Chiari physiology plus lower-body venous congestion.' },
-  { id: 'rhf', group: 'Cardiac', label: 'Right heart failure + TR', apply: P({ contractility: 0.25, tr: 0.9 }), days: 60, volume: 1300,
+  // The cardiac patients are past diagnosis at 60 days, so their congestion is treated: diuretics are first-line for it in heart failure (Mohammad's
+  // ruling, 6 Dec 2026, "Yes diuretics"; concession cardiac-ascites-untreated closed). Untreated they carried 7.5 L (right heart failure) and 3.4 L
+  // (constriction) of ascites; treated, 1.9 L and 0.9 L. test/preset-therapy.mjs.
+  { id: 'rhf', group: 'Cardiac', label: 'Right heart failure + TR', apply: P({ contractility: 0.25, tr: 0.9, diuretics: true }), days: 60, volume: 1300,
     summary: 'High RA pressure is transmitted back: FHVP and WHVP both rise so HVPG stays normal; the portal vein becomes pulsatile.',
     note: 'High right atrial pressure is transmitted back. FHVP and WHVP both rise, so HVPG stays normal; portal flow is pulsatile.' },
-  // (volume 1150 with the pericardium limiting the heart's filling (engine.js PERICARDIAL_FILL): RA about 16 mmHg, cardiac output 3.9, MAP 89, ascites about 3 L, HVPG normal; 13 Nov 2026.)
-  { id: 'constrictive', group: 'Cardiac', label: 'Constrictive pericarditis', apply: P({ pericardial: 0.9 }), days: 60, volume: 1150,
+  // (volume 1150 with the pericardium limiting the heart's filling (engine.js PERICARDIAL_FILL): RA about 16 mmHg, cardiac output 3.9, MAP 89, ascites about 3 L untreated (0.9 L on diuretics since 6 Dec 2026), HVPG normal; 13 Nov 2026.)
+  { id: 'constrictive', group: 'Cardiac', label: 'Constrictive pericarditis', apply: P({ pericardial: 0.9, diuretics: true }), days: 60, volume: 1150,
     summary: 'Pericardial constraint raises RA pressure; congestive hepatopathy without an HVPG rise.',
     note: 'Pericardial constriction raises RA pressure. Congestive hepatopathy without a rise in HVPG.' },
 ];

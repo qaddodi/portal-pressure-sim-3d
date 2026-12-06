@@ -110,7 +110,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "kicker": "Liver stiffness",
    "site": "sin",
    "title": "Fibrosis stiffens the liver",
-   "vignette": "A 50-year-old man with chronic hepatitis B, lost to follow-up for years, is referred for staging. He feels well, and his platelets are 158K.",
+   "vignette": "A 50-year-old man with chronic hepatitis B, lost to follow-up for years, is referred for staging. He feels well, and his platelets are 159K.",
    "line": "LSM is {lsm}, with an HVPG of {hvpg}. An LSM {fact:lsm.lt-10-kpa} makes compensated advanced chronic liver disease (cACLD) unlikely, and {fact:lsm.gt-15-kpa} makes it highly likely.",
    "notes": "Baveno VIII adds that {fact:stiffness.range-10-to-15-kpa} suggests cACLD, and that the rule-out holds only in the absence of other clinical signs. LSM also rises with hepatic inflammation (a hepatitis flare, alcohol), cholestasis and congestion, so a high value is interpreted in clinical context. In the model, LSM follows the sinusoidal gradient and the hepatic venous pressure, which is why it rises with the HVPG. LSM correlates with the HVPG up to about 12 mmHg and only loosely above it, and the model's LSM follows the gradient more closely than a patient's does.",
    "ask": [

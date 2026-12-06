@@ -51,7 +51,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 58-year-old man with MASLD cirrhosis has platelets of 88K and a liver stiffness of 23.7 kPa. He has no ascites and has never bled.",
+   "vignette": "A 58-year-old man with MASLD cirrhosis has platelets of 89K and a liver stiffness of 23.7 kPa. He has no ascites and has never bled.",
    "kicker": "Cirrhosis alone",
    "site": "sin",
    "title": "In plain cirrhosis the HVPG and the PPG agree",
