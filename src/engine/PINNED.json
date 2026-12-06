@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "49828f31bf90503e90192dd793ba90c8680d8998"
+    "commit": "f54b2698dcebed647a8ad63c0488b2b677549e2b"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -21,7 +21,7 @@
     "hales/portal/events.js": "de28f8449d3e19fc4440157fa8825df14ffd19e295a563b16f20654f8f790e27",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "911fef20579ed80265822d237fa9cd30f43b11931a2d49b8fe054dfaa1ad9944",
-    "hales/portal/fingerprint.js": "c6f88f373dff4aa8e0c2566f8548835cddd60b273bd0d6a112882d093a6361ec",
+    "hales/portal/fingerprint.js": "dbd7615afacda3fe00f5fe6a389ef29731f1da180c6c52680838b3c21371a983",
     "hales/portal/flow-cuts.js": "6e4af0704b9ddb385cc0e341ac74fb19dcba65f9fc91c2405bd4c8dfb4b11cce",
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",

@@ -150,9 +150,8 @@ test('the specimens are in the registry and the lymph day rounding is the 2D one
 
 test('the card never changes size as the patient moves: one height per width for every option set, from a healthy liver to ascites building and falling (1 Dec: the lymph card was 18 px shorter on an iPhone once ascites built)', async () => {
   const { createCore } = await import('../src/engine/hales/host/worker-core.js');
-  const { flagStep } = await import('../src/engine/hv-flag.ts');
   const out: { fp: Record<string, unknown>; params: unknown }[] = [];
-  const core = createCore((m: { type: string; i?: number; fp?: never; params?: unknown }) => { if (m.type === 'seqStep') out[m.i!] = { fp: flagStep({ fp: m.fp!, params: m.params }).fp as never, params: m.params }; });
+  const core = createCore((m: { type: string; i?: number; fp?: never; params?: unknown }) => { if (m.type === 'seqStep') out[m.i!] = { fp: m.fp! as never, params: m.params }; });
   core.handle({ type: 'run', running: false });
   const presets = ['healthy', 'csph', 'cirr-comp', 'cirr-decomp'];
   await core.handle({ type: 'sequence', steps: presets.map((preset) => ({ preset })), reqId: 1 });

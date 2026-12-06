@@ -30,7 +30,8 @@ export const stepRow = (i: number, dir: 1 | -1, n: number): number => (dir === -
 
 // ── The patient preview's chips (menu.js patientPreview) ──
 /** What a settled snapshot of a patient holds (snapshots.copied.js). */
-export interface Snap { P: number[]; hvpg: number; pv: number; pvFlow: number; ascites: number; fp?: { ppg?: number | null } }
+/** fp.hvpgValid and hvpgReason: the engine's verdict on the patient's HVPG (false: no catheter can take it), as the pinned engine gives it for the preset (tests/hvpg-engine-validity.test.ts). */
+export interface Snap { P: number[]; hvpg: number; pv: number; pvFlow: number; ascites: number; fp?: { ppg?: number | null; hvpgValid?: boolean; hvpgReason?: string | null } }
 export interface Chip { cls: string; title: string; word: string; value: string }
 
 /** menu.js shownOf: a value as it prints, as a number, so the colour answers the figure on the chip. */

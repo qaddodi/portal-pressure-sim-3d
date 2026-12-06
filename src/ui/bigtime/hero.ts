@@ -65,6 +65,12 @@ export function psgAt(r: Pick<RecordReader, 'band'>, win: Win): number | null {
 }
 
 /** The parameters the patient had at a moment of the stay: those the last History entry at or before it left them with (an entry without `at` is at its day), or null before any. */
+/** The engine's record of the moment at `t` (the metrics of the last entry with a pinned frame at or before it), or null: whether the HVPG could be measured then is its hvpgValid. */
+export function readAt(entries: readonly { day: number; at?: number; frame?: { metrics?: object } }[], t: number): object | null {
+  let best: { a: number; m: object } | null = null;
+  for (const e of entries) { const a = e.at ?? e.day; if (e.frame?.metrics != null && a <= t + 1e-9 && (best == null || a >= best.a)) best = { a, m: e.frame.metrics }; }
+  return best?.m ?? null;
+}
 export function paramsAt(entries: readonly { day: number; at?: number; params?: unknown }[], t: number): unknown {
   let best: { a: number; p: unknown } | null = null;
   for (const e of entries) { const a = e.at ?? e.day; if (e.params != null && a <= t + 1e-9 && (best == null || a >= best.a)) best = { a, p: e.params }; }

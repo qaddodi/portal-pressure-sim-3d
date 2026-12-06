@@ -394,8 +394,10 @@ export const RULES = {
     visit: (n) => (n.type === 'Literal' && (n.value === 556 || (typeof n.value === 'string' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value))))
       || (n.type === 'TemplateElement' && /(^|[^\d.])556(\.0)?($|[^\d])/.test(n.value?.raw ?? '')),
   },
-  /** One place decides "this patient's HVPG is not measurable" (27 Nov 2026, review 3531bdfa W1): src/engine/hv-flag.ts (hvpgBlockedBy for params, hvpgNotMeasurable for a fingerprint). No file imports the engine's `hvBlocked`
-   *  itself, or a surface decides for itself, and the next one (a tile, a table, a chart) prints a number the others call "Not measurable". (The 2D copies keep theirs: `.copied.` files and copied/ folders.) */
+  /** The ENGINE decides "this patient's HVPG is not measurable" (6 Dec 2026, hales-engine PR 35: metrics and fingerprints hvpgValid, hvpgReason), and every surface asks src/engine/hv-flag.ts
+   *  hvpgNotMeasurable of the record it holds. No file of the app decides it from the parameters: none imports or calls the engine's parameter rules `hvBlocked` (the right vein's clot at 0.8)
+   *  or `hvMeasure`, which the engine's own reading no longer follows (it reads the middle vein when the right one is shut). The TIPS route's check of the right vein its tract is made
+   *  through (proc-anim.js rhvShut) is another question and the one file allowed hvMeasure. tests/hvpg-engine-validity.test.ts holds the engine side. */
   /** One gap helper (bug hunt 4 Dec, S-5): a gradient the screen prints (the PPG or PSG, portal vein minus the IVC; the HVPG, wedged minus free) is the difference of the two readings at a tenth
    *  each (text/line.ts tenthGap), so it never differs by a tenth from the two numbers printed beside it. A raw `pv - ivc` in the UI (the Chart's TIPS row printed 4.5 where its pin line said 4.4)
    *  is caught: a subtraction whose right side reads the IVC or the free hepatic pressure and whose left side does not read the same one (`now.fhvp - was.fhvp` is a change, not a gradient). */
@@ -408,9 +410,13 @@ export const RULES = {
     },
   },
   'hv-blocked-direct': {
-    applies: (p) => !vendored(p) && under(p, 'src'),
-    visit: (n) => n.type === 'ImportDeclaration' && /pressure-cuts(\.js)?$/.test(String(n.source?.value))
-      && n.specifiers.some((s) => (s.type === 'ImportSpecifier' && (s.imported?.name ?? s.imported?.value) === 'hvBlocked')),
+    // (src/engine/ too, but for the pinned engine copy itself: hv-flag.ts and the store are where a guess would hide)
+    applies: (p) => under(p, 'src') && !under(p, 'src/engine/hales'),
+    visit: (n, _text, p) => {
+      const banned = (name) => name === 'hvBlocked' || (name === 'hvMeasure' && !String(p ?? '').endsWith('src/scene/procedures/copied/proc-anim.js'));
+      if (n.type === 'ImportDeclaration' && /pressure-cuts(\.js)?$/.test(String(n.source?.value))) return n.specifiers.some((s) => s.type === 'ImportSpecifier' && banned(s.imported?.name ?? s.imported?.value));
+      return n.type === 'CallExpression' && n.callee?.type === 'MemberExpression' && !n.callee.computed && banned(n.callee.property?.name);
+    },
   },
   /** One shell per kind of surface (menu unification, reports/menu-unification.md section 5): a dialog's or a menu's role, `aria-modal` and the sheet's grab bar (`sh-grabbar`) are written only
    *  in src/ui/surface/ (Menu.tsx, Panel.tsx and usePanelShell, Dialog.tsx, parts.tsx GrabBar), so a new menu, panel or dialog cannot be hand-built again: it renders through its kind's shell.

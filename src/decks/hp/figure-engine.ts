@@ -2,7 +2,6 @@
 // (tests/ui-text-deck.test.ts); the readings come through here.
 import { latest, indexOf, patient, engine, onFrame, useEngine } from '../../engine/index.ts';
 import { fingerprintOf } from '../../engine/hales/portal/fingerprint.js';
-import { flagFp } from '../../engine/hv-flag.ts';
 import { NODES, EDGES } from '../../engine/hales/portal/topology.js';
 
 const NODE_AT = new Map<string, number>((NODES as unknown as ([string] | { id: string })[]).map((n, i) => [Array.isArray(n) ? n[0] : (n as { id: string }).id, i]));
@@ -33,7 +32,7 @@ export const useLiveFpKey = (on: boolean): string => useEngine((s) => { void s.f
 /** Any frame of the model in the fingerprint's terms, with the parameters it was made with (a moment Compare pinned: its frame and its settings). One function with liveFp. */
 function frameFp(f: typeof latest.frame | undefined, params: unknown): Record<string, number | null | undefined> | null {
   if (!f?.metrics) return null;
-  return flagFp(fingerprintOf(f.metrics, { P: f.Pf || f.P, Q: f.Qf || f.Q, D: f.D, params }), params) as unknown as Record<string, number | null | undefined>;
+  return fingerprintOf(f.metrics, { P: f.Pf || f.P, Q: f.Qf || f.Q, D: f.D, params }) as unknown as Record<string, number | null | undefined>;
 }
 
 /** Tells the engine something (the procedures that are engine actions: a morph to a slide's state or back). The talk's folder sends through here, as it reads through here. */

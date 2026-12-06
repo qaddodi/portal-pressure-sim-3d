@@ -3,7 +3,7 @@
 // presence, scrim and placement are the one menu shell's (surface/Menu.tsx): a menu under the menu button that floats, a bottom sheet with a scrim where every surface is a sheet
 // (surface/mode.ts), in the page only while open and leaving by `.out`. This file is its content: the search, the tabs and their swipe, the lists, the keyboard and the previews.
 // A row opens a talk or a patient; the ⓘ opens the preview under it (`.um-inline`), and a mouse that rests on a row shows the same preview beside the panel (`.um-pv`).
-import { presetBlocked } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable } from '../../engine/hv-flag.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PRESETS } from '../../engine/hales/portal/scenario.js';
 import { builtinDeck, loadBuiltin } from '../../decks/registry.ts';
@@ -114,14 +114,15 @@ function ScriptPv({ s, close }: { s: Script; close(): void }) {
 /** menu.js patientPreview: the group and where it sits, the name, the pressure curve from the splanchnic bed to the right atrium (the GPU's, a Chart) with its caption, the chips (HVPG,
  *  PPG, PV, Hepatofugal; coloured by the standing cut-offs) and the summary. A patient with no settled snapshot (one made from readings) has the words alone, as in 2D. */
 function PatientPv({ id, label, group }: { id: string; label: string; group: string }) {
-  const s = (SNAPSHOTS as Record<string, Snap | undefined>)[id];
+  const s = (SNAPSHOTS as Record<string, Snap | undefined>)[id], nm = hvpgNotMeasurable(s?.fp);
   return (
     <div className="um-pv-in pt">
       <span className="um-pv-meta">{`${group} · ${GROUP_WHERE[group] || ''}`}</span>
       <h3>{label}</h3>
       {s ? <span className="hp-cap">Pressure, splanchnic bed to right atrium (0 to 30 mmHg)</span> : null}
       {s ? <div className="hp-prof" aria-hidden="true"><Chart tag="menu-profile" glide={false} deps={[s.P.join(',')]} label={`${label}: pressure from the splanchnic bed to the right atrium`} build={(c) => profileScene(s.P, c)} /></div> : null}
-      {s ? <span className="hp-facts">{chipsOf(s, presetBlocked(id)).map((c) => <span key={c.word} className={c.cls} title={c.title}>{c.word}{c.value ? <b>{c.value}</b> : null}</span>)}</span> : null}
+      {/* (the HVPG chip says "not measurable" where the engine said so for the preset: its snapshot carries hvpgValid) */}
+      {s ? <span className="hp-facts">{chipsOf(s, nm).map((c) => <span key={c.word} className={c.cls} title={c.title}>{c.word}{c.value ? <b>{c.value}</b> : null}</span>)}</span> : null}
       <p>{PRESET_SUMMARY[id] ?? ''}</p>
     </div>
   );

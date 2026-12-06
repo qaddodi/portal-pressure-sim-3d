@@ -15,8 +15,11 @@ import { PROCEDURES } from './procedure-names.js';
 import { easeMove, createReversible, reduced } from './shims.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
-// (whether the hepatic vein is blocked: the one place, engine/hv-flag.ts; review 3 Dec, CH-01)
-import { hvpgBlockedBy as hvBlocked } from '../../../engine/hv-flag.ts';
+// (whether the HVPG can be taken: the engine's metrics hvpgValid and hvpgReason, read by engine/hv-flag.ts; review 3 Dec, CH-01)
+import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS } from '../../../engine/hv-flag.ts';
+// (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
+import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
+const rhvShut = (p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
 const nextFrame = frameFor('proc-anim');
@@ -116,7 +119,7 @@ export const PROCS = {
       ['dilate', 'Tract dilated', 'Balloon angioplasty dilates the parenchymal tract to the stent diameter.', 'Balloon', 'tip', 'TIPS', ['RHV'], 0.5],
       ['done', 'Stent in', 'A covered stent keeps the tract patent: portal blood now reaches the hepatic vein without crossing the sinusoids.', 'Stent', 'tip', 'TIPS', ['RHV', 'RPV'], 0.5],
     ],
-    can: (p) => (p.tips?.on ? 'A TIPS is already in place.' : hvBlocked(p) ? 'The right hepatic vein is thrombosed, so there is no route for a TIPS.' : ''),
+    can: (p) => (p.tips?.on ? 'A TIPS is already in place.' : rhvShut(p) ? 'The right hepatic vein is thrombosed, so there is no route for a TIPS.' : ''),
     apply: (p) => { p.tips = { ...p.tips, on: true, d: p.tips?.d || 8 }; return p; },   // alloc-rare: runs once, when the sequence passes T.apply: the model takes the change (a new params record)
     had: (p) => !!p.tips?.on,
     undo: (p) => { p.tips = { ...p.tips, on: false }; return p; },
@@ -330,7 +333,9 @@ export const MEASURES = {
       if (t >= markAt('hvpgcath', 2)) { HV_WEDGE.text = mmHg(Number.isFinite(rd.wh) ? rd.wh : m ? r1(m.whvp) : NaN); out.push(HV_WEDGE); }
       return out;
     },
-    can: (p) => (hvBlocked(p) ? 'The hepatic veins are thrombosed, so they cannot be catheterized and no HVPG can be measured.' : ''), apply: (p) => p, had: () => false, undo: (p) => p, before: {},
+    // (the engine says whether a catheter can take it, and why not: metrics hvpgValid and hvpgReason)
+    can: (p, m) => (hvpgNotMeasurable(m) ? `No HVPG can be measured: ${HVPG_REASON_WORDS[hvpgReason(m)] ?? 'no hepatic vein can be entered'}.` : ''),
+    apply: (p) => p, had: () => false, undo: (p) => p, before: {},
   },
   // The PPG by interventional radiology, part 1 (AASLD 2024: the portal pressure gradient is the portal vein pressure less the IVC pressure; the right atrial pressure is
   // read too, to rule out a posthepatic component): the transjugular catheter reads the IVC. In through the neck, down the SVC and through the right atrium to the IVC at the hepatic veins, and the tip reads
@@ -550,7 +555,7 @@ export const PLUGS = {
       ['coil', 'Vein coiled', 'The catheter is advanced along the portal trunk into the coronary (left gastric) vein, the feeder of the varices. Coils occlude it, so portal blood no longer reaches the varices.', 'Coils', 'coil', 'LGV_CONF', ['LGV'], 1 - COIL_B],
       ['done', 'Stent in', 'A covered stent keeps the tract patent: portal blood now reaches the hepatic vein without crossing the sinusoids.', 'Stent', 'tip', 'TIPS', ['RHV', 'RPV'], 0.5],
     ],
-    can: (p) => (p.tips?.on ? 'A TIPS is already in place.' : p.occluded?.C1a ? 'The coronary vein is already closed.' : hvBlocked(p) ? 'The right hepatic vein is thrombosed, so there is no route for a TIPS.' : ''),
+    can: (p) => (p.tips?.on ? 'A TIPS is already in place.' : p.occluded?.C1a ? 'The coronary vein is already closed.' : rhvShut(p) ? 'The right hepatic vein is thrombosed, so there is no route for a TIPS.' : ''),
     apply: (p) => { p.tips = { ...p.tips, on: true, d: p.tips?.d || 8 }; p.occluded = { ...p.occluded, C1a: true }; return p; },   // alloc-rare: once, as the sequence passes T.apply
     had: (p) => !!p.tips?.on && !!p.occluded?.C1a,
     undo: (p) => { p.tips = { ...p.tips, on: false }; p.occluded = { ...p.occluded, C1a: false }; return p; },   // alloc-rare: once, going back past T.apply

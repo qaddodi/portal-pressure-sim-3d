@@ -27,7 +27,7 @@ import { withVariant, releaseVariantOff } from '../../ui/talk/shown-state.ts';
 import { warmControls } from '../../ui/talk/controls-run.ts';
 import { holdOf, patientStart } from './answer-hold.ts';
 import { setShownFp } from '../../scene/labels/settled.ts';
-import { HV_BLOCKED_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
+import { HV_VALID_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
@@ -89,8 +89,8 @@ export function linkStates(deck: Deck): () => void {
     for (const n of named) {
       const fp = shown?.[ids.indexOf(n.at)]?.fp;
       if (typeof fp?.[n.key] === 'number') r[`${n.key}@${n.at}`] = fp[n.key] as number;
-      // (a reading at another slide whose hepatic vein is blocked says so beside its number, ui/cuts.ts: the words print "Not measurable")
-      if (HV_READINGS.includes(n.key) && hvpgNotMeasurable(fp)) r[`${HV_BLOCKED_KEY}@${n.at}`] = 1;
+      // (a reading at another slide whose HVPG the engine says cannot be measured says so beside its number, ui/cuts.ts: the words print "Not measurable")
+      if (HV_READINGS.includes(n.key) && hvpgNotMeasurable(fp)) r[`${HV_VALID_KEY}@${n.at}`] = 0;
       // (and one at a slide with a stent in carries the stent's flows, so its words print "Use the PSG", never an HVPG: hv-flag.ts, F-17)
       if (HV_READINGS.includes(n.key) && hvpgBesideStent(fp)) for (const k of ['tipsFlow', 'dipsFlow']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
       if (n.key === 'map') for (const k of ['sbp', 'dbp']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;

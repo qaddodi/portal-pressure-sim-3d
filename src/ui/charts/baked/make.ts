@@ -14,7 +14,6 @@ import { deckSig, engineKey, BAKE_VERSION } from './key.ts';
 import { WAVE_SECS, packTrace, waveVessel, type Trace } from '../../talk/table-wave.ts';
 import { ownStepOf } from '../../talk/table-own.ts';
 import { encodeResults, type BakedDeck, type BakedState } from './store.ts';
-import { flagStep } from '../../../engine/hv-flag.ts';
 import { bakeNotesDeck, historyEngine } from './notes-make.ts';
 import type { NotesDeck } from './notes.ts';
 
@@ -23,7 +22,7 @@ type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** The engine's 'sequence' on this thread (the client's, in node): each step's seqStep, from `base` when one is given. One core, kept for the whole bake. */
 export function nodeEngine() {
   let id = 1;
-  const core = createCore((m: Any) => { const w = waiting.get(m.reqId); if (w && m.type === 'seqStep') w[m.i] = flagStep(m); });
+  const core = createCore((m: Any) => { const w = waiting.get(m.reqId); if (w && m.type === 'seqStep') w[m.i] = m; });
   const waiting = new Map<number, Any[]>();
   core.handle({ type: 'run', running: false });
   return {

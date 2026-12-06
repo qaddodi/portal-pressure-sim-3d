@@ -5,7 +5,7 @@ import { VITALS, vitalReading, bpText } from './copied/vital-read.copied.js';
 import { SCALE, RATE } from '../deck/from2d/table-marks.js';
 import { fmt, clamp } from './copied/num.copied.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgBlockedBy, stentedBy, PSG } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import type { M } from './frame.ts';
 
 export type Band = 'ok' | 'caution' | 'danger' | 'critical' | 'none';
@@ -67,10 +67,10 @@ export function vitalStatics(): Static[] {
   });
 }
 
-/** A tile's number for a frame: null when the HVPG cannot be measured (Budd–Chiari takes no catheter) or the tile hides its reading and none was measured. */
+/** A tile's number for a frame: null when the HVPG cannot be measured (the engine's metrics hvpgValid: Budd–Chiari takes no catheter) or the tile hides its reading and none was measured. */
 export function readoutValue(t: { id: string; v(m: M): number; hideKey?: string; measured?: () => { hvpg: number } | null }, m: M, params: unknown, hidden: ReadonlySet<string> | null = null): number | null {
   // (a stent is in: no HVPG beside it, F-17)
-  if (t.id === 'hvpg' && (hvpgBlockedBy(params) || stentedBy(params))) return null;
+  if (t.id === 'hvpg' && (hvpgNotMeasurable(m) || stentedBy(params))) return null;
   if (!hidden?.has(t.hideKey ?? '')) return t.v(m);
   const meas = t.id === 'hvpg' ? t.measured?.() : null;
   return meas ? meas.hvpg : null;
@@ -93,7 +93,7 @@ export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | nu
       const measured = v != null && !!hidden?.has(t.hideKey ?? '');
       const base = { u: t.u as string, ux: (t.ux as string) ?? '', id: t.id as string, name: t.k as string, short: (t.ks ?? t.k) as string, unit: (t.u as string) + ((t.ux as string) ?? ''), why: t.why as string | undefined, pane: t.pane as string | undefined, title: (t.titleOf ? t.titleOf(m) : t.title) as string, ticks: (t.ticks as number[]).map((x) => pos(lo, hi, x)), zero: pos(lo, hi, 0) };
       if (v == null) {
-        const nm = t.id === 'hvpg' && hvpgBlockedBy(params);
+        const nm = t.id === 'hvpg' && hvpgNotMeasurable(m);
         const st = t.id === 'hvpg' && stentedBy(params);
         const word = nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured';
         return { ...base, value: nm || st ? NOT_SHOWN : '?', word, band: 'none' as Band, fill: 0, aria: `${t.title ?? t.k}: ${word.toLowerCase()}` };

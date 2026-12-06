@@ -63,6 +63,10 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
     asc: a.volume, saag: a.saag, tp: a.totalProtein, aalb: a.albumin, salb: params?.albumin, sigma: a.lymphSigma, lymphProt: a.lymphProt, hepLymph: a.hepLymph, splLymph: a.splLymph,
     sin: P ? P[NI.SIN_R] : null, cv: P ? P[NI.CV_R] : null, int: P ? P[NI.INT] : null, varix: m.varix.d, redWale: m.varix.redWale === true, varixAir: m.varix.air, wall: m.varix.ratioShown, gv: m.gastricVarix.d, spleen: m.spleen.length, plt: m.spleen.platelets,
     pvFlow: m.pvFlowMean, shunt: m.shuntFraction, he: m.heRisk?.index, liver: m.liverPerfPct, lsm: m.lsm, hvCongest: m.hvCongest ?? null, stentFlow: m.stentFlow ?? null, scar: m.scar, ssm: m.ssm, pvVel: m.pvVelMean, map: m.map, sbp: m.sbp, dbp: m.dbp, rpp: m.rpp, iap: a.iap, hr: m.hr, hb: m.blood?.hb, hbTo: m.blood?.hbSettled, co: m.co, bv: m.blood?.volume,
+    // Whether the HVPG could be taken at all (metrics hvpgValid, engine hvpgTrue): false, with hvpgReason ('vein-occluded', 'no-accessible-hepatic-vein'),
+    // when no catheter reaches a hepatic vein (Budd–Chiari), so a page prints no number for hvpg, whvp or fhvp; hvpgCaveat 'ostial-narrowing' when the vein
+    // read is narrowed at its ostium; hvpgVein the vein the pair was read in. A page reads these and never decides validity from the parameters itself.
+    hvpgValid: m.hvpgValid !== false, hvpgReason: m.hvpgReason ?? null, hvpgCaveat: m.hvpgCaveat ?? null, hvpgVein: m.hvpgVein ?? 'R',
     svr: m.svr, spl: m.splanchnicIn,   // (the systemic vascular resistance, (MAP − RA) ÷ CO in mmHg·min/L, and the splanchnic arterial inflow in L/min: the change-from-healthy chart, tool-shift.js)
     rih: P && Q ? liverRes(P, Q) : null,
     // The TIPS (metrics tips, engine stentState): its flow (L/min), the pressure across it (mmHg, portal end less hepatic vein end), the waist's

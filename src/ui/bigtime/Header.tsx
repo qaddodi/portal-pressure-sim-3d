@@ -6,7 +6,7 @@ import { latest, useEngine } from '../../engine/index.ts';
 import { chartRecord } from '../record/index.ts';
 import { metricsOf } from '../tests/frame.ts';
 import { hiddenOf, useHidden, useMeasured } from '../tests/hidden.ts';
-import { heroOf, hvpgOver, psgAt, paramsAt, NOT_SHOWN, type Hero } from './hero.ts';
+import { heroOf, hvpgOver, psgAt, paramsAt, readAt, NOT_SHOWN, type Hero } from './hero.ts';
 import { Seg } from '../surface/Seg.tsx';
 import { timeline } from '../timeline/index.ts';
 import { useTimeline } from '../timeline/store.ts';
@@ -39,7 +39,9 @@ export function useHero(win: Win, atNow: boolean): Hero {
     // (a window in the past reads that moment, every branch: whether a stent was in then (the patient's settings at the window's edge, the one hidden rule), and the PSG then,
     //  from the record; it read the stent and the PSG of now: bug hunt S-7)
     const then = paramsAt(timeline.entries(), w[1]);
-    const hidThen = then == null ? hid : hiddenOf({ presenting: talkOn(), measured: useMeasured.getState().hvpgMeasured, params: then });
+    // (and whether its HVPG could be taken then: the engine's verdict on that moment's record, else the one it gives now)
+    const readThen = readAt(timeline.entries(), w[1]) ?? (hid?.has('hvBlocked') ? { hvpgValid: false } : null);
+    const hidThen = then == null ? hid : hiddenOf({ presenting: talkOn(), measured: useMeasured.getState().hvpgMeasured, params: then, read: readThen });
     return heroOf(over.at != null ? over.at : hv, hidThen, measured, psgAt(chartRecord, w), over.change);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, hid, measured, atNow, k0, k1, q, ver, hist]);

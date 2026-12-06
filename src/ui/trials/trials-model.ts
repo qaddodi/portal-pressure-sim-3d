@@ -4,7 +4,7 @@ import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generate
 import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
-import { hvpgBlockedBy, stentedBy, HV_STENTED, PSG, psgWord } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy, HV_STENTED, PSG, psgWord } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
@@ -25,7 +25,7 @@ export { FITS_WORDS, NOT_IN_MODEL };
 
 /** The patient's facts as the card states them: the HVPG (null when it is not known), and the varix and ascites words. `m` is the engine's metrics. */
 export function patientFacts(m: Record<string, any> | null | undefined, p: unknown): { hvpg: number | null; ppg: number | null; blocked: boolean; stented: boolean; varix: string; ascites: string } {
-  const blocked = hvpgBlockedBy(p), stented = stentedBy(p);
+  const blocked = hvpgNotMeasurable(m), stented = stentedBy(p);   // (the engine says whether a catheter can take it: metrics hvpgValid)
   // (no HVPG beside a stent either: the rules that need one are "not known" for this patient, hv-flag.ts, F-17)
   const hvpg = blocked || stented ? null : Number.isFinite(m?.hvpg) ? (m!.hvpg as number) : null;
   const vx = m?.varix, g = vx?.grade?.label;

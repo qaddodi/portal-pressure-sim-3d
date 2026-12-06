@@ -1,18 +1,16 @@
 // "Not measurable" is decided in ONE place and every surface that prints or draws an HVPG goes through it (owner ruling 27 Nov 2026, review 3531bdfa W1: Budd-Chiari prints "HVPG 0.3" on 26.10 and 27.10 to
 // 27.13 while the words say it cannot be measured). The rule, held across every deck rather than the slides that showed it:
-//   1. The fact is the PATIENT's: `hvpgBlockedBy(params)` is the engine's hvBlocked, `presetBlocked(id)` agrees with it for every preset, and the state the page takes from the engine (the deck's sequence,
-//      the client's, the baked file) carries it in its fingerprint as `hvBlocked` exactly when its own params block the vein.
+//   1. The fact is the ENGINE's (6 Dec 2026, hales-engine PR 35): every state the page takes from the engine (the deck's sequence, the client's, the baked file) carries the engine's
+//      hvpgValid in its fingerprint, and the page reads that field (hv-flag.ts hvpgNotMeasurable), never the parameters (tests/hvpg-engine-validity.test.ts).
 //   2. A slide whose state is blocked prints no HVPG number in its words ({hvpg}, {hvpg:0}, {hvpg@slide} read "Not measurable"), its tiles, its profile's brackets, its summary table's cells, its plane's points,
 //      its ladders' pills; and no tool that would print one unrouted (a trace, a cohort, a curve on the HVPG) stands on such a slide.
 //   3. The authored flags agree with the patient: a slide whose `cath` is 'blocked' stands on a blocked state, and no slide's words call a blocked patient's HVPG "near zero" or "normal".
-//   4. No file but engine/hv-flag.ts asks the engine's hvBlocked itself (lint rule hv-blocked-direct, tests/lint-rules.test.ts).
+//   4. No file asks the engine's parameter rule hvBlocked (lint rule hv-blocked-direct, tests/lint-rules.test.ts).
 // Node only. A deck's states are read from its baked file when there is one (the deploy bakes them), else worked out by the engine's own chain.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
-import { hvBlocked } from '../src/engine/hales/portal/pressure-cuts.js';
-import { HV_BLOCKED_KEY, NOT_MEASURABLE, flagFp, flagStep, hvpgBlockedBy, hvpgNotMeasurable, presetBlocked } from '../src/engine/hv-flag.ts';
+import { HV_VALID_KEY, NOT_MEASURABLE, hvpgNotMeasurable, hvpgReason, notMeasurableWhy, validityReading } from '../src/engine/hv-flag.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { chainOf, sequencer, changes } from '../src/decks/hp/numbers.ts';
 import { SOURCE_IDS, loadSource } from '../src/decks/source.ts';
@@ -31,23 +29,23 @@ import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
 type Fp = Record<string, number | null | undefined>;
-const BCS: Fp = flagFp({ hvpg: 0.3, whvp: 25.1, fhvp: 24.8, ppg: 21.7, pv: 25.7, ivc: 4 }, { thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } });
+// (a fingerprint as the engine makes it for Budd-Chiari: its numbers, and its verdict that no catheter can take them)
+const BCS = { hvpg: 0.3, whvp: 25.1, fhvp: 24.8, ppg: 21.7, pv: 25.7, ivc: 4, hvpgValid: false, hvpgReason: 'no-accessible-hepatic-vein' } as unknown as Fp;
 const OPEN: Fp = { hvpg: 12.4, whvp: 17, fhvp: 4.6, ppg: 14, pv: 18, ivc: 4 };
 
-test('the patient decides: the engine\'s own rule, for params and for every preset, and the flag rides in the fingerprint only when it holds', () => {
+test('the engine decides: the page reads hvpgValid off the record it holds, and nothing else (no parameter, no preset id)', () => {
   assert.equal(NOT_MEASURABLE, 'Not measurable');
-  for (const p of PRESETS as { id: string; apply: (p: unknown) => unknown }[]) {
-    assert.equal(presetBlocked(p.id), !!hvBlocked(p.apply(defaultParams())), `${p.id}: presetBlocked is the engine's hvBlocked on the preset's params`);
-  }
-  assert.ok(presetBlocked('budd-chiari') && !presetBlocked('healthy') && !presetBlocked('cirrhosis') && !presetBlocked('no-such-patient'));
-  const clot = (v: number) => ({ thrombus: { RHV_IVC: v } });
-  assert.ok(hvpgBlockedBy(clot(0.8)) && !hvpgBlockedBy(clot(0.79)) && !hvpgBlockedBy({}) && !hvpgBlockedBy(null) && !hvpgBlockedBy(undefined), 'at the engine\'s 0.8 line, the right vein the HVPG is taken in');
-  assert.ok(hvpgNotMeasurable(BCS) && !hvpgNotMeasurable(OPEN) && !hvpgNotMeasurable(null) && BCS[HV_BLOCKED_KEY] === 1);
-  assert.equal(flagFp(OPEN, clot(0)), OPEN, 'an open vein gets the same object back: no copy, no new key');
-  assert.ok(!(HV_BLOCKED_KEY in flagFp(OPEN, clot(0.5))));
-  // a step's fingerprint, and the fingerprints of its `start` and `before` states, are flagged by their own params
-  const step = flagStep({ fp: { ...OPEN }, params: clot(1), start: { fp: { ...OPEN }, params: clot(0) }, before: { fp: { ...OPEN }, params: clot(1) } });
-  assert.ok(hvpgNotMeasurable(step.fp as Fp) && !hvpgNotMeasurable((step.start as { fp: Fp }).fp) && hvpgNotMeasurable((step.before as { fp: Fp }).fp));
+  assert.ok(hvpgNotMeasurable(BCS) && !hvpgNotMeasurable(OPEN) && !hvpgNotMeasurable(null) && !hvpgNotMeasurable(undefined));
+  // a record whose parameters would once have read "blocked" (the right vein clotted) but which the engine read (it moved to the middle vein) is measurable
+  assert.ok(!hvpgNotMeasurable({ ...OPEN, thrombus: { RHV_IVC: 1 }, hvpgValid: true } as never));
+  // a readings map (numbers only) carries the verdict as 0, and always carries it, so a map merged over an older one never keeps the older 0
+  assert.deepEqual(validityReading(BCS), { [HV_VALID_KEY]: 0 });
+  assert.deepEqual(validityReading(OPEN), { [HV_VALID_KEY]: 1 });
+  assert.ok(hvpgNotMeasurable({ hvpgValid: 0 }) && !hvpgNotMeasurable({ hvpgValid: 1 }));
+  // the engine's reason, in words
+  assert.equal(hvpgReason(BCS), 'no-accessible-hepatic-vein');
+  assert.match(notMeasurableWhy(BCS), /^Not measurable \(every hepatic vein is shut/);
+  assert.match(notMeasurableWhy({ hvpgValid: false, hvpgReason: 'vein-occluded' }), /the hepatic vein the catheter is in is shut/);
 });
 
 test('the words: {hvpg}, {hvpg:0} and {hvpg@slide} read "Not measurable" in a tile and "not measurable" in a sentence for a blocked state, and the same text still reads the number for an open one', () => {
@@ -80,7 +78,8 @@ test('the profile: a blocked state draws no HVPG or EUS-PPG bracket whatever the
   assert.deepEqual(spansFor(['hvpg', 'eus', 'ppg'], OPEN).map((s) => s[0]), ['hvpg', 'eus', 'ppg']);
   assert.ok(!spansFor(undefined, BCS).some(([k]) => HEPATIC_VEIN_SPANS.includes(k)), 'the default pair, less the HVPG');
   // (the Budd-Chiari patient as the engine has them: the profile reads the whole fingerprint, the node pressures included)
-  const real = flagFp((await csphFingerprint('budd-chiari')) as Fp, { thrombus: { RHV_IVC: 1 } });
+  const real = (await csphFingerprint('budd-chiari')) as Fp;
+  assert.ok(hvpgNotMeasurable(real), 'the engine\'s own fingerprint of the patient says the HVPG cannot be taken');
   const pills = pillReadings(real);
   assert.deepEqual(spansFor(['hvpg', 'ppg'], real).map((s) => s[0]), ['ppg']);
   assert.deepEqual(pills.map((p) => [p.k, p.v]).filter(([k]) => k === 'hvpg'), [['hvpg', NOT_MEASURABLE]]);
@@ -114,7 +113,7 @@ test('the plane: a blocked patient has no point on a plane that plots the HVPG, 
 });
 
 test('the pressure ladder card, the strip, the menu\'s patient chips and the Tests panes say it too', () => {
-  const rd = { whvp: 25.1, fhvp: 24.8, hvpg: 0.3, [HV_BLOCKED_KEY]: 1 };
+  const rd = { whvp: 25.1, fhvp: 24.8, hvpg: 0.3, [HV_VALID_KEY]: 0 };
   const rows = ladderRows(['whvp', 'fhvp', 'hvpg'], rd);
   assert.equal(rows[2]!.value, null);
   assert.equal(rows[2]!.frac, 0);
@@ -128,11 +127,12 @@ test('the pressure ladder card, the strip, the menu\'s patient chips and the Tes
   assert.deepEqual(chipsOf(snap, true)[0], { cls: 'hp-chip', title: 'Hepatic venous pressure gradient', word: 'HVPG ', value: 'not measurable' });
   assert.match(chipsOf(snap, false)[0]!.value, /^0\.3$/);
   // the Tests panes: the true HVPG is hidden for a blocked patient, on a slide too, with the reason in the set
-  const bcs = { thrombus: { RHV_IVC: 1 } }, open = {};
   for (const presenting of [false, true]) {
-    const h = hiddenOf({ params: bcs, presenting });
+    const h = hiddenOf({ params: {}, read: BCS, presenting });
     assert.ok(h?.has('trueHVPG') && h.has(HV_BLOCKED), `blocked, presenting ${presenting}`);
-    assert.ok(!hiddenOf({ params: open, presenting })?.has('trueHVPG'), `open, presenting ${presenting}`);
+    assert.ok(!hiddenOf({ params: {}, read: OPEN, presenting })?.has('trueHVPG'), `open, presenting ${presenting}`);
+    // (the parameters alone decide nothing: a clotted right vein with the engine's reading open is not hidden)
+    assert.ok(!hiddenOf({ params: { thrombus: { RHV_IVC: 1 } }, read: { hvpgValid: true }, presenting })?.has(HV_BLOCKED), `params only, presenting ${presenting}`);
   }
 });
 
@@ -162,12 +162,12 @@ const WORDS = (s: CopiedSlide): string[] => [s.title, s.line, s.vignette, ...(((
 /** The state a slide stands on: its own, else the last one before it that changed the patient (a slide that changes nothing reads the one it stands on). */
 const ownState = (states: ({ fp: Fp; params?: unknown } | undefined)[], i: number) => states[i];
 
-test('every deck: the flag in a slide\'s state is exactly the engine\'s rule on that state\'s own params (the seam holds on the deck\'s sequence and on the baked file)', async () => {
+test('every deck: each slide\'s state carries the engine\'s own verdict (the seam holds on the deck\'s sequence and on the baked file)', async () => {
   let blocked = 0, open = 0;
   for (const { d, states } of await every()) {
     states.forEach((st, i) => {
       if (!st) return;
-      assert.equal(hvpgNotMeasurable(st.fp), !!hvBlocked(st.params), `${d.id}/${(d.slides[i] as CopiedSlide).id}: flag ${hvpgNotMeasurable(st.fp)}, engine ${!!hvBlocked(st.params)}`);
+      assert.equal(typeof (st.fp as Record<string, unknown>).hvpgValid, 'boolean', `${d.id}/${(d.slides[i] as CopiedSlide).id}: the fingerprint carries the engine's hvpgValid`);
       if (hvpgNotMeasurable(st.fp)) blocked++; else open++;
     });
   }

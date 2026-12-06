@@ -34,7 +34,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = y2d(u); const g = `vec2(${a}, ${ORIGIN_2D.y.toFixed(1)})`; const t = 5560;'],
   ['swallowed-engine-send', 'src/decks/x.ts', "try { engine().send({ type: 'morph', snap, ms }); } catch { /* not up */ }", "sendEngine({ type: 'morph', snap, ms }); try { await engine().request(m); } catch { return; } engine().send(m);"],
   ['raw-gap', 'src/ui/x.ts', 'const ppg = pv.y.map((v, i) => v - (valueAt(ivc, i) ?? 0)); const h = m.whvp - m.fhvp;', 'const ppg = tenthGap(pv, ivc); const d = day - start; const w = ivcW - 2; const fell = now.fhvp - was.fhvp;'],
-  ['hv-blocked-direct', 'src/ui/x.ts', "import { hvBlocked, NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js';", "import { NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js'; import { hvpgBlockedBy } from '../engine/hv-flag.ts';"],
+  ['hv-blocked-direct', 'src/ui/x.ts', "import { hvBlocked, NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js';", "import { NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js'; import { hvpgNotMeasurable } from '../engine/hv-flag.ts';"],
+  // (a namespace import reaches the same rule: the engine's hvpgValid decides, never the parameters)
+  ['hv-blocked-direct', 'src/engine/x.ts', "import * as cuts from './hales/portal/pressure-cuts.js'; const nm = (p) => !cuts.hvMeasure(p, 'R').passes;", "const nm = (m) => m.hvpgValid === false;"],
   ['slider-key-by-value', 'src/ui/x.tsx', 'const A = () => cells.map((c) => <SliderCtl key={c.id + d} v={c} />); const B = <input type="range" key={`r${v}`} />;', 'const A = () => cells.map((c) => <SliderCtl key={c.id} v={c} />); const B = <input type="range" key={i} />; const C = <Row key={a + b} />;'],
   ['surface-outside-shell', 'src/ui/x/Card.tsx',
     'const A = () => <section role="dialog" aria-modal="true"><i className="sh-grabbar" /></section>; el.setAttribute(\'role\', \'alertdialog\'); const b = { role: \'menu\' };',

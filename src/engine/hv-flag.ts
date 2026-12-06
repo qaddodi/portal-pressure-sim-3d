@@ -1,49 +1,54 @@
-// The one place that decides "this patient's HVPG is not measurable" (owner ruling, 27 Nov 2026, review 3531bdfa W1). Next to the engine client because the page takes its states from the
-// engine here: the deck's sequence (decks/hp/numbers.ts), the client's `sequence`, the live fingerprint and the bake (charts/baked/make.ts) each pass a step through `flagStep`.
+// The one place a page asks "can this patient's HVPG be measured?" It never decides: the ENGINE does (hales-engine PR 35, engine.js hvpgTrue). A catheter reads the wedged and free
+// pressures in ONE hepatic vein (the catheter's, else the first it can reach of the right, middle and left); when no vein can be entered (each shut at its ostium: Budd-Chiari) the
+// engine says so in its metrics and in every state's fingerprint: hvpgValid false, with hvpgReason ('vein-occluded': the catheter's own vein is shut; 'no-accessible-hepatic-vein':
+// every one is), and hvpgCaveat 'ostial-narrowing' for a vein read through a narrowed ostium. The numbers are still there (a plot keeps working), so every surface that prints or
+// draws the HVPG, the WHVP, the FHVP or the EUS gradient asks `hvpgNotMeasurable` of the record it holds (metrics, a fingerprint, or the readings made from one) and says
+// "Not measurable" instead. Until 6 Dec 2026 this file guessed it from the patient's parameters (the right vein's clot over 0.8, pressure-cuts.js hvBlocked) and stamped `hvBlocked: 1`
+// on each state; a vein the engine reads past (it moves to the middle vein when only the right one is shut) still read "Not measurable", and a reading the engine refuses did not.
+// tests/hvpg-engine-validity.test.ts holds the app to it: no file outside the pinned engine decides validity from the parameters.
 // @ts-ignore the pinned engine copy is plain JS
 import * as cuts from './hales/portal/pressure-cuts.js';
 // @ts-ignore the pinned engine copy is plain JS
-import { PRESETS, defaultParams } from './hales/portal/scenario.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { hvpgBesideShunt } from './hales/portal/topology.js';
 
-// The HVPG is taken with a catheter wedged in the right hepatic vein. When that vein is blocked (Budd-Chiari: thrombosed outflow, the engine's `hvBlocked(params)`), no catheter
-// reaches the sinusoid and the model's own HVPG (0.3 mmHg: both pressures read upstream of the clot) is a number nobody can measure, so every surface that prints or draws it says
-// "Not measurable" instead. The fact is the PATIENT's (their params), never a slide's authored flag (a slide's `cath: 'blocked'` and a table row's `blank` say how the catheter is drawn, and
-// cannot know a patient a control, a preset or a treatment made). The fingerprint carries it as `hvBlocked: 1`, put there where the page takes a state from the engine (`flagStep`: the deck's sequence, the
-// engine client, the live fingerprint, the bake); a surface asks `hvpgNotMeasurable(fp)`. Absent for a patient whose vein is open, so nothing else changes.
 export const NOT_MEASURABLE = cuts.NOT_MEASURABLE as string;
-/** The word with its reason, for a card with room for it (a table's screen-reader text, a tile's sub-line). */
-export const NOT_MEASURABLE_WHY = cuts.NOT_MEASURABLE_WHY as string;
-/** The fingerprint's key for it. */
-export const HV_BLOCKED_KEY = 'hvBlocked';
-/** Whether a patient's params block the hepatic vein the HVPG is taken in (the engine's own rule: pressure-cuts.js hvBlocked). */
-export const hvpgBlockedBy = (params: unknown): boolean => !!params && typeof params === 'object' && !!(cuts.hvBlocked as (p: unknown) => boolean)(params);
-/** Whether a state's HVPG cannot be measured: its fingerprint (or a readings record) carries the flag. */
-export const hvpgNotMeasurable = (fp: Readonly<Record<string, unknown>> | null | undefined): boolean => !!fp && fp[HV_BLOCKED_KEY] === 1;
-/** The readings taken through the blocked hepatic vein: the wedged and free pressures, their gradient, and the EUS-guided gradient (also read across a hepatic vein). */
+/** The engine's field, on metrics and fingerprints (a boolean), and in a slide's readings (numbers only: 0 when the HVPG cannot be measured, see `validityReading`). */
+export const HV_VALID_KEY = 'hvpgValid';
+/** The engine's reasons, as a card with room for one says them. */
+export const HVPG_REASON_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  'vein-occluded': 'the hepatic vein the catheter is in is shut at its ostium',
+  'no-accessible-hepatic-vein': 'every hepatic vein is shut at its ostium, so no catheter can be wedged',
+});
+/** The engine's caveats, as a card with room for one says them. */
+export const HVPG_CAVEAT_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  'ostial-narrowing': 'read through a hepatic vein narrowed at its ostium: the free pressure sits above the cava, so the HVPG understates the liver\'s gradient',
+});
+// (any record the engine made: its metrics, a fingerprint, or a slide's readings; read by key)
+type Rec = object | null | undefined;
+const at = (r: Rec, k: string): unknown => (r ? (r as Record<string, unknown>)[k] : undefined);
+/** Whether a state's HVPG cannot be measured, as the engine says it: the record (metrics, a fingerprint, or a slide's readings) carries hvpgValid false (0 in a readings map). */
+export const hvpgNotMeasurable = (r: Rec): boolean => at(r, HV_VALID_KEY) === false || at(r, HV_VALID_KEY) === 0;
+/** The engine's reason the HVPG cannot be measured (null when it can). */
+export const hvpgReason = (r: Rec): string | null => {
+  const why = at(r, 'hvpgReason');
+  return hvpgNotMeasurable(r) ? (typeof why === 'string' ? why : 'no-accessible-hepatic-vein') : null;
+};
+/** The engine's caveat on a reading it could take (null when there is none, or none could be taken). */
+export const hvpgCaveat = (r: Rec): string | null => {
+  const c = at(r, 'hvpgCaveat');
+  return !hvpgNotMeasurable(r) && typeof c === 'string' ? c : null;
+};
+/** "Not measurable" with the engine's reason, for a card with room for it (a table's screen-reader text, a tile's sub-line). */
+export const notMeasurableWhy = (r: Rec): string => `${NOT_MEASURABLE} (${HVPG_REASON_WORDS[hvpgReason(r) ?? ''] ?? 'hepatic vein outflow obstructed'})`;
+/** The same words for a patient whose record is not at hand (the engine's usual reason, every vein shut). */
+export const NOT_MEASURABLE_WHY = `${NOT_MEASURABLE} (${HVPG_REASON_WORDS['no-accessible-hepatic-vein']})`;
+/** The readings taken through a hepatic vein: the wedged and free pressures, their gradient, and the EUS-guided gradient (also read across a hepatic vein). */
 export const HV_READINGS: readonly string[] = ['hvpg', 'whvp', 'fhvp', 'eus'];
 /** Whether the reading `key` of this state cannot be taken (review 28 Nov, pattern 1: every table, tile and card says "Not measurable" for each of them, not only the HVPG). */
-export const readingNotMeasurable = (key: string, fp: Readonly<Record<string, unknown>> | null | undefined): boolean => HV_READINGS.includes(key) && hvpgNotMeasurable(fp);
-/** `fp` with the flag put in when `params` block the vein (the same object back for a patient whose vein is open: no copy, no new key). */
-export function flagFp<T extends object>(fp: T, params: unknown): T {
-  return fp && hvpgBlockedBy(params) && !hvpgNotMeasurable(fp as Record<string, unknown>) ? { ...fp, [HV_BLOCKED_KEY]: 1 } : fp;
-}
-/** An engine step ({ fp, params, start?, before?, … }) with its fingerprint, and the fingerprints of its `start` and `before` states, flagged by their own params. Mutates nothing it was given. */
-export function flagStep<T extends { fp?: unknown; params?: unknown; start?: unknown; before?: unknown }>(step: T): T {
-  if (!step || typeof step !== 'object') return step;
-  type S = { fp?: object; params?: unknown };
-  const one = (s: unknown, params: unknown): unknown => (s && typeof s === 'object' && (s as S).fp ? { ...(s as S), fp: flagFp((s as S).fp as object, (s as S).params ?? params) } : s);
-  const fp = step.fp && typeof step.fp === 'object' ? flagFp(step.fp, step.params) : step.fp;
-  const start = one(step.start, step.params), before = one(step.before, step.params);
-  return fp === step.fp && start === step.start && before === step.before ? step : { ...step, fp, ...(step.start !== undefined ? { start } : {}), ...(step.before !== undefined ? { before } : {}) };
-}
-
-/** Whether a built-in patient (a preset's id: the menu's patient list and its snapshots) has the hepatic vein blocked, from the preset's own parameters. */
-export function presetBlocked(id: string): boolean {
-  const d = (PRESETS as { id: string; apply?: (p: unknown) => unknown }[]).find((x) => x.id === id);
-  return !!d?.apply && hvpgBlockedBy(d.apply((defaultParams as () => unknown)()));
-}
+export const readingNotMeasurable = (key: string, r: Rec): boolean => HV_READINGS.includes(key) && hvpgNotMeasurable(r);
+/** The engine's verdict as a readings map carries it (numbers only): { hvpgValid: 0 } when the HVPG cannot be measured, 1 when it can (always set, so a map merged over an
+ *  older one never keeps the older state's 0). */
+export const validityReading = (r: Rec): Record<string, number> => ({ [HV_VALID_KEY]: hvpgNotMeasurable(r) ? 0 : 1 });
 
 // ---- no HVPG beside a TIPS (owner ruling, 2 Dec 2026, review finding F-17) ---------------------------------------------------------------------------------------------------
 // With a stent in (a TIPS or a DIPS) no gradient is called HVPG: the wedged and free hepatic pressures are not what is read, the gradient across the stent is. So wherever a patient has a
@@ -94,7 +99,7 @@ export const readingGone = (key: string, fp: Readonly<Record<string, unknown>> |
 export const readingGoneWord = (key: string, fp: Readonly<Record<string, unknown>> | null | undefined): string | null => (HV_READINGS.includes(key) ? hvpgGoneWord(fp) : null);
 /** The keys a surface that rebuilds a small fingerprint from one reading (a tile of a ladder) carries over so the tile still knows why the HVPG is gone. */
 export const goneKeys = (fp: Readonly<Record<string, unknown>> | null | undefined): Record<string, number> | null => {
-  if (hvpgNotMeasurable(fp)) return { [HV_BLOCKED_KEY]: 1 };
+  if (hvpgNotMeasurable(fp)) return { [HV_VALID_KEY]: 0 };
   if (!hvpgBesideStent(fp)) return null;
   const f = fp!;
   return { ...(f.stentFlow != null ? { stentFlow: Number(f.stentFlow) } : null), ...(f.tipsFlow != null ? { tipsFlow: Number(f.tipsFlow) } : null), ...(f.dipsFlow != null ? { dipsFlow: Number(f.dipsFlow) } : null) };

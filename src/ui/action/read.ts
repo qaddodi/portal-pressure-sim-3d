@@ -3,7 +3,7 @@
 // reference go in, texts come out; tests/action-cards.test.ts holds every reading to the 2D app's own answers.
 import { EDGES, NODES, JUNCTION_HOST_ENDS, JUNCTION_PIECES, partOf } from '../../engine/hales/portal/topology.js';
 import { pieceAtShare } from '../../scene/anatomy/whole-pieces.ts';
-import { hvpgBlockedBy, stentedBy, PSG } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import { dopplerVel, flowReversed } from '../../scene/lenses/vel-normal.copied.js';
 import { oxygenSat, FLOW_FLOOR, LIVER_EXTRACTION } from '../../scene/lenses/blood-model.ts';
 import { lobuleModel, type LobuleModel } from '../../scene/lobule/model.ts';
@@ -103,7 +103,7 @@ export function spanOfEdge(e: Edge): SpanDef {
 export const SPAN_HVPG: SpanDef = {
   el: ['WHVP', 'FHVP'], dn: 'HVPG', cut: 'hvpg',
   at: ({ f, p }) => {
-    const m = f.metrics, blocked = hvpgBlockedBy(p), stent = stentedBy(p);
+    const m = f.metrics, blocked = hvpgNotMeasurable(m), stent = stentedBy(p);
     // (a stent is in: no HVPG across the liver, the card says where to look instead: hv-flag.ts, F-17)
     return { a: m.whvp, b: m.fhvp, d: m.hvpg, ok: !blocked && !stent, ...(stent && !blocked ? { gone: PSG.instead } : null) };
   },

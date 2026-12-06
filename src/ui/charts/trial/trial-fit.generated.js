@@ -8,7 +8,7 @@
 // null: a rule the model has no field for, such as Child–Pugh class, a past bleed or the creatinine), `value` the number a test needs.
 //   cirrhosis              the model's cirrhosis setting is on (params.cirrhosis above 0.1, as the explainer counts it)
 //   hvpg_ge                the HVPG is at least `value` mmHg (metrics.hvpg; not known when it is hidden, not measured or the hepatic veins are
-//                          thrombosed: hv-flag.ts hvpgBlockedBy)
+//                          thrombosed: the engine's metrics hvpgValid, hv-flag.ts hvpgNotMeasurable)
 //   compensated            never decompensated. The model knows only part of it: ascites or a bleed now rule it out ('no'); the absence of both
 //                          proves nothing about an earlier decompensation (ascites, bleeding, encephalopathy, jaundice), so it stays 'na' until a
 //                          case author supplies the fact (`facts.decompensated: false`, see below). "No ascites" is true; it is not "compensated".
@@ -48,7 +48,7 @@
 // (FITS_WORDS) read "Matches the modeled criteria. The protocol's other entry rules, such as its exclusions, are not checked." and name the rules still open (R01, external review 15 Nov 2026).
 
 // (the one place that decides "not measurable" and its word: engine/hv-flag.ts; review 3 Dec, CH-01)
-import { hvpgBlockedBy, NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
 import { varixGrade, ascitesGrade, VARIX_NONE_MM } from '../../../engine/hales/portal/grades.js';
 
 export const NOT_IN_MODEL = 'Not in the model';
@@ -70,7 +70,7 @@ const before = (facts) => (facts?.source === 'session' ? 'Decompensated earlier 
 const TESTS = {
   cirrhosis: (r, m, p) => (Number.isFinite(p?.cirrhosis) ? (p.cirrhosis > 0.1 ? ['yes', 'Cirrhosis'] : ['no', 'No cirrhosis']) : ['na', NOT_IN_MODEL]),
   hvpg_ge: (r, m, p) => {
-    if (hvpgBlockedBy(p)) return ['na', `HVPG ${NOT_MEASURABLE.toLowerCase()}`];
+    if (hvpgNotMeasurable(m)) return ['na', `HVPG ${NOT_MEASURABLE.toLowerCase()}`];
     const v = m?.hvpg;
     if (!Number.isFinite(v) || !Number.isFinite(r.value)) return ['na', 'HVPG not measured'];
     return [v >= r.value ? 'yes' : 'no', `HVPG ${one(v)} mmHg`];

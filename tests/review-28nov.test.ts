@@ -35,12 +35,12 @@ const lecture = async (id: string): Promise<string | null> => {
 test('a blocked hepatic vein: the wedged, free, HVPG and EUS readings are all "Not measurable", wherever they print', async () => {
   assert.deepEqual([...HV_READINGS].sort(), ['eus', 'fhvp', 'hvpg', 'whvp']);
   for (const k of HV_READINGS) {
-    assert.equal(readingNotMeasurable(k, { hvBlocked: 1 }), true, k);
+    assert.equal(readingNotMeasurable(k, { hvpgValid: false }), true, k);
     assert.equal(readingNotMeasurable(k, {}), false, k);
-    assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp), 'Not measurable', `${k} in a tile`);
-    assert.equal(valueText(k, { [k]: 21.5, hvBlocked: 1 } as Fp, false, 'prose'), 'not measurable', `${k} in the words (review 3 Dec L-01: a tile's word is no part of a sentence)`);
+    assert.equal(valueText(k, { [k]: 21.5, hvpgValid: false } as Fp), 'Not measurable', `${k} in a tile`);
+    assert.equal(valueText(k, { [k]: 21.5, hvpgValid: false } as Fp, false, 'prose'), 'not measurable', `${k} in the words (review 3 Dec L-01: a tile's word is no part of a sentence)`);
   }
-  assert.equal(readingNotMeasurable('ppg', { hvBlocked: 1 }), false, 'the PPG is read in the portal vein and stays a number');
+  assert.equal(readingNotMeasurable('ppg', { hvpgValid: false }), false, 'the PPG is read in the portal vein and stays a number');
   for (const id of ['hvpg', 'sites']) {
     const md = await lecture(id);
     if (!md) continue;

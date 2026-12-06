@@ -3,7 +3,7 @@
 //  - `latest`: the newest engine frame, held outside React (the clock's engine phase reads it every frame; nothing re-renders for it).
 import { create } from 'zustand';
 import type { EngineFrame, Metrics } from './hales/host/protocol.d.ts';
-import { hvpgBlockedBy, stentedBy } from './hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy } from './hv-flag.ts';
 
 export type EngineStatus = 'booting' | 'ready' | 'crashed';
 
@@ -108,8 +108,8 @@ export function adoptFrame(f: EngineFrame, old = false) {
   if (s.hvpg !== m.hvpg || s.whvp !== m.whvp || s.fhvp !== m.fhvp || s.pv !== r.pv || s.ivc !== r.ivc || s.ra !== r.ra) {
     Object.assign(patch, { hvpg: m.hvpg, whvp: m.whvp, fhvp: m.fhvp, pv: r.pv ?? null, ivc: r.ivc ?? null, ra: r.ra ?? null });
   }
-  // (the vein the HVPG is read in, blocked or open, as the shown parameters have it: the readouts, the dock and the cards say "Not measurable" where the number would be)
-  const blocked = hvpgBlockedBy(shownParams());
+  // (whether the shown moment's HVPG can be measured, as the engine says it (metrics hvpgValid): the readouts, the dock and the cards say "Not measurable" where the number would be)
+  const blocked = hvpgNotMeasurable((latest.frame ?? f).metrics);
   if (s.hvBlocked !== blocked) patch.hvBlocked = blocked;
   const stented = stentedBy(shownParams());
   if (s.stented !== stented) patch.stented = stented;

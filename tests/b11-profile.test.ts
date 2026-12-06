@@ -104,23 +104,24 @@ test('a turned word glides its turn like its place (morph.ts blends rot)', () =>
 
 // ── the readouts a case leaves unmeasured (2D store.js hiddenNow) ──
 import { hiddenOf } from '../src/ui/tests/hidden.ts';
-const clotted = { thrombus: { RHV_IVC: 0.9 } }, open = { thrombus: { RHV_IVC: 0 } };
+// (whether the HVPG can be taken is the engine's verdict on the moment, metrics hvpgValid; the parameters alone decide nothing: tests/hvpg-engine-validity.test.ts)
+const clotted = { thrombus: { RHV_IVC: 0.9 } }, open = { thrombus: { RHV_IVC: 0 } }, NM = { hvpgValid: false };
 
 test('hiddenNow: the HVPG shows (2D showHvpg, 11 Nov 2026) except where the hepatic vein takes no catheter; a slide shows the figures as they are, except a blocked vein\'s: no catheter takes it there either', () => {
   assert.equal(hiddenOf({ params: open }), null);
-  assert.ok(hiddenOf({ params: clotted })!.has('trueHVPG'), 'a clotted right hepatic vein: the HVPG stays unmeasured');
+  assert.ok(hiddenOf({ params: clotted, read: NM })!.has('trueHVPG'), 'a clotted right hepatic vein: the HVPG stays unmeasured');
   assert.equal(hiddenOf({ params: open, presenting: true }), null, 'a Presenter slide shows it as it is');
   // (27 Nov 2026, "Not measurable everywhere": a slide on a blocked vein hides the true HVPG too, and the set says why, so a pane reads "Not measurable", tests/hvpg-not-measurable.test.ts)
-  assert.ok(hiddenOf({ params: clotted, presenting: true })!.has('trueHVPG') && hiddenOf({ params: clotted, presenting: true })!.has('hvBlocked'));
-  assert.equal(hiddenOf({ params: clotted, measured: true })!.has('trueHVPG'), true, 'measured or not, a blocked vein has no HVPG');
+  assert.ok(hiddenOf({ params: clotted, read: NM, presenting: true })!.has('trueHVPG') && hiddenOf({ params: clotted, read: NM, presenting: true })!.has('hvBlocked'));
+  assert.equal(hiddenOf({ params: clotted, read: NM, measured: true })!.has('trueHVPG'), true, 'measured or not, a blocked vein has no HVPG');
   const base = new Set(['pv']);
-  const both = hiddenOf({ params: clotted, base })!;
+  const both = hiddenOf({ params: clotted, read: NM, base })!;
   assert.ok(both.has('pv') && both.has('trueHVPG'), 'a view\'s own hidden set is kept');
-  assert.equal(hiddenOf({ params: clotted, base }), both, 'one set per change of view (never a new one per frame)');
+  assert.equal(hiddenOf({ params: clotted, read: NM, base }), both, 'one set per change of view (never a new one per frame)');
 });
 
 test('the compact Pressure chart leaves the HVPG bracket out while the HVPG is unmeasured; the PPG stays', () => {
-  const hidden = hiddenOf({ params: clotted });
+  const hidden = hiddenOf({ params: clotted, read: NM });
   const shown = words(profileFrame(input(), { w: 700, h: 300, pal }, newLock()).frame).map((t) => t.s);
   const cut = words(profileFrame(input({ hidden }), { w: 700, h: 300, pal }, newLock()).frame).map((t) => t.s);
   assert.ok(shown.includes('HVPG ') && shown.includes('8.0'));

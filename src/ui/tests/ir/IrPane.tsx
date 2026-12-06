@@ -6,7 +6,7 @@
 import { ViewSwap } from '../../surface/ViewSwap.tsx';
 import { useEffect } from 'react';
 import './ir.css';
-import { latest, shownParams, useEngine } from '../../../engine/index.ts';
+import { latest, useEngine } from '../../../engine/index.ts';
 import { registerFeature } from '../../shell/features.ts';
 import { useShell } from '../../shell/store.ts';
 import { Toned } from '../../text/Toned.tsx';
@@ -60,7 +60,7 @@ function Measure({ h, noteAside }: { h: number; noteAside: boolean }) {
   });
   useParamsTick((s) => s.tick);
   const ph = phase(), running = hvpgRunning(), other = useBlocker('ir'), isBusy = busy() || !!other;
-  const side = sideOf({ ph, t: R.t, started: R.t0 != null, blocked: R.blocked, blockedNow: hvBlocked(shownParams()), v: values(), hasFrame: !!latest.frame });
+  const side = sideOf({ ph, t: R.t, started: R.t0 != null, blocked: R.blocked, blockedNow: hvBlocked(latest.frame?.metrics), v: values(), hasFrame: !!latest.frame });
   // (a stent is in: no HVPG is read or written, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)
   const stented = useEngine((s) => s.stented), pvNow = useEngine((s) => s.pv), ivcNow = useEngine((s) => s.ivc);
   const psg = stented && pvNow != null && ivcNow != null ? Math.round((pvNow - ivcNow) * 10) / 10 : null;

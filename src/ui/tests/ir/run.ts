@@ -117,7 +117,7 @@ export function startHvpg(): void {
   if (busy() || !latest.frame) return;
   hidePpg();
   onBody();
-  R.result = null; R.t0 = clock.now(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(params());
+  R.result = null; R.t0 = clock.now(); R.t = 0; R.cam = ''; R.blocked = hvBlocked(latest.frame.metrics);
   R.snap = { ...live() };
   syncPhase();
   // the catheter on the figure: the whole procedure, or, for a thrombosed vein, as far as the ostium (2D figureBlocked: it probes and is withdrawn)

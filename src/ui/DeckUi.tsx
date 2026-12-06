@@ -22,7 +22,7 @@ import { linkModel } from './talk/deck-model.ts';
 import { linkStates } from '../decks/hp/link.ts';
 import { JumpList, BlackScreen } from './deck/JumpList.tsx';
 import { noteResume } from './deck/resume.ts';
-import { HV_BLOCKED_KEY } from './cuts.ts';
+import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
 import { observeThenFit } from './layout/fit-later.ts';
 
@@ -74,7 +74,7 @@ export function DeckUi() {
   useEffect(() => {
     if (ownStates) return;
     const push = (s: ReturnType<typeof useEngine.getState>) => {
-      useUi.getState().setReadings({ whvp: s.whvp, fhvp: s.fhvp, hvpg: s.hvpg, ivc: s.ivc, ra: s.ra, pv: s.pv, [HV_BLOCKED_KEY]: s.hvBlocked ? 1 : 0 });
+      useUi.getState().setReadings({ whvp: s.whvp, fhvp: s.fhvp, hvpg: s.hvpg, ivc: s.ivc, ra: s.ra, pv: s.pv, [HV_VALID_KEY]: s.hvBlocked ? 0 : 1 });
     };
     push(useEngine.getState());
     return useEngine.subscribe(push);
