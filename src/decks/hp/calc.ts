@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';
 import { enginePool } from '../../engine/pool.ts';
 import type { CopiedDeck } from './types.ts';
-import { bakedById, decodeResults } from '../../ui/charts/baked/store.ts';
+import { bakedById, decodeResults, onBakedLate } from '../../ui/charts/baked/store.ts';
 
 import { clock } from '../../clock/frame.ts';
 // (the second engine, its start, its crash and its stall rule: engine/pool.ts)
@@ -17,6 +17,17 @@ export const useStates = create<StatesStore>(() => ({ results: {}, failed: {} })
 
 let queue: Promise<void> = Promise.resolve();
 const started = new Set<string>();
+// (a deck whose file came after its talk opened: its states are the file's from then on, and the live chain still running for it is no longer read)
+const adopted = new Set<string>();
+const decks = new Map<string, CopiedDeck>();
+onBakedLate((id) => {
+  const deck = decks.get(id);
+  if (!deck || !started.has(id)) return;
+  const baked = decodeResults(bakedById(id)?.results, chainOf(deck.slides), deck.slides.length);
+  if (!baked) return;
+  adopted.add(id);
+  useStates.setState((s) => ({ results: { ...s.results, [id]: baked } }));
+});
 const retries = new Map<string, number>();   // (a run that failed asks again, twice at most: a card waiting for its numbers never waits on a failure nobody retried)
 let nextReq = 1;
 
@@ -24,6 +35,7 @@ let nextReq = 1;
 export function ensureStates(deck: CopiedDeck): Promise<void> {
   if (started.has(deck.id)) return queue;
   started.add(deck.id);
+  decks.set(deck.id, deck);
   const steps = chainOf(deck.slides);
   // the talk's file from the build holds every slide's result the chain would make (baked/results.ts): the states are in at once, with no wait on the second engine
   const baked = decodeResults(bakedById(deck.id)?.results, steps, deck.slides.length);
@@ -39,7 +51,7 @@ export function ensureStates(deck: CopiedDeck): Promise<void> {
     c.subscribe((m) => {
       seq.message(m as Parameters<typeof seq.message>[0]);
       const t = m as { type: string; reqId?: number; i?: number };
-      if (t.type === 'seqStep' && t.reqId === reqId && t.i! >= 1) {   // (step 0 is the outline's)
+      if (t.type === 'seqStep' && t.reqId === reqId && t.i! >= 1 && !adopted.has(deck.id)) {   // (step 0 is the outline's)
         out[t.i! - 1] = seq.results[t.i!];
         useStates.setState((s) => ({ results: { ...s.results, [deck.id]: [...out] } }));
       }
