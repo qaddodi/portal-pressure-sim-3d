@@ -77,6 +77,19 @@ function* stepExtras(e, st) {
   return out;
 }
 
+/** The patient time (s) a slide lets pass when it changes the patient while a varix bleeds and does not say how long itself (a step's `secs`): five
+ *  minutes, the "minutes later" of the decks' words, about what the settle's 343 quiet seconds had taken before it stopped bleeding (6 Dec 2026). */
+export const SLIDE_BLEED_SECS = 300;
+/** The longest a slide's own `secs` may run, an hour of the bedside clock (a longer stretch is the disease clock's: `days`). */
+export const SLIDE_SECS_MAX = 3600;
+/** The seconds of patient time a 'sequence' step runs after its actions (see the handler): its own `secs` (0 to SLIDE_SECS_MAX), else SLIDE_BLEED_SECS
+ *  when the step changes the patient and a bleed is under way, else none. */
+export function slideSecs(st, e) {
+  if (st.secs != null) { const v = Number(st.secs); return Number.isFinite(v) ? Math.min(SLIDE_SECS_MAX, Math.max(0, v)) : 0; }
+  const changes = !!(st.preset || st.params || st.action || st.days);
+  return changes && e.bleed?.active ? SLIDE_BLEED_SECS : 0;
+}
+
 // A preset a chain loads again and again (a deck loads the same patient on many slides): the snapshot its load left, kept per
 // (preset, days, seed) and restored. The healthy reference a load measures against (refP, refQ, Qpref, Vbase: reset() settles it
 // again, to a hair's difference each time) comes back with it, so the restored model is the loaded one; the events a load starts
@@ -723,6 +736,12 @@ export function createCore(post) {
         // A preset's years of disease settle it at the preset's own cirrhosis; params set after that (a worse or better scar) leave the spleen and the
         // platelets at the old one, and the first months of a ramp then ran them to the new one, a dip that is no part of the story.
         if (st.relax > 0) yield* e.advanceDaySteps(st.relax, { noRupture: true, silent: true });
+        // secs: the patient time the slide lets pass at the bedside, after its actions (Engine.elapseSteps): a bleed takes its blood only on the patient's
+        // time, never in a settle, so a slide that changes the patient while a varix bleeds lets SLIDE_BLEED_SECS pass unless it says how long itself
+        // (6 Dec 2026: after the settle stopped bleeding, Variceal bleed's rupture read MAP 84 → 83 and its rebleed 83 → 82, and the slides of the
+        // resuscitation between showed a patient no longer losing blood). test/slide-time.mjs.
+        const secs = slideSecs(st, e);
+        if (secs > 0) yield* e.elapseSteps(secs);
         const ramp = st.ramp ? acceptRamp(Object.entries(st.ramp), e.params) : null, fine = !!(ramp || st.fine);
         // trail: two readings on each day of the time-lapse, [day, a, b] (the presenter's flow-time chart): the fingerprint
         // keys st.trail names, or (true) the portal pressure and flow.
@@ -742,9 +761,9 @@ export function createCore(post) {
           done += n;
           if (trail && done < st.days) trail.push(at(done, computeMetrics(e, null, tm)));
         }
-        if (st.preset || st.params || st.action || st.days) { e.settle(); e.finishInfusions(); }   // (a transfusion on the slide is done, not still dripping)
+        if (st.preset || st.params || st.action || st.days || secs > 0) { e.settle(); e.finishInfusions(); }   // (a transfusion on the slide is done, not still dripping)
         // (What the page is handed is read from a copy run at the bedside; the chain goes on from the settled model, so a slide's state never depends on the warm-up of the one before.)
-        const moved = !!(st.restoreStep != null || st.preset || st.params || st.action || st.days || st.relax || st.restart);
+        const moved = !!(st.restoreStep != null || st.preset || st.params || st.action || st.days || st.relax || st.restart || secs > 0);
         if (moved || !w) { w = new Engine(); w.restore(e.snapshot()); atBedside(w); }   // (a slide that changes nothing is the one before)
         const m = computeMetrics(w);
         if (trail) {
