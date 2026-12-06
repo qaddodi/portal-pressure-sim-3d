@@ -25,6 +25,7 @@ export type NetEdge = {
     lobar?: string;
     R?: number;
     lobe?: string;
+    venules?: string;
     zone?: string;
     G?: number;
     role?: string;

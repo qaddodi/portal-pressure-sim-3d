@@ -222,10 +222,17 @@ export const PRESETS = [
   { id: 'sos', group: 'Postsinusoidal', label: 'Sinusoidal obstruction syndrome', apply: P({ fibrosis: { R: { post: 35 }, L: { post: 35 } } }), days: 21,
     summary: 'Central-vein resistance: high WHVP and HVPG, hepatomegaly, ascites.',
     note: 'Resistance at the central veins. High WHVP and HVPG, hepatomegaly, ascites.' },
-  { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } }), days: 60,
+  // Budd-Chiari, the hepatic veins' or the IVC's (Baveno VIII 8.22: any hepatic venous outflow obstruction), is past its diagnosis at the preset's day, so
+  // its ascites is treated, and as in cirrhosis (EASL 2016, vascular liver diseases: "the same treatment recommendations as for ascites and portal hypertension
+  // in cirrhosis"): diuretics, as every decompensated cirrhosis preset has. Baveno VIII 8.31 to 8.35 put this medical management first, before TIPS.
+  // Anticoagulation, the other first-line step, is left out: the engine's (params.anticoag) dissolves the clot a little each day and would reopen the
+  // veins, where established hepatic vein occlusion rarely reopens (Mitchell 1982, quoted by Orloff 2000: "spontaneous resolution of hepatic vein
+  // occlusion rarely if ever occurs"); the preset shows the veins still blocked. Untreated, the patient filled to 8.9 L (belly 18.4 mmHg, lower IVC
+  // 15.8) against the 6.6 L Orloff 2000 measured at surgery; treated, 7.7 L. test/preset-therapy.mjs; concessions bcs-ivc-ascites, bcs-c9-drift, bcs-c9-belly.
+  { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 }, diuretics: true }), days: 60,
     summary: 'All three hepatic veins occluded: only the caudate veins drain the liver (caudate hypertrophy), massive ascites.',
     note: 'All three hepatic veins occluded. Only the caudate veins drain the liver; massive ascites.' },
-  { id: 'ivc-web', group: 'Post-hepatic', label: 'IVC web', apply: P({ stenosis: { IVCS_RA: 0.6 } }), days: 90, volume: 800,
+  { id: 'ivc-web', group: 'Post-hepatic', label: 'IVC web', apply: P({ stenosis: { IVCS_RA: 0.6 }, diuretics: true }), days: 90, volume: 800,
     summary: 'Suprahepatic IVC stenosis: Budd–Chiari physiology plus lower-body venous congestion.',
     note: 'Suprahepatic IVC stenosis. Budd–Chiari physiology plus lower-body venous congestion.' },
   { id: 'rhf', group: 'Cardiac', label: 'Right heart failure + TR', apply: P({ contractility: 0.25, tr: 0.9 }), days: 60, volume: 1300,

@@ -3,18 +3,161 @@
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const sig = (x) => 1 / (1 + Math.exp(-x));
 
+const AREA_MIN = 0.004;
 /** Normalized lumen area vs transmural pressure (tube law). Collapses below ~0.5 mmHg. */
 export function tubeArea(ptm, kd = 0.03) {
   const s = sig((ptm - 0.5) / 0.6);
-  return Math.max(0.004, s * (1 + kd * Math.max(0, ptm)));
+  return Math.max(AREA_MIN, s * (1 + kd * Math.max(0, ptm)));
 }
 
 /** Resistance multiplier from both ends' transmural pressures, relative to reference. */
 export function tubeResistanceFactor(ptmFrom, ptmTo, refFrom, refTo, kd) {
   const a1 = tubeArea(refFrom, kd) / tubeArea(ptmFrom, kd);
   const a2 = tubeArea(refTo, kd) / tubeArea(ptmTo, kd);
-  return Math.min(2500, 0.5 * (a1 * a1 + a2 * a2));
+  return Math.min(TUBE_R_CAP, 0.5 * (a1 * a1 + a2 * a2));
 }
+/** The most a collapsed tube's resistance rises over its reference (tubeResistanceFactor's ceiling: a shut vein still leaks). */
+export const TUBE_R_CAP = 2500;
+
+// ── A collapsible vein's flow (engine.js computeG, 'vein' and 'diode') ──
+// Two transmural pressures set it: u at the upstream end and d at the downstream end (u >= d; both over the pressure outside the vein). The two-end
+// tube law, flow (u - d) / tubeResistanceFactor(u, d), lets the flow FALL as d falls past a point: the outlet narrows faster than the drop across it
+// grows. No collapsible tube does that. Its flow is limited there instead (the choke, the flow limitation of a Starling resistor), and rises no more as
+// the outlet pressure falls. So the vein's flow is the most the two-end law gives for any outlet pressure between d and u (vein law): it rises as d
+// falls, and holds once d passes the choke. That makes the flow monotone in both pressures by construction, whatever the vein's references: a lower
+// outlet only widens the range the maximum is taken over, and the two-end law rises with u at any fixed outlet pressure. Then, once the outlet has
+// collapsed (d < 0) under an open inlet (u > 0), the flow hands over within WF_BAND mmHg to the Starling resistor's, u over the inlet's own
+// resistance, wherever that is the larger (the hand-over computeG had; it adds to the flow, so it keeps both monotonies). Where u <= 0 the inlet is
+// shut as well and there is no Starling flow: the vein only leaks.
+// (Before 5 Dec 2026 the law used the two-end flow as it stood: it fell to about a third over the last mmHg before collapse and rose again after, and
+// the free hepatic pressure, the HVPG and the PPG stepped 0.3 to 0.5 mmHg where the hepatic veins and the abdominal IVC began to collapse in ascites.)
+
+/** How far (mmHg) below the outside pressure a vein's outlet goes before its flow is wholly the collapsed (Starling) vein's. A vein flattens over a
+ *  few mmHg of negative transmural pressure, not at one point. (Main's computeG handed over within 1 mmHg. Under the monotone law that hand-over is
+ *  the law's only steep part, and at 1 mmHg the four hepatic veins, collapsing together near 6 L of ascites in the healthy liver, stalled the free
+ *  hepatic pressure for 0.15 L, down 0.014 mmHg, before it climbed again; at 2 mmHg it climbs throughout, test/collapse-monotone.mjs.) */
+export const WF_BAND = 2;
+
+/** The two-end tube law's flow, in units of the vein's own conductance at its references: (u - d) / tubeResistanceFactor(u, d). */
+export function tubeFlow(u, d, refUp, refDn, kd) {
+  return (u - d) / tubeResistanceFactor(u, d, refUp, refDn, kd);
+}
+
+/** The choke: the outlet transmural pressure at which the two-end flow peaks as the outlet pressure falls from u. Past it the flow is limited
+ *  (veinFlow). Below the floor (the outlet at its smallest area, or the resistance at TUBE_R_CAP) the two-end resistance is constant, and the flow
+ *  only grows with the drop, so the peak is sought between the floor and u (golden-section search). The tube law bends at a transmural pressure of 0
+ *  (its wall stiffens only above it), and an inlet just open gives the flow a peak on each side of the bend: side 'up' is the one between the bend and
+ *  u (or the only one, for u <= 0), side 'down' the one between the floor and the bend (-Infinity for u <= 0). On each side the flow rises to its peak
+ *  and falls. -Infinity where the whole range is on the floor: an inlet so far collapsed that the vein only leaks. (One peak sought over the whole range
+ *  found the higher one, and the flow fell by up to 7.5e-5 of itself over the dip between them: independent review, 6 Dec 2026.) */
+export function chokePtm(u, refUp, refDn, kd, side = 'up') {
+  const br = chokeBracket(u, refUp, refDn, kd);
+  if (!br) return -Infinity;
+  if (side === 'down') return u > 0 ? peakIn(u, br.A, br.b, kd, br.floor, 0, 40) : -Infinity;
+  return peakIn(u, br.A, br.b, kd, u > 0 ? Math.max(0, br.floor) : br.floor, u, 40);
+}
+/** (chokePtm's range: the two-end resistance's inlet term A and outlet reference area squared b, and the floor; null where u is on the floor.) */
+function chokeBracket(u, refUp, refDn, kd) {
+  const au = tubeArea(refUp, kd) / tubeArea(u, kd), A = au * au, b = tubeArea(refDn, kd) ** 2;
+  if (A >= 2 * TUBE_R_CAP) return null;
+  // (the floor: where the outlet's area brings the resistance to its cap, or its own least area if that comes first; always below 0, where the area
+  // is the bare sigmoid)
+  const af = Math.max(AREA_MIN, Math.sqrt(b / (2 * TUBE_R_CAP - A)));
+  const floor = 0.5 + 0.6 * Math.log(af / (1 - af));
+  return floor < u ? { A, b, floor } : null;
+}
+/** (Golden-section search for the two-end flow's peak in [lo, hi], n steps.) */
+function peakIn(u, A, b, kd, lo, hi, n) {
+  const q = (d) => { const a = tubeArea(d, kd); return (u - d) / Math.min(TUBE_R_CAP, 0.5 * (A + b / (a * a))); };
+  const g = 0.6180339887;
+  let c1 = hi - g * (hi - lo), c2 = lo + g * (hi - lo), q1 = q(c1), q2 = q(c2);
+  for (let i = 0; i < n; i++) {
+    if (q1 > q2) { hi = c2; c2 = c1; q2 = q1; c1 = hi - g * (hi - lo); q1 = q(c1); }
+    else { lo = c1; c1 = c2; q1 = q2; c2 = lo + g * (hi - lo); q2 = q(c2); }
+  }
+  return 0.5 * (lo + hi);
+}
+
+/** A collapsible vein's flow (the law above), in units of its own conductance at its references, for an upstream transmural pressure u and a
+ *  downstream one d (u >= d), given its chokes on each side of the bend, c and c2 (chokePtm, or a vein's ChokeTable). */
+export function veinFlow(u, d, refUp, refDn, kd, c = chokePtm(u, refUp, refDn, kd), c2 = chokePtm(u, refUp, refDn, kd, 'down')) {
+  // (tubeFlow's arithmetic, each area once: computeG asks it of every vein near or past its choke at every step)
+  const ai = tubeArea(refUp, kd) / tubeArea(u, kd), A = ai * ai, ao = tubeArea(refDn, kd);
+  const T = (a) => Math.min(TUBE_R_CAP, 0.5 * (A + (ao / a) ** 2));
+  // (The most the two-end flow gives between d and u: its own where it still rises as d falls, a peak's once d is past it. On the floor it is the leak,
+  // the drop over the resistance at the outlet's least area, which grows with the drop.)
+  let q = (u - d) / T(tubeArea(d, kd));
+  if (d < c) q = Math.max(q, (u - c) / T(tubeArea(c, kd)));
+  if (d < c2) q = Math.max(q, (u - c2) / T(tubeArea(c2, kd)));
+  if (d < 0 && u > 0) {
+    const w = Math.min(1, -d / WF_BAND), qs = u / Math.min(TUBE_R_CAP, A);   // (the Starling resistor's: u over the vein's resistance with both ends at u)
+    if (qs > q) q += w * (qs - q);
+  }
+  return q;
+}
+
+/** One vein's choke as a function of its upstream transmural pressure (computeG reads it for every vein at every step, and chokePtm costs a search).
+ *  choke(u): from a table of chokePtm on a CHOKE_GRID mmHg grid, filled as it is needed, linear between its points; within CHOKE_NEAR of the true
+ *  choke (the choke's flow is a maximum, so the error in that flow is second order). Good enough to tell a vein well short of its choke, whose flow is
+ *  the two-end law's alone. near(u, c): the choke itself, from that estimate, by a search within CHOKE_NEAR of it, for a vein whose outlet is near or
+ *  past it, whose flow the choke sets. (Read from the table alone, the flow fell by up to 1e-4 of itself as the outlet passed the choke where the
+ *  tube law bends, at 0 mmHg, and the table's line cuts the corner.) Off the table, or beside a point with no choke, chokePtm itself. */
+export class ChokeTable {
+  constructor(refUp, refDn, kd) {
+    this.refUp = refUp; this.refDn = refDn; this.kd = kd;
+    const n = Math.round((CHOKE_U1 - CHOKE_U0) / CHOKE_GRID) + 1;
+    this.tab = { up: new Float64Array(n).fill(NaN), down: new Float64Array(n).fill(NaN) };
+  }
+  at(side, i) {
+    const t = this.tab[side];
+    let c = t[i];
+    if (c !== c) c = t[i] = chokePtm(CHOKE_U0 + i * CHOKE_GRID, this.refUp, this.refDn, this.kd, side);
+    return c;
+  }
+  choke(u, side = 'up') {
+    if (side === 'down' && !(u > 0)) return -Infinity;
+    const s = (u - CHOKE_U0) / CHOKE_GRID, i = Math.floor(s);
+    if (!(i >= 0 && i < this.tab.up.length - 1)) return chokePtm(u, this.refUp, this.refDn, this.kd, side);
+    const c0 = this.at(side, i), c1 = this.at(side, i + 1);
+    if (c0 === -Infinity || c1 === -Infinity) return chokePtm(u, this.refUp, this.refDn, this.kd, side);
+    return c0 + (s - i) * (c1 - c0);
+  }
+  /** The chokes computeG uses for a vein with transmural pressures u and d, on the side of the bend asked: the table's, refined (near) where d is
+   *  within CHOKE_NEAR of it or past it. */
+  chokeAt(u, d, side = 'up') {
+    const c = this.choke(u, side);
+    return d < c + CHOKE_NEAR ? this.near(u, c, side) : c;
+  }
+  near(u, c, side = 'up') {
+    if (c === -Infinity) return c;
+    const br = chokeBracket(u, this.refUp, this.refDn, this.kd);
+    if (!br) return -Infinity;
+    const lo = Math.max(br.floor, c - CHOKE_NEAR, side === 'up' && u > 0 ? 0 : -Infinity), hi = Math.min(side === 'down' ? 0 : u, c + CHOKE_NEAR);
+    const kd = this.kd, { A, b } = br;
+    if (!(hi > lo)) return Math.max(lo, Math.min(hi, c));
+    // Newton's method on the slope of the log of the two-end flow, from the table's choke (three steps take it from the table's error, under 0.02 mmHg,
+    // to rounding); a search of the bracket where it cannot (a step out of the bracket, a slope that does not turn, the floor's cap, the bend at 0).
+    let d = Math.min(hi, Math.max(lo, c));
+    for (let i = 0; i < 4; i++) {
+      const z = Math.exp(-(d - 0.5) / 0.6), sg = 1 / (1 + z), s1 = sg * (1 - sg) / 0.6, s2 = s1 * (1 - 2 * sg) / 0.6;
+      const g = d > 0 ? 1 + kd * d : 1, k = d > 0 ? kd : 0;
+      const a = sg * g, a1 = s1 * g + sg * k, a2 = s2 * g + 2 * s1 * k;
+      const T = 0.5 * (A + b / (a * a));
+      if (a <= AREA_MIN || T >= TUBE_R_CAP) break;
+      const T1 = -b * a1 / (a * a * a), T2 = 3 * b * a1 * a1 / (a * a * a * a) - b * a2 / (a * a * a), r = 1 / (u - d);
+      const f1 = -r - T1 / T, f2 = -r * r - (T2 / T - (T1 / T) ** 2);
+      if (!(f2 < 0)) break;
+      const dn = d - f1 / f2;
+      if (!(dn > lo && dn < hi) || (dn > 0) !== (d > 0)) break;
+      if (Math.abs(dn - d) < 1e-11) return dn;
+      d = dn;
+    }
+    return peakIn(u, A, b, kd, lo, hi, 30);
+  }
+}
+/** How far (mmHg) the table's choke may be from the true one. */
+export const CHOKE_NEAR = 0.05;
+const CHOKE_U0 = -4, CHOKE_U1 = 80, CHOKE_GRID = 0.05;
 
 /** Resistance multiplier of a tethered vessel (the liver's sinusoids and central veins, held open by the tissue round them) from both ends'
  *  transmural pressures, relative to reference: it widens with the pressure across its wall as tubeArea does, but never collapses, so a

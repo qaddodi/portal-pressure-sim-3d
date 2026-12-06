@@ -359,21 +359,21 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 5,
   "state": [
    {
-    "text": "ascites 0.5 L"
+    "text": "no ascites"
    },
    {
-    "text": "PPG 4.5"
+    "text": "PPG 4.3"
    },
    {
-    "text": "on anticoagulation"
+    "text": "on diuretics and anticoagulation"
    }
   ],
   "story": "All three hepatic veins blocked. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 60.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   29.6, 29.7, 29.8, 29.9, 29.9, 29.7, 29.2, 28.4, 27.9, 27.1, 26.5, 25.6, 24.8, 24, 23.6, 23.2,
-   21.6, 20, 19.1, 18.3, 17.5, 16.7, 15.8, 15.3, 14.6, 14, 13.3, 12.7, 12.1, 11.6, 11.2, 10.8,
-   10.6, 10.4, 10.3, 10.2, 10.1, 10, 9.9
+   28, 28.1, 28.2, 28.3, 28.4, 28.3, 28.2, 27.8, 27.5, 27.1, 26.8, 25, 22.7, 21.1, 19.8, 18.4,
+   14.8, 13.9, 13, 12.5, 12.1, 11.8, 11.5, 11.2, 11, 10.8, 10.6, 10.4, 10.3, 10.2, 10.1, 9.9,
+   9.9, 9.8, 9.7, 9.6, 9.6, 9.5, 9.5
   ],
   "days": 150,
   "max": 32,
@@ -473,8 +473,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 1,
-   "medicines": 1
+   "events": 0,
+   "medicines": 2
   }
  },
  {
@@ -1392,7 +1392,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Years of right heart failure and tricuspid regurgitation have congested the liver. Diuretics from Day 20, a tricuspid repair on Day 120. The HVPG stays normal throughout: both wedged and free pressures are high.",
   "path": "Diuretics, then the valve is repaired",
   "pv": [
-   27.3, 28.1, 28, 26.5, 23.9, 23.2, 22.7, 22.5, 22.4, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.6,
+   27.4, 28.2, 28.1, 26.6, 23.9, 23.2, 22.7, 22.5, 22.4, 22.5, 22.5, 22.5, 22.5, 22.5, 22.5, 22.6,
    20.9, 20.9, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
    21, 21, 21, 21, 21, 21, 21
   ],

@@ -438,8 +438,8 @@
    "case | hepatomegaly a | 4%",
    "case | bilirubin is | 2.1 mg/dL",
    "case | pain for | 2 months",
-   "case | SAAG of | 1.2 g/dL",
-   "teaching | protein of | 4.6 g/dL",
+   "case | SAAG of | 1.1 g/dL",
+   "teaching | protein of | 4.8 g/dL",
    "teaching | is about | 26 mmHg",
    "case | SAAG of | 1.3 g/dL",
    "teaching | protein of | 4.6 g/dL",
@@ -608,8 +608,8 @@
    "teaching | SAAG of | 1.4 g/dL",
    "case | protein of | 4.3 g/dL",
    "case | and LSM | 6.1 kPa",
-   "case | SAAG of | 1.4 g/dL",
-   "case | protein of | 4.3 g/dL",
+   "case | SAAG of | 1.0 g/dL",
+   "case | protein of | 5.0 g/dL",
    "model | HVPG of | 3 mmHg"
   ],
   "src/decks/say/core.ts": [

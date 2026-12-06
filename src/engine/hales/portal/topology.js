@@ -95,7 +95,7 @@ const LIFTED_NODES = BASE_NODES.map((n) => ({ ...n, P: n.P + (CAVAL_ABOVE.has(n.
 /** @typedef {{ id: string, from: string, to: string, kind: string, label?: string, Q?: number, tone?: string, d?: number, vd?: number, lobar?: string, R?: number, lobe?: string,
  *   zone?: string, G?: number, role?: string, w?: string, route?: [string, string], dMax?: number, Ropen?: number, dMinRatio?: number, code?: string, open?: number,
  *   variant?: boolean, spontaneous?: boolean, systemic?: boolean, shunt?: string, len?: number, portal?: boolean,
- *   bedP?: number, part?: string, share?: number, clot?: boolean, junction?: string }} NetEdge (bedP: a vein that lumps its organ's venous bed into the drawn vein, the pressure where it leaves the organ; part, share, clot: a piece of a cut vein, its host's id, its share of the host's length and whether the host's clot or narrowing sits on it) */
+ *   bedP?: number, part?: string, share?: number, clot?: boolean, junction?: string, venules?: string }} NetEdge (venules: a vein whose blood first crosses a lobe's central venules, the id of that lobe's venule edge, computeG; bedP: a vein that lumps its organ's venous bed into the drawn vein, the pressure where it leaves the organ; part, share, clot: a piece of a cut vein, its host's id, its share of the host's length and whether the host's clot or narrowing sits on it) */
 /** @type {NetEdge[]} */
 const BASE_EDGES = [
   // Arterial supply
@@ -145,6 +145,9 @@ const BASE_EDGES = [
   { id: 'POST_R_MHV', from: 'CV_R', to: 'MHV', Q: 5.2, kind: 'liver', lobe: 'R', zone: 'post', d: 5, label: 'Central veins → MHV' },
   { id: 'POST_L_LHV', from: 'CV_L', to: 'LHV', Q: 7.0, kind: 'liver', lobe: 'L', zone: 'post', d: 5, label: 'Central veins → LHV' },
   { id: 'POST_L_MHV', from: 'CV_L', to: 'MHV', Q: 3.0, kind: 'liver', lobe: 'L', zone: 'post', d: 4, label: 'Central veins → MHV' },
+  // (The caudate lobe's blood crosses its own central venules before its veins: `venules` names the lobe's venule edge whose post-sinusoidal (zone
+  // 'post') disease and share of the drop they carry, computeG. The caudate is spared in Budd-Chiari because its veins open straight into the cava, not
+  // because its venules are.)
   { id: 'CAUD', from: 'CV_R', to: 'IVCS', Q: 0.8, kind: 'vein', d: 3, venules: 'POST_R_RHV', label: 'Caudate lobe veins' },
 
   // Wedge compartments (§7.2): stagnant column to sinusoid inlet, leak to central veins, outflow to HV

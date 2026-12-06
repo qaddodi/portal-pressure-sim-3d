@@ -46,3 +46,5 @@ const pinned = { note: 'Written by scripts/sync-engine.mjs. Do not edit the fold
 writeFileSync(join(out, 'PINNED.json'), `${JSON.stringify(pinned, null, 2)}\n`);
 console.log(`engine ${pinned.engine.repo}@${engineRef.slice(0, 8)}: ${Object.keys(files).length} files`);
 console.log('next: npm run gen:departures (re-records where this engine departs from the 2D numbers; tests/engine-departures.test.ts fails until it is run)');
+// (the case cards type the model patient's platelets and labs: a pin move re-records them too, tests/review-28nov.test.ts)
+console.log('then: node scripts/gen-case-numbers.mjs (re-records the numbers the case cards type from the model)');

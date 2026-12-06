@@ -45,9 +45,11 @@ for (const id of SOURCE_IDS) {
     if (!fp || CASE_BEFORE.has(`${id}:${s.id}`)) return;
     for (const field of [c?.vignette, c?.case?.text, c?.caseQ]) {
       if (typeof field !== 'string') continue;
-      for (const n of CASE_NUMBERS) {
-        const m = n.re.exec(field), v = fp[n.key];
-        if (!m || typeof v !== 'number') continue;
+      // (the numbers of one sentence are rewritten from its end, so the words before each are still the ones the source holds)
+      const found = CASE_NUMBERS.map((n) => ({ n, m: n.re.exec(field) })).filter((q) => q.m).sort((p, q) => q.m.index - p.m.index);
+      for (const { n, m } of found) {
+        const v = fp[n.key];
+        if (typeof v !== 'number') continue;
         const now = n.print(v);
         if (typedValue(m[1]) === typedValue(now)) continue;
         const at = m.index + m[0].length - m[1].length;

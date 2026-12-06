@@ -3,7 +3,7 @@
 
 import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
 import {
-  clamp, tubeResistanceFactor, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
+  clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
 import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease } from './scenario.js';
@@ -20,7 +20,7 @@ import { REFILL_TAU_S } from './hb-refill.js';
 const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
 export const MAX_LIVE_DT = 0.1;
-const KD = { vein: 0.03, diode: 0.03, collateral: 0.08 };
+export const KD = { vein: 0.03, diode: 0.03, collateral: 0.08 };
 const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // The hepatic veins (RHV, MHV, LHV: topology.js) and the caudate veins open into the cava at the diaphragm, partly in the belly and partly in the
 // chest. Their outside pressure ('dia') is DIA.share of the belly's standing pressure above rest, with the belly's breath and strain as before; the
@@ -180,8 +180,18 @@ const BEAT_GAP_S = 0.5;
 // back smaller (4.2, 3.6, 2.4 L; Mohammad, 26 Nov 2026). A change to the albumin from outside (a slider, a course's setting) is the new level: nothing
 // given is left to wear off.
 const ALB_GIVEN = { tauDays: 27 };
-// How far (mmHg) below the outside pressure a vein's downstream end goes before its flow is wholly the collapsed vein's.
-const WF_BAND = 1;
+// A vein whose flow its upstream pressure alone sets (past its choke, or collapsed at its outlet: physiology.js veinFlow) is solved as a waterfall, its
+// flow drawn from the upstream node against the pressure outside, while its inlet is more than WF_INLET mmHg above that pressure. Below it the inlet is
+// itself closing and the flow is small: the vein is solved as a conductance across both ends that carries the same flow.
+const WF_INLET = 0.5;
+// (A vein's choke as its inlet pressure changes, for each vein's references and stiffness, one table for every engine: physiology.js ChokeTable.)
+const CHOKES = new Map();
+const chokeTable = (refUp, refDn, kd) => {
+  const key = `${refUp}/${refDn}/${kd}`;
+  let t = CHOKES.get(key);
+  if (!t) CHOKES.set(key, (t = new ChokeTable(refUp, refDn, kd)));
+  return t;
+};
 // A live change's numbers (a narrowing, a stent's width, a leak) ease in with this time constant (s) of model time, so a
 // slider that sends a new value every frame moves the model, and every Doppler trace, without a step at each frame.
 export const PARAM_EASE_S = 0.15;
@@ -420,7 +430,8 @@ export class Engine {
       this.caudS0 = c / t; }
     // A vein that drains a lobe's tissue straight from its central veins (topology `venules`: the caudate veins) passes the central venules of that tissue
     // first, as the lobe's own venules (that edge) do; venR is the share of its resting resistance that is those venules (their resting drop over the
-    // vein's), which a lesion of the lobe's central venules (zoneMult 'post': sinusoidal obstruction, cirrhosis) multiplies as it does theirs. So a diffuse
+    // vein's), which a lesion of the lobe's central venules (zoneMult 'post': sinusoidal obstruction, cirrhosis) multiplies as it does theirs, with the widening a congested outflow gives them (computeG, venuleMult;
+    // in series with the vein's own law, not scaled by it: independent review of the monotone vein law, 6 Dec 2026). So a diffuse
     // lesion of the venules leaves the caudate's share of the outflow where it was, and only a block of the hepatic veins themselves, below the venules,
     // hands the outflow to the caudate (CAUDATE). Without it the caudate veins bypassed the obstruction in sinusoidal obstruction syndrome, which the
     // obstruction spares in no lobe, and the lobe grew there (1.20 times, caudate-ivc).
@@ -431,6 +442,7 @@ export class Engine {
     });
     this.venLobe = EDGES.map((e) => (e.venules ? EDGES.find((x) => x.id === e.venules).lobe : null));
     this.collaterals = EDGES.map((e, k) => (e.kind === 'collateral' ? k : -1)).filter((k) => k >= 0);
+    this.chokes = new Array(2 * this.E).fill(null);   // (each vein's ChokeTable for each way its flow can run: waterfallOf)
     this.veins = EDGES.map((e, k) => (e.kind === 'vein' || e.kind === 'diode' ? k : -1)).filter((k) => k >= 0);
     this.diodes = EDGES.map((e, k) => (e.kind === 'diode' ? k : -1)).filter((k) => k >= 0);
     // The covered stents (the TIPS, the DIPS and every Viatorr-like stent from a portal branch into a hepatic vein: isCoveredStent), and for each hepatic
@@ -913,8 +925,6 @@ export class Engine {
         case 'artery':
           break;
         case 'vein': case 'diode': {
-          if (this.venR[k] > 0) R += this.venR[k] * (this.zoneMult(this.venLobe[k], 'post') - 1);   // (its central venules' lesion: venR)
-          const R0 = R;
           // (The caudate lobe's dent in the cava behind it, CAUDATE: the dented stretch's own Poiseuille resistance (caudRp, mmHg.s/mL) times what the dent adds
           // over the vein's state, max(0, caudR - t): the narrower of the two governs, the lobe's dent or the vein's own collapse under the outside pressure
           // (tube factor t), so a vein the belly has already flattened past the dent is not narrowed again by it. 0 off the cava.)
@@ -927,28 +937,45 @@ export class Engine {
           // ascites. Engine review F-11, 5 Dec 2026, independent review B5: at 9 L the collapsed ostium took 4.2 mmHg of an 8 mm TIPS's PPG. Read from the
           // graph (heldOstia), so a stent-tool stent into the middle or left hepatic vein holds its own vein's ostium as the TIPS does the right's;
           // independent review F6, 5 Dec 2026.)
+          // (rv: the venular disease of a lobe the vein's blood first crosses (topology `venules`, the caudate veins): that lobe's venules' resistance
+          // over their resting one, read as its own 'post' vessels read it (venuleMult), on the venules' share of this vein's resting resistance
+          // (venR). In series with the vein's own law, not multiplied by it, and against the inlet's drive where the vein is a waterfall (below). Not below the resting share: the vein's own law already carries its widening.)
+          const rv = this.venR[k] > 0 ? this.venR[k] * Math.max(0, this.venuleMult(this.venLobe[k], f, P) - 1) : 0;
           if (held.has(k)) {
             // (the stent's own width holds it: its resting resistance)
-          } else if (P[dn] - x < 0 && P[up] - x > 0.5) {
-            const kd = KD[e.kind] ?? 0.03, fc = tubeResistanceFactor(P[up] - x, P[up] - x, this.Pbase[up], this.Pbase[up], kd);
-            R = R * fc + dent(fc);
-            this.wf[k] = up === f ? 1 : -1;
-            this.wfx[k] = x;
-            // Within WF_BAND of the collapse point the open vein's flow hands over to the collapsed one's gradually (wfw: the
-            // collapsed share; wfo: the open vein's conductance over the collapsed one's), so the flow never steps as the
-            // downstream pressure crosses the outside pressure (it jumped tenfold there, every beat at an IVC web's middle).
-            const w = Math.min(1, (x - P[dn]) / WF_BAND);
-            this.wfw[k] = w;
-            if (w < 1) { const fo = tubeResistanceFactor(P[f] - x, P[t] - x, this.Pbase[f], this.Pbase[t], kd); this.wfo[k] = (R0 * fc + dent(fc)) / (R0 * fo + dent(fo)); }
+            R += rv;
           } else {
-            const fo = tubeResistanceFactor(P[f] - x, P[t] - x, this.Pbase[f], this.Pbase[t], KD[e.kind] ?? 0.03);
-            R = R * fo + dent(fo);
+            // A collapsible vein (physiology.js veinFlow): the two-end tube law down to its choke; past the choke its flow is limited, the choke's,
+            // and once its outlet has collapsed it hands over within WF_BAND to the Starling resistor's, set by the upstream pressure over the outside
+            // one (it jumped tenfold at the collapse point before the hand-over, every beat at an IVC web's middle). (Before 5 Dec 2026 the open
+            // vein's flow fell to a third over the last mmHg before collapse, and the HVPG and PPG stepped 0.3 to 0.5 mmHg where the hepatic veins
+            // and the abdominal IVC began to collapse in ascites.) tv: the vein's resistance over its resting one for that flow across its ends, to
+            // which the caudate's dent and the venules add in series as they did to the two-end law's.
+            const kd = KD[e.kind] ?? 0.03, u = P[up] - x, dd = P[dn] - x;
+            if (this.waterfallOf(k, up, dn, u, dd, kd)) {
+              const tv = (u - dd) / veinFlow(u, dd, this.Pbase[up], this.Pbase[dn], kd, this._choke, this._choke2);
+              if (u > WF_INLET && dd < 0) {
+                // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
+                // the venules add to it there. (Added against the drop, they shrank in proportion as the outlet fell below the outside pressure: the
+                // caudate's dent in tense ascites to 0.2 to 0.4 of itself, and the caudate's venular share with it; independent review, 6 Dec 2026.)
+                const ts = tv * u / (u - dd);
+                R = R * ts + dent(ts) + rv;
+                this.wf[k] = up === f ? 1 : -1;
+                this.wfx[k] = x;
+                this.wfw[k] = 1;
+                this.wfo[k] = 0;
+              } else R = R * tv + dent(tv) + rv;
+            } else {
+              const fo = tubeResistanceFactor(P[f] - x, P[t] - x, this.Pbase[f], this.Pbase[t], kd);
+              R = R * fo + dent(fo) + rv;
+            }
           }
           break;
         }
         case 'liver':
+          if (e.zone === 'post') { R *= this.venuleMult(e.lobe, f, P); break; }
           R *= this.zoneMult(e.lobe, e.zone);
-          if (e.zone === 'sin' || e.zone === 'post') {
+          if (e.zone === 'sin') {
             // Congested sinusoids dilate; capillarized (cirrhotic) sinusoids cannot. What dilates them is the pressure above the pressure the whole liver
             // drains into: a rise of the central venous pressure above its baseline, read at the suprahepatic IVC (right heart failure, constriction, an IVC web; not a TIPS, which only raises the hepatic vein it joins, and not a hepatic vein block, where the catheter reads the shut vein) lifts
             // every sinusoid together, and the liver, held by its capsule, does not swell with it (the varix above takes the same rise off its own wall).
@@ -957,8 +984,7 @@ export class Engine {
             const kd = 0.08 * (1 - s);
             if (kd > 0) {
               const hv = this.ni.IVCS, rise = congestedRise(P[hv] - this.Pbase[hv]) * Math.min(1, s / SCARRED_FROM);
-              const tt = e.zone === 'post' ? f : t;   // (the central venules' far end is the hepatic vein, a collapsible vein with its own law: the venules are read at the central vein)
-              R *= tetheredResistanceFactor(P[f] - this.ext[f] - rise, P[tt] - this.ext[tt] - rise, this.Pbase[f], this.Pbase[tt], kd);
+              R *= tetheredResistanceFactor(P[f] - this.ext[f] - rise, P[t] - this.ext[t] - rise, this.Pbase[f], this.Pbase[t], kd);
             }
           }
           break;
@@ -1258,6 +1284,29 @@ export class Engine {
 
   pulsing() { return (this.params.pulsatile || this.beat) && !this.quiet; }
 
+  /** A lobe's central venules' resistance over their resting one (zone 'post'), read at its central veins (node i): the disease's (zoneMult), and the
+   *  widening a congested outflow gives a liver not yet scarred, as its sinusoids get (computeG 'liver'). (The venules' far end is the hepatic vein, a
+   *  collapsible vein with its own law: they are read at the central vein.) The 'post' vessels and every vein whose blood first crosses them (venules). */
+  venuleMult(lobe, i, P) {
+    const s = this.params.cirrhosis, kd = 0.08 * (1 - s);
+    let m = this.zoneMult(lobe, 'post');
+    if (kd > 0) {
+      const hv = this.ni.IVCS, rise = congestedRise(P[hv] - this.Pbase[hv]) * Math.min(1, s / SCARRED_FROM), p = P[i] - this.ext[i] - rise;
+      m *= tetheredResistanceFactor(p, p, this.Pbase[i], this.Pbase[i], kd);
+    }
+    return m;
+  }
+
+  /** Whether a vein's flow is set by its upstream pressure alone (physiology.js veinFlow): past its choke, or with its outlet collapsed under an open
+   *  inlet. 1 or 0; the chokes are left in this._choke and this._choke2 (physiology.js chokePtm, each side of the bend). u and dd: the upstream and downstream transmural pressures (u >= dd). */
+  waterfallOf(k, up, dn, u, dd, kd) {
+    const j = 2 * k + (up === this.edgeF[k] ? 0 : 1);
+    const tab = this.chokes[j] || (this.chokes[j] = chokeTable(this.Pbase[up], this.Pbase[dn], kd));
+    const c = (this._choke = tab.chokeAt(u, dd));
+    this._choke2 = dd < 0 ? tab.chokeAt(u, dd, 'down') : -Infinity;   // (the peak below the tube law's bend, which only an outlet below it can pass)
+    return dd < c || (dd < 0 && u > 0) ? 1 : 0;
+  }
+
   /** Whether solved pressures Pn put any open vein on the other side of its collapse point (computeG's waterfall test). */
   collapseFlips(Pn) {
     const EDGE_BAND = 1;
@@ -1265,7 +1314,7 @@ export class Engine {
       if (this.G[k] === 0) continue;
       const f = this.edgeF[k], t = this.edgeT[k], x = this.vx[k];
       const up = Pn[f] >= Pn[t] ? f : t, dn = up === f ? t : f;
-      const w = Pn[dn] - x < 0 && Pn[up] - x > 0.5 ? (up === f ? 1 : -1) : 0;
+      const w = Pn[dn] - x < 0 && Pn[up] - x > WF_INLET ? (up === f ? 1 : -1) : 0;
       if (w !== this.wf[k] && w === this.wfPrev[k]) return true;
       // (A vein that sits within a mmHg of its collapse point is at that edge whichever side the step left it: a long step carries it across and a
       // shorter one back, three or four steps to the cycle, so the sos patient with 2 L of ascites never settled to one number. It is stepped by halves.)

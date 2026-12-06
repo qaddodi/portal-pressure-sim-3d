@@ -291,7 +291,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.4 g/dL and a total protein of 4.3 g/dL.",
+   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.0 g/dL and a total protein of 5.0 g/dL.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 6",
    "site": "post",
