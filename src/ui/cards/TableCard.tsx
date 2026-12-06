@@ -14,6 +14,7 @@ import { WaveCell } from './WaveCell.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { readBox, readStyle, readMetric, readTextRects } from '../layout-snap.ts';
 import { chooseHeads, wrapFits, roomFits, HEAD_AIR_PX, slantPitch, slantHeight, slantReach, slantLeftover, setHeads, headModeOf, groupRuns, showGroups, type HeadMode } from './table-heads.ts';
+import { unitRuns, bandNeeds, bandFits } from './table-heads.ts';
 
 /** 2D's purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
 export const Arrow = ({ n }: { n: number }) => {
@@ -83,6 +84,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
   const shown = shownRows(spec, model.rows);
   const body = useRef<HTMLTableSectionElement>(null);
   const runs = useMemo(() => groupRuns(model.cols.map((c) => c.group)), [model.cols]), groups = showGroups(runs);
+  const uruns = useMemo(() => unitRuns(model.cols.map((c) => c.unit), model.cols.map((c) => c.group)), [model.cols]);
   // (and each value column never narrower than what its cells print: "0.50" ran to the table's edge and "113/72 (86)" stood on three lines when every column was an equal share of what the name left, capture f23a4c59)
   const keys = useMemo(() => model.cols.map((c) => c.k), [model.cols]), chars = useMemo(() => model.cols.map((c, j) => colChars(model.rows.map((r) => r.cells[j]))), [model]);
   const { grid, need } = useMemo(() => gridOf(keys, chars), [keys, chars]);
@@ -148,16 +150,48 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
     const nameLines = () => Math.max(1, ...Array.from(box.querySelectorAll<HTMLElement>('tbody th .tn'))
       .map((n) => Math.round(readBox(n).height / lineOf(n, 16))));
     /** Gives the heads room (each column as wide as `w` asks, the name giving way), or takes it back (null). */
+    let held: number[] | null = null;   // (the room the heads hold now: the bands below add to it, never take it away)
     const room = (w: number[] | null) => {
+      held = w;
       if (!w) { box.style.removeProperty('--dk-gridx'); box.style.removeProperty('--dk-colsx'); return; }
       const g = gridOf(gridIn.current.keys, gridIn.current.chars, w.map((x) => (x ? x + HEAD_AIR_PX : 0)));
       box.style.setProperty('--dk-gridx', g.grid); box.style.setProperty('--dk-colsx', g.need);
+    };
+    // The bands over and under the heads (table-heads.ts "The bands"): the group names and the units. Each is judged by its text against the columns it stands over
+    // (a unit may break between its words, a group name never); where one is wider, a unit shared by neighbouring columns is written once across them (`dk-um`),
+    // then the columns are made wider (the name giving way), and where the name cannot give more a group name stands wider than its columns,
+    // never cut and never smaller (`dk-gt`, css3d-over-2d.css).
+    const bandCells = () => Array.from(box.querySelectorAll<HTMLElement>('thead tr.th-grp th.g, thead tr.th-unit th.u'))
+      .filter((th) => !(th.hasAttribute('data-cont') && box.classList.contains('dk-um')));
+    /** One band: its text node, the room it has, the widest it needs (a unit: its widest word; a group: all of it) and the columns it stands over. */
+    const bandOf = (th: HTMLElement) => {
+      const grp = th.classList.contains('g'), host = grp ? th.querySelector<HTMLElement>('span') : th, n = host?.firstChild;
+      if (!host || !(n instanceof Text) || !n.data.trim()) return null;
+      let px = 0, at = 0;
+      for (const w of grp ? [n.data] : n.data.split(' ')) { px = Math.max(px, widthOf(host, at, at + w.length)); at += w.length + 1; }
+      const cs = readStyle(host), avail = grp ? readMetric(host, 'clientWidth') : readMetric(host, 'clientWidth') - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      const merged = box.classList.contains('dk-um') || grp;
+      return { px, avail, span: merged ? Number(th.dataset.span) || 1 : 1, from: Number(th.dataset.from) || 0 };
+    };
+    const bandsOver = () => bandCells().some((th) => { const b = bandOf(th); return b !== null && !bandFits(b.px, b.avail); });
+    const bandsFit = (plainNames: number) => {
+      box.classList.remove('dk-um', 'dk-gt');
+      if (!bandsOver()) return;
+      box.classList.add('dk-um');
+      if (!bandsOver()) return;
+      const base = held;
+      const need = bandNeeds(bandCells().map(bandOf).filter((b): b is NonNullable<typeof b> => b !== null), cells().length);
+      room(need.map((x, j) => Math.max(x, base?.[j] ?? 0)));
+      if (!bandsOver() && roomFits(nameLines(), plainNames, past())) return;
+      room(base);
+      box.classList.add('dk-gt');
     };
     const fit = () => {
       box.classList.remove('dk-fitw');
       box.style.removeProperty('--dk-hl'); box.style.removeProperty('--dk-hh'); room(null);
       const was = headModeOf(tr);
       setHeads(tr, box, 'flat');
+      const plainNames = nameLines();
       let next: HeadMode = 'flat';
       if (cells().some((t) => headOver(t))) {
         const want = asks(), before = nameLines();
@@ -179,6 +213,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
         if (next === 'flat') setHeads(tr, box, 'flat');
       }
       setHeads(tr, box, next);   // (written on the page now: the card that holds this table measures in the effect that follows this one, and must see the heads as they will stand)
+      bandsFit(plainNames);
       if (next === 'slant') slant();
       const over = past();
       box.classList.toggle('dk-fitw', over);
@@ -213,7 +248,10 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
             // column of no group a blank of its own)
             <tr className="th-grp" aria-hidden="true">
               <th />
-              {runs.map((r, n) => <th key={n} className="num g" style={{ ['--gs' as string]: r.span }}>{r.label ? <span>{r.label}</span> : null}</th>)}
+              {runs.map((r, n) => (
+                <th key={n} className="num g" data-from={runs.slice(0, n).reduce((a, x) => a + x.span, 0)} data-span={r.span}
+                  style={{ ['--gs' as string]: r.span }}>{r.label ? <span>{r.label}</span> : null}</th>
+              ))}
             </tr>
           ) : null}
           <tr ref={headRow} className={mode === 'wrap' ? 'th-wr' : mode === 'slant' ? 'th-sl' : mode === 'stagger' ? 'th-st' : undefined}>
@@ -231,7 +269,10 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
             // (each column's unit under its head, where the reference row prints numbers: the legend no longer carries a "Units:" sentence; owner, 5 Dec 2026)
             <tr className="th-unit" aria-hidden="true">
               <th />
-              {model.cols.map((c) => <th key={c.k} className="num u">{c.unit}</th>)}
+              {model.cols.map((c, j) => {
+                const u = uruns.find((r) => r.from === j);
+                return <th key={c.k} className="num u" data-from={j} data-span={u ? u.span : 1} data-cont={u ? undefined : ''} style={u ? { ['--us' as string]: u.span } : undefined}>{c.unit}</th>;
+              })}
             </tr>
           ) : null}
         </thead>
