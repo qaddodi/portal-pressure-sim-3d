@@ -1723,16 +1723,6 @@ export class Engine {
     for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) this.step(dt);
     this.quiet = q; this.t = t; this.cyc = cyc;
   }
-  /** Patient time passing at the bedside: `secs` seconds of the live model, MAX_LIVE_DT steps with the clock running on, so what runs only on the
-   *  patient's own time runs: a bleed takes its blood and its clot forms (fastProcesses), the infusions drip, the plasma refills, the reflexes act.
-   *  settle() is not that: it is a numerical device that puts the clock back, so it neither bleeds nor infuses (test/blood-ledger.mjs), and a state read
-   *  straight after a rupture and a settle is the patient a moment after the tear, whatever the slide's words say (6 Dec 2026: Variceal bleed's rebleed
-   *  read MAP 83 → 82, its "Minutes later" did not move at all). A generator that yields every `every` steps, for a job that must not hold the worker. */
-  *elapseSteps(secs, every = 250) {
-    const n = Math.round(Math.max(0, secs) / MAX_LIVE_DT);
-    for (let i = 1; i <= n; i++) { this.step(MAX_LIVE_DT); if (i % every === 0) yield; }
-  }
-  elapse(secs) { const g = this.elapseSteps(secs); while (!g.next().done); }
   /** A slide's state with a transfusion in it is the transfusion DONE: the units run in over 10 to 15 minutes of model time, which the settle's 343 s does
    *  not cover, so a state handed to the page with units still dripping went on moving for minutes after it landed (eight units: the portal pressure
    *  26 → 35 mmHg, the systolic pressure +10; ENG-1 of 19 Nov 2026). Quiet 10 s steps until every infusion has run out, then the settle again. */
