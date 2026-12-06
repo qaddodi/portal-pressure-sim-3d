@@ -21,10 +21,17 @@ const glLine = (g: unknown): string => {
   return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}`;
 };
 
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// (the charts' one shared surface: a size that changes often, or many hand-overs a frame, is the cost the time line card paid before 6 Dec)
+const chartsLine = (c: { w: number; h: number; resizes: number; charts: number; passes: number }): string =>
+  `charts: one surface ${c.w}×${c.h}, made a new size ${plural(c.resizes, 'time')} so far · the last frame drew ${plural(c.charts, 'chart')} in ${plural(c.passes, 'hand-over')}`;
+
 export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean };
   figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest;
   /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
-  stains?: readonly string[] }): string {
+  stains?: readonly string[];
+  /** the charts' shared surface (ui/charts/gl.ts chartSurfaceStats): its size, the times it was made again, the last frame's charts and hand-overs */
+  charts?: { w: number; h: number; resizes: number; charts: number; passes: number } | null }): string {
   const lines = [
     `Portal Pressure 3D ?perf · ${ctx.hash}`,
     ...(ctx.shaders ? [`!! ${ctx.shaders} (the device's driver refused a program; those parts are drawn plain; open ?gl for the log)`] : []),
@@ -38,6 +45,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(s.figureDraws != null ? [`of those, ${s.figureDraws} drew the 3D figure and ${s.domFrames ?? 0} were asked only by cards, menus, charts or instruments (the figure was not redrawn)`] : []),
     ...(s.ambientFps ? [`ambient frames (flow marks, cells, ripple only) run at ${Math.round(s.ambientFps)} a second; ${s.deferred ?? 0} display ticks waited for it since Reset`] : []),
     ...(ctx.gl ? [`renderer, last frame: ${ctx.gl.calls} draw calls · ${ctx.gl.triangles} triangles · ${ctx.gl.lines} lines · ${ctx.gl.programs} programs · ${ctx.gl.geometries} geometries · ${ctx.gl.textures} textures`] : []),
+    ...(ctx.charts?.charts ? [chartsLine(ctx.charts)] : []),
     ...(ctx.skin ? [`junction skins: ${ctx.skin.rebuilds} rebuilds so far, worst ${f1(ctx.skin.worstMs)} ms`] : []),
     ...(s.boundCpu || s.boundGpu ? [`slow frames waited on: scripts ${s.boundCpu ?? 0}, GPU or compositor ${s.boundGpu ?? 0} (a long gap after short work is the GPU or the glass blur, not the scripts)`] : []),
     // (an ordinary frame's work by system and part: a nested name counts inside its owner too, "camera: scene micro" inside "camera: scene")

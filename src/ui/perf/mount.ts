@@ -11,6 +11,7 @@ import { bootDigest } from '../../boot/digest.ts';
 import { startBlockWatch } from '../../boot/longtasks.ts';
 import { shaderFailureLine } from '../../debug/shader-fail.ts';
 import { stainTimingLines } from '../../scene/lobule/stain-timing.ts';
+import { chartSurfaceStats } from '../charts/gl.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
@@ -31,6 +32,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   shaders: shaderFailureLine(),
   gl: renderStats(),
   skin: cel.skinStats,
+  charts: chartSurfaceStats(),
   scene: { moving: cel.movingSystems, ambientOnly: cel.ambientOnly },
   figure: figureLine(),
   organMap: cel.organMapStats,
