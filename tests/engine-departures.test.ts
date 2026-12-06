@@ -67,7 +67,10 @@ test('the Advanced physiology table: a recorded row is a row of the 2D table tha
   // And (engine 7011389, the reflex in decompensated cirrhosis, "Fix blood pressure control after TIPS and taps", 6 Dec 2026, Mohammad: "just merge"): the baroreflex now
   // answers the systemic tone, so at tone 0.4 the heart rate is 87 (2D 102, -15%) with the output kept up, the FHVP and the IVC 0.46 and 0.47 mmHg over the 2D values beyond
   // the caval gap (11, 13%); at tone 2.5 the heart rate is 62 (2D 56, +10%) and the varix 6.3 mm (2D 5.5, +14%). Each is its own named key, never a wider default.
+  // And (hales-engine d5c3ec3, the kidney: sodium and water balance, 6 Dec 2026, Mohammad: "Yes accept"): the kidney now holds the volume the dilated
+  // circulation keeps, so at splanchnic tone 0.4 the FHVP is 6.9 mmHg (2D 4.9; 0.52 over it beyond the caval gap, 11%), inside the usual 5 to 10.
   const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
+    'splanchnicTone=0.4 fhvp': 0.15,
     'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3,
     'systemicTone=0.4 fhvp': 0.15, 'systemicTone=0.4 ivc': 0.15, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
   };
