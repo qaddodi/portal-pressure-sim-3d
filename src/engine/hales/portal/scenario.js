@@ -131,6 +131,17 @@ const P = (patch) => (p) => deepMerge(p, markAlbumin(patch));
 /** The serum albumin (g/dL) of a liver with cirrhosis slider `c` (0 to 1), when nobody has set it. */
 export const albuminOfDisease = (c) => 4 - 3.5 * Math.min(0.45, Math.max(0, (Number.isFinite(c) ? c : 0) - 0.55));
 /** A patch that names an albumin sets it by hand (unless it says otherwise). */
+/** One non-selective beta-blocker at a time (6 Dec 2026, external review item 8). Propranolol and carvedilol are alternatives, never given together,
+ *  and the engine multiplies every drug that is on (drugEffects), so both switches on gave a beta-blockade no patient receives. With both on in `q`
+ *  (written in place), the one just switched on stays: the one `prev` did not have. With no such history (a whole record, or both new), carvedilol,
+ *  the one Baveno VII prefers. Returns the name switched off, or null when nothing changed. test/nsbb-exclusive.mjs. */
+export function oneBetaBlocker(q, prev) {
+  const d = q?.drugs;
+  if (!isObj(d) || d.propranolol !== true || d.carvedilol !== true) return null;
+  const was = prev?.drugs, off = was?.carvedilol === true && was?.propranolol !== true ? 'carvedilol' : 'propranolol';
+  d[off] = false;
+  return off;
+}
 function markAlbumin(patch) { return isObj(patch) && Object.hasOwn(patch, 'albumin') && !Object.hasOwn(patch, 'albuminSet') ? { ...patch, albuminSet: true } : patch; }
 /** The params `q` (written in place) with the albumin following the disease: kept when it was set by hand, marked as set when it differs from `prev`'s (a whole record whose
  *  albumin a slider moved), else the disease's own plus what an infusion still adds (`given`, the engine's slow.albGiven). Returns q. */
@@ -225,11 +236,13 @@ export const PRESETS = [
   // Budd-Chiari, the hepatic veins' or the IVC's (Baveno VIII 8.22: any hepatic venous outflow obstruction), is past its diagnosis at the preset's day, so
   // its ascites is treated, and as in cirrhosis (EASL 2016, vascular liver diseases: "the same treatment recommendations as for ascites and portal hypertension
   // in cirrhosis"): diuretics, as every decompensated cirrhosis preset has. Baveno VIII 8.31 to 8.35 put this medical management first, before TIPS.
-  // Anticoagulation, the other first-line step, is not switched on here; on it, the veins stay blocked: the engine's (CLOT_LYSIS) clears only fresh clot, and
+  // Anticoagulation, the other first-line step, is on from the diagnosis, the preset's day (`now`: 6 Dec 2026, external review; Baveno VIII and EASL 2016 anticoagulate
+  // every Budd-Chiari patient once diagnosed). It starts there, not at the clot's onset: on from day 0 it lysed the clot's fresh share, 38 % of each vein, and
+  // emptied the belly by day 60, a recanalization no cohort shows. From day 60 the veins stay blocked: the engine (CLOT_LYSIS) clears only fresh clot, and
   // these veins have been shut 60 days (established hepatic vein occlusion rarely reopens: Mitchell 1982, quoted by Orloff 2000, "spontaneous resolution
-  // of hepatic vein occlusion rarely if ever occurs"; a year on it lowers each clot 0.02, test/anticoag-clot.mjs). Untreated, the patient filled to 8.9 L (belly 18.4 mmHg, lower IVC
+  // of hepatic vein occlusion rarely if ever occurs"; 180 days on it lowers each clot 0.02, test/anticoag-clot.mjs). Untreated, the patient filled to 8.9 L (belly 18.4 mmHg, lower IVC
   // 15.8) against the 6.6 L Orloff 2000 measured at surgery; treated, 7.7 L. test/preset-therapy.mjs; concessions bcs-ivc-ascites, bcs-c9-drift, bcs-c9-belly.
-  { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 }, diuretics: true }), days: 60,
+  { id: 'budd-chiari', group: 'Post-hepatic', label: 'Budd–Chiari (hepatic vein occlusion)', apply: P({ thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 }, diuretics: true }), days: 60, now: { anticoag: true },
     summary: 'All three hepatic veins occluded: only the caudate veins drain the liver (caudate hypertrophy), massive ascites.',
     note: 'All three hepatic veins occluded. Only the caudate veins drain the liver; massive ascites.' },
   { id: 'ivc-web', group: 'Post-hepatic', label: 'IVC web', apply: P({ stenosis: { IVCS_RA: 0.6 }, diuretics: true }), days: 90, volume: 800,
@@ -290,8 +303,8 @@ export function sanitizeParams(p) { return sanitize(p, null); }
 /** THE gate for a patient's parameters: every message of the host that takes them (init, setParams, preset, sequence, whatIf, whatIfOf, restore, morph, a time-lapse's ramp)
  *  runs what it was given through here, so the same patch gives the same patient whichever way it came in. `patch` is merged over `base` when there is one (the sequence's
  *  slide patches, a what-if's change); a whole parameter record has no base. Returns the accepted params; acceptParamsReport also says what was repaired. */
-export function acceptParams(patch, base) { return sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, null); }
-export function acceptParamsReport(patch, base) { const repairs = []; return { params: sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, repairs), repairs }; }
+export function acceptParams(patch, base) { return sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, null, base); }
+export function acceptParamsReport(patch, base) { const repairs = []; return { params: sanitize(base ? deepMerge(base, markAlbumin(patch)) : patch, repairs, base), repairs }; }
 /** A time-lapse's params on day d of n: each ramped key eased linearly from its first value to its last (a dotted key names a nested param: 'fibrosis.R.post').
  *  A ramp over a switch (a deck's `tips.on: [0, 1]`) is the switch coming on the first day its value is above 0: the numbers it has always read, now a real boolean. */
 export function rampAt(ramp, d, n) {
@@ -329,7 +342,7 @@ export function acceptSnapshot(snap) { return snap && typeof snap === 'object' &
 export function sanitizeParamsReport(p) { const repairs = []; return { params: sanitize(p, repairs), repairs }; }
 
 const seen = (v) => (Array.isArray(v) ? 'array' : v && typeof v === 'object' ? 'object' : v);   // alloc-rare: only while a repair is being reported
-function sanitize(p, rep) {
+function sanitize(p, rep, prev = null) {
   const d = defaultParams();
   const fixed = (path, was, now) => { if (rep) rep.push({ path, was: seen(was), now }); return now; };   // alloc-rare: only while a repair is being reported
   const out = isObj(p) ? deepMerge(d, p) : d;
@@ -383,6 +396,9 @@ function sanitize(p, rep) {
   if (out.catheter.vein != null && typeof out.catheter.vein !== 'string') out.catheter.vein = fixed('catheter.vein', out.catheter.vein, null);
   pruneTo(out.drugs, d.drugs, 'drugs', fixed);
   for (const k of Object.keys(out.drugs)) if (typeof out.drugs[k] !== 'boolean') out.drugs[k] = fixed(`drugs.${k}`, out.drugs[k], d.drugs[k]);   // alloc-rare: checked when parameters are set, in the simulation worker (a few tiny key lists), never by a drawn frame
+  // (One beta-blocker at a time, against the params the patch lands on. A whole record has no history here, so the engine's setParams decides it against the
+  // patient's own params: the host hands whole records from the page, and deciding here would always keep carvedilol, whichever switch was just pressed.)
+  if (prev) { const off = oneBetaBlocker(out, prev); if (off) fixed(`drugs.${off}`, true, false); }
   keepKnown(out.stenosis, ANY_EDGE); keepKnown(out.thrombus, ANY_EDGE); keepKnown(out.stenosisSite, ANY_EDGE); keepKnown(out.occluded, ANY_EDGE);   // B7
   keepKnown(out.customShunts, CUSTOM_EDGE); keepKnown(out.spontaneous, SPONTANEOUS_EDGE);
   // A vessel switched by id (a plug, an anatomical variant) is true or false; a truthy string would close a collateral or add a shunt (the engine reads these as switches).

@@ -1,12 +1,12 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
-import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
+import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
-import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease } from './scenario.js';
+import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker } from './scenario.js';
 import { detectEvents } from './events.js';
 import { STENT_CLOSED_D } from './stent-ease.js';
 import { stentParts, geomOf, geomDefault, kindOf, benchFlow, BENCH_DP, endSiteOf, END_U } from './stent-geom.js';
@@ -20,6 +20,9 @@ import { REFILL_TAU_S } from './hb-refill.js';
 const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
 export const MAX_LIVE_DT = 0.1;
+/** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
+ *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
+export const SHUNT_FLOW_MIN = 0.5;
 export const KD = { vein: 0.03, diode: 0.03, collateral: 0.08 };
 const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // The hepatic veins (RHV, MHV, LHV: topology.js) and the caudate veins open into the cava at the diaphragm, partly in the belly and partly in the
@@ -526,6 +529,7 @@ export class Engine {
     }
 
     this.params = params ? structuredClone(params) : defaultParams();
+    oneBetaBlocker(this.params, null);
     this.reset(seed ?? this.params.seed);
   }
 
@@ -614,6 +618,8 @@ export class Engine {
     const prev = this.params;
     if (prev && this.slow && this.refP) this.holdVarices(prev, p);
     this.params = structuredClone(p);
+    // (One beta-blocker at a time, whatever path the params came by: scenario.js oneBetaBlocker. A switch the engine turned off is posted back like any param it changes.)
+    if (oneBetaBlocker(this.params, prev)) this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;
     // (The albumin follows the disease unless set by hand: scenario.js followAlbumin; what an infusion still adds rides on the disease's own.)
     if (prev && !this.params.albuminSet) { const given = this.slow?.albGiven || 0; followAlbumin(this.params, prev, given); if (!this.params.albuminSet && this.slow) this.slow.albAt = this.params.albumin; }
     this._ease = null; this._open = null;
@@ -709,6 +715,7 @@ export class Engine {
   *loadPresetSteps(id, /** @type {{ days?: number, preset?: object }} */ { days, preset } = {}) {
     const pr = preset || PRESETS.find((x) => x.id === id) || PRESETS[0];
     const params = followAlbumin(pr.apply(defaultParams()), null);
+    oneBetaBlocker(params, null);
     params.seed = this.params.seed;
     this.params = defaultParams();
     this.params.seed = params.seed;
@@ -1153,9 +1160,12 @@ export class Engine {
   // ───────────────────────── integration ─────────────────────────
   /** One implicit (backward-Euler, Picard-linearized) step of dt seconds. A step the live clock would not take (above MAX_LIVE_DT, 0.1 s, the longest the preroll, the golden runs and the live clock use; the clock's own are 0.02, 0.008 and
    *  0.004) is taken as equal sub-steps, as a long step with the beat on was found to give readings far out of range (HVPG 531 and -19 at dt 0.5 to 1.0, 28 Nov 2026 review P-42).
-   *  The quiet steps (settle, relax, the disease clock) are long on purpose and are not split; a dt that is not a number or is negative throws. */
+   *  The quiet steps (settle, relax, the disease clock) are long on purpose and are not split; a dt that is not a number or is negative throws.
+   *  A step of 0 s is no step: no time passes, so nothing moves and the state is left exactly as it was (6 Dec 2026, external review item 1: an accepted
+   *  step(0) put C/dt = Infinity on the solve's diagonal and returned nonfinite pressures). test/blood-ledger.mjs. */
   step(dt) {
     if (!(dt >= 0) || !Number.isFinite(dt)) throw new RangeError(`Engine.step: dt must be a finite number of seconds, 0 or more (got ${dt}).`);
+    if (dt === 0) return;
     if (dt > MAX_LIVE_DT && !this.quiet && !this._sub) {
       const n = Math.ceil(dt / MAX_LIVE_DT);
       for (let i = 0; i < n; i++) this.stepOnce(dt / n);
@@ -1186,15 +1196,22 @@ export class Engine {
     // With the beat on, the aorta takes the ventricle's ejection (a flow source, lvEject) rather than the pump's flow at the same instant.
     const ej = this.pulsing() ? this.lvEject(Qh0, hs.hr) : -1;
     const a0 = Qh - dQh * P[RA];
+    // The patient's own sources and sinks (a bleed, the infusions) run on the patient's time only. The quiet steps of a settle, a relax or the
+    // disease clock's settleQuick are a numerical device that puts the clock back afterwards, so they neither bleed nor infuse: a settle with a
+    // varix open took 826 mL in no time at all (6 Dec 2026, external review item 1). finishInfusions alone runs the infusions to their end on
+    // purpose (`_runInfusions`). test/blood-ledger.mjs.
+    const sources = !this.quiet || this._runInfusions;
     // Bleeding sink
     let gb = 0, bi = -1;
-    if (this.bleed.active) {
+    if (this.bleed.active && !this.quiet) {
       bi = this.ni[this.bleed.site];
       if (P[bi] - this.ext[bi] > 0) gb = this.bleed.G;
     }
-    // Infusions (mL/s) into upper-body veins
+    // Infusions into upper-body veins: each delivers min(what is left, rate · dt) this step, the ONE amount both the vessels and the dose ledger
+    // take (the vessels had rate · dt and the ledger the capped amount, so mixed step sizes ran 300.5 mL into the circulation for 300 recorded).
     let inf = 0;
-    for (const f of this.infusions) inf += f.rate;
+    for (const f of this.infusions) { f.dv = sources ? Math.min(f.remaining, f.rate * dt) : 0; inf += f.dv; }
+    inf /= dt;
     const UP = this.ni.UPPV;
 
     // A diode (valved vein) is shut, its conductance × 0.002, while its gradient runs backwards. It takes its state from
@@ -1356,13 +1373,14 @@ export class Engine {
     const hct = this.hctEq();
     if (qb > 0) { this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; }
     for (const f of this.infusions) {
-      const v = Math.min(f.remaining, f.rate * dt);
+      const v = f.dv;   // (the amount the vessels took above, net[UP])
+      delete f.dv;
+      if (!(v > 0)) continue;
       f.remaining -= v;
       this.blood.rbc += v * f.hct / this.marrow();
       this.blood.infused += v;
     }
-    this.infusions = this.infusions.filter((f) => f.remaining > 1e-6);
-    this.infusions.forEach((f) => { if (f.remaining < f.rate * dt) f.rate = f.remaining / dt; });
+    if (sources) this.infusions = this.infusions.filter((f) => f.remaining > 1e-6);
 
     this.t = tNew;
     this.controllers(dt);
@@ -1699,8 +1717,8 @@ export class Engine {
    *  26 → 35 mmHg, the systolic pressure +10; ENG-1 of 19 Nov 2026). Quiet 10 s steps until every infusion has run out, then the settle again. */
   finishInfusions() {
     if (!this.infusions.length || this.bleed.active) return;   // (a bleed under way is a process: its slide shows it going on, and the quiet steps would run it on for ten more minutes)
-    const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    for (let i = 0; i < 200 && this.infusions.length; i++) this.step(10);
+    const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true; this._runInfusions = true;
+    try { for (let i = 0; i < 200 && this.infusions.length; i++) this.step(10); } finally { this._runInfusions = false; }
     this.quiet = q; this.t = t; this.cyc = cyc;
     this.settle();
   }
@@ -1817,13 +1835,22 @@ export class Engine {
    *  A distal splenorenal (Warren) shunt protects as well, once it is in (Mohammad, 5 Dec 2026: "the procedure also ties off the coronary vein and so
    *  it protects"): it leaves the portal pressure high on purpose, so no PPG judges it. The esophageal varices lose their feeder with the coronary vein's
    *  tie (varixCut), which holds even if the shunt clots; the gastric fundus drains through the short gastric veins into the shunt, so the gastric varices
-   *  are protected only while the shunt is open. */
+   *  are protected only while the shunt is open.
+   *  (6 Dec 2026, external review item 3: a shunt protects only while it WORKS and only the bed it decompresses. A configured shunt and the portal
+   *  confluence's PPG were all it read, so a fully thrombosed TIPS with no flow marked the splenic vein thrombosis patient's gastric varix safe,
+   *  its wall at 1.12 of the tear point, and so did a patent one, which decompresses the confluence but not a bed behind a clotted splenic vein.
+   *  Now three things must hold: forward flow through the shunts (SHUNT_FLOW_MIN), the PPG at target as before, and the bleeding site's own
+   *  gradient, the varix's pressure less the same IVC reference, at target too. test/tips-protects.mjs.) */
   shuntProtects(site = 'VAR', P = this.Pf || this.P) {
     const p = this.params;
     if (p.dsrs && (this._open?.dsrs ?? 1) >= 1 && (site === 'VAR' || this.occlusion('S_DSR') < 0.995)) return true;
     if (!hvpgBesideShunt(p)) return false;
-    const iap = P === this.Pf ? (this.iapf ?? this.iap) : this.iap - (this._swing?.iap || 0);
-    return psgSev(P[this.ni.CONF] - this.ivcAtHepaticVeins(P, iap)) === 'ok';
+    const Q = P === this.Pf && this.Qf ? this.Qf : this.Q;
+    let q = 0;
+    for (let i = 0; i < PSG_SHUNTS.length; i++) if (psgShuntOn(p, PSG_SHUNTS[i])) q += Math.max(0, Q[this.ei[PSG_SHUNTS[i]]]);
+    if (!(q > SHUNT_FLOW_MIN)) return false;
+    const iap = P === this.Pf ? (this.iapf ?? this.iap) : this.iap - (this._swing?.iap || 0), ivc = this.ivcAtHepaticVeins(P, iap);
+    return psgSev(P[this.ni.CONF] - ivc) === 'ok' && psgSev(P[this.ni[site]] - ivc) === 'ok';
   }
 
   /** The IVC pressure a catheter reads at the hepatic veins' mouths, the reference of the PPG and of the gradient across a stent (mmHg). That stretch of
@@ -2172,8 +2199,9 @@ export class Engine {
     this.slow.ascites -= removed;
     if (albumin) this.giveAlbumin(0.3 * removed / 5000);
     else if (removed > 5000) {
-      // Post-paracentesis circulatory dysfunction: effective hypovolemia
-      this.hemorrhageSilent(0.12 * (removed - 5000));
+      // Post-paracentesis circulatory dysfunction: effective hypovolemia. A tap drains ascitic fluid, never red cells: the underfilling is plasma
+      // (6 Dec 2026, external review item 4: it was taken as whole blood, 444 mL with its red cells for an 8.7 L tap). test/blood-ledger.mjs.
+      this.underfill(0.12 * (removed - 5000));
       this.pushEvent({ id: 'PICD', severity: 'caution', title: 'Post-paracentesis circulatory dysfunction', anchor: 'PERITONEUM' });
     }
     return removed;
@@ -2186,7 +2214,12 @@ export class Engine {
     s.albGiven = (s.albGiven || 0) + (p.albumin - was); s.albAt = p.albumin;
     this.paramsSelfRev = (this.paramsSelfRev || 0) + 1;   // (the engine changed its own params: the host posts them, worker-core.js)
   }
-  hemorrhageSilent(mL) { const l = this.blood.lost; this.hemorrhage(mL); this.blood.lost = l; this.blood.held = (this.blood.held || 0) + mL; }
+  /** Effective hypovolemia: `mL` of plasma leaves the circulating volume, the red cells stay, nothing is counted as lost, and the tissues do not refill it
+   *  (blood.held: refillTarget). */
+  underfill(mL) {
+    for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, -mL / 2);
+    this.blood.held = (this.blood.held || 0) + mL;
+  }
 
   startValsalva(sec = 10) { this.valsalva = { start: this.t, until: this.t + sec }; }
 
@@ -2521,6 +2554,7 @@ export class Engine {
   restore(s) {
     const c = structuredClone(s);
     this.params = deepMerge(defaultParams(), c.params);
+    oneBetaBlocker(this.params, null);   // (a state saved before one beta-blocker at a time)
     if (c.params && !Object.hasOwn(c.params, 'albuminSet')) this.params.albuminSet = Math.abs(this.params.albumin - albuminOfDisease(this.params.cirrhosis) - (c.slow?.albGiven || 0)) > 1e-9;   // (a state saved before the albumin followed the disease)
     this.V.set(c.V); this.P.set(c.P); if (c.Q) this.Q.set(c.Q);
     const fin = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);

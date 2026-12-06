@@ -137,6 +137,9 @@ export const COURSES: readonly Course[] = [
     id: 'hist-bcs', name: 'Budd-Chiari syndrome', group: 'Clots and outflow', where: 'Portal vein and hepatic veins',
     chapters: [{ label: 'Three hepatic veins blocked' }, { at: 'anticoag', label: 'On anticoagulation' }, { at: 'angioplasty', label: 'After the angioplasty' }],
     preset: 'budd-chiari', days: 150,
+    // (The patient comes in untreated and anticoagulation starts on Day 2. Since hales-engine #34 the budd-chiari preset is a patient past diagnosis, already on it:
+    //  the course starts from its own patient, off it, as hist-cardiac does with its diuretics.)
+    start: { patch: { anticoag: false } },
     quiet: ['thr:', 'albumin'],
     settle: 14,
     steps: [

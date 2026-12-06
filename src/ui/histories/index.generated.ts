@@ -15,15 +15,15 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 8.3"
+    "text": "PSG 8.2"
    }
   ],
   "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a preemptive TIPS on Day 73.",
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    13.5, 13.8, 14.3, 14.9, 15.5, 16.1, 16.9, 16.7, 17.2, 17.9, 18.6, 19.4, 20.2, 21, 22, 23.2,
-   24.4, 25.5, 26.2, 26.6, 26.5, 26.5, 26.4, 26.4, 20.1, 26.2, 17.9, 17.8, 17.7, 17.5, 17.4, 17.2,
-   17.1, 16.9, 16.8, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.6, 16.6
+   24.4, 25.5, 26.2, 26.6, 26.5, 26.5, 26.4, 26.4, 24.3, 26.6, 17.7, 17.6, 17.5, 17.4, 17.2, 17.1,
+   16.9, 16.8, 16.7, 16.6, 16.6, 16.6, 16.6, 16.6, 16.5, 16.5, 16.5
   ],
   "days": 120,
   "max": 28,
@@ -642,8 +642,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A first variceal bleed, Child–Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day 10, a covered TIPS on Day 11. Confusion on Day 45 cleared with lactulose.",
   "path": "Bleed, band, TIPS the next day",
   "pv": [
-   22.7, 22.7, 22.7, 17.9, 15.7, 15.7, 15.7, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
-   15.6, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6,
+   22.7, 22.7, 22.7, 21, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5,
+   15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6, 15.6, 15.6,
    15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6
   ],
   "days": 150,
@@ -1019,7 +1019,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "HVPG 2.8"
    },
    {
-    "text": "PPG 13.3"
+    "text": "PPG 13.2"
    },
    {
     "text": "on carvedilol"
@@ -1028,9 +1028,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Large varices bleed on Day 20 with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day 24, and two more bands, to Day 76. The HVPG stays low, and the PPG, from the portal vein, stays high.",
   "path": "Bleed, band, carvedilol, more bands",
   "pv": [
-   21.3, 21.3, 21.3, 21.3, 19, 18.9, 19, 19.2, 19.2, 19.3, 19.4, 19.5, 19.5, 19.5, 19.6, 19.6,
+   21.3, 21.3, 21.3, 21.4, 19.1, 19.1, 19.1, 19.3, 19.3, 19.3, 19.4, 19.5, 19.5, 19.5, 19.6, 19.6,
    19.6, 19.6, 19.6, 19.6, 19.6, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7,
-   19.7, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8
+   19.7, 19.7, 19.7, 19.8, 19.8, 19.8, 19.8, 19.8
   ],
   "days": 300,
   "max": 24,
@@ -1158,7 +1158,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 8,
   "state": [
    {
-    "text": "PPG 15.0"
+    "text": "PPG 14.9"
    },
    {
     "text": "on carvedilol and diuretics"
@@ -1167,9 +1167,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fundal varix bleeds on Day 20. A vasoactive drug and antibiotics, EUS-guided coils and glue the same day, then BRTO on Day 23. The shunt that fed it is closed, the portal pressure rises, and new esophageal varices need carvedilol from Day 40 and bands to Day 103.",
   "path": "Bleed, BRTO, then the esophageal varices",
   "pv": [
-   25.2, 25.1, 25.2, 25.2, 26.5, 26.9, 26.2, 25.4, 22.7, 22.6, 22.4, 22.3, 22.1, 22, 22.1, 22,
-   21.9, 21.9, 21.8, 21.9, 21.9, 21.9, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8,
-   21.9, 21.9, 21.9, 21.9, 21.9, 22, 22, 22, 22.1, 22.1, 22.1
+   25.2, 25.1, 25.2, 25.2, 26.9, 27.3, 26.5, 25.5, 22.9, 22.8, 22.6, 22.4, 22.2, 22.1, 22.2, 22.1,
+   22, 21.9, 21.9, 22, 21.9, 21.9, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8, 21.8,
+   21.8, 21.8, 21.8, 21.9, 21.9, 21.9, 21.9, 22, 22, 22, 22
   ],
   "days": 240,
   "max": 28,

@@ -44,8 +44,12 @@ export function startPreset(c: Course): { id: string; days?: number; apply: (p: 
   const base = (PRESETS as { id: string; days?: number; apply: (p: Params) => Params }[]).find((p) => p.id === c.preset);
   if (!base) throw new Error(`${c.id}: no engine preset "${c.preset}"`);
   if (!c.start) return base;
-  const patch = c.start.patch;
-  return { ...base, id: c.id, days: c.start.days ?? base.days, apply: (p) => sanitizeParams(deepMerge(base.apply(p), patch)) };
+  const patch = c.start.patch as Record<string, unknown>;
+  // (the preset's `now`, what it is on at its own day, goes on after its years (engine.js): a course's patch wins over it too, or a course that starts its patient
+  //  off a treatment the preset now carries (hist-bcs's anticoagulation, hales-engine #34) would find it back on, and its step would change nothing)
+  const was = (base as { now?: Record<string, unknown> }).now;
+  const now = was ? Object.fromEntries(Object.entries(was).filter(([k]) => !(k in patch))) : undefined;
+  return { ...base, id: c.id, days: c.start.days ?? base.days, apply: (p) => sanitizeParams(deepMerge(base.apply(p), patch)), ...(was ? { now } : {}) };
 }
 
 /** `onDay` (tests): called with the engine and its metrics at the end of each day, after the day's events were raised (the state the stop on that day keeps). */
