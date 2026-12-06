@@ -46,7 +46,7 @@ const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the
 // The healthy liver's flow as the bedside SHOWS it (the mean over beats and breaths) over the quiet settle's steady flow the reference is taken from: the beat is not linear, so the shown mean
 // is lower. Without it a healthy liver read 99% of healthy, and 98 to 99 by the read time (3 Dec 2026, capture review). Measured once, offline: the shown mean over 1,000 s of bedside steps
 // (test/liver-reference.mjs recomputes it and fails when the engine moves it).
-export const SHOWN_OVER_SETTLED = 0.9896;
+export const SHOWN_OVER_SETTLED = 0.9914;   // (0.9916 before the IVC-to-atrium gap, 0.9896 with it in the resistance, 0.9914 with it on the mean flow, engine.js GAP_TAU)
 export function computeMetrics(eng, out = null, opts = null) {
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
   if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;

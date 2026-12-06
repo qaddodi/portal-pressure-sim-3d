@@ -158,10 +158,16 @@ html .umenu:has(.um-empty[data-fade="off"]) .um-empty { flex: 0 0 auto; }
 /* The group band: always over the heads (when some group names two or more columns): a line under the group's name, over the span of its columns. A name wider than its columns centres on them and runs over blank neighbours;
    the last group's name ends at the table's edge, never past it. */
 /* (the units row: each column's unit under its head, in the caption type; a long one wraps between its words, never inside one) */
-.pz .pz-table.dk-pztable thead tr.th-unit > th { align-self: start; padding-block: 0 .3em; font: 500 var(--t-cap)/1.2 var(--font-ui); color: var(--text-3); white-space: normal; text-wrap: balance; text-align: center; }
+.pz .pz-table.dk-pztable thead tr.th-unit > th { align-self: start; padding-block: 0 .3em; font: 500 var(--t-cap)/1.2 var(--font-ui); color: var(--text-3); white-space: normal; text-wrap: balance; text-align: center; text-transform: none; letter-spacing: 0; overflow-wrap: normal; }   /* (a unit is written as it is: the heads' capitals made "mmHg" read "MMHG" and "g/dL" "G/D") */
+/* A unit shared by neighbouring columns of one group is written once, across them (table-heads.ts unitRuns: the cell is rendered once per run, `--us` columns wide), the same at every width. */
+.pz-table.dk-pztable thead tr.th-unit th.u { grid-column: span var(--us, 1); }
 .pz-table.dk-pztable thead tr.th-grp { display: grid; grid-template-columns: var(--dk-gridx, var(--dk-grid)); align-items: end; }
 .pz-table.dk-pztable thead tr.th-grp th.num.g { grid-column: span var(--gs, 1); padding: .3em 0 .15em; font-size: 14px; font-weight: 600; letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; }   /* (the group names carry the table: bigger and in the heads' own ink, owner 3 Dec; the 12 px floor holds) */
 .pz-table.dk-pztable thead tr.th-grp th.g > span { display: flex; justify-content: center; padding-bottom: .2em; border-bottom: 2px solid var(--text-2); color: var(--text); margin-inline: 2px; white-space: nowrap; }   /* (centred over its columns, the last group too: it was pushed to the right edge) */
+/* A group name wider than its columns where the name column cannot give them more (TableCard `dk-gt`): it keeps its size and stands wider than its columns, centred on them, and the last group's ends at the table's edge (it was cut there: "ASCITE"). */
+.pz-table.dk-pztable.dk-gt thead tr.th-grp th.num.g { display: flex; justify-content: center; overflow: visible; }
+.pz-table.dk-pztable.dk-gt thead tr.th-grp th.num.g:last-child { justify-content: flex-end; }
+.pz-table.dk-pztable.dk-gt thead tr.th-grp th.g > span { flex: none; width: max-content; min-width: calc(100% - 4px); box-sizing: border-box; padding-inline: .3em; }
 
 /* The timeline chart's button in the bar (owner picked option A, 23 Nov 2026): it is a `.tl-pin` like Compare (a label on a Mac and an iPad held sideways, an icon elsewhere), but it stays on an iPad upright, where
    Compare is off, and goes only on a phone held upright, where the jump menu carries "See as a chart". Its word is as wide as it is, not the 8 characters Compare keeps for "Stop". */
