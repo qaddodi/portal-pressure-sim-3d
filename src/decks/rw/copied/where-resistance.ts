@@ -83,7 +83,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are 90K, his liver stiffness is 23.7 kPa, and there is no ascites.",
+   "vignette": "A 57-year-old man treated for hepatitis C ten years ago has small esophageal varices on EGD. His platelets are 88K, his liver stiffness is 23.7 kPa, and there is no ascites.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 1",
    "site": "sin",
@@ -291,7 +291,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.4 g/dL and a total protein of 4.4 g/dL.",
+   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.4 g/dL and a total protein of 4.3 g/dL.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 6",
    "site": "post",

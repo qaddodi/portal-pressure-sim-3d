@@ -91,12 +91,13 @@ test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the 
   for (const id of ['hf', 'map']) { const sl = slide(deck, id); assert.equal(sl.tool.kind, 'saag'); assert.equal(sl.tool.of, undefined); assert.ok(sl.of.length >= 3, id); }
 });
 
-test('the heart-failure slide draws its own dot at SAAG 1.3 and protein 4.5 (the one the slide is about, in full ink), beside the other two', async () => {
+test('the heart-failure slide draws its own dot at SAAG 1.3 and protein 4.6 (the one the slide is about, in full ink), beside the other two', async () => {
   const s = slide(deck, 'hf');
   const rows = await Promise.all((s.tool.of ?? s.of).map(async (o: S) => ({ id: o.id, name: o.name, f: await fpOfId(o.id) })));
   const pts = pointsOf(rows as never, s.tool.extra, s.tool.own);
   const own = pts.find((p) => p.own)!;
-  assert.deepEqual([own.name, +own.saag.toFixed(1), +own.tp.toFixed(1)], ['Right heart failure', 1.3, 4.5]);
+  // (protein 4.6 since engine 7011389, 6 Dec 2026; 4.5 before: the model's own ascitic protein, read live by the card)
+  assert.deepEqual([own.name, +own.saag.toFixed(1), +own.tp.toFixed(1)], ['Right heart failure', 1.3, 4.6]);
   for (const W of [220, 300, 420]) {
     const L = saagLayout(W, 12, measure as never, pts);
     const dot = L.dots.find((d) => d.look === 'saag.pt.cur')!;

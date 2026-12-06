@@ -388,7 +388,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "PVT in cirrhosis",
    "site": "sin",
    "title": "Cirrhosis predisposes to PVT",
-   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 90K.",
+   "vignette": "A 61-year-old man with HCV cirrhosis, SVR 3 years ago, presents for his 6-month HCC surveillance ultrasound. His platelet count is 88K.",
    "line": "He has CSPH, with a portal pressure of {pv}. Slow portal vein flow, especially {fact:flow.lt-15-cms}, raises the risk of PVT, and an elevated INR does not protect.",
    "causesHead": "Risk factors for PVT",
    "causes": [

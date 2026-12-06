@@ -60,7 +60,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 84K and no ascites.",
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 82K and no ascites.",
    "kicker": "Reference",
    "site": "sin",
    "title": "With purely sinusoidal resistance the PPG is close to the HVPG",
@@ -97,7 +97,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "ppg"
    ],
    "delta": "ref",
-   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 73K. No ascites.",
+   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 72K. No ascites.",
    "caseQ": "His HVPG matches the first man's. Will his PPG?",
    "kicker": "Upstream resistance",
    "site": "sin",
@@ -134,7 +134,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "pvFlow"
    ],
    "delta": "ref",
-   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 73K.",
+   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 72K.",
    "caseQ": "Same HVPG. Will his portal flow match?",
    "kicker": "Portal flow",
    "site": "sin",

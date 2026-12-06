@@ -19,7 +19,8 @@ type Loose = Record<string, any>;   // eslint-disable-line @typescript-eslint/no
 export const RESPONSE_USUAL = 15;
 export const RESPONSE_CUTS = { none: fact('nsbb.response.primary').value as number, strong: 2 * (fact('nsbb.response.primary').value as number) } as const;
 
-/** Each response slide's three gains (engine `nsbbGain`): None none at all (the drug's heart and vessel part alone), Usual for RESPONSE_USUAL, Strong well past RESPONSE_CUTS.strong; and the lines its None and Strong buttons bring. */
+/** Each response slide's three gains (engine `nsbbGain`): None none at all (the drug's heart and vessel part alone), Usual for RESPONSE_USUAL,
+ *  Strong well past RESPONSE_CUTS.strong; and the lines its None and Strong buttons bring. */
 type Response = Readonly<Record<string, { gains: readonly [number, number, number]; lines: readonly [string, null, string] }>>;
 const RESPONSE_DATA: Response = {
   'landmark-trials/predesci-test': {

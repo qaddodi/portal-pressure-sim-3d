@@ -403,7 +403,7 @@
    "model | responder about | 27%",
    "model | falls about | 5%",
    "model | responder about | 15%",
-   "model | responder about | 25%"
+   "model | responder about | 22%"
   ],
   "src/decks/rw/copied/recompensation.ts": [
    "teaching | fallen from | 18 to 12 mmHg",
@@ -438,11 +438,11 @@
    "case | hepatomegaly a | 4%",
    "case | bilirubin is | 2.1 mg/dL",
    "case | pain for | 2 months",
-   "case | SAAG of | 1.6 g/dL",
-   "teaching | protein of | 4.0 g/dL",
+   "case | SAAG of | 1.2 g/dL",
+   "teaching | protein of | 4.6 g/dL",
    "teaching | is about | 26 mmHg",
    "case | SAAG of | 1.3 g/dL",
-   "teaching | protein of | 4.5 g/dL",
+   "teaching | protein of | 4.6 g/dL",
    "teaching | of about | 20 mmHg",
    "case | 5 and | 10 mmHg",
    "case | HVPG of | 3 mmHg",
@@ -609,7 +609,7 @@
    "case | protein of | 4.3 g/dL",
    "case | and LSM | 6.1 kPa",
    "case | SAAG of | 1.4 g/dL",
-   "case | protein of | 4.4 g/dL",
+   "case | protein of | 4.3 g/dL",
    "model | HVPG of | 3 mmHg"
   ],
   "src/decks/say/core.ts": [

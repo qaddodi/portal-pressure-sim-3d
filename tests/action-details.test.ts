@@ -13,8 +13,9 @@ import { frameByIds } from './frame-by-id.ts';
 type J = any;
 const fx: J = JSON.parse(readFileSync('tests/fixtures/details-2d.json', 'utf8'));
 // (the recorded frames are arrays in the engine's order before the junction table: laid out again by id, and what they cannot have comes from the engine's own frame, scripts/gen-actions-fresh.mjs)
-/** The vessels whose ends moved to the junction node the engine's table names. */
-const DEPARTED = new Set(['C3', 'REX', 'S_PC']);
+/** The vessels whose ends moved to the junction node the engine's table names; and the TIPS, whose lumped tract term the engine took out (hales-engine "Fix TIPS shunt
+ *  flow", 5 Dec 2026, stent-geom.js KIND: both ends are real pieces of the circuit), so its velocity on the recorded frame is the stent's own (cirr-decomp-tips 134.6 cm/s, 2D 183.1). */
+const DEPARTED = new Set(['C3', 'REX', 'S_PC', 'TIPS']);
 const fresh: J = JSON.parse(readFileSync('tests/fixtures/actions-2d.json', 'utf8')).patients;
 function env(id: string): Env {
   const r = fx.patients[id], fz = fresh[id].fresh, fr = frameByIds(r.frame, fz);

@@ -207,7 +207,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Another patient",
    "site": "presin",
    "title": "Porto-sinusoidal vascular disorder narrows portal venules",
-   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of 76K. His liver tests are normal, his liver stiffness is 5.6 kPa, and he takes no medications.",
+   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of 75K. His liver tests are normal, his liver stiffness is 5.6 kPa, and he takes no medications.",
    "line": "In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy: the portal venules narrow and disappear. Liver biopsy makes the diagnosis.",
    "causesHead": "Associated with",
    "causes": [

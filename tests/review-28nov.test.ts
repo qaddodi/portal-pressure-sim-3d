@@ -16,6 +16,7 @@ const { DEVICES } = await import('../src/ui/debug/devices.ts');
 const { readingNotMeasurable, HV_READINGS, varixFloorWord } = await import('../src/ui/cuts.ts');
 const { valueText } = await import('../src/ui/text/tokens.ts');
 const { tileVal } = await import('../src/ui/cards/tiles-2d.ts');
+const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('../src/decks/case-numbers.ts');
 
 const mac = DEVICES.find((d) => d.id === 'mac')!;
 type Fp = Record<string, number>;
@@ -82,8 +83,11 @@ test('a meal time-lapse (the seconds clock) is a meal, not "8 days"', async () =
 
 test('a case card\'s ascitic labs, platelets and stiffness are the model patient\'s own on the slide it opens (one source per number)', async () => {
   // (the one exception: the MASLD patient\'s case card is the patient BEFORE the 12% weight loss the slide then shows)
-  const before = new Set(['cause-treated:masld']);
+  const before = CASE_BEFORE;
   let checked = 0;
+  // every mismatch is listed at once, so a pin move that shifts the patient shows all its cards in one run; `node scripts/gen-case-numbers.mjs` re-records them
+  const off: string[] = [];
+  const eq = (a: number, b: number, what: string) => { if (a !== b) off.push(`${what}: card ${a}, model ${b}`); };
   for (const id of SOURCE_IDS) {
     const { copied, deck, states } = await read(id);
     if (!states) continue;
@@ -93,13 +97,15 @@ test('a case card\'s ascitic labs, platelets and stiffness are the model patient
       const fp = states[i]?.fp as Fp | undefined;
       if (!txt || !fp || before.has(`${id}:${s.id}`)) return;
       const at = `${id} ${i + 1} (${s.id})`;
-      let m: RegExpExecArray | null;
-      if ((m = /SAAG of ([\d.]+)/.exec(txt)) && fp.saag != null) { assert.equal(+m[1]!, +fp.saag.toFixed(1), `${at}: SAAG`); checked++; }
-      if ((m = /total protein of ([\d.]+)/.exec(txt)) && fp.tp != null) { assert.equal(+m[1]!, +fp.tp.toFixed(1), `${at}: ascitic protein`); checked++; }
-      if ((m = /platelets? (?:of|are|count of|count is) ([\d,]+)/.exec(txt)) && fp.plt != null) { assert.equal(+m[1]!.replace(/,/g, ''), Math.round(fp.plt), `${at}: platelets (K/µL)`); checked++; }
-      if ((m = /(?:LSM|stiffness)(?: \(LSM\))? (?:of|is) ([\d.]+) kPa/.exec(txt)) && fp.lsm != null) { assert.equal(+m[1]!, +fp.lsm.toFixed(1), `${at}: LSM`); checked++; }
+      for (const n of CASE_NUMBERS) {
+        const m = n.re.exec(txt), v = fp[n.key];
+        if (!m || v == null) continue;
+        eq(typedValue(m[1]!), typedValue(n.print(v)), `${at}: ${n.what}`);
+        checked++;
+      }
     });
   }
+  assert.deepEqual(off, [], 'each case card says the number its model patient has');
   assert.ok(checked >= 10 || checked === 0, `the case cards were read (${checked} numbers)`);
 });
 

@@ -5,7 +5,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { fitHeight, type Frame, type Shape, type TextShape } from '../scene.ts';
-import { LINE, cw as cwReal, headLeft, withUnit } from '../flowtime/model.ts';
+import { LINE, cw as cwReal, withUnit } from '../flowtime/model.ts';
 import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
 
 const tokOf = (v: string) => v.replace(/^--/, '');
@@ -40,8 +40,14 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string): Look => look(c, H, key, state, tone ? { c: tone } : {});
   const run = inp.run && inp.run.on ? inp.run : null, on = !!run;
   const shapes: Shape[] = [];
+  type Box4 = readonly [number, number, number, number];
+  const boxes: Box4[] = [];
+  // (every word the graph prints before the heads is also a place a head's value may not stand: the event's word ran under "18.6 mmHg" where a head rose to the top, encephalopathy plug, 6 Dec)
   const say = (px: number, py: number, s: string, l: Look, o: Partial<TextShape> = {}): void => {
-    shapes.push({ k: 'text', x: px, y: py, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(l.halo ? { halo: l.halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
+    const t: TextShape = { k: 'text', x: px, y: py, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(l.halo ? { halo: l.halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o };
+    shapes.push(t);
+    const tw = evCw(t.upper ? s.toUpperCase() : s, t.size, true), x0 = t.anchor === 'end' ? px - tw : t.anchor === 'middle' ? px - tw / 2 : px;
+    boxes.push([x0, x0 + tw, py - 0.75 * t.size, py + 0.2 * t.size]);
   };
   // the panel, from just under the legend to the foot (plotPanel: its corners 10 px, less on a small plot)
   const top = G.keyH + 0.1 * f, ph = h - top, pr = Math.max(0, Math.min(10, w / 4, ph / 4));
@@ -49,7 +55,6 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
 
   const bands = [PB, FB] as const;
   const lines = spec.lines.map((k, j) => ({ k, j, c: tokOf(LINE[k]![3]), unit: LINE[k]![1], d: LINE[k]![2], Y: evY(bands[j]!, scales[j]!) }));
-  const boxes: (readonly [number, number, number, number])[] = [];
   // Each axis: the left (the lower line) draws its tints first and its gridlines; the right keeps its cut-offs as dashed lines only, no tint. Both draw their cut-offs' lines and numbers
   // on their own side, a number dropped where it would touch another.
   lines.forEach((l) => {
@@ -116,19 +121,34 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     shapes.push({ k: 'path', pts: P, pen: { color: ln.stroke!, w: ln.width!, cap: ln.cap, join: ln.join } });
     return { l, v, hx, hy };
   });
-  const valIdx: number[] = [];
-  heads.forEach(({ l, v, hx, hy }) => {
-    const txt = withUnit(v, l.d, l.unit), tw = evCw(txt, f * 1.1, true), left = headLeft(hx, hy, tw, f, w, boxes);
-    const dot = lk('ft.dot', {}, l.c), vl = lk('ft.v', { off: false }, l.c);
-    shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
-    valIdx.push(shapes.length);
-    shapes.push({ k: 'text', x: hx + (left ? -0.6 : 0.6) * f, y: hy - 0.7 * f, s: txt, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: left ? 'end' : 'start', ...(vl.halo ? { halo: vl.halo } : {}) });
+  // Each head's value stands beside its head (right, else left), else under it, else over it: the first spot clear of every word the graph printed (the event's word,
+  // "Before", the margins' numbers, the clock under the plot) and of the values already placed. The upper head is placed first; the lower of two heads close together
+  // tries under its head first, so the two values are a line apart whichever head is higher ("33%" ran into "11.3 mmHg" in the notes, 1 Dec; the event's word
+  // under "18.6 mmHg" and "17.2 mmHg" over "0.47 index" on a narrow card, encephalopathy plug, 6 Dec).
+  const placed: Box4[] = [];
+  const hit = (q: Box4, o: Box4) => Math.max(0, Math.min(q[1], o[1]) + 0.15 * f - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[3], o[3]) + 0.1 * f - Math.max(q[2], o[2]));
+  const order = heads.map((_, i) => i).sort((p, q) => heads[p]!.hy - heads[q]!.hy);
+  const spots: { x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [];
+  order.forEach((i, k) => {
+    const { l, v, hx, hy } = heads[i]!, sz = 1.1 * f, tw = evCw(withUnit(v, l.d, l.unit), sz, true);
+    // a spot: the value's baseline dy under the head, its left edge at x0 (kept inside the card)
+    const spot = (side: 'start' | 'end' | 'middle', dy: number) => {
+      const want = side === 'start' ? hx + 0.6 * f : side === 'end' ? hx - 0.6 * f - tw : hx - tw / 2, x0 = Math.max(0, Math.min(w - tw, want)), y = hy + dy;
+      return { x: x0, y, anchor: 'start' as const, b: [x0, x0 + tw, y - 0.75 * sz, y + 0.2 * sz] as Box4 };
+    };
+    const beside = [spot('start', -0.7 * f), spot('end', -0.7 * f)], under = spot('middle', 1.5 * f), over = spot('middle', -1.4 * f);
+    const close = k > 0 && Math.abs(hy - heads[order[k - 1]!]!.hy) < 1.4 * f;
+    const tries = [...(close ? [under, ...beside] : [...beside, under]), over,
+      spot('start', 1.0 * f), spot('end', 1.0 * f), spot('start', -1.9 * f), spot('end', -1.9 * f), spot('middle', 2.6 * f), spot('middle', -2.5 * f)];
+    const cost = (c: (typeof tries)[number]) => [...boxes, ...placed].reduce((n, o) => n + hit(c.b, o), 0);
+    const at = tries.find((c) => cost(c) === 0) ?? tries.reduce((p, q) => (cost(q) < cost(p) ? q : p));
+    placed.push(at.b);
+    spots[i] = at;
   });
-  // (Two heads close together: the lower head's value goes under its head, clear of the other. The two values stand on one side of the same spot, so they are kept a line apart whichever
-  //  head is higher: the upper one's value stays beside its head, the lower one's goes under it and never nearer than a line: "33%" ran into "11.3 mmHg" in the notes, 1 Dec.)
-  if (Math.abs(heads[0]!.hy - heads[1]!.hy) < 1.4 * f) {
-    const [hi, lo] = heads[0]!.hy <= heads[1]!.hy ? [0, 1] as const : [1, 0] as const, up = shapes[valIdx[hi]!] as TextShape, dn = shapes[valIdx[lo]!] as TextShape;
-    shapes[valIdx[lo]!] = { ...dn, y: Math.max(heads[lo]!.hy + 1.5 * f, up.y + 1.3 * f) };
-  }
+  heads.forEach(({ l, v, hx, hy }, i) => {
+    const dot = lk('ft.dot', {}, l.c), vl = lk('ft.v', { off: false }, l.c), at = spots[i]!;
+    shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
+    shapes.push({ k: 'text', x: at.x, y: at.y, s: withUnit(v, l.d, l.unit), size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
+  });
   return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }

@@ -61,7 +61,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Chronic portal vein thrombosis (PVT) explains his bleed",
    "cite": "Baveno VIII 1.24, 9.29",
-   "vignette": "A 6-year-old boy presents with hematemesis. He had an umbilical venous catheter as a newborn, his liver tests are normal, and he has splenomegaly. His platelet count is 77K.",
+   "vignette": "A 6-year-old boy presents with hematemesis. He had an umbilical venous catheter as a newborn, his liver tests are normal, and he has splenomegaly. His platelet count is 76K.",
    "caveat": "The model is adult-sized: read its numbers as the pattern, not as pediatric values.",
    "line": "Varices with splenomegaly, thrombocytopenia and normal liver tests point to prehepatic portal hypertension. Here spleen length is {spleen} and platelets are {plt}.",
    "notes": "In children, extrahepatic portal vein obstruction and chronic liver disease from biliary atresia are the two leading causes of portal hypertension (Baveno VIII 1.24). Chronic portal vein thrombosis in a child is a complete obstruction to the flow of portal blood into the liver; it can be congenital or acquired, and imaging makes the diagnosis (9.29). Umbilical venous catheterization in the neonatal period is a recognized cause of recent PVT, which can resolve spontaneously in a neonate (9.38). The workup still looks for liver disease and for a thrombophilia (9.30). The case uses the model’s chronic PVT.",
