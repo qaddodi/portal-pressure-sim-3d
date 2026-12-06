@@ -22,9 +22,13 @@ const SIZES = [[300, 'phone-portrait'], [350, 'phone-portrait'], [370, 'desktop'
 const KEY_STILL: Record<string, number[]> = {
   // (6 Dec: ten-years crowds at 300 and 350 since engine cc0898f; next-bleed names its dots from 350 up; outflow names all of its own again on 5e8f83a with the
   //  triphasic hepatic vein: eleven widths down to eight)
-  'ten-years/relation': [300, 350],
+  // (6 Dec, engine 76bb4e7, PR 45: the chest takes 15% of the belly's pressure, so every dot of these cards moved. The solver tried every column, side, over/under and
+  //  free spot with leaders up to ten lines and found no clean place for next-bleed's first dot at any width, for outflow's at 300, nor for ten-years' at 370: each
+  //  is rejected by a curve, another name or the nearest-dot rule, never one of those loosened. Their dots carry numbers and a key, Mohammad's 4 Dec pick.)
+  'ten-years/relation': [300, 350, 370],
   'cause-treated/relation': [300, 350],
-  'next-bleed/relation': [300],
+  'next-bleed/relation': [300, 350, 370, 532, 790],
+  'outflow/relation': [300],
   'recompensation/relation': [300, 350, 370],
 };
 const segDist = (g: readonly number[], x: number, y: number) => {
