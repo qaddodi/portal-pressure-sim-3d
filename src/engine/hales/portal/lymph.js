@@ -43,8 +43,9 @@ import { CAVAL_GAP } from './topology.js';
 // belly's whole pressure (tissueP), all of the layer's constants fitted together (spikes/ascites/fit-layer.mjs; rows in spikes/ascites/RESULTS.md: Witte 1981's
 // liver and gut lymph, Henriksen 1983's ascitic albumin, the untreated plateau, the refill after a tap, Orloff's Budd-Chiari, the compensated presets dry):
 // base 5 to 3.83, kfCap 0 to 0.3 (a capillarized wall conducts less water: the decompensated liver's lymph 5.9 to 3.35 mL/min, Witte 2.8 +/- 0.59 SE);
-// kfHep, kfSpl, max, adaptFrac were left where they were by the fit (the rows do not move them). iapShare and iapGap are gone. The history above is kept.)
-export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 0.775, kfSpl: 0.25, base: 3.83, max: 10, adapt: 0.06, adaptFrac: 0.55, kfCap: 0.3 };
+// kfHep, kfSpl, max and adaptFrac were retained. See validation/parameters.json for the
+// revised capacity fit after coupling the renal and ascites steps under the pressure frame.)
+export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 0.775, kfSpl: 0.25, base: 6, max: 10, adapt: 0.06, adaptFrac: 0.55, kfCap: 0.3 };
 /** The tissue pressure the liver's sinusoidal filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, whole (6 Dec 2026, kidney thread,
  *  lane 1, on the pressure-frame thread's finding). The liver lies in the belly and its interstitium, under Glisson's capsule, is at the belly's pressure;
  *  the sinusoids rise with the belly by about half (their outside pressure is the belly's, their outlets lift only once they collapse), so a filling belly

@@ -71,7 +71,7 @@ export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 //   ino      the force's fall at full blockade, at the same filling (fitted to the propranolol output falls above)
 //   reflexHr the share of the baroreflex's rate answer that β1 carries (the rest is vagal and stays: the 0.4 the drugs had)
 //   (the reflex's inotropic arm is all β1, so it is blocked in full: baroContr 1 - b1)
-export const BETA1 = { rate: 0.2, ino: 0.3, reflexHr: 0.6 };
+export const BETA1 = { rate: 0.17, ino: 0.3, reflexHr: 0.6 };
 const beta1 = (b1) => ({ b1, hr: 1 - BETA1.rate * b1, contr: 1 - BETA1.ino * b1, baroHr: 1 - BETA1.reflexHr * b1, baroContr: 1 - b1 });
 
 export const DRUGS = {
@@ -221,10 +221,11 @@ export const PRESETS = [
   { id: 'gastric-varix', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with gastrorenal shunt', apply: P({ cirrhosis: 0.9, albumin: 3.0, diuretics: true, spontaneous: { C5: true }, isolatedGV: true }), days: 450,
     summary: 'Isolated fundal varices (IGV1), fed by the short and posterior gastric veins, decompress into the left renal vein through a gastrorenal shunt (the BRTO target); no communication with the coronary vein.',
     note: 'Isolated fundal varices (IGV1) drain through a gastrorenal shunt into the left renal vein: the BRTO target.' },
-  // Compensated cirrhosis with small varices before pregnancy (CSPH); `now` makes her pregnant once the disease
-  // clock has run, so moving the gestation back to 0 shows her before pregnancy.
-  { id: 'pregnancy', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Cirrhosis in pregnancy', apply: P({ cirrhosis: 0.65 }), days: 365, now: { gestation: 24 },
-    summary: 'Compensated cirrhosis at 24 weeks of pregnancy. A larger blood volume, a higher cardiac output and splanchnic vasodilation raise portal inflow, so small varices grow large. Move the weeks on the heart card.',
+  // The synthetic patient starts with compensated CSPH, then `now` introduces
+  // gestation after the disease run-in. The scar index is calibrated to keep
+  // the representative patient compensated at 24 weeks (validation/parameters.json).
+  { id: 'pregnancy', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Cirrhosis in pregnancy', apply: P({ cirrhosis: 0.6 }), days: 365, now: { gestation: 24 },
+    summary: 'Compensated cirrhosis at 24 weeks of pregnancy. A larger blood volume, a higher cardiac output and splanchnic vasodilation raise portal inflow and enlarge the varices. Move the weeks on the heart card.',
     note: 'Compensated cirrhosis at 24 weeks. Higher blood volume and portal inflow enlarge small varices.' },
   // (Central-vein resistance 37: at 32 (15 Nov, ENG-5) and at 34 (3 Dec, engine review M2) SOS rested on the CSPH line at 10, and its HVPG read amber or red with the last tenth.
   // No preset rests within 0.3 of a line it is coloured by: test/steady-readings.mjs. Past 37 the settled state's right hepatic vein, squeezed by the larger

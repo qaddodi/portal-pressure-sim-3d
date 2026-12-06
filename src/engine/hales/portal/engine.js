@@ -381,8 +381,8 @@ const MAP_SET = 93, MAP_DROP = 14;
 // is the mass the marrow restores it to. The chronic anemia is the calibration's own (every preset was tuned at its hematocrit), so
 // the blood's viscosity reads rbc (hctEq): only a change from the patient's own (a bleed refilled, a transfusion) thins or thickens it.
 export const RED = { refillTau: REFILL_TAU_S, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
-export const PREGNANCY = { spl: 0.25, sys: 0.3, contr: 0.2, hr: 15, stressed: 300, plasma: 1500, rbc: 0.2, iap: 4, tau: 5, mapDrop: 0 };
-// (mapDrop: how far the baroreflex's set point falls with the vasodilation of pregnancy, mmHg, by pregnancyLevel. 0 for now: 8 (Clapp & Capeless, Am J Cardiol 1997) lowered the portal pressure of the pregnancy preset by 0.7 mmHg and took its varices from Large back to Small, so it needs the preset's own retuning with the deck's numbers first, 16 Nov 2026.)
+export const PREGNANCY = { spl: 0.25, sys: 0.3, contr: 0.2, hr: 15, stressed: 300, plasma: 1500, rbc: 0.2, iap: 4, tau: 5, mapDrop: 8 };
+// mapDrop approximates the gestational MAP depression with the existing gestational ramp (Sanghavi and Rutherford [PMID: 25223771]).
 /** How far pregnancy has changed the circulation, 0..1: fast in the first trimester, complete by about 30 weeks. */
 export const pregnancyLevel = (weeks) => { const x = clamp((weeks || 0) / 30, 0, 1); return x * (2 - x); };
 /** The uterus's share of the late rise in intra-abdominal pressure, 0 until 20 weeks, 1 at 40. */
@@ -776,7 +776,7 @@ export class Engine {
 
   // ───────────────────────── derived params ─────────────────────────
   drugEffects() {
-    const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1 };
+    const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1, b1: 0 };
     for (const [k, on] of Object.entries(this.params.drugs)) {
       if (!on || !this.K.DRUGS[k]) continue;
       const d0 = this.K.DRUGS[k], g = (k === 'propranolol' || k === 'carvedilol') ? Math.min(this.params.nsbbGain ?? 1, d0.gainMax ?? Infinity) : 1;
@@ -790,6 +790,7 @@ export class Engine {
       const d1 = g === 1 ? d0 : { ...d0, spl: 1 + (d0.spl - 1) * g, sin: 1 - (1 - d0.sin) * g, sys: k === 'carvedilol' ? 1 - (1 - d0.sys) * gs : d0.sys };
       // (A drug that fades while it is still given (DRUGS[k].fade): every step it takes away from 1 is scaled by the share of its effect left, drugShare.)
       const f = this.drugShare(k), d = f === 1 ? d1 : fadeDrug(d1, f);
+      e.b1 = Math.max(e.b1, (d1.b1 ?? 0) * f);
       e.hr *= d.hr; e.contr *= d.contr; e.spl *= d.spl; e.sys *= d.sys; e.sin *= d.sin; e.baroHr = Math.min(e.baroHr, d.baroHr); e.baroSlow = Math.min(e.baroSlow, d.baroSlow ?? 1); e.baroContr = Math.min(e.baroContr, d.baroContr ?? 1);
     }
     return e;
@@ -2021,6 +2022,10 @@ export class Engine {
     // splanchnic vasodilation, and the blood that bypasses the liver keeps it up. So a TIPS, which lowers the gradient and raises the
     // shunting, does not let the hyperdynamic circulation relax: the cardiac output stays up and rises over the first months.
     // (the PPG as a catheter reads it, against the cava at the hepatic veins' mouths: the one reference the readings, the TIPS rules and the drive share)
+    // (Measured 6 Dec 2026, cirr-decomp: the catheter's PPG and the physical one (CONF − IVCS) agree to 6 L; at 9 and 12 L the catheter's reads 19.7 and
+    // 19.5 against 22.3 and 26.5, because the cava below the hiatus collapses under the belly. The drive is already at or near its ceiling there (x 0.98
+    // and 0.96 against 1), so the tone target moves 0.011 to 0.016 at most. The physical gradient would count the collapsed segment's drop as portal
+    // hypertension, which is the belly's, not the liver's; the catheter's reference keeps the drive on the liver's resistance and the shunting.)
     const ppg = P[this.ni.CONF] - this.ivcAtHepaticVeins(P, (this._iapStillDev ?? 0) + 5);
     const x = Math.max(clamp((ppg - 6) / 14, 0, 1), clamp((shuntShareOf(this.Q, this.ei, p, SHARE_E).share - HYPERDYNAMIC.shareFrom) / (1 - HYPERDYNAMIC.shareFrom), 0, 1));
     const toneT = 1 - 0.45 * x;
@@ -2041,10 +2046,13 @@ export class Engine {
     // swing every day. A step that crosses the balance is taken implicitly instead (the volume whose own net, over the
     // day, leads back to where it started), which settles without swinging.
     // (The fluid the belly takes comes out of the plasma and interstitium (kidneyDay), and the vessels' pressures that drive the overflow fall with it.
-    // With the fixed salt ceiling retired (ASC_FILL), a day whose overflow is large is taken in sub-steps of at most ASC_SUB_ML each, the vessels
-    // relaxed between them, so the belly cannot take a day's overflow from a plasma that would have stopped giving it within hours (a Budd-Chiari
-    // patient's first day took 7.5 L at once and emptied the circulation). A numerical device: a quiet day is one step, as before.)
-    const nSub = Math.min(48, Math.max(1, Math.ceil(Math.abs(st.net) * 1440 * days / ASC_SUB_ML)));
+    // Starling filtration and renal sodium balance share the plasma compartment.
+    // Large net fluxes need smaller steps, and established ascites needs a
+    // two-hour ceiling even when the instantaneous net is close to zero.
+    // A larger step can alternate between draining and filling the circulation.
+    const maxStep = s.ascites >= 500 ? 1 / 12 : (s.ascites > 0 || st.net > 0 || p.diuretics) ? 1 / 4 : 1;
+    const fluidSteps = Math.ceil(days / maxStep);
+    const nSub = Math.min(48, Math.max(fluidSteps, Math.ceil(Math.abs(st.net) * 1440 * days / ASC_SUB_ML)));
     for (let j = 0; j < nSub; j++) {
       const sj = j === 0 ? st : this.starling(), dd = days / nSub;
       this.ascitesProtein(sj, 1440 * dd);
@@ -2491,7 +2499,7 @@ export class Engine {
   }
 
   /** The arterial pressure the baroreflex defends in this patient: 93 mmHg, less the reset of the hyperdynamic circulation and of pregnancy (tone: the first only, which sets the gut's tone). */
-  mapSetOf(tone = false) { if (!tone && this.slow?.kid?.mapSet != null) return this.slow.kid.mapSet; return MAP_SET - MAP_DROP * clamp((1 - this.slow.splTone) / 0.45, 0, 1) - (tone ? 0 : PREGNANCY.mapDrop * pregnancyLevel(this.params.gestation)); }
+  mapSetOf(tone = false) { return MAP_SET - MAP_DROP * clamp((1 - this.slow.splTone) / 0.45, 0, 1) - (tone ? 0 : PREGNANCY.mapDrop * pregnancyLevel(this.params.gestation)); }
 
   /** How far the channel feeding a varix has remodeled (0 at the onset of a block, 1 once established). */
   varixMature(site) {

@@ -1,40 +1,13 @@
-// The kidney: it closes the sodium, water and albumin books and is the engine's only path for them (no switch). Design: "Hales engine: minimal kidney design spike" (6 Dec 2026), approved in
-// structure by Mohammad (decision 1); its constants are PROVISIONAL (decision 2: they are fitted later, jointly with the belly-to-chest
-// frame's re-base, against the renal rows in spikes/kidney/renal-rows.json; none is tuned here to one row).
-//
-// The kidney starts as a preset begins its run (kidneyStart, from loadPreset) and keeps its state in engine.slow.kid, so a snapshot and a
-// restore carry it; an engine that never loaded a preset, or a snapshot from before the kidney, starts it at its first need (kidneyEnsure).
-// Its constants are frozen; an engine's own (new Engine({ constants: { KID } })) are read through e.K.KID.
-//
-// Law (per day of the disease clock):
-//   N    = −kH·H_lag − kB·(baroMap − 1) + (RA_tm − RA0)/sA          (+ the pressure term, on RPP)
-//   UNa  = u0·e^N + D,  D = Dmax·diuretics·e^((RPP − RPP0)/sR),  RPP = MAP − P_rv
-//   dECF = (naIn − naLoss − UNa)/na                         (isotonic: the sodium ledger is the extracellular volume ledger)
-// H is the engine's chronic vasodilation, (1 − splTone)/0.45: it rises at once and falls with tauH (ASC_HOLD.tauDays moved from the
-// overflow onto the kidney's drive). P_rv is the renal veins' own pressure, the mean of P[LRV] and P[RRV] (frame thread, 6 Dec 2026: absolute,
-// at or above the belly's pressure in the frame), so the belly reaches the kidney by ONE path: the renal perfusion pressure RPP = MAP − P_rv
-// (the pressure natriuresis and the diuretic's reach). It used to reach it three times (QA 6 Dec 2026, finding 6): through the baroreflex's drive (the
-// belly's own term, REFLEX.iap, raised baro: the kidney now reads baroMap, the drive without it), through a separate renal-vein term
-// −min(capV, P_rv − P_rv0)/sV (removed), and through RPP. test/kidney-one-path.mjs pins it.
-// RA0, P_rv0, RPP0 are read from the settled healthy preset, so a healthy patient is in exact balance by construction. kH is derived, not
-// fitted: the value that puts the CSPH patient (no leak) in balance as loaded.
-// The ascites the Starling balance forms each day is taken out of the plasma and interstitium (it came from nowhere before); what the
-// kidney keeps or loses beyond it is split plasma : interstitium by oncotic pressure, 0.25·(albumin/4).
-// Albumin is grams in plasma, interstitium and peritoneum (albumin.js): a tap takes its share out of the body, albumin given adds grams.
+// Pressure natriuresis and neurohormonal signals determine urinary sodium.
+// Sodium balance changes extracellular fluid. Starling filtration and the
+// oncotic partition move fluid between plasma, interstitium and ascites.
+// Kidney state and the volume and albumin ledgers live in slow.kid.
 import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, albuminLedger } from './albumin.js';
 
-/** Provisional constants (decision 2: joint refit later). sR 5, steeper than the prototype's 10, so the diuretic's natriuresis falls with
- *  renal perfusion enough for refractoriness to emerge (Quiroga 1995: 23 mmol/day on diuretics in refractory ascites); chosen once, not fitted. */
-// The drive's constants (kH, kB, sA, sR, Dmax, tauH) are FITTED TOGETHER by spikes/kidney/fit.mjs against the renal rows
-// (spikes/kidney/renal-rows.json) and the ascites courses, never one at a time; the fit sets them per engine (new Engine({ constants: { KID } }));
-// the healthy references do not depend on them. kH is fitted, no longer derived from the CSPH patient (derived it was 0.015: urinary sodium 79 off diuretics in
-// decompensated cirrhosis against under 10, Ruiz-del-Arbol 1997).
-// tauEx: the plasma and interstitium equilibrate with the transcapillary refill's own time constant (hb-refill.js REFILL_TAU_S, 10 h), so what the
-// belly forms leaves the plasma first (it is filtered from the splanchnic and sinusoidal capillaries) and the interstitium refills the plasma after.
-// Fitted on the lymph layer (spikes/kidney/variants.md, variant B: no splanchnic store, the set point resets, pressure natriuresis on renal
-// perfusion), 6 Dec 2026. Provisional: the joint refit on the integrated branch follows.
-export const KID = Object.freeze({ uMax: 1000, kE: 9.11, uStar: 0, kS: 0.0025, kH: 0.0083, kB: 0.0151, sA: 4, Dmax: 400, sR: 8.24, tauH: 5, naIn: 88, naLoss: 10, na: 140, u0: 78,
-  vpShare: 0.25, tau2: 0, gProx: 0, tauReset: 0.3, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
+// Provenance and calibration targets are recorded by symbol in validation/parameters.json.
+// Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
+export const KID = Object.freeze({ uMax: 1000, kE: 14, kS: 0.0025, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 39, sR: 16, tauH: 5, naIn: 88, naLoss: 10, na: 140, u0: 78,
+  vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
 // belly or the kidney takes beyond it comes from the plasma: the plasma's share rises to 1 there. Without it a growing posthepatic ascites drew
@@ -42,14 +15,7 @@ const kidOf = (e) => (e.K && e.K.KID) || KID;
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const Hof = (e) => clamp((1 - e.slow.splTone) / 0.45, 0, 1);
-// Effective arterial blood volume (fork D, 6 Dec 2026): the systemic arteries' stressed volume over what the healthy patient holds there. The engine's
-// systemic arteries are one node (AO) with a fixed, linear compliance, and the bed's tone acts on its resistances, not on its capacity, so the volume
-// the dilated bed needs for the healthy MAP is C·MAP0 whatever its tone and EABV reduces exactly to MAPf / MAP0 (derived, no scale fitted). The
-// baroreflex's drive (baro, referenced to the reset set point) is the sympathetic arm that ends the retention once the expanded volume lifts the
-// pressure over that set point.
-// (Read off the beat-averaged MAP, as V[AO] / C swings with every beat.) The drive is kE·max(0, U − uStar), U = −ln EABV: no drive until the
-// underfilling passes uStar (renin and noradrenaline are normal in compensated cirrhosis and rise steeply once the MAP falls below the low 80s,
-// Llach 1988; uStar is fitted with the rest, not to one row).
+/** Diagnostic arterial filling relative to the healthy reference. */
 export const eabvOf = (e) => (REF ? e.MAPf / REF.map : 1);
 const prvOf = (e) => 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]);
 // The hepatorenal reflex (fork E, 6 Dec 2026): a raised SINUSOIDAL pressure drives renal sympathetic sodium retention on its own, which a
@@ -77,16 +43,16 @@ export function poolTarget(e, H) {
 }
 
 let REF = null, building = false;
-/** The healthy references and the derived kH, read once from fresh engines of the same class (no import of engine.js: no cycle). */
+/** Healthy references from the settled circulation before the renal ledger starts. */
 function refs(Ctor) {
   if (REF) return REF;
   building = true;
   try {
-  const h = new Ctor(); h.loadPreset('healthy');
-  const r = { map: h.MAPf, prv: prvOf(h), ra: h.raFill(), psin: psinOf(h), pspl: psplOf(h) };
-  r.rpp = r.map - r.prv;
-  REF = r;
-  return r;
+    const h = new Ctor();
+    h.loadPreset('healthy');
+    const prv = prvOf(h);
+    REF = { map: h.MAPf, set: h.mapSetOf(), rpp: h.MAPf - prv, prv, ra: h.raFill(), psin: psinOf(h), pspl: psplOf(h) };
+    return REF;
   } finally { building = false; }
 }
 
@@ -99,14 +65,13 @@ export function kidneyStart(e) {
   const r = refs(e.constructor), KID = kidOf(e);
   const vp = plasmaOf(e);
   e.slow.kid = {
-    H: Hof(e), U: -Math.log(eabvOf(e)), S: Math.max(0, psinOf(e) - r.psin), vp0: vp, bv0: e.bloodVolume(), dVp: 0, vi: 0, asc0: e.slow.ascites, ecf: 0, out: 0,   // volumes, mL (vi, ecf, out: changes since the start)
+    H: Hof(e), S: Math.max(0, psinOf(e) - r.psin), vp0: vp, bv0: e.bloodVolume(), dVp: 0, vi: 0, asc0: e.slow.ascites, ecf: 0, out: 0,   // volumes, mL (vi, ecf, out: changes since the start)
     una: KID.u0, d: 0, n: 0, ascLast: e.slow.ascites,
     // The boundary flows, each counted where it crosses the body's edge (never from the pools): sodium in the diet, in the urine and lost otherwise, as the
     // water that goes with it (mL of extracellular fluid at the plasma's sodium); fluid infused (saline at 154 mmol/L is 1.1 mL of extracellular fluid per mL);
     // blood lost to a bleed; and refill, mL moved from the interstitium to the blood by the engine's own refill (a transfer, not a flow). The blood is the
     // engine's blood volume, red cells and plasma: its red cell mass grows by the marrow without a volume of its own, so only the volume is booked.
     take: 0, urine: 0, insens: 0, inf: 0, bled: 0, refill: 0,
-    mapSet: null,   // (the baroreflex's set point once it resets toward the prevailing MAP, KID.tauReset days; null until the first day step)
   };
   albuminStart(e, e.slow.kid);   // (albumin as grams in plasma, interstitium and peritoneum: albumin.js)
 }
@@ -118,15 +83,19 @@ export function kidneyEnsure(e) {
 
 /** The natriuretic signal and its terms. */
 export function kidneyTerms(e, k = e.slow.kid) {
-  // (Two stages in series (KID.tau2 > 0): the drive the kidney acts on is the first lag's output lagged again, so a fall (a TIPS) starts slowly and
-  // then speeds up, the delayed natriuresis Somberg and Quiroga measured. The drive's rise is at once in both.)
-  const KID = kidOf(e), r = REF ?? refs(e.constructor), two = KID.tau2 > 0 && k;
-  const H = k ? (two ? k.H2 ?? k.H : k.H) : Hof(e), prv = prvOf(e), U = k ? (two ? k.U2 ?? k.U : k.U) : -Math.log(eabvOf(e));
-  const S = k && k.S != null ? (two ? k.S2 ?? k.S : k.S) : Math.max(0, psinOf(e) - r.psin);
-  // (VOLUME DESIGN: with the set point resetting (tauReset) the pressure term is Guyton's pressure natriuresis, on the renal perfusion pressure,
-  // two-sided and unlagged: kE per unit of ln(RPP/RPP0). The lagged neurohormonal parts are the vasodilation (kH) and the hepatorenal reflex (kS).)
-  const pn = KID.tauReset < 1e8 ? KID.kE * Math.log(Math.max(1, e.MAPf - prv) / r.rpp) : -KID.kE * Math.max(0, U - KID.uStar);
-  const h = -KID.kH * H + pn - KID.kS * S, b = -KID.kB * ((e.baroMap ?? e.baro) - 1), a = (e.raFill() - r.ra) / KID.sA;
+  const KID = kidOf(e), r = REF ?? refs(e.constructor);
+  const H = k?.H ?? Hof(e), S = k?.S ?? Math.max(0, psinOf(e) - r.psin), prv = prvOf(e);
+  // Cap the renal venous contribution to the chronic pressure response. Diuretic
+  // delivery uses the full perfusion gradient. The reference follows endogenous
+  // vasodilation and is independent of the pressure measured under therapy.
+  const effectiveRpp = Math.max(1, e.MAPf - Math.min(prv, r.prv + KID.capP));
+  const rppSet = Math.max(1, r.rpp + e.mapSetOf() - r.set);
+  const pressure = KID.kE * Math.log(effectiveRpp / rppSet);
+  const beta1 = e._drug?.b1 ?? 0;
+  const h = pressure - KID.kH * H - KID.kS * S + KID.betaRenin * beta1;
+  const b = -KID.kB * (1 - beta1) * ((e.baroMap ?? e.baro) - 1);
+  // The natriuretic response to stretch is limited in congestive failure.
+  const a = Math.tanh((e.raFill() - r.ra) / KID.sA);
   return { h, b, a, N: h + b + a, rpp: e.MAPf - prv, prv };
 }
 
@@ -155,16 +124,8 @@ export function kidneyDay(e, days) {
   const dA = e.slow.ascites - k.ascLast; k.ascLast = e.slow.ascites;
   const Hn = Hof(e);
   k.H = Hn >= k.H ? Hn : Hn + (k.H - Hn) * Math.exp(-days / KID.tauH);
-  { const Un = -Math.log(eabvOf(e)), U0 = k.U ?? Un; k.U = Un >= U0 ? Un : Un + (U0 - Un) * Math.exp(-days / KID.tauH); }   // (underfilling: rises at once, falls with tauH)
-  { const Sn = Math.max(0, psinOf(e) - REF.psin), S0 = k.S ?? Sn; k.S = Sn >= S0 ? Sn : Sn + (S0 - Sn) * Math.exp(-days / KID.tauH); }   // (the hepatorenal reflex: the same)
-  if (KID.tau2 > 0) {   // (the second stage: follows the first's output, falling with tau2, rising at once)
-    const f = Math.exp(-days / KID.tau2), st = (x, y) => (y == null || x >= y ? x : x + (y - x) * f);
-    k.H2 = st(k.H, k.H2); k.U2 = st(k.U, k.U2); k.S2 = st(k.S, k.S2);
-  }
-  // Baroreflex resetting (VOLUME DESIGN, spikes/volume/DESIGN.md): the set point follows the prevailing MAP over days (Krieger 1970, Am J Physiol
-  // 218:486: the carotid baroreceptors reset within 1 to 2 days of a sustained change; Cowley 1973, Circ Res 32:564: sinoaortic denervation leaves the
-  // 24-h mean pressure unchanged), so the long-term pressure is where the kidney's sodium balance closes, not a fixed fitted set point.
-  if (KID.tauReset < 1e8) { const m0 = k.mapSet ?? e.mapSetOf(); k.mapSet = m0 + (e.MAPf - m0) * (1 - Math.exp(-days / KID.tauReset)); }
+  const Sn = Math.max(0, psinOf(e) - REF.psin), S0 = k.S ?? Sn;
+  k.S = Sn >= S0 ? Sn : Sn + (S0 - Sn) * Math.exp(-days / KID.tauH);
   { // (the splanchnic pool, fork G: relaxes to its equilibrium within the day; the blood moves between the stressed veins and the pool, the total kept)
     const want = poolTarget(e, k.H), was = e.blood.pool || 0, dv = want - was;
     if (Math.abs(dv) > 0.01) { for (const id of ['UPPV', 'LOWV']) e.shiftVolume(id, -dv / 2); e.blood.pool = was + dv; }

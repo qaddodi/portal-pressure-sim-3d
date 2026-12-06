@@ -31,7 +31,7 @@ export function albuminStart(e, k) {
   const mg = V > 0 && e.slow.ascGlob != null ? V * e.slow.ascGlob / 100 : 0;
   const st = e.starling(), fin = Math.max(0, st.excess) * 1440 * st.prot.inAlb / 100;   // g/day into the belly
   const C = albOf(e), mi = Math.max(0, (C.kE * mp - fin) / kLOf(C));
-  k.alb = { mp, mi, ma, mg, syn: C.kC * mp, made: 0, cat: 0, lost: 0, given: 0, set: 0, m0: mp + mi + ma, at: e.params.albumin };
+  k.alb = { mp, mi, ma, mg, syn: C.kC * mp, made: 0, cat: 0, lost: 0, given: 0, set: 0, m0: mp + mi + ma, at: e.params.albumin, reported: e.params.albumin };
 }
 
 /** The peritoneum's protein over dtMin minutes with the fluxes `st` (starling()): exact for a constant inflow and take-back. Returns g moved back. */
@@ -131,13 +131,22 @@ function sync(e, a) {
   a.mp = want; a.mi *= f; a.syn *= f;
   a.set += a.mp + a.mi - before;
   a.at = p.albumin;
+  a.reported = p.albumin;
 }
 
-// (`tol`, g/dL: on the live clock the serum albumin is written only when it has moved by this much, so the host is not sent new params at every
-// step as the plasma volume breathes; the grams are kept exactly whatever is shown, and a day's step writes it exactly.)
+// The solver can use the exact disease-clock albumin while the host only
+// receives cumulative changes of at least the existing live precision.
+const REPORT_DELTA = 0.005;
 function serum(e, a, tol = 0) {
   const vp = Math.max(1000, plasmaOf(e)), p = e.params, C = albOf(e);
   const c = Math.min(C.max, Math.max(C.min, a.mp / vp * 100));
-  if (Math.abs(c - p.albumin) > tol) { p.albumin = c; p.albuminSet = true; e.slow.albAt = c; e.paramsSelfRev = (e.paramsSelfRev || 0) + 1; }
-  a.at = p.albumin;   // (what the params hold: a value set from outside differs from it, one held back by `tol` does not)
+  a.reported ??= p.albumin;
+  if (Math.abs(c - p.albumin) > tol) {
+    p.albumin = c; p.albuminSet = true; e.slow.albAt = c;
+    if (Math.abs(c - a.reported) >= REPORT_DELTA) {
+      a.reported = c;
+      e.paramsSelfRev = (e.paramsSelfRev || 0) + 1;
+    }
+  }
+  a.at = p.albumin;
 }
