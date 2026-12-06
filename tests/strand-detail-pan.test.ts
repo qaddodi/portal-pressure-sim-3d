@@ -23,6 +23,8 @@ g.Worker = class { onmessage: ((e: { data: unknown }) => void) | null = null; on
 const { StrandDetail } = await import('../src/scene/lobule/strand-detail-layer.ts');
 
 type V4 = { x: number; y: number; z: number; w: number };
+/** A window's picture as the worker hands it over (bytes, strand-detail-worker.ts DetailReply), small: nothing here reads its pixels. */
+const px = (levels: boolean) => ({ width: 4, height: 4, data: new Uint8Array(64), levels: levels ? [{ w: 2, h: 2, data: new Uint8Array(16) }, { w: 1, h: 1, data: new Uint8Array(4) }] : null });
 /** A window's share at a plate point (u, v from the top), as plate.ts reads it: its fade times its soft edge. */
 function share(d: V4, on: number, pu: number, pv: number): number {
   const qx = (pu - d.x) / d.z, qy = (pv - d.y) / d.z, e = Math.min(qx, 1 - qx, qy, 1 - qy);
@@ -43,7 +45,7 @@ function rig(half: 'look' | 'stain', stain: StainKind, look: LookId) {
     t += 16; cam.position.set(x, 0, 0.35); cam.lookAt(x, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     d.step({ camera: cam, plate, side: 1, devW: 2510, moving, calm, now: t, look, half, stain, plateKey, tissue: { s: {} as never, zones: false, stain: half === 'stain' ? stain : null }, ahead: null });
   };
-  const land = (): boolean => { const a = sent.pop(); if (!a) return false; a.w.onmessage({ data: { id: a.m.id, bmp: { close() {} }, tbmp: { close() {} } } }); return true; };
+  const land = (): boolean => { const a = sent.pop(); if (!a) return false; a.w.onmessage({ data: { id: a.m.id, pic: px(false), tpic: px(true) } }); return true; };
   /** What the shader lays at the point: the share of either window (the one on top over the one under), the plate's own picture the rest. */
   const at = (pu: number, pv = 0.5): number => { const a = share(u.uDet0.value, u.uDetT0.value, pu, pv), b = share(u.uDet.value, u.uDetT.value, pu, pv); return a + (1 - a) * b; };
   return { u, frame, land, at, pan: (dx: number) => { x += dx; }, key: (k: string) => { plateKey = k; } };
