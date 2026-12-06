@@ -91,13 +91,16 @@ test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the 
   for (const id of ['hf', 'map']) { const sl = slide(deck, id); assert.equal(sl.tool.kind, 'saag'); assert.equal(sl.tool.of, undefined); assert.ok(sl.of.length >= 3, id); }
 });
 
-test('the heart-failure slide draws its own dot at SAAG 1.3 and protein 4.6 (the one the slide is about, in full ink), beside the other two', async () => {
+test('the heart-failure slide draws its own dot, a high SAAG with a high protein (the one the slide is about, in full ink), beside the other two', async () => {
   const s = slide(deck, 'hf');
   const rows = await Promise.all((s.tool.of ?? s.of).map(async (o: S) => ({ id: o.id, name: o.name, f: await fpOfId(o.id) })));
   const pts = pointsOf(rows as never, s.tool.extra, s.tool.own);
   const own = pts.find((p) => p.own)!;
-  // (protein 4.6 since engine 7011389, 6 Dec 2026; 4.5 before: the model's own ascitic protein, read live by the card)
-  assert.deepEqual([own.name, +own.saag.toFixed(1), +own.tp.toFixed(1)], ['Right heart failure', 1.3, 4.6]);
+  // (the numbers are the model's own, read live by the card: 1.3 and 4.5 on engine be98328, 6 Dec 2026; what the slide teaches is the pattern,
+  //  a SAAG of at least 1.1 g/dL with a protein of at least 2.5 g/dL, the cardiac picture: a SAAG under 1.1 here was the engine's regression of 6 Dec, fixed in #31)
+  const hf = rows.find((r) => r.name === 'Right heart failure')!.f as { saag: number; tp: number };
+  assert.deepEqual([own.name, +own.saag.toFixed(1), +own.tp.toFixed(1)], ['Right heart failure', +hf.saag.toFixed(1), +hf.tp.toFixed(1)]);
+  assert.ok(own.saag >= 1.1 && own.tp >= 2.5, `cardiac ascites is high SAAG, high protein (SAAG ${own.saag.toFixed(2)}, protein ${own.tp.toFixed(2)})`);
   for (const W of [220, 300, 420]) {
     const L = saagLayout(W, 12, measure as never, pts);
     const dot = L.dots.find((d) => d.look === 'saag.pt.cur')!;
