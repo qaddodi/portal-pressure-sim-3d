@@ -23,12 +23,12 @@ const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 // and the page then does that work live as before; on main (the shipped site) nothing is allowed to fail quietly.
 const onMain = branch === 'main';
 const failed = [];
-const bakeNow = (script, args = []) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...args], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
+const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
 const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
 const chartArgs = onMain ? [] : ['--budget', String(BAKE_BUDGET_S)];
-const [weldCode, skinCode, organCode, chartCode, tauCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs'].map((b) => bakeNow(b, b === 'bake-charts.mjs' ? chartArgs : [])),
+const [weldCode, skinCode, organCode, chartCode, tauCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
