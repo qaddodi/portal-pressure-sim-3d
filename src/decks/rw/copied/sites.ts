@@ -285,7 +285,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "Intrahepatic · sinusoidal",
    "site": "sin",
    "title": "Cirrhosis: sinusoidal resistance raises the wedged pressure",
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on diuretics and couldn’t take a beta-blocker. His albumin is 2.3 g/dL, his platelets are 54K, and EGD shows large esophageal varices.",
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis has ascites controlled on diuretics and couldn’t take a beta-blocker. His albumin is 2.3 g/dL, his platelets are 55K, and EGD shows large esophageal varices.",
    "line": "Fibrosis, regenerative nodules and stellate cell contraction narrow the sinusoids. The wedged pressure reflects sinusoidal pressure, so the HVPG rises with portal pressure.",
    "notes": "A capillarized endothelium adds to the resistance, and the stellate cell contraction is the dynamic part that drugs can relax. Splanchnic vasodilation then raises portal inflow and sustains the pressure. The HVPG estimates the portal pressure gradient: {fact:gradient.ge-10-mmhg} is clinically significant portal hypertension (CSPH), and the risk of variceal bleeding rises from about {fact:pressure.fromabout-12-mmhg}. In MASLD cirrhosis the WHVP can underestimate the portal pressure, so an HVPG below that threshold does not exclude CSPH. On the profile the pressure drop now lies between the sinusoids and the hepatic vein, inside the HVPG bracket. The usual causes are alcohol-associated liver disease, MASLD, hepatitis B and C, and autoimmune, cholestatic and metabolic liver disease.",
    "ask": [
@@ -389,7 +389,7 @@ const SITES_DATA: CopiedDeck = {
    "kicker": "Posthepatic",
    "site": "post",
    "title": "Budd–Chiari syndrome: a high PPG, and no HVPG to measure",
-   "vignette": "A 29-year-old woman with OCP use has had RUQ pain for 2 months and now has tense ascites. Paracentesis shows a SAAG of 1.2 g/dL and a total protein of 4.6 g/dL.",
+   "vignette": "A 29-year-old woman with OCP use has had RUQ pain for 2 months and now has tense ascites. Paracentesis shows a SAAG of 1.2 g/dL and a total protein of 4.7 g/dL.",
    "line": "No catheter enters the thrombosed hepatic veins, so the HVPG cannot be measured; the [right atrium](ra) is {ra}. The [caudate lobe](caudate) drains to the IVC and hypertrophies.",
    "notes": "Hepatic venous outflow obstruction, anywhere from the small hepatic veins to the IVC at the right atrium. The liver is congested and enlarged. Ascites is common and protein-rich (total protein {fact:protein.ge-2p5-gdl}), with a SAAG {fact:saag.ge-1p1-gdl}. In practice catheterization often fails; the model labels the HVPG \"Not measurable\" and shows the other pressures. Doppler ultrasound, CT or MR venography make the diagnosis. On the profile the pressure drop is downstream of the hepatic vein, between it and the IVC, outside the HVPG bracket. On the pressure drop view, the thrombosed veins stand out. Causes: a myeloproliferative neoplasm (JAK2), thrombophilia, pregnancy or OCP use, an IVC web, and tumor invasion of the veins.",
    "ask": [

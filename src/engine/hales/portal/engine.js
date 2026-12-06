@@ -1,6 +1,7 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
+import { FRAME } from './frame.js';
 import { deepFreeze } from '../core/physiology.js';
 import { NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
 import {
@@ -24,6 +25,8 @@ export const MAX_LIVE_DT = 0.1;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
+/** The band (mmHg) over which a held-open crossing at the diaphragm hands over from draining to its chest end to draining to the hiatus's pressure. */
+const HIATUS_BAND = 1;
 export const KD = { vein: 0.03, diode: 0.03, collateral: 0.08 };
 const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // The hepatic veins (RHV, MHV, LHV: topology.js) and the caudate veins open into the cava at the diaphragm, partly in the belly and partly in the
@@ -37,6 +40,11 @@ const EXT_OVERRIDE = { IVC_IS: 'abd', CAUD: 'dia' };
 // IVC-to-atrium gap (topology.js CAVAL_GAP) the veins' collapse point is read in the frame this was fitted in (computeG, liftE), so the 0.6 fit stands.
 // The model's numbers for those rows (and rest.hvpg.tense, tap.co) are validation/REPORT.md's, never typed here. (0.75, Luca's own three quarters,
 // fitted the free pressure better but let the HVPG fall as the belly filled once the collapse point was read in that frame: independent review, 6 Dec 2026.)
+// In the one belly-to-chest frame (frame.js) the share is the hiatus's: the crossing's outside pressure between belly and chest. Refitted
+// jointly with the frame (re-base variant B, 6 Dec 2026, with FRAME.pcrit -2.5 and THORAX.share 0.2): 0.6, read by the veins' outlets ('dia') and the
+// hiatus through one formula (diaExt). 0.45 let the caudate grow as test/caudate-ivc.mjs asks but held the decompensated tense output
+// up so a tap lowered it, and the ostial reference fell onto the solved cava (test/chest-share.mjs, test/sampling-sites.mjs). The caudate's root was
+// elsewhere: its veins were held at their resting resistance as the cava is (tetherE); draining as their own Starling resistor it grows at 0.6.
 export const DIA = { share: 0.6 };
 // The hepatic veins a catheter reads (hvpgTrue): each vein's free node, its wedge compartment's stagnant column and leak (topology.js WC_x, WL_x) and the
 // piece of vein at its ostium whose occlusion decides whether a catheter can reach it from the cava. HV_ACCESS: shut, an ostium this occluded cannot be
@@ -82,7 +90,7 @@ export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 //   Gain set with the blunting so the rate does not fall after a TIPS (+0.8, inside the three cohorts' spread; not fitted to Huonker
 //   alone); applies in every patient. Its reference is set when a preset is done
 //   (blood.fillRef): an engine with no preset, or a snapshot from before it, has none and no stretch term.
-export const REFLEX = { cardiac: 0.9, iap: 0.06, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
+export const REFLEX = { cardiac: 0.9, iap: 0.045, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
 // The hepatic artery takes a share of a drug's splanchnic vasoconstriction (HA_TONE.share, as a power of the drug's factor on the gut arterioles):
 // the adenosine of the hepatic arterial buffer, washed out less as the portal flow falls, blunts the hepatic artery's answer to a constrictor
 // (Lautt, Am J Physiol 1985 and later), so it constricts, but less than the mesenteric arterioles. With none (the buffer alone, before 5 Dec 2026)
@@ -109,15 +117,18 @@ export const HA_TONE = { share: 0.5 };
 // the free pressure's with a tap, pooled by patients from the two studies that measured both, Luca 1994 (8.5 / 6.5 = 1.31, n 10) and Ruiz-del-Arbol
 // 1997 (7.5 / 7.5 = 1.00, n 22): (10 x 1.31 + 22 x 1.00) / 32 = 1.10. Not fitted to the rule. It starts at about 5.5 to 7 L, so moderate ascites is as before. Not the kidney's or
 // the limbs' arterioles (tone 'systemic'): a tense belly lowers the renal flow, and a tap restores it (Luca 1994: creatinine 1.0 to 0.8 within the hour).
-// The belly's standing pressure reaches the chest (one belly-to-chest frame, step 1; design spike 6 Dec 2026, spike/DESIGN.md): the calm pleural
+// The belly's standing pressure reaches the chest (one belly-to-chest frame, step 1; design spike 6 Dec 2026, plans/pressure-frame/DESIGN.md): the calm pleural
 // pressure rises by `share` of the belly's standing pressure above rest (5 mmHg), so a tense belly raises the right atrium's absolute pressure while
 // it lowers its transmural one (less filling), and a tap does the reverse. Ruiz-del-Arbol 1997 (n 22, 8 L tap): RA 5.7 to 4.0 and wedge 7.7 to 5.8 at
 // 1 h, which the authors put on "a decrease in intrathoracic pressure"; cardiac output +7.7 % (Luca 1994: +11 %). ICU series put abdomino-thoracic
 // transmission at 20 to 80 % (WSACS, Kirkpatrick 2013; not yet in the literature folder), so 0.15 sits below that range: test/ascites-hvpg-rule bounds it
 // (more share lowers the decompensated HVPG as the belly fills, against Luca 1994), and the full re-base revisits it. FITTED jointly with REFLEX.iap
 // to the tap rows (tap.ra.1h.ruiz, tap.co, tap.map): 0.25 overshot the tense RA (7.1 against Ruiz's 5.7). Mohammad, 6 Dec 2026: "ok do that" (build
-// the chest share at 0.15, refitted jointly with the reflex constant; the full belly re-base waits for the joint calibration).
-export const THORAX = { share: 0.15 };
+// the chest share at 0.15, refitted jointly with the reflex constant; the full belly re-base waits for the joint calibration). Refitted in the one
+// belly-to-chest frame (re-base variant B, 6 Dec 2026) to 0.2, nearer the ICU series' 20 %: at 0.15 with the hiatus held open below the belly
+// (FRAME.pcrit -2.5) the right atrium fell 0.16 mmHg from 6 to 8 L and a decompensated tap lowered the output (test/chest-share.mjs); 0.2 passes
+// both, with test/ascites-hvpg-rule and test/belly-venous-return.
+export const THORAX = { share: 0.2 };
 export const BELLY_LIFT = { wedge: 1.10, tau: 30 };
 
 // The drugs that lower the portal pressure within seconds (holdVarices: they do not regrade a varix until it has remodelled).
@@ -503,6 +514,36 @@ export class Engine {
       : e.Q && CAVAL_LIFT[e.from] > CAVAL_LIFT[e.to] ? this.Rbase[k] - (CAVAL_LIFT[e.from] - CAVAL_LIFT[e.to]) / e.Q : this.Rbase[k]));
     // (The gap's share of such an edge's resistance, which rides the mean flow on a live step, GAP_TAU: gapR its resistance now (computeG), gapQ the flow's mean.)
     this.gapShare = Float64Array.from(EDGES, (e, k) => (!e.part && this.hostR[k] < this.Rbase[k] ? 1 - this.hostR[k] / this.Rbase[k] : 0));
+    // (frame.js step 3: the veins and collaterals that leave the belly for the chest (crossE); each is a Starling resistor against the
+    // belly's absolute pressure, its collapse point REST.abd + pcrit above the belly's rise (liftE), its tube law referenced to its absolute
+    // transmural pressure at rest; the caval gap is the waterfall's step, no longer a share of any edge's resistance.)
+    const BELLY = new Set(['abd', 'liv', 'dia', 'gas']), CHEST = new Set(['thor', 'eso']);
+    this.crossE = Uint8Array.from(EDGES, (e, k) => ((e.kind === 'vein' || e.kind === 'diode' || e.kind === 'collateral')
+      && BELLY.has(this.edgeExt[k]) && CHEST.has(NODES[this.edgeT[k]].ext) ? 1 : 0));
+    // (Every piece of a vein whose last piece crosses (the retrohepatic cava, the hepatic veins cut by junctions) lies in the same hiatus: one collapse law
+    // along the vein, so no piece upstream collapses against a higher outside pressure than the crossing itself.)
+    { const hosts = new Set(EDGES.filter((e, k) => this.crossE[k]).map((e) => partOf(e.id))); EDGES.forEach((e, k) => { if (e.kind !== 'collateral' && hosts.has(partOf(e.id))) this.crossE[k] = 1; }); }
+    // (tetherE: the crossings the caval foramen's tendon holds open, the cava and the hepatic veins' ostia fused to it. Not the caudate veins (topology
+    // `venules`: a vein that drains a lobe's tissue straight into the cava): they open into the cava's wall below the hepatic veins' ostia, outside the
+    // foramen, so they keep their own collapse law, a Starling resistor against the same tendon-held segment's collapse point (liftE), and widen as they
+    // fill. Held at their resting resistance they carried 12.6 mL/s at 32 mmHg in Budd-Chiari, the portal vein took the rest of the liver's outflow back,
+    // the caudate grew to 2.2 times against its 2.5 at full takeover and the belly held 9.3 L (test/caudate-ivc.mjs, test/saag-posthepatic.mjs; 6 Dec 2026).)
+    this.tetherE = Uint8Array.from(EDGES, (e, k) => (this.crossE[k] && e.kind !== 'collateral' && !e.venules ? 1 : 0));
+    {
+      for (let k = 0; k < this.E; k++) {
+        if (!this.crossE[k]) continue;
+        // (The crossing itself, the hiatus, sits between belly and chest: its outside pressure is DIA.share of the belly's standing rise and the rest of
+        // the chest's (diaExt), as Luca 1994 measured the free hepatic pressure following about three quarters of the belly's fall with a tap.)
+        this.edgeExt[k] = 'hiatus';
+        if (EDGES[k].kind !== 'collateral') {
+          this.liftE[k] = FRAME.REST.abd + FRAME.pcrit;
+          // (Calibration by construction with the law the solve uses: a held-open crossing whose chest end rests below the hiatus's pressure drains
+          // to that pressure (computeG), so its resting resistance is the drop from its belly end to the hiatus at the resting flow, not to its chest end.)
+          const e = EDGES[k], Pf = NODES[this.edgeF[k]].P, Pt = NODES[this.edgeT[k]].P, xa = this.liftE[k];
+          if (this.tetherE[k] && e.Q && Pf > xa && Pt < xa) this.Rbase[k] = this.hostR[k] = (Pf - xa) / e.Q;
+        }
+      }
+    }
     this.gapEdges = EDGES.map((_, k) => (this.gapShare[k] > 0 ? k : -1)).filter((k) => k >= 0);
     this.gapR = new Float64Array(EDGES.length); this.gapGl = new Float64Array(EDGES.length); this.gapOff = new Float64Array(EDGES.length); this.gapQ = null;
     // The caudate lobe (CAUDATE): each piece of the cava's share that lies behind it (caudOn), the vessels the liver's blood leaves its tissue by (caudEdge;
@@ -976,9 +1017,11 @@ export class Engine {
   extFor(kind, ext = this.ext, iap = this.iap) {
     const iapDev = iap - 5;
     const still = iap === this.iap ? this._iapStillDev ?? iapDev : iapDev;
-    return kind === 'abd' ? iapDev : kind === 'liv' ? still : kind === 'dia' ? this.diaExt(iapDev, still) : kind === 'thor' ? ext[this.ni.SVC] : kind === 'eso' ? ext[this.ni.VAR]
+    return kind === 'abd' ? iapDev : kind === 'liv' ? still : kind === 'dia' ? this.diaExt(iapDev, still) : kind === 'hiatus' ? this.diaExt(iapDev, still) : kind === 'thor' ? ext[this.ni.SVC] : kind === 'eso' ? ext[this.ni.VAR]
       : kind === 'gas' ? ext[this.ni.GV] : 0;
   }
+  /** A node's outside pressure, mmHg absolute (frame.js step 1): the deviation the tube laws read (ext) plus its compartment's resting pressure. */
+  outsideAbs(i, ext = this.ext) { return ext[i] + (FRAME.REST[NODES[i].ext] ?? 0); }
   /** The outside pressure of the vessels at the diaphragm ('dia': the hepatic veins' outlets, the caudate veins), mmHg above rest: DIA.share of the
    *  belly's standing pressure and the rest of the calm chest's (THORAX), with the belly's breath and strain (iapDev − still). The one formula for it:
    *  ivcAtHepaticVeins reads the same blend, so the PPG's and HVPG's reference and the veins' own outside pressure cannot part as the chest rises. */
@@ -1019,7 +1062,7 @@ export class Engine {
     const cath = p.catheter;
     // (The caudate lobe flattens the cava behind it: the share of each piece that lies there takes flattenedR's resistance, CAUDATE.)
     const caudSq = this.caudateSqueeze(), caudR = caudSq > 0 ? flattenedR(1 - caudSq) : 1;   // (the dented stretch's resistance over its round own)
-    const extE = { abd: this.iap - 5, thor: this.ext[this.ni.SVC], liv: this._iapStillDev ?? this.iap - 5, dia: this.diaExt(this.iap - 5, this._iapStillDev ?? this.iap - 5), eso: this.ext[this.ni.VAR], gas: this.ext[this.ni.GV], none: 0 };
+    const extE = { abd: this.iap - 5, thor: this.ext[this.ni.SVC], liv: this._iapStillDev ?? this.iap - 5, dia: this.diaExt(this.iap - 5, this._iapStillDev ?? this.iap - 5), hiatus: this.diaExt(this.iap - 5, this._iapStillDev ?? this.iap - 5), eso: this.ext[this.ni.VAR], gas: this.ext[this.ni.GV], none: 0 };
 
     const lift = this.bellyLift(P);
     this.wf.fill(0);
@@ -1071,7 +1114,16 @@ export class Engine {
             // and the abdominal IVC began to collapse in ascites.) tv: the vein's resistance over its resting one for that flow across its ends, to
             // which the caudate's dent and the venules add in series as they did to the two-end law's.
             const kd = KD[e.kind] ?? 0.03, u = P[up] - x, dd = P[dn] - x;
-            if (this.waterfallOf(k, up, dn, u, dd, kd)) {
+            if (this.tetherE[k] && u > 0) {   // (held open while its belly end is above the hiatus's pressure; below it, the vein's own collapse law)
+              // (frame.js step 3: the crossing runs through the caval foramen of the central tendon, which the cava is fixed to and which holds it open:
+              // it keeps its resting resistance, and once its chest end falls below the hiatus's pressure it drains to that pressure (a waterfall), so
+              // the step to the chest is its resistance's at the flow (it grows with the output, as the cohorts' gap does: Bosch 1984 on propranolol,
+              // RA +1.8, FHVP +1.3) plus the belly's waterfall's.)
+              // (handed over smoothly across HIATUS_BAND around the collapse point: the drop to the outlet and the drop to the hiatus blend, so the solve does
+              // not chatter where the resting cava sits at the hiatus's pressure)
+              if (dd < HIATUS_BAND / 2) { R = R + dent(1) + rv; this.wf[k] = up === f ? 1 : -1; this.wfx[k] = x; this.wfw[k] = clamp(0.5 - dd / HIATUS_BAND, 0, 1); this.wfo[k] = 1; }
+              else R = R + dent(1) + rv;
+            } else if (this.waterfallOf(k, up, dn, u, dd, kd)) {
               const tv = (u - dd) / veinFlow(u, dd, Pb[up], Pb[dn], kd, this._choke, this._choke2);
               if (u > WF_INLET && dd < 0) {
                 // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
@@ -1123,6 +1175,11 @@ export class Engine {
           const lf = this.liftN[f], lt = this.liftN[t];   // (in the frame the law was set in: liftE)
           R = e.Ropen * Math.pow(e.dMax / dd, 4) * tubeResistanceFactor(P[f] - lf - this.ext[f], P[t] - lt - this.ext[t], (this.refP ? this.refP[f] : this.Pbase[f]) - lf, (this.refP ? this.refP[t] : this.Pbase[t]) - lt, KD.collateral);
           R /= this.patency(e);
+          // (frame.js step 3: a collateral that leaves the belly for the chest cannot drain below the belly's absolute pressure at the diaphragm.)
+          if (this.crossE[k]) {
+            const xa = extE[this.edgeExt[k]] + FRAME.REST.abd + FRAME.pcrit;
+            if (P[f] > xa && P[t] < xa) { this.wf[k] = 1; this.wfx[k] = xa; this.wfw[k] = 1; this.wfo[k] = 0; }
+          }
           break;
         }
         case 'shunt': {
@@ -1343,7 +1400,11 @@ export class Engine {
         if (!dp || dt0 !== dt) break;
         let dot = 0, n1 = 0, n2 = 0;
         for (let i = 0; i < N; i++) { const d = b[i] - P[i]; dot += d * dp[i]; n1 += d * d; n2 += dp[i] * dp[i]; }
-        if (!(dot < -SWING_COS * Math.sqrt(n1 * n2)) || Math.sqrt(n1) < PICARD_TOL) break;
+        // (Or a step that leaves a held-open crossing in its hand-over band at the hiatus (HIATUS_BAND): its blend turns with the outlet's pressure as
+        // steeply as a collapse does, and a long step taken at its starting pressures circled the fixed point in a cycle of seven steps, not two, which
+        // the swing test does not see (a healthy patient set to decompensated cirrhosis with 9 L: the cava 2.07 to 2.34 mmHg across the chest's on
+        // every settle, test/belly-lift-rest.mjs, once FRAME.pcrit put the resting cava in the band, 6 Dec 2026).)
+        if (!(dot < -SWING_COS * Math.sqrt(n1 * n2)) && !this.inHiatusBand() || Math.sqrt(n1) < PICARD_TOL) break;
       } else {
         let dmax = 0;
         for (let i = 0; i < N; i++) dmax = Math.max(dmax, Math.abs(b[i] - Pb[i]));
@@ -1459,6 +1520,12 @@ export class Engine {
     return dd < c || (dd < 0 && u > 0) ? 1 : 0;
   }
 
+  /** Whether a held-open crossing at the diaphragm sits inside its hand-over band (computeG, HIATUS_BAND): its share drained to the hiatus strictly between 0 and 1. */
+  inHiatusBand() {
+    for (let k = 0; k < this.E; k++) if (this.crossE[k] && this.wf[k] && this.wfo[k] && this.wfw[k] > 0 && this.wfw[k] < 1) return true;
+    return false;
+  }
+
   /** Whether solved pressures Pn put any open vein on the other side of its collapse point (computeG's waterfall test). */
   collapseFlips(Pn) {
     const EDGE_BAND = 1;
@@ -1466,6 +1533,10 @@ export class Engine {
       if (this.G[k] === 0) continue;
       const f = this.edgeF[k], t = this.edgeT[k], x = this.vx[k];
       const up = Pn[f] >= Pn[t] ? f : t, dn = up === f ? t : f;
+      // (a held-open crossing at the diaphragm hands over smoothly, HIATUS_BAND: no edge for a long step to cycle across)
+      if (this.crossE[k] && EDGES[k].kind !== 'collateral') {
+        continue;
+      }
       const w = Pn[dn] - x < 0 && Pn[up] - x > WF_INLET ? (up === f ? 1 : -1) : 0;
       if (w !== this.wf[k] && w === this.wfPrev[k]) return true;
       // (A vein that sits within a mmHg of its collapse point is at that edge whichever side the step left it: a long step carries it across and a
@@ -1915,8 +1986,7 @@ export class Engine {
    *  is an inadequate reference, the agreement poorest with a raised abdominal pressure (Mohammad, 5 Dec 2026: "so it reflects real life"). At rest and in
    *  moderate ascites nothing changes. `iap` is the breath's mean, as P is. */
   ivcAtHepaticVeins(P = this.Pf || this.P, iap = this.iapf ?? this.iap ?? 5) {
-    const thor = this.ext[this.ni.SVC] - (this._swing?.ppl || 0);
-    return Math.max(P[this.ni.IVCS], CAVAL_LIFT.IVCS + thor + DIA.share * (iap - 5 - thor));
+    return Math.max(P[this.ni.IVCS], FRAME.REST.abd + FRAME.pcrit + this.diaExt(iap - 5, iap === (this.iapf ?? this.iap) ? (this._iapStillDev ?? iap - 5) : iap - 5));   // (frame.js step 3: the cava at the ostia is held at the hiatus's absolute pressure)
   }
 
   rollRupture(days, out) {
@@ -1955,8 +2025,9 @@ export class Engine {
     for (const k of this.collaterals) {
       const e = EDGES[k];
       // (A collateral grows with the blood it carries. Its route's excess gradient stands for that flow only while it is open: banded, it carries a
-      // share of it (patency) however high the gradient behind the bands, as an occluded one carries none.)
-      const driver = this.routeExcess(e.route) * this.patency(e);
+      // share of it (patency) however high the gradient behind the bands, as an occluded one carries none. A crossing at the diaphragm reads its
+      // excess against the hiatus's absolute pressure: routeExcessCrossing.)
+      const driver = this.collateralDrive(k) * this.patency(e);
       const dMin = dMinOf(e);
       const frac = clamp((driver - (e.open ?? COLLATERAL.open)) / COLLATERAL.span, 0, 1);
       const target = dMin + (e.dMax - dMin) * Math.sqrt(frac);
@@ -1986,14 +2057,15 @@ export class Engine {
     // Venous back-pressure from the right heart (raised IVC) congests the spleen far less than a portal block:
     // congestive hepatopathy rarely causes splenomegaly or more than mild thrombocytopenia.
     const advanced = clamp((p.cirrhosis - RELAX.advLow) / (RELAX.advHigh - RELAX.advLow), 0, 1);
-    const spTarget = clamp(11 + 0.5 * Math.max(0, P[this.ni.SPL] - 12 - CAVAL_GAP - 0.6 * Math.max(0, P[this.ni.IVCS] - 5 - CAVAL_GAP)), 9, 22);
+    const spTarget = clamp(11 + 0.5 * Math.max(0, P[this.ni.SPL] - 12 - CAVAL_GAP - 0.6 * Math.max(0, P[this.ni.IVCS] - this.Pbase[this.ni.IVCS] - CAVAL_GAP)), 9, 22);
     s.spleen += (spTarget - s.spleen) * (spTarget < s.spleen ? lag(days, RELAX.spleenBase + RELAX.spleenExtra * advanced) : lag(days, RELAX.spleenBase));
     { const target = this.params.splenicRx === 1 ? SPLEEN_INFARCT.share : 0, was = s.spInf || 0; s.spInf = was + (target - was) * lag(days, SPLEEN_INFARCT.tauDays); }   // (the infarcted share of the spleen: SPLEEN_INFARCT)
     // Chronic splanchnic vasodilation & plasma expansion (hyperdynamic circulation)
     // The drive is the portal hypertension OR the portosystemic shunting, whichever is the larger (HYPERDYNAMIC): the gradient starts the
     // splanchnic vasodilation, and the blood that bypasses the liver keeps it up. So a TIPS, which lowers the gradient and raises the
     // shunting, does not let the hyperdynamic circulation relax: the cardiac output stays up and rises over the first months.
-    const ppg = P[this.ni.CONF] - P[this.ni.IVCS];
+    // (the PPG as a catheter reads it, against the cava at the hepatic veins' mouths: the one reference the readings, the TIPS rules and the drive share)
+    const ppg = P[this.ni.CONF] - this.ivcAtHepaticVeins(P, (this._iapStillDev ?? 0) + 5);
     const x = Math.max(clamp((ppg - 6) / 14, 0, 1), clamp((shuntShareOf(this.Q, this.ei, p, SHARE_E).share - HYPERDYNAMIC.shareFrom) / (1 - HYPERDYNAMIC.shareFrom), 0, 1));
     const toneT = 1 - 0.45 * x;
     s.splTone += (toneT - s.splTone) * (toneT > s.splTone ? lag(days, RELAX.toneBase + RELAX.toneExtra * advanced) : lag(days, RELAX.toneBase));
@@ -2098,7 +2170,7 @@ export class Engine {
     if (e.spontaneous) d = e.dMax;
     else if (this.refP) {
       const dMin = dMinOf(e);
-      const frac = clamp((this.routeExcess(e.route, P) - (e.open ?? COLLATERAL.open)) / COLLATERAL.span, 0, 1);
+      const frac = clamp((this.collateralDrive(this.ei[e.id], P) - (e.open ?? COLLATERAL.open)) / COLLATERAL.span, 0, 1);
       // (Keyed to how far the portal trunk is shut, a clot or a narrowing alike, and eased in over CLOT_OPEN: it was keyed to the clot parameter's name, so a 95 % narrowing
       // read a portal pressure of 45.6, above a total clot's 28.9 (engine review H4, 3 Dec 2026).)
       const acute = e.acute ?? (COLLATERAL.acute + (COLLATERAL.acuteClot - COLLATERAL.acute) * clamp((this.occlusion('PV_TRUNK') - CLOT_OPEN[0]) / (CLOT_OPEN[1] - CLOT_OPEN[0]), 0, 1));
@@ -2114,6 +2186,15 @@ export class Engine {
     return d;
   }
 
+  /** The excess gradient that remodels collateral k (slowStep) and opens it at once behind a clot (collateralD): a crossing at the diaphragm reads it
+   *  against the hiatus's absolute pressure (routeExcessCrossing), the rest against their route's own ends (routeExcess). One reading for both. */
+  collateralDrive(k, P = this.P) { const e = EDGES[k]; return this.crossE[k] ? this.routeExcessCrossing(e.route, P) : this.routeExcess(e.route, P); }
+  /** routeExcess for a route that crosses the diaphragm (frame.js step 3): its chest end drains no lower than the belly's absolute pressure, now and in
+   *  the healthy reference (5 mmHg), so a cava the belly squeezes does not read as a blocked one (concession bcs-c9-belly). */
+  routeExcessCrossing([a, b], P = this.P) {
+    const i = this.ni[a], j = this.ni[b], st = this._iapStillDev ?? 0, pab = this.diaExt(st, st) + FRAME.REST.abd + FRAME.pcrit;
+    return (P[i] - Math.max(P[j], pab)) - (this.refP[i] - Math.max(this.refP[j], FRAME.REST.abd + FRAME.pcrit));
+  }
   /** Gradient between two nodes in excess of the healthy gradient (mmHg). */
   routeExcess([a, b], P = this.P) {
     const i = this.ni[a], j = this.ni[b];

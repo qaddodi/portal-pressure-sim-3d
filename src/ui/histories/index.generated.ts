@@ -15,15 +15,15 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 8.3"
+    "text": "PSG 8.2"
    }
   ],
   "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a preemptive TIPS on Day 73.",
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    13.5, 13.8, 14.3, 14.9, 15.5, 16.1, 16.9, 16.7, 17.2, 17.9, 18.6, 19.4, 20.2, 21, 22, 23.1,
-   24.3, 25.4, 26.2, 26.7, 26.6, 26.5, 26.4, 26.3, 24.3, 26.5, 17.8, 17.7, 17.6, 17.4, 17.3, 17.1,
-   17, 16.9, 16.7, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.5, 16.5
+   24.3, 25.5, 26.4, 27.2, 27.1, 26.9, 26.6, 26.5, 24.5, 26.7, 17.9, 17.9, 17.8, 17.6, 17.5, 17.3,
+   17.1, 17, 16.8, 16.7, 16.6, 16.6, 16.6, 16.5, 16.5, 16.5, 16.5
   ],
   "days": 120,
   "max": 28,
@@ -154,9 +154,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Diuretics from the start, raised to the maximum by Day 21, and the fluid still came back within four weeks of each large tap with albumin: Day 35, 65 and 95. A TIPS on Day 110.",
   "path": "Diuretics, paracentesis, TIPS",
   "pv": [
-   26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 26.8, 25.3, 25.5, 25.7, 25.8, 25.9, 26.1,
-   26.1, 24.8, 25.2, 25.4, 25.6, 25.7, 25.9, 26, 26.1, 25, 25.2, 25.4, 25.6, 16.8, 16.7, 16.7,
-   16.6, 16.6, 16.5, 16.5, 16.5, 16.5, 16.5, 16.4
+   26.6, 26.6, 26.6, 26.6, 26.6, 26.6, 26.6, 26.6, 26.6, 26.6, 25.1, 25.3, 25.5, 25.6, 25.8, 25.9,
+   26, 24.7, 25.1, 25.3, 25.4, 25.6, 25.8, 25.9, 26, 24.9, 25.1, 25.3, 25.5, 16.7, 16.6, 16.6,
+   16.5, 16.5, 16.5, 16.4, 16.4, 16.4, 16.4, 16.4
   ],
   "days": 150,
   "max": 28,
@@ -279,7 +279,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fresh clot in the main portal vein. Anticoagulation from Day 1; the fresh clot partly clears and the pressure comes down.",
   "path": "Anticoagulation, the clot partly clears",
   "pv": [
-   32.7, 33, 33, 29.5, 25, 21.9, 20, 18.9, 18.1, 17.5, 17, 16.7, 16.4, 16.1, 15.9, 15.8,
+   32.7, 33, 33, 29.5, 25, 21.9, 20, 18.9, 18, 17.5, 17, 16.7, 16.4, 16.1, 15.9, 15.8,
    15.6, 15.5, 15.4, 15.4, 15.3, 15.2, 15.2, 15.1, 15.1, 15, 15, 15, 15, 14.9, 14.9, 14.9,
    14.9, 14.9, 14.9, 14.9, 14.9
   ],
@@ -384,12 +384,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "All three hepatic veins blocked, with massive ascites on diuretics. Anticoagulation from Day 2, then an angioplasty of the right hepatic vein on Day 30.",
   "path": "Anticoagulation, angioplasty",
   "pv": [
-   27.9, 28, 28.2, 28.3, 28.4, 28.5, 28.5, 28.6, 20, 17.8, 16.6, 15.5, 14.5, 13.7, 13.2, 12.9,
-   12.7, 12.4, 12.2, 12.1, 11.9, 11.8, 11.6, 11.5, 11.4, 11.3, 11.3, 11.2, 11.2, 11.1, 11.1, 11.1,
-   11, 11, 11, 10.9, 10.9, 10.9, 10.9
+   26.6, 26.7, 26.8, 26.9, 27, 27, 27.1, 27.2, 18.7, 16.5, 15.3, 14.3, 13.5, 13.1, 12.8, 12.5,
+   12.3, 12.1, 11.9, 11.8, 11.7, 11.6, 11.5, 11.4, 11.3, 11.3, 11.2, 11.1, 11.1, 11.1, 11, 11,
+   11, 11, 10.9, 10.9, 10.9, 10.9, 10.9
   ],
   "days": 150,
-  "max": 32,
+  "max": 28,
   "marks": [
    {
     "day": 2,
@@ -502,7 +502,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 15.4 · high",
+    "text": "PSG 15.3 · high",
     "tone": "danger"
    },
    {
@@ -512,9 +512,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A TIPS on Day 10 for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day 140.",
   "path": "TIPS, then the stent narrows",
   "pv": [
-   25.2, 25.2, 25.2, 16.3, 16.2, 16.2, 16.1, 16.1, 16, 16, 16, 16, 16, 16, 16, 16,
-   16, 16, 16.1, 16.1, 16.2, 16.4, 16.6, 16.9, 17.2, 17.6, 18, 18.5, 19, 19.5, 20, 20.5,
-   21.1, 21.7, 22.6, 21.2, 21.4, 21.9, 22.1, 22.1
+   25.1, 25.1, 25.1, 16.2, 16.1, 16.1, 16, 16, 16, 15.9, 15.9, 15.9, 15.9, 15.9, 15.9, 15.9,
+   15.9, 15.9, 16, 16.1, 16.2, 16.3, 16.5, 16.8, 17.1, 17.5, 18, 18.4, 19, 19.5, 20, 20.5,
+   21, 21.7, 22.6, 21.2, 21.4, 21.9, 22.1, 22.1
   ],
   "days": 190,
   "max": 28,
@@ -633,7 +633,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 7.7"
+    "text": "PSG 7.6"
    },
    {
     "text": "no ascites"
@@ -643,8 +643,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "path": "Bleed, band, TIPS the next day",
   "pv": [
    22.7, 22.7, 22.7, 21, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5,
-   15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6, 15.6, 15.6,
-   15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6, 15.6
+   15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.5,
+   15.5, 15.5, 15.5, 15.5, 15.5, 15.5, 15.6, 15.6
   ],
   "days": 150,
   "max": 24,
@@ -730,7 +730,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 20,
   "state": [
    {
-    "text": "HVPG 10.6 · high",
+    "text": "HVPG 10.5 · high",
     "tone": "danger"
    },
    {
@@ -743,9 +743,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated hepatitis C cirrhosis with clinically significant portal hypertension, on carvedilol from Day 14. Cured by Day 228. The gradient eases but stays over 10, so the carvedilol goes on.",
   "path": "Carvedilol, a cure, the pressure stays",
   "pv": [
-   22.1, 20.3, 20.2, 20.2, 20.2, 20.2, 20.2, 20.2, 20.1, 20.1, 20, 20, 19.9, 19.8, 19.8, 19.7,
-   19.6, 19.6, 19.5, 19.4, 19.4, 19.3, 19.2, 19.2, 19.1, 19, 19, 18.9, 18.8, 18.8, 18.7, 18.6,
-   18.6, 18.6, 18.6, 18.6, 18.6, 18.6, 18.7, 18.7, 18.7, 18.7
+   22.1, 20.4, 20.2, 20.2, 20.2, 20.2, 20.2, 20.2, 20.1, 20.1, 20, 20, 19.9, 19.9, 19.8, 19.7,
+   19.6, 19.6, 19.5, 19.4, 19.4, 19.3, 19.3, 19.2, 19.1, 19.1, 19, 18.9, 18.9, 18.8, 18.7, 18.7,
+   18.6, 18.6, 18.6, 18.6, 18.6, 18.7, 18.7, 18.7, 18.7, 18.7
   ],
   "days": 600,
   "max": 24,
@@ -860,7 +860,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 3,
+   "events": 2,
    "medicines": 1
   }
  },
@@ -886,7 +886,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Decompensated alcohol cirrhosis with ascites. Abstinent from Day 1, carvedilol from Day 10. The fluid is gone by Day 250 and diuretics stop; a year later, on Day 620, the patient is recompensated.",
   "path": "Abstinence, carvedilol, diuretics stop",
   "pv": [
-   26.8, 23.9, 22.5, 21.8, 21.3, 21, 20.6, 20.3, 20.1, 19.8, 19.6, 19.4, 19.2, 19.1, 18.9, 18.7,
+   26.8, 23.8, 22.4, 21.8, 21.3, 21, 20.6, 20.4, 20.1, 19.9, 19.6, 19.5, 19.3, 19.1, 18.9, 18.7,
    18.5, 18.3, 18.1, 17.9, 17.7, 17.4, 17.2, 16.9, 16.8, 16.9, 17, 17, 17.1, 17.1, 17.2, 17.2,
    17.2, 17.2, 17.3, 17.3, 17.3, 17.3, 17.3, 17.3, 17.3, 17.3
   ],
@@ -1028,9 +1028,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Large varices bleed on Day 20 with an HVPG that is normal. A band and a vasoactive drug that day, carvedilol from Day 24, and two more bands, to Day 76. The HVPG stays low, and the PPG, from the portal vein, stays high.",
   "path": "Bleed, band, carvedilol, more bands",
   "pv": [
-   21.3, 21.3, 21.3, 21.5, 19.2, 19.2, 19.1, 19.3, 19.4, 19.4, 19.4, 19.6, 19.6, 19.7, 19.7, 19.8,
-   19.8, 19.8, 19.9, 19.9, 19.9, 19.9, 19.8, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7,
-   19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7
+   21.3, 21.3, 21.3, 21.5, 19.2, 19.2, 19.2, 19.3, 19.4, 19.4, 19.5, 19.6, 19.7, 19.7, 19.8, 19.8,
+   19.8, 19.9, 19.9, 19.9, 19.9, 19.9, 19.8, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7, 19.7,
+   19.7, 19.7, 19.7, 19.7, 19.7, 19.8, 19.8, 19.8
   ],
   "days": 300,
   "max": 24,
@@ -1158,7 +1158,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 8,
   "state": [
    {
-    "text": "PPG 14.9"
+    "text": "PPG 15.0"
    },
    {
     "text": "on carvedilol and diuretics"
@@ -1167,7 +1167,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A fundal varix bleeds on Day 20. A vasoactive drug and antibiotics, EUS-guided coils and glue the same day, then BRTO on Day 23. The shunt that fed it is closed, the portal pressure rises, and new esophageal varices need carvedilol from Day 40 and bands to Day 103.",
   "path": "Bleed, BRTO, then the esophageal varices",
   "pv": [
-   25.1, 25.1, 25.1, 25.1, 26.8, 27.2, 26.4, 25.5, 22.9, 22.8, 22.6, 22.4, 22.3, 22.1, 22.2, 22.1,
+   25.2, 25.2, 25.2, 25.2, 26.8, 27.3, 26.5, 25.5, 22.9, 22.8, 22.6, 22.4, 22.3, 22.2, 22.2, 22.2,
    22.1, 22, 22, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1,
    22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1, 22.1
   ],
@@ -1265,9 +1265,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated cirrhosis; pregnant on Day 30. The varices are first scoped in the second trimester, Day 114: propranolol that day, and no bands. The pressure climbs again from Day 191, with no scope until after the delivery on Day 254.",
   "path": "Pregnancy, scope, propranolol, delivery",
   "pv": [
-   20.6, 20.5, 20.5, 20.5, 21.6, 22, 22.2, 22.4, 22.6, 22.7, 22.9, 23.1, 23.2, 23.5, 23.7, 22.3,
-   22.2, 22.2, 22.2, 22.2, 22.4, 22.5, 22.6, 22.8, 23, 23.2, 23.4, 23.6, 23.8, 24, 24.2, 24.4,
-   20.4, 20.1, 20, 19.9, 19.8, 19.7, 19.7, 19.6, 19.6, 19.6, 19.6
+   20.7, 20.6, 20.5, 20.5, 21.7, 22, 22.2, 22.4, 22.6, 22.8, 22.9, 23.1, 23.3, 23.5, 23.7, 22.4,
+   22.2, 22.2, 22.2, 22.3, 22.4, 22.5, 22.7, 22.9, 23.1, 23.3, 23.4, 23.6, 23.8, 24, 24.3, 24.5,
+   20.4, 20.2, 20, 19.9, 19.8, 19.7, 19.7, 19.6, 19.6, 19.6, 19.6
   ],
   "days": 330,
   "max": 28,
@@ -1405,9 +1405,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Years of right heart failure and tricuspid regurgitation have congested the liver. Diuretics from Day 20, a tricuspid repair on Day 120. The HVPG stays normal throughout: both wedged and free pressures are high.",
   "path": "Diuretics, then the valve is repaired",
   "pv": [
-   27.5, 28.3, 28.3, 26.9, 24.2, 23.4, 22.9, 22.5, 22.5, 22.5, 22.5, 22.6, 22.6, 22.6, 22.6, 22.6,
-   20.9, 20.9, 21, 21, 21, 21, 21, 21, 21, 21.1, 21, 21, 21.1, 21, 21, 21.1,
-   21, 21, 21.1, 21, 21, 21.1, 21
+   27.7, 28.5, 28.4, 27.1, 24.3, 23.5, 23, 22.6, 22.6, 22.6, 22.6, 22.7, 22.7, 22.7, 22.7, 22.7,
+   20.9, 20.9, 20.9, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21,
+   21, 21, 21, 21, 21, 21, 21
   ],
   "days": 300,
   "max": 32,
@@ -1499,7 +1499,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 5,
+   "events": 4,
    "medicines": 1
   }
  }

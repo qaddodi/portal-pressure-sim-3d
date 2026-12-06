@@ -1,6 +1,7 @@
 import { deepFreeze } from '../core/physiology.js';
 import { profileAt, gateInvSq, geomOf, geomFix, kindOf, endOf, endSiteOf } from './stent-geom.js';
 import { JUNCTION_ROWS, cutGraph } from './junctions.js';
+import { FRAME } from './frame.js';
 //
 // Units: pressure mmHg, flow mL/s, resistance PRU (mmHg·s/mL), compliance mL/mmHg.
 // Each node lists its *baseline target* pressure; each calibrated edge lists its
@@ -26,6 +27,7 @@ import { JUNCTION_ROWS, cutGraph } from './junctions.js';
 // FHVP − RA 2.6 to 2.7 in every stage (test/caval-gap.mjs); 2.0 (3.1) put the healthy portal vein on its 10 mmHg line. What was fitted to the old resting
 // pressures follows it: the lymph's healthy offset (lymph.js) and the varix's tear point (engine.js VARIX.Tcrit).
 export const CAVAL_GAP = 1.5;
+// (frame.js step 3: the suprahepatic cava is in the chest and rests at its own pressure; the step down to it is the diaphragm's waterfall, frame.js.)
 const CAVAL_ABOVE = new Set(['AO', 'HA', 'RA', 'SVC', 'AZY', 'UPPV']);
 const BASE_NODES = [
   // id, label, P, C, ext, kind
@@ -191,7 +193,12 @@ const BASE_EDGES = [
   { id: 'C5', from: 'GV', to: 'LRV', kind: 'collateral', route: ['SV', 'IVCI'], dMax: 7, Ropen: 1.0, open: 6, label: 'Gastrorenal shunt', code: 'C5', variant: true },
   { id: 'C6', from: 'SVD', to: 'LRV', kind: 'collateral', route: ['SV', 'IVCI'], dMax: 12, Ropen: 0.1, label: 'Spontaneous splenorenal shunt', code: 'C6', spontaneous: true },
   { id: 'C7', from: 'SMV', to: 'IVCI', kind: 'collateral', route: ['SMV', 'IVCI'], dMax: 4, Ropen: 1.5, label: 'Retroperitoneal (Retzius) veins', code: 'C7' },
-  { id: 'C9', from: 'IVCI', to: 'AZY', kind: 'collateral', route: ['IVCI', 'SVC'], dMax: 10, Ropen: 0.2, label: 'Ascending lumbar → azygos (caval collateral)', code: 'C9', systemic: true },
+  // (C9 opens at an excess of 2 mmHg, not COLLATERAL.open's 7.5: it crosses the diaphragm, so its excess is read against the hiatus's absolute pressure
+  // (engine.js routeExcessCrossing), which takes up the belly's squeeze the old reading counted as drive (about 2.3 mmHg in Budd-Chiari), and in the
+  // one belly-to-chest frame the caval gap is the waterfall's step, not a resistance, so the cava below a block reads about 3 to 4 mmHg lower for the
+  // same block (Budd-Chiari at 240 days, severe caudate: 14.6 against 17.7). 7.5 less both is about 2. Re-based with the frame, 6 Dec 2026:
+  // Budd-Chiari with the hepatic veins alone blocked reads -0.9 to -0.4, treated or not, the 90 % caudate 4.1, the IVC web 10.7.)
+  { id: 'C9', from: 'IVCI', to: 'AZY', kind: 'collateral', route: ['IVCI', 'SVC'], dMax: 10, Ropen: 0.2, open: 2, label: 'Ascending lumbar → azygos (caval collateral)', code: 'C9', systemic: true },
   { id: 'C8', from: 'CONF', to: 'PVH', kind: 'collateral', route: ['CONF', 'PVH'], dMax: 6, Ropen: 0.15, label: 'Periportal collaterals (cavernoma)', code: 'C8' },
 
   // Arterioportal shunting (scales with cirrhosis)

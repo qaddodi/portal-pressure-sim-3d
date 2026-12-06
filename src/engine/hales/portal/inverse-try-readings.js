@@ -7,8 +7,8 @@ export const TRY_READINGS = {
   "decompensated": {"whvp":29,"fhvp":9,"ra":6,"lsm":51,"plt":45,"spleen":20,"asc":2,"saag":1.9,"varix":2},
   "psvd": {"whvp":9,"fhvp":6,"ra":4,"lsm":5,"ssm":49,"spleen":15,"plt":90,"varix":1},
   "pvt": {"whvp":9,"fhvp":7,"lsm":5,"spleen":16,"plt":75,"pvVel":3,"varix":2},
-  "ivcweb": {"whvp":19,"fhvp":18,"ivc":17,"ra":4,"asc":2,"lsm":25},
-  "rhf": {"whvp":21,"fhvp":20,"ra":19,"lsm":30,"asc":3,"saag":1.3,"plt":180,"spleen":12},
-  "cirrhosis-rhf": {"whvp":30,"fhvp":18,"ra":17,"lsm":46,"plt":60,"spleen":18,"asc":3},
+  "ivcweb": {"whvp":18,"fhvp":17,"ivc":16,"ra":4,"asc":2,"lsm":24},
+  "rhf": {"whvp":21,"fhvp":20,"ra":19,"lsm":30,"asc":3,"saag":1.3,"plt":175,"spleen":12},
+  "cirrhosis-rhf": {"whvp":31,"fhvp":18,"ra":17,"lsm":47,"plt":60,"spleen":18,"asc":3},
 };
 deepFreeze(TRY_READINGS);
