@@ -16,7 +16,7 @@ const { DEVICES } = await import('../src/ui/debug/devices.ts');
 const { readingNotMeasurable, HV_READINGS, varixFloorWord } = await import('../src/ui/cuts.ts');
 const { valueText } = await import('../src/ui/text/tokens.ts');
 const { tileVal } = await import('../src/ui/cards/tiles-2d.ts');
-const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('../src/decks/case-numbers.ts');
+const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('./case-numbers.ts');
 
 const mac = DEVICES.find((d) => d.id === 'mac')!;
 type Fp = Record<string, number>;

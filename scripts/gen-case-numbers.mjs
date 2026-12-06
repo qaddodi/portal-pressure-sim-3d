@@ -1,4 +1,4 @@
-// Re-records the model patient's numbers a case card types (SAAG, ascitic protein, platelets, liver stiffness: src/decks/case-numbers.ts) from the baked state each
+// Re-records the model patient's numbers a case card types (SAAG, ascitic protein, platelets, liver stiffness: tests/case-numbers.ts) from the baked state each
 // slide opens on, in the deck source that holds the words. Run it after a pin move, with gen:departures (tests/review-28nov.test.ts lists any card that still differs).
 // Usage: node scripts/gen-case-numbers.mjs [--check]     (--check prints what would change and exits 1 when anything would)
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
@@ -13,7 +13,7 @@ const { ensureChartsBaked } = await import('../tests/baked-decks.ts');
 ensureChartsBaked();
 const { trustBaked } = await import('../src/ui/charts/baked/store.ts');
 const { mergeStates } = await import('../src/ui/charts/baked/view.ts');
-const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('../src/decks/case-numbers.ts');
+const { CASE_NUMBERS, CASE_BEFORE, typedValue } = await import('../tests/case-numbers.ts');
 
 const check = process.argv.includes('--check');
 const files = [];
