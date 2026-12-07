@@ -56,7 +56,7 @@ const COMPARED_SLIDES: CopiedDeck['slides'] = [
  step('prop', 'Propranolol moves the patient left',
   'The ring is the patient before treatment, the dot on propranolol. Less blood flows in, so the dot moves left; the pressure falls less than the flow, so it lands on a steeper line.',
   'Propranolol lowers cardiac output and so portal inflow. On the flow and pressure plane the dot moves left, and because the pressure falls less than the flow it ends on a steeper resistance line.',
-  ['Which way does propranolol move the patient on this plane?', 'Left: less portal inflow. The resistance line gets slightly steeper.']),
+  ['What does propranolol do to the portal flow on this plane?', 'It lowers it: less portal inflow, so the dot sits further left. The resistance line gets slightly steeper.']),
  step('carv', 'Carvedilol moves the patient furthest left',
   'The ring is the patient before treatment, the dot on carvedilol. It cuts the inflow furthest of the beta-blockers, so the dot ends lowest of them.',
   'Carvedilol lowers portal inflow and, through its α1 blockade, intrahepatic tone. On this plane it still ends on a steeper line, because the inflow falls by more than the pressure does, '
