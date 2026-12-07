@@ -31,7 +31,10 @@ const TREATMENTS = (k: string): boolean => k.startsWith('drug:') || k === 'diure
 const nest = (key: string, v: number): Record<string, unknown> => key.split('.').reduceRight<unknown>((acc, k) => ({ [k]: acc }), v) as Record<string, unknown>;
 const labelsOf = (p: Params): Map<string, string> => new Map(activeInterventions(p).map((c) => [c.key, c.label]));
 const round = (v: number, d = 3): number => +v.toFixed(d);
-const isQuiet = (quiet: readonly string[], key: string): boolean => quiet.some((q) => key === q || key.startsWith(q));
+// (the albumin is never something a course does: the engine tracks it live since its volume layer, so its level drifts and its 'set' flag flips under any step. It was a line in the PVT and
+// pregnancy courses ("Albumin 4.0 g/dL · Anticoagulation"); every course now leaves it out of the change lines, whether or not it lists it)
+const ALWAYS_QUIET = ['albumin'] as const;
+const isQuiet = (quiet: readonly string[], key: string): boolean => [...ALWAYS_QUIET, ...quiet].some((q) => key === q || key.startsWith(q));
 
 /** the metrics the course reads (the engine's record, loosely) */
 interface M { hvpg: number; ppg: number; pv?: number; ascites: { volume: number }; shuntFraction: number }
