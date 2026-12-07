@@ -289,7 +289,8 @@ export function createClock(env: Env) {
     ring[ringAt] = ms; gaps[ringAt] = gap; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
-    const bound = boundBy(ms, Math.max(0, gap - info.pace));
+    // (and so is the frame before's own work: what is left of the gap is the wait that no frame's work filled, 6 Dec)
+    const bound = boundBy(ms, Math.max(0, gap - info.pace - info.prevMs));
     if (bound === 'cpu') boundCpu++; else if (bound === 'gpu/compositor') boundGpu++;
     if (ms > SLOW_MS || gap > 50) {
       const top = [...cost].filter(([, v]) => v >= TOP_MIN_MS).sort((a, b) => b[1] - a[1]).slice(0, TOP_KEEP);

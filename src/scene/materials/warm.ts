@@ -6,10 +6,12 @@
 // to flip a marked material at run time.
 import { clock } from '../../clock/frame.ts';
 import {
-  AddEquation, CustomBlending, Float32BufferAttribute, LinearFilter, Mesh, MeshBasicMaterial, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, Scene,
+  AddEquation, CustomBlending, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter,
+  Mesh, MeshBasicMaterial, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, Scene,
   SrcAlphaFactor, UnsignedByteType, ZeroFactor,
 } from 'three';
-import type { BufferGeometry, Camera, Material, Object3D, ShaderMaterial, Texture } from 'three';
+import type { BufferGeometry, Camera, CompressedTextureMipmap, Material, Object3D, ShaderMaterial, Texture } from 'three';
+import type { MipLevel } from '../lobule/mip-chain.ts';
 import { organMapMaterial } from '../organ-veil/organ-map.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
@@ -523,3 +525,55 @@ export class UploadPace {
 }
 /** The page's one share: every picture sent ahead in a frame draws on it. */
 export const uploadPace = new UploadPace();
+
+// ---- a frame's steps of a picture sent ahead (every sender: the Lobule's plates and strands, its zoom window) ----------------------------------------------------------------------
+/** The most page time a frame spends sending a new picture to the GPU (ms): as many bands as fit, at least one. One band a frame took 30 steps at the ambient 30 frames a second, a second
+ *  and more from the picture ready to the fade (5 Dec ?perf, Mac Safari: ready at 230 ms, fade at 1150). The GPU's own cost is bounded by the frame's share of BYTES (UploadPace, below). */
+let uploadFrameMs = 4;
+/** Sets the frame's share (the tests ask for the old one-step-a-frame with 0). */
+export const setUploadFrameMs = (ms: number): void => { uploadFrameMs = ms; };
+/** The most steps one frame takes (a step that sends nothing, reading materials or skipping a picture, still counts). */
+const UPLOAD_STEPS_A_FRAME = 64;
+/**
+ * Takes the upload's steps for this frame: until it is done (false), or the frame's share of bytes (`pace`, from the gaps after the frames that sent) or of page time is spent (true:
+ * more to send next frame). One step at least: a picture must go.
+ */
+export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: number }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs,
+  pace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = uploadPace): boolean {
+  const t0 = now();
+  for (let k = 0; k < UPLOAD_STEPS_A_FRAME; k++) {
+    const more = up.step(Math.max(1, pace.left));
+    pace.spend(up.sentBytes ?? 0);
+    if (!more) { pace.rest(); return false; }
+    if (pace.left <= 0 || now() - t0 >= budgetMs) return true;
+  }
+  return true;
+}
+
+// ---- a picture held as bytes, and its texture -----------------------------------------------------------------------------------------------------------------------------------------
+// A picture held as BYTES and the texture it goes to the GPU in. Every picture a worker paints for the page comes as bytes (lobule/mip-chain.ts PicturePixels: its rows in the GPU's order,
+// premultiplied when asked, with its lower levels made in the worker), never as a bitmap: bytes go to the GPU in bands under the frame's share (materials/warm.ts sendAhead, stepUpload,
+// UploadPace), where a bitmap goes whole in one call, its levels made by the GPU in the same breath, and the GPU's copy after the frame is a gap the page cannot see
+// (iPhone ?perf at 6572469e, 6 Dec: gaps of 206, 471 and 579 ms in the Lobule with 6 to 12 ms of work each, after its zoom window's two 2560 px bitmaps were sent whole).
+/** A picture the worker painted (plate-client.ts PlatePic: its bytes in the GPU's order and its lower levels), or a stand-in with no bytes (a test's): what a picture's texture is made from. */
+export type Pic = { width: number; height: number; close(): void; data?: Uint8Array; levels?: MipLevel[] | null };
+/** Whether a picture is held as bytes (the worker's), not a bitmap or a stand-in. */
+export const hasBytes = (p: Pic): boolean => !!p.data && ArrayBuffer.isView(p.data) && p.data.length > 0;
+/** What a kept texture's GPU room fits: the picture's size, and whether it is bytes with levels (three keys its GL texture on how it is filled: one never takes the other's room). */
+export const roomOf = (p: Pic): string => `${p.width} x ${p.height}${hasBytes(p) ? (p.levels?.length ? ' bytes, levels' : ' bytes') : ''}`;
+/** A texture for a picture held as bytes: no flip and no premultiplying on the way (the bytes are the GPU's already), its levels laid in as they came (never made on the page). */
+export function bytesTexture(p: Pic): DataTexture {
+  const t = new DataTexture(null, p.width, p.height);
+  t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = false; t.unpackAlignment = 4;
+  t.minFilter = p.levels?.length ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter;
+  return t;
+}
+/** Lays a picture in a texture: bytes as its image and its levels as the mipmaps (level 0 first); a bitmap or a stand-in as the image. */
+export function layIn(t: Texture, p: Pic): void {
+  t.image = p;
+  // (three reads a level as { data, width, height }: the worker's are { data, w, h })
+  const lower = hasBytes(p) && p.levels?.length ? p.levels.map((l) => ({ data: l.data, width: l.w, height: l.h })) : null;
+  const ms: CompressedTextureMipmap[] = lower ? [{ data: p.data!, width: p.width, height: p.height }, ...lower] : [];
+  t.mipmaps = ms;
+  t.needsUpdate = true;
+}

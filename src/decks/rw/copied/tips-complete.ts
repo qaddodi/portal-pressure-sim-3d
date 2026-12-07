@@ -630,7 +630,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "line": "From {ppg}, a drug lowers the PPG slightly, and liver blood flow with it. Each shunt lowers it further and sends portal blood around the liver; the artery holds the flow.",
    "notes": "Each dot is this patient after one treatment, calculated by the model from the current state; the ring is his current position. The drugs move him a little, down and slightly to the left. With a TIPS, a mesocaval shunt or a portocaval shunt, he lands well below the {fact:pressure.cutoff-12-mmhg} line and far to the right: most portal flow bypasses the liver, though the hepatic artery keeps liver blood flow close to where it started. A larger stent lies further down and to the right than a smaller one. The chart puts the shunted share of the blood across. These are the model's numbers for one patient, not trial results. Surgical shunts are compared in the {talk:meso-rex} talk.",
    "ask": [
-    "Which treatment on the chart lowers the gradient the most, and what does it cost?",
+    "Which treatment on the chart lowers the gradient the most, and what is its downside?",
     "The portocaval shunt: it lowers the gradient the most, and all portal flow bypasses the liver."
    ]
   },
@@ -980,7 +980,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "line": "A 6 mm waist returns portal blood and the artery gives back as much: liver blood flow holds near {liver}, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite lactulose and rifaximin (Baveno VIII 6.17). The waist drawn here is focal, the experiment of the previous section, not a uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare the same patient with the stent open and with the waist. The model sets no end point for the reduction: no guideline gives a gradient or a flow that a reduction should reach.",
    "ask": [
-    "What does reducing the stent cost?",
+    "What is the downside of reducing the stent?",
     "The portal pressure rises, so the ascites or variceal bleeding the TIPS treated can recur."
    ]
   },
@@ -1140,7 +1140,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced one gives flow back and the PSG rises.",
    "notes": "Four states of decompensated cirrhosis, each from its slide. In the table an 8 mm stent takes the PSG below {fact:ppg.below-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.",
    "ask": [
-    "What does every portosystemic shunt trade?",
+    "What is the trade-off of every portosystemic shunt?",
     "A lower gradient against less hepatic portal perfusion and more hepatic encephalopathy."
    ]
   }

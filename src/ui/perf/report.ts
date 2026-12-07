@@ -18,7 +18,10 @@ const glLine = (g: unknown): string => {
   const r = g as RenderStats | null | undefined;
   if (!r || typeof r.calls !== 'number') return '';
   const sent = r.uploads?.length ? ` (sent: ${r.uploads.join('; ')})` : '';
-  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}`;
+  // (what the frame before the gap sent: the GPU copies it after that frame, so the wait it costs is this frame's gap, render-stats.ts slowFrameStats)
+  const before = (r as { sentBefore?: string[] }).sentBefore;
+  const sentBefore = before?.length ? ` · the frame before sent: ${before.join('; ')}` : '';
+  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}${sentBefore}`;
 };
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
