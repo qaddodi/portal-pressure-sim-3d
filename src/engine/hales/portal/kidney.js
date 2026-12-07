@@ -6,7 +6,7 @@ import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, album
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
-export const KID = Object.freeze({ uMax: 1000, kE: 14, kS: 0.0025, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 39, sR: 16, tauH: 5, naIn: 88, naLoss: 10, na: 140, u0: 78,
+export const KID = Object.freeze({ uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.6, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
   vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
@@ -23,10 +23,19 @@ const prvOf = (e) => 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]);
 // retain sodium or form ascites, and did once the shunt closed (Unikowsky, Wexler & Levy, J Clin Invest 1983 72:1594, n 13: grade D, animal);
 // occluding a TIPS in 20 patients raised the portal pressure and cut renal blood flow 43.5 % (289 to 155) with MAP, RA and the hormones unchanged
 // (Jalan et al., Gut 1997 40:664: grade C, renal blood flow, not sodium). So schistosomiasis, PSVD and a portal vein clot (sinusoids near normal)
-// keep their sodium, and cirrhosis and the congested liver retain it. S = max(0, P_sin − P_sin0), P_sin the sinusoids' mean (0.6 right, 0.4 left,
-// as starling() weighs the lobes), referenced to the healthy patient; it rises at once and falls with tauH as the drive does (a TIPS lowers the
+// keep their sodium, and cirrhosis and a blocked hepatic outflow retain it. S = max(0, G − G0), G the gradient below, P_sin the sinusoids'
+// mean (0.6 right, 0.4 left, as starling() weighs the lobes), G0 the healthy patient's; it rises at once and falls with tauH as the drive does (a TIPS lowers the
 // sinusoidal pressure at once, the natriuresis follows over weeks: Quiroga 1995). kS is fitted with the rest (spikes/kidney/fit.mjs).
 export const psinOf = (e) => 0.6 * e.P[e.ni.SIN_R] + 0.4 * e.P[e.ni.SIN_L];
+// (What the drive reads is the sinusoids' pressure ABOVE the free hepatic venous pressure, the gradient the HVPG measures: the cava where the hepatic
+// veins open, ivcAtHepaticVeins, the same reference the engine's HVPG and PPG take. Ascites does not form under an HVPG of about 12 (Casado 1998) and a
+// TIPS that brings the gradient under it clears the ascites over weeks (Quiroga 1995). Read as the absolute sinusoidal pressure (7 Dec 2026, before this),
+// the drive answered its own retention: the fluid kept raised the right atrium and the cava (RA 10 to 19 after a TIPS), the sinusoids rose with them and
+// read as portal hypertension, so a TIPS without diuretics never cleared the ascites, and a tense belly's pressure on the sinusoids needed a share taken
+// off by hand. The gradient carries neither: the cava and the belly's pressure reach both ends. A congested liver (right heart failure) has a raised
+// sinusoidal pressure but no gradient; its kidney retains through the heart's own terms (a falling output and an atrium whose natriuresis is
+// spent, sA). Budd-Chiari and SOS block the outflow above the sinusoids: their gradient is high, as their HVPG would be.)
+export const sinGradOf = (e) => psinOf(e) - e.ivcAtHepaticVeins(e.P, e.iap);
 // The splanchnic venous pool (fork G, volume foundation, 6 Dec 2026). Today the engine holds only stressed volume and its splanchnic bed is small and
 // stiff (about 30 mL/mmHg before the liver, against 0.7 to 1 mL/mmHg/kg, 50 to 70 mL/mmHg, in man: Greenway & Lister 1974; Gelman 2008), so every mL
 // the kidney keeps lifts the portal and sinusoidal pressures and leaks to the belly. The pool is the splanchnic veins' capacitance the nodes lack, and
@@ -51,7 +60,7 @@ function refs(Ctor) {
     const h = new Ctor();
     h.loadPreset('healthy');
     const prv = prvOf(h);
-    REF = { map: h.MAPf, set: h.mapSetOf(), rpp: h.MAPf - prv, prv, ra: h.raFill(), psin: psinOf(h), pspl: psplOf(h) };
+    REF = { map: h.MAPf, set: h.mapSetOf(), rpp: h.MAPf - prv, prv, ra: h.raFill(), psin: psinOf(h), grad: sinGradOf(h), pspl: psplOf(h) };
     return REF;
   } finally { building = false; }
 }
@@ -65,7 +74,7 @@ export function kidneyStart(e) {
   const r = refs(e.constructor), KID = kidOf(e);
   const vp = plasmaOf(e);
   e.slow.kid = {
-    H: Hof(e), S: Math.max(0, psinOf(e) - r.psin), vp0: vp, bv0: e.bloodVolume(), dVp: 0, vi: 0, asc0: e.slow.ascites, ecf: 0, out: 0,   // volumes, mL (vi, ecf, out: changes since the start)
+    H: Hof(e), S: Math.max(0, sinGradOf(e) - r.grad), vp0: vp, bv0: e.bloodVolume(), dVp: 0, vi: 0, asc0: e.slow.ascites, ecf: 0, out: 0,   // volumes, mL (vi, ecf, out: changes since the start)
     una: KID.u0, d: 0, n: 0, ascLast: e.slow.ascites,
     // The boundary flows, each counted where it crosses the body's edge (never from the pools): sodium in the diet, in the urine and lost otherwise, as the
     // water that goes with it (mL of extracellular fluid at the plasma's sodium); fluid infused (saline at 154 mmol/L is 1.1 mL of extracellular fluid per mL);
@@ -84,7 +93,7 @@ export function kidneyEnsure(e) {
 /** The natriuretic signal and its terms. */
 export function kidneyTerms(e, k = e.slow.kid) {
   const KID = kidOf(e), r = REF ?? refs(e.constructor);
-  const H = k?.H ?? Hof(e), S = k?.S ?? Math.max(0, psinOf(e) - r.psin), prv = prvOf(e);
+  const H = k?.H ?? Hof(e), S = k?.S ?? Math.max(0, sinGradOf(e) - r.grad), prv = prvOf(e);
   // Cap the renal venous contribution to the chronic pressure response. Diuretic
   // delivery uses the full perfusion gradient. The reference follows endogenous
   // vasodilation and is independent of the pressure measured under therapy.
@@ -92,7 +101,10 @@ export function kidneyTerms(e, k = e.slow.kid) {
   const rppSet = Math.max(1, r.rpp + e.mapSetOf() - r.set);
   const pressure = KID.kE * Math.log(effectiveRpp / rppSet);
   const beta1 = e._drug?.b1 ?? 0;
-  const h = pressure - KID.kH * H - KID.kS * S + KID.betaRenin * beta1;
+  // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 13, just past
+  // the CSPH and pregnancy patients' (12.4, 13.0 at rest), then kS per mmHg up to nS. Under the threshold the old slope (kS0) still holds.)
+  const sDrive = (KID.kS0 ?? 0) * S + Math.min(KID.nS ?? Infinity, (KID.kS ?? 0) * Math.max(0, S - (KID.sThr ?? 0)));
+  const h = pressure - KID.kH * H - sDrive + KID.betaRenin * beta1;
   const b = -KID.kB * (1 - beta1) * ((e.baroMap ?? e.baro) - 1);
   // The natriuretic response to stretch is limited in congestive failure.
   const a = Math.tanh((e.raFill() - r.ra) / KID.sA);
@@ -104,7 +116,12 @@ export function kidneyUna(e) {
   const k = e.slow.kid, t = kidneyTerms(e, k), KID = kidOf(e);
   // (The diuretic acts distally, on a share of the sodium delivered past the proximal tubule; that delivery falls with renal perfusion (sR) and with
   // proximal retention (gProx per unit of N below 0), so a refractory patient's response collapses (EASL 2010). gProx 0 is the earlier law.)
-  const d = e.params.diuretics ? KID.Dmax * Math.exp((t.rpp - REF.rpp) / KID.sR) * Math.exp(KID.gProx * Math.min(0, t.N)) : 0;
+  // (The regimen is titrated to the belly, as the guidelines direct: stepped up while ascites is there, cut to the least that keeps it away once it
+  // has gone (EASL 2018, AASLD 2021). So the natriuresis it adds scales with the ascites, V/(V + vD): a full dose on a tense belly, less on a dry
+  // one, never under the maintenance dose dFloor that keeps a tapped responder's belly from refilling, and the treated patient settles with a
+  // little ascites instead of being dried to a falling pressure.)
+  const V = e.slow.ascites, titr = KID.vD > 0 ? Math.max(KID.dFloor ?? 0, V / (V + KID.vD)) : 1;
+  const d = e.params.diuretics ? titr * KID.Dmax * Math.exp((t.rpp - REF.rpp) / KID.sR) * Math.exp(KID.gProx * Math.min(0, t.N)) : 0;
   // (The kidney's natriuresis saturates at uMax mmol/day: an unbounded exponential let a stretched atrium (right heart failure, RA 18) excrete
   // tens of thousands of mmol a day, emptied the plasma in five days and turned the engine to NaN (fork H, 6 Dec 2026). Healthy people excrete
   // intakes up to about 1,500 mmol/day in balance (Luft 1979, Circulation 60:697, salt loading; from memory, grade C), so uMax 1,000 is a bound, not a fit.)
@@ -124,7 +141,7 @@ export function kidneyDay(e, days) {
   const dA = e.slow.ascites - k.ascLast; k.ascLast = e.slow.ascites;
   const Hn = Hof(e);
   k.H = Hn >= k.H ? Hn : Hn + (k.H - Hn) * Math.exp(-days / KID.tauH);
-  const Sn = Math.max(0, psinOf(e) - REF.psin), S0 = k.S ?? Sn;
+  const Sn = Math.max(0, sinGradOf(e) - REF.grad), S0 = k.S ?? Sn;
   k.S = Sn >= S0 ? Sn : Sn + (S0 - Sn) * Math.exp(-days / KID.tauH);
   { // (the splanchnic pool, fork G: relaxes to its equilibrium within the day; the blood moves between the stressed veins and the pool, the total kept)
     const want = poolTarget(e, k.H), was = e.blood.pool || 0, dv = want - was;

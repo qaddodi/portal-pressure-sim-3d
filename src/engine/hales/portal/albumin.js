@@ -9,14 +9,21 @@
 //   albumin is set by these masses alone.
 // - Catabolism: of the plasma pool, kC per day. A total pool falling by 1/27 a day (a half-life of about 19 days, ALB_GIVEN) with 40 % of it in
 //   the plasma is kC = 2.5 / 27, about 9 % of the plasma pool a day (the textbook fractional catabolic rate is about 10 %).
-// - Synthesis: the patient's own, read at the start (the preset is a patient at rest): S = kC·Mp0. Disease lowers the albumin through the
-//   preset's own albumin (scenario.js albuminOfDisease), so it lowers S with it; nothing else sets it.
+// - Synthesis: the patient's own at the start (the preset is a patient at rest): S0 = kC·Mp0, and the liver's answer to the oncotic pressure
+//   around it: S = S0·synF, synF following clamp(1 + gS·(1 − c/c0), synMin, synMax) with a lag of tauSyn days, where c is the serum albumin and c0 the patient's own level (the
+//   disease's, scenario.js albuminOfDisease, or one set by hand). Hepatic albumin synthesis is regulated by the oncotic pressure of the hepatic
+//   interstitium: it rises when the plasma's falls (hypoalbuminemia, plasmapheresis, nephrotic syndrome: up to 2 to 3 times; Rothschild, Oratz &
+//   Schreiber, Hepatology 1988 8:385; Kaysen, Kidney Int 1987) and falls when albumin is given. Without it the synthesis was fixed in grams, so
+//   the grams a filling belly sequesters and the plasma the kidney expands both lowered the serum albumin with nothing to answer them: Budd-Chiari
+//   4.0 to 2.85 g/dL at 9 L, decompensated cirrhosis 2.25 to 1.88, and with the plasma's oncotic pressure the gut filtered more, thinner lymph,
+//   so the congested liver's ascites read 2.2 g/dL of protein, where its open sinusoids make it rich (> 2.5; thread "Raise ascitic protein in
+//   Budd-Chiari", 7 Dec 2026). The disease still sets the level: c0 is the cirrhotic liver's own low albumin.
 // - A tap removes its share of Ma; albumin given (an infusion, with a tap) adds grams to the plasma. A level set from outside (a slider) is booked
 //   as `set`: the pools are rescaled to it.
 // Globulin has no plasma pool in the engine (a function of the disease), so only its ascitic grams are kept (Mg), from the plasma's level.
-// Exchange, synthesis and catabolism are stepped implicitly (stable at a day's step, exact at the steady state); the peritoneum exactly.
+// Exchange and catabolism are stepped implicitly (stable at a day's step, exact at the steady state), synthesis at its lagged rate; the peritoneum exactly.
 // The constants are frozen; an engine's own (new Engine({ constants: { ALB } })) are read through e.K.ALB.
-export const ALB = Object.freeze({ kE: 1.2, ipShare: 0.4, kC: 2.5 / 27, min: 1.0, max: 5.0 });
+export const ALB = Object.freeze({ kE: 1.2, ipShare: 0.4, kC: 2.5 / 27, min: 1.0, max: 5.0, gS: 2, synMin: 0.25, synMax: 2.5, tauSyn: 5 });
 const VMAX = 18000;   // (mL: the most the belly holds, engine.js slowStep's clamp)
 const albOf = (e) => (e.K && e.K.ALB) || ALB;
 const kLOf = (C) => C.kE * C.ipShare / (1 - C.ipShare);
@@ -31,7 +38,7 @@ export function albuminStart(e, k) {
   const mg = V > 0 && e.slow.ascGlob != null ? V * e.slow.ascGlob / 100 : 0;
   const st = e.starling(), fin = Math.max(0, st.excess) * 1440 * st.prot.inAlb / 100;   // g/day into the belly
   const C = albOf(e), mi = Math.max(0, (C.kE * mp - fin) / kLOf(C));
-  k.alb = { mp, mi, ma, mg, syn: C.kC * mp, made: 0, cat: 0, lost: 0, given: 0, set: 0, m0: mp + mi + ma, at: e.params.albumin, reported: e.params.albumin };
+  k.alb = { mp, mi, ma, mg, syn: C.kC * mp, c0: e.params.albumin, vp0: vp, made: 0, cat: 0, lost: 0, given: 0, set: 0, m0: mp + mi + ma, at: e.params.albumin, reported: e.params.albumin };
 }
 
 /** The peritoneum's protein over dtMin minutes with the fluxes `st` (starling()): exact for a constant inflow and take-back. Returns g moved back. */
@@ -66,11 +73,18 @@ export function albuminStep(e, st, dtMin) {
     else { s.ascAlb = a.ma / V1 * 100; s.ascGlob = a.mg / V1 * 100; }
   }
   // Plasma and interstitium, implicit over the step: the escape, the lymph's return, synthesis and catabolism; the belly's in and out as rates.
-  const d = days, A11 = 1 + d * (C.kC + C.kE), A12 = -d * kL, A21 = -d * C.kE, A22 = 1 + d * kL;
-  const b1 = a.mp + d * a.syn + back, b2 = a.mi - finG, det = A11 * A22 - A12 * A21;
+  // (Synthesis answers the serum albumin's shortfall over tauSyn days, as the hepatocytes' transcription does: its share of the patient's own rate,
+  // synF, relaxes toward clamp(1 + gS·(1 − c/c0)). At once (gS 5, no lag) an infused dose's extra grams were half gone in 5 days, against about
+  // 19 for albumin's own half-life (independent review, 7 Dec 2026).)
+  const d = days, A12 = -d * kL, A21 = -d * C.kE, A22 = 1 + d * kL, b2 = a.mi - finG;
+  const vp = Math.max(1000, plasmaOf(e)), c = a.mp / vp * 100, c0 = a.c0 ?? e.params.albumin;
+  const want = Math.min(C.synMax ?? 1, Math.max(C.synMin ?? 1, 1 + (C.gS ?? 0) * (1 - c / c0)));
+  a.synF = want + ((a.synF ?? 1) - want) * Math.exp(-d / (C.tauSyn || 1e-9));
+  const syn = a.syn * a.synF;
+  const A11 = 1 + d * (C.kC + C.kE), b1 = a.mp + d * syn + back, det = A11 * A22 - A12 * A21;
   const mp1 = (b1 * A22 - A12 * b2) / det, mi1 = (A11 * b2 - A21 * b1) / det;
   const cat = d * C.kC * mp1;
-  a.mp = mp1; a.mi = mi1; a.made += d * a.syn; a.cat += cat;
+  a.mp = mp1; a.mi = mi1; a.made += d * syn; a.cat += cat;
   serum(e, a, dtMin < 60 ? 0.005 : 0);
 }
 
@@ -126,9 +140,13 @@ export function albuminLedger(k) {
 function sync(e, a) {
   const p = e.params;
   if (a.at == null || Math.abs(p.albumin - a.at) < 1e-12) return;
+  // (The page's copy of the albumin lags the engine's by under REPORT_DELTA (serum): handed back with the page's whole params, it is an echo, not a level
+  // set by hand. Read as one, every round-trip reset the patient's own level c0 a little lower, and weekly round-trips took the decompensated
+  // albumin 2.14 back to 1.88 (independent review, 7 Dec 2026).)
+  if (Math.abs(p.albumin - (a.reported ?? a.at)) < REPORT_DELTA || Math.abs(p.albumin - a.at) < REPORT_DELTA) { p.albumin = a.at; return; }
   const vp = Math.max(1000, plasmaOf(e)), want = p.albumin * vp / 100, f = a.mp > 0 ? want / a.mp : 1;
   const before = a.mp + a.mi;
-  a.mp = want; a.mi *= f; a.syn *= f;
+  a.mp = want; a.mi *= f; a.syn *= f; a.c0 = p.albumin;
   a.set += a.mp + a.mi - before;
   a.at = p.albumin;
   a.reported = p.albumin;

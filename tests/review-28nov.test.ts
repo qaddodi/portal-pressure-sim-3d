@@ -112,7 +112,7 @@ test('a case card\'s ascitic labs, platelets and stiffness are the model patient
 test('a case card that types an ascitic protein agrees with the words of its own notes: "protein-rich" is 2.5 g/dL or more (the list only goes down)', async () => {
   // (a re-record from the model can move a patient across a threshold the notes teach: 7 Dec, the Budd-Chiari patient's protein fell to 2.2 on the kidney and albumin
   //  re-pins while its notes still say "protein-rich". The fix is in the model, never a card typed by hand: this list holds the slides waiting on it.)
-  const WAITING = new Set(['sites:7']);
+  const WAITING = new Set<string>([]);
   const off: string[] = [];
   for (const id of SOURCE_IDS) {
     const { copied, deck } = await read(id);

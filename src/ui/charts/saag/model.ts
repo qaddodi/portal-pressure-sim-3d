@@ -77,38 +77,39 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   const placed = pts.map((p) => ({
     p, x: X(p.tp), y: Y(p.saag), w: Math.max(mt(labelOf(p), 'saag.pl'), p.modeled ? 0 : mt('not modeled', 'saag.pls')),
     rr: p.own ? rc : r, side: 'start' as 'start' | 'end', ly: 0 }));
-  for (const q of placed) q.side = q.x + q.rr + f * 0.35 + q.w <= W ? 'start' : 'end';
-  const lh = pl * 1.2 + pls * 1.2;
+  // (Each label takes the first place, nearest its own dot, where it stands on nothing: no other label, no dot, no zone word, inside the card. Before,
+  //  labels were pushed apart from each other and from one zone word only, so a long label ran across another cause's dot: "Budd–Chiari syndrome"
+  //  over the right heart failure dot, with that dot's own label pushed off it (capture, 7 Dec 2026). The candidates are its own side then the other,
+  //  at its dot's height, then a step up or down at a time; failing all, the one that covers least.)
+  const hOf = (q: (typeof placed)[number]) => (q.p.modeled ? pl * 1.05 : pl * 1.05 + pls * 1.2);
+  const boxOf = (q: (typeof placed)[number], side: 'start' | 'end', ly: number) => {
+    const tx = side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35;
+    const [x0, x1] = side === 'start' ? [tx, tx + q.w] : [tx - q.w, tx];
+    return { x0, x1, y0: ly - pl * 0.7, y1: ly - pl * 0.7 + hOf(q) };
+  };
+  type Box = { x0: number; x1: number; y0: number; y1: number };
+  const hit = (u: Box, v: Box) => Math.max(0, Math.min(u.x1, v.x1) - Math.max(u.x0, v.x0)) * Math.max(0, Math.min(u.y1, v.y1) - Math.max(u.y0, v.y0));
+  const pad = f * 0.15, walls: Box[] = [];
+  for (const [t, y] of [[ZONE_WORDS.portal, T + ql * 1.15], [ZONE_WORDS.none, T + ph - ql * 0.4]] as const) walls.push({ x0: L + f * 0.4, x1: L + f * 0.4 + mt(t, 'saag.ql'), y0: y - ql * 0.85, y1: y + ql * 0.25 });
+  const yLo = T + pl * 0.8, yHi = T + ph - pls * 0.4, step = pl * 0.55;
   placed.sort((a, b) => a.y - b.y);
-  placed.forEach((q, i) => {
-    q.ly = q.y;
-    for (let j = 0; j < i; j++) {
-      const o = placed[j]!;
-      if (o.side === q.side && Math.abs(o.ly - q.ly) < (q.p.modeled && o.p.modeled ? pl * 1.25 : lh) && Math.abs(o.x - q.x) < Math.max(o.w, q.w) + f * 3) q.ly = o.ly + (o.p.modeled ? pl * 1.25 : lh);
+  const taken: Box[] = [];
+  for (const q of placed) {
+    const own: 'start' | 'end' = q.x + q.rr + f * 0.35 + q.w <= W ? 'start' : 'end', other = own === 'start' ? 'end' : 'start';
+    const dotsElse = placed.filter((o) => o !== q).map((o) => ({ x0: o.x - o.rr - pad, x1: o.x + o.rr + pad, y0: o.y - o.rr - pad, y1: o.y + o.rr + pad }));
+    let best: { side: 'start' | 'end'; ly: number; cost: number } | null = null;
+    for (let k = 0; k <= 24 && !(best && best.cost === 0); k++) {
+      const dy = k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * step;
+      for (const side of [own, other]) {
+        const ly = Math.min(Math.max(q.y + dy, yLo), yHi), bx = boxOf(q, side, ly);
+        if (bx.x0 < 0 || bx.x1 > W) continue;
+        const cost = [...dotsElse, ...walls, ...taken].reduce((c, o) => c + hit(bx, o), 0);
+        if (!best || cost < best.cost) best = { side, ly, cost };
+        if (cost === 0) break;
+      }
     }
-    q.ly = Math.min(Math.max(q.ly, T + pl * 0.8), T + ph - pls * 0.4);
-  });
-  // (a label never stands on another label or on the zone's own word: "Peritoneal carcinomatosis / not modeled" ran into "No portal hypertension", and Heart failure sat on both, capture 4bf601dd, Ascites 9.
-  //  The labels are pushed apart a little at a time, up and down, each kept within a line or two of its own dot; the zone word is a wall.)
-  const zw = mt(ZONE_WORDS.none, 'saag.ql'), zx0 = L + f * 0.4, zx1 = zx0 + zw, zy1 = T + ph - ql * 0.4 + ql * 0.25, zy0 = zy1 - ql * 1.1;
-  const hOf = (q: (typeof placed)[number]) => (q.p.modeled ? pl * 1.05 : pl * 1.05 + pls * 1.2), topOf = (q: (typeof placed)[number]) => q.ly - pl * 0.7;
-  const xs = (q: (typeof placed)[number]): [number, number] => { const tx = q.side === 'start' ? q.x + q.rr + f * 0.35 : q.x - q.rr - f * 0.35; return q.side === 'start' ? [tx, tx + q.w] : [tx - q.w, tx]; };
-  const slack = lh * 1.5;
-  for (let pass = 0; pass < 8; pass++) {
-    let moved = false;
-    for (const q of placed) {
-      const [a, b] = xs(q);
-      if (b > zx0 && a < zx1 && topOf(q) < zy1 && topOf(q) + hOf(q) > zy0) { q.ly = Math.max(q.y - slack, zy0 - hOf(q) + pl * 0.7 - 1); moved = true; }
-    }
-    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
-      const u = placed[i]!, v = placed[j]!, [a, b] = xs(u), [c, d] = xs(v);
-      if (b <= c || d <= a) continue;
-      const need = (topOf(u) < topOf(v) ? topOf(u) + hOf(u) : topOf(v) + hOf(v)) - (topOf(u) < topOf(v) ? topOf(v) : topOf(u));
-      if (need <= 0) continue;
-      const up = topOf(u) < topOf(v) ? u : v, dn = up === u ? v : u;
-      up.ly = Math.max(up.y - slack, T + pl * 0.8, up.ly - need / 2); dn.ly = Math.min(dn.y + slack, dn.ly + need / 2); moved = true;
-    }
-    if (!moved) break;
+    q.side = best ? best.side : own; q.ly = best ? best.ly : Math.min(Math.max(q.y, yLo), yHi);
+    taken.push(boxOf(q, q.side, q.ly));
   }
   for (const q of placed) {
     dots.push({ cx: q.x, cy: q.y, r: q.p.modeled ? q.rr : q.rr - 0.75, look: !q.p.modeled ? 'saag.ptx' : q.p.own ? 'saag.pt.cur' : 'saag.pt' });

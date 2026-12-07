@@ -214,8 +214,9 @@ export const PRESETS = [
     summary: 'Decompensated cirrhosis at full severity with an 8 mm covered TIPS in place for good: the portal pressure falls and the ascites clears, with the hyperdynamic circulation and the low albumin left.',
     note: 'Severity 100% with an 8 mm covered TIPS: portal pressure down, ascites cleared, hyperdynamic circulation remains.' },
   // (Cirrhosis 0.84, not 0.95 (ENG-5, 15 Nov 2026): at 0.95 the PPG rested on the line it then had at 12. The PPG has no line there now (ruling Q11 A, 3 Dec 2026), and 0.84 keeps
-  // the portal flow reversed with the HVPG clear of its lines: test/steady-readings.mjs.)
-  { id: 'cirr-hepatofugal', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with reversed portal flow', apply: P({ cirrhosis: 0.84, apShunt: 1, albumin: 2.6, diuretics: true, spontaneous: { C6: true } }), days: 540,
+  // the portal flow reversed with the HVPG clear of its lines: test/steady-readings.mjs. 0.9 from 7 Dec 2026: with the kidney reading the sinusoid-to-cava
+  // gradient and the diuretics refit, the patient on diuretics is dry and its bedside HVPG read 12.0, on the bleeding line; 0.9 reads 12.5.)
+  { id: 'cirr-hepatofugal', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with reversed portal flow', apply: P({ cirrhosis: 0.9, apShunt: 1, albumin: 2.6, diuretics: true, spontaneous: { C6: true } }), days: 540,
     summary: 'Cirrhosis with raised sinusoidal resistance and arterioportal shunting: the portal vein reverses and drains the liver into collaterals.',
     note: 'Raised sinusoidal resistance plus arterioportal shunting. Portal flow reverses into collaterals.' },
   { id: 'gastric-varix', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with gastrorenal shunt', apply: P({ cirrhosis: 0.9, albumin: 3.0, diuretics: true, spontaneous: { C5: true }, isolatedGV: true }), days: 450,
