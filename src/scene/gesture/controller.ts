@@ -51,7 +51,14 @@ export interface GestureEnv {
   /** A talk: the screen is the slide's. The figure is held as `locked` holds it: a tap lands, a held finger asks for the menu, and no drag, pinch, wheel,
    *  trackpad, double tap or zoom key moves it (owner, 4 Dec). Absent: false. */
   guided?(): boolean;
+  /** The split orbit's pair of figures in a talk (owner, 7 Dec, mock D): while it answers, a one-finger or mouse drag on the figure turns the pair by hand although
+   *  the talk holds the figure (a tap, a held finger's menu, pinch, wheel and double tap stay as they were: held). `begin(x)` when the drag has moved past a tap,
+   *  `move(dx)` with its travel since the press, `end()` on lift. Absent or null: held as before. */
+  turnPair?(): PairTurn | null;
 }
+
+/** The hand's turn of the split orbit's pair (GestureEnv.turnPair). */
+export interface PairTurn { begin(x: number): void; move(dx: number): void; end(): void }
 
 export interface GestureHost {
   hand(): Readonly<View>;
@@ -110,7 +117,7 @@ export const isSystemEdge = (e: { pointerType: string; clientX: number; clientY:
 type Drag =
   // (`held`: the finger held still first, the hold that would turn the figure: lifted without moving it asks for the menu)
   // (`still`: the turn is held (a talk or a held camera): the drag only tells a tap from a move, it turns nothing)
-  | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean }
+  | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean; pair?: PairTurn }
   | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
   | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt; tilt?: { o0: number; p0: number }; mode?: 'zoom' | 'tilt' }
   | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown }
@@ -435,8 +442,13 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (!pt || !drag || drag.type === 'ignore') return;
     pt[0] = ev.clientX; pt[1] = ev.clientY;
     if (still()) {
-      // (nothing moves, but a touch that travelled is not a tap)
-      if (drag.type === 'rotate' && !drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > (drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE)) drag.moved = true;
+      // (nothing moves, but a touch that travelled is not a tap; with the split orbit's pair up, that travel turns the pair: PairTurn)
+      if (drag.type === 'rotate' && !drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > (drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE)) {
+        drag.moved = true;
+        const pair = pointers.size < 2 ? env.turnPair?.() ?? null : null;
+        if (pair) { drag.pair = pair; pair.begin(drag.x); }
+      }
+      if (drag.type === 'rotate' && drag.pair) drag.pair.move(ev.clientX - drag.x);
       return;
     }
     if (drag.type === 'dzoom') {
@@ -502,6 +514,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const flickable = d.moved && !(d.type === 'pan' && d.noFling) && tb >= 6 && dt >= 30 && env.now() - tr[tb]! < 50;
     if (d.type === 'rotate') {
       // a finger that held still and lifts without having moved asks for the menu (never a pick, and the figure stays exactly where it was)
+      if (d.pair) d.pair.end();
       if (!d.moved) { if (ev.type === 'pointerup') { if (d.held) host.context(ev.clientX, ev.clientY, true); else tap(ev); } return; }
       if (flickable && !d.still) orbitMomentum((-(tr[tb + 1]! - tr[1]!) / dt) * ORBIT_PER_PX);   // pixels per ms to radians per ms, the same sign as the drag
       return;

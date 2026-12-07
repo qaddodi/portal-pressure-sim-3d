@@ -7,6 +7,10 @@ export interface SplitSlide {
   label: string;
   /** the words over the left figure */
   against: string;
+  /** the plain line under the left figure's words (the owner's pick, 7 Dec: a name with one plain line under it); absent: the name alone */
+  againstNote?: string;
+  /** the plain line under the right figure's words */
+  labelNote?: string;
   /** an earlier slide of the same talk (its id) whose patient the left figure shows; absent: the healthy liver */
   with?: string;
 }
