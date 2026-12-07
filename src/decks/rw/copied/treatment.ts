@@ -229,7 +229,7 @@ const TREATMENT_DATA: CopiedDeck = {
   },
   {
    "id": "carv",
-   "question": "Which lever does carvedilol pull?",
+   "question": "How does carvedilol lower portal pressure?",
    "lens": "since",
    "since": "prop",
    "sinceLabel": "propranolol",
@@ -270,7 +270,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Carvedilol also lowers intrahepatic resistance",
    "line": "Carvedilol’s α1 blockade is thought to lower sinusoidal tone: the HVPG falls further, from {hvpg@target} to {hvpg}, and the blood pressure to {map}. Reduce or stop it if systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, or with HRS-AKI. A response is {fact:nsbb.response}.",
-   "notes": "Carvedilol {fact:carvedilol.dose-6p25-to-12p5-mgday}. Its α1 blockade relaxes activated, contractile hepatic stellate cells and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol and achieves a protective fall in about half of propranolol nonresponders. Baveno VIII recommends a nonselective beta-blocker, preferably carvedilol, in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation. In PREDESCI, 201 patients with compensated cirrhosis and CSPH took a beta-blocker (propranolol, or carvedilol by their response to propranolol) or placebo; decompensation or death occurred in 16% versus 27% (hazard ratio 0.51), driven mostly by less ascites. Monitor blood pressure, especially with ascites. Both levers move: portal inflow falls as well, as with propranolol. PREDESCI is Villanueva, Lancet 2019.",
+   "notes": "Carvedilol {fact:carvedilol.dose-6p25-to-12p5-mgday}. Its α1 blockade relaxes activated, contractile hepatic stellate cells and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol and achieves a protective fall in about half of propranolol nonresponders. Baveno VIII recommends a nonselective beta-blocker, preferably carvedilol, in compensated cirrhosis with clinically significant portal hypertension, to prevent decompensation. In PREDESCI, 201 patients with compensated cirrhosis and CSPH took a beta-blocker (propranolol, or carvedilol by their response to propranolol) or placebo; decompensation or death occurred in 16% versus 27% (hazard ratio 0.51), driven mostly by less ascites. Monitor blood pressure, especially with ascites. Portal inflow falls as well, as with propranolol, so carvedilol acts on both inflow and intrahepatic resistance. PREDESCI is Villanueva, Lancet 2019.",
    "ask": [
     "Why does carvedilol lower HVPG more than propranolol?",
     "Its α1 blockade also lowers intrahepatic vascular resistance."
@@ -500,7 +500,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "line": "Each ring is the patient before treatment, each dot on treatment. Drugs that reduce inflow move the dot left; a TIPS drops it to a lower resistance line.",
    "notes": "Portal pressure = flow × resistance (Ohm's law), so a patient is a point on a plane: portal flow across, the gradient up (the PPG, or the PSG once a stent is in), and every line from the origin is one resistance (the gradient divided by the flow, in mmHg per L/min). Propranolol, octreotide and terlipressin reduce inflow, so the dot moves left; the pressure falls less than the flow, so it ends on a steeper line. Carvedilol moves the dot furthest left and lowest of the drugs; because it lowers the inflow too, it also ends on a steeper line, so its α1 effect does not show as a lower line on this plane. The TIPS creates a portosystemic channel: the flow rises and the pressure falls, so the dot lands on a much lower line. The resistance on this plane is that of the whole portal circuit (gradient ÷ flow), not intrahepatic resistance alone. The numbers are the model's for this one patient, not trial results.",
    "ask": [
-    "Which treatments move the patient left on this plane, and which drop them to a lower line?",
+    "On this plane, which treatments lower the flow, and which lower the resistance of the whole circuit?",
     "The drugs move it left, carvedilol furthest, each onto a steeper line because inflow falls. A TIPS lowers the resistance of the whole circuit, so the dot drops to a much lower line."
    ]
   },
@@ -680,7 +680,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "line": "Each treatment given alone to the same patient: drugs lower the gradient modestly, TIPS bypasses the resistance. Where the resistance is presinusoidal, carvedilol adds little.",
    "notes": "Drugs reduce portal inflow (propranolol, octreotide, terlipressin) or intrahepatic resistance as well (carvedilol). Reduce or stop an NSBB when systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, or HRS-AKI develops. EVL eradicates varices but leaves portal pressure high. TIPS lowers the gradient most and resolves ascites, at the cost of hepatic portal perfusion and a risk of hepatic encephalopathy. In practice they are combined: an NSBB with EVL after a bleed; octreotide or terlipressin, EVL and, for high-risk patients, preemptive TIPS in acute variceal bleeding. In schistosomiasis the HVPG misleads, because the WHVP reflects the sinusoids, which the periportal fibrosis spares. The table has no varix column: a varix shrinks over weeks after the pressure falls, in patients and in the model, so a column read days after a drug would show the lag, not the drug. The MAP column shows the pressure to watch on a beta-blocker.",
    "ask": [
-    "Which treatment lowers the portal pressure gradient most, and what does it cost?",
+    "Which treatment lowers the portal pressure gradient most, and what is its downside?",
     "TIPS, at the cost of lower hepatic portal perfusion and a risk of hepatic encephalopathy."
    ]
   }

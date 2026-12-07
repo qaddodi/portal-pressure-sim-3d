@@ -282,7 +282,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Liver blood flow is {liver} of normal, and {shunt} of the blood bypasses the sinusoids. Only the meso-Rex bypass raises hepatic portal perfusion above baseline.",
    "notes": "Every other shunt lowers the gradient by diverting portal flow from the liver, a TIPS and a portocaval shunt most of all. The distal splenorenal shunt (DSRS) is selective: it decompresses the varices through the spleen and the left renal vein, while mesenteric venous blood still reaches the liver. A mesocaval shunt diverts mesenteric venous blood to the IVC, so the gradient falls furthest and the most portal blood bypasses the liver. In the meso-Rex bypass the same mesenteric blood enters the left portal vein instead. Immediately after the graft opens the model reads above normal hepatic flow, an overshoot of splanchnic flow through the graft; by 6 months it has settled to about normal. The buttons switch the child between the three operations, and the tiles compare with the child before any of them.",
    "ask": [
-    "What does every other shunt trade for a lower gradient?",
+    "What do all other shunts reduce, and the meso-Rex bypass does not?",
     "Hepatic portal perfusion. A meso-Rex bypass does not, because the blood enters the liver through the left portal vein."
    ]
   },
