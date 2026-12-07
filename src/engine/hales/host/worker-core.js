@@ -122,8 +122,10 @@ function whatIfFrom(snapIn, patch) {
   const copy = (p) => { const e = new Engine({ params: snap.params }); e.restore(snap); if (p) e.setParams(acceptParams(p, e.paramsTarget())); e.settle(); atBedside(e); return read(e); };
   return { base: copy(null), rx: copy(patch || {}) };
 }
+/** The key a loaded patient's snapshot is kept under: the preset, its days, the seed. The app's build bakes snapshots under it (createCore's `baked`). */
+export const keptKey = (id, days, seed) => `${id}|${days ?? ''}|${seed}`;
 function* loadPresetKept(e, kept, id, opts) {
-  const key = `${id}|${opts.days ?? ''}|${e.params.seed}`, k = kept.get(key);
+  const key = keptKey(id, opts.days, e.params.seed), k = kept.get(key);
   if (k) {
     e.restore(k.snap);   // (the snapshot carries the patient's references: Engine.snapshot)
     e.eventLog = []; e.newEvents = []; e.eventCount = 0;
@@ -150,7 +152,7 @@ function badReading(m) {
   for (const k of Object.keys(m)) { const v = m[k]; if (typeof v === 'number' && !Number.isFinite(v)) throw new Error(`The model produced a reading that is not a number (${k}).`); }
   if (m.varix && typeof m.varix.d === 'number' && !Number.isFinite(m.varix.d)) throw new Error('The model produced a reading that is not a number (varix).');
 }
-export function createCore(post) {
+export function createCore(post, { baked } = {}) {
   let eng = restingEngine();   // (a healthy patient at the bedside's rest: its readings hold still from the first frame, bedside-rest.js)
   let running = true;
   let speed = 1;
@@ -565,6 +567,10 @@ export function createCore(post) {
         // (16 Nov 2026, style play-test: "loading a patient freezes the sim clock for 5-8 s" on a slow laptop. The settle and the years of disease are the
         // cost, about 1.3 s a load of Decompensated on a fast machine; a patient loaded before comes back from its kept snapshot, as a deck's chain has it,
         // so picking the same patient again, or one a slide or a "work backward" fit loaded already, is not paid for twice.)
+        // (A patient the app's build loaded already (`baked`, made on the same kind of engine as this one, restingEngine): its first load here is a restore, as a repeat load is.
+        // Only this live load reads them: a deck's chain starts every slide on a fresh Engine and keeps its own numbers.)
+        { const key = keptKey(id, days != null ? days + (PRESETS.find((p) => p.id === id)?.days || 0) : undefined, eng.params.seed), b = baked?.get(key);
+          if (b && !keptPresets.has(key)) { if (keptPresets.size >= KEPT_MAX) keptPresets.delete(keptPresets.keys().next().value); keptPresets.set(key, { snap: b }); } }
         yield* loadPresetKept(eng, keptPresets, id, days != null ? { days: days + (PRESETS.find((p) => p.id === id)?.days || 0) } : {});
         // The other patients open at their bedside rest too (play-test A1, 16 Nov 2026): the settle that made them runs without the breath and the pulse, and the
         // beating model's means sit a little off it (HVPG 0.1 to 0.6 mmHg, MAP about 1), so a patient picked drifted for 8 to 10 s (Decompensated 16.7, then 16.0).

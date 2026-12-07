@@ -28,7 +28,7 @@ const bakeNow = (script) => new Promise((done) => { const c = spawn(process.exec
 const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
 const chartArgs = onMain ? [] : ['--budget', String(BAKE_BUDGET_S)];
-const [weldCode, skinCode, organCode, chartCode, tauCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs'].map(bakeNow),
+const [weldCode, skinCode, organCode, chartCode, tauCode, patientsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-lobule-tau.mjs', 'bake-patients.mjs'].map(bakeNow),
   capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
@@ -47,6 +47,11 @@ const tauFile = fileURLToPath(new URL('../public/lobule/collagen-tau.bin', impor
 const tauSig = tauCode === 0 && existsSync(tauFile) && existsSync(`${tauFile}.sig`) ? readFileSync(`${tauFile}.sig`, 'utf8').trim() : '';
 if (!tauSig) { console.warn('warning: the Lobule collagen times were not baked; the plate worker will work them out'); failed.push('collagen times bake'); }
 
+// (the menu's patients, scripts/bake-patients.mjs: the address carries the bake's signature, as the collagen times' does; no file, no signature, and the worker loads a patient the slow way, seconds for a cirrhotic one)
+const patientsFile = fileURLToPath(new URL('../public/patients/baked.json', import.meta.url));
+const patientsSig = patientsCode === 0 && existsSync(patientsFile) && existsSync(`${patientsFile}.sig`) ? readFileSync(`${patientsFile}.sig`, 'utf8').trim() : '';
+if (!patientsSig) { console.warn('warning: the patients were not baked; picking a cirrhotic patient will take seconds'); failed.push('patients bake'); }
+
 // The two fast checks (about 5 s, in this one deploy job: no new workflow): the typecheck and the project's lint. A preview still ships (fast previews), but the result is stamped on the
 // build log and in build-info.txt (scripts/preview-live.mjs reads it); never on the pill, which beta testers see. On main any failure fails the build.
 const typeErrors = tsc.status === 0 ? 0 : ((tsc.stdout ?? '').match(/error TS\d+/g) ?? []).length || 1;
@@ -58,7 +63,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (P-01): main ships only a commit whose full-suite result is on record and green (scripts/release-gate.mjs; `npm run release:check` writes it).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship without a green full-suite record: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_LOBULE_TAU: tauSig } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_LOBULE_TAU: tauSig, VITE_PATIENTS: patientsSig } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // The rules that style something this app never makes are taken out of the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned the same way when it was retired from the 2D copy, so this finds only what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
 if (!process.env.PPS_NO_CSS_PRUNE) { const cp = spawnSync(process.execPath, [fileURLToPath(new URL('./css-unused.mjs', import.meta.url)), '--write'], { cwd: root, stdio: 'inherit' }); if (cp.status !== 0) { console.warn('warning: the stylesheet was not pruned; it ships whole'); failed.push('css prune'); if (onMain) { console.error('main does not ship with an unpruned stylesheet'); process.exit(1); } } }
