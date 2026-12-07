@@ -6,8 +6,7 @@ import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.t
 import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { clock } from '../../clock/frame.ts';
-import { edgeIndex, liveFp, tenthsKey } from '../../decks/hp/figure-engine.ts';
-import { onFrame } from '../../engine/index.ts';
+import { edgeIndex, liveFp, tenthsKey, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
 import { useUi } from '../ui-store.ts';
 import { viewAt } from './presenter-machine.ts';
@@ -121,7 +120,7 @@ export function linkFigure(): () => void {
   sync();
   // While the slide's cards follow the live model (slide-live.ts) the callout, the figure's cards and the lobule's names do too, so the words, the tiles and the figure print one number
   // (7 Dec: WHVP 17.8 on the tile, 18.2 on the callout). Set again only when a number they can print moves; when it ends the slide's own numbers come back.
-  const offLive = onFrame(() => {
+  const offLive = engineFrames.on(() => {
     const live = useSlidePin.getState().live;
     if (!live || live !== lastSlide || !lastPlan || !lastReads) {
       setLiveReads(false);

@@ -144,11 +144,17 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
       // (a value also keeps off the lines: "3.0 L" stood on the HVPG line's last stretch, Precipitants 3, capture 6ec6d323; where no row is clear of them the rows above are used as before)
       const rows = [t.y, t.y + 1.15 * f, t.y - 1.15 * f, t.y + 2.3 * f, t.y - 2.3 * f, t.y + 3.45 * f, t.y - 3.45 * f].filter((c) => c <= floorY && c - 0.85 * f > top);
       const clearOf = (tt: Extract<Shape, { k: 'text' }>, c: number) => !drawn.some((pts) => pathHitsBox(pts, box(tt, c), 0.2 * f));
-      const y = rows.find((c) => free(c) && clearOf(t, c));
+      // (where no row is clear of both lines, a row clear of the OTHER line is next: its own line may run under it, the halo breaks it, as the first values do. "21.0 kPa" kept its
+      // place on the HVPG line's end, Cause treated alcohol, iPhone, 7 Dec: the only rows clear of both were off the plot, and the fallback took the struck row)
+      const clearOfOther = (tt: Extract<Shape, { k: 'text' }>, c: number) => !pathHitsBox(drawn[1 - n] ?? [], box(tt, c), 0.2 * f);
+      const y0 = rows.find((c) => free(c) && clearOf(t, c));
       // (no row at its own place is clear of the lines: the value slides along a row into the plot, nearest first, as far as its own width, and its leader says whose it is (below). "2.5 L"
       // stood struck
       //  through by the HVPG line at the ascites line's end, Tipping 3 on the iPhone, capture 94f3447 item 14: every row at the head crossed one line or the other)
-      const slid = y === undefined ? slideClear(t, rows, (tt, c) => !plan.starts.some(({ box: q }) => hit(box(tt, c), q)) && !hit(box(tt, c), box(other, other.y)) && clearOf(tt, c), w, f) : null;
+      const okAt = (tt: Extract<Shape, { k: 'text' }>, c: number) => !plan.starts.some(({ box: q }) => hit(box(tt, c), q)) && !hit(box(tt, c), box(other, other.y));
+      const slid0 = y0 === undefined ? slideClear(t, rows, (tt, c) => okAt(tt, c) && clearOf(tt, c), w, f) : null;
+      const y = y0 ?? (slid0 ? undefined : rows.find((c) => free(c) && clearOfOther(t, c)));
+      const slid = slid0 ?? (y === undefined ? slideClear(t, rows, (tt, c) => okAt(tt, c) && clearOfOther(tt, c), w, f) : null);
       if (slid) shapes[k] = slid;
       else if ((y ?? rows.find(free)) !== undefined && (y ?? rows.find(free)) !== t.y) shapes[k] = { ...t, y: (y ?? rows.find(free))! };
       else if (y === undefined && rows.find(free) === undefined && t.anchor !== 'end') {
