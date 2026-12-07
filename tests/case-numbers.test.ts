@@ -13,6 +13,7 @@ import { dayRate } from '../src/ui/case/rate.ts';
 import { abView } from '../src/ui/tests/abdomen/model.ts';
 import { calmedDays } from '../src/engine/hales/portal/trail-calm.js';
 import { valueAt } from '../src/ui/bigtime/record.ts';
+import { stepped } from '../src/ui/timeline/story-view.ts';
 
 const host = (): TimelineHost => ({
   snapshot: async () => ({ t: 0, day: 0, params: {} }), restore: (_s: Snap) => undefined,
@@ -38,8 +39,11 @@ test('every stop of every course says the baked day\'s numbers, whatever the liv
       const nums = m.type === 'key' ? m.nums : null;
       if (nums && nums.mode === 'change') return;   // (a change's after-number is read some days later in the same calmed course series, below)
       // (the day's readings, worked here from the baked days alone: the calmed series' value at the day, to one decimal)
+      // (a change the course made starts a new piece of the calmed line on its day, as the story's own series do (story-view stepped): a stop on that
+      // day reads the patient after it. Read unstepped, the pregnancy stop on Day 30 sat 14.84 against the page's 14.9, one rounding apart.)
+      const changeDays = new Set(tl.entries().filter((e) => e.kind === 'change' && e.step).map((e) => e.day));
       for (const row of nums ? nums.rows : []) {
-        const c = calmedDays(b.days as never, row.k === 'ppg' ? 'ppg' : row.k);
+        const c = calmedDays(stepped(b.days as never, changeDays) as never, row.k === 'ppg' ? 'ppg' : row.k);
         const want = +(valueAt({ x: c.x, y: c.mid }, s.day)! * 1).toFixed(READ[row.k]?.[1] ?? 1);
         assert.equal(row.b, want, `${h.id} Day ${s.day}: ${row.name} is the baked day's ${want}`);
         checked++;

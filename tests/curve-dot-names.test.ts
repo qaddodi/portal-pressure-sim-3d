@@ -29,7 +29,10 @@ const KEY_STILL: Record<string, number[]> = {
   // (7 Dec, engine c346474, the kidney reading the sinusoid-to-cava gradient: cause-treated names its dots at 300 and 350 again and is off it altogether; recompensation's
   //  dots moved back into the crowd it was in until this morning, at 300, 350 and 370 in the light look, so it carries numbers and a key there (Mohammad's
   //  4 Dec pick); ten-years' dots also crowd at 532 and 790. Fourteen widths, against nine: from the engine's numbers, not the placement.)
-  'ten-years/relation': [300, 350, 370, 532, 790],
+  // (7 Dec, engine 948064a, propranolol without a renal arm and the decompensated patient's albumin settled at 2.5: the dots moved again; ten-years names its
+  //  dots at 532 and is off it there, and cause-treated's crowd at 300 in the light look, so it carries numbers and a key there (Mohammad's 4 Dec pick).)
+  'ten-years/relation': [300, 350, 370, 790],
+  'cause-treated/relation': [300],
   'recompensation/relation': [300, 350, 370],
   'next-bleed/relation': [300, 350, 370, 532],
   'outflow/relation': [300],

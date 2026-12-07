@@ -47,7 +47,7 @@ export const momentKey = (m: Moment): string => `${m.type}:${m.ids[0] ?? Math.ro
 /** The day record with a new piece started at every step a course made. The record starts one only for a treatment or a procedure (the engine's treatmentKey: drugs, stents, shunts), so a step it
  *  does not know (a tricuspid repair, an angioplasty) was smoothed across, and its "before → after" read a drop of 0.9 where the model dropped 3. A course's step is a step on its day (a
  *  learner's slider is not: it is continuous, and the trend follows it). */
-function stepped(days: readonly DayIn[], changeDays: ReadonlySet<number>): readonly DayIn[] {
+export function stepped(days: readonly DayIn[], changeDays: ReadonlySet<number>): readonly DayIn[] {
   const has = new Set(days.filter((d) => d.start).map((d) => d.day)), seen = new Set<number>();
   return days.map((d, k) => {
     const first = !seen.has(d.day);

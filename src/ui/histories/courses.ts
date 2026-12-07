@@ -54,10 +54,10 @@ export const COURSES: readonly Course[] = [
     id: 'hist-bleed', name: 'Cirrhosis, first bleed', group: 'After a bleed', where: 'Varices and banding',
     chapters: [{ label: 'Before treatment' }, { at: 'carvedilol', label: 'On carvedilol' }, { at: 'bleed', label: 'The bleed' }, { at: 'tips', label: 'After the TIPS' }],
     preset: 'cirr-comp', days: 120, init: { nsbbGain: 0.45 },
-    // (The ramp ends at 0.70, an HVPG near 13 at the bleed: a compensated patient with CSPH who bleeds. Ended at 0.86 (HVPG 16) with no diuretic, the
+    // (The ramp runs 0.5 to 0.70: CSPH by Day 13, before the carvedilol, and an HVPG near 13 at the bleed, a compensated patient who bleeds. Ended at 0.86 (HVPG 16) with no diuretic, the
     // engine's kidney retains past its threshold (a sinusoid-to-cava gradient of 13) and the patient filled 7.4 L of ascites with the right atrium at 16
     // before the TIPS, 22 after: a decompensated patient the story does not tell. Mohammad's card, 7 Dec 2026: start both courses lower.)
-    ramps: [{ key: 'cirrhosis', from: 0, to: 55, a: 0.4, b: 0.70 }],
+    ramps: [{ key: 'cirrhosis', from: 0, to: 55, a: 0.5, b: 0.70 }],
     quiet: ['cirrhosis', 'albumin'],
     steps: [
       { day: 20, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Started once the portal hypertension was clinically significant.' },
@@ -233,10 +233,10 @@ export const COURSES: readonly Course[] = [
     id: 'hist-hcv', name: 'Hepatitis C cured, pressure persists', short: 'HCV cured, PH persists', group: 'Cause removed', where: 'After the cause is treated',
     chapters: [{ label: 'Before treatment' }, { at: 'carvedilol', label: 'On carvedilol' }, { at: 'daa', label: 'Antiviral treatment' }, { at: 'svr', label: 'Cured, the pressure persists' }],
     // (a compensated patient whose liver still makes a normal albumin, 4.0 by hand as the clinic's bloods read and as the course was written. The scar
-    // starts at 0.65, an HVPG near 13: at 0.7 (HVPG 14.6) the engine's kidney retains past its threshold (a sinusoid-to-cava gradient of 13) and the
+    // starts at 0.62, an HVPG of 12.0 (the pregnancy course starts at 0.65, 12.9): at 0.7 (HVPG 14.6) the engine's kidney retains past its threshold (a sinusoid-to-cava gradient of 13) and the
     // patient grew 4 L of ascites by Day 50. Groszmann 2004: ascites usually forms above a gradient of 12. Mohammad's card, 7 Dec 2026: start lower.)
-    preset: 'csph', days: 600, init: { cirrhosis: 0.65, nsbbGain: 0.5, albumin: 4 },
-    ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.65, b: 0.62 }],
+    preset: 'csph', days: 600, init: { cirrhosis: 0.62, nsbbGain: 0.5, albumin: 4 },
+    ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.62, b: 0.61 }],
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
       { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } },

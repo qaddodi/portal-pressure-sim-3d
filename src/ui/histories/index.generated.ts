@@ -21,8 +21,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a preemptive TIPS on Day 73.",
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
-   13.7, 13.9, 14.2, 14.6, 15, 15.4, 15.9, 15.6, 15.9, 16.4, 16.8, 17.3, 17.8, 18.3, 18.8, 19.3,
-   19.9, 20.5, 21.4, 22.5, 22.9, 23.1, 23.2, 23.3, 21.7, 23.2, 16.8, 16.1, 15.3, 14.9, 14.7, 14.6,
+   13.7, 16.1, 16.5, 16.9, 17.3, 17.7, 18, 17.4, 17.7, 18.1, 18.4, 18.8, 19.1, 19.5, 19.8, 20.2,
+   20.5, 21, 21.7, 22.4, 22.6, 22.7, 22.8, 22.8, 21.3, 22.7, 16.3, 15.5, 14.9, 14.7, 14.6, 14.5,
    14.6, 14.6, 14.6, 14.7, 14.7, 14.8, 14.8, 14.8, 14.9, 14.9, 14.9
   ],
   "days": 120,
@@ -78,13 +78,13 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "key": "cirrhosis",
      "from": 0,
      "to": 55,
-     "a": 0.4,
+     "a": 0.5,
      "b": 0.7
     }
    ],
    "stops": [
     {
-     "day": 37,
+     "day": 13,
      "look": [
       {
        "tool": "hvpg",
@@ -730,11 +730,11 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 20,
   "state": [
    {
-    "text": "HVPG 10.5 · high",
+    "text": "HVPG 10.3 · high",
     "tone": "danger"
    },
    {
-    "text": "PPG 12.3"
+    "text": "PPG 12.0"
    },
    {
     "text": "on carvedilol"
@@ -743,12 +743,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated hepatitis C cirrhosis with clinically significant portal hypertension, on carvedilol from Day 14. Cured by Day 228. The gradient eases but stays over 10, so the carvedilol goes on.",
   "path": "Carvedilol, a cure, the pressure stays",
   "pv": [
-   20.7, 21.1, 20.2, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.7,
-   19.7, 19.7, 19.7, 19.6, 19.6, 19.6, 19.6, 19.5, 19.5, 19.5, 19.5, 19.4, 19.4, 19.4, 19.3, 19.3,
-   19.3, 19.3, 19.3, 19.3, 19.3, 19.3, 19.3, 19.3, 19.3, 19.3
+   20, 18.7, 19.1, 19, 19, 19, 19, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.2,
+   19.1, 19.2, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19.1, 19, 19,
+   19, 19, 19, 19, 19, 19, 19, 19, 19, 19
   ],
   "days": 600,
-  "max": 24,
+  "max": 20,
   "marks": [
    {
     "day": 14,
@@ -790,8 +790,8 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "key": "cirrhosis",
      "from": 90,
      "to": 480,
-     "a": 0.65,
-     "b": 0.62
+     "a": 0.62,
+     "b": 0.61
     }
    ],
    "stops": [
