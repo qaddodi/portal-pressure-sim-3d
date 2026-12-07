@@ -80,6 +80,10 @@ export function albuminStep(e, st, dtMin) {
   const vp = Math.max(1000, plasmaOf(e)), c = a.mp / vp * 100, c0 = a.c0 ?? e.params.albumin;
   const want = Math.min(C.synMax ?? 1, Math.max(C.synMin ?? 1, 1 + (C.gS ?? 0) * (1 - c / c0)));
   a.synF = want + ((a.synF ?? 1) - want) * Math.exp(-d / (C.tauSyn || 1e-9));
+  // (The patient's own rate is what holds their own level c0 in today's plasma, kC·c0·Vp. Scaled to the first day's plasma, the years of disease
+  // that expand it (the kidney: about a fifth in decompensated cirrhosis) diluted the serum albumin below the patient's own, 2.25 to 2.11; audit,
+  // 7 Dec 2026, and Mohammad's card: the decompensated patient settles at 2.5 g/dL.)
+  a.syn = C.kC * c0 * vp / 100;
   const syn = a.syn * a.synF;
   const A11 = 1 + d * (C.kC + C.kE), b1 = a.mp + d * syn + back, det = A11 * A22 - A12 * A21;
   const mp1 = (b1 * A22 - A12 * b2) / det, mi1 = (A11 * b2 - A21 * b1) / det;

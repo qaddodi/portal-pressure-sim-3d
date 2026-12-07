@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "d228c19a4a974b2e33552a5a139c6051dc289431",
+ "engine": "981217e4913e6f1a3a464a8468ae3ce703296ef1",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -125,16 +125,16 @@
    "pvVel": 22.5
   },
   "cirr-decomp": {
-   "pv": 25.4,
-   "whvp": 24.8,
-   "fhvp": 8.5,
+   "pv": 26.3,
+   "whvp": 25.6,
+   "fhvp": 9.3,
    "hvpg": 16.3,
-   "ppg": 17.3,
-   "ra": 6.1,
-   "ivc": 8.1,
-   "map": 82.9,
-   "lsm": 41,
-   "pvVel": 15.5
+   "ppg": 17.4,
+   "ra": 6.8,
+   "ivc": 8.9,
+   "map": 84.5,
+   "lsm": 42.5,
+   "pvVel": 16.2
   },
   "cirr-decomp-tips": {
    "pv": 18,
@@ -149,28 +149,28 @@
    "pvVel": 35.8
   },
   "cirr-hepatofugal": {
-   "pv": 21.5,
-   "whvp": 21.8,
-   "fhvp": 8.9,
+   "pv": 21.7,
+   "whvp": 21.9,
+   "fhvp": 9,
    "hvpg": 12.9,
    "ppg": 12.9,
-   "ra": 6.3,
-   "ivc": 8.6,
-   "map": 85.4,
-   "lsm": 44.8,
-   "pvVel": -12.7
+   "ra": 6.4,
+   "ivc": 8.8,
+   "map": 85.7,
+   "lsm": 45,
+   "pvVel": -12.8
   },
   "gastric-varix": {
-   "pv": 27.6,
-   "whvp": 27.2,
-   "fhvp": 9.9,
+   "pv": 28.2,
+   "whvp": 27.7,
+   "fhvp": 10.4,
    "hvpg": 17.3,
-   "ppg": 18,
-   "ra": 7.3,
-   "ivc": 9.6,
-   "map": 84.6,
-   "lsm": 46.8,
-   "pvVel": 15.3
+   "ppg": 18.1,
+   "ra": 7.8,
+   "ivc": 10.1,
+   "map": 85.5,
+   "lsm": 47.8,
+   "pvVel": 15.5
   },
   "pregnancy": {
    "pv": 21.6,
@@ -185,28 +185,28 @@
    "pvVel": 30.3
   },
   "sos": {
-   "pv": 18.4,
-   "whvp": 17.6,
+   "pv": 18.3,
+   "whvp": 17.5,
    "fhvp": 6.4,
-   "hvpg": 11.2,
-   "ppg": 12.5,
+   "hvpg": 11.1,
+   "ppg": 12.4,
    "ra": 4,
    "ivc": 5.9,
    "map": 88.5,
-   "lsm": 23,
-   "pvVel": 23.3
+   "lsm": 22.8,
+   "pvVel": 23.5
   },
   "budd-chiari": {
    "pv": 23.4,
-   "whvp": 22.9,
+   "whvp": 23,
    "fhvp": 22.4,
-   "hvpg": 0.5,
+   "hvpg": 0.6,
    "ppg": 17,
    "ra": 3.4,
    "ivc": 6.4,
-   "map": 74.1,
-   "lsm": 34.8,
-   "pvVel": 9.7
+   "map": 74.3,
+   "lsm": 34.9,
+   "pvVel": 9.8
   },
   "ivc-web": {
    "pv": 18.1,
@@ -242,7 +242,7 @@
    "ivc": 17.2,
    "map": 88.2,
    "lsm": 25.4,
-   "pvVel": 18.2
+   "pvVel": 18.1
   },
   "csph-carvedilol": {
    "pv": 17.7,

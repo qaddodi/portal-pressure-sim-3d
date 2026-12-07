@@ -791,7 +791,7 @@ export class Engine {
 
   // ───────────────────────── derived params ─────────────────────────
   drugEffects() {
-    const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1, b1: 0 };
+    const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1, b1: 0, renin: 0 };
     for (const [k, on] of Object.entries(this.params.drugs)) {
       if (!on || !this.K.DRUGS[k]) continue;
       const d0 = this.K.DRUGS[k], g = (k === 'propranolol' || k === 'carvedilol') ? Math.min(this.params.nsbbGain ?? 1, d0.gainMax ?? Infinity) : 1;
@@ -806,6 +806,8 @@ export class Engine {
       // (A drug that fades while it is still given (DRUGS[k].fade): every step it takes away from 1 is scaled by the share of its effect left, drugShare.)
       const f = this.drugShare(k), d = f === 1 ? d1 : fadeDrug(d1, f);
       e.b1 = Math.max(e.b1, (d1.b1 ?? 0) * f);
+      // The kidney's share of the blockade (kidney.js kidneyTerms): a drug's own `renin`, else its beta-1 share.
+      e.renin = Math.max(e.renin, (d1.renin ?? d1.b1 ?? 0) * f);
       e.hr *= d.hr; e.contr *= d.contr; e.spl *= d.spl; e.sys *= d.sys; e.sin *= d.sin; e.baroHr = Math.min(e.baroHr, d.baroHr); e.baroSlow = Math.min(e.baroSlow, d.baroSlow ?? 1); e.baroContr = Math.min(e.baroContr, d.baroContr ?? 1);
     }
     return e;

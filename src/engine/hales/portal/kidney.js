@@ -105,7 +105,10 @@ export function kidneyTerms(e, k = e.slow.kid) {
   // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 13: past
   // the CSPH patient's (12.4) and level with the pregnant patient's (13.0, dry at 60 days), then kS per mmHg up to nS. Under the threshold the old slope (kS0) still holds.)
   const sDrive = (KID.kS0 ?? 0) * S + Math.min(KID.nS ?? Infinity, (KID.kS ?? 0) * Math.max(0, S - (KID.sThr ?? 0)));
-  const h = pressure - KID.kH * H - sDrive + KID.betaRenin * beta1;
+  // A beta-blocker's renal share (DRUGS[k].renin, else its beta-1 share): propranolol 0, since Bañares 2002 (Table 3) saw its urinary sodium,
+  // plasma volume, GFR and renin unchanged at 11 weeks (Mohammad's card, 7 Dec 2026); carvedilol keeps its beta-1 share.
+  const renal = e._drug?.renin ?? beta1;
+  const h = pressure - KID.kH * H - sDrive + KID.betaRenin * renal;
   const b = -KID.kB * (1 - beta1) * ((e.baroMap ?? e.baro) - 1);
   // The natriuretic response to stretch is limited in congestive failure.
   const a = Math.tanh((e.raFill() - r.ra) / KID.sA);

@@ -134,7 +134,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "pvFlow"
    ],
    "delta": "ref",
-   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 63K.",
+   "vignette": "A 52-year-old man with hepatitis C cirrhosis has small esophageal varices on EGD, mild ascites and platelets of 65K.",
    "caseQ": "Same HVPG. Will his portal flow match?",
    "kicker": "Portal flow",
    "site": "sin",
