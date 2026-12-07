@@ -149,6 +149,8 @@ function markAlbumin(patch) { return isObj(patch) && Object.hasOwn(patch, 'album
 export function followAlbumin(q, prev, given = 0) {
   if (!q || q.albuminSet === true) return q;
   if (prev && Number.isFinite(prev.albumin) && q.albumin !== prev.albumin) { q.albuminSet = true; return q; }
+  // (The disease unchanged: the albumin stays the patient's own level now, which the engine's pools move (given, wearing off), not the disease's formula.)
+  if (prev && q.cirrhosis === prev.cirrhosis && Number.isFinite(prev.albumin)) { q.albumin = prev.albumin; return q; }
   q.albumin = Math.min(5, Math.max(1.5, albuminOfDisease(q.cirrhosis) + (given || 0)));
   return q;
 }
