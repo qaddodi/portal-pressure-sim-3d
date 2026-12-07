@@ -504,7 +504,7 @@ const ASCITES_DATA: CopiedDeck = {
    "id": "lvp",
    "action": {
     "kind": "paracentesis",
-    "mL": 18000
+    "mL": 6500
    },
    "params": {
     "albumin": 2.74
@@ -525,7 +525,7 @@ const ASCITES_DATA: CopiedDeck = {
    "delta": "tense",
    "kicker": "Large-volume paracentesis",
    "title": "Give albumin with a paracentesis of {fact:albumin.gt-5-l}",
-   "line": "LVP drains the whole {asc@tense}, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
+   "line": "LVP drains the whole 6 L, and the portal pressure falls slightly. When {fact:volume.gt-5-l} is removed, give {fact:albumin.lvp.dose|pill} of albumin per liter of ascites removed.",
    "notes": "In the model, albumin raises the serum albumin and the plasma oncotic pressure, and the ascites reaccumulates more slowly on \"Ascites returns in two weeks\". The model shows only the albumin: the serum albumin tile rises from 2.4 g/dL. It has no renin, serum sodium or renal function, which is where post-paracentesis circulatory dysfunction shows, and in patients the heart rate and blood pressure barely change, so there is no button to compare with and without albumin. The 20% albumin is given during or after the procedure; it prevents post-paracentesis circulatory dysfunction better than saline or synthetic colloids. For {fact:volume.lt-5-l}, albumin is optional. LVP is safe in a single session of a few hours. The slight fall in portal pressure comes from the lower IAP, and the variceal pressure falls with it. After removal of {fact:volume.gt-5-l}, splanchnic vasodilation worsens and the effective arterial blood volume falls over the following days: post-paracentesis circulatory dysfunction, with a rise in plasma renin, hyponatremia, AKI and faster reaccumulation of ascites.",
    "ask": [
     "Why give albumin rather than saline after this paracentesis, and how much?",
@@ -814,7 +814,7 @@ const ASCITES_DATA: CopiedDeck = {
      },
      "action": {
       "kind": "paracentesis",
-      "mL": 18000
+      "mL": 6500
      }
     },
     "wait": 14,

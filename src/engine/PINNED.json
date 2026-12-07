@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "c3464745f711b83c9e6ecbdb37c0076baf4fb5ef"
+    "commit": "2e3eaf1add3206ee367f92011e7b98864cdd8ccd"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -11,7 +11,7 @@
     "hales/core/physiology.js": "6a6d4f1c6f4315385b590ecad2d6cebdf518bcbc31258b051ced46ba65b2d516",
     "hales/host/protocol.d.ts": "fc69f108c6225885d88b1105bc241113e4340aa0852e50b43f8707eab9f6d9ab",
     "hales/host/worker-core.d.ts": "ba5a17f4fce05926bf45d95649ab6a22cc580506387283833df38a6e6023bb94",
-    "hales/host/worker-core.js": "5eb3216636e29f969da07d36d87fdecb54206cd3d698c471c455d6b606c2615c",
+    "hales/host/worker-core.js": "32a654ba57378574d44e8934300faf6595d342a17dd0a8e8e6e3bf7b1c5ef05c",
     "hales/portal/albumin.js": "faf03e7b99d0966dbe40b262ab7e7b45d83ecf86b73d61cc77f725294a054d40",
     "hales/portal/ascites-cuts.js": "2c6d4c43ba48e1ccfdb98891bab2bbeff647b9e4cf8ff01996b82f458e0f9d4e",
     "hales/portal/bedside-mean.js": "cb58c2dca1688dc952e885df98d3b6347e44e401c4dbf31a3e804e90b6a3163e",

@@ -13,7 +13,7 @@ interface Case { name: string; preset: string; edit: Record<string, unknown> | n
 const fx = JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { cases: Case[] };
 const paramsOf = (c: Case) => { const base = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === c.preset)!.apply(defaultParams()); return c.edit ? deepMerge(base, c.edit) : base; };
 
-type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean };
+type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number };
 type Expect = Pick<Case, 'changes' | 'count'>;
 /** 2D's own word for diuretics and where its list puts them (after the procedures and the patient's numbers, before anticoagulation and the collateral notes). */
 const DIURETICS = fx.cases.find((c) => c.name === 'edit:diuretics_anticoag')!.changes.find((x) => x.key === 'diuretics')!;
@@ -27,6 +27,8 @@ const withDiuretics = (c: Case): Expect => {
 const fibPost = (c: Case) => Number(/×([\d.]+)$/.exec(c.changes.find((x) => x.key === 'fib:post')!.label)![1]);
 /** A move the engine made from the 2D app's presets: departs reads the engine's preset against 2D's answer, expect is 2D's answer with the move laid on. */
 interface Move { why: string; departs: (c: Case, p: Engine) => boolean; expect: (c: Case, p: Engine) => Expect }
+/** 2D's own words for the scar, from the engine's own preset. */
+const scarLabel = (p: Engine) => `Cirrhosis ${Math.round((p.cirrhosis ?? 0) * 100)}%`;
 /** Presets the engine moved on from by hand-set values (each entry fails the day its preset no longer departs). */
 const MOVED: Record<string, Move> = {
   // engine review M8 (3 Dec) and the re-anchors since (1f9d207, 1b14727, 524bb5c): the central-vein resistance is the engine's, not 2D's
@@ -35,6 +37,14 @@ const MOVED: Record<string, Move> = {
     departs: (c, p) => fibPost(c) !== p.fibrosis.R.post,
     expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'fib:post' ? { ...x, label: x.label.replace(/×[\d.]+$/, `×${p.fibrosis.R.post}`) } : x) }),
   },
+};
+// The engine re-anchors a preset's scar (pregnancy 0.65 to 0.6, kept compensated at 24 weeks; cirr-hepatofugal 0.84 to 0.9 off the HVPG line on
+// 7 Dec 2026, once the kidney read the sinusoid-to-cava gradient). Which ones is read from the engine's own presets, never listed here: the
+// expected list is 2D's, with its Cirrhosis entry worded at the engine's scar.
+const SCAR: Move = {
+  why: 'scar re-anchored by the engine',
+  departs: (c, p) => c.changes.some((x) => x.key === 'cirrhosis' && x.label !== scarLabel(p)),
+  expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'cirrhosis' ? { ...x, label: scarLabel(p) } : x) }),
 };
 // Every preset past diagnosis is treated (engine #25: Budd-Chiari and the IVC web, Baveno VIII 8.31 to 8.35; #26: the cardiac presets, owner's ruling 6 Dec), so the engine puts
 // presets on diuretics that 2D left untreated. Which ones is read from the engine's own presets, never listed here: a preset the engine runs on diuretics and
@@ -49,7 +59,8 @@ const expected = (c: Case): Expect => {
   const p = paramsOf(c) as Engine;
   const moved = MOVED[c.preset];
   if (moved) assert.ok(moved.departs(c, p), `${c.name}: the engine's preset no longer departs from 2D's (${moved.why}); take its MOVED entry out`);
-  const handMoved = moved ? moved.expect(c, p) : c;
+  const byHand = moved ? moved.expect(c, p) : c;
+  const handMoved = SCAR.departs({ ...c, ...byHand }, p) ? SCAR.expect({ ...c, ...byHand }, p) : byHand;
   return ON_THERAPY.departs(c, p) ? ON_THERAPY.expect({ ...c, ...handMoved }, p) : handMoved;
 };
 

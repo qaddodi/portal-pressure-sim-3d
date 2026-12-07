@@ -95,7 +95,8 @@ export function saagLayout(W: number, f: number, meas: Measure, pts: readonly Pt
   placed.sort((a, b) => a.y - b.y);
   const taken: Box[] = [];
   for (const q of placed) {
-    const own: 'start' | 'end' = q.x + q.rr + f * 0.35 + q.w <= W ? 'start' : 'end', other = own === 'start' ? 'end' : 'start';
+    const own: 'start' | 'end' = q.x + q.rr + f * 0.35 + q.w <= W ? 'start' : 'end';
+    const other: 'start' | 'end' = own === 'start' ? 'end' : 'start';
     const dotsElse = placed.filter((o) => o !== q).map((o) => ({ x0: o.x - o.rr - pad, x1: o.x + o.rr + pad, y0: o.y - o.rr - pad, y1: o.y + o.rr + pad }));
     let best: { side: 'start' | 'end'; ly: number; cost: number } | null = null;
     for (let k = 0; k <= 24 && !(best && best.cost === 0); k++) {

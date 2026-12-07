@@ -16,6 +16,10 @@ export const AMEND = {
   refractoryLine: { slide: 'refractory', from: 'Here it stabilizes at {asc}: not refractory.', to: 'Here it falls to {asc} and creeps up only slowly: not refractory.' },
   /** Slide 13 said the tap drains "the whole 6 L" while its own counter reads what the model took off (7.0 to 7.2 L, capture 4fb2f869): the line prints the model's own litres of the slide before it (tense), the very ones the tap takes off. */
   lvpLine: { slide: 'lvp', from: 'LVP drains the whole 6 L, and', to: 'LVP drains the whole {asc@tense}, and' },
+  /** The taps named 6.5 L (the 2D belly's 6 L and a little) while the line says the whole: once the kidney was refit to renal data (7 Dec 2026) the tense belly
+   *  holds 8.4 L, and a 6.5 L tap left 1.9 L behind under words that say it drained all of it. A tap with no mL drains the whole belly (the engine's host), so
+   *  the LVP slide and the course chart after it both run the paracentesis to dryness, whatever the model's tense volume is. */
+  lvpTap: { slides: ['lvp', 'relation'], from: 6500 },
 } as const;
 
 /** The deck with the amendments laid on a copy (the copied module is never changed). A slide or an anchor that is not there is left alone. */
@@ -30,6 +34,12 @@ export function amendAscites<D extends { slides: readonly unknown[] }>(deck: D):
   if (tips) {
     if (Array.isArray(tips.tool?.lines)) tips.tool.lines = tips.tool.lines.map((k: string) => (k === t.from ? t.to : k));
     if (Array.isArray(tips.tiles)) tips.tiles = tips.tiles.map((k: string) => (k === t.from ? t.to : k));
+  }
+
+  // (the slide's own action, and the course chart's event: the tap drains the whole belly)
+  for (const id of AMEND.lvpTap.slides) {
+    const s = by(id);
+    for (const act of [s?.action, s?.tool?.event?.action]) if (act?.kind === 'paracentesis' && act.mL === AMEND.lvpTap.from) delete act.mL;
   }
 
   for (const w of [AMEND.diureticsLine, AMEND.refractoryLine, AMEND.lvpLine]) {

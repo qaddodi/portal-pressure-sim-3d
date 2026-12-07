@@ -27,7 +27,10 @@ export function actionAnswer(a: Action, f: Seen, quiet = false): { send: boolean
   }
   if (a.kind === 'infuse') return { send: true, say: FLUID_SAYS[String(a.fluid)] ?? null };
   if (a.kind === 'valsalva') return { send: true, say: 'Valsalva: intrathoracic and intra-abdominal pressures rise for 10 s.' };
-  if (a.kind === 'paracentesis') return { send: true, say: `Paracentesis: up to ${(((a.mL as number) || 0) / 1000).toFixed(1)} L drained${a.albumin ? ' with albumin' : ' without albumin'}.` };
+  if (a.kind === 'paracentesis') {
+    const amount = a.mL == null ? 'all the ascites' : `up to ${(((a.mL as number) || 0) / 1000).toFixed(1)} L`;
+    return { send: true, say: `Paracentesis: ${amount} drained${a.albumin ? ' with albumin' : ' without albumin'}.` };
+  }
   return { send: true, say: null };
 }
 

@@ -26,8 +26,11 @@ const KEY_STILL: Record<string, number[]> = {
   //  free spot with leaders up to ten lines and found no clean place for next-bleed's first dot at any width, for outflow's at 300, nor for ten-years' at 370: each
   //  is rejected by a curve, another name or the nearest-dot rule, never one of those loosened. Their dots carry numbers and a key, Mohammad's 4 Dec pick.)
   // (7 Dec: next-bleed names its dots at 790 again, after the kidney and albumin re-pins moved its dots; the ratchet's last test caught it, so 790 is off the list, and recompensation, which names its dots at 300, 350 and 370 again, is off it altogether)
-  'ten-years/relation': [300, 350, 370],
-  'cause-treated/relation': [300, 350],
+  // (7 Dec, engine c346474, the kidney reading the sinusoid-to-cava gradient: cause-treated names its dots at 300 and 350 again and is off it altogether; recompensation's
+  //  dots moved back into the crowd it was in until this morning, at 300, 350 and 370 in the light look, so it carries numbers and a key there (Mohammad's
+  //  4 Dec pick); ten-years' dots also crowd at 532 and 790. Fourteen widths, against nine: from the engine's numbers, not the placement.)
+  'ten-years/relation': [300, 350, 370, 532, 790],
+  'recompensation/relation': [300, 350, 370],
   'next-bleed/relation': [300, 350, 370, 532],
   'outflow/relation': [300],
 };

@@ -28,12 +28,13 @@ test('the readout tiles are the 2D dock\'s, in its groups and order', () => {
   assert.deepEqual((TILES as Array<{ id: string }>).map((t) => t.id), ['hvpg', 'ppg', 'pv', 'rpp', 'pvflow', 'liver', 'shunt', 'varix', 'ascites', 'spleen']);
 });
 
-test('a CSPH patient reads HVPG 11.1 in the red band with the 2D words; the healthy patient reads normal', async () => {
+test('a CSPH patient reads HVPG 11.0 in the red band with the 2D words; the healthy patient reads normal', async () => {
   const { frame } = await frameFor('csph');
   const rows = tileRows(frame.metrics, frame.params).flatMap((g) => g.rows);
   const hvpg = rows.find((r) => r.id === 'hvpg')!;
-  // (11.1 since engine 6abeae3, 6 Dec 2026: the caval gap lifts the free pressure a little more than the wedged one; 11.2 before)
-  assert.equal(hvpg.value, '11.1');
+  // (11.0 since engine 2e3eaf1, 7 Dec 2026: the kidney reads the sinusoid-to-cava gradient, and the CSPH patient holds a little less volume; 11.1 from
+  //  engine 6abeae3, 6 Dec 2026, where the caval gap lifted the free pressure a little more than the wedged one; 11.2 before)
+  assert.equal(hvpg.value, '11.0');
   assert.equal(hvpg.band, 'danger');
   assert.equal(hvpg.word, 'CSPH');
   assert.equal(hvpg.unit, 'mmHg');
@@ -106,7 +107,7 @@ test('the live tiles take a first frame as the 2D tile prints it: number, word, 
   const r = rig();
   r.live.feed(frame.metrics, r.ctx({ params: frame.params }));
   const hv = r.live.get('hvpg');
-  assert.equal(hv.text, '11.1'); assert.equal(hv.sev, 'danger'); assert.equal(hv.word, 'CSPH'); assert.equal(hv.hiddenVal, false);
+  assert.equal(hv.text, '11.0'); assert.equal(hv.sev, 'danger'); assert.equal(hv.word, 'CSPH'); assert.equal(hv.hiddenVal, false);
   assert.match(r.live.get('map').pre, /^\d+\/\d+$/);
   assert.match(r.live.get('hr').aria, /^Heart rate: /);
   const bc = await frameFor('budd-chiari'), r2 = rig();

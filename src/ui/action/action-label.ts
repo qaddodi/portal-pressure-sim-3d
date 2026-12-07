@@ -14,7 +14,8 @@ export function actionLabel(a: Action): string {
     case 'valsalva': return 'Valsalva';
     case 'rupture': return 'Varix ruptured (manual)';
     case 'stopBleed': return 'Bleeding stopped';
-    case 'paracentesis': return `Paracentesis ${(((a.mL as number) || 0) / 1000).toFixed(1)} L${a.albumin ? ' + albumin' : ''}`;
+    // (no mL: the whole belly, a large-volume paracentesis run to dryness, the engine's host)
+    case 'paracentesis': return `${a.mL == null ? 'Total paracentesis' : `Paracentesis ${(((a.mL as number) || 0) / 1000).toFixed(1)} L`}${a.albumin ? ' + albumin' : ''}`;
     default: return '';
   }
 }
