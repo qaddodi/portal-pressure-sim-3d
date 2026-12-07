@@ -73,6 +73,9 @@ if (hd.status !== 0) process.exit(hd.status ?? 1);
 // Every name a page, style sheet or script gives must be a file the build wrote (scripts/dist-refs.mjs): a dangling name is a 404 for every visitor, so it stops the build on a branch as well as on main.
 const dr = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-refs.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (dr.status !== 0) process.exit(dr.status ?? 1);
+// The baked patients must be read as well as made: the worker's own address for the file, and its keys, are checked in the built output (scripts/check-patients-dist.mjs; stops the build, on a branch too).
+const cp2 = spawnSync(process.execPath, [fileURLToPath(new URL('./check-patients-dist.mjs', import.meta.url)), `${root}dist`, patientsSig], { cwd: root, stdio: 'inherit' });
+if (cp2.status !== 0) process.exit(cp2.status ?? 1);
 // (the decks whose chart numbers a branch build's budget left for the next build: scripts/bake-budget.mjs; preview-live.mjs starts that build)
 const leftFile = `${root}public/baked/LEFT`, chartsLeft = existsSync(leftFile) ? readFileSync(leftFile, 'utf8').split('\n').filter(Boolean).length : 0;
 writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${[checks, ...(failed.includes('css prune') ? ['css prune failed'] : [])].filter(Boolean).join(', ') || 'ok'}\ncharts_left ${chartsLeft}\n`);

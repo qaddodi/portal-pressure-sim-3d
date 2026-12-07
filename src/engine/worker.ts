@@ -4,17 +4,18 @@
 // days of disease. No signature, a failed fetch or a bad file: nothing baked, and every patient is loaded the slow way, as before. Messages that arrive while the file is
 // awaited queue behind it, in order.
 import { createCore } from './hales/host/worker-core.js';
+import { bakedPatientsUrl } from './baked-url.ts';
 
 const baked = new Map<string, unknown>();
 const core = createCore((msg: unknown, transfer?: Transferable[]) => self.postMessage(msg, transfer ?? []), { baked });
 
-const env = (import.meta as unknown as { env?: { BASE_URL?: string; VITE_PATIENTS?: string } }).env;
+const env = (import.meta as unknown as { env?: { VITE_PATIENTS?: string } }).env;
 /** Reads the baked patients into `baked`; never throws. */
 async function readBaked(): Promise<void> {
-  const sig = env?.VITE_PATIENTS;
-  if (!sig) return;
+  const url = bakedPatientsUrl(self.location.href, env?.VITE_PATIENTS);
+  if (!url) return;
   try {
-    const r = await fetch(`${env?.BASE_URL ?? '/'}patients/baked.json?v=${sig.slice(0, 16)}`);
+    const r = await fetch(url);
     if (!r.ok) return;
     for (const [k, snap] of (await r.json()) as [string, unknown][]) baked.set(k, snap);
   } catch { /* the slow way */ }
