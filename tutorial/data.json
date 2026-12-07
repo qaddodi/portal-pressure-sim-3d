@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "dc28b3e28fa2bd903450b52ce23f1ffbb6573bc5",
+ "engine": "b33b81df4ac0cdfe9ed93d67a39babdf4d618582",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -125,16 +125,16 @@
    "pvVel": 22.5
   },
   "cirr-decomp": {
-   "pv": 26.3,
-   "whvp": 25.6,
-   "fhvp": 9.3,
-   "hvpg": 16.3,
-   "ppg": 17.4,
-   "ra": 6.8,
-   "ivc": 8.9,
-   "map": 84.5,
-   "lsm": 42.5,
-   "pvVel": 16.2
+   "pv": 25.3,
+   "whvp": 24.7,
+   "fhvp": 8.6,
+   "hvpg": 16.1,
+   "ppg": 17.1,
+   "ra": 6.1,
+   "ivc": 8.2,
+   "map": 83.5,
+   "lsm": 41.1,
+   "pvVel": 15.5
   },
   "cirr-decomp-tips": {
    "pv": 18,
@@ -149,28 +149,28 @@
    "pvVel": 35.8
   },
   "cirr-hepatofugal": {
-   "pv": 21.7,
-   "whvp": 21.9,
-   "fhvp": 9,
+   "pv": 21.3,
+   "whvp": 21.6,
+   "fhvp": 8.7,
    "hvpg": 12.9,
-   "ppg": 12.9,
-   "ra": 6.4,
-   "ivc": 8.8,
-   "map": 85.7,
-   "lsm": 45,
+   "ppg": 12.8,
+   "ra": 6.1,
+   "ivc": 8.5,
+   "map": 85.3,
+   "lsm": 44.5,
    "pvVel": -12.8
   },
   "gastric-varix": {
-   "pv": 28.2,
-   "whvp": 27.7,
-   "fhvp": 10.4,
-   "hvpg": 17.3,
-   "ppg": 18.1,
-   "ra": 7.8,
-   "ivc": 10.1,
-   "map": 85.5,
-   "lsm": 47.8,
-   "pvVel": 15.5
+   "pv": 27.4,
+   "whvp": 27,
+   "fhvp": 9.8,
+   "hvpg": 17.2,
+   "ppg": 17.9,
+   "ra": 7.2,
+   "ivc": 9.5,
+   "map": 84.9,
+   "lsm": 46.6,
+   "pvVel": 15
   },
   "pregnancy": {
    "pv": 21.6,
@@ -197,16 +197,16 @@
    "pvVel": 23.5
   },
   "budd-chiari": {
-   "pv": 23.4,
-   "whvp": 23,
+   "pv": 23.3,
+   "whvp": 22.9,
    "fhvp": 22.4,
-   "hvpg": 0.6,
-   "ppg": 17,
+   "hvpg": 0.5,
+   "ppg": 16.9,
    "ra": 3.4,
    "ivc": 6.4,
-   "map": 74.3,
-   "lsm": 34.9,
-   "pvVel": 9.8
+   "map": 74.1,
+   "lsm": 34.7,
+   "pvVel": 9.7
   },
   "ivc-web": {
    "pv": 18.1,

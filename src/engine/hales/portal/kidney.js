@@ -6,7 +6,7 @@ import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, album
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
-export const KID = Object.freeze({ uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.6, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
+export const KID = Object.freeze({ uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
   vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
@@ -36,7 +36,14 @@ export const psinOf = (e) => 0.6 * e.P[e.ni.SIN_R] + 0.4 * e.P[e.ni.SIN_L];
 // off by hand. The gradient carries neither: the cava and the belly's pressure reach both ends. A congested liver (right heart failure) has a raised
 // sinusoidal pressure but no gradient; its kidney retains through the heart's own terms (a falling output and an atrium whose natriuresis is
 // spent, sA). Budd-Chiari and SOS block the outflow above the sinusoids: their gradient is high, as their HVPG would be.)
-export const sinGradOf = (e) => psinOf(e) - e.ivcAtHepaticVeins(e.P, e.iap);
+// (The belly's standing pressure does NOT reach both ends equally: the liver's tissue takes it whole ('liv') and the hepatic vein outlets only through
+// the frame ('dia', diaExt). Read raw, the gradient rose with the ascites the drive itself made (14.7 to 17.3 mmHg at cirrhosis 0.67 as the belly went
+// 5 to 14.9), the kidney kept more, the belly filled more, and past cirrhosis 0.66 the loop ran away: no ascites and RA 5.1 at 0.65, 7.6 L and RA 15.7 at
+// 0.675 (stress sweep, 7 Dec 2026). Patients' gradient does not follow the belly: 7.7 L drained left the HVPG at 18.0 +/- 1.0 (Ruiz-del-Arbol 1997,
+// Table 2). So the drive reads the gradient net of that step, the 'liv' minus 'dia' outside pressures (0.32 of the standing pressure above rest), and the
+// slope past the threshold is kS 0.4 (0.6 still jumped 3.5 L between 0.70 and 0.725; Mohammad's card "Reopen, make it a ramp", 7 Dec 2026).)
+export const bellyStepOf = (e) => { const s = e._iapStillDev ?? 0; return Math.max(0, s - e.diaExt(s, s)); };
+export const sinGradOf = (e) => psinOf(e) - e.ivcAtHepaticVeins(e.P, e.iap) - bellyStepOf(e);
 // The splanchnic venous pool (fork G, volume foundation, 6 Dec 2026). Today the engine holds only stressed volume and its splanchnic bed is small and
 // stiff (about 30 mL/mmHg before the liver, against 0.7 to 1 mL/mmHg/kg, 50 to 70 mL/mmHg, in man: Greenway & Lister 1974; Gelman 2008), so every mL
 // the kidney keeps lifts the portal and sinusoidal pressures and leaks to the belly. The pool is the splanchnic veins' capacitance the nodes lack, and
@@ -133,15 +140,8 @@ export function kidneyUna(e) {
   return { una: una + d, d, N: t.N };
 }
 
-/** Renin relative to the healthy patient's: e^−N (the drive the kidney retains sodium on), bounded for the readout.
- *  (Unbounded, e^−N reached 1e27 when the renal perfusion pressure floors at 1 mmHg and 147 in the Budd-Chiari preset at day 0. Plasma renin
- *  activity in the sickest group measured, patients who went on to circulatory dysfunction after paracentesis, was 28.8 ± 19.0 ng/mL/h against
- *  1.35 ± 0.94 in healthy people on a low-sodium diet (Ruiz-del-Arbol 1997, literature/pdf/ruizdelarbol1997.txt:202, :136-138): about 21 times,
- *  35 at one SD above. So the readout follows e^−N exactly up to RENIN_KNEE (25), then eases (C1) toward RENIN_MAX (50) and never passes it.
- *  It is a readout only: nothing in the engine reads it, N itself is not touched.) */
-export const RENIN_KNEE = 25, RENIN_MAX = 50;
-export const boundRenin = (x) => x <= RENIN_KNEE ? x : RENIN_KNEE + (RENIN_MAX - RENIN_KNEE) * (1 - Math.exp(-(x - RENIN_KNEE) / (RENIN_MAX - RENIN_KNEE)));
-export const kidneyRenin = (e) => (e.slow.kid ? boundRenin(Math.exp(-kidneyTerms(e).N)) : 1);
+/** Renin relative to the healthy patient's: e^−N (the drive the kidney retains sodium on). */
+export const kidneyRenin = (e) => (e.slow.kid ? Math.exp(-kidneyTerms(e).N) : 1);
 
 /** One day step (or a fraction), after the engine's ascites update. The ascites moved since the last step (by the day's Starling balance or the
  *  live steps' trickle; a tap is booked by kidneyTap) is what the plasma and interstitium gave. */
