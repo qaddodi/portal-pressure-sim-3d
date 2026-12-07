@@ -80,12 +80,21 @@ export function albuminStep(e, st, dtMin) {
   const vp = Math.max(1000, plasmaOf(e)), c = a.mp / vp * 100, c0 = a.c0 ?? e.params.albumin;
   const want = Math.min(C.synMax ?? 1, Math.max(C.synMin ?? 1, 1 + (C.gS ?? 0) * (1 - c / c0)));
   a.synF = want + ((a.synF ?? 1) - want) * Math.exp(-d / (C.tauSyn || 1e-9));
+  const A11 = 1 + d * (C.kC + C.kE), det = A11 * A22 - A12 * A21;
   // (The patient's own rate is what holds their own level c0 in today's plasma, kC·c0·Vp. Scaled to the first day's plasma, the years of disease
   // that expand it (the kidney: about a fifth in decompensated cirrhosis) diluted the serum albumin below the patient's own, 2.25 to 2.11; audit,
   // 7 Dec 2026, and Mohammad's card: the decompensated patient settles at 2.5 g/dL.)
-  a.syn = C.kC * c0 * vp / 100;
-  const syn = a.syn * a.synF;
-  const A11 = 1 + d * (C.kC + C.kE), b1 = a.mp + d * syn + back, det = A11 * A22 - A12 * A21;
+  // A level set by hand is held: synthesis rises, as far as the liver can (synMax), so the plasma does not sag under the level named while the belly
+  // takes protein and the plasma expands (hand-set 1.5 fell to 1.36 at day 30; engine sweep, 7 Dec 2026). It only lifts a shortfall: albumin given
+  // above the level still wears off by the lagged law.)
+  const synOwn = a.syn = C.kC * c0 * vp / 100;
+  let held = a.synF;
+  if (e.params.albuminSet && d > 0) {
+    const need = (((c0 * vp / 100) * det + A12 * b2) / A22 - a.mp - back) / d;   // g/day that ends the step at c0
+    held = Math.min(C.synMax ?? 1, Math.max(a.synF ?? 1, need / synOwn));
+  }
+  const syn = a.syn * held;   // (the hold is this step's only: the lagged synF is what carries over)
+  const b1 = a.mp + d * syn + back;
   const mp1 = (b1 * A22 - A12 * b2) / det, mi1 = (A11 * b2 - A21 * b1) / det;
   const cat = d * C.kC * mp1;
   a.mp = mp1; a.mi = mi1; a.made += d * syn; a.cat += cat;
@@ -164,7 +173,7 @@ function serum(e, a, tol = 0) {
   const c = Math.min(C.max, Math.max(C.min, a.mp / vp * 100));
   a.reported ??= p.albumin;
   if (Math.abs(c - p.albumin) > tol) {
-    p.albumin = c; p.albuminSet = true; e.slow.albAt = c;
+    p.albumin = c; e.slow.albAt = c;   // (the patient's own level moves; whether it was set by hand is the caller's flag, not this readout's)
     if (Math.abs(c - a.reported) >= REPORT_DELTA) {
       a.reported = c;
       e.paramsSelfRev = (e.paramsSelfRev || 0) + 1;
