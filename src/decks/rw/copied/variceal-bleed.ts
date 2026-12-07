@@ -19,7 +19,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "The heart rate and blood pressure. The hemoglobin falls only later, with hemodilution, and a beta-blocker can blunt the heart rate."
   ],
   [
-   "Minutes after octreotide is started, the portal pressure falls by about 1.5 mmHg, with no change in the liver. Which lever moved?",
+   "Minutes after octreotide is started, the portal pressure falls by about 1.5 mmHg, with no change in the liver. What lowered it?",
    "Splanchnic inflow: octreotide causes splanchnic vasoconstriction, so portal venous inflow falls. Intrahepatic resistance is unchanged."
   ],
   [

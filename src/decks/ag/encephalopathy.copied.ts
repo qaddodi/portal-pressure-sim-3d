@@ -456,7 +456,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "line": "Six weeks later he has grade 2 HE despite lactulose and rifaximin. A narrower stent lets the PSG rise toward the level the TIPS was placed to treat, and the model’s HE risk falls a little. The bar shows less blood bypassing the liver than on the 8 mm stent, but still most of it.",
    "notes": "HE that persists after a TIPS despite lactulose and rifaximin can be treated by reducing the stent diameter, with a smaller stent placed coaxially inside it, or by occluding the stent. If a large spontaneous shunt is also found, embolizing it is another option. Baveno VIII 6.17 allows this as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS).",
    "ask": [
-    "What does reducing the stent diameter cost?",
+    "What is the downside of reducing the stent diameter?",
     "The portal pressure rises, so the ascites or variceal bleeding the TIPS treated can recur."
    ]
   },
@@ -590,7 +590,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "line": "The more portal blood bypasses the liver, the lower the gradient and the higher the model's HE risk. The healthy row is the reference; the rows below it come from three patients with cirrhosis, so their differences are the shunt and the disease together.",
    "notes": "Spontaneous and placed shunts make the same trade. Closing or narrowing a shunt reverses the trade. Treat the precipitant and give lactulose and rifaximin first; turn to the shunt only when HE recurs.",
    "ask": [
-    "What does every portosystemic shunt trade?",
+    "What is the trade-off of every portosystemic shunt?",
     "A lower portal pressure gradient for less portal blood through the liver, and more HE."
    ]
   }

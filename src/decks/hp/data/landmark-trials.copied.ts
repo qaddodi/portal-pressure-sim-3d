@@ -50,7 +50,7 @@ const DECK_DATA: CopiedDeck = {
    "PREDESCI enrolled patients with CSPH (HVPG {fact:csph.hvpg}); the timolol trial enrolled patients without varices from an HVPG of 6 mmHg and found no benefit overall, with more adverse events. Varices formed mainly where the HVPG was {fact:hvpg.ge-10-mmhg}, which is why treatment starts at CSPH (Baveno VIII 3.16)."
   ],
   [
-   "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. Which lever moved, and what did the trial find?",
+   "After a variceal bleed, three more units take a man's portal vein pressure from 17 to 20 mmHg with no change in his liver. What raised it, and what did the trial find?",
    "Intravascular volume. In the transfusion trial the HVPG rose in the first 5 days only in the liberal arm, and survival was better with a restrictive threshold of {fact:protein.thresholdof-7-gdl}."
   ],
   [

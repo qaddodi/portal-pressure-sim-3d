@@ -24,7 +24,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "A nonselective beta-blocker (NSBB), preferably carvedilol. Cyanoacrylate glue, BRTO or a TIPS is not used to prevent a first bleed; cyanoacrylate is reserved for high-risk varices when an NSBB cannot be taken."
   ],
   [
-   "After BRTO the fundal varix shrinks, but the PPG rises and esophageal varices grow. Which lever moved?",
+   "After BRTO the fundal varix shrinks, but the PPG rises and esophageal varices grow. What explains the rise in the PPG?",
    "The gastrorenal shunt, an outflow for portal blood, was occluded. That flow stays in the portal system, so the portal pressure rises and the esophageal collaterals enlarge."
   ],
   [

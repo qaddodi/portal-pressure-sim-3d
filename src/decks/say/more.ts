@@ -280,7 +280,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   treatment: {
     target: 'Decompensated cirrhosis with large varices. Pressure is flow times resistance: lower the inflow, lower the resistance, or bypass the liver.',
     prop: 'Propranolol lowers cardiac output and leaves splanchnic vasoconstriction unopposed. In primary prophylaxis, a fall {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg} is a response.',
-    carv: 'Ask which lever carvedilol pulls. Both: its α1 blockade lowers sinusoidal tone, so the HVPG falls further than on propranolol.',
+    carv: 'Ask how carvedilol lowers portal pressure. Like propranolol it cuts inflow, and its α1 blockade also lowers sinusoidal tone, so the HVPG falls further.',
     'carv-sin': 'Switch between the two drugs. Carvedilol lowers the HVPG about 2 mmHg more in trials, and the gap widens with sinusoidal resistance.',
     oct: 'Octreotide blocks splanchnic vasodilatory peptides and lowers inflow. Its effect on the portal pressure is modest and partly transient.',
     terli: 'Terlipressin constricts the splanchnic arterioles. In HRS-AKI it goes with albumin; in a variceal bleed it is given for the bleed, without albumin.',

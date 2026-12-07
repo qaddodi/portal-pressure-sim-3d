@@ -28,7 +28,7 @@ const DECK_DATA: CopiedDeck = {
    "Terlipressin, because it stimulates uterine contraction. Octreotide or somatostatin is used instead."
   ],
   [
-   "At 28 weeks her HVPG has risen with no change in her liver. Which lever moved?",
+   "At 28 weeks her HVPG has risen with no change in her liver. What raised it?",
    "Portal inflow: blood volume and cardiac output rise in pregnancy, so more portal flow crosses the same fixed intrahepatic resistance."
   ]
  ],

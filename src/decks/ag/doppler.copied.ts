@@ -28,7 +28,7 @@ const DOPPLER_DATA: CopiedDeck = {
    "TIPS stenosis. Sample the stent at its proximal, mid and distal points and confirm with TIPS venography and a portosystemic gradient."
   ],
   [
-   "Within 2 years, portal vein velocity falls from 25 to 12 cm/s with no thrombus. What moved?",
+   "Within 2 years, portal vein velocity falls from 25 to 12 cm/s with no thrombus. What is the likely cause?",
    "Intrahepatic resistance rose, so less flow passes through the main portal vein and more is diverted through collaterals."
   ]
  ],
