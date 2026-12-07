@@ -393,6 +393,9 @@ export class TextureUploader {
     const g = this.gl, cx = g.getContext?.();
     if (!g.properties || !g.state || !cx || typeof cx.texStorage2D !== 'function') return false;
     if (t.format !== RGBAFormat || t.type !== UnsignedByteType || t.version === 0) return false;
+    // (a picture whose smaller levels the GPU is to make (generateMipmaps, a mipmap filter, no levels of its own) goes whole: bands send only the levels the picture holds, and nothing would
+    //  make the rest after the last band, so a minified draw sampled empty levels, black. A worker's picture brings its levels: mip-chain.ts)
+    if (!t.mipmaps.length && t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter) return false;
     const levels = byteLevels(t);
     // (a byte picture larger than one band goes in bands: the cell plate's 1024 px distance field, 4 MB, went whole inside the Lobule's first frame, ?perf at 1286beef)
     if (!levels || levels.reduce((n, l) => n + l.width * l.height, 0) <= this.bandTexels) return false;
