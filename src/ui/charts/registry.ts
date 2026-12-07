@@ -29,7 +29,8 @@ import { smallEntry } from './small/entry.ts';
 import { traceEntry } from './trace/entry.ts';
 import { vitalsEntry } from './vitals/entry.ts';
 import { wallsEntry } from './walls/entry.ts';
-import { rankedEntry } from './ranked/entry.ts';
+import { rankedFrame } from './ranked/frame.ts';
+import { rankedRows } from './ranked/model.ts';
 import { menuEntry } from './menu/entry.ts';
 import { scoresEntry } from './scores/entry.ts';
 import { lobuleEntry } from './lobule/entry.ts';
@@ -43,6 +44,9 @@ const SAAG_PTS: Pt[] = [
   { name: 'Cirrhosis', saag: 2.1, tp: 1.4, own: true, modeled: true }, { name: 'Right heart failure', saag: 2.0, tp: 3.9, own: false, modeled: true },
   { name: 'Peritoneal disease', saag: 0.6, tp: 3.8, own: false, modeled: false },
 ];
+
+const rankedPt = (name: string, from: number, to: number) => ({ name, f: { ppg: to }, from: { ppg: from } });
+const RANKED = rankedRows([rankedPt('Drug A', 18, 15.5), rankedPt('Drug B', 18, 14.3), rankedPt('Shunt', 18, 8.2)]);
 
 const part = (id: string, pct: number): Part => {
   const r = id === 'liver' ? LIVER : id === 'other' ? OTHER : ROUTES.find((x) => x[0] === id)!;
@@ -103,7 +107,8 @@ export const CHARTS: ChartKind[] = [
   traceEntry,
   vitalsEntry,
   wallsEntry,
-  rankedEntry,
+  { kind: 'ranked', what: 'Treatments ranked: a ring where the patient started, a dot where it is now, the lowest first (visual: ranked)', slides: 1, status: 'done',
+    specimens: [{ id: 'three', label: 'Two drugs and a shunt (specimen numbers)', build: (c) => rankedFrame(RANKED, c) }] },
   menuEntry,
   scoresEntry,
   lobuleEntry,
