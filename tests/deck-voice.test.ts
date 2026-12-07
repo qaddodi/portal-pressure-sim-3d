@@ -1,4 +1,4 @@
-// The talks ask like an attending (owner, 7 Dec 2026: "Which lever does carvedilol pull?" "doesn't make any sense and it's so much AI"). The phrasings in src/decks/voice.ts (lever, pull, "what moved?", "what does it
+// The talks ask like an attending (owner, 7 Dec 2026: "Which lever does carvedilol pull?" "doesn't make any sense and it's so much AI"). The phrasings in tests/helpers/deck-voice-rules.ts (lever, pull, "what moved?", "what does it
 // trade / give up / cost?", "the wrong first move", the human-writer word list) are read over every string of every talk: card words, questions, answers, quick checks, summaries, speaker notes, and the say line of every
 // slide. Citations and ids are left out (they quote their sources). The rule is general: a new talk, slide or question is covered the day it is written.
 import test from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { SAY } from '../src/decks/say/index.ts';
-import { VOICE } from '../src/decks/voice.ts';
+import { VOICE } from './helpers/deck-voice-rules.ts';
 
 const SKIP = new Set(['cite', 'id']);
 

@@ -6,7 +6,11 @@
 export interface VoiceRule { id: string; why: string; re: RegExp }
 
 /** Words a model reaches for and a person teaching fellows does not (human-writer list). */
-export const AI_WORDS = /\b(delve|crucial|pivotal|robust|leverage[sd]?|landscape|tapestry|navigate|realm|multifaceted|seamless(ly)?|underscores?|showcases?|let's dive|let us|key takeaways?|in conclusion|unpack(ing)?|deep dive|dive into|game.?changers?|sweet spot|journey|toolbox|playbook|north star|here's the thing|worth noting|it's important to note|holistic|synergy|myriad)\b/i;
+export const AI_WORDS = new RegExp('\\b(' + [
+  'delve', 'crucial', 'pivotal', 'robust', 'leverage[sd]?', 'landscape', 'tapestry', 'navigate', 'realm', 'multifaceted', 'seamless(ly)?', 'underscores?', 'showcases?',
+  "let's dive", 'let us', 'key takeaways?', 'in conclusion', 'unpack(ing)?', 'deep dive', 'dive into', 'game.?changers?', 'sweet spot', 'journey', 'toolbox', 'playbook',
+  'north star', "here's the thing", 'worth noting', "it's important to note", 'holistic', 'synergy', 'myriad',
+].join('|') + ')\\b', 'i');
 
 export const VOICE: readonly VoiceRule[] = [
   { id: 'voice-ai-words', why: 'A word a model writes and an attending does not (the human-writer list)', re: AI_WORDS },

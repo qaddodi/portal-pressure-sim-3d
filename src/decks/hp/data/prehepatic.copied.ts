@@ -49,7 +49,7 @@ const DECK_DATA: CopiedDeck = {
    "Prophylaxis of variceal bleeding, with carvedilol if tolerated; it must not delay anticoagulation."
   ],
   [
-   "After six months of anticoagulation the PPG falls from {ppg@clot} to {ppg@anticoag} and the HVPG stays normal, {hvpg@clot} before and {hvpg@anticoag} after. What explains the fall in the PPG with no change in the HVPG?",
+   "After six months of anticoagulation the PPG falls from {ppg@clot} to {ppg@anticoag} and the HVPG stays normal, {hvpg@clot} before and {hvpg@anticoag} after. What explains this?",
    "The portal vein recanalized, so the prehepatic resistance fell. The resistance was never sinusoidal, so the HVPG did not respond."
   ]
  ],
