@@ -475,17 +475,23 @@ export class SolveJob<T> {
   count = 0;
   /** How many frames' shares it took. */
   frames = 0;
+  /** The longest one step took, ms (a step is what a frame's share cannot end inside: ?perf names it, "tags: LabelLayer solve step"). */
+  worstStep = 0;
   constructor(steps: Generator<void, T, void>) { this.steps = steps; }
 
   /** This frame's share: the answer when the job is done, null while it is not. `now` is the clock's (a test gives its own). */
   run(budgetMs: number = SOLVE_BUDGET_MS, now: () => number = () => clock.now()): T | null {
     const end = now() + budgetMs;
     this.frames++;
+    let t0 = now();
     do {
       const r = this.steps.next();
       this.count++;
+      const t1 = now();
+      if (t1 - t0 > this.worstStep) this.worstStep = t1 - t0;
+      t0 = t1;
       if (r.done) return r.value;
-    } while (now() < end);
+    } while (t0 < end);
     return null;
   }
 }

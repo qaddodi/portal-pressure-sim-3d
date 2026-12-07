@@ -611,7 +611,11 @@ export class LabelController {
       //  TIPS Doppler 8, capture 94f3447 item 8)
       this.solveJob = new SolveJob(this.solveSteps(metas, view, [...blockers.filter((b) => !claims.includes(b)), ...this.show.boxes], still ? STAY : Infinity, keyBox, claims));
     }
-    if (this.solveJob && this.solveJob.run(d.solveBudgetMs ?? Infinity) !== null) this.solveJob = null;
+    if (this.solveJob) {
+      const t0 = d.now(), job = this.solveJob;
+      if (job.run(d.solveBudgetMs ?? Infinity) !== null) this.solveJob = null;
+      this.solveMs = d.now() - t0; this.solveStepMs = job.worstStep;
+    } else { this.solveMs = 0; this.solveStepMs = 0; }
     for (const [id, m] of next) this.metas.set(id, m);   // (the words the label says now; the place it was solved at is in the fader)
 
     // 3. fades (the catheter's cards have their own: the 2D app's timings)
@@ -735,6 +739,8 @@ export class LabelController {
     return m.station.node ? fmtPressure(d.pressure(m.station.node), null, false) : '';
   }
 
+  /** What the last tick spent in the placement's steps, and the longest single step of the job it ran (ms): ?perf's "solve" and "solve step" laps. */
+  solveMs = 0; solveStepMs = 0;
   /** The placement in progress (tick), or null. */
   private solveJob: SolveJob<true> | null = null;
   /** Whether a placement is still being worked out over frames (the layer keeps asking for frames meanwhile). */

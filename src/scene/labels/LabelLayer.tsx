@@ -347,7 +347,8 @@ export function LabelLayer() {
     const hide = (r: Rec) => { if (r.shown) { r.shown = false; r.root.style.opacity = '0'; r.root.removeAttribute('data-on'); r.op = '0'; r.lead?.removeAttribute('data-on'); r.anchor?.removeAttribute('data-on'); if (r.lead) r.lead.style.opacity = '0'; if (r.anchor) r.anchor.style.opacity = '0'; } };
     const seen = new Set<string>();
     // (what the layer's frame went to, named in ?perf's slow frames as "tags: LabelLayer place": a 59 ms LabelLayer frame on the iPhone, ?perf at 5db72842, said only "LabelLayer")
-    const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0]];
+    // (the last two laps are inside 'place': what its placement steps took, and the longest single step, which a frame's share cannot end inside)
+    const laps: [string, number][] = [['cards', 0], ['place', 0], ['paint', 0], ['probes', 0], ['solve', 0], ['solve step', 0]];
     const offTags = clock.on('tags', (fr) => {
       let at = clock.now();
       const lap = (i: number): void => { const t = clock.now(); laps[i]![1] = t - at; at = t; };
@@ -383,6 +384,7 @@ export function LabelLayer() {
       lap(2);
       probeLabels.paint(!cel.diving, fr.dt);
       lap(3);
+      laps[4]![1] = ctl.solveMs; laps[5]![1] = ctl.solveStepMs;
       clock.noteParts('tags', 'LabelLayer', laps);
       if (wantFrames && !hold) hold = clock.hold('labels');
       else if (!wantFrames && hold) { hold.release(); hold = null; }
