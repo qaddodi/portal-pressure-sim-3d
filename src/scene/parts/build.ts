@@ -129,8 +129,10 @@ export const buildPart = scenePart<CelScene>()({
     this.buildWhat = 'disease';
     this.disease = new DiseaseLayer(this.shared, this.vessels);
     this.body.add(this.disease.group);
-    // Organ depth (Settings > Figure depth), for every scene that is built, not the page's alone: the baked crease and contact shade is what gives the bowel and the stomach their loops and their depth.
-    // (Root cause, 7 Dec: it was bound in Stage.tsx to the page's scene only, so the split orbit's twin kept the layer's own default, off, and its gut drew flat beside the page's: tests/split-organ-depth.test.ts)
+    // Organ depth (Settings > Figure depth), for every scene that is built, not the page's alone: the baked crease and contact shade
+    // is what gives the bowel and the stomach their loops and their depth.
+    // (Root cause, 7 Dec: it was bound in Stage.tsx to the page's scene only, so the split orbit's twin kept the layer's default, off,
+    // and its gut drew flat beside the page's: tests/split-organ-depth.test.ts)
     {
       const off = bindOrganSettings(this.disease.organs, useSettings, (why) => clock.invalidate(why));
       const before = this.unJoins;
