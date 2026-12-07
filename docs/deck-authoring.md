@@ -74,7 +74,7 @@ Each list below is read from the code, not typed here a second time. A value out
 |---|---|---|
 | `CHART_TOOLS` | `criteria`, `path`, `profile`, `curve`, `course`, `fluid`, `stent`, `lumen`, `flows`, `plane`, `trial`, `forest`, `trace`, `shift`, `stiffness`, `flowtime`, `saag`, `evgraph`, `vitals`, `menu`, `scores`, `lobule` | `src/decks/charts.ts`, the `tool.kind` of a chart in the data card |
 | `INSTRUMENT_TOOLS` | `doppler`, `fibroscan`, `abdomen`, `reading`, `hvpg`, `scope` | `src/decks/charts.ts`, the `tool.kind` of a Tests device mounted in the data card |
-| `VISUALS` | `table`, `ladders`, `outline`, `check`, `plane`, `scale`, `quadrant`, `walls`, `allpatients` | `src/decks/author.ts`, the `visual` that replaces the figure's card |
+| `VISUALS` | `table`, `ladders`, `outline`, `check`, `plane`, `scale`, `quadrant`, `walls`, `allpatients`, `ranked` | `src/decks/author.ts`, the `visual` that replaces the figure's card |
 | `PROCEDURE_PLAYS` | `tips`, `tipsgrad`, `brto`, `parto`, `carto`, `bato`, `hvpgcath`, `irivc`, `irpv`, `eus`, `eusglue`, `rex`, `evl`, `tamponade`, `dips`, `dsrs`, `paracentesis` | `src/scene/procedures/plays.ts`, the `procedure` a slide plays on the figure |
 | `SLIDE_OWNED_LAYERS` | `zones`, `trichrome`, `reticulin`, `hne` | `src/ui/deck/procs-plan.ts`, the lobule `layers` a slide switches on |
 | `COMMIT_KINDS` | `think`, `choose`, `predict` | `src/decks/interact.ts`, the ways the room commits |

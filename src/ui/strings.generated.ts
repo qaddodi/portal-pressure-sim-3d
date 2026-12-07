@@ -2362,8 +2362,8 @@ export const UI = {
    "summary": "Propranolol, carvedilol, octreotide, terlipressin and TIPS in one patient with decompensated cirrhosis, the HVPG fall with each, and a patient with schistosomiasis whose resistance is presinusoidal, where carvedilol adds little.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 10,
-   "slides": 11
+   "minutes": 15,
+   "slides": 18
   },
   {
    "id": "two-inflows",
