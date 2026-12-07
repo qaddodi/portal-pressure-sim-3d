@@ -21,6 +21,9 @@ const SCREENS = [
   { vp: { w: 390, h: 844, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 393, h: 852, safe: { top: 59, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 430, h: 932, safe: { top: 59, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
+  // the phones the app is designed for (owner, 2 Dec): iPhone 18 Pro and Pro Max, where no pane scrolls
+  { vp: { w: 402, h: 874, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
+  { vp: { w: 440, h: 956, safe: { top: 62, right: 0, bottom: 34, left: 0 } }, d: 'phone-portrait' as const },
   { vp: { w: 820, h: 1180, safe: { top: 24, right: 0, bottom: 20, left: 0 } }, d: 'tablet-portrait' as const },
 ];
 const PHASES: CasePhase[] = ['off', 'stop', 'travel', 'left'];

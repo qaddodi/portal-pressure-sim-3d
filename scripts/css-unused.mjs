@@ -27,12 +27,15 @@ export function corpus(dirs = ['src', 'public', 'index.html']) {
 export function namer(text) {
   const built = new Set(), tails = new Set();
   for (const m of text.matchAll(/([\w-]*-)(?=['"`]|\$\{)/g)) built.add(m[1]);
+  // (a prefix glued to a template slot is a built name too, when it holds a dash: `kd-s${i}` makes kd-s0, kd-s1, kd-s2. Missing it shipped the Kidney pane's split bar with no colours, 7 Dec 2026)
+  for (const m of text.matchAll(/([A-Za-z]\w*-[\w-]*\w)(?=\$\{)/g)) built.add(m[1]);
   for (const m of text.matchAll(/(?<=[}'"`])(-[\w-]+)/g)) tails.add(m[1]);   // (`${kind}-card`, 'a' + '-b')
   const cache = new Map();
   return (name) => {
     if (cache.has(name)) return cache.get(name);
     let ok = text.includes(name);
     if (!ok) for (let i = name.indexOf('-'); i >= 0 && !ok; i = name.indexOf('-', i + 1)) ok = built.has(name.slice(0, i + 1)) || tails.has(name.slice(i));
+    if (!ok) for (let i = name.length - 1; i > 0 && !ok; i--) ok = built.has(name.slice(0, i));
     cache.set(name, ok);
     return ok;
   };

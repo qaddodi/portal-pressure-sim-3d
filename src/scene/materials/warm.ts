@@ -205,11 +205,11 @@ export function pipelineKey(m: Mesh): string {
     attrs, g.index ? 'indexed' : 'arrays'].join('|');
 }
 /** The meshes of `root` no frame has drawn (under a hidden object), one per pipeline key not seen yet; instanced, skinned and morphing meshes are left out (a stand-in would key another program). */
-export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set()): Mesh[] {
+export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set(), layer: number | null = null): Mesh[] {
   const out: Mesh[] = [];
   const walk = (o: Object3D, shown: boolean): void => {
     const here = shown && o.visible, m = o as Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
-    if (m.isMesh && !here && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
+    if (m.isMesh && !here && (layer === null || m.layers.isEnabled(layer)) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
       && !Object.keys(m.geometry.morphAttributes ?? {}).length) {
       const k = pipelineKey(m);
       if (!seen.has(k)) { seen.add(k); out.push(m); }
@@ -227,12 +227,14 @@ export class PipelineWarmer {
   private readonly gl: UploadRenderer;
   private readonly camera: Camera;
   private readonly target: unknown;
-  constructor(gl: UploadRenderer, camera: Camera, target: unknown) {
-    this.gl = gl; this.camera = camera; this.target = target;
+  /** `layer`: only the meshes on this camera layer (a glow mask pass's own meshes, drawn into a target of the mask's kind); null: every hidden mesh. */
+  private readonly layer: number | null;
+  constructor(gl: UploadRenderer, camera: Camera, target: unknown, layer: number | null = null) {
+    this.gl = gl; this.camera = camera; this.target = target; this.layer = layer;
     this.proxy.frustumCulled = false; this.proxy.layers.enableAll();
     this.scene.add(this.proxy);
   }
-  add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen)); }
+  add(root: Object3D): void { this.queue.push(...hiddenPipelines(root, this.seen, this.layer)); }
   get pending(): number { return this.queue.length; }
   /** What the last step drew, in words for ?perf's slow background steps ("ShaderMaterial vessel toon, PV_TRUNK, 4 attributes"): a step of 145 ms at 2bf4d9eb said only the slot. */
   what = '';

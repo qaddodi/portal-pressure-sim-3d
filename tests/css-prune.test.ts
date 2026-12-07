@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { namer, prune } from '../scripts/css-unused.mjs';
 
-const used = namer("el.className = 'live-box'; const c = 'row-' + k; const d = `${kind}-card`; $('#main-bar'); const e = 'x'; ");
-const css = '.live-box{a:1}.dead-one{b:2}.dead-one,.live-box>.live-box{c:3}.row-open{d:4}.a-card{e:5}.zz-card .dead-two{f:6}#main-bar,#gone{g:7}.live-box:not(.never-set){h:8}@media (min-width:1px){.dead-three{i:9}}@keyframes k{from{opacity:0}}body{j:10}';
+const used = namer("el.className = 'live-box'; const c = 'row-' + k; const d = `${kind}-card`; $('#main-bar'); const e = 'x'; const f = `kd-s${i}`; ");
+const css = '.live-box{a:1}.kd-s2{k:1}.kd-zz{l:2}.dead-one{b:2}.dead-one,.live-box>.live-box{c:3}.row-open{d:4}.a-card{e:5}.zz-card .dead-two{f:6}#main-bar,#gone{g:7}.live-box:not(.never-set){h:8}@media (min-width:1px){.dead-three{i:9}}@keyframes k{from{opacity:0}}body{j:10}';
 
 test('prune removes only the rules that need a class nobody makes', () => {
   const { css: out, rules, dead } = prune(css, used);
@@ -15,6 +15,8 @@ test('prune removes only the rules that need a class nobody makes', () => {
   assert.match(out, /\.live-box>\.live-box\{c:3\}/, 'the live selector of a list stays');
   assert.match(out, /\.row-open/, 'a name built from a prefix stays');
   assert.match(out, /\.a-card/, 'a name built from a suffix stays');
+  assert.match(out, /\.kd-s2\{k:1\}/, 'a name built from a prefix glued to a slot (`kd-s${i}`) stays');
+  assert.doesNotMatch(out, /kd-zz/, 'and a name that prefix does not start stays dead');
   assert.doesNotMatch(out, /dead-two/);
   assert.match(out, /#main-bar/); assert.doesNotMatch(out, /#gone/);
   assert.match(out, /:not\(\.never-set\)/, 'a class a rule only excludes does not decide it');
