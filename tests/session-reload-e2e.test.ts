@@ -43,6 +43,10 @@ test('the session is written, the page is reloaded, and the patient, the setting
     await until(() => timeline.count() >= 2 && timeline.entries().every((e) => e.snap || e.kind === 'event'), 'History\'s moments');
     const labels = timeline.entries().map((e) => e.label);
     const day = (await import('../src/engine/index.ts')).latest.frame?.day ?? 0;
+    // (The serum albumin is a live level, not a dial: set to 2.1, it answers the belly that forms over the week by a hair (the liver's synthesis
+    // answers the shortfall, engine albumin.js), so what comes back is the level the session held when it was written, and it still reads 2.1.)
+    const albAtSave = (patient.params as { albumin: number }).albumin;
+    assert.equal(albAtSave.toFixed(1), '2.1');
 
     await writeSession();
     const rec = decodeSession(mem.get(SESSION_KEY) ?? null)!;
@@ -63,7 +67,7 @@ test('the session is written, the page is reloaded, and the patient, the setting
     assert.deepEqual(timeline.entries().map((e) => e.label), labels);
     assert.equal(useEngine.getState().presetId, 'cirr-decomp-tips');
     assert.equal(useShell.getState().patientId, 'cirr-decomp-tips');
-    assert.equal((patient.params as { albumin: number }).albumin, 2.1);
+    assert.ok(Math.abs((patient.params as { albumin: number }).albumin - albAtSave) < 0.005, 'the albumin is the level the session held');
     assert.match(useShell.getState().toast?.text ?? '', /^Back where you left off: /);
     await wait(300);
     assert.ok(((await import('../src/engine/index.ts')).latest.frame?.day ?? 0) >= day, 'the clock is where it was');

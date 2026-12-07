@@ -46,11 +46,14 @@ test('a patient switch is undone: the first session comes back with its History,
     };
     assert.ok(before.labels.length >= 3);
     assert.equal(before.preset, 'cirr-decomp-tips');
-    assert.equal(before.albumin, 2.1);
+    // (The serum albumin is a live level, not a dial: set to 2.1, it answers the belly that forms over the week by a hair (the liver's synthesis
+    // answers the shortfall, engine albumin.js). It reads 2.1, and what comes back is the level the session held at the switch.)
+    assert.equal(before.albumin.toFixed(1), '2.1');
 
     // another patient: the session is kept, with the note and its Undo. (What comes back is the History as it stood at the switch: the model runs on meanwhile and may add
     // an event of its own after the moments above, as this patient with an albumin of 2.1 does (Hyperdynamic circulation, Ascites forming), so it is read at the switch.)
     before.labels = timeline.entries().map((e) => e.label);
+    before.albumin = (patient.params as { albumin: number }).albumin;
     assert.equal(await loadPatient('healthy'), true);
     assert.equal(useEngine.getState().presetId, 'healthy');
     assert.equal(timeline.count(), 0, 'the new patient starts a new History');
@@ -65,7 +68,7 @@ test('a patient switch is undone: the first session comes back with its History,
     await until(() => useEngine.getState().presetId === 'cirr-decomp-tips', 'the first patient back');
     await until(() => timeline.entries().length === before.labels.length, 'History back');
     assert.deepEqual(timeline.entries().map((e) => e.label), before.labels);
-    assert.equal((patient.params as { albumin: number }).albumin, 2.1);
+    assert.ok(Math.abs((patient.params as { albumin: number }).albumin - before.albumin) < 0.005, 'the albumin is the level held at the switch');
     assert.equal(historyNow().length, before.changes, 'Treat\'s and Undo\'s change list is back');
     assert.equal(useShell.getState().patientId, 'cirr-decomp-tips');
     assert.match(useShell.getState().toast?.text ?? '', /^Back to /);
@@ -82,6 +85,6 @@ test('a patient switch is undone: the first session comes back with its History,
     useShell.getState().toast?.action?.run();
     await until(() => timeline.entries().length === atRestart.length, 'History back after Restart');
     assert.deepEqual(timeline.entries().map((e) => e.label).slice(0, atRestart.length), atRestart);
-    assert.equal((patient.params as { albumin: number }).albumin, 2.1);
+    assert.equal((patient.params as { albumin: number }).albumin.toFixed(1), '2.1', 'Restart\'s Undo brings the changed patient back');
   } finally { stop(); w.terminate?.(); }
 });
