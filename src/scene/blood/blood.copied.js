@@ -136,7 +136,7 @@ function advanceKept(st, opts) {
   const ruled = rev != null, sgR = rev ? -1 : 1;
   // Reduced motion (still): nothing moves or eases; the stream stands where it is and points the way the flow goes now.
   if (still) { st.vSlow = vMean; st.vFast = vNow; st.hold = 0; st.settle = 0; st.sgn = ruled ? sgR : Math.sign(vMean) || st.sgn; dt = 0; }
-  st.vSlow += (vMean - st.vSlow) * -Math.expm1(-dt / MEAN_TAU);
+  st.vSlow += (vMean - st.vSlow) * -Math.expm1(-dt / (opts.tau > 0 ? opts.tau : MEAN_TAU));   // (opts.tau: a slide's change of patient quickens it, streams.ts)
   st.vFast += (vNow - st.vFast) * -Math.expm1(-dt / 0.12);
   // When the mean flow turns round, the blood settles, stands still for REVERSE_HOLD seconds and then eases off the
   // other way (over REVERSE_RAMP), so the stop is seen (blueprint §6.2). The display alone holds: the model and its

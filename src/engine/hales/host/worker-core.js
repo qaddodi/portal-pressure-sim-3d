@@ -419,7 +419,10 @@ export function createCore(post, { baked } = {}) {
       // catheter tracing and Pressure gut to heart). The traces take their first samples from the landed state.
       const cyc = eng.cyc || 0, COf = eng.COf;   // (a blend carries neither the phase nor the output filter: the live ones go on)
       eng.restore(k >= 1 ? morph.to : morphAt(morph.from, morph.to, easeInOut(k)));
-      eng.cyc = cyc + realDt * (eng.hr || 60) / 60; eng.COf = COf;
+      // The beat runs on through the blend and is steered to land on the slide's own phase (morph.cycFix, spread over the blend with its easing): landing on any other phase left the model off the settled state
+      // the slide's snapshot holds, and its first seconds relaxed from it, a 3 to 5 mmHg dip in the arterial pressure and a 5 to 7% swing in the arterial flows 4 s after every slide landed (7 Dec 2026).
+      // A landing is the snapshot's own beat and output filter and nothing else.
+      if (k < 1) { const s = easeInOut(k); eng.cyc = cyc + realDt * (eng.hr || 60) / 60 + morph.cycFix * (s - morph.cycS); morph.cycS = s; eng.COf = COf; }
       // F5 (slide-deck-perf-recs): the params object is NOT posted on every tick of a morph (every post fanned out to every page
       // store.on('params') listener, 10 to 30 times a second for 1.2 to 2 s). It goes at the start, about 4 times a second, and at the landing.
       if (k >= 1 || now - morphParamsAt >= MORPH_PARAMS_MS) { paramsDirty = true; morphParamsAt = now; }
@@ -682,7 +685,9 @@ export function createCore(post, { baked } = {}) {
       stateChanged();
       lapse = null; clock = 'hemo'; speed = 1; diseaseAcc = 0; relaxUntil = 0;
       if (!(ms > 0)) { morph = null; const cyc = eng.cyc, COf = eng.COf; eng.restore(snap); if (Number.isFinite(cyc)) { eng.cyc = cyc; if (COf !== undefined) eng.COf = COf; } paramsDirty = true; return; }   // (a change with no easing keeps the beat too)
-      morph = { from: eng.snapshot(), to: snap, t0: performance.now(), ms };
+      morph = { from: eng.snapshot(), to: snap, t0: performance.now(), ms, cycFix: 0, cycS: 0 };
+      // (the beats the blend will run at its mean rate, and how far from the slide's phase that leaves the beat: the shorter way round, at most half a beat)
+      { const c0 = morph.from.cyc, c1 = snap.cyc; if (Number.isFinite(c0) && Number.isFinite(c1)) { const run = c0 + ms / 1000 * (((morph.from.hr || 60) + (snap.hr || 60)) / 2) / 60, d = c1 - run; morph.cycFix = d - Math.round(d); } }
       morphParamsAt = morph.t0; paramsDirty = true;   // (the start posts the params once; the ticks then post them about 4 times a second)
       stoppedAt = timer ? null : morph.t0;   // (begun while the model stands still, the page hidden: it has not begun to play)
       running = true; start();
