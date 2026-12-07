@@ -238,7 +238,7 @@ export function centredBox(vp: Viewport, kind: CentredKind, visual = 'outline'):
     // a wide screen's reading widths (app-09 .pz-rw-*): the outline, the table, the quick check, a chart, a plane, in the teaching card's body size B
     const B = clampN(2.311 * pzh, 17, 28), at = (n: number, share: number) => Math.min(n * B, share * vp.w);
     // (the six ladders, 2D's `.pz-panel.fill`, keep the screen's width: every other panel is a reading width)
-    if (visual !== 'ladders') w = visual === 'outline' ? at(50, 0.82) : visual === 'check' ? at(42, 0.82) : visual === 'plane' ? at(48, 0.74) : at(54, 0.82);
+    if (visual !== 'ladders') w = visual === 'outline' ? at(50, 0.82) : visual === 'check' ? at(42, 0.82) : visual === 'plane' || visual === 'ranked' ? at(48, 0.74) : at(54, 0.82);
   }
   const top = Math.max(m, safe.top), foot = Math.round(wideFoot(vp, Math.round(w), vp.h - Math.max(m, safe.bottom)));
   return { w: Math.round(w), maxH: Math.round(Math.min(vp.h - 2 * m, foot - top)), top: m, room: vp.h - 2 * m, foot };

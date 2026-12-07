@@ -27,7 +27,7 @@ export function safeLine(line: string): string {
 }
 
 /** The visuals a slide may ask for in place of its figure's card (the 2D `visual`). */
-export const VISUALS = new Set(['table', 'ladders', 'outline', 'check', 'plane', 'scale', 'quadrant', 'walls', 'allpatients']);
+export const VISUALS = new Set(['table', 'ladders', 'outline', 'check', 'plane', 'scale', 'quadrant', 'walls', 'allpatients', 'ranked']);
 const PRESET_IDS = new Set((PRESETS as readonly { id: string }[]).map((p) => p.id));
 const TOOL_KINDS = new Set<string>([...CHART_TOOLS, ...INSTRUMENT_TOOLS]);
 /** What the author writes for each slide's words; these are read by name, everything else goes through the field table. */

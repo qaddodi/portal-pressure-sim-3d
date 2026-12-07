@@ -40,6 +40,7 @@ import { shiftData, stateOfStep, shiftTrail } from '../charts/shift/data.ts';
 import { LaddersCard } from '../charts/ladder/LaddersCard.tsx';
 import { AllPatientsCard } from '../charts/small/AllPatientsCard.tsx';
 import { WallsCard } from '../charts/walls/WallsCard.tsx';
+import { RankedCard } from '../charts/ranked/RankedCard.tsx';
 import { ghostOf } from './ghost.ts';
 import { claimSlide, claimSlideOptions, holdSlideDevices } from './slide-claim.ts';
 import { StiffCard } from '../charts/stiff/StiffCard.tsx';
@@ -206,6 +207,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
     case 'visual:ladders': return <LaddersCard slide={cs as never} deck={copied as never} />;
     case 'visual:allpatients': return <AllPatientsCard slide={cs as never} deck={copied as never} />;
     case 'visual:walls': return <WallsCard />;
+    case 'visual:ranked': return <RankedVisual deck={deck} cs={cs} fpOf={fpOf} />;
     case 'doppler': case 'fibroscan': case 'abdomen': case 'hvpg': case 'scope': {
       const ghost = ghostOf(cs as never, i, copied.slides as never, fpOf as never, stateOf);
       return <>{ghost ? <p className="pz-ghost"><span>{ghost.label}</span><b>{ghost.value}</b></p> : null}
@@ -326,10 +328,10 @@ function Shift({ deck, i, lit, live }: { deck: Deck; i: number; lit?: string[]; 
   return <ShiftCard stages={data.stages} vals={data.vals} trails={data.trails} at={i} lit={lit} live={live as never} />;
 }
 
-/** A summary on the plane (visual: 'plane'): one named point for each patient the slide's `of` lists. */
-function PlaneVisual({ deck, cs, fpOf }: { deck: Deck; cs: CopiedSlide; fpOf: (id: string) => Fp | null }) {
+/** The points a summary visual draws: one for each patient the slide's `of` lists. The rows whose readings are known at once, from the deck's states and the patients baked at build time, are in the
+ *  first drawing; only a row not worked out waits. */
+function useSummaryPoints(deck: Deck, cs: CopiedSlide, fpOf: (id: string) => Fp | null) {
   const of = cs.of as never, slides = deck.slides as never, fps = fpOf as never;
-  // (the rows whose readings are known at once, from the deck's states and the patients baked at build time, are in the first drawing; only a row not worked out waits)
   const [points, setPoints] = useState<Awaited<ReturnType<typeof loadPoints>>>(() => pointsSync(of, slides, fps));
   const states = useStates((s) => s.results[deck.id]);
   useEffect(() => {
@@ -339,5 +341,16 @@ function PlaneVisual({ deck, cs, fpOf }: { deck: Deck; cs: CopiedSlide; fpOf: (i
     void loadPoints(of, slides, fps, engine() as never).then((p) => { if (on) setPoints(p); }, () => undefined);
     return () => { on = false; };
   }, [deck, cs, states]);  // eslint-disable-line react-hooks/exhaustive-deps
+  return points;
+}
+
+/** A summary on the plane (visual: 'plane'): one named point for each patient the slide's `of` lists. */
+function PlaneVisual({ deck, cs, fpOf }: { deck: Deck; cs: CopiedSlide; fpOf: (id: string) => Fp | null }) {
+  const points = useSummaryPoints(deck, cs, fpOf);
   return <PlaneCard plane={cs.plane as never} points={points} room={useToolRoomValue() || undefined} />;
+}
+
+/** The treatments ranked (visual: 'ranked'): the same points the plane reads, drawn as before-and-after rows. */
+function RankedVisual({ deck, cs, fpOf }: { deck: Deck; cs: CopiedSlide; fpOf: (id: string) => Fp | null }) {
+  return <RankedCard points={useSummaryPoints(deck, cs, fpOf)} />;
 }

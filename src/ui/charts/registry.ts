@@ -29,6 +29,7 @@ import { smallEntry } from './small/entry.ts';
 import { traceEntry } from './trace/entry.ts';
 import { vitalsEntry } from './vitals/entry.ts';
 import { wallsEntry } from './walls/entry.ts';
+import { rankedEntry } from './ranked/entry.ts';
 import { menuEntry } from './menu/entry.ts';
 import { scoresEntry } from './scores/entry.ts';
 import { lobuleEntry } from './lobule/entry.ts';
@@ -102,6 +103,7 @@ export const CHARTS: ChartKind[] = [
   traceEntry,
   vitalsEntry,
   wallsEntry,
+  rankedEntry,
   menuEntry,
   scoresEntry,
   lobuleEntry,

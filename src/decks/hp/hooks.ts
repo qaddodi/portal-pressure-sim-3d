@@ -114,7 +114,7 @@ export const CARD_LANDED: Readonly<Record<string, string>> = {
 export const FEATURES: ReadonlyMap<string, Feature> = new Map(TABLE.map((f) => [f.id, f]));
 
 /** The visuals that are charts: landed when the chart registry says so (the 2D name on the left, the chart kind on the right). */
-const VISUAL_CHART: Readonly<Record<string, string>> = { allpatients: 'small', ladders: 'ladder', walls: 'walls' };
+const VISUAL_CHART: Readonly<Record<string, string>> = { allpatients: 'small', ladders: 'ladder', walls: 'walls', ranked: 'ranked' };
 
 /** The feature a need id stands for: a line of the table, or one of the families the registries keep (a tool kind, a procedure, a visual that is a chart), so a feature that lands in
  *  its registry lands here with no line to add. `null`: nobody owns it (readiness says so, and a test fails on it). */

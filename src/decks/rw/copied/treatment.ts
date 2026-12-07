@@ -3,6 +3,85 @@
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
+// The flow and pressure plane's axes, shared by the "Compared" slides below (the busy one with every treatment, and the one-treatment steps).
+const FLOW_AXES = {
+ "x": { "key": "pvFlow", "min": 0, "max": 1.6, "ticks": [0, 0.4, 0.8, 1.2, 1.6], "name": "Portal flow, L/min", "short": "Flow, L/min", "abbr": "Flow" },
+ "y": { "key": "ppg", "min": 0, "max": 18, "ticks": [0, 6, 12, 18], "name": "PPG (PV − IVC), mmHg", "short": "PPG, mmHg", "abbr": "PPG" },
+};
+
+// The treatments as the "Compared" slides name them: the slide each one's state comes from, its name and its short name on the plane.
+const TREATMENTS = [['prop', 'Propranolol', 'Prop.'], ['carv', 'Carvedilol', 'Carv.'], ['terli', 'Terlipressin', 'Terli.'], ['oct', 'Octreotide', 'Oct.'], ['vs', 'TIPS', '']] as const;
+type Treat = (typeof TREATMENTS)[number][0];
+const treatment = (id: Treat) => TREATMENTS.find((t) => t[0] === id)!;
+/** A treatment's row on a summary: the patient before treatment (the ring) and on it (the dot). */
+const ringAndDot = (id: Treat) => { const [, name, short] = treatment(id); return { id, from: 'target', name, ...(short ? { short } : {}) }; };
+
+// 7 Dec 2026, Mohammad's pick of the treatments slide's options 1, 2 and 4 (the busy plane above, drawn three less busy ways). The words are placeholders for the copy thread to settle.
+const FIRST_MINUTES = 'Terlipressin and octreotide are the model\'s peak and first-minutes effects, not what they hold for hours.';
+const STEP_OF_TERLI = 'Terlipressin\'s fall here is the model\'s peak effect, fitted to small studies; a larger 2-hour cohort measured a much smaller fall. Read it as a direction, not a size.';
+const STEP_OF_OCT = 'Octreotide\'s effect on the portal pressure is brief: this is its first minutes, and the model has it gone within a quarter of an hour.';
+const MODEL_ONLY = 'The numbers are the model\'s for this one patient, not trial results.';
+/** A "Compared" slide that shows one treatment on the plane: the ring, its dot and the two resistance lines between them (`rays`). */
+const step = (id: Treat, title: string, line: string, notes: string, ask: [string, string], caveat?: string, rays: number[] = [20, 30]) => ({
+  id: `step-${id}`, cam: 'liver', visual: 'plane', plane: { base: 'flow-ppg', ...FLOW_AXES, iso: { rays } }, of: [ringAndDot(id)],
+  kicker: 'Compared', title, line, ...(caveat ? { caveat } : {}), notes: `${notes} ${MODEL_ONLY}`, ask,
+});
+const COMPARED_SLIDES: CopiedDeck['slides'] = [
+ {
+  id: 'lad', cam: 'fit', visual: 'ladders',
+  of: [{ id: 'target', name: 'No treatment', kicker: 'Baseline' }, ...TREATMENTS.map(([id, name]) => ({ id, name, kicker: id === 'vs' ? 'Shunt' : 'Treatment' }))],
+  kicker: 'Compared', title: 'Where each treatment takes the pressure down',
+  line: 'Each ladder is one treatment, from the gut to the right atrium. The red blocks mark where the pressure falls. '
+    + 'The drugs lower the gut side by a few mmHg; only the TIPS changes how far it falls across the liver.',
+  caveat: FIRST_MINUTES,
+  notes: 'The same patient as the slides before, one ladder for each treatment, read from the gut to the right atrium. Most of the fall in every ladder is across the sinusoids. '
+    + 'The drugs lower the pressure on the gut side of the ladder and nudge the heart side up a little; a TIPS opens a channel around the liver, so the portal vein falls to meet the hepatic vein. '
+    + `${MODEL_ONLY} Terlipressin's size is a fitted peak effect and octreotide's is its first minutes: see their steps.`,
+  ask: [
+   'Where does the pressure fall in every ladder, and what does a TIPS change?',
+   'Across the liver, in every ladder. The drugs lower the gut side; a TIPS shortens the fall across the liver by bypassing it.',
+  ],
+ },
+ {
+  id: 'ranked', cam: 'liver', visual: 'ranked', of: TREATMENTS.map(([id]) => ringAndDot(id)),
+  kicker: 'Compared', title: 'How far each treatment lowers the pressure',
+  line: 'The ring is the patient before treatment, the dot on treatment. A TIPS takes the gradient furthest; each drug takes a fifth of it or less.',
+  caveat: 'Terlipressin is a fitted peak value; octreotide\'s fall is gone within a quarter of an hour.',
+  notes: 'One row for each treatment given alone to the same decompensated patient, best at the top: the ring is the portal pressure gradient before treatment '
+    + 'and the dot on treatment, on a scale that starts at zero. '
+    + `A TIPS lowers the gradient by more than half; each drug lowers it by about a fifth or less. ${MODEL_ONLY} `
+    + 'Terlipressin\'s fall is fitted to small studies and a larger cohort measured less; octreotide\'s fall is its first minutes only.',
+  ask: ['Which treatment lowers the gradient most, and which drug comes next?', 'A TIPS lowers it most. Of the drugs, carvedilol lowers it furthest here.'],
+ },
+ step('prop', 'Propranolol moves the patient left',
+  'The ring is the patient before treatment, the dot on propranolol. Less blood flows in, so the dot moves left; the pressure falls less than the flow, so it lands on a steeper line.',
+  'Propranolol lowers cardiac output and so portal inflow. On the flow and pressure plane the dot moves left, and because the pressure falls less than the flow it ends on a steeper resistance line.',
+  ['Which way does propranolol move the patient on this plane?', 'Left: less portal inflow. The resistance line gets slightly steeper.']),
+ step('carv', 'Carvedilol moves the patient furthest left',
+  'The ring is the patient before treatment, the dot on carvedilol. It cuts the inflow furthest of the beta-blockers, so the dot ends lowest of them.',
+  'Carvedilol lowers portal inflow and, through its α1 blockade, intrahepatic tone. On this plane it still ends on a steeper line, because the inflow falls by more than the pressure does, '
+  + 'so the α1 effect shows as a lower dot rather than a lower line.',
+  ['Why does carvedilol land lower than propranolol?', 'It also lowers the resistance inside the liver, so the pressure falls further for the same drop in inflow.']),
+ step('terli', 'Terlipressin cuts the inflow most of the drugs',
+  'The ring is the patient before treatment, the dot on terlipressin. It constricts the gut\'s arterioles, so the flow falls furthest of the drugs and the line gets steeper.',
+  'Terlipressin constricts the splanchnic arterioles, so portal inflow falls furthest of the drugs here while the mean arterial pressure rises. '
+  + 'In this model the dot lands on a markedly steeper line, '
+  + 'because the flow falls by more than the pressure does. The size of its pressure fall is fitted to small studies and is the model\'s peak effect; '
+  + 'a larger 2-hour cohort measured a much smaller fall.',
+  ['Why is the terlipressin line steeper than the others?', 'The inflow falls by more than the pressure does, so the same pressure now divides across a smaller flow.'], STEP_OF_TERLI),
+ step('oct', 'Octreotide moves the patient only a little',
+  'The ring is the patient before treatment, the dot on octreotide in its first minutes. The dot barely leaves the ring, and it comes back.',
+  'Octreotide blocks splanchnic vasodilatory peptides and lowers inflow a little. The model\'s dot is its first minutes only: '
+  + 'its effect on the portal pressure is brief and the dot returns to the ring '
+  + 'within about a quarter of an hour, so a continuous infusion does not hold it down.',
+  ['Does octreotide hold the pressure down?', 'Not for long. Its effect fades within minutes, so the dot returns to where the patient started.'], STEP_OF_OCT),
+ step('vs', 'A TIPS drops the patient to a lower line',
+  'The ring is the patient before treatment, the dot after a TIPS. The flow rises and the pressure falls: the dot lands on a much lower resistance line.',
+  'A TIPS opens a low-resistance channel around the liver. The portal flow rises and the gradient, read across the stent as the portosystemic gradient, falls, so the dot lands on a much lower line. '
+  + 'The resistance here is that of the whole circuit, not the liver alone.',
+  ['Why does a TIPS move the dot down instead of left?', 'It lowers the resistance of the whole circuit instead of the inflow, so the flow rises while the pressure falls.'], undefined, [5, 20]),
+];
+
 const TREATMENT_DATA: CopiedDeck = {
  "id": "treatment",
  "level": "advanced",
@@ -379,47 +458,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "id": "flowres",
    "cam": "liver",
    "visual": "plane",
-   "plane": {
-    "base": "flow-ppg",
-    "x": {
-     "key": "pvFlow",
-     "min": 0,
-     "max": 1.6,
-     "ticks": [
-      0,
-      0.4,
-      0.8,
-      1.2,
-      1.6
-     ],
-     "name": "Portal flow, L/min",
-     "short": "Flow, L/min",
-     "abbr": "Flow"
-    },
-    "y": {
-     "key": "ppg",
-     "min": 0,
-     "max": 18,
-     "ticks": [
-      0,
-      6,
-      12,
-      18
-     ],
-     "name": "PPG (PV − IVC), mmHg",
-     "short": "PPG, mmHg",
-     "abbr": "PPG"
-    },
-    "iso": {
-     "rays": [
-      5,
-      10,
-      20,
-      30,
-      40
-     ]
-    }
-   },
+   "plane": { "base": "flow-ppg", ...FLOW_AXES, "iso": { "rays": [5, 10, 20, 30, 40] } },
    "of": [
     {
      "id": "target",
@@ -465,6 +504,7 @@ const TREATMENT_DATA: CopiedDeck = {
     "The drugs move it left, carvedilol furthest, each onto a steeper line because inflow falls. A TIPS lowers the resistance of the whole circuit, so the dot drops to a much lower line."
    ]
   },
+  ...COMPARED_SLIDES,
   {
    "id": "schisto",
    "preset": "schisto",
