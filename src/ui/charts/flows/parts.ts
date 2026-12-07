@@ -84,7 +84,9 @@ export function flowParts(input: FlowsInput | null | undefined, of: 'portal' | '
   if (!Q || !Q.length) return null;
   if (of === 'inflow') {
     const q = (id: string) => Math.max(0, Q[EI[id]!] || 0);
-    const pv = q('PRE_R') + q('PRE_L'), ha = q('A_HR') + q('A_HL');
+    // (the arterial blood that reaches the sinusoids, out of the lobes' arterial plexus, as the engine's arterialIn reads it (metrics.js): the lobar arteries
+    // also carry the arterioportal shunt, which the portal venules' flow already counts)
+    const pv = q('PRE_R') + q('PRE_L'), ha = q('PBP_RS') + q('PBP_LS');
     const pct = wholeShares([pv, ha], 100);
     return INFLOW.map(([id, name, tone], i) => ({ id, name, tone, pct: pct[i]! })).filter((p) => p.pct > 0);
   }

@@ -46,8 +46,8 @@ export const JUNCTION_ROWS = Object.freeze([
   { node: 'PVT_L', host: 'PV_TRUNK', at: 0.384, label: 'Portal vein (where the coronary vein joins it)', short: 'PV', ends: [['LGV_CONF', 'to']], clotOn: 'last' },
   { node: 'LPV_U', host: 'PVH_L', at: 0.28, label: 'Left portal vein (where the paraumbilical vein leaves it)', short: 'LPV', ends: [['C3', 'from']], clotOn: 'first' },
   { node: 'LPV_X', host: 'PVH_L', at: 0.426, label: 'Left portal vein (where the Meso-Rex bypass joins it)', short: 'LPV', ends: [['REX', 'to']], clotOn: 'first' },
-  { node: 'LPV_A', host: 'PVH_L', at: 0.64, label: 'Left portal vein (where the arterioportal shunt joins it)', short: 'LPV', ends: [['AP_L', 'to']], clotOn: 'first' },
-  { node: 'RPV_A', host: 'PVH_R', at: 0.2, label: 'Right portal vein (where the arterioportal shunt joins it)', short: 'RPV', ends: [['AP_R', 'to']], clotOn: 'first' },
+  { node: 'LPV_A', host: 'PVH_L', at: 0.64, label: 'Left portal vein (where the arterioportal shunt joins it)', short: 'LPV', ends: [['AP_L', 'to'], ['AF_L', 'to']], clotOn: 'first' },
+  { node: 'RPV_A', host: 'PVH_R', at: 0.2, label: 'Right portal vein (where the arterioportal shunt joins it)', short: 'RPV', ends: [['AP_R', 'to'], ['AF_R', 'to']], clotOn: 'first' },
 ]);
 
 /** A junction node's compliance (mL/mmHg): a hair, so a node on a vein holds no blood worth the circulation's volume (the systemic numbers do not move). */

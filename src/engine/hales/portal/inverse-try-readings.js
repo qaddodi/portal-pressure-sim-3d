@@ -8,7 +8,7 @@ export const TRY_READINGS = {
   "psvd": {"whvp":9,"fhvp":7,"ra":4,"lsm":5,"ssm":49,"spleen":15,"plt":90,"varix":1},
   "pvt": {"whvp":9,"fhvp":7,"lsm":5,"spleen":16,"plt":80,"pvVel":4,"varix":1},
   "ivcweb": {"whvp":18,"fhvp":17,"ivc":17,"ra":4,"asc":2,"lsm":25},
-  "rhf": {"whvp":23,"fhvp":22,"ra":21,"lsm":34,"asc":2,"saag":1.5,"plt":195,"spleen":12},
+  "rhf": {"whvp":23,"fhvp":22,"ra":21,"lsm":34,"asc":3,"saag":1.5,"plt":195,"spleen":12},
   "cirrhosis-rhf": {"whvp":22,"fhvp":12,"ra":10,"lsm":33,"plt":85,"spleen":16,"asc":1},
 };
 deepFreeze(TRY_READINGS);

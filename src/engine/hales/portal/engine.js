@@ -2,7 +2,7 @@
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
 import { deepFreeze } from '../core/physiology.js';
-import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES } from './topology.js';
+import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES, ARTERIAL_PLEXUS } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   heartFlow, fillShape, systoleShape, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
@@ -20,7 +20,22 @@ import { REFILL_TAU_S } from './hb-refill.js';
 import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused } from './kidney.js';
 import { ALB, albuminStep } from './albumin.js';
 
-const KNEE = { artery: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
+const KNEE = { artery: [1e9, 1], plexus: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
+/** An arterioportal shunt's whole conductance (mL/s per mmHg, before the blood's viscosity), artery to portal branch: it opens with cirrhosis and the extra
+ *  shunting (params.apShunt). Each lobe has one of each: the diffuse shunt through its arterial plexus (topology AP_R, AP_L) and the fistula (AF_R, AF_L). */
+const apConductance = (s, extra) => 0.5 * (0.05 * s * s * s + 0.1 * extra);
+/** The diffuse arterioportal shunt's feeding arterioles' share of its conductance (topology ARTERIAL_PLEXUS): with its outlet's, ap, the whole in series. */
+const AP_FEED = ARTERIAL_PLEXUS.ap / (ARTERIAL_PLEXUS.ap - 1);
+/** The vessel graph a snapshot's arrays (V, P, Q and the rest) are laid out in: its node and edge ids, hashed (FNV-1a). restore() reads a snapshot of this
+ *  graph as it is, one of the graph before the arterial plexus (GRAPH_BEFORE_PLEXUS) by its ids, and refuses any other: the arrays go by position, and a
+ *  snapshot of another graph read as this one put each vessel's blood in its neighbour's place. */
+const GRAPH_ID = (() => {
+  let h = 0x811c9dc5;
+  for (const c of NODES.map((n) => n.id).join(',') + '|' + EDGES.map((e) => e.id).join(',')) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16);
+})();
+/** What the arterial plexus added to the graph (topology ARTERIAL_PLEXUS, 7 Dec 2026): a snapshot without a graph id and this much shorter is from before it. */
+const GRAPH_BEFORE_PLEXUS = { nodes: ['PBP_R', 'PBP_L'], edges: ['PBP_RS', 'PBP_LS', 'AF_R', 'AF_L'] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
 export const MAX_LIVE_DT = 0.1;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
@@ -1028,7 +1043,12 @@ export class Engine {
           R *= e.tone === 'splanchnic' ? spl : e.tone === 'systemic' ? sys : Math.pow(d.spl, HA_TONE.share) / this.habr;
           // The gut's and the liver's arterioles keep their flow when tense ascites lifts the pressure they drain into (BELLY_LIFT): their resistance falls
           // by the share of their driving pressure the belly has taken, so the inflow holds as the belly fills.
-          if (lift > 0 && e.tone !== 'systemic') { const dp = Math.max(1, P[f] - P[t]); R *= dp / (dp + lift); }
+          // (Not the arterial plexus's outflow (topology plexus): its two ends are both in the liver, and the belly lifts them together.)
+          if (lift > 0 && e.tone !== 'systemic' && !e.plexus) { const dp = Math.max(1, P[f] - P[t]); R *= dp / (dp + lift); }
+          // (A lobar artery also carries the diffuse arterioportal shunt's own feeding arterioles into the lobe's arterial plexus (topology ARTERIAL_PLEXUS): their
+          // conductance, ap / (ap - 1) of the shunt's, beside the lobe's arterioles; the shunt's outlet from the plexus is ap of it. In series the two are the
+          // shunt's whole conductance, so the shunt and the hepatic artery carry the flow they did from the artery itself.)
+          if (e.lobar) R = 1 / (1 / R + AP_FEED * apConductance(s, 0));
           if (e.tone === 'splanchnic') {
             // Venoarteriolar response: marked venous hypertension constricts the feeding arterioles.
             const ex = P[t] - this.ext[t] - (this.refP ? this.refP[t] : this.Pbase[t]);
@@ -1045,7 +1065,12 @@ export class Engine {
           const lf = this.liftE[k], x = extE[this.edgeExt[k]] + lf, Pb = this.PbL;   // (the collapse point in the frame the vein's mechanics were set in: liftE)
           if (lf !== this._PbLift) { for (let i = 0; i < this.N; i++) Pb[i] = this.Pbase[i] - lf; this._PbLift = lf; }
           this.vx[k] = x;
-          const up = P[f] >= P[t] ? f : t, dn = up === f ? t : f;
+          // (A held-open crossing's (tetherE) inlet is the end its blood comes from, by the flow of the step before, not by which end's pressure is higher: drained
+          // to the hiatus's pressure, its ends no longer hold each other, and a short piece of the cava, cut at a junction, has its two ends within a few hundredths
+          // of a mmHg. Read from the pressures, its inlet swapped ends between one solve and the next: the solves of a quiet step never met (PICARD_MAX every
+          // half-second step) and the cava cycled 2.20 to 2.31 mmHg across the chest's from one 10 s step to the next, a healthy patient set to decompensated
+          // cirrhosis with 9 L (test/belly-lift-rest.mjs, 7 Dec 2026). Held to the flow, they meet in 0 to 4 solves, at 2.265 ± 0.001.)
+          const up = (this.tetherE[k] && this.Q[k] !== 0 ? this.Q[k] > 0 : P[f] >= P[t]) ? f : t, dn = up === f ? t : f;
           // Starling resistor: downstream end collapsed → flow set by upstream − external pressure. (Not a hepatic vein's ostium while a covered stent
           // drains into that vein: the stent is placed through the vein's junction with the cava and holds it open, so its outlet cannot collapse in tense
           // ascites. Engine review F-11, 5 Dec 2026, independent review B5: at 9 L the collapsed ostium took 4.2 mmHg of an 8 mm TIPS's PPG. Read from the
@@ -1140,7 +1165,10 @@ export class Engine {
           const occ = this.occlusion(e.id), stent = e.shunt === 'tips' || e.shunt === 'dips' || e.shunt === 'custom';
           if (stent && occ >= 0.995) g = 0;
           // (every shunt's resistance is the blood's: the arterioportal one too, engine review L3)
-          else if (e.shunt === 'ap') g = 0.5 * (0.05 * s * s * s + 0.1 * p.apShunt) / visc;
+          // (the diffuse shunt from the lobe's arterial plexus, ARTERIAL_PLEXUS.ap of its conductance: the rest, its feeding arterioles, sits in the lobar artery,
+          // above; the fistula of the extra shunting straight from the hepatic artery)
+          else if (e.shunt === 'ap') g = ARTERIAL_PLEXUS.ap * apConductance(s, 0) / visc;
+          else if (e.shunt === 'apf') g = apConductance(0, p.apShunt) / visc;
           // Diameter grades both the shunt fraction and the portosystemic gradient.
           else if (e.shunt === 'tips' && p.tips.on) g = stentConductance('tips', p.tips.d, this.Q[k], visc, occ, p, e.id);
           else if (e.shunt === 'dips' && p.dips.on) g = stentConductance('dips', p.dips.d, this.Q[k], visc, occ, p, e.id);
@@ -1777,6 +1805,37 @@ export class Engine {
     this.pi.lastPh = ph;
   }
 
+  /** A snapshot laid out in this engine's graph (GRAPH_ID), in place: one from before the arterial plexus (no graph id, short by GRAPH_BEFORE_PLEXUS) has its
+   *  arrays spread to this graph by id, the plexus at the pressure its two arterioles' resistances set between the hepatic artery and the sinusoids (its blood
+   *  then within a few mL of the settled patient's) and the new vessels' flows 0 until the first step; any other graph is refused. */
+  regraph(c) {
+    if (c.graph === GRAPH_ID) return;
+    const nAdd = GRAPH_BEFORE_PLEXUS.nodes.length, eAdd = GRAPH_BEFORE_PLEXUS.edges.length;
+    if (c.graph != null || c.V?.length !== this.N - nAdd || (c.Q && c.Q.length !== this.E - eAdd)) {
+      if (c.graph == null && c.V?.length === this.N) return;   // (one made by this graph before snapshots carried its id)
+      throw new Error(`restore: a saved state from another vessel graph (${c.graph ?? 'no id'}, ${c.V?.length} nodes; this engine's ${GRAPH_ID}, ${this.N})`);
+    }
+    const oldN = NODES.map((n, i) => i).filter((i) => !GRAPH_BEFORE_PLEXUS.nodes.includes(NODES[i].id));
+    const oldE = EDGES.map((e, k) => k).filter((k) => !GRAPH_BEFORE_PLEXUS.edges.includes(EDGES[k].id));
+    const spread = (a, idx, len, fill) => { if (!Array.isArray(a) || a.length !== idx.length) return a; const out = Array.from({ length: len }, (_, j) => fill(j)); idx.forEach((j, i) => { out[j] = a[i]; }); return out; };
+    const nodes = (a, fill) => spread(a, oldN, this.N, fill), edges = (a) => spread(a, oldE, this.E, () => 0);
+    c.P = nodes(c.P, (i) => this.Pbase[i]);
+    // (the plexus between its two arterioles' resting resistances, Rbase: the pressure they set at the old patient's hepatic artery and sinusoids)
+    for (const [id, a, b] of [['PBP_R', 'A_HR', 'PBP_RS'], ['PBP_L', 'A_HL', 'PBP_LS']]) {
+      const i = this.ni[id], ga = 1 / this.Rbase[this.ei[a]], gb = 1 / this.Rbase[this.ei[b]];
+      c.P[i] = (ga * c.P[this.edgeF[this.ei[a]]] + gb * c.P[this.edgeT[this.ei[b]]]) / (ga + gb);
+    }
+    c.V = nodes(c.V, (i) => this.nodeC[i] * this.liverStiff(i) * c.P[i]);
+    c.Q = edges(c.Q); c.Qf = edges(c.Qf); c.gapQ = edges(c.gapQ); c.Pf = nodes(c.Pf, (i) => c.P[i]);
+    // (the flows as the new vessels carry them: the plexus passes on what the lobar arteriole fed the sinusoids, and the arteriole now also feeds the lobe's
+    // arterioportal shunt, which in the old graph left the hepatic artery itself; the fistula's share of it, with params.apShunt, starts on the first step)
+    for (const q of [c.Q, c.Qf]) if (Array.isArray(q)) for (const [a, b, ap] of [['A_HR', 'PBP_RS', 'AP_R'], ['A_HL', 'PBP_LS', 'AP_L']]) {
+      const ka = this.ei[a]; q[this.ei[b]] = q[ka]; q[ka] += q[this.ei[ap]];
+    }
+    if (c.ref) { c.ref.P = nodes(c.ref.P, (i) => this.Pbase[i]); c.ref.Q = edges(c.ref.Q); c.ref.Vbase = nodes(c.ref.Vbase, (i) => this.Vbase[i]); }
+    c.graph = GRAPH_ID;
+  }
+
   /** Relax to quasi-steady state (no respiration, no pulsatility). */
   // Relaxation steps are a numerical device, not elapsed physiological time: the clock is restored.
   settle(n = 1) {
@@ -2404,7 +2463,7 @@ export class Engine {
       else if (this.edgeF[j] === HA) { qout += this.Q[j]; if (EDGES[j].lobar) qart += Math.abs(this.Q[j]); }
     }
     const share = qart > 1e-9 ? Math.abs(this.Q[k]) / qart : 0;
-    const ap = this.ei[EDGES[k].lobar];   // (the lobe's arterioportal shunt, intrahepatic: it leaves the tree past the lobar artery)
+    const ap = this.ei[EDGES[k].lobar];   // (the lobe's arterioportal fistula, intrahepatic: it leaves the tree past the lobar artery; the diffuse shunt is in Q[k] already)
     return this.Q[k] + (ap != null ? this.Q[ap] : 0) + share * (qin - qout);
   }
 
@@ -2610,7 +2669,7 @@ export class Engine {
    *  display windows refill (display-mean.js seed) instead of reading the first seconds' partial windows. */
   snapshot({ rest = false } = {}) {
     return structuredClone({
-      params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
+      graph: GRAPH_ID, params: this.paramsTarget(), V: Array.from(this.V), P: Array.from(this.P), Q: Array.from(this.Q), t: this.t, day: this.day, clockS: this.clockS, daysS: this.daysS,
       baro: this.baro, baroMap: this.baroMap, MAPf: this.MAPf, habr: this.habr, hr: this.hr, slow: this.slow, blood: this.blood,
       cyc: this.cyc || 0, COf: this.COf, qpm: this.qpm,   // (qpm: the buffer response's averaged portal inflow, portalInflowMean) (EXT-ENG-1: the beat's phase and the cardiac-output filter belong to the moment too)
       lv: this.lv,   // (the lungs' and ventricle's share of the beat, lvStep)
@@ -2632,6 +2691,7 @@ export class Engine {
   }
   restore(s) {
     const c = structuredClone(s);
+    this.regraph(c);
     this.params = deepMerge(defaultParams(), c.params);
     oneBetaBlocker(this.params, null);   // (a state saved before one beta-blocker at a time)
     if (c.params && !Object.hasOwn(c.params, 'albuminSet')) this.params.albuminSet = Math.abs(this.params.albumin - albuminOfDisease(this.params.cirrhosis) - (c.slow?.albGiven || 0)) > 1e-9;   // (a state saved before the albumin followed the disease)

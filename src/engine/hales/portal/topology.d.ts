@@ -26,6 +26,7 @@ export type NetEdge = {
     R?: number;
     lobe?: string;
     venules?: string;
+    plexus?: boolean;
     zone?: string;
     G?: number;
     role?: string;
@@ -60,6 +61,9 @@ export declare const EDGES: NetEdge[];
 export declare const JUNCTION_ROWS: readonly JunctionRow[];
 /** Where the caudate lobe lies on the cava: the share of the IVC (host IVC_IS, 0 at the renal veins to 1 at the hepatic veins' ostia) behind it, and that stretch's length (cm). */
 export declare const CAUDATE_ON_IVC: { readonly host: string; readonly from: number; readonly to: number; readonly cm: number };
+/** The lobes' arterial plexus (nodes PBP_R, PBP_L): resting pressure (mmHg), compliance per lobe (mL/mmHg), and ap, the diffuse arterioportal shunt's outlet
+ *  from the plexus over its whole conductance (its feeding arterioles beside the lobar artery's take ap / (ap - 1)). */
+export declare const ARTERIAL_PLEXUS: { readonly P: number; readonly C: { readonly R: number; readonly L: number }; readonly ap: number };
 /** The ids of the pieces a host is cut into, from its `from` end, for each host that is cut (a vein that is whole is not a key). */
 export declare const JUNCTION_PIECES: Record<string, string[]>;
 /** For a piece: its host's id (a vein cut in pieces is one vein: a name given to it reaches every piece, and its clot or narrowing is read on it). */

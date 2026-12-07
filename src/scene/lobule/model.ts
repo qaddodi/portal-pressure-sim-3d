@@ -9,7 +9,8 @@ import { TRACT_AREA, areaAt } from './growth.ts';
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
 /** The right lobe's nodes and edges the lobule is read at (lobule-model.js LOBE). */
-export const LOBE = { pv: 'RPV', sin: 'SIN_R', cv: 'CV_R', hv: 'RHV', q: 'SIN_RR', a: 'A_HR', pre: 'PRE_R', post: 'POST_R_RHV' } as const;
+// (a: the arterial blood into the sinusoids, out of the lobe's arterial plexus: the lobar artery A_HR also carries the arterioportal shunt, engine topology ARTERIAL_PLEXUS)
+export const LOBE = { pv: 'RPV', sin: 'SIN_R', cv: 'CV_R', hv: 'RHV', q: 'SIN_RR', a: 'PBP_RS', pre: 'PRE_R', post: 'POST_R_RHV' } as const;
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export const smooth = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

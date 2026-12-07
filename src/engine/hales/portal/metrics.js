@@ -68,7 +68,8 @@ export function computeMetrics(eng, out = null, opts = null) {
   const shuntFraction = shuntShareOf(eng.Qf || eng.Q, ei, eng.params, SHARE).share;
 
   const hepFlow = qf(eng, 'SIN_RR') + qf(eng, 'SIN_LL');
-  const arterialIn = qf(eng, 'A_HR') + qf(eng, 'A_HL');
+  // (the arterial blood that reaches the sinusoids: out of the lobes' arterial plexus, not the lobar arteries, which also carry the arterioportal shunt the portal inflow counts)
+  const arterialIn = qf(eng, 'PBP_RS') + qf(eng, 'PBP_LS');
 
   const extS = eng.extf || eng.ext;   // (the shown means of the outside pressure go with the shown pressures: eng.varix)
   const varE = eng.varix('VAR', P, 0, undefined, extS), varG = eng.varix('GV', P, 0, undefined, extS);

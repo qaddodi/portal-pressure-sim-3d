@@ -53,6 +53,18 @@ deepFreeze(FRAME);
 // pressures follows it: the lymph's healthy offset (lymph.js) and the varix's tear point (engine.js VARIX.Tcrit).
 export const CAVAL_GAP = 1.5;
 // (topology.js FRAME step 3: the suprahepatic cava is in the chest and rests at its own pressure; the step down to it is the diaphragm's waterfall, topology.js FRAME.)
+/** The lobes' arterial plexus (nodes PBP_R, PBP_L): resting pressure (mmHg, in the listed frame, between the hepatic artery's 88 and the sinusoids' 7)
+ *  and compliance (mL/mmHg, right and left lobe in the lobes' arterial shares, 4.0 : 2.7). Phenomenological, not measured: the peribiliary plexus itself
+ *  holds far less blood than 1.67 mL/mmHg (the hepatic arterial tree here is 0.03, the aorta 1.8); the node stands for all the distensibility between the
+ *  lobar arterioles and the sinusoids, and is set so the hepatic artery's beat is damped (time constant about 2.7 s) before the arterial blood joins the
+ *  portal blood (test/portal-beat-cirrhosis.mjs). The resting pressure splits the arterioles' resistance, 84 % before the plexus and 16 % after it
+ *  (66.5 : 79.5 of 79.5 mmHg); both pieces carry the buffer response's tone, so the arterial inflow is the same as without the plexus.
+ *  ap: the diffuse arterioportal shunt of cirrhosis (AP_R, AP_L) leaves the plexus, and its whole conductance (engine.js apConductance) is split in two
+ *  pieces in series: its outlet from the plexus to the portal branch, ap times it, and its feeding arterioles, ap / (ap - 1) times it, beside the lobar
+ *  arteriole into the plexus (in series the two are the whole). ap follows where the pressure falls along it (decompensated cirrhosis at 0.85: 42.4 mmHg
+ *  from the hepatic artery to the plexus, 8.0 from the plexus to the portal branches, so ap = 50.4 / 8.0), so the shunt and the hepatic artery carry the
+ *  flow they were calibrated to. A true arterioportal fistula (params.apShunt) stays artery to vein (AF_R, AF_L), so it still pulses the portal vein. */
+export const ARTERIAL_PLEXUS = deepFreeze({ P: 20, C: { R: 1, L: 0.67 }, ap: 6.3 });
 const CAVAL_ABOVE = new Set(['AO', 'HA', 'RA', 'SVC', 'AZY', 'UPPV']);
 const BASE_NODES = [
   // id, label, P, C, ext, kind
@@ -82,6 +94,17 @@ const BASE_NODES = [
   ['VAR', 'Esophageal varices', 6.5, 0.08, 'eso', 'varix'],
   ['GV', 'Gastric fundal varices', 8.2, 0.08, 'gas', 'varix'],
 
+  // (The lobes' arterial plexus: the hepatic arterial blood reaches the sinusoids through the terminal arterioles and the peribiliary plexus, a
+  // capillary bed round the bile ducts that drains into the sinusoids and the portal venules (its 'internal roots of the portal vein'), and in
+  // cirrhosis the arterioportal communications open mostly through it and the sinusoids (trans-plexal and trans-sinusoidal routes, Bookstein 1982),
+  // not artery to vein. Its distensibility damps the beat of the arterial inflow before it joins the portal blood. Without it the arterioles fed the
+  // sinusoid inlet and the arterioportal shunts the portal branches straight from the hepatic artery's pulse, and the stiffer the liver the more of
+  // that pulse ran back up the portal vein: the portal vein's beat pulsatility rose with cirrhosis (breath held, decompensated: 0.08 at 0.5, 0.22 at
+  // 0.92, 0.30 at 0.98), the cirrhotic vein out-beat the healthy one (0.05), and the deck's Before-TIPS patient read Phasic (app test
+  // doppler-portal-phasic, 7 Dec 2026). ARTERIAL_PLEXUS: its resting pressure and compliance, model choices (no measurement of either exists),
+  // set so the arterial beat no longer reaches the portal vein; not stiffened with the liver (liverStiff), as the fibrosis is the sinusoids'.)
+  ['PBP_R', 'Arterial plexus (right lobe)', ARTERIAL_PLEXUS.P, ARTERIAL_PLEXUS.C.R, 'liv', 'plexus'],
+  ['PBP_L', 'Arterial plexus (left lobe)', ARTERIAL_PLEXUS.P, ARTERIAL_PLEXUS.C.L, 'liv', 'plexus'],
   ['SIN_R', 'Sinusoids (inlet)', 7.0, 6, 'liv', 'liver'],
   ['SIN_L', 'Sinusoids (inlet)', 7.0, 4, 'liv', 'liver'],
   ['CV_R', 'Central veins', 4.8, 2, 'liv', 'liver'],
@@ -123,7 +146,7 @@ const LIFTED_NODES = BASE_NODES.map((n) => ({ ...n, P: n.P + (CAVAL_ABOVE.has(n.
 /** @typedef {{ id: string, from: string, to: string, kind: string, label?: string, Q?: number, tone?: string, d?: number, vd?: number, lobar?: string, R?: number, lobe?: string,
  *   zone?: string, G?: number, role?: string, w?: string, route?: [string, string], dMax?: number, Ropen?: number, dMinRatio?: number, code?: string, open?: number,
  *   variant?: boolean, spontaneous?: boolean, systemic?: boolean, shunt?: string, len?: number, portal?: boolean,
- *   bedP?: number, part?: string, share?: number, clot?: boolean, junction?: string, venules?: string }} NetEdge (venules: a vein whose blood first crosses a lobe's central venules, the id of that lobe's venule edge, computeG; bedP: a vein that lumps its organ's venous bed into the drawn vein, the pressure where it leaves the organ; part, share, clot: a piece of a cut vein, its host's id, its share of the host's length and whether the host's clot or narrowing sits on it) */
+ *   bedP?: number, part?: string, share?: number, clot?: boolean, junction?: string, venules?: string, plexus?: boolean }} NetEdge (plexus: the arterial plexus's outflow to the sinusoids, ARTERIAL_PLEXUS; venules: a vein whose blood first crosses a lobe's central venules, the id of that lobe's venule edge, computeG; bedP: a vein that lumps its organ's venous bed into the drawn vein, the pressure where it leaves the organ; part, share, clot: a piece of a cut vein, its host's id, its share of the host's length and whether the host's clot or narrowing sits on it) */
 /** @type {NetEdge[]} */
 const BASE_EDGES = [
   // Arterial supply
@@ -132,13 +155,18 @@ const BASE_EDGES = [
   { id: 'A_SPL', from: 'AO', to: 'SPL', Q: 5.0, kind: 'arteriole', tone: 'splanchnic', d: 5, label: 'Splenic artery' },
   { id: 'A_LGA', from: 'AO', to: 'STO', Q: 1.6, kind: 'arteriole', tone: 'splanchnic', d: 3, label: 'Left gastric artery' },
   { id: 'A_HEP', from: 'AO', to: 'HA', Q: 6.7, kind: 'artery', d: 5, label: 'Common hepatic artery' },
-  // (A_HR and A_HL are the lobes' arterioles, where the arterial resistance and the buffer response's tone sit, and also the lobar arteries
-  // the Doppler samples (lobar: the lobe's arterioportal shunt). Sampled, each is the conduit before its lobe's tree: its arterioles' flow, its
-  // lobe's arterioportal shunt (intrahepatic, past the lobar artery) and its share of the tree's filling
+  // (A_HR and A_HL are the lobes' arterioles up to the arterial plexus, where most of the arterial resistance and the buffer response's tone sit, and also the lobar arteries
+  // the Doppler samples (lobar: the lobe's arterioportal fistula, AF_R / AF_L). Sampled, each is the conduit before its lobe's tree: its arterioles' flow (which
+  // carries the diffuse arterioportal shunt too, as it leaves the plexus), its lobe's fistula (intrahepatic, past the lobar artery) and its share of the tree's filling
   // (engine.js velocity), at the lobar artery's width vd, from Murray's law (d³ shared as the flow: 5 mm × 0.6^⅓ = 4.2, × 0.4^⅓ = 3.7 mm).
   // Read through the arterioles' own drawn width they ran at 120 cm/s with an RI of 0.32, 13 Nov 2026.)
-  { id: 'A_HR', from: 'HA', to: 'SIN_R', Q: 4.0, kind: 'arteriole', tone: 'habr', d: 3, vd: 4.2, lobar: 'AP_R', label: 'Right hepatic artery' },
-  { id: 'A_HL', from: 'HA', to: 'SIN_L', Q: 2.7, kind: 'arteriole', tone: 'habr', d: 2.5, vd: 3.7, lobar: 'AP_L', label: 'Left hepatic artery' },
+  { id: 'A_HR', from: 'HA', to: 'PBP_R', Q: 4.0, kind: 'arteriole', tone: 'habr', d: 3, vd: 4.2, lobar: 'AF_R', label: 'Right hepatic artery' },
+  { id: 'A_HL', from: 'HA', to: 'PBP_L', Q: 2.7, kind: 'arteriole', tone: 'habr', d: 2.5, vd: 3.7, lobar: 'AF_L', label: 'Left hepatic artery' },
+  // (The plexus's outflow to the sinusoids: the last of the arterioles' resistance, with their tone (habr), so the two pieces share the buffer response
+  // and a drug's tone as the one arteriole did. plexus: the belly's lift (engine.js BELLY_LIFT) is made up once, on the lobar arteriole: the plexus's
+  // pressure rises with the sinusoids it drains into, so the lift takes its drive from the arteriole above it, not from this piece.)
+  { id: 'PBP_RS', from: 'PBP_R', to: 'SIN_R', Q: 4.0, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids (right)' },
+  { id: 'PBP_LS', from: 'PBP_L', to: 'SIN_L', Q: 2.7, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids (left)' },
   { id: 'A_REN_L', from: 'AO', to: 'KID_L', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Left renal artery' },
   { id: 'A_REN_R', from: 'AO', to: 'KID_R', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Right renal artery' },
   { id: 'A_LOW', from: 'AO', to: 'LOWV', Q: 17.0, kind: 'arteriole', tone: 'systemic', d: 9, label: 'Lower-body arteries' },
@@ -226,9 +254,12 @@ const BASE_EDGES = [
   { id: 'C9', from: 'IVCI', to: 'AZY', kind: 'collateral', route: ['IVCI', 'SVC'], dMax: 10, Ropen: 0.2, open: 2, label: 'Ascending lumbar → azygos (caval collateral)', code: 'C9', systemic: true },
   { id: 'C8', from: 'CONF', to: 'PVH', kind: 'collateral', route: ['CONF', 'PVH'], dMax: 6, Ropen: 0.15, label: 'Periportal collaterals (cavernoma)', code: 'C8' },
 
-  // Arterioportal shunting (scales with cirrhosis)
-  { id: 'AP_R', from: 'HA', to: 'RPV', kind: 'shunt', shunt: 'ap', label: 'Arterioportal shunt (right)' },
-  { id: 'AP_L', from: 'HA', to: 'LPV', kind: 'shunt', shunt: 'ap', label: 'Arterioportal shunt (left)' },
+  // Arterioportal shunting (scales with cirrhosis): from the lobe's arterial plexus (the trans-plexal route, ARTERIAL_PLEXUS), past the lobar artery.
+  { id: 'AP_R', from: 'PBP_R', to: 'RPV', kind: 'shunt', shunt: 'ap', label: 'Arterioportal shunt (right)' },
+  { id: 'AP_L', from: 'PBP_L', to: 'LPV', kind: 'shunt', shunt: 'ap', label: 'Arterioportal shunt (left)' },
+  // (The extra arterioportal shunting, params.apShunt: a fistula, artery to portal branch with no bed between, so its beat reaches the portal vein whole.)
+  { id: 'AF_R', from: 'HA', to: 'RPV', kind: 'shunt', shunt: 'apf', label: 'Arterioportal fistula (right)' },
+  { id: 'AF_L', from: 'HA', to: 'LPV', kind: 'shunt', shunt: 'apf', label: 'Arterioportal fistula (left)' },
 
   // Interventions (off unless enabled)
   // (The TIPS leaves the right portal vein at RPV_T and drains into the right hepatic vein at RHV_T, near its junction with the cava (JUNCTION_ROWS): the stretch of

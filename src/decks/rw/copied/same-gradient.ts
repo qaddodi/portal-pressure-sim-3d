@@ -60,7 +60,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 80K and no ascites.",
+   "vignette": "A 58-year-old man with alcohol-associated cirrhosis, abstinent for two years, has small esophageal varices on EGD, platelets of 81K and no ascites.",
    "kicker": "Reference",
    "site": "sin",
    "title": "With purely sinusoidal resistance the PPG is close to the HVPG",
