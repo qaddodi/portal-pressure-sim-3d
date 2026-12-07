@@ -93,7 +93,8 @@ test('Budd-Chiari: anticoagulation, then an angioplasty of a hepatic vein; the a
   const a = find(b, (e) => e.step === 'anticoag')!, p = find(b, (e) => e.step === 'angioplasty')!;
   assert.ok(a.day < p.day, 'anticoagulation first');
   assert.equal(p.label, 'Angioplasty, right hepatic vein');
-  assert.ok(at(b, p.day - 1).asc > 5, 'massive ascites before');
+  // (4.5 L since the RA ramp (engine PR 61, 7 Dec 2026): the gentler drive holds 4.9 L before the angioplasty, was 7.6; still a large, tense belly)
+  assert.ok(at(b, p.day - 1).asc > 4.5, `massive ascites before (${at(b, p.day - 1).asc} L)`);
   // (medical therapy first (Baveno VIII), and it has not cleared the fluid: the angioplasty is what does, not the anticoagulation's lysis on the way to it)
   assert.ok(at(b, p.day - 1).asc > 0.9 * at(b, a.day).asc, `the fluid has not given way on medical therapy (${at(b, a.day).asc} L, then ${at(b, p.day - 1).asc} L)`);
   assert.ok(b.now.ascitesL < 1, `a residual under a litre after (${b.now.ascitesL}): the model clears the fluid over weeks, not at once`);

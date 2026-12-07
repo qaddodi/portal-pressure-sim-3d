@@ -58,15 +58,18 @@ test('every stop of every course says the baked day\'s numbers, whatever the liv
   assert.ok(checked > 50, `numbers were checked (${checked})`);
 });
 
-test('the first bleed starts at PPG 8.4, the baked day 0, not the live 8.5', async () => {
+// (10.7 since 7 Dec: the course's cirrhosis ramp starts on Day 0, and Day 0 is now the patient the ramp starts from, settled; before, Day 0 read the preset (8.4)
+// and Day 1 jumped to 10.7)
+test('the first bleed starts at PPG 10.7, the baked day 0', async () => {
   const h = HISTORIES.find((x) => x.id === 'hist-bleed')!, b = await LOAD[h.id]!();
   const tl = new Timeline(host());
   tl.adopt(entriesOf(b, h.name), b.snap.params);
   const { story, stops } = caseOf(tl, b.days, h, () => new Map());
-  assert.equal(b.days[0]!.v.ppg, 8.4);
+  assert.equal(b.days[0]!.v.ppg, 10.7);
+  assert.equal(b.days[1]!.v.ppg, 10.7, 'and Day 1 does not jump from it');
   const m = caseViewOf(story, stops).moments[0]!;
   assert.ok(m.type === 'start');
-  assert.equal(m.type === 'start' ? (await import('../src/ui/timeline/story.ts')).dayReadings(story.series, 0, false).rows.find((r) => r.k === 'ppg')?.b : null, 8.4);
+  assert.equal(m.type === 'start' ? (await import('../src/ui/timeline/story.ts')).dayReadings(story.series, 0, false).rows.find((r) => r.k === 'ppg')?.b : null, 10.7);
 });
 
 test('the ascites balance at a stop is the course\'s day-scale trend: one number for a day, from the baked days alone', async () => {

@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "b33b81df4ac0cdfe9ed93d67a39babdf4d618582",
+ "engine": "8f3efe64cb5e0555a9d7051bd1d03382e8465350",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -168,7 +168,7 @@
    "ppg": 17.9,
    "ra": 7.2,
    "ivc": 9.5,
-   "map": 84.9,
+   "map": 84.8,
    "lsm": 46.6,
    "pvVel": 15
   },

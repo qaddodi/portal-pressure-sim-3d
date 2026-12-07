@@ -140,8 +140,15 @@ export function kidneyUna(e) {
   return { una: una + d, d, N: t.N };
 }
 
-/** Renin relative to the healthy patient's: e^−N (the drive the kidney retains sodium on). */
-export const kidneyRenin = (e) => (e.slow.kid ? Math.exp(-kidneyTerms(e).N) : 1);
+/** Renin relative to the healthy patient's: e^−N (the drive the kidney retains sodium on), bounded for the readout.
+ *  (Unbounded, e^−N reached 1e27 when the renal perfusion pressure floors at 1 mmHg and 147 in the Budd-Chiari preset at day 0. Plasma renin
+ *  activity in the sickest group measured, patients who went on to circulatory dysfunction after paracentesis, was 28.8 ± 19.0 ng/mL/h against
+ *  1.35 ± 0.94 in healthy people on a low-sodium diet (Ruiz-del-Arbol 1997, literature/pdf/ruizdelarbol1997.txt:202, :136-138): about 21 times,
+ *  35 at one SD above. So the readout follows e^−N exactly up to RENIN_KNEE (25), then eases (C1) toward RENIN_MAX (50) and never passes it.
+ *  It is a readout only: nothing in the engine reads it, N itself is not touched.) */
+export const RENIN_KNEE = 25, RENIN_MAX = 50;
+export const boundRenin = (x) => x <= RENIN_KNEE ? x : RENIN_KNEE + (RENIN_MAX - RENIN_KNEE) * (1 - Math.exp(-(x - RENIN_KNEE) / (RENIN_MAX - RENIN_KNEE)));
+export const kidneyRenin = (e) => (e.slow.kid ? boundRenin(Math.exp(-kidneyTerms(e).N)) : 1);
 
 /** One day step (or a fraction), after the engine's ascites update. The ascites moved since the last step (by the day's Starling balance or the
  *  live steps' trickle; a tap is booked by kidneyTap) is what the plasma and interstitium gave. */
