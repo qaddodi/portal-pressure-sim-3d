@@ -15,7 +15,6 @@
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
 import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
-import type { CompressedTextureMipmap } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -38,7 +37,6 @@ import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/from2d/lobule-look.generated.js';
 import { useTokens } from '../lobule/from2d/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra } from '../lobule/plate-client.ts';
-import type { MipLevel } from '../lobule/mip-chain.ts';
 import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
 import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
 import { deviceClass, isPhone } from '../../ui/layout/device.ts';
@@ -63,7 +61,7 @@ import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
-import { sendAhead, uploadPace, type TextureUploader, type UploadPace } from '../materials/warm.ts';
+import { bytesTexture, hasBytes, layIn, roomOf, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -153,54 +151,13 @@ interface Coloured {
 
 const quant = (s: PlateState): PlateState => { const q = (x: number) => Math.round(clamp(x, 0, 1) * 32) / 32; return { congU: q(s.congU), septU: q(s.septU), fibSin: q(s.fibSin), act: q(s.act), fibPre: q(s.fibPre), fibPost: q(s.fibPost) }; };
 
-/** A picture the worker painted (plate-client.ts PlatePic: its bytes in the GPU's order and its lower levels), or a stand-in with no bytes (a test's): what the plate's textures are made from. */
-type Pic = { width: number; height: number; close(): void; data?: Uint8Array; levels?: MipLevel[] | null };
-/** Whether a picture is held as bytes (the worker's), not a bitmap or a stand-in. */
-const hasBytes = (p: Pic): boolean => !!p.data && ArrayBuffer.isView(p.data) && p.data.length > 0;
-/** What a kept texture's GPU room fits: the picture's size, and whether it is bytes with levels (three keys its GL texture on how it is filled: one never takes the other's room). */
-const roomOf = (p: Pic): string => `${p.width} x ${p.height}${hasBytes(p) ? (p.levels?.length ? ' bytes, levels' : ' bytes') : ''}`;
-/** A texture for a picture held as bytes: no flip and no premultiplying on the way (the bytes are the GPU's already), its levels laid in as they came (never made on the page). */
-function bytesTexture(p: Pic): DataTexture {
-  const t = new DataTexture(null, p.width, p.height);
-  t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = false; t.unpackAlignment = 4;
-  t.minFilter = p.levels?.length ? LinearMipmapLinearFilter : LinearFilter; t.magFilter = LinearFilter;
-  return t;
-}
-/** Lays a picture in a plate texture: bytes as its image and its levels as the mipmaps (level 0 first); a bitmap or a stand-in as the image. */
-function layIn(t: Texture, p: Pic): void {
-  t.image = p;
-  // (three reads a level as { data, width, height }: the worker's are { data, w, h })
-  const lower = hasBytes(p) && p.levels?.length ? p.levels.map((l) => ({ data: l.data, width: l.w, height: l.h })) : null;
-  const ms: CompressedTextureMipmap[] = lower ? [{ data: p.data!, width: p.width, height: p.height }, ...lower] : [];
-  t.mipmaps = ms;
-  t.needsUpdate = true;
-}
+// (a picture held as bytes and its texture: materials/warm.ts, shared with the strand detail window)
 /** How long the tiles take to ease from one build to the next (ms). */
 /** Whether two builds of one attribute differ anywhere (exactly: a single float). */
 const differs = (a: Float32Array, b: Float32Array): boolean => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true; return false; };
 const CELL_EASE_MS = 900, MARKS_DIP_MS = 260, PLATE_CROSS_MS = 700;
-/** The most page time a frame spends sending a new picture to the GPU (ms): as many bands as fit, at least one. One band a frame took 30 steps at the ambient 30 frames a second, a second
- *  and more from the picture ready to the fade (5 Dec ?perf, Mac Safari: ready at 230 ms, fade at 1150). The GPU's own cost is bounded by the frame's share of BYTES (warm.ts UploadPace). */
-let uploadFrameMs = 4;
-/** Sets the frame's share (the tests ask for the old one-step-a-frame with 0). */
-export const setUploadFrameMs = (ms: number): void => { uploadFrameMs = ms; };
-/** The most steps one frame takes (a step that sends nothing, reading materials or skipping a picture, still counts). */
-const UPLOAD_STEPS_A_FRAME = 64;
-/**
- * Takes the upload's steps for this frame: until it is done (false), or the frame's share of bytes (`pace`, from the gaps after the frames that sent) or of page time is spent (true:
- * more to send next frame). One step at least: a picture must go.
- */
-export function stepUpload(up: { step(maxBytes?: number): boolean; sentBytes?: number }, now: () => number = () => clock.now(), budgetMs = uploadFrameMs,
-  pace: Pick<UploadPace, 'left' | 'spend' | 'rest'> = uploadPace): boolean {
-  const t0 = now();
-  for (let k = 0; k < UPLOAD_STEPS_A_FRAME; k++) {
-    const more = up.step(Math.max(1, pace.left));
-    pace.spend(up.sentBytes ?? 0);
-    if (!more) { pace.rest(); return false; }
-    if (pace.left <= 0 || now() - t0 >= budgetMs) return true;
-  }
-  return true;
-}
+// (a frame's share of a picture's upload, stepUpload, is the page's one rule for every picture sent ahead: materials/warm.ts)
+export { stepUpload, setUploadFrameMs } from '../materials/warm.ts';
 /**
  * How long the Lobule must rest before the other stains are painted ahead (page ms). iPhone ?perf at 00e43f8b: four of five switches found nothing painted ahead: a click came
  * before the rest (1.5 s), the first painting (0.5 to 0.9 s on a phone) and the second were done. Painting ahead is the worker's time, and its answer is bytes handed over (no copy):

@@ -24,7 +24,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "A poor one: a high MELD argues against an elective TIPS. Evaluate her for liver transplant, with LVP and albumin meanwhile."
   ],
   [
-   "In constrictive pericarditis with ascites, the PPG is 11 mmHg and the right atrial pressure 22 mmHg. Why is a TIPS the wrong first move?",
+   "In constrictive pericarditis with ascites, the PPG is 11 mmHg and the right atrial pressure 22 mmHg. Why is a TIPS not the right first treatment?",
    "Congestion, not sinusoidal resistance, drives the ascites, and a stent adds preload to a right atrium that is already overloaded. Treat the pericardial disease first."
   ],
   [

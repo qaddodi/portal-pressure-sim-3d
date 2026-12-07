@@ -498,7 +498,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "A covered TIPS lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. The cost: most portal blood now bypasses the liver, and liver blood flow, {liver}, is mostly arterial.",
    "notes": "Baveno VIII advises considering a TIPS for bleeding despite secondary prophylaxis with carvedilol and banding (4.13). The stent creates a channel from the portal vein to a hepatic vein, so the gradient falls below the level at which varices bleed. The portal blood that bypasses the liver also carries a risk of hepatic encephalopathy.",
    "ask": [
-    "What does a TIPS cost the liver?",
+    "What does the liver lose with a TIPS?",
     "Most of its portal perfusion, which now bypasses the liver through the stent. The hepatic arterial buffer response makes up part of the loss."
    ],
    "lineAhead": "A covered TIPS will lower the gradient. The cost is portal perfusion: most portal blood will bypass the liver, and most of the liver's blood will come from the hepatic artery."
@@ -770,7 +770,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "Carvedilol took the HVPG from {hvpg@y2-hvpg} to {hvpg@carv}; the TIPS, a PPG of {ppg@rebleed} to a PSG of {ppg@tips}. The varix lags: both dots lie above the line; banding put it below.",
    "notes": "The line is the model's cirrhosis from mild to severe, each point at steady state after a year, with the varix (left) and its wall stress as a fraction of the rupture threshold (right) against the HVPG, as on the {talk:varices} talk. The dots are this talk's visits. A varix regresses over weeks to months; left alone, it would return to the line, down to its resting 2 mm on the flat part. Banding left portal pressure unchanged, and the varix grows back to the line within months (see Preventing the next bleed). The ring is him after the TIPS. The cause was never removed, so each treatment bought time and none ended the climb. Wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace's law; AASLD 2024 p. 1193). Baveno VIII 4.8 combines carvedilol with banding after a bleed, and 4.13 says to consider a TIPS when bleeding continues. One model patient per point; real patients vary far more.",
    "ask": [
-    "Which of his treatments moved the varix without moving the HVPG?",
+    "Which of his treatments removed the varix without lowering the HVPG?",
     "Banding: it obliterates the varix but leaves portal pressure unchanged, so the varix recurs after the bands slough."
    ]
   },

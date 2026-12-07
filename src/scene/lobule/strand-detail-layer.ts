@@ -1,8 +1,10 @@
 // The page's side of the strand detail window (strand-detail.ts): asks the worker for a window once the camera rests on a zoomed view, shows it over the plate's strands (plate.ts uDet), fades it
 // out when what it holds stops being what the screen wears (a look, a stain or a crossfade), and lets it go when the view zooms back out.
-import { Texture, LinearFilter, LinearMipmapLinearFilter, type Camera, type Object3D, type Vector4 } from 'three';
+import type { Camera, Object3D, Texture, Vector4 } from 'three';
 import { DETAIL_REST_MS, stepDetailFade, visibleUvRect, wantWindow, windowServes, type DetailWindow } from './strand-detail.ts';
-import type { DetailAsk, DetailTissue } from './strand-detail-worker.ts';
+import type { DetailAsk, DetailReply, DetailTissue } from './strand-detail-worker.ts';
+import type { PicturePixels } from './mip-chain.ts';
+import { bytesTexture, layIn, sendAhead, stepUpload, type TextureUploader } from '../materials/warm.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triEase, type StainKind } from './trichrome.ts';
 
@@ -23,12 +25,12 @@ export interface DetailFrame {
   ahead?: { plateKey: string; half: 'look' | 'stain'; stain: StainKind; tissue: DetailTissue | null } | null;
 }
 
-/** A window's pictures: the strands', and the tissue plate's when it was painted too. */
-interface Held { tex: Texture; tissue: Texture | null; win: DetailWindow; key: string }
+/** A window's pictures: the strands', and the tissue plate's when it was painted too; `up` sends them to the GPU a frame's share at a time, null once sent (or where nothing sends ahead). */
+interface Held { tex: Texture; tissue: Texture | null; win: DetailWindow; key: string; up: TextureUploader | null }
 
 export class StrandDetail {
   private w: Worker | null = null;
-  private dead = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined';
+  private dead = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined';
   private id = 0;
   private asked: { id: number; key: string; win: DetailWindow } | null = null;
   /** The window on top: its window, the strands it holds, how much shows (k). */
@@ -37,6 +39,8 @@ export class StrandDetail {
   private under: Held | null = null;
   /** A window painted and waiting to go on top. */
   private next: Held | null = null;
+  /** A window painted and still being sent to the GPU, a frame's share at a time: it becomes `next` once all of it is there, so no frame draws it before (a draw would send it whole). */
+  private sending: Held | null = null;
   private k = 0;
   private k0 = 0;
   private movedAt = 0;
@@ -52,6 +56,10 @@ export class StrandDetail {
   /** One frame. True while a window fades or a new one is being painted (another frame is wanted). */
   step(f: DetailFrame): boolean {
     const dt = this.lastNow < 0 ? 0 : Math.min(100, f.now - this.lastNow); this.lastNow = f.now;
+    // (a window being sent: this frame's share of it, and it waits on top only once the GPU has all of it)
+    // (the frame it is all there asks for the next too, as the worker's answer did: the window goes on top and fades in from there)
+    const sendingMore = !!this.sending?.up && stepUpload(this.sending.up), sentNow = !!this.sending && !sendingMore;
+    if (sentNow) { this.drop(this.next); this.next = this.sending; this.next!.up = null; this.sending = null; }
     if (f.moving || this.movedAt === 0) this.movedAt = f.now;
     const key = StrandDetail.keyOf(f.plateKey, f.half, f.stain);
     const rect = f.calm ? visibleUvRect(f.camera, f.plate, f.side) : null;
@@ -95,25 +103,27 @@ export class StrandDetail {
     // ask for a window once the camera has rested, if none serves what the screen shows
     const rested = f.now - this.movedAt >= DETAIL_REST_MS;
     const serving = (w: DetailWindow | null, k: string): boolean => !!w && k === key && !!rect && windowServes(w, rect, f.devW);
-    const need = !!want && rested && !this.dead && !serving(this.cur?.win ?? null, this.cur?.key ?? '') && !serving(this.next?.win ?? null, this.next?.key ?? '');
+    const need = !!want && rested && !this.dead && !serving(this.cur?.win ?? null, this.cur?.key ?? '') && !serving(this.next?.win ?? null, this.next?.key ?? '')
+      && !serving(this.sending?.win ?? null, this.sending?.key ?? '');
     if (need && want && !(this.asked && this.asked.key === key && serving(this.asked.win, key))) this.ask(want, key, f);
     // while a plate crosses in, the window for what it brings is painted now (the camera has rested), so it is waiting when the crossing ends
     const ah = f.ahead ?? null, aKey = ah ? StrandDetail.keyOf(ah.plateKey, ah.half, ah.stain) : '';
     const aRect = ah && !f.moving ? visibleUvRect(f.camera, f.plate, f.side) : null, aWant = aRect ? wantWindow(aRect, f.devW) : null;
     const aServed = (w: DetailWindow | null, k: string): boolean => !!w && k === aKey && !!aRect && windowServes(w, aRect, f.devW);
-    const aNeed = !!ah && !!aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '');
+    const aNeed = !!ah && !!aWant && rested && !this.dead && !aServed(this.cur?.win ?? null, this.cur?.key ?? '') && !aServed(this.next?.win ?? null, this.next?.key ?? '')
+      && !aServed(this.sending?.win ?? null, this.sending?.key ?? '');
     if (ah && aWant && aNeed && !(this.asked && aServed(this.asked.win, this.asked.key))) {
       this.ask(aWant, aKey, { ...f, half: ah.half, stain: ah.stain, tissue: ah.tissue });
     }
     // (frames are wanted while a window fades and while the camera has not yet rested for the first ask; the worker's answer wakes the clock itself)
-    return this.k !== (shows ? 1 : 0) || !!this.under || (f.calm && !!want && !rested);
+    return this.k !== (shows ? 1 : 0) || !!this.under || (f.calm && !!want && !rested) || sendingMore || sentNow;
   }
 
   private ask(win: DetailWindow, key: string, f: DetailFrame): void {
     try {
       if (!this.w) {
         this.w = new Worker(new URL('./strand-detail-worker.ts', import.meta.url), { type: 'module' });
-        this.w.onmessage = (e: MessageEvent<{ id: number; bmp?: ImageBitmap; tbmp?: ImageBitmap; error?: string }>) => this.land(e.data);
+        this.w.onmessage = (e: MessageEvent<DetailReply>) => this.land(e.data);
         this.w.onerror = () => { this.dead = true; this.asked = null; };
       }
       const ask: DetailAsk = { id: ++this.id, look: f.look, stain: f.stain, half: f.half, u: win.u, v: win.v, s: win.s, ...(f.tissue ? { tissue: f.tissue } : {}) };
@@ -121,32 +131,35 @@ export class StrandDetail {
       this.w.postMessage(ask);
     } catch { this.dead = true; this.asked = null; }
   }
-  private land(d: { id: number; bmp?: ImageBitmap; tbmp?: ImageBitmap; error?: string }): void {
+  private land(d: DetailReply): void {
     const a = this.asked;
-    if (!a || a.id !== d.id) { d.bmp?.close(); d.tbmp?.close(); return; }
+    if (!a || a.id !== d.id) return;
     this.asked = null;
-    if (!d.bmp) { this.dead = true; return; }
-    this.drop(this.next); this.next = { tex: picture(d.bmp, false), tissue: d.tbmp ? picture(d.tbmp, true) : null, win: a.win, key: a.key };
+    if (!d.pic) { this.dead = true; return; }
+    const tex = picture(d.pic, 'lobule strand window'), tissue = d.tpic ? picture(d.tpic, 'lobule tissue window') : null;
+    // (sent ahead, a band at a time under the frame's share, before any frame draws it; where nothing sends ahead (node), it waits on top at once, as before)
+    this.drop(this.sending); this.sending = { tex, tissue, win: a.win, key: a.key, up: sendAhead(tissue ? [tex, tissue] : [tex]) };
     this.wake();
   }
-  private drop(w: Held | null): void { if (!w) return; w.tex.dispose(); w.tissue?.dispose(); }
+  private drop(w: Held | null): void { if (!w) return; w.up?.dispose(); w.tex.dispose(); w.tissue?.dispose(); }
   /** The scene's pictures are gone (a lost context): the window is painted again when the camera next rests. */
   reset(): void {
-    this.drop(this.cur); this.drop(this.under); this.drop(this.next); this.cur = null; this.under = null; this.next = null; this.k = 0; this.k0 = 0; this.asked = null;
+    this.drop(this.cur); this.drop(this.under); this.drop(this.next); this.drop(this.sending);
+    this.cur = null; this.under = null; this.next = null; this.sending = null; this.k = 0; this.k0 = 0; this.asked = null;
     this.u.uStrD.value = this.blank; this.u.mapD.value = this.blank; this.u.uDetT.value = 0; this.u.uDet.value.set(0, 0, 1, 0);
     this.u.uStrD0.value = this.blank; this.u.mapD0.value = this.blank; this.u.uDetT0.value = 0; this.u.uDet0.value.set(0, 0, 1, 0);
   }
   dispose(): void { this.reset(); this.w?.terminate(); this.w = null; }
 }
 
-/** A window's bitmap as a texture (it is premultiplied and flipped already). The strands' picture is one level, linear: it is shown at about one texel a pixel,
- *  never smaller. The tissue's has its levels (the plate shader's blurs read them). The bitmap is let go once the GPU has it: a window is two 26 MB pictures,
- *  and a lost context drops the window (reset) and paints it again. */
-function picture(bmp: ImageBitmap, levels: boolean): Texture {
-  const tex = new Texture();
-  tex.image = bmp; tex.flipY = false; tex.premultiplyAlpha = false; tex.generateMipmaps = levels;
-  tex.minFilter = levels ? LinearMipmapLinearFilter : LinearFilter; tex.magFilter = LinearFilter; tex.anisotropy = levels ? 4 : 1;
-  tex.onUpdate = () => { bmp.close(); };
-  tex.needsUpdate = true;
+/** A window's picture as a texture: its bytes as the worker made them (flipped and premultiplied already; the tissue's with its levels, which the plate shader's blurs read; the strands'
+ *  one level, linear, shown at about one texel a pixel). The bytes are let go once the GPU has them: a window is two 26 MB pictures, and a lost context drops the window (reset) and paints it
+ *  again. */
+function picture(p: PicturePixels, name: string): Texture {
+  const pic = { ...p, close: () => undefined }, tex = bytesTexture(pic);
+  layIn(tex, pic);
+  tex.name = name; tex.anisotropy = p.levels?.length ? 4 : 1;
+  tex.onUpdate = () => { pic.data = NONE; pic.levels = null; tex.mipmaps = []; };
   return tex;
 }
+const NONE = new Uint8Array(0);

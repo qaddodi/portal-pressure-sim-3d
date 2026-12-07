@@ -7,14 +7,15 @@ import { blocksOf, handoutHTML } from '../src/ui/deck/handout.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { SAY, sayOf } from '../src/decks/say/index.ts';
 import type { Deck } from '../src/decks/schema.ts';
+import { AI_WORDS } from './helpers/deck-voice-rules.ts';
 
 /** Every built-in talk: the core twelve (core.ts) and More talks (more.ts). */
 const TALKS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
 const deck = async (id: string): Promise<Deck> => (await loadBuiltin(id))!;
 const authored = (d: Deck) => blocksOf(d).map((b) => b.parts[0]!.id);
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
-/** The human-writer list: words a person teaching fellows would not say. */
-const BANNED = /\b(delve|crucial|pivotal|robust|leverage|landscape|tapestry|navigate|realm|multifaceted|seamless|underscores?|showcases?|let's dive|key takeaways?|in conclusion)\b/i;
+/** The human-writer list: words a person teaching fellows would not say (tests/helpers/deck-voice-rules.ts, also read over every field of every talk by tests/deck-voice.test.ts). */
+const BANNED = AI_WORDS;
 /** A model reading typed as a number ("the HVPG is 11.1 mmHg"): the card shows it, live. Thresholds carry a comparison (≥10 mmHg, <12 mmHg) and pass. */
 const TYPED = /\b(HVPG|PPG|WHVP|FHVP|MAP|gradient|ascites|varix|varices|sinusoidal flow)\b[^.;:]{0,25}?\b(?:is|was|of|at|to|reads?|now)\s+(?:about\s+)?\d+(?:\.\d+)?\s?(?:mmHg|L|mm|%)(?![\w/])/;
 

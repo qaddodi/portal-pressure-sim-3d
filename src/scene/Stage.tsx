@@ -31,7 +31,7 @@ import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
 import { installShaderGuard } from '../debug/shader-guard.ts';
 import { setRenderer } from '../debug/gl-ref.ts';
-import { frameBegin, frameEnd, renderStats, watchUploads } from '../clock/render-stats.ts';
+import { frameBegin, frameEnd, slowFrameStats, watchUploads } from '../clock/render-stats.ts';
 import { sinusoidTap } from './sinusoid/explain-store.ts';
 import { lookCapture } from '../debug/look-hook.ts';
 import { figureShot, copyOfCanvas } from './figure-shot.ts';
@@ -267,7 +267,7 @@ function SceneBridge() {
   useEffect(() => {
     if (gl.domElement.style.opacity !== '1') gl.domElement.style.opacity = '0';   // (comes in with the first drawn frame, below)
     setRenderer(gl);
-    clock.setProbe(renderStats);
+    clock.setProbe(slowFrameStats);
     watchUploads(gl.getContext());   // (a slow frame names the large pictures it sent: render-stats.ts)
     const off = installShaderGuard(gl, cel.scene, () => clock.invalidate('shader-failed'),
       () => [...cel.post.materials, ...cel.post.dof.materials, ...cel.glowFx.materials, ...cel.organGlowFx.materials]);
