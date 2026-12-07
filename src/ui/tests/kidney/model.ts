@@ -10,7 +10,7 @@ export const WORDS = {
   urineNa: 'Urine sodium', naUnit: 'mmol/day', balance: 'Balance', kidney: 'Kidney', diuretic: 'Diuretic', retained: 'Retained',
   fluid: 'Fluid balance', lUnit: 'L/day', inn: 'In', out: 'Out', urine: 'Urine', other: 'Insensible and stool',
   dry: 'Above dry weight', plasmaBar: 'Plasma', interstitial: 'Interstitial', ascites: 'Ascites',
-  renin: 'Renin', reninUnit: '× normal', plasma: 'Plasma volume', intake: 'Sodium intake', litres: 'L',
+  renin: 'Renin', reninUnit: '× normal', intake: 'Sodium intake', litres: 'L',
   diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub, diureticsTip: DIURETICS_PANE.tip,
   line: 'Isotonic fluid; no free water, GFR or creatinine.',
   waiting: 'The model is not running yet.',

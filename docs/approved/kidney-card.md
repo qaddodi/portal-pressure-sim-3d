@@ -16,6 +16,11 @@ Mocks and their drawing script: `/mnt/project-files/mocks/kidney-test-card/` (ro
 - Tab: "Kidney", after Ascites, with the kidney icon (the kidney and its ureter leaving the hilum, `icon-paths.ts` `kidney`).
 - One source: every number is the engine's `metrics.kidney` (hales `kidney.js` kidneyRead: the disease clock's day, never the bedside instant), and the Ascites row is the Ascites card's litres.
 
+## His rulings after the build
+- 7 Dec 2026, 6:21 PM ET, "Do your recs" (on the two numbered suggestions after his iPhone screenshot of the Fluid view):
+  1. The split under "Above dry weight" carries its numbers in its names (Plasma +0.7, Interstitial +4.0, Ascites 2.7); the Fluid view's Plasma volume, Interstitial and Ascites rows are gone (they repeated the split). The Fluid view's figures are Renin alone. The card's height is unchanged (the Sodium view sets it).
+  2. Under Out, "Urine" and "Insensible and stool" each sit under their own part of the bar.
+
 ## Differences from the mock (told in the push report)
 - The figure rows are the app's 24 px rows (the mock drew 30).
 - The bars' corners are the app's 6 px control corner (the mock drew 3 px); the split bar under "Above dry weight" has square ends, as the Legend's key.

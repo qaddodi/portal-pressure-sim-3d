@@ -55,6 +55,8 @@ function SodiumScreen({ v }: { v: KidneyView }) {
 /** The split bar's parts, their classes written whole (scripts/css-unused.mjs keeps a rule only for a class the source names), and the empty split. */
 const STACK = ['kd-s0', 'kd-s1', 'kd-s2'] as const;
 const ZERO3 = [{ x: 0, w: 0 }, { x: 0, w: 0 }, { x: 0, w: 0 }];
+/** Label columns as wide as the bar's parts, never narrower than the label (a part with no label takes only its share). */
+const cols = (ws: readonly number[]): string => ws.map((w) => `minmax(max-content, ${Math.max(0.01, w).toFixed(3)}fr)`).join(' ');
 
 /** The fluid view's screen: the day's water in and out (urine, then insensible and stool), and the volume above dry weight split into plasma, interstitial and ascites. */
 function FluidScreen({ v }: { v: KidneyView }) {
@@ -75,9 +77,12 @@ function FluidScreen({ v }: { v: KidneyView }) {
           <b className="kd-io-n" data-tabular="">{v.outWord}</b>
         </div>
         <span />
-        {/* the labels under Out, as wide as its track: an empty number cell keeps the track's right edge */}
+        {/* the labels under Out, as wide as its track (an empty number cell keeps the track's right edge), each under its own part (Mohammad, 7 Dec: "Do your recs") */}
         <div className="kd-io-bar">
-          <div className="kd-labels"><span className="kd-lab">{v.urineWord}</span><span className="kd-lab kd-lab-end">{v.otherWord}</span></div>
+          <div className="kd-labels kd-under" style={{ gridTemplateColumns: cols([ur!.w, ot!.w, Math.max(0, 1 - ur!.w - ot!.w)]) }}>
+            <span className="kd-lab">{v.urineWord}</span>
+            <span className="kd-lab">{v.otherWord}</span>
+          </div>
           <i className="kd-io-n" aria-hidden="true" />
         </div>
       </div>
@@ -87,10 +92,11 @@ function FluidScreen({ v }: { v: KidneyView }) {
           {(dry ?? ZERO3).map((p, i) => <i key={i} className={`kd-seg ${STACK[i]}`} style={part(p.x, p.w)} />)}
         </div>
         {/* each name under its own part: three columns as wide as the parts, never narrower than the name (Plasma at the left, Interstitial centred, Ascites at the right) */}
-        <div className="kd-labels kd-under" style={{ gridTemplateColumns: (dry ?? ZERO3).map((p) => `minmax(max-content, ${Math.max(0.01, p.w).toFixed(3)}fr)`).join(' ') }}>
-          <span className="kd-lab">{WORDS.plasmaBar}</span>
-          <span className="kd-lab kd-lab-mid">{WORDS.interstitial}</span>
-          <span className="kd-lab kd-lab-end">{WORDS.ascites}</span>
+        {/* with its number: the split's three volumes are said here only, not again as rows (Mohammad, 7 Dec: "Do your recs") */}
+        <div className="kd-labels kd-under" style={{ gridTemplateColumns: cols((dry ?? ZERO3).map((p) => p.w)) }}>
+          <span className="kd-lab">{WORDS.plasmaBar} <b className="kd-lab-n" data-tabular="">{v.plasmaFig}</b></span>
+          <span className="kd-lab kd-lab-mid">{WORDS.interstitial} <b className="kd-lab-n" data-tabular="">{v.interFig}</b></span>
+          <span className="kd-lab kd-lab-end">{WORDS.ascites} <b className="kd-lab-n" data-tabular="">{v.ascitesFig}</b></span>
         </div>
       </div>
     </div>
@@ -108,7 +114,7 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
     { id: 'sodium', screen: <SodiumScreen v={v} />,
       figs: [[WORDS.renin, v.renin, WORDS.reninUnit], [WORDS.dry, v.dry, WORDS.litres], [WORDS.ascites, v.ascitesFig, WORDS.litres], [WORDS.intake, v.naIn, WORDS.naUnit]] },
     { id: 'fluid', screen: <FluidScreen v={v} />,
-      figs: [[WORDS.plasma, v.plasmaFig, WORDS.litres], [WORDS.interstitial, v.interFig, WORDS.litres], [WORDS.ascites, v.ascitesFig, WORDS.litres], [WORDS.renin, v.renin, WORDS.reninUnit]] },
+      figs: [[WORDS.renin, v.renin, WORDS.reninUnit]] },
   ];
   return (
     <div className="kd" data-pane="kidney" data-side={side ? '' : undefined} data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined}>

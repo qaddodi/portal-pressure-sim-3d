@@ -68,6 +68,7 @@
 .kd-dry .kd-labels { margin-top: 0; }
 .kd-labels.kd-under { display: grid; column-gap: var(--sp-2); transition: grid-template-columns var(--d-small) var(--ease); }
 .kd-under .kd-lab-mid { justify-self: center; }
+.kd-lab-n { font-weight: 600; color: var(--text); }
 .kd-under .kd-lab-end { justify-self: end; margin-left: 0; }
 
 /* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, name left, number right with its unit; two columns, one on a phone (as mocked) ── */
