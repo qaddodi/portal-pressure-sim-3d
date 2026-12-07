@@ -8,7 +8,7 @@ import { STASIS_MIN_D, advanceStreamAt, createReversalHold } from './blood.copie
 import { flowReversed, meanVel } from '../lenses/vel-normal.copied.js';
 
 interface Stream { vSlow?: number; vFast?: number; D: number; vd: number; hold?: number; settle?: number; sgn?: number; seed?: number; rev?: number }
-interface Frame { Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number> }
+interface Frame { Q: ArrayLike<number>; Qf?: ArrayLike<number>; D: ArrayLike<number>; morphing?: boolean }
 
 const NE = (EDGES as unknown[]).length;
 const edges = EDGES as { id: string; kind: string; d?: number }[];
@@ -57,7 +57,8 @@ export class Streams {
     if (this.fresh) {
       this.fresh = false;
       const h = this.healthy;
-      this.hold.step((k) => (h && flowReversed((f.Qf ?? f.Q)[k]!, h.Q[k] ?? 0) ? 1 : 0), f.t ?? 0, !!f.jump);
+      // (a slide's eased change of patient is itself the settling: the shown direction follows it as it goes, never held a breath behind it, so the landing is the end of the change)
+      this.hold.step((k) => (h && flowReversed((f.Qf ?? f.Q)[k]!, h.Q[k] ?? 0) ? 1 : 0), f.t ?? 0, !!f.jump || !!f.morphing);
       const sc = this.scratch;
       for (let k = 0; k < NE; k++) sc.D[k] = f.D[k]!;
       for (let k = 0; k < NE; k++) { sc.Q[k] = (f.Qf ?? f.Q)[k]!; this.velQf[k] = meanVel(sc, k); sc.Q[k] = f.Q[k]!; this.velQ[k] = meanVel(sc, k); }
@@ -65,8 +66,12 @@ export class Streams {
     const o = this.opts, ease = -Math.expm1(-dt / EASE_S);
     o.dt = dt; o.bt = nowMs / 1000; o.speed = rate;   // (the one eased flow rate, scene/flow-rate.ts: a pause eases the distance's advance to a stop, a play eases it back up)
     let moving = false;
+    const morphing = !!f.morphing;
     for (let k = 0; k < NE; k++) {
       const rt = this.hold.hold[k]!;
+      // While the figure eases to a slide's state (the engine's morph: 1.2 to 2 s, already an eased change) the stream's mean is that change itself, not a 3 s average trailing it by 6 to 14 s
+      // (measured in node on every slide change: chevron speeds were still moving 6 to 14 s after the slide had landed, arrows running fast, standing and turning round as the mean caught up).
+      if (morphing) { const s = this.streams[k]!; s.vSlow = this.velQf[k]!; s.vFast = this.velQ[k]!; }
       o.large = LARGE[k]!; o.rev = !!rt;
       const sm = advanceStreamAt(this.streams[k], this.velQf, this.velQ, k, o) as Stream;
       sm.rev = sm.rev == null ? rt : sm.rev + (rt - sm.rev) * ease;
