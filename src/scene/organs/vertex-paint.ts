@@ -8,8 +8,11 @@ import { outlinePolygon } from '../disease/ascites.ts';
 import { x2d, y2d } from '../frame2d.ts';
 import { PSE_EDGE_A, type RGB } from './organ-look.ts';
 
-/** The organs that carry per-vertex colour. */
-export const PAINTED = new Set(['liver', 'spleen']);
+/** The organs that carry per-vertex colour: only one whose colour truly varies between its vertices (the spleen's infarct). The scarred liver's colour is ONE colour on every vertex (its septa, light
+ *  and tone are per pixel, liver-texture.ts), so it carries none: it is the `color` uniform alone. Through 6 Dec it carried that one colour in an `ink` attribute too, and on Mohammad's Mac (talk
+ *  "Lowering pressure" 2) the attribute read zero on the GPU while the shader took it at full weight: the fill became gradient minus colour, a black liver with grey nodule light
+ *  (tests/organ-vertex-paint.test.ts). An organ whose colour is one value never routes it through per-vertex data. */
+export const PAINTED = new Set(['spleen']);
 
 const smooth = (e0: number, e1: number, x: number): number => { const u = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return u * u * (3 - 2 * u); };
 
@@ -39,32 +42,25 @@ export class VertexPaint {
   readonly attr: BufferAttribute;
   /** the vertices' places in the 2D figure at rest */
   private readonly xs: Float32Array; private readonly ys: Float32Array;
-  private readonly dead: Float32Array | null; private readonly line: Float32Array | null;
+  private readonly dead: Float32Array; private readonly line: Float32Array;
   readonly count: number;
   /** Adds the `ink` attribute to `g` (it must be there before the CelObject is made: the shader reads it only then) and works out each vertex's share of the organ's effect. */
-  constructor(g: BufferGeometry, id: 'liver' | 'spleen') {
+  constructor(g: BufferGeometry) {
     const pos = g.getAttribute('position');
     const n = this.count = pos.count;
     this.xs = new Float32Array(n); this.ys = new Float32Array(n);
     for (let i = 0; i < n; i++) { this.xs[i] = x2d(pos.getX(i)); this.ys[i] = y2d(pos.getY(i)); }
-    if (id === 'spleen') {
-      this.dead = new Float32Array(n); this.line = new Float32Array(n);
-      let x0 = Infinity, x1 = -Infinity; for (let i = 0; i < n; i++) { x0 = Math.min(x0, this.xs[i]!); x1 = Math.max(x1, this.xs[i]!); }
-      for (let i = 0; i < n; i++) { const q = infarctAt(infarctX(x0, x1, this.xs[i]!), this.ys[i]!); this.dead[i] = q.dead; this.line[i] = q.line; }
-    } else { this.dead = null; this.line = null; }
+    this.dead = new Float32Array(n); this.line = new Float32Array(n);
+    let x0 = Infinity, x1 = -Infinity; for (let i = 0; i < n; i++) { x0 = Math.min(x0, this.xs[i]!); x1 = Math.max(x1, this.xs[i]!); }
+    for (let i = 0; i < n; i++) { const q = infarctAt(infarctX(x0, x1, this.xs[i]!), this.ys[i]!); this.dead[i] = q.dead; this.line[i] = q.line; }
     this.attr = new Float32BufferAttribute(new Float32Array(n * 3), 3);
     g.setAttribute('ink', this.attr);
   }
   private put(i: number, c: RGB): void { const a = this.attr.array as Float32Array; a[i * 3] = c[0]; a[i * 3 + 1] = c[1]; a[i * 3 + 2] = c[2]; }
 
-  /** Liver: every vertex the nodule colour; the septum and the dome's light are drawn per pixel by the organ shader (liver-texture.ts). */
-  fillLiver(inside: RGB): void {
-    for (let i = 0; i < this.count; i++) this.put(i, inside);
-    this.attr.needsUpdate = true;
-  }
   /** Spleen: the live part `c`, the dead part `dead`, and the line along the edge in `edge` (at PSE_EDGE_A); `amount` 0..1 is how far the infarct has come in. */
   fillSpleen(c: RGB, dead: RGB, edge: RGB, amount: number): void {
-    const d = this.dead!, l = this.line!;
+    const d = this.dead, l = this.line;
     for (let i = 0; i < this.count; i++) {
       const t = d[i]! * amount, u = l[i]! * amount * PSE_EDGE_A;
       const r = c[0] + (dead[0] - c[0]) * t, g = c[1] + (dead[1] - c[1]) * t, b = c[2] + (dead[2] - c[2]) * t;

@@ -245,7 +245,7 @@
  "src/scene/organs/glow-mask.ts": 6,
  "src/scene/organs/gut-tubes.ts": 11,
  "src/scene/organs/inflate.ts": 18,
- "src/scene/organs/layer.ts": 29,
+ "src/scene/organs/layer.ts": 28,
  "src/scene/organs/liver-shape.ts": 5,
  "src/scene/organs/liver-texture.ts": 8,
  "src/scene/organs/normal-smooth.ts": 2,

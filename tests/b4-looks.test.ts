@@ -120,7 +120,7 @@ test('the pool level: a fuller pool stands higher, the jet lands inside the box,
   assert.ok(ORGAN_FS.indexOf('fwidth(vBox.y)') < ORGAN_FS.indexOf('discard;'), 'the pool\'s derivative is taken before the window\'s discard');
 });
 
-test('the painted organs are the two that vary over their vertices (the stomach pool is per pixel)', () => { assert.deepEqual([...PAINTED].sort(), ['liver', 'spleen']); assert.equal(typeof VertexPaint, 'function'); });
+test('the painted organ is the one that varies over its vertices (the stomach pool and the liver are per pixel)', () => { assert.deepEqual([...PAINTED].sort(), ['spleen']); assert.equal(typeof VertexPaint, 'function'); });
 
 test('a stenosis pinches the vessel at its middle in the 2D waist, and a vessel with none is untouched', () => {
   const sig = waistSigma(8, 200);
@@ -182,13 +182,11 @@ test('a cirrhotic liver is painted with its septa; a healthy one is one colour',
   const set = async (id: string) => { const p = await presetState(id); o.setBody(bodyTargets(p.frame, p.params, p.healthyP), true); for (let i = 0; i < 60; i++) o.update(1000 + i * 33); for (let i = 60; i < 1500 && id !== 'healthy' && o.byId.get('liver')!.toon.uniforms.nodAmt!.value as number < 0.9; i++) o.update(1000 + i * 33); };
   // (the scarred liver's texture is laid a few ms a frame, so its nodules arrive a few hundred frames after the case)
   await set('healthy');
-  assert.equal(o.byId.get('liver')!.toon.uniforms.inkAmount!.value, 0);
   await set('cirr-decomp');
-  const liver = o.byId.get('liver')!, ink = liver.toonMesh.geometry.getAttribute('ink') as BufferAttribute;
-  assert.equal(liver.toon.uniforms.inkAmount!.value, 1);
-  // the vertices carry one colour; the septum and the dome's light are per pixel (the baked texture and sepDelta, liver-texture.ts)
-  let lo = 9, hi = 0; for (let i = 0; i < ink.count; i++) { lo = Math.min(lo, ink.getX(i)); hi = Math.max(hi, ink.getX(i)); }
-  assert.ok(hi - lo < 1e-6, 'one colour on the vertices');
+  const liver = o.byId.get('liver')!;
+  // the liver is one colour (the `color` uniform); the septum and the dome's light are per pixel (the baked texture and sepDelta, liver-texture.ts): no vertex paint
+  assert.equal(liver.toonMesh.geometry.getAttribute('ink'), undefined, 'no per-vertex colour on the liver');
+  assert.equal(liver.toon.uniforms.inkAmount!.value, 0);
   const u = liver.toon.uniforms, sd = u.sepDelta!.value as { x: number; y: number; z: number };
   assert.ok(u.nodAmt!.value as number > 0.5, 'the dome light is on');
   assert.equal(Math.abs(sd.x) + Math.abs(sd.y) + Math.abs(sd.z), 0, 'no line is drawn between the nodules (cel15: the outline carries the nodularity)');
