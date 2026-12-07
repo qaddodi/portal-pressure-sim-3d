@@ -109,6 +109,25 @@ test('a case card\'s ascitic labs, platelets and stiffness are the model patient
   assert.ok(checked >= 10 || checked === 0, `the case cards were read (${checked} numbers)`);
 });
 
+test('a case card that types an ascitic protein agrees with the words of its own notes: "protein-rich" is 2.5 g/dL or more (the list only goes down)', async () => {
+  // (a re-record from the model can move a patient across a threshold the notes teach: 7 Dec, the Budd-Chiari patient's protein fell to 2.2 on the kidney and albumin
+  //  re-pins while its notes still say "protein-rich". The fix is in the model, never a card typed by hand: this list holds the slides waiting on it.)
+  const WAITING = new Set(['sites:7']);
+  const off: string[] = [];
+  for (const id of SOURCE_IDS) {
+    const { copied, deck } = await read(id);
+    deck.slides.forEach((s, i) => {
+      const c = copied.slides[i] as { vignette?: string; case?: { text?: string }; caseQ?: string; notes?: string };
+      const m = /total protein of ([\d.]+)/.exec([c.vignette, c.case?.text, c.caseQ].filter(Boolean).join(' '));
+      if (!m || !/protein-rich/.test(c.notes ?? '')) return;
+      const at = `${id}:${i + 1}`;
+      if (typedValue(m[1]!) < 2.5 && !WAITING.has(at)) off.push(`${at} (${s.id}): total protein ${m[1]} under a note that says protein-rich`);
+      if (typedValue(m[1]!) >= 2.5 && WAITING.has(at)) off.push(`${at} is fixed: take it off WAITING`);
+    });
+  }
+  assert.deepEqual(off, []);
+});
+
 test('the owner\'s rulings of 28 Nov are in the words', async () => {
   const text = async (id: string) => JSON.stringify((await loadSource(id)).slides);
   // 1: a recent trunk thrombus over half the lumen is anticoagulated

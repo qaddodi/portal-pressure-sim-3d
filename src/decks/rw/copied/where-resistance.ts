@@ -206,7 +206,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "hvpg"
    ],
    "rail": true,
-   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of 1.4 g/dL and a total protein of 4.3 g/dL.",
+   "vignette": "A 44-year-old woman has drunk comfrey tea daily for months. Over 3 weeks she has developed tender hepatomegaly, weight gain and ascites, with a SAAG of 1.6 g/dL and a total protein of 3.3 g/dL.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 4",
    "site": "postsin",
@@ -291,7 +291,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
     "ppg"
    ],
    "rail": true,
-   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.4 g/dL and a total protein of 4.4 g/dL.",
+   "vignette": "A 36-year-old man from Nepal has had leg edema for a year and now has ascites. Dilated collateral veins run up his flanks. The ascites has a SAAG of 1.5 g/dL and a total protein of 4.2 g/dL.",
    "caseQ": "Where is the resistance?",
    "kicker": "Case 6",
    "site": "post",

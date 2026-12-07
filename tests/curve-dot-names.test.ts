@@ -25,11 +25,11 @@ const KEY_STILL: Record<string, number[]> = {
   // (6 Dec, engine 76bb4e7, PR 45: the chest takes 15% of the belly's pressure, so every dot of these cards moved. The solver tried every column, side, over/under and
   //  free spot with leaders up to ten lines and found no clean place for next-bleed's first dot at any width, for outflow's at 300, nor for ten-years' at 370: each
   //  is rejected by a curve, another name or the nearest-dot rule, never one of those loosened. Their dots carry numbers and a key, Mohammad's 4 Dec pick.)
+  // (7 Dec: next-bleed names its dots at 790 again, after the kidney and albumin re-pins moved its dots; the ratchet's last test caught it, so 790 is off the list, and recompensation, which names its dots at 300, 350 and 370 again, is off it altogether)
   'ten-years/relation': [300, 350, 370],
   'cause-treated/relation': [300, 350],
-  'next-bleed/relation': [300, 350, 370, 532, 790],
+  'next-bleed/relation': [300, 350, 370, 532],
   'outflow/relation': [300],
-  'recompensation/relation': [300, 350, 370],
 };
 const segDist = (g: readonly number[], x: number, y: number) => {
   const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
