@@ -34,6 +34,7 @@ import { probeCards } from '../devices/probes/cards.ts';
 import { probeAvoid } from '../labels/probe-boxes.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { organsReady } from '../organs/meshes.ts';
+import { bindOrganSettings } from '../organs/organ-settings.ts';
 import { artReady } from '../organs/organ-art.ts';
 import { clock } from '../../clock/frame.ts';
 import { reduced, reducedMql } from '../../ui/a11y/motion.ts';
@@ -128,6 +129,13 @@ export const buildPart = scenePart<CelScene>()({
     this.buildWhat = 'disease';
     this.disease = new DiseaseLayer(this.shared, this.vessels);
     this.body.add(this.disease.group);
+    // Organ depth (Settings > Figure depth), for every scene that is built, not the page's alone: the baked crease and contact shade is what gives the bowel and the stomach their loops and their depth.
+    // (Root cause, 7 Dec: it was bound in Stage.tsx to the page's scene only, so the split orbit's twin kept the layer's own default, off, and its gut drew flat beside the page's: tests/split-organ-depth.test.ts)
+    {
+      const off = bindOrganSettings(this.disease.organs, useSettings, (why) => clock.invalidate(why));
+      const before = this.unJoins;
+      this.unJoins = () => { before(); off(); };
+    }
     // Reduce Motion, live (4 Dec M-01: it never reached the scene, so the jet and the pool kept moving): the jet holds still and the pool's surface calms, read now and again
     // whenever the system setting changes (`opts.reduceMotion` forces it for a test)
     {
