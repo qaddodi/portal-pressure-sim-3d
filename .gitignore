@@ -5,6 +5,7 @@ dist
 look/*
 !look/README.md
 public/lobule/
+public/patients/
 public/anatomy/skins.bin
 public/anatomy/circuit-skins.bin
 public/anatomy/organs-baked.bin

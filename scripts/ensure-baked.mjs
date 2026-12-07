@@ -11,7 +11,7 @@ if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake-organs.mjs', impo
 if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake-charts.mjs', import.meta.url)), '--check'], { stdio: 'ignore' }).status !== 0) spawnSync(process.execPath, [fileURLToPath(new URL('./bake-charts.mjs', import.meta.url))], { stdio: 'inherit' });
 // (the Lobule's weld plan and its collagen arrival times, about 10 s each the first time and 0 s after: each skips itself when its signature is unchanged.
 // Without them six tests skip and the nightly turns red on skips (4 Dec, nightly a54e433b); the build bakes them for the deploy, and npm test / the nightly need them too.)
-for (const b of ['bake-welds.mjs', 'bake-lobule-tau.mjs']) spawnSync(process.execPath, [fileURLToPath(new URL(`./${b}`, import.meta.url))], { stdio: 'inherit' });
+for (const b of ['bake-welds.mjs', 'bake-lobule-tau.mjs', 'bake-patients.mjs']) spawnSync(process.execPath, [fileURLToPath(new URL(`./${b}`, import.meta.url))], { stdio: 'inherit' });
 // (the Anatomy's skins and the Circuit's)
 const files = ['skins.bin', 'circuit-skins.bin'].map((n) => fileURLToPath(new URL(`../public/anatomy/${n}`, import.meta.url)));
 // (the digest only covers what the tubes are made FROM, not the mesher: a file older than the skin code or the circuit's skins was made by other code, so it is baked again)
