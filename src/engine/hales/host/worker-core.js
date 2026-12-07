@@ -455,7 +455,7 @@ export function createCore(post, { baked } = {}) {
           // Sub-day rates: advance in fractions of a day (about 12 per sim-day at most) so 1 h/s still moves smoothly.
           if (diseaseAcc >= 1 / 24 - 1e-9) {
             const f = diseaseAcc; diseaseAcc = 0;
-            const r = eng.advanceFraction(f);
+            const r = eng.advanceFraction(f, { mealHolds: false });   // (free play's own clock: a meal does not stop it, engine.js slowStep)
             if (r.ruptured) { clock = 'hemo'; speed = 1; }
             sample();
           }
@@ -463,7 +463,7 @@ export function createCore(post, { baked } = {}) {
           diseaseAcc -= days; wstat.days += days;
           if (lapse) lapseDays(days);
           else {
-            const r = eng.advanceDays(days);
+            const r = eng.advanceDays(days, { mealHolds: false });
             if (r.ruptured) { clock = 'hemo'; speed = 1; }
           }
           sample();
