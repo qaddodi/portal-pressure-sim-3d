@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DataTexture, Group, Mesh, PlaneGeometry, ShaderMaterial, Texture, MeshBasicMaterial, LinearMipmapLinearFilter } from 'three';
+import { DataTexture, Group, Mesh, PlaneGeometry, ShaderMaterial, Texture, MeshBasicMaterial, LinearMipmapLinearFilter, LinearFilter } from 'three';
 import { BAND_TEXELS, MATERIALS_A_STEP, TextureUploader, texturesUnder, type TextureRenderer } from '../src/scene/materials/warm.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
 
@@ -232,4 +232,19 @@ test('a frame sends pictures until its share of bytes is spent, one step at leas
   assert.equal(stepUpload(up, () => 0, 1e9, p), true);
   assert.equal(steps, 3, '2 + 2 + the 1 MB left'); assert.equal(p.left, 0);
   steps = 0; assert.equal(stepUpload(up, () => 0, 1e9, p), true); assert.equal(steps, 1, 'a share spent still sends one step');
+});
+
+// 7 Dec (a note from the black-liver work): bands send only the levels a picture HOLDS. A byte picture whose smaller levels the GPU is to make (generateMipmaps, a mipmap filter,
+// no levels of its own) was cut into bands like any other, and nothing made its levels after the last band: a minified draw sampled empty levels, black. It goes whole now, and three
+// makes the levels with it; a picture that brings its levels (every worker's, mip-chain.ts) still goes in bands.
+test('a large byte picture with no levels of its own, whose levels the GPU makes, goes whole (three makes them); one that brings its levels, or needs none, goes in bands', () => {
+  const run = (t: DataTexture) => { const f = fakeRenderer(), up = new TextureUploader(f.r); up.addTexture(t); while (up.step()) { /* (every step) */ } return f; };
+  const gpuLevels = bytes('nodules', 4096, 2048, false); gpuLevels.generateMipmaps = true; gpuLevels.minFilter = LinearMipmapLinearFilter;
+  const a = run(gpuLevels);
+  assert.deepEqual(a.log, ['whole'], 'sent whole, its levels made with it');
+  assert.equal(a.bands.length, 0, 'no band');
+  const own = run(bytes('strands', 4096, 2048, true));
+  assert.ok(own.bands.length > 1 && own.log[0] === 'room', 'a picture that brings its levels goes in bands');
+  const flat = bytes('window', 4096, 2048, false); flat.generateMipmaps = false; flat.minFilter = LinearFilter;
+  assert.ok(run(flat).bands.length > 1, 'a picture read with no levels goes in bands');
 });
