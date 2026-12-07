@@ -15,6 +15,7 @@ import { solverWarmer } from './solver-warm.ts';
 import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.copied.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
@@ -62,7 +63,6 @@ import { useLens } from '../lenses/store.ts';
 import { useCompare } from '../../ui/compare/store.ts';
 import { useBlood } from '../blood/options.ts';
 import { useShell } from '../../ui/shell/store.ts';
-import { EDGES } from '../../engine/hales/portal/topology.js';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { OSTIUM_U } from '../procedures/ostium.ts';
 import { splitHalves, splitTwinScene, useSplitUi } from '../twin/split.ts';
@@ -85,7 +85,7 @@ function stenosedNodes(): string[] {
   const out: string[] = [];
   if (!sten) return out;
   for (const id of Object.keys(sten)) {
-    const e = sten[id]! > 0 ? (EDGES as { id: string; from: string; to: string }[]).find((x) => x.id === id) : null;
+    const e = sten[id]! > 0 ? FIGURE_EDGES.find((x) => x.id === id) : null;
     if (e) out.push(e.from, e.to);
   }
   return out;

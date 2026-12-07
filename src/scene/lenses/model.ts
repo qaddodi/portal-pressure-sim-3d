@@ -1,7 +1,8 @@
 // The colour lenses: what colour each vessel wears under each lens, from an engine frame. The rules are the 2D app's (stage-tubes.js, colormap.js,
 // blood.js); the ramps are copied from it per look (tokens.copied.ts). One vessel has two colours, at its upstream and downstream ends, and the
 // GPU blends them along it; the Blood origin and First pass lenses instead give each vessel lanes (streams side by side) from fractions.
-import { EDGES, NODES, PORTAL_TERRITORY } from '../../engine/hales/portal/topology.js';
+import { NODES, PORTAL_TERRITORY } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { dopplerVel, velNormal, velPos, flowReversed } from './vel-normal.copied.js';
 import { LENS_SHARED, LENS_TOKENS, type LensTokens } from './tokens.copied.ts';
 import { type Rgb, type Sampler, delta3, hexToRgb01, sampler } from './oklab.ts';
@@ -17,7 +18,8 @@ export type LensId = (typeof LENS_IDS)[number] | 'neutral';
 export const DEFAULT_LENS: LensId = 'pressure';
 
 interface Edge { id: string; from: string; to: string; kind: string; shunt?: string; zone?: string }
-const edges = EDGES as Edge[];
+// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/figure-ends.ts)
+const edges = FIGURE_EDGES as Edge[];
 const NE = edges.length;
 const nodeIx = new Map((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EF = Int16Array.from(edges.map((e) => nodeIx.get(e.from) ?? -1));

@@ -22,6 +22,7 @@ import { MAX_PILL_ROWS } from '../src/ui/charts/flows/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { PATHS, patientOf, chipsOf } from '../src/ui/charts/path/model.ts';
 import { RATE, MAP_WATCH, MAP_FALL, rateShown } from '../src/ui/deck/from2d/table-marks.js';
+import { KIDNEY_CUTS } from '../src/engine/hales/portal/kidney-cuts.js';
 import { tileView, deltaFpAt } from '../src/ui/cards/tiles-2d.ts';
 import { aheadUntil, wordsAhead, resultStepOf } from '../src/ui/deck/step-words.ts';
 import { specFor, procPlanOf } from '../src/ui/deck/procs-plan.ts';
@@ -170,8 +171,11 @@ test('W6b: a blood pressure under 80 that has fallen 5 or more from where the sl
   const ref = deltaFpAt(d.slides as CopiedSlide[], st as never, i);
   assert.ok(ref && ref.map! - st[i]!.fp.map! >= MAP_FALL && st[i]!.fp.map! < MAP_WATCH, `rebleed falls from ${ref?.map} to ${st[i]!.fp.map}`);
   const tile = tileView('map', st[i]!.fp as never, { ref });
-  assert.equal(tile.rate, 'mid');
-  assert.equal(tile.word, 'Falling');
+  // (never green: amber "Falling", or red "Low" when the systolic is under Baveno VIII 4.6's cut as well. The rebleed's moment is taken while the pressure is still
+  //  falling, so it sits near that cut: 92 systolic on engine ba1f3f6, 89.5 since the arterial plexus, hales-engine f42728c, 7 Dec 2026, every settled slide unmoved)
+  const low = st[i]!.fp.sbp! < KIDNEY_CUTS.sbpBeta;
+  assert.equal(tile.rate, low ? 'hi' : 'mid');
+  assert.equal(tile.word, low ? 'Low' : 'Falling');
   assert.equal(tileView('map', st[i]!.fp as never).rate, 'ok', 'without a state to count from the tile reads as it did');
 });
 

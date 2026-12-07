@@ -12,8 +12,8 @@
 // Pure data, no three.js, no reader of network.ts (network.ts reads this).
 import { PLACED_VESSELS, PLACED_JOINS, PLACED_ORGANS } from './placement.generated.ts';
 import { DRAWN_COURSES } from './drawn-courses.ts';
-import { EDGES, JUNCTION_CHAINS } from '../../engine/hales/portal/topology.js';
-import { ANAT_HIDDEN, EDGE_PATH_2D, HIDDEN_EDGES } from './source.ts';
+import { JUNCTION_CHAINS } from '../../engine/hales/portal/topology.js';
+import { ANAT_HIDDEN, EDGE_PATH_2D, FIGURE_EDGES, HIDDEN_EDGES } from './source.ts';
 import { x2d, y2d } from '../frame2d.ts';
 import { aroundEso, onEso } from './eso-wall.ts';
 import { WHOLE_HOSTS, WHOLE_PIECES, firstPieceOf, lastPieceOf, pieceEndingAt, piecesOf } from './whole-pieces.ts';
@@ -22,7 +22,7 @@ import { settleRounds } from '../settle.ts';
 export type V3 = [number, number, number];
 type P2 = [number, number];
 interface Edge { id: string; from: string; to: string; kind: string; shunt?: string; share?: number }
-const edges = EDGES as Edge[];
+const edges = FIGURE_EDGES as Edge[];
 const edgeById = new Map(edges.map((e) => [e.id, e]));
 
 /** Whole vessel (the placement's key) -> its engine pieces in flow order: read from the engine's junction table, never listed here (whole-pieces.ts). */

@@ -83,7 +83,10 @@ test('every collateral, shunt and tributary end on the map lies at its junction,
     const host = NETWORK_BY_ID.get(pieces[r.host]![0]!)!;
     const width = circuitWidthMap(host.widthKind, host.baseD, 1, host.circFine ?? 1);
     for (const [edge, end] of r.ends) {
-      const own = courseOf(CIRCUIT_COURSE_D[edge]!), e = end === 'to' ? own[own.length - 1]! : own[0]!;
+      // (an edge the map has no lane for is not landed, as cutMap skips it: the arterioportal fistulas, AF_R and AF_L, modelled and never drawn)
+      const d = CIRCUIT_COURSE_D[edge];
+      if (!d) { assert.ok(!CIRCUIT_D[edge], `${edge}: a lane of the copy lost on the map`); continue; }
+      const own = courseOf(d), e = end === 'to' ? own[own.length - 1]! : own[0]!;
       assert.ok(dist(e, j.at) <= SAME, `${edge}:${end}: the lane's own end is ${dist(e, j.at).toFixed(2)} units from ${r.node}`);
       // (the morph's samples: where the tube's end stands on the map, in map units; a lane the figure does not draw as a vessel has none)
       const c = COURSES.get(edge);

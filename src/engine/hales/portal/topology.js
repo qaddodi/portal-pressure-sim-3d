@@ -165,8 +165,8 @@ const BASE_EDGES = [
   // (The plexus's outflow to the sinusoids: the last of the arterioles' resistance, with their tone (habr), so the two pieces share the buffer response
   // and a drug's tone as the one arteriole did. plexus: the belly's lift (engine.js BELLY_LIFT) is made up once, on the lobar arteriole: the plexus's
   // pressure rises with the sinusoids it drains into, so the lift takes its drive from the arteriole above it, not from this piece.)
-  { id: 'PBP_RS', from: 'PBP_R', to: 'SIN_R', Q: 4.0, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids (right)' },
-  { id: 'PBP_LS', from: 'PBP_L', to: 'SIN_L', Q: 2.7, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids (left)' },
+  { id: 'PBP_RS', from: 'PBP_R', to: 'SIN_R', Q: 4.0, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids' },
+  { id: 'PBP_LS', from: 'PBP_L', to: 'SIN_L', Q: 2.7, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids' },
   { id: 'A_REN_L', from: 'AO', to: 'KID_L', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Left renal artery' },
   { id: 'A_REN_R', from: 'AO', to: 'KID_R', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Right renal artery' },
   { id: 'A_LOW', from: 'AO', to: 'LOWV', Q: 17.0, kind: 'arteriole', tone: 'systemic', d: 9, label: 'Lower-body arteries' },

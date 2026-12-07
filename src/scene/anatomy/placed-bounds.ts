@@ -13,7 +13,7 @@ import { ESO_FADE_2D } from '../frame2d.ts';
 import { EDGE_PATH_2D, NODE_POS_2D } from '../vessels/paths.copied.ts';
 import { ORGAN_BOX_2D } from '../../decks/rw/copied/plate.ts';
 import { REGIONS_2D } from '../../decks/ag/regions.generated.ts';
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { WHOLE_OF, piecesOf } from './whole-pieces.ts';
 
 /** A 3D box in scene units: [x0, y0, z0, x1, y1, z1]. */
@@ -96,7 +96,7 @@ let ends: Map<string, V3[]> | null = null;
 function nodeEnds(): Map<string, V3[]> {
   if (ends) return ends;
   ends = new Map();
-  for (const e of EDGES as readonly { id: string; from: string; to: string }[]) {
+  for (const e of FIGURE_EDGES) {
     if (!WHOLE_OF[e.id] && !DRAWN_COURSES[e.id]) continue;
     const c = placedEdge(e.id);
     if (!c?.length) continue;

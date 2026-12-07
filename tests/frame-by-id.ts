@@ -9,6 +9,10 @@ const edgeIds = (EDGES as { id: string }[]).map((e) => e.id);
 
 const leadOf = new Map<string, string>();
 for (const [host, pieces] of Object.entries(JUNCTION_PIECES as Record<string, readonly string[]>)) for (const p of pieces) leadOf.set(p, host);
+// (a plexus edge, engine topology ARTERIAL_PLEXUS, the recorded frame did not have carries the flow of the artery that feeds its plexus: the recorded artery ran straight to the
+//  sinusoids, as the engine's own restore of an older snapshot lays it, engine.js regraph. So the sinusoid inlet mixes the recorded artery's blood with the recorded portal blood.)
+type Ed = { id: string; from: string; to: string; plexus?: boolean };
+for (const e of EDGES as Ed[]) if (e.plexus) { const feed = (EDGES as Ed[]).find((o) => o.to === e.from && !o.plexus); if (feed) leadOf.set(e.id, feed.id); }
 // (a piece of a split vein the recorded frame did not have carries the vein's flow, so the blood the vein carries keeps mixing as it did; a node it did not have takes the engine's own pressure)
 function lay(arr: ArrayLike<number>, fresh: ArrayLike<number>, from: readonly string[], to: readonly string[], lead: boolean): number[] {
   const at = new Map(from.map((id, i) => [id, i]));

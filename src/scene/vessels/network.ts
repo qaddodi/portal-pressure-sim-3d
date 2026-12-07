@@ -7,8 +7,8 @@ import { drawnDiameter } from '../../engine/tract-override.ts';
 import { isEmbolized } from './embolized.ts';
 import { registerShuntCaps, type ShuntCap } from '../../engine/shunt-source.ts';
 import { widthSwell } from './live-width.ts';
-import { EDGES, JUNCTION_PIECES, PART_OF, PORTAL_TERRITORY, dMinOf } from '../../engine/hales/portal/topology.js';
-import { ANAT_HIDDEN, BACK_EDGES, EDGE_PATH_2D as TODAY_PATH_2D, HIDDEN_EDGES, IVC_EDGES, NEEDS_C3 } from '../anatomy/source.ts';
+import { JUNCTION_PIECES, PART_OF, PORTAL_TERRITORY, dMinOf } from '../../engine/hales/portal/topology.js';
+import { ANAT_HIDDEN, BACK_EDGES, EDGE_PATH_2D as TODAY_PATH_2D, FIGURE_EDGES, HIDDEN_EDGES, IVC_EDGES, NEEDS_C3 } from '../anatomy/source.ts';
 import { PLACED_EDGE_3D, PLACED_NODE_3D, PLACED_PATH_2D, PLACED_Z, WHOLE_PIECES, wholeOf } from '../anatomy/placed-network.ts';
 import { firstPieceOf, piecesOf } from '../anatomy/whole-pieces.ts';
 import { FEEDERS_2D, STRANDS_2D, type Feeder2D } from './coil.copied.ts';
@@ -61,7 +61,7 @@ export interface NetVessel {
 }
 
 interface Edge { id: string; from: string; to: string; kind: string; code?: string; d?: number; dMax?: number; share?: number; label?: string; zone?: string; shunt?: string; spontaneous?: boolean }
-const edges = EDGES as Edge[];
+const edges = FIGURE_EDGES as Edge[];
 /** The 2D courses the rules below are written in: the approved placement's courses in the 2D figure's units (anatomy/placed-network.ts), whose depths ride along (`PLACED_Z`). */
 const EDGE_PATH_2D: Readonly<Record<string, readonly (readonly [number, number])[]>> = PLACED_PATH_2D;
 const edgeById = new Map(edges.map((e) => [e.id, e]));

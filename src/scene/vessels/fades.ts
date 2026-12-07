@@ -1,7 +1,7 @@
 // How a vessel fades at a free end, as the 2D figure does it (tables copied by the retired copy script): the veins that end in the organ they drain (the splenic hilum, the bowel, the
 // colon, the kidney) fade in from nothing over the first part of their length; the hepatic artery fades in at its start and its branches out at their ends, where they turn into
 // sinusoids; the veins that run on out of the plate fade out down it. A fading tip is solid to its end while a collateral attaches there (TIP_CONNECT).
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { x3, y3 } from '../frame2d.ts';
 import { ART_FADE_2D, FADE_DOWN_Y_2D, FADE_IN_2D, FEEDER_FADE_Y_2D, SIN_EDGES_2D, SIN_FADE_C9_2D, SIN_FADE_ROW_2D, TIP_CONNECT_2D, TIP_FADE_2D } from './fades.copied.ts';
 import { EDGE_PATH_2D, IVC_EDGES, NODE_POS_2D } from '../anatomy/source.ts';
@@ -41,7 +41,7 @@ function placedLandingShare(id: string): number | null {
   for (let i = 1; i < c.length; i++) cum.push(cum[i - 1]! + Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1], c[i]![2] - c[i - 1]![2]));
   const L = cum[cum.length - 1]!;
   let best: number | null = null;
-  for (const o of EDGES as { id: string; to: string }[]) {
+  for (const o of FIGURE_EDGES) {
     if (o.to !== e.from || origins.has(o.id)) continue;
     const oc = PLACED_EDGE_3D[o.id]; if (!oc?.length) continue;
     const q = oc[oc.length - 1]!;
@@ -86,7 +86,8 @@ const SVC_STRETCH: ReadonlySet<string> = new Set(piecesOf('SVC_RA'));
 export const IVC_JOIN_ALPHA = CAVA_RECEDE;
 /** A branching portal vein and its side branch stay whole until the side branch has cleared the vein (a share of the run past the split): fading both over the overlap stacked their alphas into a dark ghost stub at every fork (Mohammad, 20 Nov). */
 export const FORK_CLEAR = 0.5;
-const edgeById = new Map((EDGES as { id: string; from: string; to: string; kind: string }[]).map((e) => [e.id, e]));
+// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/figure-ends.ts)
+const edgeById = new Map((FIGURE_EDGES as { id: string; from: string; to: string; kind: string }[]).map((e) => [e.id, e]));
 const lenOfPath = (p: readonly (readonly [number, number])[]): number => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); return l; };
 // (a node the 2D drawing has a place for, or a junction node of the engine's table, which the 2D drawing never had: the shunts and collaterals that land on the cava land on those now)
 const drawn2D = (n: string): boolean => !!NODE_POS_2D[n] || JNODE.has(n);

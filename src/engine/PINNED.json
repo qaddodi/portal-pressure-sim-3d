@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "f42728c0ed008d92f24b5ebbac4c8fc963572500"
+    "commit": "d228c19a4a974b2e33552a5a139c6051dc289431"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -49,7 +49,7 @@
     "hales/portal/stent-geom.js": "21068a195ecc81da9849132c6611c63a11b0926abf1ec66cb6995d2f3d1360c9",
     "hales/portal/stent-trace.js": "4325e93743b3365c48661f8361efe4ef5eb972f89f67301cdc6b71d85ce05da4",
     "hales/portal/topology.d.ts": "a0ff8a7ddbb4c366dcffafacb477fd4d9b662824f8356a569b1d70ae07040944",
-    "hales/portal/topology.js": "681283bd4bb3ef03d2ae0d0ce9db81fbb2439e2d3c744d4c777623b4445c55a5",
+    "hales/portal/topology.js": "b14c154c57021dc721efdb514c30563e2c61bb71d957c14f0ac8e3cbef700105",
     "hales/portal/trail-calm.js": "2c6799c883feda1a58edfe545f2b89306e2de712da7ce23af1bfefa9334855b1",
     "hales/portal/transfusion-cuts.js": "843c54edfe9660f62e80df092fb05e5286bb9d225856f50612ab8df062473f3d",
     "hales/portal/wall-read.js": "e559b017380809c0cd0dca7a22578eb7c195f1970585bbcdc78909a29ca9f251",

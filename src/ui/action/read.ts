@@ -2,6 +2,7 @@
 // without its allocation tricks (a card is one component, drawn when a number changes, not a hand-managed cell). Pure: the frame, the patient's parameters and the healthy
 // reference go in, texts come out; tests/action-cards.test.ts holds every reading to the 2D app's own answers.
 import { EDGES, NODES, JUNCTION_HOST_ENDS, JUNCTION_PIECES, partOf } from '../../engine/hales/portal/topology.js';
+import { figureEdge } from '../../engine/figure-ends.ts';
 import { pieceAtShare } from '../../scene/anatomy/whole-pieces.ts';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
 import { dopplerVel, flowReversed } from '../../scene/lenses/vel-normal.copied.js';
@@ -89,7 +90,9 @@ export interface SpanDef { el: readonly [string, string] | null; dn: string | nu
 // and the piece that carries the vein's id ends at that junction).
 const endNodes = (e: Edge): [number, number] => {
   const ends = (JUNCTION_HOST_ENDS as Record<string, [string, string]>)[partOf(e.id)];
-  return [NI[ends ? ends[0] : e.from]!, NI[ends ? ends[1] : e.to]!];
+  // (the plexus read collapsed: the hepatic artery ends at the sinusoids and the arterioportal shunt leaves the hepatic artery, engine/figure-ends.ts)
+  const fe = figureEdge(e.id);
+  return [NI[ends ? ends[0] : fe.from]!, NI[ends ? ends[1] : fe.to]!];
 };
 export function spanOfEdge(e: Edge): SpanDef {
   const k = EI[e.id]!, [i1, i2] = endNodes(e);

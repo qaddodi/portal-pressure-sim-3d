@@ -6,7 +6,7 @@
 // What is not here is the 2D's head-run bookkeeping (stage-blood.js headRun: the lattice each row keeps while a link forms, lets go or moves, and the zoom's level swap): the
 // weights' easing hides a link changing, and the spacing follows the zoom in the shader (shaders.ts chevOne).
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { createStreamChain, displaySpeed } from './blood.copied.js';
 import { NETWORK_BY_ID, isArteryEdge } from '../vessels/network.ts';
 import type { Streams } from './streams.ts';
@@ -22,7 +22,8 @@ export const NO_CHAIN: ReadonlySet<string> = new Set([...piecesOf('IVC_IS'), 'IV
 export const CHAIN_ARTERIES: ReadonlySet<string> = new Set(['A_HEP', 'A_HR', 'A_HL']);
 
 interface EdgeInfo { id: string; from: string; to: string; path: readonly (readonly [number, number])[]; len: number }
-const edges = EDGES as { id: string; from: string; to: string; kind: string; shunt?: string }[];
+// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/figure-ends.ts)
+const edges = FIGURE_EDGES as { id: string; from: string; to: string; kind: string; shunt?: string }[];
 const NE = edges.length;
 
 /** Each chainable vessel's 2D course (the figure's own units: the chain's ends sit within CHAIN_NEAR of one another there) and its length. Arteries and the NO_CHAIN veins carry none. */

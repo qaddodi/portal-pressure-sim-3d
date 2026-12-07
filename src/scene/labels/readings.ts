@@ -6,12 +6,16 @@
 //   oxygen lens: the saturation the lens colours by, % O2;
 //   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
 import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
+import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
 import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
 import { labelUnit } from './unit-rule.ts';
 
 type Edge = { id: string; from: string; to: string; kind: string };
-const edges = EDGES as Edge[];
+// (a station reads the vessels the figure draws at it, the arterial plexus collapsed: the hepatic artery meets the Sinusoids station, engine/figure-ends.ts;
+//  a flow balance reads the engine's own ends, where the plexus feeds the sinusoids once)
+const edges = FIGURE_EDGES as Edge[];
+const engineEdges = EDGES as Edge[];
 const NI = new Map((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI = new Map(edges.map((e, i) => [e.id, i]));
 
@@ -134,8 +138,8 @@ export function fmtFlow(v: number): string {
 export function throughput(Q: ArrayLike<number>, id: string): number {
   if (id === 'CONF') return (Q[EI.get('PV_TRUNK')!] ?? 0) * 0.06;
   let sum = 0;
-  for (let k = 0; k < edges.length; k++) {
-    const e = edges[k]!;
+  for (let k = 0; k < engineEdges.length; k++) {
+    const e = engineEdges[k]!;
     if (e.kind === 'wedge') continue;
     const q = Q[k] ?? 0;
     if (e.to === id && q > 0) sum += q;
