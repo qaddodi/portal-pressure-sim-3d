@@ -23,11 +23,14 @@ export const readStats = (info: InfoLike): RenderStats => ({
 });
 
 let latest: RenderStats | null = null;
+/** The drawn frame before the last one: what it sent to the GPU is named on a slow gap (slowFrameStats). */
+let prior: RenderStats | null = null;
 /** Start of the frame: three resets `info.render` on every `render()` call by default, and the scene draws several times a frame (the figure, the glow, the resolve), so the count is taken by hand over the whole frame instead. */
 let texAt = 0;
 export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; }
 /** End of the frame: keep what the whole frame drew, and how many textures it uploaded for the first time (?perf names them on a slow frame). */
 export function frameEnd(info: InfoLike): void {
+  prior = latest;
   latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt), ...(sentNow.length ? { uploads: sentNow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, w]) => w) } : {}) };
   sentNow = [];
 }
@@ -83,14 +86,25 @@ export function watchUploads(cx: object): void {
 export const BUFFER_NAMED_BYTES = 1 << 18;
 /** The last frame's numbers (null before the first frame). */
 export const renderStats = (): RenderStats | null => latest;
+/**
+ * A slow frame's numbers for ?perf: the last frame's, and what the drawn frame BEFORE it sent to the GPU (`sentBefore`). The GPU's process copies a picture after the frame that sent it,
+ * so the wait is the gap before the NEXT frame, and that frame is the one listed: iPhone ?perf at 6572469e, 6 Dec, gaps of 206 to 579 ms in the Lobule named no picture, as the frame
+ * that sent its zoom window was a quick one and not listed.
+ */
+export const slowFrameStats = (): (RenderStats & { sentBefore?: string[] }) | null => (latest && prior?.uploads?.length ? { ...latest, sentBefore: prior.uploads } : latest);
 
-/** A frame whose gap is over this while its own work is under CPU_MS is waiting on the GPU or the compositor, not on the scripts. */
+/** A wait outside the frames over this, longer than the frame's own work, is the GPU or the compositor; work of CPU_MS or more that is the longer part is the scripts. */
 export const WAIT_GAP_MS = 20, CPU_MS = 8;
 export type Bound = 'cpu' | 'gpu/compositor';
-/** What a slow frame was waiting on: its work took long (cpu), or the gap was long though the work was short (gpu/compositor); null when neither stood out. */
-export function boundBy(ms: number, gap: number): Bound | null {
-  if (ms >= CPU_MS) return ms > WAIT_GAP_MS || gap > WAIT_GAP_MS ? 'cpu' : null;
-  return gap > WAIT_GAP_MS ? 'gpu/compositor' : null;
+/**
+ * What a slow frame was waiting on. `ms`: the frame's own work; `wait`: the time before it that no frame's work filled (its gap less the frame before's work and the cadence the clock chose
+ * itself, frame.ts). The longer of the two is what it waited on: its own work (cpu), or what ran outside the frames, the GPU or the compositor; null when neither stood out.
+ * Root cause, 6 Dec (iPhone ?perf at 6572469e): the gap was set against THIS frame's work, so a frame of 10 ms after a 579 ms gap read "waited on cpu", and the gap was read as the
+ * scene's own systems, which were 10 ms of it.
+ */
+export function boundBy(ms: number, wait: number): Bound | null {
+  if (wait > WAIT_GAP_MS && wait > ms) return 'gpu/compositor';
+  return ms >= CPU_MS && ms + wait > WAIT_GAP_MS ? 'cpu' : null;
 }
 
 /** A leak: geometries or textures still held at the end of a run well past what the app held once every view had been built. `rows` are the per-step counts, in order. */

@@ -1,7 +1,7 @@
 // The audit's renderer and stall instruments (code review 21 Nov, #4 #5 #6 #9 #10): pure, so Node reads them in a second.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boundBy, readStats, frameBegin, frameEnd, renderStats, memoryClimb, type InfoLike } from '../src/clock/render-stats.ts';
+import { boundBy, readStats, frameBegin, frameEnd, renderStats, memoryClimb, slowFrameStats, watchUploads, type InfoLike } from '../src/clock/render-stats.ts';
 import { createClock } from '../src/clock/frame.ts';
 import { fadeEpisodes, fadeFindings, stallWindows } from '../src/ui/debug/audit/judge.ts';
 import { judgeStep, runAudit, type Reads, type Step } from '../src/ui/debug/audit/run.ts';
@@ -25,8 +25,29 @@ test('gl.info: read per whole frame (autoReset off, reset by hand), never the la
   assert.equal(readStats({ ...i, programs: null }).programs, 0);
 });
 
-test('bound by: long gap after short work is the GPU or compositor; long work is the scripts; a quiet frame is neither', () => {
-  assert.equal(boundBy(3, 40), 'gpu/compositor'); assert.equal(boundBy(25, 26), 'cpu'); assert.equal(boundBy(12, 14), null); assert.equal(boundBy(2, 16), null);
+test('bound by: a long wait outside the frames is the GPU or compositor; long work is the scripts; a quiet frame is neither', () => {
+  // (the second number is the wait no frame's work filled: the gap less the frame before's work and the clock's own cadence)
+  assert.equal(boundBy(3, 40), 'gpu/compositor'); assert.equal(boundBy(25, 1), 'cpu'); assert.equal(boundBy(12, 4), null); assert.equal(boundBy(2, 16), null);
+  // iPhone ?perf at 6572469e, 6 Dec, frame #3058: 10 ms of work after a 579 ms gap read "waited on cpu"; the gap was the GPU's copy of a picture the frame before had sent
+  assert.equal(boundBy(10, 569), 'gpu/compositor');
+  // both long: the longer one names it
+  assert.equal(boundBy(60, 30), 'cpu'); assert.equal(boundBy(30, 60), 'gpu/compositor');
+});
+
+test('a slow frame names what the drawn frame BEFORE it sent to the GPU (the copy is that gap), and nothing when it sent nothing', () => {
+  const i = info();
+  frameBegin(i); frameEnd(i);
+  assert.equal(slowFrameStats()?.sentBefore, undefined, 'nothing was sent');
+  const cx: Record<string, (...a: unknown[]) => unknown> = { texImage2D: () => undefined, texSubImage2D: () => undefined, texStorage2D: () => undefined, bufferData: () => undefined, linkProgram: () => undefined };
+  watchUploads(cx);
+  frameBegin(i); cx.texImage2D!(0x0de1, 0, 0x1908, 0x1908, 0x1401, { width: 2560, height: 2560, constructor: { name: 'ImageBitmap' } }); frameEnd(i);
+  frameBegin(i); frameEnd(i);
+  assert.deepEqual(slowFrameStats()?.sentBefore, ['2560 x 2560 bitmap'], 'the frame after the one that sent names it');
+  const slow = [{ frame: 9, at: 0, ms: 10, gap: 579, phases: { engine: 0, tween: 0, camera: 4, render: 2, tags: 0 }, tags: ['scene'], bound: 'gpu/compositor' as const, gl: slowFrameStats() }];
+  const txt = perfReport({ framesDrawn: 10, windowFrames: 10, p50: 1, p95: 2, max: 4, slow, awake: false, holds: [] }, { ua: 'x', dpr: 2, size: '1x1', look: 'light', hash: 'h' });
+  assert.ok(txt.includes('the frame before sent: 2560 x 2560 bitmap'), 'and ?perf prints it');
+  frameBegin(i); frameEnd(i);
+  assert.equal(slowFrameStats()?.sentBefore, undefined, 'one frame later it is gone');
 });
 
 test('the clock tags each slow frame with what it waited on, counts the two, and asks the probe for the renderer numbers', () => {
