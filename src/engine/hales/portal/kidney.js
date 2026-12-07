@@ -25,10 +25,11 @@ const prvOf = (e) => 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]);
 // (Jalan et al., Gut 1997 40:664: grade C, renal blood flow, not sodium). So schistosomiasis, PSVD and a portal vein clot (sinusoids near normal)
 // keep their sodium, and cirrhosis and a blocked hepatic outflow retain it. S = max(0, G − G0), G the gradient below, P_sin the sinusoids'
 // mean (0.6 right, 0.4 left, as starling() weighs the lobes), G0 the healthy patient's; it rises at once and falls with tauH as the drive does (a TIPS lowers the
-// sinusoidal pressure at once, the natriuresis follows over weeks: Quiroga 1995). kS is fitted with the rest (spikes/kidney/fit.mjs).
+// sinusoidal pressure at once, the natriuresis follows over weeks: Quiroga 1995). kS, sThr and tauH were refit by hand probes on 7 Dec 2026 (validation/parameters.json KID.kS).
 export const psinOf = (e) => 0.6 * e.P[e.ni.SIN_R] + 0.4 * e.P[e.ni.SIN_L];
 // (What the drive reads is the sinusoids' pressure ABOVE the free hepatic venous pressure, the gradient the HVPG measures: the cava where the hepatic
-// veins open, ivcAtHepaticVeins, the same reference the engine's HVPG and PPG take. Ascites does not form under an HVPG of about 12 (Casado 1998) and a
+// veins open, ivcAtHepaticVeins, the reference the engine's PPG takes (its HVPG reads the free hepatic vein itself, which sits at it in a patent vein).
+// Ascites does not form under an HVPG of about 10 to 12 (Ripoll 2007, Gastroenterology 133:481) and a
 // TIPS that brings the gradient under it clears the ascites over weeks (Quiroga 1995). Read as the absolute sinusoidal pressure (7 Dec 2026, before this),
 // the drive answered its own retention: the fluid kept raised the right atrium and the cava (RA 10 to 19 after a TIPS), the sinusoids rose with them and
 // read as portal hypertension, so a TIPS without diuretics never cleared the ascites, and a tense belly's pressure on the sinusoids needed a share taken
@@ -60,7 +61,7 @@ function refs(Ctor) {
     const h = new Ctor();
     h.loadPreset('healthy');
     const prv = prvOf(h);
-    REF = { map: h.MAPf, set: h.mapSetOf(), rpp: h.MAPf - prv, prv, ra: h.raFill(), psin: psinOf(h), grad: sinGradOf(h), pspl: psplOf(h) };
+    REF = { map: h.MAPf, set: h.mapSetOf(), rpp: h.MAPf - prv, prv, ra: h.raFill(), grad: sinGradOf(h), pspl: psplOf(h) };
     return REF;
   } finally { building = false; }
 }
@@ -101,8 +102,8 @@ export function kidneyTerms(e, k = e.slow.kid) {
   const rppSet = Math.max(1, r.rpp + e.mapSetOf() - r.set);
   const pressure = KID.kE * Math.log(effectiveRpp / rppSet);
   const beta1 = e._drug?.b1 ?? 0;
-  // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 13, just past
-  // the CSPH and pregnancy patients' (12.4, 13.0 at rest), then kS per mmHg up to nS. Under the threshold the old slope (kS0) still holds.)
+  // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 13: past
+  // the CSPH patient's (12.4) and level with the pregnant patient's (13.0, dry at 60 days), then kS per mmHg up to nS. Under the threshold the old slope (kS0) still holds.)
   const sDrive = (KID.kS0 ?? 0) * S + Math.min(KID.nS ?? Infinity, (KID.kS ?? 0) * Math.max(0, S - (KID.sThr ?? 0)));
   const h = pressure - KID.kH * H - sDrive + KID.betaRenin * beta1;
   const b = -KID.kB * (1 - beta1) * ((e.baroMap ?? e.baro) - 1);
