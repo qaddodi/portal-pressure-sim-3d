@@ -15,8 +15,9 @@ import type { CelScene } from '../scene.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { cutShare, halveRoom, type Region } from './region.ts';
 import { Twin, healthyFrame, type HealthyProfile, type ThenPatient } from './twin.ts';
-import { nameOver, splitShot, titleHeight, NAME_EDGE, SWEEP_DEG } from './fit.ts';
+import { nameOver, splitShot, titleHeight, switchPlace, NAME_EDGE, SWEEP_DEG, SWITCH_H } from './fit.ts';
 import { dragToOrbit, softLimit } from '../camera/rig.ts';
+import type { Box } from '../labels/geometry.ts';
 
 /** The host's answer to `healthyProfile`. */
 interface HealthyReply { type: 'healthy'; reqId: number; P: number[]; Q: number[]; D: number[]; metrics?: unknown; [k: string]: unknown }
@@ -32,9 +33,7 @@ export const useSplitUi = create<SplitUi>(() => ({ on: false, left: '', right: '
 
 /** The wipe that brings the twin in: the cut sweeps from the left edge to its place, so the page's figure is never cut at once (no pop). */
 export const WIPE_MS = 700;
-/** The switch under the cut: its height and the gap between its foot and the room's foot, px (it is a full touch target). */
-export const SWITCH_H = 44;
-export const SWITCH_FOOT = 8;
+export { SWITCH_H };
 
 interface Host { scene: CelScene; stage(): { w: number; h: number }; look(): LookId; phone(): boolean }
 let host: Host | null = null;
@@ -120,8 +119,8 @@ function showLabels(): void {
   const r = halveRoom(lastRoom), { w, h } = host.stage();
   const over = (room: Room, note: string | undefined) => (last ? nameOver(splitShot(last.shot), room, w, h, titleHeight(note)) : { x: room.x + room.w / 2, y: room.y + NAME_EDGE });
   const a = over(r.twin, words.leftNote), b = over(r.main, words.rightNote);
-  const cy = Math.max(lastRoom.y + NAME_EDGE, lastRoom.y + lastRoom.h - SWITCH_FOOT - SWITCH_H);
-  useSplitUi.setState({ on: true, left: words.left, right: words.right, leftNote: words.leftNote, rightNote: words.rightNote, lx: a.x, ly: a.y, rx: b.x, ry: b.y, cx: r.main.x, cy });
+  const title = { left: words.left, right: words.right, leftNote: words.leftNote, rightNote: words.rightNote, lx: a.x, ly: a.y, rx: b.x, ry: b.y };
+  useSplitUi.setState({ on: true, ...title, ...switchPlace(title, r.main.x, lastRoom.y) });
 }
 
 /** The rooms the two cameras are fitted to while the split is up; the page's own room otherwise. */
@@ -320,6 +319,13 @@ export function splitSetTogether(together: boolean): void {
   if (together && turnFrame()) { const y = yawsNow()[0]; turnTo(y, y, HOME_MS, easeArrive); }
   homeLater();
   clock.invalidate('twin-link');
+}
+
+/** The two halves of the free room as label boxes (CSS px) while the twin is up, else null: the page's labels stand in the right one, the twin's in the left (labels/LabelLayer.tsx). */
+export function splitHalves(): { twin: Box; main: Box } | null {
+  if (!twin || twin.disposed || !lastRoom) return null;
+  const r = halveRoom(lastRoom), box = (m: Room): Box => ({ x0: m.x, y0: m.y, x1: m.x + m.w, y1: m.y + m.h });
+  return { twin: box(r.twin), main: box(r.main) };
 }
 
 /** For tests: the twin's scene, null with none. */

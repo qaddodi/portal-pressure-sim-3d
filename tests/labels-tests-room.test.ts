@@ -57,7 +57,7 @@ test('the view is the room left of a side card, or above a sheet, 8 px clear of 
 test('the label layer uses them: its view and its blockers (and the slide cards\' own) know the Tests card, and it places the names again when the card comes or goes', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
-  assert.ok(/view: \(\) => labelView\(ui\.getState\(\)\.vp, figureTopNow\(\), useTestsRoom\.getState\(\)\.place\)/.test(src));
+  assert.ok(/view: \(\) => inHalf\(labelView\(ui\.getState\(\)\.vp, figureTopNow\(\), useTestsRoom\.getState\(\)\.place\), 'main'\)/.test(src));
   assert.ok((src.match(/placeBlockers\(useTestsRoom\.getState\(\)\.place\)/g) ?? []).length >= 2, 'both the names\' and the figure cards\' blockers');
   assert.ok(/useTestsRoom\.subscribe\(\(\) => \{ ctl\.markDirty\(\)/.test(src));
 });

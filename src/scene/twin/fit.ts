@@ -65,6 +65,12 @@ export const NOTE_GAP = 2;
 /** The least a name stands below the room's top edge, px (where it stood for every split before 3 Dec). */
 export const NAME_EDGE = 8;
 
+/** The switch of the turn by hand (twin/SplitLabels.tsx): its height (a full touch target) and the width the layout keeps for it, px. */
+export const SWITCH_H = 44;
+export const SWITCH_W = 150;
+/** The space kept between the switch and a title beside it, px. */
+export const SWITCH_GAP = 8;
+
 /** How tall a title is: the name, and its line when it has one. */
 export const titleHeight = (note: string | undefined): number => (note ? NAME_LINE + NOTE_GAP + NOTE_LINE : NAME_LINE);
 
@@ -103,14 +109,27 @@ export function figureTop(shot: Shot, room: Room, viewportW: number, viewportH: 
 /** The two titles' boxes on screen (CSS px), while the split shows: what every writer of words on the figure keeps off (labels/chrome-claims.ts; review 3 Dec C-11: they were in no
  *  claim list, so a station's name could stand over "Months later"). Each is centred on its x and stands as tall as its title (the name, and its line when it has one); its width is Inter's
  *  at 13 px, weight 600 for the name and 12 px, weight 500 (measured at 600, the safe side) for the line. */
-type NameUi = { on: boolean; left: string; right: string; lx: number; ly: number; rx: number; ry: number; leftNote?: string; rightNote?: string };
+type NameUi = { on: boolean; left: string; right: string; lx: number; ly: number; rx: number; ry: number; leftNote?: string; rightNote?: string; cx?: number; cy?: number };
 export function splitNameBoxes(s: NameUi): { x0: number; y0: number; x1: number; y1: number }[] {
   if (!s.on) return [];
   const box = (t: string, note: string | undefined, x: number, y: number) => {
     const w = Math.max(interWidth(t, 13, 600), note ? interWidth(note, 12, 600) : 0);
     return { x0: x - w / 2, y0: y, x1: x + w / 2, y1: y + titleHeight(note) };
   };
-  return [box(s.left, s.leftNote, s.lx, s.ly), box(s.right, s.rightNote, s.rx, s.ry)].filter((b) => b.x1 > b.x0);
+  const boxes = [box(s.left, s.leftNote, s.lx, s.ly), box(s.right, s.rightNote, s.rx, s.ry)].filter((b) => b.x1 > b.x0);
+  // (the switch under the titles' row stands in the keep-out too: no station's name stands over it)
+  if (s.cx !== undefined && s.cy !== undefined && boxes.length) boxes.push({ x0: s.cx - SWITCH_W / 2, y0: s.cy, x1: s.cx + SWITCH_W / 2, y1: s.cy + SWITCH_H });
+  return boxes;
+}
+
+/** Where the switch of the turn by hand stands (CSS px: its middle across, its top): at the cut, level with the two titles when the room between them holds it, else just under them.
+ *  (7 Dec: it stood at the foot of the room, under the slide's dock and crowded against the screen's edge; the cut's top is clear on every slide, between the two figures' tops.) */
+export function switchPlace(s: Omit<NameUi, 'on'>, cutX: number, roomTop: number): { cx: number; cy: number } {
+  const w = (t: string, note: string | undefined) => Math.max(interWidth(t, 13, 600), note ? interWidth(note, 12, 600) : 0);
+  const gap = (s.rx - w(s.right, s.rightNote) / 2) - (s.lx + w(s.left, s.leftNote) / 2);
+  const top = Math.min(s.ly, s.ry), h = Math.max(titleHeight(s.leftNote), titleHeight(s.rightNote));
+  if (gap >= SWITCH_W + 2 * SWITCH_GAP) return { cx: cutX, cy: Math.max(roomTop + NAME_EDGE, top + h / 2 - SWITCH_H / 2) };
+  return { cx: cutX, cy: top + h + 2 };
 }
 
 /** Where a half's title stands (CSS px: its middle across, its top): over its own figure, its foot a gap above the higher of the frame's top and the top of what is drawn, never above the room.
