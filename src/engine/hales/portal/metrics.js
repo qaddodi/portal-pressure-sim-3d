@@ -2,6 +2,7 @@
 
 import { PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, EDGES, PSG_SHUNTS, psgShuntOn, CAVAL_GAP } from './topology.js';
 import { clamp } from '../core/physiology.js';
+import { kidneyRead } from './kidney.js';
 import { shuntShareOf } from './shunt-share.js';
 import { tenthGap } from '../core/gap.js';
 import { EUS_SITES } from './pressure-cuts.js';
@@ -209,6 +210,8 @@ export function computeMetrics(eng, out = null, opts = null) {
   // (Abdominal perfusion pressure (APP; the key is rpp, its first name): the mean arterial pressure less the abdomen's, kidney-cuts.js. A pressure, not renal perfusion or a filtration rate: the model has no kidneys.
   // Both over the breath, as the bar's MAP and the IAP read (full app review ENG-3: this instant's IAP swung the APP by 2 mmHg a breath).)
   r.rpp = hold(eng, 'rpp', vt.map - ax.iap, 1);
+  // (The kidney's day, for the kidney card: urine sodium and its split, renin, the day's water in and out, the volume above dry weight. kidney.js kidneyRead.)
+  r.kidney = kidneyRead(eng, r.kidney || null);
   // (The blood pressure's three numbers are one reading, the vitals' (vt): systolic, diastolic and mean all come through the same two-breath averaging.
   // The mean was the engine's raw MAPf, one fast stage, beside a systolic and a diastolic averaged over about eight seconds, so in any change of
   // pressure (the Valsalva strain, a bleed, a drug) a tile printed 102/72 (103), a mean outside its own systolic and diastolic: 16 Nov 2026.

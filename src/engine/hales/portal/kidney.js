@@ -216,6 +216,27 @@ export function kidneyInfused(e, f, v) {
   if (f.alb) albuminGive(e, k, f.alb * v);
 }
 
+/** What a kidney card shows, from the disease clock's last day (kidneyDay), never from the bedside's instant: the instant drive moves with every
+ *  breath and with the bedside run (a healthy patient read 65 mmol/day and renin 1.21 at the bedside against 78 and 1.00 on its clock, 7 Dec 2026).
+ *  All per day. Sodium in mmol: `una` urine (kidney's own `own` plus the diuretic's `diu`), `need` the urine that keeps balance (diet less other losses),
+ *  `naIn` the diet. Water in L as the books count it, isotonic at the plasma's sodium (no free water): `inL`, `urineL`, `otherL`, `netL` (in less out).
+ *  `renin` relative to the healthy patient (boundRenin). Volumes in L above the patient's first day (its dry weight): `plasma` (the blood volume),
+ *  `interstitial`, `ascites`. The diuretic's share follows the switch at once: on, the last day's share (or the instant's when the clock has not yet
+ *  run a day with it on); off, none, so the card shows what stopping does before a day passes. null before the kidney starts. Writes into `out`. */
+export function kidneyRead(e, out = null) {
+  const k = e.slow.kid;
+  if (!k) return null;
+  const KID = kidOf(e), r = out || {};   // alloc-rare: a reader that gives no record gets one of its own; the metrics tick gives its kept record
+  const own = Math.max(0, k.una - k.d);
+  const diu = e.params.diuretics ? (k.d > 0 ? k.d : kidneyUna(e).d) : 0;
+  const una = own + diu, toL = 1 / KID.na;
+  r.una = una; r.own = own; r.diu = diu; r.naIn = KID.naIn; r.need = KID.naIn - KID.naLoss;
+  r.renin = boundRenin(Math.exp(-k.n));
+  r.inL = KID.naIn * toL; r.urineL = una * toL; r.otherL = KID.naLoss * toL; r.netL = r.inL - r.urineL - r.otherL;
+  r.plasma = (e.bloodVolume() - k.bv0) / 1000; r.interstitial = k.vi / 1000; r.ascites = (e.slow.ascites - k.asc0) / 1000;
+  return r;
+}
+
 /** The books: water/sodium (mL) and albumin (g). err ≈ 0 when conserved, and it is not zero by construction: it sets what the body holds (the engine's own
  *  plasma and ascites, read now, and the interstitium the kidney and the transfers keep) against what crossed the body's edge (the diet, the urine, other
  *  losses, infusions, bleeding, taps: each counted where it happens). Anything that moves the plasma or the belly without booking it shows as err. */

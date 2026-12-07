@@ -9,8 +9,9 @@ import { deviceClass } from '../src/ui/layout/device.ts';
 const layer = readFileSync(new URL('../src/ui/tests/TestsLayer.tsx', import.meta.url), 'utf8');
 const panesDir = readFileSync(new URL('../src/ui/tests/panes.ts', import.meta.url), 'utf8');
 
-test('the tabs are the 2D dock\'s: eight instruments, one tab each (Over time left Pressure for the Chart), the 2D short names', () => {
-  assert.deepEqual(PANE_ORDER, ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials']);
+test('the tabs are the 2D dock\'s eight instruments and Kidney after Ascites (Mohammad\'s pick B, 7 Dec 2026), one tab each (Over time left Pressure for the Chart), the 2D short names', () => {
+  assert.deepEqual(PANE_ORDER, ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'kidney', 'fibroscan', 'readouts', 'trials']);
+  assert.equal(shortName('kidney'), 'Kidney');
   assert.deepEqual(TABS, PANE_ORDER);
   assert.equal(PANES.profile.name, 'Pressure');
   assert.equal(shortName('profile'), 'Pressure');

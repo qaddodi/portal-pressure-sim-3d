@@ -133,6 +133,18 @@ export function abSideBelly(cw: number, room: number): number {
 const scopeBody = (disc: number): number => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + disc + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons;
 
 
+/** Kidney (kidney/kidney.css): the pane's padding, the head (a Seg), then three 12 px gaps between head, view, row and line; the view is the Fluid screen (its padding 2 x 12, the title line 20,
+ *  the In and Out bars with the labels under them 3 x 17 + 2 x 8, the volume above dry weight 8 + 16 + 4 + 10 + 4 + 16, with 8 between its parts) over the figures (one column of four 24 px rows
+ *  on a card 440 px or narrower, two of two above); the Diuretics row (--hit + 6 or + 10, its doses on two lines on a phone, 57)
+ *  and the line (12 px on 1.45, one line: 52 characters) over its rule. */
+export const KIDNEY = { screen: 24 + 20 + 8 + (3 * 17 + 2 * 8) + 8 + (8 + 16 + 4 + 10 + 4 + 16), gap: 12 } as const;
+/** `note` false: the line and the doses have stepped aside (the row at --hit + 6 or + 10); `tight`: the parts 8 px apart (kidney.css data-fit). */
+export function kidneyBody(w: number, note = true, tight = false): number {
+  const phone = w <= 440 + 2 * 14 + 16, figs = phone ? 4 * 24 : 2 * 24, row = note ? (phone ? 57 : 44 + 10) : 44 + (phone ? 6 : 10), line = note ? 8 + 18 : 0;
+  const gap = tight || !note ? 8 : KIDNEY.gap;
+  return AROUND.pad + SEG_H + KIDNEY.screen + gap + figs + row + line + 3 * gap;
+}
+
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
@@ -163,6 +175,10 @@ export const NEEDS: Record<PaneId, PaneFit> = {
       const w = sideCol(cw) + 2 * 8 + 2 * 16;
       return AROUND.switch + 12 + Math.max(FIBRO_MAP_MIN, stiffWordsH(w, i.h, i.organ, false) + (i.note ? fibroLineH(w, i.organ) : 0));
     } },
+  // the head, the taller view (Fluid: its screen, then the four figures), the Diuretics row and the line (kidney.css; both views stand in one cell, so the card is the taller's height)
+  kidney: { kind: 'fixed', body: (i) => kidneyBody(i.w, i.note, !!i.tight),
+    // sideways (kidney.css, data-side): at the left the head over the screen, at the right the figures in one column, the Diuretics row (doses on two lines) and the line (two lines)
+    side: () => Math.max(SEG_H + G + KIDNEY.screen, 4 * 24 + G + 57 + G + 8 + 2 * 18) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };

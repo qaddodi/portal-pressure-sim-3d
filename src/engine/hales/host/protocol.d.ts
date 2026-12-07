@@ -59,6 +59,9 @@ export interface Metrics {
   sinPerfPct?: number;
   /** mmHg: the free hepatic pressure the liver's congestion is read from (the FHVP, never lifted by a made shunt) */
   hvCongest?: number;
+  /** The kidney's day (portal/kidney.js kidneyRead), null before it starts. Per day: sodium mmol (una = own + diu, need = naIn less other losses), water L at the
+   *  plasma's sodium (isotonic: inL, urineL, otherL, netL = in less out); renin × the healthy patient's; L above the patient's first day: plasma, interstitial, ascites. */
+  kidney?: { una: number; own: number; diu: number; naIn: number; need: number; renin: number; inL: number; urineL: number; otherL: number; netL: number; plasma: number; interstitial: number; ascites: number } | null;
   [k: string]: unknown;
 }
 

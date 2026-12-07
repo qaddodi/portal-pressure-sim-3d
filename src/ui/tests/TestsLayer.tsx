@@ -1,5 +1,5 @@
 // The Tests card (2D dock.js "Instruments card"): a card on the right of a wide screen, a sheet over the foot of a phone or an upright iPad, with a row of tabs (Pressure, IR,
-// Doppler, Endoscopy, Ascites, FibroScan, Readouts, Trials). Always in the page and fading; the instrument on show is remembered on the device.
+// Doppler, Endoscopy, Ascites, Kidney, FibroScan, Readouts, Trials). Always in the page and fading; the instrument on show is remembered on the device.
 // The Tests button, the I key and the search commands open it through the shell's `tests` feature.
 import { SheetClip } from '../shell/SheetClip.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
@@ -60,6 +60,7 @@ const DopplerPane = lazyRetry(() => LOADERS.doppler().then((m) => ({ default: m.
 const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.EndoPane })));
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
 const AbdomenPane = lazyRetry(() => LOADERS.abdomen().then((m) => ({ default: m.AbdomenPane })));
+const KidneyPane = lazyRetry(() => LOADERS.kidney().then((m) => ({ default: m.KidneyPane })));
 const TrialsPane = lazyRetry(() => LOADERS.trials().then((m) => ({ default: m.TrialsPane })));
 
 /** The store's sheet sizes (0 Half, 1 Full, 2 Peek) and the one detent model's names. */
@@ -83,6 +84,7 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   doppler: (p) => <LazyBoundary height={p.plot}><DopplerPane {...p} /></LazyBoundary>,
   endoscopy: (p) => <LazyBoundary height={p.plot}><EndoPane {...p} /></LazyBoundary>,
   fibroscan: (p) => <LazyBoundary height={p.plot}><FibroPane {...p} /></LazyBoundary>,
+  kidney: (p) => <LazyBoundary height={p.plot}><KidneyPane side={p.side} tight={p.tight} noteAside={p.noteAside} /></LazyBoundary>,
 };
 
 
