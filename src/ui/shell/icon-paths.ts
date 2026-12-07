@@ -138,6 +138,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   route: 'M6 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.5 14.5c1.5-3 3.5-4 5-4.5s3-1 4-2.5',
   // Bile layer (albumin moves to its own tube)
   drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z',
+  // Kidney tab (the kidney with its ureter leaving the hilum)
+  kidney: 'M11 3.5c-3.9 0-6.5 3.7-6.5 8.5s2.6 8.5 6.5 8.5c2.2 0 3.5-1.4 3.5-3 0-1.6-1.5-2.4-1.5-4v-3c0-1.6 1.5-2.4 1.5-4 0-1.6-1.3-3-3.5-3zM13 12h3.5c1.5 0 2.5 1 2.5 2.5V21',
   // FibroScan (tab and verb)
   fibroscan: 'M9.5 3h5v8a2.5 2.5 0 0 1-5 0zM12 13.5V16M4 20h16M8 17.5c2.7-1.3 5.3-1.3 8 0',
   // Show frame rate

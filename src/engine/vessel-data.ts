@@ -107,6 +107,7 @@ export class VesselData {
   private had = false;
   private t0 = 0;
   private gliding = false;
+  private wasMorphing = false;
   /** Whether the last `update` took a newer frame (the scene's other layers then read it too), as opposed to only stepping the glide. */
   fresh = false;
   constructor() {
@@ -128,7 +129,11 @@ export class VesselData {
       if (newer || on !== this.ovOn) this.fresh = true;
       this.ovOn = on;
       fillVesselData(frame, this.target);
-      if (newer && frame.jump && this.had && !reduced()) { this.from.set(this.data); this.t0 = now; this.gliding = true; }
+      // (a slide's change of patient lands as it ends: the vessels the blend could not carry on the way, a collateral's width among them, take their landed width in that one frame, so it is
+      // glided like the change itself, never a snap: measured in node, a collateral 1.37 to 1.97 mm in one frame, tests/vessel-data-landing.test.ts)
+      const landing = this.wasMorphing && !frame.morphing;
+      if (newer) this.wasMorphing = !!frame.morphing;
+      if (newer && (frame.jump || landing) && this.had && !reduced()) { this.from.set(this.data); this.t0 = now; this.gliding = true; }
       else if (!this.gliding) this.data.set(this.target);
       this.had = true;
     }

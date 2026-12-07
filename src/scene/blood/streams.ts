@@ -4,7 +4,7 @@
 // to the GPU in one 208 x 1 texture (RGBA float, the alpha unused); nothing else is per frame.
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import { EDGES } from '../../engine/hales/portal/topology.js';
-import { STASIS_MIN_D, advanceStreamAt, createReversalHold } from './blood.copied.js';
+import { STASIS_MIN_D, MEAN_TAU, advanceStreamAt, createReversalHold } from './blood.copied.js';
 import { flowReversed, meanVel } from '../lenses/vel-normal.copied.js';
 
 interface Stream { vSlow?: number; vFast?: number; D: number; vd: number; hold?: number; settle?: number; sgn?: number; seed?: number; rev?: number }
@@ -15,6 +15,8 @@ const edges = EDGES as { id: string; kind: string; d?: number }[];
 /** stage-blood.js LARGE: a vein wide enough to stagnate (its smoke). Streams use it for their stasis. */
 const LARGE = edges.map((e) => (e.kind === 'vein' || e.kind === 'diode') && (e.d || 0) >= STASIS_MIN_D);
 const EASE_S = 0.5;
+/** The stream mean's time constant (s) while a slide's change of patient is under way and just after it, and how long after the landing (s). */
+export const MORPH_TAU = 0.4, SETTLE_AFTER_S = 1.2;
 
 export class Streams {
   readonly texture: DataTexture;
@@ -28,7 +30,8 @@ export class Streams {
   private healthy: { Q: ArrayLike<number> } | null = null;
   private fresh = true;
   private last = -1;
-  private readonly opts = { phasic: false, speed: 1, large: true, still: false, rev: false, dt: 0, bt: 0 };
+  private quickUntil = -1;
+  private readonly opts = { phasic: false, speed: 1, large: true, still: false, rev: false, dt: 0, bt: 0, tau: 0 };
 
   constructor() {
     const t = new DataTexture(this.data, NE, 1, RGBAFormat, FloatType);
@@ -65,13 +68,14 @@ export class Streams {
     }
     const o = this.opts, ease = -Math.expm1(-dt / EASE_S);
     o.dt = dt; o.bt = nowMs / 1000; o.speed = rate;   // (the one eased flow rate, scene/flow-rate.ts: a pause eases the distance's advance to a stop, a play eases it back up)
+    // A slide's change of patient (the engine's morph, whose frames already carry the new patient's flows) is one eased change: the stream's mean follows it at MORPH_TAU,
+    // and for SETTLE_AFTER_S after the landing, instead of the 3 s breath average that left the chevrons' speeds moving 6 to 14 s after the slide had landed
+    // (measured in node on every slide change). Only the rate moves, never a value.
+    if (f.morphing) this.quickUntil = nowMs + SETTLE_AFTER_S * 1000;
+    o.tau = nowMs < this.quickUntil ? MORPH_TAU : MEAN_TAU;
     let moving = false;
-    const morphing = !!f.morphing;
     for (let k = 0; k < NE; k++) {
       const rt = this.hold.hold[k]!;
-      // While the figure eases to a slide's state (the engine's morph: 1.2 to 2 s, already an eased change) the stream's mean is that change itself, not a 3 s average trailing it by 6 to 14 s
-      // (measured in node on every slide change: chevron speeds were still moving 6 to 14 s after the slide had landed, arrows running fast, standing and turning round as the mean caught up).
-      if (morphing) { const s = this.streams[k]!; s.vSlow = this.velQf[k]!; s.vFast = this.velQ[k]!; }
       o.large = LARGE[k]!; o.rev = !!rt;
       const sm = advanceStreamAt(this.streams[k], this.velQf, this.velQ, k, o) as Stream;
       sm.rev = sm.rev == null ? rt : sm.rev + (rt - sm.rev) * ease;

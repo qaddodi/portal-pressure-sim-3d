@@ -253,6 +253,11 @@ test('the Lobule\'s baked weld plan, its planner worker and the fonts\' other al
   assert.ok(isLate('lobule/welds.bin') && !isLate('anatomy/skins.bin') && !isLate('fonts/inter-latin.woff2'));
 });
 
+test('the Lobule\'s own workers (weld plan, field tile, cell data) are filled when quiet, never held at install: field-worker and cell-worker were 228 kB gzipped on the 5 Dec boot (5,182 to 5,434 kB with them)', () => {
+  assert.ok(isLate('assets/field-worker-hddSYSon.js') && isLate('assets/cell-worker-BxFmfTKB.js') && isLate('assets/weld-worker-DUXRRf3G.js'));
+  assert.ok(!isLate('assets/plate-worker-DFL2rTPu.js') && !isLate('assets/worker-D-m_qXjV.js'), 'the engine worker is not late');
+});
+
 // (that the Lobule's weld plan is asked for by the quiet ladder's rung or a dive, never by its constructor or a timer: tests/lobule-welds-ask.test.ts)
 // ---- loading plan L5/L6: the boot byte total, the quicker offline launch, the polite fill ------------------------------------------------------------------------------
 const navigate = (w: ReturnType<typeof runSw>) => { let answered: Promise<unknown> | undefined; w.on.fetch!({ request: { method: 'GET', url: 'https://x.test/app/', mode: 'navigate' }, respondWith: (p: Promise<unknown>) => { answered = p; }, waitUntil() {} } as never); return answered!; };

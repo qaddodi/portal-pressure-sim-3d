@@ -2002,6 +2002,10 @@ export const UI = {
    "name": "Ascites"
   },
   {
+   "id": "kidney",
+   "name": "Kidney"
+  },
+  {
    "id": "fibroscan",
    "name": "FibroScan"
   },

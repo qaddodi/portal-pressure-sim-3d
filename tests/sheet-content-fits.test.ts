@@ -75,8 +75,8 @@ test('FibroScan\'s line (the bar\'s note, docs/approved/instrument-layout.md, Mo
     const cap = wantCap(base.stops![0], base.stops![1]);
     assert.equal(r.noteAside, HEAD_H + paneNeed('fibroscan', { w: vp.w, h: vp.h, organ: 'liver', note: true }) > cap, `${vp.w}x${vp.h}: aside exactly when the line does not fit under the want cap`);
     // (IR keeps its line too, the wedge step's sentence, and sets it aside where there is no room for it: tests/instrument-own-sheet.test.ts)
-    // (and Ascites its rows' small lines, after its rows have tightened: tests/abdomen-own-look.test.ts)
-    for (const pane of PANE_ORDER.filter((p) => p !== 'hvpg' && p !== 'fibroscan' && p !== 'abdomen')) assert.equal(fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver').noteAside, false, `${pane} ${vp.w}x${vp.h}: no line steps aside`);
+    // (and Ascites its rows' small lines, after its rows have tightened: tests/abdomen-own-look.test.ts; Kidney its line and its doses the same way, kidney/kidney.css data-fit)
+    for (const pane of PANE_ORDER.filter((p) => p !== 'hvpg' && p !== 'fibroscan' && p !== 'abdomen' && p !== 'kidney')) assert.equal(fitPlace(vp, d, { sheetSize: 0 }, pane, 'liver').noteAside, false, `${pane} ${vp.w}x${vp.h}: no line steps aside`);
   }
   const s = fitPlace(short.vp, short.d, { sheetSize: 0 }, 'fibroscan', 'liver');
   assert.ok(s.place.rect.h > testsPlace(short.vp, short.d, { sheetSize: 0 }).rect.h, 'the 375x667 Half grew to hold the pane');
@@ -122,8 +122,8 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
 //  plays (Full 518 and 514); the iPhone 18 Pro and Pro Max, the phones it is built for, hold it in every phase.)
 const SCROLLS: Record<string, string[]> = {
   // (the sheet's one Half: WANT_CLEAR under Full, lifted by a pane's least toward FULL_CLEAR under it, so only where even that cannot hold a pane does it scroll: his picks 4 Dec 2026)
-  'off 375x667/20': ['hvpg', 'abdomen'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen'], 'stop 390x844/47': ['hvpg'], 'stop 393x852/59': ['hvpg'],
-  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen'], 'travel 390x844/47': ['hvpg'], 'travel 393x852/59': ['hvpg'], 'left 375x667/20': ['hvpg', 'abdomen'],
+  'off 375x667/20': ['hvpg', 'abdomen', 'kidney'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'stop 390x844/47': ['hvpg'], 'stop 393x852/59': ['hvpg', 'kidney'],
+  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'travel 390x844/47': ['hvpg'], 'travel 393x852/59': ['hvpg', 'kidney'], 'left 375x667/20': ['hvpg', 'abdomen', 'kidney'],
 };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {

@@ -1,0 +1,107 @@
+@layer components {
+/* The Kidney instrument's one stylesheet (Mohammad's pick B, 7 Dec 2026; docs/approved/kidney-card.md). Nothing outside this folder styles `.kd-*`. A host gives the root its box; everything
+   inside is set here from the instrument's own width (`.kd` is a size container): the one instrument layout's parts in order, head (Sodium | Fluid), the screen (the view's picture with its reading
+   in its top line, on the card's inner panel as Ascites' belly is), the figures (Doppler's approved ruled rows), the Diuretics row, the line. Both views share one grid cell: the card is the taller
+   view's height from the first frame, and a view change is a crossfade, never a resize. */
+.kd { container: kd / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: none; min-width: 0; min-height: var(--pane-min, auto); }
+.kd > * { --kd-read: 16px; --kd-lab: 14px; --kd-cap: 12px; }
+/* A short sheet (pane-need.ts resolveNeed, the same steps in the same order): the parts a spacing step closer (`tight`), then the line and the doses step aside, easing their room back (`aside`) */
+.kd[data-fit] { gap: var(--sp-2); }
+.kd[data-fit] .kd-view { gap: var(--sp-2); }
+@container kd (min-width: 640px) { .kd > * { --kd-read: 18px; --kd-lab: 16px; --kd-cap: 13px; } }
+
+/* ── 1 Head: the two views, the one raised control, left-aligned ── */
+.kd-head { flex: none; display: flex; align-items: center; min-width: 0; }
+
+/* ── the views: both in one cell, the one not shown faded out (the card never changes size) ── */
+.kd-views { flex: none; display: grid; grid-template: auto / minmax(0, 1fr); }
+.kd-view { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; opacity: 0; visibility: hidden;
+  transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.kd-view[data-on] { opacity: 1; visibility: visible; transition: opacity var(--d-small) var(--ease), visibility 0s; }
+
+/* ── 2 Screen: the card's inner panel, the full width; its title and reading on its top line ── */
+.kd-screen { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-inner); background: var(--surface-2); min-width: 0; }
+.kd-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); white-space: nowrap; }
+.kd-title { font: 600 var(--kd-lab)/1.25 var(--ui); color: var(--text-2); }
+.kd-read b { font: 600 var(--kd-read)/1.2 var(--ui); color: var(--text); }
+.kd-read small { margin-left: var(--sp-1); font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
+
+/* the bars: a track, its parts placed by share; a part that changes glides to its new place */
+.kd-chart { position: relative; padding-top: var(--sp-6); }
+.kd-track { position: relative; height: 20px; border-radius: var(--r-control); background: var(--surface-3); }
+.kd-thin { height: 16px; flex: 1 1 auto; min-width: 0; }
+.kd-seg { position: absolute; top: 0; bottom: 0; border-radius: var(--r-control); transition: left var(--d-small) var(--ease), width var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-own { background: var(--text); }
+.kd-urine { background: var(--text-2); }
+.kd-diu { background: var(--border-strong); border-left: 1.5px solid var(--surface-2); }
+.kd-kept { background: none; border: 1px dashed var(--text-3); opacity: 0; transition: left var(--d-small) var(--ease), width var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-kept[data-on] { opacity: 1; }
+.kd-mark { position: absolute; top: -10px; bottom: -10px; width: 1.5px; translate: -50% 0; background: var(--text); transition: left var(--d-small) var(--ease); }
+.kd-mark-word { position: absolute; top: 0; translate: -50% 0; font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-2); white-space: nowrap; transition: left var(--d-small) var(--ease); }
+.kd-labels { display: flex; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-2); min-height: 16px; white-space: nowrap; }
+.kd-lab { font: 500 var(--kd-cap)/1.3 var(--ui); color: var(--text-2); opacity: 1; transition: opacity var(--d-small) var(--ease); }
+.kd-lab[data-on] { opacity: 1; }
+.kd-lab:not(.kd-lab-own):not([data-on]):empty { opacity: 0; }
+.kd-lab-own { font-weight: 600; color: var(--text); }
+.kd-lab-kept { font-weight: 600; }
+.kd-lab-end { margin-left: auto; color: var(--text-3); }
+.kd-lab-mid { color: var(--text-3); }
+.kd-say { margin: 0; font: 400 var(--kd-cap)/1.35 var(--ui); color: var(--text-3); }
+
+/* the fluid view: In and Out on one scale, their labels under Out; then the volume above dry weight as one split bar */
+.kd-io { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; row-gap: var(--sp-2); }
+.kd-io-k { font: 500 var(--kd-lab)/1.2 var(--ui); color: var(--text-3); }
+.kd-io-bar { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.kd-io-n { flex: none; min-width: 34px; font: 600 var(--kd-cap)/1 var(--ui); color: var(--text); }
+.kd-io .kd-labels { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.kd-dry { display: flex; flex-direction: column; gap: var(--sp-1); padding-top: var(--sp-2); border-top: 1px solid var(--border); }
+.kd-top-small .kd-k { font: 500 var(--kd-cap)/1.3 var(--ui); color: var(--text-3); }
+.kd-dry-n { font: 600 var(--kd-cap)/1.3 var(--ui); color: var(--text); }
+.kd-stack { height: 10px; background: none; }
+/* square ends, as the Legend's key: three parts of one amount, never three round marks */
+.kd-stack, .kd-stack .kd-seg { border-radius: 0; }
+.kd-stack .kd-seg { border-left: 1.5px solid var(--surface-2); }
+.kd-stack .kd-seg.kd-s0 { border-left: 0; }
+.kd-s0 { background: var(--text-3); }
+.kd-s1 { background: var(--border-strong); }
+.kd-s2 { background: var(--text); }
+.kd-dry .kd-labels { margin-top: 0; }
+
+/* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, name left, number right with its unit; two columns, one on a phone (as mocked) ── */
+.kd-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); margin: 0; }
+@container kd (max-width: 440px) { .kd-figs { grid-template-columns: minmax(0, 1fr); } }
+.kd-fig { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 24px; border-top: 1px solid var(--hairline); }
+.kd-k { font: 500 var(--kd-lab)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
+.kd-v { margin: 0; white-space: nowrap; text-align: right; font: 600 var(--kd-read)/1.2 var(--ui); color: var(--text); }
+.kd-n { font: inherit; }
+.kd-u { margin-left: var(--sp-1); font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
+
+/* ── 4 Settings: one ruled row, the name and the doses at the left, the switch at the right ── */
+.kd-sets { display: flex; flex-direction: column; }
+/* the surface's Row (surface/row.css), ruled and set flush as the figures; its name and line in this instrument's sizes */
+.kd-sets > .kd-row { min-height: calc(var(--hit) + 10px); padding: var(--sp-1) 0; row-gap: 0; border-top: 1px solid var(--border); border-radius: 0; touch-action: manipulation; }
+@container kd (max-width: 440px) { .kd-sets > .kd-row { min-height: calc(var(--hit) + 6px); } }
+.kd-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.kd-sets > .kd-row > .rw-name { font: 500 var(--kd-lab)/1.25 var(--ui); color: var(--text); }
+.kd-sets > .kd-row > .rw-line { grid-row: 2; grid-column: 1; }
+.kd-sets > .kd-row > .rw-sw { grid-row: 1 / span 2; }
+.kd-line { display: block; font: 400 var(--kd-cap)/1.3 var(--ui); color: var(--text-3); }
+
+/* ── 5 Line: one quiet sentence ── */
+.kd-note { margin: 0; }
+.kd-note-p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--kd-cap)/1.45 var(--ui); color: var(--text-3); }
+
+/* ── a phone on its side (pane-need.ts NEEDS.kidney.side): at the left the head over the screen, at the right the figures, the Diuretics row and the line. The views' wrappers give way
+   (display: contents) so both views' screens share the left cell and both their figures the right one; the view not shown fades its parts. ── */
+.kd[data-side] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head figs" "screen figs" "screen sets" "screen note"; grid-template-rows: auto auto auto 1fr;
+  column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: start; }
+.kd[data-side] > .kd-head { grid-area: head; }
+.kd[data-side] > .kd-views, .kd[data-side] .kd-view { display: contents; }
+.kd[data-side] .kd-screen { grid-area: screen; }
+.kd[data-side] .kd-figs { grid-area: figs; grid-template-columns: minmax(0, 1fr); }
+.kd[data-side] > .kd-sets { grid-area: sets; }
+.kd[data-side] > .kd-note { grid-area: note; }
+.kd[data-side] .kd-view > * { transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.kd[data-side] .kd-view:not([data-on]) > * { opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.kd[data-side] .kd-view[data-on] > * { transition: opacity var(--d-small) var(--ease), visibility 0s; }
+}
