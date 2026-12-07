@@ -12,7 +12,7 @@ import { FOV, viewAxes } from '../src/scene/camera/shots.ts';
 import { effectiveDistance, type Room } from '../src/scene/camera/room.ts';
 import { boxOfNames, VISIBLE_FIGURE_NAMES, type Box3 } from '../src/scene/anatomy/source.ts';
 import { halveRoom } from '../src/scene/twin/region.ts';
-import { splitShot, nameOver, frameTop, NAME_GAP, NAME_LINE, NAME_EDGE, SWEEP_DEG } from '../src/scene/twin/fit.ts';
+import { splitShot, nameOver, frameTop, figureTop, titleHeight, splitNameBoxes, NAME_GAP, NAME_LINE, NAME_EDGE, SWEEP_DEG } from '../src/scene/twin/fit.ts';
 import { thenPatient, splitThen } from '../src/ui/deck/split-then.ts';
 import { healthyFrame } from '../src/scene/twin/twin.ts';
 import { resultsOf } from './helpers-deck-chain.ts';
@@ -173,25 +173,56 @@ test('Meso-Rex 8 holds the whole spleen in both halves', async () => {
   }
 });
 
-test('each name stands over its own figure, just above the top of its frame, never above the room', async () => {
+test('each title stands over its own figure, its foot a gap above the top of what is drawn, never above the room', async () => {
   for (const p of PAIRS) {
     const shot = splitShot(await shotOf(p.deck, p.slide));
     for (const sc of SCREENS) {
       const r = halveRoom(sc.room);
       for (const room of [r.twin, r.main]) {
-        const at = nameOver(shot, room, sc.vw, sc.vh), top = frameTop(shot, room, sc.vw, sc.vh);
-        assert.equal(at.x, room.x + room.w / 2, 'centred over its own half');
-        assert.ok(at.x > room.x && at.x < room.x + room.w);
-        assert.ok(at.y >= room.y + NAME_EDGE, 'never above the room');
-        assert.ok(at.y + NAME_LINE <= top + 0.5 || at.y === room.y + NAME_EDGE, `${p.deck} ${sc.name}: the name stands on its figure's frame`);
-        // (close over it: the gap, or the room's top when the frame reaches it)
-        if (at.y > room.y + NAME_EDGE) assert.ok(Math.abs(top - (at.y + NAME_LINE) - NAME_GAP) < 0.5, `${p.deck} ${sc.name}: ${(top - at.y - NAME_LINE).toFixed(1)} px over the frame`);
+        for (const h of [NAME_LINE, titleHeight('a line')]) {
+          const at = nameOver(shot, room, sc.vw, sc.vh, h), top = Math.min(frameTop(shot, room, sc.vw, sc.vh), figureTop(shot, room, sc.vw, sc.vh));
+          assert.equal(at.x, room.x + room.w / 2, 'centred over its own half');
+          assert.ok(at.x > room.x && at.x < room.x + room.w);
+          assert.ok(at.y >= room.y + NAME_EDGE, 'never above the room');
+          assert.ok(at.y + h <= top + 0.5 || at.y === room.y + NAME_EDGE, `${p.deck} ${sc.name}: the title stands clear of its figure`);
+          // (close over it: the gap, or the room's top when the figure reaches it)
+          if (at.y > room.y + NAME_EDGE) assert.ok(Math.abs(top - (at.y + h) - NAME_GAP) < 0.5, `${p.deck} ${sc.name}: ${(top - at.y - h).toFixed(1)} px over the figure`);
+        }
       }
       const a = nameOver(shot, r.twin, sc.vw, sc.vh), b = nameOver(shot, r.main, sc.vw, sc.vh);
       assert.ok(a.x < r.main.x && b.x > r.main.x, 'the left name over the left figure, the right over the right');
     }
   }
-  // the defect pinned: on a Mac, Meso-Rex 8's names now stand well below the room's top (they stood at its top edge, far above the figures)
-  const r = halveRoom(SCREENS[0]!.room), shot = splitShot(await shotOf('meso-rex', 'months'));
-  assert.ok(nameOver(shot, r.twin, 1440, 900).y > SCREENS[0]!.room.y + 40);
+});
+
+// The defect pinned (7 Dec, the owner's capture of Meso-Rex 8): the title stood on the shot's frame top, which holds the slide's subject, so it floated beside the right atrium. It must stand above the
+// DRAWN figure's top, at the front and at both ends of the turn, on every screen and for every twin slide.
+test('a title is never over the figure it names: it stands above the top of every drawn organ, front and turned', async () => {
+  const h = titleHeight('a line');
+  for (const p of PAIRS) {
+    const shot = splitShot(await shotOf(p.deck, p.slide));
+    for (const sc of SCREENS) {
+      const r = halveRoom(sc.room);
+      for (const room of [r.twin, r.main]) {
+        const at = nameOver(shot, room, sc.vw, sc.vh, h);
+        if (at.y === room.y + NAME_EDGE) continue;   // (the figure reaches the room's top: the title stays in the room)
+        for (const dy of [0, -(SWEEP_DEG * Math.PI) / 180, (SWEEP_DEG * Math.PI) / 180]) {
+          const t = onScreen(DRAWN, shot, room, sc.vw, sc.vh, dy).t;
+          assert.ok(at.y + h <= t + 0.5, `${p.deck} ${sc.name}: the title ends at ${(at.y + h).toFixed(0)}, the figure starts at ${t.toFixed(0)} (turned ${dy.toFixed(2)})`);
+        }
+      }
+    }
+  }
+});
+
+test('every twin slide carries a plain line under each name, and the claim boxes grow to hold it', () => {
+  for (const p of PAIRS) {
+    const sp = OVERLAY[`${p.deck}/${p.slide}`]!.split!;
+    assert.ok(sp.againstNote && sp.labelNote, `${p.deck}/${p.slide}: a plain line under both names`);
+    assert.ok(sp.againstNote!.length <= 32 && sp.labelNote!.length <= 32, 'a line, not a sentence');
+  }
+  const base = { on: true, left: 'Chronic PVT', right: 'Months later', lx: 300, ly: 100, rx: 900, ry: 100 };
+  const one = splitNameBoxes(base), two = splitNameBoxes({ ...base, leftNote: 'Before the bypass', rightNote: 'After the Rex bypass' });
+  assert.ok(two[0]!.y1 - two[0]!.y0 > one[0]!.y1 - one[0]!.y0, 'the box holds the line too');
+  assert.ok(two[1]!.x1 - two[1]!.x0 > one[1]!.x1 - one[1]!.x0, 'and the wider of the two');
 });

@@ -303,7 +303,9 @@ export class OrganLayer {
         for (let i = 0; i < pos.count; i++) { uv[i * 2] = (x2d(unmapX(lm, pos.getX(i))) - TEX_X0) / TEX_W; uv[i * 2 + 1] = (y2d(unmapY(lm, pos.getY(i))) - TEX_Y0) / TEX_H; }
         g.setAttribute('restUV', new Float32BufferAttribute(uv, 2));
       }
-      if (PAINTED.has(id)) { if (!g.getAttribute('normal')) g.computeVertexNormals(); this.paints.set(id, new VertexPaint(g, id as 'liver' | 'spleen')); }
+      // (the liver's normals are made here as they were while it was painted: its shape and light read them; vertex-paint.ts PAINTED)
+      if ((PAINTED.has(id) || id === 'liver') && !g.getAttribute('normal')) g.computeVertexNormals();
+      if (PAINTED.has(id)) this.paints.set(id, new VertexPaint(g));
       const o = new CelObject(g, { tone: st.tone, bands: 3, spec: 0, px: st.px }, this.shared);
       const seat = useOrganShader(o, g, id, this.uDepth);
       if (seat) this.seats.set(id, seat);
@@ -547,21 +549,22 @@ export class OrganLayer {
       this.art.setState(id, s, k, p);
       o.ink.uniforms.px!.value = ORGAN_STYLE[id]!.px;
       if (id === 'stomach') this.paintPool(o, c, organColour(base, { ...s, blood: this.blood.value }, k));
-      const vp = this.paints.get(id);
-      if (!vp) continue;
-      // what varies over the surface: the vertices carry it (an organ that has none of it shows its one colour)
-      let on = false;
       if (id === 'liver') {
-        // the septum is per pixel: the vertices carry the nodule colour only, the shader adds the wall (sepDelta) and the dome's light and tone (nodAmt)
+        // the scarred liver is ONE colour (`color`, set above); the septum, the dome's light and tone are per pixel
+        // (sepDelta, nodAmt, the baked texture): no per-vertex colour (vertex-paint.ts PAINTED)
         let wall = organColour(base, { ...s, septum: 1 }, k);
         wall = mix(c, rgbOf(og[2]), 0.8 * s.cirrhosisNod * celLook().ink);   // the cel's line is the organ's own ink tone, bold
         (o.toon.uniforms.sepDelta!.value as Vector3).set(wall[0] - c[0], wall[1] - c[1], wall[2] - c[2]);
         o.toon.uniforms.nodAmt!.value = s.cirrhosisNod;
         o.toon.uniforms.shadeK!.value = 1 - s.cirrhosisNod * rawNormalShare();
-        if (o.toon.userData.hasRim) o.toon.uniforms.rimW!.value = o.toon.uniforms.shadeK!.value;   // (the strip follows the smooth normal's share: the scarred liver's bumps are its own)   // (the scarred liver's own bumps light it, as much as the look says; eases with the scarring)
+        // (the strip follows the smooth normal's share: the scarred liver's bumps light it, as much as the look says)
+        if (o.toon.userData.hasRim) o.toon.uniforms.rimW!.value = o.toon.uniforms.shadeK!.value;
       }
-      if (id === 'liver' && s.cirrhosisNod > 0.004) { vp.fillLiver(c); on = true; }
-      else if (id === 'spleen' && this.infarct.value > 0.004) {
+      const vp = this.paints.get(id);
+      if (!vp) continue;
+      // what varies over the surface: the vertices carry it (an organ that has none of it shows its one colour)
+      let on = false;
+      if (id === 'spleen' && this.infarct.value > 0.004) {
         const dead = organColour(base, { ...s, dead: 1 }, k);
         vp.fillSpleen(c, dead, mix(organInk(rgbOf(og[2]), s, k), c, 0.1), this.infarct.value); on = true;
       }

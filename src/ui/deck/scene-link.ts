@@ -94,7 +94,7 @@ export function linkScene(): () => void {
       const then = sp ? splitThen(useUi.getState().deck?.id, sp) : null;
       // (an earlier slide's state not in yet: no split until it is, never the healthy liver in its place; the states' arrival syncs again, below)
       thenOwed = then === 'pending';
-      splitWant(sp && then !== 'pending' ? { left: sp.against, right: sp.label, then } : null);
+      splitWant(sp && then !== 'pending' ? { left: sp.against, right: sp.label, leftNote: sp.againstNote, rightNote: sp.labelNote, then } : null);
     }
     if (room.w <= 0 || room.h <= 0) return;   // the cards have not been measured yet: no room to frame in
     // the room belongs to another slide (its cards are still being measured, stepped down or fitted): the slide's move waits for its own final room, so the camera goes there once, never to an early one and on to the final

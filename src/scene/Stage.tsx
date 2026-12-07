@@ -59,7 +59,7 @@ import { useUi } from '../ui/ui-store.ts';
 import { structureShot, tapSelect } from '../ui/action/tap-select.ts';
 import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
-import { bindSplit, splitActive, splitLook, splitPhone, splitResize } from './twin/split.ts';
+import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import { GeometryUploader, PipelineWarmer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 
@@ -434,6 +434,8 @@ function SceneBridge() {
       locked: () => cel.diveHeld || (talkOn() && (cel.rig.chasing || splitActive())),
       // (a talk otherwise: the turn is the slide's, but pinch, wheel and double tap look closer as in free play; the slide's next move, Back or 0 brings the hand home: camera audit F3)
       guided: () => talkOn(),
+      // (the split orbit's pair, in a talk: a drag turns both figures by hand, mock D, 7 Dec; twin/split.ts)
+      turnPair: () => (splitTurnable() ? { begin: splitTurnBegin, move: splitTurnMove, end: splitTurnEnd } : null),
       viewport: () => cel.rig.stageSize,
     }, window as unknown as GestureTarget);
     gesturesRef.current = g;

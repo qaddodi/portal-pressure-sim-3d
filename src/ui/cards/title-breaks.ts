@@ -20,14 +20,21 @@ export function tieAbbreviations(text: string): string {
 /** The longest last word that is glued to the word before it, characters (4 Dec review T-05: about ten). */
 export const LONE_WORD_MAX = 10;
 
+/** The fewest characters a title's line holds on any card and screen: the card's text width over the title's size is about the same everywhere (the title's size follows the card),
+ *  and the line held "decompensated cirrho", 20 characters, on a 5K Mac and on a 1440 x 800 screen (6 Dec, Lowering pressure 2). */
+export const TITLE_LINE_MIN_CHARS = 20;
+/** The longest run a title may hold unbroken (a glued pair, a tied abbreviation, one long word), characters: the line's least, less room for wide letters. */
+export const UNBROKEN_MAX = 16;
+
 // A short last word never stands alone on a title's last line (4 Dec review T-05, decided under the owner's overnight rule; `text-wrap: pretty` does not promise it in every browser):
-// the space before it becomes a no-break space, so the two words wrap as one. It costs no width. A title of one or two words, or whose last two words run past 24 characters, is left
-// as it is, so nothing grows wider than a narrow card's line.
+// the space before it becomes a no-break space, so the two words wrap as one. It costs no width only while the pair fits a line: glued, "decompensated cirrhosis" (23 characters) was
+// one run wider than the card's line, and its end was cut off at the card's edge on every screen (6 Dec). So the pair is glued only when it is at most UNBROKEN_MAX characters;
+// a longer pair is left to wrap where the browser wraps it (a word that long does not stand alone as a short one does).
 export function glueLastWord(text: string): string {
   const words = text.split(' ');
   if (words.length < 3) return text;
   const last = words[words.length - 1]!, before = words[words.length - 2]!;
-  if (last.length > LONE_WORD_MAX || before.length + 1 + last.length > 24) return text;
+  if (last.length > LONE_WORD_MAX || before.length + 1 + last.length > UNBROKEN_MAX) return text;
   return `${words.slice(0, -1).join(' ')} ${last}`;
 }
 

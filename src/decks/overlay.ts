@@ -43,8 +43,8 @@ const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 // Then and now (Mohammad, 3 Dec, "Meso-Rex and Cause treated"): the left figure is the talk's first slide's patient. The words are the slides' own (tests/split-then.test.ts reads them in the
 // slides' titles): Meso-Rex 1 "Chronic PVT explains the child's variceal bleed", 8 "Months later spleen size decreases ..."; Cause treated 1 "... before treatment", 3 "Two years after cure, ...".
 const SPLIT: Readonly<Record<string, SplitSlide>> = {
-  'meso-rex/months': { against: 'Chronic PVT', label: 'Months later', with: 'child' },
-  'cause-treated/year2': { against: 'Before treatment', label: 'Two years after cure', with: 'before' },
+  'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
+  'cause-treated/year2': { against: 'Before treatment', againstNote: 'Where the patient started', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */

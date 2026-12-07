@@ -15,18 +15,26 @@ import type { CelScene } from '../scene.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { cutShare, halveRoom, type Region } from './region.ts';
 import { Twin, healthyFrame, type HealthyProfile, type ThenPatient } from './twin.ts';
-import { nameOver, splitShot, NAME_EDGE, SWEEP_DEG } from './fit.ts';
+import { nameOver, splitShot, titleHeight, NAME_EDGE, SWEEP_DEG } from './fit.ts';
+import { dragToOrbit, softLimit } from '../camera/rig.ts';
 
 /** The host's answer to `healthyProfile`. */
 interface HealthyReply { type: 'healthy'; reqId: number; P: number[]; Q: number[]; D: number[]; metrics?: unknown; [k: string]: unknown }
 /** What a slide asks of the split: the two names, and the earlier slide's patient the left figure shows ("then and now"; absent or null: the healthy liver). */
-export interface SplitWords { left: string; right: string; then?: ThenPatient | null }
+export interface SplitWords { left: string; right: string; leftNote?: string; rightNote?: string; then?: ThenPatient | null }
 /** What the labels over the two figures read: where each stands (CSS px: its middle across, its top) and the words; `on` eases their opacity. */
-export interface SplitUi { on: boolean; left: string; right: string; lx: number; ly: number; rx: number; ry: number }
-export const useSplitUi = create<SplitUi>(() => ({ on: false, left: '', right: '', lx: 0, ly: 0, rx: 0, ry: 0 }));
+export interface SplitUi {
+  on: boolean; left: string; right: string; leftNote?: string; rightNote?: string; lx: number; ly: number; rx: number; ry: number;
+  /** the switch under the cut ("Turn together" or "Turn separately", 7 Dec, mock D): where it stands (CSS px: its middle across, its top) and whether the two figures are turned as one */
+  cx: number; cy: number; together: boolean;
+}
+export const useSplitUi = create<SplitUi>(() => ({ on: false, left: '', right: '', lx: 0, ly: 0, rx: 0, ry: 0, cx: 0, cy: 0, together: true }));
 
 /** The wipe that brings the twin in: the cut sweeps from the left edge to its place, so the page's figure is never cut at once (no pop). */
 export const WIPE_MS = 700;
+/** The switch under the cut: its height and the gap between its foot and the room's foot, px (it is a full touch target). */
+export const SWITCH_H = 44;
+export const SWITCH_FOOT = 8;
 
 interface Host { scene: CelScene; stage(): { w: number; h: number }; look(): LookId; phone(): boolean }
 let host: Host | null = null;
@@ -40,6 +48,10 @@ let lastRoom: Room | null = null;
 let wipeAt = -1;
 let fetchGen = 0;
 let sweepTimers: TimerId[] = [];
+/** The drift's, and the wait before the figures ease home. */
+let turnTimer: TimerId | null = null;
+/** The viewer has hold of the figures (a finger or a pointer down and turning). */
+let grab: { side: 0 | 1; from: [number, number] } | null = null;
 
 /** The page's scene hands itself over once (Stage); nothing is built without it. */
 export function bindSplit(h: Host | null): void { host = h; if (!h) leaveSplit(); }
@@ -54,7 +66,7 @@ export function splitWant(w: SplitWords | null): void {
   // (another patient on the left, a second "then" slide: the twin is let go and made again for it; the words alone only change the names)
   const thenKey = (x: SplitWords | null) => x?.then?.key ?? null;
   if (words && thenKey(words) !== thenKey(w) && (twin || building || job)) leaveSplit();
-  const changed = !words || words.left !== w.left || words.right !== w.right;
+  const changed = !words || words.left !== w.left || words.right !== w.right || words.leftNote !== w.leftNote || words.rightNote !== w.rightNote;
   words = w;
   if (twin && !twin.disposed) { if (changed) showLabels(); return; }
   if (building || job || !host.scene.post.on) return;   // (the twin is drawn into the figure's anti-aliasing target: without that pass the page keeps the whole canvas)
@@ -106,9 +118,10 @@ function currentAt(): number {
 function showLabels(): void {
   if (!host || !words || !lastRoom) { useSplitUi.setState({ on: false }); return; }
   const r = halveRoom(lastRoom), { w, h } = host.stage();
-  const over = (room: Room) => (last ? nameOver(splitShot(last.shot), room, w, h) : { x: room.x + room.w / 2, y: room.y + NAME_EDGE });
-  const a = over(r.twin), b = over(r.main);
-  useSplitUi.setState({ on: true, left: words.left, right: words.right, lx: a.x, ly: a.y, rx: b.x, ry: b.y });
+  const over = (room: Room, note: string | undefined) => (last ? nameOver(splitShot(last.shot), room, w, h, titleHeight(note)) : { x: room.x + room.w / 2, y: room.y + NAME_EDGE });
+  const a = over(r.twin, words.leftNote), b = over(r.main, words.rightNote);
+  const cy = Math.max(lastRoom.y + NAME_EDGE, lastRoom.y + lastRoom.h - SWITCH_FOOT - SWITCH_H);
+  useSplitUi.setState({ on: true, left: words.left, right: words.right, leftNote: words.leftNote, rightNote: words.rightNote, lx: a.x, ly: a.y, rx: b.x, ry: b.y, cx: r.main.x, cy });
 }
 
 /** The rooms the two cameras are fitted to while the split is up; the page's own room otherwise. */
@@ -137,6 +150,8 @@ export function splitGoTo(shot: ShotName | Shot, room: Room, ms: number | undefi
   if (!twin || twin.disposed) return room;
   cancelSweep();
   applyCamera(shot, room, ms); showLabels();
+  // (the slide's own camera call took the turn: the figures drift again after the idle time, as after a hand)
+  if (!grab) homeLater();
   return roomsFor(room).main;
 }
 /** The page's `setRoom`, the same. */
@@ -155,13 +170,14 @@ export function splitPhone(phone: boolean): void { twin?.scene.setPhone(phone); 
 export function leaveSplit(): void {
   // (the page's camera had the right half and the half's frame: it goes back to the slide's own shot in the whole room, from where it is; a slide's own move after this retargets it)
   if (twin && !twin.disposed && host && last && lastRoom) host.scene.goTo(last.shot, lastRoom, clock.now(), WIPE_MS, easeArrive);
-  cancelSweep(); fetchGen++; words = null; building = false;
+  cancelSweep(); grab = null; fetchGen++; words = null; building = false;
   job?.cancel(); job = null;
   offClock?.(); offClock = null;
   if (host?.scene.split) host.scene.split = null;
   const t = twin; twin = null; wipeAt = -1;
   t?.dispose();
   if (useSplitUi.getState().on) useSplitUi.setState({ on: false });
+  if (!useSplitUi.getState().together) useSplitUi.setState({ together: true });
   clock.invalidate('twin-left');
 }
 
@@ -180,31 +196,134 @@ export function splitMainRoom(room: Room): Room { return twin && !twin.disposed 
 // The turn (the mock's three frames: about 49 degrees toward the patient's left, front, 49 the other way): both cameras are sent to the same turned shot together, in the same time, so the two
 // livers turn as one. It plays once after the twin has come in and the page's own move has landed, then rests at the front; any camera call from the slide cancels what is left of it, and a viewer who
 // asks for reduced motion gets the front only.
+//
+// Mock D (Mohammad, 7 Dec: "Yes B title and D rotation"): after that arrival turn the pair drifts very slowly (DRIFT_DEG each way) so the figure never looks
+// frozen; a touch stops the drift, a drag turns the figures (both together, or only the one grabbed when the switch says separately), and DRIFT_HOME_MS after
+// the last touch they ease home and drift again. Every turn of the two cameras is one call, `turnTo`.
 export { SWEEP_DEG };
 export const LEG_MS = 2000;
 const SWEEP_AFTER_MS = WIPE_MS + 500;
+/** The drift's reach each way (degrees), the time of one leg across (ms; the first, from the front to the first end, takes half),
+ *  the idle time before the figures ease home, and how long that takes. */
+export const DRIFT_DEG = 10;
+export const DRIFT_LEG_MS = 7000;
+export const DRIFT_HOME_MS = 6000;
+export const HOME_MS = 900;
 
 /** The yaws of the legs, radians: left, right, home. Pure, for the test. */
 export function sweepYaws(base: number, deg = SWEEP_DEG): number[] { const r = (deg * Math.PI) / 180; return [base - r, base + r, base]; }
 
-function cancelSweep(): void { for (const t of sweepTimers) clock.cancel(t); sweepTimers = []; }
+/** The turn a drag asks, radians from the front: the hand's turn from where the grab began (camera/rig.ts dragToOrbit, the one rule for every input), kept inside the turn the figures were framed for
+ *  (a soft stop at SWEEP_DEG: nothing reaches the cut). Pure, for the test. */
+export function dragYaw(start: number, dx: number, deg = SWEEP_DEG): number { return softLimit(dragToOrbit(start, dx), (deg * Math.PI) / 180); }
+
+/** The drift's legs, radians from the front: the first end, then each end in turn. Pure, for the test. */
+export function driftYaws(n: number, deg = DRIFT_DEG): number[] { const r = (deg * Math.PI) / 180; return Array.from({ length: n }, (_, i) => (i % 2 === 0 ? r : -r)); }
+
+
+function cancelSweep(): void { for (const t of sweepTimers) clock.cancel(t); sweepTimers = []; if (turnTimer) { clock.cancel(turnTimer); turnTimer = null; } }
+
+/** The slide's shot as one half frames it, and the rooms the two halves stand in; null with no twin up. */
+function turnFrame(): { front: Shot; twinRoom: Room; mainRoom: Room } | null {
+  if (!host || !twin || twin.disposed || !last) return null;
+  const base = typeof last.shot === 'string' ? SHOTS[last.shot] : last.shot, r = halveRoom(last.room);
+  return { front: splitShot(base), twinRoom: r.twin, mainRoom: r.main };
+}
+
+/** Both figures to a turn (radians from the front, left then right), in `ms`: the one place a turn is asked of the two cameras. */
+function turnTo(yl: number, yr: number, ms: number, ease?: (k: number) => number): void {
+  const f = turnFrame();
+  if (!f || !host || !twin) return;
+  twin.scene.goTo({ ...f.front, yaw: f.front.yaw + yl }, f.twinRoom, clock.now(), ms, ease);
+  host.scene.goTo({ ...f.front, yaw: f.front.yaw + yr }, f.mainRoom, clock.now(), ms, ease);
+  clock.invalidate('twin-turn');
+}
+
+/** Where each figure's camera stands now, radians from the front (read from the cameras, so a turn in flight is taken where it is). */
+function yawsNow(): [number, number] {
+  const f = turnFrame();
+  if (!f || !host || !twin) return [0, 0];
+  return [twin.scene.rig.pose.shot.yaw - f.front.yaw, host.scene.rig.pose.shot.yaw - f.front.yaw];
+}
 
 function startSweep(): void {
   cancelSweep();
   if (!host || !last || reduced()) return;
-  const { shot, room } = last;
-  const base = typeof shot === 'string' ? SHOTS[shot] : shot;
-  const yaws = sweepYaws(base.yaw);
-  yaws.forEach((yaw, i) => {
-    sweepTimers.push(clock.after(() => {
-      if (!host || !twin || twin.disposed) return;
-      // (both figures as a half frames them: the front's frame, turned, so the turn is one zoom from start to end)
-      const front = splitShot(base);
-      const turned: Shot = i === yaws.length - 1 ? front : { ...front, yaw };
-      const r = halveRoom(room);
-      twin.scene.goTo(turned, r.twin, clock.now(), LEG_MS);
-      host.scene.goTo(turned, r.main, clock.now(), LEG_MS);
-      clock.invalidate('twin-turn');
-    }, SWEEP_AFTER_MS + i * LEG_MS, 'split-turn'));
+  const r = (SWEEP_DEG * Math.PI) / 180;
+  [-r, r, 0].forEach((yaw, i) => {
+    sweepTimers.push(clock.after(() => { if (grab) return; turnTo(yaw, yaw, LEG_MS); }, SWEEP_AFTER_MS + i * LEG_MS, 'split-turn'));
   });
+  // (then the slow drift, from the front, once the turn has landed)
+  turnTimer = clock.after(() => { turnTimer = null; startDrift(); }, SWEEP_AFTER_MS + 3 * LEG_MS, 'split-drift');
 }
+
+/** The slow drift: from the front to the first end in half a leg, then end to end, each leg eased from rest to rest. Under Reduce Motion nothing drifts. */
+function startDrift(): void {
+  if (grab || !turnFrame()) return;
+  const ends = driftYaws(2);
+  let leg = 0;
+  const step = (): void => {
+    turnTimer = null;
+    if (grab || !turnFrame()) return;
+    const y = ends[leg % 2]!, ms = leg === 0 ? DRIFT_LEG_MS / 2 : DRIFT_LEG_MS;
+    turnTo(y, y, ms);
+    leg++;
+    turnTimer = clock.after(step, ms, 'split-drift');
+  };
+  // (Reduce Motion: the figures hold still, and only a hand turns them)
+  if (!reduced()) step();
+}
+
+/** After the last touch: the figures wait DRIFT_HOME_MS, ease home together, and drift again. A touch on the way cancels it (splitTurnBegin). */
+function homeLater(): void {
+  if (turnTimer) { clock.cancel(turnTimer); turnTimer = null; }
+  turnTimer = clock.after(() => {
+    turnTimer = null;
+    if (grab || !turnFrame()) return;
+    turnTo(0, 0, HOME_MS, easeArrive);
+    turnTimer = clock.after(() => { turnTimer = null; startDrift(); }, HOME_MS, 'split-drift');
+  }, DRIFT_HOME_MS, 'split-home');
+}
+
+/** Whether a drag on the figure turns the pair now (the twin is up and drawn): the gesture controller asks (Stage.tsx), and a talk's figure is otherwise held. */
+export const splitTurnable = (): boolean => splitActive();
+
+/** A touch or a press goes down on the figure at canvas `x`: the drift and the arrival turn stop where they are, and the figure on that side of the cut is the one grabbed. */
+export function splitTurnBegin(x: number): void {
+  const f = turnFrame();
+  if (!f || !host) return;
+  cancelSweep();
+  const cut = f.mainRoom.x, now = yawsNow();
+  grab = { side: x < cut ? 0 : 1, from: now };
+  turnTo(now[0], now[1], 0);   // (holds both exactly where they stand: a turn in flight stops under the finger)
+}
+
+/** The drag has moved `dx` CSS px from where it began: the grabbed figure turns, and the other with it while they turn together. */
+export function splitTurnMove(dx: number): void {
+  if (!grab) return;
+  const together = useSplitUi.getState().together, g = grab;
+  const y = dragYaw(g.from[g.side], dx);
+  turnTo(together || g.side === 0 ? y : g.from[0], together || g.side === 1 ? y : g.from[1], 0);
+}
+
+/** The hand is lifted: the figures stay where it left them, then ease home when it has been still. */
+export function splitTurnEnd(): void {
+  if (!grab) return;
+  grab = null;
+  homeLater();
+}
+
+/** The switch under the cut: turn together, or one at a time. Turning together again brings the other figure to this one's turn. */
+export function splitSetTogether(together: boolean): void {
+  if (useSplitUi.getState().together === together) return;
+  useSplitUi.setState({ together });
+  if (together && turnFrame()) { const y = yawsNow()[0]; turnTo(y, y, HOME_MS, easeArrive); }
+  homeLater();
+  clock.invalidate('twin-link');
+}
+
+/** For tests: the twin's scene, null with none. */
+export const splitTwinScene = (): CelScene | null => (twin && !twin.disposed ? twin.scene : null);
+
+/** For tests: the state of the turn by hand. */
+export const splitTurnDebug = (): { grabbed: boolean; timer: boolean; yaws: [number, number] } => ({ grabbed: grab !== null, timer: turnTimer !== null, yaws: yawsNow() });
