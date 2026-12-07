@@ -65,10 +65,17 @@ import { useShell } from '../../ui/shell/store.ts';
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { OSTIUM_U } from '../procedures/ostium.ts';
+import { splitHalves, splitTwinScene, useSplitUi } from '../twin/split.ts';
 
 // the figure's top and bottom (the plate's own bounds), projected to tell how big it stands now (controller.ts FIG_MIN_H)
 const plateTop = new Vector3((PLATE_BOUNDS.x0 + PLATE_BOUNDS.x1) / 2, PLATE_BOUNDS.y1, FIGURE_Z), plateBottom = new Vector3((PLATE_BOUNDS.x0 + PLATE_BOUNDS.x1) / 2, PLATE_BOUNDS.y0, FIGURE_Z);
 const plateA = { x: 0, y: 0 }, plateB = { x: 0, y: 0 };
+
+/** A box kept to one half of the split orbit's room (across only), or as it is when no twin stands. */
+function inHalf(b: Box, side: 'twin' | 'main'): Box {
+  const h = splitHalves();
+  return h ? { x0: Math.max(b.x0, h[side].x0), y0: b.y0, x1: Math.min(b.x1, h[side].x1), y1: b.y1 } : b;
+}
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[] | [string][]).map((n, i) => [Array.isArray(n) ? n[0] : (n as { id: string }).id, i]));
 
@@ -146,8 +153,9 @@ export function LabelLayer() {
       solveBudgetMs: SOLVE_BUDGET_MS,
       project: (p, out) => sceneApi.project(p, out),
       cameraMoving: () => sceneApi.cameraMoving,
-      free: () => rectToBox(ui.getState().boxes.free),
-      view: () => labelView(ui.getState().vp, figureTopNow(), useTestsRoom.getState().place),
+      // (the split orbit stands two figures in the free room: the page's names keep to the right half, the twin's to the left, so neither figure's names stand over the other: inHalf)
+      free: () => inHalf(rectToBox(ui.getState().boxes.free), 'main'),
+      view: () => inHalf(labelView(ui.getState().vp, figureTopNow(), useTestsRoom.getState().place), 'main'),
       blockers: () => [
         ...talkRects(ui.getState().boxes).map(rectToBox), ...placeBlockers(useTestsRoom.getState().place), ...figCards.boxes,
         ...creditClaim.boxes, ...chromeClaims.boxes,
@@ -223,6 +231,24 @@ export function LabelLayer() {
     pushFigure();
     const offFigure = useFigure.subscribe(pushFigure);
     const ctl = new LabelController(deps);
+    // THE TWIN'S NAMES (7 Dec, "should also label both"): the split orbit's second figure is its own camera, and the names are placed from the camera of the figure they
+    // name, so the twin has a controller of its own: the same words (the organs the slide names), projected through the twin's camera and kept to the left half of the
+    // room. It names organs only (the twin's vessels are another patient's and the slide's readings are the page's), and never the key or a card. It ticks BEFORE the
+    // page's, because the controllers share the one keep-out the probe reads (setKeyRoom).
+    const twinRig = () => splitTwinScene()?.rig ?? null;
+    const twinDeps: LabelDeps = {
+      ...deps,
+      project: (p, out) => twinRig()?.project(p, out) ?? out,
+      cameraMoving: () => !!twinRig()?.isMoving,
+      free: () => inHalf(rectToBox(ui.getState().boxes.free), 'twin'),
+      view: () => inHalf(labelView(ui.getState().vp, figureTopNow(), useTestsRoom.getState().place), 'twin'),
+      figureH: () => { const r = twinRig(); return r ? Math.abs(r.project(plateBottom, plateB).y - r.project(plateTop, plateA).y) : 0; },
+      zoom: () => twinRig()?.handZoom ?? 1,
+      hand: () => twinRig()?.handView ?? { k: 1, x: 0, y: 0 },
+      reversed: () => false, pressure: () => null, reading: () => null, extras: () => NO_EXTRAS, stenosed: () => [], stents: () => null, present: () => false, cathere: () => 0,
+    };
+    const twinCtl = new LabelController(twinDeps);
+    let twinUp = false;
     const offHits = bindLabelHits((x, y) => labelNodeAt(ctl.out, x, y));
     const recs = new Map<string, Rec>();
     const mk = (tag: string, cls: string, parent: HTMLElement = root) => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
@@ -232,8 +258,8 @@ export function LabelLayer() {
 
     // ── build the skeleton once ──
     // (each station has two pictures: the label, and the one it is leaving while it crosses to a new spot or new words, drawn as its own element with no ring: fade.ts)
-    for (const s of [...STATIONS, ...STENT_STATIONS]) {
-      for (const ghost of [false, true]) {
+    const makeRec = (s: (typeof STATIONS)[number] | (typeof STENT_STATIONS)[number], ghost: boolean): Rec => {
+      {
         const el = mk('div', ghost ? 'lb lb-ghost' : 'lb');
         if (s.stent?.pt === 'geo') el.dataset.geo = '';
         if (s.kind === 'organ') el.dataset.region = '';
@@ -250,9 +276,13 @@ export function LabelLayer() {
           const anchor = mk('i', 'lb-anchor');
           rec.lead = lead; rec.anchor = anchor;
         }
-        recs.set(ghost ? s.id + GHOST : s.id, rec);
+        return rec;
       }
-    }
+    };
+    for (const s of [...STATIONS, ...STENT_STATIONS]) for (const ghost of [false, true]) recs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
+    // the split orbit's twin has its own names, the organs' (a second controller below): each organ's two pictures, drawn in the same layer
+    const twinRecs = new Map<string, Rec>();
+    for (const s of STATIONS) if (s.kind === 'organ') for (const ghost of [false, true]) twinRecs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
     // the catheter's reading cards: built once, written by cath-dom.ts as transform and opacity
     const cath = buildCath(root);
     // the Tests devices' readings (the FibroScan probe's screen, the Doppler gate's callout)
@@ -284,10 +314,17 @@ export function LabelLayer() {
     const pushState = () => {
       const l = useLabels.getState();
       ctl.setState({ named: l.named, shown: l.shown, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames: l.organNames, quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting });
+      // (the twin names the organs the slide names, with the page's own rules: `organ:` ids; no key, no card, nothing picked)
+      const organs = new Set([...l.shown].filter((id) => id.startsWith('organ:')));
+      twinCtl.setState({
+        named: new Set(), shown: organs, tones: {}, picked: null, cath: null, organNames: l.organNames, quiet: l.quiet, panel: l.panel, proc: null, key: null, presenting: l.presenting,
+      });
       clock.invalidate('labels-state');
     };
     pushState();
     const offLabels = useLabels.subscribe(pushState);
+    // (a twin coming or going moves both halves' bounds: both place again)
+    const offSplit = useSplitUi.subscribe((s, p) => { if (s.on !== p.on || s.cx !== p.cx) { ctl.markDirty(); twinCtl.markDirty(); clock.invalidate('labels-split'); } });
     const offPick = usePick.subscribe(pushState);
     // the 2D type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
     const putVars = (v: Record<string, string>) => { for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val); };
@@ -316,7 +353,20 @@ export function LabelLayer() {
       const lap = (i: number): void => { const t = clock.now(); laps[i]![1] = t - at; at = t; };
       const cardFrames = figCards.tick();
       lap(0);
-      const wantFrames = ctl.tick() || cardFrames;
+      // the twin's names first (the page's controller writes the shared key keep-out last), then the page's
+      let twinWant = false;
+      if (splitTwinScene()) {
+        twinUp = true;
+        twinWant = twinCtl.tick();
+        const got = new Set<string>();
+        for (const d of twinCtl.out) { const r = twinRecs.get(d.id); if (r) { got.add(d.id); paint(r, d, twinCtl); } }
+        for (const [id, r] of twinRecs) if (!got.has(id)) hide(r);
+      } else if (twinUp) {
+        twinUp = false;
+        for (const r of twinRecs.values()) hide(r);
+        twinCtl.markDirty();
+      }
+      const wantFrames = ctl.tick() || cardFrames || twinWant;
       lap(1);
       seen.clear();
       for (const d of ctl.out) { const r = recs.get(d.id); if (r) { seen.add(d.id); paint(r, d, ctl); } }
@@ -338,7 +388,7 @@ export function LabelLayer() {
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });
 
-    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offPick(); offUi(); offTests(); offChrome(); offCredit(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
+    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offSplit(); offPick(); offUi(); offTests(); offChrome(); offCredit(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
   }, []);
 
   return (
