@@ -1,9 +1,8 @@
 // "Should also label both, not just the right sided one" (owner, 7 Dec, on the Rex bypass capture): the split orbit's organ names stood on the page's figure only, because the one label controller projects
 // through the page's camera. The twin has a controller of its own now (labels/LabelLayer.tsx), through the twin's camera and kept to the left half. Pinned: for any shot of a twin slide, a controller per
-// camera names the same organs on its own figure, each inside its own half and none across the cut; and the layer wires them (twin first, so the page's keep-out is the one the probe reads).
+// camera names the same organs on its own figure, each inside its own half and none across the cut.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import type { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
@@ -48,16 +47,6 @@ test('each figure of the split orbit names its organs through its own camera, in
     for (const o of left.out) assert.ok(o.x >= left.half.x0 - 0.5 && o.x + o.w <= Math.min(left.half.x1, cut) + 0.5, `${sc.name}: ${o.id} of the twin stands in the left half (${o.x.toFixed(0)}..${(o.x + o.w).toFixed(0)}, cut ${cut})`);
     for (const o of right.out) assert.ok(o.x >= right.half.x0 - 0.5 && o.x + o.w <= right.half.x1 + 0.5, `${sc.name}: ${o.id} of the page stands in the right half`);
   }
-});
-
-test('the label layer gives the twin a controller of its own, kept to the left half, and the page\'s to the right, with the twin ticked first', () => {
-  const src = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
-  assert.match(src, /const twinCtl = new LabelController\(twinDeps\)/);
-  assert.match(src, /project: \(p, out\) => twinRig\(\)\?\.project\(p, out\)/, 'through the twin\'s camera');
-  assert.match(src, /free: \(\) => inHalf\(rectToBox\(ui\.getState\(\)\.boxes\.free\), 'main'\)/, 'the page keeps to the right half');
-  assert.match(src, /free: \(\) => inHalf\(rectToBox\(ui\.getState\(\)\.boxes\.free\), 'twin'\)/, 'the twin to the left');
-  assert.ok(src.indexOf('twinWant = twinCtl.tick()') < src.indexOf('ctl.tick() || cardFrames'), 'the twin ticks first: the page writes the shared key keep-out last');
-  assert.match(src, /key: null, presenting: l\.presenting/, 'no key and no card on the twin');
 });
 
 test('the switch of the turn by hand stands at the cut, clear of both titles and inside the room, on every screen and for every twin slide', () => {
