@@ -62,6 +62,7 @@ import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import { GeometryUploader, PipelineWarmer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
+import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
 const vesselData = new VesselData();
 /** Wires the scene to the clock and the vessel data: once, after the scene is built (main.tsx start(), or the Stage's first render). Not at import: the first use of `cel` builds the scene, and at import that was ONE task of about a second
@@ -219,12 +220,28 @@ function SceneBridge() {
             const pipe = new PipelineWarmer(ugl, cel.rig.camera,
               new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples }));
             for (const r of cel.uploadRoots) pipe.add(r);
+            // (the glow's mask pass draws its meshes into a byte target with no depth or samples, and its blur and lay into targets of their own kinds: other draw states than the figure's,
+            // so the first picked vessel or organ built them in its own frame, 415 ms in the 'glow, blur, resolve' lap, iPhone ?perf at a9c3f4bb frame #2844. The same warm draw, in the mask's kind)
+            const glows = [[cel.glowFx, GLOW_LAYER], [cel.organGlowFx, ORGAN_GLOW_LAYER]] as const;
+            const maskPipes = glows.map(([fx, layer]) => {
+              const w = new PipelineWarmer(ugl, cel.rig.camera, fx.maskTarget(), layer);
+              for (const r of cel.uploadRoots) w.add(r);
+              return w;
+            });
+            const quadsTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples });
+            let quadsAt = 0;
+            const pipes = [pipe, ...maskPipes];
             whenQuiet(() => {
               let more = false;
-              try { more = pipe.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
-              if (!more) pipe.dispose();
+              const cur = pipes.find((w) => w.pending > 0);
+              try {
+                if (cur) { cur.step(); more = true; }
+                else if (quadsAt < glows.length) { glows[quadsAt++]![0].warmQuads(gl, quadsTarget); more = quadsAt < glows.length; }
+              } catch { /* a draw the driver refuses is left to its own first frame */ }
+              more = more || pipes.some((w) => w.pending > 0);
+              if (!more) { for (const w of pipes) w.dispose(); quadsTarget.dispose(); }
               return !more;
-            }, { tag: 'warm-pipelines', budgetMs: 0, label: () => pipe.what });
+            }, { tag: 'warm-pipelines', budgetMs: 0, label: () => (pipes.find((w) => w.pending > 0) ?? pipe).what });
           }
         };
         whenQuiet(() => {

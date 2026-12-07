@@ -153,5 +153,24 @@ export class GlowFx {
     this.layOver(gl, into);
   }
 
+  /** The kind of target the mask is drawn into (bytes, no depth, no stencil, no samples): the draw state the mask's meshes are warmed in (materials/warm.ts PipelineWarmer), a 1 x 1 target of it. */
+  maskTarget(): WebGLRenderTarget {
+    return new WebGLRenderTarget(1, 1, { depthBuffer: false, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: UnsignedByteType });
+  }
+  /**
+   * The blur's and the lay's draw states built before the first pick: the blur drawn once into a 1 x 1 target of the blur's kind (half float where the device draws it, else bytes), the lay once into
+   * `figureLike` (a 1 x 1 target made like the figure's). Programs are compiled under the splash, but a GPU that builds a pipeline per draw state (Metal) built these at the first glow frame.
+   */
+  warmQuads(gl: WebGLRenderer, figureLike: WebGLRenderTarget): void {
+    this.pickType(gl);
+    const blurT = new WebGLRenderTarget(1, 1, { depthBuffer: false, stencilBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false, type: this.type });
+    const target = gl.getRenderTarget(), ac = gl.autoClear;
+    gl.autoClear = false;
+    try {
+      this.quad.material = this.blur; gl.setRenderTarget(blurT); gl.render(this.scene, this.cam);
+      this.quad.material = this.lay; gl.setRenderTarget(figureLike); gl.render(this.scene, this.cam);
+    } finally { gl.setRenderTarget(target); gl.autoClear = ac; this.quad.material = this.blur; blurT.dispose(); }
+  }
+
   dispose(): void { this.mask?.dispose(); this.a?.dispose(); this.b?.dispose(); this.mask = this.a = this.b = null; this.blur.dispose(); this.lay.dispose(); this.quad.geometry.dispose(); }
 }

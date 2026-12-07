@@ -49,3 +49,30 @@ test('the key tells draw states apart and leaves equal ones equal', () => {
   assert.notEqual(pipelineKey(a), pipelineKey(c));
   assert.equal(hiddenPipelines(root).length, 2);
 });
+
+test('a glow pass\'s meshes are warmed on their own layer into a mask-kind target, and its blur and lay quads into theirs (iPhone ?perf at a9c3f4bb, frame #2844: 415 ms at the first pick)', async () => {
+  const { GlowFx } = await import('../src/scene/glow-fx.ts');
+  const { GLOW_LAYER, ORGAN_GLOW_LAYER } = await import('../src/scene/glow.ts');
+  const { root, a, c } = rig();
+  a.layers.set(GLOW_LAYER); c.layers.set(ORGAN_GLOW_LAYER);
+  const log: unknown[] = []; let current: unknown = 'canvas';
+  const gl = { getRenderTarget: () => current, setRenderTarget: (t: unknown) => { current = t; }, render: (scene: Object3D) => { log.push((scene.children[0] as Mesh).material); } };
+  const fx = new GlowFx(), ofx = new GlowFx(ORGAN_GLOW_LAYER);
+  const w = new PipelineWarmer(gl, new PerspectiveCamera(), fx.maskTarget(), GLOW_LAYER);
+  w.add(root);
+  assert.equal(w.pending, 1, 'only the mesh on the vessels\' glow layer');
+  const o = new PipelineWarmer(gl, new PerspectiveCamera(), ofx.maskTarget(), ORGAN_GLOW_LAYER);
+  o.add(root);
+  assert.equal(o.pending, 1, 'only the mesh on the organs\' glow layer');
+  const mt = fx.maskTarget();
+  assert.deepEqual([mt.width, mt.height, mt.depthBuffer, mt.stencilBuffer, mt.samples], [1, 1, false, false, 0], 'the mask is a byte target with no depth, stencil or samples, as the real one');
+  // the quads: blur then lay, each into a target, the state put back
+  const calls: unknown[] = [];
+  const gl2 = { getRenderTarget: () => current, setRenderTarget: (t: unknown) => { current = t; calls.push(t); }, render: (s: Object3D) => { calls.push(((s.children[0] as Mesh).material as { name: string }).name); },
+    getContext: () => ({}), extensions: { has: () => true }, autoClear: true };
+  const figureLike = { fake: true } as never;
+  fx.warmQuads(gl2 as never, figureLike);
+  assert.ok(calls.includes('glow blur') && calls.includes('glow lay'));
+  assert.ok(calls.includes(figureLike), 'the lay is drawn into the figure-like target');
+  assert.equal(current, 'canvas'); assert.equal(gl2.autoClear, true);
+});
