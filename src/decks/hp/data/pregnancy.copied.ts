@@ -187,7 +187,8 @@ const DECK_DATA: CopiedDeck = {
    "params": {
     "drugs": {
      "propranolol": true
-    }
+    },
+    "nsbbGain": 2
    },
    "cam": "gej",
    "labels": [
