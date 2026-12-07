@@ -4,7 +4,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ToneKey } from '../palette.ts';
 import { JUNCTION_ROWS, JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 
 // Placeholder vessels for the HVPG slice. Every drawn vessel is named by its hales-engine topology edge ID, so the engine-to-mesh map is
 // the name (slice-plan.md section 3). Centrelines run in the direction of flow (edge `from` to edge `to`), so uv.x on the tube is the
@@ -66,7 +66,7 @@ export const HOSTS: readonly HostDef[] = [
 ];
 
 const V = (a: Vec3) => new Vector3(a[0], a[1], a[2]);
-// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/figure-ends.ts)
+// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/vessel-data.ts)
 const edgeById = new Map((FIGURE_EDGES as { id: string; from: string; to: string; label?: string; share?: number }[]).map((e) => [e.id, e]));
 
 /** A host's whole centreline, slicing its chain by arc length when it has one. */

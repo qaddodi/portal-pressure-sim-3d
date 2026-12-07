@@ -15,7 +15,7 @@ import { solverWarmer } from './solver-warm.ts';
 import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.copied.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';

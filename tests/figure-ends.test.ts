@@ -1,10 +1,10 @@
 // The engine models some nodes inside another structure: the lobes' arterial plexus (PBP_R, PBP_L, hales-engine topology ARTERIAL_PLEXUS) sits in the hepatic artery's bed
-// between the lobar artery and the sinusoids. The app reads the plexus collapsed (src/engine/figure-ends.ts): an edge into a plexus ends where the plexus feeds, an edge out of it
+// between the lobar artery and the sinusoids. The app reads the plexus collapsed (src/engine/vessel-data.ts): an edge into a plexus ends where the plexus feeds, an edge out of it
 // starts where its artery starts. These pin the general rule: every vessel the figure draws runs between nodes the figure places, and every card reads between such nodes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
-import { FIGURE_EDGES, PLEXUS_EDGES, figureEdge } from '../src/engine/figure-ends.ts';
+import { FIGURE_EDGES, PLEXUS_EDGES, figureEdge } from '../src/engine/vessel-data.ts';
 import { NETWORK } from '../src/scene/vessels/network.ts';
 import { PLACED_NODE_3D } from '../src/scene/anatomy/placed-network.ts';
 import { HIDDEN_EDGES } from '../src/scene/anatomy/source.ts';

@@ -6,13 +6,13 @@
 //   oxygen lens: the saturation the lens colours by, % O2;
 //   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
 import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
 import { labelUnit } from './unit-rule.ts';
 
 type Edge = { id: string; from: string; to: string; kind: string };
-// (a station reads the vessels the figure draws at it, the arterial plexus collapsed: the hepatic artery meets the Sinusoids station, engine/figure-ends.ts;
+// (a station reads the vessels the figure draws at it, the arterial plexus collapsed: the hepatic artery meets the Sinusoids station, engine/vessel-data.ts;
 //  a flow balance reads the engine's own ends, where the plexus feeds the sinusoids once)
 const edges = FIGURE_EDGES as Edge[];
 const engineEdges = EDGES as Edge[];

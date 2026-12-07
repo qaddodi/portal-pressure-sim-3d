@@ -16,8 +16,36 @@ import { easeInOutCubic } from '../clock/tween.ts';
 import { clock } from '../clock/frame.ts';
 import { cappedShuntIds, drawnShuntD } from './shunt-source.ts';
 import { drawnDiameterIds, drawnDiameterVersion, drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
+
+// The ends the app reads an engine edge between. The engine models the lobes' arterial plexus (PBP_R, PBP_L, engine topology ARTERIAL_PLEXUS) inside the hepatic
+// artery's bed: the lobar artery runs into it, and the plexus feeds the sinusoids and the diffuse arterioportal shunt. The app reads the plexus collapsed, as the
+// figure has always drawn it: an edge that ends at a plexus ends where the plexus feeds (the hepatic artery ends at the sinusoids, on the figure, the skins,
+// the Circuit and its card), and an edge that leaves a plexus leaves where the artery into it starts (the arterioportal shunt leaves the hepatic artery).
+// The plexus edges keep their own ends: they are modelled, never drawn (anatomy/source.ts HIDDEN_EDGES). Every reader of where an edge starts or ends reads
+// FIGURE_EDGES (or figureEdge), never the engine's own ends (tests/figure-ends.test.ts). The texture below reads its ends there too.
+interface EngineEdge { id: string; from: string; to: string; plexus?: boolean }
+const ALL = EDGES as readonly EngineEdge[];
+const PLEXUS = ALL.filter((e) => e.plexus);
+/** The engine's plexus edges (modelled, not drawn). */
+export const PLEXUS_EDGES: readonly string[] = PLEXUS.map((e) => e.id);
+/** A plexus node -> the node it feeds (an edge into it ends there) and the node its artery starts at (an edge out of it starts there). */
+const FEEDS: ReadonlyMap<string, string> = new Map(PLEXUS.map((e) => [e.from, e.to] as const));
+const FED_FROM: ReadonlyMap<string, string> = new Map(PLEXUS.map((p) => {
+  const into = ALL.filter((o) => o.to === p.from && !o.plexus);
+  if (into.length !== 1) throw new Error(`vessel-data: the plexus ${p.from} has ${into.length} arteries into it, not one`);
+  return [p.from, into[0]!.from] as const;
+}));
+/** The engine's edges, in the engine's order, with the ends the app reads; an edge with no moved end is the engine's own object. */
+export const FIGURE_EDGES: readonly EngineEdge[] = ALL.map((e) =>
+  (e.plexus || (!FEEDS.has(e.to) && !FED_FROM.has(e.from)) ? e : { ...e, from: FED_FROM.get(e.from) ?? e.from, to: FEEDS.get(e.to) ?? e.to }));
+const BY_ID = new Map(FIGURE_EDGES.map((e) => [e.id, e]));
+/** One edge with the ends the app reads. */
+export const figureEdge = (id: string): EngineEdge => BY_ID.get(id)!;
+
 interface Edge { id: string; from: string; to: string }
 const edges = EDGES as Edge[];
+// (the pressure at a drawn vessel's two ends is read where the figure draws them: FIGURE_EDGES above)
+const drawnEnds = FIGURE_EDGES as readonly Edge[];
 const nodeIndex = new Map<string, number>((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 
 export const EDGE_IDS: readonly string[] = edges.map((e) => e.id);
@@ -30,8 +58,8 @@ export const indexOf = (id: string): number => {
 };
 export const hasVessel = (id: string) => indexById.has(id);
 
-const fromNode = Int16Array.from(edges.map((e) => nodeIndex.get(e.from) ?? -1));
-const toNode = Int16Array.from(edges.map((e) => nodeIndex.get(e.to) ?? -1));
+const fromNode = Int16Array.from(drawnEnds.map((e) => nodeIndex.get(e.from) ?? -1));
+const toNode = Int16Array.from(drawnEnds.map((e) => nodeIndex.get(e.to) ?? -1));
 
 /** Width of the data texture: one row, one texel per vessel (a few hundred at most). */
 export const TEXTURE_WIDTH = EDGE_COUNT;

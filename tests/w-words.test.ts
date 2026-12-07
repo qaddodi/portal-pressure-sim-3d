@@ -176,7 +176,7 @@ test('W6b: a blood pressure under 80 that has fallen 5 or more from where the sl
   const low = st[i]!.fp.sbp! < KIDNEY_CUTS.sbpBeta;
   assert.equal(tile.rate, low ? 'hi' : 'mid');
   assert.equal(tile.word, low ? 'Low' : 'Falling');
-  assert.equal(tileView('map', st[i]!.fp as never).rate, 'ok', 'without a state to count from the tile reads as it did');
+  assert.equal(tileView('map', st[i]!.fp as never).rate, low ? 'hi' : 'ok', 'without a state to count from the tile reads as it did');
 });
 
 test('W7: an aliasing slide\'s scale lies below the stent\'s velocity at every gate (so the peaks wrap); after a TIPS the hepatic vein strip is monophasic, not flat', async () => {

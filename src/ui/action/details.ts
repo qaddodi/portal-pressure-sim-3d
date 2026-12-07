@@ -3,7 +3,7 @@
 // The words are lifted from the 2D app by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the 2D formulas' answers by
 // tests/action-details.test.ts (tests/fixtures/details-2d.json). Pure: nothing here draws.
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { dopplerVel } from '../../scene/lenses/vel-normal.copied.js';
 import { fmt, plateletReading } from '../charts/fmt.ts';
 import { ABOUT_EDGE, EDGE_STATS, NODE_STATS, ORGAN_ABOUT, WORDS } from './details.generated.ts';
@@ -32,7 +32,7 @@ const pf = (f: Env['f']) => f.Pf || f.P, qf = (f: Env['f']) => f.Qf || f.Q;
 const mmHg = (v: number) => `${fmt(v, 1)} mmHg`;
 const num = (v: number, d: number, suffix: string) => `${fmt(v, d)}${suffix}`;
 const lpm = (v: number) => `${fmtFlow(v)} L/min`;
-// (the ends the app reads, the arterial plexus collapsed: the hepatic artery runs in from the artery and out at the sinusoids, engine/figure-ends.ts)
+// (the ends the app reads, the arterial plexus collapsed: the hepatic artery runs in from the artery and out at the sinusoids, engine/vessel-data.ts)
 const edges = FIGURE_EDGES as Edge[];
 const nodes = NODES as { id: string; label: string }[];
 type M = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any

@@ -5,7 +5,7 @@
 import { VESSEL_LAYER } from '../compositor.ts';
 import { Float32BufferAttribute, Group, Vector3 } from 'three';
 import { peelAt, peelRank } from './peel.ts';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { indexOf, hasVessel } from '../../engine/vessel-data.ts';
 import { buildTube } from '../anatomy/vessels.ts';
 import type { BloodShared } from '../blood/field.ts';
@@ -41,7 +41,7 @@ import { GLOW_LAYER } from '../glow.ts';
 export { treeCircW, treeHost, treeEndHost, treeRunOn, treeRunOns };
 
 type Edge = { id: string; from: string; to: string; kind: string; shunt?: string; portal?: boolean; d?: number; dMax?: number; label?: string; zone?: string };
-// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/figure-ends.ts)
+// (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/vessel-data.ts)
 const edges = FIGURE_EDGES as Edge[];
 const edgeById = new Map(edges.map((e) => [e.id, e]));
 

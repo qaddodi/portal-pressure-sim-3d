@@ -5,7 +5,7 @@
 // freezes what every reader gets). The lint rule `anatomy-through-source` (scripts/lint-rules.mjs) keeps it the only door: no file outside src/scene/anatomy imports the copied courses or regions.
 import * as COPIED from '../vessels/paths.copied.ts';
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
-import { PLEXUS_EDGES } from '../../engine/figure-ends.ts';
+import { PLEXUS_EDGES } from '../../engine/vessel-data.ts';
 // (the vessels the 2D figure draws behind the organs are the occlusion table's rows, scene/compositor.ts OCCLUSION: the veil copies, the organ veil and the focus reveal read the one table)
 import { vesselsBehind } from '../compositor.ts';
 export { NODE_POS_2D, EDGE_PATH_2D, HIDDEN_NODES } from '../vessels/paths.copied.ts';
@@ -13,10 +13,10 @@ export { NODE_POS_2D, EDGE_PATH_2D, HIDDEN_NODES } from '../vessels/paths.copied
 // so a set that has a vein has ALL its pieces, whatever their number: a host in the set brings every piece of it.
 const pieces = JUNCTION_PIECES as Record<string, readonly string[]>;
 const wholeVeins = (ids: ReadonlySet<string>): ReadonlySet<string> => new Set([...ids].flatMap((id) => (pieces[id] ? [...pieces[id]!] : [id])));
-// (HIDDEN_EDGES, the edges modelled and never drawn, also holds the plexus edges, which no 2D figure had: engine/figure-ends.ts)
+// (HIDDEN_EDGES, the edges modelled and never drawn, also holds the plexus edges, which no 2D figure had: engine/vessel-data.ts)
 export const HIDDEN_EDGES = new Set([...wholeVeins(COPIED.HIDDEN_EDGES), ...PLEXUS_EDGES]) as ReadonlySet<string>;
 export const ANAT_HIDDEN = wholeVeins(COPIED.ANAT_HIDDEN), CONTEXT_EDGES = wholeVeins(COPIED.CONTEXT_EDGES), NEEDS_C3 = wholeVeins(COPIED.NEEDS_C3);
-export { FIGURE_EDGES, figureEdge } from '../../engine/figure-ends.ts';
+export { FIGURE_EDGES, figureEdge } from '../../engine/vessel-data.ts';
 export const IVC_EDGES = wholeVeins(COPIED.IVC_EDGES), BACK_EDGES = wholeVeins(new Set(vesselsBehind())), REX_UNDER = wholeVeins(COPIED.REX_UNDER);
 export { REGIONS_2D, CIRC_REGIONS_2D } from '../../decks/ag/regions.generated.ts';
 export { REGIONS as REGIONS_HP, CIRC_REGIONS as CIRC_REGIONS_HP } from '../../decks/hp/regions.copied.ts';

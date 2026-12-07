@@ -13,7 +13,7 @@ import { ESO_FADE_2D } from '../frame2d.ts';
 import { EDGE_PATH_2D, NODE_POS_2D } from '../vessels/paths.copied.ts';
 import { ORGAN_BOX_2D } from '../../decks/rw/copied/plate.ts';
 import { REGIONS_2D } from '../../decks/ag/regions.generated.ts';
-import { FIGURE_EDGES } from '../../engine/figure-ends.ts';
+import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { WHOLE_OF, piecesOf } from './whole-pieces.ts';
 
 /** A 3D box in scene units: [x0, y0, z0, x1, y1, z1]. */
