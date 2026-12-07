@@ -21,7 +21,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "On carvedilol from Day 20, the patient bled on Day 70. A vasoactive drug and a band the same day, then a preemptive TIPS on Day 73.",
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
-   13.7, 16.1, 16.5, 16.9, 17.3, 17.7, 18, 17.4, 17.7, 18.1, 18.4, 18.8, 19.1, 19.5, 19.8, 20.2,
+   15.7, 16.1, 16.5, 16.9, 17.3, 17.7, 18, 17.4, 17.7, 18.1, 18.4, 18.8, 19.1, 19.5, 19.8, 20.2,
    20.5, 21, 21.5, 22, 22.1, 22.2, 22.2, 22.2, 20.7, 22.1, 15.8, 15.2, 14.7, 14.6, 14.5, 14.5,
    14.6, 14.6, 14.7, 14.7, 14.7, 14.8, 14.8, 14.8, 14.9, 14.9, 14.9
   ],
@@ -154,9 +154,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Diuretics from the start, raised to the maximum by Day 21, and the fluid still came back within four weeks of each large tap with albumin: Day 35, 65 and 95. A TIPS on Day 110.",
   "path": "Diuretics, paracentesis, TIPS",
   "pv": [
-   25.8, 25.7, 25.7, 25.8, 25.8, 25.8, 25.8, 25.8, 25.8, 25.7, 24.8, 25.1, 25.3, 25.4, 25.5, 25.6,
-   25.6, 24.2, 24.9, 25.1, 25.3, 25.4, 25.5, 25.6, 25.6, 24.4, 25, 25.2, 25.3, 19.6, 19, 18.8,
-   18.2, 17.6, 16.9, 16.5, 16.4, 16.3, 16.2, 16.2
+   28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 26.5, 26.9, 27.1, 27.2, 27.4, 27.5,
+   27.6, 25.3, 26.5, 26.8, 27, 27.2, 27.4, 27.5, 27.6, 25.9, 26.6, 26.9, 27.1, 20.9, 20.4, 20.5,
+   20.5, 19.7, 18.9, 18.1, 17.4, 17, 16.8, 16.8
   ],
   "days": 150,
   "max": 28,

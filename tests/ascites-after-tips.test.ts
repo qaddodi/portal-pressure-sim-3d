@@ -1,5 +1,6 @@
 // "Clear slowly after TIPS like real life" (Mohammad, 23 Nov 2026): the pressure falls at once, the ascites clears over weeks to months, so the
-// timeline chart shows a curve and not a drop to nothing within a day. The lag is the engine's (hales-engine ASC_HOLD); this holds the app's pinned copy to it.
+// timeline chart shows a curve and not a drop to nothing within a day. Since the RA ramp (engine PR 61, 7 Dec 2026) the untreated belly clears faster:
+// Mohammad's card "Accept, matches Quiroga" (Quiroga 1995: 57 % had no or mild ascites at 1 month): over half left at a week, gone within a month or so. The lag is the engine's (hales-engine ASC_HOLD); this holds the app's pinned copy to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-ignore (the vendored engine is plain JS)
@@ -18,9 +19,9 @@ test('after a TIPS the portal pressure falls at once and the ascites clears over
   assert.equal(e.slow.ascites, v0, 'the TIPS itself moves no fluid');
   const at: Record<number, number> = {}; let t = 0;
   for (const d of [1, 7, 30, 90, 365]) { e.advanceDays(d - t, { noRupture: true, silent: true }); e.settle(); t = d; at[d] = e.slow.ascites; }
-  assert.ok(at[1] > 0.9 * v0, `a day after, most is still there (${Math.round(at[1])} of ${Math.round(v0)} mL)`);
-  assert.ok(at[7] > 0.7 * v0, `a week after, most is still there (${Math.round(at[7])})`);
-  assert.ok(at[30] < 0.6 * v0 && at[30] > 0.15 * v0, `a month after, about half has cleared (${Math.round(at[30])})`);
+  assert.ok(at[1] > 0.85 * v0, `a day after, most is still there (${Math.round(at[1])} of ${Math.round(v0)} mL)`);
+  assert.ok(at[7] > 0.5 * v0, `a week after, over half is still there (${Math.round(at[7])})`);
+  assert.ok(at[30] < 0.6 * v0, `a month after, most has cleared (${Math.round(at[30])})`);
   assert.ok(at[90] < 0.2 * v0, `by three months most has cleared (${Math.round(at[90])})`);
   assert.ok(at[365] < 0.02 * v0, `by a year it has gone (${Math.round(at[365])})`);
 });

@@ -61,6 +61,10 @@ export function playCourse(c: Course, onDay?: (e: Eng, m: unknown, day: number) 
   const pre = startPreset(c);
   e.loadPreset(c.preset, { preset: pre });
   if (c.init) { e.setParams(deepMerge(e.params, c.init)); e.settle(); }
+  // (a ramp that begins on Day 0 says where the patient starts: it is part of the patient as they came, settled before Day 0 is recorded. Set on Day 0's first
+  // instant instead, the day record read the preset (HVPG 6.3, the bleed course) and the moment kept that day the ramp's start (6.5): 7 Dec 2026)
+  const day0 = (c.ramps ?? []).filter((r) => r.from === 0);
+  if (day0.length) { for (const r of day0) e.setParams(deepMerge(e.params, nest(r.key, r.a))); e.settle(); }
   const settled = (pre.days ?? 0) > 0;
   const feed = new SampleFeed(), entries: EntryOut[] = [];
   const lastEv = new Map<string, number>();

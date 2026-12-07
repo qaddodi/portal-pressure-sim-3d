@@ -87,9 +87,10 @@ export const COURSES: readonly Course[] = [
     // (REFRACTORY, as the ascites talk defines it: the fluid recurs within 4 weeks of a large tap despite MAXIMUM diuretic doses. The ladder (clinical/source.ts DIURETICS) is climbed in words
     // before the first tap, on the engine's steady belly (its diuretic switch is the titrated, full effect); the taps then follow at 30 days, and the model's belly is back to
     // Grade 2 within a week of each (3 L by 4 weeks since engine 6abeae3).
-    // The fluid is the problem, the liver still works: severity 90%, albumin 2.2, four litres of fluid on full diuretics, and a liver a TIPS can still be put in.
+    // The fluid is the problem, the liver still works: severity 100%, albumin 2.2, four litres of fluid on full diuretics, and a liver a TIPS can still be put in.
     // 2.2, not 2.7, since hales-engine 0b4a34b: without the beat's leak and the taps' lasting albumin the fluid at 2.7 was 1.7 L and each tap took less; Mohammad, 26 Nov 2026)
-    start: { patch: { cirrhosis: 0.9, albumin: 2.2 } },
+    // (severity 100% since the RA ramp (engine PR 61, 7 Dec 2026): the drive past its threshold is gentler and at 90% the belly held 2.6 L at the first tap; at 100%, 3.4 L)
+    start: { patch: { cirrhosis: 1, albumin: 2.2 } },
     quiet: ['albumin'],
     settle: 14,
     steps: [
