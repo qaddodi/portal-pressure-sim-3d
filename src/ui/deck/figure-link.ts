@@ -2,11 +2,13 @@
 // outlines, a spotlight, the cards of its marks, sites, steps and calipers, the Circuit's brackets (`span`), the Circuit's resistors, and the colours of a `since` lens counted from another slide's state. It reads the
 // copied 2D slide (copiedOf), works out its plan (figure-plan.ts) and the scene's calls (figure-calls.ts), and applies them; a slide change starts from nothing, so what the slide before
 // lit never stays. The shot, the lens and the catheter are scene-link.ts's; the station names' own placing is the labels'. Nothing here runs per frame but the glow sequence's clock system.
-import { setSlidePressures } from '../../scene/lobule/read-model.ts';
+import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { clock } from '../../clock/frame.ts';
-import { edgeIndex } from '../../decks/hp/figure-engine.ts';
+import { edgeIndex, liveFp, tenthsKey } from '../../decks/hp/figure-engine.ts';
+import { onFrame } from '../../engine/index.ts';
+import { useSlidePin } from '../tests/slide/pin.ts';
 import { useUi } from '../ui-store.ts';
 import { viewAt } from './presenter-machine.ts';
 import { useFigure } from '../../scene/labels/store.ts';
@@ -72,8 +74,11 @@ export function linkFigure(): () => void {
     useFigure.getState().set({ cards: c.cards, calipers: c.calipers, spans: c.spans, reads: c.reads, readsTone: c.readsTone, lit: c.lit, t0 });
   };
 
+  // What the slide asked of the figure and the numbers it read, kept so the callout and the figure's cards can be worked out again from the live model while the slide's cards follow it.
+  let lastPlan: ReturnType<typeof figurePlan> | null = null, lastReads: Reads | null = null, lastSlide = '', liveSig = '';
   const sync = () => {
     const { stops, pos, deck } = useUi.getState();
+    lastPlan = null; lastReads = null; lastSlide = '';
     let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null;
     const stop = stops[pos.stop];
     if (deck && stop?.kind === 'slide') {
@@ -86,6 +91,7 @@ export function linkFigure(): () => void {
         const own = useStates.getState().results[deck.id]?.[index]?.params as Record<string, unknown> | undefined;
         const plan = figurePlan(marksFollow(copied, own, reads.params as Record<string, unknown> | null));
         calls = figureCalls(plan, reads);
+        lastPlan = plan; lastReads = reads; lastSlide = `${deck.id}/${copied.id}`;
         slideP = reads.fp?.at?.P ?? null;
         slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
         since = sinceP(deck.id, index, plan);
@@ -113,9 +119,28 @@ export function linkFigure(): () => void {
   };
 
   sync();
+  // While the slide's cards follow the live model (slide-live.ts) the callout, the figure's cards and the lobule's names do too, so the words, the tiles and the figure print one number
+  // (7 Dec: WHVP 17.8 on the tile, 18.2 on the callout). Set again only when a number they can print moves; when it ends the slide's own numbers come back.
+  const offLive = onFrame(() => {
+    const live = useSlidePin.getState().live;
+    if (!live || live !== lastSlide || !lastPlan || !lastReads) {
+      setLiveReads(false);
+      if (liveSig) { liveSig = ''; key = ''; sync(); }
+      return;
+    }
+    const fp = liveFp(), sig = tenthsKey(fp);
+    if (!fp || sig === liveSig) return;
+    liveSig = sig;
+    setLiveReads(true);
+    const c = figureCalls(lastPlan, { ...lastReads, fp: fp as Fp });
+    if (applied) useFigure.getState().set({ cards: c.cards, calipers: c.calipers, spans: c.spans });
+  });
   const off = useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops || s.deck !== p.deck) sync(); });
   const offStates = useStates.subscribe(() => sync());
   const offVariant = useVariant.subscribe((s, p) => { if (s.state !== p.state || s.key !== p.key) sync(); });
   const offLanded = onLanded(flush);
-  return () => { off(); offStates(); offVariant(); offLanded(); offClock(); stopSeq(); pending = null; apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null); };
+  return () => {
+    off(); offLive(); setLiveReads(false); offStates(); offVariant(); offLanded(); offClock(); stopSeq(); pending = null;
+    apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null);
+  };
 }

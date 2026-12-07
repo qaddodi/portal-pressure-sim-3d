@@ -12,9 +12,14 @@ let slide: ArrayLike<number> | null = null, slideLymph: number | null = null;
  *  (the belly's pressure swings it), so a label read it at its own instant: 1,280 mL/day on a Mac and 1,340 on an iPad, one slide and one patient (capture 9a029117, Two inflows 3). */
 export function setSlidePressures(P: ArrayLike<number> | null, lymph: number | null = null): void { slide = P; slideLymph = lymph != null && Number.isFinite(lymph) ? lymph : null; }
 
+let liveReads = false;
+/** While the slide's cards follow the live model (ui/talk/slide-live.ts: a held strain, a slider mid-drag, a model that has drifted off the slide's state), the names read the live model too, as the
+ *  tiles, the words and the callout do: one source per number (rule 11). Off again, the slide's own state is read. (7 Dec: the cards said WHVP 17.8 and sinusoids 18.2, the lobule 18.2 and 18.6.) */
+export function setLiveReads(on: boolean): void { liveReads = on; }
+
 /** The model the names read: the live one with its three pressures replaced by the slide's, when a slide's state is in. The same object when there is none. */
 export function readModel<M extends { P1: number; P2: number; P3: number; P4?: number; lymph?: number }>(m: M | null | undefined): M | null | undefined {
-  if (!m) return m;
+  if (!m || liveReads) return m;
   const ly = slideLymph != null && m.lymph !== undefined ? { lymph: slideLymph } : null;
   if (!slide) return ly ? { ...m, ...ly } : m;
   const a = slide[AT.P1], b = slide[AT.P2], c = slide[AT.P3];
