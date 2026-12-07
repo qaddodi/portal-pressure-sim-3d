@@ -61,7 +61,9 @@ export const COURSES: readonly Course[] = [
     quiet: ['cirrhosis', 'albumin'],
     steps: [
       { day: 20, id: 'carvedilol', set: { drugs: { carvedilol: true } }, detail: 'Started once the portal hypertension was clinically significant.' },
-      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Large varices with red wale marks, even on carvedilol.', sev: 'danger' } },
+      // (Small varices: the model's are 3.3 mm on Day 42, under the 5 mm of large, and the gradient reaches the bleeding line (12) on Day 45. The note says what the
+      // model shows: Mohammad's card, 7 Dec 2026, when the course began under the fluid line.)
+      { day: 42, id: 'egd', scope: true, note: { title: 'Endoscopy', detail: 'Small varices, even on carvedilol.', sev: 'caution' } },
       { day: 70, id: 'bleed', act: 'bleed' },
       { day: 70, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed:')} Three days.` },
       { day: 70, id: 'band', act: 'band', detail: 'Endoscopic band ligation at the first endoscopy.' },

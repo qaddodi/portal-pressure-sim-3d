@@ -36,7 +36,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    {
     "day": 42,
     "word": "Scope",
-    "tone": "danger"
+    "tone": "caution"
    },
    {
     "day": 70,

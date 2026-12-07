@@ -28,7 +28,8 @@ export function defaultShot(m: Moment, es: readonly StopEntryIn[]): StopShot {
   if (has(es, ids, (e) => e.step === 'angioplasty')) return { view: 'anatomic', cam: 'hepatic' };
   if (has(es, ids, keyed('contractility'))) return { view: 'anatomic', cam: 'heart' };
   if (has(es, ids, (e) => e.evId === 'COURSE_doppler')) return { view: 'circuit', cam: 'tips' };
-  if (has(es, ids, (e) => e.evId === 'RED_WALE' || e.evId === 'BLEED_RISK')) return { view: 'anatomic', cam: 'varices' };
+  // (an endoscopy looks at the varices, whatever it finds: the first bleed's Day 42 scope finds small ones since 7 Dec 2026, with no red wale to point the camera)
+  if (has(es, ids, (e) => e.evId === 'RED_WALE' || e.evId === 'BLEED_RISK' || e.evId === 'COURSE_egd')) return { view: 'anatomic', cam: 'varices' };
   // (a gradient crossing its threshold: where the resistance is, the sinusoid in its lobule)
   if (has(es, ids, (e) => e.evId === 'CSPH')) return { view: 'lobule', cam: 'lobule:sinusoid' };
   return { view: 'anatomic', cam: 'fit' };

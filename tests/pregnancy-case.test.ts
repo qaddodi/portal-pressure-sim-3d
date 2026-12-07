@@ -39,7 +39,8 @@ test('every course tells what only a scope sees on the day of a scope, never bef
       assert.ok(scopeDays.has(e.day), `${c.id}: "${e.label}" on Day ${e.day}, which is not a scope day (${[...scopeDays]})`);
     }
   }
-  assert.ok(found >= 7, 'the findings are still told, at their scopes');
+  // (five since 7 Dec 2026: the first-bleed course's Day 42 scope finds small varices, so it tells no large or red wale ones; Mohammad's card)
+  assert.ok(found >= 5, 'the findings are still told, at their scopes');
 });
 
 test('Pregnancy: no scope in the first trimester, the first scope in the second with its findings and the treatment, none in the third', async () => {

@@ -157,7 +157,7 @@ test('the timeline lands on a stop eased (the case) or at once (History\'s Show 
   const stops = stopsFor(b, tl);
   tl.goTo(stops[0]!.entry, { quiet: true });
   tl.goTo(stops[1]!.entry, { quiet: true, ease: 600 });
-  assert.deepEqual(log, ['restore 0', 'restore 18 eased 600']);
+  assert.deepEqual(log, ['restore 0', 'restore 13 eased 600']);
   assert.ok(tl.isFuture(stops[2]!.entry), 'the stops ahead are the future');
   assert.ok(!tl.isFuture(stops[1]!.entry));
 });
