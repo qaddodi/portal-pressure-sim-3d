@@ -52,6 +52,10 @@ function SodiumScreen({ v }: { v: KidneyView }) {
   );
 }
 
+/** The split bar's parts, their classes written whole (scripts/css-unused.mjs keeps a rule only for a class the source names), and the empty split. */
+const STACK = ['kd-s0', 'kd-s1', 'kd-s2'] as const;
+const ZERO3 = [{ x: 0, w: 0 }, { x: 0, w: 0 }, { x: 0, w: 0 }];
+
 /** The fluid view's screen: the day's water in and out (urine, then insensible and stool), and the volume above dry weight split into plasma, interstitial and ascites. */
 function FluidScreen({ v }: { v: KidneyView }) {
   const [inn] = barParts([v.inL], L_SCALE), [ur, ot] = barParts([v.urineL, v.otherL], L_SCALE);
@@ -80,9 +84,10 @@ function FluidScreen({ v }: { v: KidneyView }) {
       <div className="kd-dry">
         <div className="kd-top kd-top-small"><span className="kd-k">{WORDS.dry}</span><b className="kd-dry-n" data-tabular="">{v.dry} {WORDS.litres}</b></div>
         <div className="kd-track kd-stack" data-on={dry ? '' : undefined}>
-          {(dry ?? [{ x: 0, w: 0 }, { x: 0, w: 0 }, { x: 0, w: 0 }]).map((p, i) => <i key={i} className={`kd-seg kd-s${i}`} style={part(p.x, p.w)} />)}
+          {(dry ?? ZERO3).map((p, i) => <i key={i} className={`kd-seg ${STACK[i]}`} style={part(p.x, p.w)} />)}
         </div>
-        <div className="kd-labels">
+        {/* each name under its own part: three columns as wide as the parts, never narrower than the name (Plasma at the left, Interstitial centred, Ascites at the right) */}
+        <div className="kd-labels kd-under" style={{ gridTemplateColumns: (dry ?? ZERO3).map((p) => `minmax(max-content, ${Math.max(0.01, p.w).toFixed(3)}fr)`).join(' ') }}>
           <span className="kd-lab">{WORDS.plasmaBar}</span>
           <span className="kd-lab kd-lab-mid">{WORDS.interstitial}</span>
           <span className="kd-lab kd-lab-end">{WORDS.ascites}</span>
