@@ -1946,8 +1946,8 @@ export class Engine {
   }
 
   // ───────────────────────── disease clock ─────────────────────────
-  advanceDays(n, { noRupture = false, silent = false } = {}) {
-    const steps = this.advanceDaySteps(n, { noRupture, silent });
+  advanceDays(n, { noRupture = false, silent = false, mealHolds = true } = {}) {
+    const steps = this.advanceDaySteps(n, { noRupture, silent, mealHolds });
     let next;
     do { next = steps.next(); } while (!next.done);
     return next.value;
@@ -1955,10 +1955,10 @@ export class Engine {
 
   /** Time-lapse below one day per tick: slow remodeling advances by a fraction of a day; events and rupture risk
    * are evaluated for the fraction (hazard scaled to it), and the day counter ticks on each whole day. */
-  advanceFraction(f) {
+  advanceFraction(f, { mealHolds = true } = {}) {
     const out = { ruptured: false };
     this.settleQuick();
-    this.slowStep(f);
+    this.slowStep(f, { mealHolds });
     this.daysS += f * 86400;
     this.dayFrac = (this.dayFrac || 0) + f;
     while (this.dayFrac >= 1 - 1e-9) { this.dayFrac -= 1; this.day += 1; }
@@ -2017,11 +2017,11 @@ export class Engine {
     }
   }
 
-  *advanceDaySteps(n, { noRupture = false, silent = false } = {}) {
+  *advanceDaySteps(n, { noRupture = false, silent = false, mealHolds = true } = {}) {
     const out = { ruptured: false };
     for (let d = 0; d < n; d++) {
       this.settleQuick();
-      this.slowStep(1);
+      this.slowStep(1, { mealHolds });
       this.day += 1; this.daysS += 86400;
       if (!silent) detectEvents(this);
       if (!noRupture) this.rollRupture(1, out);
@@ -2032,12 +2032,14 @@ export class Engine {
     return out;
   }
 
-  slowStep(days) {
+  slowStep(days, { mealHolds = true } = {}) {
     this.drugCourse(days * 86400);   // (a fading drug's course runs on the disease clock too: a day on octreotide is a day past its fall)
     const p = this.params, P = this.P, s = this.slow;
     // A meal lasts hours: the slow organs (the spleen, the collaterals, the ascites, the blood volume) do not follow its pressures. A meal slide plays
     // its ramp over "8 days" (circuit, doppler), and without this the cirrhotic patient's spleen, varix and belly moved with it (doc 4.6, 8 Nov 2026).
-    if (p.meal > 0) return;
+    // (`mealHolds` false is free play's own clock: a patient left running with the meal slider up still ages, 7 Dec 2026 stress sweep: 19 of 22 runs that never changed over 12 months had a meal on.
+    // A slide's day steps keep the default, so no meal slide moves.)
+    if (p.meal > 0 && mealHolds) return;
     // Collateral remodeling (§7.4): diameter relaxes toward a pressure-driven target (shrinking back more slowly the more advanced the cirrhosis: COLLATERAL.regressExtra).
     const advCol = clamp((p.cirrhosis - RELAX.advLow) / (RELAX.advHigh - RELAX.advLow), 0, 1);
     for (const k of this.collaterals) {
