@@ -92,3 +92,14 @@ test('the old button, switch and 2D toast classes are gone from every sheet and 
   }
   assert.match(read('src/ui/shell/Toast.tsx'), /className="sh-toast"/, 'the one toast is .sh-toast');
 });
+
+// A Seg that takes its words' width (.inst-seg, .ch-beats) once cut its parts equal from the sum of the words, so the longer word ran past its part's padding and sat off centre
+// (Mohammad, 7 Dec 2026, the Kidney pane: "The sodium fluid not centered well"). Every Seg's part is at least its word and its padding, and no sheet lets one shrink below it.
+test('a Seg part is never narrower than its word: min-width max-content in the one Seg sheet, and no sheet sets it back to 0', () => {
+  const seg = rules(read('src/ui/surface/button.css')).get('.ui-seg > button');
+  assert.equal(seg?.get('min-width'), 'max-content');
+  const css = (dir: string, out: string[] = []): string[] => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) css(p, out); else if (n.endsWith('.css')) out.push(p); } return out; };
+  const back: string[] = [];
+  for (const f of css('src')) postcss.parse(read(f)).walkRules((r) => { if (/\.ui-seg[^,{]*>\s*button/.test(r.selector)) r.walkDecls('min-width', (d) => { if (d.value !== 'max-content') back.push(`${f}: ${r.selector}`); }); });
+  assert.deepEqual(back, []);
+});

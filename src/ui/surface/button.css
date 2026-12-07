@@ -49,8 +49,10 @@
 @container (max-width: 400px) { .ui-actions > .ui-b:not(.ui-b-text):not(.ui-b-icon) { flex: 1 1 0; } }
 
 /* the one raised control of two to four parts: a recessed track, the chosen part lifted on it */
+/* (each part is never narrower than its word and its padding: shares of a Seg that takes its words' width (.inst-seg, .ch-beats) were cut equal from the sum, so the longer word ran
+   past its part's padding, its word off centre: Mohammad's "Sodium | Fluid not centered well", 7 Dec 2026. A stretched Seg still shares its width equally above that.) */
 .ui-seg { display: flex; gap: 2px; min-width: 0; padding: 3px; border-radius: var(--r-inner); background: var(--surface-2); }
-.ui-seg > button { flex: 1 1 0; min-width: 0; height: var(--hit); padding: 0 12px; margin: 0; border: 0; border-radius: calc(var(--r-inner) - 3px); background: transparent;
+.ui-seg > button { flex: 1 1 0; min-width: max-content; height: var(--hit); padding: 0 12px; margin: 0; border: 0; border-radius: calc(var(--r-inner) - 3px); background: transparent;
   color: var(--text-2); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
 .ui-seg > button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
