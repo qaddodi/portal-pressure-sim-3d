@@ -1,0 +1,35 @@
+// Rule 11 with no input (7 Dec 2026): a slide's cards print its own settled numbers from the moment it lands until it leaves, so with nothing pressed the live model must stay "at rest" on the slide's
+// state (scene/labels/settled.ts atRest), or slide-live.ts flips every card to the live model by itself. The sweep (509 slides, 39 decks) found ten slides (hvpg/heart, lobule/cong, outflow/tr,
+// outflow/pulse, ascites/hf, doppler/a4, sites/cardiac, stiffness/heart, varices/nograd, variceal-bleed/rebleed) where the arterial mean beat 0.3 to 0.5 mmHg off the slide's while every venous
+// node stood within 0.1. This runs the live engine on every slide's state in node and judges it by the app's own atRest, at four moments.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Engine } from '../src/engine/hales/portal/engine.js';
+import { acceptSnapshot } from '../src/engine/hales/portal/scenario.js';
+import { NODES } from '../src/engine/hales/portal/topology.js';
+import { atRest, REST_P_ARTERY } from '../src/scene/labels/settled.ts';
+import { copiedDecks, resultsOf } from './helpers-deck-chain.ts';
+
+// ONLY=deck/slide,deck/slide narrows the run (the full sweep takes about 25 minutes)
+const ONLY = process.env.ONLY?.split(',');
+test('every slide of every deck stays at rest on its own state with no input', { timeout: 3_600_000 }, async () => {
+  let n = 0;
+  const bad: string[] = [];
+  for (const d of await copiedDecks()) {
+    const res = await resultsOf(d) as { fp?: { at?: { P: ArrayLike<number>; Q: ArrayLike<number> } }; snap?: unknown; params?: unknown }[];
+    for (let i = 0; i < res.length; i++) {
+      const r = res[i];
+      if (!r?.snap || !r.fp?.at?.P || (ONLY && !ONLY.includes(`${d.id}/${d.slides[i]!.id}`))) continue;
+      const e = new Engine({ params: r.params as never });
+      e.restore(acceptSnapshot(r.snap));
+      for (let m = 0; m < 4; m++) {
+        for (let k = 0; k < 400; k++) e.step(0.004);   // 1.6 s of the 1x clock each, 6.4 s in all
+        if (!atRest({ P: e.P, Pf: e.Pf || e.P, Q: e.Q, Qf: e.Qf || e.Q }, r.fp as never)) { bad.push(`${d.id}/${d.slides[i]!.id} @${((m + 1) * 1.6).toFixed(1)}s`); break; }
+      }
+      n++;
+    }
+  }
+  assert.ok(ONLY || n > 400, `${n} slides judged`);
+  assert.deepEqual(bad, [], 'slides whose live model leaves their own state with nothing pressed');
+  assert.ok(REST_P_ARTERY > 0.5 && (NODES as { kind?: string }[]).some((x) => x.kind === 'artery'));
+});

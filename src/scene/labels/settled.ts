@@ -7,11 +7,18 @@
 // not played on by a time-lapse, a procedure or a held strain), the figure reads that state's pressures and flows; anywhere else (free play, a slider mid-drag, a day running) it reads
 // the live frame. A node pressure can never print a different digit from the slide's own number for the same station (tests/one-number.test.ts).
 
+import { NODES } from '../../engine/hales/portal/topology.js';
+
 /** A node pressure (mmHg) the live model may stray from the settled one and still be at rest on it: the display mean's own dead band (ui/tests/slide/reads.ts: 0.15) with room. */
 export const REST_P = 0.3;
 /** The same for an edge flow, a share of the larger of the two (floored, so a vessel with no flow cannot hold the rest open). */
 export const REST_Q = 0.03;
-const Q_FLOOR = 0.5;
+/** (1.5, not 0.5: a small vein's flow, 0.55 L/min in the right hepatic vein of the TIPS slides, beats 0.02 against its settled mean with nothing touched, which 3% of 0.55 does not hold; 7 Dec) */
+const Q_FLOOR = 1.5;
+/** The same for an arterial node (AO, HA): its mean over one breath and one beat keeps beating against the heart's own rhythm by up to about 0.5 mmHg on a slide whose heart is not steady (tricuspid
+ *  regurgitation, heart failure, a bleed), with nothing touched and every venous node within 0.1. No card or station label prints that number, and a pressure or drug control that moves it moves it by
+ *  several mmHg, so a wider band keeps the slide's own numbers on show (7 Dec: ten slides flipped their cards to the live model by themselves; tests/slides-rest-with-no-input.test.ts). */
+export const REST_P_ARTERY = 1.0;
 
 interface Arr { readonly length: number; readonly [i: number]: number }
 /** The slide's settled state as the label layer needs it: its fingerprint, whose `at` holds the node pressures and edge flows. */
@@ -29,11 +36,13 @@ export const shownFp = (): ShownFp => shown;
 /** The metric keys a station's number is taken from (ui/action/read.ts BAR_KEY), as the fingerprint carries them. */
 const KEYS = ['pv', 'whvp', 'fhvp', 'hvpg', 'ivc', 'ra', 'ppg'] as const;
 
+const ARTERY = new Set<number>((NODES as { kind?: string }[]).flatMap((n, i) => (n.kind === 'artery' ? [i] : [])));
+
 /** Whether the live pressures and flows stand where the settled ones do. */
 export function atRest(f: FrameLike, fp: ShownFp): boolean {
   const P = fp?.at?.P, Q = fp?.at?.Q, Pf = f.Pf ?? f.P;
   if (!P || P.length !== Pf.length) return false;
-  for (let i = 0; i < P.length; i++) if (Math.abs(Pf[i]! - P[i]!) > REST_P) return false;
+  for (let i = 0; i < P.length; i++) if (Math.abs(Pf[i]! - P[i]!) > (ARTERY.has(i) ? REST_P_ARTERY : REST_P)) return false;
   const Qf = f.Qf ?? f.Q;
   if (Q && Q.length === Qf.length) {
     for (let i = 0; i < Q.length; i++) if (Math.abs(Qf[i]! - Q[i]!) > REST_Q * Math.max(Math.abs(Qf[i]!), Math.abs(Q[i]!), Q_FLOOR)) return false;

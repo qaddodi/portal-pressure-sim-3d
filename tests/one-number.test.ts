@@ -22,7 +22,7 @@ import { variantStateOf, replayOf, type Seq } from '../src/ui/talk/variant-state
 import { fmtPressure } from '../src/ui/text/line.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { NODES } from '../src/engine/hales/portal/topology.js';
-import { atRest, settledFrame, REST_P } from '../src/scene/labels/settled.ts';
+import { atRest, settledFrame, REST_P, REST_P_ARTERY } from '../src/scene/labels/settled.ts';
 import { flowStartOf } from '../src/ui/talk/flow-start.ts';
 import { flowTimeSeries } from '../src/ui/charts/flowtime/model.ts';
 import { patientOf } from '../src/ui/charts/path/model.ts';
@@ -109,8 +109,12 @@ test('2b. away from the slide\'s state the label is the live frame\'s, and a fre
   const fp = { pv: 12, at: { P: Float32Array.from([10, 20.1, 30]), Q: Float32Array.from([1, 2]) } };
   const frame = { P, Pf: P, Q, Qf: Q, metrics: {} };
   assert.equal(settledFrame(frame, fp as never)!.Pf, fp.at.P, 'at rest: the slide\'s pressures');
-  const easing = { ...frame, Pf: Float32Array.from([10, 20 + 2 * REST_P, 30]) };
+  const easing = { ...frame, Pf: Float32Array.from([10, 20, 30 + 2 * REST_P]) };
   assert.equal(settledFrame(easing, fp as never), easing, 'easing to the state: the live frame');
+  // (the arteries, nodes 0 and 1, beat against the heart's own rhythm by a few tenths with nothing touched: a wider band, settled.ts REST_P_ARTERY; a real move of them still leaves rest)
+  assert.equal(settledFrame({ ...frame, Pf: Float32Array.from([10 + 2 * REST_P, 20, 30]) }, fp as never)!.Pf, fp.at.P, 'an arterial beat: still at rest');
+  const moved = { ...frame, Pf: Float32Array.from([10 + 2 * REST_P_ARTERY, 20, 30]) };
+  assert.equal(settledFrame(moved, fp as never), moved, 'an arterial move of a real size: the live frame');
   assert.equal(settledFrame(frame, null), frame, 'no slide: the live frame');
   const flowing = { ...frame, Qf: Float32Array.from([1, 3]) };
   assert.equal(settledFrame(flowing, fp as never), flowing, 'flows away from the state (a time-lapse, a procedure): the live frame');
