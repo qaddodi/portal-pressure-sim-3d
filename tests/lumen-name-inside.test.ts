@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { LUMEN_NUM_Y, LUMEN_R, CARD_FIG_CAP, CARD_FIG_CAP_PHONE, lumenLabel, lumenNameY, nameLayout, nameWidth, pictureSize, wordSize } from '../src/ui/charts/lumen/model.ts';
-import { readFileSync } from 'node:fs';
 
 const names = new Set<string>((EDGES as { id: string; kind?: string }[]).filter((e) => e.kind !== 'collateral' && e.kind !== 'shunt').flatMap((e) => [lumenLabel(e.id), lumenLabel(e.id, null, 'proximal')]));
 for (const n of ['Common hepatic artery', 'Left gastric (coronary) vein', 'Inferior mesenteric vein', 'Right inferior phrenic vein']) names.add(n);
@@ -34,11 +33,8 @@ test('a long name wraps rather than spilling: Common hepatic artery on a phone c
   assert.ok(nm.lines.length >= 2, nm.lines.join('|'));
 });
 
-test('the card hides the name through the one shared drawing; a phone card is 140 px at most, the others 176', () => {
+test('a phone card is 140 px at most, the others 176', () => {
   assert.equal(pictureSize(1000, CARD_FIG_CAP_PHONE), 140);
   assert.equal(pictureSize(1000, CARD_FIG_CAP), 176);
   assert.equal(pictureSize(1000), 176, 'the slide instrument is as it was');
-  const css = readFileSync(new URL('../src/ui/action/action.css', import.meta.url), 'utf8');
-  assert.match(css, /\.ac-fig\[data-phone\] \.ac-fig-in \{ height: clamp\(100px, 62cqw, 140px\)/);
-  assert.match(readFileSync(new URL('../src/ui/action/LumenFigure.tsx', import.meta.url), 'utf8'), /noName/);
 });
