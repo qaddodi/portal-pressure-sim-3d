@@ -53,19 +53,17 @@ export const layersOf = (s: { layers?: unknown } | CopiedSlide): string[] => (Ar
 /** The wedge's wash: only a slide that says `wash` and has no visual over the figure. */
 export const washOf = (s: { wash?: unknown; visual?: unknown }): boolean => !!s.wash && !s.visual;
 
-export type LayerKey = 'lymph' | 'zones' | 'zonemarks' | 'units' | 'bile' | 'wedge' | 'trichrome' | 'reticulin' | 'hne';
-export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'zonemarks', 'units', 'bile', 'wedge', 'trichrome', 'reticulin', 'hne'];
+export type LayerKey = 'lymph' | 'zones' | 'zonemarks' | 'units' | 'bile' | 'trichrome' | 'reticulin' | 'hne';
+export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'zonemarks', 'units', 'bile', 'trichrome', 'reticulin', 'hne'];
 
 /** The layers a slide owns outright: off unless the slide names them, whatever the viewer has on.
  *  (The trichrome stain: Mohammad, 30 Nov, "make sure the slides know when to turn on and off trichrome"; the reticulin stain and H&E the same, 1 Dec.) */
-export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'zonemarks', 'units', 'wedge', 'trichrome', 'reticulin', 'hne'];
+export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'zonemarks', 'units', 'trichrome', 'reticulin', 'hne'];
 
 /** The lobule's layers on a slide (2D slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
-type ViewerLayers = Omit<Record<LayerKey, boolean>, 'zonemarks' | 'units' | 'wedge'> & { wedge?: boolean };
-export function layersWant(viewer: ViewerLayers, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
+export function layersWant(viewer: Omit<Record<LayerKey, boolean>, 'zonemarks' | 'units'>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
   // (the zone marks, the numbers 1 2 3 with their arrows, and the lobule unit's outline (geometry.ts units) belong to a slide alone: the viewer has no switch for them)
-  // (Wedge routes has a viewer switch, and a slide owns it too: off unless the slide names it)
-  const want: Record<LayerKey, boolean> = { ...viewer, wedge: viewer.wedge === true, zonemarks: false, units: false };
+  const want: Record<LayerKey, boolean> = { ...viewer, zonemarks: false, units: false };
   for (const k of SLIDE_OWNED_LAYERS) want[k] = false;
   for (const k of layersOf(s)) if ((LAYER_KEYS as readonly string[]).includes(k)) want[k as LayerKey] = true;
   return want;

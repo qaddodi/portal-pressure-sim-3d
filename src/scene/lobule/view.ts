@@ -26,7 +26,6 @@ import { LobuleMark } from './mark.ts';
 import { lobuleWorld } from './frames.ts';
 import type { InkContext } from './ink.ts';
 import { washProgress } from './wash.ts';
-import { WedgeRoutes } from './wedge.ts';
 import { FieldClient, NeighbourField, fieldQuantizer } from './field.ts';
 import { unitShape, type UnitId, type UnitShape } from './geometry.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
@@ -49,7 +48,7 @@ const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - s
 
 // (zonemarks: the numbers 1 2 3 and their arrows across the lobule, zone-marks.ts; a slide's own, drawn by the captions)
 // (units: the unit's outline drawn even for the Classic lobule, a slide's own (geometry.ts units); free play draws it only for a unit that is not the Classic one)
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean; wedge?: boolean }
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean }
 export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -74,7 +73,7 @@ export class LobuleView {
   /** The state the model asks for (what `cur` eases toward): the micro 3D lobule builds its tiles and marks for THIS once, and eases between the two builds, instead of rebuilding for every eased step. */
   get goalState(): Readonly<Cur> { return this.goal; }
   private goal: Cur = { ...REST };
-  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false, zonemarks: false, wedge: false };
+  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false, zonemarks: false };
   /** The stain the figure shows now (stain.ts): the Lobule3D's stepStain sets it, one kind at a time; the neighbouring lobules' tile is painted in it. */
   private stainShown: StainKind | null = null;
   setStainShown(s: StainKind | null): void { if (s !== this.stainShown) { this.stainShown = s; this.dirty = true; } }
@@ -90,8 +89,6 @@ export class LobuleView {
   readonly field: NeighbourField;
   /** The halo on the part the learner tapped (mark.ts). */
   private mark: LobuleMark;
-  /** Wedge routes (wedge.ts): amber thinning into the neighbours, or sealed in its nodule. */
-  private readonly wedge: WedgeRoutes;
   private readonly fsQ = fieldQuantizer();
   private visible = false;
   private lastNow = -1;
@@ -114,7 +111,6 @@ export class LobuleView {
     this.group.add(this.field.mesh);
     for (const c of buildBile(net)) this.bilePick.push({ id: BILE_ID + this.bilePick.length, kind: c.kind, pts: c.pts, ...(c.tri != null ? { tri: c.tri } : {}) });
     this.mark = new LobuleMark(this.group);
-    this.wedge = new WedgeRoutes(this.group, net);
     this.applyLook(this.look);
     this.group.visible = false;
   }
@@ -122,7 +118,7 @@ export class LobuleView {
   // ---- looks ----------------------------------------------------------------------------------------------------------------------
 
   applyLook(look: LookId): void {
-    this.look = look; this.wedge.setLook(look); this.mark.setColour(highlightColour(LOBULE_PALETTES[look], 'portal')); this.dirty = true;
+    this.look = look; this.mark.setColour(highlightColour(LOBULE_PALETTES[look], 'portal')); this.dirty = true;
   }
 
   // ---- what the slide and the model say -------------------------------------------------------------------------------------------
@@ -197,7 +193,6 @@ export class LobuleView {
     const ly = this.layers.lymph ? 1 : 0, bi = this.layers.bile ? 1 : 0, zo = this.layers.zones ? 1 : 0;
     if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
     if (this.mark.step(dt)) moving = true;
-    if (this.wedge.step(dt, !!this.layers.wedge, this.cur.septU)) moving = true;
     this.wantTissue();
     if (this.field.step(dt)) moving = true;
     const gGoal = this.greyGoal();
@@ -285,5 +280,5 @@ export class LobuleView {
     this.dirty = true;
   }
 
-  dispose(): void { this.wedge.dispose(); this.mark.dispose(); this.field.dispose(); }
+  dispose(): void { this.mark.dispose(); this.field.dispose(); }
 }

@@ -11,7 +11,7 @@ import { unitCam } from '../../scene/lobule/shots.ts';
 import type { UnitId } from '../../scene/lobule/geometry.ts';
 
 export const BLOOD_SWITCHES = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels'] as const satisfies readonly (keyof BloodChoice)[];
-export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'wedge', 'trichrome', 'reticulin', 'hne'] as const;
+export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'] as const;
 /** The stains, one on at most (trichrome.ts STAIN_KINDS). */
 const STAIN_SWITCHES = ['hne', 'trichrome', 'reticulin'] as const;
 export type BloodSwitch = (typeof BLOOD_SWITCHES)[number];
@@ -42,7 +42,7 @@ export function setFigureSwitch(key: string, on: boolean): boolean {
 /** Every switch as it stands now, read from its owner. */
 export function figureSwitches(): Record<FigureSwitch, boolean> {
   const b = useBlood.getState(), f = useShell.getState().figure;
-  return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile, wedge: f.wedge,
+  return { chevrons: b.chevrons, keyChevrons: b.keyChevrons, chips: b.chips, collaterals: b.collaterals, labels: b.labels, zones: f.zones, lymph: f.lymph, bile: f.bile,
     trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne };
 }
 

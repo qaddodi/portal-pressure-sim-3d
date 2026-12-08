@@ -180,7 +180,7 @@ export function Shell() {
   useEffect(() => startActions(), []);
   useEffect(() => {
     const f = useShell.getState().figure;
-    sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile, wedge: f.wedge, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne });
+    sceneApi.setLobuleLayers({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne });
     sceneApi.setLobuleUnit(f.unit);
   }, []);
   // what the Blood menu remembers goes to the scene and the labels once at boot (the menu then tells them itself)
