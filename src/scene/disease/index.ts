@@ -108,6 +108,7 @@ export class DiseaseLayer {
     if (!t || !f || !ctx) return this.organs.update(now) || moving;
     const inst = this.instant; this.instant = false;
     moving = this.organs.update(now) || moving;
+    this.embolMarks.setSpleen(this.organs.spleenMark(), this.organs.spleenGone);   // (the removed spleen's ring and X follow the ghost's own ease)
     this.ascites.setDim(this.organs.figureDim);   // (the pool dims with the organs, on their own eased value)
     { const ls = this.organs.liverShown; this.ascites.setLiver(ls.cirrhosis, ls.congestion); }   // (2D's liver cut: the straw stays off a congested liver)
     moving = this.fluid.follow(t.ascites, dt, inst) || moving;

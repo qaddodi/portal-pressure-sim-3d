@@ -32,7 +32,7 @@ test('no organ routes one colour through per-vertex data: the vertex paint is on
   for (let i = 0; i < 1500 && (o.byId.get('liver')!.toon.uniforms.nodAmt!.value as number) < 0.5; i++) o.update((t += 33));
   for (let i = 0; i < 60; i++) o.update((t += 33));
   assert.ok((o.byId.get('liver')!.toon.uniforms.nodAmt!.value as number) > 0.5, 'the liver is scarred');
-  assert.ok(PAINTED.size > 0);
+  assert.equal(PAINTED.size, 0, 'no organ carries per-vertex colour');
   for (const [id, obj] of o.byId) {
     const ink = obj.toonMesh.geometry.getAttribute('ink') as BufferAttribute | undefined, on = obj.toon.uniforms.inkAmount!.value as number;
     if (!PAINTED.has(id)) {

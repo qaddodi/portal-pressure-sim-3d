@@ -7,6 +7,7 @@ import { RIM_SPECK } from './rim-profile.ts';
 import { DEPTH_DARK, FOAM_HALF, FOAM_K, MOUND, MOUND_HALF, POOL_BANDS, RIPPLE_AMP, RUN_POINTS, WINDOW_K, WINDOW_PAD, WINDOW_SOFT } from './pool-level.ts';
 import { SEE_DECL } from '../organ-veil/glsl.ts';
 import { FOCUS_REVEAL_DECL } from '../focus-reveal/glsl.ts';
+import { CORE_K, EDGE_PX, INFARCT_GLSL, LINE_A, RIM_K, RIM_W } from './infarct.ts';
 
 const num = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
@@ -78,6 +79,11 @@ uniform float layer;
 ${SEE_DECL}
 ${FOCUS_REVEAL_DECL}
 uniform float inkAmount;
+// the embolized spleen (infarct.ts): x how far the infarct has come in (0 none: nothing below runs), y the dither's coverage (1 whole),
+// z the dither's cell in device pixels, w the box's width over its height
+uniform vec4 infA;
+uniform vec3 infPale;   // the look's pale tone the dead tissue takes
+uniform vec3 infLine;   // the line along its edge
 // the liver look (liver-texture.ts): R septum, G tone, B light; nodAmt 0 when the organ has none
 uniform sampler2D nodTex;
 uniform float nodAmt;
@@ -132,6 +138,7 @@ float poolFadeAt(float bx) {
   float t = clamp((poolFade.x - bx) / max(poolFade.x - poolFade.y, 1e-4), 0.0, 1.0);
   return 1.0 - t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
 }
+${INFARCT_GLSL}
 const vec3 LIGHT = vec3(${ORGAN_LIGHT.map((v) => num(v)).join(', ')});   // (normalized here, not by a constant expression in GLSL: one less thing a phone's compiler can refuse)
 void main() {
   // (the derivatives first, before the window's discard: a quad whose other pixels were dropped gives a garbage fwidth on a device that drops the lane, tests/no-derivative-after-discard.test.ts)
@@ -140,6 +147,9 @@ void main() {
   float w = max(fwidth(turn), 1e-4);
   float fwLam = fwidth(dot(nws, LIGHT));
   float fwPool = fwidth(vBox.y) * poolA.y;
+  // (the infarct's distance and its derivative, before the window's discard: a derivative taken after a discard is garbage on a device that drops the lane)
+  float infSd = infA.x > 0.004 ? infDist(vBox, infA.w) : 1.0;
+  float infAa = max(fwidth(infSd), 1e-5);
   vec4 nt = texture2D(nodTex, vRest);   // (the nodules' texture is mipmapped: its implicit LOD is a derivative too, so it is read here, before the discard, never after it)
   // the window: the wash clears round the dive point, soft at its edge, so the lobule shows inside
   vec2 q = vClip.xy / vClip.w - cut.xy;
@@ -200,6 +210,14 @@ void main() {
   float r = distance(vBox, volGeo.xy) / volGeo.z;
   fill = mix(fill, volLight.rgb, volLight.a * (1.0 - clamp(r / volGeo.w, 0.0, 1.0)));
   fill = mix(fill, volShade.rgb, volShade.a * clamp((r - volShadeAt) / (1.0 - volShadeAt), 0.0, 1.0));
+  // the embolized spleen's dead wedges (infarct.ts): the look's pale tone, one crisp cel step at the edge (a half-tone band along it, the full tone inside), never the stage's colour
+  float infLn = 0.0;
+  if (infA.x > 0.004) {
+    float inside = 1.0 - smoothstep(-infAa, infAa, infSd);
+    float core = 1.0 - smoothstep(-${num(RIM_W)} - infAa, -${num(RIM_W)} + infAa, infSd);
+    fill = mix(fill, infPale, inside * infA.x * mix(${num(RIM_K)}, ${num(CORE_K)}, core));
+    infLn = (1.0 - smoothstep(0.5 * ${num(EDGE_PX)} * infAa, 0.5 * ${num(EDGE_PX)} * infAa + infAa, abs(infSd))) * infA.x;
+  }
   // the inner shade: three soft steps of the turn away from the eye (2D strokes 30/18/8 px)
   // (the turn is measured against the figure's own facing axis (+z in the world), not the camera's: tilting or orbiting must never change an organ's shading, Mohammad 20 Nov 2026
   //  "when i tilt, the organs and everything loses shading or becomes darker"; at the rest view the eye is on that axis, so the look there is exactly 2D's)
@@ -230,6 +248,7 @@ void main() {
     fill = mix(fill, ogDark.rgb, clamp(ogDark.a * (1.5 * tuck + 0.6 * away), 0.0, 1.0) * depthAmt);
     fill = mix(fill, ogLight.rgb, clamp(ogLight.a * 0.5 * toward, 0.0, 1.0) * depthAmt);
   }
+  fill = mix(fill, infLine, infLn * ${num(LINE_A)});   // (the edge's line is laid last: the shade and the light never wash it out)
   // the organ lies on whatever is behind it at the layer's opacity, as 2D's organ groups do (blended in 2D's order: layer.ts); the dive fades the layer, no dots.
   // the organ veil (organ-veil/config.ts): an organ in front of the kidney, the spleen or the caudate lobe lets it show, its fill taken down where the one behind is, as the zoom closes (its line stays)
   // the blood, as the jet is drawn (CelObject, bleed.ts): matte, three cel bands of the world light between its shade and its colour, the band edge one device pixel wide.
@@ -258,6 +277,8 @@ void main() {
   lay *= 1.0 - seeAmount(gl_FragCoord.xy);
   // the focus reveal (focus-reveal/config.ts): an organ that hides what the camera is looking at (the liver's tip over the GE junction) lets it show, its fill taken down round it (its line stays)
   lay *= 1.0 - frvOcc * frvP.w * frvAt(gl_FragCoord.xy);
+  // a removed spleen thins out in a Bayer order (infarct.ts GONE_COVER): a pattern, never a flat fade; the share kept eases, so pixels leave one by one
+  if (infA.y < 1.0 && (bayer4(gl_FragCoord.xy / infA.z) + 0.5) / 16.0 >= infA.y) discard;
   gl_FragColor = vec4(fill, lay * fade * win);
 }`;
 

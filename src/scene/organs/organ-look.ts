@@ -18,8 +18,6 @@ export const SEPTUM_BOOST = 1;
 /** How much of the blood's colour the stomach takes below the pool's surface: all of it, so the pool is the jet's blood
  *  (disease/paint.ts bloodColour), not a tint of it (the 2D pool is drawn at 0.92). */
 export const POOL_TINT = 1;
-/** The embolized spleen's dead part: the stage's colour at 0.8 (app-06-plate.css .pse-dead), and its edge line at 0.7. */
-export const PSE_DEAD_A = 0.8, PSE_EDGE_A = 0.7;
 /** What a lens other than Pressure does to the organs (organ-dim.js LENS_GREY), and the ghost a removed spleen is (stage-diaphragm.js: opacity 0.14). */
 export { LENS_GREY };
 export const SPLENIC_GHOST = 0.14;
@@ -35,14 +33,12 @@ export interface OrganState {
   ghost: number;
   /** liver only: `septum` 0 inside a nodule, 1 on the pale fibrous wall between two (the 2D lv-sep under lv-nod) */
   congestion: number; tint: number; cirrhosisNod: number; septum: number;
-  /** spleen only: the infarcted lower part, 0..1 (partial embolization), toward the stage's colour */
-  dead: number;
   /** stomach only: blood in it, 0..1 */
   blood: number;
   /** quiet depth on a turn (camera/quiet.ts): 0 face on, 1 fully turned; the wash (not the ink) eases toward the plate by QUIET_WASH */
   quiet: number;
 }
-export const PLAIN: OrganState = { sat: 1, dim: 1, ghost: 1, congestion: 0, tint: 0, cirrhosisNod: 0, septum: 0, dead: 0, blood: 0, quiet: 0 };
+export const PLAIN: OrganState = { sat: 1, dim: 1, ghost: 1, congestion: 0, tint: 0, cirrhosisNod: 0, septum: 0, blood: 0, quiet: 0 };
 
 /** A scarred liver's own colour (liver-texture.ts CEL): at full scarring `a` of it replaces the liver's tone, instead of the pale septa and tawny nodules. Null: the 2D tokens. */
 export let LIVER_TINT: { rgb: RGB; a: number } | null = null;
@@ -63,7 +59,6 @@ export function organColour(base: RGB, s: OrganState, k: OrganInks): [number, nu
     c = mix(c, tk.sep, s.cirrhosisNod * tk.sepA * (1 + SEPTUM_BOOST * s.septum));
     if (s.septum < 1) c = mix(c, tk.nod, s.cirrhosisNod * tk.nodA * (1 - s.septum));
   }
-  if (s.dead > 0) c = mix(c, k.bg, PSE_DEAD_A * s.dead);
   if (s.blood > 0) c = mix(c, k.bleed, POOL_TINT * s.blood);
   if (s.sat < 1) { const l = LUMA[0]! * c[0] + LUMA[1]! * c[1] + LUMA[2]! * c[2]; c = [l + (c[0] - l) * s.sat, l + (c[1] - l) * s.sat, l + (c[2] - l) * s.sat]; }
   const a = s.dim * s.ghost * (1 - QUIET_WASH * s.quiet);

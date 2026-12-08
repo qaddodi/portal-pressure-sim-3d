@@ -9,7 +9,7 @@ import { PALETTES, paletteFor } from '../src/scene/palette.ts';
 import { LOOKS, LOOK_IDS } from '../src/looks/looks.ts';
 import { ORGAN_STYLE, OrganLayer } from '../src/scene/organs/layer.ts';
 import { PLAIN, organColour, rgbOf } from '../src/scene/organs/organ-look.ts';
-import { PAINTED, VertexPaint, infarctAt, infarctEdgeY } from '../src/scene/organs/vertex-paint.ts';
+import { PAINTED } from '../src/scene/organs/vertex-paint.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { waistNarrow, waistSigma, isClampable } from '../src/scene/disease/clamps.ts';
@@ -37,26 +37,20 @@ test('cirrhosis: a septum is paler than a nodule, which is tawny on pale; no cir
   assert.deepEqual(organColour(base, { ...PLAIN, septum: 1 }, k), plain, 'a healthy liver has no septa');
 });
 
-test('the infarct lies below its edge line and nowhere else; a partial embolization paints the spleen\'s lower part toward the stage', async () => {
-  const y = infarctEdgeY(1050)!;
-  assert.ok(y > 330 && y < 360);
-  assert.equal(infarctAt(1050, y - 20).dead, 0); assert.equal(infarctAt(1050, y + 20).dead, 1);
-  assert.ok(infarctAt(1050, y).line > 0.9 && infarctAt(1050, y + 30).line === 0);
-  assert.deepEqual(infarctAt(900, y + 20), { dead: 0, line: 0 }, 'outside the stroke\'s span nothing is dead');
+test('a partial embolization sets the spleen\'s wedge amount; a whole spleen sets none; no vertex carries colour', async () => {
   const s = new CelScene(); const palette = paletteFor('light');
   const mk = () => new BoxGeometry(0.4, 1.4, 0.1, 3, 24, 1).translate(x3(1050), y3(420), 0);
   const o = new OrganLayer(shared(s), { spleen: mk });
   o.applyLook(palette);
   const t = bodyTargets((await presetState('cirr-decomp')).frame, { splenicRx: 1 }, null);
+  const sp = o.byId.get('spleen')!, ia = sp.toon.uniforms.infA!.value as { x: number; y: number };
+  assert.equal(ia.x, 0);
   o.setBody(t, true); for (let i = 0; i < 90; i++) o.update(1000 + i * 33);
-  const sp = o.byId.get('spleen')!;
-  assert.equal((sp.toon.uniforms.inkAmount!.value as number), 1, 'the vertices carry the colour');
-  const ink = sp.toonMesh.geometry.getAttribute('ink') as BufferAttribute, pos = sp.toonMesh.geometry.getAttribute('position');
-  let top = -1, bot = -1;
-  for (let i = 0; i < ink.count; i++) { const yy = pos.getY(i); if (top < 0 && yy > y3(300)) top = i; if (bot < 0 && yy < y3(470)) bot = i; }
-  assert.notDeepEqual([ink.getX(top), ink.getY(top), ink.getZ(top)], [ink.getX(bot), ink.getY(bot), ink.getZ(bot)], 'the dead part is another colour');
+  assert.equal(ia.x, 1, 'the wedges are in'); assert.equal(ia.y, 1, 'nothing is dithered away');
+  assert.equal(sp.toonMesh.geometry.getAttribute('ink'), undefined, 'the spleen has no vertex paint: its wedges are per pixel');
+  assert.equal((sp.toon.uniforms.inkAmount!.value as number), 0);
   o.setBody({ ...t, splenicRx: 0 }, false); for (let i = 0; i < 120; i++) o.update(5000 + i * 33);
-  assert.equal((sp.toon.uniforms.inkAmount!.value as number), 0, 'a whole spleen is one colour again');
+  assert.equal(ia.x, 0, 'a whole spleen has no wedge');
   o.dispose(); s.dispose?.();
 });
 
@@ -120,7 +114,7 @@ test('the pool level: a fuller pool stands higher, the jet lands inside the box,
   assert.ok(ORGAN_FS.indexOf('fwidth(vBox.y)') < ORGAN_FS.indexOf('discard;'), 'the pool\'s derivative is taken before the window\'s discard');
 });
 
-test('the painted organ is the one that varies over its vertices (the stomach pool and the liver are per pixel)', () => { assert.deepEqual([...PAINTED].sort(), ['spleen']); assert.equal(typeof VertexPaint, 'function'); });
+test('no organ is painted per vertex (the stomach pool, the liver and the spleen\'s wedges are per pixel)', () => { assert.deepEqual([...PAINTED], []); });
 
 test('a stenosis pinches the vessel at its middle in the 2D waist, and a vessel with none is untouched', () => {
   const sig = waistSigma(8, 200);

@@ -24,11 +24,12 @@ import { liverShrink, liverSurface } from '../disease/copied/liver-morph.js';
 import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
-import { PAINTED, VertexPaint } from './vertex-paint.ts';
+import { PAINTED } from './vertex-paint.ts';
+import { GONE_COLOUR, GONE_COVER, SPLEEN_RING_K, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
@@ -106,6 +107,8 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     poolBlood: { value: new Vector3() }, poolShadeC: { value: new Vector3() }, poolFade: { value: new Vector2(1, 0) },
     poolRun: { value: Array.from({ length: RUN_POINTS }, () => new Vector4()) },
     poolWin: { value: new Vector2(0, 0) },
+    // the embolized spleen's wedges and a removed spleen's dither (infarct.ts); amount 0 and coverage 1 draw nothing of either
+    infA: { value: new Vector4(0, 1, 2, b.max.x > b.min.x ? (b.max.x - b.min.x) / Math.max(1e-6, b.max.y - b.min.y) : 1) }, infPale: { value: new Vector3() }, infLine: { value: new Vector3() },
     rimP0: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(0, 4) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimP1: { value: new Vector4(...((g.userData.rimProfile as number[] | undefined)?.slice(4, 8) ?? [0, 0, 0, 0]) as [number, number, number, number]) }, rimW: { value: g.userData.rimProfile ? 1 : 0 },
     shadeK: { value: SMOOTH_SHADE.has(id) ? 1 : 0 }, nodTex: { value: NO_TEX }, nodAmt: { value: 0 }, sepDelta: { value: new Vector3() }, nodK: { value: new Vector2() },
     // the organ veil (organ-veil/config.ts): the mask of the organs behind and the strength, shared; this organ lets them show only if it is one of the organs in front of them
@@ -264,7 +267,6 @@ export class OrganLayer {
   private readonly uDepth = { value: 0 };
   private readonly depthE = new Eased(0, 0.14);
   private depthGoal = 0; private fillInstant = true;
-  private readonly paints = new Map<string, VertexPaint>();
   /** the AO seats (2D .org-ao) of the organs that have one, and the meshes that draw them */
   private readonly seats = new Map<string, ShaderMaterial>();
   /** 2D's art on the organs (the bowel's loops, the colon's haustra, the stomach's rugae) and the esophagus's fade: organ-art.ts */
@@ -304,8 +306,7 @@ export class OrganLayer {
         g.setAttribute('restUV', new Float32BufferAttribute(uv, 2));
       }
       // (the liver's normals are made here as they were while it was painted: its shape and light read them; vertex-paint.ts PAINTED)
-      if ((PAINTED.has(id) || id === 'liver') && !g.getAttribute('normal')) g.computeVertexNormals();
-      if (PAINTED.has(id)) this.paints.set(id, new VertexPaint(g));
+      if ((PAINTED.has(id) || id === 'liver' || id === 'spleen') && !g.getAttribute('normal')) g.computeVertexNormals();
       const o = new CelObject(g, { tone: st.tone, bands: 3, spec: 0, px: st.px }, this.shared);
       const seat = useOrganShader(o, g, id, this.uDepth);
       if (seat) this.seats.set(id, seat);
@@ -485,6 +486,18 @@ export class OrganLayer {
     return this.stepRipple(now) || moving || eased;
   }
 
+  /** How far the spleen has gone (0 whole, 1 removed): its ghost's own ease, the one number the dither and the ring and X both read. */
+  get spleenGone(): number { return Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))); }
+  /** Where the removed spleen's ring and X stand: the organ's middle (in the organ group's parent) and the ring's radius in figure units (EmbolMarks.setSpleen); null until the spleen is built. */
+  spleenMark(): { c: number[]; r: number } | null {
+    const sp = this.byId.get('spleen');
+    if (!sp) return null;
+    const g = sp.toonMesh.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox!.clone().applyMatrix4(sp.group.matrix);
+    return { c: [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2], r: Math.min(b.max.x - b.min.x, b.max.y - b.min.y) * SPLEEN_RING_K * UNITS_PER_SCENE };
+  }
+
   /** The caudate lobe on a slide about it (2D stage.js caud.show): `on` shows it, eased. `grown` (0..1, from its veins' flow: network.ts feederLive 'caudate') sets how far it has enlarged about its anchor (CAUDATE.grow). */
   setCaudate(on: boolean, grown: number, instant = false): void {
     this.lobeGoal = on ? 1 : 0; this.lobeGrowGoal = Math.min(1, Math.max(0, grown));
@@ -540,7 +553,9 @@ export class OrganLayer {
         if (nod > 0.004 && o.toon.uniforms.nodTex!.value === NO_TEX) this.layNodTexture(o, Infinity);
         s.congestion = ls.congestion; s.tint = ls.tint; s.cirrhosisNod = nod;
       }
-      if (id === 'spleen') s.ghost = this.ghost.value;
+      // a removed spleen thins out by dither and keeps GONE_COLOUR of its colour (infarct.ts); the share is the ghost's own ease, 1 whole to 0 gone
+      const gone = id === 'spleen' ? Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))) : 0;
+      if (id === 'spleen') s.ghost = 1 + (GONE_COLOUR - 1) * gone;
       const st = ORGAN_STYLE[id]!, og = p.organs.tones[st.og];
       const t1 = rgbOf(og[0]), t2 = rgbOf(og[1]), base = mix(t1, t2, 0.5);
       if (id === 'liver') { const cel = celLook(); setLiverTint({ rgb: rgbOf(cel.colour), a: cel.a }); }
@@ -560,15 +575,13 @@ export class OrganLayer {
         // (the strip follows the smooth normal's share: the scarred liver's bumps light it, as much as the look says)
         if (o.toon.userData.hasRim) o.toon.uniforms.rimW!.value = o.toon.uniforms.shadeK!.value;
       }
-      const vp = this.paints.get(id);
-      if (!vp) continue;
-      // what varies over the surface: the vertices carry it (an organ that has none of it shows its one colour)
-      let on = false;
-      if (id === 'spleen' && this.infarct.value > 0.004) {
-        const dead = organColour(base, { ...s, dead: 1 }, k);
-        vp.fillSpleen(c, dead, mix(organInk(rgbOf(og[2]), s, k), c, 0.1), this.infarct.value); on = true;
+      if (id === 'spleen') {
+        // the embolized spleen's wedges (infarct.ts) are per pixel: the look's pale tone and the organ's ink go in as uniforms,
+        // the amount eases with the infarct, and the dither's coverage with the removal
+        const u = o.toon.uniforms, ia = u.infA!.value as Vector4, pale = [p.organs.light[0]! / 255, p.organs.light[1]! / 255, p.organs.light[2]! / 255], line = organInk(rgbOf(og[2]), s, k);
+        ia.x = this.infarct.value; ia.y = 1 + (GONE_COVER - 1) * gone; ia.z = gonePx(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+        (u.infPale!.value as Vector3).set(pale[0], pale[1], pale[2]); (u.infLine!.value as Vector3).set(line[0], line[1], line[2]);
       }
-      o.setInkAmount(on ? 1 : 0);
     }
     return false;
   }

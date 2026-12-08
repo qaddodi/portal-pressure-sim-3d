@@ -17,10 +17,14 @@ import { RING_K, RING_X, RING_LINE_K } from '../vessels/embolized.ts';
 
 /** The quad's half side as a multiple of the ring's radius: the ring and its line, with room for the smoothing. */
 const HALF_K = 1.4;
+/** The removed spleen's mark: its id, and the most its ring's line may be (device pixels). */
+export const SPLEEN_MARK = 'spleen', SPLEEN_LINE_PX = 4;
 const f1 = (n: number): string => (Number.isInteger(n) ? `${n}.0` : String(n));
 
 export const EMBOL_FS = /* glsl */ `
 uniform float uR;
+uniform float uFill;    // 1: the ground inside the ring (a vessel's); 0: the ring is open to what lies under it (the removed spleen's, so its thinning fill shows through)
+uniform float uCapPx;   // the line's most, in device pixels (a vessel's: none; the spleen's ring is large, so its line stays a ring's line, not a band)
 uniform float uAlpha;
 uniform vec3 uRed;
 uniform vec3 uGround;
@@ -30,14 +34,14 @@ float segD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(
 void main() {
   vec2 p = vP;
   float px = max(fwidth(p.x), 1e-4);
-  float lw = max(3.0, (uR / px) * 0.16) * ${f1(RING_LINE_K)} * px;   // the line's width in units: 3 px, or 0.16 of the ring's radius when that is more
+  float lw = min(max(3.0, (uR / px) * 0.16), uCapPx) * ${f1(RING_LINE_K)} * px;   // the line's width in units: 3 px, or 0.16 of the ring's radius when that is more
   float xs = uR * ${f1(RING_X)};
   float ring = abs(length(p) - uR) - 0.5 * lw;
   float x = min(segD(p, vec2(-xs, -xs), vec2(xs, xs)), segD(p, vec2(-xs, xs), vec2(xs, -xs))) - 0.5 * lw;
   float mark = min(ring, x);
   // paint order: the ground inside the ring, then the ring and the X in the look's red
   vec3 col = uGround;
-  float a = cover(length(p) - uR, px);
+  float a = cover(length(p) - uR, px) * uFill;
   float m = cover(mark, px);
   col = mix(col, uRed, m); a = max(a, m);
   if (a * uAlpha < 0.003) discard;
@@ -58,33 +62,50 @@ export class EmbolMarks {
   readonly group = new Group();
   private marks: Mark[] = [];
   private fade = 1;
+  private look: LookId = 'light';
   constructor() {
     for (const v of NETWORK) {
       if (v.kind !== 'collateral' || v.feeder || v.pts.length < 2) continue;
-      const r = v.radius * U * RING_K;   // (2D units: the open vessel's radius times the ring's size)
-      const c = midOf(v.pts);
-      const mat = new ShaderMaterial({ name: 'embolized ring', vertexShader: EMBOL_VS, fragmentShader: EMBOL_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
-        uniforms: {
-          uC: { value: new Vector3(c[0], c[1], c[2]) }, uHalf: { value: r * HALF_K }, uR: { value: r },
-          uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
-        } });
-      const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
-      mesh.frustumCulled = false; mesh.renderOrder = ORDER.marks;
-      this.group.add(mesh);
-      mesh.raycast = () => undefined;   // (a mark is never picked: its quad is two units wide at the origin, only its shader's ring is drawn)
-      mesh.layers.set(FAINT_ONLY_LAYER);
-      this.marks.push({ id: v.id, mesh, mat, k: 0 });
+      this.add(v.id, midOf(v.pts), v.radius * U * RING_K, 1e9);   // (2D units: the open vessel's radius times the ring's size)
     }
     this.applyLook('light');
   }
+  /** One mark: its place (figure units), the ring's radius and the most its line may be, in device pixels. The one builder for a vessel's and the removed spleen's (same shader, same look). */
+  private add(id: string, c: readonly number[], r: number, capPx: number, fill = capPx > 1e8): Mark {
+    const mat = new ShaderMaterial({ name: 'embolized ring', vertexShader: EMBOL_VS, fragmentShader: EMBOL_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+      uniforms: {
+        uC: { value: new Vector3(c[0], c[1], c[2]) }, uHalf: { value: r * HALF_K }, uR: { value: r }, uCapPx: { value: capPx }, uFill: { value: fill ? 1 : 0 },
+        uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
+      } });
+    const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
+    mesh.frustumCulled = false; mesh.renderOrder = ORDER.marks;
+    this.group.add(mesh);
+    mesh.raycast = () => undefined;   // (a mark is never picked: its quad is two units wide at the origin, only its shader's ring is drawn)
+    mesh.layers.set(FAINT_ONLY_LAYER);
+    const m: Mark = { id, mesh, mat, k: 0 };
+    this.marks.push(m);
+    return m;
+  }
+  /** The removed spleen's ring and X (Mohammad, 8 Dec 2026: "when it's removed, I want the same red (X) we use on blood vessels"):
+   *  the same mark, on the organ's middle, `k` 0..1 as far as it has gone. `at` is the organ's centre and its ring's radius in
+   *  figure units; null while the organ is not built. */
+  setSpleen(at: { c: readonly number[]; r: number } | null, k: number): void {
+    let m = this.marks.find((x) => x.id === SPLEEN_MARK);
+    if (!m && at) { m = this.add(SPLEEN_MARK, at.c, at.r, SPLEEN_LINE_PX); this.applyLook(this.look); }
+    if (!m) return;
+    if (at) { (m.mat.uniforms.uC!.value as Vector3).set(at.c[0]!, at.c[1]!, at.c[2]!); m.mat.uniforms.uR!.value = at.r; m.mat.uniforms.uHalf!.value = at.r * HALF_K; }
+    m.k = k; this.sync();
+  }
   applyLook(look: LookId): void {
+    this.look = look;
     const l = LOOKS[look];
     for (const m of this.marks) { rawColor(l.danger, m.mat.uniforms.uRed!.value as Color); rawColor(l.bg, m.mat.uniforms.uGround!.value as Color); }
   }
   /** The body's dissolve (the dive, the Circuit): 1 whole. */
   setFade(f: number): void { this.fade = f; this.sync(); }
   /** How far each vessel has come to its embolized look (EmbolTracks.k). */
-  setReach(src: { k(id: string): number }): void { for (const m of this.marks) m.k = src.k(m.id); this.sync(); }
+  setReach(src: { k(id: string): number }): void { for (const m of this.marks) if (m.id !== SPLEEN_MARK) m.k = src.k(m.id);
+    this.sync(); }
   private sync(): void {
     for (const m of this.marks) {
       const a = m.k * this.fade;
