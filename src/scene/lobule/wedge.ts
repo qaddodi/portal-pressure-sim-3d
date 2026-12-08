@@ -21,8 +21,10 @@ export const EDGE_A = 0.46, NEXT_A = 0.2, HOME_A = 0.16;
 
 export interface Buf { pos: number[]; col: number[]; idx: number[] }
 const buf = (): Buf => ({ pos: [], col: [], idx: [] });
-// Where the layer lies: on the marks' plane (lobule3d.ts LZ.marks, over the hepatocytes and the vessels' tops: the 3D lobule's cells write depth up to 0.026 and its nodes to 0.040).
-// It stood at the flat plate's plane (PLATE_Z, -0.1) first, behind every depth-writing cell, so the switch drew nothing on screen (8 Dec, "wedge routes button does nothing?"; tests/wedge-routes.test.ts).
+// Where the layer lies: on the marks' plane (lobule3d.ts LZ.marks).
+// The 3D lobule's cells write depth up to 0.026 and its nodes to 0.040.
+// It stood at the flat plate's plane (PLATE_Z, -0.1) first, behind every depth-writing cell.
+// So the switch drew nothing on screen (8 Dec, "wedge routes button does nothing?"; tests/wedge-routes.test.ts).
 export const WEDGE_Z = 0.046;
 const zAt = (k: number): number => WEDGE_Z + k * 0.0004;
 const put = (b: Buf, x: number, y: number, z: number, c: readonly number[]): number => {
