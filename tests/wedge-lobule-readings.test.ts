@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadHpDeck } from '../src/decks/hp/index.ts';
+import { washOf } from '../src/ui/deck/procs-plan.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls, type Fp } from '../src/ui/deck/figure-calls.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -36,7 +37,11 @@ test('the slide asks for the Sinusoids name to stand first with its reading, and
   assert.equal(calls.readsTone, 'wedge', 'the Sinusoids name takes the callout\'s colour, so the two read together');
   for (const id of ['presin', 'wedge']) assert.deepEqual(figureCalls(figurePlan(deck.slides.find((x) => x.id === id)!), { fp }).reads, [], `${id}: unchanged`);
   const lob = await loadHpDeck('lobule');
-  for (const x of lob.slides) assert.deepEqual(figureCalls(figurePlan(x), { fp }).reads, [], `lobule/${x.id}: unchanged`);
+  // (8 Dec 2026, his word: the schistosomiasis slide of the lobule talk shows the same pair, WHVP against the sinusoidal pressure; no other lobule slide does)
+  for (const x of lob.slides) assert.deepEqual(figureCalls(figurePlan(x), { fp }).reads, x.id === 'wedge-sinusoid' ? ['sin', 'cv'] : [], `lobule/${x.id}`);
+  const ls = lob.slides.find((x) => x.id === 'wedge-sinusoid')!;
+  assert.equal(ls.cathKeep, true, 'the wedge catheter stays where the slide before left it');
+  assert.equal(washOf(ls), true, 'the sinusoids are painted yellow as on the HVPG slide');
 });
 
 test('the callout stands on a sinusoid and says the WHVP, the number of the patient card\'s tile', () => {

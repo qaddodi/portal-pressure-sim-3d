@@ -398,12 +398,15 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "wedge-sinusoid",
+   "cathKeep": true,
+   "wash": true,
    "cam": "lobule:sinusoid",
    "terms": {
     "sinusoids": "lobule:sinusoid"
    },
    "data": "tiles",
    "tiles": [
+    "whvp",
     "sin",
     "pv"
    ],
@@ -413,12 +416,24 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Measuring",
    "site": "presin",
    "title": "In schistosomiasis, sinusoids sit well below portal pressure",
-   "line": "Resistance upstream of the sinusoids holds the sinusoidal pressure to {sin} while the portal pressure is {pv}. The wedged column ends in the sinusoids, so the WHVP is normal.",
+   "line": "Resistance upstream of the sinusoids holds the sinusoidal pressure to {sin} while the portal pressure is {pv}. The wedged column ends in the sinusoids, so the WHVP, {whvp}, is normal.",
    "notes": "In schistosomiasis the eggs obstruct the portal venules in the portal tracts. The HVPG stays normal as well. Only a direct portal pressure measurement or the PPG shows the presinusoidal resistance.",
    "ask": [
     "Why is the wedged pressure normal when the portal vein pressure is high in schistosomiasis?",
     "The resistance lies upstream of the sinusoids, so the sinusoidal pressure, which the WHVP reflects, is normal."
-   ]
+   ],
+   "callout": {
+    "at": "sin",
+    "kind": "wedge",
+    "label": "WHVP {whvp}",
+    "reads": [
+     "sin",
+     "cv"
+    ],
+    "lit": [
+     "sin"
+    ]
+   }
   },
   {
    "id": "relation",

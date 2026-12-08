@@ -28,6 +28,8 @@ nums.decks = inPlayDecks(nums.decks as never) as never;
 /** The tiles whose rating is not the 2D table's (src/ui/cards/ratings.ts). */
 /** Tiles the owner asked for beyond the 2D slide's (W14, 27 Nov 2026): deck/slide -> tile keys. */
 const ADDED_TILES: Record<string, string[]> = {
+  // (8 Dec 2026: the schistosomiasis wedge slide shows the WHVP beside the sinusoids, as the HVPG talk's does)
+  'lobule/wedge-sinusoid': ['whvp'],
   'outflow/web': ['ivc'],
   // (1 Dec 2026, the freeze lifted: every number a slide's words cite is a tile on every talk; tests/numbers-shown.test.ts)
   'prehepatic/anticoag-lumen': ['pvVel'],
