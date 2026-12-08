@@ -110,6 +110,15 @@ for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/')
 // One chevron (rule css-chevron, strict: no allowance): a chevron is the family icon, never two rotated borders of a box (see borderChevronHits).
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of borderChevronHits(readFileSync(join(root, f), 'utf8'))) problems.push(`css-chevron: ${f}: ${h} (draw a chevron with the family icon: <I n="chev-down" className="chev" />, docs/approved/icons.md)`);
 
+// One row style for the Present, Patient and Histories lists (rule menu-row-one-style, strict: no allowance; Mohammad 8 Dec 2026): only the one `.um-row {` rule in app-07-floating.css sets a menu row's size, gap or family.
+for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const [i, l] of readFileSync(join(root, f), 'utf8').split('\n').entries()) {
+  if (!/^[^{]*\.um-row\b[^{]*\{/.test(l) || /\.um-sub/.test(l)) continue;
+  const one = f === 'src/ui/styles/app-07-floating.css' && l.startsWith('.um-row {');
+  const body = l.slice(l.indexOf('{'));
+  if (one) { if (!/font-size: var\(--t-lab\)/.test(body) || !/gap: var\(--sp-2\)/.test(body)) problems.push(`menu-row-one-style: ${f}:${i + 1}: the one .um-row rule must read font-size var(--t-lab) and gap var(--sp-2) (talks-menu.md pick C)`); }
+  else if (/(^|[;{\s])(font-size|font-family|gap)\s*:/.test(body)) problems.push(`menu-row-one-style: ${f}:${i + 1}: a menu row's size, gap or family is set in the one .um-row rule (app-07-floating.css), not here`);
+}
+
 // A tile's rating word is coloured by its own swapped rating (rule rating-word-own-rate, strict: no allowance; see ratingWordRateHits).
 for (const f of tracked.filter((x) => x.endsWith('.css') && x.startsWith('src/'))) for (const h of ratingWordRateHits(readFileSync(join(root, f), 'utf8'))) problems.push(`rating-word-own-rate: ${f}: ${h} (colour .pzt-r by its own [data-rate], which Tile swaps under a fade with the word: surface/use-swapped.ts)`);
 
