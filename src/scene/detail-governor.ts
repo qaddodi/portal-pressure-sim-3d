@@ -14,7 +14,8 @@
 export const SLOW_MS = 25;
 /** Under this a frame is calm (a steady 60 per second with room to spare). */
 export const CALM_MS = 18;
-export const GAP_MS = 120;
+/** (150: two slots of the phone's 15 a second ambient pace, 133 ms, are still judged: a struggling idle phone is not read as a pause) */
+export const GAP_MS = 150;
 /** Frames in a judging window, and how many of them decide: half slow takes a notch down; all of them calm (after the hold) gives one back. */
 export const WINDOW = 24;
 export const MAX_DROP = 2;
