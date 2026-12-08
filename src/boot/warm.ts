@@ -34,6 +34,7 @@ const afterCover = (): Promise<void> => new Promise((ok) => { const wait = (): v
 export const RUNGS: readonly Rung[] = [
   ...MODULE_ORDER.map((id): Rung => ({ id: `module:${id}`, run: () => need(id) })),   // (need(): shared with the tabs, so a tap during the rung waits on the same load)
   { id: 'module:stent', run: () => loadStentPanel() },   // (the TIPS, DIPS and custom shunt cards' editor: a chunk of its own, 25 Nov)
+  { id: 'module:lumen-figure', run: () => import('../ui/action/panels.ts').then((m) => m.loadLumenFigure()) },   // (the vessel cards' cross-section under the Thrombus slider: a chunk of its own)
   { id: 'module:talk-ui', run: () => loadDeckUi() },   // (a talk's own UI: cards, wallet, presenter pill; a chunk of its own, 24 Nov)
   { id: 'module:talk', run: () => loadToolCard() },   // (a talk's charts)
   { id: 'module:keep', run: () => keepPart.load() },   // (the session a patient switch or Restart keeps for its Undo: patients/keep.ts)

@@ -18,6 +18,8 @@ function verbSnap(card: Card, v: Verb, env: Env): VerbSnap {
     case 'slider': { const x = v.get(env.p); return { show, num: x, text: v.format(x) }; }
     case 'toggle': return { show, on: v.get(env.p) };
     case 'seg': return { show, pick: v.get(env.p) };
+    // (the cross-section prints the vessel's stenosis and thrombus: the card draws again when either changes, to the hundredth the sliders print)
+    case 'figure': { const id = card.edge ?? '', st = env.p?.stenosis?.[id] || 0, th = env.p?.thrombus?.[id] || 0; return { show, text: `${Math.round(st * 100)}|${Math.round(th * 100)}` }; }
     case 'button': return { show, note: v.note ? v.note(env) : null };
     default: return { show };
   }

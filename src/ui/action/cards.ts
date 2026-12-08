@@ -48,6 +48,9 @@ export type Verb = Base & (
   | { type: 'button'; run(act: Act): void; danger?: boolean; quiet?: boolean; note?(env: Env): string | null }
   | { type: 'link'; run(act: Act): void }
   | { type: 'panel'; stent: string; run?(act: Act): void }
+  // The vessel's cross-section (the slide instrument's own picture, charts/lumen) under its Thrombus slider, from the stenosis and thrombus the sliders write.
+  // Always drawn, at its final height, so the card never changes size.
+  | { type: 'figure'; figure: 'lumen' }
 );
 export interface Card {
   key: string; sel: Sel; kicker: string; title: string; why: string | null; edge?: string; noValue?: boolean; noDetails?: boolean;
@@ -126,6 +129,7 @@ const fibrosisVerb = (z: 'pre' | 'sin' | 'post'): Verb => ({ type: 'slider', id:
 const FIB = { pre: fibrosisVerb('pre'), sin: fibrosisVerb('sin'), post: fibrosisVerb('post') };
 
 // ── a vessel ──
+const LUMEN_FIGURE: Verb = { type: 'figure', id: 'lumen-figure', figure: 'lumen' };
 function edgeCard(e: Edge): Card {
   const id = e.id, k = EI[id]!, verbs: Verb[] = [], doppler = dopplerOn(id);
   const isColl = e.kind === 'collateral', isShunt = e.kind === 'shunt', isArt = e.kind === 'artery' || e.kind === 'arteriole';
@@ -147,7 +151,7 @@ function edgeCard(e: Edge): Card {
     kicker = 'Artery';
     // The hepatic artery and its two branches are full vessels, as the veins are: narrow it, clot it, stent it open, read its Doppler.
     if (HEP_ART.has(id)) {
-      verbs.push(narrow, clot);
+      verbs.push(narrow, clot, LUMEN_FIGURE);
       verbs.push({ type: 'button', id: 'stent', label: 'Stent open', short: 'Stent', icon: 'stent', showIf: ({ p }) => (p.stenosis[id] || 0) > 0 || (p.thrombus[id] || 0) > 0,
         run: (a) => a.update((p) => { delete p.stenosis[id]; delete p.thrombus[id]; return p; }, { label: `${e.label}: stented open` }) });
       verbs.push(doppler);
@@ -192,7 +196,7 @@ function edgeCard(e: Edge): Card {
   } else {
     kicker = portalSide ? 'Vein · portal system' : 'Vein · systemic';
     if (HEP_VEIN[id]) kicker = 'Hepatic vein';
-    verbs.push(narrow, clot, doppler, shunt);
+    verbs.push(narrow, clot, LUMEN_FIGURE, doppler, shunt);
     if (id === 'SV_CONF' || id === 'SV_MID' || id === 'V_SPL') verbs.push({ type: 'link', label: 'Spleen', icon: 'spleen', run: (a) => a.select({ type: 'organ', id: 'spleen' }) });
   }
   // The TIPS and the DIPS open their own test, beside Doppler: Tests › IR › TIPS on this stent (a quiet word).

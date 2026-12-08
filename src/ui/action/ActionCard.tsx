@@ -20,7 +20,7 @@ import { useSelection } from './selection.ts';
 import { cardFor, type Card, type Verb } from './cards.ts';
 import type { Snap, VerbSnap } from './snap.ts';
 import { appAct } from './act.ts';
-import { panelFor, headFor } from './panels.ts';
+import { panelFor, headFor, useLumenFigure } from './panels.ts';
 import { useStentPanelReady } from './stent/stent-load.ts';
 import { currentParams, updateParams } from './params.ts';
 import { useSnap } from './use-snap.ts';
@@ -65,6 +65,12 @@ function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>
   );
 }
 
+/** The cross-section's place under the Thrombus slider: its height is reserved by CSS, and the card is let in only once the figure's code is in (ActionCard), so nothing here pops or grows. */
+function LumenSlot({ vessel }: { vessel: string }) {
+  const View = useLumenFigure(true);
+  return <div className="ac-fig"><div className="ac-fig-in">{View ? <View vessel={vessel} /> : null}</div></div>;
+}
+
 function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: VerbSnap; index: number; setRef: (i: number, el: HTMLInputElement | null) => void }) {
   switch (v.type) {
     case 'read': case 'stat':
@@ -94,6 +100,7 @@ function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: Ver
         </div>
       );
     case 'panel': { const View = panelFor(v.id ?? 'stent'); return View ? <div className="ac-panel"><View id={card.edge ?? ''} /></div> : null; }
+    case 'figure': return <LumenSlot vessel={card.edge ?? ''} />;
     case 'button': case 'link':
       return (
         <button type="button" className={`ac-btn${v.type === 'button' && v.danger ? ' danger' : ''}${v.type === 'button' && v.quiet ? ' quiet' : ''}`} aria-label={v.label ?? undefined} title={vs.note || v.label || undefined}
@@ -192,7 +199,8 @@ export function ActionCard() {
   const cardAll = useMemo(() => cardFor(sel), [sel]);
   // (a card with the stent editor waits for the editor's chunk, so it lands at its final size: stent/stent-load.ts)
   const stentIn = useStentPanelReady(!!cardAll?.verbs.some((v) => v.type === 'panel'));
-  const card = cardAll && !stentIn && cardAll.verbs.some((v) => v.type === 'panel') ? null : cardAll;
+  const figIn = !!useLumenFigure(!!cardAll?.verbs.some((v) => v.type === 'figure'));   // (likewise a card with the cross-section waits for its chunk)
+  const card = cardAll && ((!stentIn && cardAll.verbs.some((v) => v.type === 'panel')) || (!figIn && cardAll.verbs.some((v) => v.type === 'figure'))) ? null : cardAll;
   const [held, setHeld] = useState<Card | null>(null);   // the card on show, kept while it fades out
   const [fonts, setFonts] = useState(() => typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded');
   const ref = useRef<HTMLElement>(null);
