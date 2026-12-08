@@ -63,12 +63,19 @@ const DECK_DATA: CopiedDeck = {
    "id": "lobule",
    "preset": "healthy",
    "cam": "lobule:triad",
+   "layers": [
+    "zones",
+    "zonemarks"
+   ],
    "beats": [
     {
      "cam": "lobule:sinusoid"
     },
     {
      "cam": "lobule:central"
+    },
+    {
+     "cam": "lobule:fit"
     }
    ],
    "terms": {

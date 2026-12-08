@@ -92,9 +92,9 @@ test('every layer a slide names is one the lobule has; zones and the trichrome s
   const named = new Set(asking.flatMap((r) => askOf(r.slide).layers));
   assert.ok(named.has('zones') && named.has('lymph'));
   for (const k of named) assert.ok((LAYER_KEYS as readonly string[]).includes(k), k);
-  assert.deepEqual(layersWant(viewer, { layers: ['zones'] }), { lymph: true, zones: true, bile: false, trichrome: false, reticulin: false, hne: false });
-  assert.deepEqual(layersWant({ lymph: false, zones: true, bile: true, trichrome: true, reticulin: false, hne: false }, {}), { lymph: false, zones: false, bile: true, trichrome: false, reticulin: false, hne: false });
-  assert.deepEqual(layersWant({ ...viewer, lymph: false }, { layers: ['lymph'] }), { lymph: true, zones: false, bile: false, trichrome: false, reticulin: false, hne: false });
+  assert.deepEqual(layersWant(viewer, { layers: ['zones'] }), { lymph: true, zones: true, bile: false, trichrome: false, reticulin: false, hne: false, zonemarks: false });
+  assert.deepEqual(layersWant({ lymph: false, zones: true, bile: true, trichrome: true, reticulin: false, hne: false }, {}), { lymph: false, zones: false, bile: true, trichrome: false, reticulin: false, hne: false, zonemarks: false });
+  assert.deepEqual(layersWant({ ...viewer, lymph: false }, { layers: ['lymph'] }), { lymph: true, zones: false, bile: false, trichrome: false, reticulin: false, hne: false, zonemarks: false });
 });
 
 test('a wash slide is in the lobule or the sinusoid (where the wash is drawn)', () => {

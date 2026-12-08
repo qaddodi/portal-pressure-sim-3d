@@ -33,6 +33,8 @@ import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
 import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
+import { zoneMarkPlan, zoneMarksShown } from './zone-marks.ts';
+import { ZoneMarksDom } from './zone-marks-dom.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string
@@ -53,6 +55,7 @@ export function LobuleCaptions() {
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, w3: [number, number, number] = [0, 0, 0];
     let placed = new Map<string, Placement>(), metas = new Map<string, CapMeta>();
+    const zoneMarks = new ZoneMarksDom(root);
     const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
     let alpha = 0, last = -1, hold: { release(): void } | null = null;
 
@@ -121,8 +124,9 @@ export function LobuleCaptions() {
       const vw = view(), bl = blockers(), fig = useFigure.getState();
       const ROOM = 64;   // (a tract takes the names only with room round it for them: the venule at least this far inside the view)
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
+      const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
       const built = buildLobuleCaptions({
-        proj, vp, measure, net: cel.lobule.net, layers: { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null }, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
+        proj, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
         unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads),
       });
       yield;
@@ -205,7 +209,7 @@ export function LobuleCaptions() {
     const layoutSig = (): string => {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
-      return [vp.w, vp.h, L.zones, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
+      return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
         readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
@@ -226,9 +230,18 @@ export function LobuleCaptions() {
       });
       if (g.solved) { if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] re-placed:', gate.gate.why, gate.gate.whySig); } else if (g.alpha > 0) refreshReadings();
       alpha = g.alpha;
+      // (the zone marks, a slide's numbers 1 2 3 with arrows between: stood on the picture each frame,
+      //  shown only while all three are in the room and clear of every card, faded with the captions)
+      let zmPlan: ReturnType<typeof zoneMarkPlan> | null = null, zmGoal = 0;
+      if (on && cel.lobule.currentLayers.zonemarks) {
+        const { vp } = useUi.getState();
+        zmPlan = zoneMarkPlan(proj, fontPx(LS.NAME.size, vp) * 1.75 * 0.6);
+        zmGoal = zoneMarksShown(zmPlan, view(), blockers()) ? g.alpha : 0;
+      }
+      zoneMarks.paint(dt, zmPlan, zmGoal);
       // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
       paintFrame(g.draws, els, ghosts);
-      const busy = g.busy;
+      const busy = g.busy || zoneMarks.busy;
       if (busy && !hold) hold = clock.hold('lobule-captions');
       else if (!busy && hold) { hold.release(); hold = null; }
     };
@@ -246,7 +259,7 @@ export function LobuleCaptions() {
     void document.fonts?.ready.then(refont);
     return () => {
       off(); offShell(); offUi(); offUi2(); offFoot(); offClaims(); offChrome(); offReads(); lobuleLines.set([]);
-      hold?.release(); ghosts.clear(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
+      hold?.release(); ghosts.clear(); zoneMarks.dispose(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
   }, []);
 
   return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;

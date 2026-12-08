@@ -35,7 +35,7 @@ export interface CapCtx {
   measure: Measure;
   net: Pick<LobuleNet, 'triads' | 'courses' | 'corners'>;
   /** stain: a stain is on (H&E, the Trichrome or the Reticulin): the triad's walls are drawn by tissue and the names clear them (stationR) */
-  layers: { zones: boolean; lymph: boolean; stain?: boolean };
+  layers: { zones: boolean; lymph: boolean; stain?: boolean; /** the zones are told by the numbers 1 2 3 and their arrows (zone-marks.ts), not by names */ zonemarks?: boolean };
   /** the oxygen lens is on: each zone's name carries the saturation its colour is read from (Lobule 3, capture 52ef8e63: a slide that teaches a gradient printed no number) */
   oxygen?: boolean;
   /** the slide names these station keys (they stand first) */
@@ -158,7 +158,7 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
   const rOf = (k: CapKey) => Math.max(2, stationR(k, !!ctx.layers.stain) * pxR);
 
   // ── the zone names: on the radius to the flat bottom edge, at 0.83, 0.51 and 0.20 of the apothem ──
-  if (ctx.layers.zones) {
+  if (ctx.layers.zones && !ctx.layers.zonemarks) {
     ZONE_WORDS.forEach(([t, d], i) => {
       const [ax, ay] = ctx.proj(0, APOTHEM * ZONE_Q[i]!);
       const full = `${t} ${d}`, bf = boxSize([{ ...nameRun(full), size: 10.5, weight: 600 }], vp, measure), bs = boxSize([{ ...nameRun(t), size: 10.5, weight: 600 }], vp, measure);
@@ -203,7 +203,14 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
     // (a sinusoid the slide shows its reading for stands on the framed tract's side, where the slide's own callout is kept off it (callout-spot.ts):
     //  the tract the tract names are about is the lowest one in view, and when the framed tract is at the screen's edge (a phone's zoomed shot)
     //  that is another one, whose sinusoid is off the screen: the name was left out, wedge slide on an iPhone, 25 Nov)
-    const w = WORDS[k], at = stationAt(ctx.net, k === 'sin' && ctx.must?.has('sin') ? framedTriad(ctx.net.triads) : tri, k), [ax, ay] = ctx.proj(at[0], at[1]);
+    // (the sinusoid stands on the tract the names stand with; where that sinusoid is off the view or under a card it stands on the framed tract's instead.
+    //  The sinusoid shot frames the framed tract's sinusoid, but the names' tract is the lowest one with all four names in view; none is whole there,
+    //  so it fell to the lowest tract overall, whose sinusoid is off the screen, and Lobule 2's sinusoid beat named nothing, 8 Dec)
+    const framed = framedTriad(ctx.net.triads);
+    const sinTri = k === 'sin' && ctx.must?.has('sin') ? framed : tri;
+    let at = stationAt(ctx.net, sinTri, k);
+    if (k === 'sin' && sinTri !== framed && ctx.inView) { const [qx, qy] = ctx.proj(at[0], at[1]); if (!ctx.inView(qx, qy)) at = stationAt(ctx.net, framed, k); }
+    const w = WORDS[k], [ax, ay] = ctx.proj(at[0], at[1]);
     const ml = ctx.lens ?? 'pressure';
     const reads = READ[k] !== null, must = !!ctx.must?.has(k), pressureSample = (ctx.pUnit ?? ctx.unit)
       ? (ml === 'oxygen' ? OXY_SAMPLE : ml === 'velocity' ? `${MICRO_WIDEST[ml]}${MICRO_UNIT[ml]}` : `${MICRO_WIDEST[ml]} ${MICRO_UNIT[ml]}`)

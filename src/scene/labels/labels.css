@@ -206,7 +206,7 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
    left of its box (its words cut by the screen's edge, "PORTAL BLOOD" and the percent unreadable) and a card's height above it (over the LIVER name and the stent's tag; Encephalopathy capture 572259fd, slides 2, 3.2, 10.2) */
 /* a step's number is words (Mohammad, 23 Nov, option 4 of the step-disc mocks): a bold numeral in the text colour with the names' halo, no face, no glass. 1.75 x the names' size (21 px at 12), centred
    in the box the old round face had, so it stands where it stood; the leader and its dot are unchanged. docs/approved/step-markers.md */
-.cl[data-fig="step"] .cl-k { color: var(--text); font-size: calc(var(--lb-f-name) * 1.75); font-weight: 700; letter-spacing: 0; -webkit-text-stroke: calc(var(--lb-halo-w, 3px) * 1.6) var(--lb-halo, var(--cl-surface, #000)); paint-order: stroke fill; stroke-linejoin: round; }
+.cl[data-fig="step"] .cl-k, .zm-n { color: var(--text); font-size: calc(var(--lb-f-name) * 1.75); font-weight: 700; letter-spacing: 0; -webkit-text-stroke: calc(var(--lb-halo-w, 3px) * 1.6) var(--lb-halo, var(--cl-surface, #000)); paint-order: stroke fill; stroke-linejoin: round; }
 .cl-cal { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .cl-cal[data-on] { visibility: visible; }
 .cl-cal-line { position: absolute; left: 0; top: 0; width: 1px; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: var(--text); will-change: transform; }
@@ -270,3 +270,13 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .cl-lead[data-tone] .cl-lead-dot { background: var(--lc); }
 .cl-lead[data-tone] .cl-lead-dot { filter: drop-shadow(0 0 1.5px var(--lb-halo, var(--cl-surface, #000))); }
 }
+
+/* ── the Lobule's zone marks (lobule/zone-marks.ts, zone-marks-dom.ts): the numbers 1 2 3 as the step numbers are (bold, the text colour, the names' halo, docs/approved/step-markers.md) and an arrow from each to
+   the next in the labels' line: the ink over the halo, the head outlined as the narrowed vessel's arrowheads are. Moved by transform, faded by opacity; the shaft is drawn by scaleX. ── */
+.zm-n, .zm-s, .zm-h { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+.zm-n[data-on], .zm-s[data-on], .zm-h[data-on] { visibility: visible; }
+.zm-n { font-family: var(--ui); line-height: 1; }
+.zm-s { width: 1px; height: 4.6px; top: -2.3px; transform-origin: 0 50%; background: linear-gradient(to bottom, var(--lb-halo, transparent) 0 0.6px, var(--text) 0.6px 4px, var(--lb-halo, transparent) 4px); }
+.zm-h { width: 0; height: 0; transform-origin: 0 0; }
+.zm-h svg { position: absolute; overflow: visible; display: block; }
+.zm-h path { fill: var(--text); stroke: var(--lb-halo, #000); stroke-width: var(--lb-halo-w, 3px); paint-order: stroke fill; stroke-linejoin: round; }

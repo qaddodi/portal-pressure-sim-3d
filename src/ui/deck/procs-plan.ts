@@ -52,16 +52,17 @@ export const layersOf = (s: { layers?: unknown } | CopiedSlide): string[] => (Ar
 /** The wedge's wash: only a slide that says `wash` and has no visual over the figure. */
 export const washOf = (s: { wash?: unknown; visual?: unknown }): boolean => !!s.wash && !s.visual;
 
-export type LayerKey = 'lymph' | 'zones' | 'bile' | 'trichrome' | 'reticulin' | 'hne';
-export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'bile', 'trichrome', 'reticulin', 'hne'];
+export type LayerKey = 'lymph' | 'zones' | 'zonemarks' | 'bile' | 'trichrome' | 'reticulin' | 'hne';
+export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'zonemarks', 'bile', 'trichrome', 'reticulin', 'hne'];
 
 /** The layers a slide owns outright: off unless the slide names them, whatever the viewer has on.
  *  (The trichrome stain: Mohammad, 30 Nov, "make sure the slides know when to turn on and off trichrome"; the reticulin stain and H&E the same, 1 Dec.) */
-export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'trichrome', 'reticulin', 'hne'];
+export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'zonemarks', 'trichrome', 'reticulin', 'hne'];
 
 /** The lobule's layers on a slide (2D slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
-export function layersWant(viewer: Record<LayerKey, boolean>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
-  const want = { ...viewer };
+export function layersWant(viewer: Omit<Record<LayerKey, boolean>, 'zonemarks'>, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
+  // (the zone marks, the numbers 1 2 3 with their arrows, belong to a slide alone: the viewer has no switch for them)
+  const want: Record<LayerKey, boolean> = { ...viewer, zonemarks: false };
   for (const k of SLIDE_OWNED_LAYERS) want[k] = false;
   for (const k of layersOf(s)) if ((LAYER_KEYS as readonly string[]).includes(k)) want[k as LayerKey] = true;
   return want;
