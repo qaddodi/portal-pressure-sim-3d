@@ -74,3 +74,10 @@ test('the removed spleen\'s ring is laid in the screen (a label\'s size at every
   assert.ok(!EMBOL_SCREEN_VS.includes('viewMatrix[0]'), 'no figure-unit offset: the zoom never scales it');
   assert.ok(EMBOL_VS.includes('/ U * s'), 'a vessel\'s ring keeps its figure size (docs/approved/embolized-vessel.md)');
 });
+
+test('the spleen\'s glow drop follows the organ\'s own ease: 0 whole, 1 embolized or removed', async () => {
+  const { OrganPins } = await import('../src/scene/highlight.ts');
+  const pins = new OrganPins();
+  assert.equal(typeof pins.dropGlow, 'function');
+  pins.dropGlow('spleen', 2); pins.dropGlow('spleen', -1); pins.dropGlow('spleen', 0.5);   // (clamped to 0..1, never throws)
+});

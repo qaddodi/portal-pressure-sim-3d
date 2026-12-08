@@ -487,6 +487,9 @@ export class OrganLayer {
 
   /** How far the spleen has gone (0 whole, 1 removed): its ghost's own ease, the one number the dither and the ring and X both read. */
   get spleenGone(): number { return Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))); }
+  /** How far the spleen is changed by a procedure (0 whole, 1 embolized or removed): the larger of the infarct's and the removal's
+   *  own eases. The pinned-organ glow leaves by it (highlight.ts OrganPins.dropGlow). */
+  get spleenAltered(): number { return Math.max(this.infarct.value, this.spleenGone); }
   /** Where the removed spleen's ring and X stand: the organ's middle (in the organ group's parent); null until the spleen is built.
    *  The mark's size is a label's (EmbolMarks.setSpleen), not the organ's. */
   spleenMark(): { c: number[] } | null {

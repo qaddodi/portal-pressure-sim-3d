@@ -292,6 +292,10 @@ export class OrganPins {
   setNormalOutline(on: boolean): void { this.normal = on; }
 
   private masks = new Map<string, Mesh>();
+  /** The share of an organ's glow taken away (0 whole, 1 none), by the organ's own ease: a spleen that is embolized or removed
+   *  wears no glow, only its outline (Mohammad, 8 Dec 2026, docs/approved/embolized-spleen.md). */
+  private glowDrop = new Map<string, number>();
+  dropGlow(id: string, k: number): void { this.glowDrop.set(id, Math.min(1, Math.max(0, k))); }
   /** Whether any organ's glow shows now (scene.ts runs the organ glow's mask and blur only then). */
   glowing = false;
   /** The strongest lit organ's eased weight (0..1): the lay quad is drawn by it (scene.ts), so it leaves the draw list only once every mask has eased out. */
@@ -329,7 +333,7 @@ export class OrganPins {
         o.ink.uniforms.hiOn.value = v; o.ink.uniforms.hiDir.value = 0; o.ink.uniforms.hiOffset.value = 0;
         moving = true;
       }
-      this.glowOf(id, o, this.on.get(id) ?? 0);
+      this.glowOf(id, o, (this.on.get(id) ?? 0) * (1 - (this.glowDrop.get(id) ?? 0)));
     }
     let glowing = false, order = Infinity, amt = 0;
     for (const m of this.masks.values()) if (m.visible) { glowing = true; order = Math.min(order, m.userData.order as number); amt = Math.max(amt, (m.material as ShaderMaterial).uniforms.amt!.value as number); }

@@ -60,7 +60,10 @@ export const framePart = scenePart<CelScene>()({
         this.highlight.setGlowShown(glowGate(this.circuit.t));   // (it eases away over the change's first 15 %, never snaps at the switch)
         return circMoving;
       } },
-      { id: 'highlight', step: ({ dt }) => anyMoving(this.highlight.step(dt), this.pins.step(dt, this.disease.organs.byId)) },
+      { id: 'highlight', step: ({ dt }) => {
+        this.pins.dropGlow('spleen', this.disease.organs.spleenAltered);
+        return anyMoving(this.highlight.step(dt), this.pins.step(dt, this.disease.organs.byId));
+      } },
       { id: 'flow', step: (c) => {
         const { now, dt } = c;
         this.blood.shared.projY.value = this.rig.camera.projectionMatrix.elements[5]!;
