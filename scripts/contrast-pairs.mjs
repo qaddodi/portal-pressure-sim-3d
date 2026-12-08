@@ -12,7 +12,7 @@ export const GROUNDS = ['surface', 'surface-2', 'surface-3', 'bg'];
 export const NEED = 4.5;
 export const BASELINE = 'tests/contrast-baseline.json';
 /** Inks that are never words on a ground: each paints a word on its own fill, which is the ground it is judged on (the button, the badge, the toggle's knob), so a card or the page under it is not. */
-export const ON_A_FILL = { 'on-accent': 'words on an accent-filled button', 'on-danger': 'words on a danger-filled button', 'on-caution': 'words on a caution fill', white: 'words on a coloured fill or the figure', surface: 'words cut out of a filled badge', 'stage-bg': 'words cut out of a filled tag' };
+export const ON_A_FILL = { 'on-accent': 'words on an accent-filled button', 'on-danger': 'words on a danger-filled button', 'on-caution': 'words on a caution fill', 'on-straw': 'words on the straw fills of the kidney Sodium bar (tests/kidney-bar-contrast.test.ts)', white: 'words on a coloured fill or the figure', surface: 'words cut out of a filled badge', 'stage-bg': 'words cut out of a filled tag' };
 const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The custom properties every `color:` declaration reads first (`color: var(--x)` or `var(--x, …)`), from stylesheet texts. */

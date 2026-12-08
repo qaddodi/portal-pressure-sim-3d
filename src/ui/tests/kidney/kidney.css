@@ -55,11 +55,16 @@
 .kd-na-cap b { margin-left: var(--sp-1); font-weight: 600; font-size: var(--kd-lab); color: var(--text); }
 .kd-na-cap small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
 .kd-na-bar { position: relative; height: 46px; margin-top: var(--sp-1); overflow: hidden; border-radius: var(--r-control); 
-  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--caution) 55%, transparent) 0 1.4px, transparent 1.4px 6px), color-mix(in srgb, var(--caution) 12%, var(--surface)); }
+  /* the parts' fills and their words, each pair read by tests/kidney-bar-contrast.test.ts in every look (Mohammad, 8 Dec 2026: "the text isn't visible against the yellow bar"): the
+     straw fills stay light in every look, so their words are --on-straw, dark in every look; the retained part is the bar's own ground */
+  --na-other: var(--border); --na-own: color-mix(in srgb, var(--caution) 55%, var(--ascites)); --na-diu: color-mix(in srgb, var(--ascites) 70%, var(--surface));
+  --na-kept: color-mix(in srgb, var(--caution) 12%, var(--surface));
+  --na-other-ink: var(--text); --na-own-ink: var(--on-straw); --na-diu-ink: var(--on-straw); --na-kept-ink: var(--caution-ink);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--caution) 55%, transparent) 0 1.4px, transparent 1.4px 6px), var(--na-kept); }
 .kd-na-fill { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
-.kd-na-fill[data-p="other"] { background: var(--border); }
-.kd-na-fill[data-p="own"] { background: color-mix(in srgb, var(--caution) 55%, var(--ascites)); }
-.kd-na-fill[data-p="diu"] { background: color-mix(in srgb, var(--ascites) 70%, var(--surface)); }
+.kd-na-fill[data-p="other"] { background: var(--na-other); }
+.kd-na-fill[data-p="own"] { background: var(--na-own); }
+.kd-na-fill[data-p="diu"] { background: var(--na-diu); }
 .kd-na-at { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-na-cut { border-left: 1.5px solid var(--surface); opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-na-cut[data-on] { opacity: 1; }
@@ -67,10 +72,11 @@
 .kd-na-in { display: grid; align-items: center; padding-left: var(--sp-2); }
 .kd-na-in > * { grid-area: 1 / 1; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .kd-na-in[data-fit="two"] > .kd-na-in-two, .kd-na-in[data-fit="num"] > .kd-na-in-num { opacity: 1; }
-.kd-na-in-two { display: flex; flex-direction: column; font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text); }
-.kd-na-in b { font: 600 var(--kd-lab)/1.2 var(--ui); color: var(--text); }
+.kd-na-in-two { display: flex; flex-direction: column; font: 500 var(--kd-cap)/1.2 var(--ui); }
+.kd-na-in b { font: 600 var(--kd-lab)/1.2 var(--ui); }
+.kd-na-in[data-p="other"] { color: var(--na-other-ink); } .kd-na-in[data-p="own"] { color: var(--na-own-ink); }
+.kd-na-in[data-p="diu"] { color: var(--na-diu-ink); } .kd-na-in[data-p="kept"] { color: var(--na-kept-ink); }
 .kd-na-in-num { padding-left: var(--sp-1); }
-.kd-na-in[data-p="kept"] .kd-na-in-two, .kd-na-in[data-p="kept"] b { color: var(--caution-ink); }
 .kd-na-names { position: relative; height: 18px; }
 .kd-na-name { padding-top: var(--sp-1); font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; opacity: 0;
   transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }

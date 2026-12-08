@@ -432,6 +432,7 @@
   --shadow-3: var(--shadow-dialog);
   --on-accent: #FFFFFF;
   --on-status: #FFFFFF;
+  --on-straw: #1B1710;
   --bile-duct: #7C8040;
   --lv-sep: #FFF4E6;
   --lv-nod: #C9955C;
@@ -518,6 +519,7 @@
   --vg-lift: 0%;
   --on-accent: #15140F;
   --on-status: #15140F;
+  --on-straw: #15140F;
   --shadow-menu: calc(6px * var(--light-slant)) 6px 20px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.2));
   --shadow-dialog: calc(24px * var(--light-slant)) 24px 60px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.6));
   --glass: rgba(30, 29, 27, .95);

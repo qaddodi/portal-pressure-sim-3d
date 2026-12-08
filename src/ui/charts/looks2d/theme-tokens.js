@@ -188,6 +188,8 @@ export const TOKENS = {
     'shadow-3': 'var(--shadow-dialog)',
     // ink on filled controls and badges
     'on-accent': '#FFFFFF', 'on-status': '#FFFFFF',
+    // ink on the straw fills (the kidney card's Sodium bar: the kidney's and the diuretic's parts stay light straw in every look, so their words are dark in every look; 8 Dec 2026)
+    'on-straw': '#1B1710',
     // pathology and devices on the plate
     'bile-duct': '#7C8040',
     // lobule and sinusoid figures: septa, nodules, acinar zones (1 oxygen-rich to 3), and the cells' labels
@@ -318,7 +320,7 @@ export const TOKENS = {
     from: 'light',
     'bg': '#1A1917', 'stage-bg': '#1A1917', 'surface': '#242321', 'surface-2': '#2B2A27', 'surface-3': '#333130',
     'vg-keep': '62%', 'vg-tint': '#000000', 'vg-lift': '0%',
-    'on-accent': '#15140F', 'on-status': '#15140F',
+    'on-accent': '#15140F', 'on-status': '#15140F', 'on-straw': '#15140F',
     'shadow-menu': 'calc(6px * var(--light-slant)) 6px 20px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.2))', 'shadow-dialog': 'calc(24px * var(--light-slant)) 24px 60px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.6))',
     'glass': 'rgba(30, 29, 27, .95)', 'frost': 'rgba(30, 29, 27, .42)', 'scrim': 'rgba(6, 5, 4, .6)',
     'hairline': 'rgba(255, 244, 228, .09)', 'border': '#35332F', 'border-strong': '#4B4843',
