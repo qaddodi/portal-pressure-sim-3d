@@ -13,7 +13,7 @@ interface Case { name: string; preset: string; edit: Record<string, unknown> | n
 const fx = JSON.parse(readFileSync('tests/fixtures/changes-2d.json', 'utf8')) as { cases: Case[] };
 const paramsOf = (c: Case) => { const base = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === c.preset)!.apply(defaultParams()); return c.edit ? deepMerge(base, c.edit) : base; };
 
-type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number };
+type Engine = { fibrosis: { R: { post: number } }; diuretics?: boolean; cirrhosis?: number; albumin?: number };
 type Expect = Pick<Case, 'changes' | 'count'>;
 /** 2D's own word for diuretics and where its list puts them (after the procedures and the patient's numbers, before anticoagulation and the collateral notes). */
 const DIURETICS = fx.cases.find((c) => c.name === 'edit:diuretics_anticoag')!.changes.find((x) => x.key === 'diuretics')!;
@@ -46,6 +46,14 @@ const SCAR: Move = {
   departs: (c, p) => c.changes.some((x) => x.key === 'cirrhosis' && x.label !== scarLabel(p)),
   expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'cirrhosis' ? { ...x, label: scarLabel(p) } : x) }),
 };
+// The engine re-anchors a preset's albumin too (cirr-decomp 2.3 to 2.5 g/dL on 7 Dec 2026, engine 981217e: the level the patient is given is the level they settle at,
+// Mohammad's pick). Read from the engine's preset, worded as 2D words it.
+const albLabel = (p: Engine) => `Albumin ${(p.albumin ?? 0).toFixed(1)} g/dL`;
+const ALBUMIN: Move = {
+  why: 'albumin re-anchored by the engine',
+  departs: (c, p) => c.changes.some((x) => x.key === 'albumin' && x.label !== albLabel(p)),
+  expect: (c, p) => ({ count: c.count, changes: c.changes.map((x) => x.key === 'albumin' ? { ...x, label: albLabel(p) } : x) }),
+};
 // Every preset past diagnosis is treated (engine #25: Budd-Chiari and the IVC web, Baveno VIII 8.31 to 8.35; #26: the cardiac presets, owner's ruling 6 Dec), so the engine puts
 // presets on diuretics that 2D left untreated. Which ones is read from the engine's own presets, never listed here: a preset the engine runs on diuretics and
 // 2D answered without them gains 2D's own Diuretics entry. The other way (2D treated, the engine not) is not a move and still fails.
@@ -60,7 +68,8 @@ const expected = (c: Case): Expect => {
   const moved = MOVED[c.preset];
   if (moved) assert.ok(moved.departs(c, p), `${c.name}: the engine's preset no longer departs from 2D's (${moved.why}); take its MOVED entry out`);
   const byHand = moved ? moved.expect(c, p) : c;
-  const handMoved = SCAR.departs({ ...c, ...byHand }, p) ? SCAR.expect({ ...c, ...byHand }, p) : byHand;
+  const scarMoved = SCAR.departs({ ...c, ...byHand }, p) ? SCAR.expect({ ...c, ...byHand }, p) : byHand;
+  const handMoved = ALBUMIN.departs({ ...c, ...scarMoved }, p) ? ALBUMIN.expect({ ...c, ...scarMoved }, p) : scarMoved;
   return ON_THERAPY.departs(c, p) ? ON_THERAPY.expect({ ...c, ...handMoved }, p) : handMoved;
 };
 

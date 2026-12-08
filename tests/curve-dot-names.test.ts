@@ -35,8 +35,8 @@ const KEY_STILL: Record<string, number[]> = {
   //  light look, so it carries numbers and a key there (Mohammad's 4 Dec pick); cause-treated names its dots at 300 again and is off it. Thirteen widths.)
   'ten-years/relation': [300, 350, 370],
   'recompensation/relation': [300, 350, 370],
-  'next-bleed/relation': [300, 350, 370, 532, 790],
-  'outflow/relation': [300],
+  // (8 Dec, engine edd57d9, carvedilol and the renal arteries: next-bleed names its dots at 790 again and is off the list there, and outflow names its own at 300 and is off it altogether.)
+  'next-bleed/relation': [300, 350, 370, 532],
 };
 const segDist = (g: readonly number[], x: number, y: number) => {
   const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;

@@ -241,7 +241,7 @@ export const COURSES: readonly Course[] = [
     // starts at 0.62, an HVPG of 12.0 (the pregnancy course starts at 0.65, 12.9): at 0.7 (HVPG 14.6) the engine's kidney retains past its threshold (a sinusoid-to-cava gradient of 13) and the
     // patient grew 4 L of ascites by Day 50. Groszmann 2004: ascites usually forms above a gradient of 12. Mohammad's card, 7 Dec 2026: start lower.)
     preset: 'csph', days: 600, init: { cirrhosis: 0.62, nsbbGain: 0.5, albumin: 4 },
-    ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.62, b: 0.61 }],
+    ramps: [{ key: 'cirrhosis', from: 90, to: 480, a: 0.62, b: 0.6 }],   // (0.60 since engine edd57d9, 8 Dec 2026: carvedilol's weaker heart load left a weak responder's fall at 1.5 mmHg, the test's edge)
     quiet: ['cirrhosis', 'albumin'], settle: 14,
     steps: [
       { day: 14, id: 'carvedilol', set: { drugs: { carvedilol: true } },

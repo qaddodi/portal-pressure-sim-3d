@@ -68,9 +68,10 @@ test('the first bleed stops where the mock does, each on the shot its moment cal
   // Day 32 again since F-11 (engine 9292fb6, 5 Dec 2026): the belly's standing pressure reaches the liver's vessels and the small ascites of these weeks lifts the HVPG to 12.0 that day.
   // CSPH on Day 18, a day earlier, since engine 6abeae3 (6 Dec 2026: the caval gap and the steady gut inflow).
   // Since 7 Dec 2026 (Mohammad's card: the course starts under the fluid line, cirrhosis 0.5 to 0.70): CSPH on Day 13, before the carvedilol, and the HVPG
-  // reaches 12 on Day 45, after the endoscopy.)
-  assert.deepEqual(stops.map((s) => s.day), [0, 13, 20, 42, 45, 70, 70, 73, 120], 'the bleed is two stops on its day: the bleeding, then the band');
-  assert.equal(shot(13), 'lobule lobule:sinusoid ', 'portal hypertension clinically significant: the sinusoid, where the resistance is');
+  // reaches 12 on Day 45, after the endoscopy. Since engine edd57d9 (8 Dec 2026: carvedilol's lighter heart load, the renal arteries narrowing with the kidney's
+  // drive) each a day earlier: CSPH on Day 12, the HVPG at 12 on Day 44; the order is the same.)
+  assert.deepEqual(stops.map((s) => s.day), [0, 12, 20, 42, 44, 70, 70, 73, 120], 'the bleed is two stops on its day: the bleeding, then the band');
+  assert.equal(shot(12), 'lobule lobule:sinusoid ', 'portal hypertension clinically significant: the sinusoid, where the resistance is');
   assert.equal(shot(20), 'circuit portal flow', 'a medicine: the portal flow on the Circuit');
   assert.equal(shot(42), 'anatomic varices ', 'red wale marks: the varices');
   assert.equal(shot(70), 'anatomic bleed ', 'the bleed: the bleeding varix');
@@ -87,9 +88,9 @@ test('a course changes a stop\'s shot, drops one, or adds a look closer; the sta
   const tl = opened(b, 'x');
   const stops = stopsFor(b, tl, [
     { day: 70, cam: 'varices', look: [{ tool: 'endoscope', label: 'Endoscopy' }, { tool: 'a', label: 'a' }, { tool: 'b', label: 'b' }, { tool: 'c', label: 'c' }], say: 'The varix bled.' },
-    { day: 45, drop: true }, { day: 0, drop: true }, { day: 20, lens: 'pressure' },
+    { day: 44, drop: true }, { day: 0, drop: true }, { day: 20, lens: 'pressure' },
   ]);
-  assert.deepEqual(stops.map((s) => s.day), [0, 13, 20, 42, 70, 70, 73, 120], 'Day 45 dropped; the start cannot be');
+  assert.deepEqual(stops.map((s) => s.day), [0, 12, 20, 42, 70, 70, 73, 120], 'Day 44 dropped; the start cannot be');
   // (a course's word on a day is on the day's last stop, what is done about the bleed; the bleeding itself keeps its own)
   assert.equal(stops[4]!.shot.cam, 'bleed');
   const bleed = stops[5]!;
@@ -157,7 +158,7 @@ test('the timeline lands on a stop eased (the case) or at once (History\'s Show 
   const stops = stopsFor(b, tl);
   tl.goTo(stops[0]!.entry, { quiet: true });
   tl.goTo(stops[1]!.entry, { quiet: true, ease: 600 });
-  assert.deepEqual(log, ['restore 0', 'restore 13 eased 600']);
+  assert.deepEqual(log, ['restore 0', 'restore 12 eased 600']);
   assert.ok(tl.isFuture(stops[2]!.entry), 'the stops ahead are the future');
   assert.ok(!tl.isFuture(stops[1]!.entry));
 });

@@ -730,11 +730,11 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 20,
   "state": [
    {
-    "text": "HVPG 10.5 · high",
+    "text": "HVPG 10.3 · high",
     "tone": "danger"
    },
    {
-    "text": "PPG 12.2"
+    "text": "PPG 12.0"
    },
    {
     "text": "on carvedilol"
@@ -743,9 +743,9 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated hepatitis C cirrhosis with clinically significant portal hypertension, on carvedilol from Day 14. Cured by Day 228. The gradient eases but stays over 10, so the carvedilol goes on.",
   "path": "Carvedilol, a cure, the pressure stays",
   "pv": [
-   19.9, 18.4, 18.2, 18.2, 18.2, 18.2, 18.3, 18.3, 18.3, 18.3, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4,
-   18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3,
-   18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3
+   19.9, 18.4, 18.2, 18.2, 18.2, 18.2, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3, 18.3,
+   18.3, 18.3, 18.3, 18.2, 18.2, 18.2, 18.2, 18.2, 18.2, 18.1, 18.1, 18.1, 18.1, 18, 18, 18,
+   18, 18, 18, 18, 18, 18, 18, 18, 18, 18
   ],
   "days": 600,
   "max": 20,
@@ -791,7 +791,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
      "from": 90,
      "to": 480,
      "a": 0.62,
-     "b": 0.61
+     "b": 0.6
     }
    ],
    "stops": [
