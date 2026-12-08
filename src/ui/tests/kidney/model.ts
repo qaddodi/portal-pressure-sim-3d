@@ -5,6 +5,10 @@ import { fmt } from '../../charts/fmt.ts';
 import { DIURETICS_PANE } from '../../../decks/lvp-albumin.ts';
 
 export type KidneyTab = 'sodium' | 'fluid';
+/** A reading's place against its normal: 0 within, 1 above, -1 below (the number takes the caution ink and a chevron that points the way; Mohammad, 7 Dec 2026, round 12: "just (x-y) in
+ *  parenthesis ... if it's higher or lower it changes color with a chevron up or down"). */
+export type Dir = -1 | 0 | 1;
+export interface Reading { n: string; unit: string; range: string; dir: Dir }
 export const WORDS = {
   tabs: [['sodium', 'Sodium'], ['fluid', 'Fluid']] as const, tabsAria: 'Kidney view',
   urineNa: 'Urine sodium', naUnit: 'mmol/day', balance: 'Balance', kidney: 'Kidney', diuretic: 'Diuretic', retained: 'Retained',
@@ -12,7 +16,11 @@ export const WORDS = {
   dry: 'Above dry weight', plasmaBar: 'Plasma', interstitial: 'Interstitial', ascites: 'Ascites',
   renin: 'Renin', reninUnit: '× normal', intake: 'Sodium intake', litres: 'L',
   diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub, diureticsTip: DIURETICS_PANE.tip,
-  line: 'Isotonic fluid; no free water, GFR or creatinine.',
+  line: 'Isotonic: 140 mmol of sodium is 1 L. Dashed: normal.',
+  // the Sodium picture (round 14 mock 3) and the Fluid flowsheet (mock 4)
+  inWord: 'In', diet: 'diet', outWord: 'Out', urineSmall: 'urine', sweat: 'Sweat, stool', mustLeave: 'Must leave', grams: 'g',
+  intakeBand: 'Intake, last 24 h', outputBand: 'Output, last 24 h', ml: 'mL', dietIso: 'Diet, as isotonic fluid', totalIn: 'Total intake', totalOut: 'Total output',
+  urineRow: 'Urine', net: 'Net', whereBand: 'Where the extra sits',
   waiting: 'The model is not running yet.',
 } as const;
 
@@ -31,6 +39,9 @@ export interface KidneyView {
   // the figures
   renin: string; plasmaFig: string; interFig: string; ascitesFig: string;
   diuretics: boolean;
+  // round 14 (Mohammad's picks 3 and 4, 7 Dec 2026): the readings with their normal, the Sodium picture's grams, the flowsheet in mL
+  unaR: Reading; reninR: Reading; dryR: Reading; netR: Reading; other: number; grams: string;
+  inML: string; urineML: string; otherML: string; outML: string; dryParts: { name: string; v: number; n: string }[];
 }
 
 const signed = (x: number, d: number): string => { const s = fmt(Math.abs(x), d); return Number(s) === 0 ? fmt(0, d) : `${x < 0 ? '−' : '+'}${s}`; };
@@ -44,7 +55,18 @@ export function kidneyView(k: Record<string, number> | null | undefined, ascites
     : retained >= NAME_MIN ? 'Without the diuretic, the kidney retains sodium.' : 'The kidney keeps balance on its own.';
   const asc = Number.isFinite(ascitesML) ? Math.max(0, (ascitesML as number) / 1000) : Math.max(0, k.ascites);
   const above = k.plasma + k.interstitial + k.ascites;
+  const target = (n: number, t: number, tol: number): Dir => (n - t >= tol ? 1 : t - n >= tol ? -1 : 0);
+  const mL = (L: number): number => Math.round(L * 100) * 10;   // the flowsheet's mL, to the nearest 10 (its last place)
+  const netML = mL(k.inL) - mL(k.urineL) - mL(k.otherL), reninS = fmt(k.renin, 1), dryS = signed(above, 1);
   return {
+    unaR: { n: String(una), unit: WORDS.naUnit, range: `(${need})`, dir: target(una, need, NAME_MIN) },
+    reninR: { n: reninS, unit: WORDS.reninUnit, range: '(1)', dir: target(Number(reninS), 1, 0.05) },
+    dryR: { n: dryS, unit: WORDS.litres, range: '(0)', dir: target(Number(fmt(above, 1)), 0, 0.05) },
+    netR: { n: netML > 0 ? `+${netML}` : netML < 0 ? `−${-netML}` : '0', unit: WORDS.ml, range: '(0)', dir: target(netML, 0, 10) },
+    other: Math.round(k.naIn - need), grams: fmt((k.naIn * 23) / 1000, 1),
+    inML: String(mL(k.inL)), urineML: String(mL(k.urineL)), otherML: String(mL(k.otherL)), outML: String(mL(k.urineL) + mL(k.otherL)),
+    dryParts: ([[WORDS.plasmaBar, k.plasma], [WORDS.interstitial, k.interstitial], [WORDS.ascites, k.ascites]] as [string, number][])
+      .map(([name, v]) => ({ name, v: Math.max(0, v), n: signed(v, 1) })),
     una: String(una), own, diu, need, retained, naIn: String(Math.round(k.naIn)),
     ownWord: `${WORDS.kidney} ${own}`, diuWord: diu >= NAME_MIN ? `${WORDS.diuretic} ${diu}` : null, retainedWord: retained >= NAME_MIN ? `${WORDS.retained} ${retained}` : null,
     balanceWord: `${WORDS.balance} ${need}`, naLine,

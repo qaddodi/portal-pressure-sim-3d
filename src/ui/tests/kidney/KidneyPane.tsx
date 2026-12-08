@@ -1,5 +1,6 @@
 // Tests > Kidney (Mohammad's pick B, 7 Dec 2026; docs/approved/kidney-card.md), built as the one instrument layout (docs/approved/instrument-layout.md): the head is the one raised control,
-// Sodium | Fluid; the screen is the view's picture with its own reading in its top line; the figures are ruled rows; Diuretics is the one settings row; the line says what the model has not.
+// Sodium | Fluid (round 14 picks 3 and 4, 7 Dec 2026);
+// the screen is the view's picture with its own reading in its top line; the figures are ruled rows; Diuretics is the one settings row; the line says what the model has not.
 // Both views stand in the same cell, the one not shown faded out, so the card is the height of the taller from the first frame and never changes size when the view changes.
 // Its look is its own sheet, kidney.css beside this file: a host gives the root its box and nothing else.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
@@ -9,7 +10,8 @@ import { latest, useEngine } from '../../../engine/index.ts';
 import { updateParams } from '../../action/params.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { metricsOf, paramsNow } from '../frame.ts';
-import { kidneyView, barParts, dryParts, NA_SCALE, L_SCALE, WORDS, type KidneyTab, type KidneyView } from './model.ts';
+import { kidneyView, NA_SCALE, WORDS, type KidneyTab, type KidneyView, type Reading } from './model.ts';
+import { kidneySvg } from './kidney-figure.ts';
 import './kidney.css';
 
 /** The view of the newest frame. */
@@ -18,85 +20,107 @@ function viewNow(): KidneyView | null {
   return kidneyView(m?.kidney ?? null, m?.ascites?.volume, !!p?.diuretics);
 }
 
-/** One part of a bar: its start and width as shares of the bar, which glide when they change. */
-const part = (x: number, w: number): CSSProperties => ({ left: `${(x * 100).toFixed(2)}%`, width: `${(w * 100).toFixed(2)}%` });
-
 /** One figure row: the name at the left, the number with its unit at the right. */
-function Fig({ k, n, u }: { k: string; n: string; u: string }) {
-  return <div className="kd-fig"><dt className="kd-k">{k}</dt><dd className="kd-v"><b className="kd-n" data-tabular="">{n}</b>{u ? <small className="kd-u">{u}</small> : null}</dd></div>;
+function Fig({ k, r }: { k: string; r: Reading }) {
+  return <div className="kd-fig"><dt className="kd-k">{k}</dt><dd className="kd-v"><Read r={r} /></dd></div>;
 }
 
-/** The sodium view's screen: urine sodium, the kidney's own and the diuretic's, against the urine sodium that keeps balance (its line); what is retained is the dashed rest. */
-function SodiumScreen({ v }: { v: KidneyView }) {
-  const [own, diu, kept] = barParts([v.own, v.diu, v.retained], NA_SCALE);
-  const bal = Math.min(1, v.need / NA_SCALE);
+/** A reading with its normal: the number (caution ink and a chevron the way it lies when outside), its unit, its normal in brackets (Mohammad, 7 Dec 2026, round 12). */
+function Read({ r, big = false }: { r: Reading; big?: boolean }) {
+  return (
+    <span className="kd-read" data-big={big ? '' : undefined} data-dir={r.dir ? (r.dir > 0 ? 'up' : 'down') : undefined}>
+      <b data-tabular="">{r.n}</b>
+      <svg className="kd-chev" viewBox="0 0 10 8" aria-hidden="true"><path d={r.dir > 0 ? 'M1.5,6 L5,2 L8.5,6' : 'M1.5,2 L5,6 L8.5,2'} /></svg>
+      {r.unit ? <small>{r.unit}</small> : null}<small className="kd-range">{r.range}</small>
+    </span>
+  );
+}
+
+/** The Sodium picture's frame (round 14 mock 3, drawn at the iPhone 18 Pro's screen width): the In jug at the left, the kidney over the Out jug at the right, both jugs on one 0 to 100
+ *  mmol/day scale. The SVG keeps its proportions in a wider screen (the Mac), centred. */
+const SP = (() => {
+  const w = 320, h = 216, jw = 52, sc = 0.46, xi = 10, xo = w - jw - 78;
+  const X = xo + jw / 2 - 22 * sc - 6, Y = 4, hx = X + 22 * sc, hy = Y + 80 * sc, jt = Y + 160 * sc + 26, jb = h - 40, kj = (jb - jt - 8) / 100;
+  return { w, h, jw, sc, xi, xo, X, Y, hx, hy, jt, jb, kj, base: jb, jti: jb - 100 * kj - 8 };
+})();
+const KIDNEY_FIG = kidneySvg(SP.X, SP.Y, SP.sc, 'kd-kid', true);
+/** A jug's glass: its rim lips, its sides and its rounded floor (open at the top). */
+const rim = (x: number, top: number): string => {
+  const { jb, jw } = SP;
+  return `M${x - 4},${top} L${x},${top} L${x},${jb - 8} Q${x},${jb} ${x + 8},${jb} L${x + jw - 8},${jb} Q${x + jw},${jb} ${x + jw},${jb - 8} L${x + jw},${top} L${x + jw + 4},${top}`;
+};
+/** A fill of `v` mmol/day standing on `under`: a full-scale bar scaled down from the floor, so a change glides (transform, never geometry). */
+const fillStyle = (v: number, under = 0): CSSProperties => ({ transform: `translateY(${(-under * SP.kj).toFixed(2)}px) scaleY(${Math.max(0, Math.min(1, v / NA_SCALE)).toFixed(4)})` });
+/** A word's height: its baseline at `v` mmol/day on the jugs' scale, gliding there. */
+const atY = (v: number): CSSProperties => ({ transform: `translateY(${(SP.base - v * SP.kj + 4).toFixed(2)}px)` });
+
+/** The Sodium view's screen (Mohammad's pick 3, round 14, 7 Dec 2026): diet fills the In jug; the arrow carries it to the kidney (sweat and stool leave on the way); the ureter fills the
+ *  Out jug with the kidney's own and the diuretic's; the dashed line is what must leave in urine; off the diuretic, what the kidney holds back is the dashed rest, Retained. */
+export function SodiumScreen({ v }: { v: KidneyView }) {
+  const { w, h, jw, xi, xo, hx, hy, jt, jb, jti, Y, sc } = SP, ax = xi + jw / 2, bx = ax + (hx - 14 - ax) * 0.45, ux = xo + jw / 2, rl = xo + jw + 10, full = 100 * SP.kj;
   return (
     <div className="kd-screen" data-part="screen">
-      <div className="kd-top"><span className="kd-title">{WORDS.urineNa}</span><span className="kd-read"><b data-tabular="">{v.una}</b><small>{WORDS.naUnit}</small></span></div>
-      <div className="kd-chart">
-        <span className="kd-mark-word" style={{ left: `${(bal * 100).toFixed(2)}%` }}>{v.balanceWord}</span>
-        <div className="kd-track">
-          <i className="kd-seg kd-own" style={part(own!.x, own!.w)} />
-          <i className="kd-seg kd-diu" style={part(diu!.x, diu!.w)} />
-          <i className="kd-seg kd-kept" data-on={v.retainedWord ? '' : undefined} style={part(kept!.x, kept!.w)} />
-          <i className="kd-mark" style={{ left: `${(bal * 100).toFixed(2)}%` }} />
-        </div>
-        <div className="kd-labels">
-          <span className="kd-lab kd-lab-own">{v.ownWord}</span>
-          <span className="kd-lab" data-on={v.diuWord ? '' : undefined}>{v.diuWord ?? ''}</span>
-          <span className="kd-lab kd-lab-kept" data-on={v.retainedWord ? '' : undefined}>{v.retainedWord ?? ''}</span>
-        </div>
-      </div>
-      <p className="kd-say">{v.naLine}</p>
+      <div className="kd-top"><span className="kd-title">{WORDS.urineNa}</span><Read r={v.unaR} big /></div>
+      <svg className="kd-pic" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${WORDS.inWord} ${v.naIn}, ${WORDS.outWord} ${v.una} ${WORDS.naUnit}`}>
+        <path className="kd-ureter-c" d={`M${hx + 4},${Y + 86 * sc} Q${ux},${Y + 92 * sc} ${ux},${Y + 120 * sc} L${ux},${jt + 8}`} />
+        <path className="kd-ureter" d={`M${hx + 4},${Y + 86 * sc} Q${ux},${Y + 92 * sc} ${ux},${Y + 120 * sc} L${ux},${jt + 8}`} />
+        <g dangerouslySetInnerHTML={{ __html: KIDNEY_FIG }} />
+        <rect className="kd-glass" x={xi} y={jti} width={jw} height={jb - jti} rx={8} />
+        <rect className="kd-glass" x={xo} y={jt} width={jw} height={jb - jt} rx={8} />
+        <defs>
+          <clipPath id="kd-jin"><rect x={xi + 1} y={jti} width={jw - 2} height={jb - jti - 1} rx={7} /></clipPath>
+          <clipPath id="kd-jout"><rect x={xo + 1} y={jt} width={jw - 2} height={jb - jt - 1} rx={7} /></clipPath>
+        </defs>
+        <g clipPath="url(#kd-jin)"><rect className="kd-fill kd-f-diet" x={xi} y={SP.base - full} width={jw} height={full} style={fillStyle(Number(v.naIn))} /></g>
+        <g clipPath="url(#kd-jout)">
+          <rect className="kd-fill kd-f-own" x={xo} y={SP.base - full} width={jw} height={full} style={fillStyle(v.own)} />
+          <rect className="kd-fill kd-f-diu" x={xo} y={SP.base - full} width={jw} height={full} style={fillStyle(v.diu, v.own)} />
+        </g>
+        <rect className="kd-fill kd-f-kept" data-on={v.retainedWord ? '' : undefined} x={xo + 4} y={SP.base - full} width={jw - 8} height={full} vectorEffect="non-scaling-stroke"
+          style={fillStyle(Math.max(0, v.retained - 2), v.own + v.diu)} />
+        <path className="kd-rim" d={rim(xi, jti)} /><path className="kd-rim" d={rim(xo, jt)} />
+        <line className="kd-need" x1={xi + jw + 6} x2={xo - 6} y1={0} y2={0} style={atY(v.need + 4 / SP.kj)} />
+        <text className="kd-t kd-t-quiet" x={(xi + jw + xo) / 2} y={-10} textAnchor="middle" style={atY(v.need + 4 / SP.kj)}>{`${WORDS.mustLeave} ${v.need}`}</text>
+        {/* the arrow: out of the In jug, up and over into the kidney's hilum (sodium reaches the kidney in the blood) */}
+        <path className="kd-arrow" d={`M${ax},${jti - 8} L${ax},${hy + 16} Q${ax},${hy} ${ax + 16},${hy} L${hx - 14},${hy}`} />
+        <path className="kd-arrow" d={`M${hx - 21},${hy - 5} L${hx - 13},${hy} L${hx - 21},${hy + 5}`} />
+        <path className="kd-arrow kd-arrow-thin" d={`M${bx},${hy} L${bx},${hy - 26} M${bx - 4},${hy - 20} L${bx},${hy - 26} L${bx + 4},${hy - 20}`} />
+        <text className="kd-t" x={bx} y={hy - 32} textAnchor="middle">{`${WORDS.sweat} ${v.other}`}</text>
+        {/* the jugs' names under them, the diet's amount with the In */}
+        <text className="kd-t kd-t-name" x={xi} y={jb + 18}>{WORDS.inWord}<tspan dx="6">{v.naIn}</tspan></text>
+        <text className="kd-t kd-t-quiet" x={xi} y={jb + 34}>{`${WORDS.diet} (${v.grams} ${WORDS.grams})`}</text>
+        <text className="kd-t kd-t-name" x={ux} y={jb + 18} textAnchor="middle">{WORDS.outWord}</text>
+        <text className="kd-t kd-t-quiet" x={ux} y={jb + 34} textAnchor="middle">{WORDS.urineSmall}</text>
+        <text className="kd-t" x={rl} y={0} style={atY(Math.max(v.own / 2, 4))}>{v.ownWord}</text>
+        <text className="kd-t kd-fade" data-on={v.diuWord ? '' : undefined} x={rl} y={0} style={atY(v.own + v.diu / 2)}>{v.diuWord ?? ''}</text>
+        <text className="kd-t kd-t-kept kd-fade" data-on={v.retainedWord ? '' : undefined} x={rl} y={0} style={atY(v.own + v.diu + v.retained / 2)}>{v.retainedWord ?? ''}</text>
+      </svg>
     </div>
   );
 }
 
-/** The split bar's parts, their classes written whole (scripts/css-unused.mjs keeps a rule only for a class the source names), and the empty split. */
-const STACK = ['kd-s0', 'kd-s1', 'kd-s2'] as const;
-const ZERO3 = [{ x: 0, w: 0 }, { x: 0, w: 0 }, { x: 0, w: 0 }];
-/** Label columns as wide as the bar's parts, never narrower than the label (a part with no label takes only its share). */
-const cols = (ws: readonly number[]): string => ws.map((w) => `minmax(max-content, ${Math.max(0.01, w).toFixed(3)}fr)`).join(' ');
-
-/** The fluid view's screen: the day's water in and out (urine, then insensible and stool), and the volume above dry weight split into plasma, interstitial and ascites. */
-function FluidScreen({ v }: { v: KidneyView }) {
-  const [inn] = barParts([v.inL], L_SCALE), [ur, ot] = barParts([v.urineL, v.otherL], L_SCALE);
-  const dry = dryParts(v);
+/** The Fluid view's screen (Mohammad's pick 4, round 14, 7 Dec 2026: "ins and outs on EMR looks better"): the last 24 hours' intake and output in mL as the EMR's flowsheet prints them,
+ *  totals and the net, then where the volume above dry weight sits. */
+export function FluidScreen({ v }: { v: KidneyView }) {
+  const max = Math.max(1, ...v.dryParts.map((p) => p.v));
+  const row = (k: string, n: string, strong = false): ReactNode => <div className="kd-fs-row" data-strong={strong ? '' : undefined}><span>{k}</span><b data-tabular="">{n}</b></div>;
   return (
     <div className="kd-screen" data-part="screen">
-      <div className="kd-top"><span className="kd-title">{WORDS.fluid}</span><span className="kd-read"><b data-tabular="">{v.net}</b><small>{WORDS.lUnit}</small></span></div>
-      <div className="kd-io">
-        <span className="kd-io-k">{WORDS.inn}</span>
-        <div className="kd-io-bar">
-          <div className="kd-track kd-thin"><i className="kd-seg kd-own" style={part(inn!.x, inn!.w)} /></div>
-          <b className="kd-io-n" data-tabular="">{v.inWord}</b>
+      <div className="kd-top"><span className="kd-title">{WORDS.dry}</span><Read r={v.dryR} big /></div>
+      {/* two halves, one under the other; side by side on a phone held sideways (kidney.css data-side): the day's books, then the net and where the extra sits */}
+      <div className="kd-fs">
+        <div className="kd-fs-half">
+          <div className="kd-fs-band"><span>{WORDS.intakeBand}</span><small>{WORDS.ml}</small></div>
+          {row(WORDS.dietIso, v.inML)}
+          <div className="kd-fs-band"><span>{WORDS.outputBand}</span><small>{WORDS.ml}</small></div>
+          {row(WORDS.urineRow, v.urineML)}{row(WORDS.sweat, v.otherML)}{row(WORDS.totalOut, v.outML, true)}
         </div>
-        <span className="kd-io-k">{WORDS.out}</span>
-        <div className="kd-io-bar">
-          <div className="kd-track kd-thin"><i className="kd-seg kd-urine" style={part(ur!.x, ur!.w)} /><i className="kd-seg kd-diu" style={part(ot!.x, ot!.w)} /></div>
-          <b className="kd-io-n" data-tabular="">{v.outWord}</b>
-        </div>
-        <span />
-        {/* the labels under Out, as wide as its track (an empty number cell keeps the track's right edge), each under its own part (Mohammad, 7 Dec: "Do your recs") */}
-        <div className="kd-io-bar">
-          <div className="kd-labels kd-under" style={{ gridTemplateColumns: cols([ur!.w, ot!.w, Math.max(0, 1 - ur!.w - ot!.w)]) }}>
-            <span className="kd-lab">{v.urineWord}</span>
-            <span className="kd-lab">{v.otherWord}</span>
-          </div>
-          <i className="kd-io-n" aria-hidden="true" />
-        </div>
-      </div>
-      <div className="kd-dry">
-        <div className="kd-top kd-top-small"><span className="kd-k">{WORDS.dry}</span><b className="kd-dry-n" data-tabular="">{v.dry} {WORDS.litres}</b></div>
-        <div className="kd-track kd-stack" data-on={dry ? '' : undefined}>
-          {(dry ?? ZERO3).map((p, i) => <i key={i} className={`kd-seg ${STACK[i]}`} style={part(p.x, p.w)} />)}
-        </div>
-        {/* each name under its own part: three columns as wide as the parts, never narrower than the name (Plasma at the left, Interstitial centred, Ascites at the right) */}
-        {/* with its number: the split's three volumes are said here only, not again as rows (Mohammad, 7 Dec: "Do your recs") */}
-        <div className="kd-labels kd-under" style={{ gridTemplateColumns: cols((dry ?? ZERO3).map((p) => p.w)) }}>
-          <span className="kd-lab">{WORDS.plasmaBar} <b className="kd-lab-n" data-tabular="">{v.plasmaFig}</b></span>
-          <span className="kd-lab kd-lab-mid">{WORDS.interstitial} <b className="kd-lab-n" data-tabular="">{v.interFig}</b></span>
-          <span className="kd-lab kd-lab-end">{WORDS.ascites} <b className="kd-lab-n" data-tabular="">{v.ascitesFig}</b></span>
+        <div className="kd-fs-half">
+          <div className="kd-fs-row kd-fs-net" data-strong=""><span>{WORDS.net}</span><Read r={v.netR} /></div>
+          <div className="kd-fs-band"><span>{WORDS.whereBand}</span><small>{WORDS.litres}</small></div>
+          {v.dryParts.map((p) => (
+            <div key={p.name} className="kd-fs-row"><span>{p.name}</span><i className="kd-fs-bar" style={{ transform: `scaleX(${(p.v / max).toFixed(4)})` }} /><b data-tabular="">{p.n}</b></div>
+          ))}
         </div>
       </div>
     </div>
@@ -110,11 +134,10 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
   const v = useMemo(() => (json ? JSON.parse(json) as KidneyView | null : null), [json]);
   const [tab, setTab] = useState<KidneyTab>('sodium');
   if (!v) return <p className="ctl-sub">{WORDS.waiting}</p>;
-  const views: { id: KidneyTab; screen: ReactNode; figs: [string, string, string][] }[] = [
+  const views: { id: KidneyTab; screen: ReactNode; figs: [string, Reading][] }[] = [
     { id: 'sodium', screen: <SodiumScreen v={v} />,
-      figs: [[WORDS.renin, v.renin, WORDS.reninUnit], [WORDS.dry, v.dry, WORDS.litres], [WORDS.ascites, v.ascitesFig, WORDS.litres], [WORDS.intake, v.naIn, WORDS.naUnit]] },
-    { id: 'fluid', screen: <FluidScreen v={v} />,
-      figs: [[WORDS.renin, v.renin, WORDS.reninUnit]] },
+      figs: [[WORDS.renin, v.reninR]] },
+    { id: 'fluid', screen: <FluidScreen v={v} />, figs: [] },
   ];
   return (
     <div className="kd" data-pane="kidney" data-side={side ? '' : undefined} data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined}>
@@ -125,7 +148,7 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
         {views.map((x) => (
           <div key={x.id} className="kd-view" data-on={x.id === tab ? '' : undefined} aria-hidden={x.id === tab ? undefined : true}>
             {x.screen}
-            <dl className="kd-figs" data-part="figures">{x.figs.map(([k, n, u]) => <Fig key={k} k={k} n={n} u={u} />)}</dl>
+            {x.figs.length ? <dl className="kd-figs" data-part="figures">{x.figs.map(([k, r]) => <Fig key={k} k={k} r={r} />)}</dl> : null}
           </div>
         ))}
       </div>

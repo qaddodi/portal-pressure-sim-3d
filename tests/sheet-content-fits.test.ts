@@ -123,10 +123,12 @@ test('every Tests pane declares how it meets the sheet\'s height: a minimum, or 
 //  grows to hold it as far as its cap allows: the belly gives way only after them.)
 // (IR, in the one instrument layout (docs/approved/instrument-layout.md), needs 507 px with its head: it scrolls on a 375x667 phone, and on the older 390 and 393 px phones while a case
 //  plays (Full 518 and 514); the iPhone 18 Pro and Pro Max, the phones it is built for, hold it in every phase.)
+// (Kidney since Mohammad's round 14 picks (7 Dec 2026, the Sodium picture and the EMR flowsheet): 506 px with its head; it scrolls on the older 390 px phone while a case plays,
+//  as IR does; the iPhone 18 Pro and Pro Max hold it in every phase, upright and sideways.)
 const SCROLLS: Record<string, string[]> = {
   // (the sheet's one Half: WANT_CLEAR under Full, lifted by a pane's least toward FULL_CLEAR under it, so only where even that cannot hold a pane does it scroll: his picks 4 Dec 2026)
-  'off 375x667/20': ['hvpg', 'abdomen', 'kidney'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'stop 390x844/47': ['hvpg'], 'stop 393x852/59': ['hvpg', 'kidney'],
-  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'travel 390x844/47': ['hvpg'], 'travel 393x852/59': ['hvpg', 'kidney'], 'left 375x667/20': ['hvpg', 'abdomen', 'kidney'],
+  'off 375x667/20': ['hvpg', 'abdomen', 'kidney'], 'stop 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'stop 390x844/47': ['hvpg', 'kidney'], 'stop 393x852/59': ['hvpg', 'kidney'],
+  'travel 375x667/20': ['hvpg', 'endoscopy', 'abdomen', 'kidney'], 'travel 390x844/47': ['hvpg', 'kidney'], 'travel 393x852/59': ['hvpg', 'kidney'], 'left 375x667/20': ['hvpg', 'abdomen', 'kidney'],
 };
 
 test('no pane clips at the Half stop: it fits, or it keeps its least and scrolls in the card; Half is grown to the minimum within the cap', () => {

@@ -1,5 +1,41 @@
 # Kidney test card (Tests > Kidney)
 
+## CURRENT SPEC: round 14 picks 1, 3 and 4 (Mohammad, 7 Dec 2026, 9:54 PM ET: "134")
+Reference pictures beside this sheet: `kidney-card-r14-blood.png` (Blood, mock 1), `kidney-card-r14-sodium.png` (Sodium, mock 3), `kidney-card-r14-fluid.png` (Fluid, mock 4).
+Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (build14.mjs; rounds 8 to 13 beside it).
+
+### Traits (his words where he gave them)
+- Three views, Blood | Sodium | Fluid, in the one instrument layout: head (the views, the one raised control), the screen on the card's inner panel, figure rows, the Diuretics row, one line.
+- Every number: the value, its unit, then its normal "(lo–hi)" in grey. Outside it: caution ink and a chevron up or down. No word "healthy" anywhere ("instead of saying healthy blabla anywhere,
+  just (x-y) in parenthesis perhaps; and if it's higher or lower it changes color with a chevron up or down", 7 Dec round 12).
+- Normals (his card "Drop the perfusion cut", 7 Dec 2026, 10:02 PM ET): renal artery (the MAP the kidney reads) (≥65), Baveno VIII 4.6; renal vein (3–8), Bradley & Bradley JCI 1947
+  Table I (nine healthy men, 2.9–7.9, mean 5.8 mmHg); IAP (<12), WSACS 2013 (Kirkpatrick, Intensive Care Med 2013, Table 1: normal about 5–7, IAH ≥12); renal perfusion: its number
+  only, no range and no colour (one retrospective ICU study only; kidney-cuts.js keeps perfusion numbers uncut). Urine sodium, renin, above dry weight and net take the patient's own
+  target: balance (intake less sweat and stool), 1, 0, 0; the chevron shows once the number is off it by the card's own steps (3 mmol/day, 0.1, 0.1 L, 10 mL).
+- **Blood** (mock 1): the left kidney's coronal cut, large at the right, its renal artery and vein entering the hilum from the midline (fading to nothing), branching between the pyramids;
+  the ureter leaving below; the dashed ring of the belly's pressure round it. Words at the left: Renal artery over the artery, Renal vein under the vein, Perfusion between them with its arrow,
+  IAP at the top. Header: Renal perfusion. Row: Renal blood flow. ("need to show the renal artery and veins on the kidney picture and move it in a better placement on the card")
+- **Sodium** (mock 3): the In jug (diet), an arrow up and over into the kidney's hilum (sweat and stool leave on the way, 10), the ureter filling the Out jug (the kidney's own, ink; the
+  diuretic's, light tone); both jugs on one 0–100 mmol/day scale; the dashed line "Must leave 78" between them; off the diuretic, the dashed caution rest "Retained 67". Under the jugs:
+  "In 88 / diet (2.0 g)" and "Out / urine". Header: Urine sodium. Row: Renin. ("it's not obvious what's intake and output; maybe add a diagram with kidney")
+- **Fluid** (mock 4): the EMR's intake and output flowsheet in mL, last 24 hours: grey bands Intake and Output, Diet as isotonic fluid; Urine, Sweat and stool, Total output; Net; then
+  "Where the extra sits" (Plasma, Interstitial, Ascites, L, a bar each). Header: Above dry weight. No rows. ("ins and outs on EMR looks better")
+- Line: "Isotonic: 140 mmol of sodium is 1 L. Dashed: normal."
+- GFR, FENa, creatinine, filtration fraction and HRS are out of the card (his ruling 7 Dec 2026, 9:24 PM ET: "outside the scope of the portal pressure simulator").
+
+### Differences from the mocks (told in the push report)
+- Built in two pushes: Sodium and Fluid first (engine main has their numbers); Blood when the engine's kidney perfusion and renal blood flow (kidneyRead perf, perfMap, perfVein, rbf)
+  reach the app's pin.
+- The flowsheet drops the mock's "Total intake" row (one intake line, the same number) so the card holds at Half on the iPhone 18 Pro; its bands and rows are 20 and 22 px (the mock drew
+  24 and 26).
+- The Sodium picture is drawn at the iPhone 18 Pro's screen width (320 x 216) and kept in proportion, centred, on a wider screen.
+
+### Rejected on the way (rounds 4 to 13)
+- Heavy dark blocks and columns; flow bands (round 4, round 13 mock 3, round 14 mock 2 style ledgers were not picked); dense lab tables (round 10 H1 to H3, "overwhelming"); four meters and
+  paragraphs (round 11 W2, W3); the glomerulus Filter view and every GFR number (scope); "healthy" words and dashed-healthy keys (round 12).
+
+## Earlier spec (superseded by round 14, kept for the record)
+
 Approved by Mohammad, 7 Dec 2026: round 2 pick 1 "Who carries the salt out" (3:45 PM ET), then round 3 option B, "B is good as long as it fits the theme and good icon for it and placement. Do it" (4:11 PM ET).
 Reference picture: `kidney-card-mock-b.png` beside this sheet (Fluid view; the Sodium view is round 2 mock 1 in `/mnt/project-files/mocks/kidney-test-card/round-2/1-who-carries-the-salt.png`, words as round 3).
 Mocks and their drawing script: `/mnt/project-files/mocks/kidney-test-card/` (round-2, round-3).
