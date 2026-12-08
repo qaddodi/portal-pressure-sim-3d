@@ -25,3 +25,5 @@
 - The slide's beats: portal venule (`lobule:triad-close`, 5x), sinusoid (`lobule:sinusoid-close`, 2.7x), central vein (`lobule:central-close`, 3.5x), overview (`lobule:fit`). These three cameras are this slide's own; the shared `lobule:triad|sinusoid|central` are unchanged.
 - The sinusoid is 1.35x closer than before, the most that still holds the numbers 1 2 3 inside the room; closer, they would show on the overview alone. The overview shows them on iPhone 18 Pro, Pro Max, iPad and Mac.
 - Pinned by `tests/lobule-close-shots.test.ts` and `tests/lobule-zone-marks.test.ts`.
+
+**Ruled 8 Dec 2026 (his "1" on the zoom card):** the sinusoid beat stays at 2.7x with the numbers 1 2 3 and arrows on it. Not chosen: a closer sinusoid beat with the marks on the overview alone.
