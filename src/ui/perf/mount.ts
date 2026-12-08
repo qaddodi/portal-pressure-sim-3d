@@ -41,6 +41,9 @@ export const perfText = (): string => perfReport(clock.stats(), {
   boot: bootDigest(),
 });
 
+/** The report is on screen or may be copied (Settings > Diagnostics): the page's block timer runs, so a long gap can be told from a GPU wait. ?perf starts it too. */
+export const watchForReport = (): boolean => startBlockWatch();
+
 export function mountPerf(): void {
   if (!new URLSearchParams(location.search).has('perf')) return;
   startBlockWatch();   // (no long-task observer on Safari: a late 4 ms timer names a block, with the marks the app left in it: clock/blocks.ts)

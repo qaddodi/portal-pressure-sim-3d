@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { useSettings } from '../../state/settings.ts';
-import { perfText } from '../perf/mount.ts';
+import { perfText, watchForReport } from '../perf/mount.ts';
 import { Button } from '../surface/Button.tsx';
 
 const report = perfText;
@@ -21,6 +21,8 @@ export function Diagnostics() {
   const last = useRef({ n: 0, t: 0 });
   useEffect(() => {
     if (!fps && !breakdown) return;
+    // (the report files a long gap under the GPU until the page's 4 ms block timer has run; ?perf alone started it, so a report copied from here said "not measured", 8 Dec)
+    if (breakdown) watchForReport();
     last.current = { n: clock.stats().framesDrawn, t: clock.now() };
     const id = clock.every(() => {
       const n = clock.stats().framesDrawn, t = clock.now();

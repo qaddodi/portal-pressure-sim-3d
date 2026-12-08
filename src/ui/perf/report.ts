@@ -24,6 +24,24 @@ const glLine = (g: unknown): string => {
   return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}${sentBefore}`;
 };
 
+type Blocks = { measured: boolean; rows: readonly { at: number; ms: number; what: string }[] } | undefined;
+/** The main-thread blocks (the page's 4 ms timer, clock/blocks.ts) that overlap a slow frame's gap, in real ms. */
+const blocksIn = (f: SlowFrame, lt: Blocks): { at: number; ms: number; what: string }[] =>
+  f.real && lt?.measured ? lt.rows.filter((b) => b.at < f.real!.at && b.at + b.ms > f.real!.at - f.real!.gap) : [];
+/** What a long gap held: a block over 50 ms names the page; none, with the timer on, leaves the GPU or compositor. Nothing is said where the timer is off. */
+const blockIn = (f: SlowFrame, lt: Blocks): string => {
+  if (!lt?.measured || !f.real || f.gap <= 50) return '';
+  const b = blocksIn(f, lt);
+  return b.length ? ` · the main thread was held ${b.map((x) => `${x.ms} ms during ${x.what}`).join('; ')}` : ' · no main-thread block over 50 ms in this gap';
+};
+/** The summary line: the counts, and how many of the listed gaps the page's own thread explains (the rest are the GPU or the compositor). */
+const waitedLine = (s: PerfStats, lt: Blocks): string => {
+  const head = `slow frames waited on: scripts ${s.boundCpu ?? 0}, GPU or compositor ${s.boundGpu ?? 0}`;
+  if (!lt?.measured) return `${head} (a long gap after short work is the GPU, the glass blur or main-thread work outside the frame; the block timer is off here, so they are not told apart: turn on Settings > Diagnostics > Show frame breakdown first)`;
+  const gaps = s.slow.filter((f) => f.gap > 50 && f.bound === 'gpu/compositor'), held = gaps.filter((f) => blocksIn(f, lt).length > 0).length;
+  return `${head} (of the ${gaps.length} listed gaps filed under it, ${held} held the main thread over 50 ms, named on their lines, and ${gaps.length - held} did not)`;
+};
+
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 // (the charts' one shared surface: a size that changes often, or many hand-overs a frame, is the cost the time line card paid before 6 Dec)
 const chartsLine = (c: { w: number; h: number; resizes: number; charts: number; passes: number }): string =>
@@ -50,7 +68,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(ctx.gl ? [`renderer, last frame: ${ctx.gl.calls} draw calls · ${ctx.gl.triangles} triangles · ${ctx.gl.lines} lines · ${ctx.gl.programs} programs · ${ctx.gl.geometries} geometries · ${ctx.gl.textures} textures`] : []),
     ...(ctx.charts?.charts ? [chartsLine(ctx.charts)] : []),
     ...(ctx.skin ? [`junction skins: ${ctx.skin.rebuilds} rebuilds so far, worst ${f1(ctx.skin.worstMs)} ms`] : []),
-    ...(s.boundCpu || s.boundGpu ? [`slow frames waited on: scripts ${s.boundCpu ?? 0}, GPU or compositor ${s.boundGpu ?? 0} (a long gap after short work is the GPU or the glass blur, not the scripts)`] : []),
+    ...(s.boundCpu || s.boundGpu ? [waitedLine(s, ctx.boot?.longTasks)] : []),
     // (an ordinary frame's work by system and part: a nested name counts inside its owner too, "camera: scene micro" inside "camera: scene")
     ...(s.typical?.length ? [`a typical frame's work (mean of about the last ${TYPICAL_FRAMES}, ms): ${s.typical.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}`] : []),
     `frames over ${SLOW_MS} ms or after a gap over 50 ms: ${s.slow.length ? '' : 'none'}`,
@@ -59,7 +77,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     const worst = (Object.entries(f.phases) as [string, number][]).sort((a, b) => b[1] - a[1])[0]!;
     // (the costliest systems by name, the scene's own parts with them: "camera: scene 24.0, camera: scene lens 18.0")
     const top = f.top?.length ? ` · spent on ${f.top.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}` : '';
-    lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top} · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${glLine(f.gl)}`);
+    lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top} · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${blockIn(f, ctx.boot?.longTasks)}${glLine(f.gl)}`);
   }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
   if (ctx.stains?.length) lines.push(...ctx.stains);

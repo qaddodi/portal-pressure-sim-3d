@@ -87,6 +87,8 @@ export interface SlowFrame {
   ms: number;
   /** ms between this frame's start and the previous one's (what the eye sees as a hitch) */
   gap: number;
+  /** the browser's own clock (performance.now, real ms) at the frame's start, and its gap in real ms: where a main-thread block the page's timer saw (clock/blocks.ts) is matched to the gap */
+  real?: { at: number; gap: number };
   phases: Record<Phase, number>;
   tags: string[];
   /** what the frame was waiting on: its scripts, or the GPU / compositor (a long gap after short work); null when neither stood out */
@@ -294,7 +296,8 @@ export function createClock(env: Env) {
     if (bound === 'cpu') boundCpu++; else if (bound === 'gpu/compositor') boundGpu++;
     if (ms > SLOW_MS || gap > 50) {
       const top = [...cost].filter(([, v]) => v >= TOP_MIN_MS).sort((a, b) => b[1] - a[1]).slice(0, TOP_KEEP);
-      slow.push({ frame: info.frame, at: start, ms, gap, phases, tags: [...new Set(tags)], bound, gl: probe ? probe() : undefined, top });
+      const real = { at: realAt[(ringAt + RING - 1) % RING]!, gap: gap / scale };
+      slow.push({ frame: info.frame, at: start, ms, gap, real, phases, tags: [...new Set(tags)], bound, gl: probe ? probe() : undefined, top });
       slow.sort((a, b) => Math.max(b.ms, b.gap) - Math.max(a.ms, a.gap));
       if (slow.length > SLOW_KEEP) slow.length = SLOW_KEEP;
     }
