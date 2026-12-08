@@ -19,9 +19,11 @@ export const WORDS = {
   dry: 'Above dry weight', plasmaBar: 'Plasma', interstitial: 'Interstitial', ascites: 'Ascites',
   renin: 'Renin', reninUnit: '× normal', intake: 'Sodium intake', litres: 'L',
   diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub, diureticsTip: DIURETICS_PANE.tip,
-  line: 'Isotonic: 140 mmol of sodium is 1 L. Dashed: normal.',
+  line: 'Isotonic: 140 mmol of sodium is 1 L.',
   // the Sodium picture (round 14 mock 3) and the Fluid flowsheet (mock 4)
-  inWord: 'In', diet: 'diet', outWord: 'Out', urineSmall: 'urine', sweat: 'Sweat, stool', mustLeave: 'Must leave', grams: 'g',
+  sweat: 'Sweat, stool', grams: 'g',
+  // the Sodium picture (round 18 mock C2, 8 Dec 2026: "C2 do it"): the day's intake as one bar, cut by where it goes; his words for it: "factual, physician-oriented, and humanized"
+  naIntake: 'Sodium intake', naDay: 'mmol a day', nonUrinary: 'Non-urinary', evenHead: 'Sodium balance is even', posHead: 'Positive sodium balance', negHead: 'Negative sodium balance',
   intakeBand: 'Intake, last 24 h', outputBand: 'Output, last 24 h', ml: 'mL', dietIso: 'Diet, as isotonic fluid', totalIn: 'Total intake', totalOut: 'Total output',
   urineRow: 'Urine', net: 'Net', whereBand: 'Where the extra sits',
   waiting: 'The model is not running yet.',
@@ -47,7 +49,11 @@ export interface KidneyView {
   inML: string; urineML: string; otherML: string; outML: string; dryParts: { name: string; v: number; n: string }[];
   /** The Blood view's readings (kidneyRead perf, perfMap, perfVein and rbf; the IAP the Ascites card shows), null before the disease clock has run a day. */
   blood: { art: Reading; vein: Reading; perf: Reading; iap: Reading; rbf: Reading } | null;
+  /** The Sodium bar (round 18 C2): its headline and sentence, its parts (non-urinary, kidney, diuretic, retained) as [start, width] shares of the bar, and its foot line. */
+  na: NaBar;
 }
+export type NaPart = 'other' | 'own' | 'diu' | 'kept';
+export interface NaBar { head: string; sub: string; warm: boolean; foot: string; parts: Record<NaPart, { v: number; x: number; w: number }>; urine: { x: number; w: number } }
 
 const signed = (x: number, d: number): string => { const s = fmt(Math.abs(x), d); return Number(s) === 0 ? fmt(0, d) : `${x < 0 ? '−' : '+'}${s}`; };
 
@@ -99,8 +105,23 @@ export function kidneyView(k: Record<string, number> | null | undefined, ascites
     inWord: fmt(k.inL, 2), outWord: fmt(k.urineL + k.otherL, 2), urineWord: `${WORDS.urine} ${fmt(k.urineL, 2)}`, otherWord: `${WORDS.other} ${fmt(k.otherL, 2)}`,
     plasma: Math.max(0, k.plasma), interstitial: Math.max(0, k.interstitial), ascitesAbove: Math.max(0, k.ascites), dry: signed(above, 1),
     renin: fmt(k.renin, 1), plasmaFig: signed(k.plasma, 1), interFig: signed(k.interstitial, 1), ascitesFig: fmt(asc, 1),
-    diuretics,
+    diuretics, na: naBar(Math.round(k.naIn), Math.round(k.naIn - need), own, diu, need, asc),
   };
+}
+
+/** The Sodium bar (Mohammad's pick C2, round 18, 8 Dec 2026): one bar is the day's sodium intake, cut by where it goes: non-urinary (sweat, stool), the kidney's own urine sodium, the
+ *  diuretic's, and what is retained (the rest of the bar). The headline names the balance against the urine sodium target (intake less non-urinary), the patient's own. The bar is the intake
+ *  long, or longer when the urine carries more than the target (a negative balance). Retained sodium holds its isotonic water, 140 mmol a litre, said as ascites (the card's simplification). */
+export function naBar(naIn: number, other: number, own: number, diu: number, need: number, ascL: number): NaBar {
+  const una = own + diu, kept = Math.max(0, need - una), over = Math.max(0, una - need), S = Math.max(1, naIn, other + una);
+  const parts = {} as NaBar['parts']; let at = 0;
+  for (const [id, v] of [['other', other], ['own', own], ['diu', diu], ['kept', kept]] as [NaPart, number][]) { parts[id] = { v, x: at / S, w: Math.max(0, v) / S }; at += Math.max(0, v); }
+  const L = (n: number): string => fmt(n / 140, 1);
+  const urine = { x: other / S, w: una / S }, against = `Urine sodium ${una} against a target of ${need}`;
+  if (kept >= NAME_MIN) return { head: WORDS.posHead, sub: `${against}: ${kept} retained.`, warm: true, foot: `+${L(kept)} L a day into ascites`, parts, urine };
+  if (over >= NAME_MIN) return { head: WORDS.negHead, sub: `${against}: ${over} above it.`, warm: false, foot: `−${L(over)} L a day from ascites`, parts, urine };
+  const sub = diu >= NAME_MIN ? `Urine sodium meets its target; the diuretic adds ${diu} of it.` : 'Urine sodium meets its target on the kidney alone.';
+  return { head: WORDS.evenHead, sub, warm: false, foot: `Ascites ${fmt(ascL, 1)} L, steady`, parts, urine };
 }
 
 /** The shares (0 to 1) of a bar `scale` long: each part's start and width, never past the bar's end. */

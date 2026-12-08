@@ -28,3 +28,19 @@ test('Sodium and Fluid: the patient\'s own targets, and the flowsheet adds up', 
   }
   assert.equal(off.netR.n, '+480');
 });
+
+test('the Sodium bar (round 18 C2): the parts are the intake cut by where it goes, and the headline names the balance', async () => {
+  const { naBar } = await import('../src/ui/tests/kidney/model.ts');
+  const even = naBar(88, 10, 11, 67, 78, 2.7), pos = naBar(88, 10, 11, 0, 78, 2.7), neg = naBar(88, 10, 11, 109, 78, 2.7);
+  assert.deepEqual([even.head, pos.head, neg.head], ['Sodium balance is even', 'Positive sodium balance', 'Negative sodium balance']);
+  assert.deepEqual([even.warm, pos.warm, neg.warm], [false, true, false]);
+  for (const b of [even, pos]) {
+    const end = b.parts.kept.x + b.parts.kept.w;
+    assert.ok(Math.abs(end - 1) < 1e-9, 'the parts fill the intake bar exactly');
+    assert.ok(Math.abs(b.urine.x - b.parts.own.x) < 1e-9 && Math.abs(b.urine.w - b.parts.own.w - b.parts.diu.w) < 1e-9, 'urine sodium is the kidney and the diuretic');
+  }
+  assert.equal(pos.parts.kept.v, 67);
+  assert.equal(pos.foot, '+0.5 L a day into ascites');
+  assert.ok(neg.parts.diu.x + neg.parts.diu.w <= 1 + 1e-9, 'a negative balance never runs past the bar');
+  assert.ok(!/must leave/i.test(JSON.stringify([even, pos, neg])), 'his ruling, 8 Dec 2026: no "Must leave"');
+});

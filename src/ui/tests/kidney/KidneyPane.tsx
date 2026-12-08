@@ -1,5 +1,5 @@
 // Tests > Kidney (Mohammad's pick B, 7 Dec 2026; docs/approved/kidney-card.md), built as the one instrument layout (docs/approved/instrument-layout.md): the head is the one raised control,
-// Sodium | Fluid (round 14 picks 3 and 4, 7 Dec 2026);
+// Blood | Sodium | Fluid (round 14 picks 1 and 4, 7 Dec 2026; Sodium round 18 C2, 8 Dec 2026);
 // the screen is the view's picture with its own reading in its top line; the figures are ruled rows; Diuretics is the one settings row; the line says what the model has not.
 // Both views stand in the same cell, the one not shown faded out, so the card is the height of the taller from the first frame and never changes size when the view changes.
 // Its look is its own sheet, kidney.css beside this file: a host gives the root its box and nothing else.
@@ -10,7 +10,8 @@ import { latest, useEngine } from '../../../engine/index.ts';
 import { updateParams } from '../../action/params.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { metricsOf, paramsNow } from '../frame.ts';
-import { kidneyView, NA_SCALE, WORDS, type KidneyTab, type KidneyView, type Reading } from './model.ts';
+import { kidneyView, WORDS, type KidneyTab, type KidneyView, type NaPart, type Reading } from './model.ts';
+import { measure } from '../../charts/measure.ts';
 import { kidneySvg, kidneyVesselsSvg, iapRingSvg } from './kidney-figure.ts';
 import './kidney.css';
 
@@ -37,67 +38,69 @@ function Read({ r, big = false }: { r: Reading; big?: boolean }) {
   );
 }
 
-/** The Sodium picture's frame (round 14 mock 3, drawn at the iPhone 18 Pro's screen width): the In jug at the left, the kidney over the Out jug at the right, both jugs on one 0 to 100
- *  mmol/day scale. The SVG keeps its proportions in a wider screen (the Mac), centred. */
-const SP = (() => {
-  const w = 320, h = 216, jw = 56, sc = 0.52, xi = 10, xo = w - jw - 86;
-  const X = xo + jw / 2 - 22 * sc - 6, Y = 4, hx = X + 22 * sc, hy = Y + 80 * sc, jt = Y + 160 * sc + 16, jb = h - 36, kj = (jb - jt - 8) / 100;
-  return { w, h, jw, sc, xi, xo, X, Y, hx, hy, jt, jb, kj, base: jb, jti: jb - 100 * kj - 8 };
-})();
-const KIDNEY_FIG = kidneySvg(SP.X, SP.Y, SP.sc, 'kd-kid', true);
-/** A jug's glass: its rim lips, its sides and its rounded floor (open at the top). */
-const rim = (x: number, top: number): string => {
-  const { jb, jw } = SP;
-  return `M${x - 4},${top} L${x},${top} L${x},${jb - 8} Q${x},${jb} ${x + 8},${jb} L${x + jw - 8},${jb} Q${x + jw},${jb} ${x + jw},${jb - 8} L${x + jw},${top} L${x + jw + 4},${top}`;
-};
-/** A fill of `v` mmol/day standing on `under`: a full-scale bar scaled down from the floor, so a change glides (transform, never geometry). */
-const fillStyle = (v: number, under = 0): CSSProperties => ({ transform: `translateY(${(-under * SP.kj).toFixed(2)}px) scaleY(${Math.max(0, Math.min(1, v / NA_SCALE)).toFixed(4)})` });
-/** A word's height: its baseline at `v` mmol/day on the jugs' scale, gliding there. */
-const atY = (v: number): CSSProperties => ({ transform: `translateY(${(SP.base - v * SP.kj + 4).toFixed(2)}px)` });
+/** The Sodium bar's labels are placed for the narrowest screen they meet, the iPhone 18 Pro's (a wider screen only spreads them): the bar's width there, px; words measured in Inter at the
+ *  card's caption (12) and label (14) sizes (charts/measure.ts). */
+const NA_W = 288;
+const pct = (f: number): CSSProperties => ({ transform: `translateX(${(f * 100).toFixed(3)}%)` });
+const NA_ORDER: NaPart[] = ['other', 'own', 'diu', 'kept'];
+const NA_NAME: Record<NaPart, string> = { other: WORDS.nonUrinary, own: WORDS.kidney, diu: WORDS.diuretic, kept: WORDS.retained };
 
-/** The Sodium view's screen (Mohammad's pick 3, round 14, 7 Dec 2026): diet fills the In jug; the arrow carries it to the kidney (sweat and stool leave on the way); the ureter fills the
- *  Out jug with the kidney's own and the diuretic's; the dashed line is what must leave in urine; off the diuretic, what the kidney holds back is the dashed rest, Retained. */
+/** The Sodium view's screen (Mohammad's pick C2, round 18, 8 Dec 2026: "C2 do it"): the balance said first, in words; then one bar, the day's sodium intake, cut by where it goes: non-urinary,
+ *  the kidney's own, the diuretic's, and what is retained (hatched, the bar's rest). A part wide enough names itself inside (name over number); a narrower one carries its number and is named
+ *  under the bar. The urine sodium is bracketed under its two parts; the foot says what the balance does to the ascites. The parts glide: each fill is the bar scaled from its left end
+ *  (transform only), the hatch is the bar's own ground, so what the fills leave uncovered is the retained part. */
 export function SodiumScreen({ v }: { v: KidneyView }) {
-  const { w, h, jw, xi, xo, hx, hy, jt, jb, jti, Y, sc } = SP, ax = xi + jw / 2, bx = ax + (hx - 14 - ax) * 0.45, ux = xo + jw / 2, rl = xo + jw + 10, full = 100 * SP.kj;
+  const n = v.na, P = n.parts;
+  const ends = { other: P.other.x + P.other.w, own: P.own.x + P.own.w, diu: P.diu.x + P.diu.w };
+  const fit = (id: NaPart): 'two' | 'num' | 'none' => {
+    const px = P[id].w * NA_W;
+    const name = measure(NA_NAME[id], 12, 500), num = measure(String(P[id].v), 14, 600);
+    return P[id].v <= 0 ? 'none' : px >= Math.max(name, num) + 16 ? 'two' : px >= num + 12 ? 'num' : 'none';
+  };
+  // the names under the bar: each narrow part's, at its left edge, pushed right of the one before (placed in px on the Pro's bar, then as its share)
+  let last = -1e9;
+  const under = NA_ORDER.filter((id) => P[id].v > 0 && fit(id) !== 'two').map((id) => {
+    const x = Math.max(P[id].x * NA_W, last + 10), word = `${NA_NAME[id].toLowerCase()}${fit(id) === 'none' ? ` ${P[id].v}` : ''}`; last = x + measure(word, 12, 500);
+    return { id, word, x: x / NA_W };
+  });
   return (
-    <div className="kd-screen" data-part="screen">
-      <div className="kd-top"><span className="kd-title">{WORDS.urineNa}</span><Read r={v.unaR} big /></div>
-      <svg className="kd-pic" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${WORDS.inWord} ${v.naIn}, ${WORDS.outWord} ${v.una} ${WORDS.naUnit}`}>
-        <path className="kd-ureter-c" d={`M${hx + 4},${Y + 86 * sc} Q${ux},${Y + 92 * sc} ${ux},${Y + 120 * sc} L${ux},${jt + 8}`} />
-        <path className="kd-ureter" d={`M${hx + 4},${Y + 86 * sc} Q${ux},${Y + 92 * sc} ${ux},${Y + 120 * sc} L${ux},${jt + 8}`} />
-        <g dangerouslySetInnerHTML={{ __html: KIDNEY_FIG }} />
-        <rect className="kd-glass" x={xi} y={jti} width={jw} height={jb - jti} rx={8} />
-        <rect className="kd-glass" x={xo} y={jt} width={jw} height={jb - jt} rx={8} />
-        <defs>
-          <clipPath id="kd-jin"><rect x={xi + 1} y={jti} width={jw - 2} height={jb - jti - 1} rx={7} /></clipPath>
-          <clipPath id="kd-jout"><rect x={xo + 1} y={jt} width={jw - 2} height={jb - jt - 1} rx={7} /></clipPath>
-        </defs>
-        <g clipPath="url(#kd-jin)"><rect className="kd-fill kd-f-diet" x={xi} y={SP.base - full} width={jw} height={full} style={fillStyle(Number(v.naIn))} /></g>
-        <g clipPath="url(#kd-jout)">
-          <rect className="kd-fill kd-f-own" x={xo} y={SP.base - full} width={jw} height={full} style={fillStyle(v.own)} />
-          <rect className="kd-fill kd-f-diu" x={xo} y={SP.base - full} width={jw} height={full} style={fillStyle(v.diu, v.own)} />
-        </g>
-        <rect className="kd-fill kd-f-kept" data-on={v.retainedWord ? '' : undefined} x={xo + 4} y={SP.base - full} width={jw - 8} height={full} vectorEffect="non-scaling-stroke"
-          style={fillStyle(Math.max(0, v.retained - 2), v.own + v.diu)} />
-        <path className="kd-rim" d={rim(xi, jti)} /><path className="kd-rim" d={rim(xo, jt)} />
-        <path className="kd-tick" d={[xi, xo].map((x) => [50, 100].map((t) => `M${x},${SP.base - t * SP.kj} L${x + (t === 100 ? 9 : 6)},${SP.base - t * SP.kj}`).join(' ')).join(' ')} />
-        <line className="kd-need" x1={xi + jw + 6} x2={xo - 6} y1={0} y2={0} style={atY(v.need + 4 / SP.kj)} />
-        <text className="kd-t kd-t-quiet" x={(xi + jw + xo) / 2} y={-10} textAnchor="middle" style={atY(v.need + 4 / SP.kj)}>{WORDS.mustLeave}<tspan className="kd-t-n" dx="4">{v.need}</tspan></text>
-        {/* the arrow: out of the In jug, up and over into the kidney's hilum (sodium reaches the kidney in the blood) */}
-        <path className="kd-arrow" d={`M${ax},${jti - 8} L${ax},${hy + 16} Q${ax},${hy} ${ax + 16},${hy} L${hx - 20},${hy}`} />
-        <path className="kd-head" d={`M${hx - 22},${hy - 5} L${hx - 12},${hy} L${hx - 22},${hy + 5} Z`} />
-        <path className="kd-arrow kd-arrow-thin" d={`M${bx},${hy} L${bx},${hy - 20}`} /><path className="kd-head" d={`M${bx - 4},${hy - 19} L${bx},${hy - 27} L${bx + 4},${hy - 19} Z`} />
-        <text className="kd-t" x={bx} y={hy - 33} textAnchor="middle">{WORDS.sweat}<tspan className="kd-t-n" dx="4">{v.other}</tspan></text>
-        {/* the jugs' names under them, the diet's amount with the In */}
-        <text className="kd-t kd-t-name" x={xi} y={jb + 17}>{WORDS.inWord}<tspan dx="6">{v.naIn}</tspan></text>
-        <text className="kd-t kd-t-quiet" x={xi} y={jb + 32}>{`${WORDS.diet} (${v.grams} ${WORDS.grams})`}</text>
-        <text className="kd-t kd-t-name" x={ux} y={jb + 17} textAnchor="middle">{WORDS.outWord}</text>
-        <text className="kd-t kd-t-quiet" x={ux} y={jb + 32} textAnchor="middle">{WORDS.urineSmall}</text>
-        <text className="kd-t" x={rl} y={0} style={atY(Math.max(v.own / 2, 4))}>{WORDS.kidney}<tspan className="kd-t-n" dx="4">{v.own}</tspan></text>
-        <text className="kd-t kd-fade" data-on={v.diuWord ? '' : undefined} x={rl} y={0} style={atY(v.own + v.diu / 2)}>{WORDS.diuretic}<tspan className="kd-t-n" dx="4">{v.diu}</tspan></text>
-        <text className="kd-t kd-t-kept kd-fade" data-on={v.retainedWord ? '' : undefined}
-          x={rl} y={0} style={atY(v.own + v.diu + v.retained / 2)}>{WORDS.retained}<tspan dx="4">{v.retained}</tspan></text>
-      </svg>
+    <div className="kd-screen kd-screen-na" data-part="screen">
+      <div className="kd-na-top">
+        <b className="kd-na-head" data-warm={n.warm ? '' : undefined}>{n.head}</b>
+        <span className="kd-na-sub">{n.sub}</span>
+      </div>
+      <div className="kd-na" role="img" aria-label={`${WORDS.naIntake} ${v.naIn}: ${n.sub} ${n.foot}`}>
+        <div className="kd-na-cap"><span>{WORDS.naIntake}<b data-tabular="">{v.naIn}</b></span><small>{WORDS.naDay}</small></div>
+        <div className="kd-na-bar">
+          {/* the fills, the widest under: each reaches from the bar's left end to its part's right end */}
+          <i className="kd-na-fill" data-p="diu" style={{ transform: `scaleX(${ends.diu.toFixed(4)})` }} />
+          <i className="kd-na-fill" data-p="own" style={{ transform: `scaleX(${ends.own.toFixed(4)})` }} />
+          <i className="kd-na-fill" data-p="other" style={{ transform: `scaleX(${ends.other.toFixed(4)})` }} />
+          {(['own', 'diu', 'kept'] as NaPart[]).map((id) => <i key={id} className="kd-na-at kd-na-cut" data-on={P[id].v > 0 ? '' : undefined} style={pct(P[id].x)} />)}
+          {NA_ORDER.map((id) => {
+            const f = fit(id);
+            return (
+              <span key={id} className="kd-na-at kd-na-in" data-p={id} data-fit={f} style={pct(P[id].x)}>
+                <span className="kd-na-in-two">{NA_NAME[id]}<b data-tabular="">{P[id].v}</b></span>
+                <b className="kd-na-in-num" data-tabular="">{P[id].v}</b>
+              </span>
+            );
+          })}
+        </div>
+        <div className="kd-na-names">
+          {NA_ORDER.map((id) => { const u = under.find((x) => x.id === id);
+            return <span key={id} className="kd-na-at kd-na-name" data-p={id} data-on={u ? '' : undefined} style={pct(u ? u.x : P[id].x)}>{u ? u.word : NA_NAME[id].toLowerCase()}</span>; })}
+        </div>
+        <div className="kd-na-brace" aria-hidden="true">
+          <i className="kd-na-at kd-na-tick" style={pct(n.urine.x)} />
+          <i className="kd-na-at kd-na-tick" style={pct(Math.min(0.999, n.urine.x + n.urine.w) - 0.004)} />
+          <i className="kd-na-span" style={{ transform: `translateX(${(n.urine.x * 100).toFixed(3)}%) scaleX(${Math.max(0.004, n.urine.w).toFixed(4)})` }} />
+        </div>
+        <div className="kd-na-foot">
+          <span className="kd-na-at kd-na-urine" style={pct(n.urine.x)}>{WORDS.urineNa}<b data-tabular="">{v.una}</b></span>
+          <span className="kd-na-end" data-warm={n.warm ? '' : undefined}>{n.foot}</span>
+        </div>
+      </div>
     </div>
   );
 }

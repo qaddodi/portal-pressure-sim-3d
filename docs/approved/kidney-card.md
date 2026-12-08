@@ -1,5 +1,19 @@
 # Kidney test card (Tests > Kidney)
 
+## CURRENT SODIUM SPEC: round 18 mock C2 (Mohammad, 8 Dec 2026, 8:16 AM ET: "C2 do it")
+Reference picture beside this sheet: `kidney-card-r18-sodium.png` (row C2). Mocks and scripts: `/mnt/project-files/mocks/kidney-test-card/round-15/` to `round-18/` (build15 to build18.mjs).
+Replaces the round 14 jugs (mock 3) below; Blood and Fluid are unchanged.
+- The screen opens with the balance in words: "Sodium balance is even" / "Positive sodium balance" (caution ink) / "Negative sodium balance", and one sentence: "Urine sodium meets its target;
+  the diuretic adds 67 of it." / "Urine sodium 11 against a target of 78: 67 retained." The target is the patient's own (intake less non-urinary).
+- One bar, "Sodium intake 88 mmol a day", cut by where it goes: non-urinary, kidney, diuretic, retained (hatched). A part wide enough names itself inside (name over number); a narrow
+  part carries its number and is named under the bar. "Urine sodium 78" is bracketed under kidney + diuretic; the foot at the right: "Ascites 2.7 L, steady" or "+0.5 L a day into ascites".
+- His words (8 Dec 2026, 8:07 AM ET): "i don't care for your "MUST LEAVE" the naming sucks. needs to be factual, physician-oriented, and humanized". No "Must leave", no "kept", no
+  "the belly is filling".
+- Rejected on the way (8 Dec): body in the middle (round 15, "still not intuitive"); the sink (round 16); two bars, target line, three big numbers (round 17 A, B, D); C1, C3 ledger, C4 split bands.
+- Differences from the mock: the bar is HTML (it spans the screen's width on every device, so its words never scale); the parts' words are the card's sizes (12 and 14, the mock drew 11
+  and 13); the bar block sits centred in the view's height, which the Blood picture sets; a negative balance (urine sodium above target) has its own headline and foot. The line drops
+  "Dashed: normal." (the dashed line went with the jugs).
+
 ## CURRENT SPEC: round 14 picks 1, 3 and 4 (Mohammad, 7 Dec 2026, 9:54 PM ET: "134")
 Reference pictures beside this sheet: `kidney-card-r14-blood.png` (Blood, mock 1), `kidney-card-r14-sodium.png` (Sodium, mock 3), `kidney-card-r14-fluid.png` (Fluid, mock 4).
 Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (build14.mjs; rounds 8 to 13 beside it).
@@ -20,7 +34,7 @@ Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (
   "In 88 / diet (2.0 g)" and "Out / urine". Header: Urine sodium. Row: Renin. ("it's not obvious what's intake and output; maybe add a diagram with kidney")
 - **Fluid** (mock 4): the EMR's intake and output flowsheet in mL, last 24 hours: grey bands Intake and Output, Diet as isotonic fluid; Urine, Sweat and stool, Total output; Net; then
   "Where the extra sits" (Plasma, Interstitial, Ascites, L, a bar each). Header: Above dry weight. No rows. ("ins and outs on EMR looks better")
-- Line: "Isotonic: 140 mmol of sodium is 1 L. Dashed: normal."
+- Line: "Isotonic: 140 mmol of sodium is 1 L. Dashed: normal." (8 Dec 2026: "Dashed: normal." dropped with the jugs)
 - GFR, FENa, creatinine, filtration fraction and HRS are out of the card (his ruling 7 Dec 2026, 9:24 PM ET: "outside the scope of the portal pressure simulator").
 
 ### Differences from the mocks (told in the push report)
