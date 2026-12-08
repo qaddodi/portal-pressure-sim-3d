@@ -30,10 +30,10 @@
 .kd-read[data-big] b { font-size: var(--kd-read); }
 .kd-read small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
 .kd-read .kd-range { font-weight: 400; }
-.kd-chev { width: 0; height: 8px; align-self: center; fill: none; stroke: var(--caution-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
-  transition: width var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-arw { font: 600 var(--kd-cap)/1.2 var(--ui); font-style: normal; color: var(--caution-ink); }
+.kd-read[data-big] .kd-arw { font-size: var(--kd-read); }
+.kd-read b + .kd-arw:empty { display: none; }
 .kd-read[data-dir] b, .kd-read[data-dir] small:not(.kd-range) { color: var(--caution-ink); }
-.kd-read[data-dir] .kd-chev { width: 10px; opacity: 1; }
 
 /* the Sodium picture (round 14 mock 3): one SVG at the Pro's screen width, centred in a wider screen; its parts in the card's tones; the fills and words glide (transforms only) */
 .kd-pic { display: block; width: 100%; height: 216px; overflow: visible; }
@@ -42,18 +42,22 @@
 .kd-fill { transform-box: fill-box; transform-origin: 50% 100%; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-f-diet, .kd-f-diu { fill: var(--border-strong); }
 .kd-f-own { fill: var(--text); }
-.kd-f-kept { fill: none; stroke: var(--caution-ink); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0; }
+.kd-f-kept { fill: none; stroke: var(--caution-ink); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0;
+  transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-f-kept[data-on] { opacity: 1; }
 .kd-need { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; transition: transform var(--d-small) var(--ease); }
 .kd-ureter-c { fill: none; stroke: var(--og-kidney-3); stroke-width: 6.5; }
 .kd-ureter { fill: none; stroke: var(--urine); stroke-width: 4; }
 .kd-arrow { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kd-arrow-thin { stroke-width: 1.4; }
+.kd-head { fill: var(--text-2); stroke: none; }
+.kd-tick { stroke: var(--text-3); stroke-width: 1; }
+.kd-t-n { font-weight: 600; fill: var(--text); }
 .kd-t { font: 500 var(--kd-cap) var(--ui); fill: var(--text-2); transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-t-quiet { font-weight: 400; fill: var(--text-3); }
 .kd-t-name { font-weight: 600; font-size: var(--kd-lab); fill: var(--text); }
 .kd-t-kept { font-weight: 600; fill: var(--caution-ink); }
-.kd-fade { opacity: 0; }
+.kd-fade { opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-fade[data-on] { opacity: 1; }
 
 /* the Blood picture (round 14 mock 1): the vessels with their casing and lit step (the app's vessel tone step), the branches inside the cut, the belly's ring */
