@@ -220,17 +220,15 @@ const canAbut = (wc: SkinCut, oc: SkinCut): boolean => wc.side !== undefined && 
 /** The plans of `js` and, while a merged skin and another still crowd on a vessel (a third node on the same stretch: the cava's IVCI between IVC_M and IVC_P,
  *  6.5 radii either side), the plans again with the merged skins as the junctions: one skin for the whole stretch.
  *  A second pass that fails anywhere is dropped, the first stands. */
-export function planSkins(
-  js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, minBetween: number = MIN_RINGS_BETWEEN, trueCentre = false,
-): SkinPlans {
-  const joined = joinUncuttable(js, tubes, hullFor, { trueCentre });
-  let res = planPass(joined.js, tubes, hullFor, minBetween, joined.carry, trueCentre);
+export function planSkins(js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, minBetween: number = MIN_RINGS_BETWEEN): SkinPlans {
+  const joined = joinUncuttable(js, tubes, hullFor);
+  let res = planPass(joined.js, tubes, hullFor, minBetween, joined.carry);
   const crowded = (ps: readonly SkinPlan[]): boolean => ps.some((p, i) => ps.some((q, k) => k > i && crowdOn(p, q, tubes, minBetween)));
   // (a pass that fails, or merges nothing, ends the loop on purpose: the first stands. Only running out of passes while skins still crowd is "did not settle")
   const settled = settleRounds(MERGE_PASSES, () => {
     const ps = res.plans;
     if (!crowded(ps)) return false;
-    const again = planPass(ps.map((p) => p.junction), tubes, hullFor, minBetween, new Map(ps.map((p) => [p.junction.node, p.hidden])), trueCentre);
+    const again = planPass(ps.map((p) => p.junction), tubes, hullFor, minBetween, new Map(ps.map((p) => [p.junction.node, p.hidden])));
     if (again.failures.length || again.plans.length >= ps.length) return false;
     res = { plans: again.plans, failures: res.failures, dropped: [...res.dropped, ...again.dropped], unsettled: [] };
     return true;
@@ -250,7 +248,7 @@ export function planSkins(
  */
 export const MAX_JOINS = 8;
 export function joinUncuttable(
-  js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, opts: { cache?: boolean; trueCentre?: boolean } = {},
+  js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, opts: { cache?: boolean } = {},
 ): { js: SkinJunction[]; carry: Map<string, string[]>; unsettled: string[] } {
   let cur = [...js];
   const carry = new Map<string, string[]>();
@@ -275,13 +273,7 @@ export function joinUncuttable(
       const other = cur.find((q) => q !== j && q.arms.some((b) => b.vesselId === blamed && !b.grow && mine && b.end !== mine.end));
       if (!other) continue;
       const rest = [...j.arms, ...other.arms].filter((m) => m.vesselId !== blamed), growing = rest.filter((m) => m.grow).sort((x, y) => y.restR - x.restR);
-      //  (a run-on pair that only a growing vessel makes a junction, beside a true junction of four or more permanent arms (the TIPS's mouth beside
-      // the cava's five, 8 Dec 2026): the merged centre is the true junction's own,
-//  or the cava's arms run slanted from a centre half a node off their axis and the skin bulges there; every other merge keeps the mean of its nodes)
-      const perm = (q: SkinJunction): number => q.arms.filter((m) => !m.grow).length, pj = perm(j), po = perm(other);
-      const heavy = !opts.trueCentre ? 0 : pj >= 4 && po <= 2 ? 1 : po >= 4 && pj <= 2 ? 2 : 0;
-      const na = j.node.split('+').length, nb = other.node.split('+').length;
-      const mix = (i: 0 | 1 | 2): number => (heavy === 1 ? j.J[i] : heavy === 2 ? other.J[i] : (j.J[i] * na + other.J[i] * nb) / (na + nb));
+      const na = j.node.split('+').length, nb = other.node.split('+').length, mix = (i: 0 | 1 | 2): number => (j.J[i] * na + other.J[i] * nb) / (na + nb);
       const fromOwn = (m: SkinArm): SkinArm => ({ ...m, at: m.at ?? (j.arms.includes(m) ? j : other).J });
       const arms = [...rest.filter((m) => !m.grow).sort((x, y) => y.restR - x.restR), ...growing.slice(0, SKIN_GROWERS).map(fromOwn)];
       const node = mergedNode(j.node, other.node);
@@ -303,7 +295,7 @@ export function joinUncuttable(
 }
 /** One pass of planSkins; `carry` holds the vessels each junction (a merged skin from an earlier pass) already hides whole. */
 function planPass(
-  js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, minBetween: number, carry: ReadonlyMap<string, readonly string[]>, trueCentre = false,
+  js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>, hullFor: (j: SkinJunction) => HullOk, minBetween: number, carry: ReadonlyMap<string, readonly string[]>,
 ): SkinPlans {
   const failures: SkinBuildError[] = [], dropped: SkinPlans['dropped'] = [];
   const attempt = (j: SkinJunction): SkinPlan | null => {
@@ -388,11 +380,7 @@ function planPass(
           break;
         }
         // (J is the mean of the nodes' centres, a skin already merged counting once for each node it is made of)
-        //  (...except a true junction of four or more permanent arms beside a run-on pair that only a growing vessel makes a junction (the TIPS's
-        // mouth beside the cava's five, 8 Dec 2026): the merged centre is the junction's own)
-        const pA = A.arms.filter((m) => !m.grow).length, pB = B.arms.filter((m) => !m.grow).length;
-        const aHeavy = trueCentre && pA >= 4 && pB <= 2, bHeavy = trueCentre && pB >= 4 && pA <= 2;
-        const na = aHeavy ? 1 : bHeavy ? 0 : A.node.split('+').length, nb = aHeavy ? 0 : bHeavy ? 1 : B.node.split('+').length;
+        const na = A.node.split('+').length, nb = B.node.split('+').length;
         const J: Vec3 = [(A.J[0] * na + B.J[0] * nb) / (na + nb), (A.J[1] * na + B.J[1] * nb) / (na + nb), (A.J[2] * na + B.J[2] * nb) / (na + nb)];
         // (a node retried meshed from the surface (skin-set.ts produce) keeps that in the merge: the hull of the rings is what failed for it)
         const mj: SkinJunction = { node, J, arms, ...(A.surface || B.surface ? { surface: true } : {}) };

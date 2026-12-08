@@ -14,7 +14,8 @@
 // to the table and the map still builds.
 import { CIRCUIT_D, JUNCTION_CIRCUIT } from './data.copied.ts';
 import { courseOf, cumulative, type Pt } from './paths.ts';
-import { JUNCTION_ROWS, JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { DRAWN_ROWS } from '../drawn-junctions.ts';
 import type { JunctionRow } from '../../engine/hales/portal/junctions.js';
 import { route as routeText } from './router.copied.js';
 
@@ -225,7 +226,7 @@ export function cutMap(input: CutInput): MapCuts {
 }
 
 /** The engine's table cut on the map, as the page uses it. */
-export const MAP_CUTS: MapCuts = cutMap({ rows: JUNCTION_ROWS, pieces: JUNCTION_PIECES as Record<string, string[]>, d: CIRCUIT_D, own: JUNCTION_CIRCUIT });
+export const MAP_CUTS: MapCuts = cutMap({ rows: DRAWN_ROWS, pieces: JUNCTION_PIECES as Record<string, string[]>, d: CIRCUIT_D, own: JUNCTION_CIRCUIT });
 
 /** Every edge's map course (SVG path text): the copy's, with the divided veins cut at the table's junctions and the joiners landed there. The one place the page reads a lane's course from. */
 export const CIRCUIT_COURSE_D: Readonly<Record<string, string>> = MAP_CUTS.d;

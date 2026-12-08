@@ -65,11 +65,11 @@ const GROWS: Record<string, readonly string[]> = {
   SMV: ['S_MC:0', 'REX:0'], SV_S: ['C6:0'], SVD: ['S_DSR:0'], CONF: ['S_PC:0'], PVH: ['DIPS:0'], RPV_T: ['TIPS:0'], RHV_T: ['TIPS:1'], LPV_U: ['C3:0'], LPV_X: ['REX:1'],
   IVC_M: ['S_MC:1'], IVC_C: ['C9:0'], IVC_P: ['S_PC:1'], IVC_D: ['DIPS:1'], LRV_S: ['C6:1', 'S_DSR:1'], LRV: ['C5:1'], EPI: ['C3:1'],
 };
-/** What the build leaves out of a skin: nothing now. The skins are STATIC full-size shapes (the growing arms whole, the tube's own sunk and flared end is what grows, the weld at growth 0.9 to 1), so REX (5 degrees from S_MC on SMV) and DIPS (at the merged cava node IVC_D+IVCI+IVC_P+IVC_C) are welded
+/** What the build leaves out of a skin: nothing now. The skins are STATIC full-size shapes (the growing arms whole, the tube's own sunk and flared end is what grows, the weld at growth 0.9 to 1), so REX (5 degrees from S_MC on SMV) and DIPS (at the merged cava node IVCS+IVC_D, six arms) are welded
  *  like the rest: the sheet started on the surface, one fold of the valley between two arms taken out by the loose collapse (mesh.ts). */
 const DROPPED: string[] = [];
-/** The merged skins (a junction no ring can be cut on alone joins its neighbour on the shared vessel): the cava's IVCS and the TIPS junction RHV_T beside it (six arms with the TIPS; the TIPS drains at the right hepatic vein's junction with the cava, 8 Dec 2026), the lower cava's four cuts with IVC_D (DIPS) now among them, the lower cava's four cuts, the left renal vein's two, the portal head's three, the splenic vein's two. */
-const MERGED = ['RHV_T+IVCS', 'IVC_D+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
+/** The merged skins (a junction no ring can be cut on alone joins its neighbour on the shared vessel): the cava's IVCS and its run-on IVC_D (six arms with DIPS, IVC_IS hidden), the lower cava's four cuts, the left renal vein's two, the portal head's three, the splenic vein's two. */
+const MERGED = ['IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
 /** The nodes that get a skin: every junction not in a merge, and each merge as ONE skin. */
 const BUILT = [...Object.keys(TABLE).filter((n) => !MERGED.some((m) => m.split('+').includes(n))), ...MERGED];
 const armKeys = (j: { arms: readonly { vesselId: string; end: number; grow?: boolean }[] }): string[] => j.arms.filter((a) => !a.grow).map((a) => `${a.vesselId}:${a.end}`).sort();
@@ -219,13 +219,13 @@ test('every skin of the map is STATIC (no growth morph), whole in the full shape
     assert.deepEqual(growers('SV_S+SVD'), ['C6', 'S_DSR']);
     assert.deepEqual(growers('LRV_S+LRV'), ['C5', 'C6', 'S_DSR']);
     assert.deepEqual(growers('SMV'), ['REX', 'S_MC']);
-    assert.deepEqual(growers('RHV_T+IVCS'), ['TIPS']);
-    assert.deepEqual(growers('IVC_D+IVCI+IVC_P+IVC_C'), ['C9', 'DIPS', 'S_PC']);
+    assert.deepEqual(growers('IVCS+IVC_D'), ['DIPS']);
+    assert.deepEqual(growers('IVC_M+IVCI+IVC_P+IVC_C'), ['C9', 'S_MC', 'S_PC']);
     assert.deepEqual(growers('PVH+LPV_U+LPV_X'), ['C3', 'DIPS', 'REX']);
-    assert.equal(set.skinOf('RHV_T+IVCS')!.junction.arms.length, 6, 'the five permanent arms of the merged cava node and the TIPS');
-    assert.deepEqual(set.nodes.filter((n) => set.skinOf(n)!.junction.surface).sort(), ['PVH+LPV_U+LPV_X', 'SMV']);   // (the cava's skins close on an earlier rung on the map since the TIPS joins at the cava, 8 Dec 2026)
+    assert.equal(set.skinOf('IVCS+IVC_D')!.junction.arms.length, 6, 'the five permanent arms of the merged cava node and DIPS');
+    assert.deepEqual(set.nodes.filter((n) => set.skinOf(n)!.junction.surface).sort(), ['IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'PVH+LPV_U+LPV_X', 'SMV']);
     // the plain trunks: the arms that stay, where three or more stay (a run-on pair's tubes carry the weld alone)
-    const PLAINS = ['CONF', 'IVC_D+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'RHV_T+IVCS', 'SV_S+SVD'];
+    const PLAINS = ['CONF', 'IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
     assert.deepEqual(set.nodes.filter((n) => set.plainOf(n)).sort(), PLAINS);
     for (const n of PLAINS) { const p = set.plainOf(n)!; assert.ok(p.junction.arms.every((a) => !a.grow) && p.junction.surface, `${n}: the plain trunk is meshed from the surface`); }
   } finally { scene.dispose(); setSmoothJoins(was); }

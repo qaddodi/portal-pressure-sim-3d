@@ -9,7 +9,8 @@
 // nodes: `IVC_IS`, `PVH_L`) and asks this file for its pieces. Lint rule `piece-id-literal` (scripts/lint-rules.mjs) keeps a literal `_<n>` piece id out of the source;
 //  tests/lint-rules.test.ts pins it, and tests/junction-ends.test.ts pins that every end of the table lands on the pieces this file names.
 // Pure data, no three.js.
-import { EDGES, JUNCTION_CHAINS, JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { EDGES, JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { DRAWN_CHAINS } from '../drawn-junctions.ts';
 
 interface Edge { id: string; from: string; to: string }
 const edges = EDGES as Edge[];
@@ -36,7 +37,7 @@ export function pieceStartingAt(host: string, node: string): string {
 }
 /** The piece of `host` that the share `u` of its way (0 to 1, the table's own measure) falls in: where a vein's middle is, for a label that hangs on its middle. */
 export const pieceAtShare = (host: string, u: number): string => {
-  const chain = (JUNCTION_CHAINS as { host: string; at: number[] }[]).find((c) => c.host === host), ps = piecesOf(host);
+  const chain = DRAWN_CHAINS.find((c) => c.host === host), ps = piecesOf(host);
   return chain ? ps[chain.at.filter((a) => a <= u).length]! : ps[0]!;
 };
 /** The host edge a piece belongs to (its own id for a vein nothing joins part-way along, a collateral or a shunt). */

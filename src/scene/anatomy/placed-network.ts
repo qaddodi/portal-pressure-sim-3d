@@ -12,7 +12,7 @@
 // Pure data, no three.js, no reader of network.ts (network.ts reads this).
 import { PLACED_VESSELS, PLACED_JOINS, PLACED_ORGANS } from './placement.generated.ts';
 import { DRAWN_COURSES } from './drawn-courses.ts';
-import { JUNCTION_CHAINS } from '../../engine/hales/portal/topology.js';
+import { DRAWN_CHAINS } from '../drawn-junctions.ts';
 import { ANAT_HIDDEN, EDGE_PATH_2D, FIGURE_EDGES, HIDDEN_EDGES } from './source.ts';
 import { x2d, y2d } from '../frame2d.ts';
 import { aroundEso, onEso } from './eso-wall.ts';
@@ -41,7 +41,7 @@ for (const id of OWN) PIECE_WHOLE.set(id, id);
 /** The engine's junction nodes (topology.js JUNCTION_ROWS: where a collateral, a shunt or a tributary meets a host part-way along it): node -> its host edge, its share `at` along the
  *  host's drawn course, the whole vessel it is on. */
 export const JNODE = new Map<string, { node: string; host: string; at: number; whole: string }>();
-for (const c of JUNCTION_CHAINS as { host: string; nodes: string[]; at: number[] }[]) {
+for (const c of DRAWN_CHAINS) {
   const whole = Object.keys(WHOLE_HOSTS).find((w) => WHOLE_HOSTS[w]!.includes(c.host));
   if (!whole) throw new Error(`junction host ${c.host} is on no placed whole vessel`);
   c.nodes.forEach((node, i) => JNODE.set(node, { node, host: c.host, at: c.at[i]!, whole }));
@@ -151,11 +151,6 @@ const RHV_MIN = 0.26;
 const FAIR_SPAN = 0.05;
 /** The DIPS's course as Mohammad drew it (25 Nov, picked as #2 on dips-his-course.png): its centreline in the front view (scene x, y) after the portal fork, ending on the cava's centreline at the last point's height (the cava's x is the cava's own). */
 export const DIPS_DRAWN: readonly (readonly [number, number])[] = [[-0.322, 0.48], [-0.326, 0.53], [-0.312, 0.572], [-0.282, 0.616], [-0.25, 0.646], [-0.215, 0.658], [-0.197, 0.665]];
-/** The TIPS's drawn course (scene x, y, z), 8 Dec 2026: from the right portal vein up the left of the middle hepatic vein's start, then in to the right hepatic vein's flow. */
-export const TIPS_DRAWN: readonly (readonly [number, number, number])[] = [
-  [-0.3526, 0.468, -0.002], [-0.405, 0.52, -0.012], [-0.445, 0.6, -0.025], [-0.47, 0.7, -0.04], [-0.485, 0.8, -0.055], [-0.49, 0.895, -0.07],
-  [-0.478, 0.97, -0.085], [-0.445, 1.03, -0.098], [-0.4, 1.06, -0.104],
-];
 /** The least a stent's tract keeps from any other drawn vessel, wall to wall, away from its own ends (scene units), and the stretch along it over which a push away eases out. */
 const TRACT_CLEAR = 0.009, TRACT_SPAN = 0.1;
 /** The stents and surgical shunts: tracts laid between two ends. */
@@ -209,10 +204,6 @@ function buildPlaced(): void {
   const COURSE: Record<string, V3[]> = {};
   const rOf = (k: string): number => PLACED_VESSELS[k]?.r ?? 0.01;
   for (const [k, c] of Object.entries(DRAWN_COURSES)) COURSE[k] = fair(relax(denseCurve(c), PLACED_JOINS.relax ?? 40));
-  //  (the TIPS passes LEFT of the middle hepatic vein's start and meets the right hepatic vein early, at a shallow angle, then runs on beside it to
-  // the junction the engine's table sets: Mohammad, 8 Dec 2026,
-  //  "obscured by the middle hepatic vein ... join the hepatic vein earlier at a good angle then end close to the mouth". The frozen course went straight up behind the middle vein's first stretch.)
-  COURSE.TIPS = fair(relax(denseCurve(TIPS_DRAWN.map(([x, y, z]) => [x, y, z])), PLACED_JOINS.relax ?? 40));
 
   // ---- run-ons: one smooth curve through the node ----
   /** How far either side of a run-on the joined course is relaxed (scene units; at most this share of each course). */
@@ -540,12 +531,6 @@ function buildPlaced(): void {
     for (const b of Object.values(PLACED_BRANCHES)) if (b.whole === w) { const l = lengthOf(COURSE[b.through]!); if (b.out) post = l; else pre = l; }
     return { pre, post };
   };
-  /** Arc length at which a hepatic vein's course crosses the cava's wall (the last place its centre is outside the cava's lumen); the course's length when it never enters. */
-  const wallArcOf = (C: readonly V3[]): number => {
-    const H = ownCourse(HV_OSTIA.host), R = rOf(HV_OSTIA.host), s = arc(C);
-    let k = C.length - 1; while (k > 0 && nearestOn(H, C[k]!).d < R) k--;
-    return s[k]!;
-  };
   /** The whole's real cuts (arc length), one per node between its hosts: the host edges' own ends, where the drawing cuts the vessel. */
   const REAL_S = new Map<string, number[]>();
   /** The point of course `D` at arc length `s`. */
@@ -584,7 +569,7 @@ function buildPlaced(): void {
     //  junction's depend on one another, the junction being
     //  a share of the host, so it is solved by moving the node until it holds, which takes two rounds.)
     const ext = branchExt(w), places: { node: string; host: string; s: number; taps: [string, number][] }[] = [];
-    const chains = hosts.map((host) => (JUNCTION_CHAINS as { host: string; nodes: string[]; at: number[]; taps: [string, number][][] }[]).find((c) => c.host === host));
+    const chains = hosts.map((host) => DRAWN_CHAINS.find((c) => c.host === host));
     const place = (): void => {
       places.length = 0;
       const real = realCuts(w);
@@ -592,9 +577,7 @@ function buildPlaced(): void {
       hosts.forEach((host, hi) => {
         const chain = chains[hi];
         if (!chain) return;
-        // (A hepatic vein's drawn course runs on to the cava's axis, so its last stretch is inside the cava's lumen; the engine's vein ends where it meets the cava, so the table's
-        //  share counts to the cava's WALL (8 Dec 2026, TIPS at 0.95 of the right hepatic vein: counted to the axis it lay inside the lumen). Nothing else is joined past it.)
-        const x0 = hi === 0 ? -ext.pre : real[hi - 1]! * L, x1 = hi === hosts.length - 1 ? (HEPATIC_WHOLES.has(w) ? Math.min(L, wallArcOf(C)) : L + ext.post) : real[hi]! * L;
+        const x0 = hi === 0 ? -ext.pre : real[hi - 1]! * L, x1 = hi === hosts.length - 1 ? L + ext.post : real[hi]! * L;
         chain.nodes.forEach((node, i) => {
           const s = x0 + chain.at[i]! * (x1 - x0);
           if (s < 1e-6 || s > L - 1e-6) throw new Error(`junction ${node} (${host} at ${chain.at[i]}) falls on the draw-only branch past ${w}'s real course: it needs a cut there`);

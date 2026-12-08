@@ -3,7 +3,8 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ToneKey } from '../palette.ts';
-import { JUNCTION_ROWS, JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
+import { DRAWN_ROWS } from '../drawn-junctions.ts';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 
 // Placeholder vessels for the HVPG slice. Every drawn vessel is named by its hales-engine topology edge ID, so the engine-to-mesh map is
@@ -82,7 +83,7 @@ function hostPath(h: HostDef): Vector3[] {
 
 /** Where on its host vein a junction node sits (fraction of the course), from the engine's own table. */
 function junctionAt(node: string): { host: string; at: number } | null {
-  const j = JUNCTION_ROWS.find((row) => row.node === node);
+  const j = DRAWN_ROWS.find((row) => row.node === node);
   return j ? { host: j.host, at: j.at } : null;
 }
 

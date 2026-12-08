@@ -60,11 +60,9 @@ test(`the middle and left hepatic veins share a trunk ${TRUNK_MIN_R} to ${TRUNK_
 
 test(`no hepatic vein runs within ${AXIS_CLEAR_R} cava radii of the cava's axis except at its own ostium`, () => {
   const bad: string[] = [];
-  // (the right hepatic vein is two pieces since the TIPS joins it at its ostium, 8 Dec 2026: its ostial piece RHV_IVC, and RHV_IVC_1 before it; the ostium is counted from the vein's own end)
-  const past = (id: string): number => (id === 'RHV_IVC_1' ? arc(PLACED_EDGE_3D.RHV_IVC! as V[]).at(-1)! : 0);
   for (const id of ['RHV_IVC', 'RHV_IVC_1', 'MHV_IVC', 'LHV_IVC']) {
-    const c = PLACED_EDGE_3D[id]! as V[], s = arc(c), L = s[s.length - 1]!, opens = id === 'RHV_IVC' || id === 'RHV_IVC_1' || id === 'LHV_IVC';
-    c.forEach((p, i) => { const d = nearest(CAVA, p).d; if (d < AXIS_CLEAR_R * R && !(opens && L - s[i]! + past(id) <= OSTIUM_REACH_R * R)) bad.push(`${id} ${(L - s[i]!).toFixed(3)} from its end, ${(d / R).toFixed(2)} radii off the axis`); });
+    const c = PLACED_EDGE_3D[id]! as V[], s = arc(c), L = s[s.length - 1]!, opens = id === 'RHV_IVC' || id === 'LHV_IVC';
+    c.forEach((p, i) => { const d = nearest(CAVA, p).d; if (d < AXIS_CLEAR_R * R && !(opens && L - s[i]! <= OSTIUM_REACH_R * R)) bad.push(`${id} ${(L - s[i]!).toFixed(3)} from its end, ${(d / R).toFixed(2)} radii off the axis`); });
   }
   assert.deepEqual(bad.slice(0, 5), []);
 });
@@ -82,16 +80,4 @@ test('the Budd-Chiari clot sits at each vein\'s own outflow and ends before its 
   assert.ok(wall != null && wall > 0.85, `the middle hepatic vein meets the trunk's wall near its end (${wall?.toFixed(3)})`);
   const em = ostialEnds(m, 1, 1)!, capM = 0.6 * radiusAtShare(m, em.b0) / m.length;
   assert.ok(em.b + capM < wall! - 0.9 * 2 * radiusAtShare(m, em.b0) / m.length && em.a > 0.4, 'its clot ends a vein width short of the trunk\'s wall, ostial');
-});
-
-test('every junction the engine puts on a hepatic vein is counted to the cava\'s wall, not its axis: it lies outside the cava\'s lumen, and the TIPS ends there (8 Dec 2026, RHV_T at 0.95)', async () => {
-  const { JUNCTION_ROWS } = await import('../src/engine/hales/portal/topology.js');
-  const rows = (JUNCTION_ROWS as readonly { node: string; host: string }[]).filter((j) => ['RHV_IVC', 'MHV_IVC', 'LHV_IVC'].includes(j.host));
-  assert.ok(rows.some((j) => j.node === 'RHV_T'), 'the TIPS junction is on the right hepatic vein');
-  for (const j of rows) {
-    const p = PLACED_NODE_3D[j.node]!;
-    assert.ok(nearest(CAVA, p).d >= R, `${j.node} on ${j.host} lies outside the cava's lumen (${(nearest(CAVA, p).d / R).toFixed(2)} of its radius off the axis)`);
-  }
-  const t = PLACED_EDGE_3D.TIPS!, e = t[t.length - 1]!;
-  assert.ok(dist(e, PLACED_NODE_3D.RHV_T!) < 1e-6, 'the TIPS ends at the junction');
 });

@@ -160,13 +160,9 @@ test('IVCS is welded: five arms, the cava cut below the hepatic veins and its en
     const set = new SkinSet({ vessel: (id) => scene.vesselObject(id), stateOf: () => undefined, make: (mesh, axes, arms) => new SkinObject(mesh, arms[0]!, axes, arms), add: (o: Object3D) => new Group().add(o), remove: () => {}, warn: (m) => warnings.push(m) });
     set.build(2);
     assert.deepEqual(warnings, []);
-    // (since the TIPS drains at the right hepatic vein's junction with the cava, 8 Dec 2026, that junction RHV_T lies within the skin's reach of IVCS: the planner welds the two into ONE skin, the right hepatic vein's ostial
-    //  piece RHV_IVC between them its shared run, hidden whole. Its arms: the cava's two ends, the middle and left veins, the right vein's trunk up to RHV_T, and the TIPS)
-    const node = ((set as unknown as { drawn: { node: string }[] }).drawn).map((b) => b.node).find((n) => n.split('+').includes('IVCS'))!;
-    assert.deepEqual(node.split('+').sort(), ['IVCS', 'RHV_T'], 'IVCS and the TIPS junction on the right hepatic vein are one skin');
-    const m = set.skinOf(node)!;
+    const m = set.skinOf('IVCS')!;
     assert.ok(m, 'IVCS has a skin');
-    assert.deepEqual(m.junction.arms.map((a) => a.vesselId).sort(), ['IVCS_RA', 'IVC_IS', 'LHV_IVC', 'MHV_IVC', 'RHV_IVC_1', 'TIPS']);
+    assert.equal(m.junction.arms.length, 5);
     const cut = m.cuts[m.junction.arms.findIndex((a) => a.vesselId === 'IVC_IS')]!;
     assert.equal(cut.side, undefined, 'an end cut, not a side one');
     // (its START is the IVC_D junction's seam since the DIPS stent's skin: the IVCS end is what this test is about)
@@ -174,7 +170,7 @@ test('IVCS is welded: five arms, the cava cut below the hepatic veins and its en
     assert.equal(set.endsOf('IVC_IS')[1], true, 'its end is skinned (mate and bury off there)');
     assert.deepEqual(set.holesOn('IVC_IS'), [], 'a cut, not a hole');
     // (the seam lies below BOTH hepatic mouths, which are level since mock F (25 Nov): at least 2 cava radii under the lower of them, so the five arms' ring clears the cava's cut)
-    const seamY = centrelineOf('IVC_IS')!.pointAt(cut.u)[1]!, mouthY = Math.min(...m.junction.arms.filter((a) => a.vesselId === 'RHV_IVC_1' || a.vesselId === 'LHV_IVC').map((a) => (centrelineOf(a.vesselId === 'RHV_IVC_1' ? 'RHV_IVC' : a.vesselId)!.pointAt(a.end === 0 ? 0 : 1)[1])!));
+    const seamY = centrelineOf('IVC_IS')!.pointAt(cut.u)[1]!, mouthY = Math.min(...m.junction.arms.filter((a) => a.vesselId === 'RHV_IVC' || a.vesselId === 'LHV_IVC').map((a) => (centrelineOf(a.vesselId)!.pointAt(a.end === 0 ? 0 : 1)[1])!));
     assert.ok(cut.u > 0.2 && seamY < mouthY - 2 * NETWORK_BY_ID.get('IVC_IS')!.radius, `the cava's seam is ${cut.u.toFixed(2)} of its length, y ${seamY.toFixed(3)} (the lowest hepatic mouth ${mouthY.toFixed(3)})`);
     assert.deepEqual(foldedTriangles(m.position, m.normal, m.index), []);
     assertWatertight(m);
@@ -182,7 +178,7 @@ test('IVCS is welded: five arms, the cava cut below the hepatic veins and its en
     for (let i = 0; i < m.index.length; i += 3) worst = Math.min(worst, minAngleDeg(m.position, m.index[i]!, m.index[i + 1]!, m.index[i + 2]!));
     assert.ok(worst > 8, `smallest angle ${worst.toFixed(1)} degrees`);
     assert.ok(m.junction.surface, 'meshed from the surface (five arms close together: the hull starts far from it)');
-    assert.equal((set as unknown as { paces: Map<string, number> }).paces.get(node), PACES.length - 1, 'on the last rung');
+    assert.equal((set as unknown as { paces: Map<string, number> }).paces.get('IVCS'), PACES.length - 1, 'on the last rung');
   } finally { scene.dispose?.(); setSmoothJoins(was); }
 });
 

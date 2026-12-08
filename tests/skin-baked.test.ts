@@ -53,7 +53,7 @@ test('the baked file unpacks to the skins it was made from, and a build that is 
     // five seam rings covers them all, so the cava's skin is
     //  meshed from the surface itself (skin-set.ts: the retry before a node keeps today's joins), the last rung, FROM_SURFACE. Round 17's one mouth closed on the first rung. Either way a later
     // rebuild starts at the rung that closed it)
-    const ivcs = made.skins.find((s) => s.plan.junction.node.split('+').includes('IVCS'))!;   // (IVCS+RHV_T since the TIPS drains at the right hepatic vein's junction with the cava, 8 Dec 2026)
+    const ivcs = made.skins.find((s) => s.plan.junction.node === 'IVCS')!;
     assert.equal(ivcs.pace, PACES.length - 1, 'the cava closes on the slowest rung, which a later rebuild of it starts at');
     assert.equal(ivcs.plan.junction.surface, true, 'the cava\'s skin is meshed from the surface');
 
