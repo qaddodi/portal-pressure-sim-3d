@@ -16,12 +16,20 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 - A change of unit crossfades the old outline into the new one; nothing pops.
 - Free play's Classic draws no outline (today's picture). A talk draws its own slide's unit and gives the viewer's pick back when it closes.
 
+- Sharp neighbours: in Portal, Acinus (and Voronoi) every neighbour the unit's outline touches crossfades from the blurred field to a copy of the real lobule (350 ms), the rest stay
+  blurred, and switching back eases them back. Classic keeps today's blur.
+- Show > Detailed neighbours (a switch beside Lobule drawn as, his 8 Dec ask): every lobule within three rings is a copy, blurred more the farther it lies from the lobule in focus
+  (mip levels, 0 next to it up to 3.2 at 4.6 radii); past about 4 radii the copies give way to the blurred field. It eases on and off.
+- How (src/scene/lobule/field.ts LobuleCopies): the lobule is drawn flat from above into two pictures (its body; its portal tracts alone), only when its picture changes or the zoom
+  moves a sixth, at most every 250 ms, never while it dissolves. One draw lays every copy. Each portal tract is laid whole by the one lobule that sees it as its corner 0 or 3, so a tract
+  is never three different wedges. Cost: the two pictures take the lobule's own draws once per change; at rest one extra full-screen draw with two texture reads a pixel.
+  Memory: two pictures of the lobule's screen size (iPhone 18 Pro about 1280 px a side, 17 MB with mips; capped at 2048 px, 45 MB, on a large Mac).
+
 ## Built differently from the mock (said in the push report)
+- The copies carry no flow marks (the moving chevrons stay on the lobule in focus): a copy is a still picture, drawn again only when the lobule changes.
 - The name and who drew it are one line, "Acinus (Rappaport, 1954)", not two: the names' solver places one-line names. Where the room is short it is the bare name.
 
 ## Still to build (his "do it" covers them)
-- Sharp copies of the real lobule for the neighbours a unit's outline touches, crossfading from today's blur; Classic keeps the blur (his question of 8 Dec, answered the same way).
-- "Detailed neighbours" (his ask, 8 Dec: "show full definition lobules but with blur ... blur more as you move away from the sharp focused one"): every neighbour in view a full-detail copy, blurred more with distance.
 - The Voronoi lobule, each cell growing its own lobule (portal tracts at its own corners, an off-centre central vein, sinusoids from corner to vein), slide 5 "Real lobules are not regular hexagons" with Textbook | Voronoi, and Voronoi in the Show row.
 
 ## Rejected

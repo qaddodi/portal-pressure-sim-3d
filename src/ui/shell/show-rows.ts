@@ -8,13 +8,13 @@ import type { ViewId } from './views.ts';
 import { stainPillOn } from './room.ts';
 import type { UnitId } from '../../scene/lobule/geometry.ts';
 
-export type ShowRowId = 'collaterals' | 'zones' | 'lymph' | 'bile' | 'unit' | 'stain';
+export type ShowRowId = 'collaterals' | 'zones' | 'lymph' | 'bile' | 'neighbours' | 'unit' | 'stain';
 
 /** What each view can draw, in the order the menu lists it. */
 export const VIEW_ROWS: Record<ViewId, readonly ShowRowId[]> = {
   circuit: ['collaterals'],
   anatomic: ['collaterals'],
-  lobule: ['zones', 'lymph', 'bile', 'unit', 'stain'],
+  lobule: ['zones', 'lymph', 'bile', 'neighbours', 'unit', 'stain'],
   sinusoid: [],
 };
 
@@ -22,8 +22,11 @@ export const VIEW_ROWS: Record<ViewId, readonly ShowRowId[]> = {
 export const showRows = (view: ViewId, h: number): readonly ShowRowId[] => VIEW_ROWS[view].filter((r) => !(r === 'stain' && stainPillOn(view, h)));
 
 /** The words of a row, as the menu says them (strings.generated.ts menus.blood, menus.lobule, menus.stain's section). */
-export const ROW_LABEL: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zones: 'Zones 1 to 3', lymph: 'Lymph', bile: 'Bile', unit: 'Lobule drawn as', stain: 'Stain' };
-const SHORT: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zones: 'Zones', lymph: 'Lymph', bile: 'Bile', unit: 'Units', stain: 'Stain' };
+export const ROW_LABEL: Record<ShowRowId, string> = {
+  collaterals: 'Collateral routes', zones: 'Zones 1 to 3', lymph: 'Lymph', bile: 'Bile', neighbours: 'Detailed neighbours', unit: 'Lobule drawn as', stain: 'Stain',
+};
+const SHORT: Record<ShowRowId, string> = {
+  collaterals: 'Collateral routes', zones: 'Zones', lymph: 'Lymph', bile: 'Bile', neighbours: 'Neighbours', unit: 'Units', stain: 'Stain' };
 
 /** What the right-click menu's Figure row says the Show menu holds here: "Zones, Lymph, Bile, Stain", "Collateral routes"; empty when there is no Show menu. */
 export const showWords = (rows: readonly ShowRowId[]): string => rows.map((r) => SHORT[r]).join(', ');

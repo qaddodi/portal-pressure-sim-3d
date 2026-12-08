@@ -87,7 +87,8 @@ export function ContextMenu() {
   const [page, setPage] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null);
   const figure = useShell((s) => s.figure), collaterals = useBlood((s) => s.collaterals);
-  const showState: CmShowState = { collaterals, zones: figure.zones, lymph: figure.lymph, bile: figure.bile, stain: stainOfFigure(figure), unit: figure.unit };
+  const showState: CmShowState = { collaterals, zones: figure.zones, lymph: figure.lymph, bile: figure.bile,
+    neighbours: figure.neighbours, stain: stainOfFigure(figure), unit: figure.unit };
   const subId = page ?? last ?? flatRows(groups).find((r) => r.chev)?.id ?? null;
   const subGroups = subId && SUBMENUS[subId] ? [{ title: null, rows: [BACK_ROW] }, ...SUBMENUS[subId]!(show, showState)] : [];
   const rows = flatRows(page ? subGroups : groups);

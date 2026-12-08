@@ -136,6 +136,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   lymph: 'M12 3.5s5 5.4 5 8.8a5 5 0 0 1-10 0c0-3.4 5-8.8 5-8.8zM4 20c2.7-1.5 5.3 1.5 8 0s5.3-1.5 8 0',
   // Collaterals layer
   route: 'M6 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.5 14.5c1.5-3 3.5-4 5-4.5s3-1 4-2.5',
+  // Detailed neighbours (a lobule with its neighbours round it)
+  lobules: 'M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5zM12 3v2.5M19.8 7.5l-2.2 1.25M19.8 16.5l-2.2-1.25M12 21v-2.5M4.2 16.5l2.2-1.25M4.2 7.5l2.2 1.25',
   // Bile layer (albumin moves to its own tube)
   drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z',
   // Kidney tab (the kidney with its ureter leaving the hilum)

@@ -120,6 +120,7 @@ export const framePart = scenePart<CelScene>()({
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
         const det3 = live && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
         lap('strand detail');
+        if (away || det3) this.lobule.copies.touch();   // (the strands' detail or a picture sent ahead changed what the lobule shows: its neighbours' copies follow)
         if (live) this.lobule3d.stepLines(this.rig.camera, this.rig.viewWidth);
         lap('strand lines');
         if (live) this.sinus3d.setLobuleTop(this.lobule3d.diveTopZ());

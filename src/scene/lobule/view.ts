@@ -26,8 +26,8 @@ import { LobuleMark } from './mark.ts';
 import { lobuleWorld } from './frames.ts';
 import type { InkContext } from './ink.ts';
 import { washProgress } from './wash.ts';
-import { FieldClient, NeighbourField, fieldQuantizer } from './field.ts';
-import { unitShape, type UnitId, type UnitShape } from './geometry.ts';
+import { FieldClient, LobuleCopies, NeighbourField, fieldQuantizer } from './field.ts';
+import { touchedLobules, unitShape, type UnitId, type UnitP, type UnitShape } from './geometry.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
 import { endTaper } from './lymph.ts';
 import { defaultCanvas, type MakeCanvas } from './plate.ts';
@@ -48,7 +48,7 @@ const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - s
 
 // (zonemarks: the numbers 1 2 3 and their arrows across the lobule, zone-marks.ts; a slide's own, drawn by the captions)
 // (units: the unit's outline drawn even for the Classic lobule, a slide's own (geometry.ts units); free play draws it only for a unit that is not the Classic one)
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean }
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean; neighbours?: boolean }
 export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -73,10 +73,10 @@ export class LobuleView {
   /** The state the model asks for (what `cur` eases toward): the micro 3D lobule builds its tiles and marks for THIS once, and eases between the two builds, instead of rebuilding for every eased step. */
   get goalState(): Readonly<Cur> { return this.goal; }
   private goal: Cur = { ...REST };
-  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false, zonemarks: false };
+  private layers: LobuleLayers = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false, zonemarks: false, neighbours: false };
   /** The stain the figure shows now (stain.ts): the Lobule3D's stepStain sets it, one kind at a time; the neighbouring lobules' tile is painted in it. */
   private stainShown: StainKind | null = null;
-  setStainShown(s: StainKind | null): void { if (s !== this.stainShown) { this.stainShown = s; this.dirty = true; } }
+  setStainShown(s: StainKind | null): void { if (s !== this.stainShown) { this.stainShown = s; this.dirty = true; this.copies.touch(); } }
   /** The layers' fades, 0..1 (each eases over FLOW_FADE_MS: nothing pops). */
   lyFade = 1;
   bileFade = 0;
@@ -87,6 +87,8 @@ export class LobuleView {
   private greyK = 0;
   /** The out-of-focus neighbours. */
   readonly field: NeighbourField;
+  /** The neighbours drawn as copies of this lobule (field.ts): those a unit's outline touches, all within reach with Detailed neighbours. */
+  readonly copies = new LobuleCopies();
   /** The halo on the part the learner tapped (mark.ts). */
   private mark: LobuleMark;
   private readonly fsQ = fieldQuantizer();
@@ -109,6 +111,7 @@ export class LobuleView {
     this.field.onTile = () => { this.dirty = true; this.onTile?.(); };
     this.field.mesh.name = 'lobule/field';
     this.group.add(this.field.mesh);
+    this.group.add(this.copies.mesh);
     for (const c of buildBile(net)) this.bilePick.push({ id: BILE_ID + this.bilePick.length, kind: c.kind, pts: c.pts, ...(c.tri != null ? { tri: c.tri } : {}) });
     this.mark = new LobuleMark(this.group);
     this.applyLook(this.look);
@@ -118,7 +121,7 @@ export class LobuleView {
   // ---- looks ----------------------------------------------------------------------------------------------------------------------
 
   applyLook(look: LookId): void {
-    this.look = look; this.mark.setColour(highlightColour(LOBULE_PALETTES[look], 'portal')); this.dirty = true;
+    this.look = look; this.copies?.touch(); this.mark.setColour(highlightColour(LOBULE_PALETTES[look], 'portal')); this.dirty = true;
   }
 
   // ---- what the slide and the model say -------------------------------------------------------------------------------------------
@@ -154,9 +157,17 @@ export class LobuleView {
   /** The unit whose outline the figure draws now: the one chosen, unless it is the Classic lobule and no slide asks for its outline (free play draws the plain lobule as ever). */
   get unitDrawn(): UnitShape | null { return this.unit !== 'classic' || this.layers.units ? unitShape(this.unit) : null; }
   get currentLayers(): Readonly<LobuleLayers> { return this.layers; }
+  /** The neighbours the drawn unit's outline reaches into (their copies are sharp): none for the Classic lobule, which keeps today's blurred field. */
+  private unitTouched(): readonly UnitP[] {
+    const u = this.unitDrawn, id = u && u.id !== 'classic' ? u.id : null;
+    if (id !== this.touchedFor) { this.touchedFor = id; this.touched = u && id ? touchedLobules(u.poly) : []; }
+    return this.touched;
+  }
+  private touchedFor: UnitId | null = null;
+  private touched: readonly UnitP[] = [];
 
   /** The colour lens the vessels wear (the Layers menu's, as the 2D lobule colours its lumen by it): the figure's lens where the lobule defines it, Pressure where it does not (lenses/in-view.ts). */
-  setLens(lens: LensId): void { this.asked = lens; const s = shownLens('lobule', lens); if (s === this.lens) return; this.lens = s; this.dirty = true; }
+  setLens(lens: LensId): void { this.asked = lens; const s = shownLens('lobule', lens); if (s === this.lens) return; this.lens = s; this.dirty = true; this.copies.touch(); }
   /** The lens the lobule draws (its own, after in-view.ts); `askedLens` is the figure's, for a view that reads the lobule's model under its own lens (the sinusoid). */
   get currentLens(): LensId { return this.lens; }
   get askedLens(): LensId { return this.asked; }
@@ -186,15 +197,19 @@ export class LobuleView {
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;
-    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
+    if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) { moving = true; this.copies.touch(); }
     // the layers fade in and out (the ducts shrink to nothing, never pop). Reduce Motion keeps every one of these times: they are fades and fills, not travel (a11y/motion.ts, 4 Dec M-02)
     const k = Math.min(1, dt / FLOW_FADE_MS);
     const step = (v: number, goal: number) => (Math.abs(goal - v) <= k ? goal : v + Math.sign(goal - v) * k);
     const ly = this.layers.lymph ? 1 : 0, bi = this.layers.bile ? 1 : 0, zo = this.layers.zones ? 1 : 0;
-    if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
+    if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) {
+      this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; this.copies.touch();
+    }
     if (this.mark.step(dt)) moving = true;
     this.wantTissue();
     if (this.field.step(dt)) moving = true;
+    this.copies.want(this.unitTouched(), !!this.layers.neighbours);
+    if (this.copies.step(dt)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
     if (this.washOn) { const kk = washProgress(now - this.washAt); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }
@@ -280,5 +295,5 @@ export class LobuleView {
     this.dirty = true;
   }
 
-  dispose(): void { this.mark.dispose(); this.field.dispose(); }
+  dispose(): void { this.mark.dispose(); this.field.dispose(); this.copies.dispose(); }
 }

@@ -29,8 +29,8 @@ test('every chevron row has a submenu with rows, in every view, kind and height'
 
 test('the Figure submenu lists what Show holds here, every switch says its state on and off, and Settings is not in it', () => {
   const lobule = flatRows(SUBMENUS.show!(showRows('lobule', 844), { ...OFF, zones: true, bile: false })).filter((r) => !r.id.startsWith('show:unit:'));
-  assert.deepEqual(lobule.map((r) => r.id), ['show:zones', 'show:lymph', 'show:bile']);
-  assert.deepEqual(lobule.map((r) => r.on), [true, true, false], 'a switch carries true or false, never nothing');
+  assert.deepEqual(lobule.map((r) => r.id), ['show:zones', 'show:lymph', 'show:bile', 'show:neighbours']);
+  assert.deepEqual(lobule.map((r) => r.on), [true, true, false, false], 'a switch carries true or false, never nothing');
   // (Lobule drawn as: one pick under its own heading, as the stain, the one picked marked "on"; docs/approved/lobule-units.md)
   const units = SUBMENUS.show!(showRows('lobule', 844), { ...OFF, unit: 'acinus' }).find((g) => g.title === 'Lobule drawn as')!;
   assert.deepEqual(units.rows.map((r) => [r.id, r.hint]), [['show:unit:classic', undefined], ['show:unit:portal', undefined], ['show:unit:acinus', 'on']]);

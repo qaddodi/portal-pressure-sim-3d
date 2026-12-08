@@ -180,7 +180,8 @@ export const STENCIL_USERS: ReadonlyArray<{ owner: StencilOwner; passes: readonl
  *  the devices (1000 and on). */
 export const ORDER = {
   // the lobule's own space (micro3d/lobule3d.ts), in the organs' pass before every organ
-  lobuleGround: -6, lobuleCells: -5, lobuleField: -3, lobuleCellPlate: -2.5, lobuleMarks: -2, lobuleLines: -1.9, bile: -1.8, lymph: -1.7, lobuleVessels: -1, lobuleScar: 0, lobuleUnit: 0.5,
+  lobuleGround: -6, lobuleCells: -5, lobuleField: -3,
+  lobuleCopies: -2.9, lobuleCellPlate: -2.5, lobuleMarks: -2, lobuleLines: -1.9, bile: -1.8, lymph: -1.7, lobuleVessels: -1, lobuleScar: 0, lobuleUnit: 0.5,
   // the disease layer under the organs
   flank: -1, shellBack: -0.5,
   /** Organs: slot `2 * rank` for the fill and `2 * rank + 1` for the line (organOrder). The gut has its own table below. */

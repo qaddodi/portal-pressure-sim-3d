@@ -240,7 +240,8 @@ export class UnitInk {
   private kb = 0;
   constructor(R: number, fade: { value: number }, dpr: { value: number }) {
     this.mat = new ShaderMaterial({ name: 'lobule unit ink',
-      vertexShader: UNIT_VS, fragmentShader: UNIT_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+      // (depth-tested as the marks plate it lies on: the sinusoid that stands over the lobule at the dive's landing hides it)
+      vertexShader: UNIT_VS, fragmentShader: UNIT_FS, transparent: true, depthTest: true, depthWrite: false, toneMapped: false,
       uniforms: {
         uHalf: { value: UNIT_HALF }, uScale: { value: R }, fade, uDpr: dpr,
         uPolyA: { value: vecs(UNIT_MAX_CORNERS) }, uPolyB: { value: vecs(UNIT_MAX_CORNERS) }, uNA: { value: 0 }, uNB: { value: 0 },

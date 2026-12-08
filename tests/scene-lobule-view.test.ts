@@ -74,9 +74,12 @@ test('inlet venules leave their triad with the 2D slope and arrive flat, so two 
 // ---- the shots ---------------------------------------------------------------------------------------------------------------------
 
 test('every camera name the 2D decks use has a shot, aimed at the lobule (or the sinusoid) and zoomed as in 2D', () => {
-  assert.deepEqual([...LOBULE_CAMS].sort(), ['lobule', 'lobule:central', 'lobule:central-close', 'lobule:fit', 'lobule:sinusoid', 'lobule:sinusoid-close', 'lobule:triad', 'lobule:triad-close', 'sinusoid']);
+  assert.deepEqual([...LOBULE_CAMS].sort(), ['lobule', 'lobule:central', 'lobule:central-close', 'lobule:fit', 'lobule:sinusoid', 'lobule:sinusoid-close', 'lobule:triad', 'lobule:triad-close',
+    'lobule:unit-acinus', 'lobule:unit-classic', 'lobule:unit-portal', 'lobule:unit-voronoi', 'sinusoid']);
   const fit = lobuleShot('lobule');
   assert.deepEqual(lobuleShot('lobule:fit'), fit);
+  // (the units' cameras, docs/approved/lobule-units.md: the Classic button keeps the whole-lobule frame; the others centre their unit, lobule-units.test.ts)
+  assert.deepEqual(lobuleShot('lobule:unit-classic'), fit);
   assert.deepEqual(fit.target, lobuleWorld([0, 0, 0]));
   const triad = lobuleShot('lobule:triad'), sin = lobuleShot('lobule:sinusoid'), cv = lobuleShot('lobule:central');
   // the triad station is centred ON the left portal tract (25 Nov, framing rule S7: it was 12% of the way toward the centre) at 1.75 times 2D's zoom; the sinusoid station half way at twice the fit (shots are in world units: inside the liver)
