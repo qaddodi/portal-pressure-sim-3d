@@ -6,8 +6,8 @@ import { useLabels } from '../../scene/labels/store.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
-import { useUi } from '../ui-store.ts';
-import { unitCam } from '../../scene/lobule/shots.ts';
+import { unitCam, type LobuleCam } from '../../scene/lobule/shots.ts';
+import { freePlayRoom } from './view-actions.ts';
 import type { UnitId } from '../../scene/lobule/geometry.ts';
 
 export const BLOOD_SWITCHES = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels'] as const satisfies readonly (keyof BloodChoice)[];
@@ -103,6 +103,12 @@ export function setUnitPick(u: UnitId): void {
   useShell.getState().setFigure({ unit: u });
   if (talkOn()) return;
   sceneApi.setLobuleUnit(u);
-  const s = useShell.getState(), room = useUi.getState().boxes.free;
-  if (s.view === 'lobule' && room.w > 0 && room.h > 0) sceneApi.showView('lobule', room, unitCam(u));
+  frameLobule(unitCam(u));
+}
+/** In free play on the Lobule, glide the camera to `cam` framed in the figure's own room. (It framed `boxes.free`, the room a talk's cards leave: empty outside a talk, so a pick in
+ *  free play moved nothing, and after a talk it framed that talk's room: his 8 Dec "when i draw lobule as portal or acinus, we should maybe recenter the camera/fit view?".) */
+function frameLobule(cam: LobuleCam): void {
+  if (talkOn() || useShell.getState().view !== 'lobule') return;
+  const room = freePlayRoom('lobule');
+  if (room.w > 0 && room.h > 0) sceneApi.showView('lobule', room, cam);
 }

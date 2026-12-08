@@ -8,7 +8,7 @@
 import { ORDER } from '../compositor.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { CanvasTexture, Color, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
-import { CustomBlending, Matrix4, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, Vector3, WebGLRenderTarget, type Camera, type WebGLRenderer } from 'three';
+import { CustomBlending, Matrix4, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, Quaternion, Vector3, WebGLRenderTarget, type Camera, type WebGLRenderer } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
@@ -552,15 +552,30 @@ export class LobuleCopies {
       this.body = mk('lobule copy body'); this.tract = mk('lobule copy tracts');
       this.mat.uniforms.uBody!.value = this.body.texture; this.mat.uniforms.uTract!.value = this.tract.texture;
     }
-    this.camera.matrix.copy(world).multiply(_mZ); this.camera.matrixWorldNeedsUpdate = true; this.camera.updateMatrixWorld(true);
+    LobuleCopies.aim(this.camera, world);
     // (the lines are as many CSS px wide on a copy as on the lobule in focus at the same size: the picture's px to a CSS px is its px per radius over the screen's CSS px per radius)
     const cdpr = n / (2 * PLATE_BOX * pxPerR), res = n / cdpr;
     paint(this.body, this.camera, 'body', cdpr, res);
     paint(this.tract!, this.camera, 'tracts', cdpr, res);
     this.has = true; this.stale = false; this.capAt = now; this.capPxPerR = pxPerR; this.captures++;
   }
+  /** Puts the flat camera over the lobule's frame `world`: 100 radii above its plate, looking down, the plate's box filling its picture.
+   *  ROOT CAUSE (8 Dec, "nothing happens when i hit detailed neighbors"): the camera was given `world` as its matrix, scale and all (the lobule is a thousandth of the
+   *  figure's size), but three's camera (r187, Camera.updateMatrixWorld) leaves the scale out of its view, so the plate was seen a thousand times too small and 100 units too
+   *  close: every vertex fell on one point in front of the near plane, both pictures came out empty and every copy was clear. The camera now carries the frame's place and turn
+   *  only, and the scale goes into its box and its near and far (tests/lobule-copies.test.ts holds the plate filling the picture). */
+  static aim(camera: OrthographicCamera, world: Matrix4): void {
+    world.decompose(_cP, _cQ, _cS);
+    const k = Math.abs(_cS.x), b = PLATE_BOX * LOBULE_R * k, up = COPY_CAM_UP * Math.abs(_cS.z);
+    camera.matrix.compose(_cA.set(0, 0, COPY_CAM_UP).applyMatrix4(world), _cQ, _cB.set(1, 1, 1));
+    camera.left = -b; camera.right = b; camera.top = b; camera.bottom = -b;
+    camera.near = up / 100; camera.far = 2 * up; camera.updateProjectionMatrix();
+    camera.matrixWorldNeedsUpdate = true; camera.updateMatrixWorld(true);
+  }
   /** The pictures' memory on the GPU (bytes, mips included): ?perf and the cost note. */
   get bytes(): number { const n = this.body?.width ?? 0; return Math.round(2 * n * n * 4 * (4 / 3)); }
   dispose(): void { this.body?.dispose(); this.tract?.dispose(); this.mat.dispose(); this.mesh.geometry.dispose(); }
 }
-const _cA = new Vector3(), _cB = new Vector3(), _mZ = new Matrix4().makeTranslation(0, 0, 100);
+const _cA = new Vector3(), _cB = new Vector3(), _cP = new Vector3(), _cS = new Vector3(), _cQ = new Quaternion();
+/** How far above its plate the flat camera sits (lobule radii, the lobule's own frame). */
+const COPY_CAM_UP = 100;

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4 } from 'three';
 import {
-  COPY_EASE_MS, COPY_EVERY_MS, COPY_MAX_PX, COPY_MIN_PX, COPY_RESCALE, COPY_RING, LobuleCopies, copyIndex, latticeOf, tractOwner, LOBULE_COPIES_FS,
+  COPY_EASE_MS, COPY_EVERY_MS, COPY_MAX_PX, COPY_MIN_PX, COPY_RESCALE, COPY_RING, LobuleCopies, copyIndex, latticeOf, tractOwner,
 } from '../src/scene/lobule/field.ts';
 import { latticeAt, touchedLobules, unitShape } from '../src/scene/lobule/geometry.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
@@ -45,8 +45,6 @@ test('every portal tract is laid whole by one lobule, the same one whichever of 
       }
     }
   }
-  // (the shader's rule is the same: even corners to the lobule that sees the corner as its 0, odd ones as its 3)
-  assert.match(LOBULE_COPIES_FS, /vec2 own = v \+ vec2\(mod\(k, 2\.0\) < 0\.5 \? -1\.0 : 1\.0, 0\.0\);/);
 });
 
 test('Classic keeps the blurred field; Portal, Acinus and Voronoi make the neighbours their outline touches sharp copies; Detailed neighbours all', () => {

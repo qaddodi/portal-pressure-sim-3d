@@ -15,10 +15,14 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 
 const label = (v: ViewId) => UI.views.find((x) => x.id === v)!.label;
 
+/** The figure's room in free play for a view: the screen less the bars and the open cards (the room every free-play camera move frames in; the deck's `boxes.free` is a talk's). */
+export function freePlayRoom(v: ViewId): { x: number; y: number; w: number; h: number } {
+  const { vp, device } = useUi.getState();
+  return cutRoom(viewRoom(v, vp, device));
+}
 /** Put the figure's view on the scene and fly the camera to it (the Circuit: the body's vessels fly onto the map, the camera on the same clock). */
 export function showView(v: ViewId): void {
-  const { vp, device } = useUi.getState();
-  const room = cutRoom(viewRoom(v, vp, device));
+  const room = freePlayRoom(v);
   sceneApi.showView(v === 'lobule' ? 'lobule' : v === 'sinusoid' ? 'sinusoid' : v === 'circuit' ? 'circuit' : 'body', room);
 }
 
