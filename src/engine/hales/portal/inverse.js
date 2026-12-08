@@ -65,7 +65,7 @@ export const SIDE_COST = 3;
 export const costOf = (f, p) => {
   const fam = FAMILY[f], axes = fam.axes;
   let c = 0;
-  for (const k of axes) c += LESION_COST + SEVERITY_COST * p[k];
+  for (const k of axes) c += LESION_COST + SEVERITY_COST * p[k] + (LESION[k].prior || 0);   // (a rarer cause of the same readings costs its prior, so the common one leads a tie: constrictive pericarditis behind right heart failure)
   for (const id of fam.sides || NO_SIDES) if (id in p) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);
   return c;
 };
@@ -268,7 +268,7 @@ export function whyBeats(readings, a, b) {
  * with two or more scenarios in `play`, and marks each family's `tieGroup`.
  */
 export const NATURAL_TIES = Object.freeze([
-  { id: 'heart', text: 'The model cannot separate right heart failure from constrictive pericarditis; echocardiography with the RA waveform, or cardiac MR, decides.', key: (id) => (FAMILY[id].axes.includes('rhf') || FAMILY[id].axes.includes('constr') ? id.replace('constr', 'rhf') : null) },
+  { id: 'heart', text: 'The readings fit one congested right heart. Its causes are left heart disease, pulmonary hypertension and tricuspid regurgitation, and constrictive pericarditis, a less frequent one; the model cannot tell them apart, and echocardiography with the RA waveform, or cardiac MR, does.', key: (id) => (FAMILY[id].axes.includes('rhf') || FAMILY[id].axes.includes('constr') ? id.replace('constr', 'rhf') : null) },
   { id: 'pre', text: 'A presinusoidal block, PVT, and PVT with mild fibrosis give the same readings in the model; portal vein Doppler or CT and a liver biopsy decide.', set: ['presin', 'pvt', 'sinus+pvt', 'presin+pvt'] },
 ]);
 export function tiesOf(play) {

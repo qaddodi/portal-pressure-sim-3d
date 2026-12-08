@@ -21,7 +21,7 @@ export const CASES = Object.freeze([
     keys: ['whvp', 'fhvp', 'lsm', 'spleen', 'plt', 'pvVel', 'varix'] },
   { id: 'ivcweb', label: 'IVC web', f: 'ivcweb', p: { ivcweb: 0.55 }, leads: ['ivcweb'], note: 'The hepatic venous pressures are high because the suprahepatic IVC is stenosed; the RA pressure is normal.',
     keys: ['whvp', 'fhvp', 'ivc', 'ra', 'asc', 'lsm'] },
-  { id: 'rhf', label: 'Right heart failure', f: 'rhf', p: { rhf: 0.65 }, leads: ['rhf', 'constr'], note: 'The FHVP rises with the RA pressure. The model cannot separate heart failure from constriction.',
+  { id: 'rhf', label: 'Cardiac congestion (right heart failure)', f: 'rhf', p: { rhf: 0.65 }, leads: ['rhf'], note: 'The FHVP rises with the RA pressure. Right heart failure leads; the model cannot separate it from constriction, a rarer cause.',
     keys: ['whvp', 'fhvp', 'ra', 'lsm', 'asc', 'saag', 'plt', 'spleen'] },
   { id: 'cirrhosis-rhf', label: 'Cirrhosis with right heart failure', f: 'sinus+rhf', p: { sinus: 0.6, rhf: 0.4 }, leads: ['sinus+rhf'], note: 'A WHVP far above the FHVP, and both high: two lesions are needed.',
     keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'asc'] },

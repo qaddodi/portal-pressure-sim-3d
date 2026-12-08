@@ -16,6 +16,8 @@ import { albuminOfDisease } from './scenario.js';
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
 const r3 = (v) => Math.round(v * 1000) / 1000;
+/** What a lesion that is a rarer cause of the same readings costs the ranking before the readings are looked at (inverse.js costOf), in the same unit as a misfit. */
+export const CONSTR_PRIOR = 3;
 const bound = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /** The cirrhosis slider as the app prints it: 0 to 100%. The model has no histological stage, so the search never names one. */
@@ -61,14 +63,14 @@ const LESIONS = [
     days: () => 240, volume: () => 0,
     limits: 'A thrombus occluding 65 to 75% of the lumen still allows flow; absent flow needs near-complete occlusion. The model does not draw a cavernoma.', ev: '',
     outside: 'Doppler or contrast CT or MR of the portal vein, which shows a cavernoma; the model does not draw one.' },
-  { id: 'rhf', short: 'Right heart failure', label: 'Right heart failure with TR', sub: 'High right atrial pressure transmitted back to the liver.', group: 'Cardiac', slot: 'heart', step: 0.1,
+  { id: 'rhf', short: 'Cardiac congestion', label: 'Cardiac congestion (right heart failure)', sub: 'High right atrial pressure transmitted back to the liver: right heart failure from left heart disease, pulmonary hypertension or tricuspid regurgitation.', group: 'Cardiac', slot: 'heart', step: 0.1,
     set: (u) => ({ contr: r2(0.7 - 0.5 * u), tr: r2(0.2 + 0.7 * u), vol: Math.round(200 + 1600 * u) }),
     patch: (u) => { const s = LES_SET.rhf(u); return { contractility: s.contr, tr: s.tr }; },
     settings: (u) => { const s = LES_SET.rhf(u); return [kv('RV contractility', `${s.contr} (1 is normal)`), kv('Tricuspid regurgitation', `${s.tr} (0 to 1)`)]; },
     days: () => 60, volume: (u) => LES_SET.rhf(u).vol,
     limits: 'The model’s heart is RV contractility, tricuspid regurgitation and the volume it holds; it cannot draw the RA waveform that separates heart failure from constriction.', ev: '',
     outside: 'Echocardiography with the RA waveform, which the model cannot draw.' },
-  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1,
+  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1, prior: CONSTR_PRIOR,
     set: (u) => ({ peric: r2(0.5 + 0.5 * u), vol: Math.round(200 + 1600 * u) }),
     patch: (u) => ({ pericardial: LES_SET.constr(u).peric }),
     settings: (u) => { const s = LES_SET.constr(u); return [kv('Constriction', `${s.peric} (0 to 1)`)]; },
@@ -139,7 +141,7 @@ const merge = (a, b) => {
 const cross = (axes) => Object.entries(axes).reduce((acc, [k, vals]) => acc.flatMap((o) => vals.map((v) => ({ ...o, [k]: v }))), [{}]);
 
 // The levels the shipped library tries for a family of one, two or three lesions; the worker's fit moves off them continuously.
-const LEVELS = { 1: [0.15, 0.3, 0.4, 0.55, 0.65, 0.75, 1], 2: [0.25, 0.4, 0.6, 0.9], 3: [0.3, 0.8] };
+const LEVELS = { 1: [0.15, 0.3, 0.4, 0.55, 0.58, 0.61, 0.65, 0.75, 1], 2: [0.25, 0.4, 0.6, 0.9], 3: [0.3, 0.8] };
 
 /** Every mix of one to three lesions with no two in one slot (one heart lesion, one venous block). */
 function familiesOf() {
