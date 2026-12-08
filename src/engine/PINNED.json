@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "e711ee1971737dfb2ed2237f78b1337abc03b6bd"
+    "commit": "45d56043a1bbf8a60b445f781c82beb433555a1b"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -27,13 +27,13 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "f06e7f7cc563173dd468113538d8c8fe95b3a3501922e9ab283968e90feac85a",
-    "hales/portal/inverse-library.js": "3930067e7469f9a46d5d3643bcfb54e9d32360dd7069d95648e7fc7f184bf613",
+    "hales/portal/inverse-library.js": "ddffd81c30be697ea8d185eb2aa9cbbe5ab768148ab86f0e30c305bf6ee54125",
     "hales/portal/inverse-run.js": "338cf98fd3ebc2bb3e512ca37101f3b5ea4078c1ff8d148a833e424a31dc2263",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
     "hales/portal/inverse-try-readings.js": "a03fb65770b0463b5c385c653ef7a2d61cadea377aacc064ab1344f91113f74a",
     "hales/portal/inverse.js": "25126be227938687c0acdf943a18030f205fb69eeec0c914516b9166b2515f9d",
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
-    "hales/portal/junctions.js": "f62f1ffa90421a1b702d3711c3e50f8e3650e5e9fbcf25fcdac8b74e70f3dbe3",
+    "hales/portal/junctions.js": "3a35a3239c3eb17db35304a5ac6be19bbcb909844cb06c67f468ca72c6b77bb6",
     "hales/portal/kidney-cuts.js": "e0534d1944cc3987d4ad4290eb493755b218094e52e9c6ecb201f49cbd819e29",
     "hales/portal/kidney.js": "8dc8a1412173955e57f1ac8b48d78f037b3ea3700d46e47d6eb205b47a5ac595",
     "hales/portal/lc-first.js": "9afb5c1db2a77b6747ec7e4ffb9612d40814222e8ad008a8c76f620a839a5e71",
@@ -49,7 +49,7 @@
     "hales/portal/stent-geom.js": "21068a195ecc81da9849132c6611c63a11b0926abf1ec66cb6995d2f3d1360c9",
     "hales/portal/stent-trace.js": "4325e93743b3365c48661f8361efe4ef5eb972f89f67301cdc6b71d85ce05da4",
     "hales/portal/topology.d.ts": "a0ff8a7ddbb4c366dcffafacb477fd4d9b662824f8356a569b1d70ae07040944",
-    "hales/portal/topology.js": "b72c7223eeca9c807f2a1125ed34cab77ca066cbe4e401b1bd32dbc86b5c7e7f",
+    "hales/portal/topology.js": "0613fd5887f9110cfb0976f731d3591264b519148b2ed532978c5832f082c474",
     "hales/portal/trail-calm.js": "2c6799c883feda1a58edfe545f2b89306e2de712da7ce23af1bfefa9334855b1",
     "hales/portal/transfusion-cuts.js": "843c54edfe9660f62e80df092fb05e5286bb9d225856f50612ab8df062473f3d",
     "hales/portal/wall-read.js": "e559b017380809c0cd0dca7a22578eb7c195f1970585bbcdc78909a29ca9f251",
