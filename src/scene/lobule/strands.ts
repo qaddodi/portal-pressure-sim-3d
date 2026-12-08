@@ -280,6 +280,9 @@ function palette(dark: boolean, tri: boolean, stain: StainKind = 'trichrome'): P
     ? { y: hex('#EBDDBB'), m: hex('#DBC799'), d: hex('#BFA573'), floor: hex('#835B46') }
     : { y: hex('#D9BE92'), m: hex('#C8A572'), d: hex('#A98450'), floor: hex('#DCAE94') };
 }
+/** The septa's three collagen tones (bytes, young, middle, deep) in the plain look.
+ *  What the Wedge routes' bands wear, so a sealed nodule's ring is the strands' own colour (docs/approved/wedge-routes.md). */
+export const septumTones = (dark: boolean): { y: number[]; m: number[]; d: number[] } => { const P = palette(dark, false); return { y: P.y, m: P.m, d: P.d }; };
 /** The bright fine fibres' colour (bytes): under silver the reticulin in the septa, black; otherwise the strand's pale tone lifted toward white. */
 const fibreColour = (P: Pal, ret: boolean): number[] => (ret ? retPalette().fibre.map((v) => v * 255) : mix(P.y, [255, 255, 250], 0.25));
 /** The thin lines' colours as the shader takes them (0 to 1): the look's own fibre, the stain's fibre, whether the stain draws the nodule's rim (the Reticulin only), and the rim's ink. */

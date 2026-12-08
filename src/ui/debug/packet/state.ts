@@ -14,7 +14,7 @@ export const SHARE_SHEETS = ['compare', 'show', 'lens'];
 /** The old names of the one Show menu (the phone's Layers and Figure sheet, the top bar's Blood): a link made before 2 Dec still names them, and opens Show. */
 export const SHOW_ALIASES: readonly string[] = ['layers', 'blood'];
 export const sheetName = (x: string): string => (SHOW_ALIASES.includes(x) ? 'show' : x);
-const FIGURE_FLAGS = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'];
+const FIGURE_FLAGS = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'wedge', 'trichrome', 'reticulin', 'hne'];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
 export interface Cam { orbit: number; k: number; x: number; y: number }

@@ -88,8 +88,8 @@ test('an organ, a lobule part and empty space: their own rows; empty space leads
     const empty = groupsFor({ kind: 'empty', view, verbs: new Set(), show: showRows(view, 800) });
     assert.deepEqual(ids(empty), want[view], view);
   }
-  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 400) }))[1]!.label, 'Zones, Lymph, Bile, Units, Stain');   // (no stain pill under 500 px high: Stain stays in Show)
-  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 800) }))[1]!.label, 'Zones, Lymph, Bile, Units', 'the pill carries the stain');
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 400) }))[1]!.label, 'Zones, Lymph, Bile, Wedge routes, Units, Stain');   // (no stain pill under 500 px high: Stain stays in Show)
+  assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'lobule', verbs: new Set(), show: showRows('lobule', 800) }))[1]!.label, 'Zones, Lymph, Bile, Wedge routes, Units', 'the pill carries the stain');
   assert.equal(flatRows(groupsFor({ kind: 'empty', view: 'anatomic', verbs: new Set() }))[1]!.label, 'Collateral routes');
 });
 

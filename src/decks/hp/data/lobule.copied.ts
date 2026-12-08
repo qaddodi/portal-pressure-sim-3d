@@ -444,6 +444,9 @@ const DECK_DATA: CopiedDeck = {
    "id": "wedge-sinusoid",
    "cathKeep": true,
    "wash": true,
+   "layers": [
+    "wedge"
+   ],
    "cam": "lobule:sinusoid",
    "terms": {
     "sinusoids": "lobule:sinusoid"

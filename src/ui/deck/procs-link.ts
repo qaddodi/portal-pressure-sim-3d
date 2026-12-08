@@ -344,7 +344,7 @@ export function linkProcs(): () => void {
    *  does not name them; once the talk is closed the viewer's own come back. Both ease (the scene's own fades), nothing pops. */
   function restoreLayers(): void {
     clock.cancel(layerTimer);
-    const { zones, lymph, bile, trichrome, reticulin, hne, unit } = useShell.getState().figure, viewer = { zones, lymph, bile, trichrome, reticulin, hne };
+    const { zones, lymph, bile, wedge, trichrome, reticulin, hne, unit } = useShell.getState().figure, viewer = { zones, lymph, bile, wedge, trichrome, reticulin, hne };
     const talk = !!useUi.getState().deck;
     sceneApi.setLobuleLayers(talk ? layersWant(viewer, {}) : { ...viewer, units: false });
     sceneApi.setLobuleUnit(talk ? 'classic' : unit);
@@ -379,7 +379,7 @@ export function linkProcs(): () => void {
       sceneApi.setStented(ask.stented);
       sceneApi.setStentGhost(ask.ghostStent);
       // the lobule's layers: the viewer's own, zones off, and the slide's on; where the slide leaves the lobule they wait for the way out (2D slideLayers)
-      const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne }, s);
+      const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile, wedge: f.wedge, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne }, s);
       layersOn = true;
       clock.cancel(layerTimer);
       const unit = unitOf(s);

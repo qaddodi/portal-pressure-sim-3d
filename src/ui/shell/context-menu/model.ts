@@ -103,7 +103,7 @@ export function groupsFor(i: CmInput): CmGroup[] {
 // the left arrow, Esc and Back close it (Esc a second time puts the menu away). The one rule: a row may carry a chevron only if SUBMENUS has
 // the rows it opens, so a chevron never promises a menu that is not there (tests/context-menu-submenus.test.ts).
 /** What the Show switches stand at now (read from their owners by the menu). */
-export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
+export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; wedge: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
 export const STAIN_ORDER = ['gross', 'hne', 'trichrome', 'reticulin'] as const;
 /** The Show submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
 export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGroup[] {
@@ -125,10 +125,10 @@ export function submenuPose(page: string | null, heights: { main: number | null;
 }
 
 /** What a Show row of the submenu does (its id after "show:"): flip a switch to the other state, pick a stain, or go to Settings. Pure, so the menu and the test read the one rule. */
-export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] };
+export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile' | 'wedge'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] };
 export function showAct(what: string, st: CmShowState): CmShowAct | null {
   if (what.startsWith('stain:')) { const pick = STAIN_ORDER.find((s) => s === what.slice(6)); return pick ? { do: 'stain', pick } : null; }
-  if (what === 'collaterals' || what === 'zones' || what === 'lymph' || what === 'bile') return { do: 'switch', key: what, on: !st[what] };
+  if (what === 'collaterals' || what === 'zones' || what === 'lymph' || what === 'bile' || what === 'wedge') return { do: 'switch', key: what, on: !st[what] };
   return null;
 }
 /** The row that goes back out of a submenu, first in the submenu's list. */
