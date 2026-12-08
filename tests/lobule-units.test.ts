@@ -126,7 +126,20 @@ test('Inside the lobule slide 4: Classic, Portal and Acinus buttons; the slide o
   const viewer = { lymph: true, zones: false, bile: true, trichrome: false, reticulin: false, hne: false };
   assert.equal(layersWant(viewer, s).units, true);
   assert.equal(layersWant(viewer, {}).units, false, 'every other slide draws no outline');
-  for (const o of lobule.slides) if (o.id !== 'units') assert.equal(unitOf(o as CopiedSlide), 'classic', `${o.id} draws the Classic lobule`);
+  for (const o of lobule.slides) if (o.id !== 'units' && o.id !== 'voronoi') assert.equal(unitOf(o as CopiedSlide), 'classic', `${o.id} draws the Classic lobule`);
+});
+
+test('Inside the lobule slide 5: Textbook and Voronoi buttons, the Voronoi lobule its own, and the study\'s four rows', () => {
+  const s = lobule.slides.find((x) => x.id === 'voronoi') as CopiedSlide;
+  const ids = lobule.slides.map((x) => x.id);
+  assert.equal(ids.indexOf('voronoi'), ids.indexOf('units') + 1, 'after the three ways');
+  const c = controlsOf(s)!.compare!;
+  assert.deepEqual(c.opts.map((o) => [o.label, o.unit, o.how]), [['Textbook', 'classic', 'unit'], ['Voronoi', 'voronoi', 'unit']]);
+  assert.ok(c.opts[1]!.own);
+  assert.equal(unitOf(s), 'voronoi');
+  assert.equal(s.cam, 'lobule:unit-voronoi');
+  const rows = ((s.tool as { rows: { text: string }[] }).rows).map((r) => r.text);
+  assert.deepEqual(rows, ['Heptagons', 'Hexagons', 'Mean lobule area', 'Landmarks in the right zone']);
 });
 
 test('Show > Lobule drawn as: one pick in the Lobule\'s rows, its words one table with the figure\'s', () => {

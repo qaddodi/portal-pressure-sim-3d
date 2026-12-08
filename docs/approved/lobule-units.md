@@ -24,8 +24,12 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 ## Voronoi neighbours (his pick, 8 Dec 2026, card "Voronoi lobules: should the neighbouring cells be vague too?": "Vague neighbour cells")
 - The lobule in focus is drawn sharp in its own Voronoi cell. The cells round it are outlined and blurred like today's neighbours. No cell is drawn as a detailed lobule.
 
-## Still to build (his "do it" covers them)
-- The Voronoi lobule, each cell growing its own lobule (portal tracts at its own corners, an off-centre central vein, sinusoids from corner to vein), slide 5 "Real lobules are not regular hexagons" with Textbook | Voronoi, and Voronoi in the Show row.
+## Built 8 Dec (Voronoi)
+- Show > Lobule drawn as: Classic | Portal | Acinus | Voronoi. Voronoi eases the blurred field into Voronoi cells over 600 ms (src/scene/lobule/field.ts voronoiField).
+- Inside the lobule, slide 5 "Real lobules are not regular hexagons", Textbook | Voronoi, the study's rows (Heptagons 34 %, Hexagons 32 %, Mean lobule area 0.89 mm²,
+  Landmarks in the right zone 85 to 90 %), read from Lau and colleagues, Sci Rep 2021 (PMC8085188) on 8 Dec.
+- Differs from the mock: the lobule in focus stays the regular hexagon (one of the cells the study found), so its own tracts sit on its cell's corners; the caveat says
+  "The lobule in focus is drawn as a regular hexagon." The rows sit in the criteria card's rows, no ticks.
 
 ## Rejected
 - The Voronoi of the mocks, scaled copies of the regular lobule cut to each cell: "the voronoi isnt perfect".

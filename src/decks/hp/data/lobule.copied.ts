@@ -161,6 +161,64 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "voronoi",
+   "preset": "healthy",
+   "cam": "lobule:unit-voronoi",
+   "layers": [
+    "units"
+   ],
+   "unit": "voronoi",
+   "compare": [
+    {
+     "label": "Textbook",
+     "unit": "classic"
+    },
+    {
+     "label": "Voronoi",
+     "unit": "voronoi",
+     "own": true
+    }
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Voronoi model, human liver",
+    "short": "Voronoi lobules",
+    "ticks": false,
+    "rows": [
+     {
+      "text": "Heptagons",
+      "note": "34 %"
+     },
+     {
+      "text": "Hexagons",
+      "note": "32 %"
+     },
+     {
+      "text": "Mean lobule area",
+      "note": "0.89 mm²"
+     },
+     {
+      "text": "Landmarks in the right zone",
+      "note": "85 to 90 %"
+     }
+    ]
+   },
+   "kicker": "The lobule",
+   "title": "Real lobules are not regular hexagons",
+   "line": "Grow a cell outward from each central vein and the cells meet in the pattern a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.",
+   "caveat": "The lobule in focus is drawn as a regular hexagon.",
+   "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
+     "In 1,035 human lobules from five sections, heptagons were the commonest shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
+     "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
+     "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
+     "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
+     "The figure keeps the lobule in focus a regular hexagon, one of the shapes the study found, and lets the cells round it vary.",
+   "ask": [
+    "Why is the hexagon only a drawing?",
+    "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."
+   ]
+  },
+  {
    "id": "stain",
    "preset": "healthy",
    "cam": "lobule",

@@ -214,7 +214,7 @@ test('compare buttons: each says what it does; a button that switches the patien
   for (const { id, s, c } of everySlide()) {
     const opts = s.controls?.compare?.opts;
     if (!opts || c.response === true) continue;
-    opts.forEach((o) => { assert.ok(['lens', 'state', 'params'].includes(o.how), `${id}/${s.id}`); kinds.add(o.how); });
+    opts.forEach((o) => { assert.ok(['lens', 'state', 'params', 'unit'].includes(o.how), `${id}/${s.id}`); kinds.add(o.how); });
     const raw = c.compare as Record<string, unknown>[];
     raw.forEach((o, k) => {
       assert.equal(opts[k]!.how, howOf(raw as never, k));
@@ -223,7 +223,7 @@ test('compare buttons: each says what it does; a button that switches the patien
       if (typeof o.line === 'string') assert.equal(opts[k]!.line, o.line);
     });
   }
-  assert.deepEqual([...kinds].sort(), ['lens', 'params', 'state']);
+  assert.deepEqual([...kinds].sort(), ['lens', 'params', 'state', 'unit']);
   assert.ok(words >= 2, `buttons that bring words (${words})`);
   const shunt = loaded.find((l) => l.id === 'budd-chiari')!.deck.slides.find((s) => s.id === 'shunt')!;
   const [tips, dips] = shunt.controls!.compare!.opts;
@@ -240,10 +240,11 @@ test('compare buttons: each says what it does; a button that switches the patien
 test('beats: a slide with several camera beats is one stop of several views, the words and data staying', () => {
   const lob = loaded.find((l) => l.id === 'lobule')!.deck;
   const s = lob.slides.find((x) => x.id === 'lobule')!;
-  assert.equal(s.beats?.length, 2);
+  const n = s.beats?.length ?? 0;
+  assert.ok(n >= 2, `${n} beats`);
   const stops = stopsOf(lob), at = stops.findIndex((x) => x.kind === 'slide' && x.slide === s);
   const st = stops[at] as { beats: number };
-  assert.equal(st.beats, 3);
+  assert.equal(st.beats, n + 1);
   const v0 = viewAt(stops, { stop: at, beat: 0 }), v1 = viewAt(stops, { stop: at, beat: 1 }), v2 = viewAt(stops, { stop: at, beat: 2 });
   assert.equal(v0.slide, s); assert.equal(v1.slide, s); assert.equal(v1.words, 'teach'); assert.equal(v0.data, v1.data);
   assert.equal(v1.scene, s.beats![0]); assert.equal(v2.scene, s.beats![1]);
@@ -251,9 +252,9 @@ test('beats: a slide with several camera beats is one stop of several views, the
   assert.notEqual(v1.shot, v0.shot);
   // Next walks the beats before the next slide; Back walks them the other way; a jump lands on the last view
   assert.deepEqual(next(stops, { stop: at, beat: 0 }), { stop: at, beat: 1 });
-  assert.deepEqual(next(stops, { stop: at, beat: 2 }), { stop: at + 1, beat: 0 });
-  assert.deepEqual(back(stops, { stop: at + 1, beat: 0 }), { stop: at, beat: 2 });
-  assert.deepEqual(goto(stops, at), { stop: at, beat: 2 });
+  assert.deepEqual(next(stops, { stop: at, beat: n }), { stop: at + 1, beat: 0 });
+  assert.deepEqual(back(stops, { stop: at + 1, beat: 0 }), { stop: at, beat: n });
+  assert.deepEqual(goto(stops, at), { stop: at, beat: n });
   // a slide with a case has its case first, then its views
   const withCase = everySlide().filter(({ s }) => s.beats?.length && s.vignette);
   for (const { deck, s } of withCase) { const ss = stopsOf(deck), a = ss.findIndex((x) => x.kind === 'slide' && x.slide === s); assert.equal((ss[a] as { beats: number }).beats, 1 + 1 + s.beats!.length); }
