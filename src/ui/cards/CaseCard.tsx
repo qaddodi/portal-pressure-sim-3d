@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { caseOf, asksFirst, type Deck, type Slide } from '../../decks/schema.ts';
+import { caseOf, type Deck, type Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
 import { centredBox } from '../layout/plan.ts';
 import { sentences } from './pages.ts';
 import { glueShort } from '../text/glue-short.ts';
 import { InteractControls } from './InteractControls.tsx';
-import { CardAction } from './CardAction.tsx';
 
 /** The patient the slide starts with, on a card of its own before the slide's words (the 2D deck's "Case"). */
 export function CaseCard({ slide, deck }: { slide: Slide; deck: Deck }) {
@@ -32,8 +31,6 @@ export function CaseCard({ slide, deck }: { slide: Slide; deck: Deck }) {
       <p className="pz-case-p">{text}</p>
       {slide.caseQ ? <p className="pz-case-p pz-case-q">{glueShort(slide.caseQ)}</p> : null}
       {slide.interact && deck ? <InteractControls slide={slide} deck={deck} /> : null}
-      {/* a question with no controls of its own: the answer is one press away, as Next is; the figure holds it back until then (decks/hp/answer-hold.ts) */}
-      {asksFirst(slide) && !slide.interact ? <CardAction onClick={() => { useUi.getState().move('next'); }}>Show answer</CardAction> : null}
     </>
   );
 }

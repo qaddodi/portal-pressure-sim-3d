@@ -1,8 +1,10 @@
 // Predict, then answer (owner, 2 Dec 2026). A slide that asks has two beats, its question and its answer. The general rules, for every slide of every talk and every screen:
 //   1. the answer is not on the figure while the question is up: the figure holds the state the answer starts from, and the slide's own state comes with the answer (decks/hp/answer-hold.ts);
-//   2. every question carries the one Show answer button, and it is the card action's own role (CardAction, `.pz-act`), never the compare-choice chip (`.pz-abb`);
-//   3. a plain case (no question) has no button, and a slide that has its own controls (`interact`) keeps them.
+//   2. a question has no Show answer button: the next slide is its answer (8 Dec 2026), and no card, state or style for one exists (guard test below);
+//   3. a slide that has its own controls (`interact`) keeps them.
 import { test } from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -48,20 +50,21 @@ test('every question of every talk holds its answer back, but for the ones whose
   assert.equal(held + open.length, asking);
 });
 
-test('the Show answer button: on a case question and a question slide, not on a plain case; not the compare chip', { timeout: 120_000 }, async () => {
+test('no Show answer button: a question\'s answer is the next slide; none in the code, the styles or the notes', { timeout: 120_000 }, async () => {
   const live = React.useSyncExternalStore;
   (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
   try {
     const { CaseCard } = await server.ssrLoadModule('/src/ui/cards/CaseCard.tsx');
     const html = (slide: object) => renderToStaticMarkup(createElement(CaseCard, { slide: { id: 's', title: 'T', line: 'l', notes: '', ...slide }, deck: { id: 'd', slides: [] }, page: 0, pages: 1 }));
-    for (const slide of [{ vignette: 'A man.', caseQ: 'Will it?' }, { question: 'Which one?' }]) {
+    for (const slide of [{ vignette: 'A man.', caseQ: 'Will it?' }, { question: 'Which one?' }, { vignette: 'A man.' }]) {
       const h = html(slide);
-      assert.match(h, /<button[^>]*class="ui-b ui-b-primary pz-act"[^>]*><span class="ui-b-w">Show answer<\/span><\/button>/, JSON.stringify(slide));
-      assert.doesNotMatch(h, /pz-abb/, 'the card action is not the compare chip');
+      assert.doesNotMatch(h, /<button|pz-act|Show answer/i, JSON.stringify(slide));
     }
-    assert.doesNotMatch(html({ vignette: 'A man.' }), /Show answer/);
-    const own = html({ interact: { prompt: 'Guess', commit: { kind: 'think' } } });
-    assert.doesNotMatch(own, /class="[^"]*pz-act/, 'a slide with controls of its own keeps them');
   } finally { await server.close(); }
+  const here = new URL('..', import.meta.url).pathname;
+  const hits: string[] = [];
+  const walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(tsx?|css|js|mjs)$/.test(e.name) && /show[ -]?answer|showAnswer|CardAction|pz-act\b/i.test(readFileSync(p, 'utf8'))) hits.push(p.slice(here.length)); } };
+  walk(join(here, 'src'));
+  assert.deepEqual(hits, [], 'the Show answer button is gone for good');
 });

@@ -1,4 +1,4 @@
-// The room's part of a slide that asks (decks/interact.ts), under the words of the slide's first card: tap to show the answer, pick one of the options, or slide to a guess and lock it in.
+// The room's part of a slide that asks (decks/interact.ts), under the words of the slide's first card: pick one of the options, or slide to a guess and lock it in.
 // Before and after the commit are drawn in the SAME place (stacked in one grid cell, the idle one hidden), so the card never changes size when the room commits (the rule for every card).
 import { useEffect, useState } from 'react';
 import { SliderRow } from '../controls/SliderRow.tsx';
@@ -39,9 +39,8 @@ export function InteractControls({ slide, deck }: { slide: Slide; deck: Deck }) 
                 show={(x) => num(x, c.unit)} onValue={setGuess} />
             </div>
           ) : null}
-          {/* (the question's one primary: Show answer for a think, Lock in under the guess) */}
-          {c.kind === 'choose' ? null
-            : <Button kind="primary" className="pz-int-go" onClick={() => commit(c.kind === 'predict' ? guess : null)}>{c.kind === 'predict' ? 'Lock in' : 'Show answer'}</Button>}
+          {/* (the question's one primary: Lock in under the guess) */}
+          {c.kind === 'predict' ? <Button kind="primary" className="pz-int-go" onClick={() => commit(guess)}>Lock in</Button> : null}
         </div>
         <div className="pz-int-said" aria-hidden={done ? undefined : true} aria-live="polite" data-right={done && c.kind === 'choose' ? String(right) : undefined}>
           {c.kind === 'choose' && chosen ? <p className="pz-int-p">{say}</p> : null}

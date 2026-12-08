@@ -77,7 +77,7 @@ Each list below is read from the code, not typed here a second time. A value out
 | `VISUALS` | `table`, `ladders`, `outline`, `check`, `plane`, `scale`, `quadrant`, `walls`, `allpatients`, `ranked` | `src/decks/author.ts`, the `visual` that replaces the figure's card |
 | `PROCEDURE_PLAYS` | `tips`, `tipsgrad`, `brto`, `parto`, `carto`, `bato`, `hvpgcath`, `irivc`, `irpv`, `eus`, `eusglue`, `rex`, `evl`, `tamponade`, `dips`, `dsrs`, `paracentesis` | `src/scene/procedures/plays.ts`, the `procedure` a slide plays on the figure |
 | `SLIDE_OWNED_LAYERS` | `zones`, `trichrome`, `reticulin`, `hne` | `src/ui/deck/procs-plan.ts`, the lobule `layers` a slide switches on |
-| `COMMIT_KINDS` | `think`, `choose`, `predict` | `src/decks/interact.ts`, the ways the room commits |
+| `COMMIT_KINDS` | `choose`, `predict` | `src/decks/interact.ts`, the ways the room commits |
 | `OCCLUSION_HOW` | `brto`, `parto`, `carto` | `src/scene/procedures/copied/procedure-names.js`, how the gastrorenal shunt was closed |
 
 ### The figure
@@ -115,18 +115,17 @@ A template that is missing an argument or has a bad one still plays what it can,
 interact: { prompt, commit, reveal?, back? }
 ```
 
-The room commits (thinks, chooses, or guesses a number), then the model reveals: the slide that follows, with its readings.
+The room commits (chooses or guesses a number), then the model reveals: the slide that follows, with its readings.
 
 | `commit` | Shape | The card |
 |---|---|---|
-| `think` | `{ kind: 'think' }` | tap to show the answer |
 | `choose` | `{ kind: 'choose', options: [{ text, right?, why }] }` (2 to 4, exactly one `right`) | says whether the pick was right and why; a wrong pick offers `back` to the slide that teaches it |
 | `predict` | `{ kind: 'predict', reading, min, max, step?, unit?, tolerance? }` | slide to a guess for one reading; default tolerance 15 % of the range |
 
 `prompt` is the question in the slide's own words, shown on the slide's first card under the kicker "Your turn" (a slide with a case or question keeps those and adds the controls under them).
 `back` names a slide of the same deck. `interactProblems` (`src/decks/interact.ts`) is the one rule for what can be played; a slide that fails it plays without the question and with a notice.
 
-**Every slide that asks keeps its answer back (2 Dec).** A case's question (`caseQ`), a question slide (`question`) and an `interact` are one kind of slide, `asksFirst` (`src/decks/schema.ts`): the first beat is the question, the next beat is the answer. While the question is up the figure holds the state the answer starts from (the slide before's, or the new patient as it starts; `src/decks/hp/answer-hold.ts`), and it eases to the slide's own state when the answer is shown. A question with no controls of its own carries one **Show answer** button (`CardAction`, class `.pz-act`), which does what Next does. `tests/answer-hold.test.ts` holds every question of every talk to this.
+**Every slide that asks keeps its answer back (2 Dec).** A case's question (`caseQ`), a question slide (`question`) and an `interact` are one kind of slide, `asksFirst` (`src/decks/schema.ts`): the first beat is the question, the next beat is the answer. While the question is up the figure holds the state the answer starts from (the slide before's, or the new patient as it starts; `src/decks/hp/answer-hold.ts`), and it eases to the slide's own state when the answer is shown. A question carries no Show answer button (removed 8 Dec 2026): Next shows the answer, and the next slide teaches it. `tests/answer-hold.test.ts` holds every question of every talk to the hold and fails if the button returns.
 
 **A new way of asking is a new `commit` kind in `interact.ts` and one branch in `src/ui/cards/InteractControls.tsx`. It is never a new slide field.**
 

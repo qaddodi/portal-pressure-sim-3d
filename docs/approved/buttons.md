@@ -7,7 +7,7 @@ across slides, the Chart, Settings, the bars, dialogs and cards on Mac, iPad and
 
 1. **No button primitive.** The shared layer had a close and a grab bar and nothing else, so every surface drew its own: 121 button classes in 67 files, 14 heights
    (24 to 46 px), about a dozen corner radii.
-2. **The look was picked by proximity.** A button took the look of what sat next to it (Show answer drawn as a compare chip, Settings' actions drawn as order tiles).
+2. **The look was picked by proximity.** A button took the look of what sat next to it (a card action drawn as a compare chip, Settings' actions drawn as order tiles).
 3. **No shell had a place for actions.** Panel, dialog, menu and card had a head and a body, so an action landed wherever its author put it (Play the case in the
    middle of the Story's list, a phone's Chart with a 58 px foot of two buttons).
 4. **Two closes.** The panel head's X beside a word "Done" on the Chart, the stent card and dialogs.
@@ -20,7 +20,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 
 | Kind | Looks like | For | Limit |
 | --- | --- | --- | --- |
-| primary | filled with the ink (`--text`), its words in the card's colour | the one step a surface is for: Continue, Play the case, Show answer | one per surface, or none |
+| primary | filled with the ink (`--text`), its words in the card's colour | the one step a surface is for: Continue, Play the case, Lock in | one per surface, or none |
 | secondary | the raised fill (`--surface-2`) with a hairline | any other action that needs a button: Cancel, Open patient | |
 | text | accent words; the box shows on hover and press | one item's action in a row, list or card: Show on the figure, Update now | |
 | icon | a square of the button's height | close, previous and next, undo and redo, where words do not fit | named by its label |
@@ -61,7 +61,7 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
 - **A model patient's card** (the menu's Histories): Open as a chart is a text button on the title's row; Open patient (secondary) and Play the case (primary) are the foot's row.
 - **A case's stop card:** Continue (or Leave the case at the end) is the primary across the card; Back to this view is a text button, in the shot line and on the folded card.
   The line over the play bar while a case is left ends in Back to the case, a secondary.
-- **A slide question:** Show answer (CardAction, `.pz-act`) and Lock in and a think question's Show answer (InteractControls, `.pz-int-go`) are the card's one primary,
+- **A slide question:** a question has no Show answer button (removed 8 Dec 2026, owner: the next slide is the answer). A guess's Lock in (InteractControls, `.pz-int-go`) is the card's one primary,
   centred at their natural width, across the card on a phone; "Back to ..." after a wrong answer is a text button. None is drawn as the compare chip any more.
 
 ## The X only closes (the UI audit's W5, approved 2 Dec 2026)

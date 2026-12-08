@@ -25,8 +25,8 @@ test('a tap on a control in a card is the control\'s alone; a tap on the empty p
   const card = el(null), body = el(card), button = el(body, true), label = el(button);
   let taps = 0;
   const h = emptyOnly(() => { taps++; });
-  h({ target: label as unknown as EventTarget, currentTarget: card as unknown as Element });   // Show answer, a choice, a link: inside a control
-  assert.equal(taps, 0, 'Show answer moves the talk once (its own move), a choice moves it zero times');
+  h({ target: label as unknown as EventTarget, currentTarget: card as unknown as Element });   // a choice, a link: inside a control
+  assert.equal(taps, 0, 'a choice moves the talk zero times');
   h({ target: body as unknown as EventTarget, currentTarget: card as unknown as Element });
   assert.equal(taps, 1, 'the empty part still moves the talk, zooms the card or closes its zoom');
 });

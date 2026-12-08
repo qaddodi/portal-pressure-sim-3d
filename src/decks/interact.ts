@@ -1,10 +1,9 @@
-// A slide that asks the room something before it shows the answer: the room COMMITS (thinks, chooses, or guesses a number), then the model REVEALS (the slide that follows, with its readings).
+// A slide that asks the room something before it shows the answer: the room COMMITS (chooses or guesses a number), then the model REVEALS (the slide that follows, with its readings).
 // One field for every kind of ask, one card (ui/cards/InteractControls.tsx on the slide's first card), one rule (`interactProblems`). A new way of asking is a new `commit` kind here, never a new
 // slide field: a prediction before the model runs, a trace the room spots the mistake in, a patient to guess, a decision with its consequence all have this shape.
 //
 //   interact: { prompt, commit, reveal?, back? }
 //     prompt  the question, in the slide's own words (shown on the slide's first card; a slide with a case or a question keeps those words and adds the controls under them)
-//     commit  { kind: 'think' }                                  tap to show the answer
 //             { kind: 'choose', options: [{ text, right?, why }] }  pick one; the card says whether it was right and why
 //             { kind: 'predict', reading, min, max, step?, unit?, tolerance? }  slide to a guess for one of the readings; the slide that follows shows what the model gives
 //     reveal  what the card says once the room has committed, before Next shows the slide
@@ -13,13 +12,12 @@ import { READING_KEYS, type ReadingKey } from './schema.ts';
 
 export interface ChooseOption { text: string; right?: boolean; why: string }
 export type Commit =
-  | { kind: 'think' }
   | { kind: 'choose'; options: ChooseOption[] }
   | { kind: 'predict'; reading: ReadingKey; min: number; max: number; step?: number; unit?: string; tolerance?: number };
 export interface Interact { prompt: string; commit: Commit; reveal?: string; back?: string }
 
 /** The kinds of commit the card can draw. */
-export const COMMIT_KINDS = ['think', 'choose', 'predict'] as const;
+export const COMMIT_KINDS = ['choose', 'predict'] as const;
 
 /** The first card's kicker for a slide that asks (a slide with a case or a question keeps those). */
 export const INTERACT_KICKER = 'Your turn';
@@ -46,13 +44,12 @@ export function interactProblems(x: unknown, slideIds: readonly string[] = []): 
     if (typeof c.min !== 'number' || typeof c.max !== 'number' || !(c.min < c.max)) bad.push('a guess needs a minimum below its maximum');
     if (c.step != null && !(typeof c.step === 'number' && c.step > 0)) bad.push('the step is a number above zero');
   }
-  if (x.back != null && c.kind === 'think') bad.push('“back” is for a choice: a question you only think about is never wrong');
+  if (x.back != null && c.kind !== 'choose') bad.push('“back” is for a choice');
   return bad;
 }
 
-/** Whether a committed answer was right: a choice by its flag; a guess within the tolerance of the model's value (default 15 % of the range); a thought always. */
+/** Whether a committed answer was right: a choice by its flag; a guess within the tolerance of the model's value (default 15 % of the range). */
 export function wasRight(c: Commit, answer: number | null, actual?: number | null): boolean {
-  if (c.kind === 'think') return true;
   if (answer == null) return false;
   if (c.kind === 'choose') return c.options[answer]?.right === true;
   if (actual == null || !Number.isFinite(actual)) return true;

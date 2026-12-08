@@ -149,7 +149,7 @@ export const caseOf = (s: Slide): { kicker: string; text: string } | null => (
       : s.interact ? { kicker: 'Your turn', text: s.interact.prompt } : null);
 
 /** A slide that asks the room before it answers: a case's question (`caseQ`), a question slide (`question`) or an `interact`. Its first beat is the question; the slide's own beat is the answer.
- *  One rule for every kind of ask, so the answer is kept back, and the Show answer button drawn, the same way on all of them (decks/hp/answer-hold.ts, ui/cards/CaseCard.tsx). */
+ *  One rule for every kind of ask, so the answer is kept back, the same way on all of them (decks/hp/answer-hold.ts, ui/cards/CaseCard.tsx). */
 export const asksFirst = (s: Pick<Slide, 'caseQ' | 'question' | 'interact'>): boolean => !!(s.caseQ || s.question || s.interact);
 
 export interface Deck {

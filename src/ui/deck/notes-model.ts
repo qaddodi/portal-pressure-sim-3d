@@ -66,8 +66,7 @@ export function doOf(deck: Pick<Deck, 'id' | 'slides'>, s: Slide): string[] {
   const c = caseOf(s);
   if (c) out.push(`${c.kicker} card first, then Next for the slide`);
   const ix = s.interact?.commit;
-  if (ix?.kind === 'think') out.push('Show answer on the card');
-  else if (ix?.kind === 'choose') out.push(`The room picks one of ${ix.options.length} on the card`);
+  if (ix?.kind === 'choose') out.push(`The room picks one of ${ix.options.length} on the card`);
   else if (ix?.kind === 'predict') out.push('Slide to the room\'s guess on the card');
   const plan = cs ? procPlanOf(cs) : null;
   const steps = plan ? stepsOfPlan(plan).length : 0;

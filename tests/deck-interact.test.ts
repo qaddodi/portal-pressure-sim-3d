@@ -13,27 +13,26 @@ import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { stopsOf, goto, next, back } from '../src/ui/deck/presenter-machine.ts';
 
 const choose: Interact = { prompt: 'Which of these raises the pressure?', commit: { kind: 'choose', options: [{ text: 'A', why: 'No: a falls.' }, { text: 'B', right: true, why: 'Yes: b raises it.' }] }, back: 'a' };
-const think: Interact = { prompt: 'What is the gradient?', commit: { kind: 'think' }, reveal: 'It is the difference.' };
 const predict: Interact = { prompt: 'Guess the HVPG.', commit: { kind: 'predict', reading: 'hvpg', min: 0, max: 30, unit: 'mmHg' }, reveal: 'Now see what the model gives.' };
 
 test('every kind of ask has one rule that says in plain words what is wrong', () => {
-  assert.deepEqual(COMMIT_KINDS, ['think', 'choose', 'predict']);
-  for (const i of [choose, think, predict]) assert.deepEqual(interactProblems(i, ['a', 'b']), []);
+  assert.deepEqual(COMMIT_KINDS, ['choose', 'predict']);
+  for (const i of [choose, predict]) assert.deepEqual(interactProblems(i, ['a', 'b']), []);
   const has = (x: unknown, re: RegExp, ids: string[] = ['a']) => assert.ok(interactProblems(x, ids).some((p) => re.test(p)), `${JSON.stringify(x).slice(0, 80)} → ${re}`);
   has(null, /interact is/);
-  has({ ...think, prompt: ' ' }, /prompt/);
+  has({ ...choose, prompt: ' ' }, /prompt/);
   has({ prompt: 'q', commit: { kind: 'shout' } }, /commit/);
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: 'w', right: true }] } }, /two to four/);
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: 'w' }, { text: 'b', why: 'w' }] } }, /exactly one option is right/);
   has({ prompt: 'q', commit: { kind: 'choose', options: [{ text: 'a', why: '', right: true }, { text: 'b', why: 'w' }] } }, /why/);
   has({ ...choose, back: 'nowhere' }, /does not have/);
-  has({ ...think, back: 'a' }, /never wrong/);
+  has({ ...predict, back: 'a' }, /for a choice/);
+  has({ prompt: 'q', commit: { kind: 'think' } }, /commit/);
   has({ prompt: 'q', commit: { kind: 'predict', reading: 'bogus', min: 0, max: 1 } }, /reading/);
   has({ prompt: 'q', commit: { kind: 'predict', reading: 'pv', min: 5, max: 5 } }, /minimum below/);
 });
 
-test('whether the room was right: a choice by its flag, a guess within the tolerance, a thought always', () => {
-  assert.equal(wasRight(think.commit, null), true);
+test('whether the room was right: a choice by its flag, a guess within the tolerance', () => {
   assert.equal(wasRight(choose.commit, 1), true);
   assert.equal(wasRight(choose.commit, 0), false);
   assert.equal(wasRight(predict.commit, 12, 13), true);

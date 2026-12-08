@@ -11,7 +11,7 @@ import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 const slides = [
   { id: 'a', title: 'A', line: 'a' },
   { id: 'b', title: 'B', line: 'b', vignette: 'A man.' },
-  { id: 'c', title: 'C', line: 'c', interact: { prompt: 'Guess', commit: { kind: 'think' } } },
+  { id: 'c', title: 'C', line: 'c', interact: { prompt: 'Guess', commit: { kind: 'choose', options: [{ text: 'A', why: 'a' }, { text: 'B', right: true, why: 'b' }] } } },
   { id: 'd', title: 'D', line: 'd' },
 ] as never[];
 

@@ -274,7 +274,7 @@
 .pz-check .pzc-gstack > .pzc-a { grid-area: 1 / 1; grid-template-rows: 1fr; opacity: 1; visibility: hidden; transition: none; }
 .pz-check .pzc-gstack > .pzc-a > p { padding-bottom: .7em; }
 .pz-check li.leaving .pzc-a { position: absolute; inset-inline: 0; grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: none; transition: none; }
-/* (A phone keeps the tap hint, a chevron: "Show answer" does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
+/* (A phone keeps the tap hint, a chevron: a long label does not fit beside a two-line question, but a row with no hint at all read as plain text, capture 36b7deac slide 14.
    The answer's left edge is the question words' own, 1.8em + .8em + .2em on a phone, so the revealed answer is as wide as its question.) */
 @media (prefers-reduced-motion: reduce) { .pzc-a, .pzc-a > p { transition-property: opacity; } }
 .pz.stack .pz-ab { gap: 6px; padding: 3px; justify-content: center; flex-wrap: wrap; }/* A title that would run past two lines in the side pane steps down a size. */
