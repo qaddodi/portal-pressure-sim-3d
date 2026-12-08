@@ -11,7 +11,7 @@ const names: TabNames[] = TABS.map((id) => ({ full: shortName(id), short: tinyNa
 const LETTER = 7.2;
 
 test('Tests tabs: at every card width the step shows every name whole', () => {
-  assert.equal(names.length, 8);
+  assert.equal(names.length, 9); // the kidney pane made nine
   for (let head = 300; head <= 1600; head += 1) {
     for (const open of TABS) {
       const r = tabRow({ head, close: 40, lead: 0, variant: 'icon', n: names.length, open: shortName(open), names });

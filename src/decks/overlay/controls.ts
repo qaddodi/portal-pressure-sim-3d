@@ -38,7 +38,9 @@ const RESPONSE_DATA: Response = {
     // ([0, 0.61, 1.4], were [0.3, 0.82, 1.7]: re-solved on engine 9292fb6, F-11, where they gave 8.2, 17.2 and 28.4%. Her ascites drains a little on carvedilol, and that now lowers
     // the HVPG too (concession carv-3mo-ceiling, the gut-inflow thread). A non-responder's 5% is now carvedilol's heart and vessel part alone, with no portal gain.)
     // (Re-solved on engine 6abeae3, 6 Dec 2026: none 5.3%, usual 15.3%; her portal answer tops out at 22% whatever the gain, so the strong responder is 2.3, past 20%)
-    gains: [0, 0.87, 2.3],
+    // (Re-solved on engine edd57d9, 8 Dec 2026, PR 66: carvedilol's right atrium now rises +1.2, so at gain 0 her HVPG ROSE 0.8% while the None button read "lowers".)
+    // (0.2 gives a fall of 3.1%, still short of a response; usual 14.5%, strong 26.7%)
+    gains: [0.2, 0.87, 2.3],
     lines: [
       'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of a response, {fact:nsbb.response}. '
         + 'It is started without an HVPG, so she stays on it.',
