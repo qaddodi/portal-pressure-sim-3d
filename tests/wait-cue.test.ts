@@ -58,7 +58,7 @@ test('A4: a lazy part shows a quiet placeholder at its pane\'s height and fades 
   assert.match(lazy, /<Hold height=\{this\.props\.height\}/); assert.match(lazy, /<Arrive late=\{this\.isLate\} \/>/);
   assert.match(lazy, /part\.animate\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration: fadeMs\(D_SMALL\), easing: EASE_ARRIVE \}\)/);
   assert.doesNotMatch(lazy, /sh-lazyin/);
-  for (const [f, n] of [['src/ui/tests/TestsLayer.tsx', 6], ['src/ui/talk/ToolCardBody.tsx', 1]] as const) {
+  for (const [f, n] of [['src/ui/tests/TestsLayer.tsx', 7], ['src/ui/talk/ToolCardBody.tsx', 1]] as const) {
     const src = readFileSync(f, 'utf8');
     assert.equal(src.split('<LazyBoundary height={p.plot}>').length - 1, n, `${f}: each pane tells the boundary its height`);
   }
