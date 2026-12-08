@@ -45,6 +45,8 @@ const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
   'cause-treated/year2': { against: 'Before treatment', againstNote: 'Where the patient started', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
+  // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
+  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Cirrhosis', labelNote: 'Block in the sinusoids', with: 'where' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). No clinical wording lives here until the owner has approved it. */

@@ -268,7 +268,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "Eggs lodge in the portal venules, and granulomas cause portal tract fibrosis upstream of the sinusoids. The portal vein pressure is {pv}, but the HVPG only {hvpg}.",
    "notes": "Schistosoma mansoni and japonicum eggs reach the liver in the portal blood, and the granulomas heal into pipestem fibrosis. The sinusoidal pressure, and the wedged pressure that reflects it, stay near normal. Liver function is preserved for years. Porto-sinusoidal vascular disorder behaves the same way. Only a direct portal pressure measurement, or an EUS-guided PPG, shows the gradient.",
    "ask": [
-    "Why do patients with schistosomiasis bleed from varices but rarely have ascites?",
+    "Why do patients with schistosomiasis bleed from varices but have ascites less often?",
     "The resistance is presinusoidal: the portal pressure is high, but the sinusoidal pressure, which drives ascites formation, is not."
    ]
   },
@@ -658,7 +658,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "Site of resistance in each disease",
    "line": "The wedged pressure reflects the sinusoids, so the HVPG rises only when the resistance is in them or in the central veins.",
-   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. Presinusoidal disease rarely causes ascites, because the sinusoids are at normal pressure.",
+   "notes": "Read from top to bottom, the resistance moves along the lobule from the portal tract to the central vein. The HVPG rises only in cirrhosis and sinusoidal obstruction syndrome. The ascitic total protein follows the sinusoidal wall: low when the wall is capillarized, high when it remains fenestrated, as in congestive hepatopathy. Presinusoidal disease causes ascites less often, and not through the sinusoids, which stay at normal pressure.",
    "ask": [
     "Three weeks after a stem cell transplant: ascites with a high total protein and an elevated HVPG. Where does the resistance lie?",
     "At the central veins: sinusoidal obstruction syndrome. Without that history, think first of cirrhosis, whose ascitic protein can rise after diuresis."

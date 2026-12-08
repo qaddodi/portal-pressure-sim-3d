@@ -9,4 +9,6 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'hvpg/where', 'hvpg/how-ppg',
   // (the ways the lobule is drawn: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
   'lobule/units', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
+  // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)
+  'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
 ];

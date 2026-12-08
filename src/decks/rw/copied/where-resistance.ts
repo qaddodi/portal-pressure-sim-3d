@@ -134,7 +134,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    "site": "pre",
    "title": "Case 2: varices after neonatal umbilical vein catheterization",
    "line": "Portal vein thrombosis (PVT) with a cavernoma. The pressure drop is at the thrombus, upstream of the wedged position, so the HVPG stays at {hvpg}.",
-   "notes": "Neonatal umbilical vein catheterization is a classic cause of portal vein thrombosis in childhood. The cavernoma carries some portal flow to the liver but does not decompress the portal system. The liver parenchyma is normal, so ascites is rare.",
+   "notes": "Neonatal umbilical vein catheterization is a classic cause of portal vein thrombosis in childhood. The cavernoma carries some portal flow to the liver but does not decompress the portal system. The liver parenchyma is normal, so ascites is less common.",
    "ask": [
     "Why does portal vein thrombosis leave the HVPG normal?",
     "The WHVP reflects the sinusoids, which are normal; the pressure drop is upstream of them, at the thrombus."

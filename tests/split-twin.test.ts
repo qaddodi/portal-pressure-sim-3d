@@ -56,10 +56,10 @@ test('the turn goes toward the patient\'s left, then the other way, then home', 
   assert.ok(Math.abs((b! - a!) / 2 - (49 * Math.PI) / 180) < 1e-9);
 });
 
-test('HVPG 7 and 11 stay off the split (24 Nov); the slides that show it are Meso-Rex 8 and Cause treated 3 (3 Dec, then and now: tests/split-then.test.ts)', () => {
+test('HVPG 7 and 11 stay off the split (24 Nov); the slides that show it are Meso-Rex 8, Cause treated 3 (3 Dec, then and now) and Ascites 8 (8 Dec, schistosomiasis beside cirrhosis): tests/split-then.test.ts', () => {
   assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'presin')), null);
   assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'heart')), null);
-  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), ['cause-treated/year2', 'meso-rex/months']);
+  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), ['ascites/where-fig', 'cause-treated/year2', 'meso-rex/months']);
 });
 
 test('with no twin up the page keeps its whole room and leaving is harmless', () => {

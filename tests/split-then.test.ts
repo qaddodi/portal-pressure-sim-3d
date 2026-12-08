@@ -20,8 +20,10 @@ import { CelScene } from '../src/scene/scene.ts';
 import { bindSplit, leaveSplit, splitEnterNow, splitGoTo, splitShotFor, splitTwinPatient, useSplitUi } from '../src/scene/twin/split.ts';
 
 const PAIRS = [
-  { deck: 'meso-rex', slide: 'months', with: 'child', n: 8 },
-  { deck: 'cause-treated', slide: 'year2', with: 'before', n: 3 },
+  { deck: 'meso-rex', slide: 'months', with: 'child', n: 8, mock: true },
+  { deck: 'cause-treated', slide: 'year2', with: 'before', n: 3, mock: true },
+  // (8 Dec, the ascites talk: schistosomiasis beside cirrhosis; its whole-figure shot never overhung a half, so it is not one of the 3 Dec mock's two defects)
+  { deck: 'ascites', slide: 'where-fig', with: 'where', n: 8, mock: false },
 ] as const;
 
 /** Rooms the cards leave on the owner's three screens (CSS px: the viewport, then the free room), cards on the left on the larger two, at the foot on the phone. */
@@ -62,7 +64,7 @@ function onScreen(b: Box3, shot: Shot, room: Room, vw: number, vh: number, dyaw 
 }
 const DRAWN = boxOfNames(VISIBLE_FIGURE_NAMES, true).box!;
 
-test('the two then-and-now slides ask for the split with the earlier slide, and no other slide asks for one', async () => {
+test('the then-and-now slides ask for the split with the earlier slide, and no other slide asks for one', async () => {
   assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), PAIRS.map((p) => `${p.deck}/${p.slide}`).sort());
   for (const p of PAIRS) {
     const s = await slideOf(p.deck, p.slide);
@@ -155,6 +157,7 @@ test('each half holds its whole figure: neither reaches the cut, at the front an
       }
     }
     // the defect pinned: the slide's own shot in a half let the figure cross the cut, where the other half's region sliced it (3 Dec mock, Mac: the liver)
+    if (!p.mock) continue;
     const r = halveRoom(SCREENS[0]!.room), own = (room: Room) => onScreen(DRAWN, shot, room, 1440, 900);
     assert.ok(own(r.main).l < r.main.x || own(r.twin).r > r.main.x, `${p.deck}/${p.slide}: the slide's own shot overhangs its half (the cut the mock showed)`);
   }

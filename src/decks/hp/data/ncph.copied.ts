@@ -109,7 +109,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "The resistance is in the portal tracts",
    "line": "Schistosome eggs lodge in the portal venules; granulomas and fibrosis narrow them, while the sinusoids downstream stay at {sin}.",
-   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is rare.",
+   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is less common.",
    "ask": [
     "Why is liver function preserved for years in schistosomiasis?",
     "The resistance is in the portal venules; the sinusoids and hepatocytes are spared."

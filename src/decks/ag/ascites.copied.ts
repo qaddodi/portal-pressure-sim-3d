@@ -2,6 +2,7 @@
 // The deck as the 2D app holds it, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
+import { WHERE_SLIDES } from './ascites-where.ts';
 
 const ASCITES_DATA: CopiedDeck = {
  "id": "ascites",
@@ -40,7 +41,8 @@ const ASCITES_DATA: CopiedDeck = {
   [
    "Where ascites forms",
    [
-    "Ascites"
+    "Ascites",
+    "Where the pressure is"
    ]
   ],
   [
@@ -154,7 +156,49 @@ const ASCITES_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "overrun",
+   "preset": "csph",
+   "days": 60,
+   "ramp": {
+    "cirrhosis": [
+     0.6,
+     0.85
+    ],
+    "albumin": [
+     4,
+     2.8
+    ]
+   },
+   "terms": {
+    "lymphatics": "lobule:lymph",
+    "portal tracts": "lobule:triad"
+   },
+   "cam": "lobule",
+   "layers": [
+    "lymph"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "sin",
+    "asc"
+   ],
+   "key": [
+    "asc"
+   ],
+   "delta": "start",
+   "kicker": "Ascites",
+   "site": "sin",
+   "title": "When the lymphatics are overrun, lymph weeps from the liver",
+   "line": "At a sinusoidal pressure of {sin}, the lymphatics along the portal tracts carry many times their usual flow and still fall behind. The rest weeps from the liver surface.",
+   "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. The ascites has raised the intra-abdominal pressure, which opposes filtration only slightly. Past that point the ascites in the data card builds; the next slide plays the same two months on the whole figure. Compare the first lymph slide, where the same lymphatics drained almost all the filtrate.",
+   "ask": [
+    "What happens to the lymph that the portal-tract lymphatics cannot carry?",
+    "It weeps from the liver surface into the peritoneal cavity."
+   ]
+  },
+  {
    "id": "fill",
+   "preset": "csph",
    "days": 60,
    "ramp": {
     "cirrhosis": [
@@ -208,39 +252,10 @@ const ASCITES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Ascites builds over two months",
    "line": "As fibrosis advances, sinusoidal pressure rises and lymph production exceeds lymphatic capacity. Ascites accumulates in the peritoneal cavity, and renal sodium and water retention keeps replacing it.",
-   "notes": "The model generates ascites from sinusoidal pressure and serum albumin; it does not model renal function. The time-lapse runs the model's disease clock: cirrhosis advances and serum albumin falls from 4.0 to 2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about {fact:pressure.range-17-to-24-mmhg}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The chart in the card follows sinusoidal pressure and ascites volume day by day; the next slide shows the fluid balance. In patients, splanchnic vasodilation lowers the effective arterial blood volume, and the kidneys retain sodium and water through the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with albumin, TIPS.",
+   "notes": "The model generates ascites from sinusoidal pressure and serum albumin; it does not model renal function. The time-lapse runs the model's disease clock over the same two months as the lobule slide before: cirrhosis advances and serum albumin falls from 4.0 to 2.8 g/dL over 60 days, without diuretics. Sinusoidal pressure rises from about {fact:pressure.range-17-to-24-mmhg}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The chart in the card follows sinusoidal pressure and ascites volume day by day; the next slide shows the fluid balance. In patients, splanchnic vasodilation lowers the effective arterial blood volume, and the kidneys retain sodium and water through the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with albumin, TIPS.",
    "ask": [
     "Which hormone system drives sodium retention in cirrhotic ascites, and which drug blocks it?",
     "Renin–angiotensin–aldosterone; spironolactone."
-   ]
-  },
-  {
-   "id": "overrun",
-   "terms": {
-    "lymphatics": "lobule:lymph",
-    "portal tracts": "lobule:triad"
-   },
-   "cam": "lobule",
-   "layers": [
-    "lymph"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "sin",
-    "asc"
-   ],
-   "key": [
-    "asc"
-   ],
-   "delta": "start",
-   "kicker": "Ascites",
-   "site": "sin",
-   "title": "When the lymphatics are overrun, lymph weeps from the liver",
-   "line": "At a sinusoidal pressure of {sin}, the lymphatics along the portal tracts carry many times their usual flow and still fall behind. The rest weeps from the liver surface.",
-   "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. The ascites has raised the intra-abdominal pressure, which opposes filtration only slightly. Past that point the ascites in the data card builds. Compare the first lymph slide, where the same lymphatics drained almost all the filtrate.",
-   "ask": [
-    "What happens to the lymph that the portal-tract lymphatics cannot carry?",
-    "It weeps from the liver surface into the peritoneal cavity."
    ]
   },
   {
@@ -455,7 +470,7 @@ const ASCITES_DATA: CopiedDeck = {
    "kicker": "Telling them apart",
    "title": "SAAG and total protein locate the cause of ascites",
    "line": "The SAAG shows whether portal hypertension is the cause. The ascitic total protein shows whether the sinusoids are capillarized or still permeable.",
-   "notes": "Read the SAAG first: {fact:saag.ge-1p1-gdl} indicates portal hypertension. Then the total protein: {fact:protein.lt-2p5-gdl} fits cirrhosis (capillarized sinusoids); a protein at or above that cut-off with a high SAAG fits heart failure or early Budd–Chiari syndrome (open, congested sinusoids). A low SAAG with a high protein means peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here, because they rarely cause ascites: the sinusoids lie downstream of the resistance at near-normal pressure (see Portal vein clots and Presinusoidal PH). The points are the model's patients.",
+   "notes": "Read the SAAG first: {fact:saag.ge-1p1-gdl} indicates portal hypertension. Then the total protein: {fact:protein.lt-2p5-gdl} fits cirrhosis (capillarized sinusoids); a protein at or above that cut-off with a high SAAG fits heart failure or early Budd–Chiari syndrome (open, congested sinusoids). A low SAAG with a high protein means peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here. They cause ascites less often, and the sinusoids, downstream of the resistance at near-normal pressure, do not explain it when they do (see Portal vein clots and Presinusoidal PH). In one series of portal vein thrombosis without cirrhosis, every tapped patient had a SAAG {fact:saag.ge-1p1-gdl} (14 of 14; Spaander 2010). The points are the model's patients.",
    "ask": [
     "SAAG 0.6 g/dL, total protein 4.2 g/dL and weight loss. What is likely, and what next?",
     "Peritoneal carcinomatosis or tuberculous peritonitis: cytology, adenosine deaminase, peritoneal biopsy."
@@ -910,4 +925,6 @@ const ASCITES_DATA: CopiedDeck = {
   }
  ]
 };
+// The "Where the pressure is" slides (owner, 8 Dec) stand after the fluid balance; they are written in ascites-where.ts.
+ASCITES_DATA.slides.splice(ASCITES_DATA.slides.findIndex((x) => x.id === 'balance') + 1, 0, ...WHERE_SLIDES);
 export const ASCITES: CopiedDeck = expandFactsIn(ASCITES_DATA);
