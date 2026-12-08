@@ -110,9 +110,11 @@ test('the catalogue has the same cards as 2D, with the same words and verbs', ()
     assert.equal(c3.edge ?? null, c.edge, `${w} edge`); assert.equal(!!c3.noValue, c.noValue, `${w} noValue`); assert.equal(!!c3.noDetails, c.noDetails, `${w} noDetails`);
     assert.equal(!!c3.span, c.hasSpan, `${w} span`);
     if (c.spanLabels) assert.deepEqual({ el: c3.span!.el, dn: c3.span!.dn, cut: c3.span!.cut }, c.spanLabels, `${w} span words`);
-    assert.deepEqual(c3.verbs.map((v) => v.type), c.verbs.map((v: J) => v.type), `${w} verb types`);
+    // (the lumen figure under a vessel card's Thrombus slider, 8 Dec 2026 (236d35038), is this app's own verb: 2D has no such verb, so it is left out of the comparison with 2D's list)
+    const verbs = c3.verbs.filter((v) => v.type !== 'figure');
+    assert.deepEqual(verbs.map((v) => v.type), c.verbs.map((v: J) => v.type), `${w} verb types`);
     c.verbs.forEach((fv: J, i: number) => {
-      const v = c3.verbs[i] as J;
+      const v = verbs[i] as J;
       for (const k of STATIC) if (fv[k] !== undefined) assert.deepEqual(v[k], fv[k], `${w} verb ${i} (${fv.type} ${fv.id ?? ''}) ${k}`);
       if (fv.formatAt) assert.deepEqual([v.min, v.max, v.def].map((x: number) => v.format(x)), fv.formatAt, `${w} verb ${i} format`);
     });
