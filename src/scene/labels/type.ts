@@ -19,7 +19,9 @@ export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [
 
 export type RunKind = 'name' | 'val' | 'unit' | 'delta' | 'alert' | 'note' | 'rev' | 'organ';
 // (`k`: a screen's own enlargement of this run, the Lobule's readings, LOBULE_K; 1 when absent)
-export interface Run { k?: number; kind: RunKind; text: string; size: number; weight: number; /** space before it, in label-size units (the 2D gap) */ gap: number; /** letter spacing in em */ track: number }
+export interface Run {
+  k?: number; kind: RunKind; text: string; size: number; weight: number;
+  /** space before it, in label-size units (the 2D gap) */ gap: number; /** letter spacing in em */ track: number }
 
 const run = (kind: RunKind, text: string, size: number, weight: number, gap = 0, track = 0): Run => ({ kind, text, size, weight, gap, track });
 export const nameRun = (text: string): Run => run('name', text, LS.NAME.size, LS.NAME.weight);
@@ -92,10 +94,11 @@ export const GATE_WEIGHT = 600;
 /** A slide's ring on the figure (2D lobule-zoom-labels.js RING_STROKE): the stroke of its ring and of its leader, px. The one source: the stylesheet reads it as `--co-w` (typeVars), figure-cards.ts as this. */
 export const RING_STROKE = 4;
 
-/** How much larger the Lobule's readings stand than the figure's, and how heavy its names (Mohammad, 8 Dec 2026, Lobule 2: "arrows and numbers and labels should look easier to read"). The names keep their
+/** How much larger the Lobule's readings stand than the figure's, and how heavy its names
+ *  (Mohammad, 8 Dec 2026, Lobule 2: "arrows and numbers and labels should look easier to read"). The names keep their
  *  size (a larger name crowds the tract's three names past the 60 degree rule: tests/scene-lobule-captions-anchors.test.ts) and gain weight and halo; the readings and the zone numbers grow. The one
  *  source: the box sizes (captions.ts lobuleBox) and the stylesheet's vars (lobuleTypeVars) both read it, so a word never outgrows its box. */
-export const LOBULE_K = 1.08;
+export const LOBULE_K = 1.1;
 export const LOBULE_NAME_WEIGHT = 700;
 export const LOBULE_HALO_K = 1.3;
 /** The zone numbers 1 2 3 stand this many times the name's size (the step numbers' 1.75, a size up so they read over the vessels). */
