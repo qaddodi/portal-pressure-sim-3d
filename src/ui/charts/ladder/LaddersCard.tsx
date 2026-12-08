@@ -169,8 +169,14 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
     if (el) setStrip(!!el.closest(STRIP_ROOTS));
   }, [vp.w, vp.h]);
   const forms = ladderForms(strip, paper);
+  // The six rows are the card's body. Until their numbers are in (a late baked file, the worker's run) the card must not land:
+  // it was measured as its header and the stations line, locked at that height, and the rows that came after were clipped by
+  // its foot (Mohammad, 8 Dec, iPhone, Sites 11). `data-pending-tool` is the card layer's own "my body has not arrived" mark
+  // (card-want.ts OPEN_CHARTS): the card waits and lands at its final size; the rows tell it when they are in (`pz-chart-built`).
+  const ready = !!data;
+  useLayoutEffect(() => { if (ready) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [ready]);
   return (
-    <div ref={grid} className="pz-grid">
+    <div ref={grid} className="pz-grid" data-pending-tool={ready ? undefined : ''}>
       {forms.names ? <div className="pz-grid-head" aria-hidden="true"><LadderNames /></div> : null}
       {(data?.rows ?? []).map((r, i) => (
         <div className="pz-cell" key={`${r.id ?? r.name}-${i}`}>
