@@ -33,7 +33,12 @@ import { deepFreeze } from '../core/physiology.js';
 /** @type {readonly JunctionRow[]} */
 export const JUNCTION_ROWS = Object.freeze([
   { node: 'RPV_T', host: 'PVH_R', at: 0.407, label: 'Right portal vein (where the TIPS leaves it)', short: 'RPV', ends: [['TIPS', 'from']], clotOn: 'first' },
-  { node: 'RHV_T', host: 'RHV_IVC', at: 0.529, label: 'Right hepatic vein (where the TIPS joins it)', short: 'RHV', ends: [['TIPS', 'to']], clotOn: 'last' },
+  // (RHV_T at 0.95, not 0.529 (8 Dec 2026, Mohammad's pick "Stent ends at the cava"): a covered stent is placed to reach the hepatic vein's junction with the cava
+  // (Gravel 2024, CVIR Endovasc 7:7: about 70 % of revisions were a stent ending short in the hepatic vein). Joined mid-vein, its 3 L/min ran back through the last
+  // half of the native right hepatic vein, and the free hepatic pressure, read upstream of the join, rose 1.0 to 1.2 mmHg more after an 8 mm TIPS than at the junction
+  // (a real patient: FHVP 9 to 8 measured, the model 8.9 to 12.8; /mnt/project-files/tips-8mm-patient-8dec/WHY-HIGH.md). The last 5 % stays the vein's ostium, where a
+  // clot or a narrowing of the vein sits (clotOn 'last'), so a Budd-Chiari ostial clot still lies past the stent's outflow.)
+  { node: 'RHV_T', host: 'RHV_IVC', at: 0.95, label: 'Right hepatic vein (where the TIPS joins it)', short: 'RHV', ends: [['TIPS', 'to']], clotOn: 'last' },
   { node: 'LRV_S', host: 'V_KID_L', at: 0.42, label: 'Left intrarenal veins (where the splenorenal shunts join them)', short: 'LRV', ends: [['C6', 'to'], ['S_DSR', 'to']], clotOn: 'first' },
   { node: 'IVC_P', host: 'IVC_IS', at: 0.135, label: 'IVC (where the portocaval shunt joins it)', short: 'IVC', ends: [['S_PC', 'to']], clotOn: 'last' },
   { node: 'IVC_D', host: 'IVC_IS', at: 0.604, label: 'IVC (where the DIPS joins it)', short: 'IVC', ends: [['DIPS', 'to']], clotOn: 'last' },

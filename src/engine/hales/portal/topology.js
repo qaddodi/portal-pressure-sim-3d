@@ -262,7 +262,7 @@ const BASE_EDGES = [
   { id: 'AF_L', from: 'HA', to: 'LPV', kind: 'shunt', shunt: 'apf', label: 'Arterioportal fistula (left)' },
 
   // Interventions (off unless enabled)
-  // (The TIPS leaves the right portal vein at RPV_T and drains into the right hepatic vein at RHV_T, near its junction with the cava (JUNCTION_ROWS): the stretch of
+  // (The TIPS leaves the right portal vein at RPV_T and drains into the right hepatic vein at RHV_T, at its junction with the cava (JUNCTION_ROWS, 0.95 of the vein since 8 Dec 2026): the stretch of
   // hepatic vein from there to the cava is a real piece the TIPS's blood runs through together with the vein's own, so a clot at the hepatic vein's ostium
   // (the piece past RHV_T) cannot be drained round by the TIPS (Budd–Chiari, 17 Nov 2026), and the stent's tract term (stent-geom.js) holds the stent only.)
   { id: 'TIPS', from: 'RPV', to: 'RHV', kind: 'shunt', shunt: 'tips', len: 8, label: 'TIPS' },
