@@ -27,11 +27,15 @@ const glLine = (g: unknown): string => {
 type Blocks = { measured: boolean; rows: readonly { at: number; ms: number; what: string }[] } | undefined;
 /** The main-thread blocks (the page's 4 ms timer, clock/blocks.ts) that overlap a slow frame's gap, in real ms. */
 const blocksIn = (f: SlowFrame, lt: Blocks): { at: number; ms: number; what: string }[] =>
-  f.real && lt?.measured ? lt.rows.filter((b) => b.at < f.real!.at && b.at + b.ms > f.real!.at - f.real!.gap) : [];
+  f.real && lt?.measured ? lt.rows.filter((b) => b.what !== 'background' && b.at < f.real!.at && b.at + b.ms > f.real!.at - f.real!.gap) : [];
+/** Background time (the page hidden, its timers slowed) that overlaps a gap. */
+const awayIn = (f: SlowFrame, lt: Blocks): number =>
+  f.real && lt?.measured ? lt.rows.filter((b) => b.what === 'background' && b.at < f.real!.at && b.at + b.ms > f.real!.at - f.real!.gap).reduce((a, b) => a + b.ms, 0) : 0;
 /** What a long gap held: a block over 50 ms names the page; none, with the timer on, leaves the GPU or compositor. Nothing is said where the timer is off. */
 const blockIn = (f: SlowFrame, lt: Blocks): string => {
   if (!lt?.measured || !f.real || f.gap <= 50) return '';
-  const b = blocksIn(f, lt);
+  const b = blocksIn(f, lt), away = awayIn(f, lt);
+  if (away && !b.length) return ` · the page was in the background for ${away} ms of this gap (its timers are slowed then; not the app's work)`;
   return b.length ? ` · the main thread was held ${b.map((x) => `${x.ms} ms during ${x.what}`).join('; ')}` : ' · no main-thread block over 50 ms in this gap';
 };
 /** The summary line: the counts, and how many of the listed gaps the page's own thread explains (the rest are the GPU or the compositor). */
@@ -39,7 +43,9 @@ const waitedLine = (s: PerfStats, lt: Blocks): string => {
   const head = `slow frames waited on: scripts ${s.boundCpu ?? 0}, GPU or compositor ${s.boundGpu ?? 0}`;
   if (!lt?.measured) return `${head} (a long gap after short work is the GPU, the glass blur or main-thread work outside the frame; the block timer is off here, so they are not told apart: turn on Settings > Diagnostics > Show frame breakdown first)`;
   const gaps = s.slow.filter((f) => f.gap > 50 && f.bound === 'gpu/compositor'), held = gaps.filter((f) => blocksIn(f, lt).length > 0).length;
-  return `${head} (of the ${gaps.length} listed gaps filed under it, ${held} held the main thread over 50 ms, named on their lines, and ${gaps.length - held} did not)`;
+  const away = gaps.filter((f) => !blocksIn(f, lt).length && awayIn(f, lt) > 0).length;
+  const bg = away ? `; ${away} of those were the page in the background` : '';
+  return `${head} (of the ${gaps.length} listed gaps filed under it, ${held} held the main thread over 50 ms, named on their lines, and ${gaps.length - held} did not${bg})`;
 };
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;

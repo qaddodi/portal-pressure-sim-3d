@@ -50,3 +50,15 @@ test('stop() ends the watch', () => {
   f.run(4); stop(); f.run(500);
   assert.equal(got.length, 0);
 });
+
+test('a late tick after the page was hidden is flagged hidden, not a held thread (iPhone ?perf 8 Dec: 22,207 ms and ~1 s "during other" at 31-35 s were a backgrounded page)', () => {
+  let t = 0, q: (() => void) | null = null, vis: (() => void) | null = null;
+  const got: Block[] = [];
+  watchBlocks((b) => got.push(b), { now: () => t, later: (fn) => { q = fn; }, onVisibility: (fn) => { vis = fn; return () => {}; }, hidden: () => false });
+  const run = (to: number) => { t = to; const f = q; q = null; f?.(); };
+  run(4);
+  vis!(); run(22_300);                      // hidden, then back: the timer fires 22 s late
+  run(22_304);                              // on time again
+  run(22_304 + 4 + 200);                    // a real block, page never hidden
+  assert.deepEqual(got.map((b) => b.hidden), [true, false]);
+});

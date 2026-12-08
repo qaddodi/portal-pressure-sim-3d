@@ -23,6 +23,13 @@ export function noteLongTask(start: number, duration: number, what: string): voi
   if (rows.length > KEEP) rows.shift();
 }
 
+/** The page was in the background: its timers were slowed or frozen, so the late tick is not a held thread. Kept as a row named `background` (not counted among the long tasks). */
+export const BACKGROUND = 'background';
+export function noteBackground(start: number, duration: number): void {
+  rows.push({ at: Math.round(start), ms: Math.round(duration), what: BACKGROUND });
+  if (rows.length > KEEP) rows.shift();
+}
+
 /** Start counting, from the lift on. `PO` is injectable for tests. Returns false (and the report says "not measured") where the browser has no long-task observer. */
 export function startLongTasks(PO: ObserverCtor | undefined = (globalThis as { PerformanceObserver?: ObserverCtor }).PerformanceObserver): boolean {
   if (on !== null) return on;
@@ -39,7 +46,10 @@ export function startLongTasks(PO: ObserverCtor | undefined = (globalThis as { P
 export function startBlockWatch(): boolean {
   if (on === true) return true;
   by = 'timer'; on = true;
-  obs = { disconnect: watchBlocks((b) => noteLongTask(b.at, b.ms, `${whatRan(b.at, b.at + b.ms)}${b.marks.length ? ' · ' + b.marks.join(' > ') : ''}`)) };
+  obs = { disconnect: watchBlocks((b) => {
+    if (b.hidden) noteBackground(b.at, b.ms);
+    else noteLongTask(b.at, b.ms, `${whatRan(b.at, b.at + b.ms)}${b.marks.length ? ' · ' + b.marks.join(' > ') : ''}`);
+  }) };
   return true;
 }
 /** null: not measured here; otherwise the count since the lift and the slowest rows. */

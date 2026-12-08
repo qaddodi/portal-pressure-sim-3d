@@ -35,3 +35,10 @@ test('the report\'s own entry (Settings > Diagnostics) starts the block timer, s
   assert.equal(lt.longTaskDigest().by, 'timer');
   lt.resetLongTasks();
 });
+
+test('a gap the page spent in the background says so, and is not counted as a held thread', () => {
+  const slow = [frame(1692, 35_000, 25_721)];
+  const r = perfReport(stats(slow), ctx({ measured: true, total: 0, rows: [{ at: 10_000, ms: 25_000, what: 'background' }, { at: 9_300, ms: 25_000, what: 'background' }] }));
+  assert.match(r, /the page was in the background for/);
+  assert.doesNotMatch(r, /main thread was held/);
+});
