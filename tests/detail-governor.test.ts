@@ -103,12 +103,14 @@ test('the same paced run with real slowness (every frame costs 40 ms of work) st
 
 test('paced frames that arrive late by whole slots (a struggling phone) still count as slow, on-time ones do not', () => {
   const g = newGovernor(); let t = 0;
-  // 24 a second asked for, 41.7 ms slots, frames arriving every 100 ms (two slots late each time)
-  for (let i = 0; i < WINDOW * 2; i++) { t += 100; govern(g, t, 100, 1, 1000 / AMBIENT_FPS_PHONE); }
+  // the phone's ambient rate asked for, frames arriving every 2.2 slots (about two slots late each time)
+  const slot = 1000 / AMBIENT_FPS_PHONE, late = slot * 2.2;
+  for (let i = 0; i < WINDOW * 2; i++) { t += late; govern(g, t, late, 1, slot); }
   assert.equal(g.drop, MAX_DROP);
   const h = newGovernor(); t = 0;
-  for (let i = 0; i < WINDOW * 20; i++) { t += i % 2 ? 33.3 : 50; govern(h, t, i % 2 ? 33.3 : 50, 1, 1000 / AMBIENT_FPS_PHONE); }
-  assert.equal(h.drop, 0, 'a 24 a second cadence on a 60 Hz display (33 and 50 ms in turn) is on time');
+  // (on a 60 Hz display a slot lands on whole 16.7 ms ticks: round up to the next, as the display does)
+  for (let i = 0; i < WINDOW * 20; i++) { const gap = Math.ceil(slot / (1000 / 60) - 1e-9) * (1000 / 60); t += gap; govern(h, t, gap, 1, slot); }
+  assert.equal(h.drop, 0, 'the phone cadence on a 60 Hz display is on time');
 });
 
 test('a full-rate frame (pace 0) is judged as before, by its gap and by the work before it', () => {

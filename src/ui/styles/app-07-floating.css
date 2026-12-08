@@ -264,7 +264,7 @@
 .um-gacts { margin-left: auto; display: flex; gap: 4px; }
 .um-g ul { list-style: none; margin: 0; padding: 0; }
 .um-g li { position: relative; display: flex; flex-wrap: wrap; align-items: center; scroll-margin: 28px 0 36px; }   /* (scrollIntoView on an opened preview clears the sticking heading above and the fade and footer below) */
-.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: var(--hit); padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--t-body); text-align: left; cursor: pointer; transition: none; }
+.um-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--hit); padding: 4px 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text); font: inherit; font-size: var(--t-lab); text-align: left; cursor: pointer; transition: none; }
 .um-row.pv-on { background: var(--surface-2); }
 @media (hover: hover) { .um-row { --hv-bg: var(--surface-2); } .um-row:hover::before { opacity: 1 } }
 .um-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -276,8 +276,7 @@
 .um-play.um-frg { fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .um-m { flex: none; min-width: 44px; text-align: right; font-size: var(--t-cap); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .um-m.um-res { color: var(--text); }   /* (a deck left part way: its row resumes there, "Slide 5 of 11" in full ink: progress is ink, colour roles 3 Dec; his pick 1, 4 Dec) */
-/* The Present list (pick C, 4 Dec 2026, docs/approved/talks-menu.md): a talk's row is its name at the label size and one column, the minutes or how far it was left; no play mark, no level word. */
-.um-col[data-col="present"] .um-row { gap: var(--sp-2); font-size: var(--t-lab); }
+/* The Present list (pick C, 4 Dec 2026, docs/approved/talks-menu.md): a talk's row is its name at the label size and one column, the minutes or how far it was left; no play mark, no level word. The one .um-row rule above is that look; Patient and Histories rows share it (8 Dec: one row style for all three tabs). */
 .um-check { width: var(--ic-s); height: var(--ic-s); flex: none; stroke: var(--accent); stroke-width: var(--ic-stroke); fill: none; }
 .um-info { display: none; flex: none; width: var(--hit); height: var(--hit); align-items: center; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-3); cursor: pointer; }
 .um-info :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); }

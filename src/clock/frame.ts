@@ -11,7 +11,7 @@
 //   const hold = clock.hold('camera-shot');  …  hold.release();       (as long as it moves)
 //   clock.invalidate('engine-frame');                                    (exactly one more frame)
 //   clock.invalidate('flow-marks', { ambient: true });                    (one more frame of AMBIENT motion: marks going round, nothing the eye is waiting on)
-// Ambient frames: when the only askers are ambient invalidations (no hold, no ordinary invalidation), the loop runs at ambientFps (30; 24 on a phone) instead of the display's rate, so a figure that
+// Ambient frames: when the only askers are ambient invalidations (no hold, no ordinary invalidation), the loop runs at ambientFps instead of the display's rate, so a figure that
 // only shows flow marks costs half of the GPU work at 60 Hz and a quarter at 120 Hz. A gesture, a camera move, any eased change (a hold, or an ordinary invalidation) runs at the display's rate.
 // and when nothing asks, no frame is drawn and no timer runs ("0 frames drawn when nothing moves").
 // What a frame is FOR: every ask names what it moves, `draws: 'figure'` (the default: the scene, the camera, the engine's data, anything that changes
@@ -113,7 +113,7 @@ export interface Env {
 export const scaledDelay = (ms: number, n: number): number => (ms <= 0 ? ms : Math.max(ms / n, Math.min(ms, 16)));
 
 /** Frames a second for frames asked only by ambient motion (a phone: AMBIENT_FPS_PHONE). */
-export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 24;
+export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 15;
 const RING = 240;      // frames of history kept for ?perf
 const FLOOR_SLACK_MS = 8;   // (the frame floor lets a frame through this much early: half a 60 Hz vsync)
 const SLOW_KEEP = 40;  // slowest frames listed

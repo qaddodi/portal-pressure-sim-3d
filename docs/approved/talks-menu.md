@@ -39,3 +39,6 @@ Traits, his word "way more compact":
 - The preview (beside the panel on a Mac, under the row after the ⓘ on touch) is 340 px wide: the level, slides and minutes over the name, with Presenter view (Mac only), Copy link and Print notes as icon buttons on the name's line; the summary at the label size; then Resume slide 5 (primary; it read "Resume 3 of 11" in the mock, reworded 4 Dec to say the slide the same way the row does, and kept short so it and Restart fit the 340 card with a two-digit slide) and Restart on one row, or Present alone for a talk not begun. No objectives (the title card carries them).
 - Search reads "Find a talk, patient or history"; the footer's link reads "Copy link".
 Rejected the same morning: A Tidy and B Path ("no they all suck; need to be way more compact"), and D (no card, the talk in the panel's foot) was not picked.
+
+## One row style for all three tabs (8 Dec 2026)
+Mohammad: "the patient, present and histories menus the items seem to have different fonts/sizes". Cause: `.um-row` read the body size (14 to 16 px) and a 10 px gap; only Present overrode both to the label size (12 to 14 px) and 8 px. The Present look (pick C) is now the one `.um-row` rule, so Patient and Histories rows match it. Guard: lint rule `menu-row-one-style`. From readings keeps its 600 weight and a Histories row keeps its 12 px state line.
