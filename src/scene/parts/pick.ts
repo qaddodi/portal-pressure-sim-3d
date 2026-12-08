@@ -15,7 +15,7 @@ import { scenePart } from './define.ts';
 export const pickPart = scenePart<CelScene>()({
   /** The vessel under a point of the canvas (CSS px), or null: what a shunt's pointer is over. */
   vesselAtPoint(x: number, y: number): string | null {
-    // (the vessel half of pickTargetAt alone: its organ, gut and fluid rays only run where no vessel is found, and their answer was thrown away here; the hover read cost 1.85 ms a point in node, 0.48 ms now, same ids)
+    // (the vessel half of pickTargetAt alone: its organ, gut and fluid rays ran where no vessel is found and were thrown away; 1.70 to 0.57 ms a point, same ids)
     return this.pickAt(x, y, this.shuntRay) ?? (this.figureView === 'body' ? this.nearVessel(x, y, 12) : null);
   },
   /** The vessel the pointer is on, in the Circuit: the nearest drawn course within a thumb's reach (screen px). */
