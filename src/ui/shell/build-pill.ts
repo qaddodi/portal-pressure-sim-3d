@@ -38,3 +38,8 @@ export function reloadUrl(href: string, now: number, state?: string | null): str
   u.searchParams.set('r', String(now));
   return u.href;
 }
+
+/** The build row's words while and after he asks "is there a newer build?" (the check button): null puts the build's own words back. */
+export type CheckPhase = 'idle' | 'checking' | 'same' | 'newer' | 'unknown';
+export const checkWords = (phase: CheckPhase): string | null =>
+  phase === 'checking' ? 'Checking…' : phase === 'same' ? 'Up to date' : phase === 'newer' ? 'Newer build ready' : phase === 'unknown' ? 'Could not check' : null;

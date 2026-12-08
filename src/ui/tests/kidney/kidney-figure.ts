@@ -52,3 +52,29 @@ function kidney0(X: number, Y: number, sc: number, id: string, lightRight: boole
   o += `<path d="${pelvis}" fill="${URINE}" stroke="${F3}" stroke-width="1.2" clip-path="url(#${id}x)"/>`;
   return o;
 }
+
+/** The kidney's own vessels inside the cut (the Blood picture, round 14 mock 1): from the hilum (artery at y `ay`, vein at `vy`, units of the 100 x 160 box) three segmental branches each,
+ *  curving through the sinus and up a renal column between the pyramids, artery and vein in alternate columns. Unflipped units; mirrored with the kidney when `flip`. */
+export function kidneyVesselsSvg(X: number, Y: number, sc: number, ay: number, vy: number, flip = false): string {
+  const n = (v: number): string => v.toFixed(2), g = (x: number, y: number): string => `${n(X + x * sc)},${n(Y + y * sc)}`;
+  const tree = (hy: number, cols: number[], cls: string): string => cols.map((th) => {
+    const tE = ray(th).t, [ax, ay2] = P(th, 19), [bx, by] = P(th, tE - 3), [qx, qy] = P(th, 10);
+    const d = `M${g(79, hy)} Q${g(qx, qy)} ${g(ax, ay2)} L${g(bx, by)}`;
+    return `<path class="kd-br-c ${cls}" d="${d}"/><path class="kd-br ${cls}" d="${d}"/>`;
+  }).join('');
+  const inner = tree(vy, [156, 190.5, 226.5], 'kd-br-v') + tree(ay, [137.5, 173.5, 208], 'kd-br-a');
+  return flip ? `<g transform="translate(${n(2 * X + 100 * sc)},0) scale(-1,1)">${inner}</g>` : inner;
+}
+
+/** The belly's pressure round the kidney: a dashed ring and seven short arrows pressing in, longer as the IAP rises (`iap`, mmHg). */
+export function iapRingSvg(X: number, Y: number, sc: number, iap: number, flip = false): string {
+  const cx = X + (flip ? 52 : 48) * sc, cy = Y + 80 * sc, rx = 56 * sc, ry = 88 * sc, L = 4 + iap * 0.45, f = (v: number): string => v.toFixed(2);
+  let o = `<ellipse class="kd-ring" cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}"/>`;
+  for (const a0 of [200, 240, 270, 300, 160, 120, 90]) {
+    const a = (flip ? 180 - a0 : a0) * Math.PI / 180, px = cx + rx * Math.cos(a), py = cy + ry * Math.sin(a), ux = -Math.cos(a), uy = -Math.sin(a) * rx / ry, m = Math.hypot(ux, uy);
+    const dx = ux / m, dy = uy / m, tx = px + dx * L, ty = py + dy * L, hw = 3.2;
+    const head = `M${f(tx - dx * 4 + dy * hw)},${f(ty - dy * 4 - dx * hw)} L${f(tx)},${f(ty)} L${f(tx - dx * 4 - dy * hw)},${f(ty - dy * 4 + dx * hw)}`;
+    o += `<path class="kd-ring-arrow" d="M${f(px)},${f(py)} L${f(tx)},${f(ty)} ${head}"/>`;
+  }
+  return o;
+}

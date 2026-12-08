@@ -14,6 +14,28 @@ export const parseBuildCommit = (text: string): string => /^commit[ \t]+(\S+)/m.
 /** The newer build's commit when build-info.txt names another build than `mine`; null when it is the same, or either is unknown (a local run has no commit: nothing to compare). */
 export const newerBuild = (mine: string, text: string): string | null => { const c = parseBuildCommit(text); return mine && c && c !== mine ? c : null; };
 
+/** The answer to a check he asks for: a newer build is out (its commit), this page is the newest, or it could not be told (offline, or a local run with no commit to compare). */
+export type CheckAnswer = { kind: 'newer'; commit: string } | { kind: 'same' } | { kind: 'unknown' };
+/** Reads build-info.txt now and compares it with `mine`. Never reloads or navigates: the row's own Update now does that when he presses it. */
+export async function checkAnswer(mine: string, fetchInfo: () => Promise<string | null>): Promise<CheckAnswer> {
+  if (!mine) return { kind: 'unknown' };
+  try {
+    const text = await fetchInfo();
+    if (text === null) return { kind: 'unknown' };
+    const c = parseBuildCommit(text);
+    if (!c) return { kind: 'unknown' };
+    return c !== mine ? { kind: 'newer', commit: c } : { kind: 'same' };
+  } catch { return { kind: 'unknown' }; }
+}
+/** The page's own build-info.txt, straight from the host (never from a cache). */
+export const fetchBuildInfo = async (): Promise<string | null> => { const r = await fetch(new URL('build-info.txt', document.baseURI), { cache: 'no-store' }); return r.ok ? r.text() : null; };
+/** The check the Settings build row's button runs: asks now, and when a newer build is out tells the pill and the row (useUpdate), exactly as the page's own watch does. */
+export async function checkForUpdateNow(): Promise<CheckAnswer> {
+  const a = await checkAnswer(buildLabel(import.meta.env.VITE_BUILD), fetchBuildInfo);
+  if (a.kind === 'newer') useUpdate.getState().found(a.commit);
+  return a;
+}
+
 export interface UpdaterEnv {
   /** the commit this page was built from ('' in a local run: nothing is checked) */
   mine: string;
@@ -49,7 +71,7 @@ export function createUpdater(env: UpdaterEnv) {
 export function startUpdateWatch(offer: () => void): ReturnType<typeof createUpdater> {
   const u = createUpdater({
     mine: buildLabel(import.meta.env.VITE_BUILD),
-    fetchInfo: async () => { const r = await fetch(new URL('build-info.txt', document.baseURI), { cache: 'no-store' }); return r.ok ? r.text() : null; },
+    fetchInfo: fetchBuildInfo,
     offer,
   });
   const ask = () => { if (!document.hidden) void u.check(); };

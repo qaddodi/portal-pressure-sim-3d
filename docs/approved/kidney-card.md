@@ -30,6 +30,12 @@ Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (
   24 and 26).
 - The Sodium picture is drawn at the iPhone 18 Pro's screen width (320 x 216) and kept in proportion, centred, on a wider screen.
 
+### His rulings after the build
+- 7 Dec 2026, 10:25 PM ET: "the chevrons look so bad ... the test card fonts and graphics could look better; tbh the sodium one still doesn't make a lot of sense for now but make it better
+  looking then we can make it make sense". The drawn chevrons are gone: outside its normal a number takes an arrow (↑ or ↓) in its own face and weight, in the caution ink. The Sodium
+  picture: a larger kidney and taller jugs, filled arrowheads, a tick at 50 and 100 in each jug, each label's number set strong. Its meaning is still open (his words).
+- Blood is the first view and stands as soon as the engine gives the kidney's perfusion (kidneyRead perf); until the app's engine pin carries it, the card shows Sodium and Fluid.
+
 ### Rejected on the way (rounds 4 to 13)
 - Heavy dark blocks and columns; flow bands (round 4, round 13 mock 3, round 14 mock 2 style ledgers were not picked); dense lab tables (round 10 H1 to H3, "overwhelming"); four meters and
   paragraphs (round 11 W2, W3); the glomerulus Filter view and every GFR number (scope); "healthy" words and dashed-healthy keys (round 12).
