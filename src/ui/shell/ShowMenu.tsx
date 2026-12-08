@@ -10,8 +10,8 @@ import { useLayout } from '../layout/layout-class.ts';
 import { Row } from '../surface/Row.tsx';
 import { Seg } from '../surface/Seg.tsx';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID, UNIT_ID, setUnitPick } from './figure-switch.ts';
-import { showRows, ROW_LABEL, type ShowRowId } from './show-rows.ts';
+import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID, setUnitPick } from './figure-switch.ts';
+import { showRows, ROW_LABEL, UNIT_ID, type ShowRowId } from './show-rows.ts';
 import type { ViewId } from './views.ts';
 
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md). What it holds in a view is show-rows.ts's one table: the collateral routes in Anatomy and Circuit,

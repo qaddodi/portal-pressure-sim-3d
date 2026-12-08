@@ -99,7 +99,6 @@ export const DROPS: Record<StainPick, Drop> = {
 // ---- Show > Lobule drawn as (Mohammad, 8 Dec 2026, the lobule-definitions mocks, option A; docs/approved/lobule-units.md): one pick of the ways the lobule is drawn.
 // The figure draws the unit's outline (the Classic lobule draws none in free play: today's picture) and, in the Lobule, the camera glides to centre it.
 // A talk draws its own slide's unit and gives the pick back when it closes.
-export { UNIT_ID } from './show-rows.ts';
 export function setUnitPick(u: UnitId): void {
   useShell.getState().setFigure({ unit: u });
   if (talkOn()) return;

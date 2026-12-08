@@ -15,7 +15,7 @@ import { layersWant, unitOf, SLIDE_OWNED_LAYERS } from '../src/ui/deck/procs-pla
 import { controlsOf } from '../src/decks/controls.ts';
 import { lobuleRoom } from '../src/ui/shell/room.ts';
 import { VIEW_ROWS, ROW_LABEL } from '../src/ui/shell/show-rows.ts';
-import { UNIT_ID } from '../src/ui/shell/figure-switch.ts';
+import { UNIT_ID } from '../src/ui/shell/show-rows.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';
 import { DECK as lobule } from '../src/decks/hp/data/lobule.copied.ts';
