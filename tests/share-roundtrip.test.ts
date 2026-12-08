@@ -36,3 +36,58 @@ test('each switch on, each unit, the default lens and the screen it was made on 
   assert.deepEqual(s.camFrom, { w: 1440, h: 900 });
   assert.deepEqual(s.cam, { orbit: 3, k: 2, x: 120, y: -40 });
 });
+
+// ── the whole state, end to end (8 Dec: "Copy link" must reopen the exact scenario the hand-built TIPS links did) ──
+import { loadShared, sharePayload, type ShareDeps } from '../src/ui/shell/share.ts';
+import { deepMerge } from '../src/engine/hales/portal/scenario.js';
+import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
+
+function app(patient: Record<string, unknown>) {
+  const st: { params: unknown; view: string; sel: unknown; cam: unknown } = { params: patient, view: 'anatomic', sel: null, cam: null };
+  const d: ShareDeps = {
+    loadPatient: async () => { st.params = structuredClone(patient); return true; }, currentParams: () => st.params, setParams: (p) => { st.params = p; },
+    view: () => st.view as never, goToView: (v) => { st.view = v; }, select: (s) => { st.sel = s; }, setCamera: (c) => { st.cam = c; }, say: () => {},
+  };
+  return { d, st };
+}
+
+test('every setting comes back exactly, also the ones the patient began with and the learner took away', async () => {
+  // the patient begins with a narrowed IVC, a closed collateral and a custom shunt; the learner removed all three and turned the TIPS on
+  const patient = defaultParams() as Record<string, any>;
+  patient.stenosis = { IVCS_RA: 0.6 }; patient.occluded = { C5: true }; patient.occludedBy = { C5: 'brto' }; patient.customShunts = { x: { from: 'PV_TRUNK', to: 'IVC_IS' } };
+  const scenario = defaultParams() as Record<string, any>;
+  scenario.cirrhosis = 0.84; scenario.tips = { on: true, d: 8 }; scenario.albumin = 3.4; scenario.albuminSet = true; scenario.drugs.carvedilol = true;
+  const hashOf = new URL(shareUrl({ preset: 'csph', params: scenario, view: 'anatomic', sel: null, cam: null, deck: null }, 'https://example.org/preview/')).hash;
+  const { d, st } = app(patient);
+  assert.ok(await loadShared(readShare(hashOf, IDS)!, d));
+  assert.deepEqual(st.params, JSON.parse(JSON.stringify(scenario)));
+});
+
+test('a partial link is still a patch on the patient it names', async () => {
+  const patient = defaultParams() as Record<string, any>; patient.stenosis = { IVCS_RA: 0.6 };
+  const { d, st } = app(patient);
+  await loadShared({ preset: 'csph', params: { cirrhosis: 0.4 } }, d);
+  assert.deepEqual(st.params, deepMerge(patient, { cirrhosis: 0.4 }));
+});
+
+test('a pick keeps its lobe, zone and lobule part; a node and a vessel come back; the camera, view and sheet come back', () => {
+  const picks = [
+    { type: 'organ', id: 'liver', lobe: 'L', zone: 'sin' }, { type: 'organ', id: 'liver', lobe: 'R' }, { type: 'lobule', part: 'sinusoid', zone: 2 }, { type: 'lobule' },
+    { type: 'edge', id: EDGES[0]!.id }, { type: 'node', id: NODES[0]!.id },
+  ] as const;
+  for (const sel of picks) {
+    const s = readShare(hash({ preset: 'csph', params: defaultParams(), view: 'anatomic', sel: sel as never, cam: { orbit: -4.5, k: 1.5, x: 10, y: -20 }, deck: null, fig: { lens: 'flow', sheet: 'show' } }), IDS)!;
+    assert.deepEqual(s.sel, sel);
+    assert.deepEqual(s.cam, { orbit: -4.5, k: 1.5, x: 10, y: -20 });
+    assert.equal(s.fig!.lens, 'flow'); assert.equal(s.fig!.sheet, 'show');
+  }
+});
+
+test('the link names nothing the model\'s own sanitizer would change: a link made from clean settings opens with no "out of range" note', async () => {
+  const p = defaultParams() as Record<string, any>; p.cirrhosis = 0.84; p.tips = { on: true, d: 8 };
+  const said: string[] = [];
+  const { d } = app(defaultParams() as never);
+  await loadShared(readShare(hash({ preset: 'csph', params: p, view: 'anatomic', sel: null, cam: null, deck: null }), IDS)!, { ...d, say: (t) => { said.push(t); } });
+  assert.deepEqual(said, []);
+  assert.equal(sharePayload({ preset: 'csph', params: p, view: 'anatomic', sel: null, cam: null, deck: null }).params, p);
+});

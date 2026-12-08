@@ -4,8 +4,8 @@
 // (debug/packet/state.ts cleanExtras): the 2D app ignores it, and the 2D camera (`cam`, in the 2D drawing's own units) is ignored here. In a talk the link is the talk's own
 // (`?script=<id>&slide=<n>`), as the 2D app's resumeUrl. Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
 import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
-import { deepMerge, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
-import { EDGES } from '../../engine/hales/portal/topology.js';
+import { deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
+import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { cleanExtras, type Cam } from '../debug/packet/state.ts';
 import type { Sel } from '../action/selection.ts';
 import type { ViewId } from './views.ts';
@@ -65,14 +65,29 @@ export const SHARE_WORDS = {
 } as const;
 
 const EDGE_IDS = new Set((EDGES as { id: string }[]).map((e) => e.id));
+const NODE_IDS = new Set((NODES as { id: string }[]).map((n) => n.id));
 const ORGAN = /^[a-z][a-z-]{0,23}$/;
 /** A selection the figure can show: a vessel of the model, an organ by a plain name, a lobule part. */
 function knownSel(s: unknown): Sel | undefined {
   const o = s as { type?: string; id?: unknown } | null;
   if (!o) return undefined;
   if (o.type === 'edge') return typeof o.id === 'string' && EDGE_IDS.has(o.id) ? { type: 'edge', id: o.id } : undefined;
-  if (o.type === 'organ') return typeof o.id === 'string' && ORGAN.test(o.id) ? { type: 'organ', id: o.id } : undefined;
-  if (o.type === 'lobule') return { type: 'lobule' };
+  if (o.type === 'node') return typeof o.id === 'string' && NODE_IDS.has(o.id) ? { type: 'node', id: o.id } : undefined;
+  // (the lobe, zone and lobule part a pick carries are part of what was selected: a link that dropped them reopened on the whole organ)
+  const zone = (z: unknown): string | number | undefined => (typeof z === 'number' && Number.isFinite(z) ? z : typeof z === 'string' && /^[\w-]{1,16}$/.test(z) ? z : undefined);
+  if (o.type === 'organ') {
+    if (typeof o.id !== 'string' || !ORGAN.test(o.id)) return undefined;
+    const r = o as { lobe?: unknown; zone?: unknown }, out: Sel = { type: 'organ', id: o.id };
+    if (r.lobe === 'L' || r.lobe === 'R') out.lobe = r.lobe;
+    const z = zone(r.zone); if (z !== undefined) out.zone = z;
+    return out;
+  }
+  if (o.type === 'lobule') {
+    const r = o as { part?: unknown; zone?: unknown }, out: Sel = { type: 'lobule' };
+    if (typeof r.part === 'string' && /^[\w-]{1,24}$/.test(r.part)) out.part = r.part;
+    if (typeof r.zone === 'number' && Number.isFinite(r.zone)) out.zone = r.zone;
+    return out;
+  }
   return undefined;
 }
 
@@ -138,7 +153,11 @@ export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);
   if (s.params) {
-    const merged = deepMerge(d.currentParams(), s.params);
+    // A link made by an app carries the WHOLE settings tree, so it is the scenario, not a patch: laid over the model's defaults, a vessel the learner un-narrowed, a shunt removed or a closure
+    // undone stays gone (laid over the patient's own settings, deepMerge can only add, so the preset's stenosis, occlusions and shunts came back). A partial link (a hand-written one, an older
+    // 2D link) is still a patch on the patient it names.
+    const full = Object.keys(defaultParams() as object).every((k) => Object.hasOwn(s.params as object, k));
+    const merged = deepMerge(full ? defaultParams() : d.currentParams(), s.params);
     const { params: clean, repairs } = sanitizeParamsReport(merged) as { params: unknown; repairs: { path?: string }[] };
     d.setParams(clean);
     repaired = repairs.length;
