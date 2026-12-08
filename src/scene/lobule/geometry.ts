@@ -358,8 +358,10 @@ function makeShape(id: UnitId, voronoiCell?: { poly: UnitP[]; vein: UnitP }): Un
     const poly: UnitP[] = [cvA, b, cvB, a];
     return { id, poly, centre: boxMid(poly), veins: [cvA, cvB], tracts: [a, b], zones: { a, b, reach: S3 / 2 } };
   }
-  const cell = voronoiCell ?? { poly: hexAbout([0, 0]), vein: [0, 0] as UnitP };
-  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [], zones: null };
+  // (the Voronoi lobule in focus: its own cell, its vein at 0,0 off the cell's middle, and the corner nearest the tract the other units name)
+  const cell = voronoiCell ?? { poly: voronoiCells(VORONOI_SEED, 1)[0]!.poly, vein: [0, 0] as UnitP };
+  const tract = cell.poly.reduce((b, p) => (Math.hypot(p[0] - UNIT_TRACT[0], p[1] - UNIT_TRACT[1]) < Math.hypot(b[0] - UNIT_TRACT[0], b[1] - UNIT_TRACT[1]) ? p : b), cell.poly[0]!);
+  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [tract], zones: null };
 }
 
 /** The triangle's centroid (the portal lobule's middle is its tract). */
@@ -387,4 +389,72 @@ export function inside(poly: readonly UnitP[], p: UnitP): boolean {
     if (sign === 0) sign = s; else if (s !== sign) return false;
   }
   return true;
+}
+
+// ---- the Voronoi lobules (Lau and colleagues, 2021): each central vein's cell, grown outward until it meets its neighbours' ------------------------------------
+// The central veins stand where the lattice puts them, each moved off it by up to VORONOI_JITTER radii (the vein of the lobule in focus stays at 0,0), and each cell is the plane
+// nearer its vein than any other: so a cell has four to eight sides, its vein off its middle, and its corners (where three cells meet) are the portal tracts; corners nearer than
+// VORONOI_MERGE are one tract. VORONOI_SEED is the draw whose cell in focus has seven sides (the commonest human lobule in the paper: heptagons 34 %, hexagons 32 %) with
+// pentagons, hexagons and a heptagon round it (tests/lobule-voronoi.test.ts).
+export const VORONOI_JITTER = 0.8, VORONOI_MERGE = 0.18, VORONOI_RING = 5, VORONOI_SEED = 112;
+/** One Voronoi lobule: its vein, its corners in order round it (counter-clockwise on the screen), and its ring from the lobule in focus. */
+export interface VoronoiCell { vein: UnitP; poly: UnitP[]; ring: number }
+/** The veins of the lattice within `ring`, moved by `seed`'s draw (the lobule in focus first, unmoved). */
+export function voronoiVeins(seed = VORONOI_SEED, ring = VORONOI_RING, jitter = VORONOI_JITTER): { vein: UnitP; ring: number }[] {
+  const rnd = rng(0x5eed + seed * 7919), out: { vein: UnitP; ring: number }[] = [{ vein: [0, 0], ring: 0 }];
+  for (let q = -ring; q <= ring; q++) for (let r = -ring; r <= ring; r++) {
+    const d = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+    if (d === 0 || d > ring) continue;
+    const c = latticeAt(q, r), a = rnd() * Math.PI * 2, m = jitter * Math.sqrt(rnd());
+    out.push({ vein: [c[0] + m * Math.cos(a), c[1] + m * Math.sin(a)], ring: d });
+  }
+  return out;
+}
+/** The cell of `i` among `veins`: a box clipped by the half plane nearer it than each other vein. */
+function voronoiCellOf(veins: readonly { vein: UnitP }[], i: number): UnitP[] {
+  const s = veins[i]!.vein;
+  let poly: UnitP[] = [[s[0] - 4, s[1] - 4], [s[0] + 4, s[1] - 4], [s[0] + 4, s[1] + 4], [s[0] - 4, s[1] + 4]];
+  for (let j = 0; j < veins.length && poly.length; j++) {
+    if (j === i) continue;
+    const t = veins[j]!.vein, dx = t[0] - s[0], dy = t[1] - s[1];
+    if (dx * dx + dy * dy > 16) continue;
+    const mx = (s[0] + t[0]) / 2, my = (s[1] + t[1]) / 2, side = (p: UnitP) => (p[0] - mx) * dx + (p[1] - my) * dy;
+    const out: UnitP[] = [];
+    for (let k = 0; k < poly.length; k++) {
+      const a = poly[k]!, b = poly[(k + 1) % poly.length]!, sa = side(a), sb = side(b);
+      if (sa <= 0) out.push(a);
+      if ((sa < 0 && sb > 0) || (sa > 0 && sb < 0)) { const u = sa / (sa - sb); out.push([a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])]); }
+    }
+    poly = out;
+  }
+  // (counter-clockwise on the screen with y down: by angle about the vein, increasing)
+  return poly.map((p) => ({ p, a: Math.atan2(p[1] - s[1], p[0] - s[0]) })).sort((x, y) => x.a - y.a).map((x) => x.p);
+}
+/** Every Voronoi lobule within `upTo` rings (the outer veins only shape the cells inside it). */
+export function voronoiCells(seed = VORONOI_SEED, upTo = VORONOI_RING - 1, jitter = VORONOI_JITTER): VoronoiCell[] {
+  const veins = voronoiVeins(seed, VORONOI_RING, jitter);
+  const out: VoronoiCell[] = [];
+  for (let i = 0; i < veins.length; i++) if (veins[i]!.ring <= upTo + 1) out.push({ vein: veins[i]!.vein, poly: voronoiCellOf(veins, i), ring: veins[i]!.ring });
+  // (corners nearer each other than VORONOI_MERGE are one portal tract where four lobules meet, as in the tissue: a side that short would crowd two tracts into one place)
+  const all: { p: UnitP; n: number }[] = [];
+  const merged = (p: UnitP): UnitP => {
+    for (const c of all) if (Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < VORONOI_MERGE) return c.p;
+    const c = { p, n: 1 }; all.push(c); return p;
+  };
+  // (the clusters' first corner stands for them; each is then moved to its cluster's mean)
+  const groups = new Map<UnitP, UnitP[]>();
+  for (const c of out) c.poly = c.poly.map((p) => { const m = merged(p); (groups.get(m) ?? groups.set(m, []).get(m)!).push(p); return m; });
+  const mean = new Map<UnitP, UnitP>();
+  for (const [k, ps] of groups) {
+    const u: UnitP[] = []; for (const p of ps) if (!u.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9)) u.push(p);
+    mean.set(k, [u.reduce((a, p) => a + p[0], 0) / u.length, u.reduce((a, p) => a + p[1], 0) / u.length]);
+  }
+  for (const c of out) c.poly = c.poly.map((p) => mean.get(p)!).filter((p, i, a) => p !== a[(i + a.length - 1) % a.length]);
+  return out.filter((c) => c.ring <= upTo);
+}
+/** The shortest side among the cells within `upTo` rings (lobule radii). */
+export function voronoiMinEdge(cells: readonly VoronoiCell[], upTo = 3): number {
+  let m = Infinity;
+  for (const c of cells) if (c.ring <= upTo) for (let k = 0; k < c.poly.length; k++) { const a = c.poly[k]!, b = c.poly[(k + 1) % c.poly.length]!; m = Math.min(m, Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  return m;
 }
