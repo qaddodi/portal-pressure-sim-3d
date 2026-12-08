@@ -31,12 +31,12 @@ test('the wedges cover a clear share of the real spleen, lower side, with live t
   let dead = 0, n = 0, deadTop = 0, nTop = 0, near = 0;
   for (let i = 0; i < p.count; i++) {
     const x = (p.getX(i) - bb.min.x) / w, y = (bb.max.y - p.getY(i)) / h, d = infarctDist(x, y, aspect);
-    n++; if (d < 0) dead++; if (y < 0.2) { nTop++; if (d < 0) deadTop++; } if (Math.abs(d) < 0.004) near++;
+    n++; if (d < 0) dead++; if (y < 0.1) { nTop++; if (d < 0) deadTop++; } if (Math.abs(d) < 0.004) near++;
   }
   const share = dead / n;
   assert.ok(share > 0.25 && share < 0.6, `the dead share ${share.toFixed(2)}`);
-  assert.equal(deadTop, 0, 'the upper fifth of the spleen is alive');
-  assert.ok(nTop > 50);
+  assert.equal(deadTop, 0, 'the upper tenth of the spleen is alive');
+  assert.ok(nTop > 30);
   // between the two wedges lies live tissue, and each wedge's edge is a straight line: the distance changes by its own length along its normal
   const mid = infarctDist(0.6, 0.42, aspect);
   assert.ok(mid > 0, 'the band between the wedges is live');

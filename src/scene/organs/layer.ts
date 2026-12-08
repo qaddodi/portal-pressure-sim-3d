@@ -24,7 +24,6 @@ import { liverShrink, liverSurface } from '../disease/copied/liver-morph.js';
 import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
-import { PAINTED } from './vertex-paint.ts';
 import { GONE_COLOUR, GONE_COVER, SPLEEN_RING_K, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
@@ -305,8 +304,8 @@ export class OrganLayer {
         for (let i = 0; i < pos.count; i++) { uv[i * 2] = (x2d(unmapX(lm, pos.getX(i))) - TEX_X0) / TEX_W; uv[i * 2 + 1] = (y2d(unmapY(lm, pos.getY(i))) - TEX_Y0) / TEX_H; }
         g.setAttribute('restUV', new Float32BufferAttribute(uv, 2));
       }
-      // (the liver's normals are made here as they were while it was painted: its shape and light read them; vertex-paint.ts PAINTED)
-      if ((PAINTED.has(id) || id === 'liver' || id === 'spleen') && !g.getAttribute('normal')) g.computeVertexNormals();
+      // (the liver's and the spleen's normals are made here: their shape and light read them; no organ carries per-vertex colour, tests/organ-vertex-paint.test.ts)
+      if ((id === 'liver' || id === 'spleen') && !g.getAttribute('normal')) g.computeVertexNormals();
       const o = new CelObject(g, { tone: st.tone, bands: 3, spec: 0, px: st.px }, this.shared);
       const seat = useOrganShader(o, g, id, this.uDepth);
       if (seat) this.seats.set(id, seat);
@@ -566,7 +565,7 @@ export class OrganLayer {
       if (id === 'stomach') this.paintPool(o, c, organColour(base, { ...s, blood: this.blood.value }, k));
       if (id === 'liver') {
         // the scarred liver is ONE colour (`color`, set above); the septum, the dome's light and tone are per pixel
-        // (sepDelta, nodAmt, the baked texture): no per-vertex colour (vertex-paint.ts PAINTED)
+        // (sepDelta, nodAmt, the baked texture): no per-vertex colour
         let wall = organColour(base, { ...s, septum: 1 }, k);
         wall = mix(c, rgbOf(og[2]), 0.8 * s.cirrhosisNod * celLook().ink);   // the cel's line is the organ's own ink tone, bold
         (o.toon.uniforms.sepDelta!.value as Vector3).set(wall[0] - c[0], wall[1] - c[1], wall[2] - c[2]);

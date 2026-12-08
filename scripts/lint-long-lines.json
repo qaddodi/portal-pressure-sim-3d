@@ -262,7 +262,6 @@
  "src/scene/organs/prepare.ts": 13,
  "src/scene/organs/rim-profile.ts": 12,
  "src/scene/organs/subdivide.ts": 11,
- "src/scene/organs/vertex-paint.ts": 3,
  "src/scene/organs/z.ts": 4,
  "src/scene/palette.ts": 2,
  "src/scene/parts/build.ts": 2,

@@ -12,7 +12,6 @@ import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import type { BodyTargets } from '../src/scene/disease/targets.ts';
 import { paletteFor } from '../src/scene/palette.ts';
-import { PAINTED } from '../src/scene/organs/vertex-paint.ts';
 
 const body = (cirrhosis: number, splenicRx: 0 | 1): BodyTargets => ({
   cirrhosis, congestion: 0, tint: 0.5, liverScale: 0.98, spleenScale: 1.5, splenicRx, ascites: 0, varix: { VAR: 0, GV: 0 }, thrombus: {},
@@ -32,19 +31,11 @@ test('no organ routes one colour through per-vertex data: the vertex paint is on
   for (let i = 0; i < 1500 && (o.byId.get('liver')!.toon.uniforms.nodAmt!.value as number) < 0.5; i++) o.update((t += 33));
   for (let i = 0; i < 60; i++) o.update((t += 33));
   assert.ok((o.byId.get('liver')!.toon.uniforms.nodAmt!.value as number) > 0.5, 'the liver is scarred');
-  assert.equal(PAINTED.size, 0, 'no organ carries per-vertex colour');
   for (const [id, obj] of o.byId) {
     const ink = obj.toonMesh.geometry.getAttribute('ink') as BufferAttribute | undefined, on = obj.toon.uniforms.inkAmount!.value as number;
-    if (!PAINTED.has(id)) {
-      assert.equal(ink, undefined, `${id} has no per-vertex colour`);
-      assert.ok(!('VERTEX_INK' in (obj.toon.defines ?? {})), `${id}'s program reads no per-vertex colour`);
-      assert.equal(on, 0, `${id} takes no per-vertex colour`);
-      continue;
-    }
-    assert.ok(on > 0 && ink, `${id}: its varying colour is on in this state`);
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < ink.count; i++) { const v = ink.getX(i) + ink.getY(i) + ink.getZ(i); lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    assert.ok(hi - lo > 1e-3, `${id}: the shader takes its vertex colour, so its vertices carry more than one colour`);
+    assert.equal(ink, undefined, `${id} has no per-vertex colour`);
+    assert.ok(!('VERTEX_INK' in (obj.toon.defines ?? {})), `${id}'s program reads no per-vertex colour`);
+    assert.equal(on, 0, `${id} takes no per-vertex colour`);
   }
   o.dispose();
 });

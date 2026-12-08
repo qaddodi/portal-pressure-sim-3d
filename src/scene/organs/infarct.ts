@@ -1,7 +1,7 @@
 // The embolized spleen (partial splenic embolization): its infarcted zones, drawn per pixel by the organ shader (organ-shader.ts), never per vertex.
 //
 // ROOT CAUSE of "a ragged torn line, near black below it" (Mohammad, 8 Dec 2026, Anatomy, dark look): the dead part was colour on the spleen's
-// mesh vertices (vertex-paint.ts, removed), laid along a hand-drawn wavy stroke, so its edge was the mesh's triangles (ragged), and its tone
+// mesh vertices (vertex-paint.ts, removed 8 Dec), laid along a hand-drawn wavy stroke, so its edge was the mesh's triangles (ragged), and its tone
 // was the stage colour at 0.8 (organ-look.ts PSE_DEAD_A), which on a dark look IS black. Now an infarct is a WEDGE of tissue, as a branch of
 // the splenic artery feeds a wedge: its apex at the hilum, its base on the capsule. Two straight edges, a rounded apex, one crisp antialiased
 // tone step (a cel step, docs/approved/cel-tone-steps.md) and one thin ink line along it; the tone is the look's own pale organ tone, never
@@ -17,7 +17,7 @@ export interface Wedge {
 }
 /** The territories that die, as seen on the screen: a large one at the lower pole and a small one above it, with live tissue between (the supply branches fan out from the hilum on the left). */
 export const WEDGES: readonly Wedge[] = [
-  { apex: [0.02, 0.52], from: 24, to: 68 },
+  { apex: [0.02, 0.52], from: 20, to: 72 },
   { apex: [0.02, 0.37], from: -26, to: -6 },
 ];
 /** The apex's rounding, in box heights. */
