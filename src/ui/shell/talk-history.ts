@@ -12,7 +12,8 @@ export function cleanAddress(): void {
   try {
     const u = new URL(location.href);
     if (!u.searchParams.has('script')) return;
-    u.searchParams.delete('script'); u.searchParams.delete('slide');
+    u.searchParams.delete('script'); u.searchParams.delete('slide'); u.searchParams.delete('slideId');
+    if (/^#s=/.test(u.hash)) u.hash = '';   // (the settings a talk's link carried go with it: a reload must not open them as free play)
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   } catch { /* no history here */ }
 }

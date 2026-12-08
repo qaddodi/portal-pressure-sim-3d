@@ -11,13 +11,14 @@ import { currentParams, updateParams } from '../action/params.ts';
 import { selectStructure, useSelection } from '../action/selection.ts';
 import { loadPatient } from '../patients/index.ts';
 import { goToView } from './view-actions.ts';
-import { hasShare, loadShared, readShare, shareUrl, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras } from './share.ts';
+import { hasShare, loadShared, readShare, shareUrl, sharedParams, SHARE_WORDS, type ShareDeps, type ShareNow, type FigureExtras } from './share.ts';
 import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { slideLanded, onLanded } from '../deck/landing.ts';
 /** The sheet or panel a share link names (Compare, Show, the lens): the menu in the slot, else Compare's panel. */
 function sharedSheet(): { sheet?: string } {
   const sh = useShell.getState(), up = sh.sheet ?? (sh.panels.compare ? 'compare' : null);
@@ -77,6 +78,21 @@ const deps: ShareDeps = {
     useShell.getState().open(name as 'compare' | 'show' | 'lens');
   },
 };
+/** A talk's link carries the settings the learner had made (`?script=&slide=#s=`): once the slide has landed they go back on,
+ *  when they differ from what the slide set. The talk keeps the patient, view and camera. */
+export function applyTalkEdits(hash: string = location.hash): void {
+  const s = hasShare(hash) ? readShare(hash, presetIds()) : null;
+  if (!s?.params) return;
+  const put = () => {
+    const r = sharedParams(s.params, currentParams());
+    if (JSON.stringify(r.params) !== JSON.stringify(currentParams())) deps.setParams(r.params);
+  };
+  if (slideLanded()) put(); else {
+    // (a talk that never opens must not leave this waiting for some later one: 30 s, then it is dropped)
+    const off = onLanded(() => { off(); put(); }), t = clock.after(() => { off(); }, 30000);
+    void t;
+  }
+}
 const presetIds = () => UI.presets.map((p) => p.id);
 
 /** On load: open the address's shared scenario. True when the address carried one (read or not), so the plain deep link is not applied over it. */

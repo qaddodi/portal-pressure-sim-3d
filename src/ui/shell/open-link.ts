@@ -7,7 +7,7 @@ import { loadPatient } from '../patients/index.ts';
 import { startTalk } from './talk.ts';
 import { noPatientCalled } from './words.ts';
 import { UI } from '../strings.generated.ts';
-import { openSharedFromAddress, watchSharedAddress } from './share-wire.ts';
+import { openSharedFromAddress, watchSharedAddress, applyTalkEdits } from './share-wire.ts';
 import { savedForThisLoad, restoreFree, startSessionKeep } from '../patients/session-wire.ts';
 
 export async function applyDeepLink(search: string): Promise<void> {
@@ -34,6 +34,7 @@ async function openFromAddress(search: string): Promise<void> {
     const slide = mine ? mine.slide : l.script.slide, slideId = mine ? mine.slideId : l.script.slideId;
     // (one that is not there opens the menu at Present and says so: talkMissing)
     startTalk(l.script.id, slide, slideId ?? null);
+    applyTalkEdits();   // (the settings the link's learner had made in the talk, once the slide has landed; none when the talk was not there)
     return;
   }
   if (back && !l.preset && !l.home) {

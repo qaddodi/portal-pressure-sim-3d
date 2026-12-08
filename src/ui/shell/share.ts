@@ -109,7 +109,9 @@ export function shareUrl(now: ShareNow, base: string): string {
   if (now.deck) {
     // (the slide by number, as 2D links are, and by id, which wins where the talk still has it: 4 Dec review E-13)
     const id = now.deck.slideId ? `&slideId=${encodeURIComponent(now.deck.slideId)}` : '';
-    return `${base}?script=${encodeURIComponent(now.deck.id)}&slide=${Math.max(1, Math.round(now.deck.slide))}${id}`;
+    // (and the settings as they are now, in the link's own code: the learner's slider changes in the talk ride along; the talk keeps the view, selection and camera, which the slide frames itself)
+    const here = { v: 1, preset: now.preset, params: now.params, view: now.view === 'circuit' ? 'circuit' : 'anatomic' };
+    return `${base}?script=${encodeURIComponent(now.deck.id)}&slide=${Math.max(1, Math.round(now.deck.slide))}${id}#s=${encodeCode(here)}`;
   }
   return `${base}#s=${encodeCode(sharePayload(now))}`;
 }
@@ -145,6 +147,16 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   return out;
 }
 
+/** The settings a link puts on a patient. A link made by an app carries the WHOLE settings tree, so it is the scenario, not a patch: laid over the model's defaults, a vessel the learner
+ *  un-narrowed, a shunt removed or a closure undone stays gone (laid over the patient's own settings, deepMerge can only add, so the preset's stenosis, occlusions and shunts came back).
+ *  A partial link (a hand-written one, an older 2D link) is still a patch on the patient it names. Checked by the model's own sanitizer. */
+export function sharedParams(linked: unknown, current: unknown): { params: unknown; repairs: number; clamped: boolean } {
+  const full = Object.keys(defaultParams() as object).every((k) => Object.hasOwn(linked as object, k));
+  const merged = deepMerge(full ? defaultParams() : current, linked);
+  const { params, repairs } = sanitizeParamsReport(merged) as { params: unknown; repairs: unknown[] };
+  return { params, repairs: repairs.length, clamped: JSON.stringify(params) !== JSON.stringify(merged) };
+}
+
 /** Open a shared scenario (2D loadShared): the patient, then its settings (merged onto the patient's own and checked by the model's own sanitizer), the view, the selection and
  *  the camera. False when the patient did not load or was replaced meanwhile: then nothing of the link is applied. */
 export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
@@ -153,15 +165,10 @@ export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);
   if (s.params) {
-    // A link made by an app carries the WHOLE settings tree, so it is the scenario, not a patch: laid over the model's defaults, a vessel the learner un-narrowed, a shunt removed or a closure
-    // undone stays gone (laid over the patient's own settings, deepMerge can only add, so the preset's stenosis, occlusions and shunts came back). A partial link (a hand-written one, an older
-    // 2D link) is still a patch on the patient it names.
-    const full = Object.keys(defaultParams() as object).every((k) => Object.hasOwn(s.params as object, k));
-    const merged = deepMerge(full ? defaultParams() : d.currentParams(), s.params);
-    const { params: clean, repairs } = sanitizeParamsReport(merged) as { params: unknown; repairs: { path?: string }[] };
-    d.setParams(clean);
-    repaired = repairs.length;
-    if (JSON.stringify(clean) !== JSON.stringify(merged)) clamped = true;   // (the view, selection and camera of the link still apply)
+    const r = sharedParams(s.params, d.currentParams());
+    d.setParams(r.params);
+    repaired = r.repairs;
+    clamped = r.clamped;   // (the view, selection and camera of the link still apply)
   }
   if (s.fig) d.setFigure?.(s.fig);
   if (s.view && s.view !== d.view()) d.goToView(s.view);

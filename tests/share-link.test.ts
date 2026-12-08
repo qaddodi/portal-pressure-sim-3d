@@ -49,7 +49,12 @@ test('the payload is the 2D app\'s (v, preset, params, view), so either app open
 });
 
 test('in a talk the link is the talk at its slide', () => {
-  assert.equal(shareUrl(now({ deck: { id: 'hvpg', slide: 4 } }), BASE), `${BASE}?script=hvpg&slide=4`);
+  const u = shareUrl(now({ deck: { id: 'hvpg', slide: 4 } }), BASE);
+  assert.ok(u.startsWith(`${BASE}?script=hvpg&slide=4#s=`));
+  // (and the settings as they are now ride in the link's own code: a learner's slider changes in a talk reopen with it)
+  const s = readShare(new URL(u).hash, IDS)!;
+  assert.deepEqual(s.params, JSON.parse(JSON.stringify(params())));
+  assert.equal(s.sel, undefined); assert.equal(s.cam, undefined);   // (the slide frames and picks itself)
 });
 
 test('opening a link loads the patient, then puts its settings, view, selection and camera on', async () => {

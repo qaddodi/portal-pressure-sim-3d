@@ -91,3 +91,16 @@ test('the link names nothing the model\'s own sanitizer would change: a link mad
   assert.deepEqual(said, []);
   assert.equal(sharePayload({ preset: 'csph', params: p, view: 'anatomic', sel: null, cam: null, deck: null }).params, p);
 });
+
+test('in a talk, the learner\'s changes ride in the link and come back over the slide\'s own settings', async () => {
+  const { sharedParams } = await import('../src/ui/shell/share.ts');
+  const slide = defaultParams() as Record<string, any>; slide.cirrhosis = 0.7; slide.stenosis = { IVCS_RA: 0.6 };
+  const edited = structuredClone(slide); edited.cirrhosis = 0.84; edited.stenosis = {}; edited.drugs.carvedilol = true;
+  const u = shareUrl({ preset: 'csph', params: edited, view: 'anatomic', sel: null, cam: null, deck: { id: 'hvpg', slide: 4, slideId: 'x' } }, 'https://example.org/preview/');
+  assert.ok(u.includes('?script=hvpg&slide=4&slideId=x#s='));
+  const s = readShare(new URL(u).hash, IDS)!;
+  assert.deepEqual(sharedParams(s.params, slide).params, JSON.parse(JSON.stringify(edited)));
+  // a link made with no changes leaves the slide's settings as they are
+  const same = readShare(new URL(shareUrl({ preset: 'csph', params: slide, view: 'anatomic', sel: null, cam: null, deck: { id: 'hvpg', slide: 4 } }, 'https://example.org/')).hash, IDS)!;
+  assert.deepEqual(sharedParams(same.params, slide).params, JSON.parse(JSON.stringify(slide)));
+});
