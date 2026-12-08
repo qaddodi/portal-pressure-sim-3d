@@ -23,6 +23,8 @@ import type { LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
 export const FIELD_TILE_R = 160;
+/** How long a tile that lands while the neighbours are on screen takes to come in (ms): black is never shown, and nothing pops in. */
+export const FIELD_IN_MS = 350;
 /** The field's half side, in lobule radii: past every screen through the whole dive, from where the body begins to dissolve (the camera DIVE_OUT from the liver's point, about 950 lobule radii away)
  *  to the landing, so the liver's inside is lobules to every edge however far out the camera is (a single quad: the tile repeats, its mips keep the far ones calm). */
 export const FIELD_HALF = 900;
@@ -334,7 +336,20 @@ export class NeighbourField {
       t.needsUpdate = true;
       this.mat.uniforms.tile!.value = t;
     }
-    this.mat.uniforms.ready!.value = 1;
+    // (laid while the neighbours are on screen, the tile comes in by an ease, never a pop; laid before they were shown, in the priming, it is whole at the first shown frame)
+    this.readyGoal = 1;
+    if (!this.live) this.mat.uniforms.ready!.value = 1;
+  }
+  private readyGoal = 0;
+  private live = false;
+  /** Whether the neighbours are on screen (the view's setVisible). */
+  setLive(on: boolean): void { this.live = on; if (!on && this.readyGoal === 1) this.mat.uniforms.ready!.value = 1; }
+  /** Eases the tile in when it landed late (FIELD_IN_MS); true while it moves. */
+  step(dt: number): boolean {
+    const u = this.mat.uniforms.ready!, v = u.value as number;
+    if (v === this.readyGoal) return false;
+    u.value = Math.min(this.readyGoal, v + dt / FIELD_IN_MS);
+    return true;
   }
 
   /** The surround's grey in a lens other than Pressure, k 0 (as drawn) … 1 (the lens's grey liver): 2D's surroundGrade. */

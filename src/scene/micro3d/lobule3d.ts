@@ -118,6 +118,8 @@ const at3 = (p: LP2, z: number): [number, number, number] => [p[0] * R, -p[1] * 
 /** What this scene reads of the lobule's host (lobule/view.ts: the network, the eased state, the layers' fades, the look, the field). */
 interface Flat {
   net: LobuleNet;
+  /** Asks the neighbours' tile while hidden (the priming). */
+  primeField?(): void;
   field: { readonly wideNow: number; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
@@ -1156,7 +1158,7 @@ export class Lobule3D {
    * time on a phone) was asked only by the last steps, behind the weld plan, the vessels, the tiles and the ink.
    * The worker paints beside them. A goal that moves meanwhile is a new key, asked as always.
    */
-  askFirstPlate(): void { this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
+  askFirstPlate(): void { this.flat.primeField?.(); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
   private stepPlates(unseen: boolean, dt: number): boolean {
     const f = this.flat, g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.

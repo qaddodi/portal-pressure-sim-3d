@@ -121,7 +121,7 @@ export class LobuleView {
   // ---- what the slide and the model say -------------------------------------------------------------------------------------------
 
   setVisible(v: boolean): void {
-    this.visible = v; this.group.visible = v; this.dirty = true; if (!v) { this.washOn = false; this.washK = 0; }
+    this.visible = v; this.group.visible = v; this.field.setLive(v); this.dirty = true; if (!v) { this.washOn = false; this.washK = 0; }
     if (v) { this.wantTissue(); this.greyK = this.greyGoal(); this.field.setGrey(this.greyK); }
   }
   get isVisible(): boolean { return this.visible; }
@@ -155,6 +155,8 @@ export class LobuleView {
   /** Every lens but Pressure (and the neutral one) greys the anatomy's organs; the neighbouring lobules take the same grey (2D: surroundGrade). */
   private greyGoal(): number { return this.lens !== 'pressure' && this.lens !== ('neutral' as LensId) ? 1 : 0; }
   /** The tissue the field should show: the model's targets (painted once per state, not every eased frame). */
+  /** Asks the neighbours' tile while hidden (the priming), so the first zoom in finds it laid (it was first asked at the first shown frame). */
+  primeField(): void { this.wantTissue(); }
   private wantTissue(): void { this.field.want(this.look, this.fsQ(this.goal), this.stainShown); }
   /** The node pressures the Change, Congestion and `since` lenses count from (the healthy patient's, a pinned moment's, a slide's). */
   setReference(ref: ArrayLike<number> | null): void { this.ref = ref; this.dirty = true; }
@@ -183,6 +185,7 @@ export class LobuleView {
     if (this.lyFade !== ly || this.bileFade !== bi || this.zoneFade !== zo) { this.lyFade = step(this.lyFade, ly); this.bileFade = step(this.bileFade, bi); this.zoneFade = step(this.zoneFade, zo); moving = true; }
     if (this.mark.step(dt)) moving = true;
     this.wantTissue();
+    if (this.field.step(dt)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
     if (this.washOn) { const kk = washProgress(now - this.washAt); if (kk !== this.washK) { this.washK = kk; moving = true; } if (kk < 1) moving = true; }
