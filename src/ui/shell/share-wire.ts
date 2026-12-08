@@ -16,7 +16,6 @@ import { SHARE_SHEETS, sheetName, type Cam } from '../debug/packet/state.ts';
 import { applyExtras } from './share-apply.ts';
 import { figureSwitches } from './figure-switch.ts';
 import { useLens } from '../../scene/lenses/store.ts';
-import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
 
 import { clock } from '../../clock/frame.ts';
 /** The sheet or panel a share link names (Compare, Show, the lens): the menu in the slot, else Compare's panel. */
@@ -28,7 +27,8 @@ function sharedSheet(): { sheet?: string } {
 function figureNow(): FigureExtras {
   const f = useShell.getState().figure, lens = useLens.getState().lens;
   const flags: Record<string, boolean> = { ...figureSwitches() };   // (each from its owner: useBlood for the Blood menu's, the shell for the lobule's layers)
-  return { ...(lens !== DEFAULT_LENS ? { lens } : {}), ...{ labels: f.labelLevel }, figure: flags, ...sharedSheet() };
+  // (the lens and the lobule's unit always ride, the default too: a reader's own lens or unit must never fill in what the link left out)
+  return { lens, unit: f.unit, labels: f.labelLevel, figure: flags, ...sharedSheet() };
 }
 /** The scenario on the screen now. The camera rides only when the hand has moved it (a view frames itself). */
 export function shareNow(): ShareNow {
@@ -39,7 +39,7 @@ export function shareNow(): ShareNow {
     preset: shareableId(useEngine.getState().presetId ?? sh.patientId), params: currentParams(), view: sh.view, sel: useSelection.getState().sel,
     cam: moved ? { orbit, k: hand.k, x: hand.x, y: hand.y } : null,
     deck: deckId ? { id: deckId, slide: useUi.getState().pos.stop + 1, slideId: slideIdAt(useUi.getState().stops, useUi.getState().pos.stop) } : null,
-    fig: figureNow(),
+    fig: figureNow(), vp: { w: useUi.getState().vp.w, h: useUi.getState().vp.h },
   };
 }
 /** The address that reopens what is on the screen (2D share(): the page's own path and `#s=`; in a talk, the talk and its slide). */
@@ -47,7 +47,10 @@ export const shareLinkNow = (): string => shareUrl(shareNow(), `${location.origi
 
 let camGen = 0;
 /** The hand's view goes back on once the figure has landed (a view's flight would take it home again). A newer link, or 20 s, ends the wait. */
-function cameraWhenLanded(cam: Cam): void {
+function cameraWhenLanded(cam: Cam, from?: { w: number; h: number }): void {
+  // (the pan is in canvas px: scaled from the screen the link was made on to this one, so the same part of the figure is framed)
+  const vp = useUi.getState().vp, sx = from && from.w > 0 ? vp.w / from.w : 1, sy = from && from.h > 0 ? vp.h / from.h : 1;
+  cam = { ...cam, x: cam.x * sx, y: cam.y * sy };
   const gen = ++camGen, t0 = Date.now();
   const put = () => sceneApi.setCameraView({ orbit: (cam.orbit * Math.PI) / 180, k: cam.k, x: cam.x, y: cam.y });
   const ready = () => sceneApi.placed && !sceneApi.cameraMoving;

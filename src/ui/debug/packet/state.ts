@@ -14,14 +14,17 @@ export const SHARE_SHEETS = ['compare', 'show', 'lens'];
 /** The old names of the one Show menu (the phone's Layers and Figure sheet, the top bar's Blood): a link made before 2 Dec still names them, and opens Show. */
 export const SHOW_ALIASES: readonly string[] = ['layers', 'blood'];
 export const sheetName = (x: string): string => (SHOW_ALIASES.includes(x) ? 'show' : x);
-const FIGURE_FLAGS = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'];
+/** Every figure switch a link carries: must equal figure-switch.ts BLOOD_SWITCHES + LAYER_SWITCHES (tests/share-roundtrip.test.ts holds them to it, so a new switch cannot be dropped from a link) */
+export const FIGURE_FLAGS: readonly string[] = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'neighbours', 'trichrome', 'reticulin', 'hne'];
+/** The ways the lobule is drawn (scene/lobule/geometry.ts UnitId; held to it by the same test) */
+export const UNIT_IDS: readonly string[] = ['classic', 'portal', 'acinus', 'voronoi'];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
 export interface Cam { orbit: number; k: number; x: number; y: number }
 export interface Extras {
   /** the tool open on the screen (one of SHARE_SHEETS) */
   sheet?: string;
-  look?: string; lens?: string; view?: string; labels?: string; figure?: Record<string, boolean>; running?: boolean; speed?: number; vw?: number; vh?: number; dpr?: number;
+  look?: string; lens?: string; unit?: string; view?: string; labels?: string; figure?: Record<string, boolean>; running?: boolean; speed?: number; vw?: number; vh?: number; dpr?: number;
   /** the figure's turn (degrees), zoom and pan (the 2D share link's `cam`, with the turn the 3D figure adds) */
   cam?: Cam;
   /** the vessel picked (a topology edge id) */
@@ -82,6 +85,7 @@ export function cleanExtras(x: unknown): Extras {
   const o: Extras = {};
   if (typeof x.look === 'string' && LOOK_IDS.includes(x.look)) o.look = x.look;
   if (typeof x.lens === 'string' && /^[a-z-]{1,24}$/.test(x.lens)) o.lens = x.lens;
+  if (typeof x.unit === 'string' && UNIT_IDS.includes(x.unit)) o.unit = x.unit;
   if (typeof x.view === 'string' && VIEWS.includes(x.view)) o.view = x.view;
   if (typeof x.labels === 'string' && LABELS.includes(x.labels)) o.labels = x.labels;
   if (isObj(x.figure)) { const f: Record<string, boolean> = {}; for (const k of FIGURE_FLAGS) if (typeof x.figure[k] === 'boolean') f[k] = x.figure[k] as boolean; if (Object.keys(f).length) o.figure = f; }

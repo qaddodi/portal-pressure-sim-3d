@@ -15,11 +15,25 @@ export interface ShareNow {
   preset: string; params: unknown; view: ViewId; sel: Sel | null; cam: Cam | null; deck: { id: string; slide: number; slideId?: string | null } | null;
   /** what the figure wears beyond the view: the lens (left out when it is the default), the label level and the figure's switches (chevrons, key chevrons, chips, collaterals, labels, zones, lymph, bile) */
   fig?: FigureExtras;
+  /** the screen's size now: the hand's pan is in canvas px, so the link says what screen it was made on and the reader scales it */
+  vp?: { w: number; h: number };
 }
 /** The part of a link that puts the figure's own choices back (N4). Cleaned by `cleanExtras`, applied by `ShareDeps.setFigure`. */
-export interface FigureExtras { lens?: string; labels?: string; figure?: Record<string, boolean>; /** the tool open on the screen (compare, layers, blood, lens) */ sheet?: string }
+export interface FigureExtras {
+  lens?: string;
+  /** the way the lobule is drawn */
+  unit?: string;
+  labels?: string;
+  figure?: Record<string, boolean>;
+  /** the tool open on the screen (compare, layers, blood, lens) */
+  sheet?: string;
+}
 /** A link's content after cleaning: only what the app can apply. */
-export interface Shared { preset: string; missing?: string; fromYours?: boolean; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras }
+export interface Shared {
+  preset: string;
+  /** the screen the camera was made on (see ShareNow.vp) */
+  camFrom?: { w: number; h: number };
+  missing?: string; fromYours?: boolean; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras }
 export interface ShareDeps {
   /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). */
   loadPatient(id: string): Promise<boolean>;
@@ -30,7 +44,7 @@ export interface ShareDeps {
   goToView(v: ViewId): void;
   select(sel: Sel): void;
   /** Put the hand's view back once the figure has landed. */
-  setCamera(cam: Cam): void;
+  setCamera(cam: Cam, from?: { w: number; h: number }): void;
   say(text: string, tone?: 'info' | 'bad'): void;
   /** Put the lens, the label level and the figure's switches back (N4); absent in an app that has none. */
   setFigure?(fig: FigureExtras): void;
@@ -66,7 +80,11 @@ function knownSel(s: unknown): Sel | undefined {
 export function sharePayload(now: ShareNow): Record<string, unknown> {
   const p: Record<string, unknown> = { v: 1, preset: now.preset, params: now.params, view: now.view === 'circuit' ? 'circuit' : 'anatomic' };
   if (now.sel) p.sel = now.sel;
-  const x = cleanExtras({ view: now.view === 'lobule' || now.view === 'sinusoid' ? now.view : undefined, cam: now.cam ?? undefined, lens: now.fig?.lens, labels: now.fig?.labels, figure: now.fig?.figure, sheet: now.fig?.sheet });
+  const f = now.fig, vp = now.cam ? now.vp : undefined;
+  const x = cleanExtras({
+    view: now.view === 'lobule' || now.view === 'sinusoid' ? now.view : undefined, cam: now.cam ?? undefined, vw: vp?.w, vh: vp?.h,
+    lens: f?.lens, unit: f?.unit, labels: f?.labels, figure: f?.figure, sheet: f?.sheet,
+  });
   if (Object.keys(x).length) p.x = x;
   return p;
 }
@@ -101,8 +119,14 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   else if (s.view === 'anatomic') out.view = 'anatomic';
   const sel = knownSel(s.sel);
   if (sel) out.sel = sel;
-  if (x.cam) out.cam = x.cam;
-  if (x.lens || x.labels || x.figure || x.sheet) out.fig = { ...(x.lens ? { lens: x.lens } : {}), ...(x.labels ? { labels: x.labels } : {}), ...(x.figure ? { figure: x.figure } : {}), ...(x.sheet ? { sheet: x.sheet } : {}) };
+  if (x.cam) { out.cam = x.cam; if (x.vw && x.vh) out.camFrom = { w: x.vw, h: x.vh }; }
+  const fig: FigureExtras = {};
+  if (x.lens) fig.lens = x.lens;
+  if (x.unit) fig.unit = x.unit;
+  if (x.labels) fig.labels = x.labels;
+  if (x.figure) fig.figure = x.figure;
+  if (x.sheet) fig.sheet = x.sheet;
+  if (Object.keys(fig).length) out.fig = fig;
   return out;
 }
 
@@ -123,7 +147,7 @@ export async function loadShared(s: Shared, d: ShareDeps): Promise<boolean> {
   if (s.fig) d.setFigure?.(s.fig);
   if (s.view && s.view !== d.view()) d.goToView(s.view);
   if (s.sel) d.select(s.sel);
-  if (s.cam) d.setCamera(s.cam);
+  if (s.cam) d.setCamera(s.cam, s.camFrom);
   if (s.fig?.sheet) d.openSheet?.(s.fig.sheet);
   if (clamped) d.say(missing || SHARE_WORDS.clamped(repaired));   // (a note that explains what the app chose to do is not a failure: the normal dot, never red)
   else if (missing) d.say(missing);
