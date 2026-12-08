@@ -122,7 +122,7 @@ interface Flat {
   net: LobuleNet;
   /** Asks the neighbours' tile while hidden (the priming). */
   primeField?(): void;
-  field: { readonly wideNow: number; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
+  field: { readonly wideNow: number; setDpr(d: { value: number }): void; setHome(p: number): void; setTau(t: Texture): void; setStain(e: number, w?: StainWeights): void };
   /** The lobule root's one fade (lobule/one-fade.ts): this scene reads its `detail` uniform and writes both values through `group.setFade`. */
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
@@ -460,6 +460,7 @@ export class Lobule3D {
     for (const p of [this.ground, this.cells, this.nuclei, ...vessels, this.cvScar]) this.group.add(p.group);
     this.group.add(this.marks);
     this.unitInk = new UnitInk(R, this.fade, MICRO_DPR, this.flat.clip);
+    this.flat.field.setDpr(MICRO_DPR);
     this.unitInk.mesh.position.z = LZ.marks;
     this.group.add(this.unitInk.mesh);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)

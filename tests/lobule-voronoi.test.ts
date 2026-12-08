@@ -55,6 +55,9 @@ test('the cells tile the lattice\'s region out to their ring exactly, every tria
     const x = P[3 * v]! / 3, y = -P[3 * v + 1]! / 3, k = fc.findIndex((p) => Math.abs(p[0] - x) < 1e-5 && Math.abs(p[1] - y) < 1e-5);
     if (k >= 0) assert.ok(Math.abs(Q[2 * v]! - hex[k]![0]) < 1e-5 && Math.abs(Q[2 * v + 1]! - hex[k]![1]) < 1e-5, `focus corner ${k} reads the hexagon's`);
   }
+  // (each cell's outline, his pick "outlined and blurred": 1 at its vein, 0 on its edge, so the line lies on the edge alone)
+  const E = g.getAttribute('aEdge').array;
+  for (let v = 0; v < E.length; v++) assert.ok(E[v] === (v % 3 === 0 ? 1 : 0), `vertex ${v}: the vein first, the edge after`);
   assert.deepEqual(voronoiWalk(6), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   for (const n of [5, 7, 8]) assert.equal(voronoiWalk(n).length, 2 * n + 1);
 });
@@ -72,6 +75,8 @@ test('picking Voronoi eases the field into the cells and back: the lattice\'s pi
     assert.ok(f.voronoiNow > 0 && f.voronoiNow < 0.1, `eased in from the lattice's own picture (${f.voronoiNow})`);
     for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
     assert.equal(f.voronoiNow, 1);
+    const vu = (v.field as unknown as { vorMat: { uniforms: Record<string, { value: number }> } }).vorMat.uniforms;
+    assert.equal(vu.uCellK, vu.uVor, 'the outline comes and goes with the cells');
     // (the lobule in focus has eased into its cell with the field, and its names and taps go with it)
     assert.equal(v.warpNow, 1);
     const fc = focusCorners(cells);

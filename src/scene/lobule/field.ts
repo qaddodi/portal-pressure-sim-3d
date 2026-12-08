@@ -8,7 +8,7 @@
 import { ORDER } from '../compositor.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import { CanvasTexture, Color, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
+import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
 import { makeDrawTile } from './from2d/field-tile.generated.js';
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
@@ -21,7 +21,7 @@ import { hexOf, lookColours, type RGB } from './lz-colours.ts';
 import { triPalette } from './trichrome.ts';
 import { retPalette } from './trichrome.ts';
 import { stainSuffix, stainVessels, hnePalette, type StainKind, type StainWeights } from './trichrome.ts';
-import type { LookId } from '../../looks/looks.ts';
+import { LOOKS, type LookId } from '../../looks/looks.ts';
 
 /** The tile's lobule radius in pixels (2D's FIELD_RS step that a lobule on an iPad's screen uses). */
 export const FIELD_TILE_R = 160;
@@ -115,6 +115,8 @@ export function paintFieldTile<C extends TileCanvas>(
 
 /** One texel that is "never" in every channel (arrival time 255): before the plate's times are in, no tract collagen has arrived anywhere. */
 const neverTexture = (): Texture => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+/** How much of the labels' ink the Voronoi cells' outline takes over the cell (quiet: the lobule in focus keeps the one strong line, its unit's). */
+export const CELL_LINE_K = 0.4;
 /** The field's vertex shader; `voronoi` is the Voronoi cells' (voronoiField): each corner carries the place in the regular lattice its tissue is read from (aReg), eased in by uVor. */
 const fieldVs = (voronoi: boolean): string => /* glsl */ `
 varying vec2 vLob;
@@ -123,8 +125,10 @@ varying vec4 vClip;
 varying vec4 vCen;
 varying vec4 vEdge;
 varying float vAspect;
-${voronoi ? 'attribute vec2 aReg;\nuniform float uVor;' : ''}
+varying float vCellE;   // (1 at a Voronoi cell's vein, 0 on its edge: the cell's outline; 1 on the regular lattice, which has none)
+${voronoi ? 'attribute vec2 aReg;\nattribute float aEdge;\nuniform float uVor;' : ''}
 void main() {
+  vCellE = ${voronoi ? 'aEdge' : '1.0'};
   vReal = vec2(position.x, -position.y) / ${LOBULE_R.toFixed(4)};
   vLob = ${voronoi ? 'mix(vReal, aReg, uVor)' : 'vReal'};
   mat4 pvm = projectionMatrix * modelViewMatrix;
@@ -163,11 +167,17 @@ varying vec4 vClip;
 varying vec4 vCen;
 varying vec4 vEdge;
 varying float vAspect;
+varying float vCellE;
+uniform float uCellK;   // the Voronoi cells' outline, eased in with the cells (their uVor; 0 on the regular field)
+uniform vec3 cellInk;   // the labels' ink of the look
+uniform float uDpr;
 float fadeAt(float d, float r0, float r1) {
   float s = clamp((d - r0) / max(1e-6, r1 - r0), 0.0, 1.0);
   return s < 0.5 ? ${FADE_MID.toFixed(4)} * s * 2.0 : ${FADE_MID.toFixed(4)} + ${(1 - FADE_MID).toFixed(4)} * (s - 0.5) * 2.0;
 }
 void main() {
+  // (the cell's edge in device px, a derivative: read first)
+  float cellPx = vCellE / max(fwidth(vCellE), 1e-6);
   // the screen in units of its half height, centred: corners at (+-aspect, +-1)
   vec2 sc = vec2(vAspect, 1.0);
   vec2 p = vClip.xy / vClip.w * sc, c = vCen.xy / vCen.w * sc, e = vEdge.xy / vEdge.w * sc;
@@ -198,6 +208,9 @@ void main() {
   col = mix(col, vec3(l), 0.45 * (1.0 - uTri));
   col = mix(col, bg, 0.42);
   col = mix(col, bg, ${NEIGHBOUR_FLAT.toFixed(4)});
+  // the Voronoi cells' outline (his pick 8 Dec, "Vague neighbour cells": "outlined and blurred"): one crisp line on each cell's edge, about a CSS px, in the labels' ink, quiet,
+  // over the blurred tissue, so each cell reads as a clean cell however soft its inside is
+  col = mix(col, cellInk, ${CELL_LINE_K.toFixed(3)} * uCellK * (1.0 - smoothstep(0.5 * uDpr, 1.2 * uDpr, cellPx)));
   // grey as the anatomy's liver is in a lens other than Pressure (surroundGrade)
   col = mix(bg, mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, grey.x), grey.y);
   // the fade into the page: clear inside 1.1 rd, the ramp stretched so no screen corner is more than EDGE_FADE faded (fadeOuter)
@@ -308,15 +321,20 @@ function walkStart(c: VoronoiCell): number {
 }
 /** The Voronoi cells' mesh: per corner, its place (`position`, the lobule group's frame) and the regular field's place its tissue is read from (`aReg`, plate units). Each triangle
  *  is wound to face the camera (the plate's y runs down, the group's up: the winding is checked in the group's frame). */
+/** The Voronoi cells' share (uVor) and their outline's (uCellK): one value, so the outline comes and goes with the cells. */
+const vorK = () => { const u = { value: 0 }; return { uVor: u, uCellK: u }; };
 export function voronoiField(cells: readonly VoronoiCell[] = voronoiCells()): BufferGeometry {
-  const pos: number[] = [], reg: number[] = [];
-  const put = (p: readonly number[], q: readonly number[]) => { pos.push(p[0]! * LOBULE_R, -p[1]! * LOBULE_R, 0); reg.push(q[0]!, q[1]!); };
+  const pos: number[] = [], reg: number[] = [], edge: number[] = [];
+  // (the vein carries 1 and the cell's corners 0, so the edge's distance runs across each triangle: the outline)
+  const put = (p: readonly number[], q: readonly number[]) => { pos.push(p[0]! * LOBULE_R, -p[1]! * LOBULE_R, 0); reg.push(q[0]!, q[1]!); edge.push(p === veinNow ? 1 : 0); };
+  let veinNow: readonly number[] = [];
   const tri = (a: readonly number[], qa: readonly number[], b: readonly number[], qb: readonly number[], c: readonly number[], qc: readonly number[]) => {
     // (the signed area in the group's frame, y up: positive faces +z, toward the camera)
     const area = (b[0]! - a[0]!) * -(c[1]! - a[1]!) - -(b[1]! - a[1]!) * (c[0]! - a[0]!);
     if (area > 0) { put(a, qa); put(b, qb); put(c, qc); } else { put(a, qa); put(c, qc); put(b, qb); }
   };
   for (const c of cells) {
+    veinNow = c.vein;
     const n = c.poly.length, s0 = walkStart(c), walk = voronoiWalk(n), at = (h: number): [number, number] => { const w = walkPoint(h); return [c.site[0] + w[0], c.site[1] + w[1]]; };
     for (let j = 0; j < n; j++) {
       const a = c.poly[(s0 + j) % n]!, b = c.poly[(s0 + j + 1) % n]!, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -328,6 +346,7 @@ export function voronoiField(cells: readonly VoronoiCell[] = voronoiCells()): Bu
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
   g.setAttribute('aReg', new Float32BufferAttribute(reg, 2));
+  g.setAttribute('aEdge', new Float32BufferAttribute(edge, 1));
   return g;
 }
 
@@ -346,7 +365,7 @@ export class NeighbourField {
     this.client = client?.available ? client : null;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 } },
+      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 }, uCellK: { value: 0 }, cellInk: { value: new Color() }, uDpr: { value: 2 } },
       transparent: true, depthWrite: false,
       userData: { fadeKind: 'ground' },   // (an alpha draw: it takes the lobule's ground fade from LobuleRoot, one-fade.ts)
     });
@@ -355,7 +374,7 @@ export class NeighbourField {
     this.mesh.position.z = FIELD_Z; this.mesh.renderOrder = ORDER.lobuleField; this.mesh.name = 'lobule/field';
     // the Voronoi cells (voronoiField): the same tissue, every uniform the field's own but whether it leaves the cells' place to them
     this.vorMat = new ShaderMaterial({ name: 'lobule field voronoi', vertexShader: LOBULE_FIELD_VORONOI_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { ...this.mat.uniforms, uVorIn: { value: 0 }, uVor: { value: 0 } }, transparent: true, depthWrite: false, userData: { fadeKind: 'ground' } });
+      uniforms: { ...this.mat.uniforms, uVorIn: { value: 0 }, ...vorK() }, transparent: true, depthWrite: false, userData: { fadeKind: 'ground' } });
     // (the cells' mesh is made the first time they are asked for: some 25 ms, kept off the boot)
     this.voronoi = new Mesh(new BufferGeometry(), this.vorMat);
     this.voronoi.position.z = FIELD_Z; this.voronoi.renderOrder = ORDER.lobuleField; this.voronoi.name = 'lobule/field-voronoi';
@@ -401,6 +420,7 @@ export class NeighbourField {
     this.key = k; this.triOn = tri; this.kind = kind;
     const L = lookColours(look), bg: RGB = L.text('--stage-bg') ? L.rgb01('--stage-bg') : L.rgb01('--bg');
     (this.mat.uniforms.bg!.value as Color).setRGB(bg[0], bg[1], bg[2]);
+    (this.mat.uniforms.cellInk!.value as Color).setHex(parseInt(LOOKS[look].text.slice(1), 16), LinearSRGBColorSpace);
     const gp = L.rgb01(L.text('--og-field-2') ? '--og-field-2' : '--og-liver-2'); (this.mat.uniforms.gapCol!.value as Color).setRGB(gp[0], gp[1], gp[2]);
     this.paints++;
     if (this.client) {
@@ -473,6 +493,8 @@ export class NeighbourField {
   /** The collagen's arrival times (the plate's own texture): the clear lies where the tracts have grown. */
   /** The Voronoi lobule's warp (view.ts warp): the home tracts' clear follows the corners it moves them to. */
   setWarp(w: { value: Vector2[] }): void { for (const m of [this.mat, this.vorMat]) { m.uniforms.homeC = w; m.uniforms.uWarp = w; } }
+  /** The device px per CSS px the outline is drawn at (the micro parts' own, cel3d MICRO_DPR, handed in by the Lobule so the worker that paints the tile never loads the materials). */
+  setDpr(d: { value: number }): void { for (const m of [this.mat, this.vorMat]) m.uniforms.uDpr = d; }
   setTau(t: Texture): void { this.mat.uniforms.homeT!.value = t; }
   setGrey(k: number): void {
     const g = surroundGrade(k) as [number, number];

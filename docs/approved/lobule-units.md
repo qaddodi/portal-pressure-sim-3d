@@ -49,3 +49,11 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 - Sharp copies of the real lobule for the neighbours a unit touches, and Show > Detailed neighbours (every lobule within three rings a copy, blurred with distance): built in
   ffb25fa8e (fixed in 6a5af758d and 5b1336fef), removed on his word, 8 Dec 2026: "The detailed lobules is just too much, I think. Let's revert back to using these vague
   lobules. It's fine." Every unit keeps the blurred neighbours. tests/detailed-neighbours-gone.test.ts fails if they come back.
+
+## His words, 8 Dec 2026 4:21 PM ET (Mac screenshot of Voronoi: neighbours gone, the lobule soft)
+- "with voronoy keep showing the unfocused hepatocytes and keep the focused one in focus don't blur it".
+- Root cause: the Voronoi frame added 0.9 radii of air and sat at 1.7 to 1.95 times the lobule's landing distance, where the dive's own effects (all functions of the camera's
+  distance) run: the whole-screen blur at 0.33 to 0.40, the field's widening that dissolves the lobule's detail, and the neighbours' ground fading out. Every unit now frames
+  at or inside the landing distance on every screen (tests/lobule-cams-landed.test.ts, every lobule camera at six sizes).
+- His card pick "outlined and blurred" was built without the outline: each Voronoi neighbour cell now has one crisp, quiet line on its edge (the labels' ink at 0.4, about a
+  CSS px), easing in and out with the cells; the inside stays blurred.

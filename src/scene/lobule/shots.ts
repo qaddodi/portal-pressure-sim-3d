@@ -99,15 +99,15 @@ export function lobuleShot(cam: LobuleCam): Shot {
 export const UNIT_AIR = 0.14;
 /** The shot that centres a lobule unit (Mohammad, 8 Dec 2026, the lobule-definitions mocks: "the camera centres the unit"): the outline's box with UNIT_AIR round it fills the room
  *  as the whole lobule's bounds do (LOBULE_SHARE), face on. The Classic lobule is the whole-lobule shot itself, so its button never moves the camera off the slide's own frame. */
-/** How much more room the Voronoi lobule's frame gives round the lobule in focus (lobule radii): its neighbours' cells to their middles. */
-export const VORONOI_AIR = 0.9;
 export function unitShot(u: UnitId): Shot {
   if (u === 'classic') return lobuleShot('lobule:fit');
   const [ox, oy, oz] = LOBULE_ORIGIN, s = unitShape(u);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const [x, y] of s.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  // (the Voronoi lobule: the cells round the one in focus are the point, so the frame takes in the ring of cells round it as far as their middles)
-  const air = UNIT_AIR + (u === 'voronoi' ? VORONOI_AIR : 0);
+  // (every unit, the Voronoi one too, frames at the lobule's own landing distance or nearer: farther out the dive's blur, the field's softening and the body's dissolve, all functions of the
+  //  camera's distance, start; the Voronoi frame once added 0.9 radii of air, sat at twice that distance, and blurred the lobule in focus and dissolved its neighbours: Mohammad 8 Dec, Mac.
+  //  tests/lobule-cams-landed.test.ts)
+  const air = UNIT_AIR;
   const hx = ((x1 - x0) / 2 + air) * LOBULE_R * FILL / LOBULE_SHARE, hy = ((y1 - y0) / 2 + air) * LOBULE_R * FILL / LOBULE_SHARE;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   return {
