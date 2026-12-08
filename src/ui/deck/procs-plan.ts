@@ -61,8 +61,10 @@ export const LAYER_KEYS: readonly LayerKey[] = ['lymph', 'zones', 'zonemarks', '
 export const SLIDE_OWNED_LAYERS: readonly LayerKey[] = ['zones', 'zonemarks', 'units', 'wedge', 'trichrome', 'reticulin', 'hne'];
 
 /** The lobule's layers on a slide (2D slideLayers): the viewer's own lymph and bile, the slide-owned layers off, and whatever the slide names on. */
-export function layersWant(viewer: Omit<Record<LayerKey, boolean>, 'zonemarks' | 'units' | 'wedge'> & { wedge?: boolean }, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
-  // (the zone marks, the numbers 1 2 3 with their arrows, and the lobule unit's outline (geometry.ts units) belong to a slide alone: the viewer has no switch for them; Wedge routes has one, a slide owns it too)
+type ViewerLayers = Omit<Record<LayerKey, boolean>, 'zonemarks' | 'units' | 'wedge'> & { wedge?: boolean };
+export function layersWant(viewer: ViewerLayers, s: { layers?: unknown } | CopiedSlide): Record<LayerKey, boolean> {
+  // (the zone marks, the numbers 1 2 3 with their arrows, and the lobule unit's outline (geometry.ts units) belong to a slide alone: the viewer has no switch for them)
+  // (Wedge routes has a viewer switch, and a slide owns it too: off unless the slide names it)
   const want: Record<LayerKey, boolean> = { ...viewer, wedge: viewer.wedge === true, zonemarks: false, units: false };
   for (const k of SLIDE_OWNED_LAYERS) want[k] = false;
   for (const k of layersOf(s)) if ((LAYER_KEYS as readonly string[]).includes(k)) want[k as LayerKey] = true;

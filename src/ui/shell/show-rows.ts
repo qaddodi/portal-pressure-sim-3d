@@ -21,7 +21,9 @@ export const VIEW_ROWS: Record<ViewId, readonly ShowRowId[]> = {
 export const showRows = (view: ViewId, h: number): readonly ShowRowId[] => VIEW_ROWS[view].filter((r) => !(r === 'stain' && stainPillOn(view, h)));
 
 /** The words of a row, as the menu says them (strings.generated.ts menus.blood, menus.lobule, menus.stain's section). */
-export const ROW_LABEL: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zones: 'Zones 1 to 3', lymph: 'Lymph', bile: 'Bile', wedge: 'Wedge routes', unit: 'Lobule drawn as', stain: 'Stain' };
+export const ROW_LABEL: Record<ShowRowId, string> = {
+  collaterals: 'Collateral routes', zones: 'Zones 1 to 3', lymph: 'Lymph', bile: 'Bile', wedge: 'Wedge routes', unit: 'Lobule drawn as', stain: 'Stain',
+};
 const SHORT: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zones: 'Zones', lymph: 'Lymph', bile: 'Bile', wedge: 'Wedge routes', unit: 'Units', stain: 'Stain' };
 
 /** What the right-click menu's Figure row says the Show menu holds here: "Zones, Lymph, Bile, Stain", "Collateral routes"; empty when there is no Show menu. */
