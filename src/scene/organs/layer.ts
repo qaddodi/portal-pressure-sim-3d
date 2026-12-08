@@ -24,11 +24,11 @@ import { liverShrink, liverSurface } from '../disease/copied/liver-morph.js';
 import { Eased, LiverFollow } from '../disease/follow.ts';
 import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts';
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
-import { GONE_COLOUR, GONE_COVER, SPLEEN_RING_K, gonePx } from './infarct.ts';
+import { GONE_COLOUR, GONE_COVER, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
-import { UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
@@ -487,14 +487,15 @@ export class OrganLayer {
 
   /** How far the spleen has gone (0 whole, 1 removed): its ghost's own ease, the one number the dither and the ring and X both read. */
   get spleenGone(): number { return Math.min(1, Math.max(0, (1 - this.ghost.value) / (1 - SPLENIC_GHOST))); }
-  /** Where the removed spleen's ring and X stand: the organ's middle (in the organ group's parent) and the ring's radius in figure units (EmbolMarks.setSpleen); null until the spleen is built. */
-  spleenMark(): { c: number[]; r: number } | null {
+  /** Where the removed spleen's ring and X stand: the organ's middle (in the organ group's parent); null until the spleen is built.
+   *  The mark's size is a label's (EmbolMarks.setSpleen), not the organ's. */
+  spleenMark(): { c: number[] } | null {
     const sp = this.byId.get('spleen');
     if (!sp) return null;
     const g = sp.toonMesh.geometry;
     if (!g.boundingBox) g.computeBoundingBox();
     const b = g.boundingBox!.clone().applyMatrix4(sp.group.matrix);
-    return { c: [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2], r: Math.min(b.max.x - b.min.x, b.max.y - b.min.y) * SPLEEN_RING_K * UNITS_PER_SCENE };
+    return { c: [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2] };
   }
 
   /** The caudate lobe on a slide about it (2D stage.js caud.show): `on` shows it, eased. `grown` (0..1, from its veins' flow: network.ts feederLive 'caudate') sets how far it has enlarged about its anchor (CAUDATE.grow). */

@@ -89,8 +89,6 @@ export function bayer4(x: number, y: number): number {
 /** A removed spleen (splenectomy): how much of its pixels it keeps at the end of its ease (the rest are dithered away, in a Bayer order,
  *  so the dissolve is a pattern and never a flat fade) and how much of its colour and line it keeps.
  *  The outline stays crisp: the ghost is the organ's own fill thinning out, with the ring and X (EmbolMarks) laid over it. */
-export const GONE_COVER = 0.42, GONE_COLOUR = 0.6;
+export const GONE_COVER = 0.9, GONE_COLOUR = 0.3;
 /** The dither's cell, in device pixels (never finer than two, so it reads on a phone). */
 export const gonePx = (dpr: number): number => Math.max(2, Math.round(2 * dpr));
-/** The removed spleen's ring, as a share of the organ's narrower side (the vessels' ring is 1.9 x the vessel's radius; this one is as large against the organ). */
-export const SPLEEN_RING_K = 0.34;

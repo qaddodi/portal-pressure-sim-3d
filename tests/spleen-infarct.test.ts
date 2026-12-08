@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/meshes.ts';
+import { EMBOL_SCREEN_VS, EMBOL_VS } from '../src/scene/disease/embol-marks.ts';
 import { shaderText } from './shader-text.ts';
 import { ORGAN_FS as FS } from '../src/scene/organs/organ-shader.ts';
 import { INFARCT_GLSL, WEDGES, bayer4, infarctDist, GONE_COVER, GONE_COLOUR } from '../src/scene/organs/infarct.ts';
@@ -63,6 +64,13 @@ test('the Bayer order is the 4 x 4 matrix and every threshold is used once per c
   // coverage c keeps a share c of the pixels, and a smaller coverage keeps a subset of a larger one's (a dissolve, never a reshuffle)
   const keep = (c: number) => { const k = new Set<number>(); for (let i = 0; i < 16; i++) if ((i + 0.5) / 16 < c) k.add(i); return k; };
   assert.equal(keep(GONE_COVER).size, Math.round(GONE_COVER * 16));
-  for (const v of keep(GONE_COVER)) assert.ok(keep(0.8).has(v));
-  assert.ok(GONE_COLOUR > 0.3 && GONE_COLOUR < 1);
+  for (const v of keep(0.5)) assert.ok(keep(GONE_COVER).has(v));
+  assert.ok(GONE_COLOUR > 0.2 && GONE_COLOUR < 0.5, 'a removed spleen is mostly faded');
+  assert.ok(GONE_COVER >= 0.85, 'with only a trace of dither (his word, 8 Dec: "the dithering is too much, make it more faded")');
+});
+
+test('the removed spleen\'s ring is laid in the screen (a label\'s size at every zoom); the vessels\' ring is laid in the figure', () => {
+  assert.ok(EMBOL_SCREEN_VS.includes('c.xy += vP * 2.0 / uRes * c.w'), 'offset in clip space, by device pixels');
+  assert.ok(!EMBOL_SCREEN_VS.includes('viewMatrix[0]'), 'no figure-unit offset: the zoom never scales it');
+  assert.ok(EMBOL_VS.includes('/ U * s'), 'a vessel\'s ring keeps its figure size (docs/approved/embolized-vessel.md)');
 });

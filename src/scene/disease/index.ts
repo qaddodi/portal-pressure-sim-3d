@@ -68,6 +68,7 @@ export class DiseaseLayer {
     this.clots = new ClotLayer();
     this.strands = new StrandLayer(shared);
     this.bleed = new BleedLayer(shared);
+    this.embolMarks.bindShared(shared);
     this.ascites.bindShared(shared);   // (the pool's sizes are screen pixels; the hull reads the light and the rest eye)
     this.clamps = new ClampLayer();
     for (const v of vessels) if (v.edge) this.clamps.bind(v.edge.id, v.toonMesh.geometry);

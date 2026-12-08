@@ -5,10 +5,24 @@
 // course and comes in with the vessel's thinning (embolized.ts EmbolTracks), never as a pop. The ring is RING_K times the vessel's open radius; its line is the larger of 3 px and 0.16 of
 // its radius; the X's arms reach RING_X of the radius.
 import { FAINT_ONLY_LAYER, ORDER, VESSEL_LAYER } from '../compositor.ts';
-import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { RING_VS } from './scope-ring.ts';
+import type { CelShared } from '../materials/cel.ts';
 /** The quad's vertex stage: the scope ring's (a camera-facing quad in the figure's units). */
 export const EMBOL_VS = RING_VS;
+/** The label-sized mark's vertex stage (the removed spleen's): the quad is laid in the screen, in device pixels,
+ *  round the centre's projection, so the mark keeps its size at every zoom, as a label does. */
+export const EMBOL_SCREEN_VS = /* glsl */ `
+uniform vec3 uC;
+uniform float uHalf;
+uniform vec2 uRes;
+varying vec2 vP;
+void main() {
+  vP = position.xy * uHalf;   // (device pixels from the centre, x right, y up)
+  vec4 c = projectionMatrix * viewMatrix * modelMatrix * vec4(uC, 1.0);
+  c.xy += vP * 2.0 / uRes * c.w;
+  gl_Position = c;
+}`;
 import { UNITS_PER_SCENE as U } from '../frame2d.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
@@ -18,7 +32,10 @@ import { RING_K, RING_X, RING_LINE_K } from '../vessels/embolized.ts';
 /** The quad's half side as a multiple of the ring's radius: the ring and its line, with room for the smoothing. */
 const HALF_K = 1.4;
 /** The removed spleen's mark: its id, and the most its ring's line may be (device pixels). */
-export const SPLEEN_MARK = 'spleen', SPLEEN_LINE_PX = 4;
+export const SPLEEN_MARK = 'spleen';
+/** The removed spleen's mark is a label's size: the ring's radius and its line, in CSS pixels
+ *  (Mohammad, 8 Dec 2026: "gigantic; make it smaller and shouldn't really be zoomable, it's like a label"). */
+export const SPLEEN_RING_CSS = 8, SPLEEN_LINE_CSS = 1.6;
 const f1 = (n: number): string => (Number.isInteger(n) ? `${n}.0` : String(n));
 
 export const EMBOL_FS = /* glsl */ `
@@ -63,6 +80,9 @@ export class EmbolMarks {
   private marks: Mark[] = [];
   private fade = 1;
   private look: LookId = 'light';
+  /** the drawing buffer's size in device pixels (the label-sized mark is laid in it) */
+  private res: { value: Vector2 } = { value: new Vector2(1, 1) };
+  bindShared(shared: CelShared): void { this.res = shared.res; }
   constructor() {
     for (const v of NETWORK) {
       if (v.kind !== 'collateral' || v.feeder || v.pts.length < 2) continue;
@@ -71,11 +91,12 @@ export class EmbolMarks {
     this.applyLook('light');
   }
   /** One mark: its place (figure units), the ring's radius and the most its line may be, in device pixels. The one builder for a vessel's and the removed spleen's (same shader, same look). */
-  private add(id: string, c: readonly number[], r: number, capPx: number, fill = capPx > 1e8): Mark {
-    const mat = new ShaderMaterial({ name: 'embolized ring', vertexShader: EMBOL_VS, fragmentShader: EMBOL_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  private add(id: string, c: readonly number[], r: number, capPx: number, fill = capPx > 1e8, screen = false): Mark {
+    const mat = new ShaderMaterial({ name: 'embolized ring', vertexShader: screen ? EMBOL_SCREEN_VS : EMBOL_VS,
+      fragmentShader: EMBOL_FS, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
       uniforms: {
         uC: { value: new Vector3(c[0], c[1], c[2]) }, uHalf: { value: r * HALF_K }, uR: { value: r }, uCapPx: { value: capPx }, uFill: { value: fill ? 1 : 0 },
-        uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() },
+        uAlpha: { value: 0 }, uRed: { value: new Color() }, uGround: { value: new Color() }, ...(screen ? { uRes: this.res } : {}),
       } });
     const mesh = new Mesh(new PlaneGeometry(2, 2), mat);
     mesh.frustumCulled = false; mesh.renderOrder = ORDER.marks;
@@ -89,11 +110,13 @@ export class EmbolMarks {
   /** The removed spleen's ring and X (Mohammad, 8 Dec 2026: "when it's removed, I want the same red (X) we use on blood vessels"):
    *  the same mark, on the organ's middle, `k` 0..1 as far as it has gone. `at` is the organ's centre and its ring's radius in
    *  figure units; null while the organ is not built. */
-  setSpleen(at: { c: readonly number[]; r: number } | null, k: number): void {
+  setSpleen(at: { c: readonly number[] } | null, k: number): void {
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, r = SPLEEN_RING_CSS * dpr, cap = SPLEEN_LINE_CSS * dpr;
     let m = this.marks.find((x) => x.id === SPLEEN_MARK);
-    if (!m && at) { m = this.add(SPLEEN_MARK, at.c, at.r, SPLEEN_LINE_PX); this.applyLook(this.look); }
+    if (!m && at) { m = this.add(SPLEEN_MARK, at.c, r, cap, false, true); this.applyLook(this.look); }
     if (!m) return;
-    if (at) { (m.mat.uniforms.uC!.value as Vector3).set(at.c[0]!, at.c[1]!, at.c[2]!); m.mat.uniforms.uR!.value = at.r; m.mat.uniforms.uHalf!.value = at.r * HALF_K; }
+    if (at) (m.mat.uniforms.uC!.value as Vector3).set(at.c[0]!, at.c[1]!, at.c[2]!);
+    m.mat.uniforms.uR!.value = r; m.mat.uniforms.uHalf!.value = r * HALF_K; m.mat.uniforms.uCapPx!.value = cap;
     m.k = k; this.sync();
   }
   applyLook(look: LookId): void {

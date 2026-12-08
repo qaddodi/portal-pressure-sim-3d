@@ -10,8 +10,14 @@ The dead part was colour on the spleen's mesh vertices laid along a hand-drawn w
 ## Traits (built, `src/scene/organs/infarct.ts`, per pixel in `organ-shader.ts`)
 - Two wedge-shaped infarct territories (apex at the hilum, base on the capsule, a large one at the lower pole and a small one above), live tissue between them.
 - Dead tissue takes the look's own pale organ tone (`og.light`), never the stage colour: a half-tone band along the edge, the full pale tone inside (cel steps), one crisp antialiased edge, a thin ink line (1.5 px) on it. No glow, no black, nothing outside the shape's edge.
-- Removed spleen: the fill dithers away in a Bayer 4x4 order down to 42% of its pixels and 60% of its colour, eased with the old ghost ease; its outline stays crisp. The same red ring and X as on an embolized vessel (`EmbolMarks`, one shader), open inside so the thinning fill shows through, line capped at 4 px.
+- Removed spleen: a smooth fade (30% of its colour left) with only a trace of Bayer dither (90% of pixels), eased with the old ghost ease; its outline stays crisp. The same red ring and X as on an embolized vessel (`EmbolMarks`, one shader), open inside so the fill shows through.
+- The spleen's ring and X is a label's size, not the organ's: 8 CSS px radius, 1.6 px line, laid in the screen so zoom never scales it (`EMBOL_SCREEN_VS`). The vessels' ring stays in figure units, unchanged.
 - Not changed: the organ pin glow (docs/approved/organ-glow.md), pressure colours.
+
+## His later words, 8 Dec 2026
+- "the (X) on the spleen is gigantic; make it smaller and shouldn't really be zoomable you know? it's like a label!" (first build: ring 0.34 of the organ's width, scaled with zoom).
+- "also the dithering is too much, make it more faded" (first build: dither down to 42% of pixels, colour 60%).
+- Not done: the label solver does not place this mark (it stands on the organ's middle, away from the organ's name above it).
 
 ## Rejected
 The vertex-painted dead part and its ragged stroke (`vertex-paint.ts` before this commit).
