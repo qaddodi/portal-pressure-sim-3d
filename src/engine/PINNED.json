@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "edd57d99b8f617b8f038dea7a726192dff4e644a"
+    "commit": "e18c64fad621cebe2a2e296bdd6a731834cdd264"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -42,7 +42,7 @@
     "hales/portal/metrics.js": "3f97ee313e03e569ecb90c62cb3cf26f8b0a354013bc4860bb17a444ed5c6733",
     "hales/portal/pressure-cuts.js": "253620d838dea42a48f407f0f0b6ffe7650fc509b03b982d9244958ed0ef61ee",
     "hales/portal/risk-scores.js": "623e2f926b510e0f32d2cc80bd00ca16aac41a10314af4d4b58e6a9307c87bf3",
-    "hales/portal/scenario.js": "c12e3e6ba8528bdb7c7748a8c8e4034abd639377bf82ade95388d3de09164748",
+    "hales/portal/scenario.js": "14cd1020be433ccaa6902f0ba4f0dd7338efd3c5533f567a6e02b337f4e10cb9",
     "hales/portal/shunt-share.js": "965179807c29d56783b9767aff9e53c2213e302e666139e1627be9a5fbedef3a",
     "hales/portal/ssm-cuts.js": "b3fe4f48fff660dc7e1cf3c77012211ee8151277f86bb80e2ed2e874d6da7555",
     "hales/portal/stent-ease.js": "371c7231827ac20ebe9a94bd9ebe061ca3e4477e0740f70e6e33298911ac715e",

@@ -67,11 +67,12 @@ export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 // the pressure dipped, so propranolol cut the output 7 % where five cohorts measured 17 to 23 % (Bosch 1984 -23 %, Bañares 1999 -22 %, Bañares 2002 -22 %,
 // Villanueva 2016 -20 % and -17 %), with the right atrium rising a third of what they saw. Bosch's patients show the force falling too: the output fell
 // 23 % while the rate fell 14 %, so the stroke volume fell 10 % although the right atrial and wedge pressures rose 1.8 and 3.6 mmHg.
-//   rate     the resting rate's fall at full blockade (Bosch 1984 -14 %, Bañares 1999 -17 %, Villanueva 2016 -17 %)
+//   rate     the direct resting-rate loss at full blockade, before the filling and arterial reflex answers are added to it (fitted 8 Dec 2026 (0.18) to the net acute
+//            falls: Bosch 1984 -14 %, Bañares 1999 propranolol -16.7 % and carvedilol -10.5 %; literature/pdf/bosch1984.txt:104-111, banares1999.txt:110-117,157-166)
 //   ino      the force's fall at full blockade, at the same filling (fitted to the propranolol output falls above)
 //   reflexHr the share of the baroreflex's rate answer that β1 carries (the rest is vagal and stays: the 0.4 the drugs had)
 //   (the reflex's inotropic arm is all β1, so it is blocked in full: baroContr 1 - b1)
-export const BETA1 = { rate: 0.17, ino: 0.3, reflexHr: 0.6 };
+export const BETA1 = { rate: 0.18, ino: 0.3, reflexHr: 0.6 };
 /** Carvedilol's share of the shared β1 force loss (BETA1.ino): half (8 Dec 2026, Bañares 1999 and 2002 right atrial pressure +0.9). */
 export const CARV_INO = 0.5;
 const beta1 = (b1) => ({ b1, hr: 1 - BETA1.rate * b1, contr: 1 - BETA1.ino * b1, baroHr: 1 - BETA1.reflexHr * b1, baroContr: 1 - b1 });
