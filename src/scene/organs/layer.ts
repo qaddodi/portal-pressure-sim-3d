@@ -4,7 +4,7 @@
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
 import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
-import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Camera, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
@@ -417,6 +417,11 @@ export class OrganLayer {
   get figureDim(): number { return this.figureDimE.value; }
   /** The liver's shown cirrhosis, congestion and tint (the eased values the organs are drawn from). */
   get liverShown(): { readonly cirrhosis: number; readonly congestion: number } { return this.liverFollow.shown; }
+  /** The liver's group, its geometry (reshaped in place by the scarring) and its dissolve uniform: the weeping lies on it (disease/weep.ts). Null until the organs are built. */
+  get liverParts(): { group: Object3D; geometry: BufferGeometry; fade: { value: number } } | null {
+    const lv = this.byId.get('liver');
+    return lv && this.liverGeometry ? { group: lv.group, geometry: this.liverGeometry, fade: lv.toon.uniforms.fade as { value: number } } : null;
+  }
   /** A lens other than Pressure greys the organs (organ-dim.js: saturation 0.12, opacity 0.72) and eases in 420 ms (D_SURFACE). */
   setLensGrey(on: boolean): void { this.grey = on; }
   /** The turn's quiet depth (0..1 in steps): the organs' wash eases toward the page; repaints only when the step changes. */

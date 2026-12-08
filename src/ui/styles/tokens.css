@@ -461,6 +461,12 @@
   --lz-duct-lumen: #6B6E36;
   --lz-lymph: rgba(150, 186, 140, .42);
   --lz-albumin-ring: rgba(255, 255, 255, .95);
+  --dew-body: #A9CC98;
+  --dew-lit: #E6F2DA;
+  --dew-ink: #5C7A54;
+  --dew-trail: #C9DFBC;
+  --dew-glow: #DDEFC8;
+  --dew-wash: #96BA8C;
   --lz-collagen: #966828;
   --lz-rbc: rgba(150, 18, 40, .8);
   --sv-gl-nucleus: #844664;

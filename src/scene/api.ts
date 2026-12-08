@@ -171,6 +171,8 @@ export const sceneApi = {
   setCaudatePin(on: boolean, veins = false): void { cel.setCaudatePin(on); cel.setCaudate(on, veins); clock.invalidate('caudate'); },
   /** The lobule's Layers menu (the 2D app starts with lymph on). */
   setLobuleLayers(l: Partial<LobuleLayers>): void { cel.setLobuleLayers(l); clock.invalidate('lobule-layers'); },
+  /** The lymph weeping as dew on the lobule and the liver (a slide's `weep`; lymph-dew.md), eased in and out. */
+  setWeep(on: boolean): void { cel.setWeep(on); clock.invalidate('weep'); },
   /** The way the lobule is drawn (geometry.ts units): the outline crosses over to it and the camera, where a caller asks, centres it. */
   setLobuleUnit(u: UnitId): void { cel.setLobuleUnit(u); clock.invalidate('lobule-unit'); },
   /** Which view the figure is in now (body, lobule, sinusoid, circuit). */
@@ -299,6 +301,7 @@ export const stopReconciler = startReconciler({
   markVessels: (ids) => { cel.markVessels(ids); clock.invalidate('mark'); },
   setResistors: (keys) => sceneApi.setResistors(keys),
   setCaudatePin: (on, veins) => sceneApi.setCaudatePin(on, veins),
+  setWeep: (on) => sceneApi.setWeep(on),
   setSlideFocus: (ids) => { cel.setSlideFocus(ids); clock.invalidate('focus'); },
   pick: (id) => { cel.pick(id); clock.invalidate('pick'); },   // (usePick follows through highlight.onPicked)
   pointVessels: (ids) => { cel.pointVessels(ids); clock.invalidate('point'); },

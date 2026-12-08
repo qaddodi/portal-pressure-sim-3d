@@ -181,12 +181,19 @@ export const STENCIL_USERS: ReadonlyArray<{ owner: StencilOwner; passes: readonl
 export const ORDER = {
   // the lobule's own space (micro3d/lobule3d.ts), in the organs' pass before every organ
   lobuleGround: -6, lobuleCells: -5, lobuleField: -3, lobuleCellPlate: -2.5, lobuleMarks: -2, lobuleLines: -1.9, bile: -1.8, lymph: -1.7, lobuleVessels: -1, lobuleScar: 0, lobuleUnit: 0.5,
+  /** The lymph weeping (lobule/dew.ts): its faint wash over the cells and under every vessel and the marks; its dew over every tube and the unit's outline, as the
+   *  approved mock laid it over the whole frame (lymph-dew.md). */
+  lobuleWash: -2.45, lobuleDew: 0.6,
   // the disease layer under the organs
   flank: -1, shellBack: -0.5,
   /** Organs: slot `2 * rank` for the fill and `2 * rank + 1` for the line (organOrder). The gut has its own table below. */
   organStep: 2,
   /** The ascites pool: after every organ and its line (organs run to `2 * 9 + 1`). */
   pool: 19,
+  /** The liver's weeping (disease/weep.ts): the faint glow along its lower edge after the liver's fill and seat and before its line (the edge stays one crisp line over it);
+   *  the runners' wet trails, then the dew and the drops, after the gut's lines (the drops run down over the bowel below the liver, as in the mock) and before the pool. The
+   *  vessels' pass comes later, so a vessel crossing the edge lies over them (lymph-dew.md). */
+  liverWeepGlow: 10.7, liverWeepTrail: 15.8, liverWeep: 15.85,
   /** The sinusoid's Kupffer cell and its nucleus (blended, writing depth), and its basement membrane / marks. */
   kupffer: 10, kupfferNucleus: 11, sinusoidFocus: 20, lobuleMark: 1,
   // the vessels' pass (vessels/vessel-object.ts, skin-object.ts, suture.ts)

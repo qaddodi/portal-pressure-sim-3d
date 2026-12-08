@@ -14,6 +14,8 @@ export interface ReconcileTarget {
   setResistors(keys: FigureIntent['resistors']): void;
   /** the Circuit's caudate lane and the anatomy's lobe (`veins`: with its short hepatic veins) */
   setCaudatePin(on: boolean, veins?: boolean): void;
+  /** the lymph weeping as dew on the lobule and the liver, eased in and out */
+  setWeep(on: boolean): void;
   /** the foci the slide is about (focus-reveal/config.ts) */
   setSlideFocus(ids: readonly string[]): void;
   /** light these vessels as a pick lights them, beside the pick (a card's station pointed at, rec 84); [] puts them out */
@@ -29,6 +31,7 @@ export function reconcile(prev: FigureIntent, next: FigureIntent, to: ReconcileT
   if (prev.sinceRef !== next.sinceRef) to.setSinceRef(next.sinceRef);
   if (!same(prev.resistors, next.resistors)) to.setResistors(next.resistors);
   if (prev.caudate !== next.caudate || prev.caudateVeins !== next.caudateVeins) to.setCaudatePin(next.caudate, next.caudateVeins);
+  if (prev.weep !== next.weep) to.setWeep(next.weep);
   if (!same(prev.focus, next.focus)) to.setSlideFocus(next.focus);
   if (!same(prev.pointed, next.pointed)) to.pointVessels(next.pointed);
   // The lit vessels and the pick share one highlight: lighting vessels replaces the pick in the scene (and putting them out leaves none), so the pick the intent holds is put back

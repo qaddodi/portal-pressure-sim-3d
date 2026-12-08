@@ -3,7 +3,7 @@
 // the bleed. `feed` takes the newest model state (cheap, call it whenever a frame arrives); `update(now)` eases and returns true while something moves.
 //   const d = new DiseaseLayer(shared, vesselObjects); scene.add(d.group); d.applyLook(look, palette);
 //   d.feed(frame, params, healthyP, { instant, presence, recruit });  …  in the clock's render phase: if (d.update(now)) clock.invalidate('disease');
-import { Group } from 'three';
+import { Group, Matrix4 } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -20,6 +20,8 @@ import { ClotLayer } from './clots.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
 import { StrandLayer } from './strands.ts';
+import { LiverWeep } from './weep.ts';
+import { DEW_FADE_MS, liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
@@ -50,6 +52,13 @@ export class DiseaseLayer {
   readonly scopeRing = new ScopeRing();
   /** the ring and X on an embolized vessel (embol-marks.ts) */
   readonly embolMarks = new EmbolMarks();
+  /** the liver weeping the lymph its lymphatics cannot carry: dew, running drops and a faint glow on its lower edge (weep.ts; a slide's `weep`) */
+  readonly weep = new LiverWeep();
+  private weepOn = false;
+  /** the slide's ask, eased linearly over DEW_FADE_MS; and how much dew the liver's overflow makes, eased */
+  private weepFade = 0;
+  private weepAmt = new Eased(0, 0.25, 0.002);
+  private readonly liverM = new Matrix4();
   private fluid = new FluidFollow();
   private bandsShown = new Eased(0, 0.2, 0.01);
   private frame: FrameData | null = null;
@@ -75,10 +84,11 @@ export class DiseaseLayer {
     // a clot is painted in its vein's own fragment shader (plan 26): the layer writes its uniforms to the vein's pieces
     this.clots.bindPieces(vessels);
     this.group.add(this.organs.group, this.landmarks.group, this.scopeRing.group, this.embolMarks.group, this.ascites.group, this.clots.group, this.strands.group, this.bleed.group);
+    this.group.add(this.weep.group);
   }
 
   applyLook(look: LookId, p: Palette): void {
-    this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.moving = true;
+    this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.weep.applyLook(look); this.moving = true;
   }
   setPhone(phone: boolean): void { this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
 
@@ -91,6 +101,9 @@ export class DiseaseLayer {
     this.organs.setBody(this.targets, this.instant);
     this.moving = true;
   }
+
+  /** A slide whose lymph overruns its lymphatics (`weep`): the liver's weeping comes in, eased, as much as its overflow makes; off lets it go. */
+  setWeep(on: boolean): void { if (on !== this.weepOn) { this.weepOn = on; this.moving = true; } }
 
   /** The ascites volume shown now (mL, eased): the abdominal wall the paracentesis needle crosses follows it. */
   get fluidMl(): number { return this.fluid.shown; }
@@ -122,6 +135,8 @@ export class DiseaseLayer {
     moving = this.clamps.set(this.stenosis, ctx.presence, dt, inst) || moving;
     moving = this.bandsShown.to(t.bands, dt, inst) || moving;
     const m = f.metrics ?? {};
+    const weeping = this.stepWeep(now, dt, inst, m, flowRate);
+    moving = weeping.eased || moving;
     moving = this.strands.set({
       presence: ctx.presence, recruit: (id) => ctx.recruit(id, f), bands: this.bandsShown.value,
       varixD: { varix: (m.varix?.d as number | undefined) ?? null, gastricVarix: (m.gastricVarix?.d as number | undefined) ?? null },
@@ -132,8 +147,23 @@ export class DiseaseLayer {
     this.organs.setStreamRun(this.bleed.run, this.bleed.openness);
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
     this.scopeRing.setCentre(t.bleed.active && t.bleed.site === 'VAR' ? tearPoint('VAR') : null);
-    this.ambientOnly = !moving && rippling && this.ascites.rippleOnly;
-    return moving || rippling;
+    // (the ripple going round and the dew's own cycle are ambient: nothing eased)
+    this.ambientOnly = !moving && (rippling || weeping.cycling) && (!rippling || this.ascites.rippleOnly);
+    return moving || rippling || weeping.cycling;
+  }
+  /** The liver's weeping, one frame: laid on the liver once it is built, its amount following the liver's lymph overflow (metrics.ascites), the slide's ask eased over DEW_FADE_MS. */
+  private stepWeep(now: number, dt: number, inst: boolean, m: Record<string, unknown>, flowRate: number): { eased: boolean; cycling: boolean } {
+    const lp = this.organs.liverParts;
+    if (lp && !this.weep.bound) this.weep.bind(lp.geometry, lp.fade);
+    let eased = this.weepAmt.to(weepAmount(liverOverflow(m.ascites as Parameters<typeof liverOverflow>[0])), dt, inst);
+    const goal = this.weepOn ? 1 : 0, k = (dt * 1000) / DEW_FADE_MS;
+    if (this.weepFade !== goal) { this.weepFade = Math.abs(goal - this.weepFade) <= k ? goal : this.weepFade + Math.sign(goal - this.weepFade) * k; eased = true; }
+    if (!lp || !this.weep.bound) return { eased, cycling: false };
+    // (the liver's matrix in this layer's frame: its group is scaled about its pivot as it shrinks)
+    lp.group.updateMatrix(); this.organs.group.updateMatrix();
+    this.liverM.multiplyMatrices(this.organs.group.matrix, lp.group.matrix);
+    const on = this.weepFade * this.weepFade * (3 - 2 * this.weepFade);
+    return { eased, cycling: this.weep.step(now, this.weepAmt.value, on, this.organs.figureDim, flowRate, this.liverM) };
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;
@@ -150,5 +180,5 @@ export class DiseaseLayer {
   /** How much of the anatomy is shown now, 0..1 (the one value every overlay follows). */
   body = 1;
 
-  dispose(): void { this.landmarks.dispose(); this.scopeRing.dispose(); this.embolMarks.dispose(); this.clamps.dispose(); this.organs.dispose(); this.clots.dispose(); this.strands.dispose(); this.ascites.dispose(); this.bleed.dispose(); }
+  dispose(): void { this.landmarks.dispose(); this.scopeRing.dispose(); this.embolMarks.dispose(); this.clamps.dispose(); this.organs.dispose(); this.clots.dispose(); this.strands.dispose(); this.ascites.dispose(); this.bleed.dispose(); this.weep.dispose(); }
 }

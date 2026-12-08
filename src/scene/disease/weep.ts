@@ -1,0 +1,513 @@
+// The liver weeping lymph (Mohammad 8 Dec 2026, mock v5: "I like v5", then "build it on the real thing and make it integrate well"; docs/approved/lymph-dew.md; the bead, its cycle
+// and its colours are dew.ts). Three parts, laid as the mock laid them on the app's own frame of the Ascites talk's fill slide, in its pixels of that frame (LIVER_DEW_PX):
+//   the glow: a pale green 12 px line along the liver's lower outline, blurred (6 px), at 0.32, faded upwards (full under the lowest point, 0.6 a little above it, nothing a
+//     third of the way up the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards". Drawn after the
+//     liver's fill and before its line, so the edge stays one crisp line over it;
+//   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
+//   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail.
+// The edge is the liver mesh's own outline (the edges between a triangle that faces the camera and one that faces away), from the lobe's tip on the right round the bottom to
+// the outline's leftmost point, as the mock traced it; every part rides on the outline's vertices, so the scarring's reshape and the shrink carry it as they carry the liver.
+import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2 } from 'three';
+import type { BufferAttribute } from 'three';
+import { ORDER } from '../compositor.ts';
+import { gate } from '../gate.ts';
+import { FADE_GLSL } from '../materials/shaders.ts';
+import { D_SMALL } from '../../ui/motion.ts';
+import type { LookId } from '../../looks/looks.ts';
+import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
+import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
+import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, dewColours, dewFits, dewInk, dewLife, dewMotion, dewRandom, dewSize, runLife } from './dew.ts';
+
+type P2 = [number, number];
+
+/** One pixel of the mock's liver frame, in the liver mesh's own units: the frame's liver ran 396 px from its leftmost point to its lobe's tip and 308 px from its top to its lowest
+ *  point; the scarred, shrunk liver of the fill slide's end is that size in these units (tests/lymph-dew.test.ts measures it). */
+export const LIVER_DEW_PX = 0.0036;
+/** The mock's band of fine dew inside the edge (px), its glow line's width and blur (px) and opacity, and its fade upward: full 18 px under the lowest point, 0.6 at 43 px over it,
+ *  nothing at 157 px over it (the mask's stops at 425, 364 and 250 against the lowest point at 407). */
+export const DEW_BAND_PX = 22;
+export const GLOW = { width: 12, blur: 6, alpha: 0.32, full: -18, mid: 43, midA: 0.6, none: 157 } as const;
+/** The five runners: where along the edge they hang (the share of its length from the lobe's tip, at the mock's points 25, 21, 8, 4 and 33 of its 669 px), how far they run (px) and
+ *  their delay in the mock's loop (s). */
+export const RUNNERS: readonly { at: number; L: number; d: number }[] = [
+  { at: 0.5899, L: 64, d: 0.3 }, { at: 0.5309, L: 52, d: 1.4 }, { at: 0.2544, L: 58, d: 0.9 }, { at: 0.1224, L: 46, d: 2.0 }, { at: 0.7615, L: 40, d: 1.7 },
+];
+/** The mock's traced edge ran on 38 px past the outline's leftmost point, up its left side. */
+export const EDGE_PAST_LEFT_PX = 38;
+/** The runner's size before DEW_K (px). */
+const RUN_R = 4.4;
+/** Points along the edge the glow's program reads. */
+const GLOW_PTS = 64;
+
+/** The mesh's outline seen down -z: the loop of edges between a triangle that faces the camera and one that faces away, as vertex indices in order. The longest loop. */
+export function meshOutline(pos: ArrayLike<number>, index: ArrayLike<number>): number[] {
+  const nt = Math.floor(index.length / 3), faces = new Int8Array(nt);
+  for (let t = 0; t < nt; t++) {
+    const a = index[t * 3]! * 3, b = index[t * 3 + 1]! * 3, c = index[t * 3 + 2]! * 3;
+    const z = (pos[b]! - pos[a]!) * (pos[c + 1]! - pos[a + 1]!) - (pos[b + 1]! - pos[a + 1]!) * (pos[c]! - pos[a]!);
+    faces[t] = z > 0 ? 1 : z < 0 ? -1 : 0;
+  }
+  const owner = new Map<number, number>(), adj = new Map<number, number[]>(), n = pos.length / 3;
+  const link = (a: number, b: number) => { (adj.get(a) ?? adj.set(a, []).get(a)!).push(b); };
+  for (let t = 0; t < nt; t++) {
+    for (let k = 0; k < 3; k++) {
+      const a = index[t * 3 + k]!, b = index[t * 3 + ((k + 1) % 3)]!, key = Math.min(a, b) * n + Math.max(a, b), o = owner.get(key);
+      if (o === undefined) { owner.set(key, t); continue; }
+      owner.delete(key);
+      if (faces[o] !== faces[t] && faces[o] !== 0 && faces[t] !== 0) { link(a, b); link(b, a); }
+    }
+  }
+  const seen = new Set<number>();
+  let best: number[] = [];
+  for (const s of adj.keys()) {
+    if (seen.has(s)) continue;
+    const loop = [s];
+    seen.add(s);
+    for (let prev = -1, cur = s; ;) {
+      const next = adj.get(cur)!.find((v) => v !== prev && !seen.has(v));
+      if (next === undefined) break;
+      loop.push(next); seen.add(next); prev = cur; cur = next;
+    }
+    if (loop.length > best.length) best = loop;
+  }
+  return best;
+}
+
+/** The weeping edge on the outline `loop`: from its rightmost point (the lobe's tip) round the bottom, through its lowest point, to its leftmost point and on up its left side until
+ *  38 px over it (EDGE_PAST_LEFT_PX), as the mock traced it; each way the loop's path that runs lower. Vertex indices in that order. */
+export function weepingEdge(pos: ArrayLike<number>, loop: readonly number[]): number[] {
+  const n = loop.length, X = (k: number) => pos[loop[k]! * 3]!, Y = (k: number) => pos[loop[k]! * 3 + 1]!;
+  let lo = 0, rt = 0, lf = 0;
+  for (let k = 1; k < n; k++) { if (Y(k) < Y(lo)) lo = k; if (X(k) > X(rt)) rt = k; if (X(k) < X(lf)) lf = k; }
+  // (the path from the lowest point to `to` that stays lower: going round the loop one way or the other)
+  const path = (to: number): number[] => {
+    const fwd: number[] = [], back: number[] = [];
+    for (let k = lo; ; k = (k + 1) % n) { fwd.push(k); if (k === to) break; }
+    for (let k = lo; ; k = (k - 1 + n) % n) { back.push(k); if (k === to) break; }
+    const mean = (p: number[]) => p.reduce((s, k) => s + Y(k), 0) / p.length;
+    return mean(fwd) <= mean(back) ? fwd : back;
+  };
+  const right = path(rt).reverse(), left = path(lf).slice(1);
+  // (on past the leftmost point, the way the path to it was going, until it is 38 px over it)
+  const step = left.length > 1 ? (left[left.length - 1]! - left[left.length - 2]! + n) % n : 1, dir = step === 1 ? 1 : -1;
+  for (let k = (lf + dir + n) % n, i = 0; i < n; k = (k + dir + n) % n, i++) {
+    left.push(k);
+    if (Y(k) - Y(lf) >= EDGE_PAST_LEFT_PX * LIVER_DEW_PX) break;
+  }
+  return [...right, ...left].map((k) => loop[k]!);
+}
+
+/** Where the edge is: its points (the liver's own units, x right, y up), the arc length to each, and each point's depth (z). */
+interface EdgeNow { x: Float32Array; y: Float32Array; z: Float32Array; s: Float32Array }
+function edgeNow(pos: ArrayLike<number>, edge: readonly number[], out?: EdgeNow): EdgeNow {
+  const n = edge.length, e = out ?? { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n) };
+  for (let i = 0; i < n; i++) {
+    const v = edge[i]! * 3;
+    e.x[i] = pos[v]!; e.y[i] = pos[v + 1]!; e.z[i] = pos[v + 2]!;
+    e.s[i] = i ? e.s[i - 1]! + Math.hypot(e.x[i]! - e.x[i - 1]!, e.y[i]! - e.y[i - 1]!) : 0;
+  }
+  return e;
+}
+/** The edge at `f` of its length: its point, depth and outward normal (the line's normal over 8 px of it, turned away from the liver: down at the lowest point). */
+function along(e: EdgeNow, f: number, out: number): { p: P2; z: number; n: P2 } {
+  const L = e.s[e.s.length - 1]!, at = (s: number): [number, number, number] => {
+    const t = Math.min(L, Math.max(0, s));
+    let lo = 0, hi = e.s.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (e.s[m]! <= t) lo = m; else hi = m; }
+    const k = e.s[hi]! > e.s[lo]! ? (t - e.s[lo]!) / (e.s[hi]! - e.s[lo]!) : 0;
+    return [e.x[lo]! + (e.x[hi]! - e.x[lo]!) * k, e.y[lo]! + (e.y[hi]! - e.y[lo]!) * k, e.z[lo]! + (e.z[hi]! - e.z[lo]!) * k];
+  };
+  const s = f * L, h = 4 * LIVER_DEW_PX, p = at(s), a = at(s - h), b = at(s + h), tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+  return { p: [p[0], p[1]], z: p[2], n: [out * ty / l, -out * tx / l] };
+}
+/** Which way the line's normal (ty, -tx) points out of the liver: down at the edge's lowest point. */
+function outward(e: EdgeNow): number {
+  let lo = 0;
+  for (let i = 1; i < e.y.length; i++) if (e.y[i]! < e.y[lo]!) lo = i;
+  const n = along(e, e.s[lo]! / e.s[e.s.length - 1]!, 1).n;
+  return n[1] < 0 ? 1 : -1;
+}
+
+export interface LiverBead {
+  /** where it hangs: its share of the edge's length from the lobe's tip */
+  at: number;
+  /** how far inside the edge (the liver's units) and its radius (the liver's units), its ink line's width (in its radii) */
+  depth: number; r: number; ink: number;
+  /** where in its turn it starts (0..1), and how much overflow it waits for before it shows (0..1 of the whole) */
+  phase: number; th: number;
+  /** a runner: how far it runs (the liver's units) and its sag (a share of that); 0 for a bead that stays */
+  run: number; sag: number;
+}
+
+/** The vessels whose crossing of the edge the mock kept clear of dew ("the cava and the portal vessels cross the edge here"): the cava, the portal vein and the artery beside
+ *  it, and the half-width of that gap round where they cross (px; the mock's gap ran from 252 to 318 round their crossing at 281 to 289). */
+export const CROSSING = ['ivc', 'pv', 'ha'] as const;
+export const CROSSING_HALF_PX = 30;
+/** The stretch of x (the liver's units) where those vessels cross the edge `e`, widened by the gap's half-width; null when none crosses it. */
+function crossingAt(e: EdgeNow): [number, number] | null {
+  let lo = Infinity, hi = -Infinity;
+  const near = (x: number, y: number) => { for (let i = 0; i < e.x.length; i++) if (Math.hypot(x - e.x[i]!, y - e.y[i]!) < 2 * LIVER_DEW_PX) return true; return false; };
+  for (const id of CROSSING) {
+    const pts = DRAWN_COURSES[id];
+    if (!pts) continue;
+    for (let i = 1; i < pts.length; i++) {
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = pts[i - 1]![0] + (pts[i]![0] - pts[i - 1]![0]) * t, y = pts[i - 1]![1] + (pts[i]![1] - pts[i - 1]![1]) * t;
+        if (near(x, y)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+      }
+    }
+  }
+  return lo <= hi ? [lo - CROSSING_HALF_PX * LIVER_DEW_PX, hi + CROSSING_HALF_PX * LIVER_DEW_PX] : null;
+}
+
+/** The liver's dew and runners on the edge `pos`/`edge` at rest (pure: the same liver gives the same dew). The mock's own draws: its seed, its hundred tries, its sizes and spacing. */
+export function liverDew(pos: ArrayLike<number>, edge: readonly number[]): LiverBead[] {
+  const px = LIVER_DEW_PX, e = edgeNow(pos, edge), out = outward(e), L = e.s[e.s.length - 1]!, rnd = dewRandom(29), th = dewRandom(31);
+  const placed: [number, number, number][] = [], beads: LiverBead[] = [];
+  // the runners first: their drop and the run below it are kept clear of fine dew
+  RUNNERS.forEach((q, k) => {
+    const { p } = along(e, q.at, out), x = p[0] - px, y = p[1] + 2.5 * px;
+    placed.push([x, y, RUN_R * px]);
+    for (let t = 8; t <= q.L; t += 6) placed.push([p[0], p[1] - t * px, 2.2 * px]);
+    const r = RUN_R * DEW_K;
+    beads.push({ at: q.at, depth: -2.5 * px, r: r * px, ink: dewInk(r), phase: (k / RUNNERS.length + q.d / DEW_PERIOD_S) % 1, th: 0.55, run: q.L * px, sag: 1.5 / q.L });
+  });
+  // fine dew in a band just inside the edge: denser and larger toward it
+  // (the mock's draws in its order: the edge point, skipped where the vessels cross; the depth, the size, the delay; and one more for each bead it drew)
+  const steps = Math.floor(L / px), gap = crossingAt(e);
+  for (let k = 0; k < 100; k++) {
+    const f = Math.floor(rnd() * steps) / steps, { p, n } = along(e, f, out);
+    if (gap && p[0] > gap[0] && p[0] < gap[1]) continue;
+    const depth = Math.pow(rnd(), 1.8) * DEW_BAND_PX, r0 = dewSize(rnd) * (depth < 6 ? 1 : 0.75), x = p[0] - n[0] * (depth + r0 * 0.6) * px, y = p[1] - n[1] * (depth + r0 * 0.6) * px;
+    const phase = rnd(), r = r0 * DEW_K;
+    if (!dewFits(placed, x, y, r0 * px, px)) continue;
+    rnd();
+    beads.push({ at: f, depth: (depth + r0 * 0.6) * px, r: r * px, ink: dewInk(r), phase, th: 0.05 + 0.5 * th(), run: 0, sag: 0 });
+  }
+  return beads;
+}
+
+/** The glow's program in TypeScript (for the node pictures and the tests): its opacity `dPx` mock pixels from the edge and `hPx` over the edge's lowest point, at full weeping. */
+export function glowAt(dPx: number, hPx: number): number {
+  const phi = (x: number) => {
+    const z = Math.abs(x) * 0.70710678, t = 1 / (1 + 0.3275911 * z);
+    const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+    return 0.5 + 0.5 * Math.sign(x) * e;
+  };
+  const up = hPx < GLOW.full ? 1 : hPx < GLOW.mid ? 1 + (GLOW.midA - 1) * (hPx - GLOW.full) / (GLOW.mid - GLOW.full)
+    : GLOW.midA * (1 - Math.min(1, Math.max(0, (hPx - GLOW.mid) / (GLOW.none - GLOW.mid))));
+  if (up <= 0) return 0;
+  return GLOW.alpha * (phi((dPx + GLOW.width / 2) / GLOW.blur) - phi((dPx - GLOW.width / 2) / GLOW.blur)) * up;
+}
+/** The dew's vertex program in TypeScript: a bead's or a runner's centre (from its `anchor`, the drop's centre at rest), its half-size (the liver's units, x and y) and its opacity, at
+ *  the cycle's `turn`, the overflow's `amount` and the Reduce Motion share `still`. */
+export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, still: number): { c: P2; size: P2; a: number } {
+  const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const vis = sm(b.th, b.th + 0.2, amount), u = (((turn + b.phase) % 1) + 1) % 1;
+  let sx: number, sy: number, down = 0, a: number;
+  if (b.run > 0) { const rl = runLife(u, b.sag); sx = rl[0]; sy = rl[1]; down = rl[2]; a = rl[3] * (1 - still); }
+  else { const l = dewLife(u), k = l[0] + (1 - l[0]) * still; sx = sy = k; a = l[1] + (1 - l[1]) * still; }
+  sx *= Math.max(vis, 0.001); sy *= Math.max(vis, 0.001);
+  const cy = anchor[1] + (b.run > 0 ? b.r * (1 - sy) - down * b.run : 0);
+  return { c: [anchor[0], cy], size: [1.35 * b.r * sx, 1.35 * b.r * sy], a: a * vis };
+}
+
+const premult = { transparent: true, depthTest: false, depthWrite: false, side: DoubleSide, toneMapped: false,
+  blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor } as const;
+
+// A bead or a runner: aC its anchor (the liver's units; for a runner the top of its drop), aQ the quad's corner, aB its radius, ink, phase and threshold, aR its run and sag.
+const DEW_VS = /* glsl */ `
+uniform float uT;
+uniform float uStill;
+uniform float uAmt;
+uniform float uOn;
+attribute vec3 aC;
+attribute vec2 aQ;
+attribute vec4 aB;
+attribute vec2 aR;
+varying vec2 vQ;
+varying float vA;
+varying float vW;
+${DEW_LIFE_GLSL}
+void main() {
+  float vis = smoothstep(aB.w, aB.w + 0.2, uAmt), u = fract(uT + aB.z);
+  vec2 size; float down = 0.0, a;
+  if (aR.x > 0.0) {
+    // (a runner sags from the top of its drop and runs; under Reduce Motion it is gone, as the mock hid it)
+    vec4 rl = runLife(u, aR.y);
+    size = rl.xy; down = rl.z; a = rl.w * (1.0 - uStill);
+  } else {
+    vec2 life = mix(dewLife(u), vec2(1.0), uStill);
+    size = vec2(life.x); a = life.y;
+  }
+  size *= max(vis, 0.001);
+  vA = a * vis * uOn;
+  vW = aB.y;
+  vQ = aQ * 1.35;
+  vec2 c = aC.xy;
+  if (aR.x > 0.0) c.y += aB.x * (1.0 - size.y) - down * aR.x;
+  vec2 p = c + aQ * 1.35 * aB.x * size;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, aC.z, 1.0);
+}`;
+const DEW_FS = /* glsl */ `
+uniform vec3 uBody;
+uniform vec3 uLit;
+uniform vec3 uInk;
+uniform float uPeak;
+varying vec2 vQ;
+varying float vA;
+varying float vW;
+${FADE_GLSL}
+${DEW_BEAD_GLSL}
+void main() {
+  if (vA < 0.002 || fadedOut()) discard;
+  float px = max(fwidth(vQ.x), fwidth(vQ.y));
+  vec4 b = dewBead(vQ, vW, px, uBody, uLit, uInk);
+  if (b.a < 0.002) discard;
+  gl_FragColor = b * (vA * uPeak);
+}`;
+// The wet trail: a quadratic from just under the drop's top, bowing right, to 0.2 of its radius right at the run's end (the mock's path), 0.34 of the radius wide.
+const TRAIL_VS = /* glsl */ `
+uniform float uT;
+uniform float uStill;
+uniform float uAmt;
+uniform float uOn;
+uniform float uPx;
+attribute vec3 aC;
+attribute vec2 aV;
+attribute vec4 aB;
+varying float vV;
+varying float vX;
+varying float vHalf;
+varying float vA;
+varying float vLen;
+${DEW_LIFE_GLSL}
+void main() {
+  float r = aB.x, L = aB.z, v = aV.x;
+  vec2 s0 = aC.xy + vec2(0.0, -0.2 * r), s1 = s0 + vec2(0.6 * r, -0.5 * L), s2 = s0 + vec2(0.2 * r, -L);
+  vec2 p = mix(mix(s0, s1, v), mix(s1, s2, v), v), t = normalize(2.0 * (1.0 - v) * (s1 - s0) + 2.0 * v * (s2 - s1));
+  vec2 trail = trailLife(fract(uT + aB.y));
+  vHalf = 0.17 * r;
+  vX = aV.y * (vHalf + uPx);
+  vV = v;
+  vLen = trail.x;
+  vA = trail.y * smoothstep(aB.w, aB.w + 0.2, uAmt) * uOn * (1.0 - uStill);
+  p += vec2(-t.y, t.x) * vX;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, aC.z, 1.0);
+}`;
+const TRAIL_FS = /* glsl */ `
+uniform vec3 uTrail;
+varying float vV;
+varying float vX;
+varying float vHalf;
+varying float vA;
+varying float vLen;
+${FADE_GLSL}
+void main() {
+  if (vA < 0.002 || vV > vLen + 0.02 || fadedOut()) discard;
+  float w = fwidth(vX), a = (1.0 - smoothstep(vHalf - 0.5 * w, vHalf + 0.5 * w, abs(vX))) * (1.0 - smoothstep(vLen - 0.01, vLen + 0.01, vV)) * vA;
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(uTrail * a, a);
+}`;
+// The glow: the distance to the edge (its points in uEdge), a 12 px line blurred by 6 px (the difference of two normal curves), times the fade upward.
+const GLOW_VS = /* glsl */ `
+varying vec2 vP;
+void main() {
+  vP = position.xy;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const GLOW_FS = /* glsl */ `
+uniform vec2 uEdge[${GLOW_PTS}];
+uniform float uLow;
+uniform float uPx;
+uniform float uGlow;
+uniform vec3 uGlowC;
+varying vec2 vP;
+${FADE_GLSL}
+float dewPhi(float x) {
+  float z = abs(x) * 0.70710678, t = 1.0 / (1.0 + 0.3275911 * z);
+  float e = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * exp(-z * z);
+  return 0.5 + 0.5 * sign(x) * e;
+}
+void main() {
+  if (uGlow < 0.002 || fadedOut()) discard;
+  float h = (vP.y - uLow) / uPx;
+  float up = h < ${GLOW.full.toFixed(1)} ? 1.0 : h < ${GLOW.mid.toFixed(1)} ? mix(1.0, ${GLOW.midA.toFixed(2)}, (h - ${GLOW.full.toFixed(1)}) / ${(GLOW.mid - GLOW.full).toFixed(1)})
+    : mix(${GLOW.midA.toFixed(2)}, 0.0, clamp((h - ${GLOW.mid.toFixed(1)}) / ${(GLOW.none - GLOW.mid).toFixed(1)}, 0.0, 1.0));
+  if (up <= 0.0) discard;
+  float d = 1e9;
+  for (int i = 0; i < ${GLOW_PTS - 1}; i++) {
+    vec2 a = uEdge[i], ab = uEdge[i + 1] - a;
+    float t = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-12), 0.0, 1.0);
+    d = min(d, length(vP - a - ab * t));
+  }
+  float x = d / uPx, hw = ${(GLOW.width / 2).toFixed(1)}, b = ${GLOW.blur.toFixed(1)};
+  float a = ${GLOW.alpha.toFixed(2)} * (dewPhi((x + hw) / b) - dewPhi((x - hw) / b)) * up * uGlow;
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(uGlowC * a, a);
+}`;
+/** The programs, for the GLSL compile test (src/debug/gl-auto.ts reads GL_PROGRAMS). */
+export const GL_PROGRAMS = [
+  { name: 'liver dew', vs: DEW_VS, fs: DEW_FS },
+  { name: 'liver dew trail', vs: TRAIL_VS, fs: TRAIL_FS },
+  { name: 'liver dew glow', vs: GLOW_VS, fs: GLOW_FS },
+] as const;
+
+/** The liver's weeping: three meshes in its group. `bind` once the liver is built; `step` each frame; true while anything moves. */
+export class LiverWeep {
+  readonly group = new Group();
+  beads: readonly LiverBead[] = [];
+  private dew: Mesh | null = null;
+  private trail: Mesh | null = null;
+  private glow: Mesh | null = null;
+  private pos: BufferAttribute | null = null;
+  private edge: number[] = [];
+  private now: EdgeNow | null = null;
+  private out = 1;
+  private version = -1;
+  private turn = 0;
+  private stillK = NaN;
+  private at = -1;
+  private look: LookId = 'light';
+  private fade: { value: number } = { value: 1 };
+  private readonly uDew: Record<string, { value: unknown }>;
+  private readonly uTrail: Record<string, { value: unknown }>;
+  private readonly uGlow: Record<string, { value: unknown }>;
+  constructor() {
+    this.group.name = 'liver-weep'; this.group.matrixAutoUpdate = false;
+    const life = () => ({ uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 } });
+    this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, uBody: { value: new Color() }, uLit: { value: new Color() }, uInk: { value: new Color() } };
+    this.uTrail = { ...life(), uPx: { value: LIVER_DEW_PX }, uTrail: { value: new Color() } };
+    this.uGlow = { uEdge: { value: Array.from({ length: GLOW_PTS }, () => new Vector2()) }, uLow: { value: 0 }, uPx: { value: LIVER_DEW_PX }, uGlow: { value: 0 }, uGlowC: { value: new Color() } };
+  }
+  get bound(): boolean { return this.pos !== null; }
+  /** Where the cycle stands (0..1 of a turn) and how far Reduce Motion holds it still (0..1). */
+  get cycle(): { turn: number; still: number } { return { turn: this.turn, still: Number.isNaN(this.stillK) ? 0 : this.stillK }; }
+  /** Whether the dew, its trails and its glow are drawn now. */
+  get drawn(): { dew: boolean; trail: boolean; glow: boolean } { return { dew: !!this.dew?.visible, trail: !!this.trail?.visible, glow: !!this.glow?.visible }; }
+  /** Each bead's anchor now (the liver's units): what the dew's program reads (for the tests and the node pictures). */
+  anchors(): P2[] {
+    const C = this.dew?.geometry.getAttribute('aC');
+    return C ? this.beads.map((_, i) => [C.getX(i * 4), C.getY(i * 4)] as P2) : [];
+  }
+  /** The glow's edge points and the edge's lowest height now (the liver's units). */
+  glowEdge(): { pts: P2[]; low: number } {
+    return { pts: (this.uGlow.uEdge!.value as Vector2[]).map((v) => [v.x, v.y] as P2), low: this.uGlow.uLow!.value as number };
+  }
+
+  /** Lays the weeping on the liver's geometry (its rest shape: the liver is built at rest); `fade` is the liver's own dissolve uniform, so the weeping goes with the liver on the dive. */
+  bind(geometry: BufferGeometry, fade: { value: number } = { value: 1 }): void {
+    if (this.pos) return;
+    this.fade = fade;
+    this.uDew.fade = fade; this.uTrail.fade = fade; this.uGlow.fade = fade;
+    const pos = geometry.getAttribute('position') as BufferAttribute, idx = geometry.index;
+    if (!idx) return;
+    const P = pos.array as ArrayLike<number>;
+    this.edge = weepingEdge(P, meshOutline(P, idx.array as ArrayLike<number>));
+    if (this.edge.length < 8) return;
+    this.pos = pos;
+    this.now = edgeNow(P, this.edge);
+    this.out = outward(this.now);
+    this.beads = liverDew(P, this.edge);
+    // the beads and the runners: one quad each
+    const n = this.beads.length, C = new Float32Array(n * 12), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), R = new Float32Array(n * 8), I: number[] = [];
+    this.beads.forEach((b, i) => {
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([qx, qy], k) => {
+        const v = i * 4 + k;
+        Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); R.set([b.run, b.sag], v * 2);
+      });
+      I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    });
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 12), 3));
+    g.setAttribute('aC', new Float32BufferAttribute(C, 3)); g.setAttribute('aQ', new Float32BufferAttribute(Q, 2));
+    g.setAttribute('aB', new Float32BufferAttribute(B, 4)); g.setAttribute('aR', new Float32BufferAttribute(R, 2));
+    g.setIndex(I);
+    this.dew = new Mesh(g, new ShaderMaterial({ name: 'liver dew', vertexShader: DEW_VS, fragmentShader: DEW_FS, uniforms: this.uDew, ...premult }));
+    this.dew.name = 'liver-weep/dew'; this.dew.frustumCulled = false; this.dew.renderOrder = ORDER.liverWeep;
+    // the runners' trails: a strip of 16 steps each
+    const runs = this.beads.filter((b) => b.run > 0), S = 16, tc: number[] = [], tv: number[] = [], tb: number[] = [], ti: number[] = [];
+    runs.forEach((b, j) => {
+      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(0, 0, 0); tv.push(k / S, side); tb.push(b.r, b.phase, b.run, b.th); }
+      for (let k = 0; k < S; k++) { const a = j * (S + 1) * 2 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    });
+    const tg = new BufferGeometry();
+    tg.setAttribute('position', new Float32BufferAttribute(new Float32Array(tc.length), 3));
+    tg.setAttribute('aC', new Float32BufferAttribute(tc, 3)); tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setAttribute('aB', new Float32BufferAttribute(tb, 4));
+    tg.setIndex(ti);
+    this.trail = new Mesh(tg, new ShaderMaterial({ name: 'liver dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, uniforms: this.uTrail, ...premult }));
+    this.trail.name = 'liver-weep/trail'; this.trail.frustumCulled = false; this.trail.renderOrder = ORDER.liverWeepTrail;
+    // the glow: one quad over the edge's lower part, the distance worked out in its program
+    const gg = new BufferGeometry();
+    gg.setAttribute('position', new Float32BufferAttribute(new Float32Array(12), 3)); gg.setIndex([0, 1, 2, 0, 2, 3]);
+    this.glow = new Mesh(gg, new ShaderMaterial({ name: 'liver dew glow', vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: this.uGlow, ...premult }));
+    this.glow.name = 'liver-weep/glow'; this.glow.frustumCulled = false; this.glow.renderOrder = ORDER.liverWeepGlow;
+    for (const m of [this.glow, this.trail, this.dew]) { gate(m, 0); this.group.add(m); }
+    this.applyLook(this.look);
+    this.sync();
+  }
+
+  applyLook(look: LookId): void {
+    this.look = look;
+    const c = dewColours(look);
+    (this.uDew.uBody!.value as Color).setRGB(...c.body); (this.uDew.uLit!.value as Color).setRGB(...c.lit); (this.uDew.uInk!.value as Color).setRGB(...c.ink);
+    (this.uTrail.uTrail!.value as Color).setRGB(...c.trail); (this.uGlow.uGlowC!.value as Color).setRGB(...c.glow);
+  }
+
+  /** Puts every part where the liver's edge is now (after the scarring reshaped it): its anchors, the glow's points and its quad. */
+  private sync(): void {
+    const pos = this.pos, dew = this.dew, trail = this.trail, glow = this.glow;
+    if (!pos || !dew || !trail || !glow) return;
+    const e = this.now = edgeNow(pos.array as ArrayLike<number>, this.edge, this.now ?? undefined), px = LIVER_DEW_PX;
+    const C = dew.geometry.getAttribute('aC') as BufferAttribute, T = trail.geometry.getAttribute('aC') as BufferAttribute;
+    let j = 0;
+    this.beads.forEach((b, i) => {
+      const { p, z, n } = along(e, b.at, this.out);
+      // (a runner's anchor is the top of its drop: the mock's 1 px left and 2.5 px in; a bead lies its depth inside the edge)
+      const x = b.run > 0 ? p[0] - px : p[0] - n[0] * b.depth, y = b.run > 0 ? p[1] + 2.5 * px + b.r : p[1] - n[1] * b.depth, zz = z + 2 * b.r;
+      for (let k = 0; k < 4; k++) C.setXYZ(i * 4 + k, x, b.run > 0 ? y - b.r : y, zz);
+      if (b.run > 0) { for (let k = 0; k < 34; k++) T.setXYZ(j * 34 + k, x, y - b.r, zz - 0.001); j++; }
+    });
+    C.needsUpdate = true; T.needsUpdate = true;
+    // the glow's points: the edge at equal steps of its length
+    let low = Infinity, x0 = Infinity, x1 = -Infinity, zs = 0;
+    for (let i = 0; i < e.x.length; i++) { low = Math.min(low, e.y[i]!); x0 = Math.min(x0, e.x[i]!); x1 = Math.max(x1, e.x[i]!); zs += e.z[i]!; }
+    const E = this.uGlow.uEdge!.value as Vector2[];
+    for (let k = 0; k < GLOW_PTS; k++) { const { p } = along(e, k / (GLOW_PTS - 1), this.out); E[k]!.set(p[0], p[1]); }
+    this.uGlow.uLow!.value = low;
+    const reach = (GLOW.width / 2 + 3 * GLOW.blur) * px, top = low + GLOW.none * px, z = zs / e.x.length, G = glow.geometry.getAttribute('position') as BufferAttribute;
+    G.setXYZ(0, x0 - reach, low - reach, z); G.setXYZ(1, x1 + reach, low - reach, z); G.setXYZ(2, x1 + reach, top, z); G.setXYZ(3, x0 - reach, top, z);
+    G.needsUpdate = true;
+    this.version = pos.version;
+  }
+
+  /** One frame. `amount`: how much the liver's overflow makes (0..1, eased); `on`: the slide's ask (0..1, eased); `dim`: the organs' dim; `rate`: the flow's eased rate (the cycle
+   *  runs with it; 0 paused); `liver`: the liver's matrix in the organs' group. True while anything moves. */
+  step(now: number, amount: number, on: number, dim: number, rate: number, liver: Matrix4): boolean {
+    const dt = this.at < 0 ? 0 : Math.min(100, Math.max(0, now - this.at));
+    this.at = now;
+    const dew = this.dew, trail = this.trail, glow = this.glow;
+    if (!dew || !trail || !glow || !this.pos) return false;
+    // (nothing is drawn while the liver is dissolved away: the dive, the Circuit)
+    const k = this.fade.value > 0.001 ? amount * on * dim : 0, shows = gate(dew, k, 0.002);
+    gate(trail, k, 0.002); gate(glow, k, 0.002);
+    if (!shows) return false;
+    if (this.pos.version !== this.version) this.sync();
+    if (!this.group.matrix.equals(liver)) { this.group.matrix.copy(liver); this.group.matrixWorldNeedsUpdate = true; }
+    for (const u of [this.uDew, this.uTrail]) { u.uAmt!.value = amount; u.uOn!.value = on * dim; }
+    this.uGlow.uGlow!.value = amount * on * dim;
+    // (Reduce Motion: every bead eases whole and holds still over D_SMALL, the runners go; never in one frame)
+    const goal = dewMotion.still ? 1 : 0;
+    let moving = false;
+    if (Number.isNaN(this.stillK)) this.stillK = goal;
+    else if (this.stillK !== goal) { const s = dt / D_SMALL, gap = goal - this.stillK; this.stillK = Math.abs(gap) <= s ? goal : this.stillK + Math.sign(gap) * s; moving = true; }
+    this.uDew.uStill!.value = this.stillK; this.uTrail.uStill!.value = this.stillK;
+    const run = Math.max(0, rate) * (1 - this.stillK);
+    if (run > 0) { this.turn = (this.turn + (dt / 1000 / DEW_PERIOD_S) * run) % 1; this.uDew.uT!.value = this.turn; this.uTrail.uT!.value = this.turn; moving = true; }
+    return moving;
+  }
+
+  dispose(): void {
+    for (const m of [this.dew, this.trail, this.glow]) if (m) { m.geometry.dispose(); (m.material as ShaderMaterial).dispose(); }
+  }
+}
