@@ -33,7 +33,7 @@ test('the Figure submenu lists what Show holds here, every switch says its state
   assert.deepEqual(lobule.map((r) => r.on), [true, true, false], 'a switch carries true or false, never nothing');
   // (Lobule drawn as: one pick under its own heading, as the stain, the one picked marked "on"; docs/approved/lobule-units.md)
   const units = SUBMENUS.show!(showRows('lobule', 844), { ...OFF, unit: 'acinus' }).find((g) => g.title === 'Lobule drawn as')!;
-  assert.deepEqual(units.rows.map((r) => [r.id, r.hint]), [['show:unit:classic', undefined], ['show:unit:portal', undefined], ['show:unit:acinus', 'on']]);
+  assert.deepEqual(units.rows.map((r) => [r.id, r.hint]), [['show:unit:classic', undefined], ['show:unit:portal', undefined], ['show:unit:acinus', 'on'], ['show:unit:voronoi', undefined]]);
   // (a phone on its side has no pill: the stain pick is in the submenu, one row per stain, the chosen one "on")
   const side = flatRows(SUBMENUS.show!(showRows('lobule', 390), { ...OFF, stain: 'hne' }));
   assert.deepEqual(side.filter((r) => r.id.startsWith('show:stain:')).map((r) => r.id), STAIN_ORDER.map((s) => `show:stain:${s}`));

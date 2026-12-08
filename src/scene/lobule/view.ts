@@ -109,6 +109,7 @@ export class LobuleView {
     this.field.onTile = () => { this.dirty = true; this.onTile?.(); };
     this.field.mesh.name = 'lobule/field';
     this.group.add(this.field.mesh);
+    this.group.add(this.field.voronoi);
     for (const c of buildBile(net)) this.bilePick.push({ id: BILE_ID + this.bilePick.length, kind: c.kind, pts: c.pts, ...(c.tri != null ? { tri: c.tri } : {}) });
     this.mark = new LobuleMark(this.group);
     this.applyLook(this.look);
@@ -196,6 +197,7 @@ export class LobuleView {
     }
     if (this.mark.step(dt)) moving = true;
     this.wantTissue();
+    this.field.setVoronoi(this.unitDrawn?.id === 'voronoi');
     if (this.field.step(dt)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }

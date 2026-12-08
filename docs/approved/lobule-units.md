@@ -21,6 +21,9 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 ## Built differently from the mock (said in the push report)
 - The name and who drew it are one line, "Acinus (Rappaport, 1954)", not two: the names' solver places one-line names. Where the room is short it is the bare name.
 
+## Voronoi neighbours (his pick, 8 Dec 2026, card "Voronoi lobules: should the neighbouring cells be vague too?": "Vague neighbour cells")
+- The lobule in focus is drawn sharp in its own Voronoi cell. The cells round it are outlined and blurred like today's neighbours. No cell is drawn as a detailed lobule.
+
 ## Still to build (his "do it" covers them)
 - The Voronoi lobule, each cell growing its own lobule (portal tracts at its own corners, an off-centre central vein, sinusoids from corner to vein), slide 5 "Real lobules are not regular hexagons" with Textbook | Voronoi, and Voronoi in the Show row.
 

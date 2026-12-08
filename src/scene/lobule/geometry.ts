@@ -358,10 +358,9 @@ function makeShape(id: UnitId, voronoiCell?: { poly: UnitP[]; vein: UnitP }): Un
     const poly: UnitP[] = [cvA, b, cvB, a];
     return { id, poly, centre: boxMid(poly), veins: [cvA, cvB], tracts: [a, b], zones: { a, b, reach: S3 / 2 } };
   }
-  // (the Voronoi lobule in focus: its own cell, its vein at 0,0 off the cell's middle, and the corner nearest the tract the other units name)
-  const cell = voronoiCell ?? { poly: voronoiCells(VORONOI_SEED, 1)[0]!.poly, vein: [0, 0] as UnitP };
-  const tract = cell.poly.reduce((b, p) => (Math.hypot(p[0] - UNIT_TRACT[0], p[1] - UNIT_TRACT[1]) < Math.hypot(b[0] - UNIT_TRACT[0], b[1] - UNIT_TRACT[1]) ? p : b), cell.poly[0]!);
-  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [tract], zones: null };
+  // (the Voronoi lobule in focus: its own cell, the regular hexagon (voronoiCells), and the tract the other units name)
+  const cell = voronoiCell ?? { poly: hexAbout([0, 0]), vein: [0, 0] as UnitP };
+  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [UNIT_TRACT], zones: null };
 }
 
 /** The triangle's centroid (the portal lobule's middle is its tract). */
@@ -392,21 +391,25 @@ export function inside(poly: readonly UnitP[], p: UnitP): boolean {
 }
 
 // ---- the Voronoi lobules (Lau and colleagues, 2021): each central vein's cell, grown outward until it meets its neighbours' ------------------------------------
-// The central veins stand where the lattice puts them, each moved off it by up to VORONOI_JITTER radii (the vein of the lobule in focus stays at 0,0), and each cell is the plane
-// nearer its vein than any other: so a cell has four to eight sides, its vein off its middle, and its corners (where three cells meet) are the portal tracts; corners nearer than
-// VORONOI_MERGE are one tract. VORONOI_SEED is the draw whose cell in focus has seven sides (the commonest human lobule in the paper: heptagons 34 %, hexagons 32 %) with
-// pentagons, hexagons and a heptagon round it (tests/lobule-voronoi.test.ts).
-export const VORONOI_JITTER = 0.8, VORONOI_MERGE = 0.18, VORONOI_RING = 5, VORONOI_SEED = 112;
-/** One Voronoi lobule: its vein, its corners in order round it (counter-clockwise on the screen), and its ring from the lobule in focus. */
-export interface VoronoiCell { vein: UnitP; poly: UnitP[]; ring: number }
-/** The veins of the lattice within `ring`, moved by `seed`'s draw (the lobule in focus first, unmoved). */
-export function voronoiVeins(seed = VORONOI_SEED, ring = VORONOI_RING, jitter = VORONOI_JITTER): { vein: UnitP; ring: number }[] {
-  const rnd = rng(0x5eed + seed * 7919), out: { vein: UnitP; ring: number }[] = [{ vein: [0, 0], ring: 0 }];
-  for (let q = -ring; q <= ring; q++) for (let r = -ring; r <= ring; r++) {
-    const d = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
-    if (d === 0 || d > ring) continue;
-    const c = latticeAt(q, r), a = rnd() * Math.PI * 2, m = jitter * Math.sqrt(rnd());
-    out.push({ vein: [c[0] + m * Math.cos(a), c[1] + m * Math.sin(a)], ring: d });
+// Each cell is the plane nearer its central vein than any other, so a cell has four to eight sides, its vein off its middle, and its corners (where three cells meet) are the portal
+// tracts. The lobule in focus and its six neighbours keep their veins on the lattice, so its cell is the regular hexagon the figure draws (32 % of human lobules are hexagons) and its
+// own portal tracts are the cell's corners: nothing of it changes. The veins of rings 2 to VORONOI_RING - 1 are moved off the lattice by up to VORONOI_JITTER radii, so the cells round
+// it are irregular; rings VORONOI_RING and VORONOI_RING + 1 stay on it, so the outer edge of the Voronoi cells is the lattice's own and the regular field beyond meets it with no seam.
+// Corners nearer each other than VORONOI_MERGE are one tract (a side that short would crowd two tracts into one place), held at a lattice corner where the cluster has one.
+// VORONOI_SEED is the draw whose cells round the lobule in focus are mostly hexagons and heptagons, as the paper found (tests/lobule-voronoi.test.ts).
+export const VORONOI_JITTER = 0.85, VORONOI_MERGE = 0.15, VORONOI_RING = 7, VORONOI_SEED = 789;
+/** One Voronoi lobule: its vein, the lattice site it stands for, its corners in order round it (by angle about the vein), and its ring from the lobule in focus. */
+export interface VoronoiCell { vein: UnitP; site: UnitP; poly: UnitP[]; ring: number }
+const hexRing = (q: number, r: number): number => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+/** The veins of the lattice out to VORONOI_RING + 2, those of rings 2 to VORONOI_RING - 1 moved by `seed`'s draw (the lobule in focus first). */
+export function voronoiVeins(seed = VORONOI_SEED, jitter = VORONOI_JITTER): { vein: UnitP; site: UnitP; ring: number }[] {
+  const rnd = rng(0x5eed + seed * 7919), out: { vein: UnitP; site: UnitP; ring: number }[] = [{ vein: [0, 0], site: [0, 0], ring: 0 }];
+  const far = VORONOI_RING + 2;
+  for (let q = -far; q <= far; q++) for (let r = -far; r <= far; r++) {
+    const d = hexRing(q, r);
+    if (d === 0 || d > far) continue;
+    const c = latticeAt(q, r), a = rnd() * Math.PI * 2, m = d >= 2 && d < VORONOI_RING ? jitter * Math.sqrt(rnd()) : 0;
+    out.push({ vein: [c[0] + m * Math.cos(a), c[1] + m * Math.sin(a)], site: c, ring: d });
   }
   return out;
 }
@@ -427,34 +430,49 @@ function voronoiCellOf(veins: readonly { vein: UnitP }[], i: number): UnitP[] {
     }
     poly = out;
   }
-  // (counter-clockwise on the screen with y down: by angle about the vein, increasing)
-  return poly.map((p) => ({ p, a: Math.atan2(p[1] - s[1], p[0] - s[0]) })).sort((x, y) => x.a - y.a).map((x) => x.p);
+  // (one corner per place: the clip can leave two within a hair of each other)
+  const ded = poly.filter((p, k) => { const q = poly[(k + poly.length - 1) % poly.length]!; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-9; });
+  return ded.map((p) => ({ p, a: Math.atan2(p[1] - s[1], p[0] - s[0]) })).sort((x, y) => x.a - y.a).map((x) => x.p);
 }
-/** Every Voronoi lobule within `upTo` rings (the outer veins only shape the cells inside it). */
-export function voronoiCells(seed = VORONOI_SEED, upTo = VORONOI_RING - 1, jitter = VORONOI_JITTER): VoronoiCell[] {
-  const veins = voronoiVeins(seed, VORONOI_RING, jitter);
+/** The lattice corner within a hair of `p`, if there is one (a corner of the regular hexagons). */
+function latticeCorner(p: UnitP): UnitP | null {
+  // (a lattice corner is a centre plus one of the six unit steps; the nearest centre is within one radius)
+  const q = Math.round(p[0] / 1.5);
+  for (let dq = -1; dq <= 1; dq++) for (let dr = -2; dr <= 2; dr++) {
+    const qq = q + dq, rr = Math.round(p[1] / S3 - qq / 2) + dr, c = latticeAt(qq, rr);
+    for (let k = 0; k < 6; k++) {
+      const v: UnitP = [c[0] + Math.cos((k * Math.PI) / 3), c[1] + Math.sin((k * Math.PI) / 3)];
+      if (Math.hypot(v[0] - p[0], v[1] - p[1]) < 1e-6) return v;
+    }
+  }
+  return null;
+}
+/** Every Voronoi lobule out to VORONOI_RING (the veins past it only shape the cells inside). */
+export function voronoiCells(seed = VORONOI_SEED, jitter = VORONOI_JITTER, merge = VORONOI_MERGE): VoronoiCell[] {
+  const veins = voronoiVeins(seed, jitter);
   const out: VoronoiCell[] = [];
-  for (let i = 0; i < veins.length; i++) if (veins[i]!.ring <= upTo + 1) out.push({ vein: veins[i]!.vein, poly: voronoiCellOf(veins, i), ring: veins[i]!.ring });
-  // (corners nearer each other than VORONOI_MERGE are one portal tract where four lobules meet, as in the tissue: a side that short would crowd two tracts into one place)
-  const all: { p: UnitP; n: number }[] = [];
-  const merged = (p: UnitP): UnitP => {
-    for (const c of all) if (Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < VORONOI_MERGE) return c.p;
-    const c = { p, n: 1 }; all.push(c); return p;
-  };
-  // (the clusters' first corner stands for them; each is then moved to its cluster's mean)
+  for (let i = 0; i < veins.length; i++) if (veins[i]!.ring <= VORONOI_RING) out.push({ vein: veins[i]!.vein, site: veins[i]!.site, poly: voronoiCellOf(veins, i), ring: veins[i]!.ring });
+  // (corners nearer each other than VORONOI_MERGE are one portal tract where four lobules meet, as in the tissue)
+  const all: UnitP[] = [];
+  const merged = (p: UnitP): UnitP => { for (const c of all) if (Math.hypot(c[0] - p[0], c[1] - p[1]) < merge) return c; all.push(p); return p; };
   const groups = new Map<UnitP, UnitP[]>();
   for (const c of out) c.poly = c.poly.map((p) => { const m = merged(p); (groups.get(m) ?? groups.set(m, []).get(m)!).push(p); return m; });
+  // (each cluster moves to its mean, or stays on the lattice corner it has: the hexagon in focus and the outer edge never move)
   const mean = new Map<UnitP, UnitP>();
   for (const [k, ps] of groups) {
+    const fixed = ps.map(latticeCorner).find((v) => v);
     const u: UnitP[] = []; for (const p of ps) if (!u.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9)) u.push(p);
-    mean.set(k, [u.reduce((a, p) => a + p[0], 0) / u.length, u.reduce((a, p) => a + p[1], 0) / u.length]);
+    mean.set(k, fixed ?? [u.reduce((a, p) => a + p[0], 0) / u.length, u.reduce((a, p) => a + p[1], 0) / u.length]);
   }
   for (const c of out) c.poly = c.poly.map((p) => mean.get(p)!).filter((p, i, a) => p !== a[(i + a.length - 1) % a.length]);
-  return out.filter((c) => c.ring <= upTo);
+  return out;
 }
 /** The shortest side among the cells within `upTo` rings (lobule radii). */
 export function voronoiMinEdge(cells: readonly VoronoiCell[], upTo = 3): number {
   let m = Infinity;
-  for (const c of cells) if (c.ring <= upTo) for (let k = 0; k < c.poly.length; k++) { const a = c.poly[k]!, b = c.poly[(k + 1) % c.poly.length]!; m = Math.min(m, Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  for (const c of cells) if (c.ring <= upTo) for (let k = 0; k < c.poly.length; k++) {
+    const a = c.poly[k]!, b = c.poly[(k + 1) % c.poly.length]!;
+    m = Math.min(m, Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
   return m;
 }

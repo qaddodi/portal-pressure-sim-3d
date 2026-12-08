@@ -557,6 +557,12 @@ export const UI = {
     "section": "Lobule drawn as",
     "label": "Acinus",
     "hint": "Zone 1 beside the portal tract, zone 3 at the central veins"
+   },
+   {
+    "menu": "Show",
+    "section": "Lobule drawn as",
+    "label": "Voronoi",
+    "hint": "Each cell grown from its own central vein, as in real tissue"
    }
   ],
   "labels": [

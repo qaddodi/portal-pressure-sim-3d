@@ -1,0 +1,63 @@
+// The Voronoi lobules (docs/approved/lobule-units.md; Lau and colleagues, Sci Rep 2021; his pick 8 Dec 2026, "Vague neighbour cells"): the lobule in focus keeps its own hexagon,
+// the cells round it are irregular and blurred as the field is, and the cells' outer edge is the lattice's own, so the regular field beyond meets them with no seam.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { VORONOI_RING, hexAbout, voronoiCells, voronoiMinEdge } from '../src/scene/lobule/geometry.ts';
+import { VORONOI_MS, voronoiField, voronoiWalk } from '../src/scene/lobule/field.ts';
+import { LobuleView } from '../src/scene/lobule/view.ts';
+
+const cells = voronoiCells();
+const HEX_AREA = (3 * Math.sqrt(3)) / 2;
+
+test('the lobule in focus is the regular hexagon, its corners the lattice\'s', () => {
+  const f = cells[0]!;
+  assert.equal(f.ring, 0); assert.deepEqual(f.vein, [0, 0]);
+  const hex = hexAbout([0, 0]);
+  assert.equal(f.poly.length, 6);
+  for (const p of f.poly) assert.ok(hex.some((h) => Math.hypot(h[0] - p[0], h[1] - p[1]) < 1e-9), `corner ${p} is a lattice corner`);
+});
+
+test('the cells round it are irregular, mostly six or seven sides, none of three or four, no side too short for two tracts', () => {
+  const inner = cells.filter((c) => c.ring >= 1 && c.ring <= 4), by = new Map<number, number>();
+  for (const c of inner) by.set(c.poly.length, (by.get(c.poly.length) ?? 0) + 1);
+  assert.ok(!by.has(3) && !by.has(4), `sides: ${[...by].join(' ')}`);
+  assert.ok(((by.get(6) ?? 0) + (by.get(7) ?? 0)) / inner.length > 0.55, `six or seven sides: ${[...by].join(' ')}`);
+  assert.ok((by.get(5) ?? 0) > 0 && (by.get(7) ?? 0) > 0, 'not the regular lattice');
+  assert.ok(voronoiMinEdge(cells, 4) >= 0.15, `shortest side ${voronoiMinEdge(cells, 4).toFixed(3)}`);
+});
+
+test('the cells tile the lattice\'s region out to their ring exactly, every triangle facing the camera, the lobule in focus laid as it is', () => {
+  const g = voronoiField(cells), P = g.getAttribute('position').array, Q = g.getAttribute('aReg').array;
+  let area = 0;
+  for (let t = 0; t < P.length / 9; t++) {
+    const ar = ((P[9 * t + 3]! - P[9 * t]!) * (P[9 * t + 7]! - P[9 * t + 1]!) - (P[9 * t + 4]! - P[9 * t + 1]!) * (P[9 * t + 6]! - P[9 * t]!)) / 2;
+    assert.ok(ar > 0, `triangle ${t} faces away from the camera`);
+    area += ar;
+  }
+  const lattice = 1 + 3 * VORONOI_RING * (VORONOI_RING + 1);
+  assert.ok(Math.abs(area / 9 - lattice * HEX_AREA) < 1e-3, `the cells cover ${(area / 9).toFixed(4)}, the lattice's region ${(lattice * HEX_AREA).toFixed(4)}`);
+  // (the first cell's twelve triangles read the tissue from where they stand: the lobule in focus is unchanged)
+  for (let v = 0; v < 36; v++) assert.ok(Math.abs(P[3 * v]! / 3 - Q[2 * v]!) < 1e-6 && Math.abs(-P[3 * v + 1]! / 3 - Q[2 * v + 1]!) < 1e-6);
+  assert.deepEqual(voronoiWalk(6), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  for (const n of [5, 7, 8]) assert.equal(voronoiWalk(n).length, 2 * n + 1);
+});
+
+test('picking Voronoi eases the field into the cells and back: the lattice\'s picture first, nothing pops', () => {
+  const v = new LobuleView({} as never, { canvas: () => null });
+  const f = v.field as unknown as { voronoi: { visible: boolean }; voronoiNow: number; mesh: { material: { uniforms: { uVorIn: { value: number } } } } };
+  let now = 0;
+  const tick = () => { now += 16; v.update(now); };
+  try {
+    v.setVisible(true); v.update(0);
+    assert.equal(f.voronoi.visible, false); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
+    v.setUnit('voronoi'); tick();
+    assert.ok(f.voronoi.visible && (f.mesh.material.uniforms.uVorIn.value as number) === 1, 'the cells take their place');
+    assert.ok(f.voronoiNow > 0 && f.voronoiNow < 0.1, `eased in from the lattice's own picture (${f.voronoiNow})`);
+    for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
+    assert.equal(f.voronoiNow, 1);
+    v.setUnit('classic'); tick();
+    assert.ok(f.voronoi.visible && f.voronoiNow < 1 && f.voronoiNow > 0.9, 'eases back');
+    for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
+    assert.equal(f.voronoiNow, 0); assert.equal(f.voronoi.visible, false); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
+  } finally { v.dispose(); }
+});

@@ -28,6 +28,5 @@ const SHORT: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zon
 /** What the right-click menu's Figure row says the Show menu holds here: "Zones, Lymph, Bile, Stain", "Collateral routes"; empty when there is no Show menu. */
 export const showWords = (rows: readonly ShowRowId[]): string => rows.map((r) => SHORT[r]).join(', ');
 
-/** The words of Show > Lobule drawn as (strings.generated.ts menus.unit) and the unit each picks (Show and the right-click submenu read this one table): the Voronoi lobule joins once each of
- *  its cells grows its own lobule. */
-export const UNIT_ID: Record<string, UnitId> = { Classic: 'classic', Portal: 'portal', Acinus: 'acinus' };
+/** The words of Show > Lobule drawn as (strings.generated.ts menus.unit) and the unit each picks (Show and the right-click submenu read this one table). */
+export const UNIT_ID: Record<string, UnitId> = { Classic: 'classic', Portal: 'portal', Acinus: 'acinus', Voronoi: 'voronoi' };
