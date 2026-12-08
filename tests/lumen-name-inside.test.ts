@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { LUMEN_NUM_Y, LUMEN_R, CARD_FIG_CAP, CARD_FIG_CAP_PHONE, lumenLabel, lumenNameY, nameLayout, nameWidth, pictureSize, wordSize } from '../src/ui/charts/lumen/model.ts';
+import { LUMEN_NUM_Y, LUMEN_R, CARD_FIG_CAP, CARD_FIG_CAP_PHONE, lumenLabel, lumenShort, lumenNameY, nameLayout, nameWidth, pictureSize, wordSize } from '../src/ui/charts/lumen/model.ts';
 
 const names = new Set<string>((EDGES as { id: string; kind?: string }[]).filter((e) => e.kind !== 'collateral' && e.kind !== 'shunt').flatMap((e) => [lumenLabel(e.id), lumenLabel(e.id, null, 'proximal')]));
 for (const n of ['Common hepatic artery', 'Left gastric (coronary) vein', 'Inferior mesenteric vein', 'Right inferior phrenic vein']) names.add(n);
@@ -12,9 +12,10 @@ test('every name sits inside the circle at every picture size, from the centre t
   assert.ok(names.size > 30);
   for (const cap of [CARD_FIG_CAP, CARD_FIG_CAP_PHONE]) for (const w of [226, 250, 330, 424, 500]) for (const label of names) {
     const size = pictureSize(w, cap), u = size / 100, px = wordSize(u) * u;
-    const nm = nameLayout(label, u, px, LUMEN_NUM_Y - 3);
-    assert.equal(nm.lines.join('').replace(/\s/g, ''), label.replace(/\s/g, ''), 'every word is kept');
-    assert.ok(nm.lines.length <= 4);
+    const nm = nameLayout(label, lumenShort('', label), u, px, LUMEN_NUM_Y - 3);
+    assert.ok(nm.short ? nm.lines[0] === lumenShort('', label) : nm.lines.join('').replace(/\s/g, '') === label.replace(/\s/g, ''), 'the full name, or its short one');
+    assert.equal(nm.px, px, `${label}: short rather than smaller`);
+    assert.ok(nm.lines.length <= 2);
     for (const occ of [0, 0.03, 0.06, 1]) {
       const c = lumenNameY(occ, nm.rest);
       nm.lines.forEach((t, i) => {
@@ -28,9 +29,12 @@ test('every name sits inside the circle at every picture size, from the centre t
   }
 });
 
-test('a long name wraps rather than spilling: Common hepatic artery on a phone card', () => {
-  const size = pictureSize(350, CARD_FIG_CAP_PHONE), u = size / 100, nm = nameLayout('Common hepatic artery', u, wordSize(u) * u, LUMEN_NUM_Y - 3);
-  assert.ok(nm.lines.length >= 2, nm.lines.join('|'));
+test('a long name wraps on two lines or gives its short name rather than spilling: Common hepatic artery on a phone card', () => {
+  const size = pictureSize(350, CARD_FIG_CAP_PHONE), u = size / 100, nm = nameLayout('Common hepatic artery', 'CHA', u, wordSize(u) * u, LUMEN_NUM_Y - 3);
+  assert.ok(nm.short || nm.lines.length === 2, nm.lines.join('|'));
+  assert.equal(lumenShort('', 'Common hepatic artery'), 'CHA');
+  assert.equal(lumenShort('LGV_CONF'), 'LGV');
+  assert.equal(lumenShort('PV_TRUNK'), 'PV');
 });
 
 test('a phone card is 140 px at most, the others 176', () => {

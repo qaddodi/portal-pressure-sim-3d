@@ -8,5 +8,5 @@ import { currentParams, useParamsTick } from './params.ts';
 export function LumenFigure({ vessel }: { vessel: string }) {
   useParamsTick((s) => s.tick);
   const phone = useUi((s) => s.device.startsWith('phone'));
-  return <LumenCard params={currentParams()} vessel={vessel} noName cap={phone ? CARD_FIG_CAP_PHONE : CARD_FIG_CAP} />;
+  return <LumenCard params={currentParams()} vessel={vessel} cap={phone ? CARD_FIG_CAP_PHONE : CARD_FIG_CAP} />;
 }

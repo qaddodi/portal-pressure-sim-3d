@@ -4,13 +4,11 @@ import type { ChartCtx } from '../Chart.tsx';
 import { withAlpha, type Rgba } from '../colour.ts';
 import { look } from '../looks.ts';
 import type { Frame, Shape } from '../scene.ts';
-import { LUMEN_NUM_Y, LUMEN_R, LUMEN_WALL, LUMEN_WORD_Y, clotPoints, kindOfVessel, lumenAria, lumenLabel, nameLayout, lumenNameY, lumenNumOpacity, lumenOf, lumenShape, lumenSite, pctI, pictureSize, stentCut, wordSize, type LumenParams, type Site } from './model.ts';
+import { LUMEN_NUM_Y, LUMEN_R, LUMEN_WALL, LUMEN_WORD_Y, clotPoints, kindOfVessel, lumenAria, lumenLabel, lumenShort, nameLayout, lumenNameY, lumenNumOpacity, lumenOf, lumenShape, lumenSite, pctI, pictureSize, stentCut, wordSize, type LumenParams, type Site } from './model.ts';
 
 export interface LumenView { vessel: string; stenosis: number; thrombus: number; stent: boolean; name?: string | null; site?: Site;
   /** the thrombus the slide before had (tool.was): drawn as a dashed outline while the clot now is smaller, so a recanalized vein shows what has gone (Choose treatment 6, capture 52ef8e63) */
   ghost?: number | null;
-  /** the picture stands under a title that already names the vessel (the vessel card): its name is not drawn again (the slide instrument keeps it) */
-  noName?: boolean;
   /** the picture's largest side in px (176 on a card; a phone's vessel card sets it smaller) */
   cap?: number }
 
@@ -39,9 +37,9 @@ export function lumenFrame(v: LumenView, c: ChartCtx): Frame {
   shapes.push({ k: 'path', pts: clotPoints(lumenShape({ stenosis: v.stenosis, thrombus: v.ghost ?? 0 })).map((q, i) => (i % 2 ? Y(q) : X(q))), closed: true, pen: { color: a(clot.stroke!, 0.75 * gh), w: Math.max(1.2, clot.width! * u * 0.7), dash: [3 * u, 2.4 * u], join: clot.join } });
   const wsz = wordSize(u) * u, op = lumenNumOpacity(occlusion);
   const word = (s: string, y: number, size: number, l: typeof num, alpha: number): Shape => ({ k: 'text', x: cx, y: Y(y), s, size, weight: l.weight ?? 600, color: l.fill!, anchor: 'middle', baseline: 'middle', alpha, halo: { color: l.halo!.color, w: l.halo!.w * u } });
-  // the name sits inside the circle on as few lines as fit, never across its edge (model.ts nameLayout); a card whose title names the vessel draws none
-  const nm = nameLayout(lumenLabel(v.vessel, v.name, v.site ?? 'distal'), u, wsz, LUMEN_NUM_Y - num.size! * 0.6), ny = lumenNameY(occlusion, nm.rest);
-  nm.lines.forEach((t, i) => shapes.push(word(t, ny + nm.dy[i]!, nm.px, wordLook, v.noName ? 0 : 1)));
+  // the name sits inside the circle, never across its edge: full, on two lines, or short (model.ts nameLayout)
+  const nm = nameLayout(lumenLabel(v.vessel, v.name, v.site ?? 'distal'), lumenShort(v.vessel, v.name), u, wsz, LUMEN_NUM_Y - num.size! * 0.6), ny = lumenNameY(occlusion, nm.rest);
+  nm.lines.forEach((t, i) => shapes.push(word(t, ny + nm.dy[i]!, nm.px, wordLook, 1)));
   shapes.push(word(`${occ}%`, LUMEN_NUM_Y, num.size! * u, num, op));
   shapes.push(word('occluded', LUMEN_WORD_Y, wsz, wordLook, op));
   const st = pctI(v.stenosis), th = pctI(v.thrombus);

@@ -4,6 +4,7 @@
 import { EDGES, STENT_SITES as SITE_U, edgeById, tightSite, JUNCTION_PIECES } from '../../../engine/hales/portal/topology.js';
 import { endSiteOf, geomOf, kindOf, profileAt } from '../../../engine/hales/portal/stent-geom.js';
 import { D_SMALL } from '../../motion.ts';
+import { measure } from '../measure.ts';
 import { piecesOf } from '../../../scene/anatomy/whole-pieces.ts';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -142,30 +143,29 @@ export const pctI = (x: number) => Math.round(clamp(x, 0, 1) * 100);
 /** Where the name sits for a filled share: at the centre with nothing filled, easing up as a clot appears; the % and "occluded" fade in under it once it is there. */
 export const LUMEN_NAME_Y = 35, LUMEN_NUM_Y = 52, LUMEN_WORD_Y = 68;
 export const lumenNameY = (occlusion: number, rest = LUMEN_NAME_Y) => 50 + (rest - 50) * smooth(0, 0.5, Math.max(0, occlusion) / 0.06);
-/** A word's width in px at `px`, from the average width of the app's semibold sans (a little over, never under: 0.6 of the size per character). */
-export const nameWidth = (s: string, px: number) => s.length * 0.6 * px;
-/** The vessel's name inside the circle: it never crosses the wall's edge. It is set on as few lines as fit (1 to 4, broken at spaces and after a hyphen), each line
- *  inside the circle's chord at its own height (the wall's outer radius less a 2-unit margin), the block above the occluded % (`numTop`, in units). A name that fits
- *  on no line count is set a pixel smaller, down to 9 px. The count never depends on the clot: the name rests at `rest` (its place under a full clot) and eases
- *  from the centre to it (lumenNameY), so wrapping holds still while the slider moves. `u`: px per unit. */
-export function nameLayout(label: string, u: number, px: number, numTop: number): { lines: string[]; px: number; rest: number; dy: number[] } {
+/** A word's width in px at `px`, in Inter semibold: the app's real advance widths (charts/measure.ts), the same the browser sets. */
+export const nameWidth = (s: string, px: number) => measure(s, px, 600);
+const SHORT: Record<string, string> = withPieces<string>({ PV_TRUNK: 'PV', PVH_R: 'RPV', PVH_L: 'LPV', SV_CONF: 'SV', SV_MID: 'SV', V_SPL: 'SV', SMV_CONF: 'SMV',
+  RHV_IVC: 'RHV', MHV_IVC: 'MHV', LHV_IVC: 'LHV', IVCS_RA: 'IVC', IVCI: 'IVC', IVCS: 'IVC', LGV_CONF: 'LGV' });
+/** The vessel's short name, for a picture too small to hold the full one: the app's own (PV, SMV, LGV, RHV...), else the capitals of the words of its name (Common hepatic artery: CHA). */
+export function lumenShort(id: string, name?: string | null): string {
+  const given = typeof name === 'string' && name.trim() ? name.trim() : null;
+  if (!given && SHORT[id]) return SHORT[id]!;
+  const words = (given || lumenLabel(id)).replace(/\([^)]*\)/g, ' ').split(/[\s/-]+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|the|and|to)$/i.test(w));
+  return words.length > 1 ? words.map((w) => w[0]!.toUpperCase()).join('') : (words[0] ?? lumenLabel(id));
+}
+/** The vessel's name inside the circle: it never crosses the wall's edge, on the vessel's card and on a slide's instrument alike (Mohammad, 8 Dec: "I still would like the name
+ *  of the blood vessel inside the vessel; and doesn't bleed, use short name if needed"). The full name on one line, then on two (broken at spaces and after a hyphen), then the
+ *  short name; only when none fits is the size a pixel smaller, down to 9 px, and the same tries run again. Each line lies inside the circle's chord at its own height (the
+ *  wall's outer radius less a 2-unit margin, widths from the real font) and the block above the occluded % (`numTop`, in units). The choice never depends on the clot: the name
+ *  rests at `rest` (its place under a full clot) and eases from the centre to it (lumenNameY). `u`: px per unit. */
+export function nameLayout(label: string, short: string, u: number, px: number, numTop: number): { lines: string[]; px: number; rest: number; dy: number[]; short: boolean } {
   const words = label.split(/\s+|(?<=-)/).filter(Boolean), R = LUMEN_R - 2;
   const join = (ws: string[]) => ws.reduce((a, w) => (a && !a.endsWith('-') ? `${a} ${w}` : a + w), '');
-  const breaks = (n: number): string[][] => {   // the splits of the words into n lines, every way
-    if (n === 1) return [[join(words)]];
-    const out: string[][] = [];
-    const go = (from: number, left: number, acc: string[]) => {
-      if (left === 1) { out.push([...acc, join(words.slice(from))]); return; }
-      for (let i = from + 1; i <= words.length - left + 1; i++) go(i, left - 1, [...acc, join(words.slice(from, i))]);
-    };
-    go(0, n, []);
-    return out;
-  };
+  const twoLines = (): string[][] => { const out: string[][] = []; for (let i = 1; i < words.length; i++) out.push([join(words.slice(0, i)), join(words.slice(i))]); return out; };
   const place = (lines: string[], size: number) => {
     const lh = (size * 1.15) / u, h = lines.length * lh;
-    const rest = Math.min(LUMEN_NAME_Y, numTop - h / 2);
-    const dy = lines.map((_, i) => (i - (lines.length - 1) / 2) * lh);
-    return { rest, dy, h, lh };
+    return { rest: Math.min(LUMEN_NAME_Y, numTop - h / 2), dy: lines.map((_, i) => (i - (lines.length - 1) / 2) * lh) };
   };
   const fits = (lines: string[], size: number): boolean => {
     const { rest, dy } = place(lines, size);
@@ -176,12 +176,10 @@ export function nameLayout(label: string, u: number, px: number, numTop: number)
     }));
   };
   for (let size = px; size >= 9; size--) {
-    for (let n = 1; n <= Math.min(4, Math.max(1, words.length)); n++) {
-      for (const lines of breaks(n)) if (fits(lines, size)) { const p = place(lines, size); return { lines, px: size, rest: p.rest, dy: p.dy }; }
-    }
+    const tries: [string[], boolean][] = [[[label], false], ...twoLines().map((l): [string[], boolean] => [l, false]), [[short], true]];
+    for (const [lines, isShort] of tries) if (fits(lines, size)) return { lines, px: size, ...place(lines, size), short: isShort };
   }
-  const p = place([label], 9);
-  return { lines: [label], px: 9, rest: p.rest, dy: p.dy };
+  return { lines: [short], px: 9, ...place([short], 9), short: true };
 }
 export const lumenNumOpacity = (occlusion: number) => smooth(0.5, 1, Math.max(0, occlusion) / 0.06);
 /** The name's and "occluded"'s size in units of the 100-unit picture, for u px per unit: 12 px on screen, held between 9 and 12 units. */
