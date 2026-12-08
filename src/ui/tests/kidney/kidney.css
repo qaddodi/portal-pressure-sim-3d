@@ -61,7 +61,7 @@
 .kd-na-fill[data-p="own"] { background: color-mix(in srgb, var(--caution) 55%, var(--ascites)); }
 .kd-na-fill[data-p="diu"] { background: color-mix(in srgb, var(--ascites) 70%, var(--surface)); }
 .kd-na-at { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.kd-na-cut { border-left: 1.5px solid var(--surface); opacity: 0; }
+.kd-na-cut { border-left: 1.5px solid var(--surface); opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-na-cut[data-on] { opacity: 1; }
 .kd-na-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.4px solid var(--text-2); pointer-events: none; }
 .kd-na-in { display: grid; align-items: center; padding-left: var(--sp-2); }
@@ -70,14 +70,14 @@
 .kd-na-in-two { display: flex; flex-direction: column; font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text); }
 .kd-na-in b { font: 600 var(--kd-lab)/1.2 var(--ui); color: var(--text); }
 .kd-na-in-num { padding-left: var(--sp-1); }
-.kd-na-in[data-p="own"] .kd-na-in-two, .kd-na-in[data-p="own"] b { color: var(--light-ink); }
 .kd-na-in[data-p="kept"] .kd-na-in-two, .kd-na-in[data-p="kept"] b { color: var(--caution-ink); }
 .kd-na-names { position: relative; height: 18px; }
-.kd-na-name { padding-top: var(--sp-1); font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; opacity: 0; }
+.kd-na-name { padding-top: var(--sp-1); font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; opacity: 0;
+  transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .kd-na-name[data-on] { opacity: 1; }
 .kd-na-brace { position: relative; height: 10px; }
 .kd-na-tick::before { content: ""; position: absolute; left: 0; top: 3px; width: 1.2px; height: 6px; background: var(--text-3); }
-.kd-na-span { position: absolute; left: 0; right: 0; top: 9px; height: 1.2px; background: var(--text-3); transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
+.kd-na-span { position: absolute; left: 0; width: 100%; top: 9px; height: 1.2px; background: var(--text-3); transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
 .kd-na-foot { position: relative; display: flex; justify-content: flex-end; height: 20px; margin-top: var(--sp-1); align-items: center; font: 500 var(--kd-cap)/1 var(--ui); white-space: nowrap; }
 .kd-na-urine { display: flex; align-items: center; color: var(--text-2); }
 .kd-na-urine b, .kd-na-end b { margin-left: var(--sp-1); font-weight: 600; color: var(--text); }
