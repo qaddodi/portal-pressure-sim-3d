@@ -8,7 +8,7 @@ import { measure } from '../measure.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { samplerFor } from '../../../scene/lenses/model.ts';
 import { stationLink } from '../link.ts';
-import { braceD, braceLine, namesLayout, profileOf, stripLayout, STATIONS, ZONE_LOOK, BRACE_NAME, type Fp } from './model.ts';
+import { braceD, braceLine, namesLayout, profileOf, stripHeight, stripLayout, STATIONS, ZONE_LOOK, BRACE_NAME, type Fp } from './model.ts';
 
 /** The strips' type: the card's label size on a case's own strip, its cap size over the six; 12 px at least (2D fittedType). */
 const typeOf = (c: ChartCtx) => Math.max(12, c.type.sm);
@@ -19,6 +19,10 @@ const withAlpha = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], c[3] * a];
 export const pressureRgba = (c: ChartCtx, p: number): Rgba => { const [r, g, b] = samplerFor(c.look, 'pressure').at(p, [0, 0, 0]); return [r, g, b, 1]; };
 
 /** One case's pressures on one line at c.w px: the readings joined by the line, the red blocks where the pressure falls, the zones' tints. null where the fingerprint has no profile. */
+/** The place a case's strip will fill: an empty frame as tall as the drawn one (model.ts stripHeight), so the card holds its final size while the numbers come. */
+export function stripHoldFrame(c: ChartCtx): Frame {
+  return { w: Math.max(120, Math.round(c.w)), h: stripHeight(typeOf(c)), shapes: [], label: '' };
+}
 export function stripFrame(fp: Fp | null | undefined, healthy: Fp | null | undefined, c: ChartCtx): Frame | null {
   if (!fp) return null;
   const w = Math.max(120, Math.round(c.w)), f = typeOf(c), H = { host: 'pstrip', lab: f };

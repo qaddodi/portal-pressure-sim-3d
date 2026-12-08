@@ -37,13 +37,16 @@ export const SPOKEN: Record<string, string> = P.SPOKEN;
 /** The stations' x: slot px apart, each centred in its slot (a strip leaves 10 px at the right). */
 export const slotOf = (w: number) => { const slot = (w - 10) / STATIONS.length; return { slot, x: (i: number) => slot * (i + 0.5) }; };
 
+/** A case's strip is this tall at type f px: the one source for the drawn strip and for the place held for it before its numbers are in. */
+export const stripHeight = (f: number): number => Math.ceil(1.9 * f);
+
 export interface StripLayout { w: number; h: number; cy: number; slot: number; x(i: number): number; labels: string[]; segs: [number, number][]; blocks: [number, number][]; zones: [number, number][]; label: string }
 /** One case on one line at w px and type f px (2D drawStrip): the readings, the line between them (it stops NUM_PAD px short of each), the red blocks and the zones' tints. */
 export function stripLayout(w: number, f: number, fp: Fp, healthy: Fp | null, tw: TextWidth): StripLayout | null {
   const p = profileOf(fp);
   if (!p) return null;
   const hl = profileOf(healthy), n = p.v.length - 1, { slot, x } = slotOf(w);
-  const h = Math.ceil(1.9 * f), cy = h / 2, labels = stationTexts(p), hw = labels.map((t) => tw(t, 700) / 2);
+  const h = stripHeight(f), cy = h / 2, labels = stationTexts(p), hw = labels.map((t) => tw(t, 700) / 2);
   const segs = p.v.slice(0, n).map((_, i) => [x(i) + hw[i]! + NUM_PAD, x(i + 1) - hw[i + 1]! - NUM_PAD] as [number, number]);
   const blocks = blocksOf(p, hl).map((i) => blockSpan(x(i), slot, tw));
   const zones = zoneSpans().map(([a, b]) => [x(a) - slot / 2 + 0.5, slot * (b - a + 1) - 1] as [number, number]);
@@ -82,7 +85,7 @@ export function braceLine(d: string, flipAt?: number): number[] {
 /** A row of the slide's `of`: a slide of the deck by id (or { id, name }), or a patient no slide shows ({ preset, params, relax, name }); `at` shows another patient under the slide's name. */
 export type OfRow = string | { id?: string; name?: string; short?: string; kicker?: string; title?: string; site?: string; preset?: string; params?: unknown; relax?: number; presetDays?: number; at?: { preset?: string; params?: unknown; relax?: number } };
 export interface LadderRow { id: string | null; name: string; kicker: string; title: string; site: string | null; f: Fp }
-interface SlideLike { id: string; kicker?: string; title?: string; site?: string; [k: string]: unknown }
+interface SlideLike { id: string; kicker?: string; title?: string; site?: string | null; [k: string]: unknown }
 
 /** The extra patient a row asks for (a row of its own, or a row's `at`): the step the engine runs from a fresh model, or null for a plain slide row. */
 export function extraStep(o: OfRow): { preset?: string; params?: unknown; relax?: number; presetDays?: number } | null {
@@ -103,6 +106,15 @@ export function rowsOf(of: readonly OfRow[], slides: readonly SlideLike[], fps: 
     out.push({ id, name: x.name || title, kicker: x.kicker ?? sl?.kicker ?? '', title, site: x.site ?? sl?.site ?? null, f });
   }
   return out;
+}
+/** The rows a slide's `of` will show before their numbers are in: the same names and heads, a row for a row,
+ *  so a card can land at its final size and the numbers fill in. Rows with no numbers (`f` empty) are held, not drawn. */
+export function holdRows(of: readonly OfRow[], slides: readonly SlideLike[]): LadderRow[] {
+  return of.map((o) => {
+    const id = typeof o === 'string' ? o : o.id ?? null, x = typeof o === 'object' ? o : {}, sl = id ? slides.find((s) => s.id === id) ?? null : null;
+    const title = x.title ?? sl?.title ?? '';
+    return { id, name: x.name || title, kicker: x.kicker ?? sl?.kicker ?? '', title, site: x.site ?? sl?.site ?? null, f: {} as Fp };
+  });
 }
 /** The heading over a row's name (2D table-marks.js headOf: a site's "Intrahepatic · " is left off, its colour says it). */
 export const headOf = (r: { kicker?: string }) => (r.kicker || '').replace('Intrahepatic · ', '');

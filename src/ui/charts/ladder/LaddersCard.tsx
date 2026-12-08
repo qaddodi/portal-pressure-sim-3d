@@ -8,8 +8,8 @@ import { ProfileCard } from '../profile/ProfileCard.tsx';
 import { ensureStates } from '../../../decks/hp/calc.ts';
 import { fitLadderChart, readLadderFit, writeLadderFit } from './cell-fit.ts';
 import { bakedLadders, ladderData, type LadderData } from './data.ts';
-import { namesFrame, stripFrame } from './frame.ts';
-import { causeFit, headOf, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
+import { namesFrame, stripFrame, stripHoldFrame } from './frame.ts';
+import { causeFit, headOf, holdRows, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { useUi } from '../../ui-store.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { NOT_MEASURABLE } from '../../../engine/hv-flag.ts';
@@ -24,6 +24,11 @@ const engineRun: RunSteps = (steps) => engine().sequence(steps).then((r) => r.ma
 function LadderStrip({ fp, healthy, id }: { fp: Fp; healthy: Fp | null; id: string }) {
   const key = JSON.stringify([id, fp.hvpg, fp.ppg, fp.pv, fp.ra, fp.ivc]);
   return <div className="pz-pstrip"><Chart tag="chart:ladder-strip" deps={[key, healthy?.ra]} label={stripLabel(fp)} build={(c) => stripFrame(fp, healthy, c) ?? { w: c.w, h: 0, shapes: [], label: '' }} /></div>;
+}
+
+/** The place a case's strip will fill while its numbers come: as tall as the strip, nothing in it. */
+function LadderStripHold() {
+  return <div className="pz-pstrip hold"><Chart tag="chart:ladder-strip-hold" deps={[]} label="" build={(c) => stripHoldFrame(c)} /></div>;
 }
 
 /** The stations named once over the six lines. */
@@ -45,9 +50,11 @@ function askHead(j: HeadJob) {
   });
   headsAsked.add(j);
 }
-function CellHead({ r }: { r: LadderRow }) {
+// (The two pills a row will carry, as wide as theirs: held while the numbers come, so the cause steps down or goes under the site the same way.)
+const HOLD_PILLS = [{ k: 'hvpg', name: 'HVPG', v: '00', rate: 'none' }, { k: 'ppg', name: 'PPG', v: '00', rate: 'none' }] as ReturnType<typeof pillReadings>;
+function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
   const k = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), tag = useRef<HTMLDivElement>(null), pills = useRef<HTMLDivElement>(null);
-  const pl = useMemo(() => pillReadings(r.f), [r.f]);
+  const pl = useMemo(() => (hold ? HOLD_PILLS : pillReadings(r.f)), [r.f, hold]);
   useLayoutEffect(() => {
     const row = k.current, tt = t.current, tg = tag.current;
     if (!row || !tt || !tg) return;
@@ -173,16 +180,20 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
   // it was measured as its header and the stations line, locked at that height, and the rows that came after were clipped by
   // its foot (Mohammad, 8 Dec, iPhone, Sites 11). `data-pending-tool` is the card layer's own "my body has not arrived" mark
   // (card-want.ts OPEN_CHARTS): the card waits and lands at its final size; the rows tell it when they are in (`pz-chart-built`).
-  const ready = !!data;
-  useLayoutEffect(() => { if (ready) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [ready]);
+  // On a phone the rows' names stand at once and the numbers fill in (the strip forms are held at their height), so the card lands at its final size.
+  // The wide form's charts have no height before they draw, so there the card waits (`data-pending-tool`) for its rows.
+  const held = !data && !paper && strip === true;
+  const rows = data?.rows ?? (held ? holdRows(slide.of ?? [], deck.slides) : []);
+  const pending = strip === null ? !paper : !data && !held;
+  useLayoutEffect(() => { if (!pending) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [pending]);
   return (
-    <div ref={grid} className="pz-grid" data-pending-tool={ready ? undefined : ''}>
+    <div ref={grid} className="pz-grid" data-pending-tool={pending ? '' : undefined}>
       {forms.names ? <div className="pz-grid-head" aria-hidden="true"><LadderNames /></div> : null}
-      {(data?.rows ?? []).map((r, i) => (
-        <div className="pz-cell" key={`${r.id ?? r.name}-${i}`}>
-          <CellHead r={r} />
-          {forms.cell ? <LadderChart r={r} healthy={data!.healthy} chart={chart} /> : null}
-          {forms.strip ? <LadderStrip fp={r.f} healthy={data!.healthy} id={`${r.id ?? r.name}`} /> : null}
+      {rows.map((r, i) => (
+        <div className="pz-cell" key={`${r.id ?? r.name}-${i}`} data-hold={data ? undefined : ''}>
+          <CellHead r={r} hold={!data} />
+          {forms.cell && data ? <LadderChart r={r} healthy={data.healthy} chart={chart} /> : null}
+          {forms.strip ? (data ? <LadderStrip fp={r.f} healthy={data.healthy} id={`${r.id ?? r.name}`} /> : <LadderStripHold />) : null}
         </div>
       ))}
     </div>
