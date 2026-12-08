@@ -129,3 +129,38 @@ test('turned on in free play, the layer is not hidden behind the lobule\'s cells
   }
   assert.ok(wedge.some((m) => m.visible && (m.material as { opacity: number }).opacity > 0.9), 'and it is drawn: the wash is at full strength');
 });
+
+// ---- the second cause (8 Dec, "still nothing"): every triangle was wound away from the camera, and a back face is culled ----
+/** Counts the triangles of a geometry that face +z (the camera's side of the plate, as the halo's ribbon does) and those that face away. */
+function facing(m: Mesh): { toward: number; away: number } {
+  const P = m.geometry.getAttribute('position'), I = m.geometry.getIndex()!;
+  let toward = 0, away = 0;
+  for (let i = 0; i < I.count; i += 3) {
+    const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2);
+    const cross = (P.getX(b) - P.getX(a)) * (P.getY(c) - P.getY(a)) - (P.getY(b) - P.getY(a)) * (P.getX(c) - P.getX(a));
+    if (cross > 0) toward++; else away++;
+  }
+  return { toward, away };
+}
+
+test('every triangle of every wedge mesh faces the camera (+z), in each look, and a mesh is drawn only when the switch is on', () => {
+  for (const look of ['light', 'dark'] as const) {
+    const shared = createShared(), flat = new LobuleView(shared);
+    flat.applyLook(look); flat.setVisible(true);
+    const meshes = (): Mesh[] => { const out: Mesh[] = []; flat.group.traverse((o: Object3D) => { if (o.name.startsWith('lobule/wedge-')) out.push(o as Mesh); }); return out; };
+    let t = 0; for (let i = 0; i < 40; i++) flat.update(t += 16);
+    assert.ok(meshes().every((m) => !m.visible), `${look}: nothing is drawn while the switch is off`);
+    flat.setLayers({ wedge: true });
+    for (let i = 0; i < 80; i++) flat.update(t += 16);
+    const on = meshes(), shown = (): string => on.filter((m) => m.visible).map((m) => m.name.slice(13)).sort().join();
+    assert.equal(on.length, 4);
+    assert.equal(shown(), 'home,wash', `${look}: an open lobule draws the neighbours' wash and its own tint`);
+    flat.setModel(model({ septU: 1 }));
+    for (let i = 0; i < 400; i++) flat.update(t += 16);
+    assert.equal(shown(), 'bands,home,links', `${look}: a sealed one draws the bands and the links in its tint, the wash gone`);
+    for (const m of on) {
+      const f = facing(m);
+      assert.ok(f.toward > 0 && f.away === 0, `${look}: ${m.name} has ${f.away} triangles facing away (${f.toward} toward the camera)`);
+    }
+  }
+});

@@ -33,6 +33,15 @@ const put = (b: Buf, x: number, y: number, z: number, c: readonly number[]): num
   return b.pos.length / 3 - 1;
 };
 
+/**
+ * One triangle, wound to face the camera (+z), whatever order it is given. lobuleToScene flips y, so a fan wound counter-clockwise in the lobule's plane
+ * faces away from the camera and is never drawn (a back face is culled): the layer drew nothing, 8 Dec.
+ */
+const tri = (b: Buf, i: number, j: number, k: number): void => {
+  const P = b.pos, cross = (P[j * 3]! - P[i * 3]!) * (P[k * 3 + 1]! - P[i * 3 + 1]!) - (P[j * 3 + 1]! - P[i * 3 + 1]!) * (P[k * 3]! - P[i * 3]!);
+  if (cross >= 0) b.idx.push(i, j, k); else b.idx.push(i, k, j);
+};
+
 /** The six neighbours' centres (lobule radii): across each of the home hexagon's edges, twice the edge's midpoint. */
 export function neighbourCentres(net: Pick<LobuleNet, 'corners'>): P2[] {
   const C = net.corners;
@@ -43,7 +52,7 @@ export function neighbourCentres(net: Pick<LobuleNet, 'corners'>): P2[] {
 function fan(b: Buf, c: P2, corners: readonly P2[], alphaAt: (k: number, p: P2) => number, rgb: readonly number[], z: number): void {
   const o = put(b, c[0], c[1], z, [rgb[0]!, rgb[1]!, rgb[2]!, 0]);
   const ids = corners.map((p, k) => put(b, c[0] + p[0], c[1] + p[1], z, [rgb[0]!, rgb[1]!, rgb[2]!, alphaAt(k, p)]));
-  for (let k = 0; k < ids.length; k++) b.idx.push(o, ids[k]!, ids[(k + 1) % ids.length]!);
+  for (let k = 0; k < ids.length; k++) tri(b, o, ids[k]!, ids[(k + 1) % ids.length]!);
 }
 
 /** Amber thinning into each neighbour from the edge it shares with the home lobule (its two nearest corners at EDGE_A, the next two at NEXT_A, the far two and its centre at nothing). */
@@ -61,7 +70,7 @@ export function homeTint(net: Pick<LobuleNet, 'corners'>, rgb: readonly number[]
   const b = buf();
   const o = put(b, 0, 0, zAt(1), [rgb[0]!, rgb[1]!, rgb[2]!, HOME_A]);
   const ids = net.corners.map((p) => put(b, p[0], p[1], zAt(1), [rgb[0]!, rgb[1]!, rgb[2]!, HOME_A]));
-  for (let k = 0; k < ids.length; k++) b.idx.push(o, ids[k]!, ids[(k + 1) % ids.length]!);
+  for (let k = 0; k < ids.length; k++) tri(b, o, ids[k]!, ids[(k + 1) % ids.length]!);
   return b;
 }
 
@@ -75,7 +84,7 @@ export function septumBands(net: Pick<LobuleNet, 'corners'>, tones: { y: readonl
     const outer = (apothem + h) / apothem, inner = (apothem - h) / apothem, rgb = cols[layer]!.map((v) => v / 255), z = zAt(2 + layer);
     const o = C.map((p) => put(b, c[0] + p[0] * outer, c[1] + p[1] * outer, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1]));
     const i = C.map((p) => put(b, c[0] + p[0] * inner, c[1] + p[1] * inner, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1]));
-    for (let k = 0; k < C.length; k++) { const n = (k + 1) % C.length; b.idx.push(o[k]!, o[n]!, i[k]!, o[n]!, i[n]!, i[k]!); }
+    for (let k = 0; k < C.length; k++) { const n = (k + 1) % C.length; { tri(b, o[k]!, o[n]!, i[k]!); tri(b, o[n]!, i[n]!, i[k]!); } }
   });
   return b;
 }
@@ -94,7 +103,7 @@ export function nodulLinks(net: Pick<LobuleNet, 'corners'>, rgb: readonly number
         const dx = (q[0] - prev[0]) / (seg || 1), dy = (q[1] - prev[1]) / (seg || 1), h = DASH_W / 2, z = zAt(6);
         const v = [put(b, prev[0] - dy * h, prev[1] + dx * h, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1]), put(b, prev[0] + dy * h, prev[1] - dx * h, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1]),
           put(b, q[0] - dy * h, q[1] + dx * h, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1]), put(b, q[0] + dy * h, q[1] - dx * h, z, [rgb[0]!, rgb[1]!, rgb[2]!, 1])];
-        b.idx.push(v[0]!, v[1]!, v[2]!, v[1]!, v[3]!, v[2]!);
+        { tri(b, v[0]!, v[1]!, v[2]!); tri(b, v[1]!, v[3]!, v[2]!); }
       }
       run += seg; prev = q;
     }
