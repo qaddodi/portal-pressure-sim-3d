@@ -180,9 +180,11 @@ test('no stent or shunt course touches another drawn vessel except at its own tw
   const bad: string[] = [];
   for (const id of ['TIPS', 'DIPS', 'S_PC', 'S_MC', 'S_DSR', 'REX']) {
     const s = centrelineOf(id); if (!s) continue;
-    const [n0, n1] = nodeOf(id), floor = id === 'TIPS' || id === 'DIPS' ? 0.005 : 0;
+    const [n0, n1] = nodeOf(id);
     for (const v of NETWORK) {
       if (v.id === id || v.kind === 'liver') continue;
+      // (the TIPS drains at the right hepatic vein's junction with the cava, 8 Dec 2026: its end may stand against the cava's wall at the ostium, never inside the lumen, so against the cava the bar is wall to wall above 0)
+      const floor = (id === 'TIPS' || id === 'DIPS') && !(id === 'TIPS' && WHOLE_PIECES.ivc!.includes(v.id)) ? 0.005 : 0;
       const o = centrelineOf(v.id); if (!o) continue;
       // (a vessel that meets it at one of its nodes, or a branch hung on one: only away from that end, three of the two radii out, where the shunt is still entering it)
       // (or one whose end is DRAWN at the shunt's end: the short gastric veins leave the splenic vein at SVD, beside the distal splenorenal shunt, where the placement draws them, though the engine joins them at SV)

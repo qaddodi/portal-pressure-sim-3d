@@ -531,6 +531,12 @@ function buildPlaced(): void {
     for (const b of Object.values(PLACED_BRANCHES)) if (b.whole === w) { const l = lengthOf(COURSE[b.through]!); if (b.out) post = l; else pre = l; }
     return { pre, post };
   };
+  /** Arc length at which a hepatic vein's course crosses the cava's wall (the last place its centre is outside the cava's lumen); the course's length when it never enters. */
+  const wallArcOf = (C: readonly V3[]): number => {
+    const H = ownCourse(HV_OSTIA.host), R = rOf(HV_OSTIA.host), s = arc(C);
+    let k = C.length - 1; while (k > 0 && nearestOn(H, C[k]!).d < R) k--;
+    return s[k]!;
+  };
   /** The whole's real cuts (arc length), one per node between its hosts: the host edges' own ends, where the drawing cuts the vessel. */
   const REAL_S = new Map<string, number[]>();
   /** The point of course `D` at arc length `s`. */
@@ -577,7 +583,9 @@ function buildPlaced(): void {
       hosts.forEach((host, hi) => {
         const chain = chains[hi];
         if (!chain) return;
-        const x0 = hi === 0 ? -ext.pre : real[hi - 1]! * L, x1 = hi === hosts.length - 1 ? L + ext.post : real[hi]! * L;
+        // (A hepatic vein's drawn course runs on to the cava's axis, so its last stretch is inside the cava's lumen; the engine's vein ends where it meets the cava, so the table's
+        //  share counts to the cava's WALL (8 Dec 2026, TIPS at 0.95 of the right hepatic vein: counted to the axis it lay inside the lumen). Nothing else is joined past it.)
+        const x0 = hi === 0 ? -ext.pre : real[hi - 1]! * L, x1 = hi === hosts.length - 1 ? (HEPATIC_WHOLES.has(w) ? Math.min(L, wallArcOf(C)) : L + ext.post) : real[hi]! * L;
         chain.nodes.forEach((node, i) => {
           const s = x0 + chain.at[i]! * (x1 - x0);
           if (s < 1e-6 || s > L - 1e-6) throw new Error(`junction ${node} (${host} at ${chain.at[i]}) falls on the draw-only branch past ${w}'s real course: it needs a cut there`);
