@@ -7,7 +7,7 @@ import type { RunSteps } from '../../../decks/rw/numbers.ts';
 import { ProfileCard } from '../profile/ProfileCard.tsx';
 import { ensureStates } from '../../../decks/hp/calc.ts';
 import { fitLadderChart, readLadderFit, writeLadderFit } from './cell-fit.ts';
-import { bakedLadders, ladderData, type LadderData } from './data.ts';
+import { bakedLadders, ladderData, onLaddersBaked, type LadderData } from './data.ts';
 import { namesFrame, stripFrame, stripHoldFrame } from './frame.ts';
 import { causeFit, headOf, holdRows, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
 import { useUi } from '../../ui-store.ts';
@@ -50,8 +50,8 @@ function askHead(j: HeadJob) {
   });
   headsAsked.add(j);
 }
-// (The two pills a row will carry, as wide as theirs: held while the numbers come, so the cause steps down or goes under the site the same way.)
-const HOLD_PILLS = [{ k: 'hvpg', name: 'HVPG', v: '00', rate: 'none' }, { k: 'ppg', name: 'PPG', v: '00', rate: 'none' }] as ReturnType<typeof pillReadings>;
+// (The two pills a row will carry, as wide as the widest a reading prints (one decimal): held while the numbers come, so the cause steps down or goes under the site the same way.)
+const HOLD_PILLS = [{ k: 'hvpg', name: 'HVPG', v: '00.0', rate: 'none' }, { k: 'ppg', name: 'PPG', v: '00.0', rate: 'none' }] as ReturnType<typeof pillReadings>;
 function CellHead({ r, hold = false }: { r: LadderRow; hold?: boolean }) {
   const k = useRef<HTMLDivElement>(null), t = useRef<HTMLDivElement>(null), tag = useRef<HTMLDivElement>(null), pills = useRef<HTMLDivElement>(null);
   const pl = useMemo(() => (hold ? HOLD_PILLS : pillReadings(r.f)), [r.f, hold]);
@@ -155,7 +155,10 @@ function LadderChart({ r, healthy, chart }: { r: LadderRow; healthy: Fp | null; 
  *  slide: the slide with its `of` rows; deck: the deck it is in (a row names a slide of it); data: the rows when the caller has them (a specimen, a test); run: how to ask the model. */
 export function LaddersCard({ slide, deck, data: given, run = engineRun, chart = inCell }: { slide: { id: string; of?: readonly OfRow[] }; deck: CopiedDeck; data?: LadderData | null; run?: RunSteps; chart?: (row: LadderRow, healthy: Fp | null, lad: number, h?: number) => ReactNode }) {
   const [got, setGot] = useState<LadderData | null>(null);
-  const baked = useMemo(() => bakedLadders(slide, deck), [slide, deck]);   // (worked out at build time: the first drawing has it)
+  // (a file that came after this card was drawn is read again: it holds the rows, and the live run it was waiting on is let go)
+  const [fileIn, setFileIn] = useState(0);
+  useEffect(() => onLaddersBaked(deck, () => setFileIn((n) => n + 1)), [deck]);
+  const baked = useMemo(() => bakedLadders(slide, deck), [slide, deck, fileIn]);   // (worked out at build time: the first drawing has it)
   useEffect(() => {
     if (given !== undefined || baked) return;
     let live = true;

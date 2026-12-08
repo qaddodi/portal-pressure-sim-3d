@@ -34,3 +34,23 @@ test('the ladders grid is waited for by the card until its form and rows are kno
     assert.match(OPEN_CHARTS, /\[data-pending-tool\]/, 'and the card layer counts that mark as an open part');
   } finally { await vite.close(); }
 });
+
+// Root cause of the late rows (8 Dec, iPhone): the card read the baked file once, when it mounted (`bakedLadders` in a memo). A file that came after (store.ts layIn, which the talk's states already adopt, calc.ts) was
+// never read again, so the card stayed on the live path: the deck's states and the engine worker's run for the rows no slide shows, seconds on a phone, while the six rows sat in the file in hand.
+test('a baked file laid in after the card mounted gives the card its rows, for its own deck only', async () => {
+  const { forgetBaked, layIn, trustBaked } = await import('../src/ui/charts/baked/store.ts');
+  const { BAKE_VERSION, deckSig, engineKey } = await import('../src/ui/charts/baked/key.ts');
+  const { bakedLadders, onLaddersBaked } = await import('../src/ui/charts/ladder/data.ts');
+  forgetBaked();
+  process.env.PPS_NO_BAKED = '1';
+  const deck = { id: 'sites-x', slides: [{ id: 'a' }] };
+  assert.equal(trustBaked(deck), false);
+  assert.equal(bakedLadders({ id: 'a' }, deck), null, 'at mount: no file, no rows');
+  let heard = 0;
+  const off = onLaddersBaked(deck, () => heard++), offOther = onLaddersBaked({ id: 'other' }, () => heard += 100);
+  const rows = { rows: [{ id: 'a', name: 'n', kicker: 'k', title: 't', site: null, f: {} }], healthy: null };
+  layIn('sites-x', { v: BAKE_VERSION, key: engineKey(), sig: deckSig(deck), states: [], curves: {}, cohort: {}, ladders: { a: rows }, tables: {}, waves: {}, healthy: null, patients: {} } as never);
+  assert.equal(heard, 1, 'the card of this deck is told, another deck\'s is not');
+  assert.deepEqual(bakedLadders({ id: 'a' }, deck), rows, 'and the rows are in the file in hand');
+  off(); offOther();
+});
