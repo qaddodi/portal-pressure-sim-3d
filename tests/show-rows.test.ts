@@ -23,7 +23,7 @@ test('the table names every view, and every row it lists has words in the string
 test('Circuit and Anatomy hold the collateral routes, the Lobule its layers and stain, the Sinusoid nothing', () => {
   assert.deepEqual(VIEW_ROWS.circuit, ['collaterals']);
   assert.deepEqual(VIEW_ROWS.anatomic, ['collaterals']);
-  assert.deepEqual(VIEW_ROWS.lobule, ['zones', 'lymph', 'bile', 'neighbours', 'unit', 'stain']);
+  assert.deepEqual(VIEW_ROWS.lobule, ['zones', 'lymph', 'bile', 'unit', 'stain']);
   assert.deepEqual(VIEW_ROWS.sinusoid, []);
 });
 
@@ -53,13 +53,13 @@ test('the stain has one home on a screen: the pill where it stands, the Show men
       else assert.ok(!inShow && !onPill, `${view} at ${h} px: a view with no stain shows none`);
     }
   }
-  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H), ['zones', 'lymph', 'bile', 'neighbours', 'unit'], 'the pill is up: Show holds five switches and the way the lobule is drawn');
-  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H - 1), ['zones', 'lymph', 'bile', 'neighbours', 'unit', 'stain'], 'a phone on its side has no pill: Show keeps the stain');
+  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H), ['zones', 'lymph', 'bile', 'unit'], 'the pill is up: Show holds three switches and the way the lobule is drawn');
+  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H - 1), ['zones', 'lymph', 'bile', 'unit', 'stain'], 'a phone on its side has no pill: Show keeps the stain');
 });
 
 test('the right-click Figure row says what Show holds on this screen', () => {
-  assert.equal(showWords(showRows('lobule', 844)), 'Zones, Lymph, Bile, Neighbours, Units');
-  assert.equal(showWords(showRows('lobule', 390)), 'Zones, Lymph, Bile, Neighbours, Units, Stain');
+  assert.equal(showWords(showRows('lobule', 844)), 'Zones, Lymph, Bile, Units');
+  assert.equal(showWords(showRows('lobule', 390)), 'Zones, Lymph, Bile, Units, Stain');
   assert.equal(showWords(showRows('anatomic', 844)), 'Collateral routes');
 });
 

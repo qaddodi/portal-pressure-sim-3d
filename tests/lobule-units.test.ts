@@ -7,7 +7,7 @@ import { FOV } from '../src/scene/camera/shots.ts';
 import { effectiveDistance } from '../src/scene/camera/room.ts';
 import { LOBULE_SCALE, lobuleWorld } from '../src/scene/lobule/frames.ts';
 import { LOBULE_R, LOBULE_CAMS, lobuleShot, unitCam, UNIT_AIR } from '../src/scene/lobule/shots.ts';
-import { UNIT_IDS, UNIT_WORDS, hexAbout, inside, latticeAt, touchedLobules, unitShape, acinusDepth, type UnitId } from '../src/scene/lobule/geometry.ts';
+import { UNIT_IDS, UNIT_WORDS, hexAbout, inside, latticeAt, unitShape, acinusDepth, type UnitId } from '../src/scene/lobule/geometry.ts';
 import { buildLobuleCaptions } from '../src/scene/lobule/captions.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { UnitInk, UNIT_FS, UNIT_VS } from '../src/scene/lobule/mark.ts';
@@ -48,10 +48,6 @@ test('each unit is built on the lattice: the portal lobule is the three central 
   // the acinus's zones: 1 along the tracts' axis, 3 at the veins
   const z = acinus.zones!;
   assert.ok(acinusDepth(z, acinus.centre) < 0.01 && acinusDepth(z, acinus.veins[0]!) > 0.99 && acinusDepth(z, acinus.veins[1]!) > 0.99);
-  // the units lie on the lobules the figure draws: the acinus reaches one neighbour, the portal lobule two, the Classic none
-  assert.equal(touchedLobules(classic.poly).length, 0);
-  assert.deepEqual(touchedLobules(acinus.poly).map((c) => c.map((v) => +v.toFixed(3))), [[0, +S3.toFixed(3)]]);
-  assert.equal(touchedLobules(portal.poly).length, 2);
   assert.ok(inside(acinus.poly, acinus.centre) && !inside(acinus.poly, [0.6, 0]));
 });
 

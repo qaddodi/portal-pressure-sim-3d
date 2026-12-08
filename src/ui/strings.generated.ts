@@ -511,12 +511,6 @@ export const UI = {
     "section": "On the lobule",
     "label": "Bile",
     "hint": "Where bile forms and drains"
-   },
-   {
-    "menu": "Show",
-    "section": "On the lobule",
-    "label": "Detailed neighbours",
-    "hint": "Every lobule drawn whole, softer with distance"
    }
   ],
   "stain": [

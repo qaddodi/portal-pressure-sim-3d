@@ -12,21 +12,13 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 - Show > Lobule drawn as: one pick, Classic | Portal | Acinus, with the picked unit's hint under it (option A).
 - The unit's outline in the labels' ink, a ring on each of its central veins; the acinus washed in the zone colours, zone 1 along the tracts' axis, zone 3 at the veins, blended as a gradient.
 - The unit's name and who drew it stand under it (Classic lobule, Kiernan 1833; Portal lobule, Mall 1906; Acinus, Rappaport 1954); its own central vein and portal tract are named.
-- The camera glides to centre the unit. The Classic button keeps the whole-lobule frame.
+- The camera glides to centre the unit. The Classic button keeps the whole-lobule frame. In free play a pick from Show glides it too, framed clear of the cards (his 8 Dec ask, "we should maybe recenter the camera/fit view?").
 - A change of unit crossfades the old outline into the new one; nothing pops.
 - Free play's Classic draws no outline (today's picture). A talk draws its own slide's unit and gives the viewer's pick back when it closes.
 
-- Sharp neighbours: in Portal, Acinus (and Voronoi) every neighbour the unit's outline touches crossfades from the blurred field to a copy of the real lobule (350 ms), the rest stay
-  blurred, and switching back eases them back. Classic keeps today's blur.
-- Show > Detailed neighbours (a switch beside Lobule drawn as, his 8 Dec ask): every lobule within three rings is a copy, blurred more the farther it lies from the lobule in focus
-  (mip levels, 0 next to it up to 3.2 at 4.6 radii); past about 4 radii the copies give way to the blurred field. It eases on and off.
-- How (src/scene/lobule/field.ts LobuleCopies): the lobule is drawn flat from above into two pictures (its body; its portal tracts alone), only when its picture changes or the zoom
-  moves a sixth, at most every 250 ms, never while it dissolves. One draw lays every copy. Each portal tract is laid whole by the one lobule that sees it as its corner 0 or 3, so a tract
-  is never three different wedges. Cost: the two pictures take the lobule's own draws once per change; at rest one extra full-screen draw with two texture reads a pixel.
-  Memory: two pictures of the lobule's screen size (iPhone 18 Pro about 1280 px a side, 17 MB with mips; capped at 2048 px, 45 MB, on a large Mac).
+- Every unit keeps today's blurred neighbours (see Rejected: the sharp copies and Detailed neighbours were removed).
 
 ## Built differently from the mock (said in the push report)
-- The copies carry no flow marks (the moving chevrons stay on the lobule in focus): a copy is a still picture, drawn again only when the lobule changes.
 - The name and who drew it are one line, "Acinus (Rappaport, 1954)", not two: the names' solver places one-line names. Where the room is short it is the bare name.
 
 ## Still to build (his "do it" covers them)
@@ -34,3 +26,6 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 
 ## Rejected
 - The Voronoi of the mocks, scaled copies of the regular lobule cut to each cell: "the voronoi isnt perfect".
+- Sharp copies of the real lobule for the neighbours a unit touches, and Show > Detailed neighbours (every lobule within three rings a copy, blurred with distance): built in
+  ffb25fa8e (fixed in 6a5af758d and 5b1336fef), removed on his word, 8 Dec 2026: "The detailed lobules is just too much, I think. Let's revert back to using these vague
+  lobules. It's fine." Every unit keeps the blurred neighbours. tests/detailed-neighbours-gone.test.ts fails if they come back.

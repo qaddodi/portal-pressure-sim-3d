@@ -388,28 +388,3 @@ export function inside(poly: readonly UnitP[], p: UnitP): boolean {
   }
   return true;
 }
-
-/** The lobules of the regular lattice the outline reaches into: each one whose hexagon the outline overlaps (a corner shared is not enough). The figure draws these as sharp copies of the
- *  lobule in focus; the rest stay blurred (Mohammad, 8 Dec 2026, "unblur them into a copy of the more detailed lobule"). The lobule in focus (0, 0) is never in the list: it is the real one. */
-export function touchedLobules(poly: readonly UnitP[], reach = 4): UnitP[] {
-  const out: UnitP[] = [];
-  for (let q = -reach; q <= reach; q++) for (let r = -reach - 2; r <= reach + 2; r++) {
-    const c = latticeAt(q, r);
-    if (Math.abs(c[0]) < 1e-9 && Math.abs(c[1]) < 1e-9) continue;
-    if (overlaps(hexAbout(c), poly)) out.push(c);
-  }
-  return out;
-}
-
-/** Two convex polygons overlap with some area (separating axis test, a touch along an edge or at a corner does not count). */
-export function overlaps(a: readonly UnitP[], b: readonly UnitP[]): boolean {
-  for (const poly of [a, b]) for (let i = 0; i < poly.length; i++) {
-    const p = poly[i]!, q = poly[(i + 1) % poly.length]!, nx = q[1] - p[1], ny = p[0] - q[0];
-    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const v of a) { const d = v[0] * nx + v[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
-    for (const v of b) { const d = v[0] * nx + v[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
-    const eps = 1e-6 * Math.hypot(nx, ny);
-    if (a1 <= b0 + eps || b1 <= a0 + eps) return false;
-  }
-  return true;
-}

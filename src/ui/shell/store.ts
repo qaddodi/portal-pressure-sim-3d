@@ -30,10 +30,8 @@ export interface Figure {
   zones: boolean; lymph: boolean; bile: boolean; trichrome: boolean; reticulin: boolean; hne: boolean;
   /** The way the lobule is drawn (Show > Lobule drawn as; scene/lobule/geometry.ts) */
   unit: UnitId;
-  /** Detailed neighbours (scene/lobule/field.ts LobuleCopies): every neighbouring lobule a copy of the lobule in focus, softer with distance. */
-  neighbours: boolean;
 }
-export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false, hne: false, unit: 'classic', neighbours: false };
+export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false, hne: false, unit: 'classic' };
 
 export interface ToastAction { label: string; run(): void }
 export interface Toast { id: number; text: string; tone: 'info' | 'bad'; action?: ToastAction }
@@ -93,7 +91,7 @@ export function loadFigure(): Figure {
     const o = JSON.parse(localStorage.getItem(KEY) || '{}');
     const b = (k: keyof Figure) => (typeof o[k] === 'boolean' ? o[k] : (FIGURE_DEFAULTS[k] as boolean));
     const labelLevel = ['key', 'all', 'none'].includes(o.labelLevel) ? o.labelLevel : 'key';
-    return { labelLevel, zones: b('zones'), lymph: b('lymph'), bile: b('bile'), neighbours: b('neighbours'), trichrome: o.triDefaultOff === true ? b('trichrome') : false,
+    return { labelLevel, zones: b('zones'), lymph: b('lymph'), bile: b('bile'), trichrome: o.triDefaultOff === true ? b('trichrome') : false,
       reticulin: b('reticulin') && !(o.triDefaultOff === true && b('trichrome')), hne: b('hne') && !b('reticulin') && !(o.triDefaultOff === true && b('trichrome')),
       unit: (UNIT_IDS as readonly string[]).includes(o.unit) ? (o.unit as UnitId) : 'classic' };
   } catch { return { ...FIGURE_DEFAULTS }; }

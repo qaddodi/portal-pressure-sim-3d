@@ -17,7 +17,7 @@ import type { ViewId } from './views.ts';
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md). What it holds in a view is show-rows.ts's one table: the collateral routes in Anatomy and Circuit,
 // the lobule's overlays in the Lobule, nothing in the Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx), and a row at the foot says so (owner, 2 Dec 2026).
 // The lobule's stain is one pick under the switches, Gross, H&E, Trichrome or Reticulin, only where the stain pill is not up (show-rows.ts; owner, 2 Dec 2026: "yes").
-const ICON: Record<string, string> = { collaterals: 'route', zones: 'zones', lymph: 'lymph', bile: 'drop', neighbours: 'lobules' };
+const ICON: Record<string, string> = { collaterals: 'route', zones: 'zones', lymph: 'lymph', bile: 'drop' };
 export const STAIN_TITLE = 'Stain';
 
 /** The lobule's stain: one pick of four, the hint of the one picked below it (as Settings > Flow arrows). */

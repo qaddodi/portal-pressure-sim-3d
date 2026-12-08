@@ -15,7 +15,7 @@ export const SHARE_SHEETS = ['compare', 'show', 'lens'];
 export const SHOW_ALIASES: readonly string[] = ['layers', 'blood'];
 export const sheetName = (x: string): string => (SHOW_ALIASES.includes(x) ? 'show' : x);
 /** Every figure switch a link carries: must equal figure-switch.ts BLOOD_SWITCHES + LAYER_SWITCHES (tests/share-roundtrip.test.ts holds them to it, so a new switch cannot be dropped from a link) */
-export const FIGURE_FLAGS: readonly string[] = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'neighbours', 'trichrome', 'reticulin', 'hne'];
+export const FIGURE_FLAGS: readonly string[] = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels', 'zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'];
 /** The ways the lobule is drawn (scene/lobule/geometry.ts UnitId; held to it by the same test) */
 export const UNIT_IDS: readonly string[] = ['classic', 'portal', 'acinus', 'voronoi'];
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
