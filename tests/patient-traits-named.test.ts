@@ -20,7 +20,7 @@ export const TRAITS = {
 const wordsOf = (o: unknown): string => {
   if (!o || typeof o !== 'object') return '';
   const s = o as Record<string, unknown>;
-  return ['title', 'vignette', 'line', 'notes', 'ask', 'label'].map((k) => JSON.stringify(s[k] ?? '')).join(' ');
+  return ['title', 'vignette', 'line', 'caveat', 'notes', 'ask', 'label'].map((k) => JSON.stringify(s[k] ?? '')).join(' ');
 };
 
 /** Every place a trait is set away from usual and the words there do not name it, as "deck/slide: trait value". */
