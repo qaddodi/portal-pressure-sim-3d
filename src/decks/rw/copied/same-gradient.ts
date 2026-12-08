@@ -97,7 +97,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
     "ppg"
    ],
    "delta": "ref",
-   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 71K. No ascites.",
+   "vignette": "A 61-year-old man with MASH, type 2 diabetes and a BMI of 34 has large esophageal varices on EGD and platelets of 72K. No ascites.",
    "caseQ": "His HVPG matches the first man's. Will his PPG?",
    "kicker": "Upstream resistance",
    "site": "sin",

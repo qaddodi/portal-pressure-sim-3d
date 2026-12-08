@@ -167,8 +167,8 @@ const BASE_EDGES = [
   // pressure rises with the sinusoids it drains into, so the lift takes its drive from the arteriole above it, not from this piece.)
   { id: 'PBP_RS', from: 'PBP_R', to: 'SIN_R', Q: 4.0, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids' },
   { id: 'PBP_LS', from: 'PBP_L', to: 'SIN_L', Q: 2.7, kind: 'arteriole', tone: 'habr', plexus: true, d: 1, label: 'Arterial plexus → sinusoids' },
-  { id: 'A_REN_L', from: 'AO', to: 'KID_L', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Left renal artery' },
-  { id: 'A_REN_R', from: 'AO', to: 'KID_R', Q: 8.3, kind: 'arteriole', tone: 'systemic', d: 5, label: 'Right renal artery' },
+  { id: 'A_REN_L', from: 'AO', to: 'KID_L', Q: 8.3, kind: 'arteriole', tone: 'systemic', renal: true, d: 5, label: 'Left renal artery' },
+  { id: 'A_REN_R', from: 'AO', to: 'KID_R', Q: 8.3, kind: 'arteriole', tone: 'systemic', renal: true, d: 5, label: 'Right renal artery' },
   { id: 'A_LOW', from: 'AO', to: 'LOWV', Q: 17.0, kind: 'arteriole', tone: 'systemic', d: 9, label: 'Lower-body arteries' },
   { id: 'A_UP', from: 'AO', to: 'UPPV', Q: 22.4, kind: 'arteriole', tone: 'systemic', d: 10, label: 'Upper-body arteries' },
   { id: 'A_AZY', from: 'AO', to: 'AZY', Q: 1.5, kind: 'arteriole', tone: 'systemic', d: 2, label: 'Intercostal arteries' },

@@ -207,7 +207,7 @@ export function computeMetrics(eng, out = null, opts = null) {
   for (let i = 0; i < PSG_SHUNTS.length; i++) if (psgShuntOn(p, PSG_SHUNTS[i])) sf = (sf ?? 0) + Math.max(0, qf(eng, PSG_SHUNTS[i])) * 0.06;
   r.stentFlow = sf;
   r.varix = vx; r.gastricVarix = gx; r.ascites = ax; r.spleen = sp;
-  // (Abdominal perfusion pressure (APP; the key is rpp, its first name): the mean arterial pressure less the abdomen's, kidney-cuts.js. A pressure, not renal perfusion or a filtration rate: the model has no kidneys.
+  // (Abdominal perfusion pressure (APP; the key is rpp, its first name): the mean arterial pressure less the abdomen's, kidney-cuts.js. A pressure, not the kidney's own perfusion (MAP less the renal vein: metrics.kidney.perf, kidney.js, 8 Dec 2026) or a filtration rate.
   // Both over the breath, as the bar's MAP and the IAP read (full app review ENG-3: this instant's IAP swung the APP by 2 mmHg a breath).)
   r.rpp = hold(eng, 'rpp', vt.map - ax.iap, 1);
   // (The kidney's day, for the kidney card: urine sodium and its split, renin, the day's water in and out, the volume above dry weight. kidney.js kidneyRead.)

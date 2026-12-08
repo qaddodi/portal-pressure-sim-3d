@@ -72,6 +72,8 @@ export const gastricUp = (p) => !!(p.balloonGas || p.balloonEso);
 //   reflexHr the share of the baroreflex's rate answer that β1 carries (the rest is vagal and stays: the 0.4 the drugs had)
 //   (the reflex's inotropic arm is all β1, so it is blocked in full: baroContr 1 - b1)
 export const BETA1 = { rate: 0.17, ino: 0.3, reflexHr: 0.6 };
+/** Carvedilol's share of the shared β1 force loss (BETA1.ino): half (8 Dec 2026, Bañares 1999 and 2002 right atrial pressure +0.9). */
+export const CARV_INO = 0.5;
 const beta1 = (b1) => ({ b1, hr: 1 - BETA1.rate * b1, contr: 1 - BETA1.ino * b1, baroHr: 1 - BETA1.reflexHr * b1, baroContr: 1 - b1 });
 
 export const DRUGS = {
@@ -86,7 +88,11 @@ export const DRUGS = {
   // HVPG -19 % with the portal flow -32 % in decompensated cirrhosis.)
   propranolol: { label: 'Propranolol', ...beta1(1), renin: 0, spl: 1.15, sys: 1.2, sin: 1.0,
     info: 'Nonselective beta-blocker. β1 lowers cardiac output; β2 blockade leaves α-constriction unopposed in splanchnic arterioles, so portal inflow falls.' },
-  carvedilol: { label: 'Carvedilol', ...beta1(0.95), spl: 1.0, sys: 0.78, sin: 0.9, gainMax: 2,
+  // (8 Dec 2026, Mohammad's card "Match Bañares (+1)": carvedilol's force loss at the same filling is half the shared β1 one (`contr` below). With the whole of it the right
+  // atrium rose 1.5 to 1.9 mmHg at once and 2 by two months, as propranolol's does (Bosch 1984 +1.8), where carvedilol's cohorts measured +0.9: Bañares 1999, acute,
+  // 4.6 to 5.5 (not significant), and Bañares 2002, 11 weeks, 4.6 to 5.5 with the plasma volume up 11 %. Its α1 arterial and venous dilation unloads the heart, and the
+  // output fell less (Bañares 1999: -9.5 %, against propranolol's -22 %). With half: +0.9 at once and at 60 days in CSPH, +1.1 decompensated.)
+  carvedilol: { label: 'Carvedilol', ...beta1(0.95), spl: 1.15, sys: 0.72, sin: 0.9, gainMax: 2, contr: 1 - BETA1.ino * 0.95 * CARV_INO,
     info: 'NSBB with α1 blockade: also lowers intrahepatic (sinusoidal) tone, so HVPG falls more than with propranolol, at the cost of lower MAP.' },
   // (gainMax: the responder's gain past which carvedilol's portal answer grows no more. Its sinusoidal part lowers the liver's resistance, and past about 2 the output
   // rose over the untreated patient's (ruling Q1 A); propranolol, with no sinusoidal part, scales on to the gate's 5 (the PREDESCI test's strong responder needs 4.75).)

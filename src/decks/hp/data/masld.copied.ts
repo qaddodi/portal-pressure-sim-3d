@@ -72,7 +72,7 @@ const DECK_DATA: CopiedDeck = {
     "hvpg",
     "ppg"
    ],
-   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of 80K. No ascites; she has never bled.",
+   "vignette": "A 57-year-old woman with MASH, type 2 diabetes and a BMI of 36 has a nodular liver, splenomegaly and platelets of 81K. No ascites; she has never bled.",
    "caseQ": "Will her HVPG reflect the full portal pressure gradient?",
    "kicker": "The two gradients",
    "site": "sin",

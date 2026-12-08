@@ -6,7 +6,7 @@ import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, album
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
-export const KID = Object.freeze({ uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
+export const KID = Object.freeze({ kRen: 0.45, uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78,
   vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
@@ -17,7 +17,12 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const Hof = (e) => clamp((1 - e.slow.splTone) / 0.45, 0, 1);
 /** Diagnostic arterial filling relative to the healthy reference. */
 export const eabvOf = (e) => (REF ? e.MAPf / REF.map : 1);
-const prvOf = (e) => 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]);
+// The renal vein pressure the kidney reads: the renal veins' own, with the drop their flow makes into the cava taken at the flow they would carry unnarrowed
+// (Q/G x renalToneOf). Narrowing the renal arterioles lowers the flow and so the renal vein pressure, and read raw that made the
+// narrowing natriuretic, its own perfusion pressure rising (decompensated: renal vein 11.5 to 9.8 mmHg, ascites 2.06 to 1.73 L; the propranolol HVPG fall
+// fading at 3 months and the treated Budd-Chiari belly drying, 8 Dec 2026). At tone 1, every patient before, it is the renal veins' own mean.
+const dropOf = (e, id) => { const k = e.ei[id], g = e.G[k]; return g > 0 ? e.Q[k] / g : 0; };   // (a renal vein's own pressure drop to the cava, Q/G)
+const prvOf = (e) => { const t = renalToneOf(e), v = 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]); return t === 1 ? v : v + (t - 1) * 0.5 * (dropOf(e, 'LRV_IVC') + dropOf(e, 'RRV_IVC')); };
 // The hepatorenal reflex (fork E, 6 Dec 2026): a raised SINUSOIDAL pressure drives renal sympathetic sodium retention on its own, which a
 // presinusoidal block does not. Dogs with biliary cirrhosis whose intrahepatic pressure was kept normal by a side-to-side portacaval shunt did not
 // retain sodium or form ascites, and did once the shunt closed (Unikowsky, Wexler & Levy, J Clin Invest 1983 72:1594, n 13: grade D, animal);
@@ -122,6 +127,11 @@ export function kidneyTerms(e, k = e.slow.kid) {
   return { h, b, a, N: h + b + a, rpp: e.MAPf - prv, prv };
 }
 
+/** The renal arterioles' resistance over the healthy patient's: the kidney's retaining drive (the day's, slow.kid.drive) narrows them, kRen per unit, so the renal flow
+ *  falls as cirrhosis decompensates instead of rising with the hyperdynamic output (Mohammad's card "Constrict with the kidney's drive", 8 Dec 2026; Baldus 1964:
+ *  1,102 mL/min with no or responsive ascites, 439 with refractory ascites; Maroto 1994: resistive index 0.64, 0.67 with ascites, 0.74 in kidney failure). */
+export const renalToneOf = (e) => { const d = e.slow?.kid?.drive; return Number.isFinite(d) ? Math.exp(kidOf(e).kRen * Math.max(0, d)) : 1; };
+
 /** Urinary sodium, mmol/day. */
 export function kidneyUna(e) {
   const k = e.slow.kid, t = kidneyTerms(e, k), KID = kidOf(e);
@@ -137,7 +147,7 @@ export function kidneyUna(e) {
   // tens of thousands of mmol a day, emptied the plasma in five days and turned the engine to NaN (fork H, 6 Dec 2026). Healthy people excrete
   // intakes up to about 1,500 mmol/day in balance (Luft 1979, Circulation 60:697, salt loading; from memory, grade C), so uMax 1,000 is a bound, not a fit.)
   const x = KID.u0 * Math.exp(t.N), una = KID.uMax * x / (KID.uMax + x - KID.u0);
-  return { una: una + d, d, N: t.N };
+  return { una: una + d, d, N: t.N, rpp: t.rpp, prv: t.prv, drive: -(t.h + t.b) };
 }
 
 /** Renin relative to the healthy patient's: e^−N (the drive the kidney retains sodium on), bounded for the readout.
@@ -167,6 +177,10 @@ export function kidneyDay(e, days) {
   }
   const u = kidneyUna(e);
   k.una = u.una; k.d = u.d; k.n = u.N;
+  // (the day's renal perfusion, its two ends from the same reading: the arterial mean the kidney reads (MAPf) and the renal vein, kidneyRead's perf)
+  k.rpp = u.rpp; k.prv = u.prv;
+  // (the day's retaining drive, the natriuretic signal less the atrial stretch's answer: what the renin shows and what narrows the renal arterioles, renalToneOf)
+  k.drive = u.drive;
   const dE = (KID.naIn - KID.naLoss - u.una) / KID.na * 1000 * days;
   k.take += KID.naIn / KID.na * 1000 * days; k.urine += u.una / KID.na * 1000 * days; k.insens += KID.naLoss / KID.na * 1000 * days;
   // The kidney's balance enters the plasma (absorbed and excreted through it); what the belly formed left the plasma. Then the plasma and the
@@ -238,7 +252,16 @@ export function kidneyRead(e, out = null) {
   const diu = e.params.diuretics ? (k.d > 0 ? k.d : kidneyUna(e).d) : 0;
   const una = own + diu, toL = 1 / KID.na;
   r.una = una; r.own = own; r.diu = diu; r.naIn = KID.naIn; r.need = KID.naIn - KID.naLoss;
-  r.renin = boundRenin(Math.exp(-k.n));
+  // Renin follows the retaining drive, -(h + b): the pressure, the hepatorenal and the beta-blocker's terms, not the sodium balance N, which the atrial stretch
+  // brings back to 0 whatever holds the patient there (it read 1.0 with tense ascites 60 days off diuretics). Mohammad's card "Show the retaining drive" (8 Dec 2026;
+  // Ruiz-del-Arbol 2005: tense ascites PRA 9.9 ng/mL/h, 17.5 at HRS). A snapshot from before the day stored it reads the balance until its next day.
+  r.renin = boundRenin(Math.exp(Number.isFinite(k.drive) ? k.drive : -k.n));
+  // Renal perfusion pressure, mmHg: the kidney's own (kidneyTerms, the one definition), the arterial mean it reads less the renal vein, so perf = perfMap - perfVein
+  // exactly. Not metrics.rpp, which is the abdominal perfusion pressure, MAP - IAP (its key keeps its first name). null before the clock has run a day.
+  const hasP = Number.isFinite(k.rpp) && Number.isFinite(k.prv);
+  r.perfVein = hasP ? k.prv : null; r.perf = hasP ? k.rpp : null; r.perfMap = hasP ? k.rpp + k.prv : null;
+  // Renal blood flow, L/min: both renal arteries now (the bedside's, as the arterial readings are; renalToneOf narrows them with the day's drive).
+  r.rbf = (Math.max(0, e.Q[e.ei.A_REN_L]) + Math.max(0, e.Q[e.ei.A_REN_R])) * 0.06;
   r.inL = KID.naIn * toL; r.urineL = una * toL; r.otherL = KID.naLoss * toL; r.netL = r.inL - r.urineL - r.otherL;
   r.plasma = (e.bloodVolume() - k.bv0) / 1000; r.interstitial = k.vi / 1000; r.ascites = (e.slow.ascites - k.asc0) / 1000;
   return r;

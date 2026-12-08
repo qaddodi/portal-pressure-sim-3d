@@ -17,7 +17,7 @@ import { LYMPH, tissueP, gutTissueP, sinusoidPull, hepLymphOf } from './lymph.js
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
-import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused } from './kidney.js';
+import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, renalToneOf } from './kidney.js';
 import { ALB, albuminStep } from './albumin.js';
 
 const KNEE = { artery: [1e9, 1], plexus: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
@@ -1028,6 +1028,7 @@ export class Engine {
     // Chronic portal hypertension dilates systemic arterioles too (nitric oxide spill-over), not only the
     // splanchnic bed: SVR falls and, with the expanded plasma volume, cardiac output rises (hyperdynamic circulation).
     const sys = p.systemicTone * (1 - PREGNANCY.sys * pg) * d.sys * this.baro * (1 - SYS_DILATION * (1 - this.slow.splTone));
+    const renalTone = renalToneOf(this);   // (the renal arterioles narrowed by the kidney's retaining drive, kidney.js)
     const cath = p.catheter;
     // (The caudate lobe flattens the cava behind it: the share of each piece that lies there takes flattenedR's resistance, CAUDATE.)
     const caudSq = this.caudateSqueeze(), caudR = caudSq > 0 ? flattenedR(1 - caudSq) : 1;   // (the dented stretch's resistance over its round own)
@@ -1046,6 +1047,7 @@ export class Engine {
           // The gut's and the liver's arterioles keep their flow when tense ascites lifts the pressure they drain into (BELLY_LIFT): their resistance falls
           // by the share of their driving pressure the belly has taken, so the inflow holds as the belly fills.
           // (Not the arterial plexus's outflow (topology plexus): its two ends are both in the liver, and the belly lifts them together.)
+          if (e.renal) R *= renalTone;
           if (lift > 0 && e.tone !== 'systemic' && !e.plexus) { const dp = Math.max(1, P[f] - P[t]); R *= dp / (dp + lift); }
           // (A lobar artery also carries the diffuse arterioportal shunt's own feeding arterioles into the lobe's arterial plexus (topology ARTERIAL_PLEXUS): their
           // conductance, ap / (ap - 1) of the shunt's, beside the lobe's arterioles; the shunt's outlet from the plexus is ap of it. In series the two are the
