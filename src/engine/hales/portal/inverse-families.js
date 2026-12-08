@@ -16,8 +16,8 @@ import { albuminOfDisease } from './scenario.js';
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
 const r3 = (v) => Math.round(v * 1000) / 1000;
-/** What a lesion that is a rarer cause of the same readings costs the ranking before the readings are looked at (inverse.js costOf), in the same unit as a misfit. */
-export const CONSTR_PRIOR = 3;
+/** What a lesion that is a rarer cause of the same readings costs (his rulings, 8 Dec 2026: right heart failure over constriction and over an IVC web, cirrhosis over SOS, portal vein thrombosis over a presinusoidal block) the ranking before the readings are looked at (inverse.js costOf), in the same unit as a misfit. */
+export const RARER_PRIOR = 3;
 const bound = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /** The cirrhosis slider as the app prints it: 0 to 100%. The model has no histological stage, so the search never names one. */
@@ -48,7 +48,7 @@ const LESIONS = [
     limits: 'The model has no histological stage and no etiology: one slider, 0 to 100%, sets the sinusoidal resistance, and the HVPG and LSM follow from it. Albumin falls with the slider from about 55%.',
     ev: 'HVPG 10 mmHg or more is clinically significant portal hypertension (Baveno VIII).',
     outside: 'Liver biopsy or elastography for the cause and stage; the model has neither.' },
-  { id: 'presin', short: 'Presinusoidal', label: 'Presinusoidal block', sub: 'Narrowed portal venules and no cirrhosis. PSVD and schistosomiasis are one lesion to the model.', group: 'Presinusoidal', slot: 'pre', step: 0.1,
+  { id: 'presin', short: 'Presinusoidal', label: 'Presinusoidal block', sub: 'Narrowed portal venules and no cirrhosis. PSVD and schistosomiasis are one lesion to the model.', group: 'Presinusoidal', slot: 'pre', step: 0.1, prior: RARER_PRIOR,
     set: (u) => ({ pre: r1(2 * 40 ** u) }),
     patch: (u) => preFib(LES_SET.presin(u).pre, 1),
     settings: (u) => [kv('Resistance before the sinusoids', `×${LES_SET.presin(u).pre}`)],
@@ -70,7 +70,7 @@ const LESIONS = [
     days: () => 60, volume: (u) => LES_SET.rhf(u).vol,
     limits: 'The model’s heart is RV contractility, tricuspid regurgitation and the volume it holds; it cannot draw the RA waveform that separates heart failure from constriction.', ev: '',
     outside: 'Echocardiography with the RA waveform, which the model cannot draw.' },
-  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1, prior: CONSTR_PRIOR,
+  { id: 'constr', short: 'Constrictive pericarditis', label: 'Constrictive pericarditis', sub: 'Pericardial constriction raises the RA pressure.', group: 'Cardiac', slot: 'heart', step: 0.1, prior: RARER_PRIOR,
     set: (u) => ({ peric: r2(0.5 + 0.5 * u), vol: Math.round(200 + 1600 * u) }),
     patch: (u) => ({ pericardial: LES_SET.constr(u).peric }),
     settings: (u) => { const s = LES_SET.constr(u); return [kv('Constriction', `${s.peric} (0 to 1)`)]; },
@@ -84,14 +84,14 @@ const LESIONS = [
     days: () => 60, volume: () => 0,
     limits: 'With the right hepatic vein occluded it cannot be wedged, so the app gives no HVPG for this patient.', ev: '',
     outside: 'Doppler or MR venography of the hepatic veins and IVC.' },
-  { id: 'ivcweb', short: 'IVC web', label: 'IVC web', sub: 'Suprahepatic IVC stenosis: the hepatic veins are high, the right atrium is not.', group: 'Post-hepatic', slot: 'outflow', step: 0.1,
+  { id: 'ivcweb', short: 'IVC web', label: 'IVC web', sub: 'Suprahepatic IVC stenosis: the hepatic veins are high, the right atrium is not.', group: 'Post-hepatic', slot: 'outflow', step: 0.1, prior: RARER_PRIOR,
     set: (u) => ({ stenosis: Math.round(30 + 55 * u) }),
     patch: (u) => ({ stenosis: { IVCS_RA: LES_SET.ivcweb(u).stenosis / 100 } }),
     settings: (u) => [kv('IVC stenosis', `${LES_SET.ivcweb(u).stenosis}%`)],
     days: () => 90, volume: () => 800,
     limits: 'Readings at three months with 800 mL of volume expansion; the model has one IVC stenosis and does not draw it.', ev: '',
     outside: 'Cavography or MR venography of the IVC.' },
-  { id: 'post', short: 'Sinusoidal obstruction syndrome', label: 'Postsinusoidal block', sub: 'Resistance at the central veins (sinusoidal obstruction type).', group: 'Postsinusoidal', slot: 'outflow', step: 0.1,
+  { id: 'post', short: 'Sinusoidal obstruction syndrome', label: 'Postsinusoidal block', sub: 'Resistance at the central veins (sinusoidal obstruction type).', group: 'Postsinusoidal', slot: 'outflow', step: 0.1, prior: RARER_PRIOR,
     set: (u) => ({ post: r1(4 * 20 ** u) }),
     patch: (u) => { const v = LES_SET.post(u).post; return { fibrosis: { R: { post: v }, L: { post: v } } }; },
     settings: (u) => [kv('Resistance at the central veins', `×${LES_SET.post(u).post}`)],

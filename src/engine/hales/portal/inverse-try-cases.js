@@ -15,7 +15,7 @@ export const CASES = Object.freeze([
     keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'varix'] },
   { id: 'decompensated', label: 'Decompensated cirrhosis', f: 'sinus', p: { sinus: 1 }, leads: ['sinus'], note: 'Ascites with a high SAAG, splenomegaly and a high WHVP: one lesion explains all of it.',
     keys: ['whvp', 'fhvp', 'ra', 'lsm', 'plt', 'spleen', 'asc', 'saag', 'varix'] },
-  { id: 'psvd', label: 'Porto-sinusoidal vascular disorder', f: 'presin', p: { presin: 0.75 }, leads: ['presin'], note: 'A near-normal HVPG and LSM with a large spleen and a high SSM point to presinusoidal resistance.',
+  { id: 'psvd', label: 'Porto-sinusoidal vascular disorder', f: 'presin', p: { presin: 0.75 }, leads: ['pvt', 'presin'], note: 'A near-normal HVPG and LSM with a large spleen and a high SSM point to presinusoidal resistance. A portal vein clot gives the same readings and is the commoner cause, so it is named first.',
     keys: ['whvp', 'fhvp', 'ra', 'lsm', 'ssm', 'spleen', 'plt', 'varix'] },
   { id: 'pvt', label: 'Chronic portal vein thrombosis', f: 'pvt', p: { pvt: 1 }, leads: ['pvt'], note: 'Almost no flow in the portal vein, with normal hepatic venous pressures and a normal LSM.',
     keys: ['whvp', 'fhvp', 'lsm', 'spleen', 'plt', 'pvVel', 'varix'] },
