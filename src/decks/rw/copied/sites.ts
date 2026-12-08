@@ -111,7 +111,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "healthy",
-   "lens": "drop",
+   "lens": "heat",
    "cam": "route",
    "labels": [
     "CONF",
@@ -145,7 +145,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "pvt",
-   "lens": "drop",
+   "lens": "heat",
    "preset": "pvt-chronic",
    "cam": "portal",
    "labels": [
@@ -187,7 +187,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "presin",
-   "lens": "drop",
+   "lens": "heat",
    "terms": {
     "portal venules": "lobule:triad",
     "sinusoids": "lobule:sinusoid"
@@ -241,7 +241,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "sin",
-   "lens": "drop",
+   "lens": "heat",
    "terms": {
     "sinusoids": "lobule:sinusoid"
    },
@@ -295,7 +295,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "postsin",
-   "lens": "drop",
+   "lens": "heat",
    "terms": {
     "central veins": "lobule:central",
     "sinusoids": "lobule:sinusoid"
@@ -350,7 +350,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "post",
-   "lens": "drop",
+   "lens": "heat",
    "preset": "budd-chiari",
    "cam": "hepatic",
    "labels": [
@@ -399,7 +399,7 @@ const SITES_DATA: CopiedDeck = {
   },
   {
    "id": "cardiac",
-   "lens": "drop",
+   "lens": "heat",
    "terms": [
     "hv",
     "sin"
