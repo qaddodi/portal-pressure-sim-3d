@@ -101,3 +101,31 @@ test('every place that names a lobule layer knows Wedge routes: Show, the stored
   assert.deepEqual(slide(lobuleDeck, 'wedge-sinusoid')?.layers, ['wedge'], 'the schistosomiasis slide');
   assert.ok(readFileSync(new URL('../docs/approved/wedge-routes.md', import.meta.url), 'utf8').includes('mock B'), 'the sheet is on file');
 });
+
+// ---- the switch draws something in free play (8 Dec, "wedge routes button does nothing?") ----
+import { Box3, type Mesh, type Object3D } from 'three';
+import { Lobule3D, LZ } from '../src/scene/micro3d/lobule3d.ts';
+import { WEDGE_Z } from '../src/scene/lobule/wedge.ts';
+
+test('turned on in free play, the layer is not hidden behind the lobule\'s cells: it lies on the marks\' plane and tests no depth', () => {
+  const shared = createShared(), flat = new LobuleView(shared), l3 = new Lobule3D(flat, shared);
+  l3.buildForTest('light');
+  flat.setVisible(true); flat.setLayers({ wedge: true });
+  let t = 0; for (let i = 0; i < 60; i++) flat.update(t += 16);
+  flat.group.updateMatrixWorld(true);
+  const z = (m: Mesh): { lo: number; hi: number } => { m.geometry.computeBoundingBox(); const b = new Box3().copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld); return { lo: b.min.z, hi: b.max.z }; };
+  const wedge: Mesh[] = [], solid: Mesh[] = [];
+  flat.group.traverse((o: Object3D) => {
+    const m = o as Mesh; if (!m.isMesh || !m.geometry?.getAttribute('position')?.count) return;
+    if (m.name.startsWith('lobule/wedge-')) wedge.push(m);
+    else { const mat = m.material as { depthWrite?: boolean; depthTest?: boolean }; if (mat.depthWrite && mat.depthTest !== false && m.renderOrder < -1.9) solid.push(m); }
+  });
+  assert.equal(WEDGE_Z, LZ.marks, 'the layer lies on the marks\' plane');
+  assert.ok(wedge.length === 4 && solid.length > 0);
+  const top = Math.max(...solid.map((m) => z(m).hi));
+  for (const m of wedge) {
+    const mat = m.material as { depthTest: boolean; opacity: number };
+    assert.ok(z(m).lo > top - 1e-9 || mat.depthTest === false, `${m.name} is not behind a solid drawn before it (it lay at -0.09, the solids reach ${top.toFixed(3)})`);
+  }
+  assert.ok(wedge.some((m) => m.visible && (m.material as { opacity: number }).opacity > 0.9), 'and it is drawn: the wash is at full strength');
+});

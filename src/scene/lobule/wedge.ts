@@ -6,8 +6,7 @@
 import { ORDER } from '../compositor.ts';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 import type { LobuleNet, P2 } from './geometry.ts';
-import { PLATE_Z } from './plate.ts';
-import { LOBULE_R, lobuleToScene } from './shots.ts';
+import { lobuleToScene } from './shots.ts';
 import { septumTones } from './strands.ts';
 import { tokensOfLook } from '../../ui/charts/looks2d/theme-tokens.js';
 import type { LookId } from '../../looks/looks.ts';
@@ -22,7 +21,10 @@ export const EDGE_A = 0.46, NEXT_A = 0.2, HOME_A = 0.16;
 
 export interface Buf { pos: number[]; col: number[]; idx: number[] }
 const buf = (): Buf => ({ pos: [], col: [], idx: [] });
-const zAt = (k: number): number => PLATE_Z + k * 0.001 * LOBULE_R;
+// Where the layer lies: on the marks' plane (lobule3d.ts LZ.marks, over the hepatocytes and the vessels' tops: the 3D lobule's cells write depth up to 0.026 and its nodes to 0.040).
+// It stood at the flat plate's plane (PLATE_Z, -0.1) first, behind every depth-writing cell, so the switch drew nothing on screen (8 Dec, "wedge routes button does nothing?"; tests/wedge-routes.test.ts).
+export const WEDGE_Z = 0.046;
+const zAt = (k: number): number => WEDGE_Z + k * 0.0004;
 const put = (b: Buf, x: number, y: number, z: number, c: readonly number[]): number => {
   const q = lobuleToScene(x, y, z);
   b.pos.push(q[0], q[1], q[2]); b.col.push(c[0]!, c[1]!, c[2]!, c[3]!);
@@ -122,7 +124,7 @@ export class WedgeRoutes {
       const g = new BufferGeometry();
       g.setAttribute('position', new Float32BufferAttribute(new Float32Array(0), 3));
       g.setAttribute('color', new Float32BufferAttribute(new Float32Array(0), 4));
-      const m = new Mesh(g, new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0 }));
+      const m = new Mesh(g, new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
       m.frustumCulled = false; m.visible = false; m.name = `lobule/wedge-${name}`; m.renderOrder = order; parent.add(m); return m;
     };
     this.meshes = { wash: mk('wash', ORDER.lobuleMarks), home: mk('home', ORDER.lobuleMarks), bands: mk('bands', ORDER.lobuleLines), links: mk('links', ORDER.lobuleLines) };
