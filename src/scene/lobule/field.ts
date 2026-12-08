@@ -435,6 +435,9 @@ vec2 centreOf(vec2 qr) { return vec2(1.5 * qr.x, SQ3 * (qr.y + 0.5 * qr.x)); }
 // a plate offset from a lobule's centre (y down) to the picture's uv (drawn from above over the plate box, y up)
 vec2 picUv(vec2 o) { return vec2(o.x, -o.y) / ${(2 * PLATE_BOX).toFixed(4)} + 0.5; }
 void main() {
+  // the picture's derivatives, taken here before any discard (after one they are undefined on Apple GPUs) and from the plate point, which runs on across the cells' seams
+  // (the picture's uv jumps there, and an implicit level would read the smallest mip in a line along every seam); a sample's blur scales them
+  vec2 gx = dFdx(vLob) / ${(2 * PLATE_BOX).toFixed(4)}, gy = dFdy(vLob) / ${(2 * PLATE_BOX).toFixed(4)};
   vec2 qr = axRound(vLob);
   float ring = (abs(qr.x) + abs(qr.y) + abs(qr.x + qr.y)) * 0.5;
   if (ring < 0.5 || ring > ${COPY_RING}.5) discard;
@@ -445,13 +448,14 @@ void main() {
   if (a <= 0.002) discard;
   float bias = (1.0 - uS[i]) * uDetail * ${COPY_BLUR_MAX.toFixed(2)} * smoothstep(${COPY_BLUR_FROM.toFixed(2)}, ${COPY_BLUR_TO.toFixed(2)}, d);
   vec2 c = centreOf(qr), o = vLob - c;
-  vec4 col = texture2D(uBody, picUv(o), bias);
+  float g = exp2(bias);
+  vec4 col = textureGrad(uBody, picUv(o), gx * g, gy * g);
   // the portal tract at the nearest corner, whole, from the lobule that owns it (none where that is the lobule in focus: its own tracts are drawn over all of this)
   float k = floor(atan(o.y, o.x) / 1.0471976 + 0.5);
   vec2 v = c + vec2(cos(k * 1.0471976), sin(k * 1.0471976));
   vec2 own = v + vec2(mod(k, 2.0) < 0.5 ? -1.0 : 1.0, 0.0);
   if (length(vLob - v) < ${COPY_TRIAD_R.toFixed(3)} && dot(own, own) > 0.01) {
-    vec4 t = texture2D(uTract, picUv(vLob - own), bias);
+    vec4 t = textureGrad(uTract, picUv(vLob - own), gx * g, gy * g);
     col = t + col * (1.0 - t.a);
   }
   gl_FragColor = col * a;
