@@ -8,7 +8,8 @@ import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
 import { DEPTH_ROWS, AUTO_DETAIL_ROW, BUILD_PILL_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
-import { buildLabel, settingsBuildRow } from '../shell/build-pill.ts';
+import { buildLabel, settingsBuildRow, checkWords, type CheckPhase } from '../shell/build-pill.ts';
+import { checkForUpdateNow } from '../../pwa/update.ts';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { loadNewestBuild } from '../../boot/reload.ts';
 import { FigurePresets, useFigurePreset } from './FigurePresets.tsx';
@@ -80,7 +81,9 @@ function BuildRow() {
   const newer = useUpdate((u) => u.commit);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [phase, setPhase] = useState<CheckPhase>('idle');
   const timer = useRef<TimerId | null>(null);
+  const checkTimer = useRef<TimerId | null>(null);
   const commit = buildLabel(import.meta.env.VITE_BUILD as string | undefined);
   const { text, action } = settingsBuildRow(commit, newer, busy);
   const reload = () => { if (busy) return; setBusy(true); void loadNewestBuild(); };
@@ -88,15 +91,32 @@ function BuildRow() {
     const done = () => { setCopied(true); if (timer.current !== null) clock.cancel(timer.current); timer.current = clock.after(() => setCopied(false), 1600); };
     if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(commit || 'local').then(done, () => undefined);
   };
-  useEffect(() => () => { if (timer.current !== null) clock.cancel(timer.current); }, []);
+  // Check for updates: asks the host now, says the answer in the row's words for a moment, never reloads (the row's Update now is the only way in).
+  const check = () => {
+    if (phase === 'checking') return;
+    setPhase('checking');
+    void checkForUpdateNow().then((a) => {
+      setPhase(a.kind);
+      if (checkTimer.current !== null) clock.cancel(checkTimer.current);
+      if (a.kind !== 'newer') checkTimer.current = clock.after(() => setPhase('idle'), 2600);
+    });
+  };
+  useEffect(() => () => { if (timer.current !== null) clock.cancel(timer.current); if (checkTimer.current !== null) clock.cancel(checkTimer.current); }, []);
+  // The row's three actions, one button element: copy the commit, ask the host for the newest build, reload to the newest.
+  const acts = [
+    { id: 'copy', label: copied ? 'Build copied' : 'Copy build', title: 'Copy the build number', icon: copied ? 'check' : 'copy', text: null, run: copy },
+    { id: 'check', label: 'Check for updates', title: 'Ask the host for the newest build number', icon: 'search', text: null, run: check },
+    { id: 'reload', label: action ?? 'Refresh', title: BUILD_PILL_ROW.updateHint, icon: 'reset', text: action, run: reload },
+  ] as const;
   return (
     <div className={`menu-item menu-static build-row${newer !== null ? ' upd-ready' : ''}`} id="settings-build">
-      <I n="info" className="mi-ic" /><span className="bt-text">{text}</span>
+      <I n="info" className="mi-ic" /><span className="bt-text" aria-live="polite">{checkWords(phase) ?? text}</span>
       <span className="bt-acts">
-        <button type="button" className="bt-act" aria-label={copied ? 'Build copied' : 'Copy build'} title="Copy the build number" onClick={copy}><Icon n={copied ? 'check' : 'copy'} /></button>
-        <button type="button" className="bt-act" aria-label={action ?? 'Refresh'} title={BUILD_PILL_ROW.updateHint} onClick={reload}>
-          <Icon n="reset" />{action !== null ? <span>{action}</span> : null}
-        </button>
+        {acts.map((a) => (
+          <button key={a.id} type="button" className="bt-act" aria-label={a.label} title={a.title} onClick={a.run}>
+            <Icon n={a.icon} />{a.text !== null ? <span>{a.text}</span> : null}
+          </button>
+        ))}
       </span>
     </div>
   );

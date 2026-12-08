@@ -70,10 +70,11 @@ test('the build and the update are ONE row, the very first row of Settings (ever
   assert.match(rows.slice(rows.indexOf('SECTIONS')), /^SECTIONS[^\n]*\n\s*\{ title: null, rows: \[\n\s*\{ row: settingsRow\(null, 'Send feedback'\) \}/);
   // the row: ONE element holding the build and its two icon actions (a button cannot hold a button, so the row itself is not one)
   const row = sheet.slice(sheet.indexOf('function BuildRow'), sheet.indexOf('function useFullscreen'));
-  assert.equal(row.split('className="bt-act"').length - 1, 2, 'exactly two actions: copy and refresh');
+  assert.equal(row.split('className="bt-act"').length - 1, 1, 'one button element draws the actions');
+  assert.equal([...row.matchAll(/\{ id: '(copy|check|reload)'/g)].length, 3, 'exactly three actions: copy, check and refresh');
   assert.match(row, /<div className=\{`menu-item menu-static build-row[^`]*`\} id="settings-build">/);
-  assert.match(row, /aria-label=\{copied \? 'Build copied' : 'Copy build'\}[^>]*onClick=\{copy\}><Icon n=\{copied \? 'check' : 'copy'\} \/>/, 'the copy icon, a check for a moment after');
-  assert.match(row, /onClick=\{reload\}>\s*<Icon n="reset" \/>\{action !== null \? <span>\{action\}<\/span> : null\}/, 'the refresh icon, naming itself Update now when a newer build is out');
+  assert.match(row, /id: 'copy', label: copied \? 'Build copied' : 'Copy build'[^\n]*icon: copied \? 'check' : 'copy'/, 'the copy icon, a check for a moment after');
+  assert.match(row, /id: 'reload', label: action \?\? 'Refresh'[^\n]*icon: 'reset', text: action/, 'the refresh icon, naming itself Update now when a newer build is out');
   assert.match(row, /writeText\(commit \|\| 'local'\)/, 'copies the build number itself');
   assert.match(row, /clock\.after\(/, 'the check goes back on the clock, not a raw timer');
   assert.ok(!/useSettings|showBuildPill/.test(row), 'the row does not depend on the pill switch');
@@ -105,4 +106,19 @@ test('the build row\'s icon actions are drawn and sized for a finger, one row at
   assert.match(css, /\.build-row \.bt-acts \{[^}]*margin-left: auto/, 'the icons sit at the row\'s end');
   assert.match(css, /@media \(pointer: coarse\) \{ \.build-row \.bt-act \{ min-height: 40px; min-width: 40px; \} \}/);
   assert.doesNotMatch(css.split('\n').filter((l) => l.startsWith('.build-row') || l.includes('.build-row .bt-act')).join('\n'), /flex-wrap|position: absolute/, 'it never wraps to a second line');
+});
+
+test('the check button: a newer commit, the same one, and "could not tell" are told apart; a local run is never compared; nothing reloads', async () => {
+  const { checkAnswer } = await import('../src/pwa/update.ts');
+  const { checkWords } = await import('../src/ui/shell/build-pill.ts');
+  assert.deepEqual(await checkAnswer('aaa', async () => 'commit bbb\n'), { kind: 'newer', commit: 'bbb' });
+  assert.deepEqual(await checkAnswer('aaa', async () => 'commit aaa\n'), { kind: 'same' });
+  assert.deepEqual(await checkAnswer('aaa', async () => null), { kind: 'unknown' });
+  assert.deepEqual(await checkAnswer('aaa', async () => { throw new Error('offline'); }), { kind: 'unknown' });
+  assert.deepEqual(await checkAnswer('', async () => 'commit bbb'), { kind: 'unknown' });
+  assert.equal(checkWords('idle'), null);
+  assert.equal(checkWords('same'), 'Up to date');
+  const row = src('../src/ui/settings/SettingsSheet.tsx');
+  assert.match(row, /label: 'Check for updates'/);
+  assert.ok(!/check\s*=\s*\(\)\s*=>[^;]*loadNewestBuild/.test(row), 'checking never reloads');
 });
