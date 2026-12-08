@@ -225,7 +225,7 @@ test('every skin of the map is STATIC (no growth morph), whole in the full shape
     assert.equal(set.skinOf('RHV_T+IVCS')!.junction.arms.length, 6, 'the five permanent arms of the merged cava node and the TIPS');
     assert.deepEqual(set.nodes.filter((n) => set.skinOf(n)!.junction.surface).sort(), ['PVH+LPV_U+LPV_X', 'SMV']);   // (the cava's skins close on an earlier rung on the map since the TIPS joins at the cava, 8 Dec 2026)
     // the plain trunks: the arms that stay, where three or more stay (a run-on pair's tubes carry the weld alone)
-    const PLAINS = ['CONF', 'RHV_T+IVCS', 'IVC_D+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
+    const PLAINS = ['CONF', 'IVC_D+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'RHV_T+IVCS', 'SV_S+SVD'];
     assert.deepEqual(set.nodes.filter((n) => set.plainOf(n)).sort(), PLAINS);
     for (const n of PLAINS) { const p = set.plainOf(n)!; assert.ok(p.junction.arms.every((a) => !a.grow) && p.junction.surface, `${n}: the plain trunk is meshed from the surface`); }
   } finally { scene.dispose(); setSmoothJoins(was); }

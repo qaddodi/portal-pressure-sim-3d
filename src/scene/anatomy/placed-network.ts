@@ -151,6 +151,11 @@ const RHV_MIN = 0.26;
 const FAIR_SPAN = 0.05;
 /** The DIPS's course as Mohammad drew it (25 Nov, picked as #2 on dips-his-course.png): its centreline in the front view (scene x, y) after the portal fork, ending on the cava's centreline at the last point's height (the cava's x is the cava's own). */
 export const DIPS_DRAWN: readonly (readonly [number, number])[] = [[-0.322, 0.48], [-0.326, 0.53], [-0.312, 0.572], [-0.282, 0.616], [-0.25, 0.646], [-0.215, 0.658], [-0.197, 0.665]];
+/** The TIPS's drawn course (scene x, y, z), 8 Dec 2026: from the right portal vein up the left of the middle hepatic vein's start, then in to the right hepatic vein's flow. */
+export const TIPS_DRAWN: readonly (readonly [number, number, number])[] = [
+  [-0.3526, 0.468, -0.002], [-0.405, 0.52, -0.012], [-0.445, 0.6, -0.025], [-0.47, 0.7, -0.04], [-0.485, 0.8, -0.055], [-0.49, 0.895, -0.07],
+  [-0.478, 0.97, -0.085], [-0.445, 1.03, -0.098], [-0.4, 1.06, -0.104],
+];
 /** The least a stent's tract keeps from any other drawn vessel, wall to wall, away from its own ends (scene units), and the stretch along it over which a push away eases out. */
 const TRACT_CLEAR = 0.009, TRACT_SPAN = 0.1;
 /** The stents and surgical shunts: tracts laid between two ends. */
@@ -204,6 +209,10 @@ function buildPlaced(): void {
   const COURSE: Record<string, V3[]> = {};
   const rOf = (k: string): number => PLACED_VESSELS[k]?.r ?? 0.01;
   for (const [k, c] of Object.entries(DRAWN_COURSES)) COURSE[k] = fair(relax(denseCurve(c), PLACED_JOINS.relax ?? 40));
+  //  (the TIPS passes LEFT of the middle hepatic vein's start and meets the right hepatic vein early, at a shallow angle, then runs on beside it to
+  // the junction the engine's table sets: Mohammad, 8 Dec 2026,
+  //  "obscured by the middle hepatic vein ... join the hepatic vein earlier at a good angle then end close to the mouth". The frozen course went straight up behind the middle vein's first stretch.)
+  COURSE.TIPS = fair(relax(denseCurve(TIPS_DRAWN.map(([x, y, z]) => [x, y, z])), PLACED_JOINS.relax ?? 40));
 
   // ---- run-ons: one smooth curve through the node ----
   /** How far either side of a run-on the joined course is relaxed (scene units; at most this share of each course). */

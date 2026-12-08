@@ -86,7 +86,7 @@ test('the Budd-Chiari clot sits at each vein\'s own outflow and ends before its 
 
 test('every junction the engine puts on a hepatic vein is counted to the cava\'s wall, not its axis: it lies outside the cava\'s lumen, and the TIPS ends there (8 Dec 2026, RHV_T at 0.95)', async () => {
   const { JUNCTION_ROWS } = await import('../src/engine/hales/portal/topology.js');
-  const rows = (JUNCTION_ROWS as { node: string; host: string }[]).filter((j) => ['RHV_IVC', 'MHV_IVC', 'LHV_IVC'].includes(j.host));
+  const rows = (JUNCTION_ROWS as readonly { node: string; host: string }[]).filter((j) => ['RHV_IVC', 'MHV_IVC', 'LHV_IVC'].includes(j.host));
   assert.ok(rows.some((j) => j.node === 'RHV_T'), 'the TIPS junction is on the right hepatic vein');
   for (const j of rows) {
     const p = PLACED_NODE_3D[j.node]!;

@@ -21,7 +21,7 @@ import { PIN_MARGIN, type Pin } from '../coil.ts';
 import { TUBE_RADIAL, buildTubes } from '../tubes.ts';
 import { attachNear, nearLandings, wallJunctions, wallLandings } from './wall.ts';
 import { MIN_ARMS, declaredRuns, dropFarGrowers, growerEndsByNode, isLiverBranch, findSkinJunctions, nodesBeyondReach, skinNodesForPhase, withoutGrowers } from './inventory.ts';
-import { armWalk, isThroughPair, planSkins, type ArmTube, type HullOk } from './cuts.ts';
+import { MIN_RINGS_BETWEEN, armWalk, isThroughPair, planSkins, type ArmTube, type HullOk } from './cuts.ts';
 import { BULGE_AIM, BULGE_MAX, PACES, buildSkinSteady, creased, hullCovers, onWall, searchBulge } from './mesh.ts';
 import { skinsDigest, type BakedSkin, type BakedSkins, type PlainBake } from './baked.ts';
 import { sdArm, skinKOf, type Capsule } from './sdf.ts';
@@ -499,7 +499,7 @@ export class SkinSet {
       const ok: HullOk = (cs) => { blamed = -1; if (!(hasLiverBranch(j) || hullCovers(this.ringsFor(tubes, cs).pos))) return false; blamed = this.clearOfAxes(j, tubes, cs); return blamed < 0; };
       ok.blame = () => blamed;   // (the arm whose seam stands too near another arm moves out, not the seam nearest J)
       return ok;
-    });
+    }, MIN_RINGS_BETWEEN, true);
   }
 
   /**
