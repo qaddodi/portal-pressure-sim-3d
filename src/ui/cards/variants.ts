@@ -14,7 +14,7 @@ export function variantsOf(slide: Slide, deck?: Deck): Words[] {
   if (!speaks(opts)) return [own, ...ahead];
   const out = [own, ...ahead];
   for (const o of opts) {
-    if (o.how === 'lens' || o.gate || o.tool) continue;
+    if (o.how === 'lens' || o.how === 'unit' || o.gate || o.tool) continue;
     const at = o.slide ? deck?.slides.find((x) => x.id === o.slide) ?? null : null;
     const w = variantWords(slide, o, at);
     if (!out.some((x) => idOf(x) === idOf(w))) out.push(w);

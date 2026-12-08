@@ -93,7 +93,8 @@ export function LobuleCaptions() {
       val = document.createElement('span'); val.className = 'lb-val'; r.appendChild(val);   // (a zone's too: the oxygen lens prints the saturation after its name)
       if (m.kind === 'station') {
         lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
-        ring = document.createElement('i'); ring.className = 'lb-anchor'; root.appendChild(ring);   // (2D draws the dot on what each name names, leader or none)
+        // (2D draws the dot on what each name names, leader or none; a lobule unit's vein is ringed by the unit's own ink, unit-ink.ts)
+        if (m.ring !== false) { ring = document.createElement('i'); ring.className = 'lb-anchor'; root.appendChild(ring); }
       }
       root.appendChild(r);
       const e: El = { tone: '', root: r, name, val, lead, ring, ringTx: '', tx: '', text: '', valText: '', size: '' };
@@ -125,7 +126,7 @@ export function LobuleCaptions() {
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
       const built = buildLobuleCaptions({
         proj, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
-        unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads),
+        unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads), lobuleUnit: cel.lobule.unitDrawn,
       });
       yield;
       const items = level === 'none' ? built.items.filter((it) => it.id.startsWith('z:')) : built.items;
@@ -166,7 +167,7 @@ export function LobuleCaptions() {
             e.root.style.width = `${Math.round(p.w * 100) / 100}px`; e.root.style.height = `${Math.round(p.h * 100) / 100}px`;
             e.root.dataset.form = f.name ? '0' : '2';
             e.root.style.setProperty('--b', `${Math.round(baselineAt(p.h, LS.PAD.y) * 100) / 100}px`);
-            if (mt.kind === 'zone') e.name.style.fontSize = `${fontPx(10.5, vp)}px`;
+            if (mt.kind === 'zone' && id.startsWith('z:')) e.name.style.fontSize = `${fontPx(10.5, vp)}px`;   // (a unit's name, u:name, is a name's size)
           }
           // (a station the slide shows its reading for takes the colour the slide's words give it, with its leader and ring: they cross over to it, never step)
           const tone = mt.kind === 'station' && fig.lit.includes(id) && fig.readsTone ? toneCss(fig.readsTone) : '';
@@ -207,7 +208,7 @@ export function LobuleCaptions() {
     const layoutSig = (): string => {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
-      return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
+      return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, cel.lobule.unitDrawn?.id ?? '', levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
         readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };

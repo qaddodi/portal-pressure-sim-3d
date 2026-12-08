@@ -55,7 +55,7 @@ export interface LectureOut { id: string; file: string; markdown: string; wires:
 export interface ButtonState { label: string; title: string; line: string; fp: Fp | null; own: boolean }
 
 /** Whether a button moves the model (not a lens, a Doppler gate or an instrument option): controls-run.ts movesModel. */
-export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && !o.gate && !o.tool;
+export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && o.how !== 'unit' && !o.gate && !o.tool;
 
 /** The deck's chain results whole (snapshots and bases), from its baked file; null when the file is missing or made from other words. */
 export function deckResults(copied: CopiedDeck): StepResult[] | null {

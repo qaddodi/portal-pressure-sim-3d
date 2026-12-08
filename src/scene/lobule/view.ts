@@ -27,6 +27,7 @@ import { lobuleWorld } from './frames.ts';
 import type { InkContext } from './ink.ts';
 import { washProgress } from './wash.ts';
 import { FieldClient, NeighbourField, fieldQuantizer } from './field.ts';
+import { unitShape, type UnitId, type UnitShape } from './geometry.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
 import { endTaper } from './lymph.ts';
 import { defaultCanvas, type MakeCanvas } from './plate.ts';
@@ -46,7 +47,8 @@ const BILE_ID = 2_000_000;
 const lyWr = (lr: number, k: number) => 1 + k * smooth(1, 4, lr) - 0.12 * (1 - smooth(0.3, 1, lr));
 
 // (zonemarks: the numbers 1 2 3 and their arrows across the lobule, zone-marks.ts; a slide's own, drawn by the captions)
-export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean }
+// (units: the unit's outline drawn even for the Classic lobule, a slide's own (geometry.ts units); free play draws it only for a unit that is not the Classic one)
+export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean; hne?: boolean; zonemarks?: boolean; units?: boolean }
 export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
@@ -145,6 +147,12 @@ export class LobuleView {
   snapModel(m: LobuleModel, beat?: BloodBeat): void { this.setModel(m, beat); Object.assign(this.cur, this.goal); this.dirty = true; }
 
   setLayers(l: Partial<LobuleLayers>): void { this.layers = { ...this.layers, ...l }; this.dirty = true; }
+  /** The way the lobule is drawn (geometry.ts units; Show > Lobule drawn as, and the slides of Inside the lobule that compare them). */
+  private unit: UnitId = 'classic';
+  setUnit(u: UnitId): void { if (u !== this.unit) { this.unit = u; this.dirty = true; } }
+  get currentUnit(): UnitId { return this.unit; }
+  /** The unit whose outline the figure draws now: the one chosen, unless it is the Classic lobule and no slide asks for its outline (free play draws the plain lobule as ever). */
+  get unitDrawn(): UnitShape | null { return this.unit !== 'classic' || this.layers.units ? unitShape(this.unit) : null; }
   get currentLayers(): Readonly<LobuleLayers> { return this.layers; }
 
   /** The colour lens the vessels wear (the Layers menu's, as the 2D lobule colours its lumen by it): the figure's lens where the lobule defines it, Pressure where it does not (lenses/in-view.ts). */

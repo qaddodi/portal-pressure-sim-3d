@@ -22,6 +22,7 @@ import { isPortrait } from './sinusoid/index.ts';
 const stagePortrait = (): boolean => { const s = cel.rig.stageSize; return isPortrait(s.w, s.h); };
 import { shortSide } from './sinusoid/portrait.ts';
 import { lobuleShot, sinusoidShot, type LobuleCam, type LobuleLayers } from './lobule/index.ts';
+import type { UnitId } from './lobule/geometry.ts';
 import { circuitShot, circuitBoxShot } from './circuit/shots.ts';
 import type { ResKey } from './circuit/res-model.ts';
 import { TURN_MS } from './circuit/data.copied.ts';
@@ -170,6 +171,8 @@ export const sceneApi = {
   setCaudatePin(on: boolean, veins = false): void { cel.setCaudatePin(on); cel.setCaudate(on, veins); clock.invalidate('caudate'); },
   /** The lobule's Layers menu (the 2D app starts with lymph on). */
   setLobuleLayers(l: Partial<LobuleLayers>): void { cel.setLobuleLayers(l); clock.invalidate('lobule-layers'); },
+  /** The way the lobule is drawn (geometry.ts units): the outline crosses over to it and the camera, where a caller asks, centres it. */
+  setLobuleUnit(u: UnitId): void { cel.setLobuleUnit(u); clock.invalidate('lobule-unit'); },
   /** Which view the figure is in now (body, lobule, sinusoid, circuit). */
   get figureView(): FigureView { return cel.view; },
   /** The wedge's wash on the lobule and the sinusoid (a slide that says `wash`); `landedAtMs` is when the view lands, the wash begins a beat after it. */

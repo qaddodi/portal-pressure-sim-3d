@@ -8,8 +8,9 @@ import { runFeature, barControl } from './features.ts';
 import { zoomPillUp } from './room.ts';
 import { useLayout } from '../layout/layout-class.ts';
 import { Row } from '../surface/Row.tsx';
+import { Seg } from '../surface/Seg.tsx';
 import { useUi } from '../ui-store.ts';
-import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID } from './figure-switch.ts';
+import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID, UNIT_ID, setUnitPick } from './figure-switch.ts';
 import { showRows, ROW_LABEL, type ShowRowId } from './show-rows.ts';
 import type { ViewId } from './views.ts';
 
@@ -34,11 +35,23 @@ function StainRow() {
   );
 }
 
+/** The way the lobule is drawn: one pick (Classic, Portal, Acinus), the hint of the one picked below it, as the stain's row (Mohammad, 8 Dec 2026, the lobule-definitions mocks, option A). */
+function UnitRow() {
+  const at = useShell((s) => s.figure.unit), title = ROW_LABEL.unit, rows = UI.menus.unit, hint = rows.find((r) => UNIT_ID[r.label] === at)?.hint;
+  return (
+    <>
+      <div className="sh-title">{title}</div>
+      <Seg className="menu-seg fig-unit" label={title} options={rows.map((r) => ({ value: UNIT_ID[r.label]!, label: r.label }))} value={at} onChange={setUnitPick} />
+      {hint ? <small className="fs-hint">{hint}</small> : null}
+    </>
+  );
+}
+
 const BLOOD_KEYS = new Set(['collaterals']);
 const hintOf = (r: object): string | undefined => ('hint' in r ? (r as { hint: string }).hint : undefined);
 
 /** A switch row; the collateral routes live in the scene's own store (src/scene/blood), a lobule overlay in the shell. The row's id is the stored switch's key. */
-function Switch({ id }: { id: Exclude<ShowRowId, 'stain'> }) {
+function Switch({ id }: { id: Exclude<ShowRowId, 'stain' | 'unit'> }) {
   const label = ROW_LABEL[id], hint = hintOf([...UI.menus.blood, ...UI.menus.lobule].find((r) => r.label === label) ?? {});
   const blood = BLOOD_KEYS.has(id);
   const on = useShell((s) => (blood ? false : (s.figure[id as 'zones'] as boolean)));
@@ -67,7 +80,7 @@ export function ShowRows({ view }: { view: ViewId }) {
   if (!rows.length) return null;
   return (
     <div>
-      {rows.map((r) => (r === 'stain' ? <StainRow key={r} /> : <Switch key={r} id={r} />))}
+      {rows.map((r) => (r === 'stain' ? <StainRow key={r} /> : r === 'unit' ? <UnitRow key={r} /> : <Switch key={r} id={r} />))}
       <SettingsPointer />
     </div>
   );

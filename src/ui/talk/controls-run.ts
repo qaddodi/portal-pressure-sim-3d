@@ -14,7 +14,8 @@ import { variantStateOf, sliderOpt, replayOf, type Picked, type Seq, type Replay
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { LENS_IDS, type LensId, DEFAULT_LENS } from '../../scene/lenses/model.ts';
-import { LOBULE_CAMS, type LobuleCam } from '../../scene/lobule/shots.ts';
+import { LOBULE_CAMS, unitCam, type LobuleCam } from '../../scene/lobule/shots.ts';
+import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
 import { camPlan } from '../../decks/hp/cams.ts';
 import { useUi } from '../ui-store.ts';
 import { pressLens } from '../../scene/labels/deck-link.ts';
@@ -52,6 +53,7 @@ async function pickCompareRun(deck: Deck, i: number, o: CompareOpt): Promise<voi
   // a button that moves an instrument: the Doppler's sample spot, or one option of the slide's instrument; the model is left alone (2D abPick)
   if (o.gate) { useDopplerProbe.getState().setGate(o.gate as Gate); return; }
   if (o.tool) { useToolPatch.getState().set(slideKey(deck, i), o.tool); return; }
+  if (o.how === 'unit') { pickUnit(o.unit); return; }
   if (o.how === 'lens') {
     const own = slide.scene?.lens ?? DEFAULT_LENS;
     const lens = o.own && !(LENS_IDS as readonly string[]).includes(o.lens ?? '') ? own : o.lens!;
@@ -106,7 +108,7 @@ export const useWarm = create<{ fps: Record<string, readonly VariantState['fp'][
 }));
 const warming = new Set<string>();
 /** The buttons of a compare row that move the model (not a lens, a Doppler gate or an instrument option). */
-export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && !o.gate && !o.tool;
+export const movesModel = (o: CompareOpt): boolean => o.how !== 'lens' && o.how !== 'unit' && !o.gate && !o.tool;
 /** Work out every model-moving button's state, and a what-if slider's ends and the points between, for slide i (once, when its own state is in). The
  *  slider's are the states a drag settles at (`dragWhatIf`: the same
  *  call, so the same cached answer), so a reading a slider cannot move keeps only its own width, and one it moves holds the widest it takes: no gap stands after either (roll-reserve.ts `seen`). */
@@ -160,6 +162,14 @@ export function dragWhatIf(deck: Deck, i: number, paths: readonly string[], x: n
 }
 /** Where the slider starts: the slide's own value at its first path (its computed state's parameters), else the low end. */
 export const whatIfStart = (deck: Deck, i: number, paths: readonly string[], min: number): number => valueAt(stateOf(deck, i)?.params, paths[0]!) ?? min;
+
+/** A unit button (Inside the lobule, slides 4 and 5): the lobule is drawn as that unit, the outline crossing over, and the camera glides to centre it (geometry.ts units, shots.ts unitShot). */
+export function pickUnit(u: string | undefined): void {
+  if (!u || !(UNIT_IDS as readonly string[]).includes(u)) return;
+  sceneApi.setLobuleUnit(u as UnitId);
+  const room = useUi.getState().boxes.free;
+  if (room.w > 0 && room.h > 0) sceneApi.showView('lobule', room, unitCam(u as UnitId));
+}
 
 /** The scale pill: the anatomy (the slide's own shot), the lobule or the sinusoid. */
 export function pickScale(deck: Deck, i: number, scale: Scale, land?: string): void {

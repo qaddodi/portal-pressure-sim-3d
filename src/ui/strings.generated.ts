@@ -539,6 +539,26 @@ export const UI = {
     "hint": "Silver: the plates' fine framework black, scars pale"
    }
   ],
+  "unit": [
+   {
+    "menu": "Show",
+    "section": "Lobule drawn as",
+    "label": "Classic",
+    "hint": "Central vein in the middle, portal tracts at the corners"
+   },
+   {
+    "menu": "Show",
+    "section": "Lobule drawn as",
+    "label": "Portal",
+    "hint": "Portal tract in the middle, central veins at the corners"
+   },
+   {
+    "menu": "Show",
+    "section": "Lobule drawn as",
+    "label": "Acinus",
+    "hint": "Zone 1 beside the portal tract, zone 3 at the central veins"
+   }
+  ],
   "labels": [
    {
     "menu": "Settings",

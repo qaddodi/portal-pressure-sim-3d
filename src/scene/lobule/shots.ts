@@ -14,6 +14,7 @@ import { LOBULE_SCALE, SIN_SCALE, lobuleWorld, sinusoidWorld } from './frames.ts
 import { FILL } from '../camera/room.ts';
 import { LOBULE_R } from './sizes.ts';
 import { PORTRAIT_ROLL, shownUm } from '../sinusoid/portrait.ts';
+import { UNIT_IDS, unitShape, type UnitId } from './geometry.ts';
 /** Micrometres across the stretch the sinusoid's own shot frames: `SPAN_UM` of sinusoid/view.ts, kept here so the shots do not import the view. */
 const SPAN_UM = 97.4;
 
@@ -26,11 +27,15 @@ export const SINUSOID_ORIGIN: V3 = [0, 0, 0];
 /** The sinusoid's drawn length (portal end at -L/2, central vein end at +L/2). */
 export const SINUSOID_L = 6;
 
-export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'lobule:triad-close' | 'lobule:sinusoid-close' | 'lobule:central-close' | 'sinusoid';
+export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'lobule:triad-close' | 'lobule:sinusoid-close' | 'lobule:central-close' | 'sinusoid'
+  | `lobule:unit-${UnitId}`;
 export const LOBULE_CAMS: readonly LobuleCam[] = [
   'lobule', 'lobule:fit', 'lobule:triad', 'lobule:sinusoid', 'lobule:central',
   'lobule:triad-close', 'lobule:sinusoid-close', 'lobule:central-close', 'sinusoid',
+  ...UNIT_IDS.map((u) => `lobule:unit-${u}` as const),
 ];
+/** The camera that centres a lobule unit (geometry.ts units): the slides that compare the units and Show > Lobule drawn as land on it. */
+export const unitCam = (u: UnitId): LobuleCam => `lobule:unit-${u}`;
 
 /** The portal triad's frame (Mohammad, 25 Nov, "do it", docs/approved/framing-rules.md S7): 1.75 times closer than 2D's 2x station (zoom 3.5), centred ON the tract (the corner at angle pi, x = -1 R; the small vessels stand out to -1.106 R and its collagen reaches 0.23 R,
  *  collagen-edge.ts TRACT_REACH_PX), not 0.12 R in from it. The triad was 18 % of a Mac room's width and 24 % of a phone's; it is now 31 % to 45 %, the schisto cuff (0.23 R each way) still whole (30 px or more of air upright, 11 px on a phone held sideways: tests/scene-lobule-triad-frame.test.ts). */
@@ -73,6 +78,7 @@ const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (
 export function lobuleShot(cam: LobuleCam): Shot {
   const [ox, oy, oz] = LOBULE_ORIGIN;
   if (cam === 'sinusoid') return sinusoidShot();
+  if (cam.startsWith('lobule:unit-')) return unitShot(cam.slice(12) as UnitId);
   const close = cam.endsWith('-close');
   const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7).replace('-close', '') as 'triad' | 'sinusoid' | 'central');
   const st = close ? CLOSE[part as 'triad' | 'sinusoid' | 'central'] : STATION[part];
@@ -86,6 +92,24 @@ export function lobuleShot(cam: LobuleCam): Shot {
     half: part === 'fit' ? [FIT_BOUNDS[0] * LOBULE_SCALE, FIT_BOUNDS[1] * LOBULE_SCALE] : [(FIT_HALF[0] / st.zoom) * LOBULE_SCALE, (FIT_HALF[1] / st.zoom) * LOBULE_SCALE],
     // (a phone's whole-lobule box is 2D's 1.05 R, but the corners' dots and the tract glow reach 1.12 R: the box is never narrower than the lobule's own bounds, so none is cut at the screen's edge; capture af1c51a0, Mohammad 25 Nov)
     halfNarrow: [((part === 'fit' ? Math.max(FIT_HALF_NARROW[0], FIT_BOUNDS[0]) : FIT_HALF_NARROW[0]) / st.zoom) * LOBULE_SCALE, (FIT_HALF_NARROW[1] / st.zoom) * LOBULE_SCALE],
+  };
+}
+
+/** The air round a unit's outline when the camera centres it (lobule radii each way): the rings on its veins and the tracts' small vessels stay whole inside the room. */
+export const UNIT_AIR = 0.14;
+/** The shot that centres a lobule unit (Mohammad, 8 Dec 2026, the lobule-definitions mocks: "the camera centres the unit"): the outline's box with UNIT_AIR round it fills the room
+ *  as the whole lobule's bounds do (LOBULE_SHARE), face on. The Classic lobule is the whole-lobule shot itself, so its button never moves the camera off the slide's own frame. */
+export function unitShot(u: UnitId): Shot {
+  if (u === 'classic') return lobuleShot('lobule:fit');
+  const [ox, oy, oz] = LOBULE_ORIGIN, s = unitShape(u);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of s.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const hx = ((x1 - x0) / 2 + UNIT_AIR) * LOBULE_R * FILL / LOBULE_SHARE, hy = ((y1 - y0) / 2 + UNIT_AIR) * LOBULE_R * FILL / LOBULE_SHARE;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return {
+    yaw: YAW, pitch: PITCH, r: 6 * LOBULE_SCALE,
+    target: lobuleWorld([ox + cx * LOBULE_R, oy - cy * LOBULE_R, oz]),
+    half: [hx * LOBULE_SCALE, hy * LOBULE_SCALE], halfNarrow: [hx * LOBULE_SCALE, hy * LOBULE_SCALE],
   };
 }
 

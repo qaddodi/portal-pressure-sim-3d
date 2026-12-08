@@ -285,3 +285,131 @@ export function* buildLobuleSteps(seed = 7, opts: { bend?: boolean } = {}): Gene
   return { R: 1, rs0, rsN, rcv0, rt, courses, triads, corners: C, cells, stellate, septa, joins };
 }
 
+// ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// The four ways the lobule is drawn (Mohammad, 8 Dec 2026: "Lobule drawn as" in Show, and slides 4 and 5 of Inside the lobule; mocks in
+// /mnt/project-files/mocks/2026-12-08-lobule-definitions/, docs/approved/lobule-units.md). Pure numbers, in plate units (lobule radii, x right, y DOWN, the central vein of
+// the lobule in focus at 0,0, its corners at k x 60 degrees): the unit's outline, the point the camera centres, the places its names stand and how its zones run.
+//  - Classic lobule (Kiernan, 1833): the hexagon, the central vein in the middle, a portal tract at each corner.
+//  - Portal lobule (Mall, 1906): the triangle of the three central veins round one portal tract, the tract in the middle.
+//  - Acinus (Rappaport, 1954): the diamond of two portal tracts and two central veins about their shared edge; zone 1 along the tracts' axis, zone 3 at the veins.
+//  - Voronoi lobule (Lau and colleagues, 2021): the cell of the plane nearer one central vein than any other, the veins where they stand in the tissue (voronoi.ts).
+
+/** A point of a unit's outline (lobule radii, y down). */
+export type UnitP = readonly [number, number];
+export type UnitId = 'classic' | 'portal' | 'acinus' | 'voronoi';
+export const UNIT_IDS: readonly UnitId[] = ['classic', 'portal', 'acinus', 'voronoi'];
+
+const S3 = Math.sqrt(3);
+/** A lobule of the regular lattice: the central vein of each, in plate units (flat-topped hexagons of radius 1 tile the plane on this lattice). */
+export const latticeAt = (q: number, r: number): UnitP => [1.5 * q, S3 * (r + q / 2)];
+/** The hexagon of radius 1 about a centre, corners at k x 60 degrees. */
+export const hexAbout = (c: UnitP, s = 1): UnitP[] => Array.from({ length: 6 }, (_, k) => [c[0] + s * Math.cos((k * Math.PI) / 3), c[1] + s * Math.sin((k * Math.PI) / 3)] as UnitP);
+
+/** What the unit's name on the figure says: its name and who drew it first (the Show row's words are strings.generated.ts menus.unit). */
+export const UNIT_WORDS: Record<UnitId, { name: string; who: string }> = {
+  classic: { name: 'Classic lobule', who: 'Kiernan, 1833' },
+  portal: { name: 'Portal lobule', who: 'Mall, 1906' },
+  acinus: { name: 'Acinus', who: 'Rappaport, 1954' },
+  voronoi: { name: 'Voronoi lobule', who: 'Lau and colleagues, 2021' },
+};
+
+/** A unit as the figure draws it. */
+export interface UnitShape {
+  id: UnitId;
+  /** the outline, corners in order */
+  poly: UnitP[];
+  /** where the camera centres when the unit is chosen (the outline's own middle: its bounding box's centre) */
+  centre: UnitP;
+  /** the central veins and portal tracts the unit's names stand on */
+  veins: UnitP[]; tracts: UnitP[];
+  /** the acinus's zones: the axis the tracts lie on (two points) and how far from it zone 3 ends (the veins), or null for a unit with no zones drawn */
+  zones: { a: UnitP; b: UnitP; reach: number } | null;
+}
+
+const boxMid = (poly: readonly UnitP[]): UnitP => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+};
+
+/** The portal tract the portal lobule and the acinus are drawn round: the lobule's corner 1 (lower right of its centre on the screen), whose three lobules are the one in focus and its
+ *  neighbours at (1.5, sqrt3/2) and (0, sqrt3). */
+export const UNIT_TRACT: UnitP = [0.5, S3 / 2];
+
+const shapes = new Map<UnitId, UnitShape>();
+/** The unit as the figure draws it, made once (a frame asks for it every time it steps). */
+export function unitShape(id: UnitId): UnitShape {
+  let s = shapes.get(id);
+  if (!s) { s = makeShape(id); shapes.set(id, s); }
+  return s;
+}
+function makeShape(id: UnitId, voronoiCell?: { poly: UnitP[]; vein: UnitP }): UnitShape {
+  if (id === 'classic') {
+    const poly = hexAbout([0, 0]);
+    return { id, poly, centre: [0, 0], veins: [[0, 0]], tracts: [poly[0]!], zones: null };
+  }
+  if (id === 'portal') {
+    const poly: UnitP[] = [[0, 0], latticeAt(1, 0), latticeAt(0, 1)];
+    return { id, poly, centre: centroid(poly), veins: poly, tracts: [UNIT_TRACT], zones: null };
+  }
+  if (id === 'acinus') {
+    // (the edge the lobule in focus shares with the one below it: corners 2 and 1, the two tracts; the two veins at either end of the diamond)
+    const a: UnitP = [-0.5, S3 / 2], b: UnitP = [0.5, S3 / 2], cvA: UnitP = [0, 0], cvB = latticeAt(0, 1);
+    const poly: UnitP[] = [cvA, b, cvB, a];
+    return { id, poly, centre: boxMid(poly), veins: [cvA, cvB], tracts: [a, b], zones: { a, b, reach: S3 / 2 } };
+  }
+  const cell = voronoiCell ?? { poly: hexAbout([0, 0]), vein: [0, 0] as UnitP };
+  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [], zones: null };
+}
+
+/** The triangle's centroid (the portal lobule's middle is its tract). */
+function centroid(poly: readonly UnitP[]): UnitP {
+  let x = 0, y = 0;
+  for (const p of poly) { x += p[0]; y += p[1]; }
+  return [x / poly.length, y / poly.length];
+}
+
+/** The acinus's zone at a point, as a share of the way from the tracts' axis (0) to the veins (1): zone 1 under 1/3, zone 2 to 2/3, zone 3 past (the same thirds the zone names use). */
+export function acinusDepth(z: NonNullable<UnitShape['zones']>, p: UnitP): number {
+  const ux = z.b[0] - z.a[0], uy = z.b[1] - z.a[1], l = Math.hypot(ux, uy) || 1;
+  // (the distance off the axis line, across it: the zones run as bands along the axis, as Rappaport draws them)
+  const d = Math.abs((p[0] - z.a[0]) * (-uy / l) + (p[1] - z.a[1]) * (ux / l));
+  return Math.min(1, d / z.reach);
+}
+
+/** Whether a point lies inside a convex outline (either winding). */
+export function inside(poly: readonly UnitP[], p: UnitP): boolean {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!, b = poly[(i + 1) % poly.length]!, c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    if (Math.abs(c) < 1e-12) continue;
+    const s = Math.sign(c);
+    if (sign === 0) sign = s; else if (s !== sign) return false;
+  }
+  return true;
+}
+
+/** The lobules of the regular lattice the outline reaches into: each one whose hexagon the outline overlaps (a corner shared is not enough). The figure draws these as sharp copies of the
+ *  lobule in focus; the rest stay blurred (Mohammad, 8 Dec 2026, "unblur them into a copy of the more detailed lobule"). The lobule in focus (0, 0) is never in the list: it is the real one. */
+export function touchedLobules(poly: readonly UnitP[], reach = 4): UnitP[] {
+  const out: UnitP[] = [];
+  for (let q = -reach; q <= reach; q++) for (let r = -reach - 2; r <= reach + 2; r++) {
+    const c = latticeAt(q, r);
+    if (Math.abs(c[0]) < 1e-9 && Math.abs(c[1]) < 1e-9) continue;
+    if (overlaps(hexAbout(c), poly)) out.push(c);
+  }
+  return out;
+}
+
+/** Two convex polygons overlap with some area (separating axis test, a touch along an edge or at a corner does not count). */
+export function overlaps(a: readonly UnitP[], b: readonly UnitP[]): boolean {
+  for (const poly of [a, b]) for (let i = 0; i < poly.length; i++) {
+    const p = poly[i]!, q = poly[(i + 1) % poly.length]!, nx = q[1] - p[1], ny = p[0] - q[0];
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const v of a) { const d = v[0] * nx + v[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+    for (const v of b) { const d = v[0] * nx + v[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+    const eps = 1e-6 * Math.hypot(nx, ny);
+    if (a1 <= b0 + eps || b1 <= a0 + eps) return false;
+  }
+  return true;
+}

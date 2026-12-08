@@ -7,6 +7,8 @@ import type { CopiedSlide } from './hp/types.ts';
 /** One button of a compare group: what it switches, by the first field it has. `own` marks the slide's own state (pressed when the slide opens). */
 export interface CompareOpt {
   label: string; short?: string; own?: boolean; params?: Record<string, unknown>; preset?: string; slide?: string; lens?: string;
+  /** the way the lobule is drawn this button shows (scene/lobule/geometry.ts): the outline crosses over and the camera centres it; the model is left alone */
+  unit?: string;
   /** the Doppler gate or the instrument options this button sets (the model is left alone) */
   gate?: string; tool?: Record<string, unknown>;
   /** the days the patient this button names lives at its params (2D `days`) */
@@ -14,13 +16,14 @@ export interface CompareOpt {
   /** the words this button brings with its patient (2D variantWords): its own title, line, kicker and level */
   title?: string; line?: string; kicker?: string; site?: string;
   /** what pressing it does (2D abChoice): switch the lens, ease the model to a state (a patient, another slide, the slide's own), or patch the live parameters */
-  how: 'lens' | 'state' | 'params';
+  how: 'lens' | 'state' | 'params' | 'unit';
 }
 /** What a compare button does (2D presenter-words.js abChoice): a lens button switches the colours; a patient (`preset`), a time point (`slide`) or the slide's own button in a row
  *  that has one (or that names no parameters of its own) eases the model to a state; any other button patches the live parameters. */
-export function howOf(list: readonly { lens?: unknown; preset?: unknown; slide?: unknown; own?: unknown; params?: unknown }[], k: number): CompareOpt['how'] {
+export function howOf(list: readonly { lens?: unknown; preset?: unknown; slide?: unknown; own?: unknown; params?: unknown; unit?: unknown }[], k: number): CompareOpt['how'] {
   const o = list[k]!;
   if (o.lens) return 'lens';
+  if (o.unit) return 'unit';
   if (o.preset || o.slide || (o.own && (!o.params || list.some((p) => p.preset || p.slide)))) return 'state';
   return 'params';
 }
@@ -74,6 +77,7 @@ function compareOf(s: CopiedSlide): SlideControls['compare'] {
     label: String(o.label ?? ''), ...(typeof o.short === 'string' ? { short: o.short } : {}), ...(o.own ? { own: true } : {}),
     ...(rec(o.params) ? { params: o.params } : {}), ...(typeof o.preset === 'string' ? { preset: o.preset } : {}),
     ...(typeof o.slide === 'string' ? { slide: o.slide } : {}), ...(typeof o.lens === 'string' ? { lens: o.lens } : {}),
+    ...(typeof o.unit === 'string' ? { unit: o.unit } : {}),
     ...(typeof o.gate === 'string' ? { gate: o.gate } : {}), ...(rec(o.tool) ? { tool: o.tool } : {}),
     ...(typeof o.days === 'number' ? { days: o.days } : {}),
     ...(typeof o.title === 'string' ? { title: o.title } : {}), ...(typeof o.line === 'string' ? { line: o.line } : {}),
@@ -82,6 +86,7 @@ function compareOf(s: CopiedSlide): SlideControls['compare'] {
   }));
   // (the slide's own button, in a row that moves an instrument, puts the slide's own options back: abChoice `tool: null`, an empty patch here)
   if (opts.some((o) => o.tool)) for (const o of opts) if (o.own && !o.tool && !o.gate && !o.lens && !o.preset && !o.slide) o.tool = {};
+  if (opts.some((o) => o.unit)) return { opts, name: 'Draw the lobule as' };
   const lens = opts.some((o) => o.lens), params = opts.some((o) => o.params && 'fenestrae' in o.params), gate = opts.some((o) => o.gate), tool = opts.some((o) => o.tool);
   return { opts, name: lens ? 'Color the vessels by' : gate ? 'Sample the stent at' : tool ? 'Change the instrument\'s view' : params ? 'Open or close the fenestrae on the live model' : 'Switch treatment on the live model' };
 }

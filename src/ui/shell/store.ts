@@ -7,6 +7,7 @@ import type { ViewId } from './views.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
 export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
 /** The panels of the shell that stood in the menus' slot until stage 2 of the menu unification: each has its own flag (`panels`), so a menu opens over them;
@@ -27,8 +28,10 @@ export interface Figure {
   labelLevel: LabelLevel;
   /** Layers (the lobule view) */
   zones: boolean; lymph: boolean; bile: boolean; trichrome: boolean; reticulin: boolean; hne: boolean;
+  /** The way the lobule is drawn (Show > Lobule drawn as; scene/lobule/geometry.ts) */
+  unit: UnitId;
 }
-export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false, hne: false };
+export const FIGURE_DEFAULTS: Figure = { labelLevel: 'key', zones: false, lymph: true, bile: true, trichrome: false, reticulin: false, hne: false, unit: 'classic' };
 
 export interface ToastAction { label: string; run(): void }
 export interface Toast { id: number; text: string; tone: 'info' | 'bad'; action?: ToastAction }
@@ -89,7 +92,8 @@ export function loadFigure(): Figure {
     const b = (k: keyof Figure) => (typeof o[k] === 'boolean' ? o[k] : (FIGURE_DEFAULTS[k] as boolean));
     const labelLevel = ['key', 'all', 'none'].includes(o.labelLevel) ? o.labelLevel : 'key';
     return { labelLevel, zones: b('zones'), lymph: b('lymph'), bile: b('bile'), trichrome: o.triDefaultOff === true ? b('trichrome') : false,
-      reticulin: b('reticulin') && !(o.triDefaultOff === true && b('trichrome')), hne: b('hne') && !b('reticulin') && !(o.triDefaultOff === true && b('trichrome')) };
+      reticulin: b('reticulin') && !(o.triDefaultOff === true && b('trichrome')), hne: b('hne') && !b('reticulin') && !(o.triDefaultOff === true && b('trichrome')),
+      unit: (UNIT_IDS as readonly string[]).includes(o.unit) ? (o.unit as UnitId) : 'classic' };
   } catch { return { ...FIGURE_DEFAULTS }; }
 }
 const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify({ ...f, triDefaultOff: true })); } catch { /* kept for this visit */ } };

@@ -80,6 +80,7 @@ const TABLE: Feature[] = [
   done('calipers', 'B11', 'Calipers on a varix or the spleen', 'src/ui/deck/figure-link.ts'),
   done('layers:zones', 'B8', 'The lobule\'s zone bands', 'src/ui/deck/procs-link.ts'),
   done('layers:zonemarks', 'B8', 'The lobule\'s zone numbers 1 2 3 with their arrows', 'src/scene/lobule/zone-marks.ts'),
+  done('layers:units', 'B8', 'The lobule unit\'s outline, rings and zones (Classic, Portal, Acinus)', 'src/scene/lobule/mark.ts'),
   done('layers:trichrome', 'B8', 'The lobule\'s trichrome stain, eased on by the slide', 'src/ui/deck/procs-link.ts'),
   done('scales', 'B12', 'The Anatomy / Lobule / Sinusoid scale switch on the slide', 'src/ui/cards/SlideControls.tsx'),
   done('view:circuit', 'B7', 'The Circuit view', 'src/scene/circuit/geometry.ts'),
@@ -163,6 +164,7 @@ export function needsOf(s: CopiedSlide): string[] {
   if (s.wash) need.add('wash');
   if (Array.isArray(s.layers) && s.layers.includes('zones')) need.add('layers:zones');
   if (Array.isArray(s.layers) && s.layers.includes('zonemarks')) need.add('layers:zonemarks');
+  if (Array.isArray(s.layers) && s.layers.includes('units')) need.add('layers:units');
   if (Array.isArray(s.layers) && s.layers.includes('trichrome')) need.add('layers:trichrome');
   if (s.scales) need.add('scales');
   if (s.view === 'circuit') need.add('view:circuit');

@@ -14,14 +14,16 @@ const HEIGHTS = [320, 390, 499, 500, 667, 844, 1080];
 test('the table names every view, and every row it lists has words in the strings', () => {
   assert.deepEqual(Object.keys(VIEW_ROWS).sort(), VIEWS.map((v) => v.id).sort(), 'a new view has a row list the day it is added');
   const words = new Set<string>([...UI.menus.blood, ...UI.menus.lobule].map((r) => r.label));
-  for (const rows of Object.values(VIEW_ROWS)) for (const r of rows) if (r !== 'stain') assert.ok(words.has(ROW_LABEL[r]), `${r} has its words in strings.generated.ts`);
+  for (const rows of Object.values(VIEW_ROWS)) for (const r of rows) if (r !== 'stain' && r !== 'unit') assert.ok(words.has(ROW_LABEL[r]), `${r} has its words in strings.generated.ts`);
   assert.equal(UI.menus.stain.length, 4, 'the stain is one pick of four');
+  // (Lobule drawn as: one pick, its words a section of their own; Mohammad, 8 Dec 2026, docs/approved/lobule-units.md)
+  assert.ok(UI.menus.unit.length >= 3 && UI.menus.unit.every((r) => r.section === ROW_LABEL.unit), 'the way the lobule is drawn is one pick');
 });
 
 test('Circuit and Anatomy hold the collateral routes, the Lobule its layers and stain, the Sinusoid nothing', () => {
   assert.deepEqual(VIEW_ROWS.circuit, ['collaterals']);
   assert.deepEqual(VIEW_ROWS.anatomic, ['collaterals']);
-  assert.deepEqual(VIEW_ROWS.lobule, ['zones', 'lymph', 'bile', 'stain']);
+  assert.deepEqual(VIEW_ROWS.lobule, ['zones', 'lymph', 'bile', 'unit', 'stain']);
   assert.deepEqual(VIEW_ROWS.sinusoid, []);
 });
 
@@ -51,13 +53,13 @@ test('the stain has one home on a screen: the pill where it stands, the Show men
       else assert.ok(!inShow && !onPill, `${view} at ${h} px: a view with no stain shows none`);
     }
   }
-  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H), ['zones', 'lymph', 'bile'], 'the pill is up: Show holds three switches');
-  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H - 1), ['zones', 'lymph', 'bile', 'stain'], 'a phone on its side has no pill: Show keeps the stain');
+  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H), ['zones', 'lymph', 'bile', 'unit'], 'the pill is up: Show holds three switches and the way the lobule is drawn');
+  assert.deepEqual(showRows('lobule', STAIN_PILL_MIN_H - 1), ['zones', 'lymph', 'bile', 'unit', 'stain'], 'a phone on its side has no pill: Show keeps the stain');
 });
 
 test('the right-click Figure row says what Show holds on this screen', () => {
-  assert.equal(showWords(showRows('lobule', 844)), 'Zones, Lymph, Bile');
-  assert.equal(showWords(showRows('lobule', 390)), 'Zones, Lymph, Bile, Stain');
+  assert.equal(showWords(showRows('lobule', 844)), 'Zones, Lymph, Bile, Units');
+  assert.equal(showWords(showRows('lobule', 390)), 'Zones, Lymph, Bile, Units, Stain');
   assert.equal(showWords(showRows('anatomic', 844)), 'Collateral routes');
 });
 

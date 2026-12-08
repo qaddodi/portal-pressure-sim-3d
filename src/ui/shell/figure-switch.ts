@@ -6,6 +6,9 @@ import { useLabels } from '../../scene/labels/store.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
+import { useUi } from '../ui-store.ts';
+import { unitCam } from '../../scene/lobule/shots.ts';
+import type { UnitId } from '../../scene/lobule/geometry.ts';
 
 export const BLOOD_SWITCHES = ['chevrons', 'keyChevrons', 'chips', 'collaterals', 'labels'] as const satisfies readonly (keyof BloodChoice)[];
 export const LAYER_SWITCHES = ['zones', 'lymph', 'bile', 'trichrome', 'reticulin', 'hne'] as const;
@@ -91,3 +94,16 @@ export const DROPS: Record<StainPick, Drop> = {
   // reticulin: the net of black fibres (the figure's own fibre colour) over pale pink, as the stain looks
   reticulin: { from: H.retCyto, to: H.retDeep, edge: H.retFibre, fibres: ['20,50 45,44 80,52', '20,72 50,66 80,74', '40,30 44,60 38,95', '62,30 58,60 64,95'] },
 };
+
+// ---- Show > Lobule drawn as (Mohammad, 8 Dec 2026, the lobule-definitions mocks, option A; docs/approved/lobule-units.md): one pick of the ways the lobule is drawn.
+// The figure draws the unit's outline (the Classic lobule draws none in free play: today's picture) and, in the Lobule, the camera glides to centre it.
+// A talk draws its own slide's unit and gives the pick back when it closes.
+/** The words of Show > Lobule drawn as (strings.generated.ts menus.unit) and the unit each picks: the Voronoi lobule joins once each of its cells grows its own lobule. */
+export const UNIT_ID: Record<string, UnitId> = { Classic: 'classic', Portal: 'portal', Acinus: 'acinus' };
+export function setUnitPick(u: UnitId): void {
+  useShell.getState().setFigure({ unit: u });
+  if (talkOn()) return;
+  sceneApi.setLobuleUnit(u);
+  const s = useShell.getState(), room = useUi.getState().boxes.free;
+  if (s.view === 'lobule' && room.w > 0 && room.h > 0) sceneApi.showView('lobule', room, unitCam(u));
+}

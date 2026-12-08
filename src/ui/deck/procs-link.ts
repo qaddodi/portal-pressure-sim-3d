@@ -30,7 +30,7 @@ import { UNITS_PER_SCENE } from '../../scene/frame2d.ts';
 import { ARRIVE_MS } from './scene-link.ts';
 import { stepCamera, type StepCam } from './step-camera.ts';
 import { slideLanded, onLanded } from './landing.ts';
-import { askOf, eusStationOf, layersWant, procKey, specFor, stepsOfPlan, stopOf, type ProcCursor, type ProcPhase, type ProcPlan } from './procs-plan.ts';
+import { askOf, eusStationOf, layersWant, unitOf, procKey, specFor, stepsOfPlan, stopOf, type ProcCursor, type ProcPhase, type ProcPlan } from './procs-plan.ts';
 import { setProcStep } from './proc-step.ts';
 import { runCards, type CardRun } from '../../scene/labels/proc-cards.ts';
 import { clearProc, setAfter, setProc, useProc } from './procs-state.ts';
@@ -344,9 +344,10 @@ export function linkProcs(): () => void {
    *  does not name them; once the talk is closed the viewer's own come back. Both ease (the scene's own fades), nothing pops. */
   function restoreLayers(): void {
     clock.cancel(layerTimer);
-    const { zones, lymph, bile, trichrome, reticulin, hne } = useShell.getState().figure, viewer = { zones, lymph, bile, trichrome, reticulin, hne };
+    const { zones, lymph, bile, trichrome, reticulin, hne, unit } = useShell.getState().figure, viewer = { zones, lymph, bile, trichrome, reticulin, hne };
     const talk = !!useUi.getState().deck;
-    sceneApi.setLobuleLayers(talk ? layersWant(viewer, {}) : viewer);
+    sceneApi.setLobuleLayers(talk ? layersWant(viewer, {}) : { ...viewer, units: false });
+    sceneApi.setLobuleUnit(talk ? 'classic' : unit);
     layersOn = talk;
   }
 
@@ -381,7 +382,8 @@ export function linkProcs(): () => void {
       const f = useShell.getState().figure, want = layersWant({ lymph: f.lymph, zones: f.zones, bile: f.bile, trichrome: f.trichrome, reticulin: f.reticulin, hne: f.hne }, s);
       layersOn = true;
       clock.cancel(layerTimer);
-      const apply = () => sceneApi.setLobuleLayers(want);
+      const unit = unitOf(s);
+      const apply = () => { sceneApi.setLobuleLayers(want); sceneApi.setLobuleUnit(unit); };
       // (the dive's own time, read from the camera a tick after the slide's move is sent: a typed 1250 ms put the layers on 250 ms before the 1.5 s dive landed, audit D1, 3 Dec)
       if (view === 'body' && wasView !== 'body') layerTimer = clock.after(() => { layerTimer = clock.after(apply, sceneApi.cameraMsLeft); }, 0); else apply();
       plan = ask.procedure;

@@ -21,6 +21,8 @@ import type { LobuleView } from '../lobule/view.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Course, LobuleNet, P2 as LP2 } from '../lobule/geometry.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
+import { UnitInk } from '../lobule/mark.ts';
+import type { UnitShape } from '../lobule/geometry.ts';
 import { AN_K, DISC_R, DUCT_R, LT_R, RS_N, lyTaper, congShare, inletRadius, sinRadius, twigR } from '../lobule/widths.ts';
 /** The space of Disse's band and the widest bile canaliculus (lobule radii), which shrink to nothing as their layers go off (2D: lobule-zoom-field.js, lobule-bile.js). */
 const BILE_BC_R = 0.0036;
@@ -129,6 +131,8 @@ interface Flat {
   layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
   setStainShown(s: StainKind | null): void;
   lyFade: number; bileFade: number; zoneFade: number;
+  /** the lobule unit whose outline the figure draws (geometry.ts units), null for none */
+  unitDrawn?: UnitShape | null;
   look: LookId;
   isVisible: boolean;
   readonly sinSwell: { whole: number; share: number };
@@ -345,6 +349,8 @@ export class Lobule3D {
   // the marks plate: 2D's painter with the cells left out
   private readonly marks: Mesh;
   private readonly marksMat: ShaderMaterial;
+  /** the lobule unit's outline, rings and zones (lobule/mark.ts UnitInk), made with the marks plate so its program compiles under the splash */
+  private readonly unitInk: UnitInk;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly tex: CanvasTexture | null;
   private readonly shape: ReturnType<typeof plateShape>;
@@ -448,6 +454,9 @@ export class Lobule3D {
     this.cvScar.renderOrder = ORDER.lobuleScar;
     for (const p of [this.ground, this.cells, this.nuclei, ...vessels, this.cvScar]) this.group.add(p.group);
     this.group.add(this.marks);
+    this.unitInk = new UnitInk(R, this.fade, MICRO_DPR);
+    this.unitInk.mesh.position.z = LZ.marks;
+    this.group.add(this.unitInk.mesh);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
     if (!lazy) this.buildVessels();
     this.group.visible = false;
@@ -598,12 +607,22 @@ export class Lobule3D {
     const washing = this.stepWash(now);
     const flowing = this.stepFlow(now, rate, lymphOn, bileOn);
     this.lap('wash and flow');
-    return flowing || washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy;
+    const unitBusy = this.stepUnit(now);
+    return flowing || washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
   }
 
   // ---- the flow marks (quiet chevrons inside each vessel; they stop at the central vein's mouth and with the simulation) ------------------------
 
   // ---- the wedge's wash (HVPG and PPG decks, slide 5): amber over the blood's own vessels, the sinusoids and the central vein, in a front from the centre out ----------------
+
+  private unitAt = -1;
+  /** The unit's ink eased toward what the view asks (geometry.ts units): a change crosses over, never a snap. */
+  private stepUnit(now: number): boolean {
+    const dt = this.unitAt < 0 ? 0 : clamp(now - this.unitAt, 0, 100);
+    this.unitAt = now;
+    this.unitInk.show(this.flat.unitDrawn ?? null);
+    return this.unitInk.step(dt);
+  }
 
   private washAt = -1;
   /** The wash's strength as drawn, eased toward the slide's (it comes in and goes away, never at once), and the front it was last drawn at. */
@@ -675,6 +694,7 @@ export class Lobule3D {
     this.lt.setTint(tone('lymph')); this.duct.setTint(tone('lymph')); this.mouthLv.setTint(tone('lymph'));
     // the lens-coloured parts carry their colour in the vertices (stepInk), so their tint is white; this is the one place any vessel tint is written (a geometry build never writes a material uniform)
     for (const p of [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.mouthPv, this.mouthCv, this.twigs, this.mouthHa]) p.setTint([1, 1, 1]);
+    this.unitInk.applyLook(look);
     this.inkKey = '';
   }
 
@@ -1721,7 +1741,7 @@ export class Lobule3D {
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose();
     this.awayUp?.dispose(); this.awayUp = null;
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.unitInk.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);
     this.ahead.clear(); if (this.aheadTimer !== null) clock.cancel(this.aheadTimer);
     this.plateReady?.bmp.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();

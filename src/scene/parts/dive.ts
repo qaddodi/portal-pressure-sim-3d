@@ -5,6 +5,7 @@ import { fieldWide } from '../lobule/field.ts';
 import { ORGAN_CUT } from '../organs/layer.ts';
 import { effectiveDistance } from '../camera/room.ts';
 import { type LobuleHit, bloodBeat, bloodSpeed, lobuleModel, sinusoidTargets, type BloodBeat, type LobuleLayers } from '../lobule/index.ts';
+import type { UnitId } from '../lobule/geometry.ts';
 import { LOBULE_SCALE, SIN_SCALE, sinusoidWorld } from '../lobule/frames.ts';
 import { lobuleShot } from '../lobule/shots.ts';
 import { shortSide } from '../sinusoid/portrait.ts';
@@ -134,6 +135,7 @@ export const divePart = scenePart<CelScene>()({
   /** The sinusoid reads the lobule's model under the FIGURE's lens (it applies its own fallback, lenses/in-view.ts), not the lobule's. */
   feedSinusInk(): void { const c = this.lobule.inkContext(); if (c) this.sinus.setInk(c, this.lobule.askedLens); },
   setLobuleLayers(l: Partial<LobuleLayers>): void { this.lobule.setLayers(l); this.moving = true; },
+  setLobuleUnit(u: UnitId): void { this.lobule.setUnit(u); this.moving = true; },
   /** The wedge's wash (a slide that says `wash`): amber from the central vein along the sinusoids, counted from `landedAtMs` in both small views. Off clears it. */
   setWash(on: boolean, landedAtMs = clock.now()): void {
     if (on) { this.lobule.startWash(landedAtMs); this.sinus.startWash(landedAtMs); } else { this.lobule.stopWash(); this.sinus.stopWash(); }

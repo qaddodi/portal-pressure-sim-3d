@@ -126,7 +126,7 @@ const OFF: Record<string, { n: number; why: string }> = {
   'glow-fx.ts': { n: 2, why: 'full-screen quads' },
   'highlight.ts': { n: 1, why: 'the pick\'s normal mesh shares a vessel\'s displaced geometry' },
   'lobule/hepatocytes.ts': { n: 1, why: 'instanced cells placed by their vertex stage' },
-  'lobule/mark.ts': { n: 1, why: 'a ribbon laid per mark' },
+  'lobule/mark.ts': { n: 2, why: 'a ribbon laid per mark, and the unit\'s ink: a quad the vertex stage scales to the unit\'s plate (geometry.ts units)' },
   'materials/prototypes.ts': { n: 2, why: 'the program prototypes: drawn once so every program compiles, never culled' },
   'materials/warm.ts': { n: 3, why: 'the warm-up passes: drawn so every program compiles and every hidden draw state builds its pipeline (PipelineWarmer), never culled' },
   'micro3d/cel3d.ts': { n: 2, why: 'instanced micro parts placed by their vertex stage' },
