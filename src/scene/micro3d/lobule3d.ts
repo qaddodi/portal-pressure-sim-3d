@@ -14,7 +14,7 @@
 // names, the taps and the clock. Flow marks: 2D's chevrons ride on the flat view's own tubes, which are hidden here, so this scene shows none (the blood's colour along each sinusoid
 // still runs from the portal's to the central vein's).
 import { ORDER } from '../compositor.ts';
-import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
+import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, type BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
@@ -51,7 +51,7 @@ import { cvGeom } from '../lobule/cv-band.ts';
 import { CellClient, CellPlate, HEPATOCYTE_LOOK, deadAmount } from '../lobule/hepatocytes.ts';
 import { LINE_MIN_HALF_PX, lineColours, paintStrands, paintStrandTimes, septaG, strandLines, tractRingG, veinRingG } from '../lobule/strands.ts';
 import type { LineBuffers } from '../lobule/strand-lines.ts';
-import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape } from '../lobule/plate.ts';
+import { LOBULE_PLATE_FS, LOBULE_PLATE_VS, LOBULE_SCAR_VS, PLATE_BOX, paintPlateWorld, defaultCanvas, PLATE_PX, PLATE_S, type PlateState, plateInput, plateKey, plateQuantizer, plateShape, fanPlate, type LobClipUniforms } from '../lobule/plate.ts';
 import { tissueInk } from '../lobule/cel.ts';
 import { hexToRgb01 } from '../lenses/oklab.ts';
 import { WASH_AMOUNT, washAmount, washFront } from '../lobule/wash.ts';
@@ -142,6 +142,10 @@ interface Flat {
   /** The wedge's wash, 0..1 (0 when no slide runs it). */
   readonly washProgress: number;
   inkContext(): InkContext | null;
+  /** The Voronoi lobule's warp (view.ts): six corners every part and plate is moved by in its vertex shader (geometry.ts lobWarp). */
+  readonly warp: { value: Vector2[] };
+  /** The unit in focus's clip (view.ts clip; geometry.ts UNIT_CLIPS). */
+  readonly clip: LobClipUniforms;
 }
 
 /** How a part's vertices take the lens's colour: a segment kind and each vertex's place along it (w) and brightness (k); or a fixed tone with the brightness only. */
@@ -375,7 +379,7 @@ export class Lobule3D {
     this.fade = this.flat.fade.detail;   // (the lobule root's one dissolve: lobule/one-fade.ts)
     this.group.name = 'lobule3d';
     const res = shared.res, S = CEL_STYLE.MICRO;
-    const mk = (name: string, o: Parameters<typeof microMaterials>[2] = {}) => new MicroPart(new MeshBuilder().build(), microMaterials(res, this.fade, { vertexColors: true, ...o }), `lobule3d/${name}`);
+    const mk = (name: string, o: Parameters<typeof microMaterials>[2] = {}) => new MicroPart(new MeshBuilder().build(), microMaterials(res, this.fade, { vertexColors: true, warp: this.flat.warp, clip: this.flat.clip, ...o }), `lobule3d/${name}`);
     // (the Reticulin stain's place for each vessel, reticulin.ts: the blood and lymph channels pale lumens lined by the black line, the mouths in a black hull, the canaliculi part of the cords)
     const ch = { u: this.retU, mode: 'channel' as const }, wall = { u: this.retU, mode: 'wall' as const }, cord = { u: this.retU, mode: 'cord' as const };
     this.ground = mk('ground', { ink: null, vertexColors: false });
@@ -412,7 +416,7 @@ export class Lobule3D {
     { const st = stromaUv(this.flat.net.triads, [DISC_R.ha * HA_K, DISC_R.bd * BD_K, DISC_R.lv], DISC_R.cv, PLATE_BOX);   // (the normal stroma's place: trichrome.ts STROMA_GLSL)
       st.c.forEach((c, i) => bh.uStromaC.value[i]?.set(c[0], c[1])); bh.uStromaR.value.set(st.r[0], st.r[1]); }
     this.marksMat = new ShaderMaterial({ name: 'lobule marks',
-      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: bh.uStr, uStrB: { value: blank }, uStrT: bh.uStrT, uStrK: { value: 1 }, uSG: bh.uSG, uTG: bh.uTG, uVG: bh.uVG, uStroma: bh.uStroma, uStromaC: bh.uStromaC, uStromaR: bh.uStromaR, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: bh.uStrD, uDet: bh.uDet, uDetHalf: bh.uDetHalf, mapD: { value: blank }, uDetT: { value: 0 }, uStrD0: bh.uStrD0, uDet0: bh.uDet0, mapD0: { value: blank }, uDetT0: { value: 0 } },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
+      vertexShader: LOBULE_PLATE_VS, fragmentShader: LOBULE_PLATE_FS, uniforms: { map: { value: this.tex ?? blank }, mapB: { value: blank }, mapC: { value: blank }, mapCB: { value: blank }, mapT: { value: never }, uP: { value: new Vector3() }, mixB: { value: 0 }, opacity: { value: 1 }, uDpr: MICRO_DPR, fade: this.fade, uBase: { value: new Vector3() }, uBaseK: { value: 0 }, uCv: { value: new Vector4() }, uCvCol: { value: new Vector3() }, uScarK: { value: 1 }, uSide: { value: 2 * PLATE_BOX * R }, uTri: { value: 0 }, uTriLoose: { value: new Vector3() }, uTriBase: { value: new Vector3() }, uTriDense: { value: new Vector3() }, uTriRef: { value: new Vector2(0.5, 0.5) }, uTriCyto3: { value: new Vector3() }, uTriCyto1: { value: new Vector3() }, uStr: bh.uStr, uStrB: { value: blank }, uStrT: bh.uStrT, uStrK: { value: 1 }, uSG: bh.uSG, uTG: bh.uTG, uVG: bh.uVG, uStroma: bh.uStroma, uStromaC: bh.uStromaC, uStromaR: bh.uStromaR, uStainRet: { value: 0 }, uStainTri: { value: 0 }, uStrD: bh.uStrD, uDet: bh.uDet, uDetHalf: bh.uDetHalf, mapD: { value: blank }, uDetT: { value: 0 }, uStrD0: bh.uStrD0, uDet0: bh.uDet0, mapD0: { value: blank }, uDetT0: { value: 0 }, uWarp: this.flat.warp, ...this.flat.clip },   // (a new plate is MIXED in by the one shader, mapB at mixB, never drawn as a second layer: two see-through layers at 1-e and e leave a quarter of the page showing at the middle of the fade, a flash on every swap)
       transparent: false, depthWrite: false, depthTest: true, side: DoubleSide,   // (depth-TESTED, writing none: the vessels still draw over it, and the sinusoid scene that stands over the lobule at the dive's landing hides it; it was depth-blind, so Disse's lining, the septa and the tracts were painted over the whole sinusoid until the lobule dropped out, then popped off: 23 Nov)
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
@@ -425,7 +429,7 @@ export class Lobule3D {
     }) }, 'lobule3d/central-vein-scar');
     buildCvScar(this.cvScar.geometry, DISC_R.cv * R, CV_SCAR_Z()); this.cvScar.setOpacity(0);   // (the ring at its fullest, once: the shader shows as much of it as has grown, collagen-tau.ts)
     const side = 2 * PLATE_BOX * R;
-    this.marks = new Mesh(new PlaneGeometry(side, side), this.marksMat);
+    this.marks = new Mesh(fanPlate(side), this.marksMat);
     this.marks.position.z = LZ.marks; this.marks.name = 'lobule3d/marks'; this.marks.frustumCulled = false;
     this.texFront = this.tex;
     // (V1's cells lie just over the tiles' tops, so they cover the tiles; they write no depth, so every vessel and the marks still draw over them. The neighbours' field is -3. Their data is built
@@ -433,6 +437,7 @@ export class Lobule3D {
     // (the cell plate's data, the morph between the layouts with it, is built in a worker where there is one: hepatocytes.ts CellClient)
     this.hep = HEPATOCYTE_LOOK === 'granular-zones' ? new CellPlate(this.flat.net, side, this.fade, LZ.cellTop + 0.004, new CellClient()) : null;
     if (this.hep) this.hep.onLanded = () => { clock.invalidate('lobule-cells'); this.onCellsIn?.(); };
+    if (this.hep) Object.assign(this.hep.mat.uniforms, { uWarp: this.flat.warp, ...this.flat.clip });
     if (this.hep) { this.hep.mesh.renderOrder = ORDER.lobuleCellPlate; this.group.add(this.hep.mesh); }
     // draw order: the ground and the tiles, then the marks over them, then every vessel (depth-tested against the tiles)
     this.ground.renderOrder = ORDER.lobuleGround; this.cells.renderOrder = ORDER.lobuleCells; this.nuclei.renderOrder = ORDER.lobuleCells;
@@ -454,7 +459,7 @@ export class Lobule3D {
     this.cvScar.renderOrder = ORDER.lobuleScar;
     for (const p of [this.ground, this.cells, this.nuclei, ...vessels, this.cvScar]) this.group.add(p.group);
     this.group.add(this.marks);
-    this.unitInk = new UnitInk(R, this.fade, MICRO_DPR);
+    this.unitInk = new UnitInk(R, this.fade, MICRO_DPR, this.flat.clip);
     this.unitInk.mesh.position.z = LZ.marks;
     this.group.add(this.unitInk.mesh);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
@@ -1421,7 +1426,8 @@ export class Lobule3D {
     void import('../lobule/strand-lines.ts').then((m) => {
       const side = 2 * PLATE_BOX * LOBULE_R, u = this.marksMat.uniforms;
       // (the thin lines share the plate's dissolve, dip, stain amount and septa stage: the same objects)
-      const mat = m.lineMaterial({ fade: this.fade, opacity: u.opacity!, uTri: u.uTri!, uSG: u.uSG! }, side, PLATE_PX), g = m.lineGeometry(typeof b === 'function' ? b(m) : b);
+      const shared = { fade: this.fade, opacity: u.opacity!, uTri: u.uTri!, uSG: u.uSG!, uWarp: u.uWarp!, clip: this.flat.clip };
+      const mat = m.lineMaterial(shared, side, PLATE_PX), g = m.lineGeometry(typeof b === 'function' ? b(m) : b);
       // (the plate's own sphere: the geometry's points are plate px, not the scene's units)
       g.boundingSphere = new Sphere(new Vector3(), side);
       const mesh = new Mesh(g, mat);

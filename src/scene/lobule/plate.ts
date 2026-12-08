@@ -3,9 +3,13 @@
 // never per frame"); the 3D lobule (micro3d/lobule3d.ts) lays it under its cells with the shader here.
 import { CEL_TISSUE_GLSL } from './cel.ts';
 import { CEL_LIGHT_GLSL } from '../cel-glsl.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from './geometry.ts';
+import { LOBULE_R } from './sizes.ts';
+/** The lobule's radius in the plate's local units, for the warp (geometry.ts lobWarp). */
+const WARP_R = LOBULE_R.toFixed(4);
 import { COLL_EDGE_LO, COLL_LOD_SEPTA, COLL_LOD_TRACT, COLL_EDGE_TOP, COLL_RELIEF_G, RELIEF_D_PX, RELIEF_GLSL, RELIEF_LOD } from './relief.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
-import { DataTexture } from 'three';
+import { BufferGeometry, DataTexture, Float32BufferAttribute, Vector2, Vector4 } from 'three';
 import { paintWorldInto, useTokens } from './from2d/lobule-paint.generated.js';
 import type { LobuleNet, Course, P2 } from './geometry.ts';
 import { lookColours } from './lz-colours.ts';
@@ -110,11 +114,21 @@ export const LOBULE_SCAR_VS = /* glsl */ `
 uniform float uSide;
 varying vec2 vUv;
 ${PLATE_LIGHT_GLSL}
-void main() { vUv = position.xy / uSide + 0.5; vL = plateLight(); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+${LOB_WARP_GLSL}
+${LOB_CLIP_VS_GLSL}
+void main() {
+  vLobP = vec2(position.x, -position.y) / ${WARP_R}; vUv = position.xy / uSide + 0.5; vL = plateLight();
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(lobWarpPos(position, ${WARP_R}), 1.0);
+}`;
 export const LOBULE_PLATE_VS = /* glsl */ `
 varying vec2 vUv;
 ${PLATE_LIGHT_GLSL}
-void main() { vUv = uv; vL = plateLight(); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+${LOB_WARP_GLSL}
+${LOB_CLIP_VS_GLSL}
+void main() {
+  vLobP = vec2(position.x, -position.y) / ${WARP_R}; vUv = uv; vL = plateLight();
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(lobWarpPos(position, ${WARP_R}), 1.0);
+}`;
 // (The canvas is sent premultiplied, so its transparent edge filters to nothing rather than to a dark fringe; the colours are the canvas's sRGB as they are,
 // as the cel shaders write theirs.)
 /** The plate's edge line: the tissue's own colour times SHADE, mixed in at K at most (no dark casing on collagen: Mohammad 20 Nov). */
@@ -128,6 +142,7 @@ ${FADE_GLSL}
 varying vec2 vL;   // the world light in the plate's own x and y (PLATE_LIGHT_GLSL)
 ${RELIEF_GLSL}
 ${cvBandGlsl(2 * PLATE_BOX)}
+${LOB_CLIP_FS_GLSL}
 uniform sampler2D map;
 uniform sampler2D mapB;   // the plate being crossfaded in, mixB of the way (0: none): one sampling of both, so the mix of two premultiplied plates is whole at every step (alpha (1-e)A + eB, never a gap)
 uniform float mixB;
@@ -330,6 +345,7 @@ void main() {
   }
   // (the dive's ONE dissolve, the same screen pattern as every tube, tile and mark of the scene: the marks go with the lobule, never before or after it)
   if (fadedOut()) discard;
+  if (lobClipped()) discard;   // (outside the unit in focus: geometry.ts UNIT_CLIPS)
   if (uBaseK > 0.5) {   // the scar mesh (it holds no tissue: p is clear): the vein's own collagen over the pool, as much of it as has grown (the pool shows between the bundles); the same collagen as outside the wall, one system
     float kcm = smoothstep(0.0, 0.2, cov);
     vec3 kc1 = kl.rgb / max(kl.a, 1e-4);
@@ -368,3 +384,31 @@ export const defaultCanvas: MakeCanvas = (n) => {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas'); c.width = c.height = n; return c;
 };
+
+/** A square plate `side` across, centred, cut along the twelve rays of the lobule's half-sixths (the hexagon's corners and the middles of its sides), so the Voronoi lobule's warp,
+ *  affine inside each half-sixth (geometry.ts lobWarp), moves it exactly in the vertex shader; its uv is a plane's (0..1, v up), so a picture laid on it reads as on a plane. */
+export function fanPlate(side: number): BufferGeometry {
+  const h = side / 2, pos: number[] = [], uv: number[] = [];
+  // (where the ray at angle a leaves the square)
+  const hit = (a: number): [number, number] => { const c = Math.cos(a), s = Math.sin(a), t = h / Math.max(Math.abs(c), Math.abs(s)); return [c * t, s * t]; };
+  const put = (x: number, y: number) => { pos.push(x, y, 0); uv.push(x / side + 0.5, y / side + 0.5); };
+  for (let j = 0; j < 12; j++) {
+    const a0 = (j * Math.PI) / 6, a1 = ((j + 1) * Math.PI) / 6, rim: [number, number][] = [hit(a0)];
+    // (a square's corner between the two rays)
+    for (const ca of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) if (ca > a0 + 1e-9 && ca < a1 - 1e-9) rim.push(hit(ca));
+    rim.push(hit(a1));
+    for (let k = 0; k + 1 < rim.length; k++) { put(0, 0); put(rim[k]![0], rim[k]![1]); put(rim[k + 1]![0], rim[k + 1]![1]); }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new Float32BufferAttribute(pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+  return g;
+}
+
+/** The unit clip's uniforms (lobule/geometry.ts LOB_CLIP_FS_GLSL): one set, made by the lobule's view and shared by every part, plate and the unit's ink, which writes it. */
+export interface LobClipUniforms { uClipA: { value: Vector2[] }; uClipB: { value: Vector2[] }; uClipN: { value: Vector4 } }
+/** A clip that leaves everything (no unit shown). */
+export const lobClipUniforms = (): LobClipUniforms => ({
+  uClipA: { value: Array.from({ length: 6 }, () => new Vector2()) }, uClipB: { value: Array.from({ length: 6 }, () => new Vector2()) }, uClipN: { value: new Vector4() },
+});

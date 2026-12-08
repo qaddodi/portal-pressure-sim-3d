@@ -28,8 +28,21 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
 - Show > Lobule drawn as: Classic | Portal | Acinus | Voronoi. Voronoi eases the blurred field into Voronoi cells over 600 ms (src/scene/lobule/field.ts voronoiField).
 - Inside the lobule, slide 5 "Real lobules are not regular hexagons", Textbook | Voronoi, the study's rows (Heptagons 34 %, Hexagons 32 %, Mean lobule area 0.89 mm²,
   Landmarks in the right zone 85 to 90 %), read from Lau and colleagues, Sci Rep 2021 (PMC8085188) on 8 Dec.
-- Differs from the mock: the lobule in focus stays the regular hexagon (one of the cells the study found), so its own tracts sit on its cell's corners; the caveat says
-  "The lobule in focus is drawn as a regular hexagon." The rows sit in the criteria card's rows, no ticks.
+- The rows sit in the criteria card's rows, no ticks.
+- (Superseded the same day, below: the lobule in focus first stayed the regular hexagon.)
+
+## His words, 8 Dec 2026 3:42 PM ET (iPhone screenshot of Voronoi)
+- "Voronoy doesn't look good yet and it should also deform the current hexagonal focused lobule".
+- Built: the lobule in focus is laid into its own six-sided Voronoi cell (geometry.ts focusCorners, lobWarp), every part of it (vessels, cells, plates, fibres, the field's tract clear),
+  its names, leaders and taps with it, eased from the hexagon over the same 600 ms as the cells. It meets its neighbours with no gap. Slide 5's caveat now says
+  "The lobule in focus keeps six sides, one of the shapes the study found."
+
+## His words, 8 Dec 2026 3:54 PM ET (slide 4, Portal, screenshot)
+- "for the lobule highlighting, should probably fade the parts outside the triangle you know? like outside the lobule that's highlighted, just make it more faded or blurred too? both",
+  then "same for acinus".
+- Built: under Portal and Acinus every sharp part of the lobule outside the unit dissolves as the unit's outline comes in (and back as it leaves), so what shows there is the
+  blurred, quieted neighbour field: faded and blurred, never black. The unit's edge stays its one crisp ink line. Classic and Voronoi clip nothing (each is the lobule itself).
+  Slide 4 and Show > Lobule drawn as, every size (geometry.ts UNIT_CLIPS; tests/lobule-unit-clip.test.ts).
 
 ## Rejected
 - The Voronoi of the mocks, scaled copies of the regular lobule cut to each cell: "the voronoi isnt perfect".

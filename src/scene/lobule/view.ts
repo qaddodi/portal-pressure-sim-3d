@@ -8,7 +8,7 @@
 //   lobule.setLayers({ lymph: true, zones: false });               // the toolbar's Layers (the 2D app starts with lymph on)
 //   lobule.startWash(now) / stopWash();                            // HVPG slide 5: the wedge's amber from the central vein out
 //   lobule.update(now) → true while anything moves                 // called by the scene, in the clock's order
-import { type Camera, type Group, Matrix4, Plane, type Ray, Vector3 } from 'three';
+import { type Camera, type Group, Matrix4, Plane, type Ray, Vector2, Vector3 } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import { highlightColour } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -27,10 +27,11 @@ import { lobuleWorld } from './frames.ts';
 import type { InkContext } from './ink.ts';
 import { washProgress } from './wash.ts';
 import { FieldClient, NeighbourField, fieldQuantizer } from './field.ts';
-import { unitShape, type UnitId, type UnitShape } from './geometry.ts';
+import { focusCorners, hexAbout, lobUnwarp, lobWarp, unitShape, type UnitId, type UnitP, type UnitShape } from './geometry.ts';
+import { VORONOI_MS } from './field.ts';
 import { DISC_R, DUCT_R, LT_R, RS_N, congShare, inletRadius, lyTaper, sinRadius, twigR } from './widths.ts';
 import { endTaper } from './lymph.ts';
-import { defaultCanvas, type MakeCanvas } from './plate.ts';
+import { defaultCanvas, lobClipUniforms, type MakeCanvas } from './plate.ts';
 import { LobuleFade, LobuleRoot } from './one-fade.ts';
 import { type CalloutSpot, calloutSpot, isCalloutName, CV_RING_AIR, TRACT_RING_R } from './callout-spot.ts';
 import type { StainKind } from './trichrome.ts';
@@ -52,6 +53,10 @@ export interface LobuleLayers { lymph: boolean; zones: boolean; bile: boolean; t
 export interface LobuleViewOptions { look?: LookId; canvas?: MakeCanvas }
 /** How long the surround takes to grey (or come back) when the lens changes (2D: the lens crossfade). */
 const GREY_MS = 350;
+/** The regular hexagon's corners and the Voronoi cell's they are eased onto (the k-th onto the k-th). */
+const HEX6 = hexAbout([0, 0]);
+/** (made the first time the Voronoi lobule is drawn: the cells are some 25 ms to make, kept off the boot) */
+let focus6: ReturnType<typeof focusCorners> | null = null;
 
 /** The eased scalars the 3D lobule reads (all move toward the model's targets). */
 export interface Cur {
@@ -87,6 +92,14 @@ export class LobuleView {
   private greyK = 0;
   /** The out-of-focus neighbours. */
   readonly field: NeighbourField;
+  /** The Voronoi lobule's warp (geometry.ts lobWarp): the six corners the lobule's own are laid onto, eased from the hexagon's to its Voronoi cell's with the field's cells
+   *  (VORONOI_MS). One uniform object, shared by every part of the lobule that moves with it (Lobule3D's parts and plates, the field's tract clearing). */
+  readonly warp = { value: hexAbout([0, 0]).map(([x, y]) => new Vector2(x, y)) };
+  private warpK = 0;
+  /** The unit in focus's clip (geometry.ts UNIT_CLIPS): written by the unit's ink as it eases (mark.ts UnitInk), read by every part and plate of the lobule. */
+  readonly clip = lobClipUniforms();
+  /** The warp's share now, 0 the regular hexagon to 1 the Voronoi cell. */
+  get warpNow(): number { return this.warpK; }
   /** The halo on the part the learner tapped (mark.ts). */
   private mark: LobuleMark;
   private readonly fsQ = fieldQuantizer();
@@ -106,6 +119,7 @@ export class LobuleView {
     const mk = opts.canvas ?? defaultCanvas;
     // (the tile is painted in a worker where there is one, field.ts FieldClient: a tile laid from it asks for a frame through the view's own dirty flag and the scene's next update)
     this.field = new NeighbourField((w, h) => { const c = mk(1); if (c) { c.width = w; c.height = h; } return c; }, opts.canvas ? null : new FieldClient());
+    this.field.setWarp(this.warp);
     this.field.onTile = () => { this.dirty = true; this.onTile?.(); };
     this.field.mesh.name = 'lobule/field';
     this.group.add(this.field.mesh);
@@ -197,7 +211,13 @@ export class LobuleView {
     }
     if (this.mark.step(dt)) moving = true;
     this.wantTissue();
-    this.field.setVoronoi(this.unitDrawn?.id === 'voronoi');
+    const vg = this.unitDrawn?.id === 'voronoi' ? 1 : 0;
+    this.field.setVoronoi(vg === 1);
+    if (this.warpK !== vg) {
+      const k = dt / VORONOI_MS; this.warpK = Math.abs(vg - this.warpK) <= k ? vg : this.warpK + Math.sign(vg - this.warpK) * k; moving = true;
+      const t = this.warpK * this.warpK * (3 - 2 * this.warpK);
+      this.warp.value.forEach((w, i) => { const h = HEX6[i]!, c = (focus6 ??= focusCorners())[i]!; w.set(h[0] + (c[0] - h[0]) * t, h[1] + (c[1] - h[1]) * t); });
+    }
     if (this.field.step(dt)) moving = true;
     const gGoal = this.greyGoal();
     if (this.greyK !== gGoal) { const gk = dt / GREY_MS; this.greyK = Math.abs(gGoal - this.greyK) <= gk ? gGoal : this.greyK + Math.sign(gGoal - this.greyK) * gk; this.field.setGrey(this.greyK); moving = true; }
@@ -240,7 +260,7 @@ export class LobuleView {
     const inv = new Matrix4().copy(this.group.matrixWorld).invert();
     const local = ray.clone().applyMatrix4(inv), at = local.intersectPlane(new Plane(new Vector3(0, 0, 1), 0), new Vector3());
     if (!at) return null;
-    const x = at.x / R, y = -at.y / R;
+    const [x, y] = this.unwarpPt(at.x / R, -at.y / R);   // (the tap's place on the regular lobule the parts are drawn from)
     // screen pixels to a lobule radius: two points a radius apart on the plate, projected
     const a = new Vector3(at.x, at.y, 0).applyMatrix4(this.group.matrixWorld).project(camera), b = new Vector3(at.x + R, at.y, 0).applyMatrix4(this.group.matrixWorld).project(camera);
     const pxPerR = Math.max(1e-3, Math.hypot((b.x - a.x) * canvas.w * 0.5, (b.y - a.y) * canvas.h * 0.5));
@@ -269,7 +289,13 @@ export class LobuleView {
     return this.anchorAt(x + r, y, out);
   }
   /** A point of the plate (its own units, the plane the labels stand on) in the scene. */
-  anchorAt(x: number, y: number, out: V3 = [0, 0, 0]): V3 { return lobuleWorld(lobuleToScene(x, y, slabZ(x, y) + ANCHOR_Z, out), out); }
+  anchorAt(x: number, y: number, out: V3 = [0, 0, 0]): V3 { const [wx, wy] = this.warpPt(x, y); return lobuleWorld(lobuleToScene(wx, wy, slabZ(x, y) + ANCHOR_Z, out), out); }
+  /** A point already in the warped lobule's place (a unit's outline, drawn where the cell is: mark.ts UnitInk) in the scene, not moved again. */
+  anchorCell(x: number, y: number, out: V3 = [0, 0, 0]): V3 { return lobuleWorld(lobuleToScene(x, y, slabZ(x, y) + ANCHOR_Z, out), out); }
+  /** A plate point of the regular lobule where the warp has it now (geometry.ts lobWarp), and back (lobUnwarp, for taps). */
+  private corners(): UnitP[] { return this.warp.value.map((v) => [v.x, v.y] as UnitP); }
+  warpPt(x: number, y: number): UnitP { return this.warpK === 0 ? [x, y] : lobWarp([x, y], this.corners()); }
+  unwarpPt(x: number, y: number): UnitP { return this.warpK === 0 ? [x, y] : lobUnwarp([x, y], this.corners()); }
 
   /** Compiles the view's programs and uploads its buffers once, ahead of the dive (call at idle after boot, with the scene's renderer): the first open then draws without a hitch. */
   warm(gl: { compile?: (s: Group, c: unknown) => void }, camera: unknown): void {

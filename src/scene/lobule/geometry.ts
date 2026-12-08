@@ -8,6 +8,7 @@
 import { flareAt, sinK } from './from2d/lobule-mouths.generated.js';
 import { lymphRuns, resampleRun, lyTaper } from './lymph.ts';
 import { RS0, SIN_NARROW, DUCT_R, AN_K } from './sizes.ts';
+import { SCREEN_DITHER_GLSL } from '../materials/shaders.ts';
 import { bendNetSteps } from './weld-bend.ts';
 
 export type P2 = [number, number];
@@ -358,9 +359,9 @@ function makeShape(id: UnitId, voronoiCell?: { poly: UnitP[]; vein: UnitP }): Un
     const poly: UnitP[] = [cvA, b, cvB, a];
     return { id, poly, centre: boxMid(poly), veins: [cvA, cvB], tracts: [a, b], zones: { a, b, reach: S3 / 2 } };
   }
-  // (the Voronoi lobule in focus: its own cell, the regular hexagon (voronoiCells), and the tract the other units name)
-  const cell = voronoiCell ?? { poly: hexAbout([0, 0]), vein: [0, 0] as UnitP };
-  return { id, poly: cell.poly, centre: boxMid(cell.poly), veins: [cell.vein], tracts: [UNIT_TRACT], zones: null };
+  // (the Voronoi lobule in focus: its own cell (voronoiCells), its corners in the hexagon's order, and the corner the other units' tract is warped onto)
+  const poly = voronoiCell?.poly ?? focusCorners(), vein = voronoiCell?.vein ?? ([0, 0] as UnitP);
+  return { id, poly, centre: boxMid(poly), veins: [vein], tracts: [poly[1]!], zones: null };
 }
 
 /** The triangle's centroid (the portal lobule's middle is its tract). */
@@ -397,18 +398,20 @@ export function inside(poly: readonly UnitP[], p: UnitP): boolean {
 // it are irregular; rings VORONOI_RING and VORONOI_RING + 1 stay on it, so the outer edge of the Voronoi cells is the lattice's own and the regular field beyond meets it with no seam.
 // Corners nearer each other than VORONOI_MERGE are one tract (a side that short would crowd two tracts into one place), held at a lattice corner where the cluster has one.
 // VORONOI_SEED is the draw whose cells round the lobule in focus are mostly hexagons and heptagons, as the paper found (tests/lobule-voronoi.test.ts).
-export const VORONOI_JITTER = 0.85, VORONOI_MERGE = 0.15, VORONOI_RING = 7, VORONOI_SEED = 789;
+/** How far the six veins round the lobule in focus move (lobule radii): less than the rest, so its own cell stays a hexagon whose corners its portal tracts can reach. */
+export const VORONOI_JITTER_NEAR = 0.5;
+export const VORONOI_JITTER = 0.85, VORONOI_MERGE = 0.15, VORONOI_RING = 7, VORONOI_SEED = 1470;
 /** One Voronoi lobule: its vein, the lattice site it stands for, its corners in order round it (by angle about the vein), and its ring from the lobule in focus. */
 export interface VoronoiCell { vein: UnitP; site: UnitP; poly: UnitP[]; ring: number }
 const hexRing = (q: number, r: number): number => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
 /** The veins of the lattice out to VORONOI_RING + 2, those of rings 2 to VORONOI_RING - 1 moved by `seed`'s draw (the lobule in focus first). */
-export function voronoiVeins(seed = VORONOI_SEED, jitter = VORONOI_JITTER): { vein: UnitP; site: UnitP; ring: number }[] {
+export function voronoiVeins(seed = VORONOI_SEED, jitter = VORONOI_JITTER, near = VORONOI_JITTER_NEAR): { vein: UnitP; site: UnitP; ring: number }[] {
   const rnd = rng(0x5eed + seed * 7919), out: { vein: UnitP; site: UnitP; ring: number }[] = [{ vein: [0, 0], site: [0, 0], ring: 0 }];
   const far = VORONOI_RING + 2;
   for (let q = -far; q <= far; q++) for (let r = -far; r <= far; r++) {
     const d = hexRing(q, r);
     if (d === 0 || d > far) continue;
-    const c = latticeAt(q, r), a = rnd() * Math.PI * 2, m = d >= 2 && d < VORONOI_RING ? jitter * Math.sqrt(rnd()) : 0;
+    const c = latticeAt(q, r), a = rnd() * Math.PI * 2, m = d >= 1 && d < VORONOI_RING ? (d === 1 ? near : jitter) * Math.sqrt(rnd()) : 0;
     out.push({ vein: [c[0] + m * Math.cos(a), c[1] + m * Math.sin(a)], site: c, ring: d });
   }
   return out;
@@ -448,8 +451,8 @@ function latticeCorner(p: UnitP): UnitP | null {
   return null;
 }
 /** Every Voronoi lobule out to VORONOI_RING (the veins past it only shape the cells inside). */
-export function voronoiCells(seed = VORONOI_SEED, jitter = VORONOI_JITTER, merge = VORONOI_MERGE): VoronoiCell[] {
-  const veins = voronoiVeins(seed, jitter);
+export function voronoiCells(seed = VORONOI_SEED, jitter = VORONOI_JITTER, merge = VORONOI_MERGE, near = VORONOI_JITTER_NEAR): VoronoiCell[] {
+  const veins = voronoiVeins(seed, jitter, near);
   const out: VoronoiCell[] = [];
   for (let i = 0; i < veins.length; i++) if (veins[i]!.ring <= VORONOI_RING) out.push({ vein: veins[i]!.vein, site: veins[i]!.site, poly: voronoiCellOf(veins, i), ring: veins[i]!.ring });
   // (corners nearer each other than VORONOI_MERGE are one portal tract where four lobules meet, as in the tissue)
@@ -476,3 +479,93 @@ export function voronoiMinEdge(cells: readonly VoronoiCell[], upTo = 3): number 
   }
   return m;
 }
+
+// ---- the lobule in focus laid into its own Voronoi cell (Mohammad, 8 Dec 2026: "it should also deform the current hexagonal focused lobule") ------------------------------
+// The figure builds one regular lobule. Under the Voronoi lobule every point of it is moved by one warp: each of the hexagon's twelve half-sixths (the vein, a corner and the middle
+// of the side after or before it) is laid flat onto the same half-sixth of the cell (its vein, the matching corner, the middle of its side). The vein stays where it is, every portal
+// tract lands on a corner of the cell, and the sinusoids run from those corners to the vein. Beyond the hexagon each half-sixth's map runs on, so the tracts' mouths and the plate's
+// rim follow. The vertex shaders move the lobule's parts by it (LOB_WARP_GLSL lobWarp); the plates drawn as pictures read their tissue back through it (lobUnwarp).
+/** The cell in focus's six corners, the k-th the one nearest the regular hexagon's corner k (plate units, y down). */
+export function focusCorners(cells: readonly VoronoiCell[] = voronoiCells()): UnitP[] {
+  const f = cells[0]!, hex = hexAbout([0, 0]);
+  return hex.map((h) => f.poly.reduce((b, p) => (Math.hypot(p[0] - h[0], p[1] - h[1]) < Math.hypot(b[0] - h[0], b[1] - h[1]) ? p : b), f.poly[0]!));
+}
+/** The twelve places of a hexagon of corners `c` (corner, middle of the side after it, ...), the vein at 0,0. */
+const ring12 = (c: readonly UnitP[]): UnitP[] => c.flatMap((p, k) => { const q = c[(k + 1) % 6]!; return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2] as UnitP]; });
+const HEX12 = ring12(hexAbout([0, 0]));
+const cross = (a: UnitP, b: UnitP): number => a[0] * b[1] - a[1] * b[0];
+/** The half-sixth of the fan `f` (twelve places round 0,0) that holds `p`, and p's two weights on its edges. */
+function inFan(f: readonly UnitP[], p: UnitP): [number, number, number] {
+  for (let j = 0; j < 12; j++) {
+    const a = f[j]!, b = f[(j + 1) % 12]!;
+    if (cross(a, p) >= -1e-12 && cross(p, b) >= -1e-12) { const d = cross(a, b); return [j, cross(p, b) / d, cross(a, p) / d]; }
+  }
+  return [0, 0, 0];
+}
+/** A plate point of the regular lobule moved into the cell of corners `c` (the warp the vertex shaders apply). */
+export function lobWarp(p: UnitP, c: readonly UnitP[]): UnitP {
+  const t = ring12(c), [j, u, v] = inFan(HEX12, p), a = t[j]!, b = t[(j + 1) % 12]!;
+  return [u * a[0] + v * b[0], u * a[1] + v * b[1]];
+}
+/** Its inverse: a point of the cell back to the regular lobule's (taps, and the plates drawn as pictures). */
+export function lobUnwarp(p: UnitP, c: readonly UnitP[]): UnitP {
+  const t = ring12(c), [j, u, v] = inFan(t, p), a = HEX12[j]!, b = HEX12[(j + 1) % 12]!;
+  return [u * a[0] + v * b[0], u * a[1] + v * b[1]];
+}
+/** The same two in GLSL, on plate points (y down): uWarp holds the cell's six corners (eased from the hexagon's). WARP is defined where a material is warped. */
+export const LOB_WARP_GLSL = /* glsl */ `
+uniform vec2 uWarp[6];
+vec2 lobFanAt(int i) { int k = i / 2; vec2 a = uWarp[k]; if (i - 2 * k == 0) return a; return 0.5 * (a + uWarp[k == 5 ? 0 : k + 1]); }
+vec2 lobHexAt(int i) { float a = float(i) * 0.52359878; float r = i - 2 * (i / 2) == 0 ? 1.0 : 0.8660254; return r * vec2(cos(a), sin(a)); }
+float lobCross(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }
+vec2 lobWarp(vec2 p) {
+  for (int j = 0; j < 12; j++) {
+    vec2 a = lobHexAt(j), b = lobHexAt(j == 11 ? 0 : j + 1);
+    if (lobCross(a, p) >= -1e-6 && lobCross(p, b) >= -1e-6) { float d = lobCross(a, b); return lobCross(p, b) / d * lobFanAt(j) + lobCross(a, p) / d * lobFanAt(j == 11 ? 0 : j + 1); }
+  }
+  return p;
+}
+// (a part's local point, lobule radii times r, y up: moved by the warp)
+vec3 lobWarpPos(vec3 p, float r) { vec2 q = lobWarp(vec2(p.x, -p.y) / r); return vec3(q.x * r, -q.y * r, p.z); }
+vec2 lobUnwarp(vec2 p) {
+  for (int j = 0; j < 12; j++) {
+    vec2 a = lobFanAt(j), b = lobFanAt(j == 11 ? 0 : j + 1);
+    if (lobCross(a, p) >= -1e-6 && lobCross(p, b) >= -1e-6) { float d = lobCross(a, b); return lobCross(p, b) / d * lobHexAt(j) + lobCross(a, p) / d * lobHexAt(j == 11 ? 0 : j + 1); }
+  }
+  return p;
+}
+`;
+
+// ---- the unit in focus: what lies outside it fades and blurs (Mohammad 8 Dec, Portal and Acinus: "fade the parts outside the triangle ... more faded or blurred too? both") ----
+/** The units whose outside the lobule's sharp parts leave: the blurred, quieted field drawn under them (field.ts) is what then shows there, so the outside reads faded and blurred,
+ *  and the unit's edge stays one crisp line (its ink, mark.ts UnitInk). The Classic lobule is the lobule itself, and the Voronoi one its own cell: neither leaves anything out. */
+export const UNIT_CLIPS: readonly UnitId[] = ['portal', 'acinus'];
+/** The vertex side: each part hands its fragment its place on the regular plate (lobule radii, y down), before the warp. */
+export const LOB_CLIP_VS_GLSL = /* glsl */ `
+varying vec2 vLobP;
+`;
+/** The fragment side: two units (A going out, B coming in, as the ink crosses, mark.ts UnitInk), up to six corners each, uClipN (corners of A, of B, how much of A, of B is shown).
+ *  lobClipped(): the fragment dissolves (the dive's screen pattern) by how far outside the shown unit it lies, so the unit eases in and out with its ink and nothing is left stippled at rest. */
+export const LOB_CLIP_FS_GLSL = /* glsl */ `
+varying vec2 vLobP;
+uniform vec2 uClipA[6];
+uniform vec2 uClipB[6];
+uniform vec4 uClipN;
+float lobInside(vec2 c[6], float n, vec2 p) {
+  float lo = 1.0, hi = -1.0;
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= n) break;
+    vec2 a = c[i], b = c[i + 1 < 6 && float(i + 1) < n ? i + 1 : 0];
+    float s = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    lo = min(lo, s); hi = max(hi, s);
+  }
+  return (lo >= 0.0 || hi <= 0.0) ? 1.0 : 0.0;
+}
+bool lobClipped() {
+  if (uClipN.z + uClipN.w < 0.001) return false;
+  float keep = 1.0 - uClipN.z - uClipN.w;
+  if (uClipN.z > 0.0) keep += uClipN.z * lobInside(uClipA, uClipN.x, vLobP);
+  if (uClipN.w > 0.0) keep += uClipN.w * lobInside(uClipB, uClipN.y, vLobP);
+  return keep < 0.999 && ${SCREEN_DITHER_GLSL} >= keep;
+}
+`;

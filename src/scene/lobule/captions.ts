@@ -38,6 +38,8 @@ export interface CapMeta {
 export interface CapCtx {
   /** a point of the lobule plate (its own units) on the canvas now, CSS px */
   proj(x: number, y: number): [number, number];
+  /** A point already where the warped lobule's cell is (a unit's outline) to the screen, not moved again (view.ts anchorCell); proj where there is no warp. */
+  projCell?(x: number, y: number): [number, number];
   vp: Vp;
   measure: Measure;
   net: Pick<LobuleNet, 'triads' | 'courses' | 'corners'>;
@@ -249,18 +251,18 @@ export const UNIT_NAME_DROP = 0.26;
 /** The unit's words: its name with who drew it (the bare name where the room is short) centred under the outline, then the central vein and the portal tract it is built round, each named
  *  on its own point with a leader, as the stations are. A vein the unit's ink already rings wears no second ring. */
 function unitCaptions(ctx: CapCtx, u: UnitShape, items: Item[], meta: Map<string, CapMeta>): void {
-  const { vp, measure } = ctx, w = UNIT_WORDS[u.id];
+  const { vp, measure } = ctx, w = UNIT_WORDS[u.id], proj = ctx.projCell ?? ctx.proj;
   let x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of u.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  const [ax, ay] = ctx.proj((x0 + x1) / 2, y1 + UNIT_NAME_DROP);
+  const [ax, ay] = proj((x0 + x1) / 2, y1 + UNIT_NAME_DROP);
   const full = `${w.name} (${w.who})`, mk = (t: string): Form => { const b = boxSize([nameRun(t)], vp, measure); return form(t, b.w, b.h); };
   items.push({ id: 'u:name', ax, ay, au: 0.5, forms: [mk(full), mk(w.name)], pri: 100, region: true });
   meta.set('u:name', { id: 'u:name', kind: 'zone', forms: [{ name: full, value: false }, { name: w.name, value: false }], read: null, label: full, target: `lobule:unit-${u.id}` });
   const named: [string, string, readonly [number, number] | undefined][] = [['u:cv', 'Central vein', u.veins[u.veins.length - 1]], ['u:pt', 'Portal tract', u.tracts[0]]];
-  const [cx, cy] = ctx.proj(u.centre[0], u.centre[1]);
+  const [cx, cy] = proj(u.centre[0], u.centre[1]);
   for (const [id, name, at] of named) {
     if (!at) continue;
-    const [px, py] = ctx.proj(at[0], at[1]), b = boxSize([nameRun(name)], vp, measure);
+    const [px, py] = proj(at[0], at[1]), b = boxSize([nameRun(name)], vp, measure);
     // (the name stands out from the unit's middle, beyond its point; a point AT the middle (the portal lobule's tract) takes the side away from the unit's name, up)
     const dx = px - cx, dy = py - cy, far = Math.hypot(dx, dy) > 4;
     items.push({ id, ax: px, ay: py, au: 0.5, forms: [form(name, b.w, b.h)], pri: 95, must: true, dirs: far ? sidesToward(dx, dy) : sidesToward(0, -1), minLead: MIN_LEAD, vw: 10, lineCap: LINE_CAP });

@@ -13,7 +13,7 @@ import { makeDrawTile } from './from2d/field-tile.generated.js';
 import { useTokens } from './from2d/lobule-paint.generated.js';
 import { EDGE_FADE, FADE_MID, FADE_SPAN, NEIGHBOUR_FLAT, blurWrapped, neighbourBlur, surroundGrade } from './from2d/lobule-look.generated.js';
 import { LOBULE_R } from './shots.ts';
-import { VORONOI_RING, voronoiCells, type VoronoiCell } from './geometry.ts';
+import { LOB_WARP_GLSL, VORONOI_RING, voronoiCells, type VoronoiCell } from './geometry.ts';
 import { PLATE_BOX, PLATE_Z, blankTexture } from './plate.ts';
 import { GROW_H, TAU_LO } from './growth.ts';
 import { PX_PER_R, TRACT_REACH_PX, tractRadiusPx, tractSoftPx } from './collagen-edge.ts';
@@ -146,7 +146,8 @@ uniform float uTri;        // the stain, 0 to 1 (eased): the quiet copy keeps it
 uniform vec3 bg;
 uniform vec2 grey;
 uniform vec3 gapCol;   // the tile's gap tone (--og-liver-2), what lies between its plates
-uniform vec2 homeC[6];   // this lobule's six corners (lobule radii)
+uniform vec2 homeC[6];   // this lobule's six corners (lobule radii): the Voronoi lobule's warped ones (setWarp)
+${LOB_WARP_GLSL}
 uniform float homeR;   // the radius of the tract's drawn collagen there, cuff swell included (lobule radii, homeRadius)
 uniform float homeK;   // 0 with no tract collagen: nothing is cleared (Healthy is untouched)
 uniform sampler2D homeT;   // the collagen's arrival times (collagen-tau.ts; G the tracts'): the clear lies only where the collagen has been drawn
@@ -183,7 +184,8 @@ void main() {
   // (Mohammad, 30 Nov, "glitch at the portal tracts that circle": the whole disc was cleared as soon as the first strands grew,
   // so a dark disc showed round a few strands. The clear now lies only where the tract's collagen has arrived, the plate
   // shader's own front, in the same arrival times)
-  float tT = texture2D(homeT, vec2(0.5 + vReal.x / ${(2 * PLATE_BOX).toFixed(4)}, 0.5 - vReal.y / ${(2 * PLATE_BOX).toFixed(4)})).g * (255.0 / 254.0);
+  vec2 hq = lobUnwarp(vReal);   // (the plate's arrival times are drawn on the regular lobule)
+  float tT = texture2D(homeT, vec2(0.5 + hq.x / ${(2 * PLATE_BOX).toFixed(4)}, 0.5 - hq.y / ${(2 * PLATE_BOX).toFixed(4)})).g * (255.0 / 254.0);
   float tCov = tT > 0.995 ? 0.0 : smoothstep(tT - ${GROW_H.toFixed(3)}, tT + ${GROW_H.toFixed(3)}, homeP);
   home *= homeK * tCov;
   col = mix(col, gapCol, home); colB = mix(colB, gapCol, home);
@@ -344,7 +346,7 @@ export class NeighbourField {
     this.client = client?.available ? client : null;
     this.mat = new ShaderMaterial({ name: 'lobule field',
       vertexShader: LOBULE_FIELD_VS, fragmentShader: LOBULE_FIELD_FS,
-      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 } },
+      uniforms: { tile: { value: blankTexture() }, tileB: { value: blankTexture() }, uXf: { value: 0 }, uTri: { value: 0 }, bg: { value: new Color() }, grey: { value: new Vector2(1, 1) }, gapCol: { value: new Color() }, homeC: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, homeR: { value: homeRadius(0) }, homeK: { value: 0 }, homeP: { value: 0 }, homeT: { value: neverTexture() }, uWarp: { value: HOME_CORNERS.map(([x, y]) => new Vector2(x, y)) }, ready: { value: 0 }, soft: { value: 0 }, wide: { value: 0 }, fade: { value: 1 }, uVorIn: { value: 0 } },
       transparent: true, depthWrite: false,
       userData: { fadeKind: 'ground' },   // (an alpha draw: it takes the lobule's ground fade from LobuleRoot, one-fade.ts)
     });
@@ -354,7 +356,8 @@ export class NeighbourField {
     // the Voronoi cells (voronoiField): the same tissue, every uniform the field's own but whether it leaves the cells' place to them
     this.vorMat = new ShaderMaterial({ name: 'lobule field voronoi', vertexShader: LOBULE_FIELD_VORONOI_VS, fragmentShader: LOBULE_FIELD_FS,
       uniforms: { ...this.mat.uniforms, uVorIn: { value: 0 }, uVor: { value: 0 } }, transparent: true, depthWrite: false, userData: { fadeKind: 'ground' } });
-    this.voronoi = new Mesh(voronoiField(), this.vorMat);
+    // (the cells' mesh is made the first time they are asked for: some 25 ms, kept off the boot)
+    this.voronoi = new Mesh(new BufferGeometry(), this.vorMat);
     this.voronoi.position.z = FIELD_Z; this.voronoi.renderOrder = ORDER.lobuleField; this.voronoi.name = 'lobule/field-voronoi';
     this.voronoi.visible = false;
   }
@@ -366,7 +369,10 @@ export class NeighbourField {
   /** The Voronoi cells' share now, 0 the regular lattice to 1 the cells (eased over VORONOI_MS). */
   get voronoiNow(): number { return this.vorMat.uniforms.uVor!.value as number; }
   /** Whether the field is drawn as Voronoi cells. */
-  setVoronoi(on: boolean): void { this.vorGoal = on ? 1 : 0; }
+  setVoronoi(on: boolean): void {
+    this.vorGoal = on ? 1 : 0;
+    if (on && !this.voronoi.geometry.getAttribute('position')) { this.voronoi.geometry.dispose(); this.voronoi.geometry = voronoiField(); }
+  }
   get currentKey(): string { return this.key; }
   private triOn = false;
   /** The stain the tile is painted in, and whether the old tile is the other stain's (a straight switch: it crosses by the Reticulin's share, not by the amount). */
@@ -465,6 +471,8 @@ export class NeighbourField {
   /** The tract collagen's eased growth now (the plate shader's uP.y): the cleared discs follow it. */
   setHome(p: number): void { this.mat.uniforms.homeR!.value = homeRadius(p); this.mat.uniforms.homeK!.value = homeK(p); this.mat.uniforms.homeP!.value = p; }
   /** The collagen's arrival times (the plate's own texture): the clear lies where the tracts have grown. */
+  /** The Voronoi lobule's warp (view.ts warp): the home tracts' clear follows the corners it moves them to. */
+  setWarp(w: { value: Vector2[] }): void { for (const m of [this.mat, this.vorMat]) { m.uniforms.homeC = w; m.uniforms.uWarp = w; } }
   setTau(t: Texture): void { this.mat.uniforms.homeT!.value = t; }
   setGrey(k: number): void {
     const g = surroundGrade(k) as [number, number];

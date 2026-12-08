@@ -72,6 +72,11 @@ export function LobuleCaptions() {
       cel.rig.project(v3.set(w3[0], w3[1], w3[2]), pt);
       return [pt.x, pt.y];
     };
+    const projCell = (x: number, y: number): [number, number] => {
+      cel.lobule.anchorCell(x, y, w3);
+      cel.rig.project(v3.set(w3[0], w3[1], w3[2]), pt);
+      return [pt.x, pt.y];
+    };
     const view = (): Box => lobuleLabelView(useUi.getState().vp, figureTopNow(), cel.rig.targetRoom);
     const blockers = (): Box[] => {
       const out = talkRects(useUi.getState().boxes).map(rectToBox);
@@ -125,7 +130,7 @@ export function LobuleCaptions() {
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
       const built = buildLobuleCaptions({
-        proj, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
+        proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, inView,
         unit: lUnit(), pUnit: pUnit(), lens: lensNow(), must: new Set(useFigure.getState().reads), lobuleUnit: cel.lobule.unitDrawn,
       });
       yield;

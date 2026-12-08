@@ -9,17 +9,18 @@
 //
 // REVERT: set HEPATOCYTE_LOOK to 'tiles' below. The 3D tiles (micro3d/lobule3d.ts cellSteps) are untouched and come back exactly as before this change (commit 21a6ac4d).
 import {
-  CustomBlending, DataTexture, DoubleSide, LinearFilter, Mesh, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector2, Vector3,
+  CustomBlending, DataTexture, DoubleSide, LinearFilter, Mesh, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, RGBAFormat, ShaderMaterial, UnsignedByteType, Vector2, Vector3,
 } from 'three';
 import type { LobuleNet } from './geometry.ts';
 import type { Texture } from 'three';
-import { hexFrac } from './geometry.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, hexAbout, hexFrac } from './geometry.ts';
+import { LOBULE_R } from './sizes.ts';
 import { DISC_R, LT_R, congShare, sinRadius } from './widths.ts';
 import { DUCT_R } from './sizes.ts';
 import { endTaper, lyTaper } from './lymph.ts';
 import { bileWeldCourses, bloodWeldCourses } from './weld-courses.ts';
 import { HA_K, BD_K } from './weld-bend.ts';
-import { PLATE_BOX, PLATE_PX, PLATE_S } from './plate.ts';
+import { PLATE_BOX, PLATE_PX, PLATE_S, fanPlate, lobClipUniforms } from './plate.ts';
 import { lookColours } from './lz-colours.ts';
 import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
@@ -530,10 +531,13 @@ export function cellColours(look: LookId, stain: StainKind | boolean | null = nu
 const f = (v: number) => v.toFixed(5);
 export const CELLS_VS = /* glsl */ `
 varying vec2 vUv;
-void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+${LOB_WARP_GLSL}
+${LOB_CLIP_VS_GLSL}
+void main() { vUv = uv; vLobP = vec2(position.x, -position.y) / ${LOBULE_R.toFixed(4)}; gl_Position = projectionMatrix * modelViewMatrix * vec4(lobWarpPos(position, ${LOBULE_R.toFixed(4)}), 1.0); }`;
 
 export const CELLS_FS = /* glsl */ `
 varying vec2 vUv;
+${LOB_CLIP_FS_GLSL}
 uniform sampler2D uSd;      // px to the nearest wall x4, that wall's congestion radius x8, its share of the widening
 uniform sampler2D uIds;     // three nearest seeds a texel, 10 bits each: 512 px maps in a 3 x 4 grid, 0 the healthy layout, 8 the cirrhotic, 1 to 7 the morph's keyframes
 uniform sampler2D uSeeds;   // the seed table (seedTable)
@@ -723,6 +727,7 @@ void main() {
   vec3 fc = mix(liftL(mix(z3(), z1(), smoothstep(0.25, 0.85, fq)), -0.08), uDisse, uTriK);
   c += vec4(fc * fa, fa) * (1.0 - c.a);
   if (fadedOut()) discard;
+  if (lobClipped()) discard;   // (outside the unit in focus: geometry.ts UNIT_CLIPS)
   gl_FragColor = c * uOpacity;
 }`;
 
@@ -814,11 +819,13 @@ export class CellPlate {
         uZ3: { value: new Vector3() }, uZ1: { value: new Vector3() },
         uNucFill: { value: new Vector3() }, uNucRim: { value: new Vector3() }, uNucleolus: { value: new Vector3() }, uLipo: { value: new Vector3() }, fade,
         uDisse: { value: new Vector3() }, uZ3T: { value: new Vector3() }, uZ1T: { value: new Vector3() }, uNucFillT: { value: new Vector3() }, uTriK: { value: 0 },
-          uInkDL: { value: -0.22 }, uMemT: { value: 1 }, uDpr: MICRO_DPR },
+          uInkDL: { value: -0.22 }, uMemT: { value: 1 }, uDpr: MICRO_DPR,
+          // (the Voronoi lobule's warp, the regular hexagon until the Lobule hands it the view's: geometry.ts lobWarp)
+          uWarp: { value: hexAbout([0, 0]).map(([x, y]) => new Vector2(x, y)) }, ...lobClipUniforms() },
       transparent: true, depthWrite: false, depthTest: true, side: DoubleSide,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
-    this.mesh = new Mesh(new PlaneGeometry(side, side), this.mat);
+    this.mesh = new Mesh(fanPlate(side), this.mat);
     this.mesh.position.z = z; this.mesh.name = 'lobule3d/hepatocytes-v1'; this.mesh.frustumCulled = false;
     this.net = net; this.client = client?.available ? client : null;
     this.gen = this.client ? null : cellDataSteps(net, this.box, false);

@@ -1,20 +1,33 @@
-// The Voronoi lobules (docs/approved/lobule-units.md; Lau and colleagues, Sci Rep 2021; his pick 8 Dec 2026, "Vague neighbour cells"): the lobule in focus keeps its own hexagon,
+// The Voronoi lobules (docs/approved/lobule-units.md; Lau and colleagues, Sci Rep 2021; his pick 8 Dec 2026, "Vague neighbour cells"): the lobule in focus is laid into its own cell (his word 8 Dec),
 // the cells round it are irregular and blurred as the field is, and the cells' outer edge is the lattice's own, so the regular field beyond meets them with no seam.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { VORONOI_RING, hexAbout, voronoiCells, voronoiMinEdge } from '../src/scene/lobule/geometry.ts';
+import { VORONOI_RING, focusCorners, hexAbout, lobUnwarp, lobWarp, voronoiCells, voronoiMinEdge } from '../src/scene/lobule/geometry.ts';
 import { VORONOI_MS, voronoiField, voronoiWalk } from '../src/scene/lobule/field.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 
 const cells = voronoiCells();
 const HEX_AREA = (3 * Math.sqrt(3)) / 2;
 
-test('the lobule in focus is the regular hexagon, its corners the lattice\'s', () => {
+test('the lobule in focus is its own Voronoi cell: six corners, each the nearest of its own to one of the hexagon\'s, so the regular lobule can be laid into it', () => {
   const f = cells[0]!;
   assert.equal(f.ring, 0); assert.deepEqual(f.vein, [0, 0]);
-  const hex = hexAbout([0, 0]);
   assert.equal(f.poly.length, 6);
-  for (const p of f.poly) assert.ok(hex.some((h) => Math.hypot(h[0] - p[0], h[1] - p[1]) < 1e-9), `corner ${p} is a lattice corner`);
+  const hex = hexAbout([0, 0]), fc = focusCorners(cells);
+  assert.equal(new Set(fc.map((p) => p.join())).size, 6, 'six different corners');
+  assert.ok(fc.some((p, k) => Math.hypot(p[0] - hex[k]![0], p[1] - hex[k]![1]) > 0.05), 'not the regular hexagon (Mohammad 8 Dec: "it should also deform the current hexagonal focused lobule")');
+  for (const p of fc) assert.ok(f.poly.some((q) => q[0] === p[0] && q[1] === p[1]));
+});
+
+test('the warp lays the regular lobule into the cell and back exactly: corners onto corners, every point and its return the same', () => {
+  const fc = focusCorners(cells), hex = hexAbout([0, 0]);
+  hex.forEach((h, k) => { const w = lobWarp(h, fc); assert.ok(Math.hypot(w[0] - fc[k]![0], w[1] - fc[k]![1]) < 1e-9); });
+  assert.deepEqual(lobWarp([0, 0], fc), [0, 0]);
+  for (let i = 0; i < 400; i++) {
+    const p: [number, number] = [Math.cos(i * 2.39996) * 1.3 * ((i % 37) / 37), Math.sin(i * 2.39996) * 1.3 * ((i % 37) / 37)];
+    const q = lobUnwarp(lobWarp(p, fc), fc);
+    assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9, `round trip at ${p}`);
+  }
 });
 
 test('the cells round it are irregular, mostly six or seven sides, none of three or four, no side too short for two tracts', () => {
@@ -36,8 +49,12 @@ test('the cells tile the lattice\'s region out to their ring exactly, every tria
   }
   const lattice = 1 + 3 * VORONOI_RING * (VORONOI_RING + 1);
   assert.ok(Math.abs(area / 9 - lattice * HEX_AREA) < 1e-3, `the cells cover ${(area / 9).toFixed(4)}, the lattice's region ${(lattice * HEX_AREA).toFixed(4)}`);
-  // (the first cell's twelve triangles read the tissue from where they stand: the lobule in focus is unchanged)
-  for (let v = 0; v < 36; v++) assert.ok(Math.abs(P[3 * v]! / 3 - Q[2 * v]!) < 1e-6 && Math.abs(-P[3 * v + 1]! / 3 - Q[2 * v + 1]!) < 1e-6);
+  // (the first cell's twelve triangles read the tissue of the regular lobule: its corners from the hexagon's, the same match the warp makes)
+  const fc = focusCorners(cells), hex = hexAbout([0, 0]);
+  for (let v = 0; v < 36; v++) {
+    const x = P[3 * v]! / 3, y = -P[3 * v + 1]! / 3, k = fc.findIndex((p) => Math.abs(p[0] - x) < 1e-5 && Math.abs(p[1] - y) < 1e-5);
+    if (k >= 0) assert.ok(Math.abs(Q[2 * v]! - hex[k]![0]) < 1e-5 && Math.abs(Q[2 * v + 1]! - hex[k]![1]) < 1e-5, `focus corner ${k} reads the hexagon's`);
+  }
   assert.deepEqual(voronoiWalk(6), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   for (const n of [5, 7, 8]) assert.equal(voronoiWalk(n).length, 2 * n + 1);
 });
@@ -55,9 +72,16 @@ test('picking Voronoi eases the field into the cells and back: the lattice\'s pi
     assert.ok(f.voronoiNow > 0 && f.voronoiNow < 0.1, `eased in from the lattice's own picture (${f.voronoiNow})`);
     for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
     assert.equal(f.voronoiNow, 1);
+    // (the lobule in focus has eased into its cell with the field, and its names and taps go with it)
+    assert.equal(v.warpNow, 1);
+    const fc = focusCorners(cells);
+    v.warp.value.forEach((w, k) => assert.ok(Math.hypot(w.x - fc[k]![0], w.y - fc[k]![1]) < 1e-6));
+    const back = v.unwarpPt(...v.warpPt(0.4, -0.3));
+    assert.ok(Math.hypot(back[0] - 0.4, back[1] + 0.3) < 1e-9);
     v.setUnit('classic'); tick();
     assert.ok(f.voronoi.visible && f.voronoiNow < 1 && f.voronoiNow > 0.9, 'eases back');
     for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
     assert.equal(f.voronoiNow, 0); assert.equal(f.voronoi.visible, false); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
+    assert.equal(v.warpNow, 0); v.warp.value.forEach((w, k) => assert.ok(Math.hypot(w.x - Math.cos((k * Math.PI) / 3), w.y - Math.sin((k * Math.PI) / 3)) < 1e-9));
   } finally { v.dispose(); }
 });

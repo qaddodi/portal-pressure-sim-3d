@@ -21,6 +21,35 @@ import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
 import { RET_LUMEN_S, RET_CEN_MAX, STROMA_GLSL, STROMA_N, WALL_TISSUE, type WallTissue } from '../lobule/trichrome.ts';
 import { SHAPE_VS_APPLY, SHAPE_VS_DECL, shapeUniform } from './sinusoid-shape.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from '../lobule/geometry.ts';
+import { lobClipUniforms, type LobClipUniforms } from '../lobule/plate.ts';
+import { LOBULE_R } from '../lobule/shots.ts';
+/** The lobule's radius in local units, as the warp's GLSL reads it (plate units to the part's). */
+const LOBULE_R_GL = LOBULE_R.toFixed(4);
+/** The lobule's part in the toon and ink vertex shaders (on \`p\`, after the hug): its place on the regular plate for the unit's clip, then the Voronoi lobule's warp. */
+const WARP_VS_DECL = /* glsl */ `#ifdef WARP
+${LOB_WARP_GLSL}
+${LOB_CLIP_VS_GLSL}
+#endif`;
+const WARP_VS_APPLY = /* glsl */ `#ifdef WARP
+  vLobP = vec2(p.x, -p.y) / ${LOBULE_R_GL};   // (its place on the regular plate, for the unit's clip: lobule/geometry.ts LOB_CLIP_FS_GLSL)
+  // (the Voronoi lobule: the regular lobule laid into its own cell, lobule/geometry.ts lobWarp; the plate's y runs down, the part's up)
+  { vec2 wq = lobWarp(vec2(p.x, -p.y) / ${LOBULE_R_GL}); p.xy = vec2(wq.x, -wq.y) * ${LOBULE_R_GL}; }
+#endif`;
+/** A part's vertex and normal where it stands: its instance, the hug, then the lobule's warp (the toon and the ink vertex shaders, one copy). */
+const PART_VS_PLACE = /* glsl */ `
+  vec3 p = position;
+  vec3 n = normal;
+#ifdef USE_INSTANCING
+  mat3 im = mat3(instanceMatrix);
+  vec3 s2 = vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
+  n = im * (n / max(s2, vec3(1e-12)));
+  p = (instanceMatrix * vec4(p, 1.0)).xyz;
+#endif
+#ifdef HUG
+  p.xy += hug.xy * hug.z * (uHug.x + uHug.y * hug.w);
+#endif
+${WARP_VS_APPLY}`;
 
 // ---- What the Lobule's vessels have behind them under a stain (Mohammad, 2 Dec 2026: "stray pink bands and gaps along the portal venule edge") ----
 // Under a stain a channel's outer share and the hull round it were one fixed cord pink, to hide the dark floor between the cells, so where the tissue
@@ -125,18 +154,9 @@ varying vec2 vG;
 #ifdef HOLES
 varying vec2 vH;
 #endif
+${WARP_VS_DECL}
 void main() {
-  vec3 p = position;
-  vec3 n = normal;
-#ifdef USE_INSTANCING
-  mat3 im = mat3(instanceMatrix);
-  vec3 s2 = vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
-  n = im * (n / max(s2, vec3(1e-12)));
-  p = (instanceMatrix * vec4(p, 1.0)).xyz;
-#endif
-#ifdef HUG
-  p.xy += hug.xy * hug.z * (uHug.x + uHug.y * hug.w);
-#endif
+${PART_VS_PLACE}
 ${SHAPE_VS_APPLY}
   vC = vec3(1.0);
 #ifdef USE_COLOR
@@ -319,6 +339,9 @@ float holeCut() {
   return 1.0 - smoothstep(0.6 * wpx, 1.8 * wpx, d);
 }
 #endif
+#ifdef WARP
+${LOB_CLIP_FS_GLSL}
+#endif
 void main() {
   // the derivatives first (see gArcW): every one this program reads, before any discard or branch
   vec3 n = normalize(vN);
@@ -346,6 +369,9 @@ void main() {
   float rrR = length(vRimUV), rrG = length(vec2(dFdx(rrR), dFdy(rrR)));
 #endif
   if (fadedOut()) discard;
+#ifdef WARP
+  if (lobClipped()) discard;
+#endif
   // (a hole: what lies within uHole of the part's own origin is not drawn: the sinusoids' ends inside the central vein's pool, so they merge into it with no shade or line of theirs inside)
   if (uHole > 0.0 && length(vP.xy) < uHole) discard;
   float w = gSW;
@@ -452,6 +478,7 @@ ${SHAPE_VS_DECL}
 varying float vHy;
 varying vec2 vXY;
 varying vec3 vOwnC;
+${WARP_VS_DECL}
 void main() {
   vOwnC = tint;
 #ifdef USE_COLOR
@@ -460,17 +487,7 @@ void main() {
 #ifdef USE_INSTANCING_COLOR
   vOwnC *= instanceColor;
 #endif
-  vec3 p = position;
-  vec3 n = normal;
-#ifdef USE_INSTANCING
-  mat3 im = mat3(instanceMatrix);
-  vec3 s2 = vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
-  n = im * (n / max(s2, vec3(1e-12)));
-  p = (instanceMatrix * vec4(p, 1.0)).xyz;
-#endif
-#ifdef HUG
-  p.xy += hug.xy * hug.z * (uHug.x + uHug.y * hug.w);
-#endif
+${PART_VS_PLACE}
 ${SHAPE_VS_APPLY}
   float infl = inflate;
 #ifdef SWELL
@@ -553,6 +570,9 @@ varying vec2 vWallC;
 varying float vWallR;
 varying float vWallW;
 ${RET_BEHIND_GLSL}
+#ifdef WARP
+${LOB_CLIP_FS_GLSL}
+#endif
 void main() {
   vec3 hullC = uRetHull;
   if (uRet > 0.0 && uRetBehindK > 0.5) hullC = retBehind(vXY, uRetHull);
@@ -571,6 +591,9 @@ void main() {
     }
   }
   if (fadedOut()) discard;
+#ifdef WARP
+  if (lobClipped()) discard;
+#endif
   if (uHole > 0.0 && length(vXY) < uHole) discard;
   vec3 c = mix(mix(color, vOwnC * ${F(LOBULE_INK_TONE)}, uOwn), hullC, uRet);
   float o = opacity;
@@ -582,6 +605,10 @@ export type RGB = readonly [number, number, number] | readonly number[];
 /** A part's two materials: its toon pass and its ink. */
 export interface MicroMats { toon: ShaderMaterial; ink: ShaderMaterial | null }
 export interface MicroOptions {
+  /** The Voronoi lobule's warp (lobule/geometry.ts lobWarp): the six corners of the cell the lobule is laid into, shared by every part of the Lobule. None: never warped. */
+  warp?: { value: Vector2[] };
+  /** The unit in focus's clip (lobule/geometry.ts LOB_CLIP_FS_GLSL: uClipA, uClipB, uClipN), shared with the warp: a warped part takes both. */
+  clip?: LobClipUniforms;
   tint?: RGB; ink?: RGB | null; px?: number;
   /** The geometry carries a `color` attribute (vertex colours). */
   vertexColors?: boolean;
@@ -652,11 +679,12 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
   const haze = o.haze ?? hazeUniforms();
   const toon = new ShaderMaterial({ name: 'micro toon',
     vertexShader: MICRO_VS, fragmentShader: MICRO_FS, vertexColors: !!o.vertexColors,
-    defines: { ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
+    defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.flow ? { FLOW: '' } : {}), ...(o.gaps && !o.holes ? { GAPS: '' } : {}), ...(o.gaps && o.holes ? { HOLES: '' } : {}), ...(o.rimUV ? { RIM_UV: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: {
       tint: { value: rawRGB(new Color(), o.tint ?? [1, 1, 1]) }, opacity: { value: 1 }, inflate: { value: 0 }, uSwell: { value: new Vector2(0, 0) }, uHug: { value: new Vector2(0, 0) }, uHugGap: { value: o.hugGap ?? 0 }, uRes: res, uShape: o.shape?.u ?? shapeUniform(), fade,
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
+      ...(o.warp ? { uWarp: o.warp, ...(o.clip ?? lobClipUniforms()) } : {}),
       uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
       uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowDir: { value: 1 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
@@ -671,7 +699,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
     side: o.doubleSide ? 2 : FrontSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,   // (the fragment writes c * opacity, opacity: materials/premult.ts)
   });
   const ink = o.ink === null ? null : new ShaderMaterial({ name: 'micro ink',
-    vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
+    vertexShader: MICRO_INK_VS, fragmentShader: MICRO_INK_FS, vertexColors: !!o.vertexColors, defines: { ...(o.warp ? { WARP: '' } : {}), ...(o.shape ? { SHAPE: '', ...(o.shape.second ? { SHAPE2: '' } : {}), ...(o.shape.anchored ? { SHAPE_AX: '' } : {}) } : {}), ...(o.swell ? { SWELL: '' } : {}), ...(o.inkR ? { INKR: '' } : {}), ...(o.hug ? { HUG: '' } : {}) },
     uniforms: { uSwell: toon.uniforms.uSwell!, uHug: toon.uniforms.uHug!, uHugGap: toon.uniforms.uHugGap!, uShape: toon.uniforms.uShape!, color: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, opacity: toon.uniforms.opacity!, tint: toon.uniforms.tint!, inflate: toon.uniforms.inflate!, uHole: toon.uniforms.uHole!, uOwn: { value: 0 }, px: { value: Math.max(MIN_LINE, o.px ?? CEL_STYLE.MICRO.LINE) }, res, fade, uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       uRet: o.ret?.u.uRet ?? { value: 0 },
       uRetHull: { value: !o.ret ? new Color() : o.ret.mode !== 'wall' ? o.ret.u.hullCyto
@@ -680,7 +708,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uRetDots: { value: o.ret?.mode === 'wall' ? WALL_TISSUE[o.ret.tissue ?? 'vein'].dots : 0 },
       uRetCen: { value: Array.from({ length: RET_CEN_MAX }, () => new Vector2()) }, uRetNCen: { value: 0 }, uRetDotC: { value: o.ret?.u.ductNuc ?? new Color() },
       uRetEdge: { value: o.ret?.u.hullWall ?? new Color() }, uMicroDpr: MICRO_DPR,
-      uRetBehindK: { value: o.ret && o.ret.mode !== 'wall' ? 1 : 0 }, ...(o.ret?.u.behind ?? NO_BEHIND) },
+      uRetBehindK: { value: o.ret && o.ret.mode !== 'wall' ? 1 : 0 }, ...(o.ret?.u.behind ?? NO_BEHIND), ...(o.warp ? { uWarp: o.warp, ...(o.clip ?? lobClipUniforms()) } : {}) },
     side: DoubleSide, transparent: !!o.transparent, depthWrite: !o.transparent, ...PREMULT_OVER,
     // (the hull's faces toward the viewer sit INK_BACK behind the shape's own in the vertex shader, but that is a share of the eye's distance: where the depth buffer cannot tell the two apart, a flat top such as the
     //  central vein's pool, the line won and the fill drew black. The hardware's own offset is in the smallest step the buffer resolves, so it holds at any precision: the line is never nearer than its fill)

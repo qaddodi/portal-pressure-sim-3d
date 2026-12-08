@@ -206,13 +206,13 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The lobule",
    "title": "Real lobules are not regular hexagons",
    "line": "Grow a cell outward from each central vein and the cells meet in the pattern a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.",
-   "caveat": "The lobule in focus is drawn as a regular hexagon.",
+   "caveat": "The lobule in focus keeps six sides, one of the shapes the study found.",
    "notes": "Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and human liver and drew the Voronoi diagram of the central veins. " +
      "In 1,035 human lobules from five sections, heptagons were the commonest shape (34 %), then hexagons (32 %); the mean lobule area was 0.89 mm². " +
      "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
      "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
      "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
-     "The figure keeps the lobule in focus a regular hexagon, one of the shapes the study found, and lets the cells round it vary.",
+     "Under Voronoi the figure lays the lobule in focus into its own six-sided cell, one of the shapes the study found, so it meets its neighbours with no gap, and lets the cells round it vary.",
    "ask": [
     "Why is the hexagon only a drawing?",
     "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."

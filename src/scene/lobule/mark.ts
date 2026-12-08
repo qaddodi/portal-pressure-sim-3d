@@ -8,8 +8,8 @@ import { gate } from '../gate.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { lookColours } from './lz-colours.ts';
 import type { LobuleHit, PickTube } from './pick.ts';
-import type { LobuleNet, P2, UnitShape, UnitP } from './geometry.ts';
-import { PLATE_Z } from './plate.ts';
+import { UNIT_CLIPS, type LobuleNet, type P2, type UnitShape, type UnitP } from './geometry.ts';
+import { PLATE_Z, type LobClipUniforms } from './plate.ts';
 import { LOBULE_R, lobuleToScene } from './shots.ts';
 
 /** One polyline of the mark: its width across (lobule radii), whether it closes on itself, and whether it thins toward its ends. */
@@ -238,7 +238,10 @@ export class UnitInk {
   private b: UnitShape | null = null;
   private ka = 0;
   private kb = 0;
-  constructor(R: number, fade: { value: number }, dpr: { value: number }) {
+  /** The lobule's unit clip (geometry.ts UNIT_CLIPS), written here with the ink's own two eased slots, so what lies outside the unit leaves as its outline comes in. */
+  private readonly clip: LobClipUniforms | null;
+  constructor(R: number, fade: { value: number }, dpr: { value: number }, clip: LobClipUniforms | null = null) {
+    this.clip = clip;
     this.mat = new ShaderMaterial({ name: 'lobule unit ink',
       // (depth-tested as the marks plate it lies on: the sinusoid that stands over the lobule at the dive's landing hides it)
       vertexShader: UNIT_VS, fragmentShader: UNIT_FS, transparent: true, depthTest: true, depthWrite: false, toneMapped: false,
@@ -291,6 +294,13 @@ export class UnitInk {
     put(this.a, u.uPolyA!.value as Vector2[], u.uVeinA!.value as Vector2[], u.uZoneA!.value as Vector4, (n, v, r) => { u.uNA!.value = n; u.uVA!.value = v; (u.uZoneR!.value as Vector2).x = r; });
     put(this.b, u.uPolyB!.value as Vector2[], u.uVeinB!.value as Vector2[], u.uZoneB!.value as Vector4, (n, v, r) => { u.uNB!.value = n; u.uVB!.value = v; (u.uZoneR!.value as Vector2).y = r; });
     u.uKA!.value = this.ka; u.uKB!.value = this.kb;
+    if (this.clip) {
+      const c = this.clip, clips = (s: UnitShape | null) => !!s && UNIT_CLIPS.includes(s.id);
+      const n = (s: UnitShape | null) => (clips(s) ? Math.min(6, s!.poly.length) : 0);
+      if (clips(this.a)) this.a!.poly.slice(0, 6).forEach((p, i) => c.uClipA.value[i]!.set(p[0], p[1]));
+      if (clips(this.b)) this.b!.poly.slice(0, 6).forEach((p, i) => c.uClipB.value[i]!.set(p[0], p[1]));
+      c.uClipN.value.set(n(this.a), n(this.b), clips(this.a) ? this.ka : 0, clips(this.b) ? this.kb : 0);
+    }
     gate(this.mesh, Math.max(this.ka, this.kb), 0.002);
   }
   dispose(): void { this.mesh.geometry.dispose(); this.mat.dispose(); }

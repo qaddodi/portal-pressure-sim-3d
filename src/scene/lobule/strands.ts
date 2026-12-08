@@ -13,6 +13,8 @@ import { retPalette, hnePalette } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 import { CustomBlending, DoubleSide, OneFactor, OneMinusSrcAlphaFactor } from 'three';
 import { FADE_GLSL } from '../materials/shaders.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from './geometry.ts';
+import { LOBULE_R } from './sizes.ts';
 
 type P2 = [number, number];
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -592,19 +594,22 @@ uniform float uMinHalf;   // the least half width, in local units (MIN_HALF_PX d
 varying float vSide;
 varying float vT;
 varying vec3 vC;
+${LOB_WARP_GLSL}
+${LOB_CLIP_VS_GLSL}
 void main() {
   float k = uSide / uPlatePx;
   float hw = aS.y * k, w = max(hw, uMinHalf);
   vec2 c = vec2(position.x / uPlatePx - 0.5, 0.5 - position.y / uPlatePx) * uSide;
   vec2 n = vec2(aN.x, -aN.y);   // (the canvas's y runs down, the plate's up)
   vec3 p = vec3(c + n * aS.x * w, position.z);
-  vSide = aS.x; vT = aS.z;
+  vSide = aS.x; vT = aS.z; vLobP = vec2(p.x, -p.y) / ${LOBULE_R.toFixed(4)};
   vC = vec3(aC.x * (hw / max(w, 1e-9)), aC.y, aC.z);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(lobWarpPos(p, ${LOBULE_R.toFixed(4)}), 1.0);
 }`;
 
 export const STRAND_LINES_FS = /* glsl */ `
 ${FADE_GLSL}
+${LOB_CLIP_FS_GLSL}
 uniform vec3 uLineL;      // the look's fibre colour
 uniform vec3 uLineS;      // the stain's
 uniform vec3 uRimInk;     // the nodule rim's ink (the silver's black)
@@ -622,6 +627,7 @@ void main() {
   // (the derivative first, before the dissolve's discard: tests/no-derivative-after-discard.test.ts)
   float aa = max(fwidth(vSide), 1e-4);
   if (fadedOut()) discard;
+  if (lobClipped()) discard;
   // the edge: the distance to the ribbon's side in device px, one pixel soft
   float cov = clamp((1.0 - abs(vSide)) / aa, 0.0, 1.0);
   // the arrival: the flank a little after the core, then the strands' own front (plate.ts frontS)

@@ -6,8 +6,10 @@
 //   - the ribbon is widened to at least MIN_HALF_PX device px each side and its alpha scaled by the true width over the widened one, so a line thinner than a pixel fades instead of breaking up
 //   - each sample carries the slider value at which the strand reaches it (the times raster's own rule), so the lines grow tip first with the septa (uSG), as the raster's strands do
 //   - the dissolve (`fade`), the marks' dip (`opacity`) and the stain's amount (`uTri`) are the plate's own uniform objects, shared, so the lines go and come with the plate
-import { BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, ShaderMaterial, Uint32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, ShaderMaterial, Uint32BufferAttribute, Vector2, Vector3 } from 'three';
 import { LINE_MIN_HALF_PX, STRAND_LINES_FLAGS, STRAND_LINES_FS, STRAND_LINES_VS, type StrandLine } from './strands.ts';
+import { hexAbout } from './geometry.ts';
+import { lobClipUniforms, type LobClipUniforms } from './plate.ts';
 
 export { STRAND_LINES_FS, STRAND_LINES_VS };
 
@@ -53,11 +55,13 @@ export function lineGeometry(b: LineBuffers): BufferGeometry {
 }
 
 /** The lines' material: the plate's own `fade`, `opacity`, `uTri` and `uSG` objects (shared, so nothing is copied each frame), and its own colours, rim and least width. */
-export function lineMaterial(shared: { fade: { value: number }; opacity: { value: number }; uTri: { value: number }; uSG: { value: number } }, side: number, platepx: number): ShaderMaterial {
+type LineShared = { fade: { value: number }; opacity: { value: number }; uTri: { value: number }; uSG: { value: number }; uWarp?: { value: unknown }; clip?: LobClipUniforms };
+export function lineMaterial(shared: LineShared, side: number, platepx: number): ShaderMaterial {
   return new ShaderMaterial({ name: 'lobule strand lines',
     vertexShader: STRAND_LINES_VS, fragmentShader: STRAND_LINES_FS,
     uniforms: {
       fade: shared.fade, opacity: shared.opacity, uTri: shared.uTri, uSG: shared.uSG,
+      uWarp: shared.uWarp ?? { value: hexAbout([0, 0]).map(([x, y]) => new Vector2(x, y)) }, ...(shared.clip ?? lobClipUniforms()),
       uSide: { value: side }, uPlatePx: { value: platepx }, uMinHalf: { value: 0 },
       uLineL: { value: new Vector3() }, uLineS: { value: new Vector3() }, uRimInk: { value: new Vector3() }, uRim: { value: 0 },
     },
