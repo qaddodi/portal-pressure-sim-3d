@@ -1,5 +1,49 @@
 [
   {
+    "date": "2026-12-08T08:49:35.651Z",
+    "commit": "cc8184bb",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 8702,
+    "failing": 5,
+    "minutes": 61,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/controls-amend.test.ts",
+        "line": 28,
+        "name": "carvedilol/start: None falls short of a response (under 10%), Usual about 15%, Strong 20% or more; the slide's own is Usual, and None and Strong bring their lines"
+      },
+      {
+        "file": "tests/learner-words.test.ts",
+        "line": 19,
+        "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)"
+      },
+      {
+        "file": "tests/patient-traits-named.test.ts",
+        "line": 56,
+        "name": "no talk sets a patient trait its words do not name"
+      },
+      {
+        "file": "tests/prose-tokens.test.ts",
+        "line": 123,
+        "name": "every slide's words, notes and question, and every compare button's words, read as sentences in every state they are shown in"
+      },
+      {
+        "file": "tests/tab-names-whole.test.ts",
+        "line": 13,
+        "name": "Tests tabs: at every card width the step shows every name whole"
+      }
+    ]
+  },
+  {
     "date": "2026-12-07T09:07:46.146Z",
     "commit": "b8be4116",
     "result": "red",

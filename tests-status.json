@@ -1,93 +1,27 @@
 {
-  "commit": "b8be4116",
-  "date": "2026-12-07T09:07:46.146Z",
-  "total": 8693,
-  "failing": 21,
-  "minutes": 62,
-  "failuresTotal": 21,
+  "commit": "cc8184bb",
+  "date": "2026-12-08T08:49:35.651Z",
+  "total": 8702,
+  "failing": 5,
+  "minutes": 61,
+  "failuresTotal": 5,
   "failures": [
     {
-      "file": "tests/ascites-after-tips.test.ts",
-      "line": 10,
-      "name": "after a TIPS the portal pressure falls at once and the ascites clears over weeks to months",
+      "file": "tests/controls-amend.test.ts",
+      "line": 28,
+      "name": "carvedilol/start: None falls short of a response (under 10%), Usual about 15%, Strong 20% or more; the slide's own is Usual, and None and Strong bring their lines",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/charts-profile.test.ts",
-      "line": 22,
-      "name": "the stations and the profile the engine gives: the same eight pressures and gradients the 2D tool reads",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/charts-profile.test.ts",
-      "line": 41,
-      "name": "the red blocks stand where the pressure falls by more than 4 mmHg, or on the heart held up past the healthy one",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/clinical-facts.test.ts",
-      "line": 101,
-      "name": "every clinical quantity typed on a word surface is in the pinned inventory, and nothing in it has moved (a rule is a fact; the rest is pinned)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/decks-rw-numbers.test.ts",
-      "line": 32,
-      "name": "treatment: the fixture has a state for the outline, every slide and the quick check",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/decks-rw-numbers.test.ts",
-      "line": 35,
-      "name": "treatment: every {value} of every line and check reads a number the model has (never a dash, never \"…\")",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/doppler-portal-phasic.test.ts",
-      "line": 40,
-      "name": "a healthy portal vein is phasic, the cirrhotic one (and the slide's patient) flattened to monophasic",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/engine-numbers.test.ts",
-      "line": 23,
-      "name": "the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app's)",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/histories-ra.test.ts",
-      "line": 14,
-      "name": "no course drifts its right atrial pressure: at most 4 mmHg over Day 0, on every day",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/histories.test.ts",
+      "file": "tests/learner-words.test.ts",
       "line": 19,
-      "name": "the files that ship are what the courses play on the engine pinned here",
+      "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/histories.test.ts",
-      "line": 76,
-      "name": "Acute portal vein thrombosis: anticoagulation at once, and the clot partly clears under it",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/histories.test.ts",
-      "line": 237,
-      "name": "Cardiac cirrhosis: the HVPG is normal throughout, the wedged and free pressures are high, diuretics, then the heart treated and the congestion and the fluid fall",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/lvp-albumin.test.ts",
-      "line": 93,
-      "name": "every deck that drains the belly: a \"large-volume\" tap takes off more than 5 L, and every dose its words give is the rule for the litres the model takes off",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/lvp-albumin.test.ts",
-      "line": 116,
-      "name": "Albumin 3 drains the planned 6 L from a belly that holds more, and its words print those litres and that dose",
+      "file": "tests/patient-traits-named.test.ts",
+      "line": 56,
+      "name": "no talk sets a patient trait its words do not name",
       "kind": "testCodeFailure"
     },
     {
@@ -97,39 +31,9 @@
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/scene-audit.test.ts",
-      "line": 44,
-      "name": "GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/session-reload-e2e.test.ts",
-      "line": 19,
-      "name": "the session is written, the page is reloaded, and the patient, the settings and History come back",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/slide-state-margins.test.ts",
-      "line": 50,
-      "name": "every recorded slide state of every talk stands clear of every line it is coloured by",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/switch-undo-e2e.test.ts",
-      "line": 20,
-      "name": "a patient switch is undone: the first session comes back with its History, its change list and its moment",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/treat-changes.test.ts",
-      "line": 61,
-      "name": "the Changes list reads the same as the 2D app for every preset and every branch",
-      "kind": "testCodeFailure"
-    },
-    {
-      "file": "tests/tutorial.test.ts",
-      "line": 84,
-      "name": "the numbers in tutorial/data.json are what the model gives now",
+      "file": "tests/tab-names-whole.test.ts",
+      "line": 13,
+      "name": "Tests tabs: at every card width the step shows every name whole",
       "kind": "testCodeFailure"
     }
   ],
