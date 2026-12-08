@@ -6,8 +6,11 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { ensureChartsBaked } from './baked-decks.ts';
 import { OPEN_CHARTS } from '../src/ui/cards/card-want.ts';
 import { holdRows, rowsOf, stripHeight } from '../src/ui/charts/ladder/model.ts';
+
+ensureChartsBaked();
 
 test('the held rows name the same cases, in the same order, as the rows the numbers will make', () => {
   const slides = [{ id: 'a', kicker: 'Prehepatic', title: 'Portal vein thrombosis', site: 'pre' }, { id: 'b', kicker: 'Intrahepatic · Sinusoidal', title: 'Cirrhosis', site: 'sin' }];

@@ -470,6 +470,7 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 @media (max-width: 1023px) and (max-height: 400px) and (orientation: landscape) {
   #app:not(.thumb) .top-right :is(.tb-act, .ib, .pal-btn) { height: 34px; min-height: 34px; }   /* (a short phone's rail stays clear of the zoom group above the play bar) */
 }
+/* (A case held before its numbers come: the names stand, the pills and the strip's place are there and not seen, so the card lands at its final size; they ease in when the numbers come.) */
+.pz-gpills, .pz-pstrip { transition: opacity var(--d-surface) var(--ease); }
+.pz-cell[data-hold] .pz-gpills, .pz-pstrip.hold { opacity: 0; }
 }
-/* (A case held before its numbers come: the names stand, the pills and the strip's place are there and not seen, so the card lands at its final size.) */
-.pz-cell[data-hold] .pz-gpills, .pz-pstrip.hold { visibility: hidden; }

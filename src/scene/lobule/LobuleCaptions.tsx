@@ -23,7 +23,7 @@ import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
 import { lymphSays, unitSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
-import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText } from './captions.ts';
+import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText, zoneMarkPlan, zoneMarksShown, ZoneMarksDom } from './captions.ts';
 import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
 import { useFootNote } from '../../ui/shell/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
@@ -33,8 +33,6 @@ import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
 import { CaptionGhosts, CaptionRide, SolveJob, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { HandWatch } from '../labels/hand-watch.ts';
-import { zoneMarkPlan, zoneMarksShown } from './zone-marks.ts';
-import { ZoneMarksDom } from './zone-marks-dom.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string

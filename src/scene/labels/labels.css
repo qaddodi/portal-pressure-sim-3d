@@ -269,7 +269,6 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .cl-lead[data-tone] .cl-lead-line { --lead-c: var(--lc); }
 .cl-lead[data-tone] .cl-lead-dot { background: var(--lc); }
 .cl-lead[data-tone] .cl-lead-dot { filter: drop-shadow(0 0 1.5px var(--lb-halo, var(--cl-surface, #000))); }
-}
 
 /* ── the Lobule's zone marks (lobule/zone-marks.ts, zone-marks-dom.ts): the numbers 1 2 3 as the step numbers are (bold, the text colour, the names' halo, docs/approved/step-markers.md) and an arrow from each to
    the next in the labels' line: the ink over the halo, the head outlined as the narrowed vessel's arrowheads are. Moved by transform, faded by opacity; the shaft is drawn by scaleX. ── */
@@ -280,3 +279,4 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .zm-h { width: 0; height: 0; transform-origin: 0 0; }
 .zm-h svg { position: absolute; overflow: visible; display: block; }
 .zm-h path { fill: var(--text); stroke: var(--lb-halo, #000); stroke-width: var(--lb-halo-w, 3px); paint-order: stroke fill; stroke-linejoin: round; }
+}

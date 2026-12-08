@@ -4,7 +4,7 @@
 // Each tract name stands out along the ray from the venule through what it names (the 2D rule, lobule-tract-labels.js: spokes of one hub never cross), so the solver is given that spoke's
 // side first. The zone names rank above the stations (2D places them first: a station gives way to a zone name, not the other way).
 import { MICRO_UNIT, MICRO_WIDEST, microText, type MicroAt, type MicroLens, type MicroModel } from './lens-reading.ts';
-import type { Dir } from '../labels/geometry.ts';
+import type { Box, Dir } from '../labels/geometry.ts';
 import type { Form, Item } from '../labels/solver.ts';
 import { type Measure, type Vp, boxSize, nameRun, stationRuns } from '../labels/type.ts';
 import { lymphText, LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
@@ -261,4 +261,117 @@ export function readingSig(m: (MicroModel & { lymph: number }) | null | undefine
 export function lobuleLabelView(vp: { w: number; h: number; safe: { top: number; bottom: number; left: number; right: number } }, top: number, room: { y: number; h: number } | null): { x0: number; y0: number; x1: number; y1: number } {
   const bottom = vp.h - vp.safe.bottom;
   return { x0: vp.safe.left, y0: Math.max(vp.safe.top, top), x1: vp.w - vp.safe.right, y1: room && room.h > 1 ? Math.min(bottom, room.y + room.h + 8) : bottom };
+}
+
+// The zone marks of the Lobule: the numbers 1 2 3 stood in a row across the lobule with an arrow from each to the next, portal tract to central vein (Mohammad, 8 Dec 2026: option 4 of the
+// Lobule 2 mocks, "4 but has to be better visible like label style outline of arrows and 1 2 3 similar to how we did the numbers on other slides").
+// The numbers are the step numbers' look (docs/approved/step-markers.md: bold Inter in the text colour with the names' halo), the arrows are the labels' own line (the ink over the halo).
+// This file is the pure part: where the marks stand on the plate and whether they may show. LobuleCaptions.tsx draws them.
+// (Held in this file, with the DOM below, so the boot entry gains no file: tests/boot-entry.test.ts.)
+
+/** Where each number stands on the plate, in lobule radii: along the line from the tract corner (-1, 0) to the central vein (0, 0), at the shares of the radius the zone names use (ZONE_Q: 0.83,
+ *  0.51, 0.2 from the centre), and one row above that line (plate y runs down). */
+export const ZONE_MARK_X = ZONE_Q.map((q) => -q) as readonly number[];
+export const ZONE_MARK_Y = -0.2;
+/** The air between a number's box and the arrow that leaves or reaches it, and the arrow's head and shaft, CSS px. */
+export const ZONE_ARROW = { gap: 5, head: 11, halfHead: 6, shaft: 3.4, shortest: 14 } as const;
+
+export interface ZoneArrow { x0: number; y0: number; x1: number; y1: number; len: number; angle: number }
+export interface ZoneMarkPlan { nums: { x: number; y: number }[]; arrows: ZoneArrow[]; half: number }
+
+/** The marks on the screen for a projection of the plate: the three numbers' centres and the arrows between them (each shortened by the number's half size and the gap). */
+export function zoneMarkPlan(proj: (x: number, y: number) => readonly [number, number], half: number): ZoneMarkPlan {
+  const nums = ZONE_MARK_X.map((x) => { const [px, py] = proj(x, ZONE_MARK_Y); return { x: px, y: py }; });
+  const arrows: ZoneArrow[] = [];
+  for (let i = 0; i < nums.length - 1; i++) {
+    const a = nums[i]!, b = nums[i + 1]!, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, cut = half + ZONE_ARROW.gap;
+    const len = d - 2 * cut;
+    arrows.push({ x0: a.x + ux * cut, y0: a.y + uy * cut, x1: b.x - ux * cut, y1: b.y - uy * cut, len, angle: Math.atan2(dy, dx) });
+  }
+  return { nums, arrows, half };
+}
+
+/** The marks show only whole: every number inside the view with `air` px round it, none under a card or other blocker, and room for both arrows. A view that frames only the tract (the triad) holds
+ *  one number or none and shows no marks, never a lone 1. */
+export function zoneMarksShown(plan: ZoneMarkPlan, view: Box, blockers: readonly Box[], air = 12): boolean {
+  const h = plan.half + air;
+  for (const n of plan.nums) {
+    if (!(n.x - h > view.x0 && n.x + h < view.x1 && n.y - h > view.y0 && n.y + h < view.y1)) return false;
+    if (blockers.some((b) => n.x + h > b.x0 && n.x - h < b.x1 && n.y + h > b.y0 && n.y - h < b.y1)) return false;
+  }
+  return plan.arrows.every((a) => a.len >= ZONE_ARROW.shortest);
+}
+
+// The Lobule's zone marks as DOM (zone-marks.ts holds where they stand): three bold numbers in the step numbers' look and two arrows between them in the labels' line, each wearing the labels' halo.
+// Built once; a frame writes only transform and opacity (the shaft is drawn by scaleX, as the step leaders are, so nothing is laid out per frame), and the marks fade with the captions' own gate
+// and ease out when a card covers one or the camera leaves the three in view, never pop.
+
+const HEAD = ZONE_ARROW.head, HW = ZONE_ARROW.halfHead;
+/** The head, tip at the origin and pointing along +x. */
+const HEAD_PATH = `M0 0L${-HEAD} ${-HW}L${-HEAD * 0.78} 0L${-HEAD} ${HW}Z`;
+/** How fast the marks ease toward their goal (a time constant, ms). */
+const EASE_MS = 110;
+
+interface Arrow { shaft: HTMLElement; head: HTMLElement; txS: string; txH: string }
+
+export class ZoneMarksDom {
+  private readonly nums: HTMLElement[] = [];
+  private readonly arrows: Arrow[] = [];
+  private readonly tx: string[] = [];
+  private level = 0;
+  private shown = false;
+  private easing = false;
+  private readonly root: HTMLElement;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    for (let i = 0; i < 3; i++) {
+      const n = document.createElement('b'); n.className = 'zm-n'; n.textContent = String(i + 1); n.setAttribute('aria-hidden', 'true');
+      root.appendChild(n); this.nums.push(n); this.tx.push('');
+    }
+    for (let i = 0; i < 2; i++) {
+      const shaft = document.createElement('i'); shaft.className = 'zm-s';
+      const head = document.createElement('i'); head.className = 'zm-h';
+      const w = HEAD + 8, h = 2 * HW + 8;
+      head.innerHTML = `<svg width="${w}" height="${h}" viewBox="${-HEAD - 4} ${-HW - 4} ${w} ${h}" style="left:${-HEAD - 4}px;top:${-HW - 4}px" aria-hidden="true"><path d="${HEAD_PATH}"/></svg>`;
+      root.appendChild(shaft); root.appendChild(head); this.arrows.push({ shaft, head, txS: '', txH: '' });
+    }
+  }
+
+  /** True while the marks are still easing (the caller keeps its clock hold). */
+  get busy(): boolean { return this.easing; }
+
+  /** One frame. `plan` is where the marks stand now (null when the slide does not ask for them), `goal` how visible they should be (0 to 1: the captions' own fade, 0 when they may not show). */
+  paint(dt: number, plan: ZoneMarkPlan | null, goal: number): void {
+    const want = plan ? goal : 0;
+    const k = 1 - Math.exp(-dt / EASE_MS);
+    this.level = Math.abs(want - this.level) < 0.004 ? want : this.level + (want - this.level) * k;
+    this.easing = this.level !== want;
+    const on = this.level > 0.004;
+    if (!on) {
+      if (this.shown) { this.shown = false; for (const e of this.all()) { e.style.opacity = '0'; e.removeAttribute('data-on'); } }
+      return;
+    }
+    if (!plan) return;
+    this.shown = true;
+    const op = String(Math.round(this.level * 1000) / 1000);
+    plan.nums.forEach((p, i) => {
+      const e = this.nums[i]!, t = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) translate(-50%,-50%)`;
+      if (this.tx[i] !== t) { this.tx[i] = t; e.style.transform = t; }
+      e.style.opacity = op; e.setAttribute('data-on', '');
+    });
+    plan.arrows.forEach((a, i) => {
+      const r = this.arrows[i]!, ang = (a.angle * 180) / Math.PI;
+      const body = Math.max(0, a.len - HEAD * 0.6);
+      const ts = `translate3d(${a.x0.toFixed(1)}px,${a.y0.toFixed(1)}px,0) rotate(${ang.toFixed(2)}deg) scaleX(${body.toFixed(2)})`;
+      const th = `translate3d(${a.x1.toFixed(1)}px,${a.y1.toFixed(1)}px,0) rotate(${ang.toFixed(2)}deg)`;
+      if (r.txS !== ts) { r.txS = ts; r.shaft.style.transform = ts; }
+      if (r.txH !== th) { r.txH = th; r.head.style.transform = th; }
+      r.shaft.style.opacity = op; r.head.style.opacity = op; r.shaft.setAttribute('data-on', ''); r.head.setAttribute('data-on', '');
+    });
+  }
+
+  private all(): HTMLElement[] { return [...this.nums, ...this.arrows.flatMap((a) => [a.shaft, a.head])]; }
+  /** The marks live in the caption layer's own root, which goes with the component; nothing is taken out on its own (a node that vanishes is a pop): they are only set unseen. */
+  dispose(): void { for (const e of this.all()) { e.style.opacity = '0'; e.removeAttribute('data-on'); } }
 }

@@ -6,7 +6,7 @@ import { FOV } from '../src/scene/camera/shots.ts';
 import { effectiveDistance } from '../src/scene/camera/room.ts';
 import { LOBULE_SCALE, lobuleWorld } from '../src/scene/lobule/frames.ts';
 import { LOBULE_R, lobuleShot, type LobuleCam } from '../src/scene/lobule/shots.ts';
-import { ZONE_MARK_X, ZONE_MARK_Y, zoneMarkPlan, zoneMarksShown } from '../src/scene/lobule/zone-marks.ts';
+import { ZONE_MARK_X, ZONE_MARK_Y, zoneMarkPlan, zoneMarksShown } from '../src/scene/lobule/captions.ts';
 import { layersWant } from '../src/ui/deck/procs-plan.ts';
 import { lobuleRoom } from '../src/ui/shell/room.ts';
 import { DECK as lobule } from '../src/decks/hp/data/lobule.copied.ts';
