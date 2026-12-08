@@ -3,14 +3,17 @@
 // split into plasma, interstitial and ascites. Pure here: the view of a frame's metrics, every word the pane prints, and the bars' shares.
 import { fmt } from '../../charts/fmt.ts';
 import { DIURETICS_PANE } from '../../../decks/lvp-albumin.ts';
+import { MAP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 
-export type KidneyTab = 'sodium' | 'fluid';
+export type KidneyTab = 'blood' | 'sodium' | 'fluid';
 /** A reading's place against its normal: 0 within, 1 above, -1 below (the number takes the caution ink and a chevron that points the way; Mohammad, 7 Dec 2026, round 12: "just (x-y) in
  *  parenthesis ... if it's higher or lower it changes color with a chevron up or down"). */
 export type Dir = -1 | 0 | 1;
 export interface Reading { n: string; unit: string; range: string; dir: Dir }
 export const WORDS = {
-  tabs: [['sodium', 'Sodium'], ['fluid', 'Fluid']] as const, tabsAria: 'Kidney view',
+  tabs: [['blood', 'Blood'], ['sodium', 'Sodium'], ['fluid', 'Fluid']] as const, tabsAria: 'Kidney view',
+  // the Blood picture (round 14 mock 1)
+  perf: 'Renal perfusion', artery: 'Renal artery', vein: 'Renal vein', perfStep: 'Perfusion', iap: 'Pressure on the kidney (IAP)', rbf: 'Renal blood flow', mmHg: 'mmHg', lMin: 'L/min',
   urineNa: 'Urine sodium', naUnit: 'mmol/day', balance: 'Balance', kidney: 'Kidney', diuretic: 'Diuretic', retained: 'Retained',
   fluid: 'Fluid balance', lUnit: 'L/day', inn: 'In', out: 'Out', urine: 'Urine', other: 'Insensible and stool',
   dry: 'Above dry weight', plasmaBar: 'Plasma', interstitial: 'Interstitial', ascites: 'Ascites',
@@ -42,12 +45,33 @@ export interface KidneyView {
   // round 14 (Mohammad's picks 3 and 4, 7 Dec 2026): the readings with their normal, the Sodium picture's grams, the flowsheet in mL
   unaR: Reading; reninR: Reading; dryR: Reading; netR: Reading; other: number; grams: string;
   inML: string; urineML: string; otherML: string; outML: string; dryParts: { name: string; v: number; n: string }[];
+  /** The Blood view's readings (kidneyRead perf, perfMap, perfVein and rbf; the IAP the Ascites card shows), null before the disease clock has run a day. */
+  blood: { art: Reading; vein: Reading; perf: Reading; iap: Reading; rbf: Reading } | null;
 }
 
 const signed = (x: number, d: number): string => { const s = fmt(Math.abs(x), d); return Number(s) === 0 ? fmt(0, d) : `${x < 0 ? '−' : '+'}${s}`; };
 
 /** The view of a frame: `k` metrics.kidney, `ascitesML` metrics.ascites.volume (the Ascites card's litres, one source), `diuretics` the params' switch. null before the kidney starts. */
-export function kidneyView(k: Record<string, number> | null | undefined, ascitesML: number | null | undefined, diuretics: boolean): KidneyView | null {
+/** The normals of the Blood view (Mohammad's card "Drop the perfusion cut", 7 Dec 2026; docs/approved/kidney-card.md): the MAP the kidney reads, Baveno VIII 4.6 (kidney-cuts.js MAP_BETA_CUT);
+ *  the renal vein, Bradley & Bradley, J Clin Invest 1947, Table I (nine healthy men, 2.9 to 7.9 mmHg); the IAP, WSACS 2013 (intra-abdominal hypertension at 12 or more). Renal perfusion and
+ *  renal blood flow carry their numbers only. */
+export const BLOOD_NORMAL = { mapMin: MAP_BETA_CUT, vein: [3, 8], iapMax: 12 } as const;
+const within = (n: number, lo: number, hi: number): Dir => (n > hi ? 1 : n < lo ? -1 : 0);
+function bloodOf(k: Record<string, number | null>, iap: number | null | undefined): KidneyView['blood'] {
+  const perf = k.perf, map = k.perfMap, vein = k.perfVein;
+  if (perf == null || map == null || vein == null || !Number.isFinite(perf)) return null;
+  const a = Math.round(map), v = Math.round(vein), i = Number.isFinite(iap) ? Math.round(iap as number) : null, [vlo, vhi] = BLOOD_NORMAL.vein;
+  return {
+    art: { n: String(a), unit: WORDS.mmHg, range: `(≥${BLOOD_NORMAL.mapMin})`, dir: a < BLOOD_NORMAL.mapMin ? -1 : 0 },
+    vein: { n: String(v), unit: WORDS.mmHg, range: `(${vlo}–${vhi})`, dir: within(v, vlo, vhi) },
+    // (perfusion = artery less vein exactly, from the rounded two, so the three numbers agree on the card)
+    perf: { n: String(a - v), unit: WORDS.mmHg, range: '', dir: 0 },
+    iap: { n: i == null ? '–' : String(i), unit: WORDS.mmHg, range: `(<${BLOOD_NORMAL.iapMax})`, dir: i != null && i >= BLOOD_NORMAL.iapMax ? 1 : 0 },
+    rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, 2), unit: WORDS.lMin, range: '', dir: 0 },
+  };
+}
+
+export function kidneyView(k: Record<string, number> | null | undefined, ascitesML: number | null | undefined, diuretics: boolean, iap?: number | null): KidneyView | null {
   if (!k || !Number.isFinite(k.una)) return null;
   const own = Math.round(k.own), diu = Math.round(k.diu), need = Math.round(k.need), una = own + diu, retained = Math.max(0, need - una);
   const naLine = diu >= NAME_MIN
@@ -59,6 +83,7 @@ export function kidneyView(k: Record<string, number> | null | undefined, ascites
   const mL = (L: number): number => Math.round(L * 100) * 10;   // the flowsheet's mL, to the nearest 10 (its last place)
   const netML = mL(k.inL) - mL(k.urineL) - mL(k.otherL), reninS = fmt(k.renin, 1), dryS = signed(above, 1);
   return {
+    blood: bloodOf(k as Record<string, number | null>, iap),
     unaR: { n: String(una), unit: WORDS.naUnit, range: `(${need})`, dir: target(una, need, NAME_MIN) },
     reninR: { n: reninS, unit: WORDS.reninUnit, range: '(1)', dir: target(Number(reninS), 1, 0.05) },
     dryR: { n: dryS, unit: WORDS.litres, range: '(0)', dir: target(Number(fmt(above, 1)), 0, 0.05) },

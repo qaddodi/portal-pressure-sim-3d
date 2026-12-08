@@ -142,6 +142,7 @@ const KD_TOP = 24 + 20 + 8;
 /** The flowsheet's two halves: the day's books (Intake band, Diet; 4, Output band, Urine, Sweat and stool, Total output) and, 4 under them (beside them sideways), the net and where the extra sits. */
 const KD_FS = { books: 20 + 22 + 4 + 20 + 3 * 22, extra: 22 + 4 + 20 + 3 * 22 } as const;
 export const KIDNEY = { sodium: KD_TOP + 216 + 12 + 24, fluid: KD_TOP + KD_FS.books + 4 + KD_FS.extra, sideScreen: KD_TOP + Math.max(134, KD_FS.books, KD_FS.extra), gap: 12 } as const;
+// (Blood: its screen as Sodium's, the picture at the same 216, and one row, Renal blood flow: the same height as Sodium)
 const KIDNEY_VIEW = Math.max(KIDNEY.sodium, KIDNEY.fluid);
 /** `note` false: the line and the doses have stepped aside (the row at --hit + 6 or + 10); `tight`: the parts 8 px apart (kidney.css data-fit). */
 export function kidneyBody(w: number, note = true, tight = false): number {

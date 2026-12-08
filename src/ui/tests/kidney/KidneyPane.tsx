@@ -11,13 +11,13 @@ import { updateParams } from '../../action/params.ts';
 import { fadeAttrs } from '../../fade.tsx';
 import { metricsOf, paramsNow } from '../frame.ts';
 import { kidneyView, NA_SCALE, WORDS, type KidneyTab, type KidneyView, type Reading } from './model.ts';
-import { kidneySvg } from './kidney-figure.ts';
+import { kidneySvg, kidneyVesselsSvg, iapRingSvg } from './kidney-figure.ts';
 import './kidney.css';
 
 /** The view of the newest frame. */
 function viewNow(): KidneyView | null {
   const m = metricsOf(latest.frame), p = paramsNow();
-  return kidneyView(m?.kidney ?? null, m?.ascites?.volume, !!p?.diuretics);
+  return kidneyView(m?.kidney ?? null, m?.ascites?.volume, !!p?.diuretics, m?.ascites?.iap);
 }
 
 /** One figure row: the name at the left, the number with its unit at the right. */
@@ -99,6 +99,54 @@ export function SodiumScreen({ v }: { v: KidneyView }) {
   );
 }
 
+/** The Blood picture's frame (round 14 mock 1, at the iPhone 18 Pro's screen width, the Sodium picture's height): the left kidney large at the right, its hilum facing the midline. */
+const BP = (() => {
+  const w = 320, h = 216, sc = Math.min(1.15, (h - 20) / 170), X = w - 100 * sc - 12, Y = (h - 160 * sc) / 2 - 4, A = 70, V = 90;
+  return { w, h, sc, X, Y, hx: X + 22 * sc, ay: Y + A * sc, vy: Y + V * sc, A, V };
+})();
+const BLOOD_FIG = kidneySvg(BP.X, BP.Y, BP.sc, 'kd-kidb', true) + kidneyVesselsSvg(BP.X, BP.Y, BP.sc, BP.A, BP.V, true);
+
+/** The Blood view's screen (Mohammad's pick 1, round 14, 7 Dec 2026: "show the renal artery and veins on the kidney picture"): the renal artery in and the renal vein out at the hilum, each
+ *  fading to nothing toward the midline, branching between the pyramids; the ureter leaving below; the belly pressing on the ring. Words at the left: the artery over it, the vein under it,
+ *  the perfusion step between them, the IAP at the top. Its header is the renal perfusion, its row the renal blood flow. */
+export function BloodScreen({ v }: { v: KidneyView }) {
+  const { w, h, sc, X, Y, hx, ay, vy } = BP, b = v.blood;
+  const U = `M${X + 21 * sc},${Y + 80 * sc} C${X + 2 * sc},${Y + 82 * sc} ${X + 4 * sc},${Y + 112 * sc} ${X + 8 * sc},${h + 2}`;
+  const iapN = b && Number.isFinite(Number(b.iap.n)) ? Number(b.iap.n) : 5;
+  return (
+    <div className="kd-screen" data-part="screen">
+      <div className="kd-top"><span className="kd-title">{WORDS.perf}</span>{b ? <Read r={b.perf} big /> : null}</div>
+      <svg className="kd-pic" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={b ? `${WORDS.artery} ${b.art.n}, ${WORDS.vein} ${b.vein.n} ${WORDS.mmHg}` : WORDS.perf}>
+        <defs>
+          <linearGradient id="kd-fade-l" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="-2" y2="0">
+            <stop className="kd-mask-on" offset="0" /><stop className="kd-mask-off" offset="1" /></linearGradient>
+          <mask id="kd-mask-l" maskUnits="userSpaceOnUse" x="-10" y="0" width={w + 20} height={h}><rect x="-10" y="0" width={w + 20} height={h} fill="url(#kd-fade-l)" /></mask>
+          <linearGradient id="kd-fade-d" gradientUnits="userSpaceOnUse" x1="0" y1={Y + 130 * sc} x2="0" y2={h + 2}>
+            <stop className="kd-mask-on" offset="0" /><stop className="kd-mask-off" offset="1" /></linearGradient>
+          <mask id="kd-mask-d" maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h + 4}><rect x="0" y="0" width={w} height={h + 4} fill="url(#kd-fade-d)" /></mask>
+        </defs>
+        <g mask="url(#kd-mask-d)"><path className="kd-ureter-c" d={U} /><path className="kd-ureter" d={U} /></g>
+        <g dangerouslySetInnerHTML={{ __html: iapRingSvg(X, Y, sc, iapN, true) + BLOOD_FIG }} />
+        <g mask="url(#kd-mask-l)">
+          <path className="kd-ves-c kd-ves-v" d={`M${hx + 1},${vy} L-2,${vy}`} /><path className="kd-ves kd-ves-v" d={`M${hx + 1},${vy} L-2,${vy}`} />
+          <path className="kd-ves-c kd-ves-a" d={`M${hx + 1},${ay} L-2,${ay}`} /><path className="kd-ves kd-ves-a" d={`M${hx + 1},${ay} L-2,${ay}`} />
+        </g>
+        {b ? <>
+          <text className="kd-t" x={0} y={ay - 26}>{WORDS.artery}</text><ReadSvg x={0} y={ay - 10} r={b.art} />
+          <text className="kd-t" x={0} y={vy + 22}>{WORDS.vein}</text><ReadSvg x={0} y={vy + 38} r={b.vein} />
+          <path className="kd-arrow kd-arrow-thin" d={`M4,${ay + 6} L4,${vy - 6} M1,${ay + 9} L4,${ay + 6} L7,${ay + 9} M1,${vy - 9} L4,${vy - 6} L7,${vy - 9}`} />
+          <text className="kd-t" x={12} y={(ay + vy) / 2 + 4}>{WORDS.perfStep}</text>
+          <text className="kd-t" x={0} y={14}>{WORDS.iap}</text><ReadSvg x={0} y={30} r={b.iap} />
+        </> : null}
+      </svg>
+    </div>
+  );
+}
+/** A reading inside a picture: the HTML reading itself (number, chevron, unit, normal), its baseline at (x, y), so the picture and the header read alike. */
+function ReadSvg({ x, y, r }: { x: number; y: number; r: Reading }) {
+  return <foreignObject x={x} y={y - 15} width={190} height={20}><div className="kd-fo"><Read r={r} /></div></foreignObject>;
+}
+
 /** The Fluid view's screen (Mohammad's pick 4, round 14, 7 Dec 2026: "ins and outs on EMR looks better"): the last 24 hours' intake and output in mL as the EMR's flowsheet prints them,
  *  totals and the net, then where the volume above dry weight sits. */
 export function FluidScreen({ v }: { v: KidneyView }) {
@@ -132,9 +180,10 @@ export function FluidScreen({ v }: { v: KidneyView }) {
 export function KidneyPane({ side = false, tight = false, noteAside = false }: { side?: boolean; tight?: boolean; noteAside?: boolean }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as KidneyView | null : null), [json]);
-  const [tab, setTab] = useState<KidneyTab>('sodium');
+  const [tab, setTab] = useState<KidneyTab>('blood');
   if (!v) return <p className="ctl-sub">{WORDS.waiting}</p>;
   const views: { id: KidneyTab; screen: ReactNode; figs: [string, Reading][] }[] = [
+    { id: 'blood', screen: <BloodScreen v={v} />, figs: v.blood ? [[WORDS.rbf, v.blood.rbf]] : [] },
     { id: 'sodium', screen: <SodiumScreen v={v} />,
       figs: [[WORDS.renin, v.reninR]] },
     { id: 'fluid', screen: <FluidScreen v={v} />, figs: [] },

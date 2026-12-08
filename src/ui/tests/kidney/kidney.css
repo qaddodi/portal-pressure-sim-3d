@@ -56,6 +56,21 @@
 .kd-fade { opacity: 0; }
 .kd-fade[data-on] { opacity: 1; }
 
+/* the Blood picture (round 14 mock 1): the vessels with their casing and lit step (the app's vessel tone step), the branches inside the cut, the belly's ring */
+.kd-ves-c { fill: none; stroke: var(--vessel-casing); }
+.kd-ves { fill: none; }
+.kd-ves-c.kd-ves-a { stroke-width: 9.4; } .kd-ves.kd-ves-a { stroke: var(--artery); stroke-width: 7; }
+.kd-ves-c.kd-ves-v { stroke-width: 12.4; } .kd-ves.kd-ves-v { stroke: var(--vein-systemic); stroke-width: 10; }
+.kd-br-c { fill: none; stroke: var(--vessel-casing); stroke-linecap: round; }
+.kd-br { fill: none; stroke-linecap: round; }
+.kd-br-c.kd-br-a { stroke-width: 4.2; } .kd-br.kd-br-a { stroke: var(--artery); stroke-width: 2.4; }
+.kd-br-c.kd-br-v { stroke-width: 5; } .kd-br.kd-br-v { stroke: var(--vein-systemic); stroke-width: 3.2; }
+.kd-ring { fill: none; stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 4; }
+.kd-ring-arrow { fill: none; stroke: var(--text-3); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+/* (a mask's stops: the vessels and the ureter fade to nothing, opacity only, never to a colour) */
+.kd-mask-on { stop-color: var(--light-ink); stop-opacity: 1; } .kd-mask-off { stop-color: var(--light-ink); stop-opacity: 0; }
+.kd-fo { display: flex; align-items: baseline; height: 20px; }
+
 /* the Fluid flowsheet (round 14 mock 4, "ins and outs on EMR"): grey section bands, ruled rows, a heavier rule over each total, the net, then where the extra sits with a bar each */
 .kd-fs { display: flex; flex-direction: column; }
 .kd-fs-half { display: flex; flex-direction: column; min-width: 0; }
