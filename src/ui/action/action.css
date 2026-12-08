@@ -158,3 +158,4 @@
 .ac-fig { container-type: inline-size; grid-column: 1 / -1; min-width: 0; }
 .ac-fig-in { height: clamp(100px, 62cqw, 176px); }
 .ac-fig-in > .pz-lumen { width: 100%; }
+.ac-fig[data-phone] .ac-fig-in { height: clamp(100px, 62cqw, 140px); }   /* (a phone's picture is smaller: CARD_FIG_CAP_PHONE) */

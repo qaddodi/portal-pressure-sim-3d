@@ -20,7 +20,7 @@ import { useSelection } from './selection.ts';
 import { cardFor, type Card, type Verb } from './cards.ts';
 import type { Snap, VerbSnap } from './snap.ts';
 import { appAct } from './act.ts';
-import { panelFor, headFor, useLumenFigure } from './panels.ts';
+import { panelFor, headFor, useLumenFigure, loadLumenFigure } from './panels.ts';
 import { useStentPanelReady } from './stent/stent-load.ts';
 import { currentParams, updateParams } from './params.ts';
 import { useSnap } from './use-snap.ts';
@@ -36,6 +36,9 @@ import { cardKeys } from './card-keys.ts';
 import { aboutLead, layoutOf, type Block, type Placed } from './card-order.ts';
 import { usePanelShell } from '../surface/wire.ts';
 import { Switch } from '../surface/Row.tsx';
+
+// (the figure's chunk is asked for as soon as the card layer is read in, in parallel with the rest of this file, so the first vessel card does not wait for a second round trip)
+void loadLumenFigure();
 
 const SEV = { ok: 'ac-cut ok', caution: 'ac-cut caution', danger: 'ac-cut danger' } as const;
 const STATE_CLS: Record<string, string> = { ok: 'ok', rev: 'rev', bad: 'bad', warn: 'warn' };
@@ -68,7 +71,7 @@ function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>
 /** The cross-section's place under the Thrombus slider: its height is reserved by CSS, and the card is let in only once the figure's code is in (ActionCard), so nothing here pops or grows. */
 function LumenSlot({ vessel }: { vessel: string }) {
   const View = useLumenFigure(true);
-  return <div className="ac-fig"><div className="ac-fig-in">{View ? <View vessel={vessel} /> : null}</div></div>;
+  return <div className="ac-fig" data-phone={useUi((s) => s.device.startsWith('phone')) || undefined}><div className="ac-fig-in">{View ? <View vessel={vessel} /> : null}</div></div>;
 }
 
 function VerbView({ card, v, vs, index, setRef }: { card: Card; v: Verb; vs: VerbSnap; index: number; setRef: (i: number, el: HTMLInputElement | null) => void }) {

@@ -141,7 +141,48 @@ export function lumenFacts({ thrombus = 0, stenosis = 0 }: { thrombus?: number; 
 export const pctI = (x: number) => Math.round(clamp(x, 0, 1) * 100);
 /** Where the name sits for a filled share: at the centre with nothing filled, easing up as a clot appears; the % and "occluded" fade in under it once it is there. */
 export const LUMEN_NAME_Y = 35, LUMEN_NUM_Y = 52, LUMEN_WORD_Y = 68;
-export const lumenNameY = (occlusion: number) => 50 + (LUMEN_NAME_Y - 50) * smooth(0, 0.5, Math.max(0, occlusion) / 0.06);
+export const lumenNameY = (occlusion: number, rest = LUMEN_NAME_Y) => 50 + (rest - 50) * smooth(0, 0.5, Math.max(0, occlusion) / 0.06);
+/** A word's width in px at `px`, from the average width of the app's semibold sans (a little over, never under: 0.6 of the size per character). */
+export const nameWidth = (s: string, px: number) => s.length * 0.6 * px;
+/** The vessel's name inside the circle: it never crosses the wall's edge. It is set on as few lines as fit (1 to 4, broken at spaces and after a hyphen), each line
+ *  inside the circle's chord at its own height (the wall's outer radius less a 2-unit margin), the block above the occluded % (`numTop`, in units). A name that fits
+ *  on no line count is set a pixel smaller, down to 9 px. The count never depends on the clot: the name rests at `rest` (its place under a full clot) and eases
+ *  from the centre to it (lumenNameY), so wrapping holds still while the slider moves. `u`: px per unit. */
+export function nameLayout(label: string, u: number, px: number, numTop: number): { lines: string[]; px: number; rest: number; dy: number[] } {
+  const words = label.split(/\s+|(?<=-)/).filter(Boolean), R = LUMEN_R - 2;
+  const join = (ws: string[]) => ws.reduce((a, w) => (a && !a.endsWith('-') ? `${a} ${w}` : a + w), '');
+  const breaks = (n: number): string[][] => {   // the splits of the words into n lines, every way
+    if (n === 1) return [[join(words)]];
+    const out: string[][] = [];
+    const go = (from: number, left: number, acc: string[]) => {
+      if (left === 1) { out.push([...acc, join(words.slice(from))]); return; }
+      for (let i = from + 1; i <= words.length - left + 1; i++) go(i, left - 1, [...acc, join(words.slice(from, i))]);
+    };
+    go(0, n, []);
+    return out;
+  };
+  const place = (lines: string[], size: number) => {
+    const lh = (size * 1.15) / u, h = lines.length * lh;
+    const rest = Math.min(LUMEN_NAME_Y, numTop - h / 2);
+    const dy = lines.map((_, i) => (i - (lines.length - 1) / 2) * lh);
+    return { rest, dy, h, lh };
+  };
+  const fits = (lines: string[], size: number): boolean => {
+    const { rest, dy } = place(lines, size);
+    // (the block is judged where it rests and where it starts, at the centre: both inside)
+    return [rest, 50].every((c) => lines.every((t, i) => {
+      const off = Math.abs(c + dy[i]! - 50) + (0.5 * size) / u, half = Math.sqrt(Math.max(0, R * R - off * off));
+      return nameWidth(t, size) / 2 / u <= half;
+    }));
+  };
+  for (let size = px; size >= 9; size--) {
+    for (let n = 1; n <= Math.min(4, Math.max(1, words.length)); n++) {
+      for (const lines of breaks(n)) if (fits(lines, size)) { const p = place(lines, size); return { lines, px: size, rest: p.rest, dy: p.dy }; }
+    }
+  }
+  const p = place([label], 9);
+  return { lines: [label], px: 9, rest: p.rest, dy: p.dy };
+}
 export const lumenNumOpacity = (occlusion: number) => smooth(0.5, 1, Math.max(0, occlusion) / 0.06);
 /** The name's and "occluded"'s size in units of the 100-unit picture, for u px per unit: 12 px on screen, held between 9 and 12 units. */
 export const wordSize = (u: number) => Math.max(9, Math.min(12, 12 / (u || 1.4)));
@@ -151,4 +192,6 @@ export const lumenAria = (id: string, occ: number, thr: number, ste: number, ste
   `${lumenName(id)} in cross-section${stent ? ' with a stent' : ''}: ${occ}% of the lumen occluded, thrombus ${thr}%, stenosis ${ste}%`;
 
 /** The picture's size in the box: 62% of the card's width, at most 176 px and at least 100 (the words stay 12 px on a phone held sideways). */
-export const pictureSize = (w: number) => Math.round(Math.max(100, Math.min(0.62 * w, 176)));
+/** The picture's largest side on a vessel card: 176 px, and 140 on a phone (his word, 8 Dec: "a bit smaller on phone"; action.css .ac-fig-in says the same). */
+export const CARD_FIG_CAP = 176, CARD_FIG_CAP_PHONE = 140;
+export const pictureSize = (w: number, cap = 176) => Math.round(Math.max(100, Math.min(0.62 * w, cap)));
