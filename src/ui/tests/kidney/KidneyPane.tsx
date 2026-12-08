@@ -131,7 +131,7 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
       </div>
       <div className="kd-sets" data-part="settings">
         {/* the surface's one row (surface/Row.tsx: the name, its quiet line, the switch at the end), ruled as the figures above it */}
-        <Row className="kd-row" name={WORDS.diuretics} title={WORDS.diureticsTip} end={{ kind: 'switch', on: v.diuretics }}
+        <Row className="kd-row rw-line-beside" name={WORDS.diuretics} title={WORDS.diureticsTip} end={{ kind: 'switch', on: v.diuretics }}
           line={<span className="kd-line" {...fadeAttrs(!noteAside, 'y')}><span className="fade-in">{WORDS.diureticsSub}</span></span>}
           onClick={() => updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: WORDS.diuretics })} />
       </div>

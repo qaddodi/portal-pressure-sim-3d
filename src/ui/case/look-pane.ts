@@ -28,7 +28,7 @@ export const RUNS_ON_OPEN: readonly PaneId[] = ['hvpg'];
 /** The cards that show their reading the moment they open (a live trace, a probe on the patient, the scope, a table), so opening them is the whole test.
  *  Every built card is in exactly one of the two lists (tests/case-look-pane.test.ts): a new instrument has to say which it is.
  *  The treatments on these cards (banding, paracentesis, the Watch row) change the patient and stay behind their own buttons. */
-export const LIVE_ON_OPEN: readonly PaneId[] = ['profile', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials'];
+export const LIVE_ON_OPEN: readonly PaneId[] = ['profile', 'doppler', 'endoscopy', 'abdomen', 'fibroscan', 'readouts', 'trials', 'kidney'];
 /** The state a look opens its card in: what it names, and the measurement where the card needs one run. */
 export const paneOf = (l: CaseLook): LookPane | undefined =>
   RUNS_ON_OPEN.includes(l.tool as PaneId) && !l.pane?.stent ? { ...l.pane, measure: true } : l.pane;
