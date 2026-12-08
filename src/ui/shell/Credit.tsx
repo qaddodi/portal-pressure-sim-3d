@@ -38,7 +38,9 @@ function sinusoidVessel() {
 
 /** What the credit keeps clear of: every floating bar, card and chip on screen (the bottom dock with its view pill, the top bar's chips, the zoom pill, a card), as rectangles. */
 // (the view pill stands above the dock as its child: the dock's own box stops under it, so the pill is named too. Phone play-test, 20 Nov: the credit ran half under the pill.)
-const OBSTACLES = '.float-ui, .stage-blocker, .vdock, .nb-views, .zoom-pill, .dk-bar';   // (.dk-bar: a talk's slide pill)
+// (.dk-bar: a talk's slide pill. .sf-panel: every card the surface shell places, the action card, the treat card and the panels: the vessel card stood over the line on a phone, Mohammad 8 Dec,
+//  because only the cards that also carry .float-ui or .stage-blocker were named)
+const OBSTACLES = '.float-ui, .stage-blocker, .vdock, .nb-views, .zoom-pill, .dk-bar, .sf-panel';
 /** Every shown element of a selector, as rectangles (not a layer that covers the whole screen; none hidden, none nearly transparent). */
 function shownBoxes(selector: string, vw: number, vh: number): { l: number; t: number; r: number; b: number }[] {
   const out: { l: number; t: number; r: number; b: number }[] = [];
