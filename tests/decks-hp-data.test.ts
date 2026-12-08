@@ -80,7 +80,7 @@ test('every slide is planned; every need has an owner batch; a landed feature ha
       if (readiness(d.slides[p.index]!).wired) wired++;
     }
   }
-  assert.equal(total, 138 + 5 - 3 + 2 + 1);   // (+1: lobule/units, the ways the lobule is drawn, 8 Dec 2026)
+  assert.equal(total, 138 + 5 - 3 + 2 + 1 + 1);   // (+1: lobule/units, the ways the lobule is drawn; +1 lobule/voronoi, 8 Dec 2026)
   console.log(`B13b: ${total} slides planned, ${wired} wired now; open needs by batch ${[...owners].filter(([, n]) => n).map(([b, n]) => `${b} ${n}`).join(', ')}`);
 });
 

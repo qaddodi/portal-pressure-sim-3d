@@ -13,7 +13,7 @@ export const HP_DECKS: readonly { id: string; short: string; head: string; topic
   "short": "Inside the lobule",
   "head": "Lobule",
   "topic": "more",
-  "slides": 15
+  "slides": 16
  },
  {
   "id": "prehepatic",
