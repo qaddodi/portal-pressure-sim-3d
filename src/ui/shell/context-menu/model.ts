@@ -2,8 +2,9 @@
 // in which groups, from one source: the card catalogue's own verb ids (ui/action/cards.ts). A row is a shortcut to a verb the card already has (a vessel that cannot narrow shows no Narrow),
 // or to the instrument a clinician measures that thing with (HVPG on a hepatic vein and the liver, spleen stiffness on the spleen), or a step up or down a level.
 import type { ViewId } from '../views.ts';
-import { showWords, ROW_LABEL, type ShowRowId } from '../show-rows.ts';
+import { showWords, ROW_LABEL, UNIT_ID, type ShowRowId } from '../show-rows.ts';
 import { UI } from '../../strings.generated.ts';
+import type { UnitId } from '../../../scene/lobule/geometry.ts';
 
 /** What the pointer was on: a vessel, an organ, a part of the lobule, or nothing. */
 export type CmKind = 'edge' | 'organ' | 'lobule' | 'empty';
@@ -103,13 +104,22 @@ export function groupsFor(i: CmInput): CmGroup[] {
 // the left arrow, Esc and Back close it (Esc a second time puts the menu away). The one rule: a row may carry a chevron only if SUBMENUS has
 // the rows it opens, so a chevron never promises a menu that is not there (tests/context-menu-submenus.test.ts).
 /** What the Show switches stand at now (read from their owners by the menu). */
-export interface CmShowState { collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; wedge: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin' }
+export interface CmShowState {
+  collaterals: boolean; zones: boolean; lymph: boolean; bile: boolean; wedge: boolean; stain: 'gross' | 'hne' | 'trichrome' | 'reticulin';
+  /** the way the lobule is drawn (Show > Lobule drawn as; geometry.ts units), Classic when the menu does not say */
+  unit?: UnitId;
+}
 export const STAIN_ORDER = ['gross', 'hne', 'trichrome', 'reticulin'] as const;
-/** The Show submenu: the Show rows that apply here (each switch shows its state on and off; the stain is one pick under its own heading, the one picked marked "on"). */
+/** The Show submenu: the Show rows that apply here (each switch shows its state on and off; the way the lobule is drawn and the stain are each one pick under its own heading, the one picked
+ *  marked "on", as Show itself holds them). */
 export function figureSubmenu(show: readonly ShowRowId[], st: CmShowState): CmGroup[] {
-  const sw = show.filter((r) => r !== 'stain').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], on: !!st[r as 'zones'] }));
+  const sw = show.filter((r) => r !== 'stain' && r !== 'unit').map((r): CmRow => ({ id: `show:${r}`, label: ROW_LABEL[r], on: !!st[r as 'zones'] }));
   const out: CmGroup[] = [];
   if (sw.length) out.push({ title: null, rows: sw });
+  if (show.includes('unit')) {
+    const at = st.unit ?? 'classic';
+    out.push({ title: ROW_LABEL.unit, rows: UI.menus.unit.map((r): CmRow => ({ id: `show:unit:${UNIT_ID[r.label]}`, label: r.label, hint: at === UNIT_ID[r.label] ? CM_WORDS.on : undefined })) });
+  }
   if (show.includes('stain')) {
     const picks = UI.menus.stain.map((r, i): CmRow => ({ id: `show:stain:${STAIN_ORDER[i]}`, label: r.label, hint: st.stain === STAIN_ORDER[i] ? CM_WORDS.on : undefined }));
     out.push({ title: ROW_LABEL.stain, rows: picks });
@@ -125,9 +135,10 @@ export function submenuPose(page: string | null, heights: { main: number | null;
 }
 
 /** What a Show row of the submenu does (its id after "show:"): flip a switch to the other state, pick a stain, or go to Settings. Pure, so the menu and the test read the one rule. */
-export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile' | 'wedge'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] };
+export type CmShowAct = { do: 'switch'; key: 'collaterals' | 'zones' | 'lymph' | 'bile' | 'wedge'; on: boolean } | { do: 'stain'; pick: (typeof STAIN_ORDER)[number] } | { do: 'unit'; pick: UnitId };
 export function showAct(what: string, st: CmShowState): CmShowAct | null {
   if (what.startsWith('stain:')) { const pick = STAIN_ORDER.find((s) => s === what.slice(6)); return pick ? { do: 'stain', pick } : null; }
+  if (what.startsWith('unit:')) { const pick = Object.values(UNIT_ID).find((u) => u === what.slice(5)); return pick ? { do: 'unit', pick } : null; }
   if (what === 'collaterals' || what === 'zones' || what === 'lymph' || what === 'bile' || what === 'wedge') return { do: 'switch', key: what, on: !st[what] };
   return null;
 }

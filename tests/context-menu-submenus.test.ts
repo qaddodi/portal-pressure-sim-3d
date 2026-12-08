@@ -28,9 +28,12 @@ test('every chevron row has a submenu with rows, in every view, kind and height'
 });
 
 test('the Figure submenu lists what Show holds here, every switch says its state on and off, and Settings is not in it', () => {
-  const lobule = flatRows(SUBMENUS.show!(showRows('lobule', 844), { ...OFF, zones: true, bile: false }));
+  const lobule = flatRows(SUBMENUS.show!(showRows('lobule', 844), { ...OFF, zones: true, bile: false })).filter((r) => !r.id.startsWith('show:unit:'));
   assert.deepEqual(lobule.map((r) => r.id), ['show:zones', 'show:lymph', 'show:bile', 'show:wedge']);
   assert.deepEqual(lobule.map((r) => r.on), [true, true, false, false], 'a switch carries true or false, never nothing');
+  // (Lobule drawn as: one pick under its own heading, as the stain, the one picked marked "on"; docs/approved/lobule-units.md)
+  const units = SUBMENUS.show!(showRows('lobule', 844), { ...OFF, unit: 'acinus' }).find((g) => g.title === 'Lobule drawn as')!;
+  assert.deepEqual(units.rows.map((r) => [r.id, r.hint]), [['show:unit:classic', undefined], ['show:unit:portal', undefined], ['show:unit:acinus', 'on']]);
   // (a phone on its side has no pill: the stain pick is in the submenu, one row per stain, the chosen one "on")
   const side = flatRows(SUBMENUS.show!(showRows('lobule', 390), { ...OFF, stain: 'hne' }));
   assert.deepEqual(side.filter((r) => r.id.startsWith('show:stain:')).map((r) => r.id), STAIN_ORDER.map((s) => `show:stain:${s}`));
@@ -61,6 +64,8 @@ test('a Show row flips its switch to the other state or picks its stain', () => 
   assert.deepEqual(showAct('lymph', OFF), { do: 'switch', key: 'lymph', on: false });
   assert.deepEqual(showAct('collaterals', { ...OFF, collaterals: true }), { do: 'switch', key: 'collaterals', on: false });
   for (const s of STAIN_ORDER) assert.deepEqual(showAct(`stain:${s}`, OFF), { do: 'stain', pick: s });
+  assert.deepEqual(showAct('unit:portal', OFF), { do: 'unit', pick: 'portal' });
+  assert.equal(showAct('unit:nope', OFF), null);
   assert.equal(showAct('settings', OFF), null, 'the Settings row is gone from this menu');
   assert.equal(showAct('stain:nope', OFF), null);
   assert.equal(showAct('chevrons', OFF), null, 'only the Show rows');

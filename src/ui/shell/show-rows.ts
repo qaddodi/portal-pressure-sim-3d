@@ -6,6 +6,7 @@
 //  - The stain has ONE home on a screen: the stain pill where it stands (stainPillOn: the Lobule on a screen 500 px high or more), the Show menu where it does not (a phone held sideways).
 import type { ViewId } from './views.ts';
 import { stainPillOn } from './room.ts';
+import type { UnitId } from '../../scene/lobule/geometry.ts';
 
 export type ShowRowId = 'collaterals' | 'zones' | 'lymph' | 'bile' | 'wedge' | 'unit' | 'stain';
 
@@ -28,3 +29,7 @@ const SHORT: Record<ShowRowId, string> = { collaterals: 'Collateral routes', zon
 
 /** What the right-click menu's Figure row says the Show menu holds here: "Zones, Lymph, Bile, Stain", "Collateral routes"; empty when there is no Show menu. */
 export const showWords = (rows: readonly ShowRowId[]): string => rows.map((r) => SHORT[r]).join(', ');
+
+/** The words of Show > Lobule drawn as (strings.generated.ts menus.unit) and the unit each picks (Show and the right-click submenu read this one table): the Voronoi lobule joins once each of
+ *  its cells grows its own lobule. */
+export const UNIT_ID: Record<string, UnitId> = { Classic: 'classic', Portal: 'portal', Acinus: 'acinus' };

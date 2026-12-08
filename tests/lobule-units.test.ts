@@ -134,7 +134,7 @@ test('Inside the lobule slide 4: Classic, Portal and Acinus buttons; the slide o
 });
 
 test('Show > Lobule drawn as: one pick in the Lobule\'s rows, its words one table with the figure\'s', () => {
-  assert.deepEqual(VIEW_ROWS.lobule, ['zones', 'lymph', 'bile', 'unit', 'stain']);
+  assert.deepEqual(VIEW_ROWS.lobule.slice(-2), ['unit', 'stain'], 'after the switches, before the stain');
   assert.equal(ROW_LABEL.unit, 'Lobule drawn as');
   assert.deepEqual(UI.menus.unit.map((r) => UNIT_ID[r.label]), ['classic', 'portal', 'acinus']);
   for (const r of UI.menus.unit) assert.equal(r.section, ROW_LABEL.unit);

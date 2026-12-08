@@ -29,7 +29,7 @@ import { useTests } from '../../tests/store.ts';
 import { closeContextMenu, useContextMenu } from './store.ts';
 import { CM_WORDS, BACK_ROW, SUBMENUS, flatRows, groupsFor, menuLabel, placeFloat, showAct, submenuKey, submenuPose, type CmKind, type CmRowId, type CmShowState } from './model.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
-import { setFigureSwitch, setStainPick, stainOfFigure } from '../figure-switch.ts';
+import { setFigureSwitch, setStainPick, setUnitPick, stainOfFigure } from '../figure-switch.ts';
 import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
@@ -87,7 +87,7 @@ export function ContextMenu() {
   const [page, setPage] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null);
   const figure = useShell((s) => s.figure), collaterals = useBlood((s) => s.collaterals);
-  const showState: CmShowState = { collaterals, zones: figure.zones, lymph: figure.lymph, bile: figure.bile, wedge: figure.wedge, stain: stainOfFigure(figure) };
+  const showState: CmShowState = { collaterals, zones: figure.zones, lymph: figure.lymph, bile: figure.bile, wedge: figure.wedge, stain: stainOfFigure(figure), unit: figure.unit };
   const subId = page ?? last ?? flatRows(groups).find((r) => r.chev)?.id ?? null;
   const subGroups = subId && SUBMENUS[subId] ? [{ title: null, rows: [BACK_ROW] }, ...SUBMENUS[subId]!(show, showState)] : [];
   const rows = flatRows(page ? subGroups : groups);
@@ -174,6 +174,7 @@ export function ContextMenu() {
     if (id.startsWith('show:')) {
       const act = showAct(id.slice(5), showState);
       if (act?.do === 'stain') setStainPick(act.pick);
+      else if (act?.do === 'unit') setUnitPick(act.pick);
       else if (act) setFigureSwitch(act.key, act.on);
       return;
     }
