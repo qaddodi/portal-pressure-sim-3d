@@ -27,3 +27,9 @@
 - Pinned by `tests/lobule-close-shots.test.ts` and `tests/lobule-zone-marks.test.ts`.
 
 **Ruled 8 Dec 2026 (his "1" on the zoom card):** the sinusoid beat stays at 2.7x with the numbers 1 2 3 and arrows on it. Not chosen: a closer sinusoid beat with the marks on the overview alone.
+
+## Legibility pass (8 Dec 2026, his "arrows and numbers and labels should look easier to read here", Lobule 2 capture)
+Root cause: pale ink (shaft, numbers) with a 0.6 px halo over pale-blue vessels, so the 1-to-2 shaft vanished and only a tiny head showed; names sat on vessels at weight 600 with the 3 px halo.
+- Zone numbers 2.3x the name (was 1.75x, `ZONE_NUM_K`); arrows head 16 x 17 (was 11 x 12), shaft core 4.6 px inside a 1.2 px halo each side (was 3.4 with 0.6). Look unchanged: ink over halo, no glow, no disc.
+- Every Lobule caption (`lobuleRun`, `lobuleTypeVars` in `labels/type.ts`, all Lobule slides, looks and sizes): names weight 700, halo 1.3x, readings and units 1.1x. Names keep their size: bigger names or readings (1.15x and up) crowd the tract's names past the 60 degree rule and lose the lymph name (tests/scene-lobule-captions-anchors, lobule-labels-near-subject).
+- Pinned by `tests/lobule-legible-labels.test.ts` and `tests/lobule-zone-marks.test.ts`. No side-by-side render: browsers off per rule 20.

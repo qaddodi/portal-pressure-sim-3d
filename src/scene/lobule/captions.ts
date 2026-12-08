@@ -6,7 +6,9 @@
 import { MICRO_UNIT, MICRO_WIDEST, microText, type MicroAt, type MicroLens, type MicroModel } from './lens-reading.ts';
 import type { Box, Dir } from '../labels/geometry.ts';
 import type { Form, Item } from '../labels/solver.ts';
-import { type Measure, type Vp, boxSize, nameRun, stationRuns } from '../labels/type.ts';
+import { type Measure, type Run, type Vp, lobuleRun, boxSize as plainBox, nameRun, stationRuns } from '../labels/type.ts';
+/** A Lobule caption's box: its runs as the Lobule sets them (lobuleRun), the stylesheet's sizes matching (lobuleTypeVars). */
+const boxSize = (runs: readonly Run[], vp: Vp, measure: Measure, organ = false) => plainBox(runs.map(lobuleRun), vp, measure, organ);
 import { lymphText, LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import type { Course, LobuleNet, P2 } from './geometry.ts';
 import { BD_K, DISC_R, HA_K, RS_N } from './widths.ts';
@@ -307,8 +309,9 @@ export function lobuleLabelView(vp: { w: number; h: number; safe: { top: number;
  *  0.51, 0.2 from the centre), and one row above that line (plate y runs down). */
 export const ZONE_MARK_X = ZONE_Q.map((q) => -q) as readonly number[];
 export const ZONE_MARK_Y = -0.2;
-/** The air between a number's box and the arrow that leaves or reaches it, and the arrow's head and shaft, CSS px. */
-export const ZONE_ARROW = { gap: 5, head: 11, halfHead: 6, shaft: 3.4, shortest: 14 } as const;
+/** (`reach`: how much of the number's half size an arrow keeps clear: the digit is narrower than tall, and the row runs sideways.)
+ *  The air between a number's box and the arrow that leaves or reaches it, and the arrow's head and shaft, CSS px. */
+export const ZONE_ARROW = { gap: 5, head: 16, halfHead: 8.5, shaft: 4.6, shortest: 18, reach: 0.62 } as const;
 
 export interface ZoneArrow { x0: number; y0: number; x1: number; y1: number; len: number; angle: number }
 export interface ZoneMarkPlan { nums: { x: number; y: number }[]; arrows: ZoneArrow[]; half: number }
@@ -318,7 +321,7 @@ export function zoneMarkPlan(proj: (x: number, y: number) => readonly [number, n
   const nums = ZONE_MARK_X.map((x) => { const [px, py] = proj(x, ZONE_MARK_Y); return { x: px, y: py }; });
   const arrows: ZoneArrow[] = [];
   for (let i = 0; i < nums.length - 1; i++) {
-    const a = nums[i]!, b = nums[i + 1]!, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, cut = half + ZONE_ARROW.gap;
+    const a = nums[i]!, b = nums[i + 1]!, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, cut = half * ZONE_ARROW.reach + ZONE_ARROW.gap;
     const len = d - 2 * cut;
     arrows.push({ x0: a.x + ux * cut, y0: a.y + uy * cut, x1: b.x - ux * cut, y1: b.y - uy * cut, len, angle: Math.atan2(dy, dx) });
   }

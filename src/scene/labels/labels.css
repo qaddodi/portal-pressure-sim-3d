@@ -272,10 +272,11 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 
 /* ── the Lobule's zone marks (lobule/zone-marks.ts, zone-marks-dom.ts): the numbers 1 2 3 as the step numbers are (bold, the text colour, the names' halo, docs/approved/step-markers.md) and an arrow from each to
    the next in the labels' line: the ink over the halo, the head outlined as the narrowed vessel's arrowheads are. Moved by transform, faded by opacity; the shaft is drawn by scaleX. ── */
+.zm-n { font-size: calc(var(--lb-f-name) * var(--zm-k, 1.75)); }
 .zm-n, .zm-s, .zm-h { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
 .zm-n[data-on], .zm-s[data-on], .zm-h[data-on] { visibility: visible; }
 .zm-n { font-family: var(--ui); line-height: 1; }
-.zm-s { width: 1px; height: 4.6px; top: -2.3px; transform-origin: 0 50%; background: linear-gradient(to bottom, var(--lb-halo, transparent) 0 0.6px, var(--text) 0.6px 4px, var(--lb-halo, transparent) 4px); }
+.zm-s { width: 1px; height: 7.2px; top: -3.6px; transform-origin: 0 50%; background: linear-gradient(to bottom, var(--lb-halo, transparent) 0 1.2px, var(--text) 1.2px 6px, var(--lb-halo, transparent) 6px); }
 .zm-h { width: 0; height: 0; transform-origin: 0 0; }
 .zm-h svg { position: absolute; overflow: visible; display: block; }
 .zm-h path { fill: var(--text); stroke: var(--lb-halo, #000); stroke-width: var(--lb-halo-w, 3px); paint-order: stroke fill; stroke-linejoin: round; }

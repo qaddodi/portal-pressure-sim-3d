@@ -21,12 +21,14 @@ function projOf(cam: LobuleCam, W: number, H: number) {
   const proj = (x: number, y: number): [number, number] => [room.x + room.w / 2 + (x - aim) * pxR, room.y + room.h / 2 + y * pxR];
   return { room, pxR, proj, view: { x0: 0, y0: room.y, x1: W, y1: room.y + room.h } };
 }
-const HALF = 12 * 1.75 * 0.6;
+import { LS, ZONE_NUM_K, fontPx } from '../src/scene/labels/type.ts';
+/** The marks' half size on a screen, as the layer takes it (LobuleCaptions.tsx): the name's size, 1.75 x, 0.6 of it. */
+const halfOf = (W: number, H: number) => fontPx(LS.NAME.size, { w: W, h: H }) * ZONE_NUM_K * 0.6;
 
 test('the sinusoid shot shows all three marks on every screen, each inside the hexagon and clear of the room\'s edge', () => {
   for (const [W, H] of SCREENS) {
     const { proj, view, pxR } = projOf('lobule:sinusoid-close', W, H);
-    const plan = zoneMarkPlan(proj, HALF);
+    const HALF = halfOf(W, H), plan = zoneMarkPlan(proj, HALF);
     assert.ok(zoneMarksShown(plan, view, []), `${W}x${H}: the marks must show on the sinusoid beat (${plan.nums.map((n) => `${n.x.toFixed(0)},${n.y.toFixed(0)}`).join(' ')} in ${JSON.stringify(view)})`);
     // inside the hexagon: its flat top and bottom (0.866 R) and its two slanted edges at the left
     for (const [i, x] of ZONE_MARK_X.entries()) {
@@ -41,7 +43,7 @@ test('the sinusoid shot shows all three marks on every screen, each inside the h
 
 test('the overview shows the marks on an iPhone 18 Pro, Pro Max, iPad and Mac, and never part of them; the first slide goes portal venule, sinusoid, central vein, overview', () => {
   for (const [W, H] of SCREENS) {
-    const { proj, view } = projOf('lobule:fit', W, H), plan = zoneMarkPlan(proj, HALF), shown = zoneMarksShown(plan, view, []);
+    const { proj, view } = projOf('lobule:fit', W, H), plan = zoneMarkPlan(proj, halfOf(W, H)), shown = zoneMarksShown(plan, view, []);
     if (W >= 1000 || W === 440 || W === 402) assert.ok(shown, `${W}x${H}: the overview shows the marks ${plan.arrows.map((a) => a.len.toFixed(1))} ${plan.nums.map((n) => n.x.toFixed(0) + ',' + n.y.toFixed(0))} ${JSON.stringify(view)}`);
     if (shown) assert.ok(plan.arrows.every((a) => a.len >= 14), `${W}x${H}: shown whole`);
   }
@@ -52,18 +54,18 @@ test('the overview shows the marks on an iPhone 18 Pro, Pro Max, iPad and Mac, a
 test('the triad shot shows none: a lone number never stands', () => {
   for (const [W, H] of SCREENS) {
     const { proj, view } = projOf('lobule:triad-close', W, H);
-    assert.equal(zoneMarksShown(zoneMarkPlan(proj, HALF), view, []), false, `${W}x${H}`);
+    assert.equal(zoneMarksShown(zoneMarkPlan(proj, halfOf(W, H)), view, []), false, `${W}x${H}`);
   }
 });
 
 test('a card over any one mark hides all three', () => {
   const { proj, view } = projOf('lobule:sinusoid-close', 390, 844);
-  const plan = zoneMarkPlan(proj, HALF), n = plan.nums[1]!;
+  const plan = zoneMarkPlan(proj, halfOf(390, 844)), n = plan.nums[1]!;
   assert.equal(zoneMarksShown(plan, view, [{ x0: n.x - 20, y0: n.y - 20, x1: n.x + 20, y1: n.y + 20 }]), false);
 });
 
 test('the numbers run left to right with zone 1 at the tract and zone 3 at the central vein', () => {
-  const plan = zoneMarkPlan((x, y) => [x * 100, y * 100], HALF);
+  const plan = zoneMarkPlan((x, y) => [x * 100, y * 100], halfOf(1440, 900));
   assert.ok(plan.nums[0]!.x < plan.nums[1]!.x && plan.nums[1]!.x < plan.nums[2]!.x);
   assert.ok(plan.nums[0]!.x < -50 && plan.nums[2]!.x > -30);
 });

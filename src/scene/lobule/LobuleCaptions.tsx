@@ -19,7 +19,7 @@ import { makeMeasure } from '../labels/LabelLayer.tsx';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
-import { LS, baselineAt, fontPx, lookVars, typeVars } from '../labels/type.ts';
+import { ZONE_NUM_K, LS, baselineAt, fontPx, lobuleTypeVars, lookVars } from '../labels/type.ts';
 import { lymphSays, unitSays } from '../labels/unit-rule.ts';
 import { LYMPH_UNIT } from '../../ui/charts/fluid/lymph-day.generated.js';
 import { stainGoal } from './trichrome.ts';
@@ -59,7 +59,7 @@ export function LobuleCaptions() {
 
     const putVars = () => {
       const { vp } = useUi.getState();
-      for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
+      for (const [k, v] of Object.entries({ ...lobuleTypeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
       root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
       gate.invalidate();
     };
@@ -234,7 +234,7 @@ export function LobuleCaptions() {
       let zmPlan: ReturnType<typeof zoneMarkPlan> | null = null, zmGoal = 0;
       if (on && cel.lobule.currentLayers.zonemarks) {
         const { vp } = useUi.getState();
-        zmPlan = zoneMarkPlan(proj, fontPx(LS.NAME.size, vp) * 1.75 * 0.6);
+        zmPlan = zoneMarkPlan(proj, fontPx(LS.NAME.size, vp) * ZONE_NUM_K * 0.6);
         zmGoal = zoneMarksShown(zmPlan, view(), blockers()) ? g.alpha : 0;
       }
       zoneMarks.paint(dt, zmPlan, zmGoal);

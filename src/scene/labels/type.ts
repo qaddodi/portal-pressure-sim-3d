@@ -18,7 +18,8 @@ export const fontPx = (size: number, vp: Vp): number => { const [a, b] = LS.ROLE
 export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [a, b] = LS.ROLES[role]; return a + (b - a) * fluid(vp); };
 
 export type RunKind = 'name' | 'val' | 'unit' | 'delta' | 'alert' | 'note' | 'rev' | 'organ';
-export interface Run { kind: RunKind; text: string; size: number; weight: number; /** space before it, in label-size units (the 2D gap) */ gap: number; /** letter spacing in em */ track: number }
+// (`k`: a screen's own enlargement of this run, the Lobule's readings, LOBULE_K; 1 when absent)
+export interface Run { k?: number; kind: RunKind; text: string; size: number; weight: number; /** space before it, in label-size units (the 2D gap) */ gap: number; /** letter spacing in em */ track: number }
 
 const run = (kind: RunKind, text: string, size: number, weight: number, gap = 0, track = 0): Run => ({ kind, text, size, weight, gap, track });
 export const nameRun = (text: string): Run => run('name', text, LS.NAME.size, LS.NAME.weight);
@@ -57,7 +58,7 @@ export type Measure = (text: string, size: number, weight: number, trackPx?: num
 export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: number; h: number } {
   let w = 0, hi = 0;
   runs.forEach((r, i) => {
-    const px = fontPx(r.size, vp);
+    const px = fontPx(r.size, vp) * (r.k ?? 1);
     w += measure(r.text, px, r.weight, r.track * px) + (i ? r.gap * LS.LABEL_K : 0);
     hi = Math.max(hi, px);
   });
@@ -90,6 +91,25 @@ export const GATE_WEIGHT = 600;
 
 /** A slide's ring on the figure (2D lobule-zoom-labels.js RING_STROKE): the stroke of its ring and of its leader, px. The one source: the stylesheet reads it as `--co-w` (typeVars), figure-cards.ts as this. */
 export const RING_STROKE = 4;
+
+/** How much larger the Lobule's readings stand than the figure's, and how heavy its names (Mohammad, 8 Dec 2026, Lobule 2: "arrows and numbers and labels should look easier to read"). The names keep their
+ *  size (a larger name crowds the tract's three names past the 60 degree rule: tests/scene-lobule-captions-anchors.test.ts) and gain weight and halo; the readings and the zone numbers grow. The one
+ *  source: the box sizes (captions.ts lobuleBox) and the stylesheet's vars (lobuleTypeVars) both read it, so a word never outgrows its box. */
+export const LOBULE_K = 1.08;
+export const LOBULE_NAME_WEIGHT = 700;
+export const LOBULE_HALO_K = 1.3;
+/** The zone numbers 1 2 3 stand this many times the name's size (the step numbers' 1.75, a size up so they read over the vessels). */
+export const ZONE_NUM_K = 2.3;
+/** A Lobule run as it is set: readings and units larger, names heavier. */
+export const lobuleRun = (r: Run): Run => r.kind === 'name' ? { ...r, weight: LOBULE_NAME_WEIGHT } : r.kind === 'val' || r.kind === 'unit' ? { ...r, k: LOBULE_K } : r;
+/** typeVars for the Lobule's layer. */
+export function lobuleTypeVars(vp: Vp): Record<string, string> {
+  const v = typeVars(vp), px = (n: number) => `${Math.round(n * 100) / 100}px`;
+  for (const k of ['--lb-f-val', '--lb-f-unit']) v[k] = px(parseFloat(v[k]!) * LOBULE_K);
+  v['--lb-w-name'] = String(LOBULE_NAME_WEIGHT); v['--zm-k'] = String(ZONE_NUM_K);
+  v['--lb-halo-w'] = px(haloPx() * LOBULE_HALO_K);
+  return v;
+}
 
 /** The custom properties a layer carries so its stylesheet holds no number of its own: sizes at this screen, weights, gaps, halo, ring. */
 export function typeVars(vp: Vp): Record<string, string> {
