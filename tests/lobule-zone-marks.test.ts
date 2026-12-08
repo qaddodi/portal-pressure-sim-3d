@@ -25,7 +25,7 @@ const HALF = 12 * 1.75 * 0.6;
 
 test('the sinusoid shot shows all three marks on every screen, each inside the hexagon and clear of the room\'s edge', () => {
   for (const [W, H] of SCREENS) {
-    const { proj, view, pxR } = projOf('lobule:sinusoid', W, H);
+    const { proj, view, pxR } = projOf('lobule:sinusoid-close', W, H);
     const plan = zoneMarkPlan(proj, HALF);
     assert.ok(zoneMarksShown(plan, view, []), `${W}x${H}: the marks must show on the sinusoid beat (${plan.nums.map((n) => `${n.x.toFixed(0)},${n.y.toFixed(0)}`).join(' ')} in ${JSON.stringify(view)})`);
     // inside the hexagon: its flat top and bottom (0.866 R) and its two slanted edges at the left
@@ -39,25 +39,25 @@ test('the sinusoid shot shows all three marks on every screen, each inside the h
   }
 });
 
-test('the overview shows the marks where its lobule is big enough for them (a Mac, an iPad) and none on a phone, never part of them; the first slide goes portal venule, sinusoid, central vein, overview', () => {
+test('the overview shows the marks on an iPhone 18 Pro, Pro Max, iPad and Mac, and never part of them; the first slide goes portal venule, sinusoid, central vein, overview', () => {
   for (const [W, H] of SCREENS) {
     const { proj, view } = projOf('lobule:fit', W, H), plan = zoneMarkPlan(proj, HALF), shown = zoneMarksShown(plan, view, []);
-    if (W >= 1000) assert.ok(shown, `${W}x${H}: the overview shows the marks`);
-    if (shown) assert.ok(plan.arrows.every((a) => a.len >= 22), `${W}x${H}: shown whole`);
+    if (W >= 1000 || W === 440 || W === 402) assert.ok(shown, `${W}x${H}: the overview shows the marks ${plan.arrows.map((a) => a.len.toFixed(1))} ${plan.nums.map((n) => n.x.toFixed(0) + ',' + n.y.toFixed(0))} ${JSON.stringify(view)}`);
+    if (shown) assert.ok(plan.arrows.every((a) => a.len >= 14), `${W}x${H}: shown whole`);
   }
   const s = lobule.slides.find((x) => x.id === 'lobule')!;
-  assert.deepEqual([s.cam, ...(s.beats as { cam: string }[]).map((b) => b.cam)], ['lobule:triad', 'lobule:sinusoid', 'lobule:central', 'lobule:fit']);
+  assert.deepEqual([s.cam, ...(s.beats as { cam: string }[]).map((b) => b.cam)], ['lobule:triad-close', 'lobule:sinusoid-close', 'lobule:central-close', 'lobule:fit']);
 });
 
 test('the triad shot shows none: a lone number never stands', () => {
   for (const [W, H] of SCREENS) {
-    const { proj, view } = projOf('lobule:triad', W, H);
+    const { proj, view } = projOf('lobule:triad-close', W, H);
     assert.equal(zoneMarksShown(zoneMarkPlan(proj, HALF), view, []), false, `${W}x${H}`);
   }
 });
 
 test('a card over any one mark hides all three', () => {
-  const { proj, view } = projOf('lobule:sinusoid', 390, 844);
+  const { proj, view } = projOf('lobule:sinusoid-close', 390, 844);
   const plan = zoneMarkPlan(proj, HALF), n = plan.nums[1]!;
   assert.equal(zoneMarksShown(plan, view, [{ x0: n.x - 20, y0: n.y - 20, x1: n.x + 20, y1: n.y + 20 }]), false);
 });

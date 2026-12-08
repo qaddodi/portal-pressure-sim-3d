@@ -10,7 +10,7 @@ import { ZONE_Q } from './captions.ts';
 export const ZONE_MARK_X = ZONE_Q.map((q) => -q) as readonly number[];
 export const ZONE_MARK_Y = -0.2;
 /** The air between a number's box and the arrow that leaves or reaches it, and the arrow's head and shaft, CSS px. */
-export const ZONE_ARROW = { gap: 10, head: 12, halfHead: 6.5, shaft: 3.4, shortest: 22 } as const;
+export const ZONE_ARROW = { gap: 5, head: 11, halfHead: 6, shaft: 3.4, shortest: 14 } as const;
 
 export interface ZoneArrow { x0: number; y0: number; x1: number; y1: number; len: number; angle: number }
 export interface ZoneMarkPlan { nums: { x: number; y: number }[]; arrows: ZoneArrow[]; half: number }

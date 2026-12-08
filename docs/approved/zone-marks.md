@@ -20,3 +20,8 @@
 
 ## Code and test
 `src/scene/lobule/zone-marks.ts` (where and when), `zone-marks-dom.ts` (DOM, transform and opacity only), `LobuleCaptions.tsx`, `labels.css` (`.zm-*`), layer key `zonemarks` (`procs-plan.ts`, a slide's own). `tests/lobule-zone-marks.test.ts`.
+
+## Beats and cameras (8 Dec 2026, "we should zoom more portal venule -> sinusoid -> central vein -> overview")
+- The slide's beats: portal venule (`lobule:triad-close`, 5x), sinusoid (`lobule:sinusoid-close`, 2.7x), central vein (`lobule:central-close`, 3.5x), overview (`lobule:fit`). These three cameras are this slide's own; the shared `lobule:triad|sinusoid|central` are unchanged.
+- The sinusoid is 1.35x closer than before, the most that still holds the numbers 1 2 3 inside the room; closer, they would show on the overview alone. The overview shows them on iPhone 18 Pro, Pro Max, iPad and Mac.
+- Pinned by `tests/lobule-close-shots.test.ts` and `tests/lobule-zone-marks.test.ts`.

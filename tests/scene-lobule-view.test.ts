@@ -74,7 +74,7 @@ test('inlet venules leave their triad with the 2D slope and arrive flat, so two 
 // ---- the shots ---------------------------------------------------------------------------------------------------------------------
 
 test('every camera name the 2D decks use has a shot, aimed at the lobule (or the sinusoid) and zoomed as in 2D', () => {
-  assert.deepEqual([...LOBULE_CAMS].sort(), ['lobule', 'lobule:central', 'lobule:fit', 'lobule:sinusoid', 'lobule:triad', 'sinusoid']);
+  assert.deepEqual([...LOBULE_CAMS].sort(), ['lobule', 'lobule:central', 'lobule:central-close', 'lobule:fit', 'lobule:sinusoid', 'lobule:sinusoid-close', 'lobule:triad', 'lobule:triad-close', 'sinusoid']);
   const fit = lobuleShot('lobule');
   assert.deepEqual(lobuleShot('lobule:fit'), fit);
   assert.deepEqual(fit.target, lobuleWorld([0, 0, 0]));

@@ -26,8 +26,11 @@ export const SINUSOID_ORIGIN: V3 = [0, 0, 0];
 /** The sinusoid's drawn length (portal end at -L/2, central vein end at +L/2). */
 export const SINUSOID_L = 6;
 
-export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'sinusoid';
-export const LOBULE_CAMS: readonly LobuleCam[] = ['lobule', 'lobule:fit', 'lobule:triad', 'lobule:sinusoid', 'lobule:central', 'sinusoid'];
+export type LobuleCam = 'lobule' | 'lobule:fit' | 'lobule:triad' | 'lobule:sinusoid' | 'lobule:central' | 'lobule:triad-close' | 'lobule:sinusoid-close' | 'lobule:central-close' | 'sinusoid';
+export const LOBULE_CAMS: readonly LobuleCam[] = [
+  'lobule', 'lobule:fit', 'lobule:triad', 'lobule:sinusoid', 'lobule:central',
+  'lobule:triad-close', 'lobule:sinusoid-close', 'lobule:central-close', 'sinusoid',
+];
 
 /** The portal triad's frame (Mohammad, 25 Nov, "do it", docs/approved/framing-rules.md S7): 1.75 times closer than 2D's 2x station (zoom 3.5), centred ON the tract (the corner at angle pi, x = -1 R; the small vessels stand out to -1.106 R and its collagen reaches 0.23 R,
  *  collagen-edge.ts TRACT_REACH_PX), not 0.12 R in from it. The triad was 18 % of a Mac room's width and 24 % of a phone's; it is now 31 % to 45 %, the schisto cuff (0.23 R each way) still whole (30 px or more of air upright, 11 px on a phone held sideways: tests/scene-lobule-triad-frame.test.ts). */
@@ -38,6 +41,16 @@ const STATION = {
   triad: { wf: 0, zoom: TRIAD_ZOOM },
   sinusoid: { wf: 0.5, zoom: 2 },
   central: { wf: 1, zoom: 2 },
+} as const;
+
+/** The closer stations (Mohammad, 8 Dec 2026, Inside the lobule slide 2: "we should zoom more portal venule -> sinusoid -> central vein -> overview"):
+ *  the same places, framed tighter, for the one slide that asks. The triad is the venule and its small vessels (the collagen cuff is cut by the room's
+ *  edge, as a phone's is; the venule, arteriole and ductule stay whole); the sinusoid is 1.35 x closer, the most that still holds the three zone marks
+ *  (zone-marks.ts) inside the room; the central vein is 1.75 x closer. tests/lobule-close-shots.test.ts holds each one's frame in numbers. */
+const CLOSE = {
+  triad: { wf: 0, zoom: 5 },
+  sinusoid: { wf: 0.5, zoom: 2.7 },
+  central: { wf: 1, zoom: 3.5 },
 } as const;
 
 /** Face on, as 2D shows the lobule: a flat plate seen square (decision B of the atlas plan). The viewer can still orbit from here (the camera rig's limit). */
@@ -60,8 +73,9 @@ const FIT_BOUNDS: [number, number] = [(LOBULE_R * 1.12 * FILL) / LOBULE_SHARE, (
 export function lobuleShot(cam: LobuleCam): Shot {
   const [ox, oy, oz] = LOBULE_ORIGIN;
   if (cam === 'sinusoid') return sinusoidShot();
-  const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7) as 'triad' | 'sinusoid' | 'central');
-  const st = STATION[part];
+  const close = cam.endsWith('-close');
+  const part = cam === 'lobule' || cam === 'lobule:fit' ? 'fit' : (cam.slice(7).replace('-close', '') as 'triad' | 'sinusoid' | 'central');
+  const st = close ? CLOSE[part as 'triad' | 'sinusoid' | 'central'] : STATION[part];
   // the corner at angle π (x = -1) is the portal tract the 2D framing starts from; the station lies wf of the way from it to the centre.
   // The whole lobule and the central vein look at the centre.
   const along = part === 'fit' || part === 'central' ? 0 : -1 + st.wf;
