@@ -7,7 +7,7 @@ import { ARRIVE_CSS, ROLL_GLIDE } from '../../clock/tween.ts';
 import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
 import { measure } from './measure.ts';
-import { MATH_STACK } from './math-metrics.ts';
+import { MATH_STACK, measureMath } from './math-metrics.ts';
 import type { Shape, TextShape } from './scene.ts';
 
 /** The classes of a word that names a vessel (rec 84, link.ts; charts.css): every linked word, one on a coloured fill (never retinted), one marked now. Here, not in link.ts, so the boot
@@ -49,8 +49,8 @@ export function changeOf(was: string, now: string): Change {
 }
 
 /** A part of a word's width, px, as the chart's own layout measures it (measure.ts: Inter's advances, with the word's letter spacing and capitals). */
-export const wordWidth = (s: string, w: Pick<TextShape, 'size' | 'weight' | 'upper' | 'ls'>): number =>
-  measure(w.upper ? s.toUpperCase() : s, w.size, w.weight ?? 500) + (w.ls ? w.ls * w.size * [...s].length : 0);
+export const wordWidth = (s: string, w: Pick<TextShape, 'size' | 'weight' | 'upper' | 'ls' | 'font'>): number =>
+  (w.font === 'math' ? measureMath(s, w.size) : measure(w.upper ? s.toUpperCase() : s, w.size, w.weight ?? 500)) + (w.ls ? w.ls * w.size * [...s].length : 0);
 
 /** Where the shared words start, px from where they end, when the changing part grows by `d` px: they stood there with the old part and ease to their new place (nothing steps).
  *  A word set from its start keeps its start, so only the words after the number move; one set from its end keeps its end; a centred word's two sides move half each. */
