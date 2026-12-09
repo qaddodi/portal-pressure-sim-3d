@@ -2,6 +2,7 @@
 // a talk's slides can set on the page (nothing hidden, the true HVPG kept back, a stent in, the right atrium and the portal vein withheld), at the phone, iPad and Mac card widths:
 // every lane, word and tick stays inside the Chart's card. Node only; the Chart frame is the one the card draws (bigtime/frame.ts), read from the baked days and a bedside visit at the live edge.
 // (A talk plays a patient and sets one of these rules; the Chart reads the record and the rule, not the slide, so the walk covers every talk through them.)
+import { measureMath } from '../src/ui/charts/math-metrics.ts';
 import { HISTORIES, LOAD } from '../src/ui/histories/index.generated.ts';
 import { entriesOf } from '../src/ui/histories/entries.ts';
 import { Timeline, type TimelineHost, type Snap } from '../src/ui/timeline/model.ts';
@@ -73,7 +74,8 @@ export async function patients(): Promise<Patient[]> {
 }
 
 const wordBox = (t: TextShape) => {
-  const w = measure(t.s, t.size, t.weight ?? 500) + (t.ls ? t.ls * t.size * t.s.length : 0);
+  // (an equation's letters are STIX Two Math, measured as STIX sets them)
+  const w = (t.font === 'math' ? measureMath(t.s, t.size) : measure(t.s, t.size, t.weight ?? 500)) + (t.ls ? t.ls * t.size * t.s.length : 0);
   const x0 = t.anchor === 'end' ? t.x - w : t.anchor === 'middle' ? t.x - w / 2 : t.x;
   const top = t.y - (t.baseline === 'top' ? 0 : t.baseline === 'middle' ? 0.5 : BASELINE_EM) * t.size;
   return { x0, x1: x0 + w, y0: top, y1: top + t.size };

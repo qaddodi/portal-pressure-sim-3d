@@ -32,10 +32,10 @@ import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/composi
 import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, dropHue, dropQuad, DEW_K, DEW_PEAK,
   DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
-import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
+import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_SEEP_FAN, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
   from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
-import { DISC_R } from '../src/scene/lobule/widths.ts';
+import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
 import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
@@ -101,16 +101,15 @@ test('a fine liver drop nucleates small, grows, holds whole at its place, then s
   }
 });
 
-test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along each edge lymphatic, twice v5\'s, at the mock\'s sizes, none touching, none on the tract\'s other vessels', () => {
+test('the lobule\'s dew leaves mostly from the interportal lymphatics (beside the interportal veins) and a few from each tract, at the mock\'s sizes, none touching, none on the tract\'s other vessels or on an inlet venule', () => {
   const net = buildLobule(), d = lobuleDew(net), px = LOBULE_DEW_PX;
   const tract = d.filter((b) => b.at === 'tract'), edge = d.filter((b) => b.at === 'edge');
-  // (v5 laid 83: 35 in the crowns, 48 on the edges; mock A as many again, 82, in the same places as its picture)
-  assert.equal(d.length, 165, 'mock A\'s count');
-  assert.ok(tract.length >= 60 && tract.length <= 72, `crown beads ${tract.length}`);
-  assert.ok(edge.length >= 90 && edge.length <= 96, `edge beads ${edge.length}`);
+  // (before 9 Dec 2026 afternoon: 165 drops, 69 round the tracts, 96 on the edges, beside the lobule's rim; his "make the droplets seep out from the interportal lymphatics rather than the portal triads")
+  assert.ok(d.length >= 160 && d.length <= 175, `${d.length} drops, about as many as before`);
+  assert.ok(tract.length <= 2 * 2 * 6 && edge.length >= 0.8 * d.length, `${tract.length} round the tracts, ${edge.length} on the interportal lymphatics: mostly the lymphatics`);
   for (const t of net.triads) {
     const own = tract.filter((b) => Math.hypot(b.x - t.lv[0], b.y - t.lv[1]) < 20 * px);
-    assert.ok(own.length >= 8 && own.length <= 12, `tract ${t.i}: ${own.length} beads in its crown`);
+    assert.ok(own.length >= 1 && own.length <= 4, `tract ${t.i}: ${own.length} beads in its crown`);
     for (const b of own) {
       const r = Math.hypot(b.x - t.lv[0], b.y - t.lv[1]) / px;
       assert.ok(r >= 7.5 - 1e-6 && r <= 18.5 + 1e-6, `tract ${t.i}: a bead ${r.toFixed(1)} px from its lymphatic`);
@@ -121,9 +120,39 @@ test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along e
       assert.ok(Math.hypot(b.x - t.bd[0], b.y - t.bd[1]) > DISC_R.bd * 1.6 + b.r, `tract ${t.i}: a bead on the ductule`);
     }
   }
-  // (every edge bead within 6 px of an edge lymphatic's line)
-  const lts = net.courses.filter((c) => c.kind === 'lt').flatMap((c) => c.pts);
-  for (const b of edge) assert.ok(Math.min(...lts.map((p) => Math.hypot(p[0] - b.x, p[1] - b.y))) < 6.5 * px, 'an edge bead off its lymphatic');
+  // (every drop of the lobule, whichever lymphatic it leaves, seeps OUTWARD: his "the droplets are moving INTO the lobule (wrong direction) they have to seep to the OUTSIDE", 9 Dec 2026)
+  for (const b of d) {
+    const from: [number, number] = [b.x - b.sx, b.y - b.sy], l = Math.hypot(from[0], from[1]), s0 = Math.hypot(b.sx, b.sy);
+    assert.ok((b.sx * from[0] + b.sy * from[1]) / (l * s0) >= Math.cos(LOBULE_SEEP_FAN + 0.05), `${b.at} drop at ${b.x.toFixed(2)},${b.y.toFixed(2)} seeps toward the centre`);
+    for (let u = 0.04; u < 0.85; u += 0.01) {
+      const c = lobuleBeadNow(b, u - b.phase, 1, 0).c;
+      assert.ok(Math.hypot(c[0], c[1]) >= l - 1e-9, `${b.at} drop comes back into the lobule`);
+    }
+  }
+  // (every interportal lymphatic puts out its share, spread along it)
+  const ltRuns = net.courses.filter((c) => c.kind === 'lt').map((c) => c.pts);
+  const segD = (x: number, y: number, a: number[], b: number[]) => {
+    const bx = b[0]! - a[0]!, by = b[1]! - a[1]!, t = Math.min(1, Math.max(0, ((x - a[0]!) * bx + (y - a[1]!) * by) / (bx * bx + by * by || 1e-12)));
+    return Math.hypot(x - a[0]! - bx * t, y - a[1]! - by * t);
+  };
+  const edgeOf = (b: { x: number; y: number }) => net.corners.reduce((best, _c, i) => {
+    const m = segD(b.x, b.y, net.corners[i]!, net.corners[(i + 1) % 6]!);
+    return m < best.m ? { m, i } : best;
+  }, { m: Infinity, i: -1 }).i;
+  for (let e = 0; e < 6; e++) assert.ok(edge.filter((b) => edgeOf(b) === e).length >= 20, `edge ${e}: ${edge.filter((b) => edgeOf(b) === e).length} drops`);
+  // (each stands clear of the inlet venules' walls, 4 to 20 px out from the lymphatic's line, which it leaves)
+  const inlets = net.courses.filter((c) => c.kind === 'in');
+  for (const b of edge) {
+    for (const c of inlets) for (let i = 0; i + 1 < c.pts.length; i++) {
+      const w = inletRadius(i, c.pts.length, Math.hypot(c.pts[i]![0] - c.pts[0]![0], c.pts[i]![1] - c.pts[0]![1]));
+      assert.ok(segD(b.x, b.y, c.pts[i]!, c.pts[i + 1]!) > w + b.r, 'an interportal drop on an inlet venule');
+    }
+    const line = Math.min(...ltRuns.flatMap((r) => r.slice(1).map((q, i) => segD(b.x - b.sx, b.y - b.sy, r[i]!, q))));
+    assert.ok(line < 1.5 * px, `an interportal drop leaves ${(line / px).toFixed(1)} px from its lymphatic's line`);
+    const d0 = Math.hypot(b.sx, b.sy) / px;
+    assert.ok(d0 >= 4 && d0 <= 20, `it seeps ${d0.toFixed(1)} px to its place`);
+    assert.ok(Math.hypot(b.x, b.y) > Math.hypot(b.x - b.sx, b.y - b.sy), 'it seeps outward');
+  }
   for (let i = 0; i < d.length; i++) {
     assert.ok(d[i]!.r >= 1.2 * DEW_K * px - 1e-9 && d[i]!.r <= 4.4 * DEW_K * px + 1e-9, 'the mock\'s sizes at 0.8');
     for (let j = i + 1; j < d.length; j++) assert.ok(Math.hypot(d[i]!.x - d[j]!.x, d[i]!.y - d[j]!.y) > d[i]!.r + d[j]!.r, 'two beads touch');
@@ -350,8 +379,9 @@ test('every runner\'s wet trail is a soft streak: it fades in where the drop hun
 test('the lobule\'s big drops from each portal triad leave the liver runners\' soft trail from their lymphatic to the drop, fading with it, gone under Reduce Motion', () => {
   const net = buildLobule(), d = lobuleDew(net), px = LOBULE_DEW_PX, big = d.filter((b) => b.trail);
   assert.equal(LOBULE_TRAIL_R0, 2.6, 'the mock\'s middling and large drops');
-  for (const b of d) assert.equal(b.trail, b.at === 'tract' && b.r / px / DEW_K >= LOBULE_TRAIL_R0 - 1e-9, 'a tract\'s big drops, and only they');
-  assert.ok(big.length >= 12 && big.length <= 24, `${big.length} trails`);
+  for (const b of d) assert.equal(b.trail, b.r / px / DEW_K >= LOBULE_TRAIL_R0 - 1e-9, 'the big drops, from a tract or an interportal lymphatic, and only they');
+  assert.ok(big.some((b) => b.at === 'tract') && big.some((b) => b.at === 'edge'), 'both leave trails');
+  assert.ok(big.length >= 12 && big.length <= 32, `${big.length} trails`);
   assert.ok(new Set(big.map((b) => net.triads.reduce((p, q) => (Math.hypot(q.lv[0] - b.x, q.lv[1] - b.y) < Math.hypot(p.lv[0] - b.x, p.lv[1] - b.y) ? q : p)).i)).size >= 5, 'round most tracts');
   for (const b of big) {
     const mid = 0.04 + 0.81 / 2 - b.phase;

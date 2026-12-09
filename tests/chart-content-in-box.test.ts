@@ -1,6 +1,7 @@
 // No chart's content is ever outside its box, for every chart, look-independent, at the widths a card gives it on a phone, an iPad and a Mac (Mohammad, 22 Nov: "chart graphs are cut off still"; the audit's
 // `chart-clipped` rows). Two roots are pinned here: (1) a chart's picture (shapes and words, as Inter sets them) lies inside the frame it is drawn in, because the painter's box clips what is outside it;
 // (2) the box around the picture is the picture's height, never a second height from the 2D stylesheet (the card is sized to the box, so a picture taller than it stood past the card and was cut).
+import { measureMath } from '../src/ui/charts/math-metrics.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -23,7 +24,8 @@ const paints = (s: Shape): boolean => {
 
 /** The words' box as the text layer places it (anchor, baseline, Inter's advance widths). */
 const wordBox = (t: TextShape) => {
-  const w = measure(t.s, t.size, t.weight ?? 500) + (t.ls ? t.ls * t.size * t.s.length : 0);
+  // (an equation's letters are STIX Two Math, measured as STIX sets them)
+  const w = (t.font === 'math' ? measureMath(t.s, t.size) : measure(t.s, t.size, t.weight ?? 500)) + (t.ls ? t.ls * t.size * t.s.length : 0);
   const x0 = t.anchor === 'end' ? t.x - w : t.anchor === 'middle' ? t.x - w / 2 : t.x;
   const top = t.y - (t.baseline === 'top' ? 0 : t.baseline === 'middle' ? 0.5 : BASELINE_EM) * t.size;
   return { x0, x1: x0 + w, y0: top, y1: top + t.size };

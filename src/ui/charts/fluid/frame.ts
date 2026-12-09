@@ -12,6 +12,7 @@ import {
   type EndKind, type Forces, type Fluid, type NodeId,
 } from './model.ts';
 import { NOT_SHOWN } from '../fmt.ts';
+import { wallBlock, wallLabel } from './wall.ts';
 
 export interface FluidOpts {
   /** the day card in place of the flow picture */
@@ -46,6 +47,8 @@ const DAY_FOOTS = [`Capacity ${ML} · full`, `ΔP ${MM} − σΔπ ${MM}`];
 const FLOW_WORDS = [`Ascites accumulates at about ${ML} mL/day.`, `Ascites decreases by about ${ML} mL/day.`, 'Ascites is stable: peritoneal reabsorption matches transudation.',
   `No ascites: the lymphatics drain all the lymph made, with ${ML} mL/day of capacity unused.`];
 const FORCES_NET = `Hydrostatic ${MM} − oncotic ${MM} = net ${MM} outward`;
+/** What the lymphatics do with the lymph formed: all of it, or as much as their capacity. */
+const RETURN_WORDS = ['All returned by lymphatics', 'Lymphatics returning at capacity'] as const;
 /** The most lines any of `all` takes at this width (and never fewer than `now` takes). */
 const mostLines = (all: readonly string[], w: number, size: number, wt: number, max: number, now: number, meas: (t: string, sz: number, wt?: number) => number = measure) =>
   Math.max(now, ...all.map((t) => wrapWords(t, w, size, wt, meas, max).length));
@@ -103,64 +106,63 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
   let label = '';
 
   if (o.window) {
-    // ── the day card ──
-    const d = fluidDay(f), sw = dayWords(d), gap = 0.6 * em, two = !!o.forces;
-    const tileW = two ? (W - gap) / 2 : W, padX = 0.7 * em, inner = tileW - 2 * padX;
-    const bn = 1.7 * em, bnLine = 1.15 * bn, small = 0.6 * bn;
-    const capH = row, nH = bnLine, plateH = 0.5 * em + 2 * 0.18 * em, footH = row, tg = 0.1 * em;
-    // (nothing is cut: a caption or a foot too long for its tile wraps to a second line, and both tiles stand as tall as the taller; owner rule "nothing is clipped", review bbe955e5 item 8)
-    const spaced = (t: string, sz: number, wt?: number) => measure(t, sz, wt) + 0.06 * sz * t.length;
-    const fw2 = two && forces ? forcesWords(forces.out, forces.pull) : null;
-    const specs = [{ cap: 'Liver + gut lymph', foot: sw.limit }, ...(two ? [{ cap: 'Net filtration', foot: fw2 ? fw2.wFoot : '' }] : [])];
-    const capLines = specs.map((t) => wrapWords(t.cap.toUpperCase(), inner, em, 500, spaced, Infinity)), footLines = specs.map((t) => wrapWords(t.foot, inner, em, 500, measure, Infinity));
-    const capN = Math.max(1, ...capLines.map((l) => l.length)), footN = mostLines(DAY_FOOTS, inner, em, 500, Infinity, Math.max(1, ...footLines.map((l) => l.length)));
-    const tileH = 0.6 * em + capN * capH + tg + nH + tg + plateH + tg + footN * footH + 0.65 * em;
-    const tileBg = a(text, 0.055);
-    const tile = (x: number, at: number, num: string, unit: string, gauge: ((gx: number, gy: number, gw: number) => void) | null) => {
-      shapes.push({ k: 'rect', x, y, w: tileW, h: tileH, r: 0.75 * em, fill: tileBg });
-      let ty = y + 0.6 * em;
-      capLines[at]!.forEach((ln, q) => say(x + padX, ty + capH * (q + 0.5), ln, em, 500, text3, 'start', { ls: 0.06, upper: true }));
-      ty += capN * capH + tg;
-      // (the number and its unit share a baseline: the line box's half-leading puts it .5 (1.15 − 1.21) em of the number's size above the content area)
-      const base = ty + 0.5 * (1.15 - 1.21) * bn + 0.969 * bn;
-      const nw = measure(num, bn, 500);
-      say(x + padX, base, num, bn, 500, text, 'start', { baseline: 'alphabetic' });
-      const ux = x + padX + nw + 0.3 * small;
-      if (unit) say(ux, base, ellip(unit, Math.max(0, x + padX + inner - ux), small, 500), small, 500, text3, 'start', { baseline: 'alphabetic' });
-      ty += nH + tg;
-      if (gauge) gauge(x + padX, ty + 0.18 * em, inner);
-      ty += plateH + tg;
-      footLines[at]!.forEach((ln, q) => say(x + padX, ty + footH * (q + 0.5), ln, em, 500, text3));
-    };
-    tile(0, 0, mlInt(d.made), 'mL/day', (gx, gy, gw) => {
-      const bar = 0.5 * em, P = gaugeParts({ carried: d.carried, over: d.over, room: Math.max(0, d.room) }, gw);
-      slot(gx, gy, gw, bar, 0.3 * em);
-      part('fluid.seg.car', gx + P.car.x, P.car.w, gy, gy + bar, [0.25, 0.25], [END_ROUND, END_ROUND]);
-      part('fluid.seg.build', gx + P.over.x, P.over.w, gy, gy + bar, [0.25, 0.25], [END_ROUND, END_ROUND]);
-      if (P.tick.op > 0.002) {
-        const t = lk('fluid.tick');
-        shapes.push({ k: 'line', x1: gx + P.tick.x, y1: gy - 0.18 * em, x2: gx + P.tick.x, y2: gy + bar + 0.18 * em, pen: penOf(t, P.tick.op) });
-      }
-    });
-    if (two) {
-      const fw = fw2;
-      tile(tileW + gap, 1, fw ? fw.wNum : NOT_SHOWN, fw ? fw.wUnit : '', forces ? (gx, gy, gw) => tug(gx, gy, gw, forces, true) : null);
+    // ── the day card (Mohammad's pick, 9 Dec 2026, round 4 variation 4; docs/approved/fluid-balance-card.md): with the forces, the Starling equation and the drawn sinusoid on top;
+    //    then the lymph formed against the lymphatics' capacity, where the rest goes, and the answer. Every row is always there, so the card keeps its height. ──
+    const u = Math.max(13, em) / 13, d = fluidDay(f), sw = dayWords(d);
+    if (o.forces) {
+      y += wallBlock(shapes, forces, c, W, u, y);
+      y += 18 * u;
+      shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
+      y += 8 * u;
     }
-    y += tileH + 0.3 * em;
-    // the answer: the sentence and the day's change, baseline aligned (margin-top .35em)
-    y += 0.35 * em;
-    const ts = 1.1 * em, ns = 1.2 * em, ansH = 1.3 * ns, ansBase = y + 0.5 * (1.3 - 1.21) * ns + 0.969 * ns;
-    const nc = sw.dir === 'up' ? pal.tok('caution-ink') : sw.dir === 'down' ? pal.tok('ok-ink') : text;
-    const nw = measure(sw.net, ns, 600);
-    say(W, ansBase, sw.net, ns, 600, nc, 'end', { baseline: 'alphabetic' });
-    const titleLines = wrapWords(sw.title, W - nw - 0.6 * em, ts, 500, measure, Infinity);
-    titleLines.forEach((ln, q) => say(0, ansBase + q * ansH, ln, ts, 500, text, 'start', { baseline: 'alphabetic' }));
-    const worstNw = measure(`▲ ${ML}`, ns, 600);
-    y += mostLines(DAY_TITLES, W - Math.max(nw, worstNw) - 0.6 * em, ts, 500, Infinity, titleLines.length) * ansH + 0.3 * em;
-    const detailLines = wrapWords(sw.detail, W, em, 500, measure, Infinity);
-    detailLines.forEach((ln, q) => say(0, y + row * (q + 0.5), ln, em, 500, text3));
-    y += row * mostLines(DAY_DETAILS, W, em, 500, Infinity, detailLines.length);
-    label = `Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. Lymph formation ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); thoracic duct and lymphatic drainage ${mlInt(d.carried)}, capacity ${mlInt(d.limit)}${d.room > 0 ? `, ${mlInt(d.room)} unused` : ''}. ${sw.detail}`;
+    const rs = 13 * u, cs = 12 * u, lead = 1.3;
+    /** a row: words at the left (wrapped to the room the widest value leaves), the value at the right on the first line's baseline; the height is the most lines any wording takes */
+    const rowOf = (yb: number, left: string, lefts: readonly string[], size: number, lc: Rgba, right: (xe: number, yb: number) => number, widest: number) => {
+      const room = Math.max(40, W - widest - 0.8 * em), lines = wrapWords(left, room, size, 500, measure, Infinity);
+      lines.forEach((ln, q) => say(0, yb + q * size * lead, ln, size, 500, lc, 'start', { baseline: 'alphabetic' }));
+      right(W, yb);
+      return mostLines(lefts, room, size, 500, Infinity, lines.length) * size * lead;
+    };
+    const valUnit = (v: string, unit: string, vs: number, us: number, vc: Rgba) => (xe: number, yb: number) => {
+      const uw = unit ? measure(unit, us, 500) : 0;
+      if (unit) say(xe, yb, unit, us, 500, text3, 'end', { baseline: 'alphabetic' });
+      say(xe - uw, yb, v, vs, 600, vc, 'end', { baseline: 'alphabetic' });
+      return uw + measure(v, vs, 600);
+    };
+    // the lymph formed, its gauge against the capacity, and what the lymphatics return
+    y += rs;
+    y += rowOf(y, 'Lymph formed', ['Lymph formed'], rs, text2, valUnit(mlInt(d.made), ' mL/day', rs, rs, text), measure(`${ML} mL/day`, rs, 600)) - rs * lead + 12 * u;
+    const bar = 12 * u, P = gaugeParts({ carried: d.carried, over: d.over, room: Math.max(0, d.room) }, W);
+    shapes.push({ k: 'rect', x: 0, y, w: W, h: bar, r: 4 * u, fill: a(text, 0.08) });
+    if (P.car.w > 0.05) shapes.push({ k: 'rect', x: P.car.x, y, w: P.car.w, h: bar, r: 4 * u, fill: fillOf(lk('fluid.seg.car')) });
+    if (P.over.w > 0.05) shapes.push({ k: 'rect', x: P.over.x + 1.5, y, w: Math.max(0, P.over.w - 1.5), h: bar, r: 4 * u, fill: fillOf(lk('fluid.seg.build')) });
+    y += bar + 18 * u;
+    const returned = d.over > 0 ? RETURN_WORDS[1] : RETURN_WORDS[0], cap = `Capacity ${mlInt(d.limit)}`;
+    const capAt = (xe: number, yb: number) => { say(xe, yb, cap, cs, 500, text3, 'end', { baseline: 'alphabetic' }); return measure(cap, cs, 500); };
+    y += rowOf(y, returned, RETURN_WORDS, cs, text3, capAt, measure(`Capacity ${ML}`, cs, 500));
+    // where the rest goes: into the peritoneum, and back out of it
+    y += 22 * u - cs * lead;
+    y += rowOf(y, 'Transudation into the peritoneum', ['Transudation into the peritoneum'], rs, text2, valUnit(mlInt(d.over), '', rs, rs, text), measure(ML, rs, 600));
+    y += 21 * u - rs * lead;
+    y += rowOf(y, 'Peritoneal reabsorption', ['Peritoneal reabsorption'], rs, text2, valUnit(d.back > 0 ? `−${mlInt(d.back)}` : '0', '', rs, rs, text), measure(`−${ML}`, rs, 600));
+    y += 12 * u - rs * lead;
+    shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
+    // the answer, and the day's change in ascites
+    const ts = 15 * u, ns = 18 * u, ms = 13 * u;
+    y += 24 * u;
+    const unitW = measure(' mL/day', cs, 500), nTxt = d.net ? mlInt(Math.abs(d.net)) : '0', mark = d.net > 0 ? '▲ ' : d.net < 0 ? '▼ ' : '';
+    say(W, y, ' mL/day', cs, 500, text3, 'end', { baseline: 'alphabetic' });
+    say(W - unitW, y, nTxt, ns, 600, text, 'end', { baseline: 'alphabetic' });
+    const nw = unitW + measure(nTxt, ns, 600);
+    if (mark) say(W - nw, y, mark, ms, 600, text, 'end', { baseline: 'alphabetic' });
+    const worst = unitW + measure(ML, ns, 600) + measure('▲ ', ms, 600) + 0.6 * em;
+    const tl = wrapWords(sw.title, W - worst, ts, 600, measure, Infinity);
+    tl.forEach((ln, q) => say(0, y + q * ts * lead, ln, ts, 600, text, 'start', { baseline: 'alphabetic' }));
+    y += (mostLines(DAY_TITLES, W - worst, ts, 600, Infinity, tl.length) - 1) * ts * lead + 0.35 * ts;
+    const returnedSaid = d.over > 0 ? 'lymphatics returning at capacity' : 'all returned by lymphatics';
+    label = `${o.forces ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
+      + `Lymph formed ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); ${returnedSaid}, capacity ${mlInt(d.limit)}. `
+      + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`;
   } else {
     // ── the flow picture ──
     const L = fluidFlows(f, W, FLOW_H);

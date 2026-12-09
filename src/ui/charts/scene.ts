@@ -39,7 +39,8 @@ export interface TextShape {
   color: Rgba;
   anchor?: 'start' | 'middle' | 'end';
   baseline?: 'alphabetic' | 'middle' | 'top';
-  font?: 'ui' | 'display';
+  /** the family: the app's two, or 'math' (STIX Two Math, the one maths exception: an equation's letters, docs/approved/type.md) */
+  font?: 'ui' | 'display' | 'math';
   /** a stroke laid under the letters in the plot's colour so a word reads over any fill (paint-order: stroke) */
   halo?: { color: Rgba; w: number };
   upper?: boolean;

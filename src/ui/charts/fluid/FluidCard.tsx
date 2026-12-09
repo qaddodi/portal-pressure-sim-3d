@@ -28,7 +28,8 @@ export function FluidCard({ fp = null, frame = null, params = null, window: win 
   // a live push is eased; a pinned one is the slide's own
   const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0) : live.forces;
   const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare) };
-  const key = live.f ? [live.f.hep, live.f.spl, live.f.cap, live.f.back, live.f.net, F?.out, F?.pull].map((v) => (v === undefined ? '' : (+v).toFixed(3))).join(',') : '';
+  const nums = live.f ? [live.f.hep, live.f.spl, live.f.cap, live.f.back, live.f.net, F?.out, F?.pull, F?.pc, F?.pi, F?.sigma, F?.sin, F?.cv] : [];
+  const key = nums.map((v) => (v == null ? '' : (+v).toFixed(3))).join(',');
   return (
     <div className="pz-fluid" data-kind="fluid">
       <Chart tag="chart:fluid" deps={[key, win, wantForces, o.caveat]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
