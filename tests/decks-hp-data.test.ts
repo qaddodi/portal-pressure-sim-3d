@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { HP_DECKS, HP_IDS } from '../src/decks/hp/index.ts';
+import { SLIDE_COUNTS } from '../src/decks/slide-counts.generated.ts';
 import { planDeck } from '../src/decks/hp/plan.ts';
 import { FEATURES, needsOf, readiness } from '../src/decks/hp/hooks.ts';
 import { camPlan, sceneX, sceneY, PLATE } from '../src/decks/hp/cams.ts';
@@ -85,7 +86,7 @@ test('every slide is planned; every need has an owner batch; a landed feature ha
 });
 
 test('the decks the menu lists are the ids and slide counts of the copies', () => {
-  for (const m of HP_DECKS) assert.equal(decks.get(m.id)!.slides.length, m.slides, m.id);
+  for (const m of HP_DECKS) assert.equal(decks.get(m.id)!.slides.length, SLIDE_COUNTS[m.id], m.id);   // (the count is the deck's own, counted by scripts/gen-slide-counts.mjs)
 });
 
 test('the HVPG talk plays the PPG slide after the two EUS slides (owner, 27 Nov), and its sections list the slides in that order', () => {

@@ -4,7 +4,7 @@ import { UI } from '../strings.generated.ts';
 import { builtinDecks, builtinDeck, lazyDecks } from '../../decks/registry.ts';
 import { DECK_ALIAS } from '../deck/deck-of.ts';
 
-export interface DeckMeta { id: string; title: string; short: string | null; summary: string | null; topic: string | null; level: string | null; minutes: number | null; slides: number }
+export interface DeckMeta { id: string; title: string; short: string | null; summary: string | null; topic: string | null; level: string | null; minutes: number | null }
 const meta = (id: string): DeckMeta => UI.decks.find((d) => d.id === id) as unknown as DeckMeta;
 
 /** The talks the 3D app can play: id → how many slides it has here. */
