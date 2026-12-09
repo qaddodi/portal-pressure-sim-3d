@@ -12,7 +12,7 @@
 //   dispose()      ends the worker
 // A reply to an older request is dropped, a refinement that has been silent for REFINE_TIMEOUT_MS is given up (the worker ended, the ranking
 // stays the grid's plus what came back), and nothing here ever blocks the page.
-import { rank, pointsOf, normalise, MIN_READINGS, REFINE_ROUNDS as ROUNDS } from '../../../engine/hales/portal/inverse.js';
+import { rank, pointsOf, normalise, rawOf, MIN_READINGS, REFINE_ROUNDS as ROUNDS } from '../../../engine/hales/portal/inverse.js';
 import { LIBRARY } from '../../../engine/hales/portal/inverse-library.js';
 import { keyOf } from '../../../engine/hales/portal/inverse-families.js';
 
@@ -54,10 +54,10 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
       rerank();
       const was = state;
       seq++; quiet();
-      const { readings } = normalise(raw);
+      const { readings, facts } = normalise(raw);
       if (state !== 'library' && Object.keys(readings).length >= MIN_READINGS && ensure()) {
         state = 'refining'; round = 0; arm();
-        try { w.postMessage({ t: 'refine', seq, readings }); } catch { state = 'library'; quiet(); }
+        try { w.postMessage({ t: 'refine', seq, readings: rawOf(readings, facts) }); } catch { state = 'library'; quiet(); }
       } else if (state !== 'library') { state = 'idle'; if (was === 'refining') try { w?.postMessage({ t: 'cancel' }); } catch { /* (the worker is gone) */ } }
       return res;
     },

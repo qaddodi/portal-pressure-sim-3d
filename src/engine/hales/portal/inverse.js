@@ -12,7 +12,7 @@ import { HVPG_CUTS } from './pressure-cuts.js';
 import { LSM_CUTS, CONGESTION_FHVP } from './lsm-cuts.js';
 import { ASCITES_CUTS, VARIX_NONE_MM, VARIX_LARGE_MM } from './grades.js';
 import { tenth } from '../core/gap.js';
-import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX } from './inverse-families.js';
+import { FAMILIES, FAMILY, SIDE, sidesOf, sideDefault, sideClamp, spanOf, keyOf, settingText, settingsOf, pctText, LESION, LESION_IDS, U_MIN, U_MAX, TIPS_D } from './inverse-families.js';
 
 /** How a reading is compared. 'abs': difference in its unit; 'log': the log of the ratio (a stiffness or a count is wrong by a fraction);
  *  'grade': the person chose a grade, so a prediction inside the grade's range is a perfect fit and outside it is judged from the nearer edge. */
@@ -33,6 +33,15 @@ export const READINGS = Object.freeze({
   asctp: { label: 'Ascitic total protein', short: 'Ascitic protein', unit: 'g/dL', kind: 'abs', sigma: 0.5, min: 0, max: 8 },
   asc: { label: 'Ascites', short: 'Ascites', unit: '', kind: 'grade', sigma: 0.35, grades: ['None', 'Grade 1', 'Grade 2', 'Grade 3'] },
   varix: { label: 'Esophageal varices', short: 'Varices', unit: '', kind: 'grade', sigma: 1, grades: ['None', 'Small', 'Large'] },
+  // Doppler beyond the portal vein (9 Dec 2026). Each is a mean over a few breaths, so the allowed error is a fraction (breathing and the sampling angle move a velocity by that much).
+  // `needs: 'tips'`: only read with a stent entered. `soft`: a reading the model cannot always give (the ends of a stent differing from its middle, the artery with the buffer response unknown):
+  // it is shown with its gap but its share of the misfit is capped (SOFT_CAP), so it cannot decide the fit alone.
+  svVel: { label: 'Splenic vein velocity', short: 'Splenic velocity', unit: 'cm/s', kind: 'log', sigma: 0.2, min: 2, max: 120, note: 'Mean velocity over a few breaths.' },
+  tipsMid: { label: 'TIPS velocity, middle', short: 'TIPS middle', unit: 'cm/s', kind: 'log', sigma: 0.2, min: 5, max: 400, needs: 'tips', note: 'Mean over a few breaths, at the middle of the stent.' },
+  tipsProx: { label: 'TIPS velocity, portal vein end', short: 'TIPS portal end', unit: 'cm/s', kind: 'log', sigma: 0.2, min: 5, max: 400, needs: 'tips', soft: true, note: 'Proximal. The model keeps the stent’s three points within a few percent of each other.' },
+  tipsDist: { label: 'TIPS velocity, hepatic vein end', short: 'TIPS hepatic end', unit: 'cm/s', kind: 'log', sigma: 0.2, min: 5, max: 400, needs: 'tips', soft: true, note: 'Distal. The model keeps the stent’s three points within a few percent of each other.' },
+  haPsv: { label: 'Hepatic artery peak systolic velocity', short: 'Artery peak', unit: 'cm/s', kind: 'log', sigma: 0.25, min: 10, max: 400, soft: true, note: 'Depends on the arterial buffer response, which the model sets by one number.' },
+  haEdv: { label: 'Hepatic artery end-diastolic velocity', short: 'Artery end-diastolic', unit: 'cm/s', kind: 'log', sigma: 0.25, min: 1, max: 200, soft: true, note: 'Depends on the arterial buffer response, which the model sets by one number.' },
 });
 export const READING_KEYS = Object.freeze(Object.keys(READINGS));
 
@@ -66,10 +75,9 @@ export const costOf = (f, p) => {
   const fam = FAMILY[f], axes = fam.axes;
   let c = 0;
   for (const k of axes) c += LESION_COST + SEVERITY_COST * p[k] + (LESION[k].prior || 0);   // (a rarer cause of the same readings costs its prior, so the common one leads a tie: constrictive pericarditis behind right heart failure)
-  for (const id of fam.sides || NO_SIDES) if (id in p) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);
+  for (const id in SIDE) if (id in p && !SIDE[id].free) c += (SIDE_COST * Math.abs(p[id] - sideDefault(axes, id, p))) / (SIDE[id].hi - SIDE[id].lo);   // (a side the search chose; the stent diameter is free)
   return c;
 };
-const NO_SIDES = Object.freeze([]);
 /** A heart lesion is a raised right atrial pressure: a heart lesion whose fit leaves the RA below this is only a way of holding fluid, and is not a scenario (review E7). */
 export const HEART_RA = 8;
 /** The fit is called poor when the best scenario misses by more than this many allowed errors per reading on average, or any one reading by more than WORST_MISS (review E1). */
@@ -80,6 +88,10 @@ export const TIE = 4;
 export const POSSIBLE = 12;
 /** A prediction missing for an entered reading (the model prints no SSM there) counts as this many allowed errors off. */
 export const MISS = 3;
+/** A soft reading (READINGS soft) adds at most this much to a scenario's misfit (squared allowed errors: two allowed errors off), however far off it is. */
+export const SOFT_CAP = 4;
+/** A soft reading's residual as the live fit's step sees it: past two allowed errors it pulls a third as hard, so it still shows the fit which way to go (the buffer response, when an artery velocity is far off) without deciding it. */
+export const effective = (key, d) => (READINGS[key].soft && Math.abs(d) > 2 ? Math.sign(d) * (2 + (Math.abs(d) - 2) / 3) : d);
 /** A setting is in a family's fit range while its best fit is within this much of the family's best. */
 export const RANGE_SLACK = 4;
 /** A next reading splits two scenarios when their predictions differ by SPLIT allowed errors or more, and barely helps from BARELY. */
@@ -113,10 +125,19 @@ export function normalise(raw = {}) {
   /** @type {Record<string, number>} */
   const readings = {};
   const dropped = [], warnings = [];
+  // The facts the person gives about a device, not readings: `tips` (1: a TIPS is in) and `tipsd` (its diameter in mm, if known; blank: the fit finds it).
+  const tips = Number(raw.tips) === 1;
+  let d = null;
+  if (tips && raw.tipsd != null && raw.tipsd !== '') {
+    const n = +raw.tipsd;
+    if (Number.isFinite(n) && n >= TIPS_D[0] && n <= TIPS_D[1]) d = Math.round(n * 2) / 2; else dropped.push({ key: 'tipsd', why: `outside ${TIPS_D[0]} to ${TIPS_D[1]} mm` });
+  }
+  const facts = { tips, d };
   for (const key of READING_KEYS) {
     const v = raw[key];
     if (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v))) continue;
     const r = READINGS[key], n = +v;
+    if (r.needs === 'tips' && !tips) { dropped.push({ key, why: 'there is no TIPS to read' }); continue; }
     if (!Number.isFinite(n)) { dropped.push({ key, why: 'not a number' }); continue; }
     if (r.kind === 'grade') {
       if (!Number.isInteger(n) || n < 0 || n >= r.grades.length) { dropped.push({ key, why: 'not a grade' }); continue; }
@@ -141,7 +162,7 @@ export function normalise(raw = {}) {
   if ('whvp' in readings && 'fhvp' in readings && readings.whvp < readings.fhvp - 1) warn('whvp-below-fhvp', `WHVP (${f1(readings.whvp)}) is below FHVP (${f1(readings.fhvp)}): the wedged pressure is not lower than the free one. Check which is which.`, ['whvp', 'fhvp']);
   if ('ivc' in readings && 'ra' in readings && readings.ivc < readings.ra - 2) warn('ivc-below-ra', `IVC pressure (${f1(readings.ivc)}) is below the right atrial pressure (${f1(readings.ra)}): the IVC drains into the atrium. Check the zero level.`, ['ivc', 'ra']);
   if ('pv' in readings && 'whvp' in readings && readings.pv < readings.whvp - 3) warn('pv-below-whvp', `Portal vein pressure (${f1(readings.pv)}) is below the wedged pressure (${f1(readings.whvp)}): the WHVP is normally at or below the portal pressure.`, ['pv', 'whvp']);
-  return { readings, dropped, warnings };
+  return { readings, dropped, warnings, facts };
 }
 
 /**
@@ -158,7 +179,7 @@ export function resid(key, readings, pred) {
 export function scorePoint(readings, pred) {
   let chi = 0;
   const per = {};
-  for (const key of Object.keys(readings)) { const d = resid(key, readings, pred); per[key] = d; chi += d * d; }
+  for (const key of Object.keys(readings)) { const d = resid(key, readings, pred); per[key] = d; chi += READINGS[key].soft ? Math.min(d * d, SOFT_CAP) : d * d; }
   return { chi, per };
 }
 
@@ -183,18 +204,22 @@ export const statusOf = (delta) => (delta <= 0 ? 'best' : delta <= TIE ? 'tie' :
  *  next      the reading to take next, see nextReading()
  */
 export function rank(raw, points) {
-  const { readings, dropped, warnings } = normalise(raw);
+  const { readings, dropped, warnings, facts } = normalise(raw);
   const keys = Object.keys(readings), n = keys.length;
-  if (n < 1) return { readings, dropped, warnings, n, ready: false, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
+  if (n < 1) return { readings, dropped, warnings, facts, n, ready: false, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
   const by = new Map(FAMILIES.map((f) => [f.id, []]));
   for (const pt of points) {
     const fam = by.get(pt.f);
     if (!fam) continue;
+    // (A patient with a stent is only scored against a stent entered, and the other way round: the library holds none, so a TIPS is first fitted live: seedPoints.)
+    if (facts.tips ? !('tipsd' in pt.p) || (facts.d != null && pt.p.tipsd !== facts.d) : 'tipsd' in pt.p) continue;
     if (HEART_FAMILY.has(pt.f) && !(pt.r.ra >= HEART_RA)) continue;   // (a heart lesion that leaves the atrium normal is a way to hold fluid, not a lesion: review E7)
     const s = scorePoint(readings, pt.r);
     fam.push({ ...pt, ...s, score: s.chi + costOf(pt.f, pt.p) });
   }
   const fams = [];
+  // A stent is entered and none of its patients is run yet: nothing to rank, said as waiting (the screen shows that the fit is running, never an empty result).
+  if (![...by.values()].some((l) => l.length)) return { readings, dropped, warnings, facts, n, ready: false, waiting: true, few: false, fit: { ok: true, perReading: 0, worst: [], conflict: [] }, healthy: false, families: [], possible: FAMILIES.length, play: [], next: null, tieNotes: [] };
   for (const f of FAMILIES) {
     const pts = by.get(f.id);
     if (!pts.length) continue;
@@ -207,7 +232,7 @@ export function rank(raw, points) {
       ranges[k] = { lo, hi, whole: shi > slo && lo <= slo && hi >= shi, fixed: shi === slo };
     }
     for (const k of READING_KEYS) {
-      if (k in readings) continue;
+      if (k in readings || (READINGS[k].needs === 'tips' && !facts.tips)) continue;
       const v = ok.map((pt) => pt.r[k]).filter((x) => x != null);
       if (v.length) predicts[k] = [Math.min(...v), Math.max(...v)];
     }
@@ -238,14 +263,14 @@ export function rank(raw, points) {
   }
   for (const f of fams) f.rating /= wsum;
   // Whether the best scenario gives the readings at all (review E1): the rating is a share between scenarios, so it says nothing about a fit that is bad everywhere.
-  const lead = live[0] || fams[0], worst = keys.map((k) => ({ key: k, d: lead.best.per[k] })).filter((x) => Math.abs(x.d) > WORST_MISS).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  const perReading = lead.best.chi / n, fit = { ok: perReading <= POOR_PER_READING && !worst.length, perReading, worst, conflict: keys.filter((k) => Math.abs(lead.best.per[k]) > 2) };
+  const lead = live[0] || fams[0], hard = keys.filter((k) => !READINGS[k].soft), worst = hard.map((k) => ({ key: k, d: lead.best.per[k] })).filter((x) => Math.abs(x.d) > WORST_MISS).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const perReading = lead.best.chi / n, fit = { ok: perReading <= POOR_PER_READING && !worst.length, perReading, worst, conflict: hard.filter((k) => Math.abs(lead.best.per[k]) > 2) };
   const ready = n >= MIN_READINGS, few = ready && n < FEW_READINGS, possible = fams.filter((f) => f.status !== 'out').length;
   const play = ready && fit.ok ? fams.filter((f) => f.status === 'best' || f.status === 'tie') : [];
   const tieNotes = tiesOf(play);
   const liveList = fams.filter((f) => !f.redundant);
   liveList.forEach((f, i) => { if (i < 3 && liveList[i + 1] && f.status !== 'out') f.why = whyBeats(readings, f, liveList[i + 1]); });
-  return { readings, dropped, warnings, n, ready, few, fit, healthy: lead.id === 'none' && fit.ok, families: fams, possible, play, next: ready && fit.ok ? nextReading(readings, play) : null, tieNotes };
+  return { readings, dropped, warnings, facts, n, ready, few, fit, healthy: lead.id === 'none' && fit.ok, families: fams, possible, play, next: ready && fit.ok ? nextReading(readings, play, facts) : null, tieNotes };
 }
 
 /** The families whose heart lesion is checked against the atrial pressure (a heart lesion means a raised RA). */
@@ -293,11 +318,11 @@ export const OUTSIDE = Object.freeze(Object.fromEntries(FAMILIES.map((f) => [f.i
  * in allowed errors. Returns { key, sep, verdict: 'splits' | 'barely' | 'none', pair: [familyId, familyId], by: [{ id, value }] } or null when
  * there is one scenario left or none to compare. `verdict` is honest: below BARELY no unentered reading helps, and the screen says so.
  */
-export function nextReading(readings, play) {
+export function nextReading(readings, play, facts = null) {
   if (play.length < 2) return null;
   let best = null;
   for (const key of READING_KEYS) {
-    if (key in readings) continue;
+    if (key in readings || (READINGS[key].needs === 'tips' && !facts?.tips)) continue;
     const r = READINGS[key];
     const vals = play.map((f) => ({ id: f.id, value: f.best.pred[key] })).filter((x) => x.value != null);
     if (vals.length < 2) continue;
@@ -354,7 +379,7 @@ export function numberText(key, v, model = false) {
 /** What a family cannot explain, in one line: "Predicts WHVP 12.4 mmHg; you entered 8.0 mmHg." (A grade reading's prediction is named by its grade.) */
 export function gapLine(g) {
   const r = READINGS[g.key];
-  return `Predicts ${r.short} ${g.predicted == null ? 'nothing' : modelText(g.key, g.predicted)}; you entered ${readingText(g.key, g.entered)}.`;
+  return `Predicts ${r.short} ${g.predicted == null ? 'nothing' : modelText(g.key, g.predicted)}; you entered ${readingText(g.key, g.entered)}.${r.soft ? ' The model cannot always reach this reading, so it counts for less.' : ''}`;
 }
 
 /** A fit range in words: "×30 to ×60", or "any value tried" when the readings do not set it. */
@@ -409,6 +434,8 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
   if (!result.ready) return [];
   const pts = known instanceof Map ? [...known.values()] : [], seen = new Set(known instanceof Map ? known.keys() : known);
   const keys = Object.keys(result.readings), lists = [];
+  // What the readings make known, for which side settings the fit may move: a stent (its diameter, when entered, is fixed), a hepatic artery velocity (the buffer response).
+  const ctx = { tips: !!result.facts?.tips, d: result.facts?.d ?? null, ha: 'haPsv' in result.readings || 'haEdv' in result.readings };
   fitCandidates(result, families).forEach((f, rankIn) => {
     const fam = FAMILY[f.id], base = f.best, mine = [];
     const push = (p) => { const key = keyOf(fam.id, p); if (seen.has(key)) return false; seen.add(key); mine.push({ f: f.id, p }); return true; };
@@ -416,7 +443,7 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
     // The settings the fit moves: each lesion's severity, and (for the best few families) each side setting, all in units of their own range so one trust region fits them.
     const moves = [
       ...fam.axes.map((k) => ({ k, side: false, lo: U_MIN, hi: U_MAX, scale: 1, probe: PROBE })),
-      ...(rankIn < sides ? sidesOf(fam.axes).map((x) => ({ k: x.id, side: true, lo: x.lo, hi: x.hi, scale: x.hi - x.lo, probe: x.probe / (x.hi - x.lo) })) : []),
+      ...(rankIn < sides ? sidesOf(fam.axes, ctx).map((x) => ({ k: x.id, side: true, lo: x.lo, hi: x.hi, scale: x.hi - x.lo, probe: x.probe / (x.hi - x.lo) })) : []),
     ];
     const value = (p, m) => (m.side && !(m.k in p) ? sideDefault(fam.axes, m.k, p) : p[m.k]);
     // The slope of every reading along each move, from the points already run near the base: a least-squares plane through the neighbours (nearer ones count
@@ -435,13 +462,13 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
     if (!missing.length) {
       const D = near.map((x) => t(x.p)), w = D.map((d) => 1 / (1 + (Math.hypot(...d) / 0.12) ** 2));
       const G = moves.map((_, a) => moves.map((__, b) => D.reduce((acc, d, i) => acc + w[i] * d[a] * d[b], 0) + (a === b ? 1e-6 : 0)));
-      const cols = keys.map((key, ki) => solve(G, moves.map((_, a) => D.reduce((acc, d, i) => acc + w[i] * d[a] * (resid(key, result.readings, near[i].r) - base.per[key]), 0))));
+      const cols = keys.map((key, ki) => solve(G, moves.map((_, a) => D.reduce((acc, d, i) => acc + w[i] * d[a] * (effective(key, resid(key, result.readings, near[i].r)) - effective(key, base.per[key])), 0))));
       if (!cols.some((c) => !c)) J = moves.map((_, a) => cols.map((c) => c[a]));
     }
     if (missing.length || !J.length) { for (const p of missing) push(p); lists.push(mine); return; }
-    const r0 = keys.map((key) => base.per[key]), t0 = moves.map((m) => value(base.p, m)), trust = Math.max(0.03, 0.4 * 0.75 ** (round - 1));
+    const r0 = keys.map((key) => effective(key, base.per[key])), t0 = moves.map((m) => value(base.p, m)), trust = Math.max(0.03, 0.4 * 0.75 ** (round - 1));
     // The Occam cost's slope along each move (per unit of the move): a lesion's severity cost, or a side setting's pull back toward where its lesion puts it.
-    const lean = moves.map((m, a) => (m.side ? SIDE_COST * (Math.abs(t0[a] - sideDefault(fam.axes, m.k, base.p)) < 1e-9 ? 0 : Math.sign(t0[a] - sideDefault(fam.axes, m.k, base.p))) : SEVERITY_COST));
+    const lean = moves.map((m, a) => (m.side && SIDE[m.k].free ? 0 : m.side ? SIDE_COST * (Math.abs(t0[a] - sideDefault(fam.axes, m.k, base.p)) < 1e-9 ? 0 : Math.sign(t0[a] - sideDefault(fam.axes, m.k, base.p))) : SEVERITY_COST));
     for (let tries = 0, lam = 0.3; tries < 8 && !mine.length; tries++, lam *= 2.5) {
       const A = moves.map((_, a) => moves.map((__, b) => J[a].reduce((t, v, i) => t + v * J[b][i], 0) + (a === b ? lam : 0)));
       const g = moves.map((_, a) => -(J[a].reduce((t, v, i) => t + v * r0[i], 0)) - lean[a] / 2);
@@ -455,7 +482,7 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
         if (!m.side) p[m.k] = Math.round(v * 1000) / 1000;
         else if (Math.abs(move[a]) * m.scale >= SIDE[m.k].round / 2) p[m.k] = sideClamp(m.k, v);
       });
-      for (const m of moves) if (m.side && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
+      for (const m of moves) if (m.side && m.k !== 'tipsd' && m.k in p && Math.abs(p[m.k] - sideDefault(fam.axes, m.k, p)) < SIDE[m.k].round / 2) delete p[m.k];
       push(p);
     }
     lists.push(mine);
@@ -484,6 +511,22 @@ export function refinePoints(result, known, { families = 12, max = 40, round = 1
   return out;
 }
 
+/**
+ * The patients a stent's fit starts from. The library holds none with a stent, and a stent changes every pressure and flow, so with a TIPS entered the fit starts here:
+ * each lesion alone at three severities, and the cirrhosis slider with each other lesion, all with the stent diameter entered (10 mm to start from when it was not; the fit moves it).
+ * About thirty patients; the live fit's rounds refine from the best of them as they do from the library.
+ */
+export function seedPoints(facts) {
+  const d = facts.d ?? 10, out = [];
+  for (const id of LESION_IDS) for (const u of [0.3, 0.6, 1]) out.push({ f: id, p: { [id]: u, tipsd: d } });
+  for (const f of FAMILIES) if (f.axes.length === 2 && f.axes.includes('sinus')) out.push({ f: f.id, p: { ...Object.fromEntries(f.axes.map((a) => [a, 0.6])), tipsd: d } });
+  return out;
+}
+/** Whether `points` (a Map or an array of { f, p }) already holds a patient with the stent these facts describe. */
+export const hasStentPoints = (points, facts) => [...(points instanceof Map ? points.values() : points)].some((pt) => 'tipsd' in pt.p && (facts.d == null || pt.p.tipsd === facts.d));
+/** What a request to the live fit carries: the readings and the stent facts, in the form rank() and normalise() read. */
+export const rawOf = (readings, facts) => ({ ...readings, ...(facts.tips ? { tips: 1, ...(facts.d != null ? { tipsd: facts.d } : {}) } : {}) });
+
 /** The library's compact rows [family, settings (in the family's axes order), readings (in READING_KEYS order), side settings the search chose (an object, only when there are any)] as points the search scores. */
 export function pointsOf(rows) {
   return rows.map(([f, vals, rs, side]) => ({
@@ -493,7 +536,7 @@ export function pointsOf(rows) {
 }
 /** A point's readings as the library row keeps them. */
 export const rowOf = (f, p, r) => {
-  const side = Object.fromEntries(sidesOf(FAMILY[f].axes).filter((x) => x.id in p).map((x) => [x.id, p[x.id]]));
+  const side = Object.fromEntries(Object.keys(SIDE).filter((id) => id in p).map((id) => [id, p[id]]));   // (every side the point carries, the stent diameter too)
   return [f, FAMILY[f].axes.map((k) => p[k]), READING_KEYS.map((k) => r[k] ?? null), ...(Object.keys(side).length ? [side] : [])];
 };
 

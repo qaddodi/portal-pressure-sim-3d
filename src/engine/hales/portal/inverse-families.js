@@ -20,6 +20,9 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 export const RARER_PRIOR = 3;
 const bound = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+/** The stent diameters the model takes (mm): the stent card's own slider, 6 to 12 on a 0.5 step, 8 unless set. */
+export const TIPS_D = Object.freeze([6, 12]);
+
 /** The cirrhosis slider as the app prints it: 0 to 100%. The model has no histological stage, so the search never names one. */
 export const pctText = (v) => `${Math.round(v * 100)}%`;
 /** A severity in a word. */
@@ -117,17 +120,24 @@ const SIDES = [
   { id: 'tr', label: 'Tricuspid regurgitation', lo: 0, hi: 1, probe: 0.15, round: 0.01, applies: (a) => a.includes('rhf'), def: (a, p) => LES_SET.rhf(p.rhf).tr, text: (v) => `${v} (0 to 1)` },
   { id: 'alb', label: 'Albumin', lo: 1.5, hi: 4.5, probe: 0.4, round: 0.1, applies: (a) => a.includes('sinus'), def: (a, p) => LES_SET.sinus(p.sinus).alb, text: (v) => `${v} g/dL` },
   { id: 'tone', label: 'Splanchnic arteriolar tone', lo: 0.5, hi: 2, probe: 0.2, round: 0.01, applies: (a) => a.length > 0, def: () => 1, text: (v) => `${v} (1 is normal)` },
+  // A TIPS is a fact the person gives (inverse.js normalise: facts), never a lesion the search guesses: a point with `tipsd` in it is a patient with a stent of that diameter, and the
+  // library (no stent) is not used for one. The diameter is searched only when it was not entered, and it is `free`: no Occam cost, because the model's own 8 mm is no prior for a stent.
+  { id: 'tipsd', label: 'Stent diameter', lo: TIPS_D[0], hi: TIPS_D[1], probe: 1, round: 0.5, free: true, applies: (a, c) => !!c.tips && c.d == null, def: () => 8, text: (v) => `${v} mm` },
+  // The hepatic arterial buffer response (the model's habrStrength): searched only when a hepatic artery velocity was entered, and charged for how far it sits from the model's own 1.
+  { id: 'habr', label: 'Hepatic arterial buffer response', lo: 0, hi: 2, probe: 0.5, round: 0.1, applies: (a, c) => a.length > 0 && !!c.ha, def: () => 1, text: (v) => `${v} (the model's setting is 1)` },
 ];
 export const SIDE = Object.freeze(Object.fromEntries(SIDES.map((x) => [x.id, x])));
 const LESION_VOLUME = Object.fromEntries(LESIONS.map((l) => [l.id, l.volume]));
 /** The side settings family axes `axes` has, with the value each takes when the search leaves it alone (a function of the lesions' severities in `p`). */
-export const sidesOf = (axes) => SIDES.filter((x) => x.applies(axes));
+// (`ctx`: what the readings entered make known: { tips: a stent is there, d: its diameter if entered, ha: a hepatic artery velocity was entered }.)
+export const sidesOf = (axes, ctx = {}) => SIDES.filter((x) => x.applies(axes, ctx));
 export const sideDefault = (axes, id, p) => SIDE[id].def(axes, p);
 /** `v` for side `id` as the model keeps it: inside the slider's range, to its resolution. */
 export const sideClamp = (id, v) => { const x = SIDE[id]; return Math.round(Math.min(x.hi, Math.max(x.lo, v)) / x.round) * x.round; };
 const sideOverlay = (p) => ({
   ...('contr' in p ? { contractility: p.contr } : {}), ...('tr' in p ? { tr: p.tr } : {}), ...('tone' in p ? { splanchnicTone: p.tone } : {}),
   ...('alb' in p ? { albumin: p.alb, diuretics: p.alb < 4 } : {}),
+  ...('tipsd' in p ? { tips: { on: true, d: p.tipsd } } : {}), ...('habr' in p ? { habrStrength: p.habr } : {}),
 });
 
 /** Each lesion as a setting the search varies: its severity. `step` is the live fit's coarsest move. */
@@ -171,7 +181,7 @@ function familiesOf() {
         // A side setting the search chose replaces the lesion's own line for it (or joins the list when the lesion has none), and is listed as chosen, not as what follows.
         for (const x of SIDES) {
           if (x.id === 'vol' || !(x.id in p)) continue;
-          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'tone' ? axes[0] : x.id === 'alb' ? 'sinus' : 'rhf' }, at = rows.findIndex((r) => r.label === x.label);
+          const row = { ...kv(x.label, x.text(p[x.id])), lesion: x.id === 'tone' || x.id === 'tipsd' || x.id === 'habr' ? axes[0] : x.id === 'alb' ? 'sinus' : 'rhf' }, at = rows.findIndex((r) => r.label === x.label);
           if (at >= 0) rows[at] = row; else rows.push(row);
         }
         return rows;
@@ -184,7 +194,7 @@ function familiesOf() {
 
 /** No lesion at all: the healthy patient, the answer for readings in the normal range (it costs nothing, and every other family costs for being there). */
 const NONE = { id: 'none', short: 'No lesion', label: 'No lesion', sub: 'Every setting healthy: the readings are in the model’s normal range.', group: 'Healthy', free: 0, axes: [], parts: [], lesions: 0, grid: [{}],
-  patch: () => ({}), days: () => 0, volume: () => 0, settings: () => [], limits: 'The model’s healthy patient is one set of readings; normal ranges in people are wider.', ev: '', outside: 'Nothing further is needed if the readings are normal.' };
+  patch: (p) => sideOverlay(p), days: () => 0, volume: () => 0, settings: () => [], limits: 'The model’s healthy patient is one set of readings; normal ranges in people are wider.', ev: '', outside: 'Nothing further is needed if the readings are normal.' };
 export const FAMILIES = [NONE, ...familiesOf()];
 export const AXES = AX;
 export const FAMILY = Object.freeze(Object.fromEntries(FAMILIES.map((f) => [f.id, f])));

@@ -44,6 +44,10 @@
 /* A reading made from two others (HVPG, PPG): its field shows the number, read-only, and the line under its name says from where (review U8). */
 .fr-row[data-derived="1"] .fr-in input { border-color: var(--border); background: transparent; color: var(--text-2); }
 .fr-row[data-bad="1"] .fr-in input { border-color: var(--border-strong); }
+/* The stent rows before a TIPS is said to be there, and a reading the model cannot reach: dimmed, never hidden, so nothing moves. */
+.fr-row[data-off="1"] { opacity: .45; transition: opacity var(--d-flip) var(--ease); }
+.fr-row[data-off="0"] { transition: opacity var(--d-flip) var(--ease); }
+.fr-back li[data-soft="1"] b { color: var(--text-3); }
 .fr-hint { grid-column: 1 / -1; font-size: var(--t-cap); color: var(--text-2); min-height: 0; }
 .fr-hint:empty { display: none; }
 .fr-grade { grid-template-columns: 1fr; }

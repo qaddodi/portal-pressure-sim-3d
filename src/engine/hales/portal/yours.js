@@ -3,7 +3,7 @@
 // time, never read back from storage, so a record that was edited or is old can only ever give a patient the app can make. Pure: no storage here
 // (src/ui/yours-store.js keeps them on this device), no engine; the worker and the page both read it.
 
-import { FAMILY, LESION, sidesOf, keyOf, patientOf, settingText } from './inverse-families.js';
+import { FAMILY, LESION, SIDE, keyOf, patientOf, settingText } from './inverse-families.js';
 import { READINGS, READING_KEYS, chipText } from './inverse.js';
 import { registerPreset, forgetPreset, PRESETS } from './scenario.js';
 
@@ -24,7 +24,8 @@ export function yoursId(f, p) {
 
 /** The patient's name in the menu: each lesion with how far it is pushed ("Cirrhosis 30% + Right heart failure marked"). */
 export function yoursLabel(f, p) {
-  return FAMILY[f].axes.map((k) => `${LESION[k].short} ${settingText(k, p[k])}`).join(' + ') || FAMILY[f].short;
+  const name = FAMILY[f].axes.map((k) => `${LESION[k].short} ${settingText(k, p[k])}`).join(' + ') || FAMILY[f].short;
+  return 'tipsd' in p ? `${name} with TIPS` : name;   // (a stent in the fit is part of who the patient is)
 }
 
 /** The readings as a short sentence for the patient's summary: the first few, then "and n more". */
@@ -39,7 +40,7 @@ export function yoursRecord(f, p, readings = {}, at = Date.now()) {
   const fam = FAMILY[f];
   if (!fam || !p || !fam.axes.every((k) => finite(p[k]))) return null;
   // (side settings the fit chose ride along when they are real numbers inside their slider's range; anything else is left to the lesion's own line)
-  const set = { ...Object.fromEntries(fam.axes.map((k) => [k, p[k]])), ...Object.fromEntries(sidesOf(fam.axes).filter((x) => finite(p[x.id]) && p[x.id] >= x.lo && p[x.id] <= x.hi).map((x) => [x.id, p[x.id]])) };
+  const set = { ...Object.fromEntries(fam.axes.map((k) => [k, p[k]])), ...Object.fromEntries(Object.values(SIDE).filter((x) => finite(p[x.id]) && p[x.id] >= x.lo && p[x.id] <= x.hi).map((x) => [x.id, p[x.id]])) };
   const kept = Object.fromEntries(READING_KEYS.filter((k) => finite(readings[k])).map((k) => [k, readings[k]]));
   return { id: yoursId(f, set), f, p: set, readings: kept, label: yoursLabel(f, set), at: finite(at) ? at : 0 };
 }

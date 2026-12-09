@@ -3,7 +3,7 @@
 // (src/engine/portal/inverse.js: a search over the engine's own lesion families, never a diagnosis). A sheet on a phone and a popover under the menu's
 // button elsewhere, built by util.js popover so it is the same glass, the same sheet over the dock and the same Esc and outside tap as every menu.
 //
-// Four short steps (pressures; stiffness; spleen, blood and varices; fluid and flow), each with a "3 of 8 lesions still fit" strip under the progress
+// Five short steps (pressures; stiffness; spleen, blood and varices; fluid; Doppler, with a TIPS asked first and its stent rows), each with a "3 of 8 lesions still fit" strip under the progress
 // bar so the narrowing is the feedback, and a Skip on every one: nothing is required, and a reading left blank is unknown, never a guess. Once two
 // readings are in, the scenarios are listed as one compact row each (ties as ties: name, share of the likelihood, a bar, a chip per reading, one line of
 // why); a tap opens the row's card (what it cannot explain, the settings that fit, what it would predict for the readings that were not entered), and
@@ -28,7 +28,13 @@ export const STEPS = Object.freeze([
   { id: 'pressures', name: 'Pressures', q: 'Do you have pressures?', sub: 'From a hepatic vein catheter, an EUS or a right heart study. Enter any you have.', keys: ['whvp', 'fhvp', 'hvpg', 'pv', 'ppg', 'ivc', 'ra'] },
   { id: 'stiffness', name: 'Stiffness', q: 'Do you have liver or spleen stiffness?', sub: 'Either one helps.', keys: ['lsm', 'ssm'] },
   { id: 'size', name: 'Spleen and blood', q: 'Spleen, platelets and varices?', sub: 'Size on ultrasound or CT, the blood count, the endoscopy.', keys: ['spleen', 'plt', 'varix'] },
-  { id: 'fluid', name: 'Fluid and flow', q: 'Ascites and portal flow?', sub: 'Ultrasound, diagnostic paracentesis, portal vein Doppler.', keys: ['asc', 'salb', 'aalb', 'saag', 'asctp', 'pvVel'] },
+  { id: 'fluid', name: 'Fluid', q: 'Ascites?', sub: 'Ultrasound and diagnostic paracentesis.', keys: ['asc', 'salb', 'aalb', 'saag', 'asctp'] },
+  // (9 Dec 2026: the Doppler readings are their own step; the portal vein velocity moved here from the fluid step.
+  // A TIPS is a fact, asked first; its rows are always there and stand dimmed until it is Yes, so the step never changes size.)
+  {
+    id: 'doppler', name: 'Doppler', q: 'Doppler velocities?', keys: ['pvVel', 'svVel', 'haPsv', 'haEdv', 'tips', 'tipsd', 'tipsMid', 'tipsProx', 'tipsDist'],
+    sub: 'From ultrasound, each a mean over a few breaths. If there is a TIPS, say so first and enter its stent readings.',
+  },
 ]);
 
 // What each row says under its name: where it comes from. It never repeats the row's name (review U7), and the allowed errors are not here: the review explains them once.
@@ -37,7 +43,15 @@ const SUBS = {
   ppg: 'EUS-PPG, if you do not have both pressures above', lsm: 'Transient elastography', ssm: 'Transient elastography',
   spleen: 'Longest length, ultrasound or CT', plt: 'From the blood count', varix: 'At endoscopy', asc: 'On ultrasound', salb: 'Same day as the paracentesis', aalb: 'From the diagnostic paracentesis', saag: 'Only if you do not have both albumins above', asctp: 'From the same paracentesis as the SAAG',
   pvVel: 'Mean velocity; 0 is no flow, negative is hepatofugal',
+  svVel: 'Mean velocity in the splenic vein', haPsv: 'Peak systolic; the model sets the buffer response to fit it', haEdv: 'End diastolic, the same artery',
+  tips: 'Shunt in place', tipsd: 'From the procedure report; blank and the fit finds it',
+  tipsMid: 'Middle of the stent', tipsProx: 'Portal vein end (proximal)', tipsDist: 'Hepatic vein end (distal)',
 };
+/** The stent rows: dimmed until a TIPS is said to be there (the rows stay put, so the step keeps its size). */
+export const NEEDS_TIPS = new Set(['tipsd', 'tipsMid', 'tipsProx', 'tipsDist']);
+const tipsIn = (raw) => Number(raw.tips) === 1;
+const WAITING_WORDS = 'No patient in the shipped grid has a stent, so each starting patient is run on the model with yours. The list appears in a few seconds and then refines.';
+const stentWords = (facts) => (facts.d != null ? `Stent diameter ${facts.d} mm, as entered.` : 'Stent diameter not entered: the fit chooses it, 6 to 12 mm.');
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
 // not model readings, so they are made into the SAAG here, once, in entered(): the search, the review and "Open as patient" all read that one value.)
@@ -51,8 +65,13 @@ export const ALBUMINS = Object.freeze({
   salb: { label: 'Serum albumin', short: 'Serum albumin', unit: 'g/dL', kind: 'abs', min: 0.5, max: 7 },
   aalb: { label: 'Ascitic albumin', short: 'Ascitic albumin', unit: 'g/dL', kind: 'abs', min: 0, max: 6 },
 });
-/** Every row of the entry: the model's readings and the albumins. */
-const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS });
+/** The rows that are facts about the patient, not model readings: a TIPS (a grade: No or Yes) and its stent diameter. The search takes them as what is known (inverse.js normalise: facts). */
+export const FACTS = Object.freeze({
+  tips: { label: 'TIPS', short: 'TIPS', unit: '', kind: 'grade', grades: ['No', 'Yes'], min: 0, max: 1 },
+  tipsd: { label: 'Stent diameter', short: 'Stent diameter', unit: 'mm', kind: 'abs', min: 6, max: 12 },
+});
+/** Every row of the entry: the model's readings, the albumins and the facts. */
+const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS, ...FACTS });
 const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
 const RESULT_MIN = MIN_READINGS;
 
@@ -133,9 +152,11 @@ export function createFromReadings(ctx) {
   // ── A row of the entry ──
   function numRow(k) {
     const r = ROWS[k];
+    const off = NEEDS_TIPS.has(k) && !tipsIn(state.raw);
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
+    input.disabled = off;
     const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' });
-    const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0' },
+    const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0', 'data-off': off ? '1' : '0' },
       h('span', { class: 'fr-l' }, h('b', {}, r.label), SUBS[k] ? h('i', {}, SUBS[k]) : null),
       h('span', { class: 'fr-in' }, input, r.unit ? h('em', {}, r.unit) : null), hint);
     input.addEventListener('input', () => {
@@ -150,7 +171,7 @@ export function createFromReadings(ctx) {
     return row;
   }
   function gradeRow(k) {
-    const r = READINGS[k], cur = state.raw[k] == null ? null : Number(state.raw[k]);
+    const r = ROWS[k], cur = state.raw[k] == null ? null : Number(state.raw[k]);
     const opts = [['Unknown', null], ...r.grades.map((g, i) => [g, i])];
     const seg = h('div', { class: 'seg full fr-seg', role: 'group', 'aria-label': r.label, 'data-k': k },
       opts.map(([label, v]) => h('button', { type: 'button', 'aria-pressed': String(v === cur), 'data-v': v == null ? '' : String(v) }, label)));
@@ -200,6 +221,12 @@ export function createFromReadings(ctx) {
     const res = remote.peek(entered());
     still?.update(res);
     const need = body.querySelector('.fr-need'); if (need) need.textContent = needText(res.n);
+    // (The stent rows stand dimmed and read-only until a TIPS is said to be there: the rows stay, the step keeps its size.)
+    const withTips = tipsIn(state.raw);
+    for (const k of NEEDS_TIPS) {
+      const input = body.querySelector(`input[data-k="${k}"]`); if (!input) continue;
+      input.disabled = !withTips; input.closest('.fr-row').dataset.off = withTips ? '0' : '1';
+    }
     const nb = body.querySelector('.fr-next');
     if (nb) { const st = STEPS[state.step], here = st.keys.some((k) => state.raw[k] != null && state.raw[k] !== ''); nb.textContent = nextLabel(here, state.step === STEPS.length - 1); }
     for (const [k, d] of Object.entries(DERIVED)) {
@@ -255,7 +282,10 @@ export function createFromReadings(ctx) {
   // (Each unit once, in the row's name: a number column never wraps, review U11.)
   const backRows = (f, res) => Object.keys(res.readings).map((k) => {
     const r = READINGS[k], v = f.best.pred[k];
-    return h('li', { 'data-m': f.marks[k] }, h('span', {}, r.unit ? `${r.short} (${r.unit})` : r.short), h('em', {}, numberText(k, res.readings[k])), h('b', {}, v == null ? 'none' : numberText(k, v, true)));
+    // (A soft reading the model misses by more than two allowed errors is marked as one the model cannot reach, so the gap reads as the model's limit and not as a misfit it should fix.)
+    const soft = r.soft && Math.abs(f.best.per[k]) > 2;
+    return h('li', { 'data-m': f.marks[k], 'data-soft': soft ? '1' : '0' },
+      h('span', {}, r.unit ? `${r.short} (${r.unit})` : r.short), h('em', {}, numberText(k, res.readings[k])), h('b', {}, v == null ? 'none' : numberText(k, v, true)));
   });
   const ratingShort = (f) => (f.rating >= 0.995 ? '99%+' : f.rating < 0.01 ? '<1%' : `${Math.round(f.rating * 100)}%`);
   const PREDICT_KEYS = ['pv', 'ppg', 'ra', 'ivc', 'ssm', 'pvVel', 'saag', 'lsm', 'spleen', 'plt'];
@@ -274,10 +304,12 @@ export function createFromReadings(ctx) {
       ok ? h('span', { class: 'fr-bar', 'aria-hidden': 'true' }, bar) : null,
       fitChips(f, res), h('span', { class: 'fr-why1' }, lead), svgIcon('chev-right', 'fr-chev'));
     const bands = bandsOf(f.best.pred, fam);
+    const anySoft = Object.keys(res.readings).some((k) => READINGS[k].soft && Math.abs(f.best.per[k]) > 2);
+    const softNote = anySoft ? h('p', { class: 'fr-fine' }, 'Grey: the model cannot reach this reading, so it counts for less in the fit.') : null;
     const detail = h('div', { class: 'fr-cd' },
       why.length > 1 ? h('ul', { class: 'fr-why' }, why.slice(1).map((t) => h('li', {}, t))) : null,
       h('div', { class: 'fr-fit' }, n ? settingBlocks(f) : h('div', {}, h('p', { class: 'fr-sub' }, 'Model settings that give this'), h('p', { class: 'fr-fine' }, 'None changed: every setting is the healthy one.')),
-        h('div', {}, h('p', { class: 'fr-sub' }, 'The model gives back'), h('ul', { class: 'fr-back' }, h('li', { class: 'fr-bh' }, h('span', {}, ''), h('em', {}, 'You'), h('b', {}, 'Model')), backRows(f, res)))),
+        h('div', {}, h('p', { class: 'fr-sub' }, 'The model gives back'), h('ul', { class: 'fr-back' }, h('li', { class: 'fr-bh' }, h('span', {}, ''), h('em', {}, 'You'), h('b', {}, 'Model')), backRows(f, res)), softNote)),
       h('dl', { class: 'fr-kv' },
         bands.length ? [h('dt', {}, 'In the model'), h('dd', {}, bands.map((b) => h('span', { class: 'fr-band' }, `${b.label} ${b.text}: ${b.band}.`)))] : null,
         n ? [h('dt', {}, 'Settings could be'), h('dd', {}, fitWith(f).join('; '))] : null,
@@ -329,7 +361,7 @@ export function createFromReadings(ctx) {
     const groups = STEPS.filter((st) => st.keys.some(shown)).map((st) => h('section', { class: 'fr-rg', 'aria-label': st.name },
       h('div', { class: 'fr-rgh' }, h('b', {}, st.name)),
       h('ul', {}, st.keys.filter(shown).map((k) => reviewRow(k, res, why)))));
-    const missing = STEPS.flatMap((st) => st.keys).filter((k) => !shown(k));
+    const missing = STEPS.flatMap((st) => st.keys).filter((k) => !shown(k) && !(NEEDS_TIPS.has(k) && !tipsIn(state.raw)));
     const ok = res.n >= RESULT_MIN, go2 = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => go(1) }, 'Show scenarios');
     go2.disabled = !ok;
     return h('div', { class: 'fr-review' },
@@ -422,18 +454,20 @@ export function createFromReadings(ctx) {
     const top = res.families.filter((f) => f.status === 'best' || f.status === 'tie'), possible = res.families.filter((f) => f.status === 'possible');
     const nx = nextText(res), dropped = res.dropped, topRating = res.families[0]?.rating ?? 1;
     const poor = res.ready && !res.fit.ok, bad = poor ? (res.fit.worst.length ? res.fit.worst.map((x) => x.key) : res.fit.conflict) : [];
-    const head = !res.ready ? 'Not enough readings yet.' : poor ? 'No model scenario gives all of these readings.' : res.healthy ? 'These readings are in the model’s normal range.' : res.few ? `A short list from ${res.n} readings.` : top.length > 1 ? `${top.length} scenarios fit about equally.` : 'One scenario fits best.';
+    const head = res.waiting ? 'Fitting the model with the TIPS.' : !res.ready ? 'Not enough readings yet.' : poor ? 'No model scenario gives all of these readings.' : res.healthy ? 'These readings are in the model’s normal range.' : res.few ? `A short list from ${res.n} readings.` : top.length > 1 ? `${top.length} scenarios fit about equally.` : 'One scenario fits best.';
     const have = Object.keys(res.readings), ruled = res.ready ? ruledOutText(res) : null;
     const kids = [
       h('p', { class: 'fr-q' }, head),
       caseBanner(res),
+      res.waiting ? h('p', { class: 'fr-small' }, WAITING_WORDS) : null,
+      res.facts?.tips ? h('p', { class: 'fr-fine' }, h('b', {}, 'With a TIPS. '), stentWords(res.facts)) : null,
       h('p', { class: 'fr-small' }, poor ? `The closest the model gets still misses ${bad.length ? nameList(bad) : 'several readings'} by more than the usual error. Check ${bad.length ? 'those readings' : 'the readings'} for a slip or a different zero level, or the cause may be one the model does not draw. These are the closest it gets, not scenarios that fit.` : res.healthy ? 'Every reading is within the model’s healthy range, so no lesion is needed. The model’s healthy patient is one set of readings; normal ranges in people are wider.' : res.few ? `With under ${FEW_READINGS} readings several lesions can fit, so this is what is possible, not a ranking. Each added reading narrows it.` : res.ready ? 'Each is a made-up patient built from your readings. The percentage is its relative fit, its share of the likelihood across the scenarios. Fewer lesions, each closer to healthy, rate higher. Opening one saves it under Patients as “Yours”.' : `The search needs ${RESULT_MIN} readings; ${res.n} entered.`),
       notes(res),
       // (the next reading goes straight under the head, where it teaches most)
       res.ready && nx ? h('div', { class: 'fr-next-note' }, h('span', { class: 'fr-pillnote' }, 'Next'), h('div', {}, h('p', {}, nx.lead), nx.rest.map((t) => h('p', { class: 'fr-fine' }, t)))) : null,
       have.length ? h('div', { class: 'fr-yr' }, h('p', { class: 'fr-sub' }, 'Your readings: tap one to change it'),
         h('div', { class: 'fr-chips' }, have.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'results') }, `${READINGS[k].short} ${chipText(k, res.readings[k])}`)))) : null,
-      dropped.length ? h('p', { class: 'fr-fine fr-dropped' }, 'Left out: ' + dropped.map((d) => `${READINGS[d.key].short} (${d.why})`).join('; ') + '.') : null,
+      dropped.length ? h('p', { class: 'fr-fine fr-dropped' }, 'Left out: ' + dropped.map((d) => `${ROWS[d.key].short} (${d.why})`).join('; ') + '.') : null,
       res.ready ? h('p', { class: 'fr-fine fr-key' }, h('b', {}, 'Chips: '), 'filled fits, outlined is close, struck through does not fit.') : null,
       poor ? h('p', { class: 'fr-sub' }, 'Closest the model gets') : null,
       res.ready ? h('div', { class: 'fr-list' }, top.map((f) => card(f, res, topRating))) : null,
@@ -441,7 +475,7 @@ export function createFromReadings(ctx) {
       res.ready && !poor && res.tieNotes?.length ? h('div', { class: 'fr-ties' }, res.tieNotes.map((t) => h('p', { class: 'fr-fine' }, h('b', {}, 'The model cannot tell these apart. '), t.text))) : null,
       res.ready && possible.length ? h('div', { class: 'fr-also' }, h('p', { class: 'fr-sub' }, 'Also possible'), possible.map((f) => card(f, res, topRating))) : null,
       ruled ? h('p', { class: 'fr-fine' }, ruled) : null,
-      res.ready ? h('p', { class: 'fr-fine fr-refine', 'aria-live': 'polite' }, refineText()) : null,
+      res.ready || res.waiting ? h('p', { class: 'fr-fine fr-refine', 'aria-live': 'polite' }, refineText()) : null,
       h('p', { class: 'fr-fine' }, h('b', {}, 'Model scenarios, not diagnoses.'), ' Saved on this device only.'),
       h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'review'; show(); } }, 'Your readings'),
         h('button', { type: 'button', class: 'ui-b ui-b-text ui-b-quiet', onclick: startOver }, 'Start over'))),

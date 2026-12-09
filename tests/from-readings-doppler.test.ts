@@ -1,0 +1,57 @@
+// From readings takes Doppler readings and a TIPS (9 Dec 2026, Mohammad: "what if I have splenic vein, TIPS information, TIPS velocities ... keep everything optional").
+// One new step, Doppler: the portal vein velocity (moved here from the fluid step), the splenic vein, the hepatic artery, then a TIPS question and its stent rows.
+// The stent rows are always on the step (dimmed until the answer is Yes), so the step never changes size. A TIPS and its diameter are facts the search is told, never
+// readings. Every one stays optional.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { STEPS, FACTS, NEEDS_TIPS, readingsOf } from '../src/ui/readings/copied/from-readings.copied.js';
+import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
+import { READINGS } from '../src/engine/hales/portal/inverse.js';
+
+const step = STEPS.find((s) => s.id === 'doppler')!;
+
+test('the Doppler step follows the fluid step and holds every Doppler reading once', () => {
+  assert.equal(STEPS.map((s) => s.id).join(), 'pressures,stiffness,size,fluid,doppler');
+  assert.ok(!STEPS.find((s) => s.id === 'fluid')!.keys.includes('pvVel'), 'the portal vein velocity moved out of the fluid step');
+  const all = STEPS.flatMap((s) => s.keys);
+  assert.equal(new Set(all).size, all.length, 'a row is on one step only');
+  for (const k of ['pvVel', 'svVel', 'haPsv', 'haEdv', 'tips', 'tipsd', 'tipsMid', 'tipsProx', 'tipsDist']) assert.ok(step.keys.includes(k), k);
+});
+
+test('the TIPS question comes before the stent rows, and the diameter before the velocities', () => {
+  const at = (k: string) => step.keys.indexOf(k);
+  assert.ok(at('tips') < at('tipsd') && at('tipsd') < at('tipsMid') && at('tipsMid') < at('tipsProx'));
+});
+
+test('a TIPS and its diameter are facts, with the stent slider\'s range; the stent points are readings', () => {
+  assert.equal(FACTS.tips.kind, 'grade');
+  assert.deepEqual(FACTS.tips.grades, ['No', 'Yes']);
+  assert.equal(FACTS.tipsd.unit, 'mm');
+  assert.ok(FACTS.tipsd.min === 6 && FACTS.tipsd.max === 12);
+  for (const k of ['tipsMid', 'tipsProx', 'tipsDist']) assert.equal((READINGS as Record<string, { needs?: string }>)[k].needs, 'tips');
+});
+
+test('the search is told the TIPS and its diameter, and a stent reading without a TIPS is left out and said', () => {
+  const remote = createInverseRemote(null);
+  const raw = readingsOf({ pvVel: '42', svVel: '22.5', tips: 1, tipsd: '12', tipsMid: '61' });
+  assert.deepEqual(raw, { pvVel: 42, svVel: 22.5, tips: 1, tipsd: 12, tipsMid: 61 });
+  const withTips = remote.peek(raw);
+  assert.ok(withTips.facts.tips && withTips.facts.d === 12);
+  assert.ok(withTips.waiting && withTips.families.length === 0, 'no stent patient is run yet: the screen says it is fitting, it never shows no-stent patients');
+  const without = remote.peek(readingsOf({ pvVel: '42', svVel: '22.5', tips: 0, tipsMid: '61' }));
+  assert.ok(!without.facts.tips && !('tipsMid' in without.readings) && without.dropped.some((d: { key: string }) => d.key === 'tipsMid'));
+  assert.ok(!without.waiting && without.ready, 'with no TIPS the shipped library answers at once');
+});
+
+test('every Doppler row is optional: one reading alone is accepted and nothing else is required', () => {
+  const remote = createInverseRemote(null);
+  const res = remote.peek(readingsOf({ svVel: '22' }));
+  assert.equal(res.n, 1);
+  assert.ok(!res.ready, 'one reading is not enough to search, as for every reading');
+  assert.equal(res.dropped.length, 0);
+});
+
+test('the stent rows are the ones a TIPS unlocks, and the diameter is one of them', () => {
+  assert.deepEqual([...NEEDS_TIPS].sort(), ['tipsMid', 'tipsProx', 'tipsDist', 'tipsd'].sort());
+  for (const k of NEEDS_TIPS) assert.ok(step.keys.includes(k));
+});
