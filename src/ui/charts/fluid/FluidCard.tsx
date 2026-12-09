@@ -6,7 +6,6 @@ import type { Forces } from './model.ts';
 import '../charts.css';
 
 import { clock } from '../../../clock/frame.ts';
-import { useToolRoomValue } from '../../talk/tool-room.ts';
 export interface FluidCardProps {
   /** the slide's fingerprint (what its tiles show): the card shows these numbers, not the beat-to-beat live ones */
   fp?: Record<string, unknown> | null;
@@ -28,13 +27,12 @@ export function FluidCard({ fp = null, frame = null, params = null, window: win 
   const live = useMemo(() => fluidInputs(fp, frame, params), [fp, frame, params]);
   // a live push is eased; a pinned one is the slide's own
   const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0) : live.forces;
-  const room = useToolRoomValue();
-  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare), room };
+  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare) };
   const nums = live.f ? [live.f.hep, live.f.spl, live.f.cap, live.f.back, live.f.net, F?.out, F?.pull, F?.pc, F?.pi, F?.sigma, F?.sin, F?.cv] : [];
   const key = nums.map((v) => (v == null ? '' : (+v).toFixed(3))).join(',');
   return (
     <div className="pz-fluid" data-kind="fluid">
-      <Chart tag="chart:fluid" deps={[key, win, wantForces, o.caveat, o.room]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
+      <Chart tag="chart:fluid" deps={[key, win, wantForces, o.caveat]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
     </div>
   );
 }

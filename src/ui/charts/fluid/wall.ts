@@ -64,7 +64,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   });
 
   // ── the net filtration, one line, centred: "Net filtration 5.8 mmHg out" ──
-  const nBase = y0 + 55 * u, sm = 13 * u, big = 17 * u;
+  const nBase = y0 + 52 * u, sm = 13 * u, big = 17 * u;
   const netWord = S ? f1(Math.abs(S.net)) : NOT_SHOWN, dirWord = S && S.net < 0 ? ' mmHg in' : ' mmHg out';
   const w1 = measure('Net filtration', sm, 500) + 0.3 * sm, w2 = measure(netWord, big, 600), w3 = measure(dirWord, sm, 500), nx = W / 2 - (w1 + w2 + w3) / 2;
   text(nx, nBase, 'Net filtration', sm, 500, K.text3);
@@ -72,7 +72,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   text(nx + w1 + w2, nBase, dirWord, sm, 500, K.text3);
 
   // ── the lumen's two ends ──
-  const eBase = y0 + 85 * u, es = 12 * u;
+  const eBase = y0 + 80 * u, es = 12 * u;
   const end = (xe: number, name: string, v: number | null | undefined, anchor: 'start' | 'end') => {
     const val = v == null ? NOT_SHOWN : f1(v), wn = measure(name, es, 500) + 0.28 * es, wv = measure(val, es, 600);
     const x0 = anchor === 'start' ? xe : xe - wn - wv;
@@ -83,7 +83,7 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
   end(W, 'Central vein', F?.cv, 'end');
 
   // ── the sinusoid ──
-  const vy = y0 + 93 * u, vh = 50 * u, wall = vy + vh, disseH = 12 * u, hepH = 28 * u;
+  const vy = y0 + 87 * u, vh = 46 * u, wall = vy + vh, disseH = 11 * u, hepH = 26 * u;
   const shut = F ? Math.min(1, Math.max(0, (F.sigma - 0.1) / 0.5)) : 0;
   out.push({ k: 'rect', x: 0, y: wall, w: W, h: disseH, fill: a(K.disse, 0.14) });
   out.push({ k: 'rect', x: 0, y: wall + disseH, w: W, h: hepH, fill: a(K.hep, 0.2) });
@@ -131,13 +131,13 @@ export function wallBlock(out: Shape[], F: Forces | null, c: ChartCtx, W: number
     forces.forEach(([dir, col, m, sub, v], j) => {
       const ax = xsA[j]!;
       arrow(ax, dir, col);
-      sym(ax + 10 * u, vy + 19 * u, m, sub, col);
-      text(ax + 10 * u, vy + 37 * u, v == null ? NOT_SHOWN : f1(v), 13 * u, 600, K.text, 'start', { halo: true });
+      sym(ax + 10 * u, vy + 18 * u, m, sub, col);
+      text(ax + 10 * u, vy + 35 * u, v == null ? NOT_SHOWN : f1(v), 13 * u, 600, K.text, 'start', { halo: true });
     });
     arrow(xsA[4]!, S!.net < 0 ? -1 : 1, K.net, { w: 3.4, hw: 7.5, hl: 10 });
   }
   // σ and Net, named in the plate
-  const lb = wall + 37 * u, ls = 13 * u;
+  const lb = wall + 33 * u, ls = 13 * u;
   const netS = `Net ${S ? f1(Math.abs(S.net)) : NOT_SHOWN}`;
   text(Math.min(xsA[4]!, W - measure(netS, ls, 600) / 2 - 2), lb, netS, ls, 600, K.net, 'middle', { halo: true });
   const sw0 = measure('σ ', 12 * u, 500);
