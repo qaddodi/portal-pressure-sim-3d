@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { parseLine, gluePieces } from '../text/line.ts';
-import { valueText, meanPart } from '../text/tokens.ts';
+import { valueText, meanPart, VALUE_PENDING } from '../text/tokens.ts';
 import { Roll } from './Roll.tsx';
 import { reserveOf, altsOf } from './roll-reserve.ts';
 import { nb } from '../text/glue.ts';
@@ -17,7 +17,7 @@ const style = (tone: string | null) => (tone ? { ['--tone' as string]: toneVar(t
 
 /** A slide's line, typeset: live readings roll, cut-offs and bold words are bold, figure terms are tagged for the scene.
  *  `pill`: the value a line without a braced one sets in a quiet pill (card-fields.ts autoPill). */
-export function Line({ text, read, slide, fp, pill, still = false, seen, minus, raises }: { text: string; read: (k: string, at?: string) => number | null | undefined; /** the slide's own terms, key and bold words (2D rich): what to set in a pill or in bold */ slide?: RichSlide; /** the slide's readings, for the colour of a value's pill */ fp?: Fp; pill?: string | null; /** no control can bring a very different reading: a reading reserves only its own width (roll-reserve.ts), so no gap stands after it */ still?: boolean; /** the texts a reading takes on this slide (a time-lapse's ends and its chart's days): its box is as wide as the widest */ seen?: (key: string, whole: boolean) => readonly string[] | undefined; /** a reading that can go below zero holds a minus slot (false unless a slider or a strain can take it there) */ minus?: boolean; /** the slide's only control is a slider that can only raise a reading (roll-reserve.ts RAISING): no minus slot */ raises?: boolean }): ReactNode {
+export function Line({ text, read, slide, fp, pill, still = false, seen, minus, raises, eases = false }: { text: string; read: (k: string, at?: string) => number | null | undefined; /** the slide's own terms, key and bold words (2D rich): what to set in a pill or in bold */ slide?: RichSlide; /** the slide's readings, for the colour of a value's pill */ fp?: Fp; pill?: string | null; /** no control can bring a very different reading: a reading reserves only its own width (roll-reserve.ts), so no gap stands after it */ still?: boolean; /** the texts a reading takes on this slide (a time-lapse's ends and its chart's days): its box is as wide as the widest */ seen?: (key: string, whole: boolean) => readonly string[] | undefined; /** a reading that can go below zero holds a minus slot (false unless a slider or a strain can take it there) */ minus?: boolean; /** the slide's only control is a slider that can only raise a reading (roll-reserve.ts RAISING): no minus slot */ raises?: boolean; /** the slide's only controls are compare buttons that move the readings of one shared line: a reading's box eases to its own width as it rolls, so no gap stands after a short value (roll-reserve.ts readingsEase) */ eases?: boolean }): ReactNode {
   // (2D rich: the line is glued first, so a number keeps its unit and a name its dash on one line)
   // (the look on screen: a lens the words name wears the figure key's colour for it in this look, lens-tone.ts)
   const look = useLookId();
@@ -58,9 +58,13 @@ export function Line({ text, read, slide, fp, pill, still = false, seen, minus, 
         const why = { [HV_VALID_KEY]: read(HV_VALID_KEY, p.at), tipsFlow: read('tipsFlow', p.at), dipsFlow: read('dipsFlow', p.at) };
         const nm = readingGone(p.key, why);
         const text = v == null ? '…' : valueText(p.key, { [p.key]: v, ...(nm ? why : null), sbp: read('sbp', p.at), dbp: read('dbp', p.at) }, p.decimals === 0, 'prose', !!p.mean);
+        // (a reading shown eases its box to its own width; one not yet in keeps its typical width, so its arrival does not re-wrap the line)
+        const eased = eases && !p.at && text !== VALUE_PENDING;
         const { tone, rate } = v == null || nm ? { tone: null, rate: null } : pillTone(p.key, p.at ? { ...fp, [p.key]: fp?.[`${p.key}@${p.at}`], mapFrom: undefined } : fp);
         // (its stop is set inside the reading's own box, right after the digits: the reserve is wider than a short value, and that spare width must fall after the stop, not before it)
-        return stopped(<span className="pz-nw"><span className={`pz-val dk-num${tone ? ' tone' : ''}`} data-rate={rate ?? undefined} data-k={p.key} style={style(tone)}><Roll text={text} at={p.key} reserve={reserveOf(text, p.key, p.decimals === 0, stillHere, { seen: seenHere, minus, raises })} alts={altsOf(text, stillHere, { seen: seenHere })} fit after={stop} /></span></span>, '', i, open, before);
+        return stopped(<span className="pz-nw"><span className={`pz-val dk-num${tone ? ' tone' : ''}`} data-rate={rate ?? undefined} data-k={p.key} style={style(tone)}><Roll text={text} at={p.key}
+          reserve={eased ? undefined : reserveOf(text, p.key, p.decimals === 0, stillHere, { seen: seenHere, minus, raises })}
+          alts={eased ? undefined : altsOf(text, stillHere, { seen: seenHere })} fit after={stop} /></span></span>, '', i, open, before);
       }
     }
   });

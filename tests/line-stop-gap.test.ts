@@ -40,8 +40,8 @@ test('a card carries one tag: the deck tab steps aside where a level tab shows',
 // padded digit, because the slide has a stent-width slider) although nothing on this slide can move it. A fixed reading holds only its own width, wherever it stands in a deck.
 test('a reading taken at another slide holds only its own width, never the slider\'s reserve', () => {
   assert.match(line, /const stillHere = still \|\| !!p\.at;/);
-  assert.match(line, /seenAll = p\.at \? undefined : [\s\S]*reserve=\{reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere/);
-  assert.match(line, /alts=\{altsOf\(text, stillHere, \{ seen: seenHere/);
+  assert.match(line, /seenAll = p\.at \? undefined : [\s\S]*reserve=\{eased \? undefined : reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere/);
+  assert.match(line, /alts=\{eased \? undefined : altsOf\(text, stillHere, \{ seen: seenHere/);
   assert.equal(reserveOf('17.1 mmHg', 'ppg', false, true), '17.1 mmHg', 'still: the reading\'s own text');
   assert.ok(reserveOf('17.1 mmHg', 'ppg', false, false).length > '17.1 mmHg'.length, 'a live reading under a slider keeps its minus slot');
   const s = parseLine('the PPG falls from {ppg@parallel} without a stent to {ppg}.').filter((x) => x.t === 'value');

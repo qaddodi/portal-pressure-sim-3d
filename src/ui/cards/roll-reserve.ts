@@ -87,3 +87,11 @@ export function seenAcross(key: string, fps: readonly Readonly<Record<string, nu
  *  "7.0 mmHg   , from" held the room of a 12.1 that only another button's paragraph shows.
  *  tests/roll-reserve.test.ts. */
 export const readingsApart = (own: { variants: number; lapse: boolean; strain: boolean; slider: boolean }): boolean => own.variants > 1 && !own.lapse && !own.strain && !own.slider;
+
+/** Whether a shared line's readings ease to their own width: the box takes the shown value's width as it rolls, the words beside it gliding,
+ *  instead of holding room for the widest another button gives. The slide's only controls are compare buttons that move the model (`moves`), the line is one paragraph
+ *  for every button (no `variants`), and nothing else takes a reading far (no time-lapse, strain or slider). A narrower box can only shorten a line, never lengthen it,
+ *  so the card's locked height holds. Meso-Rex 8, capture 9369d93e: "92%   of normal" held the room of 125%. tests/roll-reserve.test.ts. */
+export const readingsEase = (
+  own: { variants: number; moves: boolean; lapse: boolean; strain: boolean; slider: boolean },
+): boolean => own.variants <= 1 && own.moves && !own.lapse && !own.strain && !own.slider;

@@ -43,7 +43,7 @@ test('the blood pressure and the platelets keep three digits', () => {
 test('Roll sizes its box to the reserve and the line gives it', () => {
   assert.match(readFileSync('src/ui/cards/Roll.tsx', 'utf8'), /\{reserve \?\? latest\.cur\}/);
   // (seenHere: the slider's reserve, none for a reading taken at another slide (p.at), each value's mean part for a mean token: Line.tsx)
-  assert.match(readFileSync('src/ui/cards/Line.tsx', 'utf8'), /seenAll = p\.at \? undefined : seen\?\.\(p\.key, p\.decimals === 0\), seenHere = [\s\S]*<Roll text=\{text\}(?: at=\{p\.key\})? reserve=\{reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere, minus, raises \}\)\} alts=\{altsOf\(text, stillHere, \{ seen: seenHere \}\)\} fit after=\{stop\} \/>/);
+  assert.match(readFileSync('src/ui/cards/Line.tsx', 'utf8'), /seenAll = p\.at \? undefined : seen\?\.\(p\.key, p\.decimals === 0\), seenHere = [\s\S]*<Roll text=\{text\}(?: at=\{p\.key\})?\s*reserve=\{eased \? undefined : reserveOf\(text, p\.key, p\.decimals === 0, stillHere, \{ seen: seenHere, minus, raises \}\)\}\s*alts=\{eased \? undefined : altsOf\(text, stillHere, \{ seen: seenHere \}\)\} fit after=\{stop\} \/>/);
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-num \{[^}]*font-variant-numeric: tabular-nums/);
 });
 
@@ -103,8 +103,19 @@ test('platelets and blood pressure in a time-lapse hold their own two ends, not 
 test('readings hold only their own width where every button has its own paragraph (Meso-Rex 10, capture 94f3447 S14), and the widest where one paragraph or a slider can take them far', async () => {
   const { readingsApart } = await import('../src/ui/cards/roll-reserve.ts');
   assert.equal(readingsApart({ variants: 3, lapse: false, strain: false, slider: false }), true);
-  assert.equal(readingsApart({ variants: 1, lapse: false, strain: false, slider: false }), false, 'one paragraph rolls between the buttons: it keeps the widest');
+  assert.equal(readingsApart({ variants: 1, lapse: false, strain: false, slider: false }), false, 'one paragraph is not apart (its readings ease their boxes instead, readingsEase)');
   assert.equal(readingsApart({ variants: 3, lapse: true, strain: false, slider: false }), false);
   assert.equal(readingsApart({ variants: 3, lapse: false, strain: true, slider: false }), false);
   assert.equal(readingsApart({ variants: 3, lapse: false, strain: false, slider: true }), false);
+});
+
+test('a shared line whose only controls are compare buttons eases its readings to their own width: no gap after "92%" that has held room for "125%" (Meso-Rex 8, capture 9369d93e)', async () => {
+  const { readingsEase } = await import('../src/ui/cards/roll-reserve.ts');
+  const own = { variants: 1, moves: true, lapse: false, strain: false, slider: false };
+  assert.equal(readingsEase(own), true);
+  assert.equal(readingsEase({ ...own, moves: false }), false, 'no button moves the readings: they are still, as before');
+  assert.equal(readingsEase({ ...own, variants: 3 }), false, 'every button has its own paragraph: apart, as before');
+  assert.equal(readingsEase({ ...own, slider: true }), false);
+  assert.equal(readingsEase({ ...own, strain: true }), false);
+  assert.equal(readingsEase({ ...own, lapse: true }), false);
 });
