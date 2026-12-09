@@ -191,10 +191,10 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
   // The charts' room: every chart is drawn as much shorter as the lowest one runs past its cell or the card (cell-fit.ts fitLadderRoom), again when the card, the grid or a holder changes size.
   useLayoutEffect(() => {
     const el = grid.current;
-    if (!el || !forms.cell) return;
+    if (!el || (!forms.cell && !forms.strip)) return;
     fitLadderRoom(el);
     return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el); });
-  }, [forms.cell, !!data, rows.length]);
+  }, [forms.cell, forms.strip, !!data, rows.length]);
   useLayoutEffect(() => { if (!pending) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [pending]);
   return (
     <div ref={grid} className="pz-grid" data-pending-tool={pending ? '' : undefined}>

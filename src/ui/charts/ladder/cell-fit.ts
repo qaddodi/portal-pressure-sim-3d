@@ -41,7 +41,7 @@ export function ladderCut(excess: number, sk: number, ccH: number): number {
  *  Reads at no cut, then writes: one pass, no net change in the layout it leaves. Returns the cut (px) written, null where no chart is drawn (a phone's strip). */
 export function fitLadderRoom(grid: HTMLElement): number | null {
   const ccs = [...grid.querySelectorAll<HTMLElement>(':scope > .pz-cell > .pz-cc')].filter((c) => readMetric(c, 'offsetHeight') > 0);
-  if (!ccs.length) return null;
+  if (!ccs.length) return fitStripGap(grid);
   if (grid.style.getPropertyValue('--lad-cut')) grid.style.removeProperty('--lad-cut');
   const g = readRect(grid), z = readMetric(grid, 'offsetHeight') > 0 && g.height > 0 ? g.height / readMetric(grid, 'offsetHeight') : 1;
   const panel = grid.closest<HTMLElement>('.pz-panel');
@@ -59,5 +59,34 @@ export function fitLadderRoom(grid: HTMLElement): number | null {
   }
   const cut = ladderCut(excess, sk, ccH || readMetric(ccs[0], 'offsetHeight'));
   if (cut > 0) grid.style.setProperty('--lad-cut', `${cut.toFixed(2)}px`);
+  return cut;
+}
+
+/** The least the gap between a phone's six case strips may be (px): the grid's own clamp floor (app-04-presenter.css `.pz-grid`). */
+export const STRIP_GAP_MIN = 10;
+/** How much each gap between the strips gives back (px) so the last strip stands inside the card: `excess` is how far the lowest strip runs past the
+ *  card's room, `gaps` the number of gaps, `gapNow` the
+ *  gap as it stands. Never under STRIP_GAP_MIN. Pure.
+ *  Root of "Lowering portal pressure 13 on a 440 x 836 phone: the six ladders cut 19 px at the bottom" (layout-check 9 Dec, the one run he allowed):
+ *  the phone's strips were laid for 844 px and only the
+ *  wide form's charts took their room back (fitLadderRoom); the strips' gaps (2 pzh, 16.7 px at 836) stayed, and the card's zoom stops at the 12 px floor. */
+export function stripGapCut(excess: number, gaps: number, gapNow: number): number {
+  if (!(excess > 0.5) || !(gaps > 0) || !(gapNow > STRIP_GAP_MIN)) return 0;
+  return Math.min(excess / gaps, gapNow - STRIP_GAP_MIN);
+}
+/** The phone's strips: every gap between them is `--lad-gap-cut` shorter by how far the last strip runs past the card (read at no cut, then written; null where the grid is not a phone's strips). */
+export function fitStripGap(grid: HTMLElement): number | null {
+  const cells = [...grid.querySelectorAll<HTMLElement>(':scope > .pz-cell')].filter((c) => readMetric(c, 'offsetHeight') > 0);
+  // (one column: the sideways phone's two have no row gap to give)
+  if (cells.length < 2 || !grid.closest('.pz.stack') || !grid.querySelector(':scope > .pz-cell > .pz-pstrip')) return null;
+  if (grid.style.getPropertyValue('--lad-gap-cut')) grid.style.removeProperty('--lad-gap-cut');
+  const g = readRect(grid), z = readMetric(grid, 'offsetHeight') > 0 && g.height > 0 ? g.height / readMetric(grid, 'offsetHeight') : 1;
+  const panel = grid.closest<HTMLElement>('.pz-panel');
+  const pr = panel ? readRect(panel) : undefined;
+  const pbot = panel && pr ? pr.bottom - (parseFloat(readStyle(panel).paddingBottom) || 0) * z : Infinity;
+  const excess = (readRect(cells[cells.length - 1]!).bottom - pbot) / z;
+  const gapNow = parseFloat(readStyle(grid).rowGap) || 0;
+  const cut = stripGapCut(excess, grid.children.length - 1, gapNow);
+  if (cut > 0) grid.style.setProperty('--lad-gap-cut', `${cut.toFixed(2)}px`);
   return cut;
 }
