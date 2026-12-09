@@ -4,6 +4,8 @@
 //     third of the way up the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards". Drawn after the
 //     liver's fill and before its line, so the edge stays one crisp line over it;
 //   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
+//   every fine drop, once whole, seeps straight down six of its radii with the same trail and fades to nothing as it goes (his words 8 Dec 2026: "Maybe all droplets on the
+//     liver surface edge should seep down even smaller ones then disappear that way"), instead of fading in place;
 //   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail, a soft streak with no hard edge anywhere: it
 //     fades in from nothing where the drop hung, fades out into the drop, and fades across its width to nothing at its sides (his words 9 Dec 2026: "the lines of the seeping
 //     also need to like start faded maybe and finish faded?", "even the sides of the line should be faded? or blurred?", "shouldn't be so well demarcated").
@@ -19,8 +21,8 @@ import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
-import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk, dewLife, dewMotion, dewRandom,
-  dewSize, dewToneOf, dewToneUniforms, glslNum, runLife, setDewTones } from './dew.ts';
+import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
+  dewSize, dewToneOf, dewToneUniforms, glslNum, runLife, setDewTones, trailLife } from './dew.ts';
 
 type P2 = [number, number];
 
@@ -202,6 +204,15 @@ export function glowAt(dPx: number, hPx: number): number {
   if (up <= 0) return 0;
   return GLOW.alpha * (phi((dPx + GLOW.width / 2) / GLOW.blur) - phi((dPx - GLOW.width / 2) / GLOW.blur)) * up;
 }
+/** A drop's wet trail at the cycle's `turn` (the JS twin of TRAIL_VS's life): how much of its path is drawn (0..1), the path's length (the liver's units) and its opacity. A
+ *  runner's path is its run; a fine drop's is its seep, DRIP_R of its radii straight down, drawn to the drop and fading with it. Under Reduce Motion there is none. */
+export function trailNow(b: LiverBead, turn: number, amount: number, still: number): { len: number; L: number; a: number } {
+  const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const vis = sm(b.th, b.th + 0.2, amount), u = (((turn + b.phase) % 1) + 1) % 1;
+  if (b.run > 0) { const t = trailLife(u); return { len: t[0], L: b.run, a: t[1] * vis * (1 - still) }; }
+  const l = dripLife(u);
+  return { len: l[2], L: DRIP_R * b.r, a: TRAIL.a * l[3] * vis * (1 - still) };
+}
 /** The dew's vertex program in TypeScript: a bead's or a runner's centre (from its `anchor`, the drop's centre at rest), its half-size (the liver's units, x and y) and its opacity, at
  *  the cycle's `turn`, the overflow's `amount` and the Reduce Motion share `still`. */
 export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, still: number): { c: P2; size: P2; a: number } {
@@ -209,9 +220,9 @@ export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, 
   const vis = sm(b.th, b.th + 0.2, amount), u = (((turn + b.phase) % 1) + 1) % 1;
   let sx: number, sy: number, down = 0, a: number;
   if (b.run > 0) { const rl = runLife(u, b.sag); sx = rl[0]; sy = rl[1]; down = rl[2]; a = rl[3] * (1 - still); }
-  else { const l = dewLife(u), k = l[0] + (1 - l[0]) * still; sx = sy = k; a = l[1] + (1 - l[1]) * still; }
+  else { const l = dripLife(u); sx = l[0] + (1 - l[0]) * still; sy = l[1] + (1 - l[1]) * still; down = l[2] * (1 - still); a = l[3] + (1 - l[3]) * still; }
   sx *= Math.max(vis, 0.001); sy *= Math.max(vis, 0.001);
-  const cy = anchor[1] + (b.run > 0 ? b.r * (1 - sy) - down * b.run : 0);
+  const cy = anchor[1] + (b.run > 0 ? b.r * (1 - sy) - down * b.run : -down * DRIP_R * b.r);
   return { c: [anchor[0], cy], size: [1.35 * b.r * sx, 1.35 * b.r * sy], a: a * vis };
 }
 
@@ -243,15 +254,16 @@ void main() {
     vec4 rl = runLife(u, aR.y);
     size = rl.xy; down = rl.z; a = rl.w * (1.0 - uStill);
   } else {
-    vec2 life = mix(dewLife(u), vec2(1.0), uStill);
-    size = vec2(life.x); a = life.y;
+    // (a fine drop grows at its place, holds, then seeps down fading; under Reduce Motion it holds whole at its place)
+    vec4 dl = mix(dripLife(u), vec4(1.0, 1.0, 0.0, 1.0), uStill);
+    size = dl.xy; down = dl.z; a = dl.w;
   }
   size *= max(vis, 0.001);
   vA = a * vis * uOn;
   vW = aB.y;
   vQ = aQ * 1.35;
   vec2 c = aC.xy;
-  if (aR.x > 0.0) c.y += aB.x * (1.0 - size.y) - down * aR.x;
+  c.y += aR.x > 0.0 ? aB.x * (1.0 - size.y) - down * aR.x : -down * ${glslNum(DRIP_R)} * aB.x;
   vec2 p = c + aQ * 1.35 * aB.x * size;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, aC.z, 1.0);
 }`;
@@ -270,7 +282,8 @@ void main() {
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;
-// The wet trail: a quadratic from just under the drop's centre at rest, bowing right, to 0.2 of its radius right at the run's end (the mock's path); a soft streak (dew.ts TRAIL).
+// The wet trail: for a runner a quadratic from just under the drop's centre at rest, bowing right, to 0.2 of its radius right at the run's end (the mock's path); for a fine
+// drop (aD 1) straight down from its centre at rest along its seep, drawn to the drop and fading with it. A soft streak (dew.ts TRAIL).
 const TRAIL_VS = /* glsl */ `
 uniform float uT;
 uniform float uStill;
@@ -280,6 +293,7 @@ uniform float uPx;
 attribute vec3 aC;
 attribute vec2 aV;
 attribute vec4 aB;
+attribute float aD;
 varying float vV;
 varying float vX;
 varying float vHalf;
@@ -288,10 +302,11 @@ varying float vLen;
 varying float vOut;
 ${DEW_LIFE_GLSL}
 void main() {
-  float r = aB.x, L = aB.z, v = aV.x;
-  vec2 s0 = aC.xy + vec2(0.0, -0.2 * r), s1 = s0 + vec2(0.6 * r, -0.5 * L), s2 = s0 + vec2(0.2 * r, -L);
+  float r = aB.x, L = aB.z, v = aV.x, bow = 1.0 - aD, u = fract(uT + aB.y);
+  vec2 s0 = aC.xy + vec2(0.0, -0.2 * r * bow), s1 = s0 + vec2(0.6 * r * bow, -0.5 * L), s2 = s0 + vec2(0.2 * r * bow, -L);
   vec2 p = mix(mix(s0, s1, v), mix(s1, s2, v), v), t = normalize(2.0 * (1.0 - v) * (s1 - s0) + 2.0 * v * (s2 - s1));
-  vec2 trail = trailLife(fract(uT + aB.y));
+  vec4 dl = dripLife(u);
+  vec2 trail = aD > 0.5 ? vec2(dl.z, ${glslNum(TRAIL.a)} * dl.w) : trailLife(u);
   vHalf = ${glslNum(TRAIL.half)} * r;
   vX = aV.y * (vHalf + 2.0 * uPx);
   vV = v;
@@ -368,6 +383,8 @@ export class LiverWeep {
   beads: readonly LiverBead[] = [];
   private dew: Mesh | null = null;
   private trail: Mesh | null = null;
+  /** each drop's trail strip in the trail mesh: its first vertex and how many */
+  private trailFrom: [number, number][] = [];
   private glow: Mesh | null = null;
   private pos: BufferAttribute | null = null;
   private edge: number[] = [];
@@ -434,15 +451,19 @@ export class LiverWeep {
     g.setIndex(I);
     this.dew = new Mesh(g, new ShaderMaterial({ name: 'liver dew', vertexShader: DEW_VS, fragmentShader: DEW_FS, uniforms: this.uDew, ...WEEP_FLAGS }));
     this.dew.name = 'liver-weep/dew'; this.dew.frustumCulled = false; this.dew.renderOrder = ORDER.liverWeep;
-    // the runners' trails: a strip of 16 steps each
-    const runs = this.beads.filter((b) => b.run > 0), S = 16, tc: number[] = [], tv: number[] = [], tb: number[] = [], ti: number[] = [];
-    runs.forEach((b, j) => {
-      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(0, 0, 0); tv.push(k / S, side); tb.push(b.r, b.phase, b.run, b.th); }
-      for (let k = 0; k < S; k++) { const a = j * (S + 1) * 2 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    // the trails: a strip for every drop, 16 steps along a runner's bowed run, 8 down a fine drop's straight seep
+    const tc: number[] = [], tv: number[] = [], tb: number[] = [], td: number[] = [], ti: number[] = [];
+    this.trailFrom = [];
+    this.beads.forEach((b) => {
+      const S = b.run > 0 ? 16 : 8, a0 = tc.length / 3;
+      this.trailFrom.push([a0, (S + 1) * 2]);
+      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(0, 0, 0); tv.push(k / S, side); tb.push(b.r, b.phase, b.run > 0 ? b.run : DRIP_R * b.r, b.th); td.push(b.run > 0 ? 0 : 1); }
+      for (let k = 0; k < S; k++) { const a = a0 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     });
     const tg = new BufferGeometry();
     tg.setAttribute('position', new Float32BufferAttribute(new Float32Array(tc.length), 3));
     tg.setAttribute('aC', new Float32BufferAttribute(tc, 3)); tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setAttribute('aB', new Float32BufferAttribute(tb, 4));
+    tg.setAttribute('aD', new Float32BufferAttribute(td, 1));
     tg.setIndex(ti);
     this.trail = new Mesh(tg, new ShaderMaterial({ name: 'liver dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, uniforms: this.uTrail, ...WEEP_FLAGS }));
     this.trail.name = 'liver-weep/trail'; this.trail.frustumCulled = false; this.trail.renderOrder = ORDER.liverWeepTrail;
@@ -469,13 +490,13 @@ export class LiverWeep {
     if (!pos || !dew || !trail || !glow) return;
     const e = this.now = edgeNow(pos.array as ArrayLike<number>, this.edge, this.now ?? undefined), px = LIVER_DEW_PX;
     const C = dew.geometry.getAttribute('aC') as BufferAttribute, T = trail.geometry.getAttribute('aC') as BufferAttribute;
-    let j = 0;
     this.beads.forEach((b, i) => {
       const { p, z, n } = along(e, b.at, this.out);
-      // (a runner's anchor is the top of its drop: the mock's 1 px left and 2.5 px in; a bead lies its depth inside the edge)
+      // (a runner's anchor is the top of its drop: the mock's 1 px left and 2.5 px in; a bead lies its depth inside the edge; a trail sets off from its drop's centre at rest)
       const x = b.run > 0 ? p[0] - px : p[0] - n[0] * b.depth, y = b.run > 0 ? p[1] + 2.5 * px + b.r : p[1] - n[1] * b.depth, zz = z + 2 * b.r;
       for (let k = 0; k < 4; k++) C.setXYZ(i * 4 + k, x, b.run > 0 ? y - b.r : y, zz);
-      if (b.run > 0) { for (let k = 0; k < 34; k++) T.setXYZ(j * 34 + k, x, y - b.r, zz - 0.001); j++; }
+      const [a0, m] = this.trailFrom[i]!;
+      for (let k = 0; k < m; k++) T.setXYZ(a0 + k, x, b.run > 0 ? y - b.r : y, zz - 0.001);
     });
     C.needsUpdate = true; T.needsUpdate = true;
     // the glow's points: the edge at equal steps of its length

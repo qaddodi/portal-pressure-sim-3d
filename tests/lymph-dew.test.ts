@@ -29,14 +29,14 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_BEAD_GLSL, DEW_BODY, DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, dewBead, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
+import { DEW_BEAD_GLSL, DEW_BODY, DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, dewBead, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, glowAt, liverDew, meshOutline, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
 
@@ -62,13 +62,40 @@ test('the amount follows the liver\'s own overflow: none without it, all of it a
   for (let o = 0; o <= WEEP_FULL; o += WEEP_FULL / 50) { const a = weepAmount(o); assert.ok(a >= last - 1e-12, 'rises'); last = a; }
 });
 
-test('a bead nucleates small, grows, holds whole most of its turn, fades to nothing and is gone a little while', () => {
-  assert.deepEqual(dewLife(0), [0, 0]);
-  assert.ok(Math.abs(dewLife(0.04)[0] - 0.3) < 1e-9, 'nucleates at 0.3 of its size (the mock\'s scale(.3))');
-  let whole = 0, gone = 0;
-  for (let u = 0; u < 1; u += 0.001) { const [s, a] = dewLife(u); if (s === 1 && a === 1) whole++; if (a === 0) gone++; assert.ok(s >= 0 && s <= 1 && a >= 0 && a <= 1); }
-  assert.ok(whole > 550 && whole < 650, `whole ${whole / 10}% of the turn`);
+// (his "Maybe all droplets on the liver surface edge should seep down even smaller ones then disappear that way", 8 Dec 2026)
+test('a fine liver drop nucleates small, grows, holds whole at its place, then seeps down with its trail and fades to nothing as it goes; still under Reduce Motion', () => {
+  assert.deepEqual(dripLife(0), [0, 0, 0, 0]);
+  assert.ok(Math.abs(dripLife(0.04)[0] - 0.3) < 1e-9, 'nucleates at 0.3 of its size (the mock\'s scale(.3))');
+  let whole = 0, gone = 0, lastDown = 0;
+  for (let u = 0; u < 1; u += 0.001) {
+    const [sx, sy, down, a] = dripLife(u);
+    if (sx === 1 && sy === 1 && a === 1 && down === 0) whole++;
+    if (a === 0) gone++;
+    assert.ok(a >= 0 && a <= 1 && down >= 0 && down <= 1 && sx <= 1 && sy <= 1.12 + 1e-9);
+    if (u >= 0.6 && u < 0.93) { assert.ok(down >= lastDown - 1e-12, 'it never seeps back up'); lastDown = down; }
+  }
+  assert.ok(whole > 330 && whole < 380, `whole and still at its place ${whole / 10}% of the turn`);
   assert.ok(gone > 40 && gone < 100, `gone ${gone / 10}% of the turn`);
+  assert.ok(dripLife(0.929)[3] < 0.002 && dripLife(0.929)[2] > 0.95, 'faded to nothing at the end of its seep');
+  // every fine drop: straight down from its place, DRIP_R of its radii, its trail from its place to it, fading with it
+  const weep = new LiverWeep();
+  weep.bind(geo);
+  const at = weep.anchors(), fine = weep.beads.map((b, i) => [b, at[i]!] as const).filter(([b]) => b.run === 0);
+  assert.ok(fine.length >= 30, `${fine.length} fine drops`);
+  for (const [b, anchor] of fine) {
+    const mid = beadNow(b, anchor, 0.5 - b.phase, 1, 0);
+    assert.deepEqual(mid.c, anchor, 'whole at its place mid turn');
+    for (let u = 0.6; u < 0.93; u += 0.01) {
+      const now = beadNow(b, anchor, u - b.phase, 1, 0), t = trailNow(b, u - b.phase, 1, 0), k = dripLife(u);
+      assert.ok(Math.abs(now.c[0] - anchor[0]) < 1e-12 && Math.abs(anchor[1] - now.c[1] - k[2] * DRIP_R * b.r) < 1e-12, 'straight down');
+      assert.ok(Math.abs(t.len - k[2]) < 1e-12 && Math.abs(t.L - DRIP_R * b.r) < 1e-12, 'its trail runs from its place to it');
+      assert.ok(Math.abs(t.a - TRAIL.a * now.a) < 1e-9, 'and fades with it');
+    }
+    for (const u of [0, 0.3, 0.7, 0.9]) {
+      const still = beadNow(b, anchor, u, 1, 1);
+      assert.deepEqual([still.c, still.a, trailNow(b, u, 1, 1).a], [anchor, 1, 0], 'Reduce Motion: whole and still at its place, no trail');
+    }
+  }
 });
 
 test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along each edge lymphatic, twice v5\'s, at the mock\'s sizes, none touching, none on the tract\'s other vessels', () => {

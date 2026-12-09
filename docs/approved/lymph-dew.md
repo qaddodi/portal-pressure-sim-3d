@@ -96,11 +96,19 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   opacity 0.8 and every place are unchanged. One bead, so the lobule's drops and the liver's runners are translucent too.
 - Not picked: 1 Light (body 70%), 3 Strong (body 30%, lit disc 80%: it turns grey, near the rejected bubbles).
 
+## His words, 8 Dec 2026, 9:40 PM ET (built as he asked, no mock)
+- "Maybe all droplets on the liver surface edge should seep down even smaller ones then disappear that way".
+- Built (disease/dew.ts dripLife, DRIP_R; weep.ts): every fine drop on the liver, the smallest too, grows at its place as before (about 3 s),
+  holds whole there (about 5 s), then seeps straight down six of its radii (about 4.6 s), slow at first and quicker as it goes, a little long
+  while it moves (up to 1.12 tall, 0.94 wide), fading to nothing over the seep (whole for its first 1.4 s); then it is gone about 1 s. It leaves
+  the runners' soft trail from its place to wherever it is, at 0.34 while it is whole, fading with it. Under Reduce Motion it holds whole at its
+  place and leaves no trail. Places, sizes, colours, the Medium translucency and the runners are unchanged. Drops near the edge seep over it.
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.
-- Each bead runs its own 14 s turn (grows in about 3 s, holds about 8.5 s, fades in about 1 s, gone about 1 s), staggered, instead of the video's
-  loop where all the dew comes and goes together. So some dew is always on screen while the overflow lasts. The five runners are staggered too.
+- Each bead runs its own 14 s turn, staggered, instead of the video's loop where all the dew comes and goes together, so some dew is always on
+  screen while the overflow lasts (the liver's fine drops seep down at the end of theirs since 8 Dec; see above). The five runners are staggered too.
 - The liver's glow is drawn under the liver's ink line, so the edge stays one crisp line; it follows the liver's own edge as cirrhosis scars it.
 - Vessels that cross the liver's edge (the cava, the portal vein) are drawn over the dew there.
 - The lobule's wash is drawn over the cells and under the vessels and their marks, so no vessel or pressure colour changes; it fills the lobule's true

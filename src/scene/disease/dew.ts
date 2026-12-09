@@ -30,15 +30,18 @@ export function liverOverflow(asc: { lymphOver?: unknown; hepLymph?: unknown; sp
 /** How much of the dew shows for that overflow, 0..1 (eased at both ends). */
 export const weepAmount = (over: number): number => ease(over / WEEP_FULL);
 
-/** A bead's grow, hold and fade over one turn `u` in [0, 1): its size and its opacity (both 0..1). The mock's bead nucleates at 0.3 of its size, grows, holds and fades; here each
- *  bead runs its own turn, so the dew stands as a steady crop: it grows for about 3 s, holds whole for about 8.5 s, fades for about 1 s and is gone for about 1 s before it forms
- *  again. The GLSL is DEW_LIFE_GLSL, the same numbers. */
-export function dewLife(u: number): [number, number] {
-  if (u < 0.04) return [0.3 * u / 0.04, u / 0.04];
-  if (u < 0.24) return [0.3 + 0.7 * ease((u - 0.04) / 0.2), 1];
-  if (u < 0.85) return [1, 1];
-  if (u < 0.93) return [1, 1 - ease((u - 0.85) / 0.08)];
-  return [0, 0];
+/** How far a fine liver drop seeps down (Mohammad 8 Dec 2026: "Maybe all droplets on the liver surface edge should seep down even smaller ones then disappear that way"),
+ *  in its own radii. */
+export const DRIP_R = 6;
+/** A fine liver drop's turn: it nucleates small at its place, grows (the v5 bead's 0.3 to whole), holds whole there, then seeps straight down DRIP_R of its radii, slow at
+ *  first and quicker as it goes (the runner's run), a little long while it moves, fading to nothing over its seep; then it is gone a little while. Its width and height against
+ *  round, how far down it has seeped (0..1 of DRIP_R radii) and its opacity. */
+export function dripLife(u: number): [number, number, number, number] {
+  if (u < 0.04) return [0.3 * u / 0.04, 0.3 * u / 0.04, 0, u / 0.04];
+  if (u < 0.24) { const k = 0.3 + 0.7 * ease((u - 0.04) / 0.2); return [k, k, 0, 1]; }
+  if (u < 0.6) return [1, 1, 0, 1];
+  if (u < 0.93) { const k = (u - 0.6) / 0.33, st = ease(k / 0.3); return [1 - 0.06 * st, 1 + 0.12 * st, k * k, u < 0.7 ? 1 : 1 - ease((u - 0.7) / 0.23)]; }
+  return [0, 0, 0, 0];
 }
 
 /** A heavy drop's turn (the mock's runner): it forms and grows, sags, lets go and runs down its length, then fades at the end of it. Its width and height against round,
@@ -99,12 +102,12 @@ export function seepLife(u: number): [number, number, number] {
 /** The same four in GLSL. */
 export const DEW_LIFE_GLSL = /* glsl */ `
 float dewEase(float t) { float k = clamp(t, 0.0, 1.0); return k * k * (3.0 - 2.0 * k); }
-vec2 dewLife(float u) {
-  if (u < 0.04) return vec2(0.3 * u / 0.04, u / 0.04);
-  if (u < 0.24) return vec2(0.3 + 0.7 * dewEase((u - 0.04) / 0.2), 1.0);
-  if (u < 0.85) return vec2(1.0, 1.0);
-  if (u < 0.93) return vec2(1.0, 1.0 - dewEase((u - 0.85) / 0.08));
-  return vec2(0.0);
+vec4 dripLife(float u) {
+  if (u < 0.04) return vec4(0.3 * u / 0.04, 0.3 * u / 0.04, 0.0, u / 0.04);
+  if (u < 0.24) { float k = 0.3 + 0.7 * dewEase((u - 0.04) / 0.2); return vec4(k, k, 0.0, 1.0); }
+  if (u < 0.6) return vec4(1.0, 1.0, 0.0, 1.0);
+  if (u < 0.93) { float k = (u - 0.6) / 0.33, st = dewEase(k / 0.3); return vec4(1.0 - 0.06 * st, 1.0 + 0.12 * st, k * k, u < 0.7 ? 1.0 : 1.0 - dewEase((u - 0.7) / 0.23)); }
+  return vec4(0.0);
 }
 vec4 runLife(float u, float sag) {
   if (u < 0.04) return vec4(0.3 * u / 0.04, 0.3 * u / 0.04, 0.0, u / 0.04);
