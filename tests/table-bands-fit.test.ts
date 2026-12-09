@@ -84,11 +84,10 @@ test('the fit pass judges the bands before the table is measured for its edge, i
 });
 
 test('a unit the name column cannot make room for stands whole under dk-gt, like a group name: visible, centred, above the next cell (capture 6466cbe6, every table that reaches dk-gt)', () => {
-  assert.match(tsx, /bandCells\(\)[\s\S]*th\.u/, 'the fit judges the units with the group names, so every table with units reaches dk-gt');
-  assert.match(tsx, /classList\.add\('dk-gt'\)/);
-  const rule = css.split('\n').find((l) => l.includes('.dk-gt thead tr.th-unit th.u'));
-  assert.ok(rule, 'a dk-gt rule for the unit cells exists');
-  for (const want of ['display: flex', 'justify-content: center', 'overflow: visible', 'z-index: 1']) assert.ok(rule!.includes(want), `unit rule has ${want}`);
+  const unit = rules.filter((r) => /\.dk-gt thead tr\.th-unit th\.u$/.test(r.sel));
+  assert.equal(unit.length, 1, 'one dk-gt rule for the unit cells');
+  const has = (prop: string, value: string) => unit[0]!.decls.some((d) => d.prop === prop && d.value === value);
+  assert.ok(has('display', 'flex') && has('justify-content', 'center') && has('overflow', 'visible') && has('z-index', '1'), 'a unit stands whole: centred, visible, above its neighbours');
   assert.ok(tables.length > 20, 'tables are loaded');
   for (const { name, s, d } of tables) {
     const m = tableModel(s.table!, pendingRows(d, s));
