@@ -60,9 +60,8 @@ export const WHERE_SLIDES: Slide[] = [
       "sinusoids. The sinusoids stay at {sin}, so the liver makes little extra lymph and no ascites forms.",
     caveat: "The model gives a portal vein clot and a presinusoidal block no ascites, so it cannot show the patients who still develop it.",
     notes:
-      "The four buttons are four patients with a similar portal vein pressure. The lobule's readings show where the " +
-      "pressure falls: before the liver with a portal vein clot, at the portal tract in schistosomiasis, across the " +
-      "sinusoids in cirrhosis, and beyond the central vein in Budd–Chiari syndrome. Ascites forms where the sinusoids" +
+      "The four buttons are four patients with a similar portal vein pressure. Press each in turn and read the lobule: the " +
+      "pressure falls at a different point along the path of the blood in each. Ascites forms where the sinusoids" +
       " are under pressure, because that is where the liver's lymph is made. Prehepatic and presinusoidal portal " +
       "hypertension cause ascites less often, and the sinusoids, at near-normal pressure, do not explain it when they" +
       " do. About a quarter of patients with portal vein thrombosis without cirrhosis have ascites at diagnosis (29 " +

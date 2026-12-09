@@ -765,8 +765,9 @@ export function createCore(post, { baked } = {}) {
         const tm = tk.includes('lsm') ? null : { noLsm: true }, at = (d, m) => [d, ...vals(m, e)], trail = st.trail && st.days ? [at(0, computeMetrics(e, null, tm))] : null;
         // (The chart's two ends are what the slide's tiles read, i.e. the bedside readings; the days between are the quiet model's, moved by the gap to each end in proportion.)
         const gap0 = trail ? (() => { const c = new Engine(); c.restore(e.snapshot()); atBedside(c); const b = vals(computeMetrics(c), c); return b.map((v, j) => v - trail[0][j + 1]); })() : null;
-        // start: a time-lapse with its own params plays from here (params set and settled, no day run yet), not from the slide before.
-        const start = st.fine && st.days && st.params ? (() => { const c = new Engine(); c.restore(e.snapshot()); atBedside(c); return { snap: c.snapshot({ rest: true }), params: structuredClone(e.params), fp: fingerprint(computeMetrics(c), c) }; })() : null;
+        // start: a time-lapse with its own patient (a preset, params or both) plays from here (the patient loaded, params set and settled, no day run yet), not from the slide before.
+        // (9 Dec 2026: a preset with no params kept no start, so the app had nowhere to begin the days and opened the slide at their end: Ascites "builds over two months".)
+        const start = st.fine && st.days && (st.params || st.preset) ? (() => { const c = new Engine(); c.restore(e.snapshot()); atBedside(c); return { snap: c.snapshot({ rest: true }), params: structuredClone(e.params), fp: fingerprint(computeMetrics(c), c) }; })() : null;
         for (let done = 0; done < (st.days || 0);) {
           const n = fine || (rampVol.length && done < RETAIN_RAMP_DAYS) ? 1 : Math.min(30, st.days - done);
           if (ramp) e.setParams(acceptParams(rampAt(ramp, done + 1, st.days), e.params));
