@@ -110,7 +110,7 @@ test('pinned or tapped, no organ makes a glow mask and nothing glows; its outlin
   assert.equal(pins.glowing, false); assert.equal(pins.glowAmount, 0);
   for (const [id, o] of organs) {
     assert.equal(o.group.children.filter((c) => c.name.startsWith('highlight/glow/')).length, 0, `no glow mesh on ${id}`);
-    assert.equal(o.ink.uniforms.hiOn!.value, 1, `${id}: the outline is untouched`);
+    assert.equal(o.ink.uniforms.hiOn!.value, id === 'liver' ? 0 : 1, `${id}: the outline is untouched (the liver wears none, highlight.ts ORGANS_WITHOUT_OUTLINE)`);
   }
   // a slide's `lapseGlow` and a spleen that is embolized (dropGlow) reach the same gate
   pins.dropGlow('spleen', 0);
