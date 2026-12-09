@@ -65,7 +65,6 @@ export const WHERE_SLIDES: Slide[] = [
     line:
       "In schistosomiasis the portal vein is at {pv}, but the resistance sits in the portal tracts, before the " +
       "sinusoids. The sinusoids stay at {sin}, so the liver makes little extra lymph and no ascites forms.",
-    caveat: "The model gives a portal vein clot and a presinusoidal block no ascites, so it cannot show the patients who still develop it.",
     notes:
       "The four buttons are four patients with a similar portal vein pressure. Press each in turn and read the lobule: the " +
       "pressure falls at a different point along the path of the blood in each. Ascites forms where the sinusoids" +
