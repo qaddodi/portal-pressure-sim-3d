@@ -64,14 +64,15 @@ test('the cells tile the lattice\'s region out to their ring exactly, every tria
 
 test('picking Voronoi eases the field into the cells and back: the lattice\'s picture first, nothing pops', () => {
   const v = new LobuleView({} as never, { canvas: () => null });
-  const f = v.field as unknown as { voronoi: { visible: boolean }; voronoiNow: number; mesh: { material: { uniforms: { uVorIn: { value: number } } } } };
+  const f = v.field as unknown as { voronoi: { visible: boolean; geometry: { getAttribute(n: string): { count: number } | undefined } }; voronoiNow: number; mesh: { material: { uniforms: { uVorIn: { value: number } } } } };
   let now = 0;
   const tick = () => { now += 16; v.update(now); };
   try {
     v.setVisible(true); v.update(0);
-    assert.equal(f.voronoi.visible, false); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
+    // (before the first pick the cells' geometry is empty, so they draw nothing, and the lattice draws their place)
+    assert.equal(f.voronoi.geometry.getAttribute('position')?.count ?? 0, 0); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
     v.setUnit('voronoi'); tick();
-    assert.ok(f.voronoi.visible && (f.mesh.material.uniforms.uVorIn.value as number) === 1, 'the cells take their place');
+    assert.ok(f.voronoi.visible && (f.voronoi.geometry.getAttribute('position')?.count ?? 0) > 0 && (f.mesh.material.uniforms.uVorIn.value as number) === 1, 'the cells take their place');
     assert.ok(f.voronoiNow > 0 && f.voronoiNow < 0.1, `eased in from the lattice's own picture (${f.voronoiNow})`);
     for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
     assert.equal(f.voronoiNow, 1);
@@ -86,7 +87,8 @@ test('picking Voronoi eases the field into the cells and back: the lattice\'s pi
     v.setUnit('classic'); tick();
     assert.ok(f.voronoi.visible && f.voronoiNow < 1 && f.voronoiNow > 0.9, 'eases back');
     for (let t = 0; t < VORONOI_MS + 100; t += 16) tick();
-    assert.equal(f.voronoiNow, 0); assert.equal(f.voronoi.visible, false); assert.equal(f.mesh.material.uniforms.uVorIn.value, 0);
+    // (back at the lattice's own picture, uVor 0; the cells keep their place, so leaving Voronoi switches nothing)
+    assert.equal(f.voronoiNow, 0); assert.equal(f.voronoi.visible, true); assert.equal(f.mesh.material.uniforms.uVorIn.value, 1);
     assert.equal(v.warpNow, 0); v.warp.value.forEach((w, k) => assert.ok(Math.hypot(w.x - Math.cos((k * Math.PI) / 3), w.y - Math.sin((k * Math.PI) / 3)) < 1e-9));
   } finally { v.dispose(); }
 });

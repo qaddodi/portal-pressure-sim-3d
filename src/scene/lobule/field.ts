@@ -161,7 +161,8 @@ uniform float ready;
 uniform float wide;   // the dive's breadth (fieldWide): 0 at the lobule's framing (the field fades into the page past the lobule), 1 from afar (lobules to every edge of the screen)
 uniform float fade;   // the dive's one dissolve of the lobule going under the sinusoid (lobule3d.ts: 1 whole, 0 gone), the same value every tile, tube and mark of the lobule is dropping pixels at
 uniform float soft;   // the dive's focus (camera/dive.ts fieldSoft): 1 as the camera comes in, the neighbours out of focus; 0 once it has landed
-uniform float uVorIn;   // the Voronoi cells are drawn over the lattice out to VORONOI_RING (voronoiField): this plate leaves that place to them (1), or draws it (0)
+// the Voronoi cells are drawn over the lattice out to VORONOI_RING (voronoiField): this plate leaves that place to them (1, from the moment they are built), or draws it (0, before)
+uniform float uVorIn;
 varying vec2 vLob;
 varying vec2 vReal;
 varying vec4 vClip;
@@ -378,8 +379,8 @@ export class NeighbourField {
       uniforms: { ...this.mat.uniforms, uVorIn: { value: 0 }, ...vorK() }, transparent: true, depthWrite: false, userData: { fadeKind: 'ground' } });
     // (the cells' mesh is made the first time they are asked for: some 25 ms, kept off the boot)
     this.voronoi = new Mesh(new BufferGeometry(), this.vorMat);
+    // (never hidden: until the cells are built their geometry is empty and draws nothing; once built they draw their place for good, at uVor 0 the lattice's own picture)
     this.voronoi.position.z = FIELD_Z; this.voronoi.renderOrder = ORDER.lobuleField; this.voronoi.name = 'lobule/field-voronoi';
-    this.voronoi.visible = false;
   }
   /** The Voronoi cells round the lobule in focus (Show > Lobule drawn as > Voronoi; docs/approved/lobule-units.md): blurred as the field is, each cell's tissue the regular
    *  field's, laid into it (voronoiField). Shown only while the Voronoi lobule is drawn or easing out. */
@@ -391,7 +392,11 @@ export class NeighbourField {
   /** Whether the field is drawn as Voronoi cells. */
   setVoronoi(on: boolean): void {
     this.vorGoal = on ? 1 : 0;
-    if (on && !geometryFilled(this.voronoi.geometry)) { this.voronoi.geometry.dispose(); this.voronoi.geometry = voronoiField(); }
+    if (!on || geometryFilled(this.voronoi.geometry)) return;
+    this.voronoi.geometry.dispose(); this.voronoi.geometry = voronoiField();
+    // (the one handoff, made at uVor 0, where the cells draw exactly the lattice's picture: from here the regular field leaves their place to them, in every unit, so nothing switches
+    // when Voronoi is picked or left; the cells ease from the lattice's picture into their own and back)
+    this.mat.uniforms.uVorIn!.value = 1;
   }
   get currentKey(): string { return this.key; }
   private triOn = false;
@@ -472,8 +477,6 @@ export class NeighbourField {
     const vu = this.vorMat.uniforms.uVor!, vv = vu.value as number, vg = this.vorGoal;
     let moving = false;
     if (vv !== vg) { const k = dt / VORONOI_MS; vu.value = Math.abs(vg - vv) <= k ? vg : vv + Math.sign(vg - vv) * k; moving = true; }
-    const on = vg > 0 || (vu.value as number) > 0;
-    this.voronoi.visible = on; this.mat.uniforms.uVorIn!.value = on ? 1 : 0;
     const u = this.mat.uniforms.ready!, v = u.value as number;
     if (v === this.readyGoal) return moving;
     u.value = Math.min(this.readyGoal, v + dt / FIELD_IN_MS);
