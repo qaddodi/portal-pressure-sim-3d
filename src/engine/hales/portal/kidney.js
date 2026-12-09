@@ -257,9 +257,11 @@ export function kidneyRead(e, out = null) {
   // Ruiz-del-Arbol 2005: tense ascites PRA 9.9 ng/mL/h, 17.5 at HRS). A snapshot from before the day stored it reads the balance until its next day.
   r.renin = boundRenin(Math.exp(Number.isFinite(k.drive) ? k.drive : -k.n));
   // Renal perfusion pressure, mmHg: the kidney's own (kidneyTerms, the one definition), the arterial mean it reads less the renal vein, so perf = perfMap - perfVein
-  // exactly. Not metrics.rpp, which is the abdominal perfusion pressure, MAP - IAP (its key keeps its first name). null before the clock has run a day.
-  const hasP = Number.isFinite(k.rpp) && Number.isFinite(k.prv);
-  r.perfVein = hasP ? k.prv : null; r.perf = hasP ? k.rpp : null; r.perfMap = hasP ? k.rpp + k.prv : null;
+  // exactly. Not metrics.rpp, which is the abdominal perfusion pressure, MAP - IAP (its key keeps its first name). The day's once the clock has run one; before that the
+  // instant's, read the same way (kidneyTerms: MAPf less the renal vein), as the diuretic's share is: it was null then, and the card hid its Blood view on every new patient
+  // (Mohammad, 9 Dec 2026: "no blood tab anymore?").
+  const hasP = Number.isFinite(k.rpp) && Number.isFinite(k.prv), prv = hasP ? k.prv : prvOf(e), rpp = hasP ? k.rpp : e.MAPf - prv;
+  r.perfVein = prv; r.perf = rpp; r.perfMap = rpp + prv;
   // Renal blood flow, L/min: both renal arteries now (the bedside's, as the arterial readings are; renalToneOf narrows them with the day's drive).
   r.rbf = (Math.max(0, e.Q[e.ei.A_REN_L]) + Math.max(0, e.Q[e.ei.A_REN_R])) * 0.06;
   r.inL = KID.naIn * toL; r.urineL = una * toL; r.otherL = KID.naLoss * toL; r.netL = r.inL - r.urineL - r.otherL;
