@@ -22,6 +22,9 @@ export interface CopiedSlide {
   /** Words of the line that point at a figure part (word → part), or just the parts the slide lights (a list). */
   terms?: Record<string, string> | string[] | null;
   eq?: [string, ...string[]] | null;
+  // the organs whose names the figure writes while this slide stands (ids: liver, heart ...); the others stay unnamed even with Organ names on.
+  // An organ the slide outlines is named anyway. Absent: every organ, as the setting says.
+  organNames?: string[];
   // the model: applied to the slide before's, in this order
   preset?: string | null;
   presetDays?: number | null;

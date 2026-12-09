@@ -61,8 +61,12 @@ test('every "Compared" step slide shows one treatment from the baseline on the s
   assert.deepEqual(steps.map((x) => x.id), ['step-prop', 'step-carv', 'step-terli', 'step-oct', 'step-vs']);
   for (const x of steps) {
     assert.equal(x.visual, 'plane');
-    assert.equal(x.of?.length, 1);
+    // (the slide's own treatment is the first row, in full ink; Treatment 16, 9 Dec, his "do all 5": carvedilol's step carries propranolol beside it as a faint dot, so "furthest left" can be seen)
+    const own = x.of!.filter((r) => !(r as { faint?: boolean }).faint);
+    assert.equal(own.length, 1);
+    assert.equal(own[0], x.of![0]);
     assert.equal(x.of![0]!.from, 'target');
+    assert.deepEqual(x.of!.filter((r) => (r as { faint?: boolean }).faint).map((r) => r.id), x.id === 'step-carv' ? ['prop'] : [], `${x.id}: a faint comparison only where the slide compares`);
     assert.deepEqual(x.plane?.x, (steps[0]!.plane as { x: unknown }).x);
   }
   for (const id of ['step-terli', 'step-oct']) assert.ok(steps.find((x) => x.id === id)?.caveat, `${id} has a caution`);

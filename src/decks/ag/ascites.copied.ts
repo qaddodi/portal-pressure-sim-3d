@@ -759,16 +759,6 @@ const ASCITES_DATA: CopiedDeck = {
   {
    "id": "frailty",
    "cam": "fit",
-   "tool": {
-    "kind": "abdomen"
-   },
-   "data": "tiles",
-   "tiles": [
-    "asc"
-   ],
-   "key": [
-    "asc"
-   ],
    "cite": "Baveno VIII 4.16, 4.17, 4.18",
    "kicker": "Complications",
    "title": "Frailty, sarcopenia and malnutrition shorten survival",

@@ -313,11 +313,12 @@ export function LabelLayer() {
     // ── state in ──
     const pushState = () => {
       const l = useLabels.getState();
-      ctl.setState({ named: l.named, shown: l.shown, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames: l.organNames, quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting });
+      const { organNames, organOnly } = l;
+      ctl.setState({ named: l.named, shown: l.shown, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames, organOnly, quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting });
       // (the twin names the organs the slide names, with the page's own rules: `organ:` ids; no key, no card, nothing picked)
       const organs = new Set([...l.shown].filter((id) => id.startsWith('organ:')));
       twinCtl.setState({
-        named: new Set(), shown: organs, tones: {}, picked: null, cath: null, organNames: l.organNames, quiet: l.quiet, panel: l.panel, proc: null, key: null, presenting: l.presenting,
+        named: new Set(), shown: organs, tones: {}, picked: null, cath: null, organNames, organOnly, quiet: l.quiet, panel: l.panel, proc: null, key: null, presenting: l.presenting,
       });
       clock.invalidate('labels-state');
     };

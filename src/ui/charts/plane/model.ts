@@ -30,7 +30,8 @@ export interface PlaneDef {
 /** What a deck says of a plane: a named one ('csph', 'hvpg-ppg', 'flow-ppg'), or its own, filled from the named one it starts from (base). */
 export type PlaneSpec = string | (Partial<Omit<PlaneDef, 'x' | 'y'>> & { x?: Axis | string; y?: Axis | string; base?: string; zones?: Zone[] | string });
 /** A summary's point: its reading, where it started (from), its name and its site ('pre', 'presin', 'sin', 'postsin', 'post', 'cardiac'). */
-export interface PlanePoint { f: Fp; from?: Fp | null; name: string; short?: string; site?: string }
+// faint: a comparison drawn quietly beside the slide's own point: no ring, no way from where it started, a faded dot and name
+export interface PlanePoint { f: Fp; from?: Fp | null; name: string; short?: string; site?: string; faint?: boolean }
 export interface Stop { f: Fp; name: string }
 
 export const PLANES = PLANES0 as unknown as Record<string, PlaneDef>;
@@ -154,7 +155,8 @@ export interface PlaneLayout {
   diag: { seg: Seg; label: { text: string; x: number; y: number; anchor: 'start' | 'middle' | 'end' } | null } | null;
   iso: { lines: { r: number; seg: Seg; label: { text: string; x: number; y: number; anchor: 'start' | 'middle' | 'end' } }[] } | null;
   nums: Word[];
-  at: { f: Record<string, number>; x: number; y: number; name: string; short?: string; site?: string; was: { x: number; y: number } | null }[];
+  at: { f: Record<string, number>; x: number; y: number; name: string; short?: string; site?: string; faint?: boolean;
+    was: { x: number; y: number } | null }[];
   names: (PlacedName | null)[];
   pr: number;
   /** the card's dot, in px, with its radius and the gap round it */

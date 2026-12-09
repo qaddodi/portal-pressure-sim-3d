@@ -34,6 +34,8 @@ export interface PlaneIn {
 }
 export interface PlaneOut { frame: Frame; layout: PlaneLayout; /** the plot's own height (the key and the reading come under it) */ plotH: number }
 
+/** How much of its ink a faint comparison point keeps. */
+export const FAINT = 0.42;
 const fade = (c: Rgba | undefined, k: number | undefined): Rgba | undefined => (c && k !== undefined ? withAlpha(c, k) : c);
 const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 
@@ -100,6 +102,13 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
   // The patients: a point each, its name beside it.
   L.at.forEach((p, i) => {
     const n = L.names[i], site = p.site || 'none';
+    if (p.faint) {
+      // a comparison (Treatment 16: propranolol beside carvedilol): a quiet dot and its name, no ring, no way, no lead; the slide's own point is the one in full ink
+      const d = lk('plane.pt.dot', { site }), nm = lk('plane.pt.name');
+      shapes.push({ k: 'circle', cx: p.x, cy: p.y, r: L.pr, fill: fade(d.fill, FAINT), pen: { color: fade(d.stroke, FAINT)!, w: d.width! } });
+      if (n) lines(n.x, n.y, n.lines, { ...nm, fill: fade(nm.fill, FAINT) }, n.fs ?? fs, n.anchor);
+      return;
+    }
     if (p.was) {
       seg({ x1: p.was.x, y1: p.was.y, x2: p.x, y2: p.y }, lk('plane.path', { site }));
       const w = lk('plane.was', { site });

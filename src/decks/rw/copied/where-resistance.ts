@@ -393,6 +393,10 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    "id": "causes",
    "preset": "csph",
    "cam": "fit",
+   "organNames": [
+    "liver",
+    "heart"
+   ],
    "tool": {
     "kind": "profile"
    },

@@ -46,11 +46,14 @@ export interface LabelsState {
   presenting: boolean;
   /** Blood menu option: organ names on the figure (off until the Blood menu lands in batch B1/B3). */
   organNames: boolean;
+  // the slide names only these organs (`organ:` ids) while Organ names is on; null: every organ
+  organOnly: ReadonlySet<string> | null;
   set(p: Partial<Omit<LabelsState, 'set'>>): void;
 }
 
 export const useLabels = create<LabelsState>((set) => ({
-  named: new Set(), shown: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, quiet: false, panel: false, proc: null, presenting: false,
+  named: new Set(), shown: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, organOnly: null,
+  quiet: false, panel: false, proc: null, presenting: false,
   set: (p) => set(p),
 }));
 

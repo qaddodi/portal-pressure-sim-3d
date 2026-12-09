@@ -26,6 +26,8 @@ export interface LabelsAt {
   panel?: boolean;
   /** the names the slide's own buttons carry, lower case (the key does not say them again, key.ts keyNameShown) */
   controls?: readonly string[];
+  /** only these organ stations are named (`organ:` ids) while Organ names is on; null/absent: all */
+  organOnly?: ReadonlySet<string> | null;
 }
 const NONE = (cath: CathState | null = null, key: string | null = null): LabelsAt => ({ named: new Set(), shown: new Set(), tones: {}, cath, key });
 
@@ -164,7 +166,8 @@ export function labelsAt(stops: Stop[], pos: { stop: number; beat: number }, dec
     const p = figurePlan(copied);
     // (an organ the slide outlines is named whatever the Organ names switch says, as a station it names is whatever the Labels setting says: 4 Dec bug hunt M7, Mohammad's rule of 24 Nov)
     const organs = p.organs.map((o) => `organ:${o.id.split('-')[0]}`);
-    return { named: new Set(Object.keys(p.tones)), shown: new Set([...p.labels, ...organs]), tones: p.tones, cath: v.cath, key, panel, controls };
+    const organOnly = copied.organNames ? new Set(copied.organNames.map((o) => `organ:${o}`)) : null;
+    return { named: new Set(Object.keys(p.tones)), shown: new Set([...p.labels, ...organs]), tones: p.tones, cath: v.cath, key, panel, controls, organOnly };
   }
   return { ...NONE(v.cath, key), named: namedBy(v.slide), panel, controls };
 }
@@ -176,6 +179,8 @@ export const controlNamesOf = (slide: Slide): string[] => (slide.controls?.compa
 export const namedBy = (slide: Slide): Set<string> => new Set([...stationsOfTerms(Object.values(slide.terms ?? {})), ...(slide.scene?.labels ?? [])]);
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...b].every((x) => a.has(x));
+type Names = ReadonlySet<string> | null | undefined;
+const sameOnly = (a: Names, b: Names) => (!a && !b) || (!!a && !!b && sameSet(a, b));
 const sameNames = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const sameTones = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>) => { const k = Object.keys(b); return k.length === Object.keys(a).length && k.every((x) => a[x] === b[x]); };
 
@@ -190,8 +195,11 @@ export function linkLabelsToDeck(): () => void {
     const sameKey = !keyed || cur.key === next.key;
     const same = (cur.pressed === null || !keyed) && cur.presenting === !!deck
       && cur.cath === next.cath && sameSet(cur.named, next.named) && sameSet(cur.shown, next.shown) && sameTones(cur.tones, next.tones) && sameKey
-      && cur.panel === !!next.panel && sameNames(cur.controls, next.controls ?? []);
-    if (!same) { const { key, ...rest } = next; cur.set({ ...(keyed ? { ...rest, key, pressed: null } : rest), controls: next.controls ?? [], panel: !!next.panel, presenting: !!deck }); }
+      && cur.panel === !!next.panel && sameNames(cur.controls, next.controls ?? []) && sameOnly(cur.organOnly, next.organOnly);
+    if (!same) {
+      const { key, ...rest } = next, own = { controls: next.controls ?? [], panel: !!next.panel, presenting: !!deck, organOnly: next.organOnly ?? null };
+      cur.set({ ...(keyed ? { ...rest, key, pressed: null } : rest), ...own });
+    }
     owns = !!deck;
   };
   sync();

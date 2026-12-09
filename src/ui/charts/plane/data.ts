@@ -6,7 +6,9 @@ import type { Fp, PlanePoint, Stop } from './model.ts';
 import { bakedPatient } from '../baked/store.ts';
 
 export interface PatientSpec { preset: string; params?: unknown; days?: number; presetDays?: number }
-export interface RowSpec extends Partial<PatientSpec> { id?: string; name?: string; title?: string; short?: string; site?: string; from?: string | RowSpec }
+export interface RowSpec extends Partial<PatientSpec> {
+  id?: string; name?: string; title?: string; short?: string; site?: string; from?: string | RowSpec; faint?: boolean;
+}
 /** A slide, as far as a plane reads it: its id, its title and its site. */
 export interface SlideLike { id?: string; title?: string; site?: string }
 export interface PlaneRow { x: RowSpec; name: string; short: string; site: string | undefined; f: Fp | null; from: Fp | null; fx: RowSpec | null }
@@ -45,7 +47,9 @@ export function fillRows(rows: PlaneRow[], fpOf: (id: string) => Fp | null | und
   return rows.filter((r) => r.f && (!r.fx || r.from));
 }
 /** The summary's points from the rows that are ready. */
-export const pointsOfRows = (rows: readonly PlaneRow[]): PlanePoint[] => rows.filter((r) => r.f).map((r) => ({ f: r.f!, from: r.from, name: r.name, short: r.short || undefined, site: r.site }));
+export const pointsOfRows = (rows: readonly PlaneRow[]): PlanePoint[] => rows.filter((r) => r.f).map((r) => ({
+  f: r.f!, from: r.from, name: r.name, short: r.short || undefined, site: r.site, ...(r.x.faint ? { faint: true } : {}),
+}));
 
 /** The points whose readings are known on the spot (a slide's state, a patient baked at build time or already worked out): what a summary's first drawing holds. A row waiting on a reading is left out. */
 export function pointsSync(of: readonly unknown[] | null | undefined, slides: readonly SlideLike[], fpOf: (id: string) => Fp | null | undefined): PlanePoint[] {

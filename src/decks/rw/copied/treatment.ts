@@ -22,8 +22,8 @@ const STEP_OF_TERLI = 'Terlipressin\'s fall here is the model\'s peak effect, fi
 const STEP_OF_OCT = 'Octreotide\'s effect on the portal pressure is brief: this is its first minutes, and the model has it gone within a quarter of an hour.';
 const MODEL_ONLY = 'The numbers are the model\'s for this one patient, not trial results.';
 /** A "Compared" slide that shows one treatment on the plane: the ring, its dot and the two resistance lines between them (`rays`). */
-const step = (id: Treat, title: string, line: string, notes: string, ask: [string, string], caveat?: string, rays: number[] = [20, 30]) => ({
-  id: `step-${id}`, cam: 'liver', visual: 'plane', plane: { base: 'flow-ppg', ...FLOW_AXES, iso: { rays } }, of: [ringAndDot(id)],
+const step = (id: Treat, title: string, line: string, notes: string, ask: [string, string], caveat?: string, rays: number[] = [20, 30], beside: Treat[] = []) => ({
+  id: `step-${id}`, cam: 'liver', visual: 'plane', plane: { base: 'flow-ppg', ...FLOW_AXES, iso: { rays } }, of: [ringAndDot(id), ...beside.map((b) => ({ ...ringAndDot(b), faint: true }))],
   kicker: 'Compared', title, line, ...(caveat ? { caveat } : {}), notes: `${notes} ${MODEL_ONLY}`, ask,
 });
 const COMPARED_SLIDES: CopiedDeck['slides'] = [
@@ -62,7 +62,7 @@ const COMPARED_SLIDES: CopiedDeck['slides'] = [
   'The ring is the patient before treatment, the dot on carvedilol. It cuts the inflow furthest of the beta-blockers, so the dot ends lowest of them.',
   'Carvedilol also blocks α1 receptors, which lowers tone inside the liver, so on this plane the dot sinks further than on propranolol. '
   + 'The inflow still falls by more than the pressure does, so the line it lands on is steeper, not lower.',
-  ['Why does carvedilol land lower than propranolol?', 'It also lowers the resistance inside the liver, so the pressure falls further for the same drop in inflow.']),
+  ['Why does carvedilol land lower than propranolol?', 'It also lowers the resistance inside the liver, so the pressure falls further for the same drop in inflow.'], undefined, [20, 30], ['prop']),
  step('terli', 'Terlipressin cuts the inflow most of the drugs',
   'The ring is the patient before treatment, the dot on terlipressin. It constricts the gut\'s arterioles, so the flow falls furthest of the drugs and the line gets steeper.',
   'Terlipressin is a vasopressin analog: it narrows the splanchnic arterioles, and the mean arterial pressure rises with it. '

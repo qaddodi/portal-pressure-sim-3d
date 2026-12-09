@@ -127,6 +127,8 @@ export interface LabelState {
   picked: string | null;
   cath: CathState | null;
   organNames: boolean;
+  /** only these organ stations are named while `organNames` is on (null/absent: all); an organ the slide names (`shown`) is named anyway */
+  organOnly?: ReadonlySet<string> | null;
   /** a procedure asks the figure's names to stand aside while it works (2D `quiet`) */
   quiet: boolean;
   /** a centred panel stands over the figure: the names stand aside */
@@ -344,7 +346,7 @@ export class LabelController {
       });
     }
     for (const s of STATIONS) {
-      if (s.kind === 'organ') { if (st.organNames || (st.presenting && st.shown.has(s.id))) list.push(this.metaOf(s)); continue; }
+      if (s.kind === 'organ') { if ((st.organNames && (!st.organOnly || st.organOnly.has(s.id))) || (st.presenting && st.shown.has(s.id))) list.push(this.metaOf(s)); continue; }
       const gated = gate(s);
       if (st.presenting) {
         // a slide names exactly the stations it talks about (2D store.presentLabels = the slide's `labels` and the stations its words light), with the varices gated as 2D gates them
