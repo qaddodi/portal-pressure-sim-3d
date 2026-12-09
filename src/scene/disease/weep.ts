@@ -4,7 +4,9 @@
 //     third of the way up the liver). His words: "I like the edges of the liver glow slightly", then "the glow not as prominent and more faded upwards". Drawn after the
 //     liver's fill and before its line, so the edge stays one crisp line over it;
 //   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
-//   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail.
+//   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail, a soft streak with no hard edge anywhere: it
+//     fades in from nothing where the drop hung, fades out into the drop, and fades across its width to nothing at its sides (his words 9 Dec 2026: "the lines of the seeping
+//     also need to like start faded maybe and finish faded?", "even the sides of the line should be faded? or blurred?", "shouldn't be so well demarcated").
 // The edge is the liver mesh's own outline (its rim ring, the one the organ's outline is drawn on), from the lobe's tip on the right round the bottom to 38 px up past the
 // outline's leftmost point, as the mock traced it; every part rides on the outline's vertices, so the scarring's reshape and the shrink carry it as they carry the liver.
 // It shows wherever the engine's lymph overflows at the liver: free play and every talk, every device (his "No dew" on free play, 9 Dec 2026).
@@ -17,8 +19,8 @@ import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
-import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, dewColours, dewFits, dewInk, dewLife, dewMotion, dewRandom, dewSize, dewToneOf,
-  dewToneUniforms, runLife, setDewTones } from './dew.ts';
+import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk, dewLife, dewMotion, dewRandom,
+  dewSize, dewToneOf, dewToneUniforms, glslNum, runLife, setDewTones } from './dew.ts';
 
 type P2 = [number, number];
 
@@ -262,13 +264,13 @@ ${DEW_TONE_FS_GLSL}
 ${FADE_GLSL}
 ${DEW_BEAD_GLSL}
 void main() {
-  if (vA < 0.002 || fadedOut()) discard;
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
+  if (vA < 0.002 || fadedOut()) discard;
   vec4 b = dewBead(vQ, vW, px, vBody, vLit, vInk);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;
-// The wet trail: a quadratic from just under the drop's top, bowing right, to 0.2 of its radius right at the run's end (the mock's path), 0.34 of the radius wide.
+// The wet trail: a quadratic from just under the drop's centre at rest, bowing right, to 0.2 of its radius right at the run's end (the mock's path); a soft streak (dew.ts TRAIL).
 const TRAIL_VS = /* glsl */ `
 uniform float uT;
 uniform float uStill;
@@ -283,16 +285,18 @@ varying float vX;
 varying float vHalf;
 varying float vA;
 varying float vLen;
+varying float vOut;
 ${DEW_LIFE_GLSL}
 void main() {
   float r = aB.x, L = aB.z, v = aV.x;
   vec2 s0 = aC.xy + vec2(0.0, -0.2 * r), s1 = s0 + vec2(0.6 * r, -0.5 * L), s2 = s0 + vec2(0.2 * r, -L);
   vec2 p = mix(mix(s0, s1, v), mix(s1, s2, v), v), t = normalize(2.0 * (1.0 - v) * (s1 - s0) + 2.0 * v * (s2 - s1));
   vec2 trail = trailLife(fract(uT + aB.y));
-  vHalf = 0.17 * r;
-  vX = aV.y * (vHalf + uPx);
+  vHalf = ${glslNum(TRAIL.half)} * r;
+  vX = aV.y * (vHalf + 2.0 * uPx);
   vV = v;
   vLen = trail.x;
+  vOut = min(${glslNum(TRAIL.fadeOutR)} * r / L, ${glslNum(TRAIL.fadeOutMax)});
   vA = trail.y * smoothstep(aB.w, aB.w + 0.2, uAmt) * uOn * (1.0 - uStill);
   p += vec2(-t.y, t.x) * vX;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, aC.z, 1.0);
@@ -304,10 +308,13 @@ varying float vX;
 varying float vHalf;
 varying float vA;
 varying float vLen;
+varying float vOut;
 ${FADE_GLSL}
+${DEW_TRAIL_GLSL}
 void main() {
-  if (vA < 0.002 || vV > vLen + 0.02 || fadedOut()) discard;
-  float w = fwidth(vX), a = (1.0 - smoothstep(vHalf - 0.5 * w, vHalf + 0.5 * w, abs(vX))) * (1.0 - smoothstep(vLen - 0.01, vLen + 0.01, vV)) * vA;
+  float px = fwidth(vX);
+  if (vA < 0.002 || vV > vLen || fadedOut()) discard;
+  float a = dewTrail(vV, vLen, vX, vHalf, px, vOut) * vA;
   if (a < 0.002) discard;
   gl_FragColor = vec4(uTrail * a, a);
 }`;

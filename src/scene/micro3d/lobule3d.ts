@@ -471,7 +471,7 @@ export class Lobule3D {
     this.group.add(this.unitInk.mesh);
     // the lymph weeping (lobule/dew.ts): the dew over every tube and mouth, the faint wash over the cells and under the vessels; both on the lobule's warp, clip and one fade
     this.dew = new LobuleDew(this.flat.net, R, LZ.marks + 0.006, LZ.cellTop + 0.007, this.fade, this.flat.warp, this.flat.clip);
-    this.group.add(this.dew.wash, this.dew.beads);
+    this.group.add(this.dew.wash, this.dew.trails, this.dew.beads);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
     if (!lazy) this.buildVessels();
     this.group.visible = false;

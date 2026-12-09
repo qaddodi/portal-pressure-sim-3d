@@ -14,6 +14,7 @@ import { PostDof } from '../src/scene/post-dof.ts';
 import { GlowFx } from '../src/scene/glow-fx.ts';
 import { ResistorLayer } from '../src/scene/circuit/resistors.ts';
 import { BleedLayer } from '../src/scene/disease/bleed.ts';
+import { LiverWeep } from '../src/scene/disease/weep.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { isStandIn } from '../src/scene/materials/program-key.ts';
 import { partUniformValues } from '../src/scene/vessels/debug-view.ts';
@@ -44,9 +45,16 @@ function lateMaterials(scene: CelScene): ShaderMaterial[] {
   out.push((bleed as unknown as { ghost: { material: ShaderMaterial } }).ghost.material);
   // the strands' thin lines (lobule/strand-lines.ts): the lobule makes its material when the worker's first plate brings the centre lines, with the plate's own uniform objects
   out.push(lineMaterial({ fade: { value: 1 }, opacity: { value: 1 }, uTri: { value: 0 }, uSG: { value: 0 } }, 1, 2048));
-  // an organ's glow mask is made from the part's own attributes (organs/glow-mask.ts organMaskVs): every organ's real mask, one per program
+  // the liver's lymph dew, its runners' trails and its glow (disease/weep.ts): made when the liver binds, after the splash, on the liver's own geometry
   type Organ = Parameters<typeof organMask>[1];
   const organs = (scene as unknown as { disease: { organs: { byId: Map<string, Organ> } } }).disease.organs.byId;
+  const liver = organs.get('liver');
+  if (liver) {
+    const weep = new LiverWeep();
+    weep.bind(liver.toonMesh.geometry);
+    for (const k of ['dew', 'trail', 'glow']) { const m = (weep as unknown as Priv)[k] as { material?: ShaderMaterial } | null; if (m?.material) out.push(m.material); }
+  }
+  // an organ's glow mask is made from the part's own attributes (organs/glow-mask.ts organMaskVs): every organ's real mask, one per program
   const seen = new Set<string>();
   const addMask = (id: string, o: Organ): void => {
     const m = organMask(id, o).material as ShaderMaterial, key = m.vertexShader + m.fragmentShader;

@@ -5,21 +5,25 @@
 // laid the same way clear of the first, and each bead one of the dew's five greens (disease/dew.ts DEW_TONES). Drawn in the lobule's plane, moved by the Voronoi warp, clipped with the unit,
 // dissolved with the lobule's one fade (one-fade.ts); every bead its own turn of the cycle, so the dew is never all born at once. 9 Dec 2026, his "can we make the lymph
 // kinda seep outwards from the lymph ductule in lobule view? ... instead of the droplets disappearing in place": each bead leaves its lymphatic, seeps out through its place
-// and fades to nothing as it seeps on as far again (disease/dew.ts seepLife); under Reduce Motion it holds whole at its place.
+// and fades to nothing as it seeps on as far again (disease/dew.ts seepLife); under Reduce Motion it holds whole at its place. Then "i like the radiating drops from the portal
+// triad the big ones to leave trails like in the anatomy view liver drops": a tract's middling and large drops leave the liver runners' soft wet trail (disease/dew.ts TRAIL) from
+// their lymphatic to wherever they are, faded at both ends and across its width, fading with the drop; under Reduce Motion it is gone, as the runners' are.
 import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2 } from 'three';
 import { ORDER } from '../compositor.ts';
 import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
-import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dewToneOf, dewToneUniforms,
-  seepLife, setDewTones } from '../disease/dew.ts';
+import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom,
+  dewToneOf, dewToneUniforms, glslNum, seepLife, setDewTones } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
 import { DISC_R } from './widths.ts';
 
 /** One pixel of the mock's lobule frames, in lobule radii (its hexagon was 302 px from centre to corner). */
 export const LOBULE_DEW_PX = 1 / 302;
+/** The tract drops that leave a trail: the mock's middling and large sizes (its radius before DEW_K, px), "the big ones". */
+export const LOBULE_TRAIL_R0 = 2.6;
 
 export interface LobuleBead {
   /** its place on the regular plate (lobule radii, y down) */
@@ -35,6 +39,8 @@ export interface LobuleBead {
   /** its seep (lobule radii): from where it leaves its lymphatic to its place (disease/dew.ts seepLife); `on`, how much of that again it seeps on past its place (0..1:
    *  less where going on would cross the tract's venule, arteriole or ductule, so it slows there as it fades) */
   sx: number; sy: number; on: number;
+  /** whether it leaves a wet trail as it seeps (a tract's big drops: LOBULE_TRAIL_R0) */
+  trail: boolean;
 }
 
 /** A tract bead's seep: from the edge of its lymphatic's disc out through its place. */
@@ -77,7 +83,7 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
   const clear = (x: number, y: number, r: number) => keepOff.every(([a, b, q]) => Math.hypot(x - a, y - b) > q + r);
   const bead = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, phase: number, [sx, sy]: [number, number]) => {
     const r = r0 * DEW_K;
-    out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, tone: 0, sx, sy, on: 1 });
+    out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, tone: 0, sx, sy, on: 1, trail: at === 'tract' && r0 >= LOBULE_TRAIL_R0 });
     rnd();
   };
   net.triads.forEach((t, k) => {
@@ -108,7 +114,7 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
   const more = dewRandom(29), when = dewRandom(37);
   const add = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, [sx, sy]: [number, number]) => {
     const r = r0 * DEW_K;
-    out.push({ x, y, r: r * px, ink: dewInk(r), phase: when(), th, at, tone: 0, sx, sy, on: 1 });
+    out.push({ x, y, r: r * px, ink: dewInk(r), phase: when(), th, at, tone: 0, sx, sy, on: 1, trail: at === 'tract' && r0 >= LOBULE_TRAIL_R0 });
   };
   net.triads.forEach((t, k) => {
     const c = t.lv;
@@ -146,6 +152,15 @@ export function lobuleBeadNow(b: LobuleBead, turn: number, amount: number, still
   const vis = sm(b.th, b.th + 0.2, amount), l = seepLife((((turn + b.phase) % 1) + 1) % 1);
   const size = l[0] + (1 - l[0]) * still, a = l[1] + (1 - l[1]) * still, t = l[2] + (0.5 - l[2]) * still, k = (2 * t - 1) * (t < 0.5 ? 1 : b.on);
   return { c: [b.x + b.sx * k, b.y + b.sy * k], size: size * vis, a: a * vis };
+}
+
+/** A big drop's trail at turn `turn` (the JS twin of TRAIL_VS): where it sets off (the lymphatic's edge) and where its drop is now (unwarped), how much of the drop's whole path
+ *  (`L`, lobule radii) it covers (`len`, 0..1) and its opacity; nothing for a drop that leaves none. */
+export function lobuleTrailNow(b: LobuleBead, turn: number, amount: number, still: number): { from: P2; to: P2; len: number; L: number; a: number } {
+  const now = lobuleBeadNow(b, turn, 0, 0), l = seepLife((((turn + b.phase) % 1) + 1) % 1), k = 2 * l[2] - 1, m = k < 0 ? k : k * b.on;
+  const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const a = b.trail ? TRAIL.a * l[1] * sm(b.th, b.th + 0.2, amount) * (1 - still) : 0;
+  return { from: [b.x - b.sx, b.y - b.sy], to: now.c, len: (m + 1) / (1 + b.on), L: Math.hypot(b.sx, b.sy) * (1 + b.on), a };
 }
 
 const BEAD_VS = /* glsl */ `
@@ -190,11 +205,65 @@ ${FADE_GLSL}
 ${LOB_CLIP_FS_GLSL}
 ${DEW_BEAD_GLSL}
 void main() {
-  if (vA < 0.002 || fadedOut() || lobClipped()) discard;
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
+  if (vA < 0.002 || fadedOut() || lobClipped()) discard;
   vec4 b = dewBead(vQ, vW, px, vBody, vLit, vInk);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
+}`;
+// A big drop's trail: a strip along its seep from the lymphatic's edge (v 0) to as far as it seeps on (v 1), drawn up to the drop; the liver runners' soft streak (DEW_TRAIL_GLSL).
+const TRAIL_VS = /* glsl */ `
+uniform float uR;
+uniform float uZ;
+uniform float uT;
+uniform float uStill;
+uniform float uAmt;
+uniform float uOn;
+attribute vec2 aC;
+attribute vec3 aS;
+attribute vec4 aB;
+attribute vec2 aV;
+varying float vV;
+varying float vX;
+varying float vHalf;
+varying float vA;
+varying float vLen;
+varying float vOut;
+${LOB_CLIP_VS_GLSL}
+${LOB_WARP_GLSL}
+${DEW_LIFE_GLSL}
+void main() {
+  float r = aB.x, on = aS.z, s = max(length(aS.xy), 1e-6), L = s * (1.0 + on);
+  vec3 life = seepLife(fract(uT + aB.y));
+  float k = 2.0 * life.z - 1.0, m = k < 0.0 ? k : k * on;
+  vLen = (m + 1.0) / (1.0 + on);
+  vV = aV.x;
+  vHalf = ${glslNum(TRAIL.half)} * r;
+  vOut = min(${glslNum(TRAIL.fadeOutR)} * r / L, ${glslNum(TRAIL.fadeOutMax)});
+  vA = ${glslNum(TRAIL.a)} * life.y * smoothstep(aB.z, aB.z + 0.2, uAmt) * uOn * (1.0 - uStill);
+  vX = aV.y * (vHalf + ${glslNum(2 * LOBULE_DEW_PX)});
+  vec2 d = aS.xy / s, c = aC + aS.xy * (aV.x * (1.0 + on) - 1.0) + vec2(-d.y, d.x) * vX;
+  vLobP = c;
+  vec2 p = lobWarp(c);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x * uR, -p.y * uR, uZ, 1.0);
+}`;
+const TRAIL_FS = /* glsl */ `
+uniform vec3 uTrail;
+varying float vV;
+varying float vX;
+varying float vHalf;
+varying float vA;
+varying float vLen;
+varying float vOut;
+${FADE_GLSL}
+${LOB_CLIP_FS_GLSL}
+${DEW_TRAIL_GLSL}
+void main() {
+  float px = fwidth(vX);
+  if (vA < 0.002 || vV > vLen || fadedOut() || lobClipped()) discard;
+  float a = dewTrail(vV, vLen, vX, vHalf, px, vOut) * vA;
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(uTrail * a, a);
 }`;
 const WASH_VS = /* glsl */ `
 uniform float uR;
@@ -221,18 +290,21 @@ void main() {
 /** The programs, for the GLSL compile test (src/debug/gl-auto.ts reads GL_PROGRAMS). */
 export const GL_PROGRAMS = [
   { name: 'lobule dew', vs: BEAD_VS, fs: BEAD_FS },
+  { name: 'lobule dew trail', vs: TRAIL_VS, fs: TRAIL_FS },
   { name: 'lobule dew wash', vs: WASH_VS, fs: WASH_FS },
 ] as const;
 
 const premult = { transparent: true, depthTest: true, depthWrite: false, side: DoubleSide, toneMapped: false,
   blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor } as const;
 
-/** The lobule's dew and wash: two meshes for the lobule's group. `step` each frame; true while anything moves. */
+/** The lobule's dew, its big drops' trails and its wash: three meshes for the lobule's group. `step` each frame; true while anything moves. */
 export class LobuleDew {
   readonly beads: Mesh;
+  readonly trails: Mesh;
   readonly wash: Mesh;
   readonly placed: readonly LobuleBead[];
   private readonly bm: ShaderMaterial;
+  private readonly tm: ShaderMaterial;
   private readonly wm: ShaderMaterial;
   private turn = 0;
   private stillK = NaN;
@@ -259,6 +331,21 @@ export class LobuleDew {
         ...dewToneUniforms(), fade, uWarp: warp, ...clip } });
     this.beads = new Mesh(g, this.bm);
     this.beads.name = 'lobule3d/dew'; this.beads.frustumCulled = false; this.beads.renderOrder = ORDER.lobuleDew; gate(this.beads, 0);
+    // the big drops' trails: a strip of 8 steps each along its seep, sharing the beads' cycle
+    const tr = this.placed.filter((b) => b.trail), S = 8, tc: number[] = [], ts: number[] = [], tb: number[] = [], tv: number[] = [], ti: number[] = [];
+    tr.forEach((b, j) => {
+      for (let k = 0; k <= S; k++) for (const side of [-1, 1]) { tc.push(b.x, b.y); ts.push(b.sx, b.sy, b.on); tb.push(b.r, b.phase, b.th, 0); tv.push(k / S, side); }
+      for (let k = 0; k < S; k++) { const a = j * (S + 1) * 2 + k * 2; ti.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    });
+    const tg = new BufferGeometry();
+    tg.setAttribute('position', new Float32BufferAttribute(new Float32Array(tc.length / 2 * 3), 3));
+    tg.setAttribute('aC', new Float32BufferAttribute(tc, 2)); tg.setAttribute('aS', new Float32BufferAttribute(ts, 3)); tg.setAttribute('aB', new Float32BufferAttribute(tb, 4));
+    tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setIndex(ti);
+    const bu = this.bm.uniforms;
+    this.tm = new ShaderMaterial({ name: 'lobule dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, ...premult,
+      uniforms: { uR: bu.uR!, uZ: bu.uZ!, uT: bu.uT!, uStill: bu.uStill!, uAmt: bu.uAmt!, uOn: bu.uOn!, uTrail: { value: new Color() }, fade, uWarp: warp, ...clip } });
+    this.trails = new Mesh(tg, this.tm);
+    this.trails.name = 'lobule3d/dew-trails'; this.trails.frustumCulled = false; this.trails.renderOrder = ORDER.lobuleDewTrail; gate(this.trails, 0);
     // the wash: the lobule's own hexagon (its corners about its centre), warped with it
     const wg = new BufferGeometry(), P: number[] = [0, 0, 0], W: number[] = [];
     net.corners.forEach((c, i) => { P.push(c[0], c[1], 0); W.push(0, i + 1, ((i + 1) % 6) + 1); });
@@ -272,6 +359,7 @@ export class LobuleDew {
   applyLook(look: LookId): void {
     const c = dewColours(look);
     setDewTones(this.bm.uniforms, c);
+    (this.tm.uniforms.uTrail!.value as Color).setRGB(...c.trail);
     (this.wm.uniforms.uWashC!.value as Color).setRGB(...c.wash);
   }
   /** One frame. `amount`: how much dew the overflow makes (0..1, the model's, eased); `on`: the slide's ask times the lymph layer's fade (0..1, eased); `washOn` the slide's
@@ -280,6 +368,7 @@ export class LobuleDew {
     const dt = this.at < 0 ? 0 : Math.min(100, Math.max(0, now - this.at));
     this.at = now;
     const shows = gate(this.beads, amount * on, 0.002), washes = gate(this.wash, amount * washOn, 0.002);
+    gate(this.trails, this.placed.some((b) => b.trail) ? amount * on : 0, 0.002);
     const u = this.bm.uniforms;
     u.uAmt!.value = amount; u.uOn!.value = on; this.wm.uniforms.uWash!.value = amount * washOn;
     // (Reduce Motion: every bead eases whole and holds still over D_SMALL, never in one frame)
@@ -292,5 +381,5 @@ export class LobuleDew {
     if (shows && run > 0) { this.turn = (this.turn + (dt / 1000 / DEW_PERIOD_S) * run) % 1; u.uT!.value = this.turn; moving = true; }
     return moving && (shows || washes);
   }
-  dispose(): void { this.beads.geometry.dispose(); this.bm.dispose(); this.wash.geometry.dispose(); this.wm.dispose(); }
+  dispose(): void { this.beads.geometry.dispose(); this.bm.dispose(); this.trails.geometry.dispose(); this.tm.dispose(); this.wash.geometry.dispose(); this.wm.dispose(); }
 }

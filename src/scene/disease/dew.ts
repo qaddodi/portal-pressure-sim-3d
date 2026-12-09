@@ -59,6 +59,33 @@ export function trailLife(u: number): [number, number] {
   return [1, 0.3 * (1 - ease((u - 0.48) / 0.12))];
 }
 
+/** A number written into a program (four places). */
+export const glslNum = (n: number): string => n.toFixed(4);
+/** The wet trail's soft streak, the liver's runners' and the lobule's big seeping drops' (his words 9 Dec 2026: "start faded maybe and finish faded", "even the sides of the
+ *  line should be faded? or blurred?", "shouldn't be so well demarcated"; then of the lobule, "the big ones to leave trails like in the anatomy view liver drops").
+ *  `half`: the streak falls from its middle to nothing at this share of the drop's radius on each side, so it carries the same weight as the old 0.34-radius line with hard sides
+ *  and is that wide at half its strength; `fadeIn`: it fades in over this share of its path from where the drop set off; `fadeOutR`: it fades out over this many radii into
+ *  the drop (never more than `fadeOutMax` of the path); `a`: its opacity while its drop is whole (the mock's runner trail). */
+export const TRAIL = { half: 0.34, fadeIn: 0.3, fadeOutR: 2.5, fadeOutMax: 0.3, a: 0.34 } as const;
+/** The trail's strength in TypeScript (DEW_TRAIL_GLSL's twin, for the node pictures and the tests), 0..1 (times its opacity), at `v` along the path (0 where the drop set off,
+ *  1 at the path's end) and `x` across it, while `len` of the path is drawn; `r` the drop's radius, `L` the path's length, `px` one screen pixel (all one unit). */
+export function trailAt(v: number, x: number, len: number, r: number, L: number, px: number): number {
+  if (v < 0 || v > len) return 0;
+  const sm = (e0: number, e1: number, t: number) => { const k = Math.min(1, Math.max(0, (t - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+  const half = TRAIL.half * r, h = Math.max(half, px);
+  return (1 - sm(0, h, Math.abs(x))) * (half / h) * sm(0, TRAIL.fadeIn, v) * sm(0, trailOut(r, L), len - v);
+}
+/** How much of its path the trail fades out over into its drop. */
+export const trailOut = (r: number, L: number): number => Math.min(TRAIL.fadeOutR * r / L, TRAIL.fadeOutMax);
+/** The same in GLSL: `hw` the half width (TRAIL.half of the radius), `px` one pixel (fwidth of `x`, taken before any discard), `fo` trailOut. */
+export const DEW_TRAIL_GLSL = /* glsl */ `
+float dewTrail(float v, float len, float x, float hw, float px, float fo) {
+  if (v < 0.0 || v > len) return 0.0;
+  float h = max(hw, px);
+  return (1.0 - smoothstep(0.0, h, abs(x))) * (hw / h) * smoothstep(0.0, ${glslNum(TRAIL.fadeIn)}, v) * smoothstep(0.0, fo, len - v);
+}
+`;
+
 /** A lobule drop's turn (Mohammad 9 Dec 2026: "Just like the lymph drops on the figure liver can we make the lymph kinda seep outwards from the lymph ductule in lobule view?
  *  ... Like instead of the droplets disappearing in place"): it nucleates at its lymphatic, seeps steadily outward, whole by the time it passes its own place at mid turn, and
  *  fades to nothing as it seeps on as far again; then it is gone a little while. Its size and opacity (0..1) and how far along its path it is (0 at the lymphatic, 0.5 at

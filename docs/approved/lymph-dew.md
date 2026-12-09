@@ -70,6 +70,23 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   arteriole or ductule it stops short (5 of 165). Under Reduce Motion each holds whole and still at its place. The bead, its sizes and its five
   greens are unchanged. Loop: `lymph-dew-mocks-9dec/lobule-seep-tract-3x.mp4` (his frame, today's drops taken out, the built code's drops).
 
+## His words, 8 Dec 2026, 8:33 to 8:54 PM ET (built as he asked, no mock)
+(The headings dated 9 Dec above carry the UTC date; that evening is 8 Dec in Eastern time.)
+- Of the liver runners' wet trail, on his close-up: "the lines of the seeping also need to like start faded maybe and finish faded? so they don't
+  have sharp beginning and sharp end?", then "i mean even the sides of the line should be faded? or blurred? i don't know", then "shouldn't be so
+  well demarcated", then "i still want teh trails to be good and mock the translucency".
+- Of the lobule's seep (201cdc761): "i like the radiating drops from the portal triad" (approved), then "the big ones to leave trails like in the
+  anatomy view liver drops".
+- Built (disease/dew.ts TRAIL, trailAt, DEW_TRAIL_GLSL, one streak for both): the trail is a soft streak with no hard edge. It fades in from
+  nothing over the first 0.3 of its path from where the drop set off, fades out into the drop over its last 2.5 drop radii (never more than 0.3 of
+  the path), and across its width falls from its middle to nothing at 0.34 radii each side. It carries the same weight as the old line and is as
+  wide at half its strength; its opacity (0.34, then 0.3, then gone after the drop) and colour #C9DFBC are unchanged. The old trail (191a449ee to
+  201cdc761) was a 0.34-radius line with hard sides and hard ends.
+- Built: the lobule's middling and large drops round each portal tract (radius 2.6 mock px or more before DEW_K, 17 of the 165) leave that
+  trail from the edge of their lymphatic to wherever the drop is, at 0.34 while the drop is whole, fading with it; under Reduce Motion it is gone,
+  as the runners' are. The small drops and the edge lymphatic's drops leave none.
+- Asked as a mock, not built: "I feel those droplets have to be trnslucent somehow?" (the drops' body letting the liver show through).
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.

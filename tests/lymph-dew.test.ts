@@ -7,11 +7,13 @@
 // 9 Dec 2026, his card pick on the mocks (/mnt/project-files/lymph-dew-mocks-9dec/): "Halo off + A on lobule and liver", after "I hate 123 ... 4 is good. Maybe more drops in
 // lobule and color variances": the lobule has twice the drops, laid as mock A laid them; every bead of the lobule and the liver wears one of five close greens, mock A's; the
 // Ascites fill slide no longer glows the liver white over the dew's green edge glow. Then "can we make the lymph kinda seep outwards from the lymph ductule in lobule view? ...
-// Like instead of the droplets disappearing in place": each lobule drop leaves its lymphatic, seeps out through its place and fades as it seeps on.
+// Like instead of the droplets disappearing in place": each lobule drop leaves its lymphatic, seeps out through its place and fades as it seeps on. Then, of the runners' wet
+// trails: "start faded maybe and finish faded", "even the sides of the line should be faded? or blurred?", "shouldn't be so well demarcated": a soft streak, no hard edge.
+// And "i like the radiating drops from the portal triad the big ones to leave trails like in the anatomy view liver drops": the lobule's big tract drops leave the same trail.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Matrix4 } from 'three';
+import { type BufferGeometry, Color, Matrix4, ShaderMaterial } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -26,11 +28,14 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_K, DEW_PEAK, DEW_TONES, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, weepAmount } from '../src/scene/disease/dew.ts';
-import { LOBULE_DEW_PX, lobuleBeadNow, lobuleDew } from '../src/scene/lobule/dew.ts';
+import { DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
+  weepAmount } from '../src/scene/disease/dew.ts';
+import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
-import { CROSSING, CROSSING_HALF_PX, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, glowAt, liverDew, meshOutline, weepingEdge } from '../src/scene/disease/weep.ts';
+import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
+import { block, shaderText } from './shader-text.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, glowAt, liverDew, meshOutline, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
 
@@ -265,6 +270,85 @@ test('the glow is the mock\'s: a 12 px line blurred 6 px at 0.32, the same on bo
   assert.ok(Math.abs(glowAt(0, GLOW.mid) / glowAt(0, GLOW.full) - 0.6) < 1e-9, '0.6 at the mask\'s middle stop');
 });
 
+test('every runner\'s wet trail is a soft streak: it fades in where the drop hung, fades out into the drop and fades across its width to nothing, as heavy and as wide as the old line', () => {
+  const runs = liverDew(P, weepingEdge(P, meshOutline(I, RD))).filter((b) => b.run > 0), px = LIVER_DEW_PX / 2.3;
+  assert.equal(runs.length, RUNNERS.length);
+  for (const b of runs) {
+    const r = b.r, L = b.run, half = TRAIL.half * r;
+    for (const len of [0.15, 0.5, 1]) {
+      assert.equal(trailAt(0, 0, len, r, L, px), 0, 'nothing where the drop hung');
+      assert.equal(trailAt(len, 0, len, r, L, px), 0, 'nothing at the end it runs into the drop');
+      assert.equal(trailAt(len + 1e-6, 0, len, r, L, px), 0, 'nothing past the drawn length');
+      let last = 0, peak = 0, fell = false;
+      for (let k = 0; k <= 200; k++) {
+        const a = trailAt(len * k / 200, 0, len, r, L, px);
+        if (a < last - 1e-12) fell = true; else assert.ok(!fell || a <= last + 1e-12, 'rises once, then falls: no step along it');
+        last = a; peak = Math.max(peak, a);
+      }
+      if (len === 1) assert.ok(Math.abs(peak - 1) < 1e-9, 'whole between its faded ends');
+    }
+    // across its width, at the middle of a whole run
+    assert.equal(trailAt(0.5, half, 1, r, L, px), 0, 'nothing at its sides');
+    assert.equal(trailAt(0.5, -half * 1.01, 1, r, L, px), 0, 'nothing outside it');
+    let w = 0, last = Infinity, at50 = NaN;
+    for (let k = 0; k <= 400; k++) {
+      const x = half * k / 400, a = trailAt(0.5, x, 1, r, L, px);
+      assert.ok(a <= last + 1e-12, 'falls from its middle to its sides');
+      if (Number.isNaN(at50) && a <= 0.5) at50 = x;
+      last = a; w += a * (half / 400) * (k === 0 || k === 400 ? 1 : 2);
+    }
+    assert.ok(Math.abs(w / (0.34 * r) - 1) < 0.01, `as heavy as the old 0.34-radius line (${(w / (0.34 * r)).toFixed(3)})`);
+    assert.ok(Math.abs(2 * at50 / (0.34 * r) - 1) < 0.02, `as wide as it at half strength (${(2 * at50 / (0.34 * r)).toFixed(3)})`);
+    const into = trailOut(r, L) * L / r;
+    assert.ok(into >= 2.4 && into <= 2.5 + 1e-9, `fades into the drop over ${into.toFixed(2)} radii`);
+  }
+  // the liver's and the lobule's programs draw it with the one function (run here as written, against the twin), at the same width and fade
+  const fn = block(shaderText(DEW_TRAIL_GLSL), 'float dewTrail');
+  const body = fn.slice(fn.indexOf('{') + 1, fn.lastIndexOf('}')).replace(/\bfloat\s+/g, 'let ').replace(/(\d)\.0\b/g, '$1');
+  const sm = (e0: number, e1: number, t: number) => { const k = Math.min(1, Math.max(0, (t - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+  const glsl = new Function('v', 'len', 'x', 'hw', 'px', 'fo', 'smoothstep', 'max', 'abs', body) as (...a: unknown[]) => number;
+  for (const [v, len, x] of [[0.1, 1, 0], [0.5, 1, 0.3], [0.9, 0.95, -0.5], [0.97, 1, 0.1], [0.2, 0.3, 0.05], [0.31, 0.3, 0]]) {
+    const r = 1, L = 12, px = 0.2;
+    assert.ok(Math.abs(glsl(v, len, x * r, TRAIL.half * r, px, trailOut(r, L), sm, Math.max, Math.abs) - trailAt(v!, x! * r, len!, r, L, px)) < 1e-9, 'the program\'s streak is the twin\'s');
+  }
+  for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew trail')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew trail')!]) {
+    assert.ok(shaderText(prog.fs).includes(fn), `${prog.name} carries the shared streak`);
+    assert.match(shaderText(prog.fs), /dewTrail\(vV, vLen, vX, vHalf, px, vOut\)/, `${prog.name} draws it`);
+    assert.match(shaderText(prog.vs), /vHalf = 0\.3400 \* r;/, `${prog.name}: the half width`);
+    assert.match(shaderText(prog.vs), /vOut = min\(2\.5000 \* r \/ L, 0\.3000\);/, `${prog.name}: the fade into the drop`);
+  }
+});
+
+test('the lobule\'s big drops from each portal triad leave the liver runners\' soft trail from their lymphatic to the drop, fading with it, gone under Reduce Motion', () => {
+  const net = buildLobule(), d = lobuleDew(net), px = LOBULE_DEW_PX, big = d.filter((b) => b.trail);
+  assert.equal(LOBULE_TRAIL_R0, 2.6, 'the mock\'s middling and large drops');
+  for (const b of d) assert.equal(b.trail, b.at === 'tract' && b.r / px / DEW_K >= LOBULE_TRAIL_R0 - 1e-9, 'a tract\'s big drops, and only they');
+  assert.ok(big.length >= 12 && big.length <= 24, `${big.length} trails`);
+  assert.ok(new Set(big.map((b) => net.triads.reduce((p, q) => (Math.hypot(q.lv[0] - b.x, q.lv[1] - b.y) < Math.hypot(p.lv[0] - b.x, p.lv[1] - b.y) ? q : p)).i)).size >= 5, 'round most tracts');
+  for (const b of big) {
+    const mid = 0.04 + 0.81 / 2 - b.phase;
+    for (let u = 0; u < 1; u += 0.01) {
+      const t = lobuleTrailNow(b, u, 1, 0), bead = lobuleBeadNow(b, u, 1, 0);
+      assert.deepEqual(t.from, [b.x - b.sx, b.y - b.sy], 'it sets off at the lymphatic\'s edge');
+      const at: [number, number] = [t.from[0] + (b.sx / Math.hypot(b.sx, b.sy)) * t.len * t.L, t.from[1] + (b.sy / Math.hypot(b.sx, b.sy)) * t.len * t.L];
+      if (bead.a > 0.002) assert.ok(Math.hypot(at[0] - bead.c[0], at[1] - bead.c[1]) < 1e-9, 'and runs to its drop');
+      assert.ok(Math.abs(t.a - TRAIL.a * bead.a) < 1e-9, 'it fades with its drop');
+      assert.equal(lobuleTrailNow(b, u, 1, 1).a, 0, 'Reduce Motion: no trail');
+    }
+    const whole = lobuleTrailNow(b, mid, 1, 0);
+    assert.ok(Math.abs(whole.len - 1 / (1 + b.on)) < 1e-9 && Math.abs(whole.a - TRAIL.a) < 1e-9, 'whole to its place at mid turn');
+    assert.equal(trailAt(0, 0, whole.len, b.r, whole.L, px / 2), 0, 'faded where it sets off');
+    assert.equal(trailAt(whole.len, 0, whole.len, b.r, whole.L, px / 2), 0, 'and into its drop');
+  }
+  for (const b of d.filter((q) => !q.trail)) assert.equal(lobuleTrailNow(b, 0.5 - b.phase, 1, 0).a, 0, 'the small drops leave none');
+  // the mesh: one strip of eight steps for each, under the drops, coloured as the liver's trail
+  const dew = new LobuleDew(net, 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms());
+  assert.equal(dew.trails.geometry.getIndex()!.count, big.length * 8 * 6);
+  assert.ok(dew.trails.renderOrder < dew.beads.renderOrder && dew.trails.renderOrder > ORDER.lobuleUnit);
+  const tm = dew.trails.material, tc = tm instanceof ShaderMaterial ? (tm.uniforms.uTrail!.value as Color).toArray() : [];
+  assert.deepEqual(tc.map((v) => +v.toFixed(6)), dewColours('light').trail.map((v) => +v.toFixed(6)));
+});
+
 test('the colours are the tokens\', and the tokens are the approved mock\'s', () => {
   const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
   for (const look of ['light', 'dark'] as const) {
@@ -279,6 +363,7 @@ test('the colours are the tokens\', and the tokens are the approved mock\'s', ()
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s glow between its fill and its line, its dew after the gut and before the pool', () => {
   assert.ok(ORDER.lobuleWash > ORDER.lobuleCellPlate && ORDER.lobuleWash < ORDER.lobuleMarks);
   assert.ok(ORDER.lobuleDew > ORDER.lobuleUnit && ORDER.lobuleDew < ORDER.lobuleMark);
+  assert.ok(ORDER.lobuleDewTrail > ORDER.lobuleUnit && ORDER.lobuleDewTrail < ORDER.lobuleDew, 'the lobule\'s trails over the unit\'s outline, under its drops');
   const liver = organOrder(ORGAN_ORDER.indexOf('liver'));
   assert.ok(ORDER.liverWeepGlow > liver + 0.5 && ORDER.liverWeepGlow < liver + 1, 'after the fill and the seat, before the line');
   const gut = Math.max(...Object.values(GUT_RENDER).map((r) => r.ink));

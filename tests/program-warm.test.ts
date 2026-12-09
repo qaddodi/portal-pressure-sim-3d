@@ -144,7 +144,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/materials/cel.ts': { n: 2, how: 'graph', why: 'the toon and the ink of every object' },
   'scene/materials/prototypes.ts': { n: 8, how: 'stand-in', why: 'the stand-ins themselves (8 sites: the four gut depth variants are one loop, the liver dew\'s three programs another)' },
   'scene/disease/weep.ts': { n: 3, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew, its runners\' trails and its glow (made when the liver is first bound, the first frame after the splash)' },
-  'scene/lobule/dew.ts': { n: 2, how: 'micro', why: 'the lobule\'s dew and its wash, made in the lobule\'s constructor with its marks' },
+  'scene/lobule/dew.ts': { n: 3, how: 'micro', why: 'the lobule\'s dew, its big drops\' trails and its wash, made in the lobule\'s constructor with its marks' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
   'scene/post-aa.ts': { n: 2, how: 'pass', why: 'the anti-aliasing pass\'s copy and FXAA programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },
