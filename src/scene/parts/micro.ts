@@ -49,6 +49,16 @@ export const microPart = scenePart<CelScene>()({
   /** The micro parts may be stepped in a drawn frame: they are built and primed by the idle slices (nothing is built inside a frame),
    *  or a view of them is already shown (then the frame builds what is left, as it always did). */
   get microLive(): boolean { return this.microReady && (this.microPrimedNow || this.dive.visible); },
+  /** The Lobule's parts may be stepped in a drawn frame (they are primed); the sinusoid's wait for `microLive`. */
+  get lobuleLive(): boolean { return this.microLive || this.lobuleReadyNow; },
+  /** The Lobule's own parts are primed (its tiles, colours, first frame and first plate): a dive into the Lobule needs these and nothing of the sinusoid's.
+   *  Root cause of the long wait on Anatomy to Lobule (9 Dec): the Lobule's dive waited for the sinusoid's 907 shape steps too,
+   *  47% of the priming's steps in node (1,508 of 3,190 ms), which it never draws. */
+  get lobuleReadyNow(): boolean { return this.micro !== null && this.microPrimed && this.lobuleInked && this.lobuleFramed && this.micro.lobule.plateIn; },
+  /** The parts a dive into `view` needs are primed: the Lobule's alone for the Lobule, all of them for the sinusoid. */
+  primedFor(view: string): boolean { return view === 'lobule' ? this.lobuleReadyNow || this.microPrimedNow : this.microPrimedNow; },
+  /** The dive frame may be shown: the sinusoid's shapes are built, or the view is the Lobule (or the body, coming back from it) and its own parts are primed. */
+  get diveParts(): boolean { return this.microReady || (this.figureView !== 'sinusoid' && this.lobuleReadyNow); },
   /** Ready and primed: the first shown frame builds nothing. */
   get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn; },
   /** Builds the two 3D parts and prepares the sinusoid's shapes in slices of their own, each a task of its own in an idle slot (a timer where the browser has no idle callback: Safari), so no slice lands inside a
@@ -56,6 +66,8 @@ export const microPart = scenePart<CelScene>()({
    *  `microReady`. Once. */
   buildMicroIdle(urgent = false): void {
     if (this.microPrimedNow || this.disposed) return;
+    // (a dive into the Lobule whose own parts are primed waits for nothing: what is left, the sinusoid's shapes, is made at the idle slices' pace)
+    if (urgent && this.figureView === 'lobule' && this.lobuleReadyNow) urgent = false;
     if (urgent) this.wantWelds();   // (a person is about to look: the weld plan is wanted now, whatever the quiet ladder was going to do)
     // (a job that ended without priming (a step threw: the slot marks it done) is made again, so one bad slice can never leave every later dive waiting on a job that will not run)
     if (this.microJob?.done) this.microJob = null;
@@ -75,7 +87,6 @@ export const microPart = scenePart<CelScene>()({
     {
       if (this.disposed) return true;
       if (!this.micro) { this.microWhat = this.microSinus ? 'lobule constructor' : 'sinusoid constructor'; if (!this.microSinus) this.makeSinus(); else this.buildMicro(); }   // (one constructor a step)
-      else if (!this.micro.sinus.shapeReady) { this.microWhat = 'sinusoid shapes'; this.micro.sinus.prepareShapeStep(); }
       else if (!this.plateAsked) {
         // (the first plate, the longest wait of the priming: 20 s or more of the worker's time on a phone, iPhone ?perf at 7c785a55, "micro primed" at 36.6 s for 2.1 s of steps.
         //  Asked now, for the model as it is, so the worker paints beside the weld plan, the vessels, the tiles and the ink, not after them.
@@ -107,12 +118,6 @@ export const microPart = scenePart<CelScene>()({
         this.lobuleFramed = true; this.microWhat = 'lobule first frame'; this.micro.lobule.timeParts = true; this.micro.lobule.update(true, 0, 0, 1, true);
         this.micro.lobule.timeParts = false; this.microWhat = `lobule first frame, most in ${this.micro.lobule.costliest()}`;
       }
-      else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
-        const up = ++this.primeSinusAt;
-        this.microWhat = `sinusoid piece ${up}`;
-        this.micro.sinus.update(true, 1, true, up);
-        if (up >= 4) this.microPrimed2 = true;
-      }
       else if (!this.micro.lobule.plateIn) {
         // (the Lobule's first plate is painted in the plate worker, never in a slice here (10 s of CPU on a laptop: the freeze after load, 1 Dec): lay it in if it has come,
         // else stand down; onPlateIn takes the priming up again when it comes. A page with no worker paints it here, as before)
@@ -122,6 +127,15 @@ export const microPart = scenePart<CelScene>()({
         this.micro.lobule.timeParts = false; this.microWhat = `lobule plate, most in ${this.micro.lobule.costliest()}`;
         if (!this.micro.lobule.plateIn) { this.microJob = null; return true; }
       }
+      else if (!this.micro.sinus.shapeReady) { this.microWhat = 'sinusoid shapes'; this.micro.sinus.prepareShapeStep(); }
+      else if (!this.microPrimed2) {   // (the same for the sinusoid's tail, Kupffer cell, pores and colours: one keyed piece a step)
+        const up = ++this.primeSinusAt;
+        this.microWhat = `sinusoid piece ${up}`;
+        this.micro.sinus.update(true, 1, true, up);
+        if (up >= 4) this.microPrimed2 = true;
+      }
+      // (the Lobule is whole: a dive waiting for it goes now, and what is left, the sinusoid's shapes, is made at the idle slices' own pace, never rushed through the flight)
+      if (this.lobuleReadyNow && !this.microPrimedNow && this.heldDive && this.figureView === 'lobule') { this.releaseDive(); return !this.microJob; }
       if (this.microPrimedNow) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }
       return false;
     }

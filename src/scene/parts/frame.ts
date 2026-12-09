@@ -106,7 +106,8 @@ export const framePart = scenePart<CelScene>()({
         this.stepSinusDive(); this.stepCutaway(); this.stepPortrait(); lap('dive, cutaway, portrait');
         // (the micro parts are stepped in a frame only once the idle slices have built them (microLive): `lobule3d.update` builds the vessels' meshes
         // at once if nobody has, 218 ms in node, 187 ms in the iPhone's ?perf, a dropped frame in Anatomy)
-        const live = this.microLive;
+        // (the Lobule's parts are stepped once the Lobule is primed; the sinusoid's wait for theirs, which the idle slices go on with after a dive into the Lobule has gone)
+        const live = this.microLive, lobLive = this.lobuleLive;
         if (live) this.micro!.sinus.pinTraffic(this.micro3d);
         this.sinus.flow = this.flowRate.value;
         const lobMoving = this.lobule.update(now), sinMoving = this.sinus.update(now);
@@ -114,16 +115,16 @@ export const framePart = scenePart<CelScene>()({
         // (the 3D lobule dissolves as the camera goes down onto the sinusoid, and stands aside once landed: its solid tiles and tubes rise above the sinusoid's plane and would cross it in the foreground)
         // (the lobule stays whole under the sinusoid until the sinusoid is whole over it, then stands aside: both dissolving at once let the page show through, docs/decisions.md "Lobule to sinusoid handoff")
         const dv = this.sinus.diveShareNow, under = !this.sinus.isVisible ? 0 : dv == null ? 1 : smoothstep01(LOBULE_UNDER_FROM, LOBULE_UNDER_FROM + 0.04, dv);
-        const lob3 = live && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
+        const lob3 = lobLive && this.lobule3d.update(this.micro3d, under, now, this.flowRate.value, false, this.fadeNow);
         lap('lobule 3d update');
-        if (live) clock.noteParts('camera', 'scene micro lobule 3d update', this.lobule3d.laps);
+        if (lobLive) clock.noteParts('camera', 'scene micro lobule 3d update', this.lobule3d.laps);
         // (pictures laid while the Lobule was not drawn go up in bands now, not whole in its first frame: lobule3d.ts stepAway)
-        const away = live && this.lobule3d.stepAway();
+        const away = lobLive && this.lobule3d.stepAway();
         lap('lobule pictures sent ahead');
         // (the strands painted again for the zoom, once the camera rests: strand-detail.ts)
-        const det3 = live && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
+        const det3 = lobLive && this.lobule3d.stepDetail(this.rig.camera, this.rig.isMoving, this.rig.viewWidth);
         lap('strand detail');
-        if (live) this.lobule3d.stepLines(this.rig.camera, this.rig.viewWidth);
+        if (lobLive) this.lobule3d.stepLines(this.rig.camera, this.rig.viewWidth);
         lap('strand lines');
         if (live) this.sinus3d.setLobuleTop(this.lobule3d.diveTopZ());
         const sin3 = live && this.sinus3d.update(this.micro3d, this.flowRate.value);

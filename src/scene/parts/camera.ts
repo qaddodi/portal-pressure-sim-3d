@@ -25,7 +25,7 @@ export const cameraPart = scenePart<CelScene>()({
     const isPlay = shotIn === 'play' || shotIn === SHOTS.play, deckFit = typeof shotIn !== 'string' && !!shotIn.fitBox;
     const whole = isPlay ? wholeShot(this.disease.fluidGoalMl) : deckFit ? fitWith(shotIn as Shot, this.disease.fluidGoalMl) : null, shot = whole && whole !== SHOTS.play ? whole : shotIn;
     this.wholeOn = whole; this.wholeBase = deckFit ? shotIn as Shot : null;
-    if ((this.figureView === 'lobule' || this.figureView === 'sinusoid') && !this.microPrimedNow) { this.hold({ shot, room, ms, ease }); this.buildMicroIdle(true); return; }
+    if ((this.figureView === 'lobule' || this.figureView === 'sinusoid') && !this.primedFor(this.figureView)) { this.hold({ shot, room, ms, ease }); this.buildMicroIdle(true); return; }
     this.hold(null);
     this.rig.goTo(shot, room, now, ms, keepHand, ease ?? null); this.moving = true;
   },
@@ -49,7 +49,7 @@ export const cameraPart = scenePart<CelScene>()({
     this.heldDive = h;
     // (while the dive waits the chase stands still with the rest of the camera; the dive takes the picture on from there: camera/rig.ts absorbChase)
     this.rig.holdChase = !!h;
-    if (h && !this.microPrimedNow) {
+    if (h && !this.primedFor(this.figureView)) {
       this.holdCue ??= waitCue(this.figureView === 'sinusoid' ? 'the sinusoid' : 'the lobule');
       if (this.micro?.lobule.weldsWait) this.holdCue.progress?.(this.micro.lobule.weldsProgress);
     }
@@ -68,9 +68,11 @@ export const cameraPart = scenePart<CelScene>()({
   /** The micro views are ready: a waiting dive starts now (only while its view is still the one asked for: a tap back to the body in the meantime replaced it). */
   releaseDive(): void {
     const h = this.heldDive;
-    if (!h || !this.microPrimedNow) return;
+    if (!h || !this.primedFor(this.figureView)) return;
     this.hold(null);
     if (this.figureView === 'lobule' || this.figureView === 'sinusoid') this.goTo(h.shot, h.room, clock.now(), h.ms, h.ease);
+    // (a dive into the Lobule that went with the sinusoid's shapes still to make: the job that was rushed for it goes on at the idle slices' pace, never rushed through the flight)
+    if (this.figureView === 'lobule' && !this.microPrimedNow && this.microJob) { this.microJob.cancel(); this.microJob = null; this.buildMicroIdle(false); }
   },
   /** The hand's zoom over the shot's own framing (1 = as framed). */
   get handZoom(): number { return this.rig.handZoom; },

@@ -10,9 +10,9 @@ test('a frame in Anatomy never builds the lobule vessels while the idle slices a
   const scene = new CelScene();
   let at = 1000; const frame = (): number => timeOf(() => scene.update((at += 16)));
   for (let i = 0; i < 20; i++) frame();
-  // (the slices up to and including the sinusoid's shapes: microReady is true, the lobule's vessels are not built yet)
-  let guard = 0; while (!scene.microReady && guard++ < 5000) scene.microStep();
-  assert.ok(scene.microReady, 'the shapes were prepared');
+  // (the slices up to the first plate asked, the Lobule's own parts coming first since 9 Dec: both views are made, the lobule's vessels are not built yet)
+  let guard = 0; while (!scene.plateAsked && guard++ < 5000) scene.microStep();
+  assert.ok(scene.micro && scene.plateAsked, 'the views were made');
   const lob = scene.micro!.lobule as unknown as { vesselsBuilt: boolean };
   assert.equal(lob.vesselsBuilt, false, 'the slices have not got to the vessels yet');
   assert.equal(scene.microLive, false, 'the frame does not step the micro parts yet');

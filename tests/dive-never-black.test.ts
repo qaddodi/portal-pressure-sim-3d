@@ -8,7 +8,7 @@ import { createQuiet, RUSH_BUDGET_MS, type QuietEnv } from '../src/clock/idle.ts
 import { sceneSource } from './helpers/scene-source.ts';
 
 type Priv = {
-  figureView: string; hideLeftBehind: boolean; fadeNow: number; microReady: boolean; microPrimedNow: boolean; diveHeld: boolean;
+  figureView: string; hideLeftBehind: boolean; fadeNow: number; microReady: boolean; microPrimedNow: boolean; lobuleReadyNow: boolean; diveHeld: boolean;
   dive: { visible: boolean }; livePoint: unknown; rig: { camera: { position: { copy(v: unknown): void } }; goTo: (...a: unknown[]) => void };
   diveReady: { step(now: number): void; value: number }; fadeBody(): void; buildMicro(): void; microStep(): boolean; buildMicroIdle(u?: boolean): void;
   goTo(shot: unknown, room: unknown, now: number, ms?: number): void; holdRoom(r: unknown): void;
@@ -30,7 +30,8 @@ test('a dive into the lobule waits for its 3D parts: the camera does not move un
   const late = { x: 0, y: 0, w: 500, h: 600 };
   sc.holdRoom(late);
   while (!sc.microStep()) { /* the micro views' steps, as the slot would run them */ }
-  assert.equal(sc.microPrimedNow, true);
+  // (9 Dec: a dive into the Lobule starts the moment the Lobule's own parts are primed; the sinusoid's are made after, tests/dive-lobule-waits-for-lobule.test.ts)
+  assert.equal(sc.lobuleReadyNow, true);
   assert.equal(moves.length, 1, 'the held dive starts the moment they are ready');
   assert.equal(moves[0]![0], 'lobule'); assert.deepEqual(moves[0]![1], late); assert.equal(moves[0]![3], 1200);
   assert.equal(sc.diveHeld, false);

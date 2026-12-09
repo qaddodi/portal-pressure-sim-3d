@@ -57,7 +57,7 @@ export const viewsPart = scenePart<CelScene>()({
     const v = this.figureView;
     this.body.visible = v === 'body' || v === 'circuit' || this.fadeNow > 0;
     this.lobule.setVisible(v === 'lobule'); this.sinus.setVisible(v === 'sinusoid');
-    this.dive.visible = (v === 'lobule' || v === 'sinusoid') && this.microReady;
+    this.dive.visible = (v === 'lobule' || v === 'sinusoid') && this.diveParts;
     this.hideLeftBehind = false;
     this.passHold.snap(0);   // (landed: nothing is passed through. At the sinusoid its band is stronger than the hold, so this is never seen)
   },
@@ -66,13 +66,13 @@ export const viewsPart = scenePart<CelScene>()({
     // the dive's effects belong to a dive (or to the lobule and the sinusoid): a close-up of the body at rest (a deck's zoom on the liver) is outside every dive and never fades the organs or opens the window
     // (and only as far as the dive's own parts can be drawn: `diveReady` is 0 until they are built, then eases to 1. With goTo holding every dive until they are, this is the second guard, for a
     //  camera that reaches the liver by any other road: the body is never dissolved into nothing, so no timing can show the bare ground, the black screen of 22 Nov)
-    if (this.microReady && this.diveReady.target !== 1) { if (this.inDive() && this.figureView !== 'body') this.diveReady.to(1, { ms: DIVE_READY_MS }); else this.diveReady.snap(1); }
+    if (this.diveParts && this.diveReady.target !== 1) { if (this.inDive() && this.figureView !== 'body') this.diveReady.to(1, { ms: DIVE_READY_MS }); else this.diveReady.snap(1); }
     const f0 = this.inDive() ? bodyFade(this.rig.camera.position.distanceTo(this.livePoint), this.diveIn()) : 1;
     const f = 1 - (1 - f0) * this.diveReady.value;
     // the lobule and the sinusoid live inside the liver: drawn only once the body has begun to dissolve (the camera is through the surface) or when one of them is the view at rest.
     // Before, the dive frame was on for the whole flight, so the see-through liver showed the lobule on its surface and the two fought in the wash (the dive's flicker).
     const dv = this.figureView === 'lobule' || this.figureView === 'sinusoid' ? (!this.hideLeftBehind || f < 1) : this.hideLeftBehind && f < 1;
-    const dvr = dv && this.microReady && this.diveReady.value > 0;   // (nothing of the dive is shown before its parts and their shapes are built: they are built in idle slices, never in a frame)
+    const dvr = dv && this.diveParts && this.diveReady.value > 0;   // (nothing of the dive is shown before its parts and their shapes are built: they are built in idle slices, never in a frame)
     if (this.dive.visible !== dvr) { this.dive.visible = dvr; this.moving = true; }
     if (f === this.fadeNow || (Math.abs(f - this.fadeNow) < 1e-3 && f > 0 && f < 1)) return;
     this.fadeNow = f;
