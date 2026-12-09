@@ -15,7 +15,7 @@ import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useVariant } from '../talk/variant-words.ts';
 import { shownResult } from '../talk/shown-state.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { figurePlan } from './figure-plan.ts';
 import { marksFollow } from '../../decks/hp/variant-marks.ts';
 import { slideLanded, onLanded } from './landing.ts';

@@ -12,7 +12,7 @@ import { ensureStates, useStates } from './calc.ts';
 import { setFigurePending } from '../../ui/deck/figure-pending.ts';
 import { readingsOf } from './readings-of.ts';
 import { mergeStates } from '../../ui/charts/baked/view.ts';
-import { copiedOf } from './deck.ts';
+import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
 import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, stopLapse } from './lapse.ts';

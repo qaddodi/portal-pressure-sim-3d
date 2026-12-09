@@ -7,7 +7,7 @@ import { slidePlot } from '../layout/card-size.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { CHART_VISUALS } from '../../decks/charts.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { changes } from '../../decks/hp/numbers.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';

@@ -1,6 +1,7 @@
 // A copied 2D deck as the deck the 3D app plays (the schema of src/decks/schema.ts): words as copied, the slide's own camera, view and lens from the plan,
 // the data card (tiles) from the slide's fields, and `numbers: 'states'`, so every number a slide prints comes from that slide's own state in the engine.
 // Nothing here is typed per slide; a slide that asks for something the 3D figure cannot do yet keeps its words and its shot and is listed by hooks.ts.
+import { setCopied } from './copied-of.ts';
 import { ownKeys } from '../../ui/deck/from2d/card-tiles.js';
 import { TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { eqToneOf, eqToneOfClass } from '../eq-tone.ts';
@@ -153,9 +154,7 @@ export function slideOf(deckId: string, s: CopiedSlide, i: number, prevCath: Cat
   };
 }
 
-/** The copied deck a played deck came from (its slides' model steps are what the states are computed from). */
-const COPIED = new Map<string, CopiedDeck>();
-export const copiedOf = (id: string): CopiedDeck | undefined => COPIED.get(id);
+export { copiedOf } from './copied-of.ts';
 
 /** Every slide through 2D's own slide-instrument.js, as the presenter does once a deck is loaded: a time-lapse slide that names no instrument gets the flow-time chart of its two tiles, a procedure slide its event graph. */
 const withInstruments = (c: CopiedDeck): CopiedDeck => ({ ...c, slides: c.slides.map((s) => (instrumentOf(s) ?? s) as CopiedSlide) });
@@ -192,7 +191,7 @@ export function holdNearFrames(slides: Slide[]): Slide[] {
 
 export function toDeck(c0: CopiedDeck): Deck {
   const c = withInstruments(c0);
-  COPIED.set(c.id, c);
+  setCopied(c);
   let cath: CathState | undefined;
   const slides = holdNearFrames(c.slides.map((s, i) => { const x = slideOf(c.id, s, i, cath); if (x.cath) cath = x.cath; else if (!s.cathKeep) cath = undefined; return x; }));
   return {

@@ -7,7 +7,7 @@
 import { caseOf, type Deck, type Slide, type ShotName, type CathState, type SlideScene } from '../../decks/schema.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import type { CardId } from '../layout/plan.ts';
-import { titleShot } from '../../decks/hvpg.ts';
+import { talkWholeShot as titleShot } from '../../decks/hp/cams.ts';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
 import { MOUSE_SWIPE_AXIS_RATIO, MOUSE_SWIPE_FAR_PX, MOUSE_SWIPE_FAST_PX, MOUSE_SWIPE_FAST_PX_PER_MS } from '../surface/gesture.ts';

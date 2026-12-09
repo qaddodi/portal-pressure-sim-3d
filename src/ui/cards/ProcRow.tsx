@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { Icon } from '../shell/icons.tsx';
 import type { Deck, Slide } from '../../decks/schema.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
 import { useProc, NO_PROC } from '../deck/procs-state.ts';
 import { playProcedure } from '../deck/procs-link.ts';

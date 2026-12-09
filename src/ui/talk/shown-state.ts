@@ -6,7 +6,7 @@
 // show takes its state through `withVariant`, so a press moves every number on the screen together (tests/shown-state.test.ts).
 import { useMemo } from 'react';
 import { useVariant, type VariantState } from './variant-words.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 
 type Res = { fp?: unknown; params?: unknown };
 interface VariantNow { key: string | null; state: VariantState | null }

@@ -11,7 +11,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { ToolCard } from '../talk/ToolCardBody.tsx';
 import { loadBakedDeck, trustBaked } from '../charts/baked/store.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
 import { INSTRUMENT_TOOLS } from '../../decks/charts.ts';
 

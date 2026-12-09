@@ -6,7 +6,7 @@
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { caseOf } from '../../decks/schema.ts';
 import { SPLIT_PAGES, partId } from '../../decks/overlay.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { procPlanOf, stepsOfPlan } from './procs-plan.ts';
 import { stepsOf as hvpgFollows, HVPG_STEPS } from '../talk/hvpg-plan.ts';
 import { ASKED } from '../../decks/say/asked.ts';

@@ -1,7 +1,7 @@
 // "Then and now" (owner, 3 Dec; docs/approved/split-orbit.md): a split slide whose `split.with` names an earlier slide of its talk shows that slide's patient on the left. The patient is
 // that slide's own recorded state, the one its cards print and the figure eased to when it was on show (decks/hp/calc.ts results), never typed and never worked out again.
 import { useStates } from '../../decks/hp/calc.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import type { SplitSlide } from '../../decks/split-slides.ts';
 import { recordedFrame, type RecordedState, type ThenPatient } from '../../scene/twin/twin.ts';
 

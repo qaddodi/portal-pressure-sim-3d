@@ -39,7 +39,7 @@ import { hasToolChart } from '../../decks/charts.ts';
 
 /** A slide whose data card is the endoscope's picture alone (owner, 28 Nov: "use the whole space for the render"): no title row, no HVPG, no readings grid. */
 const scopeFills = (s: { tool?: unknown } | null | undefined): boolean => (s?.tool as { kind?: string } | undefined)?.kind === 'scope';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useStates, ensureStates } from '../../decks/hp/calc.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { inputsIn, wordsStateIndex } from './inputs-in.ts';

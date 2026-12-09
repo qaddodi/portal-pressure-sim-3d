@@ -12,7 +12,7 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { viewAt } from './presenter-machine.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { currentParams, updateParams } from '../action/params.ts';
 import { latestMetrics, engineSend, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { landsDone } from '../../decks/hp/slide-motion.ts';

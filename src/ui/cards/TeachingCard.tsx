@@ -18,7 +18,7 @@ import { variantsOf, idOf } from './variants.ts';
 import { cardFields, railName } from './card-fields.ts';
 import { richOf } from '../text/rich.ts';
 import { useStates } from '../../decks/hp/calc.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { deltaFpAt } from './tiles-2d.ts';
 import { tileShown } from '../deck/from2d/table-marks.js';
 import type { CopiedSlide } from '../../decks/hp/types.ts';

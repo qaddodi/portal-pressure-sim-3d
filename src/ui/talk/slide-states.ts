@@ -2,7 +2,7 @@
 // (the 2D presenter's `sequence`). The handout prints these in the words; the summary table's rows read them. A slide with no `model` is the patient the slide before had.
 import { engine } from '../../engine/index.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { bakedById } from '../charts/baked/store.ts';
 import { ensureStates, useStates } from '../../decks/hp/calc.ts';
 

@@ -7,7 +7,7 @@ import { headClass, headKind } from './head-class.ts';
 import { fitLabels } from './tile-labels.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { useLayoutEffect, useMemo, useRef, type MouseEvent, type RefObject } from 'react';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useShown } from '../talk/shown-state.ts';
 import { useLapse } from '../../decks/hp/lapse.ts';

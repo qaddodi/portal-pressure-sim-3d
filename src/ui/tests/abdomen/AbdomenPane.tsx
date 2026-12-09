@@ -17,7 +17,7 @@ import { updateParams } from '../../action/params.ts';
 import { appEnv } from '../../treat/env.ts';
 import { useProc } from '../../deck/procs-state.ts';
 import { useStates } from '../../../decks/hp/calc.ts';
-import { copiedOf } from '../../../decks/hp/deck.ts';
+import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { balanceHold } from '../copied/balance-hold.copied.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';

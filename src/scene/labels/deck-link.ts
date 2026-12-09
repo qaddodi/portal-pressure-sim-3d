@@ -4,7 +4,7 @@ import { useUi } from '../../ui/ui-store.ts';
 import { viewAt, lastSlideShot, lastCath, type Stop } from '../../ui/deck/presenter-machine.ts';
 import type { CathState, Slide, SlideScene } from '../../decks/schema.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { figurePlan } from '../../ui/deck/figure-plan.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';

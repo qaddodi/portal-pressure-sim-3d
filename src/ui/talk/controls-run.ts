@@ -22,7 +22,7 @@ import { pressLens } from '../../scene/labels/deck-link.ts';
 import { useToolPatch } from './tool-options.ts';
 import { useDopplerProbe, type Gate } from '../tests/doppler/probe-state.ts';
 import type { Deck } from '../../decks/schema.ts';
-import { copiedOf } from '../../decks/hp/deck.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 
 /** How long a treatment button takes to settle the model (ms), and a patient or a slide to ease over. */
 export const EASE_MS = 700, MORPH_MS = 1100, SLIDER_EASE_MS = 350;
