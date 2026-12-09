@@ -102,6 +102,7 @@ export function seepLife(u: number): [number, number, number] {
 /** The same four in GLSL. */
 export const DEW_LIFE_GLSL = /* glsl */ `
 float dewEase(float t) { float k = clamp(t, 0.0, 1.0); return k * k * (3.0 - 2.0 * k); }
+float dewHue(float u, float at) { return dewEase(u / at); }
 vec4 dripLife(float u) {
   if (u < 0.04) return vec4(0.3 * u / 0.04, 0.3 * u / 0.04, 0.0, u / 0.04);
   if (u < 0.24) { float k = 0.3 + 0.7 * dewEase((u - 0.04) / 0.2); return vec4(k, k, 0.0, 1.0); }
@@ -149,17 +150,30 @@ export const DROP_BLUR_OUT = 0.75;
  *  reaches past the outline, so the blur is never cut at the quad's edge. */
 export const DROP_QUAD = 1.35;
 export const dropQuad = (soft: number): number => DROP_QUAD + DROP_BLUR_OUT * soft;
+/** How much of its colour a drop has (Mohammad 9 Dec 2026: "the droplets when they first appear should not be colored ... as they get to their final stage when they're
+ *  about to drop ... they gain the final color that they have now"; his card pick "A Colourless at first", /mnt/project-files/lymph-dew-clear-mock-9dec/): none as it
+ *  appears, eased in to whole by the turn's share at which it lets go: the liver's fine drops at the end of their hold, the runners as they let go, the lobule's as they
+ *  start to fade. Colourless is the straw's own grey (its luminance, Rec. 709) with no tint: every part of the drop goes from that grey to its straw. */
+export const DROP_HUE_AT = { drip: 0.6, run: 0.35, seep: 0.6 } as const;
+export const DROP_GREY = [0.2126, 0.7152, 0.0722] as const;
+export const dropHue = (u: number, at: number): number => ease(u / at);
 /** The drop's picture. `p`: the fragment's place in the drop, in its radii, x right and y UP; `w`: the ink line's width in radii; `px`: one screen pixel in radii (fwidth).
  *  Premultiplied, so that over what lies under it (blended ONE, ONE_MINUS_SRC_ALPHA) it is the mock's: under * (1 - tint) + straw * tint, then the crescent, the gathered
  *  light, the highlight and the ink line laid over that in turn, the whole at the coverage `a`. The ink line stands half outside the edge, as the bead's did; nothing is
- *  thinner than a pixel; every edge is a pixel's ramp, widened by `soft` (radii) as the drop fades (DROP_BLUR): the outline's ramp reaches DROP_BLUR_OUT of it outside. */
+ *  thinner than a pixel; every edge is a pixel's ramp, widened by `soft` (radii) as the drop fades (DROP_BLUR): the outline's ramp reaches DROP_BLUR_OUT of it outside.
+ *  `hue`: how much of its colour it has (DROP_HUE_AT): its tint and every colour from the straw's grey (none) to the straw (whole, 1). */
 export const DEW_DROP_GLSL = /* glsl */ `
-vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float soft) {
+vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float soft, float hue) {
   float d = length(p), wi = max(w, px), h = 0.5 * px + soft;
   float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - ${glslNum(2 - DROP_BLUR_OUT)} * soft, 1.0 + 0.5 * wi + 0.5 * px + ${glslNum(DROP_BLUR_OUT)} * soft, d);
+  // (colourless: the straw's grey; each colour is the straw's, so each goes from its grey's to its own)
+  float L = dot(straw, vec3(${DROP_GREY.map((v) => glslNum(v)).join(', ')}));
+  vec3 s = mix(vec3(L), straw, hue);
+  gather = mix(vec3(L + (1.0 - L) * ${glslNum(DROP.gatherWhite)}), gather, hue);
+  ink = mix(vec3(L * ${glslNum(DROP.ink)}), ink, hue);
   // (what is under it keeps 'keep' of itself; 'c' is what the drop adds, laid as the mock lays its layers)
-  float keep = ${glslNum(1 - DROP.tint)};
-  vec3 c = straw * ${glslNum(DROP.tint)};
+  float keep = 1.0 - ${glslNum(DROP.tint)} * hue;
+  vec3 c = s * (${glslNum(DROP.tint)} * hue);
   float sm = smoothstep(0.86 - h, 0.86 + h, length(p - vec2(0.16, -0.16))) * ${glslNum(DROP.shade)};
   c = mix(c, ink, sm); keep *= 1.0 - sm;
   float gh = 1.5 * px + soft / 0.31, gm = (1.0 - smoothstep(1.0 - gh, 1.0 + gh, length((p - vec2(0.3, -0.38)) / vec2(0.36, 0.26)))) * ${glslNum(DROP.gather)};
@@ -174,11 +188,13 @@ vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float
 `;
 const smooth = (a: number, b: number, x: number): number => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** DEW_DROP_GLSL in TypeScript, for the node pictures and the tests: [r, g, b, a], premultiplied (over `under`: rgb + under * (1 - a)). */
-export function dewDrop(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'straw' | 'gather' | 'ink'>, soft = 0): [number, number, number, number] {
+export function dewDrop(p: readonly [number, number], w: number, px: number, colWhole: Pick<DewColours, 'straw' | 'gather' | 'ink'>, soft = 0, hue = 1): [number, number, number, number] {
   const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px + soft;
   const mix = (x: RGB, y: RGB, k: number): RGB => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k];
   const a = 1 - smooth(1 + 0.5 * wi - 0.5 * px - (2 - DROP_BLUR_OUT) * soft, 1 + 0.5 * wi + 0.5 * px + DROP_BLUR_OUT * soft, d);
-  let keep = 1 - DROP.tint, c: RGB = [col.straw[0] * DROP.tint, col.straw[1] * DROP.tint, col.straw[2] * DROP.tint];
+  const S = colWhole.straw, L = DROP_GREY[0] * S[0] + DROP_GREY[1] * S[1] + DROP_GREY[2] * S[2], gl = L + (1 - L) * DROP.gatherWhite, il = L * DROP.ink;
+  const col = { straw: mix([L, L, L], S, hue), gather: mix([gl, gl, gl], colWhole.gather, hue), ink: mix([il, il, il], colWhole.ink, hue) }, t = DROP.tint * hue;
+  let keep = 1 - t, c: RGB = [col.straw[0] * t, col.straw[1] * t, col.straw[2] * t];
   const sm = smooth(0.86 - h, 0.86 + h, Math.hypot(p[0] - 0.16, p[1] + 0.16)) * DROP.shade;
   c = mix(c, col.ink, sm); keep *= 1 - sm;
   const gh = 1.5 * px + soft / 0.31, gm = (1 - smooth(1 - gh, 1 + gh, Math.hypot((p[0] - 0.3) / 0.36, (p[1] + 0.38) / 0.26))) * DROP.gather;

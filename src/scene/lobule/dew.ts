@@ -15,8 +15,8 @@ import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
-import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk,
-  dewMotion, dewRandom, dewDropUniforms, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
+import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk,
+  dewMotion, dewRandom, dewDropUniforms, dropHue, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
 import { DISC_R } from './widths.ts';
@@ -170,12 +170,12 @@ vec2 lobDropOnScreen(float r, float ink, float pxR) {
 
 /** Where a bead is and how it shows at turn `turn` (the JS twin of BEAD_VS, for the tests and the node pictures): its centre (lobule radii, unwarped), its size and opacity (0..1),
  *  for the overflow `amount` and Reduce Motion's `still` (0..1); `pxR`, CSS px per lobule radius on screen, lays on the 2 pt floor (none: as in lobule radii). */
-export function lobuleBeadNow(b: LobuleBead, turn: number, amount: number, still: number, pxR = Infinity): { c: P2; size: number; a: number; soft: number; ink: number } {
+export function lobuleBeadNow(b: LobuleBead, turn: number, amount: number, still: number, pxR = Infinity): { c: P2; size: number; a: number; soft: number; ink: number; hue: number } {
   const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
-  const vis = sm(b.th, b.th + 0.2, amount), l = seepLife((((turn + b.phase) % 1) + 1) % 1);
+  const u = (((turn + b.phase) % 1) + 1) % 1, vis = sm(b.th, b.th + 0.2, amount), l = seepLife(u), hue = dropHue(u, DROP_HUE_AT.seep) * (1 - still) + still;
   const size = l[0] + (1 - l[0]) * still, a = l[1] + (1 - l[1]) * still, t = l[2] + (0.5 - l[2]) * still, k = (2 * t - 1) * (t < 0.5 ? 1 : b.on);
   const scr = lobuleDropOnScreen(b.r, b.ink, pxR);
-  return { c: [b.x + b.sx * k, b.y + b.sy * k], size: size * vis * scr.k, a: a * vis, soft: DROP_BLUR * (1 - a), ink: scr.ink };
+  return { c: [b.x + b.sx * k, b.y + b.sy * k], size: size * vis * scr.k, a: a * vis, soft: DROP_BLUR * (1 - a), ink: scr.ink, hue };
 }
 
 /** A big drop's trail at turn `turn` (the JS twin of TRAIL_VS): where it sets off (the lymphatic's edge) and where its drop is now (unwarped), how much of the drop's whole path
@@ -203,14 +203,17 @@ varying vec2 vQ;
 varying float vA;
 varying float vW;
 varying float vSoft;
+varying float vHue;
 ${LOB_CLIP_VS_GLSL}
 ${LOB_WARP_GLSL}
 ${DEW_LIFE_GLSL}
 ${LOB_DROP_SCREEN_GLSL}
 void main() {
-  float vis = smoothstep(aB.w, aB.w + 0.2, uAmt);
+  float vis = smoothstep(aB.w, aB.w + 0.2, uAmt), u = fract(uT + aB.z);
   // (it seeps out of its lymphatic through its place; under Reduce Motion it holds whole at its place)
-  vec3 life = mix(seepLife(fract(uT + aB.z)), vec3(1.0, 1.0, 0.5), uStill);
+  vec3 life = mix(seepLife(u), vec3(1.0, 1.0, 0.5), uStill);
+  // (colourless as it appears, whole in colour as it starts to fade; whole under Reduce Motion)
+  vHue = mix(dewHue(u, ${glslNum(DROP_HUE_AT.seep)}), 1.0, uStill);
   vA = life.y * vis * uOn;
   // (as blurred as it has faded: DROP_BLUR radii when gone)
   vSoft = ${glslNum(DROP_BLUR)} * (1.0 - life.y);
@@ -233,6 +236,7 @@ varying vec2 vQ;
 varying float vA;
 varying float vW;
 varying float vSoft;
+varying float vHue;
 ${DEW_DROP_UNIFORMS_GLSL}
 ${FADE_GLSL}
 ${LOB_CLIP_FS_GLSL}
@@ -240,7 +244,7 @@ ${DEW_DROP_GLSL}
 void main() {
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
   if (vA < 0.002 || fadedOut() || lobClipped()) discard;
-  vec4 b = dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft);
+  vec4 b = dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft, vHue);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;

@@ -155,6 +155,20 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   trails are as wide as their drops are drawn. Places, count, cycle and colours unchanged; drops may touch at this zoom (72 pairs at their places).
 - Proof: /mnt/project-files/lymph-dew-lobule-size-9dec/build-side-by-side.png (the build matches the pick to the pixel, but for drops still growing).
 
+## His words, 9 Dec 2026, 7:20 AM ET (drops colourless at first), and his pick, 7:36 AM ET
+- "Can we also try maybe the droplets when they first appear should not be colored? The tinted should be like kind of fully transparent or like
+  without any color, and then as time passes, as they get to their final stage when they're about to drop as well at the end, then they gain the
+  final color that they have now. Can you mock that?"
+- Mock: /mnt/project-files/lymph-dew-clear-mock-9dec/ (clear-to-straw-strip.png, clear-to-straw-loop.mp4). His card pick: "A Colourless at first".
+  This is the spec. Not picked: "B Clear body at first" (its rim and shading straw throughout), "Keep today's".
+- Traits: as a drop appears it has no tint (all of what is under it shows) and every part it draws is the straw's own grey (its luminance): its
+  shade crescent, gathered light and ink line grey, the highlight white. Its colour eases in (smoothstep) to today's whole straw drop by the moment
+  it lets go: the liver's fine drops at the end of their hold (0.6 of their turn), the runners as they let go (0.35), the lobule's drops as they
+  start to fade (0.6). Whole under Reduce Motion. Sizes, places, cycle, blur, trails unchanged.
+- Built (disease/dew.ts DROP_HUE_AT, DROP_GREY, dropHue; dewDrop's `hue`): one shared drop for the liver dew, its drips, the runners and the lobule.
+- Proof: /mnt/project-files/lymph-dew-clear-mock-9dec/build-side-by-side.png (the build is mock A to the pixel at every stage).
+- Said with the card: early on it looks close to the clear v2 drops he called bubbles (v2 is still rejected as a whole look).
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec, the 2 pt floor: the mock drew every drop at its floored size; in the app a drop still growing grows from 0.3 of its floored size, as
   today.

@@ -29,7 +29,7 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, dropQuad, DEW_K, DEW_PEAK,
+import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, dropHue, dropQuad, DEW_K, DEW_PEAK,
   DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
@@ -198,7 +198,7 @@ test('every drop of the lobule and the liver is the one clear drop with a hint o
   for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!]) {
     const vs = shaderText(prog.vs), fs = shaderText(prog.fs);
     assert.ok(!vs.includes('aK') && !vs.includes('uBodies') && !fs.includes('vBody'), `${prog.name}: a tone per drop`);
-    assert.ok(fs.includes('dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft)'), `${prog.name} draws the one drop`);
+    assert.ok(fs.includes('dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft, vHue)'), `${prog.name} draws the one drop`);
   }
 });
 
@@ -401,7 +401,7 @@ test('the drop is the picked mock\'s, laid over what lies under it: the straw ti
   assert.equal(dewDrop([-0.36, 0.42], w, px, c)[3], 1); assert.equal(dewDrop([0, -1], w, px, c)[3], 1); assert.equal(dewDrop([0, -1.2], w, px, c)[3], 0);
   // (the program is the twin, line for line: its numbers and its layers in the mock's order)
   const g = shaderText(DEW_DROP_GLSL);
-  for (const line of ['float keep = 0.6400;', 'vec3 c = straw * 0.3600;', 'length(p - vec2(0.16, -0.16))) * 0.3200;', 'vec2(0.36, 0.26)))) * 0.4500;',
+  for (const line of ['float keep = 1.0 - 0.3600 * hue;', 'vec3 c = s * (0.3600 * hue);', 'length(p - vec2(0.16, -0.16))) * 0.3200;', 'vec2(0.36, 0.26)))) * 0.4500;',
     'c = mix(c, ink, sm); keep *= 1.0 - sm;', 'c = mix(c, gather, gm); keep *= 1.0 - gm;', 'c = mix(c, vec3(1.0), hm); keep *= 1.0 - hm;', 'c = mix(c, ink, im); keep *= 1.0 - im;',
     'return vec4(c * a, a * (1.0 - keep));']) assert.ok(g.includes(line), line);
   assert.ok(g.indexOf('* 0.3200') < g.indexOf('* 0.4500') && g.indexOf('* 0.4500') < g.indexOf('vec3(1.0), hm') && g.indexOf('vec3(1.0), hm') < g.indexOf('c = mix(c, ink, im)'));
@@ -482,6 +482,47 @@ test('a drop blurs as it fades and keeps its size: its edge stays within 2% of t
   assert.ok(bv.includes('vQ = vec2(aQ.x, -aQ.y) * q;') && bv.includes('vec2 p = w + aQ * q * aB.x * scr.x * max(life.x * vis, 0.001);'));
   const g = shaderText(DEW_DROP_GLSL);
   assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 1.2500 * soft, 1.0 + 0.5 * wi + 0.5 * px + 0.7500 * soft, d);'), 'the outline blurs across its edge');
+});
+
+// His words, 9 Dec 2026: "the droplets when they first appear should not be colored ... as they get to their final stage when they're about to drop ... they gain the final
+// color that they have now"; his card pick "A Colourless at first" (/mnt/project-files/lymph-dew-clear-mock-9dec/).
+test('a drop appears colourless and gains its straw as it nears the drop: the straw\'s grey and no tint at first, whole as it lets go, whole under Reduce Motion', () => {
+  const c = dewColours('dark'), w = 0.2, px = 0.02, S = c.straw, L = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2];
+  assert.deepEqual(DROP_HUE_AT, { drip: 0.6, run: 0.35, seep: 0.6 });
+  // (whole in colour it is today's drop, everywhere)
+  for (const p of [[0, 0], [0.5, -0.6], [-0.36, 0.42], [0, -1], [0.3, -0.38], [0.7, 0.1]] as const) assert.deepEqual(dewDrop(p, w, px, c, 0.1, 1), dewDrop(p, w, px, c, 0.1));
+  // (colourless: its plain middle shows all of what is under it, and every part it draws is grey: the straw's own grey, its shade, its gathered light and its ink)
+  assert.equal(dewDrop([0, 0], w, px, c, 0, 0)[3], 0);
+  for (const p of [[0, -1], [0.3, -0.38], [-0.62, -0.58], [-0.36, 0.42]] as const) {
+    const q = dewDrop(p, w, px, c, 0, 0);
+    assert.ok(q[3] > 0 && Math.abs(q[0] - q[1]) < 1e-12 && Math.abs(q[1] - q[2]) < 1e-12, `grey at ${p}`);
+  }
+  const ink = dewDrop([0, -1], w, px, c, 0, 0);
+  assert.ok(Math.abs(ink[0] / ink[3] - L * DROP.ink) < 1e-9, 'its ink the straw\'s grey at 0.56');
+  // (in between, each colour and the tint go the same share of the way)
+  const half = dewDrop([0, 0], w, px, c, 0, 0.5);
+  assert.ok(Math.abs(half[3] - DROP.tint * 0.5) < 1e-12 && Math.abs(half[0] - (L + (S[0] - L) * 0.5) * DROP.tint * 0.5) < 1e-12);
+  // (when: eased from none as it appears to whole as it lets go; the twins say the same, and hold whole under Reduce Motion)
+  assert.equal(dropHue(0, 0.6), 0); assert.equal(dropHue(0.6, 0.6), 1); assert.equal(dropHue(0.9, 0.6), 1); assert.ok(Math.abs(dropHue(0.3, 0.6) - 0.5) < 1e-12);
+  const P = geo.getAttribute('position').array, liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
+  const drip = liv.find((b) => b.run === 0)!, runner = liv.find((b) => b.run > 0)!;
+  for (const u of [0.02, 0.2, 0.34, 0.5, 0.6, 0.8]) {
+    assert.ok(Math.abs(beadNow(drip, [0, 0], u - drip.phase, 1, 0).hue - dropHue(u, 0.6)) < 1e-9);
+    assert.ok(Math.abs(beadNow(runner, [0, 0], u - runner.phase, 1, 0).hue - dropHue(u, 0.35)) < 1e-9);
+    assert.ok(Math.abs(beadNow(drip, [0, 0], u - drip.phase, 1, 1).hue - 1) < 1e-12, 'Reduce Motion: whole');
+  }
+  const lb = lobuleDew(buildLobule())[0]!;
+  for (const u of [0.02, 0.3, 0.6, 0.8]) {
+    assert.ok(Math.abs(lobuleBeadNow(lb, u - lb.phase, 1, 0).hue - dropHue(u, 0.6)) < 1e-9);
+    assert.ok(Math.abs(lobuleBeadNow(lb, u - lb.phase, 1, 1).hue - 1) < 1e-12);
+  }
+  // (the programs: each works out its drop's share from its own turn, whole under Reduce Motion, and hands it to the one drop)
+  const lv = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), bv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!.vs);
+  assert.ok(lv.includes('vHue = mix(dewHue(u, aR.x > 0.0 ? 0.3500 : 0.6000), 1.0, uStill);'));
+  assert.ok(bv.includes('vHue = mix(dewHue(u, 0.6000), 1.0, uStill);'));
+  const g = shaderText(DEW_DROP_GLSL);
+  for (const line of ['vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float soft, float hue) {', 'float L = dot(straw, vec3(0.2126, 0.7152, 0.0722));',
+    'vec3 s = mix(vec3(L), straw, hue);', 'gather = mix(vec3(L + (1.0 - L) * 0.5000), gather, hue);', 'ink = mix(vec3(L * 0.5600), ink, hue);']) assert.ok(g.includes(line), line);
 });
 
 // His card pick, 9 Dec 2026: "At least 2 pt" (after "No droplets" on the Ascites talk's whole-lobule slide, where each drop's radius was 0.5 to 1.8 pt on his iPhone).
