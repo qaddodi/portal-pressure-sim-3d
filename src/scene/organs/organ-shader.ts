@@ -337,11 +337,13 @@ ${cutA ? '  vCut = cutA;\n' : ''}  // (the SAME expression, in the same order, a
   gl_Position = projectionMatrix * mv;
 }`;
 /** The depth pass's fragment shader; with the cut (`cutA`) it also discards by CUT_DISCARD. */
+/** The body fade below which the gut's depth pass draws nothing (its fragment shader drops every fragment under it; layer.ts skips the draw). */
+export const PRE_DEPTH_MIN_FADE = 0.5;
 export const organPreFs = (cutA: boolean): string => /* glsl */ `
 uniform float fade;
 varying float vA;
 ${cutA ? 'varying float vCut;\n' : ''}void main() {
-  if (vA * fade < 0.5) discard;
+  if (vA * fade < ${PRE_DEPTH_MIN_FADE.toFixed(1)}) discard;
 ${cutA ? `  ${CUT_DISCARD}\n` : ''}  gl_FragColor = vec4(0.0);
 }`;
 export const ORGAN_PRE_FS = organPreFs(false);

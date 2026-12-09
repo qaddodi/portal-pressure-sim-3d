@@ -180,7 +180,9 @@ export class VesselObject extends CelObject {
   private revealed = true;
   /** The shadow takes the tube's reveal and cuts, so a tube that draws nothing (not yet revealed, or replaced whole by a merged skin) draws no shadow and costs no draw call. */
   // (off the camera's layer, not `visible`: the draw is skipped and nothing pops, it was drawing nothing)
-  private syncShadow(): void { if (this.shadowMesh) { if (this.revealed && !this.skinHidden) this.shadowMesh.layers.set(0); else this.shadowMesh.layers.disableAll(); } }
+  // (a dotted thread casts none either: the shadow's shader drops every fragment while `dotted` is up)
+  private syncShadow(): void { if (this.shadowMesh) { if (this.revealed && !this.skinHidden && !this.isDotted) this.shadowMesh.layers.set(0); else this.shadowMesh.layers.disableAll(); } }
+  private isDotted = false;
   override setReveal(r: number): void { super.setReveal(r); this.revealed = r > 0; this.syncShadow(); }
   /** The fade of the shadow's band over each end that joins another vessel, in this vessel's radii (0: a free end): vessels/shadow.ts. */
   setShadowEnds(start: number, end: number): void { (this.toon.uniforms.shadowEnd!.value as Vector2).set(start, end); }
@@ -588,7 +590,7 @@ export class VesselObject extends CelObject {
   override dispose(): void { for (const m of [this.toonMesh, this.glowMesh, this.shadowMesh, this.veil?.mesh]) if (m) this.bounds.remove(m); this.veil?.mat.dispose(); (this.glowMesh?.material as ShaderMaterial | undefined)?.dispose(); (this.shadowMesh?.material as ShaderMaterial | undefined)?.dispose(); super.dispose(); }
 
   /** A closed potential collateral: a dotted thread with no ink. */
-  setDotted(on: boolean): void { this.toon.uniforms.dotted!.value = on ? 1 : 0; this.toon.uniforms.inkOn!.value = on ? 0 : 1; }
+  setDotted(on: boolean): void { this.toon.uniforms.dotted!.value = on ? 1 : 0; this.toon.uniforms.inkOn!.value = on ? 0 : 1; this.isDotted = on; this.syncShadow(); }
   /** Stagnant-blood smoke on or off: OFF by default (no blobs inside a tube); a slide that asks for stasis turns it on. */
   /** A conditional tributary group's width share (2D: `0.5 + 0.5 * live`; 1 for every other vessel). */
   /** The vein's clot in this piece (disease/clot-field.ts), or none: written by the clot layer, read by the shader and by the junction skins that carry this piece as an arm. */

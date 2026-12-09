@@ -32,7 +32,7 @@ import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
-import { ORGAN_PRE_FLAGS, organPreFs, organPreVs } from './organ-shader.ts';
+import { ORGAN_PRE_FLAGS, PRE_DEPTH_MIN_FADE, organPreFs, organPreVs } from './organ-shader.ts';
 import { poleEnds, scaleAbout, placedPoint } from './organ-axis.ts';
 /** Smoothing passes of the shade normal (the outline's own is 8: this one keeps the pillow's turn, a lighter hand). */
 
@@ -513,7 +513,19 @@ export class OrganLayer {
     if (instant) { this.lobeShown.value = this.lobeGoal; this.lobeGrown.value = this.lobeGrowGoal; this.applyLobe(); }
   }
   /** The body's dissolve (the dive, the Circuit's change) for every organ: the lobe wears it with its own share. */
-  setFade(f: number): void { this.bodyFade = f; for (const o of this.objects) if (o !== this.byId.get('caudate')) o.setFade(f); this.applyLobe(); }
+  setFade(f: number): void {
+    this.bodyFade = f; for (const o of this.objects) if (o !== this.byId.get('caudate')) o.setFade(f); this.applyLobe();
+    this.skipEmptyDepthPass(f);
+  }
+  private preOff: boolean | null = null;
+  /** The gut's depth pass draws nothing below a body fade of one half: organPreFs discards `vA * fade < 0.5`, vA is at most 1 and no colour is written.
+   *  So below it the draw is skipped: same pixels, fewer draw calls (tests/empty-draws-skipped.test.ts counts them). Written only when the answer changes. */
+  private skipEmptyDepthPass(f: number): void {
+    const off = f < PRE_DEPTH_MIN_FADE;
+    if (off === this.preOff) return;
+    this.preOff = off;
+    for (const o of this.objects) for (const c of o.group.children) if (c.name === 'gut-depth') c.visible = !off;
+  }
   get caudateShown(): number { return this.lobeShown.value; }
   private stepLobe(dt: number, inst: boolean): boolean {
     const a = this.lobeShown.to(this.lobeGoal, dt, inst), b = this.lobeGrown.to(this.lobeGrowGoal, dt, inst);
