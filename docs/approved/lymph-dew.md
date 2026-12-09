@@ -176,9 +176,13 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - Cause of "from the triads": 69 of the 165 drops sat in crowns at the tract corners (the big ones, with trails) and the 96 edge drops sat on the outer side of the edge lymphatic,
   2 to 5 px from the lobule's rim, in the cream of the limiting plate, with a seep of 1.5 to 6 px. Picture: `lobule-dew-interportal-9dec/before-after.png` in project files.
 - Built (lobule/dew.ts lobuleDew, LOBULE_DEW_PER, LOBULE_EDGE_GAP_PX): 168 drops, 144 from the six interportal lymphatics (24 each) and 24 from the tracts (up to four each,
-  7.5 to 18.5 px out), where it was 96 and 69. An interportal drop leaves the lymphatic's line and seeps inward across the cells (5 to 21 px to its place, then as far again, kept
-  inside the lobule), its place clear of the inlet venule's wall by 1.5 px, so the whole drop shows on the cells. Overflow shows the interportal drops first, the tracts' after.
-  The big drops (radius 2.6 mock px or more) of an interportal lymphatic leave the same soft trail as a tract's (before, only a tract's did).
+  7.5 to 18.5 px out), where it was 96 and 69. An interportal drop leaves the lymphatic's line and seeps outward across the rim (4 to 20 px to its place, then as far again), its place
+  clear of the lymphatic's wall and of any inlet venule's by 1.5 px. Overflow shows the interportal drops first, the tracts' after. The big drops (radius 2.6 mock px or more) of an
+  interportal lymphatic leave the same soft trail as a tract's (before, only a tract's did).
+- His word, 9 Dec 2026, 10:48 AM ET: "The droplets are moving INTO the lobule (wrong direction) they have to seep to the OUTSIDE". The first build (bbc8e653d) seeped the interportal drops
+  inward; that is rejected. RULE for every drop of the lobule, whichever lymphatic it leaves: it seeps OUTWARD, away from the lobule's centre (LOBULE_SEEP_FAN: within 77 degrees of the
+  outward ray at its start, and it never comes back toward the centre); a tract's crown is laid in the fan round the tract's outward ray (it was a 218 degree fan, so 8 percent of the
+  tract drops leaned inward). Test: tests/lymph-dew.test.ts, every drop. Picture: `lobule-dew-interportal-9dec/outward-before-after.png`.
 - Unchanged: the drop, its sizes (1.2 to 4.4 mock px), the 2 pt floor, colourless-to-straw, blur as it fades, trails' shape, the cycle, Reduce Motion, the wash, the liver.
 
 ## Built differently from the mock (said in the push report)

@@ -32,7 +32,7 @@ import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/composi
 import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, dropHue, dropQuad, DEW_K, DEW_PEAK,
   DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
-import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
+import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_SEEP_FAN, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
   from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
@@ -120,6 +120,15 @@ test('the lobule\'s dew leaves mostly from the interportal lymphatics (beside th
       assert.ok(Math.hypot(b.x - t.bd[0], b.y - t.bd[1]) > DISC_R.bd * 1.6 + b.r, `tract ${t.i}: a bead on the ductule`);
     }
   }
+  // (every drop of the lobule, whichever lymphatic it leaves, seeps OUTWARD: his "the droplets are moving INTO the lobule (wrong direction) they have to seep to the OUTSIDE", 9 Dec 2026)
+  for (const b of d) {
+    const from: [number, number] = [b.x - b.sx, b.y - b.sy], l = Math.hypot(from[0], from[1]), s0 = Math.hypot(b.sx, b.sy);
+    assert.ok((b.sx * from[0] + b.sy * from[1]) / (l * s0) >= Math.cos(LOBULE_SEEP_FAN + 0.05), `${b.at} drop at ${b.x.toFixed(2)},${b.y.toFixed(2)} seeps toward the centre`);
+    for (let u = 0.04; u < 0.85; u += 0.01) {
+      const c = lobuleBeadNow(b, u - b.phase, 1, 0).c;
+      assert.ok(Math.hypot(c[0], c[1]) >= l - 1e-9, `${b.at} drop comes back into the lobule`);
+    }
+  }
   // (every interportal lymphatic puts out its share, spread along it)
   const ltRuns = net.courses.filter((c) => c.kind === 'lt').map((c) => c.pts);
   const segD = (x: number, y: number, a: number[], b: number[]) => {
@@ -131,7 +140,7 @@ test('the lobule\'s dew leaves mostly from the interportal lymphatics (beside th
     return m < best.m ? { m, i } : best;
   }, { m: Infinity, i: -1 }).i;
   for (let e = 0; e < 6; e++) assert.ok(edge.filter((b) => edgeOf(b) === e).length >= 20, `edge ${e}: ${edge.filter((b) => edgeOf(b) === e).length} drops`);
-  // (each stands clear of the inlet venules' walls, inside the lobule, 5 to 21 px in from the lymphatic's line, which it leaves)
+  // (each stands clear of the inlet venules' walls, 4 to 20 px out from the lymphatic's line, which it leaves)
   const inlets = net.courses.filter((c) => c.kind === 'in');
   for (const b of edge) {
     for (const c of inlets) for (let i = 0; i + 1 < c.pts.length; i++) {
@@ -141,10 +150,8 @@ test('the lobule\'s dew leaves mostly from the interportal lymphatics (beside th
     const line = Math.min(...ltRuns.flatMap((r) => r.slice(1).map((q, i) => segD(b.x - b.sx, b.y - b.sy, r[i]!, q))));
     assert.ok(line < 1.5 * px, `an interportal drop leaves ${(line / px).toFixed(1)} px from its lymphatic's line`);
     const d0 = Math.hypot(b.sx, b.sy) / px;
-    assert.ok(d0 >= 5 - 1e-6 && d0 <= 21 + 1e-6, `it seeps ${d0.toFixed(1)} px to its place`);
-    // (inward: the place is nearer the lobule's centre than where it leaves)
-    assert.ok(Math.hypot(b.x, b.y) < Math.hypot(b.x - b.sx, b.y - b.sy), 'it seeps inward');
-    assert.ok(Math.hypot(b.x + b.sx * b.on, b.y + b.sy * b.on) < 1, 'and stays inside the lobule');
+    assert.ok(d0 >= 4 && d0 <= 20, `it seeps ${d0.toFixed(1)} px to its place`);
+    assert.ok(Math.hypot(b.x, b.y) > Math.hypot(b.x - b.sx, b.y - b.sy), 'it seeps outward');
   }
   for (let i = 0; i < d.length; i++) {
     assert.ok(d[i]!.r >= 1.2 * DEW_K * px - 1e-9 && d[i]!.r <= 4.4 * DEW_K * px + 1e-9, 'the mock\'s sizes at 0.8');
@@ -374,7 +381,7 @@ test('the lobule\'s big drops from each portal triad leave the liver runners\' s
   assert.equal(LOBULE_TRAIL_R0, 2.6, 'the mock\'s middling and large drops');
   for (const b of d) assert.equal(b.trail, b.r / px / DEW_K >= LOBULE_TRAIL_R0 - 1e-9, 'the big drops, from a tract or an interportal lymphatic, and only they');
   assert.ok(big.some((b) => b.at === 'tract') && big.some((b) => b.at === 'edge'), 'both leave trails');
-  assert.ok(big.length >= 12 && big.length <= 24, `${big.length} trails`);
+  assert.ok(big.length >= 12 && big.length <= 32, `${big.length} trails`);
   assert.ok(new Set(big.map((b) => net.triads.reduce((p, q) => (Math.hypot(q.lv[0] - b.x, q.lv[1] - b.y) < Math.hypot(p.lv[0] - b.x, p.lv[1] - b.y) ? q : p)).i)).size >= 5, 'round most tracts');
   for (const b of big) {
     const mid = 0.04 + 0.81 / 2 - b.phase;

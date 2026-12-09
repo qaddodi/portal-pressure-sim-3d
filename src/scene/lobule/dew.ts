@@ -20,18 +20,24 @@ import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_H
   dewMotion, dewRandom, dewDropUniforms, dropHue, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
-import { DISC_R, inletRadius } from './widths.ts';
+import { DISC_R, LT_R, inletRadius } from './widths.ts';
 
 /** One pixel of the mock's lobule frames, in lobule radii (its hexagon was 302 px from centre to corner). */
 export const LOBULE_DEW_PX = 1 / 302;
+/** The terminal lymphatic's radius, in the mock's pixels. */
+const LT_PX = LT_R / LOBULE_DEW_PX;
 /** The tract drops that leave a trail: the mock's middling and large sizes (its radius before DEW_K, px), "the big ones". */
 export const LOBULE_TRAIL_R0 = 2.6;
 /** How many drops each portal tract's lymphatic puts out in each of the two passes, and how many each interportal lymphatic (the terminal lymphatic along an edge, beside the inlet
  *  venules between two tracts) puts out in each pass: Mohammad 9 Dec 2026, "make the droplets seep out from the interportal lymphatics rather than the portal triads ... also portal
  *  triads but more from the interportal veins". Most of the dew now leaves the interportal lymphatics, a few leave the tracts. */
 export const LOBULE_DEW_PER = { tract: 2, edge: 12 } as const;
-/** An interportal drop's place is at least this far (lobule px of the mock's frames) clear of the inlet venule's wall, so the whole drop shows on the cells and not on the vessel. */
+/** An interportal drop's place is at least this far (lobule px of the mock's frames) clear of the lymphatic tube's wall and of any inlet venule's, so the whole drop shows. */
 export const LOBULE_EDGE_GAP_PX = 1.5;
+/** Every drop of the lobule seeps OUTWARD, away from the lobule's centre (Mohammad 9 Dec 2026: "the droplets are moving INTO the lobule (wrong direction) they have to seep to the OUTSIDE"):
+ *  the seep's direction makes an angle of at most this many radians with the outward direction at the place it leaves from (the ray from the lobule's centre). A tract's crown is
+ *  laid inside this fan round the tract's outward ray; an interportal drop leaves along the lymphatic's outward normal. */
+export const LOBULE_SEEP_FAN = 1.35;
 
 export interface LobuleBead {
   /** its place on the regular plate (lobule radii, y down) */
@@ -54,7 +60,7 @@ const fromDisc = (c: readonly number[], x: number, y: number): [number, number] 
   const dx = x - c[0]!, dy = y - c[1]!, l = Math.hypot(dx, dy) || 1, k = Math.max(0, l - DISC_R.lv) / l;
   return [dx * k, dy * k];
 };
-/** An interportal bead's seep: from the lymphatic's line straight in across the cells to its place (the line runs 2 to 5 px from the lobule's rim, so there is no room outward). */
+/** An interportal bead's seep: from the lymphatic's line straight out across the rim to its place (the line runs 2 to 5 px inside the lobule's rim). */
 const fromLine = (n: readonly number[], d: number): [number, number] => [n[0]! * d, n[1]! * d];
 
 /** Distance from (x, y) to the segment a-b. */
@@ -108,22 +114,24 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
       // a few round the tract's lymphatic, open toward the lobule (7.5 to 18.5 px out, mostly small)
       const c = t.lv;
       for (let n = 0, j = 0; n < tractTries && j < LOBULE_DEW_PER.tract; n++) {
-        const g = t.a + (rnd() - 0.5) * 3.8, rr = 7.5 + Math.pow(rnd(), near) * 11, r0 = sizeTract(rnd(), rnd);
+        const g = t.a + (rnd() - 0.5) * 2 * LOBULE_SEEP_FAN, rr = 7.5 + Math.pow(rnd(), near) * 11, r0 = sizeTract(rnd(), rnd);
         const x = c[0] + Math.cos(g) * rr * px, y = c[1] + Math.sin(g) * rr * px;
         if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
         bead(x, y, r0, 'tract', 0.4 + 0.4 * ((j + shift) / LOBULE_DEW_PER.tract), fromDisc(c, x, y)); j++;
       }
-      // most of the dew: along the interportal lymphatic to the next tract. It leaves the lymphatic's line (2 to 5 px from the lobule's rim) and seeps inward across the cells, its place
-      // clear of the interportal vein's wall beside it, the drops spread along the line's middle 84%.
+      // most of the dew: along the interportal lymphatic to the next tract. It leaves the lymphatic's line (2 to 5 px inside the lobule's rim) and seeps OUTWARD across the rim, its place
+      // clear of the lymphatic's wall and of the interportal vein's, the drops spread along the line's middle 84%.
       const lt = edgeLymphatic(net, k);
       if (!lt) return;
       for (let n = 0, j = 0; n < edgeTries && j < LOBULE_DEW_PER.edge; n++) {
-        const f = 0.08 + 0.84 * rnd(), d = 5 + rnd() * 16, r0 = 1.2 + rnd() * (j % 3 === 0 ? 2.0 : 1.2);
+        const f = 0.08 + 0.84 * rnd(), r0 = 1.2 + rnd() * (j % 3 === 0 ? 2.0 : 1.2), r = r0 * DEW_K * px;
+        // (its place stands out from the line by the tube's wall, its own radius and a gap, and up to 12 px more)
+        const d = (LT_PX + r0 * DEW_K + LOBULE_EDGE_GAP_PX + rnd() * 12) * px;
         const { p, n: nn } = arcAt(lt, f);
-        // (the normal turned to point into the lobule)
-        const sg = nn[0] * p[0] + nn[1] * p[1] < 0 ? 1 : -1, x = p[0] + sg * nn[0] * d * px, y = p[1] + sg * nn[1] * d * px, r = r0 * DEW_K * px;
+        // (the normal turned to point out of the lobule)
+        const sg = nn[0] * p[0] + nn[1] * p[1] < 0 ? -1 : 1, x = p[0] + sg * nn[0] * d, y = p[1] + sg * nn[1] * d;
         if (!clear(x, y, r) || !clearOfInlet(x, y, r) || !dewFits(placed, x, y, r0 * px, px)) continue;
-        bead(x, y, r0, 'edge', 0.05 + 0.5 * ((j + shift) / LOBULE_DEW_PER.edge), fromLine([sg * nn[0], sg * nn[1]], d * px)); j++;
+        bead(x, y, r0, 'edge', 0.05 + 0.5 * ((j + shift) / LOBULE_DEW_PER.edge), fromLine([sg * nn[0], sg * nn[1]], d)); j++;
       }
     });
   };
