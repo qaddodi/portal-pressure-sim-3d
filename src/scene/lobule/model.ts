@@ -5,6 +5,7 @@ import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { LYMPH, sinusoidPull, tissueP } from '../../engine/hales/portal/lymph.js';
 import { ORIGIN_N, originFractions, oxygenSat } from '../lenses/blood-model.ts';
 import { TRACT_AREA, areaAt } from './growth.ts';
+import { liverOverflow } from '../disease/dew.ts';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const EI: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
@@ -19,7 +20,7 @@ export const smooth = (a: number, b: number, x: number): number => { const t = c
 export interface HealthyRef { P: ArrayLike<number>; Q: ArrayLike<number>; hepLymph?: number }
 
 interface FrameParams { fibrosis?: { R?: { pre?: number; sin?: number; post?: number } }; cirrhosis?: number; albumin?: number }
-interface FrameMetrics { ascites?: { iap?: number; hepLymph?: number; lymphProt?: number; lymphSigma?: number }; blood?: { hct?: number } }
+interface FrameMetrics { ascites?: { iap?: number; hepLymph?: number; splLymph?: number; lymphOver?: number; lymphProt?: number; lymphSigma?: number }; blood?: { hct?: number } }
 
 /** The healthy patient's hematocrit: the engine's own reference (HCT_BASE 0.42, which the viscosity and the red cell account are measured from).
  *  The red cells in the Sinusoid view are counted against it. */
@@ -60,6 +61,8 @@ export interface LobuleModel {
   rev: { pre: boolean; sin: boolean; post: boolean };
   /** hepatic lymph (mL/min), its healthy rate, its protein (fraction of plasma), the wall's reflection coefficient, intra-abdominal pressure, albumin */
   lymph: number; lymph0: number; lyProt: number; sigma: number; iap: number; alb: number;
+  /** the liver's lymph beyond what the lymphatics carry, mL/min (disease/dew.ts liverOverflow): what weeps as dew */
+  lyOver?: number;
   /** cirrhosis 0..1 and what the lobule makes of it (all 0..1) */
   s: number; cong: number; fibSin: number; fibPre: number; fibPost: number; congU: number; shuntU: number; septU: number; act: number;
   /** the patient's hematocrit now (the engine's `metrics.blood.hct`: the anemia of liver disease, a bleed and what was given back included); absent, a healthy patient's */
@@ -132,6 +135,7 @@ export function lobuleModel(f: LobuleFrame, healthy?: HealthyRef | null, params?
     oxy: [ox[NI[LOBE.pv]!]!, ox[NI[LOBE.sin]!]!, ox[NI[LOBE.cv]!]!],
     flow: ratio(LOBE.q), portal: ratio(LOBE.pre), art: ratio(LOBE.a), rev,
     lymph: asc?.hepLymph ?? 0, lymph0: healthy?.hepLymph || 0.8, lyProt: asc?.lymphProt ?? 0.88, sigma: asc?.lymphSigma ?? 0.15, iap: asc?.iap ?? 5, alb: p.albumin ?? 4,
+    lyOver: liverOverflow(asc),
     // (cirrhosis is complete bridging septa at every stage: they lead from the first of it, not from c 0.3; docs/pathology-spec.md)
     s: sc, cong, fibSin,
     fibPre: joinStage(sliderStage(fib.pre), cs.pre), fibPost: joinStage(sliderStage(fib.post), cs.post),

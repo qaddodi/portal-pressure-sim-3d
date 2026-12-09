@@ -22,6 +22,7 @@ import type { LookId } from '../../looks/looks.ts';
 import type { Course, LobuleNet, P2 as LP2 } from '../lobule/geometry.ts';
 import { LOBULE_R } from '../lobule/shots.ts';
 import { UnitInk } from '../lobule/mark.ts';
+import { LobuleDew } from '../lobule/dew.ts';
 import type { UnitShape } from '../lobule/geometry.ts';
 import { AN_K, DISC_R, DUCT_R, LT_R, RS_N, lyTaper, congShare, inletRadius, sinRadius, twigR } from '../lobule/widths.ts';
 /** The space of Disse's band and the widest bile canaliculus (lobule radii), which shrink to nothing as their layers go off (2D: lobule-zoom-field.js, lobule-bile.js). */
@@ -127,7 +128,10 @@ interface Flat {
   fade: { readonly detail: { value: number } };
   group: Group & { setFade(detail: number, ground: number): void };
   goalState: { congU: number; septU: number; fibSin: number; act: number; fibPre: number; fibPost: number };
-  cur: { fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number };
+  cur: {
+    fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number; flow: number; portal: number; art: number; lymphRate: number; seal: number;
+    weep: number;
+  };
   layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
   setStainShown(s: StainKind | null): void;
   lyFade: number; bileFade: number; zoneFade: number;
@@ -355,6 +359,8 @@ export class Lobule3D {
   private readonly marksMat: ShaderMaterial;
   /** the lobule unit's outline, rings and zones (lobule/mark.ts UnitInk), made with the marks plate so its program compiles under the splash */
   private readonly unitInk: UnitInk;
+  /** The lymph weeping on the lobule (lobule/dew.ts; docs/approved/lymph-dew.md). */
+  readonly dew: LobuleDew;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly tex: CanvasTexture | null;
   private readonly shape: ReturnType<typeof plateShape>;
@@ -463,6 +469,9 @@ export class Lobule3D {
     this.flat.field.setDpr(MICRO_DPR);
     this.unitInk.mesh.position.z = LZ.marks;
     this.group.add(this.unitInk.mesh);
+    // the lymph weeping (lobule/dew.ts): the dew over every tube and mouth, the faint wash over the cells and under the vessels; both on the lobule's warp, clip and one fade
+    this.dew = new LobuleDew(this.flat.net, R, LZ.marks + 0.006, LZ.cellTop + 0.007, this.fade, this.flat.warp, this.flat.clip);
+    this.group.add(this.dew.wash, this.dew.beads);
     // (the vessels' meshes are the constructor's heavy part: Scene's idle slices build them in a slice of their own, prepareVessels, hidden; update() builds them at once if nobody has)
     if (!lazy) this.buildVessels();
     this.group.visible = false;
@@ -612,9 +621,11 @@ export class Lobule3D {
     this.lap('widths and ground');
     const washing = this.stepWash(now);
     const flowing = this.stepFlow(now, rate, lymphOn, bileOn);
+    // (the dew sits on the lymphatics: it goes with the lymph layer; the wash is the tissue's. How much of both: the liver's lymph overflow, c.weep, wherever the lobule shows)
+    const dewing = this.dew.step(now, c.weep, lyF, 1, rate);
     this.lap('wash and flow');
     const unitBusy = this.stepUnit(now);
-    return flowing || washing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
+    return flowing || washing || dewing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;
   }
 
   // ---- the flow marks (quiet chevrons inside each vessel; they stop at the central vein's mouth and with the simulation) ------------------------
@@ -699,6 +710,7 @@ export class Lobule3D {
     this.mouthBd.setTint(tone('bile')); this.bile.setTint(tone('bile'));
     this.lt.setTint(tone('lymph')); this.duct.setTint(tone('lymph')); this.mouthLv.setTint(tone('lymph'));
     this.unitInk.applyLook(look);
+    this.dew.applyLook(look);
     // the lens-coloured parts carry their colour in the vertices (stepInk), so their tint is white; this is the one place any vessel tint is written (a geometry build never writes a material uniform)
     for (const p of [this.sin.s0, this.sin.s1, this.sin.s2, this.sin.an, this.inlets, this.mouthPv, this.mouthCv, this.twigs, this.mouthHa]) p.setTint([1, 1, 1]);
     this.inkKey = '';

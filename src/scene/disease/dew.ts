@@ -1,0 +1,142 @@
+// Lymph weeping as cartoon dew: the bead, its cycle and its colours, shared by the lobule (lobule/dew.ts: on the lymphatic of each portal tract and along the
+// edge lymphatics) and the liver (disease/weep.ts: along its lower edge, with the runners and the faint glow). Mohammad, 8 Dec 2026, on the mocks
+// (/mnt/project-files/lymph-overflow-mocks-8dec/, gen-real5.mts): "Cartoonish dew please", then "Less prominent and the glow not as prominent and more faded upwards",
+// then "I like v5" and "build it on the real thing and make it integrate well" (docs/approved/lymph-dew.md). The bead is the approved cel bead of the dew mock: a lymph
+// green body, a lighter lit disc up and to the left (so a mid green crescent is left low and right), a white highlight, a dark green ink line round it; at 0.8 of the
+// first cartoon size, at most 0.8 opaque. Sizes are the mock's, in the mock's pixels of the app's own frames, turned into each figure's units by its scale.
+// How much shows follows the engine: the liver's share of the lymph made beyond what the lymphatics carry (metrics.ascites lymphOver, hepLymph, splLymph).
+import { lookColours, type RGB } from '../lobule/lz-colours.ts';
+import type { LookId } from '../../looks/looks.ts';
+
+/** One turn of a bead's life, seconds (the mock's loop). Each bead starts its turn at its own place, so the dew is never all born at once. */
+export const DEW_PERIOD_S = 14;
+/** "Less prominent": every bead at 0.8 of the first cartoon size (v4 to v5). */
+export const DEW_K = 0.8;
+/** The most a bead shows (v5's peak opacity). */
+export const DEW_PEAK = 0.8;
+/** The liver's lymph beyond capacity, mL/min, at which all the dew shows (the Ascites talk's overrun state makes about 0.38; it starts weeping near day 20 of the two months). */
+export const WEEP_FULL = 0.35;
+
+const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+const ease = (t: number): number => { const k = clamp01(t); return k * k * (3 - 2 * k); };
+
+/** The liver's share of the lymph made beyond what the lymphatics carry, mL/min (the engine's overflow is the liver's and the gut's together). */
+export function liverOverflow(asc: { lymphOver?: unknown; hepLymph?: unknown; splLymph?: unknown } | null | undefined): number {
+  const over = Number(asc?.lymphOver), hep = Number(asc?.hepLymph), spl = Number(asc?.splLymph);
+  if (!(over > 0) || !(hep > 0)) return 0;
+  return over * hep / (hep + (spl > 0 ? spl : 0));
+}
+/** How much of the dew shows for that overflow, 0..1 (eased at both ends). */
+export const weepAmount = (over: number): number => ease(over / WEEP_FULL);
+
+/** A bead's grow, hold and fade over one turn `u` in [0, 1): its size and its opacity (both 0..1). The mock's bead nucleates at 0.3 of its size, grows, holds and fades; here each
+ *  bead runs its own turn, so the dew stands as a steady crop: it grows for about 3 s, holds whole for about 8.5 s, fades for about 1 s and is gone for about 1 s before it forms
+ *  again. The GLSL is DEW_LIFE_GLSL, the same numbers. */
+export function dewLife(u: number): [number, number] {
+  if (u < 0.04) return [0.3 * u / 0.04, u / 0.04];
+  if (u < 0.24) return [0.3 + 0.7 * ease((u - 0.04) / 0.2), 1];
+  if (u < 0.85) return [1, 1];
+  if (u < 0.93) return [1, 1 - ease((u - 0.85) / 0.08)];
+  return [0, 0];
+}
+
+/** A heavy drop's turn (the mock's runner): it forms and grows, sags, lets go and runs down its length, then fades at the end of it. Its width and height against round,
+ *  how far down it has run (a share of its length; past 1 at the end) and its opacity. `sag` is the sag's drop as a share of the length. */
+export function runLife(u: number, sag: number): [number, number, number, number] {
+  if (u < 0.04) return [0.3 * u / 0.04, 0.3 * u / 0.04, 0, u / 0.04];
+  if (u < 0.28) { const s = 0.3 + 0.7 * ease((u - 0.04) / 0.24); return [s, s, 0, 1]; }
+  if (u < 0.35) { const k = ease((u - 0.28) / 0.07); return [1 - 0.06 * k, 1 + 0.2 * k, sag * k, 1]; }
+  if (u < 0.48) { const k = (u - 0.35) / 0.13; return [0.94 - 0.08 * k, 1.2 + 0.12 * k, sag + (1 - sag) * k * k, 1]; }
+  if (u < 0.54) { const k = (u - 0.48) / 0.06; return [0.86 - 0.04 * k, 1.32 + 0.02 * k, 1 + 0.12 * k, 1 - ease(k)]; }
+  return [0, 0, 0, 0];
+}
+/** The wet trail a running drop leaves: how much of its length is drawn (0..1) and its opacity (the mock's 0.34, then 0.3, gone a little after the drop). */
+export function trailLife(u: number): [number, number] {
+  if (u < 0.34 || u >= 0.6) return [0, 0];
+  if (u < 0.36) return [0, 0.34 * (u - 0.34) / 0.02];
+  if (u < 0.48) { const k = (u - 0.35) / 0.13; return [clamp01(k * k), 0.34 - 0.04 * (u - 0.36) / 0.12]; }
+  return [1, 0.3 * (1 - ease((u - 0.48) / 0.12))];
+}
+
+/** The same three in GLSL. */
+export const DEW_LIFE_GLSL = /* glsl */ `
+float dewEase(float t) { float k = clamp(t, 0.0, 1.0); return k * k * (3.0 - 2.0 * k); }
+vec2 dewLife(float u) {
+  if (u < 0.04) return vec2(0.3 * u / 0.04, u / 0.04);
+  if (u < 0.24) return vec2(0.3 + 0.7 * dewEase((u - 0.04) / 0.2), 1.0);
+  if (u < 0.85) return vec2(1.0, 1.0);
+  if (u < 0.93) return vec2(1.0, 1.0 - dewEase((u - 0.85) / 0.08));
+  return vec2(0.0);
+}
+vec4 runLife(float u, float sag) {
+  if (u < 0.04) return vec4(0.3 * u / 0.04, 0.3 * u / 0.04, 0.0, u / 0.04);
+  if (u < 0.28) { float s = 0.3 + 0.7 * dewEase((u - 0.04) / 0.24); return vec4(s, s, 0.0, 1.0); }
+  if (u < 0.35) { float k = dewEase((u - 0.28) / 0.07); return vec4(1.0 - 0.06 * k, 1.0 + 0.2 * k, sag * k, 1.0); }
+  if (u < 0.48) { float k = (u - 0.35) / 0.13; return vec4(0.94 - 0.08 * k, 1.2 + 0.12 * k, sag + (1.0 - sag) * k * k, 1.0); }
+  if (u < 0.54) { float k = (u - 0.48) / 0.06; return vec4(0.86 - 0.04 * k, 1.32 + 0.02 * k, 1.0 + 0.12 * k, 1.0 - dewEase(k)); }
+  return vec4(0.0);
+}
+vec2 trailLife(float u) {
+  if (u < 0.34 || u >= 0.6) return vec2(0.0);
+  if (u < 0.36) return vec2(0.0, 0.34 * (u - 0.34) / 0.02);
+  if (u < 0.48) { float k = (u - 0.35) / 0.13; return vec2(clamp(k * k, 0.0, 1.0), 0.34 - 0.04 * (u - 0.36) / 0.12); }
+  return vec2(1.0, 0.3 * (1.0 - dewEase((u - 0.48) / 0.12)));
+}
+`;
+
+/** The bead's picture. `p`: the fragment's place in the bead, in its radii, x right and y UP; `w`: the ink line's width in radii; `px`: one screen pixel in radii
+ *  (fwidth). Premultiplied. The ink line stands half outside the body's edge, as the mock's stroke does; nothing is thinner than a pixel; every edge is a pixel's ramp. */
+export const DEW_BEAD_GLSL = /* glsl */ `
+vec4 dewBead(vec2 p, float w, float px, vec3 body, vec3 lit, vec3 ink) {
+  float d = length(p), wi = max(w, px), h = 0.5 * px;
+  float a = 1.0 - smoothstep(1.0 + 0.5 * wi - h, 1.0 + 0.5 * wi + h, d);
+  vec3 c = mix(body, lit, 1.0 - smoothstep(0.8 - h, 0.8 + h, length(p - vec2(-0.13, 0.15))));
+  vec2 q = p - vec2(-0.36, 0.42);
+  vec2 e = vec2(0.7880108 * q.x + 0.6156615 * q.y, -0.6156615 * q.x + 0.7880108 * q.y) / vec2(0.26, 0.16);
+  float hp = 0.5 * px / 0.16;
+  c = mix(c, vec3(1.0), 1.0 - smoothstep(1.0 - hp, 1.0 + hp, length(e)));
+  c = mix(c, ink, smoothstep(1.0 - 0.5 * wi - h, 1.0 - 0.5 * wi + h, d));
+  return vec4(c * a, a);
+}
+`;
+const smooth = (a: number, b: number, x: number): number => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** DEW_BEAD_GLSL in TypeScript, for the node pictures and the tests: [r, g, b, a], premultiplied. */
+export function dewBead(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'body' | 'lit' | 'ink'>): [number, number, number, number] {
+  const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px;
+  const a = 1 - smooth(1 + 0.5 * wi - h, 1 + 0.5 * wi + h, d);
+  const mix = (x: RGB, y: RGB, k: number): RGB => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k];
+  let c = mix(col.body, col.lit, 1 - smooth(0.8 - h, 0.8 + h, Math.hypot(p[0] + 0.13, p[1] - 0.15)));
+  const qx = p[0] + 0.36, qy = p[1] - 0.42, ex = (0.7880108 * qx + 0.6156615 * qy) / 0.26, ey = (-0.6156615 * qx + 0.7880108 * qy) / 0.16, hp = 0.5 * px / 0.16;
+  c = mix(c, [1, 1, 1], 1 - smooth(1 - hp, 1 + hp, Math.hypot(ex, ey)));
+  c = mix(c, col.ink, smooth(1 - 0.5 * wi - h, 1 - 0.5 * wi + h, d));
+  return [c[0] * a, c[1] * a, c[2] * a, a];
+}
+/** The ink line's width for a bead of radius `r` (in the mock's pixels): a fifth of the radius, between 0.4 and 0.8 px (v5). Returned in radii. */
+export const dewInk = (rPx: number): number => Math.min(0.8, Math.max(0.4, rPx * 0.2)) / rPx;
+
+export interface DewColours { body: RGB; lit: RGB; ink: RGB; trail: RGB; glow: RGB; wash: RGB }
+/** The dew's colours for a look (theme-tokens.js --dew-*: one set, the same in every look, as approved). */
+export function dewColours(look: LookId): DewColours {
+  const L = lookColours(look);
+  return { body: L.rgb01('--dew-body'), lit: L.rgb01('--dew-lit'), ink: L.rgb01('--dew-ink'), trail: L.rgb01('--dew-trail'), glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash') };
+}
+
+/** Reduce Motion (read live by the scene, parts/build.ts): the dew holds still, every bead whole, the runners and their trails gone; the change eases over D_SMALL. */
+export const dewMotion = { still: false };
+
+/** The mock's own random numbers (a linear congruential generator), so a seed lays the same dew each time. */
+export function dewRandom(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+/** Adds a bead to `placed` when it touches none already there (a droplet that touches another would have merged with it): the mock's rule, its pixels given by `px`. */
+export function dewFits(placed: [number, number, number][], x: number, y: number, r: number, px: number): boolean {
+  for (const [a, b, q] of placed) if (Math.hypot(x - a, y - b) < (r + q) * 1.25 + 0.6 * px) return false;
+  placed.push([x, y, r]);
+  return true;
+}
+/** The mock's bead sizes (its pixels, before DEW_K): most small, a few middling, a rare large one. */
+export function dewSize(rnd: () => number): number {
+  const u = rnd();
+  return u < 0.68 ? 1.1 + rnd() * 1.3 : u < 0.94 ? 2.4 + rnd() * 1.2 : 3.6 + rnd() * 0.9;
+}

@@ -13,6 +13,7 @@ import type { CelShared } from '../materials/cel.ts';
 import { highlightColour } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { FLOW_FADE_MS } from '../flow.ts';
+import { weepAmount } from '../disease/dew.ts';
 import type { LensId } from '../lenses/model.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import type { V3 } from './shots.ts';
@@ -62,8 +63,10 @@ let focus6: ReturnType<typeof focusCorners> | null = null;
 export interface Cur {
   fibSin: number; fibPre: number; fibPost: number; congU: number; septU: number; act: number; lum: number;
   flow: number; portal: number; art: number; lymphRate: number; seal: number; prot: number;
+  /** how much of the lymph dew shows, 0..1 (disease/dew.ts weepAmount of the liver's overflow) */
+  weep: number;
 }
-const REST: Cur = { fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, septU: 0, act: 0, lum: 1, flow: 1, portal: 1, art: 1, lymphRate: 1, seal: 0, prot: 1 };
+const REST: Cur = { fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, septU: 0, act: 0, lum: 1, flow: 1, portal: 1, art: 1, lymphRate: 1, seal: 0, prot: 1, weep: 0 };
 
 export class LobuleView {
   /** The halo and the neighbouring field (the lobule itself is the 3D lobule's group). */
@@ -156,6 +159,7 @@ export class LobuleView {
     g.art = Math.abs(m.art);
     g.lymphRate = Math.min(6, Math.max(0.2, lymphRate(m)));
     g.seal = lymphSeal(m); g.prot = lymphProtein(m);
+    g.weep = weepAmount(m.lyOver ?? 0);
     this.dirty = true;
   }
   /** The state at once, no ease (the view opens on the first frame already as the model has it). */
