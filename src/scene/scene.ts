@@ -294,6 +294,8 @@ export class CelScene {
   catheterRead = true;
   named = new Set<string>();
   hideLeftBehind = false;
+  /** While the first frame's numbers are laid in steps (`primeSteps`): the shapes settle but their tubes are left for the steps. */
+  shapesDeferred = false;
   readonly tmpMap = new Vector3();
   readonly stationsOf = (() => {
     const m = new Map<string, string[]>();

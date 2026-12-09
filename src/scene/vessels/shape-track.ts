@@ -76,7 +76,7 @@ export class ShapeTracks {
   get count(): number { return this.items.length; }
 
   /** A new frame of the model: where each shape is heading. `now` in ms; `instant` settles at once (a new patient, the first frame). */
-  onFrame(f: ShapeFrame, now: number, healthyQ: ArrayLike<number> | undefined, instant: boolean): void {
+  onFrame(f: ShapeFrame, now: number, healthyQ: ArrayLike<number> | undefined, instant: boolean, rebuildNow = true): void {
     const d: Record<'VAR' | 'GV', number | undefined> = { VAR: f.metrics?.varix?.d, GV: f.metrics?.gastricVarix?.d };
     const pres: Record<'VAR' | 'GV', boolean> = { VAR: !!f.metrics?.varix?.present, GV: !!f.metrics?.gastricVarix?.present };
     for (const site of ['VAR', 'GV'] as const) {
@@ -109,7 +109,21 @@ export class ShapeTracks {
       // (an embolized varix keeps its strands, thin by the width rule: the fan never swaps for its trunk while it is on screen)
       it.strandsOn = p.coils ? collateralOpen(id, f) || isEmbolized(id) : true;
     }
-    if (instant) for (const it of this.items) { this.settle(it, 0, true); this.rebuild(it, true); }
+    // (`rebuildNow` false: the shapes settle at once, their tubes are built by `primeSteps`, a strand a step;
+    //  the split orbit's twin, whose first frame was 86 to 140 ms in one go, 9 Dec)
+    if (instant) for (const it of this.items) { this.settle(it, 0, true); if (rebuildNow) this.rebuild(it, true); }
+  }
+
+  /** The tubes of every shape whose tubes are not at its settled shape (what `onFrame(.., instant, false)` left), a strand a step:
+   *  the same builds the frame's budget cuts a growing vessel into (`pump`), with no budget. */
+  *primeSteps(): Generator<void, void, void> {
+    for (const it of this.items) {
+      for (let n = 0; this.stale(it); n++) {
+        if (n > 400) { this.rebuild(it, true); break; }   // (a build that does not finish in steps is made whole: never a loop)
+        this.sliced = false; this.rebuild(it, false, clock.now());
+        yield;
+      }
+    }
   }
 
   private settle(it: Item, dtMs: number, instant: boolean): boolean {

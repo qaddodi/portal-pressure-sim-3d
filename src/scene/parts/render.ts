@@ -125,6 +125,9 @@ export const renderPart = scenePart<CelScene>()({
   },
   dispose(): void {
     this.disposed = true; for (const e of this.eases) e.dispose();
+    // (a scene let go part-built, the split orbit's twin when its slide is left while it is still being made in slices, 9 Dec: the parts the build had not reached are not there to let go;
+    //  nothing of it has been drawn, so there is nothing on the GPU to free)
+    this.building = null;
     this.unJoins();
     for (const k of [...this.inspectMarks.keys()]) this.putInspectMarks(k, null);
     this.sutures?.dispose();
@@ -132,13 +135,13 @@ export const renderPart = scenePart<CelScene>()({
     this.circuitSkins?.dispose();
     this.micro?.sinus.dispose(); this.micro?.lobule.dispose();
     this.lens.dispose();
-    this.disease.dispose();
+    (this.disease as typeof this.disease | undefined)?.dispose();
     this.blood.streams.texture.dispose();
     this.blood.chain.texture.dispose();
     for (const o of this.objects) o.dispose();
-    this.procs.dispose(); this.probes.dispose();
+    (this.procs as typeof this.procs | undefined)?.dispose(); (this.probes as typeof this.probes | undefined)?.dispose();
     this.organMap.dispose(); resetOrganVeil(); resetFocusReveal();
-    this.tubes.dispose(); this.resistors.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
+    (this.tubes as typeof this.tubes | undefined)?.dispose(); (this.resistors as typeof this.resistors | undefined)?.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
   },
 });
 export type RenderPart = typeof renderPart;

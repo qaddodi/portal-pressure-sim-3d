@@ -79,6 +79,14 @@ export const vesselsPart = scenePart<CelScene>()({
     this.disease.organs.setCaudate(shown.lobe, live, instant);
     this.feeders.set(CAUDATE_VEIN_ID, shown.lobe && shown.veins && this.presence.stateOf('DIPS') !== 'shown' ? 1 : 0, instant);
   },
+  /** The first frame's numbers laid in steps (the split orbit's twin, 9 Dec):
+   *  the scene reads its patient with the shapes' tubes left for the steps after it, a strand each. A scene that is drawn already never needs it. */
+  *primeSteps(): Generator<void, void, void> {
+    this.shapesDeferred = true;
+    try { this.dataChanged(); } finally { this.shapesDeferred = false; }
+    yield;
+    yield* this.shapes.primeSteps();
+  },
   /** Which vessels are drawn now (a collateral opens by its flow and size; the 2D figure's rules, network.ts presenceOf). */
   syncPresence(f: NonNullable<typeof latest.frame>, instant: boolean): void {
     // the embolized vessels first: presence, the shapes, the fade, the width and the ring all read the one list (vessels/embolized.ts)
@@ -87,7 +95,7 @@ export const vesselsPart = scenePart<CelScene>()({
     for (const v of NETWORK) if (v.feeder && v.feeder.when !== CAUDATE_WHEN) this.feeders.set(v.id, feederLive(v.feeder, f, this.healthyQ), instant);
     this.syncCaudate(f, instant);
     this.pushFades();
-    this.shapes.onFrame(f as never, clock.now(), this.healthyQ, instant);
+    this.shapes.onFrame(f as never, clock.now(), this.healthyQ, instant, !this.shapesDeferred);
     this.syncTipJoins();
     this.syncMateK();
     // (a closed, embolized vessel carries no flow marks)

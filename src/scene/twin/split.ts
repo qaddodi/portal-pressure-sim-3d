@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import type { WebGLRenderer, WebGLRenderTarget } from 'three';
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { warmRenderer } from '../materials/warm.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { engine } from '../../engine/boot.ts';
@@ -40,6 +41,8 @@ let host: Host | null = null;
 let words: SplitWords | null = null;
 let twin: Twin | null = null;
 let job: QuietJob | null = null;
+/** The twin while its scene is made in the idle slices (9 Dec): not drawn, not stepped, let go if the slide is left first. */
+let pending: Twin | null = null;
 let building = false;
 let offClock: (() => void) | null = null;
 let last: { shot: ShotName | Shot; room: Room; ms: number | undefined } | null = null;
@@ -74,19 +77,46 @@ export function splitWant(w: SplitWords | null): void {
   // an earlier slide's patient: its recorded state is in hand, so the twin waits only for a quiet slot
   const then = w.then;
   if (then) {
-    job = whenQuiet(() => { job = null; building = false; if (gen === fetchGen && host && words) enter(then.frame, then.params); return true; }, { tag: 'split-twin', budgetMs: 40 });
+    buildInSlices(gen, () => then.frame, then.params);
     return;
   }
   // the healthy patient at rest from the live host (a read: it touches no state), then the twin is made in a quiet slot, never inside a frame
   void engine().request<HealthyReply>({ type: 'healthyProfile' }).then((h) => {
     if (gen !== fetchGen || !host || !words) { building = false; return; }
-    job = whenQuiet(() => { job = null; building = false; if (gen === fetchGen && host && words) enter(healthyFrame(h), null); return true; }, { tag: 'split-twin', budgetMs: 40 });
+    buildInSlices(gen, () => healthyFrame(h), null);
   }, () => { building = false; });
+}
+
+/** The twin's scene made a small step at a time in the idle slices, then drawn.
+ *  Root cause of the 807 and 395 ms 'split-twin' steps in the iPhone ?perf (3c89c597, 9 Dec): the twin's CelScene built all of itself
+ *  (every vessel, the circuit, the lobule's network) in the one step the slot was handed, a whole frame budget many times over.
+ *  The scene already builds as a generator (the boot's); the twin takes the same steps, one vessel a step, and is drawn when the last has run. */
+function buildInSlices(gen: number, frameOf: () => EngineFrame, params: unknown): void {
+  let t: Twin | null = null, warm: (() => boolean) | null = null;
+  job = whenQuiet(() => {
+    if (gen !== fetchGen || !host || !words) { job = null; building = false; return true; }
+    if (!t) { t = new Twin(frameOf(), patient.reference, { look: host.look(), phone: host.phone(), sliced: true }, params); pending = t; }
+    if (t.buildStep()) return false;
+    // (then its buffers and pictures go to the GPU, one a step, while the page is still: the cut's first frame found them unsent, 9 Dec)
+    if (!warm) { const gl = warmRenderer(); warm = gl ? t.warmer(gl) : () => false; }
+    if (warm()) return false;
+    job = null; pending = null; building = false;
+    adopt(t);
+    return true;
+  }, { tag: 'split-twin', budgetMs: 4, label: () => `twin ${pending?.scene.buildWhat ?? 'built'}` });
 }
 
 function enter(frame: EngineFrame, params: unknown): void {
   if (!host) return;
-  twin = new Twin(frame, patient.reference, { look: host.look(), phone: host.phone() }, params);
+  adopt(new Twin(frame, patient.reference, { look: host.look(), phone: host.phone() }, params));
+}
+
+function adopt(t0: Twin): void {
+  if (!host) return;
+  twin = t0;
+  // (a look or a phone change that came while it was being made: the page's scene took it, the twin was not there yet)
+  if (twin.look !== host.look()) twin.scene.applyLook(host.look());
+  if (twin.phone !== host.phone()) twin.scene.setPhone(host.phone());
   const { w, h: hh } = host.stage();
   twin.resize(w, hh);
   const t = twin;
@@ -171,6 +201,7 @@ export function leaveSplit(): void {
   if (twin && !twin.disposed && host && last && lastRoom) host.scene.goTo(last.shot, lastRoom, clock.now(), WIPE_MS, easeArrive);
   cancelSweep(); grab = null; fetchGen++; words = null; building = false;
   job?.cancel(); job = null;
+  pending?.dispose(); pending = null;
   offClock?.(); offClock = null;
   if (host?.scene.split) host.scene.split = null;
   const t = twin; twin = null; wipeAt = -1;
@@ -188,6 +219,8 @@ export const splitTwinPatient = (): { frame: EngineFrame | null; params: unknown
 
 /** For tests: the state without the page. */
 export const splitDebug = (): { twin: boolean; building: boolean; job: boolean } => ({ twin: twin !== null, building, job: job !== null });
+/** For tests: the twin whose scene is being made in the idle slices, null with none. */
+export const splitPending = (): Twin | null => pending;
 
 /** The room the page's camera is fitted to while a twin is up (the right half of `room`), else `room`: what `roomIs` compares against. */
 export function splitMainRoom(room: Room): Room { return twin && !twin.disposed ? halveRoom(room).main : room; }

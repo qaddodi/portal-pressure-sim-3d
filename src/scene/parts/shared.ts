@@ -83,6 +83,9 @@ export interface SceneOptions {
   source?: ModelSource;
   /** Build in slices (boot): the constructor makes nothing; `finishSliced` runs the build one small step per task, and `finishNow` all of it at once. Left out, the constructor builds everything (every test, the split orbit's twin). */
   sliced?: boolean;
+  /** How many vessels one build step makes (default 6: about 5 ms each on a laptop, a step of the boot's own).
+   *  The split orbit's twin is built in the idle slices and takes one, so no one step is a hitch (9 Dec). */
+  vesselsPerStep?: number;
 }
 
 /** A fork's two tubes know each other (vessels/neighbour.ts): `nbr` on every vertex. */

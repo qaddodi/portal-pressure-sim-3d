@@ -153,6 +153,13 @@ export function hiddenGeometries(root: Object3D, seen: WeakSet<BufferGeometry> =
   return out;
 }
 
+/** Every geometry under `root` that is not in `seen` yet, drawn or not (a scene made but never drawn: the split orbit's twin). */
+export function allGeometries(root: Object3D, seen: WeakSet<BufferGeometry> = new WeakSet()): BufferGeometry[] {
+  const out: BufferGeometry[] = [];
+  root.traverse((o) => { const m = o as Mesh; if (m.isMesh && m.geometry && !seen.has(m.geometry)) { seen.add(m.geometry); out.push(m.geometry); } });
+  return out;
+}
+
 export class GeometryUploader {
   private queue: BufferGeometry[] = [];
   private readonly done = new WeakSet<BufferGeometry>();
@@ -167,7 +174,7 @@ export class GeometryUploader {
     this.scene.add(this.mesh);
   }
   /** Adds the not-yet-drawn geometries under `root` to the queue. */
-  add(root: Object3D): void { this.queue.push(...hiddenGeometries(root, this.done)); }
+  add(root: Object3D, every = false): void { this.queue.push(...(every ? allGeometries(root, this.done) : hiddenGeometries(root, this.done))); }
   get pending(): number { return this.queue.length; }
   /** Uploads one geometry; true while more are queued. */
   step(): boolean {
@@ -470,6 +477,8 @@ function pictureBytes(t: Texture): number {
 export const AHEAD_BAND_TEXELS = 1 << 19;
 let aheadGl: TextureRenderer | null = null;
 let paceOff: (() => void) | null = null;
+/** The page's renderer for work that sends a scene's bytes ahead of its first draw (the split twin, 9 Dec); null where none is bound (node). */
+export function warmRenderer(): (UploadRenderer & TextureRenderer) | null { return aheadGl as (UploadRenderer & TextureRenderer) | null; }
 /** The page's renderer for sendAhead (Stage, once); the frame's share of bytes (uploadPace) is judged at the start of every frame from then on. */
 export function bindAheadRenderer(gl: TextureRenderer | null): void {
   aheadGl = gl;

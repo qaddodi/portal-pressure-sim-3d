@@ -345,3 +345,10 @@ ${cutA ? 'varying float vCut;\n' : ''}void main() {
 ${cutA ? `  ${CUT_DISCARD}\n` : ''}  gl_FragColor = vec4(0.0);
 }`;
 export const ORGAN_PRE_FS = organPreFs(false);
+/** The flags the depth pass is made with (layer.ts, and the program stand-ins that compile it, materials/prototypes.ts: the same constant on both sides). */
+export const ORGAN_PRE_FLAGS = { colorWrite: false, depthWrite: true, transparent: true } as const;
+/** Every (esoA, cutA) pair a gut part's depth pass can be made for: the stand-ins compile each under the splash.
+ *  The program is keyed on both shaders' text, so a part whose pair no stand-in wore linked its program in the frame that first drew it
+ *  ('organ gut depth', 62 ms, a late program after the lift in an iPhone's ?perf at 3c89c597:
+ *  a vertex shader of the pair no earlier part had, the fragment shader the same as another's). */
+export const ORGAN_PRE_VARIANTS: readonly (readonly [boolean, boolean])[] = [[false, false], [true, false], [false, true], [true, true]];

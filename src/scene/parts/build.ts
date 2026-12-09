@@ -108,7 +108,8 @@ export const buildPart = scenePart<CelScene>()({
 
     setSmoothJoins(true);   // (smooth vessel joins are always on, 21 Nov 2026: the Settings switch is gone; set before any tube is built)
     let vn = 0;
-    for (const def of NETWORK) { this.addVessel(def); if (++vn % 6 === 0) yield; }   // (a step every few vessels: about 5 ms each on a laptop)
+    const per = Math.max(1, opts.vesselsPerStep ?? 6);
+    for (const def of NETWORK) { this.addVessel(def); if (++vn % per === 0) yield; }   // (a step every few vessels: about 5 ms each on a laptop)
     yield;
     // (junction skins: before the mates, which skip the ends a skin has taken over. On the page they are baked at build time and still on their way: the figure is not drawn before they are in, the boot waits for the same promise)
     this.buildWhat = 'skins';

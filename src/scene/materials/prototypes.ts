@@ -12,6 +12,7 @@ import { RES_FS, RES_VS, RESISTOR_FLAGS } from '../circuit/resistors.ts';
 import { GHOST_FLAGS, GHOST_FS, GHOST_VS, JET_INK_FLAGS, JET_INK_FS, JET_INK_VS } from '../disease/bleed.ts';
 import { HALO_FLAGS } from '../highlight.ts';
 import { STRAND_LINES_FLAGS, STRAND_LINES_FS, STRAND_LINES_VS } from '../lobule/strands.ts';
+import { ORGAN_PRE_FLAGS, ORGAN_PRE_VARIANTS, organPreFs, organPreVs } from '../organs/organ-shader.ts';
 import { ORGAN_MASK_FLAGS, ORGAN_MASK_VARIANTS, organMaskFs, organMaskVs } from '../organs/glow-mask.ts';
 
 /** One triangle with the attributes any of these shaders declares (a program's compile reads none of them).
@@ -45,6 +46,11 @@ export function programPrototypes(shared: CelShared): Group {
     const name = `organ glow mask${esoA ? ' esoA' : ''}${cutA ? ' cutA' : ''}`;
     add(name, triangle([...(esoA ? [['esoA', 1] as [string, number]] : []), ...(cutA ? [['cutA', 1] as [string, number]] : [])]),
       new ShaderMaterial({ name: 'organ glow mask', vertexShader: organMaskVs(esoA, cutA), fragmentShader: organMaskFs(esoA, cutA), ...ORGAN_MASK_FLAGS, uniforms: {} }));
+  }
+  // a gut part's depth pass (organs/layer.ts: made with the part, by which of esoA and cutA its geometry carries)
+  for (const [esoA, cutA] of ORGAN_PRE_VARIANTS) {
+    add(`organ gut depth${esoA ? ' esoA' : ''}${cutA ? ' cutA' : ''}`, triangle([...(esoA ? [['esoA', 1] as [string, number]] : []), ...(cutA ? [['cutA', 1] as [string, number]] : [])]),
+      new ShaderMaterial({ name: 'organ gut depth', vertexShader: organPreVs(esoA, cutA), fragmentShader: organPreFs(cutA), ...ORGAN_PRE_FLAGS, uniforms: {} }));
   }
   // the bleed jet's ink (made when a bleed first shows; its fill is the device toon the scene holds)
   add('bleed jet ink', triangle([['tang', 3], ['ik', 1]]), new ShaderMaterial({ name: 'bleed jet ink', vertexShader: JET_INK_VS, fragmentShader: JET_INK_FS, ...JET_INK_FLAGS, uniforms: {} }));
