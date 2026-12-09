@@ -16,7 +16,9 @@ const byId = (id: string) => decks.find((d) => d.id === id)!;
 /** The slides that teach a level, by deck, with the level each one teaches. Everything else in these decks is treatment, procedure, test or summary. */
 const TEACHES: Record<string, Record<string, string>> = {
   'meso-rex': { child: 'pre', cavernoma: 'pre', gradients: 'pre', stiff: 'pre' },
-  ascites: { start: 'sin', lymph: 'sin', fill: 'sin', overrun: 'sin', balance: 'sin', hf: 'cardiac', bc: 'post' },
+  // (where, where-fig: the 8 Dec "Where the pressure is" slides teach where the block sits, presinusoidal beside sinusoidal. where-sin teaches it too, but its title already says
+  //  "presinusoidal", so siteTag leaves the tab off rather than repeat it; the ladder table after them claims none)
+  ascites: { start: 'sin', lymph: 'sin', fill: 'sin', overrun: 'sin', balance: 'sin', where: 'presin', 'where-fig': 'sin', hf: 'cardiac', bc: 'post' },
 };
 
 test('in Meso-Rex and Ascites the level tab stands on the slides that teach a level and on no other', () => {
