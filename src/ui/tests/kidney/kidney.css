@@ -80,7 +80,9 @@
 .kd-br { fill: none; stroke-linecap: round; }
 .kd-br-c.kd-br-a { stroke-width: 4.2; } .kd-br.kd-br-a { stroke: var(--artery); stroke-width: 2.4; }
 .kd-br-c.kd-br-v { stroke-width: 5; } .kd-br.kd-br-v { stroke: var(--vein-systemic); stroke-width: 3.2; }
-.kd-ring { fill: none; stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 4; }
+.kd-tr-c { fill: var(--vessel-casing); }
+.kd-tr.kd-br-a { fill: var(--artery); } .kd-tr.kd-br-v { fill: var(--vein-systemic); }
+.kd-ring { fill: none; stroke-linecap: round; stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 4; }
 .kd-ring-arrow { fill: none; stroke: var(--text-3); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 /* (a mask's stops: the vessels and the ureter fade to nothing, opacity only, never to a colour) */
 .kd-mask-on { stop-color: var(--light-ink); stop-opacity: 1; } .kd-mask-off { stop-color: var(--light-ink); stop-opacity: 0; }

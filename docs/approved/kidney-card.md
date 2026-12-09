@@ -67,6 +67,10 @@ Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (
 - The Sodium picture is drawn at the iPhone 18 Pro's screen width (320 x 216) and kept in proportion, centred, on a wider screen.
 
 ### His rulings after the build
+- 9 Dec 2026, 12:06 PM ET: "smoothen the transition between the main veins/artery and branches; also the dotted line around the kidney should not overlap it; make it better".
+  Built: each main vessel runs on into the sinus as a trunk tapering to its branches' width, the branches leave along it with no corner; the artery's branches go to the columns
+  above the middle and the vein's below, so none crosses (they alternated before). The ring follows the kidney's outline 14 px out, open at the hilum where the vessels and ureter pass;
+  its arrows press in from it and always stop 4 px short of the capsule (kidney-figure.ts RING; tests/kidney-figure.test.ts).
 - 7 Dec 2026, 10:25 PM ET: "the chevrons look so bad ... the test card fonts and graphics could look better; tbh the sodium one still doesn't make a lot of sense for now but make it better
   looking then we can make it make sense". The drawn chevrons are gone: outside its normal a number takes an arrow (↑ or ↓) in its own face and weight, in the caution ink. The Sodium
   picture: a larger kidney and taller jugs, filled arrowheads, a tick at 50 and 100 in each jug, each label's number set strong. Its meaning is still open (his words).
