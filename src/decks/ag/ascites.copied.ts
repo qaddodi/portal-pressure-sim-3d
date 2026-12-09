@@ -222,9 +222,6 @@ const ASCITES_DATA: CopiedDeck = {
     },
     "sinusoid": {}
    },
-   "glow": [
-    "liver"
-   ],
    "mark": {
     "organ": "ascites",
     "label": "Ascites {asc}"

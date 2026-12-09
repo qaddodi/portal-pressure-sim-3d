@@ -14,6 +14,7 @@ import { HALO_FLAGS } from '../highlight.ts';
 import { STRAND_LINES_FLAGS, STRAND_LINES_FS, STRAND_LINES_VS } from '../lobule/strands.ts';
 import { ORGAN_PRE_FLAGS, ORGAN_PRE_VARIANTS, organPreFs, organPreVs } from '../organs/organ-shader.ts';
 import { ORGAN_MASK_FLAGS, ORGAN_MASK_VARIANTS, organMaskFs, organMaskVs } from '../organs/glow-mask.ts';
+import { GL_PROGRAMS as WEEP_PROGRAMS, WEEP_FLAGS } from '../disease/weep.ts';
 
 /** One triangle with the attributes any of these shaders declares (a program's compile reads none of them).
  *  Whether it has a NORMAL is part of the program's key (three's vertexNormals), so a stand-in carries a normal only when the real geometry does
@@ -60,6 +61,9 @@ export function programPrototypes(shared: CelShared): Group {
   // their shaders live in strands.ts, which the boot loads anyway, so that module stays lazy)
   add('lobule strand lines', triangle([['aN', 2], ['aS', 3], ['aC', 3]], { normal: false }),
     new ShaderMaterial({ name: 'lobule strand lines', vertexShader: STRAND_LINES_VS, fragmentShader: STRAND_LINES_FS, ...STRAND_LINES_FLAGS, uniforms: {} }));
+  // the liver's lymph weeping (disease/weep.ts: made when the liver is first bound, the first frame after the splash): the dew, the runners' trails and the glow; their geometries
+  // carry no normal
+  for (const p of WEEP_PROGRAMS) add(p.name, triangle([], { normal: false }), new ShaderMaterial({ name: p.name, vertexShader: p.vs, fragmentShader: p.fs, ...WEEP_FLAGS, uniforms: {} }));
   return root;
 }
 

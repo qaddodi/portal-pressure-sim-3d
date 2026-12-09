@@ -44,7 +44,26 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - The white halo round the whole liver on that slide is the slide's own organ glow (`glow: ["liver"]`), in the approved v5 frame too; the dew's
   glow is the faint line on the lower edge only.
 
+## His words, 9 Dec 2026 (iPhone recording of 3c89c597), and his pick
+- "I dont know. Can you criticize the dew? Then tell me how to make it better." Five suggestions were sent: 1 fewer, bigger drops; 2 drops on the
+  rim; 3 drops that drip into the ascites; 4 one glow on the fill slide (its white liver halo off, so only the dew's green edge glow shows); 5 bigger
+  lobule beads.
+- "I hate 123 I actually like where it's building up. 4 is good. Maybe more drops in lobule and color variances. Mock that".
+- Mocks (edits of his own iPhone stills): `lymph-dew-mocks-9dec/dew-mocks-sheet.png` in project files (full frames beside it). His card pick,
+  8:54 PM ET: "Halo off + A on lobule and liver".
+
+## Traits added 9 Dec (mock A, the spec)
+- The Ascites fill slide no longer glows the liver (`glow: ["liver"]` taken off it): no white halo, the liver's ink line dark as everywhere else,
+  the dew's own green edge glow the only glow. Its lobule glow (`lobule:sinusoid`) stays.
+- The lobule has twice the drops: v5's 83, then 82 more laid the same way clear of them (up to six more round each tract's lymphatic, 7.5 to 18.5 px
+  out; up to eight more along each edge lymphatic). The same sizes; no two touch; none on a tract's other vessels. 165, in the mock's places.
+- Every bead of the lobule and the liver (the runners too) wears one of five close greens: the approved bead (#A9CC98, lit #E6F2DA, ink #5C7A54)
+  and four bodies beside it, #BCD893, #98C6A6, #9EC386 and #C8E0B4, each with a lit disc half way to white and an ink line at 0.56 of its body.
+  Picked per bead by mock A's own draws. Tokens `dew-tone-2` to `dew-tone-5`.
+
 ## Built differently from the mock (said in the push report)
+- 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
+  the liver is built with A's, as his pick says.
 - Each bead runs its own 14 s turn (grows in about 3 s, holds about 8.5 s, fades in about 1 s, gone about 1 s), staggered, instead of the video's
   loop where all the dew comes and goes together. So some dew is always on screen while the overflow lasts. The five runners are staggered too.
 - The liver's glow is drawn under the liver's ink line, so the edge stays one crisp line; it follows the liver's own edge as cirrhosis scars it.
@@ -60,3 +79,6 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - v2, tiny clear lens drops with a rim: "no no those are bubbles; i don't want bubbles, look like droplets please".
 - v3, realistic clear water droplets: superseded by "Cartoonish dew please".
 - v4, the cel bead small, glow 20 px at 0.55: "Less prominent and the glow not as prominent and more faded upwards".
+- 9 Dec, suggestions 1 to 3: fewer bigger drops (3 pt or more), drops on the rim, drops dripping into the ascites pool: "I hate 123 I actually like
+  where it's building up". Keep the drops' size and where the dew builds up.
+- 9 Dec, mock B (green, teal and milky white) and A on the lobule only: not picked.

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Mesh, Object3D, ShaderMaterial } from 'three';
+import type { BufferGeometry, Mesh, Object3D, ShaderMaterial } from 'three';
 
 const { setOrganData } = await import('../src/scene/organs/meshes.ts');
 const { setArtData } = await import('../src/scene/organs/organ-art.ts');
@@ -78,6 +78,22 @@ test('the stand-ins are on the scene graph (hidden), each one wears its material
   assert.equal(programsOf(protos).size >= names.length, true);
 });
 
+test('the liver\'s weeping (bound to the built liver after the splash) adds no program: its stand-ins have the dew\'s, the trails\' and the glow\'s', async () => {
+  const sc = new CelScene();
+  await sc.organsBuilt;
+  sc.constructMicro();
+  const boot = keys(sc.scene);
+  const weep = (sc.disease as unknown as { weep: { bound: boolean; group: Object3D } }).weep;
+  const lp = (sc.disease.organs as unknown as { liverParts: { geometry: BufferGeometry; fade: { value: number } } | null }).liverParts;
+  assert.ok(lp, 'the liver is built');
+  assert.equal(weep.bound, false, 'not bound before the first frame (so its programs are the stand-ins\' to warm)');
+  (weep as unknown as { bind(g: BufferGeometry, f: { value: number }): void }).bind(lp!.geometry, lp!.fade);
+  assert.equal(weep.bound, true);
+  const made = programsOf(weep.group);
+  assert.equal(made.size, 3, 'the dew, the trails and the glow');
+  assert.deepEqual([...made.keys()].filter((k) => !boot.has(k)).map((k) => made.get(k)), [], 'a liver dew program the warm-up did not compile');
+});
+
 test('highlighting every organ (its glow mask, the spleen\'s normal-range ring) adds no program: the organs\' stand-ins have them', async () => {
   const { OrganPins } = await import('../src/scene/highlight.ts');
   const sc = new CelScene();
@@ -126,7 +142,9 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/organs/glow-mask.ts': { n: 1, how: 'stand-in', why: 'ORGAN_MASK_FLAGS: an organ\'s glow mask' },
   'scene/glow-fx.ts': { n: 2, how: 'pass', why: 'the glow\'s full-screen blur and lay (a pass, not a scene object): compiled under the splash with passMaterials (materials/warm.ts)' },
   'scene/materials/cel.ts': { n: 2, how: 'graph', why: 'the toon and the ink of every object' },
-  'scene/materials/prototypes.ts': { n: 7, how: 'stand-in', why: 'the stand-ins themselves (7 sites: the four gut depth variants are one loop)' },
+  'scene/materials/prototypes.ts': { n: 8, how: 'stand-in', why: 'the stand-ins themselves (8 sites: the four gut depth variants are one loop, the liver dew\'s three programs another)' },
+  'scene/disease/weep.ts': { n: 3, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew, its runners\' trails and its glow (made when the liver is first bound, the first frame after the splash)' },
+  'scene/lobule/dew.ts': { n: 2, how: 'micro', why: 'the lobule\'s dew and its wash, made in the lobule\'s constructor with its marks' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
   'scene/post-aa.ts': { n: 2, how: 'pass', why: 'the anti-aliasing pass\'s copy and FXAA programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },

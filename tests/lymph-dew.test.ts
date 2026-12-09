@@ -4,6 +4,9 @@
 // inside its own lower edge (the organ's rim ring, the mock's traced edge to within 3%), the same on the page's baked organs as on the live ones (his "it's dropping from mid liver not
 // edge it should be edge", 9 Dec 2026: on the baked organs a loop by the triangles' facing broke and the dew sat mid liver), off the cava and portal crossing, with five runners; the
 // glow is the mock's 12 px line blurred 6 px at 0.32, faded upward; the colours are the tokens', the mock's own; the draw orders hold; Pause and Reduce Motion hold the cycle.
+// 9 Dec 2026, his card pick on the mocks (/mnt/project-files/lymph-dew-mocks-9dec/): "Halo off + A on lobule and liver", after "I hate 123 ... 4 is good. Maybe more drops in
+// lobule and color variances": the lobule has twice the drops, laid as mock A laid them; every bead of the lobule and the liver wears one of five close greens, mock A's; the
+// Ascites fill slide no longer glows the liver white over the dew's green edge glow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,7 +25,7 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_K, DEW_PEAK, WEEP_FULL, dewColours, dewLife, dewMotion, liverOverflow, weepAmount } from '../src/scene/disease/dew.ts';
+import { DEW_K, DEW_PEAK, DEW_TONES, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, weepAmount } from '../src/scene/disease/dew.ts';
 import { LOBULE_DEW_PX, lobuleDew } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
@@ -61,17 +64,19 @@ test('a bead nucleates small, grows, holds whole most of its turn, fades to noth
   assert.ok(gone > 40 && gone < 100, `gone ${gone / 10}% of the turn`);
 });
 
-test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along each edge lymphatic, at the mock\'s sizes, none touching, none on the tract\'s other vessels', () => {
+test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along each edge lymphatic, twice v5\'s, at the mock\'s sizes, none touching, none on the tract\'s other vessels', () => {
   const net = buildLobule(), d = lobuleDew(net), px = LOBULE_DEW_PX;
   const tract = d.filter((b) => b.at === 'tract'), edge = d.filter((b) => b.at === 'edge');
-  assert.ok(tract.length >= 18 && tract.length <= 36, `crown beads ${tract.length}`);
-  assert.ok(edge.length >= 30 && edge.length <= 48, `edge beads ${edge.length}`);
+  // (v5 laid 83: 35 in the crowns, 48 on the edges; mock A as many again, 82, in the same places as its picture)
+  assert.equal(d.length, 165, 'mock A\'s count');
+  assert.ok(tract.length >= 60 && tract.length <= 72, `crown beads ${tract.length}`);
+  assert.ok(edge.length >= 90 && edge.length <= 96, `edge beads ${edge.length}`);
   for (const t of net.triads) {
-    const own = tract.filter((b) => Math.hypot(b.x - t.lv[0], b.y - t.lv[1]) < 17 * px);
-    assert.ok(own.length >= 2 && own.length <= 6, `tract ${t.i}: ${own.length} beads in its crown`);
+    const own = tract.filter((b) => Math.hypot(b.x - t.lv[0], b.y - t.lv[1]) < 20 * px);
+    assert.ok(own.length >= 8 && own.length <= 12, `tract ${t.i}: ${own.length} beads in its crown`);
     for (const b of own) {
       const r = Math.hypot(b.x - t.lv[0], b.y - t.lv[1]) / px;
-      assert.ok(r >= 7.5 - 1e-6 && r <= 15.5 + 1e-6, `tract ${t.i}: a bead ${r.toFixed(1)} px from its lymphatic`);
+      assert.ok(r >= 7.5 - 1e-6 && r <= 18.5 + 1e-6, `tract ${t.i}: a bead ${r.toFixed(1)} px from its lymphatic`);
     }
     for (const b of d) {
       assert.ok(Math.hypot(b.x - t.x, b.y - t.y) > DISC_R.pv + b.r, `tract ${t.i}: a bead on the venule`);
@@ -87,6 +92,38 @@ test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along e
     for (let j = i + 1; j < d.length; j++) assert.ok(Math.hypot(d[i]!.x - d[j]!.x, d[i]!.y - d[j]!.y) > d[i]!.r + d[j]!.r, 'two beads touch');
   }
   assert.deepEqual(lobuleDew(buildLobule()), d, 'the same net lays the same dew');
+  // every bead shows by the overrun's full overflow, and the second pass's turns are their own
+  for (const b of d) assert.ok(b.th >= 0.05 && b.th <= 0.8, `a bead waits for ${b.th}`);
+  assert.ok(new Set(d.map((b) => b.phase)).size === d.length, 'two beads share a turn');
+});
+
+test('every bead of the lobule and the liver wears one of mock A\'s five close greens: the approved bead and four beside it, each tone in use, the same each time', () => {
+  const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+  for (const look of ['light', 'dark'] as const) {
+    const c = dewColours(look);
+    assert.equal(c.tones.length, DEW_TONES);
+    assert.deepEqual(c.tones[0], { body: c.body, lit: c.lit, ink: c.ink }, 'the first tone is the approved bead');
+    assert.deepEqual(c.tones.map((t) => hex(t.body)), ['#A9CC98', '#BCD893', '#98C6A6', '#9EC386', '#C8E0B4'], `${look}: mock A's greens`);
+    // (mock A: a tone's lit disc half way to white, its ink at 0.56 of its body)
+    for (const t of c.tones.slice(1)) for (let k = 0; k < 3; k++) {
+      assert.ok(Math.abs(t.lit[k]! - (t.body[k]! + (1 - t.body[k]!) * 0.5)) < 1e-9 && Math.abs(t.ink[k]! - t.body[k]! * 0.56) < 1e-9, 'a tone\'s lit and ink');
+    }
+  }
+  const P = geo.getAttribute('position').array, lob = lobuleDew(buildLobule());
+  const liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
+  for (const [name, beads] of [['lobule', lob], ['liver', liv]] as const) {
+    assert.deepEqual(beads.map((b) => b.tone), dewToneOf(beads.length), `${name}: mock A's draws, in the order the beads were laid`);
+    const used = new Set(beads.map((b) => b.tone));
+    for (let k = 0; k < DEW_TONES; k++) assert.ok(used.has(k), `${name}: tone ${k} unused`);
+    // (no tone carries most of the dew)
+    for (let k = 0; k < DEW_TONES; k++) assert.ok(beads.filter((b) => b.tone === k).length <= beads.length * 0.4, `${name}: tone ${k} too common`);
+  }
+});
+
+test('the Ascites fill slide no longer glows the liver: its white halo hid the dew\'s green edge glow (his "4 is good", 9 Dec 2026); its lobule glow stays', () => {
+  const asc = decks.find((d) => d.id === 'ascites')!, fill = asc.slides.find((s) => s.id === 'fill')! as unknown as { glow?: string[]; scales?: { lobule?: { glow?: string[] } } };
+  assert.ok(!(fill.glow ?? []).includes('liver'), 'the fill slide glows the liver');
+  assert.deepEqual(fill.scales?.lobule?.glow, ['lobule:sinusoid']);
 });
 
 // The liver as the organ layer draws it: the organs finished by prepare.ts (live), and the same organs through the baked file every page loads (organs/baked.ts: positions on

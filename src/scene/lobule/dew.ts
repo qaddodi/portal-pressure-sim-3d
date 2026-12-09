@@ -1,7 +1,8 @@
 // The lobule's dew: lymph the lymphatics cannot carry beads on the lymphatic of each portal tract and along the edge lymphatics, and the lobule takes a faint lymph
 // wash (Mohammad 8 Dec 2026, mock v5, "I like v5"; docs/approved/lymph-dew.md; the bead and its cycle are disease/dew.ts). Placed as the mock placed them, in its pixels
 // of the app's own lobule frames (the hexagon 302 px from centre to corner), from the lobule's own net: a crown of up to six beads round each tract's lymphatic, up to
-// eight along each edge lymphatic, no two touching, none on the tract's other vessels. Drawn in the lobule's plane, moved by the Voronoi warp, clipped with the unit,
+// eight along each edge lymphatic, no two touching, none on the tract's other vessels; then (9 Dec 2026, mock A, "Maybe more drops in lobule and color variances") as many again,
+// laid the same way clear of the first, and each bead one of the dew's five greens (disease/dew.ts DEW_TONES). Drawn in the lobule's plane, moved by the Voronoi warp, clipped with the unit,
 // dissolved with the lobule's one fade (one-fade.ts); every bead its own turn of the cycle, so the dew is never all born at once.
 import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2 } from 'three';
 import { ORDER } from '../compositor.ts';
@@ -9,7 +10,8 @@ import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
-import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, dewColours, dewFits, dewInk, dewMotion, dewRandom } from '../disease/dew.ts';
+import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dewToneOf, dewToneUniforms,
+  setDewTones } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
 import { DISC_R } from './widths.ts';
@@ -26,6 +28,8 @@ export interface LobuleBead {
   phase: number; th: number;
   /** 'tract': round a portal tract's lymphatic; 'edge': on an edge lymphatic */
   at: 'tract' | 'edge';
+  /** which of the dew's five tones it wears (disease/dew.ts DEW_TONES) */
+  tone: number;
 }
 
 const arcAt = (pts: readonly P2[], t: number): { p: P2; n: P2 } => {
@@ -57,7 +61,7 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
   const clear = (x: number, y: number, r: number) => keepOff.every(([a, b, q]) => Math.hypot(x - a, y - b) > q + r);
   const bead = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, phase: number) => {
     const r = r0 * DEW_K;
-    out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at });
+    out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, tone: 0 });
     rnd();
   };
   net.triads.forEach((t, k) => {
@@ -82,6 +86,31 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
       bead(x, y, r0, 'edge', 0.3 + 0.5 * ((j + 0.5) / 8), phase);
     }
   });
+  // twice the drops (mock A): a second pass in the same order, clear of the first and of each other, its own draws (seed 29) as the mock drew them: up to six more round each
+  // tract's lymphatic (of 400 tries, 7.5 to 18.5 px out, the same sizes), then up to eight more along the edge lymphatic to the next tract (of 200 tries, anywhere on its middle
+  // 80%, up to 4.9 px off its line). Their turns (seed 37) and their overflow to show at sit between the first pass's.
+  const more = dewRandom(29), when = dewRandom(37);
+  const add = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number) => { const r = r0 * DEW_K; out.push({ x, y, r: r * px, ink: dewInk(r), phase: when(), th, at, tone: 0 }); };
+  net.triads.forEach((t, k) => {
+    const c = t.lv;
+    for (let n = 0, j = 0; n < 400 && j < 6; n++) {
+      const g = t.a + (more() - 0.5) * 3.8, rr = 7.5 + Math.pow(more(), 1.2) * 11, u = more();
+      const r0 = u < 0.5 ? 1.6 + more() * 1.0 : u < 0.88 ? 2.6 + more() * 1.0 : 3.6 + more() * 0.8;
+      const x = c[0] + Math.cos(g) * rr * px, y = c[1] + Math.sin(g) * rr * px;
+      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
+      add(x, y, r0, 'tract', 0.05 + 0.3 * ((j + 0.5) / 6)); j++;
+    }
+    const lt = edgeLymphatic(net, k);
+    if (!lt) return;
+    for (let n = 0, j = 0; n < 200 && j < 8; n++) {
+      const f = 0.1 + 0.8 * more(), off = (more() - 0.3) * 7, r0 = 1.2 + more() * (j % 3 === 0 ? 2.0 : 1.2);
+      const { p, n: nn } = arcAt(lt, f);
+      const sg = nn[0] * p[0] + nn[1] * p[1] < 0 ? -1 : 1, x = p[0] + sg * nn[0] * off * px, y = p[1] + sg * nn[1] * off * px;
+      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
+      add(x, y, r0, 'edge', 0.3 + 0.5 * ((j + 0.75) / 8)); j++;
+    }
+  });
+  dewToneOf(out.length).forEach((k, i) => { out[i]!.tone = k; });
   return out;
 }
 
@@ -101,7 +130,9 @@ varying float vW;
 ${LOB_CLIP_VS_GLSL}
 ${LOB_WARP_GLSL}
 ${DEW_LIFE_GLSL}
+${DEW_TONE_VS_GLSL}
 void main() {
+  dewTone();
   float vis = smoothstep(aB.w, aB.w + 0.2, uAmt);
   vec2 life = mix(dewLife(fract(uT + aB.z)), vec2(1.0), uStill);
   vA = life.y * vis * uOn;
@@ -112,20 +143,18 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x * uR, -p.y * uR, uZ, 1.0);
 }`;
 const BEAD_FS = /* glsl */ `
-uniform vec3 uBody;
-uniform vec3 uLit;
-uniform vec3 uInk;
 uniform float uPeak;
 varying vec2 vQ;
 varying float vA;
 varying float vW;
+${DEW_TONE_FS_GLSL}
 ${FADE_GLSL}
 ${LOB_CLIP_FS_GLSL}
 ${DEW_BEAD_GLSL}
 void main() {
   if (vA < 0.002 || fadedOut() || lobClipped()) discard;
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
-  vec4 b = dewBead(vQ, vW, px, uBody, uLit, uInk);
+  vec4 b = dewBead(vQ, vW, px, vBody, vLit, vInk);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;
@@ -173,21 +202,22 @@ export class LobuleDew {
   /** `R` scene units per lobule radius; `z` the beads' height (over every tube), `washZ` the wash's (over the cells, under the vessels). */
   constructor(net: LobuleNet, R: number, z: number, washZ: number, fade: { value: number }, warp: { value: Vector2[] }, clip: LobClipUniforms) {
     this.placed = lobuleDew(net);
-    const n = this.placed.length, C = new Float32Array(n * 8), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), I: number[] = [];
+    const n = this.placed.length, C = new Float32Array(n * 8), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), K = new Float32Array(n * 4), I: number[] = [];
     this.placed.forEach((b, i) => {
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([qx, qy], k) => {
         const v = i * 4 + k;
-        C.set([b.x, b.y], v * 2); Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4);
+        C.set([b.x, b.y], v * 2); Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); K[v] = b.tone;
       });
       I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 12), 3));
     g.setAttribute('aC', new Float32BufferAttribute(C, 2)); g.setAttribute('aQ', new Float32BufferAttribute(Q, 2)); g.setAttribute('aB', new Float32BufferAttribute(B, 4));
+    g.setAttribute('aK', new Float32BufferAttribute(K, 1));
     g.setIndex(I);
     this.bm = new ShaderMaterial({ name: 'lobule dew', vertexShader: BEAD_VS, fragmentShader: BEAD_FS, ...premult,
       uniforms: { uR: { value: R }, uZ: { value: z }, uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 }, uPeak: { value: DEW_PEAK },
-        uBody: { value: new Color() }, uLit: { value: new Color() }, uInk: { value: new Color() }, fade, uWarp: warp, ...clip } });
+        ...dewToneUniforms(), fade, uWarp: warp, ...clip } });
     this.beads = new Mesh(g, this.bm);
     this.beads.name = 'lobule3d/dew'; this.beads.frustumCulled = false; this.beads.renderOrder = ORDER.lobuleDew; gate(this.beads, 0);
     // the wash: the lobule's own hexagon (its corners about its centre), warped with it
@@ -201,8 +231,8 @@ export class LobuleDew {
     this.applyLook('light');
   }
   applyLook(look: LookId): void {
-    const c = dewColours(look), u = this.bm.uniforms;
-    (u.uBody!.value as Color).setRGB(...c.body); (u.uLit!.value as Color).setRGB(...c.lit); (u.uInk!.value as Color).setRGB(...c.ink);
+    const c = dewColours(look);
+    setDewTones(this.bm.uniforms, c);
     (this.wm.uniforms.uWashC!.value as Color).setRGB(...c.wash);
   }
   /** One frame. `amount`: how much dew the overflow makes (0..1, the model's, eased); `on`: the slide's ask times the lymph layer's fade (0..1, eased); `washOn` the slide's

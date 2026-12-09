@@ -5,6 +5,7 @@
 // green body, a lighter lit disc up and to the left (so a mid green crescent is left low and right), a white highlight, a dark green ink line round it; at 0.8 of the
 // first cartoon size, at most 0.8 opaque. Sizes are the mock's, in the mock's pixels of the app's own frames, turned into each figure's units by its scale.
 // How much shows follows the engine: the liver's share of the lymph made beyond what the lymphatics carry (metrics.ascites lymphOver, hepLymph, splLymph).
+import { Color } from 'three';
 import { lookColours, type RGB } from '../lobule/lz-colours.ts';
 import type { LookId } from '../../looks/looks.ts';
 
@@ -114,11 +115,54 @@ export function dewBead(p: readonly [number, number], w: number, px: number, col
 /** The ink line's width for a bead of radius `r` (in the mock's pixels): a fifth of the radius, between 0.4 and 0.8 px (v5). Returned in radii. */
 export const dewInk = (rPx: number): number => Math.min(0.8, Math.max(0.4, rPx * 0.2)) / rPx;
 
-export interface DewColours { body: RGB; lit: RGB; ink: RGB; trail: RGB; glow: RGB; wash: RGB }
-/** The dew's colours for a look (theme-tokens.js --dew-*: one set, the same in every look, as approved). */
+/** One tone of the bead: its body, lit disc and ink line. */
+export interface DewTone { body: RGB; lit: RGB; ink: RGB }
+export interface DewColours { body: RGB; lit: RGB; ink: RGB; trail: RGB; glow: RGB; wash: RGB; tones: readonly DewTone[] }
+/** How many tones the dew has (Mohammad 9 Dec 2026, mock A "close greens", after "Maybe more drops in lobule and color variances"): the approved bead and four greens beside it. */
+export const DEW_TONES = 5;
+/** The four other tones' bodies (theme-tokens.js) and, as mock A drew them, a lit disc half way from the body to white and an ink line at 0.56 of the body. */
+const TONE_TOKENS = ['--dew-tone-2', '--dew-tone-3', '--dew-tone-4', '--dew-tone-5'] as const;
+export const TONE_LIT = 0.5, TONE_INK = 0.56;
+const toneOf = (b: RGB): DewTone => ({
+  body: b, lit: [b[0] + (1 - b[0]) * TONE_LIT, b[1] + (1 - b[1]) * TONE_LIT, b[2] + (1 - b[2]) * TONE_LIT], ink: [b[0] * TONE_INK, b[1] * TONE_INK, b[2] * TONE_INK],
+});
+/** The dew's colours for a look (theme-tokens.js --dew-*: one set, the same in every look, as approved). Tone 0 is the approved bead's own three. */
 export function dewColours(look: LookId): DewColours {
-  const L = lookColours(look);
-  return { body: L.rgb01('--dew-body'), lit: L.rgb01('--dew-lit'), ink: L.rgb01('--dew-ink'), trail: L.rgb01('--dew-trail'), glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash') };
+  const L = lookColours(look), body = L.rgb01('--dew-body'), lit = L.rgb01('--dew-lit'), ink = L.rgb01('--dew-ink');
+  return { body, lit, ink, trail: L.rgb01('--dew-trail'), glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash'), tones: [{ body, lit, ink }, ...TONE_TOKENS.map((t) => toneOf(L.rgb01(t)))] };
+}
+/** Each bead's tone, in the order the beads were laid: mock A's own draws (seed 53), one for each bead. */
+export function dewToneOf(n: number): number[] {
+  const pick = dewRandom(53);
+  return Array.from({ length: n }, () => Math.min(DEW_TONES - 1, Math.floor(pick() * DEW_TONES)));
+}
+/** The tones in GLSL: the vertex program picks its bead's tone (aK) from the look's five and hands it on; the fragment program draws `dewBead` with vBody, vLit and vInk. */
+export const DEW_TONE_VS_GLSL = /* glsl */ `
+uniform vec3 uBodies[${DEW_TONES}];
+uniform vec3 uLits[${DEW_TONES}];
+uniform vec3 uInks[${DEW_TONES}];
+attribute float aK;
+varying vec3 vBody;
+varying vec3 vLit;
+varying vec3 vInk;
+void dewTone() {
+  int k = int(clamp(aK, 0.0, ${DEW_TONES - 1}.0) + 0.5);
+  vBody = uBodies[k]; vLit = uLits[k]; vInk = uInks[k];
+}
+`;
+export const DEW_TONE_FS_GLSL = /* glsl */ `
+varying vec3 vBody;
+varying vec3 vLit;
+varying vec3 vInk;
+`;
+/** The tones' uniforms (written only by `setDewTones`, from a look). */
+export function dewToneUniforms(): { uBodies: { value: Color[] }; uLits: { value: Color[] }; uInks: { value: Color[] } } {
+  const five = () => Array.from({ length: DEW_TONES }, () => new Color());
+  return { uBodies: { value: five() }, uLits: { value: five() }, uInks: { value: five() } };
+}
+export function setDewTones(u: Record<string, { value: unknown } | undefined>, c: DewColours): void {
+  const B = u.uBodies!.value as Color[], L = u.uLits!.value as Color[], K = u.uInks!.value as Color[];
+  c.tones.forEach((t, i) => { B[i]!.setRGB(...t.body); L[i]!.setRGB(...t.lit); K[i]!.setRGB(...t.ink); });
 }
 
 /** Reduce Motion (read live by the scene, parts/build.ts): the dew holds still, every bead whole, the runners and their trails gone; the change eases over D_SMALL. */

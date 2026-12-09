@@ -209,6 +209,8 @@ export const TOKENS = {
     'lz-lymph': 'rgba(150, 186, 140, .42)', 'lz-albumin-ring': 'rgba(255, 255, 255, .95)',
     // the lymph weeping as cartoon dew (scene/disease/dew.ts; Mohammad 8 Dec 2026, mock v5, docs/approved/lymph-dew.md): one set for every look
     'dew-body': '#A9CC98', 'dew-lit': '#E6F2DA', 'dew-ink': '#5C7A54', 'dew-trail': '#C9DFBC', 'dew-glow': '#DDEFC8', 'dew-wash': '#96BA8C',
+    // its four other tones, each bead one (Mohammad 9 Dec 2026, mock A "close greens": "Maybe more drops in lobule and color variances")
+    'dew-tone-2': '#BCD893', 'dew-tone-3': '#98C6A6', 'dew-tone-4': '#9EC386', 'dew-tone-5': '#C8E0B4',
     'lz-collagen': '#966828', 'lz-rbc': 'rgba(150, 18, 40, .8)',
     // sinusoid art (WebGL): cells, lymph by protein (low, mid, high), albumin
     'sv-gl-nucleus': '#844664', 'sv-gl-basement': '#967646', 'sv-gl-endothelium': '#B8B0CC', 'sv-gl-endo-sheet': '#D2CBE6', 'sv-gl-endo-edge': '#5A5082',
