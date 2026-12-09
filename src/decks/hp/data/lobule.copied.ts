@@ -171,7 +171,8 @@ const DECK_DATA: CopiedDeck = {
    "compare": [
     {
      "label": "Textbook",
-     "unit": "classic"
+     "unit": "classic",
+     "line": "The textbook lobule is a regular hexagon around one central vein, with a portal tract at each corner."
     },
     {
      "label": "Voronoi",
@@ -212,7 +213,7 @@ const DECK_DATA: CopiedDeck = {
      "Across five ways of drawing the zones from the Voronoi cells, 85 to 90 % of the landmarks fell in the right zone " +
      "(portal tracts in zone 1, glutamine synthetase-positive hepatocytes in zone 3). " +
      "Pig lobules were most often pentagons (40 %). The study is two-dimensional and the human sections came from one centre. " +
-     "Under Voronoi the figure lays the lobule in focus into its own six-sided cell, one of the shapes the study found, so it meets its neighbours with no gap, and lets the cells round it vary.",
+     "Under Voronoi the figure lets the cells round the lobule in focus vary, and gives that one a cell of its own so that it meets its neighbours with no gap.",
    "ask": [
     "Why is the hexagon only a drawing?",
     "Central veins sit off the lattice, so each lobule is the region nearer its own vein than any other: a Voronoi cell, most often with 6 or 7 sides."

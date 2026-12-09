@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../src/scene/labels/labels.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const rules = [...css.matchAll(/([^{}@]+)\{([^{}]+)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! }));
 /** the one list of lines the code draws by scaleX (figure-cards.ts, probe-labels.ts, LabelLayer.tsx, waist-bracket.ts) */
-const SCALEX_LINES = ['.lb-lead', '.cl-cal-line', '.cl-span-seg', '.pl-dl', '.pl-dl-rim', '.pl-dl-line', '.cl-lead-line', '.lz-co-line'];
+const SCALEX_LINES = ['.lb-lead', '.cl-cal-line', '.cl-span-seg', '.pl-dl', '.pl-dl-rim', '.pl-dl-line', '.cl-lead-line', '.lz-co-line', '.zm-s'];
 
 test('every scaleX-drawn line is declared, and none carries box-shadow, outline, filter or a side border', () => {
   for (const cls of SCALEX_LINES) {

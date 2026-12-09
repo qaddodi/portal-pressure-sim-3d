@@ -107,9 +107,16 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
           assert.ok(new Set(instr.map((o) => JSON.stringify([o.gate ?? null, o.tool ?? null]))).size >= 2, `${where}: the instrument buttons all set one thing`);
           seen.push({ where, what: `instrument: ${instr.map((o) => o.gate ?? JSON.stringify(o.tool)).join(' / ')}` });
         }
+        // (a unit row, 8 Dec 2026: the lobule drawn another way is the figure's own change, the model is left alone; the buttons must be different units, one of them the slide's own)
+        const units = opts.filter((o) => o.how === 'unit');
+        if (units.length) {
+          for (const o of units) assert.ok(typeof o.unit === 'string' && o.unit.length > 0, `${where}/${o.label}: a unit button names its unit`);
+          assert.ok(new Set(units.map((o) => o.unit)).size === units.length, `${where}: two unit buttons draw the same unit`);
+          seen.push({ where, what: `unit: ${units.map((o) => o.unit).join(' / ')}` });
+        }
         const stepI = stepOf(s) as Replay['step'];
         const replay = i > 0 ? replayOf(stepI, res[i - 1]) : undefined;
-        for (const o of opts.filter((x: CompareOpt) => x.how !== 'lens' && !x.gate && !x.tool && !x.own)) {
+        for (const o of opts.filter((x: CompareOpt) => x.how !== 'lens' && x.how !== 'unit' && !x.gate && !x.tool && !x.own)) {
           const j = o.slide ? slides.findIndex((x) => x.id === o.slide) : i;
           const got = await variantStateOf(nodeSeq, new Map(), { slideKey: where, ...(replay && o.how === 'params' ? { replay } : {}) }, o, own, res[j]);
           judge(o.label, got?.state?.fp as Fp | undefined, got?.state?.params);

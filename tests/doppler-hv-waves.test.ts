@@ -115,7 +115,12 @@ test('a hepatic vein slide replays its patient with its waves: the same pattern 
       assert.ok(v[1] > S[1] && v[1] > D[1], `${tag}: v is the turn toward the baseline between the two troughs`);
       assert.ok(D[0] - S[0] > 0.2, `${tag}: S and D are two minima`);
       m.frameFor(400, 190, 1000, rep.aria);
-      assert.ok(m.scaleSt.baseF > 0.12, `${tag}: the baseline leaves room above it for the reversal (${m.scaleSt.baseF})`);
+      // (room above the baseline, in cm/s: the scale's share above it. The display rounds the baseline to a tenth of the height and puts a forward-only trace at 0.1, so the rule is the room the reversal needs, not a fixed
+      // fraction: the healthy hepatic vein's forward peak read 54.7 cm/s before hales-engine PR 68 and 64.8 after, which moved its a wave under 8 % of it and the baseline from 0.2 to 0.1 of the height, the reversal still whole)
+      const { baseF, scale } = m.scaleSt as { baseF: number; scale: number };
+      assert.ok(baseF > 0 && baseF < 0.5, `${tag}: the baseline stands under the top of the trace (${baseF})`);
+      const room = scale * baseF / (1 - baseF);
+      assert.ok(room >= top * 1.2, `${tag}: the baseline leaves room above it for the reversal (${room.toFixed(1)} cm/s of room, the reversal ${top.toFixed(1)})`);
       assert.equal(rep.pattern, 'Triphasic');
     }
   }

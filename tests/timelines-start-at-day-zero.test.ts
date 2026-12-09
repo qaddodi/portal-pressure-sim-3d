@@ -10,13 +10,14 @@ import { lapseStart, playsLapse } from '../src/decks/hp/lapse.ts';
 import { copiedDecks } from './helpers-deck-chain.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 
-test('every time-lapse slide of every deck plays its days, and each one that has its own patient has params, so the engine keeps its start', async () => {
+test('every time-lapse slide of every deck plays its days, and each one that has its own patient is counted (the engine keeps its start for a preset, with params or without)', async () => {
   let n = 0, own = 0;
   for (const d of await copiedDecks()) d.slides.forEach((s, i) => {
     if (!s.lapse || !(typeof s.days === 'number' && s.days > 0)) return;
     n++;
     assert.equal(playsLapse(s, i), true, `${d.id}/${s.id} must play its days, not open at their end`);
-    if (s.preset) { own++; assert.ok(s.params, `${d.id}/${s.id}: a lapse with its own patient needs params, or the engine keeps no start for it (worker-core 'sequence')`); }
+    // (since hales-engine 4e4f9e5, 9 Dec 2026, a preset with no params keeps a start too; tests/lapse-starts-everywhere.test.ts pins that the engine hands one for every lapse slide)
+    if (s.preset) own++;
   });
   assert.ok(n >= 40 && own >= 10, `lapse slides ${n}, with a patient of their own ${own}`);
 });

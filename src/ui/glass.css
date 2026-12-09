@@ -95,10 +95,10 @@ html[data-noglass] .vdock > .vd-face { display: none; }
    flatCarrier), no card has a backdrop blur (a solid fill, the card's own surface, in its place: the blur is a layer of its own that Safari rasterises at its first scale), and nothing is contained.
    The scale is the zoom's own, from the same resting layout, so the card is the same enlargement. Only while body[data-zoom2d] stands, which the zoom writes and takes off. */
 body[data-zoom2d] .dk-card { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; contain: none; }
-}
 
 /* A stronger frost over the lobule and the sinusoid (his yes, 9 Dec 2026, capture 9369d93e): their strands are tall bright bars, and through the 66 percent frost they stood as vertical stripes behind a card's words.
    --pz-frost (app-03-layouts.css, the one frost) is registered so it eases with the view's change; the glass reads it through --glass-tint. docs/approved/glass.md. */
 @property --pz-frost { syntax: "<percentage>"; inherits: true; initial-value: 66%; }
 :root { transition: --pz-frost var(--d-surface) var(--ease); }
 :root[data-fig-view="lobule"], :root[data-fig-view="sinusoid"] { --pz-frost: 78%; }
+}

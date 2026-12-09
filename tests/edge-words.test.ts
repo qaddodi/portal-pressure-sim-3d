@@ -12,8 +12,9 @@ test('E-13: a link and a restored session name the slide by id, which still open
   const before = [{ kind: 'title' as const }, sl('a'), sl('b'), sl('c'), { kind: 'check' as const }];
   // the link made on slide c (stop 3)
   const url = shareUrl({ preset: 'x', params: {}, view: 'anatomic', sel: null, cam: null, deck: { id: 'talk', slide: 4, slideId: slideIdAt(before, 3) } }, 'https://h/p/');
-  assert.equal(url, 'https://h/p/?script=talk&slide=4&slideId=c');
-  const link = parseDeepLink(url.slice(url.indexOf('?')))!;
+  // (then the learner's settings in the link's own #s= code, 9295984f1)
+  assert.match(url, /^https:\/\/h\/p\/\?script=talk&slide=4&slideId=c#s=[\w-]+$/);
+  const link = parseDeepLink(url.slice(url.indexOf('?'), url.indexOf('#')))!;
   assert.deepEqual(link.script, { id: 'talk', slide: 3, slideId: 'c' });
   // a slide split in two before it, and one dropped: the number now points elsewhere, the id does not
   const split = [{ kind: 'title' as const }, sl('a'), sl('a-2'), sl('c'), { kind: 'check' as const }];

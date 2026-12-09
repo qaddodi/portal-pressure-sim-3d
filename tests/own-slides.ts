@@ -7,8 +7,8 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'gastric-varices/parto', 'gastric-varices/carto',
   // (the gradients talk's opening slide and its stepped PPG measurement, moved into the HVPG talk when that talk was folded in: Mohammad, 2 Dec 2026, merge 10; tests/retired-2d.ts)
   'hvpg/where', 'hvpg/how-ppg',
-  // (the ways the lobule is drawn: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
-  'lobule/units', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
+  // (the ways the lobule is drawn, and the Voronoi slide that follows: Mohammad, 8 Dec 2026, the lobule-definitions mocks, "i like ... do it")
+  'lobule/units', 'lobule/voronoi', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)
   'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
 ];

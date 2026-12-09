@@ -7,7 +7,9 @@
 // Node only, about a second.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EDGES, JUNCTION_CHAINS } from '../src/engine/hales/portal/topology.js';
+import { EDGES } from '../src/engine/hales/portal/topology.js';
+// (the drawing's table: the engine's rows, but RHV_T cut where the owner approved it, 8 Dec 2026, 75b7ec20a; src/scene/drawn-junctions.ts)
+import { DRAWN_CHAINS } from '../src/scene/drawn-junctions.ts';
 import { JNODE, PLACED_EDGE_3D, PLACED_NODE_3D, WHOLE_PIECES, wholeOf } from '../src/scene/anatomy/placed-network.ts';
 import { PLACED_VESSELS } from '../src/scene/anatomy/placement.generated.ts';
 import { WHOLE_HOSTS, piecesOf } from '../src/scene/anatomy/whole-pieces.ts';
@@ -37,7 +39,7 @@ function nearest(c: readonly V3[], p: readonly number[]): { s: number; d: number
 const wholeOfHost = (host: string): string => Object.keys(WHOLE_HOSTS).find((w) => WHOLE_HOSTS[w]!.includes(host))!;
 
 test('every junction node is drawn at its table share along its host (the host\'s pieces chained)', () => {
-  const rows = (JUNCTION_CHAINS as { host: string; nodes: string[]; at: number[] }[]).flatMap((c) => c.nodes.map((node, i) => ({ host: c.host, node, at: c.at[i]! })));
+  const rows = (DRAWN_CHAINS as readonly { host: string; nodes: string[]; at: number[] }[]).flatMap((c) => c.nodes.map((node, i) => ({ host: c.host, node, at: c.at[i]! })));
   assert.ok(rows.length >= 15, 'the table has its rows');
   for (const { host, node, at } of rows) {
     const c = chain(piecesOf(host)), s = arcOf(c), place = PLACED_NODE_3D[node];

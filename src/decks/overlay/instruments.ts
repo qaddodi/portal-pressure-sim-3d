@@ -84,6 +84,7 @@ export const KEEP_TILES: Readonly<Record<string, string>> = {
   'ncph/psvd': 'another patient opens: the diagnosis is a biopsy, not a pressure; the two numbers set the scene',
   'outflow/sos': 'the case opens (SOS after conditioning) with its list of causes; the next slides bring the pressures',
   'hvpg/wedge-sinusoid': 'the WHVP and the sinusoidal pressure are one station: the two numbers side by side are the point (the ladder rule\'s same-station exception)',
+  'lobule/wedge-sinusoid': 'hvpg/wedge-sinusoid\'s claim over the lobule\'s sinusoid: the WHVP, the sinusoidal and the portal pressure side by side are the point (same-station exception)',
   'stiffness/spleen': 'the figure is the instrument: the spleen\'s calipers and the normal outline measure it; the tiles are its two numbers',
   'masld/alcohol': 'advice (abstinence over cutting down): the numbers are context, not the claim',
   'masld/regress-lobule': 'the thinner septa in the lobule are the picture; the plane follows on the next slide',

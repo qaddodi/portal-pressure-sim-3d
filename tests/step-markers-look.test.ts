@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 
 // Mohammad, 23 Nov 2026, step-disc mocks, "go with 4": a step's number is the numeral alone (bold, the names' halo, centred), on the figure and in the words. docs/approved/step-markers.md
 const strip = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const rule = (css: string, sel: string) => { const i = css.indexOf(sel + ' {'); assert.ok(i >= 0, `${sel} is gone`); return css.slice(i, css.indexOf('}', i)); };
+// (the selector may head a list: `.cl[data-fig="step"] .cl-k, .zm-n {` is the lobule's zone numbers sharing the step numeral's look, 8 Dec)
+const rule = (css: string, sel: string) => {
+  const m = new RegExp(`(^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(,[^{}]*)? \\{`).exec(css);
+  assert.ok(m, `${sel} is gone`); const i = m.index + m[1]!.length; return css.slice(i, css.indexOf('}', i));
+};
 
 test('a figure step is a bold numeral centred in its box with the names\' halo, and has no face', () => {
   const css = strip('src/scene/labels/labels.css');

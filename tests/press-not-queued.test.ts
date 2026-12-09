@@ -1,6 +1,6 @@
 // Mohammad, 29 Nov (tips-complete 1, iPhone): "No stent" and the instrument card does not change. Root cause: a compare button's answer was worked out ahead on the second engine, which queues behind the
 // deck's own states (the whole deck: 20 s in node, far more on a phone); a press that found that answer still pending waited for it, so the card, the figure's label and the words stood on the slide's
-// own TIPS numbers. A press now races the same step on the live engine and takes whichever arrives first. This pins it over every model-moving compare button of every deck.
+// own TIPS numbers. (A button that only redraws the lobule's unit, how 'unit', leaves the model alone, so it has no state to race for.) A press now races the same step on the live engine and takes whichever arrives first. This pins it over every model-moving compare button of every deck.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ test('a press is answered by the live engine while the answer worked out ahead i
     const deck = await loadBuiltin(d.id);
     if (!deck) continue;
     for (const s of deck.slides) for (const o of s.controls?.compare?.opts ?? []) {
-      if (o.how === 'lens' || o.gate || o.tool || o.own || o.how === 'state' && !o.preset) continue;
+      if (o.how === 'lens' || o.how === 'unit' || o.gate || o.tool || o.own || o.how === 'state' && !o.preset) continue;
       const cache = new Map<string, Promise<Picked>>(), ctx: { slideKey: string; press?: boolean } = { slideKey: `${deck.id}/${s.id}` };
       void variantStateOf(stuck, cache, ctx, o as CompareOpt, own, undefined);   // (warmed on the second engine, never arrives)
       const got: Picked | null | 'waited' = await Promise.race([

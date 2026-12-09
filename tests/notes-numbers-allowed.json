@@ -12,6 +12,8 @@
  "hyperdynamic/loss | 1 L": "setting",
  "kidney/pressure | 5 mmHg": "normal",
  "kidney/pressure-2 | 5 mmHg": "normal",
+ "lobule/voronoi | 0.89 mm": "trial",
+ "lobule/voronoi | 1,035": "trial",
  "masld/surgery | 12 mmHg": "guideline",
  "ncph/relation | 10 kPa": "curve",
  "ncph/relation | 5 mmHg": "curve",

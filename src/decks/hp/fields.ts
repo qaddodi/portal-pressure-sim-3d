@@ -32,6 +32,8 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   cam: 'scene', view: 'scene', kMax: 'scene', zone: 'scene', lens: 'scene', labels: 'scene', tint: 'scene', cathKeep: 'scene', wash: 'scene', layers: 'scene', since: 'scene', sinceLabel: 'scene',
   // (the lobule unit a slide draws: Inside the lobule, the ways it can be drawn; ui/deck/procs-plan.ts unitOf)
   unit: 'scene',
+  // (the organs whose names the figure writes while the slide stands, 9 Dec 2026; scene/labels/deck-link.ts labelsAt; docs/approved/slide-organ-names.md)
+  organNames: 'scene',
   // read whole by a chart or instrument card
   plane: 'chart', cohort: 'chart', chartFoot: 'chart', graph: 'chart', dataTitle: 'chart', follows: 'chart', column: 'chart', tick: 'chart', milestone: 'chart', when: 'chart', hold: 'chart',
   // the figure's own marks and glow
