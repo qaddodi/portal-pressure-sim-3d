@@ -30,6 +30,8 @@ const pad2 = (n: number): string => String(n).padStart(2, '0');
 export const stopBase = (n: number, day: number, title: string): string => `${pad2(n)}-day${String(Math.max(0, Math.round(day))).padStart(3, '0')}-${slug(title)}`;
 /** A stop's picture with its card pulled up (the iPhone's sheet: Look closer here and the figure's line). */
 export const pulledBase = (base: string): string => `${base}-pulled-up`;
+/** A stop's picture as it arrives, with the Tests card it opens by itself up (the bleed, through the scope). */
+export const openedBase = (base: string): string => `${base}-opens`;
 /** A look-closer picture of a stop: the stop's name, then which look it is and its label (`03-day070-banding-session-look02-liver-stiffness`). */
 export const lookBase = (base: string, j: number, label: string): string => `${base}-look${pad2(j + 1)}-${slug(label)}`;
 
@@ -64,7 +66,7 @@ export interface StopRec {
   n: number; day: number; title: string; kind: string; type: string; key: string; shot: StopShot;
   /** how the case reached it: 'first' (the case opened there), 'played' (Continue ran the days), 'jumped' (Play did not land in time and the stop was gone to) */
   arrived: 'first' | 'played' | 'jumped';
-  picture: string | null; pulled: string | null;
+  picture: string | null; pulled: string | null; opened?: string | null;
   looks: LookRec[]; issues: string[];
 }
 export interface CaseRec { id: string; name: string; folder: string; preset: string; group: string; stops: StopRec[]; sheet: string | null; notes: string[] }
@@ -78,7 +80,7 @@ export interface Manifest {
 }
 
 /** The pictures a case record names (its stops', their pulled-up ones and their looks'). */
-export const picturesOf = (c: CaseRec): string[] => c.stops.flatMap((s) => [s.picture, s.pulled, ...s.looks.map((l) => l.file)]).filter((f): f is string => !!f);
+export const picturesOf = (c: CaseRec): string[] => c.stops.flatMap((s) => [s.picture, s.opened ?? null, s.pulled, ...s.looks.map((l) => l.file)]).filter((f): f is string => !!f);
 
 export function totalsOf(cases: readonly CaseRec[]): Manifest['totals'] {
   let pictures = 0, looks = 0, issues = 0, stops = 0;
@@ -101,6 +103,7 @@ export function casesReadme(m: Manifest): string {
     `Took the page's clock at ${m.speed}x. Each case is played with Play the case's own Continue, stop to stop; every stop is photographed once the camera, the cards and the model have settled.`,
     '', 'Layout: cases/manifest.json lists every case, its stops, their pictures and what was found; each case has a folder (its number in the menu, then its id) with:',
     '  NN-dayDDD-<stop title>.jpg   the figure with the stop card and the case bar; .json beside it: the state the picture was taken in',
+    '  NN-dayDDD-<stop title>-opens.jpg   a stop that opens a Tests card by itself (the bleed, through the scope): the screen as it arrives, the stop card made way',
     '  NN-dayDDD-<stop title>-pulled-up.jpg   on a phone, the sheet pulled up (Look closer here, the figure line)',
     '  NN-dayDDD-<stop title>-lookNN-<label>.jpg   Look closer here: each button pressed, the card or view it opens, then put back',
     '  00-contact-sheet.png   every picture of the case on one sheet',
