@@ -26,10 +26,10 @@ engine's liver lymph at the wall's own conductance (its capillarization, `wallSh
 wall's, which understated Pc − Pi in a cirrhotic liver.
 The day card without the forces (`window: true` alone) keeps rows 5 only. The card has one height at a width for every patient.
 
-Size (Mohammad, 9 Dec 2026, Ascites 7: "the data card needs way more room to look better", "like bigger"): the card grows its type and drawing, all in proportion, to fill the
-room its data card leaves it (tool-room.ts ToolRoom, the 2D --pz-room), up to twice its own size; it never shrinks under its own size (the 12 px floor). A phone's stacked card has
-no room known and keeps its own size. Ascites 7 ("Where the pressure is") shows this card in place of the ladder, its four buttons each a patient, and its model caveat line is gone
-to give the card the room.
+Size (Mohammad, 9 Dec 2026, iPhone, Ascites 6 and 7: "There is still a big discrepancy in size!!! I like the bigger one please."): the card is drawn at one scale on
+every slide. Its type and drawing come from the card's width alone (frame.ts fluidRowPx: 13 px rows, or the width over 30 when wider), never from the room a slide leaves it.
+The card layer never steps it down or zooms it to fit (keeps-size.ts): it is held at its height and the words give way instead. Ascites 7 ("Where the pressure is") shows
+this card in place of the ladder, its four buttons each a patient, and its model caveat line is gone to give the card the room.
 
 Pictures: `fluid-balance-card-dark.png`, `fluid-balance-card-light.png` (healthy, CSPH, compensated, decompensated presets, 340 px).
 Test: `tests/charts-fluid.test.ts`.

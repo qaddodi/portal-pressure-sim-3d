@@ -21,15 +21,12 @@ export interface FluidOpts {
   forces?: boolean;
   /** the line that the rates are the model's own (a slide whose patient is on diuretics, or that asks for it) */
   caveat?: boolean;
-  /** the day card: the room the data card leaves it, px (tool-room.ts ToolRoom; 0 or absent: none known). The card grows its type and drawing to fill it, never past twice its own size
-   *  and never smaller than its own (Mohammad, 9 Dec 2026, Ascites 7: "the data card needs way more room to look better", "like bigger") */
-  room?: number;
-  /** (the scale the room asked for, set by fluidFrame itself) */
-  grow?: number;
 }
 
-/** The most the day card grows to fill its room. */
-export const FLUID_GROW_MAX = 2;
+/** The day card's row type, px, for a card W px wide: the chart's own small size, or a thirtieth of the card's width where that is larger (a Mac's wide card), never under 13.
+ *  By the width alone, never by the room a slide leaves, so the card is one size on every slide of a screen (Mohammad, 9 Dec 2026: "There is still a big discrepancy in size!!!
+ *  I like the bigger one please"; the room-based grow of a58937be drew Ascites 6 and 7 at two sizes). */
+export const fluidRowPx = (W: number, em: number): number => Math.max(13, em, W / 30);
 
 const H = { host: 'fluid' };
 const WORDS_CAVEAT = 'Model rates, not clinical figures.';
@@ -63,16 +60,6 @@ const mostLines = (all: readonly string[], w: number, size: number, wt: number, 
 
 /** The fluid balance card for a width: f the balance, forces the sinusoid wall's pressures (null: none yet). Pure. */
 export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: FluidOpts = {}): Frame {
-  // (the day card in a room taller than it: laid out once at its own size, then again with everything grown by the room over that height; the room is the slide's, so every patient grows alike)
-  if (o.window && f && o.room && o.room > 0 && o.grow === undefined) {
-    const own = fluidFrame(f, forces, c, { ...o, grow: 1 }), room = o.room - 2;
-    let k = Math.min(FLUID_GROW_MAX, room / own.h);
-    if (k <= 1.02) return own;
-    // (larger words wrap sooner, so a grown card can stand a little taller than its share: brought back to the room, a step at a time)
-    let fr = fluidFrame(f, forces, c, { ...o, grow: k });
-    for (let n = 0; n < 4 && fr.h > room && k > 1.02; n++) { k = Math.max(1, k * (room / fr.h) * 0.995); fr = fluidFrame(f, forces, c, { ...o, grow: k }); }
-    return fr.h > room ? own : fr;
-  }
   const W = Math.max(220, c.w), pal = c.pal;
   const lk = (key: string, st: Record<string, unknown> = {}) => look(c, { ...H, fs12: c.type.sm }, key, st);
   const em = lk('fluid.in').size!;
@@ -126,10 +113,10 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
   if (o.window) {
     // ── the day card (Mohammad's pick, 9 Dec 2026, round 4 variation 4; docs/approved/fluid-balance-card.md): with the forces, the Starling equation and the drawn sinusoid on top;
     //    then the lymph formed against the lymphatics' capacity, where the rest goes, and the answer. Every row is always there, so the card keeps its height. ──
-    const u = (Math.max(13, em) / 13) * (o.grow ?? 1), d = fluidDay(f), sw = dayWords(d);
+    const u = fluidRowPx(W, em) / 13, d = fluidDay(f), sw = dayWords(d);
     if (o.forces) {
       y += wallBlock(shapes, forces, c, W, u, y);
-      y += 18 * u;
+      y += 12 * u;
       shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
       y += 8 * u;
     }
@@ -154,20 +141,20 @@ export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, 
     shapes.push({ k: 'rect', x: 0, y, w: W, h: bar, r: 4 * u, fill: a(text, 0.08) });
     if (P.car.w > 0.05) shapes.push({ k: 'rect', x: P.car.x, y, w: P.car.w, h: bar, r: 4 * u, fill: fillOf(lk('fluid.seg.car')) });
     if (P.over.w > 0.05) shapes.push({ k: 'rect', x: P.over.x + 1.5, y, w: Math.max(0, P.over.w - 1.5), h: bar, r: 4 * u, fill: fillOf(lk('fluid.seg.build')) });
-    y += bar + 18 * u;
+    y += bar + 16 * u;
     const returned = d.over > 0 ? RETURN_WORDS[1] : RETURN_WORDS[0], cap = `Capacity ${mlInt(d.limit)}`;
     const capAt = (xe: number, yb: number) => { say(xe, yb, cap, cs, 500, text3, 'end', { baseline: 'alphabetic' }); return measure(cap, cs, 500); };
     y += rowOf(y, returned, RETURN_WORDS, cs, text3, capAt, measure(`Capacity ${ML}`, cs, 500));
     // where the rest goes: into the peritoneum, and back out of it
-    y += 22 * u - cs * lead;
+    y += 21 * u - cs * lead;
     y += rowOf(y, 'Transudation into the peritoneum', ['Transudation into the peritoneum'], rs, text2, valUnit(mlInt(d.over), '', rs, rs, text), measure(ML, rs, 600));
-    y += 21 * u - rs * lead;
+    y += 20 * u - rs * lead;
     y += rowOf(y, 'Peritoneal reabsorption', ['Peritoneal reabsorption'], rs, text2, valUnit(d.back > 0 ? `−${mlInt(d.back)}` : '0', '', rs, rs, text), measure(`−${ML}`, rs, 600));
     y += 12 * u - rs * lead;
     shapes.push({ k: 'line', x1: 0, y1: y + 0.5, x2: W, y2: y + 0.5, pen: { color: a(text, 0.14), w: 1 } });
     // the answer, and the day's change in ascites
     const ts = 15 * u, ns = 18 * u, ms = 13 * u;
-    y += 24 * u;
+    y += 22 * u;
     const unitW = measure(' mL/day', cs, 500), nTxt = d.net ? mlInt(Math.abs(d.net)) : '0', mark = d.net > 0 ? '▲ ' : d.net < 0 ? '▼ ' : '';
     say(W, y, ' mL/day', cs, 500, text3, 'end', { baseline: 'alphabetic' });
     say(W - unitW, y, nTxt, ns, 600, text, 'end', { baseline: 'alphabetic' });

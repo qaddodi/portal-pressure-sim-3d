@@ -1,0 +1,17 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { keepsSize, stepsKeeping, KEEPS_SIZE } from '../src/ui/cards/keeps-size.ts';
+import { pairSteps } from '../src/ui/cards/pair-ladder.ts';
+
+// Mohammad, 9 Dec 2026, iPhone, Ascites 6 and 7: "There is still a big discrepancy in size!!! I like the bigger one please."
+test('the fluid balance card keeps its size: no block step and no fit for it, so every slide draws it the same', () => {
+  assert.ok(KEEPS_SIZE.has('fluid'));
+  assert.ok(keepsSize({ kind: 'fluid' }));
+  assert.ok(!keepsSize({ kind: 'ladder' }) && !keepsSize(null) && !keepsSize(undefined));
+  const steps = pairSteps({ titlePx: 26, bodyPx: 15, labelPx: 18 });
+  assert.ok(steps.some((s) => s.dk < 1), 'the pair ladder has block steps for other cards');
+  const kept = stepsKeeping(steps, true);
+  assert.ok(kept.length > 0 && kept.every((s) => s.dk === 1), 'a card that keeps its size takes only the words’ title steps');
+  assert.deepEqual(stepsKeeping(steps, false), steps);
+});
+

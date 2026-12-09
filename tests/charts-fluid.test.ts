@@ -157,19 +157,25 @@ test('every look and width: the day card, the flow picture and the strips are so
   assert.match(fluidLabel(f, { window: true }), /Fluid balance, mL\/day: Ascites accumulating, 720/);
 });
 
-test('the day card grows to fill the room its data card leaves it, never past twice its size and never under its own (Mohammad, 9 Dec 2026, Ascites 7: "like bigger")', () => {
-  const f = fluidOf(FP)!, F: Forces = { out: 9.4, pull: 6.1, pc: 14.4, pi: 5, sigma: 0.4, pic: 23.75, pii: 8.5, sin: 18.4, cv: 7.8 };
-  const c = ctxOf('dark', 535, 'desktop'), o = { window: true, forces: true };
-  const own = fluidFrame(f, F, c, o).h;
-  const grown = fluidFrame(f, F, c, { ...o, room: own * 1.4 });
-  assert.ok(grown.h <= own * 1.4 && grown.h > own * 1.3, `fills the room: ${grown.h} of ${own * 1.4}`);
-  const big = (fr: typeof grown) => Math.max(...fr.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.size));
-  assert.ok(big(grown) > big(fluidFrame(f, F, c, o)) * 1.3, 'its type grows with it');
-  assert.equal(fluidFrame(f, F, c, { ...o, room: own * 0.6 }).h, own, 'a smaller room never shrinks it under its own size (the 12 px floor)');
-  const most = fluidFrame(f, F, c, { ...o, room: own * 5 });
-  assert.ok(most.h <= own * 5 && big(most) <= big(fluidFrame(f, F, c, o)) * 2 + 0.01, 'at most twice its size');
-  for (const k of [1.1, 1.25, 1.6, 1.9]) assert.ok(fluidFrame(f, F, c, { ...o, room: own * k }).h <= own * k, `never past its room (${k})`);
-  assert.equal(fluidFrame(f, F, c, { ...o, room: 0 }).h, own, 'no room known: its own size');
+test('the day card is drawn at one scale on every slide: its size comes from the width alone, never from the room its slide leaves (Mohammad, 9 Dec 2026, iPhone, Ascites 6 and 7: "There is still a big discrepancy in size!!! I like the bigger one please.")', () => {
+  const f = fluidOf(FP)!, o = { window: true, forces: true };
+  const big = (fr: { shapes: readonly { k: string }[] }) => Math.max(...fr.shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.size));
+  // the four patients of Ascites 7 and the one of Ascites 6, at the iPhone's and the Mac's width
+  const states: Forces[] = [
+    { out: 9.4, pull: 6.1, pc: 14.4, pi: 5, sigma: 0.4, pic: 23.75, pii: 8.5, sin: 18.4, cv: 7.8 },
+    { out: 2.1, pull: 8.8, pc: 9.2, pi: 3, sigma: 0.1, pic: 25, pii: 20.3, sin: 11, cv: 5 },
+    { out: 4.6, pull: 7.2, pc: 11.8, pi: 4, sigma: 0.25, pic: 25, pii: 16.9, sin: 14, cv: 6 },
+    { out: 14.8, pull: 5.5, pc: 22.6, pi: 7, sigma: 0.15, pic: 23, pii: 17.6, sin: 21, cv: 18 },
+  ];
+  for (const [w, device] of [[370, 'phone-portrait'], [535, 'desktop']] as const) {
+    const frames = states.map((F) => fluidFrame(f, F, ctxOf('dark', w, device), o));
+    for (const fr of frames) {
+      assert.equal(fr.h, frames[0].h, `one height at ${w} px for every patient`);
+      assert.equal(big(fr), big(frames[0]), `one type scale at ${w} px for every patient`);
+    }
+  }
+  const at = (w: number) => big(fluidFrame(f, states[0], ctxOf('dark', w, 'desktop'), o));
+  assert.ok(at(600) > at(390), 'a wider card draws it larger');
 });
 
 test('the specimens are in the registry and the lymph day rounding is the 2D one', () => {
