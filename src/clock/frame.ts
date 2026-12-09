@@ -118,7 +118,12 @@ export const scaledDelay = (ms: number, n: number): number => (ms <= 0 ? ms : Ma
 export const AMBIENT_FPS = 30, AMBIENT_FPS_PHONE = 15;
 const RING = 240;      // frames of history kept for ?perf
 const FLOOR_SLACK_MS = 8;   // (the frame floor lets a frame through this much early: half a 60 Hz vsync)
-const SLOW_KEEP = 40;  // slowest frames listed
+const SLOW_KEEP = 40;  // slowest frames listed (by the longer of their work and their gap)
+/**
+ * Frames kept for their own work alone. iPhone ?perf at e2e625d7 had 969 frames waiting 20 ms or more on the GPU, so a frame of 50 to 80 ms
+ * of the page's own script (its six long tasks) never made the forty by gap.
+ */
+export const SLOW_WORK_KEEP = 12;
 /** The index in PHASES of the phase that took longest (the first of equals, as the reduce it replaces kept). */
 function worstPhase(ph: Record<Phase, number>): number {
   let w = 0;
@@ -299,7 +304,11 @@ export function createClock(env: Env) {
       const real = { at: realAt[(ringAt + RING - 1) % RING]!, gap: gap / scale };
       slow.push({ frame: info.frame, at: start, ms, gap, real, phases, tags: [...new Set(tags)], bound, gl: probe ? probe() : undefined, top });
       slow.sort((a, b) => Math.max(b.ms, b.gap) - Math.max(a.ms, a.gap));
-      if (slow.length > SLOW_KEEP) slow.length = SLOW_KEEP;
+      if (slow.length > SLOW_KEEP) {
+        const keep = new Set(slow.slice(0, SLOW_KEEP));
+        for (const f of [...slow].sort((a, b) => b.ms - a.ms).slice(0, SLOW_WORK_KEEP)) keep.add(f);
+        const kept = slow.filter((f) => keep.has(f)); slow.length = 0; slow.push(...kept);
+      }
     }
     if (wanted()) schedule();
     else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }

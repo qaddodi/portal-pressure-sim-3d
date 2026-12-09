@@ -13,6 +13,7 @@ const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awak
   return `scene still moving: nothing${awake ? ' (the frames now are a hold or a one-off ask)' : ''}`;
 };
 const f1 = (n: number) => n.toFixed(1);
+const SLOW_LISTED = 12, OWN_WORK_MS = 30, OWN_WORK_LISTED = 6;
 // (a slow frame that sent textures to the GPU for the first time says how many: the upload is inside the render phase, and nothing else in the line would name it)
 const glLine = (g: unknown): string => {
   const r = g as RenderStats | null | undefined;
@@ -79,12 +80,21 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(s.typical?.length ? [`a typical frame's work (mean of about the last ${TYPICAL_FRAMES}, ms): ${s.typical.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}`] : []),
     `frames over ${SLOW_MS} ms or after a gap over 50 ms: ${s.slow.length ? '' : 'none'}`,
   ];
-  for (const f of s.slow.slice(0, 12)) {
+  // (the twelve slowest by the longer of work and gap, then the frames whose own work was long that the gaps crowded out: iPhone ?perf at e2e625d7 listed only gaps, and its six long tasks had no frame line)
+  const first = s.slow.slice(0, SLOW_LISTED), own = s.slow.slice(SLOW_LISTED).filter((f) => f.ms >= OWN_WORK_MS).sort((a, b) => b.ms - a.ms).slice(0, OWN_WORK_LISTED);
+  const lift = ctx.boot?.stamps.lift;
+  const line = (f: SlowFrame, ownOnly: boolean): void => {
     const worst = (Object.entries(f.phases) as [string, number][]).sort((a, b) => b[1] - a[1])[0]!;
     // (the costliest systems by name, the scene's own parts with them: "camera: scene 24.0, camera: scene lens 18.0")
     const top = f.top?.length ? ` · spent on ${f.top.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}` : '';
-    lines.push(`  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top} · asked by ${f.tags.join(', ') || '–'}${f.bound ? ` · waited on ${f.bound}` : ''}${blockIn(f, ctx.boot?.longTasks)}${glLine(f.gl)}`);
-  }
+    // (a frame drawn before the cover lifted was under the splash: the first draw's first readings of the patient, vessels and labels, which no one sees)
+    const under = lift !== undefined && f.at < lift ? ' · under the splash (before the lift)' : '';
+    const head = `  #${f.frame}  work ${f1(f.ms)} ms · gap ${f1(f.gap)} ms · most in ${worst[0]} (${f1(worst[1])} ms)${top}`;
+    const tail = `${f.bound ? ` · waited on ${f.bound}` : ''}${ownOnly ? '' : blockIn(f, ctx.boot?.longTasks)}${under}${glLine(f.gl)}`;
+    lines.push(`${head} · asked by ${f.tags.join(', ') || '–'}${tail}`);
+  };
+  for (const f of first) line(f, false);
+  if (own.length) { lines.push(`frames with ${OWN_WORK_MS} ms or more of their own work that the longest gaps left off the list above:`); for (const f of own) line(f, true); }
   if (ctx.boot) lines.push(...bootLines(ctx.boot));
   if (ctx.stains?.length) lines.push(...ctx.stains);
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }

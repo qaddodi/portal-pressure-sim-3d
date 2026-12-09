@@ -27,6 +27,7 @@ import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint
 import { GONE_COLOUR, GONE_COVER, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape } from './liver-shape.ts';
+import { computeVertexNormals } from './vertex-normals.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { OrganArt } from './organ-art.ts';
@@ -467,7 +468,7 @@ export class OrganLayer {
     const ls = this.liverFollow.shown;
     const liver = this.byId.get('liver');
     if (liver) {
-      if (this.liverShape?.apply(ls.cirrhosis)) { this.liverGeometry!.computeVertexNormals(); this.dirtyColours = true; }
+      if (this.liverShape?.apply(ls.cirrhosis)) { computeVertexNormals(this.liverGeometry!); this.dirtyColours = true; }
       const s = liverShrink(ls.cirrhosis, ls.congestion);   // the figure's own, on the shown values
       const pv = pivot(LIVER_PIVOT, 'liver');
       if (s !== this.shrinkWas) { this.shrinkWas = s; scaleAbout(liver.group, pv, s); this.dirtyColours = true; }   // (repainted only when the liver's own size changed: every organ's colours and the liver's vertex paint were redone in every frame)
