@@ -2063,7 +2063,7 @@ export const UI = {
    "topic": "complications",
    "level": "core",
    "minutes": 18,
-   "slides": 22
+   "slides": 26
   },
   {
    "id": "budd-chiari",
