@@ -137,16 +137,32 @@ export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
 };
-/** An upright phone shorter than this (css px) gets the extra cuts above. */
+/** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;
-let shortPhone: boolean | undefined;
-/** Decided once, when the first talk is read in, so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
-export function isShortPhone(): boolean {
-  if (shortPhone === undefined) shortPhone = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 && window.innerHeight < SHORT_PHONE_H;
-  return shortPhone;
+/** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past
+ *  the card at 402 x 874 (layout-check 9 Dec), so it is cut under 874 + 35 + a margin; at 440 x 956 it fitted and keeps today's slide. A table with no entry here is cut under SHORT_PHONE_H. */
+export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = { 'tips-candidacy/summary': 920 };
+let phoneHigh: number | undefined;
+/** The height of an upright phone (null on any other screen), decided once, when the first talk is read in,
+ *  so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
+function uprightPhoneHeight(): number | null {
+  if (phoneHigh === undefined) phoneHigh = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 ? window.innerHeight : -1;
+  return phoneHigh < 0 ? null : phoneHigh;
 }
-/** The table of cuts for this screen: the table above, and on a short upright phone the extra ones. */
-export const splitPages = (): Readonly<Record<string, number>> => (isShortPhone() ? { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES } : SPLIT_PAGES);
+export function isShortPhone(): boolean {
+  const h = uprightPhoneHeight();
+  return h != null && h < SHORT_PHONE_H;
+}
+/** The extra cuts a phone `h` high gets (null: not an upright phone): each table in SHORT_PHONE_PAGES whose need (SHORT_PHONE_NEEDS, else SHORT_PHONE_H) is above `h`. Pure. */
+export function shortPhonePagesAt(h: number | null): Readonly<Record<string, number>> {
+  if (h == null) return {};
+  return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
+}
+/** The table of cuts for this screen: the table above, and on an upright phone the extra ones its height asks for. */
+export const splitPages = (): Readonly<Record<string, number>> => {
+  const extra = shortPhonePagesAt(uprightPhoneHeight());
+  return Object.keys(extra).length ? { ...SPLIT_PAGES, ...extra } : SPLIT_PAGES;
+};
 
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
  *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
