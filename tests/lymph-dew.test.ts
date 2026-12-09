@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Color, Matrix4, type Mesh, ShaderMaterial } from 'three';
+import { type BufferGeometry, Color, Matrix4, type Mesh, ShaderMaterial, Vector2 } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -32,7 +32,8 @@ import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/composi
 import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, dropQuad, DEW_K, DEW_PEAK,
   DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
-import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
+import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_DROP_MIN_PT, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleDropOnScreen, lobuleTrailNow }
+  from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
@@ -369,7 +370,7 @@ test('the lobule\'s big drops from each portal triad leave the liver runners\' s
   }
   for (const b of d.filter((q) => !q.trail)) assert.equal(lobuleTrailNow(b, 0.5 - b.phase, 1, 0).a, 0, 'the small drops leave none');
   // the mesh: one strip of eight steps for each, under the drops, coloured as the liver's trail
-  const dew = new LobuleDew(net, 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms());
+  const dew = new LobuleDew(net, 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms(), { value: new Vector2(1, 1) });
   assert.equal(dew.trails.geometry.getIndex()!.count, big.length * 8 * 6);
   assert.ok(dew.trails.renderOrder < dew.beads.renderOrder && dew.trails.renderOrder > ORDER.lobuleUnit);
   const tm = dew.trails.material, tc = tm instanceof ShaderMaterial ? (tm.uniforms.uTrail!.value as Color).toArray() : [];
@@ -418,7 +419,7 @@ test('the trail, the glow and the wash: the trail is the drops\' own straw ("the
   // (both trails' programs read it: the liver's and the lobule's)
   const w = new LiverWeep(); w.bind(geo); w.applyLook('dark');
   const lt = (w.group.children.find((m) => m.name === 'liver-weep/trail') as Mesh).material, liv = lt instanceof ShaderMaterial ? (lt.uniforms.uTrail!.value as Color).toArray() : [];
-  const ld = new LobuleDew(buildLobule(), 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms()); ld.applyLook('dark');
+  const ld = new LobuleDew(buildLobule(), 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms(), { value: new Vector2(1, 1) }); ld.applyLook('dark');
   const bt = ld.trails.material, lob = bt instanceof ShaderMaterial ? (bt.uniforms.uTrail!.value as Color).toArray() : [];
   for (const got of [liv, lob]) assert.deepEqual(got.map((v) => +v.toFixed(6)), dewColours('dark').straw.map((v) => +v.toFixed(6)));
   assert.equal(DEW_PEAK, 0.8);
@@ -478,9 +479,51 @@ test('a drop blurs as it fades and keeps its size: its edge stays within 2% of t
   assert.ok(lv.includes('vSoft = 0.4500 * (1.0 - a);') && bv.includes('vSoft = 0.4500 * (1.0 - life.y);'));
   for (const v of [lv, bv]) assert.ok(v.includes('float q = 1.3500 + 0.7500 * vSoft;'), 'the quad grows with the blur');
   assert.ok(lv.includes('vQ = aQ * q;') && lv.includes('vec2 p = c + aQ * q * aB.x * size;'));
-  assert.ok(bv.includes('vQ = vec2(aQ.x, -aQ.y) * q;') && bv.includes('vec2 p = lobWarp(c) + aQ * q * aB.x * max(life.x * vis, 0.001);'));
+  assert.ok(bv.includes('vQ = vec2(aQ.x, -aQ.y) * q;') && bv.includes('vec2 p = w + aQ * q * aB.x * scr.x * max(life.x * vis, 0.001);'));
   const g = shaderText(DEW_DROP_GLSL);
   assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 1.2500 * soft, 1.0 + 0.5 * wi + 0.5 * px + 0.7500 * soft, d);'), 'the outline blurs across its edge');
+});
+
+// His card pick, 9 Dec 2026: "At least 2 pt" (after "No droplets" on the Ascites talk's whole-lobule slide, where each drop's radius was 0.5 to 1.8 pt on his iPhone).
+test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close on a tract they keep their sizes and ink; their trails as wide as their drops', () => {
+  const drops = lobuleDew(buildLobule());
+  assert.equal(LOBULE_DROP_MIN_PT, 2);
+  // (from far out to close on a tract: CSS px per lobule radius; his slide-4 frame was 167.7, the whole hexagon 503 device px wide on a 3x screen)
+  for (const pxR of [40, 100, 167.7, 300, 600, 1500, 4000]) for (const b of drops) {
+    const s = lobuleDropOnScreen(b.r, b.ink, pxR), rPx = b.r * pxR, now = b.r * pxR * s.k;
+    assert.ok(Math.abs(now - Math.hypot(rPx, 2)) < 1e-9 && now >= 2, `radius ${now} px at ${pxR}`);
+    // (its ink line: its own, or the v5 rule's fifth of the radius, 0.4 to 0.8 px, whichever is wider; never thinner than it was)
+    assert.ok(s.ink * now >= Math.min(0.8, Math.max(0.4, 0.2 * now)) - 1e-9 && s.ink * now >= b.ink * rPx - 1e-9);
+  }
+  // (his slide-4 frame: the smallest 2.06 pt, the median and largest little above 2 to 2.7)
+  const at4 = drops.map((b) => b.r * 167.7 * lobuleDropOnScreen(b.r, b.ink, 167.7).k).sort((x, y) => x - y);
+  assert.ok(at4[0]! > 2 && at4[at4.length - 1]! < 2.8, `${at4[0]} to ${at4[at4.length - 1]}`);
+  // (close on a tract, a drop at 20 px radius or more is drawn within 0.5% of its own size, with its own ink)
+  for (const b of drops) {
+    const pxR = 20 / b.r, s = lobuleDropOnScreen(b.r, b.ink, pxR);
+    assert.ok(s.k < 1.005 && Math.abs(s.ink - b.ink / s.k) < 1e-9);
+  }
+  // (no camera: as in lobule radii, as the node pictures and the tests draw them)
+  assert.deepEqual(lobuleDropOnScreen(0.005, 0.25, Infinity), { k: 1, ink: 0.25 });
+  const b0 = drops[0]!, mid = lobuleBeadNow(b0, 0.5 - b0.phase, 1, 0), far = lobuleBeadNow(b0, 0.5 - b0.phase, 1, 0, 167.7);
+  assert.ok(Math.abs(far.size / mid.size - lobuleDropOnScreen(b0.r, b0.ink, 167.7).k) < 1e-12 && far.ink === lobuleDropOnScreen(b0.r, b0.ink, 167.7).ink);
+  // (the programs: each drop works out its CSS px per lobule radius through the camera at its place and lays on the same floor; its trail takes its drop's width)
+  const bv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!.vs), tv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew trail')!.vs);
+  for (const v of [bv, tv]) {
+    assert.ok(v.includes('uniform vec2 uRes;') && v.includes('return sqrt(abs(sb.x * sc.y - sb.y * sc.x)) * 100.0;'));
+    assert.ok(v.includes('float rPx = r * pxR, rF = sqrt(rPx * rPx + 4.0000);') && v.includes('return vec2(rF / max(rPx, 1e-6), max(ink * rPx, clamp(0.2 * rF, 0.4, 0.8)) / rF);'));
+  }
+  assert.ok(bv.includes('vec2 scr = lobDropOnScreen(aB.x, aB.y, lobPxPerR(w));') && bv.includes('vW = scr.y;') && bv.includes('vec2 p = w + aQ * q * aB.x * scr.x * max(life.x * vis, 0.001);'));
+  assert.ok(tv.includes('float r = aB.x * lobDropOnScreen(aB.x, 0.0, lobPxPerR(lobWarp(aC))).x,'));
+  // (and the drops show wherever the liver overflows: on every recorded slide whose lymph runs over, the dew's amount is above nothing)
+  const decks = JSON.parse(readFileSync('tests/fixtures/decks-hp-numbers-3d.json', 'utf8')).decks as Record<string, { id: string; fp: Record<string, number> }[]>;
+  let over = 0;
+  for (const [deck, slides] of Object.entries(decks)) for (const s of slides) {
+    if (!(s.fp.lymphOver! > 0)) continue;
+    over++;
+    assert.ok(weepAmount(liverOverflow(s.fp)) > 0, `${deck} ${s.id}: overflow ${s.fp.lymphOver} but no dew`);
+  }
+  assert.ok(over >= 40, `${over} overflowing slides`);
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s glow between its fill and its line, its dew after the gut and before the pool', () => {

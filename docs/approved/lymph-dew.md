@@ -143,7 +143,21 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - Proof: /mnt/project-files/lymph-dew-refract-8dec/trails-and-fade-blur.png (before and after, runner, edge drip at four moments, lobule).
 - Unchanged and not asked: the liver's edge glow (#DDEFC8) and the lobule's wash (#96BA8C) stay green.
 
+## His word, 9 Dec 2026, 7:10 AM ET (the lobule's drops on a whole-lobule slide), and his pick, 7:19 AM ET
+- His iPhone capture of the Ascites talk, slide 4 (the whole lobule, lymph 11,040 over a capacity of 9,490): "No droplets".
+- Cause: the drops were drawn, but at that slide's zoom each lobule drop's radius was 0.5 to 1.8 pt, and the clear straw does not read on the
+  tract's cream fibres (the green beads before it did, as specks).
+- Options on his frame: /mnt/project-files/lymph-dew-lobule-size-9dec/lobule-drop-size-options.png. His card pick: "At least 2 pt". This is the spec.
+  Not picked: "At least 1.5 pt", "Twice as big", "Keep as is".
+- Built (lobule/dew.ts LOBULE_DROP_MIN_PT, lobuleDropOnScreen): every lobule drop's whole radius is drawn at least 2 CSS px (pt) on screen, laid on
+  softly (the square root of its own squared plus 2 squared), so a drop well over it keeps its own size: close on a tract, a drop of 20 px or more
+  is within 0.5% of its size. Its ink line is the larger of its own and the v5 rule's (a fifth of the radius, 0.4 to 0.8 px). The big drops'
+  trails are as wide as their drops are drawn. Places, count, cycle and colours unchanged; drops may touch at this zoom (72 pairs at their places).
+- Proof: /mnt/project-files/lymph-dew-lobule-size-9dec/build-side-by-side.png (the build matches the pick to the pixel, but for drops still growing).
+
 ## Built differently from the mock (said in the push report)
+- 9 Dec, the 2 pt floor: the mock drew every drop at its floored size; in the app a drop still growing grows from 0.3 of its floored size, as
+  today.
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.
 - Each bead runs its own 14 s turn, staggered, instead of the video's loop where all the dew comes and goes together, so some dew is always on

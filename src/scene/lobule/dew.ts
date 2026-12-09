@@ -143,13 +143,39 @@ export function lobuleDew(net: LobuleNet): LobuleBead[] {
   return out;
 }
 
+/** The smallest a lobule drop is drawn on screen, its whole radius in CSS px (pt on an iPhone): Mohammad 9 Dec 2026, his card pick "At least 2 pt", after "No droplets" on
+ *  the Ascites talk's whole-lobule slide, where the drops' radii were 0.5 to 1.8 pt and the clear straw did not read on the tract's fibres. Laid on softly, sqrt(r^2 + 2^2), so
+ *  a drop well over it keeps its own size: close on a tract every drop is as approved. Its ink line, in CSS px, is the larger of its own and the v5 rule's (a fifth of the
+ *  radius, 0.4 to 0.8 px), as the picked picture drew it (/mnt/project-files/lymph-dew-lobule-size-9dec/). */
+export const LOBULE_DROP_MIN_PT = 2;
+/** A drop of radius `r` and ink `ink` (both lobule radii / radii) where one lobule radius is `pxR` CSS px on screen: how much larger it is drawn (`k`) and its ink (its radii). */
+export function lobuleDropOnScreen(r: number, ink: number, pxR: number): { k: number; ink: number } {
+  if (!(pxR > 0) || !Number.isFinite(pxR)) return { k: 1, ink };
+  const rPx = r * pxR, rF = Math.hypot(rPx, LOBULE_DROP_MIN_PT);
+  return { k: rF / Math.max(rPx, 1e-6), ink: Math.max(ink * rPx, Math.min(0.8, Math.max(0.4, 0.2 * rF))) / rF };
+}
+/** The same on the GPU: CSS px per lobule radius at a place on the lobule (through the camera, the area's scale), and the drop's `k` and ink. Needs uR, uZ, uRes. */
+const LOB_DROP_SCREEN_GLSL = /* glsl */ `
+float lobPxPerR(vec2 w) {
+  vec4 a = projectionMatrix * modelViewMatrix * vec4(w.x * uR, -w.y * uR, uZ, 1.0);
+  vec4 b = projectionMatrix * modelViewMatrix * vec4((w.x + 0.01) * uR, -w.y * uR, uZ, 1.0);
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(w.x * uR, -(w.y + 0.01) * uR, uZ, 1.0);
+  vec2 sa = a.xy / a.w * 0.5 * uRes, sb = b.xy / b.w * 0.5 * uRes - sa, sc = c.xy / c.w * 0.5 * uRes - sa;
+  return sqrt(abs(sb.x * sc.y - sb.y * sc.x)) * 100.0;
+}
+vec2 lobDropOnScreen(float r, float ink, float pxR) {
+  float rPx = r * pxR, rF = sqrt(rPx * rPx + ${glslNum(LOBULE_DROP_MIN_PT * LOBULE_DROP_MIN_PT)});
+  return vec2(rF / max(rPx, 1e-6), max(ink * rPx, clamp(0.2 * rF, 0.4, 0.8)) / rF);
+}`;
+
 /** Where a bead is and how it shows at turn `turn` (the JS twin of BEAD_VS, for the tests and the node pictures): its centre (lobule radii, unwarped), its size and opacity (0..1),
- *  for the overflow `amount` and Reduce Motion's `still` (0..1). */
-export function lobuleBeadNow(b: LobuleBead, turn: number, amount: number, still: number): { c: P2; size: number; a: number; soft: number } {
+ *  for the overflow `amount` and Reduce Motion's `still` (0..1); `pxR`, CSS px per lobule radius on screen, lays on the 2 pt floor (none: as in lobule radii). */
+export function lobuleBeadNow(b: LobuleBead, turn: number, amount: number, still: number, pxR = Infinity): { c: P2; size: number; a: number; soft: number; ink: number } {
   const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const vis = sm(b.th, b.th + 0.2, amount), l = seepLife((((turn + b.phase) % 1) + 1) % 1);
   const size = l[0] + (1 - l[0]) * still, a = l[1] + (1 - l[1]) * still, t = l[2] + (0.5 - l[2]) * still, k = (2 * t - 1) * (t < 0.5 ? 1 : b.on);
-  return { c: [b.x + b.sx * k, b.y + b.sy * k], size: size * vis, a: a * vis, soft: DROP_BLUR * (1 - a) };
+  const scr = lobuleDropOnScreen(b.r, b.ink, pxR);
+  return { c: [b.x + b.sx * k, b.y + b.sy * k], size: size * vis * scr.k, a: a * vis, soft: DROP_BLUR * (1 - a), ink: scr.ink };
 }
 
 /** A big drop's trail at turn `turn` (the JS twin of TRAIL_VS): where it sets off (the lymphatic's edge) and where its drop is now (unwarped), how much of the drop's whole path
@@ -164,6 +190,7 @@ export function lobuleTrailNow(b: LobuleBead, turn: number, amount: number, stil
 const BEAD_VS = /* glsl */ `
 uniform float uR;
 uniform float uZ;
+uniform vec2 uRes;
 uniform float uT;
 uniform float uStill;
 uniform float uAmt;
@@ -179,6 +206,7 @@ varying float vSoft;
 ${LOB_CLIP_VS_GLSL}
 ${LOB_WARP_GLSL}
 ${DEW_LIFE_GLSL}
+${LOB_DROP_SCREEN_GLSL}
 void main() {
   float vis = smoothstep(aB.w, aB.w + 0.2, uAmt);
   // (it seeps out of its lymphatic through its place; under Reduce Motion it holds whole at its place)
@@ -186,14 +214,17 @@ void main() {
   vA = life.y * vis * uOn;
   // (as blurred as it has faded: DROP_BLUR radii when gone)
   vSoft = ${glslNum(DROP_BLUR)} * (1.0 - life.y);
-  vW = aB.y;
-  // (its quad grows with the blur, which reaches past the outline as far as it reaches in: dropQuad)
-  float q = ${glslNum(DROP_QUAD)} + ${glslNum(DROP_BLUR_OUT)} * vSoft;
-  vQ = vec2(aQ.x, -aQ.y) * q;
   float k = 2.0 * life.z - 1.0;
   vec2 c = aC + aS.xy * (k < 0.0 ? k : k * aS.z);
   vLobP = c;
-  vec2 p = lobWarp(c) + aQ * q * aB.x * max(life.x * vis, 0.001);
+  vec2 w = lobWarp(c);
+  // (at least LOBULE_DROP_MIN_PT on screen, laid on softly; its ink with it)
+  vec2 scr = lobDropOnScreen(aB.x, aB.y, lobPxPerR(w));
+  vW = scr.y;
+  // (its quad grows with the blur, which reaches past the outline as far as it reaches in: dropQuad)
+  float q = ${glslNum(DROP_QUAD)} + ${glslNum(DROP_BLUR_OUT)} * vSoft;
+  vQ = vec2(aQ.x, -aQ.y) * q;
+  vec2 p = w + aQ * q * aB.x * scr.x * max(life.x * vis, 0.001);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x * uR, -p.y * uR, uZ, 1.0);
 }`;
 const BEAD_FS = /* glsl */ `
@@ -217,6 +248,7 @@ void main() {
 const TRAIL_VS = /* glsl */ `
 uniform float uR;
 uniform float uZ;
+uniform vec2 uRes;
 uniform float uT;
 uniform float uStill;
 uniform float uAmt;
@@ -234,8 +266,10 @@ varying float vOut;
 ${LOB_CLIP_VS_GLSL}
 ${LOB_WARP_GLSL}
 ${DEW_LIFE_GLSL}
+${LOB_DROP_SCREEN_GLSL}
 void main() {
-  float r = aB.x, on = aS.z, s = max(length(aS.xy), 1e-6), L = s * (1.0 + on);
+  // (as wide as its drop is drawn: the drop's 2 pt floor, at its place)
+  float r = aB.x * lobDropOnScreen(aB.x, 0.0, lobPxPerR(lobWarp(aC))).x, on = aS.z, s = max(length(aS.xy), 1e-6), L = s * (1.0 + on);
   vec3 life = seepLife(fract(uT + aB.y));
   float k = 2.0 * life.z - 1.0, m = k < 0.0 ? k : k * on;
   vLen = (m + 1.0) / (1.0 + on);
@@ -312,7 +346,7 @@ export class LobuleDew {
   private stillK = NaN;
   private at = -1;
   /** `R` scene units per lobule radius; `z` the beads' height (over every tube), `washZ` the wash's (over the cells, under the vessels). */
-  constructor(net: LobuleNet, R: number, z: number, washZ: number, fade: { value: number }, warp: { value: Vector2[] }, clip: LobClipUniforms) {
+  constructor(net: LobuleNet, R: number, z: number, washZ: number, fade: { value: number }, warp: { value: Vector2[] }, clip: LobClipUniforms, res: { value: Vector2 }) {
     this.placed = lobuleDew(net);
     const n = this.placed.length, C = new Float32Array(n * 8), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), Sp = new Float32Array(n * 12);
     const I: number[] = [];
@@ -329,7 +363,7 @@ export class LobuleDew {
     g.setAttribute('aS', new Float32BufferAttribute(Sp, 3));
     g.setIndex(I);
     this.bm = new ShaderMaterial({ name: 'lobule dew', vertexShader: BEAD_VS, fragmentShader: BEAD_FS, ...premult,
-      uniforms: { uR: { value: R }, uZ: { value: z }, uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 }, uPeak: { value: DEW_PEAK },
+      uniforms: { uR: { value: R }, uZ: { value: z }, uRes: res, uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 }, uPeak: { value: DEW_PEAK },
         ...dewDropUniforms(), fade, uWarp: warp, ...clip } });
     this.beads = new Mesh(g, this.bm);
     this.beads.name = 'lobule3d/dew'; this.beads.frustumCulled = false; this.beads.renderOrder = ORDER.lobuleDew; gate(this.beads, 0);
@@ -345,7 +379,7 @@ export class LobuleDew {
     tg.setAttribute('aV', new Float32BufferAttribute(tv, 2)); tg.setIndex(ti);
     const bu = this.bm.uniforms;
     this.tm = new ShaderMaterial({ name: 'lobule dew trail', vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, ...premult,
-      uniforms: { uR: bu.uR!, uZ: bu.uZ!, uT: bu.uT!, uStill: bu.uStill!, uAmt: bu.uAmt!, uOn: bu.uOn!, uTrail: { value: new Color() }, fade, uWarp: warp, ...clip } });
+      uniforms: { uR: bu.uR!, uZ: bu.uZ!, uRes: res, uT: bu.uT!, uStill: bu.uStill!, uAmt: bu.uAmt!, uOn: bu.uOn!, uTrail: { value: new Color() }, fade, uWarp: warp, ...clip } });
     this.trails = new Mesh(tg, this.tm);
     this.trails.name = 'lobule3d/dew-trails'; this.trails.frustumCulled = false; this.trails.renderOrder = ORDER.lobuleDewTrail; gate(this.trails, 0);
     // the wash: the lobule's own hexagon (its corners about its centre), warped with it
