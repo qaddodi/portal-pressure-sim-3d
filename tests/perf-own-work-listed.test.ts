@@ -12,7 +12,7 @@ function run(frames: { gap: number; work: number }[]) {
   const c = createClock(env);
   c.on('render', () => { t += work; }, 0, { name: 'draw' });
   const h = c.hold('test');
-  for (const f of frames) { t += f.gap; work = f.work; const f1 = cb; cb = null; f1?.(t); }
+  for (const f of frames) { t += f.gap; work = f.work; const f1 = cb as ((t: number) => void) | null; cb = null; f1?.(t); }
   h.release();
   return c.stats();
 }
