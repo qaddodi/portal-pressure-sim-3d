@@ -49,6 +49,13 @@ export const WHERE_SLIDES: Slide[] = [
           "pours out lymph, and the ascites is {asc}.",
       },
     ],
+    // the fluid balance card in place of the ladder, following each patient the buttons pick (Mohammad, 9 Dec 2026: "instead of the ladder, show the
+    // fluid balance card we just built and change it with every disease process"); it prints the sinusoid's pressure, so the header keeps the portal vein and the ascites
+    tool: {
+      kind: "fluid",
+      window: true,
+      forces: true,
+    },
     data: "tiles",
     tiles: ["pv", "sin", "asc"],
     key: ["sin"],
