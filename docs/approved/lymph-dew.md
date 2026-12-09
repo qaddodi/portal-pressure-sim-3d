@@ -119,6 +119,8 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   is finished, so a drop cannot read it; the bend moves that picture by at most 2 of 255 levels over the liver and the runners, 11 where a drop
   seeps over the liver's edge line and 9 on the lobule's tract fibres at 4x. Getting it means drawing the drops and the ascites pool in the
   vessels' pass instead.
+- His answer on drawing the bend, 8 Dec 2026, 10:42 PM ET, to "Draw the lymph drops' bend too, at the cost of moving them into the vessels'
+  layer?" (1 Leave the bend out, 2 Draw the bend): "1 is ok". The bend stays out; the drops stay in the organs' pass.
 - Not picked: "2 Strong (2.5x, 50% straw)", "Keep today's green drops". Dropped before he saw it: a Light strength (1.3x, 22%), which at lobule
   size read as the rejected v2 bubbles.
 
