@@ -21,7 +21,7 @@ export const WHERE_SLIDES: Slide[] = [
         label: "Portal vein thrombosis",
         short: "PVT",
         preset: "pvt-chronic",
-        title: "Portal vein thrombosis (PVT) holds the pressure back before the liver",
+        title: "Portal vein thrombosis (PVT) holds pressure before the liver",
         line:
           "Upstream of the clot the portal vein is at {pv}, but the cavernoma brings blood to the lobule at near-normal " +
           "pressure. The sinusoids stay at {sin}, and no ascites forms.",
@@ -54,7 +54,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["sin"],
     kicker: "Where the pressure is",
     site: "presin",
-    title: "In schistosomiasis the portal pressure is high and the sinusoids are not",
+    title: "In schistosomiasis the sinusoids stay near normal",
     line:
       "In schistosomiasis the portal vein is at {pv}, but the resistance sits in the portal tracts, before the " +
       "sinusoids. The sinusoids stay at {sin}, so the liver makes little extra lymph and no ascites forms.",
@@ -92,7 +92,7 @@ export const WHERE_SLIDES: Slide[] = [
       {
         label: "Cirrhosis",
         preset: "cirr-decomp",
-        title: "In cirrhosis the sinusoid leaks faster than the lymphatics drain",
+        title: "In cirrhosis the sinusoid outruns the lymphatics",
         line:
           "At {sin} the filtrate into the space of Disse outruns the lymphatics, and the rest weeps from the liver into " +
           "the peritoneal cavity.",
@@ -137,7 +137,7 @@ export const WHERE_SLIDES: Slide[] = [
     key: ["asc"],
     kicker: "Where the pressure is",
     site: "sin",
-    title: "With a high portal pressure, schistosomiasis stays dry and cirrhosis fills",
+    title: "Schistosomiasis stays dry, and cirrhosis fills",
     line:
       "Both patients have a high portal vein pressure. Only the cirrhotic liver, its sinusoids at {sin}, makes more " +
       "lymph than the lymphatics carry, and the ascites is {asc}.",
