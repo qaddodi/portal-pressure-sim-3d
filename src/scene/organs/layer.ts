@@ -519,12 +519,14 @@ export class OrganLayer {
   }
   private preOff: boolean | null = null;
   /** The gut's depth pass draws nothing below a body fade of one half: organPreFs discards `vA * fade < 0.5`, vA is at most 1 and no colour is written.
-   *  So below it the draw is skipped: same pixels, fewer draw calls (tests/empty-draws-skipped.test.ts counts them). Written only when the answer changes. */
+   *  So below it the draw is taken off the figure's pass (its map pass is untouched): same pixels, fewer draw calls.
+   *  tests/empty-draws-skipped.test.ts counts them. Written only when the answer changes. */
   private skipEmptyDepthPass(f: number): void {
     const off = f < PRE_DEPTH_MIN_FADE;
     if (off === this.preOff) return;
     this.preOff = off;
-    for (const o of this.objects) for (const c of o.group.children) if (c.name === 'gut-depth') c.visible = !off;
+    // (off the figure's pass by its layer, as the crossing shadow is: the visible-write ratchet holds)
+    for (const o of this.objects) for (const c of o.group.children) if (c.name === 'gut-depth') { if (off) c.layers.disable(0); else c.layers.enable(0); }
   }
   get caudateShown(): number { return this.lobeShown.value; }
   private stepLobe(dt: number, inst: boolean): boolean {
