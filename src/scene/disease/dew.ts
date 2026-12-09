@@ -127,18 +127,26 @@ vec2 trailLife(float u) {
 }
 `;
 
+/** How opaque the bead's body is where its lit disc, highlight and ink line are not (Mohammad 8 Dec 2026, "I feel those droplets have to be trnslucent somehow?", then his
+ *  card pick "2 Medium (body 50%)" on /mnt/project-files/lymph-dew-translucent-8dec/translucent-drops-mock.png): the liver or the lobule shows through the drop's lower part;
+ *  the lit disc, the highlight and the ink line stay whole, so it never reads as a bubble. */
+export const DEW_BODY = 0.5;
 /** The bead's picture. `p`: the fragment's place in the bead, in its radii, x right and y UP; `w`: the ink line's width in radii; `px`: one screen pixel in radii
- *  (fwidth). Premultiplied. The ink line stands half outside the body's edge, as the mock's stroke does; nothing is thinner than a pixel; every edge is a pixel's ramp. */
+ *  (fwidth). Premultiplied. The ink line stands half outside the body's edge, as the mock's stroke does; nothing is thinner than a pixel; every edge is a pixel's ramp.
+ *  The body is DEW_BODY opaque; the lit disc, the highlight and the ink line are whole. */
 export const DEW_BEAD_GLSL = /* glsl */ `
 vec4 dewBead(vec2 p, float w, float px, vec3 body, vec3 lit, vec3 ink) {
   float d = length(p), wi = max(w, px), h = 0.5 * px;
   float a = 1.0 - smoothstep(1.0 + 0.5 * wi - h, 1.0 + 0.5 * wi + h, d);
-  vec3 c = mix(body, lit, 1.0 - smoothstep(0.8 - h, 0.8 + h, length(p - vec2(-0.13, 0.15))));
+  float lm = 1.0 - smoothstep(0.8 - h, 0.8 + h, length(p - vec2(-0.13, 0.15)));
+  vec3 c = mix(body, lit, lm);
   vec2 q = p - vec2(-0.36, 0.42);
   vec2 e = vec2(0.7880108 * q.x + 0.6156615 * q.y, -0.6156615 * q.x + 0.7880108 * q.y) / vec2(0.26, 0.16);
-  float hp = 0.5 * px / 0.16;
-  c = mix(c, vec3(1.0), 1.0 - smoothstep(1.0 - hp, 1.0 + hp, length(e)));
-  c = mix(c, ink, smoothstep(1.0 - 0.5 * wi - h, 1.0 - 0.5 * wi + h, d));
+  float hp = 0.5 * px / 0.16, hm = 1.0 - smoothstep(1.0 - hp, 1.0 + hp, length(e)), im = smoothstep(1.0 - 0.5 * wi - h, 1.0 - 0.5 * wi + h, d);
+  c = mix(c, vec3(1.0), hm);
+  c = mix(c, ink, im);
+  // (how opaque: the body DEW_BODY, the lit disc, highlight and ink whole)
+  a *= mix(mix(mix(${glslNum(DEW_BODY)}, 1.0, lm), 1.0, hm), 1.0, im);
   return vec4(c * a, a);
 }
 `;
@@ -146,12 +154,12 @@ const smooth = (a: number, b: number, x: number): number => { const t = clamp01(
 /** DEW_BEAD_GLSL in TypeScript, for the node pictures and the tests: [r, g, b, a], premultiplied. */
 export function dewBead(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'body' | 'lit' | 'ink'>): [number, number, number, number] {
   const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px;
-  const a = 1 - smooth(1 + 0.5 * wi - h, 1 + 0.5 * wi + h, d);
   const mix = (x: RGB, y: RGB, k: number): RGB => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k];
-  let c = mix(col.body, col.lit, 1 - smooth(0.8 - h, 0.8 + h, Math.hypot(p[0] + 0.13, p[1] - 0.15)));
+  const lm = 1 - smooth(0.8 - h, 0.8 + h, Math.hypot(p[0] + 0.13, p[1] - 0.15));
   const qx = p[0] + 0.36, qy = p[1] - 0.42, ex = (0.7880108 * qx + 0.6156615 * qy) / 0.26, ey = (-0.6156615 * qx + 0.7880108 * qy) / 0.16, hp = 0.5 * px / 0.16;
-  c = mix(c, [1, 1, 1], 1 - smooth(1 - hp, 1 + hp, Math.hypot(ex, ey)));
-  c = mix(c, col.ink, smooth(1 - 0.5 * wi - h, 1 - 0.5 * wi + h, d));
+  const hm = 1 - smooth(1 - hp, 1 + hp, Math.hypot(ex, ey)), im = smooth(1 - 0.5 * wi - h, 1 - 0.5 * wi + h, d);
+  const c = mix(mix(mix(col.body, col.lit, lm), [1, 1, 1], hm), col.ink, im);
+  const op = (DEW_BODY + (1 - DEW_BODY) * lm) * (1 - hm) + hm, a = (1 - smooth(1 + 0.5 * wi - h, 1 + 0.5 * wi + h, d)) * (op * (1 - im) + im);
   return [c[0] * a, c[1] * a, c[2] * a, a];
 }
 /** The ink line's width for a bead of radius `r` (in the mock's pixels): a fifth of the radius, between 0.4 and 0.8 px (v5). Returned in radii. */

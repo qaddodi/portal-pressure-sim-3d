@@ -10,6 +10,7 @@
 // Like instead of the droplets disappearing in place": each lobule drop leaves its lymphatic, seeps out through its place and fades as it seeps on. Then, of the runners' wet
 // trails: "start faded maybe and finish faded", "even the sides of the line should be faded? or blurred?", "shouldn't be so well demarcated": a soft streak, no hard edge.
 // And "i like the radiating drops from the portal triad the big ones to leave trails like in the anatomy view liver drops": the lobule's big tract drops leave the same trail.
+// Then "I feel those droplets have to be trnslucent somehow?" and his card pick "2 Medium (body 50%)": the bead's body is half see-through, its lit disc, highlight and ink whole.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
+import { DEW_BEAD_GLSL, DEW_BODY, DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, dewBead, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -347,6 +348,27 @@ test('the lobule\'s big drops from each portal triad leave the liver runners\' s
   assert.ok(dew.trails.renderOrder < dew.beads.renderOrder && dew.trails.renderOrder > ORDER.lobuleUnit);
   const tm = dew.trails.material, tc = tm instanceof ShaderMaterial ? (tm.uniforms.uTrail!.value as Color).toArray() : [];
   assert.deepEqual(tc.map((v) => +v.toFixed(6)), dewColours('light').trail.map((v) => +v.toFixed(6)));
+});
+
+test('the drops are translucent (his pick "2 Medium (body 50%)"): the body half see-through, the lit disc, the highlight and the ink line whole, the colours unchanged', () => {
+  assert.equal(DEW_BODY, 0.5);
+  const tone = dewColours('light').tones[0]!, w = 0.2, px = 0.02;
+  const at = (x: number, y: number) => dewBead([x, y], w, px, tone);
+  const body = at(0.62, -0.62), lit = at(-0.1, 0.1), hi = at(-0.36, 0.42), ink = at(0.0, -1.0), out = at(0, -1.2);
+  assert.ok(Math.abs(body[3] - DEW_BODY) < 1e-9, `the body ${body[3]}`);
+  assert.deepEqual([lit[3], hi[3], ink[3]], [1, 1, 1], 'the lit disc, the highlight and the ink line whole');
+  assert.equal(out[3], 0, 'nothing outside the drop');
+  // (the colours themselves are the approved bead's: un-premultiplied, the body is the tone's body, the lit disc its lit, the highlight white, the ink its ink)
+  const un = (c: readonly number[]) => c.slice(0, 3).map((v) => +(v / c[3]!).toFixed(9));
+  assert.deepEqual(un(body), tone.body.map((v) => +v.toFixed(9)));
+  assert.deepEqual(un(lit), tone.lit.map((v) => +v.toFixed(9)));
+  assert.deepEqual(un(hi), [1, 1, 1]);
+  assert.deepEqual(un(ink), tone.ink.map((v) => +v.toFixed(9)));
+  // (the program does the same: one line sets how opaque, after the colours)
+  assert.ok(shaderText(DEW_BEAD_GLSL).includes('a *= mix(mix(mix(0.5000, 1.0, lm), 1.0, hm), 1.0, im);'), 'the program\'s opacity');
+  for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!]) {
+    assert.ok(shaderText(prog.fs).includes(shaderText(DEW_BEAD_GLSL).trim()), `${prog.name} draws the one bead`);
+  }
 });
 
 test('the colours are the tokens\', and the tokens are the approved mock\'s', () => {

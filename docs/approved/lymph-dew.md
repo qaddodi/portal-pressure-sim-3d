@@ -87,6 +87,15 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   as the runners' are. The small drops and the edge lymphatic's drops leave none.
 - Asked as a mock, not built: "I feel those droplets have to be trnslucent somehow?" (the drops' body letting the liver show through).
 
+## His pick, 8 Dec 2026, 9:25 PM ET: translucent drops
+- "I feel those droplets have to be trnslucent somehow?" on his close-up of the liver's dew. Mock (his close-up, each drop redrawn by the app's
+  bead): `lymph-dew-translucent-8dec/translucent-drops-mock.png` in project files. His card pick: "2 Medium (body 50%)". The spec is
+  `closeup-2-medium.png` beside it.
+- Traits (built, disease/dew.ts DEW_BODY): the bead's body is 50% opaque where its lit disc, highlight and ink line are not, so the liver (or
+  the lobule) shows through the drop's lower part; the lit disc, the white highlight and the ink line stay whole; the colours, sizes, peak
+  opacity 0.8 and every place are unchanged. One bead, so the lobule's drops and the liver's runners are translucent too.
+- Not picked: 1 Light (body 70%), 3 Strong (body 30%, lit disc 80%: it turns grey, near the rejected bubbles).
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.
