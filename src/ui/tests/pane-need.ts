@@ -133,22 +133,17 @@ export function abSideBelly(cw: number, room: number): number {
 const scopeBody = (disc: number): number => AROUND.pad + ROW.scopeHead + ROW.scopeScreen + disc + ROW.partGap + ROW.figures + ROW.partGap + ROW.buttons;
 
 
-/** Kidney (kidney/kidney.css; round 14 picks 3 and 4, 7 Dec 2026): the pane's padding, the head (a Seg), then three 12 px gaps between head, view, row and line. The views stand in one cell,
- *  so the view is the taller: Sodium (its screen: padding 2 x 12, the title line 20, 8,
- *  the picture at its fixed 216, 134 sideways; then 12 and the one figure row, Renin, 24) or Fluid (its screen: padding,
- *  title line and 8 as Sodium's, then the flowsheet's two halves, KD_FS). The Diuretics row
- *  (--hit + 6 or + 10, its doses on two lines on a phone, 57) and the line (12 px on 1.45, one line) over its rule. */
-const KD_TOP = 24 + 20 + 8;
-/** The flowsheet's two halves: the day's books (Intake band, Diet; 4, Output band, Urine, Sweat and stool, Total output) and, 4 under them (beside them sideways), the net and where the extra sits. */
-const KD_FS = { books: 20 + 22 + 4 + 20 + 3 * 22, extra: 22 + 4 + 20 + 3 * 22 } as const;
-export const KIDNEY = { sodium: KD_TOP + 216 + 12 + 24, fluid: KD_TOP + KD_FS.books + 4 + KD_FS.extra, sideScreen: KD_TOP + Math.max(134, KD_FS.books, KD_FS.extra), gap: 12 } as const;
-// (Blood: its screen as Sodium's, the picture at the same 216, and one row, Renal blood flow: the same height as Sodium)
-const KIDNEY_VIEW = Math.max(KIDNEY.sodium, KIDNEY.fluid);
+/** Kidney (kidney/kidney.css; round 19 picks Blood B, Sodium A, Fluid B, 9 Dec 2026): the pane's padding, the head (a Seg), then three 12 px gaps between head, view, row and line. The views
+ *  stand in one cell at one height, 316: Blood's screen (12, the IAP line 40, the picture at its fixed 216, Renal blood flow's foot 44, 4), Sodium's screen over 12 and Renin's row (36) and
+ *  Fluid's screen all fill it (14 px under the 304 the round 14 views took, the room the iPhone 18 Pro's one Half has over the pane: the sheet does not move). Sideways the screen is the
+ *  upright one at half its size (352 x 316 shown at 176 x 158, kidney.css data-side). The Diuretics row (--hit + 6 or + 10, its doses on two lines on a phone, 57) and the line (12 px on
+ *  1.45, one line) over its rule. At the sheet's steps (tight, the line aside) the view is 304 (kidney.css data-fit), so the Pro's one Half (509, IR's) holds the pane as before. */
+export const KIDNEY = { view: 316, viewTight: 304, sideScreen: 158, fig: 24, gap: 12 } as const;
 /** `note` false: the line and the doses have stepped aside (the row at --hit + 6 or + 10); `tight`: the parts 8 px apart (kidney.css data-fit). */
 export function kidneyBody(w: number, note = true, tight = false): number {
   const phone = w <= 440 + 2 * 14 + 16, row = note ? (phone ? 57 : 44 + 10) : 44 + (phone ? 6 : 10), line = note ? 8 + 18 : 0;
-  const gap = tight || !note ? 8 : KIDNEY.gap;
-  return AROUND.pad + SEG_H + KIDNEY_VIEW + row + line + 3 * gap;
+  const step = tight || !note, gap = step ? 8 : KIDNEY.gap;
+  return AROUND.pad + SEG_H + (step ? KIDNEY.viewTight : KIDNEY.view) + row + line + 3 * gap;
 }
 
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
@@ -184,7 +179,7 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   // the head, the taller view (Sodium: its screen and Renin; Fluid: its screen), the Diuretics row and the line (kidney.css; both views stand in one cell, so the card is the taller's height)
   kidney: { kind: 'fixed', body: (i) => kidneyBody(i.w, i.note, !!i.tight),
     // sideways (kidney.css, data-side): at the left the head over the screen, at the right the figures in one column, the Diuretics row (doses on two lines) and the line (two lines)
-    side: () => Math.max(SEG_H + G + KIDNEY.sideScreen, 24 + G + 57 + G + 8 + 2 * 18) },
+    side: () => Math.max(SEG_H + G + KIDNEY.sideScreen, KIDNEY.fig + G + 57 + G + 8 + 2 * 18) },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };

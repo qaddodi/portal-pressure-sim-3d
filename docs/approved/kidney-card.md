@@ -1,6 +1,28 @@
 # Kidney test card (Tests > Kidney)
 
-## CURRENT SODIUM SPEC: round 18 mock C2 (Mohammad, 8 Dec 2026, 8:16 AM ET: "C2 do it")
+## CURRENT SPEC: round 19 picks Blood B, Sodium A, Fluid B (Mohammad, 9 Dec 2026, 8:35 AM ET: "blood: B / sodium: A / fluid: B")
+His ask (9 Dec 2026, 8:13 AM ET): "should be better, more prominent, easier to read, bigger font/emphasized stuff need to be emphasized, and as beautiful if not more beautiful and minimal".
+Reference picture beside this sheet: `kidney-card-r19.png` (iPhone 18 Pro Max; top row his screenshot's numbers, bottom row the same patient three days off diuretics). Mocks, scripts and the
+rejected options: `/mnt/project-files/kidney-card-mocks-9dec/` (build.mjs; cards/ has Now, A and B of every view at the Pro and Pro Max).
+- One type ladder for the pane: the view's answer 32, readings 20, labels 15, units and ranges 13, the Sodium headline 22 and its sentence 14 (it was 16, 12 to 16, 14, 12, 18, 12). A label stands
+  over its number. Outside its normal a number keeps the caution ink and its arrow. Every view is 316 px tall (304 before), so the Tests sheet's one Half on the iPhone 18 Pro does not move.
+- **Blood B, "the gap is the perfusion"**: the screen's top line is the IAP (label left, reading right). The renal artery and vein come in from the left at their pressures on one mmHg scale, the
+  same for every patient, and bend into the hilum, so the space between them is the artery less the vein; "Renal perfusion" and its number (the view's answer) stand in that space beside a
+  double arrow from vessel to vessel. Renal artery over the artery, renal vein under the vein. Renal blood flow is the screen's foot, under a hairline. No figure rows.
+- **Sodium A, "C2, louder"**: round 18 C2 exactly (below), at the new sizes: bar 60 px with 20 px numbers inside, intake and urine sodium at 20; the retained hatch lighter (1.2 px at 32%) so
+  "Retained" reads on it. Where the foot and "Urine sodium" cannot share a line it moves to the names line, or under the urine sodium. Renin stays the figure row, at 20.
+- **Fluid B, "answer, then where, then the sheet"**: Above dry weight with its number as the view's answer; straight under it the split of that volume as one bar, Plasma | Interstitial | Ascites,
+  each named over its number under its own part; then the EMR flowsheet's Intake and Output bands and rows (24 px), ending on Net, a strong row with its reading at the right edge.
+- Rejected in round 19: Blood A (same picture, louder), Sodium B (the 88 px bar), Fluid A (the sheet first, the split last).
+- Differences from the mock, as built (told in the push report):
+  - Blood's mmHg scale is 1.3 px a mmHg from 0 at 46 px over the picture's foot (the mock: 100 mmHg 26 px under the top, 1.44), so the highest artery the engine gives (94) clears the IAP line.
+  - Where the gap between the vessels is too small to hold "Renal perfusion" over its number, the name stands beside the number (the two crossfade).
+  - On the iPhone 18 Pro the sheet's one Half (509, set by IR) holds the pane only at its step with the line aside, as before: there the views are 304 tall (padding 8, Blood's foot 40,
+    Renin's row 32), so the sheet does not move. The Pro Max and larger show the full 316.
+  - Sodium's block keeps a line under the urine sodium for the foot, so the bar does not move when the foot changes line (it centres a few px higher than the mock's).
+  - A phone on its side shows the upright screen at half its size (the column is 176 to 195 px wide).
+
+## SODIUM: round 18 mock C2, kept by round 19 A at the new sizes (Mohammad, 8 Dec 2026, 8:16 AM ET: "C2 do it")
 Reference picture beside this sheet: `kidney-card-r18-sodium.png` (row C2). Mocks and scripts: `/mnt/project-files/mocks/kidney-test-card/round-15/` to `round-18/` (build15 to build18.mjs).
 Replaces the round 14 jugs (mock 3) below; Blood and Fluid are unchanged.
 - The screen opens with the balance in words: "Sodium balance is even" / "Positive sodium balance" (caution ink) / "Negative sodium balance", and one sentence: "Urine sodium meets its target;
@@ -14,7 +36,7 @@ Replaces the round 14 jugs (mock 3) below; Blood and Fluid are unchanged.
   and 13); the bar block sits centred in the view's height, which the Blood picture sets; a negative balance (urine sodium above target) has its own headline and foot. The line drops
   "Dashed: normal." (the dashed line went with the jugs).
 
-## CURRENT SPEC: round 14 picks 1, 3 and 4 (Mohammad, 7 Dec 2026, 9:54 PM ET: "134")
+## Round 14 picks 1, 3 and 4 (Blood and Fluid superseded by round 19 B; their words, normals and sources still hold) (Mohammad, 7 Dec 2026, 9:54 PM ET: "134")
 Reference pictures beside this sheet: `kidney-card-r14-blood.png` (Blood, mock 1), `kidney-card-r14-sodium.png` (Sodium, mock 3), `kidney-card-r14-fluid.png` (Fluid, mock 4).
 Mocks and their scripts: `/mnt/project-files/mocks/kidney-test-card/round-14/` (build14.mjs; rounds 8 to 13 beside it).
 

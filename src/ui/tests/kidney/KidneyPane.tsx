@@ -26,10 +26,11 @@ function Fig({ k, r }: { k: string; r: Reading }) {
   return <div className="kd-fig"><dt className="kd-k">{k}</dt><dd className="kd-v"><Read r={r} /></dd></div>;
 }
 
-/** A reading with its normal: the number (caution ink and a chevron the way it lies when outside), its unit, its normal in brackets (Mohammad, 7 Dec 2026, round 12). */
-function Read({ r, big = false }: { r: Reading; big?: boolean }) {
+/** A reading with its normal: the number (caution ink and an arrow the way it lies when outside), its unit, its normal in brackets (Mohammad, 7 Dec 2026, round 12). `size`: the view's
+ *  answer ('hero', 32) or a reading ('read', 20); unset, a figure row's (round 19, 9 Dec 2026: the one type ladder). */
+function Read({ r, size }: { r: Reading; size?: 'hero' | 'read' }) {
   return (
-    <span className="kd-read" data-big={big ? '' : undefined} data-dir={r.dir ? (r.dir > 0 ? 'up' : 'down') : undefined}>
+    <span className="kd-read" data-size={size} data-dir={r.dir ? (r.dir > 0 ? 'up' : 'down') : undefined}>
       <b data-tabular="">{r.n}</b>
       {/* the way it lies: an arrow in the number's own face and weight, set tight after it (Mohammad, 7 Dec 2026: the drawn chevrons "look so bad") */}
       <i className="kd-arw" aria-hidden="true">{r.dir > 0 ? '↑' : r.dir < 0 ? '↓' : ''}</i>
@@ -38,9 +39,10 @@ function Read({ r, big = false }: { r: Reading; big?: boolean }) {
   );
 }
 
-/** The Sodium bar's labels are placed for the narrowest screen they meet, the iPhone 18 Pro's (a wider screen only spreads them): the bar's width there, px; words measured in Inter at the
- *  card's caption (12) and label (14) sizes (charts/measure.ts). */
-const NA_W = 288;
+/** The Sodium bar's labels are placed for the narrowest screen they meet, the iPhone 18 Pro's (a wider screen only spreads them): the bar's width there, px (its 386 px sheet less the pane's
+ *  and the screen's sides, round 19); words measured in Inter at the card's phone sizes (charts/measure.ts): names 13, numbers 20 (18 in a narrow part), the foot's words 15. */
+const NA_W = 322;
+const NA = { name: 13, num: 20, narrow: 18, lab: 15 } as const;
 const pct = (f: number): CSSProperties => ({ transform: `translateX(${(f * 100).toFixed(3)}%)` });
 const NA_ORDER: NaPart[] = ['other', 'own', 'diu', 'kept'];
 const NA_NAME: Record<NaPart, string> = { other: WORDS.nonUrinary, own: WORDS.kidney, diu: WORDS.diuretic, kept: WORDS.retained };
@@ -54,15 +56,18 @@ export function SodiumScreen({ v }: { v: KidneyView }) {
   const ends = { other: P.other.x + P.other.w, own: P.own.x + P.own.w, diu: P.diu.x + P.diu.w };
   const fit = (id: NaPart): 'two' | 'num' | 'none' => {
     const px = P[id].w * NA_W;
-    const name = measure(NA_NAME[id], 12, 500), num = measure(String(P[id].v), 14, 600);
-    return P[id].v <= 0 ? 'none' : px >= Math.max(name, num) + 16 ? 'two' : px >= num + 12 ? 'num' : 'none';
+    const name = measure(NA_NAME[id], NA.name, 500), num = measure(String(P[id].v), NA.num, 600), narrow = measure(String(P[id].v), NA.narrow, 600);
+    return P[id].v <= 0 ? 'none' : px >= Math.max(name, num) + 18 ? 'two' : px >= narrow + 14 ? 'num' : 'none';
   };
   // the names under the bar: each narrow part's, at its left edge, pushed right of the one before (placed in px on the Pro's bar, then as its share)
   let last = -1e9;
   const under = NA_ORDER.filter((id) => P[id].v > 0 && fit(id) !== 'two').map((id) => {
-    const x = Math.max(P[id].x * NA_W, last + 10), word = `${NA_NAME[id].toLowerCase()}${fit(id) === 'none' ? ` ${P[id].v}` : ''}`; last = x + measure(word, 12, 500);
+    const x = Math.max(P[id].x * NA_W, last + 12), word = `${NA_NAME[id].toLowerCase()}${fit(id) === 'none' ? ` ${P[id].v}` : ''}`; last = x + measure(word, NA.name, 500);
     return { id, word, x: x / NA_W };
   });
+  // the foot at the right (round 19): on the urine sodium's line where both fit, else on the names' line, else under the urine sodium; it glides between them (kidney.css data-at)
+  const uEnd = n.urine.x * NA_W + measure(WORDS.urineNa, NA.lab, 500) + 4 + measure(v.una, NA.num, 600), fW = NA_W - measure(n.foot, NA.lab, n.warm ? 600 : 500);
+  const footAt = uEnd + 14 <= fW ? 'urine' : (under.length ? last : 0) + 16 <= fW ? 'names' : 'own';
   return (
     <div className="kd-screen kd-screen-na" data-part="screen">
       <div className="kd-na-top">
@@ -98,83 +103,140 @@ export function SodiumScreen({ v }: { v: KidneyView }) {
         </div>
         <div className="kd-na-foot">
           <span className="kd-na-at kd-na-urine" style={pct(n.urine.x)}>{WORDS.urineNa}<b data-tabular="">{v.una}</b></span>
-          <span className="kd-na-end" data-warm={n.warm ? '' : undefined}>{n.foot}</span>
         </div>
+        <span className="kd-na-end" data-warm={n.warm ? '' : undefined} data-at={footAt}>{n.foot}</span>
       </div>
     </div>
   );
 }
 
-/** The Blood picture's frame (round 14 mock 1, at the iPhone 18 Pro's screen width, the Sodium picture's height): the left kidney large at the right, its hilum facing the midline. */
+/** The Blood picture (Mohammad's pick B, round 19, 9 Dec 2026: "the gap is the perfusion"): px units, no viewBox, so the words keep their size on every screen. The kidney (the left one, its
+ *  hilum facing the midline) hangs from the picture's right edge in a nested frame at x 100%; the renal artery and vein come in from the left edge at their pressures on one mmHg scale, the
+ *  same for every patient, and bend into the hilum, so the space between them is the artery less the vein. */
 const BP = (() => {
-  const w = 320, h = 216, sc = Math.min(1.15, (h - 20) / 170), X = w - 100 * sc - 12, Y = (h - 160 * sc) / 2 - 4, A = 70, V = 90;
-  return { w, h, sc, X, Y, hx: X + 22 * sc, ay: Y + A * sc, vy: Y + V * sc, A, V };
+  const h = 216, sc = 1, X = -100 * sc - 10, Y = (h - 160 * sc) / 2, A = 70, V = 90;
+  // the scale: 0 mmHg 46 px over the picture's foot, 1.3 px a mmHg (100 mmHg 40 px under its top; the highest artery the engine gives, 94, still clears the title line)
+  const y0 = h - 46, k = 1.3, x1 = X + 22 * sc + 1, bend = 46;
+  return { h, sc, X, Y, A, V, ay: Y + A * sc, vy: Y + V * sc, y0, k, x1, xb: x1 - bend, bend };
 })();
 const BLOOD_FIG = kidneySvg(BP.X, BP.Y, BP.sc, 'kd-kidb', true) + kidneyVesselsSvg(BP.X, BP.Y, BP.sc, BP.A, BP.V, true);
+/** A pressure's height in the picture, mmHg to px (kept between 0 and 100 mmHg). */
+const atMmHg = (p: number): number => BP.y0 - Math.max(0, Math.min(100, p)) * BP.k;
+/** The vessels' paths in the nested frame: a straight run from far left to the bend, and the bend as a unit S (0 to 1 down) that a vertical scale stretches to the hilum, stroked at one
+ *  width whatever the scale (non-scaling-stroke), so a change of pressure glides as a transform. */
+const RUN = `M-2000,0 H${(BP.xb - 6 + 0.5).toFixed(2)}`;
+const BEND = `M${(BP.xb - 6).toFixed(2)},0 C${(BP.xb + BP.bend * 0.15).toFixed(2)},0 ${(BP.x1 - BP.bend * 0.55).toFixed(2)},1 ${BP.x1.toFixed(2)},1`;
+/** The perfusion's words fit over its number between the vessels from this many px of clear gap; under it the name stands beside the number. */
+const HERO_STACK = 54;
+/** A reading drawn in the picture (SVG text, so it moves with the picture's transforms on every browser): number, arrow, unit, normal, as Read prints them. */
+function ReadT({ x, y, r, hero = false }: { x: number; y: number; r: Reading; hero?: boolean }) {
+  const gap = hero ? 6 : 4;
+  return (
+    <text className="kd-rt" data-hero={hero ? '' : undefined} data-dir={r.dir ? '' : undefined} x={x} y={y}>
+      <tspan className="kd-rt-n">{r.n}</tspan>{r.dir ? <tspan className="kd-rt-n kd-rt-arw" dx={1}>{r.dir > 0 ? '↑' : '↓'}</tspan> : null}
+      {r.unit ? <tspan className="kd-rt-u" dx={gap}>{r.unit}</tspan> : null}{r.range ? <tspan className="kd-rt-r" dx={gap - 1}>{r.range}</tspan> : null}
+    </text>
+  );
+}
+/** The width of a picture reading's number and unit at the phone's sizes (the answer 32, units 13), for the name set beside it. */
+const heroW = (r: Reading): number => measure(r.n, 32, 600) + (r.dir ? measure('↑', 32, 600) + 1 : 0) + (r.unit ? 6 + measure(r.unit, 13, 500) : 0);
 
-/** The Blood view's screen (Mohammad's pick 1, round 14, 7 Dec 2026: "show the renal artery and veins on the kidney picture"): the renal artery in and the renal vein out at the hilum, each
- *  fading to nothing toward the midline, branching between the pyramids; the ureter leaving below; the belly pressing on the ring. Words at the left: the artery over it, the vein under it,
- *  the perfusion step between them, the IAP at the top. Its header is the renal perfusion, its row the renal blood flow. */
+/** The Blood view's screen (round 19 pick B): the IAP on the top line; the picture, the perfusion standing between the vessels; Renal blood flow at the foot. */
 export function BloodScreen({ v }: { v: KidneyView }) {
-  const { w, h, sc, X, Y, hx, ay, vy } = BP, b = v.blood;
+  const b = v.blood, { h, X, Y, sc, ay, vy } = BP;
   const U = `M${X + 21 * sc},${Y + 80 * sc} C${X + 2 * sc},${Y + 82 * sc} ${X + 4 * sc},${Y + 112 * sc} ${X + 8 * sc},${h + 2}`;
   const iapN = b && Number.isFinite(Number(b.iap.n)) ? Number(b.iap.n) : 5;
+  const yA = atMmHg(b ? Number(b.art.n) : 90), yV = atMmHg(b ? Number(b.vein.n) : 8), mid = (yA + yV) / 2, clear = yV - yA - 9;
+  const ty = (y: number): CSSProperties => ({ transform: `translateY(${y.toFixed(2)}px)` });
+  const vessel = (y: number, hy: number, cls: string): ReactNode => (
+    <g className="kd-ves-g" style={ty(y)}>
+      <path className={`kd-ves-c ${cls}`} d={RUN} /><path className={`kd-ves ${cls}`} d={RUN} />
+      <g className="kd-ves-g" style={{ transform: `scaleY(${(hy - y).toFixed(3)})` }}>
+        <path className={`kd-ves-c ${cls}`} d={BEND} vectorEffect="non-scaling-stroke" /><path className={`kd-ves ${cls}`} d={BEND} vectorEffect="non-scaling-stroke" />
+      </g>
+    </g>
+  );
   return (
-    <div className="kd-screen" data-part="screen">
-      <div className="kd-top"><span className="kd-title">{WORDS.perf}</span>{b ? <Read r={b.perf} big /> : null}</div>
-      <svg className="kd-pic" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={b ? `${WORDS.artery} ${b.art.n}, ${WORDS.vein} ${b.vein.n} ${WORDS.mmHg}` : WORDS.perf}>
+    <div className="kd-screen kd-screen-blood" data-part="screen">
+      <div className="kd-top"><span className="kd-title">{WORDS.iap}</span>{b ? <Read r={b.iap} size="read" /> : null}</div>
+      <svg className="kd-pic" width="100%" height={h} role="img"
+        aria-label={b ? `${WORDS.artery} ${b.art.n}, ${WORDS.vein} ${b.vein.n}, ${WORDS.perf} ${b.perf.n} ${WORDS.mmHg}` : WORDS.perf}>
         <defs>
           <linearGradient id="kd-fade-l" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="-2" y2="0">
             <stop className="kd-mask-on" offset="0" /><stop className="kd-mask-off" offset="1" /></linearGradient>
-          <mask id="kd-mask-l" maskUnits="userSpaceOnUse" x="-10" y="0" width={w + 20} height={h}><rect x="-10" y="0" width={w + 20} height={h} fill="url(#kd-fade-l)" /></mask>
+          <mask id="kd-mask-l" maskUnits="userSpaceOnUse" x="-10" y="-20" width="4000" height={h + 40}><rect x="-10" y="-20" width="4000" height={h + 40} fill="url(#kd-fade-l)" /></mask>
           <linearGradient id="kd-fade-d" gradientUnits="userSpaceOnUse" x1="0" y1={Y + 130 * sc} x2="0" y2={h + 2}>
             <stop className="kd-mask-on" offset="0" /><stop className="kd-mask-off" offset="1" /></linearGradient>
-          <mask id="kd-mask-d" maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h + 4}><rect x="0" y="0" width={w} height={h + 4} fill="url(#kd-fade-d)" /></mask>
+          <mask id="kd-mask-d" maskUnits="userSpaceOnUse" x="-400" y="0" width="420" height={h + 4}><rect x="-400" y="0" width="420" height={h + 4} fill="url(#kd-fade-d)" /></mask>
         </defs>
-        <g mask="url(#kd-mask-d)"><path className="kd-ureter-c" d={U} /><path className="kd-ureter" d={U} /></g>
-        <g dangerouslySetInnerHTML={{ __html: iapRingSvg(X, Y, sc, iapN, true) + BLOOD_FIG }} />
         <g mask="url(#kd-mask-l)">
-          <path className="kd-ves-c kd-ves-v" d={`M${hx + 1},${vy} L-2,${vy}`} /><path className="kd-ves kd-ves-v" d={`M${hx + 1},${vy} L-2,${vy}`} />
-          <path className="kd-ves-c kd-ves-a" d={`M${hx + 1},${ay} L-2,${ay}`} /><path className="kd-ves kd-ves-a" d={`M${hx + 1},${ay} L-2,${ay}`} />
+          <svg x="100%" y="0" width="1" height={h} overflow="visible">
+            <g mask="url(#kd-mask-d)"><path className="kd-ureter-c" d={U} /><path className="kd-ureter" d={U} /></g>
+            <g dangerouslySetInnerHTML={{ __html: iapRingSvg(X, Y, sc, iapN, true) + BLOOD_FIG }} />
+            {vessel(yV, vy, 'kd-ves-v')}{vessel(yA, ay, 'kd-ves-a')}
+          </svg>
         </g>
         {b ? <>
-          <text className="kd-t" x={0} y={ay - 26}>{WORDS.artery}</text><ReadSvg x={0} y={ay - 10} r={b.art} />
-          <text className="kd-t" x={0} y={vy + 22}>{WORDS.vein}</text><ReadSvg x={0} y={vy + 38} r={b.vein} />
-          <path className="kd-arrow kd-arrow-thin" d={`M4,${ay + 6} L4,${vy - 6} M1,${ay + 9} L4,${ay + 6} L7,${ay + 9} M1,${vy - 9} L4,${vy - 6} L7,${vy - 9}`} />
-          <text className="kd-t" x={12} y={(ay + vy) / 2 + 4}>{WORDS.perfStep}</text>
-          <text className="kd-t" x={0} y={14}>{WORDS.iap}</text><ReadSvg x={0} y={30} r={b.iap} />
+          {/* the gap: a double arrow from vessel to vessel, its shaft a unit line stretched by a scale, its heads carried by translation */}
+          <path className="kd-arrow kd-gap" d="M4,0 V1" vectorEffect="non-scaling-stroke" style={{ transform: `translateY(${(yA + 7).toFixed(2)}px) scaleY(${(yV - yA - 15).toFixed(3)})` }} />
+          <path className="kd-arrow kd-gap" d="M1,3 L4,0 L7,3" style={ty(yA + 7)} /><path className="kd-arrow kd-gap" d="M1,-3 L4,0 L7,-3" style={ty(yV - 8)} />
+          <g className="kd-wd" style={ty(yA)}>
+            <text className="kd-t" data-off={b.art.dir ? '' : undefined} x={50} y={-30}>{WORDS.artery}</text><ReadT x={50} y={-9} r={b.art} /></g>
+          <g className="kd-wd" style={ty(yV)}>
+            <text className="kd-t" data-off={b.vein.dir ? '' : undefined} x={50} y={25}>{WORDS.vein}</text><ReadT x={50} y={47} r={b.vein} /></g>
+          <g className="kd-wd" style={ty(mid)}>
+            {/* over the number where the gap holds both, beside it where it does not; the two crossfade */}
+            <g className="kd-hero" data-on={clear >= HERO_STACK ? '' : undefined}><text className="kd-t" x={16} y={-9}>{WORDS.perf}</text><ReadT x={16} y={21} r={b.perf} hero /></g>
+            <g className="kd-hero" data-on={clear >= HERO_STACK ? undefined : ''}>
+              <ReadT x={16} y={11} r={b.perf} hero /><text className="kd-t" x={24 + heroW(b.perf)} y={11}>{WORDS.perf}</text></g>
+          </g>
         </> : null}
       </svg>
+      {b ? <div className="kd-foot"><span className="kd-k-foot">{WORDS.rbf}</span><Read r={b.rbf} size="read" /></div> : null}
     </div>
   );
 }
-/** A reading inside a picture: the HTML reading itself (number, chevron, unit, normal), its baseline at (x, y), so the picture and the header read alike. */
-function ReadSvg({ x, y, r }: { x: number; y: number; r: Reading }) {
-  return <foreignObject x={x} y={y - 15} width={190} height={20}><div className="kd-fo"><Read r={r} /></div></foreignObject>;
+
+/** The split of the volume above dry weight (round 19 pick B), placed for the iPhone 18 Pro's screen as the Sodium bar is: each part's name over its number, under its own part, left to right
+ *  and never over the one before. */
+function FluidSplit({ v }: { v: KidneyView }) {
+  const tot = v.dryParts.reduce((a, p) => a + p.v, 0);
+  let at = 0, last = -1e9;
+  const parts = v.dryParts.map((p, i) => {
+    const w = tot > 0 ? p.v / tot : 1 / 3, x = at; at += w;
+    const px = Math.max(x * NA_W, last + 14);
+    last = px + Math.max(measure(p.name, 13, 500), measure(p.n, 20, 600));
+    return { ...p, i, x, w, nx: px / NA_W, end: x + w };
+  });
+  return (
+    <div className="kd-split" role="img" aria-label={`${WORDS.dry}: ${parts.map((p) => `${p.name} ${p.n}`).join(', ')} ${WORDS.litres}`}>
+      <div className="kd-split-bar">
+        {[...parts].reverse().map((p) => <i key={p.name} className="kd-split-fill" data-i={p.i} style={{ transform: `scaleX(${p.end.toFixed(4)})` }} />)}
+        {parts.slice(1).map((p) => <i key={p.name} className="kd-na-at kd-split-cut" style={pct(p.x)} />)}
+      </div>
+      <div className="kd-split-names">
+        {parts.map((p) => <span key={p.name} className="kd-na-at kd-split-name" style={pct(p.nx)}><span>{p.name}</span><b data-tabular="">{p.n}</b></span>)}
+      </div>
+    </div>
+  );
 }
 
-/** The Fluid view's screen (Mohammad's pick 4, round 14, 7 Dec 2026: "ins and outs on EMR looks better"): the last 24 hours' intake and output in mL as the EMR's flowsheet prints them,
- *  totals and the net, then where the volume above dry weight sits. */
+/** The Fluid view's screen (round 19 pick B, "answer, then where, then the sheet"): the volume above dry weight as the view's answer; straight under it what it is made of; then the last
+ *  24 hours' intake and output in mL as the EMR's flowsheet prints them (round 14 pick 4), ending on the net. */
 export function FluidScreen({ v }: { v: KidneyView }) {
-  const max = Math.max(1, ...v.dryParts.map((p) => p.v));
   const row = (k: string, n: string, strong = false): ReactNode => <div className="kd-fs-row" data-strong={strong ? '' : undefined}><span>{k}</span><b data-tabular="">{n}</b></div>;
   return (
-    <div className="kd-screen" data-part="screen">
-      <div className="kd-top"><span className="kd-title">{WORDS.dry}</span><Read r={v.dryR} big /></div>
-      {/* two halves, one under the other; side by side on a phone held sideways (kidney.css data-side): the day's books, then the net and where the extra sits */}
+    <div className="kd-screen kd-screen-fluid" data-part="screen">
+      <div className="kd-top kd-top-hero"><span className="kd-title">{WORDS.dry}</span><Read r={v.dryR} size="hero" /></div>
+      {/* two halves, one under the other; side by side on a phone held sideways (kidney.css data-side): where the extra sits, then the day's books ending on the net */}
       <div className="kd-fs">
+        <div className="kd-fs-half"><FluidSplit v={v} /></div>
         <div className="kd-fs-half">
           <div className="kd-fs-band"><span>{WORDS.intakeBand}</span><small>{WORDS.ml}</small></div>
           {row(WORDS.dietIso, v.inML)}
           <div className="kd-fs-band"><span>{WORDS.outputBand}</span><small>{WORDS.ml}</small></div>
           {row(WORDS.urineRow, v.urineML)}{row(WORDS.sweat, v.otherML)}{row(WORDS.totalOut, v.outML, true)}
-        </div>
-        <div className="kd-fs-half">
-          <div className="kd-fs-row kd-fs-net" data-strong=""><span>{WORDS.net}</span><Read r={v.netR} /></div>
-          <div className="kd-fs-band"><span>{WORDS.whereBand}</span><small>{WORDS.litres}</small></div>
-          {v.dryParts.map((p) => (
-            <div key={p.name} className="kd-fs-row"><span>{p.name}</span><i className="kd-fs-bar" style={{ transform: `scaleX(${(p.v / max).toFixed(4)})` }} /><b data-tabular="">{p.n}</b></div>
-          ))}
+          <div className="kd-fs-row kd-fs-net" data-strong=""><span>{WORDS.net}</span><Read r={v.netR} size="read" /></div>
         </div>
       </div>
     </div>
@@ -190,7 +252,8 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
   if (!v) return <p className="ctl-sub">{WORDS.waiting}</p>;
   const views: { id: KidneyTab; screen: ReactNode; figs: [string, Reading][] }[] = [
     // (Blood stands once the engine gives the kidney's perfusion: kidneyRead perf, null before the disease clock has run a day or on an engine without it)
-    ...(v.blood ? [{ id: 'blood' as const, screen: <BloodScreen v={v} />, figs: [[WORDS.rbf, v.blood.rbf]] as [string, Reading][] }] : []),
+    // (round 19 pick B: Renal blood flow is the Blood screen's foot, so Blood has no figure rows)
+    ...(v.blood ? [{ id: 'blood' as const, screen: <BloodScreen v={v} />, figs: [] as [string, Reading][] }] : []),
     { id: 'sodium', screen: <SodiumScreen v={v} />,
       figs: [[WORDS.renin, v.reninR]] },
     { id: 'fluid', screen: <FluidScreen v={v} />, figs: [] },

@@ -1,96 +1,77 @@
 @layer components {
-/* The Kidney instrument's one stylesheet (Mohammad's pick B, 7 Dec 2026; docs/approved/kidney-card.md). Nothing outside this folder styles `.kd-*`. A host gives the root its box; everything
-   inside is set here from the instrument's own width (`.kd` is a size container): the one instrument layout's parts in order, head (Sodium | Fluid), the screen (the view's picture with its reading
-   in its top line, on the card's inner panel as Ascites' belly is), the figures (Doppler's approved ruled rows), the Diuretics row, the line. Both views share one grid cell: the card is the taller
-   view's height from the first frame, and a view change is a crossfade, never a resize. */
+/* The Kidney instrument's one stylesheet (Mohammad's pick B, 7 Dec 2026; round 19 picks Blood B, Sodium A, Fluid B, 9 Dec 2026; docs/approved/kidney-card.md). Nothing outside this
+   folder styles `.kd-*`. A host gives the root its box; everything inside is set here from the instrument's own width (`.kd` is a size container): head (Blood | Sodium | Fluid), the view
+   (its screen, and Sodium's one figure row), the Diuretics row, the line. The views share one grid cell at one height (316, pane-need.ts KIDNEY): the card is that height from the first
+   frame, and a view change is a crossfade, never a resize. */
 .kd { container: kd / inline-size; display: flex; flex-direction: column; gap: var(--sp-3); flex: none; min-width: 0; min-height: var(--pane-min, auto); }
-.kd > * { --kd-read: 16px; --kd-lab: 14px; --kd-cap: 12px; --kd-head: 18px; }
+/* the one type ladder (round 19): the view's answer, a reading, a label (and the picture's smaller one), a caption or unit, Sodium's headline and sentence, the flowsheet's numbers */
+.kd > * { --kd-hero: 32px; --kd-read: 20px; --kd-lab: 15px; --kd-cap: 13px; --kd-head: 22px; --kd-sub: 14px; --kd-num: 16px; --kd-narrow: 18px; --kd-small: 12px;
+  /* (the Blood picture's words, one size on every screen: the picture is laid out in px for the Pro) */
+  --kd-pic-hero: 32px; --kd-pic-read: 20px; --kd-pic-lab: 14px; --kd-pic-cap: 13px; }
+@container kd (min-width: 640px) { .kd > * { --kd-hero: 36px; --kd-read: 22px; --kd-lab: 16px; --kd-cap: 14px; --kd-head: 24px; --kd-sub: 15px; --kd-num: 17px; } }
 /* A short sheet (pane-need.ts resolveNeed, the same steps in the same order): the parts a spacing step closer (`tight`), then the line and the doses step aside, easing their room back (`aside`) */
 .kd[data-fit] { gap: var(--sp-2); }
 .kd[data-fit] .kd-view { gap: var(--sp-2); }
-@container kd (min-width: 640px) { .kd > * { --kd-read: 18px; --kd-lab: 16px; --kd-cap: 13px; --kd-head: 20px; } }
+/* (and the view 12 shorter, 304, the height the round 14 views took: the iPhone 18 Pro's one Half holds the pane at this step, so the sheet does not move for the bigger type. The screens
+   take it from their padding, Blood from its foot too, Sodium's Renin row 4) */
+.kd[data-fit] .kd-view { height: 304px; }
+.kd[data-fit] .kd-screen { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+.kd[data-fit] .kd-screen-blood { padding-bottom: 0; }
+.kd[data-fit] .kd-foot { height: 40px; }
+.kd[data-fit] .kd-fig { min-height: 32px; }
 
-/* ── 1 Head: the two views, the one raised control, left-aligned ── */
+/* ── 1 Head: the views, the one raised control, left-aligned ── */
 .kd-head { flex: none; display: flex; align-items: center; min-width: 0; }
 
-/* ── the views: both in one cell, the one not shown faded out (the card never changes size) ── */
+/* ── the views: all in one cell at one height, the ones not shown faded out (the card never changes size) ── */
 .kd-views { flex: none; display: grid; grid-template: auto / minmax(0, 1fr); }
-.kd-view { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; opacity: 0; visibility: hidden;
+.kd-view { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--sp-3); height: 316px; min-width: 0; opacity: 0; visibility: hidden;
   transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .kd-view[data-on] { opacity: 1; visibility: visible; transition: opacity var(--d-small) var(--ease), visibility 0s; }
 
-/* ── 2 Screen: the card's inner panel, the full width; its title and reading on its top line ── */
-.kd-screen { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-inner); background: var(--surface-2); min-width: 0; }
-.kd-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); white-space: nowrap; }
+/* ── 2 Screen: the card's inner panel, the full width, filling the view; its title and reading on its top line ── */
+.kd-screen { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-inner); background: var(--surface-2);
+  min-width: 0; min-height: 0; box-sizing: border-box; }
+.kd-top { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); white-space: nowrap; }
 .kd-title { font: 600 var(--kd-lab)/1.25 var(--ui); color: var(--text-2); }
+.kd-top-hero { height: 34px; }
 
-/* a reading with its normal (Mohammad, 7 Dec 2026, round 12): the number, a chevron only when it lies outside (caution ink, pointing the way), the unit, the normal in brackets */
+/* a reading with its normal (Mohammad, 7 Dec 2026, round 12): the number, an arrow only when it lies outside (caution ink, pointing the way), the unit, the normal in brackets.
+   A figure row's and the screens' readings at the reading step; the view's answer at the hero step, set tight */
 .kd-read { display: inline-flex; align-items: baseline; gap: var(--sp-1); white-space: nowrap; }
-.kd-read b { font: 600 var(--kd-cap)/1.2 var(--ui); color: var(--text); transition: color var(--d-small) var(--ease); }
-.kd-read[data-big] b { font-size: var(--kd-read); }
+.kd-read b, .kd-arw { font: 600 var(--kd-read)/1.2 var(--ui); color: var(--text); transition: color var(--d-small) var(--ease); }
+.kd-arw { font-style: normal; color: var(--caution-ink); }
+.kd-read[data-size="hero"] b, .kd-read[data-size="hero"] .kd-arw { font-size: var(--kd-hero); line-height: 1; letter-spacing: var(--ls-tight); }
 .kd-read small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
 .kd-read .kd-range { font-weight: 400; }
-.kd-arw { font: 600 var(--kd-cap)/1.2 var(--ui); font-style: normal; color: var(--caution-ink); }
-.kd-read[data-big] .kd-arw { font-size: var(--kd-read); }
 .kd-read b + .kd-arw:empty { display: none; }
 .kd-read[data-dir] b, .kd-read[data-dir] small:not(.kd-range) { color: var(--caution-ink); }
 
-/* the pictures (Blood, round 14 mock 1): one SVG at the Pro's screen width, centred in a wider screen; its words glide (transforms only) */
-.kd-pic { display: block; width: 100%; height: 216px; overflow: visible; }
+/* ── the Blood view (round 19 pick B, "the gap is the perfusion"): the IAP on the top line, the picture at 216, Renal blood flow at the foot (12 + 40 + 216 + 44 + 4 = 316) ── */
+.kd-screen-blood { gap: 0; padding: var(--sp-3) var(--sp-4) var(--sp-1); }
+.kd-screen-blood > .kd-top { height: 40px; padding-top: var(--sp-1); box-sizing: border-box; }
+.kd-pic { flex: none; display: block; width: 100%; height: 216px; overflow: visible; }
 .kd-ureter-c { fill: none; stroke: var(--og-kidney-3); stroke-width: 6.5; }
 .kd-ureter { fill: none; stroke: var(--urine); stroke-width: 4; }
 .kd-arrow { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kd-arrow-thin { stroke-width: 1.4; }
-.kd-t { font: 500 var(--kd-cap) var(--ui); fill: var(--text-2); transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-
-/* the Sodium view (round 18 mock C2, 8 Dec 2026): the balance in words, then the day's intake as one bar cut by where it goes. The screen fills the view's height (the Blood picture sets the
-   card's), the bar block centred in it. Every part glides: the fills scale from the bar's left end, the labels and ticks slide as full-width boxes (translateX of the bar's width). */
-.kd-screen-na { flex: 1 1 auto; }
-.kd-na-top { display: flex; flex-direction: column; gap: var(--sp-1); }
-.kd-na-head { font: 600 var(--kd-head)/1.25 var(--ui); color: var(--text); transition: color var(--d-small) var(--ease); }
-.kd-na-head[data-warm] { color: var(--caution-ink); }
-.kd-na-sub { font: 400 var(--kd-cap)/1.3 var(--ui); color: var(--text-2); }
-.kd-na { display: flex; flex-direction: column; margin: auto 0; padding: var(--sp-2) 0; }
-.kd-na-cap { display: flex; justify-content: space-between; align-items: baseline; height: 20px; font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-2); white-space: nowrap; }
-.kd-na-cap b { margin-left: var(--sp-1); font-weight: 600; font-size: var(--kd-lab); color: var(--text); }
-.kd-na-cap small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
-.kd-na-bar { position: relative; height: 46px; margin-top: var(--sp-1); overflow: hidden; border-radius: var(--r-control); 
-  /* the parts' fills and their words, each pair read by tests/kidney-bar-contrast.test.ts in every look (Mohammad, 8 Dec 2026: "the text isn't visible against the yellow bar"): the
-     straw fills stay light in every look, so their words are --on-straw, dark in every look; the retained part is the bar's own ground */
-  --na-other: var(--border); --na-own: color-mix(in srgb, var(--caution) 55%, var(--ascites)); --na-diu: color-mix(in srgb, var(--ascites) 70%, var(--surface));
-  --na-kept: color-mix(in srgb, var(--caution) 12%, var(--surface));
-  --na-other-ink: var(--text); --na-own-ink: var(--on-straw); --na-diu-ink: var(--on-straw); --na-kept-ink: var(--caution-ink);
-  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--caution) 55%, transparent) 0 1.4px, transparent 1.4px 6px), var(--na-kept); }
-.kd-na-fill { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
-.kd-na-fill[data-p="other"] { background: var(--na-other); }
-.kd-na-fill[data-p="own"] { background: var(--na-own); }
-.kd-na-fill[data-p="diu"] { background: var(--na-diu); }
-.kd-na-at { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.kd-na-cut { border-left: 1.5px solid var(--surface); opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.kd-na-cut[data-on] { opacity: 1; }
-.kd-na-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.4px solid var(--text-2); pointer-events: none; }
-.kd-na-in { display: grid; align-items: center; padding-left: var(--sp-2); }
-.kd-na-in > * { grid-area: 1 / 1; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.kd-na-in[data-fit="two"] > .kd-na-in-two, .kd-na-in[data-fit="num"] > .kd-na-in-num { opacity: 1; }
-.kd-na-in-two { display: flex; flex-direction: column; font: 500 var(--kd-cap)/1.2 var(--ui); }
-.kd-na-in b { font: 600 var(--kd-lab)/1.2 var(--ui); }
-.kd-na-in[data-p="other"] { color: var(--na-other-ink); } .kd-na-in[data-p="own"] { color: var(--na-own-ink); }
-.kd-na-in[data-p="diu"] { color: var(--na-diu-ink); } .kd-na-in[data-p="kept"] { color: var(--na-kept-ink); }
-.kd-na-in-num { padding-left: var(--sp-1); }
-.kd-na-names { position: relative; height: 18px; }
-.kd-na-name { padding-top: var(--sp-1); font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; opacity: 0;
-  transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.kd-na-name[data-on] { opacity: 1; }
-.kd-na-brace { position: relative; height: 10px; }
-.kd-na-tick::before { content: ""; position: absolute; left: 0; top: 3px; width: 1.2px; height: 6px; background: var(--text-3); }
-.kd-na-span { position: absolute; left: 0; width: 100%; top: 9px; height: 1.2px; background: var(--text-3); transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
-.kd-na-foot { position: relative; display: flex; justify-content: flex-end; height: 20px; margin-top: var(--sp-1); align-items: center; font: 500 var(--kd-cap)/1 var(--ui); white-space: nowrap; }
-.kd-na-urine { display: flex; align-items: center; color: var(--text-2); }
-.kd-na-urine b, .kd-na-end b { margin-left: var(--sp-1); font-weight: 600; color: var(--text); }
-.kd-na-end { color: var(--text-2); transition: color var(--d-small) var(--ease); }
-.kd-na-end[data-warm] { color: var(--caution-ink); font-weight: 600; }
-
-/* the Blood picture (round 14 mock 1): the vessels with their casing and lit step (the app's vessel tone step), the branches inside the cut, the belly's ring */
+/* every moving part of the picture glides by transform only: the vessels' runs and bends, the gap's arrow, the words */
+.kd-ves-g, .kd-wd, .kd-gap { transform-box: view-box; transform-origin: 0 0; transition: transform var(--d-small) var(--ease); }
+.kd-gap { stroke: var(--text); stroke-width: 1.5; }
+/* the picture's words are one size on every screen: labels 14, readings 20, the perfusion 32, units 13 */
+.kd-t { font: 500 var(--kd-pic-lab) var(--ui); fill: var(--text-2); transition: fill var(--d-small) var(--ease); }
+.kd-t[data-off] { fill: var(--text); }
+.kd-hero .kd-t { font-size: var(--kd-pic-cap); }
+.kd-rt { font: 500 var(--kd-pic-cap) var(--ui); fill: var(--text-3); }
+.kd-rt-n { font-size: var(--kd-pic-read); font-weight: 600; fill: var(--text); transition: fill var(--d-small) var(--ease); }
+.kd-rt[data-hero] .kd-rt-n { font-size: var(--kd-pic-hero); letter-spacing: var(--ls-tight); }
+.kd-rt-r { font-weight: 400; }
+.kd-rt[data-dir] .kd-rt-n, .kd-rt[data-dir] .kd-rt-u { fill: var(--caution-ink); }
+.kd-hero { opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.kd-hero[data-on] { opacity: 1; }
+.kd-foot { flex: none; display: flex; justify-content: space-between; align-items: center; height: 44px; border-top: 1px solid var(--hairline); box-sizing: border-box; }
+.kd-k-foot { font: 500 var(--kd-lab)/1.2 var(--ui); color: var(--text-2); white-space: nowrap; }
+/* the vessels with their casing and lit step (the app's vessel tone step), the branches inside the cut, the belly's ring */
 .kd-ves-c { fill: none; stroke: var(--vessel-casing); }
 .kd-ves { fill: none; }
 .kd-ves-c.kd-ves-a { stroke-width: 9.4; } .kd-ves.kd-ves-a { stroke: var(--artery); stroke-width: 7; }
@@ -103,34 +84,93 @@
 .kd-ring-arrow { fill: none; stroke: var(--text-3); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 /* (a mask's stops: the vessels and the ureter fade to nothing, opacity only, never to a colour) */
 .kd-mask-on { stop-color: var(--light-ink); stop-opacity: 1; } .kd-mask-off { stop-color: var(--light-ink); stop-opacity: 0; }
-.kd-fo { display: flex; align-items: baseline; height: 20px; }
 
-/* the Fluid flowsheet (round 14 mock 4, "ins and outs on EMR"): grey section bands, ruled rows, a heavier rule over each total, the net, then where the extra sits with a bar each */
+/* ── the Sodium view (round 18 mock C2, kept by round 19 pick A at the ladder's sizes): the balance in words, then the day's intake as one bar (60) cut by where it goes. The screen fills
+   the view less Renin's row, the bar block centred in it. Every part glides: the fills scale from the bar's left end, the labels and ticks slide as full-width boxes (translateX of the
+   bar's width), the foot moves between its three lines by translateY. ── */
+.kd-na-top { flex: none; display: flex; flex-direction: column; gap: var(--sp-1); }
+.kd-na-head { font: 600 var(--kd-head)/1.25 var(--ui); letter-spacing: var(--ls-tight); color: var(--text); transition: color var(--d-small) var(--ease); }
+.kd-na-head[data-warm] { color: var(--caution-ink); }
+.kd-na-sub { font: 400 var(--kd-sub)/1.3 var(--ui); color: var(--text-2); }
+.kd-na { position: relative; display: flex; flex-direction: column; margin: auto 0; padding-bottom: var(--sp-6); }
+.kd-na-cap { display: flex; justify-content: space-between; align-items: baseline; height: 26px; font: 500 var(--kd-lab)/1 var(--ui); color: var(--text-2); white-space: nowrap; }
+.kd-na-cap b { margin-left: var(--sp-1); font: 600 var(--kd-read)/1 var(--ui); color: var(--text); }
+.kd-na-cap small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
+.kd-na-bar { position: relative; height: 60px; overflow: hidden; border-radius: var(--r-control);
+  /* the parts' fills and their words, each pair read by tests/kidney-bar-contrast.test.ts in every look (Mohammad, 8 Dec 2026: "the text isn't visible against the yellow bar"): the
+     straw fills stay light in every look, so their words are --on-straw, dark in every look; the retained part is the bar's own ground, its hatch quieter (round 19: 1.2 px at 32%) */
+  --na-other: var(--border); --na-own: color-mix(in srgb, var(--caution) 55%, var(--ascites)); --na-diu: color-mix(in srgb, var(--ascites) 70%, var(--surface));
+  --na-other-ink: var(--text); --na-own-ink: var(--on-straw); --na-diu-ink: var(--on-straw); --na-kept-ink: var(--caution-ink);
+  --na-kept: color-mix(in srgb, var(--caution) 12%, var(--surface));
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--caution) 32%, var(--na-kept)) 0 1.2px, transparent 1.2px 6px), var(--na-kept); }
+.kd-na-fill { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
+.kd-na-fill[data-p="other"] { background: var(--na-other); }
+.kd-na-fill[data-p="own"] { background: var(--na-own); }
+.kd-na-fill[data-p="diu"] { background: var(--na-diu); }
+.kd-na-at { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-na-cut { border-left: 1.5px solid var(--surface); opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-na-cut[data-on] { opacity: 1; }
+.kd-na-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.4px solid var(--text-2); pointer-events: none; }
+.kd-na-in { display: grid; align-items: center; padding-left: var(--sp-2); }
+.kd-na-in > * { grid-area: 1 / 1; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.kd-na-in[data-fit="two"] > .kd-na-in-two, .kd-na-in[data-fit="num"] > .kd-na-in-num { opacity: 1; }
+.kd-na-in-two { display: flex; flex-direction: column; font: 500 var(--kd-cap)/1.2 var(--ui); }
+.kd-na-in-two b { font: 600 var(--kd-read)/1.2 var(--ui); }
+.kd-na-in-num { font: 600 var(--kd-narrow)/1.2 var(--ui); }
+.kd-na-in[data-p="other"] { color: var(--na-other-ink); } .kd-na-in[data-p="own"] { color: var(--na-own-ink); }
+.kd-na-in[data-p="diu"] { color: var(--na-diu-ink); } .kd-na-in[data-p="kept"] { color: var(--na-kept-ink); }
+.kd-na-names { position: relative; height: 24px; }
+.kd-na-name { padding-top: var(--sp-1); font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; opacity: 0;
+  transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.kd-na-name[data-on] { opacity: 1; }
+.kd-na-brace { position: relative; height: 10px; }
+.kd-na-tick::before { content: ""; position: absolute; left: 0; top: 3px; width: 1.2px; height: 6px; background: var(--text-3); }
+.kd-na-span { position: absolute; left: 0; width: 100%; top: 9px; height: 1.2px; background: var(--text-3); transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
+.kd-na-foot { position: relative; height: 24px; white-space: nowrap; }
+.kd-na-urine { display: flex; align-items: center; font: 500 var(--kd-lab)/1 var(--ui); color: var(--text-2); }
+.kd-na-urine b { margin-left: var(--sp-1); font: 600 var(--kd-read)/1 var(--ui); color: var(--text); }
+/* the foot: on the urine sodium's line (its place), on the names' line (34 up), or on its own line under the urine sodium (24 down, the room the block keeps for it) */
+.kd-na-end { position: absolute; right: 0; bottom: 24px; height: 24px; display: flex; align-items: center; font: 500 var(--kd-lab)/1 var(--ui); color: var(--text-2); white-space: nowrap;
+  transition: transform var(--d-small) var(--ease), color var(--d-small) var(--ease); }
+.kd-na-end[data-at="names"] { transform: translateY(-34px); }
+.kd-na-end[data-at="own"] { transform: translateY(24px); }
+.kd-na-end[data-warm] { color: var(--caution-ink); font-weight: 600; }
+
+/* ── the Fluid view (round 19 pick B, "answer, then where, then the sheet"): the volume above dry weight as the answer; the split of it straight under; then the day's books as the
+   EMR's flowsheet prints them (round 14 mock 4): grey section bands, ruled rows, a heavier rule over each total, ending on the net ── */
 .kd-fs { display: flex; flex-direction: column; }
 .kd-fs-half { display: flex; flex-direction: column; min-width: 0; }
-.kd[data-side] .kd-fs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-3); align-items: start; }
-.kd[data-side] .kd-pic { height: 134px; }
-.kd-fs-band { box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; height: 20px; padding: 0 var(--sp-2); margin-top: var(--sp-1); border-radius: var(--r-control);
-  background: var(--surface-3); font: 600 var(--kd-cap)/1 var(--ui); color: var(--text-2); }
+.kd-fs-half + .kd-fs-half { margin-top: var(--sp-3); }
+.kd-split { display: flex; flex-direction: column; }
+.kd-split-bar { position: relative; height: 14px; overflow: hidden; border-radius: var(--r-control); background: var(--text-2); }
+.kd-split-fill { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
+.kd-split-fill[data-i="0"] { background: color-mix(in srgb, var(--text-3) 55%, var(--surface-2)); }
+.kd-split-fill[data-i="1"] { background: color-mix(in srgb, var(--text-3) 80%, var(--surface-2)); }
+.kd-split-fill[data-i="2"] { background: var(--text-2); }
+.kd-split-cut { border-left: 1.5px solid var(--surface-2); }
+.kd-split-names { position: relative; height: 44px; margin-top: var(--sp-1); }
+.kd-split-name { display: flex; flex-direction: column; white-space: nowrap; }
+.kd-split-name > span { font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-2); }
+.kd-split-name > b { font: 600 var(--kd-read)/1.2 var(--ui); color: var(--text); }
+.kd-fs-band { box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; height: 20px; padding: 0 var(--sp-2); margin-top: var(--sp-1);
+  border-radius: var(--r-control); background: var(--surface-3); font: 600 var(--kd-cap)/1 var(--ui); color: var(--text-2); }
 .kd-fs-half > .kd-fs-band:first-child { margin-top: 0; }
-.kd-fs-half + .kd-fs-half { margin-top: var(--sp-1); }
-.kd[data-side] .kd-fs-half + .kd-fs-half { margin-top: 0; }
 .kd-fs-band small { font: 500 var(--kd-cap)/1 var(--ui); color: var(--text-3); }
-.kd-fs-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--sp-2); height: 22px; padding: 0 var(--sp-2); border-top: 1px solid var(--hairline); font: 500 var(--kd-lab)/1 var(--ui); color: var(--text-2); }
+.kd-fs-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--sp-2); height: 24px; padding: 0 var(--sp-2); border-top: 1px solid var(--hairline);
+  font: 500 var(--kd-lab)/1 var(--ui); color: var(--text-2); }
 .kd-fs-band + .kd-fs-row { border-top: 0; }
-.kd-fs-row > span { flex: none; min-width: 96px; white-space: nowrap; }
-.kd-fs-row > b { margin-left: auto; font: 600 var(--kd-lab)/1 var(--ui); color: var(--text); }
+.kd-fs-row > span { flex: none; white-space: nowrap; }
+.kd-fs-row > b { margin-left: auto; font: 600 var(--kd-num)/1 var(--ui); color: var(--text); }
 .kd-fs-row[data-strong] { border-top: 1.2px solid var(--text); color: var(--text); font-weight: 600; }
+.kd-fs-net { height: 30px; }
 .kd-fs-net > .kd-read { margin-left: auto; }
-.kd-fs-bar { flex: 1 1 auto; height: 8px; max-width: 160px; border-radius: var(--r-control); background: var(--border-strong); transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
 
-/* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, name left, number right with its unit; two columns, one on a phone (as mocked) ── */
-.kd-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); margin: 0; }
+/* ── 3 Figures: Doppler's approved rows (mock Q): a hairline above each, name left, number right with its unit at the reading step (round 19: Sodium's Renin, 36 tall) ── */
+.kd-figs { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); margin: 0; }
 @container kd (max-width: 440px) { .kd-figs { grid-template-columns: minmax(0, 1fr); } }
-.kd-fig { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 24px; border-top: 1px solid var(--hairline); }
-.kd-k { font: 500 var(--kd-lab)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
+.kd-fig { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 36px; border-top: 1px solid var(--hairline); }
+.kd-k { font: 500 var(--kd-lab)/1.2 var(--ui); color: var(--text-2); white-space: nowrap; }
 .kd-v { margin: 0; white-space: nowrap; text-align: right; }
-.kd-v .kd-read b { font-size: var(--kd-lab); }
 
 /* ── 4 Settings: one ruled row, the name and the doses at the left, the switch at the right ── */
 .kd-sets { display: flex; flex-direction: column; }
@@ -139,20 +179,23 @@
 @container kd (max-width: 440px) { .kd-sets > .kd-row { min-height: calc(var(--hit) + 6px); } }
 .kd-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .kd-sets > .kd-row > .rw-name { font: 500 var(--kd-lab)/1.25 var(--ui); color: var(--text); }
-.kd-line { display: block; font: 400 var(--kd-cap)/1.3 var(--ui); color: var(--text-3); }
+.kd-line { display: block; font: 400 var(--kd-small)/1.3 var(--ui); color: var(--text-3); }
 
 /* ── 5 Line: one quiet sentence ── */
 .kd-note { margin: 0; }
-.kd-note-p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--kd-cap)/1.45 var(--ui); color: var(--text-3); }
+.kd-note-p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--kd-small)/1.45 var(--ui); color: var(--text-3); }
 
 /* ── a phone on its side (pane-need.ts NEEDS.kidney.side): at the left the head over the screen, at the right the figures, the Diuretics row and the line. The views' wrappers give way
-   (display: contents) so both views' screens share the left cell and both their figures the right one; the view not shown fades its parts. ── */
-.kd[data-side] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head figs" "screen figs" "screen sets" "screen note"; grid-template-rows: auto auto auto 1fr;
-  column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: start; }
+   (display: contents) so the views' screens share the left cell and their figures the right one; the views not shown fade their parts. ── */
+.kd[data-side] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head figs" "screen figs" "screen sets" "screen note";
+  grid-template-rows: auto auto auto 1fr; column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: start; }
 .kd[data-side] > .kd-head { grid-area: head; }
 .kd[data-side] > .kd-views, .kd[data-side] .kd-view { display: contents; }
-.kd[data-side] .kd-screen { grid-area: screen; }
+/* (sideways the column is 176 to 195 px wide and the card 325 to 363 tall: the screen is the upright one, laid out at its 352 x 316 and shown at half its size (zoom, so it takes
+   176 x 158 in the grid), its words and picture in their places; static, never per frame) */
+.kd[data-side] .kd-screen { grid-area: screen; flex: none; width: 352px; height: 316px; zoom: 0.5; }
 .kd[data-side] .kd-figs { grid-area: figs; grid-template-columns: minmax(0, 1fr); }
+.kd[data-side] .kd-fig { min-height: 24px; }
 .kd[data-side] > .kd-sets { grid-area: sets; }
 .kd[data-side] > .kd-note { grid-area: note; }
 .kd[data-side] .kd-view > * { transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
