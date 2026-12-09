@@ -404,6 +404,7 @@ export class Sinusoid3D {
   //  each villus on its own phase so nothing moves in step; on the host's lifeTime, so it eases to a stop with pause and stands still with reduced motion)
 
   private kupT = Number.NaN;
+  private readonly kupB = new MeshBuilder(); private readonly kupBn = new MeshBuilder();
   private stepLife(force = false): void {
     const f = this.flat, t = f.lifeTime;
     if (!force && t === this.kupT) return;
@@ -411,7 +412,7 @@ export class Sinusoid3D {
     const g = f.g, S = f.cur;
     // the Kupffer cell: on the lower lining at xk, its arms reaching into the stream, each swaying slowly (a period of 7 to 11 s, a few degrees, more toward its tip)
     {
-      const b = new MeshBuilder(), bn = new MeshBuilder();
+      const b = this.kupB.reset(), bn = this.kupBn.reset();
       // (smaller and see-through, so it sits in the stream without stopping the eye: Mohammad 20 Nov 2026, "a bit transparent translucent and smaller so it's not too disruptive")
       const K = KUP_SCALE, x = f.geo.xk, h = g.halfW(x), yd = h - 2.3 * K, z = -1.6 * K;
       ellipsoid(b, x, Y(yd), z, 3.0 * K, 2.3 * K, 1.9 * K, 0.2, undefined, 22, 12, true);

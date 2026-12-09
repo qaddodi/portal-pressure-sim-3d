@@ -831,16 +831,46 @@ export class MeshBuilder {
   aux: number[] = [];
   /** A second number per vertex (`aux2`), the same rule. */
   aux2: number[] = [];
-  get count(): number { return this.p.length / 3; }
+  get count(): number { return this.reusing ? this.rp / 3 : this.p.length / 3; }
+  // A builder made again every frame (the Kupffer cell's swaying arms) writes over what it held: the arrays keep their room and `reset` only moves the write places back.
+  // Before, a frame allocated about 750 KB of arrays in the Sinusoid view (iPhone ?perf 058a1e1d: pauses of 61 to 96 ms in the camera phase).
+  // `settle` cuts the arrays to what was written, before they are read.
+  private reusing = false; private rp = 0; private rc = 0; private ri = 0;
+  /** Empties the builder to be filled again, over the same arrays. */
+  reset(): this { this.reusing = true; this.rp = 0; this.rc = 0; this.ri = 0; return this; }
+  private settle(): void {
+    if (!this.reusing) return;
+    if (this.p.length !== this.rp) { this.p.length = this.rp; this.n.length = this.rp; }
+    if (this.c.length !== this.rc) this.c.length = this.rc;
+    if (this.idx.length !== this.ri) this.idx.length = this.ri;
+  }
   v(x: number, y: number, z: number, nx: number, ny: number, nz: number, col?: RGB): number {
     const l = Math.hypot(nx, ny, nz) || 1;
+    if (this.reusing) {
+      const i = this.rp, p = this.p, n = this.n;
+      p[i] = x; p[i + 1] = y; p[i + 2] = z; n[i] = nx / l; n[i + 1] = ny / l; n[i + 2] = nz / l; this.rp = i + 3;
+      if (col) {
+        const j = this.rc, c = this.c;
+        c[j] = col[0]!; c[j + 1] = col[1]!; c[j + 2] = col[2]!; this.rc = j + 3;
+      }
+      meshWork.n++;
+      return i / 3;
+    }
     this.p.push(x, y, z); this.n.push(nx / l, ny / l, nz / l);
     if (col) this.c.push(col[0]!, col[1]!, col[2]!);
     meshWork.n++;
     return this.count - 1;
   }
-  tri(a: number, b: number, c: number): void { this.idx.push(a, b, c); }
-  quad(a: number, b: number, c: number, d: number): void { this.idx.push(a, b, c, a, c, d); }
+  tri(a: number, b: number, c: number): void {
+    if (!this.reusing) { this.idx.push(a, b, c); return; }
+    const i = this.ri, x = this.idx;
+    x[i] = a; x[i + 1] = b; x[i + 2] = c; this.ri = i + 3;
+  }
+  quad(a: number, b: number, c: number, d: number): void {
+    if (!this.reusing) { this.idx.push(a, b, c, a, c, d); return; }
+    const i = this.ri, x = this.idx;
+    x[i] = a; x[i + 1] = b; x[i + 2] = c; x[i + 3] = a; x[i + 4] = c; x[i + 5] = d; this.ri = i + 6;
+  }
   /** A strip between two rows of the same length (row a then row b, counter-clockwise seen from the front when a runs left to right below b). */
   strip(a0: number, b0: number, len: number, closed = false): void {
     const m = closed ? len : len - 1;
@@ -853,6 +883,7 @@ export class MeshBuilder {
   }
   /** `build` in sections (each `yield` is a place a slice may end): the triangles are turned in chunks, then each attribute and the index are copied, one section each. Same result as `build`, byte for byte. */
   *buildSteps(into?: BufferGeometry, pace: Pacer = new Pacer()): Generator<void, BufferGeometry> {
+    this.settle();
     const g = into ?? new BufferGeometry();
     for (const _ of this.orientSteps()) { if (pace.due()) yield; }
     // (each array is copied in runs a step can end between: one part's positions were one unit of 26 000 of the meter, a 20 to 40 ms step on a phone, iPhone ?perf 3 Dec "lobule vessels")

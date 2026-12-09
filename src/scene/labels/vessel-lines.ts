@@ -9,9 +9,17 @@ export type ScreenLine = [number, number, number, number];
 
 /** Every vessel `drawn` says is on the figure (all of them when it is not given: collaterals and shunts only when it is), as segments of the course's sampled points. */
 export function vesselLines(project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, drawn?: (v: NetVessel) => boolean): ScreenLine[] {
+  const job = vesselLinesSteps(project, drawn);
+  for (;;) { const r = job.next(); if (r.done) return r.value; }
+}
+
+/** `vesselLines` in steps: one per vessel's course. The placement's first step held the main thread 56 to 87 ms on an iPhone in the Sinusoid view
+ *  (?perf at 058a1e1d): every course was projected before its first yield. */
+export function* vesselLinesSteps(project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, drawn?: (v: NetVessel) => boolean): Generator<void, ScreenLine[], void> {
   const lines: ScreenLine[] = [];
   for (const c of figureCourses()) {
     if (drawn ? !drawn(c.v) : c.v.kind === 'collateral' || c.v.kind === 'shunt') continue;
+    yield;
     let prev: { x: number; y: number } | null = null;
     for (const q of c.pts) {
       const a = project(q, { x: 0, y: 0 });

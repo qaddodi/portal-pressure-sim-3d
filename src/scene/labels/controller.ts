@@ -16,7 +16,7 @@ import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
 import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit } from './unit-rule.ts';
-import { vesselBands, vesselLines } from './vessel-lines.ts';
+import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, onOtherOrgan, shareOnOther, spotOffsets, organBox, type Silhouettes, type To2Screen } from './organ-screen.ts';
@@ -756,6 +756,8 @@ export class LabelController {
     let sil: Silhouettes | null = null;
     const to: To2Screen = (x, y, z) => { const p = d.project(this.tmp2.set(x3(x), y3(y), z), { x: 0, y: 0 }); return [p.x, p.y]; };
     for (const m of metas) {
+      // (a step ends after each name's setup: a station's path, an organ's silhouettes and spots were all made before the first yield, one 56 to 87 ms step)
+      yield;
       const a = this.anchors.get(m.id);
       if (!a) continue;
       const path: [number, number][] = [];
@@ -769,7 +771,7 @@ export class LabelController {
       const picked = this.state.picked && m.station.vessel === this.state.picked;
       const isNamed = named.has(m.station.id);
       const organ = m.station.kind === 'organ' && !!m.station.at2d;
-      if (organ && !sil) sil = silhouettes(to);
+      if (organ && !sil) { yield; sil = silhouettes(to); yield; }
       const s0 = sil;
       // (a name nobody asked for never stands on a vessel, `offVessels`; a stent's labels stand with the stent a procedure put in, as the reader's own choice, and keep the old rule)
       items.push({
@@ -784,7 +786,7 @@ export class LabelController {
     // every vessel the figure draws is a line a name keeps off (the named ones' courses above, the rest here)
     if (d.drawn) {
       lines.length = 0;
-      lines.push(...vesselLines((p, o) => d.project(p, o), d.drawn));
+      for (const l of yield* vesselLinesSteps((p, o) => d.project(p, o), d.drawn)) lines.push(l);
     }
     // (?capwhy: for each label that stands on a leader, how many of its near spots each rule threw out and who stood in the way, to find what pushed it away)
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;

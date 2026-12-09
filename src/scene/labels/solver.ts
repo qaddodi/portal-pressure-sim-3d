@@ -369,6 +369,8 @@ function withStanding(it: Anchored, fi: number, cands: Cand[], stay: number): Ca
  *  It makes the answer `solve` makes, so a caller with a busy frame (the Lobule's names on a phone: 17 to 24 ms in one frame, 3 Dec) can spread one solve over a few frames. */
 export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   const { view, lines = [], keep = [], leaderLineCost = 0, leaderLineCap = 0, stay = 0, leads = [] } = input;
+  // (the grid over every vessel's segments is a step of its own: it was made in the step that also set the names up)
+  yield;
   const grid = new LineGrid(lines);
   yield;
   const encircled = input.encircled ?? [];
