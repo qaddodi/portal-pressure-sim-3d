@@ -2,7 +2,7 @@
 // back to the same values; an edited link is cleaned; a load that was replaced applies nothing. And every command the search lists has work behind it (2D palette.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
+import { FIGURE_BASE, sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
 import { encodeShare } from '../src/ui/deck/from2d/share-link.js';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -142,10 +142,12 @@ test('N4: the lens, label level and figure switches ride in the link, read back 
   const fig = { lens: 'delta', labels: 'all', figure: { chevrons: false, lymph: true, zones: true, bile: false } };
   const url = shareUrl(now({ fig, view: 'lobule', cam: null, sel: null }), BASE);
   const s = readShare(url.slice(url.indexOf('#')), IDS)!;
-  assert.deepEqual(s.fig, fig);
+  // (the short link names only what differs from the app's own figure; read back, the rest is those defaults, so the figure is whole)
+  const whole = { lens: fig.lens, labels: fig.labels, unit: FIGURE_BASE.unit, figure: { ...FIGURE_BASE.figure, ...fig.figure } };
+  assert.deepEqual(s.fig, whole);
   const { d, log } = fake(); let put: unknown = null;
   assert.equal(await loadShared(s, { ...d, setFigure: (f) => { put = f; log.push('figure'); } }), true);
-  assert.deepEqual(put, fig);
+  assert.deepEqual(put, whole);
   assert.ok(log.indexOf('figure') >= 0 && log.indexOf('figure') < log.indexOf('view lobule'), `figure before the view: ${log}`);
   // an app with no figure setter, and a link with none, are unchanged
   assert.equal(await loadShared(s, d), true);
@@ -162,7 +164,7 @@ test('N4: the tool that is open (compare, show, lens) rides in the link and open
   const fig = { sheet: 'show' };
   const url = shareUrl(now({ fig, view: 'lobule', cam: { orbit: 1, k: 2, x: 3, y: 4 }, sel: { type: 'edge', id: 'SV' } }), BASE);
   const s = readShare(url.slice(url.indexOf('#')), IDS)!;
-  assert.deepEqual(s.fig, fig);
+  assert.equal(s.fig!.sheet, 'show');
   const { d, log } = fake();
   assert.equal(await loadShared(s, { ...d, openSheet: (n) => { log.push(`sheet ${n}`); } }), true);
   assert.equal(log.at(-1) === 'sheet show' || log.indexOf('sheet show') > log.findIndex((l) => l.startsWith('view')), true, `sheet after the view: ${log}`);

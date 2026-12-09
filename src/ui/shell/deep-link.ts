@@ -39,6 +39,13 @@ export function cleanTalk(t: unknown): DeepLink['script'] | null {
 /** The talk the address's `#s=` code carries (the one link: patient, settings and, from a talk, its slide), or null. Light on purpose: the boot and the talk's history read it. */
 export function talkInHash(hash: string): DeepLink['script'] | null {
   const m = String(hash || '').match(/#s=([\w-]+)/);
-  const raw = m ? (parseShare(m[1]!) as { talk?: unknown } | null) : null;
-  return raw ? cleanTalk(raw.talk) : null;
+  return m ? talkOfCode(parseShare(m[1]!)) : null;
+}
+
+/** The talk in a decoded share code: the short link's `t` ([id, slide, slide id?], slide from 1) or the long link's `talk` object. */
+export function talkOfCode(raw: unknown): DeepLink['script'] | null {
+  const o = raw as { talk?: unknown; t?: unknown } | null;
+  if (!o || typeof o !== 'object') return null;
+  if (Array.isArray(o.t)) return cleanTalk({ id: o.t[0], slide: o.t[1], slideId: o.t[2] });
+  return cleanTalk(o.talk);
 }

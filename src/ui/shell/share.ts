@@ -6,10 +6,13 @@
 // so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
 // Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
 import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
-import { deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
+import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { cleanExtras, type Cam } from '../debug/packet/state.ts';
-import { cleanTalk } from './deep-link.ts';
+import { talkOfCode } from './deep-link.ts';
+import { DEFAULT_LENS } from '../../scene/lenses/model.ts';
+import { BLOOD_DEFAULT } from '../../scene/blood/options.ts';
+import { FIGURE_DEFAULTS } from './store.ts';
 import type { Sel } from '../action/selection.ts';
 import type { ViewId } from './views.ts';
 
@@ -116,9 +119,105 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
   return p;
 }
 
-/** The address of the scenario now: the page's own path and `#s=`, the one form in a talk or out of it. `base` is the page's address without query or hash. */
+// ── the short form (9 Dec, Mohammad: "much shorter links if possible") ──
+// A link names the patient's preset and only what differs from it: the settings that are not the preset's own, the figure choices that are not the app's own defaults. The reader lays them on the
+// same preset's settings and the app's defaults, so the scenario that opens is the whole one, as the long form made it (a link made by the app replaces the patient's settings). The writer reads
+// its own link back and keeps the long form for any state the short one does not give back exactly (a patient made on one device, a key the diff cannot express),
+// so a short link is never a different patient.
+// `{ v: 2, p: preset, d: { 'tips.on': true }, w: 'circuit', s: pick, t: [talk, slide, slide id], f: figure, x: view, camera, tool }`; a link of the long form (v 1) opens as before.
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
+/** The settings a preset opens with (null for a preset only this device has: a patient made from readings). */
+function presetBase(id: string): Record<string, unknown> | null {
+  const pr = (PRESETS as { id: string; group?: string; apply: (p: unknown) => unknown }[]).find((p) => p.id === id && p.group !== 'Yours');
+  return pr ? (pr.apply(defaultParams()) as Record<string, unknown>) : null;
+}
+/** The figure as the app starts it: the lens, the lobule's unit, the label level and every switch. A link names only what differs; held to the owners by tests/share-short.test.ts. */
+export const FIGURE_BASE: { lens: string; unit: string; labels: string; figure: Record<string, boolean> } = {
+  lens: DEFAULT_LENS, unit: FIGURE_DEFAULTS.unit, labels: FIGURE_DEFAULTS.labelLevel,
+  figure: {
+    ...BLOOD_DEFAULT, zones: FIGURE_DEFAULTS.zones, lymph: FIGURE_DEFAULTS.lymph, bile: FIGURE_DEFAULTS.bile,
+    trichrome: FIGURE_DEFAULTS.trichrome, reticulin: FIGURE_DEFAULTS.reticulin, hne: FIGURE_DEFAULTS.hne,
+  },
+};
+const canon = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+
+/** What differs between two settings trees, as `{ 'path.to.setting': value }`. Where a setting was taken away (a stenosis undone) the whole group is named, so it comes back without it. */
+export function paramsDiff(base: unknown, now: unknown, path = '', out: Record<string, unknown> = {}): Record<string, unknown> {
+  if (!isObj(base) || !isObj(now)) return out;
+  for (const k of Object.keys(now)) {
+    const p = path ? `${path}.${k}` : k, a = base[k], b = now[k];
+    if (isObj(a) && isObj(b)) {
+      if (Object.keys(a).some((x) => !Object.hasOwn(b, x))) out[p] = b; else paramsDiff(a, b, p, out);
+    } else if (canon(a) !== canon(b)) out[p] = b;
+  }
+  return out;
+}
+/** The settings a diff makes on a base (a copy): each named setting set whole. Read from an address anyone can edit: no prototype keys, bounded depth and count. */
+export function applyDiff(base: unknown, diff: unknown): Record<string, unknown> {
+  const out = structuredClone(base) as Record<string, unknown>;
+  if (!isObj(diff)) return out;
+  let n = 0;
+  for (const [path, value] of Object.entries(diff)) {
+    const keys = path.split('.');
+    if (++n > 400 || keys.length > 8 || keys.some((k) => !k || UNSAFE.has(k))) continue;
+    let o = out;
+    for (const k of keys.slice(0, -1)) { if (!isObj(o[k]) || !Object.hasOwn(o, k)) o[k] = {}; o = o[k] as Record<string, unknown>; }
+    o[keys[keys.length - 1]!] = structuredClone(value);
+  }
+  return out;
+}
+
+/** The short code's payload, or null when the short form cannot give this state back exactly. */
+export function shortPayload(now: ShareNow): Record<string, unknown> | null {
+  const base = presetBase(now.preset);
+  if (!base || !isObj(now.params)) return null;
+  const d = paramsDiff(base, now.params);
+  if (canon(applyDiff(base, d)) !== canon(JSON.parse(JSON.stringify(now.params)))) return null;
+  const p: Record<string, unknown> = { v: 2, p: now.preset };
+  if (Object.keys(d).length) p.d = d;
+  if (now.view === 'circuit') p.w = 'circuit';
+  if (now.deck) {
+    p.t = [now.deck.id, Math.max(1, Math.round(now.deck.slide)), ...(now.deck.slideId ? [now.deck.slideId] : [])];
+    return p;
+  }
+  if (now.sel) p.s = now.sel;
+  if (now.fig) {
+    const f: Record<string, unknown> = {}, fg: Record<string, boolean> = {};
+    for (const k of ['lens', 'unit', 'labels'] as const) if (now.fig[k] !== undefined && now.fig[k] !== FIGURE_BASE[k]) f[k] = now.fig[k];
+    for (const [k, on] of Object.entries(now.fig.figure ?? {})) if (on !== FIGURE_BASE.figure[k]) fg[k] = on;
+    if (Object.keys(fg).length) f.figure = fg;
+    p.f = f;   // (present, even when empty: the figure is the app's own, so a reader's own lens or unit never fills in)
+  }
+  const vp = now.cam ? now.vp : undefined;
+  const x = cleanExtras({ view: now.view === 'lobule' || now.view === 'sinusoid' ? now.view : undefined, cam: now.cam ?? undefined, vw: vp?.w, vh: vp?.h, sheet: now.fig?.sheet });
+  if (Object.keys(x).length) p.x = x;
+  return p;
+}
+/** A short code's payload as the long form reads (v 1), so one reader opens both. A preset this build does not have opens as the long form's missing patient does. */
+function expandShort(raw: Record<string, unknown>): Record<string, unknown> {
+  const id = typeof raw.p === 'string' ? raw.p : '';
+  const out: Record<string, unknown> = { v: 1, preset: id, params: applyDiff(presetBase(id) ?? defaultParams(), raw.d), view: raw.w === 'circuit' ? 'circuit' : 'anatomic' };
+  if (raw.s) out.sel = raw.s;
+  const x: Record<string, unknown> = isObj(raw.x) ? { ...raw.x } : {};
+  if (isObj(raw.f)) {
+    const f = raw.f, fg = isObj(f.figure) ? f.figure : {};
+    x.lens = typeof f.lens === 'string' ? f.lens : FIGURE_BASE.lens;
+    x.unit = typeof f.unit === 'string' ? f.unit : FIGURE_BASE.unit;
+    x.labels = typeof f.labels === 'string' ? f.labels : FIGURE_BASE.labels;
+    x.figure = { ...FIGURE_BASE.figure, ...fg };
+  }
+  if (Object.keys(x).length) out.x = x;
+  const talk = talkOfCode(raw);
+  if (talk) out.talk = { id: talk.id, slide: talk.slide + 1, slideId: talk.slideId };
+  return out;
+}
+
+/** The address of the scenario now: the page's own path and `#s=`, the one form in a talk or out of it,
+ *  the short code unless the long one is the one that gives the state back. `base` is the page's address without query or hash. */
 export function shareUrl(now: ShareNow, base: string): string {
-  return `${base}#s=${encodeCode(sharePayload(now))}`;
+  const short = shortPayload(now);
+  return `${base}#s=${encodeCode(short ?? sharePayload(now))}`;
 }
 
 /** Does this address carry a share link at all (readable or not)? */
@@ -128,7 +227,8 @@ export const hasShare = (hash: string): boolean => /#s=/.test(hash);
 export function readShare(hash: string, presetIds: readonly string[]): Shared | null {
   const m = String(hash || '').match(/#s=([\w-]+)/);
   if (!m) return null;
-  const raw = parseShare(m[1]) as Record<string, unknown> | null;
+  let raw = parseShare(m[1]) as Record<string, unknown> | null;
+  if (raw && raw.v === 2) raw = expandShort(raw);
   const s = (cleanShare as (s: unknown, ids: string[] | null) => unknown)(raw, [...presetIds]) as (Omit<Shared, 'view' | 'sel' | 'cam'> & { view?: string; sel?: unknown }) | null;
   if (!s || !raw) return null;
   const out: Shared = { preset: s.preset };
@@ -141,7 +241,7 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   else if (s.view === 'anatomic') out.view = 'anatomic';
   const sel = knownSel(s.sel);
   if (sel) out.sel = sel;
-  const talk = cleanTalk(raw.talk);
+  const talk = talkOfCode(raw);
   if (talk) out.talk = talk;
   if (x.cam) { out.cam = x.cam; if (x.vw && x.vh) out.camFrom = { w: x.vw, h: x.vh }; }
   const fig: FigureExtras = {};
