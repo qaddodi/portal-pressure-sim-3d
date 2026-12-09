@@ -20,3 +20,8 @@ Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its 
 ## Words on glass (4 Dec 2026, his overnight rule A; C-05)
 - The glass is unchanged (66 percent, 22 px). Only the third ink on a glass box (and the slide pill's face) is deeper in the dark looks: `--glass-ink-3`, the third ink a fifth of the way to the text ink, 4.8 : 1 over the darkest organ under the frost (it was 4.0 in Dark and Navy). The light looks keep their third ink. `src/ui/glass.css`; `tests/colour-roles-everywhere.test.ts`.
 - Rejected: raising the frost to about 74 percent (B), which departs from this sheet.
+
+## A stronger frost over the lobule and the sinusoid (9 Dec 2026, his "do all 5 yes", capture 9369d93e)
+- Over the Lobule and Sinusoid views the frost is 78 percent (everywhere else 66, unchanged): their strands are tall bright bars that stood as vertical stripes behind a card's words (history stops, the lobule slides).
+- One rule: the shell writes `data-fig-view` on the root (src/ui/shell/frost-by-view.ts); `src/ui/glass.css` registers `--pz-frost` and sets it for those two views, eased over --d-surface with the view's change. Blur stays 22 px.
+- This is the one place the frost departs from the 66 percent above; the 74 percent everywhere (B) stays rejected. Test: tests/frost-by-view.test.ts.

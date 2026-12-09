@@ -30,6 +30,7 @@ import { viewRoom, layoutVars, layoutClass, sheetFoot, topBarH, stainSlot } from
 import { M } from './metrics.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { showView, watchLanding } from './view-actions.ts';
+import { watchFrost } from './frost-by-view.ts';
 import { useBlood } from '../../scene/blood/options.ts';
 import { useLabels } from '../../scene/labels/store.ts';
 import { useTestsRoom } from '../tests/room.ts';
@@ -176,7 +177,7 @@ export function Shell() {
   useEffect(() => syncTransport(), []);
   // (a talk's Back in the browser's history, a Safari tab's edge swipe: one slide back, never out of the app; talk.ts wireTalkHistory)
   useEffect(() => wireTalkHistory(), []);
-  useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory(), watchLanding()]; return () => offs.forEach((o) => o()); }, []);
+  useEffect(() => { const offs = [startTimeline(), startCompare(), startHistory(), watchLanding(), watchFrost()]; return () => offs.forEach((o) => o()); }, []);
   useEffect(() => startActions(), []);
   useEffect(() => {
     const f = useShell.getState().figure;
