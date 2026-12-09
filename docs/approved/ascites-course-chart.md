@@ -10,3 +10,7 @@ Traits:
 - Only the ascites reading is graded. Every other course reading keeps its rating colours.
 
 Rejected: A (Ruler, no tint) and C (End reading, values at the line ends): not chosen. The red wash itself was a defect (a null "deep" state read as present, so every band took the Large red), fixed 4f494c14 for all course charts.
+
+## The slide's own chart has no bands (9 Dec 2026)
+
+The Ascites after LVP slide on the summary card is told `zones: false` (the grades are not volumes), so it draws no grade bands and no grade words. Its plot is the panel and nothing else. It was painted one green wash: with no cut-offs the layout still returned one band from 0 to the top of the scale rated "ok", and `courseFrame` painted it. Fixed in `course-frame.ts` for every course; pinned by `tests/course-zone-bands.test.ts` (every reading, four widths, every course in the decks). The series colours (grey refill, pink diuretics, blue diuretics with TIPS), gridlines and words are unchanged. Pictures: `ascites-lvp-no-bands-before-after-mac.png` and `-iphone-392.png` (before left, after right; rendered in node from the app's own frame code, not a browser).

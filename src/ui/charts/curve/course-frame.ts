@@ -67,7 +67,9 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
   shapes.push({ k: 'clip', x: 0, y: py, w: wc, h: ph, r: pr });
   const ink = c.pal.tok('text'), tint = [0, 0.045, 0.09];
   let grade = -1;
-  for (const z of G.zones) {
+  // A course told `zones: false` has no cut-offs, so the layout's one band from 0 to the top of the scale carries no rating: painting it took the "ok" green over the whole plot
+  // (Ascites after LVP, 9 Dec 2026). No cut-offs, no bands: the plot is the panel.
+  for (const z of co.zones === false ? [] : G.zones) {
     if (z.name) grade++;
     const fill = graded ? ([ink[0], ink[1], ink[2], z.name ? tint[Math.min(grade, 2)]! : 0] as const) : lk('co.z', { rate: z.rate, deep: z.deep ? '1' : undefined }).fill;
     shapes.push({ k: 'rect', x: 0, y: Y(z.to), w: wc, h: Y(z.from) - Y(z.to), fill });

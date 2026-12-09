@@ -5,6 +5,8 @@ import { COURSE_TOOL, courseSeriesSpecimen } from '../src/ui/charts/curve/specim
 import { cutsOf } from '../src/ui/charts/curve/curve-pure.generated.js';
 import { TILE } from '../src/ui/deck/from2d/table-marks.js';
 import { ctxOf } from './charts-helpers.ts';
+import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
+import { DECK } from '../src/decks/hp/data/landmark-trials.copied.ts';
 import type { RectShape, TextShape } from '../src/ui/charts/scene.ts';
 
 // 3 Dec 2026: the ascites-after-LVP chart was one red wash. The course frame passed `deep: null` for every band, and the look table's
@@ -40,6 +42,44 @@ test('ascites course chart: neutral deepening bands, grades named in the margin,
     for (const n of ['Small', 'Moderate', 'Large']) {
       const t = frame.shapes.find((s) => s.k === 'text' && s.s === n) as TextShape;
       assert.ok(t && t.anchor !== 'end' && t.x >= 8 && t.x < (G.L + 0), `${n} not in the margin at ${w}`);
+    }
+  }
+});
+
+// 9 Dec 2026: Ascites after LVP (a course told `zones: false`) had its whole plot washed green. With no cut-offs the layout still hands over one band from 0 to the top of the
+// scale, rated "ok", and the frame painted it. No cut-offs means no bands, for every reading, every width and every course in every deck: the plot is the panel and nothing else.
+type CourseTool = Record<string, unknown>;
+function courseTools(node: unknown, out: CourseTool[] = []): CourseTool[] {
+  if (Array.isArray(node)) for (const v of node) courseTools(v, out);
+  else if (node && typeof node === 'object') {
+    const o = node as Record<string, unknown>;
+    if (o.kind === 'course') out.push(o);
+    for (const v of Object.values(o)) courseTools(v, out);
+  }
+  return out;
+}
+const bandsOf = (tool: CourseTool, w: number, device: 'desktop' | 'phone-portrait') => {
+  const { frame, G } = courseFrame({ tool, ser: courseSeriesSpecimen(tool) }, ctxOf('dark', w, device));
+  return { rects: frame.shapes.filter((s) => s.k === 'rect') as RectShape[], zones: G.zones.length as number };
+};
+
+test('a course with zones: false paints no band, whatever the reading or the width', () => {
+  for (const reading of Object.keys(TILE)) {
+    for (const [w, device] of [[392, 'phone-portrait'], [440, 'phone-portrait'], [515, 'desktop'], [900, 'desktop']] as const) {
+      const { rects } = bandsOf({ ...COURSE_TOOL, reading, zones: false }, w, device);
+      assert.equal(rects.length, 1, `${reading} @${w}: ${rects.length - 1} band(s) painted on a course with no zones`);
+    }
+  }
+});
+
+test('every course in every deck: a band is painted for each zone the course has, and none when it has zones: false', () => {
+  const tools = [...courseTools(ASCITES), ...courseTools(DECK)];
+  assert.ok(tools.length >= 2, 'no course found in the decks');
+  assert.ok(tools.some((t) => t.zones === false), 'the Ascites after LVP course is gone from the ascites deck');
+  for (const tool of tools) {
+    for (const [w, device] of [[440, 'phone-portrait'], [515, 'desktop']] as const) {
+      const { rects, zones } = bandsOf(tool, w, device);
+      assert.equal(rects.length - 1, tool.zones === false ? 0 : zones, `${String(tool.reading)} @${w}`);
     }
   }
 });
