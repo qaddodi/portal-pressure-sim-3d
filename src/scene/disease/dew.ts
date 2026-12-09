@@ -137,24 +137,28 @@ vec2 trailLife(float u) {
  *  inside the organs' pass, before the picture under them is finished, and the bend moves that picture by at most 1 of 255 levels over the liver (11 where a drop crosses
  *  the liver's edge line); docs/approved/lymph-dew.md. */
 export const DROP = { tint: 0.36, shade: 0.32, gather: 0.45, gatherWhite: 0.5, ink: 0.56 } as const;
+/** How soft a drop's edges grow as it fades (Mohammad 8 Dec 2026, 10:42 PM ET: "can we make it so that instead of the drops fading they also blur while they fade?"), in its
+ *  radii when it has faded to nothing: a drop is as blurred as it is faded (DROP_BLUR x (1 - its own opacity)). Every edge softens INSIDE the drop's outline (his word: a
+ *  blur is a soft falloff inside the shape), so nothing spreads past it. */
+export const DROP_BLUR = 0.45;
 /** The drop's picture. `p`: the fragment's place in the drop, in its radii, x right and y UP; `w`: the ink line's width in radii; `px`: one screen pixel in radii (fwidth).
  *  Premultiplied, so that over what lies under it (blended ONE, ONE_MINUS_SRC_ALPHA) it is the mock's: under * (1 - tint) + straw * tint, then the crescent, the gathered
  *  light, the highlight and the ink line laid over that in turn, the whole at the coverage `a`. The ink line stands half outside the edge, as the bead's did; nothing is
- *  thinner than a pixel; every edge is a pixel's ramp. */
+ *  thinner than a pixel; every edge is a pixel's ramp, widened by `soft` (radii) as the drop fades (DROP_BLUR): the outline's ramp grows inward only. */
 export const DEW_DROP_GLSL = /* glsl */ `
-vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink) {
-  float d = length(p), wi = max(w, px), h = 0.5 * px;
-  float a = 1.0 - smoothstep(1.0 + 0.5 * wi - h, 1.0 + 0.5 * wi + h, d);
+vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float soft) {
+  float d = length(p), wi = max(w, px), h = 0.5 * px + soft;
+  float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 2.0 * soft, 1.0 + 0.5 * wi + 0.5 * px, d);
   // (what is under it keeps 'keep' of itself; 'c' is what the drop adds, laid as the mock lays its layers)
   float keep = ${glslNum(1 - DROP.tint)};
   vec3 c = straw * ${glslNum(DROP.tint)};
   float sm = smoothstep(0.86 - h, 0.86 + h, length(p - vec2(0.16, -0.16))) * ${glslNum(DROP.shade)};
   c = mix(c, ink, sm); keep *= 1.0 - sm;
-  float gh = 3.0 * h, gm = (1.0 - smoothstep(1.0 - gh, 1.0 + gh, length((p - vec2(0.3, -0.38)) / vec2(0.36, 0.26)))) * ${glslNum(DROP.gather)};
+  float gh = 1.5 * px + soft / 0.31, gm = (1.0 - smoothstep(1.0 - gh, 1.0 + gh, length((p - vec2(0.3, -0.38)) / vec2(0.36, 0.26)))) * ${glslNum(DROP.gather)};
   c = mix(c, gather, gm); keep *= 1.0 - gm;
   vec2 q = p - vec2(-0.36, 0.42);
   vec2 e = vec2(0.7880108 * q.x + 0.6156615 * q.y, -0.6156615 * q.x + 0.7880108 * q.y) / vec2(0.26, 0.16);
-  float hp = 0.5 * px / 0.16, hm = 1.0 - smoothstep(1.0 - hp, 1.0 + hp, length(e)), im = smoothstep(1.0 - 0.5 * wi - h, 1.0 - 0.5 * wi + h, d);
+  float hp = (0.5 * px + soft) / 0.16, hm = 1.0 - smoothstep(1.0 - hp, 1.0 + hp, length(e)), im = smoothstep(1.0 - 0.5 * wi - h, 1.0 - 0.5 * wi + h, d);
   c = mix(c, vec3(1.0), hm); keep *= 1.0 - hm;
   c = mix(c, ink, im); keep *= 1.0 - im;
   return vec4(c * a, a * (1.0 - keep));
@@ -162,16 +166,16 @@ vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink) {
 `;
 const smooth = (a: number, b: number, x: number): number => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** DEW_DROP_GLSL in TypeScript, for the node pictures and the tests: [r, g, b, a], premultiplied (over `under`: rgb + under * (1 - a)). */
-export function dewDrop(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'straw' | 'gather' | 'ink'>): [number, number, number, number] {
-  const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px;
+export function dewDrop(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'straw' | 'gather' | 'ink'>, soft = 0): [number, number, number, number] {
+  const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px + soft;
   const mix = (x: RGB, y: RGB, k: number): RGB => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k];
-  const a = 1 - smooth(1 + 0.5 * wi - h, 1 + 0.5 * wi + h, d);
+  const a = 1 - smooth(1 + 0.5 * wi - 0.5 * px - 2 * soft, 1 + 0.5 * wi + 0.5 * px, d);
   let keep = 1 - DROP.tint, c: RGB = [col.straw[0] * DROP.tint, col.straw[1] * DROP.tint, col.straw[2] * DROP.tint];
   const sm = smooth(0.86 - h, 0.86 + h, Math.hypot(p[0] - 0.16, p[1] + 0.16)) * DROP.shade;
   c = mix(c, col.ink, sm); keep *= 1 - sm;
-  const gh = 3 * h, gm = (1 - smooth(1 - gh, 1 + gh, Math.hypot((p[0] - 0.3) / 0.36, (p[1] + 0.38) / 0.26))) * DROP.gather;
+  const gh = 1.5 * px + soft / 0.31, gm = (1 - smooth(1 - gh, 1 + gh, Math.hypot((p[0] - 0.3) / 0.36, (p[1] + 0.38) / 0.26))) * DROP.gather;
   c = mix(c, col.gather, gm); keep *= 1 - gm;
-  const qx = p[0] + 0.36, qy = p[1] - 0.42, ex = (0.7880108 * qx + 0.6156615 * qy) / 0.26, ey = (-0.6156615 * qx + 0.7880108 * qy) / 0.16, hp = 0.5 * px / 0.16;
+  const qx = p[0] + 0.36, qy = p[1] - 0.42, ex = (0.7880108 * qx + 0.6156615 * qy) / 0.26, ey = (-0.6156615 * qx + 0.7880108 * qy) / 0.16, hp = (0.5 * px + soft) / 0.16;
   const hm = 1 - smooth(1 - hp, 1 + hp, Math.hypot(ex, ey)), im = smooth(1 - 0.5 * wi - h, 1 - 0.5 * wi + h, d);
   c = mix(c, [1, 1, 1], hm); keep *= 1 - hm;
   c = mix(c, col.ink, im); keep *= 1 - im;
@@ -181,12 +185,13 @@ export function dewDrop(p: readonly [number, number], w: number, px: number, col
 export const dewInk = (rPx: number): number => Math.min(0.8, Math.max(0.4, rPx * 0.2)) / rPx;
 
 /** The dew's colours in a look: the drop's straw (the look's own ascites, tokens --ascites), the light it gathers (the straw half way to white), its ink (the straw at
- *  DROP.ink); and the trail, the liver's edge glow and the lobule's wash (theme-tokens.js --dew-*, one set for every look, as approved). */
+ *  DROP.ink); the trail the drop's own straw (Mohammad 8 Dec 2026, 10:42 PM ET: "the trails should be similar color as the drops": at its middle, whole, it tints what is
+ *  under it TRAIL.a of the way, as the drop's plain middle does DROP.tint); the liver's edge glow and the lobule's wash (theme-tokens.js --dew-*, one set for every look). */
 export interface DewColours { straw: RGB; gather: RGB; ink: RGB; trail: RGB; glow: RGB; wash: RGB }
 export function dewColours(look: LookId): DewColours {
   const L = lookColours(look), s = L.rgb01('--ascites'), g = DROP.gatherWhite;
   return { straw: s, gather: [s[0] + (1 - s[0]) * g, s[1] + (1 - s[1]) * g, s[2] + (1 - s[2]) * g], ink: [s[0] * DROP.ink, s[1] * DROP.ink, s[2] * DROP.ink],
-    trail: L.rgb01('--dew-trail'), glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash') };
+    trail: s, glow: L.rgb01('--dew-glow'), wash: L.rgb01('--dew-wash') };
 }
 /** The drop's colour uniforms (written only by `setDewDrop`, from a look). */
 export function dewDropUniforms(): { uStraw: { value: Color }; uGather: { value: Color }; uDropInk: { value: Color } } {

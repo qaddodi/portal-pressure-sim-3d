@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Color, Matrix4, ShaderMaterial } from 'three';
+import { type BufferGeometry, Color, Matrix4, type Mesh, ShaderMaterial } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -29,7 +29,7 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_DROP_GLSL, DROP, DEW_K, DEW_PEAK, DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
+import { DEW_DROP_GLSL, DROP, DROP_BLUR, DEW_K, DEW_PEAK, DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -196,7 +196,7 @@ test('every drop of the lobule and the liver is the one clear drop with a hint o
   for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!]) {
     const vs = shaderText(prog.vs), fs = shaderText(prog.fs);
     assert.ok(!vs.includes('aK') && !vs.includes('uBodies') && !fs.includes('vBody'), `${prog.name}: a tone per drop`);
-    assert.ok(fs.includes('dewDrop(vQ, vW, px, uStraw, uGather, uDropInk)'), `${prog.name} draws the one drop`);
+    assert.ok(fs.includes('dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft)'), `${prog.name} draws the one drop`);
   }
 });
 
@@ -405,15 +405,53 @@ test('the drop is the picked mock\'s, laid over what lies under it: the straw ti
   assert.ok(g.indexOf('* 0.3200') < g.indexOf('* 0.4500') && g.indexOf('* 0.4500') < g.indexOf('vec3(1.0), hm') && g.indexOf('vec3(1.0), hm') < g.indexOf('c = mix(c, ink, im)'));
 });
 
-test('the trail, the glow and the wash keep their tokens, the approved mock\'s', () => {
+test('the trail, the glow and the wash: the trail is the drops\' own straw ("the trails should be similar color as the drops"), the glow and the wash keep the approved mock\'s tokens', () => {
   const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
-  for (const look of ['light', 'dark'] as const) {
+  for (const look of LOOK_IDS) {
     const c = dewColours(look);
-    assert.deepEqual([hex(c.trail), hex(c.glow), hex(c.wash)], ['#C9DFBC', '#DDEFC8', '#96BA8C'], look);
-    assert.deepEqual(c.trail, lookColours(look).rgb01('--dew-trail'));
+    assert.deepEqual(c.trail, c.straw, `${look}: the trail is the drops' straw`);
+    assert.deepEqual([hex(c.glow), hex(c.wash)], ['#DDEFC8', '#96BA8C'], look);
   }
+  // (whole, at its middle, the trail tints what is under it about as much as the drop's plain middle does)
+  assert.ok(Math.abs(TRAIL.a - DROP.tint) <= 0.02);
+  // (both trails' programs read it: the liver's and the lobule's)
+  const w = new LiverWeep(); w.bind(geo); w.applyLook('dark');
+  const lt = (w.group.children.find((m) => m.name === 'liver-weep/trail') as Mesh).material, liv = lt instanceof ShaderMaterial ? (lt.uniforms.uTrail!.value as Color).toArray() : [];
+  const ld = new LobuleDew(buildLobule(), 1, 0, 0, { value: 1 }, { value: [] }, lobClipUniforms()); ld.applyLook('dark');
+  const bt = ld.trails.material, lob = bt instanceof ShaderMaterial ? (bt.uniforms.uTrail!.value as Color).toArray() : [];
+  for (const got of [liv, lob]) assert.deepEqual(got.map((v) => +v.toFixed(6)), dewColours('dark').straw.map((v) => +v.toFixed(6)));
   assert.equal(DEW_PEAK, 0.8);
   assert.equal(DEW_K, 0.8);
+});
+
+test('a drop blurs as it fades ("instead of the drops fading they also blur while they fade?"): its edges, ink line and highlight soften inside its own outline, never past it', () => {
+  const c = dewColours('dark'), w = 0.2, px = 0.02;
+  assert.equal(DROP_BLUR, 0.45);
+  // (whole, it is the picked mock's crisp drop; nothing is drawn past its outline however soft)
+  assert.deepEqual(dewDrop([0.5, -0.6], w, px, c, 0), dewDrop([0.5, -0.6], w, px, c));
+  for (const soft of [0, 0.1, 0.25, DROP_BLUR]) for (const d of [1 + 0.5 * w + 0.5 * px + 1e-6, 1.15, 1.3]) {
+    for (const t of [0, 1, 2, 3, 4, 5]) assert.equal(dewDrop([d * Math.cos(t), d * Math.sin(t)], w, px, c, soft)[3], 0, `nothing past the outline at soft ${soft}`);
+  }
+  // (softer as it fades: inside its outline the edge ramps over more of it, and the highlight is no longer whole)
+  const edge = (soft: number) => dewDrop([0, -(1 + 0.5 * w - 0.5 * px - 0.06)], w, px, c, soft)[3];
+  assert.equal(edge(0), 1); assert.ok(edge(0.25) < 1 && edge(DROP_BLUR) < edge(0.25), `${edge(0.25)}, ${edge(DROP_BLUR)}`);
+  const hi = (soft: number) => dewDrop([-0.36, 0.42], w, px, c, soft);
+  assert.ok(hi(DROP_BLUR)[0] / hi(DROP_BLUR)[3] < hi(0)[0] / hi(0)[3], 'the highlight smears as it fades');
+  // (the twins: as soft as faded, by its own turn; whole at its place it is crisp; under Reduce Motion a fine drop holds whole and crisp)
+  const P = geo.getAttribute('position').array, liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
+  const drip = liv.find((b) => b.run === 0)!, runner = liv.find((b) => b.run > 0)!;
+  const at = (b: typeof drip, u: number, still = 0) => beadNow(b, [0, 0], u - b.phase, 1, still);
+  assert.equal(at(drip, 0.4).soft, 0);
+  assert.ok(Math.abs(at(drip, 0.85).soft - DROP_BLUR * (1 - dripLife(0.85)[3])) < 1e-12 && at(drip, 0.85).soft > 0.2);
+  assert.equal(at(drip, 0.85, 1).soft, 0);
+  assert.ok(at(runner, 0.52).soft > 0 && at(runner, 0.2).soft === 0);
+  const lb = lobuleDew(buildLobule())[0]!, lat = (u: number) => lobuleBeadNow(lb, u - lb.phase, 1, 0);
+  assert.equal(lat(0.4).soft, 0); assert.ok(lat(0.8).soft > 0.2);
+  // (the programs do the same: each works out its drop's softness from its own fade and hands it to the one drop)
+  const lv = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), bv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!.vs);
+  assert.ok(lv.includes('vSoft = 0.4500 * (1.0 - a);') && bv.includes('vSoft = 0.4500 * (1.0 - life.y);'));
+  const g = shaderText(DEW_DROP_GLSL);
+  assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 2.0 * soft, 1.0 + 0.5 * wi + 0.5 * px, d);'), 'the outline ramps inward only');
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s glow between its fill and its line, its dew after the gut and before the pool', () => {

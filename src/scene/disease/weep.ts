@@ -21,7 +21,7 @@ import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
-import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
+import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
   dewSize, dewDropUniforms, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
 
 type P2 = [number, number];
@@ -211,8 +211,8 @@ export function trailNow(b: LiverBead, turn: number, amount: number, still: numb
   return { len: l[2], L: DRIP_R * b.r, a: TRAIL.a * l[3] * vis * (1 - still) };
 }
 /** The dew's vertex program in TypeScript: a bead's or a runner's centre (from its `anchor`, the drop's centre at rest), its half-size (the liver's units, x and y) and its opacity, at
- *  the cycle's `turn`, the overflow's `amount` and the Reduce Motion share `still`. */
-export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, still: number): { c: P2; size: P2; a: number } {
+ *  the cycle's `turn`, the overflow's `amount` and the Reduce Motion share `still`; and how soft its edges are (radii: DROP_BLUR as it fades, dew.ts). */
+export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, still: number): { c: P2; size: P2; a: number; soft: number } {
   const sm = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const vis = sm(b.th, b.th + 0.2, amount), u = (((turn + b.phase) % 1) + 1) % 1;
   let sx: number, sy: number, down = 0, a: number;
@@ -220,7 +220,7 @@ export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, 
   else { const l = dripLife(u); sx = l[0] + (1 - l[0]) * still; sy = l[1] + (1 - l[1]) * still; down = l[2] * (1 - still); a = l[3] + (1 - l[3]) * still; }
   sx *= Math.max(vis, 0.001); sy *= Math.max(vis, 0.001);
   const cy = anchor[1] + (b.run > 0 ? b.r * (1 - sy) - down * b.run : -down * DRIP_R * b.r);
-  return { c: [anchor[0], cy], size: [1.35 * b.r * sx, 1.35 * b.r * sy], a: a * vis };
+  return { c: [anchor[0], cy], size: [1.35 * b.r * sx, 1.35 * b.r * sy], a: a * vis, soft: DROP_BLUR * (1 - a) };
 }
 
 /** The flags of all three of its materials (the stand-ins in materials/prototypes.ts wear them, so their programs compile under the splash: the liver binds after it). */
@@ -240,6 +240,7 @@ attribute vec2 aR;
 varying vec2 vQ;
 varying float vA;
 varying float vW;
+varying float vSoft;
 ${DEW_LIFE_GLSL}
 void main() {
   float vis = smoothstep(aB.w, aB.w + 0.2, uAmt), u = fract(uT + aB.z);
@@ -254,6 +255,8 @@ void main() {
     size = dl.xy; down = dl.z; a = dl.w;
   }
   size *= max(vis, 0.001);
+  // (as blurred as it has faded: DROP_BLUR radii when gone)
+  vSoft = ${glslNum(DROP_BLUR)} * (1.0 - a);
   vA = a * vis * uOn;
   vW = aB.y;
   vQ = aQ * 1.35;
@@ -267,13 +270,14 @@ uniform float uPeak;
 varying vec2 vQ;
 varying float vA;
 varying float vW;
+varying float vSoft;
 ${DEW_DROP_UNIFORMS_GLSL}
 ${FADE_GLSL}
 ${DEW_DROP_GLSL}
 void main() {
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
   if (vA < 0.002 || fadedOut()) discard;
-  vec4 b = dewDrop(vQ, vW, px, uStraw, uGather, uDropInk);
+  vec4 b = dewDrop(vQ, vW, px, uStraw, uGather, uDropInk, vSoft);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;

@@ -124,6 +124,19 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 - Not picked: "2 Strong (2.5x, 50% straw)", "Keep today's green drops". Dropped before he saw it: a Light strength (1.3x, 22%), which at lobule
   size read as the rejected v2 bubbles.
 
+## His words, 8 Dec 2026, 10:42 PM ET (trails in the drops' colour, blur as they fade)
+- "the trails should be similar color as the drops"
+- "can we make it so that instead of the drops fading they also blur while they fade?"
+- Built: every trail (the liver's runners, its fine drops seeping down, the lobule's tract drops) is the drops' straw, the look's own ascites
+  colour, at the trail's own strength (TRAIL.a 0.34, about the drop's 36% tint). Its shape, softness and length are unchanged. The dew-trail
+  token is gone; dewColours(look).trail is the straw.
+- Built: as a drop fades it also blurs (disease/dew.ts DROP_BLUR 0.45 of its radius at full fade, soft = 0.45 x how far it has faded). The
+  outline, the shade crescent, the gathered light and the highlight all soften together. The blur runs inward from the outline only, so
+  nothing reaches past the drop's edge (his word for blur: a soft falloff inside the shape). Liver dew, its drips, the runners and the lobule
+  seep all do it; a drop at full strength is unchanged.
+- Proof: /mnt/project-files/lymph-dew-refract-8dec/trails-and-fade-blur.png (before and after, runner, edge drip at four moments, lobule).
+- Unchanged and not asked: the liver's edge glow (#DDEFC8) and the lobule's wash (#96BA8C) stay green.
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.
