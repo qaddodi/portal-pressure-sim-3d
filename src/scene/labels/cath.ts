@@ -347,6 +347,13 @@ export function placeClean(at: { x: number; y: number }, geom: SumGeom, points: 
   return best ? { x: best.x, y: best.y, plan: best.plan } : { ...at, plan: first };
 }
 
+/** The stack when no place keeps its leaders off its text (a close-up room only about 170 px high, capture 3c89c597, Carvedilol 5; his pick 9 Dec, "numbers with a key"): no leaders are drawn;
+ *  each reading's row begins with its number, and the same number stands beside its point. The free reading is 1 and the wedged 2, whatever the order of the rows. */
+export const NUMBERS = { f: '1', w: '2' } as const;
+export const numberRows = (rows: readonly [Reading, Reading]): [Reading, Reading] => [
+  { ...rows[0], kicker: `${NUMBERS.w} ${rows[0].kicker}` }, { ...rows[1], kicker: `${NUMBERS.f} ${rows[1].kicker}` },
+];
+
 // ── how they come ──
 
 /** A CSS cubic-bezier, solved: the 2D app's own curves (tokens.css --ease-move, --ease-arrive). */

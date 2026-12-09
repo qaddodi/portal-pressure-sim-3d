@@ -5,6 +5,7 @@
 // is invisible). Opacity goes on a tag's children and never on the tag. The words and numbers come from cath-show.ts.
 import type { PillDraw, SumDraw, CathFrame } from './cath-show.ts';
 import { LS } from './type.ts';
+import { NUMBERS } from './cath.ts';
 import { restyle } from './roll.ts';
 import { makeTag, words, fade, place, size, show, opacity, TagLead, type Tag } from './tag-dom.ts';
 import { boxLeader } from './tag-lead.ts';
@@ -38,6 +39,8 @@ export function buildCath(parent: HTMLElement): CathDom {
   const bpath = svgEl('path', brace);
   const sleads = svgEl('svg', sum); sleads.setAttribute('class', 'cl-leads'); sleads.setAttribute('width', '1'); sleads.setAttribute('height', '1');
   const lead = [svgEl('path', sleads), svgEl('path', sleads)] as const, dot = [svgEl('circle', sleads), svgEl('circle', sleads)] as const;
+  const num = [svgEl('text', sleads), svgEl('text', sleads)] as const;
+  num.forEach((n) => n.setAttribute('class', 'lead-num'));
   lead.forEach((l, j) => { l.setAttribute('class', 'lead'); dot[j].setAttribute('class', 'lead-dot'); dot[j].setAttribute('r', String(C.LEAD.dotR)); });
   let sumKey = '', sumOn = false, sumTx = '', braceOp = '', leadsOp = '';
   rows[0].root.dataset.k = 'w'; rows[1].root.dataset.k = 'f'; calc.root.dataset.k = 'h';
@@ -76,13 +79,19 @@ export function buildCath(parent: HTMLElement): CathDom {
         restyle(sleads, () => {
           for (let j = 0; j < 2; j++) {
             lead[j].setAttribute('d', s.leaders.d[j]);
+            // (no leader was clean: the point carries the reading's number, beside its dot; cath.ts numberRows)
+            num[j].textContent = s.numbered ? (j === 0 ? NUMBERS.w : NUMBERS.f) : '';
+            num[j].setAttribute('x', String(px(s.leaders.dots[j][0] + C.LEAD.dotR + 3)));
+            num[j].setAttribute('y', String(px(s.leaders.dots[j][1] - C.LEAD.dotR - 1)));
             dot[j].setAttribute('cx', String(px(s.leaders.dots[j][0]))); dot[j].setAttribute('cy', String(px(s.leaders.dots[j][1])));
           }
         }, Number(leadsOp) || 0);
       }
       // (a leader takes its row's colour: when that changes while they show, they cross over to it)
       if ([0, 1].some((j) => lead[j]!.getAttribute('data-tone') !== s.rows[j]!.tone)) {
-        restyle(sleads, () => { for (let j = 0; j < 2; j++) { lead[j]!.setAttribute('data-tone', s.rows[j]!.tone); dot[j]!.setAttribute('data-tone', s.rows[j]!.tone); } }, Number(leadsOp) || 0);
+        restyle(sleads, () => {
+          for (let j = 0; j < 2; j++) for (const e of [lead[j]!, dot[j]!, num[j]!]) e.setAttribute('data-tone', s.rows[j]!.tone);
+        }, Number(leadsOp) || 0);
       }
       for (let j = 0; j < 2; j++) {
         const c = rows[j], R = g.rows[j], r = s.row[j];

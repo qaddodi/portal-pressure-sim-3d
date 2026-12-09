@@ -125,6 +125,8 @@ body:has(.deck-ui .pz-jump[data-open="true"]) .lb-key-layer .lb-key { opacity: 0
 .cl-leads { position: absolute; left: 0; top: 0; overflow: visible; opacity: 0; }
 .cl-leads .lead { fill: none; stroke-width: var(--cl-lead-w); stroke: var(--cl-text3); stroke-linejoin: round; }
 .cl-leads .lead-dot { stroke: var(--cl-surface); stroke-width: var(--cl-dot-w); fill: var(--cl-text3); }
+.cl-leads .lead-num { font-family: var(--ui, system-ui); font-size: var(--lb-f-unit); font-weight: 600; line-height: 1; fill: var(--cl-text3); stroke: var(--cl-surface); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+.cl-leads [data-tone="free"].lead-num { fill: var(--cl-hv); } .cl-leads [data-tone="wedge"].lead-num { fill: var(--cl-wedge); }
 .cl-leads [data-tone="free"].lead { stroke: var(--cl-hv); } .cl-leads [data-tone="free"].lead-dot { fill: var(--cl-hv); }
 .cl-leads [data-tone="wedge"].lead { stroke: var(--cl-wedge); } .cl-leads [data-tone="wedge"].lead-dot { fill: var(--cl-wedge); }
 .cl-leads [data-tone="pv"].lead { stroke: var(--cl-pv); } .cl-leads [data-tone="pv"].lead-dot { fill: var(--cl-pv); }

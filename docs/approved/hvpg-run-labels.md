@@ -12,3 +12,5 @@ Rejected: the readings riding the catheter out, and staying through the way out 
 The IR pressures (IVC, direct portal) and the TIPS gradient follow the same path: a reading card is wanted only while its catheter stands and will still stand 440 ms ahead, so it has faded before the catheter moves (the way out, and the gradient's pull back from the portal vein to the IVC). The EUS-PPG scope keeps its result on a talk slide (his 25 Nov word).
 
 Code: `src/scene/labels/proc-cards.ts` (`CATHETER_READS`, `catheterMoving`). Test: `tests/catheter-labels-still-only.test.ts`. Pushed, not yet seen.
+
+Update 9 Dec 2026 (his pick on the iPhone self-test 3c89c597, Carvedilol 5 close-up at 440 x 736: the FHVP leader crossed the HVPG card): where no place keeps the result stack's leaders off its text, the stack draws no leaders. Each reading's row begins with its number (1 free, 2 wedged) and the same number stands beside its point's dot ("numbers with a key"). Where a clean place exists nothing changes. Code: cath.ts numberRows, cath-show.ts, cath-dom.ts; test tests/cath-stack-numbered.test.ts.

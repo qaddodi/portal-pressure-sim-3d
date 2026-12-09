@@ -9,7 +9,7 @@ import { LABEL_NAMES } from './names.copied.ts';
 import { LS, type Vp } from './type.ts';
 import { hvpgSev } from '../../ui/cuts.ts';
 import {
-  tagType, tagSize, placePills, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
+  tagType, tagSize, numberRows, placePills, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
   type Band, type Measure, type Pt, type Reading, type Side, type SumGeom, type TagType, type Tone,
 } from './cath.ts';
 
@@ -88,6 +88,8 @@ export interface SumDraw {
   /** The box's corner, canvas px. */ x: number; y: number;
   geom: SumGeom; rows: [Reading, Reading]; calc: Reading;
   leaders: { d: [string, string]; dots: [Pt, Pt] };
+  /** No place kept the leaders off the text: no leader is drawn, the rows and the points carry the numbers 1 and 2 (cath.ts numberRows). */
+  numbered: boolean;
   /** The whole stack's fade (a camera move, a card in the way). */ alpha: number;
   /** Each row: its own opacity (a row that travels is there from the first frame; one that does not rises and fades in), the pixels still to travel, the rise. */
   row: [{ alpha: number; dx: number; dy: number; rise: number }, { alpha: number; dx: number; dy: number; rise: number }];
@@ -103,7 +105,9 @@ export interface CathFrame { pills: PillDraw[]; sum: SumDraw | null }
 // picture moves a little (a tilt, the camera following the tip) the card rides it, drawn at its solved place plus how far its point has moved since (2D stage-cath.js: a reading is pinned
 // to its point in the world and "any move glides there, never jumps"; it is placed again only at rest).
 interface PillTarget { id: PillId; reading: Reading; x: number; y: number; w: number; h: number; above: boolean; box: Box; key: string; spot: string; ax: number; ay: number }
-interface SumTarget { x: number; y: number; geom: SumGeom; rows: [Reading, Reading]; calc: Reading; leaders: SumDraw['leaders']; box: Box; key: string; spot: string; tip: Pt; ahead: Pt }
+interface SumTarget {
+  x: number; y: number; geom: SumGeom; rows: [Reading, Reading]; calc: Reading; leaders: SumDraw['leaders'];
+  numbered: boolean; box: Box; key: string; spot: string; tip: Pt; ahead: Pt }
 interface PillRec { t: PillTarget; p: number; gx: number; gy: number }
 interface SumRec { t: SumTarget; fade: number; u: number; from: [{ x: number; y: number } | null, { x: number; y: number } | null]; gx: number; gy: number;
   /** Each part's own pixels still to glide (the WHVP's row, the FHVP's, the HVPG's card) when the stack was laid out again at another width. */ gm: [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }] }
@@ -191,9 +195,20 @@ export class CathShow {
       const { plan, ...at } = placeClean(at0, geom, [inp.ahead, inp.tip], swap, inp.band, inp.blockers);
       if (plan.swap !== swap) geom = sumLayout(t, [rw, rf], rh, inp.measure, tight, plan.swap);
       this.swapWas = plan.swap;
-      const leaders = { d: plan.d, dots: plan.dots };
+      // (no place keeps every leader off the text: no leaders, the rows and the points numbered instead)
+      const numbered = !plan.clean;
+      let rows: [Reading, Reading] = [rw, rf];
+      if (numbered) {
+        rows = numberRows(rows);
+        geom = sumLayout(t, rows, rh, inp.measure, tight, plan.swap);
+        at.x = Math.max(inp.band.x0 + 12, Math.min(at.x, inp.band.x1 - geom.w - 12));
+      }
+      // (the points in the box's own frame: the box may have moved in for its wider rows)
+      const here = (q: Pt): Pt => [q[0] - at.x, q[1] - at.y];
+      const dots: [Pt, Pt] = numbered ? [here(inp.ahead), here(inp.tip)] : plan.dots;
+      const leaders = { d: (numbered ? ['', ''] : plan.d) as [string, string], dots };
       const box = { x0: at.x, y0: at.y, x1: at.x + geom.w, y1: at.y + geom.h };
-      sum = { x: at.x, y: at.y, geom, rows: [rw, rf], calc: rh, leaders, box, key: `${geom.swap ? 1 : 0}${geom.tight ? 1 : 0}|${geom.w}|${geom.h}|${leaders.d.join('')}`, spot: `${geom.swap ? 1 : 0}${geom.tight ? 1 : 0}`, tip: [inp.tip[0], inp.tip[1]], ahead: [inp.ahead[0], inp.ahead[1]] };
+      sum = { x: at.x, y: at.y, geom, rows, calc: rh, leaders, numbered, box, key: `${geom.swap ? 1 : 0}${geom.tight ? 1 : 0}${numbered ? 'n' : ''}|${geom.w}|${geom.h}|${leaders.d.join('')}`, spot: `${geom.swap ? 1 : 0}${geom.tight ? 1 : 0}`, tip: [inp.tip[0], inp.tip[1]], ahead: [inp.ahead[0], inp.ahead[1]] };
     }
     this.want = { pills, sum };
     this.boxes = [...[...pills.values()].map((p) => p.box), ...(sum ? [sum.box] : [])];
@@ -322,7 +337,7 @@ export class CathShow {
     };
     const a = rowAt(0), b = rowAt(1), flow = sumFlow(s.u, !!(s.from[0] || s.from[1]));
     f.sum = {
-      x: sx, y: sy, geom: t.geom, rows: t.rows, calc: t.calc, leaders: t.leaders, alpha: s.fade,
+      x: sx, y: sy, geom: t.geom, rows: t.rows, calc: t.calc, leaders: t.leaders, numbered: t.numbered, alpha: s.fade,
       row: [a, b],
       lead: flow.lead, calcAlpha: flow.calc, calcRise: flow.calcRise, calcShift: { dx: s.gm[2]!.x, dy: s.gm[2]!.y }, key: t.key,
     };
