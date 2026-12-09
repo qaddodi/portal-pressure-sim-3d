@@ -29,7 +29,8 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_DROP_GLSL, DROP, DROP_BLUR, DEW_K, DEW_PEAK, DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
+import { DEW_DROP_GLSL, DROP, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, dropQuad, DEW_K, DEW_PEAK,
+  DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -424,34 +425,62 @@ test('the trail, the glow and the wash: the trail is the drops\' own straw ("the
   assert.equal(DEW_K, 0.8);
 });
 
-test('a drop blurs as it fades ("instead of the drops fading they also blur while they fade?"): its edges, ink line and highlight soften inside its own outline, never past it', () => {
-  const c = dewColours('dark'), w = 0.2, px = 0.02;
-  assert.equal(DROP_BLUR, 0.45);
-  // (whole, it is the picked mock's crisp drop; nothing is drawn past its outline however soft)
-  assert.deepEqual(dewDrop([0.5, -0.6], w, px, c, 0), dewDrop([0.5, -0.6], w, px, c));
-  for (const soft of [0, 0.1, 0.25, DROP_BLUR]) for (const d of [1 + 0.5 * w + 0.5 * px + 1e-6, 1.15, 1.3]) {
-    for (const t of [0, 1, 2, 3, 4, 5]) assert.equal(dewDrop([d * Math.cos(t), d * Math.sin(t)], w, px, c, soft)[3], 0, `nothing past the outline at soft ${soft}`);
+// His words, 8 Dec 2026: "can we make it so that instead of the drops fading they also blur while they fade?" (10:42 PM ET), then "i don't want the droplet to become
+// smaller as it disappears" (11:04 PM ET). The edge is where the drop falls to half its middle's opacity, along six rays.
+test('a drop blurs as it fades and keeps its size: its edge stays within 2% of the whole drop\'s at every blur, ink width and pixel, and its quad holds all of it', () => {
+  const c = dewColours('dark');
+  assert.equal(DROP_BLUR, 0.45); assert.equal(DROP_BLUR_OUT, 0.75);
+  // (whole, it is the picked mock's crisp drop)
+  assert.deepEqual(dewDrop([0.5, -0.6], 0.2, 0.02, c, 0), dewDrop([0.5, -0.6], 0.2, 0.02, c));
+  const edgeAt = (w: number, px: number, soft: number): number => {
+    let sum = 0;
+    for (const t of [0.3, 1.2, 2.2, 3.4, 4.6, 5.6]) {
+      const f = (r: number) => dewDrop([r * Math.cos(t), r * Math.sin(t)], w, px, c, soft)[3], mid = f(0.5);
+      let r = 0.5;
+      while (r < 2 && f(r) > 0.5 * mid) r += 0.0005;
+      sum += r;
+    }
+    return sum / 6;
+  };
+  for (const px of [0.02, 0.1]) for (const w of [0.05, 0.1, 0.2]) {
+    const whole = edgeAt(w, px, 0);
+    for (const soft of [0.1, 0.225, 0.35, DROP_BLUR]) {
+      const now = edgeAt(w, px, soft);
+      assert.ok(Math.abs(now / whole - 1) < 0.022, `ink ${w}, pixel ${px}, soft ${soft}: edge ${now.toFixed(3)} against ${whole.toFixed(3)} whole`);
+    }
   }
-  // (softer as it fades: inside its outline the edge ramps over more of it, and the highlight is no longer whole)
-  const edge = (soft: number) => dewDrop([0, -(1 + 0.5 * w - 0.5 * px - 0.06)], w, px, c, soft)[3];
+  // (the blur reaches DROP_BLUR_OUT x soft past the outline and no further; the quad grows by as much, so nothing is cut at its side)
+  for (const soft of [0, 0.1, 0.25, DROP_BLUR]) for (const [w, px] of [[0.2, 0.02], [0.2, 0.1], [0.05, 0.02]] as const) {
+    const out = 1 + 0.5 * w + 0.5 * px + DROP_BLUR_OUT * soft;
+    assert.ok(out < dropQuad(soft), `the quad holds the blur at soft ${soft}`);
+    for (const t of [0, 1, 2, 3, 4, 5]) assert.equal(dewDrop([(out + 1e-6) * Math.cos(t), (out + 1e-6) * Math.sin(t)], w, px, c, soft)[3], 0);
+  }
+  assert.equal(dropQuad(0), DROP_QUAD);
+  // (softer as it fades: just inside the outline it is no longer whole, and the highlight smears)
+  const w = 0.2, px = 0.02, edge = (soft: number) => dewDrop([0, -(1 + 0.5 * w - 0.5 * px - 0.06)], w, px, c, soft)[3];
   assert.equal(edge(0), 1); assert.ok(edge(0.25) < 1 && edge(DROP_BLUR) < edge(0.25), `${edge(0.25)}, ${edge(DROP_BLUR)}`);
   const hi = (soft: number) => dewDrop([-0.36, 0.42], w, px, c, soft);
   assert.ok(hi(DROP_BLUR)[0] / hi(DROP_BLUR)[3] < hi(0)[0] / hi(0)[3], 'the highlight smears as it fades');
-  // (the twins: as soft as faded, by its own turn; whole at its place it is crisp; under Reduce Motion a fine drop holds whole and crisp)
+  // (the twins: as soft as faded, by its own turn, the liver's quad grown with it; whole at its place it is crisp; under Reduce Motion a fine drop holds whole and crisp)
   const P = geo.getAttribute('position').array, liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
   const drip = liv.find((b) => b.run === 0)!, runner = liv.find((b) => b.run > 0)!;
   const at = (b: typeof drip, u: number, still = 0) => beadNow(b, [0, 0], u - b.phase, 1, still);
   assert.equal(at(drip, 0.4).soft, 0);
   assert.ok(Math.abs(at(drip, 0.85).soft - DROP_BLUR * (1 - dripLife(0.85)[3])) < 1e-12 && at(drip, 0.85).soft > 0.2);
+  const d85 = at(drip, 0.85), l85 = dripLife(0.85);
+  assert.ok(Math.abs(d85.size[0] - dropQuad(d85.soft) * drip.r * l85[0]) < 1e-12 && Math.abs(d85.size[1] - dropQuad(d85.soft) * drip.r * l85[1]) < 1e-12);
   assert.equal(at(drip, 0.85, 1).soft, 0);
   assert.ok(at(runner, 0.52).soft > 0 && at(runner, 0.2).soft === 0);
   const lb = lobuleDew(buildLobule())[0]!, lat = (u: number) => lobuleBeadNow(lb, u - lb.phase, 1, 0);
   assert.equal(lat(0.4).soft, 0); assert.ok(lat(0.8).soft > 0.2);
-  // (the programs do the same: each works out its drop's softness from its own fade and hands it to the one drop)
+  // (the programs do the same: each works out its drop's softness from its own fade, grows its quad with it and hands it to the one drop)
   const lv = shaderText(GL_PROGRAMS.find((p) => p.name === 'liver dew')!.vs), bv = shaderText(LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!.vs);
   assert.ok(lv.includes('vSoft = 0.4500 * (1.0 - a);') && bv.includes('vSoft = 0.4500 * (1.0 - life.y);'));
+  for (const v of [lv, bv]) assert.ok(v.includes('float q = 1.3500 + 0.7500 * vSoft;'), 'the quad grows with the blur');
+  assert.ok(lv.includes('vQ = aQ * q;') && lv.includes('vec2 p = c + aQ * q * aB.x * size;'));
+  assert.ok(bv.includes('vQ = vec2(aQ.x, -aQ.y) * q;') && bv.includes('vec2 p = lobWarp(c) + aQ * q * aB.x * max(life.x * vis, 0.001);'));
   const g = shaderText(DEW_DROP_GLSL);
-  assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 2.0 * soft, 1.0 + 0.5 * wi + 0.5 * px, d);'), 'the outline ramps inward only');
+  assert.ok(g.includes('float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 1.2500 * soft, 1.0 + 0.5 * wi + 0.5 * px + 0.7500 * soft, d);'), 'the outline blurs across its edge');
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s glow between its fill and its line, its dew after the gut and before the pool', () => {

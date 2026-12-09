@@ -131,9 +131,14 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   colour, at the trail's own strength (TRAIL.a 0.34, about the drop's 36% tint). Its shape, softness and length are unchanged. The dew-trail
   token is gone; dewColours(look).trail is the straw.
 - Built: as a drop fades it also blurs (disease/dew.ts DROP_BLUR 0.45 of its radius at full fade, soft = 0.45 x how far it has faded). The
-  outline, the shade crescent, the gathered light and the highlight all soften together. The blur runs inward from the outline only, so
-  nothing reaches past the drop's edge (his word for blur: a soft falloff inside the shape). Liver dew, its drips, the runners and the lobule
-  seep all do it; a drop at full strength is unchanged.
+  outline, the shade crescent, the gathered light and the highlight all soften together. Liver dew, its drips, the runners and the lobule
+  seep all do it; a drop at full strength is unchanged. First built (ea1ec2ae3) with the blur running inward from the outline only, so a
+  fading drop read up to 29% smaller.
+- His word, 8 Dec 2026, 11:04 PM ET: "i don't want the droplet to become smaller as it disappears". For this fade his word beats the older
+  rule that a blur stays inside the shape. Built: the outline blurs across its edge, 0.75 x soft outside and 1.25 x soft inside (DROP_BLUR_OUT),
+  so the drop's edge (where it falls to half its middle's opacity) stays within 2% of the whole drop's at every blur, ink width and pixel size
+  (an even split grew it by up to 13%). Each drop's quad grows by as much (dropQuad), so the blur is never cut. Proof:
+  /mnt/project-files/lymph-dew-refract-8dec/fade-keeps-size.png (the whole drop's edge dotted; before and after).
 - Proof: /mnt/project-files/lymph-dew-refract-8dec/trails-and-fade-blur.png (before and after, runner, edge drip at four moments, lobule).
 - Unchanged and not asked: the liver's edge glow (#DDEFC8) and the lobule's wash (#96BA8C) stay green.
 

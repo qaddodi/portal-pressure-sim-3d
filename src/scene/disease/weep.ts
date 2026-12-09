@@ -21,8 +21,8 @@ import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
-import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
-  dewSize, dewDropUniforms, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
+import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits,
+  dewInk, dewMotion, dewRandom, dripLife, dewSize, dewDropUniforms, dropQuad, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
 
 type P2 = [number, number];
 
@@ -220,7 +220,8 @@ export function beadNow(b: LiverBead, anchor: P2, turn: number, amount: number, 
   else { const l = dripLife(u); sx = l[0] + (1 - l[0]) * still; sy = l[1] + (1 - l[1]) * still; down = l[2] * (1 - still); a = l[3] + (1 - l[3]) * still; }
   sx *= Math.max(vis, 0.001); sy *= Math.max(vis, 0.001);
   const cy = anchor[1] + (b.run > 0 ? b.r * (1 - sy) - down * b.run : -down * DRIP_R * b.r);
-  return { c: [anchor[0], cy], size: [1.35 * b.r * sx, 1.35 * b.r * sy], a: a * vis, soft: DROP_BLUR * (1 - a) };
+  const soft = DROP_BLUR * (1 - a), q = dropQuad(soft);
+  return { c: [anchor[0], cy], size: [q * b.r * sx, q * b.r * sy], a: a * vis, soft };
 }
 
 /** The flags of all three of its materials (the stand-ins in materials/prototypes.ts wear them, so their programs compile under the splash: the liver binds after it). */
@@ -259,10 +260,12 @@ void main() {
   vSoft = ${glslNum(DROP_BLUR)} * (1.0 - a);
   vA = a * vis * uOn;
   vW = aB.y;
-  vQ = aQ * 1.35;
+  // (its quad grows with the blur, which reaches past the outline as far as it reaches in: dropQuad)
+  float q = ${glslNum(DROP_QUAD)} + ${glslNum(DROP_BLUR_OUT)} * vSoft;
+  vQ = aQ * q;
   vec2 c = aC.xy;
   c.y += aR.x > 0.0 ? aB.x * (1.0 - size.y) - down * aR.x : -down * ${glslNum(DRIP_R)} * aB.x;
-  vec2 p = c + aQ * 1.35 * aB.x * size;
+  vec2 p = c + aQ * q * aB.x * size;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, aC.z, 1.0);
 }`;
 const DEW_FS = /* glsl */ `

@@ -138,17 +138,25 @@ vec2 trailLife(float u) {
  *  the liver's edge line); docs/approved/lymph-dew.md. */
 export const DROP = { tint: 0.36, shade: 0.32, gather: 0.45, gatherWhite: 0.5, ink: 0.56 } as const;
 /** How soft a drop's edges grow as it fades (Mohammad 8 Dec 2026, 10:42 PM ET: "can we make it so that instead of the drops fading they also blur while they fade?"), in its
- *  radii when it has faded to nothing: a drop is as blurred as it is faded (DROP_BLUR x (1 - its own opacity)). Every edge softens INSIDE the drop's outline (his word: a
- *  blur is a soft falloff inside the shape), so nothing spreads past it. */
+ *  radii when it has faded to nothing: a drop is as blurred as it is faded (DROP_BLUR x (1 - its own opacity)). Its outline blurs ACROSS the edge, so the drop keeps its
+ *  size as it goes (his word, 8 Dec 2026, 11:04 PM ET: "i don't want the droplet to become smaller as it disappears"). */
 export const DROP_BLUR = 0.45;
+/** How much of the outline's blur lies outside it (of 2 x soft in all): 0.75 soft out, 1.25 soft in. Measured, the drop's edge (where it falls to half its middle's
+ *  opacity) then stays within 2% of the whole drop's at every blur, ink width (0.05 to 0.2 radii) and pixel size; an even split would grow it by up to 13%, all inside
+ *  (the 8 Dec build) shrank it by up to 29%. tests/lymph-dew.test.ts holds it. */
+export const DROP_BLUR_OUT = 0.75;
+/** A drop's quad, from its centre to its side, in its radii: whole, the ink line's outer half and a pixel's ramp fit inside 1.35; fading, it grows by as far as the blur
+ *  reaches past the outline, so the blur is never cut at the quad's edge. */
+export const DROP_QUAD = 1.35;
+export const dropQuad = (soft: number): number => DROP_QUAD + DROP_BLUR_OUT * soft;
 /** The drop's picture. `p`: the fragment's place in the drop, in its radii, x right and y UP; `w`: the ink line's width in radii; `px`: one screen pixel in radii (fwidth).
  *  Premultiplied, so that over what lies under it (blended ONE, ONE_MINUS_SRC_ALPHA) it is the mock's: under * (1 - tint) + straw * tint, then the crescent, the gathered
  *  light, the highlight and the ink line laid over that in turn, the whole at the coverage `a`. The ink line stands half outside the edge, as the bead's did; nothing is
- *  thinner than a pixel; every edge is a pixel's ramp, widened by `soft` (radii) as the drop fades (DROP_BLUR): the outline's ramp grows inward only. */
+ *  thinner than a pixel; every edge is a pixel's ramp, widened by `soft` (radii) as the drop fades (DROP_BLUR): the outline's ramp reaches DROP_BLUR_OUT of it outside. */
 export const DEW_DROP_GLSL = /* glsl */ `
 vec4 dewDrop(vec2 p, float w, float px, vec3 straw, vec3 gather, vec3 ink, float soft) {
   float d = length(p), wi = max(w, px), h = 0.5 * px + soft;
-  float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - 2.0 * soft, 1.0 + 0.5 * wi + 0.5 * px, d);
+  float a = 1.0 - smoothstep(1.0 + 0.5 * wi - 0.5 * px - ${glslNum(2 - DROP_BLUR_OUT)} * soft, 1.0 + 0.5 * wi + 0.5 * px + ${glslNum(DROP_BLUR_OUT)} * soft, d);
   // (what is under it keeps 'keep' of itself; 'c' is what the drop adds, laid as the mock lays its layers)
   float keep = ${glslNum(1 - DROP.tint)};
   vec3 c = straw * ${glslNum(DROP.tint)};
@@ -169,7 +177,7 @@ const smooth = (a: number, b: number, x: number): number => { const t = clamp01(
 export function dewDrop(p: readonly [number, number], w: number, px: number, col: Pick<DewColours, 'straw' | 'gather' | 'ink'>, soft = 0): [number, number, number, number] {
   const d = Math.hypot(p[0], p[1]), wi = Math.max(w, px), h = 0.5 * px + soft;
   const mix = (x: RGB, y: RGB, k: number): RGB => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k];
-  const a = 1 - smooth(1 + 0.5 * wi - 0.5 * px - 2 * soft, 1 + 0.5 * wi + 0.5 * px, d);
+  const a = 1 - smooth(1 + 0.5 * wi - 0.5 * px - (2 - DROP_BLUR_OUT) * soft, 1 + 0.5 * wi + 0.5 * px + DROP_BLUR_OUT * soft, d);
   let keep = 1 - DROP.tint, c: RGB = [col.straw[0] * DROP.tint, col.straw[1] * DROP.tint, col.straw[2] * DROP.tint];
   const sm = smooth(0.86 - h, 0.86 + h, Math.hypot(p[0] - 0.16, p[1] + 0.16)) * DROP.shade;
   c = mix(c, col.ink, sm); keep *= 1 - sm;

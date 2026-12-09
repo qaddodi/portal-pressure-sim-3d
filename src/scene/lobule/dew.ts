@@ -15,8 +15,8 @@ import { gate } from '../gate.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
-import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom,
-  dewDropUniforms, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
+import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, TRAIL, dewColours, dewFits, dewInk,
+  dewMotion, dewRandom, dewDropUniforms, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
 import { DISC_R } from './widths.ts';
@@ -187,11 +187,13 @@ void main() {
   // (as blurred as it has faded: DROP_BLUR radii when gone)
   vSoft = ${glslNum(DROP_BLUR)} * (1.0 - life.y);
   vW = aB.y;
-  vQ = vec2(aQ.x, -aQ.y) * 1.35;
+  // (its quad grows with the blur, which reaches past the outline as far as it reaches in: dropQuad)
+  float q = ${glslNum(DROP_QUAD)} + ${glslNum(DROP_BLUR_OUT)} * vSoft;
+  vQ = vec2(aQ.x, -aQ.y) * q;
   float k = 2.0 * life.z - 1.0;
   vec2 c = aC + aS.xy * (k < 0.0 ? k : k * aS.z);
   vLobP = c;
-  vec2 p = lobWarp(c) + aQ * 1.35 * aB.x * max(life.x * vis, 0.001);
+  vec2 p = lobWarp(c) + aQ * q * aB.x * max(life.x * vis, 0.001);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x * uR, -p.y * uR, uZ, 1.0);
 }`;
 const BEAD_FS = /* glsl */ `
