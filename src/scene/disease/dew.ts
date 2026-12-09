@@ -59,7 +59,17 @@ export function trailLife(u: number): [number, number] {
   return [1, 0.3 * (1 - ease((u - 0.48) / 0.12))];
 }
 
-/** The same three in GLSL. */
+/** A lobule drop's turn (Mohammad 9 Dec 2026: "Just like the lymph drops on the figure liver can we make the lymph kinda seep outwards from the lymph ductule in lobule view?
+ *  ... Like instead of the droplets disappearing in place"): it nucleates at its lymphatic, seeps steadily outward, whole by the time it passes its own place at mid turn, and
+ *  fades to nothing as it seeps on as far again; then it is gone a little while. Its size and opacity (0..1) and how far along its path it is (0 at the lymphatic, 0.5 at
+ *  its place, 1 at the path's end). */
+export function seepLife(u: number): [number, number, number] {
+  if (u < 0.04) return [0.3 * u / 0.04, u / 0.04, 0];
+  if (u < 0.85) return [0.3 + 0.7 * ease((u - 0.04) / 0.3), u < 0.6 ? 1 : 1 - ease((u - 0.6) / 0.25), (u - 0.04) / 0.81];
+  return [0, 0, 1];
+}
+
+/** The same four in GLSL. */
 export const DEW_LIFE_GLSL = /* glsl */ `
 float dewEase(float t) { float k = clamp(t, 0.0, 1.0); return k * k * (3.0 - 2.0 * k); }
 vec2 dewLife(float u) {
@@ -76,6 +86,11 @@ vec4 runLife(float u, float sag) {
   if (u < 0.48) { float k = (u - 0.35) / 0.13; return vec4(0.94 - 0.08 * k, 1.2 + 0.12 * k, sag + (1.0 - sag) * k * k, 1.0); }
   if (u < 0.54) { float k = (u - 0.48) / 0.06; return vec4(0.86 - 0.04 * k, 1.32 + 0.02 * k, 1.0 + 0.12 * k, 1.0 - dewEase(k)); }
   return vec4(0.0);
+}
+vec3 seepLife(float u) {
+  if (u < 0.04) return vec3(0.3 * u / 0.04, u / 0.04, 0.0);
+  if (u < 0.85) return vec3(0.3 + 0.7 * dewEase((u - 0.04) / 0.3), u < 0.6 ? 1.0 : 1.0 - dewEase((u - 0.6) / 0.25), (u - 0.04) / 0.81);
+  return vec3(0.0, 0.0, 1.0);
 }
 vec2 trailLife(float u) {
   if (u < 0.34 || u >= 0.6) return vec2(0.0);

@@ -6,7 +6,8 @@
 // glow is the mock's 12 px line blurred 6 px at 0.32, faded upward; the colours are the tokens', the mock's own; the draw orders hold; Pause and Reduce Motion hold the cycle.
 // 9 Dec 2026, his card pick on the mocks (/mnt/project-files/lymph-dew-mocks-9dec/): "Halo off + A on lobule and liver", after "I hate 123 ... 4 is good. Maybe more drops in
 // lobule and color variances": the lobule has twice the drops, laid as mock A laid them; every bead of the lobule and the liver wears one of five close greens, mock A's; the
-// Ascites fill slide no longer glows the liver white over the dew's green edge glow.
+// Ascites fill slide no longer glows the liver white over the dew's green edge glow. Then "can we make the lymph kinda seep outwards from the lymph ductule in lobule view? ...
+// Like instead of the droplets disappearing in place": each lobule drop leaves its lymphatic, seeps out through its place and fades as it seeps on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,8 +26,8 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_K, DEW_PEAK, DEW_TONES, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, weepAmount } from '../src/scene/disease/dew.ts';
-import { LOBULE_DEW_PX, lobuleDew } from '../src/scene/lobule/dew.ts';
+import { DEW_K, DEW_PEAK, DEW_TONES, WEEP_FULL, dewColours, dewLife, dewMotion, dewToneOf, liverOverflow, seepLife, weepAmount } from '../src/scene/disease/dew.ts';
+import { LOBULE_DEW_PX, lobuleBeadNow, lobuleDew } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R } from '../src/scene/lobule/widths.ts';
 import { CROSSING, CROSSING_HALF_PX, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, glowAt, liverDew, meshOutline, weepingEdge } from '../src/scene/disease/weep.ts';
@@ -95,6 +96,54 @@ test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along e
   // every bead shows by the overrun's full overflow, and the second pass's turns are their own
   for (const b of d) assert.ok(b.th >= 0.05 && b.th <= 0.8, `a bead waits for ${b.th}`);
   assert.ok(new Set(d.map((b) => b.phase)).size === d.length, 'two beads share a turn');
+});
+
+// (his "seep outwards from the lymph ductule ... instead of the droplets disappearing in place")
+test('the lobule\'s drops seep out of their lymphatic: whole at their place mid turn, faded as they seep on, never over the other vessels, still under Reduce Motion', () => {
+  const net = buildLobule(), d = lobuleDew(net), px = LOBULE_DEW_PX;
+  const lts = net.courses.filter((c) => c.kind === 'lt').map((c) => c.pts);
+  const toLine = (x: number, y: number) => Math.min(...lts.map((pts) => {
+    let m = Infinity;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1]!, b = pts[i]!, ax = b[0] - a[0], ay = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * ax + (y - a[1]) * ay) / (ax * ax + ay * ay || 1e-12)));
+      m = Math.min(m, Math.hypot(x - a[0] - ax * t, y - a[1] - ay * t));
+    }
+    return m;
+  }));
+  // (where on its turn it passes its place: seepLife's path is halfway at u = 0.04 + 0.81 / 2)
+  const mid = 0.04 + 0.81 / 2;
+  for (const b of d) {
+    const sx = b.x - b.sx, sy = b.y - b.sy;
+    if (b.at === 'tract') {
+      const t = net.triads.reduce((p, q) => (Math.hypot(q.lv[0] - b.x, q.lv[1] - b.y) < Math.hypot(p.lv[0] - b.x, p.lv[1] - b.y) ? q : p));
+      assert.ok(Math.abs(Math.hypot(sx - t.lv[0], sy - t.lv[1]) - DISC_R.lv) < 1e-9, 'a crown drop leaves its lymphatic\'s edge');
+    } else assert.ok(toLine(sx, sy) < 3 * px, `an edge drop leaves ${(toLine(sx, sy) / px).toFixed(1)} px from its lymphatic`);
+    assert.ok(b.on >= 0 && b.on <= 1);
+    const at = lobuleBeadNow(b, mid - b.phase, 1, 0);
+    assert.ok(Math.hypot(at.c[0] - b.x, at.c[1] - b.y) < 1e-9 && Math.abs(at.size - 1) < 1e-9 && at.a === 1, 'whole at its place at mid turn');
+    // (out all the way: farther from where it left with every step, faded to nothing by the end)
+    let last = -1;
+    for (let u = 0.04; u < 0.85; u += 0.01) {
+      const c = lobuleBeadNow(b, u - b.phase, 1, 0).c, r = Math.hypot(c[0] - sx, c[1] - sy);
+      assert.ok(r >= last - 1e-12, 'it never seeps back'); last = r;
+      for (const t of net.triads) {
+        assert.ok(Math.hypot(c[0] - t.x, c[1] - t.y) > DISC_R.pv + b.r, 'it seeps over a venule');
+        assert.ok(Math.hypot(c[0] - t.ha[0], c[1] - t.ha[1]) > DISC_R.ha * 1.6 + b.r, 'it seeps over an arteriole');
+        assert.ok(Math.hypot(c[0] - t.bd[0], c[1] - t.bd[1]) > DISC_R.bd * 1.6 + b.r, 'it seeps over a ductule');
+      }
+    }
+    assert.equal(lobuleBeadNow(b, 0.849 - b.phase, 1, 0).a < 0.01, true, 'faded to nothing at the end of its seep');
+    for (const u of [0, 0.2, 0.7, 0.9]) {
+      const still = lobuleBeadNow(b, u, 1, 1);
+      assert.deepEqual([still.c, still.size, still.a], [[b.x, b.y], 1, 1], 'Reduce Motion: whole and still at its place');
+    }
+  }
+  assert.ok(d.filter((b) => b.on === 1).length >= d.length - 8, 'most seep on as far again');
+  // the turn: born small at the lymphatic, whole a third of the way, fading from 0.6, gone from 0.85
+  assert.deepEqual(seepLife(0), [0, 0, 0]);
+  assert.equal(seepLife(0.4)[0], 1); assert.equal(seepLife(0.59)[1], 1);
+  assert.ok(seepLife(0.7)[1] > 0 && seepLife(0.7)[1] < 1);
+  assert.deepEqual(seepLife(0.9), [0, 0, 1]);
 });
 
 test('every bead of the lobule and the liver wears one of mock A\'s five close greens: the approved bead and four beside it, each tone in use, the same each time', () => {

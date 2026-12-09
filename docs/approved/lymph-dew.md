@@ -61,6 +61,15 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   and four bodies beside it, #BCD893, #98C6A6, #9EC386 and #C8E0B4, each with a lit disc half way to white and an ink line at 0.56 of its body.
   Picked per bead by mock A's own draws. Tokens `dew-tone-2` to `dew-tone-5`.
 
+## His words, 9 Dec 2026, 8:18 PM ET (built as he asked, no mock)
+- "Just like the lymph drops on the figure liver can we make the lymph kinda seep outwards from the lymph ductule in lobule view? Does that make
+  sense? Like instead of the droplets disappearing in place".
+- Built: every lobule drop now leaves its lymphatic (a crown drop from the edge of its tract's lymphatic, an edge drop from the edge lymphatic's
+  line), seeps steadily outward, is whole by the time it passes its own place (the mock A place) at mid turn, and fades to nothing as it seeps on
+  as far again; then it is gone a little while and leaves again (one 14 s turn, staggered). Where seeping on would cross the tract's venule,
+  arteriole or ductule it stops short (5 of 165). Under Reduce Motion each holds whole and still at its place. The bead, its sizes and its five
+  greens are unchanged. Loop: `lymph-dew-mocks-9dec/lobule-seep-tract-3x.mp4` (his frame, today's drops taken out, the built code's drops).
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.
