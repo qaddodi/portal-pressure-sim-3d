@@ -437,7 +437,7 @@
  "src/ui/charts/flowtime/frame.ts": 12,
  "src/ui/charts/flowtime/model.ts": 11,
  "src/ui/charts/fluid/data.ts": 3,
- "src/ui/charts/fluid/frame.ts": 4,
+ "src/ui/charts/fluid/frame.ts": 3,
  "src/ui/charts/fluid/model.ts": 2,
  "src/ui/charts/forest/ForestCard.tsx": 2,
  "src/ui/charts/forest/frame.ts": 1,

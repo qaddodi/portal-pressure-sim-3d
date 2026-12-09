@@ -7,6 +7,7 @@ import { ARRIVE_CSS, ROLL_GLIDE } from '../../clock/tween.ts';
 import { clock } from '../../clock/frame.ts';
 import { D_SMALL } from '../motion.ts';
 import { measure } from './measure.ts';
+import { MATH_STACK } from './math-metrics.ts';
 import type { Shape, TextShape } from './scene.ts';
 
 /** The classes of a word that names a vessel (rec 84, link.ts; charts.css): every linked word, one on a coloured fill (never retinted), one marked now. Here, not in link.ts, so the boot
@@ -101,7 +102,7 @@ export class TextLayer {
       const sl = this.slots[i]!;
       const style = [
         'position:absolute;left:0;top:0;white-space:pre;line-height:1;will-change:transform;transform-origin:0 0;',
-        `font:${w.italic ? 'italic ' : ''}${w.weight ?? 500} ${w.size}px/1 var(${w.font === 'display' ? '--display' : '--ui'}, system-ui, sans-serif);`,
+        `font:${w.italic ? 'italic ' : ''}${w.weight ?? 500} ${w.size}px/1 ${w.font === 'math' ? MATH_STACK : `var(${w.font === 'display' ? '--display' : '--ui'}, system-ui, sans-serif)`};`,
         w.upper ? 'text-transform:uppercase;' : '',
         w.ls ? `letter-spacing:${w.ls}em;` : '',
       ].join('');

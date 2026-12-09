@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fluidOf, fluidWords, fluidDay, dayWords, gaugeParts, tugParts, fluidFlows, mlMin, mlInt, partPts, END_POINT, END_ROUND, bandPts, BAND_N, forcesWords, sinusoidForces, pinnedForces } from '../src/ui/charts/fluid/model.ts';
+import { fluidOf, fluidWords, fluidDay, dayWords, gaugeParts, tugParts, fluidFlows, mlMin, mlInt, partPts, END_POINT, END_ROUND, bandPts, BAND_N, forcesWords, sinusoidForces, pinnedForces, starlingShown, type Forces } from '../src/ui/charts/fluid/model.ts';
 import { fluidFrame, fluidLabel } from '../src/ui/charts/fluid/frame.ts';
 import { fluidInputs, ForcesAverage, wantsCaveat } from '../src/ui/charts/fluid/data.ts';
 import { fluidEntry } from '../src/ui/charts/fluid/entry.ts';
@@ -89,10 +89,17 @@ test('the forces are the engine\'s Starling terms, as the 2D card reads them', (
   near(F.out, 0.6 * (0.7 * 32 + 0.3 * 14) + 0.4 * (0.7 * 30 + 0.3 * 13) - tissueP(15), 'push');
   near(F.pull, sinusoidPull(3, 0.6), 'pull');
   assert.equal(sinusoidForces(null, { albumin: 3 }), null);
-  const fp = { hepLymph: hepLymphOf(F.out, F.pull) + 0, salb: 3 };
+  const fp = { hepLymph: hepLymphOf(F.out, F.pull, 1), salb: 3, iap: 15 };
   const pin = pinnedForces(fp, { albumin: 3, cirrhosis: 1 })!;
   near(pin.pull, F.pull, 'pinned pull');
-  near(pin.out, F.out, 'the push read back from the engine\'s own liver lymph');
+  near(pin.out, F.out, 'the push read back from the engine\'s own liver lymph, at the capillarized wall\'s own conductance');
+  near(pin.pc, F.pc, 'Pc: the push plus the tissue pressure');
+  near(pin.pi, 15, 'Pi: the belly\'s pressure');
+  near(F.sigma, 0.6, 'sigma at full capillarization');
+  near(F.sigma * (F.pic - F.pii), F.pull, 'the pull is sigma times the oncotic gradient');
+  near(sinusoidForces(P, { albumin: 3, cirrhosis: 1, fenestrae: 1 }, 15)!.sigma, 0.1, 'pores opened again: the healthy wall\'s sigma');
+  const shown = starlingShown(F);
+  near(shown.net, Math.round((shown.pc - shown.pi - shown.spc + shown.spi) * 10) / 10, 'the printed arrows sum to the printed net');
   assert.equal(pinnedForces({ hepLymph: 0.5 }, { albumin: 4 }), null, 'at its healthy floor the lymph does not tell the push');
   const w = forcesWords(9.44, 6.06);
   assert.equal(w.net, 'Hydrostatic 9.4 − oncotic 6.1 = net 3.3 outward');
@@ -109,9 +116,10 @@ test('what the card reads: the slide\'s fingerprint pins it, a live frame fills 
   assert.equal(b.f!.hep, 3, 'the live frame');
   assert.equal(fluidInputs(null, null, null).f, null);
   const avg = new ForcesAverage();
-  const first = avg.next({ out: 10, pull: 5 }, 0);
-  assert.deepEqual(first, { out: 10, pull: 5 });
-  const second = avg.next({ out: 14, pull: 5 }, 1000);
+  const at = (out: number): Forces => ({ out, pull: 5, pc: out + 5, pi: 5, sigma: 0.4, pic: 23, pii: 10.5, sin: 18, cv: 8 });
+  const first = avg.next(at(10), 0);
+  assert.deepEqual(first, at(10));
+  const second = avg.next(at(14), 1000);
   assert.ok(second.out > 10 && second.out < 14, 'it moves toward the new push, not onto it');
   assert.equal(wantsCaveat({}, { diuretics: { on: true } }), true);
   assert.equal(wantsCaveat({}, {}, [{ params: { diuretics: 1 } }]), true);
@@ -121,20 +129,26 @@ test('what the card reads: the slide\'s fingerprint pins it, a live frame fills 
 
 test('every look and width: the day card, the flow picture and the strips are sound, with words of 12 px or more and the 2D look\'s colours', () => {
   const f = fluidOf(FP)!;
-  const F = { out: 9.4, pull: 6.1 };
+  const F: Forces = { out: 9.4, pull: 6.1, pc: 14.4, pi: 5, sigma: 0.4, pic: 23.75, pii: 8.5, sin: 18.4, cv: 7.8 };
   for (const [o, forces] of [[{}, null], [{ forces: true, caveat: true }, F], [{ window: true }, null], [{ window: true, forces: true }, F]] as const) {
     eachLook((look) => {
       for (const [w, d] of [[300, 'phone-portrait'], [330, 'desktop'], [330, 'phone-landscape'], [430, 'tablet-portrait']] as const) {
         const fr = fluidFrame(f, forces, ctxOf(look, w, d), o);
         const { words } = judge(fr, look, { onCard: false });
         assert.ok(words.length >= 3);
-        assert.ok(fr.h > 40 && fr.h < 400, `${look} ${w}: height ${fr.h}`);
+        assert.ok(fr.h > 40 && fr.h < (o.window && o.forces ? 520 : 400), `${look} ${w}: height ${fr.h}`);
       }
     });
   }
   // the day card's words are the 2D words
   const w = fluidFrame(f, null, ctxOf('light', 330), { window: true }).shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
-  for (const s of ['LIVER + GUT LYMPH', '6,910', 'mL/day', 'Capacity 5,760 · full', 'Ascites accumulating', '▲ 720', 'Transudation 1,150; peritoneal reabsorption 430.']) assert.ok(w.some((x) => x.toUpperCase() === s.toUpperCase() || x === s), `the day card says "${s}": ${w.join(' | ')}`);
+  for (const s of ['Lymph formed', '6,910', ' mL/day', 'Lymphatics returning at capacity', 'Capacity 5,760', 'Transudation into the peritoneum', '1,150', 'Peritoneal reabsorption', '−430', 'Ascites accumulating', '▲ ', '720']) assert.ok(w.includes(s), `the day card says "${s}": ${w.join(' | ')}`);
+  // with the forces: the equation in symbols, the net filtration, each arrow named with its value, sigma and Net in the plate, the lumen's two ends (Mohammad's pick, 9 Dec 2026)
+  const wf = fluidFrame(f, F, ctxOf('dark', 340, 'phone-portrait'), { window: true, forces: true }).shapes.filter((s): s is TextShape => s.k === 'text');
+  const said = wf.map((s) => s.s), S = starlingShown(F);
+  for (const s of ['Net filtration', S.net.toFixed(1), ' mmHg out', 'Sinusoid', '18.4', 'Central vein', '7.8', S.pc.toFixed(1), S.pi.toFixed(1), S.spc.toFixed(1), S.spi.toFixed(1), `Net ${S.net.toFixed(1)}`, 'σ ', '0.4']) assert.ok(said.includes(s), `the forces say "${s}": ${said.join(' | ')}`);
+  assert.ok(wf.filter((s) => s.font === 'math').length >= 12, 'the equation and the arrows\' names are set in the maths face');
+  assert.ok(wf.filter((s) => s.halo).length >= 10, 'the words on the drawing wear the halo');
   const flow = fluidFrame(f, null, ctxOf('light', 360), {}).shapes.filter((s): s is TextShape => s.k === 'text').map((s) => s.s);
   for (const s of ['Liver', 'Bowel', 'Lymphatics', 'Reabsorbed', 'Ascites', '3.2', '1.6', '4.0', '0.3', '0.5', 'mL/min', 'Ascites accumulates at about 720 mL/day.']) assert.ok(flow.includes(s), `the flow picture says "${s}": ${flow.join(' | ')}`);
   // no balance yet: a line, never an empty box

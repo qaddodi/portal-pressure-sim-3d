@@ -32,22 +32,47 @@ export function fluidOf(src: any): Fluid | null {
   return { hep: h, spl: s, made, cap: c, carried, spare: Math.max(0, c - made), over: over!, back: b, drained, net: n, perDay: n * 1440 };
 }
 
-export interface Forces { out: number; pull: number }
+/** The Starling terms across the sinusoid wall (mmHg), as the engine's starling() weighs them: pc the mid-sinusoidal pressure, pi the tissue's (the belly's), sigma the wall's reflection
+ *  coefficient, pic and pii the plasma's and the space of Disse's oncotic pressures; out = pc − pi (the push) and pull = sigma (pic − pii). sin and cv: the right lobe's sinusoid and central
+ *  vein (the lumen's two ends, as the header's Sinusoids reads), null where unknown. */
+export interface Forces { out: number; pull: number; pc: number; pi: number; sigma: number; pic: number; pii: number; sin: number | null; cv: number | null }
+
+/** How capillarized the sinusoid wall is (engine.js starling: the cirrhosis less any pores opened again, fenestrae) and its reflection coefficient. */
+export const wallShut = (params: { cirrhosis?: number; fenestrae?: number } | null | undefined) => (params?.cirrhosis ?? 0) * (1 - clamp(params?.fenestrae ?? 0, 0, 1));
+export const wallSigma = (shut: number) => 0.1 + 0.5 * shut;
+
+/** The oncotic terms at serum albumin alb and reflection coefficient sigma (lymph.js sinusoidPull, term by term). */
+function oncotic(alb: number, sigma: number) {
+  const pic = 25 * (alb / 4), pii = 0.9 * (1 - sigma) * pic;
+  return { sigma, pic, pii, pull: sinusoidPull(alb, sigma) };
+}
+const fin = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
 /** The forces across the sinusoid wall (mmHg), as the engine's Starling step weighs them: the pressure pushing fluid out against the blood's protein pulling it back in. P: node pressures. */
-export function sinusoidForces(P: ArrayLike<number> | null | undefined, params: { albumin?: number; cirrhosis?: number } | null | undefined, iap?: number): Forces | null {
+export function sinusoidForces(P: ArrayLike<number> | null | undefined, params: { albumin?: number; cirrhosis?: number; fenestrae?: number } | null | undefined, iap?: number): Forces | null {
   if (!P || !params) return null;
   const at = (id: string) => P[NI[id]!]!;
-  const out = 0.6 * (0.7 * at('SIN_R') + 0.3 * at('CV_R')) + 0.4 * (0.7 * at('SIN_L') + 0.3 * at('CV_L')) - tissueP(iap);
-  const pull = sinusoidPull(params.albumin ?? 4, 0.1 + 0.5 * (params.cirrhosis ?? 0));
-  return Number.isFinite(out) && Number.isFinite(pull) ? { out, pull } : null;
+  const pc = 0.6 * (0.7 * at('SIN_R') + 0.3 * at('CV_R')) + 0.4 * (0.7 * at('SIN_L') + 0.3 * at('CV_L')), pi = tissueP(iap), out = pc - pi;
+  const o = oncotic(params.albumin ?? 4, wallSigma(wallShut(params)));
+  return Number.isFinite(out) && Number.isFinite(o.pull) ? { out, pc, pi, ...o, sin: fin(at('SIN_R')), cv: fin(at('CV_R')) } : null;
 }
 
-/** The forces at a slide's state, from its fingerprint: the push read back from the engine's own liver lymph (so every screen shows the same number). null where the lymph is at its healthy floor. */
-export function pinnedForces(fp: { hepLymph?: number; salb?: number } | null | undefined, params: { albumin?: number; cirrhosis?: number } | null | undefined): Forces | null {
+/** The forces at a slide's state, from its fingerprint: the push read back from the engine's own liver lymph (so every screen shows the same number), at the wall's own conductance
+ *  (its capillarization, as the engine's hepLymphOf weighs it). null where the lymph is at its healthy floor. */
+type Wall = { albumin?: number; cirrhosis?: number; fenestrae?: number };
+export function pinnedForces(fp: { hepLymph?: number; salb?: number; iap?: number; sin?: number; cv?: number } | null | undefined, params: Wall | null | undefined): Forces | null {
   if (!fp || !params || !Number.isFinite(fp.hepLymph)) return null;
-  const pull = sinusoidPull(fp.salb ?? params.albumin ?? 4, 0.1 + 0.5 * (params.cirrhosis ?? 0)), out = pushOfHepLymph(fp.hepLymph, pull);
-  return out == null ? null : { out, pull };
+  const shut = wallShut(params), o = oncotic(fp.salb ?? params.albumin ?? 4, wallSigma(shut)), out = pushOfHepLymph(fp.hepLymph, o.pull, shut);
+  if (out == null) return null;
+  const pi = tissueP(fin(fp.iap) ?? undefined);
+  return { out, pc: out + pi, pi, ...o, sin: fin(fp.sin), cv: fin(fp.cv) };
+}
+
+/** The four arrows' numbers as the card prints them (1 dp), and the net from those printed numbers, so the drawn sum is exact: Pc − Pi − σπc + σπi = Net. */
+export function starlingShown(F: Forces) {
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  const pc = r1(F.pc), pi = r1(F.pi), spc = r1(F.sigma * F.pic), spi = r1(F.sigma * F.pii);
+  return { pc, pi, spc, spi, sigma: r1(F.sigma), net: r1(pc - pi - spc + spi) };
 }
 
 /** The line under the flow picture. */

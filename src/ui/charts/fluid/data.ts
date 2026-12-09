@@ -1,7 +1,7 @@
 // What the fluid balance card reads from the 3D engine (2D: tool-fluid.js pin(fp) / update(fr) / paintForces). Pure: the card hands in the slide's fingerprint, the live frame and the patient's params.
 import { fluidOf, pinnedForces, sinusoidForces, type Fluid, type Forces } from './model.ts';
 
-export interface FluidParams { albumin?: number; cirrhosis?: number; diuretics?: unknown }
+export interface FluidParams { albumin?: number; cirrhosis?: number; fenestrae?: number; diuretics?: unknown }
 export interface FluidFrameLike { P?: ArrayLike<number>; Pf?: ArrayLike<number>; metrics?: any }
 
 /** The balance and the forces to show. A slide's fingerprint (with the fluid terms) pins both; without one the live frame's metrics and node pressures give them (the live push is the raw one: the card eases it, see `ForcesAverage`). */
@@ -20,9 +20,14 @@ export class ForcesAverage {
   private avg: Forces | null = null;
   private at = 0;
   next(raw: Forces, now: number): Forces {
-    const k = this.avg ? 1 - Math.exp(-Math.min(1, (now - this.at) / 1000) / 3) : 1;
+    const k = this.avg ? 1 - Math.exp(-Math.min(1, (now - this.at) / 1000) / 3) : 1, a = this.avg;
     this.at = now;
-    this.avg = this.avg ? { out: this.avg.out + k * (raw.out - this.avg.out), pull: this.avg.pull + k * (raw.pull - this.avg.pull) } : raw;
+    if (!a) { this.avg = raw; return raw; }
+    const e = (x: number, y: number) => x + k * (y - x), en = (x: number | null, y: number | null) => (x == null || y == null ? y : e(x, y));
+    this.avg = {
+      out: e(a.out, raw.out), pull: e(a.pull, raw.pull), pc: e(a.pc, raw.pc), pi: e(a.pi, raw.pi),
+      sigma: e(a.sigma, raw.sigma), pic: e(a.pic, raw.pic), pii: e(a.pii, raw.pii), sin: en(a.sin, raw.sin), cv: en(a.cv, raw.cv),
+    };
     return this.avg;
   }
 }
