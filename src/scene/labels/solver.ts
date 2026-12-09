@@ -371,7 +371,8 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
   const { view, lines = [], keep = [], leaderLineCost = 0, leaderLineCap = 0, stay = 0, leads = [] } = input;
   // (the grid over every vessel's segments is a step of its own: it was made in the step that also set the names up)
   yield;
-  const grid = new LineGrid(lines);
+  // (no name to place: nothing asks the grid, and over lines the camera stands far inside the liver for it was 20 to 60 ms of cells)
+  const grid = new LineGrid(input.items.length ? lines : []);
   yield;
   const encircled = input.encircled ?? [];
   const blockersAir = input.blockers.map((b) => grow(b, AIR_BLOCKER));

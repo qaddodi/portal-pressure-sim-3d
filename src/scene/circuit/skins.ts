@@ -253,9 +253,10 @@ export class CircuitSkinSet {
   /** The plain trunk's mesh of a node (the arms that stay, drawn while a growing arm is not yet whole), or undefined. */
   plainOf(node: string): SkinMesh | undefined { return this.built.find((b) => b.node === node)?.plain?.mesh; }
 
-  private tubesOf(js: readonly SkinJunction[]): Map<string, ArmTube & { radius: number }> {
+  /** The arms' tubes as the map draws them, a step per vessel (each is about 3 ms: 22 of them in one step were 97 ms in node, the split twin's 'twin skins' 31 to 35 ms step on the phone). */
+  private *tubesOf(js: readonly SkinJunction[]): Generator<void, Map<string, ArmTube & { radius: number }>, unknown> {
     const m = new Map<string, ArmTube & { radius: number }>();
-    for (const j of js) for (const a of j.arms) if (!m.has(a.vesselId)) m.set(a.vesselId, circuitTube(a.vesselId));
+    for (const j of js) for (const a of j.arms) if (!m.has(a.vesselId)) { m.set(a.vesselId, circuitTube(a.vesselId)); yield; }
     return m;
   }
 
@@ -383,17 +384,20 @@ export class CircuitSkinSet {
   }
 
   /** Builds the Circuit's skins (or lays in the baked ones when they were made for exactly these junctions and tubes). Any skin built before is removed first. A node that cannot be built keeps its tubes as they were, is named in `fellBack` and warned once. */
-  build(): void {
+  build(): void { for (const _ of this.buildSteps()) { /* every step */ } }
+
+  /** `build` a step per `yield` (a vessel's tube, a baked skin laid in): the split twin's scene is made in the idle slices, and the page's own when the file lands. The answer is `build`'s. */
+  *buildSteps(): Generator<void, void, unknown> {
     this.clear(); this.surfaced.clear(); for (const k of Object.keys(this.why)) delete this.why[k];
     const js = findCircuitJunctions();
     if (!js.length) return;
-    const tubes = this.tubesOf(js), warn = this.deps.warn ?? ((m: string) => console.warn(m));
+    const tubes = yield* this.tubesOf(js), warn = this.deps.warn ?? ((m: string) => console.warn(m));
     this.digest = `circuit/${skinsDigest(js, tubes)}`;
     const baked = this.deps.baked?.() ?? null, usable = baked && samePrint(baked.digest, this.digest) ? baked : null;
     const made: Built[] = [], lost: { node: string; message: string }[] = [];
     this.dropped.length = 0; this.dropped.push(...circuitFarGrowers());
     this.source = usable ? 'baked' : 'live';
-    if (usable) { for (const s of usable.skins) { const b = this.makeBuilt(s.plan, tubes, s); if (b) made.push(b); } lost.push(...usable.lost); this.dropped.length = 0; this.dropped.push(...usable.dropped); }
+    if (usable) { for (const s of usable.skins) { const b = this.makeBuilt(s.plan, tubes, s); if (b) made.push(b); yield; } lost.push(...usable.lost); this.dropped.length = 0; this.dropped.push(...usable.dropped); }
     else { const r = this.produce(js, tubes); made.push(...r.made); lost.push(...r.lost); }
     this.lostNodes.length = 0; this.lostNodes.push(...lost);
     for (const f of lost) { if (!this.fellBack.includes(f.node)) this.fellBack.push(f.node); if (!this.warned.has(f.node)) { this.warned.add(f.node); warn(`circuit ${f.message} (keeping the map's tubes there)`); } }

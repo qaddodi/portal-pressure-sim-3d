@@ -38,7 +38,9 @@ export const viewsPart = scenePart<CelScene>()({
     // the body turns into the map (or back) on the camera's own clock, from wherever it stands
     if (v === 'circuit') { if (this.circuit.t === 0) this.circuit.snapTurn(this.circuit.upright); }
     this.circuit.go(v === 'circuit', now);
-    if (v === 'circuit' && bakedCircuitPending()) { this.circuitJob?.cancel(); this.fetchCircuitSkins(); }   // (the Circuit's file is wanted now: it is fetched and its skins built at once, not in the background)
+    if (v === 'circuit' && bakedCircuitPending()) { this.circuitJob?.cancel(); this.fetchCircuitSkins(); }
+    // (the file is in and its skins are being laid in: the Circuit wants them now)
+    else if (v === 'circuit' && this.circuitJob && !this.circuitJob.done) this.circuitJob.rush();   // (the Circuit's file is wanted now: it is fetched and its skins built at once, not in the background)
     this.rig.setBounds(v === 'circuit' ? circuitBounds(this.circuit.upright) : { ...PLATE_BOUNDS, z: FIGURE_Z });
     // (the lobule is what lies between the body and the sinusoid: a move that has the sinusoid at either end passes through it, so it is on for the flight whichever view is the other end.
     //  Before, only a move TO the lobule turned it on: sinusoid <-> body (a talk's slide change) drew the sinusoid dissolving over nothing, a black gap, and then the body fading in from the dark)

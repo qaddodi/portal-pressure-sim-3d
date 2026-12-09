@@ -19,7 +19,7 @@ test('the boot waits for the Anatomy file only: baked.ts load() never fetches th
 
 test('the scene builds the Circuit\'s skins only once the file is in, asks for it after the first picture, and at once when the Circuit opens', () => {
   const scene = sceneSource();
-  assert.match(scene, /if \(!bakedCircuitPending\(\)\) this\.circuitSkins\.build\(\)/, 'nothing is meshed live while the file is on its way');
+  assert.match(scene, /if \(!bakedCircuitPending\(\)\) yield\* this\.circuitSkins\.buildSteps\(\)/, 'nothing is meshed live while the file is on its way');
   assert.match(scene, /setView[\s\S]{0,2500}v === 'circuit' && bakedCircuitPending\(\)\) \{[^}]*fetchCircuitSkins\(\)/);
   assert.match(src('scene/Stage.tsx'), /cel\.startCircuitSkins\(\)/);
 });

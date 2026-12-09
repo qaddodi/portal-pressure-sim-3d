@@ -785,8 +785,9 @@ export class LabelController {
       const bx = organ && s0 ? organBox(m.station.name, s0) : null;
       if (bx) items[items.length - 1]!.beside = bx;
     }
-    // every vessel the figure draws is a line a name keeps off (the named ones' courses above, the rest here)
-    if (d.drawn) {
+    // every vessel the figure draws is a line a name keeps off (the named ones' courses above, the rest here). With no name to place (the Lobule and the Sinusoid hide the figure's names)
+    // there is nothing to keep off them: projecting every course was a 23 to 31 ms step on the phone there (?perf at 2cbdb6c9, frames 1752, 2008, 2396)
+    if (d.drawn && items.length) {
       lines.length = 0;
       for (const l of yield* vesselLinesSteps((p, o) => d.project(p, o), d.drawn)) lines.push(l);
     }

@@ -83,22 +83,34 @@ export const skinsPart = scenePart<CelScene>()({
       baked: bakedCircuitSkins,
       endsChanged: () => { this.applyMates(); },   // (a skinned end of the map has no taper of its own: applyMates writes the map's mates again)
     });
-    this.buildCircuitSkins();
+    yield* this.buildCircuitSkinsSteps();
   },
-  buildCircuitSkins(): void {
+  /** The Circuit's skins laid in a step at a time (a vessel's tube, a baked skin): the split twin's 'twin skins' step was 31 to 35 ms on the phone, all of them in one (?perf at 2cbdb6c9). */
+  *buildCircuitSkinsSteps(): Generator<void, void, unknown> {
     if (!this.circuitSkins) return;
     this.circuitSkinKey = '';
-    if (!bakedCircuitPending()) this.circuitSkins.build();
+    if (!bakedCircuitPending()) yield* this.circuitSkins.buildSteps();
   },
+  buildCircuitSkins(): void { for (const _ of this.buildCircuitSkinsSteps()) { /* every step */ } },
   /** After the first picture: asks for the Circuit's file in the background slot; its skins are built the moment it is in. */
   startCircuitSkins(): void {
     if (!bakedCircuitPending() || this.disposed || (this.circuitJob && !this.circuitJob.done)) return;
-    this.circuitJob = whenQuiet(() => { this.fetchCircuitSkins(); return true; }, { tag: 'circuit-skins' });
+    this.circuitJob = whenQuiet(() => { this.fetchCircuitSkins(true); return true; }, { tag: 'circuit-skins' });
   },
-  fetchCircuitSkins(): void {
+  /** The Circuit's file asked for and its skins built when it is in: whole when the Circuit is wanted now,
+   *  else a step at a time in the background slot (the file's arrival ran the whole build in one task, about 100 ms in node). */
+  fetchCircuitSkins(sliced = false): void {
     void requestCircuitSkins().then(() => {
       if (this.disposed || !this.circuitSkins) return;
-      this.buildCircuitSkins(); this.applyMates(); this.moving = true; clock.invalidate('skins');
+      const done = () => { this.applyMates(); this.moving = true; clock.invalidate('skins'); };
+      if (!sliced) { this.buildCircuitSkins(); done(); return; }
+      const steps = this.buildCircuitSkinsSteps();
+      this.circuitJob = whenQuiet(() => {
+        if (this.disposed || !this.circuitSkins) return true;
+        if (!steps.next().done) return false;
+        done();
+        return true;
+      }, { tag: 'circuit-skins-build', budgetMs: 3 });
     });
   },
   /** The vessels each vessel's ends carry on into, for the shader's live-width easing (smooth joins are always on). */
