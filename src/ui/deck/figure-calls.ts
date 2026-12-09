@@ -44,8 +44,6 @@ export interface FigureCalls {
   caudate: boolean;
   /** with its short hepatic veins (plan.caudateVeins) */
   caudateVeins: boolean;
-  /** the lymph weeps as dew on the lobule and the liver (plan.weep) */
-  weep: boolean;
   /** The foci the slide is about (focus-reveal/config.ts focusOfStations: the stations it labels). */
   focus: string[];
   cards: FigCard[];
@@ -64,8 +62,7 @@ export interface FigureCalls {
 }
 
 export const EMPTY_CALLS: FigureCalls = {
-  named: [], pins: [], normalSpleen: false, marked: [], res: [], caudate: false, caudateVeins: false, weep: false,
-  focus: [], cards: [], calipers: [], spans: [], reads: [], readsTone: null, lit: [], notDrawn: [],
+  named: [], pins: [], normalSpleen: false, marked: [], res: [], caudate: false, caudateVeins: false, focus: [], cards: [], calipers: [], spans: [], reads: [], readsTone: null, lit: [], notDrawn: [],
 };
 
 /** The words of a clot mark that follows the model (callout-math.js clotWords). */
@@ -194,7 +191,7 @@ export function figureCalls(plan: FigurePlan, r: Reads = {}): FigureCalls {
   const reads = plan.callout?.reads ?? [];
   const lit = (plan.callout?.lit ?? []).filter((k) => reads.includes(k));
   const readsTone = reads.length && plan.callout?.kind === 'wedge' ? 'wedge' : null;
-  return { named, pins, normalSpleen: plan.normalOutline.includes('spleen'), marked, res: plan.res, caudate: plan.caudate, caudateVeins: plan.caudateVeins, weep: plan.weep, focus: focusOfStations(plan.labels), cards, calipers, spans,
+  return { named, pins, normalSpleen: plan.normalOutline.includes('spleen'), marked, res: plan.res, caudate: plan.caudate, caudateVeins: plan.caudateVeins, focus: focusOfStations(plan.labels), cards, calipers, spans,
     reads, readsTone, lit, notDrawn };
 }
 

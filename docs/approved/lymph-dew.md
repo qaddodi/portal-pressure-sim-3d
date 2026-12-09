@@ -30,10 +30,19 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
 
 ## Built 8 Dec 2026
 - Code: the bead, its colours and its cycle in `src/scene/disease/dew.ts`; the lobule's dew and wash in `src/scene/lobule/dew.ts`; the liver's dew,
-  runners, trails and glow in `src/scene/disease/weep.ts`; colours `dew-*` in `theme-tokens.js` (light and dark the same). A slide asks for it with
-  `weep: true` (ascites overrun and fill); tests/lymph-dew.test.ts.
+  runners, trails and glow in `src/scene/disease/weep.ts`; colours `dew-*` in `theme-tokens.js` (light and dark the same); tests/lymph-dew.test.ts.
 - How much shows follows the engine's own lymph overflow at the liver (`lymphOver` times the liver's share of the lymph flow), eased: none before the
-  overflow, all of it at the overrun's end. It comes and goes with the slide over 600 ms.
+  overflow, all of it at the overrun's end.
+
+## His words, 9 Dec 2026 (iPhone captures of 191a449ee)
+- Free play, Anatomy, day 30, ascites: "No dew". Built: the dew shows wherever the patient's liver overflows, free play and every slide of every
+  talk, Anatomy and Lobule; nothing asks for it or turns it off (the first build showed it only on the Ascites talk's overrun and fill slides).
+- Ascites talk, slide 5: "Even in the talk it's dropping fro mid liver not edge it should be edge". Cause: every device loads the organs from the
+  baked file (positions on its grid), where the outline worked out from the triangles' facing broke into pieces (727 of the 2016 rim vertices); the
+  edge picked from that piece ran along the liver's top, so the dew sat there. Built: the edge is laid on the organ's own baked rim ring (`ringD`),
+  the same on every device (`edge-fix-before-after.png` in `lymph-dew-build-8dec/`).
+- The white halo round the whole liver on that slide is the slide's own organ glow (`glow: ["liver"]`), in the approved v5 frame too; the dew's
+  glow is the faint line on the lower edge only.
 
 ## Built differently from the mock (said in the push report)
 - Each bead runs its own 14 s turn (grows in about 3 s, holds about 8.5 s, fades in about 1 s, gone about 1 s), staggered, instead of the video's

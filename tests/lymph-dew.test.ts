@@ -1,20 +1,26 @@
 // The lymph weeping as cartoon dew (Mohammad 8 Dec 2026, mock v5: "I like v5", then "build it on the real thing and make it integrate well"; docs/approved/lymph-dew.md).
-// Pins: only the Ascites talk's overrun and fill slides ask for it; the slide's ask reaches the scene through the one reconciler; the amount follows the liver's own lymph overflow;
-// the lobule's beads sit on its lymphatics as the mock laid them, none touching, none on a tract's other vessels; the liver's sit inside its own lower edge (the mesh's outline, the
-// mock's traced edge to within 3%), off the cava and portal crossing, with five runners; the glow is the mock's 12 px line blurred 6 px at 0.32, faded upward; the colours are the
-// tokens', the mock's own; the draw orders hold; Pause and Reduce Motion hold the cycle.
+// Pins: the dew follows the patient alone, wherever the liver's lymph overflows (free play and every slide: his "No dew" on free play, 9 Dec 2026), and nothing asks for it;
+// the amount follows the liver's own lymph overflow; the lobule's beads sit on its lymphatics as the mock laid them, none touching, none on a tract's other vessels; the liver's sit
+// inside its own lower edge (the organ's rim ring, the mock's traced edge to within 3%), the same on the page's baked organs as on the live ones (his "it's dropping from mid liver not
+// edge it should be edge", 9 Dec 2026: on the baked organs a loop by the triangles' facing broke and the dew sat mid liver), off the cava and portal crossing, with five runners; the
+// glow is the mock's 12 px line blurred 6 px at 0.32, faded upward; the colours are the tokens', the mock's own; the draw orders hold; Pause and Reduce Motion hold the cycle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { type BufferGeometry, Matrix4 } from 'three';
-import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
+import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
-import { figurePlan } from '../src/ui/deck/figure-plan.ts';
-import { figureCalls } from '../src/ui/deck/figure-calls.ts';
+import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { EMPTY_INTENT } from '../src/scene/intent.ts';
-import { reconcile, type ReconcileTarget } from '../src/scene/reconcile.ts';
+import { DiseaseLayer } from '../src/scene/disease/index.ts';
+import { LobuleView } from '../src/scene/lobule/view.ts';
+import { lobuleModel } from '../src/scene/lobule/model.ts';
+import { createShared } from '../src/scene/materials/cel.ts';
+import { prepareOrgans } from '../src/scene/organs/prepare.ts';
+import { caudateGeometry } from '../src/scene/organs/caudate.ts';
+import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
+import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
 import { DEW_K, DEW_PEAK, WEEP_FULL, dewColours, dewLife, dewMotion, liverOverflow, weepAmount } from '../src/scene/disease/dew.ts';
 import { LOBULE_DEW_PX, lobuleDew } from '../src/scene/lobule/dew.ts';
@@ -28,22 +34,10 @@ const decks: CopiedDeck[] = [];
 for (const id of AG_IDS) decks.push((await loadAgDeck(id)) as CopiedDeck);
 for (const id of HP_IDS) decks.push(await loadHpDeck(id));
 
-test('only the Ascites talk\'s overrun (the lobule) and fill (the whole figure) slides weep, and the ask reaches the plan and the figure\'s calls', () => {
-  const weeping: string[] = [];
-  for (const d of decks) for (const s of d.slides) {
-    const p = figurePlan(s as CopiedSlide);
-    if (p.weep) { weeping.push(`${d.id}/${s.id}`); assert.equal(figureCalls(p, {}).weep, true, `${d.id}/${s.id}: the calls carry it`); }
-  }
-  assert.deepEqual(weeping.sort(), ['ascites/fill', 'ascites/overrun']);
-});
-
-test('the reconciler turns the slide\'s weep on and off, and makes no call while it stays', () => {
-  const got: boolean[] = [];
-  const to = { setNamedVessels() {}, pinOrgans() {}, setSinceRef() {}, markVessels() {}, pick() {}, setResistors() {}, setCaudatePin() {}, setSlideFocus() {}, pointVessels() {}, setWeep(on: boolean) { got.push(on); } } as ReconcileTarget;
-  const a = reconcile(EMPTY_INTENT, { ...EMPTY_INTENT, weep: true }, to);
-  const b = reconcile(a, { ...a, named: ['x'] }, to);
-  reconcile(b, { ...EMPTY_INTENT }, to);
-  assert.deepEqual(got, [true, false]);
+test('nothing asks for the dew: no slide of any talk, no figure intent and no scene call turns it on or off; the patient\'s overflow alone does', () => {
+  for (const d of decks) for (const s of d.slides) assert.ok(!('weep' in s), `${d.id}/${s.id} asks for the dew`);
+  assert.ok(!('weep' in EMPTY_INTENT), 'the figure\'s intent has no weep');
+  assert.ok(!('setWeep' in DiseaseLayer.prototype) && !('setWeep' in LobuleView.prototype), 'no scene call gates it');
 });
 
 test('the amount follows the liver\'s own overflow: none without it, all of it at the overrun\'s end, eased between', () => {
@@ -95,22 +89,29 @@ test('the lobule\'s dew: a crown round each tract\'s lymphatic and beads along e
   assert.deepEqual(lobuleDew(buildLobule()), d, 'the same net lays the same dew');
 });
 
-// The liver's mesh as the organ layer builds it (the placed liver, at rest).
-function liverGeometry(): BufferGeometry {
-  const b = readFileSync('public/anatomy/organs.bin');
-  setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
-  return ORGAN_MESHES.liver!();
-}
-const geo = liverGeometry(), P = geo.getAttribute('position').array as Float32Array, I = geo.index!.array;
+// The liver as the organ layer draws it: the organs finished by prepare.ts (live), and the same organs through the baked file every page loads (organs/baked.ts: positions on
+// the file's grid). The page's is the one the dew is checked on.
+const organsBin = readFileSync('public/anatomy/organs.bin');
+setOrganData(organsBin.buffer.slice(organsBin.byteOffset, organsBin.byteOffset + organsBin.byteLength) as ArrayBuffer);
+const liveOrgans = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });
+const bakedBytes = encodeOrgans(liveOrgans, 'lymph-dew');
+const baked = decodeOrgans(bakedBytes.buffer.slice(bakedBytes.byteOffset, bakedBytes.byteOffset + bakedBytes.byteLength) as ArrayBuffer)!;
+const liverOf = (made: readonly (readonly [string, BufferGeometry])[]) => made.find(([id]) => id === 'liver')![1];
+const liveGeo = liverOf(liveOrgans), geo = liverOf(baked.organs);
+const arrays = (g: BufferGeometry) => [g.getAttribute('position').array as Float32Array, g.index!.array, g.getAttribute('ringD').array] as const;
+const [P, I, RD] = arrays(geo);
 
 test('the weeping edge is the liver mesh\'s own outline from the lobe\'s tip round the bottom to 38 px up past its leftmost point, the mock\'s traced edge to within 3%', () => {
-  const loop = meshOutline(P, I), edge = weepingEdge(P, loop);
-  assert.ok(loop.length > 500, `one outline loop (${loop.length})`);
+  const loop = meshOutline(I, RD), edge = weepingEdge(P, loop);
+  assert.equal(loop.length, [...RD].filter((d) => d === 0).length, 'the whole rim ring, one loop');
   const X = (v: number) => P[v * 3]!, Y = (v: number) => P[v * 3 + 1]!;
   const xs = loop.map(X), ys = loop.map(Y);
   assert.equal(X(edge[0]!), Math.max(...xs), 'starts at the rightmost point');
-  const lf = edge.findIndex((v) => X(v) === Math.min(...xs)), rise = (Y(edge[edge.length - 1]!) - Y(edge[lf]!)) / LIVER_DEW_PX;
-  assert.ok(lf > 0 && rise >= 38 && rise < 40, `on up the left side 38 px past its leftmost point (${rise.toFixed(1)})`);
+  // (the leftmost point as the edge takes it: the first on the loop at the least x; on the baked grid two can share it)
+  const lfV = loop.find((v) => X(v) === Math.min(...xs))!, lf = edge.indexOf(lfV), rise = (Y(edge[edge.length - 1]!) - Y(lfV)) / LIVER_DEW_PX;
+  // (to the vertex nearest 38 px: within half the rise of the edge's last step past it)
+  const last = Math.abs(Y(edge[edge.length - 1]!) - Y(edge[edge.length - 2]!)) / LIVER_DEW_PX;
+  assert.ok(lf > 0 && Math.abs(rise - 38) <= Math.max(1, last / 2 + 1e-6), `on up the left side 38 px past its leftmost point (${rise.toFixed(1)}, a step ${last.toFixed(1)})`);
   assert.ok(edge.some((v) => Y(v) === Math.min(...ys)), 'runs through the lowest point');
   // (the mock's edge, traced from the fill slide's frame: 396 px from its leftmost point to the tip, the tip 225 px over the lowest point, 669 px long)
   const w = (Math.max(...xs) - Math.min(...xs)) / LIVER_DEW_PX, tip = (Y(edge[0]!) - Math.min(...ys)) / LIVER_DEW_PX;
@@ -120,8 +121,29 @@ test('the weeping edge is the liver mesh\'s own outline from the lobe\'s tip rou
   }
 });
 
+test('the page\'s organs (the baked file) give the live organs\' edge and dew: the dew sits on the liver\'s lower edge on every device, never mid liver', () => {
+  const [lP, lI, lRD] = arrays(liveGeo);
+  const live = weepingEdge(lP, meshOutline(lI, lRD)), page = weepingEdge(P, meshOutline(I, RD));
+  assert.ok(live.length > 1000 && page.length > 1000, `the edge's length in vertices: live ${live.length}, page ${page.length}`);
+  const shared = page.filter((v) => live.includes(v)).length;
+  assert.ok(shared / live.length > 0.99, `the same vertices (${shared} of ${live.length})`);
+  // every bead the page lays is within the band of the live (exact) edge
+  const E = live.map((v) => [lP[v * 3]!, lP[v * 3 + 1]!] as const), px = LIVER_DEW_PX;
+  const w = new LiverWeep(); w.bind(geo);
+  const at = w.anchors();
+  w.beads.forEach((b, i) => {
+    const [x, y] = at[i]!, d = Math.min(...E.map((e) => Math.hypot(x - e[0], y - e[1]))) / px;
+    assert.ok(d <= 22 + 4.4 + 2.5, `a bead ${d.toFixed(1)} px from the liver's edge`);
+  });
+  // (what broke, 9 Dec 2026: a loop by the triangles' facing on the baked positions was 727 of the ring's 2016 vertices, and the edge picked from it 122; the beads lay mid liver.
+  //  The baked grid moves the edge's length by a pixel, so the draws land a little apart: as many beads, spread the same along the edge)
+  const ref = liverDew(lP, live), tenths = (b: readonly { at: number }[]) => [0, 1, 2, 3, 4].map((k) => b.filter((x) => x.at >= k / 5 && x.at < (k + 1) / 5).length);
+  assert.ok(Math.abs(w.beads.length - ref.length) <= 4, `as many beads (${w.beads.length} against ${ref.length})`);
+  tenths(w.beads).forEach((n, k) => assert.ok(Math.abs(n - tenths(ref)[k]!) <= 4, `as many in each fifth of the edge (${tenths(w.beads)} against ${tenths(ref)})`));
+});
+
 test('the liver\'s dew lies in the band inside its edge, none touching, none where the cava and portal vessels cross; five runners hang from the edge', () => {
-  const edge = weepingEdge(P, meshOutline(P, I)), beads = liverDew(P, edge), weep = new LiverWeep();
+  const edge = weepingEdge(P, meshOutline(I, RD)), beads = liverDew(P, edge), weep = new LiverWeep();
   weep.bind(geo);
   const at = weep.anchors(), px = LIVER_DEW_PX;
   const runs = beads.filter((b) => b.run > 0), fine = beads.filter((b) => b.run === 0);
@@ -177,7 +199,7 @@ test('the draw orders: the lobule\'s wash over the cells and under the marks, it
   assert.ok(ORDER.liverWeepTrail > gut && ORDER.liverWeep > ORDER.liverWeepTrail && ORDER.liverWeep < ORDER.pool);
 });
 
-test('the liver\'s weeping runs with the flow, holds still when paused, eases whole and still under Reduce Motion, and is not drawn without the slide or the overflow', () => {
+test('the liver\'s weeping runs with the flow, holds still when paused, eases whole and still under Reduce Motion, and is not drawn with the figure gone or without the overflow', () => {
   const weep = new LiverWeep(), I4 = new Matrix4();
   weep.bind(geo);
   dewMotion.still = false;
@@ -198,8 +220,28 @@ test('the liver\'s weeping runs with the flow, holds still when paused, eases wh
   for (let k = 0; k < 20; k++, t += 16) weep.step(t, 1, 1, 1, 1, I4);
   assert.equal(weep.cycle.turn, held, 'Reduce Motion: still');
   dewMotion.still = false;
-  weep.step(t, 1, 0, 1, 1, I4);
-  assert.deepEqual(weep.drawn, { dew: false, trail: false, glow: false }, 'off the slide: nothing drawn');
+  weep.step(t, 1, 1, 0, 1, I4);
+  assert.deepEqual(weep.drawn, { dew: false, trail: false, glow: false }, 'the figure dimmed away: nothing drawn');
   weep.step(t + 16, 0, 1, 1, 1, I4);
   assert.deepEqual(weep.drawn, { dew: false, trail: false, glow: false }, 'no overflow: nothing drawn');
+});
+
+test('free play weeps as the patient does: a decompensated liver shows its dew and glow with no talk and no slide, on the page\'s organs; a healthy one none; the lobule the same', async () => {
+  setBakedOrgans(baked);
+  const run = async (id: string) => {
+    const d = new DiseaseLayer(createShared(), []), p = await presetState(id);
+    d.organs.build();
+    d.feed(p.frame, p.params, p.healthyP, { instant: true, presence: () => 1, recruit: () => 0 }, true);
+    for (let now = 1000; now < 3000; now += 16.7) d.update(now);
+    const lobule = weepAmount(lobuleModel(p.frame as never, null, p.params).lyOver ?? 0);
+    return { bound: d.weep.bound, drawn: d.weep.drawn, lobule, over: liverOverflow((p.frame as { metrics?: { ascites?: never } }).metrics?.ascites) };
+  };
+  const sick = await run('cirr-decomp');
+  assert.ok(sick.over > 0.1, `the preset's liver overflows (${sick.over.toFixed(3)} mL/min)`);
+  assert.ok(sick.bound, 'laid on the page\'s liver');
+  assert.ok(sick.drawn.dew && sick.drawn.glow, `free play draws the dew and the glow (${JSON.stringify(sick.drawn)})`);
+  assert.ok(Math.abs(sick.lobule - weepAmount(sick.over)) < 1e-9 && sick.lobule > 0.5, `and the lobule weeps as much (${sick.lobule.toFixed(2)})`);
+  const well = await run('healthy');
+  assert.deepEqual(well.drawn, { dew: false, trail: false, glow: false }, 'a healthy liver does not weep');
+  assert.equal(well.lobule, 0);
 });

@@ -21,7 +21,7 @@ import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
 import { StrandLayer } from './strands.ts';
 import { LiverWeep } from './weep.ts';
-import { DEW_FADE_MS, liverOverflow, weepAmount } from './dew.ts';
+import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
 
 export type { BodyTargets, DiseaseFrame, DiseaseParams };
@@ -52,11 +52,9 @@ export class DiseaseLayer {
   readonly scopeRing = new ScopeRing();
   /** the ring and X on an embolized vessel (embol-marks.ts) */
   readonly embolMarks = new EmbolMarks();
-  /** the liver weeping the lymph its lymphatics cannot carry: dew, running drops and a faint glow on its lower edge (weep.ts; a slide's `weep`) */
+  /** the liver weeping the lymph its lymphatics cannot carry: dew, running drops and a faint glow on its lower edge (weep.ts), wherever the patient's liver overflows */
   readonly weep = new LiverWeep();
-  private weepOn = false;
-  /** the slide's ask, eased linearly over DEW_FADE_MS; and how much dew the liver's overflow makes, eased */
-  private weepFade = 0;
+  /** how much dew the liver's overflow makes, eased */
   private weepAmt = new Eased(0, 0.25, 0.002);
   private readonly liverM = new Matrix4();
   private fluid = new FluidFollow();
@@ -101,9 +99,6 @@ export class DiseaseLayer {
     this.organs.setBody(this.targets, this.instant);
     this.moving = true;
   }
-
-  /** A slide whose lymph overruns its lymphatics (`weep`): the liver's weeping comes in, eased, as much as its overflow makes; off lets it go. */
-  setWeep(on: boolean): void { if (on !== this.weepOn) { this.weepOn = on; this.moving = true; } }
 
   /** The ascites volume shown now (mL, eased): the abdominal wall the paracentesis needle crosses follows it. */
   get fluidMl(): number { return this.fluid.shown; }
@@ -151,19 +146,17 @@ export class DiseaseLayer {
     this.ambientOnly = !moving && (rippling || weeping.cycling) && (!rippling || this.ascites.rippleOnly);
     return moving || rippling || weeping.cycling;
   }
-  /** The liver's weeping, one frame: laid on the liver once it is built, its amount following the liver's lymph overflow (metrics.ascites), the slide's ask eased over DEW_FADE_MS. */
+  /** The liver's weeping, one frame: laid on the liver once it is built, its amount following the liver's lymph overflow (metrics.ascites) and nothing else: free play and every slide of
+   *  every talk weep as the patient does (his "No dew" on free play, 9 Dec 2026). */
   private stepWeep(now: number, dt: number, inst: boolean, m: Record<string, unknown>, flowRate: number): { eased: boolean; cycling: boolean } {
     const lp = this.organs.liverParts;
     if (lp && !this.weep.bound) this.weep.bind(lp.geometry, lp.fade);
-    let eased = this.weepAmt.to(weepAmount(liverOverflow(m.ascites as Parameters<typeof liverOverflow>[0])), dt, inst);
-    const goal = this.weepOn ? 1 : 0, k = (dt * 1000) / DEW_FADE_MS;
-    if (this.weepFade !== goal) { this.weepFade = Math.abs(goal - this.weepFade) <= k ? goal : this.weepFade + Math.sign(goal - this.weepFade) * k; eased = true; }
+    const eased = this.weepAmt.to(weepAmount(liverOverflow(m.ascites as Parameters<typeof liverOverflow>[0])), dt, inst);
     if (!lp || !this.weep.bound) return { eased, cycling: false };
     // (the liver's matrix in this layer's frame: its group is scaled about its pivot as it shrinks)
     lp.group.updateMatrix(); this.organs.group.updateMatrix();
     this.liverM.multiplyMatrices(this.organs.group.matrix, lp.group.matrix);
-    const on = this.weepFade * this.weepFade * (3 - 2 * this.weepFade);
-    return { eased, cycling: this.weep.step(now, this.weepAmt.value, on, this.organs.figureDim, flowRate, this.liverM) };
+    return { eased, cycling: this.weep.step(now, this.weepAmt.value, 1, this.organs.figureDim, flowRate, this.liverM) };
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;

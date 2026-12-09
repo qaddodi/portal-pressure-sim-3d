@@ -135,8 +135,6 @@ interface Flat {
   layers: { lymph: boolean; zones: boolean; bile: boolean; trichrome: boolean; reticulin?: boolean };
   setStainShown(s: StainKind | null): void;
   lyFade: number; bileFade: number; zoneFade: number;
-  /** a slide's lymph weeping, eased 0..1 (view.ts setWeep) */
-  weepFade: number;
   /** the lobule unit whose outline the figure draws (geometry.ts units), null for none */
   unitDrawn?: UnitShape | null;
   look: LookId;
@@ -623,8 +621,8 @@ export class Lobule3D {
     this.lap('widths and ground');
     const washing = this.stepWash(now);
     const flowing = this.stepFlow(now, rate, lymphOn, bileOn);
-    // (the dew sits on the lymphatics: it goes with the lymph layer; the wash is the tissue's, with the slide's ask alone)
-    const dewing = this.dew.step(now, c.weep, f.weepFade * lyF, f.weepFade, rate);
+    // (the dew sits on the lymphatics: it goes with the lymph layer; the wash is the tissue's. How much of both: the liver's lymph overflow, c.weep, wherever the lobule shows)
+    const dewing = this.dew.step(now, c.weep, lyF, 1, rate);
     this.lap('wash and flow');
     const unitBusy = this.stepUnit(now);
     return flowing || washing || dewing || changed || cellsBusy || marksBusy || inkBusy || hepBusy || unitBusy;

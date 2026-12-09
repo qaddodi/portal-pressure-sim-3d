@@ -5,8 +5,9 @@
 //     liver's fill and before its line, so the edge stays one crisp line over it;
 //   the dew: up to a hundred tries of fine beads in a band just inside that edge (22 px deep, denser and larger toward the edge), none on a vessel;
 //   the runners: five heavy drops at the lowest stretches that sag, let go and run down 40 to 64 px with a faint wet trail.
-// The edge is the liver mesh's own outline (the edges between a triangle that faces the camera and one that faces away), from the lobe's tip on the right round the bottom to
-// the outline's leftmost point, as the mock traced it; every part rides on the outline's vertices, so the scarring's reshape and the shrink carry it as they carry the liver.
+// The edge is the liver mesh's own outline (its rim ring, the one the organ's outline is drawn on), from the lobe's tip on the right round the bottom to 38 px up past the
+// outline's leftmost point, as the mock traced it; every part rides on the outline's vertices, so the scarring's reshape and the shrink carry it as they carry the liver.
+// It shows wherever the engine's lymph overflows at the liver: free play and every talk, every device (his "No dew" on free play, 9 Dec 2026).
 import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2 } from 'three';
 import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
@@ -39,22 +40,17 @@ const RUN_R = 4.4;
 /** Points along the edge the glow's program reads. */
 const GLOW_PTS = 64;
 
-/** The mesh's outline seen down -z: the loop of edges between a triangle that faces the camera and one that faces away, as vertex indices in order. The longest loop. */
-export function meshOutline(pos: ArrayLike<number>, index: ArrayLike<number>): number[] {
-  const nt = Math.floor(index.length / 3), faces = new Int8Array(nt);
-  for (let t = 0; t < nt; t++) {
-    const a = index[t * 3]! * 3, b = index[t * 3 + 1]! * 3, c = index[t * 3 + 2]! * 3;
-    const z = (pos[b]! - pos[a]!) * (pos[c + 1]! - pos[a + 1]!) - (pos[b + 1]! - pos[a + 1]!) * (pos[c]! - pos[a]!);
-    faces[t] = z > 0 ? 1 : z < 0 ? -1 : 0;
-  }
-  const owner = new Map<number, number>(), adj = new Map<number, number[]>(), n = pos.length / 3;
-  const link = (a: number, b: number) => { (adj.get(a) ?? adj.set(a, []).get(a)!).push(b); };
-  for (let t = 0; t < nt; t++) {
+/** The mesh's outline seen down -z, as vertex indices in order: the organ's own rim ring (`ringD` 0, the steps from the silhouette that organs/prepare.ts works out from the
+ *  file's exact positions, contour.ts ringDistance) walked along the mesh's edges; the longest loop. Not the facing of the triangles worked out again here: the page's organs are the
+ *  baked file's (organs/baked.ts), their positions on its grid, and there the near edge-on triangles along the rim flip, so a loop by facing broke into pieces (727 of the 2016
+ *  vertices on the page's liver, 9 Dec 2026). `ringD` is stored exactly, so the ring is the same on every device. */
+export function meshOutline(index: ArrayLike<number>, ringD: ArrayLike<number>): number[] {
+  const on = (v: number) => ringD[v] === 0, adj = new Map<number, number[]>();
+  const link = (a: number, b: number) => { const l = adj.get(a) ?? adj.set(a, []).get(a)!; if (!l.includes(b)) l.push(b); };
+  for (let t = 0; t + 2 < index.length; t += 3) {
     for (let k = 0; k < 3; k++) {
-      const a = index[t * 3 + k]!, b = index[t * 3 + ((k + 1) % 3)]!, key = Math.min(a, b) * n + Math.max(a, b), o = owner.get(key);
-      if (o === undefined) { owner.set(key, t); continue; }
-      owner.delete(key);
-      if (faces[o] !== faces[t] && faces[o] !== 0 && faces[t] !== 0) { link(a, b); link(b, a); }
+      const a = index[t + k]!, b = index[t + ((k + 1) % 3)]!;
+      if (on(a) && on(b)) { link(a, b); link(b, a); }
     }
   }
   const seen = new Set<number>();
@@ -88,11 +84,12 @@ export function weepingEdge(pos: ArrayLike<number>, loop: readonly number[]): nu
     return mean(fwd) <= mean(back) ? fwd : back;
   };
   const right = path(rt).reverse(), left = path(lf).slice(1);
-  // (on past the leftmost point, the way the path to it was going, until it is 38 px over it)
-  const step = left.length > 1 ? (left[left.length - 1]! - left[left.length - 2]! + n) % n : 1, dir = step === 1 ? 1 : -1;
+  // (on past the leftmost point, the way the path to it was going, to the vertex nearest 38 px over it)
+  const step = left.length > 1 ? (left[left.length - 1]! - left[left.length - 2]! + n) % n : 1, dir = step === 1 ? 1 : -1, up = EDGE_PAST_LEFT_PX * LIVER_DEW_PX;
   for (let k = (lf + dir + n) % n, i = 0; i < n; k = (k + dir + n) % n, i++) {
+    const rise = Y(k) - Y(lf);
+    if (rise >= up) { if (rise - up < up - (Y(left[left.length - 1]!) - Y(lf))) left.push(k); break; }
     left.push(k);
-    if (Y(k) - Y(lf) >= EDGE_PAST_LEFT_PX * LIVER_DEW_PX) break;
   }
   return [...right, ...left].map((k) => loop[k]!);
 }
@@ -400,10 +397,10 @@ export class LiverWeep {
     if (this.pos) return;
     this.fade = fade;
     this.uDew.fade = fade; this.uTrail.fade = fade; this.uGlow.fade = fade;
-    const pos = geometry.getAttribute('position') as BufferAttribute, idx = geometry.index;
-    if (!idx) return;
+    const pos = geometry.getAttribute('position') as BufferAttribute, idx = geometry.index, ring = geometry.getAttribute('ringD');
+    if (!idx || !ring) return;
     const P = pos.array as ArrayLike<number>;
-    this.edge = weepingEdge(P, meshOutline(P, idx.array as ArrayLike<number>));
+    this.edge = weepingEdge(P, meshOutline(idx.array as ArrayLike<number>, ring.array as ArrayLike<number>));
     if (this.edge.length < 8) return;
     this.pos = pos;
     this.now = edgeNow(P, this.edge);

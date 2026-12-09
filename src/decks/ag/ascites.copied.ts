@@ -177,7 +177,6 @@ const ASCITES_DATA: CopiedDeck = {
    "layers": [
     "lymph"
    ],
-   "weep": true,
    "data": "tiles",
    "tiles": [
     "sin",
@@ -226,7 +225,6 @@ const ASCITES_DATA: CopiedDeck = {
    "glow": [
     "liver"
    ],
-   "weep": true,
    "mark": {
     "organ": "ascites",
     "label": "Ascites {asc}"

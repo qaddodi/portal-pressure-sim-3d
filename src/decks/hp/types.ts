@@ -43,8 +43,6 @@ export interface CopiedSlide {
   callout?: Json;
   scales?: Json;
   wash?: boolean | null;
-  /** the lymph the lymphatics cannot carry weeps as dew on the lobule and the liver (scene/lobule/dew.ts, scene/disease/weep.ts; docs/approved/lymph-dew.md) */
-  weep?: boolean | null;
   procedure?: string | Table | null;
   // the cards
   data?: string | null;

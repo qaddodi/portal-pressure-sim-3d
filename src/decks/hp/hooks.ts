@@ -77,7 +77,6 @@ const TABLE: Feature[] = [
   done('callout', 'B6', 'A callout with a leader to a place in the lobule', 'src/ui/deck/figure-link.ts'),
   done('glow', 'B3', 'Parts of the figure glow while the slide is up', 'src/ui/deck/figure-link.ts'),
   done('ripple', 'B3', 'Pulse ripples along the vessels (2D draws no halo either: the slide\'s glow is what shows)', 'src/ui/deck/figure-link.ts'),
-  done('weep', 'B3', 'Lymph the lymphatics cannot carry weeps as dew on the lobule and the liver', 'src/scene/disease/weep.ts'),
   done('calipers', 'B11', 'Calipers on a varix or the spleen', 'src/ui/deck/figure-link.ts'),
   done('layers:zones', 'B8', 'The lobule\'s zone bands', 'src/ui/deck/procs-link.ts'),
   done('layers:zonemarks', 'B8', 'The lobule\'s zone numbers 1 2 3 with their arrows', 'src/scene/lobule/captions.ts'),
@@ -162,7 +161,6 @@ export function needsOf(s: CopiedSlide): string[] {
   if (s.glow) need.add('glow');
   if (s.ripple) need.add('ripple');
   if (s.calipers) need.add('calipers');
-  if (s.weep) need.add('weep');
   if (s.wash) need.add('wash');
   if (Array.isArray(s.layers) && s.layers.includes('zones')) need.add('layers:zones');
   if (Array.isArray(s.layers) && s.layers.includes('zonemarks')) need.add('layers:zonemarks');

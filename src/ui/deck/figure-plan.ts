@@ -74,8 +74,6 @@ export interface FigurePlan {
   normalOutline: string[];
   lapseGlow: OrganPin[];
   ripple: true | string | null;
-  /** The lymph overruns its lymphatics and weeps as dew (the slide's `weep`: lobule/dew.ts, disease/weep.ts). */
-  weep: boolean;
   /** Numbered glow steps (steps + glowSeq), or null. */
   steps: StepItem[] | null;
   glowSeq: number;
@@ -87,7 +85,7 @@ export interface FigurePlan {
   unresolved: string[];
 }
 
-export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null, sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, weep: false, steps: null, glowSeq: 0, since: null, bare: [], unresolved: [] };
+export const EMPTY_PLAN: FigurePlan = { labels: [], tones: {}, glow: [], organs: [], res: [], lit: [], marks: [], caudate: false, caudateVeins: false, callout: null, sites: [], calipers: [], spans: [], spot: null, normalOutline: [], lapseGlow: [], ripple: null, steps: null, glowSeq: 0, since: null, bare: [], unresolved: [] };
 
 // ── the words of a slide that point at the figure (presenter-words.js termList / slideTargets) ──
 const AUTO_TERMS = ['cavernoma'];
@@ -300,6 +298,6 @@ export function figurePlan(s: CopiedSlide): FigurePlan {
   return {
     labels: [...new Set(labelSet)], tones, glow: [...glow.values()], organs: pins, res: [...res.keys()], lit: [...lit], marks, caudate: pins.some((o) => o.id === 'caudate' || o.id === 'caudate-lobe'), caudateVeins: pins.some((o) => o.id === 'caudate'),
     callout, sites, calipers, spans, spot: sp ? { edges: sp.edges, organs: sp.organs } : null, normalOutline, lapseGlow,
-    ripple: s.ripple === true ? true : typeof s.ripple === 'string' ? s.ripple : null, weep: s.weep === true, steps, glowSeq: seq, since, bare, unresolved,
+    ripple: s.ripple === true ? true : typeof s.ripple === 'string' ? s.ripple : null, steps, glowSeq: seq, since, bare, unresolved,
   };
 }

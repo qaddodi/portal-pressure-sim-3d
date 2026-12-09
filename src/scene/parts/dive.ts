@@ -136,8 +136,6 @@ export const divePart = scenePart<CelScene>()({
   feedSinusInk(): void { const c = this.lobule.inkContext(); if (c) this.sinus.setInk(c, this.lobule.askedLens); },
   setLobuleLayers(l: Partial<LobuleLayers>): void { this.lobule.setLayers(l); this.moving = true; },
   setLobuleUnit(u: UnitId): void { this.lobule.setUnit(u); this.moving = true; },
-  /** A slide whose lymph overruns its lymphatics (a slide's `weep`): the lobule's dew and the liver's weeping come in, eased, as much as the liver's overflow makes (lymph-dew.md). */
-  setWeep(on: boolean): void { this.lobule.setWeep(on); this.disease.setWeep(on); this.moving = true; },
   /** The wedge's wash (a slide that says `wash`): amber from the central vein along the sinusoids, counted from `landedAtMs` in both small views. Off clears it. */
   setWash(on: boolean, landedAtMs = clock.now()): void {
     if (on) { this.lobule.startWash(landedAtMs); this.sinus.startWash(landedAtMs); } else { this.lobule.stopWash(); this.sinus.stopWash(); }

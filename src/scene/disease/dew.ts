@@ -16,8 +16,6 @@ export const DEW_K = 0.8;
 export const DEW_PEAK = 0.8;
 /** The liver's lymph beyond capacity, mL/min, at which all the dew shows (the Ascites talk's overrun state makes about 0.38; it starts weeping near day 20 of the two months). */
 export const WEEP_FULL = 0.35;
-/** How long the dew takes to come and go when a slide turns it on or off, ms. */
-export const DEW_FADE_MS = 600;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ease = (t: number): number => { const k = clamp01(t); return k * k * (3 - 2 * k); };
