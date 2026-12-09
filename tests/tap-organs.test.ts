@@ -160,7 +160,6 @@ test('x2d reaches the 2D x the lobe is judged on', () => { assert.ok(Math.abs(x2
 import { ORGAN_INK_VS } from '../src/scene/organs/organ-shader.ts';
 import { OrganPins, PIN_FADE_MS, PIN_PX, SELECT_PX } from '../src/scene/highlight.ts';
 import { MESHES_OF } from '../src/scene/organs/pick.ts';
-import { ORGAN_GLOW_LAYER } from '../src/scene/glow.ts';
 import { organTakesGlow } from '../src/scene/organs/glow-mask.ts';
 
 test('the organ outline widens by hiPx with hiOn and takes the highlight colour (it did neither before: the shader ignored both)', () => {
@@ -170,40 +169,31 @@ test('the organ outline widens by hiPx with hiOn and takes the highlight colour 
   assert.match(ORGAN_INK_VS, /px \+ hiOn \* hiPx/);
 });
 
-test('a tapped organ glows (one mask mesh, eased, on the organ glow layer: the blur makes the fall-off), a slide\'s pin does too, and putting the selection away fades it out; no outline is widened, no hulls', async () => {
+test('a tapped or pinned organ takes its outline and NO glow (Mohammad, 9 Dec 2026: "no halos anywhere on organs"); putting the selection away fades the outline out; no outline is widened, no hulls', async () => {
   const s = await scene();
   const byId = s.disease.organs.byId, pins = new OrganPins();
   const hi = (id: string) => byId.get(id)!.ink.uniforms.hiOn!.value as number;
-  const masks = (id: string) => byId.get(id)!.group.children.filter((c) => c.name === `highlight/glow/${id}`) as unknown as { visible: boolean; layers: { mask: number }; material: { uniforms: Record<string, { value: number }> } }[];
-  const lit = (id: string) => masks(id).filter((m) => m.visible).map((m) => m.material.uniforms.amt!.value);
-  assert.equal(SELECT_PX, 0); assert.equal(PIN_PX, 0, 'no widened outline: the glow is the highlight');
+  const glowMeshes = (id: string) => byId.get(id)!.group.children.filter((c) => c.name.startsWith(`highlight/glow/${id}`));
+  assert.equal(SELECT_PX, 0); assert.equal(PIN_PX, 0, 'no widened outline');
   assert.equal(pins.glowing, false, 'nothing lit, no glow pass');
-  pins.select(MESHES_OF.heart!);
+  for (const [id, list] of [['heart', MESHES_OF.heart!], ['spleen', MESHES_OF.spleen!], ['liver', MESHES_OF.liver!]] as const) {
+    pins.select(list);
+    for (let i = 0; i < 30; i++) pins.step(16, byId);
+    assert.equal(hi(id), 1, `${id} keeps its outline`);
+    assert.equal(glowMeshes(id).length, 0, `${id}: no glow mesh`);
+    assert.equal(pins.glowing, false, `${id} lit: no glow pass`);
+  }
+  assert.equal(hi('heart-ra'), 0);
+  pins.select([]); pins.set(['liver', 'spleen', 'stomach', 'kidney-l', 'bowel', 'colon', 'duodenum']);
   for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.equal(hi('heart'), 1); assert.equal(hi('heart-ra'), 1, 'the atrium is part of the heart');
-  // the heart and its atrium keep their outline and wear no glow (owner, 25 Nov: "remove the heart glow"; glow-mask.ts NO_GLOW_ORGANS)
-  assert.equal(lit('heart').length, 0); assert.equal(lit('heart-ra').length, 0);
-  assert.equal(masks('heart').length, 0, 'no mask mesh is even made for the heart'); assert.equal(masks('heart-ra').length, 0);
-  assert.equal(pins.glowing, false, 'the heart alone lit: no glow pass');
-  pins.select(MESHES_OF.spleen!);
-  for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.deepEqual(lit('spleen'), [1], 'a tapped organ that takes a glow: one mask mesh at full strength');
-  assert.equal(pins.glowing, true);
-  assert.equal(masks('spleen')[0]!.layers.mask, 1 << ORGAN_GLOW_LAYER, 'on the organ glow\'s own layer only: the figure\'s passes never draw it');
-  pins.select(MESHES_OF.heart!);
-  for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.equal(lit('liver').length, 0); assert.equal(hi('liver'), 0);
-  for (const [id, o] of byId) assert.equal(o.group.children.filter((c) => c.name.startsWith(`highlight/glow/${id}/`)).length, 0, `${id}: no stacked hulls`);
-  pins.set(['liver']);
-  for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.equal(hi('liver'), 1); assert.deepEqual(lit('liver'), [1]);
+  assert.equal(hi('liver'), 1);
+  for (const [id, o] of byId) { assert.equal(o.group.children.filter((c) => c.name.startsWith('highlight/glow/')).length, 0, `${id}: no glow mesh or hulls`); assert.ok(!organTakesGlow(id), id); }
+  assert.equal(pins.glowing, false); assert.equal(pins.glowAmount, 0);
   pins.select([]); pins.set([]);
   for (let i = 0; i < 30; i++) pins.step(16, byId);
-  assert.equal(hi('heart'), 0); assert.equal(hi('liver'), 0); assert.equal(lit('spleen').length, 0); assert.equal(lit('heart').length, 0); assert.equal(lit('liver').length, 0);
-  assert.equal(pins.glowing, false, 'put away: the glow pass stops');
-  // halfway through the fade the glow is part way
+  assert.equal(hi('liver'), 0); assert.equal(hi('spleen'), 0);
   pins.select(MESHES_OF.liver!); pins.step(PIN_FADE_MS / 2, byId);
-  const part = lit('liver'); assert.ok(part.length === 1 && part[0]! > 0 && part[0]! < 1, 'eases in');
+  assert.ok(hi('liver') > 0 && hi('liver') < 1, 'the outline eases in');
   assert.deepEqual(MESHES_OF.spleen, ['spleen']); assert.deepEqual(MESHES_OF.liver, ['liver']);
   s.dispose?.();
 });

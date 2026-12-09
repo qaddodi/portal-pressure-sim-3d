@@ -1,6 +1,6 @@
 # Bloom outside the right atrium on a slide (Where is the resistance, case 3)
 
-Status: KEPT (Mohammad, 25 Nov 2026, on the capture 2a54261a review, Q1: "Don't remove it").
+Status: **REMOVED** (Mohammad, 9 Dec 2026: "No need for liver glow anywhere", then "Yes no halos anywhere on organs"; docs/approved/organ-glow.md). Kept 25 Nov on the capture 2a54261a review, Q1: "Don't remove it"; that keep is overruled. The heart is still pinned on this slide (its outline), and takes no halo; the text below is the old look.
 
 What it is: the pale white bloom just outside the right atrium's edge on the Where is the resistance slide for case 3 (the cardiac cause, "Right atrium 16.4 mmHg"). It is light outside a shape's edge, like the liver's on Stiffness 7 (see `organ-glow.md`), and he has chosen to keep it. The slide authors no `glow` list; it comes from the slide's "right atrial pressure" term (Source, below).
 

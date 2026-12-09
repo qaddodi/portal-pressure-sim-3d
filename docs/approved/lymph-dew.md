@@ -41,8 +41,9 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   baked file (positions on its grid), where the outline worked out from the triangles' facing broke into pieces (727 of the 2016 rim vertices); the
   edge picked from that piece ran along the liver's top, so the dew sat there. Built: the edge is laid on the organ's own baked rim ring (`ringD`),
   the same on every device (`edge-fix-before-after.png` in `lymph-dew-build-8dec/`).
-- The white halo round the whole liver on that slide is the slide's own organ glow (`glow: ["liver"]`), in the approved v5 frame too; the dew's
-  glow is the faint line on the lower edge only.
+- The white halo round the whole liver on that slide was the slide's own organ glow (`glow: ["liver"]`), in the approved v5 frame too; the dew's
+  glow is the faint line on the lower edge only. 9 Dec 2026: every organ halo is removed (docs/approved/organ-glow.md); the dew's own soft green edge glow STAYS
+  (his words: "keep the simple glow for lymph stuff you made").
 
 ## His words, 9 Dec 2026 (iPhone recording of 3c89c597), and his pick
 - "I dont know. Can you criticize the dew? Then tell me how to make it better." Five suggestions were sent: 1 fewer, bigger drops; 2 drops on the

@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Float32BufferAttribute, type ShaderMaterial } from 'three';
 import { organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
-import { organMask, organTakesGlow } from '../src/scene/organs/glow-mask.ts';
+import { organMask } from '../src/scene/organs/glow-mask.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { PostAA } from '../src/scene/post-aa.ts';
 import { PostDof } from '../src/scene/post-dof.ts';
@@ -60,7 +60,7 @@ function lateMaterials(scene: CelScene): ShaderMaterial[] {
     const m = organMask(id, o).material as ShaderMaterial, key = m.vertexShader + m.fragmentShader;
     if (!seen.has(key)) { seen.add(key); out.push(m); }
   };
-  for (const [id, o] of organs) if (organTakesGlow(id)) addMask(id, o);
+  for (const [id, o] of organs) addMask(id, o);   // (no organ takes a glow now, but the stand-in programs are still built)
   // (the placed stomach in both states: with its art in, cut and fading at the esophagus's top, and with no art file, cut and with no fade of its own)
   const stomach = organs.get('stomach');
   if (stomach) {

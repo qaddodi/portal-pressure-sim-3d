@@ -1,5 +1,5 @@
 // A slide never lights a vessel with a halo (owner ruling Q14, 3 Dec 2026; docs/approved/organ-glow.md): a vessel its `glow`, `glowSeq` or spotlight names is named
-// (its flow marks, its label, the step numbers call it out), and the organ glow (a slide's organ in `glow`, `lapseGlow`) is the one glow a slide keeps. Every slide of every talk.
+// (its flow marks, its label, the step numbers call it out), and no organ glows either (tests/no-organ-glow.test.ts). Every slide of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';

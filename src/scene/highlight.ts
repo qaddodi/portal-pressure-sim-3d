@@ -305,7 +305,7 @@ export class OrganPins {
 
   /** The organ's glow: its mask (organs/glow-mask.ts), one weight over the organ as it is drawn, eased in with `amount`; the screen-space blur (glow-fx.ts) makes the fall-off. Made the first time the organ is lit. */
   private glowOf(id: string, o: CelObject, amount: number): void {
-    if (!organTakesGlow(id)) return;   // (the heart and its atrium: outline only, glow-mask.ts NO_GLOW_ORGANS)
+    if (!organTakesGlow(id)) return;   // (no organ wears a glow, only its outline: glow-mask.ts ORGANS_TAKE_GLOW)
     let m = this.masks.get(id);
     if (!m) {
       if (amount <= 0 || !o.group.parent) return;

@@ -12,13 +12,15 @@ import { ORGAN_GLOW_LAYER } from '../glow.ts';
 import { gate } from '../gate.ts';
 import { CUT_DISCARD } from './organ-shader.ts';
 
-// The organs that wear no glow (owner, 25 Nov: "remove the heart glow"): the heart and its right atrium (the atrium is part of the heart).
-// They keep their outline when tapped or pinned; only the halo is gone.
-// ROOT: every organ's glow is made in one place (highlight.ts `OrganPins.glowOf`, through `organMask`), so this is the one list:
-// a tap, a slide's pin and a deck link on the heart all reach it, on every deck and view.
-export const NO_GLOW_ORGANS: ReadonlySet<string> = new Set(['heart', 'heart-ra']);
-/** Whether an organ (by the organ layer's id) takes a glow when lit. */
-export const organTakesGlow = (id: string): boolean => !NO_GLOW_ORGANS.has(id);
+// NO ORGAN WEARS A GLOW (Mohammad, 9 Dec 2026, on the iPhone capture of Ascites slide 9 at cde91461, the cirrhotic liver with a white halo: "No need for liver glow anywhere", then
+// "Yes no halos anywhere on organs"). An organ keeps its outline when tapped, pinned by a slide's `glow`, `spot` or term, or named by `lapseGlow`; the halo outside the edge is gone, on every
+// organ, deck, slide, free play, case and look. (Only the lymph dew's own soft edge glow on the liver stays: disease/weep.ts, docs/approved/lymph-dew.md, he asked for it.)
+// ROOT: every organ's glow is made in one place (highlight.ts `OrganPins.glowOf`, through `organMask`), and `glowOf` asks this one gate first: a tap, a slide's pin, a deck link and a lapse
+// glow all reach it, so no organ can glow while it answers false (tests/no-organ-glow.test.ts walks every organ and every slide). The earlier per-organ list (the heart and its atrium, 25 Nov)
+// is this gate now, for all of them. The mask pipeline stays built but is never fed.
+export const ORGANS_TAKE_GLOW = false;
+/** Whether an organ (by the organ layer's id) takes a glow when lit: none does. */
+export const organTakesGlow = (_id: string): boolean => ORGANS_TAKE_GLOW;
 
 /** The dive's window as organ-shader.ts ORGAN_FS writes it (these two lines are the twin of its `q` and `win`; tests/organ-glow-mask.test.ts holds the two together). */
 export const ORGAN_WINDOW_Q = 'vec2 q = vClip.xy / vClip.w - cut.xy;';
@@ -78,7 +80,6 @@ export const GL_PROGRAMS = ORGAN_MASK_VARIANTS.map(([e, c]) => ({
 
 /** The organ's mask mesh: the organ's own geometry, the organ's own fade, window, tail and highlight colour (the same uniform objects, so nothing is copied and nothing can drift), on the organ glow's layer. Hidden until lit. */
 export function organMask(id: string, o: CelObject): Mesh {
-  if (!organTakesGlow(id)) throw new Error(`organMask: ${id} takes no glow (NO_GLOW_ORGANS)`);
   const geo = o.toonMesh.geometry, esoA = !!geo.getAttribute('esoA'), cutA = !!geo.getAttribute('cutA');
   const mat = new ShaderMaterial({ name: 'organ glow mask', vertexShader: organMaskVs(esoA, cutA), fragmentShader: organMaskFs(esoA, cutA), ...ORGAN_MASK_FLAGS,
     uniforms: { fade: o.toon.uniforms.fade!, cut: o.toon.uniforms.cut!, reveal: o.ink.uniforms.reveal!, hiColor: o.ink.uniforms.hiColor!, amt: { value: 0 } } });
