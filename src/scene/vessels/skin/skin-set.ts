@@ -28,6 +28,7 @@ import { sdArm, skinKOf, type Capsule } from './sdf.ts';
 import { SKIN_CUT_NONE, armR, SKIN_GROWERS, SKIN_HIDDEN, SKIN_HOLE_NONE, SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
 import { partKey, partOf, partSpecs, plainOf, weldOf } from './plain.ts';
 import { embolFactorOf } from '../embolized.ts';
+import { armKept, othersThereFor } from './arm-keep.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, liveFadeAt, uFadeOf, wedgeSeamD, type FadeState, type HiState } from './arm-twins.ts';
 import type { VesselObject } from '../vessel-object.ts';
 import type { ArmAxis, ArmColour } from './skin-object.ts';
@@ -1057,6 +1058,11 @@ export class SkinSet {
     let changed = false;
     for (const b of this.drawn) {
       let any = false, blend = false, weld = 1, heldBy = 0, coming = -1;   // (weld: the least share of any PRESENT growing arm's hand-over, plain.ts weldOf; a growing arm that is not there (a closed shunt) holds nothing back, weldHeld below)
+      // (each arm's presence at its seam, before any is judged: a route arm (the epigastric veins) is kept or not by the others', arm-keep.ts)
+      const prs = b.arms.map((x) => {
+        const xu = x.obj.toon.uniforms;
+        return armPresenceAt(x.obj.group.visible, xu.reveal!.value as number, (xu.fade!.value as number) / embolFactorOf(x.id), x.u);
+      });
       b.arms.forEach((a, i) => {
         const both = (fn: (d: SkinDraw, k: number) => void): void => { fn(b.draw, i); if (b.plain && a.pi >= 0) fn(b.plain.draw, a.pi); for (const p of b.parts.values()) { const k = p.keep.indexOf(i); if (k >= 0) fn(p.draw, k); } };
         const u = a.obj.toon.uniforms, v = (k: string) => u[k]!.value as { x: number; y: number; z: number; w: number };
@@ -1083,6 +1089,12 @@ export class SkinSet {
           a.here = here;
           if (here) { const wd = weldOf(pr); if (wd < weld || coming < 0) coming = i; weld = Math.min(weld, wd); heldBy++; }
           if (a.keep !== here) { a.keep = here; both((d, k) => d.setKeep?.(k, here)); any = true; }   // (an absent growing arm hands its weight to the arms that stay)
+        } else {
+          // a permanent arm whose tube is not drawn at all (the epigastric veins without the umbilical route)
+          // hands its weight to the arms that stay too: its pixels on the cava's wall were dithered away
+          // over a tube cut under the skin
+          const here = armKept(a.id, pr, othersThereFor(i, b.arms, prs));
+          if ((a.keep ?? true) !== here) { a.keep = here; both((d, k) => d.setKeep?.(k, here)); any = true; }
         }
         { const ca = u.clotA!.value as { x: number; y: number; z: number; w: number }, cp = u.clotP!.value as { x: number; y: number }, ck = `${ca.x}|${ca.y}|${ca.z}|${ca.w}|${cp.x}|${cp.y}`;
           if (a.clot !== ck) { a.clot = ck; both((d, k) => d.setClot?.(k, ca, cp)); any = true; } }
