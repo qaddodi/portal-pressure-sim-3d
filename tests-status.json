@@ -1,39 +1,165 @@
 {
-  "commit": "cc8184bb",
-  "date": "2026-12-08T08:49:35.651Z",
-  "total": 8702,
-  "failing": 5,
-  "minutes": 61,
-  "failuresTotal": 5,
+  "commit": "81e7106e",
+  "date": "2026-12-09T10:51:17.004Z",
+  "total": 8967,
+  "failing": 26,
+  "minutes": 113,
+  "failuresTotal": 26,
   "failures": [
     {
-      "file": "tests/controls-amend.test.ts",
-      "line": 28,
-      "name": "carvedilol/start: None falls short of a response (under 10%), Usual about 15%, Strong 20% or more; the slide's own is Usual, and None and Strong bring their lines",
+      "file": "tests/compare-words-name-own.test.ts",
+      "line": 22,
+      "name": "a button that swaps the treatment the slide's words name brings its own words",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/learner-words.test.ts",
+      "file": "tests/controls-effect-c.test.ts",
+      "line": 6,
+      "name": "share 3: every button and slider changes what the slide shows (tips-complete, lobule)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/css-layers.test.ts",
+      "line": 38,
+      "name": "every stylesheet puts all its rules in one layer, as its first and last line (an unlayered rule would beat every layered one)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/css-layers.test.ts",
+      "line": 57,
+      "name": "the layers come in the order a person would ask: tokens, base, shell, components, humanized, numbers, reduce, a11y (the later wins; for !important the earlier)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/deck-author.test.ts",
+      "line": 12,
+      "name": "every built-in deck, written out as your own, plays as the same slides with nothing left out",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/deck-card-fields.test.ts",
+      "line": 32,
+      "name": "every field of every slide of every deck is classified: none can be dropped quietly",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/deck-readiness.test.ts",
+      "line": 30,
+      "name": "every field of every slide is one the app has a home for",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/doppler-hv-waves.test.ts",
+      "line": 71,
+      "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/edge-words.test.ts",
+      "line": 6,
+      "name": "E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/engine-numbers.test.ts",
+      "line": 23,
+      "name": "the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app's)",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/histories.test.ts",
       "line": 19,
-      "name": "no learner-facing string breaks the word rules (lay words, British spelling, \"could not\", Pre-emptive, Child-Pugh with a hyphen)",
+      "name": "the files that ship are what the courses play on the engine pinned here",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/patient-traits-named.test.ts",
-      "line": 56,
-      "name": "no talk sets a patient trait its words do not name",
+      "file": "tests/instrument-cards.test.ts",
+      "line": 19,
+      "name": "R5: every slide whose card is tiles alone is on KEEP_TILES or PENDING, with a reason, and each listed slide is still on tiles",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/prose-tokens.test.ts",
-      "line": 123,
-      "name": "every slide's words, notes and question, and every compare button's words, read as sentences in every state they are shown in",
+      "file": "tests/junction-ends.test.ts",
+      "line": 39,
+      "name": "every junction node is drawn at its table share along its host (the host's pieces chained)",
       "kind": "testCodeFailure"
     },
     {
-      "file": "tests/tab-names-whole.test.ts",
+      "file": "tests/notes-live-numbers.test.ts",
+      "line": 49,
+      "name": "a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/notes-no-repeats.test.ts",
+      "line": 45,
+      "name": "no talk's notes say anything twice within a slide",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/organ-map-keep.test.ts",
+      "line": 82,
+      "name": "the real figure: the key of the organ layers stands still at rest while the engine ticks, and moves when the patient changes",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/press-not-queued.test.ts",
+      "line": 17,
+      "name": "a press is answered by the live engine while the answer worked out ahead is still queued, for every model-moving compare button of every deck",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/scalex-no-shadow.test.ts",
+      "line": 19,
+      "name": "a line is found by its transform-origin: any 1px-wide rule scaled from the left is on the list",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/scene-audit.test.ts",
+      "line": 44,
+      "name": "GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/shelved-switches.test.ts",
+      "line": 35,
+      "name": "no always-off switch is kept without a date",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/step-markers-look.test.ts",
+      "line": 9,
+      "name": "a figure step is a bold numeral centred in its box with the names' halo, and has no face",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/tiles-2d.test.ts",
+      "line": 129,
+      "name": "lobule: every tile of every slide is the 2D app's (name, number, unit, rating word and colour, scale bar, \"from\" line), on the 2D engine's numbers",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/timelines-start-at-day-zero.test.ts",
       "line": 13,
-      "name": "Tests tabs: at every card width the step shows every name whole",
+      "name": "every time-lapse slide of every deck plays its days, and each one that has its own patient has params, so the engine keeps its start",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/tutorial.test.ts",
+      "line": 84,
+      "name": "the numbers in tutorial/data.json are what the model gives now",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/ascites-hull.test.ts",
+      "line": 110,
+      "name": "budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallocated",
+      "kind": "testCodeFailure"
+    },
+    {
+      "file": "tests/skin-mesh.test.ts",
+      "line": 1,
+      "name": "tests/skin-mesh.test.ts",
       "kind": "testCodeFailure"
     }
   ],

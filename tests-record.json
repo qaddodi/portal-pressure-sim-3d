@@ -1,5 +1,124 @@
 [
   {
+    "date": "2026-12-09T10:51:17.004Z",
+    "commit": "81e7106e",
+    "result": "red",
+    "core": {
+      "tests/card-box-sequences.test.ts": true,
+      "tests/key-fits-card.test.ts": true,
+      "tests/catheter-ring-turns.test.ts": true,
+      "tests/core-asks-nothing.test.ts": true
+    },
+    "total": 8967,
+    "failing": 26,
+    "minutes": 113,
+    "skipped": 1,
+    "unexpectedSkips": 0,
+    "skipNames": [],
+    "failures": [
+      {
+        "file": "tests/compare-words-name-own.test.ts",
+        "line": 22,
+        "name": "a button that swaps the treatment the slide's words name brings its own words"
+      },
+      {
+        "file": "tests/controls-effect-c.test.ts",
+        "line": 6,
+        "name": "share 3: every button and slider changes what the slide shows (tips-complete, lobule)"
+      },
+      {
+        "file": "tests/css-layers.test.ts",
+        "line": 38,
+        "name": "every stylesheet puts all its rules in one layer, as its first and last line (an unlayered rule would beat every layered one)"
+      },
+      {
+        "file": "tests/css-layers.test.ts",
+        "line": 57,
+        "name": "the layers come in the order a person would ask: tokens, base, shell, components, humanized, numbers, reduce, a11y (the later wins; for !important the earlier)"
+      },
+      {
+        "file": "tests/deck-author.test.ts",
+        "line": 12,
+        "name": "every built-in deck, written out as your own, plays as the same slides with nothing left out"
+      },
+      {
+        "file": "tests/deck-card-fields.test.ts",
+        "line": 32,
+        "name": "every field of every slide of every deck is classified: none can be dropped quietly"
+      },
+      {
+        "file": "tests/deck-readiness.test.ts",
+        "line": 30,
+        "name": "every field of every slide is one the app has a home for"
+      },
+      {
+        "file": "tests/doppler-hv-waves.test.ts",
+        "line": 71,
+        "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one"
+      },
+      {
+        "file": "tests/edge-words.test.ts",
+        "line": 6,
+        "name": "E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited"
+      },
+      {
+        "file": "tests/engine-numbers.test.ts",
+        "line": 23,
+        "name": "the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app's)"
+      },
+      {
+        "file": "tests/histories.test.ts",
+        "line": 19,
+        "name": "the files that ship are what the courses play on the engine pinned here"
+      },
+      {
+        "file": "tests/instrument-cards.test.ts",
+        "line": 19,
+        "name": "R5: every slide whose card is tiles alone is on KEEP_TILES or PENDING, with a reason, and each listed slide is still on tiles"
+      },
+      {
+        "file": "tests/junction-ends.test.ts",
+        "line": 39,
+        "name": "every junction node is drawn at its table share along its host (the host's pieces chained)"
+      },
+      {
+        "file": "tests/notes-live-numbers.test.ts",
+        "line": 49,
+        "name": "a note holds no hand-typed model number: a quantity is a token, a threshold, or listed with its reason"
+      },
+      {
+        "file": "tests/notes-no-repeats.test.ts",
+        "line": 45,
+        "name": "no talk's notes say anything twice within a slide"
+      },
+      {
+        "file": "tests/organ-map-keep.test.ts",
+        "line": 82,
+        "name": "the real figure: the key of the organ layers stands still at rest while the engine ticks, and moves when the patient changes"
+      },
+      {
+        "file": "tests/press-not-queued.test.ts",
+        "line": 17,
+        "name": "a press is answered by the live engine while the answer worked out ahead is still queued, for every model-moving compare button of every deck"
+      },
+      {
+        "file": "tests/scalex-no-shadow.test.ts",
+        "line": 19,
+        "name": "a line is found by its transform-origin: any 1px-wide rule scaled from the left is on the list"
+      },
+      {
+        "file": "tests/scene-audit.test.ts",
+        "line": 44,
+        "name": "GATE: the full node scene audit has no pop candidate, no stuck ease, no rebuild storm and no frame over the budget"
+      },
+      {
+        "file": "tests/shelved-switches.test.ts",
+        "line": 35,
+        "name": "no always-off switch is kept without a date"
+      }
+    ]
+  },
+  {
     "date": "2026-12-08T08:49:35.651Z",
     "commit": "cc8184bb",
     "result": "red",
