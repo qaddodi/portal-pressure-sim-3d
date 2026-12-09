@@ -6,6 +6,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   lobule: {
     lobule: 'Blood enters the lobule at the portal tracts and leaves by the central vein. Every disease in this talk sits somewhere along that path.',
     zones: 'Oxygen is extracted along the sinusoid, so zone 3 runs closest to hypoxia. That is why ischemia and congestion hit it first.',
+    units: 'Press Classic, Portal and Acinus in turn. The tissue never changes, only the middle of the unit, and the zones only make sense in the acinus.',
+    voronoi: 'Press Voronoi and watch the hexagons give way to cells round each central vein. The textbook hexagon is a drawing; real lobules are irregular.',
     stain: 'Trichrome turns collagen blue and hepatocytes red. Press Cirrhosis and blue septa appear between the portal tracts.',
     schisto: 'Eggs lodge in the portal venules and heal as pipestem fibrosis. Read the card: the portal pressure is high, the HVPG barely moves.',
     'schisto-stain': 'Stain the same liver. The blue cuffs the portal tracts and barely reaches the sinusoids, so the wedge reads normal.',
