@@ -15,7 +15,7 @@ import { useTests } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
 import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
-import { fitPlace, fillsRoom } from './pane-need.ts';
+import { fitPlace, fillsRoom, AROUND } from './pane-need.ts';
 import { useTestsRoom } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
 import { closeMenu, useColumnStep } from '../surface/wire.ts';
@@ -74,6 +74,7 @@ export interface PaneProps {
   narrow: boolean; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number;
   /** the card has room over the pane's least (a sheet at Full, a side card): the pane's top instrument grows into it (pane-need.ts fillsRoom) */ fill?: boolean;
   /** a plot's height and a square's (dock-vars.js) */ plot: number; square: number;
+  /** the room a sheet leaves the pane's body, where the sheet is short (the IR pane's TIPS chart gives way to it); unset where the card holds it */ room?: number;
 }
 const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   trials: () => <LazyBoundary><TrialsPane /></LazyBoundary>,
@@ -286,12 +287,15 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     for (const l of swap.leaving) add(l.id, 'pane-out', l.key);
   }
   slots.sort((a, b) => PANE_ORDER.indexOf(a.id) - PANE_ORDER.indexOf(b.id));
+  // (a sheet's room for the pane's body, its head and padding off: Peek shows no body, and the side card's room is the screen's, so neither asks the chart to give way)
+  const room = place.kind === 'sheet' && !twoCol && sheetSize !== 2 ? Math.floor(place.rect.h - HEAD_H - AROUND.pad) : undefined;
   const render = (id: PaneId) => {
     const body = BUILT[id];
     // (no element between the pane and its view: 2D's child rules, .dock-pane > .instrument-view, reach it; the provider says this is the dock, where the 2D stylesheet sizes every box)
     if (!body) return <p className="t-note t-pane">{notYet(PANES[id].name)}</p>;
     const fill = fillsRoom(place.kind, sheetSize);
-    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly, fill })}</PaneHost.Provider>;
+    return <PaneHost.Provider value="dock">{body({ narrow, plot: vars.plot, square: vars.square, noteAside, tight, side: twoCol, sideBelly, fill,
+      ...(room !== undefined ? { room } : {}) })}</PaneHost.Provider>;
   };
 
   const style = {

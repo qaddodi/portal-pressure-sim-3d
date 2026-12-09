@@ -32,7 +32,14 @@ export function CaseUi({ thumb }: { thumb: boolean }) {
   const [moved, back] = useStopMoved(stop.shown, phase === 'stop');
   // a stop whose point is a picture (the bleed, through the scope) opens it as it is reached; the card then folds to its title and Continue, as it does for any look
   const opens = phase === 'stop' ? stops[at]?.open ?? null : null;
-  useEffect(() => { if (opens) openLook(opens); }, [opens, id, at]);
+  // (the card the stop opened by itself is put away as the case sets off from the stop, so the next stop's card is not left under it; a card the learner changed or opened is left)
+  useEffect(() => {
+    if (opens) openLook(opens);
+    return () => {
+      const t = useTests.getState();
+      if (opens && t.open && t.pane === opens.tool) t.close();
+    };
+  }, [opens, id, at]);
   // (on a phone or an upright iPad the Tests card is a sheet from the same foot: the stop's sheet makes way for it, and the bar says the case waits)
   const stopOn = stop.on && !(thumb && exploring);
   const [sheetH, setSheetH] = useState(0);

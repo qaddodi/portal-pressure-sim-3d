@@ -18,10 +18,11 @@ import { useTests } from '../../tests/store.ts';
 import { useShell } from '../../shell/store.ts';
 import { VIEWS } from '../../shell/views.ts';
 import type { Stop } from '../../case/types.ts';
+import { stopTitle } from '../../case/words.ts';
 import { sleep, until, pad2, tagWords, stillPage, sheet, startCaptureClock, showLanded, RELEASED, type SettleKit } from './capture-settle.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
-import { stopBase, pulledBase, lookBase, caseFolder, stopIssues, casesReadme, manifestJson, totalsOf } from './capture-cases-plan.ts';
+import { stopBase, pulledBase, openedBase, lookBase, caseFolder, stopIssues, casesReadme, manifestJson, totalsOf } from './capture-cases-plan.ts';
 import type { CaseRec, StopRec, LookRec, Manifest, Box } from './capture-cases-plan.ts';
 import { feedbackBuild, commitOf } from '../../../boot/release.ts';
 import { stampTime } from '../../capture/capture-model.ts';
@@ -73,7 +74,8 @@ export const stopKit = (i: number, stop: Stop): SettleKit => ({
   extra: () => {
     const s = useCase.getState();
     if (s.phase !== 'stop' || s.at !== i) return 'the case has not reached this stop yet';
-    return titleShown() === stop.title ? '' : 'the stop card has not taken this stop\'s words yet';
+    // (the card prints the stop's title as the app says it: the start stop is "Where the case starts", never its moment's own words)
+    return titleShown() === stopTitle(stop) ? '' : 'the stop card has not taken this stop\'s words yet';
   },
 });
 /** Still, for a look: the Tests card is up (or the view has come), the stop's card has made way or stays. */
@@ -171,6 +173,21 @@ export async function captureCases(ui: CasesUi): Promise<CasesResult> {
         await until(() => { const d = modelDay(); return d === null || Math.abs(d - stop.day) <= 1; }, real(4000));
         const md = modelDay();
         if (md !== null && Math.abs(md - stop.day) > 1) sr.issues.push(`the model stands on Day ${md} and the stop says Day ${stop.day}`);
+        // a stop that opens a Tests card on arrival (the bleed, through the scope) has the phone's sheet make way for it, as the app means it; that screen is taken as it is, then the card is put
+        // away so the stop's own card is photographed and its buttons can be pressed (and nothing is carried into the next stop)
+        const shut = async (): Promise<void> => {
+          if (!useTests.getState().open) return;
+          if (skip) clock.setDrawing(false);
+          useTests.getState().close();
+          const shotNow = await import('../../case/shot.ts');
+          shotNow.showShot(stop.shot);
+          await until(() => caseUp() && titleShown() === stopTitle(stop), real(4000));
+        };
+        if (stop.open) {
+          await until(() => useTests.getState().open || lookOpen(stop.open!.tool), real(4000));
+          if (lookOpen(stop.open.tool)) sr.opened = await shoot(openedBase(base), { step: 'opens', look: { tool: stop.open.tool, label: stop.open.label } }, 'opens', i);
+        }
+        await shut();
         sr.picture = await shoot(base, { step: 'stop' }, 'stop', i, sr.issues);
         // the iPhone's sheet pulled up: Look closer here and the figure's line are in view (a person pulls it up to use them)
         const pull = document.querySelector<HTMLElement>('.cs-phone .cs-grab');
@@ -199,7 +216,7 @@ export async function captureCases(ui: CasesUi): Promise<CasesResult> {
           if (useTests.getState().open) useTests.getState().close();
           const shotNow = await import('../../case/shot.ts');
           shotNow.showShot(stop.shot);
-          await until(() => caseUp() && titleShown() === stop.title, real(4000));
+          await until(() => caseUp() && titleShown() === stopTitle(stop), real(4000));
         }
       }
       avgPerCase = Math.max(2, Math.round((done - doneBefore) || avgPerCase));

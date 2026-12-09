@@ -151,7 +151,6 @@
 .ad-scroll > :first-child { margin-top: 0; }
 
 .ac-toggle .ac-sw { margin-left: auto; }   /* (the one switch, Switch in surface/Row.tsx, at the row's end) */
-}
 
 /* The vessel cross-section under a Thrombus slider (LumenFigure): the picture is the slide instrument's own, square, 62% of the card's width between 100 and 176 px (charts/lumen/model.ts pictureSize).
    Its height is that, from the first frame and at 0% thrombus, so the card never changes size; it takes the whole row of the controls' grid. */
@@ -159,3 +158,4 @@
 .ac-fig-in { height: clamp(100px, 62cqw, 176px); }
 .ac-fig-in > .pz-lumen { width: 100%; }
 .ac-fig[data-phone] .ac-fig-in { height: clamp(100px, 62cqw, 140px); }   /* (a phone's picture is smaller: CARD_FIG_CAP_PHONE) */
+}
