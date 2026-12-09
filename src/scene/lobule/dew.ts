@@ -1,4 +1,5 @@
-// The lobule's dew: lymph the lymphatics cannot carry beads on the lymphatic of each portal tract and along the edge lymphatics, and the lobule takes a faint lymph
+// The lobule's dew: lymph the lymphatics cannot carry beads along the interportal lymphatics (the terminal lymphatic along each edge, beside the inlet venule)
+// and, fewer, on the lymphatic of each portal tract (9 Dec 2026, LOBULE_DEW_PER), and the lobule takes a faint lymph
 // wash (Mohammad 8 Dec 2026, mock v5, "I like v5"; docs/approved/lymph-dew.md; the bead and its cycle are disease/dew.ts). Placed as the mock placed them, in its pixels
 // of the app's own lobule frames (the hexagon 302 px from centre to corner), from the lobule's own net: a crown of up to six beads round each tract's lymphatic, up to
 // eight along each edge lymphatic, no two touching, none on the tract's other vessels; then (9 Dec 2026, mock A, "Maybe more drops in lobule and color variances") as many again,
@@ -19,12 +20,18 @@ import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_H
   dewMotion, dewRandom, dewDropUniforms, dropHue, glslNum, seepLife, setDewDrop } from '../disease/dew.ts';
 import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, type LobuleNet, type P2 } from './geometry.ts';
 import type { LobClipUniforms } from './plate.ts';
-import { DISC_R } from './widths.ts';
+import { DISC_R, inletRadius } from './widths.ts';
 
 /** One pixel of the mock's lobule frames, in lobule radii (its hexagon was 302 px from centre to corner). */
 export const LOBULE_DEW_PX = 1 / 302;
 /** The tract drops that leave a trail: the mock's middling and large sizes (its radius before DEW_K, px), "the big ones". */
 export const LOBULE_TRAIL_R0 = 2.6;
+/** How many drops each portal tract's lymphatic puts out in each of the two passes, and how many each interportal lymphatic (the terminal lymphatic along an edge, beside the inlet
+ *  venules between two tracts) puts out in each pass: Mohammad 9 Dec 2026, "make the droplets seep out from the interportal lymphatics rather than the portal triads ... also portal
+ *  triads but more from the interportal veins". Most of the dew now leaves the interportal lymphatics, a few leave the tracts. */
+export const LOBULE_DEW_PER = { tract: 2, edge: 12 } as const;
+/** An interportal drop's place is at least this far (lobule px of the mock's frames) clear of the inlet venule's wall, so the whole drop shows on the cells and not on the vessel. */
+export const LOBULE_EDGE_GAP_PX = 1.5;
 
 export interface LobuleBead {
   /** its place on the regular plate (lobule radii, y down) */
@@ -47,10 +54,13 @@ const fromDisc = (c: readonly number[], x: number, y: number): [number, number] 
   const dx = x - c[0]!, dy = y - c[1]!, l = Math.hypot(dx, dy) || 1, k = Math.max(0, l - DISC_R.lv) / l;
   return [dx * k, dy * k];
 };
-/** An edge bead's seep: from the edge lymphatic's line straight out to its place, at least 1.5 px (a bead on the line seeps outward). */
-const fromLine = (n: readonly number[], off: number, px: number): [number, number] => {
-  const d = (Math.abs(off) >= 1.5 ? off : off < 0 ? -1.5 : 1.5) * px;
-  return [n[0]! * d, n[1]! * d];
+/** An interportal bead's seep: from the lymphatic's line straight in across the cells to its place (the line runs 2 to 5 px from the lobule's rim, so there is no room outward). */
+const fromLine = (n: readonly number[], d: number): [number, number] => [n[0]! * d, n[1]! * d];
+
+/** Distance from (x, y) to the segment a-b. */
+const segDist = (x: number, y: number, a: readonly number[], b: readonly number[]): number => {
+  const bx = b[0]! - a[0]!, by = b[1]! - a[1]!, bb = bx * bx + by * by, t = bb ? Math.min(1, Math.max(0, ((x - a[0]!) * bx + (y - a[1]!) * by) / bb)) : 0;
+  return Math.hypot(x - a[0]! - t * bx, y - a[1]! - t * by);
 };
 
 const arcAt = (pts: readonly P2[], t: number): { p: P2; n: P2 } => {
@@ -72,68 +82,53 @@ function edgeLymphatic(net: LobuleNet, k: number): P2[] | null {
   return from && to ? [...[...from.pts].reverse(), ...to.pts.slice(1)] : null;
 }
 
-/** The lobule's dew, placed (pure: the same net gives the same beads). The mock's draws in its order: for each tract a crown round its lymphatic, then the edge lymphatic to the
- *  next tract; one more draw for each bead it drew (the mock's bead drew one). */
+/** The lobule's dew, placed (pure: the same net gives the same beads). Two passes, the second laid clear of the first. Each pass, for each tract: up to LOBULE_DEW_PER.tract beads round
+ *  its lymphatic, then up to LOBULE_DEW_PER.edge along the interportal lymphatic to the next tract, standing clear of the inlet venule beside it (the interportal vein). */
 export function lobuleDew(net: LobuleNet): LobuleBead[] {
-  const px = LOBULE_DEW_PX, rnd = dewRandom(11), placed: [number, number, number][] = [], out: LobuleBead[] = [];
+  const px = LOBULE_DEW_PX, placed: [number, number, number][] = [], out: LobuleBead[] = [];
   // (nothing on the tract's other vessels: the venule, the arteriole and the ductule, each with a little room)
   const keepOff: [number, number, number][] = [];
   for (const t of net.triads) keepOff.push([t.x, t.y, DISC_R.pv + 2 * px], [t.ha[0], t.ha[1], DISC_R.ha * 1.6 + 2 * px], [t.bd[0], t.bd[1], DISC_R.bd * 1.6 + 2 * px]);
   const clear = (x: number, y: number, r: number) => keepOff.every(([a, b, q]) => Math.hypot(x - a, y - b) > q + r);
-  const bead = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, phase: number, [sx, sy]: [number, number]) => {
-    const r = r0 * DEW_K;
-    out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, sx, sy, on: 1, trail: at === 'tract' && r0 >= LOBULE_TRAIL_R0 });
-    rnd();
+  // (an interportal drop's whole body stands clear of every inlet venule's wall, which flares out of the tract's venule)
+  const inlets = net.courses.filter((c) => c.kind === 'in');
+  const clearOfInlet = (x: number, y: number, r: number) => inlets.every((c) => c.pts.every((q, i) => {
+    if (i + 1 >= c.pts.length) return true;
+    const w = inletRadius(i, c.pts.length, Math.hypot(q[0] - c.pts[0]![0], q[1] - c.pts[0]![1]));
+    return segDist(x, y, q, c.pts[i + 1]!) > w + r + LOBULE_EDGE_GAP_PX * px;
+  }));
+  const sizeTract = (u: number, g: () => number) => u < 0.5 ? 1.6 + g() * 1.0 : u < 0.88 ? 2.6 + g() * 1.0 : 3.6 + g() * 0.8;
+  const pass = (rnd: () => number, when: (() => number) | null, tractTries: number, edgeTries: number, near: number, shift: number) => {
+    const bead = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, [sx, sy]: [number, number]) => {
+      const r = r0 * DEW_K, phase = when ? when() : rnd();
+      // (a tract's big drops leave a trail, and so do the big drops of an interportal lymphatic)
+      out.push({ x, y, r: r * px, ink: dewInk(r), phase, th, at, sx, sy, on: 1, trail: r0 >= LOBULE_TRAIL_R0 });
+    };
+    net.triads.forEach((t, k) => {
+      // a few round the tract's lymphatic, open toward the lobule (7.5 to 18.5 px out, mostly small)
+      const c = t.lv;
+      for (let n = 0, j = 0; n < tractTries && j < LOBULE_DEW_PER.tract; n++) {
+        const g = t.a + (rnd() - 0.5) * 3.8, rr = 7.5 + Math.pow(rnd(), near) * 11, r0 = sizeTract(rnd(), rnd);
+        const x = c[0] + Math.cos(g) * rr * px, y = c[1] + Math.sin(g) * rr * px;
+        if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
+        bead(x, y, r0, 'tract', 0.4 + 0.4 * ((j + shift) / LOBULE_DEW_PER.tract), fromDisc(c, x, y)); j++;
+      }
+      // most of the dew: along the interportal lymphatic to the next tract. It leaves the lymphatic's line (2 to 5 px from the lobule's rim) and seeps inward across the cells, its place
+      // clear of the interportal vein's wall beside it, the drops spread along the line's middle 84%.
+      const lt = edgeLymphatic(net, k);
+      if (!lt) return;
+      for (let n = 0, j = 0; n < edgeTries && j < LOBULE_DEW_PER.edge; n++) {
+        const f = 0.08 + 0.84 * rnd(), d = 5 + rnd() * 16, r0 = 1.2 + rnd() * (j % 3 === 0 ? 2.0 : 1.2);
+        const { p, n: nn } = arcAt(lt, f);
+        // (the normal turned to point into the lobule)
+        const sg = nn[0] * p[0] + nn[1] * p[1] < 0 ? 1 : -1, x = p[0] + sg * nn[0] * d * px, y = p[1] + sg * nn[1] * d * px, r = r0 * DEW_K * px;
+        if (!clear(x, y, r) || !clearOfInlet(x, y, r) || !dewFits(placed, x, y, r0 * px, px)) continue;
+        bead(x, y, r0, 'edge', 0.05 + 0.5 * ((j + shift) / LOBULE_DEW_PER.edge), fromLine([sg * nn[0], sg * nn[1]], d * px)); j++;
+      }
+    });
   };
-  net.triads.forEach((t, k) => {
-    // a crown round the tract's lymphatic, open toward the lobule (the mock's: up to six of 80 tries, 7.5 to 15.5 px out, mostly small)
-    const c = t.lv;
-    for (let n = 0, j = 0; n < 80 && j < 6; n++) {
-      const g = t.a + (rnd() - 0.5) * 3.8, rr = 7.5 + Math.pow(rnd(), 1.4) * 8, u = rnd();
-      const r0 = u < 0.5 ? 1.6 + rnd() * 1.0 : u < 0.88 ? 2.6 + rnd() * 1.0 : 3.6 + rnd() * 0.8;
-      const x = c[0] + Math.cos(g) * rr * px, y = c[1] + Math.sin(g) * rr * px, phase = rnd();
-      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
-      bead(x, y, r0, 'tract', 0.05 + 0.3 * (j / 6), phase, fromDisc(c, x, y)); j++;
-    }
-    // along the edge lymphatic to the next tract: up to eight, a little off its line, mostly to the outside
-    const lt = edgeLymphatic(net, k);
-    if (!lt) return;
-    for (let j = 0; j < 8; j++) {
-      const f = 0.12 + 0.76 * (j / 7) + (rnd() - 0.5) * 0.05, off = (rnd() - 0.3) * 6, r0 = 1.2 + rnd() * (j % 3 === 0 ? 2.0 : 1.2), phase = rnd();
-      const { p, n } = arcAt(lt, Math.min(1, Math.max(0, f)));
-      // (the normal turned to point out of the lobule)
-      const sg = n[0] * p[0] + n[1] * p[1] < 0 ? -1 : 1, x = p[0] + sg * n[0] * off * px, y = p[1] + sg * n[1] * off * px;
-      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
-      bead(x, y, r0, 'edge', 0.3 + 0.5 * ((j + 0.5) / 8), phase, fromLine([sg * n[0], sg * n[1]], off, px));
-    }
-  });
-  // twice the drops (mock A): a second pass in the same order, clear of the first and of each other, its own draws (seed 29) as the mock drew them: up to six more round each
-  // tract's lymphatic (of 400 tries, 7.5 to 18.5 px out, the same sizes), then up to eight more along the edge lymphatic to the next tract (of 200 tries, anywhere on its middle
-  // 80%, up to 4.9 px off its line). Their turns (seed 37) and their overflow to show at sit between the first pass's.
-  const more = dewRandom(29), when = dewRandom(37);
-  const add = (x: number, y: number, r0: number, at: LobuleBead['at'], th: number, [sx, sy]: [number, number]) => {
-    const r = r0 * DEW_K;
-    out.push({ x, y, r: r * px, ink: dewInk(r), phase: when(), th, at, sx, sy, on: 1, trail: at === 'tract' && r0 >= LOBULE_TRAIL_R0 });
-  };
-  net.triads.forEach((t, k) => {
-    const c = t.lv;
-    for (let n = 0, j = 0; n < 400 && j < 6; n++) {
-      const g = t.a + (more() - 0.5) * 3.8, rr = 7.5 + Math.pow(more(), 1.2) * 11, u = more();
-      const r0 = u < 0.5 ? 1.6 + more() * 1.0 : u < 0.88 ? 2.6 + more() * 1.0 : 3.6 + more() * 0.8;
-      const x = c[0] + Math.cos(g) * rr * px, y = c[1] + Math.sin(g) * rr * px;
-      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
-      add(x, y, r0, 'tract', 0.05 + 0.3 * ((j + 0.5) / 6), fromDisc(c, x, y)); j++;
-    }
-    const lt = edgeLymphatic(net, k);
-    if (!lt) return;
-    for (let n = 0, j = 0; n < 200 && j < 8; n++) {
-      const f = 0.1 + 0.8 * more(), off = (more() - 0.3) * 7, r0 = 1.2 + more() * (j % 3 === 0 ? 2.0 : 1.2);
-      const { p, n: nn } = arcAt(lt, f);
-      const sg = nn[0] * p[0] + nn[1] * p[1] < 0 ? -1 : 1, x = p[0] + sg * nn[0] * off * px, y = p[1] + sg * nn[1] * off * px;
-      if (!clear(x, y, r0 * DEW_K * px) || !dewFits(placed, x, y, r0 * px, px)) continue;
-      add(x, y, r0, 'edge', 0.3 + 0.5 * ((j + 0.75) / 8), fromLine([sg * nn[0], sg * nn[1]], off, px)); j++;
-    }
-  });
+  pass(dewRandom(11), null, 80, 160, 1.4, 0);
+  pass(dewRandom(29), dewRandom(37), 400, 240, 1.2, 0.5);
   // (how far each seeps on past its place: as far again, or less where that would cross the tract's other vessels, in twentieths)
   for (const b of out) {
     let on = 20;
