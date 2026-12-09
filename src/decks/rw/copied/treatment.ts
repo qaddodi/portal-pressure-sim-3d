@@ -58,8 +58,8 @@ const COMPARED_SLIDES: CopiedDeck['slides'] = [
   'The ring is the patient before treatment, the dot on propranolol. Less blood flows in, so the dot moves left; the pressure falls less than the flow, so it lands on a steeper line.',
   'Propranolol lowers cardiac output, and the portal inflow follows it down. Pressure divided by flow is the resistance, so a smaller fall in pressure than in flow puts the patient on a higher line.',
   ['What does propranolol do to the portal flow on this plane?', 'It lowers it: less portal inflow, so the dot sits further left. The resistance line gets slightly steeper.']),
- step('carv', 'Carvedilol moves the patient furthest left',
-  'The ring is the patient before treatment, the dot on carvedilol. It cuts the inflow furthest of the beta-blockers, so the dot ends lowest of them.',
+ step('carv', 'Carvedilol moves the patient lowest',
+  'The ring is the patient before treatment, the dot on carvedilol. Its inflow cut is about propranolol\'s, and it also lowers the resistance inside the liver, so the dot ends lowest of them.',
   'Carvedilol also blocks α1 receptors, which lowers tone inside the liver, so on this plane the dot sinks further than on propranolol. '
   + 'The inflow still falls by more than the pressure does, so the line it lands on is steeper, not lower.',
   ['Why does carvedilol land lower than propranolol?', 'It also lowers the resistance inside the liver, so the pressure falls further for the same drop in inflow.'], undefined, [20, 30], ['prop']),
@@ -498,7 +498,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "notes": "Portal pressure = flow × resistance (Ohm's law), so a patient is a point on a plane: portal flow across, the gradient up (the PPG, or the PSG once a stent is in), and every line from the origin is one resistance (the gradient divided by the flow, in mmHg per L/min). Propranolol, octreotide and terlipressin reduce inflow, so the dot moves left; the pressure falls less than the flow, so it ends on a steeper line. Carvedilol moves the dot furthest left and lowest of the drugs; because it lowers the inflow too, it also ends on a steeper line, so its α1 effect does not show as a lower line on this plane. The TIPS creates a portosystemic channel: the flow rises and the pressure falls, so the dot lands on a much lower line. The resistance on this plane is that of the whole portal circuit (gradient ÷ flow), not intrahepatic resistance alone. The numbers are the model's for this one patient, not trial results.",
    "ask": [
     "On this plane, which treatments lower the flow, and which lower the resistance of the whole circuit?",
-    "The drugs move it left, carvedilol furthest, each onto a steeper line because inflow falls. A TIPS lowers the resistance of the whole circuit, so the dot drops to a much lower line."
+    "The drugs move it left, each onto a steeper line because inflow falls, and carvedilol ends lowest. A TIPS lowers the resistance of the whole circuit, so the dot drops to a much lower line."
    ]
   },
   ...COMPARED_SLIDES,
