@@ -1,6 +1,7 @@
 // The cirrhotic liver's shape on the 3D mesh: the 2D figure's own displacement field (liver-morph.js liverField: the right lobe draws toward the hilum, the left
 // lobe grows) applied to every vertex in the 2D plane, and the regenerative nodules as bumps along the normal, larger and deeper with scarring (CIRR.nod, liverSurface).
 // The mesh keeps its z; the 2D figure's own rule is that the vessels never move, so the field is gentle (CIRR.field 0.5).
+import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CIRR, liverField, liverSurface } from '../disease/copied/liver-morph.js';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
 import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
@@ -17,6 +18,25 @@ export const RIM_HEIGHT = 0.014;
 export function edgeFree(nz: number): number {
   const t = Math.min(1, Math.max(0, (nz - 0.3) / 0.45));
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * The liver mesh one organ layer owns. The baked organs are one set for the whole page, so the page's figure and the split orbit's second figure (twin.ts) were handed the SAME liver geometry,
+ * and each layer's LiverShape wrote its own patient's scarring into that one position buffer (and its normals): whichever figure wrote last set the shape of both. A schistosomiasis liver beside a
+ * cirrhotic one therefore drew the cirrhotic edge, nodular by outline over a face that had no nodules (cirrhosis 0 gives it no texture). The shape and the normals are the only arrays a layer
+ * changes, so they are copied here; the triangles and every other attribute stay shared with the file (one upload each, nothing else is a second copy).
+ */
+export function ownLiverGeometry(g: BufferGeometry): BufferGeometry {
+  const own = new BufferGeometry();
+  own.setIndex(g.index);
+  for (const name of Object.keys(g.attributes)) {
+    const a = g.getAttribute(name) as Float32BufferAttribute;
+    own.setAttribute(name, name === 'position' || name === 'normal' ? new Float32BufferAttribute(Float32Array.from(a.array), a.itemSize) : a);
+  }
+  own.groups = g.groups.map((x) => ({ ...x }));
+  own.drawRange = { ...g.drawRange };
+  own.userData = g.userData;
+  return own;
 }
 
 export class LiverShape {

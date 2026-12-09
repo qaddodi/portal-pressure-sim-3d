@@ -26,7 +26,7 @@ import { type BodyTargets, SPLENIC_GHOST, poolFill } from '../disease/targets.ts
 import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint, type RGB } from './organ-look.ts';
 import { GONE_COLOUR, GONE_COVER, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
-import { LiverShape } from './liver-shape.ts';
+import { LiverShape, ownLiverGeometry } from './liver-shape.ts';
 import { computeVertexNormals } from './vertex-normals.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
 import { x2d, x3, y2d, y3 } from '../frame2d.ts';
@@ -299,7 +299,9 @@ export class OrganLayer {
     this.built = true;
     // the finished organs: from the build's baked file when the page has it (organs/baked.ts), else made here from the organs file (prepare.ts: the rim, the depth term, the smoothed normals, about 2 s of CPU)
     const made = (meshes === ORGAN_MESHES ? bakedOrgans()?.organs : null) ?? prepareOrgans(meshes === ORGAN_MESHES ? { ...meshes, caudate: caudateGeometry } : meshes);   // (the lobe is built from 2D's outline, not shipped in the organs file)
-    for (const [id, g] of made) {
+    for (const [id, baked] of made) {
+      // (the one organ a layer reshapes: its own copy of the shape, never the file's, which every figure on the page shares)
+      const g = id === 'liver' ? ownLiverGeometry(baked) : baked;
       const st = ORGAN_STYLE[id]!;
       if (id === 'liver') {   // the surface's texture (liver-texture.ts): each vertex's place in it is its rest place in the 2D figure
         const pos = g.getAttribute('position'), uv = new Float32Array(pos.count * 2), lm = planeMap('liver');   // (the placed liver is moved: its place on the 2D figure is the move undone, placed-map.ts)
