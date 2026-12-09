@@ -5,7 +5,7 @@ import type { Deck, Slide } from '../../decks/schema.ts';
 import type { Stop } from '../deck/presenter-machine.ts';
 import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
 import { hasToolChart, hasVisualChart } from '../../decks/charts.ts';
-import { SPLIT_PAGES, FIRST } from '../../decks/overlay.ts';
+import { splitPages, FIRST } from '../../decks/overlay.ts';
 
 type F = Record<string, unknown> & { tool?: { kind?: string; range?: string; catheter?: unknown } | null };
 
@@ -35,7 +35,7 @@ const swaps = (s: F) => !!(s.preset || s.params);
 // and its words) has played, and the later part continues it. Pure.
 export const isNextPart = (deckId: string, prevId: string, nextId: string): boolean => {
   const base = nextId.replace(/-\d+$/, '');
-  return base !== nextId && SPLIT_PAGES[`${deckId}/${base}`] != null && (prevId === base || prevId.startsWith(`${base}-`));
+  return base !== nextId && splitPages()[`${deckId}/${base}`] != null && (prevId === base || prevId.startsWith(`${base}-`));
 };
 
 // 2D keepData for a slide pair. `part`: next is the next part of prev's slide. What the cut gives the first part only (FIRST:

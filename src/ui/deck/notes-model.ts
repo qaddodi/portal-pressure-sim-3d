@@ -5,7 +5,7 @@
 // "Questions you may get", answered after the talk), and the Do line: what the speaker presses beyond one Next, read from the slide itself, never written by hand.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { caseOf } from '../../decks/schema.ts';
-import { SPLIT_PAGES, partId } from '../../decks/overlay.ts';
+import { splitPages, partId } from '../../decks/overlay.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { procPlanOf, stepsOfPlan } from './procs-plan.ts';
 import { stepsOf as hvpgFollows, HVPG_STEPS } from '../talk/hvpg-plan.ts';
@@ -21,7 +21,7 @@ export function blocksOf(d: Pick<Deck, 'id' | 'slides'>): { at: number; parts: S
   const out: { at: number; parts: Slide[] }[] = [];
   d.slides.forEach((s, i) => {
     const last = out.at(-1), base = last?.parts[0];
-    const n = base ? SPLIT_PAGES[`${d.id}/${base.id}`] ?? 0 : 0;
+    const n = base ? splitPages()[`${d.id}/${base.id}`] ?? 0 : 0;
     if (base && n > 1 && last!.parts.length < n && s.id === partId(base.id, last!.parts.length)) last!.parts.push(s);
     else out.push({ at: i, parts: [s] });
   });

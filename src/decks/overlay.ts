@@ -128,6 +128,26 @@ export const SPLIT_PAGES: Readonly<Record<string, number>> = {
   'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
+/** Summary tables cut one more time on a SHORT upright phone (capture 3c89c597, an iPhone at 440 x 736: the cut above was measured at 844 high, and these three stood 58 to 81 px past their card,
+ *  their legend under the pill; his pick 9 Dec: "cut by screen height"). Gastric varices 4 and Same gradient 2 cannot be cut further (a part shows the rows it reads against). */
+export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = { 'albumin/summary': 2, 'treatment/summary': 2, 'tips-candidacy/summary': 2 };
+/** The titles of those later parts (the table's own title, then the rows the part holds). */
+export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
+  'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
+  'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
+  'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
+};
+/** An upright phone shorter than this (css px) gets the extra cuts above. */
+export const SHORT_PHONE_H = 800;
+let shortPhone: boolean | undefined;
+/** Decided once, when the first talk is read in, so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
+export function isShortPhone(): boolean {
+  if (shortPhone === undefined) shortPhone = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 && window.innerHeight < SHORT_PHONE_H;
+  return shortPhone;
+}
+/** The table of cuts for this screen: the table above, and on a short upright phone the extra ones. */
+export const splitPages = (): Readonly<Record<string, number>> => (isShortPhone() ? { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES } : SPLIT_PAGES);
+
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
  *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
  *  title names what only the later part says (albumin: the TIPS comes first, the albumin without a TIPS second).
@@ -188,13 +208,13 @@ export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>
 };
 
 /** How many slides a talk has more than the 2D deck: every slide that became several adds the rest (the menu's count). */
-export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = SPLIT_PAGES): number =>
+export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = splitPages()): number =>
   Object.entries(table).reduce((a, [k, n]) => a + (k.startsWith(`${deckId}/`) ? n - 1 : 0), 0);
 
 /** The slide a later part stands on: `brto-2` is a part of `brto` (null for a slide that is not a later part). */
 export const partBaseOf = (deckId: string, id: string): string | null => {
   const base = id.replace(/-\d+$/, '');
-  return base !== id && SPLIT_PAGES[`${deckId}/${base}`] != null ? base : null;
+  return base !== id && splitPages()[`${deckId}/${base}`] != null ? base : null;
 };
 
 /** The id of slide `i` (0-based) of a slide that became several. */
@@ -219,7 +239,7 @@ function lastWords(o: Loose, ref: (id: string) => CopiedSlide | undefined, n: nu
 }
 
 /** The deck with its slides cut where SPLIT_PAGES says (a copy; the loaded module is never changed). A key that names a slide the deck does not have is an error. */
-export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, number>> = SPLIT_PAGES): CopiedDeck {
+export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, number>> = splitPages()): CopiedDeck {
   const mine = Object.entries(table).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return c;
   const ids = new Set(c.slides.map((s) => s.id));
@@ -236,7 +256,7 @@ export function amendSplitPages(c: CopiedDeck, table: Readonly<Record<string, nu
     for (let i = 0; i < n; i++) {
       const p = clone(s) as Loose;
       p.id = partId(s.id, i);
-      const own = SPLIT_TITLES[`${c.id}/${p.id}`];
+      const own = SPLIT_TITLES[`${c.id}/${p.id}`] ?? (SHORT_PHONE_PAGES[`${c.id}/${s.id}`] === n ? SHORT_PHONE_TITLES[`${c.id}/${p.id}`] : undefined);
       if (own) p.title = own;
       Object.assign(p, SPLIT_OWN[`${c.id}/${p.id}`] ?? {});
       for (const k of FIRST) if (i > 0) delete p[k];
