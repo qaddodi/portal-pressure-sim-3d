@@ -207,10 +207,9 @@ export const TOKENS = {
     'lz-nodule-ink': 'rgba(110, 60, 84, .22)', 'lz-nodule-shadow': 'rgba(110, 50, 50, .3)', 'lz-plate-line': 'rgba(80, 50, 50, .14)',
     'lz-duct-cell': '#A3A55F', 'lz-duct-edge': 'rgba(66, 68, 28, .5)', 'lz-duct-nucleus': '#5A5D2A', 'lz-duct-lumen': '#6B6E36',
     'lz-lymph': 'rgba(150, 186, 140, .42)', 'lz-albumin-ring': 'rgba(255, 255, 255, .95)',
-    // the lymph weeping as cartoon dew (scene/disease/dew.ts; Mohammad 8 Dec 2026, mock v5, docs/approved/lymph-dew.md): one set for every look
-    'dew-body': '#A9CC98', 'dew-lit': '#E6F2DA', 'dew-ink': '#5C7A54', 'dew-trail': '#C9DFBC', 'dew-glow': '#DDEFC8', 'dew-wash': '#96BA8C',
-    // its four other tones, each bead one (Mohammad 9 Dec 2026, mock A "close greens": "Maybe more drops in lobule and color variances")
-    'dew-tone-2': '#BCD893', 'dew-tone-3': '#98C6A6', 'dew-tone-4': '#9EC386', 'dew-tone-5': '#C8E0B4',
+    // the lymph weeping as cartoon dew (scene/disease/dew.ts; Mohammad 8 Dec 2026, mock v5, docs/approved/lymph-dew.md): its trail, the liver's edge glow and the lobule's
+    // wash, one set for every look; the drops themselves are clear with a hint of each look's --ascites (his pick 8 Dec 2026, "1 Medium (1.8x, 36% straw)")
+    'dew-trail': '#C9DFBC', 'dew-glow': '#DDEFC8', 'dew-wash': '#96BA8C',
     'lz-collagen': '#966828', 'lz-rbc': 'rgba(150, 18, 40, .8)',
     // sinusoid art (WebGL): cells, lymph by protein (low, mid, high), albumin
     'sv-gl-nucleus': '#844664', 'sv-gl-basement': '#967646', 'sv-gl-endothelium': '#B8B0CC', 'sv-gl-endo-sheet': '#D2CBE6', 'sv-gl-endo-edge': '#5A5082',

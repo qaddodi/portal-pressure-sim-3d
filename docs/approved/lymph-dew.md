@@ -104,6 +104,24 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   the runners' soft trail from its place to wherever it is, at 0.34 while it is whole, fading with it. Under Reduce Motion it holds whole at its
   place and leaves no trail. Places, sizes, colours, the Medium translucency and the runners are unchanged. Drops near the edge seep over it.
 
+## His words, 8 Dec 2026, 9:59 PM ET, and his pick, 10:14 PM ET (the clear straw drop)
+- "Can we mock like transparent droplets with refraction of what's under them? Hint if yellowish (similar to the ascites color)?"
+- Mock: /mnt/project-files/lymph-dew-refract-8dec/refracting-drops-mock.png (renderer rdrop.py beside it), on his liver close-up, his runner
+  close-up and his lobule frame. His card pick: "1 Medium (1.8x, 36% straw)". This is the spec.
+- Traits: see-through, what lies under it tinted 36% of the way to the look's own ascites colour (tokens --ascites: #F0C67A in his dark look);
+  a shade crescent inside the rim up and to the left (the straw's ink at 0.32); the light it gathers, a crisp ellipse low and right (the straw half
+  way to white, at 0.45); the white highlight where the bead had it; the ink line the straw at 0.56. Every drop the same colour, liver, runners,
+  lobule. Sizes, places, turns, trails, the liver's edge glow and the lobule's wash unchanged.
+- Built (disease/dew.ts DROP, DEW_DROP_GLSL, dewDrop): it replaces the green bead's colours and its five tones (mock A, built e8a5478f6) and
+  the half see-through body (his pick "2 Medium (body 50%)", built 058a1e1db). Proof:
+  /mnt/project-files/lymph-dew-refract-8dec/build-side-by-side.png (the build within 0.5 of 255 levels of the mock drawn without its bend).
+- Not built: the bend itself (what is under magnified toward the middle). The drops are drawn in the organs' pass, before the picture under them
+  is finished, so a drop cannot read it; the bend moves that picture by at most 2 of 255 levels over the liver and the runners, 11 where a drop
+  seeps over the liver's edge line and 9 on the lobule's tract fibres at 4x. Getting it means drawing the drops and the ascites pool in the
+  vessels' pass instead.
+- Not picked: "2 Strong (2.5x, 50% straw)", "Keep today's green drops". Dropped before he saw it: a Light strength (1.3x, 22%), which at lobule
+  size read as the rejected v2 bubbles.
+
 ## Built differently from the mock (said in the push report)
 - 9 Dec: the mock showed every lobule drop whole; in the app each still runs its own turn. The mock's liver colour panel showed option B's colours;
   the liver is built with A's, as his pick says.

@@ -21,8 +21,8 @@ import { D_SMALL } from '../../ui/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
 import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
-import { DEW_BEAD_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TONE_FS_GLSL, DEW_TONE_VS_GLSL, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
-  dewSize, dewToneOf, dewToneUniforms, glslNum, runLife, setDewTones, trailLife } from './dew.ts';
+import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits, dewInk, dewMotion, dewRandom, dripLife,
+  dewSize, dewDropUniforms, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
 
 type P2 = [number, number];
 
@@ -139,8 +139,6 @@ export interface LiverBead {
   phase: number; th: number;
   /** a runner: how far it runs (the liver's units) and its sag (a share of that); 0 for a bead that stays */
   run: number; sag: number;
-  /** which of the dew's five tones it wears (dew.ts DEW_TONES; mock A, 9 Dec 2026) */
-  tone: number;
 }
 
 /** The vessels whose crossing of the edge the mock kept clear of dew ("the cava and the portal vessels cross the edge here"): the cava, the portal vein and the artery beside
@@ -174,7 +172,7 @@ export function liverDew(pos: ArrayLike<number>, edge: readonly number[]): Liver
     placed.push([x, y, RUN_R * px]);
     for (let t = 8; t <= q.L; t += 6) placed.push([p[0], p[1] - t * px, 2.2 * px]);
     const r = RUN_R * DEW_K;
-    beads.push({ at: q.at, depth: -2.5 * px, r: r * px, ink: dewInk(r), phase: (k / RUNNERS.length + q.d / DEW_PERIOD_S) % 1, th: 0.55, run: q.L * px, sag: 1.5 / q.L, tone: 0 });
+    beads.push({ at: q.at, depth: -2.5 * px, r: r * px, ink: dewInk(r), phase: (k / RUNNERS.length + q.d / DEW_PERIOD_S) % 1, th: 0.55, run: q.L * px, sag: 1.5 / q.L });
   });
   // fine dew in a band just inside the edge: denser and larger toward it
   // (the mock's draws in its order: the edge point, skipped where the vessels cross; the depth, the size, the delay; and one more for each bead it drew)
@@ -186,9 +184,8 @@ export function liverDew(pos: ArrayLike<number>, edge: readonly number[]): Liver
     const phase = rnd(), r = r0 * DEW_K;
     if (!dewFits(placed, x, y, r0 * px, px)) continue;
     rnd();
-    beads.push({ at: f, depth: (depth + r0 * 0.6) * px, r: r * px, ink: dewInk(r), phase, th: 0.05 + 0.5 * th(), run: 0, sag: 0, tone: 0 });
+    beads.push({ at: f, depth: (depth + r0 * 0.6) * px, r: r * px, ink: dewInk(r), phase, th: 0.05 + 0.5 * th(), run: 0, sag: 0 });
   }
-  dewToneOf(beads.length).forEach((k, i) => { beads[i]!.tone = k; });
   return beads;
 }
 
@@ -244,9 +241,7 @@ varying vec2 vQ;
 varying float vA;
 varying float vW;
 ${DEW_LIFE_GLSL}
-${DEW_TONE_VS_GLSL}
 void main() {
-  dewTone();
   float vis = smoothstep(aB.w, aB.w + 0.2, uAmt), u = fract(uT + aB.z);
   vec2 size; float down = 0.0, a;
   if (aR.x > 0.0) {
@@ -272,13 +267,13 @@ uniform float uPeak;
 varying vec2 vQ;
 varying float vA;
 varying float vW;
-${DEW_TONE_FS_GLSL}
+${DEW_DROP_UNIFORMS_GLSL}
 ${FADE_GLSL}
-${DEW_BEAD_GLSL}
+${DEW_DROP_GLSL}
 void main() {
   float px = max(fwidth(vQ.x), fwidth(vQ.y));
   if (vA < 0.002 || fadedOut()) discard;
-  vec4 b = dewBead(vQ, vW, px, vBody, vLit, vInk);
+  vec4 b = dewDrop(vQ, vW, px, uStraw, uGather, uDropInk);
   if (b.a < 0.002) discard;
   gl_FragColor = b * (vA * uPeak);
 }`;
@@ -402,7 +397,7 @@ export class LiverWeep {
   constructor() {
     this.group.name = 'liver-weep'; this.group.matrixAutoUpdate = false;
     const life = () => ({ uT: { value: 0 }, uStill: { value: 0 }, uAmt: { value: 0 }, uOn: { value: 0 } });
-    this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, ...dewToneUniforms() };
+    this.uDew = { ...life(), uPeak: { value: DEW_PEAK }, ...dewDropUniforms() };
     this.uTrail = { ...life(), uPx: { value: LIVER_DEW_PX }, uTrail: { value: new Color() } };
     this.uGlow = { uEdge: { value: Array.from({ length: GLOW_PTS }, () => new Vector2()) }, uLow: { value: 0 }, uPx: { value: LIVER_DEW_PX }, uGlow: { value: 0 }, uGlowC: { value: new Color() } };
   }
@@ -436,18 +431,18 @@ export class LiverWeep {
     this.out = outward(this.now);
     this.beads = liverDew(P, this.edge);
     // the beads and the runners: one quad each
-    const n = this.beads.length, C = new Float32Array(n * 12), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), R = new Float32Array(n * 8), K = new Float32Array(n * 4), I: number[] = [];
+    const n = this.beads.length, C = new Float32Array(n * 12), Q = new Float32Array(n * 8), B = new Float32Array(n * 16), R = new Float32Array(n * 8), I: number[] = [];
     this.beads.forEach((b, i) => {
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([qx, qy], k) => {
         const v = i * 4 + k;
-        Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); R.set([b.run, b.sag], v * 2); K[v] = b.tone;
+        Q.set([qx!, qy!], v * 2); B.set([b.r, b.ink, b.phase, b.th], v * 4); R.set([b.run, b.sag], v * 2);
       });
       I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(new Float32Array(n * 12), 3));
     g.setAttribute('aC', new Float32BufferAttribute(C, 3)); g.setAttribute('aQ', new Float32BufferAttribute(Q, 2));
-    g.setAttribute('aB', new Float32BufferAttribute(B, 4)); g.setAttribute('aR', new Float32BufferAttribute(R, 2)); g.setAttribute('aK', new Float32BufferAttribute(K, 1));
+    g.setAttribute('aB', new Float32BufferAttribute(B, 4)); g.setAttribute('aR', new Float32BufferAttribute(R, 2));
     g.setIndex(I);
     this.dew = new Mesh(g, new ShaderMaterial({ name: 'liver dew', vertexShader: DEW_VS, fragmentShader: DEW_FS, uniforms: this.uDew, ...WEEP_FLAGS }));
     this.dew.name = 'liver-weep/dew'; this.dew.frustumCulled = false; this.dew.renderOrder = ORDER.liverWeep;
@@ -480,7 +475,7 @@ export class LiverWeep {
   applyLook(look: LookId): void {
     this.look = look;
     const c = dewColours(look);
-    setDewTones(this.uDew, c);
+    setDewDrop(this.uDew, c);
     (this.uTrail.uTrail!.value as Color).setRGB(...c.trail); (this.uGlow.uGlowC!.value as Color).setRGB(...c.glow);
   }
 

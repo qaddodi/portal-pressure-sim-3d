@@ -29,7 +29,7 @@ import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { decodeOrgans, encodeOrgans } from '../src/scene/organs/baked.ts';
 import { presetState } from './b4-presets.ts';
 import { ORDER, ORGAN_ORDER, GUT_RENDER, organOrder } from '../src/scene/compositor.ts';
-import { DEW_BEAD_GLSL, DEW_BODY, DEW_K, DEW_PEAK, DEW_TONES, DEW_TRAIL_GLSL, TRAIL, dewBead, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, dewToneOf, liverOverflow, seepLife, trailAt, trailOut,
+import { DEW_DROP_GLSL, DROP, DEW_K, DEW_PEAK, DEW_TRAIL_GLSL, TRAIL, dewDrop, WEEP_FULL, dewColours, dripLife, DRIP_R, dewMotion, liverOverflow, seepLife, trailAt, trailOut,
   weepAmount } from '../src/scene/disease/dew.ts';
 import { GL_PROGRAMS as LOBULE_PROGRAMS, LOBULE_DEW_PX, LOBULE_TRAIL_R0, LobuleDew, lobuleBeadNow, lobuleDew, lobuleTrailNow } from '../src/scene/lobule/dew.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
@@ -38,6 +38,7 @@ import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
 import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
+import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
 
 const decks: CopiedDeck[] = [];
@@ -179,26 +180,23 @@ test('the lobule\'s drops seep out of their lymphatic: whole at their place mid 
   assert.deepEqual(seepLife(0.9), [0, 0, 1]);
 });
 
-test('every bead of the lobule and the liver wears one of mock A\'s five close greens: the approved bead and four beside it, each tone in use, the same each time', () => {
+test('every drop of the lobule and the liver is the one clear drop with a hint of its look\'s ascites straw (his pick "1 Medium (1.8x, 36% straw)", 8 Dec 2026): no drop has a tone of its own', () => {
   const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
-  for (const look of ['light', 'dark'] as const) {
-    const c = dewColours(look);
-    assert.equal(c.tones.length, DEW_TONES);
-    assert.deepEqual(c.tones[0], { body: c.body, lit: c.lit, ink: c.ink }, 'the first tone is the approved bead');
-    assert.deepEqual(c.tones.map((t) => hex(t.body)), ['#A9CC98', '#BCD893', '#98C6A6', '#9EC386', '#C8E0B4'], `${look}: mock A's greens`);
-    // (mock A: a tone's lit disc half way to white, its ink at 0.56 of its body)
-    for (const t of c.tones.slice(1)) for (let k = 0; k < 3; k++) {
-      assert.ok(Math.abs(t.lit[k]! - (t.body[k]! + (1 - t.body[k]!) * 0.5)) < 1e-9 && Math.abs(t.ink[k]! - t.body[k]! * 0.56) < 1e-9, 'a tone\'s lit and ink');
+  for (const look of LOOK_IDS) {
+    const c = dewColours(look), s = lookColours(look).rgb01('--ascites');
+    assert.deepEqual(c.straw, s, `${look}: the straw is the look's ascites`);
+    for (let k = 0; k < 3; k++) {
+      assert.ok(Math.abs(c.gather[k]! - (s[k]! + (1 - s[k]!) * 0.5)) < 1e-12, `${look}: the gathered light half way to white`);
+      assert.ok(Math.abs(c.ink[k]! - s[k]! * 0.56) < 1e-12, `${look}: the ink at 0.56 of the straw`);
     }
   }
-  const P = geo.getAttribute('position').array, lob = lobuleDew(buildLobule());
-  const liv = liverDew(P, weepingEdge(P, meshOutline(geo.index!.array, geo.getAttribute('ringD').array)));
-  for (const [name, beads] of [['lobule', lob], ['liver', liv]] as const) {
-    assert.deepEqual(beads.map((b) => b.tone), dewToneOf(beads.length), `${name}: mock A's draws, in the order the beads were laid`);
-    const used = new Set(beads.map((b) => b.tone));
-    for (let k = 0; k < DEW_TONES; k++) assert.ok(used.has(k), `${name}: tone ${k} unused`);
-    // (no tone carries most of the dew)
-    for (let k = 0; k < DEW_TONES; k++) assert.ok(beads.filter((b) => b.tone === k).length <= beads.length * 0.4, `${name}: tone ${k} too common`);
+  assert.equal(hex(dewColours('dark').straw), '#F0C67A', 'the mock\'s straw in his look');
+  assert.deepEqual(DROP, { tint: 0.36, shade: 0.32, gather: 0.45, gatherWhite: 0.5, ink: 0.56 }, 'the picked mock\'s numbers');
+  // (the programs read one straw for every drop: no tone attribute, no tone uniforms)
+  for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!]) {
+    const vs = shaderText(prog.vs), fs = shaderText(prog.fs);
+    assert.ok(!vs.includes('aK') && !vs.includes('uBodies') && !fs.includes('vBody'), `${prog.name}: a tone per drop`);
+    assert.ok(fs.includes('dewDrop(vQ, vW, px, uStraw, uGather, uDropInk)'), `${prog.name} draws the one drop`);
   }
 });
 
@@ -377,33 +375,42 @@ test('the lobule\'s big drops from each portal triad leave the liver runners\' s
   assert.deepEqual(tc.map((v) => +v.toFixed(6)), dewColours('light').trail.map((v) => +v.toFixed(6)));
 });
 
-test('the drops are translucent (his pick "2 Medium (body 50%)"): the body half see-through, the lit disc, the highlight and the ink line whole, the colours unchanged', () => {
-  assert.equal(DEW_BODY, 0.5);
-  const tone = dewColours('light').tones[0]!, w = 0.2, px = 0.02;
-  const at = (x: number, y: number) => dewBead([x, y], w, px, tone);
-  const body = at(0.62, -0.62), lit = at(-0.1, 0.1), hi = at(-0.36, 0.42), ink = at(0.0, -1.0), out = at(0, -1.2);
-  assert.ok(Math.abs(body[3] - DEW_BODY) < 1e-9, `the body ${body[3]}`);
-  assert.deepEqual([lit[3], hi[3], ink[3]], [1, 1, 1], 'the lit disc, the highlight and the ink line whole');
-  assert.equal(out[3], 0, 'nothing outside the drop');
-  // (the colours themselves are the approved bead's: un-premultiplied, the body is the tone's body, the lit disc its lit, the highlight white, the ink its ink)
-  const un = (c: readonly number[]) => c.slice(0, 3).map((v) => +(v / c[3]!).toFixed(9));
-  assert.deepEqual(un(body), tone.body.map((v) => +v.toFixed(9)));
-  assert.deepEqual(un(lit), tone.lit.map((v) => +v.toFixed(9)));
-  assert.deepEqual(un(hi), [1, 1, 1]);
-  assert.deepEqual(un(ink), tone.ink.map((v) => +v.toFixed(9)));
-  // (the program does the same: one line sets how opaque, after the colours)
-  assert.ok(shaderText(DEW_BEAD_GLSL).includes('a *= mix(mix(mix(0.5000, 1.0, lm), 1.0, hm), 1.0, im);'), 'the program\'s opacity');
-  for (const prog of [GL_PROGRAMS.find((p) => p.name === 'liver dew')!, LOBULE_PROGRAMS.find((p) => p.name === 'lobule dew')!]) {
-    assert.ok(shaderText(prog.fs).includes(shaderText(DEW_BEAD_GLSL).trim()), `${prog.name} draws the one bead`);
+test('the drop is the picked mock\'s, laid over what lies under it: the straw tint, the shade crescent up and left, the gathered light low and right, the highlight, the ink line', () => {
+  const c = dewColours('dark'), w = 0.2, px = 0.02, under: [number, number, number] = [0.3, 0.2, 0.15];
+  const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const lay = (x: readonly number[], y: readonly number[], k: number) => x.map((v, i) => v + (y[i]! - v) * k);
+  // (the mock's own steps, rdrop.py with no bend: what is under, tinted; each layer over that in turn; the whole at its coverage)
+  const mock = (x: number, y: number) => {
+    const d = Math.hypot(x, y), h = 0.5 * px;
+    let col = lay(under, c.straw, DROP.tint);
+    col = lay(col, c.ink, ss(0.86 - h, 0.86 + h, Math.hypot(x - 0.16, y + 0.16)) * DROP.shade);
+    col = lay(col, c.gather, (1 - ss(1 - 3 * h, 1 + 3 * h, Math.hypot((x - 0.3) / 0.36, (y + 0.38) / 0.26))) * DROP.gather);
+    const qx = x + 0.36, qy = y - 0.42, e = Math.hypot((0.7880108 * qx + 0.6156615 * qy) / 0.26, (-0.6156615 * qx + 0.7880108 * qy) / 0.16), hp = 0.5 * px / 0.16;
+    col = lay(col, [1, 1, 1], 1 - ss(1 - hp, 1 + hp, e));
+    col = lay(col, c.ink, ss(1 - 0.5 * w - h, 1 - 0.5 * w + h, d));
+    return lay(under, col, 1 - ss(1 + 0.5 * w - h, 1 + 0.5 * w + h, d));
+  };
+  for (const [x, y] of [[0, 0], [-0.62, 0.55], [0.3, -0.38], [-0.36, 0.42], [0, -1], [0.7, 0.2], [0, -1.2], [0.5, -0.6], [-0.2, -0.5]] as const) {
+    const q = dewDrop([x, y], w, px, c), got = under.map((u, i) => q[i]! + u * (1 - q[3]));
+    mock(x, y).forEach((v, i) => assert.ok(Math.abs(got[i]! - v) < 1e-9, `at ${x}, ${y}: ${got[i]} for the mock's ${v}`));
   }
+  // (see-through: in its plain middle 0.64 of what lies under it shows; the highlight and the ink line hide it; nothing outside it)
+  assert.ok(Math.abs(dewDrop([0, 0], w, px, c)[3] - DROP.tint) < 1e-9);
+  assert.equal(dewDrop([-0.36, 0.42], w, px, c)[3], 1); assert.equal(dewDrop([0, -1], w, px, c)[3], 1); assert.equal(dewDrop([0, -1.2], w, px, c)[3], 0);
+  // (the program is the twin, line for line: its numbers and its layers in the mock's order)
+  const g = shaderText(DEW_DROP_GLSL);
+  for (const line of ['float keep = 0.6400;', 'vec3 c = straw * 0.3600;', 'length(p - vec2(0.16, -0.16))) * 0.3200;', 'vec2(0.36, 0.26)))) * 0.4500;',
+    'c = mix(c, ink, sm); keep *= 1.0 - sm;', 'c = mix(c, gather, gm); keep *= 1.0 - gm;', 'c = mix(c, vec3(1.0), hm); keep *= 1.0 - hm;', 'c = mix(c, ink, im); keep *= 1.0 - im;',
+    'return vec4(c * a, a * (1.0 - keep));']) assert.ok(g.includes(line), line);
+  assert.ok(g.indexOf('* 0.3200') < g.indexOf('* 0.4500') && g.indexOf('* 0.4500') < g.indexOf('vec3(1.0), hm') && g.indexOf('vec3(1.0), hm') < g.indexOf('c = mix(c, ink, im)'));
 });
 
-test('the colours are the tokens\', and the tokens are the approved mock\'s', () => {
+test('the trail, the glow and the wash keep their tokens, the approved mock\'s', () => {
   const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
   for (const look of ['light', 'dark'] as const) {
     const c = dewColours(look);
-    assert.deepEqual([hex(c.body), hex(c.lit), hex(c.ink), hex(c.trail), hex(c.glow), hex(c.wash)], ['#A9CC98', '#E6F2DA', '#5C7A54', '#C9DFBC', '#DDEFC8', '#96BA8C'], look);
-    assert.deepEqual(c.body, lookColours(look).rgb01('--dew-body'));
+    assert.deepEqual([hex(c.trail), hex(c.glow), hex(c.wash)], ['#C9DFBC', '#DDEFC8', '#96BA8C'], look);
+    assert.deepEqual(c.trail, lookColours(look).rgb01('--dew-trail'));
   }
   assert.equal(DEW_PEAK, 0.8);
   assert.equal(DEW_K, 0.8);
