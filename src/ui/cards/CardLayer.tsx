@@ -190,6 +190,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // A data card whose fit is spent and still stands taller than its room keeps its height and the words page instead (a path's words are held at 12 px, so zooming it
   // does not shorten it: Variceal bleed 14, stress capture c0d955e1, 360 px in 304). Sticky for the slide, so the plan does not swing between the two.
   const [holdMap, setHoldMap] = useState<Record<string, boolean>>({});
+  // (and the words' own: their fit is made, they were measured at it, and they still stand taller than their room;
+  //  the plan lets them take a few px of the figure's floor, never the pill's room: plan.ts WORDS_SPARE)
+  const [wordsHoldMap, setWordsHoldMap] = useState<Record<string, boolean>>({});
   const dataVars = fitK != null && fitK < 1 ? { ...ladVars, '--pz-fit': fitK } : ladVars;
   // (a phone on its side, a table card past its room after every step: its rows sit closer, one last step; the type never shrinks)
   const [tightMap, setTightMap] = useState<Record<string, boolean>>({});
@@ -210,7 +213,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
-  const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0 }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] }] : [])] : [];
+  const needs: Need[] = view ? [{ id: view.words, slot: 'words', visual: view.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: !!wordsHoldMap[pagesKey] }, ...(view.data ? [{ id: view.data, slot: 'data' as const, h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: !!holdMap[pagesKey] }] : [])] : [];
   // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
   // slide's own, C-21)
   const asked = view ? cameraAsk(view, cathPlace(stops, pos)).shot : undefined;
@@ -246,7 +249,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const fitBusy = pairOver && !ladBusy && fitK === undefined && plan.overflow.includes(view?.data ?? 'ladder');
   const tooTall = !!view && plan.overflow.includes(view.words) && wordsHit?.sig === sig && !ladBusy && !fitBusy;
   // (a phone on its side, a table card past its room at its one width: its rows sit closer, one last step; the type never shrinks)
-  const tightens = plan.sideways && tooTall && !tight && !!view && pages >= capOf(view) && view.slide?.visual === 'table';
+  // (and an upright phone as short as the capture's 440 x 736, whose tables are cut for 844: Gastric varices 19, Treatment 22 and six more stood 13 to 81 px past their card, capture 3c89c597)
+  const tightens = (plan.sideways || plan.layout === 'stack') && tooTall && !tight && !!view && pages >= capOf(view) && view.slide?.visual === 'table';
   const wfitBusy = tooTall && !alone && !tightens && !!view && pages >= capOf(view) && wfitK === undefined;
   useLayoutEffect(() => {
     if (!view) return;
@@ -280,6 +284,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (the fit has been made, the card was measured at it, and it still stands taller than its room: it cannot go smaller)
   const spent = ladOn && fitK !== undefined && !holdMap[pagesKey] && dataHit?.sig === sig && dataHit.f !== false && dataHit.open === 0 && dataHit.h > plan.maxH.data + 0.5;
   useLayoutEffect(() => { if (spent) setHoldMap((m) => ({ ...m, [pagesKey]: true })); }, [spent, pagesKey]);
+  const wordsMeasured = wordsHit?.sig === sig && wordsHit.f !== false && wordsHit.open === 0;
+  const wordsSpent = ladOn && wfitK !== undefined && !wordsHoldMap[pagesKey] && wordsMeasured && (wordsHit?.h ?? 0) > plan.maxH.words + 0.5;
+  useLayoutEffect(() => { if (wordsSpent) setWordsHoldMap((m) => ({ ...m, [pagesKey]: true })); }, [wordsSpent, pagesKey]);
   useLayoutEffect(() => { setPageCount(pages); }, [pages, setPageCount, wordsKey]);
 
   // a leaving card stays where it was while it goes

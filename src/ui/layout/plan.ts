@@ -200,6 +200,8 @@ export const pzhOf = (vp: Viewport) => (vp.h > vp.w && vp.w >= 700 ? Math.min(vp
 export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id === 'title' ? 'outline' : n.id === 'check' ? 'check' : n.visual || 'table');
 /** A centred card's box: its width, its tallest, the top of its room, the room's height and `foot`, the lowest its foot may stand (above the pill where the card's column meets it). */
 export interface CentredBox { w: number; maxH: number; top: number; room: number; foot: number }
+/** The most a words card at its fit floor may take from the figure's floor on a stacked screen (px): a few percent of that floor (162 px on a 736 px phone). */
+export const WORDS_SPARE = 24;
 /** The lowest a centred card `w` wide may reach on a wide screen: the pill's top less the pair's 8 px where the card's column meets the pill's (review 3 Dec P-01: a tall table, outline,
  *  quick check, chart or the six ladders ran 26 to 267 px under the Back / Next pill on a Mac), else the screen's foot margin. */
 function wideFoot(vp: Viewport, w: number, low: number): number {
@@ -347,6 +349,13 @@ export function planLayout(
       dh2 = Math.round(Math.min(dh, maxH.data));
       wh2 = Math.round(Math.min(wh, col - dh2));
       maxH.data = Math.min(maxH.data, dh2); maxH.words = Math.min(maxH.words, wh2);
+    }
+    // The words' own last step (their fit is at its 12 px floor and they still stand taller than what the instrument leaves them: capture 3c89c597, an iPhone at 440 x 736, Ascites 21 and
+    // Carvedilol 5: the card stood 9 to 10 px short and the pill covered the last line): the words keep their height and the figure gives up that much of its floor, never more than WORDS_SPARE.
+    // (`hold` on the words need is set by the card layer once the fit has been made and the card was measured at it; a card that fits is never touched.)
+    if (words && data && words.hold && wh > wh2 && wh + dh > col) {
+      const spare = Math.min(wh - wh2, WORDS_SPARE);
+      wh2 += spare; maxH.words += spare;
     }
     // A card standing alone is held to its room as well (review 3 Dec P-02: a lone table 1200 px tall ran to y 1270 on a 956 px phone and left the figure a 4 px strip; a lone words card's
     // title stood above the screen). The plan reports it in `overflow` from its measured height, as for a pair.
