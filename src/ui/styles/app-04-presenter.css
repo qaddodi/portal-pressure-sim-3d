@@ -437,7 +437,7 @@ html.thumb-ui .pz-int-go { align-self: stretch; }
    chart gave back; the same formulas as the instrument's), then scaled by presenter.js fitChart. The cell's chart then has the instrument's layout, label
    places, plot shape and relative type; the card hugs the six. This took back the 26 Oct larger lettering (4.5 cqi, to 20 px) and the first 28 Oct try, which
    laid the chart out afresh at the cell's size and crowded its plot.) */
-.pz:not(.stack) .pz-cell { --ch-cap: max(12px, calc(var(--s-cap) * .74)); --lad-w: calc(var(--pz-cw) - 2 * var(--pz-cp)); --lad-f: var(--ch-cap); --lad-h: calc(min(max(.62 * var(--lad-w), 28 * var(--pzh)), 40 * var(--pzh)) - 1.6 * var(--lad-f)); }
+.pz:not(.stack) .pz-cell { --ch-cap: max(12px, calc(var(--s-cap) * .74)); --lad-w: calc(var(--pz-cw) - 2 * var(--pz-cp)); --lad-f: var(--ch-cap); --lad-h: calc(min(max(.62 * var(--lad-w), 28 * var(--pzh)), 40 * var(--pzh)) - 1.6 * var(--lad-f) - var(--lad-cut, 0px)); }
 /* (What the card spends in height round the charts is kept short (Mohammad, 23 Oct, "wasting some space"): the gap under the title, the foot, the gap
    between the two rows and each cell's top and first gap. The card's width, its side padding and the columns' gap are as they were.) */
 .pz:not(.stack):not(.low) .pz-panel.fill { gap: clamp(8px, calc(1.2 * var(--pzh)), 16px); padding-bottom: clamp(12px, calc(1.8 * var(--pzh)), 24px); }

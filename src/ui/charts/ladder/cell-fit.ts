@@ -1,5 +1,6 @@
 // A ladder cell's fit (2D presenter-question.js fitChart), split into its read and its write so the six cells can all read before any writes (LaddersCard.tsx fitTogether).
 import { chartScale } from '../profile/model.ts';
+import { readMetric, readRect, readStyle } from '../../layout-snap.ts';
 
 /** 2D presenter-question.js fitChart: the cell's chart is the data card's instrument drawn once at its own size and scaled down as one piece to the room the cell has
  *  (`--lad-k`, never above 1), its words never under 12 px on the screen (`--lad-s`). */
@@ -23,3 +24,40 @@ export function writeLadderFit(cc: HTMLElement, r: { ks: string; ss: string; s: 
   return r.s;
 }
 
+
+/** The most of a chart's height the room may take back (a share of it): the plot never collapses; what is still past the card after that is the card's own fit's. */
+export const LADDER_CUT_MAX = 0.35;
+/** How much shorter (px, in the instrument's own units) every chart is drawn so the two rows stand inside the card: `excess` is how far the lowest row runs past what holds it on the screen, `sk` the
+ *  chart's height factor (`--lad-s` x `--lad-k`: the picture's height is its own height times that), `ccH` a holder's height on the screen. Pure.
+ *  Root of "Lowering portal pressure 13 on a Mac at 1440 x 900: the six ladders cut 38 px at the bottom" (layout-check 9 Dec): a chart's height was its own formula alone (62 % of its width, at most
+ *  40 % of the window's height) and its type is held at 12 px, so scaling by the cell's width never made it shorter; the card's zoom stops at the 12
+ *  px floor too, so nothing took the last pixels back. */
+export function ladderCut(excess: number, sk: number, ccH: number): number {
+  if (!(excess > 1) || !(sk > 0) || !(ccH > 0)) return 0;
+  return Math.min(excess / sk, (LADDER_CUT_MAX * ccH) / sk);
+}
+
+/** The charts' room, from the page: every holder is drawn `--lad-cut` shorter (set on the grid, read by `--lad-h`) by how far the lowest chart runs past its cell or the card that holds the grid.
+ *  Reads at no cut, then writes: one pass, no net change in the layout it leaves. Returns the cut (px) written, null where no chart is drawn (a phone's strip). */
+export function fitLadderRoom(grid: HTMLElement): number | null {
+  const ccs = [...grid.querySelectorAll<HTMLElement>(':scope > .pz-cell > .pz-cc')].filter((c) => readMetric(c, 'offsetHeight') > 0);
+  if (!ccs.length) return null;
+  if (grid.style.getPropertyValue('--lad-cut')) grid.style.removeProperty('--lad-cut');
+  const g = readRect(grid), z = readMetric(grid, 'offsetHeight') > 0 && g.height > 0 ? g.height / readMetric(grid, 'offsetHeight') : 1;
+  const panel = grid.closest<HTMLElement>('.pz-panel');
+  const pr = panel ? readRect(panel) : undefined, pbot = panel && pr ? pr.bottom - (parseFloat(readStyle(panel).paddingBottom) || 0) * z : Infinity;
+  let excess = 0, sk = 1, ccH = 0;
+  for (const cc of ccs) {
+    const cell = cc.parentElement as HTMLElement, cr = readRect(cell), br = readRect(cc);
+    const own = br.bottom - (cr.bottom - (parseFloat(readStyle(cell).paddingBottom) || 0) * z);
+    const held = cr.bottom - pbot;
+    const e = Math.max(own, held) / z;
+    if (e > excess) {
+      excess = e; ccH = br.height / z;
+      sk = (parseFloat(cc.style.getPropertyValue('--lad-s')) || 1) * (parseFloat(cc.style.getPropertyValue('--lad-k')) || 1);
+    }
+  }
+  const cut = ladderCut(excess, sk, ccH || readMetric(ccs[0], 'offsetHeight'));
+  if (cut > 0) grid.style.setProperty('--lad-cut', `${cut.toFixed(2)}px`);
+  return cut;
+}

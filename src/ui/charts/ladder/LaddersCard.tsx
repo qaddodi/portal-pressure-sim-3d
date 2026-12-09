@@ -6,7 +6,7 @@ import type { CopiedDeck } from '../../../decks/rw/types.ts';
 import type { RunSteps } from '../../../decks/rw/numbers.ts';
 import { ProfileCard } from '../profile/ProfileCard.tsx';
 import { ensureStates } from '../../../decks/hp/calc.ts';
-import { fitLadderChart, readLadderFit, writeLadderFit } from './cell-fit.ts';
+import { fitLadderChart, fitLadderRoom, readLadderFit, writeLadderFit } from './cell-fit.ts';
 import { bakedLadders, ladderData, onLaddersBaked, type LadderData } from './data.ts';
 import { namesFrame, stripFrame, stripHoldFrame } from './frame.ts';
 import { causeFit, headOf, holdRows, causeSizeOf, headsStack, HEADS_EVENT, ladderForms, pillReadings, STRIP_ROOTS, stripLabel, type Fp, type LadderRow, type OfRow } from './model.ts';
@@ -188,6 +188,13 @@ export function LaddersCard({ slide, deck, data: given, run = engineRun, chart =
   const held = !data && !paper && strip === true;
   const rows = data?.rows ?? (held ? holdRows(slide.of ?? [], deck.slides) : []);
   const pending = strip === null ? !paper : !data && !held;
+  // The charts' room: every chart is drawn as much shorter as the lowest one runs past its cell or the card (cell-fit.ts fitLadderRoom), again when the card, the grid or a holder changes size.
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el || !forms.cell) return;
+    fitLadderRoom(el);
+    return observeThenFit([el, el.closest('.pz-panel'), ...el.querySelectorAll('.pz-cc')], () => { fitLadderRoom(el); });
+  }, [forms.cell, !!data, rows.length]);
   useLayoutEffect(() => { if (!pending) grid.current?.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }, [pending]);
   return (
     <div ref={grid} className="pz-grid" data-pending-tool={pending ? '' : undefined}>
