@@ -6,6 +6,7 @@
 // (FADE_MID halfway, never more than EDGE_FADE at any screen corner) and softens it with distance (fieldDof's mip bias). One draw, no dither of its own: its alpha is scaled by the lobule's ground fade (one-fade.ts).
 // The page shows through where it fades (the clear colour is the page's), so on the dive in it never stands as an opaque square inside the liver.
 import { ORDER } from '../compositor.ts';
+import { geometryFilled } from '../geometry-filled.ts';
 import { CEL_TISSUE_GLSL, FIELD_EDGE_PER_MIP } from './cel.ts';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { CanvasTexture, Color, LinearSRGBColorSpace, Mesh, PlaneGeometry, RepeatWrapping, LinearFilter, Texture, DataTexture, LinearMipmapLinearFilter, ShaderMaterial, Vector2 } from 'three';
@@ -390,7 +391,7 @@ export class NeighbourField {
   /** Whether the field is drawn as Voronoi cells. */
   setVoronoi(on: boolean): void {
     this.vorGoal = on ? 1 : 0;
-    if (on && !this.voronoi.geometry.getAttribute('position')) { this.voronoi.geometry.dispose(); this.voronoi.geometry = voronoiField(); }
+    if (on && !geometryFilled(this.voronoi.geometry)) { this.voronoi.geometry.dispose(); this.voronoi.geometry = voronoiField(); }
   }
   get currentKey(): string { return this.key; }
   private triOn = false;

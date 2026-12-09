@@ -57,3 +57,7 @@ His earlier words on the same feature: "Add this to inside the lobule slide deck
   at or inside the landing distance on every screen (tests/lobule-cams-landed.test.ts, every lobule camera at six sizes).
 - His card pick "outlined and blurred" was built without the outline: each Voronoi neighbour cell now has one crisp, quiet line on its edge (the labels' ink at 0.4, about a
   CSS px), easing in and out with the cells; the inside stays blurred.
+
+## His words, 8 Dec 2026 5:26 PM ET (iPhone screenshot of Voronoi: the lobule sharp, nothing round it)
+- "Still can't see unfocused ones in voronoi".
+- Root cause: the Voronoi cells' mesh was made lazily (3be7a1e0f) and asked "has a position attribute?" to know whether it was built. The warm-up (materials/warm.ts primeForCompile) gives every empty geometry an empty position attribute, so the answer was always yes and the cells were never built: 0 vertices drawn where 5,832 belong, while the regular field left that place to them. Fixed by asking `geometryFilled` (scene/geometry-filled.ts, vertex count > 0); tests/lazy-geometry-primed.test.ts primes the lobule as the app does and checks every cell vertex is drawn. No other part asks the old question.
