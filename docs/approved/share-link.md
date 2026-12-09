@@ -4,5 +4,6 @@ Approved 8 Dec 2026 by Mohammad ("sure", on the coordinator's question 1).
 
 - A link made by the app carries the whole settings tree and replaces the patient's own settings (settings laid over the model's defaults); a partial link is still a patch on the patient it names.
 - A pick keeps its lobe, zone and lobule part; vessel and node picks carry.
-- In a talk, Copy link is the talk's slide link plus `#s=` with the learner's settings (`?script=&slide=&slideId=#s=`). On opening, once the slide has landed, the settings go back on if they differ from the slide's. The talk keeps the patient, view and camera. `cleanAddress` drops the `#s=` when the talk ends.
-- Test: tests/share-roundtrip.test.ts.
+- In a talk, Copy link keeps the slide and the learner's settings. On opening, once the slide has landed, the settings go back on if they differ from the slide's. The talk keeps the patient, view and camera. `cleanAddress` drops the link's `#s=` when the talk ends.
+- 9 Dec, Mohammad: "copy link still doesn't give me a nice clean link like the ones you give". One link everywhere: the page's own address and `#s=<code>`, no query, in a talk too. In a talk the code also carries `talk` (id, slide, slide id), so the slide position stays. Until 9 Dec a talk's link was `?script=&slide=&slideId=#s=` (a second kind); that form still opens. Figure, pick and camera are still left out of a talk's link (the slide frames itself).
+- Tests: tests/share-roundtrip.test.ts, tests/share-one-link.test.ts.

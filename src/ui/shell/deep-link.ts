@@ -3,7 +3,9 @@
 //                               before the talk was edited opens the slide it named (4 Dec review E-13); the number is the 2D app's and the fallback
 //   ?preset=<id>                opens that patient in free play
 //   ?home=explore|present       opens the menu, at Patients or at Present
+//   #s=<code>                   the share link (shell/share.ts); from a talk its code also names the talk and slide (`talk`), read by `talkInHash`
 // `script` wins over `preset`, which wins over `home`. A mistyped link never opens a different patient: it says so and opens Patients, searching for the link's first word.
+import { parseShare } from '../deck/from2d/share-link.js';
 export interface DeepLink { script?: { id: string; slide: number; slideId?: string }; preset?: string; home?: 'present' | 'patients' }
 
 export function parseDeepLink(search: string): DeepLink {
@@ -23,3 +25,20 @@ export function parseDeepLink(search: string): DeepLink {
 
 /** The first word of a mistyped id, the search the Patients list opens with (at most 40 characters). */
 export const queryFromId = (id: string): string => id.split(/[-_\s]/).find(Boolean)?.slice(0, 40) || '';
+
+/** The talk a share link's code names (`talk: { id, slide, slideId }`, slide counted from 1 as the address's `slide=` is), cleaned:
+ *  a known kind of id, a whole slide number, a bounded slide id. Null when there is none. Returned as a deep link's `script` (slide from 0). */
+export function cleanTalk(t: unknown): DeepLink['script'] | null {
+  const o = t as { id?: unknown; slide?: unknown; slideId?: unknown } | null;
+  if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !/^[\w-]{1,60}$/.test(o.id)) return null;
+  const n = typeof o.slide === 'number' && Number.isFinite(o.slide) ? Math.min(9999, Math.max(1, Math.round(o.slide))) : 1;
+  const slideId = typeof o.slideId === 'string' && o.slideId && o.slideId.length <= 120 ? o.slideId : undefined;
+  return slideId ? { id: o.id, slide: n - 1, slideId } : { id: o.id, slide: n - 1 };
+}
+
+/** The talk the address's `#s=` code carries (the one link: patient, settings and, from a talk, its slide), or null. Light on purpose: the boot and the talk's history read it. */
+export function talkInHash(hash: string): DeepLink['script'] | null {
+  const m = String(hash || '').match(/#s=([\w-]+)/);
+  const raw = m ? (parseShare(m[1]!) as { talk?: unknown } | null) : null;
+  return raw ? cleanTalk(raw.talk) : null;
+}

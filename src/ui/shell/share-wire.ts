@@ -78,7 +78,7 @@ const deps: ShareDeps = {
     useShell.getState().open(name as 'compare' | 'show' | 'lens');
   },
 };
-/** A talk's link carries the settings the learner had made (`?script=&slide=#s=`): once the slide has landed they go back on,
+/** A talk's link carries the settings the learner had made (in its `#s=` code; the older `?script=&slide=#s=` too): once the slide has landed they go back on,
  *  when they differ from what the slide set. The talk keeps the patient, view and camera. */
 export function applyTalkEdits(hash: string = location.hash): void {
   const s = hasShare(hash) ? readShare(hash, presetIds()) : null;
@@ -113,6 +113,11 @@ export function watchSharedAddress(): () => void {
     const s = readShare(location.hash, presetIds());
     if (!s) { useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); return; }
     if (talkOn()) return;   // (a talk is running: the link waits for the next load, the talk is not thrown away)
+    if (s.talk) {   // (a link made in a talk opens the talk at its slide, then the learner's settings go back on, as at start)
+      const t = s.talk;
+      void import('./talk.ts').then((m) => { if (m.startTalk(t.id, t.slide, t.slideId ?? null)) applyTalkEdits(); });
+      return;
+    }
     void loadShared(s, deps);
   };
   window.addEventListener('hashchange', on);

@@ -1,12 +1,15 @@
 // Share links, as the 2D app makes and reads them (src/ui/share-flow.js): `#s=<code>` carries the patient, every setting (the sliders, drugs, shunts and treatments are all
 // in `params`), the view and the selection, so "Copy link to this view" reopens the same scenario, not only the same patient. The code is the 2D app's own (deck/from2d/share-link.js),
 // so a link made in either app opens in the other. What the 3D figure adds (the lobule or sinusoid view, the hand's turn, zoom and pan) rides in `x`, the bug packet's extras
-// (debug/packet/state.ts cleanExtras): the 2D app ignores it, and the 2D camera (`cam`, in the 2D drawing's own units) is ignored here. In a talk the link is the talk's own
-// (`?script=<id>&slide=<n>`), as the 2D app's resumeUrl. Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
+// (debug/packet/state.ts cleanExtras): the 2D app ignores it, and the 2D camera (`cam`, in the 2D drawing's own units) is ignored here.
+// ONE link everywhere: the page's own address and `#s=<code>`, in a talk too: there the code also names the talk and its slide (`talk`, which the 2D app ignores),
+// so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
+// Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
 import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/from2d/share-link.js';
 import { deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { cleanExtras, type Cam } from '../debug/packet/state.ts';
+import { cleanTalk } from './deep-link.ts';
 import type { Sel } from '../action/selection.ts';
 import type { ViewId } from './views.ts';
 
@@ -33,7 +36,9 @@ export interface Shared {
   preset: string;
   /** the screen the camera was made on (see ShareNow.vp) */
   camFrom?: { w: number; h: number };
-  missing?: string; fromYours?: boolean; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras }
+  missing?: string; fromYours?: boolean; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras;
+  /** the talk and slide the link was made in (slide from 0, as a deep link's): a link made in a talk opens the talk at that slide, with the settings the learner had */
+  talk?: { id: string; slide: number; slideId?: string } }
 export interface ShareDeps {
   /** Load a patient; false when the load failed or another patient was asked for meanwhile (then nothing of the link is applied). */
   loadPatient(id: string): Promise<boolean>;
@@ -91,9 +96,16 @@ function knownSel(s: unknown): Sel | undefined {
   return undefined;
 }
 
-/** The payload of a link to the scenario now (2D encodeShare: v, preset, params, view; with the selection, and the 3D figure's own view and camera in `x`). */
+/** The payload of a link to the scenario now (2D encodeShare: v, preset, params, view; with the selection, and the 3D figure's own view and camera in `x`).
+ *  In a talk it is the settings as they are now (the learner's slider changes ride along) and the talk with its slide,
+ *  by number as 2D links are and by id, which wins where the talk still has it (4 Dec review E-13);
+ *  the talk keeps the view, selection, camera and figure, which the slide frames itself. */
 export function sharePayload(now: ShareNow): Record<string, unknown> {
   const p: Record<string, unknown> = { v: 1, preset: now.preset, params: now.params, view: now.view === 'circuit' ? 'circuit' : 'anatomic' };
+  if (now.deck) {
+    p.talk = { id: now.deck.id, slide: Math.max(1, Math.round(now.deck.slide)), ...(now.deck.slideId ? { slideId: now.deck.slideId } : {}) };
+    return p;
+  }
   if (now.sel) p.sel = now.sel;
   const f = now.fig, vp = now.cam ? now.vp : undefined;
   const x = cleanExtras({
@@ -104,15 +116,8 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
   return p;
 }
 
-/** The address of the scenario now: in a talk the talk and its slide, otherwise the page's own path with `#s=`. `base` is the page's address without query or hash. */
+/** The address of the scenario now: the page's own path and `#s=`, the one form in a talk or out of it. `base` is the page's address without query or hash. */
 export function shareUrl(now: ShareNow, base: string): string {
-  if (now.deck) {
-    // (the slide by number, as 2D links are, and by id, which wins where the talk still has it: 4 Dec review E-13)
-    const id = now.deck.slideId ? `&slideId=${encodeURIComponent(now.deck.slideId)}` : '';
-    // (and the settings as they are now, in the link's own code: the learner's slider changes in the talk ride along; the talk keeps the view, selection and camera, which the slide frames itself)
-    const here = { v: 1, preset: now.preset, params: now.params, view: now.view === 'circuit' ? 'circuit' : 'anatomic' };
-    return `${base}?script=${encodeURIComponent(now.deck.id)}&slide=${Math.max(1, Math.round(now.deck.slide))}${id}#s=${encodeCode(here)}`;
-  }
   return `${base}#s=${encodeCode(sharePayload(now))}`;
 }
 
@@ -136,6 +141,8 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   else if (s.view === 'anatomic') out.view = 'anatomic';
   const sel = knownSel(s.sel);
   if (sel) out.sel = sel;
+  const talk = cleanTalk(raw.talk);
+  if (talk) out.talk = talk;
   if (x.cam) { out.cam = x.cam; if (x.vw && x.vh) out.camFrom = { w: x.vw, h: x.vh }; }
   const fig: FigureExtras = {};
   if (x.lens) fig.lens = x.lens;

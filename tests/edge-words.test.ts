@@ -5,17 +5,18 @@ import assert from 'node:assert/strict';
 
 test('E-13: a link and a restored session name the slide by id, which still opens it after the talk is edited', async () => {
   const { stopOfSlide, slideIdAt } = await import('../src/ui/deck/slide-at.ts');
-  const { parseDeepLink } = await import('../src/ui/shell/deep-link.ts');
+  const { parseDeepLink, talkInHash } = await import('../src/ui/shell/deep-link.ts');
   const { shareUrl } = await import('../src/ui/shell/share.ts');
   const { decodeSession } = await import('../src/ui/patients/session-store.ts');
   const sl = (id: string) => ({ kind: 'slide' as const, slide: { id } as never, beats: 1 });
   const before = [{ kind: 'title' as const }, sl('a'), sl('b'), sl('c'), { kind: 'check' as const }];
   // the link made on slide c (stop 3)
   const url = shareUrl({ preset: 'x', params: {}, view: 'anatomic', sel: null, cam: null, deck: { id: 'talk', slide: 4, slideId: slideIdAt(before, 3) } }, 'https://h/p/');
-  // (then the learner's settings in the link's own #s= code, 9295984f1)
-  assert.match(url, /^https:\/\/h\/p\/\?script=talk&slide=4&slideId=c#s=[\w-]+$/);
-  const link = parseDeepLink(url.slice(url.indexOf('?'), url.indexOf('#')))!;
+  // (the one link: the talk and slide ride inside its #s= code, with the learner's settings; a link made before 9 Dec, `?script=talk&slide=4&slideId=c#s=`, still opens the same way)
+  assert.match(url, /^https:\/\/h\/p\/#s=[\w-]+$/);
+  const link = { script: talkInHash(new URL(url).hash)! };
   assert.deepEqual(link.script, { id: 'talk', slide: 3, slideId: 'c' });
+  assert.deepEqual(parseDeepLink('?script=talk&slide=4&slideId=c').script, link.script);
   // a slide split in two before it, and one dropped: the number now points elsewhere, the id does not
   const split = [{ kind: 'title' as const }, sl('a'), sl('a-2'), sl('c'), { kind: 'check' as const }];
   assert.equal(stopOfSlide(split, link.script!.slideId), 3);
