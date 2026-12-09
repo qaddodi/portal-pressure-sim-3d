@@ -133,7 +133,7 @@ export function IrPane(p: PaneProps) {
             onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
         </div>
         {/* (the two views cross by a fade, never swapped in one frame: surface/ViewSwap.tsx, review A8-04) */}
-        <ViewSwap view={view} faceClass="ir-face">{view === 'tips' ? <TipsView h={h} /> : <Measure h={h} noteAside={!!p.noteAside} />}</ViewSwap>
+        <ViewSwap view={view} faceClass="ir-face">{view === 'tips' ? <TipsView h={h} room={p.room} /> : <Measure h={h} noteAside={!!p.noteAside} />}</ViewSwap>
       </div>
     </div>
   );

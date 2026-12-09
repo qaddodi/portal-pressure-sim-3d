@@ -59,7 +59,16 @@ export function subPaths(d: string): { pts: number[]; closed: boolean }[] {
 }
 
 /** What the frame is made from, and what it is told about the figure's kind (a vessel card's is the stent alone; Tests > IR > TIPS has the chart). */
-export interface FigOpts { lens: TipsLens; labels?: boolean; chart?: boolean; keep?: FigKeep; /** the vessel card's compact figure: the rows packed tighter (CARD_TOP, CARD_GATE) and the veins outlined as the stent is */ card?: boolean; /** the Doppler third a slide reads: a band behind it from the brackets' row down to the gates' ticks (2D `gate`) */ gate?: 'proximal' | 'mid' | 'distal' | null }
+export interface FigOpts { lens: TipsLens; labels?: boolean; chart?: boolean; keep?: FigKeep; /** the vessel card's compact figure: the rows packed tighter (CARD_TOP, CARD_GATE) and the veins outlined as the stent is */ card?: boolean; /** the Doppler third a slide reads: a band behind it from the brackets' row down to the gates' ticks (2D `gate`) */ gate?: 'proximal' | 'mid' | 'distal' | null;
+  /** the room the pane has for the chart's own box and all that stands above it (Tests sheet, ir pane): where it is short the chart gives way, never under TIPS_CHART_MIN */
+  room?: number }
+/** What stands in the TIPS pane above the stent drawing: the head Seg (50), the stent's title row (44, the lens Seg at the tap size), the numbers line (20) and the two 8 px gaps. */
+export const TIPS_ABOVE = 50 + 44 + 8 + 20 + 8;
+/** The least the chart gives way to on a short sheet (his pick 9 Dec 2026: "Chart gives way to 150 px"); the pressure ladder's rows (zero line, two brackets) read from there. */
+export const TIPS_CHART_MIN = 150;
+/** The chart's height in a pane `room` px tall: its own height (figure-parts CHART_H) where the pane holds it, else what is left under the stent, never under TIPS_CHART_MIN. */
+export const tipsChartH = (chH: number, heroH: number, room: number | undefined): number => (
+  room === undefined ? chH : Math.max(TIPS_CHART_MIN, Math.min(chH, Math.floor(room - TIPS_ABOVE - heroH - 6))));
 /** The card figure's rows: the word row 7 px down and its bracket 15, the stent from 20, the gates' ticks 13 under it and 8 px under their numbers (the full figure keeps 9, 21, 26, 15 and 10). Its height is 20 + hvH + 13 + 8 = 41 + hvH. */
 export const CARD_ROWS = { labY: 7, brY: 15, top: 20, gate: 13, foot: 8 } as const;
 
@@ -89,6 +98,11 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   const labels = o.labels !== false, chart = !!o.chart, keep = o.keep ?? newKeep();
   const W = Math.max(200, c.w);
   const L = figLayout(W, { labels, chart }) as Record<string, number>;
+  if (chart && o.room !== undefined) {
+    // (the chart's box shortened: the rows the 2D layout sets from its foot follow it, figure-parts.copied.js figLayout)
+    const chH = tipsChartH(L.chH!, L.heroH!, o.room);
+    L.chH = chH; L.plotBot = L.cTop! + chH - 4; L.pZero = L.cTop! + chH - 4 - 52; L.h = L.heroH! + 6 + chH;
+  }
   if (o.card && labels && !chart) { const half = L.hvH! / 2; L.labY = CARD_ROWS.labY; L.brY = CARD_ROWS.brY; L.cy = CARD_ROWS.top + half; L.gateY = L.cy + half + CARD_ROWS.gate; L.heroH = L.gateY + CARD_ROWS.foot; L.h = L.heroH; }
   const p = new Pic(c), id = st.id, ex = st.have ? 1 : 0, cm = o.lens === 'pressure' ? 1 : 0;
   const sh = st.sh, len = sh.len, s = st.s, site = st.site, d = st.d, k = L.k!, cy = L.cy!, x0 = L.x0!, x1 = L.x1!, span = x1 - x0, dPx = d * k, ivc = st.ivc;

@@ -32,20 +32,20 @@ function stentSig(id: StentId): string {
 }
 
 /** The stent drawn to scale with its chart under it. */
-export function Figure({ id, lens }: { id: StentId; lens: IrLens }) {
+export function Figure({ id, lens, room }: { id: StentId; lens: IrLens; /** the pane's room (PaneProps.room): the chart gives way where it is short */ room?: number }) {
   useEngine((s) => { void s.frames; return stentSig(id); });
   useParamsTick((s) => s.tick);
   const keep = useRef(newKeep());
   const sig = stentSig(id);
   return (
     <div className="tf tf-chart">
-      <Chart tag="ir-tips" deps={[sig, lens, id]} label={`${id}, drawn to scale, with its ${lens === 'pressure' ? 'pressure' : 'peak velocity'} chart`}
-        build={(c) => tipsFigureFrame(stentState(latest.frame, id, shownParams() as Any), c, { lens, labels: true, chart: true, keep: keep.current })} />
+      <Chart tag="ir-tips" deps={[sig, lens, id, room]} label={`${id}, drawn to scale, with its ${lens === 'pressure' ? 'pressure' : 'peak velocity'} chart`}
+        build={(c) => tipsFigureFrame(stentState(latest.frame, id, shownParams() as Any), c, { lens, labels: true, chart: true, keep: keep.current, ...(room !== undefined ? { room } : {}) })} />
     </div>
   );
 }
 
-export function TipsView({ h }: { h: number }) {
+export function TipsView({ h, room }: { h: number; room?: number }) {
   useEngine((s) => { void s.frames; const m = latest.frame?.metrics as { ppg?: number } | undefined; return `${Math.round((m?.ppg ?? 0) * 10)}`; });
   useParamsTick((s) => s.tick);
   const stent = useIr((s) => s.stent), pick = useIr((s) => s.pick), sub = useIr((s) => s.sub), setSub = useIr((s) => s.setSub);
@@ -103,7 +103,7 @@ export function TipsView({ h }: { h: number }) {
             })}
           </div>
           <div className="se-zone ir-zone">
-            <Figure id={at} lens={lens} />
+            <Figure id={at} lens={lens} room={room} />
             {st && <StentEditor id={at} lead />}
           </div>
         </div>
