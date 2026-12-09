@@ -142,12 +142,13 @@
 .kd-fs-half { display: flex; flex-direction: column; min-width: 0; }
 .kd-fs-half + .kd-fs-half { margin-top: var(--sp-3); }
 .kd-split { display: flex; flex-direction: column; }
-.kd-split-bar { position: relative; height: 14px; overflow: hidden; border-radius: var(--r-control); background: var(--text-2); }
+.kd-split-bar { position: relative; height: 14px; overflow: hidden; border-radius: var(--r-control); background: var(--surface-3); }
 .kd-split-fill { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform var(--d-small) var(--ease); }
 .kd-split-fill[data-i="0"] { background: color-mix(in srgb, var(--text-3) 55%, var(--surface-2)); }
 .kd-split-fill[data-i="1"] { background: color-mix(in srgb, var(--text-3) 80%, var(--surface-2)); }
 .kd-split-fill[data-i="2"] { background: var(--text-2); }
-.kd-split-cut { border-left: 1.5px solid var(--surface-2); }
+.kd-split-cut { border-left: 1.5px solid var(--surface-2); opacity: 0; }
+.kd-split-cut[data-on] { opacity: 1; }
 .kd-split-names { position: relative; height: 44px; margin-top: var(--sp-1); }
 .kd-split-name { display: flex; flex-direction: column; white-space: nowrap; }
 .kd-split-name > span { font: 500 var(--kd-cap)/1.2 var(--ui); color: var(--text-2); }

@@ -13,6 +13,7 @@ import { metricsOf, paramsNow } from '../frame.ts';
 import { kidneyView, WORDS, type KidneyTab, type KidneyView, type NaPart, type Reading } from './model.ts';
 import { measure } from '../../charts/measure.ts';
 import { kidneySvg, kidneyVesselsSvg, iapRingSvg } from './kidney-figure.ts';
+import { placeRow } from './place-row.ts';
 import './kidney.css';
 
 /** The view of the newest frame. */
@@ -59,15 +60,16 @@ export function SodiumScreen({ v }: { v: KidneyView }) {
     const name = measure(NA_NAME[id], NA.name, 500), num = measure(String(P[id].v), NA.num, 600), narrow = measure(String(P[id].v), NA.narrow, 600);
     return P[id].v <= 0 ? 'none' : px >= Math.max(name, num) + 18 ? 'two' : px >= narrow + 14 ? 'num' : 'none';
   };
-  // the names under the bar: each narrow part's, at its left edge, pushed right of the one before (placed in px on the Pro's bar, then as its share)
-  let last = -1e9;
-  const under = NA_ORDER.filter((id) => P[id].v > 0 && fit(id) !== 'two').map((id) => {
-    const x = Math.max(P[id].x * NA_W, last + 12), word = `${NA_NAME[id].toLowerCase()}${fit(id) === 'none' ? ` ${P[id].v}` : ''}`; last = x + measure(word, NA.name, 500);
-    return { id, word, x: x / NA_W };
+  // the names under the bar: each narrow part's, at its left edge, kept in the bar's width (placeRow; placed in px on the Pro's bar, then as its share)
+  const named = NA_ORDER.filter((id) => P[id].v > 0 && fit(id) !== 'two').map((id) => {
+    const word = `${NA_NAME[id].toLowerCase()}${fit(id) === 'none' ? ` ${P[id].v}` : ''}`;
+    return { id, word, x: P[id].x, w: measure(word, NA.name, 500) };
   });
+  const at = placeRow(named, NA_W, 12), under = named.map((u, i) => ({ ...u, x: at[i]! }));
+  const last = under.length ? under[under.length - 1]!.x * NA_W + under[under.length - 1]!.w : 0;
   // the foot at the right (round 19): on the urine sodium's line where both fit, else on the names' line, else under the urine sodium; it glides between them (kidney.css data-at)
   const uEnd = n.urine.x * NA_W + measure(WORDS.urineNa, NA.lab, 500) + 4 + measure(v.una, NA.num, 600), fW = NA_W - measure(n.foot, NA.lab, n.warm ? 600 : 500);
-  const footAt = uEnd + 14 <= fW ? 'urine' : (under.length ? last : 0) + 16 <= fW ? 'names' : 'own';
+  const footAt = uEnd + 14 <= fW ? 'urine' : last + 16 <= fW ? 'names' : 'own';
   return (
     <div className="kd-screen kd-screen-na" data-part="screen">
       <div className="kd-na-top">
@@ -197,22 +199,19 @@ export function BloodScreen({ v }: { v: KidneyView }) {
   );
 }
 
-/** The split of the volume above dry weight (round 19 pick B), placed for the iPhone 18 Pro's screen as the Sodium bar is: each part's name over its number, under its own part, left to right
- *  and never over the one before. */
+/** The split of the volume above dry weight (round 19 pick B), placed for the iPhone 18 Pro's screen as the Sodium bar is: each part's name over its number, under its own part, left to
+ *  right, never over the one before nor past the bar's end (placeRow). Under 0.05 L above dry weight there is nothing to split: the bar stands empty and the names stand at its thirds. */
 function FluidSplit({ v }: { v: KidneyView }) {
-  const tot = v.dryParts.reduce((a, p) => a + p.v, 0);
-  let at = 0, last = -1e9;
-  const parts = v.dryParts.map((p, i) => {
-    const w = tot > 0 ? p.v / tot : 1 / 3, x = at; at += w;
-    const px = Math.max(x * NA_W, last + 14);
-    last = px + Math.max(measure(p.name, 13, 500), measure(p.n, 20, 600));
-    return { ...p, i, x, w, nx: px / NA_W, end: x + w };
-  });
+  const tot = v.dryParts.reduce((a, p) => a + p.v, 0), some = tot > 0.05;
+  let at = 0;
+  const shares = v.dryParts.map((p, i) => { if (!some) return { x: i / 3, w: 0 }; const x = at; at += p.v / tot; return { x, w: p.v / tot }; });
+  const lefts = placeRow(v.dryParts.map((p, i) => ({ x: shares[i]!.x, w: Math.max(measure(p.name, NA.name, 500), measure(p.n, NA.num, 600)) })), NA_W, 14);
+  const parts = v.dryParts.map((p, i) => ({ ...p, i, x: shares[i]!.x, nx: lefts[i]!, end: some ? Math.min(1, shares[i]!.x + shares[i]!.w) : 0 }));
   return (
     <div className="kd-split" role="img" aria-label={`${WORDS.dry}: ${parts.map((p) => `${p.name} ${p.n}`).join(', ')} ${WORDS.litres}`}>
       <div className="kd-split-bar">
         {[...parts].reverse().map((p) => <i key={p.name} className="kd-split-fill" data-i={p.i} style={{ transform: `scaleX(${p.end.toFixed(4)})` }} />)}
-        {parts.slice(1).map((p) => <i key={p.name} className="kd-na-at kd-split-cut" style={pct(p.x)} />)}
+        {parts.slice(1).map((p) => <i key={p.name} className="kd-na-at kd-split-cut" data-on={some ? '' : undefined} style={pct(p.x)} />)}
       </div>
       <div className="kd-split-names">
         {parts.map((p) => <span key={p.name} className="kd-na-at kd-split-name" style={pct(p.nx)}><span>{p.name}</span><b data-tabular="">{p.n}</b></span>)}
@@ -251,7 +250,7 @@ export function KidneyPane({ side = false, tight = false, noteAside = false }: {
   const [tab, setTab] = useState<KidneyTab>('blood');
   if (!v) return <p className="ctl-sub">{WORDS.waiting}</p>;
   const views: { id: KidneyTab; screen: ReactNode; figs: [string, Reading][] }[] = [
-    // (Blood stands once the engine gives the kidney's perfusion: kidneyRead perf, null before the disease clock has run a day or on an engine without it)
+    // (Blood stands when the engine gives the kidney's perfusion: kidneyRead perf, from the first frame since engine 0377808 (it waited for the clock's first day, so a new patient had no Blood tab))
     // (round 19 pick B: Renal blood flow is the Blood screen's foot, so Blood has no figure rows)
     ...(v.blood ? [{ id: 'blood' as const, screen: <BloodScreen v={v} />, figs: [] as [string, Reading][] }] : []),
     { id: 'sodium', screen: <SodiumScreen v={v} />,
