@@ -45,7 +45,7 @@
   "src/decks/ag/ascites.copied.ts": [
    "teaching | after a | 6 L",
    "model | falls from | 4.0 to 2.8 g/dL",
-   "model | dL over | 60 days",
+   "teaching | dL over | 60 days",
    "case | the hospital | 30 to 60 mL",
    "teaching | with about | 97%",
    "teaching | SAAG is | 0.8 g/dL",
@@ -301,6 +301,7 @@
    "teaching | the HVPG | 4 mmHg",
    "teaching | HVPG is | 3 mmHg",
    "teaching | ask LSM | 6 kPa",
+   "case | stiffness is | 5.3 kPa",
    "case | at exactly | 40 kPa",
    "case | kPa or | 1 mg/dL",
    "case | bilirubin of | 0.8 mg/dL",
