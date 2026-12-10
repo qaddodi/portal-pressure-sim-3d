@@ -137,12 +137,13 @@ export const SIDE = { padY: 12 + 12, padX: 12, rowGap: 8, colGap: 16 } as const;
 /** One column's width in the two-column layout of a sideways card `cw` px wide. */
 export const sideCol = (cw: number): number => (cw - 2 * SIDE.padX - SIDE.colGap) / 2;
 const G = SIDE.rowGap;
-/** Ascites on a phone on its side (abdomen.css, data-side): the left column (the screen round the belly, 8 over and under; 8; the figures, 3 x 24; 8; Drain) and the right column (two
- *  stepper rows: hairline, 4, the name 14/1.25, 4, the stepper, 4; two switch rows at the tap size and their hairline). */
+/** Ascites on a phone on its side (abdomen.css, data-side): the head across the top, then the left column (the screen round the belly, 8 over and under; 8; the figures, 3 x 24; 8;
+ *  Drain) and the right column (two stepper rows: hairline, 4, the name 14/1.25, 4, the stepper, 4; two switch rows at the tap size and their hairline). The Fluid balance view's screen is
+ *  the card's own height there and runs past the pane's foot: the pane scrolls to it by the dock's own overflow (abdomen.css), so it is not counted here. */
 const abSide = {
-  // (the head, the Seg, stands across the top of the left column)
+  // (the head, the Seg, stands across the top of both columns, Mohammad's pick 3A, 10 Dec 2026: in the left column alone its Seg ran past it, over the right column's first row)
   left: (belly: number) => SEG_H + 8 + belly + 2 * 8 + 8 + 3 * 24 + 8 + AB.hit,
-  right: 2 * (1 + 4 + 14 * 1.25 + 4 + AB.hit + 4) + 2 * (1 + AB.hit),
+  right: SEG_H + 8 + 2 * (1 + 4 + 14 * 1.25 + 4 + AB.hit + 4) + 2 * (1 + AB.hit),
 } as const;
 /** The belly sideways: as large as the left column's width leaves it beside the dial (the dial is 76/128 of it, 6 px off its left side) and the card's height leaves the column, never under
  *  its floor. */

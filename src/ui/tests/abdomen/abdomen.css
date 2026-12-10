@@ -130,16 +130,23 @@
 /* ── 6 the action: the one primary, in the action row (surface/button.css: right on a wide card, the full width at 400 px or narrower) ── */
 .ab-foot { margin: 0; }
 
-/* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt; data-side from pane-need.ts sideFit): two columns, nothing scrolls. At the left the
-   screen (the belly the size its column leaves, --ab-sb, the dial at its left), the three figures in one column, and Drain at the foot; at the right the four rows at the tap size, each
-   stepper under its name, the rows' small lines aside. pane-need.ts NEEDS.abdomen.side counts the same. ── */
+/* ── a phone on its side (the Tests card beside the figure, 325 to 363 px tall; 4 Dec 2026 bug hunt; data-side from pane-need.ts sideFit): the head across the top, then two columns.
+   At the left the screen (the belly the size its column leaves, --ab-sb, the dial at its left), the three figures in one column, and Drain at the foot; at the right the four rows at the tap
+   size, each stepper under its name, the rows' small lines aside. pane-need.ts NEEDS.abdomen.side counts the same.
+   The head spans both columns (Mohammad's pick 3A, 10 Dec 2026, re-audit B3f): its Seg takes its words' width (about 212 px at the phone's 14 px) and in the left column (177 px on an
+   iPhone 18 Pro) it ran past it, over the right column's first row. Under the head the right column is 297 px with it, under the left's 302, so the pane keeps its height. ── */
 .ab[data-side] { display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); }
 .ab[data-side] > * { --ab-belly: var(--ab-sb, 96px); --ab-row: var(--hit); --ab-gap: var(--sp-2); }
-.ab[data-side] > .ab-head { grid-area: 1 / 1; }
+.ab[data-side] > .ab-head { grid-area: 1 / 1 / 2 / 3; }
 .ab[data-side] > .ab-screen { grid-area: 2 / 1; padding-left: calc(var(--ab-dw) + var(--sp-1) * 1.5); }
 .ab[data-side] > .ab-figs { grid-area: 3 / 1; grid-template-columns: minmax(0, 1fr); }
 .ab[data-side] > .ab-foot { grid-area: 4 / 1; align-self: end; }
-.ab[data-side] > .ab-sets { grid-area: 1 / 2 / 5 / 3; }
+.ab[data-side] > .ab-sets { grid-area: 2 / 2 / 5 / 3; }
+/* (the Fluid balance view on its side: the screen is the card's own height, so the card never scrolls inside it; it runs past the pane's foot and the pane scrolls, once, as the Abdomen view
+   already does there (3A). The screen is still its own box over the parts: it reaches the pane's scroll by overflowing the root, and only while it is on: out of view it is held to the root's
+   height again once its fade is done (the delay), so the Abdomen view never scrolls into an empty strip.) */
+.ab[data-side] > .ab-fv { max-height: calc(100% - var(--ab-hd) - var(--ab-gap)); transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small), max-height 0s linear var(--d-small); }
+.ab[data-side] > .ab-fv[data-on] { max-height: none; overflow: visible; transition: opacity var(--d-small) var(--ease), visibility 0s, max-height 0s; }
 .ab[data-side] .ab-row:not(.ab-tg) { flex-direction: column; align-items: stretch; gap: var(--sp-1); }
 .ab[data-side] .ab-step { align-self: end; }
 

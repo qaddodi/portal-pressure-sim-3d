@@ -17,10 +17,17 @@ What the head costs (the numbers he did not have when he picked; reported with t
 - The head takes 58 px of the pane (its Seg and a gap; 50 at the sheet's last step, the lines aside). The sheet has one Half for every tab, so the iPhone 18 Pro's Half goes 509 to 532 and a 390 px phone's 509 to 534, for every tab. An iPad's Half goes a few px (1024x1366: 704 to 710).
 - The belly gives the room first: Pro Max at Half 166 to 119 (its floor is 96), Pro at Full 148 to 137.
 - The iPhone 18 Pro with a case's bar up scrolls Ascites 23 px at Half (Half 509, the pane's least 532); it holds at Full (533). The older 390 and 393 px phones scroll Ascites at Half in the same case.
-- A phone on its side: the head stands across the top of the left column and the pane runs 57 px over the card (the 18 Pro), so it scrolls in the card; the Fluid balance card (about 345 px) scrolls in its screen.
+- A phone on its side: the head stands across the top of the left column and the pane runs 57 px over the card (the 18 Pro), so it scrolls in the card; the Fluid balance card (about 345 px) scrolls in its screen. Superseded by the 3A pick below.
 - On an iPad the card is laid in the tablet's larger type (446 px on a mini and an Air, 546 on a 13 inch Pro): the pane is sized for 446, so the larger one scrolls in its screen at Half.
 
 Rejected: option 1 (the card as approved, with its title line, under a head named Belly) and option 2 (the card split into Forces | Lymph views), his pick being option 3; the names Belly, Volume and Paracentesis for the first view.
 
 Built: `src/ui/tests/abdomen/` (AbdomenPane.tsx, model.ts, abdomen.css), `src/ui/tests/pane-need.ts` (`abFluidH`, `abdomenView`, `abdomenBody`, `abSide`), `tests/fixtures/tests-sheet-stops.json` re-recorded.
 Tests: `tests/ascites-pane-mounts.test.ts` (the pane rendered for real, on both views), `tests/ascites-fluid-view.test.ts` (the builds per minute), `tests/abdomen-own-look.test.ts`, `tests/sheet-content-fits.test.ts`, `tests/sheet-one-half.test.ts`, `tests/sheet-detents.test.ts`, `tests/tests-full-fill.test.ts`.
+
+## A phone on its side (Mohammad's pick 3A, 10 Dec 2026, re-audit B3f)
+Mocks: `/mnt/project-files/look-fixes-reaudit-10dec/3-ascites-sideways.png` (pictures only; option A built). His pick: "A. Head across top, one scroll".
+- The head (Abdomen | Fluid balance) stands across both columns. In the left column alone its Seg (its words' width, about 212 px at the phone's 14 px) ran past the 177 px column, over the right column's first row. Under the head the right column is 297 px, under the left's 302, so the pane keeps its height (57 px over the Pro's card, 19 over the Max's, as before).
+- The Fluid balance view's screen is the card's own height (349 px on the Pro): nothing scrolls inside it. It runs past the pane's foot and the pane scrolls, once: 154 px on the Pro, 116 on the Max. Out of view it is held to the pane's height again only after its fade, so the Abdomen view never scrolls into an empty strip.
+- Not met, by the numbers: "nothing scrolls inside a card". The card is 325 px of content at its 13 px rows and the side card has 245 px under its tabs; two columns would need type under the floor or a wide card over the figure (ruled out, landscape-phone.md).
+- Tests: `tests/ascites-sideways-head.test.ts`, `tests/ascites-pane-mounts.test.ts` (the pane rendered on its side in both views).
