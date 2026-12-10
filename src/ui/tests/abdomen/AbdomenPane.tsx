@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Switch } from '../../surface/Row.tsx';
 import { Seg } from '../../surface/Seg.tsx';
-import { FluidCard } from '../../charts/fluid/FluidCard.tsx';
+import { FluidLive } from './FluidLive.tsx';
 import { Button, ActionRow } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
@@ -96,8 +96,6 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
   const [tab, setTab] = useState<AbTab>(view);
-  // (the Fluid balance view follows every frame, as a slide's card does: ToolCardBody; the Abdomen view needs only its own readings)
-  useEngine((s) => (tab === 'fluid' ? s.frames : 0));
   const [L, setL] = useState(5);
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
@@ -131,7 +129,8 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
     if (!Number.isFinite(k.shown)) k.shown = goal;
     const reduce = reduced();
     const draw = () => { const c = dialCtx.current; if (c && v) dialPainter.current?.show(dial(c, v.iap, k.shown), false); };
-    if (reduce || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
+    // (out of sight, on the Fluid balance view, the knob is set, not eased: a hidden dial holds no clock)
+    if (reduce || tab === 'fluid' || Math.abs(k.goal - k.shown) < 0.01) { k.shown = goal; draw(); return; }
     const h = clock.hold('ab-dial', DOM);
     const off = clock.on('tween', (f) => {
       k.shown += (k.goal - k.shown) * (1 - Math.exp(-Math.min(0.1, f.dt / 1000) / 0.09));
@@ -140,7 +139,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
       if (k.shown === k.goal) { off(); h.release(); }
     }, 0, { name: 'ab-dial knob' });
     return () => { off(); h.release(); };
-  }, [goal, pal]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [goal, pal, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!v) return <p className="ctl-sub">The model is not running yet.</p>;
   // A slide's data card: the screen alone, the belly as large as the card hands it (84 px high at least), the paracentesis lines under it.
@@ -212,7 +211,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
       {/* Fluid balance (Mohammad, 10 Dec 2026, option 3 and the head's names: docs/approved/ascites-fluid-view.md): the day card of the slides, live, on a screen that stands over the Abdomen
           view's parts and crossfades with them, so the pane is the Abdomen view's height from the first frame and a change of view never resizes it. No title line (the head names it). */}
       <div className="ab-fv" data-part="fluid" data-on={tab === 'fluid' ? '' : undefined} aria-hidden={tab === 'fluid' ? undefined : true}>
-        <FluidCard frame={latest.frame} params={paramsNow()} window forces />
+        <FluidLive on={tab === 'fluid'} />
       </div>
     </div>
   );

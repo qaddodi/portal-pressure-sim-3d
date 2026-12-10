@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { Chart } from '../Chart.tsx';
 import { fluidFrame, fluidLabel } from './frame.ts';
 import { ForcesAverage, fluidInputs, wantsCaveat, type FluidFrameLike, type FluidParams } from './data.ts';
-import type { Forces } from './model.ts';
+import type { Fluid, Forces } from './model.ts';
 import '../charts.css';
 
 import { clock } from '../../../clock/frame.ts';
@@ -19,12 +19,14 @@ export interface FluidCardProps {
   caveat?: boolean;
   /** the slide's compare buttons (their params), for the caveat */
   compare?: { params?: FluidParams }[] | null;
+  /** the numbers already settled (FluidLive): drawn as they are, not eased again */
+  inputs?: { f: Fluid | null; forces: Forces | null } | null;
 }
 
 /** The fluid balance on a slide's data card (tool kind 'fluid'): the flow picture, or with `window` the day card; `forces` adds the forces across the sinusoid wall. */
-export function FluidCard({ fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null }: FluidCardProps) {
+export function FluidCard({ fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null, inputs = null }: FluidCardProps) {
   const avg = useRef(new ForcesAverage());
-  const live = useMemo(() => fluidInputs(fp, frame, params), [fp, frame, params]);
+  const live = useMemo(() => (inputs ? { ...inputs, pinned: true } : fluidInputs(fp, frame, params)), [fp, frame, params, inputs]);
   // a live push is eased; a pinned one is the slide's own
   const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0) : live.forces;
   const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare) };
