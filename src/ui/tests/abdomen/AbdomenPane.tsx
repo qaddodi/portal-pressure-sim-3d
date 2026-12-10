@@ -88,16 +88,17 @@ function Line({ on, warn = false, children }: { on: boolean; warn?: boolean; chi
 
 /** `noteAside` and `tight`: the Tests sheet's steps where it is short (pane-need.ts): the rows at the tap size and the parts a step closer, then the rows' small lines aside. */
 /** `side` and `sideBelly`: a phone on its side, where the pane stands in two columns and the belly is the size its column leaves (pane-need.ts sideFit). */
-export function AbdomenPane({ square, noteAside = false, tight = false, side = false, sideBelly, fill = false }: {
+export function AbdomenPane({ square, noteAside = false, tight = false, side = false, sideBelly, fill = false, view = 'belly' }: {
+  /** the head's view the pane opens on (the Abdomen view unless a caller, or tests/ascites-pane-mounts.test.ts, opens it on Fluid balance) */ view?: AbTab;
   square?: number; noteAside?: boolean; tight?: boolean; side?: boolean; sideBelly?: number;
   /** the phone's sheet at Full: the screen takes the room Full gives and the belly and dial grow into it (abdomen.css data-fill) */ fill?: boolean;
 }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
+  const [tab, setTab] = useState<AbTab>(view);
   // (the Fluid balance view follows every frame, as a slide's card does: ToolCardBody; the Abdomen view needs only its own readings)
   useEngine((s) => (tab === 'fluid' ? s.frames : 0));
   const [L, setL] = useState(5);
-  const [tab, setTab] = useState<AbTab>('belly');
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
   const host = usePaneHost();
