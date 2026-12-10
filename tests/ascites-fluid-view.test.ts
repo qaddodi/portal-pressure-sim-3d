@@ -34,7 +34,7 @@ test('the head stands first in the pane and the Fluid balance view over the Abdo
   assert.match(model, /views: \[\['belly', 'Abdomen'\], \['fluid', 'Fluid balance'\]\]/, 'the two names he picked');
   assert.ok(pane.indexOf('data-part="head"') < pane.indexOf('data-part="screen"'), 'the head is above the screen');
   assert.ok(pane.includes('<FluidLive on={tab === \'fluid\'} />'), 'the live day card, looking only while its view is on');
-  assert.match(src('src/ui/tests/abdomen/FluidLive.tsx'), /<FluidCard inputs=\{inputs\} params=\{paramsNow\(\)\} window forces live \/>/, 'the day card with its forces');
+  assert.match(src('src/ui/tests/abdomen/FluidLive.tsx'), /<FluidCard inputs=\{shown\} params=\{paramsNow\(\)\} window forces live \/>/, 'the day card with its forces');
   assert.match(pane, /className="inst-seg"/, 'the one switch look every instrument pane uses');
   assert.match(css, /\.ab-fv \{[^}]*position: absolute;/, 'the view stands over the Abdomen view\'s parts, so the pane never resizes');
   assert.match(css, /\.ab\[data-view="fluid"\] > :not\(\.ab-head\):not\(\.ab-fv\) \{[^}]*opacity: 0;/, 'the Abdomen view\'s parts fade out');

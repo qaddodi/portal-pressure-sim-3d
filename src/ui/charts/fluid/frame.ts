@@ -174,11 +174,7 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
     const tl = wrapWords(sw.title, W - worst, ts, 600, measure, Infinity);
     tl.forEach((ln, q) => say(0, y + q * ts * lead, ln, ts, 600, text, 'start', { baseline: 'alphabetic' }));
     y += (mostLines(DAY_TITLES, W - worst, ts, 600, Infinity, tl.length) - 1) * ts * lead + 0.35 * ts;
-    const returnedSaid = d.over > 0 ? 'lymphatics returning at capacity' : 'all returned by lymphatics';
-    label = `${o.forces ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
-      + `Lymph formed ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); ${returnedSaid}, capacity ${mlInt(d.limit)}. `
-      + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`
-      + (o.forces && f?.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '');
+    label = dayLabel(f, o, forces);
   } else {
     // ── the flow picture ──
     const L = fluidFlows(f, W, FLOW_H);
@@ -241,9 +237,18 @@ function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: Flui
   return { w: W, h: Math.ceil(y + 1), shapes, label };
 }
 
-/** The card's sentence for a screen reader. */
-export const fluidLabel = (f: Fluid | null, o: FluidOpts = {}): string => {
+/** The day card's sentence for a screen reader: what the card shows, the wall's forces and the lymph's protein with `forces`. The one source: the frame's own label and `fluidLabel` both read it. */
+export function dayLabel(f: Fluid, o: FluidOpts = {}, forces: Forces | null = null): string {
+  const d = fluidDay(f), sw = dayWords(d), returnedSaid = d.over > 0 ? 'lymphatics returning at capacity' : 'all returned by lymphatics';
+  return `${o.forces && forces ? `${wallLabel(forces)} ` : ''}Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. `
+    + `Lymph formed ${mlInt(d.made)} (hepatic ${mlInt(d.liver)}, splanchnic ${mlInt(d.gut)}); ${returnedSaid}, capacity ${mlInt(d.limit)}. `
+    + `Transudation into the peritoneum ${mlInt(d.over)}; peritoneal reabsorption ${mlInt(d.back)}.`
+    + (o.forces && f.prot != null ? ` The lymph carries ${Math.round(f.prot * 100)} % of the plasma's protein.` : '');
+}
+
+/** The card's sentence for a screen reader (`forces`: the wall's forces the card draws, null where it has none). */
+export const fluidLabel = (f: Fluid | null, o: FluidOpts = {}, forces: Forces | null = null): string => {
   if (!f) return 'Fluid balance: no numbers yet.';
-  if (o.window) { const d = fluidDay(f), sw = dayWords(d); return `Fluid balance, mL/day: ${sw.title}${d.net ? `, ${mlInt(Math.abs(d.net))}` : ''}. Lymph formation ${mlInt(d.made)}. ${sw.detail}`; }
+  if (o.window) return dayLabel(f, o, forces);
   return `Fluid balance, mL/min: lymph formation ${mlMin(f.made)}; lymphatic drainage ${mlMin(f.carried)}, capacity ${mlMin(f.cap)}; peritoneal reabsorption ${mlMin(f.back)}. ${fluidWords(f)}`;
 };

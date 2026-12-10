@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FluidCard } from '../../charts/fluid/FluidCard.tsx';
-import { ForcesAverage, fluidInputs, settledKey } from '../../charts/fluid/data.ts';
-import { latest, useEngine } from '../../../engine/index.ts';
+import { FluidLook } from '../../charts/fluid/data.ts';
+import { latest, onFrame, useEngine } from '../../../engine/index.ts';
 import { clock } from '../../../clock/frame.ts';
 import { paramsNow } from '../frame.ts';
 
@@ -12,15 +12,20 @@ import { paramsNow } from '../frame.ts';
  *  (The card built on every frame, its numbers rolling, had its words drawn 5 to 10 ms of every frame, restarted its glide each time, so the numbers flickered,
  *  and held the clock: his ?perf readout.) */
 export function FluidLive({ on = true }: { on?: boolean }) {
-  const avg = useRef(new ForcesAverage());
-  const key = useRef('');
-  const look = () => {
-    const raw = fluidInputs(null, latest.frame, paramsNow());
-    const F = raw.forces ? avg.current.next(raw.forces, clock.now()) : null, k = settledKey(raw.f, F, paramsNow());
-    return k === key.current ? null : (key.current = k, { f: raw.f, forces: F });
-  };
-  const [inputs, setInputs] = useState(() => look());
+  const look = useRef<FluidLook | null>(null);
+  look.current ??= new FluidLook();
+  const c = look.current;
+  const read = () => c.look(latest.frame, paramsNow(), clock.now());
+  const [inputs, setInputs] = useState(() => read());
+  // (Fluid balance coming into view: the card stays mounted, so its numbers are those of the last frame it looked at, and an effect writes the new ones only after the paint. On the render where
+  //  `on` turns true the numbers are read again, from the model as it is now, the easing started over, so not one frame shows the patient it showed before; 10 Dec 2026 re-audit B3c.)
+  const wasOn = useRef(on);
+  let shown = inputs;
+  if (on && !wasOn.current) { c.restart(); shown = read() ?? c.last ?? inputs; }
+  useEffect(() => { wasOn.current = on; if (on && c.last) setInputs(c.last); }, [on]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // (every frame the engine makes, on or off: a new patient's frame must start the easing over even where the card looks at no frame between)
+  useEffect(() => onFrame((f) => c.note(f)), []);   // eslint-disable-line react-hooks/exhaustive-deps
   const frames = useEngine((s) => (on ? s.frames : 0));
-  useEffect(() => { if (!on) return; const n = look(); if (n) setInputs(n); }, [frames, on]);   // eslint-disable-line react-hooks/exhaustive-deps
-  return <FluidCard inputs={inputs} params={paramsNow()} window forces live />;
+  useEffect(() => { if (!on) return; const n = read(); if (n) setInputs(n); }, [frames, on]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <FluidCard inputs={shown} params={paramsNow()} window forces live />;
 }

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { Chart } from '../Chart.tsx';
 import { fluidFrame, fluidLabel } from './frame.ts';
-import { ForcesAverage, fluidInputs, wantsCaveat, type FluidFrameLike, type FluidParams } from './data.ts';
+import { ForcesAverage, cardKey, fluidInputs, wantsCaveat, type FluidFrameLike, type FluidParams } from './data.ts';
 import type { Fluid, Forces } from './model.ts';
 import '../charts.css';
 
@@ -32,13 +32,12 @@ export function FluidCard({
   const avg = useRef(new ForcesAverage());
   const live = useMemo(() => (inputs ? { ...inputs, pinned: true } : fluidInputs(fp, frame, params)), [fp, frame, params, inputs]);
   // a live push is eased; a pinned one is the slide's own
-  const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0) : live.forces;
+  const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0, frame?.gen) : live.forces;
   const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare), live: running };
-  const nums = live.f ? [live.f.hep, live.f.spl, live.f.cap, live.f.back, live.f.net, F?.out, F?.pull, F?.pc, F?.pi, F?.sigma, F?.sin, F?.cv] : [];
-  const key = nums.map((v) => (v == null ? '' : (+v).toFixed(3))).join(',');
+  const key = cardKey(live.f, F);
   return (
     <div className="pz-fluid" data-kind="fluid">
-      <Chart tag="chart:fluid" glide={!running} deps={[key, win, wantForces, o.caveat, running]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
+      <Chart tag="chart:fluid" glide={!running} deps={[key, win, wantForces, o.caveat, running]} label={fluidLabel(live.f, o, F)} build={(c) => fluidFrame(live.f, F, c, o)} />
     </div>
   );
 }
