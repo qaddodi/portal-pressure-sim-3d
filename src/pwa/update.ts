@@ -4,6 +4,7 @@
 // the new build is taken when he reloads or next opens the app. (tests/no-auto-reload.test.ts)
 import { useUpdate } from './update-state.ts';
 import { clock } from '../clock/frame.ts';
+import { talkOn } from '../state/deck.ts';
 import { buildLabel } from '../ui/shell/build-pill.ts';
 
 /** How often the page asks the host which build is out while it is in front. */
@@ -66,6 +67,10 @@ export function createUpdater(env: UpdaterEnv) {
   return u;
 }
 
+/** Whether the page asks the host for its build now: only in front, and never during a talk (audit 10 Dec, 1.3.3: the 60 s ask went on through a lecture; the reload note was already
+ *  held then, so asking only cost the network and the radio). The next ask after the talk, or the tab coming to the front, finds a newer build. */
+export const mayAsk = (hidden: boolean, talk: boolean): boolean => !hidden && !talk;
+
 /** Starts the page's own watch (a built page, once): the build-info check when the tab comes to the front, comes back online and every POLL_MS while in front.
  *  `offer` puts up the sticky note. Returns the updater, for the worker's signal. */
 export function startUpdateWatch(offer: () => void): ReturnType<typeof createUpdater> {
@@ -74,7 +79,7 @@ export function startUpdateWatch(offer: () => void): ReturnType<typeof createUpd
     fetchInfo: fetchBuildInfo,
     offer,
   });
-  const ask = () => { if (!document.hidden) void u.check(); };
+  const ask = () => { if (mayAsk(document.hidden, talkOn())) void u.check(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); });
   addEventListener('pageshow', ask); addEventListener('online', ask);
   clock.every(ask, POLL_MS);

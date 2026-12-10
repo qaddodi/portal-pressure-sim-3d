@@ -96,8 +96,9 @@ export const announce = (msg: string): void => say(msg);
 const keyFor = (k: string) => STORAGE_PREFIX + k.replace(/^pps\./, '');   // (under the 3D app's own prefix, so Reset everything clears it and the 2D app's copy on the same site is never read)
 export const prefs = {
   getItem(k: string): string | null { try { return localStorage.getItem(keyFor(k)); } catch { return null; } },
-  // (Private Browsing or a full store refuses: the page goes on, the value is simply not kept, as getItem and removeItem already do; audit 10 Dec, 7.1)
-  setItem(k: string, v: string): void { try { localStorage.setItem(keyFor(k), v); } catch (e) { caught('prefs.setItem', e); } },
+  // (it throws on purpose when storage refuses (Private Browsing, a full quota): every caller catches it, and the From readings store keeps the list in memory for the page's life
+  // instead (yours-store.copied.js write). Swallowing it here lost that patient: the 10 Dec audit's 7.1 guard was reverted the same day; tests/prefs-guard.test.ts)
+  setItem(k: string, v: string): void { localStorage.setItem(keyFor(k), v); },
   removeItem(k: string): void { try { localStorage.removeItem(keyFor(k)); } catch { /* blocked storage: nothing to remove */ } },
 };
 export function caught(tag: string, e: unknown): void { console.warn(`caught (${tag}):`, e); }

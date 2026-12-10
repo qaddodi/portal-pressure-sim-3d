@@ -146,6 +146,19 @@ test('a tab that does not answer the question (one from before it was asked) cos
   assert.deepEqual([...w.store.keys()].sort(), [`${pre}build1`, `${pre}build2`, `${pre}build3`, `${pre}build4`].sort());
 });
 
+test('a tab that never answers (an iOS tab frozen in the background) keeps the three newest older builds, not every build forever (audit 10 Dec, 1.3.4)', async () => {
+  const pre = 'pps3d@/app/@';
+  let fire: () => void = () => undefined;
+  const old = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((b) => `${pre}${b}`);
+  const w = runSw(buildSw({ build: 'b7', files: ['index.html'], boot: ['index.html'], later: [] }), old, { tabs: [{ build: null }], setTimeout: (f: () => void) => { fire = f; return 0; } });
+  await w.fire('install');
+  const done = w.fire('activate');
+  await new Promise((r) => setImmediate(r));
+  fire();
+  await done;
+  assert.deepEqual([...w.store.keys()].sort(), [`${pre}b4`, `${pre}b5`, `${pre}b6`, `${pre}b7`].sort());
+});
+
 test('the page answers the worker\'s question with its own build; nothing else is answered', () => {
   const sent: unknown[] = [], port = { postMessage: (m: unknown) => { sent.push(m); } };
   assert.equal(answerBuild({ data: BUILD_ASK, ports: [port] }, 'abc1234'), true);
