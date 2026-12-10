@@ -15,13 +15,15 @@ import { useCv } from '../Cv.tsx';
 
 import { clock } from '../../../clock/frame.ts';
 import { Seg } from '../../surface/Seg.tsx';
+import { useView } from '../views.ts';
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const NOTE = `Solid: the stent in this patient, each point settled. Dashed: the same shunt on a bench (the stent with its tract into the veins), with a fixed ${BENCH_DP} mmHg from its portal end to its hepatic end and no circulation to answer. The lines are worked out for the patient as they stand when this view opens, and again when the patient, the stent or the day changes; the dashed line stands at the stent as it is now, and moves as you edit it.`;
 
 export function CurvesView({ which, h: h0, out }: { which: StentId; h: number; out?: boolean }) {
   // the chart takes the height the 2D stylesheet leaves it (.ir-chart: what is left of the card, 150 px at least), read by an observer
   const box = useCv(h0), h = box.h;
-  const [sweep, setSweep] = useState<string>('diameter');
+  // (the setting swept is held while the tab is away, views.ts)
+  const [sweep, setSweep] = useView<string>('ir-curves', 'diameter', SWEEPS as string[]);
   useParamsTick((s) => s.tick);
   const k = which === 'DIPS' ? 'dips' : 'tips';
   // the stent's own numbers move every beat: only the ring's reading (tenths of a mL a minute) and the key of the sweep are watched

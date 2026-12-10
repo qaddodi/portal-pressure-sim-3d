@@ -26,6 +26,7 @@ import { metricsOf, paramsNow } from '../frame.ts';
 import { reduced } from '../../a11y/motion.ts';
 import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView, type AbTab } from './model.ts';
 import './abdomen.css';
+import { useView } from '../views.ts';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
 function drainedOnSlide(key: string, results: ReturnType<typeof useStates.getState>['results']): number {
@@ -95,11 +96,12 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
 }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
-  const [tab, setTab] = useState<AbTab>(view);
   const [L, setL] = useState(5);
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
   const host = usePaneHost();
+  // (the view is held while the tab is away, views.ts: the pane unmounts when another tab is picked; a slide's card keeps its own)
+  const [tab, setTab] = useView<AbTab>('ascites', view, ['belly', 'fluid'], !!host.slide);
   const dialPainter = useRef<ChartPainter | null>(null);
   const dialCtx = useRef<ChartCtx | null>(null);
   const knob = useRef<{ shown: number; goal: number }>({ shown: NaN, goal: 0 });
