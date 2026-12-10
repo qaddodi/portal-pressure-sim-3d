@@ -133,8 +133,9 @@ function along(e: EdgeNow, f: number, out: number): { p: P2; z: number; n: P2 } 
   const s = f * L, h = 4 * LIVER_DEW_PX, p = at(s), a = at(s - h), b = at(s + h), tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
   return { p: [p[0], p[1]], z: p[2], n: [out * ty / l, -out * tx / l] };
 }
-/** The edge at `f` of its length in 3D: its point, its unit way along (over 8 px of it) and the edge vertex at or before it (its index in the edge). */
-function edge3(e: EdgeNow, f: number): { p: P3; t: P3; i: number } {
+/** The edge at `f` of its length in 3D: its point, its unit way along and the edge vertex at or before it (its index in the edge). The way is the edge's course over `span`:
+ *  from the mean of the edge over the span before the point to its mean over the span after it, so a scallop or a nodule's bump shorter than the span does not turn it. */
+function edge3(e: EdgeNow, f: number, span: number): { p: P3; t: P3; i: number } {
   const L = e.s[e.s.length - 1]!, at = (s: number): { p: P3; i: number } => {
     const t = Math.min(L, Math.max(0, s));
     let lo = 0, hi = e.s.length - 1;
@@ -142,7 +143,13 @@ function edge3(e: EdgeNow, f: number): { p: P3; t: P3; i: number } {
     const k = e.s[hi]! > e.s[lo]! ? (t - e.s[lo]!) / (e.s[hi]! - e.s[lo]!) : 0;
     return { p: [e.x[lo]! + (e.x[hi]! - e.x[lo]!) * k, e.y[lo]! + (e.y[hi]! - e.y[lo]!) * k, e.z[lo]! + (e.z[hi]! - e.z[lo]!) * k], i: k < 0.5 ? lo : hi };
   };
-  const s = f * L, h = 4 * LIVER_DEW_PX, c = at(s), a = at(s - h).p, b = at(s + h).p, d: P3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1;
+  // (the mean of the edge over the span from s0, in 8 steps)
+  const mean = (s0: number): P3 => {
+    const m: P3 = [0, 0, 0];
+    for (let j = 0; j <= 8; j++) { const q = at(s0 + (j / 8) * span).p; m[0] += q[0] / 9; m[1] += q[1] / 9; m[2] += q[2] / 9; }
+    return m;
+  };
+  const s = f * L, c = at(s), a = mean(s - span), b = mean(s), d: P3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1;
   return { p: c.p, t: [d[0] / l, d[1] / l, d[2] / l], i: c.i };
 }
 /** Which way the line's normal (ty, -tx) points out of the liver: down at the edge's lowest point. */
@@ -571,6 +578,12 @@ export class LiverWeep {
     return { pts: C ? Array.from({ length: GLOW_PTS }, (_, k) => [C.getX((k + 1) * 2), C.getY((k + 1) * 2), C.getZ((k + 1) * 2)] as P3) : [], low: this.uGlow.uLow!.value as number };
   }
 
+  /** The glow's way along the edge at each of its points (unit, the liver's units, in 3D): what its program lays each cross-section across. */
+  glowWays(): P3[] {
+    const T = this.glow?.geometry.getAttribute('aT');
+    return T ? Array.from({ length: GLOW_PTS }, (_, k) => [T.getX((k + 1) * 2), T.getY((k + 1) * 2), T.getZ((k + 1) * 2)] as P3) : [];
+  }
+
   /** Lays the weeping on the liver's geometry (its rest shape: the liver is built at rest); `fade` is the liver's own dissolve uniform, so the weeping goes with the liver on the dive. */
   bind(geometry: BufferGeometry, fade: { value: number } = { value: 1 }): void {
     if (this.pos) return;
@@ -670,10 +683,13 @@ export class LiverWeep {
     // the glow's points: the edge at equal steps of its length
     let low = Infinity;
     for (let i = 0; i < e.x.length; i++) low = Math.min(low, e.y[i]!);
-    // (the strip: the edge at equal steps of its length, where it is in 3D, its way there and the surface's normal; an end's round cap sits on the end, pushed past it)
+    // (the strip: the edge at equal steps of its length, where it is in 3D, its way there and the surface's normal; an end's round cap sits on the end, pushed past it. The way is
+    //  the edge's course over the strip's own width, 2 reaches: over 8 px the scarred rim's scallops and bumps turned it 10 to 36 degrees from one point to the next, the cross-
+    //  sections crossed and each fold drew a streak across the edge, his "radiating lines", 10 Dec)
     const gg = glow.geometry, GC = at(gg, 'aC'), GT = at(gg, 'aT'), GN = at(gg, 'aN'), hull = this.hull ? this.hull.array as ArrayLike<number> : null;
+    const span = 2 * GLOW_REACH_PX * LIVER_DEW_PX;
     for (let k = 0; k < GLOW_PTS + 2; k++) {
-      const q = edge3(e, Math.min(GLOW_PTS - 1, Math.max(0, k - 1)) / (GLOW_PTS - 1)), v = this.edge[q.i]! * 3, n: P3 = hull ? [hull[v]!, hull[v + 1]!, hull[v + 2]!] : [0, 0, 1];
+      const q = edge3(e, Math.min(GLOW_PTS - 1, Math.max(0, k - 1)) / (GLOW_PTS - 1), span), v = this.edge[q.i]! * 3, n: P3 = hull ? [hull[v]!, hull[v + 1]!, hull[v + 2]!] : [0, 0, 1];
       for (let j = 0; j < 2; j++) { GC.setXYZ(k * 2 + j, ...q.p); GT.setXYZ(k * 2 + j, ...q.t); GN.setXYZ(k * 2 + j, ...n); }
     }
     for (const a of [GC, GT, GN]) a.needsUpdate = true;

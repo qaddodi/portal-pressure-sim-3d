@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { type BufferAttribute, type BufferGeometry, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -38,10 +38,13 @@ import { buildLobule } from '../src/scene/lobule/geometry.ts';
 import { DISC_R, inletRadius } from '../src/scene/lobule/widths.ts';
 import { lobClipUniforms } from '../src/scene/lobule/plate.ts';
 import { block, shaderText } from './shader-text.ts';
-import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
+import { CROSSING, CROSSING_HALF_PX, GL_PROGRAMS, GLOW, GLOW_REACH_PX, LIVER_DEW_PX, LiverWeep, RUNNERS, beadNow, facing, glowAt, liverDew, meshOutline, trailNow, weepingEdge } from '../src/scene/disease/weep.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { D_SMALL } from '../src/ui/motion.ts';
+import { LiverShape, ownLiverGeometry } from '../src/scene/organs/liver-shape.ts';
+import { computeVertexNormals } from '../src/scene/organs/vertex-normals.ts';
+import { planeMap } from '../src/scene/organs/placed-map.ts';
 
 const decks: CopiedDeck[] = [];
 for (const id of AG_IDS) decks.push((await loadAgDeck(id)) as CopiedDeck);
@@ -704,4 +707,41 @@ test('free play weeps as the patient does: a decompensated liver shows its dew a
   const well = await run('healthy');
   assert.deepEqual(well.drawn, { dew: false, trail: false, glow: false }, 'a healthy liver does not weep');
   assert.equal(well.lobule, 0);
+});
+
+// His "radiating lines" off the liver's lower edge, 10 Dec 2026 (still there after the drops went straight down): the glow drew them, and only on the scarred liver. The glow is a
+// strip whose cross-section at each of its points was laid across the edge's way over 8 px of it; the nodular rim swings that way by tens of degrees from one scallop to the next
+// (and its bumps tip it in depth, so seen face on it shortens and turns at random), while the strip is 2 x 24 px across. Neighbouring cross-sections crossed, the strip folded,
+// and each fold drew the glow's bright middle as a thin streak across the edge. The strip's way is now the edge's course over the strip's own width (2 reaches), so no two cross-sections cross.
+test('the glow never folds: on the scarred liver too, from near and far, front, turned and from below, each cross-section of the strip lies past the last, the same way round', () => {
+  for (const c of [0, 0.85, 1]) {
+    const own = ownLiverGeometry(geo), w = new LiverWeep();
+    w.bind(own);
+    const pa = own.getAttribute('position') as BufferAttribute;
+    const shape = new LiverShape({ array: pa.array as Float32Array, get needsUpdate() { return false; }, set needsUpdate(v: boolean) { pa.needsUpdate = v; } }, own.getAttribute('hullN').array, planeMap('liver'));
+    if (shape.apply(c)) computeVertexNormals(own);
+    w.step(0, 1, 1, 1, 1, new Matrix4());
+    const reach = GLOW_REACH_PX * LIVER_DEW_PX, pts = w.glowEdge().pts, ts = w.glowWays();
+    own.computeBoundingBox();
+    const mid = own.boundingBox!.getCenter(new Vector3());
+    for (const [yaw, pitch, far] of [[0, 0, 6], [0, 0, 1.1], [0, 0, 0.7], [30, 0, 1.1], [-30, 0, 6], [0, -25, 1.1], [0, 20, 0.7]] as const) {
+      const cam = new PerspectiveCamera(30, 390 / 844, 0.05, 50), y = yaw * Math.PI / 180, q = pitch * Math.PI / 180;
+      cam.position.set(mid.x + far * Math.sin(y) * Math.cos(q), mid.y + far * Math.sin(q), mid.z + far * Math.cos(y) * Math.cos(q)); cam.lookAt(mid); cam.updateMatrixWorld();
+      const V = cam.matrixWorldInverse;
+      // (the program's own corners: the point in the camera's frame, pushed across its way as the camera sees it by the reach each side)
+      const sec = pts.map((p, k) => {
+        const m = new Vector3(...p).applyMatrix4(V), t = new Vector3(...ts[k]!).transformDirection(V), l = Math.hypot(t.x, t.y) || 1, sx = -t.y / l, sy = t.x / l;
+        const at = (s: number) => { const v = new Vector3(m.x + sx * s * reach, m.y + sy * s * reach, m.z).applyMatrix4(cam.projectionMatrix); return [v.x * 195, v.y * 422] as const; };
+        return { a: at(-1), b: at(1), s: [sx, sy] as const };
+      });
+      const cross = (p: readonly number[], q: readonly number[], r: readonly number[]) => (q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!);
+      const meet = (p1: readonly number[], p2: readonly number[], p3: readonly number[], p4: readonly number[]) =>
+        cross(p1, p2, p3) * cross(p1, p2, p4) < 0 && cross(p3, p4, p1) * cross(p3, p4, p2) < 0;
+      for (let k = 0; k + 1 < sec.length; k++) {
+        const s0 = sec[k]!, s1 = sec[k + 1]!, at = `cirrhosis ${c}, yaw ${yaw} pitch ${pitch} at ${far}: glow points ${k}-${k + 1}`;
+        assert.ok(s0.s[0] * s1.s[0] + s0.s[1] * s1.s[1] > Math.cos(Math.PI / 6), `${at} turn ${(Math.acos(Math.min(1, s0.s[0] * s1.s[0] + s0.s[1] * s1.s[1])) * 180 / Math.PI).toFixed(0)} degrees`);
+        assert.ok(!meet(s0.a, s0.b, s1.a, s1.b) && !meet(s0.a, s1.a, s0.b, s1.b), `${at} fold`);
+      }
+    }
+  }
 });
