@@ -1,5 +1,7 @@
 # Working instructions for all coding agents (portal-pressure-sim-3d)
 
+**First, read `HANDOFF.md` at the repo root.** It is the running handoff for every agent (Claude, Codex, anyone): the rules in short form, where things stand, what is open, and a dated log of every push. **Every agent adds one dated line to its log (section 6) with each push**, with the hash, what was wrong, how it was fixed, how to test, and "pushed, not yet seen"; the file's last section says how.
+
 The 3D cel-shaded rebuild of the portal pressure simulator. The owner (a hepatologist teaching US physicians) tests every change on
 iPhone, iPad and Mac. Read `docs/HUMANIZED-DESIGN.md` (the owner's design rules: no pill with a dot, everything eases, plain words), `docs/look-and-feel.md` and `docs/slice-plan.md` first; `docs/interfaces.md` says who owns which folder and
 how the pieces plug together.
