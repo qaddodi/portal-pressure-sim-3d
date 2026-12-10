@@ -5,8 +5,6 @@
 // screen alone (the belly at the size the card hands it, and a paracentesis slide's two lines under it).
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Switch } from '../../surface/Row.tsx';
-import { Seg } from '../../surface/Seg.tsx';
-import { FluidCard } from '../../charts/fluid/FluidCard.tsx';
 import { Button, ActionRow } from '../../surface/Button.tsx';
 import { usePaneHost } from '../Cv.tsx';
 import { fadeAttrs } from '../../fade.tsx';
@@ -24,7 +22,7 @@ import { balanceHold } from '../copied/balance-hold.copied.js';
 import { caseBalance } from '../../case/rate.ts';
 import { metricsOf, paramsNow } from '../frame.ts';
 import { reduced } from '../../a11y/motion.ts';
-import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView, type AbTab } from './model.ts';
+import { abView, dialFrame, IAP_MAX, riseTxt, RATE_ARROW, WORDS, albuminTip, albuminLine, tapWords, tapPeak, tapRemoved, tapDrainL, TAP_RESERVE, type AbView } from './model.ts';
 import './abdomen.css';
 
 /** The litres the model drains on the slide `key` ('deck/slide') names, from the deck's chain of states (decks/hp/calc.ts): 0 until both states are in. */
@@ -94,10 +92,7 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
 }) {
   const json = useEngine((s) => { void s.frames; return JSON.stringify(viewNow()); });
   const v = useMemo(() => (json ? JSON.parse(json) as AbView : null), [json]);
-  // (the Fluid balance view follows every frame, as a slide's card does: ToolCardBody; the Abdomen view needs only its own readings)
-  useEngine((s) => (tab === 'fluid' ? s.frames : 0));
   const [L, setL] = useState(5);
-  const [tab, setTab] = useState<AbTab>('belly');
   const [alb, setAlb] = useState(true);
   const warn = L > 5 && !alb;
   const host = usePaneHost();
@@ -161,11 +156,8 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
   // The parts of the one layout, in its order (screen, figures, settings, action); Ascites has no head and no line. The screen is the belly with the pressure dial hugging its left side (a chart
   // frame, the knob easing round its ring), the belly centred; the abdominal pressure is the dial's, so the figures are the tap's three numbers.
   return (
-    <div className="ab" data-pane="abdomen" data-view={tab} data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined} data-side={side ? '' : undefined} data-fill={fill && !side ? '' : undefined}
+    <div className="ab" data-pane="abdomen" data-fit={noteAside ? 'aside' : tight ? 'tight' : undefined} data-side={side ? '' : undefined} data-fill={fill && !side ? '' : undefined}
       style={side && sideBelly ? ({ '--ab-sb': `${sideBelly}px` } as CSSProperties) : undefined}>
-      <div className="ab-head" data-part="head">
-        <Seg<AbTab> className="inst-seg" label={WORDS.viewsAria} value={tab} onChange={setTab} options={WORDS.views.map(([value, label]) => ({ value, label }))} />
-      </div>
       <div className="ab-screen" data-part="screen">
         <div className="ab-gauge">
           <Belly v={v} />
@@ -208,11 +200,6 @@ export function AbdomenPane({ square, noteAside = false, tight = false, side = f
       <ActionRow className="ab-foot">
         <Button kind="primary" disabled={!fluid} onClick={() => appEnv.action({ kind: 'paracentesis', mL: L * 1000, albumin: alb })}>{fluid ? WORDS.drain : WORDS.noAscites}</Button>
       </ActionRow>
-      {/* Fluid balance (Mohammad, 10 Dec 2026, option 3 and the head's names: docs/approved/ascites-fluid-view.md): the day card of the slides, live, on a screen that stands over the Abdomen
-          view's parts and crossfades with them, so the pane is the Abdomen view's height from the first frame and a change of view never resizes it. No title line (the head names it). */}
-      <div className="ab-fv" data-part="fluid" data-on={tab === 'fluid' ? '' : undefined} aria-hidden={tab === 'fluid' ? undefined : true}>
-        <FluidCard frame={latest.frame} params={paramsNow()} window forces />
-      </div>
     </div>
   );
 }

@@ -14,9 +14,6 @@ Rejected: the pane as first built in the one layout (3 Dec 2026), with the dial 
 Built: `src/ui/tests/abdomen/` (AbdomenPane.tsx, model.ts, abdomen.css), `src/ui/tests/pane-need.ts` (`abBellyWant`, `NEEDS.abdomen.want`, `resolveNeed`). Details and sizes: `instrument-layout.md`, "Mohammad's ruling (3 Dec 2026)".
 Tests: `tests/abdomen-own-look.test.ts`, `tests/b11-abdomen.test.ts`, `tests/sheet-content-fits.test.ts`, `tests/sheet-detents.test.ts` with `tests/fixtures/tests-sheet-stops.json`.
 
-## Second view (Mohammad, 10 Dec 2026)
-A head, Abdomen | Fluid balance, now stands over the pane, and the Fluid balance card is its second view: `ascites-fluid-view.md`. The head costs the belly room (Pro Max at Half 119, Pro at Full 137), and every size above is read with it.
-
 ## Trace fluid (Mohammad, 4 Dec 2026)
 His words: "why would it say no free fluid when it's 0.1L". His pick 2 on the card: "Keep 0.1 L, say Trace fluid".
 - Under the Grade 1 cut (the engine's 150 mL, graded on the volume to a tenth of a litre) while the litres print 0.1 L or more, the words under the number read "Trace fluid"; at 0.0 L they read "No free fluid". The Readouts tile and the deck tables say "Trace" in the same span. One source: `src/ui/tests/abdomen/shown.ts`; `tests/ascites-trace-words.test.ts`.

@@ -74,9 +74,7 @@ test('S3: the Tests sheet has one Half for every pane, organ and vessel card, 10
         // the pane holds at the step it is at: its least fits the sheet (on his phones and every iPad, always; an older phone's IR pane in a case keeps its least and scrolls, as before)
         const least = HEAD_H + paneNeed(pane, { w: v.w, h: v.h, organ, note: !f.noteAside, tight: f.tight });
         const fits = NEEDS[pane].kind === 'scrolls' || least <= f.place.rect.h;
-        // (10 Dec 2026: Ascites' head, Abdomen | Fluid balance, costs the 18 Pro 23 px at Half while a case's bar is up (Half 509, its least 532; Full 533 holds it): it scrolls in the card there)
-        if (HIS.has(name) && pane === 'abdomen' && name === 'iPhone 18 Pro' && sheetSize === 0 && (phase === 'stop' || phase === 'travel')) assert.ok(!fits && f.scrollMin === least - HEAD_H - AROUND.pad, `${tag}: ${least} px in ${f.place.rect.h}, scrolls in the card`);
-        else if (HIS.has(name)) assert.ok(fits && f.scrollMin === 0, `${tag}: ${least} px in ${f.place.rect.h}, no scroll`);
+        if (HIS.has(name)) assert.ok(fits && f.scrollMin === 0, `${tag}: ${least} px in ${f.place.rect.h}, no scroll`);
         else assert.equal(f.scrollMin > 0, !fits, `${tag}: scrolls exactly where its least does not fit`);
       }
       assert.equal(seen.size, 1, `${phase} ${name}: one Half and Full for the whole sheet (${[...seen].join(' ')})`);
@@ -86,12 +84,12 @@ test('S3: the Tests sheet has one Half for every pane, organ and vessel card, 10
     }
   }
   inPhase('off');
-  // his phones, no case: the Pro Max and every iPad keep 100 px; the 18 Pro's Ascites pane, with its head, lifts its Half to 532 (49 px under 581; the IR pane's 509 before)
+  // his phones, no case: the Pro Max and every iPad keep 100 px; the 18 Pro's IR pane lifts its Half to 509 (72 px under 581)
   for (const name of ['iPhone 18 Pro Max', 'iPad mini', 'iPad Air', 'iPad Pro 13']) {
     const v = SCREENS[name]!, [half, full] = fitPlace(v, deviceClass(v.w, v.h), { sheetSize: 0 }, 'profile', 'liver').place.stops!;
     assert.ok(full - half >= WANT_CLEAR, `${name}: ${half} / ${full}`);
   }
-  assert.deepEqual(fitPlace(SCREENS['iPhone 18 Pro']!, 'phone-portrait', { sheetSize: 0 }, 'profile', 'liver').place.stops, [532, 581]); // (10 Dec 2026: 509 until Ascites' head, Abdomen | Fluid balance, lifted the Pro's one Half 23 px)
+  assert.deepEqual(fitPlace(SCREENS['iPhone 18 Pro']!, 'phone-portrait', { sheetSize: 0 }, 'profile', 'liver').place.stops, [509, 581]);
 });
 
 test('S2: a pane\'s note steps aside before its least lifts Half past 100 px under Full (the IR pane on a Pro Max stood 51 px under)', () => {
@@ -146,8 +144,6 @@ test('S6: a phone held sideways stands each tall pane in two columns and takes i
       const n = NEEDS[pane];
       assert.equal(f.scrollMin, 0, `${tag}: a side card publishes no floor`);
       if (n.kind === 'scrolls') continue;
-      // (10 Dec 2026: the head, Abdomen | Fluid balance, stands across the left column and takes 58 px of the card's 237 to 275: the pane scrolls in the card by that much at most, and the Fluid balance view in its screen)
-      if (pane === 'abdomen') assert.ok((f.over ?? 0) <= SEG_H + 8, `${tag}: over the card by the head at most (${f.over} px)`); else
       assert.equal(f.over, 0, `${tag}: fits the card (${f.over} px over)`);
       assert.equal(f.side, !!n.side, `${tag}: two columns where it has them`);
     }
