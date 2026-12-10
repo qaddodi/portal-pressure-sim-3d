@@ -37,7 +37,9 @@ test('the search is told the TIPS and its diameter, and a stent reading without 
   assert.deepEqual(raw, { pvVel: 42, svVel: 22.5, tips: 1, tipsd: 12, tipsMid: 61 });
   const withTips = remote.peek(raw);
   assert.ok(withTips.facts.tips && withTips.facts.d === 12);
-  assert.ok(withTips.waiting && withTips.families.length === 0, 'no stent patient is run yet: the screen says it is fitting, it never shows no-stent patients');
+  assert.ok(!withTips.waiting && withTips.families.length > 0 && withTips.families.every((f: { best: { p: Record<string, number> } }) => f.best.p.tipsd === 12), 'a 12 mm stent ranks from the shipped grid at once, stent patients only');
+  const odd = remote.peek(readingsOf({ pvVel: '42', svVel: '22.5', tips: 1, tipsd: '9', tipsMid: '61' }));
+  assert.ok(odd.waiting && odd.families.length === 0, 'a 9 mm stent is not in the grid: the screen says it is fitting, it never shows no-stent patients');
   const without = remote.peek(readingsOf({ pvVel: '42', svVel: '22.5', tips: 0, tipsMid: '61' }));
   assert.ok(!without.facts.tips && !('tipsMid' in without.readings) && without.dropped.some((d: { key: string }) => d.key === 'tipsMid'));
   assert.ok(!without.waiting && without.ready, 'with no TIPS the shipped library answers at once');

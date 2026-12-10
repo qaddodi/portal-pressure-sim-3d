@@ -17,7 +17,7 @@ import { LYMPH, tissueP, gutTissueP, sinusoidPull, hepLymphOf } from './lymph.js
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
-import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, renalToneOf } from './kidney.js';
+import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAscites, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, renalToneOf } from './kidney.js';
 import { ALB, albuminStep } from './albumin.js';
 
 const KNEE = { artery: [1e9, 1], plexus: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
@@ -38,6 +38,9 @@ const GRAPH_ID = (() => {
 const GRAPH_BEFORE_PLEXUS = { nodes: ['PBP_R', 'PBP_L'], edges: ['PBP_RS', 'PBP_LS', 'AF_R', 'AF_L'] };
 /** The longest step the live (not quiet) clock takes in one piece, seconds. */
 export const MAX_LIVE_DT = 0.1;
+/** settleQuick's most quiet 5 s steps, and the largest pressure move (mmHg, any node, one step) that still counts as moving: the screens print a tenth. */
+export const SETTLE_QUICK_STEPS = 10;
+export const SETTLE_QUICK_TOL = 1e-5;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
@@ -216,6 +219,8 @@ const PARTS = { tract: 0, wall: 0, waistWall: 0, entry: 0, jet: 0, inlet: 0, jet
 const GEOM = { len: 0, waist: 0, trans: 0, red: 0 };   // alloc-rare: made once (computeG's geometry, read at once)
 const stentConductance = (kind, d, q, visc, s, p, id) => 1 / stentParts(kind, d, q, visc, s, geomOf(p, id, kind, GEOM), PARTS, END_U[endSiteOf(p, id)]).total;
 const BLOOD_BASE = 5000, HCT_BASE = 0.42;
+const BLEED_FLOOR = 0.6;   // the share of the reference blood volume an instant loss (hemorrhage) leaves the patient: see hemorrhage
+const TWIN_DRIFT = 0.02;   // mmHg: how far the live HVPG or FHVP may move from where a settled twin was read before it is settled again (_twinRead)
 // How long the volumes a hidden relaxation moved take to come across to the live model (s): the worker's tick.
 const CARRY_S = 0.033;
 // The beat's pause (s): a gap in the beat longer than this ends it. lvEject starts the next beat afresh, and the blood the lungs and the
@@ -424,6 +429,7 @@ export class Engine {
   /** @type {Engine | undefined} */ _nsTwin;
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
+  /** @type {Float64Array | undefined} */ _sqP;   // (settleQuick's pressures before its last step)
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
    *  deep-merged over the module's frozen table), for a counterfactual in a test, a spike or a sensitivity run; every other engine keeps the
@@ -1944,9 +1950,19 @@ export class Engine {
     this.V[i] += mL;
     this.P[i] = this.ext[i] + ptmOf(this.V[i], this.nodeC[i], Pk, Ps);
   }
+  /** The disease clock's relaxation between two days: quiet 5 s steps, up to SETTLE_QUICK_STEPS, that stop once a step moves no node's pressure by
+   *  SETTLE_QUICK_TOL or more (re-audit A5, 10 Dec 2026: after a disease day the first step moved the pressures by 2.5e-6 mmHg and the other nine by less
+   *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    for (let i = 0; i < 10; i++) this.step(5);
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
+    for (let i = 0; i < SETTLE_QUICK_STEPS; i++) {
+      was.set(P);
+      this.step(5);
+      let d = 0;
+      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }   // (a NaN counts as a move: it never ends the loop early)
+      if (d < SETTLE_QUICK_TOL) break;
+    }
     this.quiet = q; this.t = t; this.cyc = cyc;
   }
 
@@ -2299,7 +2315,15 @@ export class Engine {
   }
 
   hemorrhage(mL) {
-    // Instant external blood loss (for tests / scenarios)
+    // Instant external blood loss (for tests / scenarios). A negative or non-finite amount is no loss: it took blood from nowhere or none at all (a negative one gave blood
+    // with no red cells' share booked), re-audit 10 Dec 2026.
+    if (!(mL >= 0) || !Number.isFinite(mL)) return 0;
+    // The model keeps BLEED_FLOOR (0.6: the 40 % loss the ATLS classes above in RESERVOIR's note reach) of the patient's reference volume: an instant loss takes only what leaves that much, and the rest is refused (returned: the mL taken). Past it the
+    // pressures leave the range the model stands on (a healthy patient at 40 % of its volume reads a mean pressure of 2 mmHg, at 10 % -9; a cirrhotic one 13 at half) and the blood volume went negative
+    // (the Advanced -500 mL button, pressed 14 times: -1,999 mL, re-audit 10 Dec 2026, A7b; the floor is Mohammad's pick). A bleed that runs (a rupture) is not taken here: it leaks in proportion to
+    // the pressure it is under.
+    mL = Math.min(mL, Math.max(0, this.bloodVolume() - this.bloodFloor()));
+    if (!(mL > 0)) return 0;
     const hct = this.hctEq();
     const per = mL / 2;
     for (const id of ['UPPV', 'LOWV']) {
@@ -2311,7 +2335,10 @@ export class Engine {
     this.blood.rbc -= mL * hct;
     this.blood.lost += mL;
     if (this.slow.kid) kidneyBleed(this, mL, mL * (1 - hct));   // (the plasma that left, with its albumin)
+    return mL;
   }
+  /** The blood volume (mL) an instant loss cannot take the patient below: BLEED_FLOOR of the volume it refills toward. */
+  bloodFloor() { return BLEED_FLOOR * Math.max(1000, this.refillTarget()); }
 
   rupture(site, tear = 0.6) {
     this.bleed = { active: true, site, G: 0.25 * tear, clot: 0, press: 0, total: 0, tear, t0: this.t, day: this.day };
@@ -2331,7 +2358,19 @@ export class Engine {
     if (this.bleed.active && this.bleed.site === 'VAR') this.stopBleed('band');
   }
 
+  /** The belly's fluid set to `mL` from outside (a scenario's or a validation row's patient who arrives with that fluid), not the day's Starling balance. Writing
+   *  `slow.ascites` alone leaves the kidney's books where they were, and the next day step books the jump as plasma the belly took (a 7 L jump: perfusion pressure
+   *  15,946 mmHg, blood volume -4e+231 mL, validation row tips.pv.3d.quiroga). The books and the ascitic albumin move with it (kidney.js kidneyAscites). */
+  setAscites(mL) {
+    if (!Number.isFinite(mL)) return;
+    kidneyEnsure(this);
+    const V1 = Math.max(0, mL);
+    if (this.slow.kid) { const p = this.starling().prot; kidneyAscites(this, V1, p.inAlb, p.inGlob); }
+    this.slow.ascites = V1;
+  }
+
   paracentesis(mL, albumin) {
+    if (!(mL >= 0) || !Number.isFinite(mL)) return 0;   // (a negative amount added ascites; a non-finite one is no amount)
     kidneyEnsure(this);
     const removed = Math.min(mL, this.slow.ascites);
     const v0 = this.slow.ascites, alb0 = this.slow.ascAlb;
@@ -2659,16 +2698,22 @@ export class Engine {
     const to = this._ease?.to ?? this.params, s = this.slow;
     const key = JSON.stringify([{ ...patch(to), seed: 0 }, this.day,
       Math.round(this.bloodVolume() / 10), Math.round(s.splTone * 1e3), Math.round(s.ascites / 50),
-      Math.round(s.spleen * 10), this.bands > 0, this.iap != null ? Math.round(this.iap * 10) : null]);
+      // (The belly's STANDING pressure, not this instant's: `iap` carries the breath and a strain, and the twin is settled quiet, with neither, so a swing changes nothing it reads.
+      // Keyed on the swing the twin was re-settled 38 to 76 times in 4 s on a beta-blocker or stent patient, re-audit 10 Dec 2026.)
+      Math.round(s.spleen * 10), this.bands > 0, this._iapStillDev != null ? Math.round(this._iapStillDev * 10) : null]);
     const nb = this[slot];
-    if (!nb || (nb.key !== key && (!this._ease || this.t - nb.t >= 0.5 || this.t < nb.t))) {
+    // (What the twin is held for is a DIFFERENCE from the live reading `hv` of the moment it was settled, so it is only good while `hv` stands where it did: a patient taken from its quiet settle
+    // to the bedside's beat moves the free hepatic pressure by over a mmHg with nothing in the key changing, and the stale difference read 1.1 mmHg off. `hv` holds still within a breath (it is the
+    // shown means), so this costs nothing at rest and follows a reading that really moves.)
+    const drifted = nb && (Math.abs(hv.hvpg - nb.h0) > TWIN_DRIFT || Math.abs(hv.fhvp - nb.f0) > TWIN_DRIFT);
+    if (!nb || ((nb.key !== key || drifted) && (!this._ease || this.t - nb.t >= 0.5 || this.t < nb.t))) {
       const h = this[twinSlot] ??= new Engine({ params: this.params, constants: this.constantsPatch });
       h.restore(this.snapshot());
       h.setParams(patch(h.params));
       h.bleed = { ...h.bleed, active: false }; h.infusions = [];
       h.settle();
       const t = h.hvpgTrue();
-      this[slot] = { key, t: this.t, dHvpg: t.hvpg - hv.hvpg, dFhvp: t.fhvp - hv.fhvp };
+      this[slot] = { key, t: this.t, h0: hv.hvpg, f0: hv.fhvp, dHvpg: t.hvpg - hv.hvpg, dFhvp: t.fhvp - hv.fhvp };
     }
     return this[slot];
   }

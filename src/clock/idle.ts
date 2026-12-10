@@ -15,17 +15,21 @@
 // A rushed job also skips requestIdleCallback (a busy page never idles, and the callback then waits for its 1 s timeout every slice: the Lobule did not open on a slow machine, review F10).
 // Every slice is counted per tag (`slotStats()`: slices, total ms, worst single step), shown in ?perf; a finished job leaves a `slot:<tag>` row in the startup spans.
 import { clock } from './frame.ts';
+import { STEP_CAP_MS } from './budget.ts';
+import type { JobTag } from './jobs.ts';
 
 export const QUIET_INPUT_MS = 250;
 /** The rest between slices: about a frame, so the page's own frames and input get the main thread between two slices. */
 export const REST_MS = 12;
 export const DEFAULT_BUDGET_MS = 4;
+/** Kinds of slow step kept per job (a job of many caches names each one over the cap, up to this many). */
+export const OVER_KINDS = 16;
 /** A rushed job (the user is waiting for it, nothing else moves: a held dive) takes at least this long a slice. */
 export const RUSH_BUDGET_MS = 12;
 
-export interface QuietOpts {
-  /** Names the job in ?perf and in the span log. */
-  tag: string;
+export interface QuietOpts<T extends string = string> {
+  /** Names the job in ?perf and in the span log: one of the registered jobs (clock/jobs.ts), so a new job is written there before it typechecks. */
+  tag: T;
   /** What the job is doing now, read after each step: the slowest step's name is kept in the job's stat (the audit's boot digest prints it). */
   label?: () => string;
   /** How long one slice keeps taking steps (ms). */
@@ -36,7 +40,9 @@ export interface QuietOpts {
   maxWaitMs?: number;
 }
 export interface QuietJob { cancel(): void; rush(): void; readonly done: boolean }
-export interface SlotStat { tag: string; slices: number; steps: number; totalMs: number; worstStepMs: number; /** what the job said it was doing in its slowest step (QuietOpts.label), so a long step is named in the report, not guessed */ worstLabel?: string; done: boolean; /** page time (ms) of the job's first and last slice: a job that took 30 s of wall for 2 s of work says where it waited (?perf) */ firstAt?: number; lastAt?: number; /** the motion holds the job last waited behind (?perf, the boot digest): a tag here for long is a hold nobody lets go */ parkedBy?: string[] }
+export interface SlotStat { tag: string; slices: number; steps: number; totalMs: number; worstStepMs: number; /** what the job said it was doing in its slowest step (QuietOpts.label), so a long step is named in the report, not guessed */ worstLabel?: string; done: boolean; /** page time (ms) of the job's first and last slice: a job that took 30 s of wall for 2 s of work says where it waited (?perf) */ firstAt?: number; lastAt?: number; /** the motion holds the job last waited behind (?perf, the boot digest): a tag here for long is a hold nobody lets go */ parkedBy?: string[];
+  /** steps over the step cap (clock/budget.ts STEP_CAP_MS on the page; the env's `stepCap` in a test), and the worst ms of each by what the job said it was doing: ?perf's background ledger */
+  overSteps?: number; overBy?: Record<string, number> }
 
 export interface QuietEnv<H = number> {
   now(): number;
@@ -57,6 +63,8 @@ export interface QuietEnv<H = number> {
   sliced?(tag: string, t0: number, t1: number): void;
   /** A finished job's total, for the span log. */
   finished?(s: SlotStat): void;
+  /** A step over this many ms is counted as over (default STEP_CAP_MS, a phone's ms; a node test passes its own). */
+  stepCap?: number;
 }
 
 interface Job {
@@ -117,6 +125,14 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
     if (Number.isFinite(next)) wake(next);
   }
 
+  const cap = env.stepCap ?? STEP_CAP_MS;
+  // (a step over the cap: counted, and kept by what the job said it was doing, so one readout names every slow kind of step, not only the job's single worst)
+  function overStep(j: Job, d: number): void {
+    j.stat.overSteps = (j.stat.overSteps ?? 0) + 1;
+    const what = (j.label ? j.label() : '') || j.tag, by = (j.stat.overBy ??= {});
+    if (what in by) { if (d > by[what]!) by[what] = d; } else if (Object.keys(by).length < OVER_KINDS) by[what] = d;
+  }
+
   function slice(j: Job): void {
     const t0 = env.now();
     let first = true;
@@ -128,6 +144,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
         const fin = j.step();
         const d = env.now() - s0;
         j.stat.steps++; if (d > j.stat.worstStepMs) { j.stat.worstStepMs = d; if (j.label) j.stat.worstLabel = j.label(); }
+        if (d > cap) overStep(j, d);
         if (fin) { j.done = true; break; }
       }
     } catch (e) {
@@ -144,7 +161,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
   return {
     whenQuiet(step: () => boolean, o: QuietOpts): QuietJob {
       const t = env.now();
-      const stat: SlotStat = { tag: o.tag, slices: 0, steps: 0, totalMs: 0, worstStepMs: 0, done: false };
+      const stat: SlotStat = { tag: o.tag, slices: 0, steps: 0, totalMs: 0, worstStepMs: 0, done: false, overSteps: 0, overBy: {} };
       const j: Job = { step, label: o.label, tag: o.tag, budget: o.budgetMs ?? DEFAULT_BUDGET_MS, readyAt: t + (o.delayMs ?? 0), since: t, maxWait: o.maxWaitMs ?? 0, rush: false, cancelled: false, done: false, stat };
       jobs.push(j); stats.push(stat);
       pump(false);
@@ -154,7 +171,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
         get done() { return j.done; },
       };
     },
-    stats: (): SlotStat[] => stats.map((s) => ({ ...s })),
+    stats: (): SlotStat[] => stats.map((s) => ({ ...s, overBy: { ...s.overBy } })),
     /** Test helper. */
     pending: (): number => jobs.filter((j) => !j.cancelled && !j.done).length,
   };
@@ -207,6 +224,9 @@ export function slotAround(t0: number, t1: number): string | null {
 }
 
 let shared: Quiet | null = null;
+let slotStepCap: number | undefined;
+/** The step cap the page's slot counts against (default STEP_CAP_MS, a phone's ms). The node walk sets node's half before the slot is first used (tests/background-step-cap.test.ts). */
+export const setSlotStepCap = (ms: number): void => { slotStepCap = ms; };
 let finishedSink: ((s: SlotStat) => void) | null = null;
 /** Who hears a finished job (boot/spans.ts writes the `slot:<tag>` row). */
 export const setSlotFinishedSink = (fn: ((s: SlotStat) => void) | null): void => { finishedSink = fn; };
@@ -225,14 +245,17 @@ function browserQuiet(): Quiet {
     post: postTask(),
     input: pageInput(),
     finished: (s) => finishedSink?.(s),
+    stepCap: slotStepCap,
     sliced: (tag, t0, t1) => { const r1 = performance.now(); recent[recentAt] = { tag, t0: r1 - (t1 - t0) / clock.scale, t1: r1 }; recentAt = (recentAt + 1) % recent.length; },
   });
   return shared;
 }
 
 /** Run `step` (returns true when finished) in the page's one background slot. See the header. */
-export const whenQuiet = (step: () => boolean, o: QuietOpts): QuietJob => browserQuiet().whenQuiet(step, o);
+export const whenQuiet = (step: () => boolean, o: QuietOpts<JobTag>): QuietJob => browserQuiet().whenQuiet(step, o);
 /** A job of one step: run `fn` once, in a quiet slot. */
-export const whenQuietOnce = (fn: () => void, o: QuietOpts): QuietJob => whenQuiet(() => { fn(); return true; }, o);
+export const whenQuietOnce = (fn: () => void, o: QuietOpts<JobTag>): QuietJob => whenQuiet(() => { fn(); return true; }, o);
 /** Slot counters per tag, for ?perf and the audit. */
 export const slotStats = (): SlotStat[] => (shared ? shared.stats() : []);
+/** Jobs of the page's slot not finished yet (the node walk waits for 0). */
+export const slotPending = (): number => (shared ? shared.pending() : 0);

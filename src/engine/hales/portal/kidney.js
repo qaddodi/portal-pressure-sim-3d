@@ -2,7 +2,7 @@
 // Sodium balance changes extracellular fluid. Starling filtration and the
 // oncotic partition move fluid between plasma, interstitium and ascites.
 // Kidney state and the volume and albumin ledgers live in slow.kid.
-import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, albuminLedger } from './albumin.js';
+import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, albuminLedger, albuminAscites } from './albumin.js';
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
@@ -134,6 +134,9 @@ export function kidneyTerms(e, k = e.slow.kid) {
  *  1,102 mL/min with no or responsive ascites, 439 with refractory ascites; Maroto 1994: resistive index 0.64, 0.67 with ascites, 0.74 in kidney failure). */
 export const renalToneOf = (e) => { const d = e.slow?.kid?.drive; return Number.isFinite(d) ? Math.exp(kidOf(e).kRen * Math.max(0, d)) : 1; };
 
+/** x left as it is up to `knee`, then eased (C1) toward `max`, which it never passes (boundRenin's shape). A value that is not a finite number below `max` reads `max`. */
+const softCap = (x, knee, max) => (x <= knee ? x : knee + (max - knee) * (1 - Math.exp(-(Number.isFinite(x) ? x - knee : Infinity) / (max - knee))));
+
 /** Urinary sodium, mmol/day. */
 export function kidneyUna(e) {
   const k = e.slow.kid, t = kidneyTerms(e, k), KID = kidOf(e);
@@ -144,7 +147,11 @@ export function kidneyUna(e) {
   // one, never under the maintenance dose dFloor that keeps a tapped responder's belly from refilling, and the treated patient settles with a
   // little ascites instead of being dried to a falling pressure.)
   const V = e.slow.ascites, titr = KID.vD > 0 ? Math.max(KID.dFloor ?? 0, V / (V + KID.vD)) : 1;
-  const d = e.params.diuretics ? titr * KID.Dmax * Math.exp((t.rpp - REF.rpp) / KID.sR) * Math.exp(KID.gProx * Math.min(0, t.N)) : 0;
+  // (The diuretic's exponential in the renal perfusion pressure had no ceiling either: a perfusion pressure of 15,946 mmHg, from a belly set from outside and booked as plasma lost
+  // (validation/lib.mjs, tips.pv.3d.quiroga), gave 7.6e+231 mmol/day and a blood volume of -4e+231 mL. It is bounded as the kidney's own natriuresis is, at uMax: left as it was
+  // up to half of it (every state the engine's checks reach), then easing toward uMax, never past it (re-audit 10 Dec 2026, A2b). A bound, not a fit.)
+  const dRaw = e.params.diuretics ? titr * KID.Dmax * Math.exp((t.rpp - REF.rpp) / KID.sR) * Math.exp(KID.gProx * Math.min(0, t.N)) : 0;
+  const d = softCap(dRaw, KID.uMax / 2, KID.uMax);
   // (The kidney's natriuresis saturates at uMax mmol/day: an unbounded exponential let a stretched atrium (right heart failure, RA 18) excrete
   // tens of thousands of mmol a day, emptied the plasma in five days and turned the engine to NaN (fork H, 6 Dec 2026). Healthy people excrete
   // intakes up to about 1,500 mmol/day in balance (Luft 1979, Circulation 60:697, salt loading; from memory, grade C), so uMax 1,000 is a bound, not a fit.)
@@ -203,6 +210,16 @@ export function kidneyTap(e, removed, ascAlbBefore, vBefore, albumin) {
   if (!k) return;
   k.out += removed; k.ascLast -= removed;
   albuminTap(e, k, removed, vBefore, albumin ? kidOf(e).gTap * removed / 1000 : 0);
+}
+
+/** The belly's fluid set to `V1` mL from outside (engine.js setAscites): the fluid arrives with the patient, it is not plasma the belly took, so the books start where it is
+ *  (ascLast and asc0 move with it) and its albumin comes at the concentration the fluid has (the pools' total m0 moves with it). */
+export function kidneyAscites(e, V1, inAlb, inGlob) {
+  const k = e.slow.kid;
+  if (!k) return;
+  const add = V1 - e.slow.ascites;
+  k.ascLast += add; k.asc0 += add;
+  albuminAscites(e, k, V1, inAlb, inGlob);
 }
 
 /** Albumin given, grams. */

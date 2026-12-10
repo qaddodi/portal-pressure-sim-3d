@@ -7,7 +7,16 @@ export interface RenderStats {
   newTextures?: number;
   /** the large pictures sent to the GPU during this frame, in words ("2048 x 2048 bitmap, levels"), largest first: what a slow frame's upload was */
   uploads?: string[];
+  /** ?perf's chip meter (clock/gpu-meter.ts), when it runs: whether the chip had finished the frame before when this one began, and what this frame made on the chip */
+  chipBefore?: { done: boolean; ms: number };
+  created?: import('./gpu-meter.ts').Created;
 }
+/** What the chip meter adds to a frame's numbers. */
+export type FrameExtra = Pick<RenderStats, 'chipBefore' | 'created'>;
+/** The chip meter's hooks at a drawn frame's start and end (gpu-meter.ts sets them when ?perf starts it; none by default, so nothing runs). */
+export interface FrameHook { begin(): void; end(): FrameExtra }
+let hook: FrameHook | null = null;
+export const setFrameHook = (h: FrameHook | null): void => { hook = h; };
 /** The part of three's `WebGLRenderer.info` this reads (a test hands in a stand-in). */
 export interface InfoLike {
   render: { calls: number; triangles: number; lines: number; points: number };
@@ -27,11 +36,13 @@ let latest: RenderStats | null = null;
 let prior: RenderStats | null = null;
 /** Start of the frame: three resets `info.render` on every `render()` call by default, and the scene draws several times a frame (the figure, the glow, the resolve), so the count is taken by hand over the whole frame instead. */
 let texAt = 0;
-export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; }
+export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; hook?.begin(); }
 /** End of the frame: keep what the whole frame drew, and how many textures it uploaded for the first time (?perf names them on a slow frame). */
 export function frameEnd(info: InfoLike): void {
   prior = latest;
-  latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt), ...(sentNow.length ? { uploads: sentNow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, w]) => w) } : {}) };
+  const extra = hook ? hook.end() : null;
+  const uploads = sentNow.length ? { uploads: sentNow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, w]) => w) } : {};
+  latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt), ...uploads, ...extra };
   sentNow = [];
 }
 
@@ -50,10 +61,14 @@ const kindOf = (src: Src): string => {
 };
 const note = (w: number, h: number, what: string): void => { if (w * h >= UPLOAD_NAMED_TEXELS) sentNow.push([w * h, `${w} x ${h} ${what}`]); };
 const watched = new WeakSet<object>();
+let figureCx: object | null = null;
+/** The first context watched: the figure's (?perf's chip meter measures it). */
+export const watchedContext = (): object | null => figureCx;
 /** Watches a context's uploads (Stage, once): each large one is named in the frame it was made in. Changes nothing the context does. */
 export function watchUploads(cx: object): void {
   if (watched.has(cx)) return;
   watched.add(cx);
+  figureCx ??= cx;
   const c = cx as Record<string, (...a: unknown[]) => unknown>;
   const wrap = (name: string, read: (a: unknown[]) => void): void => {
     const f = c[name];
@@ -91,7 +106,13 @@ export const renderStats = (): RenderStats | null => latest;
  * so the wait is the gap before the NEXT frame, and that frame is the one listed: iPhone ?perf at 6572469e, 6 Dec, gaps of 206 to 579 ms in the Lobule named no picture, as the frame
  * that sent its zoom window was a quick one and not listed.
  */
-export const slowFrameStats = (): (RenderStats & { sentBefore?: string[] }) | null => (latest && prior?.uploads?.length ? { ...latest, sentBefore: prior.uploads } : latest);
+export const slowFrameStats = (): (RenderStats & { sentBefore?: string[]; createdBefore?: RenderStats['created'] }) | null => {
+  if (!latest) return null;
+  // (what the frame before made on the chip, when the meter runs: a pipeline built for it is paid in the gap after it, like an upload)
+  const made = prior?.created, madeAny = !!made && made.targets + made.rooms.length + made.textures + made.programs + made.layouts + made.firstDraws > 0;
+  if (!prior?.uploads?.length && !madeAny) return latest;
+  return { ...latest, ...(prior?.uploads?.length ? { sentBefore: prior.uploads } : {}), ...(madeAny ? { createdBefore: made } : {}) };
+};
 
 /** A wait outside the frames over this, longer than the frame's own work, is the GPU or the compositor; work of CPU_MS or more that is the longer part is the scripts. */
 export const WAIT_GAP_MS = 20, CPU_MS = 8;

@@ -50,7 +50,7 @@ const SUBS = {
 /** The stent rows: dimmed until a TIPS is said to be there (the rows stay put, so the step keeps its size). */
 export const NEEDS_TIPS = new Set(['tipsd', 'tipsMid', 'tipsProx', 'tipsDist']);
 const tipsIn = (raw) => Number(raw.tips) === 1;
-const WAITING_WORDS = 'No patient in the shipped grid has a stent, so each starting patient is run on the model with yours. The list appears in a few seconds and then refines.';
+const WAITING_WORDS = 'The shipped grid holds stents of 8, 10 and 12 mm only, so starting patients at this diameter are run now. The list appears in a few seconds and then refines.';
 const stentWords = (facts) => (facts.d != null ? `Stent diameter ${facts.d} mm, as entered.` : 'Stent diameter not entered: the fit chooses it, 6 to 12 mm.');
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are

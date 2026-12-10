@@ -122,6 +122,18 @@ export function albuminTap(e, k, removed, vBefore, gGiven) {
   serum(e, a);
 }
 
+/** The belly's fluid set from outside to `V1` mL (kidney.js kidneyAscites): its ascitic albumin and globulin grams follow at the concentration the fluid has (`inAlb`,
+ *  `inGlob`, the fluid being formed's, when the belly held none), and the books' start (m0) moves with the grams, as a patient who arrived with that fluid. */
+export function albuminAscites(e, k, V1, inAlb, inGlob) {
+  const a = k.alb, s = e.slow;
+  if (!a) return;
+  sync(e, a);
+  const cA = s.ascAlb ?? inAlb, cG = s.ascGlob ?? inGlob;
+  const ma = V1 >= 1 ? V1 * cA / 100 : 0, mg = V1 >= 1 ? V1 * cG / 100 : 0;
+  a.m0 += ma - a.ma; a.ma = ma; a.mg = mg;
+  if (V1 >= 1) { s.ascAlb = cA; s.ascGlob = cG; } else s.ascAlb = s.ascGlob = null;
+}
+
 /** Plasma `pl` mL lost to a bleed: the plasma's albumin leaves in proportion (its share of the plasma the bleed took, of what was there before). */
 export function albuminBleed(e, k, pl) {
   const a = k.alb;

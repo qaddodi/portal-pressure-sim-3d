@@ -25,7 +25,8 @@ export function yoursId(f, p) {
 /** The patient's name in the menu: each lesion with how far it is pushed ("Cirrhosis 30% + Right heart failure marked"). */
 export function yoursLabel(f, p) {
   const name = FAMILY[f].axes.map((k) => `${LESION[k].short} ${settingText(k, p[k])}`).join(' + ') || FAMILY[f].short;
-  return 'tipsd' in p ? `${name} with TIPS` : name;   // (a stent in the fit is part of who the patient is)
+  const shunt = p.srs >= 0.5 ? ' + spontaneous splenorenal shunt' : '';   // (so is a shunt the fit opened)
+  return 'tipsd' in p ? `${name}${shunt} with TIPS` : name + shunt;   // (a stent in the fit is part of who the patient is)
 }
 
 /** The readings as a short sentence for the patient's summary: the first few, then "and n more". */

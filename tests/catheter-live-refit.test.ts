@@ -33,8 +33,10 @@ test('the live catheter path settles within 0.1 % of the shaft radius of the ful
           setLiveSettle(s); r.setLive(null);
           const n0 = bendPasses.n;
           r.setLive(liveD(k));
-          const n = bendPasses.n - n0, pts: Vector3[] = [];
+          // (the path is laid at the first point asked for after the widths moved: route3d.ts liveDue)
+          const pts: Vector3[] = [];
           for (let q = 0; q <= SAMPLES; q++) pts.push(r.point((r.route.total * q) / SAMPLES).clone());
+          const n = bendPasses.n - n0;
           return { pts, n };
         };
         const full = lay(0), kept = lay(null);

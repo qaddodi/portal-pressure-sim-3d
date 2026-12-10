@@ -464,7 +464,10 @@ export class OrganLayer {
     // (a scarred liver whose texture the idle slots have not finished: the texture is laid a few ms a frame and the liver's own
     //  ease starts when it is whole, so the scars arrive by the morph they always had and no frame pays for the texture)
     const lv = this.byId.get('liver');
-    const holdLiver = !!lv && liverSurface(t.cirrhosis).nod > 0.004 && lv.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv, NOD_STEP_MS);
+    // (the shape's rest-place numbers likewise: `apply` found them all at once when the idle slots had not (13.7 k vertices of the height field, 10 to 20 ms in node
+    //  inside the frame the ease started, a switch to a scarred patient soon after the page opened: tests/first-open-walk.ts); a few ms a frame, the texture after them)
+    const shape = this.liverShape, scarred = !!lv && liverSurface(t.cirrhosis).nod > 0.004;
+    const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(NOD_STEP_MS), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, NOD_STEP_MS));
     if (inst) this.liverSnap = true;
     if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
     const ls = this.liverFollow.shown;

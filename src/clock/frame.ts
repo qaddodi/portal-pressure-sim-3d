@@ -26,6 +26,7 @@
 // Every frame is timed; the slowest ones (with the tags that were asking for frames, and the phase that cost most) feed ?perf.
 
 import { boundBy, type Bound } from './render-stats.ts';
+import type { Ledger } from './ledger.ts';
 
 export const PHASES = ['engine', 'tween', 'camera', 'render', 'tags'] as const;
 export type Phase = (typeof PHASES)[number];
@@ -200,6 +201,7 @@ export function createClock(env: Env) {
   let lastMs = 0, lastAmbient = false, lastFig = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
+  let ledger: Ledger | null = null;   // (?perf's budget ledger, clock/ledger.ts: every frame held to the frame budget, not only the slowest kept)
   let boundCpu = 0, boundGpu = 0;           // (frames that waited on the scripts / on the GPU or compositor, since the last reset)
   // (where an ordinary frame's work goes, by system and part: each one's mean over about the last TYPICAL_FRAMES frames. ?perf listed only the slow frames, so a median of 12 ms on an
   //  iPhone, 5 Dec at 00e43f8b, could not be told apart; a few dozen keys, decayed once a frame)
@@ -289,6 +291,7 @@ export function createClock(env: Env) {
     for (const [k, v] of cost) typical.set(k, (typical.get(k) ?? 0) + v * TYPICAL_K);
     if (frameFig) figureDraws++; else domFrames++;
     const ms = now() - start;
+    ledger?.frame(info.frame, start, ms, phases, cost, tags);
     lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
@@ -442,7 +445,7 @@ export function createClock(env: Env) {
         typical: typicalNow(typical, drawn),
       };
     },
-    resetStats() { typical.clear(); figureDraws = 0; domFrames = 0; deferred = 0; ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0; },
+    resetStats() { ledger?.reset(); typical.clear(); figureDraws = 0; domFrames = 0; deferred = 0; ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0; },
     /**
      * One drawn frame in this many ms of real time at the most (0: every frame the display gives, the default). The lite figure sets it (state/lite.ts
      * LITE_FRAME_MS): the same frames, further apart, so a machine that cannot keep up has room.
@@ -462,6 +465,9 @@ export function createClock(env: Env) {
     get frameFloor() { return floorMs; },
     /** A reader of the renderer's numbers, called only for a frame kept as slow. */
     setProbe(fn: (() => unknown) | null) { probe = fn; },
+    /** The budget ledger every frame is handed to (?perf), or null (the default: nothing is kept). Reset with the other stats. */
+    setLedger(l: Ledger | null) { ledger = l; },
+    get ledger(): Ledger | null { return ledger; },
   };
 }
 export const SKIP_CHUNK = 33, SKIP_MAX_STEPS = 160;
