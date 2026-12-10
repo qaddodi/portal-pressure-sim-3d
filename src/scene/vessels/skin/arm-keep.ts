@@ -13,6 +13,10 @@
 // that stay, skin-object.ts setKeep) again, for the one kind of arm that is permanent in the skin and yet not
 // always drawn. A liver bed is the other, and is left as it is: the body never draws it, so nothing of the
 // skin is meant to stand where it owns.
+// SECOND ROUND (10 Dec): that was not the whole cause. A render from the patient's left showed a round hole, the arm's own mouth: with the vein out,
+// its permanent arm left an opening in the cava's wall that you look down the stub into. Where two arms stay to run on, the skin now carries the vein
+// as a GROWING arm (inventory.ts findSkinJunctions: weld 0 with the route out, the tubes run on whole). This file's rule stays for the nodes where
+// the vein is still a permanent arm (the epigastric node itself, where both veins are route veins).
 import { NEEDS_C3_IDS } from '../network.ts';
 
 /** The vessels drawn only while a route is open (the epigastric veins): permanent arms of their skin whose tube is often not there. */

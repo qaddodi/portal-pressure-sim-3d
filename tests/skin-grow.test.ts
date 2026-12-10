@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
-import { NETWORK, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
+import { NEEDS_C3_IDS, NETWORK, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { GROW_REACH, GROWER_KINDS, dropFarGrowers, findSkinJunctions, isGrower, isPermanent, isLiverBranch, withoutGrowers } from '../src/scene/vessels/skin/inventory.ts';
 import { bakedSkins } from '../src/scene/vessels/skin/baked.ts';
@@ -38,7 +38,8 @@ const BRAIDS = ['C1a', 'C2', 'C4', 'C7', 'C8'];
 // (21 Nov: IVC_D's DIPS is a welded static full-size arm of its node: its end lies 2.29 radii from J, inside ATTACH_NEAR_R (2.6) that a node made a junction by its growing arm alone allows (inventory.ts dropFarGrowers), so it no longer lands on IVC_IS's wall (that virtual node had no ring that clears the blend on the short stub between IVCS and IVC_D). PVH's end of DIPS stays flared and named: no ring of the 4-radius stub PVH_R clears it.)
 /** The growing arms of each node (`vessel:end`), derived from the network's own vessels (skin-names-lib.ts growersByNode): every single-tube collateral and shunt that lands on a node with a permanent run-on pair or junction, so a vessel added to or taken from the network, or a
  *  junction row the engine's table moves, is seen here with no edit. The take-offs are nodes of their own now (the table: IVC_C, IVC_P, IVC_M, SV_S, LPV_U, LPV_X...), so the lower cava's three landings are three nodes' arms, not IVCI's. */
-const GROWERS = growersByNode();
+// (9 Dec, "a hole in the SVC into the RA": the epigastric vein of the SVC's landing is a permanent tube of the network that the skin carries as a growing arm, drawn only while the umbilical route is open: inventory.ts findSkinJunctions)
+const GROWERS: Record<string, string[]> = { ...growersByNode(), SVC_E: ['EPI_SVC:1'] };
 /** The arms a node's skin leaves out, each named (`node:vessel`), none silent: a skin that is made of several nodes carries the widest SKIN_GROWERS growers of them all, and the rest keep the tube's own flared end. Worked out from what the skins carry, below. */
 /** The growing arms a skin carries that the network does not land on one of its nodes: a growing end within ATTACH_NEAR_R of a junction's centre is an arm of THAT junction whatever node the network names (wall.ts nearLandings). On the placed arrangement the varices' C1b
  *  lands on the azygos arch two thirds along (azygos-origin: deliberate), 2.3 radii from the SVC junction's centre, so SVC's skin carries it. Named with the skin's node. */
@@ -65,7 +66,7 @@ test('the growing arms are the single-tube collaterals and shunts, pinned by nod
       for (let i = 1; i < g.length; i++) assert.ok(g[i - 1]!.restR >= g[i]!.restR, `${j.node}: growing arms widest first`);
       for (const a of j.arms) {
         const v = NETWORK_BY_ID.get(a.vesselId)!;
-        if (a.grow) assert.ok((isGrower(v) || BRAIDS.includes(v.id)) && GROWER_KINDS.has(v.kind) && !isPermanent(v), `${a.vesselId} is a growing arm (a one-tube grower)`);
+        if (a.grow) assert.ok(NEEDS_C3_IDS.has(v.id) || ((isGrower(v) || BRAIDS.includes(v.id)) && GROWER_KINDS.has(v.kind) && !isPermanent(v)), `${a.vesselId} is a growing arm (a one-tube grower, or a vein drawn only with a route open)`);
         else assert.ok(isPermanent(v) || isLiverBranch(v), `${a.vesselId} is a permanent arm (or a liver branch that leaves its host at the node)`);
       }
       // J is the widest PERMANENT arm's end, whatever the growing arms are

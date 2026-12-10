@@ -1,6 +1,6 @@
 // Junction skins, WP1 (spec 4.1 and 4.2): which nodes of the network get a skin, which tubes are its arms, and where its centre is. Computed from the network's own data, never from a list of ids:
 // the one literal here is the kind filter (a permanent vessel is a vein, an artery, an arteriole or a liver bed). Nothing is drawn here; the scene reads this once and builds the skins from it.
-import { NETWORK, NETWORK_BY_ID, RUN_ONS, cutEnd, type NetVessel } from '../network.ts';
+import { NEEDS_C3_IDS, NETWORK, NETWORK_BY_ID, RUN_ONS, cutEnd, type NetVessel } from '../network.ts';
 import { REST, coursesOf, type ShapeState } from '../shape.ts';
 import { centrelineOf } from '../centreline.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../join-mode.ts';
@@ -169,7 +169,13 @@ export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state
     if (!(ends.length >= MIN_ARMS && ends.length <= MAX_ARMS) && !(ends.length === 2 && grow.length > 0)) continue;
     const sorted = ends.map((e, i) => ({ ...e, i })).sort((a, b) => b.v.radius - a.v.radius || a.i - b.i);
     // the permanent arms first, widest first (J is the widest's end), then the growing ones, widest first
-    const arms: SkinArm[] = [...sorted.map((e) => armOf(e, false)), ...grow.map((e) => armOf(e, true))].map((a) => {
+    // A VESSEL DRAWN ONLY WHILE A ROUTE IS OPEN COMES AND GOES LIKE A GROWER (Mohammad, 9 Dec, "a hole in the SVC into the RA", a round hole seen from the left):
+    // the epigastric veins (NEEDS_C3) are permanent tubes in the network but not drawn in most patients. A skin that carries one as a permanent arm leaves its mouth
+    // open in the host's wall when it is out (the mesh is one static shape with every arm whole): a hole onto the atrium. As a growing arm the skin has its second
+    // shape with the arm out and eases to the whole one with it. Only where two arms that stay can run on without it (the SVC's epigastric landing);
+    // at the epigastric node itself they stay permanent.
+    const staying = sorted.filter((e) => !NEEDS_C3_IDS.has(e.v.id)).length;
+    const arms: SkinArm[] = [...sorted.map((e) => armOf(e, staying >= 2 && NEEDS_C3_IDS.has(e.v.id))), ...grow.map((e) => armOf(e, true))].map((a) => {
       // a divided vein's CUT END (its start where its shunt lands, or the coronary vein's far end at the portal trunk): that arm leaves the skin while the vein is divided (types.ts `leaves`)
       const d = a.grow ? undefined : DIVIDED.find(([, vein, end]) => vein === a.vesselId && end === a.end);
       return d ? { ...a, leaves: d[0] } : a;

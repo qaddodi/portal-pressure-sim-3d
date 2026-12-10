@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import { lastPieceOf, pieceStartingAt } from '../src/scene/anatomy/whole-pieces.ts';
 import assert from 'node:assert/strict';
-import { NETWORK, NETWORK_BY_ID, cutEnd } from '../src/scene/vessels/network.ts';
+import { NEEDS_C3_IDS, NETWORK, NETWORK_BY_ID, cutEnd } from '../src/scene/vessels/network.ts';
 import { BACK_EDGES, IVC_EDGES } from '../src/scene/anatomy/source.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes, TUBE_RADIAL } from '../src/scene/vessels/tubes.ts';
@@ -14,7 +14,9 @@ import { SkinBuildError, type SkinCut, type SkinJunction } from '../src/scene/ve
 import { indexOf } from '../src/engine/vessel-data.ts';
 
 /** The junctions as the spec's first table has them: the permanent arms alone (the growing arms of spec 10.2 are pinned in tests/skin-grow.test.ts). A node that is only a run-on pair with a collateral on it is not here. */
-const findSkinJunctions = (): SkinJunction[] => findAllJunctions().map((j) => withoutGrowers(j)).filter((j): j is SkinJunction => !!j);
+// (the epigastric veins are permanent tubes of the network that the skin carries as growing arms, 9 Dec, so a patient without the umbilical route has no mouth in the cava's wall: here they are the permanent arms they are in the table)
+const asPermanent = (j: SkinJunction): SkinJunction => ({ ...j, arms: j.arms.map((a) => (NEEDS_C3_IDS.has(a.vesselId) ? { ...a, grow: undefined } : a)) });
+const findSkinJunctions = (): SkinJunction[] => findAllJunctions().map((j) => withoutGrowers(asPermanent(j))).filter((j): j is SkinJunction => !!j);
 const on = <T>(f: () => T): T => { const was = smoothJoinsOn(); setSmoothJoins(true); try { return f(); } finally { setSmoothJoins(was); } };
 
 /** The table of spec 4.1, as the network's own rule computes it on 20 Nov 2026 (the arms by id and end). The test pins it exactly. */
