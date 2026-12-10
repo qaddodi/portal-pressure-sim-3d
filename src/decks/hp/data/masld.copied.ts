@@ -202,7 +202,7 @@ const DECK_DATA: CopiedDeck = {
    "id": "start",
    "preset": "cirr-comp",
    "params": {
-    "cirrhosis": 0.42
+    "cirrhosis": 0.40
    },
    "relax": 365,
    "cam": "liver",
@@ -217,7 +217,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "plt"
    ],
-   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of 13.6 kPa and platelets of 147K. He has never had ascites or bleeding, and begins a diet and exercise program.",
+   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of 12.4 kPa and platelets of 155K. He has never had ascites or bleeding, and begins a diet and exercise program.",
    "kicker": "Liver stiffness and weight",
    "site": "sin",
    "title": "Without CSPH, a falling LSM can be followed",

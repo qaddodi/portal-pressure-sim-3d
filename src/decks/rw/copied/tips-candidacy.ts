@@ -113,13 +113,14 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Does she get the same TIPS?",
    "tool": {
     "kind": "criteria",
-    "title": "Whom the preemptive TIPS trials enrolled",
-    "short": "Trials enrolled",
-    "lead": "Beside the Child–Pugh criteria, not counted as criteria.",
-    "rule": "The trials behind Baveno VIII 5.31",
+    "title": "Preemptive TIPS criteria beside Child–Pugh",
+    "short": "Criteria",
+    "lead": "Beside the Child–Pugh criteria, from the footnote of the bleeding algorithm.",
+    "rule": "Baveno VIII Fig. 3",
     "rows": [
      {
-      "text": "Age: the trials enrolled patients {fact:tips.preemptive.trial-age}",
+      "text": "Age",
+      "cut": "{fact:tips.preemptive.trial-age}",
       "note": "79",
       "lit": true
      },
@@ -136,12 +137,12 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "Bleeding",
    "site": "sin",
-   "title": "Age alone does not rule out a preemptive TIPS",
-   "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. Baveno VIII sets no age limit, so she gets the covered TIPS within {fact:tips.window.max}, though the trials enrolled patients {fact:tips.preemptive.trial-age}. Her PPG is {ppg}.",
-   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; statements 5.31 to 5.33 name no age, and age above 75 is research question RA5.10. AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. She meets 5.31, so she receives the preemptive TIPS; the trials' age range is part of the discussion with her, not a reason to withhold it.",
+   "title": "Age is one of the preemptive TIPS criteria",
+   "line": "She qualifies on Child–Pugh, and her kidney and heart are within the trials' limits. At 79 she is past the age Baveno VIII names for a preemptive TIPS, so for now she has carvedilol and banding. Her PPG is {ppg}.",
+   "notes": "The preemptive TIPS trials behind statement 5.31 enrolled patients {fact:tips.preemptive.trial-age} with a creatinine under {fact:creatinine.under-3-mgdl} and no heart failure; the footnote of the Baveno VIII bleeding algorithm (Fig. 3) makes the same three conditions the pTIPS criteria, and age above 75 is research question RA5.10. AASLD 2024 notes that the trials of preemptive TIPS left out older patients, severe kidney disease and heart failure. She meets 5.31 on Child–Pugh but not the age, so she has carvedilol and banding; a TIPS returns if she rebleeds (4.13) or bleeding is not controlled (5.36, 5.37).",
    "ask": [
     "Name the conditions beside the Child–Pugh criteria for a preemptive TIPS.",
-    "Creatinine {fact:creatinine.lt-3-mgdl} and no heart failure. Age alone does not exclude a TIPS, though the preemptive trials enrolled patients {fact:tips.preemptive.trial-age} (Baveno VIII 5.31 to 5.33 set no age limit)."
+    "Age {fact:tips.preemptive.trial-age}, creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (the footnote of Baveno VIII Fig. 3)."
    ]
   },
   {
@@ -462,7 +463,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Age and frailty alone neither indicate nor exclude a TIPS",
    "line": "At 72 he is judged case by case, and frailty alone does not decide. What counts is the whole picture, with TIPS and liver transplant discussed together.",
-   "notes": "Baveno VIII 6.8 covers recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak recommendation). 4.19: sarcopenia and frailty can improve after TIPS but also predict poor outcomes, and they are weighed in the work-up. 4.15: a liver tumor is not an absolute contraindication unless it lies along the TIPS tract. The preemptive TIPS trials' age range ({fact:tips.preemptive.trial-age}) belongs to a different decision, and Baveno VIII sets no age limit.",
+   "notes": "Baveno VIII 6.8 covers recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak recommendation). 4.19: sarcopenia and frailty can improve after TIPS but also predict poor outcomes, and they are weighed in the work-up. 4.15: a liver tumor is not an absolute contraindication unless it lies along the TIPS tract. The preemptive TIPS trials' age range ({fact:tips.preemptive.trial-age}) belongs to a different decision.",
    "ask": [
     "Do an age ≥70 and frailty exclude a TIPS for refractory ascites?",
     "No. Age is judged case by case (6.8) and frailty alone neither indicates nor excludes it (4.19)."

@@ -7,11 +7,9 @@
   "tests/clinical-citations.test.ts": {
     "CEILING": {
       "table-3": 0,
-      "preemptive-tips-age-limit": 0,
       "post-cure-lsm-12": 0,
       "erythromycin-minutes-typed": 0,
       "trial-age-typed": 0,
-      "age-79-turned-down": 0,
       "stiffness-rule-after-cure": 0,
       "4-13-strong-recommendation": 0,
       "ppg-12-bleeding-cutoff": 0,

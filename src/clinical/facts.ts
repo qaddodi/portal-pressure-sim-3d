@@ -65,7 +65,7 @@ const B8 = 'Baveno VIII';
 const NSBB_FALL = 10, NSBB_HVPG = 12;
 /** Erythromycin before the endoscopy of a bleed, in minutes (Baveno VIII 5.20). */
 const ERY_MIN = [30, 90] as const;
-/** The upper age the pre-emptive TIPS trials enrolled (not a Baveno VIII limit). */
+/** The pre-emptive TIPS age criterion: under this age (Baveno VIII AVB algorithm figure footnote; owner ruling, 10 Dec 2026). */
 const PTIPS_TRIAL_AGE = 75;
 /** The MELD at or above which an elective TIPS (refractory ascites) is a poor choice (AASLD 2021; Baveno VIII sets none). */
 const MELD_POOR = 18;
@@ -216,13 +216,12 @@ const HAND = {
   },
   'tips.preemptive.trial-age': {
     text: `<${PTIPS_TRIAL_AGE}`, value: PTIPS_TRIAL_AGE, unit: 'years',
-    means: `The pre-emptive TIPS trials enrolled patients under ${PTIPS_TRIAL_AGE}; Baveno VIII sets no age limit, so age alone does not exclude a pre-emptive TIPS.`,
-    source: { doc: 'Early-TIPS trial (2010)', ref: 'its inclusion criteria', quote: null },
-    also: [{ doc: B8, ref: '5.31, 5.33, RA5.10', quote: null }],
-    check: 'unchecked',
-    note: 'External review 01-clinical C6, H1 (3 Dec 2026): Baveno VIII 5.31 to 5.33 have no age criterion; age above 75 is research question RA5.10. Never "an '
-      + 'age limit", never "Figure 3 adds age under 75".',
-    // (new 3 Dec 2026: the talks switch their typed words to this token; until they have, the typed forms are counted down in tests/clinical-citations.test.ts)
+    means: `A pre-emptive TIPS asks for age under ${PTIPS_TRIAL_AGE}, with a creatinine under 3 mg/dL and no heart failure, as the trials enrolled; above ${PTIPS_TRIAL_AGE} is a research question.`,
+    source: { doc: B8, ref: 'Fig. 3', quote: 'pTIPS criteria: age <75 yr' },
+    also: [{ doc: B8, ref: 'RA5.10', quote: null }, { doc: 'Early-TIPS trial (2010)', ref: 'its inclusion criteria', quote: null }],
+    check: 'matches-pre-proof',
+    note: 'Owner ruling 10 Dec 2026 (reverses W-26 of 4 Dec): the footnote of the Baveno VIII bleeding algorithm reads "pTIPS criteria: age <75 yr", and the '
+      + 'gastric TIPS box repeats it; 5.31 to 5.33 name no age and RA5.10 studies those over 75. The talks and path charts say age <75.',
     guard: [],
     guardedBy: 'tests/clinical-citations.test.ts',
   },

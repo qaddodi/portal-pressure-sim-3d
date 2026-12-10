@@ -75,11 +75,9 @@ test('the NSBB response is one rule in every talk (owner ruling Q12): a fall of 
 // Table 3, are left out); a count may fall, never rise. Lower it here when a talk lands its fix; at zero, the pattern stays at zero.
 const CEILING: { id: string; what: string; re: RegExp }[] = [
   { id: 'table-3', what: '"Table 3" (Baveno VIII has no numbered tables: cite the statement that says it, 01-clinical table B)', re: /\bTable 3\b/g },
-  { id: 'preemptive-tips-age-limit', what: 'a pre-emptive TIPS age limit (Baveno VIII 5.31 to 5.33 set none; RA5.10)', re: /past the age limit|Fig(?:ure|\.) 3(?: of Baveno VIII)? adds|figure sets the limits as[^.]*age <75|patients <75 \(Baveno VIII Figure 3\)/g },
   { id: 'post-cure-lsm-12', what: 'the post-cure LSM <12 kPa rule (Baveno VII 3.7; Baveno VIII 7.19 is LSM <10, or <15 with SSM <25)', re: /\{fact:lsm\.lt-12-kpa\}|LSM <12 kPa/g },
   { id: 'erythromycin-minutes-typed', what: 'erythromycin minutes typed, not {fact:erythromycin.before-endoscopy} (Baveno VIII 5.20: 30 to 90)', re: /30 to (?:90|120) minutes before (?:the )?endoscopy/g },
   { id: 'trial-age-typed', what: 'the trials\' age typed, not {fact:tips.preemptive.trial-age}', re: /(?:enrolled patients|aged?) (?:<|under )75\b/g },
-  { id: 'age-79-turned-down', what: 'the 79-year-old turned down for a preemptive TIPS by age (owner ruling W-26, 4 Dec: she receives it)', re: /for now she (?:has|gets) carvedilol and banding|Is her age still a barrier/g },
   { id: 'stiffness-rule-after-cure', what: 'the 7.19 stiffness rule applied after cure in a patient who never decompensated (owner ruling W-16, 4 Dec)', re: /rules CSPH out after cure|by Baveno VIII 7\.19|The same 7\.19 cut-offs rule CSPH out after cure/g },
   { id: '4-13-strong-recommendation', what: '"4.13 is a strong recommendation" (4.13 reads "should be considered")', re: /4\.13 is a strong recommendation/g },
   { id: 'ppg-12-bleeding-cutoff', what: 'a PPG of 12 mmHg as a bleeding cut-off, as a token or as an outlined pill (Q11: it is the post-TIPS target only; UI review W-17)', re: /\{fact:ppg\.ge-12-mmhg\}|\{(?:>=|≥)12 mmHg\}/g },
@@ -102,7 +100,7 @@ test('the words that cite what the source does not say only go down', (t) => {
 });
 
 // The owner's rulings of 4 Dec on the UI review's cards, in the words of every slide that teaches them (the path charts too, which srcFiles leaves out).
-test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decompensated patient; no age limit for a preemptive TIPS', async () => {
+test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decompensated patient; the 10 Dec ruling: a preemptive TIPS asks for age <75 (Baveno VIII Fig. 3 footnote)', async () => {
   const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.copied.ts');
   const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/copied/tips-candidacy.ts');
   const words = (d: { slides: unknown[]; checks?: unknown }) => JSON.stringify([d.slides, d.checks]);
@@ -111,9 +109,10 @@ test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decom
   assert.match(cause, /no non-invasive rule after cure/);
   const cand = tc as unknown as { slides: { id: string; line?: string; question?: string }[] };
   const preAge = cand.slides.find((s) => s.id === 'pre-age')!;
-  assert.match(preAge.line!, /she gets the covered TIPS/);
-  assert.ok(!/she\b/i.test(cand.slides.find((s) => s.id === 'rescue')!.question!), 'the rescue patient is not the 79-year-old, who had her preemptive TIPS');
+  assert.match(preAge.line!, /for now she has carvedilol and banding/);
+  assert.ok(!/she\b/i.test(cand.slides.find((s) => s.id === 'rescue')!.question!), 'the rescue patient is not the 79-year-old');
   for (const f of ['src/ui/charts/path/algos/bleed.generated.js', 'src/ui/charts/path/algos/gastric.generated.js', 'src/ui/charts/path/path-data.generated.js']) {
-    assert.ok(!/\bage <75|aged <75|same age, creatinine/.test(readFileSync(new URL(f, root), 'utf8')), `${f}: no age limit for a TIPS`);
+    const src = readFileSync(new URL(f, root), 'utf8');
+    assert.ok(/\b[Aa]ged? <75/.test(src) && !/no age limit|at any age/.test(src), `${f}: a TIPS asks for age <75`);
   }
 });

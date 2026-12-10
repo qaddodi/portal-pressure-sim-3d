@@ -116,7 +116,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   },
   'tips-candidacy': {
     pre: 'Ask first: is he too sick for a TIPS? No. Child–Pugh C 12 qualifies him, and his bilirubin and MELD do not exclude it.',
-    'pre-age': 'She qualifies on Child–Pugh, kidneys and heart. Baveno VIII sets no age limit, so she gets the preemptive TIPS, though the trials enrolled patients {fact:tips.preemptive.trial-age}.',
+    'pre-age': 'She qualifies on Child–Pugh, kidneys and heart, but Baveno VIII asks for age {fact:tips.preemptive.trial-age} for a preemptive TIPS, so for now she gets carvedilol and banding.',
     rescue: 'He bled short of the preemptive criteria and rebleeds on carvedilol and banding. That is a rescue TIPS indication.',
     ascites: 'Recurrent ascites, MELD 11, normal echo, no encephalopathy. She passes the checks, so TIPS is considered, together with transplant.',
     price: 'The ascites clears, but read the cost on the card: most portal blood now bypasses the liver, and the hepatic artery now carries most of the liver blood flow.',
@@ -131,7 +131,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   'tips-complete': {
     path: 'The stent gives portal blood a second path in parallel with the liver. Two paths have less resistance, so the PPG falls.',
     indications: 'Four moments for a TIPS: preemptive after a high-risk bleed, rescue after a rebleed, salvage when bleeding will not stop, and elective for returning ascites.',
-    pre: 'Ask first: is he too sick? No. Once he meets the criteria, bilirubin, MELD and age alone do not exclude a preemptive TIPS.',
+    pre: 'Ask first: is he too sick? No. Once he meets the criteria, bilirubin and MELD alone do not exclude a preemptive TIPS.',
     rescue: 'She rebled on carvedilol and three bands: consider a rescue TIPS. If bleeding cannot be controlled, bridge with a covered esophageal stent to salvage TIPS.',
     ascites: 'Recurrent ascites despite diuretics she can no longer take. Her liver, heart and kidneys pass, so TIPS is considered, with transplant discussed alongside.',
     price: 'The ascites is nearly gone. The price is on the card: most portal blood now bypasses the liver.',
