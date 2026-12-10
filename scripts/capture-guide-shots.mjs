@@ -63,7 +63,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await hl(null);
   await tap(mac ? '#tabInstruments' : '.nb-tab[data-tab="tests"]'); await sleep(6000);
   await hl(mac ? '#tabInstruments' : '.nb-tab[data-tab="tests"]'); await full('3');
-  if (mac) await clip('3-tests', W - 870, 0, 870, 777); else await clip('3-tests', 0, H - 554, 390, 554);
+  if (mac) await clip('3-tests', W - 870, 0, 870, 777); else await clip('3-tests', 0, 165, 390, 554);   // (from the sheet's top: the Tests card grew taller than the 554 the picture holds, so its tabs lead and the bars below stay out, 10 Dec)
   await tap(mac ? '#tabInstruments' : '.nb-tab[data-tab="tests"]'); await sleep(2500); await hl(null);
 
   // 4. a vessel card (portal vein): scan a few points just right of its label until the card ("Narrow" slider) shows
