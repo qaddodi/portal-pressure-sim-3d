@@ -9,7 +9,7 @@ import { reduced } from '../../ui/a11y/motion.ts';
 import { D_SMALL } from '../../ui/motion.ts';
 import { nextItems, settleItems, startItems, type KeyItem, type KeyItems } from './key-items.ts';
 import './labels.css';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { whenQuiet } from '../../clock/idle.ts';
 import { solverWarmer } from './solver-warm.ts';
 import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
@@ -387,7 +387,7 @@ export function LabelLayer() {
       lap(3);
       laps[4]![1] = ctl.solveMs; laps[5]![1] = ctl.solveStepMs;
       clock.noteParts('tags', 'LabelLayer', laps);
-      if (wantFrames && !hold) hold = clock.hold('labels');
+      if (wantFrames && !hold) hold = clock.hold('labels', DOM);
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });
 

@@ -4,7 +4,7 @@
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
 import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
-import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, RedFormat, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
@@ -82,8 +82,8 @@ export const SMOOTH_SHADE = new Set(['heart', 'heart-ra', 'kidney-l', 'spleen', 
 
 /** The 1x1 texture an organ with no liver look samples (its nodAmt is 0, so it is never read). */
 const NOD_STEP_MS = 3;
-const NO_TEX = new DataTexture(new Uint8Array([0, 0, 128, 255]), 1, 1);
-NO_TEX.needsUpdate = true;
+const NO_TEX = new DataTexture(new Uint8Array([128]), 1, 1, RedFormat);
+NO_TEX.unpackAlignment = 1; NO_TEX.needsUpdate = true;
 
 /** The caudate lobe's organ id and the stencil bit it marks its pixels with (see useOrganShader). */
 const CAUDATE_ID = 'caudate', CAUDATE_STENCIL = STENCIL.CAUDATE;
@@ -559,8 +559,8 @@ export class OrganLayer {
   private layNodTexture(o: CelObject, ms: number): boolean {
     const bk = this.liverBake ??= new LiverBake();
     if (!bk.step(ms)) return false;
-    const tex = new DataTexture(bk.out, TEX_PW, TEX_PH);
-    tex.name = 'liver nodules'; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
+    const tex = new DataTexture(bk.out, TEX_PW, TEX_PH, RedFormat);   // (one channel, the light: liver-texture.ts)
+    tex.name = 'liver nodules'; tex.unpackAlignment = 1; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
     o.toon.uniforms.nodTex!.value = tex;
     return true;
   }

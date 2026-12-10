@@ -109,10 +109,12 @@ const RIM_MICRO = 0.4;
 /** The dome at a point (0..1). */
 export const domeAt = (x: number, y: number): number => surfaceAt(x, y).dome;
 
-/** The texture bytes (RGBA, TEX_PW x TEX_PH, row 0 at TEX_Y0): R the septum, G the nodule's tone, B the light (0.5 none), A 255. Made a few rows at a time (`step`), so it can be laid in idle slices: the whole of it is 0.7 s of arithmetic on a laptop
+/** The texture bytes (ONE channel, TEX_PW x TEX_PH, row 0 at TEX_Y0): the light (128 none). The septum and the nodule's tone are the same at every texel (0 and 128), so the shader
+ *  takes them as constants (organ-shader.ts) and the texture is a quarter of the RGBA it was (10 Dec audit 2.3: about 0.9 MB of video memory instead of 3.7, mipmaps a third more).
+ *  Made a few rows at a time (`step`), so it can be laid in idle slices: the whole of it is 0.7 s of arithmetic on a laptop
  *  and was done inside the first frame that showed a scarred liver (the 690 ms stall of a patient glide, iPhone audit 21 Nov). */
 export class LiverBake {
-  readonly out = new Uint8Array(TEX_PW * TEX_PH * 4);
+  readonly out = new Uint8Array(TEX_PW * TEX_PH);
   private readonly W = TEX_PW + 2;
   private readonly H = new Float32Array(this.W * (TEX_PH + 2));
   private phase = 0; private row = -1;
@@ -128,8 +130,8 @@ export class LiverBake {
       } else if (this.row < TEX_PH) {
         const j = this.row++;
         for (let i = 0; i < TEX_PW; i++) {
-          const c = (j + 1) * W + i + 1, h = H[c]!, hx = (H[c + 1]! - H[c - 1]!) * (PX / 2), hy = (H[c + W]! - H[c - W]!) * (PX / 2), o = (j * TEX_PW + i) * 4;
-          out[o] = 0; out[o + 1] = 128; out[o + 2] = Math.round((0.5 + 0.5 * slopeLight(hx, hy, h)) * 255); out[o + 3] = 255;
+          const c = (j + 1) * W + i + 1, h = H[c]!, hx = (H[c + 1]! - H[c - 1]!) * (PX / 2), hy = (H[c + W]! - H[c - W]!) * (PX / 2);
+          out[j * TEX_PW + i] = Math.round((0.5 + 0.5 * slopeLight(hx, hy, h)) * 255);
         }
       } else return true;
       if (ms > 0 && clock.now() - t0 >= ms) return false;

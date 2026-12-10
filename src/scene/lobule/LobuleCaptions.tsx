@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { readModel } from './read-model.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
@@ -246,7 +246,7 @@ export function LobuleCaptions() {
       // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
       paintFrame(g.draws, els, ghosts);
       const busy = g.busy || zoneMarks.busy;
-      if (busy && !hold) hold = clock.hold('lobule-captions');
+      if (busy && !hold) hold = clock.hold('lobule-captions', DOM);
       else if (!busy && hold) { hold.release(); hold = null; }
     };
     const off = clock.on('tags', tick, 1, { name: 'LobuleCaptions' });

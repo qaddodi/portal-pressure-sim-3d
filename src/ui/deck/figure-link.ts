@@ -1,11 +1,12 @@
 // The talk draws what the slide's own fields ask of the figure: the stations its words light (in their colours), the vessels it names (one after another for a glowSeq), the organs it
 // outlines, a spotlight, the cards of its marks, sites, steps and calipers, the Circuit's brackets (`span`), the Circuit's resistors, and the colours of a `since` lens counted from another slide's state. It reads the
 // copied 2D slide (copiedOf), works out its plan (figure-plan.ts) and the scene's calls (figure-calls.ts), and applies them; a slide change starts from nothing, so what the slide before
-// lit never stays. The shot, the lens and the catheter are scene-link.ts's; the station names' own placing is the labels'. Nothing here runs per frame but the glow sequence's clock system.
+// lit never stays. The shot, the lens and the catheter are scene-link.ts's; the station names' own placing is the labels'.
+// Nothing here runs per frame: the glow sequence's steps are page-time waits (clock.after).
 import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, type TimerId } from '../../clock/frame.ts';
 import { edgeIndex, liveFp, tenthsKey, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
 import { useUi } from '../ui-store.ts';
@@ -48,24 +49,26 @@ function readsOf(deckId: string, index: number, action?: { kind?: string; site?:
 export function linkFigure(): () => void {
   let key = '';
   let t0 = 0;
-  let seq: { named: FigureCalls['named']; shown: number; hold: { release(): void } | null } = { named: [], shown: -1, hold: null };
+  // (the glow sequence's steps are page-time waits, not a held clock: between steps nothing moves, so no frame is asked for;
+  //  each step's setLayer asks the figure for its own frames, 10 Dec audit 2.2.1)
+  let seqTimers: TimerId[] = [];
   // 2D paints a slide's glows and marks after its move has landed (presenter.js paintOverlays: the camera still, the cards in), and clears the old slide's at the press: what the slide asks waits here
   let pending: FigureCalls | null = null, applied = true, lastMarked = '';
   const flush = () => { if (pending && !applied) { applied = true; const c = pending; pending = null; apply(c); } };
 
-  const stopSeq = () => { seq.hold?.release(); seq = { named: [], shown: -1, hold: null }; };
-  const offClock = clock.on('tween', () => {
-    if (!seq.named.length) return;
-    const el = clock.now() - t0, n = seq.named.filter((g) => g.at <= el).length;
-    if (n !== seq.shown) { seq.shown = n; setLayer('talk', { named: seq.named.filter((g) => g.at <= el).map((g) => g.id) }); }
-    if (n === seq.named.length && seq.hold) { seq.hold.release(); seq.hold = null; }
-  }, 0, { name: 'figure-link' });
+  const stopSeq = () => { for (const id of seqTimers) clock.cancel(id); seqTimers = []; };
+  /** The vessels named, one step after another: each distinct `at` lights the ones due by then. */
+  const startSeq = (named: FigureCalls['named']) => {
+    const show = (upTo: number) => { setLayer('talk', { named: named.filter((g) => g.at <= upTo).map((g) => g.id) }); };
+    show(0);
+    for (const at of [...new Set(named.map((g) => g.at).filter((x) => x > 0))].sort((x, y) => x - y)) seqTimers.push(clock.after(() => { show(at); }, at, 'figure-glow-seq'));
+  };
 
   const apply = (c: FigureCalls) => {
     stopSeq();
     // the vessels named: all at once, or in the glow's order (glowSeq: the pressure passing back from the heart), one step after another
     const late = c.named.some((g) => g.at > 0);
-    if (late) { seq = { named: c.named, shown: -1, hold: clock.hold('figure-glow-seq') }; clock.invalidate('figure-glow-seq'); } else setLayer('talk', { named: c.named.map((g) => g.id) });
+    if (late) startSeq(c.named); else setLayer('talk', { named: c.named.map((g) => g.id) });
     setLayer('talk', { marked: c.marked });
     lastMarked = c.marked.join();
     setLayer('talk', { pins: c.pins, normalSpleen: c.normalSpleen, resistors: c.res, caudate: c.caudate, caudateVeins: c.caudateVeins, focus: c.focus });
@@ -139,7 +142,7 @@ export function linkFigure(): () => void {
   const offVariant = useVariant.subscribe((s, p) => { if (s.state !== p.state || s.key !== p.key) sync(); });
   const offLanded = onLanded(flush);
   return () => {
-    off(); offLive(); setLiveReads(false); offStates(); offVariant(); offLanded(); offClock(); stopSeq(); pending = null;
+    off(); offLive(); setLiveReads(false); offStates(); offVariant(); offLanded(); stopSeq(); pending = null;
     apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null);
   };
 }

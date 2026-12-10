@@ -114,10 +114,15 @@ test('the R3F bridge draws only on a figure frame; the rail, dock and card zoom 
 // The rule that keeps "dom" honest: a file that asks for page-only frames must not touch the scene. If it moved the figure, its frames would not be drawn and the picture would go stale.
 /** Modules under src/scene that move nothing: a table of names with no imports (the procedures' button labels). */
 const PURE_SCENE = ['scene/procedures/copied/procedure-names.js'];
+/**
+ * The four word layers over the figure (10 Dec audit 2.2.1): they READ the scene every frame (project a point, ask whether the camera moves) and write only page elements, so their
+ * frames are page-only. Their one write into the 3D (the sinusoid's end arrows) asks the figure for its own frame, pinned below. A new file joins only with the same proof.
+ */
+const SCENE_READERS = ['/scene/labels/LabelLayer.tsx', '/scene/circuit/CircuitCaptions.tsx', '/scene/lobule/LobuleCaptions.tsx', '/scene/sinusoid/SinusoidCaptions.tsx'];
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = `${dir}/${n}`; return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
 test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the scene', () => {
   const root = new URL('../src/', import.meta.url).pathname.replace(/\/$/, '');
-  const askers = walk(root).filter((p) => /\bDOM\b/.test(readFileSync(p, 'utf8')) && /clock\.(hold|invalidate|frameFor)\([^)]*(DOM|draws: 'dom')/.test(readFileSync(p, 'utf8')) && !p.endsWith('/clock/frame.ts'));
+  const askers = walk(root).filter((p) => /\bDOM\b/.test(readFileSync(p, 'utf8')) && /clock\.(hold|invalidate|frameFor)\([^)]*(DOM|draws: 'dom')/.test(readFileSync(p, 'utf8')) && !p.endsWith('/clock/frame.ts') && !SCENE_READERS.some((r) => p.endsWith(r)));
   assert.ok(askers.length >= 15, `the page-only askers are found (${askers.length})`);
   for (const p of askers) {
     const s = readFileSync(p, 'utf8');
@@ -245,4 +250,18 @@ test('no page-only file under src/ui asks for figure frames (lint rule page-ask-
   const files = walk(root).map((p) => ({ path: `src/ui${p.slice(root.length)}`, text: readFileSync(p, 'utf8') }));
   const hits = (lintFiles(files) as { rule: string; path: string; line: number }[]).filter((h) => h.rule === 'page-ask-without-dom');
   assert.deepEqual(hits.map((h) => `${h.path}:${h.line}`), []);
+});
+
+test('the four word layers hold the clock for page-only frames: a caption easing in does not redraw the 3D (10 Dec audit 2.2.1)', () => {
+  for (const p of SCENE_READERS) {
+    const s = readFileSync(new URL(`../src${p}`, import.meta.url), 'utf8');
+    const holds = [...s.matchAll(/clock\.hold\(([^)]*)\)/g)].map((m) => m[1]!);
+    assert.ok(holds.length >= 1, `${p} holds the clock`);
+    for (const h of holds) assert.ok(/,\s*DOM$/.test(h), `${p}: hold(${h}) is page-only`);
+    // what such a layer may change in the 3D: only the sinusoid's end arrows, and that change asks the figure for its frame
+    const writes = [...s.matchAll(/\bcel\.[\w.]+\.set[A-Z]\w*\(/g)].map((m) => m[0]);
+    assert.deepEqual(writes, p.endsWith('SinusoidCaptions.tsx') ? ['cel.sinus.setEndShown('] : [], `${p} writes into the scene only where pinned`);
+  }
+  const sin = readFileSync(new URL('../src/scene/sinusoid/SinusoidCaptions.tsx', import.meta.url), 'utf8');
+  assert.ok(sin.includes("if (cel.sinus.setEndShown(") && sin.includes("clock.invalidate('sinusoid-ends')"), 'the end arrows ask the figure for a frame when they change');
 });

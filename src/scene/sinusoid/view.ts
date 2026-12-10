@@ -231,7 +231,11 @@ export class SinusoidView {
     this.VW.vis[0] = Math.max(-REACH, centre - half); this.VW.vis[1] = Math.min(REACH, centre + half);
   }
   /** How much each end's name shows (0 to 1); its arrow follows it (a presenter slide that is not about an end dims both). */
-  setEndShown(inEnd: number, outEnd: number): void { if (inEnd !== this.endShown[0] || outEnd !== this.endShown[1]) { this.endShown = [inEnd, outEnd]; this.dirty = true; } }
+  /** True when the ends' visibility changed: the caller asks the figure for a frame (the captions' own frames are page-only). */
+  setEndShown(inEnd: number, outEnd: number): boolean {
+    if (inEnd === this.endShown[0] && outEnd === this.endShown[1]) return false;
+    this.endShown = [inEnd, outEnd]; this.dirty = true; return true;
+  }
   /** The ends' arrows now: the portal venule's and the central vein's place (µm along from the middle) and the arrow's size. */
   get ends(): readonly [number, number, number] {
     const s = this.screen;

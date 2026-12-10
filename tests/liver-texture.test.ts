@@ -22,8 +22,8 @@ test('it is not a grid: the nodules of two rows do not line up', () => {
 });
 test('bake fills the whole texture with the dome light', () => {
   const t = bake();
-  assert.equal(t.length, TEX_PW * TEX_PH * 4);
-  let lo = 255, hi = 0; for (let i = 2; i < t.length; i += 4 * 31) { lo = Math.min(lo, t[i]!); hi = Math.max(hi, t[i]!); }
+  assert.equal(t.length, TEX_PW * TEX_PH, 'one channel, the light (the septum and tone are constants in the shader, 10 Dec)');
+  let lo = 255, hi = 0; for (let i = 0; i < t.length; i += 31) { lo = Math.min(lo, t[i]!); hi = Math.max(hi, t[i]!); }
   assert.ok(hi - lo > 100, `the light spans the bands (${lo}..${hi})`);
 });
 test('the rejected liver looks are gone: one look, no flag to reach another', async () => {

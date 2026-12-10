@@ -4,11 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ORGAN_VS, ORGAN_INK_VS } from '../src/scene/organs/organ-shader.ts';
+import { ORGAN_VS, ORGAN_INK_VS, ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
 import { INK_FS } from '../src/scene/materials/shaders.ts';
 import { ORGAN_MESHES, organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { ringDistance, refineRim, smoothSilhouette } from '../src/scene/organs/contour.ts';
-import { CEL, surfaceAt, rimDomeAt, bake } from '../src/scene/organs/liver-texture.ts';
+import { CEL, surfaceAt, rimDomeAt, bake, TEX_PW, TEX_PH } from '../src/scene/organs/liver-texture.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
@@ -60,8 +60,9 @@ test('cel15, the one cirrhotic look: a height field of mixed sizes, nothing draw
   assert.ok(jump < 0.8, `the band edges are eased, not a step (${jump.toFixed(2)} per quarter unit)`);
   let lo = 1, hi = 0; for (let x = 330; x < 880; x += 2) { const r = rimDomeAt(x, 150); lo = Math.min(lo, r); hi = Math.max(hi, r); assert.ok(r >= 0 && r <= 1); }
   assert.ok(hi - lo > 0.5, `the rim height varies from lump to valley (${lo.toFixed(2)}..${hi.toFixed(2)})`);
-  const t: Uint8Array = bake(); let sepMax = 0; for (let i = 0; i < t.length; i += 4 * 97) sepMax = Math.max(sepMax, t[i]!);
-  assert.equal(sepMax, 0);
+  // (nothing drawn between: the baked texture carries only the light, one channel, and the shader adds no septum, 10 Dec)
+  const t: Uint8Array = bake(); assert.equal(t.length, TEX_PW * TEX_PH, 'one channel: the light');
+  assert.ok(!ORGAN_FS.includes('sepDelta * nt.'), 'the shader draws no septum from the texture');
 });
 
 test('the liver shape is displaced along the SMOOTHED rest normals (the raw ones jag along the rim)', async () => {

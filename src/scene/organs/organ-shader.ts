@@ -84,7 +84,8 @@ uniform float inkAmount;
 uniform vec4 infA;
 uniform vec3 infPale;   // the look's pale tone the dead tissue takes
 uniform vec3 infLine;   // the line along its edge
-// the liver look (liver-texture.ts): R septum, G tone, B light; nodAmt 0 when the organ has none
+// the liver look (liver-texture.ts): one channel, the light; the septum (0) and the nodule's tone (128 of 255) are the same at every texel,
+// so they are constants below (10 Dec audit 2.3); nodAmt 0 when the organ has none
 uniform sampler2D nodTex;
 uniform float nodAmt;
 uniform vec3 sepDelta;
@@ -201,10 +202,11 @@ void main() {
     lay = mix(layer, 1.0, poolBody);   // blood is not a wash: it lies on the page opaque, so it is the jet's red, not mauve
   }
   if (nodAmt > 0.0) {
-    fill += sepDelta * nt.r;
-    fill *= 1.0 + (nt.g - 0.5) * nodK.y * nodAmt;
-    float nl = (nt.b - 0.5) * 2.0;
-    fill = mix(fill, nl > 0.0 ? ogLight.rgb : ogDark.rgb, abs(nl) * nodK.x * nodAmt * (1.0 - nt.r));
+    // (the septum is 0 at every texel: sepDelta adds nothing and the light keeps its whole share;
+    //  the tone is the byte 128 at every texel, read as 128 / 255)
+    fill *= 1.0 + (128.0 / 255.0 - 0.5) * nodK.y * nodAmt;
+    float nl = (nt.r - 0.5) * 2.0;
+    fill = mix(fill, nl > 0.0 ? ogLight.rgb : ogDark.rgb, abs(nl) * nodK.x * nodAmt);
   }
   // #ogVol (2D stage.js): --light-ink at its first stop's opacity from the centre out to the light's end, then --og-vol-shade from its start to the rim
   float r = distance(vBox, volGeo.xy) / volGeo.z;

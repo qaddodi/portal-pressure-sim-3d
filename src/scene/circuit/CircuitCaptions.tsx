@@ -5,7 +5,7 @@
 import { useEffect, useRef } from 'react';
 import '../labels/labels.css';
 import './captions.css';
-import { clock, type TimerId } from '../../clock/frame.ts';
+import { clock, DOM, type TimerId } from '../../clock/frame.ts';
 import { latest, patient, indexOf, hasVessel } from '../../engine/index.ts';
 import { flowReversed } from '../lenses/vel-normal.copied.js';
 import { stationById } from '../labels/stations.ts';
@@ -312,7 +312,7 @@ export function CircuitCaptions() {
       // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
       paintFrame(g.draws, els, ghosts, (id) => !!metas.get(id)?.rot);
       const busy = g.busy;
-      if (busy && !hold) hold = clock.hold('circuit-captions');
+      if (busy && !hold) hold = clock.hold('circuit-captions', DOM);
       else if (!busy && hold) { hold.release(); hold = null; }
     };
     const off = clock.on('tags', tick, 1, { name: 'CircuitCaptions' });

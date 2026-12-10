@@ -10,7 +10,7 @@ import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
 import './names.css';
-import { clock } from '../../clock/frame.ts';
+import { clock, DOM } from '../../clock/frame.ts';
 import { readModel } from '../lobule/read-model.ts';
 import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
@@ -275,9 +275,10 @@ export function SinusoidCaptions() {
       ghosts.sweep(ghostOn);
       // the end arrows follow their names (2D: a presenter slide that is not about an end dims both; outside a talk, 1)
       const endA = on ? Math.max(0, Math.min(1, alpha)) : 0;
-      cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA);
+      // (the end arrows are part of the 3D: their change asks the figure for a frame, since this layer's own frames are page-only and leave the canvas as it was)
+      if (cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA)) clock.invalidate('sinusoid-ends');
       const busy = g.busy;
-      if (busy && !hold) hold = clock.hold('sinusoid-captions');
+      if (busy && !hold) hold = clock.hold('sinusoid-captions', DOM);
       else if (!busy && hold) { hold.release(); hold = null; }
     };
     const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
