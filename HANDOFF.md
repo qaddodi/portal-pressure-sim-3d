@@ -68,6 +68,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 
 ## 6. Log (newest first, append at the top)
 
+- 10 Dec 11:10 AM, f5f029dfd, chart legend thread. Chart What to graph: the Medicines and procedures words did not read as show/hide (no tick, no colour; Diuretics in text-2 looked off while drawn) and the From the case words looked like buttons. Built his pick B: one card On the chart with three ticked group rows (Medicines, Procedures, Disease changes; marksOf sorts each change line, isProcKey/isDiseaseAction), a tap shows or hides the group; From the case is one sentence. Sheet docs/approved/chart-mark-groups.md, test tests/chart-mark-groups.test.ts (renders the list). To test: open the Chart, What to graph, tap Disease changes. Pushed, not yet seen.
 Each push adds one line: date and time (Eastern), hash, who (thread or agent), what was wrong, how it was fixed, how to test, and "pushed, not yet seen". Commit your work first, then add the line with that commit's hash and push both commits together. Keep each line under about 60 words.
 
 - 10 Dec 10:50 AM, 2b5e1dce2, scope-bleed thread. Wrong: the scope's bleed (jet, drops, pool) was drawn at the model's time, which the worker posts only when a reading moves and never while paused or on a held slide, so it froze (since 19 Nov, not today's pushes). Fixed: it flows on the display clock's motionDt, like the figure's jet, in both scope views. Proved by tests/endo-bleed-flows.test.ts. To test: Scope tab during a variceal bleed, paused and running. Pushed, not yet seen.
