@@ -40,6 +40,8 @@ export interface WarmRenderer {
   compile?(scene: Object3D, camera: Camera, targetScene?: Object3D | null): void;
   setRenderTarget?(target: unknown): void;
   getRenderTarget?(): unknown;
+  /** three's per-object records: a material's programs are read here to finish them (primeFirstUse). A stand-in without it skips that step. */
+  properties?: { get(o: object): unknown };
 }
 
 /** A slice of the warm-up never runs longer than this before the page gets a turn (timers, the cover's note and its buttons, a tap) on a machine where each program takes a while to link. */
@@ -103,7 +105,69 @@ export async function warmPrograms(gl: WarmRenderer, scene: Object3D, camera: Ca
     }
   }
   await bound(() => gl.compileAsync(scene, camera));
+  await primeFirstUse(drawnPrograms(gl, scene), beat);
   return 1;
+}
+
+// ---- a program's first use -------------------------------------------------------------------------------------------------------------------------------------------------------------
+// `compile` and `compileAsync` LINK a program but do not finish it: three reads its link status, its logs and the place of every uniform and attribute (WebGLProgram onFirstUse: getProgramParameter,
+// getActiveUniform and getUniformLocation for each uniform, getActiveAttrib and getAttribLocation for each attribute) at the first DRAW that uses it. Each of those is a call that waits for the
+// GPU's answer; under WebKit each crosses to the GPU's process and back, and the first waits for the link itself. iPhone ?perf at e6d2d56e: the first frame under the splash took 1723 ms of
+// render, "waited on cpu", with every program already compiled; headless, that frame made 2336 such calls for its 23 programs (936 uniforms) and the warm-up none. The warm-up now finishes the
+// programs the first frame draws, a slice at a time under the splash (the cover's wait counts each slice), and the rest are finished after it, one a slice in the quiet background (ProgramPrimer,
+// Stage.tsx), so no view's first frame waits for them either. Nothing drawn changes: these are the same calls, made earlier.
+
+/** The part of three's WebGLProgram the first use is read through (each call is cached by three after the first). */
+export interface ProgramUse { getUniforms(): unknown; getAttributes(): unknown }
+const isProgram = (p: unknown): p is ProgramUse =>
+  !!p && typeof (p as ProgramUse).getUniforms === 'function' && typeof (p as ProgramUse).getAttributes === 'function';
+/** The programs three holds for one material (one per key it was compiled with). */
+function programsOfMaterial(gl: Pick<WarmRenderer, 'properties'>, m: Material, out: Set<ProgramUse>): void {
+  const rec = gl.properties?.get(m) as { programs?: Map<unknown, unknown>; currentProgram?: unknown } | undefined;
+  if (!rec) return;
+  if (isProgram(rec.currentProgram)) out.add(rec.currentProgram);
+  for (const p of rec.programs?.values() ?? []) if (isProgram(p)) out.add(p);
+}
+/** The programs of everything shown under `root` (each object and every parent visible): what its first frame draws with. */
+export function drawnPrograms(gl: Pick<WarmRenderer, 'properties'>, root: Object3D): ProgramUse[] {
+  const out = new Set<ProgramUse>();
+  if (!gl.properties) return [];
+  const walk = (o: Object3D): void => {
+    if (!o.visible) return;
+    const m = (o as Mesh).material as Material | Material[] | undefined;
+    if (m) for (const x of Array.isArray(m) ? m : [m]) programsOfMaterial(gl, x, out);
+    for (const c of o.children) walk(c);
+  };
+  walk(root);
+  return [...out];
+}
+/** Finishes each program (three's first-use reads), WARM_SLICE_MS at a time, the page getting a turn and `beat` said between slices. */
+export async function primeFirstUse(list: readonly ProgramUse[], beat?: () => void): Promise<number> {
+  let from = clock.now(), n = 0;
+  for (const p of list) {
+    try { p.getUniforms(); p.getAttributes(); n++; } catch { /* (a program the driver refused: its own first draw says why, as before) */ }
+    if (clock.now() - from > WARM_SLICE_MS) { await pageTurn(); beat?.(); from = clock.now(); }
+  }
+  return n;
+}
+/** The programs not yet finished, finished one a step in the background after the first picture (the renderer's own list, so a program built later is taken too). */
+export class ProgramPrimer {
+  private readonly done = new WeakSet<object>();
+  private readonly list: () => readonly unknown[] | null | undefined;
+  /** `list`: the renderer's programs (three's `info.programs`). */
+  constructor(list: () => readonly unknown[] | null | undefined) { this.list = list; }
+  /** Finishes one program; true while more are left. */
+  step(): boolean {
+    const all = this.list() ?? [];
+    let i = 0;
+    for (; i < all.length; i++) { const p = all[i]; if (isProgram(p) && !this.done.has(p)) break; }
+    if (i >= all.length) return false;
+    const p = all[i] as ProgramUse;
+    this.done.add(p);
+    try { p.getUniforms(); p.getAttributes(); } catch { /* (left to its own first draw) */ }
+    for (let k = i + 1; k < all.length; k++) { const q = all[k]; if (isProgram(q) && !this.done.has(q)) return true; }
+    return false;
+  }
 }
 
 // ---- the passes' programs ------------------------------------------------------------------------------------------------------------------------------------------------------------

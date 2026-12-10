@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { BoxGeometry, CustomBlending, Group, Mesh, NormalBlending, OneFactor, PerspectiveCamera, ShaderMaterial, ZeroFactor } from 'three';
-import { markBlends, setBlendState, warmPrograms, WARM_SLICE_MS, type WarmRenderer } from '../src/scene/materials/warm.ts';
+import { markBlends, ProgramPrimer, setBlendState, warmPrograms, WARM_SLICE_MS, type WarmRenderer } from '../src/scene/materials/warm.ts';
 
 const sm = (transparent = false): ShaderMaterial => new ShaderMaterial({ vertexShader: 'void main(){}', fragmentShader: 'void main(){}', transparent });
 /** three's program key part for this flag (WebGLPrograms.getParameters: `opaque`). */
@@ -35,6 +35,24 @@ test('warmPrograms compiles the scene once and nothing flips a flag', async () =
   const gl: WarmRenderer = { compileAsync: async () => { n++; } };
   await warmPrograms(gl, root, new PerspectiveCamera());
   assert.equal(n, 1); assert.equal(a.transparent, false);
+});
+
+// three links a program in compile but reads its uniforms and attributes (calls that each wait on the GPU) at its first draw: 1723 ms of the first frame on an iPhone (?perf at e6d2d56e).
+// The warm-up finishes the programs of what is shown; the rest are finished in the background, one a step.
+test('warmPrograms finishes the programs of what is shown (their first-use reads), and leaves hidden ones to the background primer', async () => {
+  const root = new Group(), shownM = sm(), hiddenM = sm(), hidden = new Group();
+  root.add(new Mesh(new BoxGeometry(), shownM)); hidden.visible = false; hidden.add(new Mesh(new BoxGeometry(), hiddenM)); root.add(hidden);
+  const calls: string[] = [];
+  const prog = (name: string) => ({ getUniforms: () => calls.push(`${name} uniforms`), getAttributes: () => calls.push(`${name} attributes`) });
+  const pShown = prog('shown'), pHidden = prog('hidden');
+  const rec = new Map<object, unknown>([[shownM, { currentProgram: pShown, programs: new Map([['k', pShown]]) }], [hiddenM, { currentProgram: pHidden }]]);
+  const gl: WarmRenderer = { compileAsync: async () => undefined, properties: { get: (o) => rec.get(o) } };
+  await warmPrograms(gl, root, new PerspectiveCamera());
+  assert.deepEqual(calls, ['shown uniforms', 'shown attributes'], 'the shown mesh\'s program is finished once under the splash; the hidden one is not');
+  calls.length = 0;
+  const primer = new ProgramPrimer(() => [pShown, pHidden]);
+  assert.equal(primer.step(), true); assert.equal(primer.step(), false); assert.equal(primer.step(), false);
+  assert.deepEqual(calls, ['shown uniforms', 'shown attributes', 'hidden uniforms', 'hidden attributes'], 'the primer takes each program once, one a step');
 });
 
 const src = (p: string): string => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');

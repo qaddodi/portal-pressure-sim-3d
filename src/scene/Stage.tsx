@@ -61,7 +61,8 @@ import { labelHit } from '../ui/action/label-tap.ts';
 import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
-import { GeometryUploader, PipelineWarmer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
+import {
+  GeometryUploader, PipelineWarmer, ProgramPrimer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms, type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
 const vesselData = new VesselData();
@@ -204,6 +205,10 @@ function SceneBridge() {
       // one per idle slice, so a view's first frame uploads nothing: materials/warm.ts GeometryUploader)
       // (a picture made for a view on screen, a new Lobule plate, is sent a band a frame before it is shown: materials/warm.ts sendAhead)
       bindAheadRenderer(gl);
+      // (the programs the first frame did not draw with are finished one a quiet slice: three's first-use reads, each a wait on the GPU,
+      // materials/warm.ts primeFirstUse; the dive's and a pick's first frame waited for them)
+      const primer = new ProgramPrimer(() => gl.info.programs);
+      whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
       cel.onMicroPrimed = () => {
         stamp('micro');
         const ugl = gl as unknown as UploadRenderer;
