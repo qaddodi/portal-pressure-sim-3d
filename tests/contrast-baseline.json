@@ -1,6 +1,4 @@
 {
  "_note": "Text colours under 4.5:1 on a ground today (scripts/contrast-pairs.mjs). Frozen: names only leave (scripts/frozen.mjs). Each is a fix for the palette, not a licence.",
- "failing": [
-  "soft accent on surface-3"
- ]
+ "failing": []
 }

@@ -55,3 +55,6 @@ Traits:
 4. Held by lint rule `rating-ink` (strict, every stylesheet), with its pass/fail pair in `tests/lint-rules.test.ts`.
 
 Why: the series hues for WHVP and PPG stood 4 to 8 CIEDE2000 from the caution amber, so a normal PPG read as a warning; no free hue was left for them, so the rating gives up hue instead.
+
+## Oat's accent a step deeper (Mohammad's pick 2A, 10 Dec 2026, re-audit B12)
+Oat (look id `soft`) accent `#3652B8` became `#2E48AD`: the same OKLCH hue and chroma, lightness .478 to .446 (`--accent-soft` and `--accent-line` follow it). It sat at 4.04:1 on `--surface-3`, the ground a menu's Back row takes while pressed; now card 6.57, surface-2 5.68, surface-3 4.66, page 5.21 (was 4.51), white on it 7.93. `tests/contrast-baseline.json` is empty. The shunt guide's built-in tone moved with it (`cel.ts` BUILT_IN_TONES `#2e48ad`). Mock: `/mnt/project-files/look-fixes-reaudit-10dec/2-oat-accent.png`.

@@ -51,7 +51,7 @@ export function linearTone(hex: string, out = new Color()): Color {
  */
 export const BUILT_IN_TONES: Readonly<Record<string, string>> = {
   '#2e4bb8': '#07127a', '#c23f2a': '#8a0d06', '#1f2433': '#030408', '#5c1938': '#1b020a',
-  '#3652b8': '#09167a', '#aa3622': '#670904', '#541835': '#170209',
+  '#2e48ad': '#07116b', '#aa3622': '#670904', '#541835': '#170209',
   '#7c9bff': '#3354ff', '#f2634d': '#e22013', '#f4f6ff': '#e7ebff', '#f3c3da': '#e58bb3',
 };
 
