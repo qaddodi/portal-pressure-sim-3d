@@ -23,14 +23,20 @@ export function settleOf(lvl: number, v: number): 0 | 1 {
 }
 
 interface Styled { style: { setProperty(n: string, v: string, p?: string): void; removeProperty(n: string): unknown } }
-interface Run { from: number; to: number; elapsed: number; ms: number; done: () => void }
+interface Run { from: number; to: number; elapsed: number; ms: number; done: () => void; fade: boolean }
+/** Reduce Motion: the card cross-fades instead of sliding (HUMANIZED-DESIGN.md section 2: 240-420 ms, nothing appears or vanishes in one frame). Out at its place, in at the new one. */
+export const FADE_MS = 320;
+/** The card's opacity part way through a Reduce Motion cross-fade (`p` 0..1): 1 to 0 over the first half, 0 to 1 over the second. */
+export const fadeAt = (p: number): number => (p < 0.5 ? 1 - p * 2 : (p - 0.5) * 2);
 
 export function createDock(clock: Clock = theClock) {
   let pos: Styled | null = null, inner: Styled | null = null, also: Styled[] = [], px = 0, lvl = 0, run: Run | null = null, hold: Hold | null = null, off: (() => void) | null = null;
   /** Told when a glide sets off (where it goes, how long it takes): the figure's camera sets off on the same clock (2D presenter-zoom.js dockTo: `layout()` then `reframe(ms)` as the glide starts). */
   let onGlide: ((to: 0 | 1, ms: number) => void) | null = null;
+  let fadeOp: number | null = null;   // (the card's opacity while a Reduce Motion cross-fade runs; null otherwise)
   const paint = () => {
     if (!pos) return;
+    if (fadeOp !== null) { pos.style.setProperty('opacity', fadeOp.toFixed(3)); for (const a of also) a.style.setProperty('opacity', fadeOp.toFixed(3)); }
     pos.style.setProperty('transition', 'none', 'important');
     pos.style.setProperty('translate', translateAt(lvl, px));
     for (const a of also) { a.style.setProperty('transition', 'none', 'important'); a.style.setProperty('translate', translateAt(lvl, px)); }   // (a phone on its side: the whole card column moves as one)
@@ -38,17 +44,19 @@ export function createDock(clock: Clock = theClock) {
   };
   const rest = () => {   // (at the open place nothing is left written: the card is as the layout has it)
     if (!pos) return;
-    pos.style.removeProperty('transition'); pos.style.removeProperty('translate');
-    for (const a of also) { a.style.removeProperty('transition'); a.style.removeProperty('translate'); }
+    pos.style.removeProperty('transition'); pos.style.removeProperty('translate'); pos.style.removeProperty('opacity');
+    for (const a of also) { a.style.removeProperty('transition'); a.style.removeProperty('translate'); a.style.removeProperty('opacity'); }
     if (inner) { inner.style.removeProperty('transition'); inner.style.removeProperty('opacity'); }
   };
+  const clearFade = () => { fadeOp = null; pos?.style.removeProperty('opacity'); for (const a of also) a.style.removeProperty('opacity'); };
   const stop = () => { hold?.release(); hold = null; off?.(); off = null; };
   function step(f: FrameInfo) {
     const r = run;
     if (!r) return;
     r.elapsed += f.motionDt;
     const p = Math.min(1, r.elapsed / r.ms);
-    lvl = r.from + (r.to - r.from) * easeArrive(p);
+    if (r.fade) { lvl = p < 0.5 ? r.from : r.to; fadeOp = p >= 1 ? null : fadeAt(p); if (fadeOp === null) clearFade(); }   // (the card jumps only while it is fully faded out)
+    else lvl = r.from + (r.to - r.from) * easeArrive(p);
     paint();
     if (p >= 1) { run = null; stop(); land(r.to); r.done(); }
   }
@@ -60,23 +68,26 @@ export function createDock(clock: Clock = theClock) {
     /** Takes a card in hand at a level (a run in progress is taken from where it is). */
     begin(els: { pos: Styled; inner: Styled | null; also?: Styled[] }, closed: number, at: number) {
       if (run) { run = null; stop(); }
+      if (fadeOp !== null) clearFade();
       pos = els.pos; inner = els.inner; also = els.also ?? []; px = closed; lvl = clamp(at, 0, 1);
       paint();
     },
     /** The finger has moved `dy` px since the drag began (down positive). */
     move(dy: number, lvl0: number) { if (!pos || !(px > 0)) return; lvl = clamp(lvl0 - dy / px, 0, 1); paint(); },   // (up, a negative dy, shuts it)
-    /** Glides to 0 or 1 (at once under reduced motion), then `done`. */
+    /** Glides to 0 or 1, then `done`. Under Reduce Motion it cross-fades out and back in at the new place (FADE_MS) instead of sliding. */
     glide(to: 0 | 1, ms: number, done: () => void, reduce = false) {
       if (!pos) { done(); return; }
-      if (reduce || ms <= 0 || lvl === to) { land(to); done(); return; }
-      run = { from: lvl, to, elapsed: 0, ms, done };
-      onGlide?.(to, ms);
+      if (run) { run = null; stop(); }
+      if (fadeOp !== null) clearFade();
+      if (ms <= 0 || lvl === to) { land(to); done(); return; }
+      run = { from: lvl, to, elapsed: 0, ms: reduce ? FADE_MS : ms, done, fade: reduce };
+      if (!reduce) onGlide?.(to, ms);   // (under Reduce Motion the figure reframes once the card has landed, as before: no camera glide)
       if (!off) off = clock.on('tween', step, 25, { name: 'dock' });
       if (!hold) hold = clock.hold('card-dock', DOM);
     },
     set onGlide(fn: ((to: 0 | 1, ms: number) => void) | null) { onGlide = fn; },
     /** Lets go of the card (its layout took over). */
-    release() { if (run) { run = null; stop(); } pos = null; inner = null; also = []; },
+    release() { if (run) { run = null; stop(); } if (fadeOp !== null) clearFade(); pos = null; inner = null; also = []; },
   };
 }
 

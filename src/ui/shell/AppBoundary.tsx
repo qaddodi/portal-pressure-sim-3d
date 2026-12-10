@@ -3,6 +3,7 @@ import './shell.css';
 import { APP_CRASH } from './words.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
 import { reloadKeepingState } from '../../boot/reload.ts';
+import { copyText } from './copy-text.ts';
 import { crashDetails, detailsNow, noteFault } from '../../boot/crash-net.ts';
 
 export { crashDetails };
@@ -11,7 +12,7 @@ export { crashDetails };
  *  The reason is never printed on the card (4 Dec review E-06: no internal details in front of a tester, as the cover folds its own). */
 export function CopyDetails({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <Button kind="text" className="sh-crash-alt" onClick={() => { void navigator.clipboard?.writeText(text).then(() => setDone(true), () => undefined); }}>{done ? APP_CRASH.copied : APP_CRASH.copy}</Button>;
+  return <Button kind="text" className="sh-crash-alt" onClick={() => { void copyText(text).then(setDone); }}>{done ? APP_CRASH.copied : APP_CRASH.copy}</Button>;
 }
 
 /** The fallback card of either layer, and of the engine stopping after the app is up (App.tsx: the same card, words and Reload as the others, never a frozen figure). It fades in (shell.css `.sh-crash`), never pops. */

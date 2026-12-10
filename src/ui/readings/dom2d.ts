@@ -96,7 +96,8 @@ export const announce = (msg: string): void => say(msg);
 const keyFor = (k: string) => STORAGE_PREFIX + k.replace(/^pps\./, '');   // (under the 3D app's own prefix, so Reset everything clears it and the 2D app's copy on the same site is never read)
 export const prefs = {
   getItem(k: string): string | null { try { return localStorage.getItem(keyFor(k)); } catch { return null; } },
-  setItem(k: string, v: string): void { localStorage.setItem(keyFor(k), v); },
+  // (Private Browsing or a full store refuses: the page goes on, the value is simply not kept, as getItem and removeItem already do; audit 10 Dec, 7.1)
+  setItem(k: string, v: string): void { try { localStorage.setItem(keyFor(k), v); } catch (e) { caught('prefs.setItem', e); } },
   removeItem(k: string): void { try { localStorage.removeItem(keyFor(k)); } catch { /* blocked storage: nothing to remove */ } },
 };
 export function caught(tag: string, e: unknown): void { console.warn(`caught (${tag}):`, e); }

@@ -118,9 +118,7 @@
    leaves. One surface, one border, one shadow: the key draws none of its own (labels.css). docs/approved/lens-key.md. */
 .deck-ui .dk-bar { --dk-face: calc(-1px - var(--key-t, 0px)) -1px -1px calc(-1px - var(--key-l, 0px)); }
 /* The clip the key layer draws its keys through is the glass behind them, glided with the glass itself: the same duration and curve as the face's inset (glass.css), started in the same frame
-   (PresenterBar writes --kg-w and --kg-h on the page before it paints). A registered length, so the browser animates it and an interrupted glide turns round from where it is. */
-@property --kg-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --kg-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+   (PresenterBar writes --kg-w and --kg-h on the page before it paints). A registered length (tokens.css), so the browser animates it and an interrupted glide turns round from where it is. */
 body { transition: --kg-w var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)), --kg-h var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (the jump list hides the key and draws the glass back with it, so the clip closes with them) */
 body:has(.deck-ui .pz-jump[data-open="true"]) { --kg-w: 0px; --kg-h: 0px; }

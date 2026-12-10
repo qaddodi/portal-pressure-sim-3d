@@ -35,12 +35,16 @@ test('the build stamps package.json\'s version, and the workflow passes the repo
 /** No email address in the shipped sources: the feedback address is only ever the build's secret. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
 test('no email address is committed under src, scripts, public or index.html', () => {
   const hits: string[] = [];
-  const re = /[A-Za-z0-9._%+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|me|proton|protonmail)\.[a-z]{2,}/i;
+  // (any address, not only consumer mail: an institution's address slipped past the old list of gmail, icloud and the like; audit 10 Dec, 7.3. The reserved test names (RFC 2606:
+  // example.*, .invalid, .test, .example, .localhost) are placeholders, never a person)
+  const re = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
+  const placeholder = (d: string) => /^example\.|\.(?:invalid|test|example|localhost)$/i.test(d);
+  const hasAddress = (t: string) => [...t.matchAll(re)].some((m) => !placeholder(m[1]!));
   const walk = (p: string) => {
     const st = statSync(p);
     if (st.isDirectory()) { for (const n of readdirSync(p)) walk(join(p, n)); return; }
     if (!/\.(ts|tsx|js|mjs|json|html|md|css|webmanifest|svg|txt|yml|yaml)$/.test(p)) return;
-    if (re.test(readFileSync(p, 'utf8'))) hits.push(p);
+    if (hasAddress(readFileSync(p, 'utf8'))) hits.push(p);
   };
   for (const d of ['src', 'scripts', 'public', 'index.html', '.github']) walk(d);
   assert.deepEqual(hits, []);

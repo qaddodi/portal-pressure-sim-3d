@@ -5,13 +5,12 @@ import { clock } from '../../clock/frame.ts';
 import { useSettings } from '../../state/settings.ts';
 import { perfText, watchForReport } from '../perf/mount.ts';
 import { Button } from '../surface/Button.tsx';
+import { copyText } from './copy-text.ts';
 
 const report = perfText;
 
-/** Puts the text on the clipboard (the app's text is not selectable, so a Copy button is the only way out). Called straight from the tap, so Safari allows it. */
-export async function copyText(t: string): Promise<boolean> {
-  try { await navigator.clipboard.writeText(t); return true; } catch { return false; }
-}
+// (the app's text is not selectable, so a Copy button is the only way out: copy-text.ts is the one helper every Copy uses)
+export { copyText } from './copy-text.ts';
 
 export function Diagnostics() {
   const fps = useSettings((s) => s.showFps), breakdown = useSettings((s) => s.showBreakdown);

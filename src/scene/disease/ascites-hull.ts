@@ -83,13 +83,16 @@ export function hullSlice(xl: number, xr: number, x: number, A0: number): number
 /** The step (2D units) of the slice table a lay reads (HullLayout.profAt). */
 const SLICE_DY = 2;
 /** The polygon's left and right crossing of the horizontal at y (2D units), or null. */
-function spanOf(poly: readonly (readonly [number, number])[], y: number): [number, number] | null {
+/** The slice's crossings at `y`, written into `out` (left, right; no tuple per row: audit 10 Dec). False when the row misses the cavity. */
+function spanInto(poly: readonly (readonly [number, number])[], y: number, out: Float64Array, at: number): boolean {
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
     if ((a[1] <= y && y < b[1]) || (b[1] <= y && y < a[1])) { const x = a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]); if (x < lo) lo = x; if (x > hi) hi = x; }
   }
-  return hi > lo ? [lo, hi] : null;
+  if (!(hi > lo)) return false;
+  out[at] = lo; out[at + 1] = hi;
+  return true;
 }
 
 /** How far the front and back reach from MID (scene units): the aspect times the deepest distance from the wall (R, 2D units, in scene units), times `small` (a first film, radius R under SMALL_R, is a thin lens, not a ball) and the
@@ -157,9 +160,8 @@ export class HullLayout {
     const rev = pts[0]!.x > pts[n - 1]!.x;
     for (let k = 0; k < n; k++) { const p = pts[rev ? n - 1 - k : k]!; wx[k] = p.x; wy[k] = p.y; this.wall[2 * k] = p.x; this.wall[2 * k + 1] = p.y; }
     this.wallN = n;
-    cum[0] = 0; let cx = wx[0]!, cy = wy[0]!;
-    for (let k = 1; k < n; k++) { cum[k] = cum[k - 1]! + Math.hypot(wx[k]! - wx[k - 1]!, wy[k]! - wy[k - 1]!); cx += wx[k]!; cy += wy[k]!; }
-    cx /= n; cy /= n;
+    cum[0] = 0;
+    for (let k = 1; k < n; k++) cum[k] = cum[k - 1]! + Math.hypot(wx[k]! - wx[k - 1]!, wy[k]! - wy[k - 1]!);
     const total = cum[n - 1]!;
     // the columns: W[i] by arc length, S[i] cosine-spaced in x between the two crossings (the ends are the crossings themselves)
     let seg = 0;
@@ -179,9 +181,8 @@ export class HullLayout {
     const y0 = Math.floor(yTop) - 2 * SLICE_DY, rows = Math.ceil((yBot - y0) / SLICE_DY) + 3;
     if (this.sl.length < rows * 2) this.sl = new Float64Array(rows * 2 + 64);
     for (let r = 0; r < rows; r++) {
-      const sp = spanOf(poly, y0 + r * SLICE_DY);
-      this.sl[2 * r] = sp ? sp[0] : NaN; this.sl[2 * r + 1] = sp ? sp[1] : NaN;
-      if (sp) A0 = Math.max(A0, (sp[1] - sp[0]) / 2 + CAVITY.INSET);
+      if (spanInto(poly, y0 + r * SLICE_DY, this.sl, 2 * r)) A0 = Math.max(A0, (this.sl[2 * r + 1]! - this.sl[2 * r]!) / 2 + CAVITY.INSET);
+      else { this.sl[2 * r] = NaN; this.sl[2 * r + 1] = NaN; }
     }
     this.slY0 = y0; this.slRows = rows; this.half = A0;
     const rd = A.ROW_DEPTHS, nd = rd.length;
@@ -195,23 +196,20 @@ export class HullLayout {
         else { const u = (j - (nd - 1)) / (NT - nd); t = t5 + (1 - t5) * (1 - (1 - u) * (1 - u)); }
         if (j === NT - 1) t = 1;
         const x = this.sx[i]! + dx * t, y = this.sy[i]! + dy * t, v = i * NT + j;
-        // the nearest wall point: distance and the unit direction away from it (2D, y down)
-        let best = Infinity, fx = 0, fy = 0, sgi = 0;
+        // the distance to the nearest wall point (2D). Only the distance: the slope (aG) is the round glass's, written for every vertex below (a direction away from the wall was worked
+        // out here and written, then always overwritten there; audit 10 Dec, 2.2). A segment whose nearer end in y is already farther than the best so far cannot win: skipped.
+        let best = Infinity;
         for (let k = 1; k < n; k++) {
-          const ax = wx[k - 1]!, ay = wy[k - 1]!, bx = wx[k]! - ax, by = wy[k]! - ay, l2 = bx * bx + by * by;
+          const ay = wy[k - 1]!, cy = wy[k]!, gap = y < ay && y < cy ? Math.min(ay, cy) - y : y > ay && y > cy ? y - Math.max(ay, cy) : 0;
+          if (gap * gap >= best) continue;
+          const ax = wx[k - 1]!, bx = wx[k]! - ax, by = cy - ay, l2 = bx * bx + by * by;
           const tt = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * bx + (y - ay) * by) / l2)) : 0;
           const px = ax + tt * bx, py = ay + tt * by, d2 = (x - px) * (x - px) + (y - py) * (y - py);
-          if (d2 < best) { best = d2; fx = px; fy = py; sgi = k; }
+          if (d2 < best) best = d2;
         }
-        let d = Math.sqrt(best), gx: number, gy: number;
-        if (d > 1e-6) { gx = (x - fx) / d; gy = (y - fy) / d; }
-        else {   // on the wall: the segment's normal, toward the water (the wet wall's centre)
-          const bx = wx[sgi]! - wx[sgi - 1]!, by = wy[sgi]! - wy[sgi - 1]!, l = Math.hypot(bx, by) || 1;
-          gx = -by / l; gy = bx / l;
-          if (gx * (cx - fx) + gy * (cy - fy) < 0) { gx = -gx; gy = -gy; }
-        }
+        let d = Math.sqrt(best);
         if (j === NT - 1 || i === 0 || i === NS) d = 0;
-        this.setVertex(v, x, y, Math.max(0, y - surfaceY(x)), d, gx, -gy);
+        this.setVertex(v, x, y, Math.max(0, y - surfaceY(x)), d);
         if (d > R) R = d;
         // the back sheet repeats the front's 2D point; the lid takes the surface row (j = 0) at every depth step
         this.copyVertex(v, v + SHEET);
@@ -235,13 +233,14 @@ export class HullLayout {
     for (const nm of ['position', 'aD', 'aW', 'aG', 'aE']) (this.geometry.getAttribute(nm) as BufferAttribute).needsUpdate = true;
     this.geometry.boundingSphere = null;
   }
-  private setVertex(v: number, x2: number, y2: number, d: number, w: number, gx: number, gy: number): void {
+  // (aG is not written here: the round glass's pass at the end of lay writes it for every vertex, front, back and lid)
+  private setVertex(v: number, x2: number, y2: number, d: number, w: number): void {
     this.pos[v * 3] = x3(x2); this.pos[v * 3 + 1] = y3(y2); this.pos[v * 3 + 2] = HULL.MID;
-    this.aD[v] = d; this.aW[v] = w; this.aG[v * 2] = gx; this.aG[v * 2 + 1] = gy;
+    this.aD[v] = d; this.aW[v] = w;
   }
   private copyVertex(from: number, to: number): void {
     this.pos[to * 3] = this.pos[from * 3]!; this.pos[to * 3 + 1] = this.pos[from * 3 + 1]!; this.pos[to * 3 + 2] = HULL.MID;
-    this.aD[to] = this.aD[from]!; this.aW[to] = this.aW[from]!; this.aG[to * 2] = this.aG[from * 2]!; this.aG[to * 2 + 1] = this.aG[from * 2 + 1]!;
+    this.aD[to] = this.aD[from]!; this.aW[to] = this.aW[from]!;
   }
   /** The body's share of its reach at a 2D point (hullSlice over the laid cavity), for the tap. */
   profAt(x: number, y: number): number {

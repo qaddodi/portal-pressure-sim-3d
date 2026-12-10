@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes } from '../scripts/pwa.mjs';
-import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
+import { STORAGE_PREFIX } from '../src/state/settings.ts';
+import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, PERSIST_KEY_OLD, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
 import { cachePrefix } from '../src/ui/shell/build-pill.ts';
 import { hasWebGL2 } from '../src/boot/webgl.ts';
@@ -339,6 +340,12 @@ test('storage.persist() is asked once per device, after the install, and a refus
   assert.equal(await persistOnce({ persist: async () => { throw new Error('no'); } }, null), false, 'a throw, and no place to remember');
   assert.equal(await persistOnce(undefined, flag), false, 'no API');
   assert.equal(await persistOnce(storage, { getItem: () => { throw new Error('blocked'); }, setItem: () => undefined }), true, 'blocked storage still asks, once per visit');
+  // (audit 10 Dec, 7.1: the key lives under the app's prefix, so Clear my data takes it; a device that kept the old name is moved over once and not asked again)
+  assert.ok(PERSIST_KEY.startsWith(STORAGE_PREFIX), PERSIST_KEY);
+  const old = new Map<string, string>([[PERSIST_KEY_OLD, '1']]); let asked2 = 0;
+  const flag2 = { getItem: (k: string) => old.get(k) ?? null, setItem: (k: string, v: string) => { old.set(k, v); }, removeItem: (k: string) => { old.delete(k); } };
+  assert.equal(await persistOnce({ persist: async () => { asked2++; return true; } }, flag2), false); assert.equal(asked2, 0);
+  assert.equal(old.has(PERSIST_KEY_OLD), false); assert.equal(old.get(PERSIST_KEY), '1');
   assert.match(readFileSync('src/pwa/register.ts', 'utf8'), /return sw\.ready; \}\)\.then\(\(r\) => \{ void persistOnce\(/, 'after the worker is ready (the install list is held)');
 });
 

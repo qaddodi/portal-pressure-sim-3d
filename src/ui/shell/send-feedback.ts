@@ -1,6 +1,7 @@
 // Settings > Send feedback (the 2D app's sendFeedback): the draft in the viewer's own mail app, with the details a bug report needs, a link back to this exact view (camera and
 // sliders too) and a short report of what the app's own self-checks found on the screen; then a toast that offers the whole report to copy. Read once, after the Settings sheet has
 // left, never for longer than FEEDBACK_READ_MS so the draft is not held up. The app sends nothing: the person sends the email, so the Privacy page stays true.
+import { copyText } from './copy-text.ts';
 import { feedbackHref, feedbackBase, FEEDBACK_SHEET_MS, FEEDBACK_READ_MS } from './feedback.ts';
 import { FEEDBACK } from './words.ts';
 import { useShell } from './store.ts';
@@ -21,7 +22,7 @@ export async function sendFeedback(email: string): Promise<void> {
   const opened = mailOpened();
   location.href = feedbackHref(email, ctx, fb?.short ?? '');
   const full = fb?.full, sh = useShell.getState(), copy = (text: string, done: string) => {
-    navigator.clipboard?.writeText(text).then(() => useShell.getState().say(done), () => useShell.getState().say(FEEDBACK.copyFailed, 'bad'));
+    void copyText(text).then((ok) => { if (ok) useShell.getState().say(done); else useShell.getState().say(FEEDBACK.copyFailed, 'bad'); });
   };
   // (the page cannot see the mail app; it sees the page lose focus or go to the back when one opens. Losing it is sure; keeping it is not (a mail app can open without taking focus),
   // so then the note claims nothing and only offers the way to send without one: 4 Dec review E-16)

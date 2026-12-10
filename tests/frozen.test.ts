@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { FROZEN, TRAILER, checkFrozen, frozenProblems, raisedPaths, risesOf } from '../scripts/frozen.mjs';
+import { FROZEN, SUM_ONLY, TRAILER, checkFrozen, frozenProblems, raisedPaths, risesOf } from '../scripts/frozen.mjs';
 
 test('a number that rose, a key that is new and a list item that is new are rises; going down, away or reordering are not', () => {
   assert.deepEqual(risesOf({ a: 3, b: 1 }, { a: 3, b: 1 }), []);
@@ -41,8 +41,18 @@ test('the trailer is read from a log: one path per line, and the reason after it
 });
 
 test('the frozen files are the grep allowance, the pop allowance and the two lists the pre-push and the nightly lean on, and every one exists and is valid JSON', () => {
-  assert.deepEqual([...FROZEN].sort(), ['scripts/lint-css-shape.json', 'scripts/lint-instrument-prefix.json', 'scripts/lint-js-baseline.json', 'scripts/lint-raw-space.json', 'tests/budgets.json', 'tests/chosen-paint-allow.json', 'tests/contrast-baseline.json', 'tests/dup-blocks-baseline.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/source-grep-allow.json', 'tests/tap-size-baseline.json', 'tests/type-in-code.json', 'tests/type-ratchet.json', 'tests/unreachable-allow.json']);
+  assert.deepEqual([...FROZEN].sort(), ['scripts/boot-budget.json', 'scripts/lint-allow.json', 'scripts/lint-css-shape.json', 'scripts/lint-instrument-prefix.json', 'scripts/lint-js-baseline.json', 'scripts/lint-long-lines.json', 'scripts/lint-raw-space.json', 'scripts/lint-reduced-motion.json', 'tests/budgets.json', 'tests/chosen-paint-allow.json', 'tests/contrast-baseline.json', 'tests/dup-blocks-baseline.json', 'tests/global-slow.json', 'tests/important-baseline.json', 'tests/may-skip.json', 'tests/pop-allow.json', 'tests/raw-media-baseline.json', 'tests/snap-allow.json', 'tests/source-grep-allow.json', 'tests/tap-size-baseline.json', 'tests/type-in-code.json', 'tests/type-ratchet.json', 'tests/unreachable-allow.json']);
   for (const f of FROZEN) assert.doesNotThrow(() => JSON.parse(readFileSync(f, 'utf8')), f);
+});
+
+test('the long-line allowance is frozen by its total: a move between files passes, a rise in the total does not (audit 10 Dec, 5.2)', () => {
+  const f = 'scripts/lint-long-lines.json';
+  assert.ok(SUM_ONLY.has(f));
+  const was = JSON.stringify({ 'src/a.ts': 4 });
+  const check = (now: object) => frozenProblems([f], () => JSON.stringify(now), () => was);
+  assert.deepEqual(check({ 'src/a.ts': 1, 'src/a-part.ts': 3 }), [], 'a file split in parts');
+  assert.equal(check({ 'src/a.ts': 4, 'src/b.ts': 1 }).length, 1, 'a new long line');
+  assert.equal(frozenProblems(['scripts/lint-allow.json'], () => JSON.stringify({ 'unsafe-cast': 308 }), () => JSON.stringify({ 'unsafe-cast': 307 })).length, 1, 'lint-allow is frozen per rule');
 });
 
 test('on a real repository: a raise is caught against the fork point, a trailer in the commits since lets it through, a drop is fine', () => {
