@@ -57,7 +57,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 5. Preset switch slowness (settleQuick in the ascites fluid sub-steps, cirr-decomp 1.1 s to 8 s): bake at build, cheaper sub-step, or idle prewarm. Partly done (baked patients load).
 6. Main-branch merge of the integration branch: only when he says. Not requested.
 7. Model limits found while building the Doppler fit: a stent with a waist lifts the middle velocity only, so a middle reading below the ends is not reachable; the hepatic artery reads about 270/120 where a real patient reads 79/30 unless the fit sets `habr`.
-8. Small known leftovers: Carvedilol slide 5 close-up (HVPG label crossed by the FHVP leader); Balance slide 6 of the ascites talk still glows the liver; setReveal moves a tube's crossing shadow to layer 0 so it may draw nothing there. None asked for.
+8. Small known leftovers: Carvedilol slide 5 close-up (HVPG label crossed by the FHVP leader); Balance slide 6 of the ascites talk still glows the liver. None asked for.
 
 **Parked on purpose:** GFR, FF, FENa, creatinine, HRS (branch e4fa65b on the engine, dropped 7 Dec); engine audit items on hold per him (37/37 overstated, renin direction, terlipressin urine Na, Banares timing, albumin 1.88); NSBB set-point engine branch. **Rejected, must never return:** Wedge routes, sharp neighbour lobule copies and "Detailed neighbours", dye, Lite figure, card flip/settings side, editor mode, large cel dew beads, drops that bend what is under them.
 
@@ -70,6 +70,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 
 Each push adds one line: date and time (Eastern), hash, who (thread or agent), what was wrong, how it was fixed, how to test, and "pushed, not yet seen". Commit your work first, then add the line with that commit's hash and push both commits together. Keep each line under about 60 words.
 
+- 10 Dec 8:20 AM, d5bfdb1d3 to cc98ab47b, audit-verify thread. Crossing shadows drew on the organs pass (layer 0) and mostly not at all: moved to the vessels pass. Spleen ring lost INK_EDGE; organ art sampled after discard (Apple GPU garbage); offline error page and launch pictures; From readings key words and stale TIPS readings; Baveno VIII copy fixes (pTIPS HVPG >=20, recompensation >6 months, pregnancy note, NSBB response fact); ncph LSM 5.3 re-recorded; tutorial regenerated. To test: vessel crossings show their shadows; Tests > From readings key. Pushed, not yet seen.
 - 10 Dec 6:30 AM, 72ab38ffa, handoff thread. This file created and AGENTS.md points at it (docs-only, no code). Seeded from the 8 Dec handoff, his memories and instructions, and the git log to 624ab7889. To test: nothing to run; read it.
 - 9 Dec 9:46 PM, 624ab7889, SVC thread. Wrong: the skin kept an opening at the mouth of the absent epigastric vein, so from the left you looked through the SVC onto the atrium. Fixed: that vein is a growing arm where two arms stay, wall runs on whole; render at his framing shows no hole. To test: Healthy, Anatomy, zoom on the SVC, orbit left. Pushed, not yet seen.
 - 9 Dec 8:00 PM, ce7a954e6, SVC thread. Wrong: round hole at the epigastric vein's stub (pixels with no weight dropped whole). Fixed: shader shares such pixels among kept arms. Missed on his device; the real cause is the entry above. Pushed, not yet seen.
