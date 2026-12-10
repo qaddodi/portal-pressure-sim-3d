@@ -74,7 +74,7 @@ test('What to graph renders: three ticked group rows with their names, Diuretics
     assert.deepEqual(groups.find((g) => g.id === 'disease')!.names, ['Cirrhosis', 'Portal vein thrombus', 'Albumin', 'Varix ruptured (manual)', 'Left gastric (coronary) vein narrowed']);
     store.useBig.getState().set({ hidden: new Set() });
     let html = renderToString(createElement(Chooser, { data }));
-    assert.equal(html.split('class="bt-mrow"').length - 1, 3, 'three group rows');
+    assert.equal(html.split('class="bt-row bt-mrow"').length - 1, 3, 'three group rows');
     assert.match(html, /On the chart/);
     assert.match(html, /aria-pressed="true"[^>]*aria-label="Medicines: hide on the chart"/, 'Diuretics is drawn and its row says so');
     assert.match(html, /Paracentesis, Band \(EVL\), TIPS, TIPS with coils/);
