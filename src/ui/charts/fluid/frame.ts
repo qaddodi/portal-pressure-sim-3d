@@ -21,6 +21,9 @@ export interface FluidOpts {
   forces?: boolean;
   /** the line that the rates are the model's own (a slide whose patient is on diuretics, or that asks for it) */
   caveat?: boolean;
+  /** the numbers run live (the Tests card's Fluid balance view): the figures are drawn tabular, one width each (measure.ts measures every digit so),
+   *  written in place with no roll, so nothing reflows as they change */
+  live?: boolean;
 }
 
 /** The day card's row type, px, for a card W px wide: the chart's own small size, or a thirtieth of the card's width where that is larger (a Mac's wide card), never under 13.
@@ -58,8 +61,15 @@ const RETURN_WORDS = ['All returned by lymphatics', 'Lymphatics returning at cap
 const mostLines = (all: readonly string[], w: number, size: number, wt: number, max: number, now: number, meas: (t: string, sz: number, wt?: number) => number = measure) =>
   Math.max(now, ...all.map((t) => wrapWords(t, w, size, wt, meas, max).length));
 
-/** The fluid balance card for a width: f the balance, forces the sinusoid wall's pressures (null: none yet). Pure. */
+/** The fluid balance card for a width: f the balance, forces the sinusoid wall's pressures (null: none yet). Pure.
+ *  `live`: the words that carry a digit are tabular (tab), so the text layer writes a changed number where it stands instead of rolling it. */
 export function fluidFrame(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: FluidOpts = {}): Frame {
+  const fr = fluidBuild(f, forces, c, o);
+  if (o.live) for (const sh of fr.shapes) if (sh.k === 'text' && sh.font !== 'math' && /\d/.test(sh.s)) sh.tab = true;
+  return fr;
+}
+
+function fluidBuild(f: Fluid | null, forces: Forces | null, c: ChartCtx, o: FluidOpts): Frame {
   const W = Math.max(220, c.w), pal = c.pal;
   const lk = (key: string, st: Record<string, unknown> = {}) => look(c, { ...H, fs12: c.type.sm }, key, st);
   const em = lk('fluid.in').size!;

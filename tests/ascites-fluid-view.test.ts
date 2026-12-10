@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { fluidOf } from '../src/ui/charts/fluid/model.ts';
 import { ForcesAverage, settledKey } from '../src/ui/charts/fluid/data.ts';
 import { fluidFrame } from '../src/ui/charts/fluid/frame.ts';
+import { tessellate } from '../src/ui/charts/geometry.ts';
+import type { TextShape } from '../src/ui/charts/scene.ts';
 import type { Forces } from '../src/ui/charts/fluid/model.ts';
 import { abFluidH, AB_FLUID, SEG_H } from '../src/ui/tests/pane-need.ts';
 import { COL_SHARE } from '../src/ui/layout/column.ts';
@@ -32,7 +34,7 @@ test('the head stands first in the pane and the Fluid balance view over the Abdo
   assert.match(model, /views: \[\['belly', 'Abdomen'\], \['fluid', 'Fluid balance'\]\]/, 'the two names he picked');
   assert.ok(pane.indexOf('data-part="head"') < pane.indexOf('data-part="screen"'), 'the head is above the screen');
   assert.ok(pane.includes('<FluidLive on={tab === \'fluid\'} />'), 'the live day card, looking only while its view is on');
-  assert.match(src('src/ui/tests/abdomen/FluidLive.tsx'), /<FluidCard inputs=\{inputs\} params=\{paramsNow\(\)\} window forces \/>/, 'the day card with its forces');
+  assert.match(src('src/ui/tests/abdomen/FluidLive.tsx'), /<FluidCard inputs=\{inputs\} params=\{paramsNow\(\)\} window forces live \/>/, 'the day card with its forces');
   assert.match(pane, /className="inst-seg"/, 'the one switch look every instrument pane uses');
   assert.match(css, /\.ab-fv \{[^}]*position: absolute;/, 'the view stands over the Abdomen view\'s parts, so the pane never resizes');
   assert.match(css, /\.ab\[data-view="fluid"\] > :not\(\.ab-head\):not\(\.ab-fv\) \{[^}]*opacity: 0;/, 'the Abdomen view\'s parts fade out');
@@ -40,27 +42,44 @@ test('the head stands first in the pane and the Fluid balance view over the Abdo
   assert.ok(SEG_H >= 44, 'the head is a tap-sized switch');
 });
 
-test('a live card is built again only when a number it prints changes: a patient breathing at 60 frames a second is a handful of builds a minute, not one per frame, and an idle one costs none', () => {
-  // (10 Dec 2026, his ?perf readout: the card was built on every engine frame, the words 5 to 10 ms of each, the glide restarted each time, so the numbers flickered, and the clock never went idle)
+test('the live card follows every engine frame at no cost a frame: built only on the frame a printed number changes, its figures tabular and written in place', () => {
+  // (10 Dec 2026, his ?perf readout and his "why can't it update like in real time": the card was built on every engine frame with its numbers rolling, the words 5 to 10 ms of each, the glide
+  //  restarted each time, so the numbers flickered, and the clock never went idle. Now it reads the model every frame and builds only when a digit it prints changes.)
   const live = src('src/ui/tests/abdomen/FluidLive.tsx');
-  assert.doesNotMatch(live, /useEngine/, 'it does not wake on every engine frame');
-  assert.match(live, /clock\.every\(tick, LIVE_LOOK_MS/, 'it looks at the model on a timer');
-  assert.match(live, /if \(!on\) return;/, 'and not at all while the view is out of sight');
+  assert.match(live, /useEngine\(\(s\) => \(on \? s\.frames : 0\)\)/, 'it follows the engine frames, while its view is on and never out of sight');
+  assert.match(live, /if \(!on\) return;/, 'and does nothing out of sight');
+  assert.match(live, /window forces live \/>/, 'the card is told its numbers run live');
+  assert.match(src('src/ui/charts/fluid/FluidCard.tsx'), /glide=\{!running\}/, 'no blend restarts between builds');
   const avg = new ForcesAverage(), p = { albumin: 3, cirrhosis: 1 };
   let raw = 0, built = 0, last = '', lastBuilt = '';
-  for (let s = 0; s < 120; s++) {   // two minutes, the model sending a frame at 60 a second, the card looking at it once a second
-    for (let fr = 0; fr < 60; fr++) {
-      const t = s + fr / 60, swing = 0.2 * Math.sin(2 * Math.PI * t / 4);   // a breath: a fifth of a mmHg every four seconds
-      const k = settledKey(f, { ...F, pc: F.pc + swing, pi: F.pi + swing / 2 }, p);
-      raw += k === last ? 0 : 1; last = k;
-    }
-    const t = s, swing = 0.2 * Math.sin(2 * Math.PI * t / 4);
-    const e = avg.next({ ...F, pc: F.pc + swing, pi: F.pi + swing / 2 }, s * 1000), k = settledKey(f, e, p);
+  for (let fr = 0; fr < 7200; fr++) {   // two minutes of the model's frames at 60 a second, a breath of a fifth of a mmHg every four seconds
+    const t = fr / 60, swing = 0.2 * Math.sin(2 * Math.PI * t / 4), r = { ...F, pc: F.pc + swing, pi: F.pi + swing / 2 };
+    const k0 = settledKey(f, r, p); raw += k0 === last ? 0 : 1; last = k0;
+    const k = settledKey(f, avg.next(r, fr * 1000 / 60), p);
     if (k !== lastBuilt) built++;
     lastBuilt = k;
   }
-  assert.ok(raw > 200, `the raw numbers change on most of the 7,200 frames (${raw})`);
-  assert.ok(built <= 24, `the settled card is built ${built} times in two minutes`);
+  assert.ok(raw > 200, `the raw numbers change on most frames (${raw})`);
+  assert.ok(built <= 60, `the card is built ${built} times in 7,200 frames`);
   assert.equal(settledKey(f, F, p), settledKey(f, { ...F, pc: F.pc + 0.02 }, p), 'a change under what the card prints is not a change');
   assert.notEqual(settledKey(f, F, p), settledKey(f, { ...F, pc: F.pc + 0.2 }, p), 'a printed digit is');
+  // a build and its drawing's meshes cost well under a millisecond (the browser's cost was the words' rolls, not this)
+  const c = ctxOf('dark', 326, 'desktop'), n = 300;
+  for (let i = 0; i < 30; i++) tessellate(fluidFrame(f, F, c, { window: true, forces: true, live: true }));
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) tessellate(fluidFrame(f, { ...F, pc: F.pc + i * 0.01 }, c, { window: true, forces: true, live: true }));
+  const ms = (performance.now() - t0) / n;
+  assert.ok(ms < 1, `a live build and its mesh: ${ms.toFixed(3)} ms`);
+});
+
+test('live figures are tabular, so a number that changes leaves the words round it where they stand; a slide\'s card is as it was', () => {
+  const at = (o: { live?: boolean }, pc: number) => fluidFrame(f, { ...F, pc, pi: 5 }, ctxOf('dark', 326, 'desktop'), { window: true, forces: true, ...o });
+  const words = (fr: ReturnType<typeof fluidFrame>) => fr.shapes.filter((s): s is TextShape => s.k === 'text');
+  const net = (fr: ReturnType<typeof fluidFrame>) => words(fr).find((s) => s.s === 'Net filtration')!.x;
+  // net 1.1 (pc 12.2) against 8.8 (pc 19.9): every digit is one width (measure.ts), so a changing figure moves nothing
+  assert.equal(net(at({ live: true }, 12.2)), net(at({ live: true }, 19.9)), 'a live card does not move its words as the digits change');
+  const lw = words(at({ live: true }, 12.2)), sw = words(at({}, 12.2));
+  assert.ok(lw.filter((s) => /\d/.test(s.s) && s.font !== 'math').every((s) => s.tab), 'every live figure is tabular');
+  assert.ok(sw.every((s) => !s.tab), 'a slide\'s card has none');
+  assert.equal(lw.length, sw.length, 'the same words');
 });

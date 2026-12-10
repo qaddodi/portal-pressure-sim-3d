@@ -21,20 +21,24 @@ export interface FluidCardProps {
   compare?: { params?: FluidParams }[] | null;
   /** the numbers already settled (FluidLive): drawn as they are, not eased again */
   inputs?: { f: Fluid | null; forces: Forces | null } | null;
+  /** the numbers run live (FluidLive): tabular figures written in place, no blend between builds */
+  live?: boolean;
 }
 
 /** The fluid balance on a slide's data card (tool kind 'fluid'): the flow picture, or with `window` the day card; `forces` adds the forces across the sinusoid wall. */
-export function FluidCard({ fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null, inputs = null }: FluidCardProps) {
+export function FluidCard({
+  fp = null, frame = null, params = null, window: win = false, forces: wantForces = false, caveat = false, compare = null, inputs = null, live: running = false,
+}: FluidCardProps) {
   const avg = useRef(new ForcesAverage());
   const live = useMemo(() => (inputs ? { ...inputs, pinned: true } : fluidInputs(fp, frame, params)), [fp, frame, params, inputs]);
   // a live push is eased; a pinned one is the slide's own
   const F: Forces | null = live.forces && !live.pinned ? avg.current.next(live.forces, typeof performance !== 'undefined' ? clock.now() : 0) : live.forces;
-  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare) };
+  const o = { window: win, forces: wantForces, caveat: wantsCaveat({ caveat }, params, compare), live: running };
   const nums = live.f ? [live.f.hep, live.f.spl, live.f.cap, live.f.back, live.f.net, F?.out, F?.pull, F?.pc, F?.pi, F?.sigma, F?.sin, F?.cv] : [];
   const key = nums.map((v) => (v == null ? '' : (+v).toFixed(3))).join(',');
   return (
     <div className="pz-fluid" data-kind="fluid">
-      <Chart tag="chart:fluid" deps={[key, win, wantForces, o.caveat]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
+      <Chart tag="chart:fluid" glide={!running} deps={[key, win, wantForces, o.caveat, running]} label={fluidLabel(live.f, o)} build={(c) => fluidFrame(live.f, F, c, o)} />
     </div>
   );
 }
