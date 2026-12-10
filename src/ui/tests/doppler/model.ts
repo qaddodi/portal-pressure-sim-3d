@@ -59,7 +59,8 @@ interface Template { t0: number; L: number; pts: number[][]; mean: number; pm: n
 
 /** The hepatic artery's usual resistive index (Doppler of a native or transplanted liver; 0.55 to 0.80). */
 export const HA_RI = [0.55, 0.8] as const;
-export interface Tile { k: string; label: string; v: string; unit: string; show: boolean; out?: boolean; here?: boolean; seg?: string; title?: string }
+/** `dev`: which way a reading out of its usual range departs, said as a word beside the number (owner's pick 1A, 10 Dec: a rating is told in words and ink, never a status hue). */
+export interface Tile { k: string; label: string; v: string; unit: string; show: boolean; out?: boolean; dev?: 'low' | 'high'; here?: boolean; seg?: string; title?: string }
 export interface Gauge { p0: number; p1: number; pm: number; pz: number; n0: number; n1: number; open: boolean; out: boolean; model: boolean; title: string }
 export interface Report {
   acquiring: boolean; text: string;
@@ -566,6 +567,7 @@ export class DopplerModel {
       const ri = arteryRI(r), tr = T('RI');
       tr.v = it.dir === 'No flow' || !(ri > 0) ? '—' : fmt(ri, 2);
       tr.out = tr.v !== '—' && (ri < HA_RI[0] || ri > HA_RI[1]);
+      tr.dev = tr.out ? (ri < HA_RI[0] ? 'low' : 'high') : undefined;
       tr.title = `Resistive index = (peak systolic − end-diastolic velocity) / peak systolic. Usual ${HA_RI[0].toFixed(2)} to ${HA_RI[1].toFixed(2)} in the hepatic artery. Lower: the artery is dilated (the arterial buffer after a fall in portal flow, or an arteriovenous shunt); higher: a stiff graft, a narrowed or obstructed artery.`;
     }
     if (this.probe === 'PV_TRUNK' && f?.D) {
@@ -580,6 +582,7 @@ export class DopplerModel {
         const t = T(name);
         t.v = num(v); t.unit = 'cm/s'; t.here = seg === at; t.seg = seg;
         t.out = sn === p.normal && (v < sn[0] || (v > sn[1] && kinds[i] !== 'reduction'));
+        t.dev = t.out ? (v < sn[0] ? 'low' : 'high') : undefined;
       }
     }
     // the usual range as the Speed tile's own small scale
@@ -596,6 +599,7 @@ export class DopplerModel {
       gauge = { p0: pos(n0), p1: pos(n1), pm: pos(mean), pz: pos(0), n0, n1, open: openEnd, out, model,
         title: model ? `Model band ${n0}–${n1} cm/s (provisional: scaled from the reported ${factText('tips.stent.range')} range)` : openEnd ? `Usual ≥${n0} cm/s` : `Usual ${n0}–${n1} cm/s` };
       T('Speed').out = out;
+      T('Speed').dev = out ? (mean < n0 ? 'low' : 'high') : undefined;
       T('Speed').title = gauge.title;
     }
     const none = it.dir === 'No flow';

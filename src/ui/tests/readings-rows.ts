@@ -7,11 +7,12 @@ import type { readingsOf } from './endo/readings.ts';
 export type ReadingRows = readonly (readonly [string, string])[];
 const keep = (rows: [string, string | undefined | null][]): [string, string][] => rows.filter((r): r is [string, string] => !!r[1] && r[1] !== '—').map(([n, v]) => [n, v]);
 
+const speedDev = (rep: Report): string => { const t = rep.tiles.find((x) => x.k === 'Speed'); return t?.out && t.dev ? `, ${t.dev}` : ''; };
 /** Doppler: the direction, the speed, the pattern and every tile the pane shows (stent gates, indices, the usual speed). */
 export function dopplerRows(rep: Report | null, usual = ''): ReadingRows {
   if (!rep) return [];
-  const rows: [string, string | undefined][] = [['Flow', rep.dir], ['Speed', rep.acquiring ? '' : `${rep.vel} cm/s`], ['Pattern', rep.pattern]];
-  for (const t of rep.tiles) if (t.show && t.k !== 'Speed') rows.push([t.label, t.v === '—' ? '' : `${t.v}${t.unit ? ` ${t.unit}` : ''}`]);
+  const rows: [string, string | undefined][] = [['Flow', rep.dir], ['Speed', rep.acquiring ? '' : `${rep.vel} cm/s${speedDev(rep)}`], ['Pattern', rep.pattern]];
+  for (const t of rep.tiles) if (t.show && t.k !== 'Speed') rows.push([t.label, t.v === '—' ? '' : `${t.v}${t.unit ? ` ${t.unit}` : ''}${t.out && t.dev ? `, ${t.dev}` : ''}`]);
   if (usual) rows.push(['Usual speed', `${usual} cm/s`]);
   return keep(rows);
 }

@@ -13,7 +13,7 @@ import { onZoomK } from '../../cards/zoom-k.ts';
 import type { ChartPainter } from '../../charts/painter.ts';
 import { feed } from '../feed.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
-import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report } from './model.ts';
+import { DopplerModel, WINDOWS, dopplerChartName, usualSpeed, type DopMode, type Gauge, type Report, type Tile } from './model.ts';
 import { PAD_L, PAD_R } from './copied/doppler-tables.copied.js';
 import { DOPPLER_MODES } from './copied/doppler-colours.copied.js';
 import { setDopplerProbe, useDopplerProbe, type Gate } from './probe-state.ts';
@@ -28,6 +28,12 @@ import { fadeAttrs } from '../../fade.tsx';
 import { useView } from '../views.ts';
 
 const same = (a: Report | null, b: Report) => !!a && JSON.stringify(a) === JSON.stringify(b);
+
+/** The rows judged against a usual range (they keep a slot for the word, so the number never moves when it comes or goes). */
+const judged = (t: Tile): boolean => t.k === 'Speed' || t.k === 'RI' || !!t.seg;
+/** The word beside an out-of-range number; the last one is kept while it fades. */
+const lastDev = new Map<string, string>();
+const devWord = (t: Tile): string => { if (t.dev) lastDev.set(t.k, t.dev); return lastDev.get(t.k) ?? 'low'; };
 
 export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose beats the trace reshapes with (shape-bank.ts) */ bank?: BankSpec | null; /** a slide's own options (2D tool: mode, calipers, pair, scale, baseline, waves); the next slide returns to the defaults unless it names them */ options?: Record<string, unknown>; /** a slide's data card: the slide's own steady reading (slide/pin.ts), the stent's three places named but not picked (2D createDoppler pickGate: false) */ slide?: boolean }) {
   const model = useRef<DopplerModel | null>(null);
@@ -207,13 +213,13 @@ export function DopplerPane(p: PaneProps & { /** a slide's what-if slider, whose
           </div>
           <dl className="dop-stats">
             {(rep?.tiles ?? []).map((t) => (
-              <div key={t.k} className={[t.k === 'Speed' ? 'dop-speed' : '', t.here ? 'on' : ''].filter(Boolean).join(' ') || undefined} {...fadeAttrs(t.show)} data-out={t.k === 'Speed' || t.k === 'RI' || t.seg ? String(!!t.out) : undefined} title={t.title}>
+              <div key={t.k} className={[t.k === 'Speed' ? 'dop-speed' : '', t.here ? 'on' : ''].filter(Boolean).join(' ') || undefined} {...fadeAttrs(t.show)} data-out={judged(t) ? String(!!t.out) : undefined} title={t.title}>
                 <dt className="dop-k" aria-label={t.k === 'CI' ? 'Congestion index' : t.k === 'RI' ? 'Resistive index' : undefined}>
                   {t.seg && !p.slide
                     ? <button type="button" className="dop-seg" aria-pressed={!!t.here} title={`Sample the stent at its ${t.label.toLowerCase()} end`} aria-label={`${t.label}, ${t.v} centimeters per second${t.here ? ', sampling here' : ''}. Activate to sample here.`} onClick={() => setGate(t.seg as Gate)}>{t.label}</button>
                     : t.label}
                 </dt>
-                <dd className="dop-v tnum">{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}</dd>
+                <dd className="dop-v tnum">{t.v}{t.unit && t.v !== '—' ? <small>{t.unit}</small> : null}{judged(t) ? <i className="dop-dev" aria-hidden={!t.out}>{devWord(t)}</i> : null}</dd>
                 {t.k === 'Speed' && p.slide && gaugeEl}
               </div>
             ))}

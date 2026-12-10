@@ -91,7 +91,11 @@
 .dop-k { transition: color var(--d-small) var(--ease), font-weight var(--d-small) var(--ease); }
 .dop-v { transition: color var(--d-small) var(--ease); }
 .dop-stats small { margin-left: .25em; font-size: var(--dop-cap); font-weight: 500; letter-spacing: 0; color: var(--text-3); }
-[data-out="true"] > .dop-v { color: var(--caution-ink); }
+/* a reading out of its usual range: the number stays in ink and a quiet word beside it says which way ("low", "high"; owner's pick 1A, 10 Dec: a rating is
+   words and ink, never a status hue). The word has its own slot on every judged row, so the number never moves as it fades in or out. */
+.dop-dev { display: inline-block; min-width: 2.3em; margin-left: .4em; text-align: left; font-style: normal; font-size: var(--dop-cap); font-weight: 500; color: var(--text-2);
+  opacity: 0; transition: opacity var(--d-small) var(--ease); }
+[data-out="true"] .dop-dev { opacity: 1; }
 /* the usual speed is the quiet row: words, not a figure */
 .dop-usual > dd { font-size: var(--dop-label); font-weight: 500; color: var(--text-3); }
 /* a stent's three places take the same rows; the one sampled is told by weight */

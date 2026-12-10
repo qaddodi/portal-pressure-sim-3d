@@ -237,3 +237,19 @@ test('the Doppler\'s CSS is its one sheet, which names no host (review R4), and 
   for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="timer"']) assert.ok(pane.includes(w), `the pane has 2D's ${w}`);
   assert.match(pane, /<Seg className="dop-modes"/, 'the display is the one raised control (surface/Seg.tsx, review R6)');
 });
+
+test('a reading out of its usual range says which way in a word, never in a status hue (owner\'s pick 1A, 10 Dec): a slow portal vein is "low"', async () => {
+  const rec = new SampleFeed();
+  useDopplerProbe.setState({ probe: 'PV_TRUNK', gate: null });
+  record(rec, 'PV_TRUNK', 0, 8, 4, 1);
+  const m = new DopplerModel();
+  m.ingest(frame(), rec);
+  const r = m.report(), sp = r.tiles.find((t) => t.k === 'Speed')!;
+  assert.equal(sp.out, true); assert.equal(sp.dev, 'low');
+  const { dopplerRows } = await import('../src/ui/tests/readings-rows.ts');
+  assert.ok(dopplerRows(r).some(([n, v]) => n === 'Speed' && /, low$/.test(v)), 'the screen reader hears it too');
+  const css = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8');
+  assert.ok(!/data-out="true"[^{]*\{[^}]*color:\s*var\(--caution/.test(css), 'no amber on the number');
+  const pane = readFileSync(new URL('../src/ui/tests/doppler/DopplerPane.tsx', import.meta.url), 'utf8');
+  assert.ok(pane.includes('className="dop-dev"'), 'the word has its slot');
+});
