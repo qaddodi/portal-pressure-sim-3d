@@ -20,6 +20,20 @@ import { PostDof } from './post-dof.ts';
 import { LinearFilter, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
 export type AaMode = 'msaa' | 'fxaa' | 'off';
+
+/**
+ * Draws `draw` into a multisampled target WITHOUT the resolve three makes at the end of every `render` into one (WebGLRenderer.render: updateMultisampleRenderTarget). The figure is
+ * drawn in two passes (and a glow lay) into the same target, and each was resolved: a full blit of the 4x samples, and on a tile-based GPU (the iPhone's) the samples stored out of tile
+ * memory and read back for the next pass. Only the LAST draw before the picture is read (the post pass, the depth of field) needs it; the samples stay in the target between draws, so the
+ * picture resolved at the end is the same picture. The target must already be set up (`setRenderTarget` has bound it once): three reads `samples` when it builds a target and when it
+ * resolves, and nowhere in between.
+ */
+export function drawUnresolved(rt: WebGLRenderTarget | null, draw: () => void): void {
+  const n = rt?.samples ?? 0;
+  if (!rt || n <= 0) { draw(); return; }
+  rt.samples = 0;
+  try { draw(); } finally { rt.samples = n; }
+}
 /** The samples the figure's target asks for. A device that offers fewer than 2 gets none (and FXAA); one that offers fewer than this gets what it offers. */
 export const MSAA_SAMPLES = 4;
 /** The anti-aliasing the page asks for: `?aa=fxaa` or `?aa=off`; anything else is the default, MSAA. */

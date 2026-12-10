@@ -11,7 +11,7 @@ import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';
 import { skinRankOf } from './skin-rank.ts';
-import { BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, Group, MaxEquation, Mesh, OneFactor, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, FrontSide, Group, MaxEquation, Mesh, OneFactor, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Object3D } from 'three';
 import { ORGAN_VEIL_U } from '../../organ-veil/uniforms.ts';
 import { markBlends, setBlendState } from '../../materials/warm.ts';
 import { GLOW_LAYER } from '../../glow.ts';
@@ -68,6 +68,9 @@ function skinDefines(c: number): Record<string, number> {
 }
 
 /** The defines the page's `?joins=` diagnostics set on a skin program (skinDefines): the inspector switches exactly these. */
+/** The skin's faces drawn: the front only. Its fragment stage throws every back face away (`if (!gl_FrontFacing) discard`) before it writes anything, so drawing them only ran the
+ *  shader to discard them, and a program that can discard loses the GPU's early depth test for the whole draw. With SKIN_DEBUG the back faces are painted red, so they are drawn. */
+const SKIN_SIDE = skinDebugOn() ? DoubleSide : FrontSide;
 export const SKIN_DIAGNOSTICS = ['SKIN_DEBUG', 'SKIN_NOMARKS', 'SKIN_NOINK', 'SKIN_NOHEADS'] as const;
 /** The inspector's switch for the build-time diagnostics (`?joins=debug`, `nomarks`, `noink`, `noheads`): every skin program under `root` has its defines set from the page's live answer and is compiled again (a second or so on a phone). A skin built later takes them from `skinDefines` itself. Returns how many programs changed. */
 export function reapplySkinDefines(root: Object3D): number {
@@ -160,7 +163,7 @@ export class SkinObject implements SkinDraw {
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {
       const material = markVesselStencil(markBlends(new ShaderMaterial({
         name: 'skin',
-        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: DoubleSide, transparent: false, depthWrite: true, defines: skinDefines(c),
+        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: false, depthWrite: true, defines: skinDefines(c),
         uniforms,
       })));
       const mesh = new Mesh(g, material);
@@ -173,7 +176,7 @@ export class SkinObject implements SkinDraw {
       mesh.visible = c === 0;   // (until the arms say which copies they have: a plain junction's arms are (1, 0, 0), so only the front copy ever shows)
       return mesh;
     });
-    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: DoubleSide, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
+    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });   // (the glow's mask, painted by max with the tubes': glow-fx.ts)
     this.glow = new Mesh(g, glowMat);
     if (circuit) this.glow.frustumCulled = false; else donor.bounds.add(this.glow, reach);

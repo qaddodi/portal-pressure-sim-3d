@@ -1,10 +1,10 @@
 import { FAINT_ONLY_LAYER, ORDER, VESSEL_LAYER, sinks } from '../compositor.ts';
 import { CIRC_ARTERY, CIRC_BED, MIN_PX } from '../circuit/width.ts';
-import { vdbgDefines, vdbgUniforms } from './debug-view.ts';
+import { INSPECT, vdbgDefines, vdbgUniforms } from './debug-view.ts';
 import { HI_NONE } from '../materials/shaders.ts';
 import { markBlends, setBlendState } from '../materials/warm.ts';
 import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
-import { BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture, DoubleSide, FloatType, LinearSRGBColorSpace, MaxEquation, Mesh, Sphere, NearestFilter, OneFactor, RGBAFormat, ShaderMaterial, Vector2, Vector3, Vector4, type Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture, DoubleSide, FloatType, FrontSide, LinearSRGBColorSpace, MaxEquation, Mesh, Sphere, NearestFilter, OneFactor, RGBAFormat, ShaderMaterial, Vector2, Vector3, Vector4, type Texture } from 'three';
 import { CelObject, type CelOptions, type CelShared, rawColor } from '../materials/cel.ts';
 import { PALETTES, type Palette } from '../palette.ts';
 import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
@@ -119,7 +119,8 @@ export class VesselObject extends CelObject {
       vertexShader: VESSEL_VS,
       fragmentShader: VESSEL_FS,
       precision: 'highp',   // the ink's lateral distance is a device-pixel difference of two large clip-space numbers: never mediump (a phone's default for a missing statement)
-      side: DoubleSide,
+      // (the front faces only: VESSEL_FS drops every back face, DROP(8), before it writes anything; the inspector's "why dropped" paints them, so it draws both)
+      side: INSPECT ? DoubleSide : FrontSide,
       uniforms: {
         ...u,
         inkColor: { value: new Color() }, shadeK: { value: 0.62 }, dotted: { value: 0 }, inkOn: { value: 1 },

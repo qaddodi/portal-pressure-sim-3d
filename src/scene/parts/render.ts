@@ -9,6 +9,7 @@ import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/conf
 import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
+import { drawUnresolved } from '../post-aa.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { DIVE_IN, _bA, _bB, _bE0, _bE1, _bEnds } from './shared.ts';
@@ -85,15 +86,19 @@ export const renderPart = scenePart<CelScene>()({
     }
     cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
-    gl.render(this.scene, cam);
+    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved)
+    drawUnresolved(into, () => gl.render(this.scene, cam));
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gl.autoClear = false;
     if (!dof) { gl.clearDepth(); gl.clearStencil(); }   // (the stencil goes with the depth; every bit has one owner whichever way, scene/compositor.ts)
     cam.layers.set(PASSES.vessels.layer);
-    gl.render(this.scene, cam);
+    // (nor pass 2 when the glow lays over it next: the lay reads its own textures, never this target's)
+    const glowNext = this.highlight.glowing;
+    if (glowNext) drawUnresolved(into, () => gl.render(this.scene, cam));
+    else gl.render(this.scene, cam);
     lap('render: pass 2, vessel layer');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); }
-    if (this.highlight.glowing) this.glowFx.run(gl, into, cam, this.scene, dpr);   // (the picked vessel's glow: its mask, blurred, over the figure outside it)
+    if (glowNext) this.glowFx.run(gl, into, cam, this.scene, dpr);   // (the picked vessel's glow: its mask, blurred, over the figure outside it)
     if (into) { if (dof || band) this.post.dof.run(gl, into); gl.setRenderTarget(null); this.post.resolve(gl); }
     lap('render: glow, blur, resolve');
     gl.autoClear = ac;

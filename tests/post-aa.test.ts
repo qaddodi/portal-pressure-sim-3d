@@ -124,3 +124,16 @@ test('the canvas keeps its depth and stencil whenever a frame can be drawn strai
   const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
   assert.match(stage, /depth: buffers\.depth, stencil: buffers\.stencil/, 'Stage.tsx makes the canvas with canvasBuffers, never with a bare `!post`');
 });
+
+test('a draw that is not the last into the figure\'s target makes no resolve, and the target keeps its samples (speed, 10 Dec)', async () => {
+  const { drawUnresolved } = await import('../src/scene/post-aa.ts');
+  const { WebGLRenderTarget } = await import('three');
+  const rt = new WebGLRenderTarget(4, 4, { samples: 4 });
+  let during = -1;
+  drawUnresolved(rt, () => { during = rt.samples; });
+  assert.equal(during, 0, 'three sees no samples at the end of the draw, so it does not resolve');
+  assert.equal(rt.samples, 4, 'and the target has them again after');
+  assert.throws(() => drawUnresolved(rt, () => { throw new Error('x'); }));
+  assert.equal(rt.samples, 4, 'even when the draw throws');
+  let ran = false; drawUnresolved(null, () => { ran = true; }); assert.ok(ran, 'no target: the draw runs as it is');
+});
