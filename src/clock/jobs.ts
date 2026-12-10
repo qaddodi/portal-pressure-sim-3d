@@ -15,8 +15,11 @@ export const JOBS = {
   'solver-warm': { what: 'the label solver\'s first solve, ahead of the first label (scene/labels/LabelLayer.tsx)', notInNode: null },
   'liver-shape': { what: 'a scarred liver\'s shape and its bake (scene/organs/layer.ts)', notInNode: null },
   'liver-prebake': { what: 'the liver\'s bake ahead of the first scarred patient (scene/organs/layer.ts)', notInNode: null },
-  'circuit-skins': { what: 'the Circuit\'s junction skins asked of their worker (scene/parts/skins.ts)', notInNode: null },
-  'circuit-skins-build': { what: 'the Circuit\'s junction skins built from the worker\'s arrays (scene/parts/skins.ts)', notInNode: null },
+  'circuit-skins': {
+    what: 'the Circuit\'s baked skins fetched after the first picture (scene/parts/skins.ts)',
+    notInNode: 'under node the baked file is read from disk with the scene, so the job is never made',
+  },
+  'circuit-skins-build': { what: 'the Circuit\'s skins laid in a step at a time once the file is in (scene/parts/skins.ts)', notInNode: 'made by circuit-skins, which node never needs' },
   micro: { what: 'the Lobule and Sinusoid, built a step at a time (scene/parts/micro.ts)', notInNode: null },
   'prime-programs': { what: 'each program\'s first-use reads, ahead of its first draw (scene/Stage.tsx)', notInNode: 'needs the chip: it reads programs back from a live context' },
   prepare: { what: 'the lazy caches made ahead: catheters, organ masks, the tamponade line, Doppler warm-up (scene/prepare.ts)', notInNode: null },
