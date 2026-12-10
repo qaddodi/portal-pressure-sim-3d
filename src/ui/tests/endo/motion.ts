@@ -97,10 +97,15 @@ export class FieldMotion {
 /** The balloon, the bleed's jet and its pool ease in and out (instruments.js draw(): glide on the display clock; Reduce Motion lands at once). */
 export class OverlayMotion {
   bal = 0; shut = 0; jet = 0; pool = 0;
+  /** Seconds the bleed has flowed on the display clock: the jet, its drops, the rivulet and the pool's sway and ripples are drawn at this time. The model's own time (frame.t) is not used:
+   *  the worker posts a frame only when a reading moves (10 a second at most, once a second at rest) and none while the model is paused or a slide holds its moment, so a picture drawn at
+   *  frame.t stood still between posts and froze on a held slide (10 Dec 2026). The figure's own jet flows the same way (scene/disease/bleed.ts `time`). */
+  seconds = 0;
   private last = 0;
   private bleedTotal = 0;
-  /** `balloon`: the esophageal balloon is up; `shut`: the gastric balloon presses the tear shut; `bleedNow`: the model bleeds from the varices; `total`: mL lost so far. True while anything moves. */
-  step(wall: number, o: { balloon: boolean; shut: boolean; bleedNow: boolean; total: number; still: boolean }): boolean {
+  /** `balloon`: the esophageal balloon is up; `shut`: the gastric balloon presses the tear shut; `bleedNow`: the model bleeds from the varices; `total`: mL lost so far;
+   *  `dt`: the ms of motion this frame counts (the clock's `motionDt`), which the bleed's `seconds` run on while it shows. True while anything moves. */
+  step(wall: number, o: { balloon: boolean; shut: boolean; bleedNow: boolean; total: number; still: boolean; dt?: number }): boolean {
     const du = this.last ? Math.min(100, wall - this.last) : 0; this.last = wall;
     if (o.bleedNow) this.bleedTotal = o.total;
     const bleeding = o.bleedNow && !(o.shut && this.shut >= 1);
@@ -110,7 +115,8 @@ export class OverlayMotion {
       this.bal = glide(this.bal, +o.balloon, du); this.shut = glide(this.shut, +o.shut, du); this.jet = glide(this.jet, +bleeding, du);
       this.pool = this.pool ? glide(this.pool, poolT, du, 600) : poolT;
     }
-    if (this.jet <= 0 && !bleeding) { this.pool = 0; this.bleedTotal = 0; }
+    if (this.jet <= 0 && !bleeding) { this.pool = 0; this.bleedTotal = 0; this.seconds = 0; }
+    else if (!o.still) this.seconds += Math.max(0, o.dt ?? 0) / 1000;
     const moving = this.bal !== +o.balloon || this.shut !== +o.shut || this.jet !== +bleeding;
     if (!moving) this.last = 0;
     return moving;
