@@ -63,7 +63,8 @@ test('glass.css names no surface: its four state rules read data-glass and no cl
 });
 test('the glass is 2D\'s: 22 px blur, 1.15 saturation, the 66 % surface tint, with the Safari prefix, and off with Blur effect off', () => {
   assert.match(bare, /--glass-blur: 22px/); assert.match(bare, /--glass-sat: 1\.15/);
-  assert.match(bare, /-webkit-backdrop-filter: blur\(var\(--glass-blur\)\) saturate\(var\(--glass-sat\)\)/);
+  assert.match(bare, /--glass-filter: blur\(var\(--glass-blur\)\) saturate\(var\(--glass-sat\)\)/);
+  assert.ok(bare.includes('-webkit-backdrop-filter: var(--glass-filter)'), 'with the Safari prefix');
   assert.match(bare, /background: var\(--glass-tint\)/);
   assert.match(readFileSync('src/ui/styles/app-03-layouts.css', 'utf8'), /--glass-tint: color-mix\(in srgb, var\(--surface\) var\(--pz-frost, 66%\)/);
   assert.ok(bare.includes('html:not([data-noglass])'), 'the glass is gated on Blur effect');
@@ -190,8 +191,8 @@ test('the Doppler\'s Vessel list wears the solid surface under the glass, and gl
 
 // Owner's choice, 5 Dec 2026 ("Lighter blur on phones"): on an iPhone the glass was about half the slow frames on the Tests screens (?perf at 2cb2d38a, p95 25 ms on, 13 ms off).
 test('a phone draws a lighter glass (less blur, no saturation pass) with the same tint; a tablet and a Mac keep 2D\'s', async () => {
-  const m = bare.match(/:root:is\(\[data-layout="phone"\], \[data-layout="phone-side"\]\) \{ --glass-blur: (\d+)px; --glass-sat: ([\d.]+); \}/);
-  assert.ok(m, 'the phone layouts set the two glass numbers');
+  const m = bare.match(/:root:is\(\[data-layout="phone"\], \[data-layout="phone-side"\]\) \{ --glass-blur: (\d+)px; --glass-sat: ([\d.]+); --glass-filter: blur\(var\(--glass-blur\)\); \}/);
+  assert.ok(m, 'the phone layouts set the two glass numbers, and a filter with no saturate() in it (saturate(1) was still a pass)');
   const [, blur, sat] = m!.map(Number);
   assert.ok(blur! < 22 && blur! > 0, 'less blur than 2D\'s 22 px, and still glass'); assert.equal(sat, 1, 'no saturation pass');
   // (every iPhone is one of the two phone classes, no iPad is: the one screen table, ui/layout/rules2d.ts)

@@ -12,11 +12,12 @@
    WHO IS GLASS (Fable review of 3 Dec, 7): the surface says so, not a list here. Panel, Menu, Dialog and CardFrame (the shells), and each bar, plate, card and note a component draws, set `data-glass` on the box that is frosted;
    there is one rule per state below (blur, reduced transparency, blur off, both) and each reads the attribute, so a new surface is frosted in all four by wearing it. tests/glass.test.ts holds the sites and these rules.
    Why :where( and not :is(: a glass weighs nothing, so the rule is (0,1,1) and a deliberate override of a glass wins, even a class-only one (the callout cards' fill; plan 21, 22 Nov: the old list held `.topbar #viewSeg` and :is() weighed its id, (1,2,1)). */
-:root { --glass-blur: 22px; --glass-sat: 1.15; }
+:root { --glass-blur: 22px; --glass-sat: 1.15; --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
 /* A phone (the root's one layout class, upright or sideways: every iPhone, no iPad) draws a lighter glass: 12 px of blur and no saturation pass (owner's choice, 5 Dec 2026,
    "Lighter blur on phones"). The figure behind the glass is drawn again every frame, so the browser blurs it again every frame: on an iPhone's Tests screens the glass was about half the
    slow frames (?perf at 2cb2d38a: p95 25 ms with it, 13 ms with Blur effect off). The tint is the same, so the words read the same. */
-:root:is([data-layout="phone"], [data-layout="phone-side"]) { --glass-blur: 12px; --glass-sat: 1; }
+/* (and the filter itself leaves the saturation out there: saturate(1) changes no colour but was still a filter pass over the backdrop every frame, 10 Dec) */
+:root:is([data-layout="phone"], [data-layout="phone-side"]) { --glass-blur: 12px; --glass-sat: 1; --glass-filter: blur(var(--glass-blur)); }
 /* Words on glass (C-05, 4 Dec, his overnight rule A: deepen the word inks on glass only, the glass itself unchanged, glass.md): the third ink on a frosted box over the figure is drawn a fifth
    of the way to the text ink in the dark looks (Dark, Navy, Black), the least that keeps 4.5 : 1 over the darkest organ under the frost (Dark 4.0 to 4.8, Navy 4.0 to 4.8); the light looks'
    frost is pale and their third ink already dark, so they keep it. Declared at the root, where the look's inks are, and worn by every glass box and the slide pill's face (its words sit on that face); nothing else changes, and the reduced-transparency solid card keeps it too (a deeper ink only gains). */
@@ -28,8 +29,8 @@
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html:not([data-noglass]) :where([data-glass]) {
     background: var(--glass-tint);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
   /* A backdrop blur sees nothing past an ancestor that is fading (opacity < 1 makes it a backdrop root), so a glass inside a fading wrapper is drawn unblurred until the fade ends and the blur then
      "comes in" (owner, 20 Nov: "when the search menu appears, it appears without blur then the blur comes in"). 2D faded .pal-back and .modal-back (crossfade) with the panel inside; no shell draws
@@ -38,8 +39,8 @@
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::before,
   html:not([data-noglass]) :is(.pz.stack.stack .pz-data.pz-sheet, .pz.pz-wide.pz-wide .pz-data.pz-sheet)::after {
     background: var(--glass-tint);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
   /* The scope card's Esophagus | Stomach switch (docs/approved/scope-switch.md, 4 Dec 2026): a soft blur passes over the round picture and clears, clipped to the circle INSIDE the bezel ring (the lumen is 4 px in
      from the box, the ring 7 px wide, 6 dark, about it) so the ring stays razor sharp (his word: blur is a soft falloff inside the shape, the outer edge stays crisp). On the fading old view's disc only (it says data-soften), and gone with Blur effect off. */
@@ -57,7 +58,7 @@
     background: var(--glass-tint);
     border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow);
   }
-  html:not([data-noglass]) .dk-bar::before { -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
+  html:not([data-noglass]) .dk-bar::before { -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
   html .app.pz-hi .dk-bar::before { border-color: color-mix(in srgb, var(--text) 32%, transparent); }
   /* the dock holds the view pill, which stands above it: its frost is the .vd-face child, and the dock's own fill goes */
   html:not([data-noglass]) .vdock { isolation: isolate; background: transparent; }
