@@ -89,6 +89,29 @@ const parse = (k, v) => {
   const n = Number(String(v).trim().replace(',', '.').replace(/^[\u2212\u2013]/, '-'));
   return Number.isFinite(n) ? n : NaN;
 };
+/**
+ * What a typed row says about what is typed in it: whether it is wrong and the words for it. The one place a row's red border and its hint are worked out, from the typed text alone, so a row
+ * built again, typed in, or switched back on (the stent rows after a TIPS Yes) shows what its text says, never what an earlier state left.
+ */
+export function rowCheck(k, text) {
+  const r = ROWS[k], v = parse(k, text), bad = v !== null && (Number.isNaN(v) || v < r.min || v > r.max);
+  return { bad, hint: bad ? (Number.isNaN(v) ? 'A number, please' : `Outside ${r.min} to ${r.max}`) : '' };
+}
+/**
+ * The stent rows follow the TIPS answer: dimmed and read-only (and no red border, no hint) while no TIPS is there, and the typed text checked again when it is. `find(k)` gives a row's input or null.
+ * Written for `body.querySelector`, kept apart so a test can drive it with plain objects.
+ */
+export function syncStentRows(find, raw) {
+  const withTips = tipsIn(raw);
+  for (const k of NEEDS_TIPS) {
+    const input = find(k); if (!input) continue;
+    const row = input.closest('.fr-row'), hint = row.querySelector('.fr-hint');
+    input.disabled = !withTips; row.dataset.off = withTips ? '0' : '1';
+    const c = withTips ? rowCheck(k, raw[k]) : { bad: false, hint: '' };
+    row.dataset.bad = c.bad ? '1' : '0';
+    if (hint) hint.textContent = c.hint;
+  }
+}
 /** A typed row's number when it is a number inside its range, else null. */
 const goodRaw = (raw, k) => { const v = parse(k, raw[k]), r = ROWS[k]; return v === null || Number.isNaN(v) || v < r.min || v > r.max ? null : v; };
 /** SAAG = serum albumin − ascitic albumin (g/dL, to the hundredth so 1.05 stays under 1.1), or null until both are typed and in range. */
@@ -162,16 +185,18 @@ export function createFromReadings(ctx) {
     // (a row whose range goes below zero, the portal vein's hepatofugal velocity, needs a minus key, which iOS's decimal pad does not have (audit 10 Dec): its keyboard is the text one)
     const input = h('input', { type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
     input.disabled = off;
-    const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' });
-    const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0', 'data-off': off ? '1' : '0' },
+    // (a row built again for a step comes back as its text says: a wrong number still red, a dimmed stent row never; a made row, HVPG and SAAG, is checked by liveParts)
+    const c = off || DERIVED[k] ? { bad: false, hint: '' } : rowCheck(k, state.raw[k]);
+    const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' }, c.hint);
+    const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0', 'data-off': off ? '1' : '0', 'data-bad': c.bad ? '1' : '0' },
       h('span', { class: 'fr-l' }, h('b', {}, r.label), SUBS[k] ? h('i', {}, SUBS[k]) : null),
       h('span', { class: 'fr-in' }, input, r.unit ? h('em', {}, r.unit) : null), hint);
     input.addEventListener('input', () => {
       state.raw[k] = input.value;
       if (!input.value.trim()) delete state.raw[k];
-      const v = parse(k, input.value), bad = v !== null && (Number.isNaN(v) || v < r.min || v > r.max);
-      row.dataset.known = input.value.trim() ? '1' : '0'; row.dataset.bad = bad ? '1' : '0';
-      hint.textContent = bad ? (Number.isNaN(v) ? 'A number, please' : `Outside ${r.min} to ${r.max}`) : '';
+      const c = rowCheck(k, input.value);
+      row.dataset.known = input.value.trim() ? '1' : '0'; row.dataset.bad = c.bad ? '1' : '0';
+      hint.textContent = c.hint;
       changed();
     });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(1); } });
@@ -229,11 +254,7 @@ export function createFromReadings(ctx) {
     still?.update(res);
     const need = body.querySelector('.fr-need'); if (need) need.textContent = needText(res.n);
     // (The stent rows stand dimmed and read-only until a TIPS is said to be there: the rows stay, the step keeps its size.)
-    const withTips = tipsIn(state.raw);
-    for (const k of NEEDS_TIPS) {
-      const input = body.querySelector(`input[data-k="${k}"]`); if (!input) continue;
-      input.disabled = !withTips; input.closest('.fr-row').dataset.off = withTips ? '0' : '1';
-    }
+    syncStentRows((k) => body.querySelector(`input[data-k="${k}"]`), state.raw);
     const nb = body.querySelector('.fr-next');
     if (nb) { const st = STEPS[state.step], here = st.keys.some((k) => state.raw[k] != null && state.raw[k] !== ''); nb.textContent = nextLabel(here, state.step === STEPS.length - 1); }
     for (const [k, d] of Object.entries(DERIVED)) {

@@ -24,6 +24,8 @@ import {
 import { whatIf, settledFor } from './what-if.ts';
 import { D_FLIP, D_SMALL, EASE_ARRIVE, EASE_IN } from '../tests/copied/motion.copied.js';
 import { reduced } from '../a11y/motion.ts';
+import { useView } from '../tests/views.ts';
+import { usePaneHost } from '../tests/Cv.tsx';
 import './trials.css';
 
 type FoldKey = 'also' | 'no' | 'unknown';
@@ -175,7 +177,9 @@ export function TrialsPane() {
   useShownKey(trialsKey);
   useParamsTick((s) => s.tick);
   const presetId = useEngine((s) => s.presetId);
-  const [mode, setMode] = useState<'list' | 'forest'>('list');
+  // (the view is held while the tab is away, tests/views.ts: the pane unmounts when another tab is picked; a slide's own card keeps its own)
+  const host = usePaneHost();
+  const [mode, setMode] = useView<'list' | 'forest'>('trials', 'list', ['list', 'forest'], host.slide);
   const [openId, setOpenId] = useState<string | null>(null);
   const [folds, setFolds] = useState<Record<FoldKey, boolean>>({ also: false, no: false, unknown: false });
   const [chip, setChip] = useState<string | null>(null);
