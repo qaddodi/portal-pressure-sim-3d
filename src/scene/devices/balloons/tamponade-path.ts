@@ -70,6 +70,25 @@ export function tubeLine(path: Tube2D = tubePath() as Tube2D): TubeLine {
   return drain(tubeLineSteps(path));
 }
 /**
+ * THE ONE BUILD OF THE LINE, SHARED (11 Dec): the quiet background (procedures/layer.ts prepareJobs) and a balloon put on before it is done (Tamponade.update, a step budget a frame)
+ * step the same build, so the work is never done twice and never whole inside one frame. `stepTubeLine` takes one step and gives the line once it is whole (kept from then on; a
+ * line laid with no stomach mesh is given once, unkept, and the next ask starts again, as `tubeLine` does).
+ */
+let lineJob: Generator<void, TubeLine, void> | null = null, lineMade: TubeLine | null = null;
+export function stepTubeLine(): TubeLine | null {
+  if (lineMade) return lineMade;
+  lineJob ??= tubeLineSteps();
+  const r = lineJob.next();
+  if (!r.done) return null;
+  lineJob = null;
+  if (r.value.junction) lineMade = r.value;
+  return r.value;
+}
+/** The shared build as steps, for the quiet background. */
+export function* sharedTubeLineSteps(): Generator<void, TubeLine, void> {
+  for (;;) { const line = stepTubeLine(); if (line) return line; yield; }
+}
+/**
  * tubeLine in steps of a millisecond or two (each `yield`): reading the junction from the stomach mesh and seating the balloon's way took 260 ms in node, 395 ms on an iPhone, as one
  * step of the quiet background (iPhone ?perf at 6425ffe6). The same line; only where the work pauses differs (procedures/layer.ts prepareJobs runs it a step a time).
  */

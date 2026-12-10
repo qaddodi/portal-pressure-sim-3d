@@ -15,8 +15,9 @@ import { UNITS_PER_SCENE } from '../../frame2d.ts';
 import { DeviceObject } from '../device-object.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, type Ring, writeRings } from '../tube-rings.ts';
 import { BALLOON, BALLOON_MS, balloonShape, esoAt } from '../../procedures/copied/balloon-eso.js';
-import { arcAtY, pullArrow, tubePath } from '../../procedures/copied/balloon-gas.js';
-import { gasRings, gasSeat, lineScene, lineTip, scenePoint, tamponadePhase, tubeEnds, tubeLine } from './tamponade-path.ts';
+import { arcAtY, pullArrow } from '../../procedures/copied/balloon-gas.js';
+import { type TubeLine, gasRings, gasSeat, lineScene, lineTip, scenePoint, stepTubeLine, tamponadePhase, tubeEnds } from './tamponade-path.ts';
+import { clock } from '../../../clock/frame.ts';
 import { easeMove } from '../../procedures/copied/ease.js';
 
 const U = UNITS_PER_SCENE;
@@ -36,6 +37,9 @@ const MARK_UNITS = 22, MARK_HALF = 0.26, MARK_HEX = '#7E889A';
   * tube it sits on; the alpha is what takes it to a true zero.) */
 const GROW_FULL = 0.1;
 const grow = (k: number): number => Math.min(1, Math.max(0, k / GROW_FULL));
+/** The tube's line is worked out a few milliseconds a frame when the balloon is put on before the quiet background has it (a run started at once: 228 ms in its first frame, node), and
+  * the tube is shown once it is whole (it then fades in and goes in as before). */
+const LINE_STEP_MS = 4;
 
 export class Tamponade {
   readonly group = new Group();
@@ -57,6 +61,22 @@ export class Tamponade {
   private pullBuilt = false;
   private dirty = true;
   private readonly v = new Vector3();
+  /** the tube's line once whole (kept), and the line the next draw lays the tube on */
+  private line: TubeLine | null = null;
+  private drawLine: TubeLine | null = null;
+
+  /** The tube's line, a step budget of `ms` (tamponade-path.ts stepTubeLine, the one build the quiet background shares): null while it is still being worked out. */
+  private lineIn(ms: number): TubeLine | null {
+    if (this.line) return (this.drawLine = this.line);
+    const end = clock.now() + ms;
+    for (;;) {
+      const l = stepTubeLine();
+      if (l) { if (l.junction) this.line = l; return (this.drawLine = l); }
+      if (clock.now() >= end) return null;
+    }
+  }
+  /** The balloon is wanted on the figure but its line is still being worked out (tests run it to the end). */
+  get building(): boolean { return (this.wantGas || !!this.followed || this.state.adv > 0.001) && !this.drawLine; }
 
   constructor(shared: CelShared) {
     // (the tube is slim, pale and lit like the catheters' shaft: three bands, no flat rod, fine marks)
@@ -90,10 +110,16 @@ export class Tamponade {
   /** How far the balloon is drawn up against the cardia now (0 not at all, 1 seated): what the bleed's jet is stopped by. */
   get seat(): number { return this.state.adv > 0.001 ? easeMove(tamponadePhase(this.state.gas).q) * clamp01(this.state.adv * 4) : 0; }
   /** Put it at once in the state the patient has (a new patient, the first frame). */
-  snap(): void { this.state.adv = this.wantGas ? 1 : 0; this.state.gas = this.wantGas ? 1 : 0; this.state.eso = this.wantEso ? 1 : 0; this.dirty = true; this.draw(); }
+  snap(): void {
+    this.state.adv = this.wantGas ? 1 : 0; this.state.gas = this.wantGas ? 1 : 0; this.state.eso = this.wantEso ? 1 : 0; this.dirty = true;
+    // (its line still being worked out: the tube is drawn by update once it is whole)
+    if (!this.wantGas || this.lineIn(LINE_STEP_MS)) this.draw();
+  }
 
   /** The tube goes in, then the gastric balloon fills (the traction in its second half), then the esophageal one; let down, the reverse (stage-balloon.js). True while it moves. */
   update(dtMs: number): boolean {
+    // (the balloon wanted before its line is whole: a few milliseconds of the line this frame, and nothing eases until it is in)
+    if ((this.wantGas || this.followed || this.state.adv > 0.001) && !this.lineIn(LINE_STEP_MS)) return true;
     const s = this.state, a = dtMs / BALLOON_MS.adv, i = dtMs / BALLOON_MS.inflate, e = dtMs / BALLOON_MS.eso;
     const before = s.adv + s.gas + s.eso, f = this.followed;
     // stage-balloon.js balloonStep: the esophageal balloon fills only on a full gastric one; let down it is quicker than it fills (x2.5) and goes in the reverse order
@@ -124,7 +150,7 @@ export class Tamponade {
     // the balloon is opened first, with the tube deep in the stomach, and only then is the tube withdrawn and the full balloon tugged up against the junction from the stomach side
     // (tamponade-path.ts `tamponadePhase`)
     const phase = tamponadePhase(gas), k = easeMove(phase.k), ke = easeMove(eso), q = easeMove(phase.q);
-    const path = tubePath(), line = tubeLine(path);
+    const line = this.drawLine!, path = line.path;
     const tip = lineTip(line, easeMove(adv), q);
     const tubeR = BALLOON.shaftR / U;
     // the tube: the path from the figure's top to the tip

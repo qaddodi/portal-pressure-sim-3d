@@ -121,7 +121,7 @@ test('the glue coil and cast, the tamponade, the catheter\'s balloon and the sco
   let a = trace(gl.cast); assert.ok(middles(a) >= 3, `glue cast: ${a.map((v) => v.toFixed(2))}`); assert.equal(gl.cast.group.visible, false);
   // tamponade
   const tp = new Tamponade(shared); tp.applyPalette(PALETTES.light);
-  tp.want(true, true); tp.snap(); frames(20);
+  tp.want(true, true); tp.snap(); while (tp.building) tp.update(0); frames(20);
   assert.ok(tp.gas.group.visible && alphaOf(tp.gas) > 0.4, "the glass is whole at its own faint body (0.42)");
   tp.want(false, false); tp.update(1e6);
   a = trace(tp.gas); assert.ok(middles(a) >= 3, `tamponade balloon: ${a.map((v) => v.toFixed(2))}`); assert.equal(tp.gas.group.visible, false);
@@ -170,6 +170,7 @@ test('a tamponade balloon grows from a true zero: its alpha is nothing at the fi
   const tp = new Tamponade(shared); tp.applyPalette(PALETTES.light);
   const st = (tp as unknown as { state: { adv: number; gas: number; eso: number } }).state, draw = (): void => (tp as unknown as { draw(): void }).draw();
   tp.want(true, true); st.adv = 1;
+  while (tp.building) tp.update(0);   // (its line whole first, as update has it)
   const seen: number[] = [];
   for (const g of [0.0011, 0.02, 0.06, 0.2, 1]) { st.gas = g; st.eso = 0; draw(); frames(20); seen.push(alphaOf(tp.gas)); }   // (20 frames: presence is whole, so what is read is the fill's own alpha)
   assert.ok(seen[0]! < 0.02, `at the first drop it is invisible (${seen[0]})`);

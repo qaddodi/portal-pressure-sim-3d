@@ -16,6 +16,7 @@ test('the tamponade tube has two platinum marker bands at the esophageal balloon
   const t = s.procs.tamponade;
   assert.equal(t.objects.length, 7);
   t.want(true, false); t.snap();
+  while (t.building) t.update(0);   // (the tube's line is worked out a few ms a frame, then the tube is drawn)
   assert.equal(t.state.gas, 1);
   assert.ok(t.marks[0].group.visible && t.marks[1].group.visible, 'both bands on a tube that is in');
   assert.ok(t.pull > 0.99 && t.pullLine.group.visible && t.pullHead.group.visible, 'the tube is drawn up: the arrow shows');

@@ -15,7 +15,7 @@ import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
 import { Tamponade } from '../devices/balloons/tamponade.ts';
 import { tamponadeAt } from '../devices/balloons/tamponade-shape.ts';
-import { tubeLineSteps } from '../devices/balloons/tamponade-path.ts';
+import { sharedTubeLineSteps } from '../devices/balloons/tamponade-path.ts';
 import { stepsOf } from '../prepare.ts';
 import { BULGE_STEPS, gutEdgesOnce, polyOf } from '../disease/ascites-pool.ts';
 import { ParacentesisNeedle } from '../devices/paracentesis.ts';
@@ -146,7 +146,7 @@ export class ProcedureLayer {
       return [[`catheter ${k}`, () => { if (!this.gone) this.catheterFor(k); }]];
     }).concat([
       // (the tamponade tube's line on the stomach mesh: its GE junction found from the mesh, 256 ms in node inside the balloon's first frame; in steps, 395 ms in one on an iPhone)
-      ['tamponade line', stepsOf(() => tubeLineSteps())],
+      ['tamponade line', stepsOf(() => sharedTubeLineSteps())],
       // (the belly's outline at each of its 69 fluid steps: the paracentesis needle meets the wall at the volume it drains to, a new step every few frames, 10 to 14 ms the first time each)
       ['gut edges', () => { gutEdgesOnce(); }],
       ...Array.from({ length: BULGE_STEPS + 1 }, (_, i): [string, () => boolean | void] => [`belly outline ${i}`, () => { polyOf(i); }]),
