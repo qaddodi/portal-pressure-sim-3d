@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { type BufferGeometry, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, Raycaster, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { type BufferGeometry, Color, DoubleSide, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { ORGAN_MESHES, setBakedOrgans, setOrganData } from '../src/scene/organs/meshes.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
@@ -80,7 +80,7 @@ test('a fine liver drop nucleates small, grows, holds whole at its place, then s
   assert.ok(whole > 330 && whole < 380, `whole and still at its place ${whole / 10}% of the turn`);
   assert.ok(gone > 40 && gone < 100, `gone ${gone / 10}% of the turn`);
   assert.ok(dripLife(0.929)[3] < 0.002 && dripLife(0.929)[2] > 0.95, 'faded to nothing at the end of its seep');
-  // every fine drop: down its way on the surface from its place, DRIP_R of its radii, its trail from its place to it, fading with it
+  // every fine drop: straight down from its place, DRIP_R of its radii, its trail from its place to it, fading with it
   const weep = new LiverWeep();
   weep.bind(geo);
   const at = weep.anchors(), sf = weep.surface(), fine = weep.beads.map((b, i) => [b, at[i]!, sf[i]!.d] as const).filter(([b]) => b.run === 0);
@@ -331,10 +331,9 @@ test('the weeping lies on the liver\'s surface, not on a plane through it: each 
     const front = rc.intersectObject(mesh)[0]!;
     assert.ok(Math.abs(front.point.z - p[2]) < 1e-4, `drop ${i} sits ${(front.point.z - p[2]).toFixed(4)} behind the front surface`);
     assert.ok(Math.abs(Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]) - b.r) < 1e-6 && (c[0] - p[0]) * n[0] + (c[1] - p[1]) * n[1] + (c[2] - p[2]) * n[2] > b.r * 0.999, 'on it, one radius out');
-    if (b.run > 0) {
-      assert.ok(n[1] < -0.2, `runner ${i} hangs where the surface faces down (n.y ${n[1].toFixed(2)})`);
-      assert.deepEqual(d, [0, -1, 0], 'and falls straight down, off the liver');
-    } else assert.ok(d[1] < -0.3 && d[0] * n[0] + d[1] * n[1] + d[2] * n[2] > -1e-6, 'a fine drop seeps down along the surface, never into it');
+    if (b.run > 0) assert.ok(n[1] < -0.2, `runner ${i} hangs where the surface faces down (n.y ${n[1].toFixed(2)})`);
+    // (every drop goes straight down: down the surface slid them sideways with the slope round the edge, and their trails fanned off it, 10 Dec)
+    assert.deepEqual(d, [0, -1, 0], `drop ${i} goes straight down`);
   });
   // (from the front, turned, from below and from behind: no drop the liver's own body hides is drawn, and every drop facing the eye is)
   for (const [yaw, pitch] of [[0, 0], [40, 0], [-60, 0], [75, 0], [0, -45], [180, 0]] as const) {
@@ -348,6 +347,19 @@ test('the weeping lies on the liver\'s surface, not on a plane through it: each 
       if (a > 0.5) shown++;
     });
     if (yaw === 0) assert.equal(shown, w.beads.length, `face on (pitch ${pitch}) every drop shows`);
+  }
+  // (from the front and turned, near and far, every drop's seep and trail run down the screen, not in a fan off the edge: his "radiating lines", 10 Dec)
+  geo.computeBoundingBox();
+  const mid = geo.boundingBox!.getCenter(new Vector3());
+  for (const [yaw, pitch, far] of [[0, 0, 6], [0, 0, 1.1], [30, 0, 6], [-30, 0, 1.1], [0, 15, 6], [0, -15, 1.1], [70, 10, 6]] as const) {
+    const cam = new PerspectiveCamera(30, 390 / 844, 0.05, 50), y = yaw * Math.PI / 180, q = pitch * Math.PI / 180;
+    cam.position.set(mid.x + far * Math.sin(y) * Math.cos(q), mid.y + far * Math.sin(q), mid.z + far * Math.cos(y) * Math.cos(q)); cam.lookAt(mid); cam.updateMatrixWorld();
+    w.beads.forEach((b, i) => {
+      const c = at[i]!, d = sf[i]!.d, L = b.run > 0 ? b.run : DRIP_R * b.r;
+      const a0 = new Vector3(...c).project(cam), a1 = new Vector3(c[0] + d[0] * L, c[1] + d[1] * L, c[2] + d[2] * L).project(cam);
+      const dx = (a1.x - a0.x) * 390, dy = (a1.y - a0.y) * 844;
+      assert.ok(dy < 0 && Math.abs(dx) < 0.35 * -dy, `yaw ${yaw} pitch ${pitch}: drop ${i} runs ${dx.toFixed(1)}, ${dy.toFixed(1)} on screen, not down`);
+    });
   }
   // (the glow runs along the edge where it is in 3D: the rim's own depths, not one flat sheet)
   const zs = w.glowEdge().pts.map((p) => p[2]);

@@ -16,8 +16,8 @@
 // only: each drop sat at its rim vertex's depth (z about 0, the liver's middle) while the front surface there is 0.03 to 0.16 in front of it, its quad lay flat in that plane,
 // and the glow was ONE flat sheet at the edge's mean depth. Face on the plane and the surface look the same; turned, the plane showed through. Now each drop is laid where its
 // place in the outline meets the liver's FRONT surface (frontSurface: the triangle it lands on and where in it, so the scarring's reshape carries it), sits on that surface
-// (its centre one radius out along the surface normal), is drawn facing the camera (a bead is round from every side) and seeps DOWN THE SURFACE (gravity along the surface);
-// a runner, hanging under the edge where the surface faces down, falls straight down off it. The glow is the edge's own line in 3D (the rim's vertices where they are, not
+// (its centre one radius out along the surface normal), is drawn facing the camera (a bead is round from every side) and, as a runner does, goes straight down from there
+// (downOn: down the surface drew streaks, 10 Dec). The glow is the edge's own line in 3D (the rim's vertices where they are, not
 // their outline flattened), drawn as a strip that faces the camera: face on the picture the flat sheet drew, turned a glow along the liver's real lower edge. Who is over
 // whom between organs stays the figure's layer stack (scene/compositor.ts ORDER: the drops run down over the bowel, as approved); what hides a part behind the liver itself is
 // which way its surface faces: each drop, and each stretch of the glow, fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once.
@@ -197,21 +197,14 @@ export function surfaceAt(pos: ArrayLike<number>, nrm: ArrayLike<number> | null,
   const l = Math.hypot(...n) || 1;
   return { p, n: [n[0] / l, n[1] / l, n[2] / l] };
 }
-/** Which way a drop on surface normal `n` goes down: a fine drop seeps down the surface (gravity, -y, along it), turning to straight down where the surface faces down and
- *  holds nothing to run on; a runner falls straight down (it hangs under the edge, where the surface faces down: down is off the liver). And the side its trail bows to: across
- *  that way on the surface (the liver's right, face on, as the mock's bow went). */
-export function downOn(n: P3, runner: boolean): { d: P3; side: P3 } {
-  let d: P3 = [0, -1, 0];
-  if (!runner) {
-    const g: P3 = [n[0] * n[1], -1 + n[1] * n[1], n[2] * n[1]], gl = Math.hypot(...g), k = Math.min(1, Math.max(0, (gl - 0.15) / 0.25)), t = k * k * (3 - 2 * k);
-    const m: P3 = gl > 1e-9 ? [g[0] / gl * t, g[1] / gl * t + -(1 - t), g[2] / gl * t] : d, ml = Math.hypot(...m) || 1;
-    d = [m[0] / ml, m[1] / ml, m[2] / ml];
-  }
-  let s: P3 = [n[1] * d[2] - n[2] * d[1], n[2] * d[0] - n[0] * d[2], n[0] * d[1] - n[1] * d[0]];
-  const sl = Math.hypot(...s);
-  s = sl > 1e-6 ? [s[0] / sl, s[1] / sl, s[2] / sl] : [1, 0, 0];
-  if (s[0] < 0) s = [-s[0], -s[1], -s[2]];
-  return { d, side: s };
+/** Which way every drop goes down: straight down in the liver's frame (-y), the runners and the fine drops alike, and the side a runner's trail bows to (the liver's right, as
+ *  the mock's bow went). Not down the surface (10 Dec, his "wtf are those radiating lines from the liver edge?" and "The drops have to move downwards from the liver"):
+ *  down the surface follows the slope, and round the liver's lower edge the slope turns outward with the outline, so each fine drop slid down and sideways, a different
+ *  way on every stretch of the edge, and its trail drew a slanted streak: a fan of lines off the edge (on screen as much sideways as down, 31 px across for 66 down on
+ *  one). Straight down is down on the screen however the figure is turned about its upright, and the trail is a short vertical streak, as approved. `n` is kept for the
+ *  callers' shape; it does not change the way. */
+export function downOn(_n: P3, _runner: boolean): { d: P3; side: P3 } {
+  return { d: [0, -1, 0], side: [1, 0, 0] };
 }
 /** A drop shows while its place faces the camera and fades out as its place turns past the liver's horizon: whole at the cosine FACE_FADE[1], gone at FACE_FADE[0]. */
 export const FACE_FADE = [-0.1, 0.1] as const;
