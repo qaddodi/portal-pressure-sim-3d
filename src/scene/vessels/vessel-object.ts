@@ -1,4 +1,4 @@
-import { FAINT_ONLY_LAYER, ORDER, sinks } from '../compositor.ts';
+import { FAINT_ONLY_LAYER, ORDER, VESSEL_LAYER, sinks } from '../compositor.ts';
 import { CIRC_ARTERY, CIRC_BED, MIN_PX } from '../circuit/width.ts';
 import { vdbgDefines, vdbgUniforms } from './debug-view.ts';
 import { HI_NONE } from '../materials/shaders.ts';
@@ -181,7 +181,9 @@ export class VesselObject extends CelObject {
   /** The shadow takes the tube's reveal and cuts, so a tube that draws nothing (not yet revealed, or replaced whole by a merged skin) draws no shadow and costs no draw call. */
   // (off the camera's layer, not `visible`: the draw is skipped and nothing pops, it was drawing nothing)
   // (a dotted thread casts none either: the shadow's shader drops every fragment while `dotted` is up)
-  private syncShadow(): void { if (this.shadowMesh) { if (this.revealed && !this.skinHidden && !this.isDotted) this.shadowMesh.layers.set(0); else this.shadowMesh.layers.disableAll(); } }
+  // (back on the vessels' pass, never layer 0: the shadow tests the vessel stencil bit, which only the vessels' pass writes, so on the organs' pass it drew nothing. Since 28 Nov, 321312ac6, every tube a skin cut
+  // or a reveal touched lost its shadow that way: 51 of 55 at rest, audit of 10 Dec. tests/empty-draws-skipped.test.ts holds every drawn shadow on PASSES.vessels.layer.)
+  private syncShadow(): void { if (this.shadowMesh) { if (this.revealed && !this.skinHidden && !this.isDotted) this.shadowMesh.layers.set(VESSEL_LAYER); else this.shadowMesh.layers.disableAll(); } }
   private isDotted = false;
   override setReveal(r: number): void { super.setReveal(r); this.revealed = r > 0; this.syncShadow(); }
   /** The fade of the shadow's band over each end that joins another vessel, in this vessel's radii (0: a free end): vessels/shadow.ts. */

@@ -62,3 +62,17 @@ test('a dotted thread casts no crossing shadow', async () => {
   console.log(`crossing shadows drawn: ${before} -> ${during} with one thread dotted -> ${after}`);
   assert.equal(during, before - 1); assert.equal(after, before);
 });
+
+// ROOT CAUSE (audit 10 Dec): VesselObject.syncShadow put a drawn shadow on camera layer 0, the organs' pass, where the vessel stencil bit it tests is not yet written, so it drew nothing: every tube a skin
+// cut or a reveal had touched (51 of 55 at rest) lost its crossing shadow, and the organs' pass carried the empty draws. A drawn shadow is on the vessels' pass and on no other.
+test('every crossing shadow that draws is on the vessels\' pass, never the organs\'', async () => {
+  const sc: any = new CelScene({ joins: 'old' as never });
+  await sc.organsBuilt; sc.resize(440, 900); sc.update(100); sc.update(200); sc.scene.updateMatrixWorld(true);
+  const on: number[] = [];
+  sc.scene.traverse((o: any) => { if (o.name === 'crossing/shadow' && o.layers.mask !== 0) on.push(o.layers.mask); });
+  assert.ok(on.length > 20, `${on.length} shadows drawn`);
+  const want = 1 << PASSES.vessels.layer;
+  assert.deepEqual(on.filter((m) => m !== want), [], 'a shadow on any other layer');
+  const organs = count(sc, 'organs');
+  assert.equal(organs.by.get('vessel crossing shadow') ?? 0, 0, 'the organs\' pass draws no crossing shadow');
+});
