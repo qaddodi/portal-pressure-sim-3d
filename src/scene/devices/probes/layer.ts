@@ -6,6 +6,7 @@ import type { Palette } from '../../palette.ts';
 import { DopplerProbe } from './doppler-probe.ts';
 import { FibroProbe } from './fibro-probe.ts';
 import { EndoScope, prepareEso, type EusDrive, type ScopeDrive } from './scope.ts';
+import { nothing, stepsOf } from '../../prepare.ts';
 import { glueTarget3 } from '../glue-cast.ts';
 import { useProbes, type FibroOrgan } from './state.ts';
 import type { ScreenEnv } from './screen.ts';
@@ -17,7 +18,7 @@ import { probeClaims } from '../../labels/probe-claims.ts';
 import { opensOf } from '../../compositor.ts';
 
 /** What the layer asks of the scene: an organ's box in the figure (null while it is not built), and the stiffness the FibroScan reads (kPa). */
-export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null; /** the procedure catheter's shaft while it stands out: labels keep clear of it as of the scope's */ catheter?(): { runs: readonly RingRun[]; alpha: number; at: Vector3 } | null }
+export interface ProbeEnv { organBox(organ: FibroOrgan): Box3 | null; /** where an organ's silhouette is on a line (organ-edge.ts): the FibroScan tip rests there; tests leave it out */ organEdge?: OrganEdge; /** the organ's mask baked a step at a time (organ-edge.ts maskSteps), for the quiet background */ organMask?(organ: FibroOrgan): Generator<void, unknown, void> | null; kpa(organ: FibroOrgan): number | null; /** the screen the devices keep clear of the cards on (the scene's; tests leave it out) */ screen?: ScreenEnv; /** the EUS-PPG's procedure frame while it plays (null otherwise): the echoendoscope follows it */ eus?(): EusDrive | null; /** the procedure catheter's shaft while it stands out: labels keep clear of it as of the scope's */ catheter?(): { runs: readonly RingRun[]; alpha: number; at: Vector3 } | null }
 
 const NONE: readonly string[] = [];
 const OPENS_BY_SCOPE: readonly string[] = opensOf('endoscope');
@@ -85,14 +86,13 @@ export class ProbeLayer {
 
   /**
    * What the devices bake at their first use, made ahead in the quiet background (scene/prepare.ts): each organ's edge mask the FibroScan probe rests on (19 ms in node, inside the frame
-   * the probe first came up) and the oesophagus's middle the scope and the bands travel on (24 ms). Asked with a line that meets nothing: only the bake is wanted.
+   * the probe first came up) and the oesophagus's middle the scope and the bands travel on (24 ms). Each long one in steps (stepsOf).
    */
-  prepareJobs(): [string, () => void][] {
-    const at = new Vector3(), aim = new Vector3(1, 0, 0), out = new Vector3();
+  prepareJobs(): [string, () => boolean | void][] {
     return [
-      ...(['liver', 'spleen'] as const).map((organ): [string, () => void] => [`organ edge ${organ}`, () => { this.env.organEdge?.(organ, at, aim, out); }]),
+      ...(['liver', 'spleen'] as const).map((organ): [string, () => boolean | void] => [`organ edge ${organ}`, stepsOf(() => this.env.organMask?.(organ) ?? nothing())]),
       ['oesophagus middle', prepareEso],
-      ...(this.env.screen ? [['doppler place search', () => { this.doppler.prepare(this.env.screen!); }] as [string, () => void]] : []),
+      ...(this.env.screen ? [['doppler place search', stepsOf(() => this.doppler.prepare(this.env.screen!))] as [string, () => boolean | void]] : []),
     ];
   }
 

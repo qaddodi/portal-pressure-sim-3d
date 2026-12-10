@@ -50,8 +50,9 @@ export function outlinePolygon(d: string): [number, number][] {
 const POLYS = new Map<number, [number, number][]>();
 /** The gut edges, read once from the placed organ silhouettes (ascites-cavity.ts). */
 let edges: ReturnType<typeof gutEdges> | null = null;
-export const polyOf = (step: number) => POLYS.get(step) ?? (POLYS.set(step,
-  placedCavity(step, edges ??= gutEdges({ colon: PLACED_ORGAN_RINGS['colon']![0]!, bowel: PLACED_ORGAN_RINGS['bowel']![0]! }))), POLYS.get(step)!);
+/** The gut edges, read once (the quiet background reads them in a step of their own before the outlines: procedures/layer.ts prepareJobs). */
+export const gutEdgesOnce = (): ReturnType<typeof gutEdges> => (edges ??= gutEdges({ colon: PLACED_ORGAN_RINGS['colon']![0]!, bowel: PLACED_ORGAN_RINGS['bowel']![0]! }));
+export const polyOf = (step: number) => POLYS.get(step) ?? (POLYS.set(step, placedCavity(step, gutEdgesOnce())), POLYS.get(step)!);
 
 /** Where a vertical line at x crosses the polygon: its lowest and highest y (2D, y down), or null outside it. */
 export function crossings(poly: readonly [number, number][], x: number): [number, number] | null {

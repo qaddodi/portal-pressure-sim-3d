@@ -1,6 +1,6 @@
 // The build: the generator that makes the whole scene, run in slices at boot or at once.
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
-import { edgeOnLine, maskOf } from '../devices/probes/organ-edge.ts';
+import { edgeOnLine, maskOf, maskSteps } from '../devices/probes/organ-edge.ts';
 import { stamp } from '../../boot/timeline.ts';
 import { Box3, Vector3 } from 'three';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
@@ -183,6 +183,7 @@ export const buildPart = scenePart<CelScene>()({
         o.group.updateWorldMatrix(true, false);
         return edgeOnLine(maskOf(o.toonMesh.geometry), o.group.matrixWorld, anchor, aim, out);
       },
+      organMask: (organ) => { const o = this.disease.organs.byId.get(organ); return o ? maskSteps(o.toonMesh.geometry) : null; },
       kpa: (organ) => { const m = this.src.frame()?.metrics as Record<string, number | null | undefined> | undefined; return m?.[organ === 'spleen' ? 'ssm' : 'lsm'] ?? null; },
       eus: () => { const pl = this.procs.playing; return pl && pl.kind === 'eus' ? this.procs.frame as unknown as EusDrive : null; },
       catheter: () => this.procs.coverRuns(),

@@ -294,19 +294,21 @@ export class DopplerProbe {
    * The place search run once ahead on the portal vein as the screen stands, its answer thrown away (scene/prepare.ts): the first runs of the search are the code's first, 5 to 10 ms in node of the
    * Doppler's first frames even with the drawings read once (tests/first-open-spikes.test.ts). The probe's own state is left as it was; its lists are written again by the next real search.
    */
-  prepare(env: ScreenEnv): void {
+  *prepare(env: ScreenEnv): Generator<void, void, void> {
     const g = gateOf('PV_TRUNK', 0.5, { p: new Vector3(), t: new Vector3(), r: 0 });
     if (!g) return;
     const kept = this.gate3.clone();
+    let o: Record<string, unknown>;
+    // (the probe's gate is borrowed only inside this one step: the live probe may run between two steps)
     try {
       this.gate3.copy(g.p);
       const B = basisAt(env, g.p, newBasis()), ts = toScreen(B, g.t.x, g.t.y, { x: 0, y: 0 }), tl = Math.hypot(ts.x, ts.y) || 1, size = env.size();
       const busy = this.busyAround(env, B, 'PV_TRUNK', PROBE.GAP + PROBE.LEN + 140, []);
-      const o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
+      o = { ...this.opt, g: [B.ox, B.oy], t: [ts.x / tl, ts.y / tl], r: g.r * B.sc, away: false, w: size.w, h: size.h, cards: env.cards(), keep: 0, keepK: 1,
         sc: B.sc / UNITS_PER_SCENE, avoid: [], busy, ban: [], lock: false, slack: SLACK };
-      // (three runs: a script engine compiles a function for speed only once it has run a few times; the first real place is then the code's fourth)
-      for (let i = 0; i < 3; i++) fitPoseInto(makeProbePose(), o);
     } finally { this.gate3.copy(kept); }
+    // (three runs, a step each: a script engine compiles a function for speed only once it has run a few times; the first real place is then the code's fourth)
+    for (let i = 0; i < 3; i++) { yield; fitPoseInto(makeProbePose(), o); }
   }
 
   /** Steps the probe toward what is asked (on a vessel, or away); true while it moves. `env`: the screen (the scene's); without it the probe keeps the 2D numbers at the figure's scale. `nowMs`: the clock. */

@@ -3,6 +3,7 @@
 // on it (owner, 20 Nov 2026: "the fibroscanners are NOT on top of the organs... floating on top in front of it"). The tip is now found, not guessed: the organ's coverage of the plate is baked once from its
 // geometry (in the geometry's own frame, so the organ's current size and place cost nothing), and the line from the 2D point along the probe's aim is walked to the silhouette.
 import { Matrix4, Vector3, type BufferGeometry } from 'three';
+import { drain } from '../../organs/ge-junction.ts';
 
 export const EDGE_CELL = 0.006;   // scene units (about 2 figure units)
 
@@ -10,11 +11,17 @@ export interface OrganMask { x0: number; y0: number; w: number; h: number; cover
 
 /** The plate cells an indexed mesh covers (its xy shadow) and the middle of its depth there. Pure: positions and indices in. */
 export function bakeMask(pos: ArrayLike<number>, index: ArrayLike<number>, cell = EDGE_CELL): OrganMask {
+  return drain(bakeMaskSteps(pos, index, cell));
+}
+/** bakeMask a step at a time (every few thousand triangles: the liver's took 15 to 20 ms in node in one go, a step of the quiet background; prepare.ts). The same mask. */
+export function* bakeMaskSteps(pos: ArrayLike<number>, index: ArrayLike<number>, cell = EDGE_CELL): Generator<void, OrganMask, void> {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]!); x1 = Math.max(x1, pos[i]!); y0 = Math.min(y0, pos[i + 1]!); y1 = Math.max(y1, pos[i + 1]!); }
   const w = Math.max(1, Math.ceil((x1 - x0) / cell) + 1), h = Math.max(1, Math.ceil((y1 - y0) / cell) + 1);
   const lo = new Float32Array(w * h).fill(Infinity), hi = new Float32Array(w * h).fill(-Infinity);
+  yield;
   for (let t = 0; t < index.length; t += 3) {
+    if (t % 6000 === 5997) yield;
     const a = index[t]! * 3, b = index[t + 1]! * 3, c = index[t + 2]! * 3;
     const ax = pos[a]!, ay = pos[a + 1]!, az = pos[a + 2]!, bx = pos[b]!, by = pos[b + 1]!, bz = pos[b + 2]!, cx = pos[c]!, cy = pos[c + 1]!, cz = pos[c + 2]!;
     const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
@@ -38,8 +45,12 @@ export function bakeMask(pos: ArrayLike<number>, index: ArrayLike<number>, cell 
 const masks = new WeakMap<BufferGeometry, OrganMask>();
 /** An organ's mask, baked the first time it is asked for (a few ms) and kept with its geometry. */
 export function maskOf(g: BufferGeometry, cell = EDGE_CELL): OrganMask {
+  return drain(maskSteps(g, cell));
+}
+/** maskOf a step at a time, kept with the geometry as maskOf keeps it (the quiet background bakes it ahead: probes/layer.ts prepareJobs). */
+export function* maskSteps(g: BufferGeometry, cell = EDGE_CELL): Generator<void, OrganMask, void> {
   let m = masks.get(g);
-  if (!m) { m = bakeMask(g.getAttribute('position').array, g.index!.array, cell); masks.set(g, m); }
+  if (!m) { m = yield* bakeMaskSteps(g.getAttribute('position').array, g.index!.array, cell); masks.set(g, m); }
   return m;
 }
 

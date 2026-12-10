@@ -12,19 +12,20 @@ import { budgets } from './budgets.ts';
 import { steadyAsync } from './timing.ts';
 import type { Walk } from './first-open-walk.ts';
 
-const { FIRST_OPEN_FRAME_MAX_MS } = budgets(import.meta.url);
+const { FIRST_OPEN_FRAME_MAX_MS, IDLE_STEP_MAX_MS } = budgets(import.meta.url);
 const run = promisify(execFile);
 // (each try is a fresh process: a first open is cold only once in a process, so a run over its budget on a busy CPU is measured again cold, tests/timing.ts)
 const cold = async (): Promise<Walk> => {
-  const { stdout } = await run(process.execPath, [fileURLToPath(new URL('./first-open-walk.ts', import.meta.url)), String(FIRST_OPEN_FRAME_MAX_MS)], { maxBuffer: 1 << 24 });
+  const { stdout } = await run(process.execPath, [fileURLToPath(new URL('./first-open-walk.ts', import.meta.url)), String(FIRST_OPEN_FRAME_MAX_MS), String(IDLE_STEP_MAX_MS)], { maxBuffer: 1 << 24 });
   return JSON.parse(stdout.trim().split('\n').pop()!) as Walk;
 };
 
 test('every first open of a device, a procedure and a view stays inside a frame once the background has made what it makes ahead', { timeout: 300_000 }, async () => {
-  const w = await steadyAsync(cold, (r) => r.over.length === 0, (r) => r.over.length);
+  const w = await steadyAsync(cold, (r) => r.over.length + r.slowSteps.length === 0, (r) => r.over.length + r.slowSteps.length);
   if (process.env.SPIKES_LOG) console.log(w.worst.join('\n'));
   assert.equal(w.pending, 0, 'the background queue ran out');
   assert.ok(w.made >= 8, `the background made ${w.made} catheters ahead`);
   assert.equal(w.after, w.made, 'a procedure made its catheter in a frame: it is not among the ones made ahead (ProcedureLayer.prepareJobs)');
+  assert.deepEqual(w.slowSteps, [], `a step of the quiet background over ${IDLE_STEP_MAX_MS} ms holds the page between two frames: make it in steps (prepare.ts stepsOf)`);
   assert.deepEqual(w.over, [], `a first open over ${FIRST_OPEN_FRAME_MAX_MS} ms of the figure's own work in node (about twice that on an iPhone): make what it makes ahead (scene/prepare.ts)`);
 });

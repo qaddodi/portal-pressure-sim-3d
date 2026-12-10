@@ -85,13 +85,26 @@ function edt1(f: Float32Array, n: number, off: number, stride: number, v: Int32A
  * a handful of multiplies (the balloon's seat asks for tens of thousands). Positive in the lumen, negative outside the stomach; a point off the grid is outside.
  */
 export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): (x: number, y: number, z: number) => number {
+  return drain(meshClearanceSteps(pos, index, yMin, yMax));
+}
+/** Runs a stepwise build to its end. */
+export function drain<T>(g: Generator<void, T, void>): T {
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/**
+ * meshClearance in steps of about a millisecond (each `yield`): the field is 101 x 161 x 73 voxels and took 150 ms in node, 250 ms on an iPhone, in one go (the tamponade tube's line,
+ * made ahead in the quiet background: a step that long held the page, iPhone ?perf at 6425ffe6). The same field: only where it pauses differs.
+ */
+export function* meshClearanceSteps(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): Generator<void, (x: number, y: number, z: number) => number, void> {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tris: number[] = [];
   for (let t = 0; t < index.length; t += 3) {
+    if (t % 24000 === 23997) yield;
     const a = index[t]! * 3, b = index[t + 1]! * 3, c = index[t + 2]! * 3;
     if (Math.min(pos[a + 1]!, pos[b + 1]!, pos[c + 1]!) > yMax || Math.max(pos[a + 1]!, pos[b + 1]!, pos[c + 1]!) < yMin) continue;
     tris.push(a, b, c);
     for (const o of [a, b, c]) for (let d = 0; d < 3; d++) { lo[d] = Math.min(lo[d]!, pos[o + d]!); hi[d] = Math.max(hi[d]!, pos[o + d]!); }
   }
+  yield;
   // (the oesophagus is open at its ragged top end: the field stops at the plane `yMax`, which is laid as a wall across it, inside the intact tube, so the lumen is closed and the
   // outside cannot flow in)
   hi[1] = yMax; lo[1] = yMin;
@@ -100,13 +113,16 @@ export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, 
   const o = [0, 1, 2].map((d) => (d === 1 ? lo[d]! : lo[d]! - PAD * VOXEL));
   const [nx, ny, nz] = n, N = nx * ny * nz, at = (i: number, j: number, k: number): number => (k * ny + j) * nx + i;
   // the surface voxels: every triangle sampled finer than half a voxel
-  const wall = new Uint8Array(N), field = new Float32Array(N).fill(INF);
+  const wall = new Uint8Array(N), field = new Float32Array(N);
+  yield;
+  for (let q = 0; q < N; q += 250000) { field.fill(INF, q, Math.min(N, q + 250000)); yield; }
   const mark = (x: number, y: number, z: number): void => {
     if (y > yMax + VOXEL || y < yMin - VOXEL) return;
     const i = Math.round((x - o[0]!) / VOXEL), j = Math.round((y - o[1]!) / VOXEL), k = Math.round((z - o[2]!) / VOXEL), q = at(i, j, k);
     wall[q] = 1; field[q] = 0;
   };
   for (let t = 0; t < tris.length; t += 3) {
+    if (t % 900 === 897) yield;
     const a = tris[t]!, b = tris[t + 1]!, c = tris[t + 2]!;
     const len = (p: number, q: number): number => Math.hypot(pos[q]! - pos[p]!, pos[q + 1]! - pos[p + 1]!, pos[q + 2]! - pos[p + 2]!);
     const e = Math.max(len(a, b), len(a, c), len(b, c));
@@ -119,20 +135,30 @@ export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, 
   const cap = Math.round((yMax - o[1]!) / VOXEL);
   for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) for (const j of [0, cap]) { const q = at(i, j, k); wall[q] = 1; field[q] = 0; }
   // the outside: a flood from the grid's corner through the voxels that are not wall (6 neighbours: it cannot slip through a wall sampled this finely)
-  const out = new Uint8Array(N), start = at(0, 1, 0), stack: number[] = [start]; out[start] = 1;
-  while (stack.length) {
-    const q = stack.pop()!, i = q % nx, j = Math.floor(q / nx) % ny, k = Math.floor(q / (nx * ny));
-    const next = [i > 0 ? q - 1 : -1, i < nx - 1 ? q + 1 : -1, j > 0 ? q - nx : -1, j < ny - 1 ? q + nx : -1, k > 0 ? q - nx * ny : -1, k < nz - 1 ? q + nx * ny : -1];
-    for (const r of next) if (r >= 0 && !out[r] && !wall[r]) { out[r] = 1; stack.push(r); }
+  // (a voxel is pushed once, when it is first reached, so the stack never holds more than N; which voxels are reached does not depend on the order they are visited in)
+  const out = new Uint8Array(N), start = at(0, 1, 0), stack = new Int32Array(N), nxy = nx * ny;
+  let sp = 0, popped = 0;
+  stack[sp++] = start; out[start] = 1;
+  const reach = (r: number): void => { if (!out[r] && !wall[r]) { out[r] = 1; stack[sp++] = r; } };
+  while (sp) {
+    if (++popped % 20000 === 0) yield;
+    const q = stack[--sp]!, i = q % nx, j = Math.floor(q / nx) % ny, k = Math.floor(q / nxy);
+    if (i > 0) reach(q - 1);
+    if (i < nx - 1) reach(q + 1);
+    if (j > 0) reach(q - nx);
+    if (j < ny - 1) reach(q + nx);
+    if (k > 0) reach(q - nxy);
+    if (k < nz - 1) reach(q + nxy);
   }
+  yield;
   // the exact squared distance to the nearest wall voxel, along x, then y, then z
   const m = Math.max(nx, ny, nz), v = new Int32Array(m), z = new Float64Array(m + 1), d = new Float64Array(m);
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) edt1(field, nx, at(0, j, k), 1, v, z, d);
-  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) edt1(field, ny, at(i, 0, k), nx, v, z, d);
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) edt1(field, nz, at(i, j, 0), nx * ny, v, z, d);
+  for (let k = 0; k < nz; k++) { for (let j = 0; j < ny; j++) edt1(field, nx, at(0, j, k), 1, v, z, d); if (k % 4 === 3) yield; }
+  for (let k = 0; k < nz; k++) { for (let i = 0; i < nx; i++) edt1(field, ny, at(i, 0, k), nx, v, z, d); if (k % 4 === 3) yield; }
+  for (let j = 0; j < ny; j++) { for (let i = 0; i < nx; i++) edt1(field, nz, at(i, j, 0), nx * ny, v, z, d); if (j % 8 === 7) yield; }
   // (signed, in scene units; measured against the true distance to the mesh's vertices, the field reads 0.7 voxel short, put back)
   const sdf = new Float32Array(N);
-  for (let q = 0; q < N; q++) { const dist = (Math.sqrt(field[q]!) + 0.4) * VOXEL; sdf[q] = out[q] ? -dist : dist; }
+  for (let q = 0; q < N; q++) { const dist = (Math.sqrt(field[q]!) + 0.4) * VOXEL; sdf[q] = out[q] ? -dist : dist; if (q % 300000 === 299999) yield; }
   return (px, py, pz) => {
     const gx = (px - o[0]!) / VOXEL, gy = (py - o[1]!) / VOXEL, gz = (pz - o[2]!) / VOXEL;
     if (gx < 0 || gy < 0 || gz < 0 || gx >= nx - 1 || gy >= ny - 1 || gz >= nz - 1) return -1;
@@ -149,12 +175,25 @@ export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, 
  * the DIRECTION_SPAN above it give `normal`, and `into` is the way the tube goes on into the stomach: toward the roomiest place of the lumen (70 degrees from `normal` at most).
  */
 export function geJunction(geo: BufferGeometry): GeJunction {
+  return drain(geJunctionSteps(geo));
+}
+const junctions = new WeakMap<BufferGeometry, GeJunction>();
+/** geJunction in steps (its distance field's: meshClearanceSteps), kept per geometry: the mesh does not change, so it is read once. */
+export function* geJunctionSteps(geo: BufferGeometry): Generator<void, GeJunction, void> {
+  const kept = junctions.get(geo);
+  if (kept) return kept;
+  const j = yield* readJunction(geo);
+  junctions.set(geo, j);
+  return j;
+}
+function* readJunction(geo: BufferGeometry): Generator<void, GeJunction, void> {
   const pos = geo.getAttribute('position').array, index = geo.index!.array;
   let top = -Infinity;
   for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i]!);
   // down the oesophagus from just under its ragged top end while the slice stays narrow
   const rows: { y: number; c: V3; half: number }[] = [];
   for (let y = top - 0.15; y > 0.2; y -= ROW) {
+    if (rows.length % 8 === 7) yield;
     const s = sliceAt(pos, y);
     if (!s || s.x1 - s.x0 > ESO_X || s.z1 - s.z0 > ESO_Z) { if (rows.length) break; continue; }
     rows.push({ y, c: [(s.x0 + s.x1) / 2, y, (s.z0 + s.z1) / 2], half: Math.min(s.x1 - s.x0, s.z1 - s.z0) / 2 });
@@ -165,7 +204,8 @@ export function geJunction(geo: BufferGeometry): GeJunction {
   // the direction: the tube's own run over the stretch above the opening
   const up = rows.find((r) => r.y >= centre[1] + DIRECTION_SPAN) ?? rows[0]!;
   const normal = unit(sub(centre, up.c));
-  const clearance = meshClearance(pos, index, centre[1] - CAP_BELOW, centre[1] + CAP_ABOVE);
+  yield;
+  const clearance = yield* meshClearanceSteps(pos, index, centre[1] - CAP_BELOW, centre[1] + CAP_ABOVE);
   // WHERE THE TUBE PASSES THE OPENING: the opening's own point with the most room in the lumen below it (the mouth is at the stomach's edge, with a wall close on one side; a body
   // seated under it has the
   // most lumen round it by the tube going through on the far side from that wall). Candidates on the opening's disk, and the room read a balloon's depth below along the oesophagus's direction.
@@ -174,6 +214,7 @@ export function geJunction(geo: BufferGeometry): GeJunction {
   const roomBelow = (p: V3): number => Math.min(...ENTRY_DEPTHS.map((t) => clearance(p[0] + normal[0] * t, p[1] + normal[1] * t, p[2] + normal[2] * t)));
   let entry: V3 = centre, entryRoom = roomBelow(centre);
   for (let rho = ENTRY_STEP; rho <= ENTRY_SHARE * radius + 1e-9; rho += ENTRY_STEP) {
+    yield;
     for (let a = 0; a < 16; a++) {
       const ph = (a / 16) * Math.PI * 2, c = Math.cos(ph) * rho, sn = Math.sin(ph) * rho;
       const p: V3 = [centre[0] + c * side1[0] + sn * side2[0], centre[1] + c * side1[1] + sn * side2[1], centre[2] + c * side1[2] + sn * side2[2]];
@@ -181,12 +222,14 @@ export function geJunction(geo: BufferGeometry): GeJunction {
       if (room > entryRoom + 1e-9) { entryRoom = room; entry = p; }
     }
   }
+  yield;
   // WHERE THE TUBE GOES ON: the direction with the most room in the lumen where a balloon is filled, straight on from the pass at distances down it (scene units), found over a cone
   // about the oesophagus's direction
   // out to MAX_TURN degrees: the smallest turn is kept among those with room within a hair of the best, so the tube goes no further round than it must.
   const sideA = side1, sideB = side2, roomIn = (d: V3): number => Math.min(...GO_ON_AT.map((t) => clearance(entry[0] + d[0] * t, entry[1] + d[1] * t, entry[2] + d[2] * t)));
   const tries: { d: V3; deg: number; room: number }[] = [];
   for (let deg = 0; deg <= MAX_TURN; deg += 5) {
+    yield;
     const th = (deg * Math.PI) / 180, c = Math.cos(th), sn = Math.sin(th);
     for (let a = 0; a < (deg ? 24 : 1); a++) {
       const ph = (a / 24) * Math.PI * 2, u = Math.cos(ph) * sn, w = Math.sin(ph) * sn;
@@ -194,6 +237,7 @@ export function geJunction(geo: BufferGeometry): GeJunction {
       tries.push({ d, deg, room: roomIn(d) });
     }
   }
+  yield;
   const best = Math.max(...tries.map((x) => x.room));
   const into = unit(tries.filter((x) => x.room >= best - ROOM_TOLERANCE).reduce((m, x) => (x.deg < m.deg ? x : m)).d);
   return { centre, radius, entry, normal, into, axis, clearance };

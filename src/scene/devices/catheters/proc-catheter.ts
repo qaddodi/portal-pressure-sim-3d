@@ -166,7 +166,15 @@ export class ProcCatheter {
     };
     // the shaft (a polymer tube with its dark hairline), revealed along its length up to the tip
     const rings = makeRings(nS);
-    const fill = (rs: typeof rings, radius: (i: number, d: number) => number): void => { rs.forEach((q, i) => { const d = (r.total * i) / (nS - 1); r3.point(d, q.c); r3.dir(d, q.t); q.r = radius(i, d); }); };
+    // (every tube is laid on the same course at the same lengths: the course is read once, for the shaft, and copied to the others; it was read five times, 30 ms of a catheter's
+    //  making in node, tests/first-open-spikes.test.ts)
+    const fill = (rs: typeof rings, radius: (i: number, d: number) => number): void => {
+      rs.forEach((q, i) => {
+        const d = (r.total * i) / (nS - 1);
+        if (rs === rings) { r3.point(d, q.c); r3.dir(d, q.t); } else { q.c.copy(rings[i]!.c); q.t.copy(rings[i]!.t); }
+        q.r = radius(i, d);
+      });
+    };
     // (the parts laid once along the whole route: laid again by `follow` when the vessel they lie in is drawn at another shape)
     const keep = (rs: typeof rings, g: BufferGeometry, sides: number, radius: (i: number, d: number) => number): void => { this.statics.push({ rs, g, sides, radius }); };
     fill(rings, () => rc);

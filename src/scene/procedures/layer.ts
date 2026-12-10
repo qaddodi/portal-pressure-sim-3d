@@ -15,8 +15,9 @@ import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
 import { Tamponade } from '../devices/balloons/tamponade.ts';
 import { tamponadeAt } from '../devices/balloons/tamponade-shape.ts';
-import { tubeLine } from '../devices/balloons/tamponade-path.ts';
-import { BULGE_STEPS, polyOf } from '../disease/ascites-pool.ts';
+import { tubeLineSteps } from '../devices/balloons/tamponade-path.ts';
+import { stepsOf } from '../prepare.ts';
+import { BULGE_STEPS, gutEdgesOnce, polyOf } from '../disease/ascites-pool.ts';
 import { ParacentesisNeedle } from '../devices/paracentesis.ts';
 import { dipsFrame, paracentesisAt, paracentesisFluidAt } from './instrument-frames.ts';
 import { Bands } from '../devices/bands.ts';
@@ -135,19 +136,20 @@ export class ProcedureLayer {
    * made at the first play it held that frame 10 to 50 ms in node (its tube written along the whole route, tests/first-open-spikes.test.ts).
    * A parked catheter costs a frame nothing: it is laid again for a new width only once it is on the figure (ProcCatheter.setLive).
    */
-  prepareJobs(): [string, () => void][] {
+  prepareJobs(): [string, () => boolean | void][] {
     // (one catheter a route and balloon: kinds that share both share it)
     const seen = new Set<string>();
-    return PREPARED_KINDS.flatMap((k): [string, () => void][] => {
+    return PREPARED_KINDS.flatMap((k): [string, () => boolean | void][] => {
       const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
       if (!rk || seen.has(key)) return [];
       seen.add(key);
       return [[`catheter ${k}`, () => { if (!this.gone) this.catheterFor(k); }]];
     }).concat([
-      // (the tamponade tube's line on the stomach mesh: its GE junction found from the mesh, 256 ms in node inside the balloon's first frame)
-      ['tamponade line', () => { tubeLine(); }],
+      // (the tamponade tube's line on the stomach mesh: its GE junction found from the mesh, 256 ms in node inside the balloon's first frame; in steps, 395 ms in one on an iPhone)
+      ['tamponade line', stepsOf(() => tubeLineSteps())],
       // (the belly's outline at each of its 69 fluid steps: the paracentesis needle meets the wall at the volume it drains to, a new step every few frames, 10 to 14 ms the first time each)
-      ...Array.from({ length: BULGE_STEPS + 1 }, (_, i): [string, () => void] => [`belly outline ${i}`, () => { polyOf(i); }]),
+      ['gut edges', () => { gutEdgesOnce(); }],
+      ...Array.from({ length: BULGE_STEPS + 1 }, (_, i): [string, () => boolean | void] => [`belly outline ${i}`, () => { polyOf(i); }]),
     ]);
   }
   private gone = false;

@@ -55,7 +55,10 @@ export function writeRings(g: BufferGeometry, rings: readonly Ring[], radialArg:
   const radial = (g.userData.radial as number | undefined) ?? radialArg;
   const pos = g.getAttribute('position') as BufferAttribute, nor = g.getAttribute('normal') as BufferAttribute, tan = g.getAttribute('tang') as BufferAttribute, uv = g.getAttribute('uv') as BufferAttribute;
   const n = rings.length;
-  for (let i = 0; i < n; i++) {
+  if (plainF32(pos, 3) && plainF32(nor, 3) && plainF32(tan, 3) && plainF32(uv, 2)) {
+    writeRingsFast(rings, radial, pos.array as Float32Array, nor.array as Float32Array, tan.array as Float32Array, uv.array as Float32Array, u0, u1, us);
+  }
+  else for (let i = 0; i < n; i++) {
     const ring = rings[i]!;
     ringSides(ring.t, n1, n2);
     // the radius's slope along the tube tilts the normal (a balloon's shoulders), so it shades as the swelling it is
@@ -82,6 +85,54 @@ export function writeRings(g: BufferGeometry, rings: readonly Ring[], radialArg:
   }
   pos.needsUpdate = nor.needsUpdate = tan.needsUpdate = uv.needsUpdate = true;
   g.computeBoundingSphere();
+}
+
+const plainF32 = (a: BufferAttribute, size: number): boolean => a.isBufferAttribute === true && !a.normalized && a.itemSize === size && a.array instanceof Float32Array;
+// (the angles round a ring, worked out once a side count: the same Math.cos and Math.sin of the same angles the loop took each vertex)
+const TRIG = new Map<number, Float64Array>();
+function trigOf(radial: number): Float64Array {
+  let t = TRIG.get(radial);
+  if (!t) {
+    t = new Float64Array(2 * (radial + 1));
+    for (let j = 0; j <= radial; j++) { const th = (j / radial) * Math.PI * 2; t[2 * j] = Math.cos(th); t[2 * j + 1] = Math.sin(th); }
+    TRIG.set(radial, t);
+  }
+  return t;
+}
+const f32 = Math.fround;
+/**
+ * writeRings straight into the attributes' arrays: what setXYZ stored, and what getX read back (a float32), to the bit; the ring angles' sines and cosines from a table. A tube was
+ * written through four attribute calls a vertex and read back through three (30 ms of a TIPS catheter's making in node, and every live tube every frame; tests/tube-rings-fast.test.ts).
+ */
+function writeRingsFast(rings: readonly Ring[], radial: number, P: Float32Array, N: Float32Array, T: Float32Array, UV: Float32Array, u0: number, u1: number, us?: ArrayLike<number>): void {
+  const n = rings.length, trig = trigOf(radial);
+  for (let i = 0; i < n; i++) {
+    const ring = rings[i]!;
+    ringSides(ring.t, n1, n2);
+    const a = rings[Math.max(0, i - 1)]!, b = rings[Math.min(n - 1, i + 1)]!;
+    const ds = a.c.distanceTo(ring.c) + ring.c.distanceTo(b.c) || 1, slope = (b.r - a.r) / ds;
+    const u = us ? us[i]! : ring.u ?? u0 + (u1 - u0) * (i / (n - 1)), cx = ring.c.x, cy = ring.c.y, cz = ring.c.z, r = ring.r;
+    const tx = tt.x, ty = tt.y, tz = tt.z, ax = n1.x, ay = n1.y, az = n1.z, bx = n2.x, by = n2.y, bz = n2.z;
+    for (let j = 0; j <= radial; j++) {
+      const ct = trig[2 * j]!, st = trig[2 * j + 1]!, k = i * (radial + 1) + j, k3 = 3 * k;
+      let px: number, py: number, pz: number, qx: number, qy: number, qz: number;
+      if (ring.rd === undefined) {
+        const dx = ax * ct + bx * st, dy = ay * ct + by * st, dz = az * ct + bz * st;
+        px = cx + dx * r; py = cy + dy * r; pz = cz + dz * r;
+        qx = f32(dx - tx * slope); qy = f32(dy - ty * slope); qz = f32(dz - tz * slope);
+      } else {
+        const rd = Math.max(ring.rd, 1e-9), wa = ct * r, wb = st * rd, ka = ct / Math.max(r, 1e-9), kb = st / rd;
+        px = cx + ax * wa + bx * wb; py = cy + ay * wa + by * wb; pz = cz + az * wa + bz * wb;
+        const ex = ax * ka + bx * kb, ey = ay * ka + by * kb, ez = az * ka + bz * kb, el = Math.hypot(ex, ey, ez) || 1;
+        qx = f32(ex / el - tx * slope); qy = f32(ey / el - ty * slope); qz = f32(ez / el - tz * slope);
+      }
+      P[k3] = px; P[k3 + 1] = py; P[k3 + 2] = pz;
+      const l = Math.hypot(qx, qy, qz) || 1;
+      N[k3] = qx / l; N[k3 + 1] = qy / l; N[k3 + 2] = qz / l;
+      T[k3] = tx; T[k3 + 1] = ty; T[k3 + 2] = tz;
+      UV[2 * k] = u; UV[2 * k + 1] = j / radial;
+    }
+  }
 }
 
 /** The part of a tube between ring `i0` and ring `i1` (draw range over its index buffer): a column that fills part of a route without rebuilding. */

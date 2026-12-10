@@ -208,6 +208,14 @@ export function bendArc(deg) {
  * the balloon a little, never a lot. → { mouth, dir, deg, p0 (the balloon's upper end, drawn up), b, L }
  */
 export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
+  const g = fitGasSteps(poly, mouth);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/**
+ * fitGas a step at a time (each `yield`, a widest() of a millisecond or so): the whole search took 40 ms in node in one go, inside the quiet
+ * background's step that makes the tamponade tube's line (iPhone ?perf at 6425ffe6). The same fit; only where the work pauses differs.
+ */
+export function* fitGasSteps(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
   const { slack, ratio, bMax, neck } = GAS;
   // (The balloon's upper end is where the tube's bend ends, the cardia being where it is on this outline: the same bend as the tube's, so the tube runs on into the balloon.)
   const { E } = eso(), start = [mouth[0] + E[0] - esoAt(251).c, mouth[1] + E[1] - 251];
@@ -230,7 +238,8 @@ export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
   // size found angle by angle.
   const angles = [];
   for (let deg = 20; deg <= 80; deg += 2) angles.push(deg);
-  const full = angles.filter((d) => widest(d, 0, 16) >= bMax);
+  const full = [];
+  for (const d of angles) { if (widest(d, 0, 16) >= bMax) full.push(d); yield; }
   let deg, b;
   if (full.length) {
     const runs = [[full[0]]];
@@ -239,7 +248,9 @@ export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
     deg = (run[0] + run[run.length - 1]) / 2;
     b = widest(deg, 16, 32);
   } else {
-    const tried = angles.map((d) => [d, widest(d, 8, 16)]), top = Math.max(...tried.map((x) => x[1]));
+    const tried = [];
+    for (const d of angles) { tried.push([d, widest(d, 8, 16)]); yield; }
+    const top = Math.max(...tried.map((x) => x[1]));
     deg = tried.find((x) => x[1] === top)[0];
     b = widest(deg, 16, 32);
   }
@@ -248,6 +259,12 @@ export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
 }
 let FIT = null;
 const fit = () => FIT || (FIT = fitGas());
+/** tubePath, its fit made a step at a time (fitGasSteps). */
+export function* tubePathSteps() {
+  if (!FIT) FIT = yield* fitGasSteps();
+  yield;
+  return tubePath();
+}
 
 
 // ── The tube ──────────────────────────────────────────

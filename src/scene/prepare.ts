@@ -4,12 +4,16 @@
 // Every such cache says here how to fill it ahead; the quiet background fills them one a slice after the first picture (Stage.tsx), so the first ask finds it made. A cache that is asked for
 // before its turn is filled by the ask, as before, and its job then finds nothing to do. Nothing drawn changes: the same work, done earlier.
 
-interface Job { tag: string; run(): void }
+interface Job { tag: string; run(): boolean | void }
 const queue: Job[] = [];
 const named = new Set<string>();
 
-/** Fills a lazy cache ahead of its first ask (once per tag; a tag asked again is ignored). `run` must be safe to call when the cache is already filled, and change nothing that is drawn. */
-export function prepareAhead(tag: string, run: () => void): void {
+/**
+ * Fills a lazy cache ahead of its first ask (once per tag; a tag asked again is ignored). `run` must be safe to call when the cache is already filled, and change nothing that is drawn.
+ * A step is held to about a millisecond or two (tests/first-open-spikes.test.ts fails a step over its budget): a cache that takes longer is made in steps, `run` returning true while
+ * there is more (`stepsOf`), so the quiet slot can give the page its frames between them.
+ */
+export function prepareAhead(tag: string, run: () => boolean | void): void {
   if (named.has(tag)) return;
   named.add(tag); queue.push({ tag, run });
 }
@@ -20,9 +24,18 @@ export function prepareStep(): boolean {
   const j = queue.shift();
   if (!j) return false;
   preparedLast = j.tag;
-  try { j.run(); } catch { /* (left to its own first ask, which says why) */ }
+  let more = false;
+  try { more = j.run() === true; } catch { /* (left to its own first ask, which says why) */ }
+  if (more) queue.unshift(j);
   return queue.length > 0;
 }
+/** A stepwise build as a job: each call takes one step of the generator (made at the first call); true while it has more. */
+export function stepsOf(make: () => Generator<void, unknown, void>): () => boolean {
+  let g: Generator<void, unknown, void> | null = null;
+  return () => { g ??= make(); return !g.next().done; };
+}
+/** A build with nothing to do (a cache whose source is not there). */
+export function* nothing(): Generator<void, void, void> { /* (nothing to make) */ }
 /** The caches not filled yet. */
 export const preparePending = (): number => queue.length;
 /** Fills them all now (a test standing in for the background). */

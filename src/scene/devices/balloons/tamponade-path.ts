@@ -15,12 +15,12 @@
 import { Vector3 } from 'three';
 import { UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
 import { BALLOON } from '../../procedures/copied/balloon-eso.js';
-import { GAS, tubePath } from '../../procedures/copied/balloon-gas.js';
+import { GAS, tubePath, tubePathSteps } from '../../procedures/copied/balloon-gas.js';
 import { DEVICE_BEND_RADII, arcOf, filletPath, limitBend, pointAtArc, type V3 } from '../bend-path.ts';
 import { ringSides } from '../tube-rings.ts';
 import { scopeZ, wayShift } from '../probes/scope.ts';
 import { ORGAN_MESHES } from '../../organs/meshes.ts';
-import { type GeJunction, geJunction, liftJunction } from '../../organs/ge-junction.ts';
+import { type GeJunction, drain, geJunctionSteps, liftJunction } from '../../organs/ge-junction.ts';
 import { ORGAN_Z } from '../../organs/z.ts';
 
 const U = UNITS_PER_SCENE;
@@ -67,12 +67,20 @@ const scene3 = (p: readonly number[]): V3 => { scenePoint(p[0]!, p[1]!, V); retu
 const kept = new WeakMap<object, TubeLine>();
 /** The tube's line. Worked out once per path, once the stomach mesh is in; before that the 2D way, unkept (the device is asked again at the next draw). */
 export function tubeLine(path: Tube2D = tubePath() as Tube2D): TubeLine {
+  return drain(tubeLineSteps(path));
+}
+/**
+ * tubeLine in steps of a millisecond or two (each `yield`): reading the junction from the stomach mesh and seating the balloon's way took 260 ms in node, 395 ms on an iPhone, as one
+ * step of the quiet background (iPhone ?perf at 6425ffe6). The same line; only where the work pauses differs (procedures/layer.ts prepareJobs runs it a step a time).
+ */
+export function* tubeLineSteps(given?: Tube2D): Generator<void, TubeLine, void> {
+  const path = given ?? ((yield* tubePathSteps()) as Tube2D);
   const hit = kept.get(path);
   if (hit) return hit;
   let junction: GeJunction | null = null;
-  try { junction = liftJunction(geJunction(ORGAN_MESHES.stomach!()), ORGAN_Z.stomach ?? 0); } catch { junction = null; }
+  try { junction = liftJunction(yield* geJunctionSteps(ORGAN_MESHES.stomach!()), ORGAN_Z.stomach ?? 0); } catch { junction = null; }
   if (!junction) return { path, pts: path.pts.map(scene3), cum: path.arc.slice(), junction: null, opening: path.p0Arc };
-  const line = layLine(path, junction);
+  const line = yield* layLine(path, junction);
   kept.set(path, line);
   return line;
 }
@@ -87,7 +95,7 @@ export function tubeLine(path: Tube2D = tubePath() as Tube2D): TubeLine {
  */
 const WAY_TURN = 60, SEAT_DROP = [2, 5, 8, 11, 14, 18, 22, 26] as const, SIZE_TOLERANCE = 0.3;
 interface Way { d: V3; b: number; drop: number }
-function seatWay(j: GeJunction, C: V3, R: number, bMax: number): Way {
+function* seatWay(j: GeJunction, C: V3, R: number, bMax: number): Generator<void, Way, void> {
   const N = j.normal, a: V3 = (() => { const t: V3 = Math.abs(N[0]) < 0.9 ? [0, -N[2], N[1]] : [N[2], 0, -N[0]]; const l = Math.hypot(...t); return [t[0] / l, t[1] / l, t[2] / l]; })();
   const b: V3 = [N[1] * a[2] - N[2] * a[1], N[2] * a[0] - N[0] * a[2], N[0] * a[1] - N[1] * a[0]];
   // (the best so far: a way is only worked on if it holds a balloon a hair bigger, so most are turned down by one try)
@@ -108,15 +116,15 @@ function seatWay(j: GeJunction, C: V3, R: number, bMax: number): Way {
     drop = holds(lo);
     best = { d, b: lo, drop };
   };
-  for (let deg = 0; deg <= WAY_TURN; deg += 10) for (let k = 0; k < (deg ? 12 : 1); k++) tryWay(deg, (k / 12) * Math.PI * 2, SEAT_DROP);
+  for (let deg = 0; deg <= WAY_TURN; deg += 10) for (let k = 0; k < (deg ? 12 : 1); k++) { tryWay(deg, (k / 12) * Math.PI * 2, SEAT_DROP); yield; }
   // (the fine search: about the best of the coarse one, a step either side in turn and azimuth, and the drops either side)
   const coarse = best, cd = coarse.d, cdeg = (Math.acos(Math.min(1, cd[0] * N[0] + cd[1] * N[1] + cd[2] * N[2])) * 180) / Math.PI;
   const caz = Math.atan2(cd[0] * b[0] + cd[1] * b[1] + cd[2] * b[2], cd[0] * a[0] + cd[1] * a[1] + cd[2] * a[2]);
-  for (const dd of [-5, 0, 5]) for (const da of [-1, 0, 1]) tryWay(Math.min(WAY_TURN, cdeg + dd), caz + (da * Math.PI) / 12, [coarse.drop - 1.5, coarse.drop, coarse.drop + 1.5]);
+  for (const dd of [-5, 0, 5]) for (const da of [-1, 0, 1]) { tryWay(Math.min(WAY_TURN, cdeg + dd), caz + (da * Math.PI) / 12, [coarse.drop - 1.5, coarse.drop, coarse.drop + 1.5]); yield; }
   return best;
 }
 
-function layLine(path: Tube2D, j: GeJunction): TubeLine {
+function* layLine(path: Tube2D, j: GeJunction): Generator<void, TubeLine, void> {
   const C = j.entry, R = (TUBE_MIN_BEND * TURN_MARGIN) / U, base = j.centre;
   // the oesophagus above the opening: the 2D way's samples that are clear above it, in the scene, with the 2D arc lengths, eased over to the point of the opening the tube passes
   // through (`entry`, the side with the most lumen below)
@@ -127,9 +135,10 @@ function layLine(path: Tube2D, j: GeJunction): TubeLine {
     const h = Math.min(1, (p[1] - base[1]) / ENTRY_LEAD), w = 1 - h * h * (3 - 2 * h);
     pts.push([p[0] + (C[0] - base[0]) * w, p[1] + (C[1] - base[1]) * w, p[2] + (C[2] - base[2]) * w]); cum.push(path.arc[i]!);
   }
+  yield;
   const last = pts[pts.length - 1]!, opening = cum[cum.length - 1]! + Math.hypot(C[0] - last[0], C[1] - last[1], C[2] - last[2]) * U;
   // from the opening: straight on along the oesophagus's direction, then one arc into the lumen. The corner is placed so the arc begins AT the opening (its tangent length is the leg in).
-  const N = j.normal, way = seatWay(j, C, R, GAS_B_MAX / U), D = way.d, cos = N[0] * D[0] + N[1] * D[1] + N[2] * D[2], turn = Math.acos(Math.min(1, Math.max(-1, cos)));
+  const N = j.normal, way = yield* seatWay(j, C, R, GAS_B_MAX / U), D = way.d, cos = N[0] * D[0] + N[1] * D[1] + N[2] * D[2], turn = Math.acos(Math.min(1, Math.max(-1, cos)));
   const T = turn > 1e-3 ? R * Math.tan(turn / 2) : 0, remain = LINE_BELOW / U;
   const corner: V3 = [C[0] + N[0] * T, C[1] + N[1] * T, C[2] + N[2] * T], end: V3 = [corner[0] + D[0] * remain, corner[1] + D[1] * remain, corner[2] + D[2] * remain];
   const lay = filletPath([C, corner, end], R, STEP / U);
