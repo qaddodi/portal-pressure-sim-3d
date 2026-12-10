@@ -57,7 +57,8 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 5. Preset switch slowness (settleQuick in the ascites fluid sub-steps, cirr-decomp 1.1 s to 8 s): bake at build, cheaper sub-step, or idle prewarm. Partly done (baked patients load).
 6. Main-branch merge of the integration branch: only when he says. Not requested.
 7. Model limits found while building the Doppler fit: a stent with a waist lifts the middle velocity only, so a middle reading below the ends is not reachable; the hepatic artery reads about 270/120 where a real patient reads 79/30 unless the fit sets `habr`.
-8. Small known leftovers: Carvedilol slide 5 close-up (HVPG label crossed by the FHVP leader); Balance slide 6 of the ascites talk still glows the liver. None asked for.
+8. Untreated cirrhosis at 100% stepped by weeks reaches RA 10 to 13 (CO ~11): the kidney balances only once the atrium is stretched. Kept by his ruling (10 Dec, "Keep it, document why"); why, the arithmetic and the laws tried are in the engine's literature/notes/untreated-ra-overflow.md (hales-engine PR 76, not merged). Known off: CO above cohorts, atrium filled from inside.
+9. Small known leftovers: Carvedilol slide 5 close-up (HVPG label crossed by the FHVP leader); Balance slide 6 of the ascites talk still glows the liver. None asked for.
 
 **Parked on purpose:** GFR, FF, FENa, creatinine, HRS (branch e4fa65b on the engine, dropped 7 Dec); engine audit items on hold per him (37/37 overstated, renin direction, terlipressin urine Na, Banares timing, albumin 1.88); NSBB set-point engine branch. **Rejected, must never return:** Wedge routes, sharp neighbour lobule copies and "Detailed neighbours", dye, Lite figure, card flip/settings side, editor mode, large cel dew beads, drops that bend what is under them.
 
