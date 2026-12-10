@@ -70,7 +70,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 
 Each push adds one line: date and time (Eastern), hash, who (thread or agent), what was wrong, how it was fixed, how to test, and "pushed, not yet seen". Commit your work first, then add the line with that commit's hash and push both commits together. Keep each line under about 60 words.
 
-- 10 Dec 6:30 AM, this file created (docs-only, no code), handoff thread. Seeded from the 8 Dec handoff, his memories and instructions, and the git log to 624ab7889. To test: nothing to run; read it.
+- 10 Dec 6:30 AM, 72ab38ffa, handoff thread. This file created and AGENTS.md points at it (docs-only, no code). Seeded from the 8 Dec handoff, his memories and instructions, and the git log to 624ab7889. To test: nothing to run; read it.
 - 9 Dec 9:46 PM, 624ab7889, SVC thread. Wrong: the skin kept an opening at the mouth of the absent epigastric vein, so from the left you looked through the SVC onto the atrium. Fixed: that vein is a growing arm where two arms stay, wall runs on whole; render at his framing shows no hole. To test: Healthy, Anatomy, zoom on the SVC, orbit left. Pushed, not yet seen.
 - 9 Dec 8:00 PM, ce7a954e6, SVC thread. Wrong: round hole at the epigastric vein's stub (pixels with no weight dropped whole). Fixed: shader shares such pixels among kept arms. Missed on his device; the real cause is the entry above. Pushed, not yet seen.
 - 9 Dec 4:13 PM, 3f3db782f, SVC thread. Wrong: skin SVC_E kept the weight of an arm drawn only with the paraumbilical collateral, so dithering made holes. Fixed: route arms keep their host (arm-keep.ts). Missed on his device. Pushed, not yet seen.
