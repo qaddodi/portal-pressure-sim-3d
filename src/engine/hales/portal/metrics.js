@@ -116,6 +116,7 @@ export function computeMetrics(eng, out = null, opts = null) {
   const he = part(r, 'heRisk'); he.index = heIdx; he.label = heIdx < 0.2 ? 'Low' : heIdx < 0.45 ? 'Moderate' : 'High';
   const bl = part(r, 'blood');
   bl.volume = bv + eng.pregnancyPlasma(); bl.lossPct = lossPct; bl.lost = eng.blood.lost; bl.hct = hct; bl.hb = (hct * 100) / 3; bl.shock = shock;
+  bl.room = eng.bloodRoom();   // (mL an instant loss can still take before the floor, engine.js hemorrhage)
   // (Where the hemoglobin is heading once the plasma has refilled, or a unit's extra plasma has gone: the reading lags a bleed by a day.)
   bl.hbSettled = eng.hbSettled();
   let bleeding = null;

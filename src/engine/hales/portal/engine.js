@@ -2329,7 +2329,7 @@ export class Engine {
     // pressures leave the range the model stands on (a healthy patient at 40 % of its volume reads a mean pressure of 2 mmHg, at 10 % -9; a cirrhotic one 13 at half) and the blood volume went negative
     // (the Advanced -500 mL button, pressed 14 times: -1,999 mL, re-audit 10 Dec 2026, A7b; the floor is Mohammad's pick). A bleed that runs (a rupture) is not taken here: it leaks in proportion to
     // the pressure it is under.
-    mL = Math.min(mL, Math.max(0, this.bloodVolume() - this.bloodFloor()));
+    mL = Math.min(mL, this.bloodRoom());
     if (!(mL > 0)) return 0;
     const hct = this.hctEq();
     const per = mL / 2;
@@ -2346,6 +2346,8 @@ export class Engine {
   }
   /** The blood volume (mL) an instant loss cannot take the patient below: BLEED_FLOOR of the volume it refills toward. */
   bloodFloor() { return BLEED_FLOOR * Math.max(1000, this.refillTarget()); }
+  /** The mL an instant loss (hemorrhage) can still take before the floor: what the Advanced row reads to say how much blood is left to take. */
+  bloodRoom() { return Math.max(0, this.bloodVolume() - this.bloodFloor()); }
 
   rupture(site, tear = 0.6) {
     this.bleed = { active: true, site, G: 0.25 * tear, clot: 0, press: 0, total: 0, tear, t0: this.t, day: this.day };

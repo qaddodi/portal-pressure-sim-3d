@@ -15,6 +15,8 @@ import { Button } from '../surface/Button.tsx';
 import './advanced.css';
 import { Switch } from '../surface/Row.tsx';
 import { Fade } from '../fade.tsx';
+import { latest, useShownKey } from '../../engine/index.ts';
+import { bloodRowKey, bloodRowLine, hemorrhageAsk } from './blood-row.ts';
 
 
 /** the word of an action row's button */
@@ -73,6 +75,19 @@ function Toggle({ c }: { c: AdvControl }) {
   );
 }
 
+/** The "− 500 mL" row: its small line says how much blood is left, and Start goes quiet at the floor (blood-row.ts; his pick A, 10 Dec 2026). */
+function HemorrhageRow({ act }: { act: (typeof ADV_ACTS)[number] }) {
+  const key = useShownKey(bloodRowKey);
+  const off = key !== '' && key.endsWith('|0');
+  return (
+    <div className="adv-act">
+      <span className="adv-act-w"><b>{act.label}</b><small>{bloodRowLine(act.sub, key)}</small></span>
+      <Button kind="text" disabled={off} aria-label={`${ADV_START} ${act.label}`}
+        onClick={() => { const mL = hemorrhageAsk(act.action.mL as number, latest.frame); if (mL >= 1) sendAction({ ...act.action, mL }); }}>{ADV_START}</Button>
+    </div>
+  );
+}
+
 export function Advanced() {
   const [shut] = useState(shutNow);
   return (
@@ -84,12 +99,12 @@ export function Advanced() {
             {sec.controls.map((id) => { const c = ADV_CONTROLS[id]; return c.type === 'slider' ? <Slider key={id} c={c} /> : <Toggle key={id} c={c} />; })}
             {sec.acts ? (
               <div className="adv-acts">
-                {ADV_ACTS.map((a) => (
+                {ADV_ACTS.map((a) => (a.action.kind === 'hemorrhage' ? <HemorrhageRow key={a.label} act={a} /> : (
                   <div key={a.label} className="adv-act">
                     <span className="adv-act-w"><b>{a.label}</b><small>{a.sub}</small></span>
                     <Button kind="text" aria-label={`${ADV_START} ${a.label}`} onClick={() => sendAction(a.action)}>{ADV_START}</Button>
                   </div>
-                ))}
+                )))}
               </div>
             ) : null}
           </div>
