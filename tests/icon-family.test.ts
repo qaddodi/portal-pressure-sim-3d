@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ICON_PATHS, ICON_STROKE } from '../src/ui/shell/icon-paths.ts';
-import { DEPTH_ROWS } from '../src/ui/settings/depth-rows.ts';
+import { DEPTH_ROWS, AUTO_DETAIL_ROW } from '../src/ui/settings/depth-rows.ts';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const SRC = walk('src').filter((p) => /\.(tsx?|js|css)$/.test(p));
@@ -47,6 +47,7 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   const rows = DEPTH_ROWS.map((r) => r.icon);
   assert.equal(new Set(rows).size, rows.length, 'each Figure depth row has its own glyph');
   assert.ok(!rows.includes('layers') && !rows.includes('liver'), 'layers is the Show menu, liver the organ');
+  assert.equal(AUTO_DETAIL_ROW.icon, 'detail-auto', 'Auto detail has its own glyph, not the Show menu\'s layers (pick 4A, 10 Dec)');
   const gauges = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths')).filter((p) => /['"]gauge['"]/.test(read(p)));
   assert.deepEqual(gauges, ['src/ui/shell/features.ts'], 'the gauge is Tests and nothing else');
   const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/copied/dock-words.copied.js');

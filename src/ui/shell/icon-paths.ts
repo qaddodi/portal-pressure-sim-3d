@@ -46,6 +46,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   reset: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4',
   // Show menu
   layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
+  // Auto detail: a square coarse on the left, fine on the right (look-fixes pick 4A, 10 Dec; it borrowed the Show menu's layers)
+  'detail-auto': 'M4 4h16v16H4zM12 4v16M4 12h8M12 8h8M12 12h8M12 16h8M16 4v16',
   // Tests
   gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M6.5 9.5l1 1M12 6.5V8M17.5 9.5l-1 1',
   // Treat, diuretics (ink centred on 12, 12)
