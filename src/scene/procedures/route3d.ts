@@ -396,7 +396,12 @@ export function route3d(kind: string): Route3D | null {
     const [i, u] = bracket(d), a = 3 * (i - 1), b = 3 * i, L = live!;
     return o.set(L[a]! + (L[b]! - L[a]!) * u, L[a + 1]! + (L[b + 1]! - L[a + 1]!) * u, L[a + 2]! + (L[b + 2]! - L[a + 2]!) * u);
   };
+  // (the narrowed path is laid when a point is first asked for after the widths moved, never in `setLive` itself: a catheter made ahead and parked
+  //  (scene/prepare.ts) is told every engine frame's widths, and laying its path there was 15 to 50 ms of `limitBend` a frame for a device nobody sees,
+  //  the iPhone's "engine: vessel data" frames at 6425ffe6. The path is the same one: it reads only the widths and the settle set at `setLive`.)
+  let liveDue = false, liveSettleAt = liveSettle;
   const point = (d: number, o = new Vector3()): Vector3 => {
+    if (liveDue) { liveDue = false; live = anyNarrow ? narrowedPath() : null; }
     if (live) return followAt(d, liveAt(d, o));
     return point0(d, o);
   };
@@ -415,7 +420,7 @@ export function route3d(kind: string): Route3D | null {
       share0[i] = lumenShare(vessels, L[i]![0], L[i]![1], L[i]![2]);
     }
     const P = limitBend(L, {
-      minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettle,
+      minR: rcS * DEVICE_BEND_RADII.catheter, window: rcS * BEND_WINDOW_RC, anchor: C0, settle: rcS * liveSettleAt,
       allow: (i, p) => within(p[0], p[1], p[2], Math.max(CORNER_COMFORT, share0[i]!) + 1e-9),
     });
     const out = new Float32Array(3 * n);
@@ -447,7 +452,7 @@ export function route3d(kind: string): Route3D | null {
       for (let pass = 0; pass < 3; pass++) { const q = new Float64Array(n); for (let i = 0; i < n; i++) { let t = 0, w = 0; for (let k = -SWELL_BLUR; k <= SWELL_BLUR; k++) { const j = Math.min(n - 1, Math.max(0, i + k)); t += a[j]!; w++; } q[i] = t / w; } a = q; }
       anyNarrow = false;
       for (let i = 0; i < n; i++) { sw[i] = Math.min(SWELL_CAP, a[i]!); if (sw[i]! < 0.9999) anyNarrow = true; }
-      live = anyNarrow ? narrowedPath() : null;
+      liveSettleAt = liveSettle; liveDue = true;
       return true;
     },
     rc: 0,

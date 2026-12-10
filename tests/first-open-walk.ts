@@ -18,6 +18,8 @@ const { ROUTE_KINDS } = await import('../src/scene/procedures/route.ts');
 const { prepareAhead, prepareStep, preparePending } = await import('../src/scene/prepare.ts');
 const prepareMod = await import('../src/scene/prepare.ts');
 const { PROCS, MEASURES, GRAFTS, ENDO, PLUGS } = await import('../src/scene/procedures/copied/proc-anim.js');
+const { fixedSource } = await import('../src/scene/model-source.ts');
+const { presetState } = await import('./b4-presets.ts');
 
 // (a garbage collection inside a frame is the machine's, not the figure's: one is run before each open, so the walk times the figure's own work)
 setFlagsFromString('--expose-gc');
@@ -25,14 +27,17 @@ const gc = runInNewContext('gc') as () => void;
 /** The frames after an open that are held to the budget. */
 const OPEN_FRAMES = 40;
 
-export interface Walk { pending: number; made: number; after: number; over: string[]; worst: string[]; slowSteps: string[] }
+export interface Walk { pending: number; made: number; after: number; over: string[]; worst: string[]; slowSteps: string[]; modelOver: string[]; glideOver: string[]; modelWorst: string }
 
 /**
  * Boots a phone-size scene, lets the background make what it makes ahead (`slowSteps`: each of its steps over `stepBudget` ms), then opens every device, procedure and the Circuit
  * (`over`: each open with a frame over `budget` ms).
  */
 export async function walk(budget: number, stepBudget: number): Promise<Walk> {
-  const s = new CelScene();
+  // (a real patient, so every engine frame reaches the scene as it does in the app: the vessels' live widths, the disease, the presence)
+  const [well, sick] = [await presetState('healthy'), await presetState('cirr-decomp')];
+  const src = fixedSource({ ...well.frame, running: true } as never, well.params, { P: well.healthyP, Q: well.frame.Q as never });
+  const s = new CelScene({ source: src });
   await s.organsBuilt;
   s.resize(440, 894); s.setPhone(true);
   let now = 0;
@@ -43,6 +48,7 @@ export async function walk(budget: number, stepBudget: number): Promise<Walk> {
     for (const k in s.systemMs) { const d = s.systemMs[k]! - (was[k] ?? 0); ms += d; if (d > top) { top = d; by = k; } }
     return { ms, by };
   };
+  s.dataChanged();
   for (let i = 0; i < 120; i++) frame();   // (the boot frames, under the splash)
   // what the app does after its first picture: the routes from their worker (route-client.ts), then the quiet background's jobs (Stage.tsx)
   for (const k of ROUTE_KINDS) route3d(k);
@@ -55,6 +61,31 @@ export async function walk(budget: number, stepBudget: number): Promise<Walk> {
     if (!more) break;
   }
   const pending = preparePending();
+  // ENGINE FRAMES with everything made ahead (iPhone ?perf at 6425ffe6, "engine: vessel data" 32 to 51 ms: every parked catheter laid its path again on each
+  // frame's vein widths): each new frame of numbers (`dataChanged`, the clock's 'engine' listener) is held to the budget (`modelOver`); the widths move a little
+  // every frame as the model's do, then the patient changes and changes back (a case, a slide). The scene's frame after each is measured too (`modelWorst`,
+  // `glideOver`), not yet held: a patient's glide is still 15 to 23 ms in node in places (the vessels' shapes, the belly's water).
+  const modelOver: string[] = [], glideOver: string[] = [];
+  let modelWorst = { ms: 0, at: '' };
+  const engineFrame = (at: string): void => {
+    let t0 = performance.now(); s.dataChanged(); const dc = performance.now() - t0;
+    t0 = performance.now(); const f = frame(); const up = performance.now() - t0;
+    for (const [what, ms] of [['numbers', dc], ['next frame', up]] as const) {
+      const by = what === 'next frame' ? `, most in "${f.by}"` : '';
+      if (ms > modelWorst.ms) modelWorst = { ms, at: `${at} ${what}${by}` };
+      if (ms > budget) (what === 'numbers' ? modelOver : glideOver).push(`${at}: ${what} ${ms.toFixed(1)} ms${by}`);
+    }
+  };
+  for (const [name, st] of [['healthy', well], ['cirr-decomp', sick], ['healthy again', well]] as const) {
+    const D = Float64Array.from(st.frame.D);
+    if (name !== 'healthy') { gc(); src.set({ ...st.frame, D, running: true, jump: true } as never, st.params); engineFrame(`the patient changed to ${name}`); }
+    for (let i = 0; i < 24; i++) {
+      const k = 1 + 0.004 * Math.sin(i), Dk = D.map((d) => d * k);
+      src.set({ ...st.frame, D: Dk, running: true } as never, st.params);
+      engineFrame(`${name}, engine frame ${i}`);
+    }
+    for (let i = 0; i < 120; i++) frame();
+  }
   const catheters = (): number => (s.procs as unknown as { caths: Map<string, unknown> }).caths.size;
   const made = catheters();
 
@@ -83,7 +114,7 @@ export async function walk(budget: number, stepBudget: number): Promise<Walk> {
   }
   const after = catheters();
   s.dispose();
-  return { pending, made, after, over, worst: worsts, slowSteps };
+  return { pending, made, after, over, worst: worsts, slowSteps, modelOver, glideOver, modelWorst: `${modelWorst.ms.toFixed(1)} ms, ${modelWorst.at}` };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) console.log(JSON.stringify(await walk(Number(process.argv[2]), Number(process.argv[3]))));

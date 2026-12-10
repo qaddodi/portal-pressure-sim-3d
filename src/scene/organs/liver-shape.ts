@@ -54,6 +54,8 @@ export class LiverShape {
     this.normals = Float32Array.from(normals);
   }
   private baked = 0;
+  /** Whether every vertex has its rest-place numbers (`warm` has run to the end). */
+  get warmed(): boolean { return !!this.nb && this.baked >= this.rest.length / 3; }
   /** Finds the rest-place numbers for vertices from where it stopped, for at most `ms` (0: all of them). True when every vertex has them. The organ layer calls it in idle slices after the liver is built, so the first scarred frame finds it done (apply finishes what is left if not). */
   warm(ms = 0): boolean {
     const r = this.rest, n = this.normals, cnt = r.length / 3;

@@ -2,6 +2,7 @@
 // (the Doppler's 42 ms "camera: scene probes", a procedure's first play) was always the same kind: something the figure makes the first time it is asked for, made inside that frame. This walk asks
 // for every one of them on a phone-size scene, the way a person does (every device on, every procedure played, the Circuit), after the quiet background has made what it makes ahead
 // (scene/prepare.ts), and holds every frame of every first open to one budget. A new device, procedure or lazy cache that costs a frame fails here, by name, before it reaches a phone.
+// The engine's frames are walked too, after it: each new frame of numbers on a real patient, and a patient change and back.
 // The scene's first frames (under the splash) are left out: nothing is on screen then. Run: node --test tests/first-open-spikes.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,11 +22,12 @@ const cold = async (): Promise<Walk> => {
 };
 
 test('every first open of a device, a procedure and a view stays inside a frame once the background has made what it makes ahead', { timeout: 300_000 }, async () => {
-  const w = await steadyAsync(cold, (r) => r.over.length + r.slowSteps.length === 0, (r) => r.over.length + r.slowSteps.length);
-  if (process.env.SPIKES_LOG) console.log(w.worst.join('\n'));
+  const w = await steadyAsync(cold, (r) => r.over.length + r.slowSteps.length + r.modelOver.length === 0, (r) => r.over.length + r.slowSteps.length + r.modelOver.length);
+  if (process.env.SPIKES_LOG) console.log([...w.worst, `engine frames: worst ${w.modelWorst}`, ...w.glideOver].join('\n'));
   assert.equal(w.pending, 0, 'the background queue ran out');
   assert.ok(w.made >= 8, `the background made ${w.made} catheters ahead`);
   assert.equal(w.after, w.made, 'a procedure made its catheter in a frame: it is not among the ones made ahead (ProcedureLayer.prepareJobs)');
   assert.deepEqual(w.slowSteps, [], `a step of the quiet background over ${IDLE_STEP_MAX_MS} ms holds the page between two frames: make it in steps (prepare.ts stepsOf)`);
+  assert.deepEqual(w.modelOver, [], `a new frame of the engine's numbers over ${FIRST_OPEN_FRAME_MAX_MS} ms with everything made ahead (Stage.tsx 'vessel data': cel.dataChanged): a device made ahead and parked must not work on each frame`);
   assert.deepEqual(w.over, [], `a first open over ${FIRST_OPEN_FRAME_MAX_MS} ms of the figure's own work in node (about twice that on an iPhone): make what it makes ahead (scene/prepare.ts)`);
 });
