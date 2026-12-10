@@ -60,7 +60,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     redwale: 'Beyond the HVPG, three things predict a first bleed: a large varix, red wale marks, and Child–Pugh B or C.',
     primary: 'For high-risk varices, carvedilol or another NSBB prevents the first bleed. Band ligation is for the patient who cannot take one.',
     secondary: 'After a bleed it is both: an NSBB with banding to eradication. A TIPS comes in early for the high-risk bleed, or later for a rebleed on both.',
-    predesci: 'Carvedilol is for CSPH itself, to prevent decompensation, not just for large varices. Read his fall on the card: {fact:nsbb.response.primary} is a response.',
+    predesci: 'Carvedilol is for CSPH itself, to prevent decompensation, not just for large varices. Read his HVPG on the card: {fact:nsbb.response} is a response.',
     umbilical: 'The paraumbilical vein off the left portal vein and the rectal veins are the other escape routes. Caput medusae is the first one at the bedside.',
     nograd: 'Severe TR, ascites, no varices. Portal and systemic pressures are both high, so there is no gradient to drive collaterals.',
     relation: 'With an HVPG {fact:hvpg.lt-10-mmhg} the veins keep their size. Above that, varix size and wall stress climb together.',

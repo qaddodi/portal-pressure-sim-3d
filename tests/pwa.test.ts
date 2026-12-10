@@ -377,3 +377,22 @@ test('the share card (og:image, 28 Nov, P-17) is served but never part of an ins
   assert.match(readFileSync('index.html', 'utf8'), /property="og:image" content="https:\/\/[^"]+\/brand\/og\.png"/);
   assert.ok(!listFiles('public').includes('brand/og.png'));
 });
+
+test('the iOS launch pictures are never held by the worker, at install or in the quiet fill (48 files, 1.7 MB: iOS keeps its own; audit 10 Dec)', () => {
+  const built: Record<string, string> = { 'index.html': '<link rel="apple-touch-startup-image" href="./brand/launch/a.png"><script src="./assets/m-12345678.js"></script>', 'assets/m-12345678.js': '', 'brand/launch/a.png': '', 'brand/launch/b.png': '' };
+  const { boot, later } = orderFiles(Object.keys(built).sort(), (f: string) => built[f] ?? '');
+  assert.deepEqual(boot.filter((f: string) => f.startsWith('brand/launch/')), []);
+  assert.deepEqual(later.filter((f: string) => f.startsWith('brand/launch/')), []);
+  assert.ok(boot.includes('assets/m-12345678.js'));
+});
+
+test('a held page is shown when the host answers with an error page (5xx or 404); with no copy held the host\'s answer is shown as it is', async () => {
+  const sw = buildSw({ build: 'n3', files: [], boot: ['index.html'], later: [] });
+  let down = false;
+  const w = runSw(sw, [], { fetch: () => Promise.resolve(down ? { status: 503, type: 'basic', clone() { return this; }, tag: 'error' } : { status: 200, type: 'basic', clone() { return this; }, tag: 'held' }) });
+  await w.fire('install');
+  down = true;
+  assert.equal(((await navigate(w)) as { tag: string }).tag, 'held', 'the host down: the held copy');
+  const none = runSw(sw, [], { fetch: () => Promise.resolve({ status: 503, type: 'basic', clone() { return this; }, tag: 'error' }) });
+  assert.equal(((await navigate(none)) as { tag: string }).tag, 'error', 'nothing held: the host\'s own answer');
+});

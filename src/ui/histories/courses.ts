@@ -8,7 +8,7 @@
 //   TIPS that has narrowed: the stent's lumen closes over months, the gradient and the fluid come back; Doppler shows it.
 //   Bleed, TIPS in 24 hours: a Child–Pugh B patient with active bleeding at endoscopy: a vasoactive drug, a band, and a preemptive TIPS within 72 hours (the sooner the better).
 //   Hepatitis C cured: carvedilol for clinically significant portal hypertension, a direct-acting antiviral, a sustained response; the gradient eases but stays over 10, so the beta-blocker goes on.
-//   Alcohol, abstinent: the cause removed, the fibrosis regresses, the fluid goes, diuretics stop, and a year without complications is recompensation.
+//   Alcohol, abstinent: the cause removed, the fibrosis regresses, the fluid goes, diuretics stop, and more than six months off diuretics with no complication is recompensation (Baveno VIII 7.4).
 //   PSVD: large varices and a first bleed with a normal HVPG; the gradient from the portal vein, not the wedged pressure, tells the story. Secondary prophylaxis: a beta-blocker and banding to eradication.
 //   BRTO: a bleeding gastric varix, the shunt it drains by closed; the esophageal varices that follow are the price, treated like any other.
 //   Pregnancy: portal pressure rises with the blood volume; a beta-blocker in the second trimester (not banding as well), delivery at term.
@@ -276,9 +276,9 @@ export const COURSES: readonly Course[] = [
         detail: `Portal hypertension with ascites: ${factText('drug.dose-6p25-mg')} a day, then ${factText('carvedilol.dose-12p5-mg')} a day, `
           + 'while the systolic pressure stays above 90 and the kidneys hold.' },
       { day: 250, id: 'diurOff', set: { diuretics: false }, label: 'Diuretics stopped', detail: 'The ascites has been gone for weeks: spironolactone and furosemide are stopped, and the fluid does not come back.' },
-      { day: 620, id: 'recomp', note: { title: 'Recompensated', detail: 'Over a year without alcohol, with no ascites off diuretics, no bleed and no confusion, and the albumin back up (Baveno VIII). Carvedilol goes on while the portal hypertension lasts.', sev: 'ok' } },
+      { day: 440, id: 'recomp', note: { title: 'Recompensated', detail: 'More than six months off diuretics with no ascites, no bleed and no confusion, the cause removed and the albumin back up (Baveno VIII). Carvedilol goes on while the portal hypertension lasts.', sev: 'ok' } },
     ],
-    story: 'Decompensated alcohol cirrhosis with ascites. Abstinent from Day {abstain}, carvedilol from Day {carvedilol}. The fluid is gone by Day {diurOff} and diuretics stop; a year later, on Day {recomp}, the patient is recompensated.',
+    story: 'Decompensated alcohol cirrhosis with ascites. Abstinent from Day {abstain}, carvedilol from Day {carvedilol}. The fluid is gone by Day {diurOff} and diuretics stop; more than six months later, on Day {recomp}, the patient is recompensated.',
     path: 'Abstinence, carvedilol, diuretics stop',
     state: ['hvpg', 'ascites', 'meds'],
     // (abstinence is the liver's own change; recompensation is the sinusoid's resistance falling as the fibrosis regresses)
@@ -321,7 +321,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['albumin'], settle: 14,
     steps: [
       { day: 20, id: 'bleed', act: 'bleed', site: 'GV' },
-      { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} Up to ${VASO.days.replace(' to ', ' to ')} days.` },
+      { day: 20, id: 'vasoactive', set: vasoOn, label: VASO.label, detail: `${vasoDetail('A vasoactive drug for the bleed from a gastric varix:')} For ${VASO.days}.` },
       { day: 20, id: 'glue', scope: true, set: { occluded: { C2: true } }, label: 'EUS coils and glue',
         detail: `Endoscopy within ${factText('endoscopy.within-12-hours')}. A band cannot close a varix this large: EUS-guided coils hold cyanoacrylate glue in it, the varix is obliterated and the bleeding stops (Baveno VIII). The gastrorenal shunt stays open, so it is closed next.` },
       { day: 23, id: 'brto', set: { drugs: vasoOff, occluded: { C5: true } }, label: 'BRTO', detail: 'Balloon-occluded retrograde transvenous obliteration of the gastrorenal shunt, three days after the bleed. The varix thromboses; the portal pressure and the ascites can rise afterwards.' },

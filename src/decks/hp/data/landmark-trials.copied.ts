@@ -352,7 +352,7 @@ const DECK_DATA: CopiedDeck = {
      [
       "**HVPG** at the bleed {fact:tips.preemptive.hvpg}",
       "hvpg",
-      ">",
+      ">=",
       20
      ]
     ],

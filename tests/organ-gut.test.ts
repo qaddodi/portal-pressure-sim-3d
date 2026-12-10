@@ -95,8 +95,8 @@ test('the esophagus fades up as 2D\'s esoFadeG (opaque by y 40, gone by y -40), 
 test('the patch wraps the organ painter\'s main and never edits it (a shader without its one anchor is refused)', () => {
   const p = patchedShaders(ORGAN_VS, ORGAN_FS, ORGAN_INK_VS, INK_FS, { art: true, eso: art.eso });
   assert.ok(p.fs.startsWith(ORGAN_FS.replace('void main() {', 'void main_organ() {')));
-  assert.match(p.fs, /void main\(\) \{\n  main_organ\(\);/);
-  assert.match(p.fs, /texture2D\(art, vArt\)/);
+  // (the art is read first, before main_organ may discard: a mipmapped sample after a discard is garbage on Apple GPUs, tests/no-derivative-after-discard.test.ts)
+  assert.match(p.fs, /void main\(\) \{\n  vec4 ar = texture2D\(art, vArt\);\n  main_organ\(\);/);
   assert.throws(() => wrapMain('void main() {} void main() {}', '', ''));
   assert.throws(() => wrapMain('nothing', '', ''));
 });

@@ -342,7 +342,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'path-ladder': 'He starts at the first of four stages: cACLD, compensated, without CSPH.',
     'y2-lsm': 'Two years on, his LSM is {fact:lsm.ge-25-kpa} at a BMI under 30. CSPH is ruled in without an HVPG; start carvedilol.',
     'y2-hvpg': 'We measured the HVPG as a study would: CSPH confirmed. In practice the LSM and platelets were enough.',
-    carv: 'Carvedilol at CSPH prevents decompensation and improves survival. A fall of {fact:nsbb.response.primary} is a response.',
+    carv: 'Carvedilol at CSPH prevents decompensation and improves survival. A response is {fact:nsbb.response}.',
     ascites: 'Year 6: ascites despite carvedilol. That is his first decompensation; refer for transplant evaluation now.',
     diuretics: 'Diuretics and sodium restriction control it. Keep carvedilol unless the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops.',
     bleed: 'Year 8: a variceal bleed despite carvedilol. Vasoactive drug, ceftriaxone, banding. Ask the room what prevents the next one.',

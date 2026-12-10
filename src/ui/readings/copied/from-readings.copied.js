@@ -101,7 +101,9 @@ export function readingsOf(raw) {
   if (saag !== null) out.saag = saag;
   return out;
 }
-const entered = () => readingsOf(state.raw);
+// (the stent readings count only while a TIPS is said to be there: set back to No or Unknown, their rows go dim and what was typed in them is no reading, audit 10 Dec)
+export const liveRaw = (raw) => (tipsIn(raw) ? raw : Object.fromEntries(Object.entries(raw).filter(([k]) => !NEEDS_TIPS.has(k))));
+const entered = () => readingsOf(liveRaw(state.raw));
 
 /**
  * ctx: { makeWorker(): the refinement worker, openYours(f, p, readings): saves the scenario as Yours and loads it }.
@@ -133,7 +135,8 @@ export function createFromReadings(ctx) {
       const t = String(fit);
       if (num.textContent !== t) { if (first) num.textContent = t; else swapText(num, t); }
       first = false;
-      fine.textContent = res.ready ? 'Filled: fits best or about equally. Outline: possible. Struck through: ruled out.' : `Filled once ${RESULT_MIN} readings are in. Struck through: ruled out.`;
+      // (the names are words since the humanized pass, humanized.css .fr-pill: a leading one bold, a ruled-out one struck through; the key says what is drawn, audit 10 Dec)
+      fine.textContent = res.ready ? 'Bold: fits best or about equally. Plain: possible. Struck through: ruled out.' : `Bold once ${RESULT_MIN} readings are in. Struck through: ruled out.`;
     };
     return { el: root, update };
   }
@@ -356,7 +359,7 @@ export function createFromReadings(ctx) {
     h('p', { class: 'fr-fine' }, 'Ascites and varices are grades: a model value inside the grade you chose fits, and outside it is counted from the nearer edge.'));
   function reviewView() {
     const res = remote.peek(entered()), why = Object.fromEntries(res.dropped.map((d) => [d.key, d.why]));
-    const total = STEPS.reduce((n, st) => n + st.keys.length, 0), have = Object.keys(state.raw).length;
+    const total = STEPS.reduce((n, st) => n + st.keys.length, 0), have = Object.keys(liveRaw(state.raw)).length;
     const shown = (k) => isKnown(k) || madeOf(k, res) !== null;
     const groups = STEPS.filter((st) => st.keys.some(shown)).map((st) => h('section', { class: 'fr-rg', 'aria-label': st.name },
       h('div', { class: 'fr-rgh' }, h('b', {}, st.name)),
@@ -468,7 +471,7 @@ export function createFromReadings(ctx) {
       have.length ? h('div', { class: 'fr-yr' }, h('p', { class: 'fr-sub' }, 'Your readings: tap one to change it'),
         h('div', { class: 'fr-chips' }, have.map((k) => h('button', { type: 'button', class: 'fr-rc', 'data-k': k, onclick: () => editReading(k, 'results') }, `${READINGS[k].short} ${chipText(k, res.readings[k])}`)))) : null,
       dropped.length ? h('p', { class: 'fr-fine fr-dropped' }, 'Left out: ' + dropped.map((d) => `${ROWS[d.key].short} (${d.why})`).join('; ') + '.') : null,
-      res.ready ? h('p', { class: 'fr-fine fr-key' }, h('b', {}, 'Chips: '), 'filled fits, outlined is close, struck through does not fit.') : null,
+      res.ready ? h('p', { class: 'fr-fine fr-key' }, h('b', {}, 'Your readings: '), 'dark fits, grey is close, struck through does not fit.') : null,
       poor ? h('p', { class: 'fr-sub' }, 'Closest the model gets') : null,
       res.ready ? h('div', { class: 'fr-list' }, top.map((f) => card(f, res, topRating))) : null,
       // (Review T5: scenarios the model cannot tell apart are one teaching sentence, not three cards at 25%.)

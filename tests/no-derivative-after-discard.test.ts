@@ -24,7 +24,9 @@ test('an implicit-LOD texture call after a discard is the same bug; Lod, Grad an
   assert.equal(derivativeAfterDiscard('void main() { if (a) discard; vec4 t = texture(tex, uv); }').length, 1);
   assert.equal(derivativeAfterDiscard('vec4 look(vec2 u) { return texture(tex, u); }\nvoid main() { if (a) discard; vec4 t = look(uv); }').length, 1);
   assert.equal(derivativeAfterDiscard('void main() { vec4 t = texture2D(tex, uv); if (a) discard; use(t); }').length, 0);
-  assert.equal(derivativeAfterDiscard('void main() { if (a) discard; vec4 t = textureLod(tex, uv, 0.0) + textureGrad(tex, uv, dx, dy) + texelFetch(tex, ivec2(0), 0); }').length, 0);
+  assert.equal(derivativeAfterDiscard('void main() { if (a) discard; vec4 t = textureLod(tex, uv, 0.0) + textureGrad(tex, uv, dx, dy) + texelFetch(tex, ivec2(0), 0); }').length, 0);  // (a call of a function that may discard counts as one: the organ art wrapper calls main_organ() and then sampled its art)
+  assert.equal(derivativeAfterDiscard('void main_organ() { if (a) discard; }\nvoid main() { main_organ(); vec4 t = texture2D(art, uv); }').length, 1);
+  assert.equal(derivativeAfterDiscard('void main_organ() { if (a) discard; }\nvoid main() { vec4 t = texture2D(art, uv); main_organ(); use(t); }').length, 0);
 });
 
 test('EVERY program the app draws takes its screen-space derivatives and its mipmapped texture samples before its first discard (after one it is garbage on Apple GPUs: specks at every seam and crotch)', () => {

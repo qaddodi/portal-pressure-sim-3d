@@ -76,10 +76,11 @@ export function esoAttributes(g: BufferGeometry, eso: ArtData['eso'], m: PlaneMa
 
 /** Renames a shader's one `void main() {` to `main_organ` and puts `decl` and a new `main` after it that calls it and then `body`. A shader without exactly one
  *  `void main() {` throws: the patch must never silently miss its anchor. */
-export function wrapMain(src: string, decl: string, body: string): string {
+export function wrapMain(src: string, decl: string, body: string, pre = ''): string {
   const n = src.split('void main() {').length - 1;
   if (n !== 1) throw new Error(`organ art: expected one "void main() {", found ${n}`);
-  return `${src.replace('void main() {', 'void main_organ() {')}\n${decl}\nvoid main() {\n  main_organ();\n${body}\n}\n`;
+  // (\`pre\` runs before the organ's own main, which may discard: a mipmapped sample there is the only safe place for it, tests/no-derivative-after-discard.test.ts)
+  return `${src.replace('void main() {', 'void main_organ() {')}\n${decl}\nvoid main() {\n${pre}  main_organ();\n${body}\n}\n`;
 }
 
 const f = (v: number) => v.toFixed(5);
@@ -118,15 +119,16 @@ export function gutLook(fs: string): string {
 }
 
 export function patchedShaders(vs: string, fs: string, inkVs: string, inkFs: string, o: PatchOpts): { vs: string; fs: string; inkVs: string; inkFs: string } {
-  let vd = '', vb = '', fd = '', fb = '';
+  let vd = '', vb = '', fd = '', fb = '', fp = '';
   if (o.tos) fs = gutLook(fs);
   if (o.art) {
     vd += 'uniform vec4 artBox;\nvarying vec2 vArt;\n';
     vb += '  vArt = vec2(position.x - artBox.x, artBox.y - position.y) / artBox.zw;\n';
     fd += 'uniform sampler2D art;\nuniform vec2 artState;\nvarying vec2 vArt;\n';
     // the art is premultiplied in its texture (so its mips never bleed black); un-premultiply, take the lens's grey and the dim as organColour does, and lay it over the fill
-    fb += `  vec4 ar = texture2D(art, vArt);
-  if (ar.a > 0.002) {
+    // (the art is read before main_organ, which may discard (the dive window, the removed spleen's dither): its mips are an implicit derivative, garbage after a discard on Apple GPUs; audit 10 Dec)
+    fp += '  vec4 ar = texture2D(art, vArt);\n';
+    fb += `  if (ar.a > 0.002) {
     vec3 ac = ar.rgb / ar.a;
     float al = dot(ac, vec3(${LUMA.map(f).join(', ')}));
     ac = vec3(al) + (ac - vec3(al)) * artState.x;
@@ -170,7 +172,7 @@ export function patchedShaders(vs: string, fs: string, inkVs: string, inkFs: str
 `;
   }
   return {
-    vs: wrapMain(vs, vd, vb), fs: wrapMain(fs, fd, fb),
+    vs: wrapMain(vs, vd, vb), fs: wrapMain(fs, fd, fb, fp),
     inkVs: ivd ? wrapMain(inkVs, ivd, ivb) : inkVs, inkFs: ifd ? wrapMain(inkFs, ifd, ifb) : inkFs,
   };
 }

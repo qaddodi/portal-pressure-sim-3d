@@ -52,7 +52,8 @@ for (const id of SOURCE_IDS) {
         if (typeof v !== 'number') continue;
         const now = n.print(v);
         if (typedValue(m[1]) === typedValue(now)) continue;
-        const at = m.index + m[0].length - m[1].length;
+        // (where the NUMBER is, not the match's end: a pattern that goes on past it, "stiffness is 5.6 kPa", had its unit written over, "5.6 5.5" in ncph; audit 10 Dec)
+        const at = m.index + m[0].lastIndexOf(m[1]);
         const where = place(field, at, m[1].length);
         const what = `${id} ${i + 1} (${s.id}) ${n.what}: ${m[1]} -> ${now}`;
         if (!where) { lost.push(what); continue; }

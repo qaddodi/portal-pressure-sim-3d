@@ -37,12 +37,25 @@ export function derivativeAfterDiscard(source: string): string[] {
   for (let changed = true; changed;) { changed = false; for (const [name, body] of fns) if (name !== 'main' && !takes.has(name) && [...takes].some((t) => new RegExp(`\\b${t}\\s*\\(`).test(body))) { takes.add(name); changed = true; } }
   const main = fns.get('main');
   if (!main) return [];
-  const first = main.search(/\bdiscard\b/);
-  if (first < 0) return [];
-  const after = main.slice(first);
+  // (a call of a function that may discard is a discard: the organ art's main_organ() wrapper, audit 10 Dec, sampled its mipmapped art after it and the check read main alone)
+  const drops = new Set<string>();
+  for (const [name, body] of fns) if (name !== 'main' && /\bdiscard\b/.test(body)) drops.add(name);
+  for (let changed = true; changed;) { changed = false; for (const [name, body] of fns) if (name !== 'main' && !drops.has(name) && [...drops].some((t) => new RegExp(`\\b${t}\\s*\\(`).test(body))) { drops.add(name); changed = true; } }
   const bad: string[] = [];
-  for (const m of after.matchAll(DERIV_G)) bad.push(after.slice(after.lastIndexOf('\n', m.index!) + 1, after.indexOf('\n', m.index!)).trim().slice(0, 140));
-  for (const t of takes) if (new RegExp(`\\b${t}\\s*\\(`).test(after)) bad.push(`calls ${t}(), which takes a derivative`);
+  /** What comes after the first discard (or the first call that may discard) in one body. */
+  const judge = (body: string, self: string): void => {
+    const own = body.search(/\bdiscard\b/);
+    const calls = [...drops].filter((t) => t !== self).map((t) => body.search(new RegExp(`\\b${t}\\s*\\(`))).filter((i) => i >= 0);
+    const first = Math.min(...[own, ...calls].filter((i) => i >= 0));
+    if (!Number.isFinite(first)) return;
+    // (the call itself is the discard: what it does inside is judged on its own body below)
+    const after = first === own ? body.slice(first) : body.slice(body.indexOf(';', first) + 1);
+    for (const m of after.matchAll(DERIV_G)) bad.push(after.slice(after.lastIndexOf('\n', m.index!) + 1, after.indexOf('\n', m.index!)).trim().slice(0, 140));
+    for (const t of takes) if (new RegExp(`\\b${t}\\s*\\(`).test(after)) bad.push(`calls ${t}(), which takes a derivative`);
+  };
+  judge(main, 'main');
+  // (and inside every function that may discard, what follows its own discard: the organ art's main_organ is the organ's whole main)
+  for (const t of drops) judge(fns.get(t)!, t);
   return bad;
 }
 

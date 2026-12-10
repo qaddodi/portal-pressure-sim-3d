@@ -55,3 +55,11 @@ test('the stent rows are the ones a TIPS unlocks, and the diameter is one of the
   assert.deepEqual([...NEEDS_TIPS].sort(), ['tipsMid', 'tipsProx', 'tipsDist', 'tipsd'].sort());
   for (const k of NEEDS_TIPS) assert.ok(step.keys.includes(k));
 });
+
+test('the stent readings count only while a TIPS is said to be there: set back to No, what was typed in them is no reading (audit 10 Dec)', async () => {
+  const { liveRaw } = await import('../src/ui/readings/copied/from-readings.copied.js');
+  const raw = { tips: 1, tipsMid: '150', tipsProx: '120', pv: '14' };
+  assert.deepEqual(Object.keys(liveRaw(raw)).sort(), ['pv', 'tips', 'tipsMid', 'tipsProx']);
+  assert.deepEqual(Object.keys(liveRaw({ ...raw, tips: 0 })).sort(), ['pv', 'tips']);
+  assert.deepEqual(Object.keys(liveRaw({ pv: '14', tipsd: '10' })), ['pv']);
+});

@@ -113,7 +113,8 @@ export const FIGURES = {
   "bilirubin.ge-3-mgdl": {
     text: "≥3 mg/dL", value: 3, unit: "mg/dL",
     means: "Read in the talks as: “: <, value: 1.5 }, with **Child–Pugh ≥9** and **bilirubin ≥3 mg/dL**, or **sodium ≤130 mEq/L** or **creatinin”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.5", quote: null },
+    source: { doc: "AASLD 2021", ref: "SBP prophylaxis: who is selected (the talk's notes say so; Baveno VIII 4.12 is the antibiotic rule on the card, not this cut)", quote: null },
+    note: 'Re-cited 10 Dec 2026 (audit): the scraped tag read Baveno VIII 1.5, which is LSM <10 kPa.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥3 mg/dL(?![\\w/])"],
@@ -186,7 +187,8 @@ export const FIGURES = {
   "creatinine.ge-1p2-mgdl": {
     text: "≥1.2 mg/dL", value: 1.2, unit: "mg/dL",
     means: "Read in the talks as: “9** and **bilirubin ≥3 mg/dL**, or **sodium ≤130 mEq/L** or **creatinine ≥1.2 mg/dL** ], verdict: Two questions: decompen”.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.5, 4.12", quote: null },
+    source: { doc: "AASLD 2021", ref: "SBP prophylaxis: who is selected (the talk's notes say so; Baveno VIII 4.12 is the antibiotic rule on the card, not this cut)", quote: null },
+    note: 'Re-cited 10 Dec 2026 (audit): the scraped tag read Baveno VIII 1.5 and 4.12; 1.5 is LSM <10 kPa and 4.12 sets no creatinine.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥1\\.2 mg/dL(?![\\w/])"],
@@ -194,8 +196,12 @@ export const FIGURES = {
   "creatinine.lt-3-mgdl": {
     text: "<3 mg/dL", value: 3, unit: "mg/dL",
     means: "Read in the talks as: “igure sets the limits as Child–Pugh C <14 (so A and B too), age <75, creatinine <3 mg/dL and no heart failure. When a TIPS is contraindica”.",
-    source: { doc: "the preemptive TIPS trials", ref: "their exclusion criteria", quote: null },
-    note: 'Re-cited 4 Dec 2026 (UI review W-25): Baveno VIII 5.31 to 5.33 set no creatinine limit; the number is the trials\' exclusion.',
+    source: {
+      doc: "Baveno VIII", ref: "the acute variceal bleeding algorithm (figure), its pTIPS footnote; also the preemptive TIPS trials' exclusion",
+      quote: "pTIPS criteria: age <75 yr · creatinine <3 mg/dL · no heart failure",
+    },
+    note: 'Re-cited 4 Dec 2026 (UI review W-25): statements 5.31 to 5.33 set no creatinine limit. '
+      + '10 Dec 2026 (audit, from the accepted pre-proof): the bleeding algorithm figure\'s footnote does, with age <75.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<3 mg/dL(?![\\w/])"],
@@ -2100,7 +2106,8 @@ export const FIGURES = {
     text: "<5 cm/s", value: 5, unit: "cm/s",
     means: "The model's stasis cut (engine FLOW_CUTS.stasis): a main portal vein under 5 cm/s reads Stasis and the warning appears; "
       + "from 5 to 15 cm/s it reads Slow (Mohammad, 4 Dec 2026).",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.13", quote: null },
+    source: { doc: "the model", ref: "engine FLOW_CUTS.stasis (Mohammad, 4 Dec 2026)", quote: null },
+    note: 'Re-cited 10 Dec 2026 (audit): the scraped tag read Baveno VIII 6.13, which is LOLA for hepatic encephalopathy.',
     check: 'unchecked',
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<5 cm/s(?![\\w/])"],

@@ -351,7 +351,8 @@ export class OrganPins {
     if (sp && (this.normal || this.normalAmt > 0)) {
       if (!this.normalMesh && sp.group.parent) {
         const u = sp.ink.uniforms;
-        const mat = new ShaderMaterial({ name: 'spleen ring', vertexShader: sp.ink.vertexShader, fragmentShader: sp.ink.fragmentShader, ...HALO_FLAGS, depthTest: false,
+        // (its defines too: the organ's ink is built with INK_EDGE, the feathered outer edge (organs/layer.ts), and a copy without them drew a hard, stepped ring; audit 10 Dec)
+        const mat = new ShaderMaterial({ name: 'spleen ring', vertexShader: sp.ink.vertexShader, fragmentShader: sp.ink.fragmentShader, defines: { ...sp.ink.defines }, ...HALO_FLAGS, depthTest: false,
           uniforms: { ...u, px: { value: NORMAL_LINE.px }, inflate: { value: 0 }, hiOn: { value: 0 }, inkA: { value: 0 } } });
         this.normalMesh = new Mesh(sp.toonMesh.geometry, mat); this.normalMesh.frustumCulled = false;
         this.normalMesh.renderOrder = ORDER.highlight;

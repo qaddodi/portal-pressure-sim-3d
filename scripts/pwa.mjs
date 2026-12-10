@@ -45,15 +45,19 @@ function needsOf(file, text, files) {
   return out;
 }
 
+/** The iOS launch pictures (brand/launch/, 48 of them, 1.7 MB): iOS takes the one for its screen when the app is added to the home screen and keeps it itself, so the worker never holds them:
+ *  not at install (every visitor fetched all 48, and one failure stopped the offline copy) and not in the quiet fill. A page that asks is served from the network. Audit 10 Dec. */
+export const ON_DEVICE = [/^brand\/launch\//];
+
 /** Files the first picture does not need, kept out of the install list whatever names them (a boot script's string or `new URL` names them, but the page asks for them only later, or never on most devices):
  *  the Lobule's baked weld plan and the worker that plans it when there is none (read in by the quiet ladder once the cover is up, boot/warm.ts rung `welds`, or by the first dive into the Lobule), and the fonts' other alphabets
  *  (the browser fetches one only when a character in its range is drawn). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
-export const LATE = [/^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell)-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/];
+export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell)-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/];
 export const isLate = (f) => LATE.some((re) => re.test(f));
 
 /** Files the build ships but the worker never fetches ahead: the organs file as the 2D app had it (1.4 MB), which the page reads only when the baked organs cannot be used (a browser that cannot unzip, a bake that failed): every
  *  finished organ and the raw stomach are in organs-baked.bin, so on a page that works it is a second copy of what the install already holds. A page that does ask for it is served from the network and the worker keeps its copy. */
-export const FALLBACK = [/^assets\/organs-[\w-]{8}\.bin$/];
+export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/];
 export const isFallback = (f) => FALLBACK.some((re) => re.test(f));
 
 /** What `list` costs on the wire, in bytes: text is sent gzipped by the host (Pages), the .bin data is already compressed or int16 and goes as it is. `read(file)` gives a file's bytes. */
@@ -165,7 +169,9 @@ self.addEventListener('fetch', (e) => {
       const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
       const copy = await held(HOME);   // (a cache read: a few ms, while the network is already on its way)
       if (!copy) return net.catch(() => Response.error());
-      try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, NAV_WAIT_MS))]); }
+      // (an error page is no answer when a copy is held: the host down (5xx) or the page missing (404) shows the held copy, not the host's error; audit 10 Dec)
+      const good = net.then((r) => (r.status >= 400 ? Promise.reject(new Error('sw: page ' + r.status)) : r));
+      try { return await Promise.race([good, new Promise((_, no) => setTimeout(no, NAV_WAIT_MS))]); }
       catch { return copy; }
     })());
     return;

@@ -177,13 +177,13 @@ test('Hepatitis C cured: carvedilol first, a direct-acting antiviral for 12 week
   assert.ok(every(b, (v) => v.asc < 0.5), 'compensated throughout: no ascites');
 });
 
-test('Alcohol, abstinent: the cause removed, the fluid goes, diuretics stop only after it, and recompensation is called a year on (Baveno VIII)', () => {
+test('Alcohol, abstinent: the cause removed, the fluid goes, diuretics stop only after it, and recompensation is called more than six months on (Baveno VIII 7.4d)', () => {
   const b = by('hist-alcohol');
   const ab = find(b, (e) => e.step === 'abstain')!, off = find(b, (e) => e.step === 'diurOff')!, rc = find(b, (e) => e.step === 'recomp')!;
   assert.ok(ab.day <= 1);
   assert.ok(at(b, 0).asc > 0.5, 'decompensated: there was ascites');
   assert.ok(at(b, off.day - 1).asc < 0.1, 'the diuretics stop only when the fluid is gone');
-  assert.ok(rc.day - off.day >= 365, 'recompensation: 12 months or more off diuretics, with the cause removed');
+  assert.ok(rc.day - off.day > 182, 'recompensation: more than 6 consecutive months off diuretics, with the cause removed (Baveno VIII 7.4d; Baveno VII asked for 12)');
   assert.ok(every(b, (v, d) => d < off.day || v.asc < 0.5), 'the fluid does not come back off diuretics');
   assert.ok(b.now.ascitesL < 0.1 && b.now.hvpg < at(b, 0).hvpg - 5);
   assert.ok((b.snap.params as { albumin: number }).albumin >= 3.5, 'the albumin is back to normal');
