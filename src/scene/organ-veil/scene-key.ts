@@ -36,7 +36,7 @@ export class KeyHash {
   bad = false;
   num(x: number): void { f32[0] = x; this.h = Math.imul(this.h ^ u32[0]!, 16777619) >>> 0; }
   nums(a: ArrayLike<number>): void { for (let i = 0; i < a.length; i++) this.num(a[i]!); }
-  /** Hashes a uniform's value; false for a kind it does not know. */
+  /** Hashes a uniform's value; false for a kind it does not know. (Each number straight in: no array is made per uniform per frame; the hash is the same, audit 10 Dec.) */
   value(v: unknown): void {
     if (typeof v === 'number') this.num(v);
     else if (typeof v === 'boolean') this.num(v ? 1 : 0);
@@ -46,10 +46,10 @@ export class KeyHash {
       const o = v as Record<string, unknown>;
       if (o.isTexture) { this.num(o.id as number); this.num(o.version as number); }
       else if (Array.isArray(v)) for (const e of v) this.value(e);
-      else if (o.isColor) this.nums([o.r as number, o.g as number, o.b as number]);
-      else if (o.isVector2) this.nums([o.x as number, o.y as number]);
-      else if (o.isVector3) this.nums([o.x as number, o.y as number, o.z as number]);
-      else if (o.isVector4 || o.isQuaternion) this.nums([o.x as number, o.y as number, o.z as number, o.w as number]);
+      else if (o.isColor) { this.num(o.r as number); this.num(o.g as number); this.num(o.b as number); }
+      else if (o.isVector2) { this.num(o.x as number); this.num(o.y as number); }
+      else if (o.isVector3) { this.num(o.x as number); this.num(o.y as number); this.num(o.z as number); }
+      else if (o.isVector4 || o.isQuaternion) { this.num(o.x as number); this.num(o.y as number); this.num(o.z as number); this.num(o.w as number); }
       else if (o.isMatrix3 || o.isMatrix4) this.nums(o.elements as number[]);
       else if (ArrayBuffer.isView(v)) this.nums(v as Float32Array);
       else this.bad = true;

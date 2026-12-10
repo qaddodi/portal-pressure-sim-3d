@@ -48,3 +48,7 @@ console.log(`engine ${pinned.engine.repo}@${engineRef.slice(0, 8)}: ${Object.key
 console.log('next: npm run gen:departures (re-records where this engine departs from the 2D numbers; tests/engine-departures.test.ts fails until it is run)');
 // (the case cards type the model patient's platelets and labs: a pin move re-records them too, tests/review-28nov.test.ts)
 console.log('then: node scripts/gen-case-numbers.mjs (re-records the numbers the case cards type from the model)');
+// (and the three other records made on the pinned engine: a pin move left them on the engine before it, audit 10 Dec (tutorial/data.json named 4e4f9e5 on pin 7e5808b))
+console.log('then: node scripts/gen-histories.mjs (the courses played on this engine; tests/histories.test.ts)');
+console.log('then: node scripts/gen-engine-fixture.mjs (the csph fingerprint; tests/engine-numbers.test.ts)');
+console.log('then: npm run tutorial (the tutorial\'s numbers and both PDFs; tests/tutorial.test.ts)');

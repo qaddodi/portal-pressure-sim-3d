@@ -883,7 +883,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "on carvedilol"
    }
   ],
-  "story": "Decompensated alcohol cirrhosis with ascites. Abstinent from Day 1, carvedilol from Day 10. The fluid is gone by Day 250 and diuretics stop; a year later, on Day 620, the patient is recompensated.",
+  "story": "Decompensated alcohol cirrhosis with ascites. Abstinent from Day 1, carvedilol from Day 10. The fluid is gone by Day 250 and diuretics stop; more than six months later, on Day 440, the patient is recompensated.",
   "path": "Abstinence, carvedilol, diuretics stop",
   "pv": [
    26.9, 25.3, 24.9, 24.1, 23.5, 22.9, 22.5, 22.2, 21.8, 21.4, 21, 20.6, 20.4, 20.1, 19.9, 19.6,
@@ -909,7 +909,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "tone": "change"
    },
    {
-    "day": 620,
+    "day": 440,
     "word": "Recompensated",
     "tone": "ok"
    }
@@ -928,7 +928,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "label": "Diuretics stopped"
    },
    {
-    "from": 620,
+    "from": 440,
     "label": "Recompensated"
    }
   ],
@@ -981,7 +981,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
      ]
     },
     {
-     "day": 620,
+     "day": 440,
      "step": "recomp",
      "view": "lobule",
      "cam": "lobule:sinusoid",
