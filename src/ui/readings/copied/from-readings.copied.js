@@ -85,13 +85,16 @@ const state = { step: 0, raw: {}, view: 'steps', edit: false, back: null, open: 
 const parse = (k, v) => {
   if (v == null || v === '') return null;
   if (typeof v === 'number') return v;
-  const n = Number(String(v).trim().replace(',', '.'));
+  // (a minus typed or pasted as the true minus sign or an en dash is still a minus)
+  const n = Number(String(v).trim().replace(',', '.').replace(/^[\u2212\u2013]/, '-'));
   return Number.isFinite(n) ? n : NaN;
 };
 /** A typed row's number when it is a number inside its range, else null. */
 const goodRaw = (raw, k) => { const v = parse(k, raw[k]), r = ROWS[k]; return v === null || Number.isNaN(v) || v < r.min || v > r.max ? null : v; };
 /** SAAG = serum albumin − ascitic albumin (g/dL, to the hundredth so 1.05 stays under 1.1), or null until both are typed and in range. */
 export const saagOf = (raw) => { const s = goodRaw(raw, 'salb'), a = goodRaw(raw, 'aalb'); return s === null || a === null ? null : Math.round((s - a) * 100) / 100; };
+/** The keyboard a row asks for: the decimal pad, or the text keyboard where a value may be negative (iOS's decimal pad has no minus). */
+export const keyboardFor = (r) => (r.min < 0 ? 'text' : 'decimal');
 /** A typed-made value (the SAAG): one decimal, or two when the hundredth matters. */
 export const madeText = (v) => (Math.round(v * 10) === v * 10 ? v.toFixed(1) : v.toFixed(2));
 /** What the search reads: the typed readings, with the SAAG made from the two albumins when both are in (a typed SAAG then is not used, as the HVPG is not with both pressures). */
@@ -156,7 +159,8 @@ export function createFromReadings(ctx) {
   function numRow(k) {
     const r = ROWS[k];
     const off = NEEDS_TIPS.has(k) && !tipsIn(state.raw);
-    const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
+    // (a row whose range goes below zero, the portal vein's hepatofugal velocity, needs a minus key, which iOS's decimal pad does not have (audit 10 Dec): its keyboard is the text one)
+    const input = h('input', { type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
     input.disabled = off;
     const hint = h('span', { class: 'fr-hint', 'aria-live': 'polite' });
     const row = h('label', { class: 'fr-row', 'data-known': state.raw[k] ? '1' : '0', 'data-off': off ? '1' : '0' },

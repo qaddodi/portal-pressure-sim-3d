@@ -18,7 +18,7 @@ The MIT licence requires its notice to stay with the software; the OFL permits r
 
 ## Build and test tools (not shipped)
 
-vite, @vitejs/plugin-react, typescript, @shaderfrog/glsl-parser, @types/*: each under its own licence (MIT, Apache-2.0 or similar); none is copied into the app's source.
+vite, @vitejs/plugin-react, typescript, @shaderfrog/glsl-parser, glslang-wasm (the shader checks in the tests), @types/*: each under its own licence (MIT, Apache-2.0 or similar); none is copied into the app's source.
 
 ## Not third-party
 
