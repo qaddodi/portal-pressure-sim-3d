@@ -4,6 +4,10 @@ import { SLOW_MS, TYPICAL_FRAMES } from '../../clock/frame.ts';
 import type { RenderStats } from '../../clock/render-stats.ts';
 import type { Span } from '../../boot/spans.ts';
 import { bootLines, type BootDigest } from '../../boot/boot-lines.ts';
+import type { LedgerEntry } from '../../clock/ledger.ts';
+import { OWN_WORK, STEP_CAP_MS, rowOf } from '../../clock/budget.ts';
+import { createdWords, POLL_MS, type GpuMeterStats } from '../../clock/gpu-meter.ts';
+import type { SlotStat } from '../../clock/idle.ts';
 
 export interface PerfStats { framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number; slow: SlowFrame[]; awake: boolean; holds: string[]; boundCpu?: number; boundGpu?: number; typical?: [string, number][]; ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number }
 
@@ -22,7 +26,14 @@ const glLine = (g: unknown): string => {
   // (what the frame before the gap sent: the GPU copies it after that frame, so the wait it costs is this frame's gap, render-stats.ts slowFrameStats)
   const before = (r as { sentBefore?: string[] }).sentBefore;
   const sentBefore = before?.length ? ` · the frame before sent: ${before.join('; ')}` : '';
-  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}${sentBefore}`;
+  return ` · ${r.calls} calls, ${r.triangles} tris${r.newTextures ? ` · ${r.newTextures} new texture${r.newTextures === 1 ? '' : 's'} uploaded` : ''}${sent}${sentBefore}${chipLine(r)}`;
+};
+// (the chip meter's words on a slow frame, gpu-meter.ts: whether the chip had finished the frame before, what this frame and the one before made on the chip)
+const chipLine = (r: RenderStats & { createdBefore?: RenderStats['created'] }): string => {
+  const c = r.chipBefore;
+  const fence = !c ? '' : c.done ? ` · the chip had finished the frame before in ${f1(c.ms)} ms` : ` · the frame before was still on the chip ${f1(c.ms)} ms after it was sent`;
+  const made = createdWords(r.created), before = createdWords(r.createdBefore);
+  return `${fence}${made ? ` · made on the chip: ${made}` : ''}${before ? ` · the frame before made on the chip: ${before}` : ''}`;
 };
 
 type Blocks = { measured: boolean; rows: readonly { at: number; ms: number; what: string }[] } | undefined;
@@ -59,7 +70,13 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
   stains?: readonly string[];
   /** the charts' shared surface (ui/charts/gl.ts chartSurfaceStats): its size, the times it was made again, the last frame's charts and hand-overs */
-  charts?: { w: number; h: number; resizes: number; charts: number; passes: number } | null }): string {
+  charts?: { w: number; h: number; resizes: number; charts: number; passes: number } | null;
+  /** the budget ledger (clock/ledger.ts): frames counted since the lift and Reset, how many broke the own-work cap, and every part that broke its cap */
+  ledger?: { counted: number; overOwn: number; rows: readonly LedgerEntry[] } | null;
+  /** the chip meter (clock/gpu-meter.ts) */
+  chip?: GpuMeterStats | null;
+  /** the calibration line (clock/calibrate.ts) */
+  calibration?: string }): string {
   const lines = [
     `Portal Pressure 3D ?perf · ${ctx.hash}`,
     ...(ctx.shaders ? [`!! ${ctx.shaders} (the device's driver refused a program; those parts are drawn plain; open ?gl for the log)`] : []),
@@ -78,6 +95,10 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(s.boundCpu || s.boundGpu ? [waitedLine(s, ctx.boot?.longTasks)] : []),
     // (an ordinary frame's work by system and part: a nested name counts inside its owner too, "camera: scene micro" inside "camera: scene")
     ...(s.typical?.length ? [`a typical frame's work (mean of about the last ${TYPICAL_FRAMES}, ms): ${s.typical.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}`] : []),
+    ...(ctx.ledger ? ledgerLines(ctx.ledger, s.typical) : []),
+    ...(ctx.boot ? stepLines(ctx.boot.slots) : []),
+    ...(ctx.chip ? chipLines(ctx.chip) : []),
+    ...(ctx.calibration ? [ctx.calibration] : []),
     `frames over ${SLOW_MS} ms or after a gap over 50 ms: ${s.slow.length ? '' : 'none'}`,
   ];
   // (the twelve slowest by the longer of work and gap, then the frames whose own work was long that the gaps crowded out: iPhone ?perf at e2e625d7 listed only gaps, and its six long tasks had no frame line)
@@ -99,6 +120,53 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   if (ctx.stains?.length) lines.push(...ctx.stains);
   if (ctx.spans?.length) { lines.push('startup spans (ms, at ms since the page began):'); for (const p of ctx.spans.slice(0, 40)) lines.push(`  ${p.name} ${f1(p.ms)} @${p.at}`); }
   return lines.join('\n');
+}
+
+/**
+ * The budget ledger: every part of a frame that broke its cap since the lift (and Reset), most frames first, with its worst frame (spike plan, 10 Dec, E1). One readout is the whole list,
+ * not the forty slowest frames. Then the typical frame's parts over their typical budget.
+ */
+export function ledgerLines(l: { counted: number; overOwn: number; rows: readonly LedgerEntry[] }, typical?: [string, number][]): string[] {
+  if (!l.counted) return ['budget ledger: no frames counted yet (it counts from the lift)'];
+  const out = [`budget ledger (phone ms; ${l.counted} frames since the lift or Reset, ${l.overOwn} over the ${OWN_WORK.cap} ms cap on the app's own work):`];
+  if (!l.rows.length) out.push('  every part inside its cap');
+  for (const e of l.rows) {
+    const top = e.worstTop.length ? ` · spent on ${e.worstTop.map(([k, v]) => `${k} ${f1(v)}`).join(', ')}` : '';
+    out.push(`  ${e.key} (${e.what}, cap ${e.cap}): ${plural(e.over, 'frame')} over, worst ${f1(e.worst)} ms at #${e.worstFrame} · asked by ${e.worstTags.join(', ') || '–'}${top}`);
+  }
+  const typ = (typical ?? []).flatMap(([k, v]) => { const r = rowOf(k); return r && v > r.typical ? [`${k} ${f1(v)} (budget ${r.typical})`] : []; });
+  if (typ.length) out.push(`  a typical frame over its typical budget: ${typ.join(', ')}`);
+  return out;
+}
+
+/** Background steps over the step cap, by job and by what the job said it was doing (clock/idle.ts). */
+export function stepLines(slots: readonly SlotStat[]): string[] {
+  const over = slots.filter((s) => (s.overSteps ?? 0) > 0);
+  if (!over.length) return [`background steps over ${STEP_CAP_MS} ms: none`];
+  const by = new Map<string, { n: number; what: Map<string, number> }>();
+  for (const s of over) {
+    const e = by.get(s.tag) ?? { n: 0, what: new Map<string, number>() };
+    e.n += s.overSteps ?? 0;
+    for (const [w, ms] of Object.entries(s.overBy ?? {})) e.what.set(w, Math.max(ms, e.what.get(w) ?? 0));
+    by.set(s.tag, e);
+  }
+  const out = [`background steps over ${STEP_CAP_MS} ms (a step is one task between two frames):`];
+  for (const [tag, e] of [...by].sort((a, b) => b[1].n - a[1].n)) {
+    out.push(`  ${tag}: ${plural(e.n, 'step')} over · ${[...e.what].sort((a, b) => b[1] - a[1]).map(([w, ms]) => `${w} ${f1(ms)} ms`).join(', ')}`);
+  }
+  return out;
+}
+
+/** The chip meter: how long the chip took per drawn frame, and what was made on it inside drawn frames (spike plan, 10 Dec, E2 and E3). */
+export function chipLines(c: GpuMeterStats): string[] {
+  const inside = createdWords(c.inFrames), outside = createdWords(c.outside);
+  const made = [`made on the chip inside drawn frames since the lift or Reset: ${inside || 'nothing'}`];
+  if (outside) made.push(`made on the chip outside drawn frames (the background's warmers): ${outside}`);
+  if (!c.fenced) return ['the chip: no fence on this context (not WebGL2), so the chip and the compositor are not told apart', ...made];
+  return [
+    `the chip, timed by a fence after each drawn frame (read every ${POLL_MS} ms): ${c.fences} frames, median ${f1(c.median)} ms, p95 ${f1(c.p95)}, worst ${f1(c.worst)}; ${c.never} never signalled`,
+    ...made,
+  ];
 }
 
 /** The one line the compact strip shows while timings are collected: the frame times (the slow-frame list stays in the Detail view). */

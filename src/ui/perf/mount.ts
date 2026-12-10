@@ -12,6 +12,10 @@ import { startBlockWatch } from '../../boot/longtasks.ts';
 import { shaderFailureLine } from '../../debug/shader-fail.ts';
 import { stainTimingLines } from '../../scene/lobule/stain-timing.ts';
 import { chartSurfaceStats } from '../charts/gl.ts';
+import { createLedger } from '../../clock/ledger.ts';
+import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
+import { calibrationLine, calibrationMs, startCalibration } from '../../clock/calibrate.ts';
+import { stamps } from '../../boot/timeline.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
@@ -39,13 +43,31 @@ export const perfText = (): string => perfReport(clock.stats(), {
   stains: stainTimingLines(),
   spans: spans(),
   boot: bootDigest(),
+  ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,
+  chip: gpuMeterStats(),
+  calibration: metering ? calibrationLine(calibrationMs()) : undefined,
 });
 
+// The meter (spike plan, 10 Dec, section E): every frame after the lift held to the frame budget, the chip's time by a fence, what a frame made on the chip, and the calibration number.
+// Started by ?perf and by Settings > Diagnostics, never otherwise: until then the clock hands no frame to a ledger and the context is not wrapped.
+let metering = false;
+const lift = (): number | undefined => stamps().lift;
+export function startMeter(): void {
+  if (metering) return;
+  metering = true;
+  clock.setLedger(createLedger({ from: lift }));
+  startGpuMeter({ from: lift, pageNow: () => clock.now() });
+  startCalibration(() => clock.nowReal());
+}
+/** Reset: the clock's numbers, its ledger and the chip meter's. */
+export const resetPerf = (): void => { clock.resetStats(); resetGpuMeter(); };
+
 /** The report is on screen or may be copied (Settings > Diagnostics): the page's block timer runs, so a long gap can be told from a GPU wait. ?perf starts it too. */
-export const watchForReport = (): boolean => startBlockWatch();
+export const watchForReport = (): boolean => { startMeter(); return startBlockWatch(); };
 
 export function mountPerf(): void {
   if (!new URLSearchParams(location.search).has('perf')) return;
+  startMeter();
   startBlockWatch();   // (no long-task observer on Safari: a late 4 ms timer names a block, with the marks the app left in it: clock/blocks.ts)
   // a compact strip by default (one line, inside the safe area, along the top so it never covers the controls or the figure's middle); the detail (the slow-frame list) is closed while timings are collected and opens
   // in a height-capped scroll view (release review #18)
@@ -61,7 +83,7 @@ export function mountPerf(): void {
   const mk = (label: string, fn: () => void) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:11px ui-monospace,Menlo,monospace;padding:2px 8px;border-radius:6px;border:1px solid #fff6;background:#fff2;color:#fff'; b.onclick = fn; row.append(b); };
   const text = perfText;
   mk('Copy', () => { void navigator.clipboard?.writeText(text()).catch(() => undefined); });
-  mk('Reset', () => clock.resetStats());
+  mk('Reset', resetPerf);
   mk('Detail', () => { open = !open; pre.style.display = open ? 'block' : 'none'; tick(); });
   mk('Hide', () => { box.style.display = 'none'; hidden = true; });
   box.append(pill, strip, pre, row);

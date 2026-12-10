@@ -1,0 +1,173 @@
+// ?perf's meter (spike plan, 10 Dec, section E). The readout printed the 40 slowest frames and five names on each, so a session with forty different causes showed the top few, and the
+// spikes were found one at a time. These check the four new instruments on stand-ins, no browser:
+//   1. the budget ledger holds every frame after the lift to the frame budget and lists every part that broke its cap, with its worst frame (clock/ledger.ts, clock/budget.ts);
+//   2. the background slot counts every step over the step cap, by what the job said it was doing (clock/idle.ts);
+//   3. the chip meter times each drawn frame by a fence, says on a slow frame whether the chip had finished the frame before, and counts what a frame made on the chip (clock/gpu-meter.ts);
+//   4. the calibration number is a fixed kernel and a line (clock/calibrate.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createClock, type Env } from '../src/clock/frame.ts';
+import { createLedger } from '../src/clock/ledger.ts';
+import { OWN_WORK, rowOf, STEP_CAP_MS } from '../src/clock/budget.ts';
+import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
+import { createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
+import { frameBegin, frameEnd, setFrameHook, slowFrameStats, type InfoLike } from '../src/clock/render-stats.ts';
+import { calibrationLine, kernel } from '../src/clock/calibrate.ts';
+import { chipLines, ledgerLines, perfReport, stepLines } from '../src/ui/perf/report.ts';
+
+/** A clock on a hand-turned timeline, with a camera-phase system that notes the figure's parts (as Stage does) and costs what `cost` says this frame. */
+function clockWith(cost: () => { shapes: number; disease: number; draw: number }) {
+  let t = 1000, cb: ((t: number) => void) | null = null, id = 0;
+  const env: Env = { raf: (f) => { cb = f; return ++id; }, cancel: () => { cb = null; }, now: () => t };
+  const c = createClock(env);
+  let k = { shapes: 0, disease: 0, draw: 0 };
+  c.on('camera', () => {
+    k = cost();
+    t += k.shapes + k.disease;
+    c.noteParts('camera', 'scene', [['shapes', k.shapes], ['disease', k.disease], ['micro lobule 3d update', k.shapes / 2]]);
+  }, 0, { name: 'scene' });
+  c.on('render', () => { t += k.draw; }, 0, { name: 'r3f' });
+  const step = (gap = 16) => { t += gap; const f = cb; cb = null; f?.(t); };
+  return { c, step, get t() { return t; } };
+}
+
+test('the ledger charges only frames after the lift, every part over its cap, and keeps the worst frame with who asked and where the time went', () => {
+  let n = 0, lift: number | undefined;
+  const k = clockWith(() => { n++; return n === 30 ? { shapes: 9, disease: 1, draw: 3 } : n === 60 ? { shapes: 1, disease: 1, draw: 7.5 } : { shapes: 0.4, disease: 0.4, draw: 2 }; });
+  const ledger = createLedger({ from: () => lift });
+  k.c.setLedger(ledger);
+  const h = k.c.hold('patient-glide');
+  for (let i = 0; i < 10; i++) k.step();   // (under the splash: no lift yet, nothing counted)
+  assert.equal(ledger.counted, 0);
+  lift = k.t;
+  for (let i = 0; i < 80; i++) k.step();
+  h.release();
+  assert.equal(ledger.counted, 80);
+  const rows = ledger.rows(), by = new Map(rows.map((r) => [r.key, r]));
+  assert.equal(by.get('camera: scene shapes')?.over, 1, 'one of the figure\'s systems over its 3 ms cap');
+  assert.equal(by.get('camera: scene shapes')?.worst, 9);
+  assert.deepEqual(by.get('camera: scene shapes')?.worstTags, ['patient-glide']);
+  assert.ok(by.get('camera: scene shapes')!.worstTop.some(([key]) => key === 'camera: scene disease'), 'the worst frame names its other costs');
+  assert.equal(by.get('camera')?.over, 1, 'the camera phase over its 4 ms cap');
+  assert.equal(by.get('render: r3f')?.over, 1, 'the draw over its 6 ms cap');
+  assert.ok(!by.has('camera: scene micro lobule 3d update'), 'a nested part is inside its owner, not held on its own');
+  assert.equal(by.get('own work')?.over, 1, 'the 13 ms frame is over the 12 ms cap on the app\'s own work');
+  assert.equal(ledger.overOwn, 1);
+  const txt = ledgerLines({ counted: ledger.counted, overOwn: ledger.overOwn, rows });
+  assert.match(txt.join('\n'), /budget ledger \(phone ms; 80 frames since the lift or Reset, 1 over the 12 ms cap/);
+  assert.match(txt.join('\n'), /camera: scene shapes \(any one of the figure's systems, cap 3\): 1 frame over, worst 9\.0 ms at #\d+ · asked by patient-glide · spent on /);
+  k.c.resetStats();
+  assert.equal(ledger.counted, 0, 'Reset empties the ledger');
+  assert.deepEqual(ledger.rows(), []);
+});
+
+test('the walk\'s ledger halves every cap (node runs about twice a phone), from the same table', () => {
+  const l = createLedger({ speedup: 2 });
+  l.frame(1, 0, 7, { engine: 0, tween: 0, camera: 2.5, render: 4, tags: 0 }, new Map([['camera: scene shapes', 1.6]]), ['x']);
+  const keys = l.rows().map((r) => r.key).sort();
+  assert.deepEqual(keys, ['camera', 'camera: scene shapes', 'own work'].sort());
+  assert.equal(l.overOwn, 1, `7 ms of own work in node is over ${OWN_WORK.cap / 2}`);
+  assert.equal(rowOf('camera: scene'), null, 'the scene as one system is the camera phase, not one of its systems');
+});
+
+test('every background step over the cap is counted and named by what the job was doing, and ?perf lists them by job', () => {
+  let t = 0;
+  const posts: (() => void)[] = [];
+  const env: QuietEnv = {
+    now: () => t, held: () => 0, onCalm: () => () => undefined,
+    after: (fn) => { posts.push(fn); return 0; }, cancel: () => undefined, post: (fn) => posts.push(fn),
+    input: { last: () => -1e9, down: () => false },
+  };
+  const q = createQuiet(env);
+  const costs = [3, 22, 2, 11, 30], names = ['catheter TIPS', 'tamponade line', 'organ mask', 'catheter BRTO', 'tamponade line'];
+  let i = 0, what = '';
+  q.whenQuiet(() => { what = names[i]!; t += costs[i]!; i++; return i >= costs.length; }, { tag: 'prepare', budgetMs: 0, label: () => what });
+  for (let g = 0; g < 100 && posts.length; g++) posts.shift()!();
+  const st = q.stats()[0]!;
+  assert.equal(st.overSteps, 3, `three steps over ${STEP_CAP_MS} ms`);
+  assert.deepEqual(st.overBy, { 'tamponade line': 30, 'catheter BRTO': 11 });
+  const txt = stepLines(q.stats()).join('\n');
+  assert.match(txt, /prepare: 3 steps over · tamponade line 30\.0 ms, catheter BRTO 11\.0 ms/);
+  assert.match(stepLines([]).join('\n'), /background steps over 8 ms: none/);
+});
+
+/** A WebGL2 stand-in: fences signal when the test says the chip is done; draws, framebuffers and programs are plain objects. */
+function fakeGl() {
+  const signals = new Set<object>();
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, UNSIGNALED: 4, READ_FRAMEBUFFER: 5, FRAMEBUFFER: 6,
+    fenceSync: () => ({}), deleteSync: () => undefined,
+    getSyncParameter: (s: object) => (signals.has(s) ? 3 : 4),
+    createFramebuffer: (): object => ({}), renderbufferStorageMultisample: (..._a: unknown[]): void => undefined, createTexture: (): object => ({}),
+    linkProgram: (..._a: unknown[]): void => undefined, createVertexArray: (): object => ({}), useProgram: (..._a: unknown[]): void => undefined,
+    bindFramebuffer: (..._a: unknown[]): void => undefined, drawElements: (..._a: unknown[]): void => undefined,
+  };
+  return { gl, signals };
+}
+const info = (): InfoLike => ({ render: { calls: 10, triangles: 100, lines: 0, points: 0 }, memory: { geometries: 1, textures: 1 }, programs: [], reset() { /* */ } });
+
+test('the chip meter: a fence after each drawn frame, read without waiting; a slow frame says whether the chip had finished the frame before, and what it made', () => {
+  const { gl, signals } = fakeGl();
+  let now = 0;
+  const timers: (() => void)[] = [];
+  let lastFence: object | null = null;
+  const fenceSync = gl.fenceSync;
+  gl.fenceSync = () => { lastFence = fenceSync(); return lastFence; };
+  const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0 });
+  let before: ReturnType<typeof m.begin>;
+  setFrameHook({ begin: () => { before = m.begin(); }, end: () => ({ chipBefore: before, created: m.end() }) });
+  try {
+    // frame 1: makes a target with 4x room and draws one program into it the first time
+    frameBegin(info());
+    const fb = gl.createFramebuffer(), prog = {};
+    gl.renderbufferStorageMultisample(0, 4, 0, 1320, 2682);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.useProgram(prog); gl.drawElements(); gl.drawElements();
+    frameEnd(info());
+    const f1 = lastFence!;
+    // the chip takes 9 ms: the polls before then see it unsignalled, the one after sees it signalled
+    now += 4; timers.shift()?.();
+    now += 4; timers.shift()?.();
+    signals.add(f1);
+    now += 2; timers.shift()?.();
+    assert.equal(timers.length, 0, 'polling stops once every fence is read');
+    // frame 2: the same draw again (no first draw); the chip is slow with it, and frame 3 begins before it is done
+    now += 6;
+    frameBegin(info());
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.useProgram(prog); gl.drawElements();
+    frameEnd(info());
+    const r2 = slowFrameStats()!;
+    assert.deepEqual(r2.chipBefore, { done: true, ms: 10 }, 'the chip finished frame 1 in about 10 ms (to the poll)');
+    assert.equal(r2.created?.firstDraws, 0);
+    assert.equal(r2.createdBefore?.firstDraws, 1, 'the frame before made one first draw');
+    assert.deepEqual(r2.createdBefore?.rooms, ['1320 x 2682 (4 samples)']);
+    now += 120;
+    frameBegin(info());
+    frameEnd(info());
+    const r3 = slowFrameStats()!;
+    assert.equal(r3.chipBefore?.done, false, 'frame 2 was still on the chip when frame 3 began');
+    assert.equal(r3.chipBefore?.ms, 120);
+    const txt = perfReport({ framesDrawn: 3, windowFrames: 3, p50: 1, p95: 1, max: 1, awake: false, holds: [],
+      slow: [{ frame: 3, at: now, ms: 2, gap: 120, phases: { engine: 0, tween: 0, camera: 0, render: 2, tags: 0 }, tags: ['orbit'], bound: 'gpu/compositor', gl: r3 }] },
+    { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h', chip: m.stats() });
+    assert.match(txt, /#3 .*the frame before was still on the chip 120\.0 ms after it was sent/);
+    assert.match(txt, /the chip, timed by a fence after each drawn frame \(read every 2 ms\): 1 frames, median 10\.0 ms/);
+    assert.match(txt, /made on the chip inside drawn frames since the lift or Reset: 1 framebuffer, room 1320 x 2682 \(4 samples\), 1 first draw/);
+    // a fence that never signals is dropped after NEVER_MS and counted
+    now += NEVER_MS + 1; while (timers.length) timers.shift()!();
+    assert.ok(m.stats().never >= 1);
+  } finally { setFrameHook(null); }
+});
+
+test('with no fence (WebGL1) the meter still counts what frames make and says the chip is not timed', () => {
+  const { gl } = fakeGl();
+  const gl1 = { ...gl, fenceSync: undefined };
+  const m = createGpuMeter(gl1, { now: () => 0, timer: () => undefined, pageNow: () => 0, from: () => 0 });
+  m.begin(); gl1.createFramebuffer(); m.end();
+  assert.match(chipLines(m.stats()).join('\n'), /no fence on this context.*\nmade on the chip inside drawn frames since the lift or Reset: 1 framebuffer/);
+});
+
+test('the calibration kernel is fixed work and its line names the device\'s factor against node', () => {
+  assert.equal(kernel(), kernel(), 'the same answer every run');
+  assert.match(calibrationLine(null), /has not run yet/);
+  assert.match(calibrationLine(1.76), /takes 1\.76 ms here, 0\.88 in node: node's ms times 2\.0 is this device's/);
+});

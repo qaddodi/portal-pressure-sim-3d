@@ -1,0 +1,189 @@
+// The chip's side of a frame (spike plan, 10 Dec, sections E2 and E3), for ?perf only. Two questions the readout could not answer: when a gap of 86 to 167 ms comes while orbiting with
+// short work on the page, was it the graphics chip, or Safari and its compositor (the glass over the canvas)? And what did the frame before it create on the chip?
+//
+// 1. A fence after each drawn frame (WebGL2 `fenceSync`). Its state is read without waiting (`getSyncParameter`, never a blocking `clientWaitSync`): every POLL_MS until it is signalled,
+//    and once more as the next frame begins. The time from the fence to the first poll that sees it signalled is how long the chip took for that frame (to POLL_MS or so). A long gap
+//    after a quick fence is Safari or the compositor; a slow fence is the chip. iOS Safari has no GPU timer queries (caniuse: EXT_disjoint_timer_query_webgl2), so this is the one way.
+//    Whether a fence signals at all on iOS is shown too: "never signalled" counts the fences dropped after NEVER_MS.
+// 2. What a frame made on the chip: framebuffers, render-buffer room (with its size), textures, linked programs, vertex layouts, and FIRST DRAWS: a program drawn into a framebuffer it was
+//    never drawn into before (Metal builds a pipeline state for a new program and target pairing, the one-off stall a first draw can wait on). Counted apart inside and outside drawn frames
+//    (the quiet background's warmers draw outside them, as they should); "inside drawn frames after the lift" is the number that must reach 0.
+// Nothing here runs until ?perf (or Settings > Diagnostics) starts it: the context is wrapped then, never before, and the wraps only count.
+import { setFrameHook, watchedContext, type FrameExtra } from './render-stats.ts';
+
+/** A poll of an unsignalled fence every this many ms of real time (the browser's timers rarely go finer). */
+export const POLL_MS = 2;
+/** A fence still unsignalled after this long is dropped and counted as never signalled. */
+export const NEVER_MS = 1000;
+const KEEP = 600;
+
+export interface Created { targets: number; rooms: string[]; textures: number; programs: number; layouts: number; firstDraws: number }
+const zero = (): Created => ({ targets: 0, rooms: [], textures: 0, programs: 0, layouts: 0, firstDraws: 0 });
+const any = (c: Created): boolean => c.targets + c.rooms.length + c.textures + c.programs + c.layouts + c.firstDraws > 0;
+/** "2 framebuffers, room 1320 x 2682 (4 samples), 3 first draws": a frame's creations in words. Empty when it made nothing. */
+export function createdWords(c: Created | undefined): string {
+  if (!c || !any(c)) return '';
+  const w: string[] = [];
+  const n = (k: number, one: string, many: string) => { if (k) w.push(`${k} ${k === 1 ? one : many}`); };
+  n(c.targets, 'framebuffer', 'framebuffers');
+  if (c.rooms.length) w.push(`room ${c.rooms.slice(0, 3).join(', ')}${c.rooms.length > 3 ? ` and ${c.rooms.length - 3} more` : ''}`);
+  n(c.textures, 'texture', 'textures');
+  n(c.programs, 'program linked', 'programs linked');
+  n(c.layouts, 'vertex layout', 'vertex layouts');
+  n(c.firstDraws, 'first draw', 'first draws');
+  return w.join(', ');
+}
+
+export interface ChipBefore {
+  /** the chip had finished the frame before when this one began */
+  done: boolean;
+  /** ms from the fence to the poll that saw it signalled (done), or how long it had run so far (not done) */
+  ms: number;
+}
+
+type GL2 = WebGL2RenderingContext;
+interface Fence { sync: WebGLSync; at: number; lo: number; ms: number | null }
+
+export interface GpuMeterStats {
+  /** fences read; their chip ms (median, p95, worst); fences that never signalled */
+  fences: number; median: number; p95: number; worst: number; never: number;
+  /** made on the chip inside drawn frames since `from` (the lift) and Reset, and outside them */
+  inFrames: Created; outside: Created;
+  /** whether a WebGL2 context is measured (false: no fences, WebGL1 or no context yet) */
+  fenced: boolean;
+}
+
+/** The meter over one context: `now` is the browser's real clock (ms); `timer` schedules a poll. Separate from the page so a test can hand in a stand-in context. */
+export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () => void, ms: number): void; from?: () => number | undefined; pageNow?: () => number }) {
+  const gl = cx as GL2;
+  const fenced = typeof gl.fenceSync === 'function' && typeof gl.getSyncParameter === 'function';
+  const pending: Fence[] = [];
+  const chip: number[] = [];
+  let worst = 0, never = 0, fences = 0, polling = false;
+  let inFrame = false, cur = zero(), inFrames = zero(), outside = zero();
+  let last: Fence | null = null;   // (the newest fence: the frame before the next one)
+
+  const signalled = (f: Fence): boolean => gl.getSyncParameter(f.sync, gl.SYNC_STATUS) === gl.SIGNALED;
+  const settle = (f: Fence, t: number): void => {
+    f.ms = t - f.at; fences++;
+    chip.push(f.ms); if (chip.length > KEEP) chip.shift();
+    if (f.ms > worst) worst = f.ms;
+    gl.deleteSync(f.sync);
+  };
+  /** Reads every unsignalled fence once; true while some are left. */
+  const poll = (): boolean => {
+    const t = env.now();
+    for (let i = 0; i < pending.length; i++) {
+      const f = pending[i]!;
+      if (signalled(f)) { settle(f, t); pending.splice(i--, 1); continue; }
+      f.lo = t - f.at;
+      if (f.lo > NEVER_MS) { never++; gl.deleteSync(f.sync); pending.splice(i--, 1); }
+    }
+    return pending.length > 0;
+  };
+  const chain = (): void => {
+    if (polling) return;
+    polling = true;
+    const go = (): void => { if (poll()) env.timer(go, POLL_MS); else polling = false; };
+    env.timer(go, POLL_MS);
+  };
+
+  // ---- what the context makes --------------------------------------------------------------------------------------------------------------------------------------------------------------
+  const ids = new WeakMap<object, number>();
+  let nextId = 1;
+  const idOf = (o: unknown): number => {
+    if (!o || typeof o !== 'object') return 0;
+    let v = ids.get(o);
+    if (!v) { v = nextId++; ids.set(o, v); }
+    return v;
+  };
+  let program = 0, framebuffer = 0;
+  const drawn = new Set<number>();
+  const here = (): Created => (inFrame ? cur : outside);
+  const c = cx as Record<string, (...a: unknown[]) => unknown>;
+  const wrap = (name: string, before: (a: unknown[]) => void): void => {
+    const f = c[name];
+    if (typeof f !== 'function') return;
+    c[name] = function (this: unknown, ...a: unknown[]) { try { before(a); } catch { /* (a count never stops a call) */ } return f.apply(this, a); };
+  };
+  const firstDraw = (): void => {
+    const k = program * 65536 + framebuffer;
+    if (!drawn.has(k)) { drawn.add(k); here().firstDraws++; }
+  };
+  wrap('createFramebuffer', () => { here().targets++; });
+  wrap('renderbufferStorage', (a) => { here().rooms.push(`${a[2] as number} x ${a[3] as number}`); });
+  wrap('renderbufferStorageMultisample', (a) => { here().rooms.push(`${a[3] as number} x ${a[4] as number} (${a[1] as number} samples)`); });
+  wrap('createTexture', () => { here().textures++; });
+  wrap('linkProgram', () => { here().programs++; });
+  wrap('createVertexArray', () => { here().layouts++; });
+  wrap('useProgram', (a) => { program = idOf(a[0]); });
+  // (FRAMEBUFFER and DRAW_FRAMEBUFFER set where draws go; READ_FRAMEBUFFER alone does not)
+  wrap('bindFramebuffer', (a) => { if (a[0] !== gl.READ_FRAMEBUFFER) framebuffer = idOf(a[1]); });
+  for (const d of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) wrap(d, firstDraw);
+
+  const add = (into: Created, f: Created): void => {
+    into.targets += f.targets; into.textures += f.textures; into.programs += f.programs; into.layouts += f.layouts; into.firstDraws += f.firstDraws;
+    for (const r of f.rooms) if (into.rooms.length < 24) into.rooms.push(r);
+  };
+
+  return {
+    /** A drawn frame begins: the fence of the frame before is read once more (did the chip finish it before this frame?). */
+    begin(): ChipBefore | undefined {
+      inFrame = true; cur = zero();
+      if (!fenced || !last) return undefined;
+      const f = last;
+      if (f.ms === null) poll();
+      return f.ms !== null ? { done: true, ms: f.ms } : { done: false, ms: env.now() - f.at };
+    },
+    /** A drawn frame ends: a fence goes in after its draws; what it made is kept. Returns what the frame made. */
+    end(): Created {
+      inFrame = false;
+      const made = cur;
+      const from = env.from ? env.from() : 0;
+      if (from !== undefined && (env.pageNow ? env.pageNow() : 0) >= from) add(inFrames, made);
+      if (fenced) {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (sync) { last = { sync, at: env.now(), lo: 0, ms: null }; pending.push(last); chain(); }
+      }
+      return made;
+    },
+    stats(): GpuMeterStats {
+      const s = [...chip].sort((a, b) => a - b), q = (p: number) => (s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : 0);
+      return { fences, median: q(0.5), p95: q(0.95), worst, never, inFrames: { ...inFrames, rooms: [...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced };
+    },
+    reset(): void { chip.length = 0; worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero(); },
+  };
+}
+export type GpuMeter = ReturnType<typeof createGpuMeter>;
+
+let meter: GpuMeter | null = null;
+let waiting = false;
+/**
+ * Starts the meter on the figure's context (the first one render-stats watched; if none yet, it starts at the next drawn frame). `from` is the lift's page time; `pageNow` the clock's.
+ * Called by ?perf and by Settings > Diagnostics; a second call does nothing.
+ */
+export function startGpuMeter(o: { from?: () => number | undefined; pageNow?: () => number } = {}): void {
+  if (meter || waiting) return;
+  const tryStart = (): boolean => {
+    const cx = watchedContext();
+    if (!cx) return false;
+    meter = createGpuMeter(cx, {
+      now: () => performance.now(),
+      timer: (fn, ms) => { setTimeout(fn, ms); },
+      from: o.from, pageNow: o.pageNow,
+    });
+    let before: ChipBefore | undefined;
+    setFrameHook({
+      begin: () => { before = meter!.begin(); },
+      end: (): FrameExtra => { const made = meter!.end(); return { chipBefore: before, created: made }; },
+    });
+    return true;
+  };
+  if (tryStart()) return;
+  // (no context watched yet: the hook waits for the first drawn frame, which watches it)
+  waiting = true;
+  setFrameHook({ begin: () => undefined, end: () => { if (tryStart()) waiting = false; return {}; } });
+}
+/** The meter's numbers, or null when it is not running. */
+export const gpuMeterStats = (): GpuMeterStats | null => (meter ? meter.stats() : null);
+export const resetGpuMeter = (): void => { meter?.reset(); };
