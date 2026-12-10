@@ -36,7 +36,7 @@ One report per push, as it lands, under 80 words. It gives: the hash; what was w
 
 Integration branch head when this file was written: 624ab7889 (before this file's own push). Nothing below has been seen on a device by him unless it says "seen".
 
-**Engine pin:** hales-engine f27cb44 (engine main, PR 79, 10 Dec evening: hepatic artery Doppler fit). It was f19e5b6 before. A plain `node scripts/sync-engine.mjs` works.
+**Engine pin:** hales-engine 16b0eb4 (engine main: PR 81, 10 Dec evening, the pregnant heart's pump capacity follows the fall in resistance so RA stays put, Cirrhosis in pregnancy scar 0.58; on top of PR 80). Before it b1b4b52 (PR 80).
 
 **Recently built (all pushed, not yet seen):**
 - From readings has a Doppler step after Fluid: splenic vein, hepatic artery, a TIPS as a known fact with stent diameter and three stent velocities (594e69a57, engine 7e5808b). Sheet docs/approved/from-readings-doppler.md. Not browser-tested; the step was read-checked only.
@@ -72,6 +72,7 @@ Integration branch head when this file was written: 624ab7889 (before this file'
 
 Each push adds one line: date and time (Eastern), hash, who (thread or agent), what was wrong, how it was fixed, how to test, and "pushed, not yet seen". Commit your work first, then add the line with that commit's hash and push both commits together. Keep each line under about 60 words.
 
+- 10 Dec 7:00 PM, 2b05b2e5e, engine thread (his "merge"). Wrong: in pregnancy the right atrium rose 0.6-0.8 mmHg (Clark 1989: CVP unchanged): the heart pumped 20% harder against a 30% fall in load. Fixed: engine PR 81, pump capacity 1/(1-sys)-1 = 0.43; Cirrhosis in pregnancy scar 0.6 to 0.58 (HVPG off the 12 line). Pregnancy vignette platelets 88K to 92K; tutorial, histories re-recorded. To test: Pregnancy deck, RA near its non-pregnant value. csph +0.7 stays (his pick). Pushed, not yet seen.
 - 10 Dec 7:00 PM, 1df900d63, spike meter thread. Wrong: each spike was guarded alone, so new ones passed. Fixed: tests/frame-cost-walk.test.ts feeds 13,474 walk frames (opens, every patient in 4 views, every lens; background made first and not run) to ?perf's ledger; tests/background-step-cap.test.ts holds every background step to 4 ms node. Ceilings at today's worst, only down. To test: run both (serial lane). Pushed, not yet seen.
 - 10 Dec 7:25 PM, d01dd9dc4, speed thread. Wrong: during a patient change the "shapes" system ran 8-10 ms a frame against its 4 ms budget: a tube unit (2-8 ms) begun just before the deadline ran past it. Fixed: shape-track pump begins a unit only while the budget holds what recent units took; same tubes at the end. Node frames over 12 ms in a glide 35 -> 12 of 240. To test: ?perf, switch healthy to a cirrhosis case, watch "camera: scene shapes". Pushed, not yet seen.
 - 10 Dec 6:12 PM, 3804b0142, liver weep thread. Wrong: faint vertical strands in the liver's edge glow (his "strandy"): the glow faded by the drops' horizon-centred facing of each rim vertex, so each point drew at 10-56%. Fixed: its own fade (whole until turned behind) on the rim normal averaged over its width. Test: decompensated cirrhosis, zoom on the lower edge. Pushed, not yet seen.
