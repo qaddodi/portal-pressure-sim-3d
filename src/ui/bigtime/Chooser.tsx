@@ -1,5 +1,6 @@
 // "What to graph" (docs/approved/timeline-chart.md): the measures grouped by unit, each a row of its name in its colour, a small history line and the reading at the crosshair. A measure that is
-// off is grey. Medicines and procedures are words in the same list; the labs only a case can give are grey words with their reason.
+// off is grey. The marks are three ticked rows, Medicines, Procedures and Disease changes, each showing or hiding its whole group with the names it holds under it
+// (owner's pick B, 10 Dec; docs/approved/chart-mark-groups.md); the labs only a case can give are one sentence, with no control.
 import { useMemo, type CSSProperties } from 'react';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { pen, type Frame } from '../charts/scene.ts';
@@ -30,17 +31,18 @@ function Spark({ s, m, off, stent }: { s: Series; m: Measure; off: boolean; sten
 
 /** `at` is no longer read here: the readings are the record's own now (liveReading), whatever the crosshair is on */
 export function Chooser({ data }: { data: Data }) {
-  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), toggle = useBig.getState().toggle, setMany = useBig.getState().setMany, mark = useBig.getState().toggleMark;
+  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), toggle = useBig.getState().toggle, setMany = useBig.getState().setMany, setMarks = useBig.getState().setMarks;
   const look = useLookId(), pal = paletteOf(look);
   const css = (m: Measure) => toCss(inkOf(pal, m.tok));
-  const meds = data.meds, procs = useMemo(() => [...new Set(data.lines.filter((l) => l.kind === 'change').map((l) => baseName(l.label)))], [data.lines]);
+  const groups = useMemo(() => markGroups({ meds: data.meds, lines: data.lines }), [data.meds, data.lines]);
   // (how many rows and groups the list holds, so the row height shares the room the card gives it: nothing scrolls, nothing is cut off at the foot)
   const shown = GROUPS.map((g) => MEASURES.filter((m) => m.group === g.id && data.series[m.id])).filter((ms) => ms.length), nRows = shown.reduce((a, ms) => a + ms.length, 0);
   // (the top row counts as a group head in the room the rows share)
-  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (meds.length || procs.length ? 1 : 0) + 2 } as CSSProperties;
+  // (the marks card counts its head and each of its rows, a name over a line of names, as a group head's room)
+  const sized = { '--bt-n': Math.max(1, nRows), '--bt-g': shown.length + (groups.length ? 1 + groups.length : 0) + 2 } as CSSProperties;
   // the whole list at once (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): Clear all leaves the chart empty, lines and bars;
   // with nothing drawn the same place puts the usual set back
-  const marks = [...meds.map((m) => m.key), ...procs];
+  const marks = groups.flatMap((g) => g.keys);
   const nOn = shown.flat().filter((m) => on[m.id]).length + marks.filter((k) => !hidden.has(k)).length;
   return (
     <div className="bt-choose" style={sized}>
@@ -77,20 +79,40 @@ export function Chooser({ data }: { data: Data }) {
           </section>
         );
       })}
-      {(meds.length > 0 || procs.length > 0) && (
-        <section className="bt-grp">
-          <header><b>{BT.medsTitle}</b><span className="bt-meta"><span className="bt-unit">{BT.barsOnChart}</span></span></header>
-          <p className="bt-words bt-marks">
-            {meds.map((m) => <button key={m.key} type="button" data-kind="med" data-off={hidden.has(m.key) || undefined} aria-pressed={!hidden.has(m.key)} onClick={() => mark(m.key)}>{m.name}</button>)}
-            {procs.map((p) => <button key={p} type="button" data-kind="proc" data-off={hidden.has(p) || undefined} aria-pressed={!hidden.has(p)} onClick={() => mark(p)}>{p}</button>)}
-          </p>
+      {groups.length > 0 && (
+        <section className="bt-grp bt-marks">
+          <header><b>{BT.marksTitle}</b><span className="bt-meta"><span className="bt-unit">{BT.barsAndLines}</span></span></header>
+          {groups.map((g) => {
+            // (a group is drawn while any of it is: one tap hides it all, the next shows it all)
+            const shownNow = g.keys.some((k) => !hidden.has(k));
+            return (
+              <button key={g.id} type="button" className="bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined} aria-label={BT.markRow(g.name, shownNow)} onClick={() => setMarks(g.keys, !shownNow)}>
+                <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
+                <span className="bt-name">{g.name}</span>
+                <span className="bt-mark" data-mark={g.mark} aria-hidden="true" />
+                <span className="bt-mlist">{g.names.join(', ')}</span>
+              </button>
+            );
+          })}
         </section>
       )}
       <section className="bt-grp bt-case">
         <header><b>{BT.caseTitle}</b></header>
-        <p className="bt-note">{BT.caseNote}</p>
-        <p className="bt-words bt-inert">{CASE_ONLY.map((w) => <span key={w}>{w}</span>)}</p>
+        <p className="bt-note">{BT.caseNote(CASE_ONLY)}</p>
       </section>
     </div>
   );
+}
+
+export interface MarkGroupRow { id: 'med' | 'proc' | 'disease'; name: string; mark: 'bar' | 'line'; keys: string[]; names: string[] }
+/** What to graph's mark groups, in order, the empty ones left out: Medicines (bars, by key), Procedures and Disease changes (lines, by base name, the key the chart hides a line by) */
+export function markGroups(data: Pick<Data, 'meds' | 'lines'>): MarkGroupRow[] {
+  const names = (g: 'proc' | 'disease') => [...new Set(data.lines.filter((l) => l.kind === 'change' && (l.group ?? 'disease') === g).map((l) => baseName(l.label)))];
+  const proc = names('proc'), disease = names('disease');
+  const out: MarkGroupRow[] = [
+    { id: 'med', name: BT.medsGroup, mark: 'bar', keys: data.meds.map((m) => m.key), names: data.meds.map((m) => m.name) },
+    { id: 'proc', name: BT.procGroup, mark: 'line', keys: proc, names: proc },
+    { id: 'disease', name: BT.diseaseGroup, mark: 'line', keys: disease, names: disease },
+  ];
+  return out.filter((g) => g.keys.length > 0);
 }

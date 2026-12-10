@@ -320,7 +320,7 @@ test('the What to graph list: every measure with a record is a row (Splenic, SMV
   assert.ok(!src.includes('bt-gh') && !css.includes('.bt-gh'), 'the group head has no tick circle and its rules are gone');
   assert.ok(src.includes('className="bt-all"') && src.includes('{n === ms.length ? BT.none : BT.all}'), 'the group control is a word');
   assert.ok(src.includes('<span className="bt-unit">{g.unit}</span>'), 'the unit is the head of the readings column');
-  assert.equal(src.split('className="bt-tick"').length - 1, 1, 'one tick in the list: the row\'s');
+  assert.equal(src.split('className="bt-tick"').length - 1, 2, 'a tick only before a row: a measure\'s and a mark group\'s (owner, 10 Dec, pick B), never a group head');
   assert.ok(css.includes('border-radius: var(--r-inner); background: var(--surface-2)'), 'a group is a card');
   assert.equal(MEASURE_OF.co!.row!(8.04), '8.0');
   assert.equal(MEASURE_OF.co!.words(8.04), '8.0 L/min');

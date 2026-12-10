@@ -32,15 +32,24 @@ export const BT = {
   meanWord: 'Mean',
   beatsOrMean: 'Lines as beats or their mean',
   day: (d: number) => `Day ${Math.round(d)}`,
-  barsOnChart: 'bars on the chart',
-  medsTitle: 'Medicines and procedures',
+  /** What to graph's marks (owner's pick B, 10 Dec): one ticked row per group, the names it holds under it */
+  marksTitle: 'On the chart',
+  barsAndLines: 'bars and lines',
+  medsGroup: 'Medicines',
+  procGroup: 'Procedures',
+  diseaseGroup: 'Disease changes',
+  markRow: (name: string, on: boolean) => `${name}: ${on ? 'hide' : 'show'} on the chart`,
   caseTitle: 'From the case',
   all: 'All',
   none: 'None',
   clearAll: 'Clear all',
   usual: 'Show the usual',
   graphed: (n: number) => (n ? `${n} graphed` : 'Nothing graphed'),
-  caseNote: 'Not made by the model. Shown only when the case gives a value, as a step on the day it was drawn.',
+  /** one sentence, never a list of words that look like buttons (10 Dec): the labs a case gives, then what happens to them */
+  caseNote: (names: readonly string[]) => {
+    const ws = names.map((n, i) => (n === n.toUpperCase() || i === 0 ? n : n.toLowerCase()));
+    return `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]} aren't made by the model. When a case gives one, it's drawn as a step on the day the blood was drawn.`;
+  },
   empty: 'Nothing to draw yet.',
   emptyHint: ' Move the clock on and the lines draw here.',
   route: 'Route',

@@ -9,12 +9,21 @@ export interface EntryIn {
   evId?: string;
 }
 /** `day` is the disease day (for words); `at` is where the line stands on the chart's axis, in stay days */
-export interface MarkLine { id: number; day: number; at: number; label: string; tone: Tone; kind: 'change' | 'event'; detail?: string; code?: string }
+/** which of What to graph's groups a change line is shown and hidden with (owner's pick B, 10 Dec): a procedure the learner did, or a change to the disease or the patient */
+export type MarkGroup = 'proc' | 'disease';
+export interface MarkLine { id: number; day: number; at: number; label: string; tone: Tone; kind: 'change' | 'event'; detail?: string; code?: string; group?: MarkGroup }
 /** a medicine's stretch on the chart's axis, in stay days: from the moment it was started to the moment it was stopped (null: still on) */
 export interface Span { from: number; to: number | null }
 export interface MedBar { key: string; name: string; spans: Span[] }
 export interface Marks { lines: MarkLine[]; meds: MedBar[] }
 
+/** a procedure's key in the changes list (action/changes.ts): a shunt or stent, a balloon tube, a splenic procedure, a vessel occluded by BRTO or coils, a custom shunt.
+ *  Every other change (cirrhosis, fibrosis, a narrowing, a thrombus, serum albumin, tones, a meal, pregnancy, the heart) is a change to the disease or the patient. */
+const PROC_KEYS = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'balloonGas', 'balloonEso', 'splenicRx']);
+export const isProcKey = (key: string): boolean => PROC_KEYS.has(key) || key.startsWith('occ:') || key.startsWith('cs:');
+/** the engine actions that are not procedures, by their History label (action/action-label.ts words them; tests/chart-mark-groups.test.ts holds the two equal):
+ *  a varix ruptured by hand, a hemorrhage, a Valsalva, bleeding stopped. Band, paracentesis and the infusions are procedures. */
+export const isDiseaseAction = (label: string): boolean => label === 'Varix ruptured (manual)' || /^Hemorrhage \d/.test(label) || label === 'Valsalva' || label === 'Bleeding stopped';
 /** a medicine's key in the changes list (action/changes.ts: `drug:<name>`, `diuretics`, `anticoag`) */
 export const isMed = (key: string): boolean => key.startsWith('drug:') || key === 'diuretics' || key === 'anticoag';
 const toneOf = (sev: string | undefined): Tone => (sev === 'ok' ? 'ok' : sev === 'caution' ? 'caution' : sev === 'danger' || sev === 'critical' ? 'danger' : 'info');
@@ -53,7 +62,8 @@ export function marksOf(entries: readonly EntryIn[], labelsOf: (params: unknown)
     const keys = e.keys ?? [], other = keys.filter((k) => !isMed(k));
     if (!e.action && !other.length && (keys.length || medSetChanged)) continue;
     const named = labels && other.length ? other.map((k) => labels.get(k)).filter((x): x is string => !!x).join(' · ') : '';
-    lines.push({ id: e.id, day: e.day, at: e.at ?? e.day, label: named || e.label, tone: 'change', kind: 'change', ...(e.detail ? { detail: e.detail } : {}) });
+    const group: MarkGroup = e.action ? (isDiseaseAction(e.label) ? 'disease' : 'proc') : other.some(isProcKey) ? 'proc' : 'disease';
+    lines.push({ id: e.id, day: e.day, at: e.at ?? e.day, label: named || e.label, tone: 'change', kind: 'change', group, ...(e.detail ? { detail: e.detail } : {}) });
   }
   return { lines, meds: [...bars.values()] };
 }
