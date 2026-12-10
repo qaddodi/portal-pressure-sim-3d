@@ -365,7 +365,7 @@
  "src/ui/action/shunt.ts": 5,
  "src/ui/action/stent/StentPanel.tsx": 13,
  "src/ui/action/tap-select.ts": 1,
- "src/ui/bigtime/Chooser.tsx": 2,
+ "src/ui/bigtime/Chooser.tsx": 1,
  "src/ui/bigtime/day-keys.ts": 1,
  "src/ui/bigtime/facts.ts": 2,
  "src/ui/bigtime/frame.ts": 19,

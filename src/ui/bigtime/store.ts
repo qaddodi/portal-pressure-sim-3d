@@ -9,6 +9,10 @@ interface BigState {
   on: Record<string, boolean>;
   /** medicines (by key) and the learner's changes (by base name) not drawn */
   hidden: ReadonlySet<string>;
+  /** Clear all was the last word on the marks: a medicine or change that arrives later is hidden too, until it is shown (`shown`) */
+  cleared: boolean;
+  /** the marks shown again since Clear all (read only while `cleared`) */
+  shown: ReadonlySet<string>;
   /** the stay days shown (stay seconds / 86400); null: the whole run */
   win: readonly [number, number] | null;
   /** the preset the window is (a button pressed, or openChart's); the card turns it into a window once it can read the record, and a hand on the chart sets it back to null */
@@ -31,14 +35,20 @@ interface BigState {
   usual(): void;
 }
 export const DEFAULT_ON: Record<string, boolean> = Object.fromEntries(MEASURES.map((m) => [m.id, m.on]));
+/** whether a mark (a medicine by key, a change by base name) is hidden now: named in `hidden`, or Clear all was the last word and it has not been shown since */
+export const markHidden = (s: Pick<BigState, 'hidden' | 'cleared' | 'shown'>, key: string): boolean => s.hidden.has(key) || (s.cleared && !s.shown.has(key));
 export const useBig = create<BigState>((set, get) => ({
-  on: { ...DEFAULT_ON }, hidden: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false,
+  on: { ...DEFAULT_ON }, hidden: new Set(), cleared: false, shown: new Set(), win: null, preset: null, cursor: null, pin: null, panel: 'story', mean: false,
   set: (p) => set(p),
   toggle: (id) => set({ on: { ...get().on, [id]: !get().on[id] } }),
   setMany: (ids, on) => set({ on: { ...get().on, ...Object.fromEntries(ids.map((id) => [id, on])) } }),
-  clearAll: (marks) => set({ on: Object.fromEntries(MEASURES.map((m) => [m.id, false])), hidden: new Set(marks) }),
-  usual: () => set({ on: { ...DEFAULT_ON }, hidden: new Set() }),
-  setMarks: (keys, show) => { const h = new Set(get().hidden); for (const k of keys) { if (show) h.delete(k); else h.add(k); } set({ hidden: h }); },
+  clearAll: (marks) => set({ on: Object.fromEntries(MEASURES.map((m) => [m.id, false])), hidden: new Set(marks), cleared: true, shown: new Set() }),
+  usual: () => set({ on: { ...DEFAULT_ON }, hidden: new Set(), cleared: false, shown: new Set() }),
+  setMarks: (keys, show) => {
+    const h = new Set(get().hidden), sh = new Set(get().shown);
+    for (const k of keys) { if (show) { h.delete(k); sh.add(k); } else { h.add(k); sh.delete(k); } }
+    set({ hidden: h, shown: sh });
+  },
 }));
 
 /** the window a zoom leaves: `factor` > 1 shows less time, about `at`; kept inside the run and never narrower than `min` stay days (2 s) or wider than the whole run */

@@ -1,7 +1,7 @@
 // "What to graph" (docs/approved/timeline-chart.md): the measures grouped by unit, each a row of its name in its colour, a small history line and the reading at the crosshair. A measure that is
 // off is grey. The marks are three ticked rows, Medicines, Procedures and Disease changes, each showing or hiding its whole group with the names it holds under it
 // (owner's pick B, 10 Dec; docs/approved/chart-mark-groups.md); the labs only a case can give are one sentence, with no control.
-import { useMemo, type CSSProperties } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { pen, type Frame } from '../charts/scene.ts';
 import { paletteOf } from '../charts/palette.ts';
@@ -11,6 +11,7 @@ import { GROUPS, MEASURES, CASE_ONLY, nameAt, sparkPieces, type Measure } from '
 import { baseName, type Data } from './data.ts';
 import { columnMeans, pointsIn, drawsLine, maxOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
+import { graphedCount, groupShown } from './mark-count.ts';
 import { liveReading } from './view.ts';
 import { chartRecord } from '../record/index.ts';
 import { BT } from './words.ts';
@@ -31,8 +32,9 @@ function Spark({ s, m, off, stent }: { s: Series; m: Measure; off: boolean; sten
 
 /** `at` is no longer read here: the readings are the record's own now (liveReading), whatever the crosshair is on */
 export function Chooser({ data }: { data: Data }) {
-  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), toggle = useBig.getState().toggle, setMany = useBig.getState().setMany, setMarks = useBig.getState().setMarks;
-  const look = useLookId(), pal = paletteOf(look);
+  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), cleared = useBig((s) => s.cleared), shownMarks = useBig((s) => s.shown);
+  const toggle = useBig.getState().toggle, setMany = useBig.getState().setMany, setMarks = useBig.getState().setMarks;
+  const uid = useId(), look = useLookId(), pal = paletteOf(look);
   const css = (m: Measure) => toCss(inkOf(pal, m.tok));
   const groups = useMemo(() => markGroups({ meds: data.meds, lines: data.lines }), [data.meds, data.lines]);
   // (how many rows and groups the list holds, so the row height shares the room the card gives it: nothing scrolls, nothing is cut off at the foot)
@@ -43,7 +45,9 @@ export function Chooser({ data }: { data: Data }) {
   // the whole list at once (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): Clear all leaves the chart empty, lines and bars;
   // with nothing drawn the same place puts the usual set back
   const marks = groups.flatMap((g) => g.keys);
-  const nOn = shown.flat().filter((m) => on[m.id]).length + marks.filter((k) => !hidden.has(k)).length;
+  // (a group is drawn while any of it is; the count is the rows the person sees ticked, a group one row however many medicines it holds)
+  const markState = { hidden, cleared, shown: shownMarks };
+  const nOn = graphedCount(shown.flat().map((m) => m.id), on, groups, markState);
   return (
     <div className="bt-choose" style={sized}>
       <div className="bt-clear">
@@ -84,13 +88,15 @@ export function Chooser({ data }: { data: Data }) {
           <header><b>{BT.marksTitle}</b><span className="bt-meta"><span className="bt-unit">{BT.barsAndLines}</span></span></header>
           {groups.map((g) => {
             // (a group is drawn while any of it is: one tap hides it all, the next shows it all)
-            const shownNow = g.keys.some((k) => !hidden.has(k));
+            const shownNow = groupShown(g, markState);
             return (
-              <button key={g.id} type="button" className="bt-row bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined} aria-label={BT.markRow(g.name, shownNow)} onClick={() => setMarks(g.keys, !shownNow)}>
+              // (the button's name says what a tap does; the names line under it is its description, so a screen reader hears the medicines too)
+              <button key={g.id} type="button" className="bt-row bt-mrow" aria-pressed={shownNow} data-off={!shownNow || undefined}
+                aria-label={BT.markRow(g.name, shownNow)} aria-describedby={`${uid}-${g.id}`} onClick={() => setMarks(g.keys, !shownNow)}>
                 <span className="bt-tick" aria-hidden="true"><Icon n="check" className="bt-tick-ic" /></span>
                 <span className="bt-name">{g.name}</span>
                 <span className="bt-mark" data-mark={g.mark} aria-hidden="true" />
-                <span className="bt-mlist">{g.names.join(', ')}</span>
+                <span className="bt-mlist" id={`${uid}-${g.id}`}>{g.names.join(', ')}</span>
               </button>
             );
           })}

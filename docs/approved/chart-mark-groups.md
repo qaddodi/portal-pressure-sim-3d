@@ -13,3 +13,5 @@ What is built (`src/ui/bigtime/Chooser.tsx`, `marks.ts`, `bigtime.css`):
 - **From the case** is one sentence, no list and no control: "Sodium, creatinine, bilirubin, INR and MELD aren't made by the model. When a case gives one, it's drawn as a step on the day the blood was drawn."
 
 Test: `tests/chart-mark-groups.test.ts` (sorting, the action words, setMarks, and a real render of the list through Vite SSR).
+
+Re-audit fixes (10 Dec evening, no look change): an off group row now takes the off ink (its layout rule had set the ink at a higher specificity than the off rule); the row's button keeps its on/off name and points at the names line as its description (`aria-describedby`), so a screen reader hears the medicines; "n graphed" counts the rows shown ticked (a group is one row); Clear all holds for marks that arrive later (`cleared` and `shown` in the store, `markHidden`), and Show the usual puts everything back. Tests: the computed cascade, the count and the clear-all logic in `tests/chart-mark-groups.test.ts`.

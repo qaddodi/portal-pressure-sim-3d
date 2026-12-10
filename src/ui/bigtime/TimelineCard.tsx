@@ -22,7 +22,7 @@ import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
 import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, laneKey, liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
-import { slid, useBig, zoomed, type Panel } from './store.ts';
+import { markHidden, slid, useBig, zoomed, type Panel } from './store.ts';
 import { useBigData } from './use-data.ts';
 import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
@@ -41,7 +41,8 @@ type Grab = { mode: 'l' | 'r' | 'move'; off: number; w: number };
 
 export function TimelineCard() {
   const data = useBigData(true);
-  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
+  const on = useBig((s) => s.on), hidden = useBig((s) => s.hidden), cleared = useBig((s) => s.cleared), shownMarks = useBig((s) => s.shown);
+  const win = useBig((s) => s.win), cursor = useBig((s) => s.cursor), pin = useBig((s) => s.pin);
   const panel = useBig((s) => s.panel), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const vp = useUi((s) => s.vp), thumb = useSurfaceMode() === 'sheet', compact = chartCompact(vp, thumb);
   const full = data.full;
@@ -86,8 +87,8 @@ export function TimelineCard() {
   // the plot crossfades when its lanes change, and only then (view.ts laneKey)
   const lanes = laneKey(ids, hidden), lastLanes = useRef(lanes), laneGlide = lastLanes.current !== lanes;
   useEffect(() => { lastLanes.current = lanes; });
-  const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && hidden.has(baseName(l.label)))), [data.lines, hidden]);
-  const meds = useMemo(() => data.meds.filter((m) => !hidden.has(m.key)), [data.meds, hidden]);
+  const lines = useMemo(() => data.lines.filter((l) => !(l.kind === 'change' && markHidden({ hidden, cleared, shown: shownMarks }, baseName(l.label)))), [data.lines, hidden, cleared, shownMarks]);
+  const meds = useMemo(() => data.meds.filter((m) => !markHidden({ hidden, cleared, shown: shownMarks }, m.key)), [data.meds, hidden, cleared, shownMarks]);
   const inp = (h: number): BigIn => ({
     series: data.series, hvpg: data.hvpg, stentDay: data.stentDay, stentAt: data.stentAt, now: data.now, on: ids, lines, meds, full, win: [w0, w1], cursor: shown, open, h, rec: chartRecord, mean,
   });

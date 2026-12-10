@@ -76,7 +76,7 @@ test('What to graph renders: three ticked group rows with their names, Diuretics
     let html = renderToString(createElement(Chooser, { data }));
     assert.equal(html.split('class="bt-row bt-mrow"').length - 1, 3, 'three group rows');
     assert.match(html, /On the chart/);
-    assert.match(html, /aria-pressed="true"[^>]*aria-label="Medicines: hide on the chart"/, 'Diuretics is drawn and its row says so');
+    assert.match(html, /aria-pressed="true"[^>]*aria-label="Medicines: hide on the chart"[^>]*aria-describedby=/, 'Diuretics is drawn and its row says so');
     assert.match(html, /Paracentesis, Band \(EVL\), TIPS, TIPS with coils/);
     assert.match(html, /Sodium, creatinine, bilirubin, INR and MELD aren(&#x27;|')t made by the model\./);
     assert.doesNotMatch(html, /bt-inert|bt-words|data-kind=/, 'no word list that looks like buttons');
@@ -85,4 +85,52 @@ test('What to graph renders: three ticked group rows with their names, Diuretics
     assert.match(html, /aria-pressed="false" data-off="true" aria-label="Disease changes: show on the chart"/, 'a hidden group reads off');
     store.useBig.getState().set({ hidden: new Set() });
   } finally { await server.close(); }
+});
+
+// ── the 10 Dec evening re-audit, batch 2 (B1, B1b) ──
+import { loadRules, resolve } from '../scripts/css-cascade.mjs';
+import { markHidden } from '../src/ui/bigtime/store.ts';
+import { groupShown, graphedCount } from '../src/ui/bigtime/mark-count.ts';
+
+const css = loadRules();
+const inkOf = (...leaf: string[]) => (resolve(css, ['html', 'div.bt-choose', 'section.bt-grp', ...leaf], ['color']) as Record<string, string | null>).color?.trim();
+
+test('an OFF group row takes the off ink and an ON one the text ink, by the computed cascade (re-audit B1: a longer layout rule had beaten the off rule)', () => {
+  assert.equal(inkOf('button.bt-row.bt-mrow[aria-pressed=true]'), 'var(--text)', 'a group drawn: full ink');
+  assert.equal(inkOf('button.bt-row.bt-mrow[aria-pressed=false][data-off=true]'), 'var(--text-3)', 'a group hidden: the off grey, as an off measure');
+  assert.equal(inkOf('button.bt-row[aria-pressed=false][data-off=true]'), 'var(--text-3)', 'an off measure row is unchanged');
+  // (the names line and the name under it follow the same switch)
+  const name = resolve(css, ['html', 'div.bt-choose', 'section.bt-grp', 'button.bt-row.bt-mrow[data-off=true]', 'span.bt-mlist'], ['color']) as Record<string, string | null>;
+  assert.equal(name.color?.trim(), 'var(--text-3)');
+});
+
+const st = (hidden: string[], cleared = false, shown: string[] = []) => ({ hidden: new Set(hidden), cleared, shown: new Set(shown) });
+const G = [{ keys: ['Diuretics', 'Propranolol'] }, { keys: ['TIPS'] }];
+
+test('the count is the rows the person sees ticked: a group is one row however many medicines it holds (re-audit B1b)', () => {
+  const on = { a: true, b: true, c: false };
+  assert.equal(graphedCount(['a', 'b', 'c'], on, G, st([])), 2 + 2, 'two measures and two groups');
+  assert.equal(graphedCount(['a', 'b', 'c'], on, G, st(['Diuretics'])), 4, 'one medicine hidden: the group is still drawn');
+  assert.equal(graphedCount(['a', 'b', 'c'], on, G, st(['Diuretics', 'Propranolol'])), 3, 'every medicine hidden: the group is off');
+  assert.equal(groupShown(G[1]!, st(['TIPS'])), false);
+});
+
+test('Clear all holds for marks that arrive later; Show the usual puts everything back (re-audit B1b)', () => {
+  const s = useBig.getState();
+  s.usual();
+  s.clearAll(['Diuretics']);
+  assert.equal(markHidden(useBig.getState(), 'Diuretics'), true);
+  assert.equal(markHidden(useBig.getState(), 'Carvedilol'), true, 'a medicine added after Clear all is hidden too');
+  assert.equal(groupShown({ keys: ['Diuretics', 'Carvedilol'] }, useBig.getState()), false, 'the cleared chart shows no group');
+  assert.equal(graphedCount([], {}, [{ keys: ['Diuretics', 'Carvedilol'] }], useBig.getState()), 0, 'Nothing graphed');
+  s.setMarks(['Diuretics', 'Carvedilol'], true);
+  assert.equal(markHidden(useBig.getState(), 'Carvedilol'), false, 'shown again by the group row');
+  assert.equal(markHidden(useBig.getState(), 'Albumin'), true, 'a mark still unseen stays hidden');
+  s.setMarks(['Carvedilol'], false);
+  assert.equal(markHidden(useBig.getState(), 'Carvedilol'), true, 'and hides again');
+  s.usual();
+  assert.equal(markHidden(useBig.getState(), 'Albumin'), false, 'usual: every mark drawn');
+  assert.equal(useBig.getState().cleared, false);
+  // (without a Clear all a later mark is drawn, as before)
+  assert.equal(markHidden(st([]), 'Anything'), false);
 });

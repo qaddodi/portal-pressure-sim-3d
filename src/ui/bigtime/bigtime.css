@@ -70,8 +70,8 @@
 /* the marks (owner's pick B, 10 Dec; docs/approved/chart-mark-groups.md): one ticked row per group, its name, a small drawing of its mark on the chart (a medicine's bar, a
    change's line) and the names it holds on a line under it. A group row IS a .bt-row, so its tick, its on and its off are the measure row's own rules (one chosen look,
    tests/chosen-paint.test.ts); only its layout differs: a name over a line of names, as tall as they need. */
-.bt-mrow { min-height: var(--hit); }
-.bt-choose .bt-grp .bt-row.bt-mrow { display: grid; height: auto; grid-template-columns: 22px minmax(0, 1fr) 30px; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 4px; width: 100%; min-height: var(--hit); padding: 12px 0; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--text); text-align: left; transition: color var(--d-small) var(--ease); }
+.bt-mrow { min-height: var(--hit); color: var(--text); }   /* (the ink is set here, at the weight of one class, so the off rules below win as written; a longer selector on the layout rule beat them: re-audit B1) */
+.bt-choose .bt-grp .bt-row.bt-mrow { display: grid; height: auto; grid-template-columns: 22px minmax(0, 1fr) 30px; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 4px; width: 100%; min-height: var(--hit); padding: 12px 0; border: 0; border-bottom: 1px solid var(--edge); background: none; text-align: left; transition: color var(--d-small) var(--ease); }
 .bt-mrow:last-of-type { border-bottom: 0; }
 .bt-mrow .bt-name { grid-column: 2; font: 600 var(--t-body) / 1.2 var(--ui); }
 .bt-mrow .bt-mlist { grid-column: 2 / 4; font: 400 var(--t-cap) / 1.35 var(--ui); color: var(--text-2); transition: color var(--d-small) var(--ease); }
