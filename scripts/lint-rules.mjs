@@ -809,7 +809,8 @@ export function ratingWordRateHits(text) {
 export function ratingInkHits(text) {
   const out = [];
   const css = text.replace(/\/\*[\s\S]*?\*\//g, '');
-  const ATTR = /\[data-(?:rate|sev|tone)="?(?:ok|lo|mid|caution)"?\]/;
+  // (and a reading flagged out of its usual range, data-out="true": the Doppler card painted it amber until 10 Dec, pick 1A)
+  const ATTR = /\[data-(?:rate|sev|tone)="?(?:ok|lo|mid|caution)"?\]|\[data-out="?true"?\]/;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!ATTR.test(m[1])) continue;
     for (const d of m[2].matchAll(/(?:^|;)\s*color\s*:\s*([^;]+)/g)) if (/var\(--(?:ok|caution)(?:-ink)?\)/.test(d[1])) out.push(`${m[1].trim().replace(/\s+/g, ' ')} { color: ${d[1].trim()} }`);

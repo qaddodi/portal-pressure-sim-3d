@@ -298,6 +298,8 @@ test('rating-ink: a rating below the high cut-off coloured in a status hue fails
   assert.equal(ratingInkHits('.rp-row[data-sev="ok"] .rp-w { color: var(--ok-ink); }').length, 1);
   assert.equal(ratingInkHits('.pz-tile .pzt-r[data-rate="mid"] { font-weight: 600; color: color-mix(in srgb, var(--caution) 55%, white); }').length, 1);
   assert.equal(ratingInkHits('.a[data-tone=ok] h4 { color: var(--ok) }').length, 1);
+  assert.equal(ratingInkHits('[data-out="true"] > .dop-v { color: var(--caution-ink); }').length, 1, 'an out-of-range number in amber (10 Dec, pick 1A)');
+  assert.deepEqual(ratingInkHits('[data-out="true"] .dop-dev { opacity: 1; }'), []);
   assert.deepEqual(ratingInkHits('.rp-row[data-sev="ok"] .rp-w { color: var(--text-3); } .x[data-sev="danger"] { color: var(--danger-ink); } .pzb-z[data-rate="ok"] { background: var(--ok); } .y[data-rate="mid"] { border-color: var(--caution); }'), []);
 });
 

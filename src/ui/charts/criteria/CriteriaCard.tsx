@@ -23,10 +23,12 @@ function Cut({ r }: { r: Row }) {
 function End({ r, ticks, fp, against }: { r: Row; ticks: boolean; fp: Fingerprint | null | undefined; against: boolean }) {
   if (r.key) {
     const t = criteriaReading(r, fp);
-    return <span className="pzc-end"><span className="pzc-v">{t}</span>{ticks ? <span className="pzc-m" aria-hidden="true"><i className="y">{r.says ? `${r.says} met ✓` : 'meets it ✓'}</i><i className="n">{r.says ? `${r.says} not met` : 'not met'}</i></span> : null}</span>;
+    return <span className="pzc-end"><span className="pzc-v">{t}</span>{ticks ? <span className="pzc-m" aria-hidden="true"><i className="y">{r.says ? `${r.says} met` : 'meets it'}<b className="pzc-tick"> ✓</b></i><i className="n">{r.says ? `${r.says} not met` : 'not met'}</i></span> : null}</span>;
   }
   if (!r.note) return <span className="pzc-end" />;
-  const mark = noteMark(r, against), sub = mark ? <span className="pzc-m"><i className={mark.cls}>{mark.text}</i></span> : null;
+  const mark = noteMark(r, against), tick = mark?.text.endsWith(' ✓');
+  // (the words in ink, the tick alone in green: owner's pick 2B, 10 Dec)
+  const sub = mark ? <span className="pzc-m"><i className={mark.cls}>{tick ? mark.text.slice(0, -2) : mark.text}{tick ? <b className="pzc-tick"> ✓</b> : null}</i></span> : null;
   return <span className="pzc-end pzc-note"><span className="pzc-v">{r.note}</span>{sub}</span>;
 }
 

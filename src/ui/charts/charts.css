@@ -32,9 +32,10 @@
 .pzc-live:not([data-met="yes"]) .pzc-v { color: var(--text-3); }
 .pzc-m { display: grid; font: 600 max(var(--t-cap), .86em)/1.3 var(--ui, system-ui); white-space: nowrap; }
 .pzc-m > i { grid-area: 1 / 1; font-style: normal; opacity: 0; transition: opacity var(--d-card-in) var(--ease-arrive); }
-.pzc-m > .y { color: color-mix(in srgb, var(--ok) 80%, var(--text)); }
+/* a verdict is words in ink (met dark, not met quiet); only the tick keeps the green, as a mark beside them (owner's pick 2B, 10 Dec; hue is never a rating word) */
+.pzc-m > .y, .pzc-m > .a { color: var(--text); }
+.pzc-tick { color: var(--ok-ink); }
 .pzc-m > .n { color: var(--text-3); font-weight: 500; }
-.pzc-m > .a { color: color-mix(in srgb, var(--caution) 85%, var(--text)); }
 .pzc-note .pzc-m > i, .pzc-row[data-met="yes"] .pzc-m > .y, .pzc-row[data-met="no"] .pzc-m > .n { opacity: 1; }
 .pzc-verdict { margin: 0; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font: 400 1em/1.35 var(--ui, system-ui); color: var(--text-2); }
 .pzc-verdict > b { font-weight: 600; color: var(--text); }
