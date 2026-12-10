@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { clock } from '../../../clock/frame.ts';
 import { readPlace } from '../../layout-snap.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
+import { tipsReadKey } from './tips-read.ts';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** What the figure is drawn from, in the words it prints: a re-draw only when a printed tenth changes. */
@@ -46,7 +47,8 @@ export function Figure({ id, lens, room }: { id: StentId; lens: IrLens; /** the 
 }
 
 export function TipsView({ h, room }: { h: number; room?: number }) {
-  useEngine((s) => { void s.frames; const m = latest.frame?.metrics as { ppg?: number } | undefined; return `${Math.round((m?.ppg ?? 0) * 10)}`; });
+  // (the PPG in tenths and the stent's "No flow": a patency change that barely moves the PPG still redraws the view; tipsReadKey)
+  useEngine((s) => { void s.frames; return tipsReadKey(latest.frame?.metrics); });
   useParamsTick((s) => s.tick);
   const stent = useIr((s) => s.stent), pick = useIr((s) => s.pick), sub = useIr((s) => s.sub), setSub = useIr((s) => s.setSub);
   // (the tab is the figure's lens: Pressure when it opens, and a tap on Velocity or Pressure sets the figure's lens, src/scene/lenses/measure.ts)

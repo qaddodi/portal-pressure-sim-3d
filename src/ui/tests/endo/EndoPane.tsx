@@ -18,7 +18,7 @@ import { scopeTear } from '../copied/endo-motion.copied.js';
 import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
 import { metricsOf } from '../frame.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
-import { FieldMotion, OverlayMotion, scopeRatio, type ScopeIn } from './motion.ts';
+import { FieldMotion, OverlayMotion, scopeRatio, bleedStep, scopeWantsFrames, type ScopeIn } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { endoUnder } from './endo-under.ts';
 import { EusPpg, EusButton, useEusReset } from './EusPpg.tsx';
@@ -84,9 +84,9 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
     const moving = over.current.step(now, { balloon: !!f.params?.balloonEso, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still(), dt });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current;
-    const k = [Math.round(c.w), c.look, s.bands, Math.round(s.grow * 64), Math.round(s.vis * 64), Math.round(s.red * 64), ...s.def.map((x) => Math.round(x * 64)), ...s.kn.map((x) => Math.round(x * 64)), Math.round(o.bal * 64), Math.round(o.jet * 64), Math.round(o.pool * 64), bleeding ? Math.round(now / 33) : 0].join('|');
+    const k = [Math.round(c.w), c.look, s.bands, Math.round(s.grow * 64), Math.round(s.vis * 64), Math.round(s.red * 64), ...s.def.map((x) => Math.round(x * 64)), ...s.kn.map((x) => Math.round(x * 64)), Math.round(o.bal * 64), Math.round(o.jet * 64), Math.round(o.pool * 64), bleedStep(bleeding, now, still())].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
-    const want = busy || moving || bleeding;
+    const want = scopeWantsFrames(busy, moving, bleeding, still());
     if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {

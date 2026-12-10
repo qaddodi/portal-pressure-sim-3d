@@ -16,7 +16,7 @@ import { Cv, useCv } from '../Cv.tsx';
 import { EusPpg, EusButton } from './EusPpg.tsx';
 import { Figures } from './parts.tsx';
 import { cornerWords } from './readings.ts';
-import { OverlayMotion } from './motion.ts';
+import { OverlayMotion, bleedStep, scopeWantsFrames } from './motion.ts';
 import { scopeFrame, type OverlayState } from './frame.ts';
 import { GastricMotion } from './gastric-motion.ts';
 import { gastricUnder } from './gastric-under.ts';
@@ -67,9 +67,9 @@ export function GastricView({ square, ghost = false, blur = false }: { square: n
     const moving = over.current.step(now, { balloon: false, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still(), dt });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current, q = (x: number) => Math.round(x * 64);
-    const k = [Math.round(c.w), c.look, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood), q(o.jet), q(o.pool), bleeding ? Math.round(now / 33) : 0].join('|');
+    const k = [Math.round(c.w), c.look, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood), q(o.jet), q(o.pool), bleedStep(bleeding, now, still())].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
-    const want = busy || moving || bleeding;
+    const want = scopeWantsFrames(busy, moving, bleeding, still());
     if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {

@@ -5,24 +5,12 @@ import { createElement, useEffect, useState } from 'react';
 import { testsPart, loadTests, type TestsLayerProps } from './tests-load.ts';
 import { useTests } from './store.ts';
 import { quietSlot } from '../../boot/warm.ts';
-import { registerFeature } from '../shell/features.ts';
-import { closeMenu } from '../surface/wire.ts';
-import { probeSelected, handOverStent } from './from-orders.ts';
-import type { PaneId } from './panes.ts';
+import { registerTestsFeatures } from './tests-features.ts';
 
 /** The Tests button (the I key, the palette) and the card buttons that open an instrument (Doppler, Endoscope, FibroScan, "Test TIPS in IR"): wired here, at boot, not in the chunk,
  *  so a tap before the chunk is in opens the card (the open store asks for the chunk) instead of saying the control is not there yet. */
 function useTestsFeatures(): void {
-  useEffect(() => {
-    // (a menu goes; a panel beside the card stays, the slot table's: surface/wire.ts)
-    const show = (id: PaneId) => () => { closeMenu(); useTests.getState().show(id); };
-    const offs = [
-      registerFeature('tests', () => useTests.getState().toggle()),
-      registerFeature('doppler', () => { probeSelected(); show('doppler')(); }), registerFeature('endoscopy', show('endoscopy')), registerFeature('fibroscan', show('fibroscan')),
-      registerFeature('ir', () => { handOverStent(); show('hvpg')(); }),
-    ];
-    return () => offs.forEach((f) => f());
-  }, []);
+  useEffect(() => registerTestsFeatures(), []);
 }
 
 export function TestsSlot(props: TestsLayerProps) {

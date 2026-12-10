@@ -122,3 +122,10 @@ export class OverlayMotion {
     return moving;
   }
 }
+
+/** The time term of a scope's redraw key. A bleed flows on the display clock, so while it shows the picture differs from one 30 Hz step to the next and the key carries the step
+ *  (`now / 33`). Under Reduce Motion the bleed is drawn at one fixed moment (seconds 0.3, in both views), so the picture does not change between frames: no term, and the clock is not
+ *  held for it. Only a picture that does not change stops being redrawn; nothing is polled less often. */
+export const bleedStep = (bleeding: boolean, now: number, calm: boolean): number => (bleeding && !calm ? Math.round(now / 33) : 0);
+/** Whether the scope asks the clock for frames: something eases, or a bleed flows (and flows only when motion is allowed). */
+export const scopeWantsFrames = (busy: boolean, moving: boolean, bleeding: boolean, calm: boolean): boolean => busy || moving || (bleeding && !calm);

@@ -99,7 +99,7 @@ const CARD_BUTTONS: Record<string, { feature: string; pane: PaneId }> = {
   ir: { feature: 'ir', pane: 'hvpg' },
 };
 test('every card button that opens an instrument runs its feature, and the Tests card answers each with its pane', () => {
-  const layer = readFileSync('src/ui/tests/TestsSlot.tsx', 'utf8');
+  const layer = readFileSync('src/ui/tests/tests-features.ts', 'utf8');
   const seen = new Set<string>();
   for (const c of fx.cards) {
     const card = cardFor(c.sel);
@@ -114,12 +114,12 @@ test('every card button that opens an instrument runs its feature, and the Tests
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(CARD_BUTTONS).sort(), 'each kind of button is on some card');
-  // the Tests card's handlers (wired at boot by its slot, TestsSlot.tsx, so a tap before the chunk is in still opens it): the feature opens its pane, and the Doppler's puts the probe on the card's vessel first
+  // the Tests card's handlers (wired at boot by its slot, TestsSlot.tsx, through tests-features.ts, so a tap before the chunk is in still opens it): the feature opens its pane, and the Doppler's puts the probe on the card's vessel first
   assert.match(layer, /registerFeature\('doppler', \(\) => \{ probeSelected\(\); show\('doppler'\)\(\); \}\)/);
   for (const b of Object.values(CARD_BUTTONS)) if (b.feature !== 'doppler' && b.feature !== 'ir') assert.ok(layer.includes(`registerFeature('${b.feature}', show('${b.pane}'))`), b.feature);
   // "Test TIPS in IR": the card closes with the tap, so the Tests card hands the stent over first and the IR pane takes it
   assert.match(layer, /registerFeature\('ir', \(\) => \{ handOverStent\(\); show\('hvpg'\)\(\); \}\)/);
-  assert.match(readFileSync('src/ui/tests/ir/IrPane.tsx', 'utf8'), /takeStent\(\) \?\? \(sel\?\.type === 'edge' \? sel\.id : null\)/);
+  assert.match(readFileSync('src/ui/tests/ir/ir-feature.ts', 'utf8'), /takeStent\(\) \?\? \(sel\?\.type === 'edge' \? sel\.id : null\)/);
 });
 
 test('a vessel card\'s Doppler button puts the probe on that vessel (2D CTX.probe(id)); a station stands for its vessel; no vessel, no move', () => {

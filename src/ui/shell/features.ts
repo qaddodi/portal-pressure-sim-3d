@@ -12,9 +12,19 @@ export type FeatureId =
   | 'treat' | 'tests' | 'chart' | 'compare' | 'undo' | 'redo' | 'rotate'
   | 'doppler' | 'endoscopy' | 'fibroscan' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy';
 
-const handlers = new Map<FeatureId, (o?: { hold?: boolean }) => void>();
-/** A batch hands over the work behind a control. Returns the remover. */
-export function registerFeature(id: FeatureId, run: (o?: { hold?: boolean }) => void): () => void { handlers.set(id, run); return () => { if (handlers.get(id) === run) handlers.delete(id); }; }
+type FeatureRun = (o?: { hold?: boolean }) => void;
+// Each control keeps the handlers registered for it in the order they came; the last one runs. A remover takes only its own handler out, so the one that stood before is back
+// exactly as it was (a pane that handles a control while it is up gives the control back to the slot's own handler when it goes, 10 Dec: "Test TIPS in IR" after a visit to IR).
+const handlers = new Map<FeatureId, FeatureRun[]>();
+const current = (id: FeatureId): FeatureRun | undefined => handlers.get(id)?.at(-1);
+/** A batch hands over the work behind a control. Returns the remover, which puts back the handler that stood before this one. */
+export function registerFeature(id: FeatureId, run: FeatureRun): () => void {
+  handlers.set(id, [...(handlers.get(id) ?? []), run]);
+  return () => {
+    const rest = (handlers.get(id) ?? []).filter((h) => h !== run);
+    if (rest.length) handlers.set(id, rest); else handlers.delete(id);
+  };
+}
 export const hasFeature = (id: FeatureId): boolean => handlers.has(id);
 
 /** The features that carry a person from a vessel or organ card to an instrument in the Tests card (Doppler, Endoscope, FibroScan, IR). One rule for all of them, however they are reached
@@ -25,7 +35,7 @@ export const LEAVES_CARD: ReadonlySet<FeatureId> = new Set<FeatureId>(['doppler'
 /** Run a control's work, or say that it is not in the 3D app yet.
  *  A feature that leaves the card closes it after its handler has read what it needs from the selection (the Doppler's vessel, the IR's stent). */
 export function runFeature(id: FeatureId, name: string, o?: { hold?: boolean }): boolean {
-  const h = handlers.get(id);
+  const h = current(id);
   if (h) { h(o); if (LEAVES_CARD.has(id)) selectStructure(null); return true; }
   useShell.getState().say(notYet(name));
   return false;

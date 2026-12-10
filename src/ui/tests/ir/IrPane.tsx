@@ -7,13 +7,10 @@ import { ViewSwap } from '../../surface/ViewSwap.tsx';
 import { useEffect } from 'react';
 import './ir.css';
 import { latest, useEngine } from '../../../engine/index.ts';
-import { registerFeature } from '../../shell/features.ts';
 import { useShell } from '../../shell/store.ts';
 import { Toned } from '../../text/Toned.tsx';
-import { useSelection } from '../../action/selection.ts';
 import { useParamsTick } from '../../action/params.ts';
-import { useTests } from '../store.ts';
-import { takeStent } from '../from-orders.ts';
+import { bindIrFeature } from './ir-feature.ts';
 import type { PaneProps } from '../TestsLayer.tsx';
 import { Monitor } from './Monitor.tsx';
 import { HandOver } from './HandOver.tsx';
@@ -112,13 +109,7 @@ export function IrPane(p: PaneProps) {
   useEffect(() => { if (useIr.getState().takeMeasure()) startHvpg(); }, [measureAsk]);
   // "Test TIPS in IR" on a stent card: this pane on the TIPS view, on that stent. The card closes with the tap, so the stent is the one the Tests card handed over (from-orders.ts), or, while the
   // card is still up (this pane's own handler runs before it closes, and a tap on the IR tab leaves it up), the selected one.
-  useEffect(() => {
-    const open = () => { const sel = useSelection.getState().sel, id = takeStent() ?? (sel?.type === 'edge' ? sel.id : null); if (id) openStent(id); };
-    open();
-    const off = registerFeature('ir', () => { useShell.getState().close(); useTests.getState().show('hvpg'); open(); });
-    // (the Tests card's own handler is put back when this pane is left)
-    return () => { off(); registerFeature('ir', () => { useShell.getState().close(); useTests.getState().show('hvpg'); }); };
-  }, [openStent]);
+  useEffect(() => bindIrFeature(openStent), [openStent]);
   // a stent taken away with the TIPS view open sends it back to Measure
   useEffect(() => { if (!has && view === 'tips') setView('measure'); }, [has, view, setView]);
 
