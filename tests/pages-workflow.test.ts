@@ -85,7 +85,7 @@ test('the live build (main) is cached like the preview: its own node_modules key
 
 test('the build runs the six bakes at once and each bake skips itself on an unchanged signature', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
-  assert.match(b, /Promise\.all\(\[\.\.\.\['bake-welds\.mjs', 'bake-skins\.mjs', 'bake-organs\.mjs', 'bake-charts\.mjs', 'bake-lobule-tau\.mjs', 'bake-patients\.mjs'\]\.map\(bakeNow\)/);
+  assert.match(b, /Promise\.all\(\[\.\.\.\['bake-welds\.mjs', 'bake-skins\.mjs', 'bake-organs\.mjs', 'bake-charts\.mjs', 'bake-patients\.mjs'\]\.map\(bakeNow\)/);
   assert.doesNotMatch(b, /spawnSync\(process\.execPath, \[fileURLToPath\(new URL\('\.\/bake-/, 'no bake is run one after another');
 });
 
