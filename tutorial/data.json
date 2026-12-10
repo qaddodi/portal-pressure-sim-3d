@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "b1b4b52081aa4187e7cb793760cceb2e3ef5d1bd",
+ "engine": "16b0eb409a71155721ed69a1d4c87dd1694e6f1a",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -173,16 +173,16 @@
    "pvVel": 15.4
   },
   "pregnancy": {
-   "pv": 21.5,
-   "whvp": 20,
-   "fhvp": 8.4,
-   "hvpg": 11.6,
-   "ppg": 13.8,
-   "ra": 5.4,
-   "ivc": 7.7,
-   "map": 81.3,
-   "lsm": 25.7,
-   "pvVel": 30.3
+   "pv": 21.3,
+   "whvp": 19.7,
+   "fhvp": 8,
+   "hvpg": 11.7,
+   "ppg": 14,
+   "ra": 4.9,
+   "ivc": 7.3,
+   "map": 82.4,
+   "lsm": 25,
+   "pvVel": 32.3
   },
   "sos": {
    "pv": 18.2,

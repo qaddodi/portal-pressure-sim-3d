@@ -234,7 +234,9 @@ export const PRESETS = [
   // The synthetic patient starts with compensated CSPH, then `now` introduces
   // gestation after the disease run-in. The scar index is calibrated to keep
   // the representative patient compensated at 24 weeks (validation/parameters.json).
-  { id: 'pregnancy', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Cirrhosis in pregnancy', apply: P({ cirrhosis: 0.6 }), days: 365, now: { gestation: 24 },
+  // (0.58 from 10 Dec 2026: the pregnant heart's pump capacity now follows the fall in resistance (PREGNANCY.contr), which moves more blood through the gut, and at 0.6 the
+  // HVPG read 12.10, within 0.3 of the red line at 12 (test/steady-readings.mjs). 0.58 gives 11.6, a PPG of 14.0 and a portal vein of 21.6, the readings it had (11.7, 13.8, 21.8).)
+  { id: 'pregnancy', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Cirrhosis in pregnancy', apply: P({ cirrhosis: 0.58 }), days: 365, now: { gestation: 24 },
     summary: 'Compensated cirrhosis at 24 weeks of pregnancy. A larger blood volume, a higher cardiac output and splanchnic vasodilation raise portal inflow and enlarge the varices. Move the weeks on the heart card.',
     note: 'Compensated cirrhosis at 24 weeks. Higher blood volume and portal inflow enlarge small varices.' },
   // (Central-vein resistance 37: at 32 (15 Nov, ENG-5) and at 34 (3 Dec, engine review M2) SOS rested on the CSPH line at 10, and its HVPG read amber or red with the last tenth.

@@ -1255,7 +1255,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "months": 11,
   "state": [
    {
-    "text": "HVPG 11.4 · high",
+    "text": "HVPG 11.3 · high",
     "tone": "danger"
    },
    {
@@ -1265,12 +1265,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "Compensated cirrhosis; pregnant on Day 30. The varices are first scoped in the second trimester, Day 114: propranolol that day, and no bands. The pressure climbs again from Day 191, with no scope until after the delivery on Day 254.",
   "path": "Pregnancy, scope, propranolol, delivery",
   "pv": [
-   20.6, 21.6, 21.7, 21.7, 22.2, 22.4, 22.5, 22.7, 22.9, 23.1, 23.2, 23.3, 23.4, 23.4, 23.5, 22.1,
-   21.6, 21.3, 20.9, 20.9, 20.9, 21.1, 21.2, 21.4, 21.5, 21.7, 21.9, 22, 22.2, 22.4, 22.5, 22.6,
-   19.7, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.6, 19.7
+   20.6, 21.6, 21.7, 21.7, 22.4, 22.7, 23.1, 23.3, 23.5, 23.6, 23.7, 23.8, 24, 24.1, 24.2, 22.5,
+   22, 21.7, 21.4, 21.2, 21.1, 21, 21, 21.1, 21.2, 21.3, 21.5, 21.6, 21.8, 22, 22.2, 22.3,
+   19.3, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5, 19.5
   ],
   "days": 330,
-  "max": 24,
+  "max": 28,
   "marks": [
    {
     "day": 30,

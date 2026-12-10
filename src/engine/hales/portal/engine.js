@@ -381,7 +381,7 @@ const SYS_DILATION = 1.0;
 // whatever the disease. Bleeds, fluids and drugs move the pressure from that lower baseline.
 const MAP_SET = 93, MAP_DROP = 14;
 // Pregnancy (params.gestation, weeks; 0 = not pregnant, and then none of this applies). At its full extent, from about
-// 30 weeks: splanchnic and systemic arteriolar tone fall by a quarter and 30 %, the heart pumps 20 % harder and beats
+// 30 weeks: splanchnic and systemic arteriolar tone fall by a quarter and 30 %, the heart's pump capacity rises by the share the vasodilation takes off its load (`contr`, below) and it beats
 // 15 /min faster (the rate only, as the chronic drive in cirrhosis), and blood volume grows by about 1.8 L (30–50 % in
 // pregnancy): `stressed` mL raises venous filling, the rest (`plasma`) fills veins that widen to hold it, so the right
 // atrial pressure stays normal, and is mostly plasma (`rbc`: its red cell share), so the hemoglobin falls (the
@@ -401,7 +401,14 @@ const MAP_SET = 93, MAP_DROP = 14;
 // is the mass the marrow restores it to. The chronic anemia is the calibration's own (every preset was tuned at its hematocrit), so
 // the blood's viscosity reads rbc (hctEq): only a change from the patient's own (a bleed refilled, a transfusion) thins or thickens it.
 export const RED = { refillTau: REFILL_TAU_S, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
-export const PREGNANCY = { spl: 0.25, sys: 0.3, contr: 0.2, hr: 15, stressed: 300, plasma: 1500, rbc: 0.2, iap: 4, tau: 5, mapDrop: 8 };
+// `contr` is derived from `sys` so the two cannot part: the heart carries the extra output at the filling pressure it had, which is what was
+// measured (Clark et al., Am J Obstet Gynecol 1989 [PMID 2603895], ten women at 36 to 38 weeks against 11 to 13 weeks postpartum: systemic resistance
+// down, output and pulse up, and no significant change in central venous pressure, wedge pressure, mean pressure or stroke work; Clapp and Capeless,
+// Am J Cardiol 1997 [PMID 9399724]: output +2.2 L/min and resistance -500 dyn.s.cm-5 at 24 weeks). With the capacity up by only 20 % against a load
+// down 30 %, the output the vasodilation asks for was met by a higher atrial pressure (validation pregnancy.ra.*: +0.64 to +0.83 mmHg against 0 within 0.3,
+// 10 Dec 2026); capacity up by 1 / (1 - sys) - 1 (0.43) holds it. (The gut's own dilation, `spl`, still lifts the CSPH patient's atrium by 0.7.)
+const PREG_SYS = 0.3;
+export const PREGNANCY = { spl: 0.25, sys: PREG_SYS, contr: 1 / (1 - PREG_SYS) - 1, hr: 15, stressed: 300, plasma: 1500, rbc: 0.2, iap: 4, tau: 5, mapDrop: 8 };
 // mapDrop approximates the gestational MAP depression with the existing gestational ramp (Sanghavi and Rutherford [PMID: 25223771]).
 /** How far pregnancy has changed the circulation, 0..1: fast in the first trimester, complete by about 30 weeks. */
 export const pregnancyLevel = (weeks) => { const x = clamp((weeks || 0) / 30, 0, 1); return x * (2 - x); };
