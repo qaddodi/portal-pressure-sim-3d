@@ -42,7 +42,7 @@
 /* ── 4b the Fluid balance view: the slides' day card (charts/fluid, no title line: the head names it) on the screen's inner panel. It stands over the Abdomen view's parts, from under the head to
    the pane's foot, and crossfades with them, so the pane has the Abdomen view's height from the first frame and a view change never resizes it. The screen stands at the top, as tall as the card (no empty bands over and under it: Mohammad, 10 Dec 2026, "too much wasted space");
    where the room is short (a phone on its side) it scrolls in the screen rather than clipping. ── */
-.ab-fv { position: absolute; left: 0; right: 0; top: calc(var(--ab-hd) + var(--ab-gap)); max-height: calc(100% - var(--ab-hd) - var(--ab-gap)); box-sizing: border-box; display: flex; flex-direction: column; padding: var(--sp-3) var(--sp-4);
+.ab-fv { position: absolute; left: 0; width: 100%; top: calc(var(--ab-hd) + var(--ab-gap)); max-height: calc(100% - var(--ab-hd) - var(--ab-gap)); box-sizing: border-box; display: flex; flex-direction: column; padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-inner); background: var(--surface-2); overflow: hidden auto; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .ab-fv[data-on] { opacity: 1; visibility: visible; transition: opacity var(--d-small) var(--ease), visibility 0s; }
 /* (the Abdomen view's parts, easing out as the screen comes in, and back) */
