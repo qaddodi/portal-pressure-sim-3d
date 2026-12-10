@@ -69,13 +69,17 @@ test('the edits table is whole: every paragraph says where it is and what it may
   }
 });
 
-test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the 2D app\'s old labels', () => {
+test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the 2D app\'s old labels', async () => {
+  const { TABS, shortName } = await import('../src/ui/tests/panes.ts');
   for (const f of FILES) {
     const w = words(f);
     for (const gone of [/Narrow and Clot/, /Add shunt/, /Inject dye/, /Auto detail/, /Pressure, HVPG/]) assert.ok(!gone.test(w), `${f} still says ${gone}`);
     says(w, /Stenosis and Thrombus/, f);
     // (27 Nov, 1614611b: the wide card's names; since 1 Dec the iPhone guide uses the same names, so both guides name the tabs alike)
-    says(w, /Pressure, IR, Doppler, Endoscopy, Ascites, FibroScan, Readouts and Trials/, f);   // one set of names in both guides, the app's own tab labels (panes.ts SHORT)
+    // one set of names in both guides, the app's own tab labels, read from the app (panes.ts TABS and SHORT): a new tab fails here until the guides name it (audit 10 Dec: Kidney was missing)
+    const names = TABS.map((p) => shortName(p));
+    const list = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+    assert.ok(w.replace(/\s+/g, ' ').includes(list), `${f} does not list the Tests tabs as the app has them: ${list}`);
     says(w, /Figure:? ?\(?Basic, Balanced or Rich/, f);
   }
 });

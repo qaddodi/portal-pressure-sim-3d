@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
 import { ABOUT, PRIVACY, type Node } from '../src/ui/shell/about.copied.ts';
 import { draw } from '../src/ui/shell/draw.ts';
 import { resetUrl } from '../src/ui/shell/reset.ts';
@@ -26,12 +27,27 @@ test('Privacy is the 2D page, with the feedback paragraph marked and the clear b
   assert.ok(/no analytics, no trackers/.test(all(PRIVACY)));
 });
 test('drawn on 2D\'s class names, the feedback paragraph left out while no email is configured', () => {
-  const html = renderToStaticMarkup(draw(PRIVACY.body, 0, () => 'CLEAR') as never);
-  assert.ok(html.includes('CLEAR') && html.includes('class="sub"'));
+  const html = renderToStaticMarkup(draw(PRIVACY.body, 0, (t) => (t === 'clear-row' ? 'CLEAR' : createElement('p', { className: 'sub' }, 'STORED'))) as never);
+  assert.ok(html.includes('CLEAR') && html.includes('<p class="sub">STORED</p>'));
   assert.ok(!html.includes('Send feedback (in Settings)'));
   const a = renderToStaticMarkup(draw(ABOUT.body) as never);
   assert.ok(a.includes('class="cut-table"') && a.includes('data-sec="refs"') && a.includes('class="disclaimer"'));
 });
 test('clearing the device reloads on the healthy patient with no talk', () => {
   assert.equal(resetUrl('https://x.test/preview/?script=a#b'), 'https://x.test/preview/?preset=healthy');
+});
+
+test('Privacy says whether anything is stored, from the storage itself (audit 10 Dec: it always said nothing was); the PubMed and notice links open beside the app', async () => {
+  const { storedAnything } = await import('../src/ui/shell/stored.ts');
+  const store = (keys: string[]) => ({ length: keys.length, key: (i: number) => keys[i] ?? null });
+  assert.equal(storedAnything([store([]), store(['other.x'])]), false);
+  assert.equal(storedAnything([store(['other.x', 'pps3d.figure.v1'])]), true);
+  assert.equal(storedAnything([null, store(['pps3d.resume'])]), true);
+  assert.equal(storedAnything([{ get length(): number { throw new Error('denied'); }, key: () => null }]), false);
+  assert.equal(find(PRIVACY.body, (n) => n.t === 'stored-line').length, 1);
+  assert.ok(!all(PRIVACY).includes('Nothing is stored on this device yet.'), 'the line is the app\'s, not typed in the page');
+  const links = find(ABOUT.body, (n) => n.t === 'a' && /pubmed|third-party-notices/.test(String(n.p?.href)));
+  assert.ok(links.length >= 5);
+  for (const a of links) assert.ok(a.p?.target === '_blank' && /noopener/.test(String(a.p?.rel)), String(a.p?.href));
+  assert.ok(/MIT License/.test(all(ABOUT)) && /three\.js/.test(all(ABOUT)) && /Zustand/.test(all(ABOUT)), 'the MIT libraries are named');
 });

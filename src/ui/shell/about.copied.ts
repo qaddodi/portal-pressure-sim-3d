@@ -862,7 +862,9 @@ const ABOUT_DATA: Page = {
        {
         "t": "a",
         "p": {
-         "href": "https://pubmed.ncbi.nlm.nih.gov/42624290/"
+         "href": "https://pubmed.ncbi.nlm.nih.gov/42624290/",
+         "target": "_blank",
+         "rel": "noopener noreferrer"
         },
         "k": [
          "PMID 42624290"
@@ -907,7 +909,9 @@ const ABOUT_DATA: Page = {
        {
         "t": "a",
         "p": {
-         "href": "https://pubmed.ncbi.nlm.nih.gov/40251984/"
+         "href": "https://pubmed.ncbi.nlm.nih.gov/40251984/",
+         "target": "_blank",
+         "rel": "noopener noreferrer"
         },
         "k": [
          "PMID 40251984"
@@ -922,7 +926,9 @@ const ABOUT_DATA: Page = {
        {
         "t": "a",
         "p": {
-         "href": "https://pubmed.ncbi.nlm.nih.gov/7485008/"
+         "href": "https://pubmed.ncbi.nlm.nih.gov/7485008/",
+         "target": "_blank",
+         "rel": "noopener noreferrer"
         },
         "k": [
          "PMID 7485008"
@@ -937,7 +943,9 @@ const ABOUT_DATA: Page = {
        {
         "t": "a",
         "p": {
-         "href": "https://pubmed.ncbi.nlm.nih.gov/18093686/"
+         "href": "https://pubmed.ncbi.nlm.nih.gov/18093686/",
+         "target": "_blank",
+         "rel": "noopener noreferrer"
         },
         "k": [
          "PMID 18093686"
@@ -971,7 +979,20 @@ const ABOUT_DATA: Page = {
      "class": "sub"
     },
     "k": [
-     "© 2026 Mohammad Almeqdadi, MD. All rights reserved. Fonts: Inter, JetBrains Mono and Fraunces under the SIL Open Font License, served from this site. Anatomy, pathology art and icons were drawn for this project."
+     "© 2026 Mohammad Almeqdadi, MD. All rights reserved. Fonts: Inter, JetBrains Mono and Fraunces under the SIL Open Font License, served from this site. ",
+     "Libraries: React and React DOM (Meta Platforms, Inc. and affiliates), three.js (three.js authors), React Three Fiber and Zustand (Poimandres), each under the MIT License; ",
+     {
+      "t": "a",
+      "p": {
+       "href": "third-party-notices.txt",
+       "target": "_blank",
+       "rel": "noopener noreferrer"
+      },
+      "k": [
+       "their notices"
+      ]
+     },
+     ". Anatomy, pathology art and icons were drawn for this project."
     ]
    },
    {
@@ -1003,7 +1024,7 @@ const PRIVACY_DATA: Page = {
    {
     "t": "p",
     "k": [
-     "What stays on this device, in your browser’s storage: your preferences (theme) and presenter scripts you create. It leaves the device only when you share it (a link or a script file)."
+     "What stays on this device, in your browser’s storage: your settings and choices (the theme, the figure’s options, the views you last used, where you were in a talk), a patient you entered in From readings, and presenter scripts you create. It leaves the device only when you share it (a link or a script file)."
     ]
    },
    {
@@ -1022,13 +1043,7 @@ const PRIVACY_DATA: Page = {
     ]
    },
    {
-    "t": "p",
-    "p": {
-     "class": "sub"
-    },
-    "k": [
-     "Nothing is stored on this device yet."
-    ]
+    "t": "stored-line"
    },
    {
     "t": "clear-row"

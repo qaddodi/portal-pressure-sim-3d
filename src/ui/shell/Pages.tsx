@@ -7,6 +7,7 @@ import { draw } from './draw.ts';
 import { useShell } from './store.ts';
 import { registerFeature } from './features.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
+import { storedAnything } from './stored.ts';
 import { resetUrl } from './reset.ts';
 import { thisRelease } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
@@ -33,6 +34,12 @@ function ClearRow() {
   ) : <div className="btn-row"><Button kind="secondary" onClick={() => setAsking(true)}>Clear my data on this device</Button></div>;
 }
 
+const storageOf = (k: 'localStorage' | 'sessionStorage'): Storage | null => { try { return globalThis[k] ?? null; } catch { return null; } };
+function StoredLine() {
+  const [some] = useState(() => storedAnything([storageOf('localStorage'), storageOf('sessionStorage')]));
+  return <p className="sub">{some ? 'Your settings and choices are stored on this device. Clear them here:' : 'Nothing is stored on this device yet.'}</p>;
+}
+
 const pageOf = (d: 'about' | 'privacy'): Page => (d === 'about' ? ABOUT : PRIVACY);
 export const openAbout = (section: 'refs' | null = null) => useShell.setState({ sheet: null, dialog: 'about', aboutSection: section });
 registerFeature('guide-about', () => openAbout());
@@ -45,7 +52,7 @@ function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: bo
   const page = pageOf(which);
   const sub = page.sub && which === 'about' ? `${page.sub} · ${thisRelease()}` : page.sub ?? null;
   return present ? (
-    <DialogPage open={open} title={page.title} sub={sub} section={open ? section : null} onClose={close}>{draw(page.body, 0, () => <ClearRow />)}</DialogPage>
+    <DialogPage open={open} title={page.title} sub={sub} section={open ? section : null} onClose={close}>{draw(page.body, 0, (t) => (t === 'clear-row' ? <ClearRow /> : <StoredLine />))}</DialogPage>
   ) : null;
 }
 
