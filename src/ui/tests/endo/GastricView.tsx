@@ -53,18 +53,18 @@ export function GastricView({ square, ghost = false, blur = false }: { square: n
   const build = (c: ChartCtx) => {
     const f = latest.frame as Any, o = over.current, m = metricsOf(f);
     const ov: OverlayState = {
-      balloon: 0, jet: o.jet, pool: o.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: still() ? 0.3 : (f?.t ?? 0), tearGrow: 0, tear: field.current.state.tear,
+      balloon: 0, jet: o.jet, pool: o.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: still() ? 0.3 : o.seconds, tearGrow: 0, tear: field.current.state.tear,
     };
     return scopeFrame({ over: ov }, Math.round(c.w), c.pal, G.viewAria);
   };
   // one tick of the clock: take the model's newest state in, ease, and draw the frame when it differs from the one shown
-  const tick = (now: number) => {
+  const tick = (now: number, dt = 0) => {
     const f = latest.frame as Any, m = metricsOf(f), c = ctx.current, p = painter.current;
     if (!f || !m || !c || !p) return;
     const gx = (m as Any).gastricVarix ?? {}, bleedNow = !!(f.bleed?.active && f.bleed.site === 'GV');
     const snap = f.running === false || !!f.jump || still();
     const busy = field.current.step({ type: gastricType(m as Any), d: gx.d ?? 0, closed: !!gx.closed, glued: varixGlued(f.params), red: !!gx.redWale, bleeding: bleedNow, snap }, now);
-    const moving = over.current.step(now, { balloon: false, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still() });
+    const moving = over.current.step(now, { balloon: false, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still(), dt });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current, q = (x: number) => Math.round(x * 64);
     const k = [Math.round(c.w), c.look, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood), q(o.jet), q(o.pool), bleeding ? Math.round(now / 33) : 0].join('|');
@@ -74,7 +74,7 @@ export function GastricView({ square, ghost = false, blur = false }: { square: n
   };
   useEffect(() => {
     const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope', DOM); });
-    const t = clock.on('tween', (fr) => tick(fr.time), 0, { name: 'GastricView' });
+    const t = clock.on('tween', (fr) => tick(fr.time, fr.motionDt), 0, { name: 'GastricView' });
     clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps

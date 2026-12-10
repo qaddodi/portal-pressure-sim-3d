@@ -70,18 +70,18 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
 
   const build = (c: ChartCtx) => {
     const f = latest.frame as Any, o = over.current, fm = field.current.state, m = metricsOf(f);
-    const ov: OverlayState = { balloon: o.bal, jet: o.jet, pool: o.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: still() ? 0.3 : (f?.t ?? 0), tearGrow: fm.g };
+    const ov: OverlayState = { balloon: o.bal, jet: o.jet, pool: o.pool, rate: m?.bleeding?.rate, hr: m?.vitals?.hr ?? m?.hr, seconds: still() ? 0.3 : o.seconds, tearGrow: fm.g };
     return scopeFrame({ field: fm, over: ov }, Math.round(c.w), c.pal);
   };
   // one tick of the clock: take the model's newest state in, ease, and draw the frame when it differs from the one shown
-  const tick = (now: number) => {
+  const tick = (now: number, dt = 0) => {
     const f = latest.frame as Any, m = metricsOf(f), c = ctx.current, p = painter.current;
     if (!f || !m?.varix || !c || !p) return;
     const vx = m.varix;
     const inp: ScopeIn = { d: pinRef.current && Number.isFinite(pinRef.current.d) ? pinRef.current.d : vx.d, ratio: scopeRatio(vx), air: vx.air, bands: f.bands || 0, snap: f.running === false || !!f.jump, airOpt: optRef.current.air, redOpt: optRef.current.red };
     const busy = field.current.step(inp, now);
     const bleedNow = !!(f.bleed?.active && f.bleed.site === 'VAR');
-    const moving = over.current.step(now, { balloon: !!f.params?.balloonEso, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still() });
+    const moving = over.current.step(now, { balloon: !!f.params?.balloonEso, shut: gastricUp(f.params || {}), bleedNow, total: f.bleed?.total ?? 0, still: still(), dt });
     const bleeding = bleedNow || over.current.jet > 0;
     const s = field.current.state, o = over.current;
     const k = [Math.round(c.w), c.look, s.bands, Math.round(s.grow * 64), Math.round(s.vis * 64), Math.round(s.red * 64), ...s.def.map((x) => Math.round(x * 64)), ...s.kn.map((x) => Math.round(x * 64)), Math.round(o.bal * 64), Math.round(o.jet * 64), Math.round(o.pool * 64), bleeding ? Math.round(now / 33) : 0].join('|');
@@ -91,7 +91,7 @@ export function ScopeView({ square, opt, slide, fill = false, ghost = false, bar
   };
   useEffect(() => {
     const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope', DOM); });
-    const t = clock.on('tween', (fr) => tick(fr.time), 0, { name: 'EndoPane' });
+    const t = clock.on('tween', (fr) => tick(fr.time, fr.motionDt), 0, { name: 'EndoPane' });
     clock.invalidate('endo-scope', DOM);
     return () => { off(); t(); hold.current?.release(); hold.current = null; };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
