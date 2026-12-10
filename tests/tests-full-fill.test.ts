@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fitPlace, fillsRoom, stepAt, abBellyWant, abFullBelly, abdomenBody, AB_FILL, AROUND, NEEDS } from '../src/ui/tests/pane-need.ts';
+import { fitPlace, fillsRoom, stepAt, abBellyWant, abFullBelly, abdomenView, AB_FILL, AROUND, NEEDS } from '../src/ui/tests/pane-need.ts';
 import { parseCss } from './css-parse.ts';
 import { HEAD_H } from '../src/ui/tests/place.ts';
 import { deviceClass, type Viewport } from '../src/ui/layout/device.ts';
@@ -54,8 +54,8 @@ test('Ascites at Full on both phones: the belly grows past its Half size, the di
     const half = fitPlace(v, d, { sheetSize: 0 } as never, 'abdomen', 'liver'), full = fitPlace(v, d, { sheetSize: 1 } as never, 'abdomen', 'liver');
     const i = { w: v.w, h: v.h, organ: 'liver' as const };
     const s = stepAt('abdomen', i, half.place.stops![0], HEAD_H), at = { ...i, note: !s.noteAside, tight: s.tight };
-    // (the screen's content height: the pane's body less everything round the belly; abdomenBody counts the screen's padding)
-    const screen = (h: number) => h - HEAD_H - abdomenBody(at, 0);
+    // (the screen's content height: the pane's body less everything round the belly; abdomenView counts the screen's padding)
+    const screen = (h: number) => h - HEAD_H - abdomenView(at, 0);
     const halfBelly = Math.max(96, Math.min(abBellyWant(v.w), screen(half.place.rect.h), 340));
     const inst = v.w - 16 - 2 * 14, belly = abFullBelly(inst, screen(full.place.rect.h), halfBelly);
     const pair = belly * (1 + 76 / 128) + AB_FILL.gap;
@@ -64,7 +64,7 @@ test('Ascites at Full on both phones: the belly grows past its Half size, the di
     const band = screen(full.place.rect.h) - belly, byWidth = Math.abs(pair + 2 * AB_FILL.side - inst) < 0.5;
     assert.ok(band < 0.5 || byWidth, `${name}: ${band.toFixed(0)} px left over and the belly is not at the width's bound`);
     // (the screen, not an empty band, takes what the width leaves over)
-    assert.ok(full.place.rect.h - HEAD_H - abdomenBody(at, belly) <= Math.max(0, band) + 0.5);
+    assert.ok(full.place.rect.h - HEAD_H - abdomenView(at, belly) <= Math.max(0, band) + 0.5);
   }
 });
 
