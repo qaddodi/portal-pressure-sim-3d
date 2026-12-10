@@ -106,3 +106,12 @@ test('?joins=noheads and ?joins=nomarks are diagnostics that leave out the chevr
   assert.equal(skinLeaveOut('?joins=nomarks'), 'marks');
   assert.match(SKIN_FS, /#ifndef SKIN_NOHEADS[^#]*vec4 hI = flowHeads\([^]*?headAcc \+= hI;\s*\}\s*\n#endif/);
 });
+
+test('the arms\' axis points are projected once a pixel (skinAxFill, before the outline), and every capsule reads them back (speed, 10 Dec)', () => {
+  const projections = SKIN_FS.split('modelViewMatrix * vec4(armAxisP[').length - 1;
+  assert.equal(projections, 1, 'one projection of an axis point in the skin\'s fragment stage');
+  const main = SKIN_FS.slice(SKIN_FS.lastIndexOf('void main()'));
+  const fill = main.indexOf('skinAxFill();'), outline = main.indexOf('skinSdPx(kPx, false)');
+  assert.ok(fill > 0 && fill < outline, 'filled before the first outline reads it');
+  assert.equal(main.split('skinAxFill();').length - 1, 1, 'filled once');
+});

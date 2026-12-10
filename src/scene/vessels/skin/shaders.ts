@@ -390,16 +390,30 @@ vec4 skinPx(vec3 p, float R, float swell) {
   vec4 q = projectionMatrix * (modelViewMatrix * vec4(p, 1.0));
   return vec4((q.xy / q.w * 0.5 + 0.5) * res * dpr, R * swell / max(${wpcGlsl('q.w', 'projY', '1.0')}, 1e-9) * dpr, q.w);
 }
+// THE ARMS' AXIS POINTS ON THE SCREEN, ONCE A PIXEL (speed, 10 Dec): the outline, the second outline with no depth rule, every flow head's owner and the clot each projected the
+// same axis points again, two matrix products each, many times a pixel. They are projected once (skinAxFill, before the outline) with the same arithmetic as skinPx and read back:
+// x, y the place in device px, z the clamped pixels-per-unit divisor, w the clip w; the radius is put together as skinPx does it, so every value is the one it was.
+vec4 gAx[${SKIN_ARMS * SKIN_AXIS_PTS}];
+void skinAxFill() {
+  for (int i = 0; i < ${SKIN_ARMS}; i++) for (int j = 0; j < ${SKIN_AXIS_PTS}; j++) {
+    int k = i * ${SKIN_AXIS_PTS} + j;
+    gAx[k] = vec4(0.0);
+    if (armData[i].x < 0.0) continue;
+    vec4 q = projectionMatrix * (modelViewMatrix * vec4(armAxisP[k].xyz, 1.0));
+    gAx[k] = vec4((q.xy / q.w * 0.5 + 0.5) * res * dpr, max(${wpcGlsl('q.w', 'projY', '1.0')}, 1e-9), q.w);
+  }
+}
+vec4 skinAxPx(int k, float swell) { vec4 c = gAx[k]; return vec4(c.xy, armAxisP[k].w * swell / c.z * dpr, c.w); }
 // signed distance, in device px, from this pixel to the live capsule of one arm: the least over its two segments of (the distance to the segment, less the radius interpolated at the closest point).
 // DEPTH (the seam's ink): the outline is a screen-space field, and a WALL skin's arm leaves its host's wall, so from the front its silhouette lies over the host's though the two are a whole radius apart in depth: the blend then pulled the arm's own outline in
 // (3 px at the seam of S_PC on wall:IVC_IS_1:S_PC1,C90; the front-view kink at the four-arm nodes). So an arm whose capsule lies out of reach of the pixel's own place in the figure (fragP, the lumen's rest surface at the pixel; fragW its view depth, below 0: no judgement) is held out of the blend as an absent
 // arm is, by how far out it is, in px at the pixel's depth: nothing within SKIN_HOLD_FROM_K (1) k of the arm's wall, all of it from SKIN_HOLD_TO_K (2) k: the fillet spans k. Continuous in the distance, never a step; the distance is the exact one in 3D, so it does not change with the camera
 float skinArmPx(vec2 frag, int arm, float swell) {
   // the axis: J (the bridge over the art's gap), the start of the straight line through the seam, the seam, the far point
-  vec4 p0 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS}].xyz, armAxisP[arm * ${SKIN_AXIS_PTS}].w, swell);
-  vec4 p1 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 1].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 1].w, swell);
-  vec4 p2 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 2].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 2].w, swell);
-  vec4 p3 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 3].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 3].w, swell);
+  vec4 p0 = skinAxPx(arm * ${SKIN_AXIS_PTS}, swell);
+  vec4 p1 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 1, swell);
+  vec4 p2 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 2, swell);
+  vec4 p3 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 3, swell);
   vec2 a = p1.xy - p0.xy, b = p2.xy - p1.xy, c = p3.xy - p2.xy;
   float t0 = clamp(dot(frag - p0.xy, a) / max(dot(a, a), 1e-6), 0.0, 1.0);
   float t1 = clamp(dot(frag - p1.xy, b) / max(dot(b, b), 1e-6), 0.0, 1.0);
@@ -411,10 +425,10 @@ float skinArmPx(vec2 frag, int arm, float swell) {
 }
 // the signed lateral of this pixel from the axis of arm i on the screen, in lumen units, the tube's own sign (the left of its heading as the arc grows: vessels/shaders.ts), and the lumen's radius there in device px (rPx)
 float skinArmLat(vec2 frag, int arm, float swell, out float rPx) {
-  vec4 p0 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS}].xyz, armAxisP[arm * ${SKIN_AXIS_PTS}].w, swell);
-  vec4 p1 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 1].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 1].w, swell);
-  vec4 p2 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 2].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 2].w, swell);
-  vec4 p3 = skinPx(armAxisP[arm * ${SKIN_AXIS_PTS} + 3].xyz, armAxisP[arm * ${SKIN_AXIS_PTS} + 3].w, swell);
+  vec4 p0 = skinAxPx(arm * ${SKIN_AXIS_PTS}, swell);
+  vec4 p1 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 1, swell);
+  vec4 p2 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 2, swell);
+  vec4 p3 = skinAxPx(arm * ${SKIN_AXIS_PTS} + 3, swell);
   vec2 a = p1.xy - p0.xy, b = p2.xy - p1.xy, c = p3.xy - p2.xy;
   float t0 = clamp(dot(frag - p0.xy, a) / max(dot(a, a), 1e-6), 0.0, 1.0);
   float t1 = clamp(dot(frag - p1.xy, b) / max(dot(b, b), 1e-6), 0.0, 1.0);
@@ -660,6 +674,7 @@ void main() {
       if (wi > wTop) { wTop = wi; skinHoldSeamTo = growOf(i) > 0.5 ? ${F(SKIN_HOLD_GROW_TO_K)} : ${F(SKIN_HOLD_TO_K)}; }
     }
   }
+  skinAxFill();
   float sdPx = skinSdPx(kPx, false);
   // NEAR A SEAM THE TUBE'S OWN SILHOUETTE DECIDES, NOT THE OUTLINE'S APPROXIMATION OF IT (the black and brown specks along the walls at every junction: they are the background, a pixel or two of the seam's edge that the band
   // trimmed, where the tube past the seam is cut and no longer there to cover it). The ring is the tube's exact polygon stood out by its sag, the outline a smooth capsule: they differ by about a pixel. Where one arm's weight
